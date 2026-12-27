@@ -3,9 +3,9 @@ local objects = require("games.autohaus").layout.objects
 local scenery = setmetatable({}, {__index = style.scenery})
 local lights = require("games.linden.placements.lamps").showroom(objects, 1)
 
-function scenery.lights(renderer, cell, player, climate)
-    style.scenery.lights(renderer, cell, player, climate)
-    lights(renderer, cell, player)
+function scenery.lights(renderer, tiles, climate)
+    style.scenery.lights(renderer, tiles, climate)
+    lights(renderer)
 end
 
 return setmetatable({scenery = scenery}, {__index = style})

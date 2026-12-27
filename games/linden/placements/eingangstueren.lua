@@ -1,5 +1,7 @@
 -- Thresholds in the shell's local frame. A positive swing opens towards local +Z, zero slides.
 return {
+    speicher_haus = require("games.linden.placements.speicher.doors").entrance,
+    lichtflut_haus = require("games.linden.placements.lichtflut.doors").entrance,
     tattoo_haus_stich = {z = -0.15, w = 2.2, h = 2.54, style = "blue", swing = -1},
     tattoo_haus_mohn = {z = -0.15, w = 2.2, h = 2.54, style = "oak", swing = -1},
     friseur_haus = {z = -0.5, w = 2.4, h = 2.62, style = "steel", swing = 0},

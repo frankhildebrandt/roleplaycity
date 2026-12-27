@@ -119,15 +119,15 @@ local function seats(world)
     assert(count == 14)
 end
 
+-- Count the lamp heads that reach a visitor. Every post carries two.
 local function checkLights(lights, player, expected)
-    local calls, distance = 0, 0
-    local renderer = {light = function(_, x, y, z, radius)
-        local d = (x - player.x)^2 + (z - player.z)^2
-        assert(close(y, 4.639) and d >= distance and d < radius^2)
-        calls, distance = calls + 1, d
+    local reaching = 0
+    local renderer = {light = function(_, x, y, z, radius, _, _, open)
+        assert(close(y, 4.639) and open)
+        if (x - player.x)^2 + (z - player.z)^2 < radius^2 then reaching = reaching + 1 end
     end}
-    lights(renderer, nil, player)
-    assert(calls == expected)
+    lights(renderer)
+    assert(reaching == expected, reaching .. " lamp heads")
 end
 
 local function boards()
@@ -159,9 +159,9 @@ for yaw = 0, 359 do
         local second = assemble(objects, {x = site.x + 185, z = site.z, yaw = -90})
         assert(#objects.all == 2 * count)
         checkLights(lights, point(second, 0, 19), 0)
-        checkLights(lights, point(site, 0, 19), 2)
-        checkLights(lights, point(site, 0, 8), 2)
-        checkLights(lights, point(site, 36, -12), 2)
+        checkLights(lights, point(site, 0, 19), 4)
+        checkLights(lights, point(site, 0, 8), 6)
+        checkLights(lights, point(site, 36, -12), 8)
     end
 end
 boards()

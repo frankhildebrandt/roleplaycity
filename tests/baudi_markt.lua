@@ -116,8 +116,7 @@ local function check(world, site, lamps)
         assert(y > 2.08 and y < 2.4 and (centre.x - x)^2 + (centre.z - z)^2 < r*r)
         count = count + 1
     end}
-    lamps(renderer, nil, point(site, -10.64, -5.985))
-    lamps(renderer, nil, point(site, 0, -12))
+    lamps(renderer)
     assert(count == 3)
 end
 

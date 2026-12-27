@@ -7,7 +7,7 @@ assert(os.ensureDirectory("build"))
 window.open(1600, 920, "Dienstkleidung", true)
 assert(not window.visible())
 window.limit(0)
-local renderer = Renderer.new(1024, shader("world.vs"), shader("world.fs"))
+local renderer = Renderer.new(1024, shader)
 
 -- Change only the replicated rank, keeping the same character code throughout the shift.
 local function change(body)

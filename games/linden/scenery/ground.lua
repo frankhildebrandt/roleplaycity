@@ -1,3 +1,4 @@
+local Materials = require("games.linden.scenery.materials")
 local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
 local Buildings = require("games.linden.scenery.buildings")
@@ -35,7 +36,7 @@ local function crown(g, x, y, z, seed, step)
     if pick > 0.78 then return end
     local w, h = math.min(step * 0.73, 7.5), 10 + pick * 11
     local u, v = x + w * (pick - 0.5), z + w * ((pick * 3.37) % 1 - 0.5)
-    g:tube(u, y - 1.4, v, u, y + h, v, w, 0, 4, pick < 0.36 and 0x2d5945 or 0x406342)
+    g:tube(u, y - 1.4, v, u, y + h, v, w, 0, 4, Materials.needles + (pick < 0.36 and 0x2d5945 or 0x406342))
 end
 
 -- Hide gaps along mismatched resolutions. Only the higher edge is visible from outside.

@@ -186,10 +186,10 @@ local function visit(yaw)
     for _, xy in ipairs({{0, 3}, {26, -8}, {-16, -28}, {0, -38}, {-23, -41}, {11, -42}, {22, -47}}) do
         local player, count = point(unpack(xy)), 0
         lights({light = function(_, x, y, z, r)
-            assert(y > 3 and y < 5.3 and (player.x-x)^2 + (player.z-z)^2 < r*r)
-            count = count + 1
-        end}, nil, player)
-        assert(count > 0 and count <= 8)
+            assert(y > 3 and y < 5.3)
+            if (player.x-x)^2 + (player.z-z)^2 < r*r then count = count + 1 end
+        end})
+        assert(count > 0, "No lamp reaches " .. table.concat(xy, ", "))
     end
     sit(world, yaw == 37 and 28 or 14)
     if yaw ~= 0 and yaw ~= 37 then return end

@@ -89,7 +89,7 @@ await(function() return not a.players[b.id].state.sitting and not b.players[a.id
 print("PASS local conversation, two occupied chairs, voice and standing")
 
 local gate = sim.world.objects.polizeiDoors[2]
-west.x, west.z = gate.x + .44, gate.z + 1.12
+west.x, west.z = gate.x + .74, gate.z + 1.12
 east.x, east.z = gate.x - .21, gate.z + .86
 
 local function walk(x, z, arrived)
@@ -147,7 +147,7 @@ assert(not client.world.open[gate.id] and gate.object.x == gate.x)
 print("PASS two clients, entry, blocked closure, seated behind a grille, inside release and exit")
 
 gate = sim.world.objects.polizeiDoors[4]
-west.x, west.z = gate.x + .86, gate.z + .54
+west.x, west.z = gate.x + .86, gate.z + .81
 east.x, east.z = gate.x + .91, gate.z
 use(a, west, opened)
 assert(client:poll(1))

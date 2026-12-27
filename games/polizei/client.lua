@@ -4,9 +4,9 @@ local Lamps = require("games.linden.placements.lamps")
 local scenery = setmetatable({}, {__index = base.scenery})
 local lights = Lamps.station(game.layout.objects, 1)
 
-function scenery.lights(renderer, cell, player, climate)
-    base.scenery.lights(renderer, cell, player, climate)
-    lights(renderer, cell, player)
+function scenery.lights(renderer, tiles, climate)
+    base.scenery.lights(renderer, tiles, climate)
+    lights(renderer)
 end
 
 return setmetatable({scenery = scenery}, {__index = base})

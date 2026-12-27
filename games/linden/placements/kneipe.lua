@@ -1,4 +1,5 @@
 -- Anchor the complete pub at the middle of the front threshold. All dimensions are metres.
+local Lamps = require("games.linden.placements.lamps")
 local seating = require("games.linden.placements.kneipe_sitze")
 local annex = require("games.linden.placements.kneipe_anbau")
 local tableTop, barTop, guestTop = 0.776, 1.056, 0.81
@@ -93,13 +94,12 @@ local function darts(site)
     end
 end
 
--- Slide a window of eight lights from the entrance through the bar into the rear wing.
 local function lighting(site, wing)
     local lamps = {}
-    local function lamp(group, id, point, dy, dz, range, power)
+    local function lamp(group, id, point, dy, dz, radius, power)
         local item = group:place(id, point)
         lamps[#lamps + 1] = {
-            x = item.x + item.s * dz, y = item.y + dy, z = item.z + item.c * dz, range = range, power = power,
+            x = item.x + item.s * dz, y = item.y + dy, z = item.z + item.c * dz, radius = radius, power = power,
         }
     end
     for _, s in ipairs({-1, 1}) do
@@ -118,16 +118,7 @@ local function lighting(site, wing)
         lamp(wing, "kneipe_haengelampe", {x = x, z = -3.286, lift = 3.085}, -0.87, 0, 3.65, 1.15)
     end
     lamp(wing, "kneipe_wandlaterne", {x = -1.445, z = -2.083, yaw = -90, lift = 2.189}, 0, 0.48, 3.4, 1.31)
-    return function(renderer, cell, player)
-        local dx, dz = site.x - player.x, site.z - player.z
-        if dx*dx + dz*dz > 32^2 then return end
-        local depth = dx * site.s + dz * site.c
-        local first = depth > 9.1 and 6 or depth > 5.6 and 3 or 1
-        for i = first, first + 7 do
-            local l = lamps[i]
-            renderer:light(l.x, l.y, l.z, l.range, 0xffb55e, l.power)
-        end
-    end
+    return Lamps.all(lamps, 0xffb55e)
 end
 
 return function(objects, origin)

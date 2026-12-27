@@ -1,5 +1,11 @@
-local walls = {0xb96248, 0xe9bb83, 0xe0aa84, 0xe2d4b8, 0xbe806a, 0xd89a62}
-local trim, slate = 0xf4debb, 0x415767
+local Materials = require("games.linden.scenery.materials")
+local brick, plaster = Materials.brick, Materials.plaster
+local walls = {
+    brick + 0xb96248, plaster + 0xe9bb83, plaster + 0xe0aa84,
+    plaster + 0xe2d4b8, brick + 0xbe806a, plaster + 0xd89a62,
+}
+local trim = 0xf4debb
+local slate, clay = Materials.roof + 0x415767, Materials.roof + 0x9c5040
 local dark = 0x31414a
 local frameW, frameH, paneW, paneH = 1.6, 2.18, 1.36, 1.93
 
@@ -21,7 +27,7 @@ end
 
 local function window(g, x, y, z, mirror, detail, seed)
     local blue = ({0x567385, 0x497083, 0x465b68, 0x617b89})[seed % 4 + 1]
-    if (math.floor(x * 13 + y * 17) + seed) % 7 < 3 then blue = blue + 0x16000000 end
+    blue = blue + ((math.floor(x * 13 + y * 17) + seed) % 7 < 3 and Materials.lit or Materials.glass)
     if detail > 1 then return flatWindow(g, x, y, z + mirror * 0.125, mirror, blue) end
     g:box(x, y, z, frameW, frameH, 0.15, trim)
     g:box(x, y, z + mirror * 0.09, paneW, paneH, 0.07, blue)
@@ -43,7 +49,7 @@ local function window(g, x, y, z, mirror, detail, seed)
 end
 
 local function roof(g, x, y, seed, detail)
-    local tiles = seed % 3 == 2 and 0x9c5040 or slate
+    local tiles = seed % 3 == 2 and clay or slate
     g:box(x, y, -5.5, 12.84, 0.32, 11.96, trim)
     g:box(x, y + 1.39, -2.52, 12.78, 0.22, 6.72, tiles, 0, 0.412)
     g:box(x, y + 1.39, -8.48, 12.78, 0.22, 6.72, tiles, 0, -0.412)
@@ -51,7 +57,7 @@ local function roof(g, x, y, seed, detail)
         local sx = x + 6.36 * sign
         g:triangle(sx, y, -5.5 + 5.85 * sign, sx, y, -5.5 - 5.85 * sign, sx, y + 2.76, -5.5, tiles)
     end
-    g:box(x + 4, y + 2.17, -6, 0.95, 3.33, 1.18, 0x9b5846)
+    g:box(x + 4, y + 2.17, -6, 0.95, 3.33, 1.18, brick + 0x9b5846)
     g:box(x + 4, y + 3.87, -6, 1.08, 0.19, 1.32, trim)
     if detail == 2 then return end
     for i = -1, 1 do

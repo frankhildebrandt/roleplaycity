@@ -11,9 +11,9 @@ local style = require("games.linden.client")
 local objects = require("games.linden.placements.base")()
 local site, lights = require("games.linden.placements.krankenhaus")(objects, {x = -255, z = 62})
 local islandLights = style.scenery.lights
-function style.scenery.lights(renderer, cell, player, climate)
-    islandLights(renderer, cell, player, climate)
-    if (player.x - site.x)^2 + (player.z - site.z)^2 < 30^2 then lights(renderer, cell, player) end
+function style.scenery.lights(renderer, tiles, climate)
+    islandLights(renderer, tiles, climate)
+    lights(renderer)
 end
 local world = World.new(Game.layout.withObjects(objects))
 local player = Game.spawn(1, "Mira")

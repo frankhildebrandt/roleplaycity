@@ -1,5 +1,6 @@
 #version 330
 
+#include "projection.glsl"
 in vec2 fragTexCoord;
 out vec4 finalColor;
 uniform sampler2D texture0;
@@ -17,7 +18,7 @@ float nearDistance() {
 
 // Recover positive axial distance from the actual perspective matrix.
 float depthAt(vec2 uv) {
-    float z = textureLod(depthMap, uv, 0.0).r * 2.0 - 1.0;
+    float z = textureLod(depthMap, renderUV(uv), 0.0).r * 2.0 - 1.0;
     return -cameraProjection[3][2] / max(0.000001, -z - cameraProjection[2][2]);
 }
 
@@ -31,7 +32,7 @@ vec3 viewPosition(vec2 uv) {
 }
 
 vec3 colorAt(vec2 uv) {
-    return textureLod(texture0, uv, 0.0).rgb;
+    return textureLod(texture0, renderUV(uv), 0.0).rgb;
 }
 
 #include "post_contacts.glsl"

@@ -19,7 +19,7 @@ function renderer:contact()
     self.contacts = (self.contacts or 0) + 1
 end
 
-function renderer:light(x, y, z, range)
+function renderer:movingLight(x, y, z, range)
     self.lights = (self.lights or 0) + 1
     self.z, self.range = z, range
 end
@@ -81,9 +81,12 @@ local function run()
     car.driver, second.driver = 1, 2
     function fleet.world:trace() return 1 end
     draw(6, true)
-    assert(renderer.lights == 1 and renderer.z < -9, "Headlights used too many local lights")
+    assert(not renderer.lights, "Headlights must not depend on the pass")
+    second.driver = nil
+    fleet:lights(renderer)
+    assert(renderer.lights == 1 and renderer.z < -9, "One light for each occupied car")
     function fleet.world:trace() return 0.25 end
-    draw(6, true)
+    fleet:lights(renderer)
     assert(renderer.z > -2.5 and renderer.range < 3, "Headlights reached behind the wall")
     local active = draw(16)
     car.speed = -1

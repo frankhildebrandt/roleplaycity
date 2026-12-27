@@ -10,6 +10,7 @@ local sizes = {
     lamp = {0.36, 0.36, 4}, banner = {0.36, 0.36, 4},
 }
 local displays, solids = Buckets.new(48), Buckets.new(48)
+local lamps = {}
 
 -- Grid coordinates identify tile centres. Buckets start at the upper left corner.
 local function solid(x, z, w, d, h)
@@ -20,6 +21,7 @@ end
 plan(function(kind, x, z)
     local item = {kind = kind, x = x, z = z, seed = math.floor(x * 13 + z * 17) % 97}
     displays:add(item, x + 24, z + 24, x + 24, z + 24)
+    if kind == "lamp" or kind == "banner" then lamps[#lamps + 1] = item end
     if Market.colors[kind] then
         Market.colliders(solid, x, z)
     else
@@ -49,6 +51,11 @@ function City.draw(g, cell, detail)
         local draw = Furniture[item.kind] or Market.draw
         draw(g, item.x - cell.x, item.z - cell.z, detail, item)
     end
+end
+
+-- All street lamps of the town, so their light and halo already show from afar.
+function City.lights(emit)
+    for _, lamp in ipairs(lamps) do emit(lamp.x, lamp.z) end
 end
 
 return City

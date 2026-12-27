@@ -1,7 +1,9 @@
 #pragma once
 
 #include <raymath.h>
+#ifndef RPC_GPU
 #include <rlgl.h>
+#endif
 
 #include <cmath>
 
@@ -10,11 +12,16 @@ struct PostCamera {
     Vector3 eye;
     Matrix rotation, projection;
 
-    // Read the final perspective matrix after the scene's clipping and lens shift.
-    explicit PostCamera(Vector3 position)
-        : eye(position), rotation(rlGetMatrixModelview()), projection(rlGetMatrixProjection()) {
+    // Keep the eye separate from the rotation and preserve the final lens shift.
+    PostCamera(Vector3 position, Matrix view, Matrix perspective)
+        : eye(position), rotation(view), projection(perspective) {
         rotation.m12 = rotation.m13 = rotation.m14 = 0;
     }
+
+#ifndef RPC_GPU
+    explicit PostCamera(Vector3 position)
+        : PostCamera(position, rlGetMatrixModelview(), rlGetMatrixProjection()) {}
+#endif
 
     Vector3 forward() const { return {-rotation.m2, -rotation.m6, -rotation.m10}; }
 

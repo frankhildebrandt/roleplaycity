@@ -166,15 +166,13 @@ for i = 1, count do
     if item.shape.id == "krankenhaus_leuchte" then lamps[#lamps + 1] = item end
 end
 assert(#lamps == 10)
-for _, offset in ipairs({0, 2}) do
-    local lit = 0
-    lights({light = function(_, x, y, z)
-        lit = lit + 1
-        local lamp = lamps[lit + offset]
-        assert(x == lamp.x and z == lamp.z and close(y, lamp.y - .61))
-    end}, nil, localPoint(first, offset * 6, -3))
-    assert(lit == 8)
-end
+local lit = 0
+lights({light = function(_, x, y, z)
+    lit = lit + 1
+    local lamp = lamps[lit]
+    assert(x == lamp.x and z == lamp.z and close(y, lamp.y - .61))
+end})
+assert(lit == #lamps)
 local demo = require("games.linden.placements")({})
 local third = clinic(demo, {x = -255, z = 62})
 local island = World.new(Game.layout.withObjects(demo))

@@ -37,14 +37,14 @@ function Visibility.collect(index, point, range)
     return result
 end
 
--- Only the main camera updates the hysteresis shared with the shadow pass.
+-- Only the main camera updates the hysteresis shared with the shadow pass, which gives its reach.
 function Visibility.level(self, item, camera, sx, sz, shadow)
     local dx, dz = item.cx - camera.eye.x, item.cz - camera.eye.z
     local radius, distance = item.radius, dx*dx + dz*dz
     local previous = self.levels[item]
     local limit = reach(item, self.range) + (previous and 4 or 0)
     if shadow then
-        limit = min(65, limit)
+        limit = min(shadow, limit)
     elseif camera.overview then
         limit = max(240, item.range, limit)
     end

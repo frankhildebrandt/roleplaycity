@@ -21,9 +21,18 @@ float traceContact(vec3 origin, vec3 direction, int steps) {
     return shadow;
 }
 
+// Screen derivatives increase downwards on SDL GPU and upwards on GL.
+vec3 contactNormal(vec3 position) {
+    vec3 normal = normalize(cross(dFdx(position), dFdy(position)));
+#ifdef RPC_GPU
+    normal = -normal;
+#endif
+    return normal;
+}
+
 // Bias along the receiver normal to avoid tracing the surface we start from.
 float contactShadow(vec3 position) {
-    vec3 normal = normalize(cross(dFdx(position), dFdy(position)));
+    vec3 normal = contactNormal(position);
     float facing = dot(normal, lightDirection);
     float depth = -position.z;
     if (depth > 26.0 || facing <= 0.05) return 0.0;

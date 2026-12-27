@@ -1,4 +1,5 @@
 -- Küstenschnitt. The origin is the centre of the 2.40 m opening, facing local +Z.
+local Lamps = require("games.linden.placements.lamps")
 local rooms = require("games.linden.placements.friseur.raeume")
 local reception = require("games.linden.placements.friseur.empfang")
 
@@ -58,7 +59,8 @@ end
 local function lighting(site, base)
     local lamps = {}
     local function pendant(x, z)
-        lamps[#lamps + 1] = site:place("friseur_leuchte", {x = x, z = z, lift = base + 2.58})
+        local item = site:place("friseur_leuchte", {x = x, z = z, lift = base + 2.58})
+        lamps[#lamps + 1] = {x = item.x, y = item.y - 0.035, z = item.z, radius = 5.12, power = 0.51}
     end
     for _, x in ipairs({-1, 1}) do
         pendant(x * 3.77, -2.29)
@@ -67,11 +69,7 @@ local function lighting(site, base)
     end
     pendant(0, -5.41)
     pendant(0, -10.73)
-    return function(renderer)
-        for _, lamp in ipairs(lamps) do
-            renderer:light(lamp.x, lamp.y - 0.035, lamp.z, 5.12, 0xffdfae, 0.51)
-        end
-    end
+    return Lamps.all(lamps, 0xffdfae)
 end
 
 return function(objects, origin)

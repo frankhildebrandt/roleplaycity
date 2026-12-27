@@ -1,4 +1,5 @@
-local Kit = {trim = 0xf1dfbc, slate = 0x425665, iron = 0x31464b, glass = 0x4b6979}
+local Materials = require("games.linden.scenery.materials")
+local Kit = {trim = 0xf1dfbc, slate = Materials.roof + 0x425665, iron = 0x31464b, glass = Materials.glass + 0x4b6979}
 Kit.__index = Kit
 
 function Kit.new(g, b, detail)
@@ -24,7 +25,7 @@ end
 
 function Kit:body(w, d, top, color)
     self:box(0, (top - 1.5) / 2, 0, w, top + 1.5, d, color)
-    if self.detail <= 1 then self:box(0, -0.5, 0, w + 0.14, 1.92, d + 0.14, 0x928678) end
+    if self.detail <= 1 then self:box(0, -0.5, 0, w + 0.14, 1.92, d + 0.14, Materials.concrete + 0x928678) end
 end
 
 -- Keep the underside of the overhang closed even when the fascia is omitted.
@@ -70,7 +71,7 @@ function Kit:panel(x, y, z, w, h, color, side)
 end
 
 function Kit:windowColor(x, y, z, color)
-    if (math.floor(3 * x + 7 * y + z) + self.b.seed) % 9 < 4 then color = color + 0x16000000 end
+    if (math.floor(3 * x + 7 * y + z) + self.b.seed) % 9 < 4 then return Materials.lit + color % 0x1000000 end
     return color
 end
 

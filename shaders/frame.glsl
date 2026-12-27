@@ -1,0 +1,24 @@
+// Values shared by every program of a pass. Keep the order in step with native/graphics/frame.hpp.
+layout(std140) uniform Frame {
+    mat4 viewProjection;    // for positions relative to origin
+    mat4 shadowMatrix[3];   // from positions relative to origin to texture space
+    vec4 cascade[3];        // metres per texel, texture step, metres of depth, one when filled
+    vec3 origin;
+    float time;
+    vec3 eye;
+    float fogDistance;
+    vec3 sun;               // direction to the brighter of sun and moon
+    float shadowDetail;
+    vec4 skySun;            // direction to the sun, lamps
+    vec4 weather;           // clouds, rain, fog, wetness
+    vec2 reflectionPlane;   // height, -1 while drawing the mirror image, 1 when it can be used
+    int contactCount;
+    int pass;               // 0 world, 1 shadow, 2 studio, 3 studio with shadow
+    vec4 skylight;          // corner of the sampled block of air, one when it is ready
+    vec4 contact[64];
+};
+
+// SDL enables clip distances for every draw, including depth and cover passes.
+float mirrorDistance(float height) {
+    return pass == 0 && reflectionPlane.y < 0.0 ? height - reflectionPlane.x : 1.0;
+}

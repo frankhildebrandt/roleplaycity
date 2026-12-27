@@ -64,8 +64,7 @@ Die drei blickdichten Innentüren und 14 Sitzplätze werden bei der Platzierung 
 Die beiden Automatikportale hängen am Eintrag `baudi_haus_halle` in `eingangstueren`.
 Linden setzt `objects.venues` und ruft nach allen Gebäuden einmal `haustueren.register(objects)`
 auf. Die lose Werkstattvorschau enthält daher die Öffnungen ohne Automatikflügel.
-Der zweite Rückgabewert `lights(renderer, cell, player)` wählt pro Bild bis zu acht nahe
-Lampen aus. Andere Lichtquellen mit Vorrang können vor diesem Aufruf gezeichnet werden.
+Der zweite Rückgabewert `lights(renderer)` meldet pro Bild alle Lampen des Hauses an.
 
 ## Modellgruppen
 

@@ -1,68 +1,79 @@
+local Materials = require("games.linden.scenery.materials")
+local Species = require("games.linden.scenery.nature.species")
 local Wood = require("games.linden.scenery.nature.wood")
 local Foliage = require("games.linden.scenery.nature.foliage")
-local Trees = {fir = require("games.linden.scenery.nature.fir")}
+local Model = require("games.linden.scenery.nature.model")
+local fir = require("games.linden.scenery.nature.fir")
+local Trees = {}
 local sin, cos = math.sin, math.cos
-local lime = {0x12395232, 0x1255753c, 0x126e9146, 0x128eac56, 0x12a6bd66}
-local oak = {0x12334b34, 0x1247673b, 0x125c8046, 0x12749a51, 0x1291ad5d}
-local birch = {0x124c623b, 0x12627e43, 0x1289a052, 0x12a4b95d, 0x12bdcb76}
+local palette = Materials.palette(Materials.leaves, {
+    lime  = {0x395232, 0x55753c, 0x6e9146, 0x8eac56, 0xa6bd66},
+    oak   = {0x334b34, 0x47673b, 0x5c8046, 0x749a51, 0x91ad5d},
+    birch = {0x4c623b, 0x627e43, 0x89a052, 0xa4b95d, 0xbdcb76},
+    beech = {0x334938, 0x425f36, 0x527a3e, 0x72974a, 0x8fac58},
+    alder = {0x294239, 0x3e5b3e, 0x547c4e, 0x68945a, 0x8aaf68},
+})
+palette.pine = Materials.palette(Materials.needles, {0x2f463d, 0x3e604c, 0x527656, 0x668a61, 0x8ca673})
 
--- Birch grows a high, narrow crown. Oaks spread from a lower, broader fork.
-local forms = {
-    {species = "lime", colors = lime, radius = 0.27, base = 0.35, limbs = 6, lift = 0.21},
-    {species = "oak", colors = oak, radius = 0.284, base = 0.32, limbs = 7, lift = 0.16},
-    {species = "birch", colors = birch, radius = 0.216, base = 0.39, limbs = 5, lift = 0.23},
-    {species = "lime", colors = lime, radius = 0.255, base = 0.33, limbs = 5, lift = 0.18},
-    {species = "oak", colors = oak, radius = 0.28, base = 0.36, limbs = 6, lift = 0.15},
-}
-
-local function limb(g, x, y, z, tree, t, bx, by, bz, angle, bark)
-    local dx, dz = Wood.axis(tree, t)
-    local ax, ay, az = x + dx, y + t * tree.h, z + dz
-    local r = tree.w * 0.29
-    local mx = ax + (bx - ax) * 0.54 - sin(angle) * r
-    local mz = az + (bz - az) * 0.54 + cos(angle) * r
-    local my = ay + (by - ay) * (0.43 + 0.12 * sin(angle * 5))
-    g:tube(ax, ay, az, mx, my, mz, r, r * 0.71, 6, bark)
-    g:tube(mx, my, mz, bx, by, bz, r * 0.76, r * 0.24, 5, bark)
-    g:tube(mx, my, mz, bx + sin(angle) * r * 5, by, bz - cos(angle) * r * 5, r * 0.6, 0, 4, bark)
+-- Grow a fork from the bent axis, keeping the tips buried in their own crown.
+local function fork(g, form, seed, t, bx, by, bz, angle, bark)
+    local ax, az = Wood.axis(form, seed, t)
+    local r = form.width * 0.26
+    local mx = ax + (bx - ax) * 0.46
+    local mz = az + (bz - az) * 0.46
+    local my = t + (by - t) * 0.46
+    Wood.branch(g, ax,t,az, bx,by,bz, r, bark)
+    Wood.branch(g, mx,my,mz, bx+sin(angle)*r*4,by-0.037,bz-cos(angle)*r*4, r*0.56, bark)
 end
 
-function Trees.broadleaf(g, x, y, z, tree, detail)
-    local seed, h = tree.variant, tree.h
-    local form = forms[seed % #forms + 1]
-    local colors = form.colors
-    local bark = Wood.trunk(g, x, y, z, tree, detail, form.species)
-    local radius = h * (form.radius - seed % 7 * 0.003)
-    local base = math.max(2.15 / h, form.base + 0.026 * sin(seed))
-    local dx, dz = Wood.axis(tree, detail == 2 and 0.54 or 0.76)
+-- Pines share the forked structure but carry flattened needle pads above a long bare stem.
+local function crown(g, form, seed, detail)
+    local colors = palette[form.name]
+    local bark = Wood.trunk(g, form, seed, detail)
+    local radius = form.radius * (0.95 + 0.05 * sin(seed * 19))
+    local base = form.base + 0.017 * sin(seed)
+    local dx, dz = Wood.axis(form, seed, 0.76)
     if detail == 2 then
-        local half = h * (1 - base) * 0.5
-        Foliage.tuft(g, x + dx, y + h - half, z + dz, radius, half, seed, colors, 3, 0.035)
+        local half = (1 - base) * 0.5
+        Foliage.tuft(g, dx, 1 - half, dz, radius*1.03, half, seed, colors, 3, 5, true)
         return
     end
     for i = 1, form.limbs do
         local t = (i - 1) / form.limbs
         local a = seed + i * 2.4
-        local spread = radius * (0.505 + 0.042 * sin(a * 7))
-        local reach = base + form.lift + t * 0.19
-        local u, v = Wood.axis(tree, reach)
-        local bx, bz = x + u + cos(a) * spread, z + v + sin(a) * spread
-        local by = y + h * reach
-        local w, height = radius * (0.50 - t * 0.05), h * (form.lift - t * 0.04)
+        local spread = radius * (0.49 + 0.052 * sin(a * 7))
+        local by = base + form.lift + t * 0.185 + 0.023 * sin(a)
+        local u, v = Wood.axis(form, seed, by)
+        local bx, bz = u + cos(a) * spread, v + sin(a) * spread
+        local w, h = radius * (0.51 - t * 0.04), form.lift * (1 - t * 0.27)
         local tone = t < 0.33 and 2 or 3
         if detail == 0 then
-            limb(g, x, y, z, tree, math.max(2.07 / h, base - 0.09 + t * 0.21), bx, by, bz, a, bark)
-            Foliage.cluster(g, bx, by, bz, w, height, a, colors, tone, 5)
+            fork(g, form, seed, math.max(0.28, base - 0.05 + t * 0.24), bx, by, bz, a, bark)
+            Foliage.cluster(g, bx, by, bz, w, h, a, colors, tone, form.name == "birch")
         else
-            Foliage.tuft(g, bx, by, bz, w * 1.035, height, a, colors, tone)
+            Foliage.tuft(g, bx, by, bz, w*1.025, h, a, colors, tone, 3, true)
         end
     end
-    local height = h * (form.species == "birch" and 0.23 or 0.195)
+    local h = (1 - base) * 0.405
     if detail == 0 then
-        Foliage.cluster(g, x + dx, y + h - height, z + dz, radius * 0.74, height, seed, colors, 4, 6)
+        Foliage.cluster(g, dx, 1-h, dz, radius*0.76, h, seed, colors, 4, form.name == "birch")
     else
-        Foliage.tuft(g, x + dx, y + h - height, z + dz, radius * 0.84, height, seed, colors, 4)
+        Foliage.tuft(g, dx, 1-h, dz, radius*0.80, h, seed, colors, 4, 5, true)
     end
+end
+
+-- Keys retain species and detail. Height and heading vary independently for every tree.
+function Trees.broadleaf(g, x, y, z, tree, detail)
+    local seed = tree.variant
+    local form = Species.forms.broadleaf[seed]
+    Model.draw(g, x,y,z, tree.h, form.flex, 1 + seed + detail*64, tree.yaw or 0, crown, form, seed, detail)
+end
+
+function Trees.fir(g, x, y, z, tree, detail)
+    local seed = tree.variant
+    local form = Species.forms.fir[seed]
+    local build = form.name == "pine" and crown or fir
+    Model.draw(g, x,y,z, tree.h, form.flex, 33 + seed + detail*64, tree.yaw or 0, build, form, seed, detail)
 end
 
 return Trees

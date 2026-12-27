@@ -60,52 +60,41 @@ function Scenery.tile(cell, detail)
     return g
 end
 
--- Each kit can supply all eight light slots. Illuminate only the nearest building.
-local function venueLights(renderer, cell, player)
-    local nearest, distance
-    for _, site in ipairs(cell.venues) do
-        local dx = math.max(0, math.abs(player.x - site.x) - site.rx)
-        local dz = math.max(0, math.abs(player.z - site.z) - site.rz)
-        local d = dx*dx + dz*dz
-        if d < (distance or 30^2) then nearest, distance = site, d end
-    end
-    if nearest then nearest.lights(renderer, cell, player) end
-end
-
-local function streetLights(renderer, cell, player, climate)
-    local power = climate and climate.lamps or 0
-    if power == 0 or (player.state and (player.state.floor or 0) > 0) then return end
-    local function lamp(x, z)
-        if (x - player.x)^2 + (z - player.z)^2 < 16^2 then
-            renderer:light(x, 3.94, z, 8.6, 0xffc882, 1.33 * power)
-        end
-    end
-    if cell.quay then
-        for _, side in ipairs({-1, 1}) do lamp(cell.x + side * 4.8, cell.z + 8.6) end
-        if not cell.park and player.z > cell.z + 1 then
-            for _, shop in ipairs(cell.shops) do
-                renderer:light(shop.door.x, 2.67, cell.z + 1, 6.3, 0xffc073, power * 0.96)
-            end
-        end
-    end
-    for _, item in ipairs(cell.city or {}) do
-        if item.kind == "lamp" or item.kind == "banner" then lamp(item.x, item.z) end
-    end
-end
-
-function Scenery.lights(renderer, cell, player, climate)
-    streetLights(renderer, cell, player, climate)
-    Corners.lights(renderer, cell, player, climate)
-    if cell.venues then return venueLights(renderer, cell, player) end
-    local relativeZ = player.z - cell.z
-    if relativeZ > 10 or relativeZ < -14 then return end
+-- Warm light in the shop windows of the quay and its reflection on the pavement after dusk.
+local function shopLights(renderer, cell, power)
     for _, shop in ipairs(cell.shops) do
-        if math.abs(shop.door.x - player.x) < 6.4 then
-            for _, dx in ipairs({-3.75, 3.75, 0}) do
-                for _, dz in ipairs({-2.85, -6.85}) do
-                    renderer:light(shop.door.x + dx, 2.54, cell.z + dz, 4.65, 0xffc674, 0.78)
-                end
+        local x = shop.door.x
+        renderer:light(x, 2.67, cell.z + 1, 6.3, 0xffc073, power * 0.96)
+        for _, dx in ipairs({-3.75, 3.75, 0}) do
+            for _, dz in ipairs({-2.85, -6.85}) do
+                renderer:light(x + dx, 2.54, cell.z + dz, 4.65, 0xffc674, 0.78)
             end
+        end
+    end
+end
+
+local function streetLamp(renderer, x, z, power)
+    renderer:light(x, 3.94, z, 8.6, 0xffc882, 1.33 * power, true)
+end
+
+-- A venue can cross several tiles. The one at its centre submits the lamps.
+local function owns(cell, site)
+    return math.abs(site.x - cell.x) <= 24 and math.abs(site.z - cell.z) <= 24
+end
+
+-- Submit all lamps of the loaded tiles once per frame, and the street lamps of the whole town.
+function Scenery.lights(renderer, tiles, climate)
+    local power = climate and climate.lamps or 0
+    if power > 0 then City.lights(function(x, z) streetLamp(renderer, x, z, power) end) end
+    for _, tile in pairs(tiles) do
+        local cell = tile.cell
+        if cell.quay then
+            for _, side in ipairs({-1, 1}) do streetLamp(renderer, cell.x + side * 4.8, cell.z + 8.6, power) end
+        end
+        if not cell.park then shopLights(renderer, cell, power) end
+        Corners.lights(renderer, cell, power)
+        for _, site in ipairs(cell.venues or {}) do
+            if owns(cell, site) then site.lights(renderer) end
         end
     end
 end

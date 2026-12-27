@@ -1,12 +1,14 @@
+local Materials = require("games.linden.scenery.materials")
 local Props = require("games.linden.scenery.props")
+local concrete = Materials.concrete
 
 local function paving(g)
-    g:box(0, -0.125, -3.375, 48, 0.2, 41.25, 0xccc6b8)
+    g:box(0, -0.125, -3.375, 48, 0.2, 41.25, concrete + 0xccc6b8)
     g:box(0, -0.052, 4.625, 48, 0.104, 9.25, 0x14d7cfba)
     g:box(0, -0.06, 12.5, 48, 0.08, 6.5, 0x14646b70)
     g:box(0, -0.064, 16.5, 48, 0.125, 1.5, 0x14c3b7a3)
     for _, edge in ipairs({9.25, 15.75}) do
-        g:box(0, -0.024, edge, 48, 0.067, 0.3, 0xe8ddc6)
+        g:box(0, -0.024, edge, 48, 0.067, 0.3, concrete + 0xe8ddc6)
     end
     for x = -22, 23, 4 do
         g:box(x, -0.017, 12.5, 1.85, 0.01, 0.108, 0xf2e5c1)
@@ -38,18 +40,18 @@ end
 local function canal(g, detail)
     g:box(0, -1.15, 20.5, 39, 0.18, 6.5, 0x034e9d9f)
     for _, z in ipairs({17.25, 23.75}) do
-        g:box(0, -0.62, z, 38.6, 1.28, 0.25, 0x8c8277)
+        g:box(0, -0.62, z, 38.6, 1.28, 0.25, Materials.brick + 0x8c8277)
         g:box(0, 0.97, z, 38.6, 0.085, 0.09, 0x30494b)
         g:box(0, 0.46, z, 38.6, 0.06, 0.065, 0x30494b)
         if detail < 2 then
             for i = -9, 9 do g:box(i * 2.1, 0.5, z, 0.105, 1.06, 0.105, 0x314d50) end
         end
     end
-    g:box(0, -0.09, 23.875, 48, 0.18, 0.25, 0xb1a692)
+    g:box(0, -0.09, 23.875, 48, 0.18, 0.25, concrete + 0xb1a692)
     for _, side in ipairs({-1, 1}) do
-        g:box(side * 21.65, -0.25, 20.5, 4.7, 0.5, 6.5, 0x827a6e)
-        g:box(side * 19.3, 0.43, 20.5, 0.25, 1.12, 6.68, 0x95877e)
-        g:box(side * 19.3, 1.01, 20.5, 0.31, 0.1, 6.7, 0xe2d6c1)
+        g:box(side * 21.65, -0.25, 20.5, 4.7, 0.5, 6.5, concrete + 0x827a6e)
+        g:box(side * 19.3, 0.43, 20.5, 0.25, 1.12, 6.68, Materials.brick + 0x95877e)
+        g:box(side * 19.3, 1.01, 20.5, 0.31, 0.1, 6.7, concrete + 0xe2d6c1)
     end
 end
 

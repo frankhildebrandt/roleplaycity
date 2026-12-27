@@ -1,5 +1,7 @@
+local Materials = require("games.linden.scenery.materials")
 local Props = require("games.linden.scenery.props")
-local stone, bronze, water = 0xe6ceb0, 0x48776e, 0x0353a6ac
+local concrete = Materials.concrete
+local stone, bronze, water = concrete + 0xe6ceb0, 0x48776e, 0x0353a6ac
 
 local function basin(g, y, radius)
     local x, z = 0, -5.5
@@ -22,9 +24,9 @@ local function jets(g)
 end
 
 return function(g, cell, detail)
-    g:tube(0, -0.07, -5.5, 0, 0.004, -5.5, 7.7, 7.7, 32, 0xb7af9c)
-    g:tube(0, 0.005, -5.5, 0, 0.015, -5.5, 7.4, 7.4, 32, 0xe3d5bc)
-    g:tube(0, 0, -5.5, 0, 0.3, -5.5, 3.02, 2.88, 24, 0xbdad98)
+    g:tube(0, -0.07, -5.5, 0, 0.004, -5.5, 7.7, 7.7, 32, concrete + 0xb7af9c)
+    g:tube(0, 0.005, -5.5, 0, 0.015, -5.5, 7.4, 7.4, 32, concrete + 0xe3d5bc)
+    g:tube(0, 0, -5.5, 0, 0.3, -5.5, 3.02, 2.88, 24, concrete + 0xbdad98)
     basin(g, 0.26, 2.97)
     g:tube(0, 0.46, -5.5, 0, 1.6, -5.5, 0.81, 0.41, 12, bronze)
     basin(g, 1.54, 1.36)

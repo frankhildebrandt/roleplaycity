@@ -1,9 +1,12 @@
+local Materials = require("games.linden.scenery.materials")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Homes = {}
-local plaster = {0xdba77e, 0xdec89e, 0xbc7360, 0xe9d9c0, 0xd0985c, 0xa2b4a1}
-local timber = {0x92563d, 0xad7047, 0x7d4d39}
-local shutters = {0x38695b, 0x975040, 0x466278}
-local panes = {0x587787, 0x446174, 0x668894, 0x496471}
+local walls = Materials.palette(Materials.plaster, {0xdba77e, 0xdec89e, 0xe9d9c0, 0xd0985c, 0xa2b4a1})
+table.insert(walls, 3, Materials.brick + 0xbc7360)
+local timber = Materials.palette(Materials.planks, {0x92563d, 0xad7047, 0x7d4d39})
+local shutters = Materials.palette(Materials.planks, {0x38695b, 0x975040, 0x466278})
+local clay = Materials.roof + 0x9f5441
+local panes = Materials.palette(Materials.glass, {0x587787, 0x446174, 0x668894, 0x496471})
 
 local function balcony(k, x, y, z, width, depth, color)
     k:box(x, y, z + depth / 2, width, 0.19, depth, color)
@@ -47,10 +50,10 @@ end
 
 function Homes.cottage(k, b)
     local cabin = b.kind == "chalet"
-    local walls = cabin and timber or plaster
-    local wall = walls[b.seed % #walls + 1]
-    local wood = cabin and 0x603e33 or shutters[b.seed % #shutters + 1]
-    local tiles = b.seed % 4 == 1 and 0x9f5441 or k.slate
+    local skins = cabin and timber or walls
+    local wall = skins[b.seed % #skins + 1]
+    local wood = cabin and Materials.planks + 0x603e33 or shutters[b.seed % #shutters + 1]
+    local tiles = b.seed % 4 == 1 and clay or k.slate
     local width, depth, eave = b.w * 0.88, b.d * 0.8, b.h * 0.63
     local z = depth / 2
     local alongX = not cabin and b.seed % 3 == 1
@@ -58,7 +61,7 @@ function Homes.cottage(k, b)
     k:gable(0, 0, b.w, b.d * 0.95, eave, b.h, wall, tiles, alongX)
     if k.detail == 3 then return end
     local chimney = b.seed % 2 == 0 and width * 0.28 or -width * 0.28
-    k:box(chimney, (eave + b.h) / 2, -depth * 0.27, 0.85, b.h - eave, 0.92, 0x955142)
+    k:box(chimney, (eave + b.h) / 2, -depth * 0.27, 0.85, b.h - eave, 0.92, Materials.brick + 0x955142)
     if k.detail == 2 then return end
     for s = -1, 1, 2 do
         for i = -1, 1 do
@@ -114,12 +117,12 @@ function Homes.block(k, b)
     local w, d = b.w * 0.92, b.d * 0.87
     local flat = b.seed % 3 == 0
     local eave = b.h - (flat and 1.6 or 3.2)
-    local wall = plaster[b.seed % #plaster + 1]
+    local wall = walls[b.seed % #walls + 1]
     if flat then
-        k:box(0, eave, 0, w + 0.5, 0.55, d + 0.5, k.slate)
-        k:box(-w * 0.15, eave + 0.8, 0, w * 0.51, 1.6, d * 0.74, 0x877b72)
+        k:box(0, eave, 0, w + 0.5, 0.55, d + 0.5, Materials.asphalt + 0x425665)
+        k:box(-w * 0.15, eave + 0.8, 0, w * 0.51, 1.6, d * 0.74, Materials.concrete + 0x877b72)
     else
-        local tiles = b.seed % 4 == 1 and 0x965742 or k.slate
+        local tiles = b.seed % 4 == 1 and clay or k.slate
         local alongX = b.seed % 3 == 2
         k:gable(0, 0, w + 0.5, d + 0.5, eave, b.h, wall, tiles, alongX)
         if not alongX and k.detail <= 1 then
@@ -149,7 +152,7 @@ function Homes.block(k, b)
         end
     end
     k:box(0, 3.7, 0, w + 0.42, 0.33, d + 0.54, k.trim)
-    k:door(0, d / 2, 2.15, 2.9, 0x71463d)
+    k:door(0, d / 2, 2.15, 2.9, Materials.planks + 0x71463d)
     for s = -1, 1, 2 do
         k:box(w * 0.48 * s, eave / 2, d / 2, 0.48, eave, 0.28, k.trim)
         k:panel(w * 0.275 * s, 1.99, d / 2 + 0.064, w * 0.344, 2.47, k.glass)

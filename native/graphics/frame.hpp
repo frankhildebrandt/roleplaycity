@@ -1,0 +1,54 @@
+#pragma once
+
+#ifndef RPC_GPU
+#include <external/glad.h>
+#endif
+#include <raylib.h>
+#include <raymath.h>
+
+#include <array>
+#include <cstddef>
+
+namespace rpc {
+inline constexpr int contactLimit = 32, cascadeCount = 3;
+enum UniformSlot : unsigned int { frameSlot, lampSlot };
+
+// Mirrors the std140 block in shaders/frame.glsl. Vectors of three are followed by a scalar.
+struct Frame {
+    float16 viewProjection;
+    std::array<float16, cascadeCount> shadowMatrix;
+    std::array<Vector4, cascadeCount> cascade;
+    Vector3 origin;
+    float time;
+    Vector3 eye;
+    float fogDistance;
+    Vector3 sun;
+    float shadowDetail;
+    Vector4 skySun, weather;
+    Vector2 reflectionPlane;
+    int contactCount, pass;
+    Vector4 skylight;
+    std::array<Vector4, 2 * contactLimit> contact;
+};
+static_assert(offsetof(Frame, contact) % sizeof(Vector4) == 0 && sizeof(Frame) % sizeof(Vector4) == 0);
+
+#ifndef RPC_GPU
+// Every program reads the same block, so a pass uploads its camera and light only once.
+class FrameBlock {
+  public:
+    FrameBlock() { glGenBuffers(1, &buffer); }
+    FrameBlock(const FrameBlock&) = delete;
+    FrameBlock& operator=(const FrameBlock&) = delete;
+    ~FrameBlock() { glDeleteBuffers(1, &buffer); }
+
+    void upload(const Frame& frame) const {
+        glBindBuffer(GL_UNIFORM_BUFFER, buffer);
+        glBufferData(GL_UNIFORM_BUFFER, sizeof(Frame), &frame, GL_STREAM_DRAW);
+        glBindBufferBase(GL_UNIFORM_BUFFER, frameSlot, buffer);
+    }
+
+  private:
+    unsigned int buffer = 0;
+};
+#endif
+} // namespace rpc

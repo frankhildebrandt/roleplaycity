@@ -34,7 +34,7 @@ local lights = motel(objects, {x = -6, z = 0, yaw = 0}, {"duene", "reede"})
 
 - Ohne Liste entsteht `duene, reede, duene, reede` mit 191 Instanzen von 46 Modellen. Nummern und Schlüssel folgen der Zimmerfolge. Die Schilder 05 und 06 ergänzen das Set.
 - Der Drehpunkt liegt mittig am Eingang der Rezeption. Bei 0° zeigt die Front nach Süden (+Z), bei 90° nach Osten (+X). Die Reihe wächst lokal in +X um je 6 m. Für vier Zimmer samt Dach und Schild X −8 bis +27,2 m und Z −7,6 bis +6,7 m auf ebenem Gelände freihalten. Stellplätze kommen hinzu.
-- Vor der Zellenerzeugung aufrufen, damit Bank und Sessel ihre Sitzpunkte erhalten. Pro Zelle `cell.seats = {}` anlegen und `objects:populate(cell)` aufrufen. Die zurückgegebene Funktion passt zu `scenery.lights(renderer, cell, player)`. Vorhandene Lichtfunktionen mit aufrufen. Alle teilen acht Lichtplätze, das Motel berücksichtigt nur Quellen im Umkreis von 40 m.
+- Vor der Zellenerzeugung aufrufen, damit Bank und Sessel ihre Sitzpunkte erhalten. Pro Zelle `cell.seats = {}` anlegen und `objects:populate(cell)` aufrufen. Die zurückgegebene Funktion passt zum [Lichthaken](grafik.md#lampen) `scenery.lights(renderer, tiles, climate)` und meldet alle Lampen des Motels an. Vorhandene Lichtfunktionen mit aufrufen.
 - Zimmer, Badwand und Außengang teilen den Fassadenursprung. Das linke Türband ist der Drehpunkt des Türblatts. Möbel stehen bei `lift = 0.01`, Badmöbel bei `0.017`. Zum Platzieren von Gegenständen addierst du die Höhe der Ablage zum jeweiligen `lift`. Sie beträgt 1,08 m am Tresen, 0,57 m am Nachttisch, 0,557 m am Beistelltisch, 0,54 m an der Kofferablage und 0,585 m am Bett.
 
 ## Nachbauen und prüfen

@@ -80,25 +80,49 @@ end
 
 -- Reuse the transform buffers and submit only batches touched by this pass.
 local function append(active, asset, level, item)
-    local batch = asset.batches[level]
+    local key = item.qw and level + 3 or level
+    local batch = asset.batches[key]
     if not batch then
         batch = {asset = asset, level = level, stream = {}}
-        asset.batches[level] = batch
+        batch.tilted = item.qw ~= nil
+        asset.batches[key] = batch
     end
     local stream = batch.stream
     local i = #stream
     if i == 0 then active[#active + 1] = batch end
     stream[i+1], stream[i+2], stream[i+3] = item.x, item.y, item.z
-    stream[i+4], stream[i+5] = item.yaw, item.scale
+    if item.qw then
+        stream[i+1], stream[i+2], stream[i+3] = item.x + item.dx, item.y + item.dy, item.z + item.dz
+        stream[i+4], stream[i+5], stream[i+6] = item.scale, item.qx, item.qy
+        stream[i+7], stream[i+8] = item.qz, item.qw
+    else
+        stream[i+4], stream[i+5] = item.yaw, item.scale
+    end
+end
+
+-- Share hand offsets across the colour, reflection and shadow passes without mutating physics.
+function Objects:poses(dynamic, avatars)
+    self.dynamic = dynamic
+    if not dynamic then return end
+    for _, item in ipairs(dynamic.moved) do
+        local body = dynamic.list[dynamic.ids[item.object]]
+        local avatar = body.held and avatars[body.held]
+        if avatar and avatar.grip then
+            item.dx, item.dy, item.dz = avatar:grip(body)
+        else
+            item.dx, item.dy, item.dz = 0, 0, 0
+        end
+    end
 end
 
 function Objects:draw(renderer, camera, shadow)
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
     local items = camera.overview and self.overview or self.nearby
+    local moved, hidden = self.dynamic and self.dynamic.moved, self.dynamic and self.dynamic.hidden
     local n = #items
-    for i = 1, n + (self.preview and 1 or 0) do
-        local item = items[i] or self.preview
-        local level = item ~= self.hidden and
+    for i = 1, n + (moved and #moved or 0) + (self.preview and 1 or 0) do
+        local item = items[i] or (moved and moved[i-n]) or self.preview
+        local level = item ~= self.hidden and not (hidden and hidden[item]) and
             (item == self.preview and 0 or Visibility.level(self, item, camera, sx, sz, shadow))
         if level then
             local shape = item.shape
@@ -113,9 +137,9 @@ function Objects:draw(renderer, camera, shadow)
     for _, batch in ipairs(self.active) do
         local asset, stream = batch.asset, batch.stream
         if not self.onerror then
-            renderer:objects(asset.model, batch.level, stream)
+            renderer:objects(asset.model, batch.level, stream, batch.tilted)
         elseif not asset.shape.broken then
-            local ok, err = pcall(renderer.objects, renderer, asset.model, batch.level, stream)
+            local ok, err = pcall(renderer.objects, renderer, asset.model, batch.level, stream, batch.tilted)
             if not ok then self.onerror(asset.shape, err) end
         end
         clear(stream)

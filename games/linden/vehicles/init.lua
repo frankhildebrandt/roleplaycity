@@ -125,4 +125,12 @@ function Fleet:draw(renderer, camera, shadow)
     require("games.linden.vehicles.render")(self, renderer, camera, shadow)
 end
 
+-- Submit the headlights of all occupied cars once per frame, before any pass is drawn.
+function Fleet:lights(renderer)
+    local Lights = require("games.linden.vehicles.lights")
+    for _, car in ipairs(self.list) do
+        if car.driver then Lights.road(renderer, self.world, car) end
+    end
+end
+
 return Fleet

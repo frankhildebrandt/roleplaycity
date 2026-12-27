@@ -128,7 +128,7 @@ local function streaming()
             assert(#horizon.rows == (range == 3 and 1 or 2))
             assert(submissions(horizon, point) == count(horizon.patches) + #horizon.rows + 2)
             assert(submissions(horizon, point, true) == #horizon.nearby + 2)
-            assert(submissions(horizon, point, false, true) == 9)
+            assert(submissions(horizon, point, false, 40) == 9)
             assert(count(live) == count(tiles.loaded) + count(horizon.patches) + 3)
         end
     end
@@ -167,7 +167,7 @@ local function models()
     local buffer = stream
     first.x, first.cx = -1, -1
     assert(draw(15) == 0 and x == -1 and door.x == 0)
-    assert(draw(19, true) == 1 and draw(17) == 0 and stream == buffer)
+    assert(draw(19, 40) == 1 and draw(17) == 0 and stream == buffer)
     camera.reflected = true
     assert(draw(17) == 1)
     camera.reflected = false

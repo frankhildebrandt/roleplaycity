@@ -7,7 +7,7 @@ local shader = require("engine.client.shader")
 window.open(720, 480, "Beschilderung", true)
 window.limit(0)
 local fonts = Fonts.new()
-local renderer = Renderer.new(256, shader("world.vs"), shader("world.fs"))
+local renderer = Renderer.new(256, shader)
 local output = (arg[3] or "build") .. "/signs-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
 
 -- Measure the painted area across moving frames without depending on an OS-specific font raster.

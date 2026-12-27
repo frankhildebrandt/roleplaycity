@@ -1,5 +1,6 @@
+local Materials = require("games.linden.scenery.materials")
 local Pier = {}
-local oak, tar, plank = 0x724d37, 0x273440, 0xc49967
+local oak, tar, plank = Materials.bark + 0x724d37, 0x273440, 0xc49967
 
 local function tyre(k, x, z)
     k:tube(x, 1.4, z, x, 0.96, z, 0.04, 0.04, 4, oak)

@@ -158,9 +158,8 @@ for _, yaw in ipairs({0, 37, 90, 173, -124}) do
     lights({light = function(_, x, y, z, radius)
         count = count + 1
         assert(x == x and z == z and y > flat() and radius > 0)
-    end}, nil, origin)
-    assert(count == 8)
-    lights({light = function() error("Distant motel uses a light slot") end}, nil, {x = 150, z = 150})
+    end})
+    assert(count == 34)
 end
 print("PASS motel rotated across grid cells, six rooms, 100 seat interactions")
 

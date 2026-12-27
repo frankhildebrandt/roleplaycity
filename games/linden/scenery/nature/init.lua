@@ -1,5 +1,6 @@
-local Trees = require("games.linden.scenery.nature.trees")
 local Ground = require("games.linden.scenery.nature.ground")
+local Species = require("games.linden.scenery.nature.species")
+local Trees = require("games.linden.scenery.nature.trees")
 local Nature = {}
 
 -- Keep the placement sequence local to a tile and independent of the order it streams in.
@@ -11,65 +12,39 @@ local function sequence(i, j)
     end
 end
 
--- Broad, continuous patches leave open meadows and mixed stands across tile seams.
-local function growth(x, z)
-    return math.sin(x / 95 + z / 63) * math.cos(z / 72 - x / 44) + 0.5 * math.sin((x + z) / 39)
-end
-
-local function species(biome, roll, x, z)
-    if biome == "forest" then
-        local patch = growth(x, z)
-        if roll < 0.64 + patch * 0.24 then return "fir" end
-        if roll < 0.84 + patch * 0.085 then return "broadleaf" end
-        if roll < 0.89 + patch * 0.085 then return "boulder" end
-    elseif biome == "rock" then
-        if roll < 0.28 then return "boulder" end
-        if roll < 0.34 then return "fir" end
-    elseif biome == "grass" then
-        local patch = growth(x, z)
-        if roll < 0.016 then return "boulder" end
-        if roll < 0.064 + patch * 0.14 then return "broadleaf" end
-        if roll < 0.082 + patch * 0.16 then return "fir" end
-    elseif biome == "field" then
-        if math.abs(x - Ground.hedge(x, z)) < 2.4 then
-            if roll < 0.32 then return "broadleaf" end
-        elseif roll < 0.047 then
-            return "bale"
-        end
-    elseif biome == "sand" and roll < 0.045 then
-        return "boulder"
-    end
-end
-
--- Return the blocking footprint, height and the clearance required around the crown or rock.
-local function dimensions(kind, biome, size)
-    if kind == "bale" then return 1.45, 1.45, 1.45, 1.1 end
-    if kind == "boulder" then
+-- Clearance includes the furthest branch and the maximum displacement in a gust.
+local function dimensions(name, biome, size, seed)
+    if name == "bale" then return name, 1.45, 1.45, 1.45, 1.1, seed end
+    if name == "boulder" then
         local w = (1.3 + size * 2.3) * (biome == "rock" and 1 or 0.68)
-        return w, w * 0.83, w * 0.69, w * 0.7
+        return name, w, w * 0.83, w * 0.69, w * 0.7, seed
     end
-    local fir = kind == "fir"
-    local h = (fir and 10 + size * 9 or 7 + size * 5) * (biome == "rock" and 0.64 or 1)
-    local diameter = h * (fir and 0.033 or 0.051)
-    return diameter, diameter, h, h * (fir and 0.19 or 0.32)
+    local form = Species[name]
+    local h = (form.height + size * form.range) * (biome == "rock" and 0.74 or 1)
+    local diameter = h * form.width
+    local radius = h * (form.kind == "fir" and 0.19 or 0.32)
+    return form.kind, diameter, diameter, h, radius, form.first + seed % form.count
 end
 
+-- Keep every solid inside its own tile so a neighbour can be evicted independently.
 function Nature.populate(cell, terrain, clear)
     local plants = {terrain = terrain, clear = clear}
     cell.nature = plants
     local random = sequence(cell.i, cell.j)
-    for dz = -20, 20, 8 do
-        for dx = -20, 20, 8 do
-            local x = cell.x + dx + (random() - 0.5) * 4.2
-            local z = cell.z + dz + (random() - 0.5) * 4.2
-            local _, biome = terrain.sample(x, z)
-            local kind = species(biome, random(), x, z)
-            local size, variant = random(), math.floor(random() * 1000)
-            if kind then
-                local w, d, h, radius = dimensions(kind, biome, size)
-                if clear(x, z, radius) then
+    local step = 48 / 7
+    for j = -3, 3 do
+        for i = -3, 3 do
+            local x = cell.x + i * step + (random() - 0.5) * 4.2
+            local z = cell.z + j * step + (random() - 0.5) * 4.2
+            local y, biome = terrain.sample(x, z)
+            local name = Species.pick(biome, y, x, z, random(), random())
+            local size, seed, yaw = random(), math.floor(random() * 1000), random() * math.pi * 2
+            if name then
+                local kind, w, d, h, radius, variant = dimensions(name, biome, size, seed)
+                if math.abs(x - cell.x) + w/2 <= 24 and math.abs(z - cell.z) + d/2 <= 24 and clear(x, z, radius) then
                     local plant = {kind = kind, variant = variant, x = x, y = terrain.height(x, z),
                                    z = z, w = w, d = d, h = h, vegetation = true}
+                    if Species[name] then plant.species, plant.yaw = name, yaw end
                     plants[#plants + 1] = plant
                     cell.solids[#cell.solids + 1] = plant
                 end
@@ -84,7 +59,7 @@ function Nature.draw(g, cell, detail)
     for _, plant in ipairs(cell.nature) do
         draw[plant.kind](g, plant.x - cell.x, plant.y, plant.z - cell.z, plant, detail)
     end
-    if detail < 2 then Ground.scatter(g, cell, detail, sequence(cell.i, cell.j + 1277)) end
+    Ground.scatter(g, cell, detail, sequence(cell.i, cell.j + 1277))
 end
 
 return Nature

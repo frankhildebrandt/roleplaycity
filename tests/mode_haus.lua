@@ -125,17 +125,15 @@ local function visit(objects, origin, style)
         sit(walk({{x, -13.46}, {3.27, -14}, {3.27, -16.38}, {4, -16.38}}), 4.86, -16.2675)
     end)
 
-    local count, p = 0, point(cabins[1].x, cabins[1].z)
+    local count, cabin, p = 0, false, point(cabins[1].x, cabins[1].z)
     local renderer = {}
     function renderer:light(x, y, z, range, colour, power)
         count = count + 1
-        if count == 1 then assert(close(x, p.x) and close(z, p.z) and close(y, floor + 2.92)) end
+        cabin = cabin or close(x, p.x) and close(z, p.z) and close(y, floor + 2.92)
         assert(range > 0 and colour > 0 and power > 0)
     end
-    lights(renderer, nil, p)
-    assert(count == 8)
-    lights(renderer, nil, point(0, 68))
-    assert(count == 8)
+    lights(renderer)
+    assert(count == 14 and cabin)
 end
 
 -- Include the island's street furniture, automatic entrance and furnished sales floor.

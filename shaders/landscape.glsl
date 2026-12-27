@@ -1,71 +1,110 @@
-// Stable world-space texture detail. The geometry stores distance and station, not an image per tile.
-float grain(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-}
-
-float variation(vec2 p) {
-    vec2 k = floor(p);
-    vec2 a = fract(p);
-    a = a * a * (3.0 - 2.0 * a);
-    return mix(mix(grain(k), grain(k + vec2(1,0)), a.x),
-               mix(grain(k + vec2(0,1)), grain(k + 1.0), a.x), a.y);
-}
-
-vec3 foliage(vec3 color, float distanceToEye) {
-    vec2 p = position.xz + position.y * vec2(0.61, 0.89);
-    float clump = variation(p * 2.1) - 0.5;
-    float leaf = variation(p * 11.5) - 0.5;
-    return color * (1.0 + (0.38 * clump + 0.31 * leaf) * (1.0 - smoothstep(25.0, 80.0, distanceToEye)));
-}
-
 float stripe(float from, float halfWidth, float pixel) {
     return 1.0 - smoothstep(halfWidth - pixel, halfWidth + pixel, abs(from));
 }
 
-vec3 landscape(vec3 color, float distanceToEye) {
-    vec2 p = position.xz;
-    float near = 1.0 - smoothstep(26.0, 90.0, distanceToEye);
-    float broad = (variation(p * 0.12) - 0.5) * 0.14;
-    float speckle = (grain(floor(p * 35.0)) - 0.5) * near;
-    float fine = (variation(p * 2.8) - 0.5) * near;
-    vec3 base = color * (1.0 + broad + 0.18 * fine + 0.115 * speckle);
-    float pixel = clamp(0.65 * length(fwidth(p)), 0.008, 1.4);
-    if (color.r > 0.69 && color.g > 0.62 && color.b > 0.64) {
-        vec2 slabs = p * vec2(1.0, 1.6);
-        slabs.x += floor(slabs.y) * 0.5;
-        vec2 edge = abs(fract(slabs) - 0.5);
-        float line = smoothstep(0.485 - pixel, 0.488 + pixel, max(edge.x, edge.y));
-        base = color * (0.99 + broad * 0.42 + 0.065 * (grain(floor(slabs)) - 0.5) * near);
-        base -= near * (0.078 * line + 0.036 * speckle);
-    } else if (color.r > color.g && color.b < 0.5) {
-        float rows = sin(dot(p, vec2(3.43, -0.65)));
-        base += vec3(0.049, 0.038, 0.012) * rows * (1.0 - smoothstep(40.0, 115.0, distanceToEye));
+// Slabs in running bond. Each one keeps its own tone and sits a little higher or lower than the next.
+void slabs(vec2 grid, float near, float pixel, inout vec3 color, inout Finish finish) {
+    grid.x += floor(grid.y) * 0.5;
+    vec2 edge = abs(fract(grid) - 0.5);
+    float joint = smoothstep(0.485 - pixel, 0.490 + pixel, max(edge.x, edge.y));
+    vec2 tone = vec2(grain(floor(grid)), grain(floor(grid) + 31.7)) - 0.5;
+    apply(material(CONCRETE, level, tone), level, color, finish);
+    finish.normal = normalize(finish.normal + near * vec3(tone.x, 0.0, tone.y) * 0.022);
+    color *= 1.0 + near * (0.15 * tone.x - 0.34 * joint);
+}
+
+// Old and new patches, polished where the wheels run.
+void asphalt(float wheel, float near, inout vec3 color, inout Finish finish) {
+    float patches = noiseOn(level, 0.023).a - 0.5;
+    color = mix(color, vec3(dot(color, vec3(0.333))), 0.5) * vec3(0.96, 0.95, 0.93);
+    color *= 1.0 + 0.22 * patches + 0.06 * wheel;
+    apply(material(ASPHALT, level, vec2(0.0)), level, color, finish);
+}
+
+// The painted colour of the terrain tells its material. Uneven thresholds roughen the borders.
+int groundLayer(vec3 color, float steep, float uneven) {
+    float green = color.g - max(color.r, color.b) + 0.05 * uneven, light = dot(color, vec3(0.3, 0.6, 0.1));
+    float warm = color.r - color.b + 0.08 * uneven;
+    if (steep > 0.5 + uneven) return ROCK;
+    if (green > 0.05) return light + 0.2 * uneven < 0.39 ? SOIL : GRASS;
+    if (warm < 0.14) return uneven > -0.04 ? GRAVEL : ROCK;
+    return warm < 0.32 ? SAND : SOIL;
+}
+
+// Meadows mix fresh and dry tufts, fields keep the rows of the plough.
+void openGround(float dist, inout vec3 color, inout Finish finish) {
+    vec4 broad = noiseOn(level, 0.0067), patches = noiseOn(level, 0.041);
+    float green = smoothstep(0.01, 0.09, color.g - max(color.r, color.b));
+    float steep = smoothstep(0.86, 0.66, finish.normal.y);
+    int layer = groundLayer(color, steep, patches.a - 0.5);
+    float dry = smoothstep(0.42, 0.66, 0.55 * broad.r + 0.45 * patches.r);
+    if (color.r > color.g && color.b < 0.5) {
+        const vec2 plough = vec2(3.43, -0.65);
+        float row = dot(offset.xz, plough) + mod(dot(origin.xz, plough), 6.2831853);
+        float fade = 1.0 - smoothstep(40.0, 115.0, dist);
+        color *= 1.0 + 0.13 * sin(row) * fade;
+        finish.normal = normalize(finish.normal + vec3(0.17, 0.0, -0.03) * cos(row) * fade);
     }
+    color *= mix(vec3(1.0), mix(vec3(0.93, 0.93, 0.90), vec3(1.10, 1.02, 0.86), dry), green);
+    color *= 1.0 + 0.26 * (broad.a - 0.5) + 0.20 * (patches.a - 0.5);
+    apply(material(layer, level, vec2(0.0)), level, color, finish);
+}
+
+// The mesh stores the distance to the road's edge and centre, the station along it and its kind.
+void landscape(float dist, inout vec3 color, inout Finish finish, out float paving) {
+    float near = 1.0 - smoothstep(26.0, 90.0, dist);
+    float pixel = clamp(0.65 * length(fwidth(offset.xz)), 0.008, 1.4);
+    bool town = color.r > 0.69 && color.g > 0.62 && color.b > 0.64;
+    Finish flatFinish = finish;
+    if (town) {
+        color *= 1.0 + 0.20 * (noiseOn(level, 0.047).r - 0.5);
+        slabs(position.xz * vec2(1.0, 1.6), near, pixel, color, finish);
+    } else {
+        openGround(dist, color, finish);
+    }
+    paving = town ? 1.0 : 0.0;
     float verge = uv.x;
-    if (verge > 2.4) return base;
-    float style = secondary.y;
-    float track = abs(uv.y);
-    float station = secondary.x;
-    float paving = 1.0 - smoothstep(-pixel, pixel, verge);
-    float shoulder = 1.0 - smoothstep(0.42, 1.35, verge + fine * 0.38 + speckle * 0.21);
-    vec3 dirt = vec3(0.61, 0.53, 0.39) * (1.0 + 0.25 * fine + 0.17 * speckle + broad);
+    if (verge > 2.4) return;
+    float style = secondary.y, station = secondary.x, track = abs(uv.y);
     float road = smoothstep(-1.85, -1.23, style);
     bool city = style < -0.5;
-    float wheel = smoothstep(0.12, 0.38, abs(abs(track - 1.95) - 0.74));
-    vec3 asphalt = vec3(0.329, 0.355, 0.37) + 0.012 * wheel + 0.024 * fine + 0.069 * speckle + broad * 0.32;
-    if (city) {
-        shoulder = 1.0 - smoothstep(0.12 - pixel, 0.12 + pixel, verge);
-        dirt = vec3(0.81, 0.79, 0.71);
-    }
+    Grain stones = material(GRAVEL, level, vec2(0.0));
+    float shoulder = city ? 1.0 - smoothstep(0.12 - pixel, 0.12 + pixel, verge)
+                          : 1.0 - smoothstep(0.35, 1.45, verge + 1.1 * near * (0.45 - stones.height));
+    vec3 dirt = city ? vec3(0.81, 0.79, 0.71) : vec3(0.57, 0.49, 0.36) * stones.tone;
+    float cover = (1.0 - smoothstep(-pixel, pixel, verge)) * road;
+    if (!city) finish.normal = mix(finish.normal, tilt(flatFinish.normal, level, stones.slope), shoulder);
+    color = mix(color, dirt, shoulder * mix(0.86, 1.0, road));
+    if (cover <= 0.0) return;
+    float wheel = 1.0 - smoothstep(0.12, 0.45, abs(abs(track - 1.95) - 0.74));
+    vec3 deck = vec3(0.345, 0.355, 0.365);
+    asphalt(wheel, near, deck, flatFinish);
     float line = stripe(verge + 0.32, 0.071, pixel);
     float dash = stripe(mod(station + 0.2, 8.0) - 4.0, 1.65, min(pixel, 0.42));
     float interior = smoothstep(1.68, 3.04, -verge);
-    float seam = fwidth(station) / max(0.01, length(fwidth(p)));
+    float seam = fwidth(station) / max(0.01, length(fwidth(offset.xz)));
     float centre = stripe(track, 0.081, pixel) * dash * interior * (1.0 - smoothstep(2.0, 5.0, seam));
-    float paint = max(centre, line * (city ? 0.22 : 0.88));
-    paint *= 1.0 - smoothstep(0.085, 0.39, pixel);
-    asphalt = mix(asphalt, vec3(0.91, 0.90, 0.81) + speckle * 0.07, 0.94 * paint);
-    return mix(mix(base, dirt, shoulder * mix(0.86, 1.0, road)), asphalt, paving * road);
+    float marking = max(centre, line * (city ? 0.22 : 0.88)) * (1.0 - smoothstep(0.085, 0.39, pixel));
+    marking *= 0.80 + 0.35 * smoothstep(0.30, 0.55, noiseOn(level, 0.83).r);
+    deck = mix(deck, vec3(0.88, 0.87, 0.79), min(marking, 0.94));
+    color = mix(color, deck, cover);
+    finish = Finish(normalize(mix(finish.normal, flatFinish.normal, cover)), mix(finish.gloss, flatFinish.gloss, cover),
+                    mix(finish.open, flatFinish.open, cover));
+    paving = max(paving, cover);
+}
+
+// Quay paving and the asphalt in front of the shops.
+void street(float dist, inout vec3 color, inout Finish finish) {
+    float near = 1.0 - smoothstep(18.0, 60.0, dist);
+    vec2 p = position.xz;
+    if (color.r < 0.6) {
+        float track = abs(abs(mod(p.y + 11.5, 48.0) - 24.0) - 1.56);
+        asphalt(1.0 - smoothstep(0.10, 0.50, abs(track - 0.76)), near, color, finish);
+        return;
+    }
+    vec2 slab = floor(p * vec2(0.5, 1.0));
+    vec2 tone = vec2(grain(slab), grain(slab + 31.7)) - 0.5;
+    apply(material(CONCRETE, level, tone), level, color, finish);
+    finish.normal = normalize(finish.normal + near * vec3(tone.x, 0.0, tone.y) * 0.018);
+    color *= 0.97 + 0.30 * (noiseOn(level, 0.071).r - 0.5) + near * 0.13 * tone.x;
 }

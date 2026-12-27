@@ -39,7 +39,7 @@ Server und Client legen mit `require("games.linden.vehicles").new(world)` je ein
 
 Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Positives `move.x` lenkt nach rechts, negatives `move.z` fährt vorwärts und `move.run` bremst. Bei fehlender Eingabe nach einem Verbindungsproblem bremst der Wagen. Die [Kollisionsprüfung](../games/linden/vehicles/collision.lua) bewegt das gedrehte Fahrzeugrechteck in Schritten von höchstens 1/60 Sekunde. Sie prüft Gelände, Weltgrenze, feste Objekte, bewegliche Türflügel und andere Autos.
 
-Das [Modell](../games/linden/vehicles/body.lua) entsteht aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Bei Dunkelheit beleuchtet das nächste besetzte Auto die Straße mit höchstens einer lokalen Lichtquelle.
+Das [Modell](../games/linden/vehicles/body.lua) entsteht aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Bei Dunkelheit beleuchtet jedes besetzte Auto die Straße vor sich mit einer [bewegten Lichtquelle](grafik.md#lampen).
 
 ## Prüfen
 

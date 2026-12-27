@@ -1,10 +1,11 @@
 #include "objects.hpp"
-#include <rlgl.h>
+#include "gpu/mesh_image.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <string_view>
+#include <utility>
 
 namespace {
 // Convert linear glTF factors to the display-space palette used by the world shader.
@@ -14,7 +15,7 @@ unsigned char channel(float factor) {
     return static_cast<unsigned char>(std::lround(s * 255));
 }
 
-Mesh upload(const cgltf_primitive& part, bool textured) {
+auto upload(const cgltf_primitive& part, bool textured, BoundingBox& box) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     const auto* index = part.indices;
     if (!base || base->count == 0 || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
@@ -22,6 +23,10 @@ Mesh upload(const cgltf_primitive& part, bool textured) {
         index->count > 3000000)
         throw std::runtime_error("Invalid static primitive. Run import_asset.py first");
     auto vertices = rpc::unpack(base, base->count, cgltf_type_vec3);
+    for (size_t i = 0; i < vertices.size(); i += 3) {
+        const Vector3 point{vertices[i], vertices[i + 1], vertices[i + 2]};
+        box = {Vector3Min(box.min, point), Vector3Max(box.max, point)};
+    }
     auto normals =
         rpc::unpack(cgltf_find_accessor(&part, cgltf_attribute_type_normal, 0), base->count, cgltf_type_vec3);
     std::vector<float> uv;
@@ -42,9 +47,14 @@ Mesh upload(const cgltf_primitive& part, bool textured) {
         MemFree(gpu.indices);
         throw std::runtime_error("Invalid static mesh indices");
     }
+#ifdef RPC_GPU
+    std::unique_ptr<unsigned short, decltype(&MemFree)> indices(gpu.indices, MemFree);
+    return rpc::gpu::MeshBuffer(gpu);
+#else
     UploadMesh(&gpu, false);
     gpu.vertices = gpu.normals = gpu.texcoords = nullptr;
     return gpu;
+#endif
 }
 } // namespace
 
@@ -59,19 +69,28 @@ StaticModel::~StaticModel() {
 }
 
 void StaticModel::release() {
+#ifdef RPC_GPU
+    levels = {};
+#else
     for (auto& level : levels) {
-        for (auto& part : level)
+        for (auto& part : level.parts)
             UnloadMesh(part.mesh);
-        level.clear();
+        level = {};
     }
     for (auto& pair : textures)
         UnloadTexture(pair.second);
+#endif
     textures.clear();
     data.reset();
 }
 
+#ifdef RPC_GPU
+SDL_GPUTexture* StaticModel::load(const cgltf_image& image) {
+    if (const auto it = textures.find(&image); it != textures.end()) return it->second.get();
+#else
 Texture2D StaticModel::load(const cgltf_image& image) {
     if (const auto it = textures.find(&image); it != textures.end()) return it->second;
+#endif
     const auto* view = image.buffer_view;
     if (!view || !image.mime_type || view->size > std::numeric_limits<int>::max())
         throw std::runtime_error("Missing embedded texture");
@@ -79,28 +98,34 @@ Texture2D StaticModel::load(const cgltf_image& image) {
     if (mime != "image/png" && mime != "image/jpeg") throw std::runtime_error("Unsupported texture");
     const auto* bytes = cgltf_buffer_view_data(view);
     if (!bytes) throw std::runtime_error("Empty texture");
-    auto pixels =
-        LoadImageFromMemory(mime == "image/png" ? ".png" : ".jpg", bytes, static_cast<int>(view->size));
-    if (!IsImageValid(pixels)) throw std::runtime_error("Could not decode texture");
-    auto texture = LoadTextureFromImage(pixels);
-    UnloadImage(pixels);
+    MeshImage pixels(LoadImageFromMemory(mime == "image/png" ? ".png" : ".jpg", bytes,
+                                        static_cast<int>(view->size)));
+    if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not decode texture");
+#ifdef RPC_GPU
+    gpu::MeshTexture texture(gpu::uploadTexture(pixels.image, false));
+    return textures.emplace(&image, std::move(texture)).first->second.get();
+#else
+    auto texture = LoadTextureFromImage(pixels.image);
     if (!IsTextureValid(texture)) throw std::runtime_error("Could not upload texture");
     GenTextureMipmaps(&texture);
     SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
     SetTextureWrap(texture, TEXTURE_WRAP_REPEAT);
     textures.emplace(&image, texture);
     return texture;
+#endif
 }
 
-void StaticModel::prepare(int level) {
-    if (!data || level < 0 || static_cast<size_t>(level) >= data->meshes_count)
+// Upload a level when it is first drawn.
+const StaticModel::Level& StaticModel::level(int index) {
+    if (!data || index < 0 || static_cast<size_t>(index) >= data->meshes_count)
         throw std::runtime_error("Unknown model LOD");
-    auto& parts = levels[level];
-    if (!parts.empty()) return;
-    const auto& mesh = data->meshes[level];
-    if (!mesh.name || mesh.name != "LOD" + std::to_string(level) || !mesh.primitives_count)
+    auto& [parts, bounds] = levels[index];
+    if (!parts.empty()) return levels[index];
+    const auto& mesh = data->meshes[index];
+    if (!mesh.name || mesh.name != "LOD" + std::to_string(index) || !mesh.primitives_count)
         throw std::runtime_error("Run import_asset.py before placing the model");
     parts.reserve(mesh.primitives_count);
+    BoundingBox box{{INFINITY, INFINITY, INFINITY}, {-INFINITY, -INFINITY, -INFINITY}};
     for (size_t i = 0; i < mesh.primitives_count; ++i) {
         const auto& primitive = mesh.primitives[i];
         Part part{};
@@ -114,22 +139,14 @@ void StaticModel::prepare(int level) {
                 part.texture = load(*tex->image);
             }
         }
-        part.mesh = upload(primitive, part.texture.id != 0);
-        parts.push_back(part);
+#ifdef RPC_GPU
+        part.mesh = upload(primitive, part.texture != nullptr, box);
+#else
+        part.mesh = upload(primitive, part.texture.id != 0, box);
+#endif
+        parts.push_back(std::move(part));
     }
-}
-
-void StaticModel::draw(Material material, int level, const std::vector<Matrix>& transforms) {
-    prepare(level);
-    auto& diffuse = material.maps[MATERIAL_MAP_DIFFUSE];
-    const auto previous = diffuse;
-    for (const auto& part : levels[level]) {
-        diffuse.color = part.tint;
-        diffuse.texture = part.texture.id ? part.texture : previous.texture;
-        if (part.doubleSided) rlDisableBackfaceCulling();
-        DrawMeshInstanced(part.mesh, material, transforms.data(), static_cast<int>(transforms.size()));
-        if (part.doubleSided) rlEnableBackfaceCulling();
-    }
-    diffuse = previous;
+    bounds = Sphere::around(box);
+    return levels[index];
 }
 } // namespace rpc

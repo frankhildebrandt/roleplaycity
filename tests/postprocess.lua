@@ -1,7 +1,7 @@
 local shader = require("engine.client.shader")
 window.open(640, 480, "Postprocess test", true)
 window.limit(0)
-local renderer = Renderer.new(256, shader("world.vs"), shader("world.fs"))
+local renderer = Renderer.new(256, shader)
 local chart = Geometry.new()
 
 -- Equal angular stripe widths on two planes reveal depth-dependent blur.

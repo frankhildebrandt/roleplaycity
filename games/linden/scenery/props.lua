@@ -1,29 +1,33 @@
+local Materials = require("games.linden.scenery.materials")
 local Seats = require("games.linden.seats")
 local Props = {}
 local iron, wood = 0x304346, 0xb5754a
+local greens = Materials.palette(Materials.leaves, {0x709951, 0x589065, 0x87a951, 0x9eba57, 0x4e8060})
 
 function Props.tree(g, x, z, seed, detail)
-    g:box(x, 0.21, z, 1.9, 0.42, 1.9, 0xb5ab9a)
-    g:box(x, 0.44, z, 1.65, 0.05, 1.65, 0x746147)
-    g:tube(x, 0.34, z, x + 0.14, 3.6, z, 0.21, 0.12, 8, 0x745741)
+    g:box(x, 0.21, z, 1.9, 0.42, 1.9, Materials.concrete + 0xb5ab9a)
+    g:box(x, 0.44, z, 1.65, 0.05, 1.65, Materials.soil + 0x746147)
     local height = 4.55 + seed % 4 * 0.21
+    g:plant(x, 0.46, z, height + 2.2, 1)
+    g:tube(x, 0.34, z, x + 0.14, 3.6, z, 0.21, 0.12, 8, Materials.bark + 0x745741)
     if detail > 0 then
-        g:oval(x, height, z, 2.45, 2.2, 2.4, 8, 0x709a56)
+        g:oval(x, height, z, 2.45, 2.2, 2.4, 8, Materials.leaves + 0x709a56)
+        g:still()
         return
     end
-    local greens = {0x709951, 0x589065, 0x87a951, 0x9eba57, 0x4e8060}
     for i = 1, 7 do
         local angle = i * 2.4 + seed
         local dx, dz = math.sin(angle), math.cos(angle)
         local y = height - 1 + i * 0.3
-        g:tube(x + 0.14, 2.1 + i * 0.12, z, x + dx * 1.2, y, z + dz * 1.2, 0.1, 0.05, 6, 0x795b43)
+        g:tube(x + 0.14, 2.1 + i * 0.12, z, x + dx * 1.2, y, z + dz * 1.2, 0.1, 0.05, 6, Materials.bark + 0x795b43)
         g:oval(x + dx * 1.1, y, z + dz * 1.15, 1.28, 1.2, 1.35, 8, greens[(i + seed) % 5 + 1])
     end
-    g:oval(x, height + 1.3, z, 1.5, 1.35, 1.46, 9, 0x94b95d)
+    g:oval(x, height + 1.3, z, 1.5, 1.35, 1.46, 9, Materials.leaves + 0x94b95d)
     for i = 0, 7 do
         local a = i * math.pi / 4
-        g:oval(x + math.cos(a) * 0.64, 0.55, z + math.sin(a) * 0.64, 0.36, 0.27, 0.36, 6, 0x7d9845)
+        g:oval(x + math.cos(a) * 0.64, 0.55, z + math.sin(a) * 0.64, 0.36, 0.27, 0.36, 6, Materials.leaves + 0x7d9845)
     end
+    g:still()
 end
 
 function Props.plant(g, x, y, z, scale)

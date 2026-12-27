@@ -6,7 +6,7 @@ local shader = require("engine.client.shader")
 window.open(960, 600, "Ragdoll test", true)
 assert(not window.visible())
 window.limit(0)
-local renderer = Renderer.new(1024, shader("world.vs"), shader("world.fs"))
+local renderer = Renderer.new(1024, shader)
 -- Build both the colliders and their visible geometry from the same dimensions.
 local function scene(boxes)
     local world = World.new({size = 8, extent = 1, generate = function(cell) cell.solids = boxes end})

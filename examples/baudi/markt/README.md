@@ -40,8 +40,8 @@ Die Gruppe übernimmt die Mitte der Eingangsschwelle als `origin` mit `x`, `z`
 und optionalem `yaw` in Grad. Die Generatoren arbeiten in Spielmetern mit +Y
 nach oben und +Z zum Kunden. Der Hallenboden liegt 12 mm über dem Gelände.
 Die Sitzregistrierung umfasst zehn Caféstühle, vier Kassenhocker und einen
-Hocker an der Retoure. `lights(renderer, cell, player)` ergänzt im Umkreis von
-sieben Metern um das Bäckereidach drei warme Pendelleuchten.
+Hocker an der Retoure. `lights(renderer)` meldet die drei warmen Pendelleuchten
+unter dem Bäckereidach an.
 
 | Bereich | Lokale Position |
 | --- | --- |

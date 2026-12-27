@@ -5,12 +5,12 @@ local switch = {"Aus", "Ein"}
 Options.pages = {
     {
         {"range", "Sichtweite", {"2,2 km", "3,3 km", "4,3 km"}, 2, "Gelände, Gebäude und Vegetation"},
-        {"detail", "Geometriedetails", {"Niedrig", "Mittel", "Hoch"}, 2, "Entfernung für feine Modelle"},
+        {"detail", "Geometriedetails", {"Niedrig", "Mittel", "Hoch"}, 2, "Modelle, Materialien, Lampenschatten"},
         {"reflections", "Spiegelungen", switch, 2, "Spiegelbilder auf nassen Straßen"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
     }, {
-        {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein"}, 2, "Raytracing im sichtbaren Bild"},
+        {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein"}, 2, "Feine Schatten an Kanten und Füßen"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
     }, {

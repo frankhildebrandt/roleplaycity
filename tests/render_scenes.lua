@@ -1,0 +1,112 @@
+local Templates = require("games.linden.editor.templates")
+local Weather = require("games.linden.environment.weather")
+local Schedule = require("games.linden.environment.config")
+local Scenes = {}
+
+-- Place, camera, clock and weather are fixed, so two builds can be compared image by image.
+Scenes.list = {
+    {name = "kai-mittag", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 12, sky = "sun"},
+    {name = "kai-abend", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 17.4, sky = "sun"},
+    {name = "kai-regen", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 15, sky = "rain"},
+    {name = "kai-nacht", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 22, sky = "sun"},
+    {name = "kai-nachtregen", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 22, sky = "rain"},
+    {name = "kanal", x = 9, z = 14.6, yaw = 1.9, pitch = 0.12, hour = 10, sky = "sun"},
+    {name = "markt", x = -5, z = -52, yaw = -0.1, pitch = 0.02, hour = 11, sky = "sun"},
+    {name = "stadt", x = -108, z = 80, yaw = 0, pitch = 0.1, hour = 16, sky = "sun"},
+    {name = "stadt-wolken", x = -108, z = 80, yaw = 0, pitch = 0.1, hour = 14, sky = "clouds"},
+    {name = "wohnviertel", x = -255, z = 72, yaw = 2.4, pitch = 0.05, hour = 9, sky = "sun"},
+    {name = "pass", x = -914, z = -4001, yaw = 0.13, pitch = 0.05, hour = 9, sky = "sun"},
+    {name = "nebel", x = -914, z = -4001, yaw = 0.13, pitch = 0.05, hour = 8, sky = "fog"},
+    {name = "gipfel", x = -2066, z = -3429, yaw = 2.17, pitch = 0.02, hour = 16.5, sky = "sun"},
+    {name = "forst", x = -2894, z = -2680, yaw = 0.44, pitch = 0.01, hour = 13, sky = "sun"},
+    {name = "see", x = 1303, z = -2386, yaw = 0.06, pitch = 0.04, hour = 10, sky = "sun"},
+    {name = "muehle", x = 686, z = -1510, yaw = 0.23, pitch = -0.08, hour = 18.3, sky = "sun"},
+    {name = "strand", x = 3233, z = -2084, yaw = 1.23, pitch = 0.04, hour = 7.2, sky = "sun"},
+    {name = "marsch", x = 864, z = 1606, yaw = -0.6, pitch = 0.03, hour = 15, sky = "clouds"},
+    {name = "hafen", x = 426, z = 3574, yaw = 2.56, pitch = 0.03, hour = 12, sky = "sun"},
+    {name = "cafe", x = -2.1, z = -2.6, yaw = 0.5, pitch = 0.1, hour = 13, sky = "sun", first = true},
+    {name = "laden-nacht", x = 90, z = -2, yaw = 3.55, pitch = 0.14, hour = 21, sky = "rain", first = true},
+    {name = "strasse-nacht", x = -108, z = 60, yaw = 0, pitch = 0.05, hour = 22, sky = "sun"},
+    {name = "strasse-nachtregen", x = -108, z = 60, yaw = 0, pitch = 0.05, hour = 22, sky = "rain"},
+    {name = "salon-nacht", x = -24, z = 33.4, yaw = math.pi, pitch = 0.08, hour = 22, sky = "sun", first = true},
+    {name = "salon-aussen", x = -24, z = 19, yaw = math.pi, pitch = 0.03, hour = 22, sky = "sun"},
+    {name = "baudi-aussen", x = -243, z = -2, yaw = 0, pitch = 0.03, hour = 22, sky = "sun"},
+    {name = "baudi-halle", x = -243, z = -30, yaw = 0.15, pitch = 0.05, hour = 22, sky = "sun", first = true},
+    {name = "wache-nacht", x = 143, z = -41, yaw = 0, pitch = 0.03, hour = 22, sky = "sun"},
+    {name = "personen-nacht", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 22, sky = "sun", guests = 6},
+    {name = "stadt-fern", x = 330, z = 330, yaw = -0.78, pitch = 0.02, hour = 22, sky = "sun"},
+    {name = "himmel-mittag", x = -914, z = -4001, yaw = 2.2, pitch = -0.42, hour = 13, sky = "sun", first = true},
+    {name = "himmel-abend", x = -914, z = -4001, yaw = -1.3, pitch = -0.30, hour = 17.7, sky = "sun", first = true},
+    {name = "himmel-wolken", x = -914, z = -4001, yaw = 2.2, pitch = -0.42, hour = 13, sky = "clouds", first = true},
+    {name = "sterne", x = -914, z = -4001, yaw = 0.13, pitch = -0.15, hour = 23, sky = "sun"},
+}
+
+-- Size the hidden window in physical pixels, independent of the display scale.
+function Scenes.resize(width, height)
+    window.limit(0)
+    window.minimum(200, 150)
+    local w, h = window.size()
+    local pw, ph = window.renderSize()
+    window.resize(math.floor(width * w / pw + 0.5), math.floor(height * h / ph + 0.5))
+    window.begin()
+    window.finish()
+end
+
+function Scenes.start(client, game)
+    local me = game.spawn(1, "Render")
+    me.state.look = Templates.codes[5]
+    client.session = {players = {me}, id = 1, count = 1, inbox = game.inbox.new(), action = function() end}
+    return me
+end
+
+function Scenes.climate(game, scene, hour)
+    local weather = Weather.new(Schedule.weather)
+    weather:set(scene.sky, 0, 0)
+    return game.environment.preview(hour or scene.hour, 12, weather:read(1))
+end
+
+-- Place other people in two rows ahead of the player, facing the camera at different angles.
+local function invite(client, game, scene)
+    local players = client.session.players
+    for i = #players, 2, -1 do players[i] = nil end
+    for i = 1, scene.guests or 0 do
+        local guest = game.spawn(i + 1, "Gast" .. i)
+        local ahead, side = 2.6 + 1.9 * math.floor((i - 1) / 2), i % 2 == 0 and 1.1 or -1.2
+        guest.x = scene.x + math.sin(scene.yaw) * ahead + math.cos(scene.yaw) * side
+        guest.z = scene.z - math.cos(scene.yaw) * ahead + math.sin(scene.yaw) * side
+        guest.yaw = math.pi - scene.yaw + 0.5 * side
+        guest.state.look = Templates.codes[(i - 1) % (#Templates.names - 1) + 2]
+        players[i + 1] = guest
+    end
+    client.session.count = #players
+end
+
+function Scenes.enter(client, game, scene)
+    invite(client, game, scene)
+    local me, camera = client.session.players[1], client.camera
+    me.x, me.z, me.yaw, me.speed = scene.x, scene.z, -scene.yaw, 0
+    camera.lastX, camera.lastZ, camera.first = me.x, me.z, scene.first or false
+    camera.yaw, camera.pitch, camera.approach = scene.yaw, scene.pitch, nil
+    client.world.environment = Scenes.climate(game, scene)
+    client.actors:update(client.session.players, 1)
+end
+
+-- Lamps draw their surroundings one per frame. The previous renderer had nothing to wait for.
+function Scenes.settle(client)
+    for _ = 1, Renderer.beginLamp and 170 or 1 do client:render(0) end
+end
+
+function Scenes.capture(client, game)
+    Scenes.resize(1600, 1000)
+    Scenes.start(client, game)
+    for _, scene in ipairs(Scenes.list) do
+        if not arg[3] or scene.name:find(arg[3], 1, true) then
+            Scenes.enter(client, game, scene)
+            Scenes.settle(client)
+            for i = 0, 3 do client:render(i / 60, i == 3 and "build/szene-" .. scene.name .. ".png" or nil) end
+            print("PASS", scene.name)
+        end
+    end
+end
+
+return Scenes

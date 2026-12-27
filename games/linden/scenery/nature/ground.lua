@@ -1,12 +1,9 @@
-local Foliage = require("games.linden.scenery.nature.foliage")
 local Plants = require("games.linden.scenery.nature.plants")
+local Shrubs = require("games.linden.scenery.nature.shrubs")
+local Species = require("games.linden.scenery.nature.species")
 local Stone = require("games.linden.scenery.nature.stone")
-local Ground = {boulder = Stone.boulder}
-local shrubs = {
-    {0x12374b2c, 0x124b6735, 0x12668543, 0x128ca64f},
-    {0x12435934, 0x12597a3e, 0x127d964b, 0x129cb45d},
-    {0x12334732, 0x1242653d, 0x12567e4b, 0x1274a361},
-}
+local Ground = {boulder = Stone.boulder, hedge = Species.hedge}
+local sin, cos, abs = math.sin, math.cos, math.abs
 
 function Ground.bale(g, x, y, z, bale, detail)
     local a = bale.variant % 2 * math.pi / 2 + (bale.variant % 11 - 5) * 0.065 - 0.17
@@ -24,74 +21,94 @@ function Ground.bale(g, x, y, z, bale, detail)
     roll(-0.42, 0.025, 0.74, 0x8c7c53)
 end
 
--- Follow continuous field boundaries even when the row crosses a tile edge.
-function Ground.hedge(x, z)
-    local shift = z * 0.19 + math.sin(z / 133) * 17 + math.sin(z / 23) * 2
-    return shift + math.floor((x - shift) / 138 + 0.5) * 138
+-- Sample in world space so the hedge, its gaps and its species cross tile boundaries.
+local function hedge(g, cell, detail, height)
+    if abs(cell.x - Ground.hedge(cell.x, cell.z)) > 35 then return end
+    for row = cell.z - 23, cell.z + 23, 2 do
+        local z = row + 0.29 * sin(row * 2.71)
+        local x = Ground.hedge(cell.x, z) + 0.34 * sin(row * 0.89)
+        local seed = sin(row * 18.37 + x * 1.73) * 858.3 % 1
+        if x >= cell.x - 24 and x < cell.x + 24 and sin(z/9 + x/13) + seed > -0.46 then
+            local _, biome = cell.nature.terrain.sample(x, z)
+            if biome == "field" then Shrubs.place(g, cell, x, z, biome, seed, detail, height) end
+        end
+    end
 end
 
-local function bush(g, x, y, z, radius, detail, variant)
-    local colors = shrubs[math.floor(variant * #shrubs) + 1]
-    local h = radius * (0.68 + 0.17 * math.sin(variant * 29))
-    if detail > 0 then
-        g:oval(x, y + h * 0.67, z, radius, h, radius, 6, colors[3])
-    else
-        Foliage.cluster(g, x, y + h * 0.67, z, radius * 0.94, h, variant * 41, colors, 3, 4)
-        if variant > 0.72 then
-            for i = 1, 9 do
-                local a = variant * 61 + i * 2.4
-                local r = radius * (0.51 + 0.15 * math.sin(a * 5))
-                local by = y + h * (0.63 + math.sqrt(1 - (r / (radius * 0.8))^2))
-                g:oval(x + r * math.cos(a), by, z + r * math.sin(a), 0.098, 0.076, 0.091, 5, 0xe7dcb0)
+local function patch(x, z)
+    return 0.5 + 0.27 * sin(x/6.1 - z/4.7) + 0.23 * cos(z/3.5 + x/8.9)
+end
+
+-- Keep pockets of scrub in both near levels. Every satellite has its own terrain root.
+local function scrub(g, cell, detail, height, random)
+    local terrain = cell.nature.terrain
+    for i = 1, 21 do
+        local cx, cz = random()*48 - 24, random()*48 - 24
+        local group, seed = random(), random()
+        for j = 0, math.floor(seed * 3) do
+            local a = seed * 31 + j * 2.4
+            local x = cell.x + cx + j * cos(a) * 1.37
+            local z = cell.z + cz + j * sin(a) * 1.37
+            if abs(x-cell.x) < 24 and abs(z-cell.z) < 24 and group < patch(x,z) + 0.13 then
+                local y, biome = terrain.sample(x, z)
+                if biome == "forest" or biome == "grass" or (biome == "rock" and y < 330 and group < 0.23)
+                    or (biome == "sand" and y > (terrain.sea or -3) + 1 and group < 0.25) then
+                    Shrubs.place(g, cell, x, z, biome, (seed + j*0.39) % 1, detail, height)
+                end
             end
         end
     end
 end
 
-local function hedge(g, cell, detail, random)
-    if math.abs(cell.x - Ground.hedge(cell.x, cell.z)) > 35 then return end
+local density = {forest = 0.64, grass = 0.88, field = 0.83, sand = 0.58, rock = 0.37}
+
+local function clump(g, cell, x, z, biome, seed, cover, height)
+    local count = math.floor(cover * (biome == "forest" and 3 or 5))
+    for i = 1, count do
+        local a = seed * 23 + i * 2.4
+        local radius = 0.37 + 0.21 * i
+        local u, v = x + radius * cos(a), z + radius * sin(a)
+        if abs(u-cell.x) < 24 and abs(v-cell.z) < 24 and cell.nature.clear(u, v, 0.55) then
+            local y, ground = cell.nature.terrain.sample(u, v)
+            if ground == biome and y > (cell.nature.terrain.sea or -3) + 0.32 then
+                Plants.sprig(g, u-cell.x, height(u,v), v-cell.z, biome, (seed + i*0.39) % 1)
+            end
+        end
+    end
+end
+
+-- Reuse the first taller clumps at medium range. Low grass and scree are local detail.
+local function meadow(g, cell, detail, height, random)
     local terrain, clear = cell.nature.terrain, cell.nature.clear
-    for z = cell.z - 23, cell.z + 23, 2 do
-        local x = Ground.hedge(cell.x, z)
-        local v = random()
-        if x >= cell.x - 24 and x < cell.x + 24 and v > 0.07 then
-            local _, biome = terrain.sample(x, z)
-            if biome == "field" and clear(x, z, 1.6) then
-                bush(g, x - cell.x, terrain.height(x, z), z - cell.z, 1.07 + v * 0.48, detail, v)
+    for i = 1, detail == 0 and 192 or 24 do
+        local x, z = cell.x + random()*48 - 24, cell.z + random()*48 - 24
+        local roll, seed = random(), random()
+        local y, biome = terrain.sample(x, z)
+        local cover = patch(x, z)
+        if density[biome] and y > (terrain.sea or -3) + 0.32
+            and roll < density[biome] + 0.83 * (cover - 0.5) and clear(x, z, 1.1) then
+            if (biome == "rock" and seed < 0.57) or (biome == "sand" and seed < 0.18) then
+                if detail == 0 then Stone.scree(g, cell, x, z, seed, height) end
+            else
+                Plants.patch(g, x-cell.x, height(x,z), z-cell.z, biome, seed, detail, cover)
+                if detail == 0 and biome ~= "rock" then clump(g, cell, x, z, biome, seed, cover, height) end
             end
         end
     end
 end
 
--- Ground cover is generated only when a nearby client mesh is requested.
 function Ground.scatter(g, cell, detail, random)
-    hedge(g, cell, detail, random)
-    local terrain, clear = cell.nature.terrain, cell.nature.clear
+    local terrain = cell.nature.terrain
     local height = detail == 0 and terrain.sampler and terrain.sampler() or terrain.height
+    hedge(g, cell, detail, height)
+    if detail == 2 then return end
     if detail == 0 then
         for _, plant in ipairs(cell.nature) do
             if plant.kind == "boulder" then Stone.fragments(g, cell, plant, height) end
         end
     end
-    local _, centre = terrain.sample(cell.x, cell.z)
-    local open = centre == "grass" or centre == "field"
-    local count = detail > 0 and 12 or open and 96 or 52
-    for i = 1, count do
-        local x, z = cell.x + random() * 46 - 23, cell.z + random() * 46 - 23
-        local v = random()
-        local _, biome = terrain.sample(x, z)
-        local scrub = i <= 12 and (biome == "forest" or biome == "grass" or (biome == "sand" and v < 0.25))
-        if Plants.supports(biome) and (scrub or detail == 0) and clear(x, z, 1.2) then
-            local dx, dz = x - cell.x, z - cell.z
-            if scrub then
-                bush(g, dx, height(x, z), dz, 0.46 + 0.58 * v, detail, v)
-            elseif (biome == "rock" and v < 0.84) or (biome == "sand" and v < 0.58) then
-                Stone.scree(g, cell, x, z, v, height)
-            else
-                Plants.patch(g, dx, height(x, z), dz, biome, v)
-            end
-        end
-    end
+    scrub(g, cell, detail, height, random)
+    meadow(g, cell, detail, height, random)
 end
 
 return Ground

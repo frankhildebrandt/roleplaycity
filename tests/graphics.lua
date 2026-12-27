@@ -1,6 +1,10 @@
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
 if arg[2] == "postprocess" then return require("tests.postprocess") end
+if arg[2] == "bewegung" then return require("tests.world_motion") end
+if arg[2] == "lichtflut" then return require("tests.lichtflut_graphics") end
+if arg[2] == "speicher" then return require("tests.speicher_graphics") end
 if arg[2] == "signs" then return require("tests.signs") end
+if arg[2] == "lamps" then return require("tests.render_lamps") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
@@ -21,6 +25,10 @@ if arg[2] == "characters" then return require("tests.character_graphics")(client
 if arg[2] == "hair_picker" then return require("tests.hair_picker_graphics")(client, Game) end
 if arg[2] == "styles" then return require("tests.hairstyles")(client.scene.renderer) end
 if arg[2] == "weather" then return require("tests.weather_graphics")(client, Game) end
+if arg[2] == "scenes" then return require("tests.render_scenes").capture(client, Game) end
+if arg[2] == "flicker" then return require("tests.render_flicker").run(client, Game) end
+if arg[2] == "materials" then return require("tests.render_materials")(client, Game) end
+if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")

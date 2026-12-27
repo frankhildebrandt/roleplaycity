@@ -1,3 +1,5 @@
+local Lamps = require("games.linden.placements.lamps")
+
 local function coffee(site, x, z, top)
     site:place("cappuccino", {x = x, z = z, lift = top})
 end
@@ -50,16 +52,15 @@ local function bakery(site, floor)
     return site:place("baudi_markt_backdach", {x = x, z = z, lift = floor})
 end
 
--- Keep the warm counter lighting local to the canopy, leaving room for the hall lights.
+-- Three warm lights under the canopy.
 return function(site, floor)
     tables(site, floor)
     local roof = bakery(site, floor)
-    return function(renderer, _, player)
-        if (player.x - roof.x)^2 + (player.z - roof.z)^2 > 7^2 then return end
-        for i = -1, 1 do
-            local x = roof.x + i * 1.953 * roof.c + 0.326 * roof.s
-            local z = roof.z - i * 1.953 * roof.s + 0.326 * roof.c
-            renderer:light(x, roof.y + 2.173, z, 3.6, 0xffd698, 0.39)
-        end
+    local lamps = {}
+    for i = -1, 1 do
+        local x = roof.x + i * 1.953 * roof.c + 0.326 * roof.s
+        local z = roof.z - i * 1.953 * roof.s + 0.326 * roof.c
+        lamps[#lamps + 1] = {x = x, y = roof.y + 2.173, z = z, radius = 3.6, power = 0.39}
     end
+    return Lamps.all(lamps, 0xffd698)
 end

@@ -27,7 +27,7 @@ index(Atlas.venues)
 -- Maintain short open approaches to the landmarks without clearing entire forest tiles.
 local approaches = Buckets.new(96)
 local function approach(id, x, z, width)
-    local start = Atlas.targets[id]
+    local start = type(id) == "string" and Atlas.targets[id] or id
     local dx, dz = x - start.x, z - start.z
     local path = {x = start.x, z = start.z, dx = dx, dz = dz, length2 = dx*dx + dz*dz, width = width}
     approaches:add(path, math.min(x, start.x) - 12, math.min(z, start.z) - 12,
@@ -37,6 +37,10 @@ approach("muehle", 707, -1559, 6)
 approach("pass", -894, -4052, 4)
 approach("forst", -2872, -2711, 3.5)
 approach("gipfel", -2041, -3388, 3.5)
+
+-- Reserve the driveway to the Seestraße even when a new forest seed adds trees behind the motel.
+local bay = require("games.linden.vehicles.parking")[8]
+approach(bay, bay.x, -2090, 2.4)
 
 local function onApproach(x, z, radius)
     local list = approaches:at(x, z)

@@ -22,7 +22,7 @@ end
 function Camera:place(world, player)
     local dx, dz = math.sin(self.yaw), -math.cos(self.yaw)
     local ground = player.ground or world:height(player.x, player.z)
-    self.ground = ground
+    self.floor = ground
     local target = {x = player.x, y = ground + math.max(1.3, self.height - 0.22), z = player.z}
     local zoom = self.car and self.zoom + 2.8 or self.zoom
     local distance = zoom * math.cos(self.pitch)

@@ -1,4 +1,5 @@
 -- Six-metre bays. Origin is the centre of the reception threshold. Local +Z faces the street.
+local Lamps = require("games.linden.placements.lamps")
 local defaultRooms = {"duene", "reede", "duene", "reede"}
 local floor = 0.01
 
@@ -124,7 +125,7 @@ local function endWall(site, x, side)
     site:place("motel_namenszug", {x = x + side * 0.053, z = -3.55, yaw = side * 90, lift = 0.824, scale = 1.17})
 end
 
--- The renderer has eight light slots. Place them in the same transformed frame as the meshes.
+-- Place the lights in the same transformed frame as the meshes.
 local function lighting(items, first)
     local lamps = {}
     local function lamp(item, dy, forward, radius, color, power)
@@ -142,17 +143,7 @@ local function lighting(items, first)
         elseif id == "motel_wandleuchte" then lamp(item, -0.095, 0.395, 2.47, 0xffcf87, 0.438)
         elseif id == "motel_tischlampe" then lamp(item, 0.387, 0.248, 2.34, 0xffcc81, 0.462) end
     end
-    return function(renderer, _, player)
-        for _, light in ipairs(lamps) do
-            light.distance = (light.x - player.x)^2 + (light.z - player.z)^2
-        end
-        table.sort(lamps, function(a, b) return a.distance < b.distance end)
-        for i = 1, math.min(8, #lamps) do
-            local light = lamps[i]
-            if light.distance > 40^2 then break end
-            renderer:light(light.x, light.y, light.z, light.radius, light.color, light.power)
-        end
-    end
+    return Lamps.all(lamps)
 end
 
 return function(objects, origin, rooms)

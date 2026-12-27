@@ -50,7 +50,7 @@ style.scenery.lights = lights
 style.scenery.update = require("games.linden.scenery").update
 ```
 
-Bei mehreren Gruppen die nächstgelegene wählen. Je nach Standort leuchten acht der 13 Hänge- und Außenleuchten im Umkreis von 32 m.
+Bei mehreren Gruppen im [Lichthaken](grafik.md#lampen) jede Lichtfunktion einmal pro Bild aufrufen. Alle 13 Hänge- und Außenleuchten leuchten gleichzeitig.
 
 **Drehpunkt** ist die Mitte der vorderen Schwelle. Bei 0° zeigt die Fassade nach Süden (+Z), bei 90° nach Osten (+X). Lokal reichen die Teile von −6,94 bis +6,43 m in X und von −14,66 bis +1,61 m in Z. Haupt- und Seiteneingang freihalten. Die Öffnungen sind 2,04 bzw. 1,20 m breit, die Stürze beginnen bei 2,40 m.
 

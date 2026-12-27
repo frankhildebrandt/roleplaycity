@@ -1,8 +1,14 @@
 #pragma once
 
+#include "frustum.hpp"
+#ifdef RPC_GPU
+#include "gpu/mesh.hpp"
+#endif
+
 #include <raylib.h>
 
 #include <cstdint>
+#include <cstddef>
 #include <vector>
 
 namespace rpc {
@@ -25,13 +31,35 @@ class Geometry {
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
     void particle(float x, float y, float z, float phase, float seed);
     void grid(float x, float z, float step, int side, const std::vector<Sample>& samples, bool textured);
+    bool plant(Vector3 base, float height, float flexibility, int key, float yaw);
+    void still();
+    static void clearPlants();
+    std::size_t triangles() const { return vertices.size() / 3; }
     void upload();
     void release();
+#ifdef RPC_GPU
+    const gpu::MeshBuffer& mesh() const { return buffer; }
+#else
     const Mesh& mesh() const { return gpu; }
+#endif
+    const Sphere& bounds() const { return sphere; }
 
   private:
+    void vertex(Vector3 point, Vector3 normal, Color color);
     void quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t color);
+#ifdef RPC_GPU
+    gpu::MeshBuffer buffer;
+#else
     Mesh gpu{};
+#endif
+    struct Root {
+        Vector3 base{};
+        float height = 0, flexibility = 0, sine = 0, cosine = 1;
+        std::size_t first = 0;
+        int key = 0;
+    } root;
+    float sway = 0;
+    Sphere sphere;
     std::vector<Vector3> vertices;
     std::vector<Vector3> normals;
     std::vector<Color> colors;

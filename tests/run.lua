@@ -3,7 +3,7 @@ local suites = {"world", "seating", "streaming", "island", "island_map", "object
                 "venues", "environment", "station", "autohaus", "kneipe", "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
                 "protocol", "rigid", "controls", "identity", "editor", "motion", "audio", "network", "contacts", "phone", "capacity",
-                "lookout", "activation", "corners", "nature", "facades", "visibility", "accessories", "cosmetics",
+                "lookout", "activation", "corners", "nature", "materials", "facades", "visibility", "accessories", "cosmetics",
                 "doors", "profiles", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "hair", "hair_picker",
                 "hair_motion", "prop_catalog", "gestures",
@@ -11,7 +11,9 @@ local suites = {"world", "seating", "streaming", "island", "island_map", "object
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",
                 "tattoos",
-                "tattoo_studios"}
+                "tattoo_studios",
+                "plant_cache",
+                "lichtflut", "speicher"}
 if dedicated then suites = {"protocol", "network", "capacity", "profiles", "rigid"} end
 if arg[2] == "admissions" then suites = {"admissions"} end
 for _, suite in ipairs(suites) do

@@ -1,5 +1,6 @@
+local Materials = require("games.linden.scenery.materials")
 local Civic = {}
-local copper, brick, gold = 0x41786e, 0xaa5e48, 0xe4b86a
+local copper, brick, gold = 0x41786e, Materials.brick + 0xaa5e48, 0xe4b86a
 
 local function arch(k, x, y, z, radius)
     k:box(x, y / 2, z, radius * 2, y, 0.36, k.trim)

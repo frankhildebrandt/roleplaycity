@@ -18,7 +18,7 @@ local cabins = require("games.linden.placements.mode.haus.kabinen")
 
 Die Mitte der Eingangsschwelle liegt bei `origin.x` und `origin.z`. Die Ladenfront zeigt bei `yaw = 0` nach +Z. Drehungen erfolgen in Grad. Die Einrichtung steht über der Höhe an der Schwelle oder über `origin.y`, jeweils zuzüglich `origin.lift`. Der Bodenbelag trägt 12 mm auf. Die Spielwelt benötigt eine ebene begehbare Fläche von 20 × 18 m.
 
-Der Haupteingang ist 3 m breit. Die beiden 2,80 m hohen Automatikflügel setzt Linden über [eingangstueren.lua](../../../games/linden/placements/eingangstueren.lua) ein. In der losen Werkstattvorschau bleibt die Öffnung frei. Die Schaufenster nutzen niedrige Brüstungen und freie Sicht zwischen den Pfosten. Der Rückgabewert `lights(renderer, cell, player)` wählt aus 14 Leuchten bis zu acht nahe Lichtquellen aus.
+Der Haupteingang ist 3 m breit. Die beiden 2,80 m hohen Automatikflügel setzt Linden über [eingangstueren.lua](../../../games/linden/placements/eingangstueren.lua) ein. In der losen Werkstattvorschau bleibt die Öffnung frei. Die Schaufenster nutzen niedrige Brüstungen und freie Sicht zwischen den Pfosten. Der Rückgabewert `lights(renderer)` meldet pro Bild alle 14 Leuchten an.
 
 Der Quergang reicht von z = −10,5 bis −12,5 m. Die sechs Schiebetüren liegen bei z = −12,64 m. Von links nach rechts folgen Kunden-WC, drei Umkleiden, Büro und Personal-WC. Die [Kabinenpositionen](../../../games/linden/placements/mode/haus/kabinen.lua) liegen auf den runden Matten bei x = −5,25 / −2,25 / 0,75 m und z = −15,25 m. Die Spiegel zeigen eine gebackene Reflexion. Alle drei Bänke, beide Bürositze und beide Toiletten sind als Sitzplätze registriert.
 

@@ -1,11 +1,12 @@
+local Materials = require("games.linden.scenery.materials")
 local Stone = {}
 local sin, cos, abs = math.sin, math.cos, math.abs
-local granite = {
-    {0x125c5e59, 0x12777a76, 0x12838682, 0x1293968d, 0x12b7b8ac},
-    {0x12555859, 0x12686f70, 0x12787e81, 0x128c9393, 0x12a2aca9},
-    {0x126a6259, 0x1282796d, 0x12918879, 0x12a09784, 0x12bcb19c},
-    {0x12595b50, 0x12717467, 0x12808275, 0x128e9282, 0x12b6b799},
-}
+local granite = Materials.palette(Materials.rock, {
+    {0x5c5e59, 0x777a76, 0x838682, 0x93968d, 0xb7b8ac},
+    {0x555859, 0x686f70, 0x787e81, 0x8c9393, 0xa2aca9},
+    {0x6a6259, 0x82796d, 0x918879, 0xa09784, 0xbcb19c},
+    {0x595b50, 0x717467, 0x808275, 0x8e9282, 0xb6b799},
+})
 
 local function band(g, a, b, c, d, color)
     g:triangle(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z, color)

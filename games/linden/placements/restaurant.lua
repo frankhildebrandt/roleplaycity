@@ -1,4 +1,5 @@
 -- Kutter & Klee. The origin is the centre of the street entrance, facing +Z.
+local Lamps = require("games.linden.placements.lamps")
 local rooms = require("games.linden.placements.restaurant.raeume")
 local tableTop = 0.771
 
@@ -160,7 +161,7 @@ local function lighting(site)
     local lamps = {}
     local function pendant(x, z, height, scale)
         local item = site:place("restaurant_pendel", {x = x, z = z, lift = height or 2.61, scale = scale})
-        lamps[#lamps + 1] = item
+        lamps[#lamps + 1] = {x = item.x, y = item.y - 0.04, z = item.z, radius = 4.28 * item.scale, power = 0.69}
     end
     for _, side in ipairs({-1, 1}) do
         pendant(side * 5.92, -2.72)
@@ -169,18 +170,7 @@ local function lighting(site)
         pendant(side * 2.96, -11.64)
     end
     for _, z in ipairs({-2.29, -5.1, -7.91}) do pendant(-9.57, z, 2.3984, 0.64) end
-    return function(renderer, _, player)
-        if player then
-            for _, lamp in ipairs(lamps) do
-                lamp.distance = (lamp.x - player.x)^2 + (lamp.z - player.z)^2
-            end
-            table.sort(lamps, function(a, b) return a.distance < b.distance end)
-        end
-        for i = 1, 8 do
-            local lamp = lamps[i]
-            renderer:light(lamp.x, lamp.y - 0.04, lamp.z, 4.28 * lamp.scale, 0xffc780, 0.69)
-        end
-    end
+    return Lamps.all(lamps, 0xffc780)
 end
 
 -- With no origin, install the seat definitions for standalone furniture only.

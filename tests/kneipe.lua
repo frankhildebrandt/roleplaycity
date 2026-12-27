@@ -68,23 +68,17 @@ for _, id in ipairs({"pils", "kaigold", "dartscheibe", "teppich", "haengelampe",
     assert(#props.library["kneipe_" .. id].colliders == 0, id)
 end
 
-local function lamps(draw, origin)
+local function lamps(draw)
     local result = {}
     function result:light(x, y, z, range, color, power)
         assert(range > 0 and power > 0 and color > 0)
         self[#self+1] = {x = x, y = y, z = z}
     end
-    draw(result, nil, {x = 200, z = 0})
-    assert(#result == 0)
-    for _, z in ipairs({0, -6.5, -12.5}) do
-        local x, depth = transform(origin)(0, z)
-        local before = #result
-        draw(result, nil, {x = x, z = depth})
-        assert(#result == before + 8)
-    end
+    draw(result)
+    assert(#result == 13)
     return result
 end
-local near, turned = lamps(light, first), lamps(rotatedLight, second)
+local near, turned = lamps(light), lamps(rotatedLight)
 for i, lamp in ipairs(near) do
     local x, z = rotate(lamp.x, lamp.z)
     assert(close(x, turned[i].x) and close(z, turned[i].z) and close(lamp.y, turned[i].y))

@@ -1,6 +1,7 @@
+local Materials = require("games.linden.scenery.materials")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Port = {}
-local blue, white, ochre = 0x315367, 0xede4cc, 0xd19235
+local blue, white, ochre = 0x315367, Materials.plaster + 0xede4cc, 0xd19235
 
 function Port.depot(k, b)
     local w, d, eave = b.w * 0.96, b.d * 0.91, b.h * 0.69

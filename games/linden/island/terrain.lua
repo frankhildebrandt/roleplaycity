@@ -98,6 +98,10 @@ local station = Atlas.targets.land.origin
 platform(station.x - 2, station.z, 20, 20, natural(station.x - 2, station.z), 15)
 local atelier = Atlas.targets.havn.origin
 platform(atelier.x, atelier.z + 9, 28, 26, natural(atelier.x, atelier.z + 9), 12)
+local studio = Atlas.targets.lichtflut.origin
+platform(studio.x, studio.z + 11, 36, 34, natural(studio.x, studio.z + 11), 7)
+local warehouse = Atlas.targets.speicher.origin
+platform(warehouse.x, warehouse.z + 11, 34, 32, natural(warehouse.x, warehouse.z + 11), 12)
 local market = Atlas.targets.baudi.origin
 local function yard(x, z)
     return abs(x - market.x) <= 48 and z >= market.z - 53 and z <= market.z + 33
@@ -117,12 +121,15 @@ end
 -- Follow the graded surface right up to the road instead of floating paving over a slope.
 local showroom = Atlas.targets.autohaus.origin
 local function forecourt(x, z)
+    if abs(x - warehouse.x) <= 16 and z >= warehouse.z - 20 and z <= warehouse.z + 25 then return true end
+    if abs(x - studio.x) <= 16 and z >= studio.z - 20 and z <= studio.z + 25 then return true end
     if yard(x, z) or (abs(x - market.x) <= 45 and z > market.z + 30 and z <= market.z + 38) then return true end
     if abs(x - atelier.x) <= 10 and z < atelier.z and z > atelier.z - 18 then return true end
     if abs(x - showroom.x - 2) <= 18 and z >= showroom.z and z <= showroom.z + 16 then return true end
     if abs(z - station.z) <= 6 and x >= station.x and x <= station.x + 23 then return true end
     if abs(x - motel.x - 12) <= 16 and z >= motel.z and z <= motel.z + 11 then return true end
-    return abs(x - motel.x) <= 3 and z >= motel.z + 11 and z <= motel.z + 28
+    return (abs(x - motel.x) <= 3 or abs(x - motel.x - 17) <= 2.4)
+        and z >= motel.z + 11 and z <= motel.z + 28
 end
 
 local function biome(x, z, y, distance)

@@ -40,4 +40,12 @@ for _, studio in ipairs(require("games.linden.tattoos.studios")) do
     venues[#venues + 1] = site
 end
 
+local studio = venue("lichtflut", "Lichtflut", "Musik und Film · Seestraße am Oststrand", 3112, -2070, 8, 180)
+studio.service = "music"
+venues[#venues + 1] = studio
+
+local warehouse = venue("speicher", "Speicher 7", "Tonstudio · Fischerweg im Westhafen", -3490, -680, 8, 180)
+warehouse.service = "music"
+venues[#venues + 1] = warehouse
+
 return venues

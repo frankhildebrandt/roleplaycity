@@ -1,3 +1,4 @@
+local Materials = require("games.linden.scenery.materials")
 local Props = require("games.linden.scenery.props")
 local interior = require("games.linden.scenery.interior")
 local cream, frame, trim = 0xffedcd, 0x273c3e, 0xe9c999
@@ -58,13 +59,13 @@ end
 
 return function(g, shop, detail)
     local x, accent = shop.x, colors[shop.index]
-    g:box(x, 2, -11, 12.8, 4.12, 0.28, 0xd2ae89)
+    g:box(x, 2, -11, 12.8, 4.12, 0.28, Materials.plaster + 0xd2ae89)
     g:box(x, 3.52, 0, opening, 1.08, 0.42, accent)
     g:box(x, 3.63, 0.26, 6.72, 0.89, 0.15, frame)
     g:box(x, 4.04, 0.36, 6.7, 0.046, 0.07, trim)
     g:box(x, 3.21, 0.36, 6.7, 0.046, 0.07, trim)
     for _, side in ipairs({-1, 1}) do
-        g:box(x + side * 6.28, 2.025, -5.38, 0.24, 4.07, 10.96, 0xe7c39a)
+        g:box(x + side * 6.28, 2.025, -5.38, 0.24, 4.07, 10.96, Materials.plaster + 0xe7c39a)
         if detail == 0 then
             display(g, x + side * 3.7, accent)
             Props.plant(g, x + side * 5.75, 0, 0.55, 1.06)
@@ -73,7 +74,7 @@ return function(g, shop, detail)
         end
     end
     if detail > 0 then
-        g:box(x, 1.65, 0, opening, 1.98, 0.23, 0x45646b)
+        g:box(x, 1.65, 0, opening, 1.98, 0.23, Materials.glass + 0x45646b)
         g:box(x, 0.3, 0.1, opening, 0.72, 0.23, accent)
         g:box(x, 2.82, 0.52, 12.65, 0.36, 1.91, accent)
         return

@@ -15,17 +15,24 @@ Geometry::~Geometry() {
 }
 
 void Geometry::release() {
+#ifdef RPC_GPU
+    buffer = {};
+#else
     if (gpu.vboId) UnloadMesh(gpu);
     gpu = {};
+#endif
+}
+
+void Geometry::vertex(Vector3 point, Vector3 normal, Color color) {
+    vertices.push_back(point);
+    normals.push_back(normal);
+    colors.push_back(color);
 }
 
 void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
     const auto normal = Vector3Normalize(Vector3CrossProduct(b - a, c - a));
-    for (Vector3 point : {a, b, c}) {
-        vertices.push_back(point);
-        normals.push_back(normal);
-        colors.push_back(color(rgb));
-    }
+    for (Vector3 point : {a, b, c})
+        vertex(point, normal, color(rgb));
 }
 
 void Geometry::quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t rgb) {
@@ -49,12 +56,17 @@ void Geometry::grid(float x, float z, float step, int side, const std::vector<Sa
     auto point = [&](int i) -> Vector3 {
         return {x + (i % side) * step, samples[i].height, z + (i / side) * step};
     };
+    // Neighbouring samples give a smooth slope. The border has to make do with one side.
+    auto slope = [&](int i) {
+        const int col = i % side, row = i / side;
+        const int left = col ? i - 1 : i, right = col < side - 1 ? i + 1 : i;
+        const int back = row ? i - side : i, front = row < side - 1 ? i + side : i;
+        return Vector3Normalize({(samples[left].height - samples[right].height) / ((right - left) * step), 1,
+                                 (samples[back].height - samples[front].height) / ((front - back) / side * step)});
+    };
     auto emit = [&](int a, int b, int c) {
-        const auto n = Vector3Normalize(Vector3CrossProduct(point(b) - point(a), point(c) - point(a)));
         for (int i : {a, b, c}) {
-            vertices.push_back(point(i));
-            normals.push_back(n);
-            colors.push_back(samples[i].color);
+            vertex(point(i), slope(i), samples[i].color);
             if (textured) {
                 uv.push_back(samples[i].uv);
                 secondary.push_back(samples[i].secondary);
@@ -87,11 +99,19 @@ void Geometry::box(Vector3 center, Vector3 size, uint32_t rgb, Vector3 rotation)
     face(Vector3Negate(z), y, x);
 }
 
+// Tubes with few sides are posts with edges, all others are round.
 void Geometry::tube(Vector3 from, Vector3 to, float base, float tip, int sides, uint32_t rgb) {
     sides = std::clamp(sides, 3, 64);
     const auto axis = Vector3Normalize(to - from);
     const auto u = Vector3Normalize(Vector3Perpendicular(axis));
     const auto v = Vector3CrossProduct(axis, u);
+    const auto tilt = axis * ((base - tip) / Vector3Distance(from, to));
+    auto wall = [&](Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc) {
+        if (sides < 6) return triangle(a, b, c, rgb);
+        vertex(a, Vector3Normalize(na + tilt), color(rgb));
+        vertex(b, Vector3Normalize(nb + tilt), color(rgb));
+        vertex(c, Vector3Normalize(nc + tilt), color(rgb));
+    };
     auto previous = u;
     for (int i = 1; i <= sides; ++i) {
         const auto angle = 2 * PI * i / sides;
@@ -102,11 +122,11 @@ void Geometry::tube(Vector3 from, Vector3 to, float base, float tip, int sides, 
         const auto d = to + previous * tip;
         if (base > 0) {
             triangle(from, b, a, rgb);
-            triangle(a, b, c, rgb);
+            wall(a, b, c, previous, next, next);
         }
         if (tip > 0) {
             triangle(to, d, c, rgb);
-            triangle(a, c, d, rgb);
+            wall(a, c, d, previous, next, previous);
         }
         previous = next;
     }
@@ -115,20 +135,24 @@ void Geometry::tube(Vector3 from, Vector3 to, float base, float tip, int sides, 
 void Geometry::oval(Vector3 center, Vector3 radius, int sides, uint32_t rgb) {
     sides = std::clamp(sides, 4, 32);
     const int bands = sides / 2;
-    auto point = [=](int ring, int i) {
+    auto emit = [&](int ring, int i) {
         const float u = 2 * PI * i / sides;
         const float v = PI * (static_cast<float>(ring) / bands - 0.5f);
-        return center + Vector3{radius.x * std::cos(v) * std::cos(u), radius.y * std::sin(v),
-                                radius.z * std::cos(v) * std::sin(u)};
+        const Vector3 unit{std::cos(v) * std::cos(u), std::sin(v), std::cos(v) * std::sin(u)};
+        vertex(center + unit * radius, Vector3Normalize(unit / radius), color(rgb));
     };
     for (int ring = 0; ring < bands; ++ring) {
         for (int i = 0; i < sides; ++i) {
-            const auto a = point(ring, i);
-            const auto b = point(ring + 1, i);
-            const auto c = point(ring + 1, i + 1);
-            const auto d = point(ring, i + 1);
-            if (ring < bands - 1) triangle(a, b, c, rgb);
-            if (ring > 0) triangle(a, c, d, rgb);
+            if (ring < bands - 1) {
+                emit(ring, i);
+                emit(ring + 1, i);
+                emit(ring + 1, i + 1);
+            }
+            if (ring > 0) {
+                emit(ring, i);
+                emit(ring + 1, i + 1);
+                emit(ring, i + 1);
+            }
         }
     }
 }
@@ -144,10 +168,19 @@ void Geometry::particle(float x, float y, float z, float phase, float seed) {
     }
 }
 
-// UploadMesh borrows the staging arrays only until the GPU buffers have been filled.
+// Both backends copy the staging arrays before returning.
 void Geometry::upload() {
     if (vertices.empty()) return;
     release();
+    BoundingBox box{vertices.front(), vertices.front()};
+    for (const auto& point : vertices)
+        box = {Vector3Min(box.min, point), Vector3Max(box.max, point)};
+    sphere = Sphere::around(box);
+    sphere.radius += sway;
+    sway = 0;
+#ifdef RPC_GPU
+    Mesh gpu{};
+#endif
     gpu.vertexCount = static_cast<int>(vertices.size());
     gpu.triangleCount = gpu.vertexCount / 3;
     gpu.vertices = &vertices.front().x;
@@ -159,11 +192,15 @@ void Geometry::upload() {
         gpu.texcoords = &uv.front().x;
         gpu.texcoords2 = &secondary.front().x;
     }
+#ifdef RPC_GPU
+    buffer = rpc::gpu::MeshBuffer(gpu);
+#else
     UploadMesh(&gpu, false);
     gpu.vertices = nullptr;
     gpu.normals = nullptr;
     gpu.colors = nullptr;
     gpu.texcoords = gpu.texcoords2 = nullptr;
+#endif
     std::vector<Vector3>().swap(vertices);
     std::vector<Vector3>().swap(normals);
     std::vector<Color>().swap(colors);
@@ -173,6 +210,14 @@ void Geometry::upload() {
 
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
+    Geometry::clearPlants();
+    shape.set_function("plant", [](Geometry& g, float x, float y, float z, float height, float flex,
+                                    sol::optional<int> key, sol::optional<float> yaw) {
+        return g.plant({x, y, z}, height, flex, key.value_or(0), yaw.value_or(0));
+    });
+    shape.set_function("still", &Geometry::still);
+    shape.set_function("clearPlants", &Geometry::clearPlants);
+    shape.set_function("triangles", &Geometry::triangles);
     shape.set_function("particle", &Geometry::particle);
     shape.set_function(
         "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values) {

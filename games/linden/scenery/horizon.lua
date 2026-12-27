@@ -134,13 +134,16 @@ function Horizon:update(player, warmup, tiles)
     if tiles then tiles:publish() end
 end
 
+-- A shadow pass gives its reach in metres. Only a wide one also needs the distant patches.
 function Horizon:draw(renderer, camera, shadow)
     local dx, dz = math.sin(camera.yaw), -math.cos(camera.yaw)
-    local patches = (shadow or camera.reflected) and self.nearby or self.patches
+    local close = camera.reflected or (shadow and shadow < self.range * 48 + 48)
+    local patches = close and self.nearby or self.patches
     for _, p in pairs(patches) do
         local x, z = p.x + p.size / 2 - camera.eye.x, p.z + p.size / 2 - camera.eye.z
         local visible = camera.overview or x * dx + z * dz > -p.size * 0.71 - 16
-        if (shadow and max(abs(x), abs(z)) < 70) or (not shadow and visible) then
+        if shadow then visible = max(abs(x), abs(z)) < shadow + p.size / 2 end
+        if visible then
             renderer:draw(p.mesh, 0, 0, 0, 0, 0, 0)
         end
     end

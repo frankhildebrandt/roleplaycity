@@ -23,26 +23,18 @@ local function freight(site)
     site:row("baudi_hof_leuchte", {x = -44.68, z = -25, dz = 20, count = 3, yaw = 90, lift = paving})
 end
 
--- Reserve at most two of the eight light slots for the courtyard.
-local function lighting(lamps)
-    local radius = 11.6
-    local function emit(renderer, lamp)
-        if lamp then renderer:light(lamp.x, lamp.y + 4.63, lamp.z, radius, 0xffe6bb, 0.47) end
-    end
-    return function(renderer, _, player)
-        local first, second
-        local near, far = radius^2, radius^2
-        for _, lamp in ipairs(lamps) do
-            local d = (lamp.x - player.x)^2 + (lamp.z - player.z)^2
-            if d < near then
-                first, second, near, far = lamp, first, d, near
-            elseif d < far then
-                second, far = lamp, d
-            end
+-- Each post carries a head at both ends of its arm.
+local function lighting(fixtures)
+    local lamps = {}
+    for _, item in ipairs(fixtures) do
+        for _, reach in ipairs({-0.94, 0.94}) do
+            lamps[#lamps + 1] = {
+                x = item.x + reach * item.c, y = item.y + 4.63, z = item.z - reach * item.s,
+                radius = 11.6, power = 0.28, open = true,
+            }
         end
-        emit(renderer, first)
-        emit(renderer, second)
     end
+    return Lamps.all(lamps, 0xffe6bb)
 end
 
 -- The origin is the centre of the main threshold. Roadside adverts are placed separately.

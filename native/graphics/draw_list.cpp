@@ -1,0 +1,99 @@
+#include "draw_list.hpp"
+#include "geometry.hpp"
+
+#include <algorithm>
+
+namespace {
+// Also the size of the uniform array in world.vs, two vectors for each instance.
+constexpr size_t batch = 64;
+
+// The farthest point orders the open sea and the sky behind everything they surround.
+float reach(const rpc::Sphere& sphere) {
+    return Vector3Length(sphere.center) + sphere.radius;
+}
+
+void drawPart(const rpc::StaticModel::Part& part, const rpc::SceneryProgram& program, int count) {
+    if (program.textured) {
+        const auto tint = ColorNormalize(part.tint);
+        glUniform4f(program.tint, tint.x, tint.y, tint.z, tint.w);
+        glBindTexture(GL_TEXTURE_2D, part.texture.id ? part.texture.id : rlGetTextureIdDefault());
+    }
+    if (part.doubleSided) rlDisableBackfaceCulling();
+    glBindVertexArray(part.mesh.vaoId);
+    glDrawElementsInstanced(GL_TRIANGLES, 3 * part.mesh.triangleCount, GL_UNSIGNED_SHORT, nullptr, count);
+    if (part.doubleSided) rlEnableBackfaceCulling();
+}
+} // namespace
+
+namespace rpc {
+void DrawList::begin(const Matrix& clip, Vector3 center) {
+    frustum = Frustum(clip);
+    origin = center;
+    clear();
+}
+
+void DrawList::clear() {
+    items.clear();
+    models.clear();
+    placements.clear();
+}
+
+void DrawList::add(const Geometry& geometry, Matrix model) {
+    if (!geometry.mesh().vboId) return;
+    model.m12 -= origin.x;
+    model.m13 -= origin.y;
+    model.m14 -= origin.z;
+    const Sphere bounds{Vector3Transform(geometry.bounds().center, model), geometry.bounds().radius};
+    if (!frustum.contains(bounds)) return;
+    items.push_back({bounds, reach(bounds), &geometry.mesh(), nullptr, models.size(), 1});
+    models.push_back(model);
+}
+
+void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& objects) {
+    const auto& [parts, bounds] = model.level(level);
+    Item item{{{}, INFINITY}, INFINITY, nullptr, &parts, placements.size(), 0};
+    for (const auto& object : objects) {
+        const auto center = object.apply(bounds.center) - origin;
+        const Sphere sphere{center, bounds.radius * object.scale};
+        if (!frustum.contains(sphere)) continue;
+        item.distance = std::min(item.distance, reach(sphere));
+        placements.push_back(object);
+        ++item.count;
+    }
+    if (item.count) items.push_back(item);
+}
+
+// Skinned and transparent surfaces blend over the finished scenery, so call this before drawing them.
+void DrawList::submit(const SceneryProgram& program) {
+    if (items.empty()) return;
+    std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.distance < b.distance; });
+    draw(program, frustum);
+    clear();
+}
+
+void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
+    glUseProgram(program.shader().id);
+    bindTexture(0, GL_TEXTURE_2D, rlGetTextureIdDefault());
+    int surface = -1;
+    for (const auto& item : items) {
+        if (!view.contains(item.bounds)) continue;
+        const int kind = item.mesh ? 0 : 12;
+        if (kind != surface) glUniform1i(program.surface, surface = kind);
+        if (item.mesh) {
+            glUniformMatrix4fv(program.model, 1, GL_FALSE, MatrixToFloat(models[item.first]));
+            glBindVertexArray(item.mesh->vaoId);
+            glDrawArrays(GL_TRIANGLES, 0, item.mesh->vertexCount);
+            continue;
+        }
+        for (size_t i = 0; i < item.count; i += batch) {
+            const auto count = static_cast<int>(std::min(batch, item.count - i));
+            glUniform4fv(program.placement, 2 * count, &placements[item.first + i].position.x);
+            for (const auto& part : *item.parts)
+                drawPart(part, program, count);
+        }
+    }
+    glBindVertexArray(0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glUseProgram(0);
+}
+} // namespace rpc

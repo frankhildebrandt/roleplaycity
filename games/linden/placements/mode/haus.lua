@@ -1,3 +1,4 @@
+local Lamps = require("games.linden.placements.lamps")
 local rooms = require("games.linden.placements.mode.haus.raeume")
 local designs = {
     {name = "fundstueck", light = 0xffe6c6},
@@ -23,25 +24,6 @@ local function storey(objects, origin)
     return site
 end
 
-local function nearer(a, b)
-    return a.distance < b.distance
-end
-
--- All venues share eight point lights. Keep the nearest fixtures in each player's view.
-local function lighting(lamps, colour)
-    return function(renderer, _, player)
-        for _, light in ipairs(lamps) do
-            light.distance = (light.x - player.x)^2 + (light.z - player.z)^2
-        end
-        table.sort(lamps, nearer)
-        for i = 1, 8 do
-            local light = lamps[i]
-            if light.distance > 40^2 then break end
-            renderer:light(light.x, light.y, light.z, light.radius, colour, light.power)
-        end
-    end
-end
-
 -- Threshold at (0, 0), 3 m clear width, 2.80 m sliding leaves fitted by haustueren.
 return function(objects, origin, style)
     local design = assert(designs[style], "Unknown clothing store design")
@@ -58,5 +40,5 @@ return function(objects, origin, style)
         for _, x in ipairs({-6.25, 0, 6.25}) do lamp("licht_" .. design.name, x, z, 3.04, 6.84, 0.46) end
     end
     rooms(site, design.name, lamp)
-    return lighting(lamps, design.light)
+    return Lamps.all(lamps, design.light)
 end

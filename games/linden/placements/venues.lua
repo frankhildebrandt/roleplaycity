@@ -19,6 +19,8 @@ end
 
 local tattoo = require("games.linden.placements.tattoo")
 local builders = {
+    speicher = require("games.linden.placements.speicher"),
+    lichtflut = require("games.linden.placements.lichtflut"),
     stich = tattoo.stich, mohn = tattoo.mohn,
     friseur = require("games.linden.placements.friseur"),
     baudi = require("games.linden.placements.baudi"),

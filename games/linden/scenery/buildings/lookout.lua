@@ -1,6 +1,7 @@
+local Materials = require("games.linden.scenery.materials")
 local Lookout = require("games.linden.island.lookout")
-local oak, pine = 0x694633, 0xb07c4d
-local colors = {foot = 0x938776, leg = oak, post = oak, beam = oak, floor = pine, roof = oak}
+local oak, pine = Materials.planks + 0x694633, Materials.planks + 0xb07c4d
+local colors = {foot = Materials.concrete + 0x938776, leg = oak, post = oak, beam = oak, floor = pine, roof = oak}
 
 -- Sloping rails follow the centre of each tread, with posts at both ends of a flight.
 local function railing(k, x, y, z, w, h, d, climb)

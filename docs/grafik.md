@@ -1,0 +1,86 @@
+# Licht, Schatten und Materialien
+
+Lua beschreibt, was leuchtet und woraus etwas besteht. Auswahl, Schatten und Zeichenreihenfolge übernimmt der [native Renderer](../native/graphics/renderer.cpp). Deshalb muss kein Raum seine Lampen zählen oder ein- und ausschalten.
+
+## Lampen
+
+Der Lichthaken der Szene läuft einmal pro Bild und meldet **alle** Lampen der geladenen Umgebung an. Jede Platzierungsfunktion mit eigenem Licht liefert dafür `lights(renderer)`.
+
+```lua
+function style.scenery.lights(renderer, tiles, climate)
+    lights(renderer)
+    renderer:light(x, 2.6, z, 5, 0xffd69f, 0.5)
+    renderer:light(x, 3.9, z, 8.6, 0xffc882, 1.3 * climate.lamps, true)
+end
+```
+
+Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter, bleiben auf große Entfernung sichtbar und haben einen Lichthof, der bei Regen und Nebel wächst.
+
+- Gleichzeitig leuchten bis zu 255 Lampen, die nächsten zuerst. In jeder Zelle von 4 m Kantenlänge, weiter außen von 16 m, wirken bis zu 16 davon. Das Zellraster steht fest in der Welt. Drehen und Gehen verändern die Auswahl nicht sprunghaft.
+- Die 144 nächsten Lampen haben ab Detailstufe 2 einen Tiefenwürfel ihrer Umgebung. Ihr Licht endet an Wänden und erreicht dafür fast den doppelten Radius. Pro Bild entsteht höchstens ein Würfel, nach acht Sekunden wird er erneuert.
+- Ohne Tiefenwürfel endet das Licht am angegebenen Radius. Wähle ihn deshalb nicht größer als den Raum.
+- Für Licht, das sich bewegt, etwa an einem Auto, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
+
+## Materialien
+
+Der Renderer erzeugt [14 Materialien](../shaders/material_list.glsl) beim Start selbst. Es gibt dafür keine Bilddateien. Addiere ein [Material](../games/linden/scenery/materials.lua) zur Farbe einer Fläche. Die Farbe bleibt frei wählbar, das Material liefert Struktur, Relief und Glanz.
+
+```lua
+local Materials = require("games.linden.scenery.materials")
+g:box(0, 1.5, 0, 8, 3, 0.3, Materials.brick + 0xaa5e48)
+g:box(0, 1.2, 0.16, 1.4, 1.1, 0.02, Materials.glass + 0x23394d)
+local wood = Materials.palette(Materials.planks, {frame = 0x6b4630, boards = {0x92563d, 0x875038}})
+```
+
+`glass` spiegelt Himmel und Umgebung. `lit` zeigt nach Einbruch der Dunkelheit ein warm beleuchtetes Zimmer. GLB-Modelle behalten ihre eigenen Texturen.
+
+Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es beschreibt Farbe, Höhe, Rauheit und Verschattung eines Punkts mit den [Grundmustern](../shaders/patterns.glsl). Die Kanten müssen sich nahtlos wiederholen. Trage es in [bake.fs](../shaders/bake.fs) und am Ende der beiden oben verlinkten Listen ein und erhöhe die Anzahl der Lagen in [materials.cpp](../native/graphics/materials.cpp). `test materials` vergleicht die Listen, `check3d materials` zeigt jedes Material auf Boden, Wand, Pfeiler und Kugel.
+
+## Schatten und Himmelslicht
+
+Die Sonne wirft Schatten in drei Lagen von 40, 150 und 620 m Breite. Die nahe Lage entsteht in jedem Bild neu und enthält auch Figuren und Türblätter. Die beiden weiten zeigen nur die Umgebung. Pro Bild erneuert der Client höchstens eine davon.
+
+Wie viel Himmel ein Punkt sieht, schätzt der Renderer aus einer Höhenkarte rund um die Figur. Innenräume werden dadurch von selbst dunkler und unter Vordächern wird es schattig. Ein Gebäude braucht dafür ein geschlossenes Dach.
+
+## Flächen dicht übereinander
+
+Der Tiefenpuffer trennt zwei Flächen in 50 m Entfernung ab etwa 1,5 mm, in 100 m ab 5 mm und in 200 m ab 2 cm. Liegen sie dichter zusammen, flimmern sie beim Gehen. Schilder, Leisten und Klinkerschalen brauchen also einen sichtbaren Abstand, oder sie entfallen in den groben Detailstufen.
+
+Die Beschriftung der Bauflächen verwendet eine zur Kamera relative Position. Die nächste Schriftzeile bekommt keinen zusätzlichen Tiefenversatz aus der 2D-Zeichenliste. Der Tiefentest bleibt aktiv, sodass eine Wand auch die Schrift dahinter verdeckt. [B08 und B01](../tests/signs.lua) prüfen Vorder- und Rückseite, Distanz und Verdeckung.
+
+## Vegetation
+
+[Lua](../games/linden/scenery/nature/species.lua) bestimmt Art, Form, Höhe und Nachbarschaft. Linden, Eichen, Birken, Buchen, Erlen, Fichten, Tannen und Kiefern ergeben 54 Varianten in jeweils drei Detailstufen. Der [C++-Zwischenspeicher](../native/graphics/plants.cpp) merkt sich die lokale Geometrie beim ersten Aufbau. Weitere Exemplare derselben Form und Detailstufe erhalten beim Einfügen in eine Kachel ihre eigene Größe und Drehung. **F5** verwirft den Speicher beim Neuladen in der Bauansicht.
+
+Der [Vertexshader](../shaders/world.vs) bewegt die Kronen im Farbpass. Die Wurzel ist verankert. Oben wirken Wind und kleinere Schwingungen stärker. [Haar und Pflanzen](../games/linden/environment/wind.lua) nutzen die gleiche Windfront. Für die stabilen Kollisionen und die seltener aktualisierten Schatten bleibt die Geometrie in Ruhe.
+
+Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees), die [Biegung im Vertexshader](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis) und das [Bündeln von Vegetation](https://dev.epicgames.com/documentation/unreal-engine/foliage-mode-in-unreal-engine?lang=en-US) hilfreich. Hier werden Baumgruppen pro Kachel gezeichnet. Der CPU-Test trennt den Aufbau der Geometrie von der Bildzeit.
+
+## Grafikstufen
+
+| Detailstufe | Materialien | Lampen |
+| --- | --- | --- |
+| 1 | 256 Pixel, rund 10 MB | ohne Schatten |
+| 2 | 512 Pixel, rund 40 MB | mit Schatten |
+| 3 | 1024 Pixel, rund 155 MB | mit Schatten |
+
+Sichtweite und Kontaktstrahlen stellst du unter **O → Grafik und Effekte** getrennt ein.
+
+## Prüfen
+
+```sh
+./build/roleplaycity test plant_cache
+./build/roleplaycity check3d bewegung
+./build/roleplaycity check3d signs
+./build/roleplaycity check3d flicker
+./build/roleplaycity check3d materials
+./build/roleplaycity check3d lamps
+./build/roleplaycity check3d scenes strasse
+./build/roleplaycity check3d timing klein 2
+```
+
+- `flicker` bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen um 14 Uhr zum Nachmessen.
+- `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
+- `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
+- `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.
+- `timing` misst neun Szenen im Stehen und Gehen. Es nennt die Zeit bis zum fertigen Bild und den Anteil der CPU. `klein` steht für 1280 × 800, `gross` für 2560 × 1600 Pixel, die Zahl für die Grafikstufe. Mit `RPC_PROFILE=1` kommt der Anteil von Lua dazu. Der Profiler von LuaJIT ist nicht ganz zuverlässig, ein solcher Lauf kann hängen bleiben.

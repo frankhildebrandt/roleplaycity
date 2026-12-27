@@ -120,13 +120,11 @@ local function render(cell, site)
     function g:sign(text) sign = text end
     function g:light(x, y, z, radius, color, power)
         assert(y > site.y and (x-site.x)^2 + (z-site.z)^2 < radius^2 and power > 0)
-        assert(math.abs(x - cell.x) + 12 < 24 and math.abs(z - cell.z) + 12 < 24, "Light cut off at tile edge")
         lights = lights + 1
     end
     Scenery.label({bold = g}, cell)
-    Scenery.lights(g, cell, site, {lamps = 0})
-    assert(lights == 0 and sign and #sign > 0)
-    Scenery.lights(g, cell, site, {lamps = 1})
+    assert(sign and #sign > 0)
+    Scenery.lights(g, cell, 1)
     assert(lights == 1)
 end
 

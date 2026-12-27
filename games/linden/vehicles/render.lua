@@ -67,14 +67,12 @@ return function(fleet, renderer, camera, shadow)
     fleet.meshes = fleet.meshes or {[0] = {}, [1] = {}, [2] = {}}
     local eye = camera.eye
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
-    local nearest, range = nil, 25^2
     if not shadow and not camera.reflected then bays(fleet, renderer, eye, fleet.meshes) end
     for _, car in ipairs(fleet.list) do
         local dx, dz = car.x - eye.x, car.z - eye.z
         local d2 = dx*dx + dz*dz + (car.y - eye.y)^2
-        if shadow or camera.reflected then
-            if d2 < 12^2 then Lights.contacts(renderer, car, slope(fleet, car)) end
-            if car.driver and d2 < range then nearest, range = car, d2 end
+        if (shadow or camera.reflected) and d2 < 12^2 then
+            Lights.contacts(renderer, car, slope(fleet, car))
         end
         if shadow then
             if d2 < 52^2 then draw(fleet, renderer, fleet.meshes, car, 1, true) end
@@ -83,5 +81,4 @@ return function(fleet, renderer, camera, shadow)
             draw(fleet, renderer, fleet.meshes, car, level, false, d2)
         end
     end
-    if nearest then Lights.road(renderer, fleet.world, nearest) end
 end

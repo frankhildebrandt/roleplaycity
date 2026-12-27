@@ -1,0 +1,17 @@
+#version 330
+
+in vec2 corner;
+flat in vec3 glow;
+flat in float spread;
+out vec4 finalColor;
+
+#include "frame.glsl"
+#include "light.glsl"
+
+// A bright centre and a soft ring, which moist air makes wider and stronger.
+void main() {
+    float r = dot(corner, corner);
+    float ring = max(0.0, 1.0 - r);
+    float light = 0.9 * exp(-mix(70.0, 320.0, spread) * r) + mix(0.026, 0.022, spread) * ring * ring / (0.05 + 2.0 * r);
+    finalColor = vec4(display(glow * light), 1.0);
+}

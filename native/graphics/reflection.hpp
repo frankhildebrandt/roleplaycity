@@ -1,7 +1,6 @@
 #pragma once
 
-#include <raylib.h>
-#include <rlgl.h>
+#include "program.hpp"
 
 #include <algorithm>
 
@@ -13,11 +12,6 @@ class Reflection {
     Reflection& operator=(const Reflection&) = delete;
     ~Reflection() {
         if (buffer.id) UnloadRenderTexture(buffer);
-    }
-
-    void setup(Shader shader) {
-        sampler = GetShaderLocation(shader, "reflectionMap");
-        plane = GetShaderLocation(shader, "reflectionPlane");
     }
 
     bool begin(float height) {
@@ -49,21 +43,17 @@ class Reflection {
     }
 
     // Sample only the completed offscreen pass, never its active colour attachment.
-    void bind(Shader shader) {
-        const Vector2 state{elevation, drawing ? -1.0f : ready ? 1.0f : 0.0f};
-        SetShaderValue(shader, plane, &state, SHADER_UNIFORM_VEC2);
-        constexpr int slot = 9;
-        rlEnableShader(shader.id);
-        rlActiveTextureSlot(slot);
-        rlEnableTexture(ready ? buffer.texture.id : rlGetTextureIdDefault());
-        rlSetUniform(sampler, &slot, SHADER_UNIFORM_INT, 1);
-        rlActiveTextureSlot(0);
+    void publish(Frame& frame) {
+        frame.reflectionPlane = {elevation, drawing ? -1.0f : ready ? 1.0f : 0.0f};
+        bindTexture(reflectionUnit, GL_TEXTURE_2D, ready ? buffer.texture.id : rlGetTextureIdDefault());
         ready = false;
     }
 
+    // The mirror image must not show anything below the reflecting surface.
+    bool active() const { return drawing; }
+
   private:
     RenderTexture buffer{};
-    int plane = -1, sampler = -1;
     float elevation = 0;
     bool drawing = false, ready = false;
 };

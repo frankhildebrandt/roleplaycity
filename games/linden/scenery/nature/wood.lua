@@ -1,80 +1,84 @@
+local Materials = require("games.linden.scenery.materials")
 local Wood = {}
-local sin, cos = math.sin, math.cos
--- The same world-space grain as the foliage breaks up large exposed bark facets.
-local fir = {0x1246382f, 0x12624a3a, 0x12785947, 0x12886b53}
-local oak = {0x12453731, 0x1259483c, 0x126a5847, 0x12826b52}
-local lime = {0x124a4234, 0x12655945, 0x12766550, 0x128c785e}
-local birch = {0x1251483e, 0x12aba591, 0x12c3bda7, 0x12e0d9c6}
+local sin, cos, sqrt = math.sin, math.cos, math.sqrt
+local bark = Materials.palette(Materials.bark, {
+    spruce = {0x46382f, 0x624a3a, 0x785947, 0x886b53},
+    fir    = {0x443c32, 0x675647, 0x7d6956, 0x8e7962},
+    pine   = {0x4e3b30, 0x6a4834, 0x885940, 0xa97755},
+    oak    = {0x453731, 0x59483c, 0x6a5847, 0x826b52},
+    lime   = {0x4a4234, 0x655945, 0x766550, 0x8c785e},
+    birch  = {0x51483e, 0xaba591, 0xc3bda7, 0xe0d9c6},
+    beech  = {0x514c43, 0x6a665b, 0x817d6e, 0x928e7d},
+    alder  = {0x3d3a32, 0x564f42, 0x6e6250, 0x88765e},
+})
+local levels = {{0.046, 0.26, 0.49, 0.74}, {0.26, 0.74}, {0.91}}
 
-local firLevels = {0.044, 0.19, 0.34}
-local leafLevels = {0.044, 0.19, 0.34, 0.52, 0.75}
-
--- Start the bend above walking height so the foot remains centred on the collider.
-function Wood.axis(tree, t)
-    local rise = math.max(0, t * tree.h - 2)
-    local lean = rise * (tree.kind == "fir" and 0.027 or 0.08)
-    return lean * cos(tree.variant), lean * sin(tree.variant)
+-- Keep the walking part of the stem centred on its collision footprint.
+function Wood.axis(form, seed, t)
+    local rise = math.max(0, t - 0.26)
+    local lean = form.kind == "fir" and 0.017 or 0.039
+    if form.name == "pine" then lean = 0.042 end
+    return lean * rise, lean * rise * 0.46 * sin(seed + 6 * t)
 end
 
--- Irregular flutes run from the root collar into the thinning stem.
-local function stem(g, x, y, z, tree, bark, top)
-    local seed, r = tree.variant, tree.w * 0.5
-    local sides = 11
-    local px, py, pz = x, y - tree.w, z
-    for level, t in ipairs(bark == fir and firLevels or leafLevels) do
-        local dx, dz = Wood.axis(tree, t)
-        local cx, cy, cz = x + dx, y + tree.h * t, z + dz
-        local ax, az, bx, bz
-        for i = 0, sides do
-            local k = i % sides
-            local a = seed + k * (2 * math.pi / sides)
-            local ridge = sin(seed + k * 17)
-            local width = r * (1 + 0.085 * ridge)
-            local lower = level == 1 and r * (1.63 + 0.45 * ridge) or width * (1 - (py - y) / tree.h)
-            local upper = width * (1 - t)
-            local u, v = cos(a), sin(a)
-            local lx, lz = px + u * lower, pz + v * lower
-            local hx, hz = cx + u * upper, cz + v * upper
-            if i > 0 then
-                local tone = 2 + (seed + k * 7) % 3
-                g:triangle(ax,py,az, bx,cy,bz, hx,cy,hz, bark[tone])
-                g:triangle(ax,py,az, hx,cy,hz, lx,py,lz, bark[ridge < -0.5 and 2 or tone])
-                if bark == birch and level > 1 and (k + level) % 3 == 0 then
-                    local lift = (cy - py) * (0.25 + 0.22 * ridge)
-                    local s = lift / (cy - py)
-                    local mx, mz = ax + s * (bx - ax) + u * 0.004, az + s * (bz - az) + v * 0.004
-                    g:triangle(mx,py+lift,mz, mx,py+lift+0.05,mz,
-                               mx+(lx-ax)*0.81,py+lift,mz+(lz-az)*0.81, bark[1])
-                end
+-- A triangular branch tapers inside the next spray. Its open end is buried in the stem.
+function Wood.branch(g, x, y, z, tx, ty, tz, r, color)
+    local dx, dz = tx - x, tz - z
+    local k = r / sqrt(dx*dx + dz*dz)
+    local u, v, low = -dz * k, dx * k, y - 0.58 * r
+    g:triangle(x+u,low,z+v, tx,ty,tz, x,y+r,z, color)
+    g:triangle(x,y+r,z, tx,ty,tz, x-u,low,z-v, color)
+    g:triangle(x-u,low,z-v, tx,ty,tz, x+u,low,z+v, color)
+end
+
+-- Carry each flute from the root collar to the fork, with dark horizontal birch scars.
+local function section(g, seed, colors, n, x, y, z, u, v, w, lower, upper)
+    local ax, az, bx, bz
+    for i = 0, n do
+        local k = i % n
+        local a = seed + k * (2 * math.pi / n)
+        local ridge = sin(seed + k * 17)
+        local dx, dz = cos(a), sin(a)
+        local lo = lower * (1 + ridge * (y < 0 and 0.24 or 0.08))
+        local hi = upper * (1 + ridge * 0.08)
+        local cx, cz, ex, ez = x + dx * lo, z + dz * lo, u + dx * hi, w + dz * hi
+        if ax then
+            local tone = 2 + (seed + k * 7) % 3
+            if upper > 0 then g:triangle(ax,y,az, bx,v,bz, ex,v,ez, colors[tone]) end
+            g:triangle(ax,y,az, ex,v,ez, cx,y,cz, colors[ridge < -0.5 and 2 or tone])
+            if colors == bark.birch and n > 4 and y > 0 and k % 2 == 0 then
+                local t = 0.49 + 0.32 * ridge
+                local mx, mz = ax + t * (bx - ax) + dx * 0.0005, az + t * (bz - az) + dz * 0.0005
+                local my = y + t * (v - y)
+                g:triangle(mx,my,mz, mx,my+0.006,mz, mx+(cx-ax)*0.84,my,mz+(cz-az)*0.84, colors[1])
             end
-            ax, az, bx, bz = lx, lz, hx, hz
         end
-        px, py, pz = cx, cy, cz
-    end
-    if bark == fir then
-        local dx, dz = Wood.axis(tree, top)
-        g:tube(px, py, pz, x + dx, y + tree.h * top, z + dz, r * 0.66, r * 0.06, 7, bark[2])
-    end
-    for i = 1, 5 do
-        local a = seed + i * 1.257
-        local length = r * (2.6 + 0.48 * sin(a * 31))
-        local collar = y + r * (2.1 + 0.43 * cos(a * 7))
-        g:tube(x, collar, z, x + length * cos(a), y - r, z + length * sin(a), r * 0.48, r * 0.19, 4, bark[2])
+        ax, az, bx, bz = cx, cz, ex, ez
     end
 end
 
-function Wood.trunk(g, x, y, z, tree, detail, species)
-    local bark = species == "fir" and fir or species == "birch" and birch or species == "oak" and oak or lime
-    local top = species == "fir" and 0.94 or leafLevels[#leafLevels]
-    if detail == 0 then
-        stem(g, x, y, z, tree, bark, top)
-    else
-        local r = tree.w * 0.54
-        local dx, dz = Wood.axis(tree, top)
-        g:tube(x, y - tree.w, z, x + dx, y + tree.h * top, z + dz, r,
-               detail == 1 and r * 0.4 or 0, detail == 1 and 4 or 3, bark[3])
+function Wood.trunk(g, form, seed, detail)
+    local r, colors = form.width / 2, bark[form.name]
+    local n = detail == 0 and 8 or detail == 1 and 4 or 3
+    local x, y, z, radius = 0, -form.width, 0, detail == 0 and r * 1.76 or r * 1.08
+    for _, t in ipairs(levels[detail + 1]) do
+        local u, w = Wood.axis(form, seed, t)
+        local top = detail == 2 and 0 or r * (1 - 0.91 * t)
+        section(g, seed, colors, n, x,y,z, u,t,w, radius, top)
+        x, y, z, radius = u, t, w, top
     end
-    return bark[2]
+    if detail == 0 then
+        if form.kind == "fir" and form.name ~= "pine" then
+            local u, w = Wood.axis(form, seed, 0.97)
+            section(g, seed, colors, n, x,y,z, u,0.97,w, radius, r*0.05)
+        end
+        for i = 1, 5 do
+            local a = seed + i * 1.257
+            local length = r * (3.15 + 0.51 * sin(a * 31))
+            Wood.branch(g, 0,r*2.52,0, length*cos(a),-length*0.74,length*sin(a), r*0.72, colors[2])
+        end
+    end
+    return colors[2]
 end
 
 return Wood

@@ -29,7 +29,7 @@ local function walls(b, detail, w, d, eave)
     end
     Buildings.draw(g, b, detail)
     assert(abs(area - 2 * (w + d) * (eave + 1.5)) < epsilon, "Gap or overlap in facade")
-    assert(colors[Kit.glass], "Missing glazing")
+    assert(colors[Kit.glass % 0x1000000], "Missing glazing")
     if b.kind == "block" then assert(colors[Kit.iron], "Missing shopfront") end
 end
 

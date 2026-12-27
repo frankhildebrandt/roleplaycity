@@ -14,7 +14,7 @@ Die Küstenlinie umschließt rund **56,5 km² Land** nach Abzug des Sees. Die In
 
 Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
 
-![Die 15 Gebäude auf der Tablet-Karte im Spiel](gebaeude.png)
+![Die 19 Gebäude auf der Tablet-Karte im Spiel](gebaeude.png)
 
 | Nr. | Bausatz | Standort | Sitzplätze |
 | ---: | --- | --- | ---: |
@@ -35,6 +35,10 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 15 | Küstenschnitt | Lindenkai | 13 |
 | 16 | [Stich & Sturm](tattoo-studios.md) | Westhafen | 6 |
 | 17 | [Mohn & Tinte](tattoo-studios.md) | Südhafen | 5 |
+| 18 | [Lichtflut](lichtflut.md) | Oststrand, Seestraße | 25 |
+| 19 | [Speicher 7](speicher.md) | Westhafen, Fischerweg | 21 |
+
+**Lichtflut** hat eine Tageslichtbühne, eine Maske und eine Hohlkehle für Filmaufnahmen. **Speicher 7** im alten Backsteinspeicher bietet eine Bühne und eine Lounge. In beiden Studios gibt es Empfang, Büros, Toiletten, Regie, Aufnahmeraum, Gesangskabine, Mixraum, Videoproduktion und Lager. Die [Studiotechnik](tontechnik.md) lässt sich auch im eigenen Bauplan verwenden. Instrumente, Kameras und Regler dienen als Requisiten. Die Studios nehmen nichts auf.
 
 Baudi hat vor dem Eingang 24 Parkplätze, einen Bäcker an der Kasse, eine seitliche Gartenabteilung und eine durchgehende Lkw-Zufahrt zum offenen Lagertor. Die neun Reklametafeln sind [separat platziert](../games/linden/placements/baudi/reklame.lua). Auf den Parkplätzen 09 und 16 stehen zwei [fahrbare Wagen](autos.md). Die ausgestellten Modelle bleiben Kulisse. Die vier Modeläden unterscheiden sich in Preislage, Architektur und Einrichtung. Die Preisschilder dienen der Atmosphäre. Eine Abbuchung gibt es noch nicht.
 
@@ -84,7 +88,7 @@ Acht ebene Flächen mit zusammen 106.576 m² sind mit Pfosten markiert. Die Nutz
 - **Laden**. Lua legt Straßen, Gebäude, Grundstücke und Regeln fest. Räumliche [Indizes](../engine/world/buckets.lua) gruppieren Objekte nach Standort. Der Server liest die Objektbeschreibungen samt Kollisionsboxen. Er braucht weder eine Grafikkarte noch die Textur- und Dreiecksdaten der Modelle.
 - **Gehen**. Client und Server bestimmen die Bodenhöhe aus denselben Dreiecken auf einem 2-m-Raster. Der Server testet in kleinen Schritten den Radius der Figur gegen nahe Hindernisse. Stimmen berücksichtigen den Höhenunterschied. Eine Schnellreise nennt eine bekannte ID. Der Server prüft Sitzstatus, Ziel und Platz für die Ankunft.
 - **Darstellen**. Im Nahbereich bleiben je nach Einstellung bis zu 9 × 9 Kacheln zu je 48 m geladen. Bei Bewegung bereitet der Client die nächsten [Kacheln](../engine/client/tiles.lua) und den [Horizont](../games/linden/scenery/horizon.lua) in zwei getrennten Warteschlangen mit je etwa 3 ms Zeitbudget vor. Ein einzelner Aufbau darf länger dauern. Ein weiter Sprung lädt die neue Umgebung synchron. Berge bleiben über gröbere Flächen je nach Sichtweite bis etwa 2,2, 3,3 oder 4,3 km sichtbar.
-- **Zeichnen**. Lua fordert Netze und gruppierte Modellinstanzen an. Die C++-Bindungen erstellen die Puffer und reichen die Zeichenbefehle an raylib weiter. Die Shader berechnen unter anderem Fahrbahnmarkierungen, Wasser, Licht und Nebel. Der [Objekt-Renderer](../engine/client/objects.lua) wählt die Detailstufe nach Abstand und Größe. Bei wiederholten Modellen teilt er Texturen und Netze innerhalb des geladenen Bereichs.
+- **Zeichnen**. Lua fordert Netze und gruppierte Modellinstanzen an. Der native Renderer lässt weg, was außerhalb des Bildes liegt, und zeichnet den Rest von vorn nach hinten. Gleiche Modelle fasst er zusammen. Die Shader berechnen unter anderem [Materialien](grafik.md#materialien), Fahrbahnmarkierungen, Wasser, Licht und Nebel. Der [Objekt-Renderer](../engine/client/objects.lua) wählt die Detailstufe nach Abstand und Größe. Bei wiederholten Modellen teilt er Texturen und Netze innerhalb des geladenen Bereichs.
 
 ### Leistung messen
 

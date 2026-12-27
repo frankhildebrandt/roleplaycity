@@ -1,5 +1,7 @@
+local Materials = require("games.linden.scenery.materials")
 local Towers = {}
-local red, white, oak = 0xb34232, 0xf2e5ce, 0x684634
+local red, white = Materials.plaster + 0xb34232, Materials.plaster + 0xf2e5ce
+local oak, stone = Materials.planks + 0x684634, Materials.concrete + 0x82766c
 local sides = {24, 16, 10, 6}
 
 local function drum(k, y, top, r, tip, color)
@@ -17,7 +19,7 @@ end
 
 function Towers.lighthouse(k, b)
     local h, r = b.h, math.min(b.w, b.d) / 2
-    drum(k, -1.5, h * 0.12, r * 0.965, r * 0.88, 0x82766c)
+    drum(k, -1.5, h * 0.12, r * 0.965, r * 0.88, stone)
     drum(k, h * 0.12, h * 0.33, r * 0.88, r * 0.77, white)
     drum(k, h * 0.33, h * 0.51, r * 0.77, r * 0.68, red)
     drum(k, h * 0.51, h * 0.69, r * 0.68, r * 0.59, white)
@@ -38,7 +40,7 @@ function Towers.lighthouse(k, b)
             k:box(0, h * (0.08 + i * 0.16), s * r * (0.902 - 0.08 * i), 0.77, 1.67, 0.23, k.iron)
         end
     end
-    k:box(0, 1.56, r * 0.838, 2.33, 3.59, r * 0.215, 0x82766c)
+    k:box(0, 1.56, r * 0.838, 2.33, 3.59, r * 0.215, stone)
     k:door(0, r * 0.948, 1.8, 2.99, red)
     if k.detail == 0 then railing(k, h * 0.84, r * 0.78, 16) end
 end
@@ -68,15 +70,15 @@ end
 
 function Towers.mill(k, b)
     local h, r = b.h, math.min(b.w, b.d) / 2
-    drum(k, -1.5, h * 0.26, r * 0.8, r * 0.76, 0xa4553e)
-    drum(k, h * 0.26, h * 0.72, r * 0.74, r * 0.47, 0xe7d2ab)
+    drum(k, -1.5, h * 0.26, r * 0.8, r * 0.76, Materials.brick + 0xa4553e)
+    drum(k, h * 0.26, h * 0.72, r * 0.74, r * 0.47, Materials.plaster + 0xe7d2ab)
     drum(k, h * 0.72, h * 0.84, r * 0.56, r * 0.42, k.slate)
     drum(k, h * 0.84, h, r * 0.42, 0, k.slate)
     sails(k, b)
     if k.detail == 3 then return end
     drum(k, h * 0.24, h * 0.26, r * 0.98, r * 0.98, oak)
     if k.detail == 2 then return end
-    k:door(0, r * 0.8, 2.67, 3.74, 0x355e52)
+    k:door(0, r * 0.8, 2.67, 3.74, Materials.planks + 0x355e52)
     for s = -1, 1, 2 do
         for i = 1, 2 do
             local x = s * r * (0.74 - 0.085 * i)

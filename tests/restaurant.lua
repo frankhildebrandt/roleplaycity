@@ -248,7 +248,7 @@ local lights, office = 0, false
 lighting({light = function(_, x, _, z)
     lights = lights + 1
     if x == -9.57 and z == -2.29 then office = true end
-end}, nil, {x = -9, z = -2})
-assert(lights == 8 and office)
+end})
+assert(lights == 11 and office)
 island()
 print(("PASS restaurant · %d placements · 18 guests, office and WC · market and rotated copy"):format(count))

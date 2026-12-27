@@ -62,7 +62,15 @@ add_executable(roleplaycity
     native/graphics/window.cpp
     native/graphics/overlay.cpp
     native/graphics/geometry.cpp
+    native/graphics/plants.cpp
     native/graphics/objects.cpp
+    native/graphics/draw_list.cpp
+    native/graphics/lamp_grid.cpp
+    native/graphics/lamp_shadows.cpp
+    native/graphics/lamps.cpp
+    native/graphics/materials.cpp
+    native/graphics/noise.cpp
+    native/graphics/skylight.cpp
     native/graphics/rig.cpp
     native/graphics/tattoos.cpp
     native/graphics/skin_mesh.cpp
@@ -83,9 +91,11 @@ include(cmake/launcher.cmake)
 foreach(suite world seating streaming island island_map objects cafe workshop
               venues environment station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity editor motion audio network contacts phone capacity
-              lookout activation corners nature facades visibility accessories cosmetics doors profiles
+              lookout activation corners nature materials facades visibility accessories cosmetics doors profiles
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker
               hair_motion prop_catalog gestures
+              lichtflut speicher
+              plant_cache
               tattoo_studios
               tattoos
               duty

@@ -24,7 +24,7 @@ function Lights.contacts(renderer, car, pitch, roll)
     end
 end
 
--- Keep the nearest pair's one light on this side of walls and let faster cars see farther.
+-- Each pair shares one light. Keep it on this side of walls and let faster cars see farther.
 function Lights.road(renderer, world, car)
     local power = world.environment and world.environment.lamps or 0
     if power <= 0 then return end
@@ -34,7 +34,7 @@ function Lights.road(renderer, world, car)
     local to = {x = x, y = world:height(x, z)+1.12, z = z}
     local t = world:trace(from, to, 0.28)
     local y = from.y + t*(to.y-from.y)
-    renderer:light(car.x+t*(x-car.x), y, car.z+t*(z-car.z), range*t+0.2, 0xffedcd, 1.6*power)
+    renderer:movingLight(car.x+t*(x-car.x), y, car.z+t*(z-car.z), range*t+0.2, 0xffedcd, 3.2*power)
 end
 
 return Lights
