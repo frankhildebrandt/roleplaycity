@@ -1,0 +1,57 @@
+"""Validate the shipped game files without Blender or the modelling dependencies."""
+
+from pathlib import Path
+import re
+import unittest
+
+from recipes import RECIPES
+from scripts.objects.geometry import triangles
+from scripts.objects.glb import Source
+from scripts.objects.transform import cross, dot, instances
+
+ASSETS = Path(__file__).resolve().parents[2] / "assets/objects"
+
+
+def edge(a, b):
+    return tuple(b[i] - a[i] for i in range(3))
+
+
+class KuttermondTest(unittest.TestCase):
+    def test_catalogue(self):
+        self.assertEqual(set(RECIPES), {p.name for p in ASSETS.glob("kneipe_*")})
+
+    def test_game_files(self):
+        for name in RECIPES:
+            with self.subTest(asset=name):
+                folder = ASSETS / name
+                manifest = (folder / "manifest.lua").read_text()
+                source = Source((folder / "model.glb").read_bytes())
+                self.check_texture(source)
+                levels = list(instances(source))
+                self.assertEqual([key for key, _, _ in levels], ["LOD0", "LOD1", "LOD2"])
+                counts = [self.check_mesh(source, mesh, transform) for _, mesh, transform in levels]
+                self.assertGreater(counts[0], counts[1])
+                self.assertGreater(counts[1], counts[2])
+                self.assertEqual(counts, [int(n) for n in re.findall(r"triangles = (\d+)", manifest)])
+
+    def check_texture(self, source):
+        material, = source.doc["materials"]
+        paint = material["pbrMetallicRoughness"]["baseColorTexture"]
+        tex = source.element("textures", paint["index"])
+        image = source.element("images", tex["source"])
+        self.assertNotIn("uri", image)
+        self.assertEqual(image["mimeType"], "image/png")
+        self.assertEqual(source.view(image["bufferView"])[:8], b"\x89PNG\r\n\x1a\n")
+
+    def check_mesh(self, source, mesh, transform):
+        primitive, = mesh["primitives"]
+        self.assertEqual(primitive["material"], 0)
+        count = 0
+        for a, b, c in triangles(source, primitive, transform, textured=True):
+            normal = cross(edge(a, b), edge(a, c))
+            for vertex in (a, b, c):
+                self.assertGreater(dot(normal, vertex[3:6]), 0, "Degenerate or inverted triangle")
+                self.assertTrue(all(0 <= uv <= 1 for uv in vertex[6:]), "Outside the atlas")
+            count += 1
+        self.assertGreater(count, 0)
+        return count

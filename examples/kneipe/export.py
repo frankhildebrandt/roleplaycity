@@ -1,0 +1,81 @@
+"""Run in Blender 4.5. Save editable, packed scenes and full LOD/COL exports."""
+
+import json
+from pathlib import Path
+import sys
+
+import bpy
+from mathutils import Vector
+
+
+def frame(obj):
+    """Open each packed source on the textured near mesh, irrespective of its scale."""
+    low, high = (Vector(obj.bound_box[i]) for i in (0, 6))
+    for area in bpy.context.screen.areas:
+        if area.type == "VIEW_3D":
+            space = area.spaces.active
+            space.shading.color_type = "TEXTURE"
+            view = space.region_3d
+            view.view_location = (low + high) / 2
+            view.view_distance = (high - low).length * 1.15
+            view.view_rotation = Vector((.44, 1, -.45)).to_track_quat("-Z", "Y")
+    bpy.context.view_layer.objects.active = obj
+
+
+def material(path):
+    atlas = bpy.data.images.load(str(path))
+    atlas.pack()
+    mat = bpy.data.materials.new(path.stem)
+    mat.use_nodes = True
+    mat.use_backface_culling = path.stem not in {"kneipe_strandhafer", "kneipe_wimpelkette"}
+    nodes = mat.node_tree.nodes
+    texture = nodes.new("ShaderNodeTexImage")
+    texture.image = atlas
+    texture.location = (-620, 280)
+    shader = nodes.get("Principled BSDF")
+    shader.inputs["Roughness"].default_value = 1
+    mat.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+    return mat
+
+
+def export(raw, name):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    source = json.loads((raw / f"{name}.json").read_bytes())
+    finish = material(raw / f"{name}.png")
+    for level, part in enumerate(source["lod"]):
+        mesh = bpy.data.meshes.new(f"LOD{level}_{name}")
+        mesh.from_pydata([(x, -z, y) for x, y, z in part["vertices"]], [], part["faces"])
+        uv = mesh.uv_layers.new()
+        assert len(uv.data) == len(part["uv"])
+        uv.data.foreach_set("uv", [v for pair in part["uv"] for v in pair])
+        mesh.materials.append(finish)
+        mesh.update()
+        if mesh.validate(verbose=True):
+            raise ValueError(f"Fix invalid geometry in {mesh.name} before exporting")
+        obj = bpy.data.objects.new(mesh.name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.hide_set(level > 0)
+        obj.hide_render = level > 0
+    for key, ((x, y, z), (w, h, d)) in source["boxes"].items():
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, -z, y))
+        obj = bpy.context.object
+        obj.name = "COL_" + key
+        obj.scale = w, d, h
+        obj.display_type = "WIRE"
+        obj.hide_set(True)
+        obj.hide_render = True
+    frame(bpy.data.objects[f"LOD0_{name}"])
+    bpy.ops.wm.save_as_mainfile(filepath=str(raw / f"{name}.blend"), compress=True)
+    result = bpy.ops.export_scene.gltf(
+        filepath=str(raw / f"{name}.glb"), export_format="GLB", use_active_scene=True,
+        export_yup=True, export_animations=False, export_lights=False, export_cameras=False,
+        export_texcoords=True, export_normals=True, export_apply=True,
+        use_visible=False, use_selection=False, use_renderable=False,
+    )
+    assert "FINISHED" in result
+
+
+directory, *models = sys.argv[sys.argv.index("--") + 1:]
+for model in models:
+    export(Path(directory), model)
