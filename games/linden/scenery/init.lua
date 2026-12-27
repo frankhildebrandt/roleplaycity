@@ -48,7 +48,20 @@ function Scenery.door()
     return g
 end
 
+-- Each kit can supply all eight light slots. Illuminate only the nearest building.
+local function venueLights(renderer, cell, player)
+    local nearest, distance
+    for _, site in ipairs(cell.venues) do
+        local dx = math.max(0, math.abs(player.x - site.x) - site.rx)
+        local dz = math.max(0, math.abs(player.z - site.z) - site.rz)
+        local d = dx*dx + dz*dz
+        if d < (distance or 30^2) then nearest, distance = site, d end
+    end
+    if nearest then nearest.lights(renderer, cell, player) end
+end
+
 function Scenery.lights(renderer, cell, player)
+    if cell.venues then return venueLights(renderer, cell, player) end
     local relativeZ = player.z - cell.z
     if relativeZ > 10 or relativeZ < -14 then return end
     for _, shop in ipairs(cell.shops) do

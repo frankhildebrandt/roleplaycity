@@ -91,6 +91,10 @@ for _, site in ipairs(buildings) do
     if site.y ~= 0 then platform(site.x, site.z, site.w + 6, site.d + 6, site.y, 10) end
 end
 
+-- Grade the motel and its forecourt together, leaving the Seestraße profile intact.
+local motel = Atlas.targets.motel.origin
+platform(motel.x + 10, motel.z, 46, 24, natural(motel.x + 10, motel.z), 16)
+
 local function land(x, z)
     local y, distance = natural(x, z)
     if distance < 0 or (abs(x) < 280 and abs(z) < 230) then return y, distance end
@@ -102,10 +106,18 @@ local function land(x, z)
     return y, distance
 end
 
+-- Follow the graded surface right up to the road instead of floating paving over a slope.
+local showroom = Atlas.targets.autohaus.origin
+local function forecourt(x, z)
+    if math.abs(x - showroom.x - 2) <= 18 and z >= showroom.z and z <= showroom.z + 16 then return true end
+    if math.abs(x - motel.x - 12) <= 16 and z >= motel.z and z <= motel.z + 11 then return true end
+    return math.abs(x - motel.x) <= 3 and z >= motel.z + 11 and z <= motel.z + 28
+end
+
 local function biome(x, z, y, distance)
     if distance < 0 then return "sea" end
     if (abs(x) < 225 and abs(z) < 225) or (abs(x - 434) < 160 and abs(z - 3466) < 138)
-       or (abs(x + 3560) < 82 and abs(z + 700) < 90) then return "town" end
+       or (abs(x + 3560) < 82 and abs(z + 700) < 90) or forecourt(x, z) then return "town" end
     if distance < 42 + 14 * sin(x / 52 - z / 49) then return "sand" end
     local edge = 0.67 * sin(x / 145 + z / 93) + sin(z / 282) * cos(x / 291) + 0.2 * sin(z / 30 - x / 43)
     if y > 218 + edge * 30 then return "rock" end

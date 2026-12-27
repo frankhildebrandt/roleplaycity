@@ -80,7 +80,8 @@ function Map:control(dt, player, dispatch)
     if input.pressed(key.space) or input.clicked(1) then return overview(self) end
     local layout = Layout.new(self, player)
     if input.pressed(key.left) or input.pressed(key.right) then
-        return selectTarget(self, layout, 3 - self.group, 1)
+        local step = input.pressed(key.left) and -1 or 1
+        return selectTarget(self, layout, (self.group - 1 + step) % #Layout.groups + 1, 1)
     end
     local x, y = self:cursor()
     local wheel = input.wheel()

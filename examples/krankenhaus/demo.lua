@@ -8,7 +8,7 @@ local Camera = require("engine.client.camera")
 local Fonts = require("engine.client.fonts")
 local Guides = require("games.linden.workshop.guides")
 local style = require("games.linden.client")
-local objects = require("games.linden.placements")({})
+local objects = require("games.linden.placements.base")()
 local site, lights = require("games.linden.placements.krankenhaus")(objects, {x = -255, z = 62})
 local islandLights = style.scenery.lights
 function style.scenery.lights(renderer, cell, player)

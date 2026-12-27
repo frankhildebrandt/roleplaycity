@@ -20,6 +20,7 @@ end
 index(buildings)
 index(Atlas.stops)
 index(Atlas.plots)
+index(Atlas.venues)
 
 -- Maintain short open approaches to the landmarks without clearing entire forest tiles.
 local approaches = Buckets.new(96)
@@ -87,6 +88,12 @@ function Island.populate(cell, objects)
     local x, z = cell.x, cell.z
     local _, biome = Terrain.sample(x, z)
     cell.name, cell.buildings, cell.plots = location(x, z, biome), {}, {}
+    for _, site in ipairs(objects.venues or {}) do
+        if math.abs(x - site.x) < site.rx + 54 and math.abs(z - site.z) < site.rz + 54 then
+            cell.venues = cell.venues or {}
+            cell.venues[#cell.venues + 1] = site
+        end
+    end
     for _, site in ipairs(sites:at(x, z) or {}) do
         if site.kind and touches(site, x, z, 24) then
             cell.solids[#cell.solids + 1] = site
@@ -105,13 +112,22 @@ function Island.populate(cell, objects)
     Coast.populate(cell)
 end
 
+-- The first pair can walk straight through the entrance, even at rotated sites.
+local columns = {-0.38, 0.38, -1.14, 1.14}
+local function arrival(target, index)
+    if target.origin then
+        local x, z = columns[index % 4 + 1], columns[math.floor(index / 4) + 1]
+        local c, s = math.cos(target.yaw), math.sin(target.yaw)
+        return target.x + c*x - s*z, target.z + s*x + c*z
+    end
+    return target.x + (index % 4 - 1.5) * 0.95, target.z + (math.floor(index / 4) - 1.5) * 0.95
+end
+
 -- Travel is a prototype convenience. The client can name a listed destination only.
 function Island.travel(world, player, id, radius)
     local target = Atlas.targets[id]
     if not target or player.state.sitting then return false end
-    local i = player.id - 1
-    local x = target.x + (i % 4 - 1.5) * 0.95
-    local z = target.z + (math.floor(i / 4) - 1.5) * 0.95
+    local x, z = arrival(target, player.id - 1)
     if world:blocked(x, z, radius) then return false end
     player.x, player.z, player.yaw = x, z, -target.yaw
     player.move, player.speed = nil, 0

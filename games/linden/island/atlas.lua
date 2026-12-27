@@ -2,7 +2,7 @@ local Paths = require("games.linden.island.paths")
 local Roads = require("games.linden.island.roads")
 local Atlas = {
     name = "Lindenholm", bounds = {left = -4100, right = 4100, top = -7100, bottom = 4000},
-    roads = Roads.all, journey = Roads.journey,
+    roads = Roads.all, journey = Roads.journey, venues = require("games.linden.island.venues"),
 }
 
 -- A single continuous shoreline, including the cut-ins at the three ferry basins.
@@ -73,7 +73,7 @@ Atlas.reservations = {
 }
 
 Atlas.targets = {}
-for _, list in ipairs({Atlas.stops, Atlas.plots}) do
+for _, list in ipairs({Atlas.stops, Atlas.plots, Atlas.venues}) do
     for _, target in ipairs(list) do
         assert(not Atlas.targets[target.id])
         Atlas.targets[target.id] = target

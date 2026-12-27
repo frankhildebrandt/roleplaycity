@@ -101,7 +101,8 @@ for id = 1, 2 do
     demo:move(p, 0, -18, Game.radius)
     assert(close(p.z, Demo.site.z - 5), "Spawn does not face the entrance")
 end
-assert(not Game.layout.objects.library.autohaus_halle, "Demo changed the regular island")
+assert(Demo.layout.objects.library.autohaus_halle ~= Game.layout.objects.library.autohaus_halle)
+assert(Game.layout.objects:clear(Demo.site.x, Demo.site.z, 1), "Demo occupied a regular building plot")
 
 -- Exercise both sides of the world cell boundaries, then place another copy in the same world.
 for yaw = 0, 359 do

@@ -1,0 +1,51 @@
+local Atlas = require("games.linden.island.atlas")
+local Objects = require("engine.world.objects")
+local Lamps = require("games.linden.placements.lamps")
+local autohaus = require("games.linden.placements.autohaus")
+local clinic = require("games.linden.placements.krankenhaus")
+local shop = require("games.linden.placements.shop")
+
+local builders = {
+    kneipe = require("games.linden.placements.kneipe"),
+    motel = require("games.linden.placements.motel"),
+    restaurant = require("games.linden.placements.restaurant"),
+}
+
+function builders.autohaus(objects, origin)
+    local first = #objects.all + 1
+    autohaus(objects, origin)
+    return Lamps.showroom(objects, first)
+end
+
+function builders.krankenhaus(objects, origin)
+    local _, lights = clinic(objects, origin)
+    return lights
+end
+
+function builders.shop(objects, origin)
+    objects:group(origin):place("bank", {x = 3.08, z = 1.04})
+    return Lamps.shop(shop(objects, origin))
+end
+
+-- Keep the footprint of each complete ensemble, including canopies and motel rooms.
+local function bounds(items, first)
+    local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
+    for i = first, #items do
+        local item = items[i]
+        local box = Objects.volume(item, item.shape.bounds)
+        left, top = math.min(left, box.x - box.rx), math.min(top, box.z - box.rz)
+        right, bottom = math.max(right, box.x + box.rx), math.max(bottom, box.z + box.rz)
+    end
+    return {x = (left + right) / 2, z = (top + bottom) / 2, rx = (right - left) / 2, rz = (bottom - top) / 2}
+end
+
+return function(objects)
+    objects.venues = {}
+    for _, target in ipairs(Atlas.venues) do
+        local first = #objects.all + 1
+        local lights = builders[target.id](objects, target.origin)
+        local site = bounds(objects.all, first)
+        site.target, site.lights = target, lights
+        objects.venues[#objects.venues + 1] = site
+    end
+end

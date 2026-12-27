@@ -43,7 +43,7 @@ end
 assert(minutes >= 10 and minutes <= 15 and math.abs(minutes - Atlas.journey.minutes) < 0.001)
 assert(math.abs(meters - Atlas.journey.meters) < 0.01 and math.abs(walker.z - Atlas.targets.sued.z) < 40)
 
-for _, list in ipairs({Atlas.stops, Atlas.plots}) do
+for _, list in ipairs({Atlas.stops, Atlas.plots, Atlas.venues}) do
     for _, target in ipairs(list) do
         local occupied = {}
         for id = 1, Game.capacity do
@@ -85,4 +85,4 @@ local coast = {x = 3290, z = -2170}
 world:move(coast, 200, 0, Game.radius)
 assert(coast.x < 3320 and not Terrain.blocked(coast.x, coast.z))
 print(("Main road %.3f km, %.2f minutes, %d arrivals"):format(meters / 1000, minutes,
-      (#Atlas.stops + #Atlas.plots) * Game.capacity))
+      (#Atlas.stops + #Atlas.plots + #Atlas.venues) * Game.capacity))

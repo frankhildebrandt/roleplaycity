@@ -1,6 +1,6 @@
 -- An independent instance of Lindenholm with its own placement index and spawn.
 local Linden = require("games.linden")
-local placements = require("games.linden.placements")({})
+local placements = require("games.linden.placements.base")()
 local build = require("games.linden.placements.shop")
 local entrance = {x = -238, z = 72, yaw = 0}
 local garden = placements:group(entrance)

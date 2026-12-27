@@ -39,7 +39,11 @@ world.grid:visit(1284, -2430, 1322, -2390, function(cell)
     end
 end)
 assert(seats == 7)
-local pine = objects.all[#objects.all]
+local pine
+for _, item in ipairs(objects.all) do
+    if item.shape.id == "kiefer" and item.x == 1318 and item.z == -2415 then pine = item end
+end
+assert(pine, "Missing lakeside pine")
 assert(world:blocked(pine.x, pine.z, Game.radius))
 assert(not world:blocked(pine.x + 1.5, pine.z, Game.radius))
 

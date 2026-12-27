@@ -1,0 +1,54 @@
+local Game = require("games.linden")
+local Atlas = require("games.linden.island.atlas")
+local Lanes = require("games.linden.island.lanes")
+local World = require("engine.world")
+local objects = require("games.linden.placements")({})
+local world = World.new(Game.layout.withObjects(objects))
+
+local function walk(player, dx, dz, destination)
+    local x, z = player.x + dx, player.z + dz
+    world:move(player, dx, dz, Game.radius)
+    assert(math.abs(player.x - x) + math.abs(player.z - z) < 0.001, "Blocked approach to " .. destination)
+end
+
+-- Approach from the road, then enter straight ahead with both local player slots.
+local function enter(target)
+    local dx, dz = math.sin(target.yaw), -math.cos(target.yaw)
+    local distance = 0
+    while Lanes.nearest(target.x - dx * distance, target.z - dz * distance) > 0 do
+        distance = distance + 0.25
+        assert(distance < 30, "No street in front of " .. target.id)
+    end
+    local visitor = {x = target.x - dx * distance, z = target.z - dz * distance}
+    walk(visitor, dx * distance, dz * distance, target.id)
+    for id = 1, 2 do
+        local player = Game.spawn(id, "Guest")
+        assert(Game.action(world, player, {player}, "travel:" .. target.id))
+        local step = target.distance + 1.6
+        walk(player, -math.sin(player.yaw) * step, -math.cos(player.yaw) * step, target.id)
+        assert(Game.location(world, player) == target.name)
+    end
+end
+
+-- Check the full floor area, including overhangs, against terrain and reserved plots.
+local function checkSite(site)
+    local floor = world:height(site.x, site.z)
+    for x = math.floor(site.x - site.rx), math.ceil(site.x + site.rx) do
+        for z = math.floor(site.z - site.rz), math.ceil(site.z + site.rz) do
+            assert(math.abs(world:height(x, z) - floor) < 0.001, "Uneven ground at " .. site.target.id)
+        end
+    end
+    for _, lot in ipairs(Atlas.plots) do
+        assert(math.abs(site.x - lot.x) > site.rx + lot.w / 2 or
+               math.abs(site.z - lot.z) > site.rz + lot.d / 2, "Occupied " .. lot.id)
+    end
+end
+
+assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues)
+for i, target in ipairs(Atlas.venues) do
+    local site = objects.venues[i]
+    assert(site.target == target and site.lights)
+    checkSite(site)
+    enter(target)
+end
+print(("Checked %d streets, entrances and building sites"):format(#Atlas.venues))

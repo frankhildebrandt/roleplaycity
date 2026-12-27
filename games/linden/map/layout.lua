@@ -1,5 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
-local Layout = {groups = {Atlas.stops, Atlas.plots}}
+local Layout = {groups = {Atlas.stops, Atlas.plots, Atlas.venues}}
 Layout.__index = Layout
 
 local bounds = Atlas.bounds
@@ -105,15 +105,21 @@ function Layout.new(map, player)
         bottom = h - (small and 29 or 42),
         close = box(x + size - closeW, pad, closeW, tabH),
         go = box(x, h - pad - buttonH, size, buttonH),
-        tabs = {box(x, top, size / 2, tabH), box(x + size / 2, top, size / 2, tabH)},
+        tabs = {},
         cy = cy, scale = scale, zoom = map.zoom, ox = stage / 2 - map.cx * scale, oy = cy - map.cz * scale,
     }, Layout)
+    local tabWidth = size / #Layout.groups
+    for i = 1, #Layout.groups do
+        self.tabs[i] = box(x + (i - 1) * tabWidth, top, tabWidth, tabH)
+    end
     for i = 1, #targets do
         self.rows[i] = box(x, rowsY + (i - 1) * rowH, size, rowH)
     end
     self.px, self.py = self:point(player)
     pins(self, map.group, true)
-    pins(self, 3 - map.group, false)
+    for group = 1, #Layout.groups do
+        if group ~= map.group then pins(self, group, false) end
+    end
     return self
 end
 

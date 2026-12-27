@@ -2,9 +2,10 @@ local Atlas = require("games.linden.island.atlas")
 
 local function arrive(camera, player)
     camera.yaw, camera.pitch = -player.yaw, 0.095
-    for _, stop in ipairs(Atlas.stops) do
-        if stop.pitch and (stop.x - player.x)^2 + (stop.z - player.z)^2 < 9 then
-            camera.pitch = stop.pitch
+    for _, stop in pairs(Atlas.targets) do
+        if (stop.x - player.x)^2 + (stop.z - player.z)^2 < 9 then
+            camera.pitch = stop.pitch or (stop.origin and -0.035) or camera.pitch
+            break
         end
     end
 end

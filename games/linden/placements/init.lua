@@ -1,14 +1,9 @@
-local Objects = require("engine.world.objects")
-local Terrain = require("games.linden.island.terrain")
-local catalog = require("games.linden.placements.catalog")
-local cafe = require("games.linden.placements.cafe")
-local lakeside = require("games.linden.placements.silbersee")
+local base = require("games.linden.placements.base")
+local venues = require("games.linden.placements.venues")
 
 return function(plan, library)
-    local objects = Objects.new(48, Terrain.height)
-    if library then objects.library = library else catalog(objects) end
-    cafe(objects)
-    lakeside(objects)
+    local objects = base(library)
+    venues(objects)
     objects.editable = {}
     for i, point in ipairs(plan) do
         local item = objects:place(point.id, point)

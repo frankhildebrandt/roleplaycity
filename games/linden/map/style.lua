@@ -9,6 +9,11 @@ function Style.center(font, text, x, y, size, color)
     font:draw(text, math.floor(x - w / 2), math.floor(y - size / 2), size, color, 0)
 end
 
+function Style.accent(group)
+    if group == 3 then return Style.blue end
+    return group == 1 and Style.mint or Style.gold
+end
+
 function Style.fit(font, text, x, y, size, color, space)
     local width = font:width(text, size, 0)
     if width > space then size = size * space / width end

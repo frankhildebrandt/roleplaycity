@@ -33,7 +33,7 @@ local function markers(map, l)
     local font, selected, hover = map.fonts.bold
     for _, pin in ipairs(l.pins) do
         local active = pin.group == map.group
-        local accent = pin.group == 1 and paper or gold
+        local accent = pin.group == 1 and paper or Style.accent(pin.group)
         if active and map.index == pin.index then selected, accent = pin, mint end
         if l.hoverGroup == pin.group and l.hover == pin.index then hover = pin end
         local x, y, r = pin.x, pin.y, pin.radius

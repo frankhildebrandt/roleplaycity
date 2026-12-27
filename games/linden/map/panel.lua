@@ -2,7 +2,7 @@ local Atlas = require("games.linden.island.atlas")
 local Layout = require("games.linden.map.layout")
 local Style = require("games.linden.map.style")
 local Panel = {}
-local title = {"Orte", "Bauflächen"}
+local title = {"Orte", "Bauflächen", "Gebäude"}
 local route = ("Nord-Süd   %s  ·  ca. %.0f Min."):format(
     Style.distance(Atlas.journey.meters), Atlas.journey.minutes)
 
@@ -18,10 +18,13 @@ local function heading(map, l, over)
     Style.fit(fonts.body, route, l.x, l.tabs[1].y - (l.small and 11 or 18), l.small and 14 or 17, Style.gold, l.size)
     for group, tab in ipairs(l.tabs) do
         local selected = group == map.group
-        local color = group == 1 and Style.mint or Style.gold
-        local label = title[group] .. "  " .. #Layout.groups[group]
+        local color = Style.accent(group)
+        local label = title[group]
+        local size = l.small and 14 or 17
+        local width = fonts.bold:width(label, size, 0)
+        if width > tab.w - 6 then size = size * (tab.w - 6) / width end
         if over(tab) then button(tab, Style.track) end
-        Style.center(fonts.bold, label, tab.cx, tab.cy - 2, l.small and 14 or 18, selected and color or Style.soft)
+        Style.center(fonts.bold, label, tab.cx, tab.cy - 2, size, selected and color or Style.soft)
         overlay.rect(tab.x, tab.y + tab.h - 3, tab.w, selected and 3 or 1, 0, selected and color or Style.border)
     end
 end
@@ -68,7 +71,7 @@ end
 function Panel.draw(map, layout, player)
     local x, y = map:cursor()
     local function over(area) return Layout.contains(area, x, y) end
-    local accent = map.group == 1 and Style.mint or Style.gold
+    local accent = Style.accent(map.group)
     overlay.rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, Style.ink)
     overlay.rect(layout.stage, 0, 1, layout.h, 0, Style.border)
     heading(map, layout, over)

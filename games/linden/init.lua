@@ -92,6 +92,13 @@ function Game.location(world, player)
     local room = Layout.room(world, player)
     if room then return room.title end
     local cell = world.grid:at(player.x, player.z)
+    if cell and cell.venues then
+        for _, site in ipairs(cell.venues) do
+            if math.abs(player.x - site.x) <= site.rx and math.abs(player.z - site.z) <= site.rz then
+                return site.target.name
+            end
+        end
+    end
     return cell and cell.name or "Stadtrand"
 end
 

@@ -1,6 +1,6 @@
 local Linden = require("games.linden")
 local lot = require("games.linden.island.atlas").targets.B06
-local objects = require("games.linden.placements")({})
+local objects = require("games.linden.placements.base")()
 
 -- Keep this local example independent of the workshop file and the regular island.
 local site = require("games.linden.placements.autohaus")(objects, {x = lot.x, z = lot.z - 13})
