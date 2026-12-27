@@ -130,6 +130,7 @@ function Island.travel(world, player, id, radius)
     local x, z = arrival(target, player.id - 1)
     if world:blocked(x, z, radius) then return false end
     player.x, player.z, player.yaw = x, z, -target.yaw
+    player.state.floor = 0
     player.move, player.speed = nil, 0
     return true
 end

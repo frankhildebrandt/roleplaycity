@@ -1,4 +1,4 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 6}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 7}
 
 -- A line tag travels with each frame, independently of reliable call events.
 function Protocol.audio(packet, line)

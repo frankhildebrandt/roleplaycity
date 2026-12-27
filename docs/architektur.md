@@ -21,7 +21,7 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 
 [ENet](../native/transport.cpp) verwendet drei UDP-Kanäle. Beitritt und Aktionen laufen zuverlässig über Kanal 0. Kanal 1 trägt Bewegung und Zustandsbilder, Kanal 2 Sprache. Beide verwenden keine erneute Übertragung veralteter Pakete. Bleiben Eingaben länger als 250 ms aus, beendet der Server die Bewegung.
 
-Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 6. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
+Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 7. Die erste Ziffer des Zustands markiert das Geschoss (0 bis 2) oder den Treppenlauf (3 und 4). Der Server berechnet diesen Wert aus der Bewegung. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
 
 ## Gemeinsame Spielzeit und Wetter
 

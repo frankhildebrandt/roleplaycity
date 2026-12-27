@@ -18,7 +18,8 @@ function Game.spawn(id, name)
     local side = id % 2 == 1 and -1 or 1
     local offset = math.floor((id - 1) / 2)
     return {
-        id = id, name = name, speed = 0, state = {mode = 2, wave = 0, sitting = false, look = Identity.initial(name)},
+        id = id, name = name, speed = 0,
+        state = {floor = 0, mode = 2, wave = 0, sitting = false, look = Identity.initial(name)},
         x = id == 1 and -0.5 or side * (1.2 + offset % 4 * 1.15),
         z = (side < 0 and 6.35 or 4.8) + math.floor(offset / 4) * 1.2,
         yaw = side < 0 and -0.15 or 2.35,
