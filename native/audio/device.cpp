@@ -1,0 +1,68 @@
+#include "frame.hpp"
+#include "modules.hpp"
+
+#include <SDL3/SDL.h>
+#include <sol/sol.hpp>
+
+#include <algorithm>
+#include <memory>
+#include <optional>
+
+namespace {
+class Stream {
+public:
+    explicit Stream(bool recording) : input(recording) {
+        if (!SDL_WasInit(SDL_INIT_AUDIO) && !SDL_InitSubSystem(SDL_INIT_AUDIO)) return;
+        const auto device = input ? SDL_AUDIO_DEVICE_DEFAULT_RECORDING : SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK;
+        const SDL_AudioSpec format{SDL_AUDIO_S16, input ? 1 : 2, rpc::sampleRate};
+        stream.reset(SDL_OpenAudioDeviceStream(device, &format, nullptr, nullptr));
+        if (stream && !SDL_ResumeAudioStreamDevice(stream.get())) close();
+    }
+
+    bool ready() const { return stream != nullptr; }
+    void close() { stream.reset(); }
+    void clear() { if (stream) SDL_ClearAudioStream(stream.get()); }
+
+    std::optional<std::string> read() {
+        if (!stream || !input || SDL_GetAudioStreamAvailable(stream.get()) < static_cast<int>(sizeof(rpc::Frame))) {
+            return std::nullopt;
+        }
+        rpc::Frame pcm;
+        if (SDL_GetAudioStreamData(stream.get(), pcm.data(), sizeof(pcm)) != static_cast<int>(sizeof(pcm))) {
+            return std::nullopt;
+        }
+        return std::string(reinterpret_cast<const char*>(pcm.data()), sizeof(pcm));
+    }
+
+    int queued() const {
+        if (!stream || input) return 0;
+        return SDL_GetAudioStreamQueued(stream.get()) / static_cast<int>(sizeof(rpc::Frame) * 2);
+    }
+
+    bool write(std::string_view pcm, float left, float right) {
+        if (!stream || input) return false;
+        const auto mono = rpc::readFrame(pcm);
+        std::array<int16_t, rpc::frameSamples * 2> stereo;
+        const auto l = std::clamp(left, 0.0f, 1.0f);
+        const auto r = std::clamp(right, 0.0f, 1.0f);
+        for (size_t i = 0; i < mono.size(); ++i) {
+            stereo[2 * i] = static_cast<int16_t>(mono[i] * l);
+            stereo[2 * i + 1] = static_cast<int16_t>(mono[i] * r);
+        }
+        return SDL_PutAudioStreamData(stream.get(), stereo.data(), sizeof(stereo));
+    }
+
+private:
+    bool input;
+    std::unique_ptr<SDL_AudioStream, decltype(&SDL_DestroyAudioStream)> stream{nullptr, SDL_DestroyAudioStream};
+};
+}
+
+void rpc::bindAudio(sol::state& lua) {
+    auto audio = lua.create_named_table("audio", "error", &SDL_GetError);
+    audio.new_usertype<Stream>("Stream", sol::no_constructor,
+        "ready", &Stream::ready, "read", &Stream::read, "write", &Stream::write,
+        "clear", &Stream::clear, "close", &Stream::close, "queued", &Stream::queued);
+    audio.set_function("microphone", [] { return std::make_unique<Stream>(true); });
+    audio.set_function("speaker", [] { return std::make_unique<Stream>(false); });
+}

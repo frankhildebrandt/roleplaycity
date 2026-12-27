@@ -1,0 +1,100 @@
+#include "modules.hpp"
+
+#include <enet/enet.h>
+#include <sol/sol.hpp>
+
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+
+namespace {
+constexpr int channels = 3;
+constexpr size_t maxPacketBytes = 16 * 1024;
+using Event = std::tuple<std::string, int, int, std::string>;
+
+class Transport {
+public:
+    Transport(const std::string& ip, uint16_t port, size_t capacity, bool listen) {
+        ENetAddress address{};
+        address.port = port;
+        if (enet_address_set_host_ip(&address, ip.c_str()) != 0) {
+            throw std::invalid_argument("Expected an IPv4 address");
+        }
+        host.reset(enet_host_create(listen ? &address : nullptr, capacity, channels, 0, 0));
+        if (!host) {
+            throw std::runtime_error("Cannot open UDP endpoint on " + ip + ":" + std::to_string(port));
+        }
+        host->maximumPacketSize = maxPacketBytes;
+        host->maximumWaitingData = 256 * 1024;
+        if (!listen && !enet_host_connect(host.get(), &address, channels, 0)) {
+            throw std::runtime_error("ENet connection failed");
+        }
+    }
+
+    Event poll(uint32_t timeout) {
+        ENetEvent event{};
+        const int result = enet_host_service(host.get(), &event, timeout);
+        if (result < 0) {
+            throw std::runtime_error("ENet service failed");
+        }
+        if (result == 0) return {};
+        const int id = static_cast<int>(event.peer - host->peers) + 1;
+        switch (event.type) {
+        case ENET_EVENT_TYPE_CONNECT:
+            enet_peer_timeout(event.peer, 16, 2000, 6000);
+            return {"connect", id, 0, ""};
+        case ENET_EVENT_TYPE_DISCONNECT:
+            return {"disconnect", id, 0, ""};
+        case ENET_EVENT_TYPE_RECEIVE: {
+            std::unique_ptr<ENetPacket, decltype(&enet_packet_destroy)> packet(event.packet, enet_packet_destroy);
+            return {"data", id, event.channelID,
+                    std::string(reinterpret_cast<const char*>(packet->data), packet->dataLength)};
+        }
+        default: return {};
+        }
+    }
+
+    bool send(int id, int channel, bool reliable, std::string_view bytes) {
+        auto* peer = connected(id);
+        if (!peer || channel < 0 || channel >= channels || bytes.empty() || bytes.size() > maxPacketBytes) {
+            return false;
+        }
+        auto* packet = enet_packet_create(bytes.data(), bytes.size(), reliable ? ENET_PACKET_FLAG_RELIABLE : 0);
+        if (!packet) return false;
+        if (enet_peer_send(peer, static_cast<enet_uint8>(channel), packet) != 0) {
+            enet_packet_destroy(packet);
+            return false;
+        }
+        return true;
+    }
+
+    void disconnect(int id) {
+        if (auto* peer = connected(id)) enet_peer_disconnect_now(peer, 0);
+    }
+
+    void flush() { enet_host_flush(host.get()); }
+    uint16_t port() const { return host->address.port; }
+
+private:
+    ENetPeer* connected(int id) const {
+        if (id < 1 || static_cast<size_t>(id) > host->peerCount) return nullptr;
+        auto* peer = &host->peers[id - 1];
+        return peer->state == ENET_PEER_STATE_CONNECTED ? peer : nullptr;
+    }
+    std::unique_ptr<ENetHost, decltype(&enet_host_destroy)> host{nullptr, enet_host_destroy};
+};
+}
+
+void rpc::bindTransport(sol::state& lua) {
+    auto net = lua.create_named_table("net");
+    net.new_usertype<Transport>("Host", sol::no_constructor,
+        "send", &Transport::send, "poll", &Transport::poll, "flush", &Transport::flush,
+        "disconnect", &Transport::disconnect, "port", &Transport::port);
+    net.set_function("listen", [](const std::string& ip, uint16_t port, int capacity) {
+        return std::make_unique<Transport>(ip, port, capacity, true);
+    });
+    net.set_function("connect", [](const std::string& ip, uint16_t port) {
+        return std::make_unique<Transport>(ip, port, 1, false);
+    });
+}

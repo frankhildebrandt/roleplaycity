@@ -1,0 +1,14 @@
+#pragma once
+
+#include <sol/forward.hpp>
+
+namespace rpc {
+void bindTransport(sol::state& lua);
+void bindCodec(sol::state& lua);
+void bindAudio(sol::state& lua);
+void bindWindow(sol::state& lua);
+void closeWindow();
+void bindOverlay(sol::state& lua);
+void bindGeometry(sol::state& lua);
+void bindRenderer(sol::state& lua);
+}

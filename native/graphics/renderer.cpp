@@ -1,0 +1,126 @@
+#include "color.hpp"
+#include "geometry.hpp"
+#include "modules.hpp"
+
+#include <raymath.h>
+#include <rlgl.h>
+#include <sol/sol.hpp>
+
+#include <cmath>
+#include <stdexcept>
+#include <tuple>
+
+namespace {
+RenderTexture makeDepthBuffer(int size) {
+    RenderTexture buffer{};
+    buffer.id = rlLoadFramebuffer();
+    buffer.texture.width = buffer.texture.height = size;
+    rlEnableFramebuffer(buffer.id);
+    buffer.depth.id = rlLoadTextureDepth(size, size, false);
+    buffer.depth.width = buffer.depth.height = size;
+    rlFramebufferAttach(buffer.id, buffer.depth.id, RL_ATTACHMENT_DEPTH, RL_ATTACHMENT_TEXTURE2D, 0);
+    const bool ready = rlFramebufferComplete(buffer.id);
+    rlDisableFramebuffer();
+    if (!ready) {
+        rlUnloadFramebuffer(buffer.id);
+        throw std::runtime_error("Shadow framebuffer not available");
+    }
+    return buffer;
+}
+
+class Renderer {
+public:
+    explicit Renderer(int resolution) : depth(makeDepthBuffer(resolution)),
+        plain(LoadMaterialDefault()), lit(LoadMaterialDefault()) {
+        lit.shader = LoadShader("shaders/world.vs", "shaders/world.fs");
+        if (lit.shader.id == rlGetShaderIdDefault()) {
+            throw std::runtime_error("World shader failed to compile");
+        }
+        lightMatrix = GetShaderLocation(lit.shader, "lightMatrix");
+        shadowMap = GetShaderLocation(lit.shader, "shadowMap");
+        eye = GetShaderLocation(lit.shader, "eye");
+        sun = GetShaderLocation(lit.shader, "sun");
+        time = GetShaderLocation(lit.shader, "time");
+    }
+
+    Renderer(const Renderer&) = delete;
+    Renderer& operator=(const Renderer&) = delete;
+    ~Renderer() {
+        UnloadMaterial(plain);
+        UnloadMaterial(lit);
+        rlUnloadFramebuffer(depth.id);
+    }
+
+    void beginShadow(float x, float z, float sx, float sy, float sz, float span) {
+        direction = Vector3Normalize({sx,sy,sz});
+        Vector3 focus{x, 0, z};
+        const Camera3D light{focus + direction * 80, focus, {0,1,0}, span, CAMERA_ORTHOGRAPHIC};
+        BeginTextureMode(depth);
+        ClearBackground(WHITE);
+        BeginMode3D(light);
+        lightSpace = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
+        shadowPass = true;
+    }
+
+    void endShadow() {
+        EndMode3D();
+        EndTextureMode();
+        shadowPass = false;
+    }
+
+    void begin(float x, float y, float z, float tx, float ty, float tz, float fov,
+               uint32_t sky, uint32_t horizon, float seconds) {
+        view = {{x,y,z}, {tx,ty,tz}, {0,1,0}, fov, CAMERA_PERSPECTIVE};
+        ClearBackground(rpc::color(horizon));
+        DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), rpc::color(sky), rpc::color(horizon));
+        BeginMode3D(view);
+        SetShaderValueMatrix(lit.shader, lightMatrix, lightSpace);
+        SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
+        SetShaderValue(lit.shader, sun, &direction, SHADER_UNIFORM_VEC3);
+        SetShaderValue(lit.shader, time, &seconds, SHADER_UNIFORM_FLOAT);
+        constexpr int slot = 10;
+        rlEnableShader(lit.shader.id);
+        rlActiveTextureSlot(slot);
+        rlEnableTexture(depth.depth.id);
+        rlSetUniform(shadowMap, &slot, SHADER_UNIFORM_INT, 1);
+        rlActiveTextureSlot(0);
+    }
+
+    void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch, float roll) const {
+        if (!geometry.mesh().vboId) return;
+        auto model = MatrixRotateZYX({pitch, yaw, roll});
+        model.m12 = x;
+        model.m13 = y;
+        model.m14 = z;
+        DrawMesh(geometry.mesh(), shadowPass ? plain : lit, model);
+    }
+
+    std::tuple<float, float, float> project(float x, float y, float z) const {
+        const Vector3 point{x,y,z};
+        const auto forward = Vector3Normalize(view.target - view.position);
+        const auto distance = Vector3DotProduct(point - view.position, forward);
+        if (distance <= 0.01f) return {0, 0, distance};
+        const auto pixel = GetWorldToScreen(point, view);
+        return {pixel.x, pixel.y, distance};
+    }
+
+private:
+    RenderTexture depth;
+    Material plain, lit;
+    int lightMatrix, shadowMap, eye, sun, time;
+    Camera3D view{};
+    Vector3 direction{};
+    Matrix lightSpace{};
+    bool shadowPass = false;
+};
+}
+
+void rpc::bindRenderer(sol::state& lua) {
+    auto renderer = lua.new_usertype<Renderer>("Renderer", sol::constructors<Renderer(int)>());
+    renderer.set_function("beginShadow", &Renderer::beginShadow);
+    renderer.set_function("endShadow", &Renderer::endShadow);
+    renderer.set_function("begin", &Renderer::begin);
+    renderer.set_function("draw", &Renderer::draw);
+    renderer.set_function("finish", [](Renderer&) { EndMode3D(); });
+    renderer.set_function("project", &Renderer::project);
+}

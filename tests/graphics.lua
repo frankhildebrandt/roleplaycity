@@ -1,0 +1,22 @@
+window.open(960, 600, "RoleplayCity – Grafiktest", true)
+local renderer = Renderer.new(2048)
+local geo = Geometry.new()
+geo:box(0, -0.1, 0, 100, 0.2, 100, 0xded7c7)
+geo:box(0, 1, 0, 2, 2, 2, 0xd76b48)
+geo:oval(-2, 2, -1, 1.4, 1.5, 1, 10, 0x7fa862)
+geo:tube(-2, 0, -1, -2, 2, -1, 0.2, 0.14, 8, 0x795d54)
+geo:upload()
+local font = overlay.Font.new("/System/Library/Fonts/Supplemental/Arial Bold.ttf")
+for i = 1, 3 do
+    renderer:beginShadow(0, 0, -0.6, 1, 0.8, 35)
+    renderer:draw(geo, 0, 0, 0, 0, 0, 0)
+    renderer:endShadow()
+    window.begin()
+    renderer:begin(2, 2.5, 6, 0, 1.3, 0, 60, 0x75bce3, 0xfff0c4, 0)
+    renderer:draw(geo, 0, 0, 0, 0, 0, 0)
+    renderer:finish()
+    overlay.rect(30, 30, 250, 50, 16, 0xdb162a43)
+    font:draw("Café am Lindenkai", 45, 40, 25, 0xf9f7ee, 0.1)
+    if i == 3 then assert(window.screenshot("build/graphics.png")) end
+    window.finish()
+end

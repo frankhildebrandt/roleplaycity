@@ -1,0 +1,131 @@
+#include "geometry.hpp"
+#include "color.hpp"
+#include "modules.hpp"
+
+#include <raymath.h>
+#include <sol/sol.hpp>
+
+#include <algorithm>
+#include <cmath>
+
+namespace rpc {
+Geometry::~Geometry() { release(); }
+
+void Geometry::release() {
+    if (gpu.vboId) UnloadMesh(gpu);
+    gpu = {};
+}
+
+void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
+    const auto normal = Vector3Normalize(Vector3CrossProduct(b - a, c - a));
+    for (Vector3 point : {a, b, c}) {
+        vertices.push_back(point);
+        normals.push_back(normal);
+        colors.push_back(color(rgb));
+    }
+}
+
+void Geometry::quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t rgb) {
+    triangle(a, b, c, rgb);
+    triangle(a, c, d, rgb);
+}
+
+void Geometry::box(Vector3 center, Vector3 size, uint32_t rgb, Vector3 rotation) {
+    const auto transform = MatrixRotateXYZ(rotation);
+    const auto x = Vector3Transform({size.x / 2, 0, 0}, transform);
+    const auto y = Vector3Transform({0, size.y / 2, 0}, transform);
+    const auto z = Vector3Transform({0, 0, size.z / 2}, transform);
+    auto face = [&](Vector3 n, Vector3 u, Vector3 v) {
+        const auto p = center + n;
+        quad(p - u - v, p + u - v, p + u + v, p - u + v, rgb);
+    };
+    face(x, y, z);
+    face(Vector3Negate(x), z, y);
+    face(y, z, x);
+    face(Vector3Negate(y), x, z);
+    face(z, x, y);
+    face(Vector3Negate(z), y, x);
+}
+
+void Geometry::tube(Vector3 from, Vector3 to, float base, float tip, int sides, uint32_t rgb) {
+    sides = std::clamp(sides, 3, 64);
+    const auto axis = Vector3Normalize(to - from);
+    const auto u = Vector3Normalize(Vector3Perpendicular(axis));
+    const auto v = Vector3CrossProduct(axis, u);
+    auto previous = u;
+    for (int i = 1; i <= sides; ++i) {
+        const auto angle = 2 * PI * i / sides;
+        const auto next = u * std::cos(angle) + v * std::sin(angle);
+        const auto a = from + previous * base;
+        const auto b = from + next * base;
+        const auto c = to + next * tip;
+        const auto d = to + previous * tip;
+        if (base > 0) {
+            triangle(from, b, a, rgb);
+            triangle(a, b, c, rgb);
+        }
+        if (tip > 0) {
+            triangle(to, d, c, rgb);
+            triangle(a, c, d, rgb);
+        }
+        previous = next;
+    }
+}
+
+void Geometry::oval(Vector3 center, Vector3 radius, int sides, uint32_t rgb) {
+    sides = std::clamp(sides, 4, 32);
+    const int bands = sides / 2;
+    auto point = [=](int ring, int i) {
+        const float u = 2 * PI * (i + (ring % 2) * 0.5f) / sides;
+        const float v = PI * (static_cast<float>(ring) / bands - 0.5f);
+        return center + Vector3{radius.x * std::cos(v) * std::cos(u), radius.y * std::sin(v),
+                                radius.z * std::cos(v) * std::sin(u)};
+    };
+    for (int ring = 0; ring < bands; ++ring) {
+        for (int i = 0; i < sides; ++i) {
+            const auto a = point(ring, i);
+            const auto b = point(ring + 1, i);
+            const auto c = point(ring + 1, i + 1);
+            const auto d = point(ring, i + 1);
+            if (ring < bands - 1) triangle(a, b, c, rgb);
+            if (ring > 0) triangle(a, c, d, rgb);
+        }
+    }
+}
+
+// UploadMesh borrows the staging arrays only until the GPU buffers have been filled.
+void Geometry::upload() {
+    if (vertices.empty()) return;
+    release();
+    gpu.vertexCount = static_cast<int>(vertices.size());
+    gpu.triangleCount = gpu.vertexCount / 3;
+    gpu.vertices = &vertices.front().x;
+    gpu.normals = &normals.front().x;
+    gpu.colors = &colors.front().r;
+    UploadMesh(&gpu, false);
+    gpu.vertices = nullptr;
+    gpu.normals = nullptr;
+    gpu.colors = nullptr;
+    std::vector<Vector3>().swap(vertices);
+    std::vector<Vector3>().swap(normals);
+    std::vector<Color>().swap(colors);
+}
+
+void bindGeometry(sol::state& lua) {
+    auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
+    shape.set_function("box", [](Geometry& g, float x, float y, float z, float w, float h, float d,
+            uint32_t rgb, sol::optional<float> yaw, sol::optional<float> pitch, sol::optional<float> roll) {
+        g.box({x,y,z}, {w,h,d}, rgb, {pitch.value_or(0), yaw.value_or(0), roll.value_or(0)});
+    });
+    shape.set_function("tube", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz,
+            float r, float end, int n, uint32_t rgb) {
+        g.tube({x,y,z}, {tx,ty,tz}, r, end, n, rgb);
+    });
+    shape.set_function("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d,
+            int n, uint32_t rgb) { g.oval({x,y,z}, {w,h,d}, n, rgb); });
+    shape.set_function("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
+            float cx, float cy, float cz, uint32_t rgb) { g.triangle({x,y,z}, {bx,by,bz}, {cx,cy,cz}, rgb); });
+    shape.set_function("upload", &Geometry::upload);
+    shape.set_function("release", &Geometry::release);
+}
+}
