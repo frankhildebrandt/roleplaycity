@@ -2,8 +2,9 @@
 
 
 def framed(m, paint, w, h, frame="beam"):
-    m.box("night", (0, 0, .035), (w, h, .07))
-    m.panel(paint, (0, 0, .071), w - .058, h - .058)
+    m.box("night", (0, 0, .035), (w, h, .07), omit=("front",))
+    margin = .058 if m.near else 0
+    m.panel(paint, (0, 0, .07), w - margin, h - margin)
     if m.near:
         for s in (-1, 1):
             m.box(frame, (s * w / 2, 0, .04), (.08, h + .093, .092))

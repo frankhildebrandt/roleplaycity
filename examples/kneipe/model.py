@@ -52,12 +52,15 @@ class Model:
         x, y, z = at
         self.face(color, [(x + a * w / 2, y + b * h / 2, z) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 
-    def box(self, color, at, size):
+    def box(self, color, at, size, *, omit=()):
+        """Leave out faces replaced by tiled finishes to avoid depth conflicts far from the origin."""
         x, y, z = at
         w, h, d = (v / 2 for v in size)
         pts = [(x + i * w, y + j * h, z + k * d) for k in (-1, 1) for j in (-1, 1) for i in (-1, 1)]
-        for indices in ((4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7), (6, 7, 3, 2), (0, 1, 5, 4)):
-            self.face(color, [pts[i] for i in indices])
+        faces = ((4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7), (6, 7, 3, 2), (0, 1, 5, 4))
+        for side, indices in zip(("front", "back", "left", "right", "top", "bottom"), faces):
+            if side not in omit:
+                self.face(color, [pts[i] for i in indices])
 
     def slab(self, color, at, size, corner=.04):
         """Eight-sided worktop with a small plan-view bevel."""

@@ -16,10 +16,10 @@ end
 -- Use overview range so even the smallest props are actually decoded and submitted at LOD2.
 local function checkLevels(scene)
     local placements = scene.world.objects
-    local models = 0
-    for _ in pairs(placements.library) do models = models + 1 end
+    local models = {}
+    for _, item in ipairs(placements.all) do models[item.shape] = true end
     local focus = {id = 0, x = 0, z = 0}
-    for lod, z in ipairs({4, 42, 130}) do
+    for lod, z in ipairs({0, 38, 130}) do
         local camera = {
             eye = {x = 0, y = 2.45, z = z}, target = {x = 0, y = 2.45, z = -4},
             yaw = 0, overview = true,
@@ -29,7 +29,9 @@ local function checkLevels(scene)
         local measure = Bench.measure(scene)
         scene:render(focus, {}, camera, 0)
         local stats = measure()
-        assert(stats.lod[lod] == #placements.all and stats.batches == models)
+        local expected = 0
+        for shape in pairs(models) do expected = expected + shape.levels[lod].batches end
+        assert(stats.lod[lod] == #placements.all and stats.batches == expected)
         assert(window.screenshot("../screens/lod" .. (lod-1) .. ".png"))
         window.finish()
         print(("LOD%d  %d instances, %d batches, %d triangles"):format(
@@ -72,14 +74,27 @@ local function walkIn(scene, guest, frame, camera)
     frame(5.1, 0.1)
     assert(not scene.avatars[2])
     window.finish()
+    pressed = string.byte("E")
+    for i, x in ipairs({-4.84, -0.82}) do
+        guest.x, guest.z = x, -10.73
+        local verb, door = Game.interaction(scene.world, guest, {guest})
+        assert(verb == "open")
+        frame(5.1 + i * 0.3, 0.1)
+        assert(scene.world.open[door.id] and door.object.x > x + 1.28)
+        window.finish()
+        frame(5.2 + i * 0.3, 0.1)
+        assert(not scene.world.open[door.id] and math.abs(door.object.x - x) < 0.001)
+        window.finish()
+    end
+    pressed = nil
 end
 
-return function(scene, guest, frame, camera)
-    walkIn(scene, guest, frame, camera)
-    saveLayout(scene.world.objects)
-    checkLevels(scene)
+local function photographer(scene, origin)
     local time = 6
-    local function view(name, x, y, z, tx, ty, tz, fov, actors)
+    return function(name, x, y, z, tx, ty, tz, fov, actors)
+        if origin then
+            x, z, tx, tz = x + origin.x, z + origin.z, tx + origin.x, tz + origin.z
+        end
         scene.style.fov = fov
         local camera = {
             eye = {x = x, y = y, z = z}, target = {x = tx, y = ty, z = tz},
@@ -92,7 +107,28 @@ return function(scene, guest, frame, camera)
         window.finish()
         time = time + 1
     end
+end
 
+-- Check the actual island neighbours and the game lighting in a separate read-only world.
+local function westhafen(fonts)
+    local world = require("engine.world").new(Game.layout)
+    world.environment = Game.environment.preview(17.5)
+    local style = setmetatable({}, {__index = require("games.linden.client")})
+    local scene = require("engine.client.scene").new(world, style, fonts)
+    local view = photographer(scene, require("games.linden.island.atlas").targets.kneipe.origin)
+    view("westhafen", -17.5, 9.812, -8.97, -1.346, 2.013, -7.973, 54)
+    view("seiteneingang", -9.889, 1.738, -12.882, -5.672, 1.573, -10.967, 54)
+    view("kontor", -1.253, 1.658, -11.754, 1.087, 1.254, -13.617, 68)
+    view("westhafen_wc", -2.528, 1.512, -11.719, -3.705, 1.074, -13.979, 71)
+    view("westhafen_flur", -5.56, 1.587, -9.847, -3.818, 1.987, -11.37, 79)
+    view("westhafen_bar", 5.201, 1.737, -0.625, -0.324, 1.372, -6.082, 61)
+end
+
+return function(scene, guest, frame, camera)
+    walkIn(scene, guest, frame, camera)
+    saveLayout(scene.world.objects)
+    checkLevels(scene)
+    local view = photographer(scene)
     view("kai", -5.3, 3.06, 11.6, 0.1, 2.67, -1.42, 42)
     view("mole", -8.51, 2.27, 11.4, -0.5, 2.59, -1.92, 40)
     view("dach", 11.88, 9.03, 12.52, -0.3, 2.3, -3.58, 39)
@@ -102,7 +138,25 @@ return function(scene, guest, frame, camera)
     view("zapfhahn", -1.52, 1.51, -5.387, -0.622, 1.235, -6.79, 45)
     view("stammtisch", 0.48, 1.433, -3.105, 3.9, 1.172, -2.673, 55)
     view("dart", -3.283, 1.72, -4.126, -5.684, 1.658, -4.433, 39)
+    view("flur", -5.56, 1.587, -9.847, -3.818, 1.987, -11.37, 79)
+    view("buero", -1.253, 1.658, -11.754, 1.087, 1.254, -13.617, 68)
+    view("wc", -2.528, 1.512, -11.719, -3.705, 1.074, -13.979, 71)
+    view("waschbecken", -3.306, 1.532, -12.676, -4.94, 1.398, -14.013, 51)
+    view("durchgang", -4.522, 1.642, -6.213, -4.282, 1.618, -9.641, 61)
+    view("anbau", -11.775, 3.446, -17.86, -3.9, 1.874, -10.694, 53)
     local guests = {guest}
+    guest.x, guest.z = 0.56, -12.764
+    assert(Game.action(scene.world, guest, guests, "use") and guest.state.sitting)
+    view("dienst", -0.861, 1.49, -12.476, 1.182, 1.175, -13.084, 62, guests)
+    assert(Game.action(scene.world, guest, guests, "use"))
+    guest.x, guest.z = -2.721, -12.98
+    assert(Game.action(scene.world, guest, guests, "use") and guest.state.sitting)
+    local passer = Game.spawn(2, "Ole")
+    passer.x, passer.z = -4.84, -10.72
+    assert(Game.action(scene.world, passer, {guest, passer}, "use"))
+    view("sichtschutz", -4.732, 1.64, -10.443, -3.27, 1.395, -13.43, 61, guests)
+    assert(Game.action(scene.world, passer, {guest, passer}, "use"))
+    assert(Game.action(scene.world, guest, guests, "use"))
     guest.x, guest.z = 2.043, -3.175
     assert(Game.action(scene.world, guest, guests, "use") and guest.state.sitting)
     view("bank", 1.53, 1.221, -1.96, 3.4, 1.057, -2.739, 55, guests)
@@ -120,5 +174,6 @@ return function(scene, guest, frame, camera)
     view("runde", 0.336, 1.403, -2.391, 3.75, 1.063, -2.169, 53, crowd)
     view("schicht", -4.804, 1.65, -3.067, -0.412, 1.25, -6.397, 59, crowd)
     view("stube", 5.257, 2.11, -0.523, -0.59, 1.08, -5.3, 64, crowd)
-    print("PASS Kuttermond renders")
+    westhafen(scene.fonts)
+    print("PASS Kuttermond renders, including Westhafen")
 end

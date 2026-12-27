@@ -5,11 +5,13 @@ local Pier = require("games.linden.scenery.coast.pier")
 local Quay = require("games.linden.scenery.coast.quay")
 local Buildings = require("games.linden.scenery.buildings")
 local dock = {}
+local front, rear = 14.6, -19.2
+local middle, length = (front + rear) / 2, front - rear
 
 function dock.populate(cell)
     for _, s in ipairs({-1, 1}) do
-        table.insert(cell.solids, {x = s * 9.17, z = 0, w = 0.87, d = 31, h = 0.83})
-        table.insert(cell.solids, {x = 0, z = s * 14.6, w = 19, d = 0.94, h = 0.83})
+        table.insert(cell.solids, {x = s * 9.17, z = middle, w = 0.87, d = length + 1.8, h = 0.83})
+        table.insert(cell.solids, {x = 0, z = middle + s * length / 2, w = 19, d = 0.94, h = 0.83})
     end
 end
 
@@ -28,20 +30,21 @@ function dock.tile(cell)
     g:oval(53, -1.45, -19, 17, 2.15, 11, 12, 0x665962)
     Buildings.draw(g, {x = 53, y = 0.6, z = -19, kind = "lighthouse",
         w = 6.1, h = 18, d = 6.1, facing = 1}, 1)
-    g:box(0, -0.85, 0, 18.8, 1.63, 30, 0x5c5361)
+    g:box(0, -0.85, middle, 18.8, 1.63, length + 0.8, 0x5c5361)
     local stone = {0xbc9b87, 0xa48980, 0xae9386, 0xb69b92, 0xb49b88}
     for i = -10, 9 do
-        for j = -32, 31 do
+        for j = math.floor(rear / 0.46), math.ceil(front / 0.46) - 1 do
             local x = (i + 0.25 + 0.5 * (j % 2)) * 0.92
             g:box(x, -0.03, (j + 0.5) * 0.46, 0.912, 0.06, 0.453, stone[(i * 13 + j * 7) % #stone + 1])
         end
     end
     for _, s in ipairs({-1, 1}) do
-        g:box(s * 9.13, -0.046, 0, 0.61, 0.162, 29.8, 0xd5b697)
-        g:box(0, -0.046, s * 14.6, 18.94, 0.162, 0.61, 0xd5b697)
-        g:box(s * 9.13, 0.39, 0, 0.05, 0.051, 28, 0x384353)
-        for i = -3, 3 do draw(Quay.bollard, s * 9.13, 0, i * 4.65, 0) end
-        for i = -2, 2 do draw(Quay.bollard, i * 3, 0, s * 14.6, 0) end
+        local edge = middle + s * length / 2
+        g:box(s * 9.13, -0.046, middle, 0.61, 0.162, length + 0.6, 0xd5b697)
+        g:box(0, -0.046, edge, 18.94, 0.162, 0.61, 0xd5b697)
+        g:box(s * 9.13, 0.39, middle, 0.05, 0.051, length - 1.2, 0x384353)
+        for i = -4, 3 do draw(Quay.bollard, s * 9.13, 0, i * 4.65, 0) end
+        for i = -2, 2 do draw(Quay.bollard, i * 3, 0, edge, 0) end
     end
     draw(boat, -12.56, -1.14, -2.77, 0, 0xbd4936)
     draw(boat, 12.63, -1.14, 4.28, math.pi, 0x217177)

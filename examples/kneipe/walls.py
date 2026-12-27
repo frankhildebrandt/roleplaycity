@@ -10,12 +10,12 @@ def brickwork(m, x, y, w, h):
         for iy in range(ny):
             cx = x + (ix + .5 - nx / 2) * w / nx
             cy = y + (iy + .5 - ny / 2) * h / ny
-            m.panel("brick", (cx, cy, .121), w / nx, h / ny)
+            m.panel("brick", (cx, cy, .12), w / nx, h / ny)
 
 
 def pier(m, left, right, h=3.36):
     x, w = (left + right) / 2, right - left
-    m.box("ivory" if m.near else "rust", (x, h / 2, 0), (w, h, .24))
+    m.box("ivory" if m.near else "rust", (x, h / 2, 0), (w, h, .24), omit=("front",) if m.near else ())
     if m.near:
         brickwork(m, x, h / 2, w, h)
 
@@ -40,14 +40,14 @@ def wainscot(m, left, right):
 def window(m, x, w):
     """Open sashes with a fixed coloured transom and a view through the lower lights."""
     pier(m, x - w / 2, x + w / 2, .936)
-    m.box("night", (x, 2.994, 0), (w, .732, .244))
+    m.box("night", (x, 2.994, 0), (w, .732, .24), omit=("front",) if m.near else ())
     m.box("teal" if m.close else "honey", (x, 2.408, 0), (w, .442, .1))
     m.box("beam", (x, .965, 0), (w + .11, .083, .4))
     if not m.near:
         m.box("night", (x, 1.595, 0), (w, 1.222, .09))
         m.box("brass", (x, 1.595, .05), (.062, 1.222, .034))
         return
-    brickwork(m, x, 2.997, w, .705)
+    brickwork(m, x, 2.994, w, .732)
     m.box("oak", (x, 1.017, 0), (w + .17, .041, .44))
     for side in (-1, 1):
         m.box("night", (x + side * w / 2, 1.809, 0), (.134, 1.76, .313))

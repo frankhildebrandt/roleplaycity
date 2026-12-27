@@ -4,6 +4,7 @@ local Game = require("games.linden")
 local Objects = require("engine.world.objects")
 local World = require("engine.world")
 local pub = require("games.linden.placements.kneipe")
+local visitAnnex = require("tests.kneipe_anbau")
 local radius = Game.radius
 local ground = {height = function() return 2.75 end, blocked = function() return false end}
 local props = Objects.new(48, ground.height)
@@ -11,6 +12,8 @@ local first, second = {x = 0, z = 0}, {x = 24.3, z = -23.7, yaw = 37}
 
 -- The workshop may already have discovered a model without registering the Lua interaction.
 props:define("kneipe_barhocker", {})
+props:define("polizei_drehstuhl", {})
+props:define("polizei_wc", {})
 local light = pub(props, first)
 local count = #props.all
 local rotatedLight = pub(props, second)
@@ -18,7 +21,7 @@ assert(#props.all == 2 * count)
 
 local function room(objects)
     return World.new({
-        size = objects.size, extent = 4, clearance = Game.layout.clearance, terrain = ground,
+        size = objects.size, extent = 4, clearance = Game.layout.clearance, terrain = ground, objects = objects,
         generate = function(cell)
             cell.seats = {}
             objects:populate(cell)
@@ -41,21 +44,27 @@ local models, boxes = {}, 0
 for i = 1, count do
     local a, b = props.all[i], props.all[i+count]
     local x, z = rotate(a.x, a.z)
-    assert(a.shape == b.shape and a.shape.id:match("^kneipe_"))
+    assert(a.shape == b.shape)
     assert(close(x, b.x) and close(z, b.z) and close(a.y, b.y) and close(a.yaw + math.rad(second.yaw), b.yaw))
     local id = a.shape.id
     if not models[id] then
         local levels = a.shape.levels
         assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                and levels[2].triangles > levels[3].triangles, id)
-        for _, level in ipairs(levels) do assert(level.batches == 1, id) end
+        if id:match("^kneipe_") then
+            for _, level in ipairs(levels) do assert(level.batches == 1, id) end
+        end
     end
     models[id] = (models[id] or 0) + 1
     boxes = boxes + #a.shape.colliders
 end
 assert(models.kneipe_haus == 1 and models.kneipe_regal == 2 and models.kneipe_barhocker == 7)
+assert(models.kneipe_anbau == 1 and models.kneipe_tuer == 3 and models.kneipe_wc_schild == 2)
+assert(models.restaurant_schiebetuer == 2 and #props.slidingDoors == 4)
+assert(models.polizei_drehstuhl == 1 and models.polizei_wc == 1 and models.polizei_ordner == 21)
 assert(models.kneipe_kaigold > 10 and models.kneipe_sanddorn > 10)
-for _, id in ipairs({"pils", "kaigold", "dartscheibe", "teppich", "haengelampe", "wurflinie", "zapfanlage"}) do
+for _, id in ipairs({"pils", "kaigold", "dartscheibe", "teppich", "haengelampe", "wurflinie", "zapfanlage",
+                     "dienstplan", "bueroschild", "wc_schild", "seifenspender", "reservierungsbuch"}) do
     assert(#props.library["kneipe_" .. id].colliders == 0, id)
 end
 
@@ -67,8 +76,12 @@ local function lamps(draw, origin)
     end
     draw(result, nil, {x = 200, z = 0})
     assert(#result == 0)
-    draw(result, nil, origin)
-    assert(#result == 8)
+    for _, z in ipairs({0, -6.5, -12.5}) do
+        local x, depth = transform(origin)(0, z)
+        local before = #result
+        draw(result, nil, {x = x, z = depth})
+        assert(#result == before + 8)
+    end
     return result
 end
 local near, turned = lamps(light, first), lamps(rotatedLight, second)
@@ -108,17 +121,23 @@ local function visit(world, origin)
     assert(blocked(0, -6.66) and blocked(2.4, -7.56) and blocked(1.05, -9.16))
     assert(blocked(3.5, -2.16) and blocked(-3.48, -2.16) and blocked(-5.27, 0.687))
     assert(blocked(1.017, -0.77) and not blocked(-3.159, -4.8))
+    assert(blocked(-1.96, -12.9) and blocked(-2.7, -13.83) and blocked(-4.876, -13.948))
+    assert(blocked(-0.88, -13.95) and blocked(1.404, -13.704) and blocked(1.404, -12.764))
+    assert(blocked(3.24, -12.87) and blocked(-4.06, -12.28) and blocked(-2.74, -11.45))
 
     local function walk(p, x, z)
         local u, v = point(x, z)
-        world:move(p, u - p.x, v - p.z, radius)
-        assert(close(p.x, u) and close(p.z, v), ("Blocked route at %.2f / %.2f"):format(x, z))
+        local dx, dz = u - p.x, v - p.z
+        world:move(p, dx, dz, radius)
+        assert(close(p.x, u) and close(p.z, v),
+               ("Blocked route at %.2f / %.2f (step %.2f / %.2f)"):format(x, z, dx, dz))
     end
     local visitor = Game.spawn(1, "Nora")
     visitor.x, visitor.z = point(0, 2.5)
     walk(visitor, 0, -4.15)
     walk(visitor, -4.48, -4.15)
-    walk(visitor, -4.48, -11.1)
+    walk(visitor, -4.48, -10.54)
+    visitAnnex(world, point, visitor, walk)
     walk(visitor, -4.48, -8.46)
     walk(visitor, 4.44, -8.46)
     walk(visitor, 4.44, -4.15)
@@ -177,7 +196,7 @@ local p = Game.spawn(1, "Mira")
 p.x, p.z = 0.94, 0
 assert(Game.action(workshop, p, {p}, "use") and close(p.x, 0.052) and close(p.yaw, -math.pi/2))
 assert(Game.action(workshop, p, {p}, "use") and close(p.x, 0.94))
-print(("PASS Kuttermond: %d instances, %d boxes, both entrances, %d seats, 8 lights, 360 rotations")
+print(("PASS Kuttermond: %d instances, %d boxes, both entrances, %d guest seats + office + WC, 8 lights, 360 rotations")
     :format(count, boxes, #approaches))
 
 return visit

@@ -1,4 +1,4 @@
-"""Optional Cycles still and editable ensemble, using LOD0 of the actual game GLBs."""
+"""Optional Cycles stills and editable ensemble, using LOD0 of the actual game GLBs."""
 
 import csv
 from math import radians
@@ -67,9 +67,11 @@ def assemble():
             if name == "kneipe_haengelampe":
                 lamp((x, -z, y - 1.08), 87, .28)
             elif name == "kneipe_wandlaterne":
-                lamp((x, -z - .52, y), 66, .18)
+                lamp(item.matrix_basis @ Vector((0, -.52, 0)), 66, .18)
             elif name == "kneipe_windlicht":
                 lamp((x, -z, y + .218), 3.5, .087)
+            elif name == "polizei_schreibtischlampe":
+                lamp(item.matrix_basis @ Vector((0, -.158, .277)), 5.2, .081)
     bpy.ops.outliner.orphans_purge(do_recursive=True)
     bpy.ops.file.pack_all()
 
@@ -115,9 +117,12 @@ def main():
     setup(scene)
     overview = camera("Schankraum", (5.16, .671, 1.726), (-.46, 6.108, 1.353), 19)
     counter = camera("Tresen", (-3.85, 3.32, 1.45), (-.43, 6.71, 1.301), 20.5)
-    plan = camera("Grundriss", (0, 4.57, 16), (0, 4.57, 0), 50)
+    office = camera("Büro", (-1.253, 11.754, 1.658), (1.087, 13.617, 1.254), 16.7)
+    washroom = camera("WC", (-2.528, 11.719, 1.512), (-3.705, 13.979, 1.074), 15.8)
+    plan = camera("Grundriss", (-.24, 6.51, 16), (-.24, 6.51, 0), 50)
     plan.data.type = "ORTHO"
-    plan.data.ortho_scale = 20.25
+    plan.data.sensor_fit = "VERTICAL"
+    plan.data.ortho_scale = 17.55
     plan.data.clip_start = 14.35
     scene.camera = overview
     for area in bpy.context.screen.areas:
@@ -125,8 +130,10 @@ def main():
             area.spaces.active.region_3d.view_perspective = "CAMERA"
             area.spaces.active.shading.color_type = "TEXTURE"
     bpy.ops.wm.save_as_mainfile(filepath=str(WORK / "Kuttermond.blend"), compress=True)
-    for name, cam in (("grundriss", plan), ("abend", overview), ("ausschank", counter)):
+    for name, cam in (("grundriss", plan), ("buero_abend", office), ("wc_abend", washroom),
+                      ("abend", overview), ("ausschank", counter)):
         scene.camera = cam
+        scene.render.resolution_x, scene.render.resolution_y = (1440, 1740) if cam == plan else (1800, 1125)
         scene.render.film_transparent = cam == plan
         scene.view_settings.exposure = .76 if cam == plan else .1
         scene.render.filepath = str(WORK / "screens" / (name + ".png"))

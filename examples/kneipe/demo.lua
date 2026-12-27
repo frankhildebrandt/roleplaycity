@@ -26,7 +26,8 @@ local render = arg[1] == "render"
 window.open(1440, 900, "Lindenholm  ·  Kuttermond", render)
 if not render then window.limit(60) end
 local style = {
-    scenery = {tile = dock.tile, lights = light}, avatar = client.avatar, shadowSize = 2048,
+    scenery = {tile = dock.tile, lights = light, update = client.scenery.update},
+    avatar = client.avatar, shadowSize = 2048,
     fov = 58, sky = 0x68679d, horizon = 0xffb06d, sun = {-0.9, 0.62, 0.49}, farPlane = 360,
 }
 local fonts, camera = Fonts.new(), Camera.new()
@@ -49,6 +50,8 @@ local function hint()
     local text = "WASD   Gehen    |    Rechts ziehen   Blick    |    C   Kamera    |    B   Gäste    |    Esc   Ende"
     if verb == "sit" then text = "E   Hinsetzen" end
     if verb == "stand" then text = "E   Aufstehen     |     C   Kamera" end
+    if verb == "open" then text = "E   Tür öffnen" end
+    if verb == "close" then text = "E   Tür schließen" end
     local width, height = window.size()
     local size = math.min(18, (width - 48) / fonts.bold:width(text, 1, 0))
     local x = (width - fonts.bold:width(text, size, 0)) * 0.5
