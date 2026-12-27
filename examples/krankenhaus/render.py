@@ -10,7 +10,7 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CUT = {"krankenhaus_" + key for key in ("dach", "emblem", "leuchte", "vordach", "schriftzug")}
+CUT = {"krankenhaus_" + key for key in ("dach", "ostdach", "emblem", "leuchte", "vordach", "schriftzug")}
 
 
 def model(name):
@@ -82,8 +82,8 @@ def setup(samples, width):
     scene.world.use_nodes = True
     scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.73, .86, 1, 1)
     scene.world.node_tree.nodes["Background"].inputs[1].default_value = .79
-    platform((0, 3.40, -.25), (22, 19.7, .5), (.31, .495, .258), .20)
-    platform((0, 3.40, -.56), (22.15, 19.85, .36), (.92, .791, .562), .165)
+    platform((2.88, 3.40, -.25), (27.84, 19.7, .5), (.31, .495, .258), .20)
+    platform((2.88, 3.40, -.56), (27.99, 19.85, .36), (.92, .791, .562), .165)
     platform((0, 3.40, -.992), (260, 260, .50), (.495, .680, .699), .12)
     light((-12, -9, 23), 7700, 7, (1, .84, .66))
     light((10, 0, 15), 2300, 12, (.74, .88, 1))
@@ -117,10 +117,10 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     scene = setup(args.samples, args.width)
     cut = stage(args.lua)
-    capture(scene, args.out / "klinik.png", (18, -33, 17), (0, 3.3, 2.22), 31.7, 1.66)
+    capture(scene, args.out / "klinik.png", (19, -33, 17), (2.88, 3.3, 2.10), 36.3, 1.76)
     for obj in cut:
         obj.hide_render = True
-    capture(scene, args.out / "grundriss.png", (2.6, -12, 42), (0, 3.42, 1.07), 28.5, 1.17)
+    capture(scene, args.out / "grundriss.png", (3.17, .11, 42), (2.88, 3.42, 1.07), 31.7, 1.35)
     capture(scene, args.out / "behandlung.png", (-6.69, 6.56, 1.56), (-4.99, 9.78, .956), None, 1.40)
 
 

@@ -59,12 +59,12 @@ def main():
     parser.add_argument("--sources", type=Path, help="Raw GLBs from examples/krankenhaus/build.py")
     args = parser.parse_args()
     rows = subprocess.check_output(["luajit", "examples/krankenhaus/stage.lua"], cwd=ROOT, text=True)
-    ids = {line.split()[0] for line in rows.splitlines()}
+    ids = {line.split()[0] for line in rows.splitlines() if line.startswith("krankenhaus_")}
     folders = sorted((ROOT / "assets/objects").glob("krankenhaus_*"))
-    assert {folder.name for folder in folders} == ids - {"bank"}
+    assert {folder.name for folder in folders} == ids
     sources = (ROOT / "examples/krankenhaus/quellen").glob("*.blend")
-    assert {path.stem for path in sources} == ids - {"bank"}
-    assert len(folders) == 43
+    assert {path.stem for path in sources} == ids
+    assert len(folders) == 52
     for folder in folders:
         audit(folder, args.sources)
     print(f"PASS {len(folders)} clinic GLBs with three LODs, embedded textures, indices and face normals")

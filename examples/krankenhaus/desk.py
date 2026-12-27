@@ -1,5 +1,7 @@
 """Freestanding reception counter with a low writing surface and a staff worktop."""
 
+from math import pi
+
 
 def empfang(m):
     m.collision("Counter", (0, 0, .408), (4.11, .911, .816))
@@ -77,6 +79,20 @@ def klingel(m):
         m.rod(colour, (0, 0, z), (0, 0, z + h), r, n, top)
     m.disc("marine", (0, 0, .088), .006, .027, 8)
     m.disc("gold", (0, 0, .102), .017, .009, 12)
+
+
+def aufnahmemappe(m):
+    """One folder with a blank intake form and a clip, stackable at a 34 mm pitch."""
+    m.box("coral", (0, 0, .016), (.246, .329, .032))
+    if m.lod == 2:
+        return
+    m.box("linen", (.005, 0, .015), (.24, .33, .021))
+    m.box("salmon", (0, 0, .029), (.247, .332, .006))
+    m.box("gold", (.065, .172, .028), (.07, .023, .004))
+    if not m.lod:
+        m.box("petrol", (-.111, 0, .031), (.015, .331, .004))
+        m.print("aufnahme", (.007, 0, .033), .196, .282, pitch=-pi / 2)
+        m.box("steel", (-.085, .11, .034), (.012, .051, .003))
 
 
 def klemmbrett(m):

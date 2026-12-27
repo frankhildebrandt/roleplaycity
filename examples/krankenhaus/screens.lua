@@ -23,13 +23,14 @@ local function checkDistance(scene, site, player)
             return batch and batch[level] or 0
         end
         if distance == 240 then
-            for _, name in ipairs({"haus", "dach", "vorplatz", "vordach", "emblem", "schriftzug"}) do
+            for _, name in ipairs({"haus", "dach", "vorplatz", "vordach", "emblem", "schriftzug",
+                                   "ostfluegel", "ostdach", "ostweg"}) do
                 assert(count(name, 2) == 1, "Missing distant exterior: " .. name)
             end
             assert(count("wartestuhl", 2) == 0)
         else
             local level = distance == 3 and 0 or distance == 25 and 1 or 2
-            assert(count("wartestuhl", level) == 11 and count("rollwagen", level) == 2)
+            assert(count("wartestuhl", level) == 12 and count("rollwagen", level) == 2)
         end
     end
 end
@@ -48,7 +49,7 @@ return function(scene, site, player, directory, frame)
         window.finish()
     end
     capture("eingang", point(-6.3, 3.3, 12.7), point(0, 2.67, -1.05))
-    capture("ostseite", point(14.55, 5.57, 12.22), point(0, 2, -3.81))
+    capture("ostseite", point(20.13, 6.35, 14.14), point(3.43, 2, -3.81))
     capture("empfang", point(.04, 1.55, .28), point(0, 1.51, -4.72))
     capture("untersuchung", point(-4.22, 1.60, -6.32), point(-4.82, 1.12, -9.83))
     capture("liege", point(-1.25, 1.32, -7.09), point(-4.76, 1.00, -9.82))
@@ -56,8 +57,25 @@ return function(scene, site, player, directory, frame)
     capture("bett", point(4.02, 1.55, -8.37), point(2.36, 1.06, -10.93))
     capture("waschplatz", point(-3.15, 1.61, -6.84), point(-.48, 1.12, -9.2))
     checkDistance(scene, site, player)
-    player.x, player.z = site.x - 6.797, site.z - 2.28
+    player.x, player.z = site.x + 10.35, site.z - 3.12
+    capture("ostflur", point(8.09, 1.57, -3.12), point(11.71, 1.91, -3.12))
+    assert(Game.action(scene.world, player, {player}, "use"))
+    capture("buero", point(9.51, 1.62, -4.81), point(12.49, 1.19, -6.03))
+    player.x, player.z = site.x + 13.11, site.z - 5.06
     player.state.look = require("games.linden.editor.templates").codes[2]
+    actors[1] = player
+    assert(Game.action(scene.world, player, actors, "use") and player.state.sitting)
+    capture("arbeitsplatz", point(13.71, 1.58, -4.75), point(11.67, 1.13, -6.02))
+    assert(Game.action(scene.world, player, actors, "use") and not player.state.sitting)
+    player.x, player.z = site.x + 10.35, site.z - 3.12
+    actors[1] = nil
+    assert(Game.action(scene.world, player, {player}, "use"))
+    player.x = site.x + 12.31
+    assert(Game.action(scene.world, player, {player}, "use"))
+    capture("toilette", point(10.28, 1.59, -1.75), point(11.48, 1.055, .38))
+    capture("waschtisch", point(13.48, 1.57, -1.50), point(10.75, 1.19, .36))
+    assert(Game.action(scene.world, player, {player}, "use"))
+    player.x, player.z = site.x - 6.797, site.z - 2.28
     actors[1] = player
     assert(Game.action(scene.world, player, actors, "use") and player.state.sitting)
     capture("warten", point(-3.1, 1.50, -1.54), point(-6.9, 1.26, -3.1))
@@ -82,5 +100,5 @@ return function(scene, site, player, directory, frame)
     keypress, held = key.f3, string.byte("W")
     frame(1 / 60)
     assert(player.speed > 0)
-    print("PASS clinic graphics, LODs, instancing, seating, camera, collision overlay and movement")
+    print("PASS clinic graphics, LODs, instancing, doors, seating, camera, collision overlay and movement")
 end

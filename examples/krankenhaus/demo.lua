@@ -11,16 +11,20 @@ local style = require("games.linden.client")
 local objects = require("games.linden.placements.base")()
 local site, lights = require("games.linden.placements.krankenhaus")(objects, {x = -255, z = 62})
 local islandLights = style.scenery.lights
-function style.scenery.lights(renderer, cell, player)
-    islandLights(renderer, cell, player)
-    if (player.x - site.x)^2 + (player.z - site.z)^2 < 30^2 then lights(renderer) end
+function style.scenery.lights(renderer, cell, player, climate)
+    islandLights(renderer, cell, player, climate)
+    if (player.x - site.x)^2 + (player.z - site.z)^2 < 30^2 then lights(renderer, cell, player) end
 end
 local world = World.new(Game.layout.withObjects(objects))
 local player = Game.spawn(1, "Mira")
 player.x, player.z, player.yaw = site.x, site.z + 10, 0
 local actors = {player}
-window.open(1280, 800, "Lindenholm  |  Klinik  ·  WASD laufen   E sitzen   C Kamera   F3 Kollision   Esc Ende", arg[2] ~= nil)
+window.open(1280, 800, "Lindenholm  |  Klinik  ·  WASD laufen   E Türen und Sitze   C Kamera   F3 Kollision   Esc Ende", arg[2] ~= nil)
 window.limit(arg[2] and 0 or 60)
+if arg[2] then
+    local scale = window.size() / window.renderSize()
+    window.resize(math.floor(1280 * scale + .5), math.floor(800 * scale + .5))
+end
 local scene = Scene.new(world, style, Fonts.new())
 local camera = Camera.new()
 local guide = {scene = scene, project = {world = world}, view = {}, camera = {distance = 21}}

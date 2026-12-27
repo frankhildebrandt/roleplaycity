@@ -81,22 +81,39 @@ def directory():
     label(d, (256, 435), "Haupteingang", 53, SEA, width=464)
     d.line((98, 554, 421, 554), SEA, width=24)
     d.line([(187, 475), (96, 554), (187, 633)], SEA, width=25, joint="curve")
-    for i, (n, name, colour) in enumerate([("i", "Empfang", SEA), ("01", "Untersuchung", "#bc6141"),
-                                          ("02", "Patientenzimmer", "#366f92")]):
-        y = 723 + 100 * i
-        d.rounded_rectangle((24, y - 34, 96, y + 34), radius=13, fill=colour)
-        label(d, (60, y), n, 40, MILK)
-        label(d, (119, y), name, 41, NAVY, "lm", width=371)
+    destinations = [("i", "Empfang", SEA), ("01", "Untersuchung", "#bc6141"),
+                    ("02", "Patientenzimmer", "#366f92"), ("03", "Büro", SEA), ("04", "Toilette", "#366f92")]
+    for i, (n, name, colour) in enumerate(destinations):
+        y = 692 + 72 * i
+        d.rounded_rectangle((24, y - 29, 96, y + 29), radius=11, fill=colour)
+        label(d, (60, y), n, 37, MILK)
+        label(d, (119, y), name, 39, NAVY, "lm", width=371)
+    return image
+
+
+def intake():
+    image = Image.new("RGB", (256, 368), MILK)
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 0, 255, 67), SEA)
+    heart(d, 40, 35, 22)
+    label(d, (78, 35), "Aufnahme", 30, MILK, "lm", width=166)
+    label(d, (18, 98), "Klinik Lindenholm", 22, NAVY, "lm")
+    for y in range(139, 336, 39):
+        d.rectangle((18, y, 35, y + 17), outline=SEA, width=2)
+        d.line((52, y + 16, 233, y + 16), "#80a5ac", width=2)
     return image
 
 
 def generate(folder):
-    sheets = {"symbol": device(), "schrift": nameplate(), "plan": directory()}
+    sheets = {"symbol": device(), "schrift": nameplate(), "plan": directory(), "aufnahme": intake()}
     for key, info in {
         "empfang": ("H", "Empfang", SEA), "warten": ("i", "Wartebereich", SEA),
         "untersuchung": ("01", "Untersuchung", "#bf6040"),
         "zimmer": ("02", "Patientenzimmer", "#366f92"),
         "ausgang": ("↑", "Seitenausgang", SEA),
+        "buero": ("03", "Büro", SEA),
+        "wc": ("04", "Toilette", "#366f92"),
+        "ost": ("↑", "Büro  ·  WC", SEA),
     }.items():
         sheets[key] = plaque(*info)
     for name, sheet in sheets.items():

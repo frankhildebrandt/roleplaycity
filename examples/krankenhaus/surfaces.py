@@ -96,9 +96,23 @@ def glass(outside):
     return image
 
 
+def tiles():
+    image = Image.new("RGB", (256, 256), "#afc8c3")
+    d = ImageDraw.Draw(image)
+    colors = ("#cee6df", "#e7f2eb", "#e3efea", "#dcefe9", "#d5e8e4")
+    for i in range(6):
+        for j in range(6):
+            x, y = round(i * 256 / 6), round(j * 256 / 6)
+            shade = colors[(3 * i + j + i * j) % len(colors)]
+            d.rounded_rectangle((x + 1, y + 1, x + 41, y + 41), 2, fill=shade)
+            d.line((x + 3, y + 2, x + 39, y + 2), "#f6fff9")
+    return image
+
+
 def generate(folder):
     for name, sheet in {
         "lack": swatches(), "klinker": masonry(), "pflaster": masonry(True), "esche": wood(),
         "dielen": wood(True), "terrazzo": terrazzo(), "glas": glass(True), "licht": glass(False),
+        "fliesen": tiles(),
     }.items():
         sheet.save(folder / (name + ".png"))

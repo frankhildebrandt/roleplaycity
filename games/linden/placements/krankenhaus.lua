@@ -1,29 +1,35 @@
 -- Local origin at the main threshold. +Z points out, +X towards the side entrance.
 local seating = require("games.linden.placements.krankenhaus_sitze")
+local eastWing = require("games.linden.placements.krankenhaus_ostfluegel")
 local hall, room, paving = 0.012, 0.017, 0.008
 
-local function building(site)
-    -- Keep the silhouette and its sign together when the camera moves away.
-    local function structure(id, offset)
-        local model = site.world.library[id] or site.world:define(id, {})
+-- Keep both roofs, the walls and the sign together when the camera moves away.
+local function exterior(objects)
+    for _, key in ipairs({"haus", "dach", "vorplatz", "vordach", "schriftzug", "emblem",
+                          "ostfluegel", "ostdach", "ostweg"}) do
+        local id = "krankenhaus_" .. key
+        local model = objects.library[id] or objects:define(id, {})
         model.range = model.range or 550
-        site:place(id, offset)
     end
-    structure("krankenhaus_haus", {})
-    structure("krankenhaus_dach", {lift = 3.64})
-    structure("krankenhaus_vorplatz", {})
-    structure("krankenhaus_vordach", {})
-    structure("krankenhaus_schriftzug", {z = 3.3, lift = 3.14})
-    structure("krankenhaus_emblem", {z = 0.53, lift = 4.93})
+end
+
+local function building(site)
+    site:place("krankenhaus_haus", {})
+    site:place("krankenhaus_dach", {lift = 3.64})
+    site:place("krankenhaus_vorplatz", {})
+    site:place("krankenhaus_vordach", {})
+    site:place("krankenhaus_schriftzug", {z = 3.3, lift = 3.14})
+    site:place("krankenhaus_emblem", {z = 0.53, lift = 4.93})
     site:place("krankenhaus_wegweiser", {x = 4.12, z = 2.85, lift = paving, yaw = -12})
     site:row("bank", {x = -6.45, z = 2.17, lift = paving, dx = 12.9, count = 2})
-    for _, x in ipairs({-8.51, -4.25, 4.25, 8.51}) do
+    for _, x in ipairs({-8.51, -4.25, 4.25}) do
         site:place("krankenhaus_blumenkasten", {x = x, z = 1.05, lift = paving})
     end
+    site:place("krankenhaus_blumenkasten", {x = 8.51, z = 1.79, lift = paving})
     site:place("krankenhaus_schild_untersuchung", {x = -4.02, z = -5.98, lift = 2.87})
     site:place("krankenhaus_schild_zimmer", {x = 4.02, z = -5.98, lift = 2.87})
     site:place("krankenhaus_schild_warten", {x = -6.72, z = -5.98, lift = 2.25})
-    site:place("krankenhaus_schild_ausgang", {x = 8.49, z = -3.12, yaw = -90, lift = 2.93})
+    site:place("krankenhaus_schild_ost", {x = 8.49, z = -3.12, yaw = -90, lift = 2.93})
 end
 
 local function reception(site)
@@ -95,16 +101,21 @@ local function ward(site)
     site:place("krankenhaus_bild", {x = 0.14, z = -8.24, yaw = 90, lift = 2.01})
 end
 
--- The optional client callback follows the actual lamp instances, including group rotation.
-local function lighting(site)
+-- Light four of the five lamp columns, ordered from west to east.
+local function lighting(site, wing)
     local lamps = {}
-    for _, z in ipairs({-2.75, -8.94}) do
-        for _, x in ipairs({-6.15, -2.05, 2.05, 6.15}) do
-            lamps[#lamps + 1] = site:place("krankenhaus_leuchte", {x = x, z = z, lift = 3.64})
+    local function column(group, x, front, back)
+        for _, z in ipairs({front, back}) do
+            lamps[#lamps + 1] = group:place("krankenhaus_leuchte", {x = x, z = z, lift = 3.64})
         end
     end
-    return function(renderer)
-        for _, lamp in ipairs(lamps) do
+    for _, x in ipairs({-6.15, -2.05, 2.05, 6.15}) do column(site, x, -2.75, -8.94) end
+    column(wing, 3.04, 2.63, -2.63)
+    return function(renderer, _, player)
+        local x = player and (player.x - site.x) * site.c - (player.z - site.z) * site.s or 0
+        local start = x > 2.775 and 3 or 1
+        for i = start, start + 7 do
+            local lamp = lamps[i]
             renderer:light(lamp.x, lamp.y - 0.61, lamp.z, 5.26, 0xffcc88, 0.58)
         end
     end
@@ -112,11 +123,12 @@ end
 
 return function(objects, origin)
     seating(objects, true)
+    exterior(objects)
     local site = objects:group(origin or {x = 0, z = 0})
     building(site)
     reception(site)
     waiting(site)
     examination(site)
     ward(site)
-    return site, lighting(site)
+    return site, lighting(site, eastWing(site))
 end
