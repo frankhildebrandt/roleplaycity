@@ -5,6 +5,9 @@ local Hair = require("games.linden.character.hair_motion")
 local Levels = require("games.linden.levels")
 local Accessories = require("games.linden.character.accessories")
 local prop = require("games.linden.devices.prop")
+local Interactions = require("games.linden.character.interactions")
+local Ragdoll = require("games.linden.character.ragdoll")
+local Rest = require("games.linden.rest.pose")
 local Avatar = {}
 Avatar.__index = Avatar
 
@@ -14,17 +17,29 @@ end
 
 function Avatar:animate(player, time, actors, world)
     local code = player.state.look
-    if self.code ~= code then
+    if self.code ~= code or self.duty ~= player.state.duty or self.ink ~= player.ink or self.studio ~= player.studio then
         local look = Look.decode(code)
-        self.pose, self.parts = Wardrobe.fit(look)
+        self.duty = player.state.duty
+        if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
+        self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
+        self.pose, self.parts = Wardrobe.fit(look, self.ink)
         self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look))
         self.motion.flex, self.motion.hair = Hair.flex(look), Hair.step
+        self.interactions = Interactions.new(self.pose, look)
+        self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
         self.look, self.code = look, code
     end
     local layer = world and Levels.view(world, player.state.floor)
     Hair.forces(self.motion, player, world, time)
-    self.motion:apply(player, time, actors, layer)
-    self.motion.ground = layer and layer:height(self.motion.x, self.motion.z) or 0
+    local motion = self.motion
+    self.interactions:prepare(player, time, motion)
+    motion:apply(self.rest:actor(player), time, actors, layer)
+    motion.ground = (layer and layer:height(motion.x, motion.z) or 0) + (player.lift or player.state.lift or 0)
+    self.interactions:apply(player, time, motion, layer)
+    self.rest:apply(player, time, motion, layer)
+    if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
+    self.ragdoll:apply(player, time, motion, layer)
+    if self.studio then require("games.linden.tattoos.pose")(self.pose, player.region) end
 end
 
 function Avatar:draw(renderer, player, time, distance)
@@ -37,7 +52,7 @@ function Avatar:draw(renderer, player, time, distance)
                           part.variant or 0, part.transparent)
         end
     end
-    Accessories.draw(renderer, self.pose, self.look, distance)
+    if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
     prop(renderer, self.pose, motion.hold)
 end
 

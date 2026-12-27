@@ -9,6 +9,7 @@ function Server.new(game, config)
     local admissions = Admissions.new(config.host)
     local host = net.listen(config.host, config.port, game.capacity)
     local sim = Simulation.new(game, config.profiles)
+    if game.replication then sim.replication = game.replication.sender(sim.world) end
     if game.environment then sim.environment = game.environment.new() end
     if game.service then
         sim.service = game.service.new(sim, function(id, message)
@@ -30,9 +31,9 @@ end
 function Server:character(id, data)
     local player = self.sim.players[id]
     if self.admissions then
-        local name, reset = self.admissions:name(self.host, id)
+        local name, reset, roles = self.admissions:name(self.host, id)
         if name ~= player.name then return end
-        player.resetGranted = reset
+        player.resetGranted, player.teamRoles = reset, roles
     end
     self:profile(id, self.characters.request(self.sim, player, data))
 end
@@ -52,13 +53,14 @@ function Server:receive(id, channel, data)
             self.pending[id] = nil
             sim.players[id].snapshots = Snapshots.new()
             self.host:send(id, Protocol.events, true, "welcome " .. id .. (self.characters and " managed" or ""))
+            local joined = sim.players[id]
+            if self.admissions then
+                local identity, grant, roles = self.admissions:name(self.host, id)
+                if identity == name then joined.resetGranted, joined.teamRoles = grant, roles end
+            end
             if self.characters then
-                local joined = sim.players[id]
                 self.characters.join(joined)
-                if self.admissions then
-                    local identity, grant = self.admissions:name(self.host, id)
-                    joined.resetGranted = identity == name and grant
-                end
+                if sim.world.occupants then sim.world.occupants:update(joined) end
                 self:profile(id, "ready")
             end
             if sim.environment then
@@ -81,7 +83,8 @@ function Server:receive(id, channel, data)
         if sim.service and #data <= 420 and data:sub(1, 4) == "app " then
             sim.service:receive(player, data:sub(5))
         elseif #data <= Protocol.stateLimit then
-            sim:action(player, data)
+            local accepted = sim:action(player, data)
+            if sim.service and sim.service.result then sim.service:result(player, data, accepted) end
         end
     elseif channel == Protocol.voice then
         if player.managed and not player.created then return end
@@ -134,6 +137,11 @@ function Server:update()
                 self.host:disconnect(id)
                 self.pending[id] = nil
             end
+        end
+        if self.sim.replication then
+            self.sim.replication:step(self.sim.tick, self.sim.players, function(id, data, reliable)
+                self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
+            end)
         end
         local rows = Protocol.rows(self.sim)
         for id, player in pairs(self.sim.players) do

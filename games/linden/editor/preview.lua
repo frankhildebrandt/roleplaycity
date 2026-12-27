@@ -37,6 +37,7 @@ end
 -- Strip occluders only from the preview, never from a saved or replicated selection.
 function Preview:selection(look, facial)
     self.notice = nil
+    if self.player.studio then return Look.encode(look) end
     local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeups[self.view]
     if not overrides then return Look.encode(look) end
     local copy = {}

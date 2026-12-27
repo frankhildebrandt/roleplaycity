@@ -1,0 +1,32 @@
+local Chassis = {
+    halfWidth = 1.035, halfLength = 2.04, height = 1.64,
+    axle = 1.23, track = 0.765, radius = 0.325,
+    seatX = -0.39, seatZ = -0.08,
+    steeringY = 0.955, steeringZ = -0.53, rake = -0.35,
+}
+
+-- Share the player's frame. Local +X is right and the bonnet points towards -Z.
+function Chassis.point(car, x, z)
+    local c, s = math.cos(car.yaw), math.sin(car.yaw)
+    return car.x + x*c + z*s, car.z - x*s + z*c
+end
+
+function Chassis.angle(radians)
+    return (radians + math.pi) % (2 * math.pi) - math.pi
+end
+
+function Chassis.lock(speed)
+    return 0.62 / (1 + (speed/6)^2)
+end
+
+-- Match the renderer's roll, pitch and yaw order on sloping roads.
+function Chassis.mount(car, pitch, roll, x, y, z)
+    local c, s = math.cos(roll), math.sin(roll)
+    x, y = x*c - y*s, x*s + y*c
+    c, s = math.cos(pitch), math.sin(pitch)
+    y, z = y*c - z*s, y*s + z*c
+    x, z = Chassis.point(car, x, z)
+    return x, car.y + y, z
+end
+
+return Chassis

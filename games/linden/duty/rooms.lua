@@ -1,0 +1,32 @@
+local targets = require("games.linden.island.atlas").targets
+local Rooms = {}
+
+-- Inner wall faces in metres from the two main thresholds. The door recesses belong to the hall.
+local rooms = {
+    {origin = targets.stadt.origin, floor = 1, left = -7.76, right = -.79, back = -11.08, front = -6.15,
+     x = -4.12, z = -7.52, yaw = 0},
+    {origin = targets.krankenhaus.origin, floor = 0, left = 5.84, right = 8.475, back = -1.96, front = -.185,
+     x = 6.82, z = -1.16, yaw = -math.pi / 2},
+}
+
+-- Both buildings face south. Compare absolute coordinates so points on a wall stay outside.
+function Rooms.at(player)
+    local floor = (player.state or player).floor or 0
+    for id, room in ipairs(rooms) do
+        local origin = room.origin
+        if floor == room.floor and player.x > origin.x + room.left and player.x < origin.x + room.right
+            and player.z > origin.z + room.back and player.z < origin.z + room.front then
+            return id
+        end
+    end
+    return nil
+end
+
+-- Return a fresh standing pose in the aisle, facing the lockers with player yaw in radians.
+function Rooms.center(id)
+    local room = rooms[id]
+    if not room then return end
+    return {x = room.origin.x + room.x, z = room.origin.z + room.z, yaw = room.yaw, floor = room.floor}
+end
+
+return Rooms

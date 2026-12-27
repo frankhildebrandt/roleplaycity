@@ -1,0 +1,97 @@
+local Fleet = require("games.linden.vehicles")
+local slots = {}
+local GeometryAPI = Geometry
+local uploads = 0
+local mesh = {}
+
+-- Mirror triangle counts in native Geometry without opening a window in the Lua suite.
+function mesh:box() self.faces = self.faces + 12 end
+function mesh:triangle() self.faces = self.faces + 1 end
+function mesh:tube(_, _, _, _, _, _, _, _, n) self.faces = self.faces + 4*n end
+function mesh:oval(_, _, _, _, _, _, n) self.faces = self.faces + n*(math.floor(n/2)-1)*2 end
+function mesh:upload()
+    assert(self.faces > 0 and not self.ready)
+    self.ready, uploads = true, uploads + 1
+end
+
+local renderer = {}
+function renderer:contact()
+    self.contacts = (self.contacts or 0) + 1
+end
+
+function renderer:light(x, y, z, range)
+    self.lights = (self.lights or 0) + 1
+    self.z, self.range = z, range
+end
+
+function renderer:draw(g, x, y, z, yaw, pitch, roll)
+    assert(g.ready and x and y and z and yaw and pitch and roll)
+    slots[#slots+1] = {mesh = g, x = x, y = y, z = z, yaw = yaw, pitch = pitch, roll = roll}
+end
+
+local function run()
+    local samples = 0
+    local function hill(_, x, z)
+        samples = samples + 1
+        return (x - 700)*0.05 - z*0.1
+    end
+    local fleet = Fleet.new({height = hill})
+    local car, second = fleet.list[1], fleet.list[2]
+    fleet.list = {car}
+    car.x, car.y, car.z, car.yaw = 700, 0, 0, 0
+    car.wheel, car.steer = 1.1, 0.42
+    local camera = {eye = {x = 700, y = 1.3, z = 6}, yaw = 0}
+    local function draw(z, shadow)
+        slots, camera.eye.z = {}, z
+        fleet:draw(renderer, camera, shadow)
+        local faces = 0
+        for _, slot in ipairs(slots) do faces = faces + slot.mesh.faces end
+        return faces
+    end
+    assert(draw(95) == 0 and draw(-12) == 0 and uploads == 0)
+    local near = draw(16)
+    assert(#slots == 6 and uploads == 3)
+    assert(slots[1].pitch > 0 and slots[1].roll > 0)
+    assert(slots[2].mesh == slots[5].mesh and slots[2].roll == -1.1 and slots[4].roll == 1.1)
+    local left, right = slots[3].yaw - slots[2].yaw, slots[5].yaw - slots[4].yaw
+    assert(left > 0 and right > left, "Inside wheel must steer more")
+    local count = samples
+    car.wheel, car.steer = 1.8, 0
+    assert(draw(16) == near and uploads == 3 and samples == count)
+    assert(slots[2].roll == -1.8 and slots[2].yaw == slots[3].yaw)
+    local medium = draw(30)
+    assert(#slots == 1 and medium < near/2 and draw(6, true) == medium)
+    assert(renderer.contacts == 4 and not renderer.lights)
+    camera.reflected = true
+    assert(draw(6) == medium)
+    camera.reflected = nil
+    local far = draw(70)
+    assert(#slots == 1 and far < medium/2 and draw(70, true) == 0)
+    second.model, second.x, second.y, second.z, second.yaw = car.model, 704, 0.2, 0, 1
+    fleet.list[2] = second
+    assert(draw(16) == near*2 and uploads == 5, "Duplicated paint or wheel meshes")
+    assert(draw(6) > near*2 and uploads == 7, "Missing individual plates")
+    fleet.world.environment = {lamps = 1, stamp = 3600}
+    assert(draw(2) > near*2 and uploads == 9, "Missing instruments")
+    local speedometer = slots[3].roll
+    assert(math.abs(slots[4].roll - slots[5].roll - math.pi/6) < 1e-5, "Dashboard clock out of sync")
+    car.speed = 20
+    draw(2)
+    assert(slots[3].roll < speedometer - math.pi and uploads == 9, "Speedometer did not advance")
+    car.driver, second.driver = 1, 2
+    function fleet.world:trace() return 1 end
+    draw(6, true)
+    assert(renderer.lights == 1 and renderer.z < -9, "Headlights used too many local lights")
+    function fleet.world:trace() return 0.25 end
+    draw(6, true)
+    assert(renderer.z > -2.5 and renderer.range < 3, "Headlights reached behind the wall")
+    local active = draw(16)
+    car.speed = -1
+    assert(active > near*2 and draw(16) > active, "Missing reversing lights")
+    print(("Vehicle triangles per LOD %d / %d / %d"):format(near, medium, far))
+end
+
+Geometry = {new = function() return setmetatable({faces = 0}, {__index = mesh}) end}
+local ok, failure = pcall(run)
+Geometry = GeometryAPI
+assert(ok, failure)

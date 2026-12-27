@@ -28,7 +28,7 @@ for _, site in ipairs(Corners.sites) do
     end
 end
 
--- Reserve a narrow walk from the existing travel stop without cutting a rectangular clearing.
+-- Fan out towards the travel stop so the outer arrival slots have a clear approach too.
 function Corners.clear(x, z, radius)
     local nearby = approaches:at(x, z)
     if not nearby then return true end
@@ -37,7 +37,7 @@ function Corners.clear(x, z, radius)
         if abs(u) < 7.5 + radius and abs(v) < 5.5 + radius then return false end
         v = v - 5
         local t = max(0, min(1, (u*path.dx + v*path.dz) / path.length2))
-        if (u - t*path.dx)^2 + (v - t*path.dz)^2 < (1.75 + radius)^2 then return false end
+        if (u - t*path.dx)^2 + (v - t*path.dz)^2 < (1.75 + 5.5*t + radius)^2 then return false end
     end
     return true
 end

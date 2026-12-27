@@ -1,7 +1,9 @@
 #include "rig.hpp"
 
 #include "glb.hpp"
+#ifndef RPC_GPU
 #include <rlgl.h>
+#endif
 
 #include <algorithm>
 #include <stdexcept>
@@ -28,7 +30,8 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
 rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
                         const MorphChannels& channels) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
-    if (!base || base->count > 65535 || part.type != cgltf_primitive_type_triangles || !part.indices ||
+    if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
+        !part.indices || !part.indices->count || targets.size() > part.targets_count ||
         part.indices->component_type != cgltf_component_type_r_16u || part.indices->count % 3 != 0 ||
         part.indices->count > 3000000 || jointCount < 1 || jointCount > jointLimit)
         throw std::runtime_error("Unsupported skinned mesh");
@@ -55,9 +58,9 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     auto joints = read(cgltf_attribute_type_joints, cgltf_type_vec4);
     if (std::any_of(joints.begin(), joints.end(), [=](float n) { return !(n >= 0 && n < jointCount); }))
         throw std::runtime_error("Invalid joint index");
-    std::vector<unsigned char> bones(joints.begin(), joints.end());
     std::vector<unsigned short> indices(part.indices->count);
-    if (cgltf_accessor_unpack_indices(part.indices, indices.data(), 2, indices.size()) != indices.size())
+    if (cgltf_accessor_unpack_indices(part.indices, indices.data(), 2, indices.size()) != indices.size() ||
+        *std::max_element(indices.begin(), indices.end()) >= base->count)
         throw std::runtime_error("Invalid triangle indices");
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
@@ -65,6 +68,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     std::array<std::vector<float>, 2 * morphCount> deltas;
     for (size_t i = 0; i < channels.size(); ++i) {
         if (channels[i] < 0) continue;
+        if (static_cast<size_t>(channels[i]) >= part.targets_count)
+            throw std::runtime_error("Invalid animated morph target");
         const auto& target = part.targets[channels[i]];
         for (size_t a = 0; a < target.attributes_count; ++a) {
             const auto& attribute = target.attributes[a];
@@ -75,6 +80,9 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         }
     }
 
+#ifdef RPC_GPU
+    Mesh gpu{};
+#endif
     gpu.vertexCount = static_cast<int>(base->count);
     gpu.triangleCount = static_cast<int>(indices.size() / 3);
     gpu.vertices = positions.data();
@@ -82,8 +90,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     gpu.texcoords = uv.data();
     gpu.texcoords2 = secondary.empty() ? nullptr : secondary.data();
     gpu.colors = colors.empty() ? nullptr : &colors.front().r;
-    gpu.boneIndices = bones.data();
     gpu.boneWeights = weights.data();
+#ifdef RPC_GPU
+    gpu.indices = indices.data();
+    buffer = rpc::gpu::MeshBuffer(gpu, joints, deltas);
+#else
+    std::vector<unsigned char> bones(joints.begin(), joints.end());
+    gpu.boneIndices = bones.data();
     // DrawMesh selects indexed rendering by the presence of the CPU index buffer.
     gpu.indices = static_cast<unsigned short*>(MemAlloc(indices.size() * sizeof(unsigned short)));
     if (!gpu.indices) throw std::bad_alloc();
@@ -104,10 +117,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     }
     rlDisableVertexArray();
     rlDisableVertexBuffer();
+#endif
 }
 
+#ifndef RPC_GPU
 rpc::SkinMesh::~SkinMesh() {
     for (auto buffer : buffers)
         if (buffer) rlUnloadVertexBuffer(buffer);
     UnloadMesh(gpu);
 }
+#endif

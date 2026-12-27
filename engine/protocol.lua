@@ -1,4 +1,4 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 9, stateLimit = 33}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 9, stateLimit = 43}
 
 -- A line tag travels with each frame, independently of reliable call events.
 function Protocol.audio(packet, line)
@@ -33,17 +33,17 @@ local function round(value)
     return math.floor(value * 1000 + 0.5)
 end
 
-function Protocol.move(x, z, run)
-    return ("%d %d %d"):format(round(x), round(z), run and 1 or 0)
+function Protocol.move(x, z, run, control)
+    return ("%d %d %d"):format(round(x), round(z), (run and 1 or 0) + (control and 2 or 0))
 end
 
 function Protocol.readMove(data)
     if #data > 15 then return end
-    local x, z, run = data:match("^(%-?%d+) (%-?%d+) ([01])$")
+    local x, z, run = data:match("^(%-?%d+) (%-?%d+) ([0-3])$")
     x, z = tonumber(x), tonumber(z)
     if not x or not z or math.abs(x) > 1000 or math.abs(z) > 1000 then return end
     local scale = math.max(1000, math.sqrt(x * x + z * z))
-    return {x = x / scale, z = z / scale, run = run == "1"}
+    return {x = x / scale, z = z / scale, run = tonumber(run) % 2 == 1, control = tonumber(run) >= 2}
 end
 
 local function playerRow(p, game)

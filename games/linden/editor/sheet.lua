@@ -39,6 +39,7 @@ end
 
 -- Toggle the last worn item or cycle through the variants this character actually owns.
 function Sheet:change(direction)
+    if self.duty then return end
     local editor, field = self.editor, pages[self.page][self.row]
     local value, limit = editor.draft[field], Look.limits[field]
     local empty, owned = Ownership.empty(field), editor.profile.owned
@@ -101,7 +102,8 @@ function Sheet:draw(layout)
     local editor, label = self.editor, Panel.label
     local profile, fonts, size = editor.profile, editor.fonts, layout.small and 14 or 17
     local mint, paper, soft = 0x91e2c6, 0xfff9ee, 0xb8c9cd
-    Panel.draw(layout, fonts, profile.name, profile.age .. " Jahre", titles, self.page)
+    local rank = require("games.linden.duty.ranks")[self.duty]
+    Panel.draw(layout, fonts, profile.name, rank or profile.age .. " Jahre", titles, self.page)
     for i, area in ipairs(layout.rows) do
         local field = pages[self.page][i]
         local row, value = entries[field], editor.draft[field]
@@ -110,16 +112,17 @@ function Sheet:draw(layout)
         Panel.row(area, i == self.row)
         label(fonts.bold, row[2], area.x+34, area.cy, size, paper, area.w*0.49-34)
         label(fonts.body, labels[value], area.x+area.w-34, area.cy, size, empty and soft or mint, area.w*0.49-34, "right")
-        for _, dir in ipairs({-1, 1}) do
+        for _, dir in ipairs(rank and {} or {-1, 1}) do
             local x, y = area.cx + dir * (area.w/2 - 18), area.cy
             overlay.line(x, y-5, x+dir*4, y, 2, mint)
             overlay.line(x, y+5, x+dir*4, y, 2, mint)
         end
     end
     local hint = profile.reset and "N   Neuanfang mit Discord-Freigabe" or "Klick oder Leertaste   An- und ablegen"
+    if rank and not profile.reset then hint = "Zivilkleidung   ·   Wechsel mit K in der Umkleide" end
     label(fonts.bold, hint, layout.x, layout.note, size-1, profile.reset and 0xffc399 or soft, layout.size)
     Panel.button(fonts.bold, layout.back, "Abbrechen", false, layout.small)
-    Panel.button(fonts.bold, layout.next, "Übernehmen", true, layout.small)
+    Panel.button(fonts.bold, layout.next, rank and "Schließen" or "Übernehmen", true, layout.small)
 end
 
 return Sheet

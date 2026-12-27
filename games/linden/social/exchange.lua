@@ -1,6 +1,7 @@
 local nearby = require("games.linden.social.nearby")
 local Text = require("games.linden.social.text")
 local Calls = require("games.linden.social.calls")
+local Ink = require("games.linden.tattoos.service")
 local Exchange = {}
 Exchange.__index = Exchange
 
@@ -14,6 +15,7 @@ function Exchange:join(player)
     player.number, player.contacts = tostring(self.serial), {}
     player.credits, player.refill = 6, self.sim.tick
     self.send(player.id, "number " .. player.number)
+    Ink.join(self, player)
 end
 
 local function withdraw(self, sender, recipient, reason)
@@ -23,6 +25,7 @@ local function withdraw(self, sender, recipient, reason)
 end
 
 function Exchange:leave(player)
+    Ink.leave(self, player)
     self.calls:finish(player, "offline")
     if player.offer then withdraw(self, player, player.offer, "offline") end
     if player.invite then withdraw(self, player.invite, player, "offline") end
@@ -62,7 +65,15 @@ function Exchange:deliver(player, peer, payload)
     self.send(peer.id, "post " .. player.number .. " them " .. payload)
 end
 
+-- Only acknowledge explicit locker use. A held key must not generate a stream of notices.
+function Exchange:result(player, action, accepted)
+    if action ~= "duty" or (not accepted and self.sim.tick < (player.nextNotice or 0)) then return end
+    player.nextNotice = self.sim.tick + 60
+    self.send(player.id, "duty " .. (accepted and (player.state.duty or 0) or "denied"))
+end
+
 function Exchange:receive(player, data)
+    if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
     local device = data:match("^device ([012])$")
     if device then
         player.device = device ~= "0" and tonumber(device) or nil

@@ -40,6 +40,18 @@ local function viewpoint(camera, player, avatar)
         approach(camera, motion)
     end
     camera.lastX, camera.lastZ = player.x, player.z
+    if player.state.car then
+        if camera.car ~= player.state.car or camera.lastFirst ~= camera.first then
+            camera.yaw, camera.pitch = -motion.yaw, camera.first and 0.035 or 0.22
+            camera.approach = nil
+        else
+            camera.yaw = (camera.yaw + camera.driverYaw - motion.yaw) % (2 * math.pi)
+        end
+        camera.driverYaw, camera.car = motion.yaw, player.state.car
+        camera.height, camera.lastFirst, camera.seated = 1.28, camera.first, nil
+        return motion
+    end
+    camera.car = nil
     if player.state.sitting then
         if not camera.seated or camera.lastFirst ~= camera.first then
             local target = -player.yaw + (camera.first and 0 or 0.36)
@@ -59,13 +71,18 @@ end
 
 return {
     preview = require("games.linden.environment").preview(17),
-    snap = function(previous, current) return previous.sitting ~= current.sitting end,
+    snap = function(previous, current)
+        return previous.sitting ~= current.sitting or previous.bed ~= current.bed or previous.car ~= current.car
+    end,
+    gestures = require("games.linden.gestures"),
+    locker = function(me) return require("games.linden.duty.rooms").at(me) end,
     viewpoint = viewpoint,
     hud = require("games.linden.hud"),
     pushToTalk = function() return input.down(string.byte("V")) end,
     editor = require("games.linden.editor"),
     editorAt = function(world, me, session)
-        return session.managed and venue(me) and not Game.interaction(world, me, session.players)
+        return (require("games.linden.tattoos.studios").at(me) or session.managed and venue(me))
+            and not Game.interaction(world, me, session.players)
     end,
     settings = require("games.linden.settings"),
     view = require("games.linden.view"),

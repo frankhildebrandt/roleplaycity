@@ -157,6 +157,7 @@ ticks(5, {x = 0, z = -1})
 assert(not world.open[cafe.id])
 ticks(45)
 assert(sim:action(walker, "use"))
+other.x = 2 -- Keep the observer clear of the doorway.
 ticks(55, {x = 0, z = -1})
 assert(walker.z < -1.6 and world.open[cafe.id])
 ticks(160)

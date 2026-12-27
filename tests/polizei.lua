@@ -94,7 +94,7 @@ for id = 1, Demo.capacity do
     assert(not world:blocked(player.x, player.z, Game.radius))
     player.state.floor, player.state.wave, player.state.device = id % 5, 2, 3
     local code = Demo.state.encode(player.state)
-    assert(#code <= 33 and Demo.state.decode(code).floor == player.state.floor)
+    assert(#code <= require("engine.protocol").stateLimit and Demo.state.decode(code).floor == player.state.floor)
     assert(not Demo.state.decode("___" .. code:sub(4)))
     assert(not Demo.action(world, player, {player}, "travel:invalid") and player.state.floor == id % 5)
     assert(Demo.action(world, player, {player}, "travel:B05"))

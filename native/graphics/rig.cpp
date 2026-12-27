@@ -1,9 +1,13 @@
 #include "rig.hpp"
 #include "glb.hpp"
+#include "gpu/mesh_image.hpp"
 #include "modules.hpp"
+#include "tattoos.hpp"
 
 #include <raymath.h>
+#ifndef RPC_GPU
 #include <rlgl.h>
+#endif
 #include <sol/sol.hpp>
 
 #include <algorithm>
@@ -48,10 +52,20 @@ class Rig {
 } // namespace
 
 namespace rpc {
-Surface::Surface(const std::string& path) : map(LoadTexture(path.c_str())) {
+Surface::Surface(const std::string& path) : Surface(path, 0, "") {}
+
+Surface::Surface(const std::string& path, int body, const std::string& code) {
+    MeshImage pixels(LoadImage(path.c_str()));
+    if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load texture " + path);
+    if (!code.empty()) applyTattoos(pixels.image, body, code);
+#ifdef RPC_GPU
+    map = gpu::MeshTexture(gpu::uploadTexture(pixels.image, false));
+#else
+    map = LoadTextureFromImage(pixels.image);
     if (!IsTextureValid(map)) throw std::runtime_error("Could not load texture " + path);
     GenTextureMipmaps(&map);
     SetTextureFilter(map, TEXTURE_FILTER_TRILINEAR);
+#endif
 }
 
 // The exporter emits translation-only bind poses, with each parent before its children.
@@ -95,6 +109,26 @@ void Pose::turn(const std::string& name, float pitch, float yaw, float roll) {
     dirty = true;
 }
 
+// Read the displayed local orientation, including an interrupted blend.
+std::tuple<float, float, float, float> Pose::orientation(const std::string& name) const {
+    const auto& joint = joints[index(name)];
+    const auto q = joint.overlay ? *joint.overlay : QuaternionFromMatrix(joint.rotation);
+    return {q.x, q.y, q.z, q.w};
+}
+
+// Keep the base rotation intact even when the animation leaves a joint untouched.
+void Pose::blend(const std::string& name, float x, float y, float z, float w, float weight) {
+    auto& joint = joints[index(name)];
+    if (weight <= 0) {
+        joint.overlay.reset();
+    } else {
+        const auto target = QuaternionNormalize({x, y, z, w});
+        joint.overlay =
+            weight >= 1 ? target : QuaternionSlerp(QuaternionFromMatrix(joint.rotation), target, weight);
+    }
+    dirty = true;
+}
+
 std::tuple<float, float, float> Pose::pivot(const std::string& name) const {
     const auto p = joints[index(name)].pivot;
     return {p.x, p.y, p.z};
@@ -115,24 +149,38 @@ void Pose::update() {
     for (size_t i = 0; i < joints.size(); ++i) {
         const auto& joint = joints[i];
         const auto& p = joint.pivot;
-        Matrix transform = MatrixMultiply(MatrixTranslate(-p.x, -p.y, -p.z), joint.rotation);
+        const auto local = joint.overlay ? QuaternionToMatrix(*joint.overlay) : joint.rotation;
+        Matrix transform = MatrixMultiply(MatrixTranslate(-p.x, -p.y, -p.z), local);
         transform = MatrixMultiply(transform, MatrixTranslate(p.x, p.y, p.z));
         if (joint.parent >= 0) transform = MatrixMultiply(transform, matrices[joint.parent]);
         matrices[i] = transform;
+#ifdef RPC_GPU
+        columns[i] = MatrixToFloatV(transform);
+#endif
     }
     dirty = false;
 }
 
+#ifdef RPC_GPU
+const std::array<float16, jointLimit>& Pose::palette() {
+    update();
+    return columns;
+}
+#else
 void Pose::upload(int location) {
     update();
     rlSetUniformMatrices(location, matrices.data(), static_cast<int>(joints.size()));
 }
+#endif
 
 void bindRig(sol::state& lua) {
-    lua.new_usertype<Surface>("Surface", sol::constructors<Surface(const std::string&)>());
+    lua.new_usertype<Surface>("Surface",
+                              sol::constructors<Surface(const std::string&),
+                                                Surface(const std::string&, int, const std::string&)>());
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
-                           &Pose::pivot, "point", &Pose::point);
+                           &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",
+                           &Pose::blend);
     lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "part", &Rig::part, "pose",
                           &Rig::pose);
 }

@@ -101,6 +101,8 @@ local function render(cell, site)
         assert(w > 0 and h > 0 and d > 0)
         top, count = math.max(top, y + h/2), count + 12
     end
+    function g:plant() end
+    function g:still() end
     function g:triangle() count = count + 1 end
     function g:oval(x, y, z, w, h, d, sides) count = count + 2*sides*(math.floor(sides/2)-1) end
     function g:tube(x, y, z, u, v, w, base, tip, sides)

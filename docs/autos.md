@@ -1,0 +1,48 @@
+# Mit dem Auto über Lindenholm
+
+Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** am Kanalgeländer. Auf der anderen Straßenseite steht **LH-02** vor dem Buchladen. Die zweifarbigen Kleinwagen haben runde Scheinwerfer und ein eigenes Kennzeichen. Du kannst direkt einsteigen, wenn der Fahrersitz frei ist.
+
+| Taste | Im Auto |
+| --- | --- |
+| **E** | In der Nähe einsteigen. Zum Aussteigen auf unter 1 m/s abbremsen und erneut drücken. |
+| **W** | Vorwärts fahren. |
+| **S** | Bremsen und für den Rückwärtsgang kurz weiter gedrückt halten. |
+| **A / D** | Nach links oder rechts lenken. Loslassen stellt die Räder wieder gerade. |
+| **Shift** | Kräftig bremsen und im Stand halten. |
+| **C** | Zwischen Außenansicht und Cockpit wechseln. |
+
+Beim Ausparken kannst du eng einschlagen. Bei höherem Tempo wird die Lenkung ruhiger. Der Wagen rollt aus, wenn du das Gas loslässt. Auch rückwärts bremst die Gegentaste zuerst bis zum Stand. Das linke Rundinstrument zeigt die Geschwindigkeit, das rechte die Inselzeit.
+
+Beim Aussteigen sucht das Spiel Platz an der Fahrertür, dann an der anderen Seite und vor oder hinter dem Wagen. Ist alles versperrt, rangiere ein Stück weiter.
+
+## Wo stehen die Autos?
+
+Die Karte bringt dich mit **Tab** an die folgenden Orte. Die [Startplätze](../games/linden/vehicles/parking.lua) gelten für eine frische Spielwelt. Nach der Fahrt bleibt der Wagen dort, wo du ihn abstellst. Bei einem Verbindungsabbruch hält er sofort an und der Sitz wird frei.
+
+| Kennzeichen | Ziel auf der Karte | Stellplatz |
+| --- | --- | --- |
+| LH-01 | Lindenkai | Am Kanalgeländer gegenüber von Küstenschnitt |
+| LH-02 | Lindenkai | Vor dem Buchladen |
+| LH-03 | Alter Markt | Am Straßenrand beim Markt |
+| LH-04 | Autohaus | Auf dem Vorplatz am Osttor |
+| LH-05 und LH-06 | Baudi | Plätze 09 und 16 |
+| LH-07 | Klinik Lindenholm | Am Rand des Vorplatzes |
+| LH-08 | Motel Strandläufer | Vor den Zimmern am Oststrand |
+| LH-09 | Kuttermond | Vor der Hafenkneipe am Westhafen |
+| LH-10 | Hafenposten | Am Fährkai im Südhafen |
+
+Pro Auto fährt eine Person. Die übrigen Sitze gehören zur Ausstattung. Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Die Ausstellungsstücke im Autohaus und die Kulissenfahrzeuge auf dem Baudi-Gelände bleiben stehen.
+
+## Simulation und Darstellung
+
+Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen innerhalb von 2,5 Metern aus. `player.state.car` und `car.driver` verbinden Figur und Fahrersitz. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
+
+Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Positives `move.x` lenkt nach rechts, negatives `move.z` fährt vorwärts und `move.run` bremst. Bei fehlender Eingabe nach einem Verbindungsproblem bremst der Wagen. Die [Kollisionsprüfung](../games/linden/vehicles/collision.lua) bewegt das gedrehte Fahrzeugrechteck in Schritten von höchstens 1/60 Sekunde. Sie prüft Gelände, Weltgrenze, feste Objekte, bewegliche Türflügel und andere Autos.
+
+Das [Modell](../games/linden/vehicles/body.lua) entsteht aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Bei Dunkelheit beleuchtet das nächste besetzte Auto die Straße mit höchstens einer lokalen Lichtquelle.
+
+## Prüfen
+
+- `luajit tests/vehicles.lua` prüft die Fußwege von der Kartenankunft, die Fahrt von jedem Stellplatz auf die Straße, Fahrerwechsel, Ein- und Ausstieg, Lenkung, Schaltung, Kollisionen und die Wiederverwendung der Geometrie.
+- `luajit tests/vehicle_route.lua` prüft die Straßenmitten und fährt mit normalen Lenkeingaben vom Nordkap bis zum Südhafen. Die Laufzeit pro Schritt bezieht sich auf die Simulation eines Wagens.
+- `./roleplaycity check3d vehicles` prüft die Hände beider Figurenmodelle in neun Körpergrößen und mit fünf Lenkwinkeln. Der unsichtbare Grafiktest schreibt vier Ansichten nach `build/vehicle-*.png`.

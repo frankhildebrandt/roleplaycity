@@ -39,6 +39,7 @@ local function seats(world, expected)
             assert(select(2, Game.interaction(world, guest, players)) ~= seat, "Occupied seat offered")
             Game.step(world, player, {x = 0, z = 1, run = true}, 0.1)
             assert(player.x == seat.x and player.z == seat.z)
+            guest.x = guest.x + 2
             assert(Game.action(world, player, players, "use") and not player.state.sitting)
             assert(player.x == x and player.z == z and not world:blocked(x, z, Game.radius))
             count = count + 1

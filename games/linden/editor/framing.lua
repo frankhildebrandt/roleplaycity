@@ -33,6 +33,10 @@ end
 local function anchor(avatar, view, scale)
     local pose, motion = avatar.pose, avatar.motion
     local x, y, z = pose:point(view.bone, pose:pivot(view.bone))
+    if view.to then
+        local tx, ty, tz = pose:point(view.to, pose:pivot(view.to))
+        x, y, z = (x+tx)/2, (y+ty)/2, (z+tz)/2
+    end
     local c, s = math.cos(motion.yaw) * scale, math.sin(motion.yaw) * scale
     return x * c + z * s, (y + view.offset) * scale + motion.offset, z * c - x * s
 end
@@ -44,7 +48,7 @@ function Framing.place(preview, renderer, look, layout, time)
     local w, h = layout.stage, layout.h
     local top = (layout.angles[1] or layout.zoom).y
     local fit = math.min(1, (top - 10) / (0.9 * h))
-    local view = views[preview.view or (layout.facial and "face" or "portrait")]
+    local view = preview.region or views[preview.view or (layout.facial and "face" or "portrait")]
     local scale = Stature.scale(look.body, look.height)
     local eye = Stature.eyeHeight(look.body, false, look.height)
     local y = view.down and eye - view.down * scale or (view.y or 0.87) * scale

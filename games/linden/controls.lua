@@ -6,7 +6,7 @@ local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
 
-local function read(camera, dt, dispatch)
+local function read(camera, dt, dispatch, me)
     if not window.focused() then return 0, 0, false, false end
     local screen
     if input.pressed(key.f2) or pressed("P") then screen = "phone"
@@ -14,6 +14,7 @@ local function read(camera, dt, dispatch)
     elseif input.pressed(key.tab) then screen = "map"
     elseif input.pressed(key.f1) or pressed("H") then screen = "help"
     elseif input.pressed(key.f3) or pressed("O") then screen = "settings"
+    elseif pressed("J") then screen = "gestures"
     elseif pressed("I") then screen = "sheet"
     elseif pressed("K") then screen = "editor" end
     if screen then
@@ -29,6 +30,11 @@ local function read(camera, dt, dispatch)
                 input.wheel())
 
     if pressed("E") then dispatch("use") end
+    if pressed("F") then dispatch("take") end
+    if pressed("Q") then dispatch("rotate") end
+    if pressed("U") then dispatch("watch") end
+    if pressed("X") then dispatch("fall") end
+    if input.pressed(key.space) then dispatch("jump") end
     if pressed("G") then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
     if pressed("M") then dispatch("mute") end
@@ -38,10 +44,13 @@ local function read(camera, dt, dispatch)
 
     local forward = axis(string.byte("W"), string.byte("S"))
     local right = axis(string.byte("D"), string.byte("A"))
+    if me and me.state and me.state.car then
+        return right, -forward, input.down(key.shift), input.down(string.byte("V"))
+    end
     local length = math.max(1, math.sqrt(forward^2 + right^2))
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
     return (forward * s + right * c) / length, (-forward * c + right * s) / length,
-           input.down(key.shift), input.down(string.byte("V"))
+           input.down(key.shift), input.down(string.byte("V")), input.down(key.ctrl)
 end
 
 return read

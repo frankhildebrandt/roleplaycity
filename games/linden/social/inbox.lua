@@ -1,4 +1,5 @@
 local Text = require("games.linden.social.text")
+local Ink = require("games.linden.tattoos.service")
 local Inbox = {}
 Inbox.__index = Inbox
 
@@ -10,7 +11,7 @@ local notices = {
 }
 
 function Inbox.new()
-    return setmetatable({contacts = {}, order = {}}, Inbox)
+    return setmetatable({contacts = {}, order = {}, ink = {}}, Inbox)
 end
 
 function Inbox:notify(title, detail, app, number)
@@ -96,9 +97,15 @@ local function ended(self, data)
 end
 
 function Inbox:receive(data, environment)
+    if Ink.receive(self, data) then return end
     self.stamp = environment and environment:at(clock.now()).stamp
     local action, detail = data:match("^(%a+) ?(.*)$")
-    if action == "number" then
+    if action == "duty" then
+        local rank = require("games.linden.duty.ranks")[tonumber(detail)]
+        if rank then self:notify("Dienst angetreten", rank)
+        elseif detail == "0" then self:notify("Dienst beendet", "Zivilkleidung angezogen")
+        else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Fraktion und Standort.") end
+    elseif action == "number" then
         self.number = detail:match("^%d+$")
     elseif action == "offered" then
         self.offered = true

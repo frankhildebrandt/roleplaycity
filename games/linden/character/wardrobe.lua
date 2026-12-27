@@ -56,6 +56,9 @@ local function dress(look, add, skin, tone, shape)
     local name = clothes[pattern]
     local dye, pants = Wardrobe.dye[look.dye], Wardrobe.pants[look.pants]
     add("trim" .. pattern, skin, 1, tone, shape)
+    if look.duty then
+        return require("games.linden.duty.appearance").fit(look, add, shape, bodies[look.body])
+    end
     -- Matching sets retain their original seams, colour masks and single draw call.
     if matching and upper == lower then
         add(name, name .. ".jpg", 4, dye, shape).accent = pants
@@ -89,7 +92,18 @@ local function morphs(look)
     return targets
 end
 
-function Wardrobe.fit(look)
+-- Cache ink as part of the skin only. An outfit change can keep the same painted surfaces.
+local function surface(file, body, ink)
+    local key = file
+    if ink and ink ~= "" then key = file .. ":" .. ink end
+    if not surfaces[key] then
+        local path = directory .. file
+        surfaces[key] = key == file and Surface.new(path) or Surface.new(path, body, ink)
+    end
+    return surfaces[key]
+end
+
+function Wardrobe.fit(look, ink)
     -- Lua cannot see the memory owned by the GPU when cycling through outfits.
     collectgarbage("step", 128)
     local body = bodies[look.body]
@@ -100,8 +114,7 @@ function Wardrobe.fit(look)
         local key = body .. ":" .. name .. ":" .. (shape or "")
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
         meshes[key] = mesh
-        local texture = surfaces[file] or Surface.new(directory .. file)
-        surfaces[file] = texture
+        local texture = surface(file, look.body, kind == 1 and ink)
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
                              transparent = kind == 8 or kind == 10}
         return parts[#parts]
@@ -120,8 +133,11 @@ function Wardrobe.fit(look)
     add("skin", skin, 1, tone[2], face)
     local beard = Wardrobe.hair[look.beardColor - 1] or color
     parts[1].accent, parts[1].variant = beard, look.beard - 1 + 8 * (look.freckles - 1)
-    dress(look, add, skin, tone[2], bodyShape)
-    require("games.linden.character.layers").fit(look, add, parts, targets, animated)
+    if not look.studio then dress(look, add, skin, tone[2], bodyShape) end
+    local function lowerSkin()
+        return surface("layers-" .. skin, look.body, ink)
+    end
+    require("games.linden.character.layers").fit(look, add, parts, targets, animated, lowerSkin)
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
     local brow = brows[look.brows]

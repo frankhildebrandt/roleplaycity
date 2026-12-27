@@ -18,6 +18,11 @@ function Session:close(reason)
 end
 
 function Session:receive(channel, data, onVoice)
+    if self.replication and (channel == Protocol.events or channel == Protocol.movement)
+        and data:sub(1, 4) == "obj " then
+        self.replication:receive(data)
+        return
+    end
     if channel == Protocol.events then
         local managed = data:match("^welcome (%d+) managed$")
         local id = tonumber(managed or data:match("^welcome (%d+)$"))
@@ -29,9 +34,9 @@ function Session:receive(channel, data, onVoice)
             if not profile then return self:close("Ungültiges Charakterprofil") end
             self.profile = profile
             if profile.status == "reset" and self.inbox then
-                local number = self.inbox.number
+                local number, ink = self.inbox.number, self.inbox.ink
                 self.inbox = self.game.inbox.new()
-                self.inbox.number = number
+                self.inbox.number, self.inbox.ink = number, ink
             end
         elseif data == "rejected" then
             self:close("Spielpaket oder Version passt nicht")
@@ -79,9 +84,9 @@ function Session:poll(onVoice)
     if not self.closed and clock.now() > self.deadline then self:close("Server nicht erreichbar") end
 end
 
-function Session:move(x, z, run)
+function Session:move(x, z, run, control)
     if not self.id then return end
-    local now, data = clock.now(), Protocol.move(x, z, run)
+    local now, data = clock.now(), Protocol.move(x, z, run, control)
     if data == self.previousMove and now < self.nextMove then return end
     self.previousMove, self.nextMove = data, now + 1 / 30
     self.host:send(1, Protocol.movement, false, data)

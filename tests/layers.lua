@@ -12,14 +12,15 @@ local function check(look)
         parts[#parts + 1] = part
         return part
     end
-    Layers.fit(look, add, parts, {}, {})
+    local lower = {}
+    Layers.fit(look, add, parts, {}, {}, function() return lower end)
     local variants, exposed, classic = {}, 0, false
     for i = 2, #parts do
         local part = parts[i]
         assert(not part.transparent)
         assert(part.kind == 4 or part.mesh, "Missing skinned layer")
         if part.kind == 1 then
-            assert(part.texture == skin.texture and part.color == skin.color)
+            assert(part.texture == lower and part.color == skin.color)
             exposed = exposed + 1
         elseif part.kind == 4 then
             classic = true

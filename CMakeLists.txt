@@ -64,6 +64,7 @@ add_executable(roleplaycity
     native/graphics/geometry.cpp
     native/graphics/objects.cpp
     native/graphics/rig.cpp
+    native/graphics/tattoos.cpp
     native/graphics/skin_mesh.cpp
     native/graphics/renderer.cpp
 )
@@ -84,7 +85,12 @@ foreach(suite world seating streaming island island_map objects cafe workshop
               protocol controls identity editor motion audio network contacts phone capacity
               lookout activation corners nature facades visibility accessories cosmetics doors profiles
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker
-              hair_motion prop_catalog gestures)
+              hair_motion prop_catalog gestures
+              tattoo_studios
+              tattoos
+              duty
+              movable duty_rooms duty_looks permissions
+              rest vehicles interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()

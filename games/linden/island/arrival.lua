@@ -38,6 +38,8 @@ return function(world, target, player, players, radius)
         local x = target.x + c * offset[1] - s * offset[2]
         local z = target.z + s * offset[1] + c * offset[2]
         if free(players, player, x, z, radius) and not world:blocked(x, z, radius)
+            and not (world.vehicles and world.vehicles:blocked(x, z, radius))
+            and not (world.occupants and world.occupants:occupied(player, x, z, world:height(x, z), radius))
             and (not target.origin or Lanes.nearest(x, z) > radius) then return x, z end
     end
 end

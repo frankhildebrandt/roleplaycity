@@ -1,4 +1,5 @@
 local Motion = require("games.linden.doors.motion")
+local Acts = require("games.linden.activities")
 local Doors = {}
 local delay = 1.8
 
@@ -55,7 +56,7 @@ local function approaching(door, player, radius)
     if v * dv >= 0 or math.abs(du) > math.abs(dv) then return false end
     local jamb = door.swing == 0 and 0 or door.d / 2
     if math.abs(u - v * du / dv) > door.w / 2 - radius - jamb then return false end
-    local lead = move.run and 2.18 or 1.29
+    local lead = move.run and (move.control and 2.85 or 2.18) or 1.29
     if v * door.swing > 0 then lead = lead + door.depth + 0.32 end
     return math.abs(v) < lead
 end
@@ -91,7 +92,7 @@ local function automatic(world, door, players, radius, dt)
     if state.ignore and (players[state.ignore.id] ~= state.ignore
         or not approaching(door, state.ignore, radius)) then state.ignore = nil end
     for _, player in pairs(players) do
-        if player ~= state.ignore and approaching(door, player, radius) then approachingDoor = true break end
+        if player ~= state.ignore and approaching(door, player, radius) then approachingDoor = player break end
     end
     if not approachingDoor and not world.open[door.id] and state.phase == 0 then return end
     local busy = occupied(door, players, radius)
@@ -103,6 +104,7 @@ local function automatic(world, door, players, radius, dt)
             if state.remaining <= 0 then world.open[door.id] = nil end
         end
     elseif (approachingDoor and not busy) or (state.phase > 0 and busy) then
+        if approachingDoor and not door.travel then Acts.door(approachingDoor, door) end
         world.open[door.id], state.remaining = true, delay
     end
 end

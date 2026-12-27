@@ -36,14 +36,23 @@ function Editor.new(config, fonts)
     }, Editor)
 end
 
-function Editor:open(player, sheet)
+function Editor:open(player, sheet, ink)
     local profile = self.profile
     self:prepare(profile and profile.code or self.desired or player.state.look)
+    self.preview.player.ink = ink
+    local studio = not sheet and require("games.linden.tattoos.studios").at(player)
+    if studio then
+        self.mode = "studio"
+        self.studio = require("games.linden.tattoos.editor").new(self, studio, ink or "")
+        return
+    end
     if not profile then return end
     self.mode, self.site = venue(player)
     if sheet or not self.mode then
         self.mode = "sheet"
         self.sheet = Sheet.new(self)
+        self.sheet.duty = player.state.duty
+        self.preview.player.state.duty = player.state.duty
     elseif self.mode == "shop" then
         self:select(5)
     else
@@ -134,6 +143,7 @@ end
 function Editor:control(dt)
     if self.pending or not window.focused() then self.drag = nil return end
     if self.form then return self.form:control() end
+    if self.studio then return self.studio:control() end
     if self.sheet then return self.sheet:control() end
     edit(self, dt)
 end
@@ -152,6 +162,7 @@ function Editor:cancel()
 end
 
 function Editor:finish()
+    self.studio = nil
     self.sheet, self.form, self.registration, self.picker = nil, nil, nil, nil
     self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil
     self.active, self.draft, self.drag = false, nil, nil
@@ -159,6 +170,7 @@ function Editor:finish()
 end
 
 function Editor:save()
+    if self.sheet and self.sheet.duty then return self:finish() end
     if self.picker then
         local id = self.picker.draft.hair
         self.picker, self.drag = nil, nil
@@ -179,6 +191,8 @@ function Editor:sync(session)
         return
     end
     local me = session.players[session.id]
+    if self.studio then return self.studio:sync(session, me) end
+    if self.sheet and me and self.sheet.duty ~= me.state.duty then self:finish() end
     if session.managed then return Account.sync(self, session, me) end
     if not me or not self.desired or me.state.look == self.desired then return end
     local now = clock.now()
@@ -188,10 +202,10 @@ function Editor:sync(session)
 end
 
 function Editor:render(renderer, time)
-    local special = self.form or self.sheet
+    local special = self.form or self.sheet or self.studio
     local layout = special and special:layout() or self:layout()
     window.begin()
-    self.preview:draw(renderer, (self.picker or self).draft, layout, time)
+    self.preview:draw(renderer, (self.studio or self.picker or self).draft, layout, time)
     if special then special:draw(layout) else Panel.draw(self, layout) end
     if self.pending or self.error then
         local ui = require("games.linden.ui.panel")

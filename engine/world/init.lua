@@ -16,23 +16,42 @@ end
 
 -- A moving leaf keeps its own collider even when its doorway is open.
 local function collider(world, box)
+    if world.dynamic and world.dynamic.hidden[box.object] then return end
     return (world.poses and world.poses[box]) or (not world.open[box.id] and box)
 end
 
-function World:blocked(x, z, radius)
+-- Query the static grid and the local moving-object overlay through one visitor.
+function World:solids(left, back, right, front, visit)
+    local hit = self.grid:visit(left, back, right, front, function(cell)
+        for _, solid in ipairs(cell.solids) do
+            local box = collider(self, solid)
+            if box and visit(box) then return true end
+        end
+    end)
+    if hit then return true end
+    if self.dynamic and self.dynamic:visit(left, back, right, front, visit) then return true end
+    return false
+end
+
+function World:blocked(x, z, radius, player)
     if math.max(math.abs(x), math.abs(z)) + radius > self.grid.edge then return true end
     if self.terrain and self.terrain.blocked(x, z, radius) then return true end
     local floor
-    return self.grid:visit(x - radius, z - radius, x + radius, z + radius, function(cell)
-        for _, solid in ipairs(cell.solids) do
-            local box = collider(self, solid)
-            if box and Collision.overlaps(box, x, z, radius) then
-                if not box.volume then return true end
-                floor = floor or self:height(x, z)
-                if box.y < floor + self.clearance and box.y + box.h > floor + (box.step or 0.04) then return true end
-            end
-        end
+    return self:solids(x - radius, z - radius, x + radius, z + radius, function(box)
+        if not Collision.overlaps(box, x, z, radius) then return end
+        if not box.volume then return true end
+        floor = floor or self:height(x, z)
+        if box.y >= floor + self.clearance or box.y + box.h <= floor + (box.step or 0.04) then return end
+        if player and self.props and self.props:contact(player, box, x, z) then return end
+        return true
     end)
+end
+
+local function clear(world, player, x, z, radius)
+    if player.state and world.occupants and world.occupants:blocked(player, x, z) then return false end
+    if not world.level and world.vehicles and world.vehicles:blocked(x, z, radius) then return false end
+    if world.props and player.state and player.state.carry and not world.props:canMove(player, x, z) then return false end
+    return not world:blocked(x, z, radius, player)
 end
 
 -- Resolve axes separately so a player can slide along a wall or door frame.
@@ -40,19 +59,18 @@ function World:move(player, dx, dz, radius)
     local steps = math.max(1, math.ceil(math.max(math.abs(dx), math.abs(dz)) / (radius * 0.5)))
     for _ = 1, steps do
         local x, z = player.x + dx / steps, player.z + dz / steps
-        if dx ~= 0 and not self:blocked(x, player.z, radius) then player.x = x end
-        if dz ~= 0 and not self:blocked(player.x, z, radius) then player.z = z end
+        if dx ~= 0 and clear(self, player, x, player.z, radius) then player.x = x end
+        if dz ~= 0 and clear(self, player, player.x, z, radius) then player.z = z end
     end
 end
 
-function World:trace(from, to, padding)
+function World:trace(from, to, padding, ignore)
     padding = padding or 0
     local first = 1
-    self.grid:visit(math.min(from.x, to.x) - padding, math.min(from.z, to.z) - padding,
-                    math.max(from.x, to.x) + padding, math.max(from.z, to.z) + padding, function(cell)
-        for _, solid in ipairs(cell.solids) do
-            local box = collider(self, solid)
-            if box then first = math.min(first, Collision.trace(box, from, to, padding)) end
+    self:solids(math.min(from.x, to.x) - padding, math.min(from.z, to.z) - padding,
+                    math.max(from.x, to.x) + padding, math.max(from.z, to.z) + padding, function(box)
+        if not ignore or ignore[box.object] ~= true then
+            first = math.min(first, Collision.trace(box, from, to, padding))
         end
     end)
     if self.terrain then

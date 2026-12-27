@@ -64,30 +64,31 @@ def sock_cuff(ring, uv, _):
 
 def feet(model, inside, foot, points, smooth):
     """Use the same ankle ring for exposed feet, socks and the section above a shoe."""
+    name = "ankles" if inside else "feet"
     ankle = model.joints["foot_r"]
-    pivot = model.joints["ball_r"]
-    for sock in (False, True):
-        base, faces = points, foot
-        if sock:
-            base = points + 0.002 * smooth
-            base[:, 1] = np.maximum(0, base[:, 1])
-            if not inside:
-                # Cut across the last common metatarsal ring in the pinned base OBJ.
-                faces = foot[model.source[foot, 2].mean(axis=1) < 0.978]
-        piece = Patch(faces, base, model.weights, model.deltas)
-        if sock:
-            if not inside:
-                toe_cap(piece, model)
-            edges = boundary(piece.faces)
-            top = edges[piece.points[edges[:, 0], 1] > 0.175]
-            assert len(top) == 40
-            piece.uv[:, 1] = piece.points[:, 1] - 0.2
-            piece.uv[top, 1] = 0
-            piece.extend(top, sock_cuff)
-            piece.uv[:, 0] = piece.points[:, 2] - pivot[2]
-        piece.shapes["tucked"] = taper(piece.points, ankle, 0.38 * fade(0.103, 0.188, piece.points[:, 1]))
-        name = ("ankles" if inside else "feet") + ("Sock" if sock else "")
-        piece.export(model, name, skin=not sock, smooth=None if sock else smooth)
+
+    def tucked(xyz):
+        return taper(xyz, ankle, 0.38 * fade(0.103, 0.188, xyz[:, 1]))
+
+    model.skin(name, foot, points, smooth, tucked=tucked(points))
+    base = points + 0.002 * smooth
+    base[:, 1] = np.maximum(0, base[:, 1])
+    faces = model.faces[foot]
+    if not inside:
+        # Cut across the last common metatarsal ring in the pinned base OBJ.
+        faces = faces[model.source[faces, 2].mean(axis=1) < 0.978]
+    piece = Patch(faces, base, model.weights, model.deltas)
+    if not inside:
+        toe_cap(piece, model)
+    edges = boundary(piece.faces)
+    top = edges[piece.points[edges[:, 0], 1] > 0.175]
+    assert len(top) == 40
+    piece.uv[:, 1] = piece.points[:, 1] - 0.2
+    piece.uv[top, 1] = 0
+    piece.extend(top, sock_cuff)
+    piece.uv[:, 0] = piece.points[:, 2] - model.joints["ball_r"][2]
+    piece.shapes["tucked"] = tucked(piece.points)
+    piece.export(model, name + "Sock")
 
 
 def legs(model, hem):
@@ -100,9 +101,7 @@ def legs(model, hem):
     hip[0] += 0.015
     hip[2] -= 0.043
     points += taper(points, hip, 0.31 * fade(hem, hem + 0.045, y))
-    smooth = normals(points, faces)
-    legs = Patch(faces[lower & shins], points, model.weights, model.deltas)
-    legs.export(model, "legs", skin=True, smooth=smooth)
+    model.skin("legs", lower & shins, points, normals(points, faces))
 
     # The bind pose includes the shoe sole. Lower the exposed foot to the same contact plane.
     ankle = model.joints["foot_r"]
@@ -111,8 +110,9 @@ def legs(model, hem):
     heel = fade(ankle[2] - 0.032, ankle[2] + 0.022, bare[:, 2]) * fade(0.042, 0.006, bare[:, 1])
     bare[:, 2] += 0.010 * heel
     bare[:, 1] = np.maximum(0, bare[:, 1] - 0.004 * heel)
-    feet(model, False, faces[~shins], bare, normals(bare, faces))
+    feet(model, False, ~shins, bare, normals(bare, faces))
 
     points += taper(points, ankle, 0.35 * fade(0.123, 0.068, y))
     opening = (y[faces].mean(axis=1) > 0.067) & (points[faces, 2].mean(axis=1) > -0.115)
-    feet(model, True, faces[~shins & opening], points, normals(points, faces))
+    feet(model, True, ~shins & opening, points, normals(points, faces))
+    return shins

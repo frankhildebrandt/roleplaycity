@@ -3,6 +3,7 @@ local Ownership = require("games.linden.character.ownership")
 local Registration = require("games.linden.character.registration")
 local Voice = require("games.linden.voice")
 local place = require("games.linden.character.position")
+local Ink = require("games.linden.tattoos.codec")
 local Save = {}
 
 local function validPose(point)
@@ -29,6 +30,8 @@ function Save.encode(player)
     local floor = state.floor
     if type(floor) ~= "number" or floor % 1 ~= 0 or floor < 0 or floor > 4 then return end
     if not validPose(player) or (state.sitting and not validPose(standing)) then return end
+    local walk = state.walk or 1
+    if type(walk) ~= "number" or walk % 1 ~= 0 or walk < 1 or walk > 6 then return end
     local wardrobe = player.wardrobe
     if wardrobe == nil then wardrobe = Ownership.initial(state.look) end
     if not Ownership.valid(wardrobe) then return end
@@ -39,14 +42,34 @@ function Save.encode(player)
         if not Registration.valid(player.characterName, player.characterAge) then return end
         registration = player.characterAge .. " " .. player.characterName
     end
-    return ("linden2 %d %s %s %d %d\n%s\n%s\n%s\n"):format(player.resetUsed and 1 or 0,
-        state.look, wardrobe, state.mode, floor, pose(player), state.sitting and pose(standing) or "-", registration)
+    local rank = state.duty or 0
+    if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 10 then return end
+    local header = walk == 1 and rank == 0 and "linden2" or ("linden3 " .. walk .. " " .. rank)
+    local ink = player.ink or ""
+    if not Ink.valid(ink) then return end
+    if ink ~= "" then header = ("linden4 %s %d %d"):format(ink, walk, rank) end
+    local temporary = state.car or state.bed
+    if temporary and not validPose(standing) then return end
+    return ("%s %d %s %s %d %d\n%s\n%s\n%s\n"):format(header, player.resetUsed and 1 or 0,
+        state.look, wardrobe, state.mode, floor, pose(temporary and standing or player),
+        state.sitting and not temporary and pose(standing) or "-", registration)
 end
 
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
 function Save.restore(world, player, players, data, radius)
     if type(data) ~= "string" then return false end
     local record = data:gsub("^linden1 ", "linden2 0 ", 1)
+    local ink = record:match("^linden4 (%S+) ")
+    if ink then
+        if not Ink.valid(ink) then return false end
+        record = record:gsub("^linden4 %S+ ", "linden3 ", 1)
+    end
+    local walk, rank = record:match("^linden3 ([1-6]) (%d%d?) ")
+    if walk then
+        walk, rank = tonumber(walk), tonumber(rank)
+        if rank > 10 then return false end
+        record = record:gsub("^linden3 %d %d%d? ", "linden2 ", 1)
+    end
     local reset, look, wardrobe, mode, floor, position, exit, registration =
         record:match("^linden2 ([01]) (%S+) (%S+) (%d) ([0-4])\n([^\n]+)\n([^\n]+)\n([^\n]+)\n$")
     mode, floor = tonumber(mode), tonumber(floor)
@@ -57,9 +80,13 @@ function Save.restore(world, player, players, data, radius)
     age = tonumber(age)
     if registration ~= "-" and not Registration.valid(name, age) then return false end
     if not place(world, player, players, floor, point, standing, radius) then return false end
-    player.state.look, player.state.mode = look, mode
+    player.state.look, player.state.mode, player.state.walk = look, mode, walk or 1
     player.wardrobe, player.created, player.resetUsed = wardrobe, registration ~= "-", reset == "1"
-    player.characterName, player.characterAge = name, age
+    player.characterName, player.characterAge, player.ink = name, age, ink
+    if rank and rank > 0 and world.roster then
+        player.state.duty = rank
+        world.roster:check(player)
+    end
     return true
 end
 

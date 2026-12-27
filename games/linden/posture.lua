@@ -1,0 +1,58 @@
+local symbols = require("games.linden.symbols")
+local Posture = {}
+local floor, min = math.floor, math.min
+
+-- Walking, hand action and time fit in 18 bits. Only one object can own a pose.
+local function slot(state)
+    if state.car then return state.car end
+    if state.bed then return state.bed + 63 end
+    if state.carry then return state.carry + 2047 end
+    return 0
+end
+
+local function pair(x)
+    return symbols[floor(x / 64)] .. symbols[x % 64]
+end
+
+-- Keep the common on-foot representation unchanged and omit inactive gestures.
+function Posture.encode(state)
+    local hand = (state.activity or 0) + 6 * math.ceil((state.remaining or 0) * 50)
+    local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
+    local object = slot(state)
+    local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
+    local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
+    if gesture + object + lift + fall == 0 and not state.duty then return "" end
+    return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
+        .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[state.duty or 0]
+end
+
+function Posture.read(state, data)
+    local n = {}
+    for i = 1, 9 do
+        n[i] = symbols.index[data:byte(i)]
+        if not n[i] then return end
+    end
+    if n[9] > 10 then return end
+    if n[9] > 0 then state.duty = n[9] end
+    local gesture = n[1] * 4096 + n[2] * 64 + n[3]
+    local hand = floor(gesture / 72)
+    local activity, ticks = hand % 6, floor(hand / 6)
+    if ticks > 100 or (activity == 0) ~= (ticks == 0) then return end
+    state.walk, state.emote = gesture % 6 + 1, floor(gesture / 6) % 12 + 1
+    if activity > 0 then state.activity, state.remaining = activity, ticks / 50 end
+    local object = n[4] * 64 + n[5]
+    if object > 2047 then state.carry = object - 2047
+    elseif object > 63 then state.bed = object - 63
+    elseif object > 0 then state.car = object end
+    local lift = n[6] * 64 + n[7]
+    if lift > 0 then state.lift = lift / 100 end
+    if n[8] > 0 then
+        state.ragdoll = true
+        if n[8] > 1 then state.impact = (n[8] - 1) / 4 end
+    end
+    if state.car and not state.sitting or state.sitting and (state.carry or state.bed)
+        or (lift > 0 or state.ragdoll) and (state.sitting or state.bed) then return end
+    return state
+end
+
+return Posture

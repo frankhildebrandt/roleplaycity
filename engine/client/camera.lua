@@ -24,14 +24,15 @@ function Camera:place(world, player)
     local ground = player.ground or world:height(player.x, player.z)
     self.ground = ground
     local target = {x = player.x, y = ground + math.max(1.3, self.height - 0.22), z = player.z}
-    local distance = self.zoom * math.cos(self.pitch)
+    local zoom = self.car and self.zoom + 2.8 or self.zoom
+    local distance = zoom * math.cos(self.pitch)
     local eye = {x = player.x - dx * distance, z = player.z - dz * distance,
-                 y = target.y + self.zoom * math.sin(self.pitch)}
+                 y = target.y + zoom * math.sin(self.pitch)}
     local fraction = world:trace(target, eye, 0.19)
     local rise = eye.y - target.y
     if rise < -1.12 then fraction = math.min(fraction, -1.12 / rise) end
     if rise > 1.95 then fraction = math.min(fraction, 1.95 / rise) end
-    self.inside = self.first or fraction * self.zoom < 1.92
+    self.inside = self.first or fraction * zoom < 1.92
     if self.inside then
         eye = {x = player.x, y = ground + self.height, z = player.z}
         target = {x = eye.x + dx, y = eye.y - math.tan(self.pitch), z = eye.z + dz}

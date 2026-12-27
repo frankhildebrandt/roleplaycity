@@ -1,0 +1,59 @@
+local Catalog = require("games.linden.props.catalog")
+local Dynamics = require("engine.world.dynamics")
+local Fleet = require("games.linden.vehicles")
+local Duty = require("games.linden.duty")
+local Occupants = require("engine.world.occupants")
+local Levels = require("games.linden.levels")
+local place = require("games.linden.character.position")
+local Runtime = {}
+
+-- Build independent instances over the same read-only placement data on both ends.
+function Runtime.prepare(world, players, radius)
+    world.dynamic = Dynamics.new(world, Catalog)
+    world.vehicles = Fleet.new(world)
+    if not players then return end
+    world.players = players
+    world.occupants = Occupants.new(radius)
+    world.groundHeight = function(player, x, z)
+        return Levels.view(world, player.state.floor):height(x, z) + (player.state.lift or 0)
+    end
+    world.occupants:begin(players, world.groundHeight)
+    Duty.prepare(world)
+    if Physics then world.props = require("games.linden.props").new(world, players) end
+end
+
+-- Resolve a busy spawn in exactly the same way as a displaced profile.
+function Runtime.arrive(world, player, players, previous)
+    local crowd = world.occupants
+    if not crowd then return end
+    if previous then crowd:remove(previous) end
+    local x, z, radius = player.x, player.z, crowd.radius
+    if not player.restored and (crowd:occupied(player, x, z, world:height(x, z)) or
+        world.vehicles:blocked(x, z, radius) or world:blocked(x, z, radius)) then
+        local others = {}
+        for id, other in pairs(players) do
+            if other ~= previous and (not other.managed or other.created) then others[id] = other end
+        end
+        place(world, player, others, 0, player, nil, radius)
+    end
+    if previous then crowd:update(previous) end
+    world.roster:check(player)
+    crowd:update(player)
+end
+
+function Runtime.depart(world, player)
+    if world.vehicles then world.vehicles:leave(player) end
+    if world.props then world.props:leave(player) end
+    if world.occupants then world.occupants:remove(player) end
+end
+
+function Runtime.beforeStep(world, players, tick)
+    world.occupants:begin(players, world.groundHeight)
+    if tick % 300 == 0 then Duty.refresh(world, players) end
+end
+
+function Runtime.afterStep(world, players, dt)
+    if world.props then world.props:step(dt) end
+end
+
+return Runtime

@@ -65,6 +65,7 @@ local function visit(world, site)
         assert(not Game.action(world, b, players, "use"), "Seat claimed twice")
         Game.step(world, a, {x = 1, z = 0}, 1)
         assert(close(a.x, target.x) and close(a.z, target.z))
+        b.x = b.x + 2
         assert(Game.action(world, a, players, "use") and not a.state.sitting)
         assert(a.x == p.x and a.z == p.z and not world:blocked(a.x, a.z, Game.radius))
     end

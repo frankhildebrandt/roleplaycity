@@ -62,7 +62,7 @@ function Objects:index(item, bounds)
     for _, seat in ipairs(shape.seats or {}) do
         local x, z = transform(item, seat.x or 0, seat.z or 0)
         local yaw = (item.yaw + math.rad(seat.yaw or 180) + math.pi) % (2 * math.pi) - math.pi
-        self.seats:add({x = x, z = z, yaw = yaw}, x + half, z + half, x + half, z + half)
+        self.seats:add({x = x, z = z, yaw = yaw, object = item}, x + half, z + half, x + half, z + half)
     end
 end
 

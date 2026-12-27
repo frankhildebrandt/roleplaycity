@@ -23,6 +23,7 @@ end
 function Client.new(game, config, devices)
     open(game, config)
     local fonts, world = Fonts.new(), World.new(game.layout)
+    if game.prepare then game.prepare(world) end
     local style = require("games." .. game.id .. ".client")
     local self = setmetatable({
         game = game, config = config, style = style, voice = Voice.new(devices), world = world,
@@ -34,6 +35,7 @@ function Client.new(game, config, devices)
         self.settings = style.settings.new(config, fonts)
         self.settings:apply(self)
     end
+    if style.gestures then self.gestures = style.gestures.new(fonts, self.dispatch) end
     if style.editor then self.editor = style.editor.new(config, fonts) end
     return self
 end
@@ -41,7 +43,9 @@ end
 function Client:connect()
     if self.hud.reset then self.hud:reset() end
     self.voice:close()
+    if self.gestures then self.gestures:close() end
     self.session = Session.new(self.game, self.config)
+    if self.game.replication then self.session.replication = self.game.replication.receiver(self.world) end
     self.actors = Actors.new(self.style.snap)
 end
 
@@ -50,7 +54,13 @@ function Client:action(action)
     if action == "use" and me and self.style.editorAt and self.style.editorAt(self.world, me, self.session) then
         action = "editor"
     end
-    if action == "settings" and self.settings then
+    if action == "editor" and me and self.style.locker and self.style.locker(me) then
+        self.session:action("duty")
+    elseif action == "editor" and me and me.state and me.state.duty then
+        if self.session.inbox then self.session.inbox:notify("Im Dienst", "K in deiner Umkleide für Zivilkleidung") end
+    elseif action == "gestures" and self.gestures and me then
+        self.gestures:open(me)
+    elseif action == "settings" and self.settings then
         if self.hud and self.hud.dismiss then self.hud:dismiss() end
         self.settings:open()
     elseif action == "capture" then
@@ -66,7 +76,8 @@ function Client:action(action)
     elseif (action == "editor" or action == "sheet") and self.editor then
         if me then
             if self.hud and self.hud.dismiss then self.hud:dismiss() end
-            self.editor:open(me, action == "sheet")
+            local ink = self.session.inbox and self.session.inbox.ink
+            self.editor:open(me, action == "sheet", ink and ink[me.id])
         end
     else
         self.session:action(action)
@@ -86,11 +97,16 @@ function Client:poll(dt)
     end)
     self.world.open = session.open
     self.world.environment = session.environment and session.environment:at(clock.now())
+    if session.replication then session.replication:update(dt) end
     self.actors:update(session.players, dt)
+    if session.inbox and session.inbox.ink then
+        for id, actor in pairs(self.actors.visible) do actor.ink = session.inbox.ink[id] end
+    end
     if self.editor then self.editor:sync(session) end
     if self.editor and self.editor.active and self.editor.form then
         if self.settings and self.settings.active then self.settings:cancel() self.settings:apply(self) end
         if self.hud.device then self.hud:dismiss() end
+        if self.gestures then self.gestures:close() end
     end
     if session.closed then self.voice:close() end
     return self.actors.visible[session.id]
@@ -124,11 +140,13 @@ function Client:control(dt)
         elseif input.pressed(key.enter) then self:connect() end
         return
     end
-    local x, z, run, talk = 0, 0, false, false
+    local x, z, run, talk, control = 0, 0, false, false, false
     local automatic = false
     if settings and settings.active then
         settings:control()
         settings:apply(self)
+    elseif self.gestures and self.gestures.active then
+        self.gestures:input()
     elseif editing then
         self.editor:control(dt)
         if self.editor.leave then self.quit = true end
@@ -143,15 +161,17 @@ function Client:control(dt)
                 if self.camera and self.camera.captured then self.camera.locked = false
                 else self.quit = true end
             else
-                x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
+                local me = self.session.players[self.session.id]
+                x, z, run, talk, control = self.style.controls(self.camera, dt, self.dispatch, me)
                 automatic = true
             end
         elseif self.hud.app == "call" and self.session.inbox.line then
             automatic = true
         end
     end
-    self.session:move(x, z, run)
+    self.session:move(x, z, run, control)
     local modal = (settings and settings.active) or (self.editor and self.editor.active)
+    modal = modal or (self.gestures and self.gestures.active)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
     local device = self.hud and self.hud.device
     if self.camera then self.camera:capture(ready and not device) end
@@ -183,6 +203,8 @@ function Client:render(time, capture)
     end
     if self.settings and self.settings.active and player then
         self.settings:render(self.scene.lens ~= nil)
+    elseif self.gestures and self.gestures.active and player then
+        self.gestures:render()
     elseif not editing then
         self.hud:present(self.style.view(self), time)
     end

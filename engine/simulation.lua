@@ -7,11 +7,13 @@ Simulation.__index = Simulation
 Simulation.dt = 1 / 60
 
 function Simulation.new(game, profiles)
-    return setmetatable({
+    local self = setmetatable({
         game = game, world = World.new(game.layout), interest = Interest.new(game.layout.size),
         profiles = ProfileSessions.new(game, profiles, Simulation.dt),
         players = {}, count = 0, tick = 0,
     }, Simulation)
+    if game.prepare then game.prepare(self.world, self.players, game.radius) end
+    return self
 end
 
 function Simulation:join(id, name)
@@ -21,6 +23,7 @@ function Simulation:join(id, name)
     end
     local player = self.game.spawn(id, name)
     if self.profiles and not self.profiles:join(self, player) then return end
+    if self.game.arrive then self.game.arrive(self.world, player, self.players) end
     player.voiceBudget = 6
     self.players[id] = player
     self.interest:update(player)
@@ -31,6 +34,8 @@ end
 function Simulation:leave(id)
     local player = self.players[id]
     if not player then return end
+    if self.replication then self.replication:leave(id) end
+    if self.game.depart then self.game.depart(self.world, player) end
     if self.profiles then self.profiles:leave(player) end
     if self.service then self.service:leave(player) end
     self.interest:remove(player)
@@ -48,13 +53,16 @@ end
 
 function Simulation:step()
     self.tick = self.tick + 1
+    if self.game.beforeStep then self.game.beforeStep(self.world, self.players, self.tick, self.dt) end
     if self.game.updateDoors then self.game.updateDoors(self.world, self.players, self.dt, self.game.radius) end
     for _, player in pairs(self.players) do
         if player.lastInput and self.tick - player.lastInput > 15 then player.move = nil end
         player.voiceBudget = math.min(6, player.voiceBudget + 50 * self.dt)
         self.game.step(self.world, player, player.move, self.dt)
         self.interest:update(player)
+        if self.world.occupants then self.world.occupants:update(player) end
     end
+    if self.game.afterStep then self.game.afterStep(self.world, self.players, self.dt) end
     if self.profiles then self.profiles:step(self) end
     if self.service and self.tick % 6 == 0 then self.service:update() end
     if self.tick % 120 == 0 then self.world.grid:prune(self.players, 2) end
@@ -64,6 +72,7 @@ function Simulation:action(player, action)
     if not self.game.action or self.tick < (player.nextAction or 0) then return false end
     if not self.game.action(self.world, player, self.players, action) then return false end
     self.interest:update(player)
+    if self.world.occupants then self.world.occupants:update(player) end
     player.nextAction = self.tick + 8
     return true
 end

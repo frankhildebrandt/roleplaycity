@@ -55,7 +55,7 @@ local function checkSite(site)
     end
 end
 
-assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 15)
+assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 17)
 local boards = 0
 for _, item in ipairs(objects.all) do
     if item.shape.id:match("^baudi_hof_reklame%d+$") then

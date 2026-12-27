@@ -102,6 +102,16 @@ for _, id in ipairs({"fundstueck", "wind", "seide", "havn"}) do
 end
 local trip = Atlas.targets.wind
 player.x, player.z = trip.x, trip.z
+-- A uniform can be inspected without offering a second way out of duty.
+player.state.duty = 2
+editor:open(player, true)
+assert(editor.preview.player.state.duty == 2 and editor.sheet.duty == 2)
+editor.sheet:select(2)
+editor.sheet:change()
+assert(editor.draft.hat == 3)
+editor:save()
+assert(not editor.active and not editor.pending)
+player.state.duty = nil
 editor:open(player, true)
 local sheet = editor.sheet
 assert(sheet)

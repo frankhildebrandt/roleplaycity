@@ -45,6 +45,8 @@ local function place(world, player, players, point, floor, radius)
     player.state.floor = floor
     local peers = Levels.peers(player, players)
     local function stand(x, z)
+        if floor == 0 and view.vehicles and view.vehicles:blocked(x, z, radius) then return end
+        if view.occupants and view.occupants:occupied(player, x, z, view:height(x, z), radius) then return end
         if view:blocked(x, z, radius) or not supported(view, x, z) or not vacant(peers, x, z, radius) then return end
         player.x, player.z, player.yaw = x, z, point.yaw
         return true

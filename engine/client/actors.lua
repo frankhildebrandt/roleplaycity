@@ -15,6 +15,8 @@ local function smooth(actor, state, dt, snap)
     actor.yaw = actor.yaw + turn * factor
     actor.speed = actor.speed + (state.speed - actor.speed) * factor
     if factor < 1 then actor.distance = actor.distance + math.sqrt(dx * dx + dz * dz) end
+    local lift = state.state and state.state.lift or 0
+    actor.lift = (actor.lift or lift) * (1-factor) + lift * factor
     actor.state = state.state
 end
 

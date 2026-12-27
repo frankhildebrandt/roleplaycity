@@ -4,7 +4,7 @@ local venues = require("games.linden.island.venues")
 return function(player)
     if (player.state.floor or 0) ~= 0 then return end
     for _, site in ipairs(venues) do
-        if site.service then
+        if site.service == "salon" or site.service == "shop" then
             local origin = site.origin
             local angle = math.rad(origin.yaw)
             local dx, dz = player.x - origin.x, player.z - origin.z

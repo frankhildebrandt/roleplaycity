@@ -30,7 +30,7 @@ function Characters.join(player)
 end
 
 function Characters.equip(player, code)
-    if not player.created or not Look.valid(code) then return false end
+    if player.state.duty or not player.created or not Look.valid(code) then return false end
     local site = venue(player)
     local current, nextLook = Look.decode(player.state.look), Look.decode(code)
     if not Ownership.accept(player.wardrobe, current, nextLook, site == "salon", site == "shop") then
@@ -54,7 +54,13 @@ local function create(sim, player, action, age, look, name)
     fresh.created, fresh.characterAge, fresh.characterName = true, age, name
     fresh.state.look, fresh.resetUsed = look, reset or player.resetUsed
     Characters.join(fresh)
-    if sim.profiles and not sim.profiles:save(fresh) then return "error" end
+    fresh.teamRoles = player.teamRoles
+    if sim.game.arrive then sim.game.arrive(sim.world, fresh, sim.players, player) end
+    if sim.profiles and not sim.profiles:save(fresh) then
+        if sim.world.occupants then sim.world.occupants:remove(fresh) end
+        return "error"
+    end
+    if sim.game.depart then sim.game.depart(sim.world, player) end
     fresh.snapshots, fresh.voiceBudget = player.snapshots, player.voiceBudget
     fresh.resetGranted, fresh.nextEdit = player.resetGranted, player.nextEdit
     if sim.service then sim.service:leave(player) end

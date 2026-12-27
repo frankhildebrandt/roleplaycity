@@ -16,14 +16,17 @@ def boundary(faces):
     return edges[indices[counts == 1]]
 
 
-def relax(values, faces, steps):
-    """Smooth small surface features such as nails before inflating a fabric shell."""
+def relax(values, faces, steps, ids=None):
+    """Smooth the selected part of a surface while holding its neighbours fixed."""
+    values = values.copy()
+    if ids is None:
+        ids = np.arange(len(values))
     i, j = faces.ravel(), np.roll(faces, -1, axis=1).ravel()
-    count = np.bincount(i)[:, None]
+    count = np.bincount(i)[ids, None]
     for _ in range(steps):
         neighbours = np.zeros_like(values)
         np.add.at(neighbours, i, values[j])
-        values = 0.5 * (values + neighbours / count)
+        values[ids] = 0.5 * (values[ids] + neighbours[ids] / count)
     return values
 
 
@@ -67,21 +70,11 @@ class Patch:
         for name, values in self.shapes.items():
             self.shapes[name] = np.vstack((values, values[a].mean(axis=0)))
 
-    def export(self, model, name, *, skin=False, smooth=None):
-        """Only export referenced vertices. Hidden body regions never enter the GLB."""
+    def export(self, model, name):
+        """Store the fabric coordinates used by the procedural layer shader."""
         mesh = SimpleNamespace(uv=self.uv, triangles=np.stack((self.faces, self.faces), axis=2))
-        texture, colors = "male_casualsuit05.jpg", None
-        if smooth is not None:
-            mesh.normals = smooth[self.ids]
-        if skin:
-            x, y, z = self.points.T
-            # The shipped maps retain the forearms but mask the original leg and foot islands.
-            mesh.uv = np.column_stack((0.064 + 0.15 * (abs(x) - 0.15), 0.155 + 0.072 * y - 0.085 * z))
-            colors = np.zeros_like(self.points)
-            texture = model.gender + "11.jpg"
-            mesh.secondary = np.zeros_like(mesh.uv)
         shapes = {key: value for key, value in self.shapes.items() if np.any(abs(value) > 1e-7)}
-        model.library.part(name, mesh, self.points, self.weights, texture, colors=colors,
+        model.library.part(name, mesh, self.points, self.weights, "male_casualsuit05.jpg",
                            targets=shapes, visible=False)
 
 
@@ -90,9 +83,10 @@ class Model:
 
     def __init__(self, gender, height):
         self.gender = gender
-        body = Mesh(DATA / "3dobjs/base.obj", "body")
+        self.body = body = Mesh(DATA / "3dobjs/base.obj", "body")
         self.source = body.positions
         self.faces = body.triangles[:, :, 0]
+        self.exposed = np.zeros(len(self.faces), dtype=bool)
         self.adult = body.positions + target(f"macrodetails/caucasian-{gender}-young", len(body.positions))
         eyes = sorted(body.groups["joint-l-eye"] | body.groups["joint-r-eye"])
         self.shapes = proportions(gender, self.adult, self.adult[eyes].mean(axis=0))
@@ -114,3 +108,15 @@ class Model:
 
     def convert(self, points):
         return (points - [0, self.floor, 0]) * self.scale
+
+    def skin(self, name, visible, points, smooth, *, weights=None, **extra):
+        """Keep OBJ position and texture indices paired per corner, including both sides of each seam."""
+        self.exposed |= visible
+        mesh = SimpleNamespace(triangles=self.body.triangles[visible], uv=self.body.uv,
+                               normals=smooth, secondary=np.zeros_like(points[:, :2]))
+        ids = np.unique(self.faces[visible])
+        shapes = {key: delta for key, delta in (self.deltas | extra).items() if np.any(abs(delta[ids]) > 1e-7)}
+        if weights is None:
+            weights = self.weights
+        self.library.part(name, mesh, points, weights, f"layers-{self.gender}11.jpg",
+                          colors=np.zeros_like(points), targets=shapes, visible=False)

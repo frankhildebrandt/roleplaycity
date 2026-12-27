@@ -28,7 +28,7 @@ end
 
 local function archive(wing)
     local shelf = Furniture.mount(wing, "polizei_regal", .86, -2.89, 90, floor)
-    for i, count in ipairs({7, 4, 8, 5}) do
+    for i, count in ipairs({5, 3, 5, 3}) do
         shelf:row("polizei_ordner", {x = .531, z = .01, count = count, dx = -.099,
                                      lift = floor + .19 + (i - 1) * .42})
     end

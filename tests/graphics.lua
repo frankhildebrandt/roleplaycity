@@ -3,12 +3,19 @@ if arg[2] == "postprocess" then return require("tests.postprocess") end
 if arg[2] == "signs" then return require("tests.signs") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
+if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
+if arg[2] == "rest" then return require("tests.rest_graphics") end
+if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end
+if arg[2] == "duty" then return require("tests.duty_graphics") end
+if arg[2] == "lockers" then return require("tests.duty_room_graphics") end
+if arg[2] == "tattoo_studios" then return require("tests.tattoo_studio_graphics") end
 if arg[2] == "station" then return require("tests.polizei_pair") end
 local Game = require("games.linden")
 local Client = require("engine.client")
 local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
+if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "clothing" then return require("tests.layers")(client.scene.renderer) end
 if arg[2] == "characters" then return require("tests.character_graphics")(client, Game) end
 if arg[2] == "hair_picker" then return require("tests.hair_picker_graphics")(client, Game) end

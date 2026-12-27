@@ -1,0 +1,99 @@
+local Packet = {}
+local floor, abs, char = math.floor, math.abs, string.char
+local angle = 32767 / math.pi
+local width, limit = 24, 1024
+local perPacket = floor((limit - #"obj 999999999999 U99\n") / width)
+
+-- Use network byte order without relying on string.pack, which LuaJIT lacks.
+local function word(n)
+    return char(floor(n / 256), n % 256)
+end
+
+local function position(value)
+    local mm = floor(value * 1000 + 0.5)
+    return word(floor(mm / 65536) + 32768) .. word(mm % 65536)
+end
+
+local function scaled(value, scale)
+    return word(floor(value * scale + 0.5) + 32768)
+end
+
+-- Choose the same encoding for q and -q, including half turns with a zero scalar.
+local function orientation(p)
+    local sign = p.qw ~= 0 and p.qw or p.qy ~= 0 and p.qy or p.qx ~= 0 and p.qx or p.qz
+    local scale = sign < 0 and -32767 or 32767
+    return scaled(p.qx, scale) .. scaled(p.qy, scale) .. scaled(p.qz, scale) .. scaled(p.qw, scale)
+end
+
+-- Each row carries an absolute pose, including ownership, even on the lossy channel.
+function Packet.row(p)
+    local kind = p.yaw and "C" or (p.asleep and "S" or "A")
+    local head = kind .. word(p.id) .. char(p.driver or p.held or 0)
+        .. position(p.x) .. position(p.y) .. position(p.z)
+    if p.yaw then
+        return head .. scaled(p.yaw, angle) .. scaled(p.speed, 1000)
+            .. scaled(p.steer, 10000) .. scaled(p.wheel, angle)
+    end
+    return head .. orientation(p)
+end
+
+-- Every part stands alone. The count also catches truncation at a row boundary.
+function Packet.batch(tick, rows, initial)
+    local packets = {}
+    for first = 1, #rows, perPacket do
+        local last = math.min(first + perPacket - 1, #rows)
+        local header = ("obj %d %s%d\n"):format(tick, initial and "I" or "U", last - first + 1)
+        packets[#packets + 1] = header .. table.concat(rows, "", first, last)
+    end
+    return packets
+end
+
+local function number(data, i)
+    local hi, lo = data:byte(i, i + 1)
+    return hi * 256 + lo
+end
+
+local function metres(data, i)
+    return ((number(data, i) - 32768) * 65536 + number(data, i + 2)) / 1000
+end
+
+local function read(data, i, receiver)
+    local kind, id, owner = data:sub(i, i), number(data, i + 1), data:byte(i + 3)
+    if owner > 128 or (kind ~= "C" and kind ~= "A" and kind ~= "S") then return end
+    local object = (kind == "C" and receiver.cars or receiver.bodies)[id]
+    if not object then return end
+    local x, y, z = metres(data, i + 4), metres(data, i + 8), metres(data, i + 12)
+    if abs(x) > receiver.edge or abs(z) > receiver.edge or abs(y) > 1024 then return end
+    local a, b = number(data, i + 16) - 32768, number(data, i + 18) - 32768
+    local c, d = number(data, i + 20) - 32768, number(data, i + 22) - 32768
+    if owner == 0 then owner = nil end
+    if kind == "C" then
+        local speed, steer = b / 1000, c / 10000
+        if abs(a) > 32767 or abs(d) > 32767 or speed < -5 or speed > 20 or abs(steer) > 0.62 then return end
+        return object, {x = x, y = y, z = z, driver = owner,
+            yaw = a / angle, speed = speed, steer = steer, wheel = d / angle}
+    end
+    local norm = math.sqrt(a*a + b*b + c*c + d*d)
+    if abs(norm - 32767) > 1 or math.min(a, b, c, d) < -32767 then return end
+    return object, {x = x, y = y, z = z, held = owner, asleep = kind == "S",
+        qx = a / norm, qy = b / norm, qz = c / norm, qw = d / norm}
+end
+
+-- Validate the entire packet before publishing even the first row.
+function Packet.decode(data, receiver)
+    if type(data) ~= "string" or #data > limit then return end
+    local tick, mode, count, start = data:match("^obj (%d+) ([IU])(%d+)\n()")
+    if not tick or #tick > 12 or #count > 2 then return end
+    count = tonumber(count)
+    if count < 1 or count > perPacket or #data ~= start - 1 + width * count then return end
+    local changes = {}
+    for i = start, #data, width do
+        local object, pose = read(data, i, receiver)
+        if not object or changes[object] then return end
+        pose.row = data:sub(i, i + width - 1)
+        changes[object] = pose
+    end
+    return tonumber(tick), changes, mode == "I"
+end
+
+return Packet

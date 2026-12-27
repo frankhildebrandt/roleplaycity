@@ -134,6 +134,7 @@ function Walk.seats(world, queue, expected, game, floor)
             guest.x, guest.z = p.x, p.z
             local _, other = game.interaction(world, guest, players)
             assert(other ~= seat, "Occupied seat offered twice")
+            guest.x = guest.x + 2
             assert(game.action(world, actor, players, "use") and not actor.state.sitting)
             assert(actor.x == p.x and actor.z == p.z and not world:blocked(actor.x, actor.z, radius))
         end

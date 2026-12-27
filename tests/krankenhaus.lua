@@ -112,6 +112,7 @@ local function seats(world, site)
                 assert(target ~= seat, "Double occupancy")
                 Game.step(world, p, {x = 1, z = 0, run = true}, .5)
                 assert(p.x == seat.x and p.z == seat.z and p.speed == 0)
+                other.x = other.x + 2
                 assert(Game.action(world, p, people, "use") and not p.state.sitting)
                 assert(p.x == x and p.z == z)
                 checked = checked + 1

@@ -17,7 +17,9 @@ local function police(variant)
     end
 end
 
+local tattoo = require("games.linden.placements.tattoo")
 local builders = {
+    stich = tattoo.stich, mohn = tattoo.mohn,
     friseur = require("games.linden.placements.friseur"),
     baudi = require("games.linden.placements.baudi"),
     kneipe = require("games.linden.placements.kneipe"),

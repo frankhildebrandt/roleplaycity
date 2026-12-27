@@ -16,7 +16,7 @@ local function store(id, name, description, x, z, distance, yaw, style)
     return site
 end
 
-return {
+local venues = {
     venue("shop", "Korn & Koje", "Laden am Brunnenplatz", 88, 1, 5.6),
     venue("restaurant", "Kutter & Klee", "Restaurant am Alten Markt", 18, -53, 5.8),
     venue("krankenhaus", "Klinik Lindenholm", "Klinik am Stadtring West", -140, -122, 6.5),
@@ -33,3 +33,11 @@ return {
     store("havn", "Atelier Havn", "Couture am Oststrand · exklusiv", 3148, -2072, 8, 180, 4),
     store("friseur", "Küstenschnitt", "Friseur am Lindenkai", -24, 31, 5.4, 180),
 }
+
+for _, studio in ipairs(require("games.linden.tattoos.studios")) do
+    local site = venue(studio.id, studio.name, studio.description, studio.x, studio.z, studio.distance, studio.yaw)
+    site.service = "tattoo"
+    venues[#venues + 1] = site
+end
+
+return venues

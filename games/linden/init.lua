@@ -7,7 +7,17 @@ local Lookout = require("games.linden.island.lookout")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 
+local Acts = require("games.linden.activities")
+local Runtime = require("games.linden.runtime")
+local Gravity = require("games.linden.gravity")
+local Duty = require("games.linden.duty")
+local Rest = require("games.linden.rest")
+local locomotion = require("games.linden.locomotion")
+
 local Game = {
+    prepare = Runtime.prepare, arrive = Runtime.arrive, depart = Runtime.depart,
+    beforeStep = Runtime.beforeStep, afterStep = Runtime.afterStep,
+    replication = require("games.linden.replication"),
     id = "linden", title = "Lindenholm", layout = Layout,
     updateDoors = Doors.step,
     profile = require("games.linden.character.save"),
@@ -37,17 +47,7 @@ function Game.spawn(id, name)
 end
 
 function Game.step(world, player, move, dt)
-    player.state.wave = math.max(0, player.state.wave - dt)
-    player.speed = 0
-    if player.state.sitting or not move or (move.x == 0 and move.z == 0) then return end
-    local speed = move.run and 5.8 or 3.25
-    local x, z = player.x, player.z
-    local layer = Levels.view(world, player.state.floor)
-    local dx, dz = move.x * speed * dt, move.z * speed * dt
-    if not Doors.waiting(world, player, dx, dz, Game.radius) then layer:move(player, dx, dz, Game.radius) end
-    player.yaw = math.atan2(-move.x, -move.z)
-    player.speed = math.sqrt((player.x - x)^2 + (player.z - z)^2) / dt
-    if player.speed > 0 then Levels.advance(world, player) end
+    return locomotion(world, player, move, dt, Game.radius)
 end
 
 local function faceNeighbor(world, player, players)
@@ -67,44 +67,73 @@ local function faceNeighbor(world, player, players)
 end
 
 function Game.interaction(world, player, players)
-    if player.state.sitting then return "stand" end
+    local state = player.state
+    if state.ragdoll or state.lift or state.carry or state.activity == 4 then return end
+    if state.car then return "car" end
+    if state.bed then return "rest" end
+    if state.sitting then return "stand" end
+    if world.vehicles and world.vehicles:nearest(player) then return "car" end
     if (player.state.floor or 0) > 2 then return end
     world = Levels.view(world, player.state.floor)
     local door = world:nearDoor(player, Game.reach)
     if door then return world.open[door.id] and "close" or "open", door end
     local seat = Seats.nearest(world, player, Levels.peers(player, players))
+    local bed = Rest.nearest(world, player, players)
+    if bed and (not seat or (bed.x-player.x)^2 + (bed.z-player.z)^2 < (seat.x-player.x)^2 + (seat.z-player.z)^2) then
+        return "rest", bed
+    end
     if seat then return "sit", seat end
 end
 
 function Game.action(world, player, players, action)
     if player.managed and not player.created then return false end
     local travel = action:match("^travel:(%w+)$")
-    if travel then return Island.travel(world, player, travel, Game.radius, players) end
+    local state = player.state
+    if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
+    if state.ragdoll then return false end
+    if action == "duty" then return Duty.toggle(world, player, players) end
+    if action == "take" or action == "rotate" then
+        if not world.props then return false end
+        if action == "rotate" then return world.props:rotate(player) end
+        return world.props:use(player)
+    end
+    if travel then
+        if state.carry or state.lift or state.bed or state.activity == 4 then return false end
+        if state.car then
+            if not require("games.linden.island.atlas").targets[travel] then return false end
+            world.vehicles:leave(player)
+        end
+        return Island.travel(world, player, travel, Game.radius, players)
+    end
     local look = action:match("^ch:([%w_%-]+)$")
     if Look.valid(look) then
+        if state.duty then return false end
         if player.managed then return Game.characters.equip(player, look) end
         player.state.look = look
         return true
     elseif action == "use" then
         local verb, target = Game.interaction(world, player, players)
         if not verb then return false end
+        if verb == "car" then return world.vehicles:use(player, players) end
+        if verb == "rest" then return Rest.use(world, player, players) end
         if verb == "sit" then
             Seats.sit(player, target)
         elseif verb == "stand" then
-            Seats.stand(player)
+            return Seats.stand(player, Levels.view(world, state.floor), players, Game.radius)
         else
-            return Doors.toggle(world, player, Levels.peers(player, players), target, Game.radius)
+            if not Doors.toggle(world, player, Levels.peers(player, players), target, Game.radius) then return false end
+            Acts.door(player, target)
         end
         return true
     elseif action == "voice" and Game.voice then
         player.state.mode = player.state.mode % #Game.voice.modes + 1
         return true
-    elseif action == "wave" then
-        if not player.state.sitting then faceNeighbor(Levels.view(world, player.state.floor), player, players) end
-        player.state.wave = 2
-        return true
     end
-    return false
+    if not Acts.play(player, action) then return false end
+    if (action == "wave" or action == "emote:1") and not state.sitting then
+        faceNeighbor(Levels.view(world, state.floor), player, players)
+    end
+    return true
 end
 
 function Game.location(world, player)

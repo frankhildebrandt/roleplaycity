@@ -33,8 +33,10 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 13 | Saum & Seide | Alter Markt | 7 |
 | 14 | Atelier Havn | Oststrand | 7 |
 | 15 | Küstenschnitt | Lindenkai | 13 |
+| 16 | [Stich & Sturm](tattoo-studios.md) | Westhafen | 6 |
+| 17 | [Mohn & Tinte](tattoo-studios.md) | Südhafen | 5 |
 
-Baudi hat vor dem Eingang 24 Parkplätze, einen Bäcker an der Kasse, eine seitliche Gartenabteilung und eine durchgehende Lkw-Zufahrt zum offenen Lagertor. Die neun Reklametafeln sind [separat platziert](../games/linden/placements/baudi/reklame.lua). Die Fahrzeuge auf dem Gelände sind Kulisse. Die vier Modeläden unterscheiden sich in Preislage, Architektur und Einrichtung. Die Preisschilder dienen der Atmosphäre. Eine Abbuchung gibt es noch nicht.
+Baudi hat vor dem Eingang 24 Parkplätze, einen Bäcker an der Kasse, eine seitliche Gartenabteilung und eine durchgehende Lkw-Zufahrt zum offenen Lagertor. Die neun Reklametafeln sind [separat platziert](../games/linden/placements/baudi/reklame.lua). Auf den Parkplätzen 09 und 16 stehen zwei [fahrbare Wagen](autos.md). Die ausgestellten Modelle bleiben Kulisse. Die vier Modeläden unterscheiden sich in Preislage, Architektur und Einrichtung. Die Preisschilder dienen der Atmosphäre. Eine Abbuchung gibt es noch nicht.
 
 Drei abgelegene Treffpunkte bieten Raum für eigene Geschichten. Der gelbe Kran markiert den Netzhof 7 am Südhafen, der alte Schornstein das Schöpfwerk II westlich der Salzmarsch und der Funkmast den Küstenfunk N4 nordöstlich des Nordkaps. Am Ausguck Adlerhöhe führt die Treppe zur Plattform.
 
@@ -60,7 +62,7 @@ Die [Straßen und Wege](../games/linden/island/roads.lua) ergeben zusammen 48,03
 | Deichstraße | 2.054 m | 67 km/h |
 | Am Fährkai | 260 m | 28 km/h |
 
-So ergeben sich **12,96 km und etwa 13 Minuten 42 Sekunden**. Der Prototyp hat noch keine Fahrzeuge oder Verkehrssimulation. Die [Streckenprüfung](../tests/island.lua) bewegt die Serverfigur entlang der gesamten Hauptachse und prüft das Gefälle. Auf allen Straßen und Wegen kontrolliert sie die Mitte und beide Ränder. Der Gipfelpfad ist ein Wanderweg.
+So ergeben sich **12,96 km und etwa 13 Minuten 42 Sekunden**. Eine automatisierte [Probefahrt](../tests/vehicle_route.lua) mit den normalen Fahreingaben dauert auf freier Straße rund 11 Minuten und 7 Sekunden. KI-Verkehr ist im Prototyp noch offen. Die [Streckenprüfung](../tests/island.lua) bewegt die Serverfigur entlang der gesamten Hauptachse und prüft das Gefälle. Auf allen Straßen und Wegen kontrolliert sie die Mitte und beide Ränder. Der Gipfelpfad ist ein Wanderweg.
 
 ## Freie Flächen
 

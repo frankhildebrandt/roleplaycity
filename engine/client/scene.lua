@@ -74,6 +74,7 @@ function Scene:draw(player, actors, camera, time, shadow)
             end
         end
     end
+    if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow) end
     if self.objects then self.objects:draw(renderer, camera, shadow) end
     if self.horizon then self.horizon:draw(renderer, camera, shadow) end
     for id, avatar in pairs(self.avatars) do

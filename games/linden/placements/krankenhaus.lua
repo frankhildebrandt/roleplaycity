@@ -59,10 +59,21 @@ local function waiting(site)
     site:place("krankenhaus_zeitschrift", {x = -6.03, z = -2.29, lift = hall + 0.5365, yaw = -28})
     site:place("krankenhaus_becher", {x = -5.75, z = -2.4, lift = hall + 0.5365})
     site:place("krankenhaus_bild", {x = 6.59, z = -5.98, lift = 2.00})
-    site:place("krankenhaus_wasserspender", {x = 7.79, z = -0.75, lift = hall, yaw = -151})
+    site:place("krankenhaus_wasserspender", {x = 8.06, z = -4.46, lift = hall, yaw = -90})
     site:place("krankenhaus_gruenpflanze", {x = -8.05, z = -4.53, lift = hall, yaw = 90})
     site:place("krankenhaus_gruenpflanze", {x = 7.98, z = -5.14, lift = hall, yaw = 90})
     site:row("krankenhaus_gruenpflanze", {x = -4.77, z = -0.83, lift = hall, count = 2, dx = 9.54})
+end
+
+-- The open entrance faces reception. Leave the entire east passage clear beyond the return wall.
+local function changing(site)
+    site:place("klinik_umkleidewand", {x = 5.78, z = -1.16, yaw = -90, lift = hall})
+    site:place("klinik_umkleideschild", {x = 5.72, z = -1.16, yaw = -90, lift = 2.82})
+    site:row("polizei_schliessfach", {x = 8.19, z = -.625, yaw = -90, lift = hall, scale = .85,
+                                     count = 3, dz = -.50})
+    site:place("mode_haus_haken", {x = 6.33, z = -1.96, lift = 1.52, scale = .68})
+    site:place("mode_haus_spiegel", {x = 7.31, z = -1.945, lift = .15, scale = .8})
+    site:place("krankenhaus_spender", {x = 6.1, z = -2.06, yaw = 180, lift = 1.39})
 end
 
 local function examination(site)
@@ -130,5 +141,7 @@ return function(objects, origin)
     waiting(site)
     examination(site)
     ward(site)
-    return site, lighting(site, eastWing(site))
+    local wing = eastWing(site)
+    changing(site)
+    return site, lighting(site, wing)
 end

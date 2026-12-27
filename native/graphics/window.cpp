@@ -113,7 +113,7 @@ void rpc::bindWindow(sol::state& lua) {
     });
     input.set_function("capture", [](bool enabled) { enabled ? DisableCursor() : EnableCursor(); });
     lua.create_named_table("key", "left", KEY_LEFT, "right", KEY_RIGHT, "up", KEY_UP, "down", KEY_DOWN,
-                           "shift", KEY_LEFT_SHIFT, "tab", KEY_TAB, "f1", KEY_F1, "enter", KEY_ENTER, "space",
+                           "ctrl", KEY_LEFT_CONTROL, "shift", KEY_LEFT_SHIFT, "tab", KEY_TAB, "f1", KEY_F1, "enter", KEY_ENTER, "space",
                            KEY_SPACE, "escape", KEY_ESCAPE, "delete", KEY_DELETE, "backspace", KEY_BACKSPACE,
                            "f2", KEY_F2, "f3", KEY_F3, "f4", KEY_F4, "f5", KEY_F5);
 }

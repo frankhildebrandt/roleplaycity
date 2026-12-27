@@ -1,14 +1,22 @@
 """Bake the independently wearable clothing layers from the pinned CC0 inputs."""
 
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import numpy as np
 
+from bake import AGES, WORK
 from complexion import fade
+from features import SKINS
 from garments_fit import trousers
 from gltf import normals
 from layers_feet import legs
 from layers_mesh import Model, Patch, boundary, relax
 from layers_shoes import shoes
-from source import OUTPUT, Garment
+from layers_sport import sport
+from source import OUTPUT, PACK, Garment
 
 
 def band(rings, waist=False):
@@ -116,13 +124,29 @@ def gloves(model):
     piece.export(model, "gloves")
 
 
+def textures(model):
+    """Keep only the UV islands used by exposed layer triangles, with the usual mip padding."""
+    corners = model.body.triangles[model.exposed, :, 1]
+    with TemporaryDirectory() as directory:
+        mask = Path(directory) / "exposed.uv"
+        model.body.uv[corners].astype("<f4").tofile(mask)
+        for i, tone in enumerate(SKINS, 1):
+            for j, age in enumerate(AGES, 1):
+                source = next((PACK / f"skins/{age}_{tone}_{model.gender}").glob("*.png"))
+                dest = OUTPUT / f"layers-{model.gender}{i}{j}.jpg"
+                subprocess.run([WORK / "texture", source, dest, "2048", mask], check=True)
+
+
 def bake(gender, height):
     model = Model(gender, height)
     hem = shorts(model)
-    legs(model, hem)
+    shins = legs(model, hem)
     gloves(model)
     shoes(model)
+    sport(model, shins)
     model.library.save(OUTPUT / f"layers-{gender}.glb")
+    if "--meshes-only" not in sys.argv:
+        textures(model)
 
 
 if __name__ == "__main__":
