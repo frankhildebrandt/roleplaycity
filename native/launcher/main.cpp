@@ -14,11 +14,21 @@ namespace launcher {
 namespace {
 // The controller sets the asset root. Support a directly launched helper in a packaged build as well.
 void locateAssets() {
-    if (FileExists("assets/launcher/lindenkai.jpg")) return;
+    if (FileExists(View::backdrop)) return;
     if (!ChangeDirectory(GetApplicationDirectory())) return;
 #ifdef __APPLE__
-    if (!FileExists("assets/launcher/lindenkai.jpg")) ChangeDirectory("../Resources");
+    if (!FileExists(View::backdrop)) ChangeDirectory("../Resources");
 #endif
+}
+
+// Decode the packaged artwork on build hosts without a graphics context.
+bool checkAssets() {
+    for (const auto* path : {View::backdrop, View::icon}) {
+        const auto image = LoadImage(path);
+        if (!IsImageValid(image)) return false;
+        UnloadImage(image);
+    }
+    return true;
 }
 
 // GLFW uses logical window dimensions on macOS, but physical pixels on Windows.
@@ -105,12 +115,16 @@ void run(const View& view) {
 } // namespace launcher
 
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--check") {
+        SetTraceLogLevel(LOG_WARNING);
+        return launcher::checkAssets() ? 0 : 1;
+    }
     const bool screenshots = argc == 3 && std::string_view(argv[1]) == "--preview";
     if (argc != 1 && !screenshots) return 2;
 #ifndef _WIN32
     std::signal(SIGPIPE, SIG_IGN);
 #endif
-    SetTraceLogLevel(LOG_NONE);
+    SetTraceLogLevel(screenshots ? LOG_INFO : LOG_NONE);
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_ALWAYS_RUN |
                    (screenshots ? FLAG_WINDOW_HIDDEN : 0));
     const auto output = screenshots ? std::filesystem::absolute(argv[2]).string() : std::string{};

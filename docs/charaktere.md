@@ -39,7 +39,7 @@ Mit `look:` umfasst die Änderung 25 Zeichen. Geschoss oder Treppenlauf, Sitzsta
 | macOS | `~/Library/Application Support/RoleplayCity/` |
 | Windows | `%APPDATA%\RoleplayCity\` |
 
-Es gibt keine Konten. Wer sich unter einem anderen Namen oder auf einem anderen Gerät verbindet, erhält ein separates lokales Profil. Die automatisierten Grafiktests verwenden flüchtige Profile.
+Im lokalen Spiel bestimmt der gewählte Name das Profil. Im [Online-Betrieb](betrieb.md) erhält jedes Discord-Konto eine beständige Spielerkennung. Für diese Kennung legt der Client ebenfalls ein lokales Profil an. Beim Wechsel auf einen anderen Rechner wandert die Figur nicht mit. Die automatisierten Grafiktests verwenden flüchtige Profile.
 
 ## Darstellung und Bewegung
 

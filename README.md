@@ -18,6 +18,8 @@ Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die
 
 Die Testpakete haben noch keine Apple-Notarisierung oder Windows-Herausgebersignatur. macOS oder Windows können den Start blockieren. Der [Quellcode](#aus-dem-quellcode-starten) lässt sich auch für lokale Spielrunden ohne Discord bauen. Für den Zugang zum betriebenen Server gelten die [Spielregeln](https://roleplaycity.hildebrandt.io/terms) und die [Datenschutzhinweise](https://roleplaycity.hildebrandt.io/privacy).
 
+Die [Betriebsanleitung](docs/betrieb.md) erklärt, wie eine Änderung an Lua, Modellen oder Client auf die Insel gelangt und wann laufende Sitzungen enden.
+
 ## Uhrzeit und Wetter
 
 Lindenholm startet um **17 Uhr**. Ein Tag mit Nacht dauert zunächst **120 echte Minuten**. Die Uhr auf Smartphone und Tablet, der Sonnenstand und das Wetter richten sich für alle nach dem Server. Am Kai spiegeln sich bei Regen die Laternen und Fassaden im Asphalt.

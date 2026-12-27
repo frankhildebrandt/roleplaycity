@@ -123,7 +123,7 @@ void drawButton(Font face, const Status& state, Caption info, bool hover) {
 } // namespace
 
 View::View()
-    : photo(LoadTexture("assets/launcher/lindenkai.jpg")), logo(LoadTexture("assets/roleplaycity.png")),
+    : photo(LoadTexture(backdrop)), logo(LoadTexture(icon)),
       body(loadFace("Arial.ttf", "segoeui.ttf", "DejaVuSans.ttf", 36)),
       bold(loadFace("Arial Bold.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf", 40)),
       title(loadFace("Georgia Bold.ttf", "georgiab.ttf", "DejaVuSerif-Bold.ttf", 144)) {

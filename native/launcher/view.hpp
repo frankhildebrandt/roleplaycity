@@ -9,6 +9,8 @@ class View {
   public:
     static constexpr int width = 960;
     static constexpr int height = 600;
+    static constexpr auto backdrop = "assets/launcher/lindenkai.jpg";
+    static constexpr auto icon = "assets/roleplaycity.png";
     static constexpr Rectangle button{648, 504, 268, 56};
     View();
     View(const View&) = delete;

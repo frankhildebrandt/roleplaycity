@@ -41,6 +41,15 @@ func start(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	if len(args) == 1 && args[0] == "--check" {
+		if _, err := settings(baseURL, publicKey); err != nil {
+			return err
+		}
+		cmd := window(ctx, exe)
+		cmd.Args = append(cmd.Args, "--check")
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		return cmd.Run()
+	}
 	if len(args) == 2 && args[0] == "--preview" {
 		prefix, err := filepath.Abs(args[1])
 		if err != nil {
@@ -48,6 +57,7 @@ func start(ctx context.Context, args []string) error {
 		}
 		cmd := window(ctx, exe)
 		cmd.Args = append(cmd.Args, "--preview", prefix)
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		return cmd.Run()
 	}
 	if len(args) != 0 {

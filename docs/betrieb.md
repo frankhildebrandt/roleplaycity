@@ -1,0 +1,65 @@
+# Lindenholm betreiben
+
+[Download](https://roleplaycity.hildebrandt.io/) · [Laufende Version](https://roleplaycity.hildebrandt.io/healthz) · [Builds](https://github.com/frankhildebrandt/roleplaycity/actions/workflows/build.yml)
+
+## Wie kommt meine Änderung ins Spiel?
+
+Ändere beispielsweise eine Platzierung in `games/linden/` und lege ein zugehöriges Modell unter `assets/` ab. Probiere den Stand zuerst in der [Bauansicht](bauen.md) aus. Nimm die fertigen Laufzeitdateien in Git auf. Arbeitsdateien aus Blender, lokale Entwürfe und unversionierte Änderungen bleiben auf deinem Rechner.
+
+Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderungen auf `main`. Nur ein erfolgreicher Push auf `main` veröffentlicht. **Ein Versionswechsel beendet die laufenden Sitzungen.** Der jetzige Server hält die Welt im Arbeitsspeicher. Eine laufende Szene sollte deshalb vor dem Push abgeschlossen sein.
+
+| Ergebnis | Ziel |
+| --- | --- |
+| Launcher mit eigenem Fenster | macOS auf Apple Silicon und Windows x64, als ZIP auf der Downloadseite |
+| Spielclient und Bibliotheken | Passende Plattform, nach Discord-Anmeldung über den Launcher |
+| Lua, Shader und Modelle | Ein gemeinsamer Stand aus `engine/`, `games/`, `shaders/` und `assets/` |
+| Eigenständiger Server | Je ein GitHub-Artefakt für macOS, Windows und Linux x64 mit `START.txt` |
+| Laufender Dienst | Linux x64 mit Spielserver und Zugangsdienst |
+
+Der Launcher prüft die Ed25519-Signatur des Dateiverzeichnisses, die Versionsfolge und die SHA-256-Prüfsummen nach der Anmeldung und direkt vor **Spielen**. Er lädt nur fehlende und veränderte Dateien, prüft den vollständigen neuen Ordner und schaltet dann um. Er verwendet bei reinen Inhaltsänderungen die bisherigen nativen Dateien, wenn Quellstand und Bibliotheksversionen des nativen Teils gleich geblieben sind. Die Quellenangabe ändert sich bei jedem Build.
+
+Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCity/Game` oder `%LOCALAPPDATA%\RoleplayCity\Game`. Die [Figur](charaktere.md#lokale-profile) hat einen separaten Speicherort. Für Änderungen am Launcher selbst das neue ZIP holen und vollständig entpacken. Die Paketprüfung im Launcher ersetzt keine Apple-Notarisierung oder Windows-Herausgebersignatur.
+
+## Anmeldung und Spielbetrieb
+
+1. Im Discord Developer Portal ist `https://roleplaycity.hildebrandt.io/auth/discord/callback` als Rücksprungadresse eingetragen. Der Browser bestätigt `identify` und `guilds.members.read`. Der Zugangsdienst verwendet den Autorisierungscode mit PKCE und prüft die abgeschlossene Mitgliedschaft auf dem eingestellten Server.
+2. Der Browser gibt dem Launcher über einen kurzlebigen lokalen Listener eine einmalige, an diesen Launcher gebundene Kennung. Der Launcher löst sie innerhalb einer Minute ein. Die Spielsitzung läuft höchstens vier Stunden. Das Spiel kennt nur eine beständige Spielerkennung und den lokalen Port.
+3. Der Zugangsdienst prüft die Mitgliedschaft vor dem Beitritt und während des Spiels etwa alle zwei Minuten. Er lässt pro Konto eine gleichzeitige Verbindung zu. Der Spielserver hat 16 Plätze. Eine neue Anmeldung kann nach einem Neustart erforderlich sein.
+
+Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domain von RoleplayCity weiter. HTTPS und WebSocket verwenden Port 443. Nur `/deploy` landet beim Auslieferungsdienst auf `127.0.0.1:27781`. Die anderen Pfade gehen zum Zugangsdienst auf `127.0.0.1:27780`. UDP 27180 bleibt auf dem Server lokal. Ein direkt gestarteter LAN-Server bietet diese Zugangskontrolle nicht. Weitere Details zur Sprache stehen in der [Architektur](architektur.md#öffentlicher-zugang).
+
+## Veröffentlichen und Fehler eingrenzen
+
+Der [Upload](../deploy/publish.py) bindet das GitHub-OIDC-Token an die Prüfsumme des Pakets. Der [Empfänger](../cmd/publisher/oidc.go) prüft unter anderem Repository, Besitzer-ID, Workflow, Ereignis, Branch und Commit. Es liegt kein SSH-Schlüssel für den Server in GitHub Actions. Wer auf `main` schreiben darf, kann ausführbaren Code verteilen. Schütze diesen Zugriff entsprechend.
+
+Der Empfänger entpackt in ein neues Verzeichnis unter `/srv/roleplaycity/releases`, signiert die Plattformverzeichnisse und prüft sie vor dem Wechsel. Der Link `current` und die Datei `activate` veranlassen systemd, genau die beiden Spieldienste neu zu starten. Erst ein passender Commit und die Buildnummer unter `/healthz` bestätigen den Start. Bei ausbleibender Bestätigung wird der vorherige Stand wieder ausgewählt. Nach einem erfolgreichen Start bleiben der aktuelle und der vorherige Stand erhalten.
+
+```sh
+curl -fsS https://roleplaycity.hildebrandt.io/healthz
+systemctl is-active roleplaycity-publish roleplaycity-activate.path roleplaycity-game roleplaycity-gate roleplaycity-lindenbote
+journalctl -u roleplaycity-publish -u roleplaycity-activate -u roleplaycity-game -u roleplaycity-gate --since '15 minutes ago'
+```
+
+Vergleiche `revision` mit dem Commit des grünen Builds. Bei einem Fehler in der Spielwelt veröffentliche die Korrektur oder den Revert als **neuen Commit**. Bereits aktualisierte Launcher lehnen eine ältere Versionsnummer ab. Eine serverseitige Rückkehr zum Vorgänger stellt verlorene Spielsitzungen nicht wieder her.
+
+## Installation und Schlüssel
+
+Für einen eigenen Betrieb müssen Domain, Repository- und Workflow-Identität, Discord-App und Zielserver an die eigene Installation angepasst werden. Die [systemd-Dateien](../deploy/systemd/) beschreiben die Pfade und Rechte für Ubuntu 24.04. Benötigt werden die Laufzeitbibliotheken für LuaJIT und Opus, Python mit `cryptography` für die Ersteinrichtung sowie ein HTTPS-Reverse-Proxy mit WebSocket-Unterstützung.
+
+- [accounts.sh](../deploy/accounts.sh) legt getrennte Dienstkonten und das Release-Verzeichnis an. [init-keys.py](../deploy/init-keys.py) erzeugt auf dem Server die fehlenden Schlüssel. Nur der ausgegebene öffentliche Schlüssel gehört nach [deploy/update.pub](../deploy/update.pub). Vor dem ersten Build muss er zur Installation passen.
+- Unter `/etc/roleplaycity/` liegen `signing.key`, `identity.key`, `discord.env` mit `RPC_DISCORD_APP` und `RPC_DISCORD_GUILD` sowie der Bot-Schlüssel `lindenbote`. Verzeichnis nur für root, Dateien mit Modus 0600. Die Schlüssel getrennt vom Projekt geschützt sichern. Eine Änderung des Signaturschlüssels erfordert neue Launcher. Eine Änderung von `identity.key` ändert die Zuordnung zu den lokalen Figuren.
+- Die eigenständigen Programme aus [cmd/publisher](../cmd/publisher/) und [cmd/lindenbote](../cmd/lindenbote/) werden mit Go 1.26 für Linux x64 gebaut und unter `/usr/local/lib/roleplaycity/` installiert. Diese beiden Dienste und die systemd-Konfiguration werden bei einem Spielupdate nicht ersetzt.
+- Der Bot verwendet nur seinen eigenen Schlüssel. `serve` antwortet auf `/insel` und `/idee`. Die separaten Befehle `setup` und `posts` ändern Serverstruktur bzw. Beiträge. Sie laufen weder beim Booten noch nach einem Build. `RPC_RELEASE_ACTIVE=1` ergänzt beim Veröffentlichen den Download im Einstieg. Der Bot hat auf RoleplayCity Administratorrechte. Die Spielanmeldung funktioniert unabhängig vom Bot.
+
+## Lokal prüfen
+
+Nach dem [nativen Release-Build](../README.md#aus-dem-quellcode-starten) unter macOS oder Linux mit Go 1.26 und Python 3.12 im Projektverzeichnis ausführen. Die Integrationstests verwenden einen simulierten Discord-Dienst, den echten Spielserver und synthetische Sprachpakete.
+
+```sh
+ctest --test-dir build -C Release --output-on-failure
+RPC_TEST_SERVER="$PWD/build/roleplaycity-server" go test -count=1 -race ./...
+python3 -B -m unittest discover -s scripts/package
+python3 -B -m unittest discover -s scripts/objects
+```
+
+Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz.

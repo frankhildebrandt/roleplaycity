@@ -24,7 +24,7 @@ target_include_directories(rpc-runtime BEFORE PUBLIC native "${luajit_include}")
 target_include_directories(rpc-runtime SYSTEM PUBLIC
     "${opus_include}" "${enet_SOURCE_DIR}/include" "${sol2_SOURCE_DIR}/include"
 )
-target_link_libraries(rpc-runtime PUBLIC enet "${luajit_library}" "${opus_library}")
+target_link_libraries(rpc-runtime PUBLIC enet ${LUAJIT_LIBRARY} "${opus_library}")
 if(WIN32)
     target_compile_definitions(rpc-runtime PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(rpc-runtime PUBLIC ws2_32 winmm)
