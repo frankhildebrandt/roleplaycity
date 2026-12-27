@@ -7,6 +7,7 @@ StartLimitBurst=5
 
 [Service]
 Type=exec
+Environment=RPC_RELEASE_ACTIVE=1
 EnvironmentFile=/etc/roleplaycity/discord.env
 LoadCredential=lindenbote:/etc/roleplaycity/lindenbote
 ExecStart=/usr/local/lib/roleplaycity/lindenbote serve

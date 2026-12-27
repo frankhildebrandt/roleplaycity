@@ -57,6 +57,9 @@ func (b *bot) serve() error {
 	defer b.Close()
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGTERM, os.Interrupt)
+	if os.Getenv("RPC_RELEASE_ACTIVE") == "1" {
+		return b.followReleases(stop)
+	}
 	<-stop
 	return nil
 }

@@ -35,10 +35,6 @@ func (b *bot) guides() []guide {
 			first + "\n\n**Anmelden**\nWähle im Launcher **Mit Discord anmelden** und bestätige im Browser den Zugang für dein Discord-Konto. Bleib Mitglied dieses Servers. Der Launcher prüft die Spieldateien und lädt Änderungen. Mit **Spielen** geht es auf die Insel. Lass den Launcher offen.\n\n" +
 				"**Ankommen**\nBeim ersten Verbinden erstellst du deine Figur. Später öffnet **K** bei Küstenschnitt den Friseureditor und im Modeladen die Anprobe. **I** zeigt deine Garderobe. Mit **W A S D** gehst du los, **C** wechselt die Perspektive und **G** grüßt dein Gegenüber. **E** öffnet die Café-Tür oder setzt dich auf einen freien Stuhl.\n\n" +
 				"**Reden und verabreden**\nHalte **V** zum Sprechen oder wähle unter **O → Sprache** die Sprachaktivierung. **B** schaltet das Mikrofon stumm. Mit **R** wechselst du zwischen Flüstern, Sprechen und Rufen. **P** öffnet das Handy, **T** dein Tablet und **Tab** die Karte. Das Handbuch findest du mit **H**.\n\nWenn du feststeckst, frag in {hilfe}.", 0x25b7aa},
-		{"changelog", "Lindenholm · Neue Läden und persönliche Spielstände",
-			"**Rund um den Lindenkai**\n15 Gebäudeziele liegen auf der Insel. Neu sind der Baumarkt Baudi, vier Modehäuser und der Friseur Küstenschnitt. Im Café Linde könnt ihr euch treffen. Die Stadtwache hat mehrere Etagen, Treppen und ein Leitungsbüro. Mit **Tab** findet ihr die Gebäude auf der Karte.\n\n" +
-				"**Gespräche und Begegnungen**\nIhr könnt euch Figuren erstellen, winken, in Hörweite sprechen, Kontakte tauschen und über das Handy direkt anrufen. Regen, Nebel und Tageszeit erlebt ihr gemeinsam.\n\n" +
-				"**Stand des Prototyps**\nDer Server speichert eure Figuren, Kleidung und Position. Er ist auf 128 Plätze eingestellt. Ein Lasttest im öffentlichen Betrieb steht aus. Es gibt noch keine fahrbaren Autos. Beschreibt neue Vorschläge in {ideen} und reproduzierbare Fehler in {fehlerberichte}.", 0xf5ae63},
 		{"hilfe", "Hilfe zum Spiel und zur Anmeldung",
 			"**Discord lässt dich nicht rein?** Prüfe, ob im Browser dasselbe Discord-Konto angemeldet ist wie hier. Starte die Anmeldung im Launcher neu.\n\n" +
 				"**Du hörst niemanden?** Stelle dich direkt neben die andere Figur. Prüft beide die Wiedergabe mit **M**, die Mikrofonfreigabe des Betriebssystems und haltet zum Sprechen **V**.\n\n" +
@@ -68,12 +64,17 @@ func (b *bot) postGuides() error {
 
 // Update only this bot's matching guide. Never duplicate it on a retry.
 func (b *bot) publish(channel string, g guide) error {
-	marker := "RoleplayCity · Lindenbote · " + g.room
-	embed := &d.MessageEmbed{Title: g.title, Description: g.body, Color: g.color, Footer: &d.MessageEmbedFooter{Text: marker}}
 	messages, err := b.ChannelMessages(channel, 100, "", "", "")
 	if err != nil {
 		return err
 	}
+	return b.pinGuide(channel, g, messages, len(messages) == 100)
+}
+
+func (b *bot) pinGuide(channel string, g guide, messages []*d.Message, truncated bool) error {
+	marker := "RoleplayCity · Lindenbote · " + g.room
+	embed := &d.MessageEmbed{Title: g.title, Description: g.body, Color: g.color, Footer: &d.MessageEmbedFooter{Text: marker}}
+	var err error
 	mentions := &d.MessageAllowedMentions{}
 	var msg *d.Message
 	for _, m := range messages {
@@ -97,7 +98,7 @@ func (b *bot) publish(channel string, g guide) error {
 		break
 	}
 	if msg == nil {
-		if len(messages) == 100 {
+		if truncated {
 			return fmt.Errorf("Bitte ältere Beiträge in %s prüfen", g.room)
 		}
 		log.Println("Veröffentliche", g.room)

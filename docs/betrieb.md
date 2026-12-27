@@ -53,7 +53,15 @@ Für einen eigenen Betrieb müssen Domain, Repository- und Workflow-Identität, 
 - [accounts.sh](../deploy/accounts.sh) legt getrennte Dienstkonten und das Release-Verzeichnis an. [init-keys.py](../deploy/init-keys.py) erzeugt auf dem Server die fehlenden Schlüssel. Nur der ausgegebene öffentliche Schlüssel gehört nach [deploy/update.pub](../deploy/update.pub). Vor dem ersten Build muss er zur Installation passen.
 - Unter `/etc/roleplaycity/` liegen `signing.key`, `identity.key`, `discord.env` mit `RPC_DISCORD_APP` und `RPC_DISCORD_GUILD` sowie der Bot-Schlüssel `lindenbote`. Verzeichnis nur für root, Dateien mit Modus 0600. Die Schlüssel getrennt vom Projekt geschützt sichern. Eine Änderung des Signaturschlüssels erfordert neue Launcher. Eine Änderung von `identity.key` ändert die Zuordnung zu den lokalen Figuren.
 - Die eigenständigen Programme aus [cmd/publisher](../cmd/publisher/) und [cmd/lindenbote](../cmd/lindenbote/) werden mit Go 1.26 für Linux x64 gebaut und unter `/usr/local/lib/roleplaycity/` installiert. Diese beiden Dienste und die systemd-Konfiguration werden bei einem Spielupdate nicht ersetzt.
-- Der Bot verwendet nur seinen eigenen Schlüssel. `serve` antwortet auf `/insel` und `/idee`. Die separaten Befehle `setup` und `posts` ändern Serverstruktur bzw. Beiträge. Sie laufen weder beim Booten noch nach einem Build. `RPC_RELEASE_ACTIVE=1` ergänzt beim Veröffentlichen den Download im Einstieg. Der Bot hat auf RoleplayCity Administratorrechte. Die Spielanmeldung funktioniert unabhängig vom Bot.
+- Der Bot verwendet nur seinen eigenen Schlüssel. `serve` antwortet auf `/insel` und `/idee`. Die separaten Befehle `setup` und `posts` ändern Serverstruktur bzw. die angehefteten Einführungstexte. Sie laufen bei einem Spielupdate nicht automatisch.
+
+## Fortlaufendes Versionsarchiv
+
+Vor dem nächsten Push auf `main` die [Spielhinweise](../cmd/gateway/web/neu.md) durch die Änderungen dieses Builds ersetzen. Die erste Zeile ist eine Markdown-Überschrift mit höchstens 90 Zeichen. Danach folgen bis zu 3.900 Zeichen zu Neuerungen, Bedienung und bekannten Einschränkungen. Der Text ist öffentlich. Keine Erwähnungen, privaten Daten oder administrativen Details eintragen.
+
+Der veröffentlichte Zugangsdienst liefert diese Datei an `/changelog` mit der zugehörigen Git-Revision aus. Mit `RPC_RELEASE_ACTIVE=1` in der [Bot-Unit](../deploy/systemd/roleplaycity-lindenbote.service) wartet der Lindenbote auf zwei übereinstimmende Bereitschaftsmeldungen im Abstand von 30 Sekunden. Er ruft nur den lokalen Zugangsdienst auf. Bei einer abweichenden Revision oder einem fehlgeschlagenen Abruf wartet er auf den nächsten Abgleich. Ein Fehler im Discord ändert den Spielbetrieb nicht.
+
+Jeder neue Build erhält im [Archiv](../CHANGELOG.md) einen eigenen Beitrag mit Link zum Commit. Ein unverändert übernommener Text ergibt einen kurzen technischen Eintrag. Der Bot aktualisiert den angehefteten Index, behält die alten Einzelbeiträge und erkennt sie über Autor, Buildnummer und Commit wieder. Ein Rollback auf eine bekannte Version ändert nur den Index. Die beiden ersten Veröffentlichungen sind als [historische Texte](../cmd/lindenbote/history/) im Bot enthalten. Für einen manuellen Abgleich gibt es den Befehl `lindenbote changelog` mit derselben Dienstkonfiguration.
 
 ## Lokal prüfen
 

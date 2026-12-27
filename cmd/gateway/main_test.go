@@ -21,12 +21,15 @@ func TestPublicSurface(t *testing.T) {
 	c.Manifests = map[string][]byte{"darwin-arm64": []byte("first"), "windows-amd64": []byte("second")}
 	online := false
 	mux := routes(auth, c, func() bool { return online })
-	for path, want := range map[string]int{"/": 200, "/privacy": 200, "/terms": 200, "/style.css": 200, "/healthz": 503, "/play": 401, "/update/darwin-arm64/manifest.json": 401, "/update/blobs/foo": 401, "/auth/discord/start": 400, "/auth/discord/callback": 401, "/engine/main.lua": 404, "/downloads/foo": 404, "/deploy": 404, "/downloads/RoleplayCity-darwin-arm64.zip.sha256": 200} {
+	for path, want := range map[string]int{"/": 200, "/privacy": 200, "/terms": 200, "/changelog": 200, "/style.css": 200, "/healthz": 503, "/play": 401, "/update/darwin-arm64/manifest.json": 401, "/update/blobs/foo": 401, "/auth/discord/start": 400, "/auth/discord/callback": 401, "/engine/main.lua": 404, "/downloads/foo": 404, "/deploy": 404, "/downloads/RoleplayCity-darwin-arm64.zip.sha256": 200} {
 		r := httptest.NewRequest("GET", "https://example.org"+path, nil)
 		w := httptest.NewRecorder()
 		mux.ServeHTTP(w, r)
 		if w.Code != want || w.Header().Get("Referrer-Policy") != "no-referrer" {
 			t.Error(path, w.Code, want)
+		}
+		if path == "/changelog" && (w.Header().Get("X-RoleplayCity-Revision") != build.Revision || !strings.HasPrefix(w.Body.String(), "# ")) {
+			t.Error("Missing versioned release notes")
 		}
 		if path == "/" {
 			for _, word := range []string{"RoleplayCity-darwin-arm64.zip", "RoleplayCity-windows-amd64.zip", "</html>"} {

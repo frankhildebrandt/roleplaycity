@@ -25,6 +25,12 @@ func website(mux *http.ServeMux, c *release.Catalog) {
 			page.ExecuteTemplate(w, file, c.Info)
 		})
 	}
+	mux.HandleFunc("GET /changelog", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-RoleplayCity-Revision", c.Revision)
+		http.ServeFileFS(w, r, pages, "web/neu.md")
+	})
 	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, pages, "web/style.css") })
 	for path, file := range map[string]string{"icon.png": "assets/roleplaycity.png", "lindenkai.jpg": "assets/launcher/lindenkai.jpg", "license.txt": "LICENSE"} {
 		mux.HandleFunc("GET /"+path, func(w http.ResponseWriter, r *http.Request) {
