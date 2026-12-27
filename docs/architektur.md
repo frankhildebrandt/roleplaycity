@@ -7,7 +7,7 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 | [native/](../native/) | Prozesse, Zeit, Fenster, Eingaben, lokale Profildateien, glTF, GPU-Puffer, Zeichenaufrufe, ENet, SDL3 und Opus. C++ verwaltet die Lebensdauer der nativen Ressourcen. |
 | [engine/](../engine/) | Start und Taktung, Sitzungen, Netzwerkprotokoll, räumliche Suche, Kollision, Streaming, Kamera, Darstellung und Sprachkanäle in Lua. |
 | [games/linden/](../games/linden/) | Orte, Charaktereditor, Animation, Bewegung, Türen, Sitzen, Winken, Hörweite, Kontakte, Telefonie, Tablet, Tastaturbelegung und UI des Spielpakets in Lua. |
-| [shaders/](../shaders/) | GLSL für Skelettanimation, Mimik, Materialien, Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und Zeichenreihenfolge fest. |
+| [shaders/](../shaders/) | GLSL für Skelettanimation, Mimik, [erzeugte Materialien](grafik.md), Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und die Durchgänge eines Bildes fest. |
 
 ## Leistung messen
 
@@ -38,9 +38,17 @@ Der Launcher reicht den ENet-Verkehr seines Spielprozesses über eine [verschlü
 
 Das schützt auch die Sprachpakete auf dem Weg zum Server. Der Server verteilt die Pakete weiterhin selbst. Bei Paketverlust kann eine TCP-Wiederholung im WebSocket spätere Nachrichten aufhalten. Dieser Kompromiss betrifft insbesondere die Sprachlatenz.
 
-[Protokoll 9](../engine/protocol.lua) überträgt 68 Merkmale in 29 oder 30 Zeichen. Drei weitere Zeichen codieren Geschoss bzw. Treppenlauf, Sitzstatus, Sprachmodus, Gerätehaltung und die verbleibende Zeit der Geste. Der Server verschickt [Zustandsbilder](../engine/snapshots.lua) in Teilen unter 1.200 Byte und nutzt bestätigte Referenzen für Veränderungen. Der Client übernimmt nur vollständige Bilder. Das Ziel von 128 Plätzen wird mit [synthetischen Bewegungen](../tests/capacity.lua) offline geprüft. Der Durchsatz im öffentlichen Betrieb ist ungemessen.
+[Protokoll 9](../engine/protocol.lua) überträgt 68 Merkmale in 29 oder 30 Zeichen. Drei weitere Zeichen codieren Geschoss bzw. Treppenlauf, Sitzstatus, Sprachmodus, Gerätehaltung und die verbleibende Zeit der Geste. Bei Bedarf kommen ein Trennzeichen und neun Zeichen für [Haltung, Geste, Bewegung und Dienstkleidung](../games/linden/posture.lua) hinzu. Die Obergrenze beträgt 43 Zeichen pro Figur. [Tätowierungen](../games/linden/tattoos/service.lua) werden bei Eintritt, Änderung und Verlassen separat übertragen. Der Server verschickt [Zustandsbilder](../engine/snapshots.lua) in Teilen unter 1.200 Byte und nutzt bestätigte Referenzen für Veränderungen. Der Client übernimmt nur vollständige Bilder. Das Ziel von 128 Plätzen wird mit [synthetischen Bewegungen](../tests/capacity.lua) offline geprüft. Der Durchsatz im öffentlichen Betrieb ist ungemessen.
 
 Der Server sendet [Profil und Kleiderbesitz](../games/linden/character/service.lua) ausschließlich an die zugehörige Sitzung. Er prüft die einmalige Erstellung, Anprobe, Garderobe und den Neuanfang. [ProfileSessions](../engine/profile_sessions.lua) verteilt die Kontrollspeicherungen über mehrere Sekunden und schreibt beim Verlassen und beim regulären Herunterfahren. Die stabilen Kontoschlüssel kommen im Online-Betrieb vom Gateway.
+
+## Bewegung und Physik
+
+Der [Server](../engine/simulation.lua) simuliert mit 60 Schritten pro Sekunde. Pro Figur verarbeitet er die Richtung und die gehaltenen Tasten. Ein [räumliches Raster](../engine/world/occupants.lua) begrenzt die Kollisionsprüfung auf benachbarte Spieler mit überlappender Höhe. Damit können sich zwei Figuren auch direkt übereinander auf getrennten Stockwerken aufhalten.
+
+Die [Objektliste](../engine/world/dynamics.lua) verbindet jedes bewegliche Möbel mit seinem Bauplaneintrag. Der [Lua-Code](../games/linden/props/solver.lua) ermittelt nach dem ersten Anstoß die beteiligten Hindernisse und übergibt Formen und Impulse an [ReactPhysics3D](../native/physics/world.cpp). Berührungen in Schulterhöhe können einen Gegenstand kippen. Ein besetzter Stuhl bleibt stehen. Beim Tragen bleibt die Kollision auf dem Server. Die sichtbare Last folgt innerhalb enger Grenzen den Händen der Figur.
+
+[Fahrzeuge und bewegliche Objekte](../games/linden/replication.lua) haben eigene Zustandsmeldungen. Neue Teilnehmer erhalten die aktuellen Positionen. Der Client interpoliert die Bewegung und ersetzt die Darstellung am ursprünglichen Bauplatz. Nach dem Serverneustart gilt der Bauplan. Die [Schwerkraft](../games/linden/gravity.lua) für Figuren entscheidet serverseitig über Sprung, Landung und einen Sturz. Die einzelnen Gliedmaßen simuliert der Client.
 
 ## Gemeinsame Spielzeit und Wetter
 
@@ -48,7 +56,7 @@ Ein Spielpaket kann `game.environment` bereitstellen. Auf Lindenholm erstellt de
 
 Clients rechnen die Zeit zwischen Paketen mit ihrer monotonen Uhr weiter und blenden die Wetterwerte über eine halbe Sekunde ineinander. Die Kalenderzeit transportiert das Datum und die Uhrzeit der Spielwelt auf einer UTC-Skala. Geräte formatieren sie mit `os.date("!...")`, damit die lokale Zeitzone des Clients keinen zweiten Versatz addiert. Die Simulation, Bewegung und Sprachübertragung behalten ihren eigenen Takt.
 
-Die Lua-Szene bestimmt Sonnenrichtung, Lampen, Regenschutz und die Spiegelebene. Der native Renderer stellt dafür unter anderem ein zusätzliches Renderziel bereit. [Himmel](../shaders/sky.glsl) und [Wetter](../shaders/weather.glsl) verwenden dieselben Werte wie die übrigen Materialien. Details und Beispiele stehen in [Uhrzeit und Wetter](wetter.md).
+Die Lua-Szene bestimmt Sonnenrichtung, Lampen, Regenschutz und die Spiegelebene. Der native Renderer sortiert die Zeichenaufrufe und hält Schatten, Himmelslicht und Spiegelbild bereit. Wie Lampen und Materialien eingesetzt werden, steht unter [Licht, Schatten und Materialien](grafik.md). [Himmel](../shaders/sky.glsl) und [Wetter](../shaders/weather.glsl) verwenden dieselben Werte wie die übrigen Materialien. Details und Beispiele stehen in [Uhrzeit und Wetter](wetter.md).
 
 ## Insel, Objekte und Sprache
 
@@ -58,7 +66,7 @@ Die [Bauansicht](bauen.md) nutzt eine eigene Weltinstanz und dieselbe Szenendars
 
 Server und Client erzeugen dieselben 48-m-Kacheln aus [layout.lua](../games/linden/layout.lua). Kollision und Sichtprüfung benutzen die erzeugten Hindernisse. Der Client hält je nach Sichtweite 5 × 5, 7 × 7 oder 9 × 9 Kacheln in drei Detailstufen bereit. Eine Kachel behält ihr altes Mesh, bis der Ersatz fertig ist. Der Server steuert die [Türbewegung](../games/linden/doors/init.lua). Sichtlinien und Durchgänge verwenden die Position der bewegten Flügel. Die vier Treppenläufe am Ausguck führen zur Plattform.
 
-**O → Grafik und Effekte** steuert Sichtweite, LOD, Bildrate, Spiegelungen, Sichtfeld und die [Bildfilter](../engine/client/lens.lua). Die Kamera nutzt Kollisionsstrahlen für Wandabstand und Autofokus. Die GPU verfolgt kurze Strahlen im sichtbaren Tiefenbild für Kontaktschatten. Außerhalb des Bilds fehlen dafür Daten. Das Verfahren braucht keine Hardware-Raytracing-Einheiten. Bewegungsunschärfe folgt der Kamera. Der Fokusfilter nutzt die Entfernung zu einer Figur oder einem Hindernis. Ohne Unterstützung für die Filter bleibt der direkte Renderpfad erhalten.
+**O → Grafik und Effekte** steuert Sichtweite, LOD, Bildrate, Spiegelungen, Sichtfeld und die [Bildfilter](../engine/client/lens.lua). Die [Detailstufe](grafik.md#grafikstufen) gilt auch für Materialien und Lampenschatten. Die Kamera nutzt Kollisionsstrahlen für Wandabstand und Autofokus. Die GPU verfolgt kurze Strahlen im sichtbaren Tiefenbild für Kontaktschatten. Außerhalb des Bilds fehlen dafür Daten. Das Verfahren braucht keine Hardware-Raytracing-Einheiten. Bewegungsunschärfe folgt der Kamera. Der Fokusfilter nutzt die Entfernung zu einer Figur oder einem Hindernis. Ohne Unterstützung für die Filter bleibt der direkte Renderpfad erhalten.
 
 Die [Stadtwache](polizei.md) hat zwei zusätzliche [Etagen](../games/linden/levels.lua). Server und Client teilen sich die Berechnung der Laufhöhe aus Etage und örtlicher Position auf der Treppe. Die Raumgeometrie und die sechs Schiebetüren haben Höhenangaben. Die Sitzplätze sind je Etage indiziert. Nähe, Sprachreichweite, Blickkontakt und Türblockaden berücksichtigen das aktuelle Geschoss. Auf der Treppe zählt jeder der beiden Aufstiege als eigener Bereich. Telefonate sind davon unabhängig.
 

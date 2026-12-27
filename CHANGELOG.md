@@ -2,6 +2,8 @@
 
 Das [Versionsarchiv im Discord](https://discord.com/channels/1586801568580243590/1586809089864900648/1586809541364814027) zeigt die aktive Version und führt die einzelnen Spielstände fortlaufend auf. Die Spielhinweise für neue Stände gehören zum jeweiligen Commit und werden [nach erfolgreicher Aktivierung](docs/betrieb.md#fortlaufendes-versionsarchiv) in den Kanal übernommen.
 
+Die [aktuellen Spielhinweise dieses Quellstands](cmd/gateway/web/neu.md) stehen vor der Veröffentlichung zum Gegenlesen bereit. Die [Hinweise des laufenden Servers](https://roleplaycity.hildebrandt.io/changelog) folgen der gerade aktiven Version.
+
 Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Veröffentlichungen pro Kalendermonat nach Berliner Zeit, beginnend mit 1.
 
 ## 27. Dezember 2026

@@ -2,7 +2,7 @@
 
 # RoleplayCity
 
-[GPL-3.0-only](LICENSE) · [Lizenzen und Quellen](NOTICE.md) · [Architektur](docs/architektur.md) · [Bauen mit Blender und Lua](docs/bauen.md)
+[Änderungen](CHANGELOG.md) · [Grafik](docs/grafik.md) · [GPL-3.0-only](LICENSE) · [Lizenzen und Quellen](NOTICE.md) · [Architektur](docs/architektur.md) · [Bauen mit Blender und Lua](docs/bauen.md)
 
 Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr. Über ihr Handy können sie Nummern austauschen, schreiben, einen Treffpunkt teilen und einander anrufen. Von der Altstadt führen Straßen zum Tannenpass, nach Mühlgrund und an die Küste.
 
@@ -40,7 +40,11 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 ## Die Insel erkunden und bebauen
 
-Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [15 begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
+Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [19 begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
+
+Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
+
+Über **E** steigt ihr am Lindenkai oder an sieben weiteren Standorten in [fahrbare Autos](docs/autos.md). Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit derselben Taste hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 
@@ -93,17 +97,21 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 
 | Taste | Aktion |
 | --- | --- |
-| W A S D, linke Umschalttaste | Gehen, schneller laufen |
+| W A S D | Joggen, im Auto Gas geben, lenken und bremsen |
+| Strg, Umschalttaste, beide zusammen | Gehen, rennen, sprinten. Im Auto bremst die Umschalttaste. |
+| Leertaste, X | Springen, fallen lassen oder wieder aufstehen |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
 | C, Mausrad | Perspektive wechseln, zoomen |
 | P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
 | Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
-| I, K | Garderobe, Friseur oder Anprobe vor Ort |
+| I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
 | O oder F3 | Grafik, Effekte, Maus und Sprache |
 | L | Maus für freie Sicht einfangen oder freigeben |
 | B | Mikrofon stummschalten oder freigeben |
-| E | Tür öffnen oder schließen, hinsetzen oder aufstehen |
-| G | Winken |
+| E | Tür, Sitz, Bett oder Auto benutzen |
+| F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
+| J | Eine von zwölf Gesten oder einen von sechs Gehstilen wählen |
+| G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
