@@ -59,6 +59,14 @@ function Test.stairs(world, site, run, visitor)
     assert(ground(world, p) == base)
 end
 
+local function checkVoice(world, inside, outer, mode)
+    assert(inside.state.mode == mode)
+    local distance = math.sqrt((inside.x - outer.x)^2 + (inside.z - outer.z)^2)
+    local audible = distance < Game.voice.modes[mode].range
+    assert((Game.voice.gain(world, inside, outer) > 0) == audible)
+    assert((Game.voice.gain(world, outer, inside) > 0) == audible)
+end
+
 local function washrooms(world, site)
     local outer, inside = Game.spawn(1, "Nora"), Game.spawn(2, "Emil")
     local actors = {outer, inside}
@@ -80,12 +88,15 @@ local function washrooms(world, site)
         assert(Game.action(world, inside, actors, "use") and not world.open[gate.id])
         local x = 3.425 + (i-5)*2.71
         Walk.to(staff, site, inside, x, -1.571)
-        assert(Game.voice.gain(world, inside, outer) > 0)
-        assert(Game.action(world, inside, actors, "use") and inside.state.sitting)
-        assert(not world.open[gate.id])
-        assert(Game.voice.gain(world, inside, outer) > 0 and Game.voice.gain(world, outer, inside) > 0)
-        assert(Game.action(world, inside, actors, "use") and not inside.state.sitting)
-        assert(Game.voice.gain(world, inside, outer) > 0 and Game.voice.gain(world, outer, inside) > 0)
+        for mode in ipairs(Game.voice.modes) do
+            inside.state.mode, outer.state.mode = mode, mode
+            checkVoice(world, inside, outer, mode)
+            assert(Game.action(world, inside, actors, "use") and inside.state.sitting)
+            assert(not world.open[gate.id])
+            checkVoice(world, inside, outer, mode)
+            assert(Game.action(world, inside, actors, "use") and not inside.state.sitting)
+            checkVoice(world, inside, outer, mode)
+        end
         Walk.to(staff, site, inside, x+.915, -3.4)
         assert(Game.action(world, inside, actors, "use") and world.open[gate.id])
         Walk.door(staff, site, x+.915, -4.08, 1.2, 2.42)

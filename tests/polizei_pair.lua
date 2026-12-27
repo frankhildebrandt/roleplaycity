@@ -25,23 +25,31 @@ local function capture(name, time)
 end
 
 local sound = opus.Encoder.new():encode(Signal.frame(18))
-local heard = false
-local function receive(id, gain, bytes)
-    assert(id == a.id and gain > 0.9 and bytes == sound)
-    heard = true
-end
 
-local function await(success)
+local function await(success, onA, onB)
     local deadline = clock.now() + 4
     repeat
         server:poll(1)
         server:update()
-        a:poll()
-        b:poll(receive)
+        a:poll(onA)
+        b:poll(onB)
         assert(not a.closed and not b.closed)
         if success() then return end
     until clock.now() >= deadline
     error("Police demo session timed out")
+end
+
+local function conversation(minimum)
+    local heard = {}
+    local function listen(expected)
+        return function(id, gain, bytes)
+            assert(id == expected and gain > minimum and bytes == sound)
+            heard[id] = true
+        end
+    end
+    a:voice(sound)
+    b:voice(sound)
+    await(function() return heard[a.id] and heard[b.id] end, listen(b.id), listen(a.id))
 end
 
 await(function() return a.count == 2 and b.count == 2 end)
@@ -73,8 +81,8 @@ assert(sim.world:trace(head(west), head(east)) == 1, "Conversation blocked")
 client:action("camera")
 capture("sitzblick", 2)
 assert(client.camera.inside and client.camera.seated == 1)
-a:voice(sound)
-await(function() return heard and sim.tick >= west.nextAction and sim.tick >= east.nextAction end)
+conversation(.9)
+await(function() return sim.tick >= west.nextAction and sim.tick >= east.nextAction end)
 client:action("use")
 b:action("use")
 await(function() return not a.players[b.id].state.sitting and not b.players[a.id].state.sitting end)
@@ -155,26 +163,20 @@ client.style.scenery.update(client.world)
 assert(client.world:blocked(gate.x, gate.z, Game.radius) and gate.object.z == gate.z)
 print("PASS exterior entry, inside release and exit on two sessions")
 
-local function conversation(speaker, listener, audible)
-    local heard = false
-    sim:voice(speaker, sound, function(id) heard = id == listener.id end)
-    assert(heard == audible, "Unexpected voice routing in the station")
-end
-
 local function seatedVoice()
     west.x, west.z, west.state.floor = site.x + 3.425, site.z - 1.571, 1
-    await(function() return a.players[a.id].state.floor == 1 end)
     west.state.mode, east.state.mode = 3, 3
-    conversation(west, east, true)
+    await(function() return a.players[a.id].state.floor == 1 and a.players[a.id].state.mode == 3 end)
+    local function checkVoice()
+        assert(west.state.mode == 3 and client.style.view(client).mode == Game.voice.modes[3])
+        conversation(.5)
+    end
+    checkVoice()
     use(a, west, function() return b.players[a.id].state.sitting and a.players[a.id].state.sitting end)
-    assert(client.style.view(client).mode.name == "Rufen")
-    conversation(west, east, true)
-    conversation(east, west, true)
-    use(a, west, function() return not a.players[a.id].state.sitting end)
-    assert(client.style.view(client).mode.name == "Rufen")
-    conversation(west, east, true)
-    conversation(east, west, true)
-    print("PASS seated on WC, unchanged two-way voice and range through standing")
+    checkVoice()
+    use(a, west, function() return not a.players[a.id].state.sitting and not b.players[a.id].state.sitting end)
+    checkVoice()
+    print("PASS bidirectional voice and selected range before, during and after sitting on the WC")
 end
 
 local function landing()
@@ -204,8 +206,9 @@ for floor = 1, 2 do
     end
 end
 print("PASS both stair landings and storeys over the network")
-conversation(east, west, false)
-conversation(west, east, false)
+local function crossedFloor() error("Voice crossed between storeys") end
+sim:voice(east, sound, crossedFloor)
+sim:voice(west, sound, crossedFloor)
 if island then
     assert(a.environment.weather[2] == 1 and b.environment.weather[2] == 1)
 end
