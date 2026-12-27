@@ -79,6 +79,15 @@ def accessory_targets(name, shapes):
             yield key, delta
 
 
+def fit_glasses(name, positions, eyes):
+    """Center the lenses vertically and clear the brow without shifting the earpieces."""
+    z = positions[:, 2]
+    lenses = positions[z < z.min() + 0.025, 1]
+    positions[:, 1] += eyes[1] - (lenses.min() + lenses.max()) / 2
+    if name == "round":
+        z -= 0.006 * np.clip((eyes[2] + 0.055 - z) / 0.055, 0, 1)
+
+
 def bake(body, cuffs, clothes, details, hair, gender, height):
     adult = body.positions + target(f"macrodetails/caucasian-{gender}-young", len(body.positions))
     collar = max(adult[patch.triangles[:, :, 0], 1].max() for patch in cuffs)
@@ -137,8 +146,7 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
         texture = {"eyes": "brown.png", "teeth": "teeth.jpg"}.get(name, f"{name}.png")
         mesh, positions, skin = item.mesh, convert(points), item.transfer(weights)
         if name in GLASSES:
-            lenses = positions[positions[:, 2] < positions[:, 2].min() + 0.025, 1]
-            positions[:, 1] += pupil[1] - (lenses.min() + lenses.max()) / 2
+            fit_glasses(name, positions, pupil)
         colors = None
         if name == "eyes":
             skin.fill(0)
