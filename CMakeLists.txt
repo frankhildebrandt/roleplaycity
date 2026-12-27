@@ -20,9 +20,9 @@ target_compile_definitions(roleplaycity PRIVATE
     SOL_LUAJIT=1
     RPC_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
-target_include_directories(roleplaycity PRIVATE native)
+target_include_directories(roleplaycity BEFORE PRIVATE native "${luajit_include}")
 target_include_directories(roleplaycity SYSTEM PRIVATE
-    "${luajit_include}" "${opus_include}" "${enet_SOURCE_DIR}/include" "${sol2_SOURCE_DIR}/include"
+    "${opus_include}" "${enet_SOURCE_DIR}/include" "${sol2_SOURCE_DIR}/include"
 )
 target_link_libraries(roleplaycity PRIVATE
     raylib enet SDL3::SDL3 "${luajit_library}" "${opus_library}"
@@ -42,4 +42,8 @@ if(APPLE)
 endif()
 
 enable_testing()
-add_test(NAME engine COMMAND roleplaycity test)
+foreach(suite world protocol audio network)
+    add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
+    set_tests_properties(${suite} PROPERTIES TIMEOUT 20)
+endforeach()
+set_tests_properties(audio PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

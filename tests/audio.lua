@@ -1,0 +1,60 @@
+local Game = require("games.linden")
+local Simulation = require("engine.simulation")
+local Signal = require("tests.signal")
+local encoder, decoder = opus.Encoder.new(), opus.Decoder.new()
+local encoded = encoder:encode(Signal.frame(12))
+assert(opus.valid(encoded) and #encoded < 512)
+assert(not opus.valid("") and not opus.valid(string.rep("x", 513)))
+assert(not decoder:decode(""))
+local decoded = decoder:decode(encoded)
+assert(#decoded == opus.samples * 2 and Signal.energy(decoded) > 100)
+if os.getenv("SDL_AUDIO_DRIVER") == "dummy" then
+    local output = audio.speaker()
+    assert(output:ready(), audio.error())
+    assert(output:write(decoded, 0.8, 0.5))
+    output:close()
+    assert(not output:ready())
+end
+
+local sim = Simulation.new(Game)
+local a, b = sim:join(1, "Anna"), sim:join(2, "Ben")
+local count = 0
+local function receive(id, data)
+    assert(id == b.id and data:byte(1) == a.id and data:byte(2) > 0 and data:sub(3) == encoded)
+    count = count + 1
+end
+sim:voice(a, "", receive)
+assert(count == 0)
+sim:voice(a, encoded, receive)
+assert(count == 1)
+b.x = 14
+sim:voice(a, encoded, receive)
+assert(count == 1, "Distant listener received audio")
+a.x, a.z, b.x, b.z = 0, -2, 0, 2
+sim:voice(a, encoded, receive)
+assert(count == 1, "Frame escaped a closed room")
+assert(sim:action(b, "use"))
+sim:voice(a, encoded, receive)
+assert(count == 2, "No audio across open doorway")
+for _ = 1, 100 do sim:voice(a, encoded, receive) end
+assert(count == 4 and a.voiceBudget == 0, "Burst limit")
+
+local Voice = require("engine.voice")
+local devices = require("tests.devices").new(55)
+local voice = Voice.new(devices)
+local function send(packet)
+    voice:receive({id = 2, x = 1, z = 0}, {x = 0, z = 0}, 0, 0.9, packet)
+end
+voice:capture(false, send)
+assert(devices.stats.opens == 0)
+voice:capture(true, send)
+voice:capture(false, send)
+assert(devices.stats.opens == 1 and devices.stats.closes == 1)
+assert(devices.stats.received >= 1 and devices.stats.peak > 100)
+assert(devices.stats.left < devices.stats.right and voice:playing(2))
+local before = devices.stats.received
+voice.muted = true
+voice:update({[2] = {}})
+send(encoded)
+assert(devices.stats.received == before and not voice:playing(2))
+voice:close()

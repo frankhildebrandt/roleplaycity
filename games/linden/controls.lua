@@ -1,0 +1,31 @@
+local function axis(positive, negative)
+    return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
+end
+
+local function pressed(letter)
+    return input.pressed(string.byte(letter))
+end
+
+local function read(camera, dt, dispatch)
+    if not window.focused() then return 0, 0, false, false end
+    local dx, dy = input.delta()
+    local drag = input.mouse(1)
+    camera:look(axis(key.right, key.left) * dt * 2.2 + (drag and dx * 0.004 or 0),
+                axis(key.down, key.up) * dt * 1.2 + (drag and dy * 0.004 or 0), input.wheel())
+
+    if pressed("E") then dispatch("use") end
+    if pressed("G") then dispatch("wave") end
+    if pressed("R") then dispatch("voice") end
+    if pressed("M") then dispatch("mute") end
+    if pressed("C") then dispatch("camera") end
+    if input.pressed(key.f1) or pressed("H") then dispatch("help") end
+
+    local forward = axis(string.byte("W"), string.byte("S"))
+    local right = axis(string.byte("D"), string.byte("A"))
+    local length = math.max(1, math.sqrt(forward^2 + right^2))
+    local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
+    return (forward * s + right * c) / length, (-forward * c + right * s) / length,
+           input.down(key.shift), input.down(string.byte("V"))
+end
+
+return read

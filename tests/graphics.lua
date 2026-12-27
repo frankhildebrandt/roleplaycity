@@ -1,22 +1,25 @@
-window.open(960, 600, "RoleplayCity – Grafiktest", true)
-local renderer = Renderer.new(2048)
-local geo = Geometry.new()
-geo:box(0, -0.1, 0, 100, 0.2, 100, 0xded7c7)
-geo:box(0, 1, 0, 2, 2, 2, 0xd76b48)
-geo:oval(-2, 2, -1, 1.4, 1.5, 1, 10, 0x7fa862)
-geo:tube(-2, 0, -1, -2, 2, -1, 0.2, 0.14, 8, 0x795d54)
-geo:upload()
-local font = overlay.Font.new("/System/Library/Fonts/Supplemental/Arial Bold.ttf")
-for i = 1, 3 do
-    renderer:beginShadow(0, 0, -0.6, 1, 0.8, 35)
-    renderer:draw(geo, 0, 0, 0, 0, 0, 0)
-    renderer:endShadow()
-    window.begin()
-    renderer:begin(2, 2.5, 6, 0, 1.3, 0, 60, 0x75bce3, 0xfff0c4, 0)
-    renderer:draw(geo, 0, 0, 0, 0, 0, 0)
-    renderer:finish()
-    overlay.rect(30, 30, 250, 50, 16, 0xdb162a43)
-    font:draw("Café am Lindenkai", 45, 40, 25, 0xf9f7ee, 0.1)
-    if i == 3 then assert(window.screenshot("build/graphics.png")) end
-    window.finish()
+local Game = require("games.linden")
+local Client = require("engine.client")
+
+local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
+local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")
+other.wave = 1.25
+client.session = {players = {me, other}, id = 1, count = 2}
+local function capture(name)
+    local started = clock.now()
+    client.actors:update(client.session.players, 1)
+    client:render(1, "build/" .. name .. ".png")
+    print(name, math.floor((clock.now() - started) * 1000) .. " ms")
 end
+capture("lindenkai")
+me.x, me.z = 0, 2
+capture("eingang")
+me.x, me.z = 0, -2.25
+other.x, other.z = 1.8, -5.3
+capture("cafe")
+me.x, me.z = 2, 10.6
+client.camera.yaw = 2.26
+capture("kanal")
+window.resize(640, 480)
+client.help = true
+capture("hilfe")

@@ -1,0 +1,49 @@
+local street = require("games.linden.scenery.street")
+local facade = require("games.linden.scenery.facade")
+local store = require("games.linden.scenery.shop")
+local Scenery = {}
+
+function Scenery.tile(cell, detail)
+    local g = Geometry.new()
+    street(g, cell, detail)
+    for _, shop in ipairs(cell.shops) do
+        facade(g, shop, cell, detail)
+        store(g, shop, detail)
+    end
+    g:upload()
+    return g
+end
+
+function Scenery.door()
+    local g = Geometry.new()
+    g:box(0, 1.49, 0, 1.86, 2.98, 0.136, 0x183f3b)
+    for _, sign in ipairs({-1, 1}) do
+        g:box(0, 1.81, sign * 0.079, 1.59, 1.92, 0.035, 0x49696b)
+        g:box(0, 1.81, sign * 0.107, 0.07, 2.11, 0.044, 0x173b38)
+        g:box(0, 2.29, sign * 0.107, 1.69, 0.067, 0.044, 0x173b38)
+        g:box(0, 0.414, sign * 0.086, 1.57, 0.52, 0.045, 0x266052)
+        g:box(0.674, 1.27, sign * 0.16, 0.045, 0.53, 0.051, 0xedb963)
+        g:box(0, 1.82, sign * 0.127, 0.91, 0.34, 0.049, 0x233d39)
+    end
+    g:upload()
+    return g
+end
+
+function Scenery.labels(fonts, cell, open)
+    local cream = 0xffebc7
+    local x, z = cell.x, cell.z
+    for _, shop in ipairs(cell.shops) do
+        local door = shop.door
+        local name = ({"ATELIER", "CAFÉ  LINDE", "BUCHLADEN"})[shop.index]
+        fonts.serif:sign(name, door.x, 3.628, z + 0.35, 0.635, 0, cream, 0.12)
+        if not open[door.id] then
+            fonts.bold:sign("LINDE", door.x, 1.82, z + 0.158, 0.16, 0, cream, 0.12)
+        end
+    end
+    fonts.serif:sign("Kaffee", x + 2.15, 0.91, z + 1.35, 0.17, 0, cream, 0.02)
+    fonts.body:sign("Espresso", x + 2.15, 0.638, z + 1.35, 0.108, 0, cream, 0.02)
+    fonts.body:sign("Flat White", x + 2.15, 0.475, z + 1.35, 0.108, 0, cream, 0.02)
+    fonts.body:sign("Kuchen", x + 2.15, 0.32, z + 1.35, 0.108, 0, cream, 0.02)
+end
+
+return Scenery

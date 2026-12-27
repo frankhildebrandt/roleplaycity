@@ -88,7 +88,8 @@ public:
 
     void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch, float roll) const {
         if (!geometry.mesh().vboId) return;
-        auto model = MatrixRotateZYX({pitch, yaw, roll});
+        auto model = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
+        model = MatrixMultiply(model, MatrixRotateY(yaw));
         model.m12 = x;
         model.m13 = y;
         model.m14 = z;

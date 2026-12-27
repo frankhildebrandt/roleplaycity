@@ -1,0 +1,36 @@
+local function nameplates(client, me)
+    local result = {}
+    local camera, renderer = client.camera, client.scene.renderer
+    for id, actor in pairs(client.actors.visible) do
+        if id ~= me.id then
+            local head = {x = actor.x, y = 1.98, z = actor.z}
+            local x, y, depth = renderer:project(head.x, head.y, head.z)
+            if depth > 0 and depth < 22 and client.world:trace(camera.eye, head) == 1 then
+                result[#result + 1] = {
+                    x = x, y = y, name = actor.name, speaking = client.voice:playing(id), waving = actor.wave > 0,
+                }
+            end
+        end
+    end
+    return result
+end
+
+-- This is the complete data contract of the HUD, including future HTML renderers.
+return function(client)
+    local game, session, world = client.game, client.session, client.world
+    local me = client.actors.visible[session.id]
+    if not me then
+        return {status = session.status, retry = session.closed or false, address = client.config.host}
+    end
+    local door = world:nearDoor(me, game.reach)
+    local voice = game.voices[me.mode]
+    return {
+        name = me.name, location = game.location(world, me), count = session.count,
+        labels = nameplates(client, me), help = client.help, firstPerson = client.camera.first,
+        interact = door and (world.open[door.id] and "Tür schließen" or "Tür öffnen"),
+        voice = {
+            label = voice.name, distance = voice.range, active = client.voice.mic ~= nil,
+            muted = client.voice.muted, issue = client.voice.issue,
+        },
+    }
+end

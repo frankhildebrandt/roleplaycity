@@ -76,7 +76,7 @@ void Geometry::oval(Vector3 center, Vector3 radius, int sides, uint32_t rgb) {
     sides = std::clamp(sides, 4, 32);
     const int bands = sides / 2;
     auto point = [=](int ring, int i) {
-        const float u = 2 * PI * (i + (ring % 2) * 0.5f) / sides;
+        const float u = 2 * PI * i / sides;
         const float v = PI * (static_cast<float>(ring) / bands - 0.5f);
         return center + Vector3{radius.x * std::cos(v) * std::cos(u), radius.y * std::sin(v),
                                 radius.z * std::cos(v) * std::sin(u)};

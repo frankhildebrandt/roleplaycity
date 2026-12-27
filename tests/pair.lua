@@ -1,0 +1,131 @@
+local Client = require("engine.client")
+local Devices = require("tests.devices")
+local Pair = {}
+Pair.__index = Pair
+
+function Pair:stage(name)
+    print(("Client %d | %s | %d Opus frames"):format(self.slot, name, self.stats.received))
+    io.flush()
+    self.state, self.since, self.startFrames = name, clock.now(), self.stats.received
+    self.baseline = nil
+    self.capture = "build/pair-" .. self.slot .. "-" .. name .. ".png"
+end
+
+-- Allow packets in flight to drain, then require a continuous interval of silence.
+function Pair:silent(elapsed)
+    if elapsed < 0.28 then return false end
+    self.baseline = self.baseline or self.stats.received
+    assert(self.stats.received == self.baseline, "Unexpected audio during " .. self.state)
+    return elapsed > 0.83
+end
+
+function Pair:walk(me, other, elapsed, received)
+    local session, state = self.client.session, self.state
+    local x, z = 0, 0
+    local doorOpen = next(session.open) ~= nil
+    if state == "near" then
+        self.waved = self.waved or other.wave > 0
+        if self.slot == 2 and received >= 35 and self.waved then self:stage("leaving") end
+        if self.slot == 1 and other.x > 14 then self:stage("distant") end
+    elseif state == "leaving" then
+        if me.x < 15.6 then x = 1 else self:stage("distant") end
+    elseif state == "distant" then
+        if self:silent(elapsed) and (self.slot == 1 or elapsed > 1.25) then
+            self.distanceOK = true
+            self:stage("return")
+        end
+    elseif state == "return" then
+        if self.slot == 2 then
+            if me.x > 1.45 then x = -1 else self:stage("waiting") end
+        elseif other.x <= 1.5 and received >= 10 then
+            self:stage("approach")
+        end
+    elseif state == "approach" then
+        if me.x < -0.2 then x = 1
+        elseif me.z > 1.65 then z = -1
+        else
+            session:action("use")
+            self:stage("waiting")
+        end
+    elseif state == "waiting" and doorOpen then
+        self:stage("open")
+    elseif state == "open" then
+        if self.slot == 1 then
+            if me.z > -1.6 then z = -1
+            elseif received >= 14 and elapsed > 1 then
+                session:action("use")
+                self:stage("closing")
+            end
+        elseif not doorOpen and other.z < -1 then
+            self:stage("closed")
+        end
+    elseif state == "closing" and not doorOpen then
+        self:stage("closed")
+    elseif state == "closed" then
+        if self.doorOK or self:silent(elapsed) then
+            self.doorOK = true
+            if self.slot == 1 and elapsed > 1.35 then
+                session:action("use")
+                self:stage("opening")
+            elseif self.slot == 2 and doorOpen then
+                self:stage("resumed")
+            end
+        end
+    elseif state == "opening" and doorOpen then
+        self:stage("resumed")
+    elseif state == "resumed" and received >= 15 then
+        if self.slot == 1 then
+            session:action("wave")
+            self:stage("confirm")
+        elseif other.wave > 0 then
+            session:action("wave")
+            self:stage("complete")
+        end
+    elseif state == "confirm" and other.wave > 0 then
+        self:stage("complete")
+    end
+    session:move(x, z, false)
+end
+
+function Pair:run()
+    local session = self.client.session
+    local deadline = clock.now() + 240
+    local last = clock.now()
+    repeat
+        local now = clock.now()
+        self.client:poll(math.min(0.1, now - last))
+        last = now
+        assert(not session.closed, session.status)
+        if session.id then assert(self.slot == session.id, "Start slot 1 before slot 2") end
+        local me, other = session.players[self.slot], session.players[3 - self.slot]
+        if self.state == "complete" and now - self.since > 0.5 then break end
+        if me and other then
+            if not self.state then
+                self:stage("near")
+                session:action("wave")
+                deadline = now + 35
+            end
+            self:walk(me, other, now - self.since, self.stats.received - self.startFrames)
+            self.client.voice:capture(true, function(packet) session:voice(packet) end)
+            session.host:flush()
+        end
+        self.client:render(now, self.capture)
+        self.capture = nil
+        assert(now < deadline, "Pair timeout in " .. (self.state or "handshake"))
+    until window.closing()
+    self.client:close()
+    assert(self.distanceOK and self.doorOK and self.waved and self.state == "complete")
+    assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
+    assert(self.stats.opens == 1 and self.stats.closes == 1)
+    print(("PASS pair %d | sent %d | decoded %d | distance, doors, wave, resume OK")
+        :format(self.slot, self.stats.captured, self.stats.received))
+end
+
+return function(game, config)
+    assert(config.slot == 1 or config.slot == 2, "Pair needs --slot 1 or --slot 2")
+    config.hidden = true
+    local devices = Devices.new(53 * config.slot)
+    local client = Client.new(game, config, devices)
+    client:connect()
+    setmetatable({client = client, slot = config.slot, stats = devices.stats}, Pair):run()
+end

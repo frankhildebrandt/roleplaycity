@@ -1,6 +1,7 @@
 #include "color.hpp"
 #include "modules.hpp"
 
+#include <rlgl.h>
 #include <sol/sol.hpp>
 
 #include <algorithm>
@@ -34,6 +35,19 @@ public:
         DrawTextEx(font, text.c_str(), {x, y}, size, spacing, rpc::color(rgb));
     }
 
+    void sign(const std::string& text, float x, float y, float z, float size, float yaw,
+              uint32_t rgb, float tracking) const {
+        const float spacing = font.baseSize * tracking;
+        const float scale = size / font.baseSize;
+        const auto w = width(text, static_cast<float>(font.baseSize), spacing);
+        rlPushMatrix();
+        rlTranslatef(x, y, z);
+        rlRotatef(yaw * RAD2DEG, 0, 1, 0);
+        rlScalef(scale, -scale, scale);
+        draw(text, -w / 2, -font.baseSize / 2.0f, static_cast<float>(font.baseSize), rgb, spacing);
+        rlPopMatrix();
+    }
+
 private:
     Font font;
 };
@@ -42,7 +56,7 @@ private:
 void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
     overlay.new_usertype<Typeface>("Font", sol::constructors<Typeface(const std::string&)>(),
-        "draw", &Typeface::draw, "width", &Typeface::width);
+        "draw", &Typeface::draw, "width", &Typeface::width, "sign", &Typeface::sign);
     overlay.set_function("rect", [](float x, float y, float w, float h, float radius, uint32_t rgb) {
         const Rectangle rect{x, y, w, h};
         if (w <= 0 || h <= 0) return;
