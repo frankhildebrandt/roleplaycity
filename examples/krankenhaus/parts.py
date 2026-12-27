@@ -12,7 +12,7 @@ from prop_mesh import Mesh
 
 # Physical repeat widths and heights of the tileable finishes.
 TILES = {"klinker": (2.4, 1.2), "esche": (1.4, 1.4), "terrazzo": (2.4, 2.4),
-         "pflaster": (2.4, 2.4), "dielen": (2.4, 1.2)}
+         "pflaster": (2.4, 2.4), "dielen": (2.4, 1.2), "fliesen": (1.2, 1.2)}
 SWATCH = {key: ((i % 8 + .5) / 8, 1 - (i // 8 + .5) / 8) for i, key in enumerate(PAINT)}
 
 
