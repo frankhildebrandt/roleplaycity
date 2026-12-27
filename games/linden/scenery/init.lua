@@ -8,6 +8,7 @@ local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Doors = require("games.linden.placements.polizei.tueren")
+local SlidingDoors = require("games.linden.placements.schiebetueren")
 local Scenery = {
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.clocks"),
@@ -16,6 +17,7 @@ local Scenery = {
 
 function Scenery.update(world)
     if world.objects and world.objects.polizeiDoors then Doors.display(world) end
+    SlidingDoors.display(world)
 end
 
 -- Only level streets can use a single reflected camera. Hills use a rough sky reflection.

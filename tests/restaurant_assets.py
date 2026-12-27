@@ -37,7 +37,7 @@ class RestaurantAssets(unittest.TestCase):
 
     def test_imported_models(self):
         folders = list((ROOT / "assets/objects").glob("restaurant_*"))
-        self.assertEqual(len(folders), 52)
+        self.assertEqual(len(folders), 61)
         for folder in folders:
             with self.subTest(asset=folder.name):
                 source = Source((folder / "model.glb").read_bytes())

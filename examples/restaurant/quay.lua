@@ -1,7 +1,10 @@
 -- Local backdrop built from Lindenholm's own promenade furniture.
 local Props = require("games.linden.scenery.props")
 local facade = require("games.linden.scenery.facade")
-local Quay = {}
+local Quay = {
+    fixtures = require("games.linden.scenery.clocks"),
+    update = require("games.linden.placements.schiebetueren").display,
+}
 
 local function plaza(g)
     g:box(0, -0.105, 0, 48, 0.2, 48, 0xcac1ab)

@@ -45,3 +45,34 @@ def ausgabe(m):
         m.box(NAVY, (x, 0, 0.074), (0.044, 0.049, 0.148))
         if m.near:
             m.box(GOLD, (x, 0, 0.018), (0.098, 0.202, 0.036), 0.008)
+
+
+def office():
+    return legend("Büro")
+
+
+def washroom():
+    return legend("WC")
+
+
+def direction():
+    image = Image.new("RGB", (912, 208), INK)
+    d = ImageDraw.Draw(image)
+    for x, step, words in ((80, -1, "Büro"), (832, 1, "WC")):
+        d.line((x - step * 44, 104, x + step * 34, 104), fill=HONEY, width=14)
+        d.line([(x, 65), (x + step * 41, 104), (x, 143)], fill=HONEY, width=14, joint="curve")
+        text(d, (x - step * 190, 112), words, 104, CREAM, width=245)
+    clover(d, 456, 101, 35, MINT)
+    return image
+
+
+def bueroschild(m):
+    sign(m, office, 0)
+
+
+def wc_schild(m):
+    sign(m, washroom, 0)
+
+
+def wegweiser(m):
+    sign(m, direction, 0)

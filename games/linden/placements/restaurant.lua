@@ -1,4 +1,5 @@
 -- Kutter & Klee. The origin is the centre of the street entrance, facing +Z.
+local rooms = require("games.linden.placements.restaurant.raeume")
 local tableTop = 0.771
 
 local function furniture(objects)
@@ -8,6 +9,8 @@ local function furniture(objects)
     end
     register("restaurant_stuhl", {{z = 0.035}})
     register("restaurant_bank", {{x = -0.46, z = 0.0725}, {x = 0.46, z = 0.0725}})
+    register("polizei_drehstuhl", {{z = 0.0725}})
+    register("polizei_wc", {{z = 0.116}})
 end
 
 local function frame(site, item)
@@ -101,20 +104,24 @@ local function pass(site)
     for _, x in ipairs({-6.264, 6.264}) do sideboard(site, x) end
 end
 
+local function planter(site, x, z)
+    site:place("restaurant_kasten", {x = x, z = z})
+    site:row("restaurant_strandflieder", {x = x - 0.72, z = z, lift = 0.489,
+             count = 4, dx = 0.48, yaw = x * 35})
+end
+
 local function frontage(site)
     site:place("restaurant_schild", {z = 0.469, lift = 3.113})
     site:place("restaurant_wappen", {z = 0.314, lift = 4.288})
     site:place("restaurant_tafel", {x = 2.19, z = 1.68, yaw = -18})
+    site:place("restaurant_bild", {x = 7.48, z = -5.08, lift = 1.538, yaw = -90})
+    site:place("restaurant_markise", {x = -9.55, z = -0.432, lift = 2.543, scale = 0.57})
+    planter(site, -9.55, -0.103)
     for _, side in ipairs({-1, 1}) do
         site:place("restaurant_tuerfluegel", {x = side * 1.216, z = 0.846, yaw = -90})
         site:place("restaurant_laterne", {x = side * 1.924, z = 0.205, lift = 1.709})
         site:place("restaurant_markise", {x = side * 5.2, z = 0.316, lift = 2.349})
-        site:place("restaurant_bild", {x = side * 7.48, z = -5.08, lift = 1.538, yaw = -90 * side})
-        for _, x in ipairs({4.02, 6.38}) do
-            site:place("restaurant_kasten", {x = side * x, z = 0.58})
-            site:row("restaurant_strandflieder", {x = side * x - 0.72, z = 0.58, lift = 0.489,
-                     count = 4, dx = 0.48, yaw = x * 35})
-        end
+        for _, x in ipairs({4.02, 6.38}) do planter(site, side * x, 0.58) end
     end
 end
 
@@ -151,8 +158,8 @@ end
 
 local function lighting(site)
     local lamps = {}
-    local function pendant(x, z)
-        local item = site:place("restaurant_pendel", {x = x, z = z, lift = 2.61})
+    local function pendant(x, z, height, scale)
+        local item = site:place("restaurant_pendel", {x = x, z = z, lift = height or 2.61, scale = scale})
         lamps[#lamps + 1] = item
     end
     for _, side in ipairs({-1, 1}) do
@@ -161,9 +168,17 @@ local function lighting(site)
         pendant(side * 2.24, -5.14)
         pendant(side * 2.96, -11.64)
     end
-    return function(renderer)
-        for _, lamp in ipairs(lamps) do
-            renderer:light(lamp.x, lamp.y - 0.04, lamp.z, 4.28, 0xffc780, 0.69)
+    for _, z in ipairs({-2.29, -5.1, -7.91}) do pendant(-9.57, z, 2.3984, 0.64) end
+    return function(renderer, _, player)
+        if player then
+            for _, lamp in ipairs(lamps) do
+                lamp.distance = (lamp.x - player.x)^2 + (lamp.z - player.z)^2
+            end
+            table.sort(lamps, function(a, b) return a.distance < b.distance end)
+        end
+        for i = 1, 8 do
+            local lamp = lamps[i]
+            renderer:light(lamp.x, lamp.y - 0.04, lamp.z, 4.28 * lamp.scale, 0xffc780, 0.69)
         end
     end
 end
@@ -177,6 +192,7 @@ return function(objects, origin)
     frontage(site)
     reception(site)
     salon(site)
+    rooms(site)
     pass(site)
     kitchen(site)
     return lighting(site)

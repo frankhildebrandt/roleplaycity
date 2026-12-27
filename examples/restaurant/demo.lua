@@ -46,6 +46,7 @@ local function draw(now)
     scene:render(player, actors, camera, now)
     local verb = Game.interaction(world, player, actors)
     local hint = (verb == "sit" and "E   Hinsetzen") or (verb == "stand" and "E   Aufstehen")
+        or (verb == "open" and "E   Tür öffnen") or (verb == "close" and "E   Tür schließen")
     if not hint and player.z > 0 then hint = "WASD   Gehen       C   Kamera       Esc   Beenden" end
     if not hint then return end
     local width, height = window.size()

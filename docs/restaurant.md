@@ -1,8 +1,14 @@
 # Kutter & Klee · Küstenküche in Lindenholm
 
-52 Modelle bilden einen dreigiebeligen Speicher mit Empfang, sechs gedeckten Tischen und offener Küche. Die 337 Platzierungen teilen sich die Modelle. 14 Stühle und zwei Zweierbänke ergeben 18 Sitzplätze.
+Am **Alten Markt** steht der dreigiebelige Speicher mit Empfang, sechs gedeckten Tischen, Durchreiche und offener Küche. 14 Stühle und zwei Zweierbänke bieten 18 Gästen Platz. Im linken Seitenflügel kommen ein Bürostuhl und ein benutzbares WC hinzu. Die 406 Platzierungen teilen sich 61 eigene und 13 vorhandene Modelle.
 
-![Eingang am Kai mit Kutterwappen, Tageskarte und zwei offenen Türflügeln](restaurant/front.png)
+![Restaurant mit kleinem Bürofenster links, Tageskarte und offenen Türflügeln](restaurant/front.png)
+
+## Büro und Gäste-WC finden
+
+Vom Eingang nach links am Empfang vorbei, dann zwischen den beiden gepolsterten Bänken hindurch. Im Vorraum liegt **links das Büro und rechts das WC**. An der jeweiligen Tür öffnet und schließt **E** das Türblatt von beiden Seiten. Wer in der Öffnung steht, verhindert das Schließen. Zum Hinsetzen an den Drehstuhl oder vor das WC gehen und **E** drücken. Erneut **E** bringt dich an den freien Ausgangspunkt zurück.
+
+[Wegweiser](restaurant/zugang.png) · [Vorraum](restaurant/vorraum.png) · [Büro mit Tischplan](restaurant/buero.png) · [WC mit Waschtisch](restaurant/wc.png) · [Gebäudeschnitt](restaurant/schnitt.png)
 
 ## Lokal besuchen
 
@@ -12,15 +18,15 @@ Nach dem [Spielbuild](../README.md#aus-dem-quellcode-starten) im Projektordner s
 python3 examples/restaurant/demo.py build/roleplaycity
 ```
 
-Die [Demo](../examples/restaurant/demo.lua) beginnt am Kai. Mit **WASD** gehen, mit **Shift** laufen, mit gedrückter rechter Maustaste oder den Pfeiltasten umsehen und mit dem Mausrad zoomen. **C** wechselt die Kamera, **E** setzt dich hin oder lässt dich aufstehen, **G** winkt, **Esc** beendet den Besuch.
+Die [Demo](../examples/restaurant/demo.lua) beginnt am Kai. Mit **WASD** gehen, mit **Shift** laufen, mit gedrückter rechter Maustaste oder den Pfeiltasten umsehen und mit dem Mausrad zoomen. **C** wechselt die Kamera, **G** winkt, **Esc** beendet den Besuch.
 
-Der [Starter](../examples/restaurant/demo.py) legt eine temporäre Spielkopie unter `build/restaurant/` an. Er braucht weder Server noch Sprachgeräte. Bauplan, Katalogdatei und feste Inselorte bleiben unverändert.
+Der [Starter](../examples/restaurant/demo.py) legt eine temporäre Spielkopie unter `build/restaurant/` an. Er braucht weder Server noch Sprachgeräte. Bauplan und Inselorte bleiben unverändert.
 
-[Gastraum](restaurant/innen.png) · [Vier Gäste am Tisch](restaurant/gespraech.png) · [Küche](restaurant/kueche.png) · [Blick durch die Ausgabe](restaurant/service.png) · [Dachschnitt aus Blender](restaurant/schnitt.png)
+[Gastraum](restaurant/innen.png) · [Vier Gäste am Tisch](restaurant/gespraech.png) · [Küche](restaurant/kueche.png) · [Blick durch die Ausgabe](restaurant/service.png)
 
 ## In Lua einsetzen
 
-Die [Platzierungsfunktion](../games/linden/placements/restaurant.lua) erwartet den Objektbestand und die **Mitte der Eingangsschwelle**. Dieses Beispiel erzeugt zwei Kopien auf einer eigenen ebenen Fläche.
+Die [Platzierungsfunktion](../games/linden/placements/restaurant.lua) erwartet den Objektbestand und die **Mitte der Eingangsschwelle**. Dieses Beispiel erzeugt zwei Kopien mit unabhängigen Türen und Sitzplätzen auf einer eigenen ebenen Fläche.
 
 ```lua
 local Objects = require("engine.world.objects")
@@ -30,15 +36,15 @@ local licht = restaurant(objects, {x = 0, z = 0})
 restaurant(objects, {x = 73, z = -23, yaw = 37})
 ```
 
-Im eigenen Platzierungsmodul den vorhandenen Bestand `objects` verwenden. Bei 0° zeigt die Front nach +Z, bei 90° nach +X. Das Haus misst 15,60 × 13,80 m. Mit Dach, Markisen und Tafel reichen die Bauteile lokal von X −8,02 bis +8,02 m und Z −14,82 bis +1,91 m. **Ebenes Gelände wählen**, da jede Instanz ihre Höhe vom Boden abliest. Wege vor beiden Türen freihalten.
+Im eigenen Platzierungsmodul den vorhandenen Bestand `objects` verwenden. Bei 0° zeigt die Front nach +Z, bei 90° nach +X. Das Haupthaus misst 15,60 × 13,80 m, der Anbau 3,70 × 9,20 m. Mit Dach, Markisen und Tafel reichen die Bauteile lokal von X −11,82 bis +8,02 m und Z −14,82 bis +1,91 m. Ebenes Gelände wählen, da jede Instanz ihre Höhe vom Boden abliest.
 
-Zwischen den Türflügeln bleiben 2,29 m Kollisionsbreite, an der Anlieferung 2 m. Links und rechts der Durchreiche sind je 2,22 m frei, im Küchengang rund 1,97 m.
+Zwischen den Türflügeln bleiben 2,29 m Kollisionsbreite, an der Anlieferung 2 m. Links und rechts der Durchreiche sind je 2,22 m frei, im Küchengang rund 1,97 m. In den Vorraum führen 1,60 m, beide Innentüren haben je 1,22 × 2,42 m freie Kollisionsöffnung.
 
-Optional `licht(renderer)` in `scenery.lights` aufrufen. Die acht Pendelleuchten nutzen zusammen alle acht Lichtplätze des Renderers. Die Demo bindet sie bereits ein.
+Lindenholm und die Demo binden die [Schiebetüren](../games/linden/placements/schiebetueren.lua) bereits ein. In einer eigenen Szene in `scenery.update(world)` die Funktion `require("games.linden.placements.schiebetueren").display(world)` aufrufen. Das Kollisionsobjekt bleibt an der Schwelle, das sichtbare Blatt verschwindet beim Öffnen in der Wand. Der Server überträgt den Türzustand mit dem vorhandenen Spielprotokoll. In `scenery.lights` wählt `licht(renderer, cell, player)` die acht nächstgelegenen der elf Pendelleuchten.
 
 ### Einzelteile verwenden
 
-Die [ID-Liste mit Quellfunktionen](../examples/restaurant/recipes.py) führt zu jedem Modell. `restaurant_haus` enthält die leere Hülle. Die Bauansicht erkennt die Einzelmodelle nach **F5**. Für benutzbare Sitzmöbel einmal vor deren Platzierung `restaurant(objects)` ohne Position aufrufen.
+Die [ID-Liste mit Quellfunktionen](../examples/restaurant/recipes.py) führt zu den eigenen Modellen. Die Bauansicht erkennt sie nach **F5**. Für benutzbare Sitzmöbel einmal vor deren Platzierung `restaurant(objects)` ohne Position aufrufen.
 
 ```lua
 restaurant(objects)
@@ -51,11 +57,15 @@ ecke:place("restaurant_teller", {x = -0.46, z = 0.29, lift = 0.771})
 
 | Bauteil | Bezug zum Aufstellen |
 | --- | --- |
+| [Haupthaus](../examples/restaurant/shell.py) und [Seitenflügel](../examples/restaurant/wing.py) | `restaurant_haus` hat einen seitlichen Durchgang. `restaurant_seitenfluegel` schließt bei X −7,80 und Z −5,10 m an die Westwand an. |
+| [Trennwand und Türblatt](../examples/restaurant/joinery.py) | `restaurant_trennwand` und `restaurant_schiebetuer` haben denselben Ursprung in der Öffnung. Das Blatt fährt lokal 1,29 m nach links. Einzeln im Workshop platzierte Türblätter sind statisch. |
+| [Schilder](../examples/restaurant/signs.py) und [Bilder](../examples/restaurant/panorama.py) | `restaurant_wegweiser`, `restaurant_bueroschild` und `restaurant_wc_schild` hängen über den Durchgängen. `restaurant_panorama` zeigt nach einer Drehung um 180° den Hafen bei Nacht. |
+| [Büro](../examples/restaurant/office.py) und [Einrichtung beider Räume](../games/linden/placements/restaurant/raeume.lua) | `restaurant_dienstplan` an der Wand, `restaurant_notebook` auf 0,761 m. Schreibtisch, Drehstuhl, Ordner, Sanitärkeramik und weitere Ausstattung stammen aus der gemeinsamen Objektbibliothek. |
 | [Stühle, Bank und Tische](../examples/restaurant/furniture.py) | Ursprung am Boden, Sitzhöhe 0,47 m, Tischoberfläche 0,771 m. Sitzmöbel in Originalgröße lassen. |
 | [Gedeck](../examples/restaurant/tableware.py) | Unterseite auf Tischhöhe. Auf dem Tischset 0,0034 m und für die Serviette auf dem Teller weitere 0,011 m zugeben. |
 | [Empfang und Ausgabe](../examples/restaurant/service.py) | Empfang 1,091 m hoch. Die Durchreiche besteht aus drei 2 m breiten Modulen mit Aufsatz ab 1,08 m. |
 | [Küchenzeile](../examples/restaurant/appliances.py) | Achsabstand 1,20 m, Arbeitsfläche 0,92 m, Topfauflage 0,961 m. |
-| [Leuchten](../examples/restaurant/lights.py) | Unterkante der Pendelleuchte bei 2,61 m, Deckenanschluss bei 4,05 m. |
+| [Leuchten](../examples/restaurant/lights.py) | Deckenanschluss im Gastraum bei 4,05 m, im Seitenflügel bei 3,32 m mit Maßstab 0,64. |
 
 ## Prüfen und rendern
 
@@ -67,8 +77,8 @@ blender --background --factory-startup --python-exit-code 1 --python examples/re
 ```
 
 - Der [Assettest](../tests/restaurant_assets.py) prüft eingebettete RGB-PNGs, UVs, Flächenausrichtung, 16-Bit-Indizes, drei abnehmende Detailstufen und die Manifestzahlen.
-- Der [Spieltest](../tests/restaurant.lua) prüft beide Drehungen, 18 erreichbare Plätze, Belegung, Aufstehen, Sicht und Sprachreichweite, 60 Kollisionsboxen und zwei parallele Laufspuren durch Türen und Servicegänge. Ein weiterer Durchlauf verwendet eine eigene Inselkopie.
-- `--render` prüft alle 156 Modellstufen im versteckten Grafikfenster und schreibt Spielaufnahmen sowie `layout.tsv` nach `build/restaurant/screens/`. Der optionale [Blender-Schritt](../examples/restaurant/render.py) verwendet diese Positionen für `modell.png`, `schnitt.png` und `build/restaurant/restaurant.blend` mit geteilten Nahmodellen. Nur im Schnitt fehlen Dach, Front und Pendelleuchten.
+- Der [Spieltest](../tests/restaurant.lua) prüft 18 Gastplätze, Belegung, Aufstehen, Sicht, Sprachreichweite, 80 Kollisionsboxen und parallele Laufspuren. Die [Raumprobe](../tests/restaurant_raeume.lua) prüft beide neuen Sitzpunkte, freie Wege, Türbedienung und Sichtschutz in zwei Ausrichtungen sowie am Markt. Sie prüft auch den Weg neben der Außenbank und den übertragenen Türzustand.
+- `--render` läuft durch beide Räume, prüft alle 222 Modellstufen im versteckten Grafikfenster und schreibt Spielaufnahmen sowie `layout.tsv` nach `build/restaurant/screens/`. Der [Blender-Schritt](../examples/restaurant/render.py) verwendet diese Positionen für `modell.png`, `schnitt.png` und `build/restaurant/restaurant.blend` mit geteilten Nahmodellen. Der Schnitt öffnet die Front und entfernt Dächer, hohe Wandteile und hängende Ausstattung.
 
 ## Modelle neu erzeugen
 
@@ -76,11 +86,11 @@ Für den [Builder](../examples/restaurant/build.py) in einer Python-3.12-Umgebun
 
 ```sh
 python3 -m pip install greenware==0.1.7
-python3 examples/restaurant/build.py restaurant_stuhl --output build/restaurant/probe
+python3 examples/restaurant/build.py restaurant_seitenfluegel restaurant_schiebetuer --output build/restaurant/probe
 ```
 
-Ohne ID baut das Skript alle 52 Modelle. Es legt GLBs mit `LOD0_` bis `LOD2_` und `COL_`-Boxen unter `build/restaurant/work/` ab. Ohne `--output` schreibt der [Projektimporter](bauen.md#über-eine-glb-datei) die fertigen Dateien in `assets/objects/restaurant_*/model.glb` und `manifest.lua`.
+Ohne ID baut das Skript alle 61 eigenen Modelle. Es legt GLBs mit `LOD0_` bis `LOD2_` und `COL_`-Boxen unter `build/restaurant/work/` ab. Ohne `--output` schreibt der [Projektimporter](bauen.md#über-eine-glb-datei) die fertigen Dateien in `assets/objects/restaurant_*/model.glb` und `manifest.lua`.
 
 ## Grenzen
 
-Die Türen stehen fest offen. Die Fenster haben offene Rahmen mit Wandkollision, die Gläser deckende Farben. Kleinteile blockieren niemanden. Geräte, Klingel und Speisen sind Requisiten. Bestellablauf und eigene Raumakustik fehlen. Die Demo läuft für eine Person. Im regulären Spiel können weiterhin höchstens 16 Personen gleichzeitig teilnehmen.
+Die Außentüren stehen offen. Die Schiebetüren bieten Sichtschutz und lassen sich von beiden Seiten öffnen. Es gibt keine Verriegelung oder eigene Raumakustik. Der Sprachmodus bleibt beim Sitzen erhalten. Fenster und Spiegel verwenden vereinfachte Flächen. Notebook, Dienstplan, Wasserhahn und Küchengeräte sind Requisiten. Die Demo läuft für eine Person. Im regulären Spiel können weiterhin höchstens 16 Personen gleichzeitig teilnehmen.

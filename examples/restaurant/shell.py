@@ -35,18 +35,41 @@ def ceiling(m):
                     m.box(NUT, (x, y, 3.66), (0.56, 0.24, 0.15), 0.023)
 
 
-def sidewall(m, side):
-    x = 7.66 * side
-    m.solid("east" if side > 0 else "west", (x, 6.9, 2.04), (0.28, DEPTH, 4.08))
+def west(m):
+    """Keep the passage open at every detail level, including the low panelling."""
+    for name, lo, hi in (("lobby_front", 0, 4.3), ("lobby_back", 5.9, DEPTH)):
+        at, size = (-7.66, (lo + hi) / 2, 2.04), (0.28, hi - lo, 4.08)
+        m.solid(name, at, size)
+        m.box(CREAM, at, size)
+    m.box(CREAM, (-7.66, 5.1, 3.36), (0.28, 1.6, 1.44))
+    m.solid("lobby_header", (-7.66, 5.1, 3.36), (0.28, 1.6, 1.44))
+    if not m.near:
+        return
+    for lo, hi in ((0, 0.5), (9.7, DEPTH)):
+        m.panel(brick, (-7.805, (lo + hi) / 2, 2.04), hi - lo, 4.08, (0, 0, -90), (hi - lo, 4))
+    for y in (4.224, 5.976):
+        m.box(NAVY, (-7.66, y, 1.32), (0.466, 0.166, 2.64))
+        if m.fine:
+            m.box(GOLD, (-7.42, y, 1.32), (0.024, 0.023, 2.64))
+    m.box(NAVY, (-7.66, 5.1, 2.703), (0.476, 1.93, 0.142))
+    m.box(GOLD, (-7.66, 5.1, 2.786), (0.494, 1.99, 0.024))
+    m.panel(backsplash, (-7.514, 11.78, 1.86), 3.9, 3.68, (0, 0, 90), (3, 3))
+    panelling(m, -1, 0.03, 4.148)
+    panelling(m, -1, 6.052, 9.93)
+
+
+def east(m):
+    x = 7.66
+    m.solid("east", (x, 6.9, 2.04), (0.28, DEPTH, 4.08))
     if not m.near:
         m.box(RUST, (x, 6.9, 2.04), (0.28, DEPTH, 4.08))
         return
-    inner, outer = (0, 0, -90 * side), (0, 0, 90 * side)
+    inner, outer = (0, 0, -90), (0, 0, 90)
     for begin, end in ((0, 1.06), (4.24, 5.94), (8.58, DEPTH)):
         centre, span = (begin + end) / 2, end - begin
         m.box(CREAM, (x, centre, 2.04), (0.28, span, 4.08))
-        m.panel(brick, (7.805 * side, centre, 2.04), span, 4.08, outer, (span, 4))
-    m.panel(backsplash, (7.514 * side, 11.78, 1.86), 3.9, 3.68, inner, (3, 3))
+        m.panel(brick, (7.805, centre, 2.04), span, 4.08, outer, (span, 4))
+    m.panel(backsplash, (7.514, 11.78, 1.86), 3.9, 3.68, inner, (3, 3))
     for begin, end in ((1.06, 4.24), (5.94, 8.58)):
         centre, span = (begin + end) / 2, end - begin
         m.box(NAVY, (x, centre, 0.62), (0.28, span, 1.24))
@@ -57,17 +80,24 @@ def sidewall(m, side):
             y = centre + span * i / 4
             m.box(NAVY, (x, y, 2.35), (0.17, 0.086, 2.16))
             if m.fine:
-                m.box(CREAM, (x + 0.109 * side, y, 2.35), (0.057, 0.055, 2.16))
-    m.box(NAVY, (7.5 * side, 4.98, 0.58), (0.12, 9.88, 1.16))
-    for z, height, colour in ((0.09, 0.16, INK), (1.13, 0.065, GOLD), (1.19, 0.092, CEDAR)):
-        m.box(colour, (7.431 * side, 4.98, z), (0.15, 9.9, height))
+                m.box(CREAM, (x + 0.109, y, 2.35), (0.057, 0.055, 2.16))
+    panelling(m, 1, 0.03, 9.93)
     if m.fine:
-        for i in range(13):
-            y = 0.4 + i * 0.76
+        for y in (0.23, 4.47, 8.92, 13.45):
+            m.box(CREAM, (7.81, y, 1.98), (0.14, 0.23, 3.96))
+
+
+def panelling(m, side, lo, hi):
+    centre, span = (lo + hi) / 2, hi - lo
+    m.box(NAVY, (7.5 * side, centre, 0.58), (0.12, span, 1.16))
+    for z, height, colour in ((0.09, 0.16, INK), (1.13, 0.065, GOLD), (1.19, 0.092, CEDAR)):
+        m.box(colour, (7.431 * side, centre, z), (0.15, span, height))
+    if m.fine:
+        count = round(span / 0.76)
+        for i in range(count):
+            y = lo + (i + 0.5) * span / count
             m.box(INK, (7.43 * side, y, 0.61), (0.039, 0.655, 0.78))
             m.box(NAVY, (7.4 * side, y, 0.61), (0.04, 0.574, 0.695))
-        for y in (0.23, 4.47, 8.92, 13.45):
-            m.box(CREAM, (7.81 * side, y, 1.98), (0.14, 0.23, 3.96))
 
 
 def service(m):
@@ -153,8 +183,8 @@ def facade(m):
 def haus(m):
     floor(m)
     ceiling(m)
-    for side in (-1, 1):
-        sidewall(m, side)
+    east(m)
+    west(m)
     service(m)
     facade(m)
     roof(m)

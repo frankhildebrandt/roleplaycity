@@ -5,6 +5,7 @@ local World = require("engine.world")
 local Simulation = require("engine.simulation")
 local Objects = require("engine.world.objects")
 local restaurant = require("games.linden.placements.restaurant")
+local rooms = require("tests.restaurant_raeume")
 
 local function flat()
     return Objects.new(48, function() return 0 end)
@@ -13,25 +14,27 @@ end
 -- Only architectural parts, furniture and large appliances may stop a player.
 local function models(objects)
     local solid = {
-        haus = 10, stuhl = 1, bank = 1, empfang = 1, anrichte = 1, passmodul = 1, bruecke = 1,
+        haus = 12, stuhl = 1, bank = 1, empfang = 1, anrichte = 1, passmodul = 1, bruecke = 1,
         rundtisch = 1, tisch = 1, tafel = 1, tuerfluegel = 1, kasten = 1, herd = 1, spuelmaschine = 1,
         arbeitstisch = 1, spuele = 1, abzug = 1, kuehlschrank = 1, bord = 1, ofen = 1,
+        seitenfluegel = 4, trennwand = 3, schiebetuer = 1, polizei_drehstuhl = 1,
+        polizei_schreibtisch = 1, polizei_regal = 1, polizei_wc = 1, polizei_waschbecken = 1,
     }
     local count = 0
     for id, shape in pairs(objects.library) do
-        local name = assert(id:match("^restaurant_(.+)$"))
+        local name = id:gsub("^restaurant_", "")
         assert(#shape.colliders == (solid[name] or 0), id)
         assert(not shape.blocks and #shape.levels == 3, id)
         count = count + 1
     end
     local boxes = 0
     for _, item in ipairs(objects.all) do boxes = boxes + #item.shape.colliders end
-    assert(count == 52 and #objects.all == 337 and boxes == 60)
+    assert(count == 74 and #objects.all == 406 and boxes == 80)
 end
 
 local function environment(objects)
     return World.new({
-        size = objects.size, extent = 6, clearance = Game.layout.clearance,
+        size = objects.size, extent = 6, clearance = Game.layout.clearance, objects = objects,
         generate = function(cell)
             cell.seats, cell.shops = {}, {}
             objects:populate(cell)
@@ -216,7 +219,7 @@ restaurant(objects, {x = 73, z = -23, yaw = 37})
 assert(#objects.all == count * 2)
 for i = 1, count do
     local a, b = objects.all[i], objects.all[i + count]
-    assert(a.shape == b.shape and a.shape.id:match("^restaurant_"))
+    assert(a.shape == b.shape)
     local expected = rotated(a.x, a.z)
     close(expected.x, b.x)
     close(expected.z, b.z)
@@ -230,7 +233,9 @@ for _, point in ipairs({function(x, z) return {x = x, z = z} end, rotated}) do
     passing(world, point)
     openings(world, point)
     seating(world, point)
+    rooms.walk(world, point)
 end
+rooms.market()
 
 local single = flat()
 single:define("restaurant_stuhl", {})
@@ -239,8 +244,11 @@ assert(#single.all == 0)
 single:place("restaurant_stuhl", {x = 1})
 single:place("restaurant_bank", {x = -2})
 assert(#environment(single).grid:at(0, 0).seats == 3)
-local lights = 0
-lighting({light = function() lights = lights + 1 end})
-assert(lights == 8)
+local lights, office = 0, false
+lighting({light = function(_, x, _, z)
+    lights = lights + 1
+    if x == -9.57 and z == -2.29 then office = true end
+end}, nil, {x = -9, z = -2})
+assert(lights == 8 and office)
 island()
-print(("PASS restaurant · %d placements · 18 reachable seats per copy · island simulation"):format(count))
+print(("PASS restaurant · %d placements · 18 guests, office and WC · market and rotated copy"):format(count))
