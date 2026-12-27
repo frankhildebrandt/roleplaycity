@@ -24,11 +24,13 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 4 | [Autohaus](autohaus.md) | Osttor | 7 |
 | 5 | [Kuttermond](kneipe.md) | Westhafen | 11 |
 | 6 | [Motel Strandläufer](motel.md) | Seestraße am Oststrand | 14 |
-| 7 | [Stadtwache](polizei.md) | Östliche Altstadt | 15 |
+| 7 | [Stadtwache](polizei.md) | Östliche Altstadt | 42 |
 | 8 | [Landwache](polizei.md) | Mühlgrund | 5 |
 | 9 | [Hafenposten](polizei.md) | Südhafen | 3 |
 
-In der Stadtwache führt das Dienstzimmer zu drei Zellen. Geh mittig vor eine Gittertür und drücke **E**. Solange jemand im Durchgang steht, bleibt die Tür offen. Die drei Pritschen zählen zu den 15 Sitzplätzen.
+Die neun Ziele bieten zusammen **120 Sitzplätze**. Der Server unterstützt aktuell 16 Spieler. In der [Stadtwache](polizei.md#rundgang-durch-die-stadtwache) liegen 15 Plätze im Erdgeschoss, zehn auf der Personaletage und 17 in Besprechungsraum und Leitungsbüro. Die Treppe beginnt links vom Empfang.
+
+Im Erdgeschoss führt das Dienstzimmer zu drei Zellen. Geh mittig vor eine Gittertür und drücke **E**. Solange jemand im Durchgang steht, bleibt die Tür offen. Die drei Pritschen zählen zu den 15 Plätzen im Erdgeschoss.
 
 Die [Standorte](../games/linden/island/venues.lua) bestimmen Position, Drehung und Ankunft vor dem Eingang. Die [Platzierung](../games/linden/placements/venues.lua) baut daraus die Modellgruppen mit Licht, Sitzplätzen und Kollisionen auf. Der persönliche Bauplan bleibt separat. Die Vorführungen der einzelnen Bausätze verwenden eigene Standorte. B01 bis B08 bleiben im normalen Spiel frei.
 

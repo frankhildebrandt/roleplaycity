@@ -1,10 +1,10 @@
 -- Model origins are front thresholds in metres. Arrivals face the door from the pavement.
-local function venue(id, name, description, x, z, distance, yaw, door)
+local function venue(id, name, description, x, z, distance, yaw, door, pitch)
     local angle = math.rad(yaw or 0)
     local c, s = math.cos(angle), math.sin(angle)
     local offset = door or 0
     return {
-        id = id, name = name, description = description,
+        id = id, name = name, description = description, pitch = pitch,
         origin = {x = x, z = z, yaw = yaw or 0}, distance = distance,
         x = x + s * distance + c * offset, z = z + c * distance - s * offset, yaw = -angle,
     }
@@ -17,7 +17,7 @@ return {
     venue("autohaus", "Autohaus", "Schauraum am Osttor", 252, -4, 10.6),
     venue("kneipe", "Kuttermond", "Hafenkneipe am Westhafen", -3551, -711, 5.5),
     venue("motel", "Motel Strandläufer", "Seestraße am Oststrand", 3116, -2118, 10),
-    venue("stadt", "Stadtwache", "Polizei in der Altstadt Ost", 143, -54, 6.6),
+    venue("stadt", "Stadtwache", "Polizei in der Altstadt Ost", 143, -59, 11.6, 0, 0, -0.225),
     venue("land", "Landwache", "Polizei in Mühlgrund", 657, -1480, 8, 90, -1.45),
     venue("posten", "Hafenposten", "Polizei am Südhafen", 438, 3553, 8, -90, -1.55),
 }

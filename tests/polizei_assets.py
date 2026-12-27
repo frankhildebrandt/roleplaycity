@@ -20,8 +20,10 @@ from recipes import MODELS
 ASSETS = ROOT / "assets/objects"
 FURNITURE = {"stuhl", "drehstuhl", "wartebank", "regal", "schliessfach", "schreibtisch",
              "besprechungstisch", "schalter", "stele", "flagge", "topf",
-             "pritsche", "sanitaermodul", "sichtschutz", "zellentuer"}
-WALLS = {"stadtwache": 18, "landwache": 10, "miniposten": 8, "zellentrakt": 6, "zellenfront": 3}
+             "pritsche", "sanitaermodul", "sichtschutz", "zellentuer", "aussentuer", "seitendach", "treppe",
+             "umkleidebank", "waschbecken", "wc", "wc_tuer", "kuechenblock", "kuehlschrank", "waffenschrank"}
+WALLS = {"stadtwache": 22, "dienstetage": 26, "leitungsetage": 14,
+         "landwache": 10, "miniposten": 8, "zellentrakt": 8, "zellenfront": 3}
 
 
 class Stations(unittest.TestCase):

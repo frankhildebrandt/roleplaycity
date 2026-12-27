@@ -1,6 +1,7 @@
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Motion = require("games.linden.character.motion")
+local Levels = require("games.linden.levels")
 local prop = require("games.linden.devices.prop")
 local Avatar = {}
 Avatar.__index = Avatar
@@ -17,8 +18,9 @@ function Avatar:animate(player, time, actors, world)
         self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look))
         self.code = code
     end
-    self.motion:apply(player, time, actors, world)
-    self.motion.ground = world and world:height(self.motion.x, self.motion.z) or 0
+    local layer = world and Levels.view(world, player.state.floor)
+    self.motion:apply(player, time, actors, layer)
+    self.motion.ground = layer and layer:height(self.motion.x, self.motion.z) or 0
 end
 
 function Avatar:draw(renderer, player, time, distance)

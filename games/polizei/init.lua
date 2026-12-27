@@ -22,13 +22,13 @@ local square = objects:group(plot)
 square:row("polizei_pflaster", {x = -6, z = -2.91, count = 4, dx = 4})
 square:row("polizei_pflaster", {x = -2, z = 1.09, count = 2, dx = 4})
 square:place("kiefer", {x = -10.36, z = -4.25, scale = 0.79})
-square:place("kiefer", {x = 9.35, z = -5.38, scale = 0.74})
+square:place("kiefer", {x = 11.47, z = -5.38, scale = 0.74})
 for _, side in ipairs({-1, 1}) do
     square:place("bank", {x = 6.25 * side, z = -2.85, yaw = -90 * side})
     square:row("kiefer", {x = 11 * side, z = -11.8, count = 3, dz = -6.73})
     square:row("kiefer", {x = 25.85 * side, z = 1.1, count = 3, dz = -6.55, scale = 1.16})
 end
-square:row("kiefer", {x = -6, z = -32.5, dx = 6.38, count = 3, scale = 1.18})
+square:row("kiefer", {x = -6, z = -37.5, dx = 6.38, count = 3, scale = 1.18})
 
 local lanes = {-0.5, 0.5, -1.5, 1.5}
 

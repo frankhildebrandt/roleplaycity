@@ -34,7 +34,7 @@ local function read(camera, dt, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
     return (forward * s + right * c) / length, (-forward * c + right * s) / length,
-           input.down(key.shift), input.down(string.byte("V"))
+           input.down(key.shift), not camera.onBreak and input.down(string.byte("V"))
 end
 
 return read

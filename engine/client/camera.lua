@@ -13,7 +13,8 @@ end
 
 function Camera:place(world, player)
     local dx, dz = math.sin(self.yaw), -math.cos(self.yaw)
-    local ground = world:height(player.x, player.z)
+    local ground = player.ground or world:height(player.x, player.z)
+    self.ground = ground
     local target = {x = player.x, y = ground + math.max(1.3, self.height - 0.22), z = player.z}
     local distance = self.zoom * math.cos(self.pitch)
     local eye = {x = player.x - dx * distance, z = player.z - dz * distance,

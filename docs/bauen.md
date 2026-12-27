@@ -115,7 +115,9 @@ Blender bleibt der direkte Weg für Einzelstücke, freie Modellierung und die vi
 
 **Regenschutz.** Überdecke den Innenraum und gegebenenfalls das Vordach mit einem waagerechten Kollisionskörper. Beim [Seehaus](../examples/blender/seehaus.blend) beginnt `COL_Roof` 3,80 m über dem Boden. Die Oberkante liegt am First. Für Innenhöfe oder offene Dachabschnitte nimm mehrere Boxen und lass die Öffnung frei. Die [Regentropfen](wetter.md#darstellung-und-prüfung) enden auf der höchsten festen Fläche. Prüfe mit **F3** die Höhe und Abdeckung.
 
-Die Füße folgen dem Gelände. Ein Fußboden als große Kollisionsbox würde den Eingang versperren. Lege sichtbare Böden knapp über ebenem Terrain an. Treppen, Brücken über begehbarem Untergrund, mehrere Etagen, dynamische Körper und automatische Raumakustik erfordern zusätzliche Systeme. Besonders für Gebäude empfehlen sich die vorbereiteten [Bauflächen](insel.md).
+Die Füße folgen dem Gelände. Ein Fußboden als große Kollisionsbox würde den Eingang versperren. Lege sichtbare Böden knapp über ebenem Terrain an. Für Gebäude empfehlen sich die vorbereiteten [Bauflächen](insel.md).
+
+Bei der [Stadtwache](polizei.md) beschreibt [etagen.lua](../games/linden/placements/polizei/etagen.lua) zusätzlich die Höhe der Geschosse, den Treppenverlauf und je Geschoss einen eigenen Sitzplan. [levels.lua](../games/linden/levels.lua) führt die Spielfigur zwischen den Etagen. Ein importiertes Treppenmodell allein erzeugt noch keinen begehbaren Aufstieg. Für eigene mehrstöckige Gebäude muss der Weg im Lua-Bausatz festgelegt werden.
 
 | Objekt | LOD0 | LOD1 | LOD2 | Kollisionsboxen |
 | --- | ---: | ---: | ---: | ---: |

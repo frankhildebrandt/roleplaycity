@@ -1,4 +1,5 @@
 local Look = require("games.linden.character.look")
+local Levels = require("games.linden.levels")
 local Stature = require("games.linden.character.stature")
 local Expression = {}
 Expression.__index = Expression
@@ -27,7 +28,7 @@ local function focus(player, actors, world)
         local distance = dx * dx + dz * dz
         local speaking = (other.level or 0) > 0.01
         local score = distance * (speaking and 0.13 or 1)
-        if distance > 0 and distance < (speaking and 36 or 10) and score < best then
+        if distance > 0 and distance < (speaking and 36 or 10) and score < best and Levels.same(player, other) then
             local turn = (math.atan2(-dx, -dz) - player.yaw + pi) % (2 * pi) - pi
             local to = eyes(other, world)
             if math.abs(turn) < 1.15 and world:trace(from, to) == 1 then

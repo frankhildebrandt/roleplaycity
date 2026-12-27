@@ -28,7 +28,9 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 ## Die Insel erkunden und bebauen
 
-Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [neun begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder bedienst eine Zellentür.
+Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [neun begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder öffnest eine Tür.
+
+Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 
 Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Linde und den Silbersee mit Seehaus. Unter **Bauflächen** bleiben alle acht Grundstücke für eigene Projekte frei. Die Hauptstraße vom Nordkap zum Südhafen ist 12,96 km lang. Für künftige Fahrzeuge sind etwa 14 Minuten Fahrzeit geplant.
 
@@ -117,7 +119,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 6 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit Protokollversion 7 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank
@@ -139,12 +141,13 @@ ctest --test-dir build --output-on-failure
 ./build/roleplaycity check3d
 ./build/roleplaycity check3d devices
 ./build/roleplaycity check3d weather
+./build/roleplaycity check3d station
 ./build/roleplaycity check3d workshop
 ./build/roleplaycity check3d benchmark
 python3 -B -m unittest discover -s scripts/objects
 ```
 
-CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
+CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. `check3d station` prüft die Wache auf Lindenholm mit zwei Spielern und einer anschließenden Besprechung bei voller Serverbelegung. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
 
 Nach dem Café reisen beide Testspieler zum Tannenpass und gehen gemeinsam ins Seehaus. Dort tauschen sie Nummern aus, teilen einen Standort und telefonieren anschließend zwischen Nordkap und Silbersee. `check3d devices` bedient die Geräte per simulierten Eingaben, prüft den Mikrofonwechsel, die Anrufannahme und eine zusätzliche Lua-App. `check3d workshop` prüft Platzieren, Auswählen, Verschieben, Löschen, F5 und Speichern an einer temporären Datei. `check3d benchmark` misst fünf Szenen inklusive einer Ansammlung aus zehn Häusern und 500 Stühlen. Die Python-Tests überprüfen den GLB-Import ohne Blender.
 
@@ -154,4 +157,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände und in ausgewählten Erdgeschossen. Viele Gebäude sind bislang Kulissen. Fahrzeuge, begehbare Obergeschosse, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 16 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache. Viele Gebäude sind bislang Kulissen. Freie Etagenplanung beim Import, Fahrzeuge, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 16 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.

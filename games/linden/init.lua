@@ -1,6 +1,7 @@
 local Layout = require("games.linden.layout")
 local Island = require("games.linden.island")
 local Seats = require("games.linden.seats")
+local Levels = require("games.linden.levels")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 
@@ -32,9 +33,11 @@ function Game.step(world, player, move, dt)
     if player.state.sitting or not move or (move.x == 0 and move.z == 0) then return end
     local speed = move.run and 5.8 or 3.25
     local x, z = player.x, player.z
-    world:move(player, move.x * speed * dt, move.z * speed * dt, Game.radius)
+    local layer = Levels.view(world, player.state.floor)
+    layer:move(player, move.x * speed * dt, move.z * speed * dt, Game.radius)
     player.yaw = math.atan2(-move.x, -move.z)
     player.speed = math.sqrt((player.x - x)^2 + (player.z - z)^2) / dt
+    if player.speed > 0 then Levels.advance(world, player) end
 end
 
 local function faceNeighbor(world, player, players)
@@ -42,7 +45,7 @@ local function faceNeighbor(world, player, players)
     for _, other in pairs(players) do
         local dx, dz = other.x - player.x, other.z - player.z
         local d2 = dx * dx + dz * dz
-        if d2 > 0 and d2 < nearest then
+        if d2 > 0 and d2 < nearest and Levels.same(player, other) then
             local from = {x = player.x, y = world:height(player.x, player.z) + 1.6, z = player.z}
             local to = {x = other.x, y = world:height(other.x, other.z) + 1.6, z = other.z}
             if world:trace(from, to) == 1 then
@@ -55,9 +58,11 @@ end
 
 function Game.interaction(world, player, players)
     if player.state.sitting then return "stand" end
+    if (player.state.floor or 0) > 2 then return end
+    world = Levels.view(world, player.state.floor)
     local door = world:nearDoor(player, Game.reach)
     if door then return world.open[door.id] and "close" or "open", door end
-    local seat = Seats.nearest(world, player, players)
+    local seat = Seats.nearest(world, player, Levels.peers(player, players))
     if seat then return "sit", seat end
 end
 
@@ -76,14 +81,14 @@ function Game.action(world, player, players, action)
         elseif verb == "stand" then
             Seats.stand(player)
         else
-            return world:toggle(target, players, Game.radius)
+            return world:toggle(target, Levels.peers(player, players), Game.radius)
         end
         return true
     elseif action == "voice" and Game.voice then
         player.state.mode = player.state.mode % #Game.voice.modes + 1
         return true
     elseif action == "wave" then
-        if not player.state.sitting then faceNeighbor(world, player, players) end
+        if not player.state.sitting then faceNeighbor(Levels.view(world, player.state.floor), player, players) end
         player.state.wave = 2
         return true
     end
@@ -91,6 +96,9 @@ function Game.action(world, player, players, action)
 end
 
 function Game.location(world, player)
+    local floor = player.state and player.state.floor or 0
+    if floor > 2 then return "Stadtwache · Treppe" end
+    if floor > 0 then return "Stadtwache · " .. floor .. ". OG" end
     local room = Layout.room(world, player)
     if room then return room.title end
     local cell = world.grid:at(player.x, player.z)

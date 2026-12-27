@@ -7,6 +7,14 @@ local function point(site, x, z)
     return site.x + site.c*x + site.s*z, site.z - site.s*x + site.c*z
 end
 
+-- Follow a straight game-space path and require arrival without sliding around furniture.
+function Walk.to(world, site, player, x, z)
+    local u, v = point(site, x, z)
+    world:move(player, u - player.x, v - player.z, radius)
+    assert(math.abs(player.x-u) + math.abs(player.z-v) < .001,
+           ("Route blocked before %.2f / %.2f"):format(x, z))
+end
+
 function Walk.threshold(site, item, entrance)
     local dx, dz = item.x - site.x, item.z - site.z
     assert(math.abs(dx*site.c - dz*site.s - entrance) < 1e-5, item.shape.id .. " off centre")
@@ -26,7 +34,7 @@ function Walk.perimeter(world, site, plan)
         assert(world:blocked(a, b, 0.02), "Gap in " .. plan.shell)
     end
     for x = -plan.half, plan.half, .18 do
-        if math.abs(x - plan.door[1]) > plan.door[3]/2 then blocked(x, 0) end
+        if not plan.door or math.abs(x - plan.door[1]) > plan.door[3]/2 then blocked(x, 0) end
         if not plan.back or math.abs(x - plan.back[1]) > plan.back[3]/2 then blocked(x, -plan.depth) end
     end
     for z = .12, plan.depth, .18 do
@@ -75,8 +83,8 @@ function Walk.door(world, site, x, z, width, height)
 end
 
 -- Flood from the approach on a 16 cm grid. A valid edge is one full World:move step.
-function Walk.from(world, site, entrance, depth)
-    local x0, z0 = point(site, entrance, 2.5)
+function Walk.from(world, site, entrance, depth, upstairs)
+    local x0, z0 = point(site, entrance, upstairs and -.92 or 2.5)
     assert(not world:blocked(x0, z0, radius))
     local queue, tried = {{i = 0, j = 0, x = x0, z = z0}}, {[0] = true}
     local function enter(i, j, prev)
@@ -86,7 +94,8 @@ function Walk.from(world, site, entrance, depth)
         local x, z = x0 + i*step, z0 + j*step
         local dx, dz = x - site.x, z - site.z
         local u, v = dx*site.c - dz*site.s, dx*site.s + dz*site.c
-        if math.abs(u) > 8.3 or v < -(depth or 11.5) or v > 2.6 then return end
+        if upstairs and u < -4.32 and v < -1.65 and v > -5.93 then return end
+        if u < -8.3 or u > (depth and 10.4 or 8.3) or v < -(depth or 11.5) or v > 2.6 then return end
         local p = {i = i, j = j, x = prev.x, z = prev.z}
         world:move(p, x - prev.x, z - prev.z, radius)
         if math.abs(p.x-x) + math.abs(p.z-z) < 1e-6 then queue[#queue+1] = p end
@@ -108,10 +117,11 @@ function Walk.access(queue, item, offset)
     error(("No route to %s at %.2f / %.2f"):format(item.shape.id, x, z))
 end
 
-function Walk.seats(world, queue, expected, game)
+function Walk.seats(world, queue, expected, game, floor)
     game = game or Game
     local found, total = {}, 0
     local actor, guest = Game.spawn(1, "Nora"), Game.spawn(2, "Emil")
+    actor.state.floor, guest.state.floor = floor, floor
     local players = {actor, guest}
     for _, p in ipairs(queue) do
         actor.x, actor.z = p.x, p.z

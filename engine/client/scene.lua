@@ -99,7 +99,7 @@ function Scene:render(player, actors, camera, time, guides)
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
     end
     local x, z = math.floor(player.x * 2) / 2, math.floor(player.z * 2) / 2
-    renderer:beginShadow(x, z, sun[1], sun[2], sun[3], 46, self.world:height(x, z))
+    renderer:beginShadow(x, z, sun[1], sun[2], sun[3], 46, camera.ground or self.world:height(x, z))
     self:draw(player, actors, camera, time, true)
     renderer:endShadow()
 

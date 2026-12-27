@@ -1,5 +1,6 @@
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
+if arg[2] == "station" then return require("tests.polizei_pair") end
 local Game = require("games.linden")
 local Client = require("engine.client")
 local Templates = require("games.linden.editor.templates")

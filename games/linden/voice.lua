@@ -1,4 +1,5 @@
 local Layout = require("games.linden.layout")
+local Levels = require("games.linden.levels")
 local Voice = {}
 
 Voice.modes = {
@@ -18,6 +19,9 @@ end
 
 -- Sound between rooms travels through their entrances. A closed door isolates the room.
 function Voice.gain(world, speaker, listener)
+    if not Levels.same(speaker, listener) then return 0 end
+    if Levels.onBreak(world, speaker) or Levels.onBreak(world, listener) then return 0 end
+    world = Levels.view(world, speaker.state.floor)
     local limit = Voice.range(speaker)
     local path = distance(world, speaker, listener)
     if path >= limit then return 0 end

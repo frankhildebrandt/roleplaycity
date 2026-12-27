@@ -20,6 +20,7 @@ end
 -- Only level streets can use a single reflected camera. Hills use a rough sky reflection.
 function Scenery.reflection(world, player, climate)
     if not climate or climate.weather[4] <= 0.14 then return end
+    if player.state and (player.state.floor or 0) > 0 then return end
     local x, z = player.x, player.z
     local y = world:height(x, z)
     for _, step in ipairs({-12, 12}) do
@@ -82,7 +83,7 @@ end
 
 local function streetLights(renderer, cell, player, climate)
     local power = climate and climate.lamps or 0
-    if power == 0 then return end
+    if power == 0 or (player.state and (player.state.floor or 0) > 0) then return end
     local function lamp(x, z)
         if (x - player.x)^2 + (z - player.z)^2 < 16^2 then
             renderer:light(x, 3.94, z, 8.6, 0xffc882, 1.33 * power)

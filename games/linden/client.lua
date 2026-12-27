@@ -2,12 +2,31 @@ local Atlas = require("games.linden.island.atlas")
 
 local function arrive(camera, player)
     camera.yaw, camera.pitch = -player.yaw, 0.095
+    camera.approach = nil
     for _, stop in pairs(Atlas.targets) do
         if (stop.x - player.x)^2 + (stop.z - player.z)^2 < 9 then
             camera.pitch = stop.pitch or (stop.origin and -0.035) or camera.pitch
+            if stop.origin and stop.pitch and stop.distance > 2 then
+                camera.approach = {x = player.x, z = player.z, distance = stop.distance - 2,
+                                   tilt = stop.pitch, pitch = stop.pitch, yaw = camera.yaw}
+            end
             break
         end
     end
+end
+
+-- Ease down from the roofline as the player walks. Manual camera input takes priority.
+local function approach(camera, motion)
+    local path = camera.approach
+    if path.pitch ~= camera.pitch or path.yaw ~= camera.yaw then
+        camera.approach = nil
+        return
+    end
+    local walked = math.sqrt((motion.x - path.x)^2 + (motion.z - path.z)^2)
+    local t = math.min(1, walked / path.distance)
+    path.pitch = path.tilt + (0.095 - path.tilt) * t*t*(3 - 2*t)
+    camera.pitch = path.pitch
+    if t >= 1 then camera.approach = nil end
 end
 
 -- Move with the seated avatar. Apply the turn incrementally so mouse input stays responsive.
@@ -15,6 +34,8 @@ local function viewpoint(camera, player, avatar)
     local motion = avatar.motion
     if camera.lastX and (camera.lastX - player.x)^2 + (camera.lastZ - player.z)^2 > 12^2 then
         arrive(camera, player)
+    elseif camera.approach then
+        approach(camera, motion)
     end
     camera.lastX, camera.lastZ = player.x, player.z
     if player.state.sitting then
