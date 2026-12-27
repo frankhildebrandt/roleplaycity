@@ -1,0 +1,93 @@
+local Client = require("engine.client")
+local Camera = require("engine.client.camera")
+local Voice = require("engine.voice")
+local Options = require("games.linden.settings.options")
+local Settings = require("games.linden.settings")
+local controls = require("games.linden.controls")
+local originalInput, originalWindow, originalStorage = input, window, storage
+local event, changes, stored, failed = {}, {}, {}
+window = {
+    focused = function() return not event.blur end, limit = function() end,
+    size = function() return 560, 420 end,
+}
+storage = {
+    read = function(k) return stored[k] end,
+    write = function(k, v) if failed then return false end stored[k] = v return true end,
+}
+input = {
+    capture = function(locked) changes[#changes+1] = locked end,
+    pressed = function(k) return k == event.press end,
+    down = function(k) return event.key == k end,
+    position = function() return 0, 0 end, clicked = function() return false end,
+    delta = function() return event.dx or 0, 0 end,
+    wheel = function() return 0 end, mouse = function() return false end,
+}
+local device = require("tests.devices").new(32)
+local config = {name = "Local"}
+local me = {id = 1}
+local session = {id = 1, players = {me}, host = {flush = function() end}, move = function() end}
+function session:voice(packet)
+    assert(opus.valid(packet))
+    self.sent = true
+end
+local style = {controls = controls, pushToTalk = function() return input.down(string.byte("V")) end}
+local client = setmetatable({
+    voice = Voice.new(device), camera = Camera.new(), style = style, session = session,
+    game = {voice = true}, settings = Settings.new(config, {}), scene = {
+        configure = function(self, values) self.applied = values end,
+    },
+}, Client)
+client.dispatch = function(key) client:action(key) end
+local settings, camera, voice = client.settings, client.camera, client.voice
+settings:apply(client)
+local function step(press, extra)
+    event = extra or {}
+    event.press = type(press) == "string" and string.byte(press) or press
+    client:control(1/60)
+end
+assert(not voice.threshold and not camera.locked and not voice.mic)
+step("O")
+step(key.right)
+assert(settings.active and client.scene.applied.range == 3)
+step(key.escape)
+assert(not settings.active and client.scene.applied.range == 2 and not client.quit)
+step(key.f3)
+step(key.tab)
+step(key.tab)
+step(key.right)
+step(key.tab)
+step(key.right)
+assert(settings.page == 4 and settings.draft.voice == 2)
+assert(not voice.threshold and not voice.mic and not camera.captured)
+failed = true
+step(key.enter)
+assert(settings.active and settings.failure and not voice.mic)
+failed = false
+step(key.enter)
+assert(not settings.active and camera.captured and voice.threshold and not voice.mic)
+step(nil, {dx = 300})
+assert(camera.yaw == 0 and voice.mic)
+step(nil, {dx = 20})
+assert(camera.yaw > 0.02 and #changes == 1 and session.sent)
+step(nil, {blur = true})
+assert(not camera.captured and not voice.mic)
+step()
+assert(camera.captured and voice.mic)
+step("B")
+assert(client.silenced and not voice.mic)
+step("B")
+assert(not client.silenced and voice.mic)
+step(key.escape)
+assert(not camera.captured and not camera.locked and not client.quit)
+step("L")
+assert(camera.captured)
+step("O")
+assert(not voice.mic and not camera.captured)
+assert(Settings.new(config, {}).values.voice == 2)
+assert(Options.read(stored[settings.key] .. "1").voice == 1 and Options.read("bad").capture == 1)
+step(key.escape)
+step("L")
+step(key.escape)
+assert(client.quit and not voice.mic)
+voice:close()
+input, window, storage = originalInput, originalWindow, originalStorage

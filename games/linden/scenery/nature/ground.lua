@@ -1,18 +1,12 @@
-local Ground = {}
-local granite = {0x858784, 0x777b79, 0x928e84, 0x777970}
-local shrubs = {0x60824a, 0x809749, 0x547b4b, 0x799456}
-local blades = {grass = 0x9cae55, forest = 0x648443, sand = 0xb5b165, field = 0xd4b85e, rock = 0x878d54}
-
-function Ground.boulder(g, x, y, z, rock, detail)
-    local w, h, d = rock.w, rock.h, rock.d
-    local color = granite[rock.variant % #granite + 1]
-    local sides = detail == 0 and 7 or detail == 1 and 6 or 5
-    g:oval(x, y + h * 0.26, z, w * 0.57, h * 0.74, d * 0.61, sides, color)
-    if detail > 0 then return end
-    local a = rock.variant
-    g:oval(x + w * 0.32 * math.cos(a), y + h * 0.13, z + d * 0.33 * math.sin(a),
-           w * 0.33, h * 0.42, d * 0.38, 6, 0x787970)
-end
+local Foliage = require("games.linden.scenery.nature.foliage")
+local Plants = require("games.linden.scenery.nature.plants")
+local Stone = require("games.linden.scenery.nature.stone")
+local Ground = {boulder = Stone.boulder}
+local shrubs = {
+    {0x12374b2c, 0x124b6735, 0x12668543, 0x128ca64f},
+    {0x12435934, 0x12597a3e, 0x127d964b, 0x129cb45d},
+    {0x12334732, 0x1242653d, 0x12567e4b, 0x1274a361},
+}
 
 function Ground.bale(g, x, y, z, bale, detail)
     local a = bale.variant % 2 * math.pi / 2 + (bale.variant % 11 - 5) * 0.065 - 0.17
@@ -37,12 +31,21 @@ function Ground.hedge(x, z)
 end
 
 local function bush(g, x, y, z, radius, detail, variant)
-    local color = shrubs[math.floor(variant * #shrubs) + 1]
-    g:oval(x, y + radius * 0.34, z, radius, radius * 0.75, radius * 1.11, detail == 0 and 6 or 5, color)
-    if detail > 0 then return end
-    local a = variant * 41
-    g:oval(x + radius * 0.48 * math.cos(a), y + radius * 0.53, z + radius * 0.5 * math.sin(a),
-           radius * 0.62, radius * 0.66, radius * 0.59, 6, 0x90a757)
+    local colors = shrubs[math.floor(variant * #shrubs) + 1]
+    local h = radius * (0.68 + 0.17 * math.sin(variant * 29))
+    if detail > 0 then
+        g:oval(x, y + h * 0.67, z, radius, h, radius, 6, colors[3])
+    else
+        Foliage.cluster(g, x, y + h * 0.67, z, radius * 0.94, h, variant * 41, colors, 3, 4)
+        if variant > 0.72 then
+            for i = 1, 9 do
+                local a = variant * 61 + i * 2.4
+                local r = radius * (0.51 + 0.15 * math.sin(a * 5))
+                local by = y + h * (0.63 + math.sqrt(1 - (r / (radius * 0.8))^2))
+                g:oval(x + r * math.cos(a), by, z + r * math.sin(a), 0.098, 0.076, 0.091, 5, 0xe7dcb0)
+            end
+        end
+    end
 end
 
 local function hedge(g, cell, detail, random)
@@ -60,37 +63,32 @@ local function hedge(g, cell, detail, random)
     end
 end
 
-local function grass(g, x, y, z, color, size)
-    for i = 1, 7 do
-        local a = i * 2.4 + size * 6
-        local u, v = math.cos(a), math.sin(a)
-        local bx, bz = x + u * i * 0.028, z + v * i * 0.028
-        local h = (0.25 + 0.24 * size) * (1 - i * 0.056)
-        g:triangle(bx - v * 0.075, y - 0.17, bz + u * 0.075, bx + u * 0.21, y + h, bz + v * 0.21,
-                   bx + v * 0.075, y - 0.17, bz - u * 0.075, color)
-    end
-end
-
 -- Ground cover is generated only when a nearby client mesh is requested.
 function Ground.scatter(g, cell, detail, random)
     hedge(g, cell, detail, random)
     local terrain, clear = cell.nature.terrain, cell.nature.clear
-    for i = 1, detail == 0 and 52 or 12 do
+    local height = detail == 0 and terrain.sampler and terrain.sampler() or terrain.height
+    if detail == 0 then
+        for _, plant in ipairs(cell.nature) do
+            if plant.kind == "boulder" then Stone.fragments(g, cell, plant, height) end
+        end
+    end
+    local _, centre = terrain.sample(cell.x, cell.z)
+    local open = centre == "grass" or centre == "field"
+    local count = detail > 0 and 12 or open and 96 or 52
+    for i = 1, count do
         local x, z = cell.x + random() * 46 - 23, cell.z + random() * 46 - 23
         local v = random()
         local _, biome = terrain.sample(x, z)
-        local color = blades[biome]
         local scrub = i <= 12 and (biome == "forest" or biome == "grass" or (biome == "sand" and v < 0.25))
-        if color and (scrub or detail == 0) and clear(x, z, 1.2) then
-            local y = terrain.height(x, z)
+        if Plants.supports(biome) and (scrub or detail == 0) and clear(x, z, 1.2) then
             local dx, dz = x - cell.x, z - cell.z
             if scrub then
-                bush(g, dx, y, dz, 0.46 + 0.58 * v, detail, v)
-            elseif biome == "rock" or (biome == "sand" and v < 0.58) then
-                local r = 0.1 + v * 0.38
-                g:oval(dx, y, dz, r, r * 0.68, r * 0.74, 6, 0xa39f92)
+                bush(g, dx, height(x, z), dz, 0.46 + 0.58 * v, detail, v)
+            elseif (biome == "rock" and v < 0.84) or (biome == "sand" and v < 0.58) then
+                Stone.scree(g, cell, x, z, v, height)
             else
-                grass(g, dx, y, dz, color, v)
+                Plants.patch(g, dx, height(x, z), dz, biome, v)
             end
         end
     end

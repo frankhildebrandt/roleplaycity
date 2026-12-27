@@ -11,7 +11,8 @@ return function(client)
         profileError = client.editor and client.editor.failure,
         location = client.hud.device and game.location(client.world, me), yaw = client.camera.yaw,
         mode = game.voice and game.voice.modes[me.state.mode],
-        muted = voice.muted, issue = voice.issue, active = voice.mic ~= nil,
+        muted = voice.muted, issue = voice.issue, active = voice:transmitting(),
+        automatic = voice.threshold ~= nil, silenced = client.silenced or client.microphoneOff or false,
         listening = voice:playing(0), talking = voice:level(nil), receiving = voice:level(0),
     }
 end

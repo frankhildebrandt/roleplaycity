@@ -6,7 +6,12 @@ local Layout = require("games.linden.editor.layout")
 local Panel = require("games.linden.editor.panel")
 local Preview = require("games.linden.editor.preview")
 local Templates = require("games.linden.editor.templates")
-local Editor = {control = require("games.linden.editor.input")}
+local Ownership = require("games.linden.character.ownership")
+local venue = require("games.linden.character.venues")
+local Account = require("games.linden.editor.account")
+local Sheet = require("games.linden.editor.sheet")
+local edit = require("games.linden.editor.input")
+local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm}
 Editor.__index = Editor
 
 -- Hex keeps case-sensitive player names distinct on case-insensitive file systems.
@@ -15,11 +20,14 @@ local function profileKey(name, version)
 end
 
 function Editor.new(config, fonts)
-    local key = profileKey(config.name, 2)
+    local key = profileKey(config.name, 3)
     local code
     if not config.hidden then
         code = storage.read(key)
-        if not Look.valid(code) then code = Look.upgrade(storage.read(profileKey(config.name, 1))) end
+        if not Look.valid(code) then
+            code = Look.upgrade(storage.read(profileKey(config.name, 2)))
+                or Look.upgrade(storage.read(profileKey(config.name, 1)))
+        end
     end
     return setmetatable({
         fonts = fonts, name = config.name, key = key, persist = not config.hidden,
@@ -27,23 +35,62 @@ function Editor.new(config, fonts)
     }, Editor)
 end
 
-function Editor:open(player)
-    self.draft = Look.decode(self.desired or player.state.look)
+function Editor:open(player, sheet)
+    local profile = self.profile
+    self:prepare(profile and profile.code or self.desired or player.state.look)
+    if not profile then return end
+    self.mode, self.site = venue(player)
+    if sheet or not self.mode then
+        self.mode = "sheet"
+        self.sheet = Sheet.new(self)
+    elseif self.mode == "shop" then
+        self:select(5)
+    else
+        self:select(4)
+    end
+end
+
+function Editor:prepare(code)
+    self:finish()
+    self.draft = Look.decode(code)
     self.active, self.keyboard, self.page, self.row = true, false, 1, 1
-    self.template, self.section = 1, 1
+    self.template, self.section, self.sectionByPage = 1, 1, {}
+    self.custom, self.drag = nil, nil
     self.preview, self.history = Preview.new(), History.new()
 end
 
-function Editor:select(index)
-    self.page, self.row, self.drag = index, 1, nil
-    self.preview.zoom = (index == 2 or index == 5) and 0 or 1
-    if index == 3 then self:focus(self.section) end
+function Editor:select(index, section)
+    if self.mode == "shop" and index ~= 5 or self.mode == "salon" and index == 5 then return end
+    self.page = index
+    self:focus(section or self.sectionByPage[index] or 1)
 end
 
 function Editor:focus(section)
+    self.sectionByPage[self.page] = section
     self.section, self.row, self.drag = section, 1, nil
-    self.preview.player.yaw = section == 3 and 1.05 or 0
-    self.preview.zoom = 1
+    self.preview.view = self.page == 4 and "hair" or nil
+    if self.page == 5 then return self:choose(1) end
+    self.preview.zoom = self.page == 2 and 0 or 1
+    self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
+end
+
+-- Keep a manually chosen angle while comparing items on the same body part.
+function Editor:choose(row)
+    self.row = row
+    if self.page ~= 5 then return end
+    local rows = Catalog.rows(self.page, self.section)
+    local view = rows[row].view or rows.view
+    if view ~= self.preview.view then self.preview:frame(view, self.draft) end
+end
+
+-- Salon templates and random rolls may not add or remove any garment.
+function Editor:replace(look)
+    if self.mode == "salon" then
+        for _, key in ipairs(Look.fields) do
+            if Ownership.slot(key) then look[key] = self.draft[key] end
+        end
+    end
+    self.draft = look
 end
 
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
@@ -52,20 +99,18 @@ function Editor:set(field, value)
     self.history:record(self)
     if field == "template" then
         if self.template == 1 then self.custom = self.draft end
-        self.draft = value == 1 and self.custom or Look.decode(Templates.codes[value])
+        self:replace(value == 1 and self.custom or Look.decode(Templates.codes[value]))
         self.template = value
     else
         self.template, self.custom, self.draft[field] = 1, nil, value
     end
-    if field == "glasses" then self.preview.zoom = 1 end
-    if field == "outfit" or field == "pants" then self.preview.zoom = 0 end
 end
 
 function Editor:randomize()
     self.history:record(self)
     self.template, self.custom = 1, nil
     if self.page == 1 then
-        self.draft = Identity.generate(math.random)
+        self:replace(Identity.generate(math.random))
         return
     end
     local choices = Identity.generate(math.random, self.draft)
@@ -73,12 +118,31 @@ function Editor:randomize()
     if self.page == 5 then self.preview.zoom = 0 end
 end
 
+function Editor:control(dt)
+    if self.pending or not window.focused() then self.drag = nil return end
+    if self.form then return self.form:control() end
+    if self.sheet then return self.sheet:control() end
+    edit(self, dt)
+end
+
 function Editor:cancel()
+    if self.registration then
+        self.form, self.registration = self.registration, nil
+        self.error, self.drag = nil, nil
+        return
+    end
+    self:finish()
+end
+
+function Editor:finish()
+    self.sheet, self.form, self.registration = nil, nil, nil
+    self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil
     self.active, self.draft, self.drag = false, nil, nil
     self.preview, self.custom, self.history = nil, nil, nil
 end
 
 function Editor:save()
+    if self.profile then return Account.submit(self) end
     self.desired, self.nextSend = Look.encode(self.draft), 0
     local saved = not self.persist or storage.write(self.key, self.desired)
     self.failure = not saved and clock.now() or nil
@@ -88,22 +152,31 @@ end
 -- Retry after the server's short action cooldown until its snapshot confirms this selection.
 function Editor:sync(session)
     if session.closed then
-        if self.active then self:cancel() end
+        if self.active then self:finish() end
+        self.profile = nil
         return
     end
     local me = session.players[session.id]
+    if session.managed then return Account.sync(self, session, me) end
     if not me or not self.desired or me.state.look == self.desired then return end
     local now = clock.now()
     if now < self.nextSend then return end
-    session:action("look:" .. self.desired)
+    session:action("ch:" .. self.desired)
     self.nextSend = now + 0.35
 end
 
 function Editor:render(renderer, time)
-    local layout = Layout.new(self.page, self.section)
+    local special = self.form or self.sheet
+    local layout = special and special:layout() or Layout.new(self.page, self.section)
     window.begin()
     self.preview:draw(renderer, self.draft, layout, time)
-    Panel.draw(self, layout)
+    if special then special:draw(layout) else Panel.draw(self, layout) end
+    if self.pending or self.error then
+        local ui = require("games.linden.ui.panel")
+        local note = self.pending and "Wird gespeichert …" or self.error
+        overlay.rect(8, 8, layout.stage-16, 36, 8, 0xee11232a)
+        ui.label(self.fonts.bold, note, layout.stage/2, 26, 15, 0xffc399, layout.stage-32, "center")
+    end
 end
 
 return Editor

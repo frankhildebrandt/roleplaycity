@@ -37,6 +37,7 @@ func main() {
 	}
 	guard, err := access.New(access.Config{
 		BaseURL: os.Getenv("RPC_ORIGIN"), ClientID: os.Getenv("RPC_DISCORD_APP"), GuildID: os.Getenv("RPC_DISCORD_GUILD"),
+		ResetRoleID: os.Getenv("RPC_DISCORD_RESET_ROLE"),
 		IdentityKey: data, GameAddress: "127.0.0.1:27180", AdmissionsDir: "/run/roleplaycity-sessions",
 	})
 	if err != nil {

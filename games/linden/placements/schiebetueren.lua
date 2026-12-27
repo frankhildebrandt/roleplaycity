@@ -1,5 +1,7 @@
 -- Leave the first block of three IDs per cell for shops and the next block for stations.
 local extent = require("games.linden.island.atlas").extent
+local Leaf = require("games.linden.doors.leaf")
+local Motion = require("games.linden.doors.motion")
 local first = 2 * (3 * (2 * extent + 1)^2)
 local Doors = {}
 
@@ -16,20 +18,12 @@ function Doors.place(site, model, offset, travel)
     local doors = objects.slidingDoors
     local leaf = site:place(model, offset)
     local box = objects:door(leaf, first + #doors + 1, reachable)
-    box.travel = travel
+    Leaf.slider(box, travel)
     doors[#doors + 1] = box
 end
 
--- Keep collision at the threshold. Only the visible leaf retracts into the wall.
 function Doors.display(world)
-    local doors = world.objects and world.objects.slidingDoors
-    if not doors then return end
-    for _, box in ipairs(doors) do
-        local leaf = box.object
-        local dx = world.open[box.id] and box.travel or 0
-        leaf.x, leaf.z = box.x + leaf.c*dx, box.z - leaf.s*dx
-        leaf.cx, leaf.cz = leaf.x, leaf.z
-    end
+    if world.objects then Motion.preview(world, world.objects.slidingDoors) end
 end
 
 return Doors

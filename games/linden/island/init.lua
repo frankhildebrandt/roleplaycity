@@ -1,8 +1,10 @@
 local Atlas = require("games.linden.island.atlas")
+local Corners = require("games.linden.island.corners")
 local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
 local Buckets = require("engine.world.buckets")
 local buildings = require("games.linden.island.buildings")
+local Lookout = require("games.linden.island.lookout")
 local Nature = require("games.linden.scenery.nature")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
@@ -51,6 +53,7 @@ local function touches(site, x, z, pad)
 end
 
 local function clear(x, z, radius)
+    if not Corners.clear(x, z, radius) then return false end
     if (x < -3598 and x > -3702 and z > -763 and z < -674)
        or (x > 345 and x < 500 and z > 3550 and z < 3685)
        or (x > 3250 and x < 3290 and z > -2140 and z < -2045) then return false end
@@ -96,7 +99,7 @@ function Island.populate(cell, objects)
     end
     for _, site in ipairs(sites:at(x, z) or {}) do
         if site.kind and touches(site, x, z, 24) then
-            cell.solids[#cell.solids + 1] = site
+            if site.kind ~= "lookout" then cell.solids[#cell.solids + 1] = site end
             local dx, dz = site.x - x, site.z - z
             if dx >= -24 and dx < 24 and dz >= -24 and dz < 24 then
                 cell.buildings[#cell.buildings + 1] = setmetatable({x = dx, z = dz}, {__index = site})
@@ -105,6 +108,8 @@ function Island.populate(cell, objects)
             cell.plots[#cell.plots + 1] = site
         end
     end
+    Lookout.populate(cell)
+    Corners.populate(cell)
     Nature.populate(cell, Terrain, function(px, pz, radius)
         return objects:clear(px, pz, radius + 1.6) and clear(px, pz, radius)
     end)
@@ -112,23 +117,14 @@ function Island.populate(cell, objects)
     Coast.populate(cell)
 end
 
--- The first pair can walk straight through the entrance, even at rotated sites.
-local columns = {-0.38, 0.38, -1.14, 1.14}
-local function arrival(target, index)
-    if target.origin then
-        local x, z = columns[index % 4 + 1], columns[math.floor(index / 4) + 1]
-        local c, s = math.cos(target.yaw), math.sin(target.yaw)
-        return target.x + c*x - s*z, target.z + s*x + c*z
-    end
-    return target.x + (index % 4 - 1.5) * 0.95, target.z + (math.floor(index / 4) - 1.5) * 0.95
-end
+local arrival = require("games.linden.island.arrival")
 
 -- Travel is a prototype convenience. The client can name a listed destination only.
-function Island.travel(world, player, id, radius)
+function Island.travel(world, player, id, radius, players)
     local target = Atlas.targets[id]
     if not target or player.state.sitting then return false end
-    local x, z = arrival(target, player.id - 1)
-    if world:blocked(x, z, radius) then return false end
+    local x, z = arrival(world, target, player, players, radius)
+    if not x then return false end
     player.x, player.z, player.yaw = x, z, -target.yaw
     player.state.floor = 0
     player.move, player.speed = nil, 0

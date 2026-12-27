@@ -1,5 +1,6 @@
 local Simulation = require("engine.simulation")
 local Protocol = require("engine.protocol")
+local Snapshots = require("engine.snapshots")
 local Admissions = require("engine.admissions")
 local Server = {}
 Server.__index = Server
@@ -7,7 +8,7 @@ Server.__index = Server
 function Server.new(game, config)
     local admissions = Admissions.new(config.host)
     local host = net.listen(config.host, config.port, game.capacity)
-    local sim = Simulation.new(game)
+    local sim = Simulation.new(game, config.profiles)
     if game.environment then sim.environment = game.environment.new() end
     if game.service then
         sim.service = game.service.new(sim, function(id, message)
@@ -16,7 +17,24 @@ function Server.new(game, config)
     end
     return setmetatable({
         host = host, sim = sim, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
+        characters = config.characters and game.characters,
     }, Server)
+end
+
+function Server:profile(id, status)
+    local text = self.characters.packet(self.sim.players[id], status)
+    self.host:send(id, Protocol.events, true, text)
+end
+
+-- Only trusted gateway records may grant an account operation.
+function Server:character(id, data)
+    local player = self.sim.players[id]
+    if self.admissions then
+        local name, reset = self.admissions:name(self.host, id)
+        if name ~= player.name then return end
+        player.resetGranted = reset
+    end
+    self:profile(id, self.characters.request(self.sim, player, data))
 end
 
 function Server:receive(id, channel, data)
@@ -32,7 +50,17 @@ function Server:receive(id, channel, data)
         end
         if name and sim:join(id, name) then
             self.pending[id] = nil
-            self.host:send(id, Protocol.events, true, "welcome " .. id)
+            sim.players[id].snapshots = Snapshots.new()
+            self.host:send(id, Protocol.events, true, "welcome " .. id .. (self.characters and " managed" or ""))
+            if self.characters then
+                local joined = sim.players[id]
+                self.characters.join(joined)
+                if self.admissions then
+                    local identity, grant = self.admissions:name(self.host, id)
+                    joined.resetGranted = identity == name and grant
+                end
+                self:profile(id, "ready")
+            end
             if sim.environment then
                 self.host:send(id, Protocol.events, true, "env " .. sim.environment:packet())
             end
@@ -42,14 +70,21 @@ function Server:receive(id, channel, data)
         end
     elseif channel == Protocol.movement then
         local move = Protocol.readMove(data)
-        if move then sim:input(player, move) end
+        if not move then player.snapshots:ack(data)
+        elseif not player.managed or player.created then sim:input(player, move) end
     elseif channel == Protocol.events then
+        if self.characters and #data <= 112 and (data:sub(1, 3) == "ch:" or data:sub(1, 6) == "start "
+                or data:sub(1, 6) == "reset ") then
+            return self:character(id, data)
+        end
+        if player.managed and not player.created then return end
         if sim.service and #data <= 420 and data:sub(1, 4) == "app " then
             sim.service:receive(player, data:sub(5))
         elseif #data <= 32 then
             sim:action(player, data)
         end
     elseif channel == Protocol.voice then
+        if player.managed and not player.created then return end
         local packet, line = Protocol.readAudio(data)
         if not packet then return end
         sim:voice(player, packet, function(listener, frame)
@@ -100,8 +135,11 @@ function Server:update()
                 self.pending[id] = nil
             end
         end
+        local rows = Protocol.rows(self.sim)
         for id, player in pairs(self.sim.players) do
-            self.host:send(id, Protocol.movement, false, Protocol.snapshot(self.sim, player))
+            player.snapshots:encode(self.sim, player, rows, function(data)
+                self.host:send(id, Protocol.movement, false, data)
+            end)
         end
     end
     self.host:flush()
@@ -113,6 +151,7 @@ function Server:serve(running)
         self:poll(wait)
         self:update()
     end
+    assert(self.sim:flush(), "Could not save all character profiles during shutdown")
 end
 
 return Server

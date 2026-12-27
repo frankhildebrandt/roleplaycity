@@ -2,13 +2,16 @@ local Props = require("games.linden.scenery.props")
 local interior = require("games.linden.scenery.interior")
 local cream, frame, trim = 0xffedcd, 0x273c3e, 0xe9c999
 local colors = {0x9a5245, 0x176058, 0x365374}
+local opening = 12.8 - 2 * 0.24
 
+-- Share the exact edge between stripes and stop at the neighbouring storefront.
 local function awning(g, x, accent)
+    local stripe = 5.4 / 11
     for i = 1, 11 do
-        local px = x - 2.85 + (i - 0.5) * 5.7 / 11
+        local px = x + (i - 6) * stripe
         local color = i % 2 == 0 and cream or accent
-        g:box(px, 2.998, 0.995, 0.524, 0.066, 1.77, color, 0, 0.243)
-        g:box(px, 2.671, 1.84, 0.523, 0.24, 0.07, color)
+        g:box(px, 2.998, 0.995, stripe, 0.066, 1.77, color, 0, 0.243)
+        g:box(px, 2.671, 1.84, stripe, 0.24, 0.07, color)
     end
     for _, sign in ipairs({-1, 1}) do
         local dx = x + sign * 2.61
@@ -16,20 +19,21 @@ local function awning(g, x, accent)
     end
 end
 
-local function display(g, x, accent, detail)
-    g:box(x, 0.285, 0, 5.4, 0.57, 0.34, accent)
-    g:box(x, 0.6, 0, 5.42, 0.1, 0.44, trim)
-    g:box(x, 2.38, 0, 5.42, 0.11, 0.26, accent)
+local function display(g, x, accent)
+    local post, width = 2.49, 0.39
+    local span = 2 * post - width
+    g:box(x, 0.275, 0, span, 0.55, 0.34, accent)
+    g:box(x, 0.6, 0, span, 0.1, 0.44, trim)
+    g:box(x, 2.38, 0, span, 0.11, 0.26, accent)
     for i = -1, 1 do g:box(x + i * 1.26, 1.87, 0, 0.083, 2.51, 0.18, accent) end
     for _, side in ipairs({-1, 1}) do
-        g:box(x + side * 2.49, 1.66, 0, 0.39, 3.32, 0.46, accent)
-        g:box(x + side * 2.49, 0.27, 0, 0.56, 0.54, 0.59, frame)
-        if detail == 0 then
-            g:box(x + side * 2.49, 1.67, 0.241, 0.23, 1.88, 0.037, 0x284540)
-            g:box(x + side * 2.49, 2.92, 0, 0.57, 0.21, 0.6, cream)
-        end
+        local px = x + side * post
+        g:box(px, 1.66, 0, width, 3.32, 0.46, accent)
+        g:box(px, 0.27, 0, 0.56, 0.54, 0.59, frame)
+        g:box(px, 1.67, 0.241, 0.23, 1.88, 0.037, 0x284540)
+        g:box(px, 2.92, 0, 0.57, 0.21, 0.6, cream)
     end
-    if detail == 0 then awning(g, x, accent) end
+    awning(g, x, accent)
 end
 
 local function board(g)
@@ -55,22 +59,22 @@ end
 return function(g, shop, detail)
     local x, accent = shop.x, colors[shop.index]
     g:box(x, 2, -11, 12.8, 4.12, 0.28, 0xd2ae89)
-    g:box(x, 3.55, 0, 12.8, 1.14, 0.42, accent)
+    g:box(x, 3.52, 0, opening, 1.08, 0.42, accent)
     g:box(x, 3.63, 0.26, 6.72, 0.89, 0.15, frame)
     g:box(x, 4.04, 0.36, 6.7, 0.046, 0.07, trim)
     g:box(x, 3.21, 0.36, 6.7, 0.046, 0.07, trim)
     for _, side in ipairs({-1, 1}) do
-        g:box(x + side * 6.28, 2.02, -5.5, 0.24, 4.06, 11.2, 0xe7c39a)
+        g:box(x + side * 6.28, 2.025, -5.38, 0.24, 4.07, 10.96, 0xe7c39a)
         if detail == 0 then
-            display(g, x + side * 3.7, accent, detail)
+            display(g, x + side * 3.7, accent)
             Props.plant(g, x + side * 5.75, 0, 0.55, 1.06)
             g:box(x + side * 0.976, 1.5, 0, 0.118, 3, 0.34, frame)
-            g:box(x + side * 0.976, 1.5, 0.175, 0.029, 3, 0.03, trim)
+            g:box(x + side * 0.976, 1.49, 0.175, 0.029, 2.98, 0.03, trim)
         end
     end
     if detail > 0 then
-        g:box(x, 1.5, 0, 12.7, 3.09, 0.23, 0x45646b)
-        g:box(x, 0.35, 0.1, 12.7, 0.62, 0.23, accent)
+        g:box(x, 1.65, 0, opening, 1.98, 0.23, 0x45646b)
+        g:box(x, 0.3, 0.1, opening, 0.72, 0.23, accent)
         g:box(x, 2.82, 0.52, 12.65, 0.36, 1.91, accent)
         return
     end

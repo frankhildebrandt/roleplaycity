@@ -1,4 +1,5 @@
 local Protocol = require("engine.protocol")
+local Snapshots = require("engine.snapshots")
 local Session = {}
 Session.__index = Session
 
@@ -18,9 +19,20 @@ end
 
 function Session:receive(channel, data, onVoice)
     if channel == Protocol.events then
-        local id = tonumber(data:match("^welcome (%d+)$"))
+        local managed = data:match("^welcome (%d+) managed$")
+        local id = tonumber(managed or data:match("^welcome (%d+)$"))
         if id and id > 0 and id <= self.game.capacity then
+            self.managed = managed ~= nil
             self.id, self.status = id, "Verbunden"
+        elseif self.managed and self.game.characters and data:sub(1, 8) == "profile " then
+            local profile = self.game.characters.parse(data)
+            if not profile then return self:close("Ungültiges Charakterprofil") end
+            self.profile = profile
+            if profile.status == "reset" and self.inbox then
+                local number = self.inbox.number
+                self.inbox = self.game.inbox.new()
+                self.inbox.number = number
+            end
         elseif data == "rejected" then
             self:close("Spielpaket oder Version passt nicht")
         elseif self.id and self.game.environment and data:sub(1, 4) == "env " then
@@ -29,9 +41,10 @@ function Session:receive(channel, data, onVoice)
         elseif self.id and self.inbox and data:sub(1, 4) == "app " then
             self.inbox:receive(data:sub(5), self.environment)
         end
-    elseif channel == Protocol.movement then
-        local snap = Protocol.readSnapshot(data, self.game)
-        if not snap or snap.tick <= self.tick or not snap.players[self.id] then return end
+    elseif channel == Protocol.movement and self.id then
+        self.snapshots = self.snapshots or Snapshots.new()
+        local snap = self.snapshots:decode(data, self.game, self.id, self.tick)
+        if not snap then return end
         self.players, self.open = snap.players, snap.open
         self.tick, self.count = snap.tick, snap.count
         self.deadline = clock.now() + 5
@@ -48,6 +61,7 @@ end
 
 function Session:poll(onVoice)
     if self.closed then return end
+    local previous = self.tick
     for _ = 1, 256 do
         local event, _, channel, data = self.host:poll(0)
         if event == "" then break end
@@ -58,6 +72,9 @@ function Session:poll(onVoice)
         elseif event == "data" then
             self:receive(channel, data, onVoice)
         end
+    end
+    if self.id and self.tick > previous then
+        self.host:send(1, Protocol.movement, false, "A " .. self.tick)
     end
     if not self.closed and clock.now() > self.deadline then self:close("Server nicht erreichbar") end
 end

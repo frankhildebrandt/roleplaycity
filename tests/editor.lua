@@ -1,6 +1,9 @@
 local Game = require("games.linden")
 local Client = require("engine.client")
 local Look = require("games.linden.character.look")
+local Clothing = require("games.linden.character.clothing")
+local Cosmetics = require("games.linden.character.cosmetics")
+local Catalog = require("games.linden.editor.catalog")
 local Editor = require("games.linden.editor")
 local Layout = require("games.linden.editor.layout")
 local Voice = require("engine.voice")
@@ -18,7 +21,7 @@ window.size = function() return width, height end
 window.focused = function() return focus end
 local event = {}
 input = {
-    down = function(key) return event.key == key or key == 86 or key == 87 end,
+    down = function(k) return event.key == k or (event.shift and k == key.shift) or k == 86 or k == 87 end,
     pressed = function(key) return event.key == key end,
     mouse = function() return event.drag end,
     clicked = function(button) return button == 0 and event.click or button == 1 and event.right end,
@@ -31,15 +34,28 @@ function session:action(action) sent[#sent + 1] = action end
 function session:move(x, z, run) assert(x == 0 and z == 0 and not run) end
 local config = {name = me.name}
 local oldKey = "linden-v1-4672616e6b"
+local secondKey, thirdKey = "linden-v2-4672616e6b", "linden-v3-4672616e6b"
 stored[oldKey] = "1113121165566222"
+stored[secondKey], stored[thirdKey] = "damaged", "damaged"
 local previous = Editor.new(config, {})
-assert(previous.desired == Look.upgrade(stored[oldKey]) and previous.key ~= oldKey)
+assert(previous.desired == Look.upgrade(stored[oldKey]) and previous.key == thirdKey)
 previous:open(me)
 assert(previous.draft.body == 1 and previous.draft.hair == 1 and previous.draft.height == 5)
 assert(previous.draft.eyeSize == 3 and previous.draft.brows == 1 and previous.draft.pants == 1)
 previous:set("jaw", 7)
 previous:save()
+stored[secondKey] = "76DJm65qVVXVjOOceHF2"
 assert(Editor.new(config, {}).desired == previous.desired and stored[oldKey] == "1113121165566222")
+stored[thirdKey] = "damaged"
+previous = Editor.new(config, {})
+assert(previous.desired == Look.upgrade(stored[secondKey]))
+previous:open(me)
+assert(previous.draft.trousers == previous.draft.outfit and previous.draft.ringR5 == 1)
+previous:set("ringR5", 4)
+previous:save()
+assert(stored[thirdKey] == previous.desired and Look.decode(stored[thirdKey]).ringR5 == 4)
+assert(stored[secondKey] == "76DJm65qVVXVjOOceHF2" and stored[oldKey] == "1113121165566222")
+stored[secondKey] = nil
 stored[oldKey], stored[previous.key] = "1113121165566229", nil
 assert(not Editor.new(config, {}).desired)
 stored[oldKey] = nil
@@ -60,6 +76,159 @@ local function click(area, ratio)
     step({x = area.x + area.w * (ratio or 0.5), y = area.cy, click = true})
 end
 
+local function swatch(row, index)
+    step({x = row.x + row.radius + 3 + row.gap * (index - 1), y = row.cy, click = true})
+end
+
+local function checkRows(layout)
+    local last = layout.sections[#layout.sections]
+    local bottom = last.y + last.h
+    for _, row in ipairs(layout.rows) do
+        assert(row.top >= bottom and row.y + row.h <= layout.footer, row.id)
+        assert(row.y - row.top > layout.fontSize and row.h > layout.fontSize, row.id)
+        bottom = row.y + row.h
+    end
+end
+
+local function makeup(face)
+    assert(#face.sections == 6 and face.sections[6].label == "Make-up")
+    click(face.sections[6])
+    assert(editor.section == 6 and editor.preview.player.yaw == 0)
+    local layout = Layout.new(3, 6)
+    checkRows(layout)
+    for i, field in ipairs({"lipstick", "eyeshadow", "blush", "eyeliner", "lashes"}) do
+        local row = layout.rows[i]
+        assert(row.id == field and (row.names or row.options) == Cosmetics.labels[field])
+        editor:set(field, 1)
+        if row.kind == "swatches" then swatch(row, row.count) else click(row, 0.1) end
+        assert(editor.draft[field] == Look.limits[field])
+    end
+    local before = Look.encode(editor.draft)
+    press(string.byte("F"))
+    local visible = Look.decode(editor.preview:selection(editor.draft, true))
+    for field in pairs(Cosmetics.labels) do assert(visible[field] == Look.limits[field], field) end
+    assert(editor.preview.clear and Look.encode(editor.draft) == before)
+    press(string.byte("F"))
+    press(string.byte("R"))
+    assert(editor.draft.lashes == 1)
+    step({x = layout.rows[1].cx, y = layout.rows[1].cy, right = true})
+    assert(editor.draft.lipstick == 1)
+    press(string.byte("E"))
+    assert(editor.section == 1)
+end
+
+-- Exercise both ends of every picker and verify that no other slot changed.
+local function wardrobe()
+    local style, seen = Layout.new(5), {}
+    local originalDraft = Look.encode(editor.draft)
+    assert(#style.sections == 7 and #style.angles == 0)
+    for section, area in ipairs(style.sections) do
+        click(area)
+        local layout = Layout.new(5, section)
+        assert(editor.section == section and editor.row == 1 and #layout.rows <= 5)
+        checkRows(layout)
+        for i, row in ipairs(layout.rows) do
+            assert(not seen[row.id] and row.count == Look.limits[row.id])
+            seen[row.id] = true
+            local value = editor.draft[row.id]
+            if row.kind == "swatches" then
+                assert(row.id == "dye" or row.id == "pants")
+                swatch(row, row.count)
+                assert(editor.draft[row.id] == row.count)
+                swatch(row, 1)
+                assert(editor.draft[row.id] == 1)
+                swatch(row, value)
+            else
+                assert(row.kind == "stepper" and row.options == Clothing.labels[row.id])
+                for n = 1, row.count do
+                    if n == 1 then click(row, 0.90) else press(key.right) end
+                    assert(editor.row == i and editor.draft[row.id] == (value + n - 1) % row.count + 1)
+                end
+            end
+            assert(Look.encode(editor.draft) == originalDraft, row.id)
+        end
+    end
+    for field in pairs(Clothing.labels) do assert(seen[field], field) end
+    assert(seen.dye and seen.pants)
+    assert(#editor.history.past == 40)
+    press(string.byte("E"))
+    assert(editor.section == 1 and editor.preview.zoom == 0)
+    press(string.byte("Q"))
+    assert(editor.section == 7 and editor.preview.zoom == 1)
+    press(key.up)
+    assert(editor.row == 5)
+    step({key = string.byte("A"), wheel = -1})
+    local yaw, zoom = editor.preview.player.yaw, editor.preview.zoom
+    press(key.right)
+    local right = Look.encode(editor.draft)
+    assert(editor.draft.ringR5 == Look.decode(originalDraft).ringR5 % 4 + 1)
+    press(string.byte("Q"))
+    assert(editor.section == 6 and math.sin(editor.preview.player.yaw) < 0)
+    press(key.right)
+    local both = Look.encode(editor.draft)
+    assert(editor.draft.ringL1 == Look.decode(originalDraft).ringL1 % 4 + 1)
+    click(style.tabs[3])
+    assert(editor.section == 2 and not editor.preview.view)
+    click(style.tabs[5])
+    assert(editor.section == 6)
+    click(style.undo)
+    assert(Look.encode(editor.draft) == right)
+    press(string.byte("Z"))
+    assert(editor.section == 7 and editor.row == 5 and math.sin(editor.preview.player.yaw) > 0)
+    assert(editor.preview.player.yaw == yaw and editor.preview.zoom == zoom)
+    assert(Look.encode(editor.draft) == originalDraft)
+    press(string.byte("Y"))
+    click(style.redo)
+    assert(Look.encode(editor.draft) == both and editor.section == 6 and editor.row == 1)
+    press(string.byte("F"))
+    assert(not editor.preview.clear)
+    local saved = Look.decode(both)
+    click(style.random)
+    assert(editor.preview.zoom == 0 and editor.section == 6)
+    for field, value in pairs(saved) do
+        if not seen[field] then assert(editor.draft[field] == value, field) end
+    end
+    local rolled = Look.encode(editor.draft)
+    assert(rolled ~= both)
+    local thumb = Layout.new(5, 6).rows[1]
+    step({x = thumb.cx, y = thumb.top + 2, click = true})
+    assert(editor.preview.zoom == 1 and Look.encode(editor.draft) == rolled)
+    click(style.undo)
+    assert(Look.encode(editor.draft) == both)
+end
+
+-- Labels focus the camera without editing. Hidden layers must return in the full-length view.
+local function closeups()
+    press(string.byte("K"))
+    step({key = key.tab, shift = true})
+    assert(editor.page == 5)
+    editor.draft = Look.neutral()
+    editor.draft.jacket, editor.draft.gloves = 3, 2
+    local before = Look.encode(editor.draft)
+    local function inspect(section, i)
+        local layout = Layout.new(5, section)
+        click(layout.sections[section])
+        local row = layout.rows[i]
+        step({x = row.cx, y = row.top + 2, click = true})
+        local preview = editor.preview
+        assert(preview.zoom == 1 and editor.row == i and #editor.history.past == 0)
+        local near = Look.decode(preview:selection(editor.draft, false))
+        assert(preview.notice and Look.encode(editor.draft) == before)
+        press(key.space)
+        assert(preview:selection(editor.draft, false) == before and not preview.notice)
+        return near
+    end
+    assert(inspect(1, 1).jacket == 1)
+    assert(inspect(2, 3).trousers == Look.limits.trousers)
+    assert(inspect(3, 4).hair == 9)
+    local feet = inspect(4, 2)
+    assert(feet.shoes == Look.limits.shoes and feet.trousers == Look.limits.trousers)
+    assert(inspect(6, 2).gloves == 1 and inspect(7, 4).gloves == 1)
+    click(Layout.new(5).cancel)
+    assert(not editor.active and not next(stored) and #sent == 0 and me.state.look == original)
+end
+
+closeups()
 for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     width, height = unpack(bounds)
     press(string.byte("K"))
@@ -76,8 +245,7 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     click(layout.rows[2], 0.75)
     click(layout.rows[3], 0.85)
     assert(editor.draft.body == 2 and editor.draft.profile == 3 and me.state.look == original)
-    local colors = layout.rows[5]
-    step({x = colors.x + colors.radius + 3 + colors.gap * 5, y = colors.cy, click = true})
+    swatch(layout.rows[5], 6)
     assert(editor.draft.skin == 6)
     click(layout.tabs[2])
     click(Layout.new(2).rows[1], 0.99)
@@ -85,6 +253,7 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     click(layout.tabs[3])
     local face = Layout.new(3)
     assert(editor.page == 3 and face.rows[5].y + face.rows[5].h <= face.footer)
+    makeup(face)
     local prior = Look.encode(editor.draft)
     click(face.rows[1], 0.01)
     assert(editor.draft.shape == 1)
@@ -106,10 +275,14 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(editor.section == 2)
     click(face.angles[2])
     assert(editor.preview.player.yaw == math.pi * 0.5)
+    editor:set("hat", 2)
+    editor:set("mask", 3)
+    editor:set("earL", 4)
     local before = Look.encode(editor.draft)
     click(face.angles[3])
     local visible = Look.decode(editor.preview:selection(editor.draft, true))
     assert(visible.glasses == 1 and visible.hair == 9 and visible.beard == 1)
+    assert(visible.hat == 1 and visible.mask == 1 and visible.earL == 1)
     assert(editor.preview:selection(editor.draft, false) == before and Look.encode(editor.draft) == before)
     press(string.byte("F"))
     assert(not editor.preview.clear)
@@ -122,9 +295,10 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     click(face.redo)
     assert(Look.encode(editor.draft) == rolled)
     for _, field in ipairs({"profile", "skin", "age", "body", "height", "build", "fitness", "hair",
-                           "beard", "beardColor", "color", "outfit", "pants", "dye", "glasses"}) do
+                           "beard", "beardColor", "color"}) do
         assert(editor.draft[field] == saved[field], field)
     end
+    Catalog.each(5, function(field) assert(editor.draft[field] == saved[field], field) end)
     step({x = 30, y = 100, click = true})
     local yaw = editor.preview.player.yaw
     step({dx = 90, drag = true, wheel = -4})
@@ -147,11 +321,14 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(editor.draft.beard == 3)
     click(style.tabs[5])
     assert(editor.page == 5 and editor.preview.zoom == 0)
+    wardrobe()
     local outfit = Layout.new(5)
     editor:set("glasses", 2)
     editor:set("outfit", 1)
-    click(outfit.rows[4], 0.8)
+    click(outfit.sections[3])
+    click(Layout.new(5, 3).rows[2], 0.8)
     assert(editor.draft.glasses == 3 and editor.preview.zoom == 1)
+    click(outfit.sections[1])
     click(outfit.rows[1], 0.8)
     assert(editor.draft.outfit == 2 and editor.preview.zoom == 0)
     press(key.space)
@@ -182,9 +359,18 @@ editor:set("cheeks", 5)
 press(key.down)
 press(key.left)
 assert(editor.draft.cheeks == 4)
+press(string.byte("Q"))
+press(key.right)
+assert(editor.draft.lipstick == Look.decode(original).lipstick % Look.limits.lipstick + 1)
+press(key.tab)
+press(key.tab)
+press(string.byte("Q"))
+press(key.up)
+press(key.right)
+assert(editor.draft.ringR5 == Look.decode(original).ringR5 % Look.limits.ringR5 + 1)
 local changed = Look.encode(editor.draft)
 press(key.enter)
-assert(stored[editor.key] == changed and sent[1] == "look:" .. changed and not editor.active)
+assert(stored[editor.key] == changed and sent[1] == "ch:" .. changed and #sent[1] <= 32 and not editor.active)
 assert(devices.stats.opens == 0 and not client.voice.mic)
 editor:sync(session)
 assert(#sent == 1)

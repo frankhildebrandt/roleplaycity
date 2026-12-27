@@ -1,8 +1,19 @@
+local Visibility = require("engine.client.object_visibility")
+local clear = require("table.clear")
 local Objects = {}
 Objects.__index = Objects
 
 function Objects.new(placements)
-    return setmetatable({placements = placements, cache = {}, nearby = {}}, Objects)
+    return setmetatable({
+        placements = placements, cache = {}, nearby = {}, overview = {}, active = {},
+        range = 2, detail = 2, levels = {},
+    }, Objects)
+end
+
+function Objects:setQuality(range, detail)
+    if self.range == range and self.detail == detail then return end
+    if self.range ~= range then self.x = nil end
+    self.range, self.detail, self.levels = range, detail, {}
 end
 
 local function release(asset)
@@ -15,18 +26,22 @@ function Objects:replace(placements, reload)
         for _, asset in pairs(self.cache) do release(asset) end
         self.cache = {}
     end
-    self.placements, self.nearby, self.bucket = placements, {}, false
+    self.placements, self.nearby, self.overview = placements, {}, {}
+    self.x, self.levels = nil, {}
     self.hidden, self.preview = nil, nil
 end
 
--- Keep one model per asset in the current visibility bucket, across both render passes.
+-- Keep a compact list for all passes and the original bucket for distant editor cameras.
 function Objects:update(player)
-    local nearby = self.placements.visibility:at(player.x, player.z)
-    if nearby == self.bucket then return end
-    self.bucket, self.nearby = nearby, nearby or {}
+    if self.x and (player.x - self.x)^2 + (player.z - self.z)^2 < 64 then return end
+    local index = self.placements.visibility
+    self.x, self.z = player.x, player.z
+    self.nearby = Visibility.collect(index, player, self.range)
+    self.overview = index:at(player.x, player.z) or {}
     local keep = {}
     if self.preview then keep[self.preview.shape] = true end
     for _, item in ipairs(self.nearby) do keep[item.shape] = true end
+    for _, item in ipairs(self.overview) do keep[item.shape] = true end
     for shape, asset in pairs(self.cache) do
         if not keep[shape] then
             release(asset)
@@ -48,26 +63,6 @@ local function drawDraft(renderer, asset, item)
     renderer:draw(asset.drafts[scale], item.x, item.y, item.z, item.yaw, 0, 0)
 end
 
-local function visible(item, camera, sx, sz, shadow)
-    local eye = camera.eye
-    local dx, dz = item.cx - eye.x, item.cz - eye.z
-    local distance = math.sqrt(dx * dx + dz * dz)
-    local radius = item.radius
-    if shadow then
-        if distance > math.min(65, item.range) + radius then return end
-    elseif not camera.overview and (distance > item.range + radius or dx * sx + dz * sz < -radius) then
-        return
-    elseif camera.overview and distance > math.max(240, item.range) + radius then
-        return
-    end
-    if camera.reflected then
-        if distance > math.min(60, radius * 28) + radius then return end
-        return distance < 8 and 0 or 1
-    end
-    if distance < math.max(16, radius * 3.2) then return 0 end
-    return distance < math.max(56, radius * 10) and 1 or 2
-end
-
 -- A malformed work-in-progress model must not end the editing session.
 function Objects:asset(shape)
     local asset = self.cache[shape]
@@ -83,39 +78,49 @@ function Objects:asset(shape)
     return asset
 end
 
--- Collect all visible placements of the same model and LOD in a single transform stream.
+-- Reuse the transform buffers and submit only batches touched by this pass.
+local function append(active, asset, level, item)
+    local batch = asset.batches[level]
+    if not batch then
+        batch = {asset = asset, level = level, stream = {}}
+        asset.batches[level] = batch
+    end
+    local stream = batch.stream
+    local i = #stream
+    if i == 0 then active[#active + 1] = batch end
+    stream[i+1], stream[i+2], stream[i+3] = item.x, item.y, item.z
+    stream[i+4], stream[i+5] = item.yaw, item.scale
+end
+
 function Objects:draw(renderer, camera, shadow)
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
-    local n = #self.nearby
+    local items = camera.overview and self.overview or self.nearby
+    local n = #items
     for i = 1, n + (self.preview and 1 or 0) do
-        local item = self.nearby[i] or self.preview
-        local level = item ~= self.hidden and (item == self.preview and 0 or visible(item, camera, sx, sz, shadow))
+        local item = items[i] or self.preview
+        local level = item ~= self.hidden and
+            (item == self.preview and 0 or Visibility.level(self, item, camera, sx, sz, shadow))
         if level then
             local shape = item.shape
             local asset = self:asset(shape)
             if asset.model and not shape.broken then
-                local index = math.min(level, #shape.levels - 1)
-                local stream = asset.batches[index] or {}
-                local i = #stream
-                stream[i+1], stream[i+2], stream[i+3] = item.x, item.y, item.z
-                stream[i+4], stream[i+5] = item.yaw, item.scale
-                asset.batches[index] = stream
+                append(self.active, asset, math.min(level, #shape.levels - 1), item)
             elseif shape.blocks then
                 drawDraft(renderer, asset, item)
             end
         end
     end
-    for _, asset in pairs(self.cache) do
-        for level, stream in pairs(asset.batches) do
-            if not self.onerror then
-                renderer:objects(asset.model, level, stream)
-            elseif not asset.shape.broken then
-                local ok, err = pcall(renderer.objects, renderer, asset.model, level, stream)
-                if not ok then self.onerror(asset.shape, err) end
-            end
-            asset.batches[level] = nil
+    for _, batch in ipairs(self.active) do
+        local asset, stream = batch.asset, batch.stream
+        if not self.onerror then
+            renderer:objects(asset.model, batch.level, stream)
+        elseif not asset.shape.broken then
+            local ok, err = pcall(renderer.objects, renderer, asset.model, batch.level, stream)
+            if not ok then self.onerror(asset.shape, err) end
         end
+        clear(stream)
     end
+    clear(self.active)
 end
 
 return Objects

@@ -8,7 +8,7 @@ local me = Game.spawn(1, "Frank")
 local original = me.state.look
 local installed = {}
 for page in ipairs(Catalog.tabs) do
-    for section = 1, page == 3 and #Catalog.sections or 1 do
+    for section = 1, Catalog.sectionCount(page) do
         for _, row in ipairs(Catalog.rows(page, section)) do
             local field, kind, choices = row[1], row[3], row[4]
             assert(not installed[field], field)
@@ -27,10 +27,10 @@ for _, field in ipairs(Look.fields) do
         local code = Look.encode(draft)
         local restored = Look.decode(code)
         for key, value in pairs(draft) do assert(restored[key] == value, key) end
-        assert(Game.action(nil, me, nil, "look:" .. code) and me.state.look == code)
+        assert(Game.action(nil, me, nil, "ch:" .. code) and me.state.look == code)
         local body, height = Look.size(code)
         assert(body == draft.body and height == draft.height)
-        assert(#Game.state.encode(me.state) <= 32 and #code + 5 <= 32)
+        assert(#Game.state.encode(me.state) <= 32 and #code + 3 == 32)
     end
     for _, invalid in ipairs({0, 1.5, Look.limits[field] + 1}) do
         draft[field] = invalid
@@ -40,13 +40,20 @@ end
 
 me.state.look = original
 for _, data in ipairs({"", original .. "1", original:sub(2), "../skin", "1\n" .. original, "1113121165566222"}) do
-    assert(not Game.action(nil, me, nil, "look:" .. data))
+    assert(not Game.action(nil, me, nil, "ch:" .. data))
 end
 for i = 1, #original do
-    local broken = original:sub(1, i - 1) .. "_" .. original:sub(i + 1)
-    assert(not Look.valid(broken) and not Game.action(nil, me, nil, "look:" .. broken))
+    local broken = original:sub(1, i - 1) .. "!" .. original:sub(i + 1)
+    assert(not Look.valid(broken) and not Game.action(nil, me, nil, "ch:" .. broken))
 end
 assert(me.state.look == original)
+assert(#original == 29 and #Look.fields == 68)
+assert(not Look.valid("_" .. original:sub(2)))
+assert(Look.upgrade("4010700VVVVVVOOOOOF2") == Look.encode(Look.neutral()))
+assert(Look.upgrade("76DJm65qVVXVjOOceHF2") == Templates.codes[5])
+assert(Look.upgrade("24810X8TUjVHVVOOOOK2") == Templates.codes[7])
+assert(not Look.upgrade("40107_0VVVVVVOOOOOF2"))
+assert(not Look.upgrade("4010700VVVVVVOOOOOF!"))
 local presets = {}
 for i = 2, #Templates.names do
     local code = Templates.codes[i]

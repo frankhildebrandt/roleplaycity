@@ -40,7 +40,8 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	}
 	defer udp.Close()
 	file := filepath.Join(s.admissions, strconv.Itoa(udp.LocalAddr().(*net.UDPAddr).Port))
-	if admit(file, user.name) != nil {
+	record := user.admission()
+	if admit(file, record) != nil {
 		deny(w, errUnavailable)
 		return
 	}
@@ -66,6 +67,12 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 				if s.verify(ctx, user, true) != nil {
 					return
 				}
+				if current := user.admission(); current != record {
+					if admit(file, current) != nil {
+						return
+					}
+					record = current
+				}
 			}
 		}
 	}()
@@ -74,14 +81,24 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	<-done
 }
 
+// Only the game service sees the permission, never raw Discord IDs or tokens.
+func (a *account) admission() string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.canReset && a.revoked == nil {
+		return a.name + "\nreset"
+	}
+	return a.name
+}
+
 // Publish a single port-to-profile mapping before forwarding the first packet.
-func admit(path, name string) error {
+func admit(path, record string) error {
 	file, err := os.CreateTemp(filepath.Dir(path), ".join-*")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(file.Name())
-	if _, err = file.WriteString(name); err == nil {
+	if _, err = file.WriteString(record); err == nil {
 		err = file.Chmod(0640)
 	}
 	if closed := file.Close(); err == nil {

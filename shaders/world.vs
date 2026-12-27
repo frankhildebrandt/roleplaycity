@@ -66,6 +66,14 @@ void main() {
             float jaw = growth * chin * vertexColor.r;
             point.xyz += (normalize(n) * (0.0025 + 0.56 * jaw) - vec3(0, jaw, 0)) * cover;
         }
+        // Align both upper lash strips in the atlas and curl only the tips with the blink.
+        if (surface == 6 && detail.w == 3.0) {
+            vec2 lash = vertexTexCoord;
+            if (vertexPosition.x < 0.0) lash += vec2(0.00435, -0.27011);
+            float x = lash.x - 0.36;
+            float tip = 1.0 - smoothstep(0.035, 0.155, lash.y - 1.13 * x * x);
+            point.xyz += tip * vec3(0.0012 * sign(vertexPosition.x), mix(0.0025, -0.0015, blend.x), -0.0016);
+        }
         ivec4 bone = ivec4(vertexBoneIndices);
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
                   + joints[bone.z] * vertexBoneWeights.z + joints[bone.w] * vertexBoneWeights.w;

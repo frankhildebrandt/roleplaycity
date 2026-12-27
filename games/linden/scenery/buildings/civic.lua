@@ -15,6 +15,25 @@ local function arch(k, x, y, z, radius)
     end
 end
 
+-- The rim meets the circular pane at its edge, with no solid disk behind the glass.
+local function roseWindow(k, y, z)
+    local back, rim, glass = z + 0.27, z + 0.35, z + 0.39
+    local inner, outer = 1.84, 2.08
+    local ix, iy, ox, oy = inner, y, outer, y
+    for i = 1, 16 do
+        local a = i * math.pi / 8
+        local c, s = math.cos(a), math.sin(a)
+        local u, v = inner * c, y + inner * s
+        local x, h = outer * c, y + outer * s
+        k:tri(0, y, glass, ix, iy, glass, u, v, glass, k.glass)
+        k:tri(ix, iy, glass, ox, oy, rim, x, h, rim, k.trim)
+        k:tri(ix, iy, glass, x, h, rim, u, v, glass, k.trim)
+        k:tri(ox, oy, back, x, h, back, x, h, rim, k.trim)
+        k:tri(ox, oy, back, x, h, rim, ox, oy, rim, k.trim)
+        ix, iy, ox, oy = u, v, x, h
+    end
+end
+
 function Civic.hall(k, b)
     local w, h, d = b.w * 0.97, b.h, b.d * 0.9
     local eave, ridge = h * 0.46, h * 0.742
@@ -35,8 +54,7 @@ function Civic.hall(k, b)
         end
     end
     local y = h * 0.594
-    k:tube(0, y, z, 0, y, z + 0.35, 2.08, 2.08, 16, k.trim)
-    k:tube(0, y, z, 0, y, z + 0.39, 1.84, 1.84, 16, k.glass)
+    roseWindow(k, y, z)
     if k.detail == 2 then return end
     for s = -1, 1, 2 do
         for i = -2, 2 do

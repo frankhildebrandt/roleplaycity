@@ -1,4 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
+local venue = require("games.linden.character.venues")
+local Game = require("games.linden")
 
 local function arrive(camera, player)
     camera.yaw, camera.pitch = -player.yaw, 0.095
@@ -62,6 +64,10 @@ return {
     hud = require("games.linden.hud"),
     pushToTalk = function() return input.down(string.byte("V")) end,
     editor = require("games.linden.editor"),
+    editorAt = function(world, me, session)
+        return session.managed and venue(me) and not Game.interaction(world, me, session.players)
+    end,
+    settings = require("games.linden.settings"),
     view = require("games.linden.view"),
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),

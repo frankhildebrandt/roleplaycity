@@ -34,7 +34,7 @@ func TestNative(t *testing.T) {
 	defer cancel()
 	server := exec.CommandContext(ctx, binary, "--port", strconv.Itoa(gamePort))
 	server.Dir = root
-	server.Env = append(os.Environ(), "RPC_ADMISSIONS="+x.gate.admissions)
+	server.Env = append(os.Environ(), "RPC_ADMISSIONS="+x.gate.admissions, "RPC_PROFILES="+t.TempDir())
 	server.Stderr = os.Stderr
 	output, err := server.StdoutPipe()
 	if err != nil {

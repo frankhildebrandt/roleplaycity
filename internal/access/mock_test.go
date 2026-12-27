@@ -29,6 +29,7 @@ type island struct {
 	issued  sync.Map
 	visitor atomic.Int32
 	member  atomic.Int32
+	reset   atomic.Bool
 	checks  atomic.Int32
 }
 
@@ -114,7 +115,11 @@ func (x *island) discord(w http.ResponseWriter, r *http.Request) {
 		x.checks.Add(1)
 		switch status := x.member.Load(); status {
 		case 200:
-			fmt.Fprintf(w, `{"user":{"id":"%s"}}`, id)
+			roles := []string{"111"}
+			if x.reset.Load() {
+				roles = append(roles, "333")
+			}
+			json.NewEncoder(w).Encode(map[string]any{"user": map[string]string{"id": id}, "roles": roles})
 		case 1:
 			fmt.Fprintf(w, `{"user":{"id":"%s"},"pending":true}`, id)
 		case 2:

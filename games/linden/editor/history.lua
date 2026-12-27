@@ -7,6 +7,7 @@ local function snapshot(editor)
         code = Look.encode(editor.draft), template = editor.template,
         custom = editor.custom and Look.encode(editor.custom),
         page = editor.page, section = editor.section, row = editor.row,
+        yaw = editor.preview.player.yaw, zoom = editor.preview.zoom,
     }
 end
 
@@ -31,11 +32,13 @@ function History:step(editor, undo)
     editor.drag, self.drag = nil, nil
     editor.draft, editor.template = Look.decode(entry.code), entry.template
     editor.custom = entry.custom and Look.decode(entry.custom)
-    if editor.page ~= entry.page or editor.section ~= entry.section then
-        editor.section = entry.section
-        editor:select(entry.page)
+    local changed = editor.page ~= entry.page or editor.section ~= entry.section
+    local view = editor.preview.view
+    if changed then editor:select(entry.page, entry.section) end
+    editor:choose(entry.row)
+    if changed or view ~= editor.preview.view then
+        editor.preview.player.yaw, editor.preview.zoom = entry.yaw, entry.zoom
     end
-    editor.row = entry.row
 end
 
 return History

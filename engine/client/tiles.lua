@@ -1,53 +1,105 @@
+local release = require("engine.client.release_meshes")
 local Tiles = {}
 Tiles.__index = Tiles
+local abs, max = math.abs, math.max
+local close = {32, 38, 50}
+local middle = {60, 81, 105}
+local budgetSeconds = {0.0015, 0.003, 0.003}
 
 function Tiles.new(grid, scenery)
-    return setmetatable({grid = grid, scenery = scenery, loaded = {}, queue = {}}, Tiles)
+    return setmetatable({
+        grid = grid, scenery = scenery, loaded = {}, queue = {}, range = 2, detail = 2,
+    }, Tiles)
 end
 
-local function level(distance)
-    if distance < 38 then return 0 end
-    return distance < 81 and 1 or 2
+function Tiles:setQuality(range, detail)
+    if self.range == range and self.detail == detail then return end
+    self.range, self.detail, self.dirty = range, detail, true
 end
 
--- Keep the previous mesh visible until a replacement is ready.
-function Tiles:request(point)
-    local grid = self.grid
-    local i, j = grid:index(point.x), grid:index(point.z)
-    local keep, queue = {}, {}
-    for x = i - 3, i + 3 do
-        for z = j - 3, j + 3 do
+function Tiles:release()
+    release(self.pending, self.loaded)
+    release(self.loaded)
+    self.loaded, self.pending, self.queue, self.cells = {}, nil, {}, nil
+    self.x, self.z, self.cx, self.cz, self.synchronized = nil, nil, nil, nil, nil
+end
+
+-- A horizon publishes the new footprint together with its complementary distant scenery.
+function Tiles:publish()
+    self.synchronized = true
+    if not self.pending then return end
+    release(self.loaded, self.pending)
+    self.loaded, self.pending = self.pending, nil
+end
+
+-- Avoid rebuilding both sides of a grid boundary when walking back and forth.
+local function center(grid, value, previous)
+    if previous and abs(value - previous) < grid.size / 2 + 4 then return previous end
+    return grid:index(value) * grid.size
+end
+
+local function selectCells(self, point)
+    local grid, radius = self.grid, self.range + 1
+    local cx, cz = center(grid, point.x, self.cx), center(grid, point.z, self.cz)
+    if cx == self.cx and cz == self.cz and radius == self.radius then return end
+    local i, j = grid:index(cx), grid:index(cz)
+    local cells, selected = {}, {}
+    for x = i - radius, i + radius do
+        for z = j - radius, j + radius do
             local cell = grid:get(x, z)
             if cell then
-                local dx, dz = cell.x - point.x, cell.z - point.z
-                local detail = level(math.max(math.abs(dx), math.abs(dz)))
-                local tile = self.loaded[cell.id]
-                keep[cell.id] = true
-                if not tile or tile.detail ~= detail then
-                    queue[#queue + 1] = {cell = cell, detail = detail, distance = dx*dx + dz*dz}
-                end
+                cells[#cells + 1] = cell
+                selected[cell.id] = (self.pending and self.pending[cell.id]) or self.loaded[cell.id]
             end
         end
     end
-    for id, tile in pairs(self.loaded) do
-        if not keep[id] then
-            tile.mesh:release()
-            self.loaded[id] = nil
+    release(self.pending, self.loaded, selected)
+    if self.synchronized then
+        self.pending = selected
+    else
+        release(self.loaded, selected)
+        self.loaded = selected
+    end
+    self.cells, self.cx, self.cz, self.radius = cells, cx, cz, radius
+    grid:prune({{x = cx, z = cz}}, radius)
+end
+
+-- Keep the finer mesh for another six metres on the way out.
+local function level(distance, detail, tile)
+    if distance < close[detail] + (tile and tile.detail == 0 and 6 or 0) then return 0 end
+    if distance < middle[detail] + (tile and tile.detail <= 1 and 6 or 0) then return 1 end
+    return 2
+end
+
+function Tiles:request(point)
+    selectCells(self, point)
+    local target, queue = self.pending or self.loaded, {}
+    for _, cell in ipairs(self.cells) do
+        local dx, dz = cell.x - point.x, cell.z - point.z
+        local tile = target[cell.id]
+        local detail = level(max(abs(dx), abs(dz)), self.detail, not self.dirty and tile)
+        if not tile or tile.detail ~= detail then
+            queue[#queue + 1] = {cell = cell, detail = detail, distance = dx*dx + dz*dz}
         end
     end
     table.sort(queue, function(a, b) return a.distance > b.distance end)
-    self.queue, self.x, self.z = queue, point.x, point.z
-    grid:prune({point}, 3)
+    self.queue, self.x, self.z, self.dirty = queue, point.x, point.z, false
 end
 
 function Tiles:update(point, budget)
-    if not self.x or (point.x - self.x)^2 + (point.z - self.z)^2 > 4 then self:request(point) end
-    local deadline = clock.now() + (budget or 0.003)
+    if self.dirty or not self.x or (point.x - self.x)^2 + (point.z - self.z)^2 > 4 then
+        self:request(point)
+    end
+    if #self.queue == 0 then return end
+    local target = self.pending or self.loaded
+    local deadline = clock.now() + (budget or budgetSeconds[self.detail])
     while #self.queue > 0 do
         local tile = table.remove(self.queue)
-        local old = self.loaded[tile.cell.id]
+        local id = tile.cell.id
+        local old = target[id]
         tile.mesh = self.scenery.tile(tile.cell, tile.detail)
-        self.loaded[tile.cell.id] = tile
+        target[id] = tile
+        if old and self.loaded[id] == old then self.loaded[id] = tile end
         if old then old.mesh:release() end
         if clock.now() >= deadline then break end
     end

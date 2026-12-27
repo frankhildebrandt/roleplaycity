@@ -1,20 +1,26 @@
 local World = require("engine.world")
 local Interest = require("engine.interest")
 local Protocol = require("engine.protocol")
+local ProfileSessions = require("engine.profile_sessions")
 local Simulation = {}
 Simulation.__index = Simulation
 Simulation.dt = 1 / 60
 
-function Simulation.new(game)
+function Simulation.new(game, profiles)
     return setmetatable({
         game = game, world = World.new(game.layout), interest = Interest.new(game.layout.size),
+        profiles = ProfileSessions.new(game, profiles, Simulation.dt),
         players = {}, count = 0, tick = 0,
     }, Simulation)
 end
 
 function Simulation:join(id, name)
     if self.players[id] or self.count >= self.game.capacity then return end
+    if self.count == 0 and self.game.updateDoors then
+        self.game.updateDoors(self.world, self.players, 0, self.game.radius)
+    end
     local player = self.game.spawn(id, name)
+    if self.profiles and not self.profiles:join(self, player) then return end
     player.voiceBudget = 6
     self.players[id] = player
     self.interest:update(player)
@@ -25,10 +31,15 @@ end
 function Simulation:leave(id)
     local player = self.players[id]
     if not player then return end
+    if self.profiles then self.profiles:leave(player) end
     if self.service then self.service:leave(player) end
     self.interest:remove(player)
     self.players[id] = nil
     self.count = self.count - 1
+end
+
+function Simulation:flush()
+    return not self.profiles or self.profiles:flush(self.players)
 end
 
 function Simulation:input(player, move)
@@ -37,12 +48,14 @@ end
 
 function Simulation:step()
     self.tick = self.tick + 1
+    if self.game.updateDoors then self.game.updateDoors(self.world, self.players, self.dt, self.game.radius) end
     for _, player in pairs(self.players) do
         if player.lastInput and self.tick - player.lastInput > 15 then player.move = nil end
         player.voiceBudget = math.min(6, player.voiceBudget + 50 * self.dt)
         self.game.step(self.world, player, player.move, self.dt)
         self.interest:update(player)
     end
+    if self.profiles then self.profiles:step(self) end
     if self.service and self.tick % 6 == 0 then self.service:update() end
     if self.tick % 120 == 0 then self.world.grid:prune(self.players, 2) end
 end
@@ -69,7 +82,7 @@ function Simulation:voice(speaker, packet, deliver, line)
     end
     local range = voice.range(speaker)
     self.interest:near(speaker, range, function(listener)
-        if listener == speaker then return end
+        if listener == speaker or (listener.managed and not listener.created) then return end
         local gain = math.floor(voice.gain(self.world, speaker, listener) * 255 + 0.5)
         if gain > 0 then
             deliver(listener.id, string.char(speaker.id, math.min(255, gain)) .. packet)

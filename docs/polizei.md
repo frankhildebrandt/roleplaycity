@@ -34,7 +34,7 @@ Die [Treppe mit Etagenplan](polizei/treppe.png) liegt links neben dem Eingang. R
 
 Die Stadtwache hat **42 nutzbare Sitzplätze**, die Landwache fünf und der Mini-Posten drei. Bei voller Serverbelegung saßen **15 Spieler am [Besprechungstisch](polizei/konferenzblick.png)** und der sechzehnte im [Leitungsbüro](polizei/leitungsbuero.png).
 
-Zum Umziehen mit **K** den [Figureneditor](../README.md#deine-figur-gestalten) öffnen, unter **Stil** das Outfit wählen und mit **Eingabe** speichern. Spinde und Waffenausgabe sind Kulisse.
+Zum Umziehen mit **I** die [Garderobe](../README.md#deine-figur-gestalten) öffnen, eigene Stücke wählen und mit **Eingabe** speichern. Spinde und Waffenausgabe sind Kulisse.
 
 Der lokale Sprachchat bleibt auf der jeweiligen Etage oder Treppe. Räume derselben Etage sind nicht schallisoliert. Mit **E** setzt du dich auf eines der beiden WCs und stehst wieder auf. Dabei bleiben der Sprachchat und die eingestellte Reichweite unverändert. Telefonate bleiben davon unabhängig.
 

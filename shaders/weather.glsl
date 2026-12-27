@@ -1,10 +1,11 @@
 float hazeAt(float distanceToEye) {
     float fog = weather.z;
-    float density = 0.00042 + 0.00155 * weather.y + 0.021 * fog * fog * fog;
+    float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
+    float density = 0.00042 * (3140.0 / reach) + 0.00155 * weather.y + 0.021 * fog * fog * fog;
     float low = exp(-0.006 * max(0.0, min(position.y, eye.y)));
     density *= mix(1.0, max(0.42, low), fog);
     float fade = 1.0 - exp(-max(0.0, distanceToEye - 3.0) * density);
-    return mix(fade, 1.0, smoothstep(1450.0, 3140.0, distanceToEye));
+    return mix(fade, 1.0, smoothstep(0.46 * reach, reach, distanceToEye));
 }
 
 vec4 rainColor() {

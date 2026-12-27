@@ -14,6 +14,7 @@ uniform vec2 reflectionPlane;
 uniform vec3 sun;
 uniform vec4 skySun;
 uniform vec4 weather;
+uniform float fogDistance;
 uniform vec3 eye;
 uniform float time;
 uniform int lampCount;
@@ -30,7 +31,9 @@ uniform int pass;
 out vec4 finalColor;
 
 #include "beard.glsl"
+#include "cosmetics.glsl"
 #include "skin.glsl"
+#include "layers.glsl"
 #include "hair.glsl"
 #include "landscape.glsl"
 #include "sky.glsl"
@@ -82,6 +85,7 @@ float shade(float incidence) {
 
 vec3 albedo(out float opacity) {
     opacity = 1.0;
+    if (surface == 14) return layerColor();
     if (surface == 0) return tint.rgb;
     if (surface == 12) return pass == 1 ? vec3(1.0) : texture(texture0, uv).rgb * colDiffuse.rgb;
     if (surface == 11) return beardColor(opacity);
@@ -102,10 +106,7 @@ vec3 albedo(out float opacity) {
         if (texel.a < 0.5) discard;
         return mix(texel.rgb, vec3(dot(texel.rgb, vec3(0.26, 0.63, 0.11))), 0.24);
     }
-    if (surface == 6) {
-        opacity = texel.a * 0.58;
-        return vec3(0.105, 0.063, 0.051);
-    }
+    if (surface == 6) return lashColor(texel.a, opacity);
     if (hair()) return hairColor(texel, opacity);
     if (surface == 5) {
         float strand = dot(texel.rgb, vec3(0.25, 0.62, 0.13));

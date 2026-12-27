@@ -1,0 +1,57 @@
+float luma(vec3 color) {
+    return dot(color, vec3(0.299, 0.587, 0.114));
+}
+
+// FXAA for single-sample rendering. Leave low-contrast detail alone.
+vec3 smoothEdge(vec2 uv, vec2 pixel, vec3 center) {
+    float nw = luma(colorAt(uv + vec2(-pixel.x, pixel.y)));
+    float ne = luma(colorAt(uv + pixel));
+    float sw = luma(colorAt(uv - pixel));
+    float se = luma(colorAt(uv + vec2(pixel.x, -pixel.y)));
+    float low = min(luma(center), min(min(nw, ne), min(sw, se)));
+    float high = max(luma(center), max(max(nw, ne), max(sw, se)));
+    if (high - low < max(0.045, high * 0.15)) return center;
+    vec2 edge = vec2(nw + ne - sw - se, sw + nw - se - ne);
+    float bias = max(0.008, (nw + ne + sw + se) * 0.03125);
+    edge = pixel * clamp(edge / (min(abs(edge.x), abs(edge.y)) + bias), -6.0, 6.0);
+    vec3 inner = 0.5 * (colorAt(uv - edge / 6.0) + colorAt(uv + edge / 6.0));
+    vec3 outer = 0.5 * inner + 0.25 * (colorAt(uv - edge * 0.5) + colorAt(uv + edge * 0.5));
+    return luma(outer) < low || luma(outer) > high ? inner : outer;
+}
+
+// Reproject the current surface into the previous camera. Bound the shutter trail in pixels.
+vec2 motionPixels(vec2 uv, vec3 position, vec2 size) {
+    if (lens.x <= 0.0) return vec2(0.0);
+    vec4 old = previousClip * vec4(position, 1.0);
+    if (old.w < nearDistance()) return vec2(0.0);
+    vec2 velocity = (old.xy / old.w * 0.5 + 0.5 - uv) * size * lens.x;
+    float limit = min(20.0, size.y * 0.015);
+    return velocity * min(1.0, limit / max(length(velocity), 0.001));
+}
+
+// Share the colour and depth taps between the shutter and a small disc of confusion.
+vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
+    vec3 center = colorAt(uv);
+    vec2 motion = motionPixels(uv, position, size);
+    float depth = -position.z;
+    float defocus = smoothstep(0.08, 0.95, abs(1.0 - max(lens.z, nearDistance()) / depth));
+    float radius = lens.y * min(5.0, size.y * 0.004) * defocus;
+    if (radius < 0.35 && dot(motion, motion) < 0.49)
+        return antialias ? smoothEdge(uv, 1.0 / size, center) : center;
+
+    const vec2 disc[4] = vec2[4](vec2(0.21, 0.42), vec2(-0.91, 0.32),
+                                vec2(0.63, -0.25), vec2(-0.25, -0.81));
+    vec3 sum = center;
+    float weight = 1.0;
+    for (int i = 0; i < 4; ++i) {
+        vec2 offset = (radius * disc[i] + motion * (float(i) + 1.0) * 0.125) / size;
+        for (int side = -1; side <= 1; side += 2) {
+            vec2 tap = uv + float(side) * offset;
+            float gap = abs(depthAt(tap) - depth) / depth;
+            float w = 1.0 - smoothstep(0.035, 0.14, gap);
+            sum += w * colorAt(tap);
+            weight += w;
+        }
+    }
+    return sum / weight;
+}

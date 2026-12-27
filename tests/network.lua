@@ -56,13 +56,17 @@ local draft = editor and editor.draft or Look.decode(a.players[a.id].state.look)
 draft.hair, draft.outfit, draft.height = 11, 7, 9
 draft.tilt, draft.browHeight, draft.corners = 2, 6, 3
 draft.shape, draft.spacing = 9, 7
+draft.trousers, draft.outfit, draft.lower, draft.jacket = 8, 8, 4, 3
+draft.ringR3, draft.ringR4, draft.ringR5, draft.ringL1 = 4, 4, 4, 2
+draft.gloves, draft.shoes, draft.socks, draft.mask = 3, 4, 2, 4
+draft.blush, draft.eyeliner, draft.lashes, draft.lipstick, draft.eyeshadow = 4, 4, 4, 6, 8
 local code = Look.encode(draft)
-assert(code:find("-", 1, true))
+assert(#code == 29 and code:find("-", 1, true) and code:sub(-1) == "_")
 if editor then
     editor:save()
 else
     await(function() return server.sim.tick >= first.nextAction end)
-    a:action("look:" .. code)
+    a:action("ch:" .. code)
 end
 await(function()
     if editor then editor:sync(a) end
@@ -70,8 +74,8 @@ await(function()
 end)
 assert(b.players[a.id].state.sitting and b.players[b.id].state.look == second.state.look)
 await(function() return server.sim.tick >= first.nextAction end)
-a:action("look:9999999999999999")
-a:action("look:_" .. code:sub(2))
+a:action("ch:9999999999999999")
+a:action("ch:_" .. code:sub(2))
 a:action("use")
 await(function() return not b.players[a.id].state.sitting end)
 assert(b.players[a.id].state.look == code)

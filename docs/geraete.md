@@ -18,7 +18,7 @@ Starte das [Spiel](../README.md) und klicke jeweils in das Fenster, das du bedie
 
 ## Sprechen und auflegen
 
-**V** überträgt deine Stimme, solange du die Taste im aktiven Fenster hältst. Bei einem angenommenen Anruf geht sie ausschließlich an dein Gegenüber, auch wenn neben dir jemand steht. Die Umgebung hörst du weiterhin. Mit **M** im freien Spiel oder **Ton aus** beim Telefonat schaltest du die gesamte Sprachwiedergabe um. Das Mikrofon öffnet sich erst beim Sprechen.
+**V** überträgt deine Stimme, solange du die Taste im aktiven Fenster hältst. Bei einem angenommenen Anruf geht sie ausschließlich an dein Gegenüber, auch wenn neben dir jemand steht. Die Umgebung hörst du weiterhin. Mit **M** im freien Spiel oder **Ton aus** beim Telefonat schaltest du die gesamte Sprachwiedergabe um. Unter **O → Sprache** lässt sich Sprachaktivierung wählen. Das Mikrofon prüft dann den Pegel während des freien Spiels und im aktiven Gespräch. **B** schaltet die Aufnahme stumm.
 
 Mit **Esc**, **Einstecken** oder einem Klick neben das Gerät läuft das Gespräch weiter. Du kannst dich wieder bewegen und mit **V** sprechen. **P** bringt dich zum aktiven Gespräch zurück. Die Anrufansicht und das freie Spiel erlauben das Sprechen. Während du schreibst, die Karte liest oder deine Figur bearbeitest, pausiert die Aufnahme. Nach Fokusverlust oder Wechsel zwischen Raum und Telefon erst **V** loslassen und neu drücken.
 
@@ -26,11 +26,11 @@ Mit **Esc**, **Einstecken** oder einem Klick neben das Gerät läuft das Gesprä
 
 Beide Geräte zeigen dieselben Kontakte und Unterhaltungen. Der Balken am unteren Rand führt zum Startbildschirm. Die Zahl am Nachrichtensymbol zählt ungelesene Einträge. Pro Nachricht sind bis zu 180 Zeichen möglich, einschließlich Umlauten und ß. Es gelten die druckbaren Zeichen der eingebauten Schriften aus ASCII und Latin-1. Erst die Bestätigung des Servers leert den Entwurf.
 
-Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders. Die Markierung folgt der Person anschließend nicht. Die Karte zeigt die Luftlinie und die Richtung. Für die Schnellreise wählt sie den nächsten der 29 Ankunftspunkte aus den Reitern **Orte**, **Bauflächen** und **Gebäude**. Nach der Ankunft führt **Tab** zur näheren Ansicht. **Entfernen** oder die Wahl eines anderen Ziels hebt die Markierung auf. Im Gespräch bleibt der Eintrag verfügbar.
+Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders. Die Markierung folgt der Person anschließend nicht. Die Karte zeigt die Luftlinie und die Richtung. Für die Schnellreise wählt sie den nächsten der 35 Ankunftspunkte aus den Reitern **Orte**, **Bauflächen** und **Gebäude**. Nach der Ankunft führt **Tab** zur näheren Ansicht. **Entfernen** oder die Wahl eines anderen Ziels hebt die Markierung auf. Im Gespräch bleibt der Eintrag verfügbar.
 
 ![Geteilter Standort auf der Tablet-Karte](treffpunkt.png)
 
-Der Server vergibt Nummern für die laufende Verbindung. Nur gegenseitig bestätigte Kontakte können sich schreiben oder anrufen. Ein getrennter Kontakt wird als unerreichbar angezeigt. Ein neuer Teilnehmer auf demselben Spielerplatz bekommt eine eigene Nummer. Der Client hält bis zu 32 Kontakte mit je 64 Einträgen im Speicher. Mit der eigenen Verbindung enden auch das Adressbuch und der Verlauf. Lokal gespeicherte Charaktere bleiben erhalten.
+Der Server vergibt Nummern für die laufende Verbindung. Nur gegenseitig bestätigte Kontakte können sich schreiben oder anrufen. Ein getrennter Kontakt wird als unerreichbar angezeigt. Ein neuer Teilnehmer auf demselben Spielerplatz bekommt eine eigene Nummer. Der Client hält bis zu 32 Kontakte mit je 64 Einträgen im Speicher. Mit der eigenen Verbindung enden auch das Adressbuch und der Verlauf. Der persönliche Spielstand bleibt auf dem Server.
 
 Das Spiel ist für ein vertrautes LAN ausgelegt. Der Server verteilt Gespräche gezielt, aber der Transport ist unverschlüsselt. Verwende Testdaten und ein Headset, wenn du beide Clients auf demselben Rechner hörst.
 
@@ -38,7 +38,7 @@ Das Spiel ist für ein vertrautes LAN ausgelegt. Der Server verteilt Gespräche 
 
 ![Tablet mit Karte, Nachrichten, Kontakten, Charaktereditor, Ton und Handbuch](tablet.png)
 
-**P** oder **F2** öffnet das Telefon. **T** oder **F4** öffnet das Tablet. **Tab** führt zur Karte und **H** oder **F1** zum Handbuch. **K** öffnet direkt den Charaktereditor. Bei abgelegten Geräten gibt es nur kurze Hinweise unten rechts, zum Beispiel auf eine Kontaktanfrage, eine neue Nachricht, einen Anruf oder eine geänderte Hörweite. Die Vorschau zeigt keine Nachrichtentexte.
+**P** oder **F2** öffnet das Telefon. **T** oder **F4** öffnet das Tablet. **Tab** führt zur Karte und **H** oder **F1** zum Handbuch. **I** öffnet die Garderobe, **K** beim Friseur oder im Laden den passenden Editor. Bei abgelegten Geräten gibt es nur kurze Hinweise unten rechts, zum Beispiel auf eine Kontaktanfrage, eine neue Nachricht, einen Anruf oder eine geänderte Hörweite. Die Vorschau zeigt keine Nachrichtentexte.
 
 Über **Ton → Telefon einblenden** änderst du die Vorschau für die laufende Sitzung. Für einen anderen Startwert bearbeitest du [config.lua](../games/linden/devices/config.lua) und startest den Client neu.
 

@@ -31,7 +31,12 @@ local function await(condition)
     error("ENet round-trip timeout")
 end
 
-await(function() return a.count == 2 and b.count == 2 end)
+await(function() return a.count == 2 and b.count == 2 and a.profile and b.profile end)
+assert(not a.profile.created and not b.profile.created)
+a:action("start 28 " .. a.profile.code .. " Anna Meier")
+b:action("start 43 " .. b.profile.code .. " Luca Weiß")
+await(function() return a.profile.created and b.profile.created end)
+assert(a.profile.name == "Anna Meier" and b.profile.name == "Luca Weiß")
 assert(a.players[b.id].name == arg[5] and b.players[a.id].name == arg[3])
 a:voice(sentA)
 b:voice(sentB)

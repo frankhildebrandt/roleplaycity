@@ -15,9 +15,12 @@ function Admissions:name(host, id)
     if not port then return end
     local file = io.open(self.directory .. "/" .. port, "rb")
     if not file then return end
-    local name = file:read(17)
+    local record = file:read(23)
     file:close()
-    if name and #name <= 16 and name:match("^[A-Za-z0-9_%-]+$") then return name end
+    if not record then return end
+    local name = record:match("^([A-Za-z0-9_%-]+)\nreset$")
+    if name and #name <= 16 then return name, true end
+    if #record <= 16 and record:match("^[A-Za-z0-9_%-]+$") then return record, false end
 end
 
 function Admissions:allows(server, id, name)
@@ -33,9 +36,13 @@ function Admissions:refresh(server, now)
     if now < self.nextCheck then return end
     self.nextCheck = now + 0.25
     for id, player in pairs(server.sim.players) do
-        if self:name(server.host, id) ~= player.name then
+        local name, reset = self:name(server.host, id)
+        if name ~= player.name then
             server.host:disconnect(id)
             server.sim:leave(id)
+        elseif server.characters and player.resetGranted ~= reset then
+            player.resetGranted = reset
+            server:profile(id, "permission")
         end
     end
 end

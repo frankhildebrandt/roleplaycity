@@ -6,6 +6,8 @@ local clinic = require("games.linden.placements.krankenhaus")
 local shop = require("games.linden.placements.shop")
 local station = require("games.linden.placements.polizei")
 local Doors = require("games.linden.placements.polizei.tueren")
+local boutique = require("games.linden.placements.mode.haus")
+local fittings = require("games.linden.placements.mode.salon")
 
 local function police(variant)
     return function(objects, origin)
@@ -16,11 +18,19 @@ local function police(variant)
 end
 
 local builders = {
+    friseur = require("games.linden.placements.friseur"),
+    baudi = require("games.linden.placements.baudi"),
     kneipe = require("games.linden.placements.kneipe"),
     motel = require("games.linden.placements.motel"),
     restaurant = require("games.linden.placements.restaurant"),
     stadt = police("stadt"), land = police("land"), posten = police("posten"),
 }
+
+function builders.shopfront(objects, origin, style)
+    local lights = boutique(objects, origin, style)
+    fittings(objects, origin, style)
+    return lights
+end
 
 function builders.autohaus(objects, origin)
     local first = #objects.all + 1
@@ -55,7 +65,8 @@ return function(objects)
     Doors.enable(objects, Atlas.extent)
     for _, target in ipairs(Atlas.venues) do
         local first = #objects.all + 1
-        local lights = builders[target.id](objects, target.origin)
+        local build = target.style and builders.shopfront or builders[target.id]
+        local lights = build(objects, target.origin, target.style)
         local site = bounds(objects.all, first)
         site.target, site.lights = target, lights
         objects.venues[#objects.venues + 1] = site

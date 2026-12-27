@@ -1,3 +1,4 @@
+local Cosmetics = require("games.linden.character.cosmetics")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Templates = require("games.linden.editor.templates")
 local Catalog = {}
@@ -10,14 +11,19 @@ local function stepper(key, name, values)
     return {key, name, "stepper", values}
 end
 
+-- Match the pigment order in cosmetics.glsl. The first swatch leaves the skin unpainted.
+local function pigment(key, name, ...)
+    return {key, name, "swatches", {false, ...}, Cosmetics.labels[key]}
+end
+
 local colors = {"Schwarz", "Braun", "Kastanie", "Kupfer", "Blond", "Rosé", "Grau", "Rot", "Violett"}
 local beardColors = {"Wie Haarfarbe", unpack(colors)}
 
 Catalog.tabs = {"Basis", "Körper", "Gesicht", "Haare", "Stil"}
-Catalog.sections = {"Form", "Augen", "Nase", "Mund", "Details"}
 
 local face = {
     {
+        title = "Form",
         slider("shape", "Kontur", "Rund", "Kantig"),
         slider("cheeks", "Wangen", "Schmal", "Voll"),
         slider("bones", "Wangenknochen", "Weich", "Markant"),
@@ -25,6 +31,7 @@ local face = {
         slider("chin", "Kinn", "Fein", "Markant"),
     },
     {
+        title = "Augen",
         {"eyes", "Augenfarbe", "swatches", {0x80563c, 0x7d9168, 0x6995b4, 0xa2adb1,
             0x559b92, 0xb28b56, 0x395687, 0xc3dae0},
             {"Braun", "Grün", "Blau", "Grau", "Blaugrün", "Haselnuss", "Tiefblau", "Eisblau"}},
@@ -34,6 +41,7 @@ local face = {
         slider("fold", "Lidfalte", "Tief", "Hoch"),
     },
     {
+        title = "Nase",
         slider("nose", "Nasenbreite", "Schmal", "Breit"),
         slider("noseLength", "Nasenlänge", "Kurz", "Lang"),
         slider("depth", "Nasentiefe", "Flach", "Ausgeprägt"),
@@ -41,6 +49,7 @@ local face = {
         slider("tip", "Nasenspitze", "Tief", "Hoch"),
     },
     {
+        title = "Mund",
         slider("lips", "Lippenfülle", "Schmal", "Voll"),
         slider("width", "Mundbreite", "Schmal", "Breit"),
         slider("mouthY", "Mundposition", "Tief", "Hoch"),
@@ -48,55 +57,59 @@ local face = {
         slider("chinHeight", "Kinnlänge", "Kurz", "Lang"),
     },
     {
+        title = "Details",
         stepper("brows", "Augenbrauen", {"Gerade", "Geschwungen", "Fein", "Dicht", "Buschig"}),
         slider("browHeight", "Brauenhöhe", "Tief", "Hoch"),
         slider("browTilt", "Brauenwinkel", "Fallend", "Steigend"),
         slider("ears", "Ohrengröße", "Klein", "Groß"),
         stepper("freckles", "Sommersprossen", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}),
     },
+    {
+        title = "Make-up", reset = 1,
+        pigment("lipstick", "Lippenstift", 0xd96375, 0xed5238, 0xc71321, 0xa31f52, 0x6e111c, 0xa14a40, 0x6b214d),
+        pigment("eyeshadow", "Lidschatten", 0xedbf82, 0xa15729, 0x99597d, 0x5e2957, 0x5e7d5c, 0x263b61, 0x332e36),
+        pigment("blush", "Rouge", 0xff703b, 0xf04561, 0xbd472b),
+        stepper("eyeliner", "Lidstrich", Cosmetics.labels.eyeliner),
+        stepper("lashes", "Wimpern", Cosmetics.labels.lashes),
+    },
 }
 
 local tabs = {
-    {
+    {{
         stepper("template", "Vorlage", Templates.names),
         {"body", "Körper", "segments", {"Typ A", "Typ B"}},
         {"profile", "Gesichtsprofil", "segments", {"01", "02", "03"}},
-        {"age", "Alter", "segments", {"Jung", "Mittel", "Reif"}},
+        {"age", "Erscheinungsalter", "segments", {"Jung", "Mittel", "Reif"}},
         {"skin", "Hautton", "swatches", {0xf6d0b1, 0xe7b394, 0xd79c77, 0xb77652, 0x86563d, 0x603e30}},
-    },
-    {
+    }},
+    {{
         slider("height", "Größe", "Klein", "Groß"),
         slider("build", "Statur", "Schmal", "Kräftig"),
         slider("fitness", "Muskulatur", "Weich", "Athletisch"),
-    },
-    face[1],
-    {
+    }},
+    face,
+    {{
         stepper("hair", "Frisur", {"Seitenscheitel", "Kurz", "Zurückgekämmt", "Locken", "Bob",
             "Pferdeschwanz", "Geflochten", "Lang", "Rasiert", "Seitlicher Pony", "Asymmetrischer Bob"}),
         {"color", "Haarfarbe", "swatches", Wardrobe.hair, colors},
         stepper("beard", "Bart", {"Rasiert", "Dreitagebart", "Schnurrbart", "Kurzbart", "Kinnbart",
             "Koteletten", "Vollbart"}),
         stepper("beardColor", "Bartfarbe", beardColors),
-    },
-    {
-        stepper("outfit", "Kleidung", {"Hemd & Jeans", "Steppjacke", "Anzug", "T-Shirt",
-            "Sweatshirt", "Streifenhemd", "Latzhose"}),
-        {"dye", "Oberteil", "swatches", Wardrobe.dye,
-            {"Original", "Petrol", "Rostrot", "Ocker", "Indigo", "Anthrazit", "Salbei", "Malve"}},
-        {"pants", "Hose", "swatches", Wardrobe.pants,
-            {"Original", "Marine", "Kakao", "Sand", "Oliv", "Schiefer", "Bordeaux", "Schwarz"}},
-        stepper("glasses", "Brille", {"Keine", "Schwarz", "Lesebrille", "Rund"}),
-    },
+    }},
+    require("games.linden.editor.style"),
 }
 
+function Catalog.sectionCount(page)
+    return #tabs[page]
+end
+
 function Catalog.rows(page, section)
-    if page == 3 then return face[section or 1] end
-    return tabs[page]
+    return tabs[page][section or 1]
 end
 
 function Catalog.each(page, visit)
-    for section = 1, page == 3 and #face or 1 do
-        for _, entry in ipairs(Catalog.rows(page, section)) do visit(entry[1]) end
+    for _, rows in ipairs(tabs[page]) do
+        for _, entry in ipairs(rows) do visit(entry[1]) end
     end
 end
 

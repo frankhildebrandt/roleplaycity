@@ -8,6 +8,7 @@ local function add(name, choices)
         assert(Look.limits[key], key)
         look[key] = value
     end
+    look.trousers = choices.trousers or look.outfit
     local i = #Templates.names + 1
     Templates.names[i], Templates.codes[i] = name, Look.encode(look)
 end

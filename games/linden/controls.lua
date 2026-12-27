@@ -13,20 +13,27 @@ local function read(camera, dt, dispatch)
     elseif input.pressed(key.f4) or pressed("T") then screen = "tablet"
     elseif input.pressed(key.tab) then screen = "map"
     elseif input.pressed(key.f1) or pressed("H") then screen = "help"
+    elseif input.pressed(key.f3) or pressed("O") then screen = "settings"
+    elseif pressed("I") then screen = "sheet"
     elseif pressed("K") then screen = "editor" end
     if screen then
         dispatch(screen)
         return 0, 0, false, false
     end
     local dx, dy = input.delta()
-    local drag = input.mouse(1)
-    camera:look(axis(key.right, key.left) * dt * 2.2 + (drag and dx * 0.004 or 0),
-                axis(key.down, key.up) * dt * 1.2 + (drag and dy * 0.004 or 0), input.wheel())
+    local drag = (camera.captured or input.mouse(1)) and not camera.skipDelta
+    camera.skipDelta = nil
+    local speed = camera.sensitivity or 0.004
+    camera:look(axis(key.right, key.left) * dt * 2.2 + (drag and dx * speed or 0),
+                axis(key.down, key.up) * dt * 1.2 + (drag and dy * speed * (camera.inverted and -1 or 1) or 0),
+                input.wheel())
 
     if pressed("E") then dispatch("use") end
     if pressed("G") then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
     if pressed("M") then dispatch("mute") end
+    if pressed("B") then dispatch("microphone") end
+    if pressed("L") then dispatch("capture") end
     if pressed("C") then dispatch("camera") end
 
     local forward = axis(string.byte("W"), string.byte("S"))

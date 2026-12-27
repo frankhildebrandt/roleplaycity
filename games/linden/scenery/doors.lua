@@ -1,0 +1,111 @@
+local Leaf = require("games.linden.doors.leaf")
+local Doors = {}
+local palettes = {
+    quay = {0x173e39, 0x296556, 0x54737a, 0xe9b86c},
+    oak = {0x553229, 0x8c5340, 0x597786, 0xe4b263},
+    blue = {0x21384e, 0x345672, 0x617f91, 0xe9b86c},
+    steel = {0x344c55, 0x697f82, 0x799aa4, 0xd1d8d5},
+    clinic = {0x163f4b, 0x497380, 0x709aa5, 0xc2ded5},
+}
+
+local function handle(g, x, side, brass)
+    local z = side * 0.146
+    for _, y in ipairs({1.02, 1.36}) do
+        g:tube(x, y, side * 0.054, x, y, side * 0.112, 0.046, 0.046, 10, 0x2a3736)
+        g:tube(x, y, side * 0.108, x, y, z, 0.023, 0.023, 10, brass)
+    end
+    g:tube(x, 0.993, z, x, 1.387, z, 0.022, 0.022, 12, brass)
+    g:tube(x, 0.867, side * 0.064, x, 0.867, side * 0.094, 0.031, 0.031, 10, brass)
+    g:box(x, 0.867, side * 0.096, 0.022, 0.005, 0.006, 0x212424)
+end
+
+-- Keep both faces finished. The right panel uses the same joinery reflected about the doorway.
+local function panel(door, leaf)
+    local g = Geometry.new()
+    local rail, paint, glass, metal = unpack(palettes[door.style])
+    local w, h = leaf.box.w - 0.012, leaf.box.h
+    local edge = -leaf.side * (w / 2 - 0.072)
+    local shop = door.quay and leaf.side < 0
+    g:box(0, h/2, 0, w, h, 0.108, rail)
+    for _, side in ipairs({-1, 1}) do
+        local bottom = door.swing == 0 and 0.22 or 0.72
+        local height = h - bottom - 0.112
+        g:box(0, bottom + height/2, side * 0.055, w - 0.184, height, 0.016, glass)
+        if door.style == "clinic" then
+            g:box(0, 1.266, side * 0.066, w - 0.18, 0.2, 0.012, metal)
+            for _, y in ipairs({1.101, 1.426}) do
+                g:box(0, y, side * 0.066, w - 0.18, 0.024, 0.012, 0xf3e7d2)
+            end
+        else
+            g:box(0, h - 0.59, side * 0.066, w - 0.153, 0.046, 0.019, rail)
+        end
+        g:box(0, bottom - 0.035, side * 0.061, w - 0.16, 0.031, 0.026, paint)
+        if bottom > 0.3 then
+            g:box(0, 0.405, side * 0.055, w - 0.181, 0.43, 0.018, paint)
+            g:box(0, 0.405, side * 0.065, w - 0.239, 0.366, 0.018, rail)
+            g:box(0, 0.405, side * 0.076, w - 0.281, 0.324, 0.012, paint)
+        end
+        g:box(0, 0.075, side * 0.058, w - 0.04, 0.081, 0.016, metal)
+        handle(g, edge, side, door.style == "clinic" and 0xe9b86c or metal)
+        if shop then
+            g:box(0, 1.81, side * 0.072, 0.688, 0.274, 0.031, metal)
+            g:box(0, 1.81, side * 0.089, 0.659, 0.246, 0.014, 0x233d39)
+        end
+    end
+    if door.swing ~= 0 then
+        local x = leaf.side * leaf.box.w/2
+        for _, y in ipairs({0.304, h/2, h - 0.304}) do
+            g:tube(x, y - 0.091, 0, x, y + 0.091, 0, 0.025, 0.025, 10, metal)
+        end
+    end
+    g:upload()
+    return g
+end
+
+-- Build a pair once per doorway design, independent of streamed tiles.
+function Doors.new()
+    return {}
+end
+
+-- Fit the narrow pub exit to its wider masonry opening and hang sliding panels under a rail.
+function Doors.frames(g, cell)
+    for _, door in ipairs(cell.doors) do
+        local x, z = door.x - cell.x, door.z - cell.z
+        if door.jamb then
+            for _, side in ipairs({-1, 1}) do
+                local u = side * (door.w + door.jamb)/2
+                g:box(x + door.cos*u, door.y + door.h/2, z - door.sin*u,
+                    door.jamb, door.h + 0.03, 0.182, 0x13423b, door.yaw)
+            end
+        elseif door.swing == 0 then
+            g:box(x, door.y + door.h + 0.055, z, door.w*2 + 0.09, 0.108, 0.172,
+                palettes[door.style][1], door.yaw)
+        end
+    end
+end
+
+local function position(world, leaf)
+    local pose = world.poses and world.poses[leaf.box]
+    return pose or Leaf.pose(leaf, world.open[leaf.box.id] and 1 or 0, {})
+end
+
+function Doors.draw(renderer, meshes, door, world)
+    local key = door.style .. door.w .. "/" .. door.h
+    local pair = meshes[key] or {}
+    meshes[key] = pair
+    for i, leaf in ipairs(door.leaves) do
+        pair[i] = pair[i] or panel(door, leaf)
+        local p = position(world, leaf)
+        renderer:draw(pair[i], p.x, leaf.box.y, p.z, p.yaw, 0, 0)
+    end
+end
+
+function Doors.label(fonts, shop, world, color)
+    local p = position(world, shop.door.leaves[1])
+    for _, side in ipairs({-1, 1}) do
+        fonts.bold:sign(shop.plaque, p.x + side * p.sin * 0.104, shop.door.y + 1.81,
+            p.z + side * p.cos * 0.104, 0.122, p.yaw + (side < 0 and math.pi or 0), color, 0.066)
+    end
+end
+
+return Doors

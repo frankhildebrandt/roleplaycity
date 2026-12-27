@@ -22,24 +22,23 @@ In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/edit
 
 ## Vom Entwurf zum Mitspieler
 
-1. **K** öffnet den [Lua-Editor](../games/linden/editor/init.lua). Er arbeitet mit einer eigenen Kopie der Auswahl und einem eigenen Avatar. Die Vorschau dreht sich unabhängig von der Figur in der Welt. **Esc** verwirft die Kopie.
-2. **Speichern** schreibt die Auswahl in das Benutzerverzeichnis und schickt die Aktion `look:<Auswahl>` zuverlässig an den Server. Bei einem Schreibfehler bleibt die Änderung für die Sitzung aktiv. Bei aktivierten Hinweisen meldet das Telefon den Fehler.
-3. [Game.action](../games/linden/init.lua) prüft Länge und Werte und ändert nur den Teilnehmer, von dessen Verbindung die Aktion kam. Ein Wechsel im Sitzen behält den Stuhl bei. Das Paket überträgt die Auswahl in den [Zustandsbildern](../games/linden/state.lua) auch an später hinzukommende Spieler. Bis zur Bestätigung wiederholt der Editor die Aktion frühestens nach 350 ms.
+1. Beim ersten Verbinden startet die [Registrierung](../games/linden/editor/register.lua). Wähle einen Rollenspielnamen mit 2 bis 32 Buchstaben und zulässigen Trennzeichen sowie ein Alter von 18 bis 99 Jahren. Auf **Basis** lässt sich das Erscheinungsalter separat einstellen. **Losspielen** legt den Charakter an.
+2. **K** im Salon **Küstenschnitt** öffnet die Reiter für Körper, Gesicht, Haare und Kosmetik. Dort lassen sich unter anderem Lippenstift, Lidschatten, Wimpern, Eyeliner und Rouge kombinieren. Der Rollenspielname und das bei der Erstellung angegebene Alter bleiben bestehen.
+3. **K** in einem der vier [Modehäuser](insel.md#gebäude-auf-lindenholm) öffnet die Anprobe. **Mitnehmen** ergänzt die Garderobe um die ausgewählten Stücke und Farben. Die Preislagen sind Teil der Ausstattung. Das Spiel hat noch kein Bezahlsystem.
+4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Klicke auf eine Zeile oder drücke die Leertaste, um etwas abzulegen oder erneut anzuziehen. Die Pfeile wechseln Varianten. Die Hände, Ohren und alle zehn Finger sind unabhängig. Ein blickdichter Grundschutz bleibt immer erhalten.
+5. Die Vorschau arbeitet auf einer Kopie. **Übernehmen** oder **Eingabe** sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/character/ownership.lua) anhand seiner eigenen Daten. Andere sehen nur übernommene Änderungen.
 
-Das [Format](../games/linden/character/look.lua) fasst 40 Werte in 20 ASCII-Zeichen zusammen. Jedes Zeichen enthält zwei Werte. Für die Kombination `(a, b)` mit `m` Wahlmöglichkeiten für den zweiten Wert ist der nullbasierte Index `(a - 1) * m + b - 1`. Das Alphabet umfasst Ziffern, Großbuchstaben, Kleinbuchstaben, Bindestrich und Unterstrich. Der Server verwirft ungenutzte Indizes. Das erste Zeichen enthält Grundkörper und Größe, damit die Blicksteuerung direkt die Augenhöhe des Gegenübers ermitteln kann.
-
-Mit `look:` umfasst die Änderung 25 Zeichen. Geschoss oder Treppenlauf, Sitzstatus, Sprachmodus, Geste, Aussehen und optional die Gerätehaltung belegen zusammen höchstens 32 Zeichen im Spielzustand pro Person. Beide Geräte benötigen Protokollversion 7 und denselben Modellkatalog. Vorlagenname, Verlauf, Vorschauwinkel, Modelle und Dateipfade bleiben auf dem Client.
+Das [Format](../games/linden/character/look.lua) fasst 68 Werte in 29 Zeichen zusammen. Jedes gruppiert mehrere Indizes mit insgesamt maximal 64 Kombinationen. Ungenutzte Kombinationen werden verworfen. Die Aktion `ch:` mit Auswahl passt in 32 Byte. Im [Zustandsbild](../games/linden/state.lua) stehen stattdessen drei Zeichen für die übrigen Zustände vor der Auswahl. Beide Seiten benötigen Protokollversion 8 und denselben Modellkatalog.
 
 ## Lokale Profile
 
-[storage](../native/storage.cpp) verwendet das SDL-Benutzerverzeichnis. Die Datei heißt `profile-linden-v2-<Name in Hex>.txt`. Beispielsweise ergibt `Frank` den Schlüssel `4672616e6b`. Wenn kein gültiges Profil dieser Version vorliegt, liest der Editor die 16 Ziffern aus der bisherigen v1-Datei und ergänzt neutrale Werte. Beim nächsten Speichern entsteht die v2-Datei. Die v1-Datei bleibt unangetastet.
+Im [Online-Betrieb](betrieb.md) stellt der Server anhand des stabilen Discord-Pseudonyms den [Spielstand](../games/linden/character/save.lua) wieder her, auch nach einem Gerätewechsel. Er umfasst Name, Alter, Aussehen, Garderobe, angelegte Teile, Sprachreichweite, Blickrichtung, Position, Etage und Sitzplatz. Ist der Platz belegt oder nach einem Umbau verschwunden, sucht er eine freie Position. Telefonnummern, Kontakte und Gespräche gelten für die Sitzung. Der Spielserver schreibt regelmäßig und bei regulärem Verlassen. Bei einem Absturz können einige Sekunden fehlen.
 
-| System | Üblicher Ordner |
-| --- | --- |
-| macOS | `~/Library/Application Support/RoleplayCity/` |
-| Windows | `%APPDATA%\RoleplayCity\` |
+Bei einer lokalen Runde auf dem Loopback-Interface verwendet der Server den gewählten Anmeldenamen und den Ordner `~/.roleplaycity/linden/local` bzw. `%LOCALAPPDATA%\.roleplaycity\linden\local`. Ein [Client-Entwurf](../games/linden/editor/init.lua) im SDL-Benutzerverzeichnis (v1, v2 oder v3) kann die erste Auswahl vorgeben. Ein bereits angelegter Servercharakter hat Vorrang. Ein eigener LAN-Server braucht für dauerhafte Profile ein separates Verzeichnis in `RPC_PROFILES`. Dort gelten frei gewählte Anmeldenamen. Dieses Verzeichnis darf nie mit einem öffentlichen Server geteilt werden.
 
-Im lokalen Spiel bestimmt der gewählte Name das Profil. Im [Online-Betrieb](betrieb.md) erhält jedes Discord-Konto eine beständige Spielerkennung. Für diese Kennung legt der Client ebenfalls ein lokales Profil an. Beim Wechsel auf einen anderen Rechner wandert die Figur nicht mit. Die automatisierten Grafiktests verwenden flüchtige Profile.
+### Einmaliger Neuanfang
+
+Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielbetrieb) `characterzurücksetzung` einen einmaligen Neuanfang freigeben. **I → N → Neu erstellen** öffnet den Editor. **Figur ersetzen** ersetzt das gesamte bisherige Profil inklusive Besitz und Standort und beendet die bisherigen Kontakte und Gespräche. Ein Abbruch oder ein Schreibfehler lässt die Figur und die Freigabe bestehen. Nach dem Speichern ist auch bei erneuter Rollenzuweisung kein zweiter Neuanfang möglich. Ein allgemeines Inventar und Geld existieren in diesem Spielstand noch nicht.
 
 ## Darstellung und Bewegung
 

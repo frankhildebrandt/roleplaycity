@@ -1,5 +1,6 @@
 local Layout = require("games.linden.editor.layout")
 local Stature = require("games.linden.character.stature")
+local Text = require("games.linden.social.text")
 local Panel = {}
 local rect, circle, line = overlay.rect, overlay.circle, overlay.line
 local paper, soft, ink, mint, gold = 0xfff9ee, 0xb2c5c6, 0x11232a, 0x8ce3c2, 0xffcf8f
@@ -48,35 +49,53 @@ local function stage(editor, layout, over)
     local fonts, zoom = editor.fonts, layout.zoom
     local small = layout.compact
     local pad = small and 16 or 34
+    if editor.page == 5 and editor.preview.zoom >= 0.5 then
+        overlay.glow(pad + 46, pad + 20, small and 130 or 210, small and 80 or 110, 0xcb0d1d24)
+    end
     circle(pad + 4, pad + 7, 4, gold)
-    fonts.bold:draw("LINDENKAI", pad + 17, pad, small and 13 or 15, gold, 2.2)
-    local name, size = editor.name, small and 22 or 34
-    local available = layout.stage * 0.40 - pad
+    local site = editor.site and editor.site.name or "Lindenholm"
+    local available = layout.undo.x - 2*pad
+    local labelSize = small and 13 or 15
+    local spacing = small and 0.5 or 1.5
+    labelSize = math.min(labelSize, labelSize * (available-17) / fonts.bold:width(site, labelSize, spacing))
+    fonts.bold:draw(site, pad + 17, pad, labelSize, gold, spacing)
+    local identity = editor.registration or editor.profile
+    local name, size = identity and identity.name or editor.name, small and 22 or 34
     size = math.max(16, math.min(size, size * available / fonts.serif:width(name, size, 0)))
     if fonts.serif:width(name, size, 0) > available then
-        repeat name = name:sub(1, -2) until #name == 0 or fonts.serif:width(name .. "...", size, 0) <= available
+        repeat name = Text.erase(name) until #name == 0 or fonts.serif:width(name .. "...", size, 0) <= available
         name = name .. "..."
     end
     fonts.serif:draw(name, pad, pad + 21, size, paper, 0)
     historyButton(layout.undo, -1, #editor.history.past > 0, over(layout.undo))
     historyButton(layout.redo, 1, #editor.history.future > 0, over(layout.redo))
     button(zoom, 0xed11232a, zoom.h / 2)
-    for i, label in ipairs({"Porträt", "Ganzkörper"}) do
+    for i, label in ipairs({editor.page == 5 and "Nahansicht" or "Porträt", "Ganzkörper"}) do
         local selected = (editor.preview.zoom >= 0.5) == (i == 1)
         local x = zoom.x + (i - 1) * zoom.w / 2
         if selected then rect(x + 4, zoom.y + 4, zoom.w / 2 - 8, zoom.h - 8, zoom.h / 2, 0x385158) end
         centered(fonts.bold, label, x + zoom.w / 4, zoom.cy, small and 14 or 17, selected and paper or soft)
     end
-    if not small and layout.stage > 490 then
-        local hint = editor.page == 3 and "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen"
-            or "Mit der Maus drehen   ·   Mausrad zum Zoomen"
+    if editor.preview.notice then
+        local label, size = editor.preview.notice, small and 13 or 16
+        local width = fonts.body:width(label, size, 0) + 22
+        rect(zoom.cx - width / 2, zoom.y - 32, width, 25, 12, 0xed11232a)
+        centered(fonts.body, label, zoom.cx, zoom.y - 19, size, gold)
+    end
+    if small and #layout.sections > 0 then
+        rect(zoom.cx - 75, layout.h - 15, 150, 15, 7, 0xb411232a)
+        centered(fonts.body, "Q / E   Bereich wechseln", zoom.cx, layout.h - 8, 12, paper)
+    elseif not small and layout.stage > 490 then
+        local hint = "Mit der Maus drehen   ·   Mausrad zum Zoomen"
+        if editor.page == 3 then hint = "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen" end
+        if editor.page == 5 then hint = "Q / E   Bereich wechseln    ·    Leertaste   Ansicht wechseln" end
         if over(layout.undo) or over(layout.redo) then hint = "Z   Rückgängig    ·    Y   Wiederholen" end
         local width = fonts.body:width(hint, 15, 0) + 24
         rect(zoom.cx - width * 0.5, layout.h - 27, width, 22, 11, 0xd411232a)
         centered(fonts.body, hint, zoom.cx, layout.h - 16, 15, 0xe9f3f0)
     end
     for i, area in ipairs(layout.angles) do
-        local label = ({"Front", "Profil", "Freie Sicht"})[i]
+        local label = ({"Front", "Profil", "F   Freie Sicht"})[i]
         local selected = i == 3 and editor.preview.clear
         rect(area.x + 2, area.y, area.w - 4, area.h, 8, selected and mint or 0xed11232a)
         centered(fonts.bold, label, area.cx, area.cy, small and 13 or 16, selected and ink or paper)
@@ -87,21 +106,28 @@ local function header(editor, layout, over)
     local fonts, small = editor.fonts, layout.compact
     local diceButton = layout.random
     local title = small and 27 or 40
-    fonts.serif:draw("Charakter", layout.x, diceButton.cy - title * 0.5, title, paper, 0)
+    local headings = {shop = "Anprobe", salon = "Friseur", reset = "Neuanfang"}
+    local heading = headings[editor.mode] or "Charakter"
+    local width = fonts.serif:width(heading, title, 0)
+    title = math.min(title, title * (diceButton.x - layout.x - 6) / width)
+    fonts.serif:draw(heading, layout.x, diceButton.cy - title * 0.5, title, paper, 0)
     button(diceButton, over(diceButton) and border or track)
     dice(diceButton.x + (small and 16 or 21), diceButton.cy)
-    local label = editor.page == 1 and "Alles würfeln" or "Nur " .. Layout.tabs[editor.page]
+    local label = editor.page == 1 and (editor.mode == "salon" and "Aussehen" or "Alles würfeln")
+        or "Nur " .. Layout.tabs[editor.page]
     centered(fonts.bold, label, diceButton.cx + 12, diceButton.cy, small and 14 or 17, paper)
     for i, tab in ipairs(layout.tabs) do
         local selected = i == editor.page
-        if over(tab) then button(tab, track, 6) end
-        centered(fonts.bold, Layout.tabs[i], tab.cx, tab.cy - 2, small and 13 or 18, selected and mint or soft)
+        local locked = editor.mode == "shop" and i ~= 5 or editor.mode == "salon" and i == 5
+        if not locked and over(tab) then button(tab, track, 6) end
+        local color = locked and 0x647880 or selected and mint or soft
+        centered(fonts.bold, Layout.tabs[i], tab.cx, tab.cy - 2, small and 13 or 18, color)
         rect(tab.x, tab.y + tab.h - 3, tab.w, selected and 3 or 1, 0, selected and mint or border)
     end
     for i, item in ipairs(layout.sections) do
         local selected = i == editor.section
         button(item, selected and 0x3e6162 or (over(item) and border or track), 7)
-        centered(fonts.bold, Layout.sections[i], item.cx, item.cy, small and 13 or 16, selected and mint or soft)
+        centered(fonts.bold, item.label, item.cx, item.cy, small and 13 or 16, selected and mint or soft)
     end
 end
 
@@ -119,7 +145,11 @@ local function controls(row, value, font, size, active)
             local x = row.x + row.radius + 3 + (i - 1) * row.gap
             if i == value then circle(x, row.cy, row.radius + 3, mint) end
             circle(x, row.cy, row.radius + 1, i == value and ink or border)
-            circle(x, row.cy, row.radius - 1, color)
+            circle(x, row.cy, row.radius - 1, color or ink)
+            if not color then
+                local offset = row.radius * 0.6
+                line(x - offset, row.cy + offset, x + offset, row.cy - offset, 2, soft)
+            end
         end
     elseif row.kind == "stepper" then
         button(row, track)
@@ -162,7 +192,7 @@ end
 function Panel.draw(editor, layout)
     local mx, my = input.position()
     local function over(r) return Layout.contains(r, mx, my) end
-    local fonts, size = editor.fonts, layout.compact and 15 or 19
+    local fonts, size = editor.fonts, layout.fontSize
     stage(editor, layout, over)
     rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, ink)
     rect(layout.stage, 0, 1, layout.h, 0, border)
@@ -179,8 +209,9 @@ function Panel.draw(editor, layout)
     rect(layout.x, layout.footer, layout.size, 1, 0, border)
     button(cancel, over(cancel) and border or track)
     button(save, over(save) and 0xb5f4dd or mint)
-    centered(fonts.bold, "Abbrechen", cancel.cx, cancel.cy, size, paper)
-    centered(fonts.bold, "Speichern", save.cx, save.cy, size, ink)
+    local verbs = {shop = "Mitnehmen", reset = "Figur ersetzen", start = "Losspielen"}
+    centered(fonts.bold, editor.registration and "Zurück" or "Abbrechen", cancel.cx, cancel.cy, size, paper)
+    centered(fonts.bold, verbs[editor.mode] or "Speichern", save.cx, save.cy, size, ink)
 end
 
 return Panel

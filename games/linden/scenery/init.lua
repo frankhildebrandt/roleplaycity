@@ -7,17 +7,18 @@ local Buildings = require("games.linden.scenery.buildings")
 local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
-local Doors = require("games.linden.placements.polizei.tueren")
-local SlidingDoors = require("games.linden.placements.schiebetueren")
+local Corners = require("games.linden.scenery.corners")
+local Doors = require("games.linden.scenery.doors")
+local Motion = require("games.linden.doors.motion")
 local Scenery = {
+    door = Doors.new, drawDoor = Doors.draw,
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.clocks"),
     precipitation = require("games.linden.scenery.rain"),
 }
 
-function Scenery.update(world)
-    if world.objects and world.objects.polizeiDoors then Doors.display(world) end
-    SlidingDoors.display(world)
+function Scenery.update(world, time)
+    if world.objects then Motion.display(world, time) end
 end
 
 -- Only level streets can use a single reflected camera. Hills use a rough sky reflection.
@@ -45,28 +46,15 @@ function Scenery.tile(cell, detail)
         Nature.draw(g, cell, detail)
         City.draw(g, cell, detail)
         Coast.draw(g, cell, detail)
+        Corners.draw(g, cell, detail)
         for _, b in ipairs(cell.buildings) do Buildings.draw(g, b, detail) end
         for _, plot in ipairs(cell.plots) do Plots.draw(g, cell, plot, detail) end
     end
     if cell.park then park(g, cell, detail) end
+    Doors.frames(g, cell)
     for _, shop in ipairs(cell.shops) do
         facade(g, shop, cell, detail)
         if not shop.fitted then store(g, shop, detail) end
-    end
-    g:upload()
-    return g
-end
-
-function Scenery.door()
-    local g = Geometry.new()
-    g:box(0, 1.49, 0, 1.86, 2.98, 0.136, 0x183f3b)
-    for _, sign in ipairs({-1, 1}) do
-        g:box(0, 1.81, sign * 0.079, 1.59, 1.92, 0.035, 0x49696b)
-        g:box(0, 1.81, sign * 0.107, 0.07, 2.11, 0.044, 0x173b38)
-        g:box(0, 2.29, sign * 0.107, 1.69, 0.067, 0.044, 0x173b38)
-        g:box(0, 0.414, sign * 0.086, 1.57, 0.52, 0.045, 0x266052)
-        g:box(0.674, 1.27, sign * 0.16, 0.045, 0.53, 0.051, 0xedb963)
-        g:box(0, 1.82, sign * 0.127, 0.91, 0.34, 0.049, 0x233d39)
     end
     g:upload()
     return g
@@ -107,6 +95,7 @@ end
 
 function Scenery.lights(renderer, cell, player, climate)
     streetLights(renderer, cell, player, climate)
+    Corners.lights(renderer, cell, player, climate)
     if cell.venues then return venueLights(renderer, cell, player) end
     local relativeZ = player.z - cell.z
     if relativeZ > 10 or relativeZ < -14 then return end
@@ -121,9 +110,10 @@ function Scenery.lights(renderer, cell, player, climate)
     end
 end
 
-function Scenery.labels(fonts, cell, open)
+function Scenery.labels(fonts, cell, open, world)
     if not cell.quay then
         Coast.label(fonts, cell)
+        Corners.label(fonts, cell)
         for _, b in ipairs(cell.buildings) do Buildings.label(fonts, b, cell.x + b.x, cell.z + b.z) end
         for _, plot in ipairs(cell.plots) do Plots.label(fonts, cell, plot) end
         return
@@ -136,9 +126,7 @@ function Scenery.labels(fonts, cell, open)
         if not shop.fitted then
             fonts.serif:sign(shop.sign, door.x, 3.628, z + 0.35, 0.635, 0, cream, 0.12)
         end
-        if not open[door.id] then
-            fonts.bold:sign(shop.plaque, door.x, 1.82, z + 0.158, 0.146, 0, cream, 0.08)
-        end
+        Doors.label(fonts, shop, world or {open = open}, cream)
     end
     if cell.shops[2].fitted then return end
     fonts.serif:sign("Kaffee", x + 2.15, 0.91, z + 1.35, 0.17, 0, cream, 0.02)

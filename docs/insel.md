@@ -14,7 +14,7 @@ Die Küstenlinie umschließt rund **56,5 km² Land** nach Abzug des Sees. Die In
 
 Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
 
-![Die neun Gebäude auf der Tablet-Karte im Spiel](gebaeude.png)
+![Die 15 Gebäude auf der Tablet-Karte im Spiel](gebaeude.png)
 
 | Nr. | Bausatz | Standort | Sitzplätze |
 | ---: | --- | --- | ---: |
@@ -27,8 +27,18 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 7 | [Stadtwache](polizei.md) | Östliche Altstadt | 42 |
 | 8 | [Landwache](polizei.md) | Mühlgrund | 5 |
 | 9 | [Hafenposten](polizei.md) | Südhafen | 3 |
+| 10 | [Baudi](../examples/baudi/haus/README.md) | Westbogen | 43 |
+| 11 | Fundstück | Kaiweg im Südhafen | 7 |
+| 12 | Wind und Wetter | Lindenkai | 7 |
+| 13 | Saum & Seide | Alter Markt | 7 |
+| 14 | Atelier Havn | Oststrand | 7 |
+| 15 | Küstenschnitt | Lindenkai | 13 |
 
-Die neun Ziele bieten zusammen **120 Sitzplätze**. Der Server unterstützt aktuell 16 Spieler. In der [Stadtwache](polizei.md#rundgang-durch-die-stadtwache) liegen 15 Plätze im Erdgeschoss, zehn auf der Personaletage und 17 in Besprechungsraum und Leitungsbüro. Die Treppe beginnt links vom Empfang.
+Baudi hat vor dem Eingang 24 Parkplätze, einen Bäcker an der Kasse, eine seitliche Gartenabteilung und eine durchgehende Lkw-Zufahrt zum offenen Lagertor. Die neun Reklametafeln sind [separat platziert](../games/linden/placements/baudi/reklame.lua). Die Fahrzeuge auf dem Gelände sind Kulisse. Die vier Modeläden unterscheiden sich in Preislage, Architektur und Einrichtung. Die Preisschilder dienen der Atmosphäre. Eine Abbuchung gibt es noch nicht.
+
+Drei abgelegene Treffpunkte bieten Raum für eigene Geschichten. Der gelbe Kran markiert den Netzhof 7 am Südhafen, der alte Schornstein das Schöpfwerk II westlich der Salzmarsch und der Funkmast den Küstenfunk N4 nordöstlich des Nordkaps. Am Ausguck Adlerhöhe führt die Treppe zur Plattform.
+
+Der Server ist für 128 Plätze konfiguriert. In der [Stadtwache](polizei.md#rundgang-durch-die-stadtwache) liegen 15 Plätze im Erdgeschoss, zehn auf der Personaletage und 17 in Besprechungsraum und Leitungsbüro. Die Treppe beginnt links vom Empfang.
 
 Im Erdgeschoss führt das Dienstzimmer zu drei Zellen. Geh mittig vor eine Gittertür und drücke **E**. Solange jemand im Durchgang steht, bleibt die Tür offen. Die drei Pritschen zählen zu den 15 Plätzen im Erdgeschoss.
 
@@ -71,7 +81,7 @@ Acht ebene Flächen mit zusammen 106.576 m² sind mit Pfosten markiert. Die Nutz
 
 - **Laden**. Lua legt Straßen, Gebäude, Grundstücke und Regeln fest. Räumliche [Indizes](../engine/world/buckets.lua) gruppieren Objekte nach Standort. Der Server liest die Objektbeschreibungen samt Kollisionsboxen. Er braucht weder eine Grafikkarte noch die Textur- und Dreiecksdaten der Modelle.
 - **Gehen**. Client und Server bestimmen die Bodenhöhe aus denselben Dreiecken auf einem 2-m-Raster. Der Server testet in kleinen Schritten den Radius der Figur gegen nahe Hindernisse. Stimmen berücksichtigen den Höhenunterschied. Eine Schnellreise nennt eine bekannte ID. Der Server prüft Sitzstatus, Ziel und Platz für die Ankunft.
-- **Darstellen**. Im Nahbereich bleiben maximal 7 × 7 Kacheln zu je 48 m geladen. Bei Bewegung bereitet der Client die nächsten [Kacheln](../engine/client/tiles.lua) und den [Horizont](../games/linden/scenery/horizon.lua) in zwei getrennten Warteschlangen mit je etwa 3 ms Zeitbudget vor. Ein einzelner Aufbau darf länger dauern. Ein weiter Sprung lädt die neue Umgebung synchron. Berge bleiben über gröbere Flächen bis etwa 3,3 km sichtbar.
+- **Darstellen**. Im Nahbereich bleiben je nach Einstellung bis zu 9 × 9 Kacheln zu je 48 m geladen. Bei Bewegung bereitet der Client die nächsten [Kacheln](../engine/client/tiles.lua) und den [Horizont](../games/linden/scenery/horizon.lua) in zwei getrennten Warteschlangen mit je etwa 3 ms Zeitbudget vor. Ein einzelner Aufbau darf länger dauern. Ein weiter Sprung lädt die neue Umgebung synchron. Berge bleiben über gröbere Flächen je nach Sichtweite bis etwa 2,2, 3,3 oder 4,3 km sichtbar.
 - **Zeichnen**. Lua fordert Netze und gruppierte Modellinstanzen an. Die C++-Bindungen erstellen die Puffer und reichen die Zeichenbefehle an raylib weiter. Die Shader berechnen unter anderem Fahrbahnmarkierungen, Wasser, Licht und Nebel. Der [Objekt-Renderer](../engine/client/objects.lua) wählt die Detailstufe nach Abstand und Größe. Bei wiederholten Modellen teilt er Texturen und Netze innerhalb des geladenen Bereichs.
 
 ### Leistung messen

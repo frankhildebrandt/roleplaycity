@@ -1,13 +1,30 @@
 local walls = {0xb96248, 0xe9bb83, 0xe0aa84, 0xe2d4b8, 0xbe806a, 0xd89a62}
 local trim, slate = 0xf4debb, 0x415767
 local dark = 0x31414a
+local frameW, frameH, paneW, paneH = 1.6, 2.18, 1.36, 1.93
+
+-- The distant pane and frame share their edges in one plane.
+local function flatWindow(g, x, y, z, mirror, blue)
+    local function strip(cx, cy, w, h, color)
+        local a, b = cx - mirror * w / 2, cx + mirror * w / 2
+        local lo, hi = cy - h / 2, cy + h / 2
+        g:triangle(a, lo, z, b, lo, z, b, hi, z, color)
+        g:triangle(a, lo, z, b, hi, z, a, hi, z, color)
+    end
+    local side, rail = (frameW - paneW) / 2, (frameH - paneH) / 2
+    strip(x, y, paneW, paneH, blue)
+    for s = -1, 1, 2 do
+        strip(x + s * (paneW + side) / 2, y, side, paneH, trim)
+        strip(x, y + s * (paneH + rail) / 2, frameW, rail, trim)
+    end
+end
 
 local function window(g, x, y, z, mirror, detail, seed)
     local blue = ({0x567385, 0x497083, 0x465b68, 0x617b89})[seed % 4 + 1]
     if (math.floor(x * 13 + y * 17) + seed) % 7 < 3 then blue = blue + 0x16000000 end
-    g:box(x, y, z, 1.6, 2.18, 0.15, trim)
-    g:box(x, y, z + mirror * 0.09, 1.36, 1.93, 0.07, blue)
-    if detail > 1 then return end
+    if detail > 1 then return flatWindow(g, x, y, z + mirror * 0.125, mirror, blue) end
+    g:box(x, y, z, frameW, frameH, 0.15, trim)
+    g:box(x, y, z + mirror * 0.09, paneW, paneH, 0.07, blue)
     g:box(x, y - 1.11, z + mirror * 0.11, 1.91, 0.15, 0.37, trim)
     g:box(x, y + 1.14, z + mirror * 0.13, 1.83, 0.16, 0.29, trim)
     g:box(x, y, z + mirror * 0.16, 0.075, 2, 0.075, trim)
@@ -52,7 +69,7 @@ return function(g, shop, cell, detail)
     local top = 4.3 + floors * 3.15
     local wall = walls[seed % #walls + 1]
     g:box(x, (top + 4.12) / 2, -5.5, 12.76, top - 4.12, 11.27, wall)
-    g:box(x, 4.22, -5.5, 12.8, 0.33, 11.93, trim)
+    g:box(x, 4.225, -5.5, 12.8, 0.33, 11.93, trim)
     g:box(x, 4.56, -5.5, 12.8, 0.14, 11.6, wall)
     for i = 1, floors do
         local y = 4.25 + (i - 0.5) * 3.15

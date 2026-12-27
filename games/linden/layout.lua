@@ -1,7 +1,9 @@
 local district = require("games.linden.districts")
 local Seats = require("games.linden.seats")
+local Doors = require("games.linden.placements.haustueren")
 local Island = require("games.linden.island")
 local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
+Doors.register(objects)
 local Layout = {
     size = objects.size, extent = require("games.linden.island.atlas").extent,
     terrain = require("games.linden.island.terrain"),
@@ -28,10 +30,8 @@ local function cafeTable(cell, room, x, z)
     end
 end
 
-local function shop(cell, index, x, business)
-    local door = solid(cell, x, 0, 2, 0.22, 3.2)
-    door.id = cell.id * 3 + index
-    cell.doors[#cell.doors + 1] = door
+local function shop(cell, index, x, business, placements)
+    local door = Doors.quay(placements, cell, index, x)
     local room = {
         door = door, x = x, index = index, tables = {},
         title = business[1], sign = business[2], plaque = business[3], fitted = business.fitted,
@@ -78,7 +78,7 @@ local function generate(cell, placements)
     if row.park then
         park(cell)
     else
-        for index, business in ipairs(row) do shop(cell, index, (index - 2) * 12.8, business) end
+        for index, business in ipairs(row) do shop(cell, index, (index - 2) * 12.8, business, placements) end
         if not cell.shops[2].fitted then solid(cell, 2.15, 1.25, 0.76, 0.6, 1.05) end
     end
     for _, sign in ipairs({-1, 1}) do
@@ -93,6 +93,7 @@ end
 
 -- Share the island definition while keeping the local workshop's object index independent.
 function Layout.withObjects(placements)
+    Doors.register(placements)
     return {
         size = Layout.size, extent = Layout.extent, terrain = Layout.terrain, clearance = Layout.clearance,
         objects = placements, generate = function(cell) generate(cell, placements) end,

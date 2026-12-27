@@ -14,15 +14,22 @@ function World:height(x, z)
     return self.terrain and self.terrain.height(x, z) or 0
 end
 
+-- A moving leaf keeps its own collider even when its doorway is open.
+local function collider(world, box)
+    return (world.poses and world.poses[box]) or (not world.open[box.id] and box)
+end
+
 function World:blocked(x, z, radius)
     if math.max(math.abs(x), math.abs(z)) + radius > self.grid.edge then return true end
     if self.terrain and self.terrain.blocked(x, z, radius) then return true end
+    local floor
     return self.grid:visit(x - radius, z - radius, x + radius, z + radius, function(cell)
-        for _, box in ipairs(cell.solids) do
-            if not self.open[box.id] and Collision.overlaps(box, x, z, radius) then
+        for _, solid in ipairs(cell.solids) do
+            local box = collider(self, solid)
+            if box and Collision.overlaps(box, x, z, radius) then
                 if not box.volume then return true end
-                local floor = self:height(x, z)
-                if box.y < floor + self.clearance and box.y + box.h > floor + 0.04 then return true end
+                floor = floor or self:height(x, z)
+                if box.y < floor + self.clearance and box.y + box.h > floor + (box.step or 0.04) then return true end
             end
         end
     end)
@@ -43,8 +50,9 @@ function World:trace(from, to, padding)
     local first = 1
     self.grid:visit(math.min(from.x, to.x) - padding, math.min(from.z, to.z) - padding,
                     math.max(from.x, to.x) + padding, math.max(from.z, to.z) + padding, function(cell)
-        for _, box in ipairs(cell.solids) do
-            if not self.open[box.id] then first = math.min(first, Collision.trace(box, from, to, padding)) end
+        for _, solid in ipairs(cell.solids) do
+            local box = collider(self, solid)
+            if box then first = math.min(first, Collision.trace(box, from, to, padding)) end
         end
     end)
     if self.terrain then

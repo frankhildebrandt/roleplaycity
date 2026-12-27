@@ -1,5 +1,6 @@
 local Tiles = require("engine.client.tiles")
 local Objects = require("engine.client.objects")
+local Lens = require("engine.client.lens")
 local shader = require("engine.client.shader")
 local Scene = {}
 Scene.__index = Scene
@@ -16,9 +17,16 @@ function Scene.new(world, style, fonts)
     }, Scene)
 end
 
+function Scene:configure(graphics)
+    if not self.graphics then self.lens = Lens.new(self.renderer) end
+    self.graphics = graphics
+    self.range, self.detail = graphics.range, graphics.detail
+    self.renderer:sight(({2080, 3140, 4090})[self.range])
+end
+
 -- Reuse terrain and unchanged models between edits, including across undo and redo.
 function Scene:replace(world, reload)
-    for _, tile in pairs(self.tiles.loaded) do tile.mesh:release() end
+    self.tiles:release()
     self.tiles = Tiles.new(world.grid, self.style.scenery)
     self.objects:replace(world.objects, reload)
     self.world = world
@@ -26,11 +34,15 @@ end
 
 -- Pose each avatar once so the camera, shadows and color pass agree about its position.
 function Scene:update(player, actors, time, warmup)
-    if self.style.scenery.update then self.style.scenery.update(self.world) end
+    if self.style.scenery.update then self.style.scenery.update(self.world, time) end
+    local range, detail = self.range or 2, self.detail or 2
+    self.tiles:setQuality(range, detail)
+    if self.horizon then self.horizon:setQuality(range, detail) end
+    if self.objects then self.objects:setQuality(range, detail) end
     warmup = warmup or not self.tiles.x
         or (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2 > 144^2
     self.tiles:update(player, warmup and 10 or nil)
-    if self.horizon then self.horizon:update(player, warmup) end
+    if self.horizon then self.horizon:update(player, warmup, self.tiles) end
     if self.objects then self.objects:update(player) end
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
@@ -47,13 +59,15 @@ function Scene:draw(player, actors, camera, time, shadow)
     for _, tile in pairs(self.tiles.loaded) do
         local cell = tile.cell
         local dx, dz = cell.x - player.x, cell.z - player.z
-        local visible = camera.overview or dx * math.sin(camera.yaw) - dz * math.cos(camera.yaw) > -40
+        local visible = camera.overview or dx * math.sin(camera.yaw) - dz * math.cos(camera.yaw) > -55
         if camera.reflected and tile.detail == 2 then visible = false end
         if (shadow and math.max(math.abs(dx), math.abs(dz)) < 70) or (not shadow and visible) then
             renderer:draw(tile.mesh, cell.x, 0, cell.z, 0, 0, 0)
-            if self.door and tile.detail == 0 then
+            if self.door then
                 for _, door in ipairs(cell.doors) do
-                    if not door.object and not self.world.open[door.id] then
+                    if not door.object and self.style.scenery.drawDoor then
+                        self.style.scenery.drawDoor(renderer, self.door, door, self.world)
+                    elseif not door.object and not self.world.open[door.id] then
                         renderer:draw(self.door, door.x, 0, door.z, 0, 0, 0)
                     end
                 end
@@ -86,7 +100,8 @@ function Scene:colorPass(player, actors, camera, time, climate)
     if style.scenery.lights then
         style.scenery.lights(renderer, self.world.grid:at(player.x, player.z), player, climate)
     end
-    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, style.fov, style.sky, style.horizon,
+    local fov = self.graphics and self.graphics.fov or style.fov
+    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, fov, style.sky, style.horizon,
                    self.world.environment and climate.seconds or time, style.farPlane, camera.centerX)
     self:draw(player, actors, camera, time, false)
     if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate) end
@@ -105,7 +120,8 @@ function Scene:render(player, actors, camera, time, guides)
     self:draw(player, actors, camera, time, true)
     renderer:endShadow()
 
-    local plane = style.scenery.reflection and style.scenery.reflection(self.world, player, climate)
+    local reflections = not self.graphics or self.graphics.reflections
+    local plane = reflections and style.scenery.reflection and style.scenery.reflection(self.world, player, climate)
     if plane and renderer:beginReflection(plane) then
         self:colorPass(player, actors, mirrored(camera, plane), time, climate)
         renderer:endReflection()
@@ -114,17 +130,19 @@ function Scene:render(player, actors, camera, time, guides)
         if avatar.contacts then avatar:contacts(renderer, camera.eye) end
     end
     window.begin()
+    if self.lens then self.lens:begin(self, camera, player.id, time) end
     self:colorPass(player, actors, camera, time, climate)
     if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate) end
     if style.scenery.labels then
         for _, tile in pairs(self.tiles.loaded) do
             if tile.detail <= (self.style.scenery.labelDetail and self.style.scenery.labelDetail(tile.cell) or 0) then
-                style.scenery.labels(self.fonts, tile.cell, self.world.open)
+                style.scenery.labels(self.fonts, tile.cell, self.world.open, self.world)
             end
         end
     end
     if guides then guides() end
     renderer:finish()
+    if self.lens then renderer:endEffects() end
 end
 
 return Scene

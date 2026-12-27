@@ -50,8 +50,13 @@ local function click(editor, layout, x, y)
         end
         for i, row in ipairs(layout.rows) do
             if hit(row) then
-                editor.row = i
-                return mouseRow(editor, row, x)
+                editor:choose(i)
+                if y >= row.y then
+                    mouseRow(editor, row, x)
+                elseif editor.page == 5 then
+                    editor.preview.zoom = 1
+                end
+                return
             end
         end
     end
@@ -70,28 +75,37 @@ return function(editor, dt)
     if input.pressed(string.byte("Y")) then return editor.history:step(editor, false) end
     if input.pressed(key.tab) then
         editor.keyboard = true
-        return editor:select(editor.page % #Layout.tabs + 1)
+        local by = input.down(key.shift) and -1 or 1
+        if editor.mode == "shop" then
+            return editor:focus((editor.section - 1 + by) % #Layout.new(5, editor.section).sections + 1)
+        end
+        local count = editor.mode == "salon" and 4 or #Layout.tabs
+        return editor:select((editor.page - 1 + by) % count + 1)
     end
     local preview, layout = editor.preview, Layout.new(editor.page, editor.section)
-    if editor.page == 3 then
+    if #layout.sections > 0 then
         local by = direction(string.byte("E"), string.byte("Q"))
-        if by ~= 0 then return editor:focus((editor.section - 1 + by) % #layout.sections + 1) end
-        if input.pressed(string.byte("F")) then preview:angle(3) end
+        if by ~= 0 then
+            editor.keyboard = true
+            return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
+        end
     end
+    if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end
     if input.pressed(key.space) then preview.zoom = preview.zoom < 0.5 and 1 or 0 end
     local ystep, xstep = direction(key.down, key.up), direction(key.right, key.left)
     if ystep ~= 0 or xstep ~= 0 then
         editor.keyboard, editor.drag = true, nil
-        editor.row = (editor.row - 1 + ystep) % #layout.rows + 1
+        editor:choose((editor.row - 1 + ystep) % #layout.rows + 1)
         step(editor, layout.rows[editor.row], xstep)
     end
     local x, y = input.position()
     local rightClick, reset = input.clicked(1), input.pressed(string.byte("R"))
     if rightClick or reset then
         for i, row in ipairs(layout.rows) do
-            if row.kind == "slider" and (rightClick and Layout.contains(row, x, y) or reset and editor.row == i) then
-                editor.row, editor.drag = i, nil
-                return editor:set(row.id, (row.count + 1) / 2)
+            if row.reset and (rightClick and Layout.contains(row, x, y) or reset and editor.row == i) then
+                editor:choose(i)
+                editor.drag = nil
+                return editor:set(row.id, row.reset)
             end
         end
     end

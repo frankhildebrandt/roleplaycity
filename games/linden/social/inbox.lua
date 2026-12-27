@@ -103,13 +103,13 @@ function Inbox:receive(data, environment)
     elseif action == "offered" then
         self.offered = true
     elseif action == "invite" then
-        local number, name = detail:match("^(%d+) ([%w_%-]+)$")
-        if not number then return end
+        local number, name = detail:match("^(%d+) (.+)$")
+        if not number or #name > 64 or not Text.valid(name) then return end
         self.invite = {number = number, name = name}
         self:notify(name, "Möchte Nummern tauschen", "contacts")
     elseif action == "contact" then
-        local number, id, name = detail:match("^(%d+) (%d+) ([%w_%-]+)$")
-        if not name or self.contacts[number] then return end
+        local number, id, name = detail:match("^(%d+) (%d+) (.+)$")
+        if not name or #name > 64 or not Text.valid(name) or self.contacts[number] then return end
         self.invite, self.offered = nil, nil
         local contact = {number = number, name = name, slot = tonumber(id), history = {}, unread = 0}
         self.contacts[number] = contact

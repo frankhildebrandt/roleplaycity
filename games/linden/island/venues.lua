@@ -10,6 +10,12 @@ local function venue(id, name, description, x, z, distance, yaw, door, pitch)
     }
 end
 
+local function store(id, name, description, x, z, distance, yaw, style)
+    local site = venue(id, name, description, x, z, distance, yaw)
+    site.service, site.style = style and "shop" or "salon", style
+    return site
+end
+
 return {
     venue("shop", "Korn & Koje", "Laden am Brunnenplatz", 88, 1, 5.6),
     venue("restaurant", "Kutter & Klee", "Restaurant am Alten Markt", 18, -53, 5.8),
@@ -20,4 +26,10 @@ return {
     venue("stadt", "Stadtwache", "Polizei in der Altstadt Ost", 143, -59, 11.6, 0, 0, -0.225),
     venue("land", "Landwache", "Polizei in Mühlgrund", 657, -1480, 8, 90, -1.45),
     venue("posten", "Hafenposten", "Polizei am Südhafen", 438, 3553, 8, -90, -1.55),
+    venue("baudi", "Baudi", "Bau- und Gartenmarkt am Westbogen", -243, -26, 13, 0, 0, -0.10),
+    store("fundstueck", "Fundstück", "Secondhand am Kaiweg · günstig", 330, 3457, 6, 0, 1),
+    store("wind", "Wind und Wetter", "Outdoor am Lindenkai · Mittelklasse", 24, 31, 5.4, 180, 2),
+    store("seide", "Saum & Seide", "Am Alten Markt · gehoben", -35, -98, 6, 180, 3),
+    store("havn", "Atelier Havn", "Couture am Oststrand · exklusiv", 3148, -2072, 8, 180, 4),
+    store("friseur", "Küstenschnitt", "Friseur am Lindenkai", -24, 31, 5.4, 180),
 }

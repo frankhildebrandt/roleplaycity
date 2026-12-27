@@ -93,4 +93,4 @@ Ohne ID baut das Skript alle 61 eigenen Modelle. Es legt GLBs mit `LOD0_` bis `L
 
 ## Grenzen
 
-Die Außentüren stehen offen. Die Schiebetüren bieten Sichtschutz und lassen sich von beiden Seiten öffnen. Es gibt keine Verriegelung oder eigene Raumakustik. Der Sprachmodus bleibt beim Sitzen erhalten. Fenster und Spiegel verwenden vereinfachte Flächen. Notebook, Dienstplan, Wasserhahn und Küchengeräte sind Requisiten. Die Demo läuft für eine Person. Im regulären Spiel können weiterhin höchstens 16 Personen gleichzeitig teilnehmen.
+Am Haupteingang auf Lindenholm öffnet sich die Tür bei Annäherung. Die Schiebetüren bieten Sichtschutz und lassen sich von beiden Seiten öffnen. Es gibt keine Verriegelung oder eigene Raumakustik. Der Sprachmodus bleibt beim Sitzen erhalten. Fenster und Spiegel verwenden vereinfachte Flächen. Notebook, Dienstplan, Wasserhahn und Küchengeräte sind Requisiten. Die Demo läuft für eine Person. Im regulären Spiel sind 128 Plätze konfiguriert.

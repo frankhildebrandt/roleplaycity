@@ -1,0 +1,92 @@
+local Mesh = require("games.linden.character.accessories.mesh")
+local sin, cos, pi = math.sin, math.cos, math.pi
+local navy, seam, lining = 0x234556, 0x436978, 0x142935
+
+-- Curved bill with a bound edge and darker underside.
+local function visor(mesh)
+    local heel, front, lower, back = {}, {}, {}, {}
+    for i = 1, 25 do
+        local u = (i-13) / 12
+        local x = 81 * u
+        local inner, outer = -101 + 59*u*u, -181 + 67*u*u + 42*u^8
+        local y, tip = 25 - 0.12*inner, 28 - 13*u*u
+        heel[i], front[i] = {x, y, inner}, {x, tip, outer}
+        back[i], lower[i] = {x, y-5, inner}, {x, tip-5, outer}
+    end
+    mesh:strip(front, heel, navy)
+    mesh:strip(lower, front, 0xd7b67a)
+    mesh:strip(back, lower, lining)
+    mesh:strip({back[1], lower[1]}, {heel[1], front[1]}, navy)
+    mesh:strip({lower[25], back[25]}, {front[25], heel[25]}, navy)
+end
+
+local function cap(mesh, far)
+    local function dome(x, y, z, angle)
+        local curve = 1 + 0.075 * sin(angle*2)^2
+        return {x*curve, y - z*0.12, z*curve}
+    end
+    local panels = {
+        {17, 72, 94}, {17, 87, 114, lining}, {20, 90, 117, seam}, {29, 90, 117, navy},
+        {30, 90, 117, seam}, {57, 89, 115, navy}, {82, 84, 108, navy}, {104, 74, 95, navy},
+        {121, 57, 76, navy}, {132, 37, 49, navy}, {138, 18, 24, navy}, {140, 0, 0, navy},
+    }
+    mesh:loft(panels, far and 20 or 40, dome)
+    visor(mesh)
+    if far then return end
+    for i = 0, 5 do
+        local angle = (i+0.5) * pi / 3
+        local last
+        for j = 5, #panels do
+            local y, w, d = unpack(panels[j])
+            local p = dome(w*sin(angle), y, -d*cos(angle), angle)
+            if last then mesh:tube(last, p, 0.95, seam, nil, 4) end
+            last = p
+        end
+    end
+    mesh:oval(0, 140, 0, 8, 4, 8, seam, 12)
+    local a, b = {0, 53, -118}, {0, 89, -112}
+    mesh:triangle(a, {-16, 74, -116}, b, 0xe9c889)
+    mesh:triangle(b, {16, 74, -116}, a, 0xffe6b2)
+end
+
+local function beanie(mesh, far)
+    local wool, hem, fold = 0xb4522e, 0xdb713f, 0x793720
+    mesh:loft({
+        {9, 72, 96}, {9, 92, 119, fold}, {13, 96, 123, hem}, {49, 96, 122, hem},
+        {53, 93, 119, hem}, {53, 87, 113, fold}, {58, 90, 115, wool}, {83, 87, 109, wool},
+        {106, 79, 99, wool}, {127, 65, 81, wool}, {143, 43, 51, wool},
+        {150, 18, 22, wool}, {147, 0, 0, fold},
+    }, far and 28 or 112, function(x, y, z, angle)
+        local rib = (y <= 53 and 0.009 or 0.005) * cos(56*angle)
+        local curve = 1 + rib + 0.055 * sin(angle*2)^2
+        return {x*curve, y - z*0.14, z*curve + math.max(0, y-86)*0.18}
+    end)
+    mesh:box(0, 43, -124, 29, 19, 3.5, 0xefe0bd)
+    mesh:box(0, 43, -126, 16, 4, 1, 0x653a2c)
+end
+
+local function fedora(mesh, far)
+    local felt, edge, band = 0x83573c, 0xab7956, 0x362b2b
+    mesh:loft({
+        {20, 72, 97}, {20, 139, 158, 0x644331}, {22, 141, 160, edge},
+        {25, 139, 158, edge}, {25, 92, 119, felt}, {30, 92, 119, felt},
+        {32, 93, 120, band}, {55, 92, 119, band}, {57, 90, 117, 0x52403b},
+        {91, 85, 111, felt}, {126, 76, 99, felt}, {137, 71, 94, felt}, {141, 64, 87, felt},
+        {141, 56, 76, felt}, {132, 40, 54, 0x714832}, {130, 0, 0, felt},
+    }, far and 24 or 48, function(x, y, z, angle)
+        local turn = math.max(0, math.abs(x)-92) * 0.31
+        local pinch = math.max(0, y-62) * math.max(0, -z-34) * 0.000035
+        return {x*(1-pinch), y + turn - z*0.055, z}
+    end)
+    mesh:box(92, 43, 0, 5, 19, 31, 0x473337)
+    mesh:box(95, 43, 0, 3, 21, 8, 0xd9a35f)
+end
+
+local styles = {[2] = cap, [3] = beanie, [4] = fedora}
+local hat = Mesh.cached(function(mesh, style, far) styles[style](mesh, far) end)
+
+return function(renderer, pose, look, far)
+    local model = hat(look.hat + (far and 4 or 0), look.hat, far)
+    local male = look.body == 1
+    renderer:attach(model, pose, "head", 0, male and 1.700 or 1.588, male and -0.054 or -0.046, 0, 0, 0)
+end

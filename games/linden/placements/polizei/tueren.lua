@@ -1,4 +1,6 @@
 -- Sliding leaves use regular object solids and the engine's replicated open-door set.
+local Leaf = require("games.linden.doors.leaf")
+local Motion = require("games.linden.doors.motion")
 local Doors = {}
 
 -- Linden reserves three door numbers per map cell. Allocate beyond the last shop.
@@ -19,18 +21,14 @@ function Doors.place(site, model, x, z, travel)
     local leaf = site:place(model, {x = doors and x or x + travel, z = z})
     if not doors then return end
     local box = site.world:door(leaf, doors.first + #doors + 1, reachable)
-    box.travel, box.floor = travel, site.world.floor or 0
+    box.floor = site.world.floor or 0
+    Leaf.slider(box, travel)
     doors[#doors + 1] = box
 end
 
--- The closed collision box stays at the threshold. Only the displayed leaf slides.
+-- Standalone station previews have no simulation clock.
 function Doors.display(world)
-    for _, box in ipairs(world.objects.polizeiDoors) do
-        local leaf = box.object
-        local dx = world.open[box.id] and box.travel or 0
-        leaf.x, leaf.z = box.x + leaf.c*dx, box.z - leaf.s*dx
-        leaf.cx, leaf.cz = leaf.x, leaf.z
-    end
+    Motion.preview(world, world.objects.polizeiDoors)
 end
 
 return Doors

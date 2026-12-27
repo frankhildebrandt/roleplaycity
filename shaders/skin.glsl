@@ -78,7 +78,8 @@ vec3 skinColor(vec3 base) {
     }
     base *= 1.0 + vec3(0.039, -0.066, -0.062) * flush;
     base *= 1.0 + vec3(0.035, -0.065, -0.035) * secondary.y;
-    float amount = floor(detail.w / 8.0);
+    if (detail.w >= 64.0) base = cosmetics(base);
+    float amount = mod(floor(detail.w / 8.0), 8.0);
     if (amount > 0.0 && close > 0.0) {
         float cheek = smoothstep(0.063, 0.116, -rest.z) * smoothstep(0.02, 0.79, tint.b);
         vec2 face = rest.xy;

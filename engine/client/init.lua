@@ -30,6 +30,10 @@ function Client.new(game, config, devices)
     }, Client)
     self.dispatch = function(action) self:action(action) end
     self.hud = style.hud.new(fonts, self.dispatch)
+    if style.settings then
+        self.settings = style.settings.new(config, fonts)
+        self.settings:apply(self)
+    end
     if style.editor then self.editor = style.editor.new(config, fonts) end
     return self
 end
@@ -42,17 +46,27 @@ function Client:connect()
 end
 
 function Client:action(action)
-    if action == "mute" then
+    local me = self.session.players[self.session.id]
+    if action == "use" and me and self.style.editorAt and self.style.editorAt(self.world, me, self.session) then
+        action = "editor"
+    end
+    if action == "settings" and self.settings then
+        if self.hud and self.hud.dismiss then self.hud:dismiss() end
+        self.settings:open()
+    elseif action == "capture" then
+        self.camera.locked = not self.camera.locked
+    elseif action == "microphone" then
+        self.silenced = not self.silenced
+    elseif action == "mute" then
         self.voice.muted = not self.voice.muted
     elseif action == "camera" then
         self.camera.first = not self.camera.first
     elseif self.hud and self.hud.screens and self.hud.screens[action] then
         if self.session.players[self.session.id] then self.hud:launch(action, self.style.view(self)) end
-    elseif action == "editor" and self.editor then
-        local me = self.session.players[self.session.id]
+    elseif (action == "editor" or action == "sheet") and self.editor then
         if me then
             if self.hud and self.hud.dismiss then self.hud:dismiss() end
-            self.editor:open(me)
+            self.editor:open(me, action == "sheet")
         end
     else
         self.session:action(action)
@@ -74,12 +88,16 @@ function Client:poll(dt)
     self.world.environment = session.environment and session.environment:at(clock.now())
     self.actors:update(session.players, dt)
     if self.editor then self.editor:sync(session) end
+    if self.editor and self.editor.active and self.editor.form then
+        if self.settings and self.settings.active then self.settings:cancel() self.settings:apply(self) end
+        if self.hud.device then self.hud:dismiss() end
+    end
     if session.closed then self.voice:close() end
     return self.actors.visible[session.id]
 end
 
 -- Require a fresh press after typing, losing focus or changing the destination of speech.
-function Client:transmit(talk)
+function Client:transmit(talk, permitted)
     local session = self.session
     local line = session.inbox and session.inbox.line
     local held = self.style.pushToTalk and self.style.pushToTalk()
@@ -88,21 +106,32 @@ function Client:transmit(talk)
     elseif not talk or (self.held and self.line ~= line) then
         self.blocked = true
     end
+    if self.line and self.line ~= line then self.resumeAt = clock.now() + 0.6 end
     self.held, self.line = held, line
     local active = self.game.voice and session.id and talk and not self.blocked
-    self.voice:capture(active, function(frame) session:voice(frame) end)
+    local microphone = self.game.voice and session.id and not self.silenced and not self.microphoneOff
+    local auto = microphone and permitted and not self.blocked and clock.now() >= (self.resumeAt or 0)
+    self.voice:capture(microphone and active, function(frame) session:voice(frame) end, auto, line)
 end
 
 function Client:control(dt)
     local editing = self.editor and self.editor.active
+    local settings = self.settings
     if self.session.closed then
+        if settings and settings.active then settings:cancel() settings:apply(self) end
+        if self.camera then self.camera:capture(false) end
         if input.pressed(key.escape) then self.quit = true
         elseif input.pressed(key.enter) then self:connect() end
         return
     end
     local x, z, run, talk = 0, 0, false, false
-    if editing then
+    local automatic = false
+    if settings and settings.active then
+        settings:control()
+        settings:apply(self)
+    elseif editing then
         self.editor:control(dt)
+        if self.editor.leave then self.quit = true end
         self.editor:sync(self.session)
     else
         local consumed
@@ -110,12 +139,23 @@ function Client:control(dt)
             consumed, talk = self.hud:control(self.style.view(self), dt)
         end
         if not consumed then
-            if input.pressed(key.escape) then self.quit = true return end
-            x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
+            if input.pressed(key.escape) and window.focused() then
+                if self.camera and self.camera.captured then self.camera.locked = false
+                else self.quit = true end
+            else
+                x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
+                automatic = true
+            end
+        elseif self.hud.app == "call" and self.session.inbox.line then
+            automatic = true
         end
     end
     self.session:move(x, z, run)
-    self:transmit(talk)
+    local modal = (settings and settings.active) or (self.editor and self.editor.active)
+    local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
+    local device = self.hud and self.hud.device
+    if self.camera then self.camera:capture(ready and not device) end
+    self:transmit(ready and talk or false, ready and automatic and (not device or self.hud.app == "call"))
     self.session.host:flush()
 end
 
@@ -141,12 +181,17 @@ function Client:render(time, capture)
     else
         window.begin()
     end
-    if not editing then self.hud:present(self.style.view(self), time) end
+    if self.settings and self.settings.active and player then
+        self.settings:render(self.scene.lens ~= nil)
+    elseif not editing then
+        self.hud:present(self.style.view(self), time)
+    end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish()
 end
 
 function Client:close()
+    self.camera:capture(false)
     self.voice:close()
     self.session:close("Beendet")
 end

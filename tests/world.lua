@@ -4,8 +4,13 @@ local sim = Simulation.new(Game)
 local world = sim.world
 local a, b = sim:join(1, "Anna"), sim:join(2, "Ben")
 assert(sim.count == 2 and not sim:join(1, "Eva"))
+local spawns = {}
 for id = 1, Game.capacity do
     local spawn = Game.spawn(id, "Test")
+    for _, other in ipairs(spawns) do
+        assert((spawn.x - other.x)^2 + (spawn.z - other.z)^2 > (Game.radius * 2)^2)
+    end
+    spawns[id] = spawn
     assert(not world:blocked(spawn.x, spawn.z, Game.radius), "Blocked spawn " .. id)
 end
 assert(not sim:action(a, "use"), "Distant use must fail")

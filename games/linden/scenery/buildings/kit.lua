@@ -27,7 +27,7 @@ function Kit:body(w, d, top, color)
     if self.detail <= 1 then self:box(0, -0.5, 0, w + 0.14, 1.92, d + 0.14, 0x928678) end
 end
 
--- Six triangles form a pitched roof with either end facing the street.
+-- Keep the underside of the overhang closed even when the fascia is omitted.
 function Kit:gable(x, z, w, d, y, top, wall, roof, alongX)
     local u, v = w / 2, d / 2
     if alongX then u, v = v, u end
@@ -43,7 +43,13 @@ function Kit:gable(x, z, w, d, y, top, wall, roof, alongX)
             self:tri(x + dx, y, z + dz, x, top, z - dz, x, top, z + dz, roof)
         end
     end
-    if self.detail <= 1 then self:box(x, y - 0.1, z, w, 0.2, d, roof) end
+    if self.detail <= 1 then
+        self:box(x, y - 0.1, z, w, 0.2, d, roof)
+    else
+        local left, right, back, front = x - w / 2, x + w / 2, z - d / 2, z + d / 2
+        self:tri(left, y, back, right, y, back, right, y, front, roof)
+        self:tri(left, y, back, right, y, front, left, y, front, roof)
+    end
 end
 
 function Kit:spire(w, d, y, top, roof)
@@ -63,9 +69,14 @@ function Kit:panel(x, y, z, w, h, color, side)
     self:tri(x - dx, lo, z - dz, x + dx, hi, z + dz, x - dx, hi, z - dz, color)
 end
 
+function Kit:windowColor(x, y, z, color)
+    if (math.floor(3 * x + 7 * y + z) + self.b.seed) % 9 < 4 then color = color + 0x16000000 end
+    return color
+end
+
 function Kit:window(x, y, z, w, h, color)
     local s = z < 0 and -1 or 1
-    if (math.floor(3 * x + 7 * y + z) + self.b.seed) % 9 < 4 then color = color + 0x16000000 end
+    color = self:windowColor(x, y, z, color)
     if self.detail > 0 then
         self:panel(x, y, z + s * 0.06, w, h, color)
         return

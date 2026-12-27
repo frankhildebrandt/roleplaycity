@@ -1,0 +1,61 @@
+-- Local metres from the entrance. The centre aisle and the rear cross aisle stay open.
+return {
+    {
+        name = "fundstueck",
+        till = {4.96, -8.21, -12},
+        table = {4.84, -4.08, 0},
+        fixtures = {
+            {"regal", -9.04, -4.11, 90},
+            {"staender_denim", -9.04, -8.18, 90},
+            {"staender_shirts", -6.31, -4.11, 90},
+            {"staender_denim", -6.31, -8.18, 90},
+            {"staender_denim", -3.46, -4.11, 90},
+            {"staender_shirts", -3.46, -8.18, 90},
+            {"staender_shirts", 9.04, -4.11, -90},
+            {"regal", 9.04, -8.18, -90},
+        },
+        plants = {{-8.41, -1.29}, {8.41, -1.29}},
+    },
+    {
+        name = "wind",
+        till = {5.14, -8.13, -17},
+        table = {-5.14, -8.13, 17},
+        fixtures = {
+            {"staender_parka", -4.57, -4.19, 34},
+            {"staender_fleece", 4.57, -4.19, -34},
+            {"staender_fleece", -9.04, -4.42, 90},
+            {"staender_parka", 9.04, -4.42, -90},
+            {"regal", -9.04, -8.02, 90},
+            {"regal", 9.04, -8.02, -90},
+        },
+        plants = {{-8.43, -1.43}, {8.43, -1.43}},
+    },
+    {
+        name = "seide",
+        till = {5.28, -3.94, -90},
+        table = {5.23, -8.12, -9},
+        fixtures = {
+            {"regal", -9.04, -4, 90},
+            {"staender_blazer", -9.04, -8.32, 90},
+            {"staender_kleider", -4.98, -4.15, 54},
+            {"staender_blazer", -4.98, -8.44, 126},
+            {"staender_kleider", 9.04, -4, -90},
+            {"regal", 9.04, -8.32, -90},
+        },
+        plants = {{-8.35, -1.41}, {-6.61, -6.32}, {8.35, -1.41}},
+    },
+    {
+        name = "havn",
+        till = {-5.1, -8.44, 0},
+        table = {-5.1, -4.01, 0},
+        fixtures = {
+            {"staender_anzug", -9.04, -5.13, 90},
+            {"regal", -9.04, -8.51, 90},
+            {"staender_mantel", 4.64, -4.24, 0},
+            {"staender_anzug", 4.64, -8.51, 0},
+            {"regal", 9.04, -4.24, -90},
+            {"staender_mantel", 9.04, -8.51, -90},
+        },
+        plants = {{-8.63, -1.65}, {8.63, -1.65}, {8.65, -6.36}},
+    },
+}

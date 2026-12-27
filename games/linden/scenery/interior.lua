@@ -36,7 +36,7 @@ local function counter(g, x, index)
     if index == 2 then
         g:box(x + 1.6, 1.39, -7.87, 1.66, 0.53, 0.65, 0x9c4940)
         g:box(x + 1.6, 1.61, -7.57, 1.68, 0.18, 0.35, 0xdedbc8)
-        g:box(x + 1.6, 1.15, -7.45, 1.66, 0.06, 0.41, 0x3f4540)
+        g:box(x + 1.6, 1.15, -7.45, 1.7, 0.06, 0.41, 0x3f4540)
         for i = 1, 4 do
             local px = x + 0.78 + 0.32 * i
             g:tube(px, 1.19, -7.42, px, 1.34, -7.42, 0.07, 0.1, 8, 0xf6ecd5)
@@ -63,7 +63,7 @@ return function(g, shop, accent)
     g:box(x, 0.036, -2.25, 2.38, 0.01, 3.01, accent)
     for _, sign in ipairs({-1, 1}) do
         g:box(x + 6.115 * sign, 0.62, -5.5, 0.15, 1.24, 10.88, accent)
-        g:box(x + 6 * sign, 1.25, -5.5, 0.23, 0.09, 10.88, oak)
+        g:box(x + 6 * sign, 1.25, -5.5, 0.23, 0.09, 10.96, oak)
         for i = 1, 3 do
             local z = -i * 2.8
             g:box(x + 6.05 * sign, 2.42, z, 0.095, 1.56, 1.3, walnut)

@@ -1,0 +1,174 @@
+local Game = require("games.linden")
+local Simulation = require("engine.simulation")
+local Characters = Game.characters
+local Editor = require("games.linden.editor")
+local Look = require("games.linden.character.look")
+local Ownership = require("games.linden.character.ownership")
+local Registration = require("games.linden.character.registration")
+local Atlas = require("games.linden.island.atlas")
+local store = {records = {}}
+
+function store:read(name) return self.records[name] end
+function store:write(name, data)
+    if self.failed then return false end
+    self.records[name] = data
+    return true
+end
+
+local editor, sim, player
+local session = {managed = true, id = 1}
+local function sync(status)
+    player = sim.players[1]
+    session.profile = assert(Characters.parse(Characters.packet(player, status)))
+    editor:sync(session)
+end
+
+local function ask(data)
+    sim.tick = sim.tick + 9
+    local status = Characters.request(sim, player, data)
+    sync(status)
+    return status
+end
+
+-- Keep real client confirmation separate from the mock server's receipt of the request.
+function session:action(data) self.sent = data end
+local function apply(expected)
+    session.sent = nil
+    editor:save()
+    editor:sync(session)
+    assert(editor.pending and editor.active and session.sent)
+    assert(ask(session.sent) == expected)
+end
+
+local function login()
+    sim = Simulation.new(Game, store)
+    sim.service = Game.service.new(sim, function() end)
+    session.players = sim.players
+    player = assert(sim:join(1, "Test"))
+    Characters.join(player)
+    sim.service:join(player)
+    editor = Editor.new({name = "Test", hidden = true}, {})
+    sync("ready")
+end
+
+local function enter(id)
+    local o = Atlas.targets[id].origin
+    player.x = o.x - 3.2 * math.sin(math.rad(o.yaw))
+    player.z = o.z - 3.2 * math.cos(math.rad(o.yaw))
+    assert(not sim.world:blocked(player.x, player.z, Game.radius), id)
+end
+
+login()
+for _, name in ipairs({"Anne  Müller", "O' Neil", " Anna", "x", "N0ra", "A\nB", "x_11", "a-"}) do
+    assert(not Registration.valid(name, 19))
+end
+assert(Registration.valid("Alva Dünen-Witt", 47) and Registration.valid("María O'Neil", 99))
+assert(not Registration.valid("Maja", 17) and not Registration.valid("Maja", 100))
+assert(editor.active and editor.form and not player.created)
+assert(not Game.action(sim.world, player, sim.players, "wave"))
+assert(ask("ch:" .. player.state.look) == "denied")
+local form = editor.form
+form.name, form.age = "Mia Hafen", "12"
+form:next()
+assert(form.error and editor.form)
+form.age = "28"
+form:next()
+assert(not editor.form and editor.registration and editor.draft.age == 1)
+editor:set("hat", 1)
+editor:set("outfit", 1)
+editor:set("ringR5", 1)
+local first = Look.encode(editor.draft)
+apply("saved")
+assert(player.created and not editor.active and player.characterName == "Mia Hafen")
+assert(ask("start 32 " .. first .. " Test Person") == "denied")
+local original = Look.decode(first)
+local changed = Look.decode(first)
+changed.hat = 3
+assert(ask("ch:" .. Look.encode(changed)) == "denied")
+assert(not Game.action(sim.world, player, sim.players, "ch:" .. Look.encode(changed)))
+
+for _, id in ipairs({"fundstueck", "wind", "seide", "havn"}) do
+    enter(id)
+    editor:open(player)
+    assert(editor.mode == "shop" and editor.page == 5)
+    editor:select(1)
+    assert(editor.page == 5)
+    changed.hair = original.hair % Look.limits.hair + 1
+    assert(ask("ch:" .. Look.encode(changed)) == "denied")
+    editor:set("hat", 3)
+    editor:set("ringR5", 3)
+    apply("saved")
+    assert(Ownership.has(player.wardrobe, "hat", 3))
+end
+local trip = Atlas.targets.wind
+player.x, player.z = trip.x, trip.z
+editor:open(player, true)
+local sheet = editor.sheet
+assert(sheet)
+sheet:select(2)
+sheet:change()
+assert(editor.draft.hat == 1)
+sheet:select(5)
+sheet.row = 5
+sheet:change()
+assert(editor.draft.ringR5 == 1)
+apply("saved")
+editor:open(player, true)
+editor.sheet:select(2)
+editor.sheet:change()
+assert(editor.draft.hat == 3)
+apply("saved")
+assert(ask("ch:" .. Look.encode(changed)) == "denied")
+
+enter("friseur")
+editor:open(player)
+assert(editor.mode == "salon")
+editor:select(5)
+assert(editor.page == 4)
+editor:select(1)
+editor:randomize()
+for _, field in ipairs(Look.fields) do
+    if Ownership.slot(field) then assert(editor.draft[field] == Look.decode(player.state.look)[field]) end
+end
+editor:set("hair", changed.hair)
+local haircut = Look.encode(editor.draft)
+apply("saved")
+assert(player.state.look == haircut)
+local outfit = Look.decode(haircut)
+outfit.hat = 4
+assert(ask("ch:" .. Look.encode(outfit)) == "denied")
+local x, z = player.x, player.z
+sim:leave(1)
+login()
+assert(not editor.active and player.created and player.state.look == haircut)
+assert(math.abs(x-player.x) + math.abs(z-player.z) < 0.01 and Ownership.has(player.wardrobe, "ringR5", 3))
+
+local reset = "reset 46 " .. first .. " Ida Fischer"
+assert(ask(reset) == "denied")
+player.resetGranted = true
+sync("permission")
+editor:open(player, true)
+editor:confirmReset()
+assert(editor.form.confirm)
+editor.form:back()
+assert(editor.sheet and not editor.form and player.characterName == "Mia Hafen")
+editor:confirmReset()
+editor.form:next()
+editor.form.name, editor.form.age = "Ida Fischer", "46"
+editor.form:next()
+editor.draft = Look.decode(first)
+local before = store.records.Test
+store.failed = true
+apply("error")
+assert(editor.active and editor.error and not player.resetUsed and store.records.Test == before)
+store.failed = false
+apply("reset")
+assert(not editor.active and not session.profile.reset and player.resetUsed)
+assert(player.characterName == "Ida Fischer" and player.characterAge == 46)
+assert(player.wardrobe == Ownership.initial(first) and player.x == Game.spawn(1, "Test").x)
+assert(not Ownership.has(player.wardrobe, "ringR5", 3))
+sim:leave(1)
+login()
+player.resetGranted = true
+assert(ask(reset) == "denied" and player.resetUsed and not session.profile.reset)
+assert(player.characterName == "Ida Fischer" and #store.records.Test < 512)

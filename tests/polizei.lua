@@ -95,7 +95,7 @@ for id = 1, Demo.capacity do
     player.state.floor, player.state.wave, player.state.device = id % 5, 2, 3
     local code = Demo.state.encode(player.state)
     assert(#code <= 32 and Demo.state.decode(code).floor == player.state.floor)
-    assert(not Demo.state.decode("9" .. code:sub(2)))
+    assert(not Demo.state.decode("___" .. code:sub(4)))
     assert(not Demo.action(world, player, {player}, "travel:invalid") and player.state.floor == id % 5)
     assert(Demo.action(world, player, {player}, "travel:B05"))
     assert(player.state.floor == 0)

@@ -1,13 +1,13 @@
 local Catalog = require("games.linden.editor.catalog")
 local Look = require("games.linden.character.look")
-local Layout = {tabs = Catalog.tabs, sections = Catalog.sections}
+local Layout = {tabs = Catalog.tabs}
 
 local function clamp(value, lo, hi)
     return math.floor(math.max(lo, math.min(hi, value)) + 0.5)
 end
 
 function Layout.contains(r, x, y)
-    return x >= r.x and y >= r.y and x < r.x + r.w and y < r.y + r.h
+    return x >= r.x and y >= (r.top or r.y) and x < r.x + r.w and y < r.y + r.h
 end
 
 function Layout.rect(x, y, w, h)
@@ -15,6 +15,24 @@ function Layout.rect(x, y, w, h)
 end
 
 local rect = Layout.rect
+
+-- Balance long section lists over two lines, even in the smallest window.
+local function sections(layout, page, y)
+    local count = Catalog.sectionCount(page)
+    if count == 1 then return y end
+    local height, gap = layout.compact and 26 or 36, 4
+    local first = count > 5 and math.ceil(count / 2) or count
+    for i = 1, count do
+        if i == first + 1 then y = y + height + gap end
+        local column, columns = i - 1, first
+        if i > first then column, columns = column - first, count - first end
+        local width = (layout.size + gap) / columns
+        local area = rect(layout.x + column * width, y, width - gap, height)
+        area.label = Catalog.rows(page, i).title
+        layout.sections[i] = area
+    end
+    return y + height + clamp(layout.h * 0.019, 5, 20)
+end
 
 function Layout.new(page, section)
     local w, h = window.size()
@@ -44,13 +62,8 @@ function Layout.new(page, section)
         layout.tabs[i] = rect(x + (i - 1) * size / #Layout.tabs, tabsY, size / #Layout.tabs, tabHeight)
     end
     local entries = Catalog.rows(page, section)
-    local start = tabsY + tabHeight + clamp(h * 0.02, 6, 20)
+    local start = sections(layout, page, tabsY + tabHeight + clamp(h * 0.02, 6, 20))
     if page == 3 then
-        local groupH = compact and 27 or 38
-        for i = 1, #Layout.sections do
-            local bw = size / #Layout.sections
-            layout.sections[i] = rect(x + (i - 1) * bw, start, bw, groupH)
-        end
         local angleH = compact and 28 or 36
         local block = math.min(stage - 30, 310)
         local left = (stage - block) / 2
@@ -58,16 +71,18 @@ function Layout.new(page, section)
             layout.angles[i] = rect(left, zoomY - angleH - 7, block * factor, angleH)
             left = left + block * factor
         end
-        start = start + groupH + clamp(h * 0.019, 5, 20)
     end
     local space = math.min(145, (footer - start - 5) / #entries)
     local rowH = math.min(tabHeight, space * 0.48)
+    local labelH = math.min(compact and 20 or 31, space - rowH - 4)
+    layout.fontSize = math.min(compact and 15 or 19, labelH - 2)
     for i, entry in ipairs(entries) do
         local y = start + (i - 0.5) * space
-        local row = rect(x, y - rowH * 0.5 + (compact and 9 or 14), size, rowH)
+        local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
-        row.top = row.y - (compact and 20 or 31)
+        row.top = row.y - labelH
         row.count = Look.limits[row.id] or #row.options
+        row.reset = row.kind == "slider" and (row.count + 1) / 2 or entries.reset
         row.tight = space < 70
         row.radius = math.min(rowH / 2 - 1, size / #row.options / 2 - 4)
         row.gap = math.min((size - 2 * row.radius - 6) / (#row.options - 1), row.radius * 3.2)

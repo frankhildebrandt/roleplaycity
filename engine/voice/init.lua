@@ -1,3 +1,4 @@
+local Input = require("engine.voice.input")
 local Voice = {}
 Voice.__index = Voice
 
@@ -8,40 +9,52 @@ end
 function Voice:stop()
     if self.mic then self.mic:close() end
     if self.pending then self.issue = nil end
-    self.mic, self.encoder, self.pressed, self.pending = nil, nil, false, false
-    self.localLevel = nil
+    self.mic, self.input, self.requested, self.pending = nil, nil, false, false
 end
 
--- Permission is requested only on a fresh push-to-talk press.
-function Voice:capture(pressed, send)
-    if not pressed then
-        if self.pressed then self:stop() end
+-- Configuration alone never requests permission or opens the microphone.
+function Voice:configure(mode, sensitivity)
+    local threshold = mode == "auto" and Input.thresholdFor(sensitivity) or nil
+    if self.threshold == threshold then return end
+    self:stop()
+    self.threshold = threshold
+end
+
+-- Request permission once per capture session, then poll a pending OS prompt.
+local function open(voice, line)
+    local status = voice.devices.permission(not voice.requested)
+    voice.requested, voice.pending = true, status == "pending"
+    if status ~= "granted" then
+        voice.issue = voice.pending and "Mikrofon freigeben" or "Kein Mikrofonzugriff"
         return
     end
-    if not self.pressed or self.pending then
-        local status = self.devices.permission(not self.pressed)
-        self.pressed, self.pending = true, status == "pending"
-        if status ~= "granted" then
-            self.issue = self.pending and "Mikrofon freigeben" or "Kein Mikrofonzugriff"
-            return
-        end
-        self.issue = nil
-        local device = self.devices.microphone()
-        if not device:ready() then
-            self.issue = "Kein Mikrofonzugriff"
-            return
-        end
-        self.mic, self.encoder = device, opus.Encoder.new()
+    local device = voice.devices.microphone()
+    if not device:ready() then
+        voice.issue = "Kein Mikrofonzugriff"
+        return
     end
+    voice.issue = nil
+    voice.mic, voice.input = device, Input.new(line, voice.threshold)
+end
+
+-- Only an explicit opt-in and a live permission from the client allow hands-free capture.
+function Voice:capture(pressed, send, permitted, line)
+    if not pressed and not (self.threshold and permitted == true) then
+        if self.requested then self:stop() end
+        return
+    end
+    if not self.requested or self.pending then open(self, line) end
     if not self.mic then return end
-    for _ = 1, 5 do
-        local pcm = self.mic:read()
-        if not pcm then return end
-        self.localLevel = opus.level(pcm)
-        self.localTime = clock.now()
-        send(self.encoder:encode(pcm))
+    if self.input.line ~= line then
+        self.mic:clear()
+        self.input = Input.new(line, self.threshold)
+        return
     end
-    self.mic:clear()
+    self.input:read(self.mic, pressed, send)
+end
+
+function Voice:transmitting()
+    return self.input ~= nil and self.input.sentAt ~= nil and clock.now() - self.input.sentAt < 0.1
 end
 
 local function stereo(speaker, listener, yaw, gain)
@@ -92,7 +105,7 @@ end
 function Voice:level(id)
     local track = self.listeners[id]
     if not id then
-        if self.localLevel and clock.now() - self.localTime < 0.1 then return self.localLevel end
+        if self:transmitting() then return self.input.level end
     elseif track and clock.now() - track.last < 0.1 then
         return track.level
     end

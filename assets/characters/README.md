@@ -41,6 +41,10 @@ python3.12 -m venv "$work/venv"
 "$work/venv/bin/python" -m pip install numpy==2.5.5
 c++ -std=c++20 -O2 -Ibuild/_deps/raylib-src/src/external scripts/characters/texture.cpp -o "$work/texture"
 "$work/venv/bin/python" scripts/characters/bake.py
+"$work/venv/bin/python" scripts/characters/garments.py
+"$work/venv/bin/python" scripts/characters/layers.py
 ```
+
+Die Reihenfolge ist wichtig. `garments.py` ergänzt die beiden frisch erzeugten GLBs einmalig um separate Oberteile, Hosen und Jacken. `layers.py` baut die beiden `layers-*.glb` für Unterwäsche, Handschuhe, Socken, Schuhe und Grundschichten aus denselben CC0-Quelldaten. Accessoires für Hände, Ohren und Gesicht entstehen direkt [in Lua](../../games/linden/character/accessories).
 
 Bei abweichender Prüfsumme zuerst die Quelle und die Lizenz des geänderten Archivs prüfen. Für reine Geometrieänderungen lässt sich die Texturverarbeitung mit `--meshes-only` überspringen, sofern die sichtbaren Hautbereiche gleich bleiben.

@@ -1,0 +1,66 @@
+local Stature = require("games.linden.character.stature")
+local Framing = {}
+
+-- Spans are in metres at the rig's original height. Head and torso anchors follow eye height.
+local views = {
+    face = {down = 0.040, height = 0.395, width = 0.31},
+    portrait = {down = 0.089, height = 0.54, width = 0.43},
+    head = {down = 0.024, height = 0.62, width = 0.45},
+    earL = {down = 0.061, height = 0.34, width = 0.29, yaw = -1.32},
+    earR = {down = 0.061, height = 0.34, width = 0.29, yaw = 1.32},
+    torso = {down = 0.40, height = 1.12, width = 0.78},
+    neck = {down = 0.25, height = 0.60, width = 0.46},
+    legs = {y = 0.54, height = 1.42, width = 0.72},
+    waist = {down = 0.77, height = 0.71, width = 0.69},
+    feet = {y = 0.13, height = 0.47, width = 0.59, yaw = 0.60},
+    socks = {y = 0.14, height = 0.53, width = 0.59, yaw = 0.60},
+    hands = {bone = "hand_l", offset = -0.07, height = 0.36, width = 0.25, yaw = -1.22},
+    wristL = {bone = "hand_l", offset = 0.02, height = 0.29, width = 0.22, yaw = -1.23},
+    wristR = {bone = "hand_r", offset = 0.02, height = 0.29, width = 0.22, yaw = 1.23},
+    ringsL = {bone = "middle_01_l", offset = 0.01, height = 0.24, width = 0.19, yaw = -1.30},
+    ringsR = {bone = "middle_01_r", offset = 0.01, height = 0.24, width = 0.19, yaw = 1.30},
+}
+views.hair = views.portrait
+views.jacket = views.torso
+
+function Framing.select(preview, name, look)
+    preview.view = name
+    preview.player.yaw = views[name].yaw or 0.16
+    preview.zoom = name == "torso" and look.jacket == 1 and 0 or 1
+end
+
+-- Follow the posed wrist or knuckle through breathing and rotation, including its depth.
+local function anchor(avatar, view, scale)
+    local pose, motion = avatar.pose, avatar.motion
+    local x, y, z = pose:point(view.bone, pose:pivot(view.bone))
+    local c, s = math.cos(motion.yaw) * scale, math.sin(motion.yaw) * scale
+    return x * c + z * s, (y + view.offset) * scale + motion.offset, z * c - x * s
+end
+
+-- The shadow pass poses the rig before the camera follows the selected joint.
+function Framing.place(preview, renderer, look, layout, time)
+    local avatar, player, zoom = preview.avatar, preview.player, preview.zoom
+    local w, h = layout.stage, layout.h
+    local facial = layout.angles[1]
+    local top = facial and facial.y or layout.zoom.y
+    local fit = math.min(1, (top - 10) / (0.9 * h))
+    local view = views[preview.view or (facial and "face" or "portrait")]
+    local scale = Stature.scale(look.body, look.height)
+    local eye = Stature.eyeHeight(look.body, false, look.height)
+    local y = view.down and eye - view.down * scale or (view.y or 0.87) * scale
+    local full = math.max(2.38 / fit, 0.82 * scale * h / w)
+    local height = full * (1 - zoom) + math.max(view.height, view.width * h / w) * scale * zoom
+    local target = 1 - zoom + y * zoom
+    avatar:studioShadow(renderer, player, time, target, height + (view.bone and 0.65 or 0.40))
+    local x, z = -math.sin(player.yaw) * 0.060 * scale, -0.10
+    if view.bone then
+        x, y, z = anchor(avatar, view, scale)
+        target = 1 - zoom + y * zoom
+    end
+    local distance = height / (2 * math.tan(math.rad(13))) - z * zoom
+    local cx = w / 2 + x * zoom * h / height
+    local cy = 0.46 * fit * h * (1 - zoom) + ((facial or preview.view) and top * 0.535 or h * 0.50) * zoom
+    return distance, target, height, cx, cy
+end
+
+return Framing

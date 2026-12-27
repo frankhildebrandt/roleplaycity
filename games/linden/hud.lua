@@ -2,6 +2,7 @@ local Hud = require("games.linden.devices.actions")
 local Config = require("games.linden.devices.config")
 local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
+local Icons = require("games.linden.devices.icons")
 Hud.__index = Hud
 Hud.screens = {phone = true, tablet = true, map = true, help = true}
 
@@ -75,7 +76,14 @@ end
 function Hud:present(view, time)
     if view.status then return connecting(self.fonts, view) end
     self:sync(view)
-    if self.device then display(self, view, time) else self:peek() end
+    if self.device then return display(self, view, time) end
+    self:peek()
+    if view.active and view.automatic then
+        local w, h = window.size()
+        local x = self.peekBox and self.peekBox.x - 25 or w - 30
+        overlay.circle(x, h - 30, 16, 0xdf11232a)
+        Icons.draw("audio", x, h - 30, 19, 0x91e2c6)
+    end
 end
 
 return Hud

@@ -1,22 +1,33 @@
 local Voice = require("games.linden.voice")
 local Look = require("games.linden.character.look")
+local symbols = require("games.linden.symbols")
 local State = {}
 
--- The first two digits encode floor and voice mode. The largest state fits exactly in 32 bytes.
+-- Pack five floors, three voice modes, eight flags and 0..2000 ms into three symbols.
+local floors, modes = 5, #Voice.modes
+assert(2001 * floors * modes * 8 <= 64^3)
+
 function State.encode(state)
-    local device = state.device and ":" .. state.device or ""
-    return ("%d%d:%d:%d:%s%s"):format(state.floor or 0, state.mode, math.floor(state.wave * 1000 + 0.5),
-        state.sitting and 1 or 0, state.look, device)
+    local flags = (state.sitting and 4 or 0) + (state.device or 0)
+    local ms = math.floor(state.wave * 1000 + 0.5)
+    local value = ((ms * floors + (state.floor or 0)) * modes + state.mode - 1) * 8 + flags
+    return symbols[math.floor(value / 4096)] .. symbols[math.floor(value / 64) % 64]
+        .. symbols[value % 64] .. state.look
 end
 
 function State.decode(data)
-    local device = data:match(":([123])$")
-    if device then data = data:sub(1, -3) end
-    local floor, mode, wave, sitting, look = data:match("^([0-4])(%d):(%d+):([01]):([%w_%-]+)$")
-    mode, wave = tonumber(mode), tonumber(wave)
-    if not Voice.modes[mode] or not wave or wave > 2000 or not Look.valid(look) then return end
-    return {floor = tonumber(floor), mode = mode, wave = wave / 1000, sitting = sitting == "1",
-            look = look, device = tonumber(device)}
+    if type(data) ~= "string" or #data ~= 32 then return end
+    local a, b, c = symbols.index[data:byte(1)], symbols.index[data:byte(2)], symbols.index[data:byte(3)]
+    if not a or not b or not c then return end
+    local value = a * 4096 + b * 64 + c
+    local device, sitting = value % 4, value % 8 >= 4
+    value = math.floor(value / 8)
+    local mode = value % modes + 1
+    value = math.floor(value / modes)
+    local ms, look = math.floor(value / floors), data:sub(4)
+    if ms > 2000 or not Look.valid(look) then return end
+    return {floor = value % floors, mode = mode, wave = ms / 1000, sitting = sitting,
+            look = look, device = device > 0 and device or nil}
 end
 
 return State

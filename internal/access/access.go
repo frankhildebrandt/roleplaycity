@@ -19,6 +19,7 @@ import (
 // Config belongs to the gateway. IdentityKey must be stable across releases.
 type Config struct {
 	BaseURL, ClientID, GuildID, GameAddress, AdmissionsDir string
+	ResetRoleID                                            string
 	IdentityKey                                            []byte
 }
 
@@ -60,7 +61,8 @@ func New(c Config) (*Server, error) {
 	if err != nil || endpoint.Addr() != loopback || endpoint.Port() == 0 || !filepath.IsAbs(c.AdmissionsDir) {
 		return nil, errors.New("access requires a fixed 127.0.0.1 endpoint and absolute admissions directory")
 	}
-	if !validOrigin(c.BaseURL) || !snowflake(c.ClientID) || !snowflake(c.GuildID) || len(c.IdentityKey) != 32 {
+	if !validOrigin(c.BaseURL) || !snowflake(c.ClientID) || !snowflake(c.GuildID) || len(c.IdentityKey) != 32 ||
+		(c.ResetRoleID != "" && (!snowflake(c.ResetRoleID) || c.ResetRoleID == c.GuildID)) {
 		return nil, errors.New("access requires an HTTPS origin, Discord IDs and a 32-byte identity key")
 	}
 	return &Server{

@@ -40,7 +40,7 @@ function Actions:press(keyName, view)
     elseif keyName == "notifications" then
         self.notifications = not self.notifications
         self.alert, self.peekBox = nil, nil
-    elseif keyName == "editor" or keyName == "mute" or keyName == "voice" then
+    elseif keyName == "editor" or keyName == "mute" or keyName == "voice" or keyName == "settings" then
         self.dispatch(keyName)
     elseif keyName == "latest" then
         self.scroll = 0
@@ -89,6 +89,10 @@ function Actions:control(view, dt)
     if not self.device then
         if not self:clicked() then return false end
         self:launch("phone", view)
+        return true
+    end
+    if self.app == "call" and input.pressed(string.byte("B")) then
+        self.dispatch("microphone")
         return true
     end
     local action = shortcut(self)

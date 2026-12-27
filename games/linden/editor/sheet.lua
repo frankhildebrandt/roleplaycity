@@ -1,0 +1,125 @@
+local Look = require("games.linden.character.look")
+local Ownership = require("games.linden.character.ownership")
+local Style = require("games.linden.editor.style")
+local Panel = require("games.linden.ui.panel")
+local Sheet = {}
+Sheet.__index = Sheet
+
+local titles = {"Outfit", "Kopf", "Extras", "Ring L", "Ring R"}
+local pages = {
+    {"outfit", "dye", "jacket", "trousers", "pants", "lower"},
+    {"hat", "glasses", "mask", "earL", "earR", "neck"},
+    {"gloves", "wristL", "wristR", "socks", "shoes"},
+    {}, {},
+}
+for i = 1, 5 do pages[4][i], pages[5][i] = "ringL" .. i, "ringR" .. i end
+local entries = {}
+for _, section in ipairs(Style) do
+    for _, row in ipairs(section) do entries[row[1]] = row end
+end
+
+function Sheet.new(editor)
+    editor.preview.zoom = 0
+    return setmetatable({editor = editor, page = 1, row = 1}, Sheet)
+end
+
+function Sheet:layout()
+    return Panel.layout(#pages, #pages[self.page])
+end
+
+function Sheet:select(page)
+    self.page, self.row = (page - 1) % #pages + 1, 1
+    local preview = self.editor.preview
+    if self.page >= 4 then
+        preview:frame(self.page == 4 and "ringsL" or "ringsR", self.editor.draft)
+    else
+        preview.view, preview.zoom, preview.player.yaw = nil, self.page == 2 and 1 or 0, 0.16
+    end
+end
+
+-- Toggle the last worn item or cycle through the variants this character actually owns.
+function Sheet:change(direction)
+    local editor, field = self.editor, pages[self.page][self.row]
+    local value, limit = editor.draft[field], Look.limits[field]
+    local empty, owned = Ownership.empty(field), editor.profile.owned
+    local previous = editor.remember[field]
+    if not direction and field ~= "dye" and field ~= "pants" then
+        if value ~= empty then
+            editor.remember[field], editor.draft[field] = value, empty
+            return
+        elseif previous and Ownership.has(owned, field, previous) then
+            editor.draft[field] = previous
+            return
+        end
+    end
+    for step = 1, limit do
+        local choice = (value - 1 + (direction or 1) * step) % limit + 1
+        if Ownership.has(owned, field, choice) then
+            if value ~= empty then editor.remember[field] = value end
+            editor.draft[field] = choice
+            return
+        end
+    end
+end
+
+function Sheet:control()
+    local editor, pressed = self.editor, input.pressed
+    if pressed(key.escape) or pressed(string.byte("I")) then return editor:cancel() end
+    if pressed(key.enter) then return editor:save() end
+    if pressed(key.tab) or pressed(string.byte("E")) then return self:select(self.page + 1) end
+    if pressed(string.byte("Q")) then return self:select(self.page - 1) end
+    local n = #pages[self.page]
+    if pressed(key.up) then self.row = (self.row-2) % n + 1 end
+    if pressed(key.down) then self.row = self.row % n + 1 end
+    if pressed(key.left) then return self:change(-1) end
+    if pressed(key.right) then return self:change(1) end
+    if pressed(key.space) then return self:change() end
+    local layout, x, y = self:layout(), input.position()
+    if x < layout.stage then
+        local view = editor.preview
+        if input.mouse(0) then view.player.yaw = view.player.yaw + input.delta() * 0.011 end
+        view.zoom = math.max(0, math.min(1, view.zoom + input.wheel() * 0.12))
+    end
+    local click = input.clicked(0)
+    if editor.profile.reset and (pressed(string.byte("N")) or click and x >= layout.x and
+        x < layout.x + layout.size and math.abs(y - layout.note) < (layout.small and 12 or 16)) then
+        return editor:confirmReset()
+    end
+    if not click then return end
+    if Panel.hit(layout.back, x, y) then return editor:cancel() end
+    if Panel.hit(layout.next, x, y) then return editor:save() end
+    for i, area in ipairs(layout.tabs) do if Panel.hit(area, x, y) then return self:select(i) end end
+    for i, area in ipairs(layout.rows) do
+        if Panel.hit(area, x, y) then
+            self.row = i
+            return self:change(x < area.x+34 and -1 or x > area.x+area.w-34 and 1 or nil)
+        end
+    end
+end
+
+function Sheet:draw(layout)
+    local editor, label = self.editor, Panel.label
+    local profile, fonts, size = editor.profile, editor.fonts, layout.small and 14 or 17
+    local mint, paper, soft = 0x91e2c6, 0xfff9ee, 0xb8c9cd
+    Panel.draw(layout, fonts, profile.name, profile.age .. " Jahre", titles, self.page)
+    for i, area in ipairs(layout.rows) do
+        local field = pages[self.page][i]
+        local row, value = entries[field], editor.draft[field]
+        local labels = row[5] or row[4]
+        local empty = Ownership.empty(field) == value
+        Panel.row(area, i == self.row)
+        label(fonts.bold, row[2], area.x+34, area.cy, size, paper, area.w*0.49-34)
+        label(fonts.body, labels[value], area.x+area.w-34, area.cy, size, empty and soft or mint, area.w*0.49-34, "right")
+        for _, dir in ipairs({-1, 1}) do
+            local x, y = area.cx + dir * (area.w/2 - 18), area.cy
+            overlay.line(x, y-5, x+dir*4, y, 2, mint)
+            overlay.line(x, y+5, x+dir*4, y, 2, mint)
+        end
+    end
+    local hint = profile.reset and "N   Neuanfang mit Discord-Freigabe" or "Klick oder Leertaste   An- und ablegen"
+    label(fonts.bold, hint, layout.x, layout.note, size-1, profile.reset and 0xffc399 or soft, layout.size)
+    Panel.button(fonts.bold, layout.back, "Abbrechen", false, layout.small)
+    Panel.button(fonts.bold, layout.next, "Übernehmen", true, layout.small)
+end
+
+return Sheet

@@ -1,66 +1,81 @@
-local Server = require("engine.server")
-local Session = require("engine.client.session")
+local Simulation = require("engine.simulation")
+local Protocol = require("engine.protocol")
+local Snapshots = require("engine.snapshots")
 local Game = require("games.linden")
 local Signal = require("tests.signal")
-local Protocol = require("engine.protocol")
 
-local ip = "127.0.0.1"
-local server = Server.new(Game, {host = ip, port = 0})
-local config = {host = ip, port = server.host:port()}
-local clients, received = {}, {}
-local capacity = Game.capacity
-for i = 1, capacity do
-    config.name = ("Visitor%09d"):format(i)
-    clients[i] = Session.new(Game, config)
-    received[i] = 0
+-- Model a full crowd entirely in memory, without hosts, sockets or audio devices.
+local sim = Simulation.new(Game)
+assert(Game.capacity == 128)
+for id = 1, Game.capacity do
+    assert(sim:join(id, ("Visitor%09d"):format(id)))
+end
+assert(sim.count == Game.capacity and not sim:join(Game.capacity + 1, "Extra"))
+
+local first, last = sim.players[1], sim.players[128]
+local rows = Protocol.rows(sim)
+for _, point in pairs(sim.players) do
+    local view = assert(Protocol.readSnapshot(Protocol.snapshot(sim, point, rows), Game))
+    for id, p in pairs(sim.players) do
+        assert(view.players[id].name == p.name and view.players[id].state.look == p.state.look)
+    end
 end
 
-local function waitFor(condition)
-    local deadline = clock.now() + 5
-    repeat
-        server:poll(1)
-        server:update()
-        local complete = true
-        for i, peer in ipairs(clients) do
-            peer:poll(function(id, gain, packet)
-                assert(id ~= peer.id and gain > 0 and opus.valid(packet))
-                received[i] = received[i] + 1
-            end)
-            assert(not peer.closed, peer.status)
-            if not condition(i, peer) then complete = false end
-        end
-        if complete then return end
-    until clock.now() > deadline
-    error("Full lobby did not converge")
+-- Count serialized bytes for one observer, including all part headers.
+local encoder, decoder = Snapshots.new(), Snapshots.new()
+local previous, peak = -1, 0
+local function sample(steps)
+    for _ = 1, steps do sim:step() end
+    local bytes, parts, view = 0, 0, nil
+    encoder:encode(sim, first, Protocol.rows(sim), function(data)
+        assert(#data < 1200 and not view)
+        bytes, parts, peak = bytes + #data, parts + 1, math.max(peak, #data)
+        view = decoder:decode(data, Game, first.id, previous)
+    end)
+    assert(view and view.tick == sim.tick and view.count == sim.count)
+    previous = view.tick
+    encoder:ack("A " .. view.tick)
+    return view, bytes, parts
 end
 
-waitFor(function(_, peer) return peer.count == capacity end)
-assert(server.sim.count == capacity and not server.sim:join(capacity + 1, "Extra"))
+local initial, full, chunks = sample(0)
+assert(chunks > 1)
+for _, p in pairs(sim.players) do sim:input(p, {x = 0, z = 1}) end
+local moving, motion = sample(3)
+assert(motion < full / 2)
+for id, p in pairs(sim.players) do
+    local copy = moving.players[id]
+    assert(copy.z > initial.players[id].z and copy.speed > 0 and math.abs(copy.z - p.z) < 0.001)
+end
+local stopped = sample(15)
+local resting, idle, small = sample(3)
+assert(small == 1 and idle < 96)
+for id, p in pairs(sim.players) do
+    assert(stopped.players[id].speed == 0 and math.abs(resting.players[id].z - p.z) < 0.001)
+end
+
+-- The highest slot must fit in the voice prefix and obey the same spatial filter.
+first.x, first.z, last.x, last.z = -0.5, 52, 0.5, 52
+sample(3)
 local packet = opus.Encoder.new():encode(Signal.frame(34))
-for _, peer in ipairs(clients) do
-    local state = server.sim.players[peer.id]
-    assert(#Protocol.snapshot(server.sim, state) < 1200, "Spawn snapshot must fit in one datagram")
-    for _, other in ipairs(clients) do assert(peer.players[other.id]) end
-    peer:voice(packet)
-    peer.host:flush()
-end
-waitFor(function(i) return received[i] == capacity - 1 end)
-
-local last = clients[capacity].id
-local isolated = server.sim.players[last]
-isolated.x, isolated.z = 1400, 1400
-waitFor(function(_, peer)
-    if peer.id == last then return peer.players[clients[1].id] == nil end
-    return not peer.players[last]
+local heard = 0
+sim:voice(last, packet, function(id, frame)
+    assert(id == 1 and frame:byte(1) == 128 and frame:byte(2) > 0 and frame:sub(3) == packet)
+    heard = heard + 1
 end)
-local departed = table.remove(clients)
-departed:close("leave")
-waitFor(function(_, peer) return peer.count == capacity - 1 end)
-config.name = "Back"
-clients[capacity] = Session.new(Game, config)
-waitFor(function(_, peer)
-    local replacement = peer.players[last]
-    return peer.count == capacity and replacement and replacement.name == "Back"
-end)
-for _, peer in ipairs(clients) do peer:close("complete") end
-print(("Full lobby, %d clients and %d voice deliveries"):format(capacity, capacity * (capacity - 1)))
+assert(heard == 1)
+last.x, last.z = 1400, 1400
+assert(not sample(3).players[128])
+local isolated = assert(Protocol.readSnapshot(Protocol.snapshot(sim, last), Game))
+assert(isolated.count == 128 and isolated.players[128] and not isolated.players[1])
+sim:voice(last, packet, function() error("Voice escaped the isolated position") end)
+last.x, last.z = 0.5, 52
+assert(sample(3).players[128].name == last.name)
+sim:leave(128)
+local departed = sample(3)
+assert(departed.count == 127 and not departed.players[128])
+local replacement = assert(sim:join(128, "Back"))
+local back = sample(3).players[128]
+assert(back.name == "Back" and back.state.look == replacement.state.look)
+print(("Offline, 128 players, %d bytes full (%d parts), %d moving, %d idle, %d peak part")
+    :format(full, chunks, motion, idle, peak))

@@ -11,6 +11,9 @@ UMask=0027
 WorkingDirectory=/srv/roleplaycity/current/world
 RuntimeDirectory=roleplaycity-game
 RuntimeDirectoryMode=0750
+StateDirectory=roleplaycity-game
+StateDirectoryMode=0700
+Environment=RPC_PROFILES=/var/lib/roleplaycity-game
 Environment=RPC_ADMISSIONS=/run/roleplaycity-sessions
 Environment=RPC_READY_FILE=/run/roleplaycity-game/ready
 ExecStart=/srv/roleplaycity/current/server/roleplaycity-server --host 127.0.0.1 --port 27180

@@ -1,0 +1,26 @@
+local Wardrobe = require("games.linden.character.wardrobe")
+local ears = require("games.linden.character.accessories.ears")
+local hats = require("games.linden.character.accessories.hats")
+local masks = require("games.linden.character.accessories.masks")
+local neck = require("games.linden.character.accessories.neck")
+local wrists = require("games.linden.character.accessories.wrists")
+local rings = require("games.linden.character.accessories.rings")
+local Accessories = {}
+
+-- The undershirt and work jacket reuse the T-shirt and padded jacket cuts.
+local cuts = {[8] = 4, [9] = 2}
+
+function Accessories.draw(renderer, pose, look, distance)
+    distance = distance or 0
+    local far = distance >= 12
+    if (look.hat or 1) > 1 then hats(renderer, pose, look, far) end
+    if (look.mask or 1) > 1 then masks(renderer, pose, look, far) end
+    local upper = Wardrobe.upper(look) or 1
+    upper = cuts[upper] or upper
+    if (look.neck or 1) > 1 and (look.neck ~= 2 or distance < 10) then neck(renderer, pose, look, upper) end
+    if not far then wrists(renderer, pose, look, upper) end
+    if distance < 8 and ((look.earL or 1) > 1 or (look.earR or 1) > 1) then ears(renderer, pose, look) end
+    if distance < 4 then rings(renderer, pose, look) end
+end
+
+return Accessories

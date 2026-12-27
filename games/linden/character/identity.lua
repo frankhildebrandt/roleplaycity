@@ -1,11 +1,15 @@
 local bit = require("bit")
 local Look = require("games.linden.character.look")
+local Clothing = require("games.linden.character.clothing")
 local Identity = {}
 
 -- Favor moderate proportions while leaving the full range available for defining features.
 function Identity.generate(pick, existing)
     local look = {}
-    for _, key in ipairs(Look.fields) do look[key] = pick(Look.limits[key]) end
+    for i = 1, Look.originalCount do
+        local key = Look.fields[i]
+        look[key] = pick(key == "outfit" and 7 or Look.limits[key])
+    end
     for _, key in ipairs(Look.morphs) do
         if pick(4) ~= 1 then
             look[key] = math.floor((look[key] + pick(Look.limits[key]) + pick(2) - 1) / 2)
@@ -18,6 +22,12 @@ function Identity.generate(pick, existing)
     if pick(4) ~= 1 then look.beardColor = 1 end
     if pick(3) ~= 1 then look.glasses = 1 end
     if pick(3) ~= 1 then look.freckles = 1 end
+    Clothing.generate(look, pick)
+    look.lipstick, look.eyeshadow, look.blush, look.eyeliner, look.lashes = 1, 1, 1, 1, 1
+    if pick(4) == 1 then
+        look.lipstick, look.eyeshadow, look.blush = pick(8), pick(5), pick(3)
+        look.eyeliner, look.lashes = pick(4), pick(4)
+    end
     return look
 end
 

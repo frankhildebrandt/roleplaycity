@@ -40,7 +40,7 @@ function Exchange:offer(player, id)
     end
     player.offer, player.expires, peer.invite = peer, self.sim.tick + 30 * 60, player
     self.send(player.id, "offered")
-    self.send(peer.id, "invite " .. player.number .. " " .. player.name)
+    self.send(peer.id, "invite " .. player.number .. " " .. (player.characterName or player.name))
 end
 
 function Exchange:agree(player, number)
@@ -50,7 +50,7 @@ function Exchange:agree(player, number)
     sender.offer, player.invite = nil, nil
     local function connect(a, b)
         a.contacts[b.number] = b
-        self.send(a.id, ("contact %s %d %s"):format(b.number, b.id, b.name))
+        self.send(a.id, ("contact %s %d %s"):format(b.number, b.id, b.characterName or b.name))
     end
     connect(player, sender)
     connect(sender, player)

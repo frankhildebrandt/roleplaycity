@@ -4,7 +4,7 @@ local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
 for _, message in ipairs({"join 0 linden Frank", "join 4 linden Frank", "join 5 other Frank", "join 5 linden A\nB",
-    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "", "welcome 1"}) do
+    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "join 7 linden Frank", "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
 
@@ -31,20 +31,27 @@ assert(not Protocol.readSnapshot(Protocol.snapshot(sim, a), Game).players[b.id])
 assert(not next(Protocol.readSnapshot(Protocol.snapshot(sim, b), Game).open))
 local prefix = "S 1 4\nP 2 A 0 0 0 0 "
 local code = a.state.look
-assert(Protocol.readSnapshot(prefix .. "02:0:0:" .. code, Game))
+assert(Protocol.readSnapshot(prefix .. "008" .. code, Game))
 for level = 0, 4 do
-    local data = Game.state.encode({floor = level, mode = 3, wave = 2, sitting = true, look = code, device = 3})
-    local person = Protocol.readSnapshot(prefix .. data, Game).players[2].state
-    assert(#data == 32 and person.floor == level and person.mode == 3 and person.wave == 2)
-    assert(person.sitting and person.look == code and person.device == 3)
+    for mode = 1, 3 do
+        for flags = 0, 7 do
+            for _, ms in ipairs({0, 1, 333, 999, 1000, 1999, 2000}) do
+                local device = flags % 4 > 0 and flags % 4 or nil
+                local data = Game.state.encode({floor = level, mode = mode, wave = ms / 1000,
+                                                sitting = flags >= 4, look = code, device = device})
+                local person = Protocol.readSnapshot(prefix .. data, Game).players[2].state
+                assert(#data == 32 and person.floor == level and person.mode == mode and person.wave == ms / 1000)
+                assert(person.sitting == (flags >= 4) and person.look == code and person.device == device)
+            end
+        end
+    end
 end
 for _, message in ipairs({
-    "", "S 1 4\nD bogus", "S 1 4\nP 17 A 0 0 0 0 02:0:0:" .. code,
-    "S 1 4\nP 2 A 999999999 0 0 0 01:0:1:" .. code, prefix .. "09:0:0:" .. code,
-    prefix .. "52:0:0:" .. code, prefix .. "2:0:0:" .. code,
-    prefix .. "02:1000:2:" .. code, prefix .. "02:2001:0:" .. code, prefix .. "02:0:0",
-    prefix .. "02:0:0:1113121165566222", prefix .. "02:0:0:" .. code .. "1",
-    prefix .. "02:0:0:_" .. code:sub(2),
+    "", "S 1 4\nD bogus", "S 1 4\nP 129 A 0 0 0 0 008" .. code,
+    "S 1 4\nP 2 A 999999999 0 0 0 004" .. code, prefix .. "___" .. code,
+    prefix .. ":20" .. code, prefix .. "0:0" .. code, prefix .. "02:" .. code,
+    prefix .. "02:0:0:4010700VVVVVVOOOOOF2", prefix .. "020001113121165566222",
+    prefix .. "008" .. code .. "1", prefix .. "008_" .. code:sub(2),
 }) do
     assert(not Protocol.readSnapshot(message, Game))
 end
@@ -66,3 +73,5 @@ assert(state.count == 2 and state.players[1].state == nil)
 empty:voice(player, opus.Encoder.new():encode(string.rep("\0", opus.samples * 2)), function()
     error("Unexpected voice forwarding in a game without voice")
 end)
+
+require("tests.snapshots")

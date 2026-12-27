@@ -1,4 +1,4 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 7}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 8}
 
 -- A line tag travels with each frame, independently of reliable call events.
 function Protocol.audio(packet, line)
@@ -46,59 +46,111 @@ function Protocol.readMove(data)
     return {x = x / scale, z = z / scale, run = run == "1"}
 end
 
-local function playerLine(p, game)
+local function playerRow(p, game)
     local extra = game.state and game.state.encode(p.state) or "-"
     assert(#extra <= 32 and extra:match("^[%w_:%-]+$"), "Invalid game state")
-    return ("P %d %s %d %d %d %d %s"):format(p.id, p.name, round(p.x), round(p.z),
-        round(p.yaw), round(p.speed), extra)
+    local pose = ("%d %d %d %d"):format(round(p.x), round(p.z), round(p.yaw), round(p.speed))
+    return {
+        name = p.name, extra = extra, motion = ("M %d %s"):format(p.id, pose),
+        full = ("P %d %s %s %s"):format(p.id, p.name, pose, extra),
+    }
 end
 
-function Protocol.snapshot(sim, player)
-    local lines = {("S %d %d"):format(sim.tick, sim.count)}
+-- Encode each player once per tick, even when everyone shares a room.
+function Protocol.rows(sim)
+    local rows = {}
+    for id, p in pairs(sim.players) do rows[id] = playerRow(p, sim.game) end
+    return rows
+end
+
+-- Only player rows depend on the acknowledged view. Doors always form a complete set.
+function Protocol.snapshot(sim, player, rows, base)
+    local players, lines = {}, {}
+    local header = ("S %d %d"):format(sim.tick, sim.count)
+    if base then header = header .. " " .. base.tick end
     sim.interest:near(player, sim.game.visibility, function(p)
-        lines[#lines + 1] = playerLine(p, sim.game)
+        local row = rows and rows[p.id] or playerRow(p, sim.game)
+        local previous = base and base.players[p.id]
+        players[p.id] = row
+        if not previous or row.name ~= previous.name or row.extra ~= previous.extra then
+            lines[#lines + 1] = row.full
+        elseif row.motion ~= previous.motion then
+            lines[#lines + 1] = row.motion
+        end
     end)
+    if base then
+        for id in pairs(base.players) do
+            if not players[id] then lines[#lines + 1] = "R " .. id end
+        end
+    end
     sim.world:openDoorsNear(player, sim.game.visibility, function(id)
         lines[#lines + 1] = "D " .. id
     end)
-    return table.concat(lines, "\n")
+    return header .. "\n" .. table.concat(lines, "\n"), {tick = sim.tick, players = players}
 end
 
-local function readPlayer(line, game)
+-- A removal returns just the slot. Motion inherits identity and game state from the reference.
+local function readChange(line, game, base)
+    local removed = tonumber(line:match("^R (%d+)$"))
+    if removed then
+        if base and base.players[removed] then return removed end
+        return
+    end
     local id, name, x, z, yaw, speed, extra =
         line:match("^P (%d+) ([%w_%-]+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+) ([%w_:%-]+)$")
-    if not id or not Protocol.validName(name) or #extra > 32 then return end
-    local edge = game.layout.size * (game.layout.extent + 0.5)
-    local p = {id = tonumber(id), name = name, x = x / 1000, z = z / 1000, yaw = yaw / 1000,
-        speed = speed / 1000}
-    if game.state then
-        p.state = game.state.decode(extra)
-        if not p.state then return end
+    local state
+    if not id then
+        id, x, z, yaw, speed = line:match("^M (%d+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+)$")
+        local previous = base and base.players[tonumber(id)]
+        if not previous then return end
+        name, state = previous.name, previous.state
+    elseif not Protocol.validName(name) or #extra > 32 then
+        return
+    elseif game.state then
+        state = game.state.decode(extra)
+        if not state then return end
     elseif extra ~= "-" then
         return
     end
+    local edge = game.layout.size * (game.layout.extent + 0.5)
+    local p = {id = tonumber(id), name = name, x = x / 1000, z = z / 1000, yaw = yaw / 1000,
+        speed = speed / 1000, state = state}
     if p.id < 1 or p.id > game.capacity then return end
     if math.max(math.abs(p.x), math.abs(p.z)) >= edge or math.abs(p.yaw) > 3.15 then return end
     if p.speed > 100 then return end
-    return p
+    return p.id, p
 end
 
-function Protocol.readSnapshot(data, game)
-    local tick, count = data:match("^S (%d+) (%d+)\n")
-    if not tick or #tick > 12 or tonumber(count) > game.capacity then return end
-    local snapshot = {tick = tonumber(tick), count = tonumber(count), players = {}, open = {}}
+-- Rebuild a fresh view so a lost delta cannot mutate the displayed or acknowledged state.
+function Protocol.readSnapshot(data, game, history)
+    local tick, count, ref = data:match("^S (%d+) (%d+) (%d+)\n")
+    if not tick then tick, count = data:match("^S (%d+) (%d+)\n") end
+    if not tick or #tick > 12 then return end
+    tick, count = tonumber(tick), tonumber(count)
+    if count < 1 or count > game.capacity then return end
+    local base = ref and history and history[tonumber(ref)]
+    if ref and (not base or base.tick >= tick) then return end
+    local players, open, changed = {}, {}, {}
+    local visible = 0
     for line in data:gmatch("\n([^\n]+)") do
         if #line > 90 then return end
         local door = line:match("^D (%d+)$")
         if door then
-            snapshot.open[tonumber(door)] = true
+            open[tonumber(door)] = true
         else
-            local p = readPlayer(line, game)
-            if not p or snapshot.players[p.id] then return end
-            snapshot.players[p.id] = p
+            local id, p = readChange(line, game, base)
+            if not id or changed[id] then return end
+            changed[id] = true
+            if p then players[id], visible = p, visible + 1 end
         end
     end
-    return snapshot
+    if base then
+        for id, p in pairs(base.players) do
+            if not changed[id] then players[id], visible = p, visible + 1 end
+        end
+    end
+    if visible == 0 or visible > count then return end
+    return {tick = tick, count = count, players = players, open = open}
 end
 
 return Protocol

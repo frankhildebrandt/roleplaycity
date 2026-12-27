@@ -6,16 +6,16 @@ local rows = {
     {"C / Mausrad", "Ansicht / Zoom"}, {"E", "Tür oder Sitzplatz"}, {"G", "Winken"},
     {"V halten", "Sprechen"}, {"R", "Hörweite wechseln"}, {"M", "Wiedergabe umschalten"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"}, {"Tab", "Inselkarte und Reise"},
-    {"K", "Charakter bearbeiten"}, {"H / F1", "Handbuch"}, {"Esc", "Gerät weglegen / Spiel verlassen"},
-    {"Anruf", "Nach Annahme mit V sprechen"},
+    {"I / K", "Garderobe / Editor"}, {"H / F1", "Handbuch"}, {"Esc", "Freigeben / Schließen / Beenden"},
+    {"O / F3", "Einstellungen"}, {"L", "Maus einfangen"}, {"B", "Mikrofon stummschalten"},
 }
 
 function Settings.help(ui)
-    local height = math.min(59, (ui.h-151)/8)
+    local height = math.min(59, (ui.h-151)/9)
     local width = (ui.w - 76)/2
     for i, row in ipairs(rows) do
-        local x = i <= 8 and 28 or 48+width
-        local y = 110 + ((i-1)%8 + 0.5)*height
+        local x = i <= 9 and 28 or 48+width
+        local y = 110 + ((i-1)%9 + 0.5)*height
         local space = width * 0.43
         overlay.rect(x, y-15, space-9, 30, 8, 0xddeadf)
         ui:text(row[1], x+(space-9)/2, y, 17, teal, space-19, "center", "bold")
@@ -36,7 +36,9 @@ function Settings.audio(ui, view, hud)
     control("voice", "Hörweite im Raum", mode.name .. "   ·   " .. mode.range .. " m", 104)
     control("mute", "Sprachwiedergabe", view.muted and "Stumm" or "Ein", 174)
     control("notifications", "Telefon einblenden", hud.notifications and "Bei Ereignissen" or "Aus", 244)
-    local note = view.inbox.line and "Anruf aktiv" or "Zum Sprechen V halten"
+    local note = view.silenced and "Mikrofon stumm" or view.inbox.line and "Anruf aktiv"
+        or view.automatic and "Sprachaktivierung" or "Zum Sprechen V halten"
+    control("settings", "Einstellungen", "Grafik, Maus und Sprache", 440)
     overlay.rect(x, 337, w, 98, 16, 0xdfeee8)
     ui:text(view.issue or note, ui.w/2, 360, 18, teal, w-18, "center", "bold")
     ui:text("Bei einem Anruf hört dich nur", ui.w/2, 390, 16, ink, w-18, "center")

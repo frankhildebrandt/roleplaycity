@@ -5,6 +5,14 @@ function Camera.new()
     return setmetatable({yaw = 0, pitch = 0.115, zoom = 3.45, first = false, height = 1.64}, Camera)
 end
 
+-- Change cursor mode once per transition. The first delta can include an OS warp.
+function Camera:capture(playing)
+    local enabled = playing and self.locked or false
+    if enabled == (self.captured or false) then return end
+    input.capture(enabled)
+    self.captured, self.skipDelta = enabled, true
+end
+
 function Camera:look(turn, tilt, zoom)
     self.yaw = (self.yaw + turn) % (2 * math.pi)
     self.pitch = math.max(-0.4, math.min(0.72, self.pitch + tilt))

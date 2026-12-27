@@ -1,4 +1,18 @@
 local Server = require("engine.server")
+local Profiles = require("engine.profiles")
+
+-- Keep named local profiles separate from all deployments with authenticated identities.
+local function profileStore(game, config)
+    local directory = os.getenv("RPC_PROFILES")
+    if not directory then
+        assert(not os.getenv("RPC_ADMISSIONS"), "Authenticated servers require RPC_PROFILES")
+        if config.host ~= "127.0.0.1" then return end
+        local home = os.getenv("LOCALAPPDATA") or os.getenv("HOME") or os.getenv("USERPROFILE")
+        directory = assert(home, "Set RPC_PROFILES for this server") .. "/.roleplaycity/" .. game.id .. "/local"
+    end
+    assert(os.ensureDirectory(directory), "Cannot create profile directory")
+    return Profiles.new(directory)
+end
 
 -- Only a supervised game server publishes readiness after its socket is bound.
 local function reportReady(game)
@@ -28,12 +42,17 @@ local function running(clients)
 end
 
 return function(game, config, mode)
+    if mode ~= "check" and game.profile then
+        config.profiles = profileStore(game, config)
+        config.characters = true
+    end
     local server = Server.new(game, config)
     print(("RoleplayCity | %s | %s:%d | 60 Hz"):format(game.title, config.host, server.host:port()))
     io.flush()
     if mode == "server" then
+        clock.watchShutdown()
         reportReady(game)
-        return server:serve()
+        return server:serve(function() return not clock.stopping() end)
     end
 
     local clientMode = mode == "check" and "pair" or "client"

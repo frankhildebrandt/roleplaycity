@@ -1,9 +1,11 @@
 local base = require("games.linden.placements.base")
 local venues = require("games.linden.placements.venues")
+local adverts = require("games.linden.placements.baudi.reklame")
 
 return function(plan, library)
     local objects = base(library)
     venues(objects)
+    adverts(objects)
     objects.editable = {}
     for i, point in ipairs(plan) do
         local item = objects:place(point.id, point)

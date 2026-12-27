@@ -1,0 +1,127 @@
+local Motion = require("games.linden.doors.motion")
+local Doors = {}
+local delay = 1.8
+
+local function localPoint(door, x, z)
+    x, z = x - door.x, z - door.z
+    return door.cos*x - door.sin*z, door.sin*x + door.cos*z
+end
+
+local function inSweep(door, x, z, radius)
+    local u, v = localPoint(door, x, z)
+    local padding = radius + door.d / 2
+    if door.travel then
+        local side = door.travel > 0 and u or -u
+        return math.abs(v) < padding and side > door.w/2 - radius
+            and side < math.abs(door.travel) + door.w/2 + radius
+    end
+    if door.swing == 0 then return math.abs(v) < padding and math.abs(u) < door.w + 0.02 + radius end
+    return math.abs(u) <= door.w/2 + padding
+        and math.abs(v - door.swing * door.depth/2) < door.depth/2 + padding
+end
+
+-- A runner must let an oncoming panel clear the approach or sliding pocket first.
+function Doors.waiting(world, player, dx, dz, radius)
+    if not world.opening then return false end
+    for door in pairs(world.opening) do
+        local u, v = localPoint(door, player.x, player.z)
+        local hinge = door.swing and door.swing ~= 0
+        if (player.state.floor or 0) == (door.floor or 0)
+            and (hinge and v * door.swing > 0 or not hinge and math.abs(u) > door.w/2 - radius)
+            and inSweep(door, player.x + dx, player.z + dz, radius)
+            and not inSweep(door, player.x, player.z, radius) then return true end
+    end
+end
+
+-- Include the standing spot of a seated player, who may get up at any time.
+local function occupied(door, players, radius)
+    for _, player in pairs(players) do
+        if (player.state.floor or 0) == (door.floor or 0) then
+            if inSweep(door, player.x, player.z, radius) then return true end
+            local spot = player.standing
+            if spot and inSweep(door, spot.x, spot.z, radius) then return true end
+        end
+    end
+end
+
+-- Project actual movement onto the opening. Walking along the facade must not trigger it.
+local function approaching(door, player, radius)
+    local move = player.move
+    if not move or player.state.sitting or (player.state.floor or 0) ~= 0 then return false end
+    local u, v = localPoint(door, player.x, player.z)
+    if math.abs(v) > 4 or math.abs(u) > door.w / 2 + 0.65 then return false end
+    local du = door.cos * move.x - door.sin * move.z
+    local dv = door.sin * move.x + door.cos * move.z
+    if v * dv >= 0 or math.abs(du) > math.abs(dv) then return false end
+    local jamb = door.swing == 0 and 0 or door.d / 2
+    if math.abs(u - v * du / dv) > door.w / 2 - radius - jamb then return false end
+    local lead = move.run and 2.18 or 1.29
+    if v * door.swing > 0 then lead = lead + door.depth + 0.32 end
+    return math.abs(v) < lead
+end
+
+-- A manual opening lasts while its operator waits on the original side of the door.
+local function held(door, state, players)
+    local player = state.holder
+    if not player then return false end
+    local u, v = localPoint(door, player.x, player.z)
+    if players[player.id] == player and (player.state.floor or 0) == 0
+        and u*u + v*v < 2.5^2 and v * state.side > 0 then return true end
+    state.holder = nil
+end
+
+function Doors.toggle(world, player, players, door, radius)
+    if door.leaves and occupied(door, players, radius) then return false end
+    if not world:toggle(door, players, radius) then return false end
+    if door.automatic then
+        local state = Motion.state(world, door)
+        if world.open[door.id] then
+            state.holder, state.side = player, select(2, localPoint(door, player.x, player.z))
+            state.remaining, state.ignore = delay, nil
+        else
+            state.holder, state.ignore = nil, player
+        end
+    end
+    return true
+end
+
+local function automatic(world, door, players, radius, dt)
+    local state = Motion.state(world, door)
+    local approachingDoor
+    if state.ignore and (players[state.ignore.id] ~= state.ignore
+        or not approaching(door, state.ignore, radius)) then state.ignore = nil end
+    for _, player in pairs(players) do
+        if player ~= state.ignore and approaching(door, player, radius) then approachingDoor = true break end
+    end
+    if not approachingDoor and not world.open[door.id] and state.phase == 0 then return end
+    local busy = occupied(door, players, radius)
+    if world.open[door.id] then
+        if approachingDoor or busy or held(door, state, players) then
+            state.remaining = delay
+        else
+            state.remaining = (state.remaining or delay) - dt
+            if state.remaining <= 0 then world.open[door.id] = nil end
+        end
+    elseif (approachingDoor and not busy) or (state.phase > 0 and busy) then
+        world.open[door.id], state.remaining = true, delay
+    end
+end
+
+local function update(world, door, players, dt, radius)
+    if door.automatic then automatic(world, door, players, radius, dt) end
+    if not Motion.advance(world, door, dt, players, radius) then
+        world.open[door.id] = true
+    end
+    world.opening[door] = world.open[door.id] and Motion.state(world, door).phase < 1 or nil
+end
+
+-- Resolve every panel before anyone moves. A zero timestep primes collision before the first spawn.
+function Doors.step(world, players, dt, radius)
+    local objects = world.objects
+    world.opening = world.opening or {}
+    for _, door in pairs(objects.entrances or {}) do update(world, door, players, dt, radius) end
+    for _, door in ipairs(objects.slidingDoors or {}) do update(world, door, players, dt, radius) end
+    for _, door in ipairs(objects.polizeiDoors or {}) do update(world, door, players, dt, radius) end
+end
+
+return Doors

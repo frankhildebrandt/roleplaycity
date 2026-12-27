@@ -33,6 +33,16 @@ end
 
 -- Check the full floor area, including overhangs, against terrain and reserved plots.
 local function checkSite(site)
+    if site.target.service or site.target.id == "baudi" then
+        require("games.linden.scenery.city.plan")(function(kind, x, z)
+            assert(math.abs(site.x-x) > site.rx+1 or math.abs(site.z-z) > site.rz+1,
+                kind .. " inside " .. site.target.id)
+        end)
+        for _, other in ipairs(require("games.linden.island.buildings")) do
+            assert(math.abs(site.x-other.x) > site.rx+other.w/2 or math.abs(site.z-other.z) > site.rz+other.d/2,
+                other.kind .. " inside " .. site.target.id)
+        end
+    end
     local floor = world:height(site.x, site.z)
     for x = math.floor(site.x - site.rx), math.ceil(site.x + site.rx) do
         for z = math.floor(site.z - site.rz), math.ceil(site.z + site.rz) do
@@ -45,7 +55,22 @@ local function checkSite(site)
     end
 end
 
-assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues)
+assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 15)
+local boards = 0
+for _, item in ipairs(objects.all) do
+    if item.shape.id:match("^baudi_hof_reklame%d+$") then
+        boards = boards + 1
+        local gap = Lanes.nearest(item.x, item.z)
+        assert(gap >= 3.8 and gap < 12)
+        local posts = item.shape.id == "baudi_hof_reklame1" and {-1.94, 1.94} or {0}
+        for _, offset in ipairs(posts) do
+            local x, z = item.x + offset * item.c, item.z - offset * item.s
+            assert(math.abs(world:height(x, z) - item.y) < 0.02, "Floating sign at " .. item.x)
+            assert(world:blocked(x, z, Game.radius))
+        end
+    end
+end
+assert(boards == 9)
 for i, target in ipairs(Atlas.venues) do
     local site = objects.venues[i]
     assert(site.target == target and site.lights)

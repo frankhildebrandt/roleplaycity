@@ -48,8 +48,9 @@ for _, list in ipairs({Atlas.stops, Atlas.plots, Atlas.venues}) do
         local occupied = {}
         for id = 1, Game.capacity do
             local p = Game.spawn(id, "Test")
-            assert(Game.action(world, p, {}, "travel:" .. target.id), "Blocked arrival at " .. target.id)
-            assert(math.abs(p.x - target.x) < 2 and math.abs(p.z - target.z) < 2)
+            assert(Game.action(world, p, occupied, "travel:" .. target.id), "Blocked arrival at " .. target.id)
+            local limit = id <= 16 and 2 or 11
+            assert(math.abs(p.x - target.x) < limit and math.abs(p.z - target.z) < limit)
             for _, other in ipairs(occupied) do
                 assert((other.x - p.x)^2 + (other.z - p.z)^2 > (Game.radius * 2)^2)
             end

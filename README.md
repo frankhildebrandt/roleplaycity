@@ -14,7 +14,7 @@ Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die
 
 1. Lade den [Launcher für macOS auf Apple Silicon oder Windows x64](https://roleplaycity.hildebrandt.io/) herunter. Entpacke die ganze ZIP-Datei und öffne **RoleplayCity**.
 2. Klicke **Mit Discord anmelden** und bestätige im Browser den Zugriff mit deinem Konto auf dem Discord-Server RoleplayCity. Der Launcher prüft den Spielstand und lädt fehlende oder geänderte Dateien.
-3. Klicke auf **Spielen**. Lass das Fenster im Hintergrund geöffnet. Es trägt die verschlüsselte Verbindung für den Client und die Sprache. Mit **H** findest du im Spiel das Handbuch.
+3. Klicke auf **Spielen**. Lass das Fenster im Hintergrund geöffnet. Es trägt die verschlüsselte Verbindung für den Client und die Sprache. Mit **H** findest du im Spiel das Handbuch. Beim ersten Besuch gibst du deiner Figur einen Rollenspielnamen und ein Alter. Später kehrst du zu deiner gespeicherten Figur zurück.
 
 Die Testpakete haben noch keine Apple-Notarisierung oder Windows-Herausgebersignatur. macOS oder Windows können den Start blockieren. Der [Quellcode](#aus-dem-quellcode-starten) lässt sich auch für lokale Spielrunden ohne Discord bauen. Für den Zugang zum betriebenen Server gelten die [Spielregeln](https://roleplaycity.hildebrandt.io/terms) und die [Datenschutzhinweise](https://roleplaycity.hildebrandt.io/privacy).
 
@@ -40,7 +40,7 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 ## Die Insel erkunden und bebauen
 
-Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [neun begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder öffnest eine Tür.
+Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [15 begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 
@@ -54,7 +54,7 @@ Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Li
 
 ## Deine Figur gestalten
 
-Öffne mit **K** den Editor. Auf **Basis** kannst du eine von [zwölf Vorlagen](docs/profile.png) wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
+Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von [zwölf Vorlagen](docs/profile.png) wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
 
 ![Gesichtsregler im nativen Client mit der Vorlage Nora](docs/augen.png)
 
@@ -62,9 +62,9 @@ Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Li
 | --- | --- |
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
 | Körper | Neun Größen pro Grundkörper, Statur und Muskulatur |
-| [Gesicht](docs/gesichter.png) | 25 Einstellungen für Form, Augen, Nase, Mund und Details wie Brauen, Ohren und Sommersprossen |
+| [Gesicht](docs/gesichter.png) | Form, Augen, Nase, Mund, Brauen, Ohren, Sommersprossen, Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
 | Haare | Zehn Frisuren oder rasierter Kopf, neun Haarfarben, sechs Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
-| Stil | Sieben Outfits, je acht Farboptionen für Oberteil und Hose sowie drei Brillen oder keine |
+| Stil | Oberteil, Hose, Unterwäsche, Jacke, Handschuhe, Socken, Schuhe, Hals, Kopfbedeckung, Brille, Maske, beide Handgelenke, beide Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
 
@@ -73,20 +73,22 @@ Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** bl
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Du hörst die Umgebung weiter, dein Mikrofon bleibt aus.
 
-Ein neuer Spielername erhält einen wiedererkennbaren Vorschlag. Das Spiel lädt gespeicherte Figuren auf demselben Gerät unter demselben Namen. Groß- und Kleinschreibung zählen. Vorhandene Profile werden automatisch übernommen. [Technik und Speicherort](docs/charaktere.md) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
+Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **Mitnehmen** übernimmt deine Auswahl kostenlos. **I** öffnet überall die eigene Garderobe. Klicke auf eine Zeile zum Ablegen oder Anziehen. Mit den Pfeilen wechselst du zwischen eigenen Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
+
+[Spielstand und einmaliger Neuanfang](docs/charaktere.md#lokale-profile) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
 
 ## Die erste Begegnung
 
-Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fenster für **Frank** und **Mira**. Klicke in das Fenster, dessen Figur du steuern möchtest. Wenn beide Fenster geschlossen sind, beendet sich auch der lokale Server.
+Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fenster für **Frank** und **Mira**. Klicke in das Fenster, dessen Figur du steuern möchtest. Wenn beide Fenster geschlossen sind, beendet sich auch der lokale Server. Die beiden lokalen Spielstände sind unabhängig von der Discord-Anmeldung.
 
 1. Drücke bei Frank **G**. Die Figur dreht sich zum nächsten sichtbaren Mitspieler und winkt.
-2. Laufe mit **W** auf das Café zu. Drücke vor der Tür **E** und gehe hinein.
-3. Schließe mit **E** die Tür hinter dir. Halte **V** gedrückt. Mira bleibt draußen und hört nichts. Öffne wieder, bringe beide Figuren an einen Tisch und setze sie mit **E** auf freie Stühle.
+2. Laufe mit **W** auf das Café zu. Die Tür öffnet sich bei der Annäherung. Du kannst sie auch mit **E** bedienen.
+3. Warte hinter der Schwelle, bis die Tür zugeschwungen ist. Halte **V** gedrückt. Mira bleibt draußen und hört nichts. Öffne wieder, bringe beide Figuren an einen Tisch und setze sie mit **E** auf freie Stühle.
 4. Wechsle mit **C** in die Egoperspektive. Mit **R** wechselst du zwischen Flüstern (4 m), Sprechen (12 m) und Rufen (26 m).
 
 [So sieht das Gespräch am Cafétisch aus.](docs/cafe.png)
 
-Bei zwei Fenstern auf einem Gerät empfiehlt sich ein Headset, weil der andere Client deine eigene Stimme wiedergibt. Das Spiel öffnet das Mikrofon nur bei gedrücktem **V** im aktiven Fenster. Beim ersten Mal ggf. den Betriebssystemdialog erlauben, **V** loslassen und erneut drücken.
+Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
 
 | Taste | Aktion |
 | --- | --- |
@@ -95,13 +97,16 @@ Bei zwei Fenstern auf einem Gerät empfiehlt sich ein Headset, weil der andere C
 | C, Mausrad | Perspektive wechseln, zoomen |
 | P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
 | Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
-| K | Charaktereditor öffnen |
+| I, K | Garderobe, Friseur oder Anprobe vor Ort |
+| O oder F3 | Grafik, Effekte, Maus und Sprache |
+| L | Maus für freie Sicht einfangen oder freigeben |
+| B | Mikrofon stummschalten oder freigeben |
 | E | Tür öffnen oder schließen, hinsetzen oder aufstehen |
 | G | Winken |
 | V halten, R | Sprechen, Reichweite ändern |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
-| Esc | Gerät weglegen, im freien Spiel das Fenster schließen |
+| Esc | Dialog schließen, Maus freigeben, sonst Spiel verlassen |
 | Eingabe | Nach Verbindungsabbruch erneut verbinden |
 
 ## Aus dem Quellcode starten
@@ -131,7 +136,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 7 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit Protokollversion 8 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank
@@ -159,7 +164,7 @@ ctest --test-dir build --output-on-failure
 python3 -B -m unittest discover -s scripts/objects
 ```
 
-CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. `check3d station` prüft die Wache auf Lindenholm mit zwei Spielern und einer anschließenden Besprechung bei voller Serverbelegung. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
+CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 128 simulierte Plätze ohne Netzlasttest. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. `check3d station` prüft die Wache auf Lindenholm mit zwei Spielern und einer anschließenden Besprechung mit 16 Testpersonen. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
 
 Nach dem Café reisen beide Testspieler zum Tannenpass und gehen gemeinsam ins Seehaus. Dort tauschen sie Nummern aus, teilen einen Standort und telefonieren anschließend zwischen Nordkap und Silbersee. `check3d devices` bedient die Geräte per simulierten Eingaben, prüft den Mikrofonwechsel, die Anrufannahme und eine zusätzliche Lua-App. `check3d workshop` prüft Platzieren, Auswählen, Verschieben, Löschen, F5 und Speichern an einer temporären Datei. `check3d benchmark` misst fünf Szenen inklusive einer Ansammlung aus zehn Häusern und 500 Stühlen. Die Python-Tests überprüfen den GLB-Import ohne Blender.
 
@@ -169,4 +174,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache. Viele Gebäude sind bislang Kulissen. Freie Etagenplanung beim Import, Fahrzeuge, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 16 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache und des Ausgucks. Viele Gebäude sind bislang Kulissen. Freie Etagenplanung beim Import, Fahrzeuge, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.

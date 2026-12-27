@@ -12,6 +12,29 @@ import (
 	"golang.org/x/oauth2"
 )
 
+func TestResetRoleFollowsVerifiedGuildMembership(t *testing.T) {
+	x := newIsland(t, time.Minute)
+	x.gate.discord.resetRole = "333"
+	session := x.player(42)
+	user, ok := x.gate.sessions.get(session.Token, false)
+	if !ok || user.admission() != session.Name {
+		t.Fatal("unrelated role must not authorize resets")
+	}
+	for _, granted := range []bool{true, false} {
+		x.reset.Store(granted)
+		if err := x.gate.verify(t.Context(), user, true); err != nil {
+			t.Fatal(err)
+		}
+		want := session.Name
+		if granted {
+			want += "\nreset"
+		}
+		if user.admission() != want {
+			t.Fatal("admission does not match the latest verified role")
+		}
+	}
+}
+
 func TestBrowserCancellation(t *testing.T) {
 	x := newIsland(t, time.Minute)
 	x.visitor.Store(0)

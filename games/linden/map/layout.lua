@@ -46,6 +46,12 @@ end
 
 -- Separate nearby destinations at overview scale without moving their arrival points.
 local offsets = {{0, 0}, {1, 0}, {-1, 0}, {0, -1}, {0, 1}, {1, 1}, {-1, -1}, {-1, 1}, {1, -1}}
+-- Additional markers in the old town use a second ring at island scale.
+for i = -2, 2 do
+    for j = -2, 2 do
+        if math.max(math.abs(i), math.abs(j)) == 2 then offsets[#offsets + 1] = {i, j} end
+    end
+end
 local function pins(layout, group, active)
     local radius = active and layout.radius or 4
     local gap = radius * 2 + 6

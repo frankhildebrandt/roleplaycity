@@ -40,7 +40,7 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
-foreach(suite protocol network capacity)
+foreach(suite protocol network capacity profiles)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -80,8 +80,12 @@ include(cmake/launcher.cmake)
 
 foreach(suite world seating streaming island island_map objects cafe workshop
               venues environment station autohaus kneipe krankenhaus motel polizei restaurant shop
-              protocol controls identity editor motion audio network contacts phone capacity)
+              protocol controls identity editor motion audio network contacts phone capacity
+              lookout activation corners nature facades visibility accessories cosmetics doors profiles
+              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
+set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
+                     PROPERTIES TIMEOUT 150)
 set_tests_properties(audio PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

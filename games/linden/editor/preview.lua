@@ -1,9 +1,20 @@
 local Avatar = require("games.linden.avatar")
-local Motion = require("games.linden.character.motion")
 local Look = require("games.linden.character.look")
-local Stature = require("games.linden.character.stature")
-local Preview = {}
+local Framing = require("games.linden.editor.framing")
+local Preview = {frame = Framing.select}
 Preview.__index = Preview
+
+local clearFace = {hair = 9, beard = 1, glasses = 1, hat = 1, mask = 1, earL = 1, earR = 1, neck = 1}
+local bareHands = {gloves = 1, notice = "Vorschau ohne Handschuhe"}
+local ears = {hair = 9, notice = "Vorschau ohne Haare"}
+local closeups = {
+    torso = {jacket = 1, notice = "Vorschau ohne Jacke"},
+    waist = {trousers = Look.limits.trousers, notice = "Vorschau ohne Hose"},
+    socks = {trousers = Look.limits.trousers, shoes = Look.limits.shoes, notice = "Vorschau ohne Hose und Schuhe"},
+    hair = {hat = 1, mask = 1, notice = "Vorschau ohne Hut und Maske"},
+    ringsL = bareHands, ringsR = bareHands,
+    earL = ears, earR = ears,
+}
 
 function Preview.new()
     local player = {id = 1, x = 0, z = 0, yaw = 0.16, speed = 0, state = {wave = 0}}
@@ -21,32 +32,25 @@ end
 
 -- Strip occluders only from the preview, never from a saved or replicated selection.
 function Preview:selection(look, facial)
-    local code = Look.encode(look)
-    if not self.clear or not facial then return code end
-    local copy = Look.decode(code)
-    copy.hair, copy.beard, copy.glasses = 9, 1, 1
+    self.notice = nil
+    local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeups[self.view]
+    if not overrides then return Look.encode(look) end
+    local copy = {}
+    for _, key in ipairs(Look.fields) do
+        copy[key] = overrides[key] or look[key]
+        if copy[key] ~= look[key] then self.notice = overrides.notice end
+    end
     return Look.encode(copy)
 end
 
 function Preview:draw(renderer, look, layout, time)
     local w, h, zoom = layout.stage, layout.h, self.zoom
-    local facial = #layout.sections > 0
-    local scale = Stature.scale(look.body, look.height)
-    local eye = Motion.eyeHeight(look.body, false, look.height)
-    local top = facial and layout.angles[1].y or layout.zoom.y
-    local fit = math.min(1, (top - 10) / (0.9 * h))
-    local target = (eye - (facial and 0.040 or 0.089) * scale) * zoom + (1 - zoom)
-    local height = 2.38 * (1 - zoom) / fit + (facial and 0.395 or 0.54) * scale * zoom
-    height = math.max(height, (facial and 0.31 or 0.43) * scale * h / w)
-    local distance = height / (2 * math.tan(math.rad(13))) + 0.10 * zoom
-    local cy = 0.46 * fit * h * (1 - zoom) + (facial and top * 0.535 or h * 0.50) * zoom
-    local cx = w / 2 - math.sin(self.player.yaw) * 0.060 * scale * zoom * h / height
-    self.player.state.look = self:selection(look, facial)
-    self.avatar:studioShadow(renderer, self.player, time, target, height + 0.4)
+    self.player.state.look = self:selection(look, #layout.angles > 0)
+    local distance, target, height, cx, cy = Framing.place(self, renderer, look, layout, time)
     overlay.clear(0x10232b)
-    overlay.glow(cx, h * 0.43, w * 0.86, h * 0.86, 0x82a59f)
+    overlay.glow(w / 2, h * 0.43, w * 0.86, h * 0.86, 0x82a59f)
     overlay.glow(w * 0.28, h * 0.23, w * 0.62, h * 0.54, 0x47488e90)
-    if zoom < 0.2 then
+    if zoom < 0.2 or self.view == "feet" or self.view == "socks" or self.view == "legs" then
         local ground = cy + h * target / height
         overlay.glow(cx, ground, h * 0.36, h * 0.048, 0xc407171a)
         overlay.glow(cx, ground, h * 0.18, h * 0.018, 0xde07171a)

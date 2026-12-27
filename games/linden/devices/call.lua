@@ -18,7 +18,8 @@ function Call.draw(ui, view, time)
     ui:text(call.contact.name, x, h*0.49, 31, 0xffffff, ui.w-36, "center", "bold")
     ui:text(label, x, h*0.49+36, 20, 0xc7e4dc, ui.w-22, "center")
     if live then
-        local note = view.active and "Du sprichst" or "V zum Sprechen halten"
+        local note = view.silenced and "Mikrofon stumm" or view.active and "Du sprichst"
+            or view.automatic and "Sprachaktivierung" or "V zum Sprechen halten"
         ui:text(view.issue or note, x, h*0.49+77, 17, 0x8fe6ca, ui.w-22, "center", "bold")
         Icons.round(ui, "mute", "audio", x-65, h-99, 31, view.muted and 0x99524a or 0x31535a)
         ui:text(view.muted and "Ton an" or "Ton aus", x-65, h-49, 16, 0xffffff, 120, "center")

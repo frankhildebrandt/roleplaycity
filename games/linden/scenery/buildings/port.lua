@@ -1,3 +1,4 @@
+local Wall = require("games.linden.scenery.buildings.wall")
 local Port = {}
 local blue, white, ochre = 0x315367, 0xede4cc, 0xd19235
 
@@ -5,12 +6,13 @@ function Port.depot(k, b)
     local w, d, eave = b.w * 0.96, b.d * 0.91, b.h * 0.69
     local steel = b.seed % 2 == 0 and 0x728283 or 0x887a6f
     k:body(w, d, eave, steel)
+    local span = (w + 0.32) / 3
     for i = -1, 1 do
-        k:gable(i * w / 3, 0, w / 3, d + 0.32, eave, b.h, steel, k.slate)
+        k:gable(i * span, 0, span, d + 0.32, eave, b.h, steel, k.slate)
     end
     if k.detail == 3 then return end
     local z = d / 2
-    k:box(0, eave * 0.81, z, w, 0.53, 0.42, blue)
+    k:box(0, eave * 0.81, z, w + 0.16, 0.53, 0.42, blue)
     for i = -1, 1 do
         local x = i * w / 3
         local gate = w * 0.217
@@ -34,22 +36,36 @@ function Port.depot(k, b)
     end
 end
 
+local function distantTerminal(k, w, d, h)
+    local function face(span, offset, glass, side)
+        local wall = Wall.new(k, span, offset, white, side)
+        wall:fill(0.085)
+        wall:fill(0.995, blue)
+        wall:row(h * 0.273, h * 0.314, 1, 0, glass, k.glass)
+        wall:fill(h * 0.63)
+    end
+    for s = -1, 1, 2 do
+        face(w * 0.94, s * d * 0.355, w * 0.91)
+        face(d * 0.71, s * w * 0.47, d * 0.65, true)
+    end
+end
+
 function Port.terminal(k, b)
     local w, d, h = b.w, b.d, b.h
     local z = d * 0.355
-    k:body(w * 0.94, d * 0.71, h * 0.63, white)
+    if k.detail ~= 2 then k:body(w * 0.94, d * 0.71, h * 0.63, white) end
     k:box(0, h * 0.62, 0, w, h * 0.071, d * 0.99, blue)
     k:box(-w * 0.254, h * 0.709, 0, w * 0.29, h * 0.151, d * 0.61, k.glass)
     k:box(-w * 0.254, h * 0.802, 0, w * 0.33, h * 0.05, d * 0.66, white)
     if k.detail == 3 then return end
     k:box(-w * 0.254, h * 0.9, 0, 0.16, h * 0.2, 0.16, k.iron)
     k:box(-w * 0.254 + 0.76, h * 0.947, 0, 1.51, h * 0.084, 0.06, 0xb54b3e)
+    if k.detail == 2 then return distantTerminal(k, w, d, h) end
     k:box(0, 0.54, 0, w * 0.941, 0.91, d * 0.73, blue)
     for s = -1, 1, 2 do
         k:panel(0, h * 0.273, s * (z + 0.03), w * 0.91, h * 0.314, k.glass)
         k:panel(s * (w * 0.47 + 0.03), h * 0.273, 0, d * 0.65, h * 0.314, k.glass, true)
     end
-    if k.detail == 2 then return end
     k:door(0, z + 0.1, 3.13, h * 0.4, blue)
     for i = -3, 3 do
         if i ~= 0 then

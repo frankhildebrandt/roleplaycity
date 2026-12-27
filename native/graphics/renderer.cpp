@@ -1,6 +1,7 @@
 #include "color.hpp"
 #include "geometry.hpp"
 #include "objects.hpp"
+#include "postprocess.hpp"
 #include "reflection.hpp"
 #include "rig.hpp"
 #include "modules.hpp"
@@ -55,6 +56,7 @@ class Renderer {
         sun = GetShaderLocation(lit.shader, "sun");
         skySun = GetShaderLocation(lit.shader, "skySun");
         weather = GetShaderLocation(lit.shader, "weather");
+        fogDistance = GetShaderLocation(lit.shader, "fogDistance");
         time = GetShaderLocation(lit.shader, "time");
         lampSlots = GetShaderLocation(lit.shader, "lamp[0]");
         lampColors = GetShaderLocation(lit.shader, "radiance[0]");
@@ -103,6 +105,13 @@ class Renderer {
     bool beginReflection(float height) { return reflection.begin(height); }
     void endReflection() { reflection.finish(); }
 
+    bool effects(const std::string& fragment) { return post.setup(fragment); }
+    void sight(float meters) { SetShaderValue(lit.shader, fogDistance, &meters, SHADER_UNIFORM_FLOAT); }
+    bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
+        return post.begin(motion, blur, focus, rays, dt);
+    }
+    void endEffects() { post.finish(); }
+
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog, float wetness) {
         const Vector4 solar{x, y, z, lampsOn};
         const Vector4 conditions{clouds, rain, fog, wetness};
@@ -132,7 +141,7 @@ class Renderer {
         DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), rpc::color(sky),
                                rpc::color(horizon));
         const auto nearClip = rlGetCullDistanceNear(), farClip = rlGetCullDistanceFar();
-        if (farPlane) rlSetClipPlanes(0.06, *farPlane);
+        if (farPlane) rlSetClipPlanes(0.12, *farPlane);
         BeginMode3D(view);
         if (farPlane) rlSetClipPlanes(nearClip, farClip);
         if (centerX) {
@@ -140,6 +149,7 @@ class Renderer {
             projection.m8 = 1 - 2 * *centerX / GetScreenWidth();
             rlSetMatrixProjection(projection);
         }
+        post.camera(view.position, direction);
         setPass(0);
         SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
         SetShaderValue(lit.shader, sun, &direction, SHADER_UNIFORM_VEC3);
@@ -161,6 +171,7 @@ class Renderer {
 
     void studio(float distance, float target, float fov, float centerX, float centerY,
                 sol::optional<bool> shadows) {
+        post.resetHistory();
         view = {{0, target, -distance}, {0, target, 0}, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
         BeginMode3D(view);
         auto projection = rlGetMatrixProjection();
@@ -278,9 +289,10 @@ class Renderer {
     }
 
     RenderTexture depth;
+    rpc::PostProcess post;
     rpc::Reflection reflection;
     Material plain, lit;
-    int lightMatrix, shadowMap, eye, sun, skySun, weather, time;
+    int lightMatrix, shadowMap, eye, sun, skySun, weather, fogDistance, time;
     int lampSlots, lampColors, lampCount, count = 0;
     int contacts, contactCount, segments = 0;
     int joints, blend, surface, pass, detail, currentSurface = 0;
@@ -302,6 +314,10 @@ void rpc::bindRenderer(sol::state& lua) {
         "Renderer", sol::constructors<Renderer(int, const std::string&, const std::string&)>());
     renderer.set_function("beginShadow", &Renderer::beginShadow);
     renderer.set_function("endShadow", &Renderer::endShadow);
+    renderer.set_function("effects", &Renderer::effects);
+    renderer.set_function("sight", &Renderer::sight);
+    renderer.set_function("beginEffects", &Renderer::beginEffects);
+    renderer.set_function("endEffects", &Renderer::endEffects);
     renderer.set_function("begin", &Renderer::begin);
     renderer.set_function("studio", &Renderer::studio);
     renderer.set_function("pose", &Renderer::pose);

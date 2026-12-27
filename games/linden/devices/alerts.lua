@@ -45,11 +45,13 @@ end
 local function audioChange(self, view)
     local mode, muted, issue = view.mode, view.muted, view.issue
     local prev = self.audio
-    if prev and prev.mode == mode and prev.muted == muted and prev.issue == issue then return end
-    self.audio = {mode = mode, muted = muted, issue = issue}
+    if prev and prev.mode == mode and prev.muted == muted and prev.issue == issue
+       and prev.silenced == view.silenced then return end
+    self.audio = {mode = mode, muted = muted, issue = issue, silenced = view.silenced}
     if not prev or self.device or view.inbox.call then return end
     local detail
-    if issue then detail = issue
+    if view.silenced ~= prev.silenced then detail = view.silenced and "Mikrofon stumm" or "Mikrofon freigegeben"
+    elseif issue then detail = issue
     elseif muted ~= prev.muted then detail = muted and "Wiedergabe aus" or "Wiedergabe an"
     elseif mode and prev.mode ~= mode then detail = mode.name .. "   ·   " .. mode.range .. " m" end
     if detail then

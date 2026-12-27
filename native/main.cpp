@@ -7,6 +7,7 @@
 #include <sol/sol.hpp>
 
 #include <chrono>
+#include <csignal>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -18,6 +19,29 @@ namespace {
 namespace fs = std::filesystem;
 using Seconds = std::chrono::duration<double>;
 const auto started = std::chrono::steady_clock::now();
+volatile std::sig_atomic_t stopping = 0;
+
+void requestShutdown(int) {
+    stopping = 1;
+}
+
+// Only server processes opt in. Never call Lua or the filesystem from a signal handler.
+void watchShutdown() {
+    std::signal(SIGINT, requestShutdown);
+    std::signal(SIGTERM, requestShutdown);
+}
+
+bool replacePath(const std::string& from, const std::string& to) {
+    std::error_code error;
+    fs::rename(from, to, error);
+    return !error;
+}
+
+bool ensureDirectory(const std::string& path) {
+    std::error_code error;
+    fs::create_directories(path, error);
+    return !error && fs::is_directory(path, error);
+}
 
 double elapsedSeconds() {
     return Seconds(std::chrono::steady_clock::now() - started).count();
@@ -62,7 +86,10 @@ int run(int argc, char** argv) {
     for (int i = 0; i < argc; ++i) {
         arguments[i] = argv[i];
     }
-    lua.create_named_table("clock", "now", &elapsedSeconds, "unix", &unixSeconds, "sleep", &sleepFor);
+    lua.create_named_table("clock", "now", &elapsedSeconds, "unix", &unixSeconds, "sleep", &sleepFor,
+                           "watchShutdown", &watchShutdown, "stopping", [] { return stopping != 0; });
+    lua["os"]["replace"] = &replacePath;
+    lua["os"]["ensureDirectory"] = &ensureDirectory;
     rpc::bindTransport(lua);
     rpc::bindCodec(lua);
 #ifdef RPC_DEDICATED
