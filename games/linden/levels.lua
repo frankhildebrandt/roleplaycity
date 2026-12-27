@@ -62,12 +62,4 @@ function Levels.peers(player, players)
     return result
 end
 
-function Levels.onBreak(world, player)
-    if not player.state.sitting or player.state.floor ~= 1 then return false end
-    for _, wc in ipairs(world.objects.polizeiFloors[1].breaks) do
-        if (wc.x-player.x)^2 + (wc.z-player.z)^2 < 0.25^2 then return true end
-    end
-    return false
-end
-
 return Levels

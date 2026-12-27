@@ -158,23 +158,23 @@ print("PASS exterior entry, inside release and exit on two sessions")
 local function conversation(speaker, listener, audible)
     local heard = false
     sim:voice(speaker, sound, function(id) heard = id == listener.id end)
-    assert(heard == audible, "Unexpected voice routing during break")
+    assert(heard == audible, "Unexpected voice routing in the station")
 end
 
-local function seatedBreak()
+local function seatedVoice()
     west.x, west.z, west.state.floor = site.x + 3.425, site.z - 1.571, 1
     await(function() return a.players[a.id].state.floor == 1 end)
     west.state.mode, east.state.mode = 3, 3
     conversation(west, east, true)
     use(a, west, function() return b.players[a.id].state.sitting and a.players[a.id].state.sitting end)
-    assert(client.style.view(client).mode.name == "Pause" and client.camera.onBreak)
-    conversation(west, east, false)
-    conversation(east, west, false)
-    use(a, west, function() return not a.players[a.id].state.sitting end)
-    assert(client.style.view(client).mode.name == "Rufen" and not client.camera.onBreak)
+    assert(client.style.view(client).mode.name == "Rufen")
     conversation(west, east, true)
     conversation(east, west, true)
-    print("PASS seated break, silence both ways and automatic return to previous voice range")
+    use(a, west, function() return not a.players[a.id].state.sitting end)
+    assert(client.style.view(client).mode.name == "Rufen")
+    conversation(west, east, true)
+    conversation(east, west, true)
+    print("PASS seated on WC, unchanged two-way voice and range through standing")
 end
 
 local function landing()
@@ -198,7 +198,7 @@ for floor = 1, 2 do
     walk(0, 1, function() return east.z >= site.z - .92 end)
     await(function() return a.players[b.id].state.floor == floor end)
     if floor == 1 then
-        seatedBreak()
+        seatedVoice()
         if island then sim.environment:setWeather("rain", 0) end
         walk(1, 0, function() return east.x >= site.x - 5.18 end)
     end

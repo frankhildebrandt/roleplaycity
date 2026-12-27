@@ -10,7 +10,7 @@ function Floors.add(site)
     for number = 1, 2 do
         if not objects.polizeiFloors[number] then
             local lift = Floors.pitch * number
-            local layer = {floor = number, seats = Buckets.new(objects.size), breaks = {}}
+            local layer = {floor = number, seats = Buckets.new(objects.size)}
             function layer.height(x, z) return objects.height(x, z) + lift end
             objects.polizeiFloors[number] = setmetatable(layer, {__index = objects})
         end

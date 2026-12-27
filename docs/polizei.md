@@ -36,7 +36,7 @@ Die Stadtwache hat **42 nutzbare Sitzplätze**, die Landwache fünf und der Mini
 
 Zum Umziehen mit **K** den [Figureneditor](../README.md#deine-figur-gestalten) öffnen, unter **Stil** das Outfit wählen und mit **Eingabe** speichern. Spinde und Waffenausgabe sind Kulisse.
 
-Der lokale Sprachchat bleibt auf der jeweiligen Etage oder Treppe. Räume derselben Etage sind nicht schallisoliert. Beim Sitzen auf einem der beiden WCs ruht der Sprachchat in beide Richtungen. Aufstehen stellt die Reichweite wieder her. Telefonate bleiben davon unabhängig.
+Der lokale Sprachchat bleibt auf der jeweiligen Etage oder Treppe. Räume derselben Etage sind nicht schallisoliert. Mit **E** setzt du dich auf eines der beiden WCs und stehst wieder auf. Dabei bleiben der Sprachchat und die eingestellte Reichweite unverändert. Telefonate bleiben davon unabhängig.
 
 ## Direkter Weg zu den drei Zellen
 
@@ -89,7 +89,7 @@ blender -b --factory-startup --python-exit-code 1 -P examples/polizei/studio.py
 
 [test station](../tests/station.lua) läuft auf der normalen Insel. Der Test prüft Ankunft, beide Treppen, Sitzplätze, Regenschutz und die Trennung von Interaktionen zwischen Etagen. `check3d station` startet dafür einen lokalen Testserver mit synthetischer Sprache und speichert fünf Spielansichten unter `build/stadtwache-*.png`. Nach dem Weg mit zwei Clients besetzt der Test mit 16 Verbindungen den Besprechungstisch und das Büro.
 
-Der [Lua-Test](../tests/polizei.lua) prüft vier Drehungen, zwei Kopien, Eingänge, Kollision, Treppen, 50 Innenplätze und den Außenweg. Der [Spieltest](../tests/polizei_pair.lua) prüft Türen, Sprache, Pausen, Kamera, Detailstufen und die [volle Besprechung](../tests/polizei_briefing.lua). Er braucht den gebauten Client, lokales UDP, Symlinks und eine Grafiksitzung. Spiel und Blender 4.5 mit LuaJIT im Suchpfad schreiben nach `build/polizei/screens/`.
+Der [Lua-Test](../tests/polizei.lua) prüft vier Drehungen, zwei Kopien, Eingänge, Kollision, Treppen, 50 Innenplätze und den Außenweg. Der [Spieltest](../tests/polizei_pair.lua) prüft Türen, Sprache beim Sitzen und Aufstehen, Kamera, Detailstufen und die [volle Besprechung](../tests/polizei_briefing.lua). Er braucht den gebauten Client, lokales UDP, Symlinks und eine Grafiksitzung. Spiel und Blender 4.5 mit LuaJIT im Suchpfad schreiben nach `build/polizei/screens/`.
 
 Für Modelländerungen in einer Python-3.12-Umgebung ausführen.
 
