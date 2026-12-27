@@ -20,12 +20,13 @@ function Hud:dismiss(disconnected)
     if self.device and not disconnected then self:send("device 0") end
     self.map:cancel()
     self.device, self.app, self.number, self.frame, self.peekBox = nil, nil, nil, nil, nil
-    self.banner, self.alert, self.sent = nil, nil, nil
+    self.banner, self.alert, self.sent, self.scrollAnchor = nil, nil, nil, nil
 end
 
 function Hud:show(app, view, number, pin)
     self.map:cancel()
     self.frame, self.alert, self.peekBox, self.banner, self.scroll = nil, nil, nil, nil, 0
+    self.scrollAnchor = nil
     local inbox = view.inbox
     if app == "call" and not inbox.call then app = "messages" end
     if app == "thread" and not inbox.contacts[number] then app = "messages" end

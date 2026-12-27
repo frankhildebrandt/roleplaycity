@@ -63,15 +63,17 @@ function driver.step(options, capture)
     client:render(1.35, capture and "build/" .. capture .. ".png")
 end
 
-function driver.button(id, capture)
-    local f = client.hud.frame
-    for _, box in ipairs(f.areas) do
-        if id == box.id then
-            local x, y = f.x + f.scale * (box.x + box.w/2), f.y + f.scale * (box.y + box.h/2)
-            return driver.step({x = x, y = y}, capture)
-        end
+function driver.area(id)
+    for _, box in ipairs(client.hud.frame.areas) do
+        if id == box.id then return box end
     end
     error("Missing " .. id .. " on screen " .. client.hud.app)
+end
+
+function driver.button(id, capture)
+    local f, box = client.hud.frame, driver.area(id)
+    local x, y = f.x + f.scale * (box.x + box.w/2), f.y + f.scale * (box.y + box.h/2)
+    return driver.step({x = x, y = y}, capture)
 end
 
 return driver

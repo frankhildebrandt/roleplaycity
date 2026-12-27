@@ -10,7 +10,7 @@ Starte das [Spiel](../README.md) und klicke jeweils in das Fenster, das du bedie
 
 1. Drücke bei Frank **P**. Wähle **Kontakte → Nummer anbieten**. Der Eintrag zeigt die Richtung relativ zur Kamera und den Abstand. Klicke auf die Person. Die Anfrage lässt sich zurückziehen.
 2. Bei Mira erscheint kurz die Oberkante des Telefons. Klicke darauf oder drücke **P**. **Annehmen** speichert beide Nummern. **Ablehnen** beendet die Anfrage. Beide müssen beim Anbieten und beim Annehmen in Sichtweite und höchstens 3,25 m voneinander entfernt sein. Die Anfrage verfällt nach 30 Sekunden.
-3. Klicke auf den Kontakt, tippe eine Nachricht und drücke **Eingabe**. Alternativ sendet der Pfeil unten rechts. Beim Tippen sind die Buchstaben für die Texteingabe reserviert. Das Mausrad blättert im Verlauf. **F2** und **F4** funktionieren auch im Chat.
+3. Klicke auf den Kontakt, tippe eine Nachricht und drücke **Eingabe**. Alternativ sendet der Pfeil unten rechts. Beim Tippen sind die Buchstaben für die Texteingabe reserviert. Mit dem Mausrad kannst du zurückblättern. Deine Leseposition bleibt bei neuen Nachrichten erhalten. **Zur neuesten Nachricht** springt ans Ende des Chats. **F2** und **F4** funktionieren auch im Chat.
 4. Reise mit Mira per **Tab** an den Silbersee. Öffne den Chat mit Frank und drücke auf die Stecknadel. Frank kann den geteilten Standort im Chat anklicken. Die Karte öffnet sich auf dem Tablet.
 5. Drücke im Chat auf den grünen Hörer. Die andere Person nimmt mit **P** und dem grünen Hörer an. Der rote Hörer lehnt ab oder beendet das Gespräch. Nach 25 Sekunden ohne Antwort erscheint ein verpasster Anruf.
 

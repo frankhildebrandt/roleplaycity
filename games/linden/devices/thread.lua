@@ -67,19 +67,33 @@ local function composer(ui, contact, x, w, time)
     return y-24
 end
 
-function Thread.draw(ui, contact, hud, time)
-    local w = math.min(ui.w-28, 688)
-    local x = (ui.w-w)/2
-    local limit = composer(ui, contact, x, w, time)
-    local history = contact.history
-    local size, total = ui.phone and 18 or 19, 0
+-- Keep the same lines in view when new messages arrive during scrollback.
+local function scrollback(ui, history, hud, w, size, bottom)
+    local total, previous = 0, nil
     for _, post in ipairs(history) do
         measure(ui, post, w, size)
         total = total + post.height + 8
+        if post == hud.scrollAnchor then previous = total end
     end
-    hud.scroll = math.max(0, math.min(hud.scroll, total - (limit - 90)))
+    if hud.scroll > 0 and previous then hud.scroll = hud.scroll + total - previous end
+    hud.scroll = math.max(0, math.min(hud.scroll, total - (bottom - 90)))
+    hud.scrollAnchor = hud.scroll > 0 and history[#history] or nil
+    local limit = bottom
+    if hud.scroll > 0 then
+        limit = bottom - 44
+        ui:button("latest", "Zur neuesten Nachricht", ui.w/2-106, limit+8, 212, 34)
+    end
+    return limit
+end
+
+function Thread.draw(ui, contact, hud, time)
+    local w = math.min(ui.w-28, 688)
+    local x = (ui.w-w)/2
+    local bottom = composer(ui, contact, x, w, time)
+    local history, size = contact.history, ui.phone and 18 or 19
+    local limit = scrollback(ui, history, hud, w, size, bottom)
     ui:clip(x, 90, w, limit - 90)
-    local y = limit + hud.scroll
+    local y = bottom + hud.scroll
     for index = #history, 1, -1 do
         local post = history[index]
         if y <= 90 then break end
@@ -97,7 +111,6 @@ function Thread.draw(ui, contact, hud, time)
         ui:text("Die Stecknadel sendet deinen Standort.", ui.w/2, (90+limit)/2+13, 16, soft, w, "center")
     end
     overlay.unclip()
-    if hud.scroll > 0 then ui:button("latest", "Zur neuesten Nachricht", ui.w/2-106, limit-37, 212, 34) end
 end
 
 function Thread.type(contact)
