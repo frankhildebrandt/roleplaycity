@@ -108,7 +108,7 @@ ctest --test-dir build --output-on-failure
 
 CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. Beide Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
 
-Für einen visuellen Vergleich erzeugt `./build/roleplaycity check3d portraits` zehn Bildtafeln mit je 100 Startfiguren in `build/`. Die Namen reichen von `Spieler1` bis `Spieler1000`. Der Test rendert sie nacheinander.
+Für einen visuellen Vergleich erzeugt `./build/roleplaycity check3d portraits` zehn Bildtafeln mit je 100 Startfiguren in `build/`. Der Test rendert `Spieler1` bis `Spieler1000` nacheinander. In `build/Auswahl.tsv` stehen die Bildposition und alle 40 Einstellungen jeder Figur. Für eine bestimmte Figur starte zum Beispiel `./build/roleplaycity play --name Spieler37`. Ohne gespeichertes Profil für diesen Namen siehst du die Figur aus Zeile 4, Spalte 7 der ersten Tafel.
 
 Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --lan 192.168.1.20` starten. Sobald der erste Client verbunden ist, auf dem zweiten Gerät innerhalb von vier Minuten `pair --host 192.168.1.20 --slot 2 --name Mira` ausführen. Beide Clients melden am Ende `PASS pair`.
 

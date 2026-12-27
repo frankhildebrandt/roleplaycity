@@ -62,7 +62,15 @@ vec3 albedo(out float opacity) {
     vec4 texel = texture(texture0, uv, hair() ? -0.65 : -0.15);
     if (texel.a < 0.04 || (pass == 1 && texel.a < 0.5)) discard;
     if (surface == 1 && pass != 1) return skinColor(texel.rgb * colDiffuse.rgb);
-    if (surface == 9) opacity = texel.a;
+    if (surface == 9) {
+        opacity = texel.a;
+        // The reading glasses store the lenses in their own atlas quadrant.
+        if (detail.w == 1.0 && uv.x > 0.5 && uv.y > 0.5) {
+            if (pass == 1) discard;
+            float facing = abs(dot(normalize(normal), normalize(eye - position)));
+            opacity *= 0.10 + 0.55 * pow(1.0 - min(1.0, facing), 5.0);
+        }
+    }
     if (surface == 3) {
         if (texel.a < 0.5) discard;
         return mix(texel.rgb, vec3(dot(texel.rgb, vec3(0.26, 0.63, 0.11))), 0.24);

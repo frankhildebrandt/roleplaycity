@@ -76,7 +76,10 @@ function Wardrobe.fit(look)
         layer.variant = look.beard - 1
     end
     local frame = glasses[look.glasses - 1]
-    if frame then add(frame, frame .. ".png", 9, nil, head) end
+    if frame then
+        local glassesPart = add(frame, frame .. ".png", 9, nil, head)
+        glassesPart.variant = frame == "reader" and 1 or 0
+    end
     if hair then
         targets.glasses = frame and 1 or 0
         local fit = head .. targets.glasses

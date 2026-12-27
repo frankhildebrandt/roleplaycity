@@ -11,6 +11,17 @@ def unit(v):
     return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-8)
 
 
+def side_part(points, eyes, angle, lift):
+    """Comb the diagonal fringe toward the temple while keeping the crown and back fixed."""
+    x, y, z = (points - eyes).T
+    depth = 0.075 - z
+    fringe = np.clip(depth / 0.095, 0, 1) * np.exp(-((y + 0.024) / 0.087)**4)
+    turn = angle * fringe
+    dx = x * (np.cos(turn) - 1) + depth * np.sin(turn)
+    dz = depth * (1 - np.cos(turn)) + x * np.sin(turn)
+    return np.column_stack((dx, lift * fringe, dz))
+
+
 def clear_frames(points, eyes, front):
     """Round the fringe over a smooth envelope around the frame, without lifting the whole cut."""
     x, y, z = (points - eyes).T

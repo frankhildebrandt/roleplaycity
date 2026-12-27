@@ -16,7 +16,7 @@ function Identity.generate(pick, existing)
     if pick(4) ~= 1 and look.color > 5 then look.color = pick(5) end
     if basis.age == 3 and pick(3) == 1 then look.color = 7 end
     if pick(4) ~= 1 then look.beardColor = 1 end
-    if pick(3) ~= 1 or basis.hair == 5 or basis.hair >= 10 then look.glasses = 1 end
+    if pick(3) ~= 1 then look.glasses = 1 end
     if pick(3) ~= 1 then look.freckles = 1 end
     return look
 end

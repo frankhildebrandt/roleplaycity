@@ -51,7 +51,7 @@ Es gibt keine Konten. Wer sich unter einem anderen Namen oder auf einem anderen 
 
 Der [Hautshader](../shaders/skin.glsl) berechnet Poren und kleine Farbunterschiede auf dem unverformten Modell. So bleiben die Details beim Sprechen an derselben Stelle. Wangen und Ohren erhalten bei Gegenlicht einen wärmeren Ton. Stirn, Nase und Lippen reflektieren Licht unterschiedlich stark. In der Ferne blendet der Shader feine Details aus. Die weicheren Lichtübergänge sind eine Annäherung an die Lichtstreuung in der Haut.
 
-Sommersprossen liegen fest auf Nase und Wangen. Der [Bart](../shaders/beard.glsl) folgt dem animierten Kiefer. Haar- und Bartfarbe lassen sich koppeln oder getrennt einstellen. Vier Frisuren mit Pony erhalten mit Brille eine zusätzliche Verformung, die Platz für das Gestell schafft.
+Sommersprossen liegen fest auf Nase und Wangen. Der [Bart](../shaders/beard.glsl) folgt dem animierten Kiefer. Haar- und Bartfarbe lassen sich koppeln oder getrennt einstellen. Bei vier Frisuren legt sich der Pony mit Brille zur Schläfe. Der Konverter richtet die Gläser für beide Grundkörper an den Augen aus.
 
 Der [Haarshader](../shaders/hair.glsl) richtet den Glanz an der jeweiligen Strähne aus. Zusätzliche feine Strähnen laufen zu den Spitzen schmal aus. Sie verblassen zwischen zwei und 6,5 Metern und entfallen ab sieben Metern ganz. Beim Drehen und Laufen folgen bewegliche Haarpartien dem Kopf zeitversetzt. Lange Haare können in einzelnen Posen durch Kleidung fallen. Es gibt keine Kollision zwischen einzelnen Strähnen und Stoff.
 

@@ -10,7 +10,7 @@ import refine
 from complexion import masks
 from features import SKINS, features
 from gltf import Wardrobe
-from groom import attach, clear_frames, comb, fringe_sheen, locks, parting
+from groom import attach, clear_frames, comb, fringe_sheen, locks, parting, side_part
 from source import DATA, OUTPUT, PACK, ROOT, Garment, Mesh, skeleton, target
 
 WORK = ROOT / "build/characters"
@@ -20,7 +20,8 @@ HAIR = ["short02", "short01", "short04", "afro01", "bob02", "ponytail01", "braid
         "short03", "bob01"]
 BROWS = {"brows": "eyebrows/eyebrow001", "arched": "eyebrows/eyebrow003", "fine": "eyebrows/eyebrow006",
          "heavy": "eyebrows/eyebrow009", "natural": "eyebrows/eyebrow012"}
-FRINGES = ("bob01", "bob02", "braid01", "short03")
+# Sweep in radians at the temple, loose and tucked above the frame.
+FRINGES = {"bob01": (0.32, 0.53), "bob02": (0.15, 0.37), "braid01": (0.0, 0.02), "short03": (0.06, 0.11)}
 DETAILS = {"eyes": "eyes/high-poly", "lashes": "eyelashes/eyelashes01", "teeth": "teeth/teeth_base", **BROWS}
 EYES = ["brown", "green", "blue", "grey", "bluegreen", "brownlight", "deepblue", "ice"]
 AGES = ["young", "middleage", "old"]
@@ -59,7 +60,7 @@ def fitted(item, name, adult, center):
     if name in BROWS:
         points += [0, 0.032, 0.023]
     if name in GLASSES:
-        points += [0, 0.065, 0.05]
+        points[:, 2] += 0.05
     return points
 
 
@@ -80,7 +81,8 @@ def accessory_targets(name, shapes):
 
 def bake(body, cuffs, clothes, details, hair, gender, height):
     adult = body.positions + target(f"macrodetails/caucasian-{gender}-young", len(body.positions))
-    shapes = features(body, gender, adult)
+    collar = max(adult[patch.triangles[:, :, 0], 1].max() for patch in cuffs)
+    shapes = features(body, gender, adult, collar)
     adult += 0.36 * target("mouth/mouth-angles-up", len(adult))
     for side in ["l", "r"]:
         adult += 0.92 * target(f"hands/{side}-hand-fingers-distance-decr", len(adult))
@@ -91,6 +93,7 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
         return (points - [0, floor, 0]) * scale
 
     eyes = convert(details["eyes"].fit(adult))
+    pupil = eyes.mean(axis=0)
     joints, weights = skeleton(body, convert(adult), eyes)
     wardrobe = Wardrobe(joints)
     detail, body.secondary = masks(body, adult, gender)
@@ -133,12 +136,20 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
                    for key, delta in accessory_targets(name, shapes)}
         texture = {"eyes": "brown.png", "teeth": "teeth.jpg"}.get(name, f"{name}.png")
         mesh, positions, skin = item.mesh, convert(points), item.transfer(weights)
+        if name in GLASSES:
+            lenses = positions[positions[:, 2] < positions[:, 2].min() + 0.025, 1]
+            positions[:, 1] += pupil[1] - (lenses.min() + lenses.max()) / 2
         colors = None
         if name == "eyes":
             skin.fill(0)
             for side, sign in [("l", -1), ("r", 1)]:
                 skin[positions[:, 0] * sign > 0, list(joints).index("eye_" + side)] = 1
         if name in HAIR:
+            if name in FRINGES:
+                loose, turn = FRINGES[name]
+                tucked = positions + side_part(positions, pupil, turn, 0.023)
+                positions += side_part(positions, pupil, loose, 0.008)
+                offsets["glasses"] = tucked - positions + clear_frames(tucked, pupil, front)
             attach(name, positions, joints, skin)
             head = convert(center) + [0, 0.03, 0.006]
             if name == "long01":
@@ -146,7 +157,6 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
             flow = comb(name, mesh, positions, head)
             sheen = parting(positions, mesh, head, flow) if name == "long01" else flow
             if name in FRINGES:
-                offsets["glasses"] = clear_frames(positions, eyes.mean(axis=0), front)
                 sheen = fringe_sheen(mesh, positions - head, flow)
             colors = sheen * 0.5 + 0.5
             ribbons, strands, rig, shapes_fitted, tangent = locks(

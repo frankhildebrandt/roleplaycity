@@ -22,7 +22,7 @@ def proportions(gender, adult, center):
     return result
 
 
-def features(body, gender, adult):
+def features(body, gender, adult, collar):
     """Keep the neck seam and eye reference fixed while fitting the face."""
     base = body.positions
 
@@ -39,7 +39,6 @@ def features(body, gender, adult):
         shapes[f"profile{i}"] = (aligned - adult) * blend
     shapes.update(round=0.68 * offset("head/head-round"), square=0.68 * offset("head/head-square"))
     shapes["age"] = offset("head/head-age-incr")
-    shapes.update(proportions(gender, adult, center))
 
     def pair(name, gain, *paths, directions=("decr", "incr")):
         for suffix, ending in zip(("decr", "incr"), directions):
@@ -72,6 +71,10 @@ def features(body, gender, adult):
     pair("mouthY", 0.47, "mouth/mouth-trans", directions=vertical)
     pair("corners", 0.40, "mouth/mouth-angles", directions=vertical)
     shapes.update(expressions(offset, base))
+    # Only the shared body morphs may move the seam between the head and the outfit.
+    face = np.clip((adult[:, 1:2] - collar) / 0.18, 0, 1)
+    shapes = {key: delta * face for key, delta in shapes.items()}
+    shapes.update(proportions(gender, adult, center))
     return shapes
 
 
