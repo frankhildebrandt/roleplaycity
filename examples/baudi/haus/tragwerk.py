@@ -4,6 +4,10 @@ import greenware as gw
 
 from bau import brace, wall
 
+ROOF_THICKNESS = .224
+LIGHT_WIDTH = 3
+LIGHT_LENGTH = 27.6
+
 
 def binder(m):
     """The lower flange rests at 5.8 m. Bolt plates cover each meeting of two webs."""
@@ -30,10 +34,10 @@ def binder(m):
 def dach(m):
     """The five roof plates leave four 3 m slots for the raised lanterns."""
     for x0, x1 in ((-28, -22.5), (-19.5, -8.5), (-5.5, 5.5), (8.5, 19.5), (22.5, 28)):
-        wall(m, f"platte_{x0}", x0, x1, 0, 33.16, 0, .224)
-    for start, end in ((0, 2.75), (30.35, 33.16)):
+        wall(m, f"platte_{x0}", x0, x1, 0, 33.16, 0, ROOF_THICKNESS)
+    for start, end in ((0, 2.75), (2.75+LIGHT_LENGTH, 33.16)):
         for x in (-21, -7, 7, 21):
-            wall(m, f"steg_{x}_{start}", x-1.5, x+1.5, start, end, 0, .224)
+            wall(m, f"steg_{x}_{start}", x-LIGHT_WIDTH/2, x+LIGHT_WIDTH/2, start, end, 0, ROOF_THICKNESS)
     for s in (-1, 1):
         m.box("navy", (s*27.957, 16.56, .219), (.176, 33.384, .356))
     for y in (.026, 33.126):
@@ -53,15 +57,18 @@ def dach(m):
 
 
 def oberlicht(m):
-    """Clear central lights admit sun between the reflective edge strips."""
+    """Fit the reveals inside the clear opening. Only the raised caps lap onto the roof."""
     m.solid("glas", (0, 0, .617), (2.99, 27.59, .112))
     m.box("navy", (0, 0, .965), (.159, 27.748, .171))
+    inner, edge = 1.49-.163/2, LIGHT_WIDTH/2
     for s in (-1, 1):
-        m.box("slate", (s*1.49, 0, .226), (.163, 27.782, .452))
+        m.box("slate", (s*(inner+edge)/2, 0, ROOF_THICKNESS/2), (edge-inner, LIGHT_LENGTH, ROOF_THICKNESS))
+        m.box("slate", (s*1.49, 0, (.452+ROOF_THICKNESS)/2), (.163, 27.782, .452-ROOF_THICKNESS))
         brace(m, "ice", (s*.034, .93), (s*.389, .799), 0, 27.56, .055)
         brace(m, "foam", (s*.978, .582), (s*1.503, .391), 0, 27.56, .052)
+    shoulder = .969 - (.969-.423)*inner/edge
+    face = [(-inner, .012), (inner, .012), (inner, shoulder), (0, .969), (-inner, shoulder)]
     for y in (-13.72, 13.8):
-        face = [(-1.5, .012), (1.5, .012), (1.5, .423), (0, .969), (-1.5, .423)]
         m.add("mist", gw.loft([face], .08, axis="-y"), (0, y, 0))
     count = (14, 7, 2)[m.lod]
     for i in range(count+1):

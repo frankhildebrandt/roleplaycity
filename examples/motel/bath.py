@@ -3,6 +3,7 @@
 from math import cos, sin, tau
 
 import surfaces
+from examples.cladding import open_box
 from palette import (BRASS, BRONZE, CORAL, FOAM, GLASS, GOLD, HONEY, INK, MINT, NAVY, OAK,
                      PETROL, SEA, SHELL, WHITE)
 
@@ -13,7 +14,11 @@ def partition(m):
                             ("rechts", (-.712, 4.58, 1.52), (.532, .12, 3.04)),
                             ("sturz", (-1.54, 4.58, 2.665), (1.124, .12, .75)),
                             ("wand", (-.506, 5.83, 1.52), (.12, 2.38, 3.04))):
-        m.box(SHELL, pos, size)
+        if name == "wand":
+            m.put(SHELL, open_box(size, "-x", at=pos), last=1)
+            m.box(SHELL, pos, size, first=2)
+        else:
+            m.box(SHELL, pos, size)
         m.solid(name, pos, size)
     for x in (-2.137, -.943):
         m.box(PETROL, (x, 4.58, 1.17), (.088, .184, 2.34), .008, 1)
@@ -21,10 +26,11 @@ def partition(m):
     m.box(OAK, (-1.54, 4.48, 2.36), (1.315, .094, .061), .009, 1)
     m.print(surfaces.ceramic, (-1.67, 6.95, 1.4), 2.2, 2.77, last=1)
     m.print(surfaces.ceramic, (-2.778, 5.808, 1.4), 2.345, 2.77, (0, 0, 90), 1)
-    m.print(surfaces.ceramic, (-.568, 5.808, 1.4), 2.345, 2.77, (0, 0, -90), 1)
+    m.print(surfaces.ceramic, (-.566, 5.83, 1.3925), 2.38, 2.785, (0, 0, -90), 1)
+    m.print(SHELL, (-.566, 5.83, 2.9125), 2.38, .255, (0, 0, -90), 1)
     m.print(surfaces.tiles, (-1.665, 5.751, .017), 2.26, 2.428, (-90, 0, 0), 1)
     for x in (-2.476, -.712):
-        m.box(SEA, (x, 4.511, .566), (.748 if x < -2 else .532, .023, 1.115), last=1)
+        m.box(SEA, (x, 4.51, .566), (.748 if x < -2 else .532, .02, 1.115), last=1)
     m.box(MINT, (-.431, 5.784, .566), (.032, 2.457, 1.129), last=1)
     m.box(PETROL, (-.41, 5.793, 1.141), (.069, 2.46, .06), last=1)
 

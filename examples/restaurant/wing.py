@@ -5,11 +5,15 @@ from math import atan2, degrees, hypot
 import greenware as gw
 
 from colour import CEDAR, CREAM, DENIM, GOLD, ICE, INK, MINT, NAVY, NUT, SEA, SURF
+from examples.cladding import open_box
 from surfaces import backsplash, brick, floorboards, galley_floor, standing_seams
 
 
-def wall(m, name, at, size, colour=CREAM):
-    m.box(colour, at, size)
+def wall(m, name, at, size, colour=CREAM, omit=()):
+    if m.near and omit:
+        m.put(colour, open_box(size, *omit, at=at))
+    else:
+        m.box(colour, at, size)
     m.solid(name, at, size)
 
 
@@ -18,10 +22,13 @@ def roof(m):
     wall(m, "ceiling", (-1.85, 0, 3.39), (3.7, 9.2, 0.14))
     m.put(CREAM, gw.loft([[(-3.7, 3.44), (0, 3.44), (0, 3.9)]], 9.2, axis="-y", at=(0, 4.6, 0)))
     angle = -degrees(atan2(0.46, 3.7))
-    run = hypot(3.7, 0.46) + 0.4
-    m.box(NAVY, (-1.92, 0, 3.717), (run, 9.58, 0.125), turn=(0, angle, 0))
+    slope = hypot(3.7, 0.46)
+    run = slope + 0.4
+    size, at = (run, 9.58, 0.125), (-1.92, 0, 3.717)
     if m.near:
-        m.panel(standing_seams, (-1.92, 0, 3.785), run, 9.565, (-90, angle, 0), (3, 1))
+        m.put(NAVY, open_box(size, "+z", at=at, turn=(0, angle, 0)))
+        top = (at[0] - 0.46 * 0.0625 / slope, 0, at[2] + 3.7 * 0.0625 / slope)
+        m.panel(standing_seams, top, run, 9.58, (-90, angle, 0), (3, 1))
         m.box(INK, (-3.945, 0, 3.437), (0.142, 9.56, 0.156))
         m.box(CREAM, (-3.756, 0, 3.296), (0.149, 9.43, 0.156))
         for side in (-1, 1):
@@ -31,6 +38,8 @@ def roof(m):
                    0.061, bend=0.1)
             for z in (0.53, 2.92):
                 m.disc(DENIM, (-3.78, 4.29, z), 0.074, 0.067, sides=10)
+    else:
+        m.box(NAVY, at, size, turn=(0, angle, 0))
 
 
 def glazing(m, y, z, width, height):
@@ -51,15 +60,15 @@ def glazing(m, y, z, width, height):
 
 
 def outside(m):
-    m.panel(brick, (-3.706, 0, 1.675), 9.2, 3.35, (0, 0, -90), (9.2, 3.35))
+    m.panel(brick, (-3.7, 0, 1.66), 9.2, 3.32, (0, 0, -90), (9.2, 3.32))
     for side in (-1, 1):
-        m.panel(brick, (-1.85, side * 4.606, 1.675), 3.7, 3.35, (0, 0, 90 + side * 90), (3.7, 3.35))
+        m.panel(brick, (-1.85, side * 4.6, 1.66), 3.7, 3.32, (0, 0, 90 + side * 90), (3.7, 3.32))
         for x in (-3.64, -0.085):
             m.box(CREAM, (x, side * 4.626, 1.654), (0.173, 0.12, 3.308))
-    for z, h, finish in ((0.258, 0.516, NAVY), (0.549, 0.074, CREAM), (3.185, 0.103, NAVY)):
+    for z, h, finish in ((0.256, 0.512, NAVY), (0.549, 0.074, CREAM), (3.185, 0.103, NAVY)):
         m.box(finish, (-3.732, 0, z), (0.098, 9.27, h))
         for side in (-1, 1):
-            m.box(finish, (-1.85, side * 4.663, z), (3.7, 0.114, h))
+            m.box(finish, (-1.85, side * 4.66, z), (3.7, 0.12, h))
     glazing(m, -4.5, 1.923, 2.426, 1.757)
     glazing(m, 4.5, 2.662, 1.654, 0.643)
     for y in (-3.81, -0.752, 0.752, 2.468):
@@ -72,33 +81,37 @@ def outside(m):
 
 
 def lining(m):
-    m.panel(floorboards, (-1.75, -2.83, 0.009), 3.5, 3.14, (-90, 0, 0), (1.3, 2))
+    m.panel(floorboards, (-1.75, -2.83, 0.01), 3.5, 3.14, (-90, 0, 0), (1.3, 2))
     m.panel(galley_floor, (-1.75, 2.83, 0.01), 3.5, 3.14, (-90, 0, 0), (3, 2.7))
     m.panel(galley_floor, (-1.75, 0, 0.01), 3.5, 2.52, (-90, 0, 0), (3, 2))
     for x, angle in ((-3.5, 90), (0, -90)):
         inset = 0.01 if x else -0.01
         m.panel(backsplash, (x + inset, 2.83, 0.83), 3.14, 1.64, (0, 0, angle), (2.8, 1.46))
         m.box(SEA, (x, 2.83, 1.666), (0.063, 3.14, 0.071))
-        m.box(NAVY, (x, -2.83, 0.471), (0.046, 3.14, 0.942))
+        m.box(NAVY, (x, -2.83, 0.4615), (0.046, 3.14, 0.923))
         m.box(CEDAR, (x, -2.83, 0.958), (0.085, 3.14, 0.07))
     m.panel(backsplash, (-1.75, 4.392, 0.83), 3.5, 1.64, tiles=(3.1, 1.46))
-    m.box(SEA, (-1.75, 4.39, 1.666), (3.5, 0.055, 0.071))
-    m.box(NAVY, (-1.75, -4.391, 0.47), (3.5, 0.038, 0.94))
-    m.box(CEDAR, (-1.75, -4.385, 0.958), (3.5, 0.068, 0.07))
+    m.box(SEA, (-1.75, 4.39, 1.666), (3.437, 0.055, 0.071))
+    m.box(NAVY, (-1.75, -4.391, 0.4615), (3.454, 0.038, 0.923))
+    m.box(CEDAR, (-1.75, -4.385, 0.958), (3.415, 0.068, 0.07))
     m.box(SEA, (-3.49, 0, 0.568), (0.042, 2.04, 1.136))
     m.box(GOLD, (-3.478, 0, 1.143), (0.069, 2.04, 0.043))
     if m.fine:
         for y in (-4.362, -1.336, 1.336, 4.362):
-            m.box(NUT, (-1.75, y, 3.257), (3.5, 0.111, 0.142))
+            m.box(NUT, (-1.75, y, 3.253), (3.5, 0.076, 0.134))
         for y in (-3.52, -2.12):
             m.box(CEDAR, (-3.478, y, 0.48), (0.063, 0.046, 0.903))
 
 
 def seitenfluegel(m):
-    m.box(NUT, (-1.85, 0, -0.046), (3.7, 9.2, 0.104))
-    wall(m, "west", (-3.6, 0, 1.66), (0.2, 9.2, 3.32))
+    if m.near:
+        m.put(NUT, open_box((3.5, 8.8, 0.108), "+z", at=(-1.75, 0, -0.044)))
+    else:
+        m.box(NUT, (-1.75, 0, -0.044), (3.5, 8.8, 0.108))
+    wall(m, "west", (-3.6, 0, 1.66), (0.2, 9.2, 3.32), omit=("-x", "-y", "+y"))
     for y, name in ((-4.5, "front"), (4.5, "rear")):
-        wall(m, name, (-1.75, y, 1.66), (3.5, 0.2, 3.32), SURF if y > 0 else CREAM)
+        wall(m, name, (-1.75, y, 1.66), (3.5, 0.2, 3.32), SURF if y > 0 else CREAM,
+             omit=("+y",) if y > 0 else ("-y",))
     roof(m)
     if m.near:
         outside(m)

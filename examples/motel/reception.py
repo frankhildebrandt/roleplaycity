@@ -5,6 +5,7 @@ from math import cos, sin
 from PIL import Image, ImageDraw
 
 import art
+from examples.cladding import open_box
 from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, GOLD, HONEY, INK, NAVY, OAK, PETROL,
                      RUST, SHELL, WALNUT, WHITE)
 from signs import badge
@@ -36,7 +37,8 @@ def desk(m):
 
 def keys(m):
     m.box(WALNUT, (0, 0, 0), (1.668, .094, .969), .025)
-    m.box(PETROL, (0, -.048, 0), (1.57, .025, .883))
+    m.put(PETROL, open_box((1.57, .03, .883), at=(0, -.048, 0), window=(1.533, .84)), last=1)
+    m.box(PETROL, (0, -.048, 0), (1.57, .03, .883), first=2)
     m.print(art.labels, (0, -.063, 0), 1.533, .84, last=1)
     for s in (-1, 1):
         m.box(HONEY, (s*.821, -.069, 0), (.088, .128, .98), .013, 1)
@@ -56,7 +58,7 @@ def key(m):
     m.disk(GOLD, (-.032, -.017, -.132), .015, .009, "y", 8, 0)
     m.box(GOLD, (.034, .003, -.13), (.022, .021, .152), last=1, turn=(0, -13, 0))
     for z in (-.162, -.191):
-        m.box(BRASS, (.064, .003, z), (.044, .021, .018), last=0, turn=(0, -13, 0))
+        m.box(BRASS, (.064, .003, z), (.044, .017, .018), last=0, turn=(0, -13, 0))
     m.box(CORAL, (-.024, 0, -.119), (.072, .035, .194), first=2)
 
 

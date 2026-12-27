@@ -29,7 +29,7 @@ def barhocker(m):
 
 
 def polsterbank(m):
-    m.box("walnut", (0, .207, 0), (1.94, .37, .571))
+    m.box("walnut", (0, .207, 0), (1.92, .37, .571))
     m.box("night", (0, .651, -.239), (1.94, .88, .155))
     m.box("beam", (0, 1.103, -.24), (1.99, .062, .197))
     if m.near:
@@ -98,11 +98,11 @@ def fasstisch(m):
 
 
 def teppich(m):
-    m.slab("night", (0, .004, 0), (2.81, .008, 1.96))
-    if m.near:
-        with m.at((0, .009, 0), pitch=-90):
-            m.panel("rug", (0, 0, 0), 2.79, 1.94)
-        if m.close:
-            for s in (-1, 1):
-                for i in range(28):
-                    m.box("ivory", (s * 1.418, .003, (i - 13.5) * .068), (.051, .006, .035))
+    if not m.near:
+        m.box("night", (0, .0045, 0), (2.81, .009, 1.96))
+        return
+    m.slab("night", (0, .0045, 0), (2.81, .009, 1.96), top="rug")
+    if m.close:
+        for s in (-1, 1):
+            for i in range(28):
+                m.box("ivory", (s * 1.418, .003, (i - 13.5) * .068), (.051, .006, .035))

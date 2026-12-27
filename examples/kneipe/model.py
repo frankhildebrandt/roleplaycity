@@ -62,7 +62,7 @@ class Model:
             if side not in omit:
                 self.face(color, [pts[i] for i in indices])
 
-    def slab(self, color, at, size, corner=.04):
+    def slab(self, color, at, size, corner=.04, *, top=None):
         """Eight-sided worktop with a small plan-view bevel."""
         x, y, z = at
         w, h, d = (v / 2 for v in size)
@@ -73,10 +73,10 @@ class Model:
         for i in range(len(path)):
             self.face(color, [low[i - 1], low[i], high[i], high[i - 1]])
         uv = [(.5 + a / (2 * w), .5 + b / (2 * d)) for a, b in path]
-        self.face(color, high, uv)
+        self.face(top or color, high, uv)
         self.face(color, low[::-1], uv[::-1])
 
-    def turn(self, color, at, profile, n=None, caps=True):
+    def turn(self, color, at, profile, n=None, caps=True, *, top=None):
         """Turn (height, radius) rings. A list of finishes can colour each band separately."""
         n = n or self.detail(20, 10, 6)
         x, y, z = at
@@ -90,7 +90,7 @@ class Model:
         if caps:
             uv = [(.5 + .5 * a, .5 + .5 * b) for a, b in path]
             self.face(colors[0], rings[0][::-1], uv[::-1])
-            self.face(colors[-1], rings[-1], uv)
+            self.face(top or colors[-1], rings[-1], uv)
 
     def disk(self, color, at, r, h, n=None):
         self.turn(color, at, [(-h / 2, r), (h / 2, r)], n)

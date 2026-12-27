@@ -5,6 +5,7 @@ from math import atan2, degrees, hypot
 import greenware as gw
 
 from colour import CREAM, DENIM, GOLD, INK, NAVY, PEACH, RUST, SLATE, WINE
+from examples.cladding import open_box
 from surfaces import standing_seams
 
 
@@ -46,12 +47,15 @@ def gable(m, x, rise):
         angle = degrees(atan2(rise, 2.6)) * sign
         length = hypot(2.6, rise)
         cx, cz = x + sign * 1.3, base + rise / 2
-        m.box(NAVY, (cx, 6.85, cz + 0.082), (length + 0.16, 14.95, 0.144), turn=(0, angle, 0))
+        at, size = (cx, 6.85, cz + 0.082), (length + 0.16, 14.95, 0.144)
         m.box(CREAM, (cx, -0.642, cz + 0.015), (length + 0.21, 0.19, 0.228), turn=(0, angle, 0))
         if m.near:
+            m.put(NAVY, open_box(size, "+z", at=at, turn=(0, angle, 0)))
             m.box(CREAM, (cx, 14.35, cz + 0.015), (length + 0.21, 0.19, 0.228), turn=(0, angle, 0))
-            m.panel(standing_seams, (cx, 6.85, cz + 0.196), length + 0.13, 14.93,
-                    (-90, angle, 0), (2.5, 1))
+            top = (cx + sign * rise * 0.072 / length, 6.85, at[2] + 2.6 * 0.072 / length)
+            m.panel(standing_seams, top, size[0], size[1], (-90, angle, 0), (2.5, 1))
+        else:
+            m.box(NAVY, at, size, turn=(0, angle, 0))
         if m.fine:
             m.box(PEACH if centre else INK, (cx, -0.745, cz + 0.045),
                   (length + 0.19, 0.031, 0.048), turn=(0, angle, 0))
@@ -68,6 +72,6 @@ def roof(m):
             m.box(INK, (x, 6.89, 4.061), (0.163, 14.95, 0.168))
         for x in (-7.93, 7.93):
             m.disc(INK, (x, 13.58, 2.01), 0.081, 4.02, sides=10)
-        m.box(RUST, (-3.83, 12.24, 5.76), (0.76, 1.04, 2.18))
+        m.box(RUST, (-3.83, 12.24, 5.68), (0.76, 1.04, 2.02))
         m.box(CREAM, (-3.83, 12.24, 6.77), (0.92, 1.2, 0.16))
         m.box(INK, (-3.83, 12.24, 6.89), (0.66, 0.91, 0.095))

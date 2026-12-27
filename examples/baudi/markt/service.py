@@ -56,14 +56,16 @@ def service(m):
 
 
 def abholung(m):
+    """Seat the shelves against the back and the header on the uprights."""
     m.solid("rack", (0, 1.26, 0), (3.705, 2.52, .793))
-    m.box(DEEP, (0, 1.24, -.358), (3.674, 2.48, .073))
+    height = 2.377 - .291 / 2
+    m.box(DEEP, (0, height / 2, -.358), (3.674, height, .073))
     for x in (-1.801, -.601, .601, 1.801):
-        m.box(PETROL, (x, 1.186, 0), (.085, 2.372, .755))
+        m.box(PETROL, (x, height / 2, .028), (.085, height, .699))
     heading = label("ABHOLUNG", GOLD, INK, (512, 64))
     m.box(GOLD, (0, 2.377, 0), (3.705, .291, .787), front=heading, back=heading)
     for i, y in enumerate((.143, .831, 1.519)):
-        m.box(OAK, (0, y - .044, 0), (3.705, .088, .789), top=wood())
+        m.box(OAK, (0, y - .044, .0365), (3.705, .088, .716), top=wood())
         for j in range(3):
             x = (j - 1) * 1.202
             if (i, j) not in ((0, 1), (2, 0)):

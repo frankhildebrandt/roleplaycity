@@ -19,12 +19,16 @@ class Wall:
     def picture(self, image, z, w, h, out):
         self.m.print(image, self.position(0, z, out), w, h, yaw=self.side * pi / 2)
 
+    def band(self, colour, length, bottom, top, start, end):
+        """Bound each finish by its neighbours, including on exposed wall ends."""
+        self.layer(colour, 0, (bottom + top) / 2, length, top - bottom, (start + end) / 2, end - start)
+
 
 def window(wall, width, inside=False):
     m, layer = wall.m, wall.layer
     if m.lod == 2:
         if not inside:
-            layer("harbour", 0, 2, width, 2.10, .034, .08)
+            wall.picture("harbour", 2, width, 2.10, .074)
         return
     if m.lod and inside:
         return
@@ -33,7 +37,10 @@ def window(wall, width, inside=False):
     if m.lod:
         layer("harbour", 0, 2, width, 2.10, .07, .032)
     else:
-        layer("petrol" if not inside else "steel", 0, 2, width + .07, 2.17, .060, .032)
+        trim = "steel" if inside else "petrol"
+        for side in (-1, 1):
+            layer(trim, side * (width + .035) / 2, 2, .035, 2.10, .067, .022)
+            layer(trim, 0, 2 + side * 1.0675, width + .07, .035, .067, .022)
         wall.picture("licht" if inside else "glas", 2, width, 2.10, .078)
     layer(edge, 0, 2, .058, 2.12, .091, .043)
     layer(edge, 0, 2.48, width, .061, .104, .04)
@@ -63,9 +70,11 @@ def portal(wall, half, height, colour, glass=False):
     layer(colour, 0, height, 2 * half + .15, .12, 0, .37)
     if not glass or wall.m.lod == 2:
         return
+    x, y, _ = wall.position(0, 0, .04)
+    layer = Wall(wall.m, x, y, wall.side).layer
     for side in (-1, 1):
         x = side * (half + .60)
-        layer("marine", x, height * .5, 1.16, height, .191, .078)
+        layer("marine", x, (height + .01) / 2, 1.16, height - .01, .191, .078)
         layer("harbour", x, height * .5 + .08, 1.025, height - .32, .235, .024)
         layer("foam", x, 1.29, 1.05, .20, .256, .019)
         if not wall.m.lod:

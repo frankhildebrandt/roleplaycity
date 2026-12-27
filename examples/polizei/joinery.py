@@ -1,6 +1,7 @@
 """One counter bay, two tables and independently placeable storage units."""
 
 from functools import lru_cache
+from math import cos, radians, sin
 
 from PIL import Image, ImageDraw
 
@@ -90,7 +91,10 @@ def besprechungstisch(m):
 def schliessfach(m):
     """Single locker with sloping vent slats, label pocket, hinges and cam lock."""
     m.solid("locker", (0, 0, 1.032), (.58, .598, 2.064))
-    m.box("slate", (0, 0, 1.047), (.58, .555, 2.004), .013)
+    if m.lod == 2:
+        m.box("slate", (0, 0, 1.047), (.58, .555, 2.004))
+    else:
+        m.box("slate", (0, 0, 1.076), (.58, .555, 1.884), .013)
     m.box("blue", (0, -.284, 1.064), (.534, .043, 1.882), .013)
     if m.lod == 2:
         return
@@ -100,10 +104,14 @@ def schliessfach(m):
     m.box("sea", (0, -.318, 1.049), (.439, .015, 1.724))
     m.box("silver", (-.149, -.338, 1.037), (.092, .035, .249), .009)
     if not m.lod:
+        angle = radians(22)
+        depth = (.014+.017)/2
         for z in (.288, 1.667):
             for i in range(4):
-                m.box("ink", (0, -.33, z+i*.045), (.312, .014, .014), turn=(-22, 0, 0))
-                m.box("teal", (0, -.337, z+.012+i*.045), (.312, .017, .011), turn=(-22, 0, 0))
+                h = z+i*.045
+                m.box("ink", (0, -.33, h), (.312, .014, .014), turn=(-22, 0, 0))
+                m.box("teal", (0, -.33-depth*cos(angle), h+depth*sin(angle)),
+                      (.312, .017, .011), turn=(-22, 0, 0))
         m.box("steel", (0, -.339, 1.464), (.283, .023, .112), .008)
         m.box("paper", (0, -.354, 1.464), (.231, .014, .071))
         m.box("gold", (-.072, -.363, 1.464), (.039, .01, .058))
@@ -136,7 +144,7 @@ def ordner(m):
     m.box("navy", (0, 0, .164), (.088, .28, .328), .004)
     if m.lod < 2:
         m.box("paper", (0, -.146, .206), (.065, .014, .194))
-        m.box("teal", (0, -.154, .274), (.065, .006, .047))
+        m.box("teal", (0, -.155, .274), (.065, .004, .047))
         if not m.lod:
             for i in range(3):
                 m.box("slate", (0, -.155, .162+i*.023), (.047, .004, .005))

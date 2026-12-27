@@ -4,6 +4,7 @@ from math import atan, cos, degrees, hypot, pi, sin
 
 import greenware as gw
 
+from examples.cladding import open_box
 from finishes import pantiles
 
 
@@ -27,12 +28,14 @@ def pitched(m, width, length, eaves, rise):
     for side in (-1, 1):
         pos = (side*half/2, length/2, eaves+rise/2)
         turn = (0, side*pitch, 0)
-        m.box("rust", pos, (run+.045, length, .16), turn=turn)
+        size = (run+.045, length, .16)
         if m.lod == 2:
+            m.box("rust", pos, size, turn=turn)
             continue
-        offset = (.082*side*rise/run, 0, .082*half/run)
+        m.part("rust", open_box(size, "+z", at=pos, turn=turn))
+        offset = (.08*side*rise/run, 0, .08*half/run)
         top = tuple(a+b for a, b in zip(pos, offset))
-        m.panel(pantiles(), top, run, length, turn=(-90, side*pitch, 0),
+        m.panel(pantiles(), top, size[0], length, turn=(-90, side*pitch, 0),
                 tiles=(run/1.53, length/1.53))
         for y in (0, length):
             m.box("lime", (side*half/2, y, eaves+rise/2-.046), (run+.117, .153, .253), turn=turn)

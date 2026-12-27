@@ -1,6 +1,6 @@
 """Receiving hall. Its origin is the centre of the passage through the rear wall."""
 
-from bau import floor, wall
+from bau import floor, foundation, wall
 from werkstoffe import falz, terrazzo
 
 
@@ -59,7 +59,7 @@ def markings(m):
 
 def lager(m):
     m.images.update(beton=terrazzo(), falz=falz())
-    m.box("stone", (-9.93, 8.08, -.079), (36.14, 15.84, .15))
+    foundation(m, -28, 8.14, .16, 16)
     floor(m, "beton", -28, 8.14, .16, 16, pitch=6)
     envelope(m)
     if m.lod < 2:

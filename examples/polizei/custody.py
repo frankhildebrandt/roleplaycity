@@ -56,7 +56,8 @@ def wolldecke(m):
             for side in (-1, 1):
                 for x, w, colour in ((-.18, .012, "gold"), (-.158, .024, "ivory"),
                                      (.16, .012, "gold"), (.182, .024, "ivory")):
-                    m.box(colour, (x, side*.389, .053), (w, .01, .061))
+                    for low, high in ((.0225, .0395), (.0645, .0835)):
+                        m.box(colour, (x, side*.389, (low+high)/2), (w, .01, high-low))
 
 
 def sanitaermodul(m):
@@ -99,11 +100,15 @@ def sichtschutz(m):
 
 
 def zellenlicht(m):
-    """Flush-mounted diffuser with a rounded enamel surround."""
-    m.box("navy", (0, 0, .102), (1.014, .421, .073), .034)
-    m.box("sun", (0, 0, .042), (.911, .32, .084), .039)
+    """Split the flush diffuser at the two retaining straps. The underside is one surface."""
+    m.box("navy", (0, 0, .11625), (1.014, .421, .0445), .02)
     if m.lod < 2:
         m.box("steel", (0, 0, .076), (.955, .37, .036), .016)
-        if not m.lod:
-            for x in (-.385, .385):
-                m.box("spruce", (x, 0, .041), (.029, .333, .082), .012)
+    if m.lod:
+        height = .058 if m.lod == 1 else .094
+        m.box("sun", (0, 0, height/2), (.911, .32, height))
+        return
+    m.box("sun", (0, 0, .029), (.741, .32, .058))
+    for sign in (-1, 1):
+        m.box("spruce", (sign*.385, 0, .029), (.029, .333, .058))
+        m.box("sun", (sign*.4275, 0, .029), (.056, .32, .058))

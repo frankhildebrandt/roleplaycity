@@ -13,20 +13,22 @@ def vault(m):
     steps = (24, 10, 6)[m.lod]
     curve = [(x, height(x)) for x in (HALF_SPAN*(2*i/steps-1) for i in range(steps+1))]
 
-    def arch(paint, y, depth, low, high):
-        outline = [(x, z+low) for x, z in curve] + [(x, z+high) for x, z in reversed(curve)]
+    def arch(paint, y, depth, low, high, path=curve):
+        outline = [(x, z+low) for x, z in path] + [(x, z+high) for x, z in reversed(path)]
         m.add(paint, gw.loft([outline], depth, axis="-y", crease_deg=32), (0, y+depth/2, 0))
 
-    arch("cream", 7.79, 17.28, 0, .135)
+    arch("cream", 7.79, 17.28, 0, .12)
     arch("petrol", 7.79, 17.36, .12, .236)
     cap = [(-HALF_SPAN, 4.24), (HALF_SPAN, 4.24)] + curve[::-1]
     m.add("mist", gw.loft([cap], .26, axis="-y"), (0, 16.13, 0))
     if m.lod == 2:
         return
+    edge = HALF_SPAN - .04
+    trim = [(-edge, height(edge)), *curve[1:-1], (edge, height(edge))]
     for y in (-.86, 16.47):
         arch("navy", y, .21, -.172, .255)
-        arch("gold", y, .236, -.046, .022)
-        arch("foam", y, .229, .18, .24)
+        arch("gold", y, .278, -.046, .022, trim)
+        arch("foam", y, .278, .18, .24, trim)
     beams = (.22, 4, 8, 12, 15.78) if not m.lod else (4, 8, 12)
     for y in beams:
         arch("oak", y, .215, -.225, .012)
@@ -51,7 +53,7 @@ def vault(m):
 def roof(m):
     vault(m)
     for s in (-1, 1):
-        m.box("cream", (s*10.278, 7.79, 4.41), (4.04, 17.37, .255))
+        m.box("cream", (s*10.278, 7.79, 4.394), (4.04, 17.37, .223))
         m.box("petrol", (s*10.35, 7.79, 4.578), (4.13, 17.48, .145))
         if m.lod < 2:
             m.box("navy", (s*10.362, -.871, 4.39), (4.12, .18, .335))

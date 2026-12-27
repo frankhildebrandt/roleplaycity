@@ -35,15 +35,18 @@ def reserve(m):
 
 
 def frame(m, title, tiers, peg=False, pallet=False):
+    """The uprights terminate under the gold rail and the sign sits on top of it."""
     m.solid("rack", (0, 1.32, 0), (2.68, 2.64, 1.46))
     m.box(DEEP, (0, .096, 0), (2.62, .192, 1.38))
     panel = pegboard() if peg and m.lod == 0 else (ICE if peg else DARK)
-    m.box(DARK, (0, 1.32, 0), (2.58, 2.4, .08), front=panel, back=panel)
+    rail = .029 if m.lod < 2 else 0
+    height = 2.4 - rail
+    m.box(DARK, (0, (height + .192) / 2, 0), (2.58, height - .192, .08), front=panel, back=panel)
     fascia = label(title, PETROL, WHITE, (512, 64))
     m.box(PETROL, (0, 2.52, 0), (2.68, .24, 1.46), front=fascia, back=fascia)
     for x in (-1.29, 1.29):
         for z in (-.666, .666):
-            m.box(DEEP, (x, 1.236, z), (.10, 2.472, .106))
+            m.box(DEEP, (x, height / 2, z), (.10, height, .106))
             if m.lod < 2:
                 m.box(GOLD, (x, .282, z), (.131, .564, .129))
         if m.lod == 0:
@@ -51,8 +54,8 @@ def frame(m, title, tiers, peg=False, pallet=False):
                 m.box(STEEL, (0, 0, 0), (.04, 1.44, .047))
     for y in tiers:
         m.box(STEEL, (0, y - .035, 0), (2.56, .07, 1.43), top=ICE, front=GOLD, back=GOLD)
-    if m.lod < 2:
-        m.box(GOLD, (0, 2.41, 0), (2.68, .029, 1.476))
+    if rail:
+        m.box(GOLD, (0, height + rail / 2, 0), (2.68, rail, 1.476))
     if pallet:
         reserve(m)
         m.solid("reserve", (0, 3, 0), (2.43, .72, 1.24))

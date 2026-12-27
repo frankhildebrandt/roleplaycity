@@ -57,9 +57,9 @@ def rooms(m):
 
 
 def windows(m):
-    """Clerestory glass admits light above the washroom mirrors."""
-    window(Wall(m, EAST + .14, 2.643, 1), 1.806)
-    window(Wall(m, EAST - .16, 2.643, 3), 1.806, True)
+    """Keep the office sill clear of the retracted exit door and its rail."""
+    window(Wall(m, EAST + .14, 3.06, 1), 1.04)
+    window(Wall(m, EAST - .16, 3.06, 3), 1.04, True)
     window(Wall(m, 2.93, END + .14, 2), 2.684)
     window(Wall(m, 2.93, END - .16), 2.684, True)
     for x in (1.84, 4.173):

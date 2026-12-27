@@ -1,7 +1,7 @@
 """Am Lotsentor. Brick civic hall with a clock gable and two quiet rooms."""
 
 from stairs import enclosure, slab
-from walls import paneling, portal, shell
+from walls import JAMB, LINTEL, paneling, portal, shell
 
 WIDTH, DEPTH, HEIGHT = 16, 11.2, 3.68
 
@@ -24,16 +24,16 @@ def rooms(m):
     with m.frame((0, 6.05, 0)):
         start = -7.76
         for i, x in enumerate((-2.87, 4.52)):
-            partition(m, f"hall{i}", (start+x-.88)/2, x-.88-start, .025*i, .025)
+            partition(m, f"hall{i}", (start+x-.88)/2, x-.88-start, JAMB*i, JAMB)
             at, size = (x, 0, (HEIGHT+2.42)/2), (1.76, .24, HEIGHT-2.42)
             m.solid(f"beam{i}", at, size)
             if m.lod == 1:
                 m.box("lime", at, size)
             if not m.lod:
-                m.box("lime", (x, 0, at[2]+.02), (1.81, .24, size[2]-.04))
+                m.box("lime", (x, 0, at[2]+LINTEL/2), (1.76+2*JAMB, .24, size[2]-LINTEL))
                 portal(m, x, 1.76, 2.42, "spruce")
             start = x+.88
-        partition(m, "hall2", (7.76+start)/2, 7.76-start, .025)
+        partition(m, "hall2", (7.76+start)/2, 7.76-start, JAMB)
     with m.frame((-.95, 8.625, 0), 90):
         partition(m, "divider", 0, 4.91)
     if not m.lod:
@@ -43,7 +43,11 @@ def rooms(m):
 
 
 def portico(m):
-    m.box("navy", (0, -.75, 3.22), (5.66, 1.74, .994))
+    """Seat the canopy and its bands against the outer face of the entrance wall."""
+    if m.lod == 2:
+        m.box("navy", (0, -.87, 3.22), (5.66, 1.50, .994))
+    else:
+        m.box("navy", (0, -.87, 3.25), (5.66, 1.50, .932))
     m.solid("canopy", (0, -.75, 3.22), (5.66, 1.74, .994))
     for side in (-1, 1):
         x = side*2.48
@@ -57,8 +61,8 @@ def portico(m):
                     m.box("brass", (x, -1.223, z), (.446, .446, .052))
                 m.box("navy", (x, -1.406, 1.481), (.196, .044, 1.772))
     if m.lod < 2:
-        for z, c in ((2.73, "gold"), (3.77, "sand"), (3.86, "slate")):
-            m.box(c, (0, -.747, z), (5.86, 1.826, .108))
+        for low, high, paint in ((2.676, 2.784, "gold"), (3.716, 3.806, "sand"), (3.806, 3.914, "slate")):
+            m.box(paint, (0, -.89, (low+high)/2), (5.86, 1.54, high-low))
         if not m.lod:
             m.box("sun", (0, -.819, 2.718), (2.99, .66, .072))
 

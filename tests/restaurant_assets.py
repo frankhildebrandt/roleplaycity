@@ -23,6 +23,56 @@ def front_facing(a, b, c):
     return dot(cross(ab, ac), normal) > 0
 
 
+def covers(face, direction, point, margin):
+    """Test a spot away from triangle edges, looking at the indicated side of a surface."""
+    axis = "xyz".index(direction[1])
+    if any(abs(v[axis] - point[axis]) > margin for v in face):
+        return False
+    sign = 1 if direction[0] == "+" else -1
+    for a, b in zip(face, face[1:] + face[:1]):
+        edge = tuple(b[i] - a[i] for i in range(3))
+        offset = tuple(point[i] - a[i] for i in range(3))
+        if sign * cross(edge, offset)[axis] <= 0:
+            return False
+    return True
+
+
+class BuildingSurfaces(unittest.TestCase):
+    def assert_finish(self, asset, direction, point, *, levels=2, margin=0.005):
+        """Detect gaps and duplicate layers in the shipped meshes at a known trouble spot."""
+        source = Source((ROOT / "assets/objects" / asset / "model.glb").read_bytes())
+        meshes = list(instances(source))
+        self.assertEqual(len(meshes), 3)
+        for level, mesh, transform in meshes[:levels]:
+            with self.subTest(asset=asset, level=level, point=point):
+                faces = (face for primitive in mesh["primitives"]
+                         for face in triangles(source, primitive, transform, textured=True))
+                self.assertEqual(sum(covers(face, direction, point, margin) for face in faces), 1)
+
+    def test_restaurant(self):
+        self.assert_finish("restaurant_haus", "+x", (-1.2, 1.53, 0.07), levels=3)
+        self.assert_finish("restaurant_haus", "-x", (6.45, 1.55, -13.6), levels=3)
+        self.assert_finish("restaurant_haus", "-x", (7.356, 1.15, -3.72))
+        self.assert_finish("restaurant_haus", "+y", (0.32, 0.01, -3.83), levels=3)
+        self.assert_finish("restaurant_tisch", "+y", (0.28, 0.771, -0.07))
+        self.assert_finish("restaurant_stuhl", "+z", (0.034, 0.74, -0.193))
+
+    def test_motel(self):
+        self.assert_finish("motel_rezeption", "+y", (0.32, 0.01, -3.19))
+        self.assert_finish("motel_zimmer", "-x", (2.85, 0.67, -4.15))
+        self.assert_finish("motel_zimmer", "+x", (2.99, 3.14, -2.46), levels=3, margin=0.015)
+        self.assert_finish("motel_badwand", "-x", (-0.566, 1.31, -5.76))
+        self.assert_finish("motel_aussengang", "+y", (1.21, 0.01, 1.34))
+        self.assert_finish("motel_teppich", "+y", (0.11, 0.013, -0.31), levels=3)
+
+    def test_kneipe(self):
+        self.assert_finish("kneipe_anbau", "+x", (7.84, 1.62, -4.69), levels=3)
+        self.assert_finish("kneipe_anbau", "+z", (1.15, 0.63, -4.64))
+        self.assert_finish("kneipe_getraenkekarte", "+z", (0.842, 0.532, 0.086))
+        self.assert_finish("kneipe_teppich", "+y", (0.18, 0.009, -0.29))
+        self.assert_finish("kneipe_polsterbank", "+x", (0.97, 0.24, -0.22), levels=3)
+
+
 class RestaurantAssets(unittest.TestCase):
     def level(self, source, materials, mesh, transform):
         count = 0

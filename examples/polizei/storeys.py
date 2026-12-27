@@ -2,26 +2,32 @@
 
 from roofs import hip
 from stairs import HEIGHT, enclosure, floor, slab
-from walls import paneling, portal, veneer, wall
+from walls import JAMB, LINTEL, masonry, paneling, portal, wall
 
 
 def divider(m, name, start, end, doors=()):
-    """Build a partition along local X, with a lintel above each opening."""
+    """Keep the original clear spans. Each casing owns the entire reveal and lintel."""
     def piece(index, a, b):
+        m.solid(name+str(index), ((a+b)/2, 0, HEIGHT/2), (b-a, .20, HEIGHT))
+        if index:
+            a += JAMB
+        if index < len(doors):
+            b -= JAMB
+        if m.lod == 2 or b <= a:
+            return
         x, w = (a+b)/2, b-a
-        m.solid(name+str(index), (x, 0, HEIGHT/2), (w, .20, HEIGHT))
-        if m.lod < 2:
-            m.box("lime", (x, 0, HEIGHT/2), (w, .20, HEIGHT))
-            for face in (-1, 1):
-                with m.frame((x, -face*.02, 0), 90-90*face):
-                    paneling(m, w, 0, "spruce")
+        m.box("lime", (x, 0, HEIGHT/2), (w, .20, HEIGHT))
+        for face in (-1, 1):
+            with m.frame((x, -face*.02, 0), 90-90*face):
+                paneling(m, w, 0, "spruce")
 
     for i, (x, w) in enumerate(doors):
         piece(i, start, x-w/2)
         start = x+w/2
         m.solid(f"{name}_beam{i}", (x, 0, 3.05), (w, .30, 1.26))
         if m.lod < 2:
-            m.box("lime", (x, 0, 3.08), (w, .20, 1.20))
+            bottom = 2.42+LINTEL
+            m.box("lime", (x, 0, (bottom+HEIGHT)/2), (w+2*JAMB, .20, HEIGHT-bottom))
             portal(m, x, w, 2.42, "navy", handles=False)
     piece(len(doors), start, end)
 
@@ -94,9 +100,8 @@ def tower(m):
     for i in range(5):
         w = 4.82-.89*i
         low, h = (3.77, 3.53) if i == 0 else (7.30+(i-1)*.52, .52)
-        m.box("brick", (0, -.094, low+h/2), (w, .75, h))
+        masonry(m, "brick", 0, low+h/2, w, h, y=-.094, depth=.75)
         m.box("ivory", (0, -.102, low+h-.047), (w+.16, .858, .115))
-        veneer(m, "brick", 0, low+h/2, w, h-.02, -.472)
     if m.lod < 2:
         m.disc("sand", (0, -.52, 5.639), 1.254, .128, "+y", 48)
         m.disc("ivory", (0, -.6, 5.639), 1.152, .134, "+y", 48)

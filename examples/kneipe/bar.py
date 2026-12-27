@@ -20,8 +20,8 @@ def front(m, width):
     if m.near:
         cupboards(m, width)
         m.box("teal", (0, .43, .102), (width - .12, .51, .018))
-        m.box("brass", (0, .691, .122), (width, .037, .045))
-        m.box("brass", (0, .167, .122), (width, .037, .045))
+        m.box("brass", (0, .691, .123), (width, .037, .046))
+        m.box("brass", (0, .167, .123), (width, .037, .046))
         for side in (-1, 1):
             m.box("upright", (side * (width / 2 - .055), .43, .123), (.094, .594, .064))
         if m.close:
@@ -34,7 +34,7 @@ def front(m, width):
             for x in (-width * .36, width * .36):
                 m.rod("honey", (x - .029, .175, .246), (x + .029, .175, .246), .03)
             m.box("gold", (0, .74, .451), (width, .017, .008))
-            m.box("brass", (0, .988, .079), (width, .02, .026))
+            m.box("brass", (0, .99, .096), (width, .02, .012))
     m.box("beam", (0, .756, 0), (width, .072, .898))
     m.box("oak", (0, .801, 0), (width, .018, .90))
     m.box("night", (0, .895, -.198), (width, .17, .48))
@@ -67,8 +67,7 @@ def tresenecke(m):
                     m.box("gold", (0, h, .441), (.822, .026, .022))
                 if m.close:
                     with m.at((0, .43, .454), pitch=90):
-                        m.disk("brass", (0, 0, 0), .218, .024)
-                        m.circle("badge", (0, .013, 0), .202)
+                        m.turn("brass", (0, 0, 0), [(-.012, .218), (.013, .218), (.013, .202)], top="badge")
     m.solid("Ecke", (0, .528, 0), (.9, 1.056, .9))
 
 
@@ -93,10 +92,10 @@ def regal(m):
     for h in (1.46, 1.94, 2.42):
         m.box("beam", (0, h - .03, -.015), (1.47, .06, .365))
         if m.close:
-            m.box("honey", (0, h - .017, .17), (1.47, .014, .017))
+            m.box("honey", (0, h - .017, .173), (1.47, .014, .011))
             m.rod("gold", (-.735, h + .077, .115), (.735, h + .077, .115), .009, n=6)
     if m.near:
-        m.box("gold", (0, 2.68, -.027), (1.74, .026, .475))
+        m.box("gold", (0, 2.68, -.021), (1.74, .026, .475))
         m.box("teal", (0, 2.816, -.02), (1.78, .057, .51))
     m.solid("Schrank", (0, 1.395, 0), (1.62, 2.79, .51))
 
@@ -131,5 +130,4 @@ def zapfanlage(m):
             m.disk("honey", (x, .621, .137), .041, .018, 12)
             m.disk("honey", (x, .493, .137), .032, .018, 12)
             with m.at((x, .412, .18), pitch=90):
-                m.disk("brass", (0, 0, 0), .073, .022, 18)
-                m.circle("stamp", (0, .012, 0), .065, 18)
+                m.turn("brass", (0, 0, 0), [(-.011, .073), (.012, .073), (.012, .065)], 18, top="stamp")

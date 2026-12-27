@@ -18,7 +18,7 @@ def window(model, lod, center, wall, normal, width, side=False):
     layer(GLASS, 0, 2.15, width, 1.99, 0.07, 0.06)
     layer(IVORY, 0, 2.15, 0.077, 2.00, 0.121, 0.058)
     if lod == 0:
-        layer(IVORY, 0, 2.61, width, 0.067, 0.121, 0.058)
+        layer(IVORY, 0, 2.61, width - 0.02, 0.067, 0.121, 0.058)
         layer(OAK, 0, 1.04, width + 0.33, 0.12, 0.132, 0.28)
         layer(OAK, 0, 3.28, width + 0.32, 0.11, 0.09, 0.20)
         for s in (-1, 1):

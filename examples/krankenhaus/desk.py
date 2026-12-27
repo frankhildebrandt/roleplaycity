@@ -83,7 +83,8 @@ def klingel(m):
 
 def aufnahmemappe(m):
     """One folder with a blank intake form and a clip, stackable at a 34 mm pitch."""
-    m.box("coral", (0, 0, .016), (.246, .329, .032))
+    depth = .032 if m.lod == 2 else .026
+    m.box("coral", (0, 0, depth / 2), (.246, .329, depth))
     if m.lod == 2:
         return
     m.box("linen", (.005, 0, .015), (.24, .33, .021))

@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "examples/autohaus")]
+sys.path[:0] = [str(HERE), str(ROOT), str(ROOT / "scripts"), str(ROOT / "examples/autohaus")]
 
 from objects.import_asset import import_asset
 from export import assemble

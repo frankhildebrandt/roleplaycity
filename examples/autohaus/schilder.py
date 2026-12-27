@@ -2,6 +2,7 @@
 
 from math import cos, degrees, sin, tau
 
+from examples.cladding import open_box
 from grafik import fascia, header
 from kueste import panorama
 
@@ -16,7 +17,9 @@ def enamel(m, image, width, height):
             m.disc("cream", ((width/2+.102)*s, -.153, z), .025, .02, "-y", 8)
     elif m.lod == 1:
         m.box("gold", (0, -.087, z), (width+.255, .174, height+.23))
-    m.box("navy", (0, -.107, z), (width+.077, .214, height+.063))
+    depth = .234 if m.lod == 2 else .10
+    panel = open_box((width+.077, depth, height+.063), window=(width, height))
+    m.add("navy", panel, (0, -.234+depth/2, z))
     m.panel("druck", (0, -.234, z), width, height)
 
 

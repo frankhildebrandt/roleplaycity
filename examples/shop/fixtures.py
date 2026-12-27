@@ -10,9 +10,9 @@ from model import BEECH, BLUE, BRASS, CREAM, FOAM, GOLD, INK, METAL, NAVY, OAK, 
 
 def shelf(m):
     m.box(NAVY, (0, 0, .08), (1.19, .45, .16))
-    m.box(BLUE, (0, .215, .79), (1.2, .05, 1.44))
-    for x in (-.575, .575):
-        m.box(OAK, (x, .177, .805), (.05, .07, 1.45), "detail")
+    m.box(BLUE, (0, .215, .835), (1.19, .05, 1.35))
+    for x in (-.57, .57):
+        m.box(OAK, (x, .177, .805), (.04, .07, 1.45), "detail")
         for i in range(14):
             m.box(WOOD, (x, .14, .23 + i * .09), (.013, .008, .028), "fine")
     for top in (.20, .54, .88, 1.22):
@@ -41,7 +41,7 @@ def cooler(m):
     m.box(SEA, (0, -.364, 1.986), (1.539, .059, .233), "detail")
     m.print("frische", (0, -.395, 1.986), 1.454, .204)
     for side in (-1, 1):
-        m.box(BLUE, (side * .752, 0, 1.079), (.056, .747, 1.581))
+        m.box(BLUE, (side * .752, 0, 1.0805), (.056, .747, 1.501))
         m.box(FOAM, (side * .738, -.379, 1.079), (.035, .023, 1.532), "detail")
         m.box(WHITE, (side * .703, -.31, 1.079), (.023, .017, 1.559), "fine")
     for top in (.36, .74, 1.12, 1.5):
@@ -81,6 +81,6 @@ def end_panel(m):
     for side in (-1, 1):
         m.box(WOOD, (side * .46, 0, .825), (.054, .061, 1.371), "detail")
         m.box(BRASS, (side * .46, -.036, .827), (.009, .013, 1.334), "fine")
-    m.box(SEA, (0, 0, 1.51), (1.012, .075, .068), "detail")
-    m.box(BLUE, (0, 0, .173), (1.002, .064, .034), "fine")
+    m.box(SEA, (0, 0, 1.51), (1.012, .056, .068), "detail")
+    m.box(BLUE, (0, 0, .173), (1.012, .064, .034), "fine")
     m.solid("blende", (0, 0, .77), (.99, .056, 1.54))

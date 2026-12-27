@@ -2,6 +2,8 @@
 
 from math import atan2, degrees, hypot
 
+from examples.cladding import open_box
+
 
 def wall(m, name, x0, x1, y0, y1, low, high, paint="white"):
     """Build the visible panel and its exact collision from the same edges."""
@@ -9,6 +11,11 @@ def wall(m, name, x0, x1, y0, y1, low, high, paint="white"):
     size = (x1-x0, y1-y0, high-low)
     m.box(paint, at, size)
     m.solid(name, at, size)
+
+
+def foundation(m, x0, x1, y0, y1):
+    """Keep the original underside at -154 mm. The floor panels close the top at 12 mm."""
+    m.add("stone", open_box((x1-x0, y1-y0, .166), "+z"), ((x0+x1)/2, (y0+y1)/2, -.071))
 
 
 def floor(m, paint, x0, x1, y0, y1, pitch=4, z=.012):

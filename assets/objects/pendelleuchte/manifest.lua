@@ -3,7 +3,7 @@ return {
     levels = {
         {triangles = 1316, batches = 1},
         {triangles = 620, batches = 1},
-        {triangles = 230, batches = 1},
+        {triangles = 228, batches = 1},
     },
     colliders = {
     },

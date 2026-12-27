@@ -43,7 +43,7 @@ def preisaufsteller(m):
 def prospekt(m):
     m.box("cream", (0, 0, .145), (.201, .027, .29))
     if m.lod == 0:
-        m.box("navy", (-.098, 0, .145), (.011, .031, .29))
+        m.box("navy", (-.098, 0, .145), (.011, .031, .282))
     if m.lod < 2:
         m.images["titel"] = brochure()
         m.panel("titel", (0, -.018, .145), .201, .29)

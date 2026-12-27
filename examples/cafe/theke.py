@@ -9,15 +9,15 @@ def tresenmodul(k):
     w = 6.4 / 3
     k.texture("marmor", stone())
     k.texture("nussbaum", timber(vertical=True))
-    k.block("eibe", (0, 0, 0.079), (w, 0.864, 0.158))
-    k.block("nuss", (0, 0, 0.573), (w, 0.921, 0.856))
+    k.block("eibe", (0, 0, 0.079), (w - 0.05, 0.864, 0.158))
+    k.block("nuss", (0, 0, 0.573), (w - 0.024, 0.921, 0.856))
     k.block("tanne", (0, 0.462, 0.569), (w - 0.093, 0.04, 0.779))
     k.print("nussbaum", (0, -0.466, 0.571), w - 0.053, 0.796, tiles=(4, 1))
     for i in range(-10, 11):
         x = i * 0.097
         k.disc("kirsche", (x, -0.463, 0.577), 0.038, 0.79, "near", sides=10)
         k.block("eiche", (x - 0.009, -0.499, 0.577), (0.012, 0.006, 0.764), group="fine")
-    for x in (-1.021, 1.021):
+    for x in (-1.015, 1.015):
         k.block("nuss", (x, -0.493, 0.541), (0.091, 0.078, 0.833), group="near")
         k.block("messing", (x, -0.537, 0.549), (0.013, 0.029, 0.827), group="fine")
     for z, h, finish in (
@@ -104,7 +104,7 @@ def pendelleuchte(k):
     k.lathe(
         "milch",
         (0, 0, 0),
-        [(0.032, 0), (0.103, 0.018), (0.153, 0.073), (0.167, 0.152), (0.141, 0.22)],
+        [(0.032, 0.006), (0.103, 0.018), (0.153, 0.073), (0.167, 0.152), (0.141, 0.22)],
         sides=24,
     )
     k.disc("gold", (0, 0, 0.007), 0.061, 0.014, "fine", sides=12)

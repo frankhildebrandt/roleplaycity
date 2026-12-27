@@ -63,7 +63,7 @@ def buerotuer(m):
                 m.disc("gold", (-.484, .071*s, z), .037, .058, 10, 1)
             m.print("buero", (0, .07*s, 1.768), .674, .1324, yaw=pi if s > 0 else 0)
             for i in (-1, 1):
-                m.box("snow", (0, .069*s, 1.768 + .177*i), (.805, .009, .021))
+                m.box("snow", (0, .069*s, 1.768 + .177*i), (.793, .009, .021))
 
 
 def haltegriff(m):

@@ -1,6 +1,6 @@
 """A 56-metre clear span. All truss bearings stay within 60 cm of the perimeter."""
 
-from bau import floor, wall
+from bau import floor, foundation, wall
 from front import front
 from werkstoffe import falz, spiegelung, terrazzo
 
@@ -91,7 +91,7 @@ def rear(m):
 
 def halle(m):
     m.images["estrich"] = terrazzo()
-    m.box("stone", (0, 16.58, -.079), (56, 33.16, .15))
+    foundation(m, -28, 28, 0, 33.16)
     floor(m, "estrich", -28, 28, 0, 33.16)
     front(m)
     sidewall(m, -1, .535, 32.84)

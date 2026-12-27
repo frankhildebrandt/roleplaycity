@@ -1,14 +1,24 @@
 """Common ground floors. Windows admit daylight above a low glazed privacy screen."""
 
+from examples.cladding import open_box
 from finishes import boards, clinker, paving, planks, reflection
 
 SKINS = {"brick": clinker, "cloud": boards}
 THICK = .24
+JAMB = .164
+LINTEL = .13
 
 
-def veneer(m, finish, x, z, width, height, y=-.122):
-    if finish in SKINS and m.lod < 2:
-        m.panel(SKINS[finish](), (x, y, z), width, height, tiles=(width/1.76, height/.88))
+def masonry(m, finish, x, z, width, height, lining=False, y=0, depth=THICK):
+    """Keep the reveals, but let brickwork and plaster form the actual wall faces."""
+    at, size = (x, y, z), (width, depth, height)
+    if m.lod == 2:
+        m.box(finish, at, size)
+        return
+    front = SKINS[finish]() if finish in SKINS else finish
+    m.part(finish, open_box(size, "-y", "+y", at=at))
+    m.panel(front, (x, y-depth/2, z), width, height, tiles=(width/1.76, height/.88))
+    m.panel("lime" if lining else finish, (x, y+depth/2, z), width, height, (0, 0, 180))
 
 
 def sill(m, x, width, finish):
@@ -19,9 +29,6 @@ def sill(m, x, width, finish):
 
 def window(m, x, w, top, trim):
     h = top-.91
-    if m.lod == 2:
-        m.box("glass", (x, -.13, .91+h/2), (w, .035, h))
-        return
     if m.lod == 1:
         m.box("navy", (x, 0, top-.202), (w, .14, .405))
         m.box("frost", (x, 0, 1.1), (w, .08, .38))
@@ -64,8 +71,8 @@ def clerestory(m, x, span, bars=True):
 def portal(m, x, width, height, trim, handles=True):
     """The clear span is measured between the jambs, below the lintel."""
     for side in (-1, 1):
-        u = x+side*(width/2+.082)
-        m.box(trim, (u, 0, height/2), (.164, .38, height))
+        u = x+side*(width+JAMB)/2
+        m.box(trim, (u, 0, height/2), (JAMB, .38, height))
         if m.lod < 2:
             m.box("ink", (u, 0, .142), (.17, .397, .284))
             m.box("gold", (u, 0, 1.18), (.168, .405, .06))
@@ -74,32 +81,63 @@ def portal(m, x, width, height, trim, handles=True):
                 if handles:
                     for face in (-1, 1):
                         m.box("brass", (u, face*.207, 1.16), (.048, .052, .47), .009)
-    m.box(trim, (x, 0, height+.065), (width+.35, .39, .13))
+    m.box(trim, (x, 0, height+LINTEL/2), (width+2*JAMB, .39, LINTEL))
 
 
 def paneling(m, width, x, base):
-    """Interior lining and the continuous skirting sit inside the structural wall."""
-    m.box(base, (x, .133, .45), (width, .045, .9))
-    m.box("oak", (x, .138, .904), (width, .082, .079))
+    """Join the dado, skirting and rail to the wall without overlapping the exposed ends."""
+    def course(paint, low, high, depth):
+        m.box(paint, (x, THICK/2+depth/2, (low+high)/2), (width, depth, high-low))
+
+    course(base, 0 if m.lod else .158, .8645, .0355)
+    course("oak", .8645, .9435, .059)
     if not m.lod:
-        m.box("ink", (x, .145, .079), (width, .066, .158))
-        m.box("maple", (x, .147, .952), (width, .08, .022))
+        course("ink", 0, .158, .058)
+        course("maple", .9435, .963, .067)
+
+
+def bays(m, start, end, height, finish, trim, windows=(), high=(), cells=False):
+    """Use one jamb-to-jamb casing at distance. Tile its open face with glass and masonry."""
+    if m.lod == 2:
+        size = (end-start, THICK, height)
+        m.part(finish, open_box(size, "-y", at=((start+end)/2, 0, height/2)))
+
+    def piece(x, w, low, upper):
+        z, h = (low+upper)/2, upper-low
+        if m.lod == 2:
+            m.panel(finish, (x, -THICK/2, z), w, h)
+        else:
+            masonry(m, finish, x, z, w, h, lining=cells or (m.lod == 0 and upper > 1))
+
+    top = 2.7 if cells else height-.52
+    last = start
+    for x, w in sorted((*windows, *high)):
+        if not start < x < end:
+            continue
+        privacy = (x, w) in high
+        bottom = top-.64 if privacy else .91
+        piece((last+x-w/2)/2, x-w/2-last, 0, height)
+        piece(x, w, 0, bottom)
+        piece(x, w, top, height)
+        last = x+w/2
+        if m.lod == 2:
+            m.panel("glass", (x, -THICK/2, (bottom+top)/2), w, top-bottom)
+        elif privacy:
+            with m.frame((x, 0, top-2.7)):
+                clerestory(m, 0, w, bars=cells)
+        else:
+            window(m, x, w, top, trim)
+    piece((last+end)/2, end-last, 0, height)
 
 
 def wall(m, name, width, h, finish, base, trim, windows=(), door=None, high=()):
     """Render a punched facade. Use one collision span per side of the door."""
-    def piece(x, w, low, high):
-        z, height = (low+high)/2, high-low
-        m.box(finish, (x, 0, z), (w, THICK, height))
-        veneer(m, finish, x, z, w, height)
-        if m.lod == 0 and high > 1:
-            m.box("lime", (x, .109, z), (w, .03, height))
-
     spans = [(-width/2, width/2)]
     if door:
         x, w, top = door
         spans = [(-width/2, x-w/2), (x+w/2, width/2)]
-        piece(x, w+.05, top+.04, h)
+        bottom = top+LINTEL
+        masonry(m, finish, x, (h+bottom)/2, w+2*JAMB, h-bottom, lining=m.lod == 0)
         m.solid(name+"_lintel", (x, 0, (top+h)/2), (w, .39, h-top))
         portal(m, x, w, top, "navy")
     for i, (start, end) in enumerate(spans):
@@ -107,34 +145,21 @@ def wall(m, name, width, h, finish, base, trim, windows=(), door=None, high=()):
         m.solid(name+str(i), (centre, 0, h/2), (length, THICK, h))
         if door:
             if i == 0:
-                end -= .025
+                end -= JAMB
             else:
-                start += .025
+                start += JAMB
             centre, length = (start+end)/2, end-start
         if m.lod == 0:
             paneling(m, length, centre, base)
             m.box("slate", (centre, -.109, .156), (length, .107, .312))
             m.box(trim, (centre, -.128, .342), (length, .112, .065))
-        last = start
-        for x, w in sorted((*windows, *high)):
-            if not start < x < end:
-                continue
-            top = h-.52
-            privacy = (x, w) in high
-            if m.lod < 2:
-                piece((last+x-w/2)/2, x-w/2-last, 0, h)
-                piece(x, w, 0, top-.64 if privacy else .91)
-                piece(x, w, top, h)
-                last = x+w/2
-            if privacy:
-                if m.lod < 2:
-                    with m.frame((x, 0, top-2.7)):
-                        clerestory(m, 0, w, bars=False)
-                else:
-                    m.box("glass", (x, -.127, top-.32), (w, .038, .68))
-            else:
-                window(m, x, w, top, trim)
-        piece((last+end)/2, end-last, 0, h)
+        bays(m, start, end, h, finish, trim, windows, high)
+
+
+def foundation(m, width, depth, finish, tiles):
+    """Terminate inside the walls and let the flooring close the slab at walking height."""
+    m.part("putty", open_box((width, depth, .114), "+z", at=(0, depth/2, -.048)))
+    m.panel(finish() if m.lod < 2 else "putty", (0, depth/2, .009), width, depth, (-90, 0, 0), tiles)
 
 
 def shell(m, w, depth, h, door, front, sides, rear, finish, base, trim, east=None, back_door=None,
@@ -147,13 +172,11 @@ def shell(m, w, depth, h, door, front, sides, rear, finish, base, trim, east=Non
         with m.frame((side*(w-THICK)/2, depth/2, 0), 90*side):
             openings = east if side == 1 and east is not None else sorted((side*x, span) for x, span in sides)
             wall(m, "side"+str(side), depth-THICK, h, finish, base, trim, openings)
-    m.box("putty", (0, depth/2, -.049), (w, depth+THICK, .112))
+    foundation(m, w-THICK, depth, planks if finish == "cloud" else paving, (w/3, depth/2))
     if ceiling:
         m.box("ivory", (0, depth/2, h+.062), (w, depth+THICK, .124))
         m.solid("ceiling", (0, depth/2, h+.062), (w, depth+THICK, .124))
     if m.lod < 2:
-        floor = planks() if finish == "cloud" else paving()
-        m.panel(floor, (0, depth/2, .009), w-.38, depth-.18, (-90, 0, 0), (w/3, depth/2))
         for x in (-w/2+.113, w/2-.113):
             for y in (0, depth):
                 m.box(trim, (x, y, h/2), (.274, .326, h))

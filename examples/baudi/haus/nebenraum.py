@@ -1,7 +1,7 @@
 """Quiet wing. The origin is at the corridor entrance, 15 m right of the goods aisle."""
 
 from anbau import parquet
-from bau import floor, wall
+from bau import floor, foundation, wall
 from werkstoffe import esche, keramik, terrazzo
 
 HEIGHT = 3.56
@@ -85,7 +85,7 @@ def office(m):
 
 def nebenraum(m):
     m.images.update(estrich=terrazzo(), fliesen=keramik(), parkett=parquet(), esche=esche())
-    m.box("stone", (3.071, 8.08, -.079), (19.858, 15.84, .15))
+    foundation(m, -6.86, 13, .16, 16)
     floor(m, "estrich", -6.86, 1.5, .16, 10.8)
     floor(m, "parkett", 1.5, 13, .16, 16, 3.12)
     floor(m, "parkett", -6.86, 1.5, 10.8, 16, 3.12)

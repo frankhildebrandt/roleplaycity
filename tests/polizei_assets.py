@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "examples/polizei"), str(ROOT / "scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT / "examples/polizei"), str(ROOT / "scripts")]
 
 from bake import Bake
 from objects.glb import Source

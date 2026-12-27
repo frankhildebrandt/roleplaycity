@@ -70,7 +70,7 @@ def regal(m):
         w = 1.607 if z < 1.6 else 1.44
         m.box(WALNUT, (0, -.237, z-.026), (w, .365, .052))
         if m.near:
-            m.box(BRASS, (0, -.426, z-.016), (w, .02, .014))
+            m.box(BRASS, (0, -.42775, z-.016), (w, .0165, .014))
     if m.near:
         for s in (-1, 1):
             m.disc(BRASS, (s*.728, -.363, 1.217), .016, 1.177, sides=12)

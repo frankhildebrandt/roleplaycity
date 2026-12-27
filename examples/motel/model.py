@@ -49,7 +49,7 @@ class Atlas:
         return {key: np.array(rect) / canvas.size for key, rect in rects.items()}
 
 
-def triangles(shape, level, rect=None):
+def triangles(shape, level, rect=None, top=None):
     """Rotate positions and normals together. Greenware UVs start at the lower left."""
     if level:
         counts = {"sides": 6, "segments": 6, "rings": 3}
@@ -62,7 +62,11 @@ def triangles(shape, level, rect=None):
     data = [p[:, 0], p[:, 2], -p[:, 1], n[:, 0], n[:, 2], -n[:, 1]]
     if rect is not None:
         origin, size = rect
-        data.extend((origin + size * part.uv0).T)
+        uv = origin + size * part.uv0
+        if top is not None:
+            cap = part.indices[(p[part.indices, 2] == p[:, 2].max()).all(axis=1)]
+            uv[cap] = top[0] + top[1] * part.uv0[cap]
+        data.extend(uv.T)
     vertices = list(map(tuple, np.column_stack(data).tolist()))
     return ([vertices[a], vertices[b], vertices[c]] for a, b, c in part.indices)
 
@@ -73,19 +77,22 @@ class Model:
         self.parts = []
         self.boxes = {}
 
-    def put(self, finish, shape, last=2, first=0):
+    def put(self, finish, shape, last=2, first=0, top=None):
         self.atlas.add(finish)
-        self.parts.append((finish, shape, first, last))
+        if top is not None:
+            self.atlas.add(top)
+        self.parts.append((finish, shape, first, last, top))
 
     def solid(self, name, at, size):
         assert name not in self.boxes
         self.boxes[name] = gw.box(*size, at=at)
 
-    def box(self, color, at, size, edge=0, last=2, turn=None, first=0):
+    def box(self, color, at, size, edge=0, last=2, turn=None, first=0, *, top=None):
+        """Use the cap's own UVs for printed textiles, retaining solid sides and bevels."""
         shape = gw.box(*size, at=at, turn=turn)
         if edge:
             shape = gw.bevel(shape, width=edge, segments=1)
-        self.put(color, shape, last, first)
+        self.put(color, shape, last, first, top)
 
     def disk(self, color, at, radius, length, axis="z", sides=20, last=2):
         foot = list(at)
@@ -111,9 +118,9 @@ class Model:
         rects = self.atlas.bake(out)
         for level in range(3):
             batch = Batch(out, 0, True)
-            for finish, shape, first, last in self.parts:
+            for finish, shape, first, last, top in self.parts:
                 if first <= level <= last:
-                    batch.extend(triangles(shape, level, rects[finish]))
+                    batch.extend(triangles(shape, level, rects[finish], rects.get(top)))
             out.level(level, {0: batch})
             out.doc["nodes"][-1]["name"] = f"LOD{level}_visual"
         for name, shape in self.boxes.items():

@@ -8,10 +8,10 @@ def framed(m, paint, w, h, frame="beam"):
     if m.near:
         for s in (-1, 1):
             m.box(frame, (s * w / 2, 0, .04), (.08, h + .093, .092))
-            m.box(frame, (0, s * h / 2, .04), (w, .08, .092))
+            m.box(frame, (0, s * h / 2, .04), (w - .08, .08, .092))
             if m.close:
                 m.box("gold", (s * (w / 2 - .039), 0, .085), (.012, h - .064, .011))
-                m.box("gold", (0, s * (h / 2 - .039), .085), (w - .073, .012, .011))
+                m.box("gold", (0, s * (h / 2 - .039), .085), (w - .09, .012, .011))
                 for end in (-1, 1):
                     m.rod("honey", (s * w / 2, end * h / 2, .085), (s * w / 2, end * h / 2, .1), .019, n=8)
 
@@ -38,10 +38,12 @@ def stammschild(m):
 
 def medallion(m, r):
     with m.at((0, 0, 0), pitch=90):
-        m.disk("night", (0, .05, 0), r, .1, m.detail(44, 20, 10))
+        n = m.detail(44, 20, 10)
         if m.near:
-            m.disk("brass", (0, .087, 0), r * .975, .055, m.detail(44, 20, 10))
-        m.circle("badge", (0, .117, 0), r * .934, m.detail(44, 20, 10))
+            m.turn(["night", "night", "brass", "brass"], (0, 0, 0),
+                   [(0, r), (.1, r), (.1, r * .975), (.117, r * .975), (.117, r * .934)], n, top="badge")
+        else:
+            m.turn("night", (0, 0, 0), [(0, r), (.117, r), (.117, r * .934)], n, top="badge")
         if m.close:
             for i in range(12):
                 with m.at((0, 0, 0), yaw=30 * i):
@@ -72,8 +74,8 @@ def dartscheibe(m):
     with m.at((0, 0, 0), pitch=90):
         m.disk("beam", (0, .035, 0), .445, .07, m.detail(44, 20, 10))
         m.disk("wine", (0, .07, 0), .421, .028, m.detail(40, 18, 8))
-        m.disk("ink", (0, .104, 0), .321, .051, m.detail(44, 20, 10))
-        m.circle("darts", (0, .131, 0), .312, m.detail(44, 20, 10))
+        m.turn("ink", (0, 0, 0), [(.084, .321), (.131, .321), (.131, .312)],
+               m.detail(44, 20, 10), top="darts")
         if m.close:
             rim = [(.082, .418), (.089, .418), (.089, .407), (.082, .407)]
             m.turn("gold", (0, 0, 0), rim, 44, caps=False)

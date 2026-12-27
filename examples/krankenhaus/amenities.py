@@ -86,4 +86,4 @@ def zeitschrift(m):
         m.print("inselpost", (0, 0, .012), .219, .285, pitch=-pi / 2)
     if not m.lod:
         m.box("snow", (0, 0, .005), (.225, .291, .006))
-        m.box("petrol", (-.111, 0, .006), (.008, .294, .012))
+        m.box("petrol", (-.111, 0, .008), (.008, .294, .012))

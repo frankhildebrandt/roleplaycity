@@ -1,15 +1,18 @@
 """Empty shell. The origin is the centre of the main threshold."""
 
 import surfaces
+from examples.cladding import open_box
 from model import BEECH, BLUE, BRASS, CREAM, GOLD, NAVY, OAK, SEA, WHITE, WOOD
 from roof import roof
 
 
 def window(m, side):
+    """Run the apron and sill between the inside edges of the two posts."""
+    centre, width = side * (1.38 + 5.437) / 2, 5.437 - 1.38
+    m.box(BLUE, (centre, 0, .33), (width, .29, .348))
+    m.box(NAVY, (centre, -.014, .078), (width, .351, .156))
+    m.box(CREAM, (centre, 0, .552), (width, .50, .096))
     x = side * 3.43
-    m.box(BLUE, (x, 0, .267), (4.22, .29, .534))
-    m.box(NAVY, (x, -.014, .078), (4.22, .351, .156))
-    m.box(CREAM, (x, 0, .552), (4.23, .486, .096))
     m.box(NAVY, (x, 0, 2.416), (4.26, .184, .115))
     m.box(GOLD, (x, -.103, 2.426), (4.26, .032, .027), "detail")
     for i in range(-2, 3):
@@ -22,9 +25,9 @@ def window(m, side):
     for i in range(-3, 4):
         m.box(CREAM, (x + .498 * i, 0, 2.591), (.026, .064, .341), "fine")
     for px, w in ((1.24, .28), (5.619, .364)):
-        m.box(NAVY, (side * px, -.008, 1.413), (w, .47, 2.826))
+        m.box(NAVY, (side * px, -.008, 1.413), (w, .5, 2.826))
         m.box(BLUE, (side * px, -.25, 1.467), (w - .078, .041, 2.341), "detail")
-        for z, h, finish in ((.167, .334, BLUE), (.356, .044, BRASS), (2.58, .048, GOLD),
+        for z, h, finish in ((.167, .334, BLUE), (.356, .044, BRASS), (2.576, .048, GOLD),
                              (2.677, .154, BLUE)):
             m.box(finish, (side * px, 0, z), (w + .068, .548, h), "detail")
     m.solid("fenster_w" if side < 0 else "fenster_o", (side * 3.45, 0, 1.375), (4.7, .44, 2.75))
@@ -45,12 +48,14 @@ def entrance(m):
 
 
 def rear(m):
+    """The blue jambs form the full reveals, including inside the passage."""
     for side in (-1, 1):
         x = side * 3.35
-        m.box(CREAM, (x, 10, 1.86), (4.9, .242, 3.72))
-        m.print("ziegel", (x, 10.125, 1.86), 4.9, 3.72, "detail", (0, 0, 180))
-        m.box(BLUE, (side * 1.017, 10, 1.26), (.234, .398, 2.52))
-        m.box(NAVY, (x, 10.09, .211), (4.90, .178, .422), "detail")
+        reveal = "-x" if side > 0 else "+x"
+        m.add(CREAM, open_box((4.9, .242, 3.72), reveal, "+y"), (x, 10, 1.86))
+        m.facing("ziegel", CREAM, (x, 10.121, 1.86), 4.9, 3.72, (0, 0, 180))
+        m.box(BLUE, (side * 1.017, 10, 1.202), (.234, .398, 2.404))
+        m.box(NAVY, (side * 3.48, 10.09, .211), (4.72, .178, .422), "detail")
         m.solid("lager_w" if side < 0 else "lager_o", (x, 10, 1.86), (4.9, .29, 3.72))
     m.box(CREAM, (0, 10, 3.115), (1.8, .242, 1.21))
     m.box(NAVY, (0, 10, 2.486), (2.268, .401, .164))
@@ -63,10 +68,13 @@ def rear(m):
 
 
 def walls(m):
+    """Run between the front beam and rear wall without doubling either end cap."""
+    centre, length = (.242 + 9.879) / 2, 9.879 - .242
     for side in (-1, 1):
         turn = (0, 0, side * 90)
-        m.box(CREAM, (side * 5.7, 5, 1.84), (.2, 10, 3.68))
-        m.print("klinker", (side * 5.804, 5, 1.84), 10, 3.68, "detail", turn)
+        outward = "+x" if side > 0 else "-x"
+        m.add(CREAM, open_box((.2, length, 3.68), outward), (side * 5.7, centre, 1.84))
+        m.facing("klinker", CREAM, (side * 5.8, centre, 1.84), length, 3.68, turn)
         m.box(NAVY, (side * 5.778, 5, .211), (.186, 10, .422))
         m.box(BLUE, (side * 5.77, 5, 3.43), (.204, 10, .378), "detail")
         m.print("taefelung", (side * 5.595, 5, .56), 9.8, 1.12, "detail", (0, 0, -side * 90))
@@ -88,9 +96,10 @@ def shop(m):
     m.paint("klinker", surfaces.brick())
     m.paint("ziegel", surfaces.brick().crop((0, 0, 502, 384)))
     m.paint("taefelung", surfaces.panels())
-    m.box(BEECH, (0, 5, -.029), (11.58, 10.2, .07))
-    m.print("boden", (0, 5, .01), 11.208, 9.808, "detail", (-90, 0, 0))
-    m.box(WHITE, (0, 5, 3.607), (11.6, 10.24, .174))
+    floor = 11.208, 9.808
+    m.add(BEECH, open_box((11.58, .074, 10.22), window=floor), (0, 5, -.027), turn=(-90, 0, 0))
+    m.facing("boden", BEECH, (0, 5, .01), *floor, (-90, 0, 0))
+    m.box(WHITE, (0, 5, 3.607), (11.4, 10.04, .174))
     m.solid("decke", (0, 5, 3.607), (11.6, 10.24, .174))
     for y in (.22, 2.46, 5, 7.54, 9.816):
         m.box(WOOD, (0, y, 3.435), (11.235, .179, .17), "detail")

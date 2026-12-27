@@ -13,35 +13,37 @@ def brickwork(m, x, y, w, h):
             m.panel("brick", (cx, cy, .12), w / nx, h / ny)
 
 
-def pier(m, left, right, h=3.36):
+def pier(m, left, right, h=3.36, *, lined=False):
     x, w = (left + right) / 2, right - left
-    m.box("ivory" if m.near else "rust", (x, h / 2, 0), (w, h, .24), omit=("front",) if m.near else ())
+    omit = ("front", "back") if lined else ("front",)
+    m.box("ivory" if m.near else "rust", (x, h / 2, 0), (w, h, .24), omit=omit if m.near else ())
     if m.near:
         brickwork(m, x, h / 2, w, h)
 
 
-def wainscot(m, left, right):
-    """Run the lower trim across window bays. Only doorways interrupt the boards."""
+def wainscot(m, left, right, inset=(0, 0)):
+    """Keep the exterior plinth continuous and butt the interior rails at corners."""
     if not m.near:
         return
+    m.box("teal", ((left + right) / 2, .149, .145), (right - left, .298, .05))
+    m.box("night", ((left + right) / 2, .4555, -.132), (right - left, .911, .024))
+    left, right = left + inset[0], right - inset[1]
     x, w = (left + right) / 2, right - left
-    m.box("night", (x, .467, -.129), (w, .934, .03))
-    m.box("beam", (x, .946, -.158), (w, .07, .092))
-    m.box("teal", (x, .149, .137), (w, .298, .065))
+    m.box("beam", (x, .946, -.162), (w, .07, .084))
     if m.close:
         n = ceil(w / .43)
         for i in range(n):
             xx = left + (i + .5) * w / n
             m.box("paint", (xx, .481, -.154), (w / n - .031, .723, .028))
-        m.box("beam", (x, .053, -.157), (w, .106, .066))
-        m.box("gold", (x, .907, -.163), (w, .012, .062))
+        m.box("beam", (x, .053, -.167), (w, .106, .046))
+        m.box("gold", (x, .905, -.169), (w, .012, .05))
 
 
 def window(m, x, w):
     """Open sashes with a fixed coloured transom and a view through the lower lights."""
     pier(m, x - w / 2, x + w / 2, .936)
     m.box("night", (x, 2.994, 0), (w, .732, .24), omit=("front",) if m.near else ())
-    m.box("teal" if m.close else "honey", (x, 2.408, 0), (w, .442, .1))
+    m.box("honey", (x, 2.408, 0), (w, .442, .104))
     m.box("beam", (x, .965, 0), (w + .11, .083, .4))
     if not m.near:
         m.box("night", (x, 1.595, 0), (w, 1.222, .09))
@@ -51,7 +53,7 @@ def window(m, x, w):
     m.box("oak", (x, 1.017, 0), (w + .17, .041, .44))
     for side in (-1, 1):
         m.box("night", (x + side * w / 2, 1.809, 0), (.134, 1.76, .313))
-        m.box("teal", (x + side * w / 2, 1.824, .158), (.066, 1.768, .038))
+        m.box("teal", (x + side * w / 2, 1.824, .164), (.066, 1.768, .038))
     for h in (2.193, 2.646):
         m.box("night", (x, h, 0), (w + .23, .104, .352))
     count = 4 if w > 2.6 else 3
@@ -61,11 +63,9 @@ def window(m, x, w):
         for i in range(count):
             cx = x + w * ((i + .5) / count - .5)
             for side in (-1, 1):
-                with m.at((cx, 2.416, side * .052), yaw=90 - 90 * side):
-                    m.panel("honey", (0, 0, 0), w / count - .061, .35)
-                    with m.at((0, 0, .005), roll=45):
-                        m.panel("teal", (0, 0, 0), .237, .237)
-                        m.panel("ivory", (0, 0, .006), .127, .127)
+                with m.at((cx, 2.416, side * .057), yaw=90 - 90 * side, roll=45):
+                    m.panel("teal", (0, 0, 0), .237, .237)
+                    m.panel("ivory", (0, 0, .006), .127, .127)
         for side in (-1, 1):
             m.box("brass", (x, 2.197, side * .18), (w + .22, .026, .016))
             with m.at((x + side * (w / 2 - .155), 2.006, 0), roll=side * 45):
@@ -102,12 +102,12 @@ def exterior(m):
                     pier(m, *sorted((s * 1.02, s * 1.88)))
                     window(m, s * 3.48, 3.20)
                     pier(m, *sorted((s * 5.08, s * 5.8)))
-                    wainscot(m, *sorted((s * 1.02, s * 5.8)))
+                    wainscot(m, *sorted((s * 1.02, s * 5.8)), inset=(.204, 0) if s < 0 else (0, .204))
             else:
                 doorway(m, 4.48, 1.2)
                 for left, right in ((-5.8, 3.88), (5.08, 5.8)):
                     pier(m, left, right)
-                    wainscot(m, left, right)
+                    wainscot(m, left, right, inset=(.204, 0) if left < 0 else (0, .204))
         with m.at((side * 5.8, 0, -4.8), yaw=side * 90):
             pier(m, -4.8, -3.82)
             window(m, -2.71, 2.22)

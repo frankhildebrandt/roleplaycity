@@ -92,11 +92,11 @@ def bad(m):
     m.solid("stand", (0, .406, 0), (2.68, .812, 1.428))
     m.solid("display", (0, 1.725, 0), (2.68, 1.826, .192))
     m.box(DEEP, (0, .043, 0), (2.68, .086, 1.424))
-    m.box(SILVER, (0, 1.26, 0), (2.659, 2.52, .16), front=tile(2), back=tile(1))
+    m.box(SILVER, (0, 1.243, 0), (2.524, 2.314, .16), front=tile(2), back=tile(1))
     fascia = label("Badmöbel   /   Armaturen", PETROL, WHITE, (512, 64))
     m.box(PETROL, (0, 2.52, 0), (2.68, .24, .67), front=fascia, back=fascia)
     for s in (-1, 1):
-        m.box(DEEP, (s * 1.301, 1.25, 0), (.078, 2.50, .214))
+        m.box(DEEP, (s * 1.301, 1.243, 0), (.078, 2.314, .214))
     for side in range(2):
         with m.frame(yaw=180 * side):
             for x in (-.62, .62):

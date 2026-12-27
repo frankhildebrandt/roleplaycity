@@ -5,27 +5,46 @@ from math import atan, degrees, hypot
 import greenware as gw
 
 import surfaces
+from examples.cladding import open_box
 from palette import CORAL, HONEY, INK, MINT, NAVY, OAK, PETROL, SEA, SHELL, WALNUT, WHITE
 
 
+def floor(m, lobby):
+    """Keep the tile path flush with the surrounding parquet."""
+    at, size = (0, 3.535, -.039), (5.94, 7.27, .098)
+    m.put(WALNUT, open_box(size, "+z", at=at), last=1)
+    m.box(WALNUT, at, size, first=2)
+    outline = [(-2.97, -.1)]
+    if lobby:
+        outline.extend([(-1.16, -.1), (-1.16, 4.16), (1.16, 4.16), (1.16, -.1)])
+        m.print(surfaces.tiles, (0, 2.03, .01), 2.32, 4.26, (-90, 0, 0), 1)
+    outline.extend([(2.97, -.1), (2.97, 7.17), (-2.97, 7.17)])
+    m.put(surfaces.parquet, gw.panel(outline, at=(0, 0, .01)), last=1)
+
+
+def lining(m, x, y, width, angle=0):
+    """The dado and upper plaster share one plane on the room side of the wall."""
+    turn = (0, 0, angle)
+    m.print(surfaces.paneling, (x, y, .57), width, 1.14, turn, 1)
+    m.print(SHELL, (x, y, 2.09), width, 1.9, turn, 1)
+    m.put(SHELL, gw.panel((width, 3.04), axis="-y", at=(x, y, 1.52), turn=turn), first=2)
+
+
 def shell(m, lobby=False):
-    m.box(WALNUT, (0, 3.55, -.04), (6, 7.30, .096))
-    m.print(surfaces.parquet, (0, 3.55, .01), 5.86, 7.28, (-90, 0, 0), 1)
-    m.box(SHELL, (0, 3.52, 3.108), (6, 7.46, .136))
+    floor(m, lobby)
+    m.box(SHELL, (0, 3.52, 3.108), (5.96, 7.46, .136))
     m.solid("decke", (0, 3.52, 3.108), (6, 7.46, .136))
-    m.box(SHELL, (0, 7.11, 1.52), (5.70, .18, 3.04))
     m.solid("nord", (0, 7.11, 1.52), (5.7, .18, 3.04))
     cladding(m)
-    m.print(surfaces.paneling, (0, 7.015, .57), 5.7, 1.14, last=1)
-    for z, h, color in ((.075, .15, NAVY), (1.14, .074, PETROL), (1.188, .024, HONEY)):
-        m.box(color, (0, 6.997, z), (5.7, .058, h), last=0)
+    lining(m, 0, 7.02, 5.7)
+    rails = ((.075, .15, NAVY), (1.14, .074, PETROL), (1.189, .024, HONEY))
+    for z, h, color in rails:
+        m.box(color, (0, 6.997, z), (5.58, .058, h), last=0)
     for side, name in ((-1, "west"), (1, "ost")):
         pos = (2.925*side, 3.645, 1.52)
-        m.box(SHELL, pos, (.15, 7.11, 3.04))
         m.solid(name, pos, (.15, 7.11, 3.04))
-        m.print(surfaces.paneling, (2.846*side, 3.55, .57), 6.91, 1.14, (0, 0, -90*side), 1)
-        for z, h, color in ((.075, .15, NAVY), (1.14, .074, PETROL), (1.188, .024, HONEY),
-                            (2.98, .113, OAK)):
+        lining(m, 2.85*side, 3.555, 6.93, -90*side)
+        for z, h, color in (*rails, (2.98, .113, OAK)):
             m.box(color, (side*2.822, 3.55, z), (.064, 6.94, h), last=0)
         for y in (.22, 6.85):
             m.box(WHITE, (side*2.812, y, 1.52), (.088, .102, 3.04), last=0)
@@ -36,11 +55,12 @@ def shell(m, lobby=False):
 
 def cladding(m):
     """Finish the ends of a standalone bay as well as the back of a continuous row."""
-    m.print(surfaces.siding, (0, 7.208, 1.52), 6, 3.04, (0, 0, 180))
+    m.print(surfaces.siding, (0, 7.2, 1.52), 6, 3.04, (0, 0, 180))
     m.box(NAVY, (0, 7.217, .091), (6, .069, .182), last=1)
     for side in (-1, 1):
         x = side*3.008
-        m.print(surfaces.siding, (x, 3.555, 1.52), 7.29, 3.04, (0, 0, side*90))
+        m.put(SHELL, gw.panel((.02, 7.29), at=(side*2.99, 3.555, 3.04)))
+        m.print(surfaces.siding, (side*3, 3.555, 1.52), 7.29, 3.04, (0, 0, side*90))
         m.box(NAVY, (x, 3.555, .091), (.05, 7.29, .182), last=1)
         m.box(SHELL, (x, 3.555, 2.962), (.066, 7.29, .119), last=1)
         for y in (.006, 7.128):
@@ -76,14 +96,14 @@ def roof(m, lobby):
                       last=0, turn=turn)
         m.box(SHELL, (0, -.26, 3.15), (5.92, .21, .16))
         return
-    m.put(PETROL, gw.loft([outline], 6, axis="-y", at=(-3, 3.55, 0), turn=(0, 0, 90)))
-    m.box(INK, (0, 3.55, 4.31), (6, .20, .123))
+    m.put(PETROL, gw.loft([outline], 5.88, axis="-y", at=(-2.94, 3.55, 0), turn=(0, 0, 90)))
+    m.box(INK, (0, 3.55, 4.31), (5.96, .20, .123))
     for side in (-1, 1):
         turn = (-side*pitch, 0, 0)
         y = 3.55 + side*1.98
         length = hypot(3.96, rise*3.96/half)
         m.box(NAVY, (0, y, 3.674), (6, length, .123), turn=turn)
-        m.box(SHELL, (0, 3.55+side*3.946, 3.009), (6, .125, .168))
+        m.box(SHELL, (0, 3.55+side*3.946, 3.009), (5.96, .125, .168))
         for i in range(15):
             x = -2.8+i*.4
             m.box(PETROL, (x, y, 3.752), (.033, length-.024, .053), last=0, turn=turn)
@@ -93,7 +113,7 @@ def roof(m, lobby):
 
 def window(m, x, width, sill):
     """The clear panes are open between mullions. A wall box still stops the player."""
-    m.box(SEA, (x, 0, sill/2), (width, .18, sill), last=1)
+    m.box(SEA, (x, 0, sill/2), (width, .18, sill))
     m.box(SHELL, (x, -.028, sill), (width+.152, .33, .09), .012, 1)
     m.box(NAVY, (x, -.02, 2.39), (width+.15, .235, .107), last=1)
     for offset in (-.5, .5):
@@ -102,11 +122,24 @@ def window(m, x, width, sill):
     for offset in (-.236, .236):
         m.box(WHITE, (x+offset*width, .005, (2.36+sill)/2), (.052, .114, 2.36-sill), last=1)
     m.box(WHITE, (x, 0, 2.015), (width, .114, .057), last=1)
-    m.box(SEA, (x, 0, 1.18), (width, .18, 2.36), first=2)
-    m.put(surfaces.glazing, gw.panel((width+.11, 2.46-sill), axis="-y",
-                                    at=(x, -.129, (2.36+sill)/2)), first=2)
+    m.put(SEA, open_box((width, .18, 2.36-sill), "-y", at=(x, 0, (2.36+sill)/2)), first=2)
+    m.put(surfaces.glazing, gw.panel((width, 2.36-sill), axis="-y",
+                                    at=(x, -.09, (2.36+sill)/2)), first=2)
     for i in range(1, 5):
         m.box(PETROL, (x+width*(i/5-.5), -.096, sill*.49), (.025, .026, sill*.94), last=0)
+
+
+def frontage(m, left, right, z, height):
+    """The end panels wrap the outermost piers of each bay."""
+    omit = ["-y"]
+    if left == -3:
+        omit.append("-x")
+    if right == 3:
+        omit.append("+x")
+    x, width = (left+right)/2, right-left
+    m.put(SEA, open_box((width, .18, height), *omit, at=(x, 0, z)))
+    m.print(surfaces.siding, (x, -.09, z), width, height, last=1)
+    m.put(SEA, gw.panel((width, height), axis="-y", at=(x, -.09, z)), first=2)
 
 
 def facade(m, door, width, windows):
@@ -114,23 +147,20 @@ def facade(m, door, width, windows):
     for name, lo, hi in (("links", -3, left), ("rechts", right, 3)):
         m.solid(name, ((lo+hi)/2, 0, 1.18), (hi-lo, .186, 2.36))
     m.solid("sturz", (0, 0, 2.70), (6, .23, .68))
-    m.box(SEA, (0, 0, 2.70), (6, .18, .68))
-    m.print(surfaces.siding, (0, -.093, 2.7), 6, .68, last=1)
+    frontage(m, -3, 3, 2.7, .68)
     previous = -3
     for a, b in sorted([(left, right)] + [(x-w/2, x+w/2) for x, w, _ in windows] + [(3, 3)]):
-        center, span = (a+previous)/2, a-previous
-        m.box(SEA, (center, 0, 1.18), (span, .18, 2.36))
-        m.print(surfaces.siding, (center, -.093, 1.18), span, 2.36, last=1)
+        frontage(m, previous, a, 1.18, 2.36)
         previous = b
     for x in (left, right):
         m.box(SHELL, (x, -.018, 1.19), (.106, .274, 2.38))
         m.box(NAVY, (x, -.166, 1.19), (.058, .037, 2.38), last=1)
     m.box(SHELL, (door, -.016, 2.388), (width+.185, .3, .11))
     for x in (-2.915, 2.915):
-        m.box(WHITE, (x, -.12, 1.52), (.17, .126, 3.04))
+        m.box(WHITE, (x, -.1365, 1.52), (.17, .093, 3.04))
     for x, span, sill in windows:
         window(m, x, span, sill)
-    for start, end in ((-3, left), (right, 3)):
+    for start, end in ((-2.83, left), (right, 2.83)):
         m.box(NAVY, ((start+end)/2, -.085, .082), (end-start, .095, .164), last=1)
 
 
@@ -142,4 +172,3 @@ def room(m):
 def lobby(m):
     shell(m, True)
     facade(m, 0, 1.82, [(-1.91, 1.62, .53), (1.91, 1.62, .53)])
-    m.print(surfaces.tiles, (0, 2.077, .012), 2.32, 4.16, (-90, 0, 0), 1)

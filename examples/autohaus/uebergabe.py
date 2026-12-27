@@ -28,7 +28,7 @@ def uebergabefeld(m):
 
 def schleife(m):
     """Four swept loops and folded tails, tied at the centre of the roof."""
-    m.box("honey", (0, 0, .075), (.214, .174, .149), .047)
+    m.box("honey", (0, 0, .075), (.214, .19, .149), .047)
     if m.lod == 2:
         return
     for s in (-1, 1):

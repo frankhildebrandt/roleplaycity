@@ -39,6 +39,7 @@ def material(path):
 
 
 def export(raw, name):
+    """Number colliders in recipe order so name-sorting exporters keep the same manifest."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     source = json.loads((raw / f"{name}.json").read_bytes())
@@ -57,10 +58,11 @@ def export(raw, name):
         bpy.context.scene.collection.objects.link(obj)
         obj.hide_set(level > 0)
         obj.hide_render = level > 0
-    for key, ((x, y, z), (w, h, d)) in source["boxes"].items():
+    for index, (key, box) in enumerate(source["boxes"].items()):
+        (x, y, z), (w, h, d) = box
         bpy.ops.mesh.primitive_cube_add(size=1, location=(x, -z, y))
         obj = bpy.context.object
-        obj.name = "COL_" + key
+        obj.name = f"COL_{index:02}_{key}"
         obj.scale = w, d, h
         obj.display_type = "WIRE"
         obj.hide_set(True)

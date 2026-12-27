@@ -11,7 +11,7 @@ def caster(m, x, y, radius, brake=False):
     m.disc("rubber", (x, y, r), r, r * .78, 10, 0)
     m.disc("steel", (x, y, r), r * .63, r * .91, 8, 0)
     m.disc("marine", (x, y, r), r * .27, r * 1.04, 8, 0)
-    m.box("zinc", (x, y + r * .65, r * 1.83), (.78 * r, .84 * r, r * 1.35), -.30)
+    m.box("zinc", (x, y + r * .65, r * 1.83), (.86 * r, .84 * r, r * 1.35), -.30)
     if brake:
         m.box("coral", (x, y - .96 * r, r * 1.97), (r * .80, 1.03 * r, .33 * r), .17)
 

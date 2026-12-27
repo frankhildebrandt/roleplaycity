@@ -28,23 +28,28 @@ def run(m, name, centre, length, side=0, inner=False, base=0, jambs=(0, 0)):
     if m.lod == 2:
         return
     wall = Wall(m, x, y, side)
+    off = depth / 2
     if not inner:
-        wall.layer("cream", 0, 3.47, length, .22, .163, .086)
+        wall.band("cream", length, 3.36, 3.58, off, .206)
         if not base:
-            wall.layer("rust", 0, .25, length, .50, .165, .084)
-            wall.layer("sand", 0, .522, length, .09, .18, .11)
+            wall.band("rust", length, 0, .477, off, .207)
+            wall.band("sand", length, .477, .567, off, .235)
     if m.lod:
         return
+    if not inner and not base and side % 2 == 0:
+        # Stop the lining at each return wall without shortening a doorway.
+        x += (right - left) * depth / 2
+        length -= (2 - left - right) * depth
     for face in ([side] if not inner else [side, (side + 2) % 4]):
         inside = Wall(m, x, y, (face + 2) % 4)
-        off = depth / 2
+        start = off if inner else off + .016
         if not inner:
-            inside.layer("wall", 0, base + h/2, length, h, off, .031)
+            inside.band("wall", length, base, HEIGHT, off, start)
         if not base:
-            inside.layer("haze", 0, .47, length, .91, off + .019, .025)
-            inside.layer("petrol", 0, .086, length, .17, off + .032, .046)
-            inside.layer("birch", 0, .936, length, .087, off + .037, .065)
-            inside.layer("foam", 0, 1.005, length, .035, off + .028, .038)
+            inside.band("petrol", length, 0, .171, start, off + .055)
+            inside.band("haze", length, .171, .893, start, off + .032)
+            inside.band("birch", length, .893, .98, start, off + .07)
+            inside.band("foam", length, .988, 1.023, start, off + .047)
 
 
 def envelope(m):
@@ -60,7 +65,7 @@ def envelope(m):
     portal(Wall(m, HALF, 3.12, 1), 1.12, 2.56, "petrol", glass=True)
     if m.lod < 2:
         for x in (-8.63, -3.09, 3.09, 8.63):
-            m.box("cream", (x, -.133, 1.96), (.32, .25, 3.10))
+            m.box("cream", (x, -.133, 1.96), (.4, .25, 3.10))
             if not m.lod:
                 for z in (.36, 3.31):
                     m.box("sand", (x, -.14, z), (.43, .32, .25))

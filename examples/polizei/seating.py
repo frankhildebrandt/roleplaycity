@@ -2,6 +2,7 @@
 
 
 import greenware as gw
+from greenware.geom import profile_circle
 
 
 def cushion(m, w, depth, colour="sea"):
@@ -35,7 +36,8 @@ def stuhl(m):
         section = [(-.017, -.144), (.017, -.144), (.024, .128), (.014, .146), (-.018, .146)]
         curve = [(.27*i/5, .262-.064*(i/5)**2, .747) for i in range(-5, 6)]
         m.part("oak", gw.sweep(section, curve, up=(0, 0, 1), crease_deg=38))
-        m.pipe("maple", [(x, y, .893) for x, y, _ in curve], .012, sides=6)
+        cap = profile_circle(.012, sides=6)[:4]
+        m.part("maple", gw.sweep(cap, [(x, y, .893) for x, y, _ in curve], up=(0, 0, 1)))
         for x in (-.224, .224):
             m.disc("brass", (x, .185, .756), .017, .065, "+y", 8)
 

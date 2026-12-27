@@ -39,8 +39,8 @@ def bed(m, width, fabric, accent):
     m.box(WHITE, (0, -.046, .474), (w-.016, 1.988, .222), .048)
     m.box(SHELL, (0, -.304, .578), (w+.029, 1.548, .14), .056)
     m.box(WHITE, (0, .35, .647), (w+.052, .294, .081), .035, 1)
-    m.box(fabric, (0, -.648, .652), (w+.045, .505, .035), .014)
-    m.print(partial(woven, fabric, WHITE), (0, -.648, .671), w-.011, .479, (-90, 0, 0), 1)
+    m.box(fabric, (0, -.648, .653), (w+.045, .505, .036), .014, 1, top=partial(woven, fabric, WHITE))
+    m.box(fabric, (0, -.648, .653), (w+.045, .505, .036), first=2)
     for side in (-1, 1):
         m.box(fabric, (side*(w/2+.026), -.648, .496), (.027, .505, .32), .009, 1)
         for y in (-.863, -.441):
@@ -92,8 +92,7 @@ def lamp(m):
 
 
 def rug(m):
-    m.box(NAVY, (0, 0, .006), (1.856, 1.41, .012), .004)
-    m.print(partial(woven, PETROL, FOAM), (0, 0, .013), 1.844, 1.397, (-90, 0, 0))
+    m.box(NAVY, (0, 0, .0065), (1.856, 1.41, .013), .004, top=partial(woven, PETROL, FOAM))
     for side in (-1, 1):
         m.box(SHELL, (side*.94, 0, .006), (.031, 1.405, .008), last=1)
         for i in range(28):

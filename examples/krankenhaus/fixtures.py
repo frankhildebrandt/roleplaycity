@@ -48,7 +48,7 @@ def versorgung(m):
     if m.lod == 2:
         return
     m.box("snow", (0, -.112, 0), (1.87, .044, .218))
-    m.box("petrol", (0, -.128, .087), (1.87, .032, .046))
+    m.box("petrol", (0, -.128, .087), (1.85, .032, .046))
     m.box("lamp", (0, -.07, -.144), (1.65, .072, .023))
     if not m.lod:
         for i, colour in enumerate(("gold", "aqua", "sky")):

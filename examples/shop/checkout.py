@@ -59,7 +59,7 @@ def register(m):
     m.box(INK, (0, 0, .361), (.437, .101, .278), edge=.015)
     m.print("preis", (0, -.052, .361), .385, .226)
     m.print("bon", (0, .052, .361), .385, .226, "detail", (0, 0, 180))
-    m.box(SEA, (0, 0, .246), (.386, .104, .012), "fine")
+    m.box(SEA, (0, 0, .24), (.386, .104, .012), "fine")
     m.box(INK, (0, .107, .101), (.254, .119, .034), "detail")
     for row in range(3):
         for i in range(7):

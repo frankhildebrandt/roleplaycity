@@ -1,6 +1,7 @@
 """Showroom envelope. The threshold is at (0, 0), the rear wall at Y=16."""
 
 from dach import roof
+from examples.cladding import open_box
 from oberflaechen import brick, cladding, limestone
 
 
@@ -14,8 +15,9 @@ def windows(m, name, centre, length, bays, side=0):
     def size(w, d, h):
         return (d, w, h) if side else (w, d, h)
 
-    m.box("petrol", point(0, 0, .233), size(length, .318, .466))
-    m.box("navy", point(0, 0, 3.927), size(length, .33, .85))
+    span = length - (.46 if side else .45)
+    m.box("petrol", point(0, 0, .233), size(span, .318, .466))
+    m.box("navy", point(0, 0, 3.927), size(span, .33, .85))
     m.solid(name, point(0, 0, .279), size(length, .398, .558))
     m.solid(name+"_sturz", point(0, 0, 3.927), size(length, .33, .85))
     for j in range(1, bays):
@@ -29,7 +31,7 @@ def windows(m, name, centre, length, bays, side=0):
     for z, paint, w, h in ((.09, "navy", .38, .166), (.45, "gold", .355, .036),
                            (.51, "cream", .456, .098), (3.025, "navy", .124, .102),
                            (3.495, "oak", .39, .119), (4.146, "turquoise", .369, .053)):
-        m.box(paint, point(0, 0, z), size(length, w, h))
+        m.box(paint, point(0, 0, z), size(span, w, h))
     if not m.lod:
         for i in range(2*bays):
             u = length*((i+.5)/(2*bays)-.5)
@@ -54,7 +56,7 @@ def pier(m, x, y, name, width=.505):
 
 
 def entrance(m):
-    m.box("navy", (0, 0, 3.697), (3.946, .405, 1.316))
+    m.box("navy", (0, 0, 3.697), (3.491, .405, 1.316))
     m.solid("eingang", (0, 0, 3.697), (3.946, .405, 1.316))
     m.slab("lagoon", (0, -.685, 3.168), (5.892, 1.865, .243), .482)
     m.solid("vordach", (0, -.685, 3.154), (5.86, 1.865, .393))
@@ -73,19 +75,20 @@ def entrance(m):
 
 
 def rear(m):
-    """Two clear openings 1.36 m wide receive the sliding leaves at X = ±4.8."""
+    """Recess the masonry behind the annex trim. The finished openings stay 1.36 × 2.44 m."""
+    recess = .02 if m.lod < 2 else 0
     for name, x, w in (("links", -8.76, 6.56), ("mitte", 0, 8.24), ("rechts", 8.76, 6.56)):
-        m.box("cream", (x, 16, 2.185), (w, .321, 4.37))
         m.solid("nord_"+name, (x, 16, 2.185), (w, .321, 4.37))
+        m.box("cream", (x, 16, 2.185), (w-2*recess, .321, 4.37))
         if m.lod < 2:
-            m.box("petrol", (x, 15.78, .491), (w, .135, .965))
-            m.box("ash", (x, 15.765, .979), (w, .205, .082))
+            m.box("petrol", (x, 15.78, .491), (w-.12, .135, .965))
+            m.box("ash", (x, 15.765, .979), (w-.08, .205, .082))
     for s in (-1, 1):
         x = s*4.8
-        m.box("cream", (x, 16, 3.405), (1.36, .321, 1.93))
+        m.box("cream", (x, 16, 3.405+recess/2), (1.36+2*recess, .321, 1.93-recess))
         m.solid(f"durchgang_{s}", (x, 16, 3.405), (1.36, .321, 1.93))
         if m.lod < 2:
-            m.panel("klinker", (s*9.42, 16.185, 2.162), 5.25, 4.303, turn=(0, 0, 180), repeat=(3.5, 3))
+            m.panel("klinker", (s*9.41, 16.185, 2.162), 5.22, 4.303, turn=(0, 0, 180), repeat=(3.5, 3))
             m.box("cream", (s*8, 16.197, 2.136), (.25, .093, 4.272))
     if m.lod < 2:
         m.panel("holz", (0, 15.817, 2.14), 7.98, 4.28, repeat=(9, 2))
@@ -120,9 +123,9 @@ def walls(m):
 
 
 def halle(m):
-    m.box("sand", (0, 8, -.054), (24.04, 16.31, .12))
+    m.add("sand", open_box((24.05, 16.32, .126), "+z"), (0, 8, -.051))
     m.images["platten"] = limestone()
-    m.panel("platten", (0, 8, .012), 24.05, 16.318, turn=(-90, 0, 0), repeat=(6, 4))
+    m.panel("platten", (0, 8, .012), 24.05, 16.32, turn=(-90, 0, 0), repeat=(6, 4))
     if m.lod < 2:
         for s in (-1, 1):
             for x, w, paint in ((1.404, .068, "lagoon"), (1.51, .022, "honey")):

@@ -6,6 +6,7 @@ import greenware as gw
 from greenware.geom import profile_circle
 
 import art
+from examples.cladding import open_box
 from palette import (BRASS, BRONZE, CORAL, FOAM, GOLD, HONEY, LEAF, LIME, MINT, PEACH, PETROL,
                      PINE, SEA, SUN, WALNUT, WHITE)
 
@@ -71,7 +72,7 @@ def ring(m):
 
 def nameplate(m):
     m.box(BRASS, (0, 0, 0), (2.561, .079, .544), .023)
-    m.box(PETROL, (0, -.042, 0), (2.519, .039, .511), last=1)
+    m.put(PETROL, open_box((2.519, .042, .511), at=(0, -.042, 0), window=(2.482, .489)), last=1)
     m.print(art.wordmark, (0, -.063, 0), 2.482, .489)
 
 

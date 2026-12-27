@@ -6,6 +6,7 @@ from math import cos, sin, tau
 import greenware as gw
 from PIL import Image, ImageDraw
 
+from examples.cladding import open_box
 from material import BLUE, BRASS, BRONZE, DEEP, GOLD, OPAL, PEARL, RED, WALNUT
 from schrift import fascia, label, seal, services
 from wellen import panorama
@@ -14,14 +15,15 @@ from wellen import panorama
 def plate(m, image, w, h):
     """The mounting datum is the middle of the lower edge against the wall."""
     z = h/2
-    m.box(DEEP, (0, -.031, z), (w, .062, h), min(.018, h*.035))
+    window = (w-.068, h-.068)
+    m.put(DEEP, open_box((w, .075, h), at=(0, -.0375, z), window=window))
     if m.near:
         m.trim(BRASS, (0, -.068, z), w-.008, h-.008, .028, .023)
     if m.fine:
         for x in (-w/2+.066, w/2-.066):
             for dz in (.042, h-.042):
                 m.disc(BRONZE, (x, -.077, dz), .012, .012, "+y", 8)
-    m.panel(image, (0, -.075, z), w-.068, h-.068)
+    m.panel(image, (0, -.075, z), *window)
 
 
 def schriftzug(m):

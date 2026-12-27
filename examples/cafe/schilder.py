@@ -5,9 +5,14 @@ from PIL import Image, ImageDraw
 
 
 def schild_linde(k):
+    """Make the lettering the actual front of the board, including its distant mesh."""
     k.texture("schrift", schrift.title())
-    k.block("eibe", (0, 0, 0.365), (5.995, 0.09, 0.727), 0.022)
-    k.print("schrift", (0, -0.047, 0.365), 5.87, 0.716)
+    w, h, d = 5.995, 0.727, 0.09
+    k.print("schrift", (0, -d / 2, 0.365), w, h)
+    k.print("eibe", (0, d / 2, 0.365), w, h, turn=(0, 0, 180))
+    for sign in (-1, 1):
+        k.print("eibe", (sign * w / 2, 0, 0.365), d, h, turn=(0, 0, sign * 90))
+        k.print("eibe", (0, 0, 0.365 + sign * h / 2), w, d, turn=(-sign * 90, 0, 0))
     for z in (0.018, 0.712):
         k.block("messing", (0, -0.057, z), (6, 0.026, 0.031), group="near")
     for x in (-2.969, 2.969):

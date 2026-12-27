@@ -1,5 +1,6 @@
 """One return stair module between two finished floor levels."""
 
+from examples.cladding import open_box
 from finishes import paving, planks
 
 HEIGHT, PITCH = 3.68, 3.84
@@ -13,13 +14,21 @@ BAYS = (
 
 
 def floor(m, level):
-    """Keep the finish in its own storey, above the slab of the level below."""
+    """Split the boards at the tiled washrooms instead of laying one finish over another."""
     if m.lod == 2:
         return
-    for _, x, y, w, d, _ in BAYS:
-        m.panel(planks(), (x, y, .009), w, d, (-90, 0, 0), (w/3, d/1.5))
+
+    def boards(left, right, start, end):
+        w, d = right-left, end-start
+        m.panel(planks(), ((left+right)/2, (start+end)/2, .009), w, d, (-90, 0, 0), (w/3, d/1.5))
+
+    side = 2.34 if level == 1 else 7.76
+    boards(-7.76, side, .12, START)
+    boards(-4.32, side, START, 5.93)
+    boards(-7.76, 7.76, 5.93, 11.08)
     if level == 1:
-        m.panel(paving(), (5.05, 2.10, .016), 5.42, 3.96, (-90, 0, 0), (2.71, 1.98))
+        boards(side, 7.76, 4.08, 5.93)
+        m.panel(paving(), (5.05, 2.10, .009), 5.42, 3.96, (-90, 0, 0), (2.71, 1.98))
 
 
 def slab(m, top=False):
@@ -35,7 +44,7 @@ def slab(m, top=False):
             segment(*bay)
         m.box("ivory", (-7.88, 3.825, 3.76), (.24, 4.21, .16))
     for x in (-8, 8):
-        m.box("sand", (x, 5.6, 3.757), (.20, 11.64, .18))
+        m.box("sand", (x, 5.6, 3.757), (.20, 11.24, .18))
     for y in (-.12, 11.32):
         m.box("ivory", (0, y, 3.757), (16.21, .20, .18))
 
@@ -45,9 +54,9 @@ def enclosure(m, level):
     at, size = (-4.24, 3.78, HEIGHT/2), (.16, 4.30, HEIGHT)
     m.solid("stairwall", at, size)
     if m.lod < 2:
-        m.box("lime", at, size)
-        m.box("spruce", (-4.24, 3.78, .51), (.189, 4.30, 1.02))
-        m.box("oak", (-4.24, 3.78, 1.023), (.221, 4.30, .055))
+        for paint, width, low, high in (("spruce", .189, 0, .9955), ("oak", .221, .9955, 1.0505),
+                                        ("lime", .16, 1.0505, HEIGHT)):
+            m.box(paint, (-4.24, 3.8165, (low+high)/2), (width, 4.227, high-low))
         m.box("navy", (-4.24, 1.643, 1.84), (.226, .12, HEIGHT))
     if level == 0:
         m.solid("under", (-6.94, 1.81, 1.42), (1.63, .18, 2.84))
@@ -92,9 +101,11 @@ def treppe(m):
     """Local origin on the centreline at the foot of the first flight."""
     flight(m, .86, False)
     flight(m, -.86, True)
-    m.box("ivory", (0, 3.505, 1.839), (3.424, 1.409, .161))
-    if m.lod < 2:
-        m.panel(paving(), (0, 3.505, 1.923), 3.421, 1.409, (-90, 0, 0), (1.71, .705))
+    if m.lod == 2:
+        m.box("ivory", (0, 3.505, 1.839), (3.424, 1.409, .161))
+    else:
+        m.part("ivory", open_box((3.424, 1.409, .1645), "+z", at=(0, 3.505, 1.84075)))
+        m.panel(paving(), (0, 3.505, 1.923), 3.424, 1.409, (-90, 0, 0), (1.71, .705))
         m.box("navy", (0, 1.358, 1.914), (.141, 2.83, 3.828))
         m.box("oak", (0, -.044, 1.914), (.161, .073, 3.828))
         m.box("gold", (0, -.085, 1.20), (.171, .029, .061))

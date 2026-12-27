@@ -1,19 +1,30 @@
 """Street signs use the midpoint of the lower back edge as the mounting point."""
 
+from math import cos, pi, sin
+
 import greenware as gw
 from PIL import Image, ImageDraw
 
+from examples.cladding import open_box
 from finishes import BRASS, BRONZE, FUND, HAVN, INK, MILK, SEIDE, WIND
 from lettering import atelier, outdoor, tailoring, text, thrift
 
 
 def enamel(m):
     """An oversized salvaged button sewn onto a cream garment tag."""
-    outline = [(-3.54, 0.576), (-2.85, 0), (3.33, 0), (3.33, 1.21), (-2.85, 1.21)]
-    m.put(FUND.trim, gw.loft([outline], 0.114, axis="-y"))
-    m.box(MILK, (0.418, -0.112, 0.605), (5.706, 0.035, 1.087))
-    m.panel(thrift, (0.418, -0.137, 0.605), 5.646, 1.058)
-    m.disc(FUND.dark, (-2.805, -0.121, 0.602), 0.412, 0.035, "+y", 36)
+    n = m.sides(18)
+    rim = [(-2.805 + 0.412*cos(pi*i/n), 0.602 + 0.412*sin(pi*i/n)) for i in range(-n, n+1)]
+    tip, edge = (-3.54, 0.576), rim[n][0]
+    lower = [tip, (-2.85, 0), (edge, 0)] + rim[n::-1]
+    upper = [tip] + rim[:n-1:-1] + [(edge, 1.21), (-2.85, 1.21)]
+    for outline in (lower, upper):
+        m.put(FUND.trim, gw.loft([outline], 0.114, axis="-y"))
+    m.put(FUND.dark, gw.loft([rim[:-1]], 0.1385, axis="-y"))
+    x, width = (edge + 3.33)/2, 3.33 - edge
+    window = (width - 0.178, 1.058)
+    m.put(FUND.trim, open_box((width, 0.114, 1.21), at=(x, -0.057, 0.605), window=(width - 0.118, 1.087)))
+    m.put(MILK, open_box((width - 0.118, 0.023, 1.087), "+y", at=(x, -0.1255, 0.605), window=window))
+    m.panel(thrift, (x, -0.137, 0.605), *window)
     if m.near:
         m.disc(FUND.accent, (-2.805, -0.139, 0.602), 0.355, 0.014, "+y", 32)
         for i in (-1, 1):
@@ -29,8 +40,9 @@ def fascia(m, design):
         return
     w, h, art = {WIND: (7.824, 1.282, outdoor), SEIDE: (7.738, 1.314, tailoring),
                  HAVN: (5.856, 1.769, atelier)}[design]
-    m.box(design.dark, (0, -0.064, h / 2), (w, 0.128, h))
-    m.panel(art, (0, -0.135, h / 2), w - 0.31, h - 0.214)
+    window = (w - 0.31, h - 0.214)
+    m.put(design.dark, open_box((w, 0.128, h), at=(0, -0.064, h / 2), window=window))
+    m.panel(art, (0, -0.128, h / 2), *window)
     if not m.near:
         return
     for side in (-1, 1):
@@ -77,11 +89,12 @@ def inscription(key):
 
 
 def plaque(m, artwork):
-    m.box(INK, (0, -0.021, 0.184), (1.744, 0.042, 0.368))
-    m.panel(artwork, (0, -0.045, 0.184), 1.661, 0.346)
+    window = (1.661, 0.346)
+    m.put(INK, open_box((1.744, 0.042, 0.368), at=(0, -0.021, 0.184), window=window))
+    m.panel(artwork, (0, -0.042, 0.184), *window)
     if m.near:
         for z in (0.009, 0.359):
-            m.box(BRASS, (0, -0.045, z), (1.73, 0.019, 0.018))
+            m.box(BRASS, (0, -0.04825, z), (1.73, 0.0125, 0.018))
     if m.fine:
         for x in (-0.853, 0.853):
             m.disc(BRASS, (x, -0.043, 0.184), 0.014, 0.014, "+y", 8)

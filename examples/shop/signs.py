@@ -2,6 +2,7 @@
 
 from PIL import Image, ImageDraw
 
+from examples.cladding import open_box
 from lettering import ear, emblem, gull, text, waves
 from model import BEECH, BRASS, CREAM, FOAM, GOLD, INK, NAVY, OAK, RED, SEA, WHITE, WOOD
 
@@ -19,8 +20,9 @@ def fascia(m):
         text(d, x, 104, word, 154, WHITE, "serif", 570)
     text(d, 960, 102, "&", 147, GOLD, "italic")
     m.paint("letters", image)
-    m.box(NAVY, (0, -.048, .36), (6.28, .096, .72))
-    m.print("letters", (0, -.098, .36), 6.13, .664, "body")
+    panel = 6.13, .664
+    m.add(NAVY, open_box((6.28, .096, .72), window=panel), (0, -.048, .36))
+    m.print("letters", (0, -.096, .36), *panel, "body")
     for x in (-3.122, 3.122):
         m.box(GOLD, (x, -.096, .36), (.026, .024, .715), "detail")
         for z in (.09, .63):
@@ -74,7 +76,7 @@ def chalkboard(m):
                 (-12, 0, 0 if side < 0 else 180))
         m.disc(BRASS, (side * .377, 0, 1.066), .046, .02, "fine", "x")
         m.tube(BRASS, [(side * .36, -.18, .34), (side * .36, .18, .34)], .013, "detail")
-    m.disc(BEECH, (0, 0, 1.123), .049, .749, axis="x")
+    m.disc(BEECH, (0, 0, 1.123), .049, .736, axis="x")
     m.solid("tafel", (0, 0, .564), (.75, .55, 1.13))
 
 

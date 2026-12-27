@@ -5,12 +5,13 @@ from math import atan2, cos, degrees, hypot, pi, sin
 import greenware as gw
 
 from colour import CEDAR, CHILLI, COCOA, CORAL, CREAM, GOLD, HONEY, INK, NUT, OAK, WINE
+from examples.cladding import open_box
 from prints import badge, fascia, seascape, special
 
 
 def schild(m):
-    m.box(INK, (0, 0, 0.49), (5.18, 0.159, 0.98), 0.032)
-    m.panel(fascia, (0, -0.087, 0.49), 4.93, 0.9)
+    m.put(INK, open_box((5.18, 0.16, 0.98), at=(0, 0, 0.49), window=(4.93, 0.9)))
+    m.panel(fascia, (0, -0.08, 0.49), 4.93, 0.9)
     if m.near:
         for sign in (-1, 1):
             m.box(NUT, (sign * 1.94, 0.141, 0.516), (0.141, 0.15, 0.562))
@@ -89,5 +90,5 @@ def bild(m):
     m.box(COCOA, (0, 0, 0.818), (1.335, 0.084, 1.636), 0.015)
     if m.near:
         m.box(GOLD, (0, -0.044, 0.818), (1.259, 0.023, 1.556))
-        m.box(CREAM, (0, -0.054, 0.818), (1.236, 0.023, 1.536))
+        m.put(CREAM, open_box((1.236, 0.024, 1.536), at=(0, -0.056, 0.818), window=(1.094, 1.398)))
     m.panel(seascape, (0, -0.068, 0.818), 1.094, 1.398)

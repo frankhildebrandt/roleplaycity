@@ -2,6 +2,7 @@
 
 import room_finishes as finish
 import surfaces
+from examples.cladding import open_box
 from model import BLUE, BRASS, CREAM, FOAM, GOLD, NAVY, OAK, SEA, WHITE
 
 
@@ -10,8 +11,8 @@ def partition(m, side, suffix):
     x = side * 1.48
     for y, depth in ((.585, 1.17), (3.505, 1.99)):
         m.box(CREAM, (x, y, 1.52), (.2, depth, 3.04))
-        m.box(BLUE, (side * 1.38, y, .542), (.021, depth, 1.084), "detail")
-        m.box(OAK, (side * 1.38, y, 1.094), (.04, depth, .041), "detail")
+        m.box(BLUE, (side * 1.38, y, .542), (.021, depth - .02, 1.084), "detail")
+        m.box(OAK, (side * 1.38, y, 1.094), (.032, depth - .04, .041), "detail")
     m.solid("vorn" + suffix, (side * 1.43, .623, 1.52), (.33, 1.194, 3.04))
     m.solid("hinten" + suffix, (side * 1.43, 3.48, 1.52), (.33, 2.04, 3.04))
     for y, depth, part in ((.603, 1.028, "kurz"), (3.53, 1.94, "lang")):
@@ -21,10 +22,10 @@ def partition(m, side, suffix):
         m.box(OAK if side < 0 else SEA, (side * 1.587, y, h), (.033, depth, .044), "detail")
     for y in (1.17, 2.51):
         m.box(NAVY, (x, y, 1.163), (.24, .10, 2.326))
-        m.box(OAK, (x, y, 1.165), (.245, .066, 2.33), "detail")
+        m.box(OAK, (x, y, 1.155), (.245, .066, 2.31), "detail")
         m.box(NAVY, (side * 1.338, y, 1.164), (.058, .096, 2.328))
     m.box(CREAM, (x, 1.84, 2.68), (.2, 1.34, .72))
-    m.box(BLUE, (x, 1.84, 2.36), (.245, 1.444, .10))
+    m.box(BLUE, (x, 1.84, 2.36), (.258, 1.444, .10))
     m.solid("sturz" + suffix, (x, 1.84, 2.675), (.25, 1.24, .73))
     m.box(NAVY, (1.29 * side, 2.54, 2.465), (.196, 2.956, .12), "detail")
     m.box(BRASS, (1.187 * side, 2.54, 2.467), (.022, 2.874, .036), "fine")
@@ -38,8 +39,10 @@ def window(m, side):
     z, height = (1.84, 1.24) if side < 0 else (2.16, .69)
     for sign, wall in ((-1, 4.5), (1, 4.72)):
         turn = (0, 0, 180 if sign > 0 else 0)
-        m.box(NAVY, (x, wall + sign * .02, z), (2.33, .05, height + .14))
-        m.print("glas", (x, wall + sign * .049, z), 2.16, height, "detail", turn)
+        panel = 2.16, height
+        frame = open_box((2.33, .054, height + .14), window=panel)
+        m.add(NAVY, frame, (x, wall + sign * .022, z), turn=turn)
+        m.facing("glas", NAVY, (x, wall + sign * .049, z), *panel, turn)
         for dx in (-1.09, -.36, .36, 1.09):
             m.box(CREAM, (x + dx, wall + sign * .064, z), (.065, .065, height + .066), "detail")
         for h in (z + height / 2, z - height / 2, z + height * .21):
@@ -68,17 +71,19 @@ def lining(m, side):
 
 
 def shell(m, side, suffix):
+    """Keep the inside edge of the yard exit on its jamb, clear of brick and plinth."""
     x = side * 3.16
-    m.box(CREAM, (x, 4.61, 1.52), (4.48, .22, 3.04))
-    m.print("stein", (x, 4.724, 1.52), 4.48, 3.04, "detail", (0, 0, 180))
-    m.box(CREAM, (side * 5.3, 2.25, 1.52), (.2, 4.5, 3.04))
-    m.print("stein", (side * 5.404, 2.36, 1.52), 4.72, 3.04, "detail", (0, 0, 90 * side))
+    outward = "+x" if side > 0 else "-x"
+    m.add(CREAM, open_box((4.48, .22, 3.04), "-x", "+x", "+y"), (x, 4.61, 1.52))
+    m.facing("stein", CREAM, (x, 4.72, 1.52), 4.48, 3.04, (0, 0, 180))
+    m.add(CREAM, open_box((.2, 4.5, 3.04), outward), (side * 5.3, 2.25, 1.52))
+    m.facing("stein", CREAM, (side * 5.4, 2.36, 1.52), 4.72, 3.04, (0, 0, 90 * side))
     m.solid("hof" + suffix, (x, 4.61, 1.52), (4.48, .29, 3.04))
     m.solid("wand" + suffix, (side * 5.3, 2.263, 1.52), (.245, 4.474, 3.04))
     m.solid("anschluss" + suffix, (side * 3.39, .061, 1.52), (3.62, .071, 3.04))
     m.box(NAVY, (side * 1.013, 4.61, 1.23), (.186, .355, 2.46))
-    m.box(BLUE, (x, 4.753, .171), (4.48, .081, .342), "detail")
-    m.box(BLUE, (side * 5.426, 2.35, .171), (.082, 4.7, .342), "detail")
+    m.box(BLUE, (side * 3.28, 4.753, .171), (4.348, .081, .342), "detail")
+    m.box(BLUE, (side * 5.426, 2.36, .171), (.082, 4.705, .342), "detail")
     m.disc(BLUE, (side * 5.13, 4.845, 1.55), .069, 3.056, "detail")
     for z in (.35, 1.69, 2.97):
         m.disc(BRASS, (side * 5.13, 4.845, z), .079, .062, "fine")
@@ -96,9 +101,10 @@ def annex(m):
     m.paint("kacheln", finish.tiles(16, 5, wall=True))
     m.paint("kurz", finish.tiles(4, 5, wall=True))
     m.paint("lang", finish.tiles(7, 5, wall=True))
-    m.box(CREAM, (0, 2.35, -.029), (10.8, 4.75, .07))
-    for name, x, width in (("holz", -3.39, 3.64), ("flur", 0, 2.84), ("boden", 3.39, 3.64)):
-        m.print(name, (x, 2.25, .01), width, 4.52, "detail", (-90, 0, 0))
+    m.add(CREAM, open_box((10.8, 4.73, .074), "+z"), (0, 2.355, -.027))
+    for name, x, width in (("holz", -3.44, 3.92), ("flur", 0, 2.96), ("boden", 3.44, 3.92)):
+        m.print(name, (x, 2.355, .01), width, 4.73, "detail", (-90, 0, 0))
+    m.print(CREAM, (0, 2.355, .01), 10.8, 4.73, "far", (-90, 0, 0))
     for side, suffix in ((-1, "_w"), (1, "_o")):
         m.box(BRASS, (side * 1.48, 1.84, .011), (.26, 1.26, .012), "detail")
         shell(m, side, suffix)
@@ -106,10 +112,10 @@ def annex(m):
     m.box(NAVY, (0, 4.61, 2.42), (2.29, .367, .172))
     m.box(OAK, (0, 4.61, 2.353), (2.21, .395, .048), "detail")
     m.solid("sturz_hof", (0, 4.61, 2.685), (1.84, .37, .71))
-    m.box(WHITE, (0, 2.36, 3.095), (10.8, 4.72, .11))
+    m.box(WHITE, (0, 2.36, 3.07), (10.8, 4.72, .06))
     m.solid("decke", (0, 2.3955, 3.095), (10.8, 4.649, .11))
-    m.box(NAVY, (0, 2.51, 3.143), (11.27, 5.02, .183))
-    m.box(GOLD, (0, 2.519, 3.158), (11.305, 5.038, .036), "detail")
-    m.box(SEA, (0, 2.51, 3.251), (11.298, 5.02, .061))
+    m.box(NAVY, (0, 2.51, 3.16), (11.27, 5.02, .12))
+    m.box(GOLD, (0, 2.51, 3.158), (11.305, 5.056, .036), "detail")
+    m.box(SEA, (0, 2.51, 3.251), (11.298, 5.02, .062))
     for i in range(-10, 11):
         m.box(FOAM, (i * .549, 2.505, 3.3), (.035, 5.01, .045), "fine")

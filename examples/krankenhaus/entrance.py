@@ -1,5 +1,7 @@
 """Freestanding canopy, forecourt, wayfinding and replaceable facade signs."""
 
+from math import cos, sin, tau
+
 
 def vorplatz(m):
     paving = "pflaster" if not m.lod else "paving"
@@ -47,8 +49,22 @@ def vordach(m):
         m.box("cream", (0, -1.65, 3.533), (7.02, 3.44, .054))
 
 
+def frame(m, colour, *rings, back=True):
+    """Join the back, sides and rim. Only the artwork fills the opening in front."""
+    n = len(rings[0])
+    faces = [reversed(range(n))] if back else []
+    for k in range(0, (len(rings) - 1) * n, n):
+        for i in range(n):
+            a, b = k + i, k + (i + 1) % n
+            faces.append((a, b, b + n, a + n))
+    m.part(colour, [point for ring in rings for point in ring], faces)
+
+
 def schriftzug(m):
-    m.box("petrol", (0, -.081, 0), (6.89, .162, .748))
+    def rectangle(w, h, y):
+        return [(x * w / 2, y, z * h / 2) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+    frame(m, "petrol", rectangle(6.89, .748, 0), rectangle(6.89, .748, -.167), rectangle(5.77, .67, -.167))
     if m.lod < 2:
         for s in (-1, 1):
             m.box("gold", (0, -.159, s * .36), (6.91, .044, .034))
@@ -59,10 +75,15 @@ def schriftzug(m):
 
 def emblem(m):
     n = (48, 24, 12)[m.lod]
-    m.disc("brass", (0, -.092, 0), .961, .184, n, 1)
+
+    def ring(r, y):
+        return [(r * cos(i * tau / n), y, r * sin(i * tau / n)) for i in range(n)]
+
+    edge = ring(.926 if m.lod < 2 else .874, -.184)
+    frame(m, "brass", ring(.961, 0), ring(.961, -.184), edge)
     if m.lod < 2:
-        m.disc("snow", (0, -.198, 0), .926, .061, n, 1)
-    m.dial("symbol", (0, -.233 if m.lod < 2 else -.186, 0), .874, n)
+        frame(m, "snow", edge, ring(.926, -.233), ring(.874, -.233), back=False)
+    m.dial("symbol", (0, -.233 if m.lod < 2 else -.184, 0), .874, n)
 
 
 def wegweiser(m):

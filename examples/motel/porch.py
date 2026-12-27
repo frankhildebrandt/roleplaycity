@@ -3,21 +3,29 @@
 from math import cos, sin, tau
 
 import surfaces
+from examples.cladding import open_box
 from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, GLASS, GOLD, HONEY, INK, NAVY, PEACH,
                      PETROL, RUST, SEA, SHELL, WALNUT, WHITE)
 
 
+def fascia(m, colour, y, z, depth, height):
+    """Keep the full six-metre run. Recess just the end caps behind the roof edge."""
+    m.put(colour, open_box((6, depth, height), "-x", "+x", at=(0, y, z)))
+    for side in (-1, 1):
+        m.print(colour, (2.98*side, y, z), depth, height, (0, 0, side*90))
+
+
 def gallery(m):
-    m.box(WALNUT, (0, -1.263, -.022), (6, 2.326, .06))
-    m.print(surfaces.deck, (0, -1.263, .01), 6, 2.326, (-90, 0, 0), 1)
-    m.box(OAK_EDGE, (0, -2.396, .01), (6, .077, .012), last=1)
-    m.box(SHELL, (0, -1.304, 2.81), (6, 2.39, .108), turn=(9, 0, 0))
+    m.box(WALNUT, (0, -1.263, -.021), (6, 2.326, .062), last=1, top=surfaces.deck)
+    m.box(WALNUT, (0, -1.263, -.021), (6, 2.326, .062), first=2)
+    m.box(OAK_EDGE, (0, -2.396, .013), (6, .077, .006), last=1)
+    m.box(SHELL, (0, -1.304, 2.803), (6, 2.39, .108), turn=(9, 0, 0))
     m.box(PETROL, (0, -1.304, 2.895), (6, 2.46, .072), turn=(9, 0, 0))
     m.solid("vordach", (0, -1.302, 2.793), (6, 2.45, .297))
-    m.box(CORAL, (0, -2.508, 2.595), (6, .117, .247))
+    fascia(m, CORAL, -2.508, 2.589, .117, .234)
     m.box(SHELL, (0, -2.534, 2.478), (6, .137, .055), last=1)
-    m.box(NAVY, (0, -2.528, 2.738), (6, .162, .064))
-    m.box(WHITE, (0, -2.197, 2.515), (6, .184, .21))
+    fascia(m, NAVY, -2.528, 2.738, .162, .064)
+    m.box(WHITE, (0, -2.197, 2.515), (5.84, .184, .21))
     for i in range(10):
         x = i*.6-2.7
         m.box(HONEY, (x, -1.25, 2.714), (.087, 2.234, .116), last=1, turn=(9, 0, 0))
@@ -67,8 +75,7 @@ def door(m):
 
 
 def mat(m):
-    m.box(CEDAR, (0, 0, .008), (1.09, .526, .016), .004)
-    m.print(surfaces.welcome, (0, 0, .017), 1.068, .506, (-90, 0, 0))
+    m.box(CEDAR, (0, 0, .0085), (1.09, .526, .017), .004, top=surfaces.welcome)
     for x in (-.533, .533):
         m.box(WALNUT, (x, 0, .017), (.018, .519, .005), last=1)
 

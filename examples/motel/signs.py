@@ -6,6 +6,7 @@ import greenware as gw
 from greenware.geom import profile_circle
 
 import art
+from examples.cladding import open_box
 from palette import BRASS, BULB, CORAL, GOLD, INK, NAVY, PETROL, RUST, SHELL
 
 
@@ -17,7 +18,8 @@ def badge(m, x, y, z, radius, side=-1):
 
 def emblem(m):
     m.disk(NAVY, (0, 0, 0), .685, .105, "y", 36)
-    m.disk(BRASS, (0, -.048, 0), .65, .056, "y", 36, 1)
+    m.lathe(BRASS, (0, -.088, 0), [(.65, 0), (.65, .056), (.616, .056), (.616, 0)],
+            36, 1, axis="+y")
     badge(m, 0, -.078, 0, .62)
     for x in (-1, 1):
         for i, length in enumerate((.92, .74, .49)):
@@ -39,20 +41,20 @@ def road_sign(m):
     m.box(INK, (0, 0, 3.88), (3.65, .389, 1.215), .08)
     m.solid("kasten", (0, 0, 3.88), (3.87, .38, 1.45))
     m.box(SHELL, (0, 0, 4.93), (3.35, .24, .8), .09)
-    m.box(PETROL, (0, 0, 4.93), (3.255, .26, .71), .067)
+    m.box(PETROL, (0, 0, 4.93), (3.255, .32, .71), .067)
     m.disk(INK, (0, 0, 5.94), .91, .195, "y", 40)
     m.disk(BRASS, (0, 0, 5.94), .868, .21, "y", 40, 1)
     m.solid("krone", (0, 0, 5.65), (1.7, .23, 2.24))
     arrow = [(-1.47, -.296), (1.14, -.296), (1.14, -.5),
              (1.93, 0), (1.14, .5), (1.14, .296), (-1.47, .296)]
-    for color, scale, depth in ((GOLD, 1, .209), (CORAL, .924, .24)):
+    for color, scale, depth in ((GOLD, 1, .15), (CORAL, .924, .21)):
         points = [(x*scale, z*scale) for x, z in arrow]
         m.put(color, gw.loft([points], depth, axis="-y", at=(0, depth/2, 2.675)))
     m.solid("pfeil", (.23, 0, 2.675), (3.4, .24, .59))
     for side in (-1, 1):
         turn = (0, 0, 0 if side == -1 else 180)
         m.print(art.neon, (0, .215*side, 3.88), 3.46, 1.025, turn)
-        m.print(art.wordmark, (0, .15*side, 4.93), 3.03, .585, turn)
+        m.print(art.wordmark, (0, .195*side, 4.93), 3.03, .585, turn)
         m.print(art.vacancy, (-.147, .14*side, 2.675), 2.21, .414, turn)
         badge(m, 0, .125*side, 5.94, .812, side)
         for x in (-1, 1):
@@ -66,7 +68,7 @@ def road_sign(m):
 def entrance(m):
     m.box(CORAL, (0, 0, 0), (2.99, .138, .572), .052)
     m.box(GOLD, (0, -.059, 0), (2.915, .088, .51), .028, 1)
-    m.box(NAVY, (0, -.094, 0), (2.86, .054, .469), last=1)
+    m.put(NAVY, open_box((2.86, .058, .469), at=(0, -.094, 0), window=(2.8, .452)), last=1)
     m.print(art.reception, (0, -.123, 0), 2.8, .452)
     for x in (-1.18, 1.18):
         m.box(INK, (x, .075, .196), (.062, .128, .325), last=1)
@@ -83,7 +85,7 @@ def room_number(m, index):
 
 def coast_print(m):
     m.box(INK, (0, 0, 0), (1.016, .065, 1.27), .01)
-    m.box(SHELL, (0, -.034, 0), (.956, .01, 1.215))
+    m.put(SHELL, open_box((.956, .014, 1.215), at=(0, -.034, 0), window=(.824, 1.06)))
     m.print(art.poster, (0, -.041, 0), .824, 1.06)
     for s in (-1, 1):
         m.box(BRASS, (s*.475, -.04, 0), (.016, .015, 1.22), last=1)

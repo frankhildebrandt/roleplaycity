@@ -49,7 +49,7 @@ def pocket(m, x, side):
     m.solid(f"tasche_{x}", (x, .5, 1.61), (1.26, .44, 3.22))
     for y in (.301, .699):
         m.box(TEAL, (x, y, 1.61), (1.26, .042, 3.22))
-    m.box(DEEP, (x, .5, 2.99), (1.26, .362, .46))
+    m.box(DEEP, (x, .5, 2.99), (1.26, .356, .46))
     m.box(DEEP, (2.44*side, .5, 1.389), (.032, .37, 2.778))
     if m.near:
         m.trim(DEEP, (x, .274, 1.786), .834, 1.943, .058, .026)
@@ -67,9 +67,12 @@ def pier(m, sign, inner):
         m.wall(f"pfeiler_{x}", TEAL, (x, .5, 1.61), (width, .69, 3.22))
     if not m.near:
         return
-    for z, h, finish in ((.124, .248, INK), (.449, .403, DEEP), (.652, .047, BRASS),
-                         (2.976, .158, DEEP), (3.097, .099, CREAM), (3.161, .034, BRASS)):
-        m.box(finish, (x, front-.019, z), (width, .121, h))
+    if inner:
+        width -= .092
+        x += sign*.046
+    for low, high, finish in ((0, .248, INK), (.248, .6285, DEEP), (.6285, .6755, BRASS),
+                              (2.897, 3.055, DEEP), (3.055, 3.144, CREAM), (3.144, 3.178, BRASS)):
+        m.box(finish, (x, front-.03975, (low+high)/2), (width, .0795, high-low))
     if m.fine:
         for s in (-1, 1):
             m.box(TIDE, (x+s*(width/2-.061), front-.051, 1.779), (.086, .091, 2.262))
@@ -77,6 +80,19 @@ def pier(m, sign, inner):
         if not inner:
             for i in range(-2, 3):
                 m.box(DEEP, (x+i*.075, front-.003, 1.784), (.039, .035, 2.229))
+
+
+def parapet(m):
+    """Stack the cap and mouldings on the parapet without hidden faces behind the bands."""
+    m.solid("attika", (0, .398, 3.82), (13.88, .488, 1.2))
+    low, high, trim = (3.261, 4.2075, 4.3225) if m.near else (3.22, 4.202, 4.202)
+    m.box(DEEP, (0, .398, (low+high)/2), (13.88, .488, high-low))
+    m.box(TEAL, (0, .339, (trim+4.4015)/2), (13.964, .56, 4.4015-trim))
+    m.box(CREAM, (0, .318, 4.458), (14, .564, .113))
+    if m.near:
+        m.box(BRASS, (0, .349, 3.229), (13.931, .531, .064))
+        m.box(INK, (0, .324, 4.247), (13.98, .566, .079))
+        m.box(GOLD, (0, .312, 4.3045), (13.929, .54, .036))
 
 
 def frontage(m):
@@ -89,14 +105,9 @@ def frontage(m):
             m.box(BRASS, (1.246*side, .18, 1.342), (.035, .018, 2.664))
             m.box(WALNUT, (1.246*side, .725, 1.342), (.091, .043, 2.666))
     m.wall("eingang", DEEP, (0, .35, 2.953), (2.4, .66, .546))
-    m.wall("attika", DEEP, (0, .398, 3.82), (13.88, .488, 1.2))
-    m.box(TEAL, (0, .339, 4.328), (13.964, .56, .252))
-    m.box(CREAM, (0, .318, 4.458), (14, .564, .113))
+    parapet(m)
     if not m.near:
         return
-    m.box(BRASS, (0, .349, 3.229), (13.931, .531, .064))
-    m.box(INK, (0, .324, 4.247), (13.98, .566, .079))
-    m.box(GOLD, (0, .312, 4.303), (13.929, .54, .039))
     for sign in (-1, 1):
         for i in range(3):
             m.box(BRASS if i == 1 else TIDE, (sign*(5.361-i*.093), .123, 3.69+i*.109),

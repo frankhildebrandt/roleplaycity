@@ -2,6 +2,7 @@
 
 from PIL import Image, ImageDraw
 
+from examples.cladding import open_box
 from finishes import BRASS, FUND, HAVN, MILK, SEIDE, WIND
 
 
@@ -68,10 +69,11 @@ def gallery():
 def frame(m, design):
     """Stay within the 30 mm reveal between the plaster and the cross aisle."""
     painting = {FUND: patchwork, WIND: ridge, SEIDE: silk, HAVN: gallery}[design]
-    m.box(design.dark, (0, -0.009, 0.435), (1.335, 0.018, 0.87))
-    m.panel(painting, (0, -0.025, 0.435), 1.2, 0.75)
+    art, mat = (1.2, 0.75), (1.284, 0.822)
+    m.put(design.dark, open_box((1.335, 0.018, 0.87), at=(0, -0.009, 0.435), window=mat if m.near else art))
     if m.near:
-        m.box(MILK, (0, -0.018, 0.435), (1.284, 0.007, 0.822))
+        m.put(MILK, open_box((mat[0], 0.007, mat[1]), "+y", at=(0, -0.0215, 0.435), window=art))
+    m.panel(painting, (0, -0.025 if m.near else -0.018, 0.435), *art)
     if m.fine:
         for z in (0.012, 0.858):
-            m.box(design.accent, (0, -0.019, z), (1.335, 0.01, 0.024))
+            m.box(design.accent, (0, -0.021, z), (1.335, 0.006, 0.024))

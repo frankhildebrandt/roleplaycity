@@ -73,6 +73,11 @@ class Model:
                        uv0=[((1 + x) / 2, (1 - z) / 2) for x, z in points])
         self.add(name, face, at, group, turn)
 
+    def facing(self, name, colour, at, width, height, turn=None):
+        """Close a box face with either its print or the distant solid finish."""
+        self.print(name, at, width, height, "detail", turn)
+        self.print(colour, at, width, height, "far", turn)
+
     def solid(self, name, at, size):
         self.asset.collider(gw.box(*size), name=name, at=at)
 

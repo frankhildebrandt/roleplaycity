@@ -1,9 +1,22 @@
 """Centred Greenware shapes. +Z up, -Y towards the guest, dimensions in metres."""
 
+from dataclasses import replace
 from math import cos, sin, tau
 
 import greenware as gw
+import numpy as np
 from greenware.geom import profile_circle, rounded_path
+
+from examples.cladding import open_box
+
+
+def take_face(part, axis, sign):
+    """Detach the triangles of an axis-aligned cap, leaving the bevel in place."""
+    coord = sign * part.positions[:, axis]
+    mask = (coord[part.indices] == coord.max()).all(axis=1)
+    indices = part.indices[mask]
+    part.indices = part.indices[~mask]
+    return indices
 
 
 class Model:
@@ -27,12 +40,35 @@ class Model:
             shape = gw.bevel(gw.box(*size), bevel, segments=1, at=at, turn=turn)
         else:
             shape = gw.box(*size, at=at, turn=turn)
-        self.put(colour, shape)
+        return self.put(colour, shape)
 
     def disc(self, colour, at, radius, length, axis="+z", sides=20):
         base = list(at)
         base["xyz".index(axis[1])] -= length / 2
-        self.put(colour, gw.cylinder(radius, length, at=base, axis=axis, sides=self.sides(sides)))
+        return self.put(colour, gw.cylinder(radius, length, at=base, axis=axis, sides=self.sides(sides)))
+
+    def top(self, part, image):
+        """Texture the existing cap, including round tops, without covering the bevel."""
+        indices = take_face(part, 2, 1)
+        xy = part.positions[:, :2]
+        edge = xy[indices].reshape(-1, 2)
+        uv = (xy - edge.min(axis=0)) / np.ptp(edge, axis=0)
+        uv[:, 1] = 1 - uv[:, 1]
+        self.parts.append((image, replace(part, indices=indices, uv0=uv)))
+
+    def framed(self, colour, at, size, image, window, bevel=0, *, both=False, tiles=(1, 1)):
+        """Fit a print and a narrow border into the flat face of a bevelled board."""
+        board = self.box(colour, at, size, bevel)
+        x, y, z = at
+        depth = size[1]
+        for side in (-1, 1) if both else (-1,):
+            face = take_face(board, 1, side)
+            width, _, height = np.ptp(board.positions[face].reshape(-1, 3), axis=0)
+            turn = (0, 0, 180 if side > 0 else 0)
+            rim = open_box((width, depth, height), "+y", "+x", "-x", "+z", "-z",
+                           at=at, turn=turn, window=window)
+            self.put(colour, rim)
+            self.panel(image, (x, y + side * depth / 2, z), *window, turn, tiles)
 
     def lathe(self, colour, at, profile, sides=24, turn=None):
         return self.put(colour, gw.revolve(profile, sides=self.sides(sides), crease_deg=38, at=at, turn=turn))

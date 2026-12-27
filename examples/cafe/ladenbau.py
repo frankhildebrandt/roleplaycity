@@ -6,19 +6,24 @@ from oberflaechen import mosaic, tiles, timber
 
 
 def floor(k):
+    """Set the mosaic between the planks with a recessed subfloor under the joints."""
     k.texture("holz", timber(light=True))
     k.texture("fliesen", mosaic())
-    k.block("nuss", (0, 5.5, -0.029), (12.78, 11.25, 0.07))
+    k.block("nuss", (0, 5.5, -0.039), (12.78, 11.25, 0.05))
     for j in range(32):
         y = 0.02 + (j + 0.5) * 0.34
-        k.print("holz", (0, y, 0.008), 12.35, 0.337, turn=(-90, 0, 180 * (j % 2)), tiles=(3, 1))
+        turn = (-90, 0, 180 * (j % 2))
+        if j >= 21:
+            k.print("holz", (0, y, 0.008), 12.35, 0.337, turn=turn, tiles=(3, 1))
         for sign in (-1, 1):
+            if j < 21:
+                k.print("holz", (sign * 3.7875, y, 0.008), 4.775, 0.337, turn=turn)
             x = sign * (2.45 + (j * 17 % 11) * 0.29)
-            k.block("nuss", (x, y, 0.009), (0.004, 0.34, 0.002), group="fine")
-    k.print("fliesen", (0, 3.54, 0.011), 2.8, 7.08, turn=(-90, 0, 0), tiles=(3, 8))
+            k.block("nuss", (x, y, 0.009), (0.004, 0.337, 0.006), group="fine")
+    k.print("fliesen", (0, 3.58, 0.008), 2.8, 7.16, turn=(-90, 0, 0), tiles=(3, 8))
     for side in (-1, 1):
         for x, w, colour in ((1.42, 0.05, "nuss"), (1.46, 0.018, "messing"), (1.52, 0.083, "tanne")):
-            k.block(colour, (side * x, 3.54, 0.011), (w, 7.08, 0.005), group="near")
+            k.block(colour, (side * x, 3.58, 0.01), (w, 7.16, 0.012), group="near")
 
 
 def walls(k):
@@ -26,13 +31,13 @@ def walls(k):
     k.block("putz", (0, 11, 2), (12.8, 0.28, 4))
     k.solid("rueckwand", (0, 11, 2), (12.8, 0.28, 4))
     k.print("keramik", (1.1, 10.856, 1.99), 9, 3.8, tiles=(9, 4))
-    k.block("kalk", (0, 5.48, 4.005), (12.8, 11.31, 0.11))
+    k.block("kalk", (0, 5.575, 4.005), (12.32, 10.57, 0.11))
     k.solid("decke", (0, 5.48, 4.005), (12.8, 11.31, 0.11))
     for y in (0.22, 2.85, 6.85, 10.65):
         k.block("nuss", (0, y, 3.85), (12.45, 0.21, 0.206))
         k.block("kirsche", (0, y, 3.75), (12.45, 0.17, 0.052), group="near")
     for sign, side in ((-1, "west"), (1, "ost")):
-        k.block("putz", (sign * 6.28, 5.5, 2), (0.24, 11, 4))
+        k.block("putz", (sign * 6.28, 5.43, 2.03), (0.24, 10.86, 4.06))
         k.solid(side, (sign * 6.28, 5.5, 2), (0.24, 11, 4))
         k.block("tanne", (sign * 6.13, 5.5, 0.581), (0.071, 10.82, 1.162))
         for i in range(12):

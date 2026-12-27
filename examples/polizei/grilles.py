@@ -14,7 +14,7 @@ def bars(m, span, top, bottom, count):
     for z in (1.061, 1.969):
         m.box("navy", (0, 0, z), (span, .067, .055))
     if not m.lod:
-        m.box("steel", (0, 0, bottom+.012), (span, .082, .029))
+        m.box("steel", (0, 0, bottom+.0145), (span, .082, .029))
 
 
 def zellenfront(m):
@@ -22,7 +22,8 @@ def zellenfront(m):
     for name, x, w in (("post", -1.47, .22), ("fixed", .77, 1.62)):
         m.solid(name, (x, 0, 1.16), (w, .166, 2.32))
     m.solid("lintel", (0, 0, 2.718), (3.16, .168, .796))
-    m.box("lime", (0, 0, 2.751), (3.16, .154, .738))
+    top = 2.9695 if m.lod < 2 else 3.12
+    m.box("lime", (0, 0, (top+2.4)/2), (3.16, .154, top-2.4))
     m.box("navy", (0, 0, 2.36), (3.16, .25, .08))
     m.box("blue", (-1.47, 0, 1.16), (.22, .165, 2.32))
     m.box("navy", (.77, 0, .341), (1.51, .13, .682))
@@ -51,7 +52,7 @@ def zellentuer(m):
     m.box("navy", (0, 0, 2.257), (1.309, .091, .105))
     for x in (-.601, .601):
         m.box("blue", (x, 0, 1.161), (.105, .092, 2.277))
-    bars(m, 1.11, 2.21, .456, 8)
+    bars(m, 1.11, 2.21, .46, 8)
     if m.lod == 2:
         return
     m.box("navy", (-.509, 0, 1.035), (.286, .105, .388), .022)

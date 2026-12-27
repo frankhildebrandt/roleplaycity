@@ -1,9 +1,9 @@
 return {
-    bounds = {x = 0, y = 2.695000082, z = -8.999999994, w = 20, h = 5.658000171, d = 18.00000001},
+    bounds = {x = 0, y = 2.695000082, z = -9, w = 20, h = 5.658000171, d = 18},
     levels = {
-        {triangles = 6286, batches = 4},
-        {triangles = 4070, batches = 4},
-        {triangles = 1004, batches = 3},
+        {triangles = 6262, batches = 4},
+        {triangles = 4214, batches = 4},
+        {triangles = 970, batches = 3},
     },
     colliders = {
         {x = 0, y = 2, z = -17.86999989, w = 19.97999954, h = 4, d = 0.2399997711, yaw = 0},

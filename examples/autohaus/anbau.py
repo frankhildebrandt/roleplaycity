@@ -5,6 +5,7 @@ from random import Random
 
 from PIL import Image, ImageDraw
 
+from examples.cladding import open_box
 from oberflaechen import brick
 
 
@@ -39,20 +40,23 @@ def tiles():
     return image
 
 
-def wall(m, name, centre, size, colour="cream"):
-    m.box(colour, centre, size)
+def wall(m, name, centre, size, colour="cream", facing=None):
+    if facing and m.lod < 2:
+        m.add(colour, open_box(size, facing), centre)
+    else:
+        m.box(colour, centre, size)
     m.solid(name, centre, size)
 
 
 def elevations(m):
     for s in (-1, 1):
-        wall(m, f"seite_{s}", (s*6.68, 2.38, 1.64), (.24, 4.438, 3.28))
+        wall(m, f"seite_{s}", (s*6.68, 2.38, 1.64), (.24, 4.438, 3.28), facing="+x" if s > 0 else "-x")
     wall(m, "trennung", (1.7, 2.38, 1.64), (.2, 4.438, 3.28))
     for name, x, z, w, h in (("links", -6.22, 1.64, 1.16, 3.28), ("rechts", 3.22, 1.64, 7.16, 3.28),
                              ("bank", -3, .46, 5.28, .92), ("sturz", -3, 3.06, 5.28, .44)):
-        wall(m, name, (x, 4.72, z), (w, .24, h))
+        wall(m, name, (x, 4.72, z), (w, .24, h), facing="+y")
         if m.lod < 2:
-            m.panel("ziegel", (x, 4.846, z), w, h, (0, 0, 180), repeat=(w/1.5, h/1.44))
+            m.panel("ziegel", (x, 4.84, z), w, h, (0, 0, 180), repeat=(w/1.5, h/1.44))
     wall(m, "dach", (0, 2.61, 3.394), (14.18, 4.898, .228), "white")
     m.box("petrol", (0, 2.625, 3.522), (14.27, 4.93, .116))
     if m.lod == 2:
@@ -61,9 +65,9 @@ def elevations(m):
     m.box("gold", (0, 2.61, 3.427), (14.21, 4.92, .048))
     m.box("navy", (0, 4.84, .147), (13.61, .095, .294))
     for s in (-1, 1):
-        m.panel("ziegel", (s*6.81, 2.38, 1.64), 4.44, 3.28, (0, 0, 90*s), repeat=(3, 2.28))
+        m.panel("ziegel", (s*6.8, 2.38, 1.64), 4.438, 3.28, (0, 0, 90*s), repeat=(3, 2.28))
         m.box("navy", (s*6.8, 2.38, .147), (.077, 4.45, .294))
-        m.box("cream", (s*6.73, 4.773, 1.645), (.21, .22, 3.29))
+        m.box("cream", (s*6.73, 4.773, 1.792), (.21, .22, 2.996))
         m.box("ash", (s*6.538, 2.38, 3.19), (.1, 4.44, .18))
     m.box("ash", (0, 4.57, 3.19), (13.13, .1, .18))
 
@@ -92,8 +96,8 @@ def windows(m):
 
 def finish(m):
     m.images.update(parkett=parquet(), fliesen=tiles())
-    m.panel("parkett", (-2.48, 2.38, .012), 8.16, 4.442, (-90, 0, 0), repeat=(3, 1.75))
-    m.panel("fliesen", (4.18, 2.38, .012), 4.76, 4.442, (-90, 0, 0), repeat=(4, 4))
+    m.panel("parkett", (-2.5, 2.44, .012), 8.4, 4.56, (-90, 0, 0), repeat=(3, 1.75))
+    m.panel("fliesen", (4.2, 2.44, .012), 5, 4.56, (-90, 0, 0), repeat=(4, 4))
     m.panel("fliesen", (4.18, 4.591, .678), 4.76, 1.346, repeat=(4, 1))
     for x, angle in ((1.81, 90), (6.55, -90)):
         m.panel("fliesen", (x, 2.38, .678), 4.441, 1.346, (0, 0, angle), repeat=(4, 1))
@@ -111,7 +115,12 @@ def finish(m):
 
 
 def anbau(m):
-    m.box("sand", (0, 2.499, -.054), (13.598, 4.682, .12))
+    floor = (0, 2.44, -.051)
+    size = (13.4, 4.56, .126)
+    if m.lod < 2:
+        m.add("sand", open_box(size, "+z"), floor)
+    else:
+        m.box("sand", floor, size)
     elevations(m)
     windows(m)
     if m.lod < 2:

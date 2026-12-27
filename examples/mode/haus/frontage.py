@@ -4,6 +4,7 @@ from math import cos, pi, sin
 
 import greenware as gw
 
+from examples.cladding import open_box
 from finishes import BRASS, CLADDING, FUND, HAVN, LIGHT, MILK, OAK, PINE, SEIDE, WIND
 
 
@@ -11,7 +12,7 @@ def arch(m, x):
     """A low elliptical fanlight set into a limestone spandrel."""
     steps = (32, 16, 8)[m.lod]
     curve = [(3.625 * cos(pi * i / steps), 2.31 + 0.63 * sin(pi * i / steps)) for i in range(steps + 1)]
-    cap = curve[::-1] + [(3.625, 3.03), (-3.625, 3.03)]
+    cap = curve[::-1] + [(3.625, 3.026), (-3.625, 3.026)]
     m.put(SEIDE.trim, gw.loft([cap], 0.235, axis="-y", at=(x, 0.422, 0)))
     for finish, y, depth, h in ((SEIDE.dark, 0.426, 0.262, 0.118), (SEIDE.accent, 0.167, 0.034, 0.042)):
         band = curve + [(u, z - h) for u, z in reversed(curve)]
@@ -71,7 +72,7 @@ def window(m, design, side):
         return
     m.box(design.trim, (x, 0.316, 0.221), (7.25, 0.326, 0.055))
     m.box(design.accent, (x, 0.169, 0.162), (7.245, 0.022, 0.034))
-    m.box(design.dark, (x, 1.56, 3.019), (7.25, 0.097, 0.129))
+    m.box(design.dark, (x, 1.56, 2.98725), (7.25, 0.097, 0.0655))
     m.box(LIGHT, (x, 1.505, 3), (6.97, 0.036, 0.051))
     for sign in (-1, 1):
         m.box(design.dark, (x + sign * 3.58, 0.308, 1.626), (0.09, 0.221, 2.753))
@@ -86,7 +87,7 @@ def window(m, design, side):
 def pier(m, design, side, outer):
     x = side * (9.606 if outer else 1.75)
     width = 0.712 if outer else 0.5
-    m.box(design.body, (x, 0.348, 1.512), (width, 0.264, 3.024))
+    m.box(design.body, (9.5 * side if outer else x, 0.348, 1.512), (0.5, 0.264, 3.024))
     m.solid(f"pier_{side}_{outer}", (x, 0.327, 1.512), (width, 0.306, 3.024))
     if not m.near:
         return
@@ -94,10 +95,11 @@ def pier(m, design, side, outer):
         m.disc(design.trim, (x, 0.338, 1.413), 0.16, 1.98, sides=18)
         for z, h in ((0.428, 0.077), (2.43, 0.116), (2.597, 0.046)):
             m.box(design.accent, (x, 0.272, z), (width - 0.028, 0.344, h))
+    elif design == WIND:
+        m.put(design.trim, open_box((width - 0.15, 0.04, 2.462), "-y", at=(x, 0.204, 1.518)))
+        m.panel(CLADDING[design], (x, 0.184, 1.518), width - 0.15, 2.462, tiles=(0.24, 1))
     else:
         m.box(design.trim, (x, 0.204, 1.518), (width - 0.15, 0.04, 2.462))
-        if design == WIND:
-            m.panel(CLADDING[design], (x, 0.18, 1.518), width - 0.154, 2.46, tiles=(0.24, 1))
     for z, h in ((0.164, 0.324), (2.913, 0.223)):
         m.box(design.dark, (x, 0.293, z), (width - 0.008, 0.37, h))
         m.box(design.accent, (x, 0.099, z + 0.018), (width - 0.019, 0.023, 0.056))
@@ -108,19 +110,25 @@ def pier(m, design, side, outer):
 
 
 def frontage(m, design):
-    m.box(design.dark, (0, 0.318, 2.926), (3, 0.33, 0.2))
+    if m.near:
+        m.box(MILK, (0, 0.2575, 2.838), (3, 0.451, 0.024))
+        m.box(design.dark, (0, 0.318, 2.938), (3, 0.33, 0.176))
+    else:
+        m.box(design.dark, (0, 0.318, 2.926), (3, 0.33, 0.2))
     m.solid("entrance", (0, 0.235, 2.926), (3, 0.47, 0.2))
-    m.box(design.body, (0, 0.324, 3.513), (19.98, 0.307, 0.974))
+    m.put(design.body, open_box((19.5, 0.307, 0.974), "-y", "+x", "-x", at=(0, 0.324, 3.513)))
+    lower = 3.097 if m.near else 3.026
+    z, h = (lower + 3.976) / 2, 3.976 - lower
+    m.panel(design.body, (0, 0.1705, z), 7.45, h)
     m.solid("fascia", (0, 0.24, 3.513), (19.98, 0.48, 0.974))
     for side in (-1, 1):
         pier(m, design, side, False)
         pier(m, design, side, True)
         window(m, design, side)
-        m.panel(CLADDING[design], (side * 6.85, 0.164, 3.517), 6.25, 0.947, tiles=(3, 0.42))
+        m.panel(CLADDING[design], (side * 6.71725, 0.1705, z), 5.9845, h, tiles=(3, 0.42))
         if m.near:
-            m.box(design.trim, (side * 1.555, 0.445, 1.413), (0.11, 0.093, 2.826))
+            m.box(design.trim, (side * 1.555, 0.48575, 1.413), (0.11, 0.0115, 2.826))
     if m.near:
         m.box(design.dark, (0, 0.102, 3.048), (19.988, 0.167, 0.098))
         m.box(design.accent, (0, 0.016, 3.047), (19.989, 0.029, 0.046))
-        m.box(design.accent, (0, 0.12, 2.873), (3, 0.084, 0.094))
-        m.box(MILK, (0, 0.23, 2.838), (2.82, 0.396, 0.024))
+        m.box(design.accent, (0, 0.1155, 2.885), (3, 0.075, 0.07))
