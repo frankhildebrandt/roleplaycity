@@ -1,0 +1,39 @@
+[Unit]
+Description=Lindenholm game simulation
+After=network.target
+ConditionPathExists=/srv/roleplaycity/current/server/roleplaycity-server
+
+[Service]
+Type=exec
+User=rpcity-play
+Group=rpcity-world
+UMask=0027
+WorkingDirectory=/srv/roleplaycity/current/world
+RuntimeDirectory=roleplaycity-game
+RuntimeDirectoryMode=0750
+Environment=RPC_ADMISSIONS=/run/roleplaycity-sessions
+Environment=RPC_READY_FILE=/run/roleplaycity-game/ready
+ExecStart=/srv/roleplaycity/current/server/roleplaycity-server --host 127.0.0.1 --port 27180
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=1G
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+LimitCORE=0
+TasksMax=128
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

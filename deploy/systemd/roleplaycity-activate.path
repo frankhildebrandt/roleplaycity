@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for a verified RoleplayCity release
+
+[Path]
+PathChanged=/srv/roleplaycity/activate
+
+[Install]
+WantedBy=multi-user.target

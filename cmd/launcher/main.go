@@ -1,0 +1,87 @@
+// Command launcher coordinates the native window, verified releases and game sessions.
+package main
+
+import (
+	"context"
+	"crypto/ed25519"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+
+	"github.com/frankhildebrandt/roleplaycity/internal/access"
+	"github.com/frankhildebrandt/roleplaycity/internal/update"
+)
+
+// The release build pins the verification key. Forks can supply their own HTTPS origin.
+var (
+	baseURL   = "https://roleplaycity.hildebrandt.io"
+	publicKey string
+	errConfig = errors.New("invalid launcher configuration")
+)
+
+func main() {
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	err := start(ctx, os.Args[1:])
+	cancel()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Das Launcher-Fenster konnte nicht geöffnet werden. Bitte entpacke das vollständige Paket.")
+		os.Exit(1)
+	}
+}
+
+func start(ctx context.Context, args []string) error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if len(args) == 2 && args[0] == "--preview" {
+		prefix, err := filepath.Abs(args[1])
+		if err != nil {
+			return err
+		}
+		cmd := window(ctx, exe)
+		cmd.Args = append(cmd.Args, "--preview", prefix)
+		return cmd.Run()
+	}
+	if len(args) != 0 {
+		return errConfig
+	}
+	app := controller{
+		login: func(ctx context.Context) (access.Session, error) {
+			return access.Login(ctx, baseURL, func(link string) error { return openBrowser(ctx, link) })
+		},
+		install: update.Install,
+		play:    play,
+	}
+	return serve(ctx, window(ctx, exe), app.run)
+}
+
+func settings(origin, key string) (update.Options, error) {
+	u, err := url.Parse(origin)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || origin != "https://"+u.Host {
+		return update.Options{}, errConfig
+	}
+	decoded, err := hex.DecodeString(key)
+	if err != nil || key != strings.ToLower(key) || len(decoded) != ed25519.PublicKeySize || strings.Trim(key, "0") == "" {
+		return update.Options{}, errConfig
+	}
+	root := os.UserConfigDir
+	if runtime.GOOS == "windows" {
+		root = os.UserCacheDir
+	}
+	dir, err := root()
+	if err != nil || !filepath.IsAbs(dir) {
+		return update.Options{}, update.ErrCache
+	}
+	return update.Options{
+		BaseURL: origin, PublicKey: decoded, Platform: runtime.GOOS + "-" + runtime.GOARCH,
+		CacheDir: filepath.Join(dir, "RoleplayCity", "Game"),
+	}, nil
+}

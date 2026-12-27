@@ -1,0 +1,6 @@
+[Unit]
+Description=Switch to the verified Lindenholm release
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart roleplaycity-game.service roleplaycity-gate.service

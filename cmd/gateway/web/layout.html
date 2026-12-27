@@ -1,0 +1,18 @@
+{{define "start"}}<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoleplayCity · Lindenholm</title>
+<meta name="description" content="Eine Insel für gemeinsame Geschichten. Spiele RoleplayCity auf macOS oder Windows und triff andere Menschen am Lindenkai.">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/" class="brand"><img src="/icon.png" alt="" width="43" height="43"> RoleplayCity</a>
+<nav><a href="https://discord.com/channels/1586801568580243590/1586809082642440293">Community</a><a href="https://github.com/frankhildebrandt/roleplaycity">GitHub ↗</a></nav></header>
+{{end}}
+{{define "end"}}
+<footer><span>Lindenholm · <a href="https://github.com/frankhildebrandt/roleplaycity/tree/{{.Revision}}">Build {{slice .Revision 0 7}}</a></span>
+<nav><a href="/terms">Spielregeln</a><a href="/privacy">Datenschutz &amp; Kontakt</a><a href="/license.txt">GPLv3</a></nav></footer>
+</body></html>{{end}}

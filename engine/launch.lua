@@ -1,5 +1,14 @@
 local Server = require("engine.server")
 
+-- Only a supervised game server publishes readiness after its socket is bound.
+local function reportReady(game)
+    local path = os.getenv("RPC_READY_FILE")
+    if not path then return end
+    local file = assert(io.open(path, "wb"))
+    assert(file:write(game.id))
+    assert(file:close())
+end
+
 local function startClient(config, mode, slot, name)
     local windowSlot = config.lan and mode == "client" and 0 or slot
     return process.start({
@@ -22,7 +31,10 @@ return function(game, config, mode)
     local server = Server.new(game, config)
     print(("RoleplayCity | %s | %s:%d | 60 Hz"):format(game.title, config.host, server.host:port()))
     io.flush()
-    if mode == "server" then return server:serve() end
+    if mode == "server" then
+        reportReady(game)
+        return server:serve()
+    end
 
     local clientMode = mode == "check" and "pair" or "client"
     local clients = {startClient(config, clientMode, 1, config.name)}

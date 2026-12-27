@@ -1,0 +1,78 @@
+package access
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// This optional test uses the same native ENet and Opus bindings as a real client.
+// Set RPC_TEST_SERVER to an absolute path to the dedicated macOS or Linux binary.
+func TestNative(t *testing.T) {
+	binary := os.Getenv("RPC_TEST_SERVER")
+	if binary == "" {
+		t.Skip("set RPC_TEST_SERVER for native round-trip")
+	}
+	root, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := newIsland(t, time.Minute)
+	a, b := x.player(42), x.player(43)
+	gamePort := x.game.LocalAddr().(*net.UDPAddr).Port
+	x.game.Close()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 18*time.Second)
+	defer cancel()
+	server := exec.CommandContext(ctx, binary, "--port", strconv.Itoa(gamePort))
+	server.Dir = root
+	server.Env = append(os.Environ(), "RPC_ADMISSIONS="+x.gate.admissions)
+	server.Stderr = os.Stderr
+	output, err := server.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = server.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { cancel(); server.Wait() }()
+	log := bufio.NewScanner(output)
+	if !log.Scan() || !strings.Contains(log.Text(), fmt.Sprintf("127.0.0.1:%d", gamePort)) {
+		t.Fatalf("dedicated server startup: %s", log.Text())
+	}
+
+	dir := t.TempDir()
+	if err = os.CopyFS(dir, os.DirFS("testdata")); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Symlink(filepath.Join(root, "assets"), filepath.Join(dir, "assets")); err != nil {
+		t.Fatal(err)
+	}
+	clients := filepath.Join(dir, "headless-clients")
+	if err = os.Symlink(binary, clients); err != nil {
+		t.Fatal(err)
+	}
+	err = a.play(ctx, x.edge.URL, func(ctx context.Context, first int) error {
+		return b.play(ctx, x.edge.URL, func(ctx context.Context, second int) error {
+			cmd := exec.CommandContext(ctx, clients, root, strconv.Itoa(first), a.Name, strconv.Itoa(second), b.Name)
+			out, err := cmd.CombinedOutput()
+			if err != nil {
+				return fmt.Errorf("native clients: %w %s", err, out)
+			}
+			t.Log(strings.TrimSpace(string(out)))
+			return nil
+		}, x.api)
+	}, x.api)
+	if err != nil {
+		t.Fatal(err)
+	}
+	x.checkCleanup()
+}

@@ -1,0 +1,34 @@
+[Unit]
+Description=RoleplayCity community bot
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=exec
+EnvironmentFile=/etc/roleplaycity/discord.env
+LoadCredential=lindenbote:/etc/roleplaycity/lindenbote
+ExecStart=/usr/local/lib/roleplaycity/lindenbote serve
+Restart=on-failure
+RestartSec=15
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+LimitCORE=0
+MemoryMax=128M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

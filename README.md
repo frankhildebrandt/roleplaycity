@@ -10,6 +10,14 @@ Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwi
 
 Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die Engine und einem austauschbaren [Lua-Spielpaket](games/linden/init.lua). Die [Architektur](docs/architektur.md) beschreibt die Schnittstellen, das Netzwerk und den vorgesehenen Übergang vom Lua-HUD zu CEF.
 
+## Gemeinsam auf Lindenholm spielen
+
+1. Lade den [Launcher für macOS auf Apple Silicon oder Windows x64](https://roleplaycity.hildebrandt.io/) herunter. Entpacke die ganze ZIP-Datei und öffne **RoleplayCity**.
+2. Klicke **Mit Discord anmelden** und bestätige im Browser den Zugriff mit deinem Konto auf dem Discord-Server RoleplayCity. Der Launcher prüft den Spielstand und lädt fehlende oder geänderte Dateien.
+3. Klicke auf **Spielen**. Lass das Fenster im Hintergrund geöffnet. Es trägt die verschlüsselte Verbindung für den Client und die Sprache. Mit **H** findest du im Spiel das Handbuch.
+
+Die Testpakete haben noch keine Apple-Notarisierung oder Windows-Herausgebersignatur. macOS oder Windows können den Start blockieren. Der [Quellcode](#aus-dem-quellcode-starten) lässt sich auch für lokale Spielrunden ohne Discord bauen. Für den Zugang zum betriebenen Server gelten die [Spielregeln](https://roleplaycity.hildebrandt.io/terms) und die [Datenschutzhinweise](https://roleplaycity.hildebrandt.io/privacy).
+
 ## Uhrzeit und Wetter
 
 Lindenholm startet um **17 Uhr**. Ein Tag mit Nacht dauert zunächst **120 echte Minuten**. Die Uhr auf Smartphone und Tablet, der Sonnenstand und das Wetter richten sich für alle nach dem Server. Am Kai spiegeln sich bei Regen die Laternen und Fassaden im Asphalt.
@@ -133,7 +141,7 @@ Auf beiden Geräten denselben Stand mit Protokollversion 7 verwenden, einschlie�
 
 Der Server läuft, solange das Fenster auf Gerät 1 geöffnet ist. Für einen separaten Server verwende `server --host 192.168.1.20` und starte beide Clients einzeln. Standard ist UDP-Port 27180. Bei Bedarf denselben freien Port auf beiden Seiten mit `--port` einstellen. Namen dürfen 1 bis 16 ASCII-Buchstaben, Ziffern, Bindestriche oder Unterstriche enthalten.
 
-**Nur lokal oder in einem vertrauten LAN betreiben.** Der Prototyp hat keine Anmeldung oder Transportverschlüsselung. Der Server verwirft den Spielstand nach der Sitzung. Die Figur wird lokal gespeichert. Den Port nicht ins Internet weiterleiten. Lua-Pakete laufen lokal mit den Rechten des Prozesses.
+**Direkte Verbindungen nur lokal oder in einem vertrauten LAN betreiben.** Direkte ENet-Verbindungen verwenden UDP ohne Anmeldung oder Transportverschlüsselung. Den UDP-Port nicht ins Internet weiterleiten. Auf dem betriebenen Server dürfen nur angemeldete Spielclients über das HTTPS-Gateway beitreten. Der Server verwirft den Spielstand nach der Sitzung. Die Figur wird lokal gespeichert. Lua-Pakete laufen lokal mit den Rechten des Prozesses.
 
 ## Prüfen ohne echtes Mikrofon
 

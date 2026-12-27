@@ -24,5 +24,11 @@ Die Bibliotheken behalten ihre jeweiligen Lizenzen. Bei der Weitergabe gebauter 
 | raylib mit GLFW | [zlib/libpng](https://github.com/raysan5/raylib/blob/6.0/LICENSE) und Hinweise der eingebundenen Komponenten |
 | SDL3 | [zlib](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) |
 | Opus | [BSD-3-Clause und ergänzende Hinweise](https://opus-codec.org/license/) |
+| Go, OAuth2 und Systemintegration | [BSD-3-Clause](https://go.dev/LICENSE) |
+| WebSockets | [Coder, ISC](https://github.com/coder/websocket/blob/v1.8.17/LICENSE.txt) und [Gorilla, BSD-2-Clause](https://github.com/gorilla/websocket/blob/v1.5.3/LICENSE) |
+| DiscordGo | [BSD-3-Clause](https://github.com/bwmarrin/discordgo/blob/v0.29.0/LICENSE) |
+| go-oidc und go-jose | [Apache-2.0](https://github.com/coreos/go-oidc/blob/v3.22.0/LICENSE) und [Apache-2.0](https://github.com/go-jose/go-jose/blob/v4.1.8/LICENSE) |
 
 Die ursprünglichen Quellen der C++-Bibliotheken sind in [CMake](cmake/dependencies.cmake) und im [vcpkg-Manifest](vcpkg.json) benannt. Die Anpassung für schlafende Mac-Bildschirme erfolgt beim Konfigurieren des Builds in CMake.
+
+Die genauen Modulstände und Prüfsummen für Launcher, Zugangsdienst, Auslieferung und Community-Bot stehen in [go.mod](go.mod) und [go.sum](go.sum). Die Build-Pakete enthalten die Lizenztexte und den Link zu ihrem jeweiligen Quellstand unter `licenses/`. Im macOS-Launcher liegt dieses Verzeichnis in `Contents/Resources/`.

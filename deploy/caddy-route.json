@@ -1,0 +1,50 @@
+{
+  "@id": "roleplaycity",
+  "match": [
+    {
+      "host": [
+        "roleplaycity.hildebrandt.io"
+      ]
+    }
+  ],
+  "handle": [
+    {
+      "handler": "subroute",
+      "routes": [
+        {
+          "match": [
+            {
+              "path": [
+                "/deploy"
+              ]
+            }
+          ],
+          "handle": [
+            {
+              "handler": "reverse_proxy",
+              "upstreams": [
+                {
+                  "dial": "127.0.0.1:27781"
+                }
+              ]
+            }
+          ],
+          "terminal": true
+        },
+        {
+          "handle": [
+            {
+              "handler": "reverse_proxy",
+              "upstreams": [
+                {
+                  "dial": "127.0.0.1:27780"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "terminal": true
+}

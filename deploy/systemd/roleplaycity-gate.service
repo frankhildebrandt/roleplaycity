@@ -1,0 +1,39 @@
+[Unit]
+Description=Lindenholm HTTPS backend and Discord session gateway
+After=network-online.target roleplaycity-game.service
+Wants=network-online.target roleplaycity-game.service
+ConditionPathExists=/srv/roleplaycity/current/roleplaycity-gate
+
+[Service]
+Type=exec
+User=rpcity-gate
+Group=rpcity-world
+UMask=0027
+WorkingDirectory=/srv/roleplaycity/current
+RuntimeDirectory=roleplaycity-sessions
+RuntimeDirectoryMode=0750
+Environment=RPC_ORIGIN=https://roleplaycity.hildebrandt.io
+EnvironmentFile=/etc/roleplaycity/discord.env
+LoadCredential=identity:/etc/roleplaycity/identity.key
+ExecStart=/srv/roleplaycity/current/roleplaycity-gate
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+LimitCORE=0
+TasksMax=128
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
