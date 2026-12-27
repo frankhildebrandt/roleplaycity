@@ -43,7 +43,8 @@ local function measure(item)
     local radius = math.max(bounds.rx, bounds.rz, bounds.h * 0.5)
     item.radius = radius * 1.74
     item.cx, item.cz = bounds.x, bounds.z
-    item.range = shape.range or math.max(90, math.min(1100, 55 * radius))
+    local detail = radius < 0.5 and #shape.colliders == 0
+    item.range = shape.range or (detail and 32) or math.max(90, math.min(1100, 55 * radius))
     return bounds
 end
 

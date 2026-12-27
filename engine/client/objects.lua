@@ -54,7 +54,7 @@ local function visible(item, camera, sx, sz, shadow)
     local distance = math.sqrt(dx * dx + dz * dz)
     local radius = item.radius
     if shadow then
-        if distance > 65 + radius then return end
+        if distance > math.min(65, item.range) + radius then return end
     elseif not camera.overview and (distance > item.range + radius or dx * sx + dz * sz < -radius) then
         return
     elseif camera.overview and distance > math.max(240, item.range) + radius then

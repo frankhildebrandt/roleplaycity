@@ -47,6 +47,12 @@ assert(pine, "Missing lakeside pine")
 assert(world:blocked(pine.x, pine.z, Game.radius))
 assert(not world:blocked(pine.x + 1.5, pine.z, Game.radius))
 
+-- A small prop stays visible across the dining room. Furniture and explicit ranges win.
+local dining = objects:group(require("games.linden.island.atlas").targets.restaurant.origin)
+assert(dining:preview("restaurant_teller", {}).range == 32)
+assert(dining:preview("restaurant_stuhl", {}).range >= 90)
+assert(dining:preview("shop_tee", {}).range == 42)
+
 -- A rotated wall crosses a cell corner, and its overhead beam only blocks the camera.
 local draft = Objects.new(48, function() return 0 end)
 draft:define("sample_wall", {draft = {{w = 10, h = 2.5, d = 0.3}, {z = 3, y = 3, w = 10, h = 0.3, d = 2}}})
