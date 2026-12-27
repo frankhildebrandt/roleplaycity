@@ -137,6 +137,10 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
         wardrobe.part(f"trim{i}", patch, convert(adult), weights, f"{gender}11.jpg", visible=i == 1)
     for name, garment in clothes.items():
         points = convert(garment.fit(adult))
+        if name == "male_casualsuit05" and gender == "female":
+            # Recess the jacket seam under both lapels on the shorter frame (pinned OBJ indices).
+            points[[1165, 628], 2] += 0.0035
+            points[[1168, 629, 851, 306], 2] += 0.0015
         if name == "shoes03":
             # Narrow the top of the socks under the fitted trousers.
             for side in ["l", "r"]:

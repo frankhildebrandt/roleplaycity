@@ -11,7 +11,8 @@ local function nameplates(client, me)
             local x, y, depth = renderer:project(head.x, head.y, head.z)
             if depth > 0 and depth < 22 and client.world:trace(camera.eye, head) == 1 then
                 result[#result + 1] = {
-                    x = x, y = y, name = actor.name, speaking = client.voice:playing(id), waving = actor.state.wave > 0,
+                    id = id, x = x, y = y, depth = depth, name = actor.name,
+                    speaking = client.voice:playing(id), waving = actor.state.wave > 0,
                 }
             end
         end

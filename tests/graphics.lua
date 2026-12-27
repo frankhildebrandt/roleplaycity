@@ -12,6 +12,16 @@ local function capture(name)
     print(name, math.floor((clock.now() - started) * 1000) .. " ms")
 end
 capture("lindenkai")
+client.session.players, client.session.count = {me}, Game.capacity
+for id = 2, Game.capacity do
+    local guest = Game.spawn(id, "Gast" .. id)
+    guest.x = ((id - 2) % 5 - 2) * 1.2
+    guest.z = 4 - math.floor((id - 2) / 5) * 1.33
+    guest.yaw = math.pi + guest.x * 0.15
+    client.session.players[id] = guest
+end
+capture("gruppe")
+client.session.players, client.session.count = {me, other}, 2
 client:action("editor")
 capture("charakter")
 client.editor:select(2)
@@ -23,6 +33,8 @@ capture("stil")
 client.editor.name = other.name
 client.editor:open(other)
 capture("portraet")
+client.editor.preview.zoom = 0.76
+capture("jacke")
 client.editor:cancel()
 client.editor.name = me.name
 me.x, me.z = 0, 2

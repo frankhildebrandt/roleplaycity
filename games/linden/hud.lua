@@ -1,3 +1,4 @@
+local nameplates = require("games.linden.nameplates")
 local Hud = {}
 Hud.__index = Hud
 
@@ -108,13 +109,11 @@ function Hud:present(view)
         return
     end
     if view.help then return self:help(w, h) end
-    for _, label in ipairs(view.labels) do
-        local text = label.name .. (label.waving and " winkt" or "")
-        local width = self.bold:width(text, 16, 0) + (label.speaking and 52 or 26)
-        local x, y = math.floor(label.x - width / 2), math.floor(label.y - 33)
-        rect(x, y, width, 30, 12, panel)
+    for _, label in ipairs(nameplates(view.labels, self.bold, w, h)) do
+        local x, y = label.x, label.y
+        rect(x, y, label.width, 30, 12, panel)
         if label.speaking then microphone(x + 18, y + 15, mint) end
-        self.bold:draw(text, x + (label.speaking and 37 or 13), y + 7, 16, white, 0)
+        self.bold:draw(label.text, x + (label.speaking and 37 or 13), y + 7, 16, white, 0)
     end
     self:header(view, w)
     self:footer(view, w, h)
