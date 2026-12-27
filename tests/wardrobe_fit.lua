@@ -1,0 +1,143 @@
+local Look = require("games.linden.character.look")
+local Clothing = require("games.linden.character.clothing")
+local Ownership = require("games.linden.character.ownership")
+
+-- Every slot must be selectable in the shop and independently wearable once acquired.
+local function checkChoices(body)
+    local before = Look.neutral()
+    before.body = body
+    local code = Look.encode(before)
+    local owned, look = Ownership.initial(code), Look.decode(code)
+    for key in pairs(Clothing.labels) do assert(Ownership.slot(key), key) end
+    for _, key in ipairs(Look.fields) do
+        if Ownership.slot(key) then
+            for value = 1, Look.limits[key] do
+                look[key] = value
+                assert(Ownership.accept(owned, before, look, false, true), key)
+                local acquired = Ownership.add(owned, look)
+                assert(Ownership.valid(acquired) and Ownership.accept(acquired, before, look, false, false), key)
+            end
+            look[key] = before[key]
+        end
+    end
+end
+
+-- Capture the weights at mesh creation, before the next layer changes the target table.
+local function rig(path)
+    local function part(_, name, targets)
+        local function weight(key)
+            return (targets[key .. "-incr"] or 0) - (targets[key .. "-decr"] or 0)
+        end
+        return {name = name, path = path, build = weight("build"), fitness = weight("fitness"),
+                short = targets.short, tucked = targets.tucked, nose = targets["nose-incr"] or 0,
+                depth = targets["depth-incr"] or 0}
+    end
+    return {part = part, pose = function() return path end}
+end
+
+-- Keep the doubles and both mesh caches isolated from the real rigs, even in a graphics run.
+local function wardrobe()
+    local env = setmetatable({Rig = {new = rig}, Surface = {new = function() return {} end}}, {__index = _G})
+    local function loadPart(name)
+        return setfenv(assert(loadfile("games/linden/character/" .. name .. ".lua")), env)()
+    end
+    local layers = loadPart("layers")
+    function env.require(name)
+        if name == "games.linden.character.layers" then return layers end
+        return require(name)
+    end
+    return loadPart("wardrobe")
+end
+
+local Wardrobe = wardrobe()
+local jackets = {[2] = 2, [3] = 3, [4] = 9}
+local frames = {"frame", "reader", "round"}
+local sets = {"male_casualsuit01", "male_casualsuit05", "male_elegantsuit01", "male_casualsuit06",
+              "male_casualsuit02", "male_casualsuit03", "male_worksuit01"}
+
+local function check(look, body)
+    local pose, parts = Wardrobe.fit(look)
+    local library = "assets/characters/" .. body .. ".glb"
+    local layers = "assets/characters/layers-" .. body .. ".glb"
+    assert(pose == library)
+    local worn, trousers, glasses = {}
+    for _, part in ipairs(parts) do
+        local mesh, kind = part.mesh, part.kind
+        local name = mesh.name
+        if kind == 1 or kind == 4 or kind == 14 then
+            assert(not part.transparent and (mesh.path == library or mesh.path == layers), name)
+            if name ~= "shoes03" and name ~= "footwear" then
+                assert(math.abs(mesh.build - (look.build-5)/4) < 1e-6, name .. " build")
+                assert(math.abs(mesh.fitness - (look.fitness-4)/3) < 1e-6, name .. " fitness")
+            end
+            if name:match("^trousers") or name:match("^denim") then trousers = tonumber(name:match("%d+$")) end
+            worn[name] = part
+        elseif kind == 9 then
+            assert(mesh.nose == math.max(0, look.nose-5)/4, "Stale frame width")
+            assert(math.abs(mesh.depth - math.max(0, look.depth-4)/3) < 1e-6, "Stale frame depth")
+            glasses = name
+        end
+    end
+    assert(glasses == frames[look.glasses-1])
+    local upper = jackets[look.jacket] or look.outfit
+    if sets[upper] and upper == look.trousers and look.outfit == upper then
+        assert(worn[sets[upper]] and worn[sets[upper]].kind == 4, "Missing matching set")
+    else
+        assert(worn["upper" .. upper] and worn["upper" .. upper].kind == 4, "Missing opaque top")
+        if look.trousers ~= 8 then assert(trousers == look.trousers, "Wrong trousers") end
+    end
+    local bare = look.trousers == 8
+    if bare then
+        assert(not trousers, "Unexpected trousers over base layer")
+        local shorts = assert(worn.shorts, "Missing opaque base layer")
+        assert(worn.legs and shorts.kind == 14 and shorts.variant == (look.lower or 5))
+        assert(shorts.mesh.short == ((look.lower == 3 or look.lower == 4) and 1 or 0))
+    else
+        assert(not worn.shorts and not worn.legs)
+    end
+    assert((worn.gloves ~= nil) == (look.gloves > 1))
+    if worn.gloves then assert(worn.gloves.variant == 7 + look.gloves) end
+    if not bare and look.shoes == 1 and look.socks == 1 then
+        assert(worn.shoes03)
+    else
+        assert((worn.footwear ~= nil) == (look.shoes < 4))
+        local foot = look.shoes < 4 and "ankles" or "feet"
+        local layer = assert(worn[look.socks < 4 and foot .. "Sock" or foot])
+        assert(layer.mesh.tucked == (bare and 0 or 1))
+    end
+end
+
+-- Vary the independent layers for every cut without multiplying the entire search space.
+local count = 0
+local function checkCuts(look, body)
+    for top = 1, Look.limits.outfit do
+        for bottom = 1, Look.limits.trousers do
+            for jacket = 1, Look.limits.jacket do
+                look.outfit, look.trousers, look.jacket = top, bottom, jacket
+                look.gloves = (top+bottom+look.build)%4+1
+                look.socks = (bottom+jacket+look.fitness)%4+1
+                look.shoes, look.lower = (top+bottom+jacket)%4+1, count%5+1
+                look.glasses, look.nose, look.depth = (top+look.fitness)%4+1, top+1, bottom%7+1
+                local decoded = Look.decode(Look.encode(look))
+                for slot in pairs(Clothing.labels) do assert(decoded[slot] == look[slot], slot) end
+                check(decoded, body)
+                count = count + 1
+            end
+        end
+    end
+end
+
+for id, body in ipairs({"male", "female"}) do
+    checkChoices(id)
+    local look = Look.neutral()
+    look.body, look.hair = id, 9
+    for build = 1, Look.limits.build do
+        for fitness = 1, Look.limits.fitness do
+            look.build, look.fitness = build, fitness
+            checkCuts(look, body)
+        end
+    end
+    look.lower = nil
+    check(look, body)
+end
+print("PASS wardrobe fit | " .. count .. " cut and shape combinations on both rigs")

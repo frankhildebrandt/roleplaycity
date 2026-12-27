@@ -1,50 +1,64 @@
+local Fit = require("games.linden.character.accessories.fit")
 local Mesh = require("games.linden.character.accessories.mesh")
 local gold, bright = 0xe7a444, 0xffdf8d
 
--- Front depths sampled along the chain and at the pendant for the seven collar cuts.
+-- Front depths in millimetres for each cut. The first nine points trace the chain to its pendant.
+-- The last two place the kerchief knot and the lower end of the scarf.
 local depths = {
     {
-        {61, 69, 76, 84, 99, 110, 115, 124},
-        {77, 95, 102, 110, 120, 128, 130, 139},
-        {78, 90, 101, 116, 124, 129, 131, 138},
-        {58, 75, 89, 104, 115, 124, 127, 138},
-        {59, 78, 86, 97, 106, 113, 116, 124},
-        {75, 95, 101, 110, 120, 128, 130, 139},
-        {57, 82, 92, 106, 111, 114, 115, 127},
+        {66, 78, 77, 78, 85, 99, 104, 108, 129, 132, 167},
+        {48, 102, 101, 101, 110, 120, 127, 128, 143, 160, 195},
+        {34, 96, 95, 105, 118, 127, 131, 132, 141, 142, 180},
+        {34, 62, 83, 92, 105, 116, 124, 127, 141, 134, 183},
+        {34, 66, 84, 89, 98, 107, 114, 117, 127, 130, 169},
+        {48, 102, 101, 101, 110, 120, 127, 128, 143, 138, 180},
+        {34, 79, 87, 99, 110, 114, 117, 118, 130, 130, 176},
     },
     {
-        {72, 92, 98, 104, 113, 121, 123, 130},
-        {86, 103, 116, 124, 130, 137, 139, 150},
-        {59, 74, 91, 109, 121, 130, 132, 140},
-        {48, 66, 83, 106, 123, 132, 134, 142},
-        {44, 60, 76, 96, 111, 118, 121, 130},
-        {70, 83, 90, 110, 125, 135, 137, 149},
-        {56, 70, 84, 100, 112, 121, 124, 134},
+        {34, 89, 92, 105, 109, 113, 122, 123, 130, 132, 177},
+        {34, 92, 104, 122, 125, 127, 134, 137, 150, 151, 196},
+        {34, 77, 77, 89, 111, 118, 132, 133, 142, 142, 181},
+        {34, 55, 74, 86, 107, 124, 133, 134, 144, 136, 183},
+        {34, 60, 68, 80, 97, 112, 118, 120, 130, 126, 180},
+        {34, 90, 93, 95, 112, 125, 134, 137, 150, 137, 181},
+        {34, 71, 75, 91, 100, 111, 120, 122, 135, 134, 180},
+    },
+}
+local offsets = {
+    {
+        slim = {0, 0, -1, -1, -4, -6, -7, -7, -6, -5, -6},
+        broad = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1},
+        soft = {0, 0, 1, 3, 6, 6, 6, 6, 6, 6, 19},
+        toned = {0, 0, 0, 0, 1, 3, 4, 4, 5, 4, -2},
+    },
+    {
+        slim = {0, -1, -4, -9, -14, -16, -16, -16, -14, -10, -7},
+        broad = {0, 0, 0, 1, 2, 2, 1, 1, 1, 5, 9},
+        toned = {0, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0},
     },
 }
 
 local function pendant(mesh, depth)
-    local z = -depth[8]
-    local slope = (depth[8]-depth[7]) / 17
+    local z = -depth[9]
+    local slope = (depth[9]-depth[8]) / 17
     local function point(h) return {0, -257 + h*slope, z-h} end
-    mesh:tube({0, -240, -depth[7]}, point(1), 2.6, gold, 3.6, 8)
+    mesh:tube({0, -240, -depth[8]}, point(1), 2.6, gold, 3.6, 8)
     mesh:tube(point(-2), point(1), 13, gold, 13, 20)
     mesh:tube(point(1), point(2), 13, bright, 11.6, 20)
     mesh:tube(point(2), point(2.6), 9.4, 0x18505b, 9.4, 20)
     mesh:tube(point(2.6), point(5), 6.5, bright, 1, 4)
 end
 
-local function chain(mesh, body, upper)
-    local depth = depths[body][upper]
+local function chain(mesh, body, _, depth)
     local male = body == 1
     local path = {{0, 130, male and -24 or -16}, {30, 134, male and -23 or -14},
-                  {male and 55 or 45, 141, 0}, {male and 67 or 53, 150, 31},
+                  {male and 55 or 45, 141, 0}, {male and 67 or 53, 150},
                   {male and 62 or 55, 157}, {male and 56 or 52, 170},
                   {48, 185}, {37, 205}, {25, 222}, {12, 235}, {0, 240}}
     for sign = -1, 1, 2 do
         local last
         for i, p in ipairs(path) do
-            local point = {p[1]*sign, -p[2], -(p[3] or depth[i-4])}
+            local point = {p[1]*sign, -p[2], -(p[3] or depth[i-3])}
             if last then
                 mesh:tube(last, point, 1.9, gold)
                 mesh:oval(point[1], point[2], point[3], 2.4, 2.4, 2.4, bright, 6)
@@ -74,18 +88,20 @@ local function tail(mesh, rows)
     mesh:strip(inside, last, rows[#rows][5])
 end
 
-local function kerchief(mesh, body, upper)
+local function kerchief(mesh, body, upper, depth)
     local silk, border, stripe = 0x167073, 0x0d404b, 0xefe1a4
     local shift = upper == 2 and 12 or upper == 3 and 7 or 0
+    local width = body == 2 and upper > 3 and 0.88 or 1
+    local pull = math.max(0, depth[10] - 32 - shift - 99*width)
     mesh:loft({
         {-159, 58, 62}, {-159, 94, 97, border}, {-155, 95, 99, stripe}, {-150, 94, 99, silk},
         {-148, 93, 98, stripe}, {-139, 88, 94, silk}, {-137, 84, 90, border}, {-134, 85, 91, silk},
         {-118, 79, 81, silk}, {-115, 76, 79, stripe}, {-115, 37, 43, border},
     }, 36, function(x, y, z, angle)
-        local width = body == 2 and upper > 3 and 0.88 or 1
-        return {x*width, y + z*0.36 + 6*math.sin(angle*2), z*width-32-shift}
+        local front = pull * math.max(0, -z/99)^2
+        return {x*width, y + z*0.36 + 6*math.sin(angle*2), z*width-32-shift-front}
     end)
-    local z = (body == 2 and upper > 3 and -124 or -138) - shift
+    local z = -depth[10]
     tail(mesh, {{30, -185, z, 15}, {60, -215, z+3, 17, silk}, {66, -221, z+3, 15, stripe},
                 {83, -239, z+3, 1, silk}})
     tail(mesh, {{28, -187, z, 10}, {21, -227, z-2, 20, silk}, {20, -231, z-3, 19, stripe},
@@ -94,7 +110,7 @@ local function kerchief(mesh, body, upper)
     mesh:oval(30, -185, z-4, 14, 23, 18, silk, 12)
 end
 
-local function scarf(mesh, body, upper)
+local function scarf(mesh, _, upper, depth)
     local wool, dark, stripe = 0x3f506b, 0x273446, 0xe3aa64
     mesh:loft({
         {-184, 70, 85}, {-180, 119, 118, dark}, {-169, 122, 122, wool}, {-152, 117, 118, wool},
@@ -104,23 +120,23 @@ local function scarf(mesh, body, upper)
         local fold = (y+146) * 0.3 * math.sin(angle)
         return {x, y + z*0.43 + fold + 5*math.sin(angle*2), z-37}
     end)
-    local z = upper == 2 and -197 or body == 1 and -176 or -184
-    tail(mesh, {{-36, -169, -110, 30}, {-40, -201, -154, 36, wool}, {-43, -245, -158, 38, wool},
+    local z = -depth[11]
+    local chest = upper == 2 and -167 or -154
+    tail(mesh, {{-36, -169, -110, 30}, {-40, -201, chest, 36, wool}, {-43, -245, chest, 38, wool},
                 {-50, -303, z+11, 40, wool},
                 {-54, -358, z, 40, wool}, {-54, -364, z, 40, stripe}, {-55, -372, z-1, 40, dark},
                 {-55, -385, z-1, 40, stripe}, {-55, -407, z-2, 40, wool}, {-55, -413, z-2, 40, dark}})
 end
 
 local styles = {[2] = chain, [3] = kerchief, [4] = scarf}
-local necklace = Mesh.cached(function(mesh, style, body, upper) styles[style](mesh, body, upper) end)
+local necklace = Mesh.cached(function(mesh, look, upper)
+    local body = look.body
+    local depth = Fit.section(look, depths[body][upper], offsets[body])
+    styles[look.neck](mesh, body, upper, depth)
+end)
 
 return function(renderer, pose, look, upper)
-    local body, style = look.body, look.neck
-    if style == 3 and upper > 3 then upper = 4 end
-    if style == 4 and upper ~= 2 then upper = 1 end
-    local key = body * 100 + upper * 10 + style
-    local model = necklace(key, style, body, upper)
-    local lean = math.max(0, 5 - (look.build or 5))
-    local z = body == 1 and (lean * 1.4 - math.abs((look.fitness or 4) - 4) * 1.8) or lean * 3.3
-    renderer:attach(model, pose, "spine_03", 0, body == 1 and 1.700 or 1.602, z/1000, 0, 0, 0)
+    local key = look.body * 100 + upper * 10 + look.neck
+    local model = necklace(look, Fit.key(look, key), upper)
+    renderer:attach(model, pose, "spine_03", 0, look.body == 1 and 1.700 or 1.602, 0, 0, 0, 0)
 end

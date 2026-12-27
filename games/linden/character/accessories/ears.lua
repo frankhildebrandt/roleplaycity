@@ -1,7 +1,7 @@
 local Mesh = require("games.linden.character.accessories.mesh")
 local gold, light = 0xe9a551, 0xffdf98
 
-local jewel = Mesh.cached(function(mesh, style)
+local jewel = Mesh.cached(function(mesh, _, style)
     mesh:tube({0, 0, 2}, {0, 0, -2}, 1.1, gold)
     if style == 2 then
         mesh:tube({0, 0, -0.6}, {0, 0, -2.7}, 5.3, light, 5, 14)
@@ -43,9 +43,9 @@ return function(renderer, pose, look)
         z = z - 2.2*ear - 0.8*age + 0.45*jaw
     end
     if (look.earL or 1) > 1 then
-        renderer:attach(jewel(look.earL, look.earL), pose, "head", -x/1000, y/1000, z/1000, 0.94, 0, 0)
+        renderer:attach(jewel(look, look.earL, look.earL), pose, "head", -x/1000, y/1000, z/1000, 0.94, 0, 0)
     end
     if (look.earR or 1) > 1 then
-        renderer:attach(jewel(look.earR, look.earR), pose, "head", x/1000, y/1000, z/1000, -0.94, 0, 0)
+        renderer:attach(jewel(look, look.earR, look.earR), pose, "head", x/1000, y/1000, z/1000, -0.94, 0, 0)
     end
 end

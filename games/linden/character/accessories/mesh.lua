@@ -1,36 +1,48 @@
-local Mesh = {}
+local Mesh = {sx = 0.001, sy = 0.001, sz = 0.001}
 Mesh.__index = Mesh
 
--- Work in millimetres while building a piece. Only the uploaded mesh survives.
+-- Share fitted geometry across avatars. A decoded look keeps its pieces alive until it is replaced.
+local worn = setmetatable({}, {__mode = "k"})
+
 function Mesh.cached(build)
-    local models = {}
-    return function(key, ...)
-        if not models[key] then
-            local mesh = setmetatable({geometry = Geometry.new()}, Mesh)
-            build(mesh, ...)
-            mesh.geometry:upload()
-            models[key] = mesh.geometry
+    local models = setmetatable({}, {__mode = "v"})
+    return function(look, key, ...)
+        local model = models[key]
+        if not model then
+            model = Geometry.new()
+            local mesh = setmetatable({geometry = model}, Mesh)
+            build(mesh, look, ...)
+            model:upload()
+            models[key] = model
         end
-        return models[key]
+        if not worn[look] then worn[look] = {} end
+        worn[look][model] = true
+        return model
     end
 end
 
+-- Convert millimetres to metres with optional axis scales. Keep stitches at their original gauge.
+function Mesh:scale(x, y, z)
+    self.sx, self.sy, self.sz = x/1000, y/1000, z/1000
+end
+
 function Mesh:triangle(a, b, c, color)
-    self.geometry:triangle(a[1]/1000, a[2]/1000, a[3]/1000, b[1]/1000, b[2]/1000, b[3]/1000,
-                           c[1]/1000, c[2]/1000, c[3]/1000, color)
+    local x, y, z = self.sx, self.sy, self.sz
+    self.geometry:triangle(a[1]*x, a[2]*y, a[3]*z, b[1]*x, b[2]*y, b[3]*z, c[1]*x, c[2]*y, c[3]*z, color)
 end
 
 function Mesh:tube(a, b, radius, color, tip, sides)
-    self.geometry:tube(a[1]/1000, a[2]/1000, a[3]/1000, b[1]/1000, b[2]/1000, b[3]/1000,
+    local x, y, z = self.sx, self.sy, self.sz
+    self.geometry:tube(a[1]*x, a[2]*y, a[3]*z, b[1]*x, b[2]*y, b[3]*z,
                        radius/1000, (tip or radius)/1000, sides or 6, color)
 end
 
 function Mesh:oval(x, y, z, w, h, d, color, sides)
-    self.geometry:oval(x/1000, y/1000, z/1000, w/1000, h/1000, d/1000, sides or 10, color)
+    self.geometry:oval(x*self.sx, y*self.sy, z*self.sz, w*self.sx, h*self.sy, d*self.sz, sides or 10, color)
 end
 
 function Mesh:box(x, y, z, w, h, d, color, roll)
-    self.geometry:box(x/1000, y/1000, z/1000, w/1000, h/1000, d/1000, color, 0, 0, roll or 0)
+    self.geometry:box(x*self.sx, y*self.sy, z*self.sz, w*self.sx, h*self.sy, d*self.sz, color, 0, 0, roll or 0)
 end
 
 -- Rows run from left to right across the front of the garment.

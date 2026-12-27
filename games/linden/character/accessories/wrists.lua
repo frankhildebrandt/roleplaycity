@@ -1,3 +1,4 @@
+local Fit = require("games.linden.character.accessories.fit")
 local Mesh = require("games.linden.character.accessories.mesh")
 local sin, cos, pi = math.sin, math.cos, math.pi
 
@@ -12,34 +13,70 @@ local mounts = {
 -- Section zero fits the turned glove cuff under short sleeves.
 local sizes = {
     {
-        [0] = {30, 29, 31, 33, 35, 35, 33, 30, 29, 31, 32, 33, 32, 32, 31, 30},
-        {32, 31, 33, 36, 40, 38, 35, 35, 35, 39, 44, 44, 41, 38, 37, 39},
-        {57, 59, 59, 58, 53, 49, 48, 46, 48, 57, 68, 67, 69, 66, 63, 65},
-        {45, 46, 47, 44, 43, 44, 44, 43, 45, 47, 49, 50, 49, 48, 48, 46},
-        {25, 26, 28, 29, 30, 30, 28, 27, 25, 25, 26, 28, 29, 29, 28, 26},
-        {38, 39, 41, 44, 44, 43, 40, 37, 37, 38, 39, 40, 40, 41, 41, 39},
-        {48, 51, 58, 57, 52, 48, 41, 34, 33, 33, 34, 41, 45, 49, 51, 50},
+        [0] = {27, 27, 30, 33, 35, 35, 31, 29, 28, 31, 32, 32, 33, 34, 31, 30},
+        {31, 30, 32, 37, 40, 38, 35, 34, 34, 38, 44, 47, 41, 38, 37, 43},
+        {56, 60, 62, 59, 51, 49, 48, 45, 45, 54, 69, 66, 71, 67, 62, 67},
+        {44, 46, 46, 44, 43, 44, 44, 43, 44, 46, 49, 54, 48, 47, 47, 44},
+        {24, 24, 26, 29, 31, 32, 28, 26, 25, 28, 29, 29, 30, 28, 29, 27},
+        {37, 38, 42, 44, 44, 43, 39, 37, 37, 37, 38, 39, 39, 41, 41, 39},
+        {48, 53, 59, 56, 53, 48, 41, 34, 33, 33, 36, 41, 47, 50, 51, 49},
         left = {
-            [1] = {35, 33, 32, 35, 38, 38, 36, 35, 34, 33, 34, 37, 41, 43, 43, 38},
-            [3] = {48, 50, 51, 54, 56, 57, 54, 50, 48, 48, 50, 53, 47, 45, 45, 46},
-            [6] = {48, 53, 56, 52, 46, 43, 40, 38, 40, 43, 48, 47, 49, 52, 51, 47},
+            [1] = {34, 32, 31, 35, 37, 38, 36, 34, 33, 33, 33, 37, 41, 43, 43, 37},
+            [3] = {47, 48, 50, 54, 56, 57, 54, 50, 47, 48, 50, 55, 48, 45, 44, 46},
+            [6] = {48, 54, 58, 52, 47, 42, 39, 38, 40, 43, 47, 48, 48, 51, 51, 48},
         },
     },
     {
-        [0] = {26, 25, 26, 29, 31, 31, 29, 27, 27, 29, 31, 31, 32, 32, 30, 28},
-        {32, 29, 28, 32, 33, 34, 33, 33, 35, 38, 40, 44, 45, 48, 47, 44},
-        {55, 56, 53, 51, 48, 46, 45, 44, 47, 55, 67, 64, 65, 63, 60, 65},
-        {43, 41, 43, 39, 37, 38, 39, 40, 41, 43, 45, 51, 46, 45, 45, 44},
-        {22, 23, 24, 25, 25, 25, 24, 23, 21, 21, 23, 25, 26, 26, 24, 23},
-        {35, 35, 36, 37, 37, 38, 37, 35, 36, 37, 38, 40, 39, 38, 38, 37},
-        {46, 47, 54, 50, 46, 43, 38, 31, 31, 31, 36, 41, 45, 49, 48, 48},
+        [0] = {24, 24, 26, 28, 31, 30, 28, 26, 26, 28, 30, 31, 31, 31, 30, 27},
+        {29, 28, 28, 33, 32, 35, 33, 31, 34, 37, 41, 44, 44, 49, 46, 43},
+        {54, 56, 55, 51, 46, 45, 45, 42, 44, 52, 66, 65, 65, 64, 59, 64},
+        {42, 40, 42, 37, 35, 38, 40, 39, 40, 41, 45, 52, 44, 44, 44, 44},
+        {21, 21, 23, 25, 26, 25, 23, 21, 21, 23, 26, 26, 27, 26, 26, 24},
+        {36, 35, 36, 37, 37, 38, 36, 34, 35, 35, 37, 38, 37, 39, 40, 39},
+        {47, 49, 54, 49, 46, 43, 36, 31, 30, 31, 35, 42, 45, 48, 49, 50},
         left = {
-            [1] = {31, 28, 28, 29, 32, 35, 36, 34, 32, 31, 32, 34, 38, 43, 41, 35},
-            [3] = {45, 45, 47, 47, 49, 51, 50, 47, 44, 44, 47, 48, 43, 43, 42, 44},
-            [6] = {45, 49, 51, 47, 41, 39, 36, 35, 37, 40, 47, 46, 48, 49, 48, 45},
+            [1] = {30, 27, 27, 29, 32, 35, 38, 33, 31, 30, 32, 34, 39, 43, 45, 34},
+            [3] = {45, 44, 46, 47, 48, 50, 49, 45, 43, 42, 46, 52, 46, 42, 41, 46},
+            [6] = {46, 51, 53, 46, 41, 37, 34, 33, 37, 41, 46, 47, 50, 50, 49, 46},
         },
     },
 }
+
+-- Millimetres at each of the same sixteen angles for a full body morph.
+-- Exposed wrists and glove cuffs follow the skin. A long sleeve follows the cloth instead.
+local offsets = {
+    {
+        wrist = {
+            broad = {1, 2, 2, 2, 1, 0, 0, 1, 2, 2, 3, 2, 1, 2, 1, 0},
+            soft = {0, 0, 0, 0, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            toned = {-1, -1, 1, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, -2},
+        },
+        sleeve = {
+            slim = {0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0, 0, 0, 0},
+            broad = {1, 2, 3, 3, 2, 1, -1, -1, 0, 2, 4, 4, 3, 3, 3, 1},
+            soft = {-2, -2, -1, -1, 0, 0, 0, 0, 0, 1, 1, 1, 0, -1, 0, -1},
+            toned = {-4, -4, -2, -1, 0, 1, 1, 1, 1, 1, 0, -1, -2, -3, -3, -3},
+        },
+    },
+    {
+        wrist = {
+            slim = {-1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, -2, -1, -1, 0, -1},
+        },
+        sleeve = {
+            slim = {-1, -1, 0, 0, 2, 2, 1, 0, -1, -1, -2, -3, -1, 0, 1, 0},
+            broad = {0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 0},
+            toned = {0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0},
+        },
+    },
+}
+
+local function contour(look, sleeve, sign)
+    local body = sizes[look.body]
+    local base = sign < 0 and body.left[sleeve] or body[sleeve]
+    local shape = offsets[look.body]
+    local delta = (sleeve == 4 or sleeve == 0) and shape.wrist or shape.sleeve
+    return Fit.section(look, base, delta)
+end
 
 local function watch(mesh, depth)
     local metal, light, face = 0x8798a0, 0xe9f2ee, 0x102e3d
@@ -60,7 +97,8 @@ local function watch(mesh, depth)
 end
 
 -- The left mount mirrors the rotation. Reverse the sampled contour as well.
-local bracelet = Mesh.cached(function(mesh, size, style, sign)
+local bracelet = Mesh.cached(function(mesh, look, sleeve, style, sign)
+    local size = contour(look, sleeve, sign)
     local r = size[9]
     local function fit(x, y, z, angle)
         local pos = (sign * angle * 8 / pi) % 16
@@ -100,12 +138,11 @@ end)
 
 local function wrist(renderer, pose, look, sleeve, sign, style)
     local x, y, z, yaw, pitch, roll = unpack(mounts[look.body])
-    local sizesForBody = sizes[look.body]
     local left = sign < 0
-    local size = (left and sizesForBody.left[sleeve]) or sizesForBody[sleeve]
     local key = look.body * 1000 + (left and 100 or 0) + sleeve * 10 + style
     local joint = left and "lowerarm_l" or "lowerarm_r"
-    renderer:attach(bracelet(key, size, style, sign), pose, joint, sign*x, y, z, sign*yaw, pitch, sign*roll)
+    local model = bracelet(look, Fit.key(look, key), sleeve, style, sign)
+    renderer:attach(model, pose, joint, sign*x, y, z, sign*yaw, pitch, sign*roll)
 end
 
 return function(renderer, pose, look, sleeve)

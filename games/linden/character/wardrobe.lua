@@ -131,7 +131,8 @@ function Wardrobe.fit(look)
     end
     local frame = glasses[look.glasses - 1]
     if frame then
-        local glassesPart = add(frame, frame .. ".png", 9, nil, head)
+        local fit = head .. math.max(0, look.nose - 5) .. math.max(0, look.depth - 4)
+        local glassesPart = add(frame, frame .. ".png", 9, nil, fit)
         glassesPart.variant = frame == "reader" and 1 or 0
     end
     if hair then

@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 import refine
-from complexion import masks
+from complexion import fade, masks
 from features import SKINS, features
 from gltf import Wardrobe
 from groom import attach, clear_frames, comb, fringe_sheen, locks, parting, side_part
@@ -79,13 +79,45 @@ def accessory_targets(name, shapes):
             yield key, delta
 
 
-def fit_glasses(name, positions, eyes):
-    """Center the lenses vertically and clear the brow without shifting the earpieces."""
+def fit_glasses(name, positions, eyes, offsets, gender):
+    """Keep the lenses level and let the front clear the nose without moving the earpieces."""
     z = positions[:, 2]
     lenses = positions[z < z.min() + 0.025, 1]
     positions[:, 1] += eyes[1] - (lenses.min() + lenses.max()) / 2
     if name == "round":
         z -= 0.006 * np.clip((eyes[2] + 0.055 - z) / 0.055, 0, 1)
+    reach = 0.0035 if name == "reader" and gender == "female" else 0.001
+    front = fade(eyes[2] + 0.045, eyes[2] - 0.008, z)
+    for key in ("nose-incr", "depth-incr"):
+        offsets[key] = front[:, None] * [0, 0, -reach]
+
+
+def inset_collar(points, shared):
+    """Recess the skin under the open shirt without moving its neckline or the shared head seam."""
+    x, _, z = points.T
+    depth = 0.004 * fade(0.014, 0.041, abs(x)) * fade(-0.035, -0.085, z)
+    depth[shared] = 0
+    z += depth
+
+
+def inset_sleeves(points, joints):
+    """Tuck the upper arm under the short sleeve, fading to the original skin above the hem."""
+    for side in ("l", "r"):
+        shoulder = joints[f"upperarm_{side}"][1]
+        axis = joints[f"lowerarm_{side}"][1] - shoulder
+        axis = axis / np.linalg.norm(axis)
+        distance = (points - shoulder) @ axis
+        radial = points - shoulder - distance[:, None] * axis
+        sleeve = fade(0, 0.03, distance) * fade(0.147, 0.102, distance)
+        sleeve *= fade(0.096, 0.070, np.linalg.norm(radial, axis=1))
+        points -= radial * (0.08 * sleeve[:, None])
+
+
+def raise_waistband(mesh, points):
+    """Keep the original jeans under the padded jacket when the thighs rotate into a seated pose."""
+    vertices, uv = mesh.triangles.transpose(2, 0, 1)
+    jeans = np.unique(vertices[mesh.uv_detail[uv, 0] > 0.5])
+    points[jeans, 1] += 0.007 * fade(0.994, 1.035, points[jeans, 1])
 
 
 def bake(body, cuffs, clothes, details, hair, gender, height):
@@ -112,7 +144,12 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
     build = {key: value for key, value in deltas.items() if key.startswith(("build-", "fitness-"))}
     for i, patch in enumerate(cuffs, 1):
         patch.secondary = body.secondary
-        wardrobe.part(f"trim{i}", patch, convert(adult), weights, f"{gender}11.jpg", colors=detail,
+        points = convert(adult)
+        if i == 1:
+            inset_collar(points, body.triangles[:, :, 0])
+        elif i == 4:
+            inset_sleeves(points, joints)
+        wardrobe.part(f"trim{i}", patch, points, weights, f"{gender}11.jpg", colors=detail,
                       targets=build, visible=i == 1)
     for name, garment in clothes.items():
         fitted_points = garment.fit(adult)
@@ -131,6 +168,8 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
         fitted_shapes = {}
         if name != "shoes03":
             garment.mesh.uv_detail = garment.fabric(points, name == "male_worksuit01")
+            if name == "male_casualsuit05" and gender == "male":
+                raise_waistband(garment.mesh, points)
             for key in build:
                 moved = garment.fit(adult + shapes[key]) - fitted_points
                 fitted_shapes[key] = moved * scale
@@ -146,7 +185,7 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
         texture = {"eyes": "brown.png", "teeth": "teeth.jpg"}.get(name, f"{name}.png")
         mesh, positions, skin = item.mesh, convert(points), item.transfer(weights)
         if name in GLASSES:
-            fit_glasses(name, positions, pupil)
+            fit_glasses(name, positions, pupil, offsets, gender)
         colors = None
         if name == "eyes":
             skin.fill(0)

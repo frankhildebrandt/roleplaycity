@@ -1,19 +1,31 @@
 -- Run with luajit tests/accessories.lua or from a graphics test with an open window.
 -- A standalone run checks mesh construction and attachment without creating a GPU context.
 local previous = Geometry
-if not Geometry or (arg and arg[1] == "test") then
+local mock = not Geometry or (arg and arg[1] == "test")
+if mock then
     package.path = "./?/init.lua;" .. package.path
-    local function emit(self, ...)
-        assert(not self.uploaded)
-        for i = 1, select("#", ...) do assert(math.abs((select(i, ...))) < math.huge) end
-        self.drawn = true
+    local function emit(vertices)
+        return function(self, ...)
+            assert(not self.uploaded)
+            for i = 1, select("#", ...) do assert(math.abs((select(i, ...))) < math.huge) end
+            for i = 1, vertices * 3, 3 do
+                local x, y, z = select(i, ...)
+                self.width = math.max(self.width, math.abs(x))
+                self.height = math.max(self.height, math.abs(y))
+                self.depth = math.max(self.depth, -z)
+                if vertices == 3 then self.top = math.max(self.top or -math.huge, y) end
+            end
+            self.drawn = true
+        end
     end
     local function upload(self)
         assert(self.drawn and not self.uploaded)
         self.uploaded = true
     end
+    local point, line, triangle = emit(1), emit(2), emit(3)
     Geometry = {new = function()
-        return {box = emit, triangle = emit, oval = emit, tube = emit, upload = upload}
+        return {box = point, triangle = triangle, oval = point, tube = line, upload = upload,
+                width = 0, height = 0, depth = 0}
     end}
 end
 
@@ -61,16 +73,77 @@ local function check(look, count, distance)
     return renderer.model
 end
 
+-- Measure emitted vertices so a new cache key alone cannot pass as a change of fit.
+local function checkFit(body)
+    local look = Look.neutral()
+    look.body = body
+    for _, slot in ipairs({"neck", "wristL", "wristR"}) do
+        for style = 2, 4 do
+            look[slot], look.build, look.fitness = style, 1, 7
+            local slim = check(look, 1)
+            look.build, look.fitness = 9, 1
+            local broad = check(look, 1)
+            assert(broad.depth > slim.depth or broad.width > slim.width, slot)
+            look[slot] = 1
+        end
+    end
+    for style = 2, 4 do
+        look.hat, look.shape = style, 5
+        local hat = check(look, 1)
+        look.shape = 1
+        assert(check(look, 1).width > hat.width, "Hat must follow head width")
+        look.hat, look.mask, look.depth, look.chinHeight = 1, style, 1, 1
+        local mask = check(look, 1)
+        look.depth, look.chinHeight = 7, 7
+        local fitted = check(look, 1)
+        assert(fitted.depth > mask.depth and fitted.height > mask.height, "Mask must clear nose and chin")
+        look.glasses = 2
+        assert(check(look, 1).top < fitted.top, "Mask must sit below the frame")
+        look.glasses, look.mask = 1, 1
+    end
+    for key in pairs(slots) do
+        if key:match("^ring") then
+            look[key], look.gloves = 2, 1
+            local ring = check(look, 1)
+            look.gloves = 2
+            local gloved = check(look, 1)
+            assert(gloved.width > ring.width and gloved.height == ring.height, key)
+            look[key] = 1
+        end
+    end
+end
+
+-- A fitted mesh should survive between frames and be collectible after the last wearer leaves.
+local function checkCache(body)
+    local look = Look.neutral()
+    look.body = body
+    look.mask, look.profile, look.chin = 3, 3, 9
+    local models = setmetatable({check(look, 1)}, {__mode = "v"})
+    renderer.model = nil
+    collectgarbage()
+    assert(models[1] and check(look, 1) == models[1])
+    look, renderer.model = nil, nil
+    collectgarbage()
+    collectgarbage()
+    assert(not models[1], "Unused fit retained indefinitely")
+end
+
 for body, name in ipairs({"male", "female"}) do
     local look = Look.neutral()
     look.body = body
     renderer.pose = Rig and Rig.new("assets/characters/" .. name .. ".glb"):pose() or {}
+    if mock then
+        checkFit(body)
+        checkCache(body)
+    end
     check(look, 0)
     for field, joint in pairs(slots) do
         local seen = {}
         for choice = 2, 4 do
             look[field] = choice
-            local model = check(look, 1)
+            local decoded = Look.decode(Look.encode(look))
+            assert(decoded[field] == choice, field)
+            local model = check(decoded, 1)
             assert(renderer.joint == joint and not seen[model], field)
             if field:find("L") then assert(renderer.x < 0, field) end
             if field:find("R") then assert(renderer.x > 0, field) end
@@ -121,6 +194,18 @@ for body, name in ipairs({"male", "female"}) do
             check(look, 17)
         end
     end
+    if Rig then
+        local motion = require("games.linden.character.motion").new(renderer.pose, body, 9)
+        local p = {id = 1, x = 0, z = 0, yaw = 0, speed = 0, state = {wave = 0}}
+        for i = 1, 6 do
+            p.speed, p.distance = i == 1 and 5.8 or 0, 0.6
+            p.state.wave, p.state.sitting = i == 2 and 1 or 0, i == 6
+            p.state.device = i >= 3 and i <= 5 and i - 2 or nil
+            motion:apply(p, i)
+            check(look, 17)
+        end
+    end
 end
 print("PASS accessories | both bodies, all slots, joint sides, mesh reuse and distance")
 Geometry = previous
+require("tests.wardrobe_fit")

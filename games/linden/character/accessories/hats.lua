@@ -83,10 +83,27 @@ local function fedora(mesh, far)
 end
 
 local styles = {[2] = cap, [3] = beanie, [4] = fedora}
-local hat = Mesh.cached(function(mesh, style, far) styles[style](mesh, far) end)
+
+-- Width, crown height and depth at the temples on each profile, including the tucked hair.
+local profiles = {
+    {{1, 1, 1}, {1, 1, 1.04}, {1, 1.01, 1.04}},
+    {{0.99, 1, 0.97}, {0.95, 0.94, 0.92}, {1, 1, 1}},
+}
+local hat = Mesh.cached(function(mesh, look, far)
+    local width, height, depth = unpack(profiles[look.body][look.profile or 1])
+    local shape = ((look.shape or 5) - 5) / 4
+    local tucked = look.hair ~= 9
+    width = width + 0.065 * math.max(0, -shape)
+    height = height - 0.04 * math.max(0, shape)
+    if not tucked then width, height, depth = width-0.03, height-0.035, depth-0.02 end
+    mesh:scale(width, height, depth)
+    styles[look.hat](mesh, far)
+end)
 
 return function(renderer, pose, look, far)
-    local model = hat(look.hat + (far and 4 or 0), look.hat, far)
+    local key = string.char(look.body, look.hat, far and 1 or 0, look.profile or 1, look.shape or 5,
+                            look.hair == 9 and 1 or 0)
+    local model = hat(look, key, far)
     local male = look.body == 1
     renderer:attach(model, pose, "head", 0, male and 1.700 or 1.588, male and -0.054 or -0.046, 0, 0, 0)
 end
