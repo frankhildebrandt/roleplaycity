@@ -8,6 +8,8 @@ assert(not opus.valid("") and not opus.valid(string.rep("x", 513)))
 assert(not decoder:decode(""))
 local decoded = decoder:decode(encoded)
 assert(#decoded == opus.samples * 2 and Signal.energy(decoded) > 100)
+assert(math.abs(opus.level(decoded) * 32768 - Signal.energy(decoded)) < 0.001)
+assert(opus.level(string.rep("\0", #decoded)) == 0)
 if os.getenv("SDL_AUDIO_DRIVER") == "dummy" then
     local output = audio.speaker()
     assert(output:ready(), audio.error())
@@ -62,7 +64,9 @@ end
 voice:capture(false, send)
 assert(devices.stats.opens == 0)
 voice:capture(true, send)
+assert(voice:level() > 0 and voice:level(2) > 0 and voice:level(3) == 0)
 voice:capture(false, send)
+assert(voice:level() == 0)
 assert(devices.stats.opens == 1 and devices.stats.closes == 1)
 assert(devices.stats.received >= 1 and devices.stats.peak > 100)
 assert(devices.stats.left < devices.stats.right and voice:playing(2))
@@ -70,7 +74,7 @@ local before = devices.stats.received
 voice.muted = true
 voice:update({[2] = {}})
 send(encoded)
-assert(devices.stats.received == before and not voice:playing(2))
+assert(devices.stats.received == before and not voice:playing(2) and voice:level(2) == 0)
 voice:close()
 
 local requests = 0

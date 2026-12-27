@@ -3,8 +3,8 @@ local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
-for _, message in ipairs({"join 0 linden Frank", "join 2 other Frank", "join 2 linden A\nB",
-                           "join 2 linden abcdefghijklmnopq", "", "welcome 1"}) do
+for _, message in ipairs({"join 0 linden Frank", "join 2 linden Frank", "join 3 other Frank", "join 3 linden A\nB",
+                           "join 3 linden abcdefghijklmnopq", "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
 
@@ -21,6 +21,7 @@ assert(sim:action(a, "use"))
 local door = sim.world:nearDoor(a, Game.reach)
 local state = Protocol.readSnapshot(Protocol.snapshot(sim, b), Game)
 assert(state.count == 2 and state.players[a.id].name == "Max" and state.open[door.id])
+assert(state.players[a.id].state.look == a.state.look)
 b.x = 43
 sim:step()
 assert(Protocol.readSnapshot(Protocol.snapshot(sim, a), Game).players[b.id])
@@ -28,9 +29,10 @@ b.x = 200
 sim:step()
 assert(not Protocol.readSnapshot(Protocol.snapshot(sim, a), Game).players[b.id])
 assert(not next(Protocol.readSnapshot(Protocol.snapshot(sim, b), Game).open))
-for _, message in ipairs({"", "S 1 4\nP 17 A 0 0 0 0 2:0:0", "S 1 4\nP 2 A 0 0 0 0 9:0:0",
-                           "S 1 4\nP 2 A 999999999 0 0 0 1:0:1", "S 1 4\nD bogus",
-                           "S 1 4\nP 2 A 0 0 0 0 2:1000:2", "S 1 4\nP 2 A 0 0 0 0 2:2001:0"}) do
+for _, message in ipairs({"", "S 1 4\nP 17 A 0 0 0 0 2:0:0:1113121165566222", "S 1 4\nP 2 A 0 0 0 0 9:0:0:1113121165566222",
+                           "S 1 4\nP 2 A 999999999 0 0 0 1:0:1:1113121165566222", "S 1 4\nD bogus",
+                           "S 1 4\nP 2 A 0 0 0 0 2:1000:2:1113121165566222", "S 1 4\nP 2 A 0 0 0 0 2:2001:0:1113121165566222",
+                           "S 1 4\nP 2 A 0 0 0 0 2:0:0", "S 1 4\nP 2 A 0 0 0 0 2:0:0:9999999999999999"}) do
     assert(not Protocol.readSnapshot(message, Game))
 end
 

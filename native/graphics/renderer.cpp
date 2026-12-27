@@ -1,5 +1,6 @@
 #include "color.hpp"
 #include "geometry.hpp"
+#include "rig.hpp"
 #include "modules.hpp"
 
 #include <raymath.h>
@@ -44,6 +45,11 @@ class Renderer {
         lampSlots = GetShaderLocation(lit.shader, "lamp[0]");
         lampColors = GetShaderLocation(lit.shader, "radiance[0]");
         lampCount = GetShaderLocation(lit.shader, "lampCount");
+        joints = GetShaderLocation(lit.shader, "joints[0]");
+        blend = GetShaderLocation(lit.shader, "blend");
+        surface = GetShaderLocation(lit.shader, "surface");
+        detail = GetShaderLocation(lit.shader, "detail");
+        pass = GetShaderLocation(lit.shader, "pass");
     }
 
     Renderer(const Renderer&) = delete;
@@ -63,6 +69,7 @@ class Renderer {
         BeginMode3D(light);
         lightSpace = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
         shadowPass = true;
+        setPass(1);
     }
 
     void endShadow() {
@@ -86,6 +93,7 @@ class Renderer {
         DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), rpc::color(sky),
                                rpc::color(horizon));
         BeginMode3D(view);
+        setPass(0);
         SetShaderValueMatrix(lit.shader, lightMatrix, lightSpace);
         SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
         SetShaderValue(lit.shader, sun, &direction, SHADER_UNIFORM_VEC3);
@@ -104,9 +112,50 @@ class Renderer {
         rlActiveTextureSlot(0);
     }
 
-    void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch,
-              float roll) const {
+    void studio(float distance, float target, float fov, float centerX, float centerY) {
+        view = {{0, target, -distance}, {0, target, 0}, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
+        BeginMode3D(view);
+        auto projection = rlGetMatrixProjection();
+        projection.m8 = 1 - 2 * centerX / GetScreenWidth();
+        projection.m9 = 2 * centerY / GetScreenHeight() - 1;
+        rlSetMatrixProjection(projection);
+        setPass(2);
+        SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
+    }
+
+    void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second) {
+        transform = MatrixRotateY(yaw);
+        transform.m12 = x;
+        transform.m13 = y;
+        transform.m14 = z;
+        rlEnableShader(lit.shader.id);
+        const Vector2 weights{first, second};
+        rlSetUniform(blend, &weights, SHADER_UNIFORM_VEC2, 1);
+        pose.upload(joints);
+    }
+
+    void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
+              uint32_t accent, float variant, bool translucent) {
+        if (translucent && shadowPass) return;
+        setSurface(kind);
+        auto layer = ColorNormalize(rpc::color(accent));
+        layer.w = variant;
+        SetShaderValue(lit.shader, detail, &layer, SHADER_UNIFORM_VEC4);
+        auto& diffuse = lit.maps[MATERIAL_MAP_DIFFUSE];
+        const auto previous = diffuse;
+        diffuse.texture = texture.texture();
+        diffuse.color = rpc::color(tint);
+        rlDisableBackfaceCulling();
+        if (translucent) rlDisableDepthMask();
+        DrawMesh(mesh.mesh(), lit, transform);
+        if (translucent) rlEnableDepthMask();
+        rlEnableBackfaceCulling();
+        diffuse = previous;
+    }
+
+    void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch, float roll) {
         if (!geometry.mesh().vboId) return;
+        setSurface(0);
         auto model = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
         model = MatrixMultiply(model, MatrixRotateY(yaw));
         model.m12 = x;
@@ -125,10 +174,20 @@ class Renderer {
     }
 
   private:
+    void setPass(int value) { SetShaderValue(lit.shader, pass, &value, SHADER_UNIFORM_INT); }
+
+    void setSurface(int value) {
+        if (value == currentSurface) return;
+        SetShaderValue(lit.shader, surface, &value, SHADER_UNIFORM_INT);
+        currentSurface = value;
+    }
+
     RenderTexture depth;
     Material plain, lit;
     int lightMatrix, shadowMap, eye, sun, time;
     int lampSlots, lampColors, lampCount, count = 0;
+    int joints, blend, surface, pass, detail, currentSurface = 0;
+    Matrix transform{};
     std::array<Vector4, 8> lamps{};
     std::array<Vector3, 8> colors{};
     Camera3D view{};
@@ -143,6 +202,9 @@ void rpc::bindRenderer(sol::state& lua) {
     renderer.set_function("beginShadow", &Renderer::beginShadow);
     renderer.set_function("endShadow", &Renderer::endShadow);
     renderer.set_function("begin", &Renderer::begin);
+    renderer.set_function("studio", &Renderer::studio);
+    renderer.set_function("pose", &Renderer::pose);
+    renderer.set_function("part", &Renderer::part);
     renderer.set_function("light", &Renderer::light);
     renderer.set_function("draw", &Renderer::draw);
     renderer.set_function("finish", [](Renderer&) { EndMode3D(); });

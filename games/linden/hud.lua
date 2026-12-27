@@ -62,7 +62,10 @@ end
 
 function Hud:footer(view, w, h)
     if view.voice then self:voice(view.voice, h) end
-    rect(w - 118, h - 64, 98, 44, 13, panel)
+    rect(w - 266, h - 64, 246, 44, 13, panel)
+    keycap(self.bold, "K", w - 254, h - 54, 25)
+    self.bold:draw("Charakter", w - 219, h - 51, 17, white, 0)
+    line(w - 122, h - 54, w - 122, h - 30, 1, 0x55ffffff)
     keycap(self.bold, "H", w - 107, h - 54, 25)
     self.bold:draw("Hilfe", w - 72, h - 51, 17, white, 0)
     if view.interact then
@@ -79,7 +82,7 @@ local shortcuts = {
     {"W A S D", "Laufen"}, {"Shift", "Schneller laufen"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"E", "Tür oder Sitzplatz"}, {"G", "Winken"},
     {"V halten", "Sprechen"}, {"R", "Hörweite wechseln"}, {"M", "Wiedergabe umschalten"},
-    {"Esc", "Spiel verlassen"},
+    {"K", "Charakter bearbeiten"}, {"Esc", "Spiel verlassen"},
 }
 
 function Hud:help(w, h)
@@ -115,6 +118,11 @@ function Hud:present(view)
     end
     self:header(view, w)
     self:footer(view, w, h)
+    if view.notice then
+        local width = self.bold:width(view.notice, 17, 0) + 32
+        rect((w - width) / 2, 72, width, 35, 10, panel)
+        centered(self.bold, view.notice, w / 2, 89, 17, mint)
+    end
 end
 
 return Hud

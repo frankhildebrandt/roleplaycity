@@ -1,0 +1,42 @@
+# Quellen der Spielfiguren
+
+Für den Spielbetrieb reichen die beiden GLB-Dateien und ihre Texturen in diesem Ordner. Der Client braucht weder Blender noch einen externen Avatar-Dienst.
+
+Die folgenden Quelldaten sind unter [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) veröffentlicht. MakeHuman beschreibt die [Verwendung in einem eigenen Charaktergenerator](https://www.makehumancommunity.org/mpfb/faq/build_other_chargen.html) ausdrücklich.
+
+| Quelle | Verwendete Daten |
+| --- | --- |
+| [MPFB 2, Abschnitt C der Lizenz](https://github.com/makehumancommunity/mpfb2/blob/30c159e4632ce72a6c0c6ec9650987cf432608cc/LICENSE.md) | Grundmodell, Formdaten für Erwachsene, Gesichtsausdrücke, Skelett und Gewichtung aus `src/mpfb/data` |
+| [MakeHuman System Assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | Haut, Augen, Brauen, Wimpern, Zähne, Haare, Kleidung und Schuhe von `makehuman_system`. In den Dateien genannt sind unter anderem Data Collection AB, Joel Palmius und Jonas Hauquier. |
+| [Glasses 01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | `spamrakuen_tbm_glasses_frames_01` und `spamrakuen_sagerfrogs_glasses_02` von spamrakuen sowie `toigo_round_glasses_leopard` von Margaret Toigo (MRT) |
+
+Die Auswahl steht in [bake.py](../../scripts/characters/bake.py). Die Modelle wurden eingepasst, trianguliert und für 20 Gelenke gewichtet. Die Texturen wurden verkleinert und Hautkarten auf die benötigten Bereiche begrenzt. Die Bartvarianten entstehen aus einer eigenen Maske und dem Shader des Spiels. Die Spielfiguren enthalten keinen Programmcode des GPL-lizenzierten Blender-Add-ons.
+
+## Daten neu erzeugen
+
+Dieser Schritt ist nur für Änderungen an den Modellen nötig. Getestet auf macOS mit eingerichtetem CMake-Build unter `build/`, C++20, Python 3.12 und NumPy 2.5.5. Die Befehle im Projektverzeichnis ausführen. Beim erneuten Bauen werden die generierten Dateien in diesem Ordner ersetzt.
+
+```sh
+set -e
+work=build/characters
+mkdir -p "$work/system" "$work/mpfb"
+revision=30c159e4632ce72a6c0c6ec9650987cf432608cc
+packs=https://files.makehumancommunity.org/asset_packs
+curl -fL "$packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o "$work/system.zip"
+curl -fL "$packs/glasses01/glasses01_cc0.zip" -o "$work/glasses01.zip"
+curl -fL "https://codeload.github.com/makehumancommunity/mpfb2/tar.gz/$revision" -o "$work/mpfb.tar.gz"
+shasum -a 256 -c <<'HASHES'
+b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107  build/characters/system.zip
+f215c58e09e31b7ee568c814067cb47704cee6da1f6fc01cffb8e9fca37bafdd  build/characters/glasses01.zip
+8ba904806c11fd138585a35f739ecb84d56f4eec3839baf2a912e4ec877eb6a6  build/characters/mpfb.tar.gz
+HASHES
+unzip -qo "$work/system.zip" -d "$work/system"
+unzip -qo "$work/glasses01.zip" -d "$work/system"
+tar -xzf "$work/mpfb.tar.gz" -C "$work/mpfb" --strip-components=3 "mpfb2-$revision/src/mpfb/data"
+python3.12 -m venv "$work/venv"
+"$work/venv/bin/python" -m pip install numpy==2.5.5
+c++ -std=c++20 -O2 -Ibuild/_deps/raylib-src/src/external scripts/characters/texture.cpp -o "$work/texture"
+"$work/venv/bin/python" scripts/characters/bake.py
+```
+
+Bei abweichender Prüfsumme zuerst die Quelle und die Lizenz des geänderten Archivs prüfen. Für reine Geometrieänderungen lässt sich die Texturverarbeitung mit `--meshes-only` überspringen, sofern die sichtbaren Hautbereiche gleich bleiben.

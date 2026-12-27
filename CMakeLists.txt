@@ -9,12 +9,15 @@ include(cmake/dependencies.cmake)
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
+    native/storage.cpp
     native/transport.cpp
     native/audio/codec.cpp
     native/audio/device.cpp
     native/graphics/window.cpp
     native/graphics/overlay.cpp
     native/graphics/geometry.cpp
+    native/graphics/rig.cpp
+    native/graphics/skin_mesh.cpp
     native/graphics/renderer.cpp
 )
 target_compile_features(roleplaycity PRIVATE cxx_std_20)
@@ -49,7 +52,7 @@ if(APPLE)
 endif()
 
 enable_testing()
-foreach(suite world seating streaming protocol controls audio network capacity)
+foreach(suite world seating streaming protocol controls editor audio network capacity)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()

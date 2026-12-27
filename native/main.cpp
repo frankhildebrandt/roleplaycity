@@ -41,12 +41,14 @@ int run(int argc, char** argv) {
     lua.create_named_table(
         "clock", "now", [] { return static_cast<double>(SDL_GetTicksNS()) / 1e9; }, "sleep", &SDL_Delay);
     rpc::bindProcess(lua);
+    rpc::bindStorage(lua);
     rpc::bindTransport(lua);
     rpc::bindCodec(lua);
     rpc::bindAudio(lua);
     rpc::bindWindow(lua);
     rpc::bindOverlay(lua);
     rpc::bindGeometry(lua);
+    rpc::bindRig(lua);
     rpc::bindRenderer(lua);
 
     auto result = lua.safe_script_file("engine/main.lua", sol::script_pass_on_error);

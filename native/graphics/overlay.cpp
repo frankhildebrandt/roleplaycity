@@ -56,6 +56,19 @@ class Typeface {
 
 void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
+    overlay.set_function("clear", [](uint32_t rgb) { ClearBackground(color(rgb)); });
+    overlay.set_function("clip", &BeginScissorMode);
+    overlay.set_function("unclip", &EndScissorMode);
+    overlay.set_function("glow", [](float x, float y, float rx, float ry, uint32_t rgb) {
+        if (rx <= 0 || ry <= 0) return;
+        const auto inner = color(rgb);
+        const Color outer{inner.r, inner.g, inner.b, 0};
+        rlPushMatrix();
+        rlTranslatef(x, y, 0);
+        rlScalef(1, ry / rx, 1);
+        DrawCircleGradient({0, 0}, rx, inner, outer);
+        rlPopMatrix();
+    });
     overlay.new_usertype<Typeface>("Font", sol::constructors<Typeface(const std::string&)>(), "draw",
                                    &Typeface::draw, "width", &Typeface::width, "sign", &Typeface::sign);
     overlay.set_function("rect", [](float x, float y, float w, float h, float radius, uint32_t rgb) {

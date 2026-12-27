@@ -13,6 +13,9 @@ set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
 set(SUPPORT_MODULE_RAUDIO OFF CACHE BOOL "" FORCE)
 set(USE_AUDIO OFF CACHE BOOL "" FORCE)
+set(SUPPORT_GPU_SKINNING ON CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_GLTF ON CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_JPG ON CACHE BOOL "" FORCE)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 FetchContent_Declare(raylib
@@ -32,5 +35,20 @@ FetchContent_Declare(sol2
     SOURCE_SUBDIR include
 )
 FetchContent_MakeAvailable(raylib enet sol2)
+
+# GLFW skips every sleeping display on macOS. Keep the online primary display
+# available so hidden render tests can create a context without waking a monitor.
+if(APPLE AND TARGET glfw)
+    get_target_property(glfw_sources glfw SOURCES)
+    if("cocoa_monitor.m" IN_LIST glfw_sources)
+        file(READ "${raylib_SOURCE_DIR}/src/external/glfw/src/cocoa_monitor.m" monitor)
+        string(REPLACE "if (CGDisplayIsAsleep(displays[i]))"
+            "if (CGDisplayIsAsleep(displays[i]) && displays[i] != CGMainDisplayID())"
+            monitor "${monitor}")
+        file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/cocoa_monitor.m" CONTENT "${monitor}" @ONLY)
+        list(REMOVE_ITEM glfw_sources cocoa_monitor.m)
+        set_property(TARGET glfw PROPERTY SOURCES ${glfw_sources} "${CMAKE_BINARY_DIR}/cocoa_monitor.m")
+    endif()
+endif()
 
 set_property(TARGET raylib PROPERTY SYSTEM TRUE)

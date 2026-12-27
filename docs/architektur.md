@@ -4,10 +4,10 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 
 | Schicht | Verantwortung |
 | --- | --- |
-| [native/](../native/) | Prozesse, Zeit, Fenster, Eingaben, GPU-Puffer, Zeichenaufrufe, ENet, SDL3 und Opus. C++ verwaltet die Lebensdauer der nativen Ressourcen. |
+| [native/](../native/) | Prozesse, Zeit, Fenster, Eingaben, lokale Profildateien, glTF, GPU-Puffer, Zeichenaufrufe, ENet, SDL3 und Opus. C++ verwaltet die Lebensdauer der nativen Ressourcen. |
 | [engine/](../engine/) | Start und Taktung, Sitzungen, Netzwerkprotokoll, räumliche Suche, Kollision, Streaming, Kamera, Darstellung und Sprachkanäle in Lua. |
-| [games/linden/](../games/linden/) | Orte, Figuren, Bewegung, Türen, Sitzen, Winken, Hörweite, Tastaturbelegung und HUD des Spielpakets in Lua. |
-| [shaders/](../shaders/) | GLSL für Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und Zeichenreihenfolge fest. |
+| [games/linden/](../games/linden/) | Orte, Charaktereditor, Animation, Bewegung, Türen, Sitzen, Winken, Hörweite, Tastaturbelegung und HUD des Spielpakets in Lua. |
+| [shaders/](../shaders/) | GLSL für Skelettanimation, Mimik, Materialien, Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und Zeichenreihenfolge fest. |
 
 ## Eine Interaktion vom Tastendruck bis zum Bild
 
@@ -33,6 +33,7 @@ Mit `--game name` laden alle Prozesse lokal `games/name/init.lua`. Paket-ID und 
 - Das Spiel liefert `id`, `title`, `capacity`, `visibility`, `layout`, `spawn` und `step`. Optional sind `action`, `voice` und `state`. [Der Protokolltest](../tests/protocol.lua) enthält ein minimales Serverpaket ohne diese drei Module.
 - [state.lua](../games/linden/state.lua) kodiert die zusätzlichen Spielerdaten für den Transport. Ein Paket kann dafür bis zu 32 ASCII-Zeichen aus Buchstaben, Ziffern, Unterstrich, Bindestrich und Doppelpunkt verwenden.
 - [client.lua](../games/linden/client.lua) wählt Eingaben, Szenerie, Avatar, Kameraanpassung und HUD. Ein einfaches erstes Experiment ist eine Änderung von `Voice.modes` in [voice.lua](../games/linden/voice.lua). Dieselbe Tabelle speist die serverseitige Hörweite und die Anzeige im Client.
+- Optional implementiert das Paket einen [Charaktereditor](charaktere.md). `editor.new(config, fonts)` liefert ein Objekt mit `open(player)`, `control(dt)`, `sync(session)`, `render(renderer, time)` und dem Schalter `active`. Während der Vorschau laufen Netzwerk und Sprachwiedergabe weiter. Der Server erhält die Auswahl als gewöhnliche Spielaktion.
 
 ## HUD und CEF
 

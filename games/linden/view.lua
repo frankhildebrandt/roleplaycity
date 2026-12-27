@@ -1,3 +1,4 @@
+local Motion = require("games.linden.character.motion")
 local verbs = {sit = "Hinsetzen", stand = "Aufstehen", open = "Tür öffnen", close = "Tür schließen"}
 
 local function nameplates(client, me)
@@ -5,7 +6,8 @@ local function nameplates(client, me)
     local camera, renderer = client.camera, client.scene.renderer
     for id, actor in pairs(client.actors.visible) do
         if id ~= me.id then
-            local head = {x = actor.x, y = actor.state.sitting and 1.71 or 1.98, z = actor.z}
+            local eyes = Motion.eyeHeight(tonumber(actor.state.look:sub(1, 1)), actor.state.sitting)
+            local head = {x = actor.x, y = eyes + 0.21, z = actor.z}
             local x, y, depth = renderer:project(head.x, head.y, head.z)
             if depth > 0 and depth < 22 and client.world:trace(camera.eye, head) == 1 then
                 result[#result + 1] = {
@@ -26,7 +28,9 @@ return function(client)
     end
     local verb = game.interaction(world, session.players[me.id], session.players)
     local voice = game.voice and game.voice.modes[me.state.mode]
+    local editor = client.editor
     return {
+        notice = editor and editor.untilTime and clock.now() < editor.untilTime and editor.message,
         name = me.name, location = game.location(world, me), count = session.count,
         labels = nameplates(client, me), help = client.help, firstPerson = client.camera.first,
         interact = verbs[verb],

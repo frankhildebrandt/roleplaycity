@@ -4,11 +4,19 @@
 #include <opus.h>
 #include <sol/sol.hpp>
 
+#include <cmath>
 #include <memory>
 #include <optional>
 
 namespace {
 constexpr int maxBytes = 512;
+
+double level(std::string_view pcm) {
+    double sum = 0;
+    for (double sample : rpc::readFrame(pcm))
+        sum += sample * sample;
+    return std::sqrt(sum / rpc::frameSamples) / 32768;
+}
 
 bool valid(std::string_view frame) {
     return !frame.empty() && frame.size() <= maxBytes &&
@@ -62,6 +70,7 @@ class Decoder {
 
 void rpc::bindCodec(sol::state& lua) {
     auto opus = lua.create_named_table("opus", "valid", &valid, "samples", frameSamples, "rate", sampleRate);
+    opus.set_function("level", &level);
     opus.new_usertype<Encoder>("Encoder", sol::constructors<Encoder()>(), "encode", &Encoder::encode);
     opus.new_usertype<Decoder>("Decoder", sol::constructors<Decoder()>(), "decode", &Decoder::decode);
 }

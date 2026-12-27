@@ -26,17 +26,18 @@ function Client.new(game, config, devices)
     local style = require("games." .. game.id .. ".client")
     local self = setmetatable({
         game = game, config = config, style = style, voice = Voice.new(devices), world = world,
-        actors = Actors.new(), camera = Camera.new(), scene = Scene.new(world, style, fonts), help = false,
+        actors = Actors.new(style.snap), camera = Camera.new(), scene = Scene.new(world, style, fonts), help = false,
     }, Client)
     self.dispatch = function(action) self:action(action) end
     self.hud = style.hud.new(fonts, self.dispatch)
+    if style.editor then self.editor = style.editor.new(config, fonts) end
     return self
 end
 
 function Client:connect()
     self.voice:close()
     self.session = Session.new(self.game, self.config)
-    self.actors = Actors.new()
+    self.actors = Actors.new(self.style.snap)
 end
 
 function Client:action(action)
@@ -46,6 +47,12 @@ function Client:action(action)
         self.camera.first = not self.camera.first
     elseif action == "help" then
         self.help = not self.help
+    elseif action == "editor" and self.editor then
+        local me = self.session.players[self.session.id]
+        if me then
+            self.help = false
+            self.editor:open(me)
+        end
     else
         self.session:action(action)
     end
@@ -59,16 +66,25 @@ function Client:poll(dt)
     end)
     self.world.open = session.open
     self.actors:update(session.players, dt)
+    if self.editor then self.editor:sync(session) end
     if session.closed then self.voice:close() end
     return self.actors.visible[session.id]
 end
 
 function Client:control(dt)
+    local editing = self.editor and self.editor.active
+    if not editing and input.pressed(key.escape) then self.quit = true return end
     if self.session.closed then
         if input.pressed(key.enter) then self:connect() end
         return
     end
-    local x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
+    local x, z, run, talk = 0, 0, false, false
+    if editing then
+        self.editor:control(dt)
+        self.editor:sync(self.session)
+    else
+        x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
+    end
     self.session:move(x, z, run)
     self.voice:capture(self.game.voice and talk and self.session.id ~= nil, function(frame) self.session:voice(frame) end)
     self.session.host:flush()
@@ -77,7 +93,13 @@ end
 function Client:render(time, capture)
     self.voice:update(self.session.players)
     local player = self.actors.visible[self.session.id]
-    if player then
+    local editing = self.editor and self.editor.active and player
+    if editing then
+        self.editor:render(self.scene.renderer, time)
+    elseif player then
+        for id, actor in pairs(self.actors.visible) do
+            actor.level = self.voice:level(id ~= player.id and id or nil)
+        end
         if self.style.viewpoint then self.style.viewpoint(self.camera, self.session.players[player.id]) end
         self.camera:place(self.world, player)
         self.scene:update(player, self.actors.visible, capture ~= nil)
@@ -85,7 +107,7 @@ function Client:render(time, capture)
     else
         window.begin()
     end
-    self.hud:present(self.style.view(self))
+    if not editing then self.hud:present(self.style.view(self)) end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish()
 end
@@ -96,10 +118,11 @@ function Client:close()
 end
 
 function Client.run(game, config)
+    math.randomseed(os.time() + math.floor(clock.now() * 1e6))
     local client = Client.new(game, config)
     client:connect()
     local last = clock.now()
-    while not window.closing() do
+    while not client.quit and not window.closing() do
         local now = clock.now()
         local dt = math.min(now - last, 0.1)
         last = now

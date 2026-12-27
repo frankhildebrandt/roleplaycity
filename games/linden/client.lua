@@ -1,16 +1,20 @@
+local Motion = require("games.linden.character.motion")
+
 local function viewpoint(camera, player)
     local seated = player.state.sitting
     if seated and (not camera.seated or camera.lastFirst ~= camera.first) then
         camera.yaw = -player.yaw + (camera.first and 0 or 0.36)
         camera.pitch = camera.first and 0.07 or 0.2
     end
-    camera.height = seated and 1.37 or 1.64
+    camera.height = Motion.eyeHeight(tonumber(player.state.look:sub(1, 1)), seated)
     camera.seated, camera.lastFirst = seated, camera.first
 end
 
 return {
+    snap = function(previous, current) return previous.sitting ~= current.sitting end,
     viewpoint = viewpoint,
     hud = require("games.linden.hud"),
+    editor = require("games.linden.editor"),
     view = require("games.linden.view"),
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),

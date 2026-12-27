@@ -8,6 +8,10 @@ end
 
 local function read(camera, dt, dispatch)
     if not window.focused() then return 0, 0, false, false end
+    if pressed("K") then
+        dispatch("editor")
+        return 0, 0, false, false
+    end
     local dx, dy = input.delta()
     local drag = input.mouse(1)
     camera:look(axis(key.right, key.left) * dt * 2.2 + (drag and dx * 0.004 or 0),

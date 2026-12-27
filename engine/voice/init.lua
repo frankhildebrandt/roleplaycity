@@ -9,6 +9,7 @@ function Voice:stop()
     if self.mic then self.mic:close() end
     if self.pending then self.issue = nil end
     self.mic, self.encoder, self.pressed, self.pending = nil, nil, false, false
+    self.localLevel = nil
 end
 
 -- Permission is requested only on a fresh push-to-talk press.
@@ -36,6 +37,8 @@ function Voice:capture(pressed, send)
     for _ = 1, 5 do
         local pcm = self.mic:read()
         if not pcm then return end
+        self.localLevel = opus.level(pcm)
+        self.localTime = clock.now()
         send(self.encoder:encode(pcm))
     end
     self.mic:clear()
@@ -70,6 +73,17 @@ function Voice:receive(speaker, listener, yaw, gain, packet)
     if track.stream:queued() > 5 then track.stream:clear() end
     if not track.stream:write(pcm, left, right) then self.issue = "Audioausgabe gestört" end
     track.last = now
+    track.level = opus.level(pcm)
+end
+
+function Voice:level(id)
+    local track = self.listeners[id]
+    if not id then
+        if self.localLevel and clock.now() - self.localTime < 0.1 then return self.localLevel end
+    elseif track and clock.now() - track.last < 0.1 then
+        return track.level
+    end
+    return 0
 end
 
 function Voice:playing(id)

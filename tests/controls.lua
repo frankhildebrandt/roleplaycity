@@ -29,7 +29,7 @@ window.focused = function() return true end
 down = {[string.byte("W")] = true, [string.byte("D")] = true}
 x, z = read()
 assert(x > 0 and z < 0 and math.abs(x*x + z*z - 1) < 0.00001)
-for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "mute", C = "camera", H = "help"}) do
+for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "mute", C = "camera", H = "help", K = "editor"}) do
     down = {[string.byte(letter)] = true}
     read()
     assert(table.remove(actions) == action)

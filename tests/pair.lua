@@ -3,6 +3,8 @@ local Devices = require("tests.devices")
 local tableWalk = require("tests.table_walk")
 local Pair = {}
 Pair.__index = Pair
+local Look = require("games.linden.character.look")
+local selected = {"1233222266455222", "2142823156565111"}
 
 function Pair:stage(name)
     print(("Client %d | %s | %d Opus frames"):format(self.slot, name, self.stats.received))
@@ -24,7 +26,22 @@ function Pair:walk(me, other, elapsed, received)
     local session, state = self.client.session, self.state
     local x, z = 0, 0
     local doorOpen = next(session.open) ~= nil
-    if state == "near" then
+    if state == "editor" then
+        if elapsed > 0.35 then
+            assert(me.state.look ~= selected[self.slot], "An unsaved draft was replicated")
+            self.client.editor:save()
+            self:stage("appearance")
+        end
+    elseif state == "appearance" then
+        if me.state.look == selected[self.slot] and other.state.look == selected[3 - self.slot] then
+            self.appearanceOK = true
+            self:stage("near")
+        end
+    elseif state == "near" then
+        if not self.waveSent and elapsed > 0.24 then
+            session:action("wave")
+            self.waveSent = true
+        end
         self.waved = self.waved or other.state.wave > 0
         if self.slot == 2 and received >= 35 and self.waved then self:stage("leaving") end
         if self.slot == 1 and other.x > 14 then self:stage("distant") end
@@ -106,12 +123,17 @@ function Pair:run()
         if self.state == "complete" and now - self.since > 0.5 then break end
         if me and other then
             if not self.state then
-                self:stage("near")
-                session:action("wave")
+                self.client:action("editor")
+                self.client.editor.draft = Look.decode(selected[self.slot])
+                self:stage("editor")
                 deadline = now + 35
             end
             self:walk(me, other, now - self.since, self.stats.received - self.startFrames)
-            self.client.voice:capture(true, function(packet) session:voice(packet) end)
+            self.client.voice:capture(self.appearanceOK, function(packet) session:voice(packet) end)
+            if self.appearanceOK then
+                assert(me.state.look == selected[self.slot] and other.state.look == selected[3 - self.slot])
+                self.mouthOK = self.mouthOK or self.client.voice:level(other.id) > 0.01
+            end
             session.host:flush()
         end
         self.client:render(now, self.capture)
@@ -120,9 +142,10 @@ function Pair:run()
     until window.closing()
     self.client:close()
     assert(self.distanceOK and self.doorOK and self.waved and self.state == "complete")
+    assert(self.appearanceOK and self.mouthOK)
     assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
     assert(self.stats.opens == 1 and self.stats.closes == 1)
-    print(("PASS pair %d | sent %d | decoded %d | distance, doors, wave, resume, seats OK")
+    print(("PASS pair %d | sent %d | decoded %d | editor, voice level, distance, doors, wave, resume, seats OK")
         :format(self.slot, self.stats.captured, self.stats.received))
 end
 

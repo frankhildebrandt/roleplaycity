@@ -34,6 +34,7 @@ void openWindow(int width, int height, const std::string& title, bool hidden) {
                    (hidden ? FLAG_WINDOW_HIDDEN : 0));
     InitWindow(width, height, title.c_str());
     if (!IsWindowReady()) throw std::runtime_error("Could not open a 3D window");
+    SetExitKey(KEY_NULL);
     const auto scale = windowScale();
     SetWindowMinSize(std::lround(560 * scale.x), std::lround(420 * scale.y));
 }
@@ -76,6 +77,11 @@ void rpc::bindWindow(sol::state& lua) {
     input.set_function("down", &IsKeyDown);
     input.set_function("pressed", &IsKeyPressed);
     input.set_function("mouse", &IsMouseButtonDown);
+    input.set_function("clicked", &IsMouseButtonPressed);
+    input.set_function("position", [] {
+        const auto cursor = GetMousePosition();
+        return std::pair{cursor.x, cursor.y};
+    });
     input.set_function("delta", [] {
         const auto delta = GetMouseDelta();
         return std::pair{delta.x, delta.y};
@@ -84,5 +90,5 @@ void rpc::bindWindow(sol::state& lua) {
     input.set_function("capture", [](bool enabled) { enabled ? DisableCursor() : EnableCursor(); });
     lua.create_named_table("key", "left", KEY_LEFT, "right", KEY_RIGHT, "up", KEY_UP, "down", KEY_DOWN,
                            "shift", KEY_LEFT_SHIFT, "tab", KEY_TAB, "f1", KEY_F1, "enter", KEY_ENTER, "space",
-                           KEY_SPACE);
+                           KEY_SPACE, "escape", KEY_ESCAPE);
 }

@@ -34,3 +34,16 @@ assert(sim:action(b, "use") and b.state.sitting and b.yaw == 0)
 assert(Game.location(world, b) == "Brunnenplatz")
 tick()
 assert(sim:action(b, "use") and not world:blocked(b.x, b.z, Game.radius))
+
+-- A remote character must sit on the seat in the same frame the seated pose starts.
+local actors = require("engine.client.actors").new(require("games.linden.client").snap)
+local function renderState(x, sitting)
+    actors:update({{id = 1, name = "Anna", x = x, z = 2, yaw = x, speed = 0, state = {sitting = sitting}}}, 1/60)
+    return actors.visible[1]
+end
+renderState(0, false)
+local moving = renderState(0.1, false)
+assert(moving.x > 0 and moving.x < 0.1)
+local seated = renderState(1.1, true)
+assert(math.abs(seated.x - 1.1) < 0.001 and math.abs(seated.yaw - 1.1) < 0.001)
+assert(math.abs(renderState(0.1, false).x - 0.1) < 0.001)

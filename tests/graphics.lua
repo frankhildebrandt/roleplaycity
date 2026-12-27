@@ -12,6 +12,19 @@ local function capture(name)
     print(name, math.floor((clock.now() - started) * 1000) .. " ms")
 end
 capture("lindenkai")
+client:action("editor")
+capture("charakter")
+client.editor:select(2)
+capture("gesicht")
+client.editor:select(3)
+capture("haare")
+client.editor:select(4)
+capture("stil")
+client.editor.name = other.name
+client.editor:open(other)
+capture("portraet")
+client.editor:cancel()
+client.editor.name = me.name
 me.x, me.z = 0, 2
 capture("eingang")
 me.x, me.z = 0, -2.25
@@ -34,9 +47,21 @@ me.x, me.z = 48, 3.7
 other.x, other.z = 49.8, 1.4
 client.camera.yaw = 0
 capture("brunnen")
+require("tests.wardrobe")(client.scene.renderer)
 window.resize(640, 480)
 client.help = true
 capture("hilfe")
+client:action("editor")
+capture("editor-klein")
+client.editor:cancel()
 local width, height = window.size()
 assert(math.abs(width - 640) <= 1 and math.abs(height - 480) <= 1,
        ("Resizing changed the logical HUD size to %dx%d"):format(width, height))
+window.resize(560, 420)
+client:action("editor")
+client.editor.name = string.rep("W", 16)
+client.editor:select(2)
+capture("gesicht-klein")
+client.editor:select(4)
+capture("stil-klein")
+client.editor:cancel()
