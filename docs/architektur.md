@@ -9,6 +9,15 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 | [games/linden/](../games/linden/) | Orte, Charaktereditor, Animation, Bewegung, Türen, Sitzen, Winken, Hörweite, Kontakte, Telefonie, Tablet, Tastaturbelegung und UI des Spielpakets in Lua. |
 | [shaders/](../shaders/) | GLSL für Skelettanimation, Mimik, Materialien, Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und Zeichenreihenfolge fest. |
 
+## Leistung messen
+
+Lua legt die Regeln fest und steuert den Ablauf. Wird Lua zum Engpass, übernimmt
+C++ die rechenintensive Arbeit über eine kleine Schnittstelle. Ein Aufruf übergibt
+zum Beispiel einen Satz Platzierungen für die ganze Kachel. So muss die Engine
+die Sprachgrenze nur einmal pro Satz überqueren. Die Messung vor und nach
+dem Umbau verwendet die gleiche Szene, Kameraposition und Detailstufe.
+Serverzeiten, Aufbau der Geometrie und Zeichnen werden getrennt ausgewertet.
+
 ## Eine Interaktion vom Tastendruck bis zum Bild
 
 1. [controls.lua](../games/linden/controls.lua) meldet bei **E** die Absicht `use`. Der Client sendet keine gewünschte Zielposition.
