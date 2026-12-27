@@ -5,12 +5,16 @@ import cookware
 import front
 import furniture
 import garden
+import joinery
 import lights
+import office
+import panorama
 import pantry
 import service
 import shell
 import signs
 import tableware
+import wing
 
 RECIPES = {
     "restaurant_abzug": appliances.abzug,
@@ -24,7 +28,9 @@ RECIPES = {
     "restaurant_brett": cookware.brett,
     "restaurant_bruecke": service.bruecke,
     "restaurant_buch": service.buch,
+    "restaurant_bueroschild": signs.bueroschild,
     "restaurant_deckel": cookware.deckel,
+    "restaurant_dienstplan": office.dienstplan,
     "restaurant_dorsch": pantry.dorsch,
     "restaurant_empfang": service.empfang,
     "restaurant_flasche": pantry.flasche,
@@ -42,12 +48,16 @@ RECIPES = {
     "restaurant_markise": front.markise,
     "restaurant_menue": tableware.menue,
     "restaurant_messer": tableware.messer,
+    "restaurant_notebook": office.notebook,
     "restaurant_ofen": appliances.ofen,
+    "restaurant_panorama": panorama.panorama,
     "restaurant_passmodul": service.passmodul,
     "restaurant_pendel": lights.pendel,
     "restaurant_pfanne": cookware.pfanne,
     "restaurant_rundtisch": furniture.rundtisch,
+    "restaurant_schiebetuer": joinery.schiebetuer,
     "restaurant_schild": front.schild,
+    "restaurant_seitenfluegel": wing.seitenfluegel,
     "restaurant_serviette": tableware.serviette,
     "restaurant_spuele": appliances.spuele,
     "restaurant_spuelmaschine": appliances.spuelmaschine,
@@ -59,10 +69,13 @@ RECIPES = {
     "restaurant_tisch": furniture.tisch,
     "restaurant_tischset": tableware.tischset,
     "restaurant_topf": cookware.topf,
+    "restaurant_trennwand": joinery.trennwand,
     "restaurant_tuerfluegel": front.tuerfluegel,
     "restaurant_vase": garden.vase,
     "restaurant_vorrat": pantry.vorrat,
     "restaurant_waermelampe": lights.waermelampe,
     "restaurant_wappen": front.wappen,
+    "restaurant_wc_schild": signs.wc_schild,
+    "restaurant_wegweiser": signs.wegweiser,
     "restaurant_zitrone": pantry.zitrone,
 }

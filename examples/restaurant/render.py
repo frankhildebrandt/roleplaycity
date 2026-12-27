@@ -48,7 +48,7 @@ def assemble():
         if name == "restaurant_pendel":
             glow = light("POINT", (x, -z, y - 0.12), 72, (1, 0.71, 0.46))
             glow.data.shadow_soft_size = 0.36
-    return meshes["restaurant_haus"]
+    return meshes
 
 
 def studio():
@@ -103,15 +103,12 @@ def save():
     bpy.ops.wm.save_as_mainfile(filepath=str(SCREENS.parent / "restaurant.blend"), compress=True, copy=True)
 
 
-def section(house):
-    """Cut only the studio copy. The exported shell always includes the full roof."""
+def cut(house, planes, edge):
     bm = bmesh.new()
     bm.from_mesh(house)
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.00001)
-    edge = bpy.data.materials.new("Schnittkante")
-    edge.diffuse_color = (0.76, 0.59, 0.37, 1)
     house.materials.append(edge)
-    for origin, normal in (((0, 0, 3.57), (0, 0, 1)), ((0, 0.35, 0), (0, -1, 0))):
+    for origin, normal in planes:
         result = bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces],
                                         plane_co=origin, plane_no=normal, clear_outer=True)
         edges = [e for e in result["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
@@ -119,25 +116,39 @@ def section(house):
             face.material_index = len(house.materials) - 1
     bm.to_mesh(house)
     bm.free()
+
+
+def section(meshes):
+    """Cut only the studio copy. The saved building retains both complete roofs."""
+    edge = bpy.data.materials.new("Schnittkante")
+    edge.diffuse_color = (0.76, 0.59, 0.37, 1)
+    house = meshes["restaurant_haus"]
+    height = ((0, 0, 2.33), (0, 0, 1))
+    cut(house, [height, ((0, 0.35, 0), (0, -1, 0))], edge)
+    cut(meshes["restaurant_seitenfluegel"], [height, ((0, -4.18, 0), (0, -1, 0))], edge)
+    for model in ("restaurant_trennwand", "restaurant_schiebetuer"):
+        cut(meshes[model], [height], edge)
+    overhead = {"restaurant_pendel", "restaurant_wegweiser", "restaurant_panorama", "restaurant_bild",
+                "restaurant_wc_schild", "restaurant_bueroschild", "restaurant_anlieferung", "wanduhr"}
     for obj in SCENE.objects:
-        if obj.type != "MESH" or not obj.data.name.startswith("restaurant_"):
+        if obj.type != "MESH" or obj.data.name not in meshes:
             continue
-        frontage = obj.location.y < 0.35 and obj.data != house
-        if frontage or obj.data.name == "restaurant_pendel":
+        frontage = obj.location.y < 0.5 and obj.data != house
+        if frontage or obj.data.name in overhead:
             obj.hide_render = True
 
 
 def main():
     floor = studio()
-    house = assemble()
+    meshes = assemble()
     if "--draft" in sys.argv:
         SCENE.cycles.samples = 5
         SCENE.render.resolution_percentage = 50
-    render("modell", (15, -28, 17), (0, 5, 3.64), 24, 1800, 1360)
+    render("modell", (-16, -28, 16), (-1.36, 5.41, 3.06), 25.8, 1800, 1360)
     save()
     floor.location.z = -0.114
-    section(house)
-    render("schnitt", (9, -23, 29), (0, 6.62, 1.49), 22, 1800, 1530)
+    section(meshes)
+    render("schnitt", (-4.2, -11, 42), (-1.85, 6.7, 1.35), 23.54, 1800, 1510)
 
 
 if __name__ == "__main__":
