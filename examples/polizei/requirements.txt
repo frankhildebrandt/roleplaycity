@@ -1,0 +1,3 @@
+greenware==0.1.7
+numpy
+Pillow>=10.1
