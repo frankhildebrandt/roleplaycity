@@ -1,6 +1,8 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/roleplaycity.png" width="96" height="96" alt="RoleplayCity">
 
 # RoleplayCity
+
+[GPL-3.0-only](LICENSE) · [Lizenzen und Quellen](NOTICE.md) · [Architektur](docs/architektur.md) · [Bauen mit Blender und Lua](docs/bauen.md)
 
 Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr. Über ihr Handy können sie Nummern austauschen, schreiben, einen Treffpunkt teilen und einander anrufen. Von der Altstadt führen Straßen zum Tannenpass, nach Mühlgrund und an die Küste.
 

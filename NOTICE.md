@@ -1,0 +1,28 @@
+# RoleplayCity
+
+Copyright © 2026 Frank Hildebrandt und die Mitwirkenden von RoleplayCity
+
+Für den eigenen Quellcode, die Skripte, Dokumentation und die im Projekt erstellten Spielinhalte gilt, soweit am jeweiligen Bestandteil nichts anderes angegeben ist, die [GNU General Public License, Version 3](LICENSE) (SPDX `GPL-3.0-only`). Du darfst sie unter diesen Bedingungen verwenden, ändern und weitergeben. Das Programm wird ohne Gewährleistung bereitgestellt.
+
+Zum [Quellcode](https://github.com/frankhildebrandt/roleplaycity) gehören die Build-Skripte, die Lua-Pakete, die [Blender- und Modellquellen](examples) sowie die [Werkzeuge für den Export](scripts). Verwende bei einem Binärpaket den zugehörigen Stand des Repositorys. Der Spielzugang zur betriebenen Insel ist von der Softwarelizenz unabhängig.
+
+## Übernommene Inhalte und Werkzeuge
+
+- Die [Figuren, Formdaten und Texturen von MakeHuman und MPFB](assets/characters/README.md) stehen unter CC0 1.0. Die Quellen, Urheber und Schritte zur Aufbereitung sind dort aufgeführt. Die Freigabe der Quelldaten bleibt bestehen.
+- Die Objektbibliothek entsteht aus eigenen Modellen und Rezepten. Blender, Greenware, Marmor, NumPy und Pillow dienen zur Bearbeitung. Für Systemschriften verwendet das Spiel lokal installierte Dateien.
+- Das neue Leuchtturm-Motiv wurde für RoleplayCity mit OpenAI Image Generation erzeugt. Die Inselansichten sind Aufnahmen aus dem Spiel.
+
+## Bibliotheken
+
+Die Bibliotheken behalten ihre jeweiligen Lizenzen. Bei der Weitergabe gebauter Programme gehören die zugehörigen Lizenz- und Urheberhinweise zum Paket.
+
+| Bestandteil | Lizenz und Quelle |
+| --- | --- |
+| LuaJIT einschließlich Lua | [MIT](https://luajit.org/luajit.html) |
+| sol2 | [MIT](https://github.com/ThePhD/sol2/blob/v3.5.0/LICENSE.txt) |
+| ENet | [MIT](https://github.com/lsalzman/enet/blob/v1.3.18/LICENSE) |
+| raylib mit GLFW | [zlib/libpng](https://github.com/raysan5/raylib/blob/6.0/LICENSE) und Hinweise der eingebundenen Komponenten |
+| SDL3 | [zlib](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) |
+| Opus | [BSD-3-Clause und ergänzende Hinweise](https://opus-codec.org/license/) |
+
+Die ursprünglichen Quellen der C++-Bibliotheken sind in [CMake](cmake/dependencies.cmake) und im [vcpkg-Manifest](vcpkg.json) benannt. Die Anpassung für schlafende Mac-Bildschirme erfolgt beim Konfigurieren des Builds in CMake.
