@@ -85,7 +85,7 @@ Caption caption(Phase phase) {
     case Phase::ready:
         return {"Bereit zum Spielen", "Spielen", tide};
     case Phase::playing:
-        return {"Schließen trennt die Spielverbindung", "Spiel läuft", tide};
+        return {"Spielstart", "Bitte warten", tide};
     case Phase::error:
         return {"Start unterbrochen", "Erneut versuchen", {255, 151, 129, 255}};
     case Phase::exit:

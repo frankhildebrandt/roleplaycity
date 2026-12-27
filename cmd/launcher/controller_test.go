@@ -52,12 +52,19 @@ func runScript(t *testing.T, app controller, commands ...string) string {
 	}
 	close(input)
 	var phases []string
-	app.run(t.Context(), input, func(phase string, n int, text string) {
+	show := func(phase string, n int, text string) {
 		if n < 0 || n > 100 || text == "" || strings.ContainsAny(text, "\t\r\n") || strings.Contains(text, "test-private") {
 			t.Errorf("invalid %s status", phase)
 		}
 		phases = append(phases, phase)
-	})
+	}
+	open := func() (*panel, error) {
+		ctx, cancel := context.WithCancel(t.Context())
+		return &panel{ctx: ctx, commands: input, show: show, close: func() error { cancel(); return nil }}, nil
+	}
+	if err := app.run(t.Context(), open); err != nil {
+		t.Fatal(err)
+	}
 	return strings.Join(phases, " ")
 }
 
@@ -75,11 +82,12 @@ func TestRecheckBeforeEveryGame(t *testing.T) {
 			opt.Progress(0, 0)
 			return fmt.Sprintf("release-%d", installs), nil
 		},
-		play: func(_ context.Context, session access.Session, dir string) error {
+		play: func(_ context.Context, session access.Session, dir string, started func()) error {
 			starts++
 			if session != s || dir != fmt.Sprintf("release-%d", starts+1) {
 				t.Error("game used an outdated installation")
 			}
+			started()
 			return nil
 		},
 	}
@@ -102,10 +110,11 @@ func TestRetryRequiresVerification(t *testing.T) {
 			}
 			return "checked", nil
 		},
-		play: func(context.Context, access.Session, string) error {
+		play: func(_ context.Context, _ access.Session, _ string, started func()) error {
 			if installs != 4 {
 				t.Fatal("launched without verification")
 			}
+			started()
 			return nil
 		},
 	}
@@ -132,7 +141,7 @@ func TestAccessChangesClearSession(t *testing.T) {
 			}
 			return "checked", nil
 		},
-		play: func(context.Context, access.Session, string) error { return access.ErrMembership },
+		play: func(context.Context, access.Session, string, func()) error { return access.ErrMembership },
 	}
 	got := runScript(t, app, "login", "retry", "login", "play", "retry", "play", "login")
 	if got != "login auth download login auth download ready download playing login auth download ready" || logins != 3 {

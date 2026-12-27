@@ -65,7 +65,7 @@ bool preview(const View& view, const std::string& prefix) {
         "auth\t0\tBestätige die Anmeldung im Browser und kehre dann hierher zurück.",
         "download\t63.2\tSpieldaten werden geladen · 86,2 MB von 136,4 MB",
         "ready\t100\tDie Spieldaten sind aktuell. Viel Spaß auf der Insel!",
-        "playing\t100\tDeine Verbindung zum Server ist aktiv.",
+        "playing\t100\tDas Fenster schließt sich und erscheint nach dem Spiel wieder.",
         "error\t0\tDie Verbindung zum Server wurde unterbrochen. Versuche es in einem Moment erneut.",
     };
     for (const std::string_view line : samples) {
@@ -108,7 +108,7 @@ void run(const View& view) {
         BeginDrawing();
         view.draw(state, hover);
         EndDrawing();
-        SetTargetFPS(state.phase == Phase::playing || IsWindowMinimized() ? 5 : 30);
+        SetTargetFPS(IsWindowMinimized() ? 5 : 30);
     }
     Channel::send("quit");
 }

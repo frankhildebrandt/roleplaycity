@@ -70,7 +70,9 @@ func start(ctx context.Context, args []string) error {
 		install: update.Install,
 		play:    play,
 	}
-	return serve(ctx, window(ctx, exe), app.run)
+	return app.run(ctx, func() (*panel, error) {
+		return openPanel(ctx, window(ctx, exe))
+	})
 }
 
 func settings(origin, key string) (update.Options, error) {

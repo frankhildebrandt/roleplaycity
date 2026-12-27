@@ -14,7 +14,7 @@ Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die
 
 1. Lade den [Launcher für macOS auf Apple Silicon oder Windows x64](https://roleplaycity.hildebrandt.io/) herunter. Entpacke die ganze ZIP-Datei und öffne **RoleplayCity**.
 2. Klicke **Mit Discord anmelden** und bestätige im Browser den Zugriff mit deinem Konto auf dem Discord-Server RoleplayCity. Der Launcher prüft den Spielstand und lädt fehlende oder geänderte Dateien.
-3. Klicke auf **Spielen**. Lass das Fenster im Hintergrund geöffnet. Es trägt die verschlüsselte Verbindung für den Client und die Sprache. Mit **H** findest du im Spiel das Handbuch. Beim ersten Besuch gibst du deiner Figur einen Rollenspielnamen und ein Alter. Später kehrst du zu deiner gespeicherten Figur zurück.
+3. Klicke auf **Spielen**. Das Launcher-Fenster schließt sich beim Spielstart und öffnet sich wieder, sobald du das Spiel beendest. Die verschlüsselte Verbindung für Spiel und Sprache bleibt im Hintergrund aktiv. Mit **H** findest du im Spiel das Handbuch. Beim ersten Besuch gibst du deiner Figur einen Rollenspielnamen und ein Alter. Später kehrst du zu deiner gespeicherten Figur zurück.
 
 Die Testpakete haben noch keine Apple-Notarisierung oder Windows-Herausgebersignatur. macOS oder Windows können den Start blockieren. Der [Quellcode](#aus-dem-quellcode-starten) lässt sich auch für lokale Spielrunden ohne Discord bauen. Für den Zugang zum betriebenen Server gelten die [Spielregeln](https://roleplaycity.hildebrandt.io/terms) und die [Datenschutzhinweise](https://roleplaycity.hildebrandt.io/privacy).
 
