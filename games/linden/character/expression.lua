@@ -18,6 +18,8 @@ end
 
 -- Only turn toward visible people in front of us. Give the active speaker priority.
 local function focus(player, actors, world)
+    if player.state.device == 3 then return 0, 0 end
+    if player.state.device then return -0.06, -0.66 end
     if not actors or player.speed > 0.8 then return 0, 0 end
     local from, best, yaw, pitch = eyes(player, world), 36, 0, 0
     for _, other in pairs(actors) do
@@ -52,14 +54,15 @@ function Expression.new()
 end
 
 function Expression:apply(pose, player, time, dt, wave, actors, world)
-    if not self.refresh or time >= self.refresh or dt >= 0.25 then
+    if not self.refresh or time >= self.refresh or dt >= 0.25 or self.device ~= player.state.device then
+        self.device = player.state.device
         self.goal, self.elevation = focus(player, actors, world)
         self.refresh = time + 0.13
     end
     local beat = time + 1.9 * player.id
     local glance = 0.044 * math.tanh(6 * sin(beat * 1.62)) + 0.026 * sin(beat * 0.65)
     local gaze = self.goal + glance
-    local elevation = max(-0.43, min(0.39, self.elevation)) + 0.017 * sin(beat * 1.34)
+    local elevation = max(player.state.device and -0.66 or -0.43, min(0.39, self.elevation)) + 0.017 * sin(beat * 1.34)
     local head, eye = 1 - exp(-7 * dt), 1 - exp(-28 * dt)
     self.yaw = self.yaw + (0.63 * gaze - self.yaw) * head
     self.pitch = self.pitch + (0.52 * elevation - self.pitch) * head

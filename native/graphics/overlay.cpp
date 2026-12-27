@@ -59,6 +59,12 @@ void rpc::bindOverlay(sol::state& lua) {
     overlay.set_function("clear", [](uint32_t rgb) { ClearBackground(color(rgb)); });
     overlay.set_function("clip", &BeginScissorMode);
     overlay.set_function("unclip", &EndScissorMode);
+    overlay.set_function("push", [](float x, float y, float scale) {
+        rlPushMatrix();
+        rlTranslatef(x, y, 0);
+        rlScalef(scale, scale, 1);
+    });
+    overlay.set_function("pop", &rlPopMatrix);
     overlay.set_function("line3d", [](float x, float y, float z, float bx, float by, float bz, uint32_t rgb) {
         DrawLine3D({x, y, z}, {bx, by, bz}, color(rgb));
     });

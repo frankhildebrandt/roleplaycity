@@ -49,10 +49,16 @@ end
 local function details(map, l, seated, over, accent)
     local fonts, go, target = map.fonts, l.go, l.targets[map.index]
     local name = target.name
+    local description = target.description
     if map.group == 2 then name = ("%s  ·  %d × %d m"):format(name, target.w, target.d) end
+    if map.pin then
+        local distance = math.sqrt((map.pin.x - target.x)^2 + (map.pin.z - target.z)^2)
+        name = "Ankunft bei " .. target.name
+        description = "Von dort " .. Style.distance(distance) .. " zum Treffpunkt"
+    end
     overlay.rect(l.x, l.footer, l.size, 1, 0, Style.border)
     Style.fit(fonts.bold, name, l.x, l.footer + (l.small and 14 or 25), l.small and 16 or 22, accent, l.size)
-    Style.fit(fonts.body, target.description, l.x, l.footer + (l.small and 33 or 53),
+    Style.fit(fonts.body, description, l.x, l.footer + (l.small and 33 or 53),
         l.small and 14 or 17, Style.soft, l.size)
     button(go, seated and Style.track or (over(go) and 0xb5f4dd or Style.mint))
     local text = seated and "Zum Reisen erst aufstehen" or "Schnellreise   ·   Enter"
@@ -60,7 +66,7 @@ local function details(map, l, seated, over, accent)
 end
 
 function Panel.draw(map, layout, player)
-    local x, y = input.position()
+    local x, y = map:cursor()
     local function over(area) return Layout.contains(area, x, y) end
     local accent = map.group == 1 and Style.mint or Style.gold
     overlay.rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, Style.ink)

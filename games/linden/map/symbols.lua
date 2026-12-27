@@ -71,7 +71,7 @@ local function guide(font, l)
     font:draw("Fähre geplant", x + 22, y - size / 2, size, paper, 0)
     Style.center(font, "N", 24, 17, size, paper)
     overlay.triangle(24, 27, 18, 42, 30, 42, paper)
-    local meters = l.scale > 0.25 and 100 or (l.scale > 0.1 and 500 or 1000)
+    local meters = l.scale > 0.5 and 50 or l.scale > 0.25 and 100 or l.scale > 0.1 and 500 or 1000
     local length = meters * l.scale
     Style.center(font, Style.distance(meters), 46 + length / 2, 22, size, paper)
     overlay.rect(46, 34, length, 2, 0, paper)
@@ -87,6 +87,19 @@ function Symbols.draw(map, layout, player, time)
     markers(map, layout)
     position(layout, player.yaw, time)
     guide(map.fonts.bold, layout)
+    if map.pin then
+        local x, y = layout:point(map.pin)
+        if x < 0 or x >= layout.stage or y < 0 or y >= layout.bottom then return end
+        local color = 0xff7767
+        overlay.triangle(x, y, x-10, y-15, x+10, y-15, color)
+        overlay.circle(x, y-19, 12, color)
+        overlay.circle(x, y-19, 5, 0xfffcf4)
+        local name, font = map.pin.name, map.fonts.bold
+        local w = font:width(name, 16, 0) + 24
+        local cx = math.min(layout.stage-w/2-2, math.max(w/2+2, x))
+        overlay.rect(cx-w/2, y-60, w, 26, 10, 0x7d302b)
+        Style.center(font, name, cx, y-47, 16, 0xffffff)
+    end
 end
 
 return Symbols

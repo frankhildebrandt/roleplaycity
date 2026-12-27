@@ -13,6 +13,15 @@
 #include <tuple>
 
 namespace {
+Matrix placement(float x, float y, float z, float yaw, float pitch, float roll) {
+    auto model = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
+    model = MatrixMultiply(model, MatrixRotateY(yaw));
+    model.m12 = x;
+    model.m13 = y;
+    model.m14 = z;
+    return model;
+}
+
 RenderTexture makeDepthBuffer(int size) {
     RenderTexture buffer{};
     buffer.id = rlLoadFramebuffer();
@@ -167,14 +176,14 @@ class Renderer {
     }
 
     void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch, float roll) {
-        if (!geometry.mesh().vboId) return;
-        setSurface(0);
-        auto model = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
-        model = MatrixMultiply(model, MatrixRotateY(yaw));
-        model.m12 = x;
-        model.m13 = y;
-        model.m14 = z;
-        DrawMesh(geometry.mesh(), shadowPass ? plain : lit, model);
+        drawGeometry(geometry, placement(x, y, z, yaw, pitch, roll));
+    }
+
+    // Rigid props follow the same joint matrices and actor transform as the skinned mesh.
+    void attach(const rpc::Geometry& geometry, rpc::Pose& pose, const std::string& joint, float x, float y,
+                float z, float yaw, float pitch, float roll) {
+        const auto local = MatrixMultiply(placement(x, y, z, yaw, pitch, roll), pose.matrix(joint));
+        drawGeometry(geometry, MatrixMultiply(local, transform));
     }
 
     void objects(rpc::StaticModel& asset, int level, sol::stack_table values) {
@@ -215,6 +224,12 @@ class Renderer {
         rlActiveTextureSlot(0);
     }
 
+    void drawGeometry(const rpc::Geometry& geometry, const Matrix& model) {
+        if (!geometry.mesh().vboId) return;
+        setSurface(0);
+        DrawMesh(geometry.mesh(), shadowPass ? plain : lit, model);
+    }
+
     void setPass(int value) { SetShaderValue(lit.shader, pass, &value, SHADER_UNIFORM_INT); }
 
     void setSurface(int value) {
@@ -251,6 +266,7 @@ void rpc::bindRenderer(sol::state& lua) {
     renderer.set_function("part", &Renderer::part);
     renderer.set_function("light", &Renderer::light);
     renderer.set_function("draw", &Renderer::draw);
+    renderer.set_function("attach", &Renderer::attach);
     renderer.set_function("objects", &Renderer::objects);
     renderer.set_function("finish", [](Renderer&) { EndMode3D(); });
     renderer.set_function("project", &Renderer::project);

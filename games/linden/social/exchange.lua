@@ -1,0 +1,117 @@
+local nearby = require("games.linden.social.nearby")
+local Text = require("games.linden.social.text")
+local Calls = require("games.linden.social.calls")
+local Exchange = {}
+Exchange.__index = Exchange
+
+function Exchange.new(sim, send)
+    return setmetatable({sim = sim, send = send, calls = Calls.new(send), serial = 4100}, Exchange)
+end
+
+-- Phone numbers belong to a connection. A recycled ENet slot never inherits a conversation.
+function Exchange:join(player)
+    self.serial = self.serial + 1
+    player.number, player.contacts = tostring(self.serial), {}
+    player.credits, player.refill = 6, self.sim.tick
+    self.send(player.id, "number " .. player.number)
+end
+
+local function withdraw(self, sender, recipient, reason)
+    sender.offer, recipient.invite = nil, nil
+    self.send(sender.id, "withdraw " .. reason)
+    self.send(recipient.id, "withdraw " .. reason)
+end
+
+function Exchange:leave(player)
+    self.calls:finish(player, "offline")
+    if player.offer then withdraw(self, player, player.offer, "offline") end
+    if player.invite then withdraw(self, player.invite, player, "offline") end
+    for _, peer in pairs(player.contacts) do
+        peer.contacts[player.number] = nil
+        self.send(peer.id, "gone " .. player.number)
+    end
+end
+
+function Exchange:offer(player, id)
+    local peer = self.sim.players[tonumber(id)]
+    if not nearby(self.sim.world, player, peer) then return self.send(player.id, "error far") end
+    if player.invite or player.offer or peer.invite or peer.offer or player.contacts[peer.number] then
+        return self.send(player.id, "error pending")
+    end
+    player.offer, player.expires, peer.invite = peer, self.sim.tick + 30 * 60, player
+    self.send(player.id, "offered")
+    self.send(peer.id, "invite " .. player.number .. " " .. player.name)
+end
+
+function Exchange:agree(player, number)
+    local sender = player.invite
+    if not sender or sender.number ~= number then return end
+    if not nearby(self.sim.world, player, sender) then return withdraw(self, sender, player, "far") end
+    sender.offer, player.invite = nil, nil
+    local function connect(a, b)
+        a.contacts[b.number] = b
+        self.send(a.id, ("contact %s %d %s"):format(b.number, b.id, b.name))
+    end
+    connect(player, sender)
+    connect(sender, player)
+end
+
+-- Send only to the two participants, including an authoritative echo to the author.
+function Exchange:deliver(player, peer, payload)
+    self.send(player.id, "post " .. peer.number .. " me " .. payload)
+    self.send(peer.id, "post " .. player.number .. " them " .. payload)
+end
+
+function Exchange:receive(player, data)
+    local device = data:match("^device ([012])$")
+    if device then
+        player.device = device ~= "0" and tonumber(device) or nil
+        if not Calls.line(player) then player.state.device = player.device end
+        return
+    end
+    local action, number = data:match("^(%a+) (%d+)$")
+    if action == "hang" then return self.calls:hang(player, number) end
+    if action == "pick" then return self.calls:accept(player, number) end
+    if action == "decline" and player.invite and player.invite.number == number then
+        return withdraw(self, player.invite, player, "declined")
+    end
+    if data == "cancel" and player.offer then return withdraw(self, player, player.offer, "cancelled") end
+    if action == "agree" then return self:agree(player, number) end
+
+    local dest, text = data:match("^text (%d+) (.+)$")
+    local function reject(reason)
+        local event = dest and "failed " .. dest .. " " or "error "
+        self.send(player.id, event .. reason)
+    end
+    local tick = self.sim.tick
+    player.credits = math.min(6, player.credits + (tick - player.refill) / 30)
+    player.refill = tick
+    if player.credits < 1 then return reject("wait") end
+    player.credits = player.credits - 1
+    if action == "offer" then return self:offer(player, number) end
+    if not dest and action ~= "pin" and action ~= "call" then return end
+    local peer = player.contacts[dest or number]
+    if not peer then return reject("offline") end
+    if dest then
+        if not Text.valid(text) then return reject("invalid") end
+        return self:deliver(player, peer, "text " .. Text.trim(text))
+    elseif action == "pin" then
+        local x, z = math.floor(player.x + 0.5), math.floor(player.z + 0.5)
+        return self:deliver(player, peer, ("pin %d %d"):format(x, z))
+    end
+    self.calls:dial(player, peer, tick)
+end
+
+function Exchange:line(player)
+    return Calls.line(player)
+end
+
+function Exchange:update()
+    for _, player in pairs(self.sim.players) do
+        if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
+        local call = player.call
+        if call and call.expires and self.sim.tick >= call.expires then self.calls:finish(player, "missed") end
+    end
+end
+
+return Exchange

@@ -81,8 +81,7 @@ end
 function Editor:save()
     self.desired, self.nextSend = Look.encode(self.draft), 0
     local saved = not self.persist or storage.write(self.key, self.desired)
-    self.message = saved and "Charakter gespeichert" or "Speichern fehlgeschlagen · Nur in dieser Sitzung"
-    self.untilTime = clock.now() + (saved and 2 or 5)
+    self.failure = not saved and clock.now() or nil
     self:cancel()
 end
 

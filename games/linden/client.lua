@@ -37,7 +37,7 @@ return {
     snap = function(previous, current) return previous.sitting ~= current.sitting end,
     viewpoint = viewpoint,
     hud = require("games.linden.hud"),
-    map = require("games.linden.map"),
+    pushToTalk = function() return input.down(string.byte("V")) end,
     editor = require("games.linden.editor"),
     view = require("games.linden.view"),
     scenery = require("games.linden.scenery"),

@@ -47,7 +47,7 @@ local editor = Editor.new(config, {})
 local devices = require("tests.devices").new(7)
 local client = setmetatable({
     style = require("games.linden.client"), game = Game, editor = editor, session = session,
-    voice = Voice.new(devices), help = true,
+    voice = Voice.new(devices),
 }, Client)
 client.dispatch = function(action) client:action(action) end
 
@@ -63,7 +63,7 @@ end
 for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     width, height = unpack(bounds)
     press(string.byte("K"))
-    assert(editor.active and not client.help and not client.quit)
+    assert(editor.active and not client.quit)
     local layout = Layout.new(1)
     click(layout.rows[1], 0.75)
     assert(editor.template == 2 and me.state.look == original)
@@ -206,7 +206,7 @@ assert(not Editor.new(config, {}).desired)
 storage.write = function() return false end
 press(string.byte("K"))
 click(Layout.new(1).save)
-assert(not editor.active and editor.message:find("fehlgeschlagen"))
+assert(not editor.active and editor.failure)
 press(string.byte("K"))
 editor:sync({closed = true})
 assert(not editor.active)

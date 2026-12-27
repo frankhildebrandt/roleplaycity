@@ -88,6 +88,8 @@ void rpc::bindWindow(sol::state& lua) {
     auto input = lua.create_named_table("input");
     input.set_function("down", &IsKeyDown);
     input.set_function("pressed", &IsKeyPressed);
+    input.set_function("repeated", &IsKeyPressedRepeat);
+    input.set_function("codepoint", &GetCharPressed);
     input.set_function("mouse", &IsMouseButtonDown);
     input.set_function("clicked", &IsMouseButtonPressed);
     input.set_function("position", [] {
@@ -107,5 +109,5 @@ void rpc::bindWindow(sol::state& lua) {
     lua.create_named_table("key", "left", KEY_LEFT, "right", KEY_RIGHT, "up", KEY_UP, "down", KEY_DOWN,
                            "shift", KEY_LEFT_SHIFT, "tab", KEY_TAB, "f1", KEY_F1, "enter", KEY_ENTER, "space",
                            KEY_SPACE, "escape", KEY_ESCAPE, "delete", KEY_DELETE, "backspace", KEY_BACKSPACE,
-                           "f3", KEY_F3, "f5", KEY_F5);
+                           "f2", KEY_F2, "f3", KEY_F3, "f4", KEY_F4, "f5", KEY_F5);
 }

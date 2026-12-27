@@ -82,7 +82,8 @@ local function ferries(l, font)
 end
 
 function Chart.draw(map, layout, player, time)
-    overlay.clip(0, 0, layout.stage, layout.h)
+    if map.frame then map.frame:clip(0, map.top, layout.stage, layout.h)
+    else overlay.clip(0, 0, layout.stage, layout.h) end
     landscape(layout)
     roads(layout)
     ferries(layout, map.fonts.bold)

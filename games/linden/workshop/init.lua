@@ -3,6 +3,7 @@ local Fonts = require("engine.client.fonts")
 local style = require("games.linden.client")
 local layout = require("games.linden.layout")
 local Camera = require("games.linden.workshop.camera")
+local Map = require("games.linden.map")
 local Project = require("games.linden.workshop.project")
 local UI = require("games.linden.workshop.ui")
 local Guides = require("games.linden.workshop.guides")
@@ -21,7 +22,7 @@ function Workshop.new(hidden, filename)
     local fonts, project = Fonts.new(), Project.load(layout, nil, filename)
     local self = setmetatable({
         time = 0, project = project, scene = Scene.new(project.world, style, fonts), fonts = fonts,
-        camera = Camera.new(style.fov), map = style.map.new(fonts), ui = UI.new(fonts),
+        camera = Camera.new(style.fov), map = Map.new(fonts), ui = UI.new(fonts),
         view = {scroll = 1, yaw = 0, x = 1303, y = 0.5, z = -2406, location = "Silbersee", snap = true},
     }, Workshop)
     self.scene.objects.onerror = function(shape, reason)

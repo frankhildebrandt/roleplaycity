@@ -1,0 +1,108 @@
+local Game = require("games.linden")
+local Protocol = require("engine.protocol")
+local Server = require("engine.server")
+local Session = require("engine.client.session")
+local Text = require("games.linden.social.text")
+local Voice = require("engine.voice")
+
+local sms = "Grüße aus dem Café! Weißt du, wo wir uns treffen?"
+assert(Text.valid(sms) and Text.length("Öl für 2") == 8)
+assert(Text.erase("Straß") == "Stra" and Text.append("Ö", 223) == "Öß")
+assert(Text.trim("  Hi  ") == "Hi" and Text.valid(string.rep("ä", 180)))
+for _, text in ipairs({"", "  ", "a\0b", "a\nb", "\128", "\195", "\194\128", string.rep("a", 181)}) do
+    assert(not Text.valid(text))
+end
+assert(not Protocol.readAudio("\0 1 bad"))
+local wire = opus.Encoder.new():encode(require("tests.signal").frame(27))
+local devices = require("tests.devices").new(49)
+local playback = Voice.new(devices)
+local function listen(id, gain, bytes, line)
+    assert(bytes == wire and id == 0 and gain == 1 and line)
+    playback:direct(line, bytes)
+end
+
+local host = "127.0.0.1"
+local server = Server.new(Game, {host = host, port = 0})
+local function connect(name)
+    return Session.new(Game, {host = host, port = server.host:port(), name = name})
+end
+local a, b, bystander = connect("Frank"), connect("Mira"), connect("Paul")
+local heard, leaked = 0, 0
+local function room(id, gain, data, line)
+    assert(data == wire)
+    if line then leaked = leaked + 1 else heard = heard + 1 end
+end
+
+local function await(condition)
+    local deadline = clock.now() + 4
+    repeat
+        server:poll(1)
+        server:update()
+        a:poll(listen)
+        b:poll(listen)
+        bystander:poll(room)
+        if condition() then return end
+    until clock.now() >= deadline
+    error("Phone timeout")
+end
+
+await(function() return a.count == 3 and b.count == 3 and bystander.count == 3 end)
+local first, second = assert(a.inbox.number), assert(b.inbox.number)
+assert(first ~= second)
+a:action("app device 1")
+a:action("app offer " .. b.id)
+await(function() return b.inbox.invite and b.players[a.id].state.device == 1 end)
+assert(b.inbox.invite.number == first and not a.inbox.contacts[second])
+b:action("app agree " .. first)
+await(function() return b.inbox.contacts[first] and a.inbox.contacts[second] end)
+local frank, mira = b.inbox.contacts[first], a.inbox.contacts[second]
+assert(frank.name == "Frank" and mira.name == "Mira")
+a:action("app device 0")
+a:action("travel:kap")
+await(function() return a.players[a.id].z < -6500 and not b.players[a.id] end)
+a:action("app text " .. second .. " " .. sms)
+a:action("app pin " .. second)
+bystander:action("app text " .. first .. " Fremder")
+await(function() return #frank.history == 2 and #mira.history == 2 and bystander.inbox.alert end)
+assert(frank.history[1].text == sms and frank.history[2].z < -6500 and frank.unread == 2)
+assert(mira.history[1].me and not frank.history[1].me and mira.unread == 0)
+assert(not next(bystander.inbox.contacts))
+
+a:action("app call " .. second)
+await(function() return b.inbox.call and a.inbox.call end)
+local token = b.inbox.call.key
+assert(b.inbox.call.state == "incoming" and not a:line())
+b:action("app pick " .. token)
+await(function() return a:line() and b:line() and bystander.players[b.id].state.device == 3 end)
+assert(a:line() == token and b:line() == token)
+a:voice(wire)
+b:voice(wire)
+await(function() return devices.stats.received == 2 end)
+assert(playback:playing(0) and devices.stats.left == devices.stats.right and heard == 0 and leaked == 0)
+
+b:action("app hang " .. token)
+await(function() return not a:line() and not b:line() end)
+playback:update({}, a:line())
+assert(not playback:playing(0))
+a:receive(Protocol.voice, Protocol.audio(wire, token), listen)
+b.host:send(1, Protocol.voice, false, Protocol.audio(wire, token))
+b:voice(wire)
+await(function() return heard == 1 end)
+assert(devices.stats.received == 2 and leaked == 0)
+b:action("app call " .. first)
+await(function() return a.inbox.call and b.inbox.call end)
+assert(a.inbox.call.key ~= token)
+a:action("app pick " .. a.inbox.call.key)
+await(function() return a:line() and b:line() end)
+b:close("Test")
+await(function() return not a:line() and not mira.slot end)
+b = connect("Clara")
+await(function() return b.count == 3 and b.inbox.number end)
+assert(second ~= b.inbox.number and not next(b.inbox.contacts))
+a:action("app text " .. second .. " Zu spät")
+await(function() return a.inbox.alert.detail == "Kontakt nicht erreichbar" end)
+assert(not next(b.inbox.contacts) and heard == 1 and leaked == 0)
+a:close("Test")
+b:close("Test")
+bystander:close("Test")
+print("Three clients, mutual consent, SMS, pin, private audio and slot reuse passed")

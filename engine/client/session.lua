@@ -6,6 +6,7 @@ function Session.new(game, config)
     local join = Protocol.join(game, config.name)
     return setmetatable({
         host = net.connect(config.host, config.port), game = game, join = join, nextMove = 0,
+        inbox = game.inbox and game.inbox.new(),
         deadline = clock.now() + 6, status = "Verbinde ...", tick = -1, count = 0, players = {}, open = {},
     }, Session)
 end
@@ -22,6 +23,8 @@ function Session:receive(channel, data, onVoice)
             self.id, self.status = id, "Verbunden"
         elseif data == "rejected" then
             self:close("Spielpaket oder Version passt nicht")
+        elseif self.id and self.inbox and data:sub(1, 4) == "app " then
+            self.inbox:receive(data:sub(5))
         end
     elseif channel == Protocol.movement then
         local snap = Protocol.readSnapshot(data, self.game)
@@ -31,7 +34,12 @@ function Session:receive(channel, data, onVoice)
         self.deadline = clock.now() + 5
     elseif channel == Protocol.voice and onVoice and #data > 2 then
         local id, volume = data:byte(1, 2)
-        if id ~= self.id and self.players[id] then onVoice(id, volume / 255, data:sub(3)) end
+        if id == 0 then
+            local packet, line = Protocol.readAudio(data)
+            if line and line == self:line() then onVoice(0, 1, packet, line) end
+        elseif id ~= self.id and self.players[id] then
+            onVoice(id, volume / 255, data:sub(3))
+        end
     end
 end
 
@@ -63,8 +71,12 @@ function Session:action(action)
     if self.id then self.host:send(1, Protocol.events, true, action) end
 end
 
+function Session:line()
+    if self.id and self.inbox then return self.inbox.line end
+end
+
 function Session:voice(frame)
-    if self.id then self.host:send(1, Protocol.voice, false, frame) end
+    if self.id then self.host:send(1, Protocol.voice, false, Protocol.audio(frame, self:line())) end
 end
 
 return Session

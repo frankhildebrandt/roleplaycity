@@ -6,7 +6,7 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 | --- | --- |
 | [native/](../native/) | Prozesse, Zeit, Fenster, Eingaben, lokale Profildateien, glTF, GPU-Puffer, Zeichenaufrufe, ENet, SDL3 und Opus. C++ verwaltet die Lebensdauer der nativen Ressourcen. |
 | [engine/](../engine/) | Start und Taktung, Sitzungen, Netzwerkprotokoll, räumliche Suche, Kollision, Streaming, Kamera, Darstellung und Sprachkanäle in Lua. |
-| [games/linden/](../games/linden/) | Orte, Charaktereditor, Animation, Bewegung, Türen, Sitzen, Winken, Hörweite, Tastaturbelegung und HUD des Spielpakets in Lua. |
+| [games/linden/](../games/linden/) | Orte, Charaktereditor, Animation, Bewegung, Türen, Sitzen, Winken, Hörweite, Kontakte, Telefonie, Tablet, Tastaturbelegung und UI des Spielpakets in Lua. |
 | [shaders/](../shaders/) | GLSL für Skelettanimation, Mimik, Materialien, Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und Zeichenreihenfolge fest. |
 
 ## Eine Interaktion vom Tastendruck bis zum Bild
@@ -15,13 +15,13 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 2. [server.lua](../engine/server.lua) ordnet die Nachricht dem Teilnehmer zu. [simulation.lua](../engine/simulation.lua) begrenzt die Aktionsrate. [Game.action](../games/linden/init.lua) ermittelt am Server die Tür oder den freien Sitzplatz und prüft beim Schließen, ob der Durchgang frei ist.
 3. Der Server simuliert mit 60 Hz. Er sendet mit 20 Hz den Zustand im Umkreis von 84 m. [interest.lua](../engine/interest.lua) grenzt die Suche räumlich ein. Die Teilnehmerzahl gilt für den ganzen Server.
 4. [session.lua](../engine/client/session.lua) verwirft veraltete Zustände. [actors.lua](../engine/client/actors.lua) glättet die Bewegung und zählt die zurückgelegte Strecke. Sprünge zum Sitzplatz oder nach einer Positionskorrektur über zwei Meter zählen dabei nicht mit.
-5. [scene.lua](../engine/client/scene.lua) ruft pro Figur und Bild einmal das optionale `avatar:animate(actor, time, actors, world)` auf. Die Kamera, beide Zeichenphasen für Schatten und Farbe sowie die Namensschilder verwenden dieselbe Pose. Beim Hinsetzen kann `viewpoint(camera, player, avatar)` die Kamera an der sichtbaren Figur ausrichten. Die Spielerposition auf dem Server gilt sofort.
+5. [scene.lua](../engine/client/scene.lua) ruft pro Figur und Bild einmal das optionale `avatar:animate(actor, time, actors, world)` auf. Die Kamera und beide Zeichenphasen für Schatten und Farbe verwenden dieselbe Pose. Beim Hinsetzen kann `viewpoint(camera, player, avatar)` die Kamera an der sichtbaren Figur ausrichten. Die Spielerposition auf dem Server gilt sofort.
 
 [shader.lua](../engine/client/shader.lua) fügt die Materialfunktionen für [Haut](../shaders/skin.glsl) und [Haare](../shaders/hair.glsl) in das GLSL-Programm ein. C++ übergibt den Quelltext an raylib. Das [Spielpaket](charaktere.md) wählt die Materialien, Gelenkwinkel und Gewichte für die Mimik in Lua.
 
 [ENet](../native/transport.cpp) verwendet drei UDP-Kanäle. Beitritt und Aktionen laufen zuverlässig über Kanal 0. Kanal 1 trägt Bewegung und Zustandsbilder, Kanal 2 Sprache. Beide verwenden keine erneute Übertragung veralteter Pakete. Bleiben Eingaben länger als 250 ms aus, beendet der Server die Bewegung.
 
-Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 5. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
+Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 6. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
 
 ## Insel, Objekte und Sprache
 
@@ -37,17 +37,23 @@ Der Client öffnet bei **V** das Standardmikrofon über [SDL3](https://wiki.libs
 
 [engine/voice](../engine/voice/init.lua) hält je Sprecher einen Decoder, puffert kurz und verteilt das Signal abhängig von der Blickrichtung auf links und rechts. Außerhalb von Räumen gibt es keine allgemeine Schallsimulation für Hindernisse.
 
+## Kontakte und Telefonie
+
+Der optionale [Dienst des Spielpakets](../games/linden/social/exchange.lua) erhält vom Server die Simulation und eine Funktion zum gezielten Senden. Er vergibt pro Verbindung eine Nummer. Er verarbeitet Angebote, Nachrichten, Standorte und [Anrufe](../games/linden/social/calls.lua) auf Kanal 0. Die Zustandsbilder für die Umgebung enthalten nur die Haltung der Figur. Die [lokale Inbox](../games/linden/social/inbox.lua) enthält Kontakte, Nachrichten und den aktuellen Anruf.
+
+Jedes Sprachpaket trägt beim Senden eine Zielart. Bei direkter Sprache kommt eine Gesprächskennung hinzu. [Simulation:voice](../engine/simulation.lua) verlangt eine Übereinstimmung mit der aktuell angenommenen Verbindung. Nur der jeweilige Gesprächspartner erhält diese Pakete. Das funktioniert außerhalb der Sichtweite und über geschlossene Türen hinweg. Die [Sitzung](../engine/client/session.lua) prüft die Kennung ein zweites Mal. Ein eigener mittiger Audiokanal wird beim Auflegen geleert. Bei einem Wechsel des Ziels muss eine schon gehaltene Sprechtaste erst losgelassen werden. Diese Trennung verhindert versehentliches Weitersprechen in den Raum. Das LAN-Protokoll ist unverschlüsselt.
+
 ## Eigenes Lua-Paket
 
 Mit `--game name` laden alle Prozesse lokal `games/name/init.lua`. Paket-ID und Ordnername müssen übereinstimmen. Änderungen am Lua-Code werden beim nächsten Start geladen. Der Server überträgt keinen Programmcode. Die Versionsprüfung vergleicht Protokollversion und Paket-ID. Für identische Inhalte müssen beide Geräte denselben Stand verwenden.
 
-- Das Spiel liefert `id`, `title`, `capacity`, `visibility`, `layout`, `spawn` und `step`. Optional sind `action`, `voice` und `state`. [Der Protokolltest](../tests/protocol.lua) enthält ein minimales Serverpaket ohne diese drei Module.
+- Das Spiel liefert `id`, `title`, `capacity`, `visibility`, `layout`, `spawn` und `step`. Optional sind `action`, `voice`, `state`, `service` und `inbox`. [Der Protokolltest](../tests/protocol.lua) enthält ein minimales Serverpaket ohne diese Module.
 - [state.lua](../games/linden/state.lua) kodiert die zusätzlichen Spielerdaten für den Transport. Ein Paket kann dafür bis zu 32 ASCII-Zeichen aus Buchstaben, Ziffern, Unterstrich, Bindestrich und Doppelpunkt verwenden.
 - [client.lua](../games/linden/client.lua) wählt Eingaben, Szenerie, Avatar, Kameraanpassung und HUD. Ein einfaches erstes Experiment ist eine Änderung von `Voice.modes` in [voice.lua](../games/linden/voice.lua). Dieselbe Tabelle speist die serverseitige Hörweite und die Anzeige im Client.
 - Optional implementiert das Paket einen [Charaktereditor](charaktere.md). `editor.new(config, fonts)` liefert ein Objekt mit `open(player)`, `control(dt)`, `sync(session)`, `render(renderer, time)` und dem Schalter `active`. Während der Vorschau laufen Netzwerk und Sprachwiedergabe weiter. Der Server erhält die Auswahl als gewöhnliche Spielaktion.
 
 ## HUD und CEF
 
-[view.lua](../games/linden/view.lua) baut eine reine Datentabelle mit Ort, Spielerzahl, Namensschildern, Sprachstatus, Aktion und Hilfe. Der Client erstellt das HUD mit `hud.new(fonts, dispatch)` und ruft pro Bild `hud:present(view)` auf. Die [aktuelle Implementierung](../games/linden/hud.lua) zeichnet direkt über die Lua-Grafikfunktionen.
+[view.lua](../games/linden/view.lua) stellt dem [Lua-HUD](../games/linden/hud.lua) den aktuellen Spieler, Kontakte und Sprachstatus bereit. Der Client erzeugt es mit `hud.new(fonts, dispatch)`. Das HUD kann über `screens` und `launch` eigene Ansichten anbieten. `control(view, dt)` gibt zurück, ob die Eingabe verbraucht wurde und ob gesprochen werden darf. `present(view, time)` zeichnet nach der 3D-Szene. Im normalen Spiel bleiben Türen und Sitzplätze ohne Hinweis bedienbar. [Beispiel für eine weitere App](geraete.md).
 
-Ein späterer CEF-Adapter kann Änderungen an der Tabelle an eine HTML-Oberfläche übergeben und erlaubte Aktionen über `dispatch` zurückmelden. Dafür fehlen noch Browser-Hilfsprozesse, Eingabefokus und die Texturübernahme aus dem [Off-Screen-Rendering von CEF](https://github.com/chromiumembedded/cef/blob/master/docs/general_usage.md#off-screen-rendering). Keine Spielregel benötigt einen Browser.
+Ein späterer CEF-Adapter kann die für eine App freigegebenen Felder in eine Nachricht an die HTML-Oberfläche kopieren und erlaubte Aktionen über `dispatch` zurückmelden. Weltobjekte, Skripte und Funktionen bleiben dabei in Lua. Dafür fehlen noch Browser-Hilfsprozesse, Eingabefokus und die Texturübernahme aus dem [Off-Screen-Rendering von CEF](https://github.com/chromiumembedded/cef/blob/master/docs/general_usage.md#off-screen-rendering). Keine Spielregel benötigt einen Browser.

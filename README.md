@@ -2,11 +2,23 @@
 
 # RoleplayCity
 
-Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr. Von der Altstadt führen Straßen zum Tannenpass, nach Mühlgrund und an die Küste.
+Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr. Über ihr Handy können sie Nummern austauschen, schreiben, einen Treffpunkt teilen und einander anrufen. Von der Altstadt führen Straßen zum Tannenpass, nach Mühlgrund und an die Küste.
 
 ![Frank und Mira vor dem Café Linde im nativen 3D-Client](docs/lindenkai.png)
 
 Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die Engine und einem austauschbaren [Lua-Spielpaket](games/linden/init.lua). Die [Architektur](docs/architektur.md) beschreibt die Schnittstellen, das Netzwerk und den vorgesehenen Übergang vom Lua-HUD zu CEF.
+
+## Ein Treffen verabreden
+
+Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste. **P** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
+
+1. Geht auf ungefähr drei Meter mit freier Sicht zueinander. Wähle **P → Kontakte → Nummer anbieten** und die passende Richtung. Die andere Person nimmt mit **P → Annehmen** an.
+2. Öffne den Kontakt und schreibe mit **Eingabe** eine Nachricht. Die Stecknadel sendet deine aktuelle Position. Ein Klick auf die Nachricht öffnet den Treffpunkt auf dem Tablet.
+3. Der grüne Hörer startet einen direkten Anruf. Nach der Annahme **V** zum Sprechen halten. Mit **Esc** steckst du das Telefon ein und kannst weiterlaufen. **P** bringt dich zum roten Hörer zurück.
+
+![Nachrichten und geteilter Standort am Lindenkai](docs/chat.png)
+
+[Bedienung, Gesprächsregeln und eigene Lua-Apps](docs/geraete.md)
 
 ## Die Insel erkunden und bebauen
 
@@ -46,7 +58,7 @@ Ein neuer Spielername erhält einen wiedererkennbaren Vorschlag. Das Spiel lädt
 Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fenster für **Frank** und **Mira**. Klicke in das Fenster, dessen Figur du steuern möchtest. Wenn beide Fenster geschlossen sind, beendet sich auch der lokale Server.
 
 1. Drücke bei Frank **G**. Die Figur dreht sich zum nächsten sichtbaren Mitspieler und winkt.
-2. Laufe mit **W** auf das Café zu. Sobald „Tür öffnen“ erscheint, drücke **E** und gehe hinein.
+2. Laufe mit **W** auf das Café zu. Drücke vor der Tür **E** und gehe hinein.
 3. Schließe mit **E** die Tür hinter dir. Halte **V** gedrückt. Mira bleibt draußen und hört nichts. Öffne wieder, bringe beide Figuren an einen Tisch und setze sie mit **E** auf freie Stühle.
 4. Wechsle mit **C** in die Egoperspektive. Mit **R** wechselst du zwischen Flüstern (4 m), Sprechen (12 m) und Rufen (26 m).
 
@@ -59,14 +71,16 @@ Bei zwei Fenstern auf einem Gerät empfiehlt sich ein Headset, weil der andere C
 | W A S D, linke Umschalttaste | Gehen, schneller laufen |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
 | C, Mausrad | Perspektive wechseln, zoomen |
-| Tab, Pfeiltasten, Eingabe | Karte öffnen, Ziel wählen, reisen |
+| P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
+| Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
 | K | Charaktereditor öffnen |
 | E | Tür öffnen oder schließen, hinsetzen oder aufstehen |
 | G | Winken |
 | V halten, R | Sprechen, Reichweite ändern |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |
-| H oder F1 | Tastaturhilfe |
-| Eingabe, Esc | Nach Verbindungsabbruch erneut verbinden, Fenster schließen |
+| H oder F1 | Handbuch auf dem Tablet |
+| Esc | Gerät weglegen, im freien Spiel das Fenster schließen |
+| Eingabe | Nach Verbindungsabbruch erneut verbinden |
 
 ## Aus dem Quellcode starten
 
@@ -95,7 +109,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 5 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit Protokollversion 6 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank
@@ -115,14 +129,15 @@ Der Server läuft, solange das Fenster auf Gerät 1 geöffnet ist. Für einen se
 ctest --test-dir build --output-on-failure
 ./build/roleplaycity check
 ./build/roleplaycity check3d
+./build/roleplaycity check3d devices
 ./build/roleplaycity check3d workshop
 ./build/roleplaycity check3d benchmark
 python3 -B -m unittest discover -s scripts/objects
 ```
 
-CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. Beide Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
+CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
 
-Nach dem Café reisen beide Testspieler zum Tannenpass und gehen gemeinsam ins Seehaus. `check3d workshop` prüft Platzieren, Auswählen, Verschieben, Löschen, F5 und Speichern an einer temporären Datei. `check3d benchmark` misst fünf Szenen inklusive einer Ansammlung aus zehn Häusern und 500 Stühlen. Die Python-Tests überprüfen den GLB-Import ohne Blender.
+Nach dem Café reisen beide Testspieler zum Tannenpass und gehen gemeinsam ins Seehaus. Dort tauschen sie Nummern aus, teilen einen Standort und telefonieren anschließend zwischen Nordkap und Silbersee. `check3d devices` bedient die Geräte per simulierten Eingaben, prüft den Mikrofonwechsel, die Anrufannahme und eine zusätzliche Lua-App. `check3d workshop` prüft Platzieren, Auswählen, Verschieben, Löschen, F5 und Speichern an einer temporären Datei. `check3d benchmark` misst fünf Szenen inklusive einer Ansammlung aus zehn Häusern und 500 Stühlen. Die Python-Tests überprüfen den GLB-Import ohne Blender.
 
 Für einen visuellen Vergleich erzeugt `./build/roleplaycity check3d portraits` zehn Bildtafeln mit je 100 Startfiguren in `build/`. Der Test rendert `Spieler1` bis `Spieler1000` nacheinander. In `build/Auswahl.tsv` stehen die Bildposition und alle 40 Einstellungen jeder Figur. Für eine bestimmte Figur starte zum Beispiel `./build/roleplaycity play --name Spieler37`. Ohne gespeichertes Profil für diesen Namen siehst du die Figur aus Zeile 4, Spalte 7 der ersten Tafel.
 

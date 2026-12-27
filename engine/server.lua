@@ -5,8 +5,14 @@ Server.__index = Server
 
 function Server.new(game, config)
     local host = net.listen(config.host, config.port, game.capacity)
+    local sim = Simulation.new(game)
+    if game.service then
+        sim.service = game.service.new(sim, function(id, message)
+            host:send(id, Protocol.events, true, "app " .. message)
+        end)
+    end
     return setmetatable({
-        host = host, sim = Simulation.new(game), pending = {}, nextTick = clock.now(),
+        host = host, sim = sim, pending = {}, nextTick = clock.now(),
     }, Server)
 end
 
@@ -19,18 +25,25 @@ function Server:receive(id, channel, data)
         if name and sim:join(id, name) then
             self.pending[id] = nil
             self.host:send(id, Protocol.events, true, "welcome " .. id)
+            if sim.service then sim.service:join(sim.players[id]) end
         else
             self.host:send(id, Protocol.events, true, "rejected")
         end
     elseif channel == Protocol.movement then
         local move = Protocol.readMove(data)
         if move then sim:input(player, move) end
-    elseif channel == Protocol.events and #data <= 32 then
-        sim:action(player, data)
+    elseif channel == Protocol.events then
+        if sim.service and #data <= 420 and data:sub(1, 4) == "app " then
+            sim.service:receive(player, data:sub(5))
+        elseif #data <= 32 then
+            sim:action(player, data)
+        end
     elseif channel == Protocol.voice then
-        sim:voice(player, data, function(listener, frame)
+        local packet, line = Protocol.readAudio(data)
+        if not packet then return end
+        sim:voice(player, packet, function(listener, frame)
             self.host:send(listener, Protocol.voice, false, frame)
-        end)
+        end, line)
     end
 end
 

@@ -8,12 +8,12 @@ return function(pair, me, other, elapsed, received)
         if not me.state.sitting and (not other or not other.state.sitting) and elapsed > 0.6 then
             client:action("map")
             for index, stop in ipairs(Atlas.stops) do
-                if stop == pass then client.map.index = index end
+                if stop == pass then client.hud.map.index = index end
             end
             pair:stage("island-map")
         end
     elseif pair.state == "island-map" and elapsed > 0.5 then
-        client.map:cancel()
+        client.hud:dismiss()
         client:action("travel:" .. pass.id)
         pair:stage("travel")
     elseif pair.state == "travel" and me.z < pass.z + 3 and other then
@@ -39,7 +39,7 @@ return function(pair, me, other, elapsed, received)
         if me.z > -2412.5 then return 0, -1 end
         if other and other.z < -2411 then pair:stage("inside") end
     elseif pair.state == "inside" and elapsed > 0.65 and received > 14 then
-        pair:stage("complete")
+        pair:stage("exchange")
     end
     return 0, 0
 end

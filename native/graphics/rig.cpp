@@ -101,9 +101,13 @@ std::tuple<float, float, float> Pose::pivot(const std::string& name) const {
 }
 
 std::tuple<float, float, float> Pose::point(const std::string& name, float x, float y, float z) {
-    update();
-    const auto p = Vector3Transform({x, y, z}, matrices[index(name)]);
+    const auto p = Vector3Transform({x, y, z}, matrix(name));
     return {p.x, p.y, p.z};
+}
+
+Matrix Pose::matrix(const std::string& name) {
+    update();
+    return matrices[index(name)];
 }
 
 void Pose::update() {

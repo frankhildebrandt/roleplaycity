@@ -8,11 +8,14 @@ end
 
 local function read(camera, dt, dispatch)
     if not window.focused() then return 0, 0, false, false end
-    if input.pressed(key.tab) then
-        dispatch("map")
-        return 0, 0, false, false
-    elseif pressed("K") then
-        dispatch("editor")
+    local screen
+    if input.pressed(key.f2) or pressed("P") then screen = "phone"
+    elseif input.pressed(key.f4) or pressed("T") then screen = "tablet"
+    elseif input.pressed(key.tab) then screen = "map"
+    elseif input.pressed(key.f1) or pressed("H") then screen = "help"
+    elseif pressed("K") then screen = "editor" end
+    if screen then
+        dispatch(screen)
         return 0, 0, false, false
     end
     local dx, dy = input.delta()
@@ -25,7 +28,6 @@ local function read(camera, dt, dispatch)
     if pressed("R") then dispatch("voice") end
     if pressed("M") then dispatch("mute") end
     if pressed("C") then dispatch("camera") end
-    if input.pressed(key.f1) or pressed("H") then dispatch("help") end
 
     local forward = axis(string.byte("W"), string.byte("S"))
     local right = axis(string.byte("D"), string.byte("A"))

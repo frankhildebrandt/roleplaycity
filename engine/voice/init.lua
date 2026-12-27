@@ -51,16 +51,30 @@ local function stereo(speaker, listener, yaw, gain)
 end
 
 function Voice:receive(speaker, listener, yaw, gain, packet)
+    local left, right = stereo(speaker, listener, yaw, gain)
+    self:play(speaker.id, left, right, packet)
+end
+
+-- A remote line has no world position and gets its own decoder and playback queue.
+function Voice:direct(line, packet)
+    self:play(0, 0.85, 0.85, packet, line)
+end
+
+function Voice:play(id, left, right, packet, line)
     if self.muted or not opus.valid(packet) then return end
-    local track = self.listeners[speaker.id]
+    local track = self.listeners[id]
+    if track and track.line ~= line then
+        track.stream:close()
+        track, self.listeners[id] = nil, nil
+    end
     if not track then
         local stream = self.devices.speaker()
         if not stream:ready() then
             self.issue = "Keine Audioausgabe"
             return
         end
-        track = {stream = stream, last = -1}
-        self.listeners[speaker.id] = track
+        track = {stream = stream, last = -1, line = line}
+        self.listeners[id] = track
     end
     local now = clock.now()
     if now - track.last > 0.25 then
@@ -69,7 +83,6 @@ function Voice:receive(speaker, listener, yaw, gain, packet)
     end
     local pcm = track.decoder:decode(packet)
     if not pcm then return end
-    local left, right = stereo(speaker, listener, yaw, gain)
     if track.stream:queued() > 5 then track.stream:clear() end
     if not track.stream:write(pcm, left, right) then self.issue = "Audioausgabe gestört" end
     track.last = now
@@ -91,9 +104,10 @@ function Voice:playing(id)
     return track and clock.now() - track.last < 0.22 or false
 end
 
-function Voice:update(players)
+function Voice:update(players, line)
     for id, track in pairs(self.listeners) do
-        if self.muted or not players[id] or clock.now() - track.last > 1 then
+        local present = id == 0 and track.line == line or players[id]
+        if self.muted or not present or clock.now() - track.last > 1 then
             track.stream:close()
             self.listeners[id] = nil
         elseif track.startAt and (track.stream:queued() >= 2 or clock.now() >= track.startAt) then

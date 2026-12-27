@@ -2,6 +2,7 @@ local Client = require("engine.client")
 local Devices = require("tests.devices")
 local tableWalk = require("tests.table_walk")
 local excursion = require("tests.excursion")
+local phone = require("tests.phone_pair")
 local Pair = {}
 Pair.__index = Pair
 local Look = require("games.linden.character.look")
@@ -117,6 +118,9 @@ function Pair:walk(me, other, elapsed, received)
     elseif state == "together" and received >= 20 then
         session:action("use")
         self:stage("standing")
+    elseif self.social or state == "exchange" then
+        self.social = true
+        x, z = phone(self, me, other, elapsed, received)
     elseif self.trip or state == "standing" then
         self.trip = true
         x, z = excursion(self, me, other, elapsed, received)
@@ -145,7 +149,7 @@ function Pair:run()
                 editor:focus(self.slot == 1 and 3 or 2)
                 for field, value in pairs(edits[self.slot]) do editor:set(field, value) end
                 self:stage("editor")
-                deadline = now + 65
+                deadline = now + 90
             end
             self:walk(me, other, now - self.since, self.stats.received - self.startFrames)
             self.client.voice:capture(self.appearanceOK, function(packet) session:voice(packet) end)
@@ -171,8 +175,9 @@ function Pair:run()
     assert(self.appearanceOK and self.mouthOK and self.quietOK and self.onPass)
     assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
     assert(self.stats.opens == 1 and self.stats.closes == 1)
-    print(("PASS pair %d | sent %d | decoded %d | editor, voice, mouth, distance, doors, wave, resume, seats, island, GLB OK")
-        :format(self.slot, self.stats.captured, self.stats.received))
+    assert(self.direct and self.direct >= 35)
+    print(("PASS pair %d | sent %d | decoded %d | phone %d | editor, voice, doors, seats, island, GLB, SMS, pin, call OK")
+        :format(self.slot, self.stats.captured, self.stats.received, self.direct))
 end
 
 return function(game, config)

@@ -28,7 +28,29 @@ function Map:open(player)
 end
 
 function Map:cancel()
-    self.active, self.drag = false, nil
+    self.active, self.drag, self.pin, self.frame = false, nil, nil, nil
+end
+
+function Map:cursor()
+    if not self.frame then return input.position() end
+    local x, y = self.frame:cursor()
+    return x, y - self.top
+end
+
+function Map:screen(frame)
+    self.frame, self.top = frame, 34
+    self.height = frame.h - self.top - 23
+end
+
+-- A pin marks the meeting point. Travel still uses a server-approved nearby stop.
+function Map:locate(pin, player)
+    self:open(pin)
+    self.pin = pin
+    local layout = Layout.new(self, player)
+    local x, y = layout:point(pin)
+    local distance = (pin.x - player.x)^2 + (pin.z - player.z)^2
+    local zoom = distance < 150^2 and 24 or distance < 500^2 and 6 or 3
+    layout:move(self, zoom, layout.stage / 2, layout.cy, layout.stage / 2 - x, layout.cy - y)
 end
 
 local function travel(map, player, dispatch)
@@ -39,6 +61,11 @@ local function travel(map, player, dispatch)
 end
 
 local function selectTarget(map, layout, group, index)
+    if map.pin and map.zoom > 6 then
+        layout:move(map, 6, layout.stage / 2, layout.cy, 0, 0)
+        layout = Layout.new(map, map.pin)
+    end
+    map.pin = nil
     map.group, map.index, map.drag = group, index, nil
     local x, y = layout:point(Layout.groups[group][index])
     if x < 12 or x > layout.stage - 12 or y < 15 or y > layout.h - 40 then
@@ -55,13 +82,14 @@ function Map:control(dt, player, dispatch)
     if input.pressed(key.left) or input.pressed(key.right) then
         return selectTarget(self, layout, 3 - self.group, 1)
     end
-    local x, y = input.position()
+    local x, y = self:cursor()
     local wheel = input.wheel()
     local step = (input.pressed(key.down) and 1 or 0) - (input.pressed(key.up) and 1 or 0)
     if wheel ~= 0 and x >= layout.stage then step = wheel > 0 and -1 or 1 end
     if step ~= 0 then
         return selectTarget(self, layout, self.group, (self.index - 1 + step) % #layout.targets + 1)
     end
+    if self.frame and (y < 0 or y >= self.height or x < 0 or x >= self.frame.w) then self.drag = nil return end
     if input.clicked(0) then
         if Layout.contains(layout.close, x, y) then return self:cancel() end
         if Layout.contains(layout.go, x, y) then return travel(self, player, dispatch) end
@@ -77,7 +105,9 @@ function Map:control(dt, player, dispatch)
             self.drag = true
         end
     elseif self.drag and input.mouse(0) then
-        layout:move(self, self.zoom, x, y, input.delta())
+        local dx, dy = input.delta()
+        local scale = self.frame and self.frame.scale or 1
+        layout:move(self, self.zoom, x, y, dx / scale, dy / scale)
     else
         self.drag = nil
         if wheel ~= 0 then layout:move(self, self.zoom * 1.22^wheel, x, y, 0, 0) end
@@ -87,7 +117,7 @@ end
 function Map:render(player, time)
     if not self.active then return end
     local layout = Layout.new(self, player)
-    local x, y = input.position()
+    local x, y = self:cursor()
     for i, row in ipairs(layout.rows) do
         if Layout.contains(row, x, y) then layout.hoverGroup, layout.hover = self.group, i end
     end

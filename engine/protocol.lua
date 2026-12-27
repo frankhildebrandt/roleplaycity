@@ -1,4 +1,17 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 5}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 6}
+
+-- A line tag travels with each frame, independently of reliable call events.
+function Protocol.audio(packet, line)
+    if line then return "\0" .. line .. " " .. packet end
+    return "\1" .. packet
+end
+
+function Protocol.readAudio(data)
+    if data:byte(1) == 1 then return data:sub(2) end
+    if data:byte(1) ~= 0 then return end
+    local line, start = data:match("^%z(%d+) ()")
+    if line and #line <= 12 then return data:sub(start), line end
+end
 
 function Protocol.validName(name)
     return name and #name <= 16 and name:match("^[%w_%-]+$") ~= nil

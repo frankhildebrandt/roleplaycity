@@ -1,4 +1,5 @@
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
+if arg[2] == "devices" then return require("tests.devices_graphics") end
 local Game = require("games.linden")
 local Client = require("engine.client")
 local Templates = require("games.linden.editor.templates")
@@ -9,7 +10,7 @@ if arg[2] == "portraits" then return require("tests.portraits")(client.scene.ren
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")
 me.state.look, other.state.look = Templates.codes[5], Templates.codes[2]
 other.state.wave = 1.25
-client.session = {players = {me, other}, id = 1, count = 2}
+client.session = {players = {me, other}, id = 1, count = 2, inbox = Game.inbox.new(), action = function() end}
 local function capture(name)
     local started = clock.now()
     client.actors:update(client.session.players, 1)
@@ -82,7 +83,7 @@ client.camera.yaw = 0
 capture("brunnen")
 require("tests.wardrobe")(client.scene.renderer)
 window.resize(640, 480)
-client.help = true
+client:action("help")
 capture("hilfe")
 client:action("editor")
 capture("editor-klein")

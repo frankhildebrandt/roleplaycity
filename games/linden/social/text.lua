@@ -1,0 +1,67 @@
+local Text = {limit = 180}
+local glyph = "[%z\1-\127\194-\244][\128-\191]*"
+
+-- The game fonts contain printable ASCII and Latin-1, including German umlauts.
+local function encode(code)
+    if code >= 32 and code <= 126 then return string.char(code) end
+    if code >= 161 and code <= 255 then return string.char(192 + math.floor(code / 64), 128 + code % 64) end
+end
+
+function Text.valid(value)
+    if #value > Text.limit * 2 or not value:find("[^ ]") then return false end
+    local i, count = 1, 0
+    while i <= #value do
+        local first, second = value:byte(i, i + 1)
+        if first >= 32 and first <= 126 then
+            i = i + 1
+        elseif (first == 194 or first == 195) and second and second >= (first == 194 and 161 or 128)
+            and second <= 191 then
+            i = i + 2
+        else
+            return false
+        end
+        count = count + 1
+    end
+    return count <= Text.limit
+end
+
+function Text.length(value)
+    return #value:gsub("[\128-\191]", "")
+end
+
+function Text.append(value, code)
+    local letter = encode(code)
+    if not letter or Text.length(value) >= Text.limit then return value, false end
+    return value .. letter, true
+end
+
+function Text.erase(value)
+    return (value:gsub(glyph .. "$", ""))
+end
+
+function Text.trim(value)
+    return value:match("^ *(.-) *$")
+end
+
+-- Keep words intact where possible and split a long unbroken word at glyph boundaries.
+function Text.wrap(value, font, size, width)
+    local lines, line = {}, ""
+    local function append(segment)
+        local together = line .. segment
+        if font:width(together, size, 0) <= width then line = together return end
+        if line ~= "" then lines[#lines + 1], line = line, "" end
+        for letter in segment:gmatch(glyph) do
+            if line ~= "" and font:width(line .. letter, size, 0) > width then
+                lines[#lines + 1], line = line, ""
+            end
+            line = line .. letter
+        end
+    end
+    local spaces = value:match("^ +")
+    if spaces then append(spaces) end
+    for token in value:gmatch("%S+ *") do append(token) end
+    if line ~= "" then lines[#lines + 1] = line end
+    return lines
+end
+
+return Text

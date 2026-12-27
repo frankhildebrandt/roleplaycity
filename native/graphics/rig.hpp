@@ -49,6 +49,7 @@ class Pose {
     void turn(const std::string& joint, float pitch, float yaw, float roll);
     std::tuple<float, float, float> pivot(const std::string& joint) const;
     std::tuple<float, float, float> point(const std::string& joint, float x, float y, float z);
+    Matrix matrix(const std::string& joint);
     void upload(int location);
 
   private:

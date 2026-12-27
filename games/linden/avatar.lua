@@ -1,6 +1,7 @@
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Motion = require("games.linden.character.motion")
+local prop = require("games.linden.devices.prop")
 local Avatar = {}
 Avatar.__index = Avatar
 
@@ -30,6 +31,7 @@ function Avatar:draw(renderer, player, time, distance)
                           part.variant or 0, part.transparent)
         end
     end
+    prop(renderer, self.pose, motion.hold)
 end
 
 function Avatar:studioShadow(renderer, player, time, target, span)

@@ -26,17 +26,16 @@ function Client.new(game, config, devices)
     local style = require("games." .. game.id .. ".client")
     local self = setmetatable({
         game = game, config = config, style = style, voice = Voice.new(devices), world = world,
-        actors = Actors.new(style.snap), camera = Camera.new(), scene = Scene.new(world, style, fonts), help = false,
+        actors = Actors.new(style.snap), camera = Camera.new(), scene = Scene.new(world, style, fonts),
     }, Client)
     self.dispatch = function(action) self:action(action) end
     self.hud = style.hud.new(fonts, self.dispatch)
-    if style.map then self.map = style.map.new(fonts) end
     if style.editor then self.editor = style.editor.new(config, fonts) end
     return self
 end
 
 function Client:connect()
-    if self.map then self.map:cancel() end
+    if self.hud.reset then self.hud:reset() end
     self.voice:close()
     self.session = Session.new(self.game, self.config)
     self.actors = Actors.new(self.style.snap)
@@ -47,18 +46,12 @@ function Client:action(action)
         self.voice.muted = not self.voice.muted
     elseif action == "camera" then
         self.camera.first = not self.camera.first
-    elseif action == "help" then
-        self.help = not self.help
-    elseif action == "map" and self.map then
-        local me = self.session.players[self.session.id]
-        if me then
-            self.help = false
-            self.map:open(me)
-        end
+    elseif self.hud and self.hud.screens and self.hud.screens[action] then
+        if self.session.players[self.session.id] then self.hud:launch(action, self.style.view(self)) end
     elseif action == "editor" and self.editor then
         local me = self.session.players[self.session.id]
         if me then
-            self.help = false
+            if self.hud and self.hud.dismiss then self.hud:dismiss() end
             self.editor:open(me)
         end
     else
@@ -68,7 +61,8 @@ end
 
 function Client:poll(dt)
     local session = self.session
-    session:poll(function(id, gain, packet)
+    session:poll(function(id, gain, packet, line)
+        if line then return self.voice:direct(line, packet) end
         local speaker, listener = session.players[id], session.players[session.id]
         -- Voice and door snapshots travel on independent channels.
         self.world.open = session.open
@@ -78,47 +72,63 @@ function Client:poll(dt)
     end)
     self.world.open = session.open
     self.actors:update(session.players, dt)
-    if self.map and not session.players[session.id] then self.map:cancel() end
     if self.editor then self.editor:sync(session) end
     if session.closed then self.voice:close() end
     return self.actors.visible[session.id]
 end
 
+-- Require a fresh press after typing, losing focus or changing the destination of speech.
+function Client:transmit(talk)
+    local session = self.session
+    local line = session.inbox and session.inbox.line
+    local held = self.style.pushToTalk and self.style.pushToTalk()
+    if not held then
+        self.blocked = false
+    elseif not talk or (self.held and self.line ~= line) then
+        self.blocked = true
+    end
+    self.held, self.line = held, line
+    local active = self.game.voice and session.id and talk and not self.blocked
+    self.voice:capture(active, function(frame) session:voice(frame) end)
+end
+
 function Client:control(dt)
     local editing = self.editor and self.editor.active
-    local mapping = self.map and self.map.active
-    if not editing and not mapping and input.pressed(key.escape) then self.quit = true return end
     if self.session.closed then
-        if input.pressed(key.enter) then self:connect() end
+        if input.pressed(key.escape) then self.quit = true
+        elseif input.pressed(key.enter) then self:connect() end
         return
     end
     local x, z, run, talk = 0, 0, false, false
     if editing then
         self.editor:control(dt)
         self.editor:sync(self.session)
-    elseif mapping then
-        self.map:control(dt, self.session.players[self.session.id], self.dispatch)
     else
-        x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
+        local consumed
+        if self.hud and self.hud.control then
+            consumed, talk = self.hud:control(self.style.view(self), dt)
+        end
+        if not consumed then
+            if input.pressed(key.escape) then self.quit = true return end
+            x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
+        end
     end
     self.session:move(x, z, run)
-    self.voice:capture(self.game.voice and talk and self.session.id ~= nil, function(frame) self.session:voice(frame) end)
+    self:transmit(talk)
     self.session.host:flush()
 end
 
 function Client:render(time, capture)
-    self.voice:update(self.session.players)
+    local inbox = self.session.inbox
+    self.voice:update(self.session.players, inbox and inbox.line)
     local player = self.actors.visible[self.session.id]
     local editing = self.editor and self.editor.active and player
-    local mapping = self.map and self.map.active and player
     if editing then
         self.editor:render(self.scene.renderer, time)
-    elseif mapping then
-        window.begin()
-        self.map:render(player, time)
     elseif player then
         for id, actor in pairs(self.actors.visible) do
-            actor.level = self.voice:level(id ~= player.id and id or nil)
+            local source = inbox and id == inbox.speaker and 0 or id
+            actor.level = self.voice:level(id ~= player.id and source or nil)
         end
         self.scene:update(player, self.actors.visible, time, capture ~= nil)
         local anchor
@@ -130,7 +140,7 @@ function Client:render(time, capture)
     else
         window.begin()
     end
-    if not editing and not mapping then self.hud:present(self.style.view(self)) end
+    if not editing then self.hud:present(self.style.view(self), time) end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish()
 end

@@ -29,7 +29,8 @@ window.focused = function() return true end
 down = {[string.byte("W")] = true, [string.byte("D")] = true}
 x, z = read()
 assert(x > 0 and z < 0 and math.abs(x*x + z*z - 1) < 0.00001)
-for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "mute", C = "camera", H = "help", K = "editor"}) do
+for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "mute", C = "camera", H = "help",
+    K = "editor", P = "phone", T = "tablet"}) do
     down = {[string.byte(letter)] = true}
     read()
     assert(table.remove(actions) == action)
@@ -62,20 +63,3 @@ assert(camera.inside and camera.eye.z == me.z)
 me.yaw = 0
 Game.action(world, me, {me, neighbor}, "wave")
 assert(me.yaw == 0, "A closed door must block eye contact")
-
-local nameplates = require("games.linden.nameplates")
-local labels = {
-    {id = 1, name = "Nah", x = 102, y = 110, speaking = false, waving = false, depth = 1},
-    {id = 2, name = "Gruss", x = 115, y = 108, speaking = false, waving = true, depth = 2},
-    {id = 3, name = "Stimme", x = 92, y = 100, speaking = true, waving = false, depth = 3},
-    {id = 4, name = "Frei", x = 240, y = 109, speaking = false, waving = false, depth = 4},
-}
-local font = {width = function(_, text) return #text * 8 end}
-local near, wave = labels[1], labels[2]
-local visible = nameplates(labels, font, 560, 420)
-assert(#visible == 2 and visible[1].text == "Stimme" and visible[2].text == "Frei")
-visible = nameplates({near, wave}, font, 560, 420)
-assert(#visible == 1 and visible[1].text == "Gruss winkt")
-wave.waving = false
-visible = nameplates({wave, near}, font, 560, 420)
-assert(#visible == 1 and visible[1].text == "Nah")

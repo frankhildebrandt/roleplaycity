@@ -139,6 +139,37 @@ local function stature(pose, body, height)
     assert(math.abs(scale * pelvis + motion.offset - 0.47) < 0.0001, "Floating above seat")
 end
 
+-- Verify the phone tracks the ear across strides and that both hands meet the tablet.
+local function holding(pose, body)
+    local motion, player = Motion.new(pose, body, 5), Game.spawn(1, "Jo")
+    local function point(joint) return pose:point(joint, pose:pivot(joint)) end
+    player.state.device = 1
+    motion:apply(player, 0)
+    local _, hand, front = point("hand_r")
+    local _, resting = point("hand_l")
+    assert(motion.face.pitch < -0.25 and hand - resting > 0.21 and front < -0.25)
+    player.state.device, player.state.sitting = 2, true
+    motion:apply(player, 1)
+    local x, y, z = point("middle_01_l")
+    local a, b, c = point("middle_01_r")
+    assert(math.abs(y - b) < 0.012 and math.abs(z - c) < 0.012 and math.abs(a - x - 0.28) < 0.012)
+    player.state.device, player.state.sitting, player.speed = 3, false, 5.8
+    for frame = 0, 60 do
+        player.distance = frame * player.speed / 60
+        motion:apply(player, 2 + frame / 60)
+        local mx, my, mz = pose:point("hand_r", unpack(motion.hold.mount, 1, 3))
+        local hx, hy, hz = point("head")
+        local distance = math.sqrt((mx-hx)^2 + (my-hy)^2 + (mz-hz)^2)
+        assert(distance > 0.075 and distance < 0.115 and mx > hx, "Lost handset while running")
+    end
+    player.state.device, player.speed = nil, 0
+    motion:apply(player, 3.03)
+    assert(motion.hold.amount > 0 and motion.hold.amount < 1)
+    motion:apply(player, 4)
+    local _, down = point("hand_r")
+    assert(motion.hold.amount == 0 and math.abs(down - resting) < 0.03)
+end
+
 for i, name in ipairs({"male", "female"}) do
     local rig = Rig.new("assets/characters/" .. name .. ".glb")
     for height = 1, Look.limits.height do stature(rig:pose(), i, height) end
@@ -146,6 +177,7 @@ for i, name in ipairs({"male", "female"}) do
         for _, speed in ipairs({1.35, 3.25, 4.5, 5.8}) do contacts(rig:pose(), speed, side) end
     end
     character(rig:pose(), i)
+    holding(rig:pose(), i)
 end
 
 local actors, player = Actors.new(Style.snap), Game.spawn(1, "Jo")

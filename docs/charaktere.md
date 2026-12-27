@@ -23,12 +23,12 @@ In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/edit
 ## Vom Entwurf zum Mitspieler
 
 1. **K** öffnet den [Lua-Editor](../games/linden/editor/init.lua). Er arbeitet mit einer eigenen Kopie der Auswahl und einem eigenen Avatar. Die Vorschau dreht sich unabhängig von der Figur in der Welt. **Esc** verwirft die Kopie.
-2. **Speichern** schreibt die Auswahl in das Benutzerverzeichnis und schickt die Aktion `look:<Auswahl>` zuverlässig an den Server. Bei einem Schreibfehler bleibt die Änderung für die Sitzung aktiv. Das HUD meldet den Fehler.
+2. **Speichern** schreibt die Auswahl in das Benutzerverzeichnis und schickt die Aktion `look:<Auswahl>` zuverlässig an den Server. Bei einem Schreibfehler bleibt die Änderung für die Sitzung aktiv. Bei aktivierten Hinweisen meldet das Telefon den Fehler.
 3. [Game.action](../games/linden/init.lua) prüft Länge und Werte und ändert nur den Teilnehmer, von dessen Verbindung die Aktion kam. Ein Wechsel im Sitzen behält den Stuhl bei. Das Paket überträgt die Auswahl in den [Zustandsbildern](../games/linden/state.lua) auch an später hinzukommende Spieler. Bis zur Bestätigung wiederholt der Editor die Aktion frühestens nach 350 ms.
 
 Das [Format](../games/linden/character/look.lua) fasst 40 Werte in 20 ASCII-Zeichen zusammen. Jedes Zeichen enthält zwei Werte. Für die Kombination `(a, b)` mit `m` Wahlmöglichkeiten für den zweiten Wert ist der nullbasierte Index `(a - 1) * m + b - 1`. Das Alphabet umfasst Ziffern, Großbuchstaben, Kleinbuchstaben, Bindestrich und Unterstrich. Der Server verwirft ungenutzte Indizes. Das erste Zeichen enthält Grundkörper und Größe, damit die Blicksteuerung direkt die Augenhöhe des Gegenübers ermitteln kann.
 
-Mit `look:` umfasst die Änderung 25 Zeichen. Sitzstatus, Sprachmodus, Geste und Aussehen belegen zusammen höchstens 29 der 32 Zeichen im Spielzustand pro Person. Beide Geräte benötigen Protokollversion 5 und denselben Modellkatalog. Vorlagenname, Verlauf, Vorschauwinkel, Modelle und Dateipfade bleiben auf dem Client.
+Mit `look:` umfasst die Änderung 25 Zeichen. Sitzstatus, Sprachmodus, Geste, Aussehen und optional die Gerätehaltung belegen zusammen höchstens 31 der 32 Zeichen im Spielzustand pro Person. Beide Geräte benötigen Protokollversion 6 und denselben Modellkatalog. Vorlagenname, Verlauf, Vorschauwinkel, Modelle und Dateipfade bleiben auf dem Client.
 
 ## Lokale Profile
 
@@ -59,8 +59,9 @@ Für offenes langes Haar legt [Wardrobe.collar](../games/linden/character/wardro
 
 ### Animation in Lua
 
-[Motion](../games/linden/character/motion.lua) berechnet jede Pose einmal pro Bild. Die Serverposition bleibt beim Hinsetzen und Aufstehen maßgeblich. Figur, Namensschild und Kamera wechseln in 0,41 Sekunden zwischen den beiden Positionen.
+[Motion](../games/linden/character/motion.lua) berechnet jede Pose einmal pro Bild. Die Serverposition bleibt beim Hinsetzen und Aufstehen maßgeblich. Figur und Kamera wechseln in 0,41 Sekunden zwischen den beiden Positionen.
 
+- [Grip](../games/linden/character/grip.lua) blendet Arme, Handgelenke und Finger beider Grundkörper zwischen freier Bewegung, Smartphone, Tablet und Telefonat über. [Das Gerät](../games/linden/devices/prop.lua) folgt dem rechten Handgelenk. Nur die Haltung wird synchronisiert. Die Bildschirme in der 3D-Welt zeigen keine Nachrichten.
 - [Gait](../games/linden/character/gait.lua) steuert die Schritte über die zurückgelegte Strecke. Aus Beinlänge und Fußposition berechnet es Hüft- und Kniewinkel. Die Sohle rollt von der Ferse zum Ballen ab.
 - [Gesture](../games/linden/character/gesture.lua) steuert den Armschwung, die Handhaltung auf den Oberschenkeln und die geöffnete Hand beim Winken.
 - [Expression](../games/linden/character/expression.lua) richtet Augen und Kopf zu sichtbaren Gesprächspartnern aus. Der Mund folgt dem Pegel der eigenen Aufnahme oder empfangener Opus-Daten. Die Bewegung unterscheidet keine einzelnen Sprachlaute.

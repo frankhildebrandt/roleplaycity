@@ -75,7 +75,7 @@ end
 
 -- Keep the cursor's ground point stationary on zoom and restore the whole island at 1x.
 function Layout:move(map, zoom, x, y, dx, dy)
-    map.zoom = clamp(zoom, 1, 6)
+    map.zoom = clamp(zoom, 1, map.pin and 24 or 6)
     local factor = 0.5 / map.zoom
     local shift = (1 - self.zoom / map.zoom) / self.scale
     local cx = map.cx + (x - self.stage / 2) * shift - dx / self.scale
@@ -86,6 +86,7 @@ end
 
 function Layout.new(map, player)
     local w, h = window.size()
+    if map.frame then w, h = map.frame.w, map.height end
     local side = math.floor(clamp(w * 0.34, 246, 432))
     local small, stage = h < 640 or side < 325, w - side
     local pad = small and 12 or 23

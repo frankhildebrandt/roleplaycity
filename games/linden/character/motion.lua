@@ -1,5 +1,6 @@
 local Gait = require("games.linden.character.gait")
 local Gesture = require("games.linden.character.gesture")
+local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
 local Motion = {eyeHeight = Stature.eyeHeight}
@@ -26,7 +27,7 @@ function Motion.new(pose, body, height, collar)
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = Gait.new(pose), face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
-        standing = {}, sitting = {},
+        standing = {}, sitting = {}, hold = Grip.new(body),
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
     }, Motion)
 end
@@ -83,6 +84,7 @@ function Motion:apply(player, time, actors, world)
     local elapsed = 2 - state.wave
     local wave = ease(elapsed / 0.32) * ease(state.wave / 0.40)
     local pose, gait, face = self.pose, self.gait, self.face
+    self.hold:update(state.device, dt)
     self.offset = gait:apply(player.speed, travel / self.scale, seated, self.drop) * self.scale
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, wave, actors, world)
 
@@ -94,10 +96,11 @@ function Motion:apply(player, time, actors, world)
     local nod = face.speech * (0.048 * sin(beat * 6.4) - 0.025)
     pose:rotate("spine_01", 0.62 * lean, -0.062 * twist, sway)
     pose:rotate("spine_03", 0.38 * lean + 0.014 * breath, 0.18 * twist + face.yaw * 0.16, -0.54 * sway)
-    pose:rotate("neck_01", -0.28 * lean + nod * 0.37, face.yaw * 0.27, -0.2 * sway)
-    pose:rotate("head", face.pitch - 0.56 * lean - 0.012 * breath + nod * 0.63,
-                face.yaw * 0.57 - 0.10 * twist, 0.021 * sin(beat * 1.16) + 0.05 * wave)
-    Gesture.apply(pose, self.body, gait, seated, wave, elapsed, breath)
+    local balance = 1 - self.hold.ear
+    pose:rotate("neck_01", -0.28 * lean * balance + nod * 0.37, face.yaw * 0.27, -0.2 * sway)
+    pose:rotate("head", face.pitch - 0.56 * lean * balance - 0.012 * breath + nod * 0.63,
+                face.yaw * 0.57 - 0.10 * twist * balance, 0.021 * sin(beat * 1.16) + 0.05 * wave)
+    Gesture.apply(pose, self.body, gait, seated, wave, elapsed, breath, self.hold)
     self:hair(self.yaw + face.yaw, dt, phase)
 end
 

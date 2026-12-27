@@ -1,0 +1,116 @@
+local Text = require("games.linden.social.text")
+local Thread = require("games.linden.devices.thread")
+local Apps = require("games.linden.devices.apps")
+local Actions = require("games.linden.devices.alerts")
+
+function Actions:send(message)
+    self.dispatch("app " .. message)
+end
+
+local function text(self, contact)
+    local value = Text.trim(contact.draft or "")
+    if contact.slot and not contact.pending and Text.valid(value) then
+        contact.pending, self.scroll = value, 0
+        if self.banner and self.banner.failed then self.banner = nil end
+        self:send("text " .. contact.number .. " " .. value)
+    end
+end
+
+function Actions:press(keyName, view)
+    if keyName:sub(1, 1) == "@" then
+        local screen = Apps.screens[self.app]
+        if screen and screen.press then screen.press(keyName:sub(2), view, self) end
+        return
+    end
+    local page = tonumber(keyName:match("^page (%d+)$"))
+    if page then self.page = page return end
+    local inbox = view.inbox
+    local thread = keyName:match("^thread (%d+)$")
+    local mark = tonumber(keyName:match("^mark (%d+)$"))
+    local contact = inbox.contacts[self.number]
+    if thread then return self:show("thread", view, thread) end
+    if keyName == "close" or (keyName == "home" and self.app == "home") then return self:dismiss() end
+    if keyName == "back" then
+        local back = {thread = "messages", near = "contacts"}
+        return self:show(back[self.app] or "home", view)
+    end
+    if keyName == "banner" then
+        local alert = self.banner
+        if alert then self:show(alert.app, view, alert.number) end
+    elseif keyName == "notifications" then
+        self.notifications = not self.notifications
+        self.alert, self.peekBox = nil, nil
+    elseif keyName == "editor" or keyName == "mute" or keyName == "voice" then
+        self.dispatch(keyName)
+    elseif keyName == "latest" then
+        self.scroll = 0
+    elseif keyName == "clear" then
+        self.meeting = nil
+        self:show("map", view)
+    elseif keyName == "send" and contact then
+        text(self, contact)
+    elseif keyName == "pin" and contact then
+        self.scroll = 0
+        self:send("pin " .. contact.number)
+    elseif keyName == "dial" and contact then
+        if inbox.call then self:show("call", view)
+        else self:send("call " .. contact.number) end
+    elseif mark and contact then
+        local point = contact.history[mark]
+        if point and point.x then
+            local pin = {x = point.x, z = point.z, name = point.me and view.me.name or contact.name}
+            self:show("map", view, nil, pin)
+        end
+    elseif keyName:match("^offer ") then
+        self:send(keyName)
+        self:show("contacts", view)
+    elseif keyName == "cancel" or keyName:find(" ", 1, true) then
+        self:send(keyName)
+    else
+        self:show(keyName, view)
+    end
+end
+
+local function shortcut(self)
+    if input.pressed(key.escape) then return "close" end
+    local typing = self.app == "thread"
+    local function pressed(letter) return not typing and input.pressed(string.byte(letter)) end
+    if input.pressed(key.f2) or pressed("P") then return self.device == "phone" and "close" or "phone" end
+    if input.pressed(key.f4) or pressed("T") then return self.device == "tablet" and "close" or "tablet" end
+    if input.pressed(key.tab) and self.app ~= "map" then return "map" end
+    if pressed("H") or input.pressed(key.f1) then return self.app == "help" and "close" or "help" end
+    if input.clicked(0) and self.frame then return self.frame:hit() end
+end
+
+function Actions:control(view, dt)
+    if not view.me or not view.inbox then return false end
+    self:sync(view)
+    if not window.focused() then return true end
+    if not self.device then
+        if not self:clicked() then return false end
+        self:launch("phone", view)
+        return true
+    end
+    local action = shortcut(self)
+    if action then
+        if self.screens[action] then self:launch(action, view) else self:press(action, view) end
+        return true
+    end
+    if self.app == "map" then
+        self.map:control(dt, view.me, self.dispatch)
+        if self.map.active and not self.map.pin then self.meeting = nil end
+        if not self.map.active then self:dismiss() end
+    else
+        local wheel = input.wheel()
+        local direction = self.app == "thread" and 54 or -1
+        if wheel ~= 0 then self.scroll = self.scroll + (wheel > 0 and direction or -direction) end
+        if self.app == "thread" then
+            local contact = view.inbox.contacts[self.number]
+            Thread.type(contact)
+            if input.pressed(key.enter) then text(self, contact) end
+        end
+    end
+    return true, self.app == "call" and view.inbox.line and input.down(string.byte("V"))
+end
+
+return Actions

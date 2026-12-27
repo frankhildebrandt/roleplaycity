@@ -1,5 +1,6 @@
 local World = require("engine.world")
 local Interest = require("engine.interest")
+local Protocol = require("engine.protocol")
 local Simulation = {}
 Simulation.__index = Simulation
 Simulation.dt = 1 / 60
@@ -24,6 +25,7 @@ end
 function Simulation:leave(id)
     local player = self.players[id]
     if not player then return end
+    if self.service then self.service:leave(player) end
     self.interest:remove(player)
     self.players[id] = nil
     self.count = self.count - 1
@@ -41,6 +43,7 @@ function Simulation:step()
         self.game.step(self.world, player, player.move, self.dt)
         self.interest:update(player)
     end
+    if self.service and self.tick % 6 == 0 then self.service:update() end
     if self.tick % 120 == 0 then self.world.grid:prune(self.players, 2) end
 end
 
@@ -52,11 +55,18 @@ function Simulation:action(player, action)
     return true
 end
 
--- Forward compressed frames only to recipients in earshot. The server never decodes speech.
-function Simulation:voice(speaker, packet, deliver)
+-- Never route a stale direct frame to the room, or a room frame to a new line.
+function Simulation:voice(speaker, packet, deliver, line)
     local voice = self.game.voice
     if not voice or speaker.voiceBudget < 1 or not opus.valid(packet) then return end
     speaker.voiceBudget = speaker.voiceBudget - 1
+    local route, peer
+    if self.service then route, peer = self.service:line(speaker) end
+    if line ~= route then return end
+    if line then
+        deliver(peer, Protocol.audio(packet, line))
+        return
+    end
     local range = voice.range(speaker)
     self.interest:near(speaker, range, function(listener)
         if listener == speaker then return end

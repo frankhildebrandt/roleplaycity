@@ -1,7 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
 
 return function(client, game, capture)
-    client.help = false
     local me = game.spawn(1, "Frank")
     client.session.players, client.session.id, client.session.count = {me}, 1, 1
     window.resize(1080, 720)
@@ -26,7 +25,7 @@ return function(client, game, capture)
     client:action("map")
     capture("inselkarte")
     window.resize(560, 420)
-    client.map.group, client.map.index = 2, 8
+    client.hud.map.group, client.hud.map.index = 2, 8
     capture("inselkarte-klein")
-    client.map:cancel()
+    client.hud:dismiss()
 end
