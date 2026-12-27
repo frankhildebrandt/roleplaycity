@@ -93,11 +93,21 @@ func (p *publisher) receive(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid release upload", 400)
 		return
 	}
+	zone, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		http.Error(w, "Release timezone unavailable", 500)
+		return
+	}
+	build.Version, err = release.NextVersion(old, time.Now().In(zone))
+	if err != nil {
+		http.Error(w, "Invalid release date", 500)
+		return
+	}
 	if err = p.install(archive, build, old); err != nil {
 		log.Printf("Release %s failed: %v", build.Revision, err)
 		http.Error(w, "Release failed. Check service logs.", 500)
 		return
 	}
-	log.Printf("Active release %s (%d)", build.Revision, build.Sequence)
+	log.Printf("Active release %s (%s)", build.Version, build.Revision)
 	fmt.Fprintln(w, build.Revision)
 }

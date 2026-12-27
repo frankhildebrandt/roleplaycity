@@ -129,6 +129,9 @@ func TestPublication(t *testing.T) {
 		if err != nil || c.Sequence != seq {
 			t.Fatal(err, c)
 		}
+		if c.Version.Number != map[uint64]int{2: 2, 4: 3}[seq] {
+			t.Fatal("only successful activations count", seq, c.Version)
+		}
 		for path, want := range map[string]string{"world/engine/main.lua": version, "client/windows-amd64/roleplaycity.exe": "windows-amd64" + binary} {
 			got, err := os.ReadFile(filepath.Join(root, path))
 			if err != nil || string(got) != want {

@@ -14,7 +14,7 @@ func TestPublicSurface(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	build := release.Build{Revision: strings.Repeat("a", 40), Sequence: 1}
+	build := release.Build{Revision: strings.Repeat("a", 40), Sequence: 1, Version: release.Version{Year: 2026, Month: 12, Number: 3}}
 	c := &release.Catalog{Info: release.Info{Build: build, Downloads: map[string]release.Download{
 		"darwin-arm64": {SHA256: "abc", Size: 1000000}, "windows-amd64": {SHA256: "def", Size: 2000000},
 	}}}
@@ -32,7 +32,7 @@ func TestPublicSurface(t *testing.T) {
 			t.Error("Missing versioned release notes")
 		}
 		if path == "/" {
-			for _, word := range []string{"RoleplayCity-darwin-arm64.zip", "RoleplayCity-windows-amd64.zip", "</html>"} {
+			for _, word := range []string{"RoleplayCity-darwin-arm64.zip", "RoleplayCity-windows-amd64.zip", "Version 2026.12.3", "</html>"} {
 				if !strings.Contains(w.Body.String(), word) {
 					t.Error("page lacks", word)
 				}

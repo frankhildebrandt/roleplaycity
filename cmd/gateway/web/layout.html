@@ -13,6 +13,6 @@
 <nav><a href="https://discord.com/channels/1586801568580243590/1586809082642440293">Community</a><a href="https://github.com/frankhildebrandt/roleplaycity">GitHub ↗</a></nav></header>
 {{end}}
 {{define "end"}}
-<footer><span>Lindenholm · <a href="https://github.com/frankhildebrandt/roleplaycity/tree/{{.Revision}}">Build {{slice .Revision 0 7}}</a></span>
+<footer><span>Lindenholm · <a href="https://github.com/frankhildebrandt/roleplaycity/tree/{{.Revision}}">{{if .PublicVersion.Number}}Version {{.PublicVersion}}{{else}}Quellstand {{slice .Revision 0 7}}{{end}}</a></span>
 <nav><a href="/terms">Spielregeln</a><a href="/privacy">Datenschutz &amp; Kontakt</a><a href="/license.txt">GPLv3</a></nav></footer>
 </body></html>{{end}}

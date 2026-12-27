@@ -19,8 +19,9 @@ import (
 var Targets = []string{"darwin-arm64", "windows-amd64"}
 
 type Build struct {
-	Revision string `json:"revision"`
-	Sequence uint64 `json:"sequence"`
+	Revision string  `json:"revision"`
+	Sequence uint64  `json:"sequence"`
+	Version  Version `json:"version,omitzero"`
 }
 type Download struct {
 	SHA256 string `json:"sha256"`

@@ -21,13 +21,14 @@ import (
 const gateway = "http://127.0.0.1:27780"
 const source = "https://github.com/frankhildebrandt/roleplaycity/commit/"
 const buildMarker = "RoleplayCity · Lindenbote · Build "
+const versionMarker = "RoleplayCity · Lindenbote · Version "
 
 // These two published releases predate the gateway's release notes endpoint.
 //
-//go:embed history/4000001.md
+//go:embed history/2026.12.1.md
 var firstNotes string
 
-//go:embed history/5000001.md
+//go:embed history/2026.12.2.md
 var islandNotes string
 
 var firstBuild = release.Build{Sequence: 4000001, Revision: "47ae07d4f25b97122541ea485ebe5fa612b41dad"}
@@ -42,7 +43,7 @@ func activeBuild(client *http.Client) (release.Build, error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(res.Body, 512)).Decode(&build) != nil ||
-		build.Sequence == 0 || !revision.MatchString(build.Revision) {
+		build.Sequence == 0 || build.PublicVersion().Number == 0 || !revision.MatchString(build.Revision) {
 		return build, errors.New("Lindenholm ist noch nicht bereit")
 	}
 	return build, nil
@@ -72,14 +73,14 @@ func releaseEmbed(build release.Build, notes string) (*d.MessageEmbed, error) {
 	heading, body, ok := strings.Cut(strings.TrimSpace(notes), "\n")
 	title := strings.TrimSpace(strings.TrimPrefix(heading, "# "))
 	body = strings.TrimSpace(body)
-	if !ok || !strings.HasPrefix(heading, "# ") || title == "" || body == "" ||
+	if build.PublicVersion().Number == 0 || !ok || !strings.HasPrefix(heading, "# ") || title == "" || body == "" ||
 		strings.ContainsAny(title, "[]()") || strings.ContainsAny(notes, "@") || strings.Contains(notes, "<") ||
 		!utf8.ValidString(notes) || utf8.RuneCountInString(title) > 90 || utf8.RuneCountInString(body) > 3900 {
 		return nil, errors.New("Titel oder Text der Versionshinweise ungültig")
 	}
-	return &d.MessageEmbed{Title: fmt.Sprintf("%d · %s", build.Sequence, title), Description: body,
+	return &d.MessageEmbed{Title: fmt.Sprintf("%s · %s", build.PublicVersion(), title), Description: body,
 		URL: source + build.Revision, Color: 0xf5ae63, Footer: &d.MessageEmbedFooter{
-			Text: fmt.Sprintf("%s%d", buildMarker, build.Sequence),
+			Text: versionMarker + build.PublicVersion().String(),
 		}}, nil
 }
 

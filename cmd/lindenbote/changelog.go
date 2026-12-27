@@ -11,7 +11,7 @@ import (
 	"github.com/frankhildebrandt/roleplaycity/internal/release"
 )
 
-type archive map[uint64]*d.Message
+type archive map[release.Version]*d.Message
 
 // Follow Discord's pagination so an old entry or the pinned index cannot fall off the first page.
 func (b *bot) history(channel string) (archive, []*d.Message, error) {
@@ -31,13 +31,24 @@ func (b *bot) history(channel string) (archive, []*d.Message, error) {
 			if marker == "RoleplayCity · Lindenbote · changelog" {
 				index = append(index, m)
 			}
-			if id, ok := strings.CutPrefix(marker, buildMarker); ok {
-				n, err := strconv.ParseUint(id, 10, 64)
-				if err != nil || n == 0 || entries[n] != nil {
-					return nil, nil, errors.New("Unklare Build-ID im Changelog")
+			var label release.Version
+			if raw, ok := strings.CutPrefix(marker, versionMarker); ok {
+				if err := label.UnmarshalText([]byte(raw)); err != nil {
+					return nil, nil, err
 				}
-				entries[n] = m
+			} else if id, ok := strings.CutPrefix(marker, buildMarker); ok {
+				n, err := strconv.ParseUint(id, 10, 64)
+				label = release.Build{Sequence: n}.PublicVersion()
+				if err != nil || label.Number == 0 {
+					return nil, nil, errors.New("Unbekannter Altbestand im Changelog")
+				}
+			} else {
+				continue
 			}
+			if entries[label] != nil {
+				return nil, nil, errors.New("Doppelte Version im Changelog")
+			}
+			entries[label] = m
 		}
 		if len(messages) < 100 {
 			break
@@ -47,13 +58,35 @@ func (b *bot) history(channel string) (archive, []*d.Message, error) {
 	return entries, index, nil
 }
 
-// Never replace an earlier publication. A serial number is permanently tied to one commit.
+// Upgrade only the old titles and footers in place. Preserve their links and original notes.
+func (b *bot) renameLegacy(channel string, m *d.Message, build release.Build) error {
+	previous := m.Embeds[0]
+	id := strconv.FormatUint(build.Sequence, 10)
+	if previous.Footer.Text != buildMarker+id {
+		return nil
+	}
+	title, ok := strings.CutPrefix(previous.Title, id+" · ")
+	if !ok {
+		return errors.New("Unbekannte Überschrift im Changelog")
+	}
+	updated := &d.MessageEmbed{Title: build.PublicVersion().String() + " · " + title, Description: previous.Description,
+		URL: previous.URL, Color: previous.Color, Footer: &d.MessageEmbedFooter{Text: versionMarker + build.PublicVersion().String()}}
+	edit := d.NewMessageEdit(channel, m.ID).SetEmbed(updated)
+	edit.AllowedMentions = &d.MessageAllowedMentions{}
+	if _, err := b.ChannelMessageEditComplex(edit); err != nil {
+		return err
+	}
+	m.Embeds[0] = updated
+	return nil
+}
+
+// A published version is permanently tied to one commit.
 func (b *bot) appendBuild(channel string, entries archive, build release.Build) error {
-	if m := entries[build.Sequence]; m != nil {
+	if m := entries[build.PublicVersion()]; m != nil {
 		if m.Embeds[0].URL != source+build.Revision {
 			return errors.New("Build bereits mit anderem Commit veröffentlicht")
 		}
-		return nil
+		return b.renameLegacy(channel, m, build)
 	}
 	notes, err := notesFor(b.Client, build)
 	if err != nil {
@@ -78,20 +111,20 @@ func (b *bot) appendBuild(channel string, entries archive, build release.Build) 
 	if err != nil {
 		return err
 	}
-	entries[build.Sequence] = msg
+	entries[build.PublicVersion()] = msg
 	return nil
 }
 
-func (entries archive) guide(guild, channel string, current uint64) guide {
-	ids := make([]uint64, 0, len(entries))
+func (entries archive) guide(guild, channel string, current release.Version) guide {
+	ids := make([]release.Version, 0, len(entries))
 	for id := range entries {
 		if id != current {
 			ids = append(ids, id)
 		}
 	}
-	slices.Sort(ids)
+	slices.SortFunc(ids, release.Version.Compare)
 	slices.Reverse(ids)
-	link := func(id uint64) string {
+	link := func(id release.Version) string {
 		msg := entries[id]
 		return fmt.Sprintf("[%s](https://discord.com/channels/%s/%s/%s)", msg.Embeds[0].Title, guild, channel, msg.ID)
 	}
@@ -133,5 +166,5 @@ func (b *bot) changelog(build release.Build) error {
 	if err = b.appendBuild(ch.ID, entries, build); err != nil {
 		return err
 	}
-	return b.pinGuide(ch.ID, entries.guide(b.guild, ch.ID, build.Sequence), index, false)
+	return b.pinGuide(ch.ID, entries.guide(b.guild, ch.ID, build.PublicVersion()), index, false)
 }

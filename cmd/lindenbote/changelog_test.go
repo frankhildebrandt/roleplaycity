@@ -27,7 +27,7 @@ func TestChangelog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	next := release.Build{Revision: strings.Repeat("b", 40), Sequence: 6000001}
+	next := release.Build{Revision: strings.Repeat("b", 40), Sequence: 6000001, Version: release.Version{Year: 2026, Month: 12, Number: 3}}
 	if _, err := releaseEmbed(next, string(note)); err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestChangelog(t *testing.T) {
 	for i := 1; i <= 100; i++ {
 		messages = append([]*d.Message{{ID: strconv.Itoa(1000 + i)}}, messages...)
 	}
-	posts, edits := 0, 0
+	posts, edits, renamed := 0, 0, 0
 	revisionHeader := "old"
 	s.Client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
 		resp := &http.Response{StatusCode: 200, Header: make(http.Header)}
@@ -86,6 +86,14 @@ func TestChangelog(t *testing.T) {
 			index.Embeds = *edit.Embeds
 			edits++
 			value = index
+		case r.Method == "PATCH" && strings.HasSuffix(r.URL.Path, "/channels/234/messages/2002"):
+			var edit d.MessageEdit
+			if json.NewDecoder(r.Body).Decode(&edit) != nil || edit.Embeds == nil || edit.AllowedMentions == nil {
+				t.Fatal("invalid migration")
+			}
+			messages[0].Embeds = *edit.Embeds
+			renamed++
+			value = messages[0]
 		default:
 			t.Fatalf("unexpected %s %s", r.Method, r.URL.Path)
 		}
@@ -104,6 +112,21 @@ func TestChangelog(t *testing.T) {
 	if posts != 2 || edits != 1 {
 		t.Fatal("restart must not post again", posts, edits)
 	}
+	// Simulate a restart partway through upgrading the old Discord archive.
+	entry := messages[0].Embeds[0]
+	bodyBefore := entry.Description
+	entry.Title = strings.Replace(entry.Title, "2026.12.2", "5000001", 1)
+	entry.Footer.Text = buildMarker + "5000001"
+	for range 2 {
+		if err := b.changelog(islandBuild); err != nil {
+			t.Fatal(err)
+		}
+	}
+	migrated := messages[0].Embeds[0]
+	if renamed != 1 || posts != 2 || migrated.Description != bodyBefore || !strings.HasPrefix(migrated.Title, "2026.12.2 · ") ||
+		migrated.Footer.Text != versionMarker+"2026.12.2" || migrated.URL != source+islandBuild.Revision {
+		t.Fatal("legacy migration must preserve content and message IDs", renamed, posts, migrated)
+	}
 	if err := b.changelog(next); err == nil || posts != 2 {
 		t.Fatal("cross-release notes accepted")
 	}
@@ -114,10 +137,10 @@ func TestChangelog(t *testing.T) {
 		}
 	}
 	body := index.Embeds[0].Description
-	if posts != 3 || edits != 4 || !strings.Contains(body, "/123/234/2003") || !strings.Contains(body, "/123/234/2001") {
+	if strings.Contains(body, "5000001") || !strings.Contains(body, "2026.12.2") || posts != 3 || edits != 4 || !strings.Contains(body, "/123/234/2003") || !strings.Contains(body, "/123/234/2001") {
 		t.Fatal(posts, edits, body)
 	}
-	if !strings.HasPrefix(messages[0].Embeds[0].Title, "6000001") || messages[2].Embeds[0].URL != source+firstBuild.Revision {
+	if !strings.HasPrefix(messages[0].Embeds[0].Title, "2026.12.3 · ") || messages[2].Embeds[0].URL != source+firstBuild.Revision {
 		t.Fatal("entry changed")
 	}
 }
