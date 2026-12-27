@@ -73,18 +73,8 @@ function Levels.peers(player, players)
     return result
 end
 
--- Bind the pause to an occupied WC, even in a rotated or duplicated station.
-function Levels.onBreak(world, player)
-    if not player.state.sitting or player.state.floor ~= 1 then return false end
-    for _, wc in ipairs(world.objects.polizeiFloors[1].breaks) do
-        if (wc.x-player.x)^2 + (wc.z-player.z)^2 < .25^2 then return true end
-    end
-    return false
-end
-
 function Levels.voice.gain(world, a, b)
     if (a.state.floor or 0) ~= (b.state.floor or 0) then return 0 end
-    if Levels.onBreak(world, a) or Levels.onBreak(world, b) then return 0 end
     return Linden.voice.gain(Levels.view(world, a.state.floor), a, b)
 end
 

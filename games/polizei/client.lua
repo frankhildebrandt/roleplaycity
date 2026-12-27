@@ -5,7 +5,6 @@ local Doors = require("games.linden.placements.polizei.tueren")
 local Levels = require("games.polizei.levels")
 local scenery = setmetatable({}, {__index = base.scenery})
 local lamps = {}
-local pause = {name = "Pause", range = 0}
 
 for _, item in ipairs(game.layout.objects.all) do
     if item.shape.id == "polizei_deckenlicht" or item.shape.id == "polizei_zellenlicht" then
@@ -31,15 +30,7 @@ end
 
 local function view(client)
     Doors.display(client.world)
-    local data = base.view(client)
-    client.camera.onBreak = data.me and not client.session:line() and Levels.onBreak(client.world, data.me)
-    if client.camera.onBreak then data.mode = pause end
-    return data
-end
-
-local function controls(camera, dt, dispatch)
-    local x, z, run, talk = base.controls(camera, dt, dispatch)
-    return x, z, run, talk and not camera.onBreak
+    return base.view(client)
 end
 
 local function avatar(id)
@@ -57,5 +48,5 @@ local function viewpoint(camera, player, model)
     return motion
 end
 
-return setmetatable({scenery = scenery, view = view, controls = controls, viewpoint = viewpoint, avatar = {new = avatar}},
+return setmetatable({scenery = scenery, view = view, viewpoint = viewpoint, avatar = {new = avatar}},
                     {__index = base})

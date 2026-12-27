@@ -1,5 +1,6 @@
 -- Real 60 Hz movement from the forecourt to the top floor, including both landings.
 local Demo = require("games.polizei")
+local Voice = require("games.linden.voice")
 local Levels = require("games.polizei.levels")
 local Floors = require("games.linden.placements.polizei.etagen")
 local Walk = require("tests.polizei_walk")
@@ -80,12 +81,15 @@ local function washrooms(world, site)
         assert(Demo.action(world, inside, actors, "use") and not world.open[gate.id])
         local x = 3.425 + (i-5)*2.71
         Walk.to(staff, site, inside, x, -1.571)
-        assert(Demo.voice.gain(world, inside, outer) > 0)
-        assert(Demo.action(world, inside, actors, "use") and inside.state.sitting)
-        assert(Levels.onBreak(world, inside) and not world.open[gate.id])
-        assert(Demo.voice.gain(world, inside, outer) == 0 and Demo.voice.gain(world, outer, inside) == 0)
-        assert(Demo.action(world, inside, actors, "use") and not inside.state.sitting)
-        assert(Demo.voice.gain(world, inside, outer) > 0 and Demo.voice.gain(world, outer, inside) > 0)
+        for mode in ipairs(Voice.modes) do
+            inside.state.mode, outer.state.mode = mode, mode
+            assert(Demo.action(world, inside, actors, "use") and inside.state.sitting)
+            assert(inside.state.mode == mode and not world.open[gate.id])
+            assert(Demo.voice.gain(world, inside, outer) == Voice.gain(staff, inside, outer))
+            assert(Demo.voice.gain(world, outer, inside) == Voice.gain(staff, outer, inside))
+            assert(Demo.action(world, inside, actors, "use") and not inside.state.sitting)
+            assert(inside.state.mode == mode and not world.open[gate.id])
+        end
         Walk.to(staff, site, inside, x+.915, -3.4)
         assert(Demo.action(world, inside, actors, "use") and world.open[gate.id])
         Walk.door(staff, site, x+.915, -4.08, 1.2, 2.42)

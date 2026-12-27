@@ -30,7 +30,7 @@ Die Stadtwache hat **42 nutzbare Sitzplätze**, die Landwache fünf und der Mini
 
 Zum Umziehen mit **K** den [Figureneditor](../README.md#deine-figur-gestalten) öffnen, unter **Stil** das Outfit wählen und mit **Eingabe** speichern. Die Spinde haben kein Inventar.
 
-Der lokale Sprachchat bleibt auf der jeweiligen Etage oder Treppe. Räume derselben Etage sind nicht schallisoliert. Beim Sitzen auf einem der beiden WCs ruht der Sprachchat in beide Richtungen. Aufstehen stellt die Reichweite wieder her. Telefonate bleiben davon unabhängig.
+Auf beiden WCs setzt du dich mit **E** hin und stehst mit **E** wieder auf. Sprachchat und gewählte Sprechreichweite bleiben dabei unverändert. Der lokale Sprachchat bleibt auf der jeweiligen Etage oder Treppe. Räume derselben Etage sind nicht schallisoliert.
 
 ## Direkter Weg zu den drei Zellen
 
@@ -79,7 +79,7 @@ python3 examples/polizei/render.py
 blender -b --factory-startup --python-exit-code 1 -P examples/polizei/studio.py
 ```
 
-Der [Lua-Test](../tests/polizei.lua) prüft vier Drehungen, zwei Kopien, Eingänge, Kollision, Treppen, 50 Innenplätze und den Außenweg. Der [Spieltest](../tests/polizei_pair.lua) prüft Türen, Sprache, Pausen, Kamera, Detailstufen und die [volle Besprechung](../tests/polizei_briefing.lua). Er braucht den gebauten Client, lokales UDP, Symlinks und eine Grafiksitzung. Spiel und Blender 4.5 mit LuaJIT im Suchpfad schreiben nach `build/polizei/screens/`.
+Der [Lua-Test](../tests/polizei.lua) prüft vier Drehungen, zwei Kopien, Eingänge, Kollision, Treppen, 50 Innenplätze und den Außenweg. Der [Spieltest](../tests/polizei_pair.lua) prüft Türen, Kamera, Detailstufen und die [volle Besprechung](../tests/polizei_briefing.lua). Zwei lokale Clients tauschen vor, während und nach dem Sitzen auf dem WC synthetische Sprachpakete in beide Richtungen aus. Der Spieltest braucht den gebauten Client, lokales UDP, Symlinks und eine Grafiksitzung. Spiel und Blender 4.5 mit LuaJIT im Suchpfad schreiben nach `build/polizei/screens/`.
 
 Für Modelländerungen in einer Python-3.12-Umgebung ausführen.
 

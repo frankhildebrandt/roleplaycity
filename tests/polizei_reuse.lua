@@ -21,7 +21,6 @@ return function()
             cell.seats, cell.shops = {}, {}
             objects:populate(cell)
         end})
-    assert(#objects.polizeiFloors[1].breaks == 4)
     for _, site in ipairs({first, second}) do
         Storeys.stairs(world, site, true)
         Conference.test(world, site)
