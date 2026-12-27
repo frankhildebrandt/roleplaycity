@@ -16,7 +16,7 @@ function State.encode(state)
 end
 
 function State.decode(data)
-    if type(data) ~= "string" or #data ~= 32 then return end
+    if type(data) ~= "string" or #data < 3 then return end
     local a, b, c = symbols.index[data:byte(1)], symbols.index[data:byte(2)], symbols.index[data:byte(3)]
     if not a or not b or not c then return end
     local value = a * 4096 + b * 64 + c

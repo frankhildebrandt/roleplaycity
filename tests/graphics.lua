@@ -1,5 +1,7 @@
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
 if arg[2] == "postprocess" then return require("tests.postprocess") end
+if arg[2] == "signs" then return require("tests.signs") end
+if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "station" then return require("tests.polizei_pair") end
 local Game = require("games.linden")
@@ -9,6 +11,8 @@ local Templates = require("games.linden.editor.templates")
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 if arg[2] == "clothing" then return require("tests.layers")(client.scene.renderer) end
 if arg[2] == "characters" then return require("tests.character_graphics")(client, Game) end
+if arg[2] == "hair_picker" then return require("tests.hair_picker_graphics")(client, Game) end
+if arg[2] == "styles" then return require("tests.hairstyles")(client.scene.renderer) end
 if arg[2] == "weather" then return require("tests.weather_graphics")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end

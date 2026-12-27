@@ -28,7 +28,7 @@ In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/edit
 4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Klicke auf eine Zeile oder drücke die Leertaste, um etwas abzulegen oder erneut anzuziehen. Die Pfeile wechseln Varianten. Die Hände, Ohren und alle zehn Finger sind unabhängig. Ein blickdichter Grundschutz bleibt immer erhalten.
 5. Die Vorschau arbeitet auf einer Kopie. **Übernehmen** oder **Eingabe** sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/character/ownership.lua) anhand seiner eigenen Daten. Andere sehen nur übernommene Änderungen.
 
-Das [Format](../games/linden/character/look.lua) fasst 68 Werte in 29 Zeichen zusammen. Jedes gruppiert mehrere Indizes mit insgesamt maximal 64 Kombinationen. Ungenutzte Kombinationen werden verworfen. Die Aktion `ch:` mit Auswahl passt in 32 Byte. Im [Zustandsbild](../games/linden/state.lua) stehen stattdessen drei Zeichen für die übrigen Zustände vor der Auswahl. Beide Seiten benötigen Protokollversion 8 und denselben Modellkatalog.
+Das [Format](../games/linden/character/look.lua) fasst 68 Werte in 29 oder 30 Zeichen zusammen. Für die bisherigen Haar-IDs 1–11 bleibt die Kodierung bytegleich. Die neuen Schnitte verwenden einen freien Marker im Haarfeld und ein zusätzliches Zeichen. Ungenutzte Kombinationen werden verworfen. Die Aktion `ch:` mit Auswahl passt in 33 Byte. Im [Zustandsbild](../games/linden/state.lua) stehen stattdessen drei Zeichen für die übrigen Zustände vor der Auswahl. Beide Seiten benötigen Protokollversion 9 und denselben Modellkatalog.
 
 ## Lokale Profile
 
@@ -75,3 +75,13 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 - [Netzwerk](../tests/network.lua) prüft die Änderung im Sitzen und den späteren Beitritt. [Zwei 3D-Clients](../tests/pair.lua) prüfen gemeinsam Entwürfe, Speichern, Mundbewegung beim Sprechen, Stille hinter der geschlossenen Tür, Reichweite und Sitzplätze.
 - `check3d` erzeugt unter `build/` die fünf Reiter und Gesichtsbereiche und [Vergleichsansichten](../tests/wardrobe.lua) für Gesichtsformen, Mimik, Frisuren, Kleidung, Schritte und Gesten. In `scheitel.png` lässt sich der Glanz am Mittelscheitel kontrollieren. `gespraech.png` und `gegenueber.png` zeigen das Licht an beiden Sitzplätzen im Café.
 - `check3d portraits` rendert dieselbe [Namensfolge](../tests/portraits.lua) in zehn Bildern von `Spieler-0001-0100.png` bis `Spieler-0901-1000.png`. Jedes Bild zeigt 100 Porträts zeilenweise von links nach rechts. Die Serverkapazität beträgt weiterhin 16 Spieler.
+
+## Frisuren
+
+Im Haarreiter öffnet **F** den [Katalog](../games/linden/character/hair_catalog.lua). Die 71 Einträge inklusive rasierter Kopf stehen allen Figuren offen. **Q** wechselt die Länge, **E** den Stil. **R** leert die Filter. Navigiere mit den Pfeiltasten und drehe die Vorschau mit **1**, **2**, **3**. **Enter** übernimmt die Auswahl in den Entwurf. Die Änderung wird mit dem Speichern der ganzen Figur wirksam. Im Salon kannst du einen Hut zur Vorschau abnehmen. Im Spiel verstaut er das Haar, beim Ablegen erscheint deine gewählte Frisur wieder.
+
+Die Neuzugänge reichen von kurzen Fades und Tollen über Stufenbobs und Locken bis zu Cornrows, Flechtkranz und Hochsteckfrisuren. Zur Orientierung dienten die öffentlichen Schnitt- und Stilbeispiele von [DIBO](https://barbershop-dibo.de/haarschnitt-trends-maenner/), [Friseur.com](https://www.friseur.com/frisuren/damen), [Friseur.org](https://www.friseur.org/damenfrisuren/kurzhaarfrisuren/), [Jeniz](https://jenizafrostyleshop.de/galerie/) und [Visavis](https://visavis-friseur.de/damen/hochsteckfrisuren/). Formen und Textur entstehen vollständig im [Generator](../scripts/characters/bake_styles.py). Fotos aus den Katalogen werden weder ausgeliefert noch zur Texturierung benutzt.
+
+Die beweglichen Haarpartien folgen zwei gewichteten Gelenken. Lange offene Haare, Flechtzöpfe und Pferdeschwänze federn bei Richtungswechseln und Bremsen unterschiedlich stark nach. Draußen wirkt der Wind, den auch der Wetterverlauf beeinflusst. Das geschieht lokal auf den Clientfiguren. Unter einem Hut, bei kurzem Haar und bei festgesteckten Knoten bleibt die Form stabil. Die Simulation nähert die Lage am Kragen an, einzelne Strähnen kollidieren nicht miteinander.
+
+`check3d styles` erzeugt zwölf Vergleichsbilder der neuen Schnitte mit beiden Grundkörpern. `check3d hair_picker` prüft die Anprobe im Salon und bei der Erstellung in zwei Fenstergrößen.

@@ -61,6 +61,7 @@ def copy_notices(build: Path, destination: Path, role: str) -> None:
     if role != "ui":
         shutil.copyfile(deps / "enet-src/LICENSE", destination / "enet.txt")
         shutil.copyfile(deps / "sol2-src/LICENSE.txt", destination / "sol2.txt")
+        shutil.copyfile(deps / "reactphysics3d-src/LICENSE", destination / "reactphysics3d.txt")
         for name in ("luajit", "opus"):
             shutil.copyfile(system_notice(build, name), destination / (name + ".txt"))
     if role == "client":

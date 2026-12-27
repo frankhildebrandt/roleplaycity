@@ -1,5 +1,6 @@
 local Look = require("games.linden.character.look")
 local Cosmetics = require("games.linden.character.cosmetics")
+local Hair = require("games.linden.character.hair_catalog")
 local Wardrobe = {}
 local directory = "assets/characters/"
 local rigs = {}
@@ -41,7 +42,8 @@ end
 
 -- Rest angle in radians for the long cut over each jacket and shoulder width.
 function Wardrobe.collar(look)
-    if hairstyles[haircut(look)] == "long01" then
+    local cut = haircut(look)
+    if hairstyles[cut] == "long01" or (cut > 11 and Hair.cuts[cut][2] == 3) then
         local upper = Wardrobe.upper(look)
         return collarAngles[patterns[upper] or upper] + 0.025 * math.max(0, look.build - 5)
     end
@@ -88,15 +90,15 @@ local function morphs(look)
 end
 
 function Wardrobe.fit(look)
-    -- Lua cannot see the memory owned by OpenGL when cycling through outfits.
+    -- Lua cannot see the memory owned by the GPU when cycling through outfits.
     collectgarbage("step", 128)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {}
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
-    local function add(name, file, kind, color, shape)
+    local function add(name, file, kind, color, shape, library)
         local key = body .. ":" .. name .. ":" .. (shape or "")
-        local mesh = meshes[key] or rig:part(name, targets, animated)
+        local mesh = meshes[key] or (library or rig):part(name, targets, animated)
         meshes[key] = mesh
         local texture = surfaces[file] or Surface.new(directory .. file)
         surfaces[file] = texture
@@ -135,7 +137,13 @@ function Wardrobe.fit(look)
         local glassesPart = add(frame, frame .. ".png", 9, nil, fit)
         glassesPart.variant = frame == "reader" and 1 or 0
     end
-    if hair then
+    if cut > 11 then
+        local pack = ("styles-%s-%d"):format(body, 1 + math.floor((cut - 12) / 20))
+        rigs[pack] = rigs[pack] or Rig.new(directory .. pack .. ".glb")
+        local style = Hair.cuts[cut][4]
+        add(style, "strands.png", 2, color, head, rigs[pack]).variant = 85 / 255
+        add(style, "strands.png", 8, color, head, rigs[pack]).variant = 85 / 255
+    elseif hair then
         targets.glasses = frame and 1 or 0
         local fit = head .. targets.glasses
         local level = hairLightness[cut] / 255

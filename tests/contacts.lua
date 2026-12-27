@@ -86,5 +86,5 @@ for _ in pairs(one.contacts) do count = count + 1 end
 assert(count == 32)
 a.state.wave = 2
 local data = Game.state.encode(a.state)
-assert(#data <= 32 and Game.state.decode(data).device == 2)
+assert(#data <= require("engine.protocol").stateLimit and Game.state.decode(data).device == 2)
 assert(not Game.state.decode(data .. ":3") and not Game.state.decode(data:sub(1, -2) .. "!"))

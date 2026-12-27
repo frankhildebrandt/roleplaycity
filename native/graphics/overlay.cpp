@@ -10,6 +10,31 @@
 #include <string>
 
 namespace {
+// Match the camera-relative world pass. Keep the depth test, but do not write transparent glyph margins.
+struct SignPass {
+    Matrix saved{};
+    Vector3 eye{};
+
+    void begin(float x, float y, float z) {
+        rlDrawRenderBatchActive();
+        saved = rlGetMatrixModelview();
+        eye = {x, y, z};
+        auto rotation = saved;
+        rotation.m12 = rotation.m13 = rotation.m14 = 0;
+        rlSetMatrixModelview(rotation);
+        rlDisableDepthMask();
+    }
+
+    void finish() {
+        rlDrawRenderBatchActive();
+        rlEnableDepthMask();
+        rlSetMatrixModelview(saved);
+        eye = {};
+    }
+};
+
+SignPass signs;
+
 class Typeface {
   public:
     explicit Typeface(const std::string& path) {
@@ -42,9 +67,10 @@ class Typeface {
         const float scale = size / font.baseSize;
         const auto w = width(text, static_cast<float>(font.baseSize), spacing);
         rlPushMatrix();
-        rlTranslatef(x, y, z);
+        rlTranslatef(x - signs.eye.x, y - signs.eye.y, z - signs.eye.z);
         rlRotatef(yaw * RAD2DEG, 0, 1, 0);
-        rlScalef(scale, -scale, scale);
+        // Raylib stacks 2D glyphs along Z. All letters belong on the same physical sign plane.
+        rlScalef(scale, -scale, 0.0f);
         draw(text, -w / 2, -font.baseSize / 2.0f, static_cast<float>(font.baseSize), rgb, spacing);
         rlPopMatrix();
     }
@@ -68,6 +94,8 @@ void rpc::bindOverlay(sol::state& lua) {
     overlay.set_function("line3d", [](float x, float y, float z, float bx, float by, float bz, uint32_t rgb) {
         DrawLine3D({x, y, z}, {bx, by, bz}, color(rgb));
     });
+    overlay.set_function("beginSigns", &SignPass::begin, &signs);
+    overlay.set_function("endSigns", &SignPass::finish, &signs);
     overlay.set_function("depth", [](bool enabled) {
         rlDrawRenderBatchActive();
         if (enabled)

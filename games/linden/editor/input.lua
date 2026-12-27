@@ -26,14 +26,19 @@ local function mouseRow(editor, row, x)
     end
 end
 
+local function history(editor, undo)
+    local target = editor.picker or editor
+    editor.drag = nil
+    target.history:step(target, undo)
+end
+
 local function click(editor, layout, x, y)
     local function hit(r) return Layout.contains(r, x, y) end
     editor.keyboard, editor.drag = false, nil
-    if hit(layout.undo) then return editor.history:step(editor, true) end
-    if hit(layout.redo) then return editor.history:step(editor, false) end
+    if hit(layout.undo) then return history(editor, true) end
+    if hit(layout.redo) then return history(editor, false) end
     if hit(layout.save) then return editor:save() end
     if hit(layout.cancel) then return editor:cancel() end
-    if hit(layout.random) then return editor:randomize() end
     for i, area in ipairs(layout.angles) do
         if hit(area) then return editor.preview:angle(i) end
     end
@@ -41,7 +46,10 @@ local function click(editor, layout, x, y)
         editor.preview.zoom = x < layout.zoom.cx and 1 or 0
     elseif x < layout.stage then
         editor.drag = "turn"
+    elseif editor.picker then
+        return editor.picker:click(layout, x, y)
     else
+        if hit(layout.random) then return editor:randomize() end
         for i, tab in ipairs(layout.tabs) do
             if hit(tab) then return editor:select(i) end
         end
@@ -50,6 +58,7 @@ local function click(editor, layout, x, y)
         end
         for i, row in ipairs(layout.rows) do
             if hit(row) then
+                if row.open and (y < row.y or hit(row.open)) then return editor:browseHair() end
                 editor:choose(i)
                 if y >= row.y then
                     mouseRow(editor, row, x)
@@ -67,38 +76,13 @@ local function direction(positive, negative, held)
     return (check(positive) and 1 or 0) - (check(negative) and 1 or 0)
 end
 
-return function(editor, dt)
-    if not window.focused() then editor.drag = nil return end
-    if input.pressed(key.escape) then return editor:cancel() end
-    if input.pressed(key.enter) then return editor:save() end
-    if input.pressed(string.byte("Z")) then return editor.history:step(editor, true) end
-    if input.pressed(string.byte("Y")) then return editor.history:step(editor, false) end
-    if input.pressed(key.tab) then
-        editor.keyboard = true
-        local by = input.down(key.shift) and -1 or 1
-        if editor.mode == "shop" then
-            return editor:focus((editor.section - 1 + by) % #Layout.new(5, editor.section).sections + 1)
-        end
-        local count = editor.mode == "salon" and 4 or #Layout.tabs
-        return editor:select((editor.page - 1 + by) % count + 1)
-    end
-    local preview, layout = editor.preview, Layout.new(editor.page, editor.section)
-    if #layout.sections > 0 then
-        local by = direction(string.byte("E"), string.byte("Q"))
-        if by ~= 0 then
-            editor.keyboard = true
-            return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
-        end
-    end
-    if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end
-    if input.pressed(key.space) then preview.zoom = preview.zoom < 0.5 and 1 or 0 end
+local function rows(editor, layout, x, y)
     local ystep, xstep = direction(key.down, key.up), direction(key.right, key.left)
     if ystep ~= 0 or xstep ~= 0 then
         editor.keyboard, editor.drag = true, nil
         editor:choose((editor.row - 1 + ystep) % #layout.rows + 1)
         step(editor, layout.rows[editor.row], xstep)
     end
-    local x, y = input.position()
     local rightClick, reset = input.clicked(1), input.pressed(string.byte("R"))
     if rightClick or reset then
         for i, row in ipairs(layout.rows) do
@@ -109,8 +93,42 @@ return function(editor, dt)
             end
         end
     end
-    local turn = direction(string.byte("D"), string.byte("A"), true) * dt * 2.2
+end
+
+return function(editor, dt)
+    if input.pressed(key.escape) then return editor:cancel() end
+    if input.pressed(key.enter) then return editor:save() end
+    if input.pressed(string.byte("Z")) then return history(editor, true) end
+    if input.pressed(string.byte("Y")) then return history(editor, false) end
+    local preview, layout = editor.preview, editor:layout()
+    if not editor.picker and input.pressed(key.tab) then
+        editor.keyboard = true
+        local by = input.down(key.shift) and -1 or 1
+        if editor.mode == "shop" then
+            return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
+        end
+        local count = editor.mode == "salon" and 4 or #Layout.tabs
+        return editor:select((editor.page - 1 + by) % count + 1)
+    end
+    if #layout.sections > 0 then
+        local by = direction(string.byte("E"), string.byte("Q"))
+        if by ~= 0 then
+            editor.keyboard = true
+            return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
+        end
+    end
+    if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end
+    if editor.page == 4 then
+        if not editor.picker and input.pressed(string.byte("F")) then return editor:browseHair() end
+        if input.pressed(string.byte("1")) then preview:angle(1) end
+        if input.pressed(string.byte("2")) then preview:angle(2) end
+        if input.pressed(string.byte("3")) then preview:angle(3) end
+    end
+    if input.pressed(key.space) then preview.zoom = preview.zoom < 0.5 and 1 or 0 end
+    local x, y = input.position()
     if input.clicked(0) then return click(editor, layout, x, y) end
+    if editor.picker then editor.picker:control(layout, x) else rows(editor, layout, x, y) end
+    local turn = direction(string.byte("D"), string.byte("A"), true) * dt * 2.2
     if not input.mouse(0) then editor.drag = nil end
     if editor.drag == "turn" then
         turn = turn + input.delta() * 0.011
@@ -118,5 +136,7 @@ return function(editor, dt)
         mouseRow(editor, layout.rows[editor.row], x)
     end
     preview.player.yaw = (preview.player.yaw + turn) % (2 * math.pi)
-    preview.zoom = clamp(preview.zoom + input.wheel() * 0.12, 0, 1)
+    if not editor.picker or x < layout.stage then
+        preview.zoom = clamp(preview.zoom + input.wheel() * 0.12, 0, 1)
+    end
 end

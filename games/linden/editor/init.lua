@@ -2,6 +2,7 @@ local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Catalog = require("games.linden.editor.catalog")
 local History = require("games.linden.editor.history")
+local HairPicker = require("games.linden.editor.hair_picker")
 local Layout = require("games.linden.editor.layout")
 local Panel = require("games.linden.editor.panel")
 local Preview = require("games.linden.editor.preview")
@@ -70,6 +71,7 @@ function Editor:focus(section)
     self.section, self.row, self.drag = section, 1, nil
     self.preview.view = self.page == 4 and "hair" or nil
     if self.page == 5 then return self:choose(1) end
+    if self.page == 4 then return self.preview:angle(1) end
     self.preview.zoom = self.page == 2 and 0 or 1
     self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
 end
@@ -81,6 +83,17 @@ function Editor:choose(row)
     local rows = Catalog.rows(self.page, self.section)
     local view = rows[row].view or rows.view
     if view ~= self.preview.view then self.preview:frame(view, self.draft) end
+end
+
+function Editor:browseHair()
+    if self.page ~= 4 or self.picker then return end
+    self:choose(1)
+    self.drag, self.preview.zoom = nil, 1
+    self.picker = HairPicker.new(self.draft)
+end
+
+function Editor:layout()
+    return Layout.new(self.page, self.section, self.picker)
 end
 
 -- Salon templates and random rolls may not add or remove any garment.
@@ -126,6 +139,10 @@ function Editor:control(dt)
 end
 
 function Editor:cancel()
+    if self.picker then
+        self.picker, self.drag = nil, nil
+        return
+    end
     if self.registration then
         self.form, self.registration = self.registration, nil
         self.error, self.drag = nil, nil
@@ -135,13 +152,18 @@ function Editor:cancel()
 end
 
 function Editor:finish()
-    self.sheet, self.form, self.registration = nil, nil, nil
+    self.sheet, self.form, self.registration, self.picker = nil, nil, nil, nil
     self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil
     self.active, self.draft, self.drag = false, nil, nil
     self.preview, self.custom, self.history = nil, nil, nil
 end
 
 function Editor:save()
+    if self.picker then
+        local id = self.picker.draft.hair
+        self.picker, self.drag = nil, nil
+        return self:set("hair", id)
+    end
     if self.profile then return Account.submit(self) end
     self.desired, self.nextSend = Look.encode(self.draft), 0
     local saved = not self.persist or storage.write(self.key, self.desired)
@@ -167,9 +189,9 @@ end
 
 function Editor:render(renderer, time)
     local special = self.form or self.sheet
-    local layout = special and special:layout() or Layout.new(self.page, self.section)
+    local layout = special and special:layout() or self:layout()
     window.begin()
-    self.preview:draw(renderer, self.draft, layout, time)
+    self.preview:draw(renderer, (self.picker or self).draft, layout, time)
     if special then special:draw(layout) else Panel.draw(self, layout) end
     if self.pending or self.error then
         local ui = require("games.linden.ui.panel")

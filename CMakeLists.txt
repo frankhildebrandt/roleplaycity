@@ -25,6 +25,7 @@ target_include_directories(rpc-runtime SYSTEM PUBLIC
     "${opus_include}" "${enet_SOURCE_DIR}/include" "${sol2_SOURCE_DIR}/include"
 )
 target_link_libraries(rpc-runtime PUBLIC enet ${LUAJIT_LIBRARY} "${opus_library}")
+include(cmake/physics.cmake)
 if(WIN32)
     target_compile_definitions(rpc-runtime PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(rpc-runtime PUBLIC ws2_32 winmm)
@@ -40,7 +41,7 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
-foreach(suite protocol network capacity profiles)
+foreach(suite protocol network capacity profiles rigid)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -82,7 +83,8 @@ foreach(suite world seating streaming island island_map objects cafe workshop
               venues environment station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity editor motion audio network contacts phone capacity
               lookout activation corners nature facades visibility accessories cosmetics doors profiles
-              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings)
+              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker
+              hair_motion prop_catalog gestures)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()

@@ -34,7 +34,7 @@ local function sections(layout, page, y)
     return y + height + clamp(layout.h * 0.019, 5, 20)
 end
 
-function Layout.new(page, section)
+function Layout.new(page, section, picker)
     local w, h = window.size()
     local side, pad = clamp(w * 0.385, 292, 526), clamp(w * 0.027, 16, 40)
     local stage = w - side
@@ -58,20 +58,23 @@ function Layout.new(page, section)
         zoom = rect((stage - zoomW) / 2, zoomY, zoomW, zoomH),
         tabs = {}, rows = {}, sections = {}, angles = {},
     }
+    if page == 3 or page == 4 then
+        layout.facial = page == 3
+        local angleH = compact and 28 or 36
+        local block = math.min(stage - 30, 310)
+        local left = (stage - block) / 2
+        local widths = layout.facial and {0.29, 0.29, 0.42} or {1/3, 1/3, 1/3}
+        for i, factor in ipairs(widths) do
+            layout.angles[i] = rect(left, zoomY - angleH - 7, block * factor, angleH)
+            left = left + block * factor
+        end
+    end
+    if picker then return picker:layout(layout) end
     for i = 1, #Layout.tabs do
         layout.tabs[i] = rect(x + (i - 1) * size / #Layout.tabs, tabsY, size / #Layout.tabs, tabHeight)
     end
     local entries = Catalog.rows(page, section)
     local start = sections(layout, page, tabsY + tabHeight + clamp(h * 0.02, 6, 20))
-    if page == 3 then
-        local angleH = compact and 28 or 36
-        local block = math.min(stage - 30, 310)
-        local left = (stage - block) / 2
-        for i, factor in ipairs({0.29, 0.29, 0.42}) do
-            layout.angles[i] = rect(left, zoomY - angleH - 7, block * factor, angleH)
-            left = left + block * factor
-        end
-    end
     local space = math.min(145, (footer - start - 5) / #entries)
     local rowH = math.min(tabHeight, space * 0.48)
     local labelH = math.min(compact and 20 or 31, space - rowH - 4)
@@ -80,12 +83,15 @@ function Layout.new(page, section)
         local y = start + (i - 0.5) * space
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
+        if row.id == "hair" then row.open = rect(x + 40, row.y, size - 80, rowH) end
         row.top = row.y - labelH
         row.count = Look.limits[row.id] or #row.options
         row.reset = row.kind == "slider" and (row.count + 1) / 2 or entries.reset
         row.tight = space < 70
-        row.radius = math.min(rowH / 2 - 1, size / #row.options / 2 - 4)
-        row.gap = math.min((size - 2 * row.radius - 6) / (#row.options - 1), row.radius * 3.2)
+        if row.kind == "swatches" then
+            row.radius = math.min(rowH / 2 - 1, size / #row.options / 2 - 4)
+            row.gap = math.min((size - 2 * row.radius - 6) / (#row.options - 1), row.radius * 3.2)
+        end
         layout.rows[i] = row
     end
     return layout

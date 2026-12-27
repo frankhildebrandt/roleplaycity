@@ -1,4 +1,4 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 8}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 9, stateLimit = 33}
 
 -- A line tag travels with each frame, independently of reliable call events.
 function Protocol.audio(packet, line)
@@ -48,7 +48,7 @@ end
 
 local function playerRow(p, game)
     local extra = game.state and game.state.encode(p.state) or "-"
-    assert(#extra <= 32 and extra:match("^[%w_:%-]+$"), "Invalid game state")
+    assert(#extra <= Protocol.stateLimit and extra:match("^[%w_:%-]+$"), "Invalid game state")
     local pose = ("%d %d %d %d"):format(round(p.x), round(p.z), round(p.yaw), round(p.speed))
     return {
         name = p.name, extra = extra, motion = ("M %d %s"):format(p.id, pose),
@@ -104,7 +104,7 @@ local function readChange(line, game, base)
         local previous = base and base.players[tonumber(id)]
         if not previous then return end
         name, state = previous.name, previous.state
-    elseif not Protocol.validName(name) or #extra > 32 then
+    elseif not Protocol.validName(name) or #extra > Protocol.stateLimit then
         return
     elseif game.state then
         state = game.state.decode(extra)

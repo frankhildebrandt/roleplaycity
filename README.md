@@ -63,11 +63,12 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
 | Körper | Neun Größen pro Grundkörper, Statur und Muskulatur |
 | [Gesicht](docs/gesichter.png) | Form, Augen, Nase, Mund, Brauen, Ohren, Sommersprossen, Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
-| Haare | Zehn Frisuren oder rasierter Kopf, neun Haarfarben, sechs Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
+| Haare | 70 Frisuren oder rasierter Kopf, neun Haarfarben, sechs Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
 | Stil | Oberteil, Hose, Unterwäsche, Jacke, Handschuhe, Socken, Schuhe, Hals, Kopfbedeckung, Brille, Maske, beide Handgelenke, beide Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
 
+- **F** öffnet im Haarreiter den [Frisurenkatalog](docs/charaktere.md#frisuren). Mit **Q/E** filterst du nach Länge und Stil. **1/2/3** wechseln zwischen Vorderansicht, Profil und Rückseite.
 - **Tab** wechselt den Reiter, **Q/E** den Gesichtsbereich. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
 - **A/D** dreht die Figur. Die **Leertaste** wechselt zwischen Porträt und Ganzkörperansicht.
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
@@ -136,7 +137,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 8 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit Protokollversion 9 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank

@@ -80,7 +80,7 @@ function Server:receive(id, channel, data)
         if player.managed and not player.created then return end
         if sim.service and #data <= 420 and data:sub(1, 4) == "app " then
             sim.service:receive(player, data:sub(5))
-        elseif #data <= 32 then
+        elseif #data <= Protocol.stateLimit then
             sim:action(player, data)
         end
     elseif channel == Protocol.voice then

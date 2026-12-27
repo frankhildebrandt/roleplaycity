@@ -7,6 +7,7 @@ void bindProcess(sol::state& lua);
 void bindStorage(sol::state& lua);
 void bindTransport(sol::state& lua);
 void bindCodec(sol::state& lua);
+void bindPhysics(sol::state& lua);
 void bindAudio(sol::state& lua);
 void bindWindow(sol::state& lua);
 void closeWindow();

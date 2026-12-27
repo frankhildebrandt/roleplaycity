@@ -1,10 +1,14 @@
 local Layout = require("games.linden.editor.layout")
+local HairPanel = require("games.linden.editor.hair_panel")
 local Stature = require("games.linden.character.stature")
 local Text = require("games.linden.social.text")
+local UI = require("games.linden.ui.panel")
 local Panel = {}
 local rect, circle, line = overlay.rect, overlay.circle, overlay.line
 local paper, soft, ink, mint, gold = 0xfff9ee, 0xb2c5c6, 0x11232a, 0x8ce3c2, 0xffcf8f
 local track, border = 0x243b42, 0x365057
+local faceAngles = {"Front", "Profil", "F   Freie Sicht"}
+local hairAngles = {"1   Front", "2   Profil", "3   Hinten"}
 
 local function centered(font, text, x, y, size, color, spacing)
     local width = font:width(text, size, spacing or 0)
@@ -67,8 +71,9 @@ local function stage(editor, layout, over)
         name = name .. "..."
     end
     fonts.serif:draw(name, pad, pad + 21, size, paper, 0)
-    historyButton(layout.undo, -1, #editor.history.past > 0, over(layout.undo))
-    historyButton(layout.redo, 1, #editor.history.future > 0, over(layout.redo))
+    local history = (editor.picker or editor).history
+    historyButton(layout.undo, -1, #history.past > 0, over(layout.undo))
+    historyButton(layout.redo, 1, #history.future > 0, over(layout.redo))
     button(zoom, 0xed11232a, zoom.h / 2)
     for i, label in ipairs({editor.page == 5 and "Nahansicht" or "Porträt", "Ganzkörper"}) do
         local selected = (editor.preview.zoom >= 0.5) == (i == 1)
@@ -79,15 +84,19 @@ local function stage(editor, layout, over)
     if editor.preview.notice then
         local label, size = editor.preview.notice, small and 13 or 16
         local width = fonts.body:width(label, size, 0) + 22
-        rect(zoom.cx - width / 2, zoom.y - 32, width, 25, 12, 0xed11232a)
-        centered(fonts.body, label, zoom.cx, zoom.y - 19, size, gold)
+        local top = (layout.angles[1] or zoom).y
+        rect(zoom.cx - width / 2, top - 32, width, 25, 12, 0xed11232a)
+        centered(fonts.body, label, zoom.cx, top - 19, size, gold)
     end
-    if small and #layout.sections > 0 then
-        rect(zoom.cx - 75, layout.h - 15, 150, 15, 7, 0xb411232a)
-        centered(fonts.body, "Q / E   Bereich wechseln", zoom.cx, layout.h - 8, 12, paper)
+    if small and (#layout.sections > 0 or editor.picker) then
+        local hint = editor.picker and "Pfeile wählen  ·  Mausrad blättert" or "Q / E   Bereich wechseln"
+        local width = fonts.body:width(hint, 12, 0) + 22
+        rect(zoom.cx - width / 2, layout.h - 15, width, 15, 7, 0xb411232a)
+        centered(fonts.body, hint, zoom.cx, layout.h - 8, 12, paper)
     elseif not small and layout.stage > 490 then
         local hint = "Mit der Maus drehen   ·   Mausrad zum Zoomen"
         if editor.page == 3 then hint = "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen" end
+        if editor.picker then hint = "Pfeile   Auswählen    ·    Mausrad   Blättern    ·    Eingabe   Übernehmen" end
         if editor.page == 5 then hint = "Q / E   Bereich wechseln    ·    Leertaste   Ansicht wechseln" end
         if over(layout.undo) or over(layout.redo) then hint = "Z   Rückgängig    ·    Y   Wiederholen" end
         local width = fonts.body:width(hint, 15, 0) + 24
@@ -95,9 +104,12 @@ local function stage(editor, layout, over)
         centered(fonts.body, hint, zoom.cx, layout.h - 16, 15, 0xe9f3f0)
     end
     for i, area in ipairs(layout.angles) do
-        local label = ({"Front", "Profil", "F   Freie Sicht"})[i]
+        local label = (layout.facial and faceAngles or hairAngles)[i]
         local selected = i == 3 and editor.preview.clear
-        rect(area.x + 2, area.y, area.w - 4, area.h, 8, selected and mint or 0xed11232a)
+        if editor.page == 4 then
+            selected = editor.preview.zoom >= 0.5 and editor.preview.player.yaw == (i - 1) * math.pi * 0.5
+        end
+        rect(area.x + 2, area.y, area.w - 4, area.h, 8, selected and mint or over(area) and border or 0xed11232a)
         centered(fonts.bold, label, area.cx, area.cy, small and 13 or 16, selected and ink or paper)
     end
 end
@@ -155,7 +167,13 @@ local function controls(row, value, font, size, active)
         button(row, track)
         chevron(row.x + 21, row.cy, -1, mint)
         chevron(row.x + row.w - 21, row.cy, 1, mint)
-        centered(font, row.options[value], row.cx, row.cy, size, paper)
+        if row.open then
+            local area = row.open
+            rect(area.x, area.y, area.w, area.h, 0, active and border or 0x2a474e)
+            UI.label(font, row.options[value], row.cx, row.cy, size, paper, area.w - 8, "center")
+        else
+            centered(font, row.options[value], row.cx, row.cy, size, paper)
+        end
     else
         local y = row.cy - (row.tight and 0 or row.h * 0.17)
         local step = row.w / (row.count - 1)
@@ -196,13 +214,20 @@ function Panel.draw(editor, layout)
     stage(editor, layout, over)
     rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, ink)
     rect(layout.stage, 0, 1, layout.h, 0, border)
+    if editor.picker then return editor.picker:draw(layout, fonts) end
     header(editor, layout, over)
     for i, row in ipairs(layout.rows) do
         local value = editor.draft[row.id] or editor.template
         local active = over(row) or (editor.keyboard and editor.row == i)
-        fonts.bold:draw(row.label, row.x, row.top, size, active and mint or paper, 0)
+        local title = row.label
         local detail = description(row, value, editor.draft)
-        if detail then right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft) end
+        if row.open then
+            title = title .. "   " .. detail
+            HairPanel.shortcut(fonts.body, "Alle anzeigen", "F", row.x + row.w, row.top + size / 2, size - 1, mint, true)
+        elseif detail then
+            right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft)
+        end
+        fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0)
         controls(row, value, fonts.bold, size, active)
     end
     local cancel, save = layout.cancel, layout.save

@@ -92,6 +92,7 @@ int run(int argc, char** argv) {
     lua["os"]["ensureDirectory"] = &ensureDirectory;
     rpc::bindTransport(lua);
     rpc::bindCodec(lua);
+    rpc::bindPhysics(lua);
 #ifdef RPC_DEDICATED
     lua["dedicated"] = true;
 #else

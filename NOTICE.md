@@ -21,6 +21,7 @@ Die Bibliotheken behalten ihre jeweiligen Lizenzen. Bei der Weitergabe gebauter 
 | LuaJIT einschließlich Lua | [MIT](https://luajit.org/luajit.html) |
 | sol2 | [MIT](https://github.com/ThePhD/sol2/blob/v3.5.0/LICENSE.txt) |
 | ENet | [MIT](https://github.com/lsalzman/enet/blob/v1.3.18/LICENSE) |
+| ReactPhysics3D | [zlib](https://github.com/DanielChappuis/reactphysics3d/blob/v0.10.2/LICENSE) |
 | raylib mit GLFW | [zlib/libpng](https://github.com/raysan5/raylib/blob/6.0/LICENSE) und Hinweise der eingebundenen Komponenten |
 | SDL3 | [zlib](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) |
 | Opus | [BSD-3-Clause und ergänzende Hinweise](https://opus-codec.org/license/) |
@@ -29,6 +30,6 @@ Die Bibliotheken behalten ihre jeweiligen Lizenzen. Bei der Weitergabe gebauter 
 | DiscordGo | [BSD-3-Clause](https://github.com/bwmarrin/discordgo/blob/v0.29.0/LICENSE) |
 | go-oidc und go-jose | [Apache-2.0](https://github.com/coreos/go-oidc/blob/v3.22.0/LICENSE) und [Apache-2.0](https://github.com/go-jose/go-jose/blob/v4.1.8/LICENSE) |
 
-Die ursprünglichen Quellen der C++-Bibliotheken sind in [CMake](cmake/dependencies.cmake) und im [vcpkg-Manifest](vcpkg.json) benannt. Die Anpassung für schlafende Mac-Bildschirme erfolgt beim Konfigurieren des Builds in CMake.
+Die ursprünglichen Quellen der C++-Bibliotheken sind in [CMake](cmake/dependencies.cmake), im [Physikmodul](cmake/physics.cmake) und im [vcpkg-Manifest](vcpkg.json) benannt. Die Anpassung für schlafende Mac-Bildschirme erfolgt beim Konfigurieren des Builds in CMake.
 
 Die genauen Modulstände und Prüfsummen für Launcher, Zugangsdienst, Auslieferung und Community-Bot stehen in [go.mod](go.mod) und [go.sum](go.sum). Die Build-Pakete enthalten die Lizenztexte und den Link zu ihrem jeweiligen Quellstand unter `licenses/`. Im macOS-Launcher liegt dieses Verzeichnis in `Contents/Resources/`.

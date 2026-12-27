@@ -134,11 +134,13 @@ function Scene:render(player, actors, camera, time, guides)
     self:colorPass(player, actors, camera, time, climate)
     if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate) end
     if style.scenery.labels then
+        overlay.beginSigns(camera.eye.x, camera.eye.y, camera.eye.z)
         for _, tile in pairs(self.tiles.loaded) do
             if tile.detail <= (self.style.scenery.labelDetail and self.style.scenery.labelDetail(tile.cell) or 0) then
                 style.scenery.labels(self.fonts, tile.cell, self.world.open, self.world)
             end
         end
+        overlay.endSigns()
     end
     if guides then guides() end
     renderer:finish()

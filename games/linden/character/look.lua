@@ -1,4 +1,5 @@
 local Clothing = require("games.linden.character.clothing")
+local Hair = require("games.linden.character.hair_catalog")
 local symbols = require("games.linden.symbols")
 local Look = {fields = {}, limits = {}}
 
@@ -27,7 +28,12 @@ end
 Look.originalCount = #Look.fields
 Look.limits.outfit = #Clothing.labels.outfit
 
--- Each group fits one URL-safe symbol. A complete "ch:" action fits in 32 bytes.
+-- Cut 12 is an escape in the original five-freckle slot. Existing codes remain byte-identical.
+local extended = Look.limits.hair + 1
+Look.limits.hair = #Hair.cuts
+assert(Look.limits.hair < extended + 64)
+
+-- Each group fits one URL-safe symbol. Only new cuts have a suffix.
 local groups = {
     {"body", "height", "profile"}, {"age", "glasses", "brows"}, {"hair", "freckles"},
     {"beardColor", "eyeSize"}, {"eyes", "pants"}, {"color", "beard"}, {"dye", "outfit"},
@@ -54,18 +60,21 @@ end
 local combinations = {}
 for i, group in ipairs(groups) do
     local n = 1
-    for _, key in ipairs(group) do n = n * Look.limits[key] end
+    for _, key in ipairs(group) do n = n * (key == "hair" and extended or Look.limits[key]) end
     assert(n <= 64, group[1])
     combinations[i] = n
 end
 
 function Look.valid(code)
-    if type(code) ~= "string" or #code ~= #groups then return false end
+    if type(code) ~= "string" or (#code ~= #groups and #code ~= #groups + 1) then return false end
     for i, count in ipairs(combinations) do
         local value = symbols.index[code:byte(i)]
         if not value or value >= count then return false end
     end
-    return true
+    local cut = math.floor(symbols.index[code:byte(3)] / Look.limits.freckles) + 1
+    if cut ~= extended then return #code == #groups end
+    local suffix = symbols.index[code:byte(#groups + 1)]
+    return suffix ~= nil and extended + suffix <= Look.limits.hair
 end
 
 function Look.size(code)
@@ -85,6 +94,7 @@ function Look.decode(code)
             value = math.floor(value / Look.limits[key])
         end
     end
+    if look.hair == extended then look.hair = extended + symbols.index[code:byte(#code)] end
     return look
 end
 
@@ -95,6 +105,9 @@ function Look.encode(look)
         for _, key in ipairs(group) do
             local n, limit = look[key], Look.limits[key]
             assert(n and n >= 1 and n <= limit and n % 1 == 0, key)
+            if key == "hair" and n >= extended then
+                code[#groups + 1], n = symbols[n - extended], extended
+            end
             value = value * limit + n - 1
         end
         code[i] = symbols[value]

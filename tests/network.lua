@@ -53,7 +53,7 @@ if not dedicated then
     editor:open(a.players[a.id])
 end
 local draft = editor and editor.draft or Look.decode(a.players[a.id].state.look)
-draft.hair, draft.outfit, draft.height = 11, 7, 9
+draft.hair, draft.outfit, draft.height = Look.limits.hair, 7, 9
 draft.tilt, draft.browHeight, draft.corners = 2, 6, 3
 draft.shape, draft.spacing = 9, 7
 draft.trousers, draft.outfit, draft.lower, draft.jacket = 8, 8, 4, 3
@@ -61,7 +61,7 @@ draft.ringR3, draft.ringR4, draft.ringR5, draft.ringL1 = 4, 4, 4, 2
 draft.gloves, draft.shoes, draft.socks, draft.mask = 3, 4, 2, 4
 draft.blush, draft.eyeliner, draft.lashes, draft.lipstick, draft.eyeshadow = 4, 4, 4, 6, 8
 local code = Look.encode(draft)
-assert(#code == 29 and code:find("-", 1, true) and code:sub(-1) == "_")
+assert(#code == 30 and code:find("-", 1, true) and code:sub(-2, -2) == "_")
 if editor then
     editor:save()
 else

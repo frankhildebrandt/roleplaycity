@@ -21,8 +21,12 @@ function Preview.new()
     return setmetatable({avatar = Avatar.new(), player = player, zoom = 1}, Preview)
 end
 
+-- Leave room for waist-length cuts in the rear view while keeping hats hidden.
 function Preview:angle(index)
-    if index == 3 then
+    if index == 3 and self.view == "hair" then
+        self.player.yaw, self.zoom = math.pi, 0.68
+        return
+    elseif index == 3 then
         self.clear = not self.clear
     else
         self.player.yaw = index == 1 and 0 or math.pi * 0.5
@@ -45,7 +49,7 @@ end
 
 function Preview:draw(renderer, look, layout, time)
     local w, h, zoom = layout.stage, layout.h, self.zoom
-    self.player.state.look = self:selection(look, #layout.angles > 0)
+    self.player.state.look = self:selection(look, layout.facial)
     local distance, target, height, cx, cy = Framing.place(self, renderer, look, layout, time)
     overlay.clear(0x10232b)
     overlay.glow(w / 2, h * 0.43, w * 0.86, h * 0.86, 0x82a59f)

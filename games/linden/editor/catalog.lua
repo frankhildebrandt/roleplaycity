@@ -1,4 +1,5 @@
 local Cosmetics = require("games.linden.character.cosmetics")
+local Hair = require("games.linden.character.hair_catalog")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Templates = require("games.linden.editor.templates")
 local Catalog = {}
@@ -89,8 +90,7 @@ local tabs = {
     }},
     face,
     {{
-        stepper("hair", "Frisur", {"Seitenscheitel", "Kurz", "Zurückgekämmt", "Locken", "Bob",
-            "Pferdeschwanz", "Geflochten", "Lang", "Rasiert", "Seitlicher Pony", "Asymmetrischer Bob"}),
+        stepper("hair", "Frisur", Hair.labels),
         {"color", "Haarfarbe", "swatches", Wardrobe.hair, colors},
         stepper("beard", "Bart", {"Rasiert", "Dreitagebart", "Schnurrbart", "Kurzbart", "Kinnbart",
             "Koteletten", "Vollbart"}),

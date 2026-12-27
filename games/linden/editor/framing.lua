@@ -5,6 +5,7 @@ local Framing = {}
 local views = {
     face = {down = 0.040, height = 0.395, width = 0.31},
     portrait = {down = 0.089, height = 0.54, width = 0.43},
+    hair = {down = 0.062, height = 0.69, width = 0.49},
     head = {down = 0.024, height = 0.62, width = 0.45},
     earL = {down = 0.061, height = 0.34, width = 0.29, yaw = -1.32},
     earR = {down = 0.061, height = 0.34, width = 0.29, yaw = 1.32},
@@ -20,7 +21,6 @@ local views = {
     ringsL = {bone = "middle_01_l", offset = 0.01, height = 0.24, width = 0.19, yaw = -1.30},
     ringsR = {bone = "middle_01_r", offset = 0.01, height = 0.24, width = 0.19, yaw = 1.30},
 }
-views.hair = views.portrait
 views.jacket = views.torso
 
 function Framing.select(preview, name, look)
@@ -38,19 +38,23 @@ local function anchor(avatar, view, scale)
 end
 
 -- The shadow pass poses the rig before the camera follows the selected joint.
+-- Both ends of the hair zoom follow the rig so long cuts stay clear of the controls.
 function Framing.place(preview, renderer, look, layout, time)
     local avatar, player, zoom = preview.avatar, preview.player, preview.zoom
     local w, h = layout.stage, layout.h
-    local facial = layout.angles[1]
-    local top = facial and facial.y or layout.zoom.y
+    local top = (layout.angles[1] or layout.zoom).y
     local fit = math.min(1, (top - 10) / (0.9 * h))
-    local view = views[preview.view or (facial and "face" or "portrait")]
+    local view = views[preview.view or (layout.facial and "face" or "portrait")]
     local scale = Stature.scale(look.body, look.height)
     local eye = Stature.eyeHeight(look.body, false, look.height)
     local y = view.down and eye - view.down * scale or (view.y or 0.87) * scale
-    local full = math.max(2.38 / fit, 0.82 * scale * h / w)
+    local base, span = 1, 2.38
+    if view == views.hair then
+        base, span = eye - 0.62 * scale, 2.58 * scale
+    end
+    local full = math.max(span / fit, 0.82 * scale * h / w)
     local height = full * (1 - zoom) + math.max(view.height, view.width * h / w) * scale * zoom
-    local target = 1 - zoom + y * zoom
+    local target = base * (1 - zoom) + y * zoom
     avatar:studioShadow(renderer, player, time, target, height + (view.bone and 0.65 or 0.40))
     local x, z = -math.sin(player.yaw) * 0.060 * scale, -0.10
     if view.bone then
@@ -59,7 +63,7 @@ function Framing.place(preview, renderer, look, layout, time)
     end
     local distance = height / (2 * math.tan(math.rad(13))) - z * zoom
     local cx = w / 2 + x * zoom * h / height
-    local cy = 0.46 * fit * h * (1 - zoom) + ((facial or preview.view) and top * 0.535 or h * 0.50) * zoom
+    local cy = 0.46 * fit * h * (1 - zoom) + ((layout.facial or preview.view) and top * 0.535 or h * 0.50) * zoom
     return distance, target, height, cx, cy
 end
 

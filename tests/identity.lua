@@ -30,7 +30,8 @@ for _, field in ipairs(Look.fields) do
         assert(Game.action(nil, me, nil, "ch:" .. code) and me.state.look == code)
         local body, height = Look.size(code)
         assert(body == draft.body and height == draft.height)
-        assert(#Game.state.encode(me.state) <= 32 and #code + 3 == 32)
+        local expected = draft.hair <= 11 and 32 or 33
+        assert(#Game.state.encode(me.state) == expected and #code + 3 == expected)
     end
     for _, invalid in ipairs({0, 1.5, Look.limits[field] + 1}) do
         draft[field] = invalid
@@ -39,7 +40,7 @@ for _, field in ipairs(Look.fields) do
 end
 
 me.state.look = original
-for _, data in ipairs({"", original .. "1", original:sub(2), "../skin", "1\n" .. original, "1113121165566222"}) do
+for _, data in ipairs({"", original .. "1", original:sub(1, -2), "../skin", "1\n" .. original, "1113121165566222"}) do
     assert(not Game.action(nil, me, nil, "ch:" .. data))
 end
 for i = 1, #original do
@@ -47,7 +48,7 @@ for i = 1, #original do
     assert(not Look.valid(broken) and not Game.action(nil, me, nil, "ch:" .. broken))
 end
 assert(me.state.look == original)
-assert(#original == 29 and #Look.fields == 68)
+assert(#original == (Look.decode(original).hair <= 11 and 29 or 30) and #Look.fields == 68)
 assert(not Look.valid("_" .. original:sub(2)))
 assert(Look.upgrade("4010700VVVVVVOOOOOF2") == Look.encode(Look.neutral()))
 assert(Look.upgrade("76DJm65qVVXVjOOceHF2") == Templates.codes[5])

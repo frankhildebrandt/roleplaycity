@@ -48,3 +48,9 @@ c++ -std=c++20 -O2 -Ibuild/_deps/raylib-src/src/external scripts/characters/text
 Die Reihenfolge ist wichtig. `garments.py` ergänzt die beiden frisch erzeugten GLBs einmalig um separate Oberteile, Hosen und Jacken. `layers.py` baut die beiden `layers-*.glb` für Unterwäsche, Handschuhe, Socken, Schuhe und Grundschichten aus denselben CC0-Quelldaten. Accessoires für Hände, Ohren und Gesicht entstehen direkt [in Lua](../../games/linden/character/accessories).
 
 Bei abweichender Prüfsumme zuerst die Quelle und die Lizenz des geänderten Archivs prüfen. Für reine Geometrieänderungen lässt sich die Texturverarbeitung mit `--meshes-only` überspringen, sofern die sichtbaren Hautbereiche gleich bleiben.
+
+## Zusätzliche Frisuren erzeugen
+
+Die beiden Basisfiguren werden zuerst gebaut. Anschließend erzeugt `python3 scripts/characters/bake_styles.py` mit NumPy und SciPy sechs GLB-Bibliotheken und `strands.png`. Der Generator benutzt die gespeicherten IDs im [Katalog](../../games/linden/character/hair_catalog.lua), um für beide Grundkörper dieselbe Form auf die jeweilige Kopfoberfläche zu übertragen. Kiefer, Profil und Alter bleiben Teil der Figur. Die Haarwurzeln folgen der Kopfbreite und den Alters- und Profilformen. Die Spitzen sind an die Haar- und Endgelenke gebunden.
+
+Je 20 Formen teilen sich eine Datei. Der Client lädt die Bibliothek bei der ersten Verwendung und teilt bereits angepasste Meshes zwischen Figuren. Die neuen Haarformen sind selbst erzeugte Projektinhalte auf den bestehenden CC0-Skeletten. Quellen und Bedienung stehen im [Frisurenkapitel](../../docs/charaktere.md#frisuren).

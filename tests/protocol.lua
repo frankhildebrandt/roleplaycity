@@ -4,7 +4,8 @@ local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
 for _, message in ipairs({"join 0 linden Frank", "join 4 linden Frank", "join 5 other Frank", "join 5 linden A\nB",
-    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "join 7 linden Frank", "", "welcome 1"}) do
+    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "join 7 linden Frank", "join 8 linden Frank",
+    "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
 
@@ -40,7 +41,7 @@ for level = 0, 4 do
                 local data = Game.state.encode({floor = level, mode = mode, wave = ms / 1000,
                                                 sitting = flags >= 4, look = code, device = device})
                 local person = Protocol.readSnapshot(prefix .. data, Game).players[2].state
-                assert(#data == 32 and person.floor == level and person.mode == mode and person.wave == ms / 1000)
+                assert(#data == #code + 3 and person.floor == level and person.mode == mode and person.wave == ms / 1000)
                 assert(person.sitting == (flags >= 4) and person.look == code and person.device == device)
             end
         end
