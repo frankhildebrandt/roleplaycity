@@ -1,28 +1,46 @@
 #include "modules.hpp"
 
 #include <enet/enet.h>
+#ifndef RPC_DEDICATED
 #include <SDL3/SDL.h>
+#endif
 #include <sol/sol.hpp>
 
+#include <chrono>
+#include <cstdint>
 #include <cstring>
 #include <filesystem>
 #include <iostream>
+#include <stdexcept>
+#include <thread>
 
 namespace {
 namespace fs = std::filesystem;
+using Seconds = std::chrono::duration<double>;
+const auto started = std::chrono::steady_clock::now();
+
+double elapsedSeconds() {
+    return Seconds(std::chrono::steady_clock::now() - started).count();
+}
 
 double unixSeconds() {
-    SDL_Time nanos;
-    if (!SDL_GetCurrentTime(&nanos)) throw std::runtime_error(SDL_GetError());
-    return static_cast<double>(nanos) / 1e9;
+    return Seconds(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+void sleepFor(std::uint32_t milliseconds) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(milliseconds));
 }
 
 // Prefer the resources shipped beside the executable or above its build directory.
-void locateResources() {
+void locateResources([[maybe_unused]] const char* executable) {
+#ifdef RPC_DEDICATED
+    auto directory = fs::absolute(executable).parent_path();
+#else
     const auto* base = SDL_GetBasePath();
     if (!base) throw std::runtime_error(SDL_GetError());
     const std::u8string utf8(base, base + std::strlen(base));
     auto directory = fs::path(utf8).parent_path();
+#endif
     for (int level = 0; level < 3; ++level) {
         if (fs::is_regular_file(directory / "engine/main.lua")) {
             fs::current_path(directory);
@@ -36,7 +54,7 @@ void locateResources() {
 }
 
 int run(int argc, char** argv) {
-    locateResources();
+    locateResources(argv[0]);
     sol::state lua;
     lua.open_libraries(sol::lib::base, sol::lib::package, sol::lib::table, sol::lib::string, sol::lib::math,
                        sol::lib::bit32, sol::lib::jit, sol::lib::os, sol::lib::io, sol::lib::debug);
@@ -44,18 +62,21 @@ int run(int argc, char** argv) {
     for (int i = 0; i < argc; ++i) {
         arguments[i] = argv[i];
     }
-    lua.create_named_table("clock", "now", [] { return static_cast<double>(SDL_GetTicksNS()) / 1e9; },
-                           "unix", &unixSeconds, "sleep", &SDL_Delay);
-    rpc::bindProcess(lua);
-    rpc::bindStorage(lua);
+    lua.create_named_table("clock", "now", &elapsedSeconds, "unix", &unixSeconds, "sleep", &sleepFor);
     rpc::bindTransport(lua);
     rpc::bindCodec(lua);
+#ifdef RPC_DEDICATED
+    lua["dedicated"] = true;
+#else
+    rpc::bindProcess(lua);
+    rpc::bindStorage(lua);
     rpc::bindAudio(lua);
     rpc::bindWindow(lua);
     rpc::bindOverlay(lua);
     rpc::bindGeometry(lua);
     rpc::bindRig(lua);
     rpc::bindRenderer(lua);
+#endif
 
     auto result = lua.safe_script_file("engine/main.lua", sol::script_pass_on_error);
     if (!result.valid()) {
@@ -78,8 +99,10 @@ int main(int argc, char** argv) {
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
     }
+#ifndef RPC_DEDICATED
     rpc::closeWindow();
     SDL_Quit();
+#endif
     enet_deinitialize();
     return status;
 }

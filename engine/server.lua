@@ -1,9 +1,11 @@
 local Simulation = require("engine.simulation")
 local Protocol = require("engine.protocol")
+local Admissions = require("engine.admissions")
 local Server = {}
 Server.__index = Server
 
 function Server.new(game, config)
+    local admissions = Admissions.new(config.host)
     local host = net.listen(config.host, config.port, game.capacity)
     local sim = Simulation.new(game)
     if game.environment then sim.environment = game.environment.new() end
@@ -13,7 +15,7 @@ function Server.new(game, config)
         end)
     end
     return setmetatable({
-        host = host, sim = sim, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
+        host = host, sim = sim, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
     }, Server)
 end
 
@@ -23,6 +25,11 @@ function Server:receive(id, channel, data)
     if not player then
         if channel ~= Protocol.events or not self.pending[id] then return end
         local name = Protocol.readJoin(sim.game, data)
+        if self.admissions and (not name or not self.admissions:allows(self, id, name)) then
+            self.pending[id] = nil
+            self.host:disconnect(id)
+            return
+        end
         if name and sim:join(id, name) then
             self.pending[id] = nil
             self.host:send(id, Protocol.events, true, "welcome " .. id)
@@ -56,7 +63,12 @@ function Server:poll(timeout)
         local event, id, channel, data = self.host:poll(i == 1 and timeout or 0)
         if event == "" then break end
         if event == "connect" then
-            self.pending[id] = self.sim.tick + 300
+            local name = self.admissions and self.admissions:name(self.host, id)
+            if self.admissions and not name then
+                self.host:disconnect(id)
+            else
+                self.pending[id] = {deadline = self.sim.tick + 300, name = name}
+            end
         elseif event == "disconnect" then
             self.pending[id] = nil
             self.sim:leave(id)
@@ -68,6 +80,7 @@ end
 
 function Server:update()
     local now = clock.now()
+    if self.admissions then self.admissions:refresh(self, now) end
     self.nextTick = math.max(self.nextTick, now - 0.1)
     local snapshot = false
     while self.nextTick <= now do
@@ -81,8 +94,8 @@ function Server:update()
             for id in pairs(self.sim.players) do self.host:send(id, Protocol.events, true, packet) end
             self.nextEnvironment = now + 0.5
         end
-        for id, deadline in pairs(self.pending) do
-            if self.sim.tick >= deadline then
+        for id, join in pairs(self.pending) do
+            if self.sim.tick >= join.deadline then
                 self.host:disconnect(id)
                 self.pending[id] = nil
             end

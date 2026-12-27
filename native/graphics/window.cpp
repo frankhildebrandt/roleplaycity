@@ -1,4 +1,5 @@
 #include "modules.hpp"
+#include "../app-icons/icon.hpp"
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -34,6 +35,7 @@ void openWindow(int width, int height, const std::string& title, bool hidden) {
                    (hidden ? FLAG_WINDOW_HIDDEN : 0));
     InitWindow(width, height, title.c_str());
     if (!IsWindowReady()) throw std::runtime_error("Could not open a 3D window");
+    if (!hidden) rpc::setApplicationIcon();
     SetExitKey(KEY_NULL);
     const auto scale = windowScale();
     SetWindowMinSize(std::lround(560 * scale.x), std::lround(420 * scale.y));

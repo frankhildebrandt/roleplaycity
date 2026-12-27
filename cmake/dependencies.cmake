@@ -3,26 +3,13 @@ if(APPLE)
     list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew" "/opt/homebrew/opt/sdl3"
          "/opt/homebrew/opt/luajit" "/opt/homebrew/opt/opus")
 endif()
-find_package(SDL3 3.2 CONFIG REQUIRED)
 find_path(luajit_include luajit.h PATH_SUFFIXES luajit-2.1 luajit REQUIRED)
 find_library(luajit_library NAMES luajit-5.1 luajit lua51 REQUIRED)
 find_path(opus_include opus.h PATH_SUFFIXES opus REQUIRED)
 find_library(opus_library NAMES opus REQUIRED)
 
-set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
-set(SUPPORT_MODULE_RAUDIO OFF CACHE BOOL "" FORCE)
-set(USE_AUDIO OFF CACHE BOOL "" FORCE)
-set(SUPPORT_GPU_SKINNING ON CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_GLTF ON CACHE BOOL "" FORCE)
-set(SUPPORT_FILEFORMAT_JPG ON CACHE BOOL "" FORCE)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
-FetchContent_Declare(raylib
-    URL https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/6.0
-    URL_HASH SHA256=2b3ee1e2120c7a0796b33062c7e9a694dd8a8caa56a96319ac8c8ecf54a90d0b
-    DOWNLOAD_DIR "${CMAKE_BINARY_DIR}/downloads" DOWNLOAD_NAME raylib-6.0.tar.gz
-)
 FetchContent_Declare(enet
     URL https://codeload.github.com/lsalzman/enet/tar.gz/refs/tags/v1.3.18
     URL_HASH SHA256=28603c895f9ed24a846478180ee72c7376b39b4bb1287b73877e5eae7d96b0dd
@@ -34,7 +21,29 @@ FetchContent_Declare(sol2
     DOWNLOAD_DIR "${CMAKE_BINARY_DIR}/downloads" DOWNLOAD_NAME sol2-3.5.0.tar.gz
     SOURCE_SUBDIR include
 )
-FetchContent_MakeAvailable(raylib enet sol2)
+FetchContent_MakeAvailable(enet sol2)
+if(RPC_SERVER_ONLY)
+    return()
+endif()
+
+find_package(SDL3 3.2 CONFIG REQUIRED)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
+# EndDrawing owns buffer swaps, input polling and frame pacing in both native windows.
+set(SUPPORT_CUSTOM_FRAME_CONTROL OFF CACHE BOOL "" FORCE)
+set(SUPPORT_BUSY_WAIT_LOOP OFF CACHE BOOL "" FORCE)
+set(SUPPORT_PARTIALBUSY_WAIT_LOOP OFF CACHE BOOL "" FORCE)
+set(SUPPORT_MODULE_RAUDIO OFF CACHE BOOL "" FORCE)
+set(USE_AUDIO OFF CACHE BOOL "" FORCE)
+set(SUPPORT_GPU_SKINNING ON CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_GLTF ON CACHE BOOL "" FORCE)
+set(SUPPORT_FILEFORMAT_JPG ON CACHE BOOL "" FORCE)
+FetchContent_Declare(raylib
+    URL https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/6.0
+    URL_HASH SHA256=2b3ee1e2120c7a0796b33062c7e9a694dd8a8caa56a96319ac8c8ecf54a90d0b
+    DOWNLOAD_DIR "${CMAKE_BINARY_DIR}/downloads" DOWNLOAD_NAME raylib-6.0.tar.gz
+)
+FetchContent_MakeAvailable(raylib)
 
 # GLFW skips every sleeping display on macOS. Keep the online primary display
 # available so hidden render tests can create a context without waking a monitor.

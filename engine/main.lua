@@ -22,6 +22,14 @@ local function options(mode)
     return config
 end
 
+if dedicated then
+    if arg[1] == "--help" then
+        print("roleplaycity-server [server] [--host 127.0.0.1] [--port 27180] [--game linden]")
+        return
+    end
+    if arg[1] ~= "server" and arg[1] ~= "test" then table.insert(arg, 1, "server") end
+end
+
 local mode = arg[1] or "play"
 if mode == "test" then
     require("tests.run")

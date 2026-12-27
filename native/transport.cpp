@@ -4,6 +4,7 @@
 #include <sol/sol.hpp>
 
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -77,7 +78,18 @@ class Transport {
     }
 
     void flush() { enet_host_flush(host.get()); }
-    uint16_t port() const { return host->address.port; }
+    uint16_t port() const {
+        ENetAddress local{};
+        if (enet_socket_get_address(host->socket, &local) != 0) return 0;
+        return local.port;
+    }
+
+    // Expose only the endpoint used to correlate the local gateway's admission record.
+    std::optional<uint16_t> loopbackPort(int id) const {
+        const auto* peer = connected(id);
+        if (!peer || ENET_NET_TO_HOST_32(peer->address.host) != 0x7f000001) return std::nullopt;
+        return peer->address.port;
+    }
 
   private:
     ENetPeer* connected(int id) const {
@@ -93,7 +105,8 @@ void rpc::bindTransport(sol::state& lua) {
     auto net = lua.create_named_table("net");
     net.new_usertype<Transport>("Host", sol::no_constructor, "send", &Transport::send, "poll",
                                 &Transport::poll, "flush", &Transport::flush, "disconnect",
-                                &Transport::disconnect, "port", &Transport::port);
+                                &Transport::disconnect, "port", &Transport::port, "loopbackPort",
+                                &Transport::loopbackPort);
     net.set_function("listen", [](const std::string& ip, uint16_t port, int capacity) {
         return std::make_unique<Transport>(ip, port, capacity, true);
     });

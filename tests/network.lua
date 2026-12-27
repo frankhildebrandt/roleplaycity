@@ -2,7 +2,6 @@ local Server = require("engine.server")
 local Session = require("engine.client.session")
 local Game = require("games.linden")
 local Signal = require("tests.signal")
-local Editor = require("games.linden.editor")
 local Look = require("games.linden.character.look")
 
 local address = "127.0.0.1"
@@ -48,16 +47,25 @@ await(function() return a.players[b.id].state.sitting and b.players[a.id].state.
 assert(first.yaw > 0 and second.yaw < 0 and first.state.sitting and second.state.sitting)
 a:voice(sent)
 await(function() return received == 2 end)
-local editor = Editor.new({name = "Anna", hidden = true}, {})
-editor:open(a.players[a.id])
-editor.draft.hair, editor.draft.outfit, editor.draft.height = 11, 7, 9
-editor.draft.tilt, editor.draft.browHeight, editor.draft.corners = 2, 6, 3
-editor.draft.shape, editor.draft.spacing = 9, 7
-local code = Look.encode(editor.draft)
+local editor
+if not dedicated then
+    editor = require("games.linden.editor").new({name = "Anna", hidden = true}, {})
+    editor:open(a.players[a.id])
+end
+local draft = editor and editor.draft or Look.decode(a.players[a.id].state.look)
+draft.hair, draft.outfit, draft.height = 11, 7, 9
+draft.tilt, draft.browHeight, draft.corners = 2, 6, 3
+draft.shape, draft.spacing = 9, 7
+local code = Look.encode(draft)
 assert(code:find("-", 1, true))
-editor:save()
+if editor then
+    editor:save()
+else
+    await(function() return server.sim.tick >= first.nextAction end)
+    a:action("look:" .. code)
+end
 await(function()
-    editor:sync(a)
+    if editor then editor:sync(a) end
     return b.players[a.id].state.look == code and a.players[a.id].state.look == code
 end)
 assert(b.players[a.id].state.sitting and b.players[b.id].state.look == second.state.look)
