@@ -1,4 +1,7 @@
+//go:build unix
+
 // The publisher accepts release archives from the designated GitHub Actions job.
+// Activation requires POSIX replacement of directory symlinks and a systemd path unit.
 package main
 
 import (

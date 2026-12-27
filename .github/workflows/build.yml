@@ -101,12 +101,12 @@ jobs:
       - name: Exercise Mac windows on a graphics-capable host
         if: runner.os == 'macOS'
         run: |
-          gpu=$(swift -e 'import Metal; print(MTLCreateSystemDefaultDevice() == nil ? "unavailable" : "available")')
-          if [[ "$gpu" == unavailable ]]; then
-            echo "::notice::No Metal device. Run --preview and the two-client graphics check on a physical Mac."
-          else
-            build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"
+          if build/app/RoleplayCity.app/Contents/MacOS/roleplaycity-ui --preview "$PWD/build/preview"; then
             ./build/roleplaycity check --port 27244
+          elif [[ $? == 77 ]]; then
+            echo "::notice::No accelerated NSGL pixel format. Run --preview and the two-client graphics check on a physical Mac."
+          else
+            exit 1
           fi
       - name: Build the Linux gateway and validate the publisher
         if: runner.os == 'Linux'
@@ -117,6 +117,15 @@ jobs:
           go build -mod=readonly -trimpath -o build/publisher ./cmd/publisher
       - name: Package the server, native client and world
         run: python scripts/package/release.py pack build/stage build/dist
+      - name: Test the standalone archive with its own world
+        shell: bash
+        run: |
+          unzip -q "build/dist/server-${{ matrix.target }}.zip" -d build/standalone
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            (cd build/standalone && ./roleplaycity-server.exe --help)
+          else
+            RPC_TEST_SERVER="$PWD/build/standalone/roleplaycity-server" go test -count=1 -v -run '^TestNative$' ./internal/access
+          fi
       - name: Exercise packaged native client with a signed incremental update
         if: runner.os != 'Linux'
         shell: bash

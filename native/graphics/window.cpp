@@ -1,4 +1,5 @@
 #include "modules.hpp"
+#include "window_format.hpp"
 #include "../app-icons/icon.hpp"
 
 #include <raylib.h>
@@ -31,7 +32,8 @@ void moveWindow(float x, float y) {
 
 void openWindow(int width, int height, const std::string& title, bool hidden) {
     SetTraceLogLevel(LOG_WARNING);
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_ALWAYS_RUN |
+    const auto samples = rpc::windowFormat() == rpc::WindowFormat::msaa4 ? FLAG_MSAA_4X_HINT : 0;
+    SetConfigFlags(samples | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_ALWAYS_RUN |
                    (hidden ? FLAG_WINDOW_HIDDEN : 0));
     InitWindow(width, height, title.c_str());
     if (!IsWindowReady()) throw std::runtime_error("Could not open a 3D window");
@@ -59,7 +61,8 @@ void rpc::bindWindow(sol::state& lua) {
     window.set_function("open", &openWindow);
     window.set_function("closing", &WindowShouldClose);
     window.set_function("focused", &IsWindowFocused);
-    window.set_function("visible", [] { return IsWindowReady() && !IsWindowHidden() && !IsWindowMinimized(); });
+    window.set_function("visible",
+                        [] { return IsWindowReady() && !IsWindowHidden() && !IsWindowMinimized(); });
     window.set_function("fps", &GetFPS);
     window.set_function("limit", &SetTargetFPS);
     window.set_function("size", [] { return std::pair{GetScreenWidth(), GetScreenHeight()}; });

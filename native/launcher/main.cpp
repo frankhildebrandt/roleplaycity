@@ -1,6 +1,7 @@
 #include "status.hpp"
 #include "view.hpp"
 #include "../app-icons/icon.hpp"
+#include "../graphics/window_format.hpp"
 
 #include <rlgl.h>
 
@@ -125,7 +126,10 @@ int main(int argc, char** argv) {
     std::signal(SIGPIPE, SIG_IGN);
 #endif
     SetTraceLogLevel(screenshots ? LOG_INFO : LOG_NONE);
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_ALWAYS_RUN |
+    const auto format = rpc::windowFormat();
+    if (screenshots && format == rpc::WindowFormat::unavailable) return 77;
+    const auto samples = format == rpc::WindowFormat::msaa4 ? FLAG_MSAA_4X_HINT : 0;
+    SetConfigFlags(samples | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_ALWAYS_RUN |
                    (screenshots ? FLAG_WINDOW_HIDDEN : 0));
     const auto output = screenshots ? std::filesystem::absolute(argv[2]).string() : std::string{};
     InitWindow(launcher::View::width, launcher::View::height, "RoleplayCity");

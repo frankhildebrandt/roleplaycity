@@ -20,7 +20,7 @@ endforeach()
 
 if(APPLE)
     foreach(app IN ITEMS roleplaycity roleplaycity-ui)
-        target_sources(${app} PRIVATE native/app-icons/icon.mm)
+        target_sources(${app} PRIVATE native/app-icons/icon.mm native/graphics/window_format.mm)
         target_link_libraries(${app} PRIVATE "-framework AppKit")
     endforeach()
 elseif(WIN32)

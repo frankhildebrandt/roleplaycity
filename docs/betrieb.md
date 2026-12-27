@@ -62,4 +62,11 @@ python3 -B -m unittest discover -s scripts/package
 python3 -B -m unittest discover -s scripts/objects
 ```
 
-Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz.
+Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz. Der separate Auslieferungsdienst benötigt das atomare Ersetzen von Verzeichnislinks unter Unix. Diese Tests laufen auf Linux und macOS.
+
+Die Paketprüfung `RoleplayCity --check` öffnet weder ein Fenster noch den Browser. Sie prüft das Zusammenspiel der beiden Launcher-Programme und decodiert das verpackte Bildmaterial. Für den Grafiktest kommen auf einem Mac mit beschleunigtem OpenGL die Vorschau und zwei echte Fenster hinzu.
+
+```sh
+build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"
+./build/roleplaycity check --port 27244
+```
