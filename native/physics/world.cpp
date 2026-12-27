@@ -1,5 +1,6 @@
 #include "modules.hpp"
 
+#include <chrono>
 #include <vector>
 #include <reactphysics3d/reactphysics3d.h>
 #include <sol/sol.hpp>

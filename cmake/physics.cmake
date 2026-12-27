@@ -9,7 +9,7 @@ block()
     FetchContent_MakeAvailable(reactphysics3d)
 endblock()
 
-# Several 0.10.2 headers use std::vector without including it on recent libc++.
-target_precompile_headers(reactphysics3d PRIVATE <vector>)
+# ReactPhysics3D 0.10.2 relies on transitive includes for std::vector and std::chrono::system_clock.
+target_precompile_headers(reactphysics3d PRIVATE <chrono> <vector>)
 target_sources(rpc-runtime PRIVATE native/physics/world.cpp)
 target_link_libraries(rpc-runtime PRIVATE ReactPhysics3D::reactphysics3d)
