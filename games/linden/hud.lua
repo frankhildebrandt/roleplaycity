@@ -104,6 +104,7 @@ function Hud:present(view)
         centered(self.body, view.retry and "Enter zum erneuten Verbinden" or view.address, w / 2, h / 2 + 19, 18, dim)
         return
     end
+    if view.help then return self:help(w, h) end
     for _, label in ipairs(view.labels) do
         local text = label.name .. (label.waving and " winkt" or "")
         local width = self.bold:width(text, 16, 0) + (label.speaking and 52 or 26)
@@ -114,7 +115,6 @@ function Hud:present(view)
     end
     self:header(view, w)
     self:footer(view, w, h)
-    if view.help then self:help(w, h) end
 end
 
 return Hud

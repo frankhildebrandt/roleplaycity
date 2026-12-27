@@ -37,3 +37,6 @@ capture("brunnen")
 window.resize(640, 480)
 client.help = true
 capture("hilfe")
+local width, height = window.size()
+assert(math.abs(width - 640) <= 1 and math.abs(height - 480) <= 1,
+       ("Resizing changed the logical HUD size to %dx%d"):format(width, height))

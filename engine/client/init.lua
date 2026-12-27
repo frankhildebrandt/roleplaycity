@@ -11,9 +11,10 @@ Client.__index = Client
 local function open(game, config)
     window.open(1280, 800, "RoleplayCity  ·  " .. game.title .. "  |  " .. config.name, config.hidden or false)
     window.limit(60)
-    if config.slot ~= 0 and not config.hidden then
+    if config.slot ~= 0 then
         local x, y, w, h = window.monitor()
-        local width, height = math.floor(w / 2) - 16, math.min(800, h - 128, math.floor(w * 0.41))
+        local width = math.max(560, math.floor(w / 2) - 16)
+        local height = math.max(420, math.min(800, math.floor(h) - 128, math.floor(w * 0.41)))
         window.resize(width, height)
         window.move(x + 8 + math.floor(w * (config.slot - 1) / 2), y + math.floor((h - height) / 2))
     end

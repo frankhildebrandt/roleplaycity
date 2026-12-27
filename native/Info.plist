@@ -6,6 +6,8 @@
     <string>city.roleplay.prototype</string>
     <key>CFBundleName</key>
     <string>RoleplayCity</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
     <key>NSMicrophoneUsageDescription</key>
     <string>RoleplayCity überträgt deine Stimme beim Gedrückthalten der Sprechtaste an Spieler in Hörweite.</string>
 </dict>

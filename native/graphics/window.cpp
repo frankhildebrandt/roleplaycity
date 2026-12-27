@@ -4,17 +4,38 @@
 #include <rlgl.h>
 #include <sol/sol.hpp>
 
+#include <cmath>
 #include <stdexcept>
 #include <tuple>
 
 namespace {
+// GLFW positions and sizes windows in points on macOS and physical pixels on Windows.
+Vector2 windowScale() {
+#if defined(_WIN32)
+    return GetWindowScaleDPI();
+#else
+    return {1, 1};
+#endif
+}
+
+void resizeWindow(int width, int height) {
+    const auto scale = windowScale();
+    SetWindowSize(std::lround(width * scale.x), std::lround(height * scale.y));
+}
+
+void moveWindow(float x, float y) {
+    const auto scale = windowScale();
+    SetWindowPosition(std::lround(x * scale.x), std::lround(y * scale.y));
+}
+
 void openWindow(int width, int height, const std::string& title, bool hidden) {
     SetTraceLogLevel(LOG_WARNING);
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_ALWAYS_RUN |
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_ALWAYS_RUN |
                    (hidden ? FLAG_WINDOW_HIDDEN : 0));
     InitWindow(width, height, title.c_str());
     if (!IsWindowReady()) throw std::runtime_error("Could not open a 3D window");
-    SetWindowMinSize(560, 420);
+    const auto scale = windowScale();
+    SetWindowMinSize(std::lround(560 * scale.x), std::lround(420 * scale.y));
 }
 
 bool screenshot(const std::string& path) {
@@ -41,10 +62,12 @@ void rpc::bindWindow(sol::state& lua) {
     window.set_function("monitor", [] {
         const auto monitor = GetCurrentMonitor();
         const auto origin = GetMonitorPosition(monitor);
-        return std::tuple{origin.x, origin.y, GetMonitorWidth(monitor), GetMonitorHeight(monitor)};
+        const auto scale = windowScale();
+        return std::tuple{origin.x / scale.x, origin.y / scale.y, GetMonitorWidth(monitor) / scale.x,
+                          GetMonitorHeight(monitor) / scale.y};
     });
-    window.set_function("resize", &SetWindowSize);
-    window.set_function("move", &SetWindowPosition);
+    window.set_function("resize", &resizeWindow);
+    window.set_function("move", &moveWindow);
     window.set_function("begin", &BeginDrawing);
     window.set_function("finish", &EndDrawing);
     window.set_function("screenshot", &screenshot);
