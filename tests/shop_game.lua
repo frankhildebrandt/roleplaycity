@@ -57,6 +57,7 @@ local function seated(value)
     end)
 end
 
+local time = 2
 local function door(id, open)
     local verb, box = Game.interaction(server.sim.world, player, server.sim.players)
     assert(verb == (open and "open" or "close") and box.object.shape.id == id)
@@ -64,7 +65,8 @@ local function door(id, open)
     await(id .. " state did not replicate", function()
         return (cashier.open[box.id] == true) == open and (visitor.open[box.id] == true) == open
     end)
-    client.scene:update(player, {}, 3)
+    time = time + 1
+    client.scene:update(player, {}, time)
     local dz = box.object.z - box.z
     assert(math.abs(dz + (open and 1.41 or 0)) < 0.001)
 end

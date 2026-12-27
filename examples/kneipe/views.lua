@@ -79,10 +79,10 @@ local function walkIn(scene, guest, frame, camera)
         guest.x, guest.z = x, -10.73
         local verb, door = Game.interaction(scene.world, guest, {guest})
         assert(verb == "open")
-        frame(5.1 + i * 0.3, 0.1)
+        frame(4 + i * 2, 0.1)
         assert(scene.world.open[door.id] and door.object.x > x + 1.28)
         window.finish()
-        frame(5.2 + i * 0.3, 0.1)
+        frame(5 + i * 2, 0.1)
         assert(not scene.world.open[door.id] and math.abs(door.object.x - x) < 0.001)
         window.finish()
     end
