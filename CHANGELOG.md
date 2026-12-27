@@ -6,6 +6,10 @@ Die [aktuellen Spielhinweise dieses Quellstands](cmd/gateway/web/neu.md) stehen 
 
 Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Veröffentlichungen pro Kalendermonat nach Berliner Zeit, beginnend mit 1.
 
+## 28. Dezember 2026
+
+- **[2026.12.3 · Zehn Autos, zwei Musikstudios und neue Geschichten für eure Figuren](cmd/lindenbote/history/2026.12.3.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1586891290979737651) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/120f4fb26658e1a63188ace024de7286d4d946a7)
+
 ## 27. Dezember 2026
 
 - **[2026.12.2 · Vier Modeläden, Küstenschnitt und ein Zuhause für eure Figur](cmd/lindenbote/history/2026.12.2.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1586846563395969216) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/e03980e6209bb4ab1048aeddb8e75f122341a80e)
