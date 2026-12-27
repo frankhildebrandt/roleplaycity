@@ -1,9 +1,11 @@
-local Furniture = {}
+local Furniture = {upperLamp = 3.68 - .64}
 local counterTop, deskTop = 1.04, 0.761
 local seats = {
     polizei_stuhl = {{z = 0.0725}},
     polizei_drehstuhl = {{z = 0.0725}},
     polizei_pritsche = {{z = 0.195}},
+    polizei_wc = {{z = .116}},
+    polizei_umkleidebank = {{x = -.478, z = .08}, {x = .478, z = .08}},
     polizei_wartebank = {{x = -0.466, z = 0.0725}, {x = 0.466, z = 0.0725}},
 }
 
@@ -19,8 +21,8 @@ function Furniture.register(objects)
 end
 
 -- Keep loose items in the same frame as the table or cabinet that carries them.
-function Furniture.mount(site, model, x, z, yaw)
-    local anchor = site:place(model, {x = x, z = z, yaw = yaw})
+function Furniture.mount(site, model, x, z, yaw, lift)
+    local anchor = site:place(model, {x = x, z = z, yaw = yaw, lift = lift})
     return site.world:group({x = anchor.x, z = anchor.z, yaw = math.deg(anchor.yaw)})
 end
 

@@ -16,7 +16,7 @@ function Custody.perimeter(world, site)
     for x = -2.29, 8, .12 do blocked(x, -17.72) end
     for z = -11.33, -17.62, -.12 do
         blocked(-2.2, z)
-        blocked(7.88, z)
+        if math.abs(z + 12.5) > .80 then blocked(7.88, z) end
         if z < -13.69 then
             blocked(1.18, z)
             blocked(4.5, z)
@@ -25,9 +25,37 @@ function Custody.perimeter(world, site)
 end
 
 function Custody.openings(world, site)
+    local x, z = point(site, 7.88, -12.50)
+    local entry = world.objects:group({x = x, z = z, yaw = math.deg(site.yaw) + 90})
+    Walk.door(world, entry, 0, 0, 1.60, 2.38)
     for i = -1, 1 do
         Walk.door(world, site, 2.14 + i*3.32, -13.74, 1.32, 2.32)
     end
+end
+
+-- This route never enters reception or the duty room.
+local function outside(world, site)
+    local actor = Demo.spawn(1, "Nora")
+    actor.x, actor.z = point(site, 0, 2.5)
+    local function go(x, z) Walk.to(world, site, actor, x, z) end
+    go(9.2, 2.5)
+    go(9.2, -12.5)
+    go(6.96, -12.5)
+    for i = 1, -1, -1 do
+        local x = 2.14 + i*3.32
+        go(x, -12.5)
+        go(x, -14.91)
+        go(x + .55, -14.91)
+        go(x + .55, -16.35)
+        assert(Demo.action(world, actor, {actor}, "use") and actor.state.sitting)
+        assert(Demo.action(world, actor, {actor}, "use") and not actor.state.sitting)
+        go(x + .55, -14.91)
+        go(x, -14.91)
+        go(x, -12.5)
+    end
+    go(9.2, -12.5)
+    go(9.2, 2.5)
+    go(0, 2.5)
 end
 
 local function crossing(world, door, actor, other)
@@ -64,23 +92,26 @@ end
 
 function Custody.exercise(world, site)
     local doors = world.objects.polizeiDoors
-    assert(#doors == 3)
+    assert(#doors == 6 and doors[4].object.shape.id == "polizei_aussentuer")
     local actor, other = Demo.spawn(1, "Nora"), Demo.spawn(2, "Emil")
     local queue = Walk.from(world, site, 0, 18)
     Walk.seats(world, queue, 12, Demo)
-    for i, door in ipairs(doors) do
+    for i = 1, 4 do
+        local door = doors[i]
         assert(door.id == doors.first + i)
         Walk.access(queue, door.object, .96)
         crossing(world, door, actor, other)
     end
     Custody.openings(world, site)
+    outside(world, site)
     queue = Walk.from(world, site, 0, 18)
     Walk.seats(world, queue, 15, Demo)
     for _, item in ipairs(world.objects.all) do
         if item.shape.id == "polizei_sanitaermodul" then Walk.access(queue, item, 1) end
     end
     world.grid:prune({}, 0)
-    for _, door in ipairs(doors) do
+    for i = 1, 4 do
+        local door = doors[i]
         assert(not world:blocked(door.x, door.z, Demo.radius))
         assert(world:toggle(door, {}, Demo.radius))
     end

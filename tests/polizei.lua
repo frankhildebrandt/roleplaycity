@@ -8,6 +8,7 @@ local Placement = require("games.linden.workshop.placement")
 local station = require("games.linden.placements.polizei")
 local Walk = require("tests.polizei_walk")
 local Custody = require("tests.polizei_custody")
+local Storeys = require("tests.polizei_levels")
 local Doors = require("games.linden.placements.polizei.tueren")
 
 local plans = {
@@ -31,8 +32,10 @@ local function testSite(name, plan, origin, interactive)
     Walk.perimeter(world, site, plan)
     Walk.door(world, site, unpack(plan.door))
     if name == "stadt" then
-        for _, x in ipairs({-3.48, 4.52}) do Walk.door(world, site, x, -6.05, 1.76, 2.42) end
+        for _, x in ipairs({-2.87, 4.52}) do Walk.door(world, site, x, -6.05, 1.76, 2.42) end
         Walk.door(world, site, unpack(plan.back))
+        Storeys.stairs(world, site, interactive)
+        Storeys.rooms(world, site)
         Custody.perimeter(world, site)
         if interactive then return Custody.exercise(world, site) end
         Custody.openings(world, site)
@@ -42,18 +45,22 @@ local function testSite(name, plan, origin, interactive)
     for _, item in ipairs(objects.all) do
         local id = item.shape.id
         used[id] = true
-        seats = seats + #(item.shape.seats or {})
+        if item.y == 0 then seats = seats + #(item.shape.seats or {}) end
         assert(item.shape == objects.library[id] and item.shape.levels and #item.shape.levels == 3)
-        if id ~= plan.shell and id ~= "polizei_zellentrakt" and #item.shape.colliders > 0 then
+        if item.y == 0 and id ~= plan.shell and id ~= "polizei_zellentrakt" and #item.shape.colliders > 0 then
             assert(world:blocked(item.x, item.z, Game.radius), id)
         end
         if id == "polizei_gewahrsam" or id == "polizei_fussmatte" or id == "polizei_ausgang" then
-            local rear = (item.x-site.x)^2 + (item.z-site.z)^2 > 100
-            Walk.threshold(site, item, rear and plan.back[1] or plan.door[1])
-        elseif id == "polizei_schalter" then
+            local x, z = item.x-site.x, item.z-site.z
+            if x*site.c - z*site.s > 7 then
+                assert(math.abs(x*site.s + z*site.c + 12.5) < .001)
+            else
+                Walk.threshold(site, item, x*x + z*z > 100 and plan.back[1] or plan.door[1])
+            end
+        elseif item.y == 0 and id == "polizei_schalter" then
             Walk.access(queue, item, 0.91)
             Walk.access(queue, item, -0.91)
-        elseif id == "polizei_schliessfach" or id == "polizei_regal" then
+        elseif item.y == 0 and (id == "polizei_schliessfach" or id == "polizei_regal") then
             Walk.access(queue, item, 0.83)
         end
     end
@@ -72,9 +79,10 @@ for name, plan in pairs(plans) do
         testSite(name, plan, origin)
         if name == "stadt" then testSite(name, plan, origin, true) end
     end
-    print(("PASS %s, four rotations, %d seats"):format(name, plan.seats))
+    print(("PASS %s, four rotations, %d seats"):format(name, plan.seats + (name == "stadt" and 27 or 0)))
 end
 
+require("tests.polizei_reuse")()
 local world = World.new(Demo.layout)
 local objects = world.objects
 Walk.reception(Demo)
@@ -82,7 +90,13 @@ assert(Game.layout.objects ~= objects and not Game.layout.objects.library.polize
 for id = 1, Demo.capacity do
     local player = Demo.spawn(id, "Test")
     assert(not world:blocked(player.x, player.z, Game.radius))
+    player.state.floor, player.state.wave, player.state.device = id % 5, 2, 3
+    local code = Demo.state.encode(player.state)
+    assert(#code <= 32 and Demo.state.decode(code).floor == player.state.floor)
+    assert(not Demo.state.decode("9" .. code:sub(2)))
+    assert(not Demo.action(world, player, {player}, "travel:invalid") and player.state.floor == id % 5)
     assert(Demo.action(world, player, {player}, "travel:B05"))
+    assert(player.state.floor == 0)
 end
 for _, item in ipairs(objects.all) do
     if item.shape.id:match("^polizei_") then
@@ -97,6 +111,8 @@ for name, plan in pairs(plans) do
     Walk.door(world, site, unpack(plan.door))
     if name == "stadt" then
         Custody.exercise(world, site)
+        Storeys.stairs(world, site, true)
+        Storeys.rooms(world, site)
     else
         Walk.seats(world, Walk.from(world, site, plan.door[1]), plan.seats)
     end

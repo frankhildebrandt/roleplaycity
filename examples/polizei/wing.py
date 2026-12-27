@@ -1,7 +1,7 @@
 """One-storey custody wing. The open south edge mates with the duty room wall."""
 
 from finishes import paving
-from walls import veneer
+from walls import clerestory, portal, veneer
 
 WIDTH, DEPTH, HEIGHT = 10.32, 6.52, 3.12
 BAYS = (-3.32, 0, 3.32)
@@ -14,23 +14,6 @@ def lining(m, span):
     if m.lod == 0:
         m.box("ivory", (0, .016, 1.199), (span, .034, .024))
         m.box("slate", (0, .015, .068), (span, .042, .136))
-
-
-def clerestory(m, x, span):
-    """Recessed privacy glass, visible on both sides of the brickwork."""
-    m.box("frost", (x, 0, 2.38), (span, .052, .65))
-    for z in (2.064, 2.697):
-        m.box("navy", (x, 0, z), (span+.11, .219, .086))
-    for side in (-1, 1):
-        m.box("navy", (x+side*span/2, 0, 2.38), (.081, .216, .65))
-    if m.lod == 0:
-        m.box("ivory", (x, -.077, 2.794), (span+.32, .25, .143))
-        m.box("sand", (x, 0, 1.987), (span+.23, .373, .101))
-        for index in range(-3, 4):
-            m.box("spruce", (x+index*span/8, .082, 2.38), (.029, .042, .582))
-        for u in (-.25, 0, .25):
-            m.box("blue", (x+u*span, -.085, 2.38), (.048, .058, .589))
-        m.box("sky", (x, 0, 2.198), (span, .065, .061))
 
 
 def wall(m, name, width, windows):
@@ -61,6 +44,25 @@ def wall(m, name, width, windows):
         lining(m, width)
 
 
+def entrance(m):
+    """Split the right wall at the corridor, keeping the cell itself enclosed."""
+    for name, x, span in (("south", -.99, .38), ("north", 2.95, 4.30)):
+        with m.frame((x, 0, 0)):
+            wall(m, name, span, ())
+    portal(m, 0, 1.60, 2.38, "navy", handles=False)
+    m.solid("beam", (0, 0, 2.75), (1.60, .39, .74))
+    m.box("brick", (0, 0, 2.81), (1.60, .24, .62))
+    veneer(m, "brick", 0, 2.81, 1.60, .62)
+    if m.lod < 2:
+        m.box("lime", (0, .112, 2.81), (1.60, .026, .62))
+        m.box("slate", (.898, -.26, 2.436), (3.639, .174, .106))
+        m.box("ivory", (0, 0, .007), (1.61, .437, .015))
+        if not m.lod:
+            m.box("ink", (.898, -.347, 2.409), (3.635, .03, .038))
+            for x in (-.87, 2.657):
+                m.box("brass", (x, -.279, 2.438), (.051, .19, .134), .012)
+
+
 def roof(m):
     m.box("lime", (0, DEPTH/2, HEIGHT+.06), (WIDTH, DEPTH, .12))
     m.solid("ceiling", (0, DEPTH/2+.04, HEIGHT+.06), (WIDTH, DEPTH-.08, .12))
@@ -88,9 +90,11 @@ def zellentrakt(m):
             m.box("brass", (0, y+.059, .01), (9.803, .023, .003))
     with m.frame((0, 6.40, 0), 180):
         wall(m, "back", WIDTH, BAYS)
+    with m.frame((-5.04, 3.14, 0), -90):
+        wall(m, "west", 6.28, (1.95,))
+    with m.frame((5.04, 1.18, 0), 90):
+        entrance(m)
     for side in (-1, 1):
-        with m.frame((side*5.04, 3.14, 0), side*90):
-            wall(m, "side"+str(side), 6.28, (-side*1.95,))
         with m.frame((side*1.66, 4.31, 0), 90):
             size = (3.94, .16, HEIGHT)
             m.solid("partition"+str(side), (0, 0, HEIGHT/2), size)

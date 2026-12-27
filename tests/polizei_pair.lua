@@ -9,7 +9,10 @@ local server = Server.new(Game, {host = host, port = 0})
 local port = server.host:port()
 local client = Client.new(Game, {name = "Nora", hidden = true, slot = 0, host = host, port = port})
 window.limit(0)
-window.resize(1440, 900)
+local width, height = 1440, 900
+local scale = window.size() / window.renderSize()
+window.minimum(320, 200)
+window.resize(math.floor(width*scale + .5), math.floor(height*scale + .5))
 client:connect()
 local a = client.session
 local b = Session.new(Game, {name = "Karim", host = host, port = port})
@@ -119,7 +122,74 @@ use(a, west, closed)
 assert(client:poll(1))
 client.style.view(client)
 assert(not client.world.open[gate.id] and gate.object.x == gate.x)
+print("PASS two clients, entry, blocked closure, seated behind a grille, inside release and exit")
+
+gate = sim.world.objects.polizeiDoors[4]
+west.x, west.z = gate.x + .86, gate.z + .54
+east.x, east.z = gate.x + .91, gate.z
+use(a, west, opened)
+assert(client:poll(1))
+client.style.view(client)
+assert(gate.object.z < gate.z - 1.77)
+walk(-1, 0, function() return east.x <= gate.x - .86 end)
+use(b, east, closed)
+use(b, east, opened)
+walk(1, 0, function() return east.x >= gate.x + .83 end)
+use(b, east, closed)
+assert(client:poll(1))
+client.style.view(client)
+assert(client.world:blocked(gate.x, gate.z, Game.radius) and gate.object.z == gate.z)
+print("PASS exterior entry, inside release and exit on two sessions")
+
+local function conversation(speaker, listener, audible)
+    local heard = false
+    sim:voice(speaker, sound, function(id) heard = id == listener.id end)
+    assert(heard == audible, "Unexpected voice routing during break")
+end
+
+local function seatedBreak()
+    west.x, west.z, west.state.floor = site.x + 3.425, site.z - 1.571, 1
+    await(function() return a.players[a.id].state.floor == 1 end)
+    west.state.mode, east.state.mode = 3, 3
+    conversation(west, east, true)
+    use(a, west, function() return b.players[a.id].state.sitting and a.players[a.id].state.sitting end)
+    assert(client.style.view(client).mode.name == "Pause" and client.camera.onBreak)
+    conversation(west, east, false)
+    conversation(east, west, false)
+    use(a, west, function() return not a.players[a.id].state.sitting end)
+    assert(client.style.view(client).mode.name == "Rufen" and not client.camera.onBreak)
+    conversation(west, east, true)
+    conversation(east, west, true)
+    print("PASS seated break, silence both ways and automatic return to previous voice range")
+end
+
+local function landing()
+    west.x, west.z, west.state.floor = site.x - 5.18, site.z - 2.814, 3
+    await(function() return a.players[a.id].state.floor == 3 end)
+    client.camera.lastX, client.camera.lastZ = west.x, west.z
+    client.camera.yaw, client.camera.pitch = -.052, -.331
+    capture("aufstieg", 3.5)
+    local motion = client.scene.avatars[a.id].motion
+    local base = sim.world:height(west.x, west.z)
+    assert(math.abs(motion.ground - base - .75) < .002)
+    assert(math.abs(client.camera.eye.y - motion.ground - motion.eyeY) < .002)
+end
+
+east.x, east.z = site.x - 5.18, site.z - .92
+for floor = 1, 2 do
+    walk(0, -1, function() return east.z <= site.z - 5.17 end)
+    await(function() return a.players[b.id].state.floor == floor + 2 end)
+    if floor == 1 then landing() end
+    walk(-1, 0, function() return east.x <= site.x - 6.90 end)
+    walk(0, 1, function() return east.z >= site.z - .92 end)
+    await(function() return a.players[b.id].state.floor == floor end)
+    if floor == 1 then
+        seatedBreak()
+        walk(1, 0, function() return east.x >= site.x - 5.18 end)
+    end
+end
+print("PASS both stair landings and storeys over the network")
+require("tests.polizei_briefing")(server, client, b, capture)
 client:close()
 b:close("OK")
-print("PASS two clients, entry, blocked closure, seated behind a grille, inside release and exit")
 return client

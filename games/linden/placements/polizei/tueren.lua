@@ -1,6 +1,5 @@
 -- Sliding leaves use regular object solids and the engine's replicated open-door set.
 local Doors = {}
-local travel = 1.444
 
 -- Linden reserves three door numbers per map cell. Allocate beyond the last shop.
 function Doors.enable(objects, extent)
@@ -15,23 +14,26 @@ local function collider(objects, leaf)
     error("Missing cell door collider")
 end
 
--- Static layouts park the leaf behind the fixed grille and keep the cell accessible.
-function Doors.place(site, x, z)
+-- Static layouts park each leaf beside the doorway.
+function Doors.place(site, model, x, z, travel)
     local doors = site.world.polizeiDoors
-    local leaf = site:place("polizei_zellentuer", {x = doors and x or x + travel, z = z})
+    local leaf = site:place(model, {x = doors and x or x + travel, z = z})
     if not doors then return end
     local box = collider(site.world, leaf)
+    box.travel, box.floor = travel, site.world.floor or 0
     box.id = doors.first + #doors + 1
     doors[#doors + 1] = box
 end
 
 -- Keep interactions inside the doorway's own bay, on either side of the leaf.
 function Doors.near(world, player)
-    if player.state.sitting then return end
+    if player.state.sitting or not world.objects.polizeiDoors then return end
     for _, box in ipairs(world.objects.polizeiDoors) do
         local x, z = player.x - box.x, player.z - box.z
         local u, v = box.cos*x - box.sin*z, box.sin*x + box.cos*z
-        if math.abs(u) <= .84 and math.abs(v) <= 1.22 then return box end
+        if box.floor == (player.state.floor or 0) and math.abs(u) <= box.w/2 + .18 and math.abs(v) <= 1.22 then
+            return box
+        end
     end
 end
 
@@ -52,7 +54,7 @@ end
 function Doors.display(world)
     for _, box in ipairs(world.objects.polizeiDoors) do
         local leaf = box.object
-        local dx = world.open[box.id] and travel or 0
+        local dx = world.open[box.id] and box.travel or 0
         leaf.x, leaf.z = box.x + leaf.c*dx, box.z - leaf.s*dx
         leaf.cx, leaf.cz = leaf.x, leaf.z
     end

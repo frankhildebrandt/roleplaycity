@@ -1,0 +1,63 @@
+-- First floor. A shared cross-hall connects all rooms without passing through another.
+local Doors = require("games.linden.placements.polizei.tueren")
+local Furniture = require("games.linden.placements.polizei.moebel")
+
+local function changing(site)
+    site:place("polizei_umkleide", {x = -3.1, z = -5.948, lift = 2.64})
+    site:row("polizei_schliessfach", {x = -6.55, z = -10.68, count = 10, dx = .59})
+    site:row("polizei_schliessfach", {x = -7.37, z = -6.78, count = 5, dz = -.59, yaw = 90})
+    site:row("polizei_umkleidebank", {x = -5.27, z = -8.67, count = 2, dx = 2.30, yaw = 180})
+    site:place("polizei_spiegel", {x = -.80, z = -8.14, yaw = -90, lift = 1.18, scale = 1.5})
+    site:place("polizei_wanduhr", {x = -5.55, z = -6.16, yaw = 180, lift = 1.81})
+    site:row("polizei_deckenlicht", {x = -5.67, z = -8.6, lift = Furniture.upperLamp, count = 2, dx = 3.14})
+end
+
+local function issue(site)
+    site:place("polizei_waffenausgabe", {x = .09, z = -4.182, yaw = 180, lift = 2.64})
+    site:place("polizei_schalter", {x = .09, z = -4.019, yaw = 180})
+    site:place("polizei_transportkoffer", {x = -.302, z = -3.985, lift = 1.04, yaw = 173})
+    site:place("polizei_formular", {x = .72, z = -4.016, lift = 1.04, yaw = 169})
+    site:row("polizei_waffenschrank", {x = 1.824, z = -.863, count = 3, dz = -1.019, yaw = -90})
+    Furniture.archive(site, -1.75, -.997, 90)
+    site:place("polizei_transportkoffer", {x = -1.76, z = -1, yaw = 90, lift = 1.91})
+    site:place("polizei_deckenlicht", {x = .094, z = -2.05, lift = Furniture.upperLamp})
+end
+
+local function washroom(site, start)
+    local frame = Furniture.mount(site, "polizei_pause", start + 2, -4.182, 180, 2.677)
+    Doors.place(frame, "polizei_wc_tuer", 0, .133, 1.288)
+    local wc = site:place("polizei_wc", {x = start + 1.085, z = -.613, yaw = 180})
+    table.insert(site.world.breaks, wc)
+    site:place("polizei_papierhalter", {x = start + .11, z = -.89, yaw = 90, lift = .63})
+    site:place("polizei_waschbecken", {x = start + .431, z = -2.73, yaw = 90})
+    site:place("polizei_spiegel", {x = start + .11, z = -2.73, yaw = 90, lift = 1.241})
+    site:place("polizei_zellenlicht", {x = start + 1.36, z = -2.18, lift = 3.542})
+end
+
+local function kitchen(site)
+    site:place("polizei_kaffeekueche", {x = 1.74, z = -5.948, lift = 2.64})
+    site:row("polizei_kuechenblock", {x = 1.372, z = -10.66, count = 3, dx = 1.2})
+    site:place("polizei_kuehlschrank", {x = .329, z = -10.578})
+    site:place("polizei_kaffeeautomat", {x = 1.344, z = -10.678, lift = .916})
+    site:place("polizei_becher", {x = 1.345, z = -10.49, lift = .997})
+    site:place("polizei_spuele", {x = 2.572, z = -10.65, lift = .916})
+    site:row("polizei_becher", {x = 3.37, z = -10.60, count = 3, dx = .216, lift = .916, yaw = 34})
+    site:place("polizei_wandregal", {x = -.579, z = -8.76, lift = 1.56, yaw = 90})
+    site:row("polizei_becher", {x = -.428, z = -8.154, count = 6, dz = -.236, lift = 1.642, yaw = 76})
+    site:place("polizei_fliesenbild", {x = -.579, z = -8.76, lift = 1.984, yaw = 90})
+    Furniture.meeting(site, 5.346, -8.626, 2)
+    Furniture.plant(site, 7.07, -10.412, true)
+    site:place("polizei_wanduhr", {x = 5.122, z = -6.16, yaw = 180, lift = 1.93})
+    site:row("polizei_deckenlicht", {x = 1.925, z = -8.59, count = 2, dx = 3.417, lift = Furniture.upperLamp})
+end
+
+return function(site)
+    site:place("polizei_dienstetage", {})
+    site:place("polizei_personal", {x = -2.282, z = -2.34, yaw = -90, lift = 2.61})
+    site:row("polizei_zellenlicht", {x = -3.12, z = -5.051, count = 3, dx = 4.367, lift = 3.542})
+    changing(site)
+    issue(site)
+    washroom(site, 2.34)
+    washroom(site, 5.05)
+    kitchen(site)
+end
