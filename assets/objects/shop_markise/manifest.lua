@@ -6,7 +6,7 @@ return {
         {triangles = 356, batches = 1},
     },
     colliders = {
-        {x = 0, y = 0.45, z = 0.62, w = 4.11, h = 0.51, d = 1.24, yaw = 0},
+        {x = 0, y = 0.45, z = 0.63, w = 4.11, h = 0.51, d = 1.22, yaw = 0},
     },
     textures = 1,
 }

@@ -1,0 +1,56 @@
+local Doors = require("games.linden.placements.schiebetueren")
+local Furniture = require("games.linden.placements.polizei.moebel")
+
+local function workstation(site)
+    local desk = Furniture.mount(site, "polizei_schreibtisch", -3.55, -3.6, 0, 0.01)
+    local top = 0.771
+    desk:place("polizei_drehstuhl", {z = 0.94, lift = 0.01, yaw = 180})
+    desk:place("shop_bestellmonitor", {z = -0.19, lift = top})
+    desk:place("krankenhaus_tastatur", {z = 0.186, lift = top})
+    desk:place("shop_lieferschein", {x = 0.52, z = 0.169, lift = top, yaw = -10})
+    desk:place("polizei_becher", {x = -0.44, z = 0.17, lift = top, yaw = 15})
+    desk:place("polizei_schreibtischlampe", {x = -0.708, z = -0.23, yaw = 38, lift = top})
+    desk:place("blumenvase", {x = 0.684, z = -0.239, lift = top})
+    desk:place("tulpen", {x = 0.684, z = -0.239, lift = top + 0.084})
+end
+
+local function office(site)
+    Doors.place(site, "shop_buerotuer", {x = -1.275, z = -1.84, yaw = 90}, 1.41)
+    workstation(site)
+    local files = Furniture.mount(site, "polizei_regal", -4.3, -0.356, 180, 0.01)
+    for i, count in ipairs({10, 5, 8, 4}) do
+        files:row("polizei_ordner", {x = -0.53, z = 0.01, count = count, dx = 0.099, lift = 0.2 + (i - 1) * 0.42})
+    end
+    site:place("shop_pinnwand", {x = -5.19, z = -2.825, lift = 1.24, yaw = 90})
+    site:place("polizei_wanduhr", {x = -5.19, z = -1.277, lift = 1.628, yaw = 90})
+    site:place("shop_bild_deich", {x = -2.55, z = -0.096, lift = 1.54, yaw = 180, scale = 0.518})
+    site:place("krankenhaus_gruenpflanze", {x = -2.075, z = -3.865, lift = 0.01})
+end
+
+local function washroom(site)
+    Doors.place(site, "shop_wctuer", {x = 1.275, z = -1.84, yaw = -90}, -1.41)
+    site:place("polizei_wc", {x = 2.37, z = -4.078, lift = 0.01})
+    site:place("polizei_papierhalter", {x = 1.594, z = -3.771, yaw = 90, lift = 0.66})
+    site:place("polizei_waschbecken", {x = 4.903, z = -2.75, yaw = -90, lift = 0.01})
+    site:place("polizei_spiegel", {x = 5.159, z = -2.75, yaw = -90, lift = 1.204})
+    site:place("krankenhaus_spender", {x = 5.155, z = -3.365, yaw = -90, lift = 1.28})
+    site:place("motel_handtuchhalter", {x = 5.15, z = -1.794, yaw = -90, lift = 1.356})
+    site:place("shop_abfalleimer", {x = 4.96, z = -1.795, yaw = -90, lift = 0.01})
+    site:place("shop_waschhinweis", {x = 5.186, z = -1.794, yaw = -90, lift = 1.493})
+    site:place("krankenhaus_gruenpflanze", {x = 4.667, z = -0.655, lift = 0.01, yaw = 125, scale = 0.82})
+end
+
+-- The local origin is the centre of the seam behind the sales floor.
+return function(shop, lights)
+    Furniture.register(shop.world)
+    local wing = Furniture.mount(shop, "shop_anbau", 0, -10.12)
+    wing:place("shop_ausgang", {z = -4.49, lift = 2.623})
+    wing:place("shop_wandlampe", {z = -4.72, yaw = 180, lift = 2.414})
+    wing:place("polizei_zellenlicht", {z = -2.29, lift = 2.9015})
+    for _, side in ipairs({-1, 1}) do
+        local lamp = wing:place("polizei_deckenlicht", {x = 3.08 * side, z = -2.44, lift = 2.4})
+        lights[#lights + 1] = {x = lamp.x, y = lamp.y, z = lamp.z}
+    end
+    office(wing)
+    washroom(wing)
+end

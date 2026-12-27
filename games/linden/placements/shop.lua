@@ -1,4 +1,5 @@
 local stock = require("games.linden.placements.shop_stock")
+local rooms = require("games.linden.placements.shop_rooms")
 
 local function front(site)
     site:place("shop_schriftzug", {z = 0.30, lift = 2.891})
@@ -9,10 +10,9 @@ local function front(site)
     site:place("shop_fussmatte", {z = -0.74, lift = 0.011})
     site:row("shop_markise", {x = -3.43, z = 0.261, lift = 2.134, count = 2, dx = 6.86})
     site:row("shop_wandlampe", {x = -1.24, z = 0.265, lift = 1.81, count = 2, dx = 2.48})
-    site:place("shop_wandlampe", {z = -10.19, yaw = 180, lift = 2.74})
     site:row("shop_blumenkasten", {x = -5.15, z = 0.8, lift = 0.004, count = 2, dx = 10.3})
     site:row("shop_strandblumen", {x = -5.15, z = 0.8, lift = 0.474, count = 2, dx = 10.3})
-    site:place("shop_ausgang", {z = -9.87, lift = 2.581})
+    site:place("shop_wegweiser", {z = -9.87, lift = 2.581})
 end
 
 local function checkout(site)
@@ -56,7 +56,7 @@ end
 local function lighting(site)
     local lights = {}
     for _, z in ipairs({-2.46, -7.54}) do
-        for _, x in ipairs({-3.63, -1.05, 1.05, 3.63}) do
+        for _, x in ipairs({-3.63, 0, 3.63}) do
             local lamp = site:place("shop_pendelleuchte", {x = x, z = z, lift = 2.456})
             lights[#lights + 1] = {x = lamp.x, y = lamp.y, z = lamp.z}
         end
@@ -76,5 +76,7 @@ return function(objects, origin)
     stock.aisles(site)
     checkout(site)
     produce(site)
-    return lighting(site)
+    local lights = lighting(site)
+    rooms(site, lights)
+    return lights
 end
