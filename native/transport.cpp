@@ -14,7 +14,7 @@ constexpr size_t maxPacketBytes = 16 * 1024;
 using Event = std::tuple<std::string, int, int, std::string>;
 
 class Transport {
-public:
+  public:
     Transport(const std::string& ip, uint16_t port, size_t capacity, bool listen) {
         ENetAddress address{};
         address.port = port;
@@ -47,11 +47,13 @@ public:
         case ENET_EVENT_TYPE_DISCONNECT:
             return {"disconnect", id, 0, ""};
         case ENET_EVENT_TYPE_RECEIVE: {
-            std::unique_ptr<ENetPacket, decltype(&enet_packet_destroy)> packet(event.packet, enet_packet_destroy);
+            std::unique_ptr<ENetPacket, decltype(&enet_packet_destroy)> packet(event.packet,
+                                                                               enet_packet_destroy);
             return {"data", id, event.channelID,
                     std::string(reinterpret_cast<const char*>(packet->data), packet->dataLength)};
         }
-        default: return {};
+        default:
+            return {};
         }
     }
 
@@ -60,7 +62,8 @@ public:
         if (!peer || channel < 0 || channel >= channels || bytes.empty() || bytes.size() > maxPacketBytes) {
             return false;
         }
-        auto* packet = enet_packet_create(bytes.data(), bytes.size(), reliable ? ENET_PACKET_FLAG_RELIABLE : 0);
+        auto* packet =
+            enet_packet_create(bytes.data(), bytes.size(), reliable ? ENET_PACKET_FLAG_RELIABLE : 0);
         if (!packet) return false;
         if (enet_peer_send(peer, static_cast<enet_uint8>(channel), packet) != 0) {
             enet_packet_destroy(packet);
@@ -76,7 +79,7 @@ public:
     void flush() { enet_host_flush(host.get()); }
     uint16_t port() const { return host->address.port; }
 
-private:
+  private:
     ENetPeer* connected(int id) const {
         if (id < 1 || static_cast<size_t>(id) > host->peerCount) return nullptr;
         auto* peer = &host->peers[id - 1];
@@ -84,13 +87,13 @@ private:
     }
     std::unique_ptr<ENetHost, decltype(&enet_host_destroy)> host{nullptr, enet_host_destroy};
 };
-}
+} // namespace
 
 void rpc::bindTransport(sol::state& lua) {
     auto net = lua.create_named_table("net");
-    net.new_usertype<Transport>("Host", sol::no_constructor,
-        "send", &Transport::send, "poll", &Transport::poll, "flush", &Transport::flush,
-        "disconnect", &Transport::disconnect, "port", &Transport::port);
+    net.new_usertype<Transport>("Host", sol::no_constructor, "send", &Transport::send, "poll",
+                                &Transport::poll, "flush", &Transport::flush, "disconnect",
+                                &Transport::disconnect, "port", &Transport::port);
     net.set_function("listen", [](const std::string& ip, uint16_t port, int capacity) {
         return std::make_unique<Transport>(ip, port, capacity, true);
     });

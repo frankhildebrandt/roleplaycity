@@ -11,7 +11,21 @@ assert(#decoded == opus.samples * 2 and Signal.energy(decoded) > 100)
 if os.getenv("SDL_AUDIO_DRIVER") == "dummy" then
     local output = audio.speaker()
     assert(output:ready(), audio.error())
+    assert(audio.driver() == "dummy")
+    output:pause(true)
     assert(output:write(decoded, 0.8, 0.5))
+    assert(output:queued() == 1)
+    output:pause(false)
+    local input = audio.microphone()
+    assert(input:ready(), audio.error())
+    local sample
+    local deadline = clock.now() + 1
+    repeat
+        sample = input:read()
+        if not sample then clock.sleep(2) end
+    until sample or clock.now() > deadline
+    assert(sample and #sample == opus.samples * 2 and Signal.energy(sample) == 0)
+    input:close()
     output:close()
     assert(not output:ready())
 end
@@ -58,3 +72,19 @@ voice:update({[2] = {}})
 send(encoded)
 assert(devices.stats.received == before and not voice:playing(2))
 voice:close()
+
+local requests = 0
+local pending = require("tests.devices").new(71)
+pending.permission = function(request)
+    if request then requests = requests + 1 end
+    return "pending"
+end
+local withheld = Voice.new(pending)
+withheld:capture(true, send)
+withheld:capture(true, send)
+assert(requests == 1 and pending.stats.opens == 0)
+withheld:capture(false, send)
+pending.permission = function() return "denied" end
+withheld:capture(true, send)
+assert(withheld.issue and pending.stats.opens == 0)
+withheld:close()

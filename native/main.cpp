@@ -4,24 +4,43 @@
 #include <SDL3/SDL.h>
 #include <sol/sol.hpp>
 
+#include <cstring>
 #include <filesystem>
 #include <iostream>
 
 namespace {
-int run(int argc, char** argv) {
-    if (!std::filesystem::exists("engine/main.lua")) {
-        std::filesystem::current_path(RPC_SOURCE_DIR);
+namespace fs = std::filesystem;
+
+// Prefer the resources shipped beside the executable or above its build directory.
+void locateResources() {
+    const auto* base = SDL_GetBasePath();
+    if (!base) throw std::runtime_error(SDL_GetError());
+    const std::u8string utf8(base, base + std::strlen(base));
+    auto directory = fs::path(utf8).parent_path();
+    for (int level = 0; level < 3; ++level) {
+        if (fs::is_regular_file(directory / "engine/main.lua")) {
+            fs::current_path(directory);
+            return;
+        }
+        directory = directory.parent_path();
     }
+    if (!fs::is_regular_file("engine/main.lua")) {
+        throw std::runtime_error("Run RoleplayCity from the project directory containing engine/main.lua");
+    }
+}
+
+int run(int argc, char** argv) {
+    locateResources();
     sol::state lua;
-    lua.open_libraries(sol::lib::base, sol::lib::package, sol::lib::table, sol::lib::string,
-                       sol::lib::math, sol::lib::bit32, sol::lib::jit, sol::lib::os, sol::lib::io, sol::lib::debug);
+    lua.open_libraries(sol::lib::base, sol::lib::package, sol::lib::table, sol::lib::string, sol::lib::math,
+                       sol::lib::bit32, sol::lib::jit, sol::lib::os, sol::lib::io, sol::lib::debug);
     auto arguments = lua.create_named_table("arg");
     for (int i = 0; i < argc; ++i) {
         arguments[i] = argv[i];
     }
-    lua.create_named_table("clock", "now", [] {
-        return static_cast<double>(SDL_GetTicksNS()) / 1e9;
-    }, "sleep", &SDL_Delay);
+    lua.create_named_table(
+        "clock", "now", [] { return static_cast<double>(SDL_GetTicksNS()) / 1e9; }, "sleep", &SDL_Delay);
+    rpc::bindProcess(lua);
     rpc::bindTransport(lua);
     rpc::bindCodec(lua);
     rpc::bindAudio(lua);
@@ -38,7 +57,7 @@ int run(int argc, char** argv) {
     }
     return 0;
 }
-}
+} // namespace
 
 int main(int argc, char** argv) {
     if (enet_initialize() != 0) {

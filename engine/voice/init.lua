@@ -7,7 +7,8 @@ end
 
 function Voice:stop()
     if self.mic then self.mic:close() end
-    self.mic, self.encoder, self.pressed = nil, nil, false
+    if self.pending then self.issue = nil end
+    self.mic, self.encoder, self.pressed, self.pending = nil, nil, false, false
 end
 
 -- Permission is requested only on a fresh push-to-talk press.
@@ -16,8 +17,14 @@ function Voice:capture(pressed, send)
         if self.pressed then self:stop() end
         return
     end
-    if not self.pressed then
-        self.pressed, self.issue = true, nil
+    if not self.pressed or self.pending then
+        local status = self.devices.permission(not self.pressed)
+        self.pressed, self.pending = true, status == "pending"
+        if status ~= "granted" then
+            self.issue = self.pending and "Mikrofon freigeben" or "Kein Mikrofonzugriff"
+            return
+        end
+        self.issue = nil
         local device = self.devices.microphone()
         if not device:ready() then
             self.issue = "Kein Mikrofonzugriff"
@@ -49,15 +56,20 @@ function Voice:receive(speaker, listener, yaw, gain, packet)
             self.issue = "Keine Audioausgabe"
             return
         end
-        track = {decoder = opus.Decoder.new(), stream = stream, last = clock.now()}
+        track = {stream = stream, last = -1}
         self.listeners[speaker.id] = track
+    end
+    local now = clock.now()
+    if now - track.last > 0.25 then
+        track.decoder, track.startAt = opus.Decoder.new(), now + 0.04
+        track.stream:pause(true)
     end
     local pcm = track.decoder:decode(packet)
     if not pcm then return end
     local left, right = stereo(speaker, listener, yaw, gain)
     if track.stream:queued() > 5 then track.stream:clear() end
     if not track.stream:write(pcm, left, right) then self.issue = "Audioausgabe gestört" end
-    track.last = clock.now()
+    track.last = now
 end
 
 function Voice:playing(id)
@@ -70,6 +82,9 @@ function Voice:update(players)
         if self.muted or not players[id] or clock.now() - track.last > 1 then
             track.stream:close()
             self.listeners[id] = nil
+        elseif track.startAt and (track.stream:queued() >= 2 or clock.now() >= track.startAt) then
+            track.stream:pause(false)
+            track.startAt = nil
         end
     end
 end

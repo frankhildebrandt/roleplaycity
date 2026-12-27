@@ -1,4 +1,4 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 1}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 2}
 
 function Protocol.validName(name)
     return name and #name <= 16 and name:match("^[%w_%-]+$") ~= nil
@@ -33,34 +33,40 @@ function Protocol.readMove(data)
     return {x = x / scale, z = z / scale, run = run == "1"}
 end
 
-function Protocol.player(p)
-    return ("P %d %s %d %d %d %d %d %d"):format(p.id, p.name, round(p.x), round(p.z),
-        round(p.yaw), round(p.speed), p.mode, round(p.wave))
+local function playerLine(p, game)
+    local extra = game.state and game.state.encode(p.state) or "-"
+    assert(#extra <= 32 and extra:match("^[%w_:%-]+$"), "Invalid game state")
+    return ("P %d %s %d %d %d %d %s"):format(p.id, p.name, round(p.x), round(p.z),
+        round(p.yaw), round(p.speed), extra)
 end
 
 function Protocol.snapshot(sim, player)
     local lines = {("S %d %d"):format(sim.tick, sim.count)}
     sim.interest:near(player, sim.game.visibility, function(p)
-        lines[#lines + 1] = Protocol.player(p)
+        lines[#lines + 1] = playerLine(p, sim.game)
     end)
-    for id, door in pairs(sim.world.open) do
-        if (door.x - player.x)^2 + (door.z - player.z)^2 < sim.game.visibility^2 then
-            lines[#lines + 1] = "D " .. id
-        end
-    end
+    sim.world:openDoorsNear(player, sim.game.visibility, function(id)
+        lines[#lines + 1] = "D " .. id
+    end)
     return table.concat(lines, "\n")
 end
 
 local function readPlayer(line, game)
-    local id, name, x, z, yaw, speed, mode, wave =
-        line:match("^P (%d+) ([%w_%-]+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+) (%d+) (%d+)$")
-    if not id or not Protocol.validName(name) then return end
+    local id, name, x, z, yaw, speed, extra =
+        line:match("^P (%d+) ([%w_%-]+) (%-?%d+) (%-?%d+) (%-?%d+) (%d+) ([%w_:%-]+)$")
+    if not id or not Protocol.validName(name) or #extra > 32 then return end
     local edge = game.layout.size * (game.layout.extent + 0.5)
     local p = {id = tonumber(id), name = name, x = x / 1000, z = z / 1000, yaw = yaw / 1000,
-        speed = speed / 1000, mode = tonumber(mode), wave = wave / 1000}
-    if p.id < 1 or p.id > game.capacity or not game.voices[p.mode] then return end
+        speed = speed / 1000}
+    if game.state then
+        p.state = game.state.decode(extra)
+        if not p.state then return end
+    elseif extra ~= "-" then
+        return
+    end
+    if p.id < 1 or p.id > game.capacity then return end
     if math.max(math.abs(p.x), math.abs(p.z)) >= edge or math.abs(p.yaw) > 3.15 then return end
-    if p.speed > 100 or p.wave > 60 then return end
+    if p.speed > 100 then return end
     return p
 end
 

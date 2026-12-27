@@ -45,7 +45,7 @@ function Simulation:step()
 end
 
 function Simulation:action(player, action)
-    if self.tick < (player.nextAction or 0) then return false end
+    if not self.game.action or self.tick < (player.nextAction or 0) then return false end
     if not self.game.action(self.world, player, self.players, action) then return false end
     player.nextAction = self.tick + 8
     return true
@@ -53,12 +53,13 @@ end
 
 -- Forward compressed frames only to recipients in earshot. The server never decodes speech.
 function Simulation:voice(speaker, packet, deliver)
-    if speaker.voiceBudget < 1 or not opus.valid(packet) then return end
+    local voice = self.game.voice
+    if not voice or speaker.voiceBudget < 1 or not opus.valid(packet) then return end
     speaker.voiceBudget = speaker.voiceBudget - 1
-    local range = self.game.voices[speaker.mode].range
+    local range = voice.range(speaker)
     self.interest:near(speaker, range, function(listener)
         if listener == speaker then return end
-        local gain = math.floor(self.game.gain(self.world, speaker, listener) * 255 + 0.5)
+        local gain = math.floor(voice.gain(self.world, speaker, listener) * 255 + 0.5)
         if gain > 0 then
             deliver(listener.id, string.char(speaker.id, math.min(255, gain)) .. packet)
         end

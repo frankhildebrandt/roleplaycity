@@ -72,14 +72,11 @@ function Server:update()
     self.host:flush()
 end
 
-function Server.run(game, config)
-    local server = Server.new(game, config)
-    print(("RoleplayCity | %s | %s:%d | 60 Hz"):format(game.title, config.host, server.host:port()))
-    io.flush()
-    while true do
-        local wait = math.max(0, math.min(16, math.ceil((server.nextTick - clock.now()) * 1000)))
-        server:poll(wait)
-        server:update()
+function Server:serve(running)
+    while not running or running() do
+        local wait = math.max(0, math.min(16, math.ceil((self.nextTick - clock.now()) * 1000)))
+        self:poll(wait)
+        self:update()
     end
 end
 

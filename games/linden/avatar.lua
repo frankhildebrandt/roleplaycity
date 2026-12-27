@@ -1,3 +1,4 @@
+local Limbs = require("games.linden.limbs")
 local Avatar = {}
 Avatar.__index = Avatar
 
@@ -47,50 +48,19 @@ local function body(style)
     return g
 end
 
-local function arm(style)
-    local g = Geometry.new()
-    g:oval(0, 0, 0, 0.097, 0.102, 0.103, 10, style.jacket)
-    g:tube(0, 0.01, 0, 0, -0.31, 0.008, 0.099, 0.079, 9, style.jacket)
-    g:tube(0, -0.282, 0.005, 0, -0.554, -0.045, 0.083, 0.067, 9, style.jacket)
-    g:tube(0, -0.518, -0.04, 0, -0.57, -0.054, 0.073, 0.069, 9, style.trim)
-    g:oval(0, -0.614, -0.064, 0.064, 0.089, 0.061, 8, style.skin)
-    g:upload()
-    return g
-end
-
-local function leg(style)
-    local g = Geometry.new()
-    g:tube(0, 0.01, 0, 0, -0.398, -0.02, 0.111, 0.087, 9, style.pants)
-    g:tube(0, -0.38, -0.019, 0, -0.762, 0, 0.091, 0.071, 9, style.pants)
-    g:tube(0, -0.705, 0, 0, -0.77, 0, 0.082, 0.078, 9, 0x2a3241)
-    g:oval(0, -0.781, -0.044, 0.098, 0.082, 0.161, 9, 0xe2d6c3)
-    g:box(0, -0.838, -0.046, 0.181, 0.047, 0.289, 0xfff0d7)
-    g:upload()
-    return g
-end
-
 function Avatar.new(id)
     local style = styles[(id - 1) % #styles + 1]
-    return setmetatable({body = body(style), arm = arm(style), leg = leg(style)}, Avatar)
+    return setmetatable({body = body(style), bones = Limbs.new(style)}, Avatar)
 end
 
 function Avatar:draw(renderer, p, time)
     local strength = math.min(1, p.speed / 3.25)
     local swing = math.sin(p.phase) * strength * (0.32 + p.speed * 0.044)
-    local y = 0.863 + math.abs(math.sin(p.phase)) * 0.039 * strength
+    local y = p.state.sitting and 0.59 or 0.863 - 0.37 * swing^2
     local breath = math.sin(time * 2.45 + p.id) * 0.006
     renderer:draw(self.body, p.x, y + breath, p.z, p.yaw + swing * 0.12, -0.009 * p.speed, 0)
-    local c, s = math.cos(p.yaw), math.sin(p.yaw)
-    for _, side in ipairs({-1, 1}) do
-        local dx, dz = c * side, -s * side
-        local roll, angle = side * 0.089, -side * swing
-        if p.wave > 0 and side == -1 then
-            local ease = math.min(1, p.wave * 5, (2 - p.wave) * 5)
-            roll, angle = -ease * (2.37 + math.sin(p.wave * 14) * 0.23), 0.14
-        end
-        renderer:draw(self.arm, p.x + 0.247 * dx, y + 0.435 + breath, p.z + 0.247 * dz, p.yaw, angle, roll)
-        renderer:draw(self.leg, p.x + 0.112 * dx, y, p.z + 0.112 * dz, p.yaw, side * swing, 0)
-    end
+    Limbs.draw(self.bones, renderer, p, y, swing, breath, -1)
+    Limbs.draw(self.bones, renderer, p, y, swing, breath, 1)
 end
 
 return Avatar

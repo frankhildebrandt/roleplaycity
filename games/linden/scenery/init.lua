@@ -1,11 +1,13 @@
 local street = require("games.linden.scenery.street")
 local facade = require("games.linden.scenery.facade")
 local store = require("games.linden.scenery.shop")
+local park = require("games.linden.scenery.park")
 local Scenery = {}
 
 function Scenery.tile(cell, detail)
     local g = Geometry.new()
     street(g, cell, detail)
+    if cell.park then park(g, cell, detail) end
     for _, shop in ipairs(cell.shops) do
         facade(g, shop, cell, detail)
         store(g, shop, detail)
@@ -29,15 +31,29 @@ function Scenery.door()
     return g
 end
 
+function Scenery.lights(renderer, cell, player)
+    local relativeZ = player.z - cell.z
+    if relativeZ > 10 or relativeZ < -14 then return end
+    for _, shop in ipairs(cell.shops) do
+        if math.abs(shop.door.x - player.x) < 6.4 then
+            for _, dx in ipairs({-3.75, 0, 3.75}) do
+                for _, dz in ipairs({-2.85, -6.85}) do
+                    renderer:light(shop.door.x + dx, 2.54, cell.z + dz, 4.65, 0xffc674, 0.78)
+                end
+            end
+        end
+    end
+end
+
 function Scenery.labels(fonts, cell, open)
+    if cell.park then return end
     local cream = 0xffebc7
     local x, z = cell.x, cell.z
     for _, shop in ipairs(cell.shops) do
         local door = shop.door
-        local name = ({"ATELIER", "CAFÉ  LINDE", "BUCHLADEN"})[shop.index]
-        fonts.serif:sign(name, door.x, 3.628, z + 0.35, 0.635, 0, cream, 0.12)
+        fonts.serif:sign(shop.sign, door.x, 3.628, z + 0.35, 0.635, 0, cream, 0.12)
         if not open[door.id] then
-            fonts.bold:sign("LINDE", door.x, 1.82, z + 0.158, 0.16, 0, cream, 0.12)
+            fonts.bold:sign(shop.plaque, door.x, 1.82, z + 0.158, 0.146, 0, cream, 0.08)
         end
     end
     fonts.serif:sign("Kaffee", x + 2.15, 0.91, z + 1.35, 0.17, 0, cream, 0.02)

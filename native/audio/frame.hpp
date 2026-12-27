@@ -19,4 +19,4 @@ inline Frame readFrame(std::string_view pcm) {
     std::memcpy(samples.data(), pcm.data(), pcm.size());
     return samples;
 }
-}
+} // namespace rpc

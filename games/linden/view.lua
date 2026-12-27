@@ -1,13 +1,15 @@
+local verbs = {sit = "Hinsetzen", stand = "Aufstehen", open = "Tür öffnen", close = "Tür schließen"}
+
 local function nameplates(client, me)
     local result = {}
     local camera, renderer = client.camera, client.scene.renderer
     for id, actor in pairs(client.actors.visible) do
         if id ~= me.id then
-            local head = {x = actor.x, y = 1.98, z = actor.z}
+            local head = {x = actor.x, y = actor.state.sitting and 1.71 or 1.98, z = actor.z}
             local x, y, depth = renderer:project(head.x, head.y, head.z)
             if depth > 0 and depth < 22 and client.world:trace(camera.eye, head) == 1 then
                 result[#result + 1] = {
-                    x = x, y = y, name = actor.name, speaking = client.voice:playing(id), waving = actor.wave > 0,
+                    x = x, y = y, name = actor.name, speaking = client.voice:playing(id), waving = actor.state.wave > 0,
                 }
             end
         end
@@ -22,13 +24,13 @@ return function(client)
     if not me then
         return {status = session.status, retry = session.closed or false, address = client.config.host}
     end
-    local door = world:nearDoor(me, game.reach)
-    local voice = game.voices[me.mode]
+    local verb = game.interaction(world, session.players[me.id], session.players)
+    local voice = game.voice and game.voice.modes[me.state.mode]
     return {
         name = me.name, location = game.location(world, me), count = session.count,
         labels = nameplates(client, me), help = client.help, firstPerson = client.camera.first,
-        interact = door and (world.open[door.id] and "Tür schließen" or "Tür öffnen"),
-        voice = {
+        interact = verbs[verb],
+        voice = voice and {
             label = voice.name, distance = voice.range, active = client.voice.mic ~= nil,
             muted = client.voice.muted, issue = client.voice.issue,
         },

@@ -73,9 +73,6 @@ return function(g, shop, accent)
     end
     shelves(g, x + 0.95, shop.index)
     counter(g, x + 1.5, shop.index)
-    Props.table(g, x - 3.75, -2.6, accent)
-    Props.table(g, x - 3.75, -6.5, accent)
-    Props.table(g, x + 4.35, -3, accent)
     for _, dx in ipairs({-3.75, 0, 3.75}) do
         pendant(g, x + dx, -2.85)
         pendant(g, x + dx, -6.85)

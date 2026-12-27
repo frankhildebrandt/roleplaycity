@@ -23,22 +23,24 @@ assert(not world:toggle(door, sim.players, Game.radius), "Do not close on a play
 world:move(a, 0, -2, Game.radius)
 assert(Game.location(world, a) == "Café Linde")
 assert(world:trace({x = 0, y = 1, z = 2}, {x = 0, y = 1, z = -2}) == 1)
-local throughDoor = Game.gain(world, a, b)
+local throughDoor = Game.voice.gain(world, a, b)
 assert(throughDoor > 0 and throughDoor < 1)
 assert(world:toggle(door, sim.players, Game.radius))
-assert(Game.gain(world, a, b) == 0, "Closed room must be silent")
+assert(Game.voice.gain(world, a, b) == 0, "Closed room must be silent")
 b.x, b.z = 1, -2
-assert(Game.gain(world, a, b) == 1)
+assert(Game.voice.gain(world, a, b) == 1)
+world:move(a, 0, -1, Game.radius)
 world:move(a, 100, 0, Game.radius)
-assert(a.x < 6.4 and a.x > 3, "Must not tunnel through furniture or walls")
+assert(a.x > 2.6 and a.x < 3.15, "Must stop in front of the right-hand table")
+assert(not world:blocked(a.x, a.z, Game.radius) and world:blocked(a.x + 0.16, a.z, Game.radius))
 
 a.x, a.z, b.x, b.z = 0, 5, 0, 5
-for mode, voice in ipairs(Game.voices) do
-    a.mode = mode
+for mode, voice in ipairs(Game.voice.modes) do
+    a.state.mode = mode
     b.x = voice.range / 2
-    assert(Game.gain(world, a, b) > 0 and Game.gain(world, a, b) < 1)
+    assert(Game.voice.gain(world, a, b) > 0 and Game.voice.gain(world, a, b) < 1)
     b.x = voice.range
-    assert(Game.gain(world, a, b) == 0)
+    assert(Game.voice.gain(world, a, b) == 0)
 end
 
 a.x, a.z = 0, 16

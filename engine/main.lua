@@ -1,13 +1,16 @@
 package.path = "./?.lua;./?/init.lua"
 
-local function options()
-    local config = {game = "linden", host = "127.0.0.1", port = 27180, name = "Alex", slot = 0}
+local function options(mode)
+    local launcher = mode == "play" or mode == "check"
+    local config = {game = "linden", host = "127.0.0.1", port = 27180, name = launcher and "Frank" or "Alex", slot = 0}
     for i = 2, #arg, 2 do
         local name, value = arg[i]:match("^%-%-([%w_]+)$"), arg[i + 1]
         assert(name and value, "Expected --option value")
         if name == "port" or name == "slot" then
             config[name] = assert(tonumber(value), "Expected number for --" .. name)
-        elseif name == "game" or name == "name" or name == "host" then
+        elseif name == "lan" and launcher then
+            config.lan, config.host = true, value
+        elseif name == "game" or name == "name" or (name == "host" and not launcher) then
             config[name] = value
         else
             error("Unknown option " .. arg[i])
@@ -19,22 +22,25 @@ local function options()
     return config
 end
 
-local mode = arg[1]
+local mode = arg[1] or "play"
 if mode == "test" then
     require("tests.run")
 elseif mode == "check3d" then
     require("tests.graphics")
-elseif mode == "server" or mode == "client" or mode == "pair" then
-    local config = options()
+elseif mode == "play" or mode == "check" or mode == "server" or mode == "client" or mode == "pair" then
+    local config = options(mode)
     local game = require("games." .. config.game)
     if mode == "pair" then
         require("tests.pair")(game, config)
+    elseif mode == "client" then
+        require("engine.client").run(game, config)
     else
-        require("engine." .. mode).run(game, config)
+        require("engine.launch")(game, config, mode)
     end
 else
+    print("roleplaycity [play|check] [--lan LOCAL_IP] [--port 27180] [--game linden]")
     print("roleplaycity server [--host 127.0.0.1] [--port 27180] [--game linden]")
     print("roleplaycity client [--name Alex] [--slot 0|1|2] [--host 127.0.0.1] [--port 27180] [--game linden]")
-    print("roleplaycity test")
-    if mode and mode ~= "--help" then error("Unknown mode " .. mode) end
+    print("roleplaycity test | check3d")
+    if mode ~= "--help" then error("Unknown mode " .. mode) end
 end

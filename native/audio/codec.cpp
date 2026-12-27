@@ -17,7 +17,7 @@ bool valid(std::string_view frame) {
 }
 
 class Encoder {
-public:
+  public:
     Encoder() {
         int error;
         state.reset(opus_encoder_create(rpc::sampleRate, 1, OPUS_APPLICATION_VOIP, &error));
@@ -28,17 +28,18 @@ public:
     std::string encode(std::string_view pcm) {
         const auto samples = rpc::readFrame(pcm);
         std::array<unsigned char, maxBytes> packet{};
-        const int size = opus_encode(state.get(), samples.data(), samples.size(), packet.data(), packet.size());
+        const int size =
+            opus_encode(state.get(), samples.data(), samples.size(), packet.data(), packet.size());
         if (size < 0) throw std::runtime_error(opus_strerror(size));
         return {reinterpret_cast<const char*>(packet.data()), static_cast<size_t>(size)};
     }
 
-private:
+  private:
     std::unique_ptr<OpusEncoder, decltype(&opus_encoder_destroy)> state{nullptr, opus_encoder_destroy};
 };
 
 class Decoder {
-public:
+  public:
     Decoder() {
         int error;
         state.reset(opus_decoder_create(rpc::sampleRate, 1, &error));
@@ -54,10 +55,10 @@ public:
         return std::string(reinterpret_cast<const char*>(pcm.data()), sizeof(pcm));
     }
 
-private:
+  private:
     std::unique_ptr<OpusDecoder, decltype(&opus_decoder_destroy)> state{nullptr, opus_decoder_destroy};
 };
-}
+} // namespace
 
 void rpc::bindCodec(sol::state& lua) {
     auto opus = lua.create_named_table("opus", "valid", &valid, "samples", frameSamples, "rate", sampleRate);

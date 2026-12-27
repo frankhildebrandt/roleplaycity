@@ -3,7 +3,7 @@ local Client = require("engine.client")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")
-other.wave = 1.25
+other.state.wave = 1.25
 client.session = {players = {me, other}, id = 1, count = 2}
 local function capture(name)
     local started = clock.now()
@@ -17,9 +17,23 @@ capture("eingang")
 me.x, me.z = 0, -2.25
 other.x, other.z = 1.8, -5.3
 capture("cafe")
+me.x, me.z = -2.1, -2.6
+other.x, other.z = -5.4, -2.6
+assert(Game.action(client.world, me, client.session.players, "use"))
+assert(Game.action(client.world, other, client.session.players, "use"))
+capture("tisch")
+client.camera.first = true
+capture("gespraech")
+assert(Game.action(client.world, me, client.session.players, "use"))
+assert(Game.action(client.world, other, client.session.players, "use"))
+client.camera.first, client.camera.pitch = false, 0.115
 me.x, me.z = 2, 10.6
 client.camera.yaw = 2.26
 capture("kanal")
+me.x, me.z = 48, 3.7
+other.x, other.z = 49.8, 1.4
+client.camera.yaw = 0
+capture("brunnen")
 window.resize(640, 480)
 client.help = true
 capture("hilfe")

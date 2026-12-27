@@ -9,7 +9,9 @@
 #include <cmath>
 
 namespace rpc {
-Geometry::~Geometry() { release(); }
+Geometry::~Geometry() {
+    release();
+}
 
 void Geometry::release() {
     if (gpu.vboId) UnloadMesh(gpu);
@@ -114,18 +116,20 @@ void Geometry::upload() {
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
     shape.set_function("box", [](Geometry& g, float x, float y, float z, float w, float h, float d,
-            uint32_t rgb, sol::optional<float> yaw, sol::optional<float> pitch, sol::optional<float> roll) {
-        g.box({x,y,z}, {w,h,d}, rgb, {pitch.value_or(0), yaw.value_or(0), roll.value_or(0)});
+                                 uint32_t rgb, sol::optional<float> yaw, sol::optional<float> pitch,
+                                 sol::optional<float> roll) {
+        g.box({x, y, z}, {w, h, d}, rgb, {pitch.value_or(0), yaw.value_or(0), roll.value_or(0)});
     });
     shape.set_function("tube", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz,
-            float r, float end, int n, uint32_t rgb) {
-        g.tube({x,y,z}, {tx,ty,tz}, r, end, n, rgb);
-    });
-    shape.set_function("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d,
-            int n, uint32_t rgb) { g.oval({x,y,z}, {w,h,d}, n, rgb); });
+                                  float r, float end, int n,
+                                  uint32_t rgb) { g.tube({x, y, z}, {tx, ty, tz}, r, end, n, rgb); });
+    shape.set_function("oval", [](Geometry& g, float x, float y, float z, float w, float h, float d, int n,
+                                  uint32_t rgb) { g.oval({x, y, z}, {w, h, d}, n, rgb); });
     shape.set_function("triangle", [](Geometry& g, float x, float y, float z, float bx, float by, float bz,
-            float cx, float cy, float cz, uint32_t rgb) { g.triangle({x,y,z}, {bx,by,bz}, {cx,cy,cz}, rgb); });
+                                      float cx, float cy, float cz, uint32_t rgb) {
+        g.triangle({x, y, z}, {bx, by, bz}, {cx, cy, cz}, rgb);
+    });
     shape.set_function("upload", &Geometry::upload);
     shape.set_function("release", &Geometry::release);
 }
-}
+} // namespace rpc

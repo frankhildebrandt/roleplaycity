@@ -5,7 +5,7 @@ Scene.__index = Scene
 function Scene.new(world, style, fonts)
     return setmetatable({
         world = world, style = style, fonts = fonts, renderer = Renderer.new(style.shadowSize),
-        tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door(), avatars = {},
+        tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
     }, Scene)
 end
 
@@ -27,7 +27,7 @@ function Scene:draw(player, actors, camera, time, shadow)
         local visible = dx * math.sin(camera.yaw) - dz * math.cos(camera.yaw) > -40
         if (shadow and math.max(math.abs(dx), math.abs(dz)) < 70) or (not shadow and visible) then
             renderer:draw(tile.mesh, cell.x, 0, cell.z, 0, 0, 0)
-            if tile.detail == 0 then
+            if self.door and tile.detail == 0 then
                 for _, door in ipairs(cell.doors) do
                     if not self.world.open[door.id] then renderer:draw(self.door, door.x, 0, door.z, 0, 0, 0) end
                 end
@@ -47,11 +47,16 @@ function Scene:render(player, actors, camera, time)
     self:draw(player, actors, camera, time, true)
     renderer:endShadow()
 
+    if style.scenery.lights then
+        style.scenery.lights(renderer, self.world.grid:at(player.x, player.z), player)
+    end
     window.begin()
     renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, style.fov, style.sky, style.horizon, time)
     self:draw(player, actors, camera, time, false)
-    for _, tile in pairs(self.tiles.loaded) do
-        if tile.detail == 0 then self.style.scenery.labels(self.fonts, tile.cell, self.world.open) end
+    if style.scenery.labels then
+        for _, tile in pairs(self.tiles.loaded) do
+            if tile.detail == 0 then style.scenery.labels(self.fonts, tile.cell, self.world.open) end
+        end
     end
     renderer:finish()
 end

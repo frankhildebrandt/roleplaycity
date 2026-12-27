@@ -35,7 +35,17 @@ a:voice(sent)
 a:action("wave")
 a:move(0, -1, false)
 local before = a.players[a.id].z
-await(function() return received == 1 and b.players[a.id].wave > 0 and b.players[a.id].z < before end)
+await(function() return received == 1 and b.players[a.id].state.wave > 0 and b.players[a.id].z < before end)
+local first, second = server.sim.players[a.id], server.sim.players[b.id]
+first.x, first.z, second.x, second.z = -2.1, -2.6, -5.4, -2.6
+a:move(0, 0, false)
+await(function() return server.sim.tick >= first.nextAction and first.speed == 0 end)
+a:action("use")
+b:action("use")
+await(function() return a.players[b.id].state.sitting and b.players[a.id].state.sitting end)
+assert(first.yaw > 0 and second.yaw < 0 and first.state.sitting and second.state.sitting)
+a:voice(sent)
+await(function() return received == 2 end)
 local departed = b.id
 b:close("Test complete")
 await(function() return a.count == 1 and not a.players[departed] end)

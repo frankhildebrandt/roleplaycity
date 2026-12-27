@@ -51,6 +51,17 @@ function World:nearDoor(player, radius)
     return result
 end
 
+function World:openDoorsNear(point, radius, visit)
+    if not next(self.open) then return end
+    self.grid:visit(point.x - radius, point.z - radius, point.x + radius, point.z + radius, function(cell)
+        for _, door in ipairs(cell.doors) do
+            if self.open[door.id] and (door.x - point.x)^2 + (door.z - point.z)^2 < radius^2 then
+                visit(door.id)
+            end
+        end
+    end)
+end
+
 function World:toggle(door, players, radius)
     if self.open[door.id] then
         for _, player in pairs(players) do
@@ -58,7 +69,7 @@ function World:toggle(door, players, radius)
         end
         self.open[door.id] = nil
     else
-        self.open[door.id] = door
+        self.open[door.id] = true
     end
     return true
 end

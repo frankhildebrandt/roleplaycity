@@ -3,8 +3,8 @@ local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
-for _, message in ipairs({"join 0 linden Frank", "join 1 other Frank", "join 1 linden A\nB",
-                           "join 1 linden abcdefghijklmnopq", "", "welcome 1"}) do
+for _, message in ipairs({"join 0 linden Frank", "join 2 other Frank", "join 2 linden A\nB",
+                           "join 2 linden abcdefghijklmnopq", "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
 
@@ -28,7 +28,26 @@ b.x = 200
 sim:step()
 assert(not Protocol.readSnapshot(Protocol.snapshot(sim, a), Game).players[b.id])
 assert(not next(Protocol.readSnapshot(Protocol.snapshot(sim, b), Game).open))
-for _, message in ipairs({"", "S 1 4\nP 17 A 0 0 0 0 2 0", "S 1 4\nP 2 A 0 0 0 0 9 0",
-                           "S 1 4\nP 2 A 999999999 0 0 0 1 0", "S 1 4\nD bogus"}) do
+for _, message in ipairs({"", "S 1 4\nP 17 A 0 0 0 0 2:0:0", "S 1 4\nP 2 A 0 0 0 0 9:0:0",
+                           "S 1 4\nP 2 A 999999999 0 0 0 1:0:1", "S 1 4\nD bogus",
+                           "S 1 4\nP 2 A 0 0 0 0 2:1000:2", "S 1 4\nP 2 A 0 0 0 0 2:2001:0"}) do
     assert(not Protocol.readSnapshot(message, Game))
 end
+
+-- A game may omit proximity voice, interactions and custom replicated data.
+local minimal = {
+    id = "empty", capacity = 2, visibility = 50,
+    layout = {size = 32, extent = 1, generate = function() end},
+    spawn = function(id, name) return {id = id, name = name, x = 0, z = 0, yaw = 0, speed = 0} end,
+    step = function() end,
+}
+local empty = Simulation.new(minimal)
+local player = empty:join(1, "Peer")
+empty:join(2, "Listener")
+empty:step()
+assert(not empty:action(player, "use"))
+local state = Protocol.readSnapshot(Protocol.snapshot(empty, player), minimal)
+assert(state.count == 2 and state.players[1].state == nil)
+empty:voice(player, opus.Encoder.new():encode(string.rep("\0", opus.samples * 2)), function()
+    error("Unexpected voice forwarding in a game without voice")
+end)

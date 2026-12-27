@@ -14,7 +14,7 @@ local function smooth(actor, state, dt)
     actor.yaw = actor.yaw + turn * factor
     actor.speed = actor.speed + (state.speed - actor.speed) * factor
     actor.phase = actor.phase + dt * actor.speed * 3.9
-    actor.wave, actor.mode = state.wave, state.mode
+    actor.state = state.state
 end
 
 function Actors:update(states, dt)

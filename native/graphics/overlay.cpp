@@ -11,12 +11,13 @@
 
 namespace {
 class Typeface {
-public:
+  public:
     explicit Typeface(const std::string& path) {
         std::array<int, 191> glyphs;
         std::iota(glyphs.begin(), glyphs.begin() + 95, 32);
         std::iota(glyphs.begin() + 95, glyphs.end(), 160);
-        font = FileExists(path.c_str()) ? LoadFontEx(path.c_str(), 52, glyphs.data(), glyphs.size()) : GetFontDefault();
+        font = FileExists(path.c_str()) ? LoadFontEx(path.c_str(), 52, glyphs.data(), glyphs.size())
+                                        : GetFontDefault();
         if (font.texture.id != GetFontDefault().texture.id) {
             GenTextureMipmaps(&font.texture);
             SetTextureFilter(font.texture, TEXTURE_FILTER_TRILINEAR);
@@ -35,8 +36,8 @@ public:
         DrawTextEx(font, text.c_str(), {x, y}, size, spacing, rpc::color(rgb));
     }
 
-    void sign(const std::string& text, float x, float y, float z, float size, float yaw,
-              uint32_t rgb, float tracking) const {
+    void sign(const std::string& text, float x, float y, float z, float size, float yaw, uint32_t rgb,
+              float tracking) const {
         const float spacing = font.baseSize * tracking;
         const float scale = size / font.baseSize;
         const auto w = width(text, static_cast<float>(font.baseSize), spacing);
@@ -48,29 +49,31 @@ public:
         rlPopMatrix();
     }
 
-private:
+  private:
     Font font;
 };
-}
+} // namespace
 
 void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
-    overlay.new_usertype<Typeface>("Font", sol::constructors<Typeface(const std::string&)>(),
-        "draw", &Typeface::draw, "width", &Typeface::width, "sign", &Typeface::sign);
+    overlay.new_usertype<Typeface>("Font", sol::constructors<Typeface(const std::string&)>(), "draw",
+                                   &Typeface::draw, "width", &Typeface::width, "sign", &Typeface::sign);
     overlay.set_function("rect", [](float x, float y, float w, float h, float radius, uint32_t rgb) {
         const Rectangle rect{x, y, w, h};
         if (w <= 0 || h <= 0) return;
-        if (radius > 0) DrawRectangleRounded(rect, std::min(1.0f, 2 * radius / std::min(w, h)), 8, color(rgb));
-        else DrawRectangleRec(rect, color(rgb));
+        if (radius > 0)
+            DrawRectangleRounded(rect, std::min(1.0f, 2 * radius / std::min(w, h)), 8, color(rgb));
+        else
+            DrawRectangleRec(rect, color(rgb));
     });
-    overlay.set_function("circle", [](float x, float y, float r, uint32_t rgb) {
-        DrawCircleV({x,y}, r, color(rgb));
-    });
+    overlay.set_function("circle",
+                         [](float x, float y, float r, uint32_t rgb) { DrawCircleV({x, y}, r, color(rgb)); });
     overlay.set_function("line", [](float x, float y, float x2, float y2, float width, uint32_t rgb) {
-        DrawLineEx({x,y}, {x2,y2}, width, color(rgb));
+        DrawLineEx({x, y}, {x2, y2}, width, color(rgb));
     });
-    overlay.set_function("arc", [](float x, float y, float r, float width, float from, float to, uint32_t rgb) {
-        DrawRing({x,y}, r - width, r, from, to, 32, color(rgb));
-    });
+    overlay.set_function("arc",
+                         [](float x, float y, float r, float width, float from, float to, uint32_t rgb) {
+                             DrawRing({x, y}, r - width, r, from, to, 32, color(rgb));
+                         });
     overlay.set_function("file", &FileExists);
 }

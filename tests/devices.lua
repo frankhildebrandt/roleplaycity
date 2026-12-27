@@ -8,7 +8,7 @@ local function empty() return 0 end
 function Devices.new(seed)
     local stats = {received = 0, captured = 0, opens = 0, closes = 0, peak = 0}
     local frame = Signal.frame(seed)
-    local devices = {stats = stats}
+    local devices = {stats = stats, permission = function() return "granted" end}
     function devices.microphone()
         stats.opens = stats.opens + 1
         local due = clock.now()
@@ -30,7 +30,7 @@ function Devices.new(seed)
             stats.peak = math.max(stats.peak, Signal.energy(pcm) * math.max(left, right))
             return true
         end
-        return {ready = ready, queued = empty, write = write, close = empty, clear = empty}
+        return {ready = ready, queued = empty, write = write, close = empty, clear = empty, pause = empty}
     end
     return devices
 end

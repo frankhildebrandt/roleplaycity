@@ -63,7 +63,6 @@ return function(g, shop, detail)
         g:box(x + side * 6.28, 2.02, -5.5, 0.24, 4.06, 11.2, 0xe7c39a)
         if detail == 0 then
             display(g, x + side * 3.7, accent, detail)
-            Props.table(g, x + side * 4.2, 2.65, accent)
             Props.plant(g, x + side * 5.75, 0, 0.55, 1.06)
             g:box(x + side * 0.976, 1.5, 0, 0.118, 3, 0.34, frame)
             g:box(x + side * 0.976, 1.5, 0.175, 0.029, 3, 0.03, trim)
@@ -75,6 +74,7 @@ return function(g, shop, detail)
         g:box(x, 2.82, 0.52, 12.65, 0.36, 1.91, accent)
         return
     end
+    for _, spot in ipairs(shop.tables) do Props.table(g, spot.x, spot.z, accent) end
     interior(g, shop, accent)
     if shop.index == 2 then
         board(g)

@@ -6,7 +6,7 @@
 #include <rlgl.h>
 #include <sol/sol.hpp>
 
-#include <cmath>
+#include <array>
 #include <stdexcept>
 #include <tuple>
 
@@ -29,9 +29,9 @@ RenderTexture makeDepthBuffer(int size) {
 }
 
 class Renderer {
-public:
-    explicit Renderer(int resolution) : depth(makeDepthBuffer(resolution)),
-        plain(LoadMaterialDefault()), lit(LoadMaterialDefault()) {
+  public:
+    explicit Renderer(int resolution)
+        : depth(makeDepthBuffer(resolution)), plain(LoadMaterialDefault()), lit(LoadMaterialDefault()) {
         lit.shader = LoadShader("shaders/world.vs", "shaders/world.fs");
         if (lit.shader.id == rlGetShaderIdDefault()) {
             throw std::runtime_error("World shader failed to compile");
@@ -41,6 +41,9 @@ public:
         eye = GetShaderLocation(lit.shader, "eye");
         sun = GetShaderLocation(lit.shader, "sun");
         time = GetShaderLocation(lit.shader, "time");
+        lampSlots = GetShaderLocation(lit.shader, "lamp[0]");
+        lampColors = GetShaderLocation(lit.shader, "radiance[0]");
+        lampCount = GetShaderLocation(lit.shader, "lampCount");
     }
 
     Renderer(const Renderer&) = delete;
@@ -52,9 +55,9 @@ public:
     }
 
     void beginShadow(float x, float z, float sx, float sy, float sz, float span) {
-        direction = Vector3Normalize({sx,sy,sz});
+        direction = Vector3Normalize({sx, sy, sz});
         Vector3 focus{x, 0, z};
-        const Camera3D light{focus + direction * 80, focus, {0,1,0}, span, CAMERA_ORTHOGRAPHIC};
+        const Camera3D light{focus + direction * 80, focus, {0, 1, 0}, span, CAMERA_ORTHOGRAPHIC};
         BeginTextureMode(depth);
         ClearBackground(WHITE);
         BeginMode3D(light);
@@ -68,16 +71,31 @@ public:
         shadowPass = false;
     }
 
-    void begin(float x, float y, float z, float tx, float ty, float tz, float fov,
-               uint32_t sky, uint32_t horizon, float seconds) {
-        view = {{x,y,z}, {tx,ty,tz}, {0,1,0}, fov, CAMERA_PERSPECTIVE};
+    void light(float x, float y, float z, float radius, uint32_t rgb, float intensity) {
+        if (count >= static_cast<int>(lamps.size()) || radius <= 0) return;
+        const auto color = ColorNormalize(rpc::color(rgb));
+        lamps[count] = {x, y, z, 1 / (radius * radius)};
+        colors[count] = {color.x * intensity, color.y * intensity, color.z * intensity};
+        ++count;
+    }
+
+    void begin(float x, float y, float z, float tx, float ty, float tz, float fov, uint32_t sky,
+               uint32_t horizon, float seconds) {
+        view = {{x, y, z}, {tx, ty, tz}, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
         ClearBackground(rpc::color(horizon));
-        DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), rpc::color(sky), rpc::color(horizon));
+        DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), rpc::color(sky),
+                               rpc::color(horizon));
         BeginMode3D(view);
         SetShaderValueMatrix(lit.shader, lightMatrix, lightSpace);
         SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
         SetShaderValue(lit.shader, sun, &direction, SHADER_UNIFORM_VEC3);
         SetShaderValue(lit.shader, time, &seconds, SHADER_UNIFORM_FLOAT);
+        SetShaderValue(lit.shader, lampCount, &count, SHADER_UNIFORM_INT);
+        if (count > 0) {
+            SetShaderValueV(lit.shader, lampSlots, lamps.data(), SHADER_UNIFORM_VEC4, count);
+            SetShaderValueV(lit.shader, lampColors, colors.data(), SHADER_UNIFORM_VEC3, count);
+            count = 0;
+        }
         constexpr int slot = 10;
         rlEnableShader(lit.shader.id);
         rlActiveTextureSlot(slot);
@@ -86,7 +104,8 @@ public:
         rlActiveTextureSlot(0);
     }
 
-    void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch, float roll) const {
+    void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch,
+              float roll) const {
         if (!geometry.mesh().vboId) return;
         auto model = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
         model = MatrixMultiply(model, MatrixRotateY(yaw));
@@ -97,7 +116,7 @@ public:
     }
 
     std::tuple<float, float, float> project(float x, float y, float z) const {
-        const Vector3 point{x,y,z};
+        const Vector3 point{x, y, z};
         const auto forward = Vector3Normalize(view.target - view.position);
         const auto distance = Vector3DotProduct(point - view.position, forward);
         if (distance <= 0.01f) return {0, 0, distance};
@@ -105,22 +124,26 @@ public:
         return {pixel.x, pixel.y, distance};
     }
 
-private:
+  private:
     RenderTexture depth;
     Material plain, lit;
     int lightMatrix, shadowMap, eye, sun, time;
+    int lampSlots, lampColors, lampCount, count = 0;
+    std::array<Vector4, 8> lamps{};
+    std::array<Vector3, 8> colors{};
     Camera3D view{};
     Vector3 direction{};
     Matrix lightSpace{};
     bool shadowPass = false;
 };
-}
+} // namespace
 
 void rpc::bindRenderer(sol::state& lua) {
     auto renderer = lua.new_usertype<Renderer>("Renderer", sol::constructors<Renderer(int)>());
     renderer.set_function("beginShadow", &Renderer::beginShadow);
     renderer.set_function("endShadow", &Renderer::endShadow);
     renderer.set_function("begin", &Renderer::begin);
+    renderer.set_function("light", &Renderer::light);
     renderer.set_function("draw", &Renderer::draw);
     renderer.set_function("finish", [](Renderer&) { EndMode3D(); });
     renderer.set_function("project", &Renderer::project);

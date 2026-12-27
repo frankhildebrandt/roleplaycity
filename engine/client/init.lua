@@ -54,7 +54,7 @@ function Client:poll(dt)
     local session = self.session
     session:poll(function(id, gain, packet)
         local listener = session.players[session.id]
-        if listener then self.voice:receive(session.players[id], listener, self.camera.yaw, gain, packet) end
+        if self.game.voice and listener then self.voice:receive(session.players[id], listener, self.camera.yaw, gain, packet) end
     end)
     self.world.open = session.open
     self.actors:update(session.players, dt)
@@ -69,7 +69,7 @@ function Client:control(dt)
     end
     local x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
     self.session:move(x, z, run)
-    self.voice:capture(talk and self.session.id ~= nil, function(frame) self.session:voice(frame) end)
+    self.voice:capture(self.game.voice and talk and self.session.id ~= nil, function(frame) self.session:voice(frame) end)
     self.session.host:flush()
 end
 
@@ -77,6 +77,7 @@ function Client:render(time, capture)
     self.voice:update(self.session.players)
     local player = self.actors.visible[self.session.id]
     if player then
+        if self.style.viewpoint then self.style.viewpoint(self.camera, self.session.players[player.id]) end
         self.camera:place(self.world, player)
         self.scene:update(player, self.actors.visible, capture ~= nil)
         self.scene:render(player, self.actors.visible, self.camera, time)

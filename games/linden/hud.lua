@@ -45,8 +45,7 @@ function Hud:header(view, width)
     self.body:draw(status, width - w + 12, 28, 17, white, 0)
 end
 
-function Hud:footer(view, w, h)
-    local voice = view.voice
+function Hud:voice(voice, h)
     local label = voice.active and "Du sprichst" or voice.label
     local summary = ("%s  ·  %d m"):format(label, voice.distance)
     local width = self.bold:width(summary, 17, 0) + 100
@@ -59,6 +58,10 @@ function Hud:footer(view, w, h)
         rect(20, h - 102, self.bold:width(message, 16, 0) + 28, 30, 9, panel)
         self.bold:draw(message, 34, h - 95, 16, gold, 0)
     end
+end
+
+function Hud:footer(view, w, h)
+    if view.voice then self:voice(view.voice, h) end
     rect(w - 118, h - 64, 98, 44, 13, panel)
     keycap(self.bold, "H", w - 107, h - 54, 25)
     self.bold:draw("Hilfe", w - 72, h - 51, 17, white, 0)
@@ -74,7 +77,7 @@ end
 
 local shortcuts = {
     {"W A S D", "Laufen"}, {"Shift", "Schneller laufen"}, {"Pfeile / rechte Maus", "Umsehen"},
-    {"C / Mausrad", "Ansicht / Zoom"}, {"E", "Tür bedienen"}, {"G", "Winken"},
+    {"C / Mausrad", "Ansicht / Zoom"}, {"E", "Tür oder Sitzplatz"}, {"G", "Winken"},
     {"V halten", "Sprechen"}, {"R", "Hörweite wechseln"}, {"M", "Wiedergabe umschalten"},
     {"Esc", "Spiel verlassen"},
 }

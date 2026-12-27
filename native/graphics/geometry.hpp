@@ -7,7 +7,7 @@
 
 namespace rpc {
 class Geometry {
-public:
+  public:
     Geometry() = default;
     Geometry(const Geometry&) = delete;
     Geometry& operator=(const Geometry&) = delete;
@@ -21,11 +21,11 @@ public:
     void release();
     const Mesh& mesh() const { return gpu; }
 
-private:
+  private:
     void quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t color);
     Mesh gpu{};
     std::vector<Vector3> vertices;
     std::vector<Vector3> normals;
     std::vector<Color> colors;
 };
-}
+} // namespace rpc

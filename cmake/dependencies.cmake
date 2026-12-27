@@ -1,6 +1,7 @@
 include(FetchContent)
 if(APPLE)
-    list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew")
+    list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew" "/opt/homebrew/opt/sdl3"
+         "/opt/homebrew/opt/luajit" "/opt/homebrew/opt/opus")
 endif()
 find_package(SDL3 3.2 CONFIG REQUIRED)
 find_path(luajit_include luajit.h PATH_SUFFIXES luajit-2.1 luajit REQUIRED)
@@ -9,7 +10,9 @@ find_path(opus_include opus.h PATH_SUFFIXES opus REQUIRED)
 find_library(opus_library NAMES opus REQUIRED)
 
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(CUSTOMIZE_BUILD OFF CACHE BOOL "" FORCE)
+set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
+set(SUPPORT_MODULE_RAUDIO OFF CACHE BOOL "" FORCE)
+set(USE_AUDIO OFF CACHE BOOL "" FORCE)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 FetchContent_Declare(raylib

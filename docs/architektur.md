@@ -1,0 +1,41 @@
+# Architektur von RoleplayCity
+
+Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen starten. Jeder Prozess besitzt eine eigene LuaJIT-VM. Der native Einstiegspunkt [main.cpp](../native/main.cpp) stellt Bibliotheksfunktionen per sol2 bereit und lädt [engine/main.lua](../engine/main.lua). Von dort an steuert Lua die Abläufe.
+
+| Schicht | Verantwortung |
+| --- | --- |
+| [native/](../native/) | Prozesse, Zeit, Fenster, Eingaben, GPU-Puffer, Zeichenaufrufe, ENet, SDL3 und Opus. C++ verwaltet die Lebensdauer der nativen Ressourcen. |
+| [engine/](../engine/) | Start und Taktung, Sitzungen, Netzwerkprotokoll, räumliche Suche, Kollision, Streaming, Kamera, Darstellung und Sprachkanäle in Lua. |
+| [games/linden/](../games/linden/) | Orte, Figuren, Bewegung, Türen, Sitzen, Winken, Hörweite, Tastaturbelegung und HUD des Spielpakets in Lua. |
+| [shaders/](../shaders/) | GLSL für Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und Zeichenreihenfolge fest. |
+
+## Eine Interaktion vom Tastendruck bis zum Bild
+
+1. [controls.lua](../games/linden/controls.lua) meldet bei **E** die Absicht `use`. Der Client sendet keine gewünschte Zielposition.
+2. [server.lua](../engine/server.lua) ordnet die Nachricht dem Teilnehmer zu. [simulation.lua](../engine/simulation.lua) begrenzt die Aktionsrate. [Game.action](../games/linden/init.lua) ermittelt am Server die Tür oder den freien Sitzplatz und prüft beim Schließen, ob der Durchgang frei ist.
+3. Der Server simuliert mit 60 Hz. Er sendet mit 20 Hz den Zustand im Umkreis von 84 m. [interest.lua](../engine/interest.lua) grenzt die Suche räumlich ein. Die Teilnehmerzahl gilt für den ganzen Server.
+4. [session.lua](../engine/client/session.lua) verwirft veraltete Zustände. [actors.lua](../engine/client/actors.lua) glättet die Bewegung. [scene.lua](../engine/client/scene.lua) zeichnet Schatten, Welt, Figuren und Beschriftungen. Das HUD folgt im selben Bild.
+
+[ENet](../native/transport.cpp) verwendet drei UDP-Kanäle. Beitritt und Aktionen laufen zuverlässig über Kanal 0. Kanal 1 trägt Bewegung und Zustandsbilder, Kanal 2 Sprache. Beide verwenden keine erneute Übertragung veralteter Pakete. Bleiben Eingaben länger als 250 ms aus, beendet der Server die Bewegung.
+
+## Welt und Sprache
+
+Server und Client erzeugen dieselben 48-m-Kacheln aus [layout.lua](../games/linden/layout.lua). Kollision und Sichtprüfung benutzen die erzeugten Hindernisse. Der Client hält bis zu 7 × 7 Kacheln in drei Detailstufen bereit. Eine Kachel behält ihr altes Mesh, bis der Ersatz fertig ist. Der Server speichert geöffnete Türen unabhängig vom Kachel-Cache bis zum Ende der Sitzung.
+
+Der Client öffnet bei **V** das Standardmikrofon über [SDL3](https://wiki.libsdl.org/SDL3/SDL_OpenAudioDeviceStream) und codiert jeweils 20 ms Mono mit 48 kHz über [Opus](https://opus-codec.org/docs/opus_api-1.5/group__opus__encoder.html). Beim Loslassen, Fokusverlust oder Abbruch schließt er die Aufnahme. Der Server prüft Paketlänge und Dauer, begrenzt die Rate und leitet die komprimierten Daten nur an hörberechtigte Spieler weiter.
+
+[voice.lua](../games/linden/voice.lua) bestimmt je Sprecher die Reichweite und Dämpfung. Zwischen Räumen führt der Schallweg über die Eingänge. Eine geschlossene Tür sperrt ihn. [engine/voice](../engine/voice/init.lua) hält je Sprecher einen Decoder, puffert kurz und verteilt das Signal abhängig von der Blickrichtung auf links und rechts. Außerhalb von Räumen gibt es keine allgemeine Schallsimulation für Hindernisse.
+
+## Eigenes Lua-Paket
+
+Mit `--game name` laden alle Prozesse lokal `games/name/init.lua`. Paket-ID und Ordnername müssen übereinstimmen. Änderungen am Lua-Code werden beim nächsten Start geladen. Der Server überträgt keinen Programmcode. Die Versionsprüfung vergleicht Protokollversion und Paket-ID. Für identische Inhalte müssen beide Geräte denselben Stand verwenden.
+
+- Das Spiel liefert `id`, `title`, `capacity`, `visibility`, `layout`, `spawn` und `step`. Optional sind `action`, `voice` und `state`. [Der Protokolltest](../tests/protocol.lua) enthält ein minimales Serverpaket ohne diese drei Module.
+- [state.lua](../games/linden/state.lua) kodiert die zusätzlichen Spielerdaten für den Transport. Ein Paket kann dafür bis zu 32 ASCII-Zeichen aus Buchstaben, Ziffern, Unterstrich, Bindestrich und Doppelpunkt verwenden.
+- [client.lua](../games/linden/client.lua) wählt Eingaben, Szenerie, Avatar, Kameraanpassung und HUD. Ein einfaches erstes Experiment ist eine Änderung von `Voice.modes` in [voice.lua](../games/linden/voice.lua). Dieselbe Tabelle speist die serverseitige Hörweite und die Anzeige im Client.
+
+## HUD und CEF
+
+[view.lua](../games/linden/view.lua) baut eine reine Datentabelle mit Ort, Spielerzahl, Namensschildern, Sprachstatus, Aktion und Hilfe. Der Client erstellt das HUD mit `hud.new(fonts, dispatch)` und ruft pro Bild `hud:present(view)` auf. Die [aktuelle Implementierung](../games/linden/hud.lua) zeichnet direkt über die Lua-Grafikfunktionen.
+
+Ein späterer CEF-Adapter kann Änderungen an der Tabelle an eine HTML-Oberfläche übergeben und erlaubte Aktionen über `dispatch` zurückmelden. Dafür fehlen noch Browser-Hilfsprozesse, Eingabefokus und die Texturübernahme aus dem [Off-Screen-Rendering von CEF](https://github.com/chromiumembedded/cef/blob/master/docs/general_usage.md#off-screen-rendering). Keine Spielregel benötigt einen Browser.

@@ -8,9 +8,17 @@
 #include <memory>
 #include <optional>
 
+#ifdef __APPLE__
+const char* microphonePermission(bool request);
+#else
+static const char* microphonePermission(bool) {
+    return "granted";
+}
+#endif
+
 namespace {
 class Stream {
-public:
+  public:
     explicit Stream(bool recording) : input(recording) {
         if (!SDL_WasInit(SDL_INIT_AUDIO) && !SDL_InitSubSystem(SDL_INIT_AUDIO)) return;
         const auto device = input ? SDL_AUDIO_DEVICE_DEFAULT_RECORDING : SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK;
@@ -21,10 +29,20 @@ public:
 
     bool ready() const { return stream != nullptr; }
     void close() { stream.reset(); }
-    void clear() { if (stream) SDL_ClearAudioStream(stream.get()); }
+    void pause(bool paused) {
+        if (!stream || input) return;
+        if (paused)
+            SDL_PauseAudioStreamDevice(stream.get());
+        else
+            SDL_ResumeAudioStreamDevice(stream.get());
+    }
+    void clear() {
+        if (stream) SDL_ClearAudioStream(stream.get());
+    }
 
     std::optional<std::string> read() {
-        if (!stream || !input || SDL_GetAudioStreamAvailable(stream.get()) < static_cast<int>(sizeof(rpc::Frame))) {
+        if (!stream || !input ||
+            SDL_GetAudioStreamAvailable(stream.get()) < static_cast<int>(sizeof(rpc::Frame))) {
             return std::nullopt;
         }
         rpc::Frame pcm;
@@ -52,17 +70,19 @@ public:
         return SDL_PutAudioStreamData(stream.get(), stereo.data(), sizeof(stereo));
     }
 
-private:
+  private:
     bool input;
-    std::unique_ptr<SDL_AudioStream, decltype(&SDL_DestroyAudioStream)> stream{nullptr, SDL_DestroyAudioStream};
+    std::unique_ptr<SDL_AudioStream, decltype(&SDL_DestroyAudioStream)> stream{nullptr,
+                                                                               SDL_DestroyAudioStream};
 };
-}
+} // namespace
 
 void rpc::bindAudio(sol::state& lua) {
-    auto audio = lua.create_named_table("audio", "error", &SDL_GetError);
-    audio.new_usertype<Stream>("Stream", sol::no_constructor,
-        "ready", &Stream::ready, "read", &Stream::read, "write", &Stream::write,
-        "clear", &Stream::clear, "close", &Stream::close, "queued", &Stream::queued);
+    auto audio = lua.create_named_table("audio", "error", &SDL_GetError, "driver", &SDL_GetCurrentAudioDriver,
+                                        "permission", &microphonePermission);
+    audio.new_usertype<Stream>("Stream", sol::no_constructor, "ready", &Stream::ready, "read", &Stream::read,
+                               "write", &Stream::write, "clear", &Stream::clear, "close", &Stream::close,
+                               "queued", &Stream::queued, "pause", &Stream::pause);
     audio.set_function("microphone", [] { return std::make_unique<Stream>(true); });
     audio.set_function("speaker", [] { return std::make_unique<Stream>(false); });
 }

@@ -1,5 +1,6 @@
 local Client = require("engine.client")
 local Devices = require("tests.devices")
+local tableWalk = require("tests.table_walk")
 local Pair = {}
 Pair.__index = Pair
 
@@ -24,7 +25,7 @@ function Pair:walk(me, other, elapsed, received)
     local x, z = 0, 0
     local doorOpen = next(session.open) ~= nil
     if state == "near" then
-        self.waved = self.waved or other.wave > 0
+        self.waved = self.waved or other.state.wave > 0
         if self.slot == 2 and received >= 35 and self.waved then self:stage("leaving") end
         if self.slot == 1 and other.x > 14 then self:stage("distant") end
     elseif state == "leaving" then
@@ -77,11 +78,15 @@ function Pair:walk(me, other, elapsed, received)
         if self.slot == 1 then
             session:action("wave")
             self:stage("confirm")
-        elseif other.wave > 0 then
+        elseif other.state.wave > 0 then
             session:action("wave")
-            self:stage("complete")
+            self:stage("table")
         end
-    elseif state == "confirm" and other.wave > 0 then
+    elseif state == "confirm" and other.state.wave > 0 then
+        self:stage("table")
+    elseif state == "table" then
+        x, z = tableWalk(self, me, other, session)
+    elseif state == "together" and received >= 20 then
         self:stage("complete")
     end
     session:move(x, z, false)
@@ -117,7 +122,7 @@ function Pair:run()
     assert(self.distanceOK and self.doorOK and self.waved and self.state == "complete")
     assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
     assert(self.stats.opens == 1 and self.stats.closes == 1)
-    print(("PASS pair %d | sent %d | decoded %d | distance, doors, wave, resume OK")
+    print(("PASS pair %d | sent %d | decoded %d | distance, doors, wave, resume, seats OK")
         :format(self.slot, self.stats.captured, self.stats.received))
 end
 

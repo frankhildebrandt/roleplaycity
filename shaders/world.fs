@@ -7,6 +7,9 @@ in vec3 shadow;
 uniform vec3 sun;
 uniform vec3 eye;
 uniform float time;
+uniform int lampCount;
+uniform vec4 lamp[8];
+uniform vec3 radiance[8];
 uniform sampler2D shadowMap;
 out vec4 finalColor;
 
@@ -28,6 +31,13 @@ void main() {
     float light = incidence * (1.0 - shade(incidence));
     vec3 ambient = vec3(0.62, 0.68, 0.76) + 0.09 * n.y + 0.035 * n.x;
     vec3 rgb = tint.rgb * (ambient + vec3(0.49, 0.41, 0.30) * light);
+    for (int i = 0; i < lampCount; ++i) {
+        vec3 delta = lamp[i].xyz - position;
+        float d2 = max(0.001, dot(delta, delta));
+        float falloff = max(0.0, 1.0 - d2 * lamp[i].w);
+        float diffuse = max(0.0, dot(n, delta) * inversesqrt(d2));
+        rgb += tint.rgb * radiance[i] * (0.18 + 0.82 * diffuse) * falloff * falloff;
+    }
     if (tint.a < 0.01) rgb = tint.rgb;
     if (tint.a > 0.01 && tint.a < 0.02) {
         vec2 p = position.xz;

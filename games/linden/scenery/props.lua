@@ -1,3 +1,4 @@
+local Seats = require("games.linden.seats")
 local Props = {}
 local iron, wood = 0x304346, 0xb5754a
 
@@ -67,7 +68,7 @@ function Props.table(g, x, z, accent)
     g:tube(x, 0.854, z, x, 1.035, z, 0.07, 0.052, 8, 0xeee7d7)
     g:oval(x, 1.06, z, 0.09, 0.065, 0.09, 6, 0xe5895e)
     for _, side in ipairs({-1, 1}) do
-        local px = x + side * 0.86
+        local px = x + side * Seats.chairOffset
         g:box(px, 0.47, z, 0.54, 0.08, 0.54, accent)
         for _, dz in ipairs({-0.21, 0.21}) do
             g:box(px - side * 0.2, 0.24, z + dz, 0.052, 0.46, 0.052, iron)
