@@ -60,8 +60,14 @@ vec3 skinHighlights(vec3 color) {
     return color * (1.0 - excess * excess / ((0.21 + excess) * max(peak, 0.79)));
 }
 
+// Sample once per pixel, even when several lights illuminate the same face.
+float pores() {
+    float close = 1.0 - smoothstep(0.0007, 0.002, length(fwidth(rest)));
+    return close > 0.0 ? tissue(rest * 955.0) * close : 0.0;
+}
+
 // Wrap red light farther around the terminator. The two highlights have different roughness.
-vec3 skinLight(vec3 base, vec3 n, vec3 v, vec3 l, vec3 radiance, float visibility) {
+vec3 skinLight(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     float nl = dot(n, l);
     vec3 wrap = vec3(0.56, 0.33, 0.26);
     vec3 diffuse = max(vec3(0.0), (nl + wrap) / (1.0 + wrap));
@@ -72,12 +78,8 @@ vec3 skinLight(vec3 base, vec3 n, vec3 v, vec3 l, vec3 radiance, float visibilit
     float oil = secondary.x;
     float specular = (0.028 + 0.054 * oil) * pow(nh, 24.0);
     specular += (0.017 + 0.068 * oil + 0.20 * wet) * pow(nh, 119.0);
-    float close = 1.0 - smoothstep(0.0007, 0.002, length(fwidth(rest)));
-    if (close > 0.0) {
-        float pore = tissue(rest * 955.0) * close;
-        base *= 1.0 + 0.095 * pore;
-        specular *= 1.0 + 0.71 * pore;
-    }
+    base *= 1.0 + 0.095 * pore;
+    specular *= 1.0 + 0.71 * pore;
     specular *= smoothstep(-0.15, 0.46, nl) * (1.0 - beard() * 0.7);
-    return (base * diffuse + specular) * radiance * visibility;
+    return base * diffuse + specular;
 }

@@ -12,7 +12,7 @@ Die folgenden Quelldaten sind unter [CC0 1.0](https://creativecommons.org/public
 
 Die Auswahl steht in [bake.py](../../scripts/characters/bake.py). Die Modelle wurden eingepasst, trianguliert und für 56 Gelenke gewichtet. Die Texturen wurden verkleinert und Hautkarten auf die benötigten Bereiche begrenzt. Die Spielfiguren enthalten keinen Programmcode des GPL-lizenzierten Blender-Add-ons.
 
-[face.py](../../scripts/characters/face.py) verfeinert die Kopfgeometrie samt Formdaten. [complexion.py](../../scripts/characters/complexion.py) berechnet die Masken für Bart, Hautrötung, Glanz und Lippen. [groom.py](../../scripts/characters/groom.py) bestimmt die Wuchsrichtung, erzeugt aus den vorhandenen Haarflächen mit festem Zufallsstartwert zusätzliche Strähnen und gewichtet die beweglichen Spitzen. Die Ergebnisse sind in den beiden GLB-Dateien enthalten.
+[refine.py](../../scripts/characters/refine.py) verfeinert die Kopfgeometrie und den Scheitel der langen Frisur samt Formdaten. [complexion.py](../../scripts/characters/complexion.py) berechnet die Masken für Bart, Hautrötung, Glanz und Lippen. [groom.py](../../scripts/characters/groom.py) bestimmt die Wuchsrichtung, erzeugt aus den vorhandenen Haarflächen mit festem Zufallsstartwert zusätzliche Strähnen und gewichtet die beweglichen Spitzen. Die Ergebnisse sind in den beiden GLB-Dateien enthalten.
 
 ## Daten neu erzeugen
 

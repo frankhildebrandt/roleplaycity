@@ -6,10 +6,10 @@ import sys
 
 import numpy as np
 
+import refine
 from complexion import masks
-from face import refine
 from gltf import Wardrobe
-from groom import attach, comb, locks
+from groom import attach, comb, locks, parting
 from source import DATA, OUTPUT, PACK, ROOT, Garment, Mesh, skeleton, target
 
 WORK = ROOT / "build/characters"
@@ -129,7 +129,7 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
     wardrobe = Wardrobe(joints)
     detail, body.secondary = masks(body, adult, gender)
     deltas = {key: values * scale for key, values in shapes.items()}
-    surface = refine(body, convert(adult), weights, detail, deltas, joints["neck_01"][1][1])
+    surface = refine.face(body, convert(adult), weights, detail, deltas, joints["neck_01"][1][1])
     wardrobe.part("skin", texture=f"{gender}11.jpg", **surface)
     for i, patch in enumerate(cuffs, 1):
         patch.secondary = body.secondary
@@ -156,7 +156,7 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
         offsets = {key: (fitted(item, name, adult + delta, center) - points) * scale
                    for key, delta in accessory_targets(name, shapes)}
         texture = {"eyes": "brown.png", "teeth": "teeth.jpg"}.get(name, f"{name}.png")
-        positions, skin = convert(points), item.transfer(weights)
+        mesh, positions, skin = item.mesh, convert(points), item.transfer(weights)
         colors = None
         if name == "eyes":
             skin.fill(0)
@@ -165,13 +165,16 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
         if name in HAIR:
             attach(name, positions, joints, skin)
             head = convert(center) + [0, 0.03, 0.006]
-            flow = comb(name, item.mesh, positions, head)
-            colors = flow * 0.5 + 0.5
-            mesh, strands, rig, shapes_fitted, tangent = locks(
-                name, positions, item.mesh, head, flow, skin, offsets, HAIR.index(name))
-            wardrobe.part(name + "_locks", mesh, strands, rig, texture, targets=shapes_fitted,
+            if name == "long01":
+                mesh, positions, skin, offsets = refine.crown(mesh, positions, skin, offsets, head)
+            flow = comb(name, mesh, positions, head)
+            sheen = parting(positions, mesh, head, flow) if name == "long01" else flow
+            colors = sheen * 0.5 + 0.5
+            ribbons, strands, rig, shapes_fitted, tangent = locks(
+                name, positions, mesh, head, flow, skin, offsets, HAIR.index(name))
+            wardrobe.part(name + "_locks", ribbons, strands, rig, texture, targets=shapes_fitted,
                           colors=tangent * 0.5 + 0.5, visible=False)
-        wardrobe.part(name, item.mesh, positions, skin, texture, targets=offsets, colors=colors,
+        wardrobe.part(name, mesh, positions, skin, texture, targets=offsets, colors=colors,
                       visible=name in DETAILS or name == ("short02" if gender == "male" else "ponytail01"))
     wardrobe.save(OUTPUT / f"{gender}.glb")
     print(gender, "eyes", convert(details["eyes"].fit(adult)).mean(axis=0).round(3))

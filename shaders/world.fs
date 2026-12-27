@@ -43,7 +43,8 @@ float studioShadow(vec3 n, vec3 key) {
 
 float shade(float incidence) {
     vec2 edge = abs(shadow.xy * 2.0 - 1.0);
-    if (max(edge.x, edge.y) >= 1.0 || incidence < 0.01) return 0.0;
+    // Skin and hair still catch light at grazing angles. Keep the shadow test continuous there.
+    if (max(edge.x, edge.y) >= 1.0 || (surface == 0 && incidence < 0.01)) return 0.0;
     float bias = max(0.000018, 0.000080 * (1.0 - incidence));
     float result = 0.0;
     vec2 texel = 1.0 / vec2(textureSize(shadowMap, 0));
@@ -106,7 +107,7 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
     vec3 bounce = vec3(0.38, 0.435, 0.49) + 0.095 * n.y;
     if (surface == 1) {
         vec3 fill = vec3(0.42, 0.45, 0.51) + 0.061 * n.y;
-        vec3 lit = skinLight(base, n, v, key, vec3(0.71, 0.67, 0.63), visibility);
+        vec3 lit = skinLight(base, n, v, key, pores()) * vec3(0.71, 0.67, 0.63) * visibility;
         return skinHighlights(base * fill + lit + (base + 0.31 * edge) * vec3(0.49, 0.67, 0.72) * back);
     }
     vec3 light = bounce + vec3(0.80, 0.69, 0.58) * diffuse * visibility;
@@ -137,17 +138,26 @@ void main() {
     float incidence = max(dot(n, sun), 0.0);
     float visibility = 1.0 - shade(incidence);
     float light = incidence * visibility;
+    vec3 v = normalize(eye - position);
+    float pore = surface == 1 ? pores() : 0.0;
     vec3 ambient = vec3(0.62, 0.68, 0.76) + 0.09 * n.y + 0.035 * n.x;
     vec3 rgb = base * (ambient + vec3(0.49, 0.41, 0.30) * light);
     if (surface == 1)
-        rgb = base * ambient + skinLight(base, n, normalize(eye - position), sun, vec3(0.47, 0.41, 0.34), visibility);
-    if (hair()) rgb += hairSheen(base, n, normalize(eye - position), sun) * visibility;
+        rgb = base * ambient + skinLight(base, n, v, sun, pore) * vec3(0.47, 0.41, 0.34) * visibility;
+    if (hair()) rgb += hairSheen(base, n, v, sun) * visibility;
     for (int i = 0; i < lampCount; ++i) {
         vec3 delta = lamp[i].xyz - position;
         float d2 = max(0.001, dot(delta, delta));
         float falloff = max(0.0, 1.0 - d2 * lamp[i].w);
-        float diffuse = max(0.0, dot(n, delta) * inversesqrt(d2));
-        rgb += base * radiance[i] * (0.18 + 0.82 * diffuse) * falloff * falloff;
+        if (falloff == 0.0) continue;
+        vec3 l = delta * inversesqrt(d2);
+        vec3 energy = radiance[i] * falloff * falloff;
+        if (surface == 1) {
+            rgb += skinLight(base, n, v, l, pore) * energy * 0.69;
+        } else {
+            rgb += base * energy * (0.18 + 0.82 * max(0.0, dot(n, l)));
+            if (hair()) rgb += hairSheen(base, n, v, l) * energy * 0.62;
+        }
     }
     if (surface == 0 && tint.a < 0.01) rgb = tint.rgb;
     if (surface == 0 && tint.a > 0.01 && tint.a < 0.02) {

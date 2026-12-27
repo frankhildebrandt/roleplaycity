@@ -35,6 +35,9 @@ client.editor:open(other)
 capture("portraet")
 client.editor.preview.zoom = 0.76
 capture("jacke")
+client.editor.preview.zoom = 1
+client.editor.draft.hair, client.editor.draft.color = 8, 2
+capture("scheitel")
 client.editor:cancel()
 client.editor.name = me.name
 me.x, me.z = 0, 2
@@ -49,6 +52,9 @@ assert(Game.action(client.world, other, client.session.players, "use"))
 capture("tisch")
 client.camera.first = true
 capture("gespraech")
+client.session.id, client.camera.seated = other.id, nil
+capture("gegenueber")
+client.session.id = me.id
 assert(Game.action(client.world, me, client.session.players, "use"))
 assert(Game.action(client.world, other, client.session.players, "use"))
 client.camera.first, client.camera.pitch = false, 0.115

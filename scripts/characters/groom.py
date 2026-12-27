@@ -96,6 +96,20 @@ def comb(style, mesh, points, center):
     return flow
 
 
+def parting(points, mesh, center, flow):
+    """Orient the highlight continuously across the part while hair still grows out on both sides."""
+    relative = points - center
+    x, y, _ = relative.T
+    cap = np.clip((y + 0.015) / 0.08, 0, 1)[:, None]
+    radial = unit(relative * [1.38, 1, 0.96])
+    mesh.normals = unit(cap * radial + (1 - cap) * mesh.normals)
+    across = np.column_stack((-2 * x, np.full_like(x, -0.08), np.ones_like(x)))
+    strand = unit(np.cross(mesh.normals, across))
+    aligned = np.where((strand * flow).sum(axis=1, keepdims=True) < 0, -flow, flow)
+    mesh.strands[:, 0] *= 1.65
+    return unit(strand * cap + aligned * (1 - cap))
+
+
 def locks(style, points, source, center, flow, weights, offsets, seed):
     """Grow small bundles along the scalp, inheriting the root's rig and head morphs."""
     rng = np.random.default_rng(seed)
