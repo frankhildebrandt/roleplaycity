@@ -14,62 +14,78 @@ end
 join(3, 0.35, 29)
 join(4, 1.10, nil)
 
--- Include root retreat, stature and heading in each foot and hand measurement.
-local function world(pose, motion, bone, x, y, z)
-    if not x then x, y, z = pose:pivot(bone) end
-    x, y, z = pose:point(bone, x, y, z)
-    local c, s = math.cos(motion.yaw), math.sin(motion.yaw)
-    return motion.x + (x*c + z*s) * motion.scale, motion.offset + y * motion.scale,
-           motion.z + (z*c - x*s) * motion.scale
-end
-
-local function sole(pose, motion, bone, back)
-    local x, _, z = pose:pivot(bone)
-    local u, _, v = world(pose, motion, bone, x, 0, z + back)
+-- Hold both heel and toe in place through the entire squat, including on an incline.
+local function sole(f, bone, back)
+    local x, y, z = f:at(bone, 0, back)
+    local floor = f.terrain and f.terrain:height(x, z) or 0
+    assert(math.abs(y - floor) < 0.004, "Sole missed the ground")
     return function()
-        local a, b, c = world(pose, motion, bone, x, 0, z + back)
-        assert(math.abs(b) < 0.004 and (a-u)^2 + (c-v)^2 < 0.003^2, "Sole slipped during transfer")
+        local a, b, c = f:at(bone, 0, back)
+        assert((a-x)^2 + (b-y)^2 + (c-z)^2 < 0.003^2, "Sole slipped during transfer")
     end
 end
 
 -- Follow the entire action, including the immediate server-side change of ownership.
-return function(id, player, pose, motion, frame)
+local function transfer(id, f)
+    local player, motion = f.player, f.motion
     local pickup, state = id == 3, player.state
     player.x, player.z, player.yaw = 4, 7, 0.75
     state.activity, state.carry = nil, not pickup and 29 or nil
-    frame(-1 / 60)
+    f.time = -1 / 60
+    f:frame(f.time)
     local checks = {}
     for _, side in ipairs({"l", "r"}) do
-        checks[#checks + 1] = sole(pose, motion, "foot_" .. side, 0.052)
-        checks[#checks + 1] = sole(pose, motion, "ball_" .. side, 0)
+        checks[#checks + 1] = sole(f, "foot_" .. side, 0.052)
+        checks[#checks + 1] = sole(f, "ball_" .. side, 0)
     end
     local start = motion.eyeY
-    local x, y, z = world(pose, motion, "hand_r")
+    local x, y, z = f:at("hand_r")
     local carried = pickup and 29 or nil
     state.activity, state.carry = id, carried
-    local duration = Interactions.duration[id]
-    for i = 0, duration * 60 do
-        frame(i / 60)
+    local last, first = Interactions.duration[id] * 60, pickup and 38 or 44
+    local u, v, w, gap
+    for i = 0, last do
+        f:frame(i / 60)
         for _, check in ipairs(checks) do check() end
         assert(player.x == 4 and player.z == 7 and player.yaw == 0.75 and state.carry == carried)
-        local a, b, c = world(pose, motion, "hand_r")
+        local a, b, c = f:at("hand_r")
         assert((a-x)^2 + (b-y)^2 + (c-z)^2 < 0.075^2, "Wrist snapped during transfer")
         x, y, z = a, b, c
-        if i == 0 then assert(motion.carry == (pickup and 0 or 1)) end
+        local gx, gy, gz, yaw = motion:grasp()
+        local front = (player.x-gx)*math.sin(yaw) + (player.z-gz)*math.cos(yaw)
+        if i == 0 or i == last then
+            local holding = (i == last) == pickup
+            assert(holding == (front > 0.30 and gy - f.ground > 0.98), "Incorrect pose at handoff")
+        end
+        if i == first then
+            u, v, w, gap = gx, gy, gz, f:distance("hand_r", "middle_03_r")
+            local level = v - f.ground
+            assert(level > (f.terrain and 0.36 or 0.38) and level < 0.45, "Grip height changed with stature")
+        elseif i == first + 10 then
+            assert((gx-u)^2 + (gy-v)^2 + (gz-w)^2 < 0.01^2, "Load moved while changing grip")
+            local change = gap - f:distance("hand_r", "middle_03_r")
+            assert(change * (pickup and 1 or -1) > 0.02, "Grip changed too early or too late")
+        end
         if i == 47 then
             assert(motion.eyeY < start - 0.45 and motion.offset < -0.26, "Missing crouch")
             for _, side in ipairs({"l", "r"}) do
-                local u, v, w = world(pose, motion, "middle_01_" .. side)
+                local u, v, w = f:at("middle_01_" .. side)
                 local front = (player.x-u)*math.sin(player.yaw) + (player.z-w)*math.cos(player.yaw)
-                assert(v > 0.29 and v < 0.59 and front > 0.38, "Hand missed the load")
+                assert(v - f.ground > 0.29 and v - f.ground < 0.59 and front > 0.38, "Hand missed the load")
             end
         end
-        if i == 88 then assert(motion.carry == (pickup and 1 or 0)) end
     end
     assert(motion.carry == nil and math.abs(motion.eyeY - start) < 0.015)
-    frame(0.40)
+    f:frame(1.90, 0.40)
     assert(motion.carry)
     state.activity = nil
-    frame(0.42)
+    f:frame(1.92, 0.42)
     assert(motion.carry == nil, "Cancelled action retained the carry override")
+end
+
+return function(actor, body, height, id)
+    transfer(id, actor(body, height, id))
+    local slope = actor(body, height, id)
+    slope.terrain = {height = function(_, x) return 1.75 + 0.12 * (x - 4) end}
+    transfer(id, slope)
 end

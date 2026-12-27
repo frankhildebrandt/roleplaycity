@@ -1,0 +1,58 @@
+local Torso = {}
+Torso.__index = Torso
+local sin, cos, pi, exp = math.sin, math.cos, math.pi, math.exp
+local min, max = math.min, math.max
+
+function Torso.new(pose)
+    return setmetatable({pose = pose, speed = 0, surge = 0, bank = 0}, Torso)
+end
+
+-- Lean into a start and a bend, and back while braking.
+function Torso:balance(speed, turn, dt)
+    if dt >= 0.25 then
+        self.speed, self.surge, self.bank = speed, 0, 0
+        return
+    end
+    self.speed = self.speed + (speed - self.speed) * (1 - exp(-4 * dt))
+    local surge = max(-0.13, min(0.12, 0.05 * (speed - self.speed)))
+    local bank = max(-0.17, min(0.17, 0.016 * speed * turn / dt))
+    self.surge = self.surge + (surge - self.surge) * (1 - exp(-10 * dt))
+    self.bank = self.bank + (bank - self.bank) * (1 - exp(-7 * dt))
+end
+
+-- Turn the hips with the stride and shift the weight from one leg to the other while standing.
+function Torso:hips(now, frame, gait, bow)
+    local phase, body = frame.phase, frame.body
+    local shift = math.tanh(2.6 * sin(0.43 * frame.beat)) * (1 - gait.move) * body
+    self.shift, self.pitch = shift, 0.18 * now.lean * body - 0.5 * bow
+    self.yaw = -now.turn * cos(phase - 0.54) * body + 0.030 * shift
+    self.roll = -now.list * cos(phase - 0.85) * body - 0.026 * shift + 0.35 * self.bank * body
+    gait:turn(self.pitch, self.yaw, self.roll)
+end
+
+-- Counter the hips with the shoulders, stack the chest above them and keep the head level. A load steadies the
+-- shoulders. "ease" releases the head from the chest, except while a hand stays at the face.
+function Torso:apply(now, frame, face, act, ease)
+    local pose, phase, body, seated, breath = self.pose, frame.phase, frame.body, frame.seated, frame.breath
+    local lean = (now.lean - self.surge + 0.055 * act.load - 0.06 * frame.air - 1.6 * frame.sink) * body - 0.041 * seated
+                 - 0.19 * sin(pi * seated)
+    local rest = lean - 0.18 * now.lean * body - 0.5 * act.bow
+    local slouch = now.slouch * (body + 0.4 * seated) * ease
+    local loose = body * (1 - 0.75 * act.load)
+    local yaw = now.twist * cos(phase - 0.20) * loose - 0.018 * self.shift + act.chest
+    local roll = now.sway * cos(phase - 1.0) * loose + 0.012 * self.shift + 0.8 * self.bank * body
+    local turn, tilt = yaw - self.yaw, roll - self.roll
+    pose:rotate("spine_01", 0.52 * rest - 0.22 * slouch, 0.36 * turn, 0.50 * tilt)
+    pose:rotate("spine_02", 0.10 * rest - 0.22 * slouch, 0.26 * turn, 0.24 * tilt)
+    pose:rotate("spine_03", 0.38 * rest - 0.40 * slouch + 0.014 * breath, 0.38 * turn + 0.16 * frame.gaze, 0.26 * tilt)
+    local level = (0.1 * act.bow - lean) * ease
+    local speech = face.speech * (0.048 * sin(6.4 * frame.beat) - 0.025)
+    pose:rotate("neck_01", 0.30 * level - 0.10 * slouch + 0.37 * speech + 0.35 * act.pitch,
+                0.27 * frame.gaze - 0.38 * yaw * ease + 0.38 * act.yaw, 0.4 * (act.roll - roll * ease))
+    pose:rotate("head", frame.elevation + 0.56 * level + 0.80 * slouch - 0.012 * breath + 0.63 * speech + 0.65 * act.pitch
+                        + now.nod * cos(2 * phase - 0.6) * body,
+                0.57 * frame.gaze - 0.56 * yaw * ease + 0.62 * act.yaw,
+                0.6 * (act.roll - roll * ease) + 0.021 * sin(1.16 * frame.beat))
+end
+
+return Torso

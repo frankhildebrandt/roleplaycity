@@ -16,9 +16,10 @@ local function advance(self, player, time, length)
     local id, left = player.state.activity, player.state.remaining
     local t = math.max(0, length - left)
     if self.id == id and left <= self.left and time >= self.time then
-        t = math.max(t, self.elapsed + time - self.time)
+        local elapsed = self.elapsed + (time - self.time)
+        if t < elapsed + tick then t = elapsed end
     else
-        self.aim, self.stopped = nil, nil
+        self.arm, self.stopped = nil, nil
     end
     self.id, self.left, self.time, self.elapsed = id, left, time, t
     if t >= length then return end
@@ -37,7 +38,7 @@ function Interactions:prepare(player, time, motion)
     if not length or not left or left <= 0 or left >= length + tick or state.sitting or state.device
         or state.bed or state.car or state.ragdoll or (state.wave or 0) > 0 or (state.lift or 0) > 0
         or (id ~= 3 and id ~= 4 and state.carry) then
-        self.id = nil
+        self.id, self.arm = nil, nil
         return
     end
     local t = advance(self, player, time, length)
@@ -53,9 +54,8 @@ function Interactions:apply(player, time, motion, layer)
     local id, t = self.id, self.phase
     if not t then return end
     if id <= 2 then
-        local sign = id == 1 and -1 or 1
-        if not self.aim then self.aim, self.bend = Door.bearing(layer, player, sign, motion.body) end
-        Door.apply(self.pose, motion, sign, t, self.aim, self.bend, player.speed)
+        self.arm = self.arm or Door.begin(layer, player, id == 1 and -1 or 1, motion.body)
+        Door.apply(self.pose, motion, t, self.arm)
     elseif id <= 4 then
         Lift.apply(self.pose, motion, id == 3, t)
     else

@@ -1,11 +1,17 @@
 local Pose = require("games.linden.character.interactions.pose")
-local pulse = Pose.pulse
+local Rotation = require("games.linden.character.animation.rotation")
 local Door = {}
+local pulse = Pose.pulse
+local current = Rotation.new()
+
+local function angle(pitch, yaw, roll)
+    return Rotation.euler({}, pitch, yaw, roll)
+end
 
 -- Keep the thumb above the fingers when the palm reaches the vertical pull.
 local grip = {
-    {0.644, 0.055, 0.381, 0.479, 0.270, -0.234, 0.137, 0.196, 0.234},
-    {0.649, 0.066, 0.273, 0.417, 0.263, -0.098, 0.104, 0.328, 0.149},
+    {angle(0.564, -0.070, -0.244), angle(0.041, 0.211, -0.385), angle(0.149, -0.050, 0.084)},
+    {angle(0.541, -0.064, -0.325), angle(0.078, 0.133, -0.288), angle(0.184, 0.023, 0.071)},
 }
 local tucked = {-0.96, -0.24, -0.28, 0.68, 0.90, 0.29, -0.08, 0.035, 0}
 
@@ -18,44 +24,62 @@ function Door.handle(door)
 end
 
 -- Aim once at the entrance and tuck the elbow when the player is already close.
-function Door.bearing(layer, player, sign, body)
+function Door.begin(layer, player, sign, body)
+    local arm = {side = sign < 0 and "l" or "r", sign = sign, aim = 0, bend = 0}
     local target = layer and layer.nearDoor and layer:nearDoor(player, 2.5)
-    if not target then return 0, 0 end
+    if not target then return arm end
     local x, z = Door.handle(target)
     local dx, dz = player.x - x, player.z - z
     local reach = body == 1 and 0.635 or 0.60
-    local bend = math.min(1, math.max(0, (reach - math.sqrt(dx*dx + dz*dz)) / 0.29))
-    local yaw = math.atan2(dx, dz) - player.yaw + (0.31 + 0.065 * bend) * sign
-    return math.max(-0.48, math.min(0.48, (yaw + math.pi) % (2 * math.pi) - math.pi)), bend
+    arm.bend = math.min(1, math.max(0, (reach - math.sqrt(dx*dx + dz*dz)) / 0.29))
+    local yaw = math.atan2(dx, dz) - player.yaw + (0.31 + 0.065 * arm.bend) * sign
+    arm.aim = math.max(-0.48, math.min(0.48, (yaw + math.pi) % (2 * math.pi) - math.pi))
+    return arm
 end
 
--- Take the swing out of the reaching arm without depending on the selected walking style.
-local function steady(pose, side, weight)
-    local shoulder, elbow, hand = "upperarm_" .. side, "lowerarm_" .. side, "hand_" .. side
-    local _, sy, sz = pose:point(shoulder, pose:pivot(shoulder))
-    local _, ey, ez = pose:point(elbow, pose:pivot(elbow))
-    local _, wy, wz = pose:point(hand, pose:pivot(hand))
-    local upper = math.atan2(sz - ez, sy - ey)
-    local lower = math.atan2(ez - wz, ey - wy)
-    pose:turn(shoulder, (-0.13 - upper) * weight, 0, 0)
-    pose:turn(elbow, (0.36 + upper - lower) * weight, 0, 0)
+-- Ease out of the initial swing so the next stride cannot throw the hand forward a second time.
+local function aimJoint(pose, arm, name, target, weight)
+    if weight == 0 then return end
+    local sign = arm.sign
+    local x, y, z, w = pose:orientation(name)
+    current[1], current[2], current[3], current[4] = w, x, sign * y, sign * z
+    if arm.settle > 0 and weight < 1 then
+        if arm[name] then Rotation.mix(current, arm[name], arm.settle)
+        else arm[name] = {w, x, sign * y, sign * z} end
+    end
+    local pitch, yaw, roll = Rotation.angles(Rotation.mix(current, target, weight))
+    pose:rotate(name, pitch, sign * yaw, sign * roll)
+end
+
+-- Counter the tilt and twist of the torso, leaving the other arm free to swing.
+local function steady(pose, arm, keys, reach, extend)
+    local side = arm.side
+    local joint = "clavicle_" .. side
+    local x, y, z = pose:point(joint, 0, 0, -1)
+    local ax, ay, az = pose:point(joint, 0, 0, 0)
+    local yaw = math.atan2(ax - x, az - z)
+    local pitch = math.asin(math.max(-1, math.min(1, y - ay)))
+    pose:turn(joint, -pitch * reach, -yaw * reach, 0)
+    aimJoint(pose, arm, "upperarm_" .. side, keys[1], reach)
+    aimJoint(pose, arm, "lowerarm_" .. side, keys[2], extend)
+    aimJoint(pose, arm, "hand_" .. side, keys[3], reach)
 end
 
 -- The thumb lands first. Follow the moving panel briefly, then release before withdrawing.
-function Door.apply(pose, motion, sign, t, aim, bend, speed)
-    local side = sign < 0 and "l" or "r"
+function Door.apply(pose, motion, t, arm)
+    local side, sign, bend = arm.side, arm.sign, arm.bend
     local glance = pulse(t, 0, 0.21, 0.42, 0.76)
     local reach = pulse(t, 0.02, 0.30, 0.51, 0.88)
     local extend = pulse(t, 0.06, 0.31, 0.53, 0.85)
     local thumb = pulse(t, 0.23, 0.33, 0.49, 0.59)
     local close = pulse(t, 0.285, 0.38, 0.49, 0.61)
     local press = pulse(t, 0.34, 0.48, 0.50, 0.67) * (1 - 0.31 * bend)
-    local turn = (sign * 0.131 + aim) * reach
-    if speed > 0 then steady(pose, side, reach * math.min(1, speed)) end
+    local turn = (sign * 0.131 + arm.aim) * reach
+    arm.settle = t < 0.32 and Pose.ease(t, 0, 0.13) or 0
+    steady(pose, arm, grip[motion.body], reach, extend)
     pose:turn("spine_01", -0.058 * reach - 0.046 * press, 0.35 * turn, sign * 0.012 * reach)
     pose:turn("spine_03", -0.04 * reach, 0.65 * turn, -sign * 0.042 * reach)
     pose:turn("clavicle_" .. side, 0, sign * (0.158 * reach + 0.045 * press), sign * 0.05 * reach)
-    Pose.arm(pose, side, sign, grip[motion.body], reach, extend, reach)
     local level = (motion.body == 1 and 0 or 0.15) - 1.65 * (motion.scale - 1) - 1.6 * motion.offset
     pose:turn("upperarm_" .. side, level * reach + 0.24 * press, sign * 0.02 * press, 0)
     pose:turn("lowerarm_" .. side, -0.38 * press, -sign * 0.19 * press, sign * 0.04 * press)

@@ -2,20 +2,28 @@ local Icons = require("games.linden.devices.icons")
 local Settings = {}
 local ink, soft, teal = 0x112f39, 0x526975, 0x116c61
 local rows = {
-    {"W A S D", "Laufen"}, {"Shift", "Schnell laufen"}, {"Pfeile / rechte Maus", "Umsehen"},
-    {"C / Mausrad", "Ansicht / Zoom"}, {"E", "Tür oder Sitzplatz"}, {"G", "Winken"},
-    {"V halten", "Sprechen"}, {"R", "Hörweite wechseln"}, {"M", "Wiedergabe umschalten"},
-    {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"}, {"Tab", "Inselkarte und Reise"},
-    {"I / K", "Garderobe / Editor"}, {"H / F1", "Handbuch"}, {"Esc", "Freigeben / Schließen / Beenden"},
-    {"O / F3", "Einstellungen"}, {"L", "Maus einfangen"}, {"B", "Mikrofon stummschalten"},
+    {"W A S D", "Joggen / Auto steuern"}, {"Strg / Shift", "Gehen / Rennen"},
+    {"Strg + Shift", "Sprinten"}, {"Leertaste / X", "Springen / Fallen, aufstehen"},
+    {"E", "Tür, Sitz, Bett oder Auto"}, {"F / Q", "Heben, ablegen / Drehen"},
+    {"J", "Gesten und Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
+    {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
+    {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
+
+    {"I", "Eigene Kleidung"}, {"K", "Laden, Studio, Umkleide"},
+    {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
+    {"Tab", "Inselkarte und Reise"}, {"V halten", "Sprechen"},
+    {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},
+    {"M", "Wiedergabe umschalten"}, {"O / F3", "Grafik, Maus und Sprache"},
+    {"H / F1", "Handbuch"}, {"Esc", "Freigeben, schließen, beenden"},
 }
 
 function Settings.help(ui)
-    local height = math.min(59, (ui.h-151)/9)
+    local count = math.ceil(#rows / 2)
+    local height = math.min(59, (ui.h - 151) / count)
     local width = (ui.w - 76)/2
     for i, row in ipairs(rows) do
-        local x = i <= 9 and 28 or 48+width
-        local y = 110 + ((i-1)%9 + 0.5)*height
+        local x = i <= count and 28 or 48+width
+        local y = 110 + ((i - 1) % count + 0.5)*height
         local space = width * 0.43
         overlay.rect(x, y-15, space-9, 30, 8, 0xddeadf)
         ui:text(row[1], x+(space-9)/2, y, 17, teal, space-19, "center", "bold")

@@ -40,11 +40,15 @@ local calling = {
     {-0.40, -0.36, -0.31, -0.38, -0.096, 0.085, -0.434, 0.17, -0.33},
 }
 
-function Grip:finger(sign, index, angle)
-    if self.amount == 0 then return angle end
+-- Close the hand around the device and let the thumb scroll now and then.
+function Grip:shape(sign, shape, breath)
+    if self.amount == 0 then return end
     local screen = self.tablet + (sign == 1 and self.phone or 0)
     local call = sign == 1 and self.ear or 0
-    return (1 - screen - call) * angle + reading[self.body][index] * screen + calling[self.body][index] * call
+    for i = 1, 9 do
+        shape[i] = (1 - screen - call) * shape[i] + reading[self.body][i] * screen + calling[self.body][i] * call
+    end
+    if sign == 1 then shape[6] = shape[6] + 0.065 * screen * math.max(0, math.sin(5 * breath)) end
 end
 
 function Grip.new(body)

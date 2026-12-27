@@ -24,7 +24,7 @@ function Avatar:animate(player, time, actors, world)
         self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
         self.pose, self.parts = Wardrobe.fit(look, self.ink)
         self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look))
-        self.motion.flex, self.motion.hair = Hair.flex(look), Hair.step
+        self.motion.flex = Hair.flex(look)
         self.interactions = Interactions.new(self.pose, look)
         self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
         self.look, self.code = look, code
@@ -40,6 +40,18 @@ function Avatar:animate(player, time, actors, world)
     if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
     if self.studio then require("games.linden.tattoos.pose")(self.pose, player.region) end
+end
+
+-- Move the visual load with the hands. Keep the centre close to the server's swept collision box.
+function Avatar:grip(body)
+    local motion, action = self.motion, self.interactions
+    local x, y, z = motion:grasp()
+    local t = action.elapsed or 0
+    local weight = action.id == 3 and (t-0.64)/0.17 or action.id == 4 and (0.82-t)/0.18 or 1
+    weight = math.max(0, math.min(1, weight))
+    local function limit(n, range) return math.max(-range, math.min(range, n)) * weight end
+    local rise = body.item.shape.seats and 0.07 or 0
+    return limit(x-body.x, .13), limit(y+rise-body.y, .19+rise), limit(z-body.z, .13)
 end
 
 function Avatar:draw(renderer, player, time, distance)

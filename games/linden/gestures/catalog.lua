@@ -1,10 +1,11 @@
--- Positions are shared action IDs. Keep this table independent of the client.
+-- Action IDs follow the order of the shared, renderer-independent animation definitions.
+local function labels(definitions)
+    local names = {}
+    for id, definition in ipairs(definitions) do names[id] = definition.label end
+    return names
+end
+
 return {
-    emote = {
-        "Winken", "Nicken", "Kopf schütteln",
-        "Daumen hoch", "Zeigen", "Schulterzucken",
-        "Verbeugen", "Salutieren", "Klatschen",
-        "Hände hoch", "Augen abschirmen", "Herz",
-    },
-    walk = {"Natürlich", "Lässig", "Zielstrebig", "Elegant", "Federnd", "Wuchtig"},
+    emote = labels(require("games.linden.character.animation.emotes")),
+    walk = labels(require("games.linden.character.animation.walks")),
 }

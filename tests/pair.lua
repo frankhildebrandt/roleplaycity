@@ -56,7 +56,10 @@ function Pair:walk(me, other, elapsed, received)
         if self.slot == 2 and received >= 35 and self.waved then self:stage("leaving") end
         if self.slot == 1 and other.x > 14 then self:stage("distant") end
     elseif state == "leaving" then
-        if me.x < 15.6 then x = 1 else self:stage("distant") end
+        -- Follow the clear strip between the café seating and the second parked car.
+        if math.abs(me.z - 4) > 0.1 then z = math.max(-1, math.min(1, (4 - me.z) * 2))
+        elseif me.x < 15.6 then x = 1
+        else self:stage("distant") end
     elseif state == "distant" then
         if self:silent(elapsed) and (self.slot == 1 or elapsed > 1.25) then
             self.distanceOK = true

@@ -54,7 +54,8 @@ function Expression.new()
     return setmetatable({speech = 0, yaw = 0, pitch = 0, eyeYaw = 0, eyePitch = 0}, Expression)
 end
 
-function Expression:apply(pose, player, time, dt, wave, actors, world)
+-- The current gesture sets the mood. While it moves the head, the eyes stay on their target.
+function Expression:apply(pose, player, time, dt, act, actors, world)
     if not self.refresh or time >= self.refresh or dt >= 0.25 or self.device ~= player.state.device then
         self.device = player.state.device
         self.goal, self.elevation = focus(player, actors, world)
@@ -69,17 +70,19 @@ function Expression:apply(pose, player, time, dt, wave, actors, world)
     self.pitch = self.pitch + (0.52 * elevation - self.pitch) * head
     self.eyeYaw = self.eyeYaw + (max(-0.36, min(0.36, gaze - self.yaw)) - self.eyeYaw) * eye
     self.eyePitch = self.eyePitch + (elevation - self.pitch - self.eyePitch) * eye
-    pose:rotate("eye_l", self.eyePitch, self.eyeYaw - 0.011, 0)
-    pose:rotate("eye_r", self.eyePitch, self.eyeYaw + 0.011, 0)
+    local down, aside = self.eyePitch - 0.6 * act.pitch, self.eyeYaw - 0.8 * act.yaw
+    pose:rotate("eye_l", down, aside - 0.011, 0)
+    pose:rotate("eye_r", down, aside + 0.011, 0)
 
     local level = min(1, max(0, (player.level or 0) - 0.004) * 9.5)
     local rate = level > self.speech and 32 or 14
     self.speech = self.speech + (level - self.speech) * (1 - exp(-rate * dt))
     local shut = blink(player.id, time)
     local jaw = self.speech * (0.82 + 0.18 * sin(beat * 22.7))
-    local smile = 0.14 + 0.04 * sin(beat * 0.93) + 0.73 * wave + 0.07 * self.speech
-    local brow = (0.10 + 0.42 * wave + self.speech * (0.38 + 0.17 * sin(beat * 5.3)))
-    return 0.085 + 0.915 * shut, jaw, smile * (1 - shut), brow * (1 - shut)
+    local smile = 0.14 + 0.04 * sin(beat * 0.93) + act.smile + 0.07 * self.speech
+    local brow = 0.10 + act.brow + self.speech * (0.38 + 0.17 * sin(beat * 5.3))
+    local lid = 0.085 + act.squint
+    return lid + (1 - lid) * shut, jaw, max(0, smile) * (1 - shut), max(0, brow) * (1 - shut)
 end
 
 return Expression

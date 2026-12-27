@@ -2,7 +2,6 @@ local Actors = require("engine.client.actors")
 local Camera = require("engine.client.camera")
 local Style = require("games.linden.client")
 local Game = require("games.linden")
-local Gait = require("games.linden.character.gait")
 local Look = require("games.linden.character.look")
 local Motion = require("games.linden.character.motion")
 local Stature = require("games.linden.character.stature")
@@ -11,45 +10,6 @@ local function profile(body, height)
     local draft = Look.neutral()
     draft.body, draft.height = body, height
     return Look.encode(draft)
-end
-
--- Measure the resulting skeleton in world coordinates, not just the requested IK targets.
-local function contacts(pose, speed, side)
-    local gait = Gait.new(pose)
-    local ankle, ball = "foot_" .. side, "ball_" .. side
-    local ax, _, az = pose:pivot(ankle)
-    local bx, _, bz = pose:pivot(ball)
-    local heel, toe, lift = nil, nil, 0
-    local knee = "calf_" .. side
-    local previousY, previousZ
-    local function planted(origin, x, y, z)
-        assert(math.abs(y) < 0.003, "Sole above or below ground during contact")
-        if not origin then return {x, z} end
-        assert(math.abs(x - origin[1]) < 0.003 and math.abs(z - origin[2]) < 0.003, "Foot slipped")
-        return origin
-    end
-    for frame = 0, 239 do
-        local phase = frame / 240
-        gait.phase = (phase + (side == "l" and 0 or 0.5)) % 1
-        local height = gait:apply(speed, 0, 0, 0)
-        local _, y, z = pose:point(knee, pose:pivot(knee))
-        y = y + height
-        if previousY then
-            assert((y - previousY)^2 + (z - previousZ)^2 < 0.025^2, "Knee snapped at full extension")
-        end
-        previousY, previousZ = y, z
-        local hx, hy, hz = pose:point(ankle, ax, 0, az + 0.052)
-        local tx, ty, tz = pose:point(ball, bx, 0, bz)
-        local sole = math.min(hy, ty) + height
-        assert(sole > -0.003, "Foot through ground")
-        lift = math.max(lift, sole)
-        if phase < gait.contact * 0.5 then
-            heel = planted(heel, hx, hy + height, hz - phase * gait.stride)
-        elseif phase <= gait.contact then
-            toe = planted(toe, tx, ty + height, tz - phase * gait.stride)
-        end
-    end
-    assert(heel and toe and lift > 0.05, "Incomplete stride")
 end
 
 local function character(pose, body)
@@ -72,24 +32,29 @@ local function character(pose, body)
     view(1)
     assert(motion.jaw == 0 and motion.blink < 0.2)
     assert(height("index_03_l") < height("hand_l"))
-    player.state.wave, player.level, player.yaw = 1, 0.14, 0.68
+    player.level, player.yaw = 0.14, 0.68
     view(1.04)
-    assert(motion.jaw > 0.4 and motion.smile > 0.65 and motion.brow > 0.3)
-    assert(height("index_03_l") > height("eye_l") and math.abs(motion.roll) > 0.025)
+    assert(motion.jaw > 0.4 and math.abs(motion.roll) > 0.025)
+    for frame = 1, 24 do
+        player.state.wave = 2 - frame / 60
+        view(1.04 + frame / 60)
+    end
+    assert(motion.smile > 0.65 and motion.brow > 0.3)
+    assert(height("index_03_l") > height("eye_l"))
     local function across(joint)
         return pose:point(joint, pose:pivot(joint))
     end
     assert(across("index_01_l") - across("pinky_01_l") > 0.045, "Palm turned away during the wave")
     local jaw = motion.jaw
     player.state.wave, player.level, player.state.sitting, player.z = 0, 0, true, 0.36
-    view(1.08)
+    view(1.48)
     assert(motion.jaw > 0 and motion.jaw < jaw, "Speech should decay smoothly")
     assert(motion.offset > -0.15 and motion.offset < 0, "Abrupt seat transition")
     assert(motion.z > 0 and motion.z < player.z and player.z == 0.36, "Seat transition changed actor coordinates")
     assert(camera.eye.y < motion.height and camera.eye.y > motion.height - 0.05)
     assert(math.abs(math.sin(camera.yaw)) < 0.1, "Camera jumped to seated heading")
     camera:look(0.17, 0, 0)
-    for frame = 1, 90 do view(1.08 + frame / 60) end
+    for frame = 1, 90 do view(1.48 + frame / 60) end
     assert(math.abs(camera.eye.y - Motion.eyeHeight(body, true)) < 0.001)
     assert(math.abs(math.sin(camera.yaw + player.yaw - 0.17)) < 0.001, "Seat turn lost mouse input")
     assert(motion.jaw < 0.001, "Mouth did not close")
@@ -173,9 +138,6 @@ end
 for i, name in ipairs({"male", "female"}) do
     local rig = Rig.new("assets/characters/" .. name .. ".glb")
     for height = 1, Look.limits.height do stature(rig:pose(), i, height) end
-    for _, side in ipairs({"l", "r"}) do
-        for _, speed in ipairs({1.35, 3.25, 4.5, 5.8}) do contacts(rig:pose(), speed, side) end
-    end
     character(rig:pose(), i)
     holding(rig:pose(), i)
 end
@@ -191,3 +153,5 @@ local traveled = actor.distance
 player.z = 22
 actors:update({player}, 1/60)
 assert(actor.distance == traveled, "Teleport added a stride")
+
+for _, part in ipairs({"gait", "course", "acts", "layers"}) do require("tests.animation_" .. part) end

@@ -103,7 +103,6 @@ function Pose:apply(player, time, motion, layer)
     self:advance(player, motion, time, bed)
     motion.lying, motion.eyeX, motion.eyeZ = self:blend(0, 1), nil, nil
     if self.phase == 0 and not bed then
-        if self.bed then motion.pose:rotate("pelvis", 0, 0, 0) end
         self.bed = nil
         return
     end

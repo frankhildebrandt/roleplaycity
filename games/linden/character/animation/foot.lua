@@ -1,0 +1,162 @@
+local Foot = {}
+Foot.__index = Foot
+local sin, cos, asin, atan, sqrt, pi = math.sin, math.cos, math.asin, math.atan2, math.sqrt, math.pi
+local min, max, abs = math.min, math.max, math.abs
+-- The sole rolls over three points: the heel, the ball and finally the tip of the toes.
+local heel, tip, crease = 0.052, 0.070, 0.72
+
+local function smooth(t)
+    t = min(1, max(0, t))
+    return t * t * (3 - 2 * t)
+end
+
+-- Positions are those of the flat sole below the ankle, relative to the root and on the ground below it.
+local function place()
+    return {x = 0, y = 0, z = 0, yaw = 0, tilt = 0}
+end
+
+function Foot.new(pose, side, sign)
+    local _, ankle, z = pose:pivot("foot_" .. side)
+    local _, ball, front = pose:pivot("ball_" .. side)
+    return setmetatable({
+        sign = sign, height = ankle, rest = z, ball = ball, front = z - front, planted = true, phase = 0,
+        length = sqrt(ankle^2 + (z - front + tip)^2), slant = atan(ankle, z - front + tip),
+        at = place(), from = place(), to = place(), release = 0, angle = 0, pitch = 0, swing = 0,
+        ankle = {x = 0, y = 0, z = 0, pitch = 0, yaw = 0, bend = 0, knee = 0, free = 0, droop = 0, low = 0},
+    }, Foot)
+end
+
+-- Keep a spot fixed in the world while the root moves and turns above it.
+local function carry(spot, shift)
+    local x, z = spot.x, spot.z
+    spot.x = x * shift.cos - z * shift.sin - shift.x
+    spot.z = x * shift.sin + z * shift.cos - shift.z
+    spot.y, spot.yaw = spot.y - shift.y, spot.yaw - shift.turn
+end
+
+-- Beyond a comfortable twist of the leg, the foot pivots on its ball.
+function Foot:carry(shift)
+    local at, from = self.at, self.from
+    carry(at, shift)
+    carry(from, shift)
+    local yaw = max(-0.9, min(0.9, at.yaw))
+    at.x, at.z = at.x + self.front * (sin(yaw) - sin(at.yaw)), at.z + self.front * (cos(yaw) - cos(at.yaw))
+    at.yaw, from.yaw = yaw, max(-0.9, min(0.9, from.yaw))
+end
+
+-- Predict the next footprint from the distance the root still covers before this foot lands.
+local function land(self, stride, remaining)
+    local now, to = stride.now, self.to
+    local ahead = (remaining + now.lead * now.contact) * stride.pace
+    to.x = self.sign * now.track * stride.scale + stride.x * ahead
+    to.z = self.rest - self.sign * stride.stagger + stride.z * ahead
+    to.yaw = -self.sign * now.splay
+    to.y, to.tilt = stride:ground(to.x, to.z, to.yaw, self)
+end
+
+local function copy(spot, other)
+    spot.x, spot.y, spot.z, spot.yaw, spot.tilt = other.x, other.y, other.z, other.yaw, other.tilt
+end
+
+-- Land on the heel and leave over the toes. A foot left far behind lifts its heel at any time.
+local function planted(now, t, behind)
+    local push = min(1, max(0, (t - now.rise) / (1 - now.rise)))
+    local pitch = now.heel * (1 - smooth(t / 0.13)) - now.toe * push^2.4
+    return behind > 0.22 and min(pitch, -min(now.toe, 0.8 * ((behind - 0.22) / 0.35)^2)) or pitch
+end
+
+-- Swing from the last footprint to the next one. A fast foot leaves and lands with some speed of its own. Between
+-- two heights it passes above their connecting line to clear the edge of a step.
+local function travel(self, now, s)
+    local from, to, at = self.from, self.to, self.at
+    local way = smooth(s) + (now.leave * (1 - s) - now.impact * s) * s * (1 - s)
+    at.x, at.z = from.x + (to.x - from.x) * way, from.z + (to.z - from.z) * way
+    at.yaw, at.tilt = from.yaw + (to.yaw - from.yaw) * way, from.tilt + (to.tilt - from.tilt) * way
+    at.y = from.y + (to.y - from.y) * way + min(0.08, 0.3 * abs(to.y - from.y)) * sin(pi * s)
+    self.pitch = self.angle * (1 - smooth(s / 0.50)) + now.heel * smooth((s - 0.35) / 0.55)
+end
+
+-- Tell whether a sudden change of course has left this foot further from the hips than any stride would.
+local function strained(self, stride)
+    local at, now = self.at, stride.now
+    local limit = (1 - now.lead) * now.contact * stride.length + 0.05
+    return at.x^2 + (at.z - self.rest)^2 > max(limit, 0.62 * stride.scale)^2
+end
+
+-- Advance through one cycle: leave the ground at the end of the contact and land as the phase wraps.
+function Foot:step(phase, stride)
+    local now, struck = stride.now, phase < self.phase
+    self.phase = phase
+    if struck then
+        land(self, stride, -phase)
+        copy(self.at, self.to)
+        self.planted = true
+    elseif self.planted and (phase >= now.contact or strained(self, stride)) then
+        copy(self.from, self.at)
+        self.planted, self.release, self.angle = false, phase, self.pitch
+    end
+    if self.planted then
+        self.swing, self.pitch = 0, planted(now, phase / now.contact, (self.at.z - self.rest) / stride.scale)
+    else
+        self.swing = (phase - self.release) / (1 - self.release)
+        land(self, stride, 1 - phase)
+        travel(self, now, self.swing)
+    end
+end
+
+-- Adopt the spot this phase would have at a steady pace, for a figure that has just appeared.
+function Foot:settle(phase, stride)
+    local now = stride.now
+    self.phase, self.planted = phase, phase < now.contact
+    land(self, stride, -phase)
+    copy(self.at, self.to)
+    if self.planted then
+        self.swing, self.pitch = 0, planted(now, phase / now.contact, 0)
+        return
+    end
+    copy(self.from, self.at)
+    self.release, self.angle = now.contact, planted(now, 1, 0)
+    self.swing = (phase - now.contact) / (1 - now.contact)
+    land(self, stride, 1 - phase)
+    travel(self, now, self.swing)
+end
+
+-- Roll the sole over the point it stands on and tilt the result with the ground. An airborne foot hangs freely,
+-- but only as far as its toes clear the ground by a finger's width. Rising ground behind the hips takes over a part
+-- of its lift.
+function Foot:roll(now, scale)
+    local at, ankle, angle, s = self.at, self.ankle, self.pitch, self.swing
+    local front = angle < 0 and -self.front or heel
+    local radius = self.height - (angle < 0 and self.ball or 0)
+    ankle.bend = min(crease, max(0, -angle)) * (1 - smooth(s / 0.30))
+    local over = max(0, -angle) - ankle.bend
+    local back = radius * sin(angle) + front * (1 - cos(angle)) - tip * (1 - cos(over)) - self.ball * sin(over)
+    local up = self.height + radius * (cos(angle) - 1) + front * sin(angle) + tip * sin(over) - self.ball * (1 - cos(over))
+    local ct, st = cos(at.tilt), sin(at.tilt)
+    back, up = back * ct + up * st, up * ct - back * st
+    local rise = s * (1 - now.crest) / (now.crest + s * (1 - 2 * now.crest))
+    local arc = sin(pi * rise)^now.arch * now.lift * scale
+    ankle.x, ankle.z = at.x + sin(at.yaw) * back, at.z + cos(at.yaw) * back
+    ankle.y = at.y + up + max(0.3 * arc, arc - max(0, at.y))
+    ankle.pitch, ankle.yaw, ankle.knee = angle + at.tilt, at.yaw, 0.5 * at.yaw
+    ankle.free = s > 0 and smooth(s / 0.16) * smooth((1 - s) / 0.30) or 0
+    ankle.droop = 0.07 + (now.droop - 0.07) * (1 - smooth(s / 0.62))
+    local clear = (ankle.y - at.y - 0.014) / self.length
+    ankle.low = self.slant - asin(min(1, clear)) - 2.5 * max(0, clear - 0.9) + at.tilt
+end
+
+-- Tell which moment of the cycle would put a planted foot where it stands.
+function Foot:moment(stride)
+    local at, now = self.at, stride.now
+    local side, back = at.x - self.sign * now.track * stride.scale, at.z - self.rest
+    return now.lead * now.contact - (side * stride.x + back * stride.z) / stride.length
+end
+
+-- Tell how far a planted foot has strayed from its resting place.
+function Foot:strayed(stride)
+    local at, now = self.at, stride.now
+    local x, z = at.x - self.sign * now.track * stride.scale, at.z - self.rest + self.sign * stride.stagger
+    return max(sqrt(x*x + z*z) / 0.07, abs(at.yaw + self.sign * now.splay) / 0.33)
+end
+
+return Foot
