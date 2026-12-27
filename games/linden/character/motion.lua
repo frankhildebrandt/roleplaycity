@@ -21,10 +21,10 @@ local function spring(value, speed, target, frequency, dt)
     return target + (x + motion) * decay, (speed - frequency * motion) * decay
 end
 
-function Motion.new(pose, body, height)
+function Motion.new(pose, body, height, collar)
     local scale = Stature.scale(body, height)
     return setmetatable({
-        pose = pose, body = body, gait = Gait.new(pose), face = Expression.new(),
+        pose = pose, body = body, collar = collar, gait = Gait.new(pose), face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
         standing = {}, sitting = {},
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
@@ -41,8 +41,15 @@ function Motion:hair(yaw, dt, phase)
     self.tip, self.tipSpeed = spring(self.tip, self.tipSpeed, self.roll, 14, dt)
     self.lift, self.liftSpeed = spring(self.lift, self.liftSpeed, bounce, 16, dt)
     self.hairYaw = yaw
-    self.pose:rotate("hair", self.lift, 0, self.roll)
-    self.pose:rotate("ends", self.lift * 0.38, 0, self.tip * 0.80)
+    local root, ends = self.lift, self.lift * 0.38
+    if self.collar then
+        -- Clear the collar as the head turns, then bend the ends back towards the waist.
+        local angle = self.collar + 0.06 * move
+        root = min(0, root) - angle - 1.2 * max(0, self.face.pitch) - 0.16 * math.abs(self.face.yaw)
+        ends = ends + angle * (self.body == 1 and 0.55 or 0.78)
+    end
+    self.pose:rotate("hair", root, 0, self.roll)
+    self.pose:rotate("ends", ends, 0, self.tip * 0.80)
 end
 
 -- Interpolate only the visible skeleton. The server and collision system retain the actual seat.

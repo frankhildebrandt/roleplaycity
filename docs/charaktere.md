@@ -53,7 +53,9 @@ Der [Hautshader](../shaders/skin.glsl) berechnet Poren und kleine Farbunterschie
 
 Sommersprossen liegen fest auf Nase und Wangen. Der [Bart](../shaders/beard.glsl) folgt dem animierten Kiefer. Haar- und Bartfarbe lassen sich koppeln oder getrennt einstellen. Bei vier Frisuren legt sich der Pony mit Brille zur Schläfe. Der Konverter richtet die Gläser für beide Grundkörper an den Augen aus.
 
-Der [Haarshader](../shaders/hair.glsl) richtet den Glanz an der jeweiligen Strähne aus. Zusätzliche feine Strähnen laufen zu den Spitzen schmal aus. Sie verblassen zwischen zwei und 6,5 Metern und entfallen ab sieben Metern ganz. Beim Drehen und Laufen folgen bewegliche Haarpartien dem Kopf zeitversetzt. Lange Haare können in einzelnen Posen durch Kleidung fallen. Es gibt keine Kollision zwischen einzelnen Strähnen und Stoff.
+Der [Haarshader](../shaders/hair.glsl) richtet den Glanz an der jeweiligen Strähne aus. Zusätzliche feine Strähnen laufen zu den Spitzen schmal aus. Sie verblassen zwischen zwei und 6,5 Metern und entfallen ab sieben Metern ganz. Beim Drehen und Laufen folgen bewegliche Haarpartien dem Kopf zeitversetzt.
+
+Für offenes langes Haar legt [Wardrobe.collar](../games/linden/character/wardrobe.lua) den Fallwinkel je Outfit und Statur fest. Die beiden Haargelenke reagieren auf Lauftempo und Blickrichtung. Bei neuen Jacken den Winkel in `collarAngles` ergänzen und mit `check3d` die Rückansichten in `build/haarfall.png` prüfen. Bei einzelnen Posen können sich Stoff und Haarspitzen noch überschneiden. Kollisionen einzelner Strähnen werden nicht simuliert.
 
 ### Animation in Lua
 

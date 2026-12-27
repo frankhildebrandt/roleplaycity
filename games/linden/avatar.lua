@@ -13,7 +13,8 @@ function Avatar:animate(player, time, actors, world)
     if self.code ~= code then
         local look = Look.decode(code)
         self.pose, self.parts = Wardrobe.fit(look)
-        self.motion, self.code = Motion.new(self.pose, look.body, look.height), code
+        self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look))
+        self.code = code
     end
     self.motion:apply(player, time, actors, world)
     self.motion.ground = world and world:height(self.motion.x, self.motion.z) or 0

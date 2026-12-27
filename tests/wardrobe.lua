@@ -27,6 +27,15 @@ return function(renderer)
         p.yaw = (i % 3 - 1) * 0.65
         return Studio.portrait(p, look, 3)
     end)
+    -- Check the back of each outfit at rest and in motion on both rigs.
+    Studio.sheet(renderer, "haarfall", 7, 4, function(p, i)
+        local look = Look.neutral()
+        look.body, look.outfit = i <= 14 and 1 or 2, (i - 1) % 7 + 1
+        local moving = (i - 1) % 14 >= 7
+        look.hair, look.color, look.build, look.dye = 8, 2, moving and 9 or 5, 3
+        p.yaw, p.speed, p.state.look = math.pi, moving and 3.25 or 0, Look.encode(look)
+        return 7.6, look.body == 1 and 1.405 or 1.305, 1.5
+    end)
     Studio.sheet(renderer, "profile", 4, 3, function(p, i)
         p.state.look = Templates.codes[i + 1]
         p.yaw = (i % 3 - 1) * 0.4

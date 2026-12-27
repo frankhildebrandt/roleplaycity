@@ -12,6 +12,7 @@ local hairstyles = {"short02", "short01", "short04", "afro01", "bob02", "ponytai
 local hairLightness = {61, 29, 36, 8, 148, 61, 48, 42, 0, 68, 51}
 local clothes = {"male_casualsuit01", "male_casualsuit05", "male_elegantsuit01",
                  "male_casualsuit06", "male_casualsuit02", "male_casualsuit03", "male_worksuit01"}
+local collarAngles = {0.36, 0.51, 0.24, 0.12, 0.12, 0.15, 0.16}
 local iris = {"brown", "green", "blue", "grey", "bluegreen", "brownlight", "deepblue", "ice"}
 local brows = {"brows", "arched", "fine", "heavy", "natural"}
 local glasses = {"frame", "reader", "round"}
@@ -22,6 +23,13 @@ Wardrobe.hair = {0x251e1c, 0x513425, 0x825132, 0xb3794f, 0xd2ab76, 0x956456, 0xb
                  0x812d27, 0x493854}
 Wardrobe.dye = {0xffffff, 0x78a4aa, 0xc36d5f, 0xdfb66f, 0x7680b3, 0x504f59, 0x91ab71, 0xbc809e}
 Wardrobe.pants = {0xffffff, 0x32405a, 0x675654, 0xa39a80, 0x566149, 0x48515e, 0x845060, 0x292934}
+
+-- Rest angle in radians for the long cut over each jacket and shoulder width.
+function Wardrobe.collar(look)
+    if hairstyles[look.hair] == "long01" then
+        return collarAngles[look.outfit] + 0.025 * math.max(0, look.build - 5)
+    end
+end
 
 local function morphs(look)
     local targets = {["profile" .. look.profile] = 1, age = (look.age - 1) / 2}
