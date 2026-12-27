@@ -1,3 +1,4 @@
+local rooms = require("games.linden.placements.autohaus.raeume")
 local floor, paving = 0.012, 0.009
 
 local function planter(site, x, z, lift)
@@ -52,8 +53,8 @@ local function showroom(site)
     site:place("autohaus_fahrzeugpodest", {x = -6.66, z = -4.68, yaw = 34, lift = floor})
     site:place("autohaus_kuestenwagen", {x = -6.66, z = -4.68, yaw = 34, lift = floor + 0.184})
     site:place("autohaus_preisaufsteller", {x = -3.51, z = -2.8, yaw = 45, lift = floor})
-    site:place("autohaus_felgendisplay", {x = -8.52, z = -15.25, lift = floor})
-    site:place("autohaus_lackwand", {x = -5.76, z = -15.25, lift = floor})
+    site:place("autohaus_felgendisplay", {x = -9.83, z = -15.25, lift = floor})
+    site:place("autohaus_lackwand", {x = -7.16, z = -15.25, lift = floor})
     planter(site, -10.73, -13.91, floor)
     planter(site, -10.89, -6.7, floor)
     planter(site, 10.83, -1.17, floor)
@@ -66,20 +67,23 @@ local function handover(site)
     site:place("autohaus_kuestenwagen", {x = 7.24, z = -11.5, yaw = 90, lift = floor + 0.009})
     site:place("autohaus_schleife", {x = 6.77, z = -11.5, yaw = 44, lift = floor + 0.009 + 1.495})
     site:place("autohaus_uebergabeschild", {x = 12.06, z = -11.5, yaw = 90, lift = 3.444})
-    site:place("autohaus_uebergabeschild", {x = 7.26, z = -15.819, lift = 2.21})
+    site:place("autohaus_uebergabeschild", {x = 8.19, z = -15.819, lift = 2.21})
     planter(site, 10.63, -8, floor)
 end
 
 -- The origin is the centre of the entrance. Leave terrain height and yaw to the object group.
 return function(objects, origin)
-    local chair = objects.library.autohaus_sessel or objects:define("autohaus_sessel", {})
-    chair.seats = chair.seats or {{z = 0.0725}}
+    for id, offset in pairs({autohaus_sessel = 0.0725, polizei_drehstuhl = 0.0725, polizei_wc = 0.116}) do
+        local shape = objects.library[id] or objects:define(id, {})
+        shape.seats = shape.seats or {{z = offset}}
+    end
     local site = objects:group(origin)
     site:place("autohaus_halle", {})
     forecourt(site)
     showroom(site)
     reception(site)
     handover(site)
+    rooms(site, floor, planter)
     for _, z in ipairs({-4, -12}) do
         site:row("autohaus_ringlicht", {x = -6.65, z = z, lift = 3.24, dx = 6.65, count = 3})
     end

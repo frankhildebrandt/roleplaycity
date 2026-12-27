@@ -5,7 +5,7 @@ local objects = require("games.linden.placements.base")()
 -- Keep this local example independent of the workshop file and the regular island.
 local site = require("games.linden.placements.autohaus")(objects, {x = lot.x, z = lot.z - 13})
 for i, point in ipairs({{-19, 3}, {-17, -3}, {-20, -8}, {-16, -16}, {-13, -22},
-                       {-5, -24}, {4, -22}, {12, -24}, {18, -21}, {24, -18}, {24, -3}}) do
+                       {-5, -26}, {4, -26}, {12, -24}, {18, -21}, {24, -18}, {24, -3}}) do
     site:place("kiefer", {x = point[1], z = point[2], yaw = 69 * i, scale = 0.83 + 0.12 * (i % 5)})
 end
 

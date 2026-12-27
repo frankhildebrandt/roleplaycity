@@ -72,6 +72,26 @@ def entrance(m):
                 m.disc("white", (s*x, -1.172, 2.921), .088, .023, sides=12)
 
 
+def rear(m):
+    """Two clear openings 1.36 m wide receive the sliding leaves at X = ±4.8."""
+    for name, x, w in (("links", -8.76, 6.56), ("mitte", 0, 8.24), ("rechts", 8.76, 6.56)):
+        m.box("cream", (x, 16, 2.185), (w, .321, 4.37))
+        m.solid("nord_"+name, (x, 16, 2.185), (w, .321, 4.37))
+        if m.lod < 2:
+            m.box("petrol", (x, 15.78, .491), (w, .135, .965))
+            m.box("ash", (x, 15.765, .979), (w, .205, .082))
+    for s in (-1, 1):
+        x = s*4.8
+        m.box("cream", (x, 16, 3.405), (1.36, .321, 1.93))
+        m.solid(f"durchgang_{s}", (x, 16, 3.405), (1.36, .321, 1.93))
+        if m.lod < 2:
+            m.panel("klinker", (s*9.42, 16.185, 2.162), 5.25, 4.303, turn=(0, 0, 180), repeat=(3.5, 3))
+            m.box("cream", (s*8, 16.197, 2.136), (.25, .093, 4.272))
+    if m.lod < 2:
+        m.panel("holz", (0, 15.817, 2.14), 7.98, 4.28, repeat=(9, 2))
+        m.panel("klinker", (0, 16.185, 3.892), 13.6, .84, turn=(0, 0, 180), repeat=(9, .58))
+
+
 def walls(m):
     for s, label in ((-1, "west"), (1, "ost")):
         pier(m, s*1.9725, 0, "tuer_"+label, .595)
@@ -84,26 +104,19 @@ def walls(m):
     pier(m, 11.835, 14.11, "tor_nord")
     m.box("petrol", (11.835, 11.5, 3.865), (.444, 5.2, .953))
     m.solid("torsturz", (11.835, 11.5, 3.865), (.444, 5.2, .953))
-    m.box("cream", (0, 16, 2.185), (24.08, .321, 4.37))
-    m.solid("nord", (0, 16, 2.185), (24.08, .321, 4.37))
     for s, y, length, name in ((-1, 14, 4, "lagerwand"), (1, 15, 2, "torwand")):
         m.box("cream", (s*11.835, y, 2.169), (.334, length, 4.338))
         m.solid(name, (s*11.835, y, 2.169), (.334, length, 4.338))
     if m.lod < 2:
         m.images.update(klinker=brick(), holz=cladding())
-        m.panel("klinker", (0, 16.185, 2.162), 24.05, 4.303, turn=(0, 0, 180), repeat=(16, 3))
-        m.panel("holz", (0, 15.817, 2.14), 7.98, 4.28, repeat=(9, 2))
         for s, length in ((-1, 4), (1, 2)):
             m.panel("klinker", (s*12.029, 16.11-length/2, 2.147), length+.12, 4.27,
                     turn=(0, 0, 90*s), repeat=(length/1.5, 3))
             m.box("cream", (s*11.953, 16.06, 2.136), (.232, .361, 4.272))
-        m.box("petrol", (0, 15.78, .491), (23.48, .135, .965))
-        m.box("ash", (0, 15.765, .979), (23.51, .205, .082))
-        for x in (-8, -4, 0, 4, 8):
-            m.box("cream", (x, 16.197, 2.136), (.25, .093, 4.272))
         for y in (8.98, 14.031):
             m.box("gold", (12.073, y, 1.954), (.065, .13, 2.84))
             m.box("gold", (11.59, y, 1.954), (.065, .13, 2.84))
+    rear(m)
 
 
 def halle(m):
