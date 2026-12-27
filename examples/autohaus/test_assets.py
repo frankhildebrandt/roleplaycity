@@ -14,7 +14,7 @@ from objects.import_asset import convert
 
 MODELS = ROOT / "assets/objects"
 SOLIDS = {
-    "halle", "stele", "kuebel", "kuestenwagen", "fahrzeugpodest",
+    "halle", "anbau", "schiebetuer", "stele", "kuebel", "kuestenwagen", "fahrzeugpodest",
     "felgendisplay", "lackwand", "sessel", "beratungstisch", "verkaufstheke",
 }
 
@@ -30,7 +30,7 @@ class Package(unittest.TestCase):
                 near, medium, far = [level["triangles"] for level in asset.levels]
                 self.assertTrue(8000 >= near > medium > far > 0)
                 self.assertTrue(all(level["batches"] <= 4 for level in asset.levels))
-                if recipe.__name__ not in ("halle", "pflaster"):
+                if recipe.__name__ not in ("halle", "anbau", "pflaster"):
                     self.assertAlmostEqual(asset.bounds["y"] - asset.bounds["h"]/2, 0, delta=.01)
 
     def test_models(self):

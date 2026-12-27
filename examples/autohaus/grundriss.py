@@ -18,12 +18,14 @@ end
 """
 
 
-def cutaway(mesh):
-    """Keep the back wall and low window sills. This affects only the in-memory render."""
+def cutaway(mesh, annex):
+    """Keep the back walls, lintels and low window sills in the in-memory render."""
     bm = bmesh.new()
     bm.from_mesh(mesh)
 
     def hidden(x, y, z):
+        if annex:
+            return abs(x) > 7
         rear = y >= 15.55 or (x < -11.5 and y >= 11.68) or (x > 11.5 and y >= 13.8)
         return z > 4.38 or (z > .61 and not rear)
 
@@ -39,8 +41,8 @@ def load(name):
     mesh = next(obj.data for obj in objects if obj.name.startswith("LOD0"))
     for obj in objects:
         bpy.data.objects.remove(obj, do_unlink=True)
-    if name == "autohaus_halle":
-        cutaway(mesh)
+    if name in ("autohaus_halle", "autohaus_anbau"):
+        cutaway(mesh, name == "autohaus_anbau")
     return mesh
 
 
@@ -50,7 +52,7 @@ def showroom(scene):
     for line in output.splitlines():
         name, *values = line.split()
         x, y, z, yaw, scale = map(float, values)
-        if y >= 3 or name in ("autohaus_pflaster", "autohaus_stele"):
+        if y >= 3 or name in ("autohaus_pflaster", "autohaus_stele", "autohaus_ringlicht"):
             continue
         if name not in meshes:
             meshes[name] = load(name)
@@ -76,11 +78,11 @@ def render():
     sun.rotation_euler = Vector((7, 9, -15)).to_track_quat("-Z", "Y").to_euler()
     sun.data.energy = 2.85
     sun.data.angle = .18
-    bpy.ops.object.camera_add(location=(8, -43, 49))
+    bpy.ops.object.camera_add(location=(6, -29, 82))
     camera = scene.camera = bpy.context.object
-    camera.rotation_euler = (Vector((.12, 8.83, .78)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.rotation_euler = (Vector((.12, 10.11, .78)) - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera.data.type = "ORTHO"
-    camera.data.ortho_scale = 29.6
+    camera.data.ortho_scale = 36.3
     scene.render.engine = "CYCLES"
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.view_settings.exposure = -.25

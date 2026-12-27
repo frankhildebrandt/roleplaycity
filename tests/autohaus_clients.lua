@@ -25,32 +25,73 @@ end
 await(function() return a.count == 2 and b.count == 2 end)
 client:render(clock.now(), arg[2] .. "/spielstart.png")
 local x, z = Game.site.x, Game.site.z
-local function walk(dx, dz, arrived)
+local function towards(peer, u, v)
+    local p = peer.players[peer.id]
+    local dx, dz = x + u - p.x, z + v - p.z
+    local distance = math.sqrt(dx*dx + dz*dz)
+    if distance < 0.06 then
+        peer:move(0, 0, false)
+        return p.speed == 0
+    end
+    local scale = math.max(0.75, distance)
+    peer:move(dx / scale, dz / scale, true)
+    return false
+end
+
+local function walk(ax, az, bx, bz)
     await(function()
-        for _, peer in ipairs({a, b}) do
-            if arrived(peer.players[peer.id]) then peer:move(0, 0, false)
-            else peer:move(dx, dz, true) end
-        end
-        return arrived(a.players[a.id]) and arrived(b.players[b.id])
+        local left, right = towards(a, ax, az), towards(b, bx, bz)
+        return left and right
     end)
 end
 
-walk(0, -1, function(p) return p.z < z - 2.98 end)
-walk(1, 0, function(p) return p.x > x + (p.id == a.id and 5.51 or 7.51) end)
-client:action("use")
-b:action("use")
-await(function()
-    return a.players[a.id].state.sitting and b.players[b.id].state.sitting
-       and a.players[b.id].state.sitting and b.players[a.id].state.sitting
-end)
+local function useBoth(matches)
+    local sim = server.sim
+    await(function()
+        return sim.tick >= math.max(sim.players[a.id].nextAction or 0, sim.players[b.id].nextAction or 0)
+    end)
+    client:action("use")
+    b:action("use")
+    await(function() return matches(a) and matches(b) end)
+end
+
+local function sit(seated)
+    useBoth(function(peer)
+        return peer.players[a.id].state.sitting == seated and peer.players[b.id].state.sitting == seated
+    end)
+end
+
+local function doors(open)
+    local sim = server.sim
+    local office = assert(sim.world:nearDoor(sim.players[a.id], Game.reach))
+    local wc = assert(sim.world:nearDoor(sim.players[b.id], Game.reach))
+    assert(office.id ~= wc.id and office.object.shape == wc.object.shape)
+    useBoth(function(peer)
+        return (peer.open[office.id] or false) == open and (peer.open[wc.id] or false) == open
+    end)
+end
+
+walk(-0.54, -3.1, 0.54, -3.1)
+walk(5.65, -3.1, 7.65, -3.1)
+sit(true)
 assert(a.players[a.id].x < x + 6 and a.players[b.id].x > x + 7)
 client:render(clock.now(), arg[2] .. "/sitzprobe.png")
-await(function()
-    return server.sim.tick >= math.max(server.sim.players[a.id].nextAction, server.sim.players[b.id].nextAction)
-end)
-client:action("use")
-b:action("use")
-await(function() return not a.players[b.id].state.sitting and not b.players[a.id].state.sitting end)
+sit(false)
+walk(-0.54, -3.1, 0.54, -3.1)
+walk(-0.54, -9.83, 0.54, -9.83)
+walk(-4.8, -9.83, 3, -9.83)
+walk(-4.8, -13.27, 3, -13.27)
+walk(-4.8, -15.2, 4.8, -13.27)
+walk(-4.8, -15.2, 4.8, -15.2)
+doors(true)
+walk(-4.8, -16.8, 4.8, -16.8)
+doors(false)
+walk(-4.18, -18.64, 4.8, -19.18)
+walk(-4.18, -18.64, 5.79, -19.18)
+sit(true)
+assert(math.abs(a.players[b.id].z - (z - 20.044)) < 0.002)
+assert(math.abs(b.players[a.id].x - (x - 3.1675)) < 0.002)
+sit(false)
 client:close()
 b:close("OK")
-print("PASS Autohaus · 2 Clients · Eingang, Sitzplätze und Aufstehen über Loopback")
+print("PASS Autohaus · 2 Clients · Beratung, Schiebetüren, Büro und WC über Loopback")

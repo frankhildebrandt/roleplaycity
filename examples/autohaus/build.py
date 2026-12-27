@@ -9,12 +9,15 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from objects.import_asset import import_asset
 
+from anbau import anbau
 from ausstellung import fahrzeugpodest, felgendisplay, preisaufsteller, prospekt, prospektstaender
 from beratung import beratungstisch, sessel, teppich
 from export import assemble
 from halle import halle
+from inventar import treteimer, uebergabeplan
 from muster import lackfaecher, lackwand
 from schilder import fassadenschild, hafenuhr, uebergabeschild, wandbild
+from tueren import bueroschild, schiebetuer, wcschild
 from uebergabe import ringlicht, schleife, uebergabefeld
 from verkauf import schluessel, terminal, verkaufstheke
 from vorplatz import kuebel, pflaster, stele, strandhafer
@@ -24,7 +27,8 @@ RECIPES = (
     halle, fassadenschild, hafenuhr, wandbild, ringlicht, stele, pflaster, kuebel, strandhafer,
     kuestenwagen, fahrzeugpodest, preisaufsteller, uebergabefeld, schleife, uebergabeschild,
     felgendisplay, lackwand, lackfaecher, prospektstaender, prospekt, sessel, beratungstisch,
-    teppich, verkaufstheke, terminal, schluessel,
+    teppich, verkaufstheke, terminal, schluessel, anbau, schiebetuer, bueroschild, wcschild,
+    uebergabeplan, treteimer,
 )
 ASSETS = {"autohaus_" + recipe.__name__: recipe for recipe in RECIPES}
 

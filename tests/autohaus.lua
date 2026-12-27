@@ -6,6 +6,7 @@ local Game = require("games.linden")
 local Demo = require("games.autohaus")
 local Placement = require("games.linden.workshop.placement")
 local assemble = require("games.linden.placements.autohaus")
+local rooms = require("tests.autohaus_raeume")
 
 local function close(a, b)
     return math.abs(a - b) < 0.0001
@@ -49,15 +50,17 @@ local function visit(world, site)
     assert(world:trace(point(14, -11.5, 3.17), point(10, -11.5, 3.17)) == 1)
     assert(world:trace(point(14, -11.5, 3.7), point(10, -11.5, 3.7)) < 1)
 
-    local function sit(x, z, angle, path)
+    local function sit(x, z, angle, path, offset)
         local p = walk(path)
         local a, b = Game.spawn(1, "Mira"), Game.spawn(2, "Frank")
         a.x, a.z, b.x, b.z = p.x, p.z, p.x, p.z
         local players, yaw = {a, b}, math.rad(angle)
-        local target = point(x + 0.0725 * math.sin(yaw), z + 0.0725 * math.cos(yaw))
+        offset = offset or 0.0725
+        local target = point(x + offset * math.sin(yaw), z + offset * math.cos(yaw))
         assert(Game.interaction(world, a, players) == "sit")
         assert(Game.action(world, a, players, "use") and a.state.sitting)
         assert(close(a.x, target.x) and close(a.z, target.z))
+        if world.objects == Game.layout.objects then assert(Game.location(world, a) == "Autohaus") end
         assert(close(math.cos(a.yaw - site.yaw - yaw), -1), "Facing away from table")
         assert(not Game.action(world, b, players, "use"), "Seat claimed twice")
         Game.step(world, a, {x = 1, z = 0}, 1)
@@ -75,6 +78,7 @@ local function visit(world, site)
         sit(x, z - 1, 0, {{0, 4}, {0, z + 1}, {aisle, z + 1}, {aisle, z - 2}, {x, z - 2}})
     end
     sit(-0.91, -13, 0, {{0, 4}, {0, -9.8}, {-2.8, -9.8}, {-2.8, -14}, {-0.91, -14}})
+    rooms(world, point, walk, sit)
 end
 
 local function sandbox(objects)
@@ -87,15 +91,21 @@ local function sandbox(objects)
     })
 end
 
-local demo = World.new(Demo.layout)
-visit(demo, Demo.site)
-for _, item in ipairs(Demo.layout.objects.all) do
-    if item.shape.id:match("^autohaus_") then
-        assert(close(demo:height(item.x, item.z), demo:height(Demo.site.x, Demo.site.z)), "Uneven site")
-        local reason = Placement.check(demo, item, item)
-        assert(not reason, item.shape.id .. " " .. tostring(reason))
+local function checkSite(world, site)
+    visit(world, site)
+    for _, item in ipairs(world.objects.all) do
+        if math.abs(item.x - site.x) <= 21 and math.abs(item.z - site.z) <= 22 then
+            assert(close(world:height(item.x, item.z), world:height(site.x, site.z)), "Uneven site")
+            local reason = Placement.check(world, item, item)
+            assert(not reason, item.shape.id .. " " .. tostring(reason))
+        end
     end
 end
+
+local island = World.new(Game.layout)
+checkSite(island, island.objects:group(require("games.linden.island.atlas").targets.autohaus.origin))
+local demo = World.new(Demo.layout)
+checkSite(demo, Demo.site)
 for id = 1, 2 do
     local p = Demo.spawn(id, "Test")
     demo:move(p, 0, -18, Game.radius)
@@ -115,11 +125,15 @@ for yaw = 0, 359 do
         assert(#objects.all == 2 * count)
         for i = 1, count do
             local shape = objects.all[i].shape
-            assert(shape == objects.all[i + count].shape and shape.id:match("^autohaus_"))
+            assert(shape == objects.all[i + count].shape and shape == objects.library[shape.id])
             assert(#shape.levels == 3 and not shape.blocks)
         end
-        visit(sandbox(objects), second)
+        assert(#objects.slidingDoors == 4)
+        local world = sandbox(objects)
+        world.open[objects.slidingDoors[1].id] = true
+        visit(world, second)
+        assert(world.open[objects.slidingDoors[1].id], "One copy closed the other's door")
     end
     visit(sandbox(objects), first)
 end
-print("PASS Autohaus · Demo, 360 Drehwinkel, Doppelplatzierung und alle sieben Sitze")
+print("PASS Autohaus · Osttor, Demo, 360 Drehwinkel, zwei Kopien, beide Schiebetüren und zehn Sitze")
