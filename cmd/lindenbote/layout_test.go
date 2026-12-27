@@ -6,8 +6,8 @@ import (
 )
 
 func TestCommunityPermissions(t *testing.T) {
-	b := bot{guild: "1", roles: map[string]string{leadership: "2", dev: "3", moderation: "4"}}
-	members := map[string]string{"serverleitung": "2", "entwicklung": "23", "ideen-intern": "23", "moderation": "24", "sicherheitsmeldungen": "24", "Teambesprechung": "234"}
+	b := bot{guild: "1", roles: map[string]string{leadership: "2", dev: "3", moderation: "4", staff: "5", support: "6"}}
+	members := map[string]string{"serverleitung": "2", "entwicklung": "23", "ideen-intern": "23", "moderation": "24", "sicherheitsmeldungen": "24", "Teambesprechung": "25634", "team": "25634", "support-intern": "264"}
 	for _, r := range layout(&d.Guild{}) {
 		rules := b.permissions(r)
 		if r.parent == team {

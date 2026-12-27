@@ -24,7 +24,7 @@ type bot struct {
 
 func main() {
 	if len(os.Args) != 2 {
-		log.Fatal("Aufruf: lindenbote setup | posts | changelog | serve")
+		log.Fatal("Aufruf: lindenbote setup | support | posts | changelog | serve")
 	}
 	if err := run(os.Args[1]); err != nil {
 		var api *d.RESTError
@@ -76,8 +76,8 @@ func run(action string) error {
 	if g.ID != guild || g.RulesChannelID == "" || g.PublicUpdatesChannelID == "" {
 		return errors.New("Ziel ist kein eingerichteter Community-Server")
 	}
-	if action == "setup" {
-		return b.setup(g)
+	if action == "setup" || action == "support" {
+		return b.setup(g, action == "support")
 	}
 	channels, err := s.GuildChannels(guild)
 	if err != nil {

@@ -86,3 +86,19 @@ Die Paketprüfung `RoleplayCity --check` öffnet weder ein Fenster noch den Brow
 build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"
 ./build/roleplaycity check --port 27244
 ```
+
+## Team und Support auf Discord
+
+`lindenbote support` verwendet dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Der Befehl aktualisiert gezielt die Kategorie Support, den gemeinsamen Teambereich und die darin enthaltenen Supportkanäle. Die Hilfe und die Fehlerberichte behalten ihre Kanal-IDs. Der Bot vergibt keine Rollen an Mitglieder. Die [Rollenzuordnung](../cmd/lindenbote/layout.go) ist unabhängig von den Fraktionen im Spiel.
+
+| Rolle | Zuständigkeit |
+| --- | --- |
+| Team | Interner Teamchat und Teambesprechung |
+| Support | Teamräume, interner Supportchat, Bearbeiten von Themen im Supportforum und bei den Fehlerberichten, Sprachsupport |
+| Moderation | Zusätzlich eigener Moderationsbereich und Sicherheitsmeldungen |
+| Entwicklung | Entwicklungs- und Ideenbereich, Fehlerberichte und Teamräume |
+| Serverleitung | Alle internen Bereiche und Sprachsupport |
+
+Im öffentlichen Supportforum wählt der Verfasser eines von sieben Themen. Das zuständige Team kann Beiträge mit **In Betreuung**, **Rückfrage** oder **Gelöst** kennzeichnen. Vertrauliches gehört ins Gespräch. Der öffentliche Warteraum ist für Hilfesuchende stumm. Support, Moderation und Serverleitung ziehen die wartende Person in einen freien Raum **Support 1** bis **Support 3**. Andere Mitglieder können die Räume sehen, aber selbst nicht beitreten. Textchat, Soundboard und Kamera sind dort deaktiviert. Die Rollen erhalten keine globalen Verwaltungsrechte.
+
+Nach dem Einrichten mit einer normalen Mitgliedschaft und einem Supportkonto den Wechsel aus dem Warteraum prüfen. Ein Administrator umgeht die Kanalbeschränkungen. Für neue Teammitglieder die benötigte Rolle in Discord einzeln vergeben.

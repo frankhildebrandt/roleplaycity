@@ -6,6 +6,10 @@ const (
 	leadership = "Serverleitung"
 	dev        = "Entwicklung"
 	moderation = "Moderation"
+	staff      = "Team"
+	support    = "Support"
+	waiting    = "Warteraum"
+	questions  = "supportforum"
 	info       = "Erste Schritte"
 	plaza      = "Inselgemeinschaft"
 	lounge     = "Am Lindenkai"
@@ -29,6 +33,7 @@ func layout(g *d.Guild) []room {
 		{info, "", "", category, ""},
 		{plaza, "", "Textkanäle", category, ""},
 		{lounge, "", "Sprachkanäle", category, ""},
+		{support, "", "", category, ""},
 		{team, "", "", category, ""},
 
 		{"willkommen", info, "", chat, "Neu auf Lindenholm? Hier beginnt dein Weg auf die Insel."},
@@ -39,13 +44,20 @@ func layout(g *d.Guild) []room {
 		{"allgemein", plaza, g.SystemChannelID, chat, "Hier ist Platz für Gespräche außerhalb deiner Rolle. Was beschäftigt euch auf Lindenholm?"},
 		{"mitspielersuche", plaza, "", chat, "Wer sucht wen? Schreib kurz deine Idee für eine Szene, den Treffpunkt und eine passende Uhrzeit."},
 		{"ideen", plaza, "", forum, "Eine Idee pro Beitrag. Wähle ein Thema und gib deiner Idee einen konkreten Titel.\n\n**Welche Szene würdest du gerne spielen?**\n**Was fehlt dir dafür auf Lindenholm?**\n**Wer könnte mitmachen?**\n\nSchau zuerst nach ähnlichen Ideen. Ergänze sie dort und gib deinen Favoriten ein 👍. Das Team setzt die Status-Tags. Eine Diskussion ist noch keine Zusage."},
-		{"hilfe", plaza, "", chat, "Hilfe bei Installation, Anmeldung und ersten Schritten. Bitte keine persönlichen Daten oder Zugangscodes posten."},
-		{"fehlerberichte", plaza, "", forum, "Ein Fehler pro Beitrag. Nenne Betriebssystem, Version, Ort auf der Insel und Schritte zum Nachstellen. Was hast du erwartet, was ist passiert? Persönliche Daten und Anmeldedaten bitte aus Bildern und Protokollen entfernen."},
+		{"hilfe", support, "", chat, "Kurze Frage? Frag hier. Für ausführliche Hilfe nutze das Supportforum. Für ein Gespräch tritt dem Warteraum bei. Das Team holt dich in einen freien Raum. Bitte keine Kontodaten oder Codes posten."},
+		{questions, support, "", forum, "Wobei brauchst du Hilfe? Wähle ein Thema, beschreibe dein Ziel und was du bereits versucht hast. Ein Anliegen pro Beitrag. Bei technischen Fragen helfen Betriebssystem, Spielversion und der genaue Wortlaut der Meldung.\n\nDieses Forum ist öffentlich. Entferne persönliche Daten und Zugangscodes auch aus Bildern. Für vertrauliche Anliegen nutze den Sprachwarteraum. Reproduzierbare Spielfehler gehören in die Fehlerberichte."},
+		{"fehlerberichte", support, "", forum, "Ein Fehler pro Beitrag. Nenne Betriebssystem, Version, Ort auf der Insel und Schritte zum Nachstellen. Was hast du erwartet, was ist passiert? Persönliche Daten und Anmeldedaten bitte aus Bildern und Protokollen entfernen."},
 
 		{"Hafenrunde", lounge, "Allgemein", voice, ""},
 		{"Café Linde", lounge, "", voice, ""},
 		{"Technikhilfe", lounge, "", voice, ""},
+		{waiting, support, "", voice, ""},
+		{"Support 1", support, "", voice, ""},
+		{"Support 2", support, "", voice, ""},
+		{"Support 3", support, "", voice, ""},
 
+		{"team", team, "", chat, "Übergaben und Termine für das ganze Team. Vertrauliche Anliegen gehören ins zuständige Fachteam."},
+		{"support-intern", team, "", chat, "Wer übernimmt den Warteraum? Offene Anfragen mit dem Forum verlinken, keine Zugangsdaten oder privaten Mitschriften ablegen."},
 		{"serverleitung", team, "", chat, "Vertrauliche Themen und Entscheidungen der Serverleitung."},
 		{"entwicklung", team, "", chat, "Builds, Lua-Systeme, Blender-Assets und gemeinsame Tests."},
 		{"ideen-intern", team, "", chat, "Vorschläge aus dem öffentlichen Forum abwägen. Originalbeitrag verlinken, Aufwand und Entscheidung festhalten und den Status dort nachtragen."},
@@ -72,14 +84,29 @@ func (b *bot) permissions(r room) []*d.PermissionOverwrite {
 		all.Deny = view
 		allow(leadership, read|write)
 		switch r.name {
+		case "support-intern":
+			allow(support, read|write)
+			allow(moderation, read|write)
 		case "serverleitung":
 		case "entwicklung", "ideen-intern":
 			allow(dev, read|write)
 		case "moderation", "sicherheitsmeldungen":
 			allow(moderation, read|write)
 		default:
+			allow(staff, read|write)
+			allow(support, read|write)
 			allow(dev, read|write)
 			allow(moderation, read|write)
+		}
+	case r.parent == support && r.kind == d.ChannelTypeGuildVoice:
+		const talk = d.PermissionVoiceSpeak | d.PermissionVoiceUseVAD
+		const quiet = write | d.PermissionUseEmbeddedActivities | d.PermissionReadMessageHistory | d.PermissionVoiceStreamVideo | d.PermissionUseSoundboard | d.PermissionUseExternalSounds
+		all.Allow, all.Deny = view|talk, quiet|d.PermissionVoiceConnect
+		if r.name == waiting {
+			all.Allow, all.Deny = view|d.PermissionVoiceConnect, quiet|talk
+		}
+		for _, name := range []string{leadership, moderation, support} {
+			allow(name, view|d.PermissionVoiceConnect|d.PermissionVoiceMoveMembers|talk)
 		}
 	case r.parent == info || r.name == info:
 		all.Allow, all.Deny = read, write
@@ -88,7 +115,12 @@ func (b *bot) permissions(r room) []*d.PermissionOverwrite {
 		all.Allow = forum
 		allow(leadership, d.PermissionManageThreads)
 		allow(moderation, d.PermissionManageThreads)
-		allow(dev, d.PermissionManageThreads)
+		if r.name != questions {
+			allow(dev, d.PermissionManageThreads)
+		}
+		if r.parent == support {
+			allow(support, d.PermissionManageThreads)
+		}
 	default:
 		return nil
 	}
@@ -98,6 +130,10 @@ func (b *bot) permissions(r room) []*d.PermissionOverwrite {
 func forumTags(c *d.Channel) []d.ForumTag {
 	labels := []string{"Spielwelt", "Rollenspiel", "Gebäude", "Figuren", "Handy & Tablet", "Sprache", "Technik", "Sonstiges"}
 	statuses := []string{"In Prüfung", "Geplant", "In Arbeit", "Umgesetzt", "Zurückgestellt"}
+	if c.Name == questions {
+		labels = []string{"Erste Schritte", "Launcher & Updates", "Discord-Login", "Charakter", "Sprachchat", "Spielhilfe", "Sonstiges"}
+		statuses = []string{"In Betreuung", "Rückfrage", "Gelöst"}
+	}
 	if c.Name == "fehlerberichte" {
 		labels = []string{"Installation", "Discord-Login", "Spielwelt", "Grafik", "Audio", "Absturz", "Sonstiges"}
 		statuses = []string{"Rückfrage", "Bestätigt", "In Arbeit", "Behoben"}

@@ -11,7 +11,7 @@ import (
 )
 
 // Only the operator's setup command can change the guild. Never grant a role to a member.
-func (b *bot) setup(g *d.Guild) error {
+func (b *bot) setup(g *d.Guild, onlySupport bool) error {
 	if err := b.teamRoles(g.Roles); err != nil {
 		return err
 	}
@@ -22,6 +22,9 @@ func (b *bot) setup(g *d.Guild) error {
 	order := []*d.Channel{}
 	positions := map[d.ChannelType]int{}
 	for _, r := range layout(g) {
+		if onlySupport && !supportRoom(r) {
+			continue
+		}
 		ch, err := b.room(current, r)
 		if err != nil {
 			return fmt.Errorf("%s: %w", r.name, err)
@@ -34,7 +37,16 @@ func (b *bot) setup(g *d.Guild) error {
 		order = append(order, &d.Channel{ID: ch.ID, Position: positions[group]})
 		positions[group]++
 	}
+	if onlySupport {
+		return nil
+	}
 	return b.GuildChannelsReorder(g.ID, order)
+}
+
+// Limit a support rollout to its own rooms and shared team spaces.
+func supportRoom(r room) bool {
+	return r.name == support || r.parent == support || r.name == team ||
+		(r.parent == team && (r.name == "team" || r.name == "support-intern" || r.name == "Teambesprechung"))
 }
 
 func (b *bot) teamRoles(existing []*d.Role) error {
@@ -43,6 +55,7 @@ func (b *bot) teamRoles(existing []*d.Role) error {
 		color int
 	}{
 		{leadership, 0xe7a44d}, {dev, 0x21b4aa}, {moderation, 0x7d91e5},
+		{staff, 0x8899a6}, {support, 0x36bc84},
 	} {
 		for _, role := range existing {
 			if role.Name == team.name {
