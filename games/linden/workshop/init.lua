@@ -46,6 +46,7 @@ local function shortcut()
     for k, action in pairs({
         [key.tab] = "map", [key.escape] = "cancel", [key.f5] = "reload", [key.f3] = "collisions",
         [key.delete] = "delete", [key.backspace] = "delete",
+        R = "raise", F = "lower", T = "surface", ["0"] = "ground",
         H = "help", Q = "rotateLeft", E = "rotateRight", Z = "undo", Y = "redo", G = "snap",
     }) do
         if input.pressed(type(k) == "number" and k or string.byte(k)) then return action end

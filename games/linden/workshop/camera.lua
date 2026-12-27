@@ -56,12 +56,13 @@ function Camera:ray(mx, my)
     }
 end
 
--- Find the first ground crossing. Fine refinement uses the exact triangle heights.
-function Camera:ground(world, ray)
+-- Intersect the terrain at the requested offset so elevated props stay under the pointer.
+function Camera:ground(world, ray, lift)
     local e = self.eye
     local function above(t)
-        return e.y + ray.y * t > world:height(e.x + ray.x * t, e.z + ray.z * t)
+        return e.y + ray.y * t > world:height(e.x + ray.x * t, e.z + ray.z * t) + (lift or 0)
     end
+    if not above(0) then return end
     local step = max(0.5, self.distance / 36)
     for t = step, min(230, self.distance * 3 + 30), step do
         if not above(t) then
@@ -73,6 +74,16 @@ function Camera:ground(world, ray)
             return e.x + ray.x * b, e.z + ray.z * b
         end
     end
+end
+
+-- Use the same collision surfaces as the game camera. Height is relative to the terrain at the hit.
+function Camera:surface(world, ray)
+    local x, z = self:ground(world, ray)
+    if not x then return end
+    local eye, y = self.eye, world:height(x, z)
+    local t = world:trace(eye, {x = x, y = y, z = z})
+    local ground = world:height(eye.x + (x - eye.x) * t, eye.z + (z - eye.z) * t)
+    return math.max(0, eye.y + (y - eye.y) * t - ground)
 end
 
 return Camera

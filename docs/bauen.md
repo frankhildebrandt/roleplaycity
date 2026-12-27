@@ -23,6 +23,8 @@ Die lokale Bauansicht arbeitet auf demselben Gelände wie das Spiel. Du kannst e
 | Linksklick im Modus Platzieren | Weitere Instanz des gewählten Modells setzen |
 | Auswählen, Objekt anklicken, Ziel anklicken | Objekt aus dem Bauplan versetzen. Esc bricht den Vorgang ab |
 | Q / E, mit Shift | Um 15° oder 1° drehen. Für ein bestehendes Objekt erst die Verschiebung beginnen |
+| T / 0 | Höhe an der Kollisionsfläche unter dem Mauszeiger übernehmen oder zum Boden zurückkehren |
+| R / F, mit Shift | Objekt um 10 cm oder 1 cm höher bzw. tiefer platzieren |
 | Entfernen / Rückschritt | Objekt unter dem Zeiger im Auswahlmodus oder während des Versetzens löschen |
 | G / F3 | 50-cm-Raster umschalten, Kollisionskörper anzeigen |
 | Z / Y | Änderung zurücknehmen oder wiederholen |
@@ -95,6 +97,8 @@ python3 scripts/objects/import_asset.py pfad/zum/pavillon.glb pavillon
 Die Kommandozeile aktualisiert die angegebene ID direkt. Für einen Probelauf `--output build/probe` ergänzen. Das Ergebnis besteht aus `assets/objects/pavillon/model.glb` und `manifest.lua`. Die erste Datei enthält die optimierte Geometrie und Texturen. Die zweite liefert Abmessungen, Detailstufen und Kollisionsboxen. Die ursprüngliche Blender-Datei bleibt die bearbeitbare Quelle.
 
 ## Wann sich Greenware und Marmor lohnen
+
+Das [Café Linde](cafe-linde.md) zeigt den vollständigen Ablauf vom leeren Erdgeschoss bis zur einzeln platzierbaren Tasse. Die Anleitung enthält die Modell-IDs, passende Höhen und ein Lua-Beispiel.
 
 Blender bleibt der direkte Weg für Einzelstücke, freie Modellierung und die visuelle Kontrolle vor dem Export. Für Serien mit vielen Varianten lohnt sich ein Modellrezept als Text. Ein Agent kann die Parameter ändern und die Modelle ohne Grafikfenster neu erzeugen. Client und Server brauchen dafür keine neuen Abhängigkeiten.
 

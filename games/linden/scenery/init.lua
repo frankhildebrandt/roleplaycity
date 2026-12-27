@@ -27,7 +27,7 @@ function Scenery.tile(cell, detail)
     if cell.park then park(g, cell, detail) end
     for _, shop in ipairs(cell.shops) do
         facade(g, shop, cell, detail)
-        store(g, shop, detail)
+        if not shop.fitted then store(g, shop, detail) end
     end
     g:upload()
     return g
@@ -74,11 +74,14 @@ function Scenery.labels(fonts, cell, open)
     local x, z = cell.x, cell.z
     for _, shop in ipairs(cell.shops) do
         local door = shop.door
-        fonts.serif:sign(shop.sign, door.x, 3.628, z + 0.35, 0.635, 0, cream, 0.12)
+        if not shop.fitted then
+            fonts.serif:sign(shop.sign, door.x, 3.628, z + 0.35, 0.635, 0, cream, 0.12)
+        end
         if not open[door.id] then
             fonts.bold:sign(shop.plaque, door.x, 1.82, z + 0.158, 0.146, 0, cream, 0.08)
         end
     end
+    if cell.shops[2].fitted then return end
     fonts.serif:sign("Kaffee", x + 2.15, 0.91, z + 1.35, 0.17, 0, cream, 0.02)
     fonts.body:sign("Espresso", x + 2.15, 0.638, z + 1.35, 0.108, 0, cream, 0.02)
     fonts.body:sign("Flat White", x + 2.15, 0.475, z + 1.35, 0.108, 0, cream, 0.02)

@@ -8,6 +8,11 @@ return function(objects)
             {y = 4.25, w = 15, h = 0.5, d = 11, color = 0x33746c},
         },
     })
+    objects:define("bugholzstuhl", {seats = {{}}})
+    for _, id in ipairs({"cappuccino", "dessertteller", "beerentarte", "croissant", "kaffeedose",
+                         "kaffeepaket", "blumenvase", "tulpen"}) do
+        objects:define(id, {range = 32})
+    end
     objects:define("bank", {
         draft = {{w = 2.45, d = 0.65, h = 0.48, color = 0xae8057}},
         seats = {{x = -0.56, z = 0.0725}, {x = 0.56, z = 0.0725}},

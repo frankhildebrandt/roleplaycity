@@ -2,7 +2,7 @@ local rows = {
     {
         name = "Lindenkai",
         {"Atelier", "ATELIER", "KUNST"},
-        {"Café Linde", "CAFÉ  LINDE", "LINDE"},
+        {"Café Linde", "CAFÉ  LINDE", "LINDE", fitted = true},
         {"Buchladen", "BUCHLADEN", "BÜCHER"},
     },
     {

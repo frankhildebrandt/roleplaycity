@@ -53,7 +53,7 @@ if(APPLE)
 endif()
 
 enable_testing()
-foreach(suite world seating streaming island island_map objects workshop
+foreach(suite world seating streaming island island_map objects cafe workshop
               protocol controls identity editor motion audio network contacts phone capacity)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")

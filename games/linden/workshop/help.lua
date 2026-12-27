@@ -4,6 +4,8 @@ local shortcuts = {
     {"Mausrad", "Zoom oder Modellliste scrollen"},
     {"Linke Maus", "Platzieren oder Auswahl versetzen"},
     {"Q / E", "15° drehen, mit Shift 1°"},
+    {"T / 0", "Höhe am Mauszeiger übernehmen / Boden"},
+    {"R / F", "10 cm höher / tiefer, mit Shift 1 cm"},
     {"G / F3", "0,5-m-Raster / Kollisionen einblenden"},
     {"Entf / Rückschritt", "Ausgewähltes Objekt entfernen"},
     {"Z / Y", "Rückgängig / Wiederholen"},

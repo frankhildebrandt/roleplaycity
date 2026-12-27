@@ -33,9 +33,10 @@ local function shop(cell, index, x, business)
     cell.doors[index] = door
     local room = {
         door = door, x = x, index = index, tables = {},
-        title = business[1], sign = business[2], plaque = business[3],
+        title = business[1], sign = business[2], plaque = business[3], fitted = business.fitted,
     }
     cell.shops[index] = room
+    if room.fitted then return end
     solid(cell, x, -11, 12.8, 0.28, 16)
     for _, side in ipairs({-1, 1}) do
         solid(cell, x + side * 6.28, -5.5, 0.24, 11, 16)
@@ -77,7 +78,7 @@ local function generate(cell, placements)
         park(cell)
     else
         for index, business in ipairs(row) do shop(cell, index, (index - 2) * 12.8, business) end
-        solid(cell, 2.15, 1.25, 0.76, 0.6, 1.05)
+        if not cell.shops[2].fitted then solid(cell, 2.15, 1.25, 0.76, 0.6, 1.05) end
     end
     for _, sign in ipairs({-1, 1}) do
         solid(cell, sign * 7.15, 6.3, 1.9, 1.9, 2.4)

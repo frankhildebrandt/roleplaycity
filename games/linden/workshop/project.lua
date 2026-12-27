@@ -2,7 +2,18 @@ local Document = require("games.linden.workshop.document")
 local World = require("engine.world")
 local Project = {}
 Project.__index = Project
-local titles = {seehaus = "Seehaus", stuhl = "Stuhl", bank = "Bank", kiefer = "Kiefer", pavillon = "Pavillon"}
+local titles = {
+    seehaus = "Seehaus", stuhl = "Stuhl", bank = "Bank", kiefer = "Kiefer", pavillon = "Pavillon",
+    cafe_linde = "Café · Ladenhülle", schild_linde = "Café · Schild Linde", markise = "Markise",
+    ausleger = "Café · Ausleger", aufsteller = "Café · Aufsteller", speisekarte = "Speisekarte",
+    bistrotisch = "Bistrotisch", bugholzstuhl = "Bugholzstuhl", pendelleuchte = "Pendelleuchte",
+    tresenmodul = "Tresenmodul", bogenschrank = "Bogenschrank", tortenvitrine = "Tortenvitrine",
+    bild_lindenkai = "Bild · Lindenkai", bild_silbersee = "Bild · Silbersee", wanduhr = "Wanduhr",
+    kaffeemuehle = "Kaffeemühle", siebtraeger = "Siebträger", kasse = "Kasse", kaffeedose = "Kaffeedose",
+    kaffeepaket = "Kaffeepaket", cappuccino = "Cappuccino", dessertteller = "Dessertteller",
+    croissant = "Croissant", beerentarte = "Beerentarte", pflanzkuebel = "Pflanzkübel",
+    zitrusbaum = "Zitrusbaum", blumenvase = "Blumenvase", tulpen = "Tulpen",
+}
 
 local function inventory(objects)
     for _, id in ipairs(storage.folders("assets/objects")) do

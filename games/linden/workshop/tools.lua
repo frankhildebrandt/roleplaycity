@@ -8,10 +8,10 @@ function Tools:notice(message, err)
     self.messageUntil = self.time + (err and 5 or 2.8)
 end
 
-function Tools:mode(name)
+function Tools:mode(name, lift)
     self.moving, self.hover, self.view.selected = nil, nil, nil
     self.scene.objects.hidden, self.scene.objects.preview = nil, nil
-    self.view.mode = name
+    self.view.mode, self.view.lift = name, lift or 0
 end
 
 function Tools:choose(id)
@@ -25,7 +25,8 @@ function Tools:choose(id)
 end
 
 function Tools:changed()
-    self:mode(self.view.mode == "place" and "place" or "select")
+    local placing = self.view.mode == "place"
+    self:mode(placing and "place" or "select", placing and self.view.lift)
     self.scene:replace(self.project:rebuild(), false)
     self.confirmExit = nil
 end
@@ -38,7 +39,9 @@ function Tools:reload()
     end
     self.project = new
     self.scene:replace(new.world, true)
-    self:choose(self.view.items[self.view.index].id)
+    local id, lift = self.view.items[self.view.index].id, self.view.lift
+    self:choose(id)
+    if self.view.items[self.view.index].id == id then self.view.lift = lift end
     self:notice("Lua und Modelle neu geladen  ·  " .. #new.items .. " im Katalog")
 end
 
@@ -66,6 +69,25 @@ function Tools:travel(action)
     self.view.location, self.view.message = target.name, nil
 end
 
+function Tools:height(name)
+    local v = self.view
+    if v.mode == "select" then return end
+    if name == "surface" then
+        self.camera:place(self.project.world, self.ui:stageWidth())
+        local ray = self.camera:ray(input.position())
+        local hit = self.camera:surface(self.project.world, ray)
+        if not hit then return self:notice("Auf eine Fläche zeigen", true) end
+        v.lift = hit
+    elseif name == "ground" then
+        v.lift = 0
+    else
+        local step = input.down(key.shift) and 0.01 or 0.1
+        v.lift = math.max(0, v.lift + (name == "raise" and step or -step))
+    end
+    local value = ("%.3f"):format(v.lift):gsub("%.", ",")
+    self:notice("Höhe über Boden  " .. value .. " m  ·  R / F ändern  ·  0 zurück")
+end
+
 function Tools:command(name)
     local v, doc = self.view, self.project.doc
     local index = tonumber(name:match("^item:(%d+)$"))
@@ -76,6 +98,8 @@ function Tools:command(name)
     elseif name == "rotateLeft" or name == "rotateRight" then
         local step = input.down(key.shift) and 1 or 15
         v.yaw = (v.yaw + (name == "rotateLeft" and step or -step)) % 360
+    elseif name == "raise" or name == "lower" or name == "surface" or name == "ground" then
+        self:height(name)
     elseif name == "snap" then v.snap = not v.snap
     elseif name == "collisions" then v.hitboxes = not v.hitboxes
     elseif name == "reload" then self:reload()
@@ -108,14 +132,17 @@ end
 function Tools:point(mx, my, accept)
     local v, camera, project = self.view, self.camera, self.project
     local ray = camera:ray(mx, my)
-    local x, z = camera:ground(project.world, ray)
     if v.mode == "select" then
         self.hover = Placement.pick(project.objects, camera.eye, ray)
         if self.hover then
             local item = self.hover
             v.x, v.y, v.z, v.selected = item.x, item.y, item.z, item.index
-            if accept and x then
+            if accept then
+                local lift = project.doc.rows[item.index].lift or 0
+                local x, z = camera:ground(project.world, ray, lift)
+                if not x then return end
                 self:choose(item.shape.id)
+                v.lift = lift
                 self.moving, self.scene.objects.hidden = item, item
                 self.offsetX, self.offsetZ = item.x - x, item.z - z
                 v.mode, v.yaw = "move", math.deg(item.yaw) % 360
@@ -123,14 +150,13 @@ function Tools:point(mx, my, accept)
         elseif accept then self:notice("Nur Objekte aus dem eigenen Bauplan sind verschiebbar.") end
         return
     end
+    local x, z = camera:ground(project.world, ray, v.lift)
     if not x then return end
     if self.moving then x, z = x + self.offsetX, z + self.offsetZ end
     if v.snap then x, z = math.floor(x * 2 + 0.5) / 2, math.floor(z * 2 + 0.5) / 2 end
     local row = {id = v.items[v.index].id, x = x, z = z, yaw = v.yaw}
-    if self.moving then
-        local old = project.doc.rows[self.moving.index]
-        row.scale, row.lift = old.scale, old.lift
-    end
+    if v.lift ~= 0 then row.lift = v.lift end
+    if self.moving then row.scale = project.doc.rows[self.moving.index].scale end
     local item = project.origin:preview(row.id, row)
     local problem = Placement.check(project.world, item, self.moving)
     self.scene.objects.preview = item

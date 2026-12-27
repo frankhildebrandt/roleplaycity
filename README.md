@@ -28,7 +28,7 @@ Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Wähle einen von zwölf
 
 **Lokal bauen** geht mit `./build/roleplaycity workshop` oder unter Windows mit `.\build\Release\roleplaycity.exe workshop`. Im fertigen Paket öffnet **Bauansicht.command** bzw. **Bauansicht.cmd** diesen Modus. Per Klick platzieren, mit **Q/E** drehen, **F3** für Kollisionen und **F5** zum Neuladen. **Lua speichern** schreibt den Bauplan für den nächsten Spielstart.
 
-[Bauanleitung mit Lua-Beispiel und Blender-Export](docs/bauen.md) · [Blender-Vorlagen](examples/blender/) · [Add-on](scripts/objects/roleplaycity_blender.py)
+[Bauanleitung mit Lua-Beispiel und Blender-Export](docs/bauen.md) · [Café Linde mit 28 Einzelmodellen](docs/cafe-linde.md) · [Blender-Vorlagen](examples/blender/) · [Add-on](scripts/objects/roleplaycity_blender.py)
 
 ## Deine Figur gestalten
 

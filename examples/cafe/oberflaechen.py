@@ -1,0 +1,60 @@
+"""Small, tileable base-colour textures for the opaque game shader."""
+
+from math import cos, pi, sin, tau
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+
+def timber(vertical=False, light=False):
+    v, u = np.indices((256, 256)) / 256
+    if vertical:
+        u, v = v, u
+    w = v * 20 + 0.19 * np.sin(u * tau + 11 * v) + 0.11 * np.sin(3 * u * tau - 8 * v)
+    value = 1 + 0.091 * np.sin(w * 2.7) - 0.166 * (0.5 + 0.5 * np.cos(w * tau)) ** 3
+    value += 0.038 * np.sin(w * 29) + 0.014 * np.sin(260 * v + np.sin(u * 19) * 1.5)
+    if light:
+        value = 0.55 + 0.45 * value
+    base = (198, 139, 89) if light else (139, 77, 47)
+    return (base * value[..., None]).clip(0, 255).astype("uint8")
+
+
+def stone():
+    v, u = np.indices((256, 256)) / 256
+    w = tau * (2 * u - 1.1 * v + 0.13 * np.sin(6 * v + 2 * u) + 0.039 * np.sin(30 * v + 18 * u))
+    veining = np.exp(-50 * np.sin(w - 0.047 * np.cos(89 * u + 7 * v)) ** 2)
+    value = 0.98 - 0.14 * veining - 0.049 * np.sin(w * 2) + 0.019 * np.sin(55 * u + 33 * v)
+    return ((255, 242, 217) * value[..., None]).clip(0, 255).astype("uint8")
+
+
+def tiles():
+    canvas = Image.new("RGB", (256, 256), "#B9A384")
+    d = ImageDraw.Draw(canvas)
+    for j in range(4):
+        for i in range(-1, 2):
+            x, y = 128 * i + (j % 2) * 64, j * 64
+            d.rectangle((x + 1, y + 1, x + 126, y + 62), fill="#E4D6B2")
+            d.rectangle((x + 3, y + 3, x + 124, y + 59), fill="#F2E6C7")
+            d.line((x + 6, y + 5, x + 121, y + 5), fill="#FFF2DE", width=2)
+    return canvas
+
+
+def mosaic():
+    canvas = Image.new("RGB", (256, 256), "#E9DAB9")
+    d = ImageDraw.Draw(canvas)
+    for cx in (0, 128, 256):
+        for cy in (0, 128, 256):
+            for i in range(8):
+                a = i * pi / 4
+                points = [
+                    (cx + cos(a + offset) * r, cy + sin(a + offset) * r)
+                    for offset, r in [(0, 7), (0.285, 25), (0, 52), (-0.285, 25)]
+                ]
+                d.polygon(points, fill="#486453" if i % 2 else "#A65B38")
+            d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), "#E8AE63", outline="#715439", width=3)
+    for cx in (64, 192):
+        for cy in (64, 192):
+            d.polygon([(cx, cy - 26), (cx + 26, cy), (cx, cy + 26), (cx - 26, cy)], "#324C43")
+            d.ellipse((cx - 10, cy - 10, cx + 10, cy + 10), "#C28A4D")
+            d.rectangle((cx - 64, cy - 64, cx + 63, cy + 63), outline="#C3B59A")
+    return canvas

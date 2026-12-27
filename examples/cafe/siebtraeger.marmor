@@ -1,0 +1,32 @@
+red = "#963728"
+cream = "#FFF0CB"
+iron = "#203B36"
+gold = "#E8B161"
+
+feet = cyl(0.037,0.069,segs=12,at=(-0.371,-0.22,0.0345)) | array(2,(0.742,0,0)) | array(2,(0,0.44,0)) | smart_mat("rubber",color=iron)
+base = box(0.89,0.538,0.081,at=(0,0,0.081)) | bevel(all,0.023,3) | smart_mat("painted_steel",color=red,wear=0.07)
+stripe = box(0.859,0.009,0.015,at=(0,-0.268,0.081)) | smart_mat("worn_brass",wear=0.10)
+pan = box(0.806,0.261,0.025,at=(0,-0.133,0.13)) | bevel(all,0.009,2) | smart_mat("blackened_steel")
+slots = box(0.009,0.226,0.012,at=(-0.38,-0.14,0.144)) | array(39,(0.02,0,0)) | smart_mat("brushed_aluminium",wear=0.07)
+case = box(0.88,0.3,0.437,at=(0,0.135,0.309)) | bevel(all,0.045,5) | smart_mat("painted_steel",color=red,wear=0.035)
+back = box(0.757,0.015,0.298,at=(0,-0.015,0.278)) | bevel(all,0.004,1) | smart_mat("brushed_aluminium",color="#A5977F",wear=0.10)
+wings = box(0.071,0.444,0.164,at=(-0.41,0.022,0.44)) | bevel(all,0.032,4) | array(2,(0.82,0,0)) | smart_mat("painted_steel",color=red,wear=0.04)
+hood = box(0.858,0.48,0.165,at=(0,0.022,0.439)) | bevel(all,0.036,4) | smart_mat("painted_steel",color=red,wear=0.05)
+front = box(0.811,0.018,0.115,at=(0,-0.217,0.442)) | bevel(all,0.006,2) | mat("enamel",color=cream)
+badge = box(0.181,0.014,0.055,at=(0,-0.23,0.445)) | bevel(all,0.005,1) | mat("paint",color=iron) | text_decal("FIORA",position=(0,0),font="plain",size=0.028,color=cream)
+rail = tube(fillet_path([(-0.385,0.2,0.515),(-0.385,0.2,0.589),(-0.385,-0.14,0.589),(0.385,-0.14,0.589),(0.385,0.2,0.589),(0.385,0.2,0.515)],0.033,segs=4),r=0.011,segs=8) | smooth() | smart_mat("worn_brass",color=gold,wear=0.07)
+tray = box(0.717,0.323,0.014,at=(0,0.028,0.525)) | smart_mat("brushed_aluminium",wear=0.04)
+heat = box(0.658,0.01,0.008,at=(0,-0.108,0.533)) | array(11,(0,0.027,0)) | mat("vents",color=iron)
+heads = cyl(0.081,0.062,segs=24,at=(-0.184,-0.141,0.351)) | array(2,(0.368,0,0)) | smart_mat("chrome")
+baskets = cyl(0.065,0.053,segs=24,at=(-0.184,-0.141,0.299)) | array(2,(0.368,0,0)) | smart_mat("worn_brass",color=gold,wear=0.07)
+spouts = cyl(0.014,0.047,segs=10,at=(-0.184,-0.141,0.258)) | array(2,(0.368,0,0)) | smart_mat("brushed_aluminium")
+handles = cyl(0.022,0.182,segs=16,axis=y,at=(-0.184,-0.274,0.304)) | bevel(all,0.006,2) | array(2,(0.368,0,0)) | mat("grip",color=iron)
+knobs = cyl(0.041,0.063,segs=16,axis=y,at=(-0.335,-0.234,0.435)) | bevel(all,0.008,2) | array(2,(0.67,0,0)) | smart_mat("rubber",color=iron)
+trim = cyl(0.021,0.009,segs=16,axis=y,at=(-0.335,-0.267,0.435)) | array(2,(0.67,0,0)) | smart_mat("worn_brass",color=gold)
+buttons = box(0.025,0.017,0.031,at=(-0.245,-0.232,0.437)) | bevel(all,0.005,2) | array(4,(0.04,0,0)) | array(2,(0.368,0,0)) | mat("keys",color=iron)
+hot = cyl(0.009,0.01,segs=12,axis=y,at=(-0.185,-0.227,0.47)) | array(2,(0.368,0,0)) | mat("indicator",color=red)
+leftpipe = tube(fillet_path([(-0.337,-0.103,0.401),(-0.337,-0.103,0.299),(-0.424,-0.242,0.268),(-0.424,-0.242,0.174)],0.029,segs=4),r=0.011,segs=8) | smooth() | smart_mat("chrome")
+rightpipe = tube(fillet_path([(0.337,-0.103,0.401),(0.337,-0.103,0.299),(0.424,-0.242,0.268),(0.424,-0.242,0.174)],0.029,segs=4),r=0.011,segs=8) | smooth() | smart_mat("chrome")
+tips = cyl(0.014,0.043,segs=10,at=(-0.424,-0.241,0.18)) | array(2,(0.848,0,0)) | smart_mat("blackened_steel")
+
+game_ready(name="siebtraeger",target_tris=8000,texture_size=1024,lods=[1.0,0.36,0.1],collision="none",focus=["badge","buttons"],focus_scale=2)

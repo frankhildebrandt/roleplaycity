@@ -12,11 +12,11 @@ write(Document.new({}).text)
 local editor = Workshop.new(true, file)
 local v = editor.view
 local x, y = editor.ui:stageWidth() * 0.5, 410
-local click, pressed, command, wheel
+local click, pressed, command, wheel, shift
 window.focused = function() return true end
 input.position = function() return x, y end
 input.pressed = function(code) return code == pressed end
-input.down = function() return false end
+input.down = function(code) return shift and code == key.shift or false end
 input.command = function() return command end
 input.mouse = function() return false end
 input.clicked = function(id) return click and id == 0 end
@@ -42,6 +42,50 @@ end
 frame()
 frame("bauansicht")
 assert(v.valid and v.x == 1303 and v.z == -2406, tostring(v.reason or "Cursor drift"))
+-- Pick up the tabletop height, save the cup, then move it without losing its lift.
+local function testTable()
+    local px, py = x, y
+    local distance, pitch = editor.camera.distance, editor.camera.pitch
+    editor.camera.distance, editor.camera.pitch = 3, 1.48
+    editor:choose("bistrotisch")
+    at(x, y)
+    assert(v.count == 1 and not v.error, v.message)
+    editor:choose("cappuccino")
+    press("T")
+    local lift = v.lift
+    assert(math.abs(lift - 0.779) < 0.001 and not v.error, tostring(lift))
+    press("R")
+    assert(math.abs(v.lift - lift - 0.1) < 0.001)
+    press("F")
+    shift = true
+    press("F")
+    assert(math.abs(v.lift - lift + 0.01) < 0.001)
+    press("R")
+    shift = false
+    at(x, y)
+    assert(v.count == 2 and math.abs(editor.project.doc.rows[2].lift - lift) < 0.001)
+    press("S", nil, true)
+    assert(math.abs(Document.open(nil, file).rows[2].lift - lift) < 0.001)
+    press("0")
+    assert(v.lift == 0)
+    button("select")
+    at(editor.ui:stageWidth() / 2, 410)
+    assert(v.mode == "move" and editor.moving.shape.id == "cappuccino")
+    press("G")
+    at(x + 33, y)
+    local cup = editor.project.doc.rows[2]
+    assert(v.mode == "select" and math.abs(cup.lift - lift) < 0.001 and cup.x > 1303)
+    press("G")
+    x, y = px, py
+    editor.camera.distance, editor.camera.pitch = distance, pitch
+    write(Document.new({}).text)
+    editor.project.doc = Document.open(nil, file)
+    editor:changed()
+    editor:choose("bank")
+    frame()
+end
+testTable()
+
 press("Q")
 assert(v.yaw == 15)
 at(x, y)
