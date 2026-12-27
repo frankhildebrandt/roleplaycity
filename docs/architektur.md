@@ -29,7 +29,9 @@ Server und Client erzeugen dieselben 48-m-Kacheln aus [layout.lua](../games/lind
 
 Der Client öffnet bei **V** das Standardmikrofon über [SDL3](https://wiki.libsdl.org/SDL3/SDL_OpenAudioDeviceStream) und codiert jeweils 20 ms Mono mit 48 kHz über [Opus](https://opus-codec.org/docs/opus_api-1.5/group__opus__encoder.html). Beim Loslassen, Fokusverlust oder Abbruch schließt er die Aufnahme. Der Server prüft Paketlänge und Dauer, begrenzt die Rate und leitet die komprimierten Daten nur an hörberechtigte Spieler weiter.
 
-[voice.lua](../games/linden/voice.lua) bestimmt je Sprecher die Reichweite und Dämpfung. Zwischen Räumen führt der Schallweg über die Eingänge. Eine geschlossene Tür sperrt ihn. [engine/voice](../engine/voice/init.lua) hält je Sprecher einen Decoder, puffert kurz und verteilt das Signal abhängig von der Blickrichtung auf links und rechts. Außerhalb von Räumen gibt es keine allgemeine Schallsimulation für Hindernisse.
+[voice.lua](../games/linden/voice.lua) bestimmt je Sprecher die Reichweite und Dämpfung. Zwischen Räumen führt der Schallweg über die Eingänge. Eine geschlossene Tür sperrt ihn. Da Sprache und Türzustand in unterschiedlicher Reihenfolge eintreffen können, prüft der Client den Schallweg vor dem Dekodieren nochmals anhand seines letzten Zustandsbilds. Erst wenn die Tür auch dort offen ist, beginnt die Wiedergabe mit der vom Server berechneten Lautstärke.
+
+[engine/voice](../engine/voice/init.lua) hält je Sprecher einen Decoder, puffert kurz und verteilt das Signal abhängig von der Blickrichtung auf links und rechts. Außerhalb von Räumen gibt es keine allgemeine Schallsimulation für Hindernisse.
 
 ## Eigenes Lua-Paket
 

@@ -61,8 +61,12 @@ end
 function Client:poll(dt)
     local session = self.session
     session:poll(function(id, gain, packet)
-        local listener = session.players[session.id]
-        if self.game.voice and listener then self.voice:receive(session.players[id], listener, self.camera.yaw, gain, packet) end
+        local speaker, listener = session.players[id], session.players[session.id]
+        -- Voice and door snapshots travel on independent channels.
+        self.world.open = session.open
+        if self.game.voice and listener and self.game.voice.gain(self.world, speaker, listener) > 0 then
+            self.voice:receive(speaker, listener, self.camera.yaw, gain, packet)
+        end
     end)
     self.world.open = session.open
     self.actors:update(session.players, dt)
