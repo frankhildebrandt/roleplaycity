@@ -79,20 +79,29 @@ def target(path, count):
 # Keep the joint order stable so the GPU palette is identical across all outfits.
 BONES = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head"] + [
     f"{bone}_{side}" for side in ["l", "r"]
-    for bone in ["clavicle", "upperarm", "lowerarm", "hand", "thigh", "calf", "foot"]
+    for bone in ["clavicle", "upperarm", "lowerarm", "hand", "thigh", "calf", "foot", "ball"]
+] + [
+    f"{finger}_0{link}_{side}" for side in ["l", "r"]
+    for finger in ["thumb", "index", "middle", "ring", "pinky"] for link in (1, 2, 3)
 ]
 
 
-def skeleton(mesh, positions):
+def skeleton(mesh, positions, eyes):
     folder = DATA / "rigs/standard"
     rig = json.loads((folder / "rig.game_engine.json").read_text())
     weights = json.loads((folder / "weights.game_engine.json").read_text())["weights"]
     joints = {}
-    skin = np.zeros((len(positions), len(BONES)))
     for name in BONES:
         bone = rig[name]
         indices = sorted(mesh.groups[bone["head"]["cube_name"]])
         joints[name] = (bone["parent"], positions[indices].mean(axis=0))
+    for side, sign in [("l", -1), ("r", 1)]:
+        eye = eyes[eyes[:, 0] * sign > 0]
+        joints["eye_" + side] = ("head", (eye.min(axis=0) + eye.max(axis=0)) / 2)
+    center = eyes.mean(axis=0)
+    joints["hair"] = ("head", center + [0, 0.035, 0.196])
+    joints["ends"] = ("hair", center + [0, -0.115, 0.221])
+    skin = np.zeros((len(positions), len(joints)))
     for name, entries in weights.items():
         while entries and name not in joints:
             name = rig[name]["parent"]

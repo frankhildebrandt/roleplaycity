@@ -10,7 +10,9 @@ Die folgenden Quelldaten sind unter [CC0 1.0](https://creativecommons.org/public
 | [MakeHuman System Assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | Haut, Augen, Brauen, Wimpern, Zähne, Haare, Kleidung und Schuhe von `makehuman_system`. In den Dateien genannt sind unter anderem Data Collection AB, Joel Palmius und Jonas Hauquier. |
 | [Glasses 01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | `spamrakuen_tbm_glasses_frames_01` und `spamrakuen_sagerfrogs_glasses_02` von spamrakuen sowie `toigo_round_glasses_leopard` von Margaret Toigo (MRT) |
 
-Die Auswahl steht in [bake.py](../../scripts/characters/bake.py). Die Modelle wurden eingepasst, trianguliert und für 20 Gelenke gewichtet. Die Texturen wurden verkleinert und Hautkarten auf die benötigten Bereiche begrenzt. Die Bartvarianten entstehen aus einer eigenen Maske und dem Shader des Spiels. Die Spielfiguren enthalten keinen Programmcode des GPL-lizenzierten Blender-Add-ons.
+Die Auswahl steht in [bake.py](../../scripts/characters/bake.py). Die Modelle wurden eingepasst, trianguliert und für 56 Gelenke gewichtet. Die Texturen wurden verkleinert und Hautkarten auf die benötigten Bereiche begrenzt. Die Spielfiguren enthalten keinen Programmcode des GPL-lizenzierten Blender-Add-ons.
+
+[face.py](../../scripts/characters/face.py) verfeinert die Kopfgeometrie samt Formdaten. [complexion.py](../../scripts/characters/complexion.py) berechnet die Masken für Bart, Hautrötung, Glanz und Lippen. [groom.py](../../scripts/characters/groom.py) bestimmt die Wuchsrichtung, erzeugt aus den vorhandenen Haarflächen mit festem Zufallsstartwert zusätzliche Strähnen und gewichtet die beweglichen Spitzen. Die Ergebnisse sind in den beiden GLB-Dateien enthalten.
 
 ## Daten neu erzeugen
 

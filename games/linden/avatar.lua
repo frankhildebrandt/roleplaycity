@@ -8,19 +8,33 @@ function Avatar.new()
     return setmetatable({}, Avatar)
 end
 
-function Avatar:draw(renderer, player, time)
+function Avatar:animate(player, time, actors, world)
     local code = player.state.look
     if self.code ~= code then
         local look = Look.decode(code)
         self.pose, self.parts = Wardrobe.fit(look)
-        self.body, self.code = look.body, code
+        self.motion, self.code = Motion.new(self.pose, look.body), code
     end
-    local offset = Motion.apply(self.pose, player, self.body, time)
-    renderer:pose(self.pose, player.x, offset, player.z, player.yaw, Motion.expression(player, time))
+    self.motion:apply(player, time, actors, world)
+end
+
+function Avatar:draw(renderer, player, time, distance)
+    local motion = self.motion
+    renderer:pose(self.pose, motion.x, motion.offset, motion.z, motion.yaw,
+                  motion.blink, motion.jaw, motion.smile, motion.brow)
     for _, part in ipairs(self.parts) do
-        renderer:part(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
-                      part.variant or 0, part.transparent)
+        if not part.near or not distance or distance < 7 then
+            renderer:part(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
+                          part.variant or 0, part.transparent)
+        end
     end
+end
+
+function Avatar:studioShadow(renderer, player, time, target, span)
+    self:animate(player, time)
+    renderer:beginShadow(0, 0, 0.65, 0.78, -0.75, span, target)
+    self:draw(renderer, player, time)
+    renderer:endShadow()
 end
 
 return Avatar

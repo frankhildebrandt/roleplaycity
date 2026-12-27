@@ -71,7 +71,7 @@ class Wardrobe:
         assert len(pairs) < 65536
         vertex, uv = pairs.T
         triangles = getattr(mesh, "smoothing", mesh.triangles[:, :, 0])
-        normal = normals(positions, triangles)
+        normal = mesh.normals if hasattr(mesh, "normals") else normals(positions, triangles)
         influences = np.maximum(0, weights[vertex])
         joints = np.argsort(-influences, axis=1, kind="stable")[:, :4]
         values = np.take_along_axis(influences, joints, axis=1)
@@ -86,6 +86,10 @@ class Wardrobe:
         }
         if colors is not None:
             attrs["_DETAIL"] = self.accessor(colors[vertex])
+        if hasattr(mesh, "secondary"):
+            attrs["TEXCOORD_1"] = self.accessor(mesh.secondary[vertex])
+        elif hasattr(mesh, "strands"):
+            attrs["TEXCOORD_1"] = self.accessor(mesh.strands[uv])
         source = self.append("images", {"uri": texture})
         index = self.append("textures", {"source": source})
         material = self.append("materials", {
@@ -97,10 +101,13 @@ class Wardrobe:
         part = {"name": name, "primitives": [primitive]}
         if targets:
             part["extras"] = {"targetNames": list(targets)}
-            primitive["targets"] = [{
-                "POSITION": self.accessor(delta[vertex], bounds=True, sparse=True),
-                "NORMAL": self.accessor((normals(positions + delta, triangles) - normal)[vertex], sparse=True),
-            } for delta in targets.values()]
+            primitive["targets"] = []
+            for delta in targets.values():
+                target = {"POSITION": self.accessor(delta[vertex], bounds=True, sparse=True)}
+                if not hasattr(mesh, "normals"):
+                    change = normals(positions + delta, triangles) - normal
+                    target["NORMAL"] = self.accessor(change[vertex], sparse=True)
+                primitive["targets"].append(target)
         node = self.append("nodes", {"name": name, "mesh": self.append("meshes", part), "skin": 0})
         if visible:
             self.document["scenes"][0]["nodes"].append(node)

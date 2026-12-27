@@ -1,13 +1,21 @@
-local Motion = require("games.linden.character.motion")
-
-local function viewpoint(camera, player)
-    local seated = player.state.sitting
-    if seated and (not camera.seated or camera.lastFirst ~= camera.first) then
-        camera.yaw = -player.yaw + (camera.first and 0 or 0.36)
-        camera.pitch = camera.first and 0.07 or 0.2
+-- Move with the seated avatar. Apply the turn incrementally so mouse input stays responsive.
+local function viewpoint(camera, player, avatar)
+    local motion = avatar.motion
+    if player.state.sitting then
+        if not camera.seated or camera.lastFirst ~= camera.first then
+            local target = -player.yaw + (camera.first and 0 or 0.36)
+            camera.seatTurn = (target - camera.yaw + math.pi) % (2 * math.pi) - math.pi
+            camera.seatTilt = (camera.first and 0.07 or 0.2) - camera.pitch
+            camera.seated = 0
+        end
+        local delta = motion.seated - camera.seated
+        camera:look(camera.seatTurn * delta, camera.seatTilt * delta, 0)
+        camera.seated = motion.seated
+    else
+        camera.seated = nil
     end
-    camera.height = Motion.eyeHeight(tonumber(player.state.look:sub(1, 1)), seated)
-    camera.seated, camera.lastFirst = seated, camera.first
+    camera.height, camera.lastFirst = motion.eyeY, camera.first
+    return motion
 end
 
 return {

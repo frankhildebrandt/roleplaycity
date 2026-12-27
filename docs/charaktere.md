@@ -23,12 +23,27 @@ Es gibt keine Konten. Wer sich unter einem anderen Namen oder auf einem anderen 
 
 ## Darstellung und Bewegung
 
-[Wardrobe.fit](../games/linden/character/wardrobe.lua) wählt Körper, Materialien und Formgewichte. [Rig](../native/graphics/rig.cpp) liest das von unserem [Konverter](../assets/characters/README.md) erzeugte glTF-Teilformat. Die GLB-Dateien enthalten je ein Skelett mit 20 Gelenken und benannte Teilmodelle. Kopf und Hände werden pro Outfit an Kragen und Ärmeln ergänzt. Das Spiel bietet drei komplette Outfits. Lange Haare und Kleidung können bei einzelnen Posen ineinander greifen. Es gibt keine Stoffsimulation.
+[Wardrobe.fit](../games/linden/character/wardrobe.lua) wählt Körper, Materialien und Formgewichte. [Rig](../native/graphics/rig.cpp) liest das von unserem [Konverter](../assets/characters/README.md) erzeugte glTF-Teilformat. Beide Körper verwenden je 56 Gelenke, darunter einzeln bewegliche Finger, Fußballen, Augen und zwei Gelenke für die Haare. [SkinMesh](../native/graphics/skin_mesh.cpp) passt die Geometrie beim Wechsel einer Auswahl an. Figuren mit gleichen Teilen teilen sich deren Geometrie und Texturen.
 
-Beim Wechsel kombiniert [SkinMesh](../native/graphics/skin_mesh.cpp) die gewählten Formdaten mit dem Grundmodell. Aktive Figuren teilen sich identische Teile und Texturen. [Motion](../games/linden/character/motion.lua) steuert Gelenke, Blinzeln und Mundöffnung. Der [Vertex-Shader](../shaders/world.vs) bewegt pro Bild die Skelettpunkte und die beiden dynamischen Gesichtsformen. Der Mund folgt dem Lautstärkepegel der eigenen Aufnahme oder der empfangenen Opus-Daten. Das ist eine einfache Sprechbewegung ohne Phonemerkennung.
+### Haut und Haare
+
+Der [Hautshader](../shaders/skin.glsl) berechnet Poren und kleine Farbunterschiede auf dem unverformten Modell. So bleiben die Details beim Sprechen an derselben Stelle. Wangen und Ohren erhalten bei Gegenlicht einen wärmeren Ton. Stirn, Nase und Lippen reflektieren Licht unterschiedlich stark. In der Ferne blendet der Shader feine Details aus. Die weicheren Lichtübergänge sind eine Annäherung an die Lichtstreuung in der Haut.
+
+Der [Haarshader](../shaders/hair.glsl) richtet den Glanz an der jeweiligen Strähne aus. Zusätzliche feine Strähnen laufen zu den Spitzen schmal aus. Sie verblassen zwischen zwei und 6,5 Metern und entfallen ab sieben Metern ganz. Beim Drehen und Laufen folgen bewegliche Haarpartien dem Kopf zeitversetzt. Lange Haare können in einzelnen Posen durch Kleidung fallen. Es gibt keine Kollision zwischen einzelnen Strähnen und Stoff.
+
+### Animation in Lua
+
+[Motion](../games/linden/character/motion.lua) berechnet jede Pose einmal pro Bild. Die Serverposition bleibt beim Hinsetzen und Aufstehen maßgeblich. Figur, Namensschild und Kamera wechseln in 0,41 Sekunden zwischen den beiden Positionen.
+
+- [Gait](../games/linden/character/gait.lua) steuert die Schritte über die zurückgelegte Strecke. Aus Beinlänge und Fußposition berechnet es Hüft- und Kniewinkel. Die Sohle rollt von der Ferse zum Ballen ab.
+- [Gesture](../games/linden/character/gesture.lua) steuert den Armschwung, die Handhaltung auf den Oberschenkeln und die geöffnete Hand beim Winken.
+- [Expression](../games/linden/character/expression.lua) richtet Augen und Kopf zu sichtbaren Gesprächspartnern aus. Der Mund folgt dem Pegel der eigenen Aufnahme oder empfangener Opus-Daten. Die Bewegung unterscheidet keine einzelnen Sprachlaute.
+
+Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Gesichtsformen für Blinzeln, Mundöffnung, Lächeln und Brauen. Er passt dabei auch die Oberflächennormalen an. Diese Animationen benötigen keine zusätzlichen Netzwerkdaten.
 
 ## Testen
 
 - [Editor](../tests/editor.lua) prüft Maus, Tastatur, ungültige Auswahlen, Abbruch, Speicherfehler, Profilwechsel und Fokusverlust.
-- [Netzwerk](../tests/network.lua) prüft die Änderung im Sitzen und den späteren Beitritt. [Zwei 3D-Clients](../tests/pair.lua) prüfen gemeinsam Entwürfe, Speichern, Sprachpegel, Reichweite, Türen und Sitzplätze.
-- `check3d` erzeugt unter `build/` die vier Reiter und [Vergleichsansichten](../tests/wardrobe.lua) für Gesichtsformen, Mimik, Frisuren, Kleidung und Bewegung.
+- [Bewegung](../tests/motion.lua) misst für beide Körper und beide Beine bei vier Geschwindigkeiten je 240 Posen pro Schrittzyklus. Der Test prüft Bodenkontakt, Rutschen und Kniesprünge sowie Blickrichtung, Mimik, Winken, Kamera und das Ausschwingen der Haare.
+- [Netzwerk](../tests/network.lua) prüft die Änderung im Sitzen und den späteren Beitritt. [Zwei 3D-Clients](../tests/pair.lua) prüfen gemeinsam Entwürfe, Speichern, Mundbewegung beim Sprechen, Stille hinter der geschlossenen Tür, Reichweite und Sitzplätze.
+- `check3d` erzeugt unter `build/` die vier Reiter und [Vergleichsansichten](../tests/wardrobe.lua) für Gesichtsformen, Mimik, Frisuren, Kleidung, Schritte und Gesten.

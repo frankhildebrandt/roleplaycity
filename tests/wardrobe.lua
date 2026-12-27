@@ -16,13 +16,16 @@ local function sheet(renderer, name, columns, rows, setup)
         local x = ((i - 1) % columns + 0.5) * w / columns
         local y = (math.floor((i - 1) / columns) + 0.5) * h / rows
         local look = Look.decode(samples[(i - 1) % #samples + 1])
-        local p = {id = i, speed = 0, phase = 0, yaw = 0.16, x = 0, z = 0, state = {wave = 0}}
+        local p = {id = i, speed = 0, yaw = 0.16, x = 0, z = 0, state = {wave = 0}}
         local distance, target, time = setup(p, look, i)
+        time = time or (1 - 1.73 * i)
         p.state.look = Look.encode(look)
+        local avatar = Avatar.new()
+        avatar:studioShadow(renderer, p, time, target, distance > 4 and 2.6 or 0.95)
         overlay.clip(math.floor(x - w / columns / 2 + 0.5), math.floor(y - h / rows / 2 + 0.5),
                      math.ceil(w / columns), math.ceil(h / rows))
-        renderer:studio(distance, target, 26, x, y)
-        Avatar.new():draw(renderer, p, time or (1 - 1.73 * i))
+        renderer:studio(distance, target, 26, x, y, true)
+        avatar:draw(renderer, p, time)
         renderer:finish()
         overlay.unclip()
     end
@@ -55,13 +58,25 @@ return function(renderer)
     end)
     sheet(renderer, "bewegung", 3, 2, function(p, look, i)
         look.outfit = (i - 1) % 3 + 1
-        p.yaw, p.speed, p.phase = math.pi * 0.5, 3.25, 1.4
+        p.yaw, p.speed, p.distance = math.pi * 0.5, 3.25, 0.82
         if i > 3 then p.state.sitting, p.speed = true, 0 end
         return 10, 0.9
+    end)
+    sheet(renderer, "schritte", 4, 2, function(p, look, i)
+        local sprint = i > 4
+        look.body, look.outfit = sprint and 2 or 1, sprint and 2 or 1
+        p.yaw, p.speed = math.pi / 2, sprint and 5.8 or 3.25
+        p.distance = ((i - 1) % 4) * (sprint and 0.36 or 0.25)
+        return 10.1, 0.9
+    end)
+    sheet(renderer, "gesten", 3, 2, function(p, look, i)
+        p.state.wave = 1.3
+        p.yaw = (i % 3 - 1) * 0.41
+        return 5.3, Motion.eyeHeight(look.body, false) - 0.19
     end)
     sheet(renderer, "mimik", 3, 2, function(p, look, i)
         p.level = i > 3 and 0.15 or 0
         local blink = 0.11 - i * 1.73
-        return 2.0, Motion.eyeHeight(look.body, false) - 0.055, i <= 3 and blink or 1
+        return 2.0, Motion.eyeHeight(look.body, false) - 0.055, i <= 3 and blink or (1 - 1.73 * i)
     end)
 end

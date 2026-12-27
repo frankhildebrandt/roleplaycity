@@ -6,6 +6,8 @@ local meshes = setmetatable({}, {__mode = "v"})
 
 local bodies = {"male", "female"}
 local hairstyles = {"short02", "short01", "short04", "afro01", "bob02", "ponytail01", "braid01", "long01"}
+-- Diffuse maps range from nearly black curls to pale, straight locks.
+local hairLightness = {61, 29, 36, 8, 148, 61, 38, 42}
 local clothes = {"male_casualsuit01", "male_casualsuit05", "male_elegantsuit01"}
 local iris = {"brown", "green", "blue", "grey"}
 local glasses = {"frame", "reader", "round"}
@@ -31,7 +33,7 @@ function Wardrobe.fit(look)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {}
-    local animated = {"blink" .. look.profile, "speech"}
+    local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local function add(name, file, kind, color, shape)
         local key = body .. ":" .. name .. ":" .. (shape or "")
         local mesh = meshes[key] or rig:part(name, targets, animated)
@@ -39,7 +41,8 @@ function Wardrobe.fit(look)
         local texture = surfaces[file] or Surface.new(directory .. file)
         surfaces[file] = texture
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
-                             transparent = kind == 8}
+                             transparent = kind == 8 or kind == 10}
+        return parts[#parts]
     end
     local tone, outfit = complexion[look.skin], clothes[look.outfit]
     local hair, color = hairstyles[look.hair], Wardrobe.hair[look.color]
@@ -58,8 +61,11 @@ function Wardrobe.fit(look)
     local frame = glasses[look.glasses - 1]
     if frame then add(frame, frame .. ".png", 9, nil, head) end
     if hair then
-        add(hair, hair .. ".png", 2, color, head)
-        add(hair, hair .. ".png", 8, color, head)
+        local level = hairLightness[look.hair] / 255
+        add(hair, hair .. ".png", 2, color, head).variant = level
+        add(hair, hair .. ".png", 8, color, head).variant = level
+        local locks = add(hair .. "_locks", hair .. ".png", 10, color, head)
+        locks.near, locks.variant = true, level
     end
     return rig:pose(), parts
 end

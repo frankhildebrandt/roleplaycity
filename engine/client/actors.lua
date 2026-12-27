@@ -9,12 +9,12 @@ local function smooth(actor, state, dt, snap)
     local factor = 1 - math.exp(-20 * dt)
     if snap and actor.state and snap(actor.state, state.state) then factor = 1 end
     if (actor.x - state.x)^2 + (actor.z - state.z)^2 > 4 then factor = 1 end
-    actor.x = actor.x + (state.x - actor.x) * factor
-    actor.z = actor.z + (state.z - actor.z) * factor
+    local dx, dz = (state.x - actor.x) * factor, (state.z - actor.z) * factor
+    actor.x, actor.z = actor.x + dx, actor.z + dz
     local turn = (state.yaw - actor.yaw + math.pi) % (2 * math.pi) - math.pi
     actor.yaw = actor.yaw + turn * factor
     actor.speed = actor.speed + (state.speed - actor.speed) * factor
-    actor.phase = actor.phase + dt * actor.speed * 3.9
+    if factor < 1 then actor.distance = actor.distance + math.sqrt(dx * dx + dz * dz) end
     actor.state = state.state
 end
 
@@ -26,7 +26,7 @@ function Actors:update(states, dt)
         if not self.visible[id] or self.visible[id].name ~= state.name then
             self.visible[id] = {
                 id = id, name = state.name, x = state.x, z = state.z,
-                yaw = state.yaw, speed = 0, phase = 0,
+                yaw = state.yaw, speed = 0, distance = 0,
             }
         end
         smooth(self.visible[id], state, dt, self.snap)

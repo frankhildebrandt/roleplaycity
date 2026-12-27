@@ -103,6 +103,8 @@ function Pair:walk(me, other, elapsed, received)
         self:stage("table")
     elseif state == "table" then
         x, z = tableWalk(self, me, other, session)
+    elseif state == "seating" and elapsed >= 0.5 then
+        self:stage("together")
     elseif state == "together" and received >= 20 then
         self:stage("complete")
     end
@@ -132,20 +134,27 @@ function Pair:run()
             self.client.voice:capture(self.appearanceOK, function(packet) session:voice(packet) end)
             if self.appearanceOK then
                 assert(me.state.look == selected[self.slot] and other.state.look == selected[3 - self.slot])
-                self.mouthOK = self.mouthOK or self.client.voice:level(other.id) > 0.01
             end
             session.host:flush()
         end
         self.client:render(now, self.capture)
+        if self.appearanceOK and other then
+            local jaw = self.client.scene.avatars[other.id].motion.jaw
+            self.mouthOK = self.mouthOK or (self.client.voice:level(other.id) > 0.01 and jaw > 0.04)
+            if self.state == "closed" and now - self.since > 0.65 then
+                assert(jaw < 0.02, "The mouth kept moving behind the closed door")
+                self.quietOK = true
+            end
+        end
         self.capture = nil
         assert(now < deadline, "Pair timeout in " .. (self.state or "handshake"))
     until window.closing()
     self.client:close()
     assert(self.distanceOK and self.doorOK and self.waved and self.state == "complete")
-    assert(self.appearanceOK and self.mouthOK)
+    assert(self.appearanceOK and self.mouthOK and self.quietOK)
     assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
     assert(self.stats.opens == 1 and self.stats.closes == 1)
-    print(("PASS pair %d | sent %d | decoded %d | editor, voice level, distance, doors, wave, resume, seats OK")
+    print(("PASS pair %d | sent %d | decoded %d | editor, voice, mouth, distance, doors, wave, resume, seats OK")
         :format(self.slot, self.stats.captured, self.stats.received))
 end
 

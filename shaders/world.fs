@@ -5,7 +5,10 @@ in vec3 normal;
 in vec4 tint;
 in vec3 shadow;
 in vec2 uv;
+in vec2 secondary;
 in float height;
+in vec3 fiber;
+in vec3 rest;
 uniform vec3 sun;
 uniform vec3 eye;
 uniform float time;
@@ -20,6 +23,24 @@ uniform int surface;
 uniform int pass;
 out vec4 finalColor;
 
+#include "skin.glsl"
+#include "hair.glsl"
+
+// The portrait light covers a single person, with a wider penumbra than the sun.
+float studioShadow(vec3 n, vec3 key) {
+    if (pass != 3 || any(greaterThan(abs(shadow.xy - 0.5), vec2(0.49)))) return 0.0;
+    float bias = 0.00042 + 0.00078 * (1.0 - max(0.0, dot(n, key)));
+    vec2 delta = vec2(0.00124, 0.0);
+    const mat2 spiral = mat2(-0.73737, 0.67549, -0.67549, -0.73737);
+    float result = 0.0;
+    for (int i = 0; i < 24; ++i) {
+        float depth = texture(shadowMap, shadow.xy + delta * sqrt(float(i) + 0.4)).r;
+        result += smoothstep(0.0, 0.00185, shadow.z - bias - depth);
+        delta = spiral * delta;
+    }
+    return result / 24.0;
+}
+
 float shade(float incidence) {
     vec2 edge = abs(shadow.xy * 2.0 - 1.0);
     if (max(edge.x, edge.y) >= 1.0 || incidence < 0.01) return 0.0;
@@ -32,45 +53,27 @@ float shade(float incidence) {
     return result / 9.0 * (1.0 - smoothstep(0.82, 1.0, max(edge.x, edge.y)));
 }
 
-vec3 stubble(vec3 skin) {
-    float density = detail.w == 2.0 ? tint.g : max(tint.r, tint.g);
-    vec2 p = uv * vec2(4300.0, 3300.0);
-    vec2 cell = floor(p);
-    float seed = fract(52.982 * fract(dot(cell, vec2(0.06711, 0.00584))));
-    float strand = mix(seed, 0.48, smoothstep(0.9, 3.0, length(fwidth(p))));
-    float coverage = detail.w == 1.0 ? 0.38 : 0.91;
-    float opacity = min(1.0, coverage * density * (0.5 + strand));
-    return mix(skin, detail.rgb * (0.34 + 0.68 * strand), opacity);
-}
-
 vec3 albedo(out float opacity) {
     opacity = 1.0;
     if (surface == 0) return tint.rgb;
-    vec4 texel = texture(texture0, uv);
+    if (surface == 10) return lockColor(opacity);
+    vec4 texel = texture(texture0, uv, hair() ? -0.65 : -0.15);
     if (texel.a < 0.04 || (pass == 1 && texel.a < 0.5)) discard;
-    if (surface == 1 && detail.w > 0.0) return stubble(texel.rgb * colDiffuse.rgb);
+    if (surface == 1 && pass != 1) return skinColor(texel.rgb * colDiffuse.rgb);
     if (surface == 9) opacity = texel.a;
     if (surface == 3) {
         if (texel.a < 0.5) discard;
-        return pow(texel.rgb, vec3(0.82));
+        return mix(texel.rgb, vec3(dot(texel.rgb, vec3(0.26, 0.63, 0.11))), 0.24);
     }
     if (surface == 6) {
         opacity = texel.a * 0.58;
         return vec3(0.105, 0.063, 0.051);
     }
-    if (surface == 2 || surface == 5 || surface == 8) {
+    if (hair()) return hairColor(texel, opacity);
+    if (surface == 5) {
         float strand = dot(texel.rgb, vec3(0.25, 0.62, 0.13));
-        if (surface == 5) {
-            opacity = min(1.0, texel.a * 1.30);
-            return colDiffuse.rgb * (0.33 + strand * 2.0);
-        }
-        if (surface == 2 && texel.a < 0.73) discard;
-        if (surface == 8) {
-            if (texel.a >= 0.73) discard;
-            opacity = texel.a;
-        }
-        float brightness = 0.23 + 2.82 * strand / (1.0 + 1.27 * strand * strand);
-        return colDiffuse.rgb * brightness;
+        opacity = min(1.0, texel.a * 1.30);
+        return colDiffuse.rgb * (0.33 + strand * 2.0);
     }
     if (surface == 4) {
         vec3 dyed = vec3(dot(texel.rgb, vec3(0.23, 0.63, 0.14))) * colDiffuse.rgb * 1.55;
@@ -84,24 +87,36 @@ vec3 albedo(out float opacity) {
 vec3 eyeLight(vec3 rgb, vec3 base) {
     vec2 pupil = uv.x > 0.5 ? vec2(0.705, 0.297) : vec2(0.295, 0.702);
     vec2 iris = uv - pupil;
-    float glint = 1.0 - smoothstep(0.007, 0.023, length(iris - vec2(-0.034, -0.035)));
-    glint += 0.5 * (1.0 - smoothstep(0.003, 0.013, length(iris - vec2(0.051, -0.014))));
-    return mix(rgb, base, 0.38) + vec3(0.91, 0.94, 1.0) * glint;
+    float glint = 1.0 - smoothstep(0.005, 0.018, length(iris - vec2(-0.036, -0.037)));
+    glint += 0.32 * (1.0 - smoothstep(0.003, 0.012, length(iris - vec2(0.051, -0.014))));
+    float radius = length(iris);
+    vec3 color = mix(rgb, base, 0.22) * (0.69 + 0.32 * smoothstep(-0.066, 0.009, iris.y));
+    color *= 1.0 + 0.20 * (1.0 - smoothstep(0.06, 0.11, radius));
+    color = mix(vec3(0.026, 0.020, 0.017), color, smoothstep(0.032, 0.047, radius));
+    return color + vec3(0.81, 0.86, 0.94) * glint;
 }
 
 vec3 portrait(vec3 base, vec3 n, vec3 v) {
     vec3 key = normalize(vec3(0.65, 0.78, -0.75));
     vec3 rim = normalize(vec3(-0.74, 0.44, 0.65));
-    float wrap = surface == 1 ? 0.31 : 0.13;
-    float diffuse = max(0.0, (dot(n, key) + wrap) / (1.0 + wrap));
+    float visibility = 1.0 - (hair() ? 0.27 : 0.67) * studioShadow(n, key);
+    float diffuse = max(0.0, (dot(n, key) + 0.13) / 1.13);
     float edge = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
     float back = max(0.0, dot(n, rim));
     vec3 bounce = vec3(0.38, 0.435, 0.49) + 0.095 * n.y;
-    vec3 light = bounce + vec3(0.80, 0.69, 0.58) * diffuse;
+    if (surface == 1) {
+        vec3 fill = vec3(0.42, 0.45, 0.51) + 0.061 * n.y;
+        vec3 lit = skinLight(base, n, v, key, vec3(0.71, 0.67, 0.63), visibility);
+        return skinHighlights(base * fill + lit + (base + 0.31 * edge) * vec3(0.49, 0.67, 0.72) * back);
+    }
+    vec3 light = bounce + vec3(0.80, 0.69, 0.58) * diffuse * visibility;
     light += vec3(0.52, 0.71, 0.77) * back;
-    float gloss = surface == 3 ? 0.48 : (surface == 1 ? 0.044 : 0.022);
+    float gloss = surface == 3 ? 0.14 : 0.022;
     float specular = pow(max(dot(n, normalize(v + key)), 0.0), surface == 3 ? 160.0 : 32.0);
-    return base * light + gloss * specular + vec3(0.20, 0.30, 0.33) * edge * back;
+    vec3 edgeColor = hair() ? base * vec3(0.23, 0.31, 0.38) : vec3(0.20, 0.30, 0.33);
+    vec3 color = base * light + gloss * specular * visibility + edgeColor * edge * back;
+    if (hair()) color += hairSheen(base, n, v, key) * visibility + hairSheen(base, n, v, rim) * 0.64;
+    return color;
 }
 
 void main() {
@@ -112,17 +127,21 @@ void main() {
         return;
     }
     vec3 n = normalize(normal);
-    if (surface != 0 && !gl_FrontFacing) n = -n;
-    if (pass == 2) {
+    if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
+    if (pass >= 2) {
         vec3 color = portrait(base, n, normalize(eye - position));
         if (surface == 3) color = eyeLight(color, base);
         finalColor = vec4(color, opacity);
         return;
     }
     float incidence = max(dot(n, sun), 0.0);
-    float light = incidence * (1.0 - shade(incidence));
+    float visibility = 1.0 - shade(incidence);
+    float light = incidence * visibility;
     vec3 ambient = vec3(0.62, 0.68, 0.76) + 0.09 * n.y + 0.035 * n.x;
     vec3 rgb = base * (ambient + vec3(0.49, 0.41, 0.30) * light);
+    if (surface == 1)
+        rgb = base * ambient + skinLight(base, n, normalize(eye - position), sun, vec3(0.47, 0.41, 0.34), visibility);
+    if (hair()) rgb += hairSheen(base, n, normalize(eye - position), sun) * visibility;
     for (int i = 0; i < lampCount; ++i) {
         vec3 delta = lamp[i].xyz - position;
         float d2 = max(0.001, dot(delta, delta));
@@ -137,6 +156,7 @@ void main() {
         rgb += vec3(0.16, 0.23, 0.26) * smoothstep(1.58, 2.0, ripples);
     }
     float haze = smoothstep(16.0, 140.0, length(position - eye));
+    if (surface == 1) rgb = skinHighlights(rgb);
     if (surface == 3) rgb = eyeLight(rgb, base);
     finalColor = vec4(mix(rgb, vec3(0.78, 0.87, 0.91), haze), opacity);
 }

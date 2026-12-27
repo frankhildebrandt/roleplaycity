@@ -1,5 +1,6 @@
 local found = false
-for _, suite in ipairs({"world", "seating", "streaming", "protocol", "controls", "editor", "audio", "network", "capacity"}) do
+local suites = {"world", "seating", "streaming", "protocol", "controls", "editor", "motion", "audio", "network", "capacity"}
+for _, suite in ipairs(suites) do
     if not arg[2] or arg[2] == suite then
         found = true
         require("tests." .. suite)

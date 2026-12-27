@@ -31,9 +31,9 @@ RenderTexture makeDepthBuffer(int size) {
 
 class Renderer {
   public:
-    explicit Renderer(int resolution)
+    Renderer(int resolution, const std::string& vertex, const std::string& fragment)
         : depth(makeDepthBuffer(resolution)), plain(LoadMaterialDefault()), lit(LoadMaterialDefault()) {
-        lit.shader = LoadShader("shaders/world.vs", "shaders/world.fs");
+        lit.shader = LoadShaderFromMemory(vertex.c_str(), fragment.c_str());
         if (lit.shader.id == rlGetShaderIdDefault()) {
             throw std::runtime_error("World shader failed to compile");
         }
@@ -60,13 +60,18 @@ class Renderer {
         rlUnloadFramebuffer(depth.id);
     }
 
-    void beginShadow(float x, float z, float sx, float sy, float sz, float span) {
+    void beginShadow(float x, float z, float sx, float sy, float sz, float span,
+                     sol::optional<float> height) {
         direction = Vector3Normalize({sx, sy, sz});
-        Vector3 focus{x, 0, z};
+        Vector3 focus{x, height.value_or(0), z};
         const Camera3D light{focus + direction * 80, focus, {0, 1, 0}, span, CAMERA_ORTHOGRAPHIC};
         BeginTextureMode(depth);
         ClearBackground(WHITE);
         BeginMode3D(light);
+        if (height) {
+            const double half = span * 0.5;
+            rlSetMatrixProjection(MatrixOrtho(-half, half, -half, half, 78.0, 82.0));
+        }
         lightSpace = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
         shadowPass = true;
         setPass(1);
@@ -94,7 +99,6 @@ class Renderer {
                                rpc::color(horizon));
         BeginMode3D(view);
         setPass(0);
-        SetShaderValueMatrix(lit.shader, lightMatrix, lightSpace);
         SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
         SetShaderValue(lit.shader, sun, &direction, SHADER_UNIFORM_VEC3);
         SetShaderValue(lit.shader, time, &seconds, SHADER_UNIFORM_FLOAT);
@@ -104,33 +108,31 @@ class Renderer {
             SetShaderValueV(lit.shader, lampColors, colors.data(), SHADER_UNIFORM_VEC3, count);
             count = 0;
         }
-        constexpr int slot = 10;
-        rlEnableShader(lit.shader.id);
-        rlActiveTextureSlot(slot);
-        rlEnableTexture(depth.depth.id);
-        rlSetUniform(shadowMap, &slot, SHADER_UNIFORM_INT, 1);
-        rlActiveTextureSlot(0);
+        bindShadow();
     }
 
-    void studio(float distance, float target, float fov, float centerX, float centerY) {
+    void studio(float distance, float target, float fov, float centerX, float centerY,
+                sol::optional<bool> shadows) {
         view = {{0, target, -distance}, {0, target, 0}, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
         BeginMode3D(view);
         auto projection = rlGetMatrixProjection();
         projection.m8 = 1 - 2 * centerX / GetScreenWidth();
         projection.m9 = 2 * centerY / GetScreenHeight() - 1;
         rlSetMatrixProjection(projection);
-        setPass(2);
+        setPass(shadows.value_or(false) ? 3 : 2);
         SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
+        if (shadows.value_or(false)) bindShadow();
     }
 
-    void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second) {
+    void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second, float third,
+              float fourth) {
         transform = MatrixRotateY(yaw);
         transform.m12 = x;
         transform.m13 = y;
         transform.m14 = z;
         rlEnableShader(lit.shader.id);
-        const Vector2 weights{first, second};
-        rlSetUniform(blend, &weights, SHADER_UNIFORM_VEC2, 1);
+        const Vector4 weights{first, second, third, fourth};
+        rlSetUniform(blend, &weights, SHADER_UNIFORM_VEC4, 1);
         pose.upload(joints);
     }
 
@@ -174,6 +176,16 @@ class Renderer {
     }
 
   private:
+    void bindShadow() {
+        SetShaderValueMatrix(lit.shader, lightMatrix, lightSpace);
+        constexpr int slot = 10;
+        rlEnableShader(lit.shader.id);
+        rlActiveTextureSlot(slot);
+        rlEnableTexture(depth.depth.id);
+        rlSetUniform(shadowMap, &slot, SHADER_UNIFORM_INT, 1);
+        rlActiveTextureSlot(0);
+    }
+
     void setPass(int value) { SetShaderValue(lit.shader, pass, &value, SHADER_UNIFORM_INT); }
 
     void setSurface(int value) {
@@ -198,7 +210,8 @@ class Renderer {
 } // namespace
 
 void rpc::bindRenderer(sol::state& lua) {
-    auto renderer = lua.new_usertype<Renderer>("Renderer", sol::constructors<Renderer(int)>());
+    auto renderer = lua.new_usertype<Renderer>(
+        "Renderer", sol::constructors<Renderer(int, const std::string&, const std::string&)>());
     renderer.set_function("beginShadow", &Renderer::beginShadow);
     renderer.set_function("endShadow", &Renderer::endShadow);
     renderer.set_function("begin", &Renderer::begin);

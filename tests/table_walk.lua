@@ -8,7 +8,7 @@ return function(pair, me, other, session)
     if me.state.sitting then
         if other.state.sitting then
             assert(me.yaw * other.yaw < 0 and math.abs(me.z - other.z) < 0.01)
-            pair:stage("together")
+            pair:stage("seating")
         end
         return 0, 0
     end

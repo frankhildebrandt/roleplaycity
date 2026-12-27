@@ -1,4 +1,3 @@
-local Motion = require("games.linden.character.motion")
 local verbs = {sit = "Hinsetzen", stand = "Aufstehen", open = "Tür öffnen", close = "Tür schließen"}
 
 local function nameplates(client, me)
@@ -6,8 +5,8 @@ local function nameplates(client, me)
     local camera, renderer = client.camera, client.scene.renderer
     for id, actor in pairs(client.actors.visible) do
         if id ~= me.id then
-            local eyes = Motion.eyeHeight(tonumber(actor.state.look:sub(1, 1)), actor.state.sitting)
-            local head = {x = actor.x, y = eyes + 0.21, z = actor.z}
+            local motion = client.scene.avatars[id].motion
+            local head = {x = motion.x, y = motion.eyeY + 0.21, z = motion.z}
             local x, y, depth = renderer:project(head.x, head.y, head.z)
             if depth > 0 and depth < 22 and client.world:trace(camera.eye, head) == 1 then
                 result[#result + 1] = {

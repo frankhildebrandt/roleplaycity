@@ -33,11 +33,11 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-                        const std::array<int, 2>& channels) {
+                        const MorphChannels& channels) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || base->count > 65535 || part.type != cgltf_primitive_type_triangles || !part.indices ||
         part.indices->component_type != cgltf_component_type_r_16u || part.indices->count % 3 != 0 ||
-        part.indices->count > 3000000 || jointCount < 1 || jointCount > 32)
+        part.indices->count > 3000000 || jointCount < 1 || jointCount > jointLimit)
         throw std::runtime_error("Unsupported skinned mesh");
     auto read = [&](cgltf_attribute_type type, cgltf_type shape) {
         return unpack(cgltf_find_accessor(&part, type, 0), base->count, shape);
@@ -45,6 +45,9 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     auto positions = unpack(base, base->count, cgltf_type_vec3);
     auto normals = read(cgltf_attribute_type_normal, cgltf_type_vec3);
     auto uv = read(cgltf_attribute_type_texcoord, cgltf_type_vec2);
+    std::vector<float> secondary;
+    if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
+        secondary = unpack(data, base->count, cgltf_type_vec2);
     std::vector<Color> colors;
     for (size_t a = 0; a < part.attributes_count; ++a) {
         const auto& attribute = part.attributes[a];
@@ -66,7 +69,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
 
-    std::array<std::vector<float>, 2> deltas;
+    std::array<std::vector<float>, 2 * morphCount> deltas;
     for (size_t i = 0; i < channels.size(); ++i) {
         if (channels[i] < 0) continue;
         const auto& target = part.targets[channels[i]];
@@ -74,6 +77,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
             const auto& attribute = target.attributes[a];
             if (attribute.type == cgltf_attribute_type_position)
                 deltas[i] = unpack(attribute.data, base->count, cgltf_type_vec3);
+            if (attribute.type == cgltf_attribute_type_normal)
+                deltas[i + morphCount] = unpack(attribute.data, base->count, cgltf_type_vec3);
         }
     }
 
@@ -82,6 +87,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     gpu.vertices = positions.data();
     gpu.normals = normals.data();
     gpu.texcoords = uv.data();
+    gpu.texcoords2 = secondary.empty() ? nullptr : secondary.data();
     gpu.colors = colors.empty() ? nullptr : &colors.front().r;
     gpu.boneIndices = bones.data();
     gpu.boneWeights = weights.data();
@@ -90,13 +96,15 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     if (!gpu.indices) throw std::bad_alloc();
     std::copy(indices.begin(), indices.end(), gpu.indices);
     UploadMesh(&gpu, false);
-    gpu.vertices = gpu.normals = gpu.texcoords = gpu.boneWeights = nullptr;
+    gpu.vertices = gpu.normals = gpu.texcoords = gpu.texcoords2 = gpu.boneWeights = nullptr;
     gpu.boneIndices = nullptr;
     gpu.colors = nullptr;
+    // The element buffer uses no vertex attribute. Slot 6 is available alongside 9 through 15.
+    constexpr std::array<unsigned int, 2 * morphCount> slots{9, 10, 11, 12, 13, 14, 15, 6};
     rlEnableVertexArray(gpu.vaoId);
     for (size_t i = 0; i < buffers.size(); ++i) {
         if (deltas[i].empty()) continue;
-        const auto slot = static_cast<unsigned int>(9 + i);
+        const auto slot = slots[i];
         buffers[i] = rlLoadVertexBuffer(deltas[i].data(), deltas[i].size() * sizeof(float), false);
         rlSetVertexAttribute(slot, 3, RL_FLOAT, false, 0, 0);
         rlEnableVertexAttribute(slot);

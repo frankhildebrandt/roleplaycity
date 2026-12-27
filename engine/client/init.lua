@@ -100,9 +100,12 @@ function Client:render(time, capture)
         for id, actor in pairs(self.actors.visible) do
             actor.level = self.voice:level(id ~= player.id and id or nil)
         end
-        if self.style.viewpoint then self.style.viewpoint(self.camera, self.session.players[player.id]) end
-        self.camera:place(self.world, player)
-        self.scene:update(player, self.actors.visible, capture ~= nil)
+        self.scene:update(player, self.actors.visible, time, capture ~= nil)
+        local anchor
+        if self.style.viewpoint then
+            anchor = self.style.viewpoint(self.camera, self.session.players[player.id], self.scene.avatars[player.id])
+        end
+        self.camera:place(self.world, anchor or player)
         self.scene:render(player, self.actors.visible, self.camera, time)
     else
         window.begin()

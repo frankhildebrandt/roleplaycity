@@ -1,21 +1,26 @@
 local Tiles = require("engine.client.tiles")
+local shader = require("engine.client.shader")
 local Scene = {}
 Scene.__index = Scene
 
 function Scene.new(world, style, fonts)
     return setmetatable({
-        world = world, style = style, fonts = fonts, renderer = Renderer.new(style.shadowSize),
+        world = world, style = style, fonts = fonts,
+        renderer = Renderer.new(style.shadowSize, shader("world.vs"), shader("world.fs")),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
     }, Scene)
 end
 
-function Scene:update(player, actors, warmup)
+-- Pose each avatar once so the camera, shadows and color pass agree about its position.
+function Scene:update(player, actors, time, warmup)
     self.tiles:update(player, warmup and 10 or nil)
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
     end
-    for id in pairs(actors) do
-        if not self.avatars[id] then self.avatars[id] = self.style.avatar.new(id) end
+    for id, actor in pairs(actors) do
+        local avatar = self.avatars[id] or self.style.avatar.new(id)
+        self.avatars[id] = avatar
+        if avatar.animate then avatar:animate(actor, time, actors, self.world) end
     end
 end
 
@@ -35,7 +40,11 @@ function Scene:draw(player, actors, camera, time, shadow)
         end
     end
     for id, avatar in pairs(self.avatars) do
-        if shadow or id ~= player.id or not camera.inside then avatar:draw(renderer, actors[id], time) end
+        if shadow or id ~= player.id or not camera.inside then
+            local actor = actors[id]
+            local distance = math.sqrt((actor.x - camera.eye.x)^2 + (actor.z - camera.eye.z)^2)
+            avatar:draw(renderer, actor, time, distance)
+        end
     end
 end
 

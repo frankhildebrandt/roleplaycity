@@ -37,7 +37,8 @@ class Rig {
             if (mesh.target_names_count != primitive.targets_count)
                 throw std::runtime_error("Expected named morph targets for " + name);
             std::vector<float> targets(primitive.targets_count);
-            std::array<int, 2> channels{-1, -1};
+            rpc::MorphChannels channels;
+            channels.fill(-1);
             for (size_t t = 0; t < mesh.target_names_count; ++t) {
                 const auto* key = mesh.target_names[t];
                 targets[t] = std::clamp(weights.get_or(key, 0.0f), 0.0f, 1.0f);
@@ -80,17 +81,41 @@ Pose::Pose(const cgltf_skin& skin) {
     }
 }
 
-void Pose::rotate(const std::string& name, float pitch, float yaw, float roll) {
-    for (auto& joint : joints) {
-        if (joint.name != name) continue;
-        joint.rotation = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
-        joint.rotation = MatrixMultiply(joint.rotation, MatrixRotateY(yaw));
-        return;
-    }
+size_t Pose::index(const std::string& name) const {
+    for (size_t i = 0; i < joints.size(); ++i)
+        if (joints[i].name == name) return i;
     throw std::runtime_error("Unknown joint " + name);
 }
 
-void Pose::upload(int location) {
+static Matrix rotation(float pitch, float yaw, float roll) {
+    return MatrixMultiply(MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch)), MatrixRotateY(yaw));
+}
+
+void Pose::rotate(const std::string& name, float pitch, float yaw, float roll) {
+    joints[index(name)].rotation = rotation(pitch, yaw, roll);
+    dirty = true;
+}
+
+// Compose a second rotation in the parent frame without converting back to Euler angles.
+void Pose::turn(const std::string& name, float pitch, float yaw, float roll) {
+    auto& joint = joints[index(name)];
+    joint.rotation = MatrixMultiply(joint.rotation, rotation(pitch, yaw, roll));
+    dirty = true;
+}
+
+std::tuple<float, float, float> Pose::pivot(const std::string& name) const {
+    const auto p = joints[index(name)].pivot;
+    return {p.x, p.y, p.z};
+}
+
+std::tuple<float, float, float> Pose::point(const std::string& name, float x, float y, float z) {
+    update();
+    const auto p = Vector3Transform({x, y, z}, matrices[index(name)]);
+    return {p.x, p.y, p.z};
+}
+
+void Pose::update() {
+    if (!dirty) return;
     for (size_t i = 0; i < joints.size(); ++i) {
         const auto& joint = joints[i];
         const auto& p = joint.pivot;
@@ -99,13 +124,19 @@ void Pose::upload(int location) {
         if (joint.parent >= 0) transform = MatrixMultiply(transform, matrices[joint.parent]);
         matrices[i] = transform;
     }
+    dirty = false;
+}
+
+void Pose::upload(int location) {
+    update();
     rlSetUniformMatrices(location, matrices.data(), static_cast<int>(joints.size()));
 }
 
 void bindRig(sol::state& lua) {
     lua.new_usertype<Surface>("Surface", sol::constructors<Surface(const std::string&)>());
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor);
-    lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate);
+    lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
+                           &Pose::pivot, "point", &Pose::point);
     lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "part", &Rig::part, "pose",
                           &Rig::pose);
 }

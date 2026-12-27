@@ -12,6 +12,8 @@ Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die
 
 Drücke im Spiel **K**. Mit **Zufall** bekommst du einen Vorschlag. Ziehe die Figur mit der linken Maustaste, um sie zu drehen. Das Mausrad zoomt zwischen Porträt und Ganzkörperansicht.
 
+Im Porträt siehst du einzelne Strähnen, Bartstoppeln und den unterschiedlichen Glanz auf Wangen und Lippen. Probier im Spiel einen Pferdeschwanz aus und wechsle beim Laufen die Richtung. Die Spitzen schwingen nach. Im Gespräch schauen sich die Figuren an und reagieren auf die Stimme des Gegenübers.
+
 ![Der Charaktereditor im laufenden 3D-Client](docs/charakter.png)
 
 | Reiter | Auswahl |
@@ -102,7 +104,7 @@ ctest --test-dir build --output-on-failure
 ./build/roleplaycity check3d
 ```
 
-CTest prüft unter anderem den Editor, Kartengrenzen, Sitzplätze, Kollisionen, Opus und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft das Gespräch mit synthetischen Sprachdaten. `check3d` speichert Ansichten von Stadt, Editor, Mimik und Kleidung unter `build/`. Beide Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
+CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. Beide Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
 
 Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --lan 192.168.1.20` starten. Sobald der erste Client verbunden ist, auf dem zweiten Gerät innerhalb von vier Minuten `pair --host 192.168.1.20 --slot 2 --name Mira` ausführen. Beide Clients melden am Ende `PASS pair`.
 

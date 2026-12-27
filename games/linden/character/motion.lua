@@ -1,51 +1,96 @@
-local Motion = {}
-local sin, cos, min, max = math.sin, math.cos, math.min, math.max
+local Gait = require("games.linden.character.gait")
+local Gesture = require("games.linden.character.gesture")
+local Expression = require("games.linden.character.expression")
+local Motion = {eyeHeight = Expression.eyeHeight}
+Motion.__index = Motion
 
-function Motion.expression(player, time)
-    local cycle = (time + player.id * 1.73) % (3.2 + player.id % 5 * 0.41)
-    local blink = max(0, 1 - math.abs(cycle - 0.11) / 0.095)
-    local speech = min(1, max(0, (player.level or 0) - 0.004) * 8)
-    return blink, speech
+local sin, cos, pi = math.sin, math.cos, math.pi
+local min, max = math.min, math.max
+
+local function ease(t)
+    t = min(1, max(0, t))
+    return t * t * (3 - 2 * t)
 end
 
-function Motion.eyeHeight(body, seated)
-    return (body == 1 and 1.70 or 1.59) - (seated and (body == 1 and 0.41 or 0.34) or 0)
+-- Closed-form critical damping keeps the loose ends stable at uneven frame rates.
+local function spring(value, speed, target, frequency, dt)
+    local x = value - target
+    local motion = (speed + frequency * x) * dt
+    local decay = math.exp(-frequency * dt)
+    return target + (x + motion) * decay, (speed - frequency * motion) * decay
 end
 
-local function arm(pose, side, sign, stride, wave, seated, timer, restAngle)
-    local lift = 1 - wave
-    local pitch = -(sign * stride + 0.1) * lift + 0.35 * seated
-    local roll = sign * (0.74 * wave - restAngle * lift)
-    pose:rotate("upperarm_" .. side, pitch, 0, roll)
-    local swing = wave * (1.45 + 0.31 * sin(timer * 13))
-    pose:rotate("lowerarm_" .. side, -0.65 + 1.33 * wave + 1.05 * seated, 0, sign * swing)
-    pose:rotate("hand_" .. side, -0.06, -sign * wave * 0.28, sign * 0.05 * wave)
+function Motion.new(pose, body)
+    local height = Expression.eyeHeight(body, false)
+    return setmetatable({
+        pose = pose, body = body, gait = Gait.new(pose), face = Expression.new(),
+        height = height, drop = height - Expression.eyeHeight(body, true),
+        standing = {}, sitting = {},
+        roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
+    }, Motion)
 end
 
-local function leg(pose, side, sign, stride, lift, seated)
-    local pitch = seated and 1.42 or sign * stride + 0.18 * lift
-    local knee = seated and -1.42 or -0.72 * lift
-    pose:rotate("thigh_" .. side, pitch, 0, -sign * 0.045)
-    pose:rotate("calf_" .. side, knee, 0, 0)
-    pose:rotate("foot_" .. side, -(pitch + knee) * 0.65, -sign * 0.08, 0)
+function Motion:hair(yaw, dt, phase)
+    local turn = (yaw - (self.hairYaw or yaw) + pi) % (2 * pi) - pi
+    local rate = max(-4, min(4, turn / max(dt, 0.001)))
+    local move, run = self.gait.move, self.gait.run
+    local sweep = -0.105 * rate + (0.12 + 0.16 * run) * move * sin(phase)
+    local bounce = move * (-0.078 - 0.15 * run + 0.16 * cos(2 * phase))
+    self.roll, self.rollSpeed = spring(self.roll, self.rollSpeed, sweep, 17, dt)
+    self.tip, self.tipSpeed = spring(self.tip, self.tipSpeed, self.roll, 14, dt)
+    self.lift, self.liftSpeed = spring(self.lift, self.liftSpeed, bounce, 16, dt)
+    self.hairYaw = yaw
+    self.pose:rotate("hair", self.lift, 0, self.roll)
+    self.pose:rotate("ends", self.lift * 0.38, 0, self.tip * 0.80)
 end
 
-function Motion.apply(pose, player, body, time)
-    local state, phase = player.state, player.phase
-    local speed = min(1, player.speed / 4.7)
-    local stride = sin(phase) * speed * 0.57
-    local wave = max(0, min(1, state.wave * 5, (2 - state.wave) * 5))
-    local rest = state.sitting and 1 or 0
-    local breath = sin(time * 1.85 + player.id * 1.9)
-    pose:rotate("spine_03", 0.08 * speed + 0.01 * breath, -0.11 * stride, 0)
-    pose:rotate("head", -0.045 * speed - 0.011 * breath, 0.08 * stride, 0.012 * breath)
-    local restAngle = body == 1 and 0.51 or 0.46
-    arm(pose, "l", -1, stride, wave, rest * (1 - wave), state.wave, restAngle)
-    arm(pose, "r", 1, stride, 0, rest, 0, restAngle)
-    leg(pose, "l", -1, stride, max(0, -cos(phase)) * speed, state.sitting)
-    leg(pose, "r", 1, stride, max(0, cos(phase)) * speed, state.sitting)
-    if state.sitting then return body == 1 and -0.41 or -0.34 end
-    return -0.044 * speed * cos(phase)^2
+-- Interpolate only the visible skeleton. The server and collision system retain the actual seat.
+function Motion:place(player, dt)
+    local seated = player.state.sitting
+    local current = seated and self.sitting or self.standing
+    current.x, current.z, current.yaw = player.x, player.z, player.yaw
+    local target = seated and 1 or 0
+    self.seat = min(1, max(0, (self.seat or target) + (2 * target - 1) * dt / 0.41))
+    local blend = ease(self.seat)
+    self.seated, self.eyeY = blend, self.height - self.drop * blend
+    local a, b = self.standing, self.sitting
+    if blend == target then
+        self.x, self.z, self.yaw = player.x, player.z, player.yaw
+    else
+        self.x = a.x + (b.x - a.x) * blend
+        self.z = a.z + (b.z - a.z) * blend
+        self.yaw = a.yaw + ((b.yaw - a.yaw + pi) % (2 * pi) - pi) * blend
+    end
+    return blend
+end
+
+-- Update once before both render passes. Snaps between seats do not add walking distance.
+function Motion:apply(player, time, actors, world)
+    local dt = self.time and time - self.time or 1
+    if dt <= 0 or dt > 0.25 then dt = 1 end
+    local state, distance = player.state, player.distance or 0
+    local travel = max(0, distance - (self.distance or 0))
+    self.time, self.distance = time, distance
+    local seated = self:place(player, dt)
+    local elapsed = 2 - state.wave
+    local wave = ease(elapsed / 0.32) * ease(state.wave / 0.40)
+    local pose, gait, face = self.pose, self.gait, self.face
+    self.offset = gait:apply(player.speed, travel, seated, self.drop)
+    self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, wave, actors, world)
+
+    local phase, beat = 2 * pi * gait.phase, time + player.id * 1.91
+    local breath = sin(beat * 1.76) + 0.18 * sin(beat * 3.52)
+    local sway = sin(beat * 0.91) * 0.018 * (1 - gait.move) + 0.043 * gait.move * cos(phase - 1.07)
+    local twist = gait.move * cos(phase + 0.27)
+    local lean = -0.085 * gait.move - 0.18 * gait.run - 0.041 * seated - 0.19 * sin(pi * seated)
+    local nod = face.speech * (0.048 * sin(beat * 6.4) - 0.025)
+    pose:rotate("spine_01", 0.62 * lean, -0.062 * twist, sway)
+    pose:rotate("spine_03", 0.38 * lean + 0.014 * breath, 0.18 * twist + face.yaw * 0.16, -0.54 * sway)
+    pose:rotate("neck_01", -0.28 * lean + nod * 0.37, face.yaw * 0.27, -0.2 * sway)
+    pose:rotate("head", face.pitch - 0.56 * lean - 0.012 * breath + nod * 0.63,
+                face.yaw * 0.57 - 0.10 * twist, 0.021 * sin(beat * 1.16) + 0.05 * wave)
+    Gesture.apply(pose, self.body, gait, seated, wave, elapsed, breath)
+    self:hair(self.yaw + face.yaw, dt, phase)
 end
 
 return Motion

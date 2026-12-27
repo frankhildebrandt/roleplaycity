@@ -14,7 +14,10 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 1. [controls.lua](../games/linden/controls.lua) meldet bei **E** die Absicht `use`. Der Client sendet keine gewünschte Zielposition.
 2. [server.lua](../engine/server.lua) ordnet die Nachricht dem Teilnehmer zu. [simulation.lua](../engine/simulation.lua) begrenzt die Aktionsrate. [Game.action](../games/linden/init.lua) ermittelt am Server die Tür oder den freien Sitzplatz und prüft beim Schließen, ob der Durchgang frei ist.
 3. Der Server simuliert mit 60 Hz. Er sendet mit 20 Hz den Zustand im Umkreis von 84 m. [interest.lua](../engine/interest.lua) grenzt die Suche räumlich ein. Die Teilnehmerzahl gilt für den ganzen Server.
-4. [session.lua](../engine/client/session.lua) verwirft veraltete Zustände. [actors.lua](../engine/client/actors.lua) glättet die Bewegung. [scene.lua](../engine/client/scene.lua) zeichnet Schatten, Welt, Figuren und Beschriftungen. Das HUD folgt im selben Bild.
+4. [session.lua](../engine/client/session.lua) verwirft veraltete Zustände. [actors.lua](../engine/client/actors.lua) glättet die Bewegung und zählt die zurückgelegte Strecke. Sprünge zum Sitzplatz oder nach einer Positionskorrektur über zwei Meter zählen dabei nicht mit.
+5. [scene.lua](../engine/client/scene.lua) ruft pro Figur und Bild einmal das optionale `avatar:animate(actor, time, actors, world)` auf. Die Kamera, beide Zeichenphasen für Schatten und Farbe sowie die Namensschilder verwenden dieselbe Pose. Beim Hinsetzen kann `viewpoint(camera, player, avatar)` die Kamera an der sichtbaren Figur ausrichten. Die Spielerposition auf dem Server gilt sofort.
+
+[shader.lua](../engine/client/shader.lua) fügt die Materialfunktionen für [Haut](../shaders/skin.glsl) und [Haare](../shaders/hair.glsl) in das GLSL-Programm ein. C++ übergibt den Quelltext an raylib. Das [Spielpaket](charaktere.md) wählt die Materialien, Gelenkwinkel und Gewichte für die Mimik in Lua.
 
 [ENet](../native/transport.cpp) verwendet drei UDP-Kanäle. Beitritt und Aktionen laufen zuverlässig über Kanal 0. Kanal 1 trägt Bewegung und Zustandsbilder, Kanal 2 Sprache. Beide verwenden keine erneute Übertragung veralteter Pakete. Bleiben Eingaben länger als 250 ms aus, beendet der Server die Bewegung.
 
