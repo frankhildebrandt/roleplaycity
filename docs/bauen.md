@@ -94,6 +94,17 @@ python3 scripts/objects/import_asset.py pfad/zum/pavillon.glb pavillon
 
 Die Kommandozeile aktualisiert die angegebene ID direkt. Für einen Probelauf `--output build/probe` ergänzen. Das Ergebnis besteht aus `assets/objects/pavillon/model.glb` und `manifest.lua`. Die erste Datei enthält die optimierte Geometrie und Texturen. Die zweite liefert Abmessungen, Detailstufen und Kollisionsboxen. Die ursprüngliche Blender-Datei bleibt die bearbeitbare Quelle.
 
+## Wann sich Greenware und Marmor lohnen
+
+Blender bleibt der direkte Weg für Einzelstücke, freie Modellierung und die visuelle Kontrolle vor dem Export. Für Serien mit vielen Varianten lohnt sich ein Modellrezept als Text. Ein Agent kann die Parameter ändern und die Modelle ohne Grafikfenster neu erzeugen. Client und Server brauchen dafür keine neuen Abhängigkeiten.
+
+- **[Greenware](https://pypi.org/project/greenware/0.1.7/)** eignet sich für maßabhängige Bauteile, Möbel und Vegetation. Beim Silbersee-Test passte das Python-Rezept für die Bank bei 1,48 m, 1,86 m und 2,18 m Breite die Sitzpunkte und Kollisionsboxen mit an.
+- **[Marmor](https://github.com/AndreaDev3D/Marmor/releases/tag/v0.7.0)** eignet sich für Ausstattungsgegenstände mit Beschriftungen und Gebrauchsspuren. Beim Fahrkartenautomaten bündelte es die Oberflächen in einem Texturatlas. Die Materialwahl lässt sich im Rezept für weitere Varianten ändern.
+
+**Importtest am Silbersee.** Der [Importer](../scripts/objects/import_asset.py) lehnte alle sieben unveränderten Nahmodelle ab. Je nach Modell enthielten sie zusätzliche Materialtexturen, Leuchteffekte oder Vertexfarben. Nachdem wir bei den beiden Bänken nur die Grundfarbtexturen beibehalten und die drei Detailstufen je Bank in einer GLB zusammengeführt hatten, gelang der Import. Bei jeweils 3.216 Dreiecken in der Nähe ergaben sich vier Materialgruppen für Greenware und eine für Marmor. Die Auswirkung auf die Bildrate muss im Spiel gemessen werden.
+
+**Für den Spiel-Export** die gewünschten Details in die deckende Grundfarbe einbacken und die Objekte [wie in Blender beschrieben](#in-blender-vorbereiten) mit `LOD0_`, `LOD1_` und `LOD2_` benennen. Beide Testimporte hatten ohne `COL_`-Objekte null Kollisionsboxen. Deshalb die Körper aus Greenware-Metadaten oder Marmor-Hüllen als aufrechte `COL_`-Boxen nachbilden, Sitzplätze in [catalog.lua](../games/linden/placements/catalog.lua) eintragen und die Kollisionen mit **F3** prüfen.
+
 ## Begehbarkeit und Leistung
 
 **Der Server prüft ausschließlich die Kollisionsformen.** Für eine Tür zwei schmale Wände mit einer Lücke modellieren. Die Spielfigur hat 0,32 m Radius. Die lichte Breite sollte deutlich über 0,64 m liegen, die Unterkante des Türsturzes über 2,08 m. Beim Seehaus sichern 15 Boxen die Wände, Pfosten, Einbauten und den Sturz. Bei Bäumen genügt oft eine Box um den Stamm. Ohne `COL_` bleibt ein importiertes Objekt durchlässig. Die Kamera berücksichtigt die Höhe der Boxen. Eine offene Tür lässt sich separat in Lua um eine interaktive Türlogik ergänzen.
