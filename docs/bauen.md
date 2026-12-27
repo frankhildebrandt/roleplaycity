@@ -1,0 +1,117 @@
+# Vom Blender-Modell auf die Insel
+
+Die lokale Bauansicht arbeitet auf demselben Gelände wie das Spiel. Du kannst einen Platzhalter verteilen, das Modell später in Blender bauen und mit **F5** alle Vorkommen aktualisieren. Die Bauansicht startet ohne Server und ohne Sprachgeräte.
+
+![Bauansicht am Silbersee mit Katalog und Platzierungsvorschau](bauansicht.png)
+
+## In zwei Minuten zum ersten Objekt
+
+1. Im entpackten Paket **Bauansicht.command** auf dem Mac oder **Bauansicht.cmd** unter Windows starten. Aus dem Quellcode geht es mit `./build/roleplaycity workshop` oder `.\build\Release\roleplaycity.exe workshop`.
+2. **Tab** drücken, **Bauflächen** wählen, **B04 · Am Mühlbach** anklicken und die Reise bestätigen. Das Grundstück ist eben. Der Ankunftspunkt in der Mitte bleibt frei.
+3. Im Katalog **Pavillon** wählen. Über dem Feld erscheint ein Entwurf mit vier Pfosten und Dach. Mit dem Mausrad heranzoomen, mit **Q/E** drehen, per Linksklick setzen. Den Cursor danach zur Seite bewegen, um die nächste Vorschau vom gesetzten Objekt zu unterscheiden.
+4. Zum Ausprobieren in Blender [pavillon.blend](../examples/blender/pavillon.blend) öffnen. Mit dem unten beschriebenen Export als `pavillon` ausgeben. Zurück in die Bauansicht wechseln und **F5** drücken. Das Modell übernimmt die Position und Drehung des Entwurfs. Auf dem Mac können für Funktionstasten zusätzlich **fn** oder die Globustaste nötig sein.
+5. Mit **F3** die Kollisionen prüfen und **Lua speichern** anklicken. Das Spiel anschließend neu starten und über **Tab** zur selben Fläche reisen. Zum Testen kannst du auch schon vor dem Blender-Export speichern.
+
+![Das exportierte Pavillon-Modell mit fünf Kollisionskörpern](pavillon.png)
+
+## Steuerung
+
+| Eingabe | Wirkung |
+| --- | --- |
+| WASD, mit Shift schneller | Kameraziel in der Landschaft bewegen |
+| Rechte Maustaste ziehen, Mausrad | Kamera drehen und neigen, Abstand ändern |
+| Linksklick im Modus Platzieren | Weitere Instanz des gewählten Modells setzen |
+| Auswählen, Objekt anklicken, Ziel anklicken | Objekt aus dem Bauplan versetzen. Esc bricht den Vorgang ab |
+| Q / E, mit Shift | Um 15° oder 1° drehen. Für ein bestehendes Objekt erst die Verschiebung beginnen |
+| Entfernen / Rückschritt | Objekt unter dem Zeiger im Auswahlmodus oder während des Versetzens löschen |
+| G / F3 | 50-cm-Raster umschalten, Kollisionskörper anzeigen |
+| Z / Y | Änderung zurücknehmen oder wiederholen |
+| Tab / H | Inselkarte oder Hilfe öffnen |
+| F5 | Modelle, Katalog und Platzierungsmodule neu einlesen |
+| Strg oder Cmd + S / C | Lua-Datei speichern oder vollständigen Bauplan in die Zwischenablage kopieren |
+| Esc | Dialog schließen oder Bauansicht beenden. Bei ungesicherten Änderungen zum Verwerfen erneut drücken |
+
+Der grüne Rahmen markiert die Grundfläche der Vorschau. Die kurze Linie weist nach vorne. Rot bedeutet, dass die geprüfte Position blockiert ist. Mit **F3** siehst du die Boxen der platzierten Objekte in Gold, andere Hindernisse in Hellblau. Prüfe bei breiten Gebäuden auch die Ecken. Die Bauansicht prüft Überlappungen, Straßen, Wasser und Ankunftspunkte stichprobenartig. Sie ebnet das Gelände nicht automatisch ein und erkennt keine zugestellten Fluchtwege.
+
+## Wo die Daten liegen
+
+- [bauplan.lua](../games/linden/placements/bauplan.lua) enthält die editierbare Liste. **Lua speichern** ersetzt diese Datei über eine temporäre Datei. Eine zwischenzeitlich extern geänderte Datei wird nicht überschrieben. In diesem Fall den Entwurf mit **Strg/Cmd+C** sichern und die Änderungen außerhalb der Bauansicht zusammenführen. Ein unveränderter Bauplan erlaubt **F5** auch mit ungespeicherten Objekten.
+- [catalog.lua](../games/linden/placements/catalog.lua) ordnet einer ID optionale Platzhalter und Sitzplätze zu. Alle importierten Objekte erscheinen nach **F5** automatisch im Katalog.
+- [silbersee.lua](../games/linden/placements/silbersee.lua) zeigt die feste Gruppe mit Seehaus, zwei Bänken, drei Stühlen und sechs Bäumen. Solche Gruppen bleiben im Spielcode. Sie sind in der Bauansicht sichtbar und kollidieren, die Auswahl bearbeitet ausschließlich den Bauplan.
+
+Die Datei `bauplan.lua` gehört dem Editor. Eigene Logik, Kommentare und Schleifen in ein separates Modul schreiben. Zum Beispiel als `games/linden/placements/muehlbach.lua` speichern und in [placements/init.lua](../games/linden/placements/init.lua) neben `lakeside(objects)` mit `require("games.linden.placements.muehlbach")(objects)` laden.
+
+```lua
+return function(objects)
+    local hof = objects:group({x = 805, z = -1412, yaw = 15})
+    hof:place("pavillon", {})
+    hof:place("bank", {x = -1, z = -0.8, yaw = 12})
+    hof:row("stuhl", {x = -1.5, z = 4, count = 3, dx = 1.4, yaw = 180})
+    hof:place("kiefer", {x = 7, z = -2, scale = 1.2})
+end
+```
+
+Die Gruppenposition ist der Drehpunkt. Positionsangaben darin sind lokal in Metern. Für einen Einzelpunkt geht auch `objects:place("bank", {x = 805, z = -1412, yaw = 15})`. Verwende jeweils eine Variante, um Doppelbelegungen zu vermeiden. Osten liegt auf +X, Süden auf +Z. Die Höhe kommt vom Gelände, `lift` versetzt sie in Metern. Bei 0° zeigt die Vorderseite nach Süden, bei 90° nach Osten. `scale` skaliert das gesamte Modell gleichmäßig. Sitzhöhe und Figurenanimation sind für Möbel in Originalgröße abgestimmt.
+
+### Platzhalter vor dem Modell
+
+Folgenden Eintrag in die Katalogfunktion setzen. Die Boxen sind in Metern relativ zum Ursprung definiert. `x`, `y` und `z` bezeichnen die Mitte, `w`, `h`, `d` die vollen Abmessungen. Ohne `y` steht die Box auf dem Boden.
+
+```lua
+objects:define("infotafel", {
+    draft = {
+        {w = 0.14, h = 2, d = 0.14, color = 0x684934},
+        {y = 1.7, w = 1.4, h = 0.7, d = 0.09, color = 0x286657},
+    },
+})
+```
+
+Beim nächsten Laden ersetzt der Import mit der ID `infotafel` automatisch die Entwurfsgeometrie **und** ihre Kollisionsboxen. Den Ursprung beim Modellieren beibehalten. Dadurch bleiben alle bisherigen Positionen verwendbar.
+
+## In Blender vorbereiten
+
+Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit das jeweilige Modell welche nutzt. Öffne das [Seehaus](../examples/blender/seehaus.blend) für einen begehbaren Grundriss oder [Bank](../examples/blender/bank.blend), [Stuhl](../examples/blender/stuhl.blend) und [Kiefer](../examples/blender/kiefer.blend) für kleine Objekte. Im Outliner sind die einfacheren Detailstufen und die Kollisionskörper anfangs ausgeblendet.
+
+1. Pro Objekt-ID eine eigene Szene anlegen. Ein Blender-Meter entspricht einem Spielmeter. Der Szenenursprung liegt am Boden am gewünschten Drehpunkt. In Blender zeigen X nach Osten, Y nach Norden und Z nach oben. Die Vorderseite zeigt nach −Y. Der Export mit **+Y oben** erledigt die Umrechnung.
+2. **Objekte** benennen. `LOD0_Wand` ist die Nahansicht. Ein sichtbares Mesh ohne Präfix zählt ebenfalls als LOD0. Optional folgen `LOD1_Wand` und `LOD2_Wand`. Jede Stufe muss das gesamte sichtbare Objekt am selben Ort darstellen. Keine Stufe überspringen. Ein Collection-Name allein genügt nicht.
+3. Mit [Principled BSDF und der ersten UV-Karte](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) arbeiten. Der Importer übernimmt die deckende Grundfarbe oder eine eingebettete PNG-/JPEG-Textur am Eingang **Base Color**. Lineare Filterung und Wiederholung verwenden. Holz, Schilder und andere prozedurale Materialien vorab in die Farbtextur backen. Beim Seehaus sind die Fenster deckend.
+4. Pro Kollisionskörper einen eigenen geschlossenen Würfel anlegen, passend skalieren und z. B. `COL_Wand_L` nennen. Nur um die Hochachse drehen. Keine Fasen, Unterteilungen oder zusammengefügten Boxen. Diese Objekte werden beim Import aus dem sichtbaren Modell entfernt.
+5. Transformierte Kinder unter einem gemeinsamen Ursprung sind möglich. Auf angewandte Modifikatoren achten. Der Import ist für statische Dreiecksnetze ausgelegt. Animationen, Skins, transparente Blätter, Vertexfarben, Normal Maps und Kompression gehören noch nicht zum unterstützten Umfang. Metall- und Rauheitswerte werden mit einer Warnung angenähert.
+
+### Direkt exportieren
+
+In Blender 4.5 unter **Einstellungen → Add-ons → Von Festplatte installieren** die einzelne Datei [roleplaycity_blender.py](../scripts/objects/roleplaycity_blender.py) wählen und aktivieren. In den Add-on-Einstellungen einmal den **absoluten, lokalen Stammordner** des eigenen Projekts oder des entpackten Spiels wählen. Dort müssen `scripts/objects/` und `assets/objects/` liegen. Das Add-on führt den Python-Importer genau dieses Projekts aus. Nur eigene oder vertrauenswürdige Ordner verwenden.
+
+**Datei → Exportieren → RoleplayCity Objekt** übernimmt alle Meshes der aktiven Szene, einschließlich ausgeblendeter Stufen und Kollisionen. Namen wie `bank` oder `haus_am_see` verwenden. Die ID beginnt mit einem kleinen ASCII-Buchstaben, danach sind auch Ziffern und Unterstriche erlaubt. Vor dem Ersetzen einer vorhandenen ID die Checkbox zum Überschreiben aktivieren. Ein Export unter einer neuen ID erzeugt eine weitere Katalogzeile. Zum Wechsel vom Entwurf zum fertigen Modell dieselbe ID verwenden.
+
+### Über eine GLB-Datei
+
+Ohne Add-on in Blender **Datei → Exportieren → glTF 2.0**, Format **GLB**, wählen. Alle Detailstufen und Kollisionskörper einschließen. UVs, Normalen und Materialien exportieren, Animationen und Draco ausschalten. Die Eingabedatei separat ablegen. Dann im Projektordner mit Python 3.9 oder neuer konvertieren. Unter Windows ggf. `py -3` verwenden.
+
+```sh
+python3 scripts/objects/import_asset.py pfad/zum/pavillon.glb pavillon
+```
+
+Die Kommandozeile aktualisiert die angegebene ID direkt. Für einen Probelauf `--output build/probe` ergänzen. Das Ergebnis besteht aus `assets/objects/pavillon/model.glb` und `manifest.lua`. Die erste Datei enthält die optimierte Geometrie und Texturen. Die zweite liefert Abmessungen, Detailstufen und Kollisionsboxen. Die ursprüngliche Blender-Datei bleibt die bearbeitbare Quelle.
+
+## Begehbarkeit und Leistung
+
+**Der Server prüft ausschließlich die Kollisionsformen.** Für eine Tür zwei schmale Wände mit einer Lücke modellieren. Die Spielfigur hat 0,32 m Radius. Die lichte Breite sollte deutlich über 0,64 m liegen, die Unterkante des Türsturzes über 2,08 m. Beim Seehaus sichern 15 Boxen die Wände, Pfosten, Einbauten und den Sturz. Bei Bäumen genügt oft eine Box um den Stamm. Ohne `COL_` bleibt ein importiertes Objekt durchlässig. Die Kamera berücksichtigt die Höhe der Boxen. Eine offene Tür lässt sich separat in Lua um eine interaktive Türlogik ergänzen.
+
+Die Füße folgen dem Gelände. Ein Fußboden als große Kollisionsbox würde den Eingang versperren. Lege sichtbare Böden knapp über ebenem Terrain an. Treppen, Brücken über begehbarem Untergrund, mehrere Etagen, dynamische Körper und automatische Raumakustik erfordern zusätzliche Systeme. Besonders für Gebäude empfehlen sich die vorbereiteten [Bauflächen](insel.md).
+
+| Objekt | LOD0 | LOD1 | LOD2 | Kollisionsboxen |
+| --- | ---: | ---: | ---: | ---: |
+| Seehaus | 5.868 | 1.492 | 268 | 15 |
+| Sitzbank | 1.628 | 312 | 192 | 1 |
+| Stuhl | 1.364 | 240 | 120 | 1 |
+| Kiefer | 2.984 | 936 | 254 | 1 |
+| Pavillon nach Export | 908 | 428 | 84 | 5 |
+
+Die drei LOD-Spalten zählen Dreiecke pro Instanz. Sparen kannst du besonders durch geteilte Materialien, kleine Farbtexturen und ein vereinfachtes Dach samt Fassade in der Ferne. Innenräume, Türgriffe und Balken dürfen dort entfallen. Bei großen Komplexen separat sichtbare Gebäudeteile als eigene IDs anlegen. Eine einzige riesige Halle lädt sonst alle Teile ihrer gewählten Detailstufe auf einmal.
+
+Der [Importer](../scripts/objects/import_asset.py) bündelt Dreiecke je Material und Detailstufe und teilt große Gruppen für 16-Bit-Indizes auf. Der [Client](../engine/client/objects.lua) gruppiert Instanzen desselben Modells und derselben Stufe. Die GPU erhält Transformationslisten. Das spart Zeichenaufrufe, die Dreiecke und Pixel jeder Kopie bleiben Arbeit für die Grafikkarte. `./build/roleplaycity check3d benchmark` misst unter anderem zehn Häuser samt 100 und 500 Stühlen. Details und Grenzen der Messung stehen in der [Inseltechnik](insel.md).
+
+## Zu zweit prüfen
+
+Die Bauansicht arbeitet lokal. Für eine gemeinsame Welt den Bauplan, die eigenen Platzierungsmodule, den Katalog und die importierten Objektordner in demselben Stand auf beide Rechner bringen. Server und Clients neu starten. Der Server lädt aus den Objekten die Lua-Daten, die Clients benötigen zusätzlich die GLBs. Während des Betriebs gibt es keine Verteilung von Modellen, Baurechten oder Änderungen an verbundene Spieler.

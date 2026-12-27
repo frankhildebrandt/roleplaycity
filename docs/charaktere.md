@@ -1,4 +1,4 @@
-# Figuren im Spielpaket Lindenkai
+# Figuren im Spielpaket Lindenholm
 
 ![Die zwölf frei editierbaren Vorlagen aus dem Spiel](profile.png)
 
@@ -28,7 +28,7 @@ In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/edit
 
 Das [Format](../games/linden/character/look.lua) fasst 40 Werte in 20 ASCII-Zeichen zusammen. Jedes Zeichen enthält zwei Werte. Für die Kombination `(a, b)` mit `m` Wahlmöglichkeiten für den zweiten Wert ist der nullbasierte Index `(a - 1) * m + b - 1`. Das Alphabet umfasst Ziffern, Großbuchstaben, Kleinbuchstaben, Bindestrich und Unterstrich. Der Server verwirft ungenutzte Indizes. Das erste Zeichen enthält Grundkörper und Größe, damit die Blicksteuerung direkt die Augenhöhe des Gegenübers ermitteln kann.
 
-Mit `look:` umfasst die Änderung 25 Zeichen. Sitzstatus, Sprachmodus, Geste und Aussehen belegen zusammen höchstens 29 der 32 Zeichen im Spielzustand pro Person. Beide Geräte benötigen Protokollversion 4 und denselben Modellkatalog. Vorlagenname, Verlauf, Vorschauwinkel, Modelle und Dateipfade bleiben auf dem Client.
+Mit `look:` umfasst die Änderung 25 Zeichen. Sitzstatus, Sprachmodus, Geste und Aussehen belegen zusammen höchstens 29 der 32 Zeichen im Spielzustand pro Person. Beide Geräte benötigen Protokollversion 5 und denselben Modellkatalog. Vorlagenname, Verlauf, Vorschauwinkel, Modelle und Dateipfade bleiben auf dem Client.
 
 ## Lokale Profile
 

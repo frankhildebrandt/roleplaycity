@@ -57,7 +57,7 @@ local function character(pose, body)
     local player, guest = Game.spawn(body, "Anne"), Game.spawn(3, "Jo")
     player.state.look, guest.state.look = profile(body, 5), profile(1, 9)
     local camera, avatar = Camera.new(), {motion = motion}
-    local world = {trace = function() return 1 end}
+    local world = {trace = function() return 1 end, height = function() return 0 end}
     camera.first = true
     local function view(time)
         motion:apply(player, time)

@@ -1,0 +1,92 @@
+local Layout = require("games.linden.map.layout")
+local Style = require("games.linden.map.style")
+local Symbols = {}
+local mint, gold, paper, ink = Style.mint, Style.gold, Style.paper, Style.ink
+
+local function position(l, yaw, time)
+    local x, y = l.px, l.py
+    local dx, dy = -math.sin(yaw), -math.cos(yaw)
+    overlay.circle(x, y, 14 + 2 * math.sin(time * 3), 0x6a8ce3c2)
+    overlay.circle(x, y, 10, ink)
+    overlay.triangle(x + dx * 8, y + dy * 8, x - dx * 5 + dy * 6, y - dy * 5 - dx * 6,
+        x - dx * 5 - dy * 6, y - dy * 5 + dx * 6, mint)
+end
+
+local function label(font, l, pin, accent)
+    if not pin then return end
+    local item = Layout.groups[pin.group][pin.index]
+    local size = l.small and 14 or 16
+    local w, h = font:width(item.name, size, 0) + 12, size + 7
+    local side = pin.x > l.stage / 2 and 1 or -1
+    for attempt = 1, 2 do
+        local x = pin.x + side * (pin.radius + w / 2 + 6)
+        if l:label(x, pin.y, w, h) then
+            overlay.rect(x - w / 2, pin.y - h / 2, w, h, 5, accent or 0xc611232a)
+            Style.center(font, item.name, x, pin.y, size, accent and ink or paper)
+            return
+        end
+        side = -side
+    end
+end
+
+local function markers(map, l)
+    local font, selected, hover = map.fonts.bold
+    for _, pin in ipairs(l.pins) do
+        local active = pin.group == map.group
+        local accent = pin.group == 1 and paper or gold
+        if active and map.index == pin.index then selected, accent = pin, mint end
+        if l.hoverGroup == pin.group and l.hover == pin.index then hover = pin end
+        local x, y, r = pin.x, pin.y, pin.radius
+        if x ~= pin.px or y ~= pin.py then overlay.line(x, y, pin.px, pin.py, 1.6, ink) end
+        if pin == selected or pin == hover then overlay.circle(x, y, r + 6, 0x888ce3c2) end
+        local corner = pin.group == 1 and r + 2 or 5
+        overlay.rect(x - r - 2, y - r - 2, r * 2 + 4, r * 2 + 4, corner, ink)
+        if active then
+            Style.badge(font, pin.group, pin.index, x, y, r, accent, ink)
+        else
+            overlay.rect(x - r, y - r, r * 2, r * 2, corner, accent)
+        end
+    end
+    label(font, l, selected, mint)
+    if hover ~= selected then label(font, l, hover, paper) end
+    if l.stage < 520 then return end
+    for _, pin in ipairs(l.pins) do
+        if pin.group == map.group and pin ~= selected and pin ~= hover then label(font, l, pin) end
+    end
+end
+
+local function guide(font, l)
+    local size, height = l.small and 14 or 17, l.h - l.bottom
+    local y = l.h - height / 2
+    overlay.rect(0, l.h - height, l.stage, height, 0, ink)
+    local width = math.min(l.stage, 510)
+    local x = (l.stage - width) / 2 + width * 0.075
+    overlay.triangle(x, y - 6, x - 5, y + 5, x + 5, y + 5, mint)
+    font:draw("Du", x + 11, y - size / 2, size, paper, 0)
+    x = x + width * 0.17
+    overlay.line(x, y, x + 16, y, 3, gold)
+    font:draw("Nord-Süd", x + 22, y - size / 2, size, paper, 0)
+    x = x + width * 0.33
+    for i = 0, 2 do overlay.line(x + i * 7, y, x + i * 7 + 4, y, 2, Style.blue) end
+    font:draw("Fähre geplant", x + 22, y - size / 2, size, paper, 0)
+    Style.center(font, "N", 24, 17, size, paper)
+    overlay.triangle(24, 27, 18, 42, 30, 42, paper)
+    local meters = l.scale > 0.25 and 100 or (l.scale > 0.1 and 500 or 1000)
+    local length = meters * l.scale
+    Style.center(font, Style.distance(meters), 46 + length / 2, 22, size, paper)
+    overlay.rect(46, 34, length, 2, 0, paper)
+    for _, s in ipairs({46, 46 + length}) do overlay.rect(s, 30, 2, 6, 0, paper) end
+    local hint = l.zoom > 1 and "Rechtsklick · Zurück" or "Mausrad · Zoom"
+    if l.stage > 520 then hint = "Pfeile · Auswahl     " .. hint end
+    local w = font:width(hint, size, 0) + 20
+    overlay.rect(l.stage - w - 12, 12, w, size + 12, 9, 0xce11232a)
+    Style.center(font, hint, l.stage - w / 2 - 12, 18 + size / 2, size, Style.soft)
+end
+
+function Symbols.draw(map, layout, player, time)
+    markers(map, layout)
+    position(layout, player.yaw, time)
+    guide(map.fonts.bold, layout)
+end
+
+return Symbols

@@ -2,11 +2,28 @@ local street = require("games.linden.scenery.street")
 local facade = require("games.linden.scenery.facade")
 local store = require("games.linden.scenery.shop")
 local park = require("games.linden.scenery.park")
-local Scenery = {}
+local Nature = require("games.linden.scenery.nature")
+local Buildings = require("games.linden.scenery.buildings")
+local Plots = require("games.linden.scenery.plots")
+local City = require("games.linden.scenery.city")
+local Coast = require("games.linden.scenery.coast")
+local Scenery = {horizon = require("games.linden.scenery.horizon")}
+
+function Scenery.labelDetail(cell)
+    return cell.quay and 0 or 1
+end
 
 function Scenery.tile(cell, detail)
     local g = Geometry.new()
-    street(g, cell, detail)
+    if cell.quay then
+        street(g, cell, detail)
+    else
+        Nature.draw(g, cell, detail)
+        City.draw(g, cell, detail)
+        Coast.draw(g, cell, detail)
+        for _, b in ipairs(cell.buildings) do Buildings.draw(g, b, detail) end
+        for _, plot in ipairs(cell.plots) do Plots.draw(g, cell, plot, detail) end
+    end
     if cell.park then park(g, cell, detail) end
     for _, shop in ipairs(cell.shops) do
         facade(g, shop, cell, detail)
@@ -46,6 +63,12 @@ function Scenery.lights(renderer, cell, player)
 end
 
 function Scenery.labels(fonts, cell, open)
+    if not cell.quay then
+        Coast.label(fonts, cell)
+        for _, b in ipairs(cell.buildings) do Buildings.label(fonts, b, cell.x + b.x, cell.z + b.z) end
+        for _, plot in ipairs(cell.plots) do Plots.label(fonts, cell, plot) end
+        return
+    end
     if cell.park then return end
     local cream = 0xffebc7
     local x, z = cell.x, cell.z

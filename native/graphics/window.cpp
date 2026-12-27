@@ -60,6 +60,13 @@ void rpc::bindWindow(sol::state& lua) {
     window.set_function("fps", &GetFPS);
     window.set_function("limit", &SetTargetFPS);
     window.set_function("size", [] { return std::pair{GetScreenWidth(), GetScreenHeight()}; });
+    window.set_function("renderSize", [] { return std::pair{GetRenderWidth(), GetRenderHeight()}; });
+    // Benchmark only. Wait for submitted GPU work without reading or encoding a screenshot.
+    window.set_function("syncGPU", [] {
+        static auto finish = reinterpret_cast<void (*)()>(rlGetProcAddress("glFinish"));
+        if (finish) finish();
+        return finish != nullptr;
+    });
     window.set_function("monitor", [] {
         const auto monitor = GetCurrentMonitor();
         const auto origin = GetMonitorPosition(monitor);
@@ -68,6 +75,11 @@ void rpc::bindWindow(sol::state& lua) {
                           GetMonitorHeight(monitor) / scale.y};
     });
     window.set_function("resize", &resizeWindow);
+    window.set_function("minimum", [](int w, int h) {
+        const auto scale = windowScale();
+        SetWindowMinSize(std::lround(w * scale.x), std::lround(h * scale.y));
+    });
+    window.set_function("copy", &SetClipboardText);
     window.set_function("move", &moveWindow);
     window.set_function("begin", &BeginDrawing);
     window.set_function("finish", &EndDrawing);
@@ -87,8 +99,13 @@ void rpc::bindWindow(sol::state& lua) {
         return std::pair{delta.x, delta.y};
     });
     input.set_function("wheel", &GetMouseWheelMove);
+    input.set_function("command", [] {
+        return IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL) || IsKeyDown(KEY_LEFT_SUPER) ||
+               IsKeyDown(KEY_RIGHT_SUPER);
+    });
     input.set_function("capture", [](bool enabled) { enabled ? DisableCursor() : EnableCursor(); });
     lua.create_named_table("key", "left", KEY_LEFT, "right", KEY_RIGHT, "up", KEY_UP, "down", KEY_DOWN,
                            "shift", KEY_LEFT_SHIFT, "tab", KEY_TAB, "f1", KEY_F1, "enter", KEY_ENTER, "space",
-                           KEY_SPACE, "escape", KEY_ESCAPE);
+                           KEY_SPACE, "escape", KEY_ESCAPE, "delete", KEY_DELETE, "backspace", KEY_BACKSPACE,
+                           "f3", KEY_F3, "f5", KEY_F5);
 }

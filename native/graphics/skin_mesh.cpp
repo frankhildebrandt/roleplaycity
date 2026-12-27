@@ -1,6 +1,6 @@
 #include "rig.hpp"
 
-#include <external/cgltf.h>
+#include "glb.hpp"
 #include <rlgl.h>
 
 #include <algorithm>
@@ -8,14 +8,7 @@
 #include <string_view>
 
 namespace {
-std::vector<float> unpack(const cgltf_accessor* data, size_t count, cgltf_type shape) {
-    if (!data || data->count != count || data->type != shape)
-        throw std::runtime_error("Invalid skin attribute");
-    std::vector<float> result(count * cgltf_num_components(shape));
-    if (cgltf_accessor_unpack_floats(data, result.data(), result.size()) != result.size())
-        throw std::runtime_error("Unreadable skin attribute");
-    return result;
-}
+using rpc::unpack;
 
 // Morph once on selection. Subsequent frames use the GPU for skeletal deformation.
 void deform(std::vector<float>& positions, std::vector<float>& normals, const cgltf_morph_target& target,

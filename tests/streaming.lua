@@ -23,7 +23,7 @@ end
 
 local tiles = Tiles.new(grid, {tile = tile})
 local size = grid.size
-assert(grid.edge * 2 == 6192 and not grid:get(grid.extent + 1, 0))
+assert(grid.edge >= 20000 and not grid:get(grid.extent + 1, 0))
 local origin = {x = 0, z = 1}
 local door = world:nearDoor(origin, Game.reach)
 assert(world:toggle(door, {}, Game.radius))
@@ -45,5 +45,5 @@ local i, j = grid.extent * size, -grid.extent * size
 for _, point in ipairs({{x = i, z = j}, {x = j, z = i}}) do
     tiles:update(point, 5)
     assert(active == 16)
-    assert(not world:blocked(point.x, point.z + 4.8, Game.radius))
+    assert(world:blocked(point.x, point.z + 4.8, Game.radius), "Offshore travel must stop at the coast")
 end

@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace rpc {
 Geometry::~Geometry() {
@@ -30,6 +31,43 @@ void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
 void Geometry::quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t rgb) {
     triangle(a, b, c, rgb);
     triangle(a, c, d, rgb);
+}
+
+// Convert a row-major grid to triangles split along the NE/SW diagonal.
+void Geometry::grid(float x, float z, float step, int side, const std::vector<Sample>& samples,
+                    bool textured) {
+    const auto count = vertices.size() + 6 * (side - 1) * (side - 1);
+    vertices.reserve(count);
+    normals.reserve(count);
+    colors.reserve(count);
+    if (textured) {
+        uv.reserve(count);
+        secondary.reserve(count);
+        uv.resize(vertices.size());
+        secondary.resize(vertices.size());
+    }
+    auto point = [&](int i) -> Vector3 {
+        return {x + (i % side) * step, samples[i].height, z + (i / side) * step};
+    };
+    auto emit = [&](int a, int b, int c) {
+        const auto n = Vector3Normalize(Vector3CrossProduct(point(b) - point(a), point(c) - point(a)));
+        for (int i : {a, b, c}) {
+            vertices.push_back(point(i));
+            normals.push_back(n);
+            colors.push_back(samples[i].color);
+            if (textured) {
+                uv.push_back(samples[i].uv);
+                secondary.push_back(samples[i].secondary);
+            }
+        }
+    };
+    for (int row = 0; row < side - 1; ++row) {
+        for (int col = 0; col < side - 1; ++col) {
+            const int a = row * side + col;
+            emit(a, a + side, a + 1);
+            emit(a + 1, a + side, a + side + 1);
+        }
+    }
 }
 
 void Geometry::box(Vector3 center, Vector3 size, uint32_t rgb, Vector3 rotation) {
@@ -104,17 +142,44 @@ void Geometry::upload() {
     gpu.vertices = &vertices.front().x;
     gpu.normals = &normals.front().x;
     gpu.colors = &colors.front().r;
+    if (!uv.empty()) {
+        uv.resize(vertices.size());
+        secondary.resize(vertices.size());
+        gpu.texcoords = &uv.front().x;
+        gpu.texcoords2 = &secondary.front().x;
+    }
     UploadMesh(&gpu, false);
     gpu.vertices = nullptr;
     gpu.normals = nullptr;
     gpu.colors = nullptr;
+    gpu.texcoords = gpu.texcoords2 = nullptr;
     std::vector<Vector3>().swap(vertices);
     std::vector<Vector3>().swap(normals);
     std::vector<Color>().swap(colors);
+    std::vector<Vector2>().swap(uv);
+    std::vector<Vector2>().swap(secondary);
 }
 
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
+    shape.set_function(
+        "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values) {
+            if (side < 2 || side > 512 || step <= 0) throw std::invalid_argument("Invalid grid dimensions");
+            const auto count = static_cast<size_t>(side * side);
+            const bool textured = values.size() == count * 6;
+            if (!textured && values.size() != count * 2) throw std::invalid_argument("Invalid grid samples");
+            std::vector<Geometry::Sample> samples(count);
+            int i = 1;
+            for (auto& sample : samples) {
+                sample.height = values.raw_get<float>(i++);
+                sample.color = color(values.raw_get<uint32_t>(i++));
+                if (textured) {
+                    sample.uv = {values.raw_get<float>(i++), values.raw_get<float>(i++)};
+                    sample.secondary = {values.raw_get<float>(i++), values.raw_get<float>(i++)};
+                }
+            }
+            g.grid(x, z, step, side, samples, textured);
+        });
     shape.set_function("box", [](Geometry& g, float x, float y, float z, float w, float h, float d,
                                  uint32_t rgb, sol::optional<float> yaw, sol::optional<float> pitch,
                                  sol::optional<float> roll) {

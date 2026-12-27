@@ -8,6 +8,12 @@
 namespace rpc {
 class Geometry {
   public:
+    struct Sample {
+        float height;
+        Color color;
+        Vector2 uv, secondary;
+    };
+
     Geometry() = default;
     Geometry(const Geometry&) = delete;
     Geometry& operator=(const Geometry&) = delete;
@@ -17,6 +23,7 @@ class Geometry {
     void tube(Vector3 from, Vector3 to, float base, float tip, int sides, uint32_t color);
     void oval(Vector3 center, Vector3 radius, int sides, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
+    void grid(float x, float z, float step, int side, const std::vector<Sample>& samples, bool textured);
     void upload();
     void release();
     const Mesh& mesh() const { return gpu; }
@@ -27,5 +34,6 @@ class Geometry {
     std::vector<Vector3> vertices;
     std::vector<Vector3> normals;
     std::vector<Color> colors;
+    std::vector<Vector2> uv, secondary;
 };
 } // namespace rpc

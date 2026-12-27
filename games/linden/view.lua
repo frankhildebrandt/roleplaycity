@@ -6,7 +6,7 @@ local function nameplates(client, me)
     for id, actor in pairs(client.actors.visible) do
         if id ~= me.id then
             local motion = client.scene.avatars[id].motion
-            local head = {x = motion.x, y = motion.eyeY + 0.21, z = motion.z}
+            local head = {x = motion.x, y = motion.ground + motion.eyeY + 0.21, z = motion.z}
             local x, y, depth = renderer:project(head.x, head.y, head.z)
             if depth > 0 and depth < 22 and client.world:trace(camera.eye, head) == 1 then
                 result[#result + 1] = {

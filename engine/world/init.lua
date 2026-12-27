@@ -5,15 +5,25 @@ World.__index = World
 
 function World.new(layout)
     return setmetatable({
-        grid = Grid.new(layout.size, layout.extent, layout.generate), open = {},
+        grid = Grid.new(layout.size, layout.extent, layout.generate), open = {}, terrain = layout.terrain,
+        objects = layout.objects, clearance = layout.clearance or 2,
     }, World)
+end
+
+function World:height(x, z)
+    return self.terrain and self.terrain.height(x, z) or 0
 end
 
 function World:blocked(x, z, radius)
     if math.max(math.abs(x), math.abs(z)) + radius > self.grid.edge then return true end
+    if self.terrain and self.terrain.blocked(x, z, radius) then return true end
     return self.grid:visit(x - radius, z - radius, x + radius, z + radius, function(cell)
         for _, box in ipairs(cell.solids) do
-            if not self.open[box.id] and Collision.overlaps(box, x, z, radius) then return true end
+            if not self.open[box.id] and Collision.overlaps(box, x, z, radius) then
+                if not box.volume then return true end
+                local floor = self:height(x, z)
+                if box.y < floor + self.clearance and box.y + box.h > floor + 0.04 then return true end
+            end
         end
     end)
 end
@@ -37,6 +47,16 @@ function World:trace(from, to, padding)
             if not self.open[box.id] then first = math.min(first, Collision.trace(box, from, to, padding)) end
         end
     end)
+    if self.terrain then
+        local dx, dy, dz = to.x - from.x, to.y - from.y, to.z - from.z
+        local steps = math.ceil(math.sqrt(dx*dx + dz*dz) * 2)
+        for i = 1, math.floor(steps * first) do
+            local t = i / steps
+            if from.y + t * dy < self:height(from.x + t * dx, from.z + t * dz) + padding then
+                return (i - 1) / steps
+            end
+        end
+    end
     return first
 end
 

@@ -30,11 +30,13 @@ function Client.new(game, config, devices)
     }, Client)
     self.dispatch = function(action) self:action(action) end
     self.hud = style.hud.new(fonts, self.dispatch)
+    if style.map then self.map = style.map.new(fonts) end
     if style.editor then self.editor = style.editor.new(config, fonts) end
     return self
 end
 
 function Client:connect()
+    if self.map then self.map:cancel() end
     self.voice:close()
     self.session = Session.new(self.game, self.config)
     self.actors = Actors.new(self.style.snap)
@@ -47,6 +49,12 @@ function Client:action(action)
         self.camera.first = not self.camera.first
     elseif action == "help" then
         self.help = not self.help
+    elseif action == "map" and self.map then
+        local me = self.session.players[self.session.id]
+        if me then
+            self.help = false
+            self.map:open(me)
+        end
     elseif action == "editor" and self.editor then
         local me = self.session.players[self.session.id]
         if me then
@@ -70,6 +78,7 @@ function Client:poll(dt)
     end)
     self.world.open = session.open
     self.actors:update(session.players, dt)
+    if self.map and not session.players[session.id] then self.map:cancel() end
     if self.editor then self.editor:sync(session) end
     if session.closed then self.voice:close() end
     return self.actors.visible[session.id]
@@ -77,7 +86,8 @@ end
 
 function Client:control(dt)
     local editing = self.editor and self.editor.active
-    if not editing and input.pressed(key.escape) then self.quit = true return end
+    local mapping = self.map and self.map.active
+    if not editing and not mapping and input.pressed(key.escape) then self.quit = true return end
     if self.session.closed then
         if input.pressed(key.enter) then self:connect() end
         return
@@ -86,6 +96,8 @@ function Client:control(dt)
     if editing then
         self.editor:control(dt)
         self.editor:sync(self.session)
+    elseif mapping then
+        self.map:control(dt, self.session.players[self.session.id], self.dispatch)
     else
         x, z, run, talk = self.style.controls(self.camera, dt, self.dispatch)
     end
@@ -98,8 +110,12 @@ function Client:render(time, capture)
     self.voice:update(self.session.players)
     local player = self.actors.visible[self.session.id]
     local editing = self.editor and self.editor.active and player
+    local mapping = self.map and self.map.active and player
     if editing then
         self.editor:render(self.scene.renderer, time)
+    elseif mapping then
+        window.begin()
+        self.map:render(player, time)
     elseif player then
         for id, actor in pairs(self.actors.visible) do
             actor.level = self.voice:level(id ~= player.id and id or nil)
@@ -114,7 +130,7 @@ function Client:render(time, capture)
     else
         window.begin()
     end
-    if not editing then self.hud:present(self.style.view(self)) end
+    if not editing and not mapping then self.hud:present(self.style.view(self)) end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish()
 end

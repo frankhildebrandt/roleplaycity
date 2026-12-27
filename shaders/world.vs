@@ -7,10 +7,11 @@ in vec2 vertexTexCoord;
 in vec2 vertexTexCoord2;
 in vec4 vertexBoneIndices;
 in vec4 vertexBoneWeights;
-layout(location = 9) in vec3 deltaA;
-layout(location = 10) in vec3 deltaB;
-layout(location = 11) in vec3 deltaC;
-layout(location = 12) in vec3 deltaD;
+// A static mesh uses the four morph slots as an instance matrix instead.
+layout(location = 9) in vec4 deltaA;
+layout(location = 10) in vec4 deltaB;
+layout(location = 11) in vec4 deltaC;
+layout(location = 12) in vec4 deltaD;
 layout(location = 13) in vec3 normalA;
 layout(location = 14) in vec3 normalB;
 layout(location = 15) in vec3 normalC;
@@ -38,8 +39,12 @@ void main() {
     vec4 point = vec4(vertexPosition, 1.0);
     vec3 n = vertexNormal;
     fiber = vec3(0);
-    if (surface != 0) {
-        point.xyz += deltaA * blend.x + deltaB * blend.y + deltaC * blend.z + deltaD * blend.w;
+    if (surface == 12) {
+        mat4 instance = mat4(deltaA, deltaB, deltaC, deltaD);
+        point = instance * point;
+        n = mat3(instance) * n;
+    } else if (surface != 0) {
+        point.xyz += deltaA.xyz * blend.x + deltaB.xyz * blend.y + deltaC.xyz * blend.z + deltaD.xyz * blend.w;
         n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
         if (surface == 11) {
             float cover = beardCoverage(detail.w, vertexColor.rg, vertexPosition.x);
@@ -57,8 +62,8 @@ void main() {
             fiber = mat3(matModel) * mat3(pose) * (vertexColor.xyz * 2.0 - 1.0);
     }
     rest = vertexPosition;
-    position = vec3(matModel * point);
-    normal = mat3(matModel) * n;
+    position = surface == 12 ? point.xyz : vec3(matModel * point);
+    normal = surface == 12 ? n : mat3(matModel) * n;
     uv = vertexTexCoord;
     secondary = vertexTexCoord2;
     tint = vertexColor;

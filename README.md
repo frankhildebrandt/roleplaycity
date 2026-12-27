@@ -2,11 +2,21 @@
 
 # RoleplayCity
 
-Zwei Spieler treffen sich am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr.
+Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwinken, das Café öffnen, am selben Tisch Platz nehmen und sich unterhalten. Wer draußen bleibt, hört das Gespräch bei geschlossener Tür nicht mehr. Von der Altstadt führen Straßen zum Tannenpass, nach Mühlgrund und an die Küste.
 
 ![Frank und Mira vor dem Café Linde im nativen 3D-Client](docs/lindenkai.png)
 
 Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die Engine und einem austauschbaren [Lua-Spielpaket](games/linden/init.lua). Die [Architektur](docs/architektur.md) beschreibt die Schnittstellen, das Netzwerk und den vorgesehenen Übergang vom Lua-HUD zu CEF.
+
+## Die Insel erkunden und bebauen
+
+Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Wähle einen von zwölf Orten oder acht freien Bauflächen und bestätige mit **Eingabe**. Flaniere über den Markt oder besuche das begehbare Seehaus am Silbersee. Die Hauptstraße vom Nordkap zum Südhafen ist 12,96 km lang. Für künftige Fahrzeuge sind etwa 14 Minuten Fahrzeit geplant.
+
+![Bauansicht am Seehaus mit den fünf Einträgen des Modellkatalogs](docs/bauansicht.png)
+
+**Lokal bauen** geht mit `./build/roleplaycity workshop` oder unter Windows mit `.\build\Release\roleplaycity.exe workshop`. Im fertigen Paket öffnet **Bauansicht.command** bzw. **Bauansicht.cmd** diesen Modus. Per Klick platzieren, mit **Q/E** drehen, **F3** für Kollisionen und **F5** zum Neuladen. **Lua speichern** schreibt den Bauplan für den nächsten Spielstart.
+
+[Bauanleitung mit Lua-Beispiel und Blender-Export](docs/bauen.md) · [Blender-Vorlagen](examples/blender/) · [Add-on](scripts/objects/roleplaycity_blender.py)
 
 ## Deine Figur gestalten
 
@@ -49,6 +59,7 @@ Bei zwei Fenstern auf einem Gerät empfiehlt sich ein Headset, weil der andere C
 | W A S D, linke Umschalttaste | Gehen, schneller laufen |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
 | C, Mausrad | Perspektive wechseln, zoomen |
+| Tab, Pfeiltasten, Eingabe | Karte öffnen, Ziel wählen, reisen |
 | K | Charaktereditor öffnen |
 | E | Tür öffnen oder schließen, hinsetzen oder aufstehen |
 | G | Winken |
@@ -84,7 +95,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 4 verwenden. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit Protokollversion 5 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank
@@ -104,9 +115,14 @@ Der Server läuft, solange das Fenster auf Gerät 1 geöffnet ist. Für einen se
 ctest --test-dir build --output-on-failure
 ./build/roleplaycity check
 ./build/roleplaycity check3d
+./build/roleplaycity check3d workshop
+./build/roleplaycity check3d benchmark
+python3 -B -m unittest discover -s scripts/objects
 ```
 
 CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. Beide Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
+
+Nach dem Café reisen beide Testspieler zum Tannenpass und gehen gemeinsam ins Seehaus. `check3d workshop` prüft Platzieren, Auswählen, Verschieben, Löschen, F5 und Speichern an einer temporären Datei. `check3d benchmark` misst fünf Szenen inklusive einer Ansammlung aus zehn Häusern und 500 Stühlen. Die Python-Tests überprüfen den GLB-Import ohne Blender.
 
 Für einen visuellen Vergleich erzeugt `./build/roleplaycity check3d portraits` zehn Bildtafeln mit je 100 Startfiguren in `build/`. Der Test rendert `Spieler1` bis `Spieler1000` nacheinander. In `build/Auswahl.tsv` stehen die Bildposition und alle 40 Einstellungen jeder Figur. Für eine bestimmte Figur starte zum Beispiel `./build/roleplaycity play --name Spieler37`. Ohne gespeichertes Profil für diesen Namen siehst du die Figur aus Zeile 4, Spalte 7 der ersten Tafel.
 
@@ -114,4 +130,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Die prozedurale Stadt misst 6,192 × 6,192 km. Die Viertel verwenden wiederkehrende Bausteine für Geschäfte, Brunnenplätze, Kanäle und Brücken. Begehbar sind die Erdgeschosse. Die Spielfiguren bewegen sich auf einer Ebene. Der Server hat 16 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände und in ausgewählten Erdgeschossen. Viele Gebäude sind bislang Kulissen. Fahrzeuge, begehbare Obergeschosse, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 16 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.

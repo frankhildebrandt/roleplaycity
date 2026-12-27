@@ -10,15 +10,16 @@ local function smooth(t)
     return t * t * (3 - 2 * t)
 end
 
-local function eyes(actor)
+local function eyes(actor, world)
     local body, height = Look.size(actor.state.look)
-    return {x = actor.x, y = Stature.eyeHeight(body, actor.state.sitting, height), z = actor.z}
+    local y = world:height(actor.x, actor.z) + Stature.eyeHeight(body, actor.state.sitting, height)
+    return {x = actor.x, y = y, z = actor.z}
 end
 
 -- Only turn toward visible people in front of us. Give the active speaker priority.
 local function focus(player, actors, world)
     if not actors or player.speed > 0.8 then return 0, 0 end
-    local from, best, yaw, pitch = eyes(player), 36, 0, 0
+    local from, best, yaw, pitch = eyes(player, world), 36, 0, 0
     for _, other in pairs(actors) do
         local dx, dz = other.x - player.x, other.z - player.z
         local distance = dx * dx + dz * dz
@@ -26,7 +27,7 @@ local function focus(player, actors, world)
         local score = distance * (speaking and 0.13 or 1)
         if distance > 0 and distance < (speaking and 36 or 10) and score < best then
             local turn = (math.atan2(-dx, -dz) - player.yaw + pi) % (2 * pi) - pi
-            local to = eyes(other)
+            local to = eyes(other, world)
             if math.abs(turn) < 1.15 and world:trace(from, to) == 1 then
                 best, yaw = score, turn
                 pitch = math.atan2(to.y - from.y, math.sqrt(distance))

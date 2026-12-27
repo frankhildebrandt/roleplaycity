@@ -1,10 +1,11 @@
 local Layout = require("games.linden.layout")
+local Island = require("games.linden.island")
 local Seats = require("games.linden.seats")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 
 local Game = {
-    id = "linden", title = "Lindenkai", layout = Layout,
+    id = "linden", title = "Lindenholm", layout = Layout,
     capacity = 16, visibility = 84, radius = 0.32, reach = 2.5,
     voice = require("games.linden.voice"),
     state = require("games.linden.state"),
@@ -38,8 +39,8 @@ local function faceNeighbor(world, player, players)
         local dx, dz = other.x - player.x, other.z - player.z
         local d2 = dx * dx + dz * dz
         if d2 > 0 and d2 < nearest then
-            local from = {x = player.x, y = 1.6, z = player.z}
-            local to = {x = other.x, y = 1.6, z = other.z}
+            local from = {x = player.x, y = world:height(player.x, player.z) + 1.6, z = player.z}
+            local to = {x = other.x, y = world:height(other.x, other.z) + 1.6, z = other.z}
             if world:trace(from, to) == 1 then
                 nearest = d2
                 player.yaw = math.atan2(-dx, -dz)
@@ -57,6 +58,8 @@ function Game.interaction(world, player, players)
 end
 
 function Game.action(world, player, players, action)
+    local travel = action:match("^travel:(%w+)$")
+    if travel then return Island.travel(world, player, travel, Game.radius) end
     local look = action:match("^look:([%w_%-]+)$")
     if Look.valid(look) then
         player.state.look = look

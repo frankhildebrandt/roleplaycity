@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} · RoleplayCity</title>
+<style>{{css}}</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><p class="eyebrow">RoleplayCity &nbsp; / &nbsp; Inselplanung</p><h1>{{name}}</h1></div>
+    <dl class="stats">
+      <div><dt>Nord–Süd</dt><dd>{{distance}} <small>km</small></dd></div>
+      <div><dt>Planzeit</dt><dd>{{duration}} <small>min</small></dd></div>
+    </dl>
+  </header>
+  <section class="layout" aria-label="Interaktive Inselkarte">
+    <div class="sheet">
+      <svg id="map" viewBox="{{bounds}}" xmlns="http://www.w3.org/2000/svg" tabindex="0"
+           aria-label="Inselkarte. Mit Plus und Minus zoomen, mit Pfeiltasten verschieben, mit Escape zurücksetzen.">
+        <defs>
+          <pattern id="grid" patternUnits="userSpaceOnUse" width="1000" height="1000">
+            <path d="M0 1000V0H1000" stroke="#92c8cb" stroke-opacity=".2" stroke-width="16" fill="none"/>
+          </pattern>
+          <pattern id="fields" patternUnits="userSpaceOnUse" width="454" height="482" patternTransform="rotate(12)">
+            <rect width="454" height="482" fill="#e2cd8a"/>
+            <path d="M0 0H147V260H0ZM147 260H317V482H147Z" fill="#b9c68a"/>
+            <path d="M147 0H454V127H147ZM0 260H147V482H0Z" fill="#ecd79a"/>
+            <path d="M317 127H454V482H317Z" fill="#d0b673"/>
+            <path d="M0 0V482M147 0V482M317 127V482M147 127H454M0 260H317" fill="none" stroke="#8f9959" stroke-width="5"/>
+          </pattern>
+          <pattern id="forest" patternUnits="userSpaceOnUse" width="298" height="264">
+            <rect width="298" height="264" fill="#78a385"/>
+            <path d="M30 81l25 -56 25 56ZM84 115l18 -44 18 44ZM168 231l24 -62 24 62ZM235 142l17 -45 17 45Z" fill="#386650" opacity=".32"/>
+          </pattern>
+          <path id="coast" fill-rule="evenodd" clip-rule="evenodd" d="{{shore}}"/>
+          <clipPath id="land"><use href="#coast"/></clipPath>
+          <g id="trunk">{{main}}</g><g id="lanes">{{local}}</g><g id="streets">{{street}}</g>
+        </defs>
+        <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#grid)"/>
+        <g fill="none" stroke-linejoin="round">
+          <use href="#coast" stroke="#265e6c" stroke-width="1180"/>
+          <use href="#coast" stroke="#31717a" stroke-width="689"/>
+          <use href="#coast" stroke="#488c90" stroke-width="320"/>
+          <use href="#coast" stroke="#84bcb0" stroke-width="108"/>
+        </g>
+        <use href="#coast" fill="#ccdaac"/>
+        <g class="landscape" clip-path="url(#land)" fill-rule="evenodd">{{relief}}</g>
+        <use href="#coast" fill="none" stroke="#faeac3" stroke-width="19"/>
+        <path id="buildings" fill="#967f76" stroke="#74635a" d="{{buildings}}"/>
+        <g class="roads" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g id="side">
+            <g class="trail">{{trail}}</g>
+            <use href="#lanes" class="lane outline"/><use href="#lanes" class="lane"/>
+            <use href="#streets" class="street outline"/><use href="#streets" class="street"/>
+          </g>
+          <g id="route"><use href="#trunk" class="main outline"/><use href="#trunk" class="main"/></g>
+        </g>
+        <g id="neighbors">{{ports}}</g>
+        <g id="stops">{{stops}}</g>
+        <g id="plots"><g id="parcels">{{parcels}}</g>{{plots}}</g>
+      </svg>
+      <svg class="compass" viewBox="0 0 42 70" aria-label="Norden">
+        <text x="21" y="13" text-anchor="middle" fill="#fff9ec" font-weight="700" font-size="13">N</text>
+        <circle cx="21" cy="43" r="18" stroke="#fff9ec" fill="none" opacity=".5"/>
+        <path d="M21 19L34 58 21 51 8 58Z" fill="#fff9ec"/>
+        <path d="M21 24L31 55 21 49Z" fill="#245360"/>
+      </svg>
+      <div id="scale"><span>1 km</span><i></i></div>
+      <nav class="zooms" aria-label="Kartenausschnitt">
+        <button id="plus" aria-label="Vergrößern" title="Vergrößern (+)">+</button>
+        <button id="minus" aria-label="Verkleinern" title="Verkleinern (−)">−</button>
+        <button id="home" aria-label="Ganze Insel" title="Ganze Insel (Esc)">
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </nav>
+      <button id="city">Stadtzoom</button>
+    </div>
+    <aside>
+      <div class="card" aria-live="polite">
+        <section id="summary">
+          <div class="captionline"><h2>Streckenprofil</h2><span>bis {{peak}} m</span></div>
+          <svg viewBox="0 0 300 56" role="img" aria-label="Höhenprofil der Hauptstraße von Nord nach Süd">
+            <path d="M0 13H300M0 33H300M0 53H300" stroke="#ffffff30" stroke-dasharray="3 4"/>
+            <path d="{{profile}} L300 55H0Z" fill="#f2bc6240"/>
+            <path d="{{profile}}" fill="none" stroke="#ffca72" stroke-width="2"/>
+          </svg>
+          <div class="captionline"><span>Nordkap</span><span>Südhafen</span></div>
+        </section>
+        <section id="detail" hidden>
+          <div class="captionline"><span id="kind"></span><button id="back">Zurück</button></div>
+          <h2 id="name"></h2><p id="description"></p>
+          <div class="captionline"><span id="height"></span><button id="focus">Zentrieren</button></div>
+        </section>
+      </div>
+      <fieldset>
+        <legend>Ebenen</legend>
+        <label><input type="checkbox" checked value="route"><i class="mainkey"></i>Hauptstrecke</label>
+        <label><input type="checkbox" checked value="side"><i class="lanekey"></i>Nebenstraßen</label>
+        <label><input type="checkbox" checked value="stops"><i class="placekey"></i>Orte</label>
+        <label><input type="checkbox" checked value="plots"><i class="plotkey"></i>Bauflächen</label>
+        <label><input type="checkbox" checked value="neighbors"><i class="portkey"></i>Reservierte Inselanschlüsse</label>
+      </fieldset>
+      <div class="directory">
+        <div class="switch">
+          <button data-group="plots" aria-pressed="true">Bauflächen <b>{{plotCount}}</b></button>
+          <button data-group="stops" aria-pressed="false">Orte <b>{{stopCount}}</b></button>
+        </div>
+        <div class="index" id="list-plots">{{plotRows}}</div>
+        <div class="index" id="list-stops" hidden>{{stopRows}}</div>
+      </div>
+      <select id="picker" aria-label="Ort oder Baufläche auswählen">
+        <option value="">Ort oder Baufläche wählen …</option>
+        <optgroup label="Bauflächen">{{plotOptions}}</optgroup>
+        <optgroup label="Orte">{{stopOptions}}</optgroup>
+      </select>
+      <p class="notice">Die Flächen sind für Projekte vorgemerkt. Es gibt noch kein Baurecht und keine Überfahrt zu den Nachbarinseln.</p>
+    </aside>
+  </section>
+  <footer>
+    <span><i class="forest"></i>Wald</span><span><i class="grass"></i>Weiden</span>
+    <span><i class="field"></i>Felder</span><span><i class="rock"></i>Fels</span>
+    <span><i class="town"></i>Siedlung</span><span><i class="sand"></i>Strand</span>
+    <span>Höhenlinien alle 25 m über dem Meer</span>
+  </footer>
+</main>
+<script>{{script}}</script>
+</body>
+</html>

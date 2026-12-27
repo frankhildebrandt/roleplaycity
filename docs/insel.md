@@ -1,0 +1,63 @@
+# Lindenholm erkunden und erweitern
+
+**Tab** öffnet die Inselkarte. Du kannst einen Punkt anklicken oder mit **← →** zwischen Orten und Bauflächen und mit **↑ ↓** durch die Liste wechseln. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
+
+![Inselkarte mit den zwölf Ankunftsorten und der Nord-Süd-Strecke](inselkarte.png)
+
+Der Lindenkai liegt am Ursprung der Welt. Nördlich des Cafés beginnt der Markt. Weiter im Norden folgen Mühlgrund, die Abzweigung zum Silbersee und der Pass. Ein westlicher Weg führt vom Pass ins Forstdorf, über die Höfe zum Fischereihafen und zurück in die Stadt. Im Osten verläuft eine zweite Route am Strand. Südlich der Stadt liegen Weideland, Marsch und das Werftviertel.
+
+Die Küstenlinie umschließt rund **56,5 km² Land** nach Abzug des Sees. Die Insel misst ungefähr 7,7 km von West nach Ost und 10,5 km von Nord nach Süd. Die [Geografie](../games/linden/island/atlas.lua) enthält eine Küste mit Buchten und dem See. Die Ortszentren haben feste Positionen. Die Vegetation folgt Standort, Höhenlage und einem reproduzierbaren Muster. Der alte Lindenkai kommt nur einmal vor.
+
+## Fahrzeit als Planwert
+
+Die [Straßen und Wege](../games/linden/island/roads.lua) ergeben zusammen 48,03 km. Die orange Hauptstrecke ist 8,6 m breit. Für die Kalkulation wird je Abschnitt die Länge der Mittellinie durch eine angenommene Durchschnittsgeschwindigkeit geteilt. Die niedrigeren Werte im Ort und vor dem Fährkai berücksichtigen langsameren Verkehr.
+
+| Abschnitt von Norden nach Süden | Länge, gerundet | Angenommener Schnitt |
+| --- | ---: | ---: |
+| Kapstraße | 1.570 m | 62 km/h |
+| Kammstraße | 1.601 m | 48 km/h |
+| Tannenpass | 1.988 m | 53 km/h |
+| Talstraße | 1.520 m | 67 km/h |
+| Mühlenweg | 1.638 m | 65 km/h |
+| Stadtring West | 560 m | 32 km/h |
+| Marschchaussee | 1.772 m | 66 km/h |
+| Deichstraße | 2.054 m | 67 km/h |
+| Am Fährkai | 260 m | 28 km/h |
+
+So ergeben sich **12,96 km und etwa 13 Minuten 42 Sekunden**. Der Prototyp hat noch keine Fahrzeuge oder Verkehrssimulation. Die [Streckenprüfung](../tests/island.lua) bewegt die Serverfigur entlang der gesamten Hauptachse und prüft das Gefälle. Auf allen Straßen und Wegen kontrolliert sie die Mitte und beide Ränder. Der Gipfelpfad ist ein Wanderweg.
+
+## Freie Flächen
+
+Acht ebene Flächen mit zusammen 106.576 m² sind mit Pfosten markiert. Die Nutzungen sind Vorschläge. Der Ankunftsbereich um die Mitte bleibt für die Schnellreise frei. Die [Bauansicht](bauen.md) lässt sich auch außerhalb der Flächen verwenden. Es gibt noch keine Grundstücksvergabe, Eigentümer oder serverseitigen Baurechte.
+
+| ID | Ort | Breite × Tiefe | Mitte X / Z in m | Mögliche Nutzung |
+| --- | --- | ---: | ---: | --- |
+| B01 | Nordlicht | 84 × 108 m | −1586 / −5270 | Berggasthof |
+| B02 | Fichtenrain | 88 × 116 m | −2990 / −2670 | Forstbetrieb |
+| B03 | Seegärten | 138 × 94 m | 813 / −2920 | Ferienhäuser |
+| B04 | Am Mühlbach | 146 × 140 m | 779 / −1400 | Landwirtschaft |
+| B05 | Stadttor | 94 × 86 m | −255 / 72 | Wohnen und Läden |
+| B06 | Ostend | 116 × 88 m | 388 / 77 | Werkstatt und Handel |
+| B07 | Südweiden | 144 × 168 m | −1400 / 1600 | Reiterhof |
+| B08 | Werftstraße | 114 × 100 m | 568 / 3392 | Hafenwirtschaft |
+
+## Warum der Weltplan in Lua liegt
+
+- **Laden**. Lua legt Straßen, Gebäude, Grundstücke und Regeln fest. Räumliche [Indizes](../engine/world/buckets.lua) gruppieren Objekte nach Standort. Der Server liest die Objektbeschreibungen samt Kollisionsboxen. Er braucht weder eine Grafikkarte noch die Textur- und Dreiecksdaten der Modelle.
+- **Gehen**. Client und Server bestimmen die Bodenhöhe aus denselben Dreiecken auf einem 2-m-Raster. Der Server testet in kleinen Schritten den Radius der Figur gegen nahe Hindernisse. Stimmen berücksichtigen den Höhenunterschied. Eine Schnellreise nennt eine bekannte ID. Der Server prüft Sitzstatus, Ziel und Platz für die Ankunft.
+- **Darstellen**. Im Nahbereich bleiben maximal 7 × 7 Kacheln zu je 48 m geladen. Bei Bewegung bereitet der Client die nächsten [Kacheln](../engine/client/tiles.lua) und den [Horizont](../games/linden/scenery/horizon.lua) in zwei getrennten Warteschlangen mit je etwa 3 ms Zeitbudget vor. Ein einzelner Aufbau darf länger dauern. Ein weiter Sprung lädt die neue Umgebung synchron. Berge bleiben über gröbere Flächen bis etwa 3,3 km sichtbar.
+- **Zeichnen**. Lua fordert Netze und gruppierte Modellinstanzen an. Die C++-Bindungen erstellen die Puffer und reichen die Zeichenbefehle an raylib weiter. Die Shader berechnen unter anderem Fahrbahnmarkierungen, Wasser, Licht und Nebel. Der [Objekt-Renderer](../engine/client/objects.lua) wählt die Detailstufe nach Abstand und Größe. Bei wiederholten Modellen teilt er Texturen und Netze innerhalb des geladenen Bereichs.
+
+### Leistung messen
+
+`./build/roleplaycity check3d benchmark` rendert ohne Bildratenlimit mit einer verdeckten Grafiksitzung. Der Test meldet die physische Auflösung und wartet mit `glFinish` auf die GPU. Jede Szene hat acht Aufwärmbilder und 160 Messbilder. Die laufende Bildzeit enthält Szenenaktualisierung und Rendering. `frame_p95_ms` ist die Zeit, innerhalb der 95 Prozent der Bilder fertig waren. `setup_ms` erfasst separat den ersten Aufbau mit GPU-Upload. `scene_p95_ms` erfasst die Szenenaktualisierung einschließlich Streaming und Figurenpose.
+
+Die [Testszene](../tests/bench_objects.lua) stellt zehn Seehäuser und 100 bzw. 500 Stühle ins Blickfeld. Sie verwendet für den zweiten Durchgang dasselbe bereits geladene Gelände. `glb_batches_avg` zählt die Materialgruppen der importierten Modelle im Farbdurchlauf. Für diese beiden Szenen sind das jeweils 13 Gruppen. Die Messung schließt weitere Zeichenaufrufe für Schatten, Gelände und Spieler in dieser Kennzahl aus. Die GPU-Zeit für diese Arbeit fließt in die Bildzeit ein. Ein solcher Test trifft keine Aussage über viele gleichzeitig sprechende Spieler.
+
+## Weitere Inseln
+
+Westhafen und Südhafen tragen bereits geplante Fährziele. Für **Sandö** ist ein Gebiet um X −11.520 / Z −700 reserviert, für **Klint** um X 420 / Z 12.000. Die [Reservierungen](../games/linden/island/atlas.lua) liegen im gemeinsamen Koordinatenraum des Servers. Beide Gebiete sind vorerst Wasser.
+
+Für den Ausbau zuerst je Insel eine eigene Küste, Straßen, Höhen und stabile, eindeutige Orts-IDs ergänzen. Die Höhenabfrage und die Kartenansicht müssen dann die neue Küste und deren Grenzen berücksichtigen. Danach an beiden Häfen Ankunftsflächen prüfen, die Fährverbindung als serverseitige Aktion freischalten und die Reise in beide Richtungen mit zwei Clients testen. Gebäude im Bestand behalten ihre Koordinaten.
+
+Für eine eigenständige, zoombare Planungskarte aus den aktuellen Daten im Projektordner `luajit scripts/island/export.lua build/Inselkarte.html` ausführen. Die HTML-Datei läuft offline. Sie ist eine Planungshilfe, Änderungen an der Welt erfolgen in Lua oder in der Bauansicht.

@@ -1,6 +1,6 @@
 local found = false
-local suites = {"world", "seating", "streaming", "protocol", "controls", "identity", "editor",
-                "motion", "audio", "network", "capacity"}
+local suites = {"world", "seating", "streaming", "island", "island_map", "objects", "workshop",
+                "protocol", "controls", "identity", "editor", "motion", "audio", "network", "capacity"}
 for _, suite in ipairs(suites) do
     if not arg[2] or arg[2] == suite then
         found = true

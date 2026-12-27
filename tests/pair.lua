@@ -1,6 +1,7 @@
 local Client = require("engine.client")
 local Devices = require("tests.devices")
 local tableWalk = require("tests.table_walk")
+local excursion = require("tests.excursion")
 local Pair = {}
 Pair.__index = Pair
 local Look = require("games.linden.character.look")
@@ -114,7 +115,11 @@ function Pair:walk(me, other, elapsed, received)
     elseif state == "seating" and elapsed >= 0.5 then
         self:stage("together")
     elseif state == "together" and received >= 20 then
-        self:stage("complete")
+        session:action("use")
+        self:stage("standing")
+    elseif self.trip or state == "standing" then
+        self.trip = true
+        x, z = excursion(self, me, other, elapsed, received)
     end
     session:move(x, z, false)
 end
@@ -131,7 +136,7 @@ function Pair:run()
         if session.id then assert(self.slot == session.id, "Start slot 1 before slot 2") end
         local me, other = session.players[self.slot], session.players[3 - self.slot]
         if self.state == "complete" and now - self.since > 0.5 then break end
-        if me and other then
+        if me and (other or self.trip) then
             if not self.state then
                 self.client:action("editor")
                 local editor = self.client.editor
@@ -140,11 +145,11 @@ function Pair:run()
                 editor:focus(self.slot == 1 and 3 or 2)
                 for field, value in pairs(edits[self.slot]) do editor:set(field, value) end
                 self:stage("editor")
-                deadline = now + 35
+                deadline = now + 65
             end
             self:walk(me, other, now - self.since, self.stats.received - self.startFrames)
             self.client.voice:capture(self.appearanceOK, function(packet) session:voice(packet) end)
-            if self.appearanceOK then
+            if self.appearanceOK and other then
                 assert(me.state.look == selected[self.slot] and other.state.look == selected[3 - self.slot])
             end
             session.host:flush()
@@ -163,10 +168,10 @@ function Pair:run()
     until window.closing()
     self.client:close()
     assert(self.distanceOK and self.doorOK and self.waved and self.state == "complete")
-    assert(self.appearanceOK and self.mouthOK and self.quietOK)
+    assert(self.appearanceOK and self.mouthOK and self.quietOK and self.onPass)
     assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
     assert(self.stats.opens == 1 and self.stats.closes == 1)
-    print(("PASS pair %d | sent %d | decoded %d | editor, voice, mouth, distance, doors, wave, resume, seats OK")
+    print(("PASS pair %d | sent %d | decoded %d | editor, voice, mouth, distance, doors, wave, resume, seats, island, GLB OK")
         :format(self.slot, self.stats.captured, self.stats.received))
 end
 

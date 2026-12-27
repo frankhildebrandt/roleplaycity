@@ -14,16 +14,18 @@ local function occupied(seat, players)
 end
 
 function Seats.nearest(world, player, players)
-    local cell = world.grid:at(player.x, player.z)
     local nearest, best = nil, 1.5^2
-    for _, seat in ipairs(cell.seats) do
-        local distance = (seat.x - player.x)^2 + (seat.z - player.z)^2
-        if distance < best and not occupied(seat, players) then
-            local from = {x = player.x, y = 1.55, z = player.z}
-            local to = {x = seat.x, y = 1.35, z = seat.z}
-            if world:trace(from, to) == 1 then nearest, best = seat, distance end
+    local x, z = player.x, player.z
+    world.grid:visit(x - 1.5, z - 1.5, x + 1.5, z + 1.5, function(cell)
+        for _, seat in ipairs(cell.seats) do
+            local distance = (seat.x - x)^2 + (seat.z - z)^2
+            if distance < best and not occupied(seat, players) then
+                local from = {x = x, y = world:height(x, z) + 1.55, z = z}
+                local to = {x = seat.x, y = world:height(seat.x, seat.z) + 1.35, z = seat.z}
+                if world:trace(from, to) == 1 then nearest, best = seat, distance end
+            end
         end
-    end
+    end)
     return nearest
 end
 

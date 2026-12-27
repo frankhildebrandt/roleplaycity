@@ -1,6 +1,11 @@
 local district = require("games.linden.districts")
 local Seats = require("games.linden.seats")
-local Layout = {size = 48, extent = 64}
+local Island = require("games.linden.island")
+local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
+local Layout = {
+    size = objects.size, extent = 512, terrain = require("games.linden.island.terrain"),
+    objects = objects, clearance = 2.08,
+}
 
 local function solid(cell, x, z, w, d, h)
     local box = {x = cell.x + x, z = cell.z + z, w = w, d = d, h = h}
@@ -61,11 +66,13 @@ local function park(cell)
     end
 end
 
-function Layout.generate(cell)
+local function generate(cell, placements)
     cell.seed = (cell.i * 13 + cell.j * 17) % 31
     cell.shops, cell.benches, cell.seats = {}, {}, {}
+    placements:populate(cell)
     local row = district(cell.i, cell.j)
-    cell.name, cell.park = row.name, row.park
+    if not row then return Island.populate(cell, placements) end
+    cell.name, cell.park, cell.quay = row.name, row.park, true
     if row.park then
         park(cell)
     else
@@ -80,6 +87,18 @@ function Layout.generate(cell)
         solid(cell, sign * 10, -16.9, 1.9, 1.9, 2.4)
     end
     solid(cell, 0, 20.5, 38.6, 6.5, 1)
+end
+
+-- Share the island definition while keeping the local workshop's object index independent.
+function Layout.withObjects(placements)
+    return {
+        size = Layout.size, extent = Layout.extent, terrain = Layout.terrain, clearance = Layout.clearance,
+        objects = placements, generate = function(cell) generate(cell, placements) end,
+    }
+end
+
+function Layout.generate(cell)
+    generate(cell, objects)
 end
 
 function Layout.room(world, point)

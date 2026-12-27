@@ -1,0 +1,88 @@
+local Kit = {trim = 0xf1dfbc, slate = 0x425665, iron = 0x31464b, glass = 0x4b6979}
+Kit.__index = Kit
+
+function Kit.new(g, b, detail)
+    return setmetatable({g = g, b = b, detail = detail}, Kit)
+end
+
+-- A half turn around Y preserves winding and puts the entrance on the street.
+function Kit:box(x, y, z, w, h, d, color, roll, pitch)
+    local g, b, s = self.g, self.b, self.b.facing
+    g:box(b.x + s * x, b.y + y, b.z + s * z, w, h, d, color, 0, (pitch or 0) * s, (roll or 0) * s)
+end
+
+function Kit:tube(x, y, z, tx, ty, tz, r, tip, sides, color)
+    local g, b, s = self.g, self.b, self.b.facing
+    g:tube(b.x + s * x, b.y + y, b.z + s * z, b.x + s * tx, b.y + ty, b.z + s * tz, r, tip, sides, color)
+end
+
+function Kit:tri(x, y, z, u, v, w, a, h, c, color)
+    local g, b, s = self.g, self.b, self.b.facing
+    g:triangle(b.x + s * x, b.y + y, b.z + s * z, b.x + s * u, b.y + v, b.z + s * w,
+               b.x + s * a, b.y + h, b.z + s * c, color)
+end
+
+function Kit:body(w, d, top, color)
+    self:box(0, (top - 1.5) / 2, 0, w, top + 1.5, d, color)
+    if self.detail <= 1 then self:box(0, -0.5, 0, w + 0.14, 1.92, d + 0.14, 0x928678) end
+end
+
+-- Six triangles form a pitched roof with either end facing the street.
+function Kit:gable(x, z, w, d, y, top, wall, roof, alongX)
+    local u, v = w / 2, d / 2
+    if alongX then u, v = v, u end
+    for s = -1, 1, 2 do
+        local dx, dz = s * u, s * v
+        if alongX then
+            self:tri(x + dz, y, z + dx, x + dz, y, z - dx, x + dz, top, z, wall)
+            self:tri(x + dz, y, z - dx, x - dz, y, z - dx, x - dz, top, z, roof)
+            self:tri(x + dz, y, z - dx, x - dz, top, z, x + dz, top, z, roof)
+        else
+            self:tri(x - dx, y, z + dz, x + dx, y, z + dz, x, top, z + dz, wall)
+            self:tri(x + dx, y, z + dz, x + dx, y, z - dz, x, top, z - dz, roof)
+            self:tri(x + dx, y, z + dz, x, top, z - dz, x, top, z + dz, roof)
+        end
+    end
+    if self.detail <= 1 then self:box(x, y - 0.1, z, w, 0.2, d, roof) end
+end
+
+function Kit:spire(w, d, y, top, roof)
+    for s = -1, 1, 2 do
+        local x, z = s * w / 2, s * d / 2
+        self:tri(-x, y, z, x, y, z, 0, top, 0, roof)
+        self:tri(x, y, z, x, y, -z, 0, top, 0, roof)
+    end
+end
+
+-- Flat facade details keep window rows cheap, including the two side walls.
+function Kit:panel(x, y, z, w, h, color, side)
+    local dx = side and 0 or (z < 0 and -w or w) / 2
+    local dz = side and (x < 0 and w or -w) / 2 or 0
+    local lo, hi = y - h / 2, y + h / 2
+    self:tri(x - dx, lo, z - dz, x + dx, lo, z + dz, x + dx, hi, z + dz, color)
+    self:tri(x - dx, lo, z - dz, x + dx, hi, z + dz, x - dx, hi, z - dz, color)
+end
+
+function Kit:window(x, y, z, w, h, color)
+    local s = z < 0 and -1 or 1
+    if self.detail > 0 then
+        self:panel(x, y, z + s * 0.06, w, h, color)
+        return
+    end
+    self:panel(x, y, z + s * 0.03, w + 0.22, h + 0.2, self.trim)
+    self:panel(x, y, z + s * 0.055, w, h, color)
+    self:panel(x, y, z + s * 0.07, 0.065, h, self.trim)
+    self:panel(x, y + h * 0.21, z + s * 0.07, w, 0.065, self.trim)
+    self:box(x, y - h / 2 - 0.08, z + s * 0.08, w + 0.35, 0.14, 0.29, self.trim)
+end
+
+function Kit:door(x, z, w, h, color)
+    self:box(x, h / 2, z, w + 0.28, h + 0.26, 0.23, self.trim)
+    self:panel(x, h / 2, z + 0.13, w, h, color)
+    if self.detail ~= 0 then return end
+    self:panel(x, h * 0.72, z + 0.15, w * 0.78, h * 0.36, self.glass)
+    self:panel(x, h * 0.72, z + 0.16, 0.06, h * 0.36, color)
+    self:box(x + w * 0.37, 1.13, z + 0.2, 0.075, 0.25, 0.11, 0xdcb464)
+end
+
+return Kit

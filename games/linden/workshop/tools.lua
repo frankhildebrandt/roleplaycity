@@ -1,0 +1,145 @@
+local Atlas = require("games.linden.island.atlas")
+local Placement = require("games.linden.workshop.placement")
+local Project = require("games.linden.workshop.project")
+local Tools = {}
+
+function Tools:notice(message, err)
+    self.view.message, self.view.error = message, err
+    self.messageUntil = self.time + (err and 5 or 2.8)
+end
+
+function Tools:mode(name)
+    self.moving, self.hover, self.view.selected = nil, nil, nil
+    self.scene.objects.hidden, self.scene.objects.preview = nil, nil
+    self.view.mode = name
+end
+
+function Tools:choose(id)
+    local v = self.view
+    v.items, v.index = self.project.items, 1
+    for i, item in ipairs(v.items) do
+        if id == item.id then v.index = i end
+    end
+    v.scroll = math.max(1, v.index - self.ui:capacity() + 1)
+    self:mode("place")
+end
+
+function Tools:changed()
+    self:mode(self.view.mode == "place" and "place" or "select")
+    self.scene:replace(self.project:rebuild(), false)
+    self.confirmExit = nil
+end
+
+function Tools:reload()
+    local ok, new = pcall(Project.load, self.project.layout, self.project)
+    if not ok then
+        print("Reload failed", new)
+        return self:notice("F5 abgebrochen. " .. tostring(new):gsub("^.-:%d+: ", ""), true)
+    end
+    self.project = new
+    self.scene:replace(new.world, true)
+    self:choose(self.view.items[self.view.index].id)
+    self:notice("Lua und Modelle neu geladen  ·  " .. #new.items .. " im Katalog")
+end
+
+function Tools:save()
+    if self.project.doc:save() then
+        self.confirmExit = nil
+        self:notice("Gespeichert in games/linden/placements/bauplan.lua")
+    else
+        self:notice("Bauplan geändert oder schreibgeschützt. Strg/Cmd+C kopiert deinen Entwurf.", true)
+    end
+end
+
+function Tools:quit()
+    if self.project.doc.dirty and (not self.confirmExit or self.confirmExit < self.time) then
+        self:notice("Ungespeicherte Änderungen. Mit Strg/Cmd+S sichern oder erneut Esc zum Verwerfen.", true)
+        self.confirmExit = self.messageUntil
+    else
+        self.done = true
+    end
+end
+
+function Tools:travel(action)
+    local target = Atlas.targets[action:match("^travel:(.+)$")]
+    self.camera:travel(target)
+    self.view.location, self.view.message = target.name, nil
+end
+
+function Tools:command(name)
+    local v, doc = self.view, self.project.doc
+    local index = tonumber(name:match("^item:(%d+)$"))
+    if index then
+        v.index = index
+        self:mode("place")
+    elseif name == "place" or name == "select" then self:mode(name)
+    elseif name == "rotateLeft" or name == "rotateRight" then
+        local step = input.down(key.shift) and 1 or 15
+        v.yaw = (v.yaw + (name == "rotateLeft" and step or -step)) % 360
+    elseif name == "snap" then v.snap = not v.snap
+    elseif name == "collisions" then v.hitboxes = not v.hitboxes
+    elseif name == "reload" then self:reload()
+    elseif name == "help" then self.help = true
+    elseif name == "map" then self.map:open(self:marker())
+    elseif name == "save" then self:save()
+    elseif name == "copy" then
+        window.copy(doc.text)
+        self:notice("Lua-Bauplan kopiert")
+    elseif name == "delete" then
+        local item = self.moving or self.hover
+        if item then
+            doc:change(item.index, nil)
+            self:changed()
+            self:notice("Objekt entfernt  ·  Z macht die Änderung rückgängig")
+        end
+    elseif name == "undo" or name == "redo" then
+        if doc[name](doc) then
+            self:changed()
+            self:notice(name == "undo" and "Rückgängig gemacht" or "Wiederhergestellt")
+        end
+    elseif name == "scrollUp" then v.scroll = v.scroll - 1
+    elseif name == "scrollDown" then v.scroll = v.scroll + 1
+    elseif name == "quit" or name == "cancel" then
+        if self.moving then self:mode("select") else self:quit() end
+    end
+end
+
+-- Selection only covers the editable layer. Scripted landmarks stay in their source modules.
+function Tools:point(mx, my, accept)
+    local v, camera, project = self.view, self.camera, self.project
+    local ray = camera:ray(mx, my)
+    local x, z = camera:ground(project.world, ray)
+    if v.mode == "select" then
+        self.hover = Placement.pick(project.objects, camera.eye, ray)
+        if self.hover then
+            local item = self.hover
+            v.x, v.y, v.z, v.selected = item.x, item.y, item.z, item.index
+            if accept and x then
+                self:choose(item.shape.id)
+                self.moving, self.scene.objects.hidden = item, item
+                self.offsetX, self.offsetZ = item.x - x, item.z - z
+                v.mode, v.yaw = "move", math.deg(item.yaw) % 360
+            end
+        elseif accept then self:notice("Nur Objekte aus dem eigenen Bauplan sind verschiebbar.") end
+        return
+    end
+    if not x then return end
+    if self.moving then x, z = x + self.offsetX, z + self.offsetZ end
+    if v.snap then x, z = math.floor(x * 2 + 0.5) / 2, math.floor(z * 2 + 0.5) / 2 end
+    local row = {id = v.items[v.index].id, x = x, z = z, yaw = v.yaw}
+    if self.moving then
+        local old = project.doc.rows[self.moving.index]
+        row.scale, row.lift = old.scale, old.lift
+    end
+    local item = project.origin:preview(row.id, row)
+    local problem = Placement.check(project.world, item, self.moving)
+    self.scene.objects.preview = item
+    v.x, v.y, v.z, v.valid, v.reason = item.x, item.y, item.z, not problem, problem
+    if not accept then return end
+    if problem then return self:notice(problem, true) end
+    project.doc:change(self.moving and self.moving.index, row)
+    self:changed()
+    v.message = nil
+end
+
+return Tools

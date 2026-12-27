@@ -1,4 +1,5 @@
 local Tiles = require("engine.client.tiles")
+local Objects = require("engine.client.objects")
 local shader = require("engine.client.shader")
 local Scene = {}
 Scene.__index = Scene
@@ -6,14 +7,28 @@ Scene.__index = Scene
 function Scene.new(world, style, fonts)
     return setmetatable({
         world = world, style = style, fonts = fonts,
+        horizon = style.scenery.horizon and style.scenery.horizon.new(),
+        objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader("world.vs"), shader("world.fs")),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
     }, Scene)
 end
 
+-- Reuse terrain and unchanged models between edits, including across undo and redo.
+function Scene:replace(world, reload)
+    for _, tile in pairs(self.tiles.loaded) do tile.mesh:release() end
+    self.tiles = Tiles.new(world.grid, self.style.scenery)
+    self.objects:replace(world.objects, reload)
+    self.world = world
+end
+
 -- Pose each avatar once so the camera, shadows and color pass agree about its position.
 function Scene:update(player, actors, time, warmup)
+    warmup = warmup or not self.tiles.x
+        or (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2 > 144^2
     self.tiles:update(player, warmup and 10 or nil)
+    if self.horizon then self.horizon:update(player, warmup) end
+    if self.objects then self.objects:update(player) end
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
     end
@@ -29,7 +44,7 @@ function Scene:draw(player, actors, camera, time, shadow)
     for _, tile in pairs(self.tiles.loaded) do
         local cell = tile.cell
         local dx, dz = cell.x - player.x, cell.z - player.z
-        local visible = dx * math.sin(camera.yaw) - dz * math.cos(camera.yaw) > -40
+        local visible = camera.overview or dx * math.sin(camera.yaw) - dz * math.cos(camera.yaw) > -40
         if (shadow and math.max(math.abs(dx), math.abs(dz)) < 70) or (not shadow and visible) then
             renderer:draw(tile.mesh, cell.x, 0, cell.z, 0, 0, 0)
             if self.door and tile.detail == 0 then
@@ -39,6 +54,8 @@ function Scene:draw(player, actors, camera, time, shadow)
             end
         end
     end
+    if self.objects then self.objects:draw(renderer, camera, shadow) end
+    if self.horizon then self.horizon:draw(renderer, camera, shadow) end
     for id, avatar in pairs(self.avatars) do
         if shadow or id ~= player.id or not camera.inside then
             local actor = actors[id]
@@ -48,11 +65,11 @@ function Scene:draw(player, actors, camera, time, shadow)
     end
 end
 
-function Scene:render(player, actors, camera, time)
+function Scene:render(player, actors, camera, time, guides)
     local renderer, style = self.renderer, self.style
     local eye, target, sun = camera.eye, camera.target, style.sun
     local x, z = math.floor(player.x * 2) / 2, math.floor(player.z * 2) / 2
-    renderer:beginShadow(x, z, sun[1], sun[2], sun[3], 46)
+    renderer:beginShadow(x, z, sun[1], sun[2], sun[3], 46, self.world:height(x, z))
     self:draw(player, actors, camera, time, true)
     renderer:endShadow()
 
@@ -60,13 +77,17 @@ function Scene:render(player, actors, camera, time)
         style.scenery.lights(renderer, self.world.grid:at(player.x, player.z), player)
     end
     window.begin()
-    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, style.fov, style.sky, style.horizon, time)
+    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, style.fov, style.sky, style.horizon,
+                   time, style.farPlane, camera.centerX)
     self:draw(player, actors, camera, time, false)
     if style.scenery.labels then
         for _, tile in pairs(self.tiles.loaded) do
-            if tile.detail == 0 then style.scenery.labels(self.fonts, tile.cell, self.world.open) end
+            if tile.detail <= (self.style.scenery.labelDetail and self.style.scenery.labelDetail(tile.cell) or 0) then
+                style.scenery.labels(self.fonts, tile.cell, self.world.open)
+            end
         end
     end
+    if guides then guides() end
     renderer:finish()
 end
 

@@ -1,0 +1,143 @@
+local Atlas = require("games.linden.island.atlas")
+local Buckets = require("engine.world.buckets")
+local shore = require("games.linden.island.shore")
+local Lanes = require("games.linden.island.lanes")
+local grade = require("games.linden.island.grade")
+local buildings = require("games.linden.island.buildings")
+local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
+local Terrain = {step = 2, sea = -3}
+
+local function fade(t)
+    t = min(1, max(0, t))
+    return t * t * (3 - 2 * t)
+end
+
+local function hill(x, z, width, depth)
+    local u, v = x / width, z / depth
+    local h = max(0, 1 - u*u - v*v)
+    return h * h
+end
+
+-- The two mountain chains leave a north/south saddle between them.
+local function highland(x, z)
+    local ridge = hill(x + 1910, z + 3800, 1610, 2180)
+    local east = hill(x - 1180, z + 4780, 1770, 1570)
+    local mass = 195 * ridge + 175 * east
+               + 227 * hill(x + 2110, z + 3410, 870, 810)
+               + 142 * hill(x + 2450, z + 4210, 680, 720)
+               + 178 * hill(x - 920, z + 5020, 750, 940)
+    local crags = sin(x / 88 + sin(z / 145)) * cos(z / 111) + 0.3 * sin(x / 47 + z / 53)
+    return mass + 23 * crags * (ridge^3 + east^3)
+end
+
+local function elevation(x, z, distance)
+    local city = max(abs(x) - 295, abs(z) - 240)
+    if city <= 0 then return 0 end
+    local hills = (z < -1550 and highland(x, z) or 0)
+                + 53 * hill(x + 1680, z - 1060, 1250, 1140)
+                + 38 * hill(x - 1880, z - 590, 840, 1030)
+                + 77 * hill(x + 2600, z + 2180, 1080, 1140)
+                + 30 * hill(x - 520, z + 1520, 1350, 1100)
+    local rolls = 4.5 * sin(x / 238) * cos(z / 141) + 3 * sin((z + x) / 315)
+    local height = (hills + 9 + rolls) * fade(city / 360)
+    if distance >= 220 then return height end
+    local coast = fade((distance - 8) / 212)
+    local shelf = Terrain.sea + distance * (0.055 + 0.015 * sin(x / 210 + z / 230))
+    return shelf + (height - shelf) * coast
+end
+
+-- Level plots have a small apron and a gradual transition back to the surrounding land.
+local pads = Buckets.new(96)
+local function platform(x, z, w, d, y, blend)
+    local pad = {x = x, z = z, w = w / 2, d = d / 2, y = y, blend = blend}
+    local u, v = pad.w + blend, pad.d + blend
+    pads:add(pad, x - u, z - v, x + u, z + v)
+end
+platform(435, 3465, 335, 284, 0, 125)
+platform(-3560, -700, 156, 196, 0, 130)
+platform(-963, -6560, 130, 110, 6, 125)
+platform(1303, -2413, 35, 40, 0.5, 10)
+
+local function natural(x, z)
+    local distance = shore(x, z)
+    if distance < 0 then return Terrain.sea + max(-9, distance * 0.07), distance end
+    local y = elevation(x, z, distance)
+    local list = pads:at(x, z)
+    if list then
+        for i = 1, #list do
+            local p = list[i]
+            local gap = max(abs(x - p.x) - p.w, abs(z - p.z) - p.d)
+            if gap < p.blend then y = p.y + (y - p.y) * fade(gap / p.blend) end
+        end
+    end
+    if distance < 30 then y = min(y, Terrain.sea + distance * 0.2) end
+    return y, distance
+end
+
+for _, road in ipairs(Atlas.roads) do
+    if road.kind == "main" or road.kind == "local" then
+        road.grade = grade(road, natural)
+    end
+end
+
+for _, lot in ipairs(Atlas.plots) do
+    lot.y = natural(lot.x, lot.z)
+    if lot.id == "B05" then lot.y = 0 end
+    platform(lot.x, lot.z, lot.w + 8, lot.d + 8, lot.y, 36)
+end
+
+for _, site in ipairs(buildings) do
+    site.y = natural(site.x, site.z)
+    if site.y ~= 0 then platform(site.x, site.z, site.w + 6, site.d + 6, site.y, 10) end
+end
+
+local function land(x, z)
+    local y, distance = natural(x, z)
+    if distance < 0 or (abs(x) < 280 and abs(z) < 230) then return y, distance end
+    local gap, segment, t = Lanes.nearest(x, z, true)
+    if gap < 12 then
+        local level = segment.road.grade(segment.start + t)
+        y = level + (y - level) * fade((gap - 1.75) / 10.25)
+    end
+    return y, distance
+end
+
+local function biome(x, z, y, distance)
+    if distance < 0 then return "sea" end
+    if (abs(x) < 225 and abs(z) < 225) or (abs(x - 434) < 160 and abs(z - 3466) < 138)
+       or (abs(x + 3560) < 82 and abs(z + 700) < 90) then return "town" end
+    if distance < 42 + 14 * sin(x / 52 - z / 49) then return "sand" end
+    local edge = 0.67 * sin(x / 145 + z / 93) + sin(z / 282) * cos(x / 291) + 0.2 * sin(z / 30 - x / 43)
+    if y > 218 + edge * 30 then return "rock" end
+    if z < -2250 + edge * 270 or (x < -1400 and z < -1050 + edge * 420)
+        or (y > 28 and z > 0) then
+        if edge > -1 and distance > 90 and z > -6200 then return "forest" end
+    end
+    if (z > -2030 and z < -760 and x > -1480 and x < 1280)
+        or (z > 720 and z < 2600 and abs(x) < 1450 and y < 24) then return "field" end
+    return "grass"
+end
+
+function Terrain.sample(x, z)
+    local y, distance = land(x, z)
+    return y, biome(x, z, y, distance)
+end
+
+-- Barycentric interpolation uses the same diagonal as the rendered grid on every machine.
+function Terrain.height(x, z)
+    local step = Terrain.step
+    local a, b = math.floor(x / step) * step, math.floor(z / step) * step
+    local u, v = (x - a) / step, (z - b) / step
+    if u + v > 1 then
+        a, b, step = a + step, b + step, -step
+        u, v = 1 - u, 1 - v
+    end
+    local h = land(a, b)
+    return h + (land(a + step, b) - h) * u + (land(a, b + step) - h) * v
+end
+
+function Terrain.blocked(x, z)
+    return Terrain.height(x, z) < Terrain.sea + 0.18
+end
+
+return Terrain

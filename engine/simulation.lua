@@ -47,6 +47,7 @@ end
 function Simulation:action(player, action)
     if not self.game.action or self.tick < (player.nextAction or 0) then return false end
     if not self.game.action(self.world, player, self.players, action) then return false end
+    self.interest:update(player)
     player.nextAction = self.tick + 8
     return true
 end

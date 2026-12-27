@@ -3,8 +3,8 @@ local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
-for _, message in ipairs({"join 0 linden Frank", "join 3 linden Frank", "join 4 other Frank", "join 4 linden A\nB",
-                           "join 4 linden abcdefghijklmnopq", "", "welcome 1"}) do
+for _, message in ipairs({"join 0 linden Frank", "join 4 linden Frank", "join 5 other Frank", "join 5 linden A\nB",
+                           "join 5 linden abcdefghijklmnopq", "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
 

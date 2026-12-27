@@ -1,4 +1,4 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 4}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 5}
 
 function Protocol.validName(name)
     return name and #name <= 16 and name:match("^[%w_%-]+$") ~= nil

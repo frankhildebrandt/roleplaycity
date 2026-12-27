@@ -1,0 +1,73 @@
+local Atlas = require("games.linden.island.atlas")
+local Layout = require("games.linden.map.layout")
+local Style = require("games.linden.map.style")
+local Panel = {}
+local title = {"Orte", "Bauflächen"}
+local route = ("Nord-Süd   %s  ·  ca. %.0f Min."):format(
+    Style.distance(Atlas.journey.meters), Atlas.journey.minutes)
+
+local function button(area, color)
+    overlay.rect(area.x, area.y, area.w, area.h, 8, color)
+end
+
+local function heading(map, l, over)
+    local fonts, close = map.fonts, l.close
+    Style.fit(fonts.serif, Atlas.name, l.x, close.cy, l.small and 27 or 40, Style.paper, close.x - l.x - 8)
+    button(close, over(close) and Style.border or Style.track)
+    Style.center(fonts.bold, "Esc", close.cx, close.cy, l.small and 14 or 17, Style.paper)
+    Style.fit(fonts.body, route, l.x, l.tabs[1].y - (l.small and 11 or 18), l.small and 14 or 17, Style.gold, l.size)
+    for group, tab in ipairs(l.tabs) do
+        local selected = group == map.group
+        local color = group == 1 and Style.mint or Style.gold
+        local label = title[group] .. "  " .. #Layout.groups[group]
+        if over(tab) then button(tab, Style.track) end
+        Style.center(fonts.bold, label, tab.cx, tab.cy - 2, l.small and 14 or 18, selected and color or Style.soft)
+        overlay.rect(tab.x, tab.y + tab.h - 3, tab.w, selected and 3 or 1, 0, selected and color or Style.border)
+    end
+end
+
+local function listing(map, l, player, accent)
+    local fonts = map.fonts
+    for i, area in ipairs(l.rows) do
+        local item = l.targets[i]
+        local selected = i == map.index
+        local hover = l.hoverGroup == map.group and l.hover == i
+        local radius = math.min(l.radius, area.h / 2 - 2)
+        local size = math.min(l.small and 15 or 19, area.h - 2)
+        local pad = l.small and 6 or 11
+        local x = area.x + pad * 2 + 2 * radius
+        local distance = Style.distance(math.sqrt((item.x - player.x)^2 + (item.z - player.z)^2))
+        local edge = area.x + area.w - pad - fonts.body:width(distance, size - 1, 0)
+        if selected or hover then button(area, selected and Style.border or Style.track) end
+        Style.badge(fonts.bold, map.group, i, area.x + pad + radius, area.cy, radius,
+            selected and accent or Style.track, selected and Style.ink or accent)
+        Style.fit(fonts.bold, item.name, x, area.cy, size, selected and accent or Style.paper, edge - x - 5)
+        fonts.body:draw(distance, edge, area.cy - (size - 1) / 2, size - 1, Style.soft, 0)
+    end
+end
+
+local function details(map, l, seated, over, accent)
+    local fonts, go, target = map.fonts, l.go, l.targets[map.index]
+    local name = target.name
+    if map.group == 2 then name = ("%s  ·  %d × %d m"):format(name, target.w, target.d) end
+    overlay.rect(l.x, l.footer, l.size, 1, 0, Style.border)
+    Style.fit(fonts.bold, name, l.x, l.footer + (l.small and 14 or 25), l.small and 16 or 22, accent, l.size)
+    Style.fit(fonts.body, target.description, l.x, l.footer + (l.small and 33 or 53),
+        l.small and 14 or 17, Style.soft, l.size)
+    button(go, seated and Style.track or (over(go) and 0xb5f4dd or Style.mint))
+    local text = seated and "Zum Reisen erst aufstehen" or "Schnellreise   ·   Enter"
+    Style.center(fonts.bold, text, go.cx, go.cy, l.small and 15 or 19, seated and Style.soft or Style.ink)
+end
+
+function Panel.draw(map, layout, player)
+    local x, y = input.position()
+    local function over(area) return Layout.contains(area, x, y) end
+    local accent = map.group == 1 and Style.mint or Style.gold
+    overlay.rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, Style.ink)
+    overlay.rect(layout.stage, 0, 1, layout.h, 0, Style.border)
+    heading(map, layout, over)
+    listing(map, layout, player, accent)
+    details(map, layout, player.state.sitting, over, accent)
+end
+
+return Panel

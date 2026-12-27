@@ -59,6 +59,16 @@ void rpc::bindOverlay(sol::state& lua) {
     overlay.set_function("clear", [](uint32_t rgb) { ClearBackground(color(rgb)); });
     overlay.set_function("clip", &BeginScissorMode);
     overlay.set_function("unclip", &EndScissorMode);
+    overlay.set_function("line3d", [](float x, float y, float z, float bx, float by, float bz, uint32_t rgb) {
+        DrawLine3D({x, y, z}, {bx, by, bz}, color(rgb));
+    });
+    overlay.set_function("depth", [](bool enabled) {
+        rlDrawRenderBatchActive();
+        if (enabled)
+            rlEnableDepthTest();
+        else
+            rlDisableDepthTest();
+    });
     overlay.set_function("glow", [](float x, float y, float rx, float ry, uint32_t rgb) {
         if (rx <= 0 || ry <= 0) return;
         const auto inner = color(rgb);
@@ -84,6 +94,12 @@ void rpc::bindOverlay(sol::state& lua) {
     overlay.set_function("line", [](float x, float y, float x2, float y2, float width, uint32_t rgb) {
         DrawLineEx({x, y}, {x2, y2}, width, color(rgb));
     });
+    overlay.set_function("triangle",
+                         [](float x, float y, float bx, float by, float cx, float cy, uint32_t rgb) {
+                             const Vector2 a{x, y}, b{bx, by}, c{cx, cy};
+                             const bool clockwise = (bx - x) * (cy - y) > (by - y) * (cx - x);
+                             DrawTriangle(a, clockwise ? c : b, clockwise ? b : c, color(rgb));
+                         });
     overlay.set_function("arc",
                          [](float x, float y, float r, float width, float from, float to, uint32_t rgb) {
                              DrawRing({x, y}, r - width, r, from, to, 32, color(rgb));

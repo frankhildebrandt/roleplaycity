@@ -1,5 +1,6 @@
 #include "color.hpp"
 #include "geometry.hpp"
+#include "objects.hpp"
 #include "rig.hpp"
 #include "modules.hpp"
 
@@ -50,6 +51,7 @@ class Renderer {
         surface = GetShaderLocation(lit.shader, "surface");
         detail = GetShaderLocation(lit.shader, "detail");
         pass = GetShaderLocation(lit.shader, "pass");
+        lit.shader.locs[SHADER_LOC_VERTEX_INSTANCETRANSFORM] = GetShaderLocationAttrib(lit.shader, "deltaA");
     }
 
     Renderer(const Renderer&) = delete;
@@ -60,17 +62,17 @@ class Renderer {
         rlUnloadFramebuffer(depth.id);
     }
 
-    void beginShadow(float x, float z, float sx, float sy, float sz, float span,
-                     sol::optional<float> height) {
+    void beginShadow(float x, float z, float sx, float sy, float sz, float span, sol::optional<float> height,
+                     sol::optional<float> depthRange) {
         direction = Vector3Normalize({sx, sy, sz});
         Vector3 focus{x, height.value_or(0), z};
         const Camera3D light{focus + direction * 80, focus, {0, 1, 0}, span, CAMERA_ORTHOGRAPHIC};
         BeginTextureMode(depth);
         ClearBackground(WHITE);
         BeginMode3D(light);
-        if (height) {
+        if (depthRange) {
             const double half = span * 0.5;
-            rlSetMatrixProjection(MatrixOrtho(-half, half, -half, half, 78.0, 82.0));
+            rlSetMatrixProjection(MatrixOrtho(-half, half, -half, half, 80 - *depthRange, 80 + *depthRange));
         }
         lightSpace = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
         shadowPass = true;
@@ -92,12 +94,20 @@ class Renderer {
     }
 
     void begin(float x, float y, float z, float tx, float ty, float tz, float fov, uint32_t sky,
-               uint32_t horizon, float seconds) {
+               uint32_t horizon, float seconds, sol::optional<float> farPlane, sol::optional<float> centerX) {
         view = {{x, y, z}, {tx, ty, tz}, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
         ClearBackground(rpc::color(horizon));
         DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), rpc::color(sky),
                                rpc::color(horizon));
+        const auto nearClip = rlGetCullDistanceNear(), farClip = rlGetCullDistanceFar();
+        if (farPlane) rlSetClipPlanes(0.06, *farPlane);
         BeginMode3D(view);
+        if (farPlane) rlSetClipPlanes(nearClip, farClip);
+        if (centerX) {
+            auto projection = rlGetMatrixProjection();
+            projection.m8 = 1 - 2 * *centerX / GetScreenWidth();
+            rlSetMatrixProjection(projection);
+        }
         setPass(0);
         SetShaderValue(lit.shader, eye, &view.position, SHADER_UNIFORM_VEC3);
         SetShaderValue(lit.shader, sun, &direction, SHADER_UNIFORM_VEC3);
@@ -167,6 +177,24 @@ class Renderer {
         DrawMesh(geometry.mesh(), shadowPass ? plain : lit, model);
     }
 
+    void objects(rpc::StaticModel& asset, int level, sol::stack_table values) {
+        const auto count = values.size();
+        if (!count || count % 5) throw std::invalid_argument("Expected x, y, z, yaw, scale per object");
+        std::vector<Matrix> transforms;
+        transforms.reserve(count / 5);
+        for (size_t i = 1; i < count; i += 5) {
+            const auto scale = values.raw_get<float>(i + 4);
+            auto matrix =
+                MatrixMultiply(MatrixScale(scale, scale, scale), MatrixRotateY(values.raw_get<float>(i + 3)));
+            matrix.m12 = values.raw_get<float>(i);
+            matrix.m13 = values.raw_get<float>(i + 1);
+            matrix.m14 = values.raw_get<float>(i + 2);
+            transforms.push_back(matrix);
+        }
+        setSurface(12);
+        asset.draw(lit, level, transforms);
+    }
+
     std::tuple<float, float, float> project(float x, float y, float z) const {
         const Vector3 point{x, y, z};
         const auto forward = Vector3Normalize(view.target - view.position);
@@ -211,6 +239,8 @@ class Renderer {
 } // namespace
 
 void rpc::bindRenderer(sol::state& lua) {
+    lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
+                                  "release", &StaticModel::release);
     auto renderer = lua.new_usertype<Renderer>(
         "Renderer", sol::constructors<Renderer(int, const std::string&, const std::string&)>());
     renderer.set_function("beginShadow", &Renderer::beginShadow);
@@ -221,6 +251,7 @@ void rpc::bindRenderer(sol::state& lua) {
     renderer.set_function("part", &Renderer::part);
     renderer.set_function("light", &Renderer::light);
     renderer.set_function("draw", &Renderer::draw);
+    renderer.set_function("objects", &Renderer::objects);
     renderer.set_function("finish", [](Renderer&) { EndMode3D(); });
     renderer.set_function("project", &Renderer::project);
 }

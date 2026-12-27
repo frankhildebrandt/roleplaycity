@@ -16,6 +16,7 @@ add_executable(roleplaycity
     native/graphics/window.cpp
     native/graphics/overlay.cpp
     native/graphics/geometry.cpp
+    native/graphics/objects.cpp
     native/graphics/rig.cpp
     native/graphics/skin_mesh.cpp
     native/graphics/renderer.cpp
@@ -52,7 +53,7 @@ if(APPLE)
 endif()
 
 enable_testing()
-foreach(suite world seating streaming protocol controls identity editor motion audio network capacity)
+foreach(suite world seating streaming island island_map objects workshop protocol controls identity editor motion audio network capacity)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()

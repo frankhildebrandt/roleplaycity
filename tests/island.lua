@@ -1,0 +1,88 @@
+local Game = require("games.linden")
+local Atlas = require("games.linden.island.atlas")
+local Terrain = Game.layout.terrain
+local Lanes = require("games.linden.island.lanes")
+local World = require("engine.world")
+local world = World.new(Game.layout)
+
+-- Walk the full spine through server collision, and sample the centre and both sides of every lane.
+local walker, meters, minutes = {}, 0, 0
+for _, road in ipairs(Atlas.roads) do
+    local points = road.points
+    if road.kind == "main" then
+        if not walker.x then walker.x, walker.z = points[1].x, points[1].z end
+        assert(math.abs(walker.x - points[1].x) + math.abs(walker.z - points[1].z) < 0.001)
+        minutes = minutes + road.meters * 0.06 / road.speed
+    end
+    for i = 2, #points do
+        local a, b = points[i - 1], points[i]
+        local dx, dz = b.x - a.x, b.z - a.z
+        local length = math.sqrt(dx*dx + dz*dz)
+        local n = math.ceil(length / 3)
+        local previous
+        for j = 0, n do
+            local x, z = a.x + dx * j / n, a.z + dz * j / n
+            local y = Terrain.height(x, z)
+            if previous and road.kind == "main" then
+                assert(math.abs(y - previous) * n / length < 0.105, road.name .. " too steep")
+            end
+            previous = y
+            for sign = -1, 1 do
+                local offset = sign * (road.width * 0.5 - 0.65) / length
+                assert(not world:blocked(x + dz * offset, z - dx * offset, Game.radius), road.name)
+            end
+        end
+        if road.kind == "main" then
+            meters = meters + length
+            world:move(walker, dx, dz, Game.radius)
+            assert(math.abs(walker.x - b.x) + math.abs(walker.z - b.z) < 0.001, "Gap at " .. road.name)
+        end
+    end
+    world.grid:prune({points[#points]}, 2)
+end
+assert(minutes >= 10 and minutes <= 15 and math.abs(minutes - Atlas.journey.minutes) < 0.001)
+assert(math.abs(meters - Atlas.journey.meters) < 0.01 and math.abs(walker.z - Atlas.targets.sued.z) < 40)
+
+for _, list in ipairs({Atlas.stops, Atlas.plots}) do
+    for _, target in ipairs(list) do
+        local occupied = {}
+        for id = 1, Game.capacity do
+            local p = Game.spawn(id, "Test")
+            assert(Game.action(world, p, {}, "travel:" .. target.id), "Blocked arrival at " .. target.id)
+            assert(math.abs(p.x - target.x) < 2 and math.abs(p.z - target.z) < 2)
+            for _, other in ipairs(occupied) do
+                assert((other.x - p.x)^2 + (other.z - p.z)^2 > (Game.radius * 2)^2)
+            end
+            occupied[id] = p
+        end
+    end
+end
+
+-- The original lots must be clear even when the author has a local plan on disk.
+local empty = World.new(Game.layout.withObjects(require("games.linden.placements")({})))
+for _, p in ipairs(Atlas.plots) do
+    for x = p.x - p.w/2, p.x + p.w/2, 2 do
+        for z = p.z - p.d/2, p.z + p.d/2, 2 do
+            assert(math.abs(Terrain.height(x, z) - p.y) < 0.001 and Lanes.nearest(x, z) > 0)
+            assert(not empty:blocked(x, z, Game.radius), "Obstructed plot " .. p.id)
+        end
+    end
+end
+
+local player = Game.spawn(1, "Test")
+for _, invalid in ipairs({"travel:0,0", "travel:sea", "travel:Klint", "travel:kap ", "travel:B00"}) do
+    assert(not Game.action(world, player, {}, invalid))
+end
+player.state.sitting = true
+assert(not Game.action(world, player, {}, "travel:kap"))
+for _, area in ipairs(Atlas.reservations) do
+    assert(math.abs(area.x) + area.w/2 < world.grid.edge and math.abs(area.z) + area.d/2 < world.grid.edge)
+    assert(Terrain.blocked(area.x, area.z) and not Atlas.targets[area.id])
+end
+assert(Terrain.blocked(1710, -2350), "Lake")
+assert(Terrain.height(Atlas.targets.gipfel.x, Atlas.targets.gipfel.z) > 380)
+local coast = {x = 3290, z = -2170}
+world:move(coast, 200, 0, Game.radius)
+assert(coast.x < 3320 and not Terrain.blocked(coast.x, coast.z))
+print(("Main road %.3f km, %.2f minutes, %d arrivals"):format(meters / 1000, minutes,
+      (#Atlas.stops + #Atlas.plots) * Game.capacity))

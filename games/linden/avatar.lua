@@ -16,11 +16,12 @@ function Avatar:animate(player, time, actors, world)
         self.motion, self.code = Motion.new(self.pose, look.body, look.height), code
     end
     self.motion:apply(player, time, actors, world)
+    self.motion.ground = world and world:height(self.motion.x, self.motion.z) or 0
 end
 
 function Avatar:draw(renderer, player, time, distance)
     local motion = self.motion
-    renderer:pose(self.pose, motion.x, motion.offset, motion.z, motion.yaw,
+    renderer:pose(self.pose, motion.x, motion.ground + motion.offset, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale)
     for _, part in ipairs(self.parts) do
         if not part.near or not distance or distance < 7 then
@@ -32,7 +33,7 @@ end
 
 function Avatar:studioShadow(renderer, player, time, target, span)
     self:animate(player, time)
-    renderer:beginShadow(0, 0, 0.65, 0.78, -0.75, span, target)
+    renderer:beginShadow(0, 0, 0.65, 0.78, -0.75, span, target, 2)
     self:draw(renderer, player, time)
     renderer:endShadow()
 end

@@ -27,6 +27,8 @@ if mode == "test" then
     require("tests.run")
 elseif mode == "check3d" then
     require("tests.graphics")
+elseif mode == "workshop" then
+    require("games.linden.workshop").run()
 elseif mode == "play" or mode == "check" or mode == "server" or mode == "client" or mode == "pair" then
     local config = options(mode)
     local game = require("games." .. config.game)
@@ -41,6 +43,6 @@ else
     print("roleplaycity [play|check] [--lan LOCAL_IP] [--port 27180] [--game linden]")
     print("roleplaycity server [--host 127.0.0.1] [--port 27180] [--game linden]")
     print("roleplaycity client [--name Alex] [--slot 0|1|2] [--host 127.0.0.1] [--port 27180] [--game linden]")
-    print("roleplaycity test | check3d [portraits]")
+    print("roleplaycity workshop | test | check3d [portraits|workshop|benchmark]")
     if mode ~= "--help" then error("Unknown mode " .. mode) end
 end

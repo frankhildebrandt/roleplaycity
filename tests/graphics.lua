@@ -1,8 +1,10 @@
+if arg[2] == "workshop" then return require("tests.workshop_graphics") end
 local Game = require("games.linden")
 local Client = require("engine.client")
 local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
+if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")
 me.state.look, other.state.look = Templates.codes[5], Templates.codes[2]
@@ -97,3 +99,4 @@ capture("gesicht-klein")
 client.editor:select(5)
 capture("stil-klein")
 client.editor:cancel()
+require("tests.island_graphics")(client, Game, capture)

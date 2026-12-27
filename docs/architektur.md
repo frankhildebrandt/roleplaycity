@@ -21,9 +21,13 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 
 [ENet](../native/transport.cpp) verwendet drei UDP-Kanäle. Beitritt und Aktionen laufen zuverlässig über Kanal 0. Kanal 1 trägt Bewegung und Zustandsbilder, Kanal 2 Sprache. Beide verwenden keine erneute Übertragung veralteter Pakete. Bleiben Eingaben länger als 250 ms aus, beendet der Server die Bewegung.
 
-Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 4. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
+Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 5. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
 
-## Welt und Sprache
+## Insel, Objekte und Sprache
+
+Der [Inselplan](insel.md) definiert die Küstenlinie, das Höhenprofil, 38 Straßen- und Wegeabschnitte, Ankunftspunkte und künftige Verbindungen. Bei einer Schnellreise prüft das Spiel die Ziel-ID gegen eine serverseitige Liste. Das Höhenraster ist lokal reproduzierbar. Über das Netz gehen weiterhin horizontale Positionen. Kamera, Avatar, Schallweg und Kollision berechnen ihre Höhen vor Ort.
+
+Die [Bauansicht](bauen.md) nutzt eine eigene Weltinstanz und dieselbe Szenendarstellung wie der Client. Sie schreibt die lokale Platzierungsliste auf ausdrücklichen Wunsch. Die normale Sitzung liest sie beim nächsten Start. Das [Blender-Add-on](../scripts/objects/roleplaycity_blender.py) und die Kommandozeile führen denselben Offline-Import aus. Die [Objektbibliothek](../engine/world/objects.lua) setzt sichtbares Mesh, Sitzplätze und Kollisionsformen in dasselbe lokale Koordinatensystem. Der Server verwendet nur die Lua-Beschreibung. Der Client hält Modell und Texturen im Speicher, solange die zugehörigen Objekte in der Nähe sind.
 
 Server und Client erzeugen dieselben 48-m-Kacheln aus [layout.lua](../games/linden/layout.lua). Kollision und Sichtprüfung benutzen die erzeugten Hindernisse. Der Client hält bis zu 7 × 7 Kacheln in drei Detailstufen bereit. Eine Kachel behält ihr altes Mesh, bis der Ersatz fertig ist. Der Server speichert geöffnete Türen unabhängig vom Kachel-Cache bis zum Ende der Sitzung.
 

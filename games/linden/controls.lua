@@ -8,7 +8,10 @@ end
 
 local function read(camera, dt, dispatch)
     if not window.focused() then return 0, 0, false, false end
-    if pressed("K") then
+    if input.pressed(key.tab) then
+        dispatch("map")
+        return 0, 0, false, false
+    elseif pressed("K") then
         dispatch("editor")
         return 0, 0, false, false
     end

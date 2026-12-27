@@ -1,0 +1,29 @@
+return function(objects)
+    -- An imported manifest with the same ID replaces a draft.
+    objects:define("seehaus", {
+        draft = {
+            {x = -7, w = 0.3, h = 4, d = 10}, {x = 7, w = 0.3, h = 4, d = 10},
+            {z = -5, w = 14, h = 4, d = 0.3},
+            {x = -4.25, z = 5, w = 5.5, h = 4, d = 0.3}, {x = 4.25, z = 5, w = 5.5, h = 4, d = 0.3},
+            {y = 4.25, w = 15, h = 0.5, d = 11, color = 0x33746c},
+        },
+    })
+    objects:define("bank", {
+        draft = {{w = 2.45, d = 0.65, h = 0.48, color = 0xae8057}},
+        seats = {{x = -0.56, z = 0.0725}, {x = 0.56, z = 0.0725}},
+    })
+    objects:define("stuhl", {
+        draft = {{w = 0.54, d = 0.54, h = 0.48, color = 0x875b37}},
+        seats = {{z = 0.0725}},
+    })
+    objects:define("kiefer", {
+        draft = {{w = 0.4, h = 7, d = 0.4, color = 0x734931}, {w = 3, d = 3, h = 5, y = 6, color = 0x496d46}},
+    })
+    objects:define("pavillon", {
+        draft = {
+            {x = -2.4, z = -1.9, w = 0.2, d = 0.2, h = 3}, {x = 2.4, z = -1.9, w = 0.2, d = 0.2, h = 3},
+            {x = -2.4, z = 1.9, w = 0.2, d = 0.2, h = 3}, {x = 2.4, z = 1.9, w = 0.2, d = 0.2, h = 3},
+            {y = 3.1, w = 5.6, h = 0.2, d = 4.6, color = 0xeb9f51},
+        },
+    })
+end

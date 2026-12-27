@@ -1,6 +1,21 @@
+local Atlas = require("games.linden.island.atlas")
+
+local function arrive(camera, player)
+    camera.yaw, camera.pitch = -player.yaw, 0.095
+    for _, stop in ipairs(Atlas.stops) do
+        if stop.pitch and (stop.x - player.x)^2 + (stop.z - player.z)^2 < 9 then
+            camera.pitch = stop.pitch
+        end
+    end
+end
+
 -- Move with the seated avatar. Apply the turn incrementally so mouse input stays responsive.
 local function viewpoint(camera, player, avatar)
     local motion = avatar.motion
+    if camera.lastX and (camera.lastX - player.x)^2 + (camera.lastZ - player.z)^2 > 12^2 then
+        arrive(camera, player)
+    end
+    camera.lastX, camera.lastZ = player.x, player.z
     if player.state.sitting then
         if not camera.seated or camera.lastFirst ~= camera.first then
             local target = -player.yaw + (camera.first and 0 or 0.36)
@@ -22,11 +37,12 @@ return {
     snap = function(previous, current) return previous.sitting ~= current.sitting end,
     viewpoint = viewpoint,
     hud = require("games.linden.hud"),
+    map = require("games.linden.map"),
     editor = require("games.linden.editor"),
     view = require("games.linden.view"),
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),
     controls = require("games.linden.controls"),
     shadowSize = 2048,
-    fov = 58, sky = 0x78bddd, horizon = 0xffefd0, sun = {-0.68, 1, 0.76},
+    fov = 58, sky = 0x6ab2de, horizon = 0xf6e8d0, sun = {-0.68, 1, 0.76}, farPlane = 7000,
 }

@@ -13,7 +13,8 @@ end
 
 function Camera:place(world, player)
     local dx, dz = math.sin(self.yaw), -math.cos(self.yaw)
-    local target = {x = player.x, y = math.max(1.3, self.height - 0.22), z = player.z}
+    local ground = world:height(player.x, player.z)
+    local target = {x = player.x, y = ground + math.max(1.3, self.height - 0.22), z = player.z}
     local distance = self.zoom * math.cos(self.pitch)
     local eye = {x = player.x - dx * distance, z = player.z - dz * distance,
                  y = target.y + self.zoom * math.sin(self.pitch)}
@@ -23,7 +24,7 @@ function Camera:place(world, player)
     if rise > 1.95 then fraction = math.min(fraction, 1.95 / rise) end
     self.inside = self.first or fraction * self.zoom < 1.92
     if self.inside then
-        eye = {x = player.x, y = self.height, z = player.z}
+        eye = {x = player.x, y = ground + self.height, z = player.z}
         target = {x = eye.x + dx, y = eye.y - math.tan(self.pitch), z = eye.z + dz}
     else
         eye.x = target.x + (eye.x - target.x) * fraction

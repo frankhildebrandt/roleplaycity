@@ -25,6 +25,7 @@ out vec4 finalColor;
 #include "beard.glsl"
 #include "skin.glsl"
 #include "hair.glsl"
+#include "landscape.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
@@ -57,6 +58,7 @@ float shade(float incidence) {
 vec3 albedo(out float opacity) {
     opacity = 1.0;
     if (surface == 0) return tint.rgb;
+    if (surface == 12) return pass == 1 ? vec3(1.0) : texture(texture0, uv).rgb * colDiffuse.rgb;
     if (surface == 11) return beardColor(opacity);
     if (surface == 10) return lockColor(opacity);
     vec4 texel = texture(texture0, uv, hair() ? -0.65 : -0.15);
@@ -137,6 +139,15 @@ void main() {
         finalColor = vec4(1.0);
         return;
     }
+    float dist = length(position - eye);
+    if (surface == 0) {
+        if (tint.a > 0.029 && tint.a < 0.034) {
+            finalColor = vec4(skyColor(normalize(position - eye)), 1.0);
+            return;
+        }
+        if (tint.a > 0.06 && tint.a < 0.065) base = landscape(base, dist);
+        if (tint.a > 0.069 && tint.a < 0.072) base = foliage(base, dist);
+    }
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
     if (pass >= 2) {
@@ -175,8 +186,9 @@ void main() {
         float ripples = sin(p.y * 22.0 + 1.7 * time + sin(3.0 * p.x)) + sin(p.x * 5.0 - time + p.y * 8.0);
         rgb += vec3(0.16, 0.23, 0.26) * smoothstep(1.58, 2.0, ripples);
     }
-    float haze = smoothstep(16.0, 140.0, length(position - eye));
+    if (surface == 0 && tint.a > 0.021 && tint.a < 0.026) rgb = seaColor(-v, dist);
+    float haze = mix(1.0 - exp(-dist * 0.00057), 1.0, smoothstep(1450.0, 3140.0, dist));
     if (surface == 1 || hair() || surface == 11) rgb = softHighlights(rgb);
     if (surface == 3) rgb = eyeLight(rgb, base);
-    finalColor = vec4(mix(rgb, vec3(0.78, 0.87, 0.91), haze), opacity);
+    finalColor = vec4(mix(rgb, mist, haze), opacity);
 }

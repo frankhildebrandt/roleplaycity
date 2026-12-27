@@ -63,6 +63,10 @@ end
 
 function Hud:footer(view, w, h)
     if view.voice then self:voice(view.voice, h) end
+    local top = w < 780 and 72 or h - 118
+    rect(w - 147, top, 127, 42, 13, panel)
+    keycap(self.bold, "Tab", w - 136, top + 9, 40)
+    self.bold:draw("Karte", w - 83, top + 12, 17, white, 0)
     rect(w - 266, h - 64, 246, 44, 13, panel)
     keycap(self.bold, "K", w - 254, h - 54, 25)
     self.bold:draw("Charakter", w - 219, h - 51, 17, white, 0)
@@ -83,7 +87,7 @@ local shortcuts = {
     {"W A S D", "Laufen"}, {"Shift", "Schneller laufen"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"E", "Tür oder Sitzplatz"}, {"G", "Winken"},
     {"V halten", "Sprechen"}, {"R", "Hörweite wechseln"}, {"M", "Wiedergabe umschalten"},
-    {"K", "Charakter bearbeiten"}, {"Esc", "Spiel verlassen"},
+    {"Tab", "Inselkarte und Reise"}, {"K", "Charakter bearbeiten"}, {"Esc", "Spiel verlassen"},
 }
 
 function Hud:help(w, h)

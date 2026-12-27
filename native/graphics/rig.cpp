@@ -1,7 +1,7 @@
 #include "rig.hpp"
+#include "glb.hpp"
 #include "modules.hpp"
 
-#include <external/cgltf.h>
 #include <raymath.h>
 #include <rlgl.h>
 #include <sol/sol.hpp>
@@ -13,16 +13,8 @@
 namespace {
 class Rig {
   public:
-    explicit Rig(const std::string& path) {
-        cgltf_options options{};
-        cgltf_data* parsed = nullptr;
-        if (cgltf_parse_file(&options, path.c_str(), &parsed) != cgltf_result_success)
-            throw std::runtime_error("Could not read " + path);
-        data.reset(parsed);
-        if (data->file_type != cgltf_file_type_glb || data->buffers_count != 1 || data->buffers[0].uri ||
-            data->skins_count != 1 ||
-            cgltf_load_buffers(&options, data.get(), path.c_str()) != cgltf_result_success ||
-            cgltf_validate(data.get()) != cgltf_result_success)
+    explicit Rig(const std::string& path) : data(rpc::loadGlb(path)) {
+        if (data->skins_count != 1)
             throw std::runtime_error("Expected a single embedded character rig in " + path);
     }
 
@@ -51,7 +43,7 @@ class Rig {
     }
 
   private:
-    std::unique_ptr<cgltf_data, decltype(&cgltf_free)> data{nullptr, cgltf_free};
+    rpc::Glb data;
 };
 } // namespace
 

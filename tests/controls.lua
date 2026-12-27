@@ -34,6 +34,9 @@ for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "mute", C =
     read()
     assert(table.remove(actions) == action)
 end
+down = {[key.tab] = true, [string.byte("V")] = true, [string.byte("W")] = true}
+x, z, run, talk = read()
+assert(table.remove(actions) == "map" and x == 0 and z == 0 and not run and not talk)
 window.focused, input = focus, original
 
 local me, neighbor = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")

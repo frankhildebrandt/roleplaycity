@@ -1,0 +1,99 @@
+local Atlas = require("games.linden.island.atlas")
+local Layout = require("games.linden.map.layout")
+local Chart = require("games.linden.map.chart")
+local Panel = require("games.linden.map.panel")
+local Map = {}
+Map.__index = Map
+
+local function overview(map)
+    local bounds = Atlas.bounds
+    map.cx, map.cz = (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2
+    map.zoom, map.drag = 1, nil
+end
+
+function Map.new(fonts)
+    return setmetatable({fonts = fonts, active = false}, Map)
+end
+
+function Map:open(player)
+    self.active = true
+    overview(self)
+    local best = math.huge
+    for group, items in ipairs(Layout.groups) do
+        for i, item in ipairs(items) do
+            local distance = (item.x - player.x)^2 + (item.z - player.z)^2
+            if distance < best then self.group, self.index, best = group, i, distance end
+        end
+    end
+end
+
+function Map:cancel()
+    self.active, self.drag = false, nil
+end
+
+local function travel(map, player, dispatch)
+    if player.state.sitting then return end
+    local target = Layout.groups[map.group][map.index]
+    map:cancel()
+    dispatch("travel:" .. target.id)
+end
+
+local function selectTarget(map, layout, group, index)
+    map.group, map.index, map.drag = group, index, nil
+    local x, y = layout:point(Layout.groups[group][index])
+    if x < 12 or x > layout.stage - 12 or y < 15 or y > layout.h - 40 then
+        layout:move(map, map.zoom, 0, 0, layout.stage / 2 - x, layout.cy - y)
+    end
+end
+
+function Map:control(dt, player, dispatch)
+    if not self.active or not window.focused() then self.drag = nil return end
+    if input.pressed(key.escape) or input.pressed(key.tab) then return self:cancel() end
+    if input.pressed(key.enter) then return travel(self, player, dispatch) end
+    if input.pressed(key.space) or input.clicked(1) then return overview(self) end
+    local layout = Layout.new(self, player)
+    if input.pressed(key.left) or input.pressed(key.right) then
+        return selectTarget(self, layout, 3 - self.group, 1)
+    end
+    local x, y = input.position()
+    local wheel = input.wheel()
+    local step = (input.pressed(key.down) and 1 or 0) - (input.pressed(key.up) and 1 or 0)
+    if wheel ~= 0 and x >= layout.stage then step = wheel > 0 and -1 or 1 end
+    if step ~= 0 then
+        return selectTarget(self, layout, self.group, (self.index - 1 + step) % #layout.targets + 1)
+    end
+    if input.clicked(0) then
+        if Layout.contains(layout.close, x, y) then return self:cancel() end
+        if Layout.contains(layout.go, x, y) then return travel(self, player, dispatch) end
+        for i, tab in ipairs(layout.tabs) do
+            if Layout.contains(tab, x, y) then return selectTarget(self, layout, i, 1) end
+        end
+        for i, row in ipairs(layout.rows) do
+            if Layout.contains(row, x, y) then return selectTarget(self, layout, self.group, i) end
+        end
+        if x < layout.stage then
+            local group, index = layout:pin(x, y)
+            if group then return selectTarget(self, layout, group, index) end
+            self.drag = true
+        end
+    elseif self.drag and input.mouse(0) then
+        layout:move(self, self.zoom, x, y, input.delta())
+    else
+        self.drag = nil
+        if wheel ~= 0 then layout:move(self, self.zoom * 1.22^wheel, x, y, 0, 0) end
+    end
+end
+
+function Map:render(player, time)
+    if not self.active then return end
+    local layout = Layout.new(self, player)
+    local x, y = input.position()
+    for i, row in ipairs(layout.rows) do
+        if Layout.contains(row, x, y) then layout.hoverGroup, layout.hover = self.group, i end
+    end
+    if x < layout.stage then layout.hoverGroup, layout.hover = layout:pin(x, y) end
+    Chart.draw(self, layout, player, time)
+    Panel.draw(self, layout, player)
+end
+
+return Map
