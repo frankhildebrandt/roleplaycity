@@ -117,23 +117,24 @@ jobs:
           go build -mod=readonly -trimpath -o build/publisher ./cmd/publisher
       - name: Package the server, native client and world
         run: python scripts/package/release.py pack build/stage build/dist
-      - name: Test the standalone archive with its own world
-        shell: bash
+      - name: Test the standalone Windows server with its own world
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive build/dist/server-windows-amd64.zip build/standalone
+          Set-Location build/standalone
+          ./roleplaycity-server.exe --help
+      - name: Test the standalone server with its own world and two clients
+        if: runner.os != 'Windows'
         run: |
           unzip -q "build/dist/server-${{ matrix.target }}.zip" -d build/standalone
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            (cd build/standalone && ./roleplaycity-server.exe --help)
-          else
-            RPC_TEST_SERVER="$PWD/build/standalone/roleplaycity-server" go test -count=1 -v -run '^TestNative$' ./internal/access
-          fi
+          RPC_TEST_SERVER="$PWD/build/standalone/roleplaycity-server" go test -count=1 -v -run '^TestNative$' ./internal/access
       - name: Exercise packaged native client with a signed incremental update
         if: runner.os != 'Linux'
         shell: bash
         run: |
           cp -R engine games shaders assets build/stage/client/
-          root="$PWD/build/stage/client"
-          if [[ "$RUNNER_OS" == Windows ]]; then root=$(cygpath -w "$root"); fi
-          RPC_TEST_CLIENT_ROOT="$root" go test -v -count=1 -run TestPackagedClient ./internal/update
+          RPC_TEST_CLIENT_ROOT="../../build/stage/client" go test -v -count=1 -run TestPackagedClient ./internal/update
       - name: Keep the standalone server
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
