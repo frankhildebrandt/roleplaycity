@@ -36,9 +36,18 @@ func main() {
 		log.Fatal(err)
 	}
 	guard, err := access.New(access.Config{
-		BaseURL: os.Getenv("RPC_ORIGIN"), ClientID: os.Getenv("RPC_DISCORD_APP"), GuildID: os.Getenv("RPC_DISCORD_GUILD"),
-		ResetRoleID: os.Getenv("RPC_DISCORD_RESET_ROLE"),
-		IdentityKey: data, GameAddress: "127.0.0.1:27180", AdmissionsDir: "/run/roleplaycity-sessions",
+		BaseURL:           os.Getenv("RPC_ORIGIN"),
+		ClientID:          os.Getenv("RPC_DISCORD_APP"),
+		GuildID:           os.Getenv("RPC_DISCORD_GUILD"),
+		ResetRoleID:       os.Getenv("RPC_DISCORD_RESET_ROLE"),
+		TeamRoleID:        os.Getenv("RPC_DISCORD_TEAM_ROLE"),
+		SupportRoleID:     os.Getenv("RPC_DISCORD_SUPPORT_ROLE"),
+		ModerationRoleID:  os.Getenv("RPC_DISCORD_MODERATION_ROLE"),
+		DevelopmentRoleID: os.Getenv("RPC_DISCORD_DEVELOPMENT_ROLE"),
+		LeadershipRoleID:  os.Getenv("RPC_DISCORD_LEADERSHIP_ROLE"),
+		IdentityKey:       data,
+		GameAddress:       "127.0.0.1:27180",
+		AdmissionsDir:     "/run/roleplaycity-sessions",
 	})
 	if err != nil {
 		log.Fatal(err)

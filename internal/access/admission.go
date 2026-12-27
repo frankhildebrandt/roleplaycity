@@ -81,14 +81,21 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	<-done
 }
 
-// Only the game service sees the permission, never raw Discord IDs or tokens.
+// Only the game service sees these flags. The reset grant keeps its original position.
 func (a *account) admission() string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if a.canReset && a.revoked == nil {
-		return a.name + "\nreset"
+	if a.revoked != nil {
+		return a.name
 	}
-	return a.name
+	record := a.name
+	if a.canReset {
+		record += "\nreset"
+	}
+	if len(a.teamRoles) != 0 {
+		record += "\n" + strings.Join(a.teamRoles, "\n")
+	}
+	return record
 }
 
 // Publish a single port-to-profile mapping before forwarding the first packet.

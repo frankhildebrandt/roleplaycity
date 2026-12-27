@@ -29,7 +29,7 @@ type island struct {
 	issued  sync.Map
 	visitor atomic.Int32
 	member  atomic.Int32
-	reset   atomic.Bool
+	roles   atomic.Value
 	checks  atomic.Int32
 }
 
@@ -47,6 +47,8 @@ func newIsland(t *testing.T, recheck time.Duration) *island {
 	cfg := Config{
 		BaseURL: edge.URL, ClientID: "11", GuildID: "22", GameAddress: game.LocalAddr().String(),
 		AdmissionsDir: t.TempDir(), IdentityKey: []byte("synthetic-profile-key-for-tests!"),
+		ResetRoleID: "333", TeamRoleID: "444", SupportRoleID: "555",
+		ModerationRoleID: "666", DevelopmentRoleID: "777", LeadershipRoleID: "888",
 	}
 	gate, err := New(cfg)
 	if err != nil {
@@ -57,6 +59,7 @@ func newIsland(t *testing.T, recheck time.Duration) *island {
 	x := &island{t: t, edge: edge, game: game, gate: gate, api: api}
 	x.visitor.Store(42)
 	x.member.Store(200)
+	x.roles.Store([]string{"111"})
 	gate.recheck = recheck
 	gate.discord.api = edge.URL + "/discord"
 	gate.discord.oauth.Endpoint.AuthURL = gate.discord.api + "/authorize"
@@ -115,11 +118,7 @@ func (x *island) discord(w http.ResponseWriter, r *http.Request) {
 		x.checks.Add(1)
 		switch status := x.member.Load(); status {
 		case 200:
-			roles := []string{"111"}
-			if x.reset.Load() {
-				roles = append(roles, "333")
-			}
-			json.NewEncoder(w).Encode(map[string]any{"user": map[string]string{"id": id}, "roles": roles})
+			json.NewEncoder(w).Encode(map[string]any{"user": map[string]string{"id": id}, "roles": x.roles.Load()})
 		case 1:
 			fmt.Fprintf(w, `{"user":{"id":"%s"},"pending":true}`, id)
 		case 2:

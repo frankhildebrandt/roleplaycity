@@ -1,6 +1,10 @@
 local Admissions = {}
 Admissions.__index = Admissions
 
+local teamRoles = {team = true, support = true, moderation = true, development = true, leadership = true}
+local maxRecord = 16 + #"\nreset"
+for role in pairs(teamRoles) do maxRecord = maxRecord + 1 + #role end
+
 -- A configured gateway must be the only way into this game server.
 function Admissions.new(address)
     local directory = os.getenv("RPC_ADMISSIONS")
@@ -9,18 +13,28 @@ function Admissions.new(address)
     return setmetatable({directory = directory, nextCheck = 0}, Admissions)
 end
 
--- The gateway owns one UDP source port and one short, exact name per session.
+-- The optional reset line precedes any team roles. Reject the entire record on malformed input.
 function Admissions:name(host, id)
     local port = host:loopbackPort(id)
     if not port then return end
     local file = io.open(self.directory .. "/" .. port, "rb")
     if not file then return end
-    local record = file:read(23)
+    local record = file:read(maxRecord + 1)
     file:close()
-    if not record then return end
-    local name = record:match("^([A-Za-z0-9_%-]+)\nreset$")
-    if name and #name <= 16 then return name, true end
-    if #record <= 16 and record:match("^[A-Za-z0-9_%-]+$") then return record, false end
+    if not record or #record > maxRecord then return end
+    local name = record:match("^[^\n]+")
+    if not name or #name > 16 or not name:match("^[A-Za-z0-9_%-]+$") then return end
+    local reset, roles = false, {}
+    for flag in record:gmatch("\n([^\n]*)") do
+        if flag == "reset" and not reset and not next(roles) then
+            reset = true
+        elseif teamRoles[flag] and not roles[flag] then
+            roles[flag] = true
+        else
+            return
+        end
+    end
+    return name, reset, roles
 end
 
 function Admissions:allows(server, id, name)
@@ -36,13 +50,16 @@ function Admissions:refresh(server, now)
     if now < self.nextCheck then return end
     self.nextCheck = now + 0.25
     for id, player in pairs(server.sim.players) do
-        local name, reset = self:name(server.host, id)
+        local name, reset, roles = self:name(server.host, id)
         if name ~= player.name then
             server.host:disconnect(id)
             server.sim:leave(id)
-        elseif server.characters and player.resetGranted ~= reset then
-            player.resetGranted = reset
-            server:profile(id, "permission")
+        else
+            player.teamRoles = roles
+            if server.characters and player.resetGranted ~= reset then
+                player.resetGranted = reset
+                server:profile(id, "permission")
+            end
         end
     end
 end

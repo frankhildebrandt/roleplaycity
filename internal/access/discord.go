@@ -21,10 +21,11 @@ type discord struct {
 	client          *http.Client
 	api, memberPath string
 	resetRole       string
+	teamRoles       []teamRole
 	key             [32]byte
 }
 
-func newDiscord(c Config) discord {
+func newDiscord(c Config, roles []teamRole) discord {
 	return discord{
 		oauth: oauth2.Config{
 			ClientID: c.ClientID,
@@ -39,6 +40,7 @@ func newDiscord(c Config) discord {
 		api:        "https://discord.com/api/v10",
 		memberPath: "/users/@me/guilds/" + c.GuildID + "/member",
 		resetRole:  c.ResetRoleID,
+		teamRoles:  roles,
 		client:     httpClient(), key: [32]byte(c.IdentityKey),
 	}
 }
@@ -57,6 +59,7 @@ type account struct {
 	checked           time.Time
 	revoked           error
 	canReset          bool
+	teamRoles         []string
 }
 
 type identity struct{ ID string }
@@ -116,6 +119,7 @@ func (s *Server) verify(ctx context.Context, a *account, force bool) error {
 		return a.revoked
 	}
 	a.canReset = d.resetRole != "" && slices.Contains(member.Roles, d.resetRole)
+	a.teamRoles = d.memberTeamRoles(member.Roles)
 	a.checked = time.Now()
 	return nil
 }

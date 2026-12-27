@@ -20,6 +20,8 @@ import (
 type Config struct {
 	BaseURL, ClientID, GuildID, GameAddress, AdmissionsDir string
 	ResetRoleID                                            string
+	TeamRoleID, SupportRoleID, ModerationRoleID            string
+	DevelopmentRoleID, LeadershipRoleID                    string
 	IdentityKey                                            []byte
 }
 
@@ -65,8 +67,12 @@ func New(c Config) (*Server, error) {
 		(c.ResetRoleID != "" && (!snowflake(c.ResetRoleID) || c.ResetRoleID == c.GuildID)) {
 		return nil, errors.New("access requires an HTTPS origin, Discord IDs and a 32-byte identity key")
 	}
+	roles, err := c.teamRoles()
+	if err != nil {
+		return nil, err
+	}
 	return &Server{
-		discord:    newDiscord(c),
+		discord:    newDiscord(c, roles),
 		backend:    net.UDPAddrFromAddrPort(endpoint),
 		admissions: c.AdmissionsDir,
 		recheck:    2 * time.Minute,

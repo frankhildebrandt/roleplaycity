@@ -1,6 +1,8 @@
 local Server = require("engine.server")
 local Session = require("engine.client.session")
+local Protocol = require("engine.protocol")
 local Game = require("games.linden")
+require("tests.permissions")
 
 -- Only write test records to the dedicated CTest fixture.
 local directory = assert(arg[3])
@@ -12,13 +14,13 @@ function memory:write(name, data) self.profiles[name] = data return true end
 function memory:read(name) return self.profiles[name] end
 local server = Server.new(Game, {host = address, port = 0, characters = true, profiles = memory})
 
-local function write(path, name)
-    if not name then
+local function write(path, record)
+    if not record then
         os.remove(path)
         return
     end
     local file = assert(io.open(path, "wb"))
-    assert(file:write(name))
+    assert(file:write(record))
     assert(file:close())
 end
 
@@ -51,19 +53,34 @@ local function connect(name, record, accepted)
     write(path, nil)
 end
 
+local name = "U_0123456789-ABC"
+local full = name .. "\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership"
 connect("Anna")
-for _, bad in ipairs({"", "Anna\n", "Anna\0", "A nna", string.rep("a", 17), "Ben", "Anna\nreset!", "Anna\nreset\n"}) do
+for _, bad in ipairs({
+    "", "Anna\n", "Anna\0", "A nna", string.rep("a", 17), "Ben", "Anna\nreset!", "Anna\nreset\n",
+    "Anna\nreset\nreset", "Anna\nteam\nreset", "Anna\nsupport\nsupport", "Anna\nteam\nunknown",
+    "Anna\nTEAM", "Anna\nteam\n", "Anna\n\nsupport", "Anna\nleadership\0", "Anna\n444",
+}) do
     connect("Anna", bad)
 end
+connect(name, full .. "!")
 assert(server.sim.count == 0)
-local name = "U_0123456789-ABC"
-local member, path = connect(name, name, true)
+
+-- A periodic refresh must not hide a missing check at join or character creation.
+server.admissions.nextCheck = math.huge
+local member, path = connect(name, name .. "\nteam\nsupport", true)
+local function roles() return server.sim.players[member.id].teamRoles end
+assert(roles().team and roles().support and not roles().leadership)
+assert(not member.profile.teamRoles and not member.players[member.id].teamRoles)
 assert(not member.profile.created and not member.profile.reset)
 local code = member.profile.code
+write(path, name .. "\nleadership")
 member:action("wave")
 member:action("start 24 " .. code .. " Nova Ludwig")
 await(member, function() return member.profile.created end)
 assert(not member.profile.reset and member.profile.name == "Nova Ludwig")
+assert(roles().leadership and not roles().team and not roles().support)
+
 local function restart(status)
     await(member, function() return server.sim.tick >= (server.sim.players[member.id].nextEdit or 0) end)
     local old = member.profile
@@ -71,17 +88,42 @@ local function restart(status)
     await(member, function() return member.profile ~= old and member.profile.status == status end)
 end
 restart("denied")
+
+-- A role-only change replaces the set without notifying the client or touching the profile.
+local profile = member.profile
+server.admissions.nextCheck = 0
+write(path, name .. "\nmoderation\ndevelopment")
+await(member, function() return roles().moderation end)
+assert(roles().development and not roles().leadership)
+write(path, name)
+await(member, function() return not next(roles()) end)
+assert(member.profile == profile)
+
 write(path, name .. "\nreset")
-local identity, granted = server.admissions:name(server.host, member.id)
-assert(identity == name and granted)
+local identity, granted, empty = server.admissions:name(server.host, member.id)
+assert(identity == name and granted and not next(empty))
 await(member, function() return member.profile.reset end)
 write(path, name)
 await(member, function() return not member.profile.reset end)
 restart("denied")
-write(path, name .. "\nreset")
+write(path, full)
 await(member, function() return member.profile.reset end)
+server.admissions.nextCheck = math.huge
 restart("reset")
 assert(member.profile.name == "Mika Vogt" and not member.profile.reset)
+assert(roles().team and roles().support and roles().moderation and roles().development and roles().leadership)
+
+-- The same character must serialize identically with or without team roles.
+local player = server.sim.players[member.id]
+local saved = assert(Game.profile.encode(player))
+local packet = Game.characters.packet(player, "ready")
+local snapshot = Protocol.snapshot(server.sim, player)
+local verified = player.teamRoles
+player.teamRoles = nil
+assert(saved == Game.profile.encode(player) and packet == Game.characters.packet(player, "ready"))
+assert(snapshot == Protocol.snapshot(server.sim, player))
+player.teamRoles = verified
+server.admissions.nextCheck = 0
 connect(name, name)
 assert(server.sim.count == 1 and server.sim.players[member.id])
 write(path, "Other")
@@ -89,6 +131,7 @@ await(member, function() return member.closed and server.sim.count == 0 end)
 write(path, nil)
 member, path = connect(name, name .. "\nreset", true)
 assert(member.profile.created and member.profile.name == "Mika Vogt" and not member.profile.reset)
+assert(not next(roles()))
 restart("denied")
 write(path, nil)
 await(member, function() return member.closed and server.sim.count == 0 end)

@@ -1,0 +1,15 @@
+local Permissions = {}
+
+-- Each permission must explicitly list its allowed roles. No role inherits access.
+local grants = {}
+
+function Permissions.allows(player, permission)
+    local allowed = grants[permission]
+    if not allowed or not player or type(player.teamRoles) ~= "table" then return false end
+    for _, role in ipairs(allowed) do
+        if player.teamRoles[role] == true then return true end
+    end
+    return false
+end
+
+return Permissions
