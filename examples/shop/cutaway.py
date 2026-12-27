@@ -22,19 +22,21 @@ def components(bm):
         yield part
 
 
-def cut_shell(mesh):
-    """Section the display copy above the rear lintel and below the two near windows."""
+def cut_shell(mesh, wing=False):
+    """Lower the near walls and the seam so the route through both shells stays visible."""
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=.00001)
-    levels = (3.15, .601)
+    levels = (2.987 if wing else 3.15, .601)
     for height in levels:
         bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces],
                                plane_co=(0, 0, height), plane_no=(0, 0, 1), dist=.00001)
     remove = []
     for part in components(bm):
         vertices = {v for face in part for v in face.verts}
-        near = max(v.co.y for v in vertices) < .45 or min(v.co.x for v in vertices) > 5.4
+        near = max(v.co.y for v in vertices) < .45 or min(v.co.x for v in vertices) > (5.1 if wing else 5.4)
+        if not wing and min(v.co.y for v in vertices) > 9.6:
+            near = True
         height = levels[1] if near else levels[0]
         remove.extend(f for f in part if f.calc_center_median().z > height)
     bmesh.ops.delete(bm, geom=remove, context="FACES")

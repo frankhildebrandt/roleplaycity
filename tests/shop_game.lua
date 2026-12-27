@@ -44,11 +44,43 @@ local function walk(x, z)
     end)
 end
 
+local function use()
+    await("Action cooldown", function() return server.sim.tick >= (player.nextAction or 0) end)
+    cashier:action("use")
+end
+
 local function seated(value)
+    use()
     await("Seat state did not replicate", function()
         return cashier.players[cashier.id].state.sitting == value
             and visitor.players[cashier.id].state.sitting == value
     end)
+end
+
+local function door(id, open)
+    local verb, box = Game.interaction(server.sim.world, player, server.sim.players)
+    assert(verb == (open and "open" or "close") and box.object.shape.id == id)
+    use()
+    await(id .. " state did not replicate", function()
+        return (cashier.open[box.id] == true) == open and (visitor.open[box.id] == true) == open
+    end)
+    client.scene:update(player, {}, 3)
+    local dz = box.object.z - box.z
+    assert(math.abs(dz + (open and 1.41 or 0)) < 0.001)
+end
+
+local function visit(side, leaf, seatX, seatZ)
+    walk(side * 0.67, -11.96)
+    door(leaf, true)
+    walk(side * 2.11, -11.96)
+    door(leaf, false)
+    walk(seatX, seatZ)
+    seated(true)
+    seated(false)
+    walk(side * 2.11, -11.96)
+    door(leaf, true)
+    walk(side * 0.67, -11.96)
+    door(leaf, false)
 end
 
 local finish = Benchmark.measure(client.scene)
@@ -57,17 +89,18 @@ local stats = finish()
 assert(stats.instances > 500 and stats.batches < stats.instances / 5)
 walk(-0.5, -3.08)
 walk(3, -3.08)
-cashier:action("use")
 seated(true)
 client:action("camera")
 client:render(2, "../screens/sitzblick.png")
-await("Action cooldown", function() return server.sim.tick >= player.nextAction end)
-cashier:action("use")
 seated(false)
 walk(0, -3.08)
-walk(0, -11.2)
+walk(0, -11.96)
+visit(-1, "shop_buerotuer", -3.55, -11.96)
+visit(1, "shop_wctuer", 2.72, -13.26)
+walk(0, -11.96)
+walk(0, -16.3)
 await("Rear exit did not replicate", function()
-    return visitor.players[cashier.id].z < entrance.z - 10
+    return visitor.players[cashier.id].z < entrance.z - 16
 end)
 
 -- Force each actual GLB through the native mesh and texture upload path at every detail level.
@@ -85,5 +118,5 @@ scene.renderer:endShadow()
 visitor:close("OK")
 client:close()
 assert(loaded > 0)
-print(("PASS shop_game • two sessions, %d GLBs × 3 LODs, spawn view %d instances / %d batches / %d triangles")
+print(("PASS shop_game • two sessions, both doors and three seats, %d GLBs × 3 LODs, spawn view %d instances / %d batches / %d triangles")
       :format(loaded, stats.instances, stats.batches, stats.triangles))

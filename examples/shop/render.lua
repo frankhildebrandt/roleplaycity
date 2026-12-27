@@ -31,7 +31,12 @@ window.resize(1600, 1000)
 capture("laden", point(6.95, 3.61, 13.42), point(-.21, 2.44, -1.09), 35)
 capture("front", point(-.6, 2.7, 12.8), point(0, 2.83, 0), 35)
 capture("innen", point(0, 1.67, -.32), point(.2, 1.34, -6.6), 69)
-capture("hinten", point(-8.1, 4.73, -22.3), point(0, 2.49, -8.61), 35)
+capture("flur", point(0, 1.51, -10.29), point(0, 1.46, -13.38), 72)
+capture("wegweiser", point(0, 1.57, -6.6), point(0, 1.88, -9.8), 50)
+capture("buero", point(-1.943, 1.613, -10.386), point(-4.046, 1.295, -13.347), 64)
+capture("schreibtisch", point(-3.22, 1.474, -12.64), point(-3.59, .991, -13.812), 51)
+capture("wc", point(2.245, 1.52, -10.51), point(3.937, 1.085, -13.52), 65)
+capture("hinten", point(-.75, 3.75, -24.24), point(0, 2.49, -10.61), 42)
 capture("regal", point(-.37, 1.105, -3.76), point(-1.6, .984, -4.95), 52)
 capture("kuehlung", point(-3.1, 1.35, -7.2), point(-3.01, 1.10, -9.3), 59)
 capture("waren", point(-.97, 1.25, -5.34), point(-1.62, 1.2, -5.62), 41)
@@ -65,3 +70,11 @@ visitor.x, visitor.z = origin.x + 3.64, origin.z + 2.1
 assert(Game.action(client.world, cashier, actors, "use") and cashier.state.sitting)
 assert(Game.action(client.world, visitor, actors, "use") and visitor.state.sitting)
 capture("bank", point(5.79, 1.58, 4.67), point(2.84, 1.19, .37), 44)
+
+local clerk = Game.spawn(3, "Lina")
+clerk.state.look = templates.codes[5]
+clerk.x, clerk.z = origin.x - 3.55, origin.z - 11.96
+actors = {[3] = clerk}
+assert(Game.action(client.world, clerk, actors, "use") and clerk.state.sitting)
+capture("bestellung", point(-1.85, 1.567, -11.83), point(-3.51, 1.129, -13.27), 57)
+capture("ablage", point(-4.64, 1.5, -14.25), point(-3.23, 1.29, -11.54), 65)

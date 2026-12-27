@@ -2,13 +2,16 @@
 
 from functools import partial
 
+import annex
 import basket
 import checkout
 import fixtures
 import flowers
+import office
 import pictures
 import produce
 import products
+import room_fittings
 import signs
 from awning import awning
 from building import shop
@@ -18,6 +21,15 @@ from pavement import paving
 
 RECIPES = {
     "shop_laden": shop,
+    "shop_anbau": annex.annex,
+    "shop_buerotuer": partial(room_fittings.door, office=True),
+    "shop_wctuer": partial(room_fittings.door, office=False),
+    "shop_wegweiser": room_fittings.wayfinder,
+    "shop_waschhinweis": room_fittings.poster,
+    "shop_abfalleimer": room_fittings.bin_with_pedal,
+    "shop_bestellmonitor": office.monitor,
+    "shop_lieferschein": office.docket,
+    "shop_pinnwand": office.noticeboard,
     "shop_pflaster": paving,
     "shop_markise": awning,
     "shop_schriftzug": signs.fascia,

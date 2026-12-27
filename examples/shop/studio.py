@@ -16,7 +16,9 @@ from cutaway import cut_shell
 SCENE = bpy.context.scene
 HIDDEN = {
     "shop_ausleger", "shop_emblem", "shop_schriftzug", "shop_markise", "shop_pendelleuchte",
-    "shop_wandlampe", "shop_oeffnungszeiten", "shop_bild_hafen",
+    "shop_wandlampe", "shop_oeffnungszeiten", "shop_bild_hafen", "shop_wegweiser",
+    "shop_buerotuer", "shop_wctuer", "polizei_deckenlicht", "polizei_zellenlicht",
+    "polizei_spiegel", "motel_handtuchhalter", "krankenhaus_spender", "shop_waschhinweis",
 }
 
 
@@ -95,20 +97,18 @@ def render(name, eye, target, span, height):
 
 def shop():
     studio()
-    slab("Sea", (0, 4.8, -.431), (120, 120, .26), (.53, .717, .716), .042)
-    slab("Base", (0, 4.8, -.167), (14.415, 14.415, .26), (.049, .161, .20), .042)
+    slab("Sea", (0, 7.2, -.431), (120, 120, .26), (.53, .717, .716), .042)
+    slab("Base", (0, 7.2, -.167), (14.415, 19.215, .26), (.049, .161, .20), .042)
     process = subprocess.run(["luajit", "examples/shop/instances.lua"], cwd=ROOT, check=True,
                              text=True, capture_output=True)
     meshes, overhead = {}, []
     for line in process.stdout.splitlines():
         name, *values = line.split()
         x, y, z, yaw, scale = map(float, values)
-        if name == "shop_pflaster" and (abs(x) > 7 or not -2 < y < 11):
-            continue
         if name not in meshes:
             meshes[name] = load_mesh(name)
         obj = place(meshes[name], (x, y, z), yaw, scale)
-        if name in HIDDEN:
+        if name in HIDDEN or (name == "shop_bild_deich" and y > 10):
             overhead.append(obj)
         if name == "shop_pendelleuchte":
             light = bpy.data.lights.new("Pendant", "POINT")
@@ -116,11 +116,12 @@ def shop():
             light.energy = 68
             light.shadow_soft_size = .21
             overhead.append(place(light, (x, y, z - .04)))
-    render("modell", (12, -22, 12.4), (0, 4.3, 2.2), 21, 1296)
+    render("modell", (13, -22, 14.8), (0, 6.15, 2.15), 23.4, 1344)
     for obj in overhead:
         obj.hide_render = True
     cut_shell(meshes["shop_laden"])
-    render("grundriss", (8, -20.5, 37), (0, 4.25, .8), 20.25, 1680)
+    cut_shell(meshes["shop_anbau"], wing=True)
+    render("grundriss", (6, -17.5, 53), (0, 7.05, .72), 21.3, 1920)
 
 
 def assortment():
