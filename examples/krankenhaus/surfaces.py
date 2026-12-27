@@ -1,0 +1,104 @@
+"""Small opaque, repeating construction finishes for the static model shader."""
+
+from math import cos, sin, tau
+from random import Random
+
+from PIL import Image, ImageDraw
+
+from palette import PAINT
+
+
+def swatches():
+    image = Image.new("RGB", (128, 128))
+    draw = ImageDraw.Draw(image)
+    assert len(PAINT) <= 64
+    for i, colour in enumerate(PAINT.values()):
+        x, y = 16 * (i % 8), 16 * (i // 8)
+        draw.rectangle((x, y, x + 15, y + 15), "#" + colour)
+    return image
+
+
+def masonry(paving=False):
+    rng = Random(731)
+    rows = 8 if paving else 12
+    height = 512 if paving else 256
+    image = Image.new("RGB", (512, height), "#b0a99b" if paving else "#e2b393")
+    draw = ImageDraw.Draw(image)
+    colours = (["#d7cdbb", "#d3c8b7", "#d1c7b7", "#d7d0bc", "#ded3bb"] if paving else
+               ["#c27051", "#bc6148", "#b25b44", "#ca7653", "#ac5642", "#d07f60", "#c2694e"])
+    w = 128 if paving else 64
+    for j in range(rows):
+        top = round(j * height / rows) + 1
+        bottom = round((j + 1) * height / rows) - 2
+        for i in range(-1, 512 // w):
+            x = i * w + (j % 2) * w // 2
+            draw.rounded_rectangle((x + 1, top, x + w - 2, bottom), 2, fill=rng.choice(colours))
+            draw.line((x + 2, top, x + w - 3, top), "#e8dfcb" if paving else "#de9371")
+            draw.line((x + 2, bottom, x + w - 3, bottom), "#c0b9ab" if paving else "#984832")
+    return image
+
+
+def wood(planks=False):
+    rng = Random(391)
+    image = Image.new("RGB", (256, 256), "#e5b178" if not planks else "#f0d7b3")
+    draw = ImageDraw.Draw(image)
+    for i in range(240):
+        y = rng.randrange(256)
+        phase, freq = rng.random() * tau, rng.choice([1, 2, 3])
+        line = [(x, y + 1.5 * sin(x * tau / 256 * freq + phase)) for x in range(0, 257, 4)]
+        colours = ("#e5c7a1", "#f7debd", "#eed0a6") if planks else ("#e4ac73", "#dca26a", "#ebba83")
+        draw.line(line, rng.choice(colours))
+    if planks:
+        for i in range(6):
+            y, x = round(256 * i / 6), (97 * i) % 256
+            draw.line((0, y, 255, y), "#c7a887")
+            draw.line((0, y + 1, 255, y + 1), "#fff0d6")
+            draw.line((x, y, x, y + 42), "#cbab86")
+    return image
+
+
+def terrazzo():
+    rng = Random(51)
+    image = Image.new("RGB", (512, 512), "#eae6d9")
+    draw = ImageDraw.Draw(image)
+    for i in range(1600):
+        x, y = rng.randrange(512), rng.randrange(512)
+        r = rng.choice([1, 1, 2, 3, 4])
+        points = [(x + r * cos(i * 1.7), y + r * sin(i * 1.7)) for i in range(4)]
+        draw.polygon(points, rng.choice(["#d5c9b9", "#c1cfca", "#e7d2b8", "#fff6e6", "#dcdacc"]))
+    for p in (0, 128, 256, 384):
+        draw.line((0, p, 511, p), "#c8caba")
+        draw.line((p, 0, p, 511), "#c8caba")
+    return image
+
+
+def glass(outside):
+    image = Image.new("RGB", (256, 256))
+    draw = ImageDraw.Draw(image)
+    top, bottom = ((44, 92, 116), (133, 188, 192)) if outside else ((142, 197, 211), (240, 249, 239))
+    for y in range(256):
+        rgb = tuple(round(a + (b - a) * y / 255) for a, b in zip(top, bottom))
+        draw.line((0, y, 255, y), rgb)
+    for x, w in [(14, 14), (39, 45), (202, 9)]:
+        draw.polygon([(x, 250), (x + 135, 0), (x + 135 + w, 0), (x + w, 250)],
+                     "#79aeb9" if outside else "#d2e8e9")
+    if outside:
+        draw.polygon([(0, 185), (46, 163), (46, 178), (98, 182), (164, 147), (256, 160),
+                      (256, 256), (0, 256)], "#517d88")
+        draw.rectangle((0, 217, 255, 255), "#446775")
+    else:
+        draw.polygon([(0, 182), (45, 193), (118, 188), (190, 177), (256, 189), (256, 255),
+                      (0, 255)], "#93bdaf")
+        draw.rectangle((0, 201, 255, 255), "#9fc9cc")
+        for x in range(0, 256, 41):
+            y = 211 + x * 7 % 33
+            draw.line((x, y, x + 28, y), "#e2f1e7", width=2)
+    return image
+
+
+def generate(folder):
+    for name, sheet in {
+        "lack": swatches(), "klinker": masonry(), "pflaster": masonry(True), "esche": wood(),
+        "dielen": wood(True), "terrazzo": terrazzo(), "glas": glass(True), "licht": glass(False),
+    }.items():
+        sheet.save(folder / (name + ".png"))

@@ -1,0 +1,115 @@
+"""Small modelling vocabulary. Game coordinates in metres, +Y up, +Z towards the guest."""
+
+from contextlib import contextmanager
+from math import cos, radians, sin, tau
+
+import numpy as np
+
+
+class Model:
+    def __init__(self, lod):
+        self.lod = lod
+        self.close, self.near = lod == 0, lod < 2
+        self.points = {}
+        self.faces = []
+        self.paint = []
+        self.boxes = {}
+        self.basis = np.eye(3)
+        self.origin = np.zeros(3)
+
+    def detail(self, close, middle, far):
+        return (close, middle, far)[self.lod]
+
+    @contextmanager
+    def at(self, point, yaw=0, pitch=0, roll=0):
+        """Mount parts in the local frame of a wall, sloping roof or handle."""
+        old = self.basis, self.origin
+        self.origin = self.origin + self.basis @ point
+        for axis, angle in ((1, yaw), (0, pitch), (2, roll)):
+            if angle:
+                c, s = cos(radians(angle)), sin(radians(angle))
+                a, b = (axis + 1) % 3, (axis + 2) % 3
+                r = np.eye(3)
+                r[a, a], r[b, b], r[a, b], r[b, a] = c, c, -s, s
+                self.basis = self.basis @ r
+        try:
+            yield
+        finally:
+            self.basis, self.origin = old
+
+    def face(self, color, points, uv=((0, 1), (1, 1), (1, 0), (0, 0))):
+        vertices = np.asarray(points) @ self.basis.T + self.origin
+        self.faces.append([self.points.setdefault(tuple(p), len(self.points)) for p in vertices])
+        self.paint.append((color, uv[:len(points)]))
+
+    def solid(self, name, center, size):
+        """Collision boxes are always given in model space, independent of visual LOD."""
+        if self.close:
+            assert name not in self.boxes
+            self.boxes[name] = center, size
+
+    def panel(self, color, at, w, h):
+        x, y, z = at
+        self.face(color, [(x + a * w / 2, y + b * h / 2, z) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+
+    def box(self, color, at, size):
+        x, y, z = at
+        w, h, d = (v / 2 for v in size)
+        pts = [(x + i * w, y + j * h, z + k * d) for k in (-1, 1) for j in (-1, 1) for i in (-1, 1)]
+        for indices in ((4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7), (6, 7, 3, 2), (0, 1, 5, 4)):
+            self.face(color, [pts[i] for i in indices])
+
+    def slab(self, color, at, size, corner=.04):
+        """Eight-sided worktop with a small plan-view bevel."""
+        x, y, z = at
+        w, h, d = (v / 2 for v in size)
+        c = min(corner, w * .95, d * .95)
+        path = [(w - c, d), (w, d - c), (w, c - d), (w - c, -d),
+                (c - w, -d), (-w, c - d), (-w, d - c), (c - w, d)]
+        low, high = [[(x + a, y + dy, z + b) for a, b in path] for dy in (-h, h)]
+        for i in range(len(path)):
+            self.face(color, [low[i - 1], low[i], high[i], high[i - 1]])
+        uv = [(.5 + a / (2 * w), .5 + b / (2 * d)) for a, b in path]
+        self.face(color, high, uv)
+        self.face(color, low[::-1], uv[::-1])
+
+    def turn(self, color, at, profile, n=None, caps=True):
+        """Turn (height, radius) rings. A list of finishes can colour each band separately."""
+        n = n or self.detail(20, 10, 6)
+        x, y, z = at
+        path = [(sin(tau * i / n), cos(tau * i / n)) for i in range(n)]
+        rings = [[(x + r * a, y + h, z + r * b) for a, b in path] for h, r in profile]
+        colors = [color] * (len(rings) - 1) if isinstance(color, str) else color
+        assert len(colors) == len(rings) - 1
+        for paint, lo, hi in zip(colors, rings, rings[1:]):
+            for i in range(n):
+                self.face(paint, [lo[i - 1], lo[i], hi[i], hi[i - 1]])
+        if caps:
+            uv = [(.5 + .5 * a, .5 + .5 * b) for a, b in path]
+            self.face(colors[0], rings[0][::-1], uv[::-1])
+            self.face(colors[-1], rings[-1], uv)
+
+    def disk(self, color, at, r, h, n=None):
+        self.turn(color, at, [(-h / 2, r), (h / 2, r)], n)
+
+    def circle(self, color, at, r, n=None):
+        """Printed top face. Pitch the frame by 90 degrees for a wall medallion."""
+        n = n or self.detail(32, 16, 8)
+        x, y, z = at
+        arc = [(sin(tau * i / n), cos(tau * i / n)) for i in range(n)]
+        self.face(color, [(x + r * a, y, z + r * b) for a, b in arc],
+                  [(.5 + .5 * a, .5 + .5 * b) for a, b in arc])
+
+    def rod(self, color, start, end, r, tip=None, n=8):
+        axis = np.subtract(end, start)
+        length = np.linalg.norm(axis)
+        up = axis / length
+        right = np.cross(up, (0, 0, 1) if abs(up[2]) < .9 else (1, 0, 0))
+        right /= np.linalg.norm(right)
+        with self.at(start):
+            self.basis = self.basis @ np.column_stack((right, up, np.cross(right, up)))
+            self.turn(color, (0, 0, 0), [(0, r), (length, tip or r)], n)
+
+    def mesh(self, atlas):
+        return dict(vertices=list(self.points), faces=self.faces,
+                    uv=[atlas.uv(color, u, v) for color, coords in self.paint for u, v in coords])

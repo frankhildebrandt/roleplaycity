@@ -1,0 +1,68 @@
+"""Public asset IDs. Each recipe is independently buildable."""
+
+import appliances
+import cookware
+import front
+import furniture
+import garden
+import lights
+import pantry
+import service
+import shell
+import signs
+import tableware
+
+RECIPES = {
+    "restaurant_abzug": appliances.abzug,
+    "restaurant_anlieferung": signs.anlieferung,
+    "restaurant_anrichte": service.anrichte,
+    "restaurant_arbeitstisch": appliances.arbeitstisch,
+    "restaurant_ausgabe": signs.ausgabe,
+    "restaurant_bank": furniture.bank,
+    "restaurant_bild": front.bild,
+    "restaurant_bord": cookware.bord,
+    "restaurant_brett": cookware.brett,
+    "restaurant_bruecke": service.bruecke,
+    "restaurant_buch": service.buch,
+    "restaurant_deckel": cookware.deckel,
+    "restaurant_dorsch": pantry.dorsch,
+    "restaurant_empfang": service.empfang,
+    "restaurant_flasche": pantry.flasche,
+    "restaurant_gabel": tableware.gabel,
+    "restaurant_glas": tableware.glas,
+    "restaurant_haus": shell.haus,
+    "restaurant_herd": appliances.herd,
+    "restaurant_kasten": garden.kasten,
+    "restaurant_klingel": service.klingel,
+    "restaurant_kochmesser": cookware.kochmesser,
+    "restaurant_krug": pantry.krug,
+    "restaurant_kuehlschrank": appliances.kuehlschrank,
+    "restaurant_laterne": lights.laterne,
+    "restaurant_loeffel": tableware.loeffel,
+    "restaurant_markise": front.markise,
+    "restaurant_menue": tableware.menue,
+    "restaurant_messer": tableware.messer,
+    "restaurant_ofen": appliances.ofen,
+    "restaurant_passmodul": service.passmodul,
+    "restaurant_pendel": lights.pendel,
+    "restaurant_pfanne": cookware.pfanne,
+    "restaurant_rundtisch": furniture.rundtisch,
+    "restaurant_schild": front.schild,
+    "restaurant_serviette": tableware.serviette,
+    "restaurant_spuele": appliances.spuele,
+    "restaurant_spuelmaschine": appliances.spuelmaschine,
+    "restaurant_stift": service.stift,
+    "restaurant_strandflieder": garden.strandflieder,
+    "restaurant_stuhl": furniture.stuhl,
+    "restaurant_tafel": front.tafel,
+    "restaurant_teller": tableware.teller,
+    "restaurant_tisch": furniture.tisch,
+    "restaurant_tischset": tableware.tischset,
+    "restaurant_topf": cookware.topf,
+    "restaurant_tuerfluegel": front.tuerfluegel,
+    "restaurant_vase": garden.vase,
+    "restaurant_vorrat": pantry.vorrat,
+    "restaurant_waermelampe": lights.waermelampe,
+    "restaurant_wappen": front.wappen,
+    "restaurant_zitrone": pantry.zitrone,
+}

@@ -1,0 +1,125 @@
+"""Model in Greenware metres, +Z up and front -Y. Export glTF with +Y up, front +Z."""
+
+from dataclasses import replace
+from io import BytesIO
+
+import greenware as gw
+import numpy as np
+from greenware.geom import profile_circle, rounded_path
+from PIL import Image, ImageDraw
+
+from objects.output import Batch, Output
+
+
+class Atlas:
+    """Pack every finish of one model into one opaque, padded image shared by all LODs."""
+
+    def __init__(self):
+        self.colors = {}
+        self.images = {}
+
+    def add(self, finish):
+        if isinstance(finish, str):
+            self.colors.setdefault(finish, len(self.colors))
+        elif finish not in self.images:
+            self.images[finish] = finish()
+
+    def bake(self, out):
+        width = max([128] + [image.width + 16 for image in self.images.values()])
+        top = 16 * ((len(self.colors) + 7) // 8)
+        height = top + sum(image.height + 16 for image in self.images.values())
+        canvas = Image.new("RGB", (width, height))
+        draw = ImageDraw.Draw(canvas)
+        rects = {}
+        for color, i in self.colors.items():
+            x, y = 16 * (i % 8), 16 * (i // 8)
+            draw.rectangle((x, y, x + 15, y + 15), fill=color)
+            rects[color] = ((x + 8, y + 8), (0, 0))
+        for key, image in self.images.items():
+            extended = np.pad(np.asarray(image), ((8, 8), (8, 8), (0, 0)), mode="edge")
+            canvas.paste(Image.fromarray(extended), (0, top))
+            rects[key] = ((8, top + 8 + image.height), (image.width, -image.height))
+            top += image.height + 16
+        data = BytesIO()
+        canvas.save(data, format="PNG")
+        image = out.add("images", {"bufferView": out.view(data.getvalue()), "mimeType": "image/png"})
+        texture = out.add("textures", {"source": image})
+        out.add("materials", {"pbrMetallicRoughness": {"baseColorTexture": {"index": texture},
+                                                     "metallicFactor": 0}})
+        return {key: np.array(rect) / canvas.size for key, rect in rects.items()}
+
+
+def triangles(shape, level, rect=None):
+    """Rotate positions and normals together. Greenware UVs start at the lower left."""
+    if level:
+        counts = {"sides": 6, "segments": 6, "rings": 3}
+        reduced = {key: max(limit, shape.params[key] // (2**level))
+                   for key, limit in counts.items() if key in shape.params and shape.kind != "bevel"}
+        if reduced:
+            shape = replace(shape, params={**shape.params, **reduced})
+    part = gw.draw(shape, level=level)
+    p, n = part.positions, part.normals
+    data = [p[:, 0], p[:, 2], -p[:, 1], n[:, 0], n[:, 2], -n[:, 1]]
+    if rect is not None:
+        origin, size = rect
+        data.extend((origin + size * part.uv0).T)
+    vertices = list(map(tuple, np.column_stack(data).tolist()))
+    return ([vertices[a], vertices[b], vertices[c]] for a, b, c in part.indices)
+
+
+class Model:
+    def __init__(self):
+        self.atlas = Atlas()
+        self.parts = []
+        self.boxes = {}
+
+    def put(self, finish, shape, last=2, first=0):
+        self.atlas.add(finish)
+        self.parts.append((finish, shape, first, last))
+
+    def solid(self, name, at, size):
+        assert name not in self.boxes
+        self.boxes[name] = gw.box(*size, at=at)
+
+    def box(self, color, at, size, edge=0, last=2, turn=None, first=0):
+        shape = gw.box(*size, at=at, turn=turn)
+        if edge:
+            shape = gw.bevel(shape, width=edge, segments=1)
+        self.put(color, shape, last, first)
+
+    def disk(self, color, at, radius, length, axis="z", sides=20, last=2):
+        foot = list(at)
+        foot["xyz".index(axis)] -= length / 2
+        self.put(color, gw.cylinder(radius, length, axis="+" + axis, at=foot, sides=sides), last)
+
+    def lathe(self, color, at, profile, sides=20, last=2, axis="+z"):
+        self.put(color, gw.revolve(profile, sides=sides, axis=axis, at=at), last)
+
+    def oval(self, color, at, radii, last=2, turn=None, sides=12):
+        self.put(color, gw.ellipsoid(*radii, at=at, turn=turn, rings=6, segments=sides), last)
+
+    def tube(self, color, path, radius, last=2, bend=0, sides=8):
+        if bend:
+            path = rounded_path(path, radius=bend, steps=3)
+        self.put(color, gw.sweep(profile_circle(radius, sides=sides), path, crease_deg=65), last)
+
+    def print(self, artwork, at, width, height, turn=None, last=2):
+        self.put(artwork, gw.panel((width, height), axis="-y", at=at, turn=turn), last)
+
+    def encode(self):
+        out = Output()
+        rects = self.atlas.bake(out)
+        for level in range(3):
+            batch = Batch(out, 0, True)
+            for finish, shape, first, last in self.parts:
+                if first <= level <= last:
+                    batch.extend(triangles(shape, level, rects[finish]))
+            out.level(level, {0: batch})
+            out.doc["nodes"][-1]["name"] = f"LOD{level}_visual"
+        for name, shape in self.boxes.items():
+            batch = Batch(out, 0, False)
+            batch.extend(triangles(shape, 0))
+            mesh = out.add("meshes", {"primitives": batch.finish()})
+            node = out.add("nodes", {"name": "COL_" + name, "mesh": mesh})
+            out.doc["scenes"][0]["nodes"].append(node)
+        return out.encode()

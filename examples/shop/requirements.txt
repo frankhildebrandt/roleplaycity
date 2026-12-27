@@ -1,0 +1,2 @@
+greenware==0.1.7
+Pillow==13.0.0
