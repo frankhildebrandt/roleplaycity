@@ -17,4 +17,7 @@ return {
     venue("autohaus", "Autohaus", "Schauraum am Osttor", 252, -4, 10.6),
     venue("kneipe", "Kuttermond", "Hafenkneipe am Westhafen", -3551, -711, 5.5),
     venue("motel", "Motel Strandläufer", "Seestraße am Oststrand", 3116, -2118, 10),
+    venue("stadt", "Stadtwache", "Polizei in der Altstadt Ost", 143, -54, 6.6),
+    venue("land", "Landwache", "Polizei in Mühlgrund", 657, -1480, 8, 90, -1.45),
+    venue("posten", "Hafenposten", "Polizei am Südhafen", 438, 3553, 8, -90, -1.55),
 }

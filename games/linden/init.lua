@@ -94,7 +94,8 @@ function Game.location(world, player)
     local cell = world.grid:at(player.x, player.z)
     if cell and cell.venues then
         for _, site in ipairs(cell.venues) do
-            if math.abs(player.x - site.x) <= site.rx and math.abs(player.z - site.z) <= site.rz then
+            local inside = math.abs(player.x - site.x) <= site.rx and math.abs(player.z - site.z) <= site.rz
+            if inside or (player.x - site.target.x)^2 + (player.z - site.target.z)^2 < 9 then
                 return site.target.name
             end
         end

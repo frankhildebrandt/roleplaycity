@@ -24,6 +24,7 @@ end
 
 -- Pose each avatar once so the camera, shadows and color pass agree about its position.
 function Scene:update(player, actors, time, warmup)
+    if self.style.scenery.update then self.style.scenery.update(self.world) end
     warmup = warmup or not self.tiles.x
         or (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2 > 144^2
     self.tiles:update(player, warmup and 10 or nil)
@@ -49,7 +50,9 @@ function Scene:draw(player, actors, camera, time, shadow)
             renderer:draw(tile.mesh, cell.x, 0, cell.z, 0, 0, 0)
             if self.door and tile.detail == 0 then
                 for _, door in ipairs(cell.doors) do
-                    if not self.world.open[door.id] then renderer:draw(self.door, door.x, 0, door.z, 0, 0, 0) end
+                    if not door.object and not self.world.open[door.id] then
+                        renderer:draw(self.door, door.x, 0, door.z, 0, 0, 0)
+                    end
                 end
             end
         end

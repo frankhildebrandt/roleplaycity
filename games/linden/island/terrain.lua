@@ -91,9 +91,11 @@ for _, site in ipairs(buildings) do
     if site.y ~= 0 then platform(site.x, site.z, site.w + 6, site.d + 6, site.y, 10) end
 end
 
--- Grade the motel and its forecourt together, leaving the Seestraße profile intact.
+-- Grade buildings and forecourts together without changing the existing road profiles.
 local motel = Atlas.targets.motel.origin
 platform(motel.x + 10, motel.z, 46, 24, natural(motel.x + 10, motel.z), 16)
+local station = Atlas.targets.land.origin
+platform(station.x - 2, station.z, 20, 20, natural(station.x - 2, station.z), 15)
 
 local function land(x, z)
     local y, distance = natural(x, z)
@@ -109,9 +111,10 @@ end
 -- Follow the graded surface right up to the road instead of floating paving over a slope.
 local showroom = Atlas.targets.autohaus.origin
 local function forecourt(x, z)
-    if math.abs(x - showroom.x - 2) <= 18 and z >= showroom.z and z <= showroom.z + 16 then return true end
-    if math.abs(x - motel.x - 12) <= 16 and z >= motel.z and z <= motel.z + 11 then return true end
-    return math.abs(x - motel.x) <= 3 and z >= motel.z + 11 and z <= motel.z + 28
+    if abs(x - showroom.x - 2) <= 18 and z >= showroom.z and z <= showroom.z + 16 then return true end
+    if abs(z - station.z) <= 6 and x >= station.x and x <= station.x + 23 then return true end
+    if abs(x - motel.x - 12) <= 16 and z >= motel.z and z <= motel.z + 11 then return true end
+    return abs(x - motel.x) <= 3 and z >= motel.z + 11 and z <= motel.z + 28
 end
 
 local function biome(x, z, y, distance)

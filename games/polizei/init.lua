@@ -3,7 +3,7 @@ local Linden = require("games.linden")
 local station = require("games.linden.placements.polizei")
 local Doors = require("games.linden.placements.polizei.tueren")
 local plot = require("games.linden.island.atlas").targets.B05
-local objects = require("games.linden.placements")({})
+local objects = require("games.linden.placements.base")()
 local demo = {
     id = "polizei", title = "Lindenholm  ·  Drei Wachen", layout = Linden.layout.withObjects(objects),
     sites = {
@@ -29,27 +29,6 @@ for _, side in ipairs({-1, 1}) do
     square:row("kiefer", {x = 25.85 * side, z = 1.1, count = 3, dz = -6.55, scale = 1.16})
 end
 square:row("kiefer", {x = -6, z = -32.5, dx = 6.38, count = 3, scale = 1.18})
-
-demo.service = {}
-
-function demo.service.new(sim, send)
-    Doors.connect(sim.world)
-    return Linden.service.new(sim, send)
-end
-
-function demo.interaction(world, player, players)
-    local door = Doors.near(world, player)
-    if door then return world.open[door.id] and "close" or "open", door end
-    return Linden.interaction(world, player, players)
-end
-
-function demo.action(world, player, players, action)
-    if action == "use" then
-        local door = Doors.near(world, player)
-        if door then return world:toggle(door, players, Linden.radius) end
-    end
-    return Linden.action(world, player, players, action)
-end
 
 local lanes = {-0.5, 0.5, -1.5, 1.5}
 

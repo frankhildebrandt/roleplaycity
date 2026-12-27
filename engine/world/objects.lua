@@ -13,7 +13,7 @@ end
 function Objects.new(size, height)
     return setmetatable({
         size = size, height = height, library = {}, all = {}, visibility = Buckets.new(192),
-        solids = Buckets.new(size), seats = Buckets.new(size), footprints = Buckets.new(size),
+        solids = Buckets.new(size), seats = Buckets.new(size), doors = Buckets.new(size), footprints = Buckets.new(size),
     }, Objects)
 end
 
@@ -105,6 +105,22 @@ function Objects:place(id, point)
     return self:group({x = 0, z = 0}):place(id, point)
 end
 
+-- Register a single-collider leaf in exactly one cell, even when it straddles a boundary.
+function Objects:door(leaf, id, reachable)
+    assert(#leaf.shape.colliders == 1, "Door needs one collider")
+    local collider = leaf.shape.colliders[1]
+    local x, z = transform(leaf, collider.x, collider.z)
+    x, z = x + self.size / 2, z + self.size / 2
+    for _, box in ipairs(self.solids:at(x, z) or {}) do
+        if box.object == leaf then
+            box.id, box.reachable = id, reachable
+            self.doors:add(box, x, z, x, z)
+            return box
+        end
+    end
+    error("Missing door collider")
+end
+
 function Objects:clear(x, z, gap)
     local boxes = self.footprints:at(x, z)
     if boxes then
@@ -117,6 +133,7 @@ end
 
 function Objects:populate(cell)
     for _, box in ipairs(self.solids:at(cell.x, cell.z) or {}) do cell.solids[#cell.solids + 1] = box end
+    for _, door in ipairs(self.doors:at(cell.x, cell.z) or {}) do cell.doors[#cell.doors + 1] = door end
     for _, seat in ipairs(self.seats:at(cell.x, cell.z) or {}) do cell.seats[#cell.seats + 1] = seat end
 end
 

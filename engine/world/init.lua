@@ -65,7 +65,9 @@ function World:nearDoor(player, radius)
     self.grid:visit(player.x - radius, player.z - radius, player.x + radius, player.z + radius, function(cell)
         for _, door in ipairs(cell.doors) do
             local distance = math.sqrt((door.x - player.x)^2 + (door.z - player.z)^2)
-            if distance <= radius then radius, result = distance, door end
+            if distance <= radius and (not door.reachable or door:reachable(player)) then
+                radius, result = distance, door
+            end
         end
     end)
     return result

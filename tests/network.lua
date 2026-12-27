@@ -87,5 +87,24 @@ await(function() return a.players[b.id] and b.players[a.id] end)
 assert(b.players[a.id].state.look == code and b.players[b.id].z < -6500)
 a:voice(sent)
 await(function() return received == 3 end)
+
+-- After travelling together both clients can operate the same cell door from either side.
+local gate = server.sim.world.objects.polizeiDoors[2]
+local west, east = server.sim.players[a.id], server.sim.players[b.id]
+local function ready()
+    return server.sim.tick >= west.nextAction and server.sim.tick >= east.nextAction
+end
+await(ready)
+a:action("travel:stadt")
+b:action("travel:stadt")
+await(function()
+    return ready() and math.abs(west.x - gate.x) < 10 and math.abs(east.x - gate.x) < 10
+end)
+west.x, west.z = gate.x, gate.z + 1
+east.x, east.z = gate.x, gate.z - 1
+a:action("use")
+await(function() return a.open[gate.id] and b.open[gate.id] end)
+b:action("use")
+await(function() return not a.open[gate.id] and not b.open[gate.id] end)
 b:close("Test complete")
 a:close("Test complete")

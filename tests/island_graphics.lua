@@ -4,14 +4,12 @@ return function(client, game, capture)
     local me = game.spawn(1, "Frank")
     client.session.players, client.session.id, client.session.count = {me}, 1, 1
     window.resize(1080, 720)
-    for _, target in ipairs(Atlas.stops) do
-        assert(game.action(client.world, me, {me}, "travel:" .. target.id))
-        capture("insel-" .. target.id)
-        assert(#client.scene.tiles.queue == 0 and not client.scene.horizon.required)
-    end
-    for _, plot in ipairs(Atlas.plots) do
-        assert(game.action(client.world, me, {me}, "travel:" .. plot.id))
-        capture("insel-" .. plot.id)
+    for _, group in ipairs({Atlas.stops, Atlas.venues, Atlas.plots}) do
+        for _, target in ipairs(group) do
+            assert(game.action(client.world, me, {me}, "travel:" .. target.id))
+            capture("insel-" .. target.id)
+            assert(#client.scene.tiles.queue == 0 and not client.scene.horizon.required)
+        end
     end
     me.x, me.z, me.yaw = 1303, -2402, 0
     capture("seehaus")
@@ -24,6 +22,8 @@ return function(client, game, capture)
     capture("zurueck")
     client:action("map")
     capture("inselkarte")
+    client.hud.map.group, client.hud.map.index = 3, 1
+    capture("gebaeude")
     window.resize(560, 420)
     client.hud.map.group, client.hud.map.index = 2, 8
     capture("inselkarte-klein")

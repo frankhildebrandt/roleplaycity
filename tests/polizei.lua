@@ -78,7 +78,9 @@ end
 local world = World.new(Demo.layout)
 local objects = world.objects
 Walk.reception(Demo)
-assert(Game.layout.objects ~= objects and not Game.layout.objects.library.polizei_stadtwache)
+assert(Game.layout.objects ~= objects)
+assert(Game.layout.objects.library.polizei_stadtwache ~= objects.library.polizei_stadtwache)
+assert(#Game.layout.objects.polizeiDoors == 3 and #objects.polizeiDoors == 3)
 for id = 1, Demo.capacity do
     local player = Demo.spawn(id, "Test")
     assert(not world:blocked(player.x, player.z, Game.radius))

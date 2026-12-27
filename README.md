@@ -22,7 +22,9 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 ## Die Insel erkunden und bebauen
 
-Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Wähle einen von zwölf Orten oder acht freien Bauflächen und bestätige mit **Eingabe**. Flaniere über den Markt oder besuche das begehbare Seehaus am Silbersee. Die Hauptstraße vom Nordkap zum Südhafen ist 12,96 km lang. Für künftige Fahrzeuge sind etwa 14 Minuten Fahrzeit geplant.
+Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [neun begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder bedienst eine Zellentür.
+
+Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Linde und den Silbersee mit Seehaus. Unter **Bauflächen** bleiben alle acht Grundstücke für eigene Projekte frei. Die Hauptstraße vom Nordkap zum Südhafen ist 12,96 km lang. Für künftige Fahrzeuge sind etwa 14 Minuten Fahrzeit geplant.
 
 ![Bauansicht am Seehaus mit den fünf Einträgen des Modellkatalogs](docs/bauansicht.png)
 

@@ -4,11 +4,22 @@ local Lamps = require("games.linden.placements.lamps")
 local autohaus = require("games.linden.placements.autohaus")
 local clinic = require("games.linden.placements.krankenhaus")
 local shop = require("games.linden.placements.shop")
+local station = require("games.linden.placements.polizei")
+local Doors = require("games.linden.placements.polizei.tueren")
+
+local function police(variant)
+    return function(objects, origin)
+        local first = #objects.all + 1
+        station(objects, variant, origin)
+        return Lamps.station(objects, first)
+    end
+end
 
 local builders = {
     kneipe = require("games.linden.placements.kneipe"),
     motel = require("games.linden.placements.motel"),
     restaurant = require("games.linden.placements.restaurant"),
+    stadt = police("stadt"), land = police("land"), posten = police("posten"),
 }
 
 function builders.autohaus(objects, origin)
@@ -41,6 +52,7 @@ end
 
 return function(objects)
     objects.venues = {}
+    Doors.enable(objects, Atlas.extent)
     for _, target in ipairs(Atlas.venues) do
         local first = #objects.all + 1
         local lights = builders[target.id](objects, target.origin)

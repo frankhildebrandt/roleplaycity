@@ -1,6 +1,6 @@
 # Lindenholm erkunden und erweitern
 
-**Tab** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen Orten und Bauflächen und mit **↑ ↓** durch die Liste wechseln. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
+**Tab** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen **Orte**, **Bauflächen** und **Gebäude** wechseln. Mit **↑ ↓** wählst du einen Eintrag. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
 
 Ein Standort aus einem Chat bleibt als rote Markierung erhalten. Die Karte nennt Entfernung und Himmelsrichtung. Die Schnellreise bringt dich zum nächstgelegenen Ankunftspunkt. Öffne mit **Tab** erneut die Karte, um die letzten Meter zu Fuß zurückzulegen. **Entfernen** oder eine andere Zielauswahl löscht die Markierung.
 
@@ -9,6 +9,28 @@ Ein Standort aus einem Chat bleibt als rote Markierung erhalten. Die Karte nennt
 Der Lindenkai liegt am Ursprung der Welt. Nördlich des Cafés beginnt der Markt. Weiter im Norden folgen Mühlgrund, die Abzweigung zum Silbersee und der Pass. Ein westlicher Weg führt vom Pass ins Forstdorf, über die Höfe zum Fischereihafen und zurück in die Stadt. Im Osten verläuft eine zweite Route am Strand. Südlich der Stadt liegen Weideland, Marsch und das Werftviertel.
 
 Die Küstenlinie umschließt rund **56,5 km² Land** nach Abzug des Sees. Die Insel misst ungefähr 7,7 km von West nach Ost und 10,5 km von Nord nach Süd. Die [Geografie](../games/linden/island/atlas.lua) enthält eine Küste mit Buchten und dem See. Die Ortszentren haben feste Positionen. Die Vegetation folgt Standort, Höhenlage und einem reproduzierbaren Muster. Der alte Lindenkai kommt nur einmal vor.
+
+## Gebäude auf Lindenholm
+
+Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
+
+![Die neun Gebäude auf der Tablet-Karte im Spiel](gebaeude.png)
+
+| Nr. | Bausatz | Standort | Sitzplätze |
+| ---: | --- | --- | ---: |
+| 1 | [Korn & Koje](shop.md) | Östlich vom Brunnenplatz | 3 |
+| 2 | [Kutter & Klee](restaurant.md) | Alter Markt | 18 |
+| 3 | [Klinik Lindenholm](krankenhaus.md) | Stadtring West | 17 |
+| 4 | [Autohaus](autohaus.md) | Osttor | 7 |
+| 5 | [Kuttermond](kneipe.md) | Westhafen | 11 |
+| 6 | [Motel Strandläufer](motel.md) | Seestraße am Oststrand | 14 |
+| 7 | [Stadtwache](polizei.md) | Östliche Altstadt | 15 |
+| 8 | [Landwache](polizei.md) | Mühlgrund | 5 |
+| 9 | [Hafenposten](polizei.md) | Südhafen | 3 |
+
+In der Stadtwache führt das Dienstzimmer zu drei Zellen. Geh mittig vor eine Gittertür und drücke **E**. Solange jemand im Durchgang steht, bleibt die Tür offen. Die drei Pritschen zählen zu den 15 Sitzplätzen.
+
+Die [Standorte](../games/linden/island/venues.lua) bestimmen Position, Drehung und Ankunft vor dem Eingang. Die [Platzierung](../games/linden/placements/venues.lua) baut daraus die Modellgruppen mit Licht, Sitzplätzen und Kollisionen auf. Der persönliche Bauplan bleibt separat. Die Vorführungen der einzelnen Bausätze verwenden eigene Standorte. B01 bis B08 bleiben im normalen Spiel frei.
 
 ## Fahrzeit als Planwert
 

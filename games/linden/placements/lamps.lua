@@ -28,4 +28,13 @@ function Lamps.shop(fixtures)
     return illuminate(fixtures, 25, 0, 4.7, 0xffe6b3, 0.44)
 end
 
+function Lamps.station(objects, first)
+    local office = illuminate(Lamps.fixtures(objects, first, "polizei_deckenlicht"), 7, 0.12, 4.85, 0xffd69f, 0.475)
+    local cells = illuminate(Lamps.fixtures(objects, first, "polizei_zellenlicht"), 5.2, 0.10, 4.12, 0xffe6bc, 0.38)
+    return function(renderer, cell, player)
+        office(renderer, cell, player)
+        cells(renderer, cell, player)
+    end
+end
+
 return Lamps

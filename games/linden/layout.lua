@@ -3,7 +3,8 @@ local Seats = require("games.linden.seats")
 local Island = require("games.linden.island")
 local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
 local Layout = {
-    size = objects.size, extent = 512, terrain = require("games.linden.island.terrain"),
+    size = objects.size, extent = require("games.linden.island.atlas").extent,
+    terrain = require("games.linden.island.terrain"),
     objects = objects, clearance = 2.08,
 }
 
@@ -30,7 +31,7 @@ end
 local function shop(cell, index, x, business)
     local door = solid(cell, x, 0, 2, 0.22, 3.2)
     door.id = cell.id * 3 + index
-    cell.doors[index] = door
+    cell.doors[#cell.doors + 1] = door
     local room = {
         door = door, x = x, index = index, tables = {},
         title = business[1], sign = business[2], plaque = business[3], fitted = business.fitted,

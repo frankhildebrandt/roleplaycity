@@ -12,7 +12,7 @@ Nach dem [Spielbuild](../README.md#aus-dem-quellcode-starten) im Projektordner s
 
 Die [Demo](../games/autohaus/init.lua) öffnet zwei lokale Fenster. Auf **B06 Ostend** schaut ihr zum Eingang. Mit **WASD** gehen, mit der rechten Maustaste umsehen, mit **C** die Perspektive wechseln. **E** setzt euch neben einem freien Sessel hin und lässt euch wieder aufstehen. Je drei Plätze stehen an zwei Tischen, einer hinter der Theke. **Esc** schließt das aktive Fenster.
 
-Die reguläre Insel und der gespeicherte Bauplan bleiben unverändert. Nur die Demo ergänzt elf vorhandene Kiefern und [warmes Licht](../games/autohaus/client.lua) an den sechs Ringleuchten.
+Im normalen Spiel steht das Autohaus am **Osttor**. Du erreichst es über **Tab → Gebäude → Autohaus**. B06 bleibt frei. Die Demo ergänzt elf Kiefern. Beide Standorte nutzen [warmes Licht](../games/linden/placements/lamps.lua) an den sechs Ringleuchten.
 
 [Außenansicht](autohaus/aussen.png) · [Küstenwagen und Preistafel](autohaus/angebot.png) · [Empfang](autohaus/empfang.png) · [Felgen und Lacke](autohaus/felgen.png) · [Schnittansicht aus Blender](autohaus/grundriss.png)
 

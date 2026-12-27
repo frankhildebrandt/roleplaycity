@@ -7,12 +7,11 @@ function Doors.enable(objects, extent)
     objects.polizeiDoors = {first = 3 * (2 * extent + 1)^2}
 end
 
-local function collider(objects, leaf)
-    local half = objects.size / 2
-    for _, box in ipairs(objects.solids:at(leaf.x + half, leaf.z + half)) do
-        if box.object == leaf then return box end
-    end
-    error("Missing cell door collider")
+-- Keep interactions inside the doorway's own bay, on either side of the leaf.
+local function reachable(box, player)
+    local x, z = player.x - box.x, player.z - box.z
+    local u, v = box.cos*x - box.sin*z, box.sin*x + box.cos*z
+    return math.abs(u) <= .84 and math.abs(v) <= 1.22
 end
 
 -- Static layouts park the leaf behind the fixed grille and keep the cell accessible.
@@ -20,32 +19,7 @@ function Doors.place(site, x, z)
     local doors = site.world.polizeiDoors
     local leaf = site:place("polizei_zellentuer", {x = doors and x or x + travel, z = z})
     if not doors then return end
-    local box = collider(site.world, leaf)
-    box.id = doors.first + #doors + 1
-    doors[#doors + 1] = box
-end
-
--- Keep interactions inside the doorway's own bay, on either side of the leaf.
-function Doors.near(world, player)
-    if player.state.sitting then return end
-    for _, box in ipairs(world.objects.polizeiDoors) do
-        local x, z = player.x - box.x, player.z - box.z
-        local u, v = box.cos*x - box.sin*z, box.sin*x + box.cos*z
-        if math.abs(u) <= .84 and math.abs(v) <= 1.22 then return box end
-    end
-end
-
--- Only this game server adds the custom leaves to snapshots. Preserve all shop doors.
-function Doors.connect(world)
-    local shops = world.openDoorsNear
-    function world:openDoorsNear(point, radius, visit)
-        shops(self, point, radius, visit)
-        for _, box in ipairs(self.objects.polizeiDoors) do
-            if self.open[box.id] and (box.x - point.x)^2 + (box.z - point.z)^2 < radius^2 then
-                visit(box.id)
-            end
-        end
-    end
+    doors[#doors + 1] = site.world:door(leaf, doors.first + #doors + 1, reachable)
 end
 
 -- The closed collision box stays at the threshold. Only the displayed leaf slides.

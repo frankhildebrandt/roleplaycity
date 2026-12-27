@@ -24,6 +24,7 @@ local function enter(target)
     for id = 1, 2 do
         local player = Game.spawn(id, "Guest")
         assert(Game.action(world, player, {player}, "travel:" .. target.id))
+        assert(Game.location(world, player) == target.name)
         local step = target.distance + 1.6
         walk(player, -math.sin(player.yaw) * step, -math.cos(player.yaw) * step, target.id)
         assert(Game.location(world, player) == target.name)
