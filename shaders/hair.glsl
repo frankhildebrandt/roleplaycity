@@ -40,7 +40,9 @@ vec3 hairColor(vec4 texel, out float opacity) {
     // Very pale source maps have baked highlights along the card edges.
     float influence = coverage * (1.0 - 0.88 * smoothstep(0.35, 0.56, detail.w));
     float contrast = influence * (strand - average) / max(0.075, average);
-    float value = mix(0.88, min(2.2, (strand + 0.018) / (detail.w + 0.018)), influence);
+    // Keep the fine texture while letting the scene supply the broad highlights.
+    float exposure = (average + 0.018) / (detail.w + 0.018);
+    float value = mix(0.88, 0.67 + 0.33 * min(1.65, exposure), influence);
     if (secondary == vec2(0.0)) {
         float curl = tissue(rest * 245.0) + 0.66 * tissue(rest * 632.0);
         return colDiffuse.rgb * (0.63 + 0.22 * value + 0.78 * curl);
@@ -48,7 +50,7 @@ vec3 hairColor(vec4 texel, out float opacity) {
     float path = secondary.x + 0.00052 * sin(secondary.y * 103.0 + secondary.x * 139.0);
     float fibers = 0.22 * fiberNoise(path * 460.0) + 0.39 * fiberNoise(path * 1285.0);
     float light = 0.24 + 0.86 * value / (1.0 + value * 0.32);
-    return colDiffuse.rgb * light * (1.0 + 0.51 * clamp(contrast, -0.7, 0.55) + fibers);
+    return colDiffuse.rgb * light * (1.0 + 0.41 * clamp(contrast, -0.7, 0.55) + fibers);
 }
 
 // Two shifted specular lobes follow the combed direction instead of the card normal.

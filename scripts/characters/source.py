@@ -67,6 +67,23 @@ class Garment:
         scale = [abs(positions[a, i] - positions[b, i]) / d for i, (a, b, d) in enumerate(self.scales)]
         return self.transfer(positions) + self.offset * scale
 
+    def fabric(self, points, overalls):
+        """Trace the trousers through UV islands so shirt, belt and sleeves keep clean seams."""
+        vertices, uv = self.mesh.triangles.transpose(2, 0, 1)
+        lower = np.zeros(len(self.mesh.uv), dtype=bool)
+        if overalls:
+            # The pinned work suit stores the shirt first, with separate islands for both straps.
+            lower[uv[vertices >= 1115]] = True
+        else:
+            lower[uv[points[vertices, 1] < 0.5]] = True
+            while True:
+                connected = uv[lower[uv].any(axis=1)]
+                if lower[connected].all():
+                    break
+                lower[connected] = True
+        assert lower.any() and not lower.all() and (lower[uv].min(axis=1) == lower[uv].max(axis=1)).all()
+        return np.column_stack((lower, np.zeros(len(lower))))
+
 
 @lru_cache
 def target(path, count):

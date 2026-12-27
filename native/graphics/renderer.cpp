@@ -125,8 +125,9 @@ class Renderer {
     }
 
     void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second, float third,
-              float fourth) {
-        transform = MatrixRotateY(yaw);
+              float fourth, sol::optional<float> scale) {
+        const auto size = scale.value_or(1.0f);
+        transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
         transform.m12 = x;
         transform.m13 = y;
         transform.m14 = z;

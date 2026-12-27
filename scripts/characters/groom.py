@@ -11,14 +11,25 @@ def unit(v):
     return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-8)
 
 
+def clear_frames(points, eyes, front):
+    """Round the fringe over a smooth envelope around the frame, without lifting the whole cut."""
+    x, y, z = (points - eyes).T
+    depth = 0.065 - z
+    radius = ((x / 0.096)**8 + (depth / (0.077 + eyes[2] - front))**8)**0.125
+    stretch = np.clip(1 / np.maximum(radius, 0.5) - 1, 0, 0.51)
+    band = np.exp(-((y - 0.005) / 0.062)**2) * np.clip(depth / 0.052, 0, 1)
+    band *= np.clip((x + 0.078) / 0.060, 0, 1)
+    return np.column_stack((x, np.zeros_like(y), -depth)) * (stretch * band)[:, None]
+
+
 def attach(style, points, joints, weights):
     """Keep the scalp rigid and blend the loose lengths into a two-link chain."""
-    amount = {"ponytail01": 0.90, "braid01": 0.55, "long01": 0.30, "bob02": 0.24}.get(style)
+    amount = {"ponytail01": 0.90, "braid01": 0.55, "long01": 0.30, "bob02": 0.24, "bob01": 0.19}.get(style)
     if not amount:
         return
     _, y, z = (points - joints["hair"][1]).T
     loose = amount * np.clip((-y - 0.03) / 0.11, 0, 1)
-    if style != "bob02":
+    if style not in ("bob01", "bob02"):
         loose *= np.clip((z + 0.042) / 0.053, 0, 1)
     tip = np.clip((-y - 0.10) / 0.1, 0, 1)
     weights *= 1 - loose[:, None]
@@ -29,7 +40,7 @@ def attach(style, points, joints, weights):
 def guide(mesh, points, flow):
     """Follow the length of an atlas strip rather than crossing a swept fringe."""
     ids = mesh.triangles[:, :, 0]
-    uv = mesh.strands[mesh.triangles[:, :, 1]]
+    uv = mesh.uv_detail[mesh.triangles[:, :, 1]]
     du = uv[:, 1:, 0] - uv[:, :1, 0]
     paths = points[ids[:, 2]] - points[ids[:, 0]]
     paths *= du[:, 0:1]
@@ -41,12 +52,24 @@ def guide(mesh, points, flow):
     return unit(flow + 4.5 * unit(directions))
 
 
+def fringe_sheen(mesh, relative, flow):
+    """Keep adjacent cards on the same highlight as the side fringe crosses the forehead."""
+    _, y, z = relative.T
+    blend = np.clip((0.012 - z) / 0.067, 0, 1) * np.clip((y + 0.06) / 0.077, 0, 1)
+    blend = blend[:, None]
+    radial = unit(relative * [1.32, 1, 0.94])
+    mesh.normals = unit(mesh.normals + 3.5 * radial * blend)
+    sweep = unit(np.cross(mesh.normals, [1.0, 0.84, 0.12]))
+    aligned = np.where((sweep * flow).sum(axis=1, keepdims=True) < 0, -flow, flow)
+    return unit(sweep * blend + aligned * (1 - blend))
+
+
 def fringe(mesh, points):
     """Unwrap the curved front patch of bob02 along the sweep across the forehead."""
     ids, uv = mesh.triangles.reshape(-1, 2).T
     front = (mesh.uv[uv, 0] < 0.28) & (mesh.uv[uv, 1] < 0.32)
     x, y, _ = points[ids[front]].T
-    mesh.strands[uv[front]] = np.column_stack((x + 0.62 * y, 0.2 - y + 0.62 * x))
+    mesh.uv_detail[uv[front]] = np.column_stack((x + 0.62 * y, 0.2 - y + 0.62 * x))
 
 
 def swept(mesh, points, tie):
@@ -55,7 +78,7 @@ def swept(mesh, points, tie):
     x, y, z = points[ids].T
     cap = z < 0.09
     angle = np.arctan2(y[cap] - tie, np.abs(x[cap]))
-    mesh.strands[uv[cap]] = np.column_stack((0.068 * angle, z[cap]))
+    mesh.uv_detail[uv[cap]] = np.column_stack((0.068 * angle, z[cap]))
 
 
 def comb(style, mesh, points, center):
@@ -84,14 +107,15 @@ def comb(style, mesh, points, center):
     mesh.normals = normal
     # Atlas scale in metres. Swapping the U and V axes puts the parting across U.
     scale = {"short02": 0.44, "short01": 0.47, "short04": 0.49, "afro01": 0,
-             "bob02": 0.92, "ponytail01": 0.61, "braid01": 0.66, "long01": 1.12}
+             "bob02": 0.92, "ponytail01": 0.61, "braid01": 0.66, "long01": 1.12,
+             "short03": 0.67, "bob01": 0.86}
     across = style in ("short01", "short02", "braid01")
-    mesh.strands = (mesh.uv[:, ::-1] if across else mesh.uv) * scale[style]
+    mesh.uv_detail = (mesh.uv[:, ::-1] if across else mesh.uv) * scale[style]
     if style == "bob02":
         fringe(mesh, relative)
     if style in ("short04", "ponytail01"):
         swept(mesh, relative, tie)
-    if style in ("bob02", "braid01", "long01"):
+    if style in ("bob01", "bob02", "short03", "braid01", "long01"):
         flow = guide(mesh, points, flow)
     return flow
 
@@ -106,7 +130,7 @@ def parting(points, mesh, center, flow):
     across = np.column_stack((-2 * x, np.full_like(x, -0.08), np.ones_like(x)))
     strand = unit(np.cross(mesh.normals, across))
     aligned = np.where((strand * flow).sum(axis=1, keepdims=True) < 0, -flow, flow)
-    mesh.strands[:, 0] *= 1.65
+    mesh.uv_detail[:, 0] *= 1.65
     return unit(strand * cap + aligned * (1 - cap))
 
 
@@ -139,7 +163,7 @@ def locks(style, points, source, center, flow, weights, offsets, seed):
     cross = unit(np.cross(n, d))
     high = np.clip((origin[:, 1:2] - center[1] + 0.04) / 0.06, 0, 1)
     length = rng.uniform(0.012, 0.033, (count, 1))
-    if style in ("ponytail01", "braid01", "bob02", "long01"):
+    if style in ("ponytail01", "braid01", "bob01", "bob02", "long01"):
         length *= 1.8 - 0.8 * high
     width = rng.uniform(0.00035, 0.0010, (count, 1))
     lift = rng.uniform(0.0010, 0.0040, (count, 1))

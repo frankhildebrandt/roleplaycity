@@ -27,9 +27,12 @@ out vec4 tint;
 out vec3 shadow;
 out vec2 uv;
 out vec2 secondary;
-out float height;
 out vec3 fiber;
 out vec3 rest;
+
+#include "beard.glsl"
+
+uniform vec4 detail;
 
 void main() {
     vec4 point = vec4(vertexPosition, 1.0);
@@ -38,6 +41,13 @@ void main() {
     if (surface != 0) {
         point.xyz += deltaA * blend.x + deltaB * blend.y + deltaC * blend.z + deltaD * blend.w;
         n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
+        if (surface == 11) {
+            float cover = beardCoverage(detail.w, vertexColor.rg, vertexPosition.x);
+            float chin = 1.0 - smoothstep(0.006, 0.068, abs(vertexPosition.x));
+            float growth = detail.w == 5.0 ? 0.003 : 0.010;
+            float jaw = growth * chin * vertexColor.r;
+            point.xyz += (normalize(n) * (0.0025 + 0.56 * jaw) - vec3(0, jaw, 0)) * cover;
+        }
         ivec4 bone = ivec4(vertexBoneIndices);
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
                   + joints[bone.z] * vertexBoneWeights.z + joints[bone.w] * vertexBoneWeights.w;
@@ -51,7 +61,6 @@ void main() {
     normal = mat3(matModel) * n;
     uv = vertexTexCoord;
     secondary = vertexTexCoord2;
-    height = vertexPosition.y;
     tint = vertexColor;
     shadow = (lightMatrix * vec4(position, 1.0)).xyz * 0.5 + 0.5;
     gl_Position = mvp * point;

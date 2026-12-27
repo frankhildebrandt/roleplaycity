@@ -1,0 +1,36 @@
+local bit = require("bit")
+local Look = require("games.linden.character.look")
+local Identity = {}
+
+-- Favor moderate proportions while leaving the full range available for defining features.
+function Identity.generate(pick, existing)
+    local look = {}
+    for _, key in ipairs(Look.fields) do look[key] = pick(Look.limits[key]) end
+    for _, key in ipairs(Look.morphs) do
+        if pick(4) ~= 1 then
+            look[key] = math.floor((look[key] + pick(Look.limits[key]) + pick(2) - 1) / 2)
+        end
+    end
+    local basis = existing or look
+    if basis.body == 2 or pick(10) <= 4 then look.beard = 1 end
+    if pick(4) ~= 1 and look.color > 5 then look.color = pick(5) end
+    if basis.age == 3 and pick(3) == 1 then look.color = 7 end
+    if pick(4) ~= 1 then look.beardColor = 1 end
+    if pick(3) ~= 1 or basis.hair == 5 or basis.hair >= 10 then look.glasses = 1 end
+    if pick(3) ~= 1 then look.freckles = 1 end
+    return look
+end
+
+-- A first visit should not depend on the assigned network slot or the global random stream.
+function Identity.initial(name)
+    local seed = 41
+    for i = 1, #name do seed = (seed * 257 + name:byte(i)) % 2147483647 end
+    local function pick(count)
+        seed = (seed * 48271) % 2147483647
+        seed = bit.bxor(seed, bit.rshift(seed, 13))
+        return seed % count + 1
+    end
+    return Look.encode(Identity.generate(pick))
+end
+
+return Identity

@@ -21,6 +21,8 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 
 [ENet](../native/transport.cpp) verwendet drei UDP-Kanäle. Beitritt und Aktionen laufen zuverlässig über Kanal 0. Kanal 1 trägt Bewegung und Zustandsbilder, Kanal 2 Sprache. Beide verwenden keine erneute Übertragung veralteter Pakete. Bleiben Eingaben länger als 250 ms aus, beendet der Server die Bewegung.
 
+Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 4. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
+
 ## Welt und Sprache
 
 Server und Client erzeugen dieselben 48-m-Kacheln aus [layout.lua](../games/linden/layout.lua). Kollision und Sichtprüfung benutzen die erzeugten Hindernisse. Der Client hält bis zu 7 × 7 Kacheln in drei Detailstufen bereit. Eine Kachel behält ihr altes Mesh, bis der Ersatz fertig ist. Der Server speichert geöffnete Türen unabhängig vom Kachel-Cache bis zum Ende der Sitzung.

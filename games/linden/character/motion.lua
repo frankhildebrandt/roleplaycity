@@ -1,7 +1,8 @@
 local Gait = require("games.linden.character.gait")
 local Gesture = require("games.linden.character.gesture")
 local Expression = require("games.linden.character.expression")
-local Motion = {eyeHeight = Expression.eyeHeight}
+local Stature = require("games.linden.character.stature")
+local Motion = {eyeHeight = Stature.eyeHeight}
 Motion.__index = Motion
 
 local sin, cos, pi = math.sin, math.cos, math.pi
@@ -20,11 +21,11 @@ local function spring(value, speed, target, frequency, dt)
     return target + (x + motion) * decay, (speed - frequency * motion) * decay
 end
 
-function Motion.new(pose, body)
-    local height = Expression.eyeHeight(body, false)
+function Motion.new(pose, body, height)
+    local scale = Stature.scale(body, height)
     return setmetatable({
         pose = pose, body = body, gait = Gait.new(pose), face = Expression.new(),
-        height = height, drop = height - Expression.eyeHeight(body, true),
+        height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
         standing = {}, sitting = {},
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
     }, Motion)
@@ -52,7 +53,7 @@ function Motion:place(player, dt)
     local target = seated and 1 or 0
     self.seat = min(1, max(0, (self.seat or target) + (2 * target - 1) * dt / 0.41))
     local blend = ease(self.seat)
-    self.seated, self.eyeY = blend, self.height - self.drop * blend
+    self.seated, self.eyeY = blend, self.height - self.drop * self.scale * blend
     local a, b = self.standing, self.sitting
     if blend == target then
         self.x, self.z, self.yaw = player.x, player.z, player.yaw
@@ -75,7 +76,7 @@ function Motion:apply(player, time, actors, world)
     local elapsed = 2 - state.wave
     local wave = ease(elapsed / 0.32) * ease(state.wave / 0.40)
     local pose, gait, face = self.pose, self.gait, self.face
-    self.offset = gait:apply(player.speed, travel, seated, self.drop)
+    self.offset = gait:apply(player.speed, travel / self.scale, seated, self.drop) * self.scale
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, wave, actors, world)
 
     local phase, beat = 2 * pi * gait.phase, time + player.id * 1.91

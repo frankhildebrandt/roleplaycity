@@ -14,7 +14,7 @@
 #include <vector>
 
 namespace {
-// Keep only texels referenced by the visible face, neck and hands, plus space for mip filtering.
+// Keep only texels referenced by the exposed head, neck, arms and hands, with room for mip filtering.
 bool trim(unsigned char* rgb, int width, int height, const char* path) {
     std::ifstream stream(path, std::ios::binary);
     if (!stream) return false;

@@ -1,3 +1,4 @@
+local Look = require("games.linden.character.look")
 local Wardrobe = {}
 local directory = "assets/characters/"
 local rigs = {}
@@ -5,23 +6,28 @@ local surfaces = setmetatable({}, {__mode = "v"})
 local meshes = setmetatable({}, {__mode = "v"})
 
 local bodies = {"male", "female"}
-local hairstyles = {"short02", "short01", "short04", "afro01", "bob02", "ponytail01", "braid01", "long01"}
+local hairstyles = {"short02", "short01", "short04", "afro01", "bob02", "ponytail01", "braid01", "long01",
+                    false, "short03", "bob01"}
 -- Diffuse maps range from nearly black curls to pale, straight locks.
-local hairLightness = {61, 29, 36, 8, 148, 61, 38, 42}
-local clothes = {"male_casualsuit01", "male_casualsuit05", "male_elegantsuit01"}
-local iris = {"brown", "green", "blue", "grey"}
+local hairLightness = {61, 29, 36, 8, 148, 61, 48, 42, 0, 68, 51}
+local clothes = {"male_casualsuit01", "male_casualsuit05", "male_elegantsuit01",
+                 "male_casualsuit06", "male_casualsuit02", "male_casualsuit03", "male_worksuit01"}
+local iris = {"brown", "green", "blue", "grey", "bluegreen", "brownlight", "deepblue", "ice"}
+local brows = {"brows", "arched", "fine", "heavy", "natural"}
 local glasses = {"frame", "reader", "round"}
 local complexion = {
-    {1, 0xffffff}, {1, 0xe7cab5}, {2, 0xffffff}, {2, 0xd3aa8c}, {3, 0xffffff}, {3, 0xb29084},
+    {1, 0xffffff}, {1, 0xf2ddcd}, {2, 0xe9c5af}, {2, 0xd3aa8c}, {3, 0xffffff}, {3, 0xb89c91},
 }
-Wardrobe.hair = {0x251e1c, 0x513425, 0x825132, 0xb3794f, 0xd2ab76, 0x956456, 0xb8b6ae}
-Wardrobe.dye = {0xffffff, 0x78a4aa, 0xc36d5f, 0xdfb66f, 0x7680b3, 0x504f59}
+Wardrobe.hair = {0x251e1c, 0x513425, 0x825132, 0xb3794f, 0xd2ab76, 0x956456, 0xb8b6ae,
+                 0x812d27, 0x493854}
+Wardrobe.dye = {0xffffff, 0x78a4aa, 0xc36d5f, 0xdfb66f, 0x7680b3, 0x504f59, 0x91ab71, 0xbc809e}
+Wardrobe.pants = {0xffffff, 0x32405a, 0x675654, 0xa39a80, 0x566149, 0x48515e, 0x845060, 0x292934}
 
 local function morphs(look)
     local targets = {["profile" .. look.profile] = 1, age = (look.age - 1) / 2}
     targets.round, targets.square = math.max(0, 5 - look.shape) / 4, math.max(0, look.shape - 5) / 4
-    for _, key in ipairs({"cheeks", "nose", "lips", "chin"}) do
-        local value = (look[key] - 5) / 4
+    for _, key in ipairs(Look.morphs) do
+        local value = 2 * (look[key] - 1) / (Look.limits[key] - 1) - 1
         targets[key .. (value < 0 and "-decr" or "-incr")] = math.abs(value)
     end
     return targets
@@ -47,24 +53,37 @@ function Wardrobe.fit(look)
     local tone, outfit = complexion[look.skin], clothes[look.outfit]
     local hair, color = hairstyles[look.hair], Wardrobe.hair[look.color]
     local head = table.concat({look.profile, look.shape, look.age})
-    local face = table.concat({head, look.cheeks, look.nose, look.lips, look.chin})
+    local bodyShape = look.build .. look.fitness
+    local eyes = head .. look.spacing .. look.eyeSize .. look.tilt .. look.fold
+    local mouth = head .. look.lips .. look.width .. look.mouthY .. look.corners
+    local shape = {}
+    for i, key in ipairs(Look.morphs) do shape[i] = look[key] end
+    local face = head .. table.concat(shape)
     local skin = body .. tone[1] .. look.age .. ".jpg"
     add("skin", skin, 1, tone[2], face)
-    parts[1].accent, parts[1].variant = color, look.beard - 1
-    add("trim" .. look.outfit, skin, 1, tone[2])
-    add(outfit, outfit .. ".jpg", 4, Wardrobe.dye[look.dye])
+    local beard = Wardrobe.hair[look.beardColor - 1] or color
+    parts[1].accent, parts[1].variant = beard, look.beard - 1 + 8 * (look.freckles - 1)
+    add("trim" .. look.outfit, skin, 1, tone[2], bodyShape)
+    add(outfit, outfit .. ".jpg", 4, Wardrobe.dye[look.dye], bodyShape).accent = Wardrobe.pants[look.pants]
     add("shoes03", "shoes03.jpg", 4)
-    add("eyes", iris[look.eyes] .. ".png", 3, nil, head)
-    add("teeth", "teeth.jpg", 7, 0x997e74, head .. look.lips)
-    add("brows", "brows.png", 5, color, head)
-    add("lashes", "lashes.png", 6, nil, head)
+    add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
+    add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
+    local brow = brows[look.brows]
+    add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt)
+    add("lashes", "lashes.png", 6, nil, eyes)
+    if look.beard == 3 or look.beard >= 5 then
+        local layer = add("skin", skin, 11, beard, face)
+        layer.variant = look.beard - 1
+    end
     local frame = glasses[look.glasses - 1]
     if frame then add(frame, frame .. ".png", 9, nil, head) end
     if hair then
+        targets.glasses = frame and 1 or 0
+        local fit = head .. targets.glasses
         local level = hairLightness[look.hair] / 255
-        add(hair, hair .. ".png", 2, color, head).variant = level
-        add(hair, hair .. ".png", 8, color, head).variant = level
-        local locks = add(hair .. "_locks", hair .. ".png", 10, color, head)
+        add(hair, hair .. ".png", 2, color, fit).variant = level
+        add(hair, hair .. ".png", 8, color, fit).variant = level
+        local locks = add(hair .. "_locks", hair .. ".png", 10, color, fit)
         locks.near, locks.variant = true, level
     end
     return rig:pose(), parts

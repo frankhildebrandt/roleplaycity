@@ -12,7 +12,9 @@ Die folgenden Quelldaten sind unter [CC0 1.0](https://creativecommons.org/public
 
 Die Auswahl steht in [bake.py](../../scripts/characters/bake.py). Die Modelle wurden eingepasst, trianguliert und für 56 Gelenke gewichtet. Die Texturen wurden verkleinert und Hautkarten auf die benötigten Bereiche begrenzt. Die Spielfiguren enthalten keinen Programmcode des GPL-lizenzierten Blender-Add-ons.
 
-[refine.py](../../scripts/characters/refine.py) verfeinert die Kopfgeometrie und den Scheitel der langen Frisur samt Formdaten. [complexion.py](../../scripts/characters/complexion.py) berechnet die Masken für Bart, Hautrötung, Glanz und Lippen. [groom.py](../../scripts/characters/groom.py) bestimmt die Wuchsrichtung, erzeugt aus den vorhandenen Haarflächen mit festem Zufallsstartwert zusätzliche Strähnen und gewichtet die beweglichen Spitzen. Die Ergebnisse sind in den beiden GLB-Dateien enthalten.
+[features.py](../../scripts/characters/features.py) kombiniert die Formdaten für Körperbau, Muskulatur, Gesichtszüge und Mimik. Für die sieben Outfits überträgt der Konverter die Körperverformung auf den Stoff. [source.py](../../scripts/characters/source.py) trennt die Farbflächen von Oberteil und Hose entlang der Texturinseln. Die sichtbaren Hautbereiche schließen die Unterarme bei kurzen Ärmeln ein.
+
+[refine.py](../../scripts/characters/refine.py) verfeinert die Kopfgeometrie und den Scheitel der langen Frisur samt Formdaten. [complexion.py](../../scripts/characters/complexion.py) berechnet die Masken für Bart, Hautrötung, Glanz und Lippen. [groom.py](../../scripts/characters/groom.py) bestimmt die Wuchsrichtung, erzeugt aus den vorhandenen Haarflächen mit festem Zufallsstartwert zusätzliche Strähnen und gewichtet die beweglichen Spitzen. Bei vier Frisuren legt es auch die Form für das Tragen einer Brille an. Die Ergebnisse sind in den beiden GLB-Dateien enthalten.
 
 ## Daten neu erzeugen
 

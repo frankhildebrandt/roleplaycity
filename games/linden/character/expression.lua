@@ -1,3 +1,5 @@
+local Look = require("games.linden.character.look")
+local Stature = require("games.linden.character.stature")
 local Expression = {}
 Expression.__index = Expression
 local sin, exp, pi = math.sin, math.exp, math.pi
@@ -8,13 +10,9 @@ local function smooth(t)
     return t * t * (3 - 2 * t)
 end
 
-function Expression.eyeHeight(body, seated)
-    return (body == 1 and 1.70 or 1.59) - (seated and (body == 1 and 0.41 or 0.34) or 0)
-end
-
 local function eyes(actor)
-    local body = tonumber(actor.state.look:sub(1, 1))
-    return {x = actor.x, y = Expression.eyeHeight(body, actor.state.sitting), z = actor.z}
+    local body, height = Look.size(actor.state.look)
+    return {x = actor.x, y = Stature.eyeHeight(body, actor.state.sitting, height), z = actor.z}
 end
 
 -- Only turn toward visible people in front of us. Give the active speaker priority.

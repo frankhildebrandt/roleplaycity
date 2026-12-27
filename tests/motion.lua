@@ -3,7 +3,15 @@ local Camera = require("engine.client.camera")
 local Style = require("games.linden.client")
 local Game = require("games.linden")
 local Gait = require("games.linden.character.gait")
+local Look = require("games.linden.character.look")
 local Motion = require("games.linden.character.motion")
+local Stature = require("games.linden.character.stature")
+
+local function profile(body, height)
+    local draft = Look.neutral()
+    draft.body, draft.height = body, height
+    return Look.encode(draft)
+end
 
 -- Measure the resulting skeleton in world coordinates, not just the requested IK targets.
 local function contacts(pose, speed, side)
@@ -47,6 +55,7 @@ end
 local function character(pose, body)
     local motion = Motion.new(pose, body)
     local player, guest = Game.spawn(body, "Anne"), Game.spawn(3, "Jo")
+    player.state.look, guest.state.look = profile(body, 5), profile(1, 9)
     local camera, avatar = Camera.new(), {motion = motion}
     local world = {trace = function() return 1 end}
     camera.first = true
@@ -102,8 +111,37 @@ local function character(pose, body)
     assert(motion.blink > 0.99)
 end
 
+-- The same world distance should advance a shorter stride further through its cycle.
+local function stature(pose, body, height)
+    local motion = Motion.new(pose, body, height)
+    local player = Game.spawn(1, "Anne")
+    player.state.look = profile(body, height)
+    player.speed, player.distance = 3.25, 0
+    motion:apply(player, 0)
+    local scale = Stature.scale(body, height)
+    assert(motion.scale == scale and motion.eyeY == Stature.eyeHeight(body, false, height))
+    local x, _, z = pose:pivot("foot_l")
+    local function heel()
+        local _, y, foot = pose:point("foot_l", x, 0, z + 0.052)
+        assert(math.abs(y * scale + motion.offset) < 0.003, "Heel above ground")
+        return foot * scale - player.distance
+    end
+    local start = heel()
+    for frame = 1, 5 do
+        player.distance = frame * 0.045
+        motion:apply(player, frame / 72)
+        assert(math.abs(heel() - start) < 0.003, "Scaled stride slipped")
+    end
+    player.state.sitting, player.speed = true, 0
+    motion:apply(player, 1)
+    assert(math.abs(motion.eyeY - Stature.eyeHeight(body, true, height)) < 0.0001)
+    local pelvis = 0.47 + Stature.seatDrop(body, 1)
+    assert(math.abs(scale * pelvis + motion.offset - 0.47) < 0.0001, "Floating above seat")
+end
+
 for i, name in ipairs({"male", "female"}) do
     local rig = Rig.new("assets/characters/" .. name .. ".glb")
+    for height = 1, Look.limits.height do stature(rig:pose(), i, height) end
     for _, side in ipairs({"l", "r"}) do
         for _, speed in ipairs({1.35, 3.25, 4.5, 5.8}) do contacts(rig:pose(), speed, side) end
     end

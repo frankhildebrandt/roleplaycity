@@ -1,4 +1,5 @@
 local Layout = require("games.linden.editor.layout")
+local Stature = require("games.linden.character.stature")
 local Panel = {}
 local rect, circle, line = overlay.rect, overlay.circle, overlay.line
 local paper, soft, ink, mint, gold = 0xfff9ee, 0xb2c5c6, 0x11232a, 0x8ce3c2, 0xffcf8f
@@ -27,7 +28,23 @@ local function dice(x, y)
     for i = -1, 1 do circle(x + i * 4, y - i * 4, 1.5, ink) end
 end
 
-local function stage(editor, layout)
+local function historyButton(area, direction, enabled, hover)
+    button(area, enabled and hover and border or 0xda11232a, 9)
+    local x, y = area.cx, area.cy - 3
+    local color = enabled and mint or 0x607a7d
+    chevron(x + direction * 5, y, direction, color)
+    local px, py = x - direction * 3, y
+    line(x + direction * 8, y, px, py, 2, color)
+    for i = 1, 8 do
+        local angle = math.pi * i / 8
+        local nx, ny = x - direction * (3 + 4.5 * math.sin(angle)), y + 4.5 * (1 - math.cos(angle))
+        line(px, py, nx, ny, 2, color)
+        px, py = nx, ny
+    end
+    line(px, py, x + direction * 2, py, 2, color)
+end
+
+local function stage(editor, layout, over)
     local fonts, zoom = editor.fonts, layout.zoom
     local small = layout.compact
     local pad = small and 16 or 34
@@ -41,6 +58,8 @@ local function stage(editor, layout)
         name = name .. "..."
     end
     fonts.serif:draw(name, pad, pad + 21, size, paper, 0)
+    historyButton(layout.undo, -1, #editor.history.past > 0, over(layout.undo))
+    historyButton(layout.redo, 1, #editor.history.future > 0, over(layout.redo))
     button(zoom, 0xed11232a, zoom.h / 2)
     for i, label in ipairs({"Porträt", "Ganzkörper"}) do
         local selected = (editor.preview.zoom >= 0.5) == (i == 1)
@@ -49,8 +68,18 @@ local function stage(editor, layout)
         centered(fonts.bold, label, x + zoom.w / 4, zoom.cy, small and 14 or 17, selected and paper or soft)
     end
     if not small and layout.stage > 490 then
-        centered(fonts.body, "Mit der Maus drehen   ·   Mausrad zum Zoomen", zoom.cx,
-                 layout.h - 16, 15, 0xe9f3f0)
+        local hint = editor.page == 3 and "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen"
+            or "Mit der Maus drehen   ·   Mausrad zum Zoomen"
+        if over(layout.undo) or over(layout.redo) then hint = "Z   Rückgängig    ·    Y   Wiederholen" end
+        local width = fonts.body:width(hint, 15, 0) + 24
+        rect(zoom.cx - width * 0.5, layout.h - 27, width, 22, 11, 0xd411232a)
+        centered(fonts.body, hint, zoom.cx, layout.h - 16, 15, 0xe9f3f0)
+    end
+    for i, area in ipairs(layout.angles) do
+        local label = ({"Front", "Profil", "Freie Sicht"})[i]
+        local selected = i == 3 and editor.preview.clear
+        rect(area.x + 2, area.y, area.w - 4, area.h, 8, selected and mint or 0xed11232a)
+        centered(fonts.bold, label, area.cx, area.cy, small and 13 or 16, selected and ink or paper)
     end
 end
 
@@ -61,12 +90,18 @@ local function header(editor, layout, over)
     fonts.serif:draw("Charakter", layout.x, diceButton.cy - title * 0.5, title, paper, 0)
     button(diceButton, over(diceButton) and border or track)
     dice(diceButton.x + (small and 16 or 21), diceButton.cy)
-    centered(fonts.bold, "Zufall", diceButton.cx + 12, diceButton.cy, small and 14 or 17, paper)
+    local label = editor.page == 1 and "Alles würfeln" or "Nur " .. Layout.tabs[editor.page]
+    centered(fonts.bold, label, diceButton.cx + 12, diceButton.cy, small and 14 or 17, paper)
     for i, tab in ipairs(layout.tabs) do
         local selected = i == editor.page
         if over(tab) then button(tab, track, 6) end
-        centered(fonts.bold, Layout.tabs[i], tab.cx, tab.cy - 2, small and 16 or 19, selected and mint or soft)
+        centered(fonts.bold, Layout.tabs[i], tab.cx, tab.cy - 2, small and 13 or 18, selected and mint or soft)
         rect(tab.x, tab.y + tab.h - 3, tab.w, selected and 3 or 1, 0, selected and mint or border)
+    end
+    for i, item in ipairs(layout.sections) do
+        local selected = i == editor.section
+        button(item, selected and 0x3e6162 or (over(item) and border or track), 7)
+        centered(fonts.bold, Layout.sections[i], item.cx, item.cy, small and 13 or 16, selected and mint or soft)
     end
 end
 
@@ -92,33 +127,51 @@ local function controls(row, value, font, size, active)
         chevron(row.x + row.w - 21, row.cy, 1, mint)
         centered(font, row.options[value], row.cx, row.cy, size, paper)
     else
-        local y = row.cy - row.h * 0.17
-        local x = row.x + (value - 1) * row.w / 8
+        local y = row.cy - (row.tight and 0 or row.h * 0.17)
+        local step = row.w / (row.count - 1)
+        local x = row.x + (value - 1) * step
         rect(row.x, y - 2, row.w, 4, 2, border)
         rect(row.x, y - 2, x - row.x, 4, 2, mint)
-        for i = 0, 8 do circle(row.x + i * row.w / 8, y, 2.7, i < value and mint or 0x738a8d) end
+        for i = 0, row.count - 1 do circle(row.x + i * step, y, 2.7, i < value and mint or 0x738a8d) end
         circle(x, y, active and 8 or 7, mint)
         circle(x, y, 3, ink)
+        if row.tight then return end
         font:draw(row.options[1], row.x, y + 8, size - 2, soft, 0)
         right(font, row.options[2], row.x + row.w, y + 8, size - 2, soft)
     end
+end
+
+local function description(row, value, look)
+    if row.id == "height" or row.id == "body" then
+        return Stature.centimeters(look.body, look.height) .. " cm"
+    end
+    if row.id == "template" then
+        local total = row.count - 1
+        return value == 1 and total .. " Vorlagen" or (value - 1) .. " / " .. total
+    end
+    if row.kind == "stepper" then return value .. " / " .. row.count end
+    if row.kind == "slider" then
+        local delta = value - (row.count + 1) / 2
+        if delta == 0 then return "Neutral" end
+        if row.tight then return row.options[delta < 0 and 1 or 2] .. " " .. math.abs(delta) end
+        return ("%+d"):format(delta)
+    end
+    return row.names and row.names[value]
 end
 
 function Panel.draw(editor, layout)
     local mx, my = input.position()
     local function over(r) return Layout.contains(r, mx, my) end
     local fonts, size = editor.fonts, layout.compact and 15 or 19
-    stage(editor, layout)
+    stage(editor, layout, over)
     rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, ink)
     rect(layout.stage, 0, 1, layout.h, 0, border)
     header(editor, layout, over)
     for i, row in ipairs(layout.rows) do
-        local value = editor.draft[row.id]
+        local value = editor.draft[row.id] or editor.template
         local active = over(row) or (editor.keyboard and editor.row == i)
         fonts.bold:draw(row.label, row.x, row.top, size, active and mint or paper, 0)
-        local detail = row.names and row.names[value]
-        if row.kind == "slider" then detail = value == 5 and "Neutral" or ("%+d"):format(value - 5) end
-        if row.kind == "stepper" then detail = value .. " / " .. #row.options end
+        local detail = description(row, value, editor.draft)
         if detail then right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft) end
         controls(row, value, fonts.bold, size, active)
     end

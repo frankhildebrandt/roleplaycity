@@ -1,6 +1,7 @@
 local Avatar = require("games.linden.avatar")
 local Motion = require("games.linden.character.motion")
 local Look = require("games.linden.character.look")
+local Stature = require("games.linden.character.stature")
 local Preview = {}
 Preview.__index = Preview
 
@@ -9,17 +10,38 @@ function Preview.new()
     return setmetatable({avatar = Avatar.new(), player = player, zoom = 1}, Preview)
 end
 
+function Preview:angle(index)
+    if index == 3 then
+        self.clear = not self.clear
+    else
+        self.player.yaw = index == 1 and 0 or math.pi * 0.5
+    end
+    self.zoom = 1
+end
+
+-- Strip occluders only from the preview, never from a saved or replicated selection.
+function Preview:selection(look, facial)
+    local code = Look.encode(look)
+    if not self.clear or not facial then return code end
+    local copy = Look.decode(code)
+    copy.hair, copy.beard, copy.glasses = 9, 1, 1
+    return Look.encode(copy)
+end
+
 function Preview:draw(renderer, look, layout, time)
     local w, h, zoom = layout.stage, layout.h, self.zoom
-    local tall = look.body == 1
-    local eye = Motion.eyeHeight(look.body, false)
-    local target = eye - 0.089 - (tall and 0.69 or 0.635) * (1 - zoom)
-    local fit = math.min(1, (layout.zoom.y - 10) / (0.9 * h))
-    local height = (tall and 2.25 or 2.12) * (1 - zoom) / fit + 0.54 * zoom
-    height = math.max(height, 0.43 * h / w)
+    local facial = #layout.sections > 0
+    local scale = Stature.scale(look.body, look.height)
+    local eye = Motion.eyeHeight(look.body, false, look.height)
+    local top = facial and layout.angles[1].y or layout.zoom.y
+    local fit = math.min(1, (top - 10) / (0.9 * h))
+    local target = (eye - (facial and 0.040 or 0.089) * scale) * zoom + (1 - zoom)
+    local height = 2.38 * (1 - zoom) / fit + (facial and 0.395 or 0.54) * scale * zoom
+    height = math.max(height, (facial and 0.31 or 0.43) * scale * h / w)
     local distance = height / (2 * math.tan(math.rad(13))) + 0.10 * zoom
-    local cx, cy = w / 2, (0.46 * fit * (1 - zoom) + 0.5 * zoom) * h
-    self.player.state.look = Look.encode(look)
+    local cy = 0.46 * fit * h * (1 - zoom) + (facial and top * 0.535 or h * 0.50) * zoom
+    local cx = w / 2 - math.sin(self.player.yaw) * 0.060 * scale * zoom * h / height
+    self.player.state.look = self:selection(look, facial)
     self.avatar:studioShadow(renderer, self.player, time, target, height + 0.4)
     overlay.clear(0x10232b)
     overlay.glow(cx, h * 0.43, w * 0.86, h * 0.86, 0x82a59f)

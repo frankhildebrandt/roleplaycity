@@ -41,6 +41,6 @@ else
     print("roleplaycity [play|check] [--lan LOCAL_IP] [--port 27180] [--game linden]")
     print("roleplaycity server [--host 127.0.0.1] [--port 27180] [--game linden]")
     print("roleplaycity client [--name Alex] [--slot 0|1|2] [--host 127.0.0.1] [--port 27180] [--game linden]")
-    print("roleplaycity test | check3d")
+    print("roleplaycity test | check3d [portraits]")
     if mode ~= "--help" then error("Unknown mode " .. mode) end
 end

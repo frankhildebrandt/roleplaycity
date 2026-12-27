@@ -4,7 +4,15 @@ local tableWalk = require("tests.table_walk")
 local Pair = {}
 Pair.__index = Pair
 local Look = require("games.linden.character.look")
-local selected = {"1233222266455222", "2142823156565111"}
+local Templates = require("games.linden.editor.templates")
+local presets = {5, 6}
+local edits = {{tip = 6, noseLength = 5, browTilt = 6}, {eyes = 5, spacing = 5, freckles = 3}}
+local selected = {}
+for slot, preset in ipairs(presets) do
+    local draft = Look.decode(Templates.codes[preset])
+    for field, value in pairs(edits[slot]) do draft[field] = value end
+    selected[slot] = Look.encode(draft)
+end
 
 function Pair:stage(name)
     print(("Client %d | %s | %d Opus frames"):format(self.slot, name, self.stats.received))
@@ -126,7 +134,11 @@ function Pair:run()
         if me and other then
             if not self.state then
                 self.client:action("editor")
-                self.client.editor.draft = Look.decode(selected[self.slot])
+                local editor = self.client.editor
+                editor:set("template", presets[self.slot])
+                editor:select(3)
+                editor:focus(self.slot == 1 and 3 or 2)
+                for field, value in pairs(edits[self.slot]) do editor:set(field, value) end
                 self:stage("editor")
                 deadline = now + 35
             end

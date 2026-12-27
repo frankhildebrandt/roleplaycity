@@ -10,24 +10,26 @@ Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die
 
 ## Deine Figur gestalten
 
-Drücke im Spiel **K**. Mit **Zufall** bekommst du einen Vorschlag. Ziehe die Figur mit der linken Maustaste, um sie zu drehen. Das Mausrad zoomt zwischen Porträt und Ganzkörperansicht.
+Öffne mit **K** den Editor. Auf **Basis** kannst du eine von [zwölf Vorlagen](docs/profile.png) wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
 
-Im Porträt siehst du einzelne Strähnen, Bartstoppeln und den unterschiedlichen Glanz auf Wangen und Lippen. Probier im Spiel einen Pferdeschwanz aus und wechsle beim Laufen die Richtung. Die Spitzen schwingen nach. Im Gespräch schauen sich die Figuren an und reagieren auf die Stimme des Gegenübers.
-
-![Der Charaktereditor im laufenden 3D-Client](docs/charakter.png)
+![Gesichtsregler im nativen Client mit der Vorlage Nora](docs/augen.png)
 
 | Reiter | Auswahl |
 | --- | --- |
-| Basis | Zwei Körperformen, drei Gesichtsprofile, drei Altersstufen für Erwachsene, sechs Hauttöne und vier Augenfarben |
-| Gesicht | Kontur, Wangen, Nase, Lippen und Kinn in je neun Stufen |
-| Haare | Acht Frisuren oder rasierter Kopf, sieben Farben, drei Bartvarianten oder glatt rasiert |
-| Stil | Hemd und Jeans, Steppjacke oder Anzug, sechs Farbvarianten und drei Brillen oder keine |
+| [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
+| Körper | Neun Größen pro Grundkörper, Statur und Muskulatur |
+| [Gesicht](docs/gesichter.png) | 25 Einstellungen für Form, Augen, Nase, Mund und Details wie Brauen, Ohren und Sommersprossen |
+| Haare | Zehn Frisuren oder rasierter Kopf, neun Haarfarben, sechs Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
+| Stil | Sieben Outfits, je acht Farboptionen für Oberteil und Hose sowie drei Brillen oder keine |
 
-**Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf und bringt dich zurück ins Spiel. Solange der Editor offen ist, bleibt deine Figur an Ort und Stelle. Du hörst die Umgebung weiter, dein Mikrofon bleibt aus.
+Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
 
-Mit **Tab** wechselst du den Reiter, mit **↑ ↓** die Zeile und mit **← →** den Wert. **A/D** dreht die Figur, die **Leertaste** wechselt die Ansicht. Zum Ausprobieren kannst du beide Fenster nebeneinander öffnen und beobachten, wann die jeweils andere Figur ihr Aussehen ändert.
+- **Tab** wechselt den Reiter, **Q/E** den Gesichtsbereich. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
+- **A/D** dreht die Figur. Die **Leertaste** wechselt zwischen Porträt und Ganzkörperansicht.
+- **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
+- **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Du hörst die Umgebung weiter, dein Mikrofon bleibt aus.
 
-Das Spiel lädt das Profil auf demselben Gerät unter demselben Spielernamen wieder. Groß- und Kleinschreibung zählen. [Beispielfiguren](docs/profile.png) · [Technik und Speicherort](docs/charaktere.md) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
+Ein neuer Spielername erhält einen wiedererkennbaren Vorschlag. Das Spiel lädt gespeicherte Figuren auf demselben Gerät unter demselben Namen. Groß- und Kleinschreibung zählen. Vorhandene Profile werden automatisch übernommen. [Technik und Speicherort](docs/charaktere.md) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
 
 ## Die erste Begegnung
 
@@ -82,7 +84,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten dieselbe Version verwenden. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit Protokollversion 4 verwenden. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank
@@ -105,6 +107,8 @@ ctest --test-dir build --output-on-failure
 ```
 
 CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus und 16 lokale Netzwerkverbindungen. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. Beide Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
+
+Für einen visuellen Vergleich erzeugt `./build/roleplaycity check3d portraits` zehn Bildtafeln mit je 100 Startfiguren in `build/`. Die Namen reichen von `Spieler1` bis `Spieler1000`. Der Test rendert sie nacheinander.
 
 Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --lan 192.168.1.20` starten. Sobald der erste Client verbunden ist, auf dem zweiten Gerät innerhalb von vier Minuten `pair --host 192.168.1.20 --slot 2 --name Mira` ausführen. Beide Clients melden am Ende `PASS pair`.
 

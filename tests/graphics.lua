@@ -1,8 +1,11 @@
 local Game = require("games.linden")
 local Client = require("engine.client")
+local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
+if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")
+me.state.look, other.state.look = Templates.codes[5], Templates.codes[2]
 other.state.wave = 1.25
 client.session = {players = {me, other}, id = 1, count = 2}
 local function capture(name)
@@ -23,20 +26,30 @@ end
 capture("gruppe")
 client.session.players, client.session.count = {me, other}, 2
 client:action("editor")
+client.editor:set("template", 5)
 capture("charakter")
 client.editor:select(2)
-capture("gesicht")
+capture("koerper")
+client.editor:set("template", 2)
 client.editor:select(3)
-capture("haare")
+for section, name in ipairs({"gesicht", "augen", "nase", "mund", "details"}) do
+    client.editor:focus(section)
+    capture(name)
+end
+client.editor.preview:angle(3)
+capture("freie-sicht")
 client.editor:select(4)
+capture("haare")
+client.editor:select(5)
 capture("stil")
 client.editor.name = other.name
 client.editor:open(other)
+client.editor:set("template", 8)
 capture("portraet")
 client.editor.preview.zoom = 0.76
 capture("jacke")
 client.editor.preview.zoom = 1
-client.editor.draft.hair, client.editor.draft.color = 8, 2
+client.editor:set("template", 6)
 capture("scheitel")
 client.editor:cancel()
 client.editor.name = me.name
@@ -78,8 +91,9 @@ assert(math.abs(width - 640) <= 1 and math.abs(height - 480) <= 1,
 window.resize(560, 420)
 client:action("editor")
 client.editor.name = string.rep("W", 16)
-client.editor:select(2)
+client.editor:select(3)
+client.editor:focus(3)
 capture("gesicht-klein")
-client.editor:select(4)
+client.editor:select(5)
 capture("stil-klein")
 client.editor:cancel()

@@ -8,17 +8,21 @@ import numpy as np
 
 import refine
 from complexion import masks
+from features import SKINS, features
 from gltf import Wardrobe
-from groom import attach, comb, locks, parting
+from groom import attach, clear_frames, comb, fringe_sheen, locks, parting
 from source import DATA, OUTPUT, PACK, ROOT, Garment, Mesh, skeleton, target
 
 WORK = ROOT / "build/characters"
-OUTFITS = ["male_casualsuit01", "male_casualsuit05", "male_elegantsuit01"]
-HAIR = ["short02", "short01", "short04", "afro01", "bob02", "ponytail01", "braid01", "long01"]
-DETAILS = {"eyes": "eyes/high-poly", "brows": "eyebrows/eyebrow001", "lashes": "eyelashes/eyelashes01",
-           "teeth": "teeth/teeth_base"}
-EYES = ["brown", "green", "blue", "grey"]
-SKINS = ["caucasian", "asian", "african"]
+OUTFITS = ["male_casualsuit01", "male_casualsuit05", "male_elegantsuit01",
+           "male_casualsuit06", "male_casualsuit02", "male_casualsuit03", "male_worksuit01"]
+HAIR = ["short02", "short01", "short04", "afro01", "bob02", "ponytail01", "braid01", "long01",
+        "short03", "bob01"]
+BROWS = {"brows": "eyebrows/eyebrow001", "arched": "eyebrows/eyebrow003", "fine": "eyebrows/eyebrow006",
+         "heavy": "eyebrows/eyebrow009", "natural": "eyebrows/eyebrow012"}
+FRINGES = ("bob01", "bob02", "braid01", "short03")
+DETAILS = {"eyes": "eyes/high-poly", "lashes": "eyelashes/eyelashes01", "teeth": "teeth/teeth_base", **BROWS}
+EYES = ["brown", "green", "blue", "grey", "bluegreen", "brownlight", "deepblue", "ice"]
 AGES = ["young", "middleage", "old"]
 GLASSES = {"frame": "spamrakuen_tbm_glasses_frames_01", "reader": "spamrakuen_sagerfrogs_glasses_02",
            "round": "toigo_round_glasses_leopard"}
@@ -41,50 +45,9 @@ def textures():
         compile_map(next((PACK / f"hair/{name}").glob("*_diffuse.png")), f"{name}.png", 1024)
     for eye in EYES:
         compile_map(PACK / f"eyes/materials/{eye}_eye.png", f"{eye}.png", 512)
-    for name in ("brows", "lashes"):
+    for name in (*BROWS, "lashes"):
         compile_map(next((PACK / DETAILS[name]).glob("*.png")), f"{name}.png", 512)
     compile_map(PACK / "teeth/teeth_base/teeth.png", "teeth.jpg", 512)
-
-
-def features(body, gender, adult):
-    base = body.positions
-    def offset(path):
-        return target(path, len(base))
-
-    # Change facial proportions without moving the neck seam or the skeleton.
-    eyes = sorted(body.groups["joint-l-eye"] | body.groups["joint-r-eye"])
-    center = adult[eyes].mean(axis=0)
-    blend = np.clip((adult[:, 1:2] - center[1] + 1.56) / 0.75, 0, 1)
-    shapes = {}
-    for i, tone in enumerate(SKINS[1:], 2):
-        profile = base + offset(f"macrodetails/{tone}-{gender}-young")
-        aligned = profile + center - profile[eyes].mean(axis=0)
-        shapes[f"profile{i}"] = (aligned - adult) * blend
-    shapes.update(round=0.68 * offset("head/head-round"), square=0.68 * offset("head/head-square"))
-    shapes["age"] = offset("head/head-age-incr")
-    for name, paths in {
-        "cheeks": ["cheek/l-cheek-volume", "cheek/r-cheek-volume"],
-        "nose": ["nose/nose-scale-horiz", "nose/nose-width2"],
-        "lips": ["mouth/mouth-upperlip-volume", "mouth/mouth-lowerlip-volume",
-                 "mouth/mouth-upperlip-height", "mouth/mouth-lowerlip-height"],
-        "chin": ["chin/chin-width", "chin/chin-prominent"],
-    }.items():
-        for direction in ("decr", "incr"):
-            shapes[f"{name}-{direction}"] = sum(offset(f"{p}-{direction}") for p in paths) * 0.60
-    for i, profile in enumerate(SKINS, 1):
-        prefix = f"expression/units/{profile}/"
-        shapes[f"blink{i}"] = offset(prefix + "eye-left-closure") + offset(prefix + "eye-right-closure")
-    def expression(name):
-        return offset("expression/units/caucasian/" + name)
-
-    shapes["speech"] = expression("mouth-open") * 0.30 + expression("mouth-parling") * 0.40
-    shapes["smile"] = expression("mouth-corner-puller") * 0.51
-    shapes["brow"] = np.zeros_like(base)
-    for side in ("left", "right"):
-        shapes["smile"] += expression(f"eye-{side}-slit") * 0.27
-        shapes["brow"] += expression(f"eyebrows-{side}-up") * 0.59
-        shapes["brow"] += expression(f"eyebrows-{side}-inner-up") * 0.29
-    return shapes
 
 
 def fitted(item, name, adult, center):
@@ -93,7 +56,7 @@ def fitted(item, name, adult, center):
         # Leave room for the scalp even on a wider head, without moving the long ends.
         blend = np.clip((points[:, 1:2] - center[1] + 1.15) / 0.8, 0, 1)
         points += (points - center) * blend * [0.024, 0.014, 0.016]
-    if name == "brows":
+    if name in BROWS:
         points += [0, 0.032, 0.023]
     if name in GLASSES:
         points += [0, 0.065, 0.05]
@@ -107,9 +70,11 @@ def accessory_targets(name, shapes):
             yield key, delta
         elif name == "lashes" and (key.startswith("blink") or key == "smile"):
             yield key, delta
-        elif name == "brows" and key == "brow":
+        elif name in BROWS and key.startswith(("brow", "spacing-", "eyeSize-", "tilt-")):
             yield key, delta
-        elif name == "teeth" and (key == "speech" or key.startswith("lips-")):
+        elif name in ("eyes", "lashes") and key.startswith(("spacing-", "eyeSize-", "tilt-", "fold-")):
+            yield key, delta
+        elif name == "teeth" and key.startswith(("speech", "lips-", "mouthY-", "width-", "corners-")):
             yield key, delta
 
 
@@ -125,17 +90,21 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
     def convert(points):
         return (points - [0, floor, 0]) * scale
 
-    joints, weights = skeleton(body, convert(adult), convert(details["eyes"].fit(adult)))
+    eyes = convert(details["eyes"].fit(adult))
+    joints, weights = skeleton(body, convert(adult), eyes)
     wardrobe = Wardrobe(joints)
     detail, body.secondary = masks(body, adult, gender)
     deltas = {key: values * scale for key, values in shapes.items()}
     surface = refine.face(body, convert(adult), weights, detail, deltas, joints["neck_01"][1][1])
     wardrobe.part("skin", texture=f"{gender}11.jpg", **surface)
+    build = {key: value for key, value in deltas.items() if key.startswith(("build-", "fitness-"))}
     for i, patch in enumerate(cuffs, 1):
         patch.secondary = body.secondary
-        wardrobe.part(f"trim{i}", patch, convert(adult), weights, f"{gender}11.jpg", colors=detail, visible=i == 1)
+        wardrobe.part(f"trim{i}", patch, convert(adult), weights, f"{gender}11.jpg", colors=detail,
+                      targets=build, visible=i == 1)
     for name, garment in clothes.items():
-        points = convert(garment.fit(adult))
+        fitted_points = garment.fit(adult)
+        points = convert(fitted_points)
         if name == "male_casualsuit05" and gender == "female":
             # Recess the jacket seam under both lapels on the shorter frame (pinned OBJ indices).
             points[[1165, 628], 2] += 0.0035
@@ -147,10 +116,17 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
                 leg = points[:, 0] * ankle[0] > 0
                 fade = np.clip((points[leg, 1:2] - 0.092) / 0.058, 0, 1)
                 points[leg] += (ankle - points[leg]) * fade * [0.46, 0, 0.46]
-        wardrobe.part(name, garment.mesh, points, garment.transfer(weights),
-                      f"{name}.jpg", visible=name in [OUTFITS[0], "shoes03"])
+        fitted_shapes = {}
+        if name != "shoes03":
+            garment.mesh.uv_detail = garment.fabric(points, name == "male_worksuit01")
+            for key in build:
+                moved = garment.fit(adult + shapes[key]) - fitted_points
+                fitted_shapes[key] = moved * scale
+        wardrobe.part(name, garment.mesh, points, garment.transfer(weights), f"{name}.jpg",
+                      targets=fitted_shapes, visible=name in (OUTFITS[0], "shoes03"))
     center = adult[sorted(body.groups["joint-head"])].mean(axis=0)
     accessories = {key: Garment("clothes/" + folder) for key, folder in GLASSES.items()}
+    front = convert(fitted(accessories["frame"], "frame", adult, center))[:, 2].min()
     for name, item in (details | hair | accessories).items():
         points = fitted(item, name, adult, center)
         offsets = {key: (fitted(item, name, adult + delta, center) - points) * scale
@@ -169,15 +145,19 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
                 mesh, positions, skin, offsets = refine.crown(mesh, positions, skin, offsets, head)
             flow = comb(name, mesh, positions, head)
             sheen = parting(positions, mesh, head, flow) if name == "long01" else flow
+            if name in FRINGES:
+                offsets["glasses"] = clear_frames(positions, eyes.mean(axis=0), front)
+                sheen = fringe_sheen(mesh, positions - head, flow)
             colors = sheen * 0.5 + 0.5
             ribbons, strands, rig, shapes_fitted, tangent = locks(
                 name, positions, mesh, head, flow, skin, offsets, HAIR.index(name))
             wardrobe.part(name + "_locks", ribbons, strands, rig, texture, targets=shapes_fitted,
                           colors=tangent * 0.5 + 0.5, visible=False)
         wardrobe.part(name, mesh, positions, skin, texture, targets=offsets, colors=colors,
-                      visible=name in DETAILS or name == ("short02" if gender == "male" else "ponytail01"))
+                      visible=name in ("eyes", "teeth", "lashes", "brows")
+                      or name == ("short02" if gender == "male" else "ponytail01"))
     wardrobe.save(OUTPUT / f"{gender}.glb")
-    print(gender, "eyes", convert(details["eyes"].fit(adult)).mean(axis=0).round(3))
+    print(gender, "eyes", eyes.mean(axis=0).round(3))
     for name, (_, pivot) in joints.items():
         if not name.endswith("_r"):
             print(f"  {name:12}", pivot.round(3))

@@ -3,8 +3,8 @@ local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
-for _, message in ipairs({"join 0 linden Frank", "join 2 linden Frank", "join 3 other Frank", "join 3 linden A\nB",
-                           "join 3 linden abcdefghijklmnopq", "", "welcome 1"}) do
+for _, message in ipairs({"join 0 linden Frank", "join 3 linden Frank", "join 4 other Frank", "join 4 linden A\nB",
+                           "join 4 linden abcdefghijklmnopq", "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
 
@@ -29,10 +29,16 @@ b.x = 200
 sim:step()
 assert(not Protocol.readSnapshot(Protocol.snapshot(sim, a), Game).players[b.id])
 assert(not next(Protocol.readSnapshot(Protocol.snapshot(sim, b), Game).open))
-for _, message in ipairs({"", "S 1 4\nP 17 A 0 0 0 0 2:0:0:1113121165566222", "S 1 4\nP 2 A 0 0 0 0 9:0:0:1113121165566222",
-                           "S 1 4\nP 2 A 999999999 0 0 0 1:0:1:1113121165566222", "S 1 4\nD bogus",
-                           "S 1 4\nP 2 A 0 0 0 0 2:1000:2:1113121165566222", "S 1 4\nP 2 A 0 0 0 0 2:2001:0:1113121165566222",
-                           "S 1 4\nP 2 A 0 0 0 0 2:0:0", "S 1 4\nP 2 A 0 0 0 0 2:0:0:9999999999999999"}) do
+local prefix = "S 1 4\nP 2 A 0 0 0 0 "
+local code = a.state.look
+assert(Protocol.readSnapshot(prefix .. "2:0:0:" .. code, Game))
+for _, message in ipairs({
+    "", "S 1 4\nD bogus", "S 1 4\nP 17 A 0 0 0 0 2:0:0:" .. code,
+    "S 1 4\nP 2 A 999999999 0 0 0 1:0:1:" .. code, prefix .. "9:0:0:" .. code,
+    prefix .. "2:1000:2:" .. code, prefix .. "2:2001:0:" .. code, prefix .. "2:0:0",
+    prefix .. "2:0:0:1113121165566222", prefix .. "2:0:0:" .. code .. "1",
+    prefix .. "2:0:0:_" .. code:sub(2),
+}) do
     assert(not Protocol.readSnapshot(message, Game))
 end
 

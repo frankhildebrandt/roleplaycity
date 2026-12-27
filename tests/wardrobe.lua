@@ -1,6 +1,9 @@
-local Avatar = require("games.linden.avatar")
+local Studio = require("tests.studio")
 local Look = require("games.linden.character.look")
 local Motion = require("games.linden.character.motion")
+local Templates = require("games.linden.editor.templates")
+local Catalog = require("games.linden.editor.catalog")
+local Identity = require("games.linden.character.identity")
 
 local samples = {
     "1113121165566212", "1231262346855331", "1351413154654243",
@@ -8,53 +11,62 @@ local samples = {
 }
 
 local function sheet(renderer, name, columns, rows, setup)
-    local w, h = window.size()
-    window.begin()
-    overlay.clear(0x243b42)
-    overlay.glow(w / 2, h / 2, w * 0.9, h, 0x86a8a0)
-    for i = 1, rows * columns do
-        local x = ((i - 1) % columns + 0.5) * w / columns
-        local y = (math.floor((i - 1) / columns) + 0.5) * h / rows
-        local look = Look.decode(samples[(i - 1) % #samples + 1])
-        local p = {id = i, speed = 0, yaw = 0.16, x = 0, z = 0, state = {wave = 0}}
+    Studio.sheet(renderer, name, columns, rows, function(p, i)
+        local look = Look.decode(Look.upgrade(samples[(i - 1) % #samples + 1]))
         local distance, target, time = setup(p, look, i)
-        time = time or (1 - 1.73 * i)
         p.state.look = Look.encode(look)
-        local avatar = Avatar.new()
-        avatar:studioShadow(renderer, p, time, target, distance > 4 and 2.6 or 0.95)
-        overlay.clip(math.floor(x - w / columns / 2 + 0.5), math.floor(y - h / rows / 2 + 0.5),
-                     math.ceil(w / columns), math.ceil(h / rows))
-        renderer:studio(distance, target, 26, x, y, true)
-        avatar:draw(renderer, p, time)
-        renderer:finish()
-        overlay.unclip()
-    end
-    assert(window.screenshot("build/" .. name .. ".png"))
-    window.finish()
+        return distance, target, time
+    end)
 end
 
 return function(renderer)
-    sheet(renderer, "frisuren", 3, 3, function(p, look, i)
-        look.hair, look.color = i, 3
+    sheet(renderer, "frisuren", 4, 3, function(p, look, i)
+        look.hair, look.color = (i - 1) % Look.limits.hair + 1, i == 12 and 7 or 3
         look.age, look.beard, look.glasses = 1, 1, 1
         look.body, look.profile, look.skin = i < 5 and 1 or 2, 1, 2
         p.yaw = (i % 3 - 1) * 0.65
-        return 2.98, Motion.eyeHeight(look.body, false) - 0.045
+        return Studio.portrait(p, look, 3)
     end)
-    sheet(renderer, "profile", 3, 2, function(p, look, i)
+    Studio.sheet(renderer, "profile", 4, 3, function(p, i)
+        p.state.look = Templates.codes[i + 1]
         p.yaw = (i % 3 - 1) * 0.4
-        return 2.0, Motion.eyeHeight(look.body, false) - 0.055
+        return Studio.portrait(p, Look.decode(p.state.look), 3)
+    end)
+    -- Match lighting, pose, skin, clothing and hair. Vary only the face tab within each row.
+    Studio.sheet(renderer, "gesichter", 4, 3, function(p, i)
+        local look = Look.decode(Templates.codes[({2, 3, 7})[math.ceil(i / 4)]])
+        local features = Look.decode(Identity.initial("Spieler" .. i))
+        Catalog.each(3, function(field) look[field] = features[field] end)
+        look.glasses, look.beard = 1, 1
+        p.id, p.yaw = 1, 0
+        p.state.look = Look.encode(look)
+        return Studio.portrait(p, look, 3)
+    end)
+    sheet(renderer, "brillen", 4, 3, function(p, look, i)
+        look.hair, look.glasses = ({5, 7, 10, 11})[(i - 1) % 4 + 1], 2 + math.floor((i - 1) / 4)
+        look.color, look.beard = 4, 1
+        p.yaw = (i % 3 - 1) * 0.46
+        return Studio.portrait(p, look, 3)
+    end)
+    sheet(renderer, "baerte", 4, 2, function(p, look, i)
+        look.body, look.hair, look.color = 1, 1, i == 8 and 7 or 2
+        look.beard, look.glasses = math.min(i, Look.limits.beard), 1
+        p.yaw = i == 8 and 0.85 or 0.18
+        return Studio.portrait(p, look, 2)
     end)
     sheet(renderer, "konturen", 3, 2, function(p, look, i)
         look.shape, look.cheeks, look.lips = i % 2 == 0 and 1 or 9, 9, i <= 3 and 9 or 1
         look.nose, look.chin, look.age = look.shape, look.shape, 3
         p.yaw = (i % 3 - 1) * 0.55
-        return 2.1, Motion.eyeHeight(look.body, false) - 0.055
+        return Studio.portrait(p, look, 2)
     end)
-    sheet(renderer, "outfits", 6, 1, function(p, look, i)
-        look.outfit = (i - 1) % 3 + 1
+    sheet(renderer, "outfits", 7, 2, function(p, look, i)
+        look.outfit = (i - 1) % Look.limits.outfit + 1
+        look.body = i > 7 and 2 or 1
+        look.pants = i > 7 and 4 or 1
+        look.build = i % 2 == 0 and 1 or 9
         p.yaw = (i % 3 - 1) * 0.65
-        return 5.2, 0.92
+        return 10.1, 0.92
     end)
     sheet(renderer, "bewegung", 3, 2, function(p, look, i)
         look.outfit = (i - 1) % 3 + 1

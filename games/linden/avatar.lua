@@ -13,7 +13,7 @@ function Avatar:animate(player, time, actors, world)
     if self.code ~= code then
         local look = Look.decode(code)
         self.pose, self.parts = Wardrobe.fit(look)
-        self.motion, self.code = Motion.new(self.pose, look.body), code
+        self.motion, self.code = Motion.new(self.pose, look.body, look.height), code
     end
     self.motion:apply(player, time, actors, world)
 end
@@ -21,7 +21,7 @@ end
 function Avatar:draw(renderer, player, time, distance)
     local motion = self.motion
     renderer:pose(self.pose, motion.x, motion.offset, motion.z, motion.yaw,
-                  motion.blink, motion.jaw, motion.smile, motion.brow)
+                  motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale)
     for _, part in ipairs(self.parts) do
         if not part.near or not distance or distance < 7 then
             renderer:part(part.mesh, part.texture, part.kind, part.color, part.accent or 0,

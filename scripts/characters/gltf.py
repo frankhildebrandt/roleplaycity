@@ -88,8 +88,8 @@ class Wardrobe:
             attrs["_DETAIL"] = self.accessor(colors[vertex])
         if hasattr(mesh, "secondary"):
             attrs["TEXCOORD_1"] = self.accessor(mesh.secondary[vertex])
-        elif hasattr(mesh, "strands"):
-            attrs["TEXCOORD_1"] = self.accessor(mesh.strands[uv])
+        elif hasattr(mesh, "uv_detail"):
+            attrs["TEXCOORD_1"] = self.accessor(mesh.uv_detail[uv])
         source = self.append("images", {"uri": texture})
         index = self.append("textures", {"source": source})
         material = self.append("materials", {
