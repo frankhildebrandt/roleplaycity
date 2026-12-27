@@ -33,11 +33,11 @@ def roof(m):
     length = hypot(SPAN, RISE)
     for s in (-1, 1):
         with m.at((s * SPAN / 2, 4.85, -4.8), roll=-s * angle):
-            m.box("rust", (0, 0, 0), (length, .215, 10.64))
+            m.box("rust", (0, 0, 0), (length, .215, 10.64), omit=("top",) if m.near else ())
             if m.near:
                 for i in (-1, 0, 1):
                     for j in (-1, 0, 1):
-                        with m.at((i * length / 3, .108, j * 10.64 / 3), pitch=-90, roll=-s * 90):
+                        with m.at((i * length / 3, .1075, j * 10.64 / 3), pitch=-90, roll=-s * 90):
                             m.panel("tiles", (0, 0, 0), 10.64 / 3, length / 3)
                 for k in (-1, 1):
                     m.box("night", (0, -.071, k * 5.339), (length + .145, .338, .173))
@@ -65,12 +65,12 @@ def roof(m):
 def haus(m):
     exterior(m)
     roof(m)
-    m.box("walnut", (0, -.043, -4.8), (11.77, .106, 9.78))
+    m.box("walnut", (0, -.043, -4.8), (11.77, .106, 9.78), omit=("top",) if m.near else ())
     m.box("ivory", (0, 3.41, -4.8), (11.59, .131, 9.52))
     m.solid("Decke", (0, 3.4, -4.8), (11.62, .24, 9.59))
     if m.near:
         with m.at((0, .011, -4.8), pitch=-90):
-            m.panel("planks", (0, 0, 0), 11.53, 9.56)
+            m.panel("planks", (0, 0, 0), 11.77, 9.78)
         for z in (-.344, -2.16, -4.64, -6.72, -9.327):
             m.box("beam", (0, 3.241, z), (11.56, .248, .199))
             if m.close:

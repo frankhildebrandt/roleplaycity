@@ -16,7 +16,7 @@ return function(world, player)
         return actor
     end
     for i, seat in ipairs(world.grid:at(0, 0).seats) do
-        if not player or (i % 2 == 0 and clear(seat.x, seat.z)) then
+        if seat.z > -9.6 and (not player or (i % 2 == 0 and clear(seat.x, seat.z))) then
             local actor = add(i + 1, seat.x, seat.z)
             assert(Game.action(world, actor, players, "use") and actor.state.sitting)
         end

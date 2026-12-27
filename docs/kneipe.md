@@ -1,6 +1,6 @@
 # Kuttermond · Hafenkneipe für Lindenholm
 
-37 eigenständige Modelle, eine Winkeltheke, zwei Eingänge und elf Sitzplätze. Der Kutter vor der Mondsichel ist das Zeichen der fiktiven Hausmarke. Er erscheint am Giebel, an den Zapfhähnen und auf den Flaschen von Kaigold, Roter Priel und Sanddorn.
+Die Kneipe am Westhafen hat eine Winkeltheke, elf Gästeplätze, ein Büro und ein Gäste-WC. Der Kutter vor der Mondsichel ist das Zeichen der fiktiven Hausmarke. Er erscheint am Giebel, an den Zapfhähnen und auf den Flaschen von Kaigold, Roter Priel und Sanddorn.
 
 ![Kuttermond vom Anleger aus im Spiel](kneipe/mole.png)
 
@@ -12,13 +12,25 @@ Im Projektstamm mit [gebautem Client](../README.md#aus-dem-quellcode-starten) un
 python3 examples/kneipe/run.py
 ```
 
-**WASD** bewegt die Figur, **Shift** beschleunigt. Mit rechter Maustaste oder Pfeiltasten umsehen, mit dem Rad zoomen. **E** setzt dich hin oder lässt dich am Ausgangspunkt aufstehen. **B** schaltet die Gäste ein und aus, **C** wechselt die Kamera, **G** winkt, **Esc** beendet die Demo.
+**WASD** bewegt die Figur, **Shift** beschleunigt. Mit rechter Maustaste oder Pfeiltasten umsehen, mit dem Rad zoomen. **E** öffnet und schließt die Schiebetüren, setzt dich hin oder lässt dich am Ausgangspunkt aufstehen. **B** schaltet die Gäste ein und aus, **C** wechselt die Kamera, **G** winkt, **Esc** beendet die Demo.
 
 [run.py](../examples/kneipe/run.py) sucht `build/roleplaycity` bzw. `build/Release/roleplaycity.exe`. Mit `--engine PFAD` wählst du einen anderen Client. Der [Beispielkai](../examples/kneipe/demo.lua) läuft ohne Server in einem temporären Verzeichnis. Insel und Bauplan bleiben unverändert.
 
 ![Alle elf Sitzplätze belegt und ein Wirt hinter der Theke im Spiel](kneipe/stube.png)
 
 [Leerer Schankraum](kneipe/schankraum.png) · [Barhocker mit Figur](kneipe/hocker.png) · [Grundriss in Blender](kneipe/grundriss.png)
+
+## Büro und Gäste-WC
+
+Geh links an der Theke vorbei und unter dem WC-Schild durch. Geradeaus liegt das Gäste-WC, rechts im [Flur](kneipe/flur.png) das Büro. Links führt der Seitenausgang an den Kai. Auf der [Insel](kneipe/westhafen.png) bleibt die Gasse zum Nachbarhaus frei.
+
+| [Büro mit Schichtplan und Reservierungsbuch](kneipe/buero.png) | [Gäste-WC mit Sichtschutz und Waschplatz](kneipe/wc.png) |
+| --- | --- |
+| ![Büro](kneipe/buero.png) | ![Gäste-WC](kneipe/wc.png) |
+
+Beide Schiebetüren starten geschlossen. Tritt auf einer der beiden Seiten bis auf 96 cm an die Tür und drücke **E**. Solange eine Figur im Durchgang steht, bleibt die Tür offen. [Drehstuhl](kneipe/dienst.png) und WC haben eigene Sitzpunkte. Die Demogäste belegen ausschließlich Plätze im Schankraum.
+
+Der [Anbau](../games/linden/placements/kneipe_anbau.lua) nutzt sechs neue IDs. [kneipe_anbau](../examples/kneipe/annex.py) ist die Hülle. [kneipe_bueroschild, kneipe_wc_schild, kneipe_dienstplan, kneipe_reservierungsbuch und kneipe_seifenspender](../examples/kneipe/backroom.py) sind einzeln platzierbar. Die [Aufdrucke und Fliesen](../examples/kneipe/stationery.py) gehören zu den eingebetteten Basistexturen. Türblätter, Büro- und Sanitärmöbel stammen aus den vorhandenen Restaurant-, Wachen- und Motelpaketen.
 
 ## In Lua einbauen
 
@@ -31,13 +43,21 @@ local pub = require("games.linden.placements.kneipe")
 local lights = pub(objects, {x = 0, z = 0, yaw = 37})
 ```
 
-In einer eigenen Szene aktiviert `style.scenery.lights = lights` die Beleuchtung. Bei mehreren Gruppen die nächstgelegene wählen. Die sechs Hänge- und zwei Außenleuchten nutzen im Umkreis von 32 m alle acht Lichtplätze des Renderers.
+In einer eigenen Szene wie in der [Demo](../examples/kneipe/demo.lua) den Objektindex an `World.new` übergeben. Für Licht und [Schiebetüren](../games/linden/placements/schiebetueren.lua) vor `Scene.new` die folgenden Funktionen setzen. Lindenholm erledigt das bereits.
 
-**Drehpunkt** ist die Mitte der vorderen Schwelle. Bei 0° zeigt die Fassade nach Süden (+Z), bei 90° nach Osten (+X). Lokal reichen die Teile von −6,43 bis +6,43 m in X und von −10,72 bis +1,61 m in Z. Beide Zugänge freihalten. Die Öffnungen der Hülle sind vorn 2,04 m und hinten 1,20 m breit. Die Stürze beginnen bei 2,40 m.
+```lua
+style.scenery.lights = lights
+style.scenery.update = require("games.linden.scenery").update
+```
+
+Bei mehreren Gruppen die nächstgelegene wählen. Je nach Standort leuchten acht der 13 Hänge- und Außenleuchten im Umkreis von 32 m.
+
+**Drehpunkt** ist die Mitte der vorderen Schwelle. Bei 0° zeigt die Fassade nach Süden (+Z), bei 90° nach Osten (+X). Lokal reichen die Teile von −6,94 bis +6,43 m in X und von −14,66 bis +1,61 m in Z. Haupt- und Seiteneingang freihalten. Die Öffnungen sind 2,04 bzw. 1,20 m breit, die Stürze beginnen bei 2,40 m.
 
 | Bauteil | Standpunkt und Maße |
 | --- | --- |
 | Hülle, Tür | Boden der Schwelle bzw. unteres Scharnier. Das Blatt verläuft längs +X. |
+| Anbau | Anschluss an die hintere Schwelle bei X −4,48 und Z −9,60 m. Die Vorderseite nutzt die Rückwand der Kneipe. Zwei 1,22 m breite Öffnungen mit je 1,29 m Schiebeweg. |
 | Tresen, Kurzstück, Ecke | Bodenmitte, Front +Z. Breiten 1,80 / 0,90 / 0,90 m. Ecke verbindet −X mit −Z. Gastablage 0,81 m, Zapfanlage auf 1,056 m. |
 | Regale, Tische, Getränke | Mitte der Standfläche. Regalböden auf 0,98 / 1,46 / 1,94 / 2,42 m. Tische 0,776 m. Bierdeckel erhöhen um 0,0045 m. |
 | Sieben Hocker, zwei Zweierbänke | Bodenmitte, Blick nach +Z. Sitzhöhe 0,47 m bei Originalgröße. |
@@ -61,8 +81,9 @@ python3 examples/kneipe/run.py --test
 python3 examples/kneipe/run.py --render
 ```
 
-- [Dateitest](../examples/kneipe/test_assets.py) prüft Texturen, UVs, Dreiecke und Manifestzahlen. [Spieltest](../tests/kneipe.lua) und [Katalogtest](../tests/kneipe_catalog.lua) prüfen 360 Drehungen, acht temporäre Inselstandorte, Kollision, Sitzbelegung und Aufstehen.
-- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Sitzen, Kamera und Gäste mit simulierten Tasten. Im LOD-Test ergeben 144 Instanzen je 37 Zeichenaufrufe und 70 170 / 22 924 / 6 010 Dreiecke. 33 einfache Boxen sichern Wände und Möbel.
+- [Dateitest](../examples/kneipe/test_assets.py) prüft Texturen, UVs, Dreiecke und Manifestzahlen. [Spieltest](../tests/kneipe.lua) und [Raumtest](../tests/kneipe_anbau.lua) prüfen bei 360 Drehungen die Laufwege, beide Türseiten, Sichtschutz, Sitzen und Aufstehen.
+- Der [Katalogtest](../tests/kneipe_catalog.lua) besucht den Westhafen und acht temporäre Inselstandorte. Eine Serversimulation prüft mit zwei Figuren die Übertragung der Türzustände und das Schließen bei belegter Schwelle.
+- [Aufnahmen](../examples/kneipe/views.lua) landen unter `build/kneipe/screens/`. Der Client testet Gehen, Türen, Sitzen, Kamera und Gäste mit simulierten Tasten. 43 eigene und 13 wiederverwendete Modelle ergeben 198 Instanzen und 54 Kollisionsboxen. LOD 0 / 1 / 2 benötigen im Test 57 / 57 / 56 Zeichenaufrufe und 95 498 / 30 644 / 8 154 Dreiecke.
 
 Nur der Neubau braucht NumPy, Pillow ab 10.1 und Blender 4.5. [Alle IDs und Quellen](../examples/kneipe/recipes.py) liegen in `examples/kneipe/`. Ohne ID baut [build.py](../examples/kneipe/build.py) alle Modelle. Für einen Probelauf `--output build/kneipe/probe` ergänzen.
 
@@ -73,6 +94,6 @@ blender --background --factory-startup --python-exit-code 1 --python examples/kn
 
 Der erste Befehl erzeugt je ID eine gepackte Blender-Datei und Roh-GLB mit drei LODs und separaten `COL_`-Boxen in `build/kneipe/raw/`. Der [Projektimporter](bauen.md) schreibt `assets/objects/<ID>/model.glb` und `manifest.lua`. Vor Handarbeit eine Kopie sichern. Neubauten ersetzen diese Dateien. Systemschriften können abweichen.
 
-Der zweite Befehl nutzt nach `--render` die Lua-Platzierungen aus `build/kneipe/ensemble.csv` für `build/kneipe/Kuttermond.blend`, zwei Abendbilder und den Grundriss. Cycles ergänzt Glanz und weiche Lichtquellen.
+Der zweite Befehl nutzt nach `--render` die Lua-Platzierungen aus `build/kneipe/ensemble.csv` für `build/kneipe/Kuttermond.blend`, vier Abendbilder und den Grundriss. Cycles ergänzt Glanz und weiche Lichtquellen.
 
-**Grenzen.** Jedes Teil folgt dem Gelände und braucht eine ebene Fläche. Türen stehen offen, Fenster sperren den Durchgang. Kleine Dekoration bleibt passierbar. Darts und Zapfanlage sind statische Requisiten.
+**Grenzen.** Jedes Teil folgt dem Gelände und braucht eine ebene Fläche. Die Außentüren stehen offen. Die Schiebetüren haben kein Schloss. Fenster sperren den Durchgang, kleine Dekoration bleibt passierbar. Darts, Zapfanlage, Waschplatz und Reservierungsbuch sind statische Requisiten.

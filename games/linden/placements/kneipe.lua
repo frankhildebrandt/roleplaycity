@@ -1,5 +1,6 @@
 -- Anchor the complete pub at the middle of the front threshold. All dimensions are metres.
 local seating = require("games.linden.placements.kneipe_sitze")
+local annex = require("games.linden.placements.kneipe_anbau")
 local tableTop, barTop, guestTop = 0.776, 1.056, 0.81
 
 local function planter(site, x, z)
@@ -18,7 +19,6 @@ local function building(site)
         site:place("kneipe_wimpelkette", {x = s * 2.5, z = -4.64, lift = 3.107})
         planter(site, s * 5.27, 0.687)
     end
-    site:place("kneipe_tuer", {x = -5.061, z = -9.73, yaw = 90})
 end
 
 local function drink(site, x, z, y, id, yaw)
@@ -93,27 +93,38 @@ local function darts(site)
     end
 end
 
--- Keep the renderer's eight point lights attached to the very same rotated placements.
-local function lighting(site)
+-- Slide a window of eight lights from the entrance through the bar into the rear wing.
+local function lighting(site, wing)
     local lamps = {}
-    local function lamp(id, point, dy, dz, range, power)
-        local item = site:place(id, point)
+    local function lamp(group, id, point, dy, dz, range, power)
+        local item = group:place(id, point)
         lamps[#lamps + 1] = {
             x = item.x + item.s * dz, y = item.y + dy, z = item.z + item.c * dz, range = range, power = power,
         }
     end
     for _, s in ipairs({-1, 1}) do
-        lamp("kneipe_wandlaterne", {x = s * 1.459, z = 0.141, lift = 2.196}, 0, 0.48, 3.4, 1.31)
+        lamp(site, "kneipe_wandlaterne", {x = s * 1.459, z = 0.141, lift = 2.196}, 0, 0.48, 3.4, 1.31)
     end
     for _, x in ipairs({-3.48, 0, 3.48}) do
-        lamp("kneipe_haengelampe", {x = x, z = -2.16, lift = 3.11}, -0.87, 0, 4.3, 0.94)
+        lamp(site, "kneipe_haengelampe", {x = x, z = -2.16, lift = 3.11}, -0.87, 0, 4.3, 0.94)
     end
     for _, x in ipairs({-2.95, -0.75, 1.45}) do
-        lamp("kneipe_haengelampe", {x = x, z = -6.72, lift = 3.11}, -0.87, 0, 4.25, 0.84)
+        lamp(site, "kneipe_haengelampe", {x = x, z = -6.72, lift = 3.11}, -0.87, 0, 4.25, 0.84)
     end
+    for _, x in ipairs({0.77, 4.668}) do
+        lamp(wing, "kneipe_haengelampe", {x = x, z = -0.97, lift = 3.085}, -0.87, 0, 3.5, 0.86)
+    end
+    for _, x in ipairs({0.855, 5.506}) do
+        lamp(wing, "kneipe_haengelampe", {x = x, z = -3.286, lift = 3.085}, -0.87, 0, 3.65, 1.15)
+    end
+    lamp(wing, "kneipe_wandlaterne", {x = -1.445, z = -2.083, yaw = -90, lift = 2.189}, 0, 0.48, 3.4, 1.31)
     return function(renderer, cell, player)
-        if (site.x - player.x)^2 + (site.z - player.z)^2 > 32^2 then return end
-        for _, l in ipairs(lamps) do
+        local dx, dz = site.x - player.x, site.z - player.z
+        if dx*dx + dz*dz > 32^2 then return end
+        local depth = dx * site.s + dz * site.c
+        local first = depth > 9.1 and 6 or depth > 5.6 and 3 or 1
+        for i = first, first + 7 do
+            local l = lamps[i]
             renderer:light(l.x, l.y, l.z, l.range, 0xffb55e, l.power)
         end
     end
@@ -126,5 +137,6 @@ return function(objects, origin)
     tables(site)
     bar(site)
     darts(site)
-    return lighting(site)
+    local wing = annex(site, -4.48, -9.6, 0)
+    return lighting(site, wing)
 end

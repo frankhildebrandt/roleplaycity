@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw
 
 from artwork import PRINTS
+from stationery import PAPERS
 
 COLORS = {
     "ink": "#142631", "night": "#193749", "blue": "#22516A", "teal": "#167276",
@@ -67,7 +68,7 @@ def masonry(roof=False):
 
 
 TILES = {
-    **PRINTS, "planks": floor, "brick": masonry, "tiles": lambda: masonry(True),
+    **PRINTS, **PAPERS, "planks": floor, "brick": masonry, "tiles": lambda: masonry(True),
     "oak": lambda: grain("#D4894E"), "beam": lambda: grain("#824431"),
     "upright": lambda: grain("#9B5034", True), "paint": lambda: grain("#206265", True),
 }
