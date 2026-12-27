@@ -72,4 +72,4 @@ Der [Assettest](../examples/autohaus/test_assets.py) prüft Import, Manifeste, D
 
 [Spielaufnahmen](../examples/autohaus/fotos.lua) und [Blender-Schnitt](../examples/autohaus/grundriss.py) landen in `build/autohaus/bilder/`. Der Schnitt lädt die Lua-Positionen per LuaJIT und blendet Dach, hohe Frontteile, Leuchten und Vorplatz aus. Getestet auf macOS mit Blender 4.5. Die Spielaufnahmen benötigen eine Grafiksitzung und symbolische Links. Beim Neubau kann sich die Schrift je nach System ändern.
 
-**Grenzen.** Beide Zugänge sind dauerhaft offen. Die Uhr und die Fahrzeuge sind statisch. Preise und Ausstattung dienen dem Rollenspiel. Fahrbetrieb, Kaufabwicklung und eigene Raumakustik sind nicht enthalten.
+**Grenzen.** Beide Zugänge sind dauerhaft offen. Die Hafenuhr folgt der [Spielzeit](wetter.md). Die Fahrzeuge sind statisch. Preise und Ausstattung dienen dem Rollenspiel. Fahrbetrieb, Kaufabwicklung und eigene Raumakustik sind nicht enthalten.

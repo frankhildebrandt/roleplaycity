@@ -1,6 +1,10 @@
 # Uhrzeit und Wetter auf Lindenholm
 
-Der Server bestimmt Uhrzeit und Wetter für die gesamte Insel. Das gilt auch für später beitretende Spieler. **P** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Neue Nachrichten erhalten beim Empfang diese Zeit. Im normalen Spielbild bleibt die Uhr ausgeblendet.
+Der Server bestimmt Uhrzeit und Wetter für die gesamte Insel. Das gilt auch für später beitretende Spieler. **P** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Neue Nachrichten erhalten beim Empfang diese Zeit. Es gibt keine zusätzliche Uhr im HUD.
+
+Der Marktturm, die Wachen, das Café, die Klinik und das Autohaus zeigen dieselbe Zeit. Die [Zeiger](../games/linden/scenery/clocks.lua) entstehen im Spiel aus der gemeinsamen Uhrzeit. Die Zifferblätter in den Quelldateien bleiben dafür ohne Zeiger. Für ein eigenes Uhrenmodell trägst du in `dials` die Höhe und den Wandabstand des Drehpunkts sowie den Radius des Zifferblatts in Metern ein. Die Platzierung in Lua legt Drehung und Maßstab fest.
+
+![Fassadenuhr und Handy zeigen auf Lindenholm 16:45 Uhr](wetter/fassadenuhr.png)
 
 | Lindenkai um 18:15 Uhr | Dieselbe Straße um 22 Uhr bei Regen |
 | --- | --- |
@@ -74,4 +78,4 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ./build/roleplaycity check3d weather
 ```
 
-Unter Windows verwende `.\build\Release\roleplaycity.exe`. Die Grafikprüfung schreibt 15 Aufnahmen unter `build/wetter-*.png`, darunter Tageslicht, Dämmerung, Regen, Nebel am Pass, eine geschützte Innenansicht und beide Geräte. Die lokale Bauansicht arbeitet mit einer festen Nachmittagsbeleuchtung.
+Unter Windows verwende `.\build\Release\roleplaycity.exe`. Die Grafikprüfung schreibt 16 Aufnahmen unter `build/wetter-*.png`, darunter Tageslicht, Dämmerung, Regen, Nebel am Pass, eine geschützte Innenansicht und beide Geräte. Sie prüft auch die Winkel beider Zeiger der Fassadenuhr um 16:45 Uhr. Die lokale Bauansicht arbeitet mit einer festen Nachmittagsbeleuchtung.

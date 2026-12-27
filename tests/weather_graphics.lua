@@ -1,6 +1,19 @@
 local Weather = require("games.linden.environment.weather")
 local Schedule = require("games.linden.environment.config")
 
+-- Record the two draws at the street-facing dial using the actual streamed model.
+local function checkHands(client)
+    local angles, probe = {}, {}
+    local site = client.world.objects.polizeiSites[1]
+    function probe:draw(mesh, x, y, z, yaw, pitch, roll)
+        if math.abs(x - site.x) < 0.001 and z > site.z then angles[#angles+1] = roll end
+    end
+    local scene = client.scene
+    scene.fixtures:draw(probe, client.camera, scene.objects, client.world.environment)
+    assert(#angles == 2 and math.abs(angles[1] + 4.75 * math.pi / 6) < 1e-5)
+    assert(math.abs(angles[2] + 1.5 * math.pi) < 1e-5)
+end
+
 -- Keep the same camera and weather seed between captures for a repeatable lighting check.
 return function(client, game)
     window.limit(0)
@@ -41,6 +54,12 @@ return function(client, game)
     client:action("phone")
     capture("uhr", 23.25, "clouds")
     assert(client.hud.frame.time == "23:15")
+    assert(game.action(client.world, actor, {actor}, "travel:stadt"))
+    client.camera.lastX, client.camera.lastZ = actor.x, actor.z
+    client.camera.yaw, client.camera.pitch = 0.17, -0.4
+    capture("fassadenuhr", 16.75, "sun")
+    assert(client.hud.frame.time == "16:45")
+    checkHands(client)
     client:action("tablet")
     capture("tablet", 0.25, "fog")
     assert(client.hud.frame.time == "00:15" and not client.hud.frame.phone)

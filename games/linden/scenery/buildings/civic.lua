@@ -51,8 +51,13 @@ function Civic.hall(k, b)
     k:tube(0, y, z + 0.4, 0, y, z + 0.56, 0.36, 0.36, 12, gold)
 end
 
+function Civic.dial(b)
+    return b.h * 0.566, b.d * 0.43, b.w * 0.251
+end
+
 local function dial(k, b, s)
-    local y, z, r = b.h * 0.566, s * b.d * 0.43, b.w * 0.251
+    local y, offset, r = Civic.dial(b)
+    local z = s * offset
     local n = k.detail == 0 and 32 or 16
     k:tube(0, y, z, 0, y, z + s * 0.25, r, r, n, k.iron)
     k:tube(0, y, z, 0, y, z + s * 0.32, r * 0.88, r * 0.88, n, k.trim)
@@ -60,11 +65,6 @@ local function dial(k, b, s)
     for i = 1, 12 do
         local a = i * math.pi / 6
         k:box(r * 0.76 * math.cos(a), y + r * 0.76 * math.sin(a), z + s * 0.37, 0.37, 0.12, 0.1, k.iron, a)
-    end
-    for i = 1, 2 do
-        local angle = math.pi / 2 + s * (i == 1 and 0.96 or -1.05)
-        local len = (i == 1 and 0.46 or 0.68) * r
-        k:box(len / 2 * math.cos(angle), y + len / 2 * math.sin(angle), z + s * 0.41, len, 0.18, 0.13, k.iron, angle)
     end
     k:tube(0, y, z + s * 0.39, 0, y, z + s * 0.59, 0.27, 0.27, 10, gold)
 end

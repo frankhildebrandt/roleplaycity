@@ -55,7 +55,4 @@ def hafenuhr(m):
         for s in (-1, 1):
             for i, paint in enumerate(("gold", "cream", "turquoise")):
                 m.box(paint, (s*(1.213-.135*i), -.11, .666-i*.139), (1.19-.27*i, .093, .085))
-        for a, length in ((-tau/6, .337), (tau/6, .426)):
-            p = (length*.42*sin(a), -.291, z+length*.42*cos(a))
-            m.box("navy", p, (.069, .053, length*1.14), turn=(0, degrees(a), 0))
         m.disc("coral", (0, -.311, z), .058, .047, "-y", sides=12)

@@ -10,6 +10,7 @@ local Coast = require("games.linden.scenery.coast")
 local Doors = require("games.linden.placements.polizei.tueren")
 local Scenery = {
     horizon = require("games.linden.scenery.horizon"),
+    fixtures = require("games.linden.scenery.clocks"),
     precipitation = require("games.linden.scenery.rain"),
 }
 

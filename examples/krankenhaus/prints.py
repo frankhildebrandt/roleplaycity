@@ -1,6 +1,6 @@
 """Hand-drawn artwork for the actual UV prints on the clinical props."""
 
-from math import cos, exp, pi, sin, tau
+from math import cos, exp, sin, tau
 
 from PIL import Image, ImageDraw
 
@@ -92,9 +92,6 @@ def clock():
         r = 91 if i % 5 == 0 else 103
         d.line([(128 + sin(a) * r, 128 - cos(a) * r), (128 + sin(a) * 113, 128 - cos(a) * 113)],
                NAVY, width=6 if i % 5 == 0 else 2)
-    for n, length, width, colour in [(50.75, 58, 11, NAVY), (9, 86, 7, NAVY), (31, 92, 3, "#e96741")]:
-        d.line((128, 128, 128 + length * sin(n * pi / 30), 128 - length * cos(n * pi / 30)),
-               colour, width=width)
     d.ellipse((120, 120, 136, 136), "#e96741")
     return image
 

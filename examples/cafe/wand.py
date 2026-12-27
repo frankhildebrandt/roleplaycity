@@ -81,8 +81,6 @@ def wanduhr(k):
             width=9 if i % 5 == 0 else 3,
         )
     text(d, (192, 258), "L I N D E", 21, CLAY, "sans")
-    d.line((192, 192, 107, 132), fill=PINE, width=16)
-    d.line((192, 192, 309, 99), fill=PINE, width=10)
     k.texture("zeit", image)
     k.disc("tanne", (0, 0, 0.399), 0.399, 0.131, axis="+y", sides=48)
     k.disc("messing", (0, -0.063, 0.399), 0.378, 0.04, "near", axis="+y", sides=48)

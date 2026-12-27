@@ -8,6 +8,7 @@ function Scene.new(world, style, fonts)
     return setmetatable({
         world = world, style = style, fonts = fonts,
         horizon = style.scenery.horizon and style.scenery.horizon.new(),
+        fixtures = style.scenery.fixtures and style.scenery.fixtures.new(),
         precipitation = style.scenery.precipitation and style.scenery.precipitation.new(),
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader("world.vs"), shader("world.fs")),
@@ -88,6 +89,7 @@ function Scene:colorPass(player, actors, camera, time, climate)
     renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, style.fov, style.sky, style.horizon,
                    self.world.environment and climate.seconds or time, style.farPlane, camera.centerX)
     self:draw(player, actors, camera, time, false)
+    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate) end
 end
 
 function Scene:render(player, actors, camera, time, guides)

@@ -5,8 +5,6 @@ from math import cos, sin, tau
 
 from PIL import Image, ImageDraw, ImageFont
 
-from finishes import PAINT
-
 BLUE, NAVY, INK = "#16588a", "#113754", "#112e46"
 SEA, MINT, SNOW, GOLD = "#228ba1", "#98e2da", "#fffdf2", "#ffc655"
 
@@ -84,8 +82,6 @@ def dial():
     for i, t in enumerate(("3", "6", "9", "12")):
         label(d, (256+165*cos(i*tau/4), 256+165*sin(i*tau/4)), t, 52, NAVY)
     label(d, (256, 350), "LINDENHOLM", 22, SEA)
-    d.line((142, 191, 256, 256, 402, 124), fill=NAVY, width=21, joint="curve")
-    d.line((222, 209, 364, 409), fill=PAINT["red"], width=6)
     d.ellipse((240, 240, 272, 272), GOLD, outline=INK, width=4)
     return image
 
