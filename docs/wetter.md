@@ -1,0 +1,77 @@
+# Uhrzeit und Wetter auf Lindenholm
+
+Der Server bestimmt Uhrzeit und Wetter für die gesamte Insel. Das gilt auch für später beitretende Spieler. **P** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Neue Nachrichten erhalten beim Empfang diese Zeit. Im normalen Spielbild bleibt die Uhr ausgeblendet.
+
+| Lindenkai um 18:15 Uhr | Dieselbe Straße um 22 Uhr bei Regen |
+| --- | --- |
+| ![Abendlicht am Kanal](wetter/daemmerung.png) | ![Licht der Laternen auf regennasser Straße](wetter/regennacht.png) |
+
+## Zeit für einen Serverstart wählen
+
+Ersetze in [config.lua](../games/linden/environment/config.lua) die Zeile `time = ...` durch eine der folgenden Varianten und starte den Server neu. Beim lokalen Spiel liest der gemeinsame Startprozess die Datei. Änderungen an Lua erfordern keinen neuen C++-Build.
+
+| Gewünschte Zeit | Zeile in der Konfiguration |
+| --- | --- |
+| Ein Spieltag in zwei Stunden, Beginn um 17 Uhr | `time = {mode = "cycle", startHour = 17, startMinute = 0, dayMinutes = 120},` |
+| Echtzeit am Standort des Servers | `time = {mode = "realtime"},` |
+| Drei Stunden hinter der lokalen Serverzeit | `time = {mode = "realtime", offsetMinutes = -180},` |
+| Festes UTC+02:00 | `time = {mode = "utc", offsetMinutes = 120},` |
+| Festes UTC−03:30 | `time = {mode = "utc", offsetMinutes = -210},` |
+
+**Zyklus.** `dayMinutes` ist die Dauer von 24 Spielstunden in echten Minuten, einschließlich der Nacht. Bei 120 entsprechen fünf echte Minuten einer Spielstunde. Der Zyklus startet bei jedem Serverstart am lokalen Kalenderdatum des Servers zur gewählten Uhrzeit. Mit `dayMinutes = 5` kannst du einen ganzen Tag in fünf Minuten durchspielen. Zulässig sind 1 bis 525600 Minuten.
+
+**Echtzeit.** `realtime` folgt der lokalen Zeitzone des Servers einschließlich ihrer Sommerzeit. Für deutsche Ortszeit mit automatischer Umstellung stelle den Server auf `Europe/Berlin` und verwende `realtime` ohne Versatz. Läuft der Server in UTC, bleibt `realtime` auch im Sommer auf UTC.
+
+**Fester Versatz.** `utc` rechnet ab UTC und bleibt von der Sommerzeit des Servers unabhängig. Beide Echtzeitmodi akzeptieren `offsetMinutes` in ganzen Minuten von −1440 bis +1440, auch über Mitternacht und Jahresgrenzen. Positive Werte gehen vor. Bei `cycle` zählt die eingestellte Startzeit.
+
+## Wetter einstellen
+
+Die Reihenfolge steht unter `weather` in derselben Datei. Jeder Eintrag enthält die Wetterart und ihre Dauer in **echten Sekunden**. Die letzten `fadeSeconds` jeder Phase gehören bereits zum Übergang. Der Zeitfaktor der Spieluhr verändert diese Dauer nicht.
+
+```lua
+weather = {
+    fadeSeconds = 45,
+    sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 150}, {"fog", 120}, {"clouds", 90}},
+},
+```
+
+In dieser Voreinstellung ziehen nach 2 Minuten und 45 Sekunden Wolken auf. Nach 4 Minuten und 45 Sekunden setzt der Regen allmählich ein. Die Straße bleibt im anschließenden Nebel feucht. Nach 11 Minuten und 30 Sekunden beginnt die Folge von vorn. Für dauerhaft sonniges Wetter reicht ein einzelner Eintrag `sequence = {{"sun", 120}}`. Jede Phase muss mindestens so lang wie der positive Übergang sein.
+
+## Im laufenden Spiel per Lua umstellen
+
+Serverseitiger Spielcode hat über die Simulation `sim` Zugriff auf `sim.environment`. Liegt dir die Serverinstanz vor, ist es `server.sim.environment`. Die folgenden Aufrufe sind einzelne Beispiele für verschiedene Situationen.
+
+```lua
+local env = sim.environment
+
+-- Start a 90-minute cycle at 19:30.
+env:setClock({mode = "cycle", startHour = 19, startMinute = 30, dayMinutes = 90})
+
+-- Follow the server's clock with a two-hour delay.
+env:setClock({mode = "realtime", offsetMinutes = -120})
+
+-- Use UTC+05:45 throughout the year.
+env:setClock({mode = "utc", offsetMinutes = 345})
+
+-- Bring in rain over 20 seconds.
+env:setWeather("rain", 20)
+
+-- Rejoin the running schedule over the next minute.
+env:setWeather("auto", 60)
+```
+
+`setClock` setzt den gewählten Modus neu. `setWeather` wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
+
+## Darstellung und Prüfung
+
+Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Die Nacht zeigt Mond und Sterne. Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge.
+
+Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfenstandort die höchste feste Kollisionsfläche. Bei eigenen Blender-Gebäuden braucht ein dichtes Dach dafür einen passenden flachen Kollisionskörper über dem Innenraum. Ein rein sichtbares Dach genügt dafür nicht. Auf ebenen Straßen wird die Umgebung über eine gespiegelte Kamera bis 640 Pixel Breite gerendert. Auf Gefällen kommt der Glanz aus Himmel und Lichtquellen.
+
+```sh
+./build/roleplaycity test environment
+./build/roleplaycity test network
+./build/roleplaycity check3d weather
+```
+
+Unter Windows verwende `.\build\Release\roleplaycity.exe`. Die Grafikprüfung schreibt 15 Aufnahmen unter `build/wetter-*.png`, darunter Tageslicht, Dämmerung, Regen, Nebel am Pass, eine geschützte Innenansicht und beide Geräte. Die lokale Bauansicht arbeitet mit einer festen Nachmittagsbeleuchtung.

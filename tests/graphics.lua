@@ -5,6 +5,7 @@ local Client = require("engine.client")
 local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
+if arg[2] == "weather" then return require("tests.weather_graphics")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")

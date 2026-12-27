@@ -30,7 +30,7 @@ end
 function Furniture.lamp(g, x, z, detail)
     if detail == 0 then return Props.lamp(g, x, z) end
     g:box(x, 1.98, z, 0.15, 3.96, 0.15, iron)
-    g:box(x, 4.27, z, 0.48, 0.62, 0.48, 0x01ffe3a2)
+    g:box(x, 4.27, z, 0.48, 0.62, 0.48, 0x18ffe3a2)
     g:tube(x, 4.57, z, x, 4.88, z, 0.44, 0, 5, iron)
 end
 

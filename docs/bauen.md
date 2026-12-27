@@ -111,13 +111,15 @@ Blender bleibt der direkte Weg für Einzelstücke, freie Modellierung und die vi
 
 ## Begehbarkeit und Leistung
 
-**Der Server prüft ausschließlich die Kollisionsformen.** Für eine Tür zwei schmale Wände mit einer Lücke modellieren. Die Spielfigur hat 0,32 m Radius. Die lichte Breite sollte deutlich über 0,64 m liegen, die Unterkante des Türsturzes über 2,08 m. Beim Seehaus sichern 15 Boxen die Wände, Pfosten, Einbauten und den Sturz. Bei Bäumen genügt oft eine Box um den Stamm. Ohne `COL_` bleibt ein importiertes Objekt durchlässig. Die Kamera berücksichtigt die Höhe der Boxen. Eine offene Tür lässt sich separat in Lua um eine interaktive Türlogik ergänzen.
+**Der Server prüft ausschließlich die Kollisionsformen.** Für eine Tür zwei schmale Wände mit einer Lücke modellieren. Die Spielfigur hat 0,32 m Radius. Die lichte Breite sollte deutlich über 0,64 m liegen, die Unterkante des Türsturzes über 2,08 m. Bei Bäumen genügt oft eine Box um den Stamm. Ohne `COL_` bleibt ein importiertes Objekt durchlässig. Die Kamera berücksichtigt die Höhe der Boxen. Eine offene Tür lässt sich separat in Lua um eine interaktive Türlogik ergänzen.
+
+**Regenschutz.** Überdecke den Innenraum und gegebenenfalls das Vordach mit einem waagerechten Kollisionskörper. Beim [Seehaus](../examples/blender/seehaus.blend) beginnt `COL_Roof` 3,80 m über dem Boden. Die Oberkante liegt am First. Für Innenhöfe oder offene Dachabschnitte nimm mehrere Boxen und lass die Öffnung frei. Die [Regentropfen](wetter.md#darstellung-und-prüfung) enden auf der höchsten festen Fläche. Prüfe mit **F3** die Höhe und Abdeckung.
 
 Die Füße folgen dem Gelände. Ein Fußboden als große Kollisionsbox würde den Eingang versperren. Lege sichtbare Böden knapp über ebenem Terrain an. Treppen, Brücken über begehbarem Untergrund, mehrere Etagen, dynamische Körper und automatische Raumakustik erfordern zusätzliche Systeme. Besonders für Gebäude empfehlen sich die vorbereiteten [Bauflächen](insel.md).
 
 | Objekt | LOD0 | LOD1 | LOD2 | Kollisionsboxen |
 | --- | ---: | ---: | ---: | ---: |
-| Seehaus | 5.868 | 1.492 | 268 | 15 |
+| Seehaus | 5.868 | 1.492 | 268 | 16 |
 | Sitzbank | 1.628 | 312 | 192 | 1 |
 | Stuhl | 1.364 | 240 | 120 | 1 |
 | Kiefer | 2.984 | 936 | 254 | 1 |

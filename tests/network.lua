@@ -70,8 +70,15 @@ assert(b.players[a.id].state.look == code)
 local departed = b.id
 b:close("Test complete")
 await(function() return a.count == 1 and not a.players[departed] end)
+server.sim.environment:setClock({mode = "cycle", startHour = 21, dayMinutes = 360})
+server.sim.environment:setWeather("rain", 0)
 b = connect("Clara")
-await(function() return b.count == 2 and b.players[a.id].state.look == code end)
+await(function() return b.count == 2 and b.environment and b.players[a.id].state.look == code end)
+assert(b.environment.weather[2] == 1 and b.environment.rate == 4)
+await(function() return a.environment and a.environment.weather[2] == 1 and a.environment.rate == 4 end)
+local now = clock.now()
+assert(math.abs(a.environment:at(now).stamp - b.environment:at(now).stamp) < 1)
+assert(os.date("!%H", math.floor(a.environment:at(now).stamp)) == "21")
 assert(b.players[b.id].state.look == Game.spawn(b.id, "Clara").state.look)
 await(function() return server.sim.tick >= first.nextAction end)
 a:action("travel:kap")
@@ -106,5 +113,24 @@ a:action("use")
 await(function() return a.open[gate.id] and b.open[gate.id] end)
 b:action("use")
 await(function() return not a.open[gate.id] and not b.open[gate.id] end)
+
+-- Both clients must accept a live change, even if the new clock runs backwards.
+local function checkTime(settings, expected)
+    local prior = a.environment.seconds
+    server.sim.environment:setClock(settings)
+    await(function()
+        return a.environment.seconds > prior and a.environment.rate == 1
+            and a.environment.seconds == b.environment.seconds
+    end)
+    local at = clock.now()
+    local one, two = a.environment:at(at), b.environment:at(at)
+    assert(math.abs(one.stamp - two.stamp) < 0.1)
+    assert(math.abs(one.stamp - expected()) < 1 and one.weather[2] == 1)
+end
+checkTime({mode = "utc", offsetMinutes = -210}, function() return clock.unix() - 210 * 60 end)
+checkTime({mode = "realtime", offsetMinutes = 90}, function()
+    local calendar = require("games.linden.environment.calendar").new({mode = "realtime"})
+    return calendar:read(0, clock.unix()) + 90 * 60
+end)
 b:close("Test complete")
 a:close("Test complete")

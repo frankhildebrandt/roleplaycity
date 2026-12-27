@@ -2,9 +2,9 @@ local Props = require("games.linden.scenery.props")
 
 local function paving(g)
     g:box(0, -0.125, -3.375, 48, 0.2, 41.25, 0xccc6b8)
-    g:box(0, -0.052, 4.625, 48, 0.104, 9.25, 0xd7cfba)
-    g:box(0, -0.06, 12.5, 48, 0.08, 6.5, 0x646b70)
-    g:box(0, -0.064, 16.5, 48, 0.125, 1.5, 0xc3b7a3)
+    g:box(0, -0.052, 4.625, 48, 0.104, 9.25, 0x14d7cfba)
+    g:box(0, -0.06, 12.5, 48, 0.08, 6.5, 0x14646b70)
+    g:box(0, -0.064, 16.5, 48, 0.125, 1.5, 0x14c3b7a3)
     for _, edge in ipairs({9.25, 15.75}) do
         g:box(0, -0.024, edge, 48, 0.067, 0.3, 0xe8ddc6)
     end

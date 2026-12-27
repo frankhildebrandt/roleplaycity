@@ -1,0 +1,86 @@
+local Calendar = require("games.linden.environment.calendar")
+local Weather = require("games.linden.environment.weather")
+local Environment = require("games.linden.environment")
+local Rain = require("games.linden.scenery.rain")
+local Game = require("games.linden")
+local World = require("engine.world")
+local Atlas = require("games.linden.island.atlas")
+
+local function close(a, b) assert(math.abs(a - b) < 0.0001, ("%f ~= %f"):format(a, b)) end
+local function equal(a, b)
+    for i = 1, 4 do close(a[i], b[i]) end
+end
+
+local midnight = 1735689600
+local function date(stamp) return os.date("!%Y-%m-%d %H:%M", stamp) end
+local cycle = Calendar.new({mode = "cycle", startHour = 23, startMinute = 59, dayMinutes = 120}, 10, midnight)
+local start = cycle:read(10)
+assert(start % 86400 == 86340 and cycle:read(15) % 86400 == 0)
+assert(cycle:read(7210) - start == 86400)
+assert(not pcall(Calendar.new, {mode = "cycle", dayMinutes = 0}, 0, midnight))
+assert(not pcall(Calendar.new, {mode = "wrong"}, 0, midnight))
+
+-- Cross midnight and a year boundary without reading the client's time zone.
+local west = Calendar.new({mode = "utc", offsetMinutes = -210})
+local east = Calendar.new({mode = "utc", offsetMinutes = 345})
+assert(date(west:read(0, midnight)) == "2024-12-31 20:30")
+assert(date(east:read(0, midnight)) == "2025-01-01 05:45")
+for _, stamp in ipairs({midnight, midnight + 86399, midnight + 182 * 86400}) do
+    local localTime = Calendar.new({mode = "realtime"}):read(0, stamp)
+    assert(date(localTime) == os.date("%Y-%m-%d %H:%M", stamp))
+    local localEast = Calendar.new({mode = "realtime", offsetMinutes = 120})
+    assert(localEast:read(0, stamp + 0.875) == localTime + 7200.875)
+end
+assert(math.abs(clock.unix() - os.time()) <= 1)
+for minute = 0, 1440 do
+    local sun = Calendar.sun(minute * 60)
+    close(sun[1]^2 + sun[2]^2 + sun[3]^2, 1)
+end
+assert(Calendar.sun(0)[2] < 0 and Calendar.sun(12*3600)[2] > 0.8)
+assert(Calendar.sun(17*3600)[1] < 0 and Calendar.sun(17*3600)[2] < 0.35)
+assert(Environment.preview(17).lamps == 0 and Environment.preview(22).lamps == 1)
+
+local weather = Weather.new({sequence = {{"sun", 12}, {"clouds", 9}, {"rain", 10}, {"fog", 15}}, fadeSeconds = 4})
+local sun, clouds, rain, fog = weather:read(0), weather:read(12), weather:read(21), weather:read(31)
+assert(sun[1] < clouds[1] and rain[2] == 1 and fog[3] == 1 and fog[4] > sun[4])
+equal(weather:read(46), sun)
+equal(weather:read(10), Weather.mix(sun, clouds, 0.5))
+weather:set("rain", 6, 2)
+local halfway = weather:read(5)
+equal(halfway, Weather.mix(sun, rain, 0.5))
+weather:set("fog", 4, 5)
+equal(weather:read(5), halfway)
+equal(weather:read(9), fog)
+weather:set("auto", 2, 9)
+equal(weather:read(12), clouds)
+assert(not pcall(weather.set, weather, "invalid", 0, 1))
+
+local environment = Environment.new()
+local previous = assert(Environment.decode(environment:packet(), nil, 1))
+close(previous:at(2).stamp - previous:at(1).stamp, previous.rate)
+for _, invalid in ipairs({"", "1 2 3", "0 0 1 1 1 1 1 1", "1 2 1 -1 0 0 0", "0 1 2 3 4 5 6", "nan"}) do
+    assert(not Environment.decode(invalid, previous, 1))
+end
+
+local world = World.new(Game.layout)
+local sample = world.terrain.sampler()
+for _, point in ipairs(Atlas.stops) do
+    for i = -10, 10 do
+        local x, z = point.x + i / 3, point.z - i * 0.7
+        close(sample(x, z), world:height(x, z))
+    end
+end
+for _, point in ipairs(Atlas.venues) do
+    local distance = point.distance + 1.6
+    local x, z = point.x + distance * math.sin(point.yaw), point.z - distance * math.cos(point.yaw)
+    assert(Rain.surface(world, x, z) > world:height(x, z) + 2.1, "Exposed interior at " .. point.id)
+    close(Rain.surface(world, point.x, point.z), world:height(point.x, point.z))
+end
+assert(Rain.surface(world, 0, -2) > 3, "Exposed café")
+assert(Rain.surface(world, 1303, -2411) > world:height(1303, -2411) + 6, "Exposed Seehaus")
+local shop = Atlas.targets.shop.origin
+for _, x in ipairs({2.52, 3.64}) do
+    assert(Rain.surface(world, shop.x + x, shop.z + 1.04) > 2.5, "Exposed bench under awning")
+    close(Rain.surface(world, shop.x + x, shop.z + 2.25), world:height(shop.x + x, shop.z + 2.25))
+end
+print("Clock modes, calendar, sun path, weather transitions, overrides and eleven sheltered interiors passed")

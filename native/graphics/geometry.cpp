@@ -133,6 +133,17 @@ void Geometry::oval(Vector3 center, Vector3 radius, int sides, uint32_t rgb) {
     }
 }
 
+// The vertex shader expands these three corners around a shared world-space anchor.
+void Geometry::particle(float x, float y, float z, float phase, float seed) {
+    for (Vector2 corner : {Vector2{-1, 0}, Vector2{1, 0}, Vector2{0, 1}}) {
+        vertices.push_back({x, y, z});
+        normals.push_back({0, 1, 0});
+        colors.push_back(WHITE);
+        uv.push_back(corner);
+        secondary.push_back({phase, seed});
+    }
+}
+
 // UploadMesh borrows the staging arrays only until the GPU buffers have been filled.
 void Geometry::upload() {
     if (vertices.empty()) return;
@@ -162,6 +173,7 @@ void Geometry::upload() {
 
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
+    shape.set_function("particle", &Geometry::particle);
     shape.set_function(
         "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values) {
             if (side < 2 || side > 512 || step <= 0) throw std::invalid_argument("Invalid grid dimensions");

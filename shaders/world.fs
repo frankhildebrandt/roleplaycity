@@ -8,12 +8,19 @@ in vec2 uv;
 in vec2 secondary;
 in vec3 fiber;
 in vec3 rest;
+in vec3 screen;
+uniform sampler2D reflectionMap;
+uniform vec2 reflectionPlane;
 uniform vec3 sun;
+uniform vec4 skySun;
+uniform vec4 weather;
 uniform vec3 eye;
 uniform float time;
 uniform int lampCount;
 uniform vec4 lamp[8];
 uniform vec3 radiance[8];
+uniform int contactCount;
+uniform vec3 contact[64];
 uniform sampler2D shadowMap;
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
@@ -26,6 +33,24 @@ out vec4 finalColor;
 #include "skin.glsl"
 #include "hair.glsl"
 #include "landscape.glsl"
+#include "sky.glsl"
+#include "weather.glsl"
+
+// Local ambient occlusion stays under planted feet even under roofs or in diffuse light.
+float contactShade(float dist) {
+    float strength = 0.0;
+    for (int i = 0; i < contactCount; ++i) {
+        vec3 from = position - contact[2*i];
+        if (dot(from, from) > 0.64) continue;
+        vec3 edge = contact[2*i + 1] - contact[2*i];
+        float u = clamp(dot(from, edge) / max(0.0001, dot(edge, edge)), 0.0, 1.0);
+        vec3 delta = from - u * edge;
+        float d2 = dot(delta.xz, delta.xz);
+        float fade = exp2(-12.0 * abs(delta.y));
+        strength = max(strength, fade * (0.36 * exp2(-89.0 * d2) + 0.13 * exp2(-11.0 * d2)));
+    }
+    return 1.0 - strength * (1.0 - smoothstep(7.5, 11.0, dist));
+}
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
@@ -133,12 +158,17 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
 }
 
 void main() {
+    if (surface == 13) {
+        finalColor = rainColor();
+        return;
+    }
     float opacity;
     vec3 base = albedo(opacity);
     if (pass == 1) {
         finalColor = vec4(1.0);
         return;
     }
+    if (pass == 0 && reflectionPlane.y < 0.0 && position.y < reflectionPlane.x + 0.025) discard;
     float dist = length(position - eye);
     if (surface == 0) {
         if (tint.a > 0.029 && tint.a < 0.034) {
@@ -147,6 +177,7 @@ void main() {
         }
         if (tint.a > 0.06 && tint.a < 0.065) base = landscape(base, dist);
         if (tint.a > 0.069 && tint.a < 0.072) base = foliage(base, dist);
+        if (tint.a > 0.077 && tint.a < 0.080) base = streetMaterial(base, dist);
     }
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
@@ -158,14 +189,21 @@ void main() {
     }
     float incidence = max(dot(n, sun), 0.0);
     float visibility = 1.0 - shade(incidence);
-    float light = incidence * visibility;
+    float day = daylight();
+    float direct = smoothstep(0.0, 0.155, abs(skySun.y)) * (1.0 - 0.93 * weather.x);
+    vec3 glow = mix(vec3(0.106, 0.151, 0.234), vec3(0.75, 0.59, 0.435), day);
+    glow += dusk() * vec3(0.18, 0.015, -0.15);
+    vec3 directColor = glow * direct * visibility;
     vec3 v = normalize(eye - position);
     float pore = surface == 1 ? pores() : 0.0;
-    vec3 ambient = vec3(0.62, 0.68, 0.76) + 0.09 * n.y + 0.035 * n.x;
-    vec3 rgb = base * (ambient + vec3(0.49, 0.41, 0.30) * light);
+    vec3 ambient = mix(vec3(0.143, 0.185, 0.282), vec3(0.56, 0.606, 0.69), day);
+    ambient += dusk() * vec3(0.054, 0.018, -0.012);
+    ambient *= (1.0 + 0.15 * n.y + 0.045 * n.x) * (1.0 - 0.24 * weather.y);
+    vec3 rgb = base * (ambient + directColor * incidence);
     if (surface == 1)
-        rgb = base * ambient + skinLight(base, n, v, sun, pore) * vec3(0.47, 0.41, 0.34) * visibility;
-    if (hair()) rgb += hairSheen(base, n, v, sun) * visibility;
+        rgb = base * ambient + skinLight(base, n, v, sun, pore) * directColor;
+    if (hair()) rgb += hairSheen(base, n, v, sun) * visibility * direct * (0.18 + 0.82 * day);
+    if (reflectionPlane.y >= 0.0) rgb = wetGround(rgb, n, v, dist, visibility);
     for (int i = 0; i < lampCount; ++i) {
         vec3 delta = lamp[i].xyz - position;
         float d2 = max(0.001, dot(delta, delta));
@@ -177,18 +215,29 @@ void main() {
             rgb += skinLight(base, n, v, l, pore) * energy * 0.69;
         } else {
             rgb += base * energy * (0.18 + 0.82 * max(0.0, dot(n, l)));
+            if (surface == 0 && weather.w > 0.02 && n.y > 0.9 && tint.a > 0.06 && tint.a < 0.08)
+                rgb += energy * weather.w * pow(max(dot(l, reflect(-v, n)), 0.0), 24.0);
             if (hair()) rgb += hairSheen(base, n, v, l) * energy * 0.62;
         }
     }
     if (surface == 0 && tint.a < 0.01) rgb = tint.rgb;
+    if (surface == 0 && tint.a > 0.093 && tint.a < 0.096) {
+        rgb = mix(rgb * vec3(0.69, 0.77, 0.95), tint.rgb, skySun.w);
+    }
+    if (surface == 0 && tint.a > 0.085 && tint.a < 0.088) {
+        vec3 room = mix(vec3(0.94, 0.65, 0.31), vec3(0.97, 0.81, 0.57), smoothstep(0.28, 0.44, base.r));
+        float power = 0.74 + 0.15 * sin(position.y * 1.46) + 0.08 * cos(position.x * 2.4);
+        rgb = mix(rgb, room * power, 1.0 - smoothstep(-0.15, 0.13, skySun.y));
+    }
     if (surface == 0 && tint.a > 0.01 && tint.a < 0.02) {
         vec2 p = position.xz;
         float ripples = sin(p.y * 22.0 + 1.7 * time + sin(3.0 * p.x)) + sin(p.x * 5.0 - time + p.y * 8.0);
         rgb += vec3(0.16, 0.23, 0.26) * smoothstep(1.58, 2.0, ripples);
     }
     if (surface == 0 && tint.a > 0.021 && tint.a < 0.026) rgb = seaColor(-v, dist);
-    float haze = mix(1.0 - exp(-dist * 0.00057), 1.0, smoothstep(1450.0, 3140.0, dist));
+    if (dist < 11.0 && n.y > 0.65 && (surface == 0 || surface == 12)) rgb *= contactShade(dist);
+    float haze = hazeAt(dist);
     if (surface == 1 || hair() || surface == 11) rgb = softHighlights(rgb);
     if (surface == 3) rgb = eyeLight(rgb, base);
-    finalColor = vec4(mix(rgb, mist, haze), opacity);
+    finalColor = vec4(mix(rgb, horizonColor(), haze), opacity);
 }

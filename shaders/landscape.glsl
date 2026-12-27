@@ -69,35 +69,3 @@ vec3 landscape(vec3 color, float distanceToEye) {
     asphalt = mix(asphalt, vec3(0.91, 0.90, 0.81) + speckle * 0.07, 0.94 * paint);
     return mix(mix(base, dirt, shoulder * mix(0.86, 1.0, road)), asphalt, paving * road);
 }
-
-const vec3 mist = vec3(0.77, 0.853, 0.88);
-vec3 skyColor(vec3 ray) {
-    float blue = pow(clamp(ray.y, 0.0, 1.0), 0.58);
-    vec3 sky = mix(mist, vec3(0.28, 0.563, 0.795), min(blue * 1.52, 1.0));
-    float light = max(0.0, dot(ray, sun));
-    sky += vec3(0.26, 0.19, 0.095) * pow(light, 9.0);
-    if (ray.y > 0.019) {
-        vec2 p = ray.xz * (1.6 / (ray.y + 0.094));
-        p += vec2(time * 0.003, time * 0.0016);
-        float cloud = variation(p) * 0.55 + variation(p * 2.5) * 0.26 +
-                      variation(p * 5.2) * 0.13 + variation(p * 12.0) * 0.06;
-        float cover = smoothstep(0.517, 0.78, cloud) * smoothstep(0.02, 0.16, ray.y);
-        vec3 vapor = mix(vec3(0.77, 0.83, 0.87), vec3(1.0, 0.982, 0.94), smoothstep(0.38, 0.66, cloud));
-        sky = mix(sky, vapor, cover);
-        sky += vec3(1.0, 0.90, 0.71) * (0.5 * pow(light, 150.0) + smoothstep(0.9995, 0.9999, light));
-    }
-    return sky;
-}
-
-vec3 seaColor(vec3 ray, float dist) {
-    vec2 p = position.xz;
-    float soft = 1.0 - smoothstep(80.0, 420.0, dist);
-    float a = sin(p.y * 1.5 + time * 0.57 + 1.4 * sin(p.x * 0.67));
-    float b = sin(p.y * 5.8 - p.x * 2.9 + time * 1.86 + a + sin(p.x * 1.84 - time));
-    float ripple = a * 0.46 + b * 0.54;
-    float facing = pow(1.0 - abs(ray.y), 4.0);
-    vec3 water = mix(vec3(0.095, 0.47, 0.475), vec3(0.22, 0.47, 0.60), smoothstep(0.0, 100.0, dist));
-    water = mix(water, mist, 0.27 * facing);
-    float cap = smoothstep(0.80, 1.0, ripple) * (0.23 + 0.16 * sin(p.x + time));
-    return water + soft * (ripple * vec3(0.044, 0.064, 0.064) + cap);
-}

@@ -19,6 +19,8 @@ layout(location = 6) in vec3 normalD;
 uniform vec4 blend;
 uniform mat4 joints[56];
 uniform int surface;
+uniform vec3 eye;
+uniform float time;
 uniform mat4 mvp;
 uniform mat4 matModel;
 uniform mat4 lightMatrix;
@@ -30,6 +32,7 @@ out vec2 uv;
 out vec2 secondary;
 out vec3 fiber;
 out vec3 rest;
+out vec3 screen;
 
 #include "beard.glsl"
 
@@ -39,7 +42,17 @@ void main() {
     vec4 point = vec4(vertexPosition, 1.0);
     vec3 n = vertexNormal;
     fiber = vec3(0);
-    if (surface == 12) {
+    if (surface == 13) {
+        vec2 lateral = eye.xz - point.xz;
+        float distanceXZ = max(length(lateral), 0.05);
+        float seed = vertexTexCoord2.y;
+        float height = fract(vertexTexCoord2.x - time * (0.67 + 0.18 * seed)) * 11.0;
+        height += vertexTexCoord.y * (0.14 + 0.13 * seed);
+        point.y += height;
+        point.xz += vec2(-0.085, 0.024) * height;
+        vec2 right = vec2(lateral.y, -lateral.x) / distanceXZ;
+        point.xz += right * vertexTexCoord.x * (0.002 + 0.0007 * distanceXZ);
+    } else if (surface == 12) {
         mat4 instance = mat4(deltaA, deltaB, deltaC, deltaD);
         point = instance * point;
         n = mat3(instance) * n;
@@ -69,4 +82,5 @@ void main() {
     tint = vertexColor;
     shadow = (lightMatrix * vec4(position, 1.0)).xyz * 0.5 + 0.5;
     gl_Position = mvp * point;
+    screen = gl_Position.xyw;
 }

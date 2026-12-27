@@ -94,6 +94,7 @@ function Horizon:draw(renderer, camera, shadow)
     for _, p in pairs(self.patches) do
         local x, z = p.x + p.size / 2 - camera.eye.x, p.z + p.size / 2 - camera.eye.z
         local visible = camera.overview or x * dx + z * dz > -p.size * 0.74
+        if camera.reflected and not p.near then visible = false end
         if (shadow and max(abs(x), abs(z)) < 70) or (not shadow and visible) then
             renderer:draw(p.mesh, 0, 0, 0, 0, 0, 0)
         end

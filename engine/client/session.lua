@@ -23,8 +23,11 @@ function Session:receive(channel, data, onVoice)
             self.id, self.status = id, "Verbunden"
         elseif data == "rejected" then
             self:close("Spielpaket oder Version passt nicht")
+        elseif self.id and self.game.environment and data:sub(1, 4) == "env " then
+            local sample = self.game.environment.decode(data:sub(5), self.environment, clock.now())
+            if sample then self.environment = sample end
         elseif self.id and self.inbox and data:sub(1, 4) == "app " then
-            self.inbox:receive(data:sub(5))
+            self.inbox:receive(data:sub(5), self.environment)
         end
     elseif channel == Protocol.movement then
         local snap = Protocol.readSnapshot(data, self.game)

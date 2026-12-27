@@ -1,0 +1,47 @@
+local Weather = require("games.linden.environment.weather")
+local Schedule = require("games.linden.environment.config")
+
+-- Keep the same camera and weather seed between captures for a repeatable lighting check.
+return function(client, game)
+    window.limit(0)
+    local w, h = window.size()
+    local pw, ph = window.renderSize()
+    window.resize(math.floor(1280 * w / pw), math.floor(840 * h / ph))
+    local actor, weather = game.spawn(1, "Frank"), Weather.new(Schedule.weather)
+    client.session = {players = {actor}, id = 1, count = 1, inbox = game.inbox.new(), action = function() end}
+
+    local function capture(name, hour, kind, elapsed)
+        weather:set(kind, 0, 0)
+        local climate = game.environment.preview(hour, elapsed or 12, weather:read(1))
+        client.world.environment = climate
+        client.actors:update({actor}, 1)
+        client:render(1, "build/wetter-" .. name .. ".png")
+        print("PASS", name, os.date("!%H:%M", math.floor(climate.stamp)), kind)
+    end
+
+    capture("kai", 17, "sun")
+    actor.x, actor.z, actor.yaw = 2, 12, 1.45
+    client.camera.yaw, client.camera.pitch = 4.83, 0.038
+    capture("mittag", 12, "sun")
+    capture("abend", 17, "sun")
+    capture("daemmerung", 18.25, "sun")
+    capture("wolken", 17, "clouds")
+    capture("regen", 17, "rain")
+    capture("regen-nacht", 22, "rain", 14)
+    capture("nacht", 22, "sun")
+    assert(game.action(client.world, actor, {actor}, "travel:pass"))
+    capture("pass", 9, "sun")
+    capture("nebel", 9, "fog")
+    capture("sterne", 23, "sun")
+    assert(game.action(client.world, actor, {actor}, "travel:shop"))
+    capture("laden", 22, "rain")
+    actor.x, actor.z = 90, -2
+    client.camera.yaw, client.camera.pitch, client.camera.first = 3.55, 0.14, true
+    capture("innen", 16, "rain")
+    client:action("phone")
+    capture("uhr", 23.25, "clouds")
+    assert(client.hud.frame.time == "23:15")
+    client:action("tablet")
+    capture("tablet", 0.25, "fog")
+    assert(client.hud.frame.time == "00:15" and not client.hud.frame.phone)
+end

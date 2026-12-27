@@ -47,6 +47,7 @@ end
 
 return function(hud, view, time)
     local ui = Frame.new(hud.fonts, hud.device)
+    ui.time = view.stamp and os.date("!%H:%M", math.floor(view.stamp)) or os.date("%H:%M")
     hud.frame = ui
     ui:begin()
     if hud.app == "map" then

@@ -74,7 +74,7 @@ end
 function Frame:finish(dark)
     local w, h = self.w, self.h
     local ink = dark and 0xffffff or 0x142932
-    self:text(os.date("%H:%M"), self.phone and 22 or 16, 18, 15, ink, 74, nil, "bold")
+    self:text(self.time, self.phone and 22 or 16, 18, 15, ink, 74, nil, "bold")
     if self.phone then
         rect(w / 2 - 35, 7, 70, 19, 10, 0x080c10)
         circle(w / 2 + 23, 16, 4, 0x192837)

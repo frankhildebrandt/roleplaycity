@@ -6,13 +6,14 @@ Server.__index = Server
 function Server.new(game, config)
     local host = net.listen(config.host, config.port, game.capacity)
     local sim = Simulation.new(game)
+    if game.environment then sim.environment = game.environment.new() end
     if game.service then
         sim.service = game.service.new(sim, function(id, message)
             host:send(id, Protocol.events, true, "app " .. message)
         end)
     end
     return setmetatable({
-        host = host, sim = sim, pending = {}, nextTick = clock.now(),
+        host = host, sim = sim, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
     }, Server)
 end
 
@@ -25,6 +26,9 @@ function Server:receive(id, channel, data)
         if name and sim:join(id, name) then
             self.pending[id] = nil
             self.host:send(id, Protocol.events, true, "welcome " .. id)
+            if sim.environment then
+                self.host:send(id, Protocol.events, true, "env " .. sim.environment:packet())
+            end
             if sim.service then sim.service:join(sim.players[id]) end
         else
             self.host:send(id, Protocol.events, true, "rejected")
@@ -72,6 +76,11 @@ function Server:update()
         self.nextTick = self.nextTick + Simulation.dt
     end
     if snapshot then
+        if self.sim.environment and self.sim.count > 0 and now >= self.nextEnvironment then
+            local packet = "env " .. self.sim.environment:packet()
+            for id in pairs(self.sim.players) do self.host:send(id, Protocol.events, true, packet) end
+            self.nextEnvironment = now + 0.5
+        end
         for id, deadline in pairs(self.pending) do
             if self.sim.tick >= deadline then
                 self.host:disconnect(id)

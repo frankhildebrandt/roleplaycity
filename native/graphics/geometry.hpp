@@ -23,6 +23,7 @@ class Geometry {
     void tube(Vector3 from, Vector3 to, float base, float tip, int sides, uint32_t color);
     void oval(Vector3 center, Vector3 radius, int sides, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
+    void particle(float x, float y, float z, float phase, float seed);
     void grid(float x, float z, float step, int side, const std::vector<Sample>& samples, bool textured);
     void upload();
     void release();

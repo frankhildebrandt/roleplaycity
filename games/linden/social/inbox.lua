@@ -35,7 +35,7 @@ local function recent(self, contact)
 end
 
 function Inbox:post(contact, entry)
-    entry.time = os.date("%H:%M")
+    entry.time = self.stamp and os.date("!%H:%M", math.floor(self.stamp)) or os.date("%H:%M")
     local history = contact.history
     if #history == 64 then table.remove(history, 1) end
     history[#history + 1] = entry
@@ -95,7 +95,8 @@ local function ended(self, data)
     self:notify(active.contact.name, status, "thread", active.contact.number)
 end
 
-function Inbox:receive(data)
+function Inbox:receive(data, environment)
+    self.stamp = environment and environment:at(clock.now()).stamp
     local action, detail = data:match("^(%a+) ?(.*)$")
     if action == "number" then
         self.number = detail:match("^%d+$")

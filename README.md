@@ -8,6 +8,12 @@ Auf **Lindenholm** treffen sich zwei Spieler am Lindenkai. Sie können sich zuwi
 
 Ein Prototyp für macOS und Windows mit C++20 als nativer Basis, LuaJIT für die Engine und einem austauschbaren [Lua-Spielpaket](games/linden/init.lua). Die [Architektur](docs/architektur.md) beschreibt die Schnittstellen, das Netzwerk und den vorgesehenen Übergang vom Lua-HUD zu CEF.
 
+## Uhrzeit und Wetter
+
+Lindenholm startet um **17 Uhr**. Ein Tag mit Nacht dauert zunächst **120 echte Minuten**. Die Uhr auf Smartphone und Tablet, der Sonnenstand und das Wetter richten sich für alle nach dem Server. Am Kai spiegeln sich bei Regen die Laternen und Fassaden im Asphalt.
+
+In [config.lua](games/linden/environment/config.lua) wählst du den Tageszyklus, die lokale Serverzeit oder UTC mit einem festen Minutenversatz. Die [Anleitung zu Uhrzeit und Wetter](docs/wetter.md) zeigt auch, wie Lua während des Spiels die Zeit umstellt und Regen oder Nebel aufziehen lässt.
+
 ## Ein Treffen verabreden
 
 Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste. **P** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
@@ -132,6 +138,7 @@ ctest --test-dir build --output-on-failure
 ./build/roleplaycity check
 ./build/roleplaycity check3d
 ./build/roleplaycity check3d devices
+./build/roleplaycity check3d weather
 ./build/roleplaycity check3d workshop
 ./build/roleplaycity check3d benchmark
 python3 -B -m unittest discover -s scripts/objects

@@ -73,7 +73,7 @@ function Motion:place(player, dt)
     return blend
 end
 
--- Update once before both render passes. Snaps between seats do not add walking distance.
+-- Update once before rendering. Snaps between seats do not add walking distance.
 function Motion:apply(player, time, actors, world)
     local dt = self.time and time - self.time or 1
     if dt <= 0 or dt > 0.25 then dt = 1 end

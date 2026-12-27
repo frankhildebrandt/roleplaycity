@@ -8,6 +8,7 @@ from model import BRASS, CREAM, GOLD, NAVY, RED
 
 
 def awning(m):
+    m.solid("markise", (0, -.62, .45), (4.11, 1.24, .51))
     m.disc(NAVY, (0, -.031, .677), .061, 4.104, axis="x")
     m.disc(BRASS, (0, -1.226, .215), .036, 4.137, "detail", axis="x")
     for x in (-1.936, 1.936):

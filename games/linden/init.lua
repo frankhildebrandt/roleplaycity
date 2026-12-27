@@ -8,6 +8,7 @@ local Game = {
     id = "linden", title = "Lindenholm", layout = Layout,
     capacity = 16, visibility = 84, radius = 0.32, reach = 2.5,
     voice = require("games.linden.voice"),
+    environment = require("games.linden.environment"),
     service = require("games.linden.social.exchange"),
     inbox = require("games.linden.social.inbox"),
     state = require("games.linden.state"),

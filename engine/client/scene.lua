@@ -8,6 +8,7 @@ function Scene.new(world, style, fonts)
     return setmetatable({
         world = world, style = style, fonts = fonts,
         horizon = style.scenery.horizon and style.scenery.horizon.new(),
+        precipitation = style.scenery.precipitation and style.scenery.precipitation.new(),
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader("world.vs"), shader("world.fs")),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
@@ -46,6 +47,7 @@ function Scene:draw(player, actors, camera, time, shadow)
         local cell = tile.cell
         local dx, dz = cell.x - player.x, cell.z - player.z
         local visible = camera.overview or dx * math.sin(camera.yaw) - dz * math.cos(camera.yaw) > -40
+        if camera.reflected and tile.detail == 2 then visible = false end
         if (shadow and math.max(math.abs(dx), math.abs(dz)) < 70) or (not shadow and visible) then
             renderer:draw(tile.mesh, cell.x, 0, cell.z, 0, 0, 0)
             if self.door and tile.detail == 0 then
@@ -68,21 +70,50 @@ function Scene:draw(player, actors, camera, time, shadow)
     end
 end
 
+-- The mirrored camera also sees the local player's body in first person.
+local function mirrored(camera, plane)
+    local function reflect(point)
+        return {x = point.x, y = 2 * plane - point.y, z = point.z}
+    end
+    return {eye = reflect(camera.eye), target = reflect(camera.target), yaw = camera.yaw,
+            centerX = camera.centerX, reflected = true}
+end
+
+function Scene:colorPass(player, actors, camera, time, climate)
+    local renderer, style = self.renderer, self.style
+    local eye, target = camera.eye, camera.target
+    if style.scenery.lights then
+        style.scenery.lights(renderer, self.world.grid:at(player.x, player.z), player, climate)
+    end
+    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, style.fov, style.sky, style.horizon,
+                   self.world.environment and climate.seconds or time, style.farPlane, camera.centerX)
+    self:draw(player, actors, camera, time, false)
+end
+
 function Scene:render(player, actors, camera, time, guides)
     local renderer, style = self.renderer, self.style
-    local eye, target, sun = camera.eye, camera.target, style.sun
+    local climate = self.world.environment or style.preview
+    local sun = climate and climate.light or style.sun
+    if climate then
+        local solar = climate.sun
+        renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
+    end
     local x, z = math.floor(player.x * 2) / 2, math.floor(player.z * 2) / 2
     renderer:beginShadow(x, z, sun[1], sun[2], sun[3], 46, self.world:height(x, z))
     self:draw(player, actors, camera, time, true)
     renderer:endShadow()
 
-    if style.scenery.lights then
-        style.scenery.lights(renderer, self.world.grid:at(player.x, player.z), player)
+    local plane = style.scenery.reflection and style.scenery.reflection(self.world, player, climate)
+    if plane and renderer:beginReflection(plane) then
+        self:colorPass(player, actors, mirrored(camera, plane), time, climate)
+        renderer:endReflection()
+    end
+    for _, avatar in pairs(self.avatars) do
+        if avatar.contacts then avatar:contacts(renderer, camera.eye) end
     end
     window.begin()
-    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, style.fov, style.sky, style.horizon,
-                   time, style.farPlane, camera.centerX)
-    self:draw(player, actors, camera, time, false)
+    self:colorPass(player, actors, camera, time, climate)
+    if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate) end
     if style.scenery.labels then
         for _, tile in pairs(self.tiles.loaded) do
             if tile.detail <= (self.style.scenery.labelDetail and self.style.scenery.labelDetail(tile.cell) or 0) then

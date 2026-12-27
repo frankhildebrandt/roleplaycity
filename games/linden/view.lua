@@ -7,6 +7,7 @@ return function(client)
     end
     return {
         me = me, inbox = session.inbox, world = client.world, players = session.players,
+        stamp = client.world.environment and client.world.environment.stamp,
         profileError = client.editor and client.editor.failure,
         location = client.hud.device and game.location(client.world, me), yaw = client.camera.yaw,
         mode = game.voice and game.voice.modes[me.state.mode],

@@ -35,6 +35,7 @@ local function viewpoint(camera, player, avatar)
 end
 
 return {
+    preview = require("games.linden.environment").preview(17),
     snap = function(previous, current) return previous.sitting ~= current.sitting end,
     viewpoint = viewpoint,
     hud = require("games.linden.hud"),

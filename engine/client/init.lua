@@ -71,6 +71,7 @@ function Client:poll(dt)
         end
     end)
     self.world.open = session.open
+    self.world.environment = session.environment and session.environment:at(clock.now())
     self.actors:update(session.players, dt)
     if self.editor then self.editor:sync(session) end
     if session.closed then self.voice:close() end
@@ -155,6 +156,7 @@ function Client.run(game, config)
     local client = Client.new(game, config)
     client:connect()
     local last = clock.now()
+    local announced = false
     while not client.quit and not window.closing() do
         local now = clock.now()
         local dt = math.min(now - last, 0.1)
@@ -162,6 +164,12 @@ function Client.run(game, config)
         client:poll(dt)
         client:control(dt)
         client:render(now)
+        if not announced and client.session.id and window.visible() then
+            local w, h = window.size()
+            print(("RoleplayCity | %s | connected | %d x %d"):format(config.name, w, h))
+            io.flush()
+            announced = true
+        end
     end
     client:close()
 end

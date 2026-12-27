@@ -39,12 +39,12 @@ end
 
 function Home.draw(ui, view, hud)
     wallpaper(ui)
-    local now = os.date("*t")
+    local now = view.stamp and os.date("!*t", math.floor(view.stamp)) or os.date("*t")
     local date = ("%s, %d. %s"):format(days[now.wday], now.day, months[now.month])
     local x, y = ui.phone and ui.w/2 or 46, ui.h * 0.22
     local align = ui.phone and "center" or nil
     ui:text(date, x, y-44, ui.phone and 17 or 22, 0xf2eee6, ui.w-50, align, "bold")
-    ui:text(os.date("%H:%M"), x, y+5, ui.phone and 75 or 91, 0xffffff, ui.w-50, align, "bold")
+    ui:text(ui.time, x, y+5, ui.phone and 75 or 91, 0xffffff, ui.w-50, align, "bold")
     local inbox = view.inbox
     local label = view.location .. "   ·   " .. (inbox.number or "Lindenholm")
     if inbox.call then label = inbox.call.contact.name .. "   ·   Zum Anruf" end

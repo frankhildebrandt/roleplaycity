@@ -57,6 +57,7 @@ void rpc::bindWindow(sol::state& lua) {
     window.set_function("open", &openWindow);
     window.set_function("closing", &WindowShouldClose);
     window.set_function("focused", &IsWindowFocused);
+    window.set_function("visible", [] { return IsWindowReady() && !IsWindowHidden() && !IsWindowMinimized(); });
     window.set_function("fps", &GetFPS);
     window.set_function("limit", &SetTargetFPS);
     window.set_function("size", [] { return std::pair{GetScreenWidth(), GetScreenHeight()}; });

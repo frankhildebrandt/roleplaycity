@@ -4,6 +4,7 @@ local dark = 0x31414a
 
 local function window(g, x, y, z, mirror, detail, seed)
     local blue = ({0x567385, 0x497083, 0x465b68, 0x617b89})[seed % 4 + 1]
+    if (math.floor(x * 13 + y * 17) + seed) % 7 < 3 then blue = blue + 0x16000000 end
     g:box(x, y, z, 1.6, 2.18, 0.15, trim)
     g:box(x, y, z + mirror * 0.09, 1.36, 1.93, 0.07, blue)
     if detail > 1 then return end

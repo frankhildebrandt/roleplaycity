@@ -45,6 +45,7 @@ def colliders(oak):
     solid("Table", 3.25, 0.54, 2.64, 1.18, 0.89)
     solid("SouthBench", 3.25, -0.524, 2.55, 0.49, 0.54)
     solid("NorthBench", 3.25, 1.604, 2.55, 0.49, 0.54)
+    solid("Roof", 0, 0, 15.64, 11.64, 7.01, base=3.80)
     model.emit(collection("COL"), dict.fromkeys(model.batches, oak))
 
 

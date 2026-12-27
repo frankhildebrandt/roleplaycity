@@ -11,6 +11,12 @@
 namespace {
 namespace fs = std::filesystem;
 
+double unixSeconds() {
+    SDL_Time nanos;
+    if (!SDL_GetCurrentTime(&nanos)) throw std::runtime_error(SDL_GetError());
+    return static_cast<double>(nanos) / 1e9;
+}
+
 // Prefer the resources shipped beside the executable or above its build directory.
 void locateResources() {
     const auto* base = SDL_GetBasePath();
@@ -38,8 +44,8 @@ int run(int argc, char** argv) {
     for (int i = 0; i < argc; ++i) {
         arguments[i] = argv[i];
     }
-    lua.create_named_table(
-        "clock", "now", [] { return static_cast<double>(SDL_GetTicksNS()) / 1e9; }, "sleep", &SDL_Delay);
+    lua.create_named_table("clock", "now", [] { return static_cast<double>(SDL_GetTicksNS()) / 1e9; },
+                           "unix", &unixSeconds, "sleep", &SDL_Delay);
     rpc::bindProcess(lua);
     rpc::bindStorage(lua);
     rpc::bindTransport(lua);

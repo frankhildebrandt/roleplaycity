@@ -15,13 +15,21 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 2. [server.lua](../engine/server.lua) ordnet die Nachricht dem Teilnehmer zu. [simulation.lua](../engine/simulation.lua) begrenzt die Aktionsrate. [Game.action](../games/linden/init.lua) ermittelt am Server die Tür oder den freien Sitzplatz und prüft beim Schließen, ob der Durchgang frei ist.
 3. Der Server simuliert mit 60 Hz. Er sendet mit 20 Hz den Zustand im Umkreis von 84 m. [interest.lua](../engine/interest.lua) grenzt die Suche räumlich ein. Die Teilnehmerzahl gilt für den ganzen Server.
 4. [session.lua](../engine/client/session.lua) verwirft veraltete Zustände. [actors.lua](../engine/client/actors.lua) glättet die Bewegung und zählt die zurückgelegte Strecke. Sprünge zum Sitzplatz oder nach einer Positionskorrektur über zwei Meter zählen dabei nicht mit.
-5. [scene.lua](../engine/client/scene.lua) ruft pro Figur und Bild einmal das optionale `avatar:animate(actor, time, actors, world)` auf. Die Kamera und beide Zeichenphasen für Schatten und Farbe verwenden dieselbe Pose. Beim Hinsetzen kann `viewpoint(camera, player, avatar)` die Kamera an der sichtbaren Figur ausrichten. Die Spielerposition auf dem Server gilt sofort.
+5. [scene.lua](../engine/client/scene.lua) ruft pro Figur und Bild einmal das optionale `avatar:animate(actor, time, actors, world)` auf. Kamera, Schatten, Spiegelung und Farbbild verwenden dieselbe Pose. Beim Hinsetzen kann `viewpoint(camera, player, avatar)` die Kamera an der sichtbaren Figur ausrichten. Die Spielerposition auf dem Server gilt sofort.
 
 [shader.lua](../engine/client/shader.lua) fügt die Materialfunktionen für [Haut](../shaders/skin.glsl) und [Haare](../shaders/hair.glsl) in das GLSL-Programm ein. C++ übergibt den Quelltext an raylib. Das [Spielpaket](charaktere.md) wählt die Materialien, Gelenkwinkel und Gewichte für die Mimik in Lua.
 
 [ENet](../native/transport.cpp) verwendet drei UDP-Kanäle. Beitritt und Aktionen laufen zuverlässig über Kanal 0. Kanal 1 trägt Bewegung und Zustandsbilder, Kanal 2 Sprache. Beide verwenden keine erneute Übertragung veralteter Pakete. Bleiben Eingaben länger als 250 ms aus, beendet der Server die Bewegung.
 
 Die [Charakterauswahl](charaktere.md) nutzt Protokollversion 6. Das Spielpaket fasst 40 Merkmale in 20 Zeichen zusammen und prüft jeden Wert auf dem Server. Die Engine transportiert weiterhin höchstens 32 Zeichen Spielzustand pro Figur. Der Client wählt das lokale Modell, passt die Geometrie beim Wechsel an und gibt die in Lua berechnete Größe an den nativen Renderer weiter. Alte lokale Profile kann der Editor übernehmen. Ältere Clients benötigen für den Beitritt ein Update.
+
+## Gemeinsame Spielzeit und Wetter
+
+Ein Spielpaket kann `game.environment` bereitstellen. Auf Lindenholm erstellt der Server daraus [eine gemeinsame Uhr und Wetterfolge](../games/linden/environment/init.lua). Beim Beitritt und danach etwa zweimal pro Sekunde sendet er ein eigenes `env`-Ereignis über Kanal 0. Es enthält die Laufzeit des Servers, Kalenderzeit, Zeitfaktor, Bewölkung, Niederschlag, Nebel und Bodenfeuchte. Die Nachricht gilt für die gesamte Insel und liegt außerhalb der räumlich begrenzten Spielerzustände.
+
+Clients rechnen die Zeit zwischen Paketen mit ihrer monotonen Uhr weiter und blenden die Wetterwerte über eine halbe Sekunde ineinander. Die Kalenderzeit transportiert das Datum und die Uhrzeit der Spielwelt auf einer UTC-Skala. Geräte formatieren sie mit `os.date("!...")`, damit die lokale Zeitzone des Clients keinen zweiten Versatz addiert. Die Simulation, Bewegung und Sprachübertragung behalten ihren eigenen Takt.
+
+Die Lua-Szene bestimmt Sonnenrichtung, Lampen, Regenschutz und die Spiegelebene. Der native Renderer stellt dafür unter anderem ein zusätzliches Renderziel bereit. [Himmel](../shaders/sky.glsl) und [Wetter](../shaders/weather.glsl) verwenden dieselben Werte wie die übrigen Materialien. Details und Beispiele stehen in [Uhrzeit und Wetter](wetter.md).
 
 ## Insel, Objekte und Sprache
 

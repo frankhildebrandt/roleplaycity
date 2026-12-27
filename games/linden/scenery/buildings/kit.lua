@@ -65,6 +65,7 @@ end
 
 function Kit:window(x, y, z, w, h, color)
     local s = z < 0 and -1 or 1
+    if (math.floor(3 * x + 7 * y + z) + self.b.seed) % 9 < 4 then color = color + 0x16000000 end
     if self.detail > 0 then
         self:panel(x, y, z + s * 0.06, w, h, color)
         return

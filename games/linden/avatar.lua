@@ -34,6 +34,22 @@ function Avatar:draw(renderer, player, time, distance)
     prop(renderer, self.pose, motion.hold)
 end
 
+-- Transform the same heel and toe points as the gait solver, including the stride and seat pose.
+function Avatar:contacts(renderer, eye)
+    local motion, pose = self.motion, self.pose
+    if (eye.x - motion.x)^2 + (eye.z - motion.z)^2 > 12^2 then return end
+    local c, s = math.cos(motion.yaw) * motion.scale, math.sin(motion.yaw) * motion.scale
+    local function sole(bone, advance)
+        local bx, _, bz = pose:pivot(bone)
+        local x, y, z = pose:point(bone, bx, 0, bz + advance)
+        return motion.x + x*c + z*s, motion.ground + motion.offset + y * motion.scale, motion.z + z*c - x*s
+    end
+    for _, side in ipairs({"l", "r"}) do
+        local x, y, z = sole("foot_" .. side, 0.052)
+        renderer:contact(x, y, z, sole("ball_" .. side, 0))
+    end
+end
+
 function Avatar:studioShadow(renderer, player, time, target, span)
     self:animate(player, time)
     renderer:beginShadow(0, 0, 0.65, 0.78, -0.75, span, target, 2)

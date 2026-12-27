@@ -60,6 +60,10 @@ local function visible(item, camera, sx, sz, shadow)
     elseif camera.overview and distance > math.max(240, item.range) + radius then
         return
     end
+    if camera.reflected then
+        if distance > math.min(60, radius * 28) + radius then return end
+        return distance < 8 and 0 or 1
+    end
     if distance < math.max(16, radius * 3.2) then return 0 end
     return distance < math.max(56, radius * 10) and 1 or 2
 end

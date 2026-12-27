@@ -1,6 +1,7 @@
 #include "color.hpp"
 #include "geometry.hpp"
 #include "objects.hpp"
+#include "reflection.hpp"
 #include "rig.hpp"
 #include "modules.hpp"
 
@@ -49,12 +50,17 @@ class Renderer {
         }
         lightMatrix = GetShaderLocation(lit.shader, "lightMatrix");
         shadowMap = GetShaderLocation(lit.shader, "shadowMap");
+        reflection.setup(lit.shader);
         eye = GetShaderLocation(lit.shader, "eye");
         sun = GetShaderLocation(lit.shader, "sun");
+        skySun = GetShaderLocation(lit.shader, "skySun");
+        weather = GetShaderLocation(lit.shader, "weather");
         time = GetShaderLocation(lit.shader, "time");
         lampSlots = GetShaderLocation(lit.shader, "lamp[0]");
         lampColors = GetShaderLocation(lit.shader, "radiance[0]");
         lampCount = GetShaderLocation(lit.shader, "lampCount");
+        contacts = GetShaderLocation(lit.shader, "contact[0]");
+        contactCount = GetShaderLocation(lit.shader, "contactCount");
         joints = GetShaderLocation(lit.shader, "joints[0]");
         blend = GetShaderLocation(lit.shader, "blend");
         surface = GetShaderLocation(lit.shader, "surface");
@@ -94,12 +100,29 @@ class Renderer {
         shadowPass = false;
     }
 
+    bool beginReflection(float height) { return reflection.begin(height); }
+    void endReflection() { reflection.finish(); }
+
+    void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog, float wetness) {
+        const Vector4 solar{x, y, z, lampsOn};
+        const Vector4 conditions{clouds, rain, fog, wetness};
+        SetShaderValue(lit.shader, skySun, &solar, SHADER_UNIFORM_VEC4);
+        SetShaderValue(lit.shader, weather, &conditions, SHADER_UNIFORM_VEC4);
+    }
+
     void light(float x, float y, float z, float radius, uint32_t rgb, float intensity) {
         if (count >= static_cast<int>(lamps.size()) || radius <= 0) return;
         const auto color = ColorNormalize(rpc::color(rgb));
         lamps[count] = {x, y, z, 1 / (radius * radius)};
         colors[count] = {color.x * intensity, color.y * intensity, color.z * intensity};
         ++count;
+    }
+
+    void contact(float ax, float ay, float az, float bx, float by, float bz) {
+        if (segments >= static_cast<int>(points.size() / 2)) return;
+        points[2 * segments] = {ax, ay, az};
+        points[2 * segments + 1] = {bx, by, bz};
+        ++segments;
     }
 
     void begin(float x, float y, float z, float tx, float ty, float tz, float fov, uint32_t sky,
@@ -127,6 +150,12 @@ class Renderer {
             SetShaderValueV(lit.shader, lampColors, colors.data(), SHADER_UNIFORM_VEC3, count);
             count = 0;
         }
+        SetShaderValue(lit.shader, contactCount, &segments, SHADER_UNIFORM_INT);
+        if (segments) {
+            SetShaderValueV(lit.shader, contacts, points.data(), SHADER_UNIFORM_VEC3, 2 * segments);
+            segments = 0;
+        }
+        reflection.bind(lit.shader);
         bindShadow();
     }
 
@@ -186,6 +215,16 @@ class Renderer {
         drawGeometry(geometry, MatrixMultiply(local, transform));
     }
 
+    void particles(const rpc::Geometry& geometry) {
+        if (!geometry.mesh().vboId || shadowPass) return;
+        setSurface(13);
+        rlDisableBackfaceCulling();
+        rlDisableDepthMask();
+        DrawMesh(geometry.mesh(), lit, MatrixIdentity());
+        rlEnableDepthMask();
+        rlEnableBackfaceCulling();
+    }
+
     void objects(rpc::StaticModel& asset, int level, sol::stack_table values) {
         const auto count = values.size();
         if (!count || count % 5) throw std::invalid_argument("Expected x, y, z, yaw, scale per object");
@@ -239,13 +278,16 @@ class Renderer {
     }
 
     RenderTexture depth;
+    rpc::Reflection reflection;
     Material plain, lit;
-    int lightMatrix, shadowMap, eye, sun, time;
+    int lightMatrix, shadowMap, eye, sun, skySun, weather, time;
     int lampSlots, lampColors, lampCount, count = 0;
+    int contacts, contactCount, segments = 0;
     int joints, blend, surface, pass, detail, currentSurface = 0;
     Matrix transform{};
     std::array<Vector4, 8> lamps{};
     std::array<Vector3, 8> colors{};
+    std::array<Vector3, 64> points{};
     Camera3D view{};
     Vector3 direction{};
     Matrix lightSpace{};
@@ -265,6 +307,11 @@ void rpc::bindRenderer(sol::state& lua) {
     renderer.set_function("pose", &Renderer::pose);
     renderer.set_function("part", &Renderer::part);
     renderer.set_function("light", &Renderer::light);
+    renderer.set_function("contact", &Renderer::contact);
+    renderer.set_function("atmosphere", &Renderer::atmosphere);
+    renderer.set_function("beginReflection", &Renderer::beginReflection);
+    renderer.set_function("endReflection", &Renderer::endReflection);
+    renderer.set_function("particles", &Renderer::particles);
     renderer.set_function("draw", &Renderer::draw);
     renderer.set_function("attach", &Renderer::attach);
     renderer.set_function("objects", &Renderer::objects);

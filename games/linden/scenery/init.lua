@@ -8,10 +8,25 @@ local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Doors = require("games.linden.placements.polizei.tueren")
-local Scenery = {horizon = require("games.linden.scenery.horizon")}
+local Scenery = {
+    horizon = require("games.linden.scenery.horizon"),
+    precipitation = require("games.linden.scenery.rain"),
+}
 
 function Scenery.update(world)
     if world.objects and world.objects.polizeiDoors then Doors.display(world) end
+end
+
+-- Only level streets can use a single reflected camera. Hills use a rough sky reflection.
+function Scenery.reflection(world, player, climate)
+    if not climate or climate.weather[4] <= 0.14 then return end
+    local x, z = player.x, player.z
+    local y = world:height(x, z)
+    for _, step in ipairs({-12, 12}) do
+        if math.abs(world:height(x + step, z) - y) > 0.12 then return end
+        if math.abs(world:height(x, z + step) - y) > 0.12 then return end
+    end
+    return y
 end
 
 function Scenery.labelDetail(cell)
@@ -65,13 +80,35 @@ local function venueLights(renderer, cell, player)
     if nearest then nearest.lights(renderer, cell, player) end
 end
 
-function Scenery.lights(renderer, cell, player)
+local function streetLights(renderer, cell, player, climate)
+    local power = climate and climate.lamps or 0
+    if power == 0 then return end
+    local function lamp(x, z)
+        if (x - player.x)^2 + (z - player.z)^2 < 16^2 then
+            renderer:light(x, 3.94, z, 8.6, 0xffc882, 1.33 * power)
+        end
+    end
+    if cell.quay then
+        for _, side in ipairs({-1, 1}) do lamp(cell.x + side * 4.8, cell.z + 8.6) end
+        if not cell.park and player.z > cell.z + 1 then
+            for _, shop in ipairs(cell.shops) do
+                renderer:light(shop.door.x, 2.67, cell.z + 1, 6.3, 0xffc073, power * 0.96)
+            end
+        end
+    end
+    for _, item in ipairs(cell.city or {}) do
+        if item.kind == "lamp" or item.kind == "banner" then lamp(item.x, item.z) end
+    end
+end
+
+function Scenery.lights(renderer, cell, player, climate)
+    streetLights(renderer, cell, player, climate)
     if cell.venues then return venueLights(renderer, cell, player) end
     local relativeZ = player.z - cell.z
     if relativeZ > 10 or relativeZ < -14 then return end
     for _, shop in ipairs(cell.shops) do
         if math.abs(shop.door.x - player.x) < 6.4 then
-            for _, dx in ipairs({-3.75, 0, 3.75}) do
+            for _, dx in ipairs({-3.75, 3.75, 0}) do
                 for _, dz in ipairs({-2.85, -6.85}) do
                     renderer:light(shop.door.x + dx, 2.54, cell.z + dz, 4.65, 0xffc674, 0.78)
                 end

@@ -56,7 +56,7 @@ function Props.lamp(g, x, z)
     g:tube(x, 0, z, x, 0.51, z, 0.18, 0.12, 10, iron)
     g:tube(x, 0.51, z, x, 3.8, z, 0.082, 0.052, 8, iron)
     g:tube(x, 3.78, z, x, 4.02, z, 0.09, 0.3, 8, iron)
-    g:tube(x, 4.02, z, x, 4.58, z, 0.21, 0.35, 8, 0x01ffe3a2)
+    g:tube(x, 4.02, z, x, 4.58, z, 0.21, 0.35, 8, 0x18ffe3a2)
     g:tube(x, 4.58, z, x, 4.86, z, 0.43, 0.06, 8, iron)
     g:oval(x, 4.9, z, 0.075, 0.1, 0.075, 6, iron)
 end

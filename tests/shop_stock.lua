@@ -2,7 +2,8 @@
 local Objects = require("engine.world.objects")
 local stock = require("games.linden.placements.shop_stock")
 local solids = {
-    shop_laden = 9, shop_aufsteller = 1, shop_blumenkasten = 1, shop_regalfeld = 1, shop_regalblende = 1,
+    shop_laden = 9, shop_markise = 1, shop_aufsteller = 1, shop_blumenkasten = 1, shop_regalfeld = 1,
+    shop_regalblende = 1,
     shop_kuehlregal = 1, shop_kassenmodul = 1, shop_hocker = 1, shop_korbstation = 1, shop_obststand = 1,
 }
 local boards = {
