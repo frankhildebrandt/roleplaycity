@@ -1,3 +1,4 @@
+local Headwear = require("games.linden.character.accessories.headwear")
 local Mesh = require("games.linden.character.accessories.mesh")
 local sin, cos, pi = math.sin, math.cos, math.pi
 local navy, seam, lining = 0x234556, 0x436978, 0x142935
@@ -97,12 +98,17 @@ local hat = Mesh.cached(function(mesh, look, far)
     height = height - 0.04 * math.max(0, shape)
     if not tucked then width, height, depth = width-0.03, height-0.035, depth-0.02 end
     mesh:scale(width, height, depth)
-    styles[look.hat](mesh, far)
+    if (look.headwear or 1) > 1 then
+        Headwear.build(mesh, look, far)
+    else
+        styles[look.hat](mesh, far)
+    end
 end)
 
 return function(renderer, pose, look, far)
-    local key = string.char(look.body, look.hat, far and 1 or 0, look.profile or 1, look.shape or 5,
-                            look.hair == 9 and 1 or 0)
+    local cut = look.headwear or 1
+    local key = string.char(look.body, cut, cut == 1 and look.hat or (look.hatColor or 1),
+                            far and 1 or 0, look.profile or 1, look.shape or 5, look.hair == 9 and 1 or 0)
     local model = hat(look, key, far)
     local male = look.body == 1
     renderer:attach(model, pose, "head", 0, male and 1.700 or 1.588, male and -0.054 or -0.046, 0, 0, 0)
