@@ -9,6 +9,7 @@ local Profiles = require("engine.profiles")
 local Layer = require("games.linden.tattoos.layer")
 local Look = require("games.linden.character.look")
 local Journal = require("games.linden.tattoos.journal")
+local ready = require("tests.ink_ready")
 local store = Profiles.new("unused")
 local temp = os.tmpname()
 function store:path(name) return temp .. "." .. name end
@@ -19,7 +20,7 @@ end
 local clients, messages = {}, 0
 local sim = Simulation.new(Game, store)
 sim.service = Game.service.new(sim, function(id, data)
-    assert(#data+4 <= 420)
+    assert(#data+4 <= (data:sub(1,5) == "inkp " and 1152 or 420))
     clients[id]:receive(data)
     messages = messages+1
 end)
@@ -115,7 +116,7 @@ assert(not clients[2].ink[1])
 visit(peer, 1)
 peer.x = peer.x+1
 sim.service:update()
-assert(clients[2].ink[1].count == 1)
+assert(ready(clients[2], 1).count == 1)
 local idle = messages
 for i = 1, 200 do sim.service:update() end
 assert(idle == messages)
@@ -139,8 +140,13 @@ assert(writer:write(table.concat(actor.book.pages)) and writer:close())
 sim:leave(1)
 actor = join(1, "Nora")
 assert(actor.book.count == 10003 and not clients[1].ink[1])
-for i = 1, 420 do sim.service:update() end
-assert(clients[1].ink[1].count == 10003)
+local ticks = 0
+while clients[1].streams[1].loaded < 10003 and ticks < 75 do
+    sim.service:update()
+    ticks = ticks + 1
+end
+print(("10003 layers: %.1f seconds at 10 Hz"):format(ticks/10))
+assert(ticks == 70 and ready(clients[1], 1).count == 10003)
 assert(#actor.ink == #all+23 and #Game.state.encode(actor.state) == #state)
 assert(not clients[2].ink[1])
 visit(peer,2)

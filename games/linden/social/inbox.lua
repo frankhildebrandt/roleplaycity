@@ -3,6 +3,7 @@ local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
+Inbox.flush = require("games.linden.tattoos.painting").flush
 
 local notices = {
     busy = "Anschluss besetzt", far = "Kein Sichtkontakt in der Nähe", pending = "Anfrage läuft bereits",

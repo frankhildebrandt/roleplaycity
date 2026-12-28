@@ -7,6 +7,7 @@
 #include "tattoos.hpp"
 #include "ink_mesh.hpp"
 #include "ink_canvas.hpp"
+#include "ink_loader.hpp"
 #include "torso_shape.hpp"
 
 #include <raymath.h>
@@ -219,6 +220,8 @@ void Pose::upload(int location) {
 #endif
 
 void bindRig(sol::state& lua) {
+    lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
+                                "take", &InkLoader::take, "cancel", &InkLoader::cancel);
     lua.new_usertype<InkCanvas>("InkCanvas", sol::constructors<InkCanvas()>(), "append", &InkCanvas::append,
                                 "touches", &InkCanvas::touches);
     lua.new_usertype<Surface>("Surface",

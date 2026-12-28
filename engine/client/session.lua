@@ -89,6 +89,7 @@ function Session:poll(onVoice)
         end
     end
     local now = clock.now()
+    if self.inbox and self.inbox.flush then self.inbox:flush() end
     if self.id and self.tick > previous then
         if previous < 0 then self.nextMove = 0 end
         self.ackDue = self.ackDue or now + 1 / 12

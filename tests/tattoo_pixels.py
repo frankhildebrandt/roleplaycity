@@ -12,13 +12,19 @@ def read(tag, body):
         return image.convert("RGB")
 
 
+def pixels(image):
+    if hasattr(image, "get_flattened_data"):
+        return image.get_flattened_data()
+    return image.getdata()
+
+
 def changed(body, tag, x, y, before=None):
     """Test the local neighbourhood, excluding gallery tiles and screen labels."""
     result = read(tag, body)
     previous = read(before or tag + "-before", body)
     region = (x-18, y-18, x+18, y+18)
     difference = ImageChops.difference(result.crop(region), previous.crop(region))
-    count = sum(max(p) > 25 for p in difference.getdata())
+    count = sum(max(p) > 25 for p in pixels(difference))
     print(body, tag, count, "changed pixels around", x, y)
     assert count > 110, (body, tag, count)
 
@@ -35,6 +41,6 @@ for rig in (1, 2):
     region = (445, 360, 525, 440)
     colour = read("lower", rig).crop(region)
     grey = read("grey", rig).crop(region)
-    assert sum(r > g+35 for r, g, b in colour.getdata()) > 1200
-    assert sum(r > g+35 for r, g, b in grey.getdata()) < 50
+    assert sum(r > g+35 for r, g, b in pixels(colour)) > 1200
+    assert sum(r > g+35 for r, g, b in pixels(grey)) < 50
 print("PASS projected points, colour and greyscale on both studio rigs")

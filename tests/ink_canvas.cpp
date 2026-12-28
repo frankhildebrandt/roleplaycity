@@ -1,5 +1,6 @@
 // Offline compositor checks against both shipped studio meshes.
 #include "graphics/ink_canvas.hpp"
+#include "graphics/ink_loader.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -52,6 +53,26 @@ void placement(const std::string& iris) {
     check(stacked.append(iris + mono) && equal(render(stacked), preview), "batch composition differs");
 }
 
+// A later occupant must never inherit pixels or pending work from a former occupant.
+void background(const std::string& page, const Pixels& expected) {
+    rpc::InkLoader loader;
+    for (int i = 0; i < 80; ++i) loader.append(19, page);
+    loader.cancel(19);
+    check(!loader.take(19), "cancelled painter delivered a result");
+    for (int i = 0; i < 8; ++i) loader.append(19, page);
+    loader.append(2, "m91-0l1AS2eG38");
+    const auto deadline = Clock::now() + std::chrono::seconds(10);
+    auto take = [&](int id) {
+        while (Clock::now() < deadline) {
+            if (auto result = loader.take(id)) return result;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        throw std::runtime_error("background painter timed out");
+    };
+    check(equal(render(*take(19)), expected), "paint worker changed pixels");
+    check(take(2)->touches(2) && !loader.take(2), "result mixed across slots");
+}
+
 // Replay the same 128 saved layers for each of eight edits, then reuse the painted prefix.
 void benchmark() {
     std::string page;
@@ -64,9 +85,10 @@ void benchmark() {
         for (int i = 0; i < 8; ++i)
             check(canvas.append(page), "load page");
     };
+    InkCanvas fixed;
+    load(fixed);
+    background(page, render(fixed));
     auto trial = [&](bool cache) {
-        InkCanvas fixed;
-        if (cache) load(fixed);
         const auto start = Clock::now();
         Pixels result;
         for (int i = 0; i < 8; ++i) {

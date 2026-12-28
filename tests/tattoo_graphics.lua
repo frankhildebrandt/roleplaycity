@@ -44,7 +44,7 @@ return function(client, game)
             design.motif, design.dye = (i-1)%32+1, 1+(i%8)
             designs[i] = design
         end
-        session.inbox:receive("inks 1 " .. body .. " 0 00000001 " .. Ink.encode(designs))
+        session.inbox:receive("inkp 1 " .. body .. " 0 0 00000001 " .. Ink.encode(designs) .. " ")
         client:action("editor")
         assert(editor.active and editor.studio)
         local studio = editor.studio
@@ -160,8 +160,7 @@ return function(client, game)
         editor:sync(session)
         assert(editor.pending and sent == "app ink " .. body .. " 0 " .. body .. " " .. expected)
         local sum = ("%08x"):format(Layer.check(Layer.initial, expected))
-        session.inbox:receive("inks 1 " .. body .. " 1 " .. sum .. " " .. Ink.encode(designs))
-        session.inbox:receive("inkp 1 " .. body .. " 0 " .. sum .. " " .. expected)
+        session.inbox:receive("inkp 1 " .. body .. " 0 1 " .. sum .. "  " .. expected)
         session.inbox:receive("studio " .. body .. " saved")
         editor:sync(session)
         assert(not editor.active and me.state.look == code)

@@ -97,11 +97,13 @@ add_executable(roleplaycity
     native/graphics/ink_mesh.cpp
     native/graphics/ink_pick.cpp
     native/graphics/ink_canvas.cpp
+    native/graphics/ink_loader.cpp
     native/graphics/skin_mesh.cpp
 )
 include(cmake/renderer.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")
-target_link_libraries(roleplaycity PRIVATE rpc-runtime raylib SDL3::SDL3)
+find_package(Threads REQUIRED)
+target_link_libraries(roleplaycity PRIVATE rpc-runtime raylib SDL3::SDL3 Threads::Threads)
 if(APPLE)
     target_sources(roleplaycity PRIVATE native/audio/permission.mm)
     target_link_libraries(roleplaycity PRIVATE "-framework AVFoundation" "-framework Foundation")

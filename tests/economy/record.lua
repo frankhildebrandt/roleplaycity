@@ -75,3 +75,21 @@ for _, bad in ipairs({{water = 4}, {water = 0}, {haze = 9}, {apple = -1}, {water
     e.pocket = bad
     assert(not Game.profile.encode(player))
 end
+
+-- An append grows the separate journal without eating into the profile or its economy record.
+local profiles = {store = {}, save = function() return true end}
+local journal = require("games.linden.tattoos.journal")
+local layer = require("games.linden.tattoos.layer").encode({
+    body = look.body, motif = 64, dye = 9, face = 70, u = 300, v = 300, size = 100, angle = 20,
+})
+assert(Game.profile.attach(back, profiles.store))
+for _ = 1, 1000 do assert(journal.commit(profiles, back, layer)) end
+local complete = assert(Game.profile.encode(back))
+assert(#complete == #full + 23 and #complete <= 2048)
+local again = assert(restore(complete))
+assert(Game.profile.attach(again, profiles.store))
+assert(again.book.base == player.ink and again.book.count == 1000)
+assert(Record.encode(again.economy) == sample)
+assert(journal.commit(profiles, again, nil))
+assert(Record.encode(again.economy) == sample and not again.ink)
+print(("Full profile including 1,000 additional tattoos: %d / 2048 bytes"):format(#complete))
