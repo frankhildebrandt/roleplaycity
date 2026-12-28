@@ -2,7 +2,7 @@ name: Build and publish Lindenholm
 
 on:
   push:
-    branches: [main]
+    branches: [main, checks/lindenholm]
   pull_request:
     branches: [main]
 

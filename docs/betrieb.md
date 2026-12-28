@@ -6,7 +6,7 @@
 
 Ändere beispielsweise eine Platzierung in `games/linden/` und lege ein zugehöriges Modell unter `assets/` ab. Probiere den Stand zuerst in der [Bauansicht](bauen.md) aus. Nimm die fertigen Laufzeitdateien in Git auf. Arbeitsdateien aus Blender, lokale Entwürfe und unversionierte Änderungen bleiben auf deinem Rechner.
 
-Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderungen auf `main`. Nur ein erfolgreicher Push auf `main` veröffentlicht. **Ein Versionswechsel beendet die laufenden Sitzungen.** Der jetzige Server hält die Welt im Arbeitsspeicher. Eine laufende Szene sollte deshalb vor dem Push abgeschlossen sein.
+Der [Workflow](../.github/workflows/build.yml) prüft Pull Requests und Änderungen auf `main` sowie `checks/lindenholm`. Auf `checks/lindenholm` lassen sich alle drei Plattformen mit demselben Commit vorab testen. Der Veröffentlichungsschritt läuft ausschließlich nach bestandenen Tests auf `main`. **Ein Versionswechsel beendet die laufenden Sitzungen.** Der jetzige Server hält die Welt im Arbeitsspeicher. Eine laufende Szene sollte deshalb vor dem Push abgeschlossen sein.
 
 | Ergebnis | Ziel |
 | --- | --- |
