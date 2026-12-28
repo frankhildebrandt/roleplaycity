@@ -90,7 +90,11 @@ function Hud:present(view, time)
     if self.device then return display(self, view, time) end
     self:peek()
     require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
-    require("games.linden.tattoos.prompt")(view, self.fonts)
+    if view.me and view.me.state and view.me.state.car then
+        require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
+    else
+        require("games.linden.tattoos.prompt")(view, self.fonts)
+    end
     if view.active and view.automatic then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30
