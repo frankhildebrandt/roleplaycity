@@ -70,7 +70,10 @@ return function(examples)
         local chest = diff(front, alternate, i, 0.23, 0.75, 0.14)
         assert(chest > 500, ("Covered inner shirt in tile %d"):format(i))
         if i % 4 == 0 then
-            local strap = diff(front, bikini, i, 0.23, 0.45, 0.155)
+            -- The strap can show only on the open side of the one-shoulder crop.
+            local strap = diff(front, bikini, i, 0.23, 0.45, 0.075, 0.08)
+            local covered = diff(front, bikini, i, 0.23, 0.45, 0.075, -0.08)
+            assert(covered == 0, ("Bikini through crop in tile %d (%d pixels)"):format(i, covered))
             -- Keep the probe above the gap between the legs, which starts at 0.855 on the broad rig.
             local briefs = diff(front, bikini, i, 0.77, 0.85, 0.08)
             local hardware = diff(front, bikini, i, 0.41, 0.56, 0.045)

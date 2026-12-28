@@ -18,10 +18,9 @@ inline float fade(float a, float b, float v) { return std::clamp((v - a) / (b - 
 inline void lapels(Offset& p, float down, float blend) {
     const float panel = fade(.025f, .058f, p.x) * blend;
     const float chest = fade(.25f, .17f, down);
-    const float neck = fade(.105f, -.012f, down);
-    const float depth = .157f + .022f * chest - .065f * neck - 2.4f * p.x * p.x;
+    const float neck = fade(.085f, -.024f, down);
+    const float depth = .157f + .030f * chest - .065f * neck - 2.4f * p.x * p.x;
     p.z += panel * std::max(0.f, -p.z - depth);
-    p.y -= .014f * panel * fade(.035f, -.035f, down) * fade(.060f, -.010f, p.z);
 }
 
 // Fit excess cloth to the rib, waist and hip sections of each adult block, in metres.
