@@ -20,6 +20,17 @@ function Sessions:save(player)
     return false, data
 end
 
+-- Neither cache entry can advance without the other, even when both players disconnect immediately.
+function Sessions:savePair(a, b)
+    if a.name == b.name or not self.saved[a.name] or not self.saved[b.name] or not self.store.writePair then
+        return false
+    end
+    local first, second = self.codec.encode(a), self.codec.encode(b)
+    if not first or not second or not self.store:writePair(a.name, first, b.name, second) then return false end
+    self.saved[a.name], self.saved[b.name] = first, second
+    return true
+end
+
 -- Reserve one session per exact pseudonym, including on an explicitly enabled local server.
 function Sessions:join(sim, player)
     local name = player.name
@@ -54,6 +65,7 @@ end
 
 -- Spread checkpoints across network slots, including when a whole crowd joined at once.
 function Sessions:step(sim)
+    if self.store.recover and sim.tick % 60 == 0 then self.store:recover() end
     if sim.tick % self.interval == 0 then
         local slot = (sim.tick / self.interval - 1) % sim.game.capacity + 1
         local player = sim.players[slot]
@@ -69,7 +81,7 @@ function Sessions:step(sim)
 end
 
 function Sessions:flush(players)
-    local ok = true
+    local ok = not self.store.recover or self.store:recover()
     for _, player in pairs(players) do
         if not self:save(player) then ok = false end
     end
