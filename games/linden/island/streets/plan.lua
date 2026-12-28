@@ -1,7 +1,7 @@
 local Atlas = require("games.linden.island.atlas")
 local Refuges = require("games.linden.island.streets.refuges")
 local bays = require("games.linden.vehicles.parking")
-local Plan = {roads = {}, byRoad = {}}
+local Plan = {roads = {}, byRoad = {}, bends = {}}
 local targets = Atlas.targets
 
 -- Stations follow increasing world X or Z, independent of the direction of travel.
@@ -14,7 +14,7 @@ local town = {
     [128] = {cross = {68}},
 }
 local streets = {
-    ["Stadtring West"] = {from = -220, to = 222, marked = true, cross = {96}, cover = {-153, -1.55}},
+    ["Stadtring West"] = {from = -220, to = 222, marked = true, cross = {100}, cover = {-153, -1.55}},
     ["Am Fährkai"] = {from = 3352, to = 3581, marked = true, cross = {3410, targets.posten.z},
                        drives = {{1, bays[10].z, 2.5}}, cover = {3508, -1.35}},
     ["Kaiweg"] = {cross = {targets.fundstueck.x, targets.mohn.x}, drives = {{1, 389, 3}, {1, 458, 3}}},
@@ -53,7 +53,9 @@ for _, road in ipairs(Atlas.roads) do
     local first = road.points[1]
     local spec = streets[road.name]
     if road.name == "Altstadt" then spec = town[first.z] end
-    if spec or road.kind == "street" then
+    if road.bend then
+        Plan.bends[#Plan.bends + 1] = road
+    elseif spec or road.kind == "street" then
         spec = spec or {}
         local horizontal, axis, a, b = alignment(road, spec)
         local r = {

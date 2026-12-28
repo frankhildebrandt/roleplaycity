@@ -28,7 +28,9 @@ local function pavement(values, i, x, z)
         offset = (x - segment.x) * segment.tz - (z - segment.z) * segment.tx
         station = segment.start + t
         style = styles[segment.road.kind]
-        if Streets.contains(segment.road, x, z) then
+        if segment.road.bend then
+            station = 0
+        elseif Streets.contains(segment.road, x, z) then
             -- Tuck the landscape shader's straight shoulder stripe below the rounded pavement.
             edge, station, style = edge - 1.15, 0, -1
         end

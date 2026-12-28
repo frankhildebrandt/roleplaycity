@@ -49,10 +49,15 @@ for _, r in ipairs(Plan.roads) do
     end
 end
 
+-- Leave a level bed for the cast-iron tree grilles, including their outer rim.
+function Surface.apron(width)
+    return math.min(0.46, width * 0.45)
+end
+
 -- Keep the doorstep side flush with the existing forecourt. The road side has a chamfer.
 function Surface.top(h, depth, width)
     if depth < 0.032 then return h * (0.82 + depth * 0.18 / 0.032) end
-    local back = math.min(0.7, width * 0.45)
+    local back = Surface.apron(width)
     if depth > width - back then return 0.009 + (h - 0.009) * ((width - depth) / back) end
     return h
 end
@@ -84,7 +89,7 @@ local function height(p, x, z)
         local a, b = p.h, p.endH
         if r.horizontal == (p.side < 0) then a, b, f = b, a, 1 - f end
         local h = a + (b - a) * f
-        local back = math.min(0.7, p.width * 0.45)
+        local back = Surface.apron(p.width)
         -- The rear ramp is two triangles meeting along the mesh diagonal.
         if depth > p.width - back then
             local u = 1 - (p.width - depth) / back

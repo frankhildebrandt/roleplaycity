@@ -112,7 +112,7 @@ end
 
 local terrace, paved = require("games.linden.island.terraces")(natural, fade)
 
-local function land(x, z)
+local function foundation(x, z)
     local y, distance = natural(x, z)
     if distance < 0 or (abs(x) <= 280 and abs(z) < 230) or yard(x, z) then return y, distance end
     local gap, segment, t = Lanes.nearest(x, z, true)
@@ -120,7 +120,24 @@ local function land(x, z)
         local level = segment.road.grade(segment.start + t)
         y = level + (y - level) * fade((gap - 1.75) / 10.25)
     end
-    return terrace(x, z, y, gap), distance
+    return terrace(x, z, y, gap), distance, gap
+end
+
+-- Set secondary grades after the main roads, shop entrances and farmyards are fixed.
+for _, road in ipairs(Atlas.roads) do
+    if road.bend then road.profile = grade(road, foundation) end
+end
+
+local function land(x, z)
+    local y, distance, gap = foundation(x, z)
+    if gap and gap > 2 then
+        local edge, segment, t = Lanes.bend(x, z)
+        if edge < 3.5 then
+            local level = segment.road.profile(segment.start + t)
+            y = y + (level - y) * fade((3.5 - edge) / 3) * fade((gap - 2) / 5)
+        end
+    end
+    return y, distance
 end
 
 -- Follow the graded surface right up to the road instead of floating paving over a slope.

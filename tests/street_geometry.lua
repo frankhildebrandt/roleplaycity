@@ -1,4 +1,5 @@
 local Surface = require("games.linden.island.streets.surface")
+local Sections = require("games.linden.island.streets.sections")
 local Atlas = require("games.linden.island.atlas")
 local Mesh = require("games.linden.scenery.streets.mesh")
 local Paving = require("games.linden.scenery.streets.paving")
@@ -40,7 +41,7 @@ end
 
 -- Sample both sides of each tangent, including the two ends of a convex bend.
 local function join(p)
-    for _, depth in ipairs({0.06, 0.48, 1.35, 1.99}) do
+    for _, depth in ipairs({0.06, 0.48, 1.35, Sections.width - 0.02}) do
         local r = p.radius + p.side * depth
         local x, z = p.x + r * p.sx, p.z + r * p.sz
         assert(math.abs(Surface.lift(x, p.z - 0.001) - Surface.lift(x, p.z + 0.001)) < 0.001)

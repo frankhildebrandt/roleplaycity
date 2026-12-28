@@ -27,7 +27,7 @@ local function row(m, x, z, nx, nz, h, width)
     local function point(d, lift)
         return m:point(x + d*nx, z + d*nz, lift)
     end
-    local back = width - math.min(0.7, width * 0.45)
+    local back = width - Surface.apron(width)
     return {
         point(-Surface.gutter, Surface.channel), point(0, Surface.channel), point(0, Surface.top(h, 0, width)),
         point(0.032, h), point(0.20, h), point(math.min(0.34, back - 0.02), h), point(back, h), point(width, 0.009),

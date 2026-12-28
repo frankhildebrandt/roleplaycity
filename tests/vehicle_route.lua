@@ -14,6 +14,7 @@ Game.updateDoors(world, {}, 0, Game.radius)
 
 -- Check the centreline of every paved road. Keep one-metre targets along the main route.
 local path, samples = {}, 0
+local probe = {spec = Chassis}
 for _, road in ipairs(Atlas.roads) do
     if road.kind ~= "trail" then
         for i = 2, #road.points do
@@ -23,7 +24,7 @@ for _, road in ipairs(Atlas.roads) do
             for d = 0, length, road.kind == "main" and 1 or 4 do
                 local x, z = a.x + dx*d/length, a.z + dz*d/length
                 if d % 4 == 0 then
-                    assert(not Collision.blocked(fleet, nil, x, world:height(x, z), z, yaw), road.name)
+                    assert(not Collision.blocked(fleet, probe, x, world:height(x, z), z, yaw), road.name)
                     samples = samples + 1
                 end
                 if road.kind == "main" then path[#path+1] = {x = x, z = z} end

@@ -3,12 +3,13 @@ local roads, journey = {}, {meters = 0, minutes = 0}
 local widths = {main = 8.6, street = 7, ["local"] = 6.4, trail = 3.8}
 
 -- Split at junctions, even on continuous roads. Average speeds include slower town traffic.
-local function add(kind, name, coords, speed)
-    local points = Paths.curve(coords, false, kind == "street" and 0 or 3)
+local function add(kind, name, coords, speed, width)
+    local straight = kind == "street" and not width
+    local points = Paths.curve(coords, false, straight and 0 or 3)
     local meters = Paths.length(points)
     roads[#roads + 1] = {
         kind = kind, name = name, points = points,
-        width = widths[kind], meters = meters, speed = speed,
+        width = width or widths[kind], bend = width ~= nil, meters = meters, speed = speed,
     }
     if speed then
         journey.meters = journey.meters + meters
@@ -60,18 +61,21 @@ link("Südspange", {-108,280, -530,630, -710,1070, -1300,1310, -1300,1600, -1300
 add("trail", "Gipfelpfad", {-920,-4030, -1250,-3850, -1550,-3900, -1750,-3730,
                              -1990,-3570, -2060,-3410})
 add("trail", "Seeweg", {440,-2850, 830,-2580, 1000,-2370, 1300,-2390})
-for _, z in ipairs({-186, -110, -42, 12, 61, 128, 208}) do
+for _, z in ipairs({-186, -110, -42, 12, 61, 128}) do
     add("street", "Altstadt", {-192,z, 208,z})
 end
 for _, x in ipairs({-192, -49, 32, 108, 208}) do
     if x == -49 or x == 32 then
         add("street", "Marktgasse", {x,-186, x,-42})
-        add("street", "Gartenweg", {x,61, x,208})
+        add("street", "Gartenweg", {x,61, x,x == 32 and 128 or 208})
     else
-        add("street", "Stadtring", {x,-186, x,208})
+        add("street", "Stadtring", {x,x == -192 and -110 or -186, x,208})
     end
 end
 add("street", "Kaiweg", {300,3470, 555,3470})
 add("street", "Werft", {360,3370, 360,3560})
 add("street", "Hafenbecken", {490,3370, 490,3560})
+for _, lane in ipairs(require("games.linden.island.streets.bends")) do
+    add("street", lane[1], lane[3], nil, lane[2])
+end
 return {all = roads, journey = journey}

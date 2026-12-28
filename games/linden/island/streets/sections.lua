@@ -1,12 +1,33 @@
 local Plan = require("games.linden.island.streets.plan")
 local Refuges = require("games.linden.island.streets.refuges")
 local abs, min, max = math.abs, math.min, math.max
-local Sections = {width = 2.38, full = 0.115, low = 0.015}
+local Sections = {width = 1.92, full = 0.115, low = 0.015}
 local width = Sections.width
+
+-- Intersect the sampled lane with the middle of the footway, allowing for oblique turns.
+local function sideStreets(r, side, gaps)
+    local cross, along = "x", "z"
+    if r.horizontal then cross, along = "z", "x" end
+    local mid = r.axis + side * (r.radius + width/2)
+    for _, lane in ipairs(Plan.bends) do
+        for i = 2, #lane.points do
+            local a, b = lane.points[i-1], lane.points[i]
+            if (a[cross] < mid) ~= (b[cross] < mid) then
+                local slope = (b[along] - a[along]) / (b[cross] - a[cross])
+                local t = a[along] + (mid - a[cross]) * slope
+                local radius = (lane.width/2 + 0.55) * math.sqrt(1 + slope*slope) + abs(slope)*width/2
+                if t + radius > r.a and t - radius < r.b then
+                    gaps[#gaps + 1] = {max(r.a, t - radius), min(r.b, t + radius)}
+                end
+            end
+        end
+    end
+end
 
 -- End a kerb at each street mouth. The opposite side of a T remains continuous.
 local function mouths(r, side)
     local gaps = {}
+    sideStreets(r, side, gaps)
     for _, q in ipairs(Plan.roads) do
         if q.horizontal ~= r.horizontal and q.axis >= r.a and q.axis <= r.b
             and r.axis >= q.a and r.axis <= q.b
@@ -113,7 +134,15 @@ local function block(r, side, a, b, emit)
     straight(r, side, pinch.b, b, emit, pinch)
 end
 
--- Emit each quarter-turn once, including the four convex outer corners of the town.
+-- A bend continuing either street replaces the outer quarter-turn at its endpoint.
+local function continues(x, z)
+    for _, lane in ipairs(Plan.bends) do
+        local first, last = lane.points[1], lane.points[#lane.points]
+        if (first.x == x and first.z == z) or (last.x == x and last.z == z) then return true end
+    end
+end
+
+-- Emit each quarter-turn once.
 local function corners(r, emit)
     for _, q in ipairs(Plan.roads) do
         if not q.horizontal and q.axis >= r.a and q.axis <= r.b and r.axis >= q.a and r.axis <= q.b then
@@ -124,7 +153,7 @@ local function corners(r, emit)
                     if x and z then
                         emit({kind = "corner", x = q.axis + sx * (q.radius + width),
                               z = r.axis + sz * (r.radius + width), sx = -sx, sz = -sz, radius = width, side = -1})
-                    elseif not x and not z and r.radius == q.radius then
+                    elseif not x and not z and r.radius == q.radius and not continues(q.axis, r.axis) then
                         emit({kind = "corner", x = q.axis, z = r.axis, sx = sx, sz = sz, radius = r.radius, side = 1})
                     end
                 end
