@@ -36,16 +36,16 @@ def short_hem(model, cut, row, hip):
     shift = 0.80 * back * ((0.50 - 0.22 * x) * (left + right) - right)
     left -= shift
     right += shift
-    z += 0.045 * back
-    y += 0.070 * back
+    z += 0.009 * back
+    y -= 0.006 * back
     if cut.style == "sailor":
-        y += 0.045 * front
+        y += 0.008 * front
     clear_hands(row[:, :3], hip, model.gender, 0.018)
     support = 0.035 * front
     if cut.hem < 0.66:
         knee = fade(hip - 0.12, hip - 0.26, y) * fade(0.225, 0.17, abs(x)) * fade(-0.02, -0.16, z)
         support += 0.045 * knee
-        y += 0.021 * front + 0.024 * (level - back)
+        y += 0.006 * front
     carry = support / np.maximum(1 - waist, 1e-8)
     weights *= (1 - carry)[:, None]
     waist += carry
@@ -55,7 +55,7 @@ def walking_hem(model, cut, row, hip, knee):
     """Round the knee line over the leading leg and keep the side seams close to vertical."""
     x, y, z = row[:, :3].T
     midi = cut.hem < 0.48
-    reach = 0.118 if model.gender == "male" else 0.083
+    reach = 0.036 if model.gender == "male" else 0.027
     level = fade(hip - 0.15, knee + 0.055, y)
     front = fade(0.085, -0.115, z)
     z += (0.082 if midi else 0.020) * fade(0.03, 0.14, z) * fade(hip - 0.035, knee + 0.04, y)

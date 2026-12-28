@@ -41,8 +41,11 @@ def details(library, number, part):
     normals = library.read(attrs["NORMAL"]).reshape(-1, 3)
     assert np.allclose(np.linalg.norm(normals, axis=1), 1)
     role, across = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
-    assert 0 in role and set(role) <= set(range(5))
+    assert 0 in role and 7 in role and set(role) <= {0, 1, 2, 3, 4, 7}
     assert (np.ptp(role[part.faces], axis=1) == 0).all()
+    assert np.all(part.uv[:, 0] < -0.75) and np.all(part.uv[:, 1] > 0.4)
+    turn = part.points[part.faces[role[part.faces[:, 0]] == 7]]
+    assert np.ptp(turn[:, :, 0], axis=1).max() < 0.11, "Hem spans the legs"
     assert set(across) <= {0, 1} and not across[role != 3].any()
     assert (3 in role) == (number in LACE)
     if number in LACE:
@@ -132,20 +135,30 @@ def check(body):
     hip = -base.bind[base.joints.index("thigh_r"), 13]
     width, shoulder, _ = -base.bind[base.joints.index("upperarm_r"), 12:15]
     skin, roles = [], set()
-    assert len(library.meshes) == 3 * len(CUTS)
+    assert len(library.meshes) == 2 * len(CUTS) + 2
+    shorts, legs = Part(library, "danceShorts"), Part(library, "dressLegs")
+    inner = border(shorts, legs)
+    waist = np.array([a for a, _ in inner - expected])
+    assert len(waist) >= 48 and np.allclose(waist[:, 1], 0.106 - base.bind[base.joints.index("pelvis"), 13])
+    assert shorts.texture == "fabrics.png" and shorts.points[:, 1].min() >= hip - 0.181
+    assert all(joined(legs, foot) == 42 for foot in feet)
+    for lower in ("feet", "ankles"):
+        seam(library, "dressLegs", layers, lower)
+    legs.check_atlas()
+    legs.check_shapes()
+    shorts.check_shapes()
     for number in CUTS:
-        dress, trim, legs = [Part(library, name + str(number)) for name in ("dress", "dressTrim", "dressLegs")]
-        assert border(dress, trim, legs) == expected, (body, number)
-        vertices, faces, openings = envelope((dress, trim, legs))
-        assert len(openings) == len(expected)
-        poses(library, vertices, faces)
-        assert joined(trim, head) == 85 and all(joined(legs, foot) == 42 for foot in feet)
-        for lower in ("feet", "ankles"):
-            seam(library, f"dressLegs{number}", layers, lower)
+        dress, trim = [Part(library, name + str(number)) for name in ("dress", "dressTrim")]
+        outer = border(dress, trim)
+        assert expected <= outer | inner and not outer & inner
+        rim = np.array([a for a, _ in outer - expected])
+        assert len(rim) >= 48 and rim[:, 1].max() < hip
+        assert np.ptp(rim[:, 0]) > 0.35 and np.ptp(rim[:, 2]) > 0.22
+        vertices, faces, openings = envelope((dress, trim))
+        assert len(openings) == len(outer)
+        poses(library, np.vstack((vertices, shorts.keys)), np.vstack((faces, shorts.faces + len(vertices))))
+        assert joined(trim, head) == 85
         assert trim.texture == legs.texture == f"layers-{body}11.jpg"
-        assert corners(legs) <= painted
-        assert legs.points[:, 1].max() < 0.78 * hip
-        skin.append(legs)
         if number >= 21:
             neckline(width, shoulder, number, dress, trim, painted)
         else:
@@ -154,12 +167,12 @@ def check(body):
             assert not ((abs(x) < 0.80 * width) & (z < -0.054) & (y < shoulder - 0.076)).any()
             skin.append(trim)
         roles |= details(library, number, dress)
-        for part in (dress, trim, legs):
+        for part in (dress, trim):
             assert np.isfinite(part.keys).all() and (part.keys[:, 7:11] >= 0).all()
             part.check_shapes()
         if number == 7:
             tennis(dress, legs, hip)
-    assert roles == set(range(5))
+    assert roles == {0, 1, 2, 3, 4, 7}
     original_corners(skin)
     print(f"PASS {body} | {len(CUTS)} opaque dresses, 63 shapes, standing and seated, skin UVs, weights and seams")
 

@@ -38,6 +38,8 @@ out vec2 secondary;
 out vec3 fiber;
 out vec3 rest;
 
+#include "drape.glsl"
+
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
     vec4 point = vec4(vertexPosition, 1.0);
@@ -58,8 +60,10 @@ void main() {
         ivec4 bone = ivec4(vertexBoneIndices);
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
                   + joints[bone.z] * vertexBoneWeights.z + joints[bone.w] * vertexBoneWeights.w;
+        vec4 original = point;
         point = pose * point;
         n = mat3(pose) * n;
+        if (surface == 15 && vertexTexCoord.x < -0.75) drape(original, point, n);
         if (surface == 2 || surface == 8) {
             fiber = mat3(matModel) * mat3(pose) * (vertexColor.xyz * 2.0 - 1.0);
             tint.a = min(1.0, length(vertexColor.xyz * 2.0 - 1.0));

@@ -24,7 +24,7 @@ lassen sich in der Galerie auch mit anderen Schnitten kombinieren.
 | 8 | Sportbikini | Breites Unterbrustband, Winkelstreifen und enges Hosenbein |
 | 9 | Retro-Bikini | Schleife am Oberteil, hoher Bund und abgesetzte Beinabschlüsse |
 | 10 | Tankini | Langes Top mit Wellenstickerei und getrenntem Slip |
-| 11 | Badekleid | V-Ausschnitt, Taillenschleife und gefütterter Faltenrock mit doppeltem Saum |
+| 11 | Badekleid | V-Ausschnitt, Taillenschleife und offener Faltenrock mit eigener Badehose |
 | 12 | Badehose mit Top | Kurzes ärmelloses Top und klassische Badehose mit Seitenbahnen |
 | 13 | Badeboxer mit Top | Kurzarmtop mit Reißverschluss und eckige Beinabschlüsse |
 | 14 | Boardshorts mit Top | Weites Bein, Zugband, Gesäßtasche und ärmelloses Schwimmtop |
@@ -82,9 +82,10 @@ lädt [Swimwear.fit](../games/linden/character/swimwear.lua) die ursprünglichen
   Füße oder Schuhe und übergibt bei aktiven Strümpfen die Hautteile der Beine
   und Füße an `Stockings.fit`.
 - Die Grenzen an Hals, Handgelenken und Knöcheln entsprechen der Grundfigur.
-  Die ursprünglichen Hautflächen behalten ihre Tattoo-Koordinaten. Neu
-  zugeschnittene Flächen des Hilfsnetzes nutzen tätowierungsfreie Farbmuster
-  der Hauttextur. Motive können dort an der ursprünglichen UV-Grenze enden.
+  Neue Hautflächen übernehmen die Koordinaten der benachbarten Haut.
+  So bleiben Motive beim Wechsel zwischen Badeanzug und Bikini an ihrem Platz.
+- Das Badekleid nutzt den [beweglichen Saum](kleider.md) der Kleider.
+  Die einfarbige Badehose folgt den Beinen unabhängig vom Faltenrock.
 
 ## Erzeugen und prüfen
 

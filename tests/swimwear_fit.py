@@ -28,8 +28,12 @@ def read(rig, body, prefix, cut):
         assert not role.any() and not across.any() and not rig.read(attrs["_DETAIL"]).any()
         part.check_atlas()
     else:
-        assert part.texture == "fabrics.png" and np.ptp(part.uv, axis=0).min() > 0.02
-        assert 0 in role and set(role) <= set(range(5))
+        assert part.texture == "fabrics.png" and 0 in role
+        if cut == 11:
+            assert set(role) <= {0, 1, 2, 3, 4, 6, 7}
+            assert np.array_equal(part.uv[:, 0] < -0.75, role != 6)
+        else:
+            assert np.ptp(part.uv, axis=0).min() > 0.02 and set(role) <= set(range(5))
         assert np.ptp(role[part.faces], axis=1).max() == 0
         assert not across[role != 3].any() and np.all((across >= 0) & (across <= 1))
         if prefix == "Edge":
@@ -86,7 +90,8 @@ def check(body):
     for cut in CUTS:
         parts = [read(rig, body, prefix, cut) for prefix in ("", "Edge", "Trim", "Legs")]
         cloth, binding, trim, legs = parts
-        assert border(*parts) == expected, (body, cut)
+        edges = border(*parts)
+        assert expected <= edges and len(edges - expected) == (150 if cut == 11 else 0), (body, cut)
         assert joined(trim, head) == 85 and joined(trim, sport) > 200
         x, y, _ = legs.points.T
         assert not ((abs(x) < 0.047) & (y > hip - 0.095)).any(), (body, cut)
@@ -94,7 +99,12 @@ def check(body):
             assert joined(legs, foot) == 42
             seam(rig, f"swimLegs{cut}", layers, name)
         vertices, faces, rim = envelope(parts)
-        assert len(rim) == 122 and (rim[:, 1] < 0.22).sum() == 40
+        if cut == 11:
+            assert len(rim) == 142 and (rim[:, 1] < hip).sum() == 60
+            faces = np.vstack((faces, cloth.faces + len(vertices)))
+            vertices = np.vstack((vertices, cloth.keys))
+        else:
+            assert len(rim) == 122 and (rim[:, 1] < 0.22).sum() == 40
         arms(rig, vertices, hip)
         poses(rig, vertices.astype(float), faces)
         panels(cloth, binding, shoulder, hip)

@@ -13,7 +13,7 @@ from dresses.bindings import finish
 from dresses.bodice import Bodice
 from dresses.cuts import CUTS
 from dresses.details import decorate
-from dresses.lining import lining
+from dresses.lining import hemline, underlayer
 from dresses.movement import settle
 from dresses.pack import compact
 from dresses.shell import Shell
@@ -24,6 +24,7 @@ def bake(gender, height, output):
     model = Model(gender, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting mesh CC0 MakeHuman"
     bodice = Bodice(model)
+    underlayer(model)
     for number, cut in CUTS.items():
         shell = Shell()
         waist, openings = bodice.sew(shell, cut, number)
@@ -31,8 +32,8 @@ def bake(gender, height, output):
         rows = skirt.sew(shell, waist, settle)
         decorate(shell, model, cut)
         finish(model, shell, openings, cut)
-        lining(model, shell, rows[-1], cut, number)
-        shell.export(model, f"dress{number}")
+        hemline(shell, rows[-1])
+        shell.export(model, f"dress{number}", draped=True)
     path = output / f"dresses-{gender}.glb"
     compact(model.library)
     model.library.save(path)

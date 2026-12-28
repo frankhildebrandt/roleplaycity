@@ -13,12 +13,12 @@ local function bulky(look)
     return look.dress == 1 and look.coat == 20
 end
 
--- Keep this gesture within reach of both arms.
+-- Side contact follows the hips. Front contact follows the belly independently.
 return function(look)
     if bulky(look) then return end
     local build, soft = (look.build - 5) / 4, math.max(0, (4 - look.fitness) / 3)
     local jacket = look.jacket > 1 or look.duty
     local worn = cloth[Outfit.cut(look)] or jacket and 0.045 or 0.026
-    local radius = skin[look.body] + worn + (build > 0 and 0.015 or 0.007) * build + 0.010 * soft + Figure.waist(look)
-    if radius <= 0.30 then return radius end
+    local base = skin[look.body] + worn + (build > 0 and 0.015 or 0.007) * build + 0.010 * soft
+    return math.min(base + Figure.waist(look), 0.31), Figure.belly(look), base
 end

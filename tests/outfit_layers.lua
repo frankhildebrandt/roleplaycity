@@ -55,6 +55,8 @@ local function fit(look, expected)
             assert(part.texture.path == "assets/characters/" .. Fabrics.texture and not part.texture.ink)
             if look.studio then
                 assert(part.variant == 1 and part.color == Fabrics.palette[1])
+            elseif name == "danceShorts" then
+                assert(part.variant == 1 and part.color == parts[i - 1].color)
             elseif slot == "swimEdge" or slot == "costumeAccent" then
                 assert(part.variant == 1 and part.color ~= parts[i - 1].color)
             else
@@ -105,9 +107,9 @@ local function combinations(look)
     assert(not renderer.masks and look.glasses == 3 and look.mask == 2)
     look.costume = 1
     Accessories.draw(renderer, {}, look)
-    worn = fit(look, "dress4 dressTrim4 dressLegs4 openCoat6 footwear ankles gloves")
+    worn = fit(look, "dress4 danceShorts dressTrim4 dressLegs openCoat6 footwear ankles gloves")
     assert(renderer.masks and worn.reader and worn.parted and not worn.goatee)
-    assert(worn.dressLegs4.kind == 16 and worn.dressTrim4.kind == 1)
+    assert(worn.dressLegs.kind == 16 and worn.dressTrim4.kind == 1)
     look.hair = 8
     local collar = Wardrobe.collar(look)
     look.dress = 1
@@ -170,7 +172,7 @@ local function necklines(body)
     end
     check(1, "swim5 swimEdge5 swimTrim5", "swimLegs5")
     look.swim = 1
-    check(0.107, "dress23 dressTrim23", "dressLegs23 openCoat6")
+    check(0.107, "dress23 danceShorts dressTrim23", "dressLegs openCoat6")
     look.dress = 1
     check(0.112, "top22 topTrim22 bra15", "bottom2 bottomLegs2 openCoat6")
     look.coat = 4
@@ -204,7 +206,11 @@ local function studio(look)
     look.outfit, look.trousers, look.bra, look.briefs = 8, 8, 17, 5
     look.braColor, look.braPrint, look.briefsColor, look.briefsPrint = 12, 4, 16, 7
     local chosen = fit(look, expected)
-    assert(chosen.torso17.mesh == cover.torso17.mesh and chosen.briefs5.mesh == cover.briefs5.mesh)
+    assert(chosen.torso17.mesh ~= cover.torso17.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
+    look.picking = true
+    local pick = fit(look, expected)
+    assert(pick.torso17.mesh == cover.torso17.mesh and pick.briefs5.mesh == cover.briefs5.mesh)
+    look.picking = nil
     look.briefs = 1
     worn = fit(look, "torso17 arms waistShorts shorts legs feet")
     assert(worn.waistShorts.kind == 17 and worn.waistShorts.mesh.back == 1)
@@ -241,7 +247,7 @@ local function animals(look)
         look.swim = 1
     end
     look.costume = 1
-    assert(fit(look, "dress4 dressTrim4 dressLegs4 footwear anklesSock gloves").reader)
+    assert(fit(look, "dress4 danceShorts dressTrim4 dressLegs footwear anklesSock gloves").reader)
 end
 
 -- Older profiles have no fabric fields. A partial selection still gets the first dye and print.

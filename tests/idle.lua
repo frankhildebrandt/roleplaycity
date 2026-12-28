@@ -39,4 +39,4 @@ end
 assert(#Styles == #Walks, "A way of walking cannot wait")
 rhythm()
 clothes()
-for _, part in ipairs({"styles", "contact", "fades"}) do require("tests.idle_" .. part) end
+for _, part in ipairs({"styles", "contact", "fades", "volume"}) do require("tests.idle_" .. part) end

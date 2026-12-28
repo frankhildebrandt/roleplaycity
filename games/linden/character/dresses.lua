@@ -26,6 +26,7 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     targets.opening = Dresses.openings[cut]
     local fabric = add("dress" .. cut, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)
     fabric.variant = look.dressPrint
+    add("danceShorts", Fabrics.texture, 15, fabric.color, shape, rig).variant = 1
     local texture, tone = lowerSkin(), parts[1].color
     local function skin(name)
         local key = Torso.key(body, name, shape, targets)
@@ -36,7 +37,7 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
         return part
     end
     skin("dressTrim" .. cut)
-    return skin("dressLegs" .. cut)
+    return skin("dressLegs")
 end
 
 return Dresses

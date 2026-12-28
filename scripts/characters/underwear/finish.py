@@ -99,13 +99,15 @@ def garment(piece, model, name):
     export(model, name, shell, roles, positions, weights, deltas, smooth, lace)
 
 
-def export(model, name, faces, roles, points, weights, deltas, smooth, lace):
+def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, pivots=None):
     """Keep the role constant across a triangle. Lace gets a continuous edge-to-join gradient."""
     pairs = np.column_stack((faces.ravel(), np.repeat(roles, 3)))
     unique, corners = np.unique(pairs, axis=0, return_inverse=True)
     vertex, role = unique.T
     x, y, z = points[vertex].T
     uv = np.column_stack((0.13 * np.arctan2(x, -z - 0.035), -y))
+    if pivots is not None:
+        uv[role != 6] = pivots
     secondary = np.column_stack((role, np.where(role == LACE, lace[vertex], 0)))
     mesh = SimpleNamespace(uv=uv, triangles=np.stack((faces, corners.reshape(-1, 3)), axis=2),
                            uv_detail=secondary, normals=smooth)

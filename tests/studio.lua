@@ -17,7 +17,7 @@ local function approach(avatar, p, time)
         local remaining = frame * p.speed / 60
         p.x, p.z = x + math.sin(p.yaw) * remaining, z + math.cos(p.yaw) * remaining
         p.distance = (p.lead - frame) * p.speed / 60
-        avatar:animate(p, time - frame / 60)
+        avatar:animate(p, time - frame / 60, nil, p.world)
     end
     p.x, p.z, p.distance = x, z, p.lead * p.speed / 60
 end
@@ -36,10 +36,10 @@ function Studio.sheet(renderer, name, columns, rows, setup, caption)
         time = time or (1 - 1.73 * p.id)
         local avatar = Avatar.new()
         if p.lead then approach(avatar, p, time) end
-        avatar:studioShadow(renderer, p, time, target, p.center and 0.95 or 2.6)
+        avatar:studioShadow(renderer, p, time, target, p.center and 0.95 or 2.6, p.world)
         overlay.clip(math.floor(x - w / columns / 2 + 0.5), math.floor(y - h / rows / 2 + 0.5),
                      math.ceil(w / columns), math.ceil(h / rows))
-        renderer:studio(distance, target, 26, x + (p.center or 0) * h, y, true)
+        renderer:studio(distance, target, 26, x + (p.center or 0) * h, y, true, p.tilt)
         avatar:draw(renderer, p, time)
         renderer:finish()
         if caption then caption(i, x, y, w / columns, h / rows) end

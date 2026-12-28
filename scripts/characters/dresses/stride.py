@@ -1,4 +1,4 @@
-"""Fit the moving skirt and the two leg openings to the same stride."""
+"""Settle the panels onto the hips and carry them over the lap."""
 
 import numpy as np
 
@@ -11,7 +11,7 @@ def right_share(x):
 
 
 def side_weights(model, cut, points, side):
-    """Fade from the hip to the shared lining at the top of each exposed leg."""
+    """Blend the support of both thighs towards the turned edge."""
     if cut.hem < 0.30:
         return side
     hip = model.joints["thigh_r"][1]
@@ -19,29 +19,6 @@ def side_weights(model, cut, points, side):
     distance = y - cut.hem * hip
     scale = fade(0.219, 0.052, distance) * fade(hip - 0.09, hip - 0.175, y)
     return side + (right_share(x) - side) * scale
-
-
-def leg_weights(model, cut, points):
-    """Coordinate the hidden leg edges with the hem, preserving knee flexion and both ankles."""
-    if cut.hem < 0.30:
-        return model.weights
-    joints = list(model.joints)
-    columns = [joints.index(name) for name in ("thigh_l", "calf_l", "thigh_r", "calf_r")]
-    hip = model.joints["thigh_r"][1]
-    x, y = points[:, :2].T
-    distance = y - cut.hem * hip
-    ease = fade(-0.155, -0.014, distance) * fade(0.215, 0.264, y)
-    area = model.weights[:, columns].sum(axis=1)
-    bend = model.weights[:, columns[1::2]].sum(axis=1) / np.maximum(area, 1e-10)
-    right = right_share(x)
-    portion = np.column_stack(((1 - right) * (1 - bend), (1 - right) * bend, right * (1 - bend), right * bend))
-    result = model.weights.copy()
-    result[:, columns] += (portion * area[:, None] - result[:, columns]) * ease[:, None]
-    if cut.support:
-        press = cut.support * fade(-0.135, -0.02, distance) * fade(0.035, -0.05, points[:, 2])
-        result *= 1 - press[:, None]
-        result[:, joints.index("pelvis")] += press
-    return np.maximum(result, 0)
 
 
 def lap_ease(cut, male):

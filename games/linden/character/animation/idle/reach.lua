@@ -29,12 +29,33 @@ local function between(pair, share)
     return pose
 end
 
--- Fit the arms of every act to the width of one waist in metres. Wider and slimmer figures continue the line.
-function Reach.fit(pose, body, waist)
+-- A fuller abdomen pushes the two low gestures forwards and upwards. Carry the shoulder along
+-- so the elbow can still bend. This IK runs when the outfit is fitted, never during a frame.
+local function front(arm, pair, act, base, depth)
+    local a, b = unpack(pair)
+    local clasp = act == Acts.clasp
+    local reach = depth / 0.177
+    local elbow = {a.elbow[1] + reach * 0.55, a.elbow[2], a.elbow[3] + 0.48 * reach}
+    local x = a[2] + (b[2] - a[2]) * base + (clasp and 0 or 0.025 * reach)
+    local y = a[3] + (clasp and 0.159 or 0.042) * reach
+    local z = a[4] + (b[4] - a[4]) * base + depth + reach * 0.021
+    return arm:reach({a[1], x, y, z, along = a.along, fingers = a.fingers, palm = a.palm, elbow = elbow,
+                      forward = 0.45 * reach})
+end
+
+function Reach.fit(pose, body, waist, depth, base)
     local set, fitted = keys(pose, body), {}
     local share = (waist / set.scale - narrow) / (wide - narrow)
+    local extra = (depth or 0) / set.scale
+    local arm = extra > 0 and Arm.new(pose)
     for _, act in pairs(Acts) do
-        if act.arm then fitted[act] = {l = between(set[act].l, share), r = between(set[act].r, share)} end
+        if arm and (act == Acts.forearm or act == Acts.clasp) then
+            local t = ((base or waist) / set.scale - narrow) / (wide - narrow)
+            local right = front(arm, act.arm, act, t, extra)
+            fitted[act] = {l = act.left and front(arm, act.left, act, t, extra) or right, r = right}
+        elseif act.arm then
+            fitted[act] = {l = between(set[act].l, share), r = between(set[act].r, share)}
+        end
     end
     return fitted
 end

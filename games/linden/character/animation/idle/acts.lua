@@ -8,8 +8,8 @@ local function during(t, from, to)
 end
 
 local hip = {
-    {"pelvis", 0.165, 0.085, 0.015, along = 0.55, fingers = {-0.28, -0.34, 0.90}, palm = {-0.92, -0.10, -0.32}, elbow = {1, 0.15, -0.55}},
-    {"pelvis", 0.265, 0.085, 0.015, along = 0.55, fingers = {-0.28, -0.34, 0.90}, palm = {-0.92, -0.10, -0.32}, elbow = {1, 0.15, -0.55}},
+    {"pelvis", 0.165, 0.085, 0.015, along = 0.55, fingers = {-0.08, -0.30, 0.96}, palm = {-0.99, -0.12, -0.12}, elbow = {1, 0.15, -0.55}},
+    {"pelvis", 0.265, 0.085, 0.015, along = 0.55, fingers = {-0.08, -0.30, 0.96}, palm = {-0.99, -0.12, -0.12}, elbow = {1, 0.15, -0.55}},
 }
 
 -- Small things people do while they wait. "length" is the usual duration in seconds. Arm goals are read by Arm:reach

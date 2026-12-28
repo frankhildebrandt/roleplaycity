@@ -1,3 +1,4 @@
+local dressedWaist = require("games.linden.character.animation.idle.waist")
 local Acts = require("games.linden.character.animation.idle.acts")
 local Hands = require("games.linden.character.animation.hands")
 local Reach = require("games.linden.character.animation.idle.reach")
@@ -17,20 +18,20 @@ local function ease(t)
 end
 
 -- Everything is a function of the actor and the local clock, so nothing has to be sent.
-function Idle.new(pose, body, waist)
+function Idle.new(pose, body, look)
     local self = setmetatable({
         pose = pose, body = body, style = Styles[1], waited = 0, rise = 0, weight = 0, side = 0, shift = 0, hold = 0,
         tilt = 0, twist = 0, lie = 0, lean = 0, chin = 0, breath = 1, rate = 1,
         raise = 0, forward = 0, rock = 0, tap = 0, nod = 0,
     }, Idle)
-    self:fit(waist or 0.18)
+    if look then self:fit(dressedWaist(look)) else self:fit(0.18) end
     return self
 end
 
 -- Keep hands on the surface of the body. The waist is half the width of the dressed hips in metres. Without one the
 -- figure loosens its shoulders instead of touching itself.
-function Idle:fit(waist)
-    self.arms = waist and Reach.fit(self.pose, self.body, waist)
+function Idle:fit(waist, depth, base)
+    self.arms = waist and Reach.fit(self.pose, self.body, waist, depth, base)
 end
 
 -- A device, a load, a gesture, a seat or an interaction owns the body. So does a turn, given in radians per second,

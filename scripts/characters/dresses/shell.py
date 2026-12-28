@@ -41,6 +41,13 @@ def packed(points, deltas, weights):
     return np.column_stack((points, *deltas.values(), weights))
 
 
+def drape_pivots(model):
+    """The vertex shader follows both thighs and shins. Store the two bind heights in UV0."""
+    joints = list(model.joints)
+    assert [joints[i] for i in (0, 10, 11, 18, 19)] == ["pelvis", "thigh_l", "calf_l", "thigh_r", "calf_r"]
+    return -model.joints["thigh_r"][1], model.joints["calf_r"][1]
+
+
 class Shell:
     """Share geometry across UV boundaries so trim inherits the exact surface normals and motion."""
 
@@ -85,15 +92,19 @@ class Shell:
         self.band(rims[-1], inner, trims[-1], closed)
         self.band(inner, rims[0], trims[0], closed)
 
-    def export(self, model, name):
+    def export(self, model, name, *, draped=False, **fit):
         """Weight the outer faces more strongly so the hidden folds cannot darken a flat patch."""
         values = np.vstack(self.rows)
         positions, weights = values[:, :3], values[:, 15:]
         targets = {key: values[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
+        targets.update(fit)
         corners = np.stack((np.vstack(self.faces), np.vstack(self.trim)), axis=2)
-        detail = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [3, 1]])
+        detail = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [3, 1], [6, 0], [7, 0]])
+        anchors = np.zeros_like(detail, dtype=float)
+        if draped:
+            anchors[:] = drape_pivots(model)
         smoothing = np.vstack(self.faces + 3 * self.outside)
-        mesh = SimpleNamespace(triangles=corners, uv=np.zeros_like(detail), uv_detail=detail,
+        mesh = SimpleNamespace(triangles=corners, uv=anchors, uv_detail=detail,
                                normals=normals(positions, smoothing))
         model.library.part(name, mesh, positions, weights, "fabrics.png", targets=targets, visible=False)
         model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"

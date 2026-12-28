@@ -57,11 +57,10 @@ angrenzenden Dreiecke beider Stoff- und Hautkanten in allen 63 Kombinationen
 aus Statur und Muskulatur je Körper. Am Raffkleid laufen die Stoffbänder
 flach zur Knopfleiste und zur Seite aus.
 
-Bei den kurzen Schnitten 11, 12, 16 und 22 verteilt sich die Zugabe an
-den Knien über die Vorderbahn und die Seiten. Das Futter schließt dadurch
-näher am Saum ab. Die überarbeiteten Bahnen wurden erneut in 362.880
-Sprintproben auf Kontakte mit den Beinen und den Standardschuhen geprüft.
-Die Stand- und Sitzprobe mit allen 23 Schnitten wurde ebenfalls wiederholt.
+Bei den kurzen Schnitten verteilt sich die Zugabe an den Knien über die
+Vorderbahn und die Seiten. Jeder Rock ist unten offen. Die Kante schlägt
+nur die letzten Millimeter nach innen um. Unter dem Rock liegen die Beine
+und eine eigene blickdichte Shorts in der Grundfarbe des Kleids.
 
 Als gestalterische Orientierung für die vier offenen Ausschnitte dienten
 öffentliche Produktseiten und deren Bildbeschreibungen. Sämtliche Schnitte
@@ -88,21 +87,23 @@ Anpassungen der linken und rechten Seite.
 
 | Mesh mit Schnittnummer | Material | Aufgabe |
 | --- | --- | --- |
-| `dressN` | 15 | Oberteil, Rock, Futter und Besatz. `dressColor` wählt die Palette, `dressPrint` die Variante. |
+| `dressN` | 15 | Oberteil, offener Rock und Besatz. `dressColor` wählt die Palette, `dressPrint` die Variante. |
 | `dressTrimN` | 1 | Hals, Ausschnitt und sichtbare Armflächen bis zu den Händen |
-| `dressLegsN` | 1, mit Strümpfen 16 | Beine vom Futter bis zu den Knöcheln. Rückgabewert von `fit` für die Strumpfschicht. |
+| `danceShorts` | 15 | Gemeinsame, ungemusterte Shorts für alle Längen. |
+| `dressLegs` | 1, mit Strümpfen 16 | Beine bis zu den Knöcheln. Rückgabewert von `fit` für die Strumpfschicht. |
 
 Beide Hautteile übernehmen Hautton und `lowerSkin()`. Sie sind eigene
 Materialinstanzen, sodass Strümpfe den Ausschnitt und die Arme unangetastet
 lassen. Die UV-Ecken folgen den vorhandenen Hautinseln. An den vier tieferen
 Ausschnitten verwendet der Generator für die zusätzliche obere Brustfläche
-den Hautverlauf aus [underwear/finish.py](../scripts/characters/underwear/finish.py).
+dieselbe [Hautkarte](../scripts/characters/underwear/atlas.py) wie die Unterwäsche.
 Hals, Handgelenke und Knöchel teilen sich Positionen, Formänderungen und
 Gewichte mit den Anschlüssen der Grundfigur.
 
 Das Gewebe richtet sich nach der Ruheposition. In `TEXCOORD_1.x` steht 0
 für Grundstoff, 1 für Kontrast oder Saum, 2 für Naht, 3 für Spitze und 4
-für Metall oder Knöpfe. Bei Spitze läuft `y` einmal von 1 an der Ansatznaht
+für Metall oder Knöpfe. Rolle 6 kennzeichnet die Shorts, Rolle 7 den Umschlag.
+Bei Spitze läuft `y` einmal von 1 an der Ansatznaht
 bis 0 an der freien Kante. Die beiden Streifen am Tennismini und am
 Matrosenkleid sind getrennte Kontrastbahnen.
 
@@ -115,13 +116,14 @@ Größen skalieren die Figur in 4-cm-Schritten. Vier Formziele bilden die neun
 Stufen für Körperbau und sieben für Fitness ab. Jeder Punkt verwendet bis zu
 vier der 56 Gelenke. Identische Datenblöcke teilen sich den Speicherplatz
 im GLB, die Attribute behalten eigene Buffer-Views. Die beiden Bibliotheken
-belegen zusammen 24,26 MiB.
+belegen zusammen 22,43 MiB.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/dresses/build.py
 luajit tests/dresses.lua
 build/characters/venv/bin/python -B tests/dresses.py
 build-gpu/roleplaycity check3d dresses
+build-gpu/roleplaycity check3d hems
 ```
 
 Der erste Befehl erzeugt ausschließlich `dresses-male.glb` und
@@ -137,7 +139,7 @@ Zusammen dürfen die GLBs höchstens 25 MiB belegen.
 
 Der Grafiktest `require("tests.dresses_graphics")(renderer)` prüft die
 Anbindung an gespeicherte Looks und die Garderobe. Er schreibt 23 Bildtafeln
-mit insgesamt 398 Feldern nach `build/`. Der letzte Befehl nutzt dazu einen
+mit insgesamt 398 Feldern nach `build/`. Der vorletzte Befehl nutzt dazu einen
 lokal gebauten Client. Einige gezielte Vergleiche sind besonders nützlich.
 
 - `dresses-necklines.png`, `dresses-contours.png`, `dresses-slim.png` und
@@ -159,36 +161,20 @@ lokal gebauten Client. Einige gezielte Vergleiche sind besonders nützlich.
 
 ## Bewegungsprüfung und Grenzen
 
-Für eine zusätzliche lokale Messung wurden die Gelenkmatrizen aus der
-Spielanimation aufgezeichnet. Je Gangart gingen die letzten 80 von
-150 Animationsschritten in die Prüfung ein. Bei den sechs langen Kleidern,
-beiden Körpern, neun Größen und 63 Staturen ergaben sich so 2.177.280
-Bewegungsproben. Dabei schnitten die Dreiecke des Außenrocks weder die Beine
-noch die Standardschuhe.
+Der letzte Befehl zeigt beide Figuren bei Gehen, Rennen und Sprint,
+im Sitzen und aus tiefer Kameraposition. Die Bildreihen `saum`, `fall`,
+`lang` und `schoss` vergleichen jeweils vier Schnitte pro Ansicht.
+`check3d sleeves` zeigt auch die Armhaltung vor dem Schürzenkleid.
 
-Für den Sprint mit 7,6 m/s wurden alle 23 Schnitte über beide Körper, alle
-neun Größen und 63 Staturen geprüft. Die 2.086.560 Proben einschließlich
-der sechs langen Kleider blieben ebenfalls ohne gemessene Überschneidungen
-mit Beinen oder Standardschuhen. Im Stand und in der festen Sitzpose waren
-die Außenröcke in allen 26.082 Kombinationen frei von Bein- und Handkontakten.
-Diese Messungen umfassen die äußeren Rockbahnen. Besätze und Futter sind
-ausgenommen. Sie liefen separat vom Grafiktest und sind Momentaufnahmen
-der geprüften Animationen.
+Beim Modellbau landen die Höhen von Hüft- und Kniegelenk als Paar in
+`TEXCOORD_0` der beweglichen Bahnen. Die negative erste Koordinate
+unterscheidet sie vom üblichen Stoff. Der [Vertexshader](../shaders/drape.glsl)
+berechnet den Ausschlag aus den vorhandenen Beinbewegungen. Am Bund
+bleiben die Gelenkgewichte erhalten. Der Saum folgt erst, wenn der Stoff
+nicht mehr locker fällt. Im Sitzen liegt die Vorderbahn über den Knien
+und gibt unter den Handflächen nach. Das Badekleid nutzt dieselbe Bewegung.
+Die Innenseite bleibt eine dunklere, unbedruckte Fläche.
 
-Für den Faltenvergleich liefen die sechs langen Schnitte auf beiden
-Grundkörpern mit Körperbau 9 und Fitness 7 in den Größen 1, 5 und 9. In
-jeweils 80 Sprintphasen wurden benachbarte Dreiecke am Außenrock ab 11 cm
-unterhalb der Taille verglichen. Die Zahl der Kanten, an denen die
-Flächennormalen um mehr als 90 Grad voneinander abwichen, sank über alle
-Phasen von 96.128 auf 30.561. Das entspricht rund 68 Prozent weniger
-scharfen Knicken. Die Messung erfasst auch gewollte Falten.
-
-Die Rockbewegung entsteht aus vorberechneten Gelenkgewichten. Die vordere
-Bahn hängt überwiegend an Hüfte und Oberschenkeln, die Schleppe nimmt den
-Schwung beider Unterschenkel auf. Kurze Röcke führen die oberen Beinränder
-mit dem Futter mit. Zum Knöchel hin übernehmen wieder die ursprünglichen
-Gelenkgewichte. Ohne laufende Stoffsimulation kann sich der Saum beim
-Sprint stark anheben und das Futter kann scharfe Falten bilden. Andere
-Gangarten, Gesten, hohe Stiefel und Übergänge können den Stoff berühren
-oder durchdringen. Bei kleinen Figuren bleibt zwischen Händen und Schoß
-in der gemeinsamen Sitzpose teils Luft.
+Diese Näherung benötigt weder ein eigenes Physiknetz noch eine
+Kollisionsabfrage für jedes Bild. Für extreme Körperformen, hohe Stiefel,
+Gesten und sehr weite Röcke sind einzelne Stoffkontakte weiterhin möglich.

@@ -126,12 +126,10 @@ verläuft `secondary.y` von der freien Kante bis zur Ansatznaht. Schleifen und
 Knöpfe sind geschlossene kleine Körper, die sich mit dem vorderen Stoffstück
 bewegen.
 
-Die vorhandenen Hauttexturen enthalten nur die für die bisherigen Schichten
-freigegebenen Bereiche. Wo ein neuer Schnitt über diese Grenze hinausreicht,
-folgt der Farbton einem kurzen Verlauf in einem tätowierungsfreien Bereich
-derselben Textur.
-Dort kann ein leichter Farbübergang sichtbar sein. Tätowierungen enden an der
-bisherigen Texturgrenze. Bei stark gebeugten Gelenken können sich die
+Die zusätzlichen Hautflächen teilen sich die UV-Karte der Figur.
+[atlas.py](../scripts/characters/underwear/atlas.py) hält deren Randpunkte fest und
+verteilt die neuen Punkte dazwischen. Dadurch bleiben Tattoos über Ausschnitte
+und oberhalb des Bunds hinweg sichtbar. Bei stark gebeugten Gelenken können sich die
 eng anliegenden Stoffflächen stauchen.
 
 ## Neu bauen und prüfen

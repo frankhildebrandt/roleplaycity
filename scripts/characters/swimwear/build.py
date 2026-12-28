@@ -9,7 +9,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dresses.pack import compact
-from dresses.shell import unit
+from dresses.shell import drape_pivots, unit
 from gltf import normals
 from layers_mesh import Model
 from source import OUTPUT
@@ -25,7 +25,7 @@ from swimwear.skirt import drape
 from swimwear.tailor import EDGE, tailor
 
 
-def fabric(shell, model, piece, number, prefix="swim"):
+def fabric(shell, model, piece, number, prefix="swim", *, draped=False):
     """Keep normals and morphs continuous where the printed panels meet the solid binding."""
     rows = np.vstack(shell.rows)
     faces = np.vstack(shell.faces)
@@ -38,9 +38,10 @@ def fabric(shell, model, piece, number, prefix="swim"):
     lace[:len(piece.points)] = piece.values.get("lace", 0)
     edge = roles == EDGE
     weights = rows[:, 3 * (len(deltas) + 1):]
+    pivots = drape_pivots(model) if draped else None
     for name, selected in ((prefix, ~edge), (prefix + "Edge", edge)):
         masks = np.where(edge[selected], CLOTH, roles[selected])
-        export(model, f"{name}{number}", faces[selected], masks, points, weights, deltas, smooth, lace)
+        export(model, f"{name}{number}", faces[selected], masks, points, weights, deltas, smooth, lace, pivots=pivots)
 
 
 def bake(body, height, output):
@@ -60,7 +61,7 @@ def bake(body, height, output):
         if cut.style in ("shorty", "surf"):
             collar(shell, block.shoulder)
         decorate(shell, block, cut)
-        fabric(shell, model, piece, index)
+        fabric(shell, model, piece, index, draped=cut.style == "dress")
         skin(piece, model, f"swimTrim{index}")
         if cut.style != "dress":
             skin(piece, model, f"swimLegs{index}", LEGS)

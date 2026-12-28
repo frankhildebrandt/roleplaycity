@@ -1,7 +1,6 @@
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Motion = require("games.linden.character.motion")
-local waist = require("games.linden.character.animation.idle.waist")
 local Hair = require("games.linden.character.hair_motion")
 local Levels = require("games.linden.levels")
 local Accessories = require("games.linden.character.accessories")
@@ -32,7 +31,6 @@ function Avatar:animate(player, time, actors, world)
         end
         self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
         self.motion.flex = Hair.flex(look)
-        self.motion.idle:fit(waist(look))
         self.interactions = Interactions.new(self.pose, look)
         self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
         self.look, self.code = look, code
@@ -91,8 +89,8 @@ function Avatar:contacts(renderer, eye)
     end
 end
 
-function Avatar:studioShadow(renderer, player, time, target, span)
-    self:animate(player, time)
+function Avatar:studioShadow(renderer, player, time, target, span, world)
+    self:animate(player, time, nil, world)
     renderer:beginShadow(0, 0, 0.65, 0.78, -0.75, span, target, 2)
     self:draw(renderer, player, time)
     renderer:endShadow()

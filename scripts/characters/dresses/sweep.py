@@ -59,7 +59,7 @@ def press_sides(points, hip, gender, hem):
     palm = fade(-0.045, 0.085, hip - y) * fade(release, reach - 0.015, hip - y)
     side = fade(-0.184 if hem < 0.30 else -0.155, -0.087, z) * fade(0.036, -0.003, z)
     room = np.maximum(0, abs(x) - 0.152) * fade(0.15, 0.190, abs(x))
-    x -= np.sign(x) * room * palm * side * 0.92
+    x -= np.sign(x) * room * palm * side * 0.38
     x += 0.075 * x * palm * fade(0.012, 0.057, z)
 
 

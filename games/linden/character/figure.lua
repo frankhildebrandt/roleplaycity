@@ -12,6 +12,11 @@ function Figure.waist(look)
     return 0.075 * positive(look.fullness) + 0.032 * positive(look.hipWidth) + 0.011 * positive(look.belly)
 end
 
+-- Extra forward reach at the widest point of the abdomen, in metres (see FigureShape).
+function Figure.belly(look)
+    return 0.102 * positive(look.fullness) + 0.075 * positive(look.belly)
+end
+
 function Figure.track(look)
     return 0.029 * positive(look.fullness) + 0.019 * positive(look.thighSize) + 0.006 * positive(look.hipWidth)
 end

@@ -57,7 +57,7 @@ Die Trainingsjacke auf Platz 19 ist ein eigener Oberteilschnitt.
 
 Pro Schnitt lädt die Garderobe `topN` mit Stoffoberfläche 15 und `topTrimN` mit Hautoberfläche 1.
 Letztere enthält Hals, freie Arme und Bauch bis unter den Bund. `lowerSkin()` liefert die passende
-Hautkarte samt Tätowierungen. Ergänzte Flächen des Anpassungsmodells nutzen unbemalte Hautfarbproben.
+Hautkarte samt Tätowierungen. Auch ergänzte Hautflächen nutzen diese Koordinaten.
 Hosen, Unterwäsche und Beine bleiben separat. Beim bisherigen Outfit ist dafür die einzelne Hose
 `trousersN` vorgesehen. Ein kompletter Anzug würde das gewählte Oberteil verdecken.
 

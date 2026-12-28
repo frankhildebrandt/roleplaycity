@@ -28,11 +28,12 @@ local function fitted(look)
     local _, parts = Wardrobe.fit(restored)
     local cloth, hosiery = nil, 0
     for i, part in ipairs(parts) do
-        if part.kind == 15 then
+        if part.kind == 15 and not cloth then
             assert(not cloth and part.variant == look.dressPrint)
             assert(part.mesh and part.texture and part.color == Fabrics.palette[look.dressColor])
             assert(not part.transparent)
-            local trim, legs = parts[i + 1], parts[i + 2]
+            local shorts, trim, legs = parts[i + 1], parts[i + 2], parts[i + 3]
+            assert(shorts.kind == 15 and shorts.color == part.color and shorts.variant == 1 and not shorts.transparent)
             assert(trim.kind == 1 and legs.kind == (look.stockings > 1 and 16 or 1))
             assert(trim.mesh and legs.mesh and trim.mesh ~= legs.mesh)
             assert(trim.texture == legs.texture and trim.texture ~= part.texture)

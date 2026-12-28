@@ -30,8 +30,8 @@ function Motion.new(pose, body, height, collar, sole, look)
         pose = pose, body = body, collar = collar, gait = Gait.new(pose, sole), face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
-        root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body), now = {}, frame = {},
-        clearance = look and Figure.clearance(look) or 0,
+        root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {}, frame = {},
+        clearance = look and Figure.clearance(look) or 0, belly = look and Figure.belly(look) or 0,
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
     }, Motion)
 end
@@ -62,7 +62,7 @@ local function describe(self, time, player, seated)
     local idle, pant = self.idle, beat * 1.76 * self.idle.rate
     frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
-    frame.clearance = self.clearance
+    frame.clearance, frame.belly = self.clearance, self.belly
     frame.air, frame.sink = self.leap.air, self.leap.sink
     frame.lead = self.torso.lead * frame.body * free * (1 - self.hold.ear) * (1 - 0.65 * self.act.load)
     frame.brace = min(1, math.abs(frame.lead) * 3.2) * min(1, self.torso.approach / 5.8)

@@ -33,26 +33,26 @@ local function fit(look)
     local targets = {shape = look.build .. look.fitness}
     Torso.bind(targets, look)
     local function add(name, file, kind, color, shape, rig)
-        assert(name == "dress" .. look.dress and shape == targets.shape)
+        assert(name == (#parts == 1 and "dress" .. look.dress or "danceShorts") and shape == targets.shape)
         local body = look.body == 1 and "male" or "female"
         assert(rig.path == "assets/characters/dresses-" .. body .. ".glb")
         assert(file == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.dressColor])
-        parts[2] = {mesh = rig:part(name, targets, animated)}
-        return parts[2]
+        parts[#parts + 1] = {mesh = rig:part(name, targets, animated), color = color}
+        return parts[#parts]
     end
     local legs = Dresses.fit(look, add, parts, targets, animated, function() return texture end)
-    assert(#parts == 4 and legs == parts[4] and parts[2].variant == look.dressPrint)
-    for i, prefix in ipairs({"dressTrim", "dressLegs"}) do
-        local skin = parts[i + 2]
+    assert(#parts == 5 and legs == parts[5] and parts[3].variant == 1 and parts[2].variant == look.dressPrint)
+    for i, name in ipairs({"dressTrim" .. look.dress, "dressLegs"}) do
+        local skin = parts[i + 3]
         assert(skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
         assert(skin.texture == texture and skin.variant == 0)
-        assert(skin.mesh.name == prefix .. look.dress and skin.mesh.library == parts[2].mesh.library)
+        assert(skin.mesh.name == name and skin.mesh.library == parts[2].mesh.library)
         assert(skin.mesh.shape == targets.shape and skin.mesh.animated == animated)
         assert(skin.mesh.fit == targets.fitKey)
     end
     Stockings.fit(look, legs)
-    assert(legs.kind == 16 and parts[3].kind == 1)
-    return legs.mesh, parts[3].mesh
+    assert(legs.kind == 16 and parts[4].kind == 1)
+    return legs.mesh, parts[4].mesh
 end
 
 -- Reuse the neutral neckline after trying all combinations of the three upper-body controls.

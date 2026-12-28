@@ -98,6 +98,9 @@ vec3 fabricColor() {
     int panel = variant >> 13;
     int role = panel != 0 ? 0 : int(round(secondary.x));
     if (panel != 0) variant = clamp(variant & 8191, 1, 64);
+    // The hem return and fitted inner shorts never carry the fashion print.
+    if (role == 6) return colDiffuse.rgb * 0.44;
+    if (uv.x < -0.75 && (!gl_FrontFacing || role == 7)) return colDiffuse.rgb * 0.56;
     int id = (role >= 1 && role <= 4) ? 64 + role : 1 + ((variant - 1) & 63);
     vec4 tile = fabricTiles[id - 1];
     vec2 radial = vec2(rest.x, (rest.z + 0.025) * 1.35);
