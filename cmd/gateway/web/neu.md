@@ -1,15 +1,15 @@
-# 265 neue Teile für eure Garderobe
+# 200 neue Tattoos und die Spuren der Insel
 
-**Von der Strandbar bis zum Standesamt**
-• Unter **Stil → Einteiler → Kleider → Abendmode** findet ihr 20 Hochzeitskleider. Probiert das schlichte Morgenlicht, die kurze Mitternacht oder die Feuerlilie mit großen Blütenblättern. Dazu kommen zehn Clubkleider und ein weites Konzert-Shirtkleid.
-• Unter **Unterteile** gibt es 20 Röcke von Mini bis Maxi, 36 neue Hosen und 20 Gürtel. Band und Schließe könnt ihr einzeln färben.
-• Kombiniert 28 neue Oberteile mit 31 Jacken, Mänteln und Westen. Zur Auswahl gehören Häkel- und Neckholdertops, weite Blusen, Lederjacken und Kutten. Dazu gibt es elf neue Wäschestücke und 16 neue Paar Schuhe.
+**Das passende Motiv finden**
+• Öffnet im Tattoostudio mit **F** die Übersicht. Ihr seht alle **28 Stile** mit Vorschaubildern und darunter direkt die **16 Rundumbänder**. Die bisherigen 64 Motive bleiben erhalten. Insgesamt stehen jetzt **264 Motive** zur Wahl.
+• Neu sind unter anderem Hautschmuck, Inselsagen, Straßenkunst, Tribals und große Motive für Rücken, Brust, Arme und Beine. Einige Entwürfe lassen sich auf bis zu einen Meter vergrößern.
+• Mit **Tintenstärke** stellt ihr jede neue Schicht von 5 bis 100 Prozent ein. Unter einer feinen Schattierung bleibt die ältere Zeichnung sichtbar. Probiert auch Mehrfarbig oder Schwarzweiß aus.
 
-**Vom Kopf bis zu den Fingerspitzen**
-• Unter **Kopf** findet ihr 24 neue Kopfbedeckungen mit acht Varianten der Baseballcap sowie 16 klare und 16 getönte Brillen.
-• Unter **Hände → Stulpen** wählt ihr aus 16 Schnitten. Tragt sie links, rechts oder beidseitig. Die Hand kann frei bleiben, die Finger können herausschauen oder ihr wählt den vollen Handschuh.
-• Wer Bär, Giraffe oder Einhorn besitzt, hat auch den passenden Kopf im Schrank. Unter **Einteiler → Tierköpfe** könnt ihr ihn abnehmen, zu normaler Kleidung tragen oder mit einem anderen Anzug kombinieren. **Automatisch** stellt das ursprüngliche Paar wieder her.
+**Einmal rundherum**
+• Bei passenden Motiven schaltet **Rundum** zwischen Einzelmotiv und durchgehendem Band um. Mit **Position** dreht ihr das Band um den Arm oder das Bein. Wo sich kein Umlauf bilden lässt, zeigt die Vorschau das Einzelmotiv.
+• Mit **V** seht ihr euren Entwurf in eurer Kleidung. Ihr könnt direkt in dieser Ansicht platzieren und einzelne Kleidungsstücke ausblenden. Die Tinte sitzt auf der Haut.
+• **Z** nimmt einen Schritt am Entwurf zurück. Mit **Jetzt stechen** wird die Schicht dauerhaft. Bereits gestochene Tattoos bleiben unverändert. In der Klinik kann nur der gesamte Bestand entfernt werden.
 
-**Anprobieren und kombinieren**
-• **F** öffnet die Vorschau, **I** eure eigene Garderobe. Die Palette umfasst 128 Farben in 16 Gruppen. Zur Wahl stehen 128 Stoffe und Muster sowie 32 Shirt-Aufdrucke.
-• Unter **Körper → Silhouette** stellt ihr Oberschenkelabstand und Waden getrennt ein. In der Mitte bleiben die bisherigen Proportionen erhalten.
+**Lindenholm im Alltag**
+• Draußen gibt es 280 neue Objekte mit 402 Platzierungen an 75 Orten. Sucht die vergessene Lesebrille vor dem Buchladen, die Ölspur an der Werft oder den Gitarrenkoffer am Fischerweg.
+• Abgenutzte Kanten, geflicktes Pflaster, Altglas und liegen gebliebener Müll gehören jetzt zum Straßenbild. Die neuen Details sind Kulisse. Ihr könnt weiter ungehindert durch die Gassen und Hauseingänge gehen.
