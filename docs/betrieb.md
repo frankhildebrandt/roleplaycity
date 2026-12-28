@@ -82,7 +82,11 @@ python3 -B -m unittest discover -s scripts/objects
 
 Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz. Der separate Auslieferungsdienst benötigt das atomare Ersetzen von Verzeichnislinks unter Unix. Diese Tests laufen auf Linux und macOS.
 
-Die Paketprüfung `RoleplayCity --check` öffnet weder ein Fenster noch den Browser. Sie prüft das Zusammenspiel der beiden Launcher-Programme und decodiert das verpackte Bildmaterial. Der Grafiktest öffnet die Vorschau des Launchers über OpenGL und zwei Testclients über Metal. Die Spielclients brauchen auf macOS Metal, auf Windows einen Vulkan-fähigen Grafiktreiber. Die CI prüft die Shader-Dateien vor dem Packen auf allen drei Plattformen.
+Der Go-Teil des Launchers steuert Anmeldung, Updates und den Spielprozess. Das native Fenster verwendet AppKit auf macOS und GDI+ unter Windows. Es braucht keinen OpenGL-Kontext. Schlägt der Start des Fensters selbst fehl, meldet der Launcher den Fehler über einen Systemdialog.
+
+Nach einem Spielabbruch wertet der Launcher den Exit-Code und die letzten 16 KiB der Standardfehlerausgabe im Arbeitsspeicher aus. Er übersetzt bekannte Fehler der Videoausgabe, der Grafikgeräte, des Netzwerks und der Spielskripte in kurze Hinweise. Bei unbekannten Fehlern zeigt er den vorhandenen Exit-Code. Ungefilterte Protokolle, lokale Pfade und Zugangsdaten gelangen dabei nicht ins Fenster.
+
+Die Paketprüfung `RoleplayCity --check` prüft das Zusammenspiel der beiden Programme und das verpackte Bildmaterial. `--preview` speichert die sechs Zustände als PNG-Dateien. Beide Befehle laufen ohne sichtbares Fenster oder Browser. Die CI prüft die Vorschauen auf beiden Desktop-Plattformen. Der getrennte Test mit zwei Spielclients auf dem Mac setzt ein Metal-Gerät voraus. Die CI prüft die Shader-Dateien vor dem Packen auf allen drei Plattformen.
 
 ```sh
 build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"

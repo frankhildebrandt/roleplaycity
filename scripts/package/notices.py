@@ -66,7 +66,6 @@ def copy_notices(build: Path, destination: Path, role: str) -> None:
             shutil.copyfile(system_notice(build, name), destination / (name + ".txt"))
     if role == "client":
         shutil.copyfile(system_notice(build, "sdl3"), destination / "sdl3.txt")
-    if role != "server":
         raylib = deps / "raylib-src"
         external = raylib / "src/external"
         shutil.copyfile(raylib / "LICENSE", destination / "raylib.txt")

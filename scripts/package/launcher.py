@@ -14,7 +14,7 @@ from release_sources import target
 
 ROOT = Path(__file__).resolve().parents[2]
 ARTWORK = ("assets/roleplaycity.png", "assets/launcher/lindenkai.jpg")
-NOTICES = ("LICENSE", "NOTICE.md", "go.txt", "source.txt", "raylib.txt", "raylib-dependencies.txt", "glfw.txt")
+NOTICES = ("LICENSE", "NOTICE.md", "go.txt", "source.txt")
 
 
 def public_key() -> str:

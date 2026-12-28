@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"time"
 
 	"github.com/frankhildebrandt/roleplaycity/internal/access"
 )
@@ -41,12 +42,15 @@ func play(ctx context.Context, session access.Session, dir string, started func(
 
 // Hand off the window only after the OS has started the game. Keep the relay alive until Wait returns.
 func runGame(cmd *exec.Cmd, started func()) error {
+	var tail stderrTail
+	cmd.Stderr = &tail
+	cmd.WaitDelay = 2 * time.Second
 	if err := cmd.Start(); err != nil {
-		return errGame
+		return startFailure(err)
 	}
 	started()
 	if err := cmd.Wait(); err != nil {
-		return errGame
+		return exitFailure(err, tail)
 	}
 	return nil
 }

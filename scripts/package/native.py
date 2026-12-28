@@ -35,7 +35,8 @@ def main() -> None:
     cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
     if "RPC_SERVER_ONLY:BOOL=ON" not in cache:
         stage(args.build, args.output, "client", "roleplaycity")
-        stage(args.build, args.output, "ui", "roleplaycity-ui")
+        if sys.platform in ("darwin", "win32"):
+            stage(args.build, args.output, "ui", "roleplaycity-ui")
 
 
 if __name__ == "__main__":

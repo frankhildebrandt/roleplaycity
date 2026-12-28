@@ -1,4 +1,4 @@
-#include "status.hpp"
+#include "view.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -14,6 +14,18 @@ bool matches(std::string_view input, launcher::Phase phase, std::string_view act
 
 int main() {
     using launcher::Phase;
+    launcher::Panel panel;
+    if (!panel.state.read("ready\t100\tBereit")) return 1;
+    for (const float scale : {0.5f, 1.f, 1.5f, 2.f}) {
+        panel.point(700 * scale, 535 * scale, launcher::width * scale, launcher::height * scale);
+        if (!panel.hover) return 1;
+        panel.point(647 * scale, 535 * scale, launcher::width * scale, launcher::height * scale);
+        if (panel.hover) return 1;
+    }
+    if (!panel.state.read("download\t80\tLaden")) return 1;
+    panel.point(700, 535, launcher::width, launcher::height);
+    if (panel.hover || !panel.activate() || panel.state.phase != Phase::download) return 1;
+
     if (!matches("login\t0\tDiscord", Phase::login, "login", 0) ||
         !matches("auth\t0\tWarten", Phase::auth, "", 0) ||
         !matches("download\t62.25\tLaden", Phase::download, "", 0.6225f) ||
