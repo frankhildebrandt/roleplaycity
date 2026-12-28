@@ -47,7 +47,22 @@ def seams(body):
     assert contrast(body, "pin-around", (130, 304, 310, 540)) < 12
 
 
+def strength(body):
+    """Compare the tattoo to the same unaltered shoulder and to a replay from the saved code."""
+    area = (182, 260, 535, 530)
+    before, solid, half, loaded = [read(tag, body).crop(area)
+                                   for tag in ("band-before", "band", "half", "half-loaded")]
+
+    def distance(image):
+        return sum(sum(p) for p in pixels(ImageChops.difference(image, before)))
+
+    full = distance(solid)
+    assert full > 150000 and 0.39 < distance(half) / full < 0.60
+    assert max(max(p) for p in pixels(ImageChops.difference(half, loaded))) <= 4
+
+
 for rig in (1, 2):
+    strength(rig)
     seams(rig)
     changed(rig, "volume", 360, 410)
     changed(rig, "placed", 360, 410, "front")

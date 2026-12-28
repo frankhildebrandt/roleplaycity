@@ -1,3 +1,4 @@
+local Catalog = require("games.linden.tattoos.catalog")
 local Camera = require("games.linden.tattoos.camera")
 local Ink = require("games.linden.tattoos.codec")
 local Layer = require("games.linden.tattoos.layer")
@@ -14,7 +15,7 @@ function Studio.new(editor, id, original)
     local clinic = id == 0
     local self = setmetatable({editor=editor, id=id, clinic=clinic, original=original,
         count=original.count+#original.base/7, name=clinic and "Klinik Lindenholm" or Studios[id].name,
-        design={body=editor.draft.body, motif=id == 1 and 33 or 49, dye=9, size=105, angle=0},
+        design={body=editor.draft.body, motif=id == 1 and 33 or 49, dye=9, size=105, angle=0, strength=100, wrap=false},
         history={}, page=id == 1 and 5 or 7, fitting=Fitting.new(editor.draft)}, Studio)
     self:focus(11)
     if clinic then editor.preview.zoom = 0 end
@@ -89,21 +90,43 @@ end
 
 function Studio:edit(field, value, dragging)
     local d = self.design
-    if self.clinic or field ~= "remove" and d[field] == value then return end
+    if self.clinic or field == "wrap" and not Layer.canWrap(d.motif) then return end
+    if field == "motif" then self.page = Catalog.pages[value] end
+    if field ~= "remove" and d[field] == value then return end
     if not dragging then self:remember() end
     if field == "remove" then
         d.face, d.u, d.v, self.covered = nil, nil, nil, nil
     else
         d[field] = value
-        if field == "motif" then self.page = math.ceil(value/8) end
+        if field == "motif" then
+            d.wrap = Layer.canWrap(value) and d.wrap or false
+            d.size = Catalog.sizes[value] or (d.size > Layer.maximum(value) and 105 or d.size)
+        end
     end
     self:preview()
+    return true
+end
+
+-- Selecting a category is reversible navigation. Only an explicit band shortcut edits the draft.
+function Studio:browse(page, band)
+    self.slider, self.editor.drag = nil, nil
+    if not self.catalogue then
+        self.catalogue = self.page
+        return
+    end
+    self.catalogue = nil
+    if band then
+        local changed = self:edit("motif", band)
+        self:edit("wrap", true, changed)
+    elseif page then
+        self.page = page
+    end
 end
 
 function Studio:undo()
     local previous = table.remove(self.history)
     if not previous then return end
-    self.design, self.page, self.covered = previous, math.ceil(previous.motif/8), nil
+    self.design, self.page, self.covered = previous, Catalog.pages[previous.motif], nil
     self:preview()
 end
 

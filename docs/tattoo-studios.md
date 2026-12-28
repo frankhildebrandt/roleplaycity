@@ -11,15 +11,17 @@ Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herant
 
 ## Ein Motiv platzieren
 
-Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 64 Motive an. Zu den 32 bisherigen Zeichnungen kommen je acht aus Punk, Gothic, Realismus und Blackout. Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
+Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 264 Motive in 28 Kategorien an. Die 64 bisherigen Zeichnungen bleiben erhalten. Je 100 weitere kommen aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
 - Mit einem kurzen **Linksklick** setzt du ein Motiv auf die Haut. Ein weiterer Klick versetzt den Entwurf. Das funktioniert auch mit Kleidung. Klickst du auf einen Ärmel oder Träger, sitzt die Tinte auf der Haut darunter. Die blickdichte Grundschicht am Unterkörper bleibt ausgespart.
 - Ziehe mit der **linken oder mittleren Maustaste**, um die Ansicht zu verschieben. Mit **Umschalt + Linksziehen** oder der **rechten Maustaste** drehst und neigst du die Kamera.
 - Scrolle mit zwei Fingern auf dem Trackpad oder mit dem Mausrad, um die Stelle unter dem Zeiger zu vergrößern. Die **Leertaste** zentriert die Ansicht und wechselt zwischen Detail und ganzer Figur.
 - **Q** und **E** wechseln zwischen 48 Kameraansichten. **Tab** springt zur nächsten Körpergruppe.
-- Stelle Größe (12 bis 350 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
+- Mit **F** öffnest du **Alle Stile**. Wähle eine Kategorie oder direkt eines der 16 [Rundumbänder](tattoo-umlauf.md). Mit den Pfeiltasten und **Enter** gelangst du zu den Motiven der gewählten Kategorie. **Esc** schließt zunächst die Übersicht.
+- **Tintenstärke** regelt die Deckkraft des Entwurfs in Fünferschritten von 5 bis 100 Prozent. Schon gestochene Schichten bleiben unverändert. **Rundum** wiederholt geeignete Motive nahtlos auf der ausgewählten Gliedmaße. Die Drehung verschiebt den Anfang um den Umfang. Auf ungeeigneten Flächen bleibt das Einzelmotiv sichtbar.
+- Stelle Größe (12 bis 350 mm, bei Motiven aus Abgrund bis zu 1.000 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
 - Mit **V** wechselst du zwischen der stilisierten Studioansicht und deiner Kleidung. So kannst du die Position auch unter einem Kleidungsstück prüfen. Kamera, Pose und Entwurf bleiben erhalten.
-- Klicke auf einen der 16 Kleidungsplätze neben der Figur, um das Teil in der Vorschau auszublenden. Ein zweiter Klick zeigt es wieder. Beim Wechsel mit **V** bleibt die Auswahl erhalten. Sie endet mit dem Studiobesuch und verändert deine Garderobe nicht.
+- Klicke auf einen der 20 Kleidungsplätze neben der Figur, um das Teil in der Vorschau auszublenden. Ein zweiter Klick zeigt es wieder. Beim Wechsel mit **V** bleibt die Auswahl erhalten. Sie endet mit dem Studiobesuch und verändert deine Garderobe nicht.
 - Wenn du **Wäsche oben** ausblendest, erscheint das blickdichte Studiocover. Bei **Wäsche unten** bleibt die Grundschicht sichtbar. Ein Badeanzug belegt beide Wäscheplätze und lässt sich über jeden der beiden umschalten. Separat angelegte Badeteile kannst du einzeln ein- und ausblenden.
 
 **Z** macht Änderungen am Entwurf rückgängig. **Rücktaste** oder **Entf** entfernt den Entwurf. Mit **Esc** verlässt du die Vorschau. **Jetzt stechen** oder **Enter** fügt genau eine dauerhafte Schicht hinzu. Öffne das Studio für die nächste Schicht erneut. Es gibt bisher keine Preisabbuchung.

@@ -78,6 +78,9 @@ jobs:
           python -B scripts/shaders/check.py
           python -B -m unittest discover -s scripts/objects
           python -B -m unittest discover -s scripts/package
+      - name: Verify wraparound ink, pigment strength and existing tattoos on both rigs
+        if: runner.os == 'macOS'
+        run: sh tests/ink_wrap.sh
       - name: Stage native programs and notices
         shell: bash
         run: |

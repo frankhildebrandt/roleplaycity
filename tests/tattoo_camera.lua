@@ -24,6 +24,12 @@ function Mouse.drag(studio, button, dx, dy, shift)
     assert(studio.layer == layer and #studio.history == count and not studio.editor.drag)
 end
 
+function Mouse.press(studio, r, value)
+    local x = value and r.x+10+value*(r.w-20) or r.cx
+    frame(studio, x,r.cy, 0,0)
+    frame(studio, x,r.cy)
+end
+
 function Mouse.click(studio, x, y)
     local before = studio.layer
     frame(studio, x,y, 0,0)

@@ -1,15 +1,43 @@
+local Catalog = require("games.linden.tattoos.catalog")
+local Layer = require("games.linden.tattoos.layer")
 local Camera = require("games.linden.tattoos.camera")
 local Layout = require("games.linden.tattoos.layout")
 local UI = require("games.linden.ui.panel")
 local function clamp(n, low, high) return math.max(low, math.min(high, n)) end
 
-local function slider(self, l, index, x, drag)
+local function slider(self, l, index, x)
     local r, view = l.controls[index], self.editor.preview
     local t = clamp((x-r.x-10)/(r.w-20),0,1)
-    if index == 1 then self:edit("size",12+math.floor(338*t+0.5),drag)
-    elseif index == 2 then self:edit("angle",math.floor(359*t+0.5),drag)
-    elseif index == 3 then view.player.yaw = (t-0.5)*2*math.pi
-    else view.pitch = (2*t-1)*Camera.tilt end
+    if index == 3 then view.player.yaw = (t-0.5)*2*math.pi return end
+    if index == 4 then view.pitch = (2*t-1)*Camera.tilt return end
+    local field, value
+    if index == 1 then
+        field, value = "size", 12+math.floor((Layer.maximum(self.design.motif)-12)*t+0.5)
+    elseif index == 2 then
+        field, value = "angle", math.floor(359*t+0.5)
+    else
+        field, value = "strength", 5+5*math.floor(19*t+0.5)
+    end
+    if self:edit(field,value,self.slid) then self.slid = true end
+end
+
+local function browse(self, l, click, x, y)
+    local pressed = input.pressed
+    if pressed(key.escape) or pressed(string.byte("F")) or click and UI.hit(l.close,x,y) then
+        return self:browse()
+    end
+    if pressed(key.enter) then return self:browse(self.catalogue) end
+    local wheel = input.wheel()
+    local step = (pressed(key.left) or wheel > 0) and -1 or (pressed(key.right) or wheel < 0) and 1
+        or pressed(key.up) and -4 or pressed(key.down) and 4 or 0
+    self.catalogue = (self.catalogue-1+step)%#Catalog.groups+1
+    if not click then return end
+    for i, area in ipairs(l.groups) do
+        if UI.hit(area,x,y) then return self:browse(i) end
+    end
+    for i, area in ipairs(l.bands) do
+        if UI.hit(area,x,y) then return self:browse(nil,Catalog.bands[i]) end
+    end
 end
 
 return function(self)
@@ -17,6 +45,7 @@ return function(self)
     local view, d = editor.preview, self.design
     local l, x, y = self:layout(), input.position()
     local click = input.clicked(0)
+    if self.catalogue then return browse(self,l,click,x,y) end
     if pressed(key.escape) or click and UI.hit(l.back,x,y) then return editor:finish() end
     if editor.drag then return Camera.control(self,x,y) end
     if click and UI.hit(self.confirm and l.confirm or l.next,x,y) then return self:save() end
@@ -24,6 +53,7 @@ return function(self)
         if input.mouse(1) then view.player.yaw = view.player.yaw + input.delta()*0.011 end
         return
     end
+    if pressed(string.byte("F")) or click and UI.hit(l.browse,x,y) then return self:browse() end
     if pressed(key.enter) then return self:save() end
     if pressed(key.backspace) or pressed(key.delete) then return self:edit("remove") end
     if pressed(string.byte("Z")) then return self:undo() end
@@ -31,13 +61,13 @@ return function(self)
     if pressed(string.byte("E")) then return self:focus(self.region+1) end
     if pressed(key.tab) then return self:focus(Layout.starts[self.group%#Layout.tabs+1]) end
     if pressed(key.left) or pressed(key.right) then
-        return self:edit("motif",(d.motif+(pressed(key.left) and -2 or 0))%64+1)
+        return self:edit("motif",(d.motif+(pressed(key.left) and -2 or 0))%Layer.count+1)
     end
     if pressed(key.up) or pressed(key.down) then
-        return self:edit("size",clamp(d.size+(pressed(key.up) and 1 or -1),12,350))
+        return self:edit("size",clamp(d.size+(pressed(key.up) and 1 or -1),12,Layer.maximum(d.motif)))
     end
     if not input.mouse(0) then self.slider = nil end
-    if self.slider then return slider(self,l,self.slider,x,true) end
+    if self.slider then return slider(self,l,self.slider,x) end
     if pressed(key.space) or click and UI.hit(l.zoom,x,y) then
         return Camera.reset(view, Camera.close(view) and 0 or 1)
     end
@@ -50,7 +80,7 @@ return function(self)
     if x < l.stage then return Camera.control(self,x,y) end
     local wheel = input.wheel()
     if wheel ~= 0 and y > l.page.y and y < l.dye.y then
-        self.page = (self.page + (wheel > 0 and -2 or 0))%8 + 1
+        self.page = (self.page + (wheel > 0 and -2 or 0))%#Catalog.groups + 1
         return
     end
     if not click then return end
@@ -60,11 +90,15 @@ return function(self)
     end
     local by = x < l.region.cx and -1 or 1
     if UI.hit(l.region,x,y) then return self:focus(self.region+by) end
-    if UI.hit(l.page,x,y) then self.page = (self.page+by-1)%8+1 return end
+    if UI.hit(l.page,x,y) then
+        self.page = (self.page+(x < l.page.cx and -2 or 0))%#Catalog.groups+1
+        return
+    end
+    if l.wrap and UI.hit(l.wrap,x,y) then return self:edit("wrap",not d.wrap) end
     for i,r in ipairs(l.tabs) do if UI.hit(r,x,y) then return self:focus(Layout.starts[i]) end end
-    for i,r in ipairs(l.tiles) do if UI.hit(r,x,y) then return self:edit("motif", (self.page-1)*8+i) end end
+    for i,r in ipairs(l.tiles) do if UI.hit(r,x,y) then return self:edit("motif", Catalog.groups[self.page].ids[i]) end end
     for i,r in ipairs(l.colors) do if UI.hit(r,x,y) then return self:edit("dye",i) end end
     for i,r in ipairs(l.controls) do
-        if UI.hit(r,x,y) then self.slider = i return slider(self,l,i,x,false) end
+        if UI.hit(r,x,y) then self.slider, self.slid = i, false return slider(self,l,i,x) end
     end
 end

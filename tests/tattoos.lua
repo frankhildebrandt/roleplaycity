@@ -199,5 +199,6 @@ end
 assert(os.remove(other) and os.remove(store:path("Nora")) and os.remove(store:path("Emil")))
 os.remove(temp)
 assert(not Save.restore(sim.world, Game.spawn(3, "Mira"), {}, "linden4 ....", Game.radius))
+require("tests.tattoo_catalog")
 require("tests.tattoo_stream")
 require("tests.tattoo_fitting")

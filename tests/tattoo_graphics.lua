@@ -64,6 +64,7 @@ return function(client, game)
         local function render(tag)
             client:render(1, ("build/ink-%s-%d.png"):format(tag,body))
         end
+        require("tests.tattoo_gallery")(editor, render, body)
         require("tests.tattoo_edges")(editor, render, body)
         local function torso(x,y)
             Mouse.click(studio,x,y)

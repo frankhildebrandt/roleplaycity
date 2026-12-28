@@ -1,16 +1,29 @@
 local symbols = require("games.linden.symbols")
-local Layer = {bytes = 14, batch = 24, initial = 1}
+local Layer = {bytes = 14, batch = 24, initial = 1, count = 264}
 local triangles = {52882, 53416}
+local bands = {[65]=true, [69]=true, [122]=true, [127]=true, [131]=true, [132]=true}
+for i = 235, 244 do bands[i] = true end
+
+function Layer.canWrap(id)
+    return bands[id] == true
+end
+
+function Layer.maximum(id)
+    return id > 164 and 1000 or 350
+end
 
 local function pair(n)
     return symbols[math.floor(n/64)] .. symbols[n%64]
 end
 
--- One anchor on a bind triangle, independent of the current pose and zoom.
+-- Preserve the first bank and full-strength model codes byte for byte.
 function Layer.encode(d)
     if not d or not d.face then return end
-    return symbols[d.motif-1] .. symbols[d.dye] .. pair(d.size) .. pair(d.angle)
-        .. symbols[d.body] .. symbols[math.floor(d.face/4096)] .. pair(d.face%4096)
+    local index = d.motif-1
+    local dye = d.dye + 12*math.floor(index/64)
+    local model = d.body + 3*((100-(d.strength or 100))/5)
+    return symbols[index%64] .. symbols[dye] .. pair(d.size) .. pair(d.angle+(d.wrap and 512 or 0))
+        .. symbols[model] .. symbols[math.floor(d.face/4096)] .. pair(d.face%4096)
         .. pair(d.u) .. pair(d.v)
 end
 
@@ -24,12 +37,14 @@ end
 
 function Layer.valid(data, body)
     if type(data) ~= "string" or #data ~= Layer.bytes or data:find("[^0-9a-zA-Z_%-]") then return false end
-    local dye, size, angle = digit(data,2), number(data,3), number(data,5)
+    local bank, size, angle = digit(data,2), number(data,3), number(data,5)
+    local id, dye = 1+digit(data,1)+64*math.floor(bank/12), bank%12
     local model, face = digit(data,7), digit(data,8)*4096 + number(data,9)
-    local u, v = number(data,11), number(data,13)
-    return dye >= 1 and dye <= 10 and size >= 12 and size <= 350 and angle < 360
-        and triangles[model] ~= nil and (not body or model == body)
-        and face < triangles[model] and u+v <= 4095
+    local rig = model%3
+    if angle >= 512 and Layer.canWrap(id) then angle = angle-512 end
+    return id <= Layer.count and dye >= 1 and dye <= 10 and size >= 12 and size <= Layer.maximum(id)
+        and angle < 360 and model < 60 and triangles[rig] ~= nil and (not body or rig == body)
+        and face < triangles[rig] and number(data,11)+number(data,13) <= 4095
 end
 
 -- Incremental Adler-32 covers both torn files and valid-looking edits to a page.

@@ -1,0 +1,63 @@
+local Mouse = require("tests.tattoo_camera")
+local Studio = require("games.linden.tattoos.editor")
+local Layer = require("games.linden.tattoos.layer")
+local Catalog = require("games.linden.tattoos.catalog")
+
+-- Browse without committing, then place, fade and undo the same band on both models.
+return function(editor, render, body)
+    local original = editor.studio
+    local studio = Studio.new(editor, body, original.original)
+    editor.studio = studio
+    studio:focus(25)
+    studio:wear(true)
+    if body == 1 then studio:toggle(3) studio:toggle(4) end
+    Mouse.press(studio,studio:layout().browse)
+    assert(studio.catalogue and not studio.layer)
+    render("styles")
+    window.resize(560,420)
+    render("styles-compact")
+    Mouse.press(studio,studio:layout().groups[28])
+    assert(not studio.catalogue and studio.page == 28 and not studio.layer)
+    Mouse.press(studio,studio:layout().tiles[10])
+    assert(studio.design.motif == 264 and studio.design.size == Catalog.sizes[264])
+    render("styles-end")
+    Mouse.press(studio,studio:layout().browse)
+    Mouse.press(studio,studio:layout().bands[1])
+    assert(studio.design.wrap and studio.design.motif == 65 and not studio.layer)
+    window.resize(1200,790)
+    studio:edit("size",105)
+    render("band-before")
+    Mouse.click(studio,360,395)
+    local originalBand = studio.layer
+    assert(Layer.valid(originalBand,body))
+    render("band")
+    Mouse.press(studio,studio:layout().controls[5],9/19)
+    assert(studio.design.strength == 50 and studio.layer ~= originalBand)
+    render("half")
+    local player = editor.preview.player
+    local old, canvas = player.ink, InkCanvas.new()
+    assert(canvas:append(studio.layer))
+    player.ink = {base=original.original.base, canvas=canvas, count=1}
+    render("half-loaded")
+    player.ink = old
+    Mouse.press(studio,studio:layout().wrap)
+    assert(not studio.design.wrap and Layer.valid(studio.layer,body))
+    studio:undo()
+    assert(studio.design.wrap and studio.design.strength == 50)
+    studio:undo()
+    assert(studio.layer == originalBand)
+    Mouse.press(studio,studio:layout().tiles[2])
+    assert(not studio.design.wrap and not studio:layout().wrap)
+    studio:undo()
+    assert(studio.layer == originalBand)
+    Mouse.press(studio,studio:layout().browse)
+    Mouse.press(studio,studio:layout().groups[19])
+    Mouse.press(studio,studio:layout().tiles[1])
+    assert(studio.design.motif == 165 and studio.design.size == 555)
+    Mouse.press(studio,studio:layout().controls[1],1)
+    assert(studio.design.size == 1000 and Layer.valid(studio.layer,body))
+    studio:edit("motif",33)
+    assert(studio.design.size <= 350)
+    editor.studio, editor.preview.player.ink = original, original.original
+    original:focus(11)
+end
