@@ -2,7 +2,9 @@
 
 #include "frustum.hpp"
 #include "objects.hpp"
+#ifndef RPC_GPU
 #include "program.hpp"
+#endif
 
 #include <string>
 #include <vector>
@@ -10,6 +12,16 @@
 namespace rpc {
 class Geometry;
 
+#ifdef RPC_GPU
+namespace gpu {
+class Recorder;
+}
+using SceneryMesh = gpu::MeshBuffer;
+struct SceneryProgram {
+    gpu::Recorder& recorder;
+};
+#else
+using SceneryMesh = Mesh;
 // The two programs for static scenery share their inputs. Shadows only need the depth.
 class SceneryProgram : public Program {
   public:
@@ -21,12 +33,14 @@ class SceneryProgram : public Program {
     bool textured;
 };
 
+#endif
+
 // Collect opaque scenery, skip what the camera cannot see and submit the rest front to back.
 class DrawList {
   public:
     void begin(const Matrix& clip, Vector3 origin);
     void add(const Geometry& geometry, Matrix model);
-    void add(StaticModel& model, int level, const std::vector<Placement>& objects);
+    void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true);
     void submit(const SceneryProgram& program);
 
     // Draw one of several views of the same scenery without giving it up.
@@ -37,7 +51,7 @@ class DrawList {
     struct Item {
         Sphere bounds;
         float distance;
-        const Mesh* mesh;
+        const SceneryMesh* mesh;
         const std::vector<StaticModel::Part>* parts;
         size_t first, count;
     };

@@ -117,12 +117,13 @@ local function publish(self)
     end
 end
 
-function Horizon:update(player, warmup, tiles)
+function Horizon:update(player, warmup, tiles, deadline)
     local x = tiles and tiles.cx or floor(player.x / 48 + 0.5) * 48
     local z = tiles and tiles.cz or floor(player.z / 48 + 0.5) * 48
     if self.dirty or x ~= self.cx or z ~= self.cz then self:request(x, z) end
     if self.required then
-        local deadline = clock.now() + (warmup and 10 or self.detail == 1 and 0.0015 or 0.003)
+        if deadline and #self.queue > 0 and clock.now() >= deadline then return end
+        deadline = deadline or (clock.now() + (warmup and 10 or self.detail == 1 and 0.0015 or 0.003))
         while #self.queue > 0 do
             local patch = table.remove(self.queue)
             patch.mesh = Ground.patch(patch)

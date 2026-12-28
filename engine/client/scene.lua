@@ -46,9 +46,12 @@ function Scene:update(player, actors, time, warmup)
     if self.objects then self.objects:setQuality(range, detail) end
     warmup = warmup or not self.tiles.x
         or (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2 > 144^2
-    self.tiles:update(player, warmup and 10 or nil)
-    if self.horizon then self.horizon:update(player, warmup, self.tiles) end
-    if self.objects then self.objects:update(player) end
+    local deadline = self.tiles:update(player, warmup and 10 or nil)
+    if self.horizon then self.horizon:update(player, warmup, self.tiles, deadline) end
+    if self.objects then
+        self.objects:update(player, not warmup)
+        if not warmup then self.objects:prepare(deadline) end
+    end
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
     end

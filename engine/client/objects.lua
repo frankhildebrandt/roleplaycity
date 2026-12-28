@@ -1,4 +1,5 @@
 local Visibility = require("engine.client.object_visibility")
+local predict = require("engine.client.object_stream")
 local clear = require("table.clear")
 local Objects = {}
 Objects.__index = Objects
@@ -6,13 +7,13 @@ Objects.__index = Objects
 function Objects.new(placements)
     return setmetatable({
         placements = placements, cache = {}, nearby = {}, overview = {}, active = {},
-        range = 2, detail = 2, levels = {},
+        range = 2, detail = 2, levels = {}, queue = {}, retired = {},
     }, Objects)
 end
 
 function Objects:setQuality(range, detail)
     if self.range == range and self.detail == detail then return end
-    if self.range ~= range then self.x = nil end
+    self.x, self.queue, self.retired = nil, {}, {}
     self.range, self.detail, self.levels = range, detail, {}
 end
 
@@ -27,23 +28,26 @@ function Objects:replace(placements, reload)
         self.cache = {}
     end
     self.placements, self.nearby, self.overview = placements, {}, {}
-    self.x, self.levels = nil, {}
+    self.x, self.levels, self.queue, self.retired = nil, {}, {}, {}
     self.hidden, self.preview = nil, nil
 end
 
 -- Keep a compact list for all passes and the original bucket for distant editor cameras.
-function Objects:update(player)
+function Objects:update(player, streaming)
     if self.x and (player.x - self.x)^2 + (player.z - self.z)^2 < 64 then return end
     local index = self.placements.visibility
-    self.x, self.z = player.x, player.z
     self.nearby = Visibility.collect(index, player, self.range)
     self.overview = index:at(player.x, player.z) or {}
+    self.queue, self.retired = streaming and predict(self, player) or {}, {}
+    self.x, self.z = player.x, player.z
     local keep = {}
     if self.preview then keep[self.preview.shape] = true end
     for _, item in ipairs(self.nearby) do keep[item.shape] = true end
     for _, item in ipairs(self.overview) do keep[item.shape] = true end
     for shape, asset in pairs(self.cache) do
-        if not keep[shape] then
+        if not keep[shape] and streaming then
+            self.retired[#self.retired + 1] = shape
+        elseif not keep[shape] then
             release(asset)
             self.cache[shape] = nil
         end
@@ -67,7 +71,7 @@ end
 function Objects:asset(shape)
     local asset = self.cache[shape]
     if asset then return asset end
-    asset = {shape = shape, drafts = {}, batches = {}}
+    asset = {shape = shape, drafts = {}, batches = {}, prepared = {}}
     if shape.levels then
         local ok, model = pcall(StaticModel.new, shape.file)
         if ok then asset.model = model
@@ -76,6 +80,30 @@ function Objects:asset(shape)
     end
     self.cache[shape] = asset
     return asset
+end
+
+-- Deleting a whole bucket can stall the driver too. The next visibility query rechecks every pending release.
+function Objects:prepare(deadline)
+    local retired, queue = self.retired, self.queue
+    if #retired + #queue == 0 then return end
+    deadline = math.min(deadline, clock.now() + 0.0006)
+    while #retired > 0 and clock.now() < deadline do
+        local shape = table.remove(retired)
+        release(self.cache[shape])
+        self.cache[shape] = nil
+    end
+    while #queue > 0 and clock.now() < deadline do
+        local request = queue[#queue]
+        local asset = self:asset(request.shape)
+        if not request.level then
+            queue[#queue] = nil
+        elseif clock.now() >= deadline then
+            return
+        elseif asset.model:prepare(request.level, true) then
+            asset.prepared[request.level] = true
+            queue[#queue] = nil
+        end
+    end
 end
 
 -- Reuse the transform buffers and submit only batches touched by this pass.

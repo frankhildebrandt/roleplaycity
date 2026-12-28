@@ -115,7 +115,7 @@ Texture2D StaticModel::load(const cgltf_image& image) {
 #endif
 }
 
-// Upload a level when it is first drawn.
+// Depth and sky-coverage passes need the geometry but never sample its material.
 const StaticModel::Level& StaticModel::level(int index) {
     if (!data || index < 0 || static_cast<size_t>(index) >= data->meshes_count)
         throw std::runtime_error("Unknown model LOD");
@@ -136,17 +136,29 @@ const StaticModel::Level& StaticModel::level(int index) {
             part.tint = {channel(tint[0]), channel(tint[1]), channel(tint[2]), 255};
             if (const auto* tex = pbr.base_color_texture.texture) {
                 if (!tex->image) throw std::runtime_error("Missing base color texture");
-                part.texture = load(*tex->image);
+                part.image = tex->image;
             }
         }
-#ifdef RPC_GPU
-        part.mesh = upload(primitive, part.texture != nullptr, box);
-#else
-        part.mesh = upload(primitive, part.texture.id != 0, box);
-#endif
+        part.mesh = upload(primitive, part.image != nullptr, box);
         parts.push_back(std::move(part));
     }
     bounds = Sphere::around(box);
     return levels[index];
+}
+
+// Warm at most one new texture per step. A visible colour batch must finish the level immediately.
+bool StaticModel::prepare(int index, bool incremental) {
+    level(index);
+    bool uploaded = false;
+    for (auto& part : levels[index].parts) {
+        if (!part.image) continue;
+        if (incremental && !textures.contains(part.image)) {
+            if (uploaded) return false;
+            uploaded = true;
+        }
+        part.texture = load(*part.image);
+        part.image = nullptr;
+    }
+    return true;
 }
 } // namespace rpc

@@ -18,10 +18,54 @@ thread_local std::array<std::vector<Leaf>, 253> forms;
 Vector3 rotate(Vector3 point, float s, float c) {
     return {c * point.x + s * point.z, point.y, c * point.z - s * point.x};
 }
+
+// Keep the Lua generator's double precision until the final vertex conversion.
+Vector3 point(double x, double y, double z) {
+    return {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
+}
 } // namespace
 
 void Geometry::clearPlants() {
     for (auto& form : forms) form.clear();
+}
+
+// Bend the blades of a whole clump in one call. Lua chooses its roots, dimensions and palette.
+void Geometry::grass(double x, double y, double z, double seed, double size, int count,
+                     uint32_t first, uint32_t second, uint32_t third, uint32_t fourth) {
+    const uint32_t colors[]{first, second, third, fourth};
+    if (count < 1 || count > 16) throw std::invalid_argument("Invalid grass blade count");
+    for (int i = 0; i < count; ++i) {
+        const double a = seed * 31 + i * 2.4;
+        const double u = std::cos(a), v = std::sin(a);
+        const double span = size * (0.18 + i * 0.069);
+        const double h = size * (1 - i * (0.051 + 0.022 * std::sin(a * 5)));
+        const double w = size * (count < 6 ? 0.095 : 0.06) * (1 + 0.22 * v);
+        const auto base = point(x + span * 0.27 * u, y - 0.09, z + span * 0.27 * v);
+        const double mx = x + span * 0.53 * u, my = y + h * 0.61, mz = z + span * 0.53 * v;
+        const auto tip = point(x + span * u, y + h, z + span * v);
+        triangle(base, point(mx - v * w, my, mz + u * w), tip, colors[i % 3]);
+        triangle(base, tip, point(mx + v * w, my, mz - u * w), colors[i % 3 + 1]);
+    }
+}
+
+// Sweep paired leaflets over a curved spine and taper each frond towards its tip.
+void Geometry::fern(double x, double y, double z, double seed, double height,
+                    uint32_t first, uint32_t second, uint32_t third, uint32_t fourth) {
+    const uint32_t colors[]{first, second, third, fourth};
+    for (int i = 0; i < 6; ++i) {
+        const double a = seed * 53 + i * 2.4;
+        const double u = std::cos(a) * height * 1.42, v = std::sin(a) * height * 1.42;
+        const double lift = height * (1 - 0.07 * i);
+        auto base = point(x, y - 0.06, z);
+        for (int j = 1; j <= 6; ++j) {
+            const double t = j / 6.0, w = 0.19 - 0.13 * t;
+            const double bx = x + u * t, by = y + lift * (3 - 2 * t) * t * 0.9, bz = z + v * t;
+            const auto tip = point(bx, by, bz);
+            triangle(base, point(bx - v * w, by - height * 0.09, bz + u * w), tip, colors[j % 3]);
+            triangle(base, tip, point(bx + v * w, by - height * 0.09, bz - u * w), colors[j % 3 + 1]);
+            base = tip;
+        }
+    }
 }
 
 // Use one Lua call instead of replaying every triangle of a familiar plant.

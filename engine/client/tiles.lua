@@ -4,7 +4,7 @@ Tiles.__index = Tiles
 local abs, max = math.abs, math.max
 local close = {32, 38, 50}
 local middle = {60, 81, 105}
-local budgetSeconds = {0.0015, 0.003, 0.003}
+local budgetSeconds = {0.001, 0.0015, 0.0015}
 
 function Tiles.new(grid, scenery)
     return setmetatable({
@@ -86,13 +86,13 @@ function Tiles:request(point)
     self.queue, self.x, self.z, self.dirty = queue, point.x, point.z, false
 end
 
+-- Include cell generation in the budget shared with the horizon and upcoming object materials.
 function Tiles:update(point, budget)
+    local deadline = clock.now() + (budget or budgetSeconds[self.detail])
     if self.dirty or not self.x or (point.x - self.x)^2 + (point.z - self.z)^2 > 4 then
         self:request(point)
     end
-    if #self.queue == 0 then return end
     local target = self.pending or self.loaded
-    local deadline = clock.now() + (budget or budgetSeconds[self.detail])
     while #self.queue > 0 do
         local tile = table.remove(self.queue)
         local id = tile.cell.id
@@ -103,6 +103,7 @@ function Tiles:update(point, budget)
         if old then old.mesh:release() end
         if clock.now() >= deadline then break end
     end
+    return deadline
 end
 
 return Tiles

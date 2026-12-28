@@ -48,6 +48,7 @@ class StaticModel {
         Texture2D texture{};
 #endif
         bool doubleSided = false;
+        const cgltf_image* image{};
     };
     struct Level {
         std::vector<Part> parts;
@@ -55,6 +56,7 @@ class StaticModel {
     };
 
     const Level& level(int index);
+    bool prepare(int index, bool incremental);
     void release();
 
   private:

@@ -32,6 +32,10 @@ class Geometry {
     void particle(float x, float y, float z, float phase, float seed);
     void grid(float x, float z, float step, int side, const std::vector<Sample>& samples, bool textured);
     bool plant(Vector3 base, float height, float flexibility, int key, float yaw);
+    void grass(double x, double y, double z, double seed, double size, int count,
+               uint32_t first, uint32_t second, uint32_t third, uint32_t fourth);
+    void fern(double x, double y, double z, double seed, double height,
+              uint32_t first, uint32_t second, uint32_t third, uint32_t fourth);
     void still();
     static void clearPlants();
     std::size_t triangles() const { return vertices.size() / 3; }

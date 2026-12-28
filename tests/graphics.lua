@@ -28,6 +28,7 @@ if arg[2] == "weather" then return require("tests.weather_graphics")(client, Gam
 if arg[2] == "scenes" then return require("tests.render_scenes").capture(client, Game) end
 if arg[2] == "flicker" then return require("tests.render_flicker").run(client, Game) end
 if arg[2] == "materials" then return require("tests.render_materials")(client, Game) end
+if arg[2] == "stream" then return require("tests.stream_drive")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end

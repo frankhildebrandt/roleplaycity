@@ -1,7 +1,7 @@
 local Visibility = {}
 local floor, max, min = math.floor, math.max, math.min
 local scale = {0.75, 1, 1.3}
-local extension = 160
+local padding, extension = 24, 160
 
 -- Keep the standard door and furniture range even at the lowest setting.
 local function reach(item, range)
@@ -13,12 +13,17 @@ local function reach(item, range)
     return item.range
 end
 
+-- Include eight metres of movement, camera zoom, sliding doors and LOD hysteresis.
+function Visibility.near(item, x, z, range)
+    local dx, dz = item.cx - x, item.cz - z
+    local limit = reach(item, range) + item.radius + padding
+    return dx*dx + dz*dz <= limit*limit
+end
+
 -- Query adjacent buckets for the extra range without changing the world's spatial index.
--- Leave room for eight metres of movement, camera zoom, sliding doors and LOD hysteresis.
 function Visibility.collect(index, point, range)
     local x, z, size = point.x, point.z, index.size
     if not size then return index:at(x, z) or {} end
-    local padding = 24
     local offset = padding + (range == 3 and extension or 0)
     local seen, result = {}, {}
     for i = floor((x - offset) / size), floor((x + offset) / size) do
@@ -27,9 +32,7 @@ function Visibility.collect(index, point, range)
             for _, item in ipairs(items or {}) do
                 if not seen[item] then
                     seen[item] = true
-                    local dx, dz = item.cx - x, item.cz - z
-                    local limit = reach(item, range) + item.radius + padding
-                    if dx*dx + dz*dz <= limit*limit then result[#result + 1] = item end
+                    if Visibility.near(item, x, z, range) then result[#result + 1] = item end
                 end
             end
         end
@@ -42,6 +45,7 @@ function Visibility.level(self, item, camera, sx, sz, shadow)
     local dx, dz = item.cx - camera.eye.x, item.cz - camera.eye.z
     local radius, distance = item.radius, dx*dx + dz*dz
     local previous = self.levels[item]
+    local track = not shadow and not camera.reflected and not camera.overview and not camera.prediction
     local limit = reach(item, self.range) + (previous and 4 or 0)
     if shadow then
         limit = min(shadow, limit)
@@ -49,7 +53,7 @@ function Visibility.level(self, item, camera, sx, sz, shadow)
         limit = max(240, item.range, limit)
     end
     if distance > (limit + radius)^2 then
-        if not shadow and not camera.reflected and not camera.overview then self.levels[item] = nil end
+        if track then self.levels[item] = nil end
         return
     end
     if not shadow and not camera.overview and dx*sx + dz*sz < -radius then return end
@@ -66,7 +70,7 @@ function Visibility.level(self, item, camera, sx, sz, shadow)
         if previous and previous <= 1 then middle = middle * 1.1 end
     end
     local level = distance < close*close and 0 or distance < middle*middle and 1 or 2
-    if not shadow and not camera.overview then self.levels[item] = level end
+    if track then self.levels[item] = level end
     return level
 end
 

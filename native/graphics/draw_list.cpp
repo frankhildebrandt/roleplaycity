@@ -1,5 +1,8 @@
 #include "draw_list.hpp"
 #include "geometry.hpp"
+#ifdef RPC_GPU
+#include "gpu/recorder.hpp"
+#endif
 
 #include <algorithm>
 
@@ -12,6 +15,7 @@ float reach(const rpc::Sphere& sphere) {
     return Vector3Length(sphere.center) + sphere.radius;
 }
 
+#ifndef RPC_GPU
 void drawPart(const rpc::StaticModel::Part& part, const rpc::SceneryProgram& program, int count) {
     if (program.textured) {
         const auto tint = ColorNormalize(part.tint);
@@ -23,6 +27,7 @@ void drawPart(const rpc::StaticModel::Part& part, const rpc::SceneryProgram& pro
     glDrawElementsInstanced(GL_TRIANGLES, 3 * part.mesh.triangleCount, GL_UNSIGNED_SHORT, nullptr, count);
     if (part.doubleSided) rlEnableBackfaceCulling();
 }
+#endif
 } // namespace
 
 namespace rpc {
@@ -39,7 +44,11 @@ void DrawList::clear() {
 }
 
 void DrawList::add(const Geometry& geometry, Matrix model) {
+#ifdef RPC_GPU
+    if (!geometry.mesh()) return;
+#else
     if (!geometry.mesh().vboId) return;
+#endif
     model.m12 -= origin.x;
     model.m13 -= origin.y;
     model.m14 -= origin.z;
@@ -49,7 +58,7 @@ void DrawList::add(const Geometry& geometry, Matrix model) {
     models.push_back(model);
 }
 
-void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& objects) {
+void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured) {
     const auto& [parts, bounds] = model.level(level);
     Item item{{{}, INFINITY}, INFINITY, nullptr, &parts, placements.size(), 0};
     for (const auto& object : objects) {
@@ -60,7 +69,9 @@ void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& 
         placements.push_back(object);
         ++item.count;
     }
-    if (item.count) items.push_back(item);
+    if (!item.count) return;
+    if (textured) model.prepare(level, false);
+    items.push_back(item);
 }
 
 // Skinned and transparent surfaces blend over the finished scenery, so call this before drawing them.
@@ -72,6 +83,19 @@ void DrawList::submit(const SceneryProgram& program) {
 }
 
 void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
+#ifdef RPC_GPU
+    for (const auto& item : items) {
+        if (!view.contains(item.bounds)) continue;
+        if (item.mesh) {
+            program.recorder.geometry(*item.mesh, models[item.first]);
+            continue;
+        }
+        for (size_t i = 0; i < item.count; i += batch) {
+            const size_t count = std::min(batch, item.count - i);
+            program.recorder.instances(*item.parts, {placements.data() + item.first + i, count});
+        }
+    }
+#else
     glUseProgram(program.shader().id);
     bindTexture(0, GL_TEXTURE_2D, rlGetTextureIdDefault());
     int surface = -1;
@@ -95,5 +119,6 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
     glUseProgram(0);
+#endif
 }
 } // namespace rpc

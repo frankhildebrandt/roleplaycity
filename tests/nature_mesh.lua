@@ -1,5 +1,6 @@
 local Materials = require("games.linden.scenery.materials")
-local Mesh = {}
+local Cover = require("tests.ground_cover")
+local Mesh = {grass = Cover.grass, fern = Cover.fern}
 Mesh.__index = Mesh
 
 function Mesh.new()

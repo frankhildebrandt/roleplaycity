@@ -83,10 +83,10 @@ local function streaming()
     local grid = Grid.new(48, 512, function() end)
     local tiles = Tiles.new(grid, {tile = function() return mesh("tile") end})
     local horizon, point = Horizon.new(), {x = 0, y = 2, z = 0}
-    local function step(x, warmup)
+    local function step(x, warmup, shared)
         point.x = x
-        tiles:update(point, warmup and 10 or 0)
-        horizon:update(point, warmup, tiles)
+        local deadline = tiles:update(point, warmup and 10 or 0)
+        horizon:update(point, warmup, tiles, shared and deadline)
     end
     local function quality(range, detail)
         tiles:setQuality(range, detail)
@@ -101,7 +101,9 @@ local function streaming()
     assert(uploads == total)
     step(26, true)
     assert(tiles.cx == 0)
-    step(30)
+    local before = uploads
+    step(30, false, true)
+    assert(uploads == before + 1, "The horizon exceeded the shared budget")
     assert(tiles.pending and horizon.required)
     coverage(tiles, horizon, 0, 0, 2)
     step(18, true)
@@ -194,6 +196,74 @@ local function models()
     assert(not next(objects.cache) and not objects.hidden and not objects.preview)
 end
 
+-- Look ahead without changing real camera LODs, even on a reversal or an interrupted release.
+local function prediction()
+    local world = Placements.new(48, function() return 0 end)
+    local box = {x = 0, y = 1, z = 0, w = 1, h = 2, d = 0.1}
+    for _, name in ipairs({"front", "rear"}) do
+        world.library[name] = {levels = {{}, {}, {}}, file = name, colliders = {}, range = 90, bounds = box}
+    end
+    world:place("front", {x = 36})
+    world:place("front", {x = 37})
+    world:place("rear", {x = -36})
+    local objects, front = Objects.new(world), world.library.front
+    local function move(x) objects:update({x = x, z = 0}, true) end
+    local steps = 0
+    clock.now = function() return time end
+    StaticModel.new = function(path)
+        local asset = mesh(path)
+        function asset:prepare(level, incremental)
+            assert(live[self] == "front" and level == 0 and incremental)
+            time, steps = time + 0.001, steps + 1
+            return steps == 2
+        end
+        return asset
+    end
+    move(0)
+    assert(#objects.queue == 0)
+    move(8)
+    assert(#objects.queue == 1 and not next(objects.levels))
+    objects:prepare(time)
+    assert(not next(objects.cache))
+    objects:prepare(time + 1)
+    assert(steps == 1 and #objects.queue == 1)
+    move(0)
+    assert(#objects.queue == 1 and objects.queue[1].shape == world.library.rear)
+    move(8)
+    objects:prepare(time + 1)
+    local model = objects.cache[front].model
+    assert(steps == 2 and #objects.queue == 0 and not next(objects.levels))
+    move(16)
+    assert(#objects.queue == 0)
+    move(600)
+    objects:prepare(time)
+    assert(live[model] and #objects.retired == 1)
+    move(8)
+    objects:prepare(time + 1)
+    assert(live[model] and #objects.retired == 0)
+    move(600)
+    objects:prepare(time + 1)
+    assert(not live[model] and not next(objects.cache))
+    move(0)
+    move(8)
+    objects:setQuality(3, 3)
+    assert(#objects.queue == 0)
+
+    -- A lamp may see a new model before the driver does. Stage only its file outside the padded list.
+    local nextWorld = Placements.new(48, function() return 0 end)
+    nextWorld.library.front = front
+    nextWorld:place("front", {x = 130})
+    objects = Objects.new(nextWorld)
+    move(0)
+    move(8)
+    assert(#objects.nearby == 0 and #objects.queue == 1 and not objects.queue[1].level)
+    objects:prepare(time + 1)
+    assert(steps == 2 and objects.cache[front].model)
+    objects:replace(nextWorld, true)
+    assert(not next(objects.cache))
+end
+
 streaming()
 models()
+prediction()
 clock, Geometry, StaticModel, Ground.patch = oldClock, geometry, model, patch

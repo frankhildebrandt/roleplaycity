@@ -54,6 +54,8 @@ local island = World.new({size = 48, extent = Atlas.extent, generate = function(
 end})
 local probe, examined = {}, {}
 function probe:triangle() end
+function probe:grass() end
+function probe:fern() end
 function probe:tube() end
 function probe:still() end
 function probe:plant(dx, y, dz, h, flex, key)

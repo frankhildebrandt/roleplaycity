@@ -216,6 +216,8 @@ void bindGeometry(sol::state& lua) {
         return g.plant({x, y, z}, height, flex, key.value_or(0), yaw.value_or(0));
     });
     shape.set_function("still", &Geometry::still);
+    shape.set_function("grass", &Geometry::grass);
+    shape.set_function("fern", &Geometry::fern);
     shape.set_function("clearPlants", &Geometry::clearPlants);
     shape.set_function("triangles", &Geometry::triangles);
     shape.set_function("particle", &Geometry::particle);

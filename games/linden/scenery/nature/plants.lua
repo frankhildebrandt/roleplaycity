@@ -11,41 +11,6 @@ local blades = Materials.palette(Materials.leaves, {
 })
 local petals = {0xf6edd1, 0xe6b33d, 0x8984ce, 0xc36a4c}
 
--- Bend individual blades away from a shared crown at the terrain height.
-local function grass(g, x, y, z, seed, size, colors, n)
-    for i = 0, n - 1 do
-        local a = seed * 31 + i * 2.4
-        local u, v = cos(a), sin(a)
-        local span = size * (0.18 + i * 0.069)
-        local h = size * (1 - i * (0.051 + 0.022 * sin(a * 5)))
-        local w = size * (n < 6 and 0.095 or 0.06) * (1 + 0.22 * sin(a))
-        local bx, bz = x + span * 0.27 * u, z + span * 0.27 * v
-        local mx, my, mz = x + span * 0.53 * u, y + h * 0.61, z + span * 0.53 * v
-        local tx, ty, tz = x + span * u, y + h, z + span * v
-        g:triangle(bx,y-0.09,bz, mx-v*w,my,mz+u*w, tx,ty,tz, colors[i % 3 + 1])
-        g:triangle(bx,y-0.09,bz, tx,ty,tz, mx+v*w,my,mz-u*w, colors[i % 3 + 2])
-    end
-end
-
--- Sweep paired leaflets over a curved spine and taper each frond towards its tip.
-local function fern(g, x, y, z, seed, h)
-    local green = blades.forest
-    for i = 0, 5 do
-        local a = seed * 53 + i * 2.4
-        local u, v = cos(a) * h * 1.42, sin(a) * h * 1.42
-        local lift = h * (1 - 0.07 * i)
-        local ax, ay, az = x, y - 0.06, z
-        for j = 1, 6 do
-            local t = j / 6
-            local bx, by, bz = x + u * t, y + lift * (3 - 2*t) * t * 0.9, z + v * t
-            local w = 0.19 - 0.13 * t
-            g:triangle(ax,ay,az, bx-v*w,by-h*0.09,bz+u*w, bx,by,bz, green[1 + j % 3])
-            g:triangle(ax,ay,az, bx,by,bz, bx+v*w,by-h*0.09,bz-u*w, green[2 + j % 3])
-            ax, ay, az = bx, by, bz
-        end
-    end
-end
-
 -- Give seed heads a silhouette even when viewed along the stem.
 local function grain(g, x, y, z, seed, h, colors)
     for i = 0, 2 do
@@ -80,7 +45,7 @@ function Plants.sprig(g, x, y, z, biome, seed)
     local h = (biome == "sand" or biome == "field") and 0.43 or 0.24
     h = h * (0.74 + 0.67 * seed)
     g:plant(x, y, z, h, 4)
-    grass(g, x, y, z, seed, h, blades[biome], 5)
+    g:grass(x, y, z, seed, h, 5, unpack(blades[biome]))
     g:still()
 end
 
@@ -96,17 +61,17 @@ function Plants.patch(g, x, y, z, biome, seed, detail, patch)
     local colors = blades[biome]
     g:plant(x, y, z, h, fronds and 2.5 or 4)
     if detail == 1 then
-        grass(g, x, y, z, seed, h, colors, 4)
+        g:grass(x, y, z, seed, h, 4, unpack(colors))
     elseif fronds then
-        fern(g, x, y, z, seed, h)
+        g:fern(x, y, z, seed, h, unpack(colors))
     elseif grainHead then
-        grass(g, x, y, z, seed, h*0.76, colors, 9)
+        g:grass(x, y, z, seed, h*0.76, 9, unpack(colors))
         grain(g, x, y, z, seed, h, colors)
     elseif flower then
-        grass(g, x, y, z, seed, h*0.63, colors, 7)
+        g:grass(x, y, z, seed, h*0.63, 7, unpack(colors))
         flowers(g, x, y, z, seed, h, petals[math.floor((patch or seed) * #petals) % #petals + 1])
     else
-        grass(g, x, y, z, seed, h, colors, 10)
+        g:grass(x, y, z, seed, h, 10, unpack(colors))
     end
     g:still()
 end

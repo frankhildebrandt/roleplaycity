@@ -50,3 +50,32 @@ assert(g:plant(3, 9, 8, 7, .8, 24, -1.3))
 g:still()
 assert(g:triangles() == 2)
 Geometry.clearPlants()
+
+-- Compare identical patches at the Lua/native boundary, without creating a graphics context.
+local reference = require("tests.ground_cover")
+local function undergrowth(build)
+    local mesh = Geometry.new()
+    local colors = {0x2c112233, 0x2c222222, 0x2c334455, 0x2c445566}
+    local before = os.clock()
+    for i = 1, 512 do
+        local x, y, z, seed = i % 21 - 10, i / 1024, i % 31 - 15, i / 512
+        mesh:plant(x, y, z, .6, 4)
+        build.grass(mesh, x, y, z, seed, .6, 10, unpack(colors))
+        mesh:still()
+        mesh:plant(x, y, z, .4, 2.5)
+        build.fern(mesh, x, y, z, seed, .4, unpack(colors))
+        mesh:still()
+    end
+    assert(mesh:triangles() == 512 * (20 + 72))
+    return (os.clock() - before) * 1000
+end
+
+local lua, native = {}, {}
+for i = 1, 7 do
+    if i % 2 == 0 then native[i], lua[i] = undergrowth(Geometry), undergrowth(reference)
+    else lua[i], native[i] = undergrowth(reference), undergrowth(Geometry) end
+    collectgarbage("collect")
+end
+table.sort(lua)
+table.sort(native)
+print(("1024 plants, 47104 triangles, median CPU Lua %.3f ms / native %.3f ms"):format(lua[4], native[4]))
