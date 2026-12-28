@@ -40,7 +40,7 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 ## Die Insel erkunden und bebauen
 
-Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [19 begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Beide Spieler können vom Ankunftspunkt mit **W** gerade hineingehen. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
+Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [25 begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
@@ -65,15 +65,15 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 | Reiter | Auswahl |
 | --- | --- |
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
-| Körper | Neun Größen pro Grundkörper, Statur und Muskulatur |
+| [Körper](docs/charaktere.md#körper-und-passform) | Neun Größen je Grundkörper, Statur, Muskulatur, Brustkorbumfang, Volumen, Dekolleté und getrennte Feinregler für links und rechts |
 | [Gesicht](docs/gesichter.png) | Form, Augen, Nase, Mund, Brauen, Ohren, Sommersprossen, Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
-| Haare | 70 Frisuren oder rasierter Kopf, neun Haarfarben, sechs Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
-| Stil | Oberteil, Hose, Unterwäsche, Jacke, Handschuhe, Socken, Schuhe, Hals, Kopfbedeckung, Brille, Maske, beide Handgelenke, beide Ohren und alle zehn Finger |
+| Haare | 70 Frisuren oder rasierter Kopf, neun Haarfarben, 31 Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
+| [Stil](docs/charaktere.md#kleidung-kombinieren) | Oberteile, Hosen, Kleider, Jacken, Wäsche, Bademode, Kostüme, Strümpfe, Socken, [Schuhe](docs/schuhe.md), Handschuhe, Hals, Kopf, Brille, Maske, Handgelenke, Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
 
-- **F** öffnet im Haarreiter den [Frisurenkatalog](docs/charaktere.md#frisuren). Mit **Q/E** filterst du nach Länge und Stil. **1/2/3** wechseln zwischen Vorderansicht, Profil und Rückseite.
-- **Tab** wechselt den Reiter, **Q/E** den Gesichtsbereich. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
+- **F** öffnet im Haarreiter den [Frisurenkatalog](docs/charaktere.md#frisuren). In der Zeile **Bart** öffnet **F** die Bartauswahl. **Q/E** filtern beide Kataloge nach Länge und Stil, **R** entfernt die Filter. **1/2/3** wechseln zwischen Vorderansicht, Profil und Rückseite.
+- **Tab** wechselt den Reiter, **Q/E** den Bereich für Körper, Gesicht oder Stil. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
 - **A/D** dreht die Figur. Die **Leertaste** wechselt zwischen Porträt und Ganzkörperansicht.
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Du hörst die Umgebung weiter, dein Mikrofon bleibt aus.
@@ -97,9 +97,10 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 
 | Taste | Aktion |
 | --- | --- |
-| W A S D | Joggen, im Auto Gas geben, lenken und bremsen |
-| Strg, Umschalttaste, beide zusammen | Gehen, rennen, sprinten. Im Auto bremst die Umschalttaste. |
+| W A S D | Gehen, im Auto Gas geben, lenken und bremsen |
+| Strg, Umschalttaste, beide zusammen | Joggen, rennen, sprinten. Im Auto bremst die Umschalttaste. |
 | Leertaste, X | Springen, fallen lassen oder wieder aufstehen |
+| E, dann W oder S | Eine [Hafenleiter](docs/stege.md) greifen und hinauf- oder hinunterklettern |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
 | C, Mausrad | Perspektive wechseln, zoomen |
 | P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
@@ -145,7 +146,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 9 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit Protokollversion 10 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank
@@ -183,4 +184,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache und des Ausgucks. Viele Gebäude sind bislang Kulissen. Freie Etagenplanung beim Import, Fahrzeuge, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Zehn [Autos](docs/autos.md) lassen sich fahren. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
