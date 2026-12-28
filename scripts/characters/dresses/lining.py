@@ -20,6 +20,7 @@ def undershorts(model):
     taper = fade(0.276, 0.091, drop)
     x *= 1 - 0.216 * taper
     z -= (z + 0.028) * 0.282 * taper
+    z += 0.024 * fade(0, 0.081, -z) * fade(0.149, 0.057, drop)
     piece.cut(1000 * (drop + 0.106), SKIN)
     piece.cut(1000 * (0.180 - (block.hip - piece.points[:, 1])), LEGS)
     return piece

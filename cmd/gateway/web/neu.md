@@ -1,20 +1,18 @@
-# Eure Garderobe und die Tattoo-Studios
+# Lindenholm bekommt eine Klangkulisse
 
-**Kleidung kombinieren**
-• Öffnet **Stil** in der Anprobe oder **I** für eure eigenen Sachen. Klickt einen der 16 Plätze neben eurer Figur an. Die Vorschau zeigt euch die Schnitte am eigenen Körper.
-• Probiert ein bedrucktes T-Shirt oder eine Korsage unter dem offenen Sakko. Auch ein Bikini mit Crop-Top und Jacke darüber geht. Socken passen über Strümpfe oder eine der beiden Strumpfhosen.
-• Wählt aus 64 Stoffvarianten in elf Gruppen, darunter acht Spitzenmuster. Für Shirts gibt es 24 eigene Drucke vom Leuchtturm bis zur Pechkatze.
-• Ein Rechtsklick auf einen Platz legt das Teil ab. **Ganzkörper** zeigt alle Schichten zusammen. Mit **B** wechselt ihr im Inventar zwischen Garderobe und Taschen.
+**Vom Strand ins Café**
+• Am Wasser hört ihr die Brandung. Bei Regen ändern sich die Schritte, drinnen wird das Wetter leiser. Achtet auf den Wechsel von Sand zu Pflaster und Holzboden.
+• Die Schritte setzen mit den Füßen auf. Schuhe und Tempo verändern den Klang. In der Nähe hört ihr auch andere Figuren, Türen und vorbeifahrende Autos.
+• Taschen, Gegenstände und Zahlungen haben eigene Geräusche. Unter **O → Ton** regelt ihr die Lautstärke für Insel und Wetter, Schritte, Fahrzeuge und Aktionen. **Esc** nimmt eure Änderungen zurück. Die Lautstärke des Sprachchats bleibt davon unabhängig.
 
-**Körper und Passform**
-• Unter **Körper → Silhouette** stellt ihr Körperfülle, Bauch, Hüftbreite, Gesäß, Oberschenkel und Oberarme einzeln ein. Vier neue Vorlagen bieten euch einen Einstieg.
-• Wir haben die Innenseiten der Oberschenkel und den Kragen offener Jacken korrigiert. Bei kräftigeren Figuren setzen die Füße weiter auseinander auf.
+**Licht auf der Insel**
+• Läden, Leuchtturm und Straßenlaternen kommen bei Dunkelheit stärker zur Geltung. Wetter, Tageszeit und Ort beeinflussen die Farbstimmung. Bei **Küstenschnitt** könnt ihr sehen, wie das Licht auf unterschiedliche Oberflächen fällt.
+• Unter **O → Licht** könnt ihr Lichtschein, Farbstimmung, Lichtkegel und Glanz einzeln anpassen. Für ältere Geräte gibt es beim Bildaufbau die Einstellung **Effizient**.
 
-**Tattoos frei platzieren**
-• Besucht **Stich & Sturm** im Westhafen oder **Mohn & Tinte** im Südhafen und drückt **K**. Unter den 64 Motiven findet ihr jetzt auch Punk, Gothic, Realismus und Blackout. Probiert farbige Motive und Schwarzweiß aus.
-• Ein Klick setzt das Motiv direkt auf die Haut. Zieht mit links, um die Ansicht zu verschieben. Mit rechts oder **Umschalt + links** dreht ihr sie. Mit dem Mausrad oder zwei Fingern auf dem Trackpad zoomt ihr zur gewählten Stelle.
-• Mit **V** seht ihr, wie der Entwurf zu euren Sachen passt. Die 16 Plätze lassen sich einzeln ein- und ausblenden. Eure Garderobe bleibt dabei unverändert.
-• **Jetzt stechen** fügt eine dauerhafte Schicht hinzu. Ihr könnt beliebig viele Motive übereinanderlegen. Auch frühere Tattoos bleiben erhalten.
+**Tattoos mit Kleidung platzieren**
+• Im Studio könnt ihr ein Motiv jetzt direkt in eurer Kleidung setzen und verschieben. Auch ein Klick auf den Stoff trifft die Haut darunter. Mit **V** seht ihr die Stelle in der Studioansicht und wechselt zurück. Die Kleidung selbst bleibt unbedruckt.
+• Tattoos folgen dem Arm um die Rundung und reichen an der Hüfte bis zum Bund. Ein Träger verdeckt nur den Teil, den er tatsächlich bedeckt. Bereits gestochene Motive bleiben erhalten.
 
-**Wichtig vor dem Stechen**
-Am Empfang im Erdgeschoss des **Krankenhauses** könnt ihr mit **E** oder **K** nach Bestätigung alle Tattoos zusammen entfernen. Einzelne fertige Motive lassen sich nicht löschen. Auch ein freigegebener vollständiger Charakterreset entfernt alle Tattoos.
+**Gesten, Hände und Kleider**
+• Alle zwölf Gesten unter **J** haben einen eigenen Anfang und Ausklang. Beim Wechsel gehen die Bewegungen ineinander über. Winken und Klatschen könnt ihr im Takt verlängern.
+• Bei kräftigen Figuren haben die Arme vor dem Bauch mehr Platz. Der Kleidsaum bleibt offen, die Innenseite ist einfarbig. Darunter sitzt eine blickdichte Shorts. Beim Gehen und Sitzen folgt der Stoff den Beinen.

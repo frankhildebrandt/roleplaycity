@@ -1,7 +1,22 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Stockings = require("games.linden.character.stockings")
 local Torso = require("games.linden.character.torso")
+local Tempo = require("games.linden.character.animation.tempo")
+local Outfit = require("games.linden.character.outfit")
 local Rig, loads = {}, 0
+
+assert(Outfit.skirt({dress = 2}) and Outfit.skirt({swim = 11}))
+assert(not Outfit.skirt({dress = 2, swim = 3}) and not Outfit.skirt({dress = 2, duty = true}))
+for _, speed in ipairs({1.55, 5.8, 7.6}) do
+    local plain, skirt = Tempo.update({}, speed, 1, 1), Tempo.update({}, speed, 1, 1, 0, true)
+    for name, value in pairs(plain) do
+        if name == "lift" and speed > 2 then
+            assert(skirt.lift < value and skirt.lift > 0.20)
+        else
+            assert(skirt[name] == value)
+        end
+    end
+end
 
 -- Keep this fake rig local so the same test can also run inside the native test process.
 function Rig.new(path)

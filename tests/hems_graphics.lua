@@ -7,9 +7,13 @@ local function fitting(renderer, body, name, cuts, poses)
         local pose = poses[math.ceil(i / #cuts)]
         local look = Look.neutral()
         look.body, look.dress = body, cuts[(i - 1) % #cuts + 1]
-        look.dressPrint, look.dressColor, look.skin = 11, 9, 3
+        look.dressPrint, look.dressColor, look.skin = pose.plain and 1 or 11, 9, 3
+        look.height = pose.height or 5
         look.build, look.fitness = pose.build or 5, pose.fitness or 4
-        if pose.full then look.fullness, look.thighSize, look.hipWidth, look.glutes = 9, 9, 9, 9 end
+        if pose.full then
+            look.fullness, look.thighSize, look.hipWidth, look.glutes = 9, 9, 9, 9
+            look.armSize, look.belly = 9, 9
+        end
         p.state.look, p.state.sitting = Look.encode(look), pose.seat
         p.yaw, p.tilt, p.id = pose[1], math.rad(pose[2]), 1
         p.speed, p.lead = pose[3] or 0, pose[4]
@@ -32,10 +36,16 @@ return function(renderer)
             {1.31, 0, seat = true, distance = 2.95},
             {0.35, -13, seat = true, distance = 2.95, build = 9, full = true},
         })
+        fitting(renderer, body, "sprint", {3, 7, 9, 18}, {
+            {0.64, 0, 7.6, 76, build = 9, fitness = 1, height = 9, full = true, target = 0.86, plain = true},
+            {0.64, 0, 7.6, 76, build = 9, fitness = 1, height = 9, target = 0.86, plain = true},
+            {2.7, 0, 7.6, 94, distance = 3.3, target = 0.54, plain = true},
+        })
         fitting(renderer, body, "lang", {5, 8, 9, 21}, {
             {2.78, 13, 1.55, 76, distance = 3.25, target = 0.53},
             {1.24, 0, 5.8, 87, distance = 3.25, target = 0.53},
             {0.68, 0, seat = true, distance = 3.25, target = 0.53},
+            {2.7, 0, 7.6, 94, distance = 3.3, target = 0.54, plain = true},
         })
     end
     print("PASS open hems | both rigs, walk, run, sprint, seated and low camera")

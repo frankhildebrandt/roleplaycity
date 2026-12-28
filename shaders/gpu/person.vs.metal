@@ -88,7 +88,7 @@ float3 freeDrape(thread const float4& rest, thread const float4x4& left, thread 
     float width = 0.0900000035762786865234375 + (0.800000011920928955078125 * span);
     float3 shift = mix(a, b, float3(smoothstep(-width, width, turn))) - hang;
     float thigh = smoothstep(0.0599999986588954925537109375, 0.319999992847442626953125, span) * (1.0 - smoothstep(0.23000000417232513427734375, 0.37999999523162841796875, drop));
-    float3 offset = float3(rest.x * (1.0 + (0.2199999988079071044921875 * thigh)), 0.0, rest.z + 0.0240000002086162567138671875);
+    float3 offset = float3(rest.x * (1.0 + (0.100000001490116119384765625 * thigh)), 0.0, rest.z + 0.0240000002086162567138671875);
     float belowKnee = smoothstep(0.23000000417232513427734375, 0.519999980926513671875, drop);
     float slack = fast::max(0.0, length(offset.xz) - ((0.180000007152557373046875 - (0.054999999701976776123046875 * belowKnee)) + (0.0900000035762786865234375 * thigh)));
     float3 _225 = shift;
@@ -96,8 +96,29 @@ float3 freeDrape(thread const float4& rest, thread const float4x4& left, thread 
     float2 _235 = _233.xz * fast::max(0.2800000011920928955078125, 1.0 - (slack / fast::max(length(_225.xz), 0.02500000037252902984619140625)));
     shift.x = _235.x;
     shift.z = _235.y;
-    float lift = ((0.02700000070035457611083984375 * smoothstep(0.039999999105930328369140625, 0.25, span)) + (0.03599999845027923583984375 * thigh)) * smoothstep(-0.0199999995529651641845703125, 0.119999997317790985107421875, -offset.z);
-    shift.y = ((fast::clamp(shift.y, -0.0199999995529651641845703125, 0.12999999523162841796875) * 0.7400000095367431640625) + (0.0390000008046627044677734375 * smoothstep(0.100000001490116119384765625, 0.4000000059604644775390625, length(shift.xz)))) + lift;
+    float front = smoothstep(-0.0199999995529651641845703125, 0.119999997317790985107421875, -offset.z);
+    float lift = ((0.02700000070035457611083984375 * smoothstep(0.039999999105930328369140625, 0.25, span)) + (0.0240000002086162567138671875 * thigh)) * front;
+    shift.y = ((fast::clamp(shift.y, -0.0199999995529651641845703125, 0.119999997317790985107421875) * 0.4699999988079071044921875) + (0.0199999995529651641845703125 * smoothstep(0.100000001490116119384765625, 0.4000000059604644775390625, length(shift.xz)))) + lift;
+    float swing = fast::max(_134.joints[10][1].z, _134.joints[18][1].z);
+    float travel = fast::max(swing, -fast::min(_134.joints[11][1].z, _134.joints[19][1].z));
+    float lead = front * smoothstep(-0.23999999463558197021484375, 0.01200000010430812835693359375, (_134.joints[18][1].z - _134.joints[10][1].z) * rest.x);
+    float spread = smoothstep(0.1599999964237213134765625, 0.439999997615814208984375, travel) * (1.0 - smoothstep(0.38999998569488525390625, 0.685000002384185791015625, drop));
+    shift.y += (((smoothstep(0.449999988079071044921875, 0.87000000476837158203125, swing) * lead) * (0.0320000015199184417724609375 + (0.0570000000298023223876953125 * smoothstep(0.10999999940395355224609375, 0.23000000417232513427734375, -offset.z)))) * (1.0 - smoothstep(0.10999999940395355224609375, 0.23999999463558197021484375, drop)));
+    shift.z -= ((0.04500000178813934326171875 * lead) * spread);
+    offset.x += ((((0.0460000000894069671630859375 * spread) * smoothstep(0.02500000037252902984619140625, 0.17200000584125518798828125, drop)) * fast::clamp(rest.x / 0.1599999964237213134765625, -1.0, 1.0)) * (1.0 - (0.680000007152557373046875 * smoothstep(0.27799999713897705078125, 0.412000000476837158203125, length(offset.xz)))));
+    float2 l = (_134.joints[12] * float4((-0.20000000298023223876953125) * hip, 0.0, 0.0439999997615814208984375, 1.0)).yz;
+    float2 r = (_134.joints[20] * float4(0.20000000298023223876953125 * hip, 0.0, 0.0439999997615814208984375, 1.0)).yz;
+    float2 heel = mix(l, r, float2(smoothstep(-0.07999999821186065673828125, 0.07999999821186065673828125, ((r.x + r.y) - l.x) - l.y))) - hang.yz;
+    float kick = smoothstep(0.07999999821186065673828125, 0.20999999344348907470703125, heel.y);
+    float2 path = float2((heel.x - drop) + 0.01200000010430812835693359375, fast::max(0.0350000001490116119384765625, heel.y - 0.068999998271465301513671875));
+    float reach = fast::max(0.039999999105930328369140625, length(path));
+    float fold = fast::max(0.07999999821186065673828125, reach - (0.86000001430511474609375 * fast::max(0.0, offset.z - 0.13500000536441802978515625)));
+    float curve = fast::max(0.0, 0.14000000059604644775390625 - abs(drop - fold));
+    float2 arc = (float2(0.920000016689300537109375, 0.0) + (path / float2(reach))) * (fast::clamp(drop, 0.0, fold) - ((1.82000005245208740234375 * curve) * curve));
+    float3 _481 = shift;
+    float2 _492 = mix(_481.yz, arc, float2(kick * smoothstep(-0.02999999932944774627685546875, 0.699999988079071044921875, radial.y)));
+    shift.y = _492.x;
+    shift.z = _492.y;
     return (hang + shift) + offset;
 }
 
@@ -112,12 +133,12 @@ void drape(thread const float4& rest, thread float4& point, thread float3& n, co
         return;
     }
     float bend = 1.0 - smoothstep(knee - 0.10999999940395355224609375, knee + 0.0900000035762786865234375, rest.y);
-    float4x4 _320 = _134.joints[10] * (1.0 - bend);
-    float4x4 _324 = _134.joints[11] * bend;
-    float4x4 left = float4x4(_320[0] + _324[0], _320[1] + _324[1], _320[2] + _324[2], _320[3] + _324[3]);
-    float4x4 _344 = _134.joints[18] * (1.0 - bend);
-    float4x4 _349 = _134.joints[19] * bend;
-    float4x4 right = float4x4(_344[0] + _349[0], _344[1] + _349[1], _344[2] + _349[2], _344[3] + _349[3]);
+    float4x4 _539 = _134.joints[10] * (1.0 - bend);
+    float4x4 _543 = _134.joints[11] * bend;
+    float4x4 left = float4x4(_539[0] + _543[0], _539[1] + _543[1], _539[2] + _543[2], _539[3] + _543[3]);
+    float4x4 _562 = _134.joints[18] * (1.0 - bend);
+    float4x4 _566 = _134.joints[19] * bend;
+    float4x4 right = float4x4(_562[0] + _566[0], _562[1] + _566[1], _562[2] + _566[2], _562[3] + _566[3]);
     float2 radial = float2(rest.x * 0.64999997615814208984375, rest.z + 0.0240000002086162567138671875);
     radial /= float2(fast::max(length(radial), 9.9999997473787516355514526367188e-05));
     float4 param = rest;
@@ -134,6 +155,7 @@ void drape(thread const float4& rest, thread float4& point, thread float3& n, co
         float thigh = smoothstep(0.0599999986588954925537109375, 0.20999999344348907470703125, hip - rest.y) * smoothstep(knee - 0.070000000298023223876953125, knee + 0.07999999821186065673828125, rest.y);
         float depth = (-panel.z) - 0.0240000002086162567138671875;
         float front = 0.13500000536441802978515625 + (0.02999999932944774627685546875 * smoothstep(0.17000000178813934326171875, 0.3400000035762786865234375, abs(rest.x)));
+        front += (mix(0.04500000178813934326171875, 0.017999999225139617919921875, smoothstep(0.87999999523162841796875, 0.97500002384185791015625, hip)) * smoothstep(0.14300000667572021484375, 0.217999994754791259765625, depth));
         panel.z += (thigh * ((fast::max(depth - front, 0.0) * 0.86000001430511474609375) - (fast::max((-depth) - 0.119999997317790985107421875, 0.0) * 0.819999992847442626953125)));
         float outside = smoothstep(0.100000001490116119384765625, 0.20000000298023223876953125, abs(rest.x));
         panel.x *= (1.0 + ((0.070000000298023223876953125 + (0.0900000035762786865234375 * outside)) * thigh));
@@ -141,18 +163,18 @@ void drape(thread const float4& rest, thread float4& point, thread float3& n, co
         panel.z -= (train * 0.07999999821186065673828125);
         float3 a = (left * panel).xyz;
         float3 b = (right * panel).xyz;
-        float4x4 _520 = float4x4(left[0] + right[0], left[1] + right[1], left[2] + right[2], left[3] + right[3]);
-        float3 outward = float3x3(_520[0].xyz, _520[1].xyz, _520[2].xyz) * float3(radial.x, 0.0, radial.y);
+        float4x4 _744 = float4x4(left[0] + right[0], left[1] + right[1], left[2] + right[2], left[3] + right[3]);
+        float3 outward = float3x3(_744[0].xyz, _744[1].xyz, _744[2].xyz) * float3(radial.x, 0.0, radial.y);
         float side = (dot(b - a, outward) / fast::max(length(outward), 9.9999997473787516355514526367188e-05)) + (rest.x * 0.4000000059604644775390625);
         float share = smoothstep(-0.12999999523162841796875, 0.12999999523162841796875, side);
         target = mix(target, mix(a, b, float3(share)), float3(seat));
         normal = mix(normal, mix(float3x3(left[0].xyz, left[1].xyz, left[2].xyz) * vertexNormal, float3x3(right[0].xyz, right[1].xyz, right[2].xyz) * vertexNormal, float3(share)), float3(seat));
     }
-    float4 _589 = point;
-    float3 _594 = mix(_589.xyz, target, float3(support));
-    point.x = _594.x;
-    point.y = _594.y;
-    point.z = _594.z;
+    float4 _814 = point;
+    float3 _819 = mix(_814.xyz, target, float3(support));
+    point.x = _819.x;
+    point.y = _819.y;
+    point.z = _819.z;
     n = mix(n, normal, float3(support));
 }
 
@@ -191,32 +213,32 @@ float mirrorDistance(thread const float& height, constant Frame& _47)
     return _83;
 }
 
-vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[buffer(0)]], constant Placement& _625 [[buffer(1)]], constant Draw& _134 [[buffer(2)]])
+vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[buffer(0)]], constant Placement& _850 [[buffer(1)]], constant Draw& _134 [[buffer(2)]])
 {
     rpc_main_out out = {};
     float4 point = float4(in.vertexPosition, 1.0);
     float3 n = in.vertexNormal;
     out.fiber = float3(0.0);
     out.tint = in.vertexColor;
-    if (_625.surface != 0)
+    if (_850.surface != 0)
     {
-        float4 _658 = point;
-        float3 _660 = _658.xyz + ((((in.deltaA.xyz * _134.blend.x) + (in.deltaB.xyz * _134.blend.y)) + (in.deltaC.xyz * _134.blend.z)) + (in.deltaD.xyz * _134.blend.w));
-        point.x = _660.x;
-        point.y = _660.y;
-        point.z = _660.z;
+        float4 _883 = point;
+        float3 _885 = _883.xyz + ((((in.deltaA.xyz * _134.blend.x) + (in.deltaB.xyz * _134.blend.y)) + (in.deltaC.xyz * _134.blend.z)) + (in.deltaD.xyz * _134.blend.w));
+        point.x = _885.x;
+        point.y = _885.y;
+        point.z = _885.z;
         n += ((((in.normalA * _134.blend.x) + (in.normalB * _134.blend.y)) + (in.normalC * _134.blend.z)) + (in.normalD * _134.blend.w));
-        bool _695 = _625.surface == 6;
-        bool _702;
-        if (_695)
+        bool _920 = _850.surface == 6;
+        bool _927;
+        if (_920)
         {
-            _702 = _625.detail.w == 3.0;
+            _927 = _850.detail.w == 3.0;
         }
         else
         {
-            _702 = _695;
+            _927 = _920;
         }
-        if (_702)
+        if (_927)
         {
             float2 lash = in.vertexTexCoord;
             if (in.vertexPosition.x < 0.0)
@@ -225,34 +247,34 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[
             }
             float x = lash.x - 0.36000001430511474609375;
             float tip = 1.0 - smoothstep(0.0350000001490116119384765625, 0.1550000011920928955078125, lash.y - ((1.12999999523162841796875 * x) * x));
-            float4 _749 = point;
-            float3 _751 = _749.xyz + (float3(0.00120000005699694156646728515625 * sign(in.vertexPosition.x), mix(0.0024999999441206455230712890625, -0.00150000001303851604461669921875, _134.blend.x), -0.001599999959580600261688232421875) * tip);
-            point.x = _751.x;
-            point.y = _751.y;
-            point.z = _751.z;
+            float4 _973 = point;
+            float3 _975 = _973.xyz + (float3(0.00120000005699694156646728515625 * sign(in.vertexPosition.x), mix(0.0024999999441206455230712890625, -0.00150000001303851604461669921875, _134.blend.x), -0.001599999959580600261688232421875) * tip);
+            point.x = _975.x;
+            point.y = _975.y;
+            point.z = _975.z;
         }
         int4 bone = int4(in.vertexBoneIndices);
-        float4x4 _773 = _134.joints[bone.x] * in.vertexBoneWeights.x;
-        float4x4 _780 = _134.joints[bone.y] * in.vertexBoneWeights.y;
-        float4x4 _793 = float4x4(_773[0] + _780[0], _773[1] + _780[1], _773[2] + _780[2], _773[3] + _780[3]);
-        float4x4 _800 = _134.joints[bone.z] * in.vertexBoneWeights.z;
-        float4x4 _813 = float4x4(_793[0] + _800[0], _793[1] + _800[1], _793[2] + _800[2], _793[3] + _800[3]);
-        float4x4 _820 = _134.joints[bone.w] * in.vertexBoneWeights.w;
-        float4x4 pose = float4x4(_813[0] + _820[0], _813[1] + _820[1], _813[2] + _820[2], _813[3] + _820[3]);
+        float4x4 _997 = _134.joints[bone.x] * in.vertexBoneWeights.x;
+        float4x4 _1004 = _134.joints[bone.y] * in.vertexBoneWeights.y;
+        float4x4 _1017 = float4x4(_997[0] + _1004[0], _997[1] + _1004[1], _997[2] + _1004[2], _997[3] + _1004[3]);
+        float4x4 _1024 = _134.joints[bone.z] * in.vertexBoneWeights.z;
+        float4x4 _1037 = float4x4(_1017[0] + _1024[0], _1017[1] + _1024[1], _1017[2] + _1024[2], _1017[3] + _1024[3]);
+        float4x4 _1044 = _134.joints[bone.w] * in.vertexBoneWeights.w;
+        float4x4 pose = float4x4(_1037[0] + _1044[0], _1037[1] + _1044[1], _1037[2] + _1044[2], _1037[3] + _1044[3]);
         float4 original = point;
         point = pose * point;
         n = float3x3(pose[0].xyz, pose[1].xyz, pose[2].xyz) * n;
-        bool _852 = _625.surface == 15;
-        bool _859;
-        if (_852)
+        bool _1076 = _850.surface == 15;
+        bool _1083;
+        if (_1076)
         {
-            _859 = in.vertexTexCoord.x < (-0.75);
+            _1083 = in.vertexTexCoord.x < (-0.75);
         }
         else
         {
-            _859 = _852;
+            _1083 = _1076;
         }
-        if (_859)
+        if (_1083)
         {
             float4 param = original;
             float4 param_1 = point;
@@ -261,30 +283,30 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[
             point = param_1;
             n = param_2;
         }
-        bool _874 = _625.surface == 2;
-        bool _882;
-        if (!_874)
+        bool _1098 = _850.surface == 2;
+        bool _1106;
+        if (!_1098)
         {
-            _882 = _625.surface == 8;
+            _1106 = _850.surface == 8;
         }
         else
         {
-            _882 = _874;
+            _1106 = _1098;
         }
-        if (_882)
+        if (_1106)
         {
-            out.fiber = (float3x3(_625.matModel[0].xyz, _625.matModel[1].xyz, _625.matModel[2].xyz) * float3x3(pose[0].xyz, pose[1].xyz, pose[2].xyz)) * ((in.vertexColor.xyz * 2.0) - float3(1.0));
+            out.fiber = (float3x3(_850.matModel[0].xyz, _850.matModel[1].xyz, _850.matModel[2].xyz) * float3x3(pose[0].xyz, pose[1].xyz, pose[2].xyz)) * ((in.vertexColor.xyz * 2.0) - float3(1.0));
             out.tint.w = fast::min(1.0, length((in.vertexColor.xyz * 2.0) - float3(1.0)));
         }
     }
     out.rest = in.vertexPosition;
-    out.offset = float3((_625.matModel * point).xyz);
-    out.normal = float3x3(_625.matModel[0].xyz, _625.matModel[1].xyz, _625.matModel[2].xyz) * n;
+    out.offset = float3((_850.matModel * point).xyz);
+    out.normal = float3x3(_850.matModel[0].xyz, _850.matModel[1].xyz, _850.matModel[2].xyz) * n;
     out.uv = in.vertexTexCoord;
     out.secondary = in.vertexTexCoord2;
     float4 param_3 = _47.viewProjection * float4(out.offset, 1.0);
-    float4 _961 = clipPosition(param_3, _47);
-    out.gl_Position = _961;
+    float4 _1185 = clipPosition(param_3, _47);
+    out.gl_Position = _1185;
     float param_4 = (out.offset.y + _47.origin[1u]) - 0.02500000037252902984619140625;
     out.gl_ClipDistance[0] = mirrorDistance(param_4, _47);
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];

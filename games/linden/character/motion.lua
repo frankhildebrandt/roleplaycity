@@ -1,6 +1,7 @@
 local Figure = require("games.linden.character.figure")
 local Gait = require("games.linden.character.gait")
 local Gesture = require("games.linden.character.gesture")
+local Outfit = require("games.linden.character.outfit")
 local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
@@ -29,6 +30,7 @@ function Motion.new(pose, body, height, collar, sole, look)
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = Gait.new(pose, sole), face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
+        skirt = look and Outfit.skirt(look),
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {}, frame = {},
         clearance = look and Figure.clearance(look) or 0, belly = look and Figure.belly(look) or 0,
@@ -95,7 +97,7 @@ function Motion:apply(player, time, actors, world)
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
     local busy = state.carry or (state.remaining or 0) > 0
-    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track)
+    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
     self.hold:update(not state.climb and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)

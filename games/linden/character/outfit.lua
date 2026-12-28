@@ -25,6 +25,11 @@ local function suit(look)
     if selected(look.dress, Dresses.names) then return "dress" end
 end
 
+function Outfit.skirt(look)
+    local cut = suit(look)
+    return cut == "dress" or (cut == "swim" and look.swim == 11)
+end
+
 function Outfit.masked(look)
     return Costumes.masked(look) and suit(look) == "costume"
 end

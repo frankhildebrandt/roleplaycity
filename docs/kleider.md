@@ -163,7 +163,7 @@ lokal gebauten Client. Einige gezielte Vergleiche sind besonders nützlich.
 
 Der letzte Befehl zeigt beide Figuren bei Gehen, Rennen und Sprint,
 im Sitzen und aus tiefer Kameraposition. Die Bildreihen `saum`, `fall`,
-`lang` und `schoss` vergleichen jeweils vier Schnitte pro Ansicht.
+`lang`, `sprint` und `schoss` vergleichen jeweils vier Schnitte pro Ansicht.
 `check3d sleeves` zeigt auch die Armhaltung vor dem Schürzenkleid.
 
 Beim Modellbau landen die Höhen von Hüft- und Kniegelenk als Paar in
@@ -171,7 +171,10 @@ Beim Modellbau landen die Höhen von Hüft- und Kniegelenk als Paar in
 unterscheidet sie vom üblichen Stoff. Der [Vertexshader](../shaders/drape.glsl)
 berechnet den Ausschlag aus den vorhandenen Beinbewegungen. Am Bund
 bleiben die Gelenkgewichte erhalten. Der Saum folgt erst, wenn der Stoff
-nicht mehr locker fällt. Im Sitzen liegt die Vorderbahn über den Knien
+nicht mehr locker fällt. Beim Rennen hebt die Figur den zurückschwingenden
+Fuß weniger weit an. Das verändert weder die abgesetzten Schritte noch das Tempo.
+Die Vorderbahn folgt dem führenden Knie, der Saum hinten der angehobenen Ferse.
+Im Sitzen liegt die Vorderbahn über den Knien
 und gibt unter den Handflächen nach. Das Badekleid nutzt dieselbe Bewegung.
 Die Innenseite bleibt eine dunklere, unbedruckte Fläche.
 

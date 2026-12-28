@@ -42,9 +42,11 @@ def packed(points, deltas, weights):
 
 
 def drape_pivots(model):
-    """The vertex shader follows both thighs and shins. Store the two bind heights in UV0."""
+    """The vertex shader follows thighs, shins and heels. Store the two bind heights in UV0."""
     joints = list(model.joints)
-    assert [joints[i] for i in (0, 10, 11, 18, 19)] == ["pelvis", "thigh_l", "calf_l", "thigh_r", "calf_r"]
+    assert joints[0] == "pelvis"
+    for first, side in ((10, "l"), (18, "r")):
+        assert joints[first:first + 3] == [f"{bone}_{side}" for bone in ("thigh", "calf", "foot")]
     return -model.joints["thigh_r"][1], model.joints["calf_r"][1]
 
 

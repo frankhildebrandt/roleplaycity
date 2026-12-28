@@ -12,7 +12,9 @@ local rows = {
     {body = 1, height = 9, size = 9, yaw = -0.98, first = 9, next = 12},
     {body = 2, height = 1, size = 9, yaw = 0.18, first = 11, device = 3},
 }
-window.open(232 * #frames, 266 * #rows, "Gestenablauf", true)
+-- Keep the hidden OpenGL window within the usable desktop width on Retina displays.
+local width = window.backend and 232 or 154
+window.open(width * #frames, math.floor(width * 266 / 232) * #rows, "Gestenablauf", true)
 assert(not window.visible())
 window.limit(0)
 assert(os.ensureDirectory("build/emotes"))
