@@ -27,6 +27,7 @@ if arg[2] == "speicher" then return require("tests.speicher_graphics") end
 if arg[2] == "signs" then return require("tests.signs") end
 if arg[2] == "lamps" then return require("tests.render_lamps") end
 if arg[2] == "gait" then return require("tests.gait_graphics") end
+if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end

@@ -16,7 +16,7 @@ function Gait.new(pose, sole)
     return setmetatable({
         pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1, sole), Foot.new(pose, "r", 1, sole)},
         phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
-        x = 0, z = -1, grade = 0, pace = 0, length = 1, stagger = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
+        x = 0, z = -1, grade = 0, pace = 0, length = 1, stagger = 0, sway = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
 end
 
@@ -149,7 +149,7 @@ function Gait:walk(now, speed, root, terrain, seated, dt)
     self.run = smooth((speed - 3.25) / 2.55) * body
     if seated > 0 then return end
     advance(self, speed / root.scale, root.shift, dt, snap)
-    self.stagger = 0.032 * (1 - min(1, speed / 0.8))
+    self.stagger = (self.stance or 0.032) * (1 - min(1, speed / 0.8))
     for i, foot in ipairs(self.feet) do
         local phase = (self.phase + 0.5 * (i - 1)) % 1
         if snap then
@@ -163,7 +163,7 @@ end
 
 -- Carry the hips over the standing foot, which stays where it is.
 local function shift(self, now, air)
-    self.side = self.scale * now.side * cos(2 * pi * (self.phase - 0.73)) * (1 - air)
+    self.side = self.scale * now.side * cos(2 * pi * (self.phase - 0.73)) * (1 - air) + self.sway
     for _, foot in ipairs(self.feet) do foot.ankle.x = foot.ankle.x - self.side end
 end
 

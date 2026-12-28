@@ -20,13 +20,13 @@ function Torso:balance(speed, turn, dt)
     self.bank = self.bank + (bank - self.bank) * (1 - exp(-7 * dt))
 end
 
--- Turn the hips with the stride and shift the weight from one leg to the other while standing.
+-- Turn the hips with the stride and over the leg that carries the weight while standing.
 function Torso:hips(now, frame, gait, bow)
-    local phase, body = frame.phase, frame.body
-    local shift = math.tanh(2.6 * sin(0.43 * frame.beat)) * (1 - gait.move) * body
+    local phase, body, idle = frame.phase, frame.body, frame.idle
+    local shift = idle.shift * (1 - gait.move) * body
     self.shift, self.pitch = shift, 0.18 * now.lean * body - 0.5 * bow
-    self.yaw = now.turn * cos(phase - tau * now.turned) * body + 0.030 * shift
-    self.roll = now.list * cos(phase - tau * now.listed) * body - 0.026 * shift + 0.35 * self.bank * body
+    self.yaw = now.turn * cos(phase - tau * now.turned) * body + 0.030 * shift + idle.twist
+    self.roll = now.list * cos(phase - tau * now.listed) * body - 0.026 * shift + 0.35 * self.bank * body + idle.tilt
     gait:turn(self.pitch, self.yaw, self.roll)
 end
 
@@ -34,14 +34,15 @@ end
 -- the shoulders. "ease" releases the head from the chest, except while a hand stays at the face.
 function Torso:apply(now, frame, face, act, ease)
     local pose, phase, body, seated, breath = self.pose, frame.phase, frame.body, frame.seated, frame.breath
+    local idle = frame.idle
     local pulse = now.pulse * cos(2 * phase - 2 * tau * now.pulsed)
-    local lean = (now.lean - pulse - self.surge + 0.055 * act.load - 0.06 * frame.air - 1.6 * frame.sink) * body - 0.041 * seated
+    local lean = (now.lean - pulse - self.surge + 0.055 * act.load - 0.06 * frame.air - 1.6 * frame.sink) * body - 0.041 * seated + idle.lean
                  - 0.19 * sin(pi * seated)
     local rest = lean - 0.18 * now.lean * body - 0.5 * act.bow
     local slouch = now.slouch * (body + 0.4 * seated) * ease
     local loose = body * (1 - 0.75 * act.load)
     local yaw = now.twist * cos(phase - tau * now.twisted) * loose - 0.018 * self.shift + act.chest
-    local lie = 0.012 * self.shift + 0.8 * self.bank * body
+    local lie = 0.012 * self.shift + 0.8 * self.bank * body + idle.lie
     local roll = now.sway * cos(phase - tau * now.swayed) * loose + lie
     local waist = lie - now.waist * cos(phase - tau * now.bent) * loose
     local turn = yaw - self.yaw
@@ -52,10 +53,10 @@ function Torso:apply(now, frame, face, act, ease)
     local speech = face.speech * (0.048 * sin(6.4 * frame.beat) - 0.025)
     pose:rotate("neck_01", 0.30 * level - 0.10 * slouch + 0.37 * speech + 0.35 * act.pitch,
                 0.27 * frame.gaze - 0.38 * yaw * ease + 0.38 * act.yaw, 0.4 * (act.roll - roll * ease))
-    pose:rotate("head", frame.elevation + 0.56 * level + 0.80 * slouch - 0.012 * breath + 0.63 * speech + 0.65 * act.pitch
+    pose:rotate("head", frame.elevation + 0.56 * level + 0.80 * slouch - 0.012 * breath + 0.63 * speech + 0.65 * act.pitch + idle.nod
                         + now.nod * cos(2 * phase - 0.6) * body,
                 0.57 * frame.gaze - 0.56 * yaw * ease + 0.62 * act.yaw,
-                0.6 * (act.roll - roll * ease) + 0.021 * sin(1.16 * frame.beat))
+                0.6 * (act.roll - roll * ease) + 0.021 * sin(1.16 * frame.beat) + idle.chin)
 end
 
 return Torso

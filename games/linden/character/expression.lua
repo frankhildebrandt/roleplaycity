@@ -51,7 +51,7 @@ local function blink(id, time)
 end
 
 function Expression.new()
-    return setmetatable({speech = 0, yaw = 0, pitch = 0, eyeYaw = 0, eyePitch = 0}, Expression)
+    return setmetatable({speech = 0, yaw = 0, pitch = 0, eyeYaw = 0, eyePitch = 0, aside = 0, above = 0}, Expression)
 end
 
 -- The current gesture sets the mood. While it moves the head, the eyes stay on their target.
@@ -63,8 +63,8 @@ function Expression:apply(pose, player, time, dt, act, actors, world)
     end
     local beat = time + 1.9 * player.id
     local glance = 0.044 * math.tanh(6 * sin(beat * 1.62)) + 0.026 * sin(beat * 0.65)
-    local gaze = self.goal + glance
-    local elevation = max(player.state.device and -0.66 or -0.43, min(0.39, self.elevation)) + 0.017 * sin(beat * 1.34)
+    local gaze = self.goal + self.aside + glance
+    local elevation = max(player.state.device and -0.66 or -0.43, min(0.39, self.elevation + self.above)) + 0.017 * sin(beat * 1.34)
     local head, eye = 1 - exp(-7 * dt), 1 - exp(-28 * dt)
     self.yaw = self.yaw + (0.63 * gaze - self.yaw) * head
     self.pitch = self.pitch + (0.52 * elevation - self.pitch) * head

@@ -1,0 +1,67 @@
+local Figure = require("tests.animation_figure")
+local Look = require("games.linden.character.look")
+local Styles = require("games.linden.character.animation.idle.styles")
+local moment = require("tests.idle_moment")
+local flat = {height = function() return 0 end}
+
+-- Both soles stay on their spot during a minute of weight shifts and gestures.
+local function feet(body, walk, height)
+    local figure = Figure.new(body, {walk = walk}, flat, height)
+    figure.player.id, figure.time = walk + 10 * height, 100
+    figure:run(4)
+    local start, reach = {}, 0
+    for index = 1, 2 do start[index] = figure.motion.gait.feet[index].planted end
+    for _ = 1, 60 * 30 do
+        figure:run(1 / 30, 30)
+        for index = 1, 2 do
+            local low, slip, planted = figure:contact(index)
+            assert(planted and start[index], "A waiting foot left the ground")
+            assert(math.abs(low) < 0.006, "A sole floats or sinks in")
+            assert(slip < 0.0015, "A waiting foot slips")
+        end
+        reach = math.max(reach, math.abs(figure.motion.offset))
+    end
+    assert(reach < 0.03, "The hips bob")
+end
+
+local function acting(body, walk, act, hand, width)
+    local id, time = moment(walk, act, hand)
+    local figure = Figure.new(body, {walk = walk}, flat)
+    figure.player.id, figure.time = id, time - 5
+    figure.motion.idle:fit(width)
+    figure:run(5)
+    assert(not width or figure.motion.idle.hold > 0.95, "The act does not show")
+    return figure
+end
+
+-- Read a joint from the hips: outwards on the side of the hand, upwards and forwards.
+local function from(figure, base, joint, hand)
+    local x, y, z = figure:near(base)
+    local a, b, c = figure:near(joint .. hand)
+    return (a - x) * (hand == "l" and -1 or 1), b - y, c - z
+end
+
+-- Knuckles touch the hip, both hands meet in front of the body and the forearm lies before the waist, however wide.
+local function hands(body, width)
+    for _, hand in ipairs({"l", "r"}) do
+        local out, up = from(acting(body, 1, "hip", hand, width), "pelvis", "middle_01_", hand)
+        assert(math.abs(out - width) < 0.035 and up > 0.03, "The hand misses the hip")
+        local wrist, _, ahead = from(acting(body, 4, "forearm", hand, width), "pelvis", "hand_", hand)
+        assert(wrist > 0.1 and ahead > 0.82 * width - 0.01, "The forearm cuts through the waist")
+        local side, over = from(acting(body, 2, "neck", hand, width), "neck_01", "middle_01_", hand)
+        assert(side > 0.05 and math.abs(over) < 0.06, "The hand misses the neck")
+    end
+    local figure = acting(body, 1, "clasp", "r", width)
+    local left, _, inner = from(figure, "pelvis", "middle_01_", "l")
+    local right, _, outer = from(figure, "pelvis", "middle_01_", "r")
+    assert(math.abs(left) < 0.05 and math.abs(right) < 0.05 and outer - inner > 0.015, "The hands do not meet")
+    assert(inner > 0.09 + 0.45 * width, "The hands sink into the body")
+end
+
+for body = 1, 2 do
+    for walk = 1, #Styles do
+        for _, height in ipairs({1, 5, Look.limits.height}) do feet(body, walk, height) end
+    end
+    for _, width in ipairs({0.14, 0.18, 0.24, 0.30}) do hands(body, width) end
+    assert(not acting(body, 2, "neck", "r").motion.idle.act.arm, "The hand reaches through bulky clothes")
+end

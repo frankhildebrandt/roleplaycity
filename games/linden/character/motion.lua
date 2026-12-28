@@ -3,6 +3,7 @@ local Gesture = require("games.linden.character.gesture")
 local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
+local Idle = require("games.linden.character.animation.idle")
 local Leap = require("games.linden.character.animation.leap")
 local Performance = require("games.linden.character.animation.performance")
 local Root = require("games.linden.character.animation.root")
@@ -28,7 +29,7 @@ function Motion.new(pose, body, height, collar, sole)
         pose = pose, body = body, collar = collar, gait = Gait.new(pose, sole), face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
         standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
-        root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), now = {}, frame = {},
+        root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body), now = {}, frame = {},
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
     }, Motion)
 end
@@ -56,7 +57,8 @@ end
 -- Describe the moment every layer of the pose shares. A hand at the face holds the gaze still.
 local function describe(self, time, player, seated)
     local frame, free, beat = self.frame, 1 - self.act.still, time + player.id * 1.91
-    frame.beat, frame.breath = beat, sin(beat * 1.76) + 0.18 * sin(beat * 3.52)
+    local idle, pant = self.idle, beat * 1.76 * self.idle.rate
+    frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
     frame.air, frame.sink = self.leap.air, self.leap.sink
     frame.gaze, frame.elevation = self.face.yaw * free, self.face.pitch * free
@@ -86,6 +88,7 @@ function Motion:apply(player, time, actors, world)
     local travel = walking and max(0, distance - (self.distance or 0)) or 0
     self.time, self.distance = time, distance
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
+    self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
     local busy = state.carry or (state.remaining or 0) > 0
     Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
@@ -93,9 +96,11 @@ function Motion:apply(player, time, actors, world)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
     gait:walk(now, speed, self.root, world, seated, dt)
+    if seated == 0 then self.idle:tread(gait.feet) end
     local frame, ease = describe(self, time, player, seated)
     torso:hips(now, frame, gait, act.bow)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
+    self.sway = gait.sway * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)

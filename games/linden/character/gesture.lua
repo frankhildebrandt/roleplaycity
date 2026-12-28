@@ -152,6 +152,7 @@ local function pose(self, arm, now, frame, act, hold)
     local free = 1 - (sign == 1 and hold.amount or hold.tablet)
     local carry, show = act.load * free, share(arm, act, hold)
     swing(self, arm, now, frame)
+    frame.idle:reach(arm, mix)
     if carry > 0 then mix(shown, embrace(self, act.width), Hands.grip, carry) end
     if show > 0 then mix(shown, express(self, arm, act), Hands[act.emote.shape], show) end
     if act.fade > 0 then recall(arm, act) end

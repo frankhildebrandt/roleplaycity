@@ -32,6 +32,13 @@ local function approach(camera, motion)
     if t >= 1 then camera.approach = nil end
 end
 
+-- Stay above the feet while a waiting figure moves its hips from one leg to the other.
+local function steady(motion)
+    local sway = motion.sway or 0
+    if sway == 0 then return motion end
+    return {x = motion.x - math.cos(motion.yaw) * sway, z = motion.z + math.sin(motion.yaw) * sway, ground = motion.ground}
+end
+
 -- Move with the seated avatar. Apply the turn incrementally so mouse input stays responsive.
 local function viewpoint(camera, player, avatar)
     local motion = avatar.motion
@@ -68,7 +75,7 @@ local function viewpoint(camera, player, avatar)
         camera.seated = nil
     end
     camera.height, camera.lastFirst = motion.eyeY, camera.first
-    return motion
+    return steady(motion)
 end
 
 return {

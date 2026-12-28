@@ -113,7 +113,7 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 | B | Mikrofon stummschalten oder freigeben |
 | E | Tür, Sitz, Bett oder Auto benutzen |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
-| J | Eine von zwölf Gesten oder einen von sechs Gehstilen wählen |
+| J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |

@@ -84,11 +84,13 @@ Für offenes langes Haar legt [Wardrobe.collar](../games/linden/character/wardro
 
 ### Animation in Lua
 
-Mit **J** wählst du eine Geste oder den Gehstil **Natürlich**, **Lässig**, **Zielstrebig**, **Elegant**, **Federnd** oder **Wuchtig**. Der Stil ist besonders beim Gehen sichtbar und tritt beim Sprinten zurück. Bei Interaktionen und mit einer Last in der Hand gilt eine ruhigere neutrale Bewegung. Die [Alltagsbewegungen](alltag.md) ergänzen das Greifen, Drehen und Absetzen.
+Mit **J** wählst du eine Geste oder den Gehstil **Natürlich**, **Lässig**, **Zielstrebig**, **Elegant**, **Federnd** oder **Wuchtig**. Der Stil ist beim Gehen und beim Warten sichtbar und tritt beim Sprinten zurück. Bei Interaktionen und mit einer Last in der Hand gilt eine ruhigere neutrale Bewegung. Die [Alltagsbewegungen](alltag.md) ergänzen das Greifen, Drehen und Absetzen.
 
 Mit **WASD** gehst du. Halte **Strg** zum Joggen, **Shift** zum Rennen oder **Strg und Shift** zum Sprinten. Wer einen Gegenstand trägt, geht immer im Schritttempo.
 
 Die [Schrittlängen](../games/linden/character/animation/tempo.lua) und die Bodenkontaktzeiten wechseln kontinuierlich zwischen Gehen (1,55 m/s), Joggen (3,25 m/s), Rennen (5,8 m/s) und Sprinten (7,6 m/s). Becken, Rumpf, Schultern und Arme erreichen ihre größte Auslenkung zu eigenen Zeitpunkten des Schritts. Ausschlag und Zeitpunkt richten sich nach gemessenen Menschen. [Quellen, Lizenzen und Auswertung](gangreferenzen.md) sind einzeln aufgeführt. Die Bewegung entsteht direkt aus den Gelenken der eigenen Figuren.
+
+Wer eine Sekunde steht, beginnt zu [warten](../games/linden/character/animation/idle/init.lua). Die Figur verlagert ihr Gewicht, schaut sich um und macht gelegentlich eine kleine Geste. [Sechs Stile](../games/linden/character/animation/idle/styles.lua) legen fest, wie oft und wie weit. Den Zeitpunkt bestimmen die Nummer der Figur und die lokale Uhr, deshalb bewegen sich Nachbarn nicht im Gleichtakt und es fallen keine Netzwerkdaten an. Gehen, Drehen, Geräte, Lasten, Gesten, Sitze, Treppen und Interaktionen beenden das Warten in rund einer Drittelsekunde. [Taillenmaß](../games/linden/character/animation/idle/waist.lua) und Kleidung bestimmen, wo eine Hand am Körper aufliegt. Ein neuer Regler, der die Hüfte verbreitert, gehört in diese Datei. [Quellen, Messwerte und Grenzen](standreferenzen.md) sind einzeln aufgeführt.
 
 Die [Haarbewegung](../games/linden/character/hair_motion.lua) verbindet Kopfwendung, Tempoänderung und Wind mit zwei gedämpften Gelenken. Kurze Schnitte und Hüte bleiben fest. Ein Dach schirmt die Böen ab. Die Bewegung ist lokal und benötigt keine zusätzlichen Netzwerkdaten.
 
@@ -106,9 +108,11 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 - [Identität](../tests/identity.lua) prüft jedes Feld, die Vorlagen und 1.000 aufeinanderfolgende Spielernamen. Er vergleicht zwölf Gesichtsmerkmale getrennt von Körper, Haar und Kleidung. Der Test misst die Vielfalt der Kombinationen. Ob ein Mensch zwei Figuren wiedererkennt, lässt sich daraus allein nicht ableiten.
 - [Editor](../tests/editor.lua) prüft Maus, Tastatur, ungültige Auswahlen, Abbruch, Speicherfehler, Profilwechsel und Fokusverlust.
 - [Bewegung](../tests/motion.lua) misst für beide Körper und beide Beine bei vier Geschwindigkeiten je 240 Posen pro Schrittzyklus. Der Test prüft Bodenkontakt, Rutschen und Kniesprünge sowie Blickrichtung, Mimik, Winken, Kamera und das Ausschwingen der Haare. Der [Vergleich mit Messwerten](../tests/animation_human.lua) prüft Größe und Zeitpunkt der Bewegungen beim Gehen und Joggen.
+- [Warten](../tests/idle.lua) misst eine Minute lang Bodenkontakt und Rutschen für alle Stile, beide Körper und drei Größen. Geprüft werden auch die Unterschiede zwischen den Stilen und zwischen Nachbarn, der Abstand der Hände für vier Taillenmaße, der Übergang in zwölf andere Tätigkeiten und die ruhige Kamera.
 - [Netzwerk](../tests/network.lua) prüft die Änderung im Sitzen und den späteren Beitritt. [Zwei 3D-Clients](../tests/pair.lua) prüfen gemeinsam Entwürfe, Speichern, Mundbewegung beim Sprechen, Stille hinter der geschlossenen Tür, Reichweite und Sitzplätze.
 - `check3d` erzeugt unter `build/` die fünf Reiter und Gesichtsbereiche und [Vergleichsansichten](../tests/wardrobe.lua) für Gesichtsformen, Mimik, Frisuren, Kleidung, Schritte und Gesten. In `scheitel.png` lässt sich der Glanz am Mittelscheitel kontrollieren. `gespraech.png` und `gegenueber.png` zeigen das Licht an beiden Sitzplätzen im Café.
 - `check3d gait NAME view=side keys=control` filmt eine Figur mit den Bewegungsregeln des Servers und schreibt die Bilder nach `build/gait/`. [Alle Angaben](../tests/gait_graphics.lua) wie Vorlage, Gehstil, Tasten und Blickwinkel stehen am Anfang der Datei.
+- `check3d idle` zeigt unter `build/idle/` alle Stile über eine halbe Minute und jede Geste an schlanken, kräftigen und dick gekleideten Figuren aus drei Richtungen.
 - `check3d portraits` rendert dieselbe [Namensfolge](../tests/portraits.lua) in zehn Bildern von `Spieler-0001-0100.png` bis `Spieler-0901-1000.png`. Jedes Bild zeigt 100 Porträts zeilenweise von links nach rechts. Die Porträtserie läuft ohne Server. Die Grenze von 128 Spielern prüfen wir getrennt in einer Simulation.
 
 ## Frisuren
