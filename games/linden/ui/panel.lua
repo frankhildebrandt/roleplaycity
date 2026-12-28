@@ -29,8 +29,9 @@ function Panel.layout(count, rows, zoom)
     local x, size = w - side + pad, side - 2*pad
     local top, tab = small and 55 or 94, small and 31 or 43
     local lines = math.max(1, math.ceil(count / 5))
-    local first = top + lines * tab + (small and 8 or 18)
     local footer = h - (small and 78 or 121)
+    if small then tab = math.max(22, math.min(tab, math.floor((footer - top - 8 - 6 * 26) / lines))) end
+    local first = top + lines * tab + (small and 8 or 18)
     local gap = small and 4 or 8
     local height = math.min((footer - first) / rows, small and 58 or 78)
     local btn = small and 34 or 47
@@ -68,10 +69,10 @@ function Panel.draw(layout, fonts, title, caption, names, page)
     Panel.label(fonts.serif, title, l.x, l.titleY, small and 23 or 32, paper, l.size * 0.68)
     Panel.label(fonts.bold, caption, l.x+l.size, l.titleY, small and 13 or 15, mint, l.size * 0.31, "right")
     for i, area in ipairs(l.tabs) do
-        local selected, hot = i == page, Panel.hit(area, input.position())
+        local selected, hot = area.selected or not area.target and i == page, Panel.hit(area, input.position())
         if hot then overlay.rect(area.x, area.y, area.w, area.h, 5, 0x233d44) end
         local color = selected and mint or hot and paper or soft
-        Panel.label(fonts.bold, names[i], area.cx, area.cy-1, small and 14 or 16, color, area.w-8, "center")
+        Panel.label(fonts.bold, area.label or names[i], area.cx, area.cy-1, small and 14 or 16, color, area.w-8, "center")
         overlay.rect(area.x, area.y+area.h-2, area.w, 2, 0, selected and mint or line)
     end
 end

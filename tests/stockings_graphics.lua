@@ -37,7 +37,8 @@ local function fits(body)
                 for _, part in ipairs(parts) do
                     if part.kind == 16 then stockings[#stockings + 1] = part end
                 end
-                assert(#stockings == 2 and stockings[1].mesh ~= stockings[2].mesh)
+                assert(#stockings == (look.socks == 4 and 2 or 1))
+                if stockings[2] then assert(stockings[1].mesh ~= stockings[2].mesh) end
                 for _, part in ipairs(stockings) do
                     assert(part.color == parts[1].color and not part.transparent)
                     assert(part.texture == stockings[1].texture and part.variant == stockings[1].variant)

@@ -14,7 +14,8 @@ local views = {
     torso = {down = 0.40, height = 1.12, width = 0.78},
     neck = {down = 0.25, height = 0.60, width = 0.46},
     legs = {y = 0.54, height = 1.42, width = 0.72},
-    hosiery = {y = 0.38, height = 1.29, width = 0.63},
+    hosiery = {y = 0.51, height = 1.47, width = 0.66},
+    suit = {y = 1.02, height = 1.53, width = 0.86},
     waist = {down = 0.77, height = 0.71, width = 0.69},
     feet = {y = 0.205, height = 0.59, width = 0.61, yaw = 0.66},
     socks = {y = 0.14, height = 0.53, width = 0.59, yaw = 0.60},
@@ -24,13 +25,14 @@ local views = {
     ringsL = {bone = "middle_01_l", offset = 0.01, height = 0.24, width = 0.19, yaw = -1.30},
     ringsR = {bone = "middle_01_r", offset = 0.01, height = 0.24, width = 0.19, yaw = 1.30},
 }
-views.jacket = views.torso
+views.jacket, views.foundation, views.vest = views.torso, views.torso, views.torso
+views.shirt, views.cuff = views.torso, views.hosiery
 views.full = {y = 0.9, height = 2.15, width = 0.95}
 
 function Framing.select(preview, name, look)
     preview.view = name
     preview.player.yaw = views[name].yaw or 0.16
-    preview.zoom = (name == "full" or name == "torso" and look.jacket == 1) and 0 or 1
+    preview.zoom = (name == "full" or name == "torso" and look.jacket == 1 and look.coat == 1) and 0 or 1
 end
 
 -- Follow the posed wrist or knuckle through breathing and rotation, including its depth.
@@ -73,6 +75,21 @@ function Framing.place(preview, renderer, look, layout, time)
     local cx = w / 2 + x * zoom * h / height
     local cy = 0.46 * fit * h * (1 - zoom) + ((layout.facial or preview.view) and top * 0.535 or h * 0.50) * zoom
     return distance, target, height, cx, cy
+end
+
+-- Fit an already posed mannequin into a small clipped viewport without a separate shadow pass.
+function Framing.tile(preview, renderer, rect)
+    local avatar, player = preview.avatar, preview.player
+    local view, look = views[preview.view], avatar.look
+    local scale = Stature.scale(look.body, look.height)
+    local eye = Stature.eyeHeight(look.body, false, look.height)
+    local x, y = 0, view.down and eye - view.down * scale or view.y and view.y * scale
+    if view.bone then x, y = anchor(avatar, view, scale) end
+    local ratio = math.max(view.height / rect.h, view.width / rect.w) * scale
+    local _, height = window.size()
+    renderer:studio(height * ratio / (2 * math.tan(math.rad(13))), y, 26, rect.cx + x / ratio, rect.cy, false)
+    avatar:draw(renderer, player, 0)
+    renderer:finish()
 end
 
 return Framing

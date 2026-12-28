@@ -25,8 +25,9 @@ end
 function Studio.sheet(renderer, name, columns, rows, setup, caption)
     local w, h = window.size()
     window.begin()
-    overlay.clear(0x243b42)
-    overlay.glow(w / 2, h / 2, w * 0.9, h, 0x86a8a0)
+    local raw = name:match("%.raw$")
+    overlay.clear(raw and 0xff00ff or 0x243b42)
+    if not raw then overlay.glow(w / 2, h / 2, w * 0.9, h, 0x86a8a0) end
     for i = 1, rows * columns do
         local x = ((i - 1) % columns + 0.5) * w / columns
         local y = (math.floor((i - 1) / columns) + 0.5) * h / rows
@@ -44,7 +45,7 @@ function Studio.sheet(renderer, name, columns, rows, setup, caption)
         if caption then caption(i, x, y, w / columns, h / rows) end
         overlay.unclip()
     end
-    assert(window.screenshot("build/" .. name .. ".png"))
+    assert(window.screenshot("build/" .. name .. (raw and "" or ".png")))
     window.finish()
 end
 

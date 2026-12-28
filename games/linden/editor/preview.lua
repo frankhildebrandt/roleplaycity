@@ -1,6 +1,9 @@
 local Avatar = require("games.linden.avatar")
+local Coats = require("games.linden.character.coats")
 local Outfit = require("games.linden.character.outfit")
 local Look = require("games.linden.character.look")
+local Pieces = require("games.linden.character.separates")
+local Stockings = require("games.linden.character.stockings")
 local Framing = require("games.linden.editor.framing")
 local Preview = {frame = Framing.select}
 Preview.__index = Preview
@@ -8,25 +11,40 @@ Preview.__index = Preview
 local clearFace = {hair = 9, beard = 1, beardCut = 1, glasses = 1, hat = 1, mask = 1, earL = 1, earR = 1, neck = 1}
 local bareHands = {gloves = 1, notice = "Vorschau ohne Handschuhe"}
 local ears = {hair = 9, notice = "Vorschau ohne Haare"}
+local shirt = {coat = 1, notice = "Vorschau ohne geschlossene Jacke"}
 
 -- A cropped view exposes the whole boot shaft or cuff while keeping the saved layers intact.
 local function bareLegs(view)
-    view.trousers, view.bottom, view.lower, view.briefs = 8, 1, 5, 6
-    view.dress, view.costume, view.swim, view.coat = 1, 1, 1, 1
+    view.trousers, view.bottom, view.shorts, view.lower, view.briefs = 8, 1, 1, 5, 6
+    view.dress, view.costume, view.swim, view.swimBottom, view.coat, view.jacket = 1, 1, 1, 1, 1, 1
     return view
 end
 
 local closeups = {
-    torso = {jacket = 1, notice = "Vorschau ohne Jacke"},
-    waist = {bottom = 1, trousers = Look.limits.trousers, notice = "Vorschau ohne Hose"},
+    suit = {top = 1, coat = 1, jacket = 1, outfit = 8, vest = 1, dress = 1, costume = 1, bottom = 1,
+        shorts = 1, trousers = 8, stockings = 1, notice = "Vorschau ohne Oberbekleidung"},
+    vest = {top = 1, coat = 1, jacket = 1, outfit = 8, dress = 1, costume = 1, swim = 1,
+        notice = "Vorschau ohne Oberbekleidung"},
+    foundation = {top = 1, coat = 1, jacket = 1, outfit = 8, vest = 1, dress = 1, costume = 1, swim = 1,
+        notice = "Vorschau ohne Oberbekleidung"},
+    waist = {bottom = 1, shorts = 1, trousers = Look.limits.trousers, dress = 1, costume = 1, swim = 1, jacket = 1, coat = 1, stockings = 1,
+        notice = "Vorschau ohne Überbekleidung"},
     feet = bareLegs({notice = "Vorschau mit freien Beinen"}),
-    socks = bareLegs({shoes = 4, shoeCut = 1, stockings = 1, notice = "Vorschau ohne Schuhe und Strümpfe"}),
+    socks = bareLegs({shoes = 4, shoeCut = 1, notice = "Vorschau ohne Schuhe"}),
     hosiery = bareLegs({shoes = 4, shoeCut = 1, socks = 4, notice = "Vorschau mit freien Beinen"}),
+    cuff = bareLegs({shoes = 4, shoeCut = 1, socks = 4, stockings = 9, notice = "Abschluss am Probestrumpf"}),
     hair = {hat = 1, mask = 1, notice = "Vorschau ohne Hut und Maske"},
     beard = {mask = 1, notice = "Vorschau ohne Maske"},
     ringsL = bareHands, ringsR = bareHands,
     earL = ears, earR = ears,
 }
+
+-- A closed pullover masks the shirt. Tights have no cuff to display.
+local function closeup(view, look)
+    if (view == "torso" or view == "shirt") and Coats.closed[look.coat] then return shirt end
+    if view == "cuff" and look.stockings ~= 1 and not Stockings.tights(look) then return closeups.hosiery end
+    return closeups[view]
+end
 
 function Preview.new()
     local player = {id = 1, x = 0, z = 0, yaw = 0.16, speed = 0, state = {wave = 0}}
@@ -50,9 +68,10 @@ end
 function Preview:selection(look, facial)
     self.notice = nil
     if self.player.studio then return Look.encode(look) end
-    local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeups[self.view]
+    local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeup(self.view, look)
     local unmask = self.zoom >= 0.5 and self.view ~= "full" and Outfit.masked(look)
     if not overrides and not unmask then return Look.encode(look) end
+    look = Pieces.view(look)
     local copy = {}
     for _, key in ipairs(Look.fields) do
         copy[key] = (overrides and overrides[key]) or look[key]
@@ -61,6 +80,10 @@ function Preview:selection(look, facial)
     if unmask then
         copy.costume = 1
         self.notice = self.notice or "Vorschau ohne Kostüm"
+    end
+    if self.view == "vest" and Pieces.suit(look.swim) then copy.swim = look.swim end
+    if (self.view == "foundation" or self.view == "vest" or self.view == "suit") and copy.bra == 1 and copy.swimTop == 1 then
+        copy.bra = 17
     end
     return Look.encode(copy)
 end

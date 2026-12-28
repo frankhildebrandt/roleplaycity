@@ -23,7 +23,7 @@ end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Standardhose" and #Bottoms.names == 24)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 24)
 local unique = {}
 for _, label in ipairs(Bottoms.names) do
     assert(label:find("%S") and not unique[label])
@@ -77,13 +77,13 @@ local function check(look)
     look.outfit = 8
     wear(1)
     look.jacket = 2
-    wear(0)
+    wear(1)
     look.jacket, look.coat = 1, 2
-    wear(0)
+    wear(1)
     look.outfit, look.top = 4, 5
-    wear(0)
+    wear(1)
     look.coat, look.jacket = 1, 2
-    wear(0)
+    wear(1)
     look.jacket = 1
     for dye = 1, #Fabrics.colors do
         for print = 1, #Fabrics.prints do

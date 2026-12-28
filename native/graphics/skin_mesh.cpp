@@ -1,6 +1,7 @@
 #include "rig.hpp"
 
 #include "glb.hpp"
+#include "shirt_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
 #ifndef RPC_GPU
@@ -30,7 +31,7 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-                        const MorphChannels& channels, TorsoShape shape) {
+                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
         !part.indices || !part.indices->count || targets.size() > part.targets_count ||
@@ -61,6 +62,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     if (cgltf_accessor_unpack_indices(part.indices, indices.data(), 2, indices.size()) != indices.size() ||
         *std::max_element(indices.begin(), indices.end()) >= base->count)
         throw std::runtime_error("Invalid triangle indices");
+    tuckShirt(positions, shape.body, fit);
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
 

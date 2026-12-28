@@ -1,6 +1,8 @@
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
 local Underwear = require("games.linden.character.underwear")
+local Pieces = require("games.linden.character.separates")
+local Tailoring = require("games.linden.character.tailoring")
 local Tops = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -8,13 +10,14 @@ local meshes = setmetatable({}, {__mode = "v"})
 
 -- Saved cut numbers match the two adult libraries. Slot one keeps the original outfit.
 Tops.names = {
-    "Standardoberteil", "Schnürkorsage", "Miederkorsage", "Goth-Korsage",
+    "Ohne Top", "Schnürkorsage", "Miederkorsage", "Goth-Korsage",
     "Matrosen-Crop", "Wickel-Crop", "One-Shoulder-Crop", "Bandeau",
     "Loop-Top", "Muskelshirt", "Racerback", "Fischerhemd",
     "Kapuzenweste", "Puffärmelbluse", "Schößchentop", "Glockenärmel",
     "Trikot", "Laufshirt", "Trainingsjacke",
     "V-Ausschnitt-Shirt", "U-Ausschnitt-Shirt", "Herzausschnitt-Top",
     "Wickelbluse", "Offenes Hemd", "Reversbluse",
+    "Arbeitsshirt",
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
@@ -27,7 +30,7 @@ Tops.openings = {
 local function trimName(look)
     local cut = look.top
     local name = "topTrim" .. cut
-    if cut <= 9 or cut == 11 or cut == 14 or cut == 16 then
+    if Pieces.midriff(cut) then
         local waist = Underwear.waist(look)
         if waist ~= "waist" then return name .. "_" .. waist end
     end
@@ -38,11 +41,17 @@ end
 function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.top
     if cut == 1 or not Tops.names[cut] then return end
-    rigs[body] = rigs[body] or Rig.new("assets/characters/tops-" .. body .. ".glb")
-    local rig, shape = rigs[body], look.build .. look.fitness
+    local rig = rigs[body]
+    if cut >= 26 then
+        rig = Tailoring.rig(look.body)
+    elseif not rig then
+        rig = Rig.new("assets/characters/tops-" .. body .. ".glb")
+        rigs[body] = rig
+    end
+    local shape = look.build .. look.fitness
     targets.opening = Tops.openings[cut]
-    local cloth = add("top" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor], shape, rig)
-    cloth.variant = look.topPrint
+    local cloth = add("top" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)
+    cloth.variant = Tailoring.print(look, "top")
     local name = trimName(look)
     local key = Torso.key(body, name, shape, targets)
     local mesh = meshes[key] or rig:part(name, targets, animated)

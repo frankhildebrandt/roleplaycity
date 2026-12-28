@@ -4,6 +4,8 @@ local Identity = require("games.linden.character.identity")
 local Catalog = require("games.linden.editor.catalog")
 local History = require("games.linden.editor.history")
 local HairPicker = require("games.linden.editor.hair_picker")
+local WardrobePicker = require("games.linden.editor.wardrobe_picker")
+local GearSlots = require("games.linden.editor.gear_slots")
 local Layout = require("games.linden.editor.layout")
 local Panel = require("games.linden.editor.panel")
 local Preview = require("games.linden.editor.preview")
@@ -109,11 +111,18 @@ end
 function Editor:browse(row)
     self:choose(row)
     self.drag, self.preview.zoom = nil, 1
-    self.picker = HairPicker.new(self.draft, Catalog.rows(self.page, self.section)[row].catalogue)
+    local rows = Catalog.rows(self.page, self.section)
+    if self.page == 5 then
+        self.picker = WardrobePicker.new(self.draft, rows[row], rows.view)
+    else
+        self.picker = HairPicker.new(self.draft, rows[row].catalogue)
+    end
 end
 
 function Editor:layout()
-    return Layout.new(self.page, self.section, self.picker)
+    local l = Layout.new(self.picker and self.picker.wardrobe and 5 or self.page, self.section, self.picker)
+    if self.page == 5 and not self.picker then return GearSlots.layout(self, l) end
+    return l
 end
 
 -- Salon templates and random rolls may not add or remove any garment.
@@ -151,7 +160,7 @@ function Editor:randomize()
         for _, row in ipairs(Catalog.rows(2, 2)) do self.draft[row[1]] = math.random(2, 4) end
         return
     end
-    if self.page == 5 and self.section >= 8 then
+    if self.page == 5 then
         local rows = Catalog.rows(self.page, self.section)
         for i, row in ipairs(rows) do
             local field = row[1]
@@ -168,7 +177,6 @@ function Editor:randomize()
     else
         Catalog.each(self.page, function(field) self.draft[field] = choices[field] end)
     end
-    if self.page == 5 then self.preview.zoom = 0 end
 end
 
 function Editor:control(dt)
@@ -176,12 +184,13 @@ function Editor:control(dt)
     if self.form then return self.form:control() end
     if self.studio then return self.studio:control() end
     if self.inventory then return self.inventory:control() end
-    if self.sheet then return self.sheet:control() end
+    if self.sheet and not self.picker then return self.sheet:control() end
     edit(self, dt)
 end
 
 function Editor:cancel()
     if self.picker then
+        if self.sheet then self.preview.zoom = self.picker.beforeZoom end
         self.picker, self.drag = nil, nil
         return
     end
@@ -206,6 +215,10 @@ function Editor:save()
     if self.picker then
         local picker = self.picker
         self.picker, self.drag = nil, nil
+        if self.sheet then
+            self.preview.zoom = picker.beforeZoom
+            return self.sheet:wear(picker:chosen())
+        end
         return self:set(picker.catalogue.field, picker:chosen())
     end
     if self.profile then return Account.submit(self) end
@@ -247,11 +260,12 @@ function Editor:render(renderer, time)
         window.begin()
         return self.inventory:draw()
     end
-    local special = self.form or self.sheet or self.studio
+    local special = self.form or not self.picker and self.sheet or self.studio
     local layout = special and special:layout() or self:layout()
     window.begin()
     self.preview:draw(renderer, (self.studio or self.picker or self).draft, layout, time)
-    if special then special:draw(layout) else Panel.draw(self, layout) end
+    if special then special:draw(layout) else Panel.draw(self, layout, renderer) end
+    GearSlots.draw(layout, self.fonts)
     if self.pending or self.error then
         local ui = require("games.linden.ui.panel")
         local note = self.pending and "Wird gespeichert …" or self.error

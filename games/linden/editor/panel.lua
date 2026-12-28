@@ -54,7 +54,8 @@ local function stage(editor, layout, over)
     local fonts, zoom = editor.fonts, layout.zoom
     local small = layout.compact
     local pad = small and 16 or 34
-    if editor.page == 5 and editor.preview.zoom >= 0.5 then
+    local wardrobe = editor.page == 5 or editor.picker and editor.picker.wardrobe
+    if wardrobe and editor.preview.zoom >= 0.5 then
         overlay.glow(pad + 46, pad + 20, small and 130 or 210, small and 80 or 110, 0xcb0d1d24)
     end
     circle(pad + 4, pad + 7, 4, gold)
@@ -78,7 +79,7 @@ local function stage(editor, layout, over)
     historyButton(layout.undo, -1, #history.past > 0, over(layout.undo))
     historyButton(layout.redo, 1, #history.future > 0, over(layout.redo))
     button(zoom, 0xed11232a, zoom.h / 2)
-    for i, label in ipairs({editor.page == 2 and "Oberkörper" or editor.page == 5 and "Nahansicht" or "Porträt", "Ganzkörper"}) do
+    for i, label in ipairs({editor.page == 2 and "Oberkörper" or wardrobe and "Nahansicht" or "Porträt", "Ganzkörper"}) do
         local selected = (editor.preview.zoom >= 0.5) == (i == 1)
         local x = zoom.x + (i - 1) * zoom.w / 2
         if selected then rect(x + 4, zoom.y + 4, zoom.w / 2 - 8, zoom.h - 8, zoom.h / 2, 0x385158) end
@@ -102,8 +103,8 @@ local function stage(editor, layout, over)
         local hint = "Mit der Maus drehen   ·   Mausrad zum Zoomen"
         if detail then hint = "Seiten aus Sicht der Figur   ·   Rechtsklick zum Zurücksetzen" end
         if editor.page == 3 then hint = "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen" end
+        if wardrobe then hint = "Q / E   Bereich    ·    F   Vorschau    ·    R   Ablegen" end
         if editor.picker then hint = "Pfeile   Auswählen    ·    Mausrad   Blättern    ·    Eingabe   Übernehmen" end
-        if editor.page == 5 then hint = "Q / E   Bereich wechseln    ·    Leertaste   Ansicht wechseln" end
         if over(layout.undo) or over(layout.redo) then hint = "Z   Rückgängig    ·    Y   Wiederholen" end
         local width = fonts.body:width(hint, 15, 0) + 24
         rect(zoom.cx - width * 0.5, layout.h - 27, width, 22, 11, 0xd411232a)
@@ -143,11 +144,12 @@ local function header(editor, layout, over)
         rect(tab.x, tab.y + tab.h - 3, tab.w, selected and 3 or 1, 0, selected and mint or border)
     end
     for i, item in ipairs(layout.sections) do
-        local selected = i == editor.section
-        button(item, selected and 0x3e6162 or (over(item) and border or track), 7)
+        local selected = item.selected or not item.target and i == editor.section
+        button(item, selected and (item.category and mint or 0x3e6162) or (over(item) and border or track), 7)
         local size = small and 13 or 16
         while size > 10 and fonts.bold:width(item.label, size, 0) > item.w - 6 do size = size - 1 end
-        centered(fonts.bold, item.label, item.cx, item.cy, size, selected and mint or soft)
+        local color = selected and (item.category and ink or mint) or soft
+        UI.label(fonts.bold, item.label, item.cx, item.cy, size, color, item.w - 6, "center")
     end
 end
 
@@ -218,28 +220,35 @@ local function description(row, value, look)
     return row.names and row.names[value]
 end
 
-function Panel.draw(editor, layout)
+function Panel.draw(editor, layout, renderer)
     local mx, my = input.position()
     local function over(r) return Layout.contains(r, mx, my) end
     local fonts, size = editor.fonts, layout.fontSize
     stage(editor, layout, over)
     rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, ink)
     rect(layout.stage, 0, 1, layout.h, 0, border)
-    if editor.picker then return editor.picker:draw(layout, fonts) end
+    if editor.picker then return editor.picker:draw(layout, fonts, renderer) end
     header(editor, layout, over)
     for i, row in ipairs(layout.rows) do
         local value = Dressing.value(editor.draft, row.id) or editor.template
         local active = over(row) or (editor.keyboard and editor.row == i)
         local title = row.label
         local detail = description(row, value, editor.draft)
-        if row.open then
+        if row.clear then
+            local r = row.clear
+            local word = Dressing.toggleable(row.id) and "Ablegen" or "Zurück"
+            local worn = row.reset ~= value
+            UI.label(fonts.bold, title, row.x, r.cy, size, active and mint or paper, row.w * 0.54)
+            UI.label(fonts.body, "Vorschau", r.x - 6, r.cy, size-1, mint, row.w * 0.20, "right")
+            UI.label(fonts.bold, word, r.cx, r.cy, size-1, worn and gold or 0x7d989b, r.w-4, "center")
+        elseif row.open then
             title = title .. "   " .. detail
             HairPanel.shortcut(fonts.body, "Alle anzeigen", i == editor:listed() and "F", row.x + row.w, row.top + size / 2,
                                size - 1, mint, true)
         elseif detail then
             right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft)
         end
-        fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0)
+        if not row.clear then fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0) end
         controls(row, value, fonts.bold, size, active)
     end
     local cancel, save = layout.cancel, layout.save

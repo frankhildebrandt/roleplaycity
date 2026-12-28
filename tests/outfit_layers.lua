@@ -16,7 +16,7 @@ end
 local function fixture()
     local function surface(path, body, ink)
         if type(path) == "number" then return {body = path, ink = body, stencil = true} end
-        return {path = path, body = body, ink = ink}
+        return {path = path, body = body, ink = ink, patterns = function(self, atlas) self.atlas = atlas end}
     end
     local env = setmetatable({Rig = {new = rig}, Surface = {new = surface}}, {__index = _G})
     local loaded = {["games.linden.character.look"] = Look}
@@ -51,6 +51,7 @@ local function fit(look, expected)
             assert((kind == 17) == (part.texture.stencil == true))
         elseif kind == 15 then
             local slot = name:match("^(%a+)%d+$")
+            if slot == "openCoat" then slot = "coat" end
             assert(part.texture.path == "assets/characters/" .. Fabrics.texture and not part.texture.ink)
             if look.studio then
                 assert(part.variant == 1 and part.color == Fabrics.palette[1])
@@ -83,6 +84,7 @@ end
 
 -- Peel back the same outfit without clearing any covered choices in the saved look.
 local function combinations(look)
+    look.socks = 4
     look.outfit, look.trousers, look.jacket = 8, 8, 4
     look.costume, look.dress, look.coat, look.top = 12, 4, 6, 2
     look.bra, look.briefs, look.bottom, look.gloves = 3, 5, 2, 2
@@ -103,23 +105,23 @@ local function combinations(look)
     assert(not renderer.masks and look.glasses == 3 and look.mask == 2)
     look.costume = 1
     Accessories.draw(renderer, {}, look)
-    worn = fit(look, "dress4 dressTrim4 dressLegs4 footwear ankles gloves")
+    worn = fit(look, "dress4 dressTrim4 dressLegs4 openCoat6 footwear ankles gloves")
     assert(renderer.masks and worn.reader and worn.parted and not worn.goatee)
     assert(worn.dressLegs4.kind == 16 and worn.dressTrim4.kind == 1)
     look.hair = 8
     local collar = Wardrobe.collar(look)
     look.dress = 1
-    assert(Wardrobe.collar(look) > collar)
-    worn = fit(look, "coat6 coatTrim6 bottom2 bottomLegs2 footwear ankles gloves")
-    assert(worn.bottom2.mesh.back == 0 and worn.bottom2.mesh.tuck == 1)
+    assert(Wardrobe.collar(look) == collar)
+    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 openCoat6 footwear ankles gloves")
+    assert(worn.bottom2.mesh.back == 1 and worn.bottom2.mesh.tuck == 0)
     assert(worn.bottomLegs2.kind == 16 and worn.ankles.mesh.ankle == 0)
     look.coat, look.gloves = 1, 1
-    fit(look, "bottom2 bottomLegs2 trim2 upper9 footwear ankles")
+    fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 jacket4 footwear ankles")
     look.jacket = 1
-    worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 footwear ankles")
+    worn = fit(look, "top2 topTrim2 bra3 bottom2 bottomLegs2 footwear ankles")
     assert(worn.bottom2.mesh.back == 1 and worn.bottom2.mesh.tuck == 0 and worn.ankles.kind == 16)
     look.bottom, look.shoes = 5, 4
-    worn = fit(look, "top2 topTrim2 bottom5 feet")
+    worn = fit(look, "top2 topTrim2 bra3 bottom5 feet")
     assert(worn.feet.kind == 16 and worn.feet.mesh.ankle == 1)
     look.top = 1
     worn = fit(look, "bra3 torso3 arms waist bottom5 feet")
@@ -129,10 +131,13 @@ local function combinations(look)
     assert(worn.torso3.mesh.back == 0 and worn.briefs5.mesh.tuck == 0)
     assert(worn.legs5.kind == 16 and worn.feet.mesh.ankle == 0)
     look.top = 2
-    worn = fit(look, "top2 topTrim2 waist5 briefs5 legs5 feet")
+    worn = fit(look, "top2 topTrim2 bra3 waist5 briefs5 legs5 feet")
     assert(worn.briefs5.mesh.back == 1 and worn.briefs5.mesh.tuck == 0)
     look.coat = 6
-    worn = fit(look, "coat6 coatTrim6 waist5 briefs5 legs5 feet")
+    worn = fit(look, "top2 topTrim2 bra3 waist5 briefs5 legs5 openCoat6 feet")
+    assert(worn.briefs5.mesh.back == 1 and worn.briefs5.mesh.tuck == 0)
+    look.coat = 4
+    worn = fit(look, "waist5 briefs5 legs5 coat4 coatTrim4 feet")
     assert(worn.briefs5.mesh.back == 0 and worn.briefs5.mesh.tuck == 1)
     look.coat, look.top, look.outfit = 1, 1, 1
     fit(look, "waist5 briefs5 legs5 trim1 upper1 feet")
@@ -145,10 +150,11 @@ local function combinations(look)
     local waists = {"Jeans", "Denim", "Suit", "Denim", "Denim", "Denim", "Work", "Jeans"}
     for i, waist in ipairs(waists) do
         look.trousers = i > 7 and 1 or i
-        fit(look, "top2 topTrim2_waist" .. waist .. " trousers" .. look.trousers .. " footwear ankles")
+        fit(look, "top2 topTrim2_waist" .. waist .. " bra3 trousers" .. look.trousers .. " footwear ankles")
     end
     look.stockings = 1
-    fit(look, "top2 topTrim2_waistJeans trousers1 shoes03")
+    look.socks = 1
+    fit(look, "top2 topTrim2_waistJeans bra3 trousers1 shoes03")
     look.top = 1
     fit(look, "trim1 male_casualsuit01 shoes03")
 end
@@ -164,13 +170,15 @@ local function necklines(body)
     end
     check(1, "swim5 swimEdge5 swimTrim5", "swimLegs5")
     look.swim = 1
-    check(0.107, "dress23 dressTrim23", "dressLegs23")
+    check(0.107, "dress23 dressTrim23", "dressLegs23 openCoat6")
     look.dress = 1
-    check(nil, "coat6 coatTrim6")
+    check(0.112, "top22 topTrim22 bra15", "bottom2 bottomLegs2 openCoat6")
+    look.coat = 4
+    check(nil, "bottom2 bottomLegs2", "coat4 coatTrim4")
     look.coat = 1
-    check(0.112, "top22 topTrim22")
+    check(0.112, "top22 topTrim22 bra15")
     look.top = 20
-    check(nil, "top20 topTrim20")
+    check(nil, "top20 topTrim20 bra15")
     look.top = 1
     check(1, "bra15 torso15 arms waist")
     look.bra = 3
@@ -225,15 +233,15 @@ local function animals(look)
         look.hat = 1
         assert(not Wardrobe.collar(look))
         look.hat, look.swim = 2, 8
-        local worn = fit(look, "swim8 swimEdge8 swimTrim8 swimLegs8 footwear ankles gloves")
-        assert(worn.reader and worn.tucked and worn.ankles.kind == 16)
+        local worn = fit(look, "swim8 swimEdge8 swimTrim8 swimLegs8 footwear anklesSock gloves")
+        assert(worn.reader and worn.tucked and worn.anklesSock.kind == 14)
         Accessories.draw(renderer, pose, look)
         assert(renderer.masks and renderer.hats and renderer.neck)
         assert(renderer.ears and renderer.wrists and renderer.rings)
         look.swim = 1
     end
     look.costume = 1
-    assert(fit(look, "dress4 dressTrim4 dressLegs4 footwear ankles gloves").reader)
+    assert(fit(look, "dress4 dressTrim4 dressLegs4 footwear anklesSock gloves").reader)
 end
 
 -- Older profiles have no fabric fields. A partial selection still gets the first dye and print.
@@ -248,7 +256,7 @@ local function defaults(body)
     look.swim, look.costume, look.dress, look.bottom, look.coat, look.top = 99, 99, 99, 99, 99, 99
     fit(look, "trim1 male_casualsuit01 shoes03")
     look.swim, look.costume, look.dress, look.coat = nil, nil, nil, nil
-    look.bottom, look.top, look.stockings = 2, 2, 3
+    look.bottom, look.top, look.stockings, look.socks = 2, 2, 3, 4
     local worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 footwear ankles")
     assert(worn.ankles.accent == Fabrics.palette[1] and worn.bottom2.mesh.back == 1)
     look.coat = 9
@@ -284,6 +292,9 @@ local function shoes(body)
         worn = fit(look, standard .. expected .. "Sock")
         assert(worn[foot .. "Sock"].kind == 14)
         look.bottom, look.top, look.stockings = 2, 2, 3
+        worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 " .. expected .. "Sock")
+        assert(worn[foot .. "Sock"].kind == 14 and worn.bottomLegs2.kind == 16)
+        look.socks = 4
         worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 " .. expected)
         assert(worn[pair].mesh.ankle == 0 and worn[foot].kind == 16 and worn.bottomLegs2.kind == 16)
     end
@@ -303,4 +314,5 @@ for body = 1, 2 do
         end
     end
 end
+require("tests.wardrobe_materials")(Wardrobe)
 print("PASS outfit layers | " .. count .. " fits on both rigs, waist, ankles, masks, tattoos, duty, studio and mascots")

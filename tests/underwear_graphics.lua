@@ -1,6 +1,7 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Ink = require("games.linden.tattoos.codec")
 local Look = require("games.linden.character.look")
+local Pieces = require("games.linden.character.separates")
 local Stature = require("games.linden.character.stature")
 local Studio = require("tests.studio")
 local Underwear = require("games.linden.character.underwear")
@@ -32,8 +33,13 @@ local function fitted(look)
     assert(restored.bra == look.bra and restored.briefs == look.briefs)
     local _, parts = Wardrobe.fit(restored)
     local expected = {}
-    if look.bra > 1 and look.outfit == 8 and look.jacket == 1 then expected[1] = "bra" end
+    look = Pieces.view(restored)
+    if look.top > 1 then expected[1] = "top"
+    elseif look.vest > 1 then expected[1] = "vest"
+    elseif look.bra > 1 and look.outfit == 8 then expected[1] = "bra" end
     if look.briefs > 1 and look.trousers == 8 then expected[#expected + 1] = "briefs" end
+    if look.jacket > 1 then expected[#expected + 1] = "jacket" end
+    if look.coat > 1 then expected[#expected + 1] = "coat" end
     local count = 0
     for i, part in ipairs(parts) do
         if part.kind == 15 then
@@ -42,8 +48,10 @@ local function fitted(look)
             assert(part.mesh and part.texture and not part.transparent)
             assert(part.color == Fabrics.palette[look[slot .. "Color"]])
             assert(part.variant == look[slot .. "Print"])
-            local skin = parts[i + 1]
-            assert(skin.mesh and skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
+            if slot ~= "coat" and slot ~= "jacket" then
+                local skin = parts[i + 1]
+                assert(skin.mesh and skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
+            end
         end
     end
     assert(count == #expected)

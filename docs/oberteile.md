@@ -1,8 +1,8 @@
 # Oberteile
 
-Beide erwachsenen Grundkörper haben dieselben 24 neuen Schnitte. Jeder Schnitt lässt sich mit allen
-16 Stofffarben und 16 Drucken kombinieren. Die folgenden Vorschläge wählen nur eine von 256 Varianten.
-Die gespeicherte Nummer 1 bleibt dem Standardoberteil des bisherigen Outfits vorbehalten.
+Beide erwachsenen Grundkörper haben dieselben 25 Schnitte. Neben 16 Farben und 64 Mustern
+kannst du einen [Aufdruck](stoffe.md) auswählen. Nummer 1 lässt das klassische Shirt sichtbar.
+Ein offenes Sakko sitzt als [eigene Schicht](schichten.md) darüber.
 
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
 | --- | --- | --- | --- |
@@ -30,6 +30,7 @@ Die gespeicherte Nummer 1 bleibt dem Standardoberteil des bisherigen Outfits vor
 | 23 | Wickelbluse | Überlappende Vorderbahn, seitliche Schleife und weite Ärmel mit schmalen Bündchen | Tanne, Blütenranken |
 | 24 | Offenes Hemd | Bis zur Brust geöffneter Spitzkragen, Knopfleiste, Brusttasche und gerundeter Saum | Eisblau, Nadelstreifen |
 | 25 | Reversbluse | Gekerbtes Revers, zwei Knopfreihen und seitlich versetzte Vordernaht | Pflaume, Fischgrat |
+| 26 | Arbeitsshirt | Brusttasche und eigenständiger Schnitt ohne Latz | Marine, Uni |
 
 ## Vorbilder für die Ausschnitte
 
@@ -50,7 +51,7 @@ Produktbilder und fremde Schnittmuster sind nicht Bestandteil der Modelle.
 
 [`Tops.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/tops.lua) liest
 `look.top`, `look.topColor` und `look.topPrint`. Bei Nummer 1 oder unbekanntem Schnitt fügt der Aufruf
-nichts hinzu. Bei 2 bis 25 ersetzt das Oberteil die bisherige obere Kleidung samt Hautteil und BH.
+nichts hinzu. Bei 2 bis 26 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
 Die Garderobe entscheidet, ob ein Kleid, Kostüm, eine geschlossene Jacke oder Dienstkleidung Vorrang hat.
 Die Trainingsjacke auf Platz 19 ist ein eigener Oberteilschnitt.
 

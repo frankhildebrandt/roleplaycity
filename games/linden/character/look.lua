@@ -67,6 +67,10 @@ local details = {
     "stockings", "stockingsColor", "stockingsPrint", "top", "topColor", "topPrint", "bottom", "bottomColor",
     "bottomPrint", "coat", "coatColor", "coatPrint", "costume", "costumeColor", "costumePrint", "swim", "swimColor",
     "swimPrint", "stockingsWeave", "shoeCut", "shoeColor", "shoeAccent", "stockingsCuff", "beardCut",
+    "swimTop", "swimTopColor", "swimTopPrint", "swimBottom", "swimBottomColor", "swimBottomPrint",
+    "jacketColor", "jacketPrint", "shirtPrint", "trousersPrint", "lowerPrint", "socksPrint", "glovesPrint",
+    "shirtMotif", "topMotif", "shorts", "shortsColor", "shortsPrint",
+    "vest", "vestColor", "vestPrint",
 }
 local neutral = {}
 local function detail(key, limit, default)

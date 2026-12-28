@@ -59,15 +59,33 @@ def drawcord(front, y):
     front.button(0, y - 0.009, 0.006, 0.011)
 
 
-def decorate(shell, block, cut):
-    """Give each style its own hardware or stitching without perforating the base layer."""
+def decorate(shell, block, cut, *, top=True, bottom=True):
+    """Project hardware only onto the half being sewn. Preserve the order of the original sets."""
     front = Surface(shell)
+    hip, style = block.hip, cut.style
+    if top:
+        upper_details(front, shell, block, style)
+    if not bottom:
+        return
+    if style == "race":
+        sunrise(front, -0.101, hip - 0.187, 0.034)
+    elif style == "square":
+        for side in (-1, 1):
+            for height in (0.047, 0.081, 0.121):
+                front.button(side * 0.082, hip + height, 0.008)
+    elif style == "board":
+        drawcord(front, hip + 0.059)
+        pocket(Surface(shell, back=True), 0.083, hip - 0.036, 0.091)
+    elif style in ("laced", "string"):
+        x, rise, size = (0.125, 0.047, 0.84) if style == "laced" else (0.130, 0.061, 0.92)
+        for side in (-1, 1):
+            tie(front, side * x, hip + rise, size)
+
+
+def upper_details(front, shell, block, style):
     shoulder, hip = block.shoulder, block.hip
-    style = cut.style
     if style == "pool":
         sunrise(front, 0.072, shoulder - 0.147, 0.033)
-    elif style == "race":
-        sunrise(front, -0.101, hip - 0.187, 0.034)
     elif style == "bias":
         eyelet(front, 0.100, shoulder - 0.008, 0.018)
     elif style == "triangle":
@@ -77,10 +95,6 @@ def decorate(shell, block, cut):
             back.tape(line([x, shoulder - 0.169], [x, shoulder - 0.198], 5), 0.007, BUTTON)
     elif style == "bandeau":
         eyelet(front, 0, shoulder - 0.145, 0.025)
-    elif style == "square":
-        for side in (-1, 1):
-            for height in (0.047, 0.081, 0.121):
-                front.button(side * 0.082, hip + height, 0.008)
     elif style == "racer":
         sunrise(front, 0, shoulder - 0.087, 0.034)
     elif style == "retro":
@@ -95,8 +109,6 @@ def decorate(shell, block, cut):
         zip_tape(front, shoulder - 0.040, 0.134)
     elif style == "board":
         sunrise(front, 0, shoulder - 0.157, 0.068)
-        drawcord(front, hip + 0.059)
-        pocket(Surface(shell, back=True), 0.083, hip - 0.036, 0.091)
     elif style == "guard":
         zip_tape(front, shoulder - 0.009, 0.158)
         sunrise(front, -0.068, shoulder - 0.124, 0.032)
@@ -107,10 +119,5 @@ def decorate(shell, block, cut):
         zip_tape(Surface(shell, back=True), shoulder + 0.006, 0.382)
     elif style == "laced":
         lacing(front, shoulder)
-        for side in (-1, 1):
-            tie(front, side * 0.125, hip + 0.047, 0.84)
-    elif style == "string":
-        for side in (-1, 1):
-            tie(front, side * 0.130, hip + 0.061, 0.92)
     elif style == "slim":
         tie(front, 0, shoulder - 0.136, 0.68)

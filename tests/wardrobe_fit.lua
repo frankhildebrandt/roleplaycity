@@ -1,6 +1,7 @@
 local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
 local Ownership = require("games.linden.character.ownership")
+local Pieces = require("games.linden.character.separates")
 
 -- Every slot must be selectable in the shop and independently wearable once acquired.
 local function checkChoices(body)
@@ -38,19 +39,17 @@ end
 -- Keep the doubles and both mesh caches isolated from the real rigs, even in a graphics run.
 local function wardrobe()
     local env = setmetatable({Rig = {new = rig}, Surface = {new = function() return {} end}}, {__index = _G})
-    local function loadPart(name)
-        return setfenv(assert(loadfile("games/linden/character/" .. name .. ".lua")), env)()
-    end
-    local layers = loadPart("layers")
+    local loaded = {["games.linden.character.look"] = Look}
     function env.require(name)
-        if name == "games.linden.character.layers" then return layers end
-        return require(name)
+        if not loaded[name] then
+            loaded[name] = setfenv(assert(loadfile(name:gsub("%.", "/") .. ".lua")), env)()
+        end
+        return loaded[name]
     end
-    return loadPart("wardrobe")
+    return env.require("games.linden.character.wardrobe")
 end
 
 local Wardrobe = wardrobe()
-local jackets = {[2] = 2, [3] = 3, [4] = 9}
 local frames = {"frame", "reader", "round"}
 local sets = {"male_casualsuit01", "male_casualsuit05", "male_elegantsuit01", "male_casualsuit06",
               "male_casualsuit02", "male_casualsuit03", "male_worksuit01"}
@@ -59,13 +58,14 @@ local function check(look, body)
     local pose, parts = Wardrobe.fit(look)
     local library = "assets/characters/" .. body .. ".glb"
     local layers = "assets/characters/layers-" .. body .. ".glb"
+    local separates = "assets/characters/separates-" .. body .. ".glb"
     assert(pose == library)
     local worn, trousers, glasses = {}
     for _, part in ipairs(parts) do
         local mesh, kind = part.mesh, part.kind
         local name = mesh.name
-        if kind == 1 or kind == 4 or kind == 14 then
-            assert(not part.transparent and (mesh.path == library or mesh.path == layers), name)
+        if kind == 1 or kind == 4 or kind == 14 or kind == 15 then
+            assert(not part.transparent and (mesh.path == library or mesh.path == layers or mesh.path == separates), name)
             if name ~= "shoes03" and name ~= "footwear" then
                 assert(math.abs(mesh.build - (look.build-5)/4) < 1e-6, name .. " build")
                 assert(math.abs(mesh.fitness - (look.fitness-4)/3) < 1e-6, name .. " fitness")
@@ -79,11 +79,20 @@ local function check(look, body)
         end
     end
     assert(glasses == frames[look.glasses-1])
-    local upper = jackets[look.jacket] or look.outfit
-    if sets[upper] and upper == look.trousers and look.outfit == upper then
+    local view = Pieces.view(look)
+    local upper = view.outfit
+    assert((view.jacket == 1) == (worn["jacket" .. view.jacket] == nil))
+    if view.coat == 22 then assert(worn.openCoat22) end
+    if sets[upper] and upper == look.trousers and view.jacket == 1 then
         assert(worn[sets[upper]] and worn[sets[upper]].kind == 4, "Missing matching set")
     else
-        assert(worn["upper" .. upper] and worn["upper" .. upper].kind == 4, "Missing opaque top")
+        if view.top > 1 then
+            assert(worn["top" .. view.top] and worn["topTrim" .. view.top])
+        elseif view.vest > 1 then
+            assert(worn["vest" .. view.vest] and worn["vestTrim" .. view.vest])
+        else
+            assert(worn["upper" .. upper] and worn["upper" .. upper].kind == 4, "Missing opaque top")
+        end
         if look.trousers ~= 8 then assert(trousers == look.trousers, "Wrong trousers") end
     end
     local bare = look.trousers == 8

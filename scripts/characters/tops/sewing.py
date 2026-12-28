@@ -33,10 +33,11 @@ def garment(model, name, shell, piece):
     faces = np.vstack(shell.faces)
     roles = np.vstack(shell.trim)[:, 0]
     points = rows[:, :3]
-    deltas = {key: rows[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
+    deltas = {key: rows[:, 3*i:3*i+3] for i, key in enumerate(targets(piece, model), 1)}
     smooth = normals(points, faces)
     size = len(piece.points)
     smooth[:size] = unit(piece.values["clothNormal"])
     lace = np.zeros(len(rows))
     lace[:size] = piece.values.get("lace", 0)
-    export(model, name, faces, roles, points, rows[:, 15:], deltas, smooth, lace)
+    weights = rows[:, 3 * (len(deltas) + 1):]
+    export(model, name, faces, roles, points, weights, deltas, smooth, lace)

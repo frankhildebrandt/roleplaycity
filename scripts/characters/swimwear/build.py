@@ -15,7 +15,7 @@ from layers_mesh import Model
 from source import OUTPUT
 from tops.sewing import sew
 from underwear.block import Block
-from underwear.finish import export, skin
+from underwear.finish import export, skin, targets
 from underwear.panels import CLOTH, LEGS
 
 from swimwear import panels
@@ -25,21 +25,22 @@ from swimwear.skirt import drape
 from swimwear.tailor import EDGE, tailor
 
 
-def fabric(shell, model, piece, number):
+def fabric(shell, model, piece, number, prefix="swim"):
     """Keep normals and morphs continuous where the printed panels meet the solid binding."""
     rows = np.vstack(shell.rows)
     faces = np.vstack(shell.faces)
     roles = np.vstack(shell.trim)[:, 0]
     points = rows[:, :3]
-    deltas = {key: rows[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
+    deltas = {key: rows[:, 3*i:3*i+3] for i, key in enumerate(targets(piece, model), 1)}
     smooth = normals(points, np.vstack(shell.faces + 3 * shell.outside))
     smooth[:len(piece.points)] = unit(piece.values["clothNormal"])
     lace = np.zeros(len(rows))
     lace[:len(piece.points)] = piece.values.get("lace", 0)
     edge = roles == EDGE
-    for name, selected in (("swim", ~edge), ("swimEdge", edge)):
+    weights = rows[:, 3 * (len(deltas) + 1):]
+    for name, selected in ((prefix, ~edge), (prefix + "Edge", edge)):
         masks = np.where(edge[selected], CLOTH, roles[selected])
-        export(model, f"{name}{number}", faces[selected], masks, points, rows[:, 15:], deltas, smooth, lace)
+        export(model, f"{name}{number}", faces[selected], masks, points, weights, deltas, smooth, lace)
 
 
 def bake(body, height, output):

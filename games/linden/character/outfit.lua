@@ -2,38 +2,35 @@ local Bottoms = require("games.linden.character.bottoms")
 local Coats = require("games.linden.character.coats")
 local Costumes = require("games.linden.character.costumes")
 local Dresses = require("games.linden.character.dresses")
+local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
+local Stockings = require("games.linden.character.stockings")
+local Tailoring = require("games.linden.character.tailoring")
 local Tops = require("games.linden.character.tops")
 local Underwear = require("games.linden.character.underwear")
 local Outfit = {}
 
-local garments = {swim = Swimwear, costume = Costumes, dress = Dresses, coat = Coats, top = Tops}
+local whole = {swim = Swimwear, costume = Costumes, dress = Dresses}
 local mantles = {[4] = true, [5] = true, [7] = true, [9] = true, [12] = true, [16] = true}
 
--- Only known cuts may replace an opaque garment from the original wardrobe.
 local function selected(cut, names)
     return cut ~= 1 and names[cut] ~= nil
 end
 
-local function upper(look)
+-- Preserve the precedence of one-piece garments in previously saved characters.
+local function suit(look)
     if look.studio or look.duty then return end
     if selected(look.swim, Swimwear.names) then return "swim" end
     if selected(look.costume, Costumes.names) then return "costume" end
     if selected(look.dress, Dresses.names) then return "dress" end
-    if selected(look.coat, Coats.names) then return "coat" end
-    if look.jacket ~= 1 then return end
-    if selected(look.top, Tops.names) then return "top" end
-    if look.outfit == 8 and selected(look.bra, Underwear.bras) then return "bra" end
 end
 
--- Only the visible costume may hide the saved face covering and eyewear.
 function Outfit.masked(look)
-    return Costumes.masked(look) and upper(look) == "costume"
+    return Costumes.masked(look) and suit(look) == "costume"
 end
 
--- A mascot owns the complete figure, including the head, mittens and feet.
 function Outfit.mascot(look)
-    return Costumes.mascot(look) and upper(look) == "costume"
+    return Costumes.mascot(look) and suit(look) == "costume"
 end
 
 -- Give wide capes and the folded vest hood room below each rig's hair pivot.
@@ -41,50 +38,88 @@ local function mantleCollar(look)
     return look.body == 1 and 1.32 or 1.45
 end
 
--- Return a familiar accessory fit and an optional adjustment for loose hair.
+local function outer(look, full)
+    if full == "costume" then return end
+    if full == "swim" and (Pieces.isPair(look.swim) or look.swim <= 4
+        or (look.dress or 1) > 1 or (look.costume or 1) > 1) then return end
+    if selected(look.coat, Coats.names) then
+        if not full or not Coats.closed[look.coat] then return "coat" end
+    elseif look.jacket and look.jacket > 1 then
+        return "jacket"
+    end
+end
+
+-- Fit hair, cuffs and necklaces to the outermost garment.
 function Outfit.cut(look)
     if look.studio then return 4 end
-    local slot = upper(look)
-    if slot == "coat" then return 2, Coats.collar end
-    if slot == "costume" and mantles[look.costume] then return 2, mantleCollar end
-    if slot == "top" and look.top == 13 then return 2, mantleCollar end
-    if slot then return 4 end
+    if look.duty then return end
+    if (look.swim or 1) == 1 then look = Pieces.view(look) end
+    local full = suit(look)
+    local layer = outer(look, full)
+    if layer == "coat" then return 2, Coats.collar end
+    if layer == "jacket" then return look.jacket == 4 and 9 or look.jacket end
+    if full == "costume" and mantles[look.costume] then return 2, mantleCollar end
+    if not full and look.top == 13 then return 2, mantleCollar end
+    if full or selected(look.top, Tops.names) or look.outfit == 8 then return 4 end
 end
 
-local function lower(look, slot)
-    if slot == "swim" or slot == "costume" or slot == "dress" then return slot end
-    if selected(look.bottom, Bottoms.names) then return "bottom" end
-    if look.trousers == 8 and selected(look.briefs, Underwear.briefs) then return "briefs" end
-end
-
--- A hidden top must not pull the waistband out from under a closed jacket.
-local function visible(look, shirt, pants)
-    local view = setmetatable({top = 1, coat = 1, bra = 1}, {__index = look})
-    local function wear(slot)
-        if not slot then return end
-        local color, pattern = slot .. "Color", slot .. "Print"
-        view[slot], view[color], view[pattern] = look[slot], look[color] or 1, look[pattern] or 1
+-- An upper and a lower cut can each own only one skin surface at the waistband.
+local function trousers(look)
+    if selected(look.bottom, Bottoms.names) or selected(look.shorts, Pieces.shorts) then return "bottom" end
+    if look.trousers ~= 8 then return end
+    if Pieces.suit(look.swim) and not Stockings.tights(look) then return "swim" end
+    if Stockings.tights(look) or selected(look.swimBottom, Pieces.pairs) or selected(look.briefs, Underwear.briefs) then
+        return "briefs"
     end
-    wear(shirt)
-    if pants ~= shirt then wear(pants) end
-    return view
 end
 
--- Return the replaced slots and the only leg surface that may receive stockings.
+-- A closed garment temporarily hides the saved top and its special waistband.
+local function shirt(look, layer)
+    if layer == "coat" and Coats.closed[look.coat] then return "coat" end
+    if selected(look.top, Tops.names) then return "top" end
+    if look.outfit ~= 8 then return end
+    if selected(look.vest, Pieces.vests) then return "vest" end
+    if Pieces.suit(look.swim) then return "swim" end
+    if selected(look.swimTop, Pieces.pairs) or selected(look.bra, Underwear.bras) then return "bra" end
+end
+
+-- Return the replaced classic slots and the exposed legs that may receive stockings.
 function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if look.studio or look.duty then return end
-    local shirt = upper(look)
-    local pants = lower(look, shirt)
-    if not shirt and not pants then return end
-    local view = visible(look, shirt, pants)
-    local garment = garments[shirt]
-    local legs = garment and garment.fit(view, add, parts, targets, animated, lowerSkin)
-    local bra, briefs = shirt == "bra", pants == "briefs"
-    if bra or briefs then
-        legs = Underwear.fit(view, add, parts, targets, animated, lowerSkin, bra, briefs, studioMask)
+    local full = suit(look)
+    local layer = outer(look, full)
+    local upper, lower = full or shirt(look, layer), full or trousers(look)
+    local legs
+    if full then
+        legs = whole[full].fit(look, add, parts, targets, animated, lowerSkin)
+    else
+        if upper == "coat" or not upper and (look.vest or 1) > 1 then
+            look = setmetatable({top = 1, bra = 1, swimTop = 1, vest = 1}, {__index = look})
+        elseif upper == "top" then
+            Tops.fit(look, add, parts, targets, animated, lowerSkin)
+        end
+        if selected(look.vest, Pieces.vests) then
+            Tailoring.vest(look, add, targets, upper == "vest" and lowerSkin(), parts[1].color)
+        end
+        local under = upper == "bra" or upper == "top" or upper == "vest" or lower == "briefs"
+        if lower == "swim" then
+            legs = Swimwear.fit(look, add, parts, targets, animated, lowerSkin, upper ~= "swim")
+        elseif Pieces.suit(look.swim) then
+            if upper and upper ~= "coat" then
+                Swimwear.tuck(look, add, targets, upper == "swim" and lowerSkin(), parts[1].color)
+            end
+            if lower == "briefs" then
+                legs = Stockings.waist(look, add, look.build .. look.fitness, lowerSkin(), parts[1].color)
+            end
+        elseif under then
+            legs = Underwear.fit(look, add, parts, targets, animated, lowerSkin,
+                upper == "bra", lower == "briefs", studioMask)
+        end
+        if lower == "bottom" then legs = Bottoms.fit(look, add, parts, targets, animated, lowerSkin) end
     end
-    if pants == "bottom" then legs = Bottoms.fit(view, add, parts, targets, animated, lowerSkin) end
-    return shirt, pants, legs
+    if layer == "coat" then Coats.fit(look, add, parts, targets, animated, lowerSkin) end
+    if layer == "jacket" then Tailoring.outer(look, add, layer) end
+    return upper, lower, legs
 end
 
 return Outfit

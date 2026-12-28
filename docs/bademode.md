@@ -1,12 +1,16 @@
 # Bademode aus Lindenholm
 
-Für beide erwachsenen Grundformen stehen dieselben 19 Badeoutfits zur Wahl.
-Jeder Schnitt hat 16 Farben und 16 Muster. Die Schnürungen, Borten und
+Beide Grundkörper haben 13 Badetops, 13 Badehosen und sechs Einteiler zur Wahl.
+Du kannst die [Wäscheschichten](schichten.md) einzeln mit Oberteilen und Jacken tragen.
+Jeder Schnitt hat 16 Farben und 64 Muster. Die Schnürungen, Borten und
 Kontrastbahnen bleiben auch bei einem gemusterten Stoff erkennbar. Spitze liegt
 auf blickdichtem Stoff. Die beiden Wellen mit der aufgehenden Sonne kehren
 als Stickerei auf mehreren Teilen wieder.
 
-## Schnitte
+## Schnitte der ursprünglichen Auswahl
+
+Die Nummern bleiben in bestehenden Profilen gültig. Die Teile der Zweiteiler
+lassen sich in der Galerie auch mit anderen Schnitten kombinieren.
 
 | ID | Auswahl | Erkennbar an |
 | --- | --- | --- |
@@ -31,8 +35,8 @@ als Stickerei auf mehreren Teilen wieder.
 | 19 | Triangel-Bikini · Knapp | Schmale Träger, tiefes V, hoher Beinausschnitt und seitliche Bindebänder |
 | 20 | Bandeau-Bikini · Knapp | Schmales trägerloses Band mit Schleife und tiefem V-Bund |
 
-Die drei letzten Einträge ergänzen die bisherigen Schnitte. Wer zum Beispiel
-vom Triangel-Bikini zum knapperen Modell wechseln möchte, wählt 19 statt 5.
+Für die knappe Variante des Triangel-Bikinis wählst du heute das **Triangel-Top · Knapp**
+und den **Bindeslip · Knapp** einzeln.
 Die Bänder, Ösen und Schleifen sind modelliert und bewegen sich mit ihrem
 Ansatzpunkt. Die Schnürung ist ein festes Detail des Schnitts.
 
@@ -59,17 +63,16 @@ fremden Schnittmuster.
 
 ## Einbindung
 
-Das [Lua-Modul](../games/linden/character/swimwear.lua) liefert die Auswahlliste
-`names`. `look.swim` wählt das komplette Outfit, `swimColor` und `swimPrint`
-wählen Farbe und Muster aus dem [gemeinsamen Stoffkatalog](stoffe.md).
-Bei ID 1 lädt das Modul keine Bibliothek. Die [Garderobe](../games/linden/character/outfit.lua)
-zeigt ein gewähltes Badeoutfit vor Kostüm, Kleid oder Einzelteilen.
-Die hinterlegten Werte dieser Kleidungsstücke bleiben erhalten. Im Dienst
-und im Tätowierstudio gelten die jeweiligen eigenen Outfits.
+Die [Zuordnung](../games/linden/character/separates.lua) zerlegt ältere Zweiteiler
+beim Umziehen in `swimTop` und `swimBottom`. Jede Hälfte hat eine eigene Farbe
+und ein eigenes [Muster](stoffe.md). `Swimwear.half` verwendet dafür die
+getrennten Stoff-, Borten- und Hautflächen aus `separates`.
 
-`Swimwear.fit(look, add, parts, targets, animated, lowerSkin)` ersetzt Oberteil,
-Jacke und Hose zusammen. Für Schnitt N verwendet es vier Teile aus der
-Bibliothek der gewählten Grundform.
+Einteiler bleiben unter `swim` gespeichert. Die Nummern 21 bis 23 entsprechen
+den Badeanzügen 2 bis 4, tragen darüber jedoch weitere Kleidung. `Swimwear.tuck`
+passt den Übergang an die Hose an. Ohne Hose verwendet die [Garderobe](../games/linden/character/outfit.lua)
+bei verdecktem Oberkörper die Fläche `swimLayerN`. Für unveränderte Altstände
+lädt [Swimwear.fit](../games/linden/character/swimwear.lua) die ursprünglichen vier Teile.
 
 - `swimN` und `swimEdgeN` verwenden Material 15 und denselben externen
   Stoffatlas. Der erste Teil trägt den Druck, der zweite eine einfarbige

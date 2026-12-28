@@ -1,0 +1,65 @@
+local Dressing = require("games.linden.editor.dressing")
+local Fabrics = require("games.linden.character.fabrics")
+local Framing = require("games.linden.editor.framing")
+local Layout = require("games.linden.editor.layout")
+local Look = require("games.linden.character.look")
+local Pieces = require("games.linden.character.separates")
+local Preview = require("games.linden.editor.preview")
+local Wardrobe = require("games.linden.character.wardrobe")
+local Tiles = {}
+
+-- Free the view of a covered item in its thumbnail. The large preview retains the outfit.
+local function fitting(picker, id)
+    local look, cat = Look.decode(picker.source), picker.catalogue
+    Pieces.unpack(look)
+    Dressing.set(look, cat.field, id)
+    if cat.field == "shirt" or cat.field == "top" then
+        look.coat, look.jacket = 1, 1
+    elseif cat.field == "stockingsWeave" then
+        if look.stockings == 1 then look.stockings = 9 end
+    elseif cat.field == "trousers" or cat.field == "trouserCut" or cat.field == "shorts" then
+        look.dress, look.costume, look.swim, look.jacket, look.coat = 1, 1, 1, 1, 1
+        if cat.field ~= "shorts" then look.shorts = 1 end
+    end
+    local preview = Preview.new()
+    preview:frame(cat.view, look)
+    preview.zoom = 1
+    preview.player.state.look = preview:selection(look)
+    preview.avatar:animate(preview.player, 0)
+    return preview
+end
+
+local function dye(look, slot)
+    if slot == "shirt" then return Wardrobe.dye[look.dye] end
+    if slot == "trousers" then return Wardrobe.trouserColor(look) end
+    if Pieces.colors[slot] then return Pieces.colors[slot][look[slot]] or Fabrics.palette[1] end
+    return Fabrics.palette[look[slot .. "Color"] or 1]
+end
+
+local function fabric(picker, r, value)
+    local look = Pieces.view(picker.draft)
+    local slot = picker.catalogue.field:gsub("Print$", ""):gsub("Motif$", "")
+    local color = dye(look, slot)
+    local pattern = picker.print and value or look[slot .. "Print"]
+    local motif = picker.motif and value or look[slot .. "Motif"]
+    local edge = math.floor(math.min(r.w, r.h))
+    local tile = Layout.rect(math.floor(r.cx - edge / 2), math.floor(r.cy - edge / 2), edge, edge)
+    require("games.linden.editor.fabric_preview").draw(tile, color, pattern, motif or 1)
+end
+
+-- Cache the static poses of just the visible page. No character is refitted during a normal redraw.
+function Tiles.draw(picker, renderer, r, value, visible)
+    if picker.print or picker.motif then return fabric(picker, r, value) end
+    if picker.palette then
+        overlay.rect(r.x, r.y, r.w, r.h, 6, picker.palette[value])
+        return
+    end
+    local preview = picker.tiles[value] or fitting(picker, value)
+    visible[value] = preview
+    overlay.rect(r.x, r.y, r.w, r.h, 6, 0x426064)
+    overlay.clip(math.floor(r.x), math.floor(r.y), math.ceil(r.w), math.ceil(r.h))
+    Framing.tile(preview, renderer, r)
+    overlay.unclip()
+end
+
+return Tiles

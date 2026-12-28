@@ -1,5 +1,7 @@
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
+local Pieces = require("games.linden.character.separates")
+local Tailoring = require("games.linden.character.tailoring")
 local Swimwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -24,20 +26,43 @@ Swimwear.openings = {
 -- Use navy on light fabrics. Cooler piping distinguishes the two neoprene suits.
 local light = {[2] = true, [5] = true, [7] = true, [10] = true, [13] = true, [15] = true}
 
+-- Bind the top and bottom independently, with one continuous surface at the waistband.
+function Swimwear.half(look, add, slot, fit, texture, tone, suit)
+    local cut = suit or Pieces.pairs[look[slot]]
+    local source = suit and "swim" or slot
+    local color = look[source .. "Color"] or 1
+    local rig = Tailoring.rig(look.body)
+    local cloth = add(slot .. cut, Fabrics.texture, 15, Fabrics.palette[color], fit, rig)
+    cloth.variant = look[source .. "Print"] or 1
+    local contrast = Fabrics.palette[light[color] and 1 or 2]
+    add(slot .. "Edge" .. cut, Fabrics.texture, 15, contrast, fit, rig).variant = 1
+    if not texture then return end
+    add(slot .. "Trim" .. cut, texture, 1, tone, fit, rig)
+    if slot == "swimBottom" then return add(slot .. "Legs" .. cut, texture, 1, tone, fit, rig) end
+end
+
 -- Only the legs can receive stockings. Keep the rest of the exposed skin on the same tattoo atlas.
-function Swimwear.fit(look, add, parts, targets, animated, lowerSkin)
-    local cut = look.swim
+function Swimwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
+    local cut = Pieces.suit(look.swim) or look.swim
     if cut == 1 or not Swimwear.names[cut] then return end
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new("assets/characters/swimwear-" .. body .. ".glb")
     local rig, shape = rigs[body], look.build .. look.fitness
-    targets.opening = Swimwear.openings[cut]
+    if not covered then targets.opening = Swimwear.openings[cut] end
     local dye = Fabrics.palette[look.swimColor] or Fabrics.palette[1]
     local pattern = Fabrics.prints[look.swimPrint] and look.swimPrint or 1
-    add("swim" .. cut, Fabrics.texture, 15, dye, shape, rig).variant = pattern
+    local prefix = covered and "swimLayer" or "swim"
+    local cloth = covered and Tailoring.rig(look.body) or rig
+    local before = targets.underShirt
+    if covered then
+        targets.underShirt = (look.vest or 1) > 1 and 1 or 0
+        shape = shape .. targets.underShirt
+    end
+    add(prefix .. cut, Fabrics.texture, 15, dye, shape, cloth).variant = pattern
     local neoprene = cut == 16 or cut == 17
     local contrast = Fabrics.palette[light[look.swimColor] and 1 or neoprene and 13 or 2]
-    add("swimEdge" .. cut, Fabrics.texture, 15, contrast, shape, rig).variant = 1
+    add(prefix .. "Edge" .. cut, Fabrics.texture, 15, contrast, shape, cloth).variant = 1
+    targets.underShirt = before
 
     local texture = lowerSkin()
     local function skin(name)
@@ -48,8 +73,20 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin)
         parts[#parts + 1] = part
         return part
     end
-    skin("swimTrim" .. cut)
+    if not covered then skin("swimTrim" .. cut) end
     return skin("swimLegs" .. cut)
+end
+
+-- Tuck only the hidden half inside a trouser waist. The owner still wears a single garment.
+function Swimwear.tuck(look, add, targets, texture, tone)
+    local cut = Pieces.suit(look.swim)
+    if texture then targets.opening = Swimwear.openings[cut] end
+    local before, back = targets.underShirt, targets.backEase
+    targets.underShirt = texture and 0 or 1
+    targets.backEase = targets.underShirt
+    local fit = look.build .. look.fitness .. targets.underShirt
+    Swimwear.half(look, add, "swimTop", fit, texture, tone, cut)
+    targets.underShirt, targets.backEase = before, back
 end
 
 return Swimwear

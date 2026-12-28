@@ -13,9 +13,8 @@ local function rig(path)
     return {part = part}
 end
 
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
-local Coats = setfenv(assert(loadfile("games/linden/character/coats.lua")), env)()
-assert(Coats.names[1] == "Standardjacke" and #Coats.names == 21)
+local Coats = require("tests.tailoring_fixture")("coats", rig)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 22)
 local names = {}
 for _, label in ipairs(Coats.names) do
     assert(label:find("%S") and not names[label])
@@ -32,7 +31,7 @@ local function fit(look)
     local skin, animated = {}, {"blink1"}
     local parts = {{kind = 1, color = 0xe9c5af}}
     local function add(name, file, kind, color, shape, library)
-        assert(name == "coat" .. look.coat and file == Fabrics.texture)
+        assert(name == (Coats.closed[look.coat] and "coat" or "openCoat") .. look.coat and file == Fabrics.texture)
         assert(shape == look.build .. look.fitness and kind == 15)
         local cloth = {mesh = library:part(name, targets, animated), color = color}
         parts[#parts + 1] = cloth
@@ -40,7 +39,12 @@ local function fit(look)
     end
     Coats.fit(look, add, parts, targets, animated, function() return skin end)
     local cloth, trim = parts[2], parts[3]
-    assert(#parts == 3 and cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint)
+    assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint)
+    if not Coats.closed[look.coat] then
+        assert(#parts == 2 and cloth.mesh.path == "assets/characters/separates-" .. bodies[look.body] .. ".glb")
+        return
+    end
+    assert(#parts == 3)
     assert(trim.kind == 1 and trim.color == parts[1].color and trim.texture == skin and trim.variant == 0)
     assert(trim.mesh.name == "coatTrim" .. look.coat and trim.transparent == false)
     for _, mesh in ipairs({cloth.mesh, trim.mesh}) do
@@ -75,4 +79,4 @@ for body = 1, 2 do
         end
     end
 end
-print("PASS coats | both rigs, 20 cuts, 63 shapes and 256 colour/print pairs per cut")
+print("PASS coats | both rigs, 21 cuts, 63 shapes and 1024 colour/print pairs per cut")

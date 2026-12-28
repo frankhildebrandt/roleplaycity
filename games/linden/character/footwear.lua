@@ -5,7 +5,7 @@ local Footwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
 local meshes = setmetatable({}, {__mode = "v"})
-local socks = {0x303138, 0xe7e5df, 0x213554}
+local socks = require("games.linden.character.separates").colors.socks
 
 -- Cut one keeps the original shoe and barefoot choices in Layers.
 Footwear.names = {
@@ -18,7 +18,7 @@ Footwear.names = {
 }
 
 -- Keep the skin and its tattoo atlas available for sheer stockings on open shoes.
-function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered, stockings)
+function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local body, cut = bodies[look.body], look.shoeCut
     if cut == 1 or not Footwear.names[cut] then return end
     local shape = look.build .. look.fitness .. (covered and 1 or 0)
@@ -28,9 +28,15 @@ function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered, s
     local pair = add("shoe" .. cut, Fabrics.texture, 18, Fabrics.palette[look.shoeColor], shape, rig)
     parts.sole = sole(look.body, cut)
     pair.accent, pair.variant = Fabrics.palette[look.shoeAccent], cut
-    local color = not stockings and socks[look.socks]
+    local color = socks[look.socks]
     local name = cut >= 21 and "shoeFeet" .. cut or cut >= 12 and "shoeShins" or "shoeAnkles"
     if color then name = name .. "Sock" end
+    if color and (look.socksPrint or 1) > 1 then
+        local cloth = add(name, Fabrics.texture, 15, color, shape, rig)
+        cloth.variant = 8192 + look.socksPrint
+        targets.tucked = previous
+        return cloth
+    end
     local key = Torso.key(body, name, shape, targets)
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh

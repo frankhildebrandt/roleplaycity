@@ -2,6 +2,7 @@
 #include "glb.hpp"
 #include "gpu/mesh_image.hpp"
 #include "modules.hpp"
+#include "shirt_fit.hpp"
 #include "tattoos.hpp"
 #include "torso_shape.hpp"
 
@@ -47,8 +48,9 @@ class Rig {
                                         weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
                                         weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f),
                                         weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f)};
+            const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress")};
             return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
-                                                   channels, shape);
+                                                   channels, shape, fit);
         }
         throw std::runtime_error("Missing mesh " + name);
     }

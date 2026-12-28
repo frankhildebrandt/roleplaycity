@@ -96,13 +96,14 @@ Teil gibt es eine eigene [Stoffauswahl](stoffe.md) mit `braColor`, `braPrint`,
 wird nach der Haut und vor dem Schuhwerk aufgerufen. Die aufrufende Garderobe
 entscheidet, welche Teile sichtbar sind.
 
-- `top` ersetzt bei Outfit 8 ohne Jacke die bisherigen Teile `trim` und `upper`,
-  wenn ein neuer BH gewählt ist und kein anderes Oberteil ihn verdeckt.
+- `top` ersetzt beim sichtbaren BH die bisherigen Teile `trim` und `upper`.
+  Unter einem ausgeschnittenen Top oder Unterhemd bleibt die Stofffläche der
+  Wäsche erhalten. [Badetops und Badehosen](bademode.md) nutzen dieselben Plätze.
 - `bottom` ersetzt bei Hose 8 mit neuem Unterteil die bisherigen `shorts` und
   `legs`. Die Funktion gibt dann den zuletzt angefügten Hautteil für die Beine
   zurück. Nur dieser und die passenden Füße erhalten die Strumpffarbe.
-- Beide Schalter können einzeln gesetzt werden. Bei zwei ausgeschalteten
-  Schaltern lädt das Modul keine Bibliothek.
+- Beide Schalter können einzeln gesetzt werden. Die [Unterhemden](schichten.md)
+  haben einen eigenen Platz über BH oder Badetop.
 
 ## Passform und Material
 

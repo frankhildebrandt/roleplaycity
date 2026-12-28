@@ -132,7 +132,7 @@ def panels(piece, cut):
         piece.cut(np.maximum(strap - 23, v["y"] - 63), STITCH)
 
 
-def tailor(block, cut):
+def draft(block, cut, ease=None):
     """Take the same neck and wrist seam positions as the other adult separates."""
     above = block.values["points"][block.faces, 1].mean(axis=1) > block.hip - 0.115
     piece = block.piece(above)
@@ -145,8 +145,15 @@ def tailor(block, cut):
     v.update(x=x, y=y, back=back, neck=neck)
     measure_arms(piece, block.model, cut.sleeve)
     shape(piece, block, cut)
+    if ease:
+        ease(piece, block, cut)
     piece.cut(1000 * (piece.points[:, 1] - block.hip) + 45, LEGS)
     piece.cut(v["wrist"], SKIN)
     piece.cut(v["neck"], SKIN)
+    return piece
+
+
+def tailor(block, cut):
+    piece = draft(block, cut)
     panels(piece, cut)
     return piece

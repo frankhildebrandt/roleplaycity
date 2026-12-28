@@ -2,6 +2,7 @@ local Torso = require("games.linden.character.torso")
 local Footwear = require("games.linden.character.footwear")
 local Stockings = require("games.linden.character.stockings")
 local Underwear = require("games.linden.character.underwear")
+local Fabrics = require("games.linden.character.fabrics")
 local Layers = {}
 local directory = "assets/characters/"
 local bodies = {"male", "female"}
@@ -9,9 +10,8 @@ local rigs = {}
 local meshes = setmetatable({}, {__mode = "v"})
 
 -- Surface 14 uses variants 1–5 for shorts, 6–8 for socks, 9–11 for gloves and 12–14 for shoes.
-local shorts = {0x233d61, 0xa5422e, 0x344c6c, 0x23252d, 0x565e68}
-local socks = {0x303138, 0xe7e5df, 0x213554}
-local gloves = {[2] = 0x252328, [3] = 0x71412d, [4] = 0x727978}
+local colors = require("games.linden.character.separates").colors
+local shorts, socks, gloves = colors.lower, colors.socks, colors.gloves
 local shoes = {0xffffff, 0xe9e5db, 0x894527}
 
 -- Use the same stylised torso and opaque briefs on both studio rigs.
@@ -24,7 +24,7 @@ end
 
 -- Stockings need the exposed skin mesh, even under the default shoes.
 local function footwear(look, add, mesh, wear, covered, targets, stockings)
-    if covered and not stockings and look.shoes == 1 and look.socks == 1 then
+    if covered and not stockings and look.shoes == 1 and look.socks == 1 and (look.socksPrint or 1) == 1 then
         add("shoes03", "shoes03.jpg", 4)
         return
     end
@@ -34,7 +34,7 @@ local function footwear(look, add, mesh, wear, covered, targets, stockings)
         pair.mesh, pair.variant = mesh("footwear"), 11 + look.shoes
         name = "ankles"
     end
-    local color = not stockings and socks[look.socks]
+    local color = socks[look.socks]
     targets.tucked = covered and 1 or 0
     return wear(color and name .. "Sock" or name, color, 5 + look.socks, targets.tucked)
 end
@@ -43,16 +43,23 @@ end
 function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
     local body = bodies[look.body]
     local skin = parts[1]
+    local function library()
+        rigs[body] = rigs[body] or Rig.new(directory .. "layers-" .. body .. ".glb")
+        return rigs[body]
+    end
     local function mesh(name, shape)
         local key = Torso.key(body, name, shape, targets)
-        if not meshes[key] then
-            rigs[body] = rigs[body] or Rig.new(directory .. "layers-" .. body .. ".glb")
-            meshes[key] = rigs[body]:part(name, targets, animated)
-        end
+        if not meshes[key] then meshes[key] = library():part(name, targets, animated) end
         return meshes[key]
     end
     local function wear(name, color, variant, cut)
         local shape = look.build .. look.fitness .. (cut or "")
+        local print = color and look[variant <= 5 and "lowerPrint" or variant <= 8 and "socksPrint" or "glovesPrint"]
+        if print and print > 1 then
+            local cloth = add(name, Fabrics.texture, 15, color, shape, library())
+            cloth.variant = 8192 + print
+            return cloth
+        end
         parts[#parts + 1] = {
             mesh = mesh(name, shape), texture = color and skin.texture or lowerSkin(), kind = color and 14 or 1,
             color = color or skin.color, variant = color and variant or 0, transparent = false,
@@ -75,7 +82,7 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
     local stockings = not look.duty and look.stockings ~= 1 and Stockings.names[look.stockings] ~= nil
     local feet
     if not look.duty and look.shoeCut ~= 1 and Footwear.names[look.shoeCut] then
-        feet = Footwear.fit(look, add, parts, targets, animated, lowerSkin, not legs, stockings)
+        feet = Footwear.fit(look, add, parts, targets, animated, lowerSkin, not legs)
     else
         feet = footwear(look, add, mesh, wear, not legs, targets, stockings)
     end

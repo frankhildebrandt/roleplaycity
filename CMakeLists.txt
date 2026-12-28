@@ -59,6 +59,11 @@ target_compile_features(torso-shape-test PRIVATE cxx_std_20)
 target_include_directories(torso-shape-test PRIVATE native)
 add_test(NAME torso-shape COMMAND torso-shape-test)
 
+add_executable(shirt-fit-test tests/shirt_fit.cpp)
+target_compile_features(shirt-fit-test PRIVATE cxx_std_20)
+target_include_directories(shirt-fit-test PRIVATE native)
+add_test(NAME shirt-fit COMMAND shirt-fit-test)
+
 add_executable(grid-indices-test tests/grid_indices.cpp)
 target_compile_features(grid-indices-test PRIVATE cxx_std_20)
 target_include_directories(grid-indices-test PRIVATE native)
@@ -107,7 +112,7 @@ foreach(suite world seating streaming island streets island_map objects cafe wor
               hair_motion prop_catalog gestures
               avenue_crowns
               neighbours collection footwear
-              outfit_layers
+              outfit_layers separates wardrobe_fit
               stege swimwear
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats
               windows coastline inselgut moewenhof eigenheim lotsenreihe gaengeviertel

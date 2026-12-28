@@ -26,15 +26,17 @@ local function fitted(look)
     assert(restored.bottom == look.bottom and restored.bottomColor == look.bottomColor)
     assert(restored.bottomPrint == look.bottomPrint)
     local _, parts = Wardrobe.fit(restored)
-    local mesh, stockings
+    local mesh, stockings, count = nil, false, 0
     for i, part in ipairs(parts) do
         assert(part.kind ~= 14 or part.variant > 5)
         if part.kind == 15 and part.color == Fabrics.palette[look.bottomColor] and part.variant == look.bottomPrint then
-            assert(not mesh and part.mesh and part.texture and not part.transparent)
+            assert(mesh ~= part.mesh and part.mesh and part.texture and not part.transparent)
+            count = count + 1
             mesh = part.mesh
             stockings = parts[i + 1].kind == 16
         end
     end
+    assert(count == ((look.bottom == 4 or look.bottom == 17) and 2 or 1))
     return assert(mesh), stockings
 end
 

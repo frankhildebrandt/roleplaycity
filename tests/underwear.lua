@@ -87,7 +87,7 @@ local function check(look, hidden)
     end
     if bottom then
         assert(legs.kind == 1 and legs == worn["legs" .. look.briefs])
-        local crop = not top and look.top == 2 and look.jacket == 1
+        local crop = not top and look.top == 2
         for _, name in ipairs({"briefs", "waist", "legs"}) do
             local mesh = worn[name .. look.briefs].mesh
             assert(mesh.tuck == ((top or crop) and 0 or 1) and mesh.back == (crop and 1 or 0))

@@ -1,5 +1,7 @@
 local Layout = require("games.linden.editor.layout")
 local Dressing = require("games.linden.editor.dressing")
+local GearSlots = require("games.linden.editor.gear_slots")
+local Types = require("games.linden.editor.garment_types")
 local clamp = function(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 
 local function step(editor, row, by)
@@ -36,6 +38,7 @@ end
 local function click(editor, layout, x, y)
     local function hit(r) return Layout.contains(r, x, y) end
     editor.keyboard, editor.drag = false, nil
+    if GearSlots.click(editor, layout, x, y) then return end
     if hit(layout.undo) then return history(editor, true) end
     if hit(layout.redo) then return history(editor, false) end
     if hit(layout.save) then return editor:save() end
@@ -55,11 +58,17 @@ local function click(editor, layout, x, y)
             if hit(tab) then return editor:select(i) end
         end
         for i, section in ipairs(layout.sections) do
-            if hit(section) then return editor:focus(i) end
+            if hit(section) then return editor:focus(section.target or i) end
         end
         for i, row in ipairs(layout.rows) do
             if hit(row) then
-                if row.open and (y < row.y or hit(row.open)) then return editor:browse(i) end
+                if row.clear and hit(row.clear) then
+                    editor:choose(i)
+                    return editor:set(row.id, row.reset)
+                end
+                if row.open and (hit(row.open) or y < row.y and (not row.clear or x > row.cx + row.w * 0.04)) then
+                    return editor:browse(i)
+                end
                 editor:choose(i)
                 if y >= row.y then
                     mouseRow(editor, row, x)
@@ -97,7 +106,7 @@ local function rows(editor, layout, x, y)
 end
 
 return function(editor, dt)
-    if input.pressed(key.escape) then return editor:cancel() end
+    if input.pressed(key.escape) or editor.sheet and input.pressed(string.byte("I")) then return editor:cancel() end
     if input.pressed(key.enter) then return editor:save() end
     if input.pressed(string.byte("Z")) then return history(editor, true) end
     if input.pressed(string.byte("Y")) then return history(editor, false) end
@@ -106,7 +115,7 @@ return function(editor, dt)
         editor.keyboard = true
         local by = input.down(key.shift) and -1 or 1
         if editor.mode == "shop" then
-            return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
+            return editor:focus(Types.move(Types.style, editor.section, by))
         end
         local count = editor.mode == "salon" and 4 or #Layout.tabs
         return editor:select((editor.page - 1 + by) % count + 1)
@@ -115,10 +124,14 @@ return function(editor, dt)
         local by = direction(string.byte("E"), string.byte("Q"))
         if by ~= 0 then
             editor.keyboard = true
+            if editor.page == 5 then return editor:focus(Types.move(Types.style, editor.section, by)) end
             return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
         end
     end
     if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end
+    if editor.page == 5 and not editor.picker and input.pressed(string.byte("F")) then
+        return editor:browse(editor.row)
+    end
     if editor.page == 4 then
         if not editor.picker and input.pressed(string.byte("F")) then return editor:browse(editor:listed()) end
         if input.pressed(string.byte("1")) then preview:angle(1) end
@@ -127,6 +140,7 @@ return function(editor, dt)
     end
     if input.pressed(key.space) then preview.zoom = preview.zoom < 0.5 and 1 or 0 end
     local x, y = input.position()
+    if input.clicked(1) and GearSlots.click(editor, layout, x, y, true) then return end
     if input.clicked(0) then return click(editor, layout, x, y) end
     if editor.picker then editor.picker:control(layout, x) else rows(editor, layout, x, y) end
     local turn = direction(string.byte("D"), string.byte("A"), true) * dt * 2.2

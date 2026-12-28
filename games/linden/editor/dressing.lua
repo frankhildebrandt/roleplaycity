@@ -1,12 +1,21 @@
 local Beards = require("games.linden.character.beard_catalog")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
+local Coats = require("games.linden.character.coats")
+local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
 local Dressing = {}
 
 local complete = {dress = true, costume = true, swim = true}
-local upper = {top = true, bra = true, outfit = true, jacket = true, coat = true}
-local lower = {bottom = true, trousers = true, lower = true, briefs = true}
+local foundation = {bra = true, swimTop = true, lower = true, briefs = true, swimBottom = true}
+local slots = {
+    {"outfit", "top"}, {"coat", "jacket"}, {"bra", "swimTop"},
+    {"trousers", "bottom"}, {"lower", "briefs", "swimBottom"},
+}
+local same, empty = {}, {outfit = 8, trousers = 8, lower = 5}
+for _, group in ipairs(slots) do
+    for _, key in ipairs(group) do same[key] = group end
+end
 
 -- One picker covers old and new shoes without moving existing inventory bits.
 local classic = Clothing.labels.shoes
@@ -14,14 +23,31 @@ Dressing.pairs = {classic[#classic]}
 for i = 1, #classic - 1 do Dressing.pairs[#Dressing.pairs + 1] = classic[i] end
 for i = 2, #Clothing.labels.shoeCut do Dressing.pairs[#Dressing.pairs + 1] = Clothing.labels.shoeCut[i] end
 
-local positions = {}
-Dressing.lengths = {}
-for i, cut in ipairs(Stockings.order) do
-    Dressing.lengths[i], positions[cut] = Stockings.names[cut], i
+local pickers = {}
+local function picker(key, slot, order, first)
+    local labels, positions = {}, {}
+    for i, cut in ipairs(order) do
+        labels[i], positions[cut] = Clothing.labels[slot][cut], i
+    end
+    labels[1] = first or labels[1]
+    pickers[key] = {slot = slot, order = order, positions = positions}
+    return labels
 end
 
+Dressing.lengths = picker("stockingLength", "stockings", Stockings.order)
+Dressing.suits = picker("suit", "swim", Pieces.suits, "Ohne Einteiler")
+Dressing.shirts = picker("shirt", "outfit", Pieces.shirts, "Ohne Shirt")
+Dressing.bottoms = picker("trouserCut", "bottom", Pieces.individualBottoms(#Clothing.labels.bottom))
+Dressing.bras = picker("foundation", "bra", {17, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}, "Ohne BH")
+
 function Dressing.value(look, key)
-    if key == "stockingLength" then return positions[look.stockings] end
+    look = Pieces.view(look)
+    local list = pickers[key]
+    if key == "shirt" and look.top > 1 then return 1 end
+    if key == "trousers" and (look.bottom > 1 or look.shorts > 1) then return 8 end
+    if key == "jacket" and look.coat > 1 then return 1 end
+    if foundation[list and list.slot or key] and Pieces.suit(look.swim) then return empty[key] or 1 end
+    if list then return list.positions[look[list.slot]] or 1 end
     if key == "beardStyle" then return Beards.chosen(look) end
     if key ~= "shoePair" then return look[key] end
     if look.shoeCut > 1 then return look.shoeCut + #classic - 1 end
@@ -29,39 +55,48 @@ function Dressing.value(look, key)
 end
 
 function Dressing.slot(key, value)
-    if key == "stockingLength" then return "stockings", Stockings.order[value] end
+    local list = pickers[key]
+    if list then return list.slot, list.order[value] end
     if key == "beardStyle" then return Beards.slot(value) end
     if key ~= "shoePair" then return key, value end
     if value > #classic then return "shoeCut", value - #classic + 1 end
     return "shoes", value == 1 and #classic or value - 1
 end
 
--- Uncover a new selection while preserving layers that will reappear when it is removed.
+-- Only cuts sharing a physical layer replace each other. Removing a layer reveals the rest.
+local function wear(look, key, value)
+    Pieces.unpack(look)
+    if value ~= (empty[key] or 1) and not (key == "bra" and value == 17) then
+        if key == "jacket" or key == "coat" and not Coats.closed[value] then
+            look.costume = 1
+        else
+            look.dress, look.costume = 1, 1
+            if not Pieces.suit(look.swim) or foundation[key] or complete[key] then look.swim = 1 end
+        end
+        for _, other in ipairs(same[key] or {}) do look[other] = empty[other] or 1 end
+        if key == "shorts" then
+            look.trousers = 8
+            if not Pieces.fitted(look.bottom) then look.bottom = 1 end
+        elseif key == "trousers" or key == "bottom" and not Pieces.fitted(value) then
+            look.shorts = 1
+        end
+    end
+    look[key] = value
+    if look.outfit == 8 and look.top == 1 and look.bra == 1 and look.swimTop == 1 and look.vest == 1 then
+        look.bra = 17
+    end
+end
+
 function Dressing.set(look, key, value)
     if Dressing.value(look, key) == value then return end
     key, value = Dressing.slot(key, value)
-    look[key] = value
-    if Collection.labels[key] and value == 1 then return end
-    if complete[key] or upper[key] or lower[key] then
-        for other in pairs(complete) do
-            if other ~= key then look[other] = 1 end
-        end
+    if complete[key] or same[key] or key == "shorts" or key == "vest" then return wear(look, key, value) end
+    if key:match("^swim") or key:match("^jacket") or key:match("^top") or key:match("^coat")
+        or key:match("^shorts") or key:match("^bottom") or key:match("^vest") then
+        Pieces.unpack(look)
     end
-    if key == "outfit" or key == "top" or key == "bra" then
-        look.jacket, look.coat = 1, 1
-        if key ~= "top" then look.top = 1 end
-        if key == "bra" then look.outfit = 8 end
-    elseif key == "jacket" then
-        look.coat = 1
-    elseif key == "trousers" or key == "lower" or key == "briefs" then
-        look.bottom = 1
-        if key == "lower" then look.briefs = 1 end
-        if key == "briefs" then look.trousers = 8 end
-    elseif key == "stockings" then
-        look.socks = 4
-    elseif key == "socks" then
-        look.stockings = 1
-    elseif key == "shoeCut" then
+    look[key] = value
+    if key == "shoeCut" and value ~= 1 then
         look.shoes = 4
     elseif key == "shoes" then
         look.shoeCut = 1

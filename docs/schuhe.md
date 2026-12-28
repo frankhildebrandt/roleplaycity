@@ -1,6 +1,6 @@
 # Schuhe
 
-Mit **K** öffnest du in einem der vier Läden die Anprobe. Unter **Schuhe → Schuhmodell**
+Mit **K** öffnest du in einem der vier Läden die Anprobe. Unter **Beine → Schuhe → Schuhmodell**
 stehen für beide erwachsenen Grundkörper 34 Möglichkeiten zur Wahl. Den Anfang machen
 „Ohne Schuhe“, „Klassisch“, „Weiß“ und „Braun“. Es folgen die 30 Modelle aus der Tabelle.
 Mit **I** öffnest du dein Inventar. Dort kannst du die Schuhe ausziehen oder zwischen
@@ -10,11 +10,10 @@ zwischen **Nahansicht** und **Ganzkörper**.
 
 Bei den neuen Paaren wählst du **Hauptfarbe** und **Akzentfarbe** unabhängig aus jeweils
 16 [Stofffarben](../games/linden/character/fabrics.lua). Je nach Modell färbt der Akzent
-etwa die Schnürung, einen Riemen oder die Flügelkappe. Socken und Strümpfe schließen
-einander aus. Für nackte Füße wählst du „Ohne Schuhe“ und ziehst auch die Socken oder
-Strümpfe aus. Die Nahansicht zeigt den ganzen Stiefelschaft und blendet dafür
-lange Hosen, Kleider und Kostüme aus. In der Sockenansicht verschwinden auch
-Schuhe und Strümpfe. Wechsle zur Ganzkörperansicht, um die Kombination zu prüfen.
+etwa die Schnürung, einen Riemen oder die Flügelkappe. Socken liegen über den
+[Strümpfen oder Strumpfhosen](struempfe.md). Für nackte Füße wählst du „Ohne Schuhe“
+und ziehst Socken und Strümpfe aus. Die Nahansicht zeigt den ganzen Stiefelschaft und
+blendet lange Hosen, Kleider und Kostüme aus. Die Sockenansicht blendet die Schuhe aus. Wechsle zur Ganzkörperansicht, um die Kombination zu prüfen.
 Deine Auswahl bleibt dabei erhalten.
 
 | Gruppe | Modelle in der Reihenfolge der Anprobe |

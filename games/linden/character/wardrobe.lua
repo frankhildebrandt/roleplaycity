@@ -2,14 +2,19 @@ local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Cosmetics = require("games.linden.character.cosmetics")
 local Costumes = require("games.linden.character.costumes")
+local Coats = require("games.linden.character.coats")
 local Beards = require("games.linden.character.beard_catalog")
 local Hair = require("games.linden.character.hair_catalog")
 local Outfit = require("games.linden.character.outfit")
 local Layers = require("games.linden.character.layers")
+local Fabrics = require("games.linden.character.fabrics")
+local Pieces = require("games.linden.character.separates")
+local Tailoring = require("games.linden.character.tailoring")
 local Wardrobe = {}
 local directory = "assets/characters/"
 local rigs = {}
 local surfaces = setmetatable({}, {__mode = "v"})
+local fabricAtlas
 local meshes = setmetatable({}, {__mode = "v"})
 
 local bodies = {"male", "female"}
@@ -29,6 +34,12 @@ Wardrobe.hair = {0x251e1c, 0x513425, 0x825132, 0xb3794f, 0xd2ab76, 0x956456, 0xb
                  0x812d27, 0x493854}
 Wardrobe.dye = {0xffffff, 0x78a4aa, 0xc36d5f, 0xdfb66f, 0x7680b3, 0x504f59, 0x91ab71, 0xbc809e}
 Wardrobe.pants = {0xffffff, 0x32405a, 0x675654, 0xa39a80, 0x566149, 0x48515e, 0x845060, 0x292934}
+
+-- A standalone classic trouser keeps its original denim shade in the pattern picker too.
+function Wardrobe.trouserColor(look)
+    if look.pants == 1 and look.trousers ~= look.outfit and denim[look.trousers] then return denim[look.trousers] end
+    return Wardrobe.pants[look.pants]
+end
 
 local function originalUpper(look)
     return jackets[look.jacket] or look.outfit
@@ -66,6 +77,11 @@ function Wardrobe.collar(look)
 end
 
 local function shirt(look, add, upper, name, dye, shape)
+    local print = Tailoring.print(look, "shirt")
+    if print > 1 then
+        add("upper" .. upper, Fabrics.texture, 15, dye, shape).variant = print
+        return
+    end
     local accent = dye
     if upper == 7 then
         dye = 0xffffff
@@ -82,16 +98,17 @@ end
 local function dress(look, add, skin, tone, shape, newUpper, newLower)
     local lower = look.trousers or look.outfit
     local matching = lower == look.outfit and clothes[lower]
-    local pants = Wardrobe.pants[look.pants]
+    local pants = Wardrobe.trouserColor(look)
     if not newUpper then
-        local upper = originalUpper(look)
+        local upper = look.duty and originalUpper(look) or look.outfit
         local pattern = patterns[upper] or upper
         local name, dye = clothes[pattern], Wardrobe.dye[look.dye]
         add("trim" .. pattern, skin, 1, tone, shape)
         if look.duty then
             return require("games.linden.duty.appearance").fit(look, add, shape, bodies[look.body])
         end
-        if not newLower and matching and upper == lower then
+        if not newLower and matching and upper == lower and not Coats.sleeve(look)
+            and Tailoring.print(look, "shirt") == 1 and (look.trousersPrint or 1) == 1 then
             add(name, name .. ".jpg", 4, dye, shape).accent = pants
             return
         end
@@ -99,9 +116,12 @@ local function dress(look, add, skin, tone, shape, newUpper, newLower)
     end
     if not newLower and clothes[lower] then
         local original = matching and denim[lower]
-        if not original and look.pants == 1 then pants = denim[lower] or pants end
         local mesh = (original and "denim" or "trousers") .. lower
-        add(mesh, clothes[lower] .. ".jpg", 4, nil, shape).accent = pants
+        if (look.trousersPrint or 1) > 1 then
+            add(mesh, Fabrics.texture, 15, pants, shape).variant = 8192 + look.trousersPrint
+        else
+            add(mesh, clothes[lower] .. ".jpg", 4, nil, shape).accent = pants
+        end
     end
 end
 
@@ -118,6 +138,10 @@ end
 
 -- Cache ink as part of the skin only. An outfit change can keep the same painted surfaces.
 local function surface(file, body, ink)
+    if file == Fabrics.texture then
+        fabricAtlas = fabricAtlas or Surface.new(directory .. file)
+        return fabricAtlas
+    end
     local key = file
     if ink and ink ~= "" then key = file .. ":" .. ink end
     if not surfaces[key] then
@@ -128,17 +152,25 @@ local function surface(file, body, ink)
 end
 
 function Wardrobe.fit(look, ink)
+    if not look.duty and not look.studio and (look.swim or 1) == 1 then look = Pieces.view(look) end
     -- Lua cannot see the memory owned by the GPU when cycling through outfits.
     collectgarbage("step", 128)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {}
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
+    local sleeve = Coats.sleeve(look)
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
+        if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top%d")
+            or name:match("^vest%d") or name:match("^swimTop") or name:match("^dress%d")) then
+            targets.outerSleeve = sleeve
+            key = key .. ":" .. sleeve
+        end
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
+        targets.outerSleeve = nil
         meshes[key] = mesh
-        local texture = surface(file, look.body, kind == 1 and ink)
+        local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink) or file
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
                              transparent = kind == 8}
         return parts[#parts]
@@ -180,6 +212,11 @@ function Wardrobe.fit(look, ink)
     local upper, lower, legs = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
     Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
+    if (look.stockingsPrint or 1) > 16 then
+        for _, part in ipairs(parts) do
+            if part.kind == 16 then part.texture:patterns(surface(Fabrics.texture)) end
+        end
+    end
     local opening = long(cut) and targets.opening or nil
     targets.opening = nil
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)

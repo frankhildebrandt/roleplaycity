@@ -17,10 +17,11 @@ local suites = {"world", "seating", "streaming", "island", "streets", "island_ma
                 "windows", "coastline", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",
                 "dresses", "stockings", "stockings_wardrobe", "fabrics", "underwear", "tops", "costumes", "bottoms", "coats",
                 "stege", "swimwear",
-                "outfit_layers",
+                "outfit_layers", "separates", "wardrobe_fit",
                 "neighbours", "collection", "footwear",
                 "avenue_crowns"}
 if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid"} end
+if not dedicated and arg[2] == "economy.ui" then suites = {arg[2]} end
 if arg[2] == "admissions" or arg[2] == "synchrony" or arg[2] == "sync.fanout" then suites = {arg[2]} end
 for _, suite in ipairs(suites) do
     if not arg[2] or arg[2] == suite then
