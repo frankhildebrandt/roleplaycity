@@ -120,7 +120,7 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 
 ## Aus dem Quellcode starten
 
-Die Befehle im Projektverzeichnis ausführen. Der erste Build braucht CMake ab 3.26 und Internetzugang für die in [CMake](cmake/dependencies.cmake) festgelegten Quellarchive. Die Grafik benötigt OpenGL 3.3.
+Die Befehle im Projektverzeichnis ausführen. Der erste Build braucht CMake ab 3.26 und Internetzugang für die in [CMake](cmake/dependencies.cmake) festgelegten Quellarchive. Der Spielclient nutzt [Metal auf macOS und Vulkan auf Windows](docs/grafik.md). Auf Windows braucht ihr einen Vulkan-fähigen Grafiktreiber. Der Launcher nutzt weiter OpenGL 3.3. Die vorbereiteten Shader liegen im Repository.
 
 ### macOS auf Apple Silicon
 

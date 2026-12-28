@@ -80,7 +80,7 @@ python3 -B -m unittest discover -s scripts/objects
 
 Die plattformspezifischen Bau- und Paketschritte stehen im [Workflow](../.github/workflows/build.yml). Die eigenständigen Serverpakete eignen sich für den lokalen Test im vertrauenswürdigen Netz. Der separate Auslieferungsdienst benötigt das atomare Ersetzen von Verzeichnislinks unter Unix. Diese Tests laufen auf Linux und macOS.
 
-Die Paketprüfung `RoleplayCity --check` öffnet weder ein Fenster noch den Browser. Sie prüft das Zusammenspiel der beiden Launcher-Programme und decodiert das verpackte Bildmaterial. Für den Grafiktest kommen auf einem Mac mit beschleunigtem OpenGL die Vorschau und zwei echte Fenster hinzu.
+Die Paketprüfung `RoleplayCity --check` öffnet weder ein Fenster noch den Browser. Sie prüft das Zusammenspiel der beiden Launcher-Programme und decodiert das verpackte Bildmaterial. Der Grafiktest öffnet die Vorschau des Launchers über OpenGL und zwei Testclients über Metal. Die Spielclients brauchen auf macOS Metal, auf Windows einen Vulkan-fähigen Grafiktreiber. Die CI prüft die Shader-Dateien vor dem Packen auf allen drei Plattformen.
 
 ```sh
 build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"

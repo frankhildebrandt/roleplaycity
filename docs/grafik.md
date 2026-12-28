@@ -1,6 +1,24 @@
 # Licht, Schatten und Materialien
 
-Lua beschreibt, was leuchtet und woraus etwas besteht. Auswahl, Schatten und Zeichenreihenfolge übernimmt der [native Renderer](../native/graphics/renderer.cpp). Deshalb muss kein Raum seine Lampen zählen oder ein- und ausschalten.
+Lua beschreibt, was leuchtet und woraus etwas besteht. Auswahl, Schatten und Zeichenreihenfolge übernimmt der [native Renderer](../native/gpu/renderer.cpp). Deshalb muss kein Raum seine Lampen zählen oder ein- und ausschalten.
+
+## Grafiktreiber und Updates
+
+Die Spielwelt nutzt [SDL GPU](https://wiki.libsdl.org/SDL3/CategoryGPU). Der Client fordert auf macOS **Metal** und auf Windows **Vulkan** an. Ein inkompatibler Treiber führt beim Start zu einer Fehlermeldung. Der separate Launcher zeichnet sein Fenster weiter über raylib und OpenGL. Der dedizierte Server braucht keine Grafikkarte.
+
+Die [Lua-Schnittstelle](../native/graphics/renderer_binding.hpp) bleibt auf beiden Plattformen gleich. Materialien, Licht, Spiegelungen, Figuren, Schrift und die Bildfilter verwenden vorbereitete Shader. Mit `python3 scripts/shaders/compile.py` entstehen aus den GLSL-Quellen SPIR-V und Metal-Quelltext. Die [Bauanleitung](../scripts/shaders/README.md) erklärt Werkzeuge und Prüfsummen. Das signierte Weltpaket enthält beide Formate. Änderungen an der C++-Schnittstelle erfordern weiterhin einen neuen Client.
+
+Für einen direkten Vergleich mit der alten Darstellung in einem eigenen Build-Verzeichnis mit `-DRPC_OPENGL_REFERENCE=ON` konfigurieren. Der Schalter `-DRPC_TEST_VULKAN=ON` erlaubt auf macOS einen eigenen Vulkan-Testbuild mit installiertem Vulkan-Loader und MoltenVK. Damit lässt sich der SPIR-V-Pfad vorab prüfen. Tests auf echter Windows-Hardware bleiben erforderlich.
+
+## Nachladen bei der Fahrt
+
+[Lua](../engine/client/object_stream.lua) schaut bei fortlaufender Bewegung 16 Meter voraus und priorisiert auf Basis des Raumindex die nächsten Modelle. Der Client verwendet das verbleibende Zeitbudget eines Bilds für die Vorbereitung. Bei einem Sprung auf der Karte entfällt die Vorhersage. Die [native Zeichenliste](../native/graphics/draw_list.cpp) trennt die Geometrie für Schatten von den Farbtexturen. Der [Bodenbewuchs](../native/graphics/plants.cpp) entsteht in C++ aus denselben Vorgaben wie in der Lua-Referenz.
+
+```sh
+RPC_STREAM_CSV=build/fahrt.csv ./build/roleplaycity check3d stream alle 3 gross
+```
+
+Die Messung fährt Stadt und Forst mit fester Schrittweite je zweimal ab. Die Kamera, die Fahrzeugbewegung und das Wetter sind reproduzierbar. `klein` wählt 1280 × 800, `gross` 2560 × 1600. Die Zahl davor bezeichnet die Qualitätsstufe. Die CSV trennt Kartenaufbau, Laden, Zeichnen und das Warten auf die GPU. Zeitwerte verschachtelter Phasen überlappen sich. `draw_load_n` zählt erst während des Zeichnens geladene Modelle. Die Messung synchronisiert die GPU nach jedem Bild, um Verzögerungen zuzuordnen. Das verändert die Bildrate gegenüber dem normalen Spiel.
 
 ## Lampen
 
