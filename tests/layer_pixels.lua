@@ -23,6 +23,11 @@ return function(examples)
     local function blue(look)
         look.topColor, look.dye = 12, 5
     end
+    local function kaftan(color)
+        return function(look, index)
+            if index == 1 then look.top, look.dress, look.dressColor = 1, 14, color end
+        end
+    end
     local function diff(a, b, i, start, stop, half, shift)
         local x0, y0 = ((i - 1) % 4 + 0.5) * width, math.floor((i - 1) / 4) * height
         x0 = x0 + (shift or 0) * width
@@ -48,6 +53,13 @@ return function(examples)
             local through = diff(a, b, i, 0.28, 0.52, 0.092, -side * 0.132)
             assert(through == 0, ("Shirt through moving armhole in tile %d on side %d (%d pixels)"):format(i, side, through))
         end
+        -- The loose bodice must also fit at the waist when the jacket twists in a stride.
+        local dress, other = capture(side * 0.61, kaftan(8), "walk"), capture(side * 0.61, kaftan(12), "walk")
+        for _, i in ipairs({1, 5}) do
+            assert(diff(dress, other, i, 0.25, 0.69, 0.095, side * 0.14) > 500, "Kaftan missing in the opening")
+            local through = diff(dress, other, i, 0.46, 0.69, 0.095, -side * 0.175)
+            assert(through == 0, ("Kaftan through side panel in tile %d on side %d (%d pixels)"):format(i, side, through))
+        end
     end
     local front, alternate = capture(0, red), capture(0, blue)
     local bikini = capture(0, function(look, index)
@@ -59,7 +71,8 @@ return function(examples)
         assert(chest > 500, ("Covered inner shirt in tile %d"):format(i))
         if i % 4 == 0 then
             local strap = diff(front, bikini, i, 0.23, 0.45, 0.155)
-            local briefs = diff(front, bikini, i, 0.78, 0.86, 0.08)
+            -- Keep the probe above the gap between the legs, which starts at 0.855 on the broad rig.
+            local briefs = diff(front, bikini, i, 0.77, 0.85, 0.08)
             local hardware = diff(front, bikini, i, 0.41, 0.56, 0.045)
             assert(strap > 10 and briefs > 350 and hardware == 0, ("Bikini in tile %d, %d/%d/%d"):format(
                 i, strap, briefs, hardware))
@@ -83,5 +96,5 @@ return function(examples)
             assert(through == 0, ("Shirt through collar in tile %d at step %d (%d pixels)"):format(i, step, through))
         end
     end
-    print("PASS combinations | real chest, strap and briefs pixels, 16 moving armholes, 40 closed backs, 8 collars")
+    print("PASS combinations | chest, strap and briefs pixels, 16 moving armholes, 4 kaftans, 40 closed backs, 8 collars")
 end
