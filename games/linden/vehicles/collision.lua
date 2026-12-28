@@ -2,13 +2,23 @@ local Chassis = require("games.linden.vehicles.chassis")
 local abs, max, cos, sin = math.abs, math.max, math.cos, math.sin
 local Collision = {}
 
--- Test the two axes of each rectangle, including rotated doors and very thin railings.
-local function overlaps(dx, dz, c, s, w, d, u, v, width, depth)
+-- The shallowest overlapping axis points from the moving car into the obstacle.
+local function contact(dx, dz, c, s, w, d, u, v, width, depth)
     local a, b = abs(c*u + s*v), abs(c*v - s*u)
-    return abs(dx*c - dz*s) < width + w*a + d*b
-       and abs(dx*s + dz*c) < depth + d*a + w*b
-       and abs(dx*u - dz*v) < w + width*a + depth*b
-       and abs(dx*v + dz*u) < d + depth*a + width*b
+    local side = width + w*a + d*b - abs(dx*c - dz*s)
+    if side <= 0 then return end
+    local endGap = depth + d*a + w*b - abs(dx*s + dz*c)
+    if endGap <= 0 then return end
+    local across = w + width*a + depth*b - abs(dx*u - dz*v)
+    if across <= 0 then return end
+    local along = d + depth*a + width*b - abs(dx*v + dz*u)
+    if along <= 0 then return end
+    local nx, nz, gap = c, -s, side
+    if endGap < gap then nx, nz, gap = s, c, endGap end
+    if across < gap then nx, nz, gap = u, -v, across end
+    if along < gap then nx, nz = v, u end
+    if nx*dx + nz*dz > 0 then nx, nz = -nx, -nz end
+    return {nx = nx, nz = nz}
 end
 
 function Collision.pedestrian(cars, x, z, reach)
@@ -52,9 +62,14 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
             local dx, dz = x - other.x, z - other.z
             local otherSpec = other.spec or Chassis
             local radius = otherSpec.extent
-            if abs(dx) < rx + radius and abs(dz) < rz + radius
-                and overlaps(dx, dz, c, s, otherSpec.halfWidth, otherSpec.halfLength,
-                             cos(other.yaw), sin(other.yaw), width, depth) then return true end
+            if abs(dx) < rx + radius and abs(dz) < rz + radius then
+                local hit = contact(dx, dz, c, s, otherSpec.halfWidth, otherSpec.halfLength,
+                                    cos(other.yaw), sin(other.yaw), width, depth)
+                if hit then
+                    hit.other = other
+                    return true, hit
+                end
+            end
         end
     end
     for _, player in pairs(world.players or {}) do
@@ -69,13 +84,17 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
             end
         end
     end
-    return world:solids(x-rx, z-rz, x+rx, z+rz, function(box)
+    local hit
+    local blocked = world:solids(x-rx, z-rz, x+rx, z+rz, function(box)
         local dx, dz = x - box.x, z - box.z
         local r = (box.w + box.d) / 2
         if abs(dx) < rx + r and abs(dz) < rz + r
-            and (not box.volume or (box.y < y + height and box.y + box.h > y + (box.step or 0.04)))
-            and overlaps(dx, dz, c, s, box.w/2, box.d/2, box.cos or 1, box.sin or 0, width, depth) then return true end
+            and (not box.volume or (box.y < y + height and box.y + box.h > y + (box.step or 0.04))) then
+            hit = contact(dx, dz, c, s, box.w/2, box.d/2, box.cos or 1, box.sin or 0, width, depth)
+            if hit then return true end
+        end
     end)
+    return blocked, hit
 end
 
 return Collision
