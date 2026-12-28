@@ -17,7 +17,7 @@
 namespace {
 using namespace rpc::gpu;
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(RPC_TEST_VULKAN)
 constexpr auto driver = "metal";
 constexpr auto shaders = SDL_GPU_SHADERFORMAT_MSL;
 constexpr auto surface = SDL_WINDOW_METAL;

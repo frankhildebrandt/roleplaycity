@@ -1,0 +1,45 @@
+#pragma once
+
+#include "gpu/handle.hpp"
+
+#include <compare>
+#include <map>
+#include <string_view>
+
+namespace rpc::gpu {
+enum class Program { background, world, depth, cover, person, personDepth, glow, rigid, rigidDepth };
+
+struct Target {
+    SDL_GPUTextureFormat color = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    SDL_GPUTextureFormat depth = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
+    SDL_GPUSampleCount samples = SDL_GPU_SAMPLECOUNT_1;
+    bool clamp = false;
+
+    auto operator<=>(const Target&) const = default;
+};
+
+// Keep one cache per renderer. Destroy it before releasing the display device.
+class Pipelines {
+  public:
+    Pipelines() = default;
+    Pipelines(const Pipelines&) = delete;
+    Pipelines& operator=(const Pipelines&) = delete;
+
+    // Shadows have no color target. Both personDepth and rigidDepth keep the person fragment bindings.
+    // Rigid attachments use a world mesh and surface zero in both person stages.
+    SDL_GPUGraphicsPipeline* get(Program program, const Target& target, bool doubleSided = false,
+                                 bool translucent = false);
+
+  private:
+    struct Key {
+        Program program;
+        Target target;
+        bool doubleSided, translucent;
+        auto operator<=>(const Key&) const = default;
+    };
+
+    SDL_GPUShader* shader(const char* name);
+    std::map<std::string_view, ShaderHandle> shaders;
+    std::map<Key, PipelineHandle> pipelines;
+};
+} // namespace rpc::gpu

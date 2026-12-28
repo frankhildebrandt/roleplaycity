@@ -1,0 +1,91 @@
+#include "targets.hpp"
+#include "canvas.hpp"
+#include "swapchain.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+
+namespace rpc::gpu {
+namespace {
+constexpr auto depthUsage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+
+TextureHandle attachment(Uint32 w, Uint32 h, SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage) {
+    SDL_GPUTextureCreateInfo info{};
+    info.type = SDL_GPU_TEXTURETYPE_2D;
+    info.format = format;
+    info.usage = usage;
+    info.width = w;
+    info.height = h;
+    info.layer_count_or_depth = info.num_levels = 1;
+    auto* texture = SDL_CreateGPUTexture(device(), &info);
+    if (!texture) displayError("allocate scene attachment");
+    return TextureHandle(texture);
+}
+} // namespace
+
+Targets::Targets() {
+    for (auto format : {SDL_GPU_TEXTUREFORMAT_D32_FLOAT, SDL_GPU_TEXTUREFORMAT_D16_UNORM}) {
+        if (SDL_GPUTextureSupportsFormat(device(), format, SDL_GPU_TEXTURETYPE_2D, depthUsage)) {
+            formats.depth = format;
+            return;
+        }
+    }
+    throw std::runtime_error("No sampleable depth format for the scene");
+}
+
+void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor) {
+    if (pair.w == w && pair.h == h) return;
+    Pair resized{};
+    resized.depth = attachment(w, h, formats.depth, depthUsage);
+    if (withColor)
+        resized.color =
+            attachment(w, h, formats.color, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET);
+    resized.w = w;
+    resized.h = h;
+    pair = std::move(resized);
+}
+
+bool Targets::reflect(float elevation) {
+    const auto w = std::min(width(), 640u);
+    if (!w) return false;
+    resize(mirror, w, std::max(1u, w * gpu::height() / width()), true);
+    height = elevation;
+    drawing = true;
+    return true;
+}
+
+Vector2 Targets::reflectionPlane() {
+    valid = std::exchange(ready, false);
+    return {height, drawing ? -1.0f : valid ? 1.0f : 0.0f};
+}
+
+// The studio composites a person onto an already drawn 2D background.
+SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* target, bool preserve) {
+    if (!commands() || pass) throw std::logic_error("Scene needs window.begin and no active scene");
+    if (!drawing) resize(screen, width(), gpu::height(), false);
+    auto& pair = drawing ? mirror : screen;
+    SDL_GPUColorTargetInfo color{};
+    color.texture = drawing ? mirror.color.get() : target ? target : canvas();
+    color.load_op = preserve ? SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_CLEAR;
+    color.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPUDepthStencilTargetInfo z{};
+    z.texture = pair.depth.get();
+    z.load_op = SDL_GPU_LOADOP_CLEAR;
+    z.clear_depth = 1;
+    z.store_op = drawing ? SDL_GPU_STOREOP_DONT_CARE : SDL_GPU_STOREOP_STORE;
+    z.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
+    z.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+    sceneInk(eye, clip, color.texture, z.texture, formats.samples, nullptr, formats.depth);
+    pass.reset(SDL_BeginGPURenderPass(commands(), &color, 1, &z));
+    if (!pass) displayError("begin scene");
+    return pass.get();
+}
+
+void Targets::finish() {
+    if (!pass) throw std::logic_error("No active scene to finish");
+    pass.reset();
+    sceneInk({}, {}, nullptr, nullptr, SDL_GPU_SAMPLECOUNT_1);
+    ready = std::exchange(drawing, false);
+}
+} // namespace rpc::gpu

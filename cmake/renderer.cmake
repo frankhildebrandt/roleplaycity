@@ -1,0 +1,42 @@
+option(RPC_OPENGL_REFERENCE "Build the reference OpenGL renderer instead of SDL GPU" OFF)
+if(RPC_OPENGL_REFERENCE)
+    target_sources(roleplaycity PRIVATE
+        native/graphics/window.cpp
+        native/graphics/overlay.cpp
+        native/graphics/materials.cpp
+        native/graphics/noise.cpp
+        native/graphics/skylight.cpp
+        native/graphics/renderer.cpp
+    )
+else()
+    target_compile_definitions(roleplaycity PRIVATE RPC_GPU)
+    if(APPLE)
+        option(RPC_TEST_VULKAN "Exercise the Vulkan renderer with MoltenVK on macOS" OFF)
+        if(RPC_TEST_VULKAN)
+            target_compile_definitions(roleplaycity PRIVATE RPC_TEST_VULKAN)
+        endif()
+    endif()
+    target_sources(roleplaycity PRIVATE
+        native/gpu/canvas.cpp
+        native/gpu/display.cpp
+        native/graphics/noise.cpp
+        native/gpu/input.cpp
+        native/gpu/lamp.cpp
+        native/gpu/materials.cpp
+        native/gpu/mesh.cpp
+        native/gpu/mesh_upload.cpp
+        native/gpu/overlay.cpp
+        native/gpu/paint.cpp
+        native/gpu/pipelines.cpp
+        native/gpu/postprocess.cpp
+        native/gpu/shader.cpp
+        native/gpu/shadows.cpp
+        native/gpu/skylight.cpp
+        native/gpu/swapchain.cpp
+        native/gpu/typeface.cpp
+        native/gpu/targets.cpp
+        native/gpu/recorder.cpp
+        native/gpu/samplers.cpp
+        native/gpu/renderer.cpp
+    )
+endif()

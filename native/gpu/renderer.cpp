@@ -1,0 +1,309 @@
+#include "canvas.hpp"
+#include "postprocess.hpp"
+#include "recorder.hpp"
+#include "graphics/camera.hpp"
+#include "graphics/color.hpp"
+#include "graphics/draw_list.hpp"
+#include "graphics/geometry.hpp"
+#include "graphics/placements.hpp"
+#include "graphics/renderer_binding.hpp"
+
+#include <optional>
+#include <set>
+#include <utility>
+
+namespace rpc::gpu {
+namespace {
+// A Lua renderer can live longer than the display. Drop its resources before destroying the device.
+struct Scene {
+    explicit Scene(int size) : shadows(size) {
+        materials.bake(512);
+        sky.publish(frame);
+        recorder.warm(targets.format(), shadows.depthFormat(), sky.depthFormat());
+        prepareInk(targets.format().depth);
+    }
+    Frame frame{};
+    Shadows shadows;
+    Skylight sky;
+    Materials materials;
+    Lamps lamps;
+    Recorder recorder;
+    PostProcess post;
+    Targets targets;
+};
+
+class Renderer {
+  public:
+    Renderer(int size, const std::function<std::string(const char*)>&) : resources(std::in_place, size) {
+        live.insert(this);
+    }
+    Renderer(const Renderer&) = delete;
+    Renderer& operator=(const Renderer&) = delete;
+    ~Renderer() { live.erase(this); }
+    static void release() {
+        for (auto* renderer : live)
+            renderer->resources.reset();
+    }
+
+    // The studio lights a single person with a fixed camera around the origin.
+    void beginShadow(float x, float z, float sx, float sy, float sz, float span, sol::optional<float> height,
+                     sol::optional<float> range) {
+        const Vector3 focus{x, height.value_or(0), z};
+        scene().frame.sun = Vector3Normalize({sx, sy, sz});
+        scene().shadows.begin(0, focus, scene().frame.sun, span, range ? 80 - *range : 0.05f,
+                              range ? 80 + *range : 4000);
+        cast(0, false);
+    }
+
+    // Layer zero follows the camera in every frame. The wider ones stay valid until they are drawn again.
+    void beginLayer(int layer, float x, float y, float z, float sx, float sy, float sz, float span) {
+        if (layer < 0 || layer >= rpc::cascadeCount) throw std::out_of_range("Unknown shadow layer");
+        scene().frame.sun = Vector3Normalize({sx, sy, sz});
+        scene().shadows.follow(layer, {x, y, z}, scene().frame.sun, span, 100 + 2 * span);
+        cast(layer, true);
+    }
+
+    void endShadow() {
+        submit();
+        scene().shadows.finish();
+    }
+
+    void beginCover(float x, float y, float z) {
+        const auto clip = scene().sky.begin({x, y, z});
+        start(1, clip, scene().sky.origin());
+        scene().recorder.begin(scene().sky.pass(),
+                               {SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT, scene().sky.depthFormat()},
+                               Program::cover, scene().frame);
+    }
+    void endCover() {
+        submit();
+        scene().sky.finish();
+    }
+
+    void bakeSky() { scene().sky.advance(); }
+    bool beginReflection(float height) { return scene().targets.reflect(height); }
+    void endReflection() { finish(); }
+
+    bool effects(const std::string& fragment) { return scene().post.setup(fragment); }
+    void sight(float meters) { scene().frame.fogDistance = meters; }
+    bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
+        return scene().post.begin(motion, blur, focus, rays, dt);
+    }
+    void endEffects() {
+        scene().post.depth(scene().targets.depth());
+        scene().post.finish();
+    }
+
+    void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,
+                    float wetness) {
+        scene().frame.skySun = {x, y, z, lampsOn};
+        scene().frame.weather = {clouds, rain, fog, wetness};
+    }
+
+    // Submit every fixed lamp once per frame, in any number. Lamps in the open carry farther and show a halo.
+    void light(float x, float y, float z, float radius, uint32_t rgb, float intensity,
+               sol::optional<bool> open) {
+        shine({x, y, z}, radius, rgb, intensity, open.value_or(false) ? rpc::Mount::open : rpc::Mount::room);
+    }
+
+    // The same for a lamp on the move, such as the light in front of a car.
+    void movingLight(float x, float y, float z, float radius, uint32_t rgb, float intensity) {
+        shine({x, y, z}, radius, rgb, intensity, rpc::Mount::moving);
+    }
+
+    // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
+    void illuminate(float x, float y, float z) { scene().lamps.publish({x, y, z}); }
+    void lampShadows(bool enabled) { scene().lamps.shadows().enable(enabled); }
+
+    // Texels per side of the generated materials.
+    void grain(int texels) { scene().materials.bake(texels); }
+
+    // Collect the scenery around the lamp that needs a new depth cube. A reach of zero means there is none.
+    std::tuple<float, float, float, float> beginLamp() {
+        cube = scene().lamps.stale();
+        if (!cube) return {0, 0, 0, 0};
+        const auto at = scene().lamps.shadows().place(*cube).lamp;
+        const float reach = scene().lamps.reach(*cube);
+        scene().frame.pass = 1;
+        list.begin(MatrixOrtho(-reach, reach, -reach, reach, -reach, reach), at);
+        return {at.x, at.y, at.z, reach};
+    }
+
+    void endLamp() {
+        if (!cube) throw std::logic_error("No lamp selected");
+        auto& atlas = scene().lamps.shadows();
+        scene().frame.origin = atlas.place(*cube).lamp;
+        for (int face = 0; face < LampShadows::faces; ++face) {
+            const auto clip = LampShadows::clip(face);
+            scene().frame.viewProjection = MatrixToFloatV(clip);
+            PassHandle pass(atlas.begin(*cube, face));
+            scene().recorder.begin(pass.get(), {SDL_GPU_TEXTUREFORMAT_INVALID, atlas.format()},
+                                   Program::depth, scene().frame);
+            list.draw({scene().recorder}, Frustum(clip));
+        }
+        atlas.finish(*cube, SDL_GetTicksNS() * 1e-9);
+        list.clear();
+        cube.reset();
+    }
+
+    void halos() {
+        submit();
+        scene().recorder.halos(scene().lamps);
+    }
+
+    void contact(float ax, float ay, float az, float bx, float by, float bz) {
+        if (segments >= rpc::contactLimit) return;
+        scene().frame.contact[2 * segments] = {ax, ay, az, 0};
+        scene().frame.contact[2 * segments + 1] = {bx, by, bz, 0};
+        ++segments;
+    }
+
+    void begin(double x, double y, double z, double tx, double ty, double tz, float fov, uint32_t sky,
+               uint32_t horizon, float seconds, sol::optional<float> farPlane, sol::optional<float> centerX) {
+        view = aim(x, y, z, tx, ty, tz, fov);
+        auto projection = perspective(farPlane);
+        if (centerX) projection.m8 = 1 - 2 * *centerX / logicalWidth();
+        scene().frame.time = seconds;
+        scene().frame.contactCount = std::exchange(segments, 0);
+        shoot(0, projection);
+        scene().recorder.background(color(sky), color(horizon));
+    }
+
+    void studio(float distance, float target, float fov, float centerX, float centerY,
+                sol::optional<bool> shadow) {
+        scene().post.resetHistory();
+        view = {{0, target, -distance}, {0, target, 0}, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
+        auto projection = perspective(sol::nullopt);
+        projection.m8 = 1 - 2 * centerX / logicalWidth();
+        projection.m9 = 2 * centerY / logicalHeight() - 1;
+        shoot(shadow.value_or(false) ? 3 : 2, projection);
+    }
+
+    void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second, float third,
+              float fourth, sol::optional<float> scale) {
+        submit();
+        const auto size = scale.value_or(1.0f);
+        transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
+        transform.m12 = x - scene().frame.origin.x;
+        transform.m13 = y - scene().frame.origin.y;
+        transform.m14 = z - scene().frame.origin.z;
+        scene().recorder.pose(pose, {first, second, third, fourth});
+    }
+
+    void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
+              uint32_t accent, float variant, bool translucent) {
+        auto detail = ColorNormalize(color(accent));
+        detail.w = variant;
+        scene().recorder.part(mesh.mesh(), transform, texture.texture(), kind, ColorNormalize(color(tint)),
+                              detail, translucent);
+    }
+
+    void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch, float roll) {
+        list.add(geometry, placement(x, y, z, yaw, pitch, roll));
+    }
+
+    // Rigid props follow the same joint matrices and actor transform as the skinned mesh.
+    void attach(const rpc::Geometry& geometry, rpc::Pose& pose, const std::string& joint, float x, float y,
+                float z, float yaw, float pitch, float roll) {
+        if (!geometry.mesh()) return;
+        const auto local = MatrixMultiply(placement(x, y, z, yaw, pitch, roll), pose.matrix(joint));
+        scene().recorder.part(geometry.mesh(), MatrixMultiply(local, transform), nullptr, 0, {1, 1, 1, 1}, {},
+                              false);
+    }
+
+    void particles(const Geometry& geometry) {
+        if (!geometry.mesh()) return;
+        submit();
+        scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), true);
+    }
+
+    void objects(rpc::StaticModel& asset, int level, sol::stack_table values, sol::optional<bool> tilted) {
+        rpc::readPlacements(values, tilted.value_or(false), placements);
+        list.add(asset, level, placements, scene().frame.pass != 1);
+    }
+
+    void submit() { list.submit({scene().recorder}); }
+    void finish() {
+        submit();
+        scene().targets.finish();
+    }
+
+    std::tuple<float, float, float> project(float x, float y, float z) const {
+        const auto offset = Vector3{x, y, z} - view.position;
+        const auto distance = Vector3DotProduct(offset, Vector3Normalize(view.target - view.position));
+        if (distance <= 0.01f) return {0, 0, distance};
+        const auto point = Vector3Transform(offset, clip);
+        return {(1 + point.x / distance) * 0.5f * logicalWidth(),
+                (1 - point.y / distance) * 0.5f * logicalHeight(), distance};
+    }
+
+  private:
+    void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount) {
+        if (radius <= 0 || intensity <= 0) return;
+        scene().lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount});
+    }
+
+    void cast(int layer, bool clamp) {
+        start(1, scene().shadows.clip(layer), scene().shadows.origin(layer));
+        const Target format{SDL_GPU_TEXTUREFORMAT_INVALID, scene().shadows.depthFormat(),
+                            SDL_GPU_SAMPLECOUNT_1, clamp};
+        scene().recorder.begin(scene().shadows.pass(), format, Program::depth, scene().frame);
+    }
+
+    Matrix perspective(sol::optional<float> farPlane) const {
+        const auto aspect = double(logicalWidth()) / logicalHeight();
+        return MatrixPerspective(view.fovy * DEG2RAD, aspect, farPlane ? 0.12 : 0.01,
+                                 farPlane.value_or(1000));
+    }
+
+    void shoot(int pass, Matrix projection) {
+        const auto rotation = MatrixLookAt({}, view.target - view.position, view.up);
+        if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
+        scene().frame.eye = view.position;
+        scene().frame.reflectionPlane = scene().targets.reflectionPlane();
+        scene().shadows.publish(scene().frame);
+        scene().sky.publish(scene().frame);
+        clip = MatrixMultiply(rotation, projection);
+        start(pass, clip, view.position);
+        auto* renderPass = scene().targets.begin(view.position, clip, scene().post.target(), pass != 0);
+        scene().recorder.begin(renderPass, scene().targets.format(), Program::world, scene().frame);
+    }
+
+    void start(int pass, const Matrix& clip, Vector3 origin) {
+        scene().frame.pass = pass;
+        scene().frame.origin = origin;
+        scene().frame.viewProjection = MatrixToFloatV(clip);
+        scene().recorder.samplers.scene(scene().materials, scene().sky, scene().shadows, scene().targets,
+                                        scene().lamps, pass == 1);
+        list.begin(clip, origin);
+    }
+
+    static inline std::set<Renderer*> live;
+    Scene& scene() { return resources.value(); }
+    std::optional<Scene> resources;
+    DrawList list;
+    int segments{};
+    std::optional<int> cube;
+    std::vector<Placement> placements;
+    Matrix transform{}, clip{};
+    Camera3D view{};
+};
+} // namespace
+
+void abandonFrame() {
+    Renderer::release();
+}
+void endFrame() {
+    flushInk();
+    flushUploads();
+}
+void shutdown() {
+    Renderer::release();
+    shutdownInk();
+    shutdownMeshes();
+}
+} // namespace rpc::gpu
+
+void rpc::bindRenderer(sol::state& lua) {
+    registerRenderer<gpu::Renderer>(lua);
+}

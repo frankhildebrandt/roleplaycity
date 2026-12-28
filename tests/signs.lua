@@ -36,8 +36,10 @@ local function at(plot, face, distance, occluded)
     if occluded then g:box(x - cell.x, plot.y + 2, z - cell.z + 0.6 * face, 8, 5, 0.3, 0x112222) end
     g:upload()
     renderer:atmosphere(0.9, 1, 0.25, 0, 0, 0, 0, 0)
+    window.begin()
     renderer:beginShadow(x, z, 0.9, 1, 0.25, 16, plot.y)
     renderer:endShadow()
+    window.finish()
     local lowest, highest = math.huge, 0
     for i = 0, 7 do
         local shift = i * 0.000179

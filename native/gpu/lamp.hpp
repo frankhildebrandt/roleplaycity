@@ -1,0 +1,51 @@
+#pragma once
+
+#include "gpu/display.hpp"
+
+#include <cstddef>
+#include <memory>
+#include <span>
+
+namespace rpc::gpu {
+template <auto release> struct LampRelease {
+    void operator()(auto* value) const { release(device(), value); }
+};
+
+template <class T, auto release> using LampHandle = std::unique_ptr<T, LampRelease<release>>;
+
+// The lamp block changes every frame. Only a new selection needs the two-megabyte grid.
+class LampBuffers {
+    using Bytes = std::span<const std::byte>;
+
+  public:
+    LampBuffers(Bytes block, Bytes lists);
+    void publish(Bytes block, Bytes lists) const { upload(commands(), block, lists); }
+    SDL_GPUBuffer* entries() const { return lights.buffer.get(); }
+    SDL_GPUBuffer* cells() const { return grid.buffer.get(); }
+
+  private:
+    struct Storage {
+        explicit Storage(Uint32 size);
+        void stage(Bytes bytes) const;
+        void copy(SDL_GPUCopyPass* pass, Uint32 size) const;
+
+        LampHandle<SDL_GPUBuffer, SDL_ReleaseGPUBuffer> buffer;
+        LampHandle<SDL_GPUTransferBuffer, SDL_ReleaseGPUTransferBuffer> transfer;
+    };
+
+    void upload(SDL_GPUCommandBuffer* frame, Bytes block, Bytes lists) const;
+    Storage lights, grid;
+};
+
+class LampAtlas {
+  public:
+    static constexpr auto format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
+    LampAtlas(Uint32 extent, Uint32 layers);
+    SDL_GPUTexture* texture() const { return depth.get(); }
+    SDL_GPURenderPass* begin(int face, const SDL_Rect& tile) const;
+
+  private:
+    LampHandle<SDL_GPUTexture, SDL_ReleaseGPUTexture> depth;
+    LampHandle<SDL_GPUGraphicsPipeline, SDL_ReleaseGPUGraphicsPipeline> clear;
+};
+} // namespace rpc::gpu

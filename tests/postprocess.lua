@@ -22,8 +22,10 @@ chart:box(0, 1.3, -0.15, 0.006, 0.006, 0.002, 0x00ff00)
 chart:upload()
 renderer:atmosphere(0.9, 1, 0.25, 0, 0, 0, 0, 0)
 -- Keep the regular shadow map empty so only screen-space hits can shadow the floor.
+window.begin()
 renderer:beginShadow(0, -4, 0.9, 1, 0.25, 16)
 renderer:endShadow()
+window.finish()
 
 local file = (arg[3] or "build") .. "/postprocess-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
 local width, height
@@ -67,14 +69,23 @@ local red, green = direct:byte(middle, middle + 1)
 assert(green > 2 * red, "Unexpected world near clip")
 assert(frame(0, 1, 1, 2, 2) == direct, "Unconfigured renderer changed the world pass")
 assert(renderer:effects(shader("post.fs")))
-assert(frame(0, 0, 0, 2, 0) == direct, "All effects off should use the original backbuffer")
+-- SDL GPU uses a single-sample depth texture and always keeps FXAA on.
+local base = frame(0, 0, 0, 2, 0)
+if window.backend then
+    assert(change(base, direct, 0, 0.05, 0, 0.05) < 0.1, "FXAA changed a smooth background")
+    assert(change(base, direct, 0.16, 0.38, 0.2, 0.5) > 0.1, "Expected filtered chart edges")
+else
+    assert(base == direct, "All effects off should use the original backbuffer")
+end
 local still = frame(0, 1, 0, 2, 0)
 local function near(pixels) return change(still, pixels, 0.16, 0.38, 0.2, 0.5) end
 local function far(pixels) return change(still, pixels, 0.62, 0.84, 0.2, 0.5) end
 assert(near(frame(0, 1, 0, 2, 0)) < 0.05, "Stationary camera smeared the image")
+window.begin()
 assert(renderer:beginReflection(0))
 renderer:begin(0.06, 1.3, 0, 0.06, 1.3, -1, 60, 0, 0, 0, 7000)
 renderer:endReflection()
+window.finish()
 assert(near(frame(0, 1, 0, 2, 0)) < 0.05, "Reflection replaced the main camera history")
 frame(-0.06, 1, 0, 2, 0)
 local moving = frame(0, 1, 0, 2, 0)
@@ -112,7 +123,7 @@ end
 frame(0, 0.55, 0.45, 2, 2)
 local all = frame(0.03, 0.55, 0.45, 2, 2)
 assert(change(direct, all, 0, 0.05, 0, 0.05) < 0.1, "Postprocess changed the HUD or sky orientation")
-assert(frame(0, 0, 0, 2, 0) == direct, "Turning effects off did not restore direct output")
+assert(frame(0, 0, 0, 2, 0) == base, "Turning effects off did not restore the base image")
 local before = width
 window.resize(746, 510)
 window.begin()

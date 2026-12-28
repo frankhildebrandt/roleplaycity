@@ -1,0 +1,137 @@
+#include "recorder.hpp"
+#include <cstring>
+#include <stdexcept>
+
+namespace rpc::gpu {
+namespace {
+template <class T> void vertex(Uint32 slot, const T& value) {
+    SDL_PushGPUVertexUniformData(commands(), slot, &value, sizeof(value));
+}
+
+template <class T> void fragment(Uint32 slot, const T& value) {
+    SDL_PushGPUFragmentUniformData(commands(), slot, &value, sizeof(value));
+}
+
+struct alignas(16) SurfaceId {
+    int value;
+};
+struct Paint {
+    Vector4 tint;
+    SurfaceId surface;
+};
+struct Costume {
+    Vector4 tint, detail;
+    SurfaceId surface;
+    Vector4 blend;
+};
+static_assert(sizeof(Paint) == 32 && sizeof(Costume) == 64);
+} // namespace
+
+// Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
+void Recorder::warm(const Target& color, SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover) {
+    pipelines.get(Program::background, color, true, true);
+    pipelines.get(Program::world, color, true, true);
+    pipelines.get(Program::glow, color);
+    pipelines.get(Program::rigid, color);
+    for (bool flag : {false, true}) {
+        pipelines.get(Program::world, color, flag);
+        pipelines.get(Program::person, color, true, flag);
+        pipelines.get(Program::cover, {SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT, cover}, flag);
+        pipelines.get(Program::depth, {SDL_GPU_TEXTUREFORMAT_INVALID, LampShadows::format()}, flag);
+        const Target depth{SDL_GPU_TEXTUREFORMAT_INVALID, sun, SDL_GPU_SAMPLECOUNT_1, flag};
+        pipelines.get(Program::depth, depth);
+        pipelines.get(Program::depth, depth, true);
+        pipelines.get(Program::personDepth, depth, true);
+        pipelines.get(Program::rigidDepth, depth);
+    }
+}
+
+void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const Frame& frame) {
+    if (!next) throw std::logic_error("Missing scene render pass");
+    pass = next;
+    active = nullptr;
+    target = format;
+    this->mode = mode;
+    this->frame = frame;
+    vertex(0, frame);
+    fragment(0, frame);
+}
+
+void Recorder::bind(Program shader, bool twoSided, bool translucent) {
+    auto* pipeline = pipelines.get(shader, target, twoSided, translucent);
+    if (active == pipeline) return;
+    SDL_BindGPUGraphicsPipeline(pass, pipeline);
+    active = pipeline;
+    if (shader == Program::world || shader == Program::person || shader == Program::personDepth ||
+        shader == Program::rigid || shader == Program::rigidDepth) {
+        samplers.bind(pass, shader != Program::world);
+    }
+}
+
+void Recorder::background(Color sky, Color horizon) {
+    bind(Program::background, true, true);
+    fragment(0, std::array{ColorNormalize(sky), ColorNormalize(horizon)});
+    SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
+    fragment(0, frame);
+}
+
+void Recorder::paint(Color tint, SDL_GPUTexture* map) {
+    if (mode == Program::world) {
+        samplers.diffuse(pass, map);
+        fragment(1, Paint{ColorNormalize(tint), {world.surface}});
+    } else if (mode == Program::cover) {
+        fragment(0, SurfaceId{world.surface});
+    }
+}
+
+void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain) {
+    bind(mode, rain, rain);
+    world.model = MatrixToFloatV(model);
+    world.surface = rain ? 13 : 0;
+    vertex(1, world);
+    paint(WHITE, nullptr);
+    mesh.draw(pass);
+}
+
+void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements) {
+    if (placements.size_bytes() > sizeof(world.placements)) throw std::out_of_range("Too many instances");
+    std::memcpy(world.placements.data(), placements.data(), placements.size_bytes());
+    world.surface = 12;
+    vertex(1, world);
+    for (const auto& part : parts) {
+        bind(mode, part.doubleSided);
+        paint(part.tint, part.texture);
+        part.mesh.draw(pass, static_cast<Uint32>(placements.size()));
+    }
+}
+
+void Recorder::pose(Pose& pose, Vector4 weights) {
+    actor.blend = weights;
+    actor.bones = pose.palette();
+}
+
+void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
+                    Vector4 detail, bool translucent) {
+    const bool depth = mode == Program::depth;
+    if (depth && translucent) return;
+    const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
+                                  : (depth ? Program::personDepth : Program::person);
+    bind(shader, kind != 0, translucent);
+    actor.surface = kind;
+    actor.detail = detail;
+    actor.model = MatrixToFloatV(transform);
+    vertex(1, actor);
+    fragment(0, frame);
+    fragment(1, Costume{tint, detail, {kind}, actor.blend});
+    samplers.diffuse(pass, texture);
+    mesh.draw(pass);
+}
+
+void Recorder::halos(Lamps& lamps) {
+    if (!lamps.count()) return;
+    bind(Program::glow);
+    auto* entries = lamps.entries();
+    SDL_BindGPUVertexStorageBuffers(pass, 0, &entries, 1);
+    SDL_DrawGPUPrimitives(pass, 4, lamps.count(), 0, 0);
+}
+} // namespace rpc::gpu

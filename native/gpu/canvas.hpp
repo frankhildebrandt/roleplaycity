@@ -31,6 +31,7 @@ void sceneInk(Vector3 eye, Matrix clip, SDL_GPUTexture* color, SDL_GPUTexture* d
               SDL_GPUTextureFormat depthFormat = SDL_GPU_TEXTUREFORMAT_D32_FLOAT);
 // Record pending draws and any requested MSAA resolve into the display's current command buffer.
 void flushInk();
+void prepareInk(SDL_GPUTextureFormat depthFormat);
 // Release canvas resources while the display device is still valid. Later font destruction is safe.
 void shutdownInk();
 } // namespace rpc::gpu

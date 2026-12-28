@@ -1,3 +1,5 @@
+#include "camera.hpp"
+#include "renderer_binding.hpp"
 #include "color.hpp"
 #include "draw_list.hpp"
 #include "geometry.hpp"
@@ -24,23 +26,8 @@
 #include <vector>
 
 namespace {
-Matrix placement(float x, float y, float z, float yaw, float pitch, float roll) {
-    auto model = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
-    model = MatrixMultiply(model, MatrixRotateY(yaw));
-    model.m12 = x;
-    model.m13 = y;
-    model.m14 = z;
-    return model;
-}
-
-// Kilometres from the origin a float only resolves a quarter of a millimetre. That is too coarse for a
-// direction between two close points, so take it from the exact numbers and put the target far away.
-Camera3D aim(double x, double y, double z, double tx, double ty, double tz, float fov) {
-    const auto narrow = [](double value) { return static_cast<float>(value); };
-    const Vector3 eye{narrow(x), narrow(y), narrow(z)};
-    const auto forward = Vector3Normalize({narrow(tx - x), narrow(ty - y), narrow(tz - z)});
-    return {eye, eye + forward * 1000, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
-}
+using rpc::placement;
+using rpc::aim;
 
 class Renderer {
   public:
@@ -281,7 +268,7 @@ class Renderer {
 
     void objects(rpc::StaticModel& asset, int level, sol::stack_table values, sol::optional<bool> tilted) {
         rpc::readPlacements(values, tilted.value_or(false), placements);
-        list.add(asset, level, placements);
+        list.add(asset, level, placements, scenery->textured);
     }
 
     // Draw the collected scenery now, for example before text that blends over it.
@@ -361,43 +348,4 @@ class Renderer {
 };
 } // namespace
 
-void rpc::bindRenderer(sol::state& lua) {
-    lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
-                                  "release", &StaticModel::release);
-    auto renderer = lua.new_usertype<Renderer>("Renderer", sol::factories([](int size, sol::function source) {
-        return std::make_unique<Renderer>(size, [&](const char* name) { return source(name).get<std::string>(); });
-    }));
-    renderer.set_function("beginShadow", &Renderer::beginShadow);
-    renderer.set_function("beginLayer", &Renderer::beginLayer);
-    renderer.set_function("endShadow", &Renderer::endShadow);
-    renderer.set_function("beginCover", &Renderer::beginCover);
-    renderer.set_function("endCover", &Renderer::endCover);
-    renderer.set_function("bakeSky", &Renderer::bakeSky);
-    renderer.set_function("effects", &Renderer::effects);
-    renderer.set_function("sight", &Renderer::sight);
-    renderer.set_function("beginEffects", &Renderer::beginEffects);
-    renderer.set_function("endEffects", &Renderer::endEffects);
-    renderer.set_function("begin", &Renderer::begin);
-    renderer.set_function("studio", &Renderer::studio);
-    renderer.set_function("pose", &Renderer::pose);
-    renderer.set_function("part", &Renderer::part);
-    renderer.set_function("light", &Renderer::light);
-    renderer.set_function("movingLight", &Renderer::movingLight);
-    renderer.set_function("illuminate", &Renderer::illuminate);
-    renderer.set_function("lampShadows", &Renderer::lampShadows);
-    renderer.set_function("grain", &Renderer::grain);
-    renderer.set_function("beginLamp", &Renderer::beginLamp);
-    renderer.set_function("endLamp", &Renderer::endLamp);
-    renderer.set_function("halos", &Renderer::halos);
-    renderer.set_function("contact", &Renderer::contact);
-    renderer.set_function("atmosphere", &Renderer::atmosphere);
-    renderer.set_function("beginReflection", &Renderer::beginReflection);
-    renderer.set_function("endReflection", &Renderer::endReflection);
-    renderer.set_function("particles", &Renderer::particles);
-    renderer.set_function("draw", &Renderer::draw);
-    renderer.set_function("attach", &Renderer::attach);
-    renderer.set_function("objects", &Renderer::objects);
-    renderer.set_function("submit", &Renderer::submit);
-    renderer.set_function("finish", &Renderer::finish);
-    renderer.set_function("project", &Renderer::project);
-}
+void rpc::bindRenderer(sol::state& lua) { registerRenderer<Renderer>(lua); }

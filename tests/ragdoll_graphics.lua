@@ -37,10 +37,10 @@ end
 
 -- Draw the same dressed meshes and joint matrices in the shadow and colour passes.
 local function capture(name, time, x, y, z, height, centre)
+    window.begin()
     renderer:beginShadow(0, 0, -0.7, 1, -0.45, 5, 0.7, 5)
     draw(time)
     renderer:endShadow()
-    window.begin()
     renderer:begin(x, y, z, 0, height, centre or 0.25, 38, 0x659bc6, 0xdaddda, time, 90)
     renderer:draw(floor, 0, 0, 0, 0, 0, 0)
     draw(time)

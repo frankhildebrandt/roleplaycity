@@ -107,16 +107,21 @@ end)
 
 -- Force each actual GLB through the native mesh and texture upload path at every detail level.
 local scene, loaded = client.scene, 0
+window.begin()
 scene.renderer:beginShadow(0, 0, -.68, 1, .76, 46, 0)
 for _, id in ipairs(storage.folders("assets/objects")) do
     if id:match("^shop_") then
         local shape = assert(Game.layout.objects.library[id], id .. " is absent from the demo")
         local model = assert(scene.objects:asset(shape).model)
-        for level = 0, 2 do scene.renderer:objects(model, level, {0, 0, 0, 0, 1}) end
+        for level = 0, 2 do
+            assert(model:prepare(level, false))
+            scene.renderer:objects(model, level, {0, 0, 0, 0, 1})
+        end
         loaded = loaded + 1
     end
 end
 scene.renderer:endShadow()
+window.finish()
 visitor:close("OK")
 client:close()
 assert(loaded > 0)

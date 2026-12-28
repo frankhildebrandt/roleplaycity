@@ -17,6 +17,7 @@ end
 local function cubes(frames, submit)
     local count = 0
     for frame = 1, frames do
+        window.begin()
         submit(frame)
         renderer:illuminate(0, 2, 0)
         local _, _, _, reach = renderer:beginLamp()
@@ -24,6 +25,7 @@ local function cubes(frames, submit)
             renderer:endLamp()
             count = count + 1
         end
+        window.finish()
     end
     return count
 end
@@ -31,8 +33,10 @@ end
 local function cost(submit)
     local frames, started = 200, clock.now()
     for frame = 1, frames do
+        window.begin()
         submit(frame)
         renderer:illuminate(0, 2, 0)
+        window.finish()
     end
     window.syncGPU()
     return (clock.now() - started) * 1000 / frames

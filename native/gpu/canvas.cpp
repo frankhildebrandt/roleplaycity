@@ -339,6 +339,15 @@ void flushInk() {
     ink.resolvePending = false;
 }
 
+// Prepare the two scene overlays before the first road sign or construction guide comes into view.
+void prepareInk(SDL_GPUTextureFormat depthFormat) {
+    pipeline({SDL_GPU_SAMPLECOUNT_1, SDL_GPU_TEXTUREFORMAT_INVALID, Primitive::Hud, false});
+    for (bool test : {false, true}) {
+        pipeline({SDL_GPU_SAMPLECOUNT_1, depthFormat, Primitive::Sign, test});
+        pipeline({SDL_GPU_SAMPLECOUNT_1, depthFormat, Primitive::Guide, test});
+    }
+}
+
 void shutdownInk() {
     ink = {};
 }

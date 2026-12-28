@@ -14,7 +14,7 @@ int logicalWidth();       // Lua and HUD coordinates
 int logicalHeight();
 
 // Hooks implemented by the renderer. The device is still valid during shutdown.
-void beginFrame();
+void abandonFrame();
 void endFrame();
 void shutdown();
 } // namespace rpc::gpu

@@ -1,0 +1,115 @@
+#include "pipelines.hpp"
+#include "mesh.hpp"
+#include "shader.hpp"
+
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace rpc::gpu {
+namespace {
+struct Stages {
+    const char *vertex, *fragment;
+    SDL_GPUVertexInputState input;
+};
+
+// Surface zero skips skinning. Supply the unused inputs from the start of the same world vertex.
+SDL_GPUVertexInputState rigidInput() {
+    const auto world = MeshBuffer::input(false);
+    const auto person = MeshBuffer::input(true);
+    static const auto attributes = [world, person] {
+        std::vector data(person.vertex_attributes, person.vertex_attributes + person.num_vertex_attributes);
+        for (auto i = world.num_vertex_attributes; i < person.num_vertex_attributes; ++i) {
+            data[i].buffer_slot = 0;
+            data[i].offset = 0;
+        }
+        return data;
+    }();
+    return {world.vertex_buffer_descriptions, world.num_vertex_buffers, attributes.data(),
+            person.num_vertex_attributes};
+}
+
+Stages stages(Program program) {
+    switch (program) {
+    case Program::background:
+        return {"screen.vs", "background.fs", {}};
+    case Program::world:
+        return {"world.vs", "world.fs", MeshBuffer::input(false)};
+    case Program::depth:
+        return {"world.vs", "depth.fs", MeshBuffer::input(false)};
+    case Program::cover:
+        return {"world.vs", "cover.fs", MeshBuffer::input(false)};
+    case Program::person:
+    case Program::personDepth:
+        return {"person.vs", "person.fs", MeshBuffer::input(true)};
+    case Program::rigid:
+    case Program::rigidDepth:
+        return {"person.vs", "person.fs", rigidInput()};
+    case Program::glow:
+        return {"glow.vs", "glow.fs", {}};
+    }
+    throw std::runtime_error("Unknown GPU program");
+}
+
+// Hair, glasses and lashes can blend even on parts that write depth.
+SDL_GPUColorTargetBlendState blendState(Program program, bool translucent) {
+    const bool glow = program == Program::glow;
+    const bool alpha = program == Program::person || (program == Program::world && translucent);
+    if (!glow && !alpha) return {};
+
+    SDL_GPUColorTargetBlendState blend{};
+    blend.enable_blend = true;
+    blend.src_color_blendfactor = glow ? SDL_GPU_BLENDFACTOR_ONE : SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    blend.dst_color_blendfactor =
+        glow ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_COLOR : SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    blend.src_alpha_blendfactor = blend.src_color_blendfactor;
+    blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    blend.color_blend_op = blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    return blend;
+}
+} // namespace
+
+SDL_GPUShader* Pipelines::shader(const char* name) {
+    auto& handle = shaders[name];
+    if (!handle) handle.reset(loadShader(name));
+    return handle.get();
+}
+
+SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, bool doubleSided,
+                                        bool translucent) {
+    auto& pipeline = pipelines[{program, target, doubleSided, translucent}];
+    if (pipeline) return pipeline.get();
+
+    const bool color = target.color != SDL_GPU_TEXTUREFORMAT_INVALID;
+    const bool depth = target.depth != SDL_GPU_TEXTUREFORMAT_INVALID;
+    if (!color && !depth) throw std::runtime_error("GPU pipeline requires a render target");
+
+    const auto [vertex, fragment, input] = stages(program);
+    const bool glow = program == Program::glow;
+    SDL_GPUGraphicsPipelineCreateInfo info{};
+    info.vertex_shader = shader(vertex);
+    info.fragment_shader = shader(fragment);
+    info.vertex_input_state = input;
+    info.primitive_type = glow ? SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP : SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+    info.rasterizer_state.cull_mode = doubleSided || glow ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK;
+    info.rasterizer_state.enable_depth_clip = !target.clamp;
+    info.multisample_state.sample_count = target.samples;
+    info.depth_stencil_state.enable_depth_test = depth;
+    info.depth_stencil_state.enable_depth_write = depth && !translucent && !glow;
+    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
+    info.target_info.has_depth_stencil_target = depth;
+    info.target_info.depth_stencil_format = target.depth;
+    const SDL_GPUColorTargetDescription output{target.color, blendState(program, translucent)};
+    if (color) {
+        info.target_info.color_target_descriptions = &output;
+        info.target_info.num_color_targets = 1;
+    }
+
+    pipeline.reset(SDL_CreateGPUGraphicsPipeline(device(), &info));
+    if (!pipeline)
+        throw std::runtime_error(std::string("GPU pipeline ") + vertex + " + " + fragment + ": " +
+                                 SDL_GetError());
+    return pipeline.get();
+}
+} // namespace rpc::gpu

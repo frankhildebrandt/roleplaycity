@@ -59,8 +59,6 @@ add_executable(roleplaycity
     native/process.cpp
     native/storage.cpp
     native/audio/device.cpp
-    native/graphics/window.cpp
-    native/graphics/overlay.cpp
     native/graphics/geometry.cpp
     native/graphics/plants.cpp
     native/graphics/objects.cpp
@@ -68,14 +66,11 @@ add_executable(roleplaycity
     native/graphics/lamp_grid.cpp
     native/graphics/lamp_shadows.cpp
     native/graphics/lamps.cpp
-    native/graphics/materials.cpp
-    native/graphics/noise.cpp
-    native/graphics/skylight.cpp
     native/graphics/rig.cpp
     native/graphics/tattoos.cpp
     native/graphics/skin_mesh.cpp
-    native/graphics/renderer.cpp
 )
+include(cmake/renderer.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")
 target_link_libraries(roleplaycity PRIVATE rpc-runtime raylib SDL3::SDL3)
 if(APPLE)

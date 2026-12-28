@@ -111,7 +111,6 @@ void beginDrawing() {
         throw std::logic_error("window.begin requires an open window and no active frame");
     resizeTarget();
     acquire();
-    beginFrame();
 }
 
 void finishDrawing(bool present) {
@@ -140,7 +139,7 @@ bool screenshot(const std::string& path) {
 
 void releaseTargets() {
     if (buffer) {
-        endFrame();
+        abandonFrame();
         SDL_CancelGPUCommandBuffer(std::exchange(buffer, nullptr));
     }
     SDL_WaitForGPUIdle(device());

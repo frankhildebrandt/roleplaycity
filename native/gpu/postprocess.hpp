@@ -1,0 +1,57 @@
+#pragma once
+
+#include <raylib.h>
+
+#include "gpu/handle.hpp"
+#include "graphics/post_camera.hpp"
+
+#include <optional>
+#include <string>
+
+namespace rpc::gpu {
+class PostProcess {
+  public:
+    PostProcess() = default;
+    PostProcess(const PostProcess&) = delete;
+    PostProcess& operator=(const PostProcess&) = delete;
+
+    bool setup(const std::string& fragment);
+    // A single-sample world always needs FXAA, even with motion, focus blur and contacts off.
+    bool begin(float motion, float blur, float focus, int quality, float seconds);
+    SDL_GPUTexture* target() const { return active ? color.get() : nullptr; }
+    // Borrow the world's stored, sampleable depth only until finish().
+    void depth(SDL_GPUTexture* texture) {
+        if (active) depthMap = texture;
+    }
+    void camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projection);
+    void resetHistory() { previous.reset(); }
+    void finish();
+
+  private:
+    struct Program {
+        PipelineHandle pipeline;
+        SamplerHandle linear, nearest;
+    };
+
+    // The std140 block packs the ray count into the last word of the light vector.
+    struct alignas(16) Draw {
+        float16 cameraProjection, previousClip;
+        Vector3 lens;
+        alignas(16) Vector3 lightDirection;
+        Sint32 rayCount;
+        Uint32 antialias = 1;
+    };
+
+    bool resize(Uint32 w, Uint32 h);
+    bool render(SDL_GPUCommandBuffer* command, SDL_GPUTexture* output, SDL_GPUTexture* depth) const;
+
+    Program program;
+    TextureHandle color;
+    Uint32 targetWidth{}, targetHeight{};
+    SDL_GPUTexture* depthMap{};
+    std::optional<PostCamera> previous;
+    Draw draw{};
+    float dt{};
+    bool active{}, hasCamera{};
+};
+} // namespace rpc::gpu
