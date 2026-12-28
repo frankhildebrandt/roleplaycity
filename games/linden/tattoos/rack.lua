@@ -12,11 +12,11 @@ function Rack.layout(l, compact)
         width = Icons and height or math.min(100,l.stage*0.26)
     end
     local top = 56 + (l.previewBottom-56-step*rows)/2
-    l.gear = {}
+    l.rack = {}
     for i = 1, rows*2 do
         local x = i <= rows and margin or l.stage-margin-width
         local y = top + (i-1)%rows*step
-        l.gear[i] = {x=x, y=y, w=width, h=height, cx=x+width/2, cy=y+height/2}
+        l.rack[i] = {x=x, y=y, w=width, h=height, cx=x+width/2, cy=y+height/2}
     end
 end
 
@@ -24,7 +24,7 @@ function Rack.draw(studio, l, fonts, accent)
     local fitting = studio.fitting
     local mx, my = input.position()
     local tip
-    for i,r in ipairs(l.gear) do
+    for i,r in ipairs(l.rack) do
         local slot = fitting.slots[i]
         local hidden, hot = fitting.hidden[slot.key], UI.hit(r,mx,my)
         local tint = not slot.title and 0x92a6aa or hidden and 0xffb394 or accent

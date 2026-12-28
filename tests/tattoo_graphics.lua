@@ -7,7 +7,7 @@ local Look = require("games.linden.character.look")
 -- Exercise the clothing slots and the comparison shortcut through the same input path.
 local function switch(studio, index)
     local original = input
-    local tab = studio:layout().gear[index]
+    local tab = studio:layout().rack[index]
     input = {
         pressed = function(k) return not tab and k == string.byte("V") end,
         position = function() if tab then return tab.cx, tab.cy end return 0, 0 end,
@@ -69,6 +69,14 @@ return function(client, game)
             local start = body == 1 and 40310 or 40724
             assert(studio.design.face >= start and studio.design.face < start+(body == 1 and 2726 or 2846))
         end
+        local dimensions = require("games.linden.character.figure").fields
+        for _, key in ipairs(dimensions) do editor.draft[key] = 9 end
+        render("volume-before")
+        torso(360,410)
+        render("volume")
+        studio:edit("remove")
+        for _, key in ipairs(dimensions) do editor.draft[key] = look[key] end
+        assert(Look.encode(editor.draft) == code)
         render("front")
         Mouse.zoom(studio, render)
         torso(360,410)

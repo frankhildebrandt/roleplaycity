@@ -24,6 +24,7 @@ def changed(body, tag, x, y, before=None):
 
 
 for rig in (1, 2):
+    changed(rig, "volume", 360, 410)
     changed(rig, "placed", 360, 410, "front")
     changed(rig, "side", 360, 440)
     changed(rig, "lower", 485, 400)

@@ -45,7 +45,7 @@ return function(self)
         return self:wear(not self.outfit)
     end
     if click then
-        for i,r in ipairs(l.gear) do if UI.hit(r,x,y) then return self:toggle(i) end end
+        for i,r in ipairs(l.rack) do if UI.hit(r,x,y) then return self:toggle(i) end end
     end
     if x < l.stage then return Camera.control(self,x,y) end
     local wheel = input.wheel()
