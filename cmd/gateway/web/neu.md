@@ -1,18 +1,15 @@
-# Lindenholm bekommt eine Klangkulisse
+# 265 neue Teile für eure Garderobe
 
-**Vom Strand ins Café**
-• Am Wasser hört ihr die Brandung. Bei Regen ändern sich die Schritte, drinnen wird das Wetter leiser. Achtet auf den Wechsel von Sand zu Pflaster und Holzboden.
-• Die Schritte setzen mit den Füßen auf. Schuhe und Tempo verändern den Klang. In der Nähe hört ihr auch andere Figuren, Türen und vorbeifahrende Autos.
-• Taschen, Gegenstände und Zahlungen haben eigene Geräusche. Unter **O → Ton** regelt ihr die Lautstärke für Insel und Wetter, Schritte, Fahrzeuge und Aktionen. **Esc** nimmt eure Änderungen zurück. Die Lautstärke des Sprachchats bleibt davon unabhängig.
+**Von der Strandbar bis zum Standesamt**
+• Unter **Stil → Einteiler → Kleider → Abendmode** findet ihr 20 Hochzeitskleider. Probiert das schlichte Morgenlicht, die kurze Mitternacht oder die Feuerlilie mit großen Blütenblättern. Dazu kommen zehn Clubkleider und ein weites Konzert-Shirtkleid.
+• Unter **Unterteile** gibt es 20 Röcke von Mini bis Maxi, 36 neue Hosen und 20 Gürtel. Band und Schließe könnt ihr einzeln färben.
+• Kombiniert 28 neue Oberteile mit 31 Jacken, Mänteln und Westen. Zur Auswahl gehören Häkel- und Neckholdertops, weite Blusen, Lederjacken und Kutten. Dazu gibt es elf neue Wäschestücke und 16 neue Paar Schuhe.
 
-**Licht auf der Insel**
-• Läden, Leuchtturm und Straßenlaternen kommen bei Dunkelheit stärker zur Geltung. Wetter, Tageszeit und Ort beeinflussen die Farbstimmung. Bei **Küstenschnitt** könnt ihr sehen, wie das Licht auf unterschiedliche Oberflächen fällt.
-• Unter **O → Licht** könnt ihr Lichtschein, Farbstimmung, Lichtkegel und Glanz einzeln anpassen. Für ältere Geräte gibt es beim Bildaufbau die Einstellung **Effizient**.
+**Vom Kopf bis zu den Fingerspitzen**
+• Unter **Kopf** findet ihr 24 neue Kopfbedeckungen mit acht Varianten der Baseballcap sowie 16 klare und 16 getönte Brillen.
+• Unter **Hände → Stulpen** wählt ihr aus 16 Schnitten. Tragt sie links, rechts oder beidseitig. Die Hand kann frei bleiben, die Finger können herausschauen oder ihr wählt den vollen Handschuh.
+• Wer Bär, Giraffe oder Einhorn besitzt, hat auch den passenden Kopf im Schrank. Unter **Einteiler → Tierköpfe** könnt ihr ihn abnehmen, zu normaler Kleidung tragen oder mit einem anderen Anzug kombinieren. **Automatisch** stellt das ursprüngliche Paar wieder her.
 
-**Tattoos mit Kleidung platzieren**
-• Im Studio könnt ihr ein Motiv jetzt direkt in eurer Kleidung setzen und verschieben. Auch ein Klick auf den Stoff trifft die Haut darunter. Mit **V** seht ihr die Stelle in der Studioansicht und wechselt zurück. Die Kleidung selbst bleibt unbedruckt.
-• Tattoos folgen dem Arm um die Rundung und reichen an der Hüfte bis zum Bund. Ein Träger verdeckt nur den Teil, den er tatsächlich bedeckt. Bereits gestochene Motive bleiben erhalten.
-
-**Gesten, Hände und Kleider**
-• Alle zwölf Gesten unter **J** haben einen eigenen Anfang und Ausklang. Beim Wechsel gehen die Bewegungen ineinander über. Winken und Klatschen könnt ihr im Takt verlängern.
-• Bei kräftigen Figuren haben die Arme vor dem Bauch mehr Platz. Der Kleidsaum bleibt offen, die Innenseite ist einfarbig. Darunter sitzt eine blickdichte Shorts. Beim Gehen und Sitzen folgt der Stoff den Beinen.
+**Anprobieren und kombinieren**
+• **F** öffnet die Vorschau, **I** eure eigene Garderobe. Die Palette umfasst 128 Farben in 16 Gruppen. Zur Wahl stehen 128 Stoffe und Muster sowie 32 Shirt-Aufdrucke.
+• Unter **Körper → Silhouette** stellt ihr Oberschenkelabstand und Waden getrennt ein. In der Mitte bleiben die bisherigen Proportionen erhalten.
