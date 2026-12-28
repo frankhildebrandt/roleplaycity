@@ -48,14 +48,19 @@ def tulip(part, pivot):
 
 def folds(hem, index):
     """Measure the actual flutes around the unprinted rim, independent of the two rig sizes."""
-    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 19: 9, 20: 14}
+    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 17: 8, 19: 9, 20: 14, 21: 8}
     if index not in counts:
         return
     plane = hem[:, [0, 2]]
     size = np.ptp(plane, axis=0)
     x, z = ((plane - plane.mean(axis=0)) / size).T
     angle = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-    radii = np.interp(angle, np.arctan2(x, z), np.hypot(x, z) * size.mean(), period=2 * np.pi)
+    phase = np.arctan2(x, z)
+    if index == 21:
+        height = hem[np.argsort(phase), 1]
+        low = height < height.mean()
+        assert np.ptp(height) > 0.21 and np.count_nonzero(low & ~np.roll(low, 1)) == 4
+    radii = np.interp(angle, phase, np.hypot(x, z) * size.mean(), period=2 * np.pi)
     depth = 2 * abs(np.fft.rfft(radii)[counts[index]]) / len(angle)
     assert 0.006 < depth < 0.030, (index, "fold depth", depth)
 

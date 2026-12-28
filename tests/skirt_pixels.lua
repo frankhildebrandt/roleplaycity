@@ -79,11 +79,19 @@ local function scan(a, b, w, h, cut)
     return first / height, count, widths
 end
 
--- The gathered tulip falls from one hip line without flaring and returning halfway to the hem.
-local function tulip(widths, height)
+-- Compare the visible silhouette to the hip after fitting, skinning and hem motion.
+local function standing(widths, height, cut, label)
     local function width(y) return widths[math.floor(y * height)] / height end
-    local hip, thigh, edge = width(0.39), width(0.55), width(0.70)
-    assert(hip > 0.30 and thigh - hip < 0.085 and edge >= thigh - 0.012, "Balloon below the hip")
+    local hip, widest = width(0.39), 0
+    for y = math.floor(0.39 * height), height - 1 do
+        widest = math.max(widest, widths[y])
+    end
+    local limit = cut == 21 and 1.40 or 1.65
+    assert(widest < limit * hip * height, label .. " flares too far at rest")
+    if cut == 12 then
+        local thigh, edge = width(0.55), width(0.70)
+        assert(hip > 0.30 and thigh - hip < 0.085 and edge >= thigh - 0.012, "Balloon below the hip")
+    end
 end
 
 return function(renderer)
@@ -97,7 +105,7 @@ return function(renderer)
                 local label = ("Rig %d skirt %d %s"):format(body, cut, pose)
                 if pose == "slim" then
                     assert(first < 0.28 and count > 0.08 * w * h / 20, label .. " missing cloth")
-                    if cut == 12 then tulip(widths, h / 4) end
+                    standing(widths, h / 4, cut, label)
                 elseif pose == "tucked" then
                     assert(count == 0, label .. " lining visible below shirt")
                 else

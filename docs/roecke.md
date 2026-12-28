@@ -44,6 +44,10 @@ Formziele `backEase` und `underShirt` gelten nur beim Anpassen des Rocks.
 
 Die [Schnittbahnen](../scripts/characters/skirts/fall.py) fallen ab der
 Hüfte nach unten. Weite, Faltentiefe und Verlauf hängen vom Schnitt ab.
+Beim Zipfelrock ziehen die vier langen Ecken die Falten nach unten und
+leicht nach innen. Die Zugabe für Knie und Wade liegt beim Zipfelrock,
+beim Plissee-Midi und beim Knopfrock in der Tiefe der Falten. Die Volants am
+Chiffonrock hängen unter ihrer Ansatznaht.
 Beim Tulpenrock folgen die Raffung im Stoff und die aufgesetzten Nähte
 derselben Kurve. Der Generator setzt die Gelenkgewichte auf die geformten
 Bahnen. Nur deren vier Körperformziele werden für die Kompression auf

@@ -6,6 +6,11 @@ from complexion import fade
 from underwear.panels import CLOTH, LACE
 
 
+def point_phase(angle):
+    """Keep the four long corners and the folds that run towards them on the same bias."""
+    return 2 * angle + 0.42
+
+
 def tucks(t, fold):
     """Trace one of the three seams that gather the front panel into the tulip pin."""
     return 0.058 + (0.044 * fold - 0.036) * t + (0.027 + 0.009 * fold) * np.sin(np.pi * t)
@@ -42,14 +47,17 @@ def shape(skirt, row, t):
     elif style == "slit":
         row[:, 1] += 0.057 * np.cos(a - 0.68) * edge
     elif style == "points":
-        row[:, 1] += edge * (0.105 - 0.244 * abs(np.cos(a * 2 + 0.42))**2)
+        tips = np.cos(point_phase(a))**2
+        row[:, 1] += edge * (0.105 - 0.244 * tips)
+        overhang = np.maximum(0, abs(row[:, 0]) - 0.19)
+        row[:, 0] -= 0.6 * overhang * np.sin(a) * tips * edge**2
 
 
 def flounce(skirt, shell, previous, row, phase):
-    """Roll a gathered flounce out, over a lace edge and back up to its inset seam."""
+    """Hang the lace below its seam and turn the free edge back under the flounce."""
     angle = skirt.angle
     fold = 1 + 0.26 * np.cos(12 * angle + phase)
-    for puff, drop, role in ((0.031, 0.010, CLOTH), (0.047, 0.040, LACE), (0.044, 0.038, 7)):
+    for puff, drop, role in ((0.018, 0.015, CLOTH), (0.025, 0.051, LACE), (0.022, 0.049, 7)):
         lip = row.copy()
         lip[:, 0] += puff * fold * np.sin(angle)
         lip[:, 1] -= drop * fold

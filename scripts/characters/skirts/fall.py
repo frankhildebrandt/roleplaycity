@@ -8,7 +8,7 @@ from dresses.stride import weights
 from dresses.sweep import gather, godets, hemline
 from packs import coarse
 
-from .profiles import shape
+from .profiles import point_phase, shape
 
 
 def folds(cut, angle, t, fall):
@@ -22,6 +22,8 @@ def folds(cut, angle, t, fall):
         wave = np.cos(phase) + 0.46 * np.sin(2 * phase)
         return flare, cut.ripple * wave * fade(0.23, 0.87, t)
     bias = 0.54 * np.sin(3 * angle + 1.3 * t) + 0.31 * np.cos(5 * angle - t)
+    if style == "points":
+        bias += 0.7 * np.sin(2 * point_phase(angle)) * t
     if style == "tulip":
         bias += 2.4 * (1 - t) * np.maximum(0, np.cos(angle - 0.54))
         flare = fade(0.42, 1, t)
@@ -29,6 +31,14 @@ def folds(cut, angle, t, fall):
     wave = np.cos(phase) - 0.20 * np.cos(2 * phase)
     depth = cut.ripple * (1 + 0.24 * np.cos(3 * angle + 0.7)) * fade(0.12, 0.98, t)
     return flare, depth * wave
+
+
+def knee_room(cut, sweep, drop, front):
+    """Clear the shin and calf inside the folds without spreading the side seams."""
+    reach = 0.67 * sweep
+    if cut.style in ("points", "pleats", "buttons"):
+        reach += cut.ripple * fade(0.17, 0.47, drop) * (0.7 - 0.3 * front)
+    return reach
 
 
 class Fall(Skirt):
@@ -51,6 +61,7 @@ class Fall(Skirt):
         width = seat + (0.012 if male else 0)
         depth = 0.128 + cut.ease
         centre = -0.022 if male else -0.032
+        reach = knee_room(cut, sweep, drop, z)
         if cut.style == "tulip":
             width += 0.006 * (1 - flare)
         box = 0.31 * (1 - 0.75 * np.maximum(0, sweep) / 0.19)
@@ -59,7 +70,7 @@ class Fall(Skirt):
         row = self.top.copy()
         row[:, 0] += (x * width * (1 + box * z**2) - row[:, 0]) * fit + x * (sweep + fold)
         row[:, 1] = self.waist - drop + fade(0.22, 1, t) * edge
-        row[:, 2] += (centre - z * depth * (1 + box * x**2) - row[:, 2]) * fit - z * (0.67 * sweep + fold)
+        row[:, 2] += (centre - z * depth * (1 + box * x**2) - row[:, 2]) * fit - z * (reach + fold)
         row[:, 2] -= (0.019 if male else 0.009) * fade(0, 0.18, drop) * np.maximum(0, z)
         shape(self, row, t)
         row[:, 3:15] += (deltas - row[:, 3:15]) * fit
