@@ -77,5 +77,6 @@ add("street", "Werft", {360,3370, 360,3560})
 add("street", "Hafenbecken", {490,3370, 490,3560})
 for _, lane in ipairs(require("games.linden.island.streets.bends")) do
     add("street", lane[1], lane[3], nil, lane[2])
+    roads[#roads].bank = lane.bank or 3.5
 end
 return {all = roads, journey = journey}

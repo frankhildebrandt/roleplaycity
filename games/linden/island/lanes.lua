@@ -21,7 +21,7 @@ local function index(road)
         if road.kind == "main" or road.kind == "local" then
             grades:add(seg, x - pad, z - pad, u + pad, v + pad)
         elseif road.bend then
-            pad = seg.radius + 4
+            pad = seg.radius + road.bank
             bends:add(seg, x - pad, z - pad, u + pad, v + pad)
         end
         offset = offset + length

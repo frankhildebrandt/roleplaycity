@@ -48,7 +48,16 @@ for i, b in ipairs(rows) do
     local dx = b.yaw == 90 and b.facing or 0
     local dz = b.yaw == 0 and b.facing or 0
     local x, z = b.x + dx*b.w/2, b.z + dz*b.d/2
-    assert(math.abs(world:height(x, z) - b.y) < 0.14, label)
+    local last = world:height(x, z)
+    assert(math.abs(last - b.y) < 0.14, label)
+    -- Include the kerb, but no sudden drops between a stepped terrace and its road.
+    for step = 1, 36 do
+        local a, c = x + dx*step/2, z + dz*step/2
+        local h = world:height(a, c)
+        assert(math.abs(h-last) < 0.14, label .. " steep front walk at " .. step/2)
+        last = h
+        if Lanes.nearest(a, c) < 0.2 then break end
+    end
     local u, v = x + dx*1.5, z + dz*1.5
     assert(not world:blocked(u, v, Game.radius), label)
     assert(select(2, world.terrain.sample(u, v)) == "town", label)
