@@ -97,6 +97,16 @@ class Library(Wardrobe):
         self.append("nodes", {"name": name, "mesh": self.append("meshes", mesh), "skin": 0})
         return mesh
 
+    def split_skin(self, shoulder):
+        """Allow either the head or both hands to stay visible, sharing every skin and morph attribute."""
+        skin = next(mesh for mesh in self.document["meshes"] if mesh["name"] == "skin")
+        part, = skin["primitives"]
+        faces = self.read(part["indices"]).reshape(-1, 3)
+        above = self.read(part["attributes"]["POSITION"])[faces, 1] > shoulder
+        assert np.all(above == above[:, :1])
+        self.add(skin, "skinHead", faces[above[:, 0]])
+        self.add(skin, "skinHands", faces[~above[:, 0]])
+
     def split(self):
         skin, = self.document["skins"]
         pivots = -self.read(skin["inverseBindMatrices"])[:, 12:15]
@@ -142,6 +152,7 @@ class Library(Wardrobe):
             index = self.accessor(weights)
             for mesh in variants:
                 mesh["primitives"][0]["attributes"]["WEIGHTS_0"] = index
+        self.split_skin(joints["upperarm_r"][1])
 
 
 if __name__ == "__main__":

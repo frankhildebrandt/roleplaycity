@@ -167,9 +167,26 @@ def check_sleeve(base, name, garment, build, fitness):
         assert len(outside) and area < 0.0003, ("Sleeve fold", name, side, build, fitness, area)
 
 
+def check_skin(base):
+    """Keep the original skin intact and partition its triangles without copying vertices or targets."""
+    skin = base.meshes["skin"]
+    source, = skin["primitives"]
+    faces = base.read(source["indices"]).reshape(-1, 3)
+    points = base.read(source["attributes"]["POSITION"]).reshape(-1, 3)
+    head = points[faces, 1] > -base.bind[base.joints.index("upperarm_r"), 13]
+    assert np.all(head == head[:, :1]) and 0 < head.sum() < head.size
+    for name, selected in (("skinHead", head[:, 0]), ("skinHands", ~head[:, 0])):
+        mesh = base.meshes[name]
+        part, = mesh["primitives"]
+        assert mesh["extras"] == skin["extras"]
+        assert part == dict(source, indices=part["indices"])
+        assert np.array_equal(base.read(part["indices"]), faces[selected].ravel())
+
+
 def check(body):
     base, layers = Library(body), Library("layers-" + body)
     assert base.joints == layers.joints and np.array_equal(base.bind, layers.bind)
+    check_skin(base)
     pelvis = -base.bind[base.joints.index("pelvis"), 12:15]
     for name in ("frame", "reader", "round"):
         assert {"nose-incr", "depth-incr"} <= set(base.meshes[name]["extras"]["targetNames"]), name
