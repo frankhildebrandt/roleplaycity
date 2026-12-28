@@ -7,6 +7,7 @@ if arg[2] == "moewenhof" then return require("tests.moewenhof_graphics") end
 if arg[2] == "gaengeviertel" then return require("tests.gaengeviertel_graphics") end
 if arg[2] == "lotsenreihe" then return require("tests.lotsenreihe_graphics") end
 if arg[2] == "eigenheim" then return require("tests.eigenheim_graphics") end
+if arg[2] == "figure" then return require("tests.figure_graphics") end
 if arg[2] == "torso" then return require("tests.torso_graphics") end
 if arg[2] == "combinations" then return require("tests.combinations_graphics") end
 if arg[2] == "fabrics" then return require("tests.fabric_graphics") end

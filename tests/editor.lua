@@ -445,7 +445,16 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(editor.draft.bustL == 5 and editor.draft.liftR == 3)
     step({x = details.rows[1].cx, y = details.rows[1].cy, right = true})
     assert(editor.draft.bustL == 3 and editor.draft.height == 9)
-    click(details.sections[1])
+    local shape = Layout.new(2, 3)
+    click(shape.sections[3])
+    assert(editor.section == 3 and editor.preview.zoom == 0)
+    for i, key in ipairs({"fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize"}) do
+        click(shape.rows[i], 0.99)
+        assert(editor.draft[key] == 9 and editor.draft.height == 9)
+        press(string.byte("R"))
+        assert(editor.draft[key] == 5)
+    end
+    click(shape.sections[1])
     click(layout.tabs[3])
     local face = Layout.new(3)
     assert(editor.page == 3 and face.rows[5].y + face.rows[5].h <= face.footer)

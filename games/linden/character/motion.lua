@@ -1,3 +1,4 @@
+local Figure = require("games.linden.character.figure")
 local Gait = require("games.linden.character.gait")
 local Gesture = require("games.linden.character.gesture")
 local Grip = require("games.linden.character.grip")
@@ -23,13 +24,14 @@ local function ease(t)
     return t * t * (3 - 2 * t)
 end
 
-function Motion.new(pose, body, height, collar, sole)
+function Motion.new(pose, body, height, collar, sole, look)
     local scale = Stature.scale(body, height)
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = Gait.new(pose, sole), face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
-        standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
+        track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body), now = {}, frame = {},
+        clearance = look and Figure.clearance(look) or 0,
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
     }, Motion)
 end
@@ -60,6 +62,7 @@ local function describe(self, time, player, seated)
     local idle, pant = self.idle, beat * 1.76 * self.idle.rate
     frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
+    frame.clearance = self.clearance
     frame.air, frame.sink = self.leap.air, self.leap.sink
     frame.lead = self.torso.lead * frame.body * free * (1 - self.hold.ear) * (1 - 0.65 * self.act.load)
     frame.brace = min(1, math.abs(frame.lead) * 3.2) * min(1, self.torso.approach / 5.8)
@@ -92,7 +95,7 @@ function Motion:apply(player, time, actors, world)
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
     local busy = state.carry or (state.remaining or 0) > 0
-    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt)
+    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
     self.hold:update(not state.climb and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)

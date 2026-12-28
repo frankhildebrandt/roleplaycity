@@ -68,6 +68,16 @@ end
 assert(me.state.look == original)
 assert(#original == (Look.decode(original).hair <= 11 and 29 or 30))
 assert(Look.fields[109] == "beardCut" and Look.fields[130] == "vestPrint")
+assert(Look.fields[131] == "fullness" and Look.fields[136] == "armSize")
+local previous = Look.neutral()
+previous.hair, previous.vestPrint = Look.limits.hair, 2
+local before = Look.encode(previous)
+assert(#before == 92 and Look.encode(Look.decode(before)) == before)
+for _, key in ipairs(require("games.linden.character.figure").fields) do
+    assert(Look.decode(before)[key] == 5)
+    previous[key] = 9
+end
+assert(#Look.encode(previous) == 98 and Look.encode(previous):sub(1, #before) == before)
 assert(not Look.valid("_" .. original:sub(2)))
 assert(Look.upgrade("4010700VVVVVVOOOOOF2") == Look.encode(Look.neutral()))
 assert(Look.upgrade("76DJm65qVVXVjOOceHF2") == Templates.codes[5])

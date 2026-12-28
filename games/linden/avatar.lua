@@ -29,7 +29,7 @@ function Avatar:animate(player, time, actors, world)
             self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
                            part.variant or 0, part.transparent, part.near or false)
         end
-        self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole)
+        self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
         self.motion.flex = Hair.flex(look)
         self.motion.idle:fit(waist(look))
         self.interactions = Interactions.new(self.pose, look)

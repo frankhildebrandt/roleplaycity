@@ -1,5 +1,6 @@
 #include "rig.hpp"
 
+#include "figure_shape.hpp"
 #include "glb.hpp"
 #include "shirt_fit.hpp"
 #include "torso_detail.hpp"
@@ -31,7 +32,7 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit) {
+                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
         !part.indices || !part.indices->count || targets.size() > part.targets_count ||
@@ -94,6 +95,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         light = detail.light();
     }
     fitTorso(positions, normals, shape);
+    if (shape.body == 1 || shape.body == 2) fitField(positions, normals, FigureField(shape.body, figure));
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
     std::vector<Color> colors;
     colors.reserve(mask.size() / 3);

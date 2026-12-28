@@ -87,7 +87,7 @@ function Editor:focus(section)
     if self.page == 4 then return self.preview:angle(1) end
     if self.page == 2 then
         self.preview:frame("proportions", self.draft)
-        if section == 1 then self.preview.zoom = 0 end
+        if section ~= 2 then self.preview.zoom = 0 end
         return
     end
     self.preview.zoom = 1
@@ -156,8 +156,10 @@ function Editor:randomize()
         self:replace(Identity.generate(math.random))
         return
     end
-    if self.page == 2 and self.section == 2 then
-        for _, row in ipairs(Catalog.rows(2, 2)) do self.draft[row[1]] = math.random(2, 4) end
+    if self.page == 2 and self.section > 1 then
+        for _, row in ipairs(Catalog.rows(2, self.section)) do
+            self.draft[row[1]] = math.random(2, Look.limits[row[1]] - 1)
+        end
         return
     end
     if self.page == 5 then

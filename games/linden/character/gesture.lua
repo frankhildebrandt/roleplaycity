@@ -72,9 +72,10 @@ local function swing(self, arm, now, frame)
     local follow = 0.5 - 0.5 * arm.sign * cos(phase - 2 * pi * now.pumped)
     local function base(i, k) return first[i][k] + (second[i][k] - first[i][k]) * seated end
     local brace = frame.brace
+    local room = (frame.clearance or 0) * (1 - 0.07 * seated)
     local shown, h, air = arm.shown, self.keys.arm.hinge, frame.air * body
     Rotation.euler(shown[1], base(1, 1) + now.back * body + now.swing * wave * (1 - 0.55 * brace) + 0.014 * breath + 0.12 * air,
-                   -base(1, 2) + now.cross * follow * body, -base(1, 3) + now.flare * body + 0.58 * air + 0.26 * brace)
+                   -base(1, 2) + now.cross * follow * body, -base(1, 3) + room + now.flare * body + 0.58 * air + 0.26 * brace)
     Rotation.euler(shown[2], base(2, 1), -base(2, 2), -base(2, 3))
     local flexion = (now.elbow + now.pump * follow) * body + air * (0.55 - 0.90 * max(0, min(1, now.elbow)))
     flexion = flexion + (1.14 - flexion) * brace

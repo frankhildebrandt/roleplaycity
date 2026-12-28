@@ -38,4 +38,17 @@ add("Juno", {body = 2, profile = 3, skin = 5, eyes = 1, hair = 2, color = 8, sha
 add("Oskar", {hair = 7, color = 2, skin = 3, age = 2, eyes = 5, glasses = 3, beard = 6, brows = 4,
     shape = 4, jaw = 3, spacing = 3, corners = 3, chin = 4, height = 6, build = 4, outfit = 3})
 
+add("Lenja", {body = 2, hair = 37, color = 3, eyes = 4, profile = 2, skin = 3, brows = 2,
+    cheeks = 6, jaw = 4, height = 4, build = 6, hipWidth = 8, thighSize = 7, glutes = 8,
+    fullness = 7, belly = 4, outfit = 1, pants = 4, dye = 2})
+add("Ole", {hair = 25, color = 5, browHeight = 3, eyes = 6, beard = 4, brows = 2, age = 3,
+    jaw = 6, cheeks = 7, height = 7, build = 8, fitness = 3, fullness = 9, belly = 9,
+    armSize = 8, thighSize = 6, outfit = 4, dye = 5, pants = 5})
+add("Malou", {body = 2, hair = 43, color = 1, skin = 5, eyes = 1, profile = 3, brows = 5,
+    cheeks = 7, shape = 4, build = 8, fitness = 2, fullness = 9, belly = 7, hipWidth = 7,
+    thighSize = 8, armSize = 7, glutes = 6, outfit = 3, pants = 7, dye = 4})
+add("Cem", {hair = 48, color = 2, eyes = 3, skin = 4, beard = 2, profile = 2, brows = 4,
+    jaw = 6, height = 6, build = 6, fitness = 7, armSize = 9, thighSize = 7,
+    hipWidth = 4, belly = 3, outfit = 2, dye = 3, pants = 6})
+
 return Templates

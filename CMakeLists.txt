@@ -59,6 +59,11 @@ target_compile_features(torso-shape-test PRIVATE cxx_std_20)
 target_include_directories(torso-shape-test PRIVATE native)
 add_test(NAME torso-shape COMMAND torso-shape-test)
 
+add_executable(figure-shape-test tests/figure_shape.cpp)
+target_compile_features(figure-shape-test PRIVATE cxx_std_20)
+target_include_directories(figure-shape-test PRIVATE native)
+add_test(NAME figure-shape COMMAND figure-shape-test)
+
 add_executable(shirt-fit-test tests/shirt_fit.cpp)
 target_compile_features(shirt-fit-test PRIVATE cxx_std_20)
 target_include_directories(shirt-fit-test PRIVATE native)

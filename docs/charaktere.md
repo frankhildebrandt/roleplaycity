@@ -4,7 +4,7 @@
 
 ## Ein eigenes Gesicht
 
-Die [Vorlagen](../games/linden/editor/templates.lua) liefern 12 Startpunkte. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
+Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
 
 Im Reiter **Gesicht** wechselt **Q/E** zwischen sechs Bereichen. Der Würfel erzeugt eine neue Auswahl für die 30 Merkmale dieses Reiters. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
 
@@ -22,6 +22,8 @@ In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/edit
 ![Vier Gesichter je Ausgangsfigur](gesichter.png)
 
 ## Körper und Passform
+
+Unter **Körper → Silhouette** gibt es je neun Stufen für Körperfülle, Bauch, Hüftbreite, Gesäß, Oberschenkel und Oberarme. Für eine sehr füllige Figur wähle zuerst eine kräftige Statur, erhöhe dann die Körperfülle und passe die einzelnen Proportionen an. **R** stellt den angewählten Regler auf die Mitte zurück. **Q** und **E** wechseln den Bereich. Bei breiteren Figuren halten die Arme mehr Abstand zum Rumpf und die Füße setzen weiter auseinander auf. Die Spielfigur braucht an Türen und auf Treppen weiterhin denselben Platz.
 
 Unter **Körper → Proportionen** ändern **Brustkorbumfang** und **Brustvolumen** die Breite des Rumpfs und die Wölbung vorn unabhängig voneinander. **Dekolleté** hebt die Kontur in fünf Stufen an. In **Brustdetails** kannst du Höhe und Volumen für die linke und rechte Seite deiner Figur einzeln anpassen. Drehe sie mit der Maus ins Profil, um die Wölbung zu beurteilen. Die Mitte der vier Feinregler lässt beide Seiten gleich.
 
@@ -48,9 +50,9 @@ Zur Schnittführung dienten öffentlich gezeigte Nähmuster für [Rundhals](http
 4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Klicke auf den Namen einer Zeile oder drücke die Leertaste, um etwas abzulegen oder erneut anzuziehen. Ein Klick auf den Wert öffnet die Galerie. Die Pfeile wechseln Varianten. Hände, Ohren und alle zehn Finger sind unabhängig.
 5. **Übernehmen** schließt die Galerie. Erst die Bestätigung des Entwurfs sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/character/ownership.lua) anhand seiner eigenen Daten. Andere sehen nur bestätigte Änderungen.
 
-Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Ein neutraler Rest am Ende entfällt. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
+Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Die sechs Silhouettenwerte stehen auf den Positionen 131 bis 136. Ein neutraler Rest am Ende entfällt. Die längste Auswahl belegt 98 Byte. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
 
-Im [Zustandsbild](../games/linden/state.lua) stehen drei Zeichen für die übrigen Zustände vor der Auswahl. Ein optionaler Zusatz überträgt unter anderem Haltung, Tätigkeit und Dienstgrad. Client und Server benötigen Protokollversion 11 und denselben Modellkatalog. Die [Garderobe](../games/linden/character/ownership.lua) behält die bisherigen Positionen für bereits freigeschaltete Stücke. Dahinter ist für jedes neue Merkmal Platz für 64 Einträge, also für 64 Schnitte, 64 Farben und 64 Muster je Kleidungsart. Auch hier entfällt der neutrale Rest.
+Im [Zustandsbild](../games/linden/state.lua) stehen drei Zeichen für die übrigen Zustände vor der Auswahl. Ein optionaler Zusatz überträgt unter anderem Haltung, Tätigkeit und Dienstgrad. Client und Server benötigen Protokollversion 13 und denselben Modellkatalog. Die [Garderobe](../games/linden/character/ownership.lua) behält die bisherigen Positionen für bereits freigeschaltete Stücke. Dahinter ist für jedes neue Merkmal Platz für 64 Einträge, also für 64 Schnitte, 64 Farben und 64 Muster je Kleidungsart. Auch hier entfällt der neutrale Rest.
 
 Der [Zustand](../engine/protocol.lua) einer Figur darf 140 Zeichen lang werden. Der [Kleidungstest](../tests/separates.lua) prüft die längste Auswahl samt Haltung und Bewegung. Ein [Spielstand](../engine/profiles.lua) darf 2048 Byte belegen.
 

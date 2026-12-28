@@ -21,13 +21,14 @@ namespace rpc {
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
 using MorphChannels = std::array<int, morphCount>;
+struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
 
 class SkinMesh {
   public:
     SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-             const MorphChannels& channels, TorsoShape shape, ShirtFit fit);
+             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure);
     SkinMesh(const SkinMesh&) = delete;
     SkinMesh& operator=(const SkinMesh&) = delete;
 #ifdef RPC_GPU

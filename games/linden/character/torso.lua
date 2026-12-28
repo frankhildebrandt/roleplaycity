@@ -1,3 +1,5 @@
+local Figure = require("games.linden.character.figure")
+
 -- Cups follow each side, so their neckline never ends. The third fold step is the natural one.
 local Torso = {
     steps = 7, neutral = 4, contours = 5, folds = 5, natural = 3, cups = 1,
@@ -11,12 +13,17 @@ Torso.fields = {
 for _, key in ipairs(Torso.sides) do Torso.fields[#Torso.fields + 1] = {key, 5, 3} end
 Torso.fields[#Torso.fields + 1] = {"cleavage", Torso.folds, Torso.natural}
 
+for _, key in ipairs(Figure.fields) do
+    Torso.fields[#Torso.fields + 1] = {key, Figure.steps, Figure.neutral}
+end
+
 -- Apply the same body-space transformation to each newly built part, before animation.
 function Torso.bind(targets, look)
     local chosen = {}
     for i, field in ipairs(Torso.fields) do
         local key, steps, neutral = unpack(field)
-        targets[key], chosen[i] = (look[key] - neutral) / (steps - neutral), look[key]
+        local value = look[key] or neutral
+        targets[key], chosen[i] = (value - neutral) / (steps - neutral), value
     end
     targets.body, targets.fitKey = look.body, table.concat(chosen)
 end

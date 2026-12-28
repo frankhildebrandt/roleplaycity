@@ -39,6 +39,11 @@ return function(client, game)
                 draw(("koerper-%d-%d"):format(body, value) .. suffix)
             end
         end
+        editor:select(2, 3)
+        local before = editor.draft
+        editor.draft = require("games.linden.character.look").decode(Templates.codes[16])
+        draw("silhouette-editor" .. suffix)
+        editor.draft = before
         editor:select(5, 8)
         editor:set("top", 22)
         draw("kollektion" .. suffix)

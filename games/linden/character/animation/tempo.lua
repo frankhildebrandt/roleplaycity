@@ -79,7 +79,7 @@ local styles = {steady = fold(steady, 1)}
 for i, walk in ipairs(Walks) do styles[i] = fold(walk) end
 
 -- Follow speed and style without steps. A long gap adopts them at once.
-function Tempo.update(now, speed, style, dt)
+function Tempo.update(now, speed, style, dt, clearance)
     local shape = styles[style] or styles[1]
     local k = 1
     while k < #speeds - 1 and speed > speeds[k + 1] do k = k + 1 end
@@ -89,6 +89,7 @@ function Tempo.update(now, speed, style, dt)
         local name = names[i]
         local row = shape[name]
         local goal = row[k] + (row[k + 1] - row[k]) * t
+        if name == "track" then goal = goal + (clearance or 0) end
         now[name] = follow == 1 and goal or now[name] + (goal - now[name]) * follow
     end
     return now

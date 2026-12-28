@@ -71,6 +71,7 @@ local details = {
     "jacketColor", "jacketPrint", "shirtPrint", "trousersPrint", "lowerPrint", "socksPrint", "glovesPrint",
     "shirtMotif", "topMotif", "shorts", "shortsColor", "shortsPrint",
     "vest", "vestColor", "vestPrint",
+    "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize",
 }
 local neutral = {}
 local function detail(key, limit, default)

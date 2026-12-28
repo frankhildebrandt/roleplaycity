@@ -99,6 +99,14 @@ local tabs = {
         slider("liftL", "Höhe links", "Tiefer", "Höher"),
         slider("liftR", "Höhe rechts", "Tiefer", "Höher"),
         slider("cleavage", "Falte im Ausschnitt", "Dezent", "Ausgeprägt"),
+    }, {
+        title = "Silhouette",
+        slider("fullness", "Körperfülle", "Schlank", "Sehr füllig"),
+        slider("belly", "Bauch", "Flach", "Rund"),
+        slider("hipWidth", "Hüftbreite", "Schmal", "Breit"),
+        slider("glutes", "Gesäß", "Flach", "Rund"),
+        slider("thighSize", "Oberschenkel", "Schmal", "Kräftig"),
+        slider("armSize", "Oberarme", "Schmal", "Kräftig"),
     }},
     face,
     {{

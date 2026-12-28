@@ -1,4 +1,5 @@
 #include "rig.hpp"
+#include "figure_shape.hpp"
 #include "glb.hpp"
 #include "gpu/mesh_image.hpp"
 #include "modules.hpp"
@@ -48,9 +49,12 @@ class Rig {
                                         weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
                                         weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f),
                                         weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f)};
+            const rpc::FigureShape figure{
+                weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
+                weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f)};
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress")};
             return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
-                                                   channels, shape, fit);
+                                                   channels, shape, fit, figure);
         }
         throw std::runtime_error("Missing mesh " + name);
     }
