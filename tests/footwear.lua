@@ -25,6 +25,7 @@ local function palette(body)
     for cut = 2, #Footwear.names do
         Dressing.set(look, "shoeCut", cut)
         assert(look.shoes == 4 and look.stockings == 6)
+        assert(Dressing.value(look, "shoePair") == cut + 3 and Dressing.pairs[cut + 3] == Footwear.names[cut])
         for color = 1, Look.limits.shoeColor do
             for accent = 1, Look.limits.shoeAccent do
                 look.shoeColor, look.shoeAccent = color, accent
@@ -52,7 +53,7 @@ local function closet(body)
     assert(look.shoeCut == 1 and look.shoes == 4)
     sheet:change(1)
     assert(look.shoeCut == 1 and look.shoes == 1)
-    for _, cut in ipairs({7, 17, 29}) do
+    for _, cut in ipairs({7, 17, 47, 29}) do
         Dressing.set(look, "shoeCut", cut)
         editor.profile.owned = Ownership.add(editor.profile.owned, look)
     end
@@ -62,7 +63,7 @@ local function closet(body)
     assert(look.shoeCut == 1 and look.shoes == 4)
     sheet:change()
     assert(look.shoeCut == 17)
-    for _, cut in ipairs({29, 1, 1, 7}) do
+    for _, cut in ipairs({29, 47, 1, 1, 7}) do
         sheet:change(1)
         assert(look.shoeCut == cut)
     end
@@ -93,9 +94,19 @@ local function closet(body)
     assert(look.shoeCut == 1 and look.shoes == 2)
 end
 
-assert(#Footwear.names == 31)
+-- These were encoded before the second shoe library existed.
+for cut, code in pairs({
+    [1] = "C002070VVVVVVOOOOOJ01m0000000330222220000000005000000000000000000026",
+    [31] = "C002070VVVVVVOOOOOJ03m0000000330222220000000005000000000000000000U26",
+}) do
+    local old = Look.decode(code)
+    assert(old.shoeCut == cut and old.shoes == (cut == 1 and 2 or 4) and Look.encode(old) == code)
+    local owned = Ownership.initial(code)
+    assert(Ownership.has(owned, "shoeCut", cut) and not Ownership.has(owned, "shoeCut", 32))
+end
+assert(#Footwear.names == 47 and #Dressing.pairs == 50)
 for body = 1, 2 do
     palette(body)
     closet(body)
 end
-print("PASS footwear | 15360 model and colour combinations, inventory and duty")
+print("PASS footwear | 23552 model and colour combinations, inventory, duty and old profiles")

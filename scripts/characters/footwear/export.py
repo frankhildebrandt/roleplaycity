@@ -31,7 +31,7 @@ def pair(fit, shoe, cut):
     mesh = SimpleNamespace(triangles=triangles, normals=normals(points, faces),
                            uv=np.tile(metric, (2, 1)), secondary=np.tile(detail, (2, 1)))
     targets = calf_shapes(fit, points)
-    tuck = tucked(fit, points, shoe.open)
+    tuck = tucked(fit, points, shoe.open and not shoe.shaft)
     if np.any(abs(tuck) > 1e-7):
         targets["tucked"] = tuck
     library = fit.model.library

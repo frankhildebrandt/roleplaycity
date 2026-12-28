@@ -28,6 +28,11 @@ local function measure(body, height, style, speed)
     end
 end
 
+-- Send both sole profiles first so the test can compare them with the exported contact points.
+for body = 1, 2 do
+    local profile = sole(body, cut)
+    io.write(profile.heel, " ", profile.tip, " ", profile.spring, "\n")
+end
 for body = 1, 2 do
     for _, height in ipairs({1, 5, 9}) do
         for style = 1, 6 do

@@ -1,20 +1,20 @@
 # Schuhe
 
 Mit **K** öffnest du in einem der vier Läden die Anprobe. Unter **Beine → Schuhe → Schuhmodell**
-stehen für beide erwachsenen Grundkörper 34 Möglichkeiten zur Wahl. Den Anfang machen
-„Ohne Schuhe“, „Klassisch“, „Weiß“ und „Braun“. Es folgen die 30 Modelle aus der Tabelle.
+stehen für beide erwachsenen Grundkörper 50 Möglichkeiten zur Wahl. Den Anfang machen
+„Ohne Schuhe“, „Klassisch“, „Weiß“ und „Braun“. Es folgen die 46 Modelle aus der Tabelle.
 Mit **I** öffnest du dein Inventar. Dort kannst du die Schuhe ausziehen oder zwischen
 deinen eigenen Paaren wechseln. Mit den Pfeiltasten **↑/↓** springst du zwischen Schuhmodell,
 Socken und Farben. Die Vorschau folgt der Zeile. Der Knopf unter der Figur wechselt
 zwischen **Nahansicht** und **Ganzkörper**.
 
-Bei den neuen Paaren wählst du **Hauptfarbe** und **Akzentfarbe** unabhängig aus jeweils
+Bei diesen 46 Paaren wählst du **Hauptfarbe** und **Akzentfarbe** unabhängig aus jeweils
 16 [Stofffarben](../games/linden/character/fabrics.lua). Je nach Modell färbt der Akzent
 etwa die Schnürung, einen Riemen oder die Flügelkappe. Socken liegen über den
 [Strümpfen oder Strumpfhosen](struempfe.md). Für nackte Füße wählst du „Ohne Schuhe“
 und ziehst Socken und Strümpfe aus. Die Nahansicht zeigt den ganzen Stiefelschaft und
-blendet lange Hosen, Kleider und Kostüme aus. Die Sockenansicht blendet die Schuhe aus. Wechsle zur Ganzkörperansicht, um die Kombination zu prüfen.
-Deine Auswahl bleibt dabei erhalten.
+blendet lange Hosen, Kleider und Kostüme aus. Die Sockenansicht blendet die Schuhe aus.
+Wechsle zur Ganzkörperansicht, um die Kombination zu prüfen. Deine Auswahl bleibt dabei erhalten.
 
 | Gruppe | Modelle in der Reihenfolge der Anprobe |
 | --- | --- |
@@ -24,6 +24,16 @@ Deine Auswahl bleibt dabei erhalten.
 | Weitere Stiefel | Reitstiefel, Schnürstiefel, Stiefelette, Polarstiefel |
 | Sommer | Sandalen, Flipflops, Pantoletten, Römersandalen, Ballerinas, Espadrilles |
 | Absatz und Plateau | Slingbacks, Pumps, Stilettos, Keilsandalen, Plateausandalen |
+| Alltag und Zuhause | Spangenschuhe, Doppelschnaller, Holzclogs, Hüttenschuhe |
+| Sport und Streetwear | Boulderschuhe, Kletttrainer, Plateausneaker, Schnür-High-Tops |
+| Stiefel mit Schließen | Schnallenboots, Gamaschenstiefel |
+| Abend und Bühne | Herzabsätze, Schleifenpumps, Tanzsandaletten, Fächerpumps, Schnürplateaus, Blütenmules |
+
+Die Herzabsätze erkennst du von der Seite am offenen, goldgerahmten Herz unter der
+Ferse. Vorne sitzt ein kleiner passender Schmuckstein. Bei den Schleifenpumps färbt
+der Akzent die gefaltete Schleife, bei den Blütenmules die acht Blütenblätter.
+Die Fächerpumps tragen außen einen gefalteten Fächer und einen geriffelten Absatz.
+Bei den Schnürplateaus läuft die Schnürung über den offenen Spann bis zum Knöchel.
 
 ![Sport- und Halbschuhe, Friesenstiefel bis Westernstiefel](schuhe-halb.png)
 
@@ -38,20 +48,24 @@ Ferse an, während der Ballen vorne aufliegt. Beim Abrollen bewegen sich der Sch
 der sichtbare Fuß mit den Gelenken von Wade, Fuß und Ballen. Beim Aufsetzen und
 Abdrücken berücksichtigt die [Beinanimation](../games/linden/character/animation/foot.lua)
 für jedes Paar die Position des Absatzes, die Länge der Spitze und die Wölbung
-der Laufsohle. Das gilt auch für den Bodenschatten an der Ferse.
+der Laufsohle. Das gilt auch für den Bodenschatten an der Ferse. Körpergröße und
+Gehstil bleiben bei jedem Schuhwechsel gleich.
 
 [Footwear.fit](../games/linden/character/footwear.lua) ergänzt das Paar und gibt den
-sichtbaren Haut- oder Sockenabschnitt an die Garderobe zurück. Geschlossene Halbschuhe
-nutzen `shoeAnkles`, Stiefel `shoeShins`. Die übrigen Modelle haben eigene Fußformen
-`shoeFeet21` bis `shoeFeet31`. Die Haut behält ihre UV-Koordinaten für Tätowierungen und
-durchscheinende Strümpfe. Jede Form hat außerdem eine Variante mit der Endung `Sock`.
+sichtbaren Haut- oder Sockenabschnitt an die Garderobe zurück. Die Modelle 2 bis 11
+nutzen `shoeAnkles`, die Modelle 12 bis 20 `shoeShins`. Ab Modell 21 heißt das Fußteil
+`shoeFeet` mit der jeweiligen Nummer. Bei den 19 offenen oder tief ausgeschnittenen
+Paaren folgt der ganze Fuß dem Schuh. Geschlossene Modelle mit gleichem Beinanschluss
+teilen sich die Geometriedaten. Die Haut behält ihre UV-Koordinaten für Tätowierungen
+und durchscheinende Strümpfe. Jede Form hat eine Variante mit der Endung `Sock`.
 Unter langen Hosen verkürzt und verjüngt das Formziel `tucked` den Schaft am Saum.
+Es zieht auch den Fächer und die hohe Schnürung unter eng anliegende Hosenbeine.
 
 Das gemeinsame Feld `shoePair` im [Editor](../games/linden/editor/dressing.lua) ordnet
 die Auswahl den vorhandenen Inventarplätzen zu. Bei `shoeCut = 1` bestimmt `shoes`
-das klassische Paar oder die bloßen Füße. Die neuen Modelle haben die internen Nummern
-2 bis 31. Ihre Farben stehen in `shoeColor` und `shoeAccent`. Im Dienst hat die Uniform
-Vorrang.
+das klassische Paar oder die bloßen Füße. Die Modelle mit `shoeCut` 2 bis 47 stehen
+in der Auswahl jeweils drei Plätze weiter hinten. Die bisherigen Nummern bleiben
+erhalten. Die Farben stehen in `shoeColor` und `shoeAccent`. Im Dienst hat die Uniform Vorrang.
 
 ## Herstellung und Prüfung
 
@@ -62,34 +76,53 @@ Oberfläche 18 liest die Flächenklasse aus `TEXCOORD_1.x`. Die Werte 0 bis 9 st
 der Reihe nach für Obermaterial, Akzent, Laufsohle, Naht, Metall, Futter, helle Einlage,
 Naturgummi, dunklen Besatz und Gold.
 
-Zum Erzeugen der beiden Bibliotheken werden die [lokalen Quelldaten der Figuren](../assets/characters/README.md)
-benötigt. Der Schalter `--output` wählt ein anderes Zielverzeichnis. Die Prüfungen
-verwenden die fertigen Dateien `assets/characters/footwear-male.glb` und
-`assets/characters/footwear-female.glb`.
+Zum Erzeugen der Bibliotheken werden die [lokalen Quelldaten der Figuren](../assets/characters/README.md)
+benötigt. Ohne Schalter erzeugt der Generator die Modelle 2 bis 31, mit `--extra` nur
+die Modelle 32 bis 47. Für beide Grundkörper liegen die Dateien getrennt in
+`assets/characters` als `footwear-<Körper>.glb` und `footwear-extra-<Körper>.glb`.
+Das Spiel lädt die jeweils benötigte Bibliothek beim ersten Anziehen.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py
+build/characters/venv/bin/python -B scripts/characters/footwear/build.py --extra
 build/characters/venv/bin/python -B tests/footwear_fit.py
 build/characters/venv/bin/python -B tests/footwear_steps.py ./build-gpu/roleplaycity
 LUA_PATH='./?.lua;./?/init.lua' luajit tests/footwear.lua
 ./build-gl/roleplaycity check3d footwear
 ```
 
+Mit `--output` lässt sich ein zweiter Export bytegenau mit den ausgelieferten Dateien vergleichen.
+
+```sh
+build/characters/venv/bin/python -B scripts/characters/footwear/build.py --extra --output build/schuhe
+for body in male female; do
+    cmp "build/schuhe/footwear-extra-$body.glb" "assets/characters/footwear-extra-$body.glb"
+done
+```
+
 Der [Schritttest](../tests/footwear_steps.py) liest die Gelenkbewegungen aus
-dem Spiel und wendet sie auf die ausgelieferten Schuhe an. Er prüft beide Füße
-aller 30 Paare auf ebenem Grund, für beide Grundkörper in drei Größen, mit sechs
-Gehstilen und vier Geschwindigkeiten. Über 96 Bilder je Kombination ergeben sich
-829 440 Fußstellungen. Beim Abrollen darf kein Sohlenpunkt mehr als 1,5 mm einsinken.
+dem Spiel und wendet sie auf die ausgelieferten Schuhe an. Er vergleicht Absatz,
+Spitze und Wölbung mit den [Sohlenprofilen](../games/linden/character/animation/soles.lua)
+und prüft beide Füße aller 46 Paare auf ebenem Grund. Für beide Grundkörper in
+drei Größen, mit sechs Gehstilen, vier Geschwindigkeiten und 96 Bildern je Kombination
+ergeben sich 1 271 808 Fußstellungen. Beim Abrollen darf kein Sohlenpunkt mehr als 1,5 mm einsinken.
 In der Standphase darf der tiefste Punkt höchstens 5,5 mm über dem Boden liegen.
 
 Der [Geometrietest](../tests/footwear_fit.py) prüft pro Grundkörper 63 Körperformen,
-13 Beinanschlüsse, 44 Fersenkontakte sowie die Dreiecksrichtung beim Beugen von
-Knöchel und Ballen. Der [Lua-Test](../tests/footwear.lua) prüft 15.360 Kombinationen
-aus Grundkörper, Modell und Farben sowie Inventar, Dienstkleidung und alte Profile.
+29 Beinanschlüsse, 76 Fersenkontakte sowie die Dreiecksrichtung beim Beugen von
+Knöchel und Ballen. [Querschnitte](../tests/footwear_clearance.py) prüfen bei allen
+63 Körperformen, ob der Sockenbund im Stiefel und der eingezogene Schaft unter der
+Laufleggings bleiben. Die beiden zusätzlichen Bibliotheken dürfen zusammen höchstens
+16 MiB belegen. Der [Lua-Test](../tests/footwear.lua) prüft 23.552 Kombinationen aus
+Grundkörper, Modell und Farben sowie Inventar, Dienstkleidung und alte Profile.
 
-Der [Grafiktest](../tests/footwear_graphics.lua) schreibt pro Grundkörper zwei
-beschriftete Übersichten nach `build/schuhregal-1-2.png`, `build/schuhregal-1-17.png`,
-`build/schuhregal-2-2.png` und `build/schuhregal-2-17.png`. Die Bilder
+Der [Grafiktest](../tests/footwear_graphics.lua) schreibt pro Grundkörper drei
+beschriftete Übersichten nach `build/schuhregal-<Körper>-<Startnummer>.png`.
+Für den Körper steht 1 oder 2, für die Startnummer 2, 17 oder 32.
+`absaetze-<Körper>.png` zeigt die letzten sechs Paare aus der Nähe.
+`schuhschritte-<Körper>.png` zeigt die 16 zusätzlichen Paare mit Strümpfen in Bewegung.
+`schuhsaum-<Körper>.png` vergleicht Laufleggings, Baggy-Jeans und Schlaghose mit
+gemusterten Socken über fünf unterschiedlich hohen Schuhen. Die Bilder
 `build/schritte-1.png` und `build/schritte-2.png` zeigen die Schuhe in Bewegung.
 Die Aufnahmen `build/abrollen-1.png` und `build/abrollen-2.png` vergleichen
 Römersandalen, Espadrilles, Slingbacks, Stilettos und Plateausandalen mit

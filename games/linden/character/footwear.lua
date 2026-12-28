@@ -15,6 +15,9 @@ Footwear.names = {
     "Reitstiefel", "Schnürstiefel", "Stiefelette", "Polarstiefel",
     "Sandalen", "Flipflops", "Pantoletten", "Römersandalen", "Ballerinas", "Espadrilles",
     "Slingbacks", "Pumps", "Stilettos", "Keilsandalen", "Plateausandalen",
+    "Spangenschuhe", "Doppelschnaller", "Holzclogs", "Hüttenschuhe",
+    "Boulderschuhe", "Kletttrainer", "Plateausneaker", "Schnür-High-Tops", "Schnallenboots", "Gamaschenstiefel",
+    "Herzabsätze", "Schleifenpumps", "Tanzsandaletten", "Fächerpumps", "Schnürplateaus", "Blütenmules",
 }
 
 -- Keep the skin and its tattoo atlas available for sheer stockings on open shoes.
@@ -22,8 +25,9 @@ function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local body, cut = bodies[look.body], look.shoeCut
     if cut == 1 or not Footwear.names[cut] then return end
     local shape = look.build .. look.fitness .. (covered and 1 or 0)
-    rigs[body] = rigs[body] or Rig.new("assets/characters/footwear-" .. body .. ".glb")
-    local rig, previous = rigs[body], targets.tucked
+    local pack = cut >= 32 and "extra-" .. body or body
+    rigs[pack] = rigs[pack] or Rig.new("assets/characters/footwear-" .. pack .. ".glb")
+    local rig, previous = rigs[pack], targets.tucked
     targets.tucked = covered and 1 or 0
     local pair = add("shoe" .. cut, Fabrics.texture, 18, Fabrics.palette[look.shoeColor], shape, rig)
     parts.sole = sole(look.body, cut)

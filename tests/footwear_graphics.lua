@@ -12,47 +12,84 @@ assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
-local palette = {12, 14, 8, 3, 2, 6, 5, 9, 3, 6, 7, 5, 15, 3, 6, 3, 16, 9, 2, 6, 8, 14, 5, 11, 1, 2, 9, 8, 13, 3}
+local palette = {
+    12, 14, 8, 3, 2, 6, 5, 9, 3, 6, 7, 5, 15, 3, 6, 3, 16, 9, 2, 6, 8, 14, 5, 11, 1, 2, 9, 8, 13, 3,
+    9, 6, 14, 10, 7, 12, 13, 8, 3, 1, 9, 3, 14, 11, 3, 8,
+}
+local accents = {[32] = 3, [33] = 5, [34] = 6, [36] = 12, [37] = 8, [38] = 11, [40] = 6,
+                 [42] = 10, [43] = 8, [45] = 10, [46] = 9, [47] = 2}
 
 local function outfit(body, cut)
     local look = Look.neutral()
     look.body, look.bottom, look.socks, look.shoes = body, 2, 4, 4
-    look.shoeCut, look.shoeColor, look.shoeAccent = cut, palette[cut - 1], cut % 3 == 0 and 7 or 2
+    look.shoeCut, look.shoeColor = cut, palette[cut - 1]
+    look.shoeAccent = accents[cut] or (cut % 3 == 0 and 7 or 2)
     return look
 end
 
 -- Exercise real exported meshes, ankle seams, stocking layers and the shape cache.
 local function check(look, bare)
     local _, parts = Wardrobe.fit(Look.decode(Look.encode(look)))
-    local pair, stockings = nil, 0
+    local pair, stockings, printed = nil, 0, false
     for _, part in ipairs(parts) do
         if part.kind == 18 then
             assert(not pair and not part.transparent and part.variant == look.shoeCut)
             assert(part.color == Fabrics.palette[look.shoeColor] and part.accent == Fabrics.palette[look.shoeAccent])
             pair = part.mesh
-        elseif part.kind == 16 then stockings = stockings + 1 end
+        elseif part.kind == 16 then stockings = stockings + 1
+        elseif part.kind == 15 and part.variant == 8192 + look.socksPrint then printed = true end
     end
     assert(pair and pair ~= bare and parts.sole)
     if look.stockings ~= 1 then assert(stockings == (look.bottom == 2 and 2 or 1)) end
+    if look.socksPrint > 1 then assert(printed) end
     return pair
 end
 
-local function catalog(body, start)
+local function catalog(body, start, columns, rows)
     local function pose(p, index)
         local cut = start + index
         local look = outfit(body, cut)
-        local tall = cut >= 12 and cut <= 20
         local scale = Stature.scale(body, look.height)
         p.yaw, p.id, p.state.look = body == 1 and 0.81 or -1.16, 1, Look.encode(look)
-        local height = (tall and 0.63 or 0.51) * scale
-        p.center = -math.sin(p.yaw) * 0.088 * scale / (height * 3)
-        return 3 * height / 0.462 + 0.09, height * 0.285, 0
+        local height = cut >= 32 and 0.39 or 0.51
+        if cut == 40 then height = 0.51 end
+        if cut >= 12 and cut <= 20 or cut == 41 then height = 0.63 end
+        height = height * scale
+        p.center = -math.sin(p.yaw) * 0.088 * scale / (height * rows)
+        return rows * height / 0.462 + 0.09, height * 0.285, 0
     end
     local function label(i, x, y, w, h)
         Panel.label(font, Footwear.names[start + i], x, y + h/2 - 22, 18, 0xfff9ee, w - 24, "center")
     end
     local name = ("schuhregal-%d-%d"):format(body, start + 1)
-    Studio.sheet(renderer, name, 5, 3, pose, label)
+    Studio.sheet(renderer, name, columns, rows, pose, label)
+end
+
+-- Look across the open heels, then follow a step and inspect the same shafts inside three hems.
+local function extra(body)
+    catalog(body, 31, 4, 4)
+    Studio.sheet(renderer, "absaetze-" .. body, 3, 2, function(p, i)
+        local look = outfit(body, 41 + i)
+        p.yaw, p.id, p.state.look = body == 1 and 0.48 or -1.32, 1, Look.encode(look)
+        p.center = -math.sin(p.yaw) * 0.088 / 0.85
+        return body == 1 and 2.45 or 1.99, 0.14, 0
+    end)
+    Studio.sheet(renderer, "schuhschritte-" .. body, 4, 4, function(p, i)
+        local look = outfit(body, 31 + i)
+        look.stockings, look.stockingsColor, look.stockingsWeave, look.stockingsCuff = 15, 3, 2, 11
+        p.speed, p.lead, p.yaw = 1.55, body == 1 and 70 or 80, 1.21
+        p.id, p.state.look = 1, Look.encode(look)
+        return body == 1 and 6.5 or 5.95, 0.235, 1.5
+    end)
+    local cuts, trousers = {39, 40, 41, 45, 46}, {5, 12, 22}
+    Studio.sheet(renderer, "schuhsaum-" .. body, 5, 3, function(p, i)
+        local look = outfit(body, cuts[(i - 1) % 5 + 1])
+        look.bottom, look.bottomColor = trousers[math.ceil(i / 5)], 12
+        look.shoeColor, look.shoeAccent, look.socks, look.socksPrint = 8, 7, 2, 12
+        p.yaw, p.id, p.state.look = body == 1 and -1.17 or 0.93, 1, Look.encode(look)
+        p.center = -math.sin(p.yaw) * 0.088 / 1.58
+        return 3.42, 0.135, 0
+    end)
 end
 
 for body = 1, 2 do
@@ -67,9 +104,12 @@ for body = 1, 2 do
         check(look, original)
         look.stockings, look.socks = 1, 2
         check(look, original)
+        look.socksPrint = 12
+        check(look, original)
     end
-    catalog(body, 1)
-    catalog(body, 16)
+    catalog(body, 1, 5, 3)
+    catalog(body, 16, 5, 3)
+    extra(body)
     local cuts = {2, 12, 17, 22, 29}
     Studio.sheet(renderer, "schritte-" .. body, 5, 3, function(p, i)
         local look = outfit(body, cuts[(i-1)%5+1])
@@ -92,4 +132,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS footwear | 30 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")
+print("PASS footwear | 46 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")

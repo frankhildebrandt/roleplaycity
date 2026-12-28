@@ -1,0 +1,50 @@
+"""Check sock and trouser clearance at the ankle of the new pairs."""
+
+import numpy as np
+
+from stockings_fit import shape
+from underwear_assets import SHAPES
+from underwear_waist import outside, section
+from wardrobe_assets import Library
+
+
+def covered(outer, inner, heights, case):
+    """Adding a hidden layer must not enlarge the silhouette on any radial sample."""
+    assert len(heights) and inner[:, :, 1].min() < heights[0] < inner[:, :, 1].max(), case
+    for height in heights:
+        inside = section(inner, height)
+        if not len(inside):
+            continue
+        cloth = section(outer, height)
+        excess = outside(np.vstack((cloth, inside))) - outside(cloth)
+        assert excess.max() < 1e-6, (case, height, excess.max())
+
+
+def clearance(lib, body):
+    """Test the thick sock cuff inside boots and tall trim inside fitted leggings."""
+    origin = -lib.bind[lib.joints.index("foot_r"), 12:15].copy()
+    origin[1] = 0
+    origin[2] += 0.009
+    leggings = Library("bottoms-" + body).garment("bottom5")
+    shoes = {i: lib.garment(f"shoe{i}") for i in range(39, 47)}
+    socks = {i: lib.garment(f"shoeFeet{i}Sock") for i in shoes}
+    cuff = np.arange(0.152, 0.211, 0.005) * (1 if body == "male" else 0.903)
+    hem = np.arange(leggings[0][:, 1].min() + 0.004, 0.19, 0.004)
+
+    for build, fitness in SHAPES:
+        def shin(item, tucked=False):
+            points = shape(item, build, fitness)
+            if tucked:
+                points += item[2]["tucked"]
+            faces = item[1]
+            y = points[faces, 1]
+            use = (points[faces[:, 0], 0] > 0) & (y.max(axis=1) > 0.125) & (y.min(axis=1) < 0.215)
+            return points[faces[use]] - origin
+
+        leg = shin(leggings)
+        for cut, shoe in shoes.items():
+            case = body, cut, build, fitness
+            tucked = np.vstack((shin(shoe, True), shin(socks[cut], True)))
+            covered(leg, tucked, hem, ("hem", case))
+            if cut <= 41:
+                covered(shin(shoe), shin(socks[cut]), cuff, ("sock", case))

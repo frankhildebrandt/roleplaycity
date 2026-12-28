@@ -7,12 +7,12 @@ import sys
 
 import numpy as np
 
-from footwear_fit import CUTS
+from footwear_fit import PACKS
 from wardrobe_assets import Library
 
 
-def sole(library, cut, side):
-    """Fold joint weights into homogeneous vertex positions once per shoe."""
+def sole(library, cut, side, profile):
+    """Compare the support points and fold joint weights into homogeneous vertex positions."""
     primitive, = library.meshes[f"shoe{cut}"]["primitives"]
     attrs = primitive["attributes"]
     xyz = library.read(attrs["POSITION"]).reshape(-1, 3)
@@ -21,9 +21,15 @@ def sole(library, cut, side):
     indices = library.read(attrs["JOINTS_0"]).reshape(-1, 4)[select]
     weights = library.read(attrs["WEIGHTS_0"]).reshape(-1, 4)[select]
     joints = [library.joints.index(j + side) for j in ("calf_", "foot_", "ball_")]
+    ankle, ball = -library.bind[joints[1:], 14]
+    points = xyz[select]
+    heel = points[points[:, 1] == 0, 2].max() - ankle
+    tread = points[points[:, 1] <= profile[2] + 1e-5]
+    tip = tread[tread[:, 2].argmin()]
+    assert np.allclose([heel, ball - tip[2], tip[1]], profile, atol=1e-5), (cut, side, profile)
     influence = np.stack([(weights * (indices == j)).sum(axis=1) for j in joints], axis=1)
     assert np.allclose(influence.sum(axis=1), 1)
-    points = np.column_stack((xyz[select], np.ones(select.sum())))
+    points = np.column_stack((points, np.ones(len(points))))
     vertices = (points[:, None, :] * influence[:, :, None]).reshape(-1, 12)
     return np.unique(vertices, axis=0)
 
@@ -32,20 +38,29 @@ def poses(game, cut):
     """Stream one model at a time to keep the matrix working set small."""
     data = subprocess.check_output([game, "test", "footwear", "steps", str(cut)])
     assert data.endswith(b"PASS footwear\n")
-    rows = np.loadtxt(BytesIO(data), comments="PASS")
+    stream = BytesIO(data)
+    profiles = np.loadtxt(stream, max_rows=2)
+    rows = np.loadtxt(stream, comments="PASS")
     assert rows.shape == (2 * 3 * 6 * 4 * 96 * 2, 19)
-    return rows
+    return profiles, rows
+
+
+def models():
+    """Keep only one pair of libraries in use as we walk the catalogue."""
+    for pack, cuts in PACKS.items():
+        rigs = [Library(f"{pack}-{body}") for body in ("male", "female")]
+        for cut in cuts:
+            yield cut, rigs
 
 
 def check(game):
-    rigs = [Library("footwear-" + name) for name in ("male", "female")]
     low, high, count = 0, 0, 0
-    for cut in CUTS:
-        rows = poses(game, cut)
+    for cut, rigs in models():
+        profiles, rows = poses(game, cut)
         count += len(rows)
         for body, rig in enumerate(rigs, 1):
             for i, side in enumerate("lr", 1):
-                vertices = sole(rig, cut, side)
+                vertices = sole(rig, cut, side, profiles[body - 1])
                 frames = rows[(rows[:, 0] == body) & (rows[:, 5] == i)]
                 for batch in np.array_split(frames, 12):
                     heights = (batch[:, 7:] @ vertices.T).min(axis=1)

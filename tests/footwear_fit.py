@@ -1,17 +1,16 @@
 """Verify the shipped pairs, pressure points and rig seams without modelling data or a window."""
 
-from itertools import product
-
 import numpy as np
 
+from footwear_clearance import clearance
 from stockings_fit import seam, shape
 from tattoo_layers import Part, at_origin, joined
+from underwear_assets import SHAPES
 from wardrobe_assets import ASSETS, Library
 
 
-CUTS = range(2, 32)
-OPEN = range(21, 32)
-SKIN = ["shoeAnkles", "shoeShins", *(f"shoeFeet{i}" for i in OPEN)]
+PACKS = {"footwear": range(2, 32), "footwear-extra": range(32, 48)}
+OPEN = {*range(21, 33), 34, *range(42, 48)}
 
 
 def cross(points, faces):
@@ -34,7 +33,7 @@ def shapes(name, points, faces, offsets):
         if not moving.any():
             continue
         affected = moving[faces].any(axis=1)
-        for build, fitness in product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)):
+        for build, fitness in SHAPES:
             xyz = shape((base, faces, offsets), build, fitness)
             changed = cross(xyz, faces[affected])
             assert (np.sum(rest[affected] * changed, axis=1) > 0).all(), (name, build, fitness, tucked)
@@ -99,26 +98,29 @@ def heel_contact(shoe, skin, pivot, sign):
     return point[1]
 
 
-def check(body, directory=ASSETS):
-    lib = Library(directory.resolve() / f"footwear-{body}")
-    base, layers = Library(body), Library("layers-" + body)
+def check_pack(lib, cuts, base, layers):
+    """Keep the original shared ankles and check every individually fitted replacement."""
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
-    assert set(lib.meshes) == {f"shoe{i}" for i in CUTS} | {name + end for name in SKIN for end in ("", "Sock")}
-    legs = Part(layers, "legs")
-    for name in SKIN:
+    skin_names = [f"shoeFeet{i}" for i in cuts if i >= 21]
+    if 2 in cuts:
+        skin_names.extend(("shoeAnkles", "shoeShins"))
+    assert set(lib.meshes) == {f"shoe{i}" for i in cuts} | {name + end for name in skin_names for end in ("", "Sock")}
+    legs, feet = Part(layers, "legs"), Part(layers, "feet")
+    exposed = {f"shoeFeet{i}" for i in OPEN}
+    for name in skin_names:
         seam(layers, "legs", lib, name)
         assert joined(legs, Part(lib, name)) == 42
         skin = read(lib, name)[0]
         sock = read(lib, name + "Sock")[0]
         assert not skin["_DETAIL"].any() and not skin["TEXCOORD_1"].any()
         assert (sock["TEXCOORD_0"][:, 1] > 0).any()
-        if name.startswith("shoeFeet"):
-            assert np.array_equal(skin["TEXCOORD_0"], Part(layers, "feet").uv)
+        if name in exposed:
+            assert np.array_equal(skin["TEXCOORD_0"], feet.uv)
 
     pivot = -lib.bind[lib.joints.index("foot_r"), 12:15]
     ball = -lib.bind[lib.joints.index("ball_r"), 12:15]
     profiles = set()
-    for cut in CUTS:
+    for cut in cuts:
         name = f"shoe{cut}"
         data, faces, offsets = read(lib, name)
         points = data["POSITION"]
@@ -141,12 +143,27 @@ def check(body, directory=ASSETS):
                 assert 0 < front < 0.045
                 if cut == 22:
                     assert abs(rear - front) < 0.003
-                if cut in (27, 28, 29, 30, 31):
-                    assert rear > front + (0.070 if cut == 29 else 0.026), (name, rear, front)
-    assert len(profiles) == len(CUTS)
-    print(f"PASS {body} | 30 pairs, 63 shapes, tucked shafts, ankle and toe flexion, 13 seams and 44 heel contacts")
+                if cut in (27, 28, 29, 30, 31, 34) or cut >= 42:
+                    assert rear > front + (0.070 if cut in (29, 42, 43) else 0.026), (name, rear, front)
+    return profiles, len(skin_names)
+
+
+def check(body, directory=ASSETS):
+    base, layers = Library(body), Library("layers-" + body)
+    profiles, seams = set(), 0
+    for pack, cuts in PACKS.items():
+        lib = Library(directory.resolve() / f"{pack}-{body}")
+        pairs, count = check_pack(lib, cuts, base, layers)
+        if pack == "footwear-extra":
+            clearance(lib, body)
+        profiles.update(pairs)
+        seams += count
+    assert len(profiles) == sum(map(len, PACKS.values()))
+    print(f"PASS {body} | {len(profiles)} pairs, {len(SHAPES)} shapes, cuff and hem clearance, ankle and toe flexion, "
+          f"{seams} seams and {4 * len(OPEN)} heel contacts")
 
 
 if __name__ == "__main__":
+    assert sum((ASSETS / f"footwear-extra-{body}.glb").stat().st_size for body in ("male", "female")) <= 16 * 2**20
     for rig in ("male", "female"):
         check(rig)
