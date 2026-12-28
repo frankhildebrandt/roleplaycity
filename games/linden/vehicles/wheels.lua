@@ -45,16 +45,19 @@ function Wheels.fixed(g, far, spec, tint)
 end
 
 -- The inside wheel follows a tighter circle than the outside wheel.
-function Wheels.draw(renderer, mesh, car, pitch, roll)
-    local tangent = math.tan(car.steer)
+function Wheels.draw(renderer, mesh, car, pitch, roll, custom)
+    local spec, tangent = car.spec or Chassis, math.tan(car.steer)
     for side = -1, 1, 2 do
-        local u = side*Chassis.track
+        local u = side*spec.track
         for axle = -1, 1, 2 do
-            local v = axle*Chassis.axle
-            local steer = axle < 0 and math.atan(tangent / (1 - u*tangent/(2*Chassis.axle))) or 0
-            local x, y, z = Chassis.mount(car, pitch, roll, u, Chassis.radius, v)
-            local tilt = roll*cos(steer) - pitch*sin(steer)
-            renderer:draw(mesh, x, y, z, car.yaw + side*pi/2 - steer, -side*tilt, side*car.wheel)
+            local steer = axle < 0 and math.atan(tangent / (1 - u*tangent/(2*spec.axle))) or 0
+            local x, y, z = Chassis.hub(car, pitch, roll, u, axle*spec.axle)
+            if custom then
+                renderer:draw(mesh, x, y, z, Chassis.swing(car.yaw - steer, pitch, roll, car.wheel))
+            else
+                local tilt = roll*cos(steer) - pitch*sin(steer)
+                renderer:draw(mesh, x, y, z, car.yaw + side*pi/2 - steer, -side*tilt, side*car.wheel)
+            end
         end
     end
 end

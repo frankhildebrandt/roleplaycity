@@ -12,6 +12,7 @@ local Custom = require("games.linden.vehicles.custom")
 local models = require("games.linden.vehicles.catalog")
 local palette = require("games.linden.palette").palette
 local build = Parts.mesh
+local near2 = 25^2
 
 local function markings(g, spec)
     local u, v = spec.halfWidth+0.075, spec.halfLength+0.268
@@ -35,7 +36,7 @@ local function bays(fleet, renderer, eye, cache)
     end
 end
 
-local function shell(g, car, level, fit, paint, accent, trim)
+local function shell(g, car, level, fit, paint, accent, trim, separate)
     local spec = car.spec
     if spec == Chassis then
         body(g, car.model, level, paint, accent, true)
@@ -44,8 +45,8 @@ local function shell(g, car, level, fit, paint, accent, trim)
     end
     if g.smooth and level < 2 then g:smooth(spec.smooth or 32) end
     if spec.cycle then return end
-    if level ~= 0 then Wheels.fixed(g, level == 2, spec, trim)
-    elseif spec ~= Chassis then Interior.dials(g, spec) end
+    if level ~= 0 and not separate then Wheels.fixed(g, level == 2, spec, trim) end
+    if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
     Custom.finish(g, spec, level, fit.wrap+1, fit.service+1, trim or 0xe7dcb7)
 end
 
@@ -69,35 +70,40 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
     local fit, spec = car.fit, car.spec
     local parts = meshes(cache, car, fit)
     local paint, accent, trim = palette[fit.paint], palette[fit.accent], palette[fit.trim]
-    local lod = parts[level]
+    local separate = level == 1 and not spec.cycle and car.suspension and distance2 <= near2
+    local key = separate and "sprung" or level
+    local lod = parts[key]
     if not lod then
-        lod = {hull = build(shell, car, level, fit, paint, accent, trim)}
-        parts[level] = lod
+        lod = {hull = build(shell, car, level, fit, paint, accent, trim, separate)}
+        parts[key] = lod
     end
     local pitch, roll = slope(fleet, car)
-    renderer:draw(lod.hull, car.x, car.y, car.z, car.yaw, pitch, roll)
+    local height = Chassis.bodyY(car)
+    renderer:draw(lod.hull, car.x, height, car.z, car.yaw, pitch, roll)
+    if fleet.drawDamage then fleet.drawDamage(renderer, car, pitch, roll, level, shadow) end
     if spec.roof then spec.roof(renderer, lod, car, pitch, roll, level, car.roof, paint, accent) end
     if car.driver and not shadow then
         local lamps = car.speed < 0 and "reverse" or "headlights"
         parts[lamps] = parts[lamps] or build(Lights.build, car.speed < 0, spec)
-        renderer:draw(parts[lamps], car.x, car.y, car.z, car.yaw, pitch, roll)
+        renderer:draw(parts[lamps], car.x, height, car.z, car.yaw, pitch, roll)
         if fit.service == 1 and spec.roofY and level < 2 then
             local phase = math.floor(clock.now()*4) % 2 + 1
             parts.beams = parts.beams or {}
             local beams = parts.beams
             beams[phase] = beams[phase] or build(Custom.beacons, spec, phase)
-            renderer:draw(beams[phase], car.x, car.y, car.z, car.yaw, pitch, roll)
+            renderer:draw(beams[phase], car.x, height, car.z, car.yaw, pitch, roll)
         end
     end
     if spec.cycle then
         return Parts.cycle(renderer, lod, car, pitch, roll, level, paint or spec.paint, accent or spec.accent,
                            car.driver and not shadow)
     end
+    if separate then return Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf) end
     if level ~= 0 then return end
     if distance2 < 14^2 then
         cache.plates = cache.plates or {}
         cache.plates[car.id] = cache.plates[car.id] or build(plates, car.id, spec)
-        renderer:draw(cache.plates[car.id], car.x, car.y, car.z, car.yaw, pitch, roll)
+        renderer:draw(cache.plates[car.id], car.x, height, car.z, car.yaw, pitch, roll)
     end
     if distance2 < 5^2 then
         cache.needle = cache.needle or build(Interior.needle)
@@ -109,7 +115,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
         cache.wheel = cache.wheel or build(Wheels.build)
         Wheels.draw(renderer, cache.wheel, car, pitch, roll)
     else
-        Parts.wheels(renderer, parts, car, pitch, roll, fit, trim or 0xc3cecf)
+        Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
     end
     cache.steering = cache.steering or build(Interior.steering)
     local x, y, z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY+0.955, spec.seatZ-0.45)
@@ -136,14 +142,14 @@ return function(fleet, renderer, camera, shadow, lod)
     if not fleet.studio and not shadow and not camera.reflected then bays(fleet, renderer, eye, fleet.meshes) end
     for _, car in ipairs(fleet.list) do
         local dx, dz = car.x - eye.x, car.z - eye.z
-        local d2 = dx*dx + dz*dz + (car.y - eye.y)^2
+        local d2 = dx*dx + dz*dz + (Chassis.bodyY(car) - eye.y)^2
         if (shadow or camera.reflected) and d2 < 12^2 then
             Lights.contacts(renderer, car, slope(fleet, car))
         end
         if fleet.studio then
             draw(fleet, renderer, fleet.meshes, car, 0, shadow, 0)
         elseif shadow then
-            if d2 < 52^2 then draw(fleet, renderer, fleet.meshes, car, 1, true) end
+            if d2 < 52^2 then draw(fleet, renderer, fleet.meshes, car, 1, true, d2) end
         elseif d2 < 84^2 and (camera.overview or dx*sx + dz*sz > -car.spec.extent - 0.8) then
             local scaled = d2 / (lod or 1)^2
             local level = detail(fleet.meshes, car, camera, scaled)

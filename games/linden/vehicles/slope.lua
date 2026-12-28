@@ -1,7 +1,9 @@
 local Chassis = require("games.linden.vehicles.chassis")
 
--- Share the same road plane between the driver, wheels, shadow, reflection and colour pass.
+-- Read the simulated pose for every pass. Parked cars and previews share a cached road plane.
 return function(fleet, car)
+    local ride = car.suspension
+    if ride then return ride.pitch, ride.roll end
     if not fleet.slopes then fleet.slopes = {} end
     local plane = fleet.slopes[car.id]
     if not plane then

@@ -22,6 +22,11 @@ function Chassis.lock(speed)
     return 0.62 / (1 + (speed/6)^2)
 end
 
+-- Road height remains authoritative for movement, collisions and snapshots.
+function Chassis.bodyY(car)
+    return car.suspension and car.suspension.y or car.y
+end
+
 -- Match the renderer's roll, pitch and yaw order on sloping roads.
 function Chassis.mount(car, pitch, roll, x, y, z)
     local c, s = math.cos(roll), math.sin(roll)
@@ -29,7 +34,19 @@ function Chassis.mount(car, pitch, roll, x, y, z)
     c, s = math.cos(pitch), math.sin(pitch)
     y, z = y*c - z*s, y*s + z*c
     x, z = Chassis.point(car, x, z)
-    return x, car.y + y, z
+    return x, Chassis.bodyY(car) + y, z
+end
+
+-- Each side stores the front strut before the rear. A cycle has just one pair.
+function Chassis.wheel(car, x, z)
+    local s = car.suspension
+    return s and s.wheels[(x > 0 and 3 or 1) + (z > 0 and 1 or 0)]
+end
+
+function Chassis.hub(car, pitch, roll, x, z)
+    local wheel = Chassis.wheel(car, x, z)
+    local height = (car.spec or Chassis).radius + (wheel and wheel.travel or 0)
+    return Chassis.mount(car, pitch, roll, x, height, z)
 end
 
 -- Compose the local X hinge after the car's roll. The renderer takes Y-X-Z Euler angles.

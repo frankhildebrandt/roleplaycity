@@ -9,7 +9,7 @@ local coats = {
     {0x168083, 0xf3e7c7}, {0xcc5032, 0xeee2be}, {0xeaa53d, 0x284651}, {0x415b9a, 0xd8ded2},
 }
 
--- Cut real wheel wells through the side panels, with a recessed lining behind each lip.
+-- Close the recessed wheel wells so daylight stays out when a tyre drops.
 local function arch(g, side, z, paint, count)
     local last, lip, inside, top
     for i = 0, count do
@@ -24,6 +24,7 @@ local function arch(g, side, z, paint, count)
             quad(g, last, top, high, edge, paint)
             quad(g, lip, last, edge, rim, rubber)
             quad(g, inside, lip, rim, back, 0x151d21)
+            g:triangle(back[1],y,z, inside[1],inside[2],inside[3], back[1],back[2],back[3], 0x151d21)
         end
         last, lip, inside, top = edge, rim, back, high
     end

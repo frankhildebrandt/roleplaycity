@@ -31,8 +31,12 @@ function Lights.contacts(renderer, car, pitch, roll)
     for side = -1, spec.cycle and -1 or 1, 2 do
         for axle = -1, 1, 2 do
             local u, v = side*spec.track, axle*spec.axle
-            local x, y, z = Chassis.mount(car, pitch, roll, u-0.085, 0, v)
-            renderer:contact(x, y, z, Chassis.mount(car, pitch, roll, u+0.085, 0, v))
+            local wheel = Chassis.wheel(car, u, v)
+            if not wheel or wheel.contact then
+                local h = wheel and wheel.travel or 0
+                local x, y, z = Chassis.mount(car, pitch, roll, u-0.085, h, v)
+                renderer:contact(x, y, z, Chassis.mount(car, pitch, roll, u+0.085, h, v))
+            end
         end
     end
 end
@@ -40,10 +44,11 @@ end
 -- Moist air shows the light of each lamp until the road or a wall ends it.
 local function cones(renderer, car, range, power)
     local dx, dz = -math.sin(car.yaw), -math.cos(car.yaw)
-    local spec = car.spec or Chassis
+    local spec, ride = car.spec or Chassis, car.suspension
+    local pitch, roll = ride and ride.pitch or 0, ride and ride.roll or 0
     for side = -1, spec.cycle and -1 or 1, 2 do
-        local x, z = Chassis.point(car, side * spec.lightX, spec.lightZ)
-        renderer:beam(x, car.y + spec.lightY, z, dx, -0.035, dz, range, 0.965, 0xffedcd, 0.8 * power, 0)
+        local x, y, z = Chassis.mount(car, pitch, roll, side*spec.lightX, spec.lightY, spec.lightZ)
+        renderer:beam(x, y, z, dx, math.sin(pitch)-0.035, dz, range, 0.965, 0xffedcd, 0.8 * power, 0)
     end
 end
 
@@ -55,7 +60,7 @@ function Lights.road(renderer, world, car)
     if spec.cycle then power = power * 0.6 end
     local range = 6.2 + math.max(0, -spec.lightZ - 2) + math.max(car.speed, 0)*0.18
     local x, z = Chassis.point(car, 0, -range)
-    local from = {x = car.x, y = car.y+spec.lightY+0.06, z = car.z}
+    local from = {x = car.x, y = Chassis.bodyY(car)+spec.lightY+0.06, z = car.z}
     local to = {x = x, y = world:height(x, z)+1.12, z = z}
     local t = world:trace(from, to, 0.28)
     local y = from.y + t*(to.y-from.y)

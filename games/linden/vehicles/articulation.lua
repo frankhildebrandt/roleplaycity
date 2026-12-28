@@ -1,5 +1,6 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Custom = require("games.linden.vehicles.custom")
+local Wheels = require("games.linden.vehicles.wheels")
 local Parts = {}
 
 local function mesh(make, ...)
@@ -15,15 +16,9 @@ local function mount(renderer, car, shape, pitch, roll, u, v, w, steer, spin)
     renderer:draw(shape, x, y, z, Chassis.swing(car.yaw - steer, pitch, roll, spin))
 end
 
-function Parts.wheels(renderer, cache, car, pitch, roll, fit, metal)
-    local s, tangent = car.spec, math.tan(car.steer)
-    cache.rim = cache.rim or mesh(Custom.wheel, s.radius, 0, fit.rim+1, metal)
-    for side = -1, 1, 2 do
-        local u = side*s.track
-        local turn = math.atan(tangent / (1 - u*tangent/(2*s.axle)))
-        mount(renderer, car, cache.rim, pitch, roll, u, s.radius, s.axle, 0, car.wheel)
-        mount(renderer, car, cache.rim, pitch, roll, u, s.radius, -s.axle, turn, car.wheel)
-    end
+function Parts.wheels(renderer, cache, car, pitch, roll, level, metal)
+    cache.rim = cache.rim or mesh(Custom.wheel, car.spec.radius, level, car.fit.rim+1, metal)
+    Wheels.draw(renderer, cache.rim, car, pitch, roll, true)
 end
 
 function Parts.cycle(renderer, cache, car, pitch, roll, level, paint, accent, lit)
@@ -36,8 +31,10 @@ function Parts.cycle(renderer, cache, car, pitch, roll, level, paint, accent, li
     end
     cache.front = cache.front or mesh(s.wheel, level, true)
     cache.rear = cache.rear or mesh(s.wheel, level, false)
-    mount(renderer, car, cache.front, pitch, roll, 0, s.radius, -s.axle, car.steer, car.wheel)
-    mount(renderer, car, cache.rear, pitch, roll, 0, s.radius, s.axle, 0, car.wheel)
+    local x, y, z = Chassis.hub(car, pitch, roll, 0, -s.axle)
+    renderer:draw(cache.front, x, y, z, Chassis.swing(car.yaw-car.steer, pitch, roll, car.wheel))
+    x, y, z = Chassis.hub(car, pitch, roll, 0, s.axle)
+    renderer:draw(cache.rear, x, y, z, Chassis.swing(car.yaw, pitch, roll, car.wheel))
     if not s.crank or level == 2 then return end
     cache.crank = cache.crank or mesh(s.crank, level)
     cache.pedal = cache.pedal or mesh(s.pedal, level)
