@@ -1,14 +1,14 @@
-# 14 neue Fahrzeuge und eure eigene Werkstatt
+# Leben zwischen Backstein, Hafen und Höfen
 
-**Probefahrt am Osttor**
-• Öffnet mit Tab die Karte und wählt das Autohaus. Auf dem Vorplatz stehen jetzt alle 15 Modelle. Stellt euch an die Tür oder neben den Lenker und drückt E. Die Probefahrt ist kostenlos. Alle Fahrzeuge haben einen Fahrerplatz.
-• In der ersten Reihe findet ihr Kleinwagen, Limousine, Kombi, SUV, Pick-up und Minivan. Wer mehr Platz braucht, nimmt den Koffer-Lkw oder den Inselbus der Linie 7.
-• Sielbrand und Strandhafer haben ein bewegliches Verdeck. Haltet an und drückt N. Alle um euch herum sehen, wie das Dach in drei Sekunden ein- oder ausklappt.
-• Das Fahrrad, der E-Scooter, der Motorroller und das Motorrad haben eigene Fahrpositionen. Die Beine treten in die Pedale oder ruhen auf Trittbrett und Fußrasten. Mit C wechselt ihr die Perspektive.
+**Eine Runde durch Lindenstadt**
+• Am Nordwall stehen die Häuser Wand an Wand. Auf dem Weg zum Kai wechseln sich Kontore, Erker und Giebel ab. Nach Einbruch der Dunkelheit leuchten die Eingänge der Läden.
+• Entdeckt den Brunnen am Alten Markt, sucht euch einen Sitzplatz im Hofkino oder verabredet euch an der Hofwirtschaft. In den Vierteln gibt es jetzt 212 nutzbare Sitzplätze im Freien.
+• 22 neue Straßenbögen führen durch die Stadt, die Häfen und die Dörfer. Die meisten Gehwege sind jetzt schmaler. Abseits der Fahrbahn führen kurze Wege in Gärten, Werkhöfe und auf kleine Plätze.
 
-**So wird es euer Wagen**
-• Haltet mit Umschalt an und öffnet mit K die Werkstatt. Ziehen dreht das Modell, das Mausrad zoomt. In der Vorschau könnt ihr den Wagen auch mit offenem Dach ansehen.
-• Wählt aus 128 Farben für Lack und Akzent. Autos, Bus und Lkw haben zusätzlich 20 Felgendesigns, 15 Folien und eine eigene Detailfarbe. Es gibt jeweils zwei Ausbaustufen für Motor und Bremsen.
-• Unter Dienst könnt ihr Polizei, Taxi und Gewerbe kostenlos ausprobieren. Die Optik verleiht keine Dienstrechte. Zweiräder lassen sich lackieren.
-• Prüft den Gesamtpreis und wählt Bargeld oder Konto. Erst die Bestätigung bucht Spielgeld ab. Abbrechen kostet nichts.
-• Eure Figur behält ihren Ausbau je Modell, auch nach dem Abmelden. Die Fahrzeuge bleiben für alle zugänglich. Beim Fahrerwechsel wird die Ausstattung des nächsten Fahrers geladen.
+**Raus aus der Stadt**
+• Am Westhafen wartet das Hafenkaffee, am Südhafen liegen Backfischstand und Werfttor auf dem Weg zur Fähre. In den Dörfern folgen die Eingänge der Steigung der Straße.
+• Auf der Insel sind 511 Häuser in 132 zusammenhängenden Zeilen dazugekommen. 122 davon haben dekorierte Ladenfronten. Diese neuen Häuser sind Kulisse. Die bisherigen begehbaren Geschäfte bleiben geöffnet.
+
+**Was Wetter und Alltag hinterlassen**
+• Auf dem Kopfsteinpflaster fehlen einzelne Kanten. Im Asphalt erkennt ihr geflickte Stellen. An manchen Toren rostet das Blech, an feuchten Sockeln wächst Grünbelag und am Wasser setzt sich Salz in den Fugen ab.
+• 216 neue kleine Spuren verteilen sich vor allem auf Arbeitsplätze und belebte Ecken. Frisch gestrichene Fassaden und intakte Wege findet ihr weiterhin.
