@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.15 · Leben zwischen Backstein, Hafen und Höfen](cmd/lindenbote/history/2026.12.15.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587254559854694571) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/49d1e0a3bc8d0d58fb5f71d3a5ebdc14987e5ddd)
+
 - **[2026.12.14 · Neuer Launcher ohne OpenGL](cmd/lindenbote/history/2026.12.14.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587249400907042949) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/d9f0cacfb0d0ee035ac3760a83fffb2767030e36)
 
 ## 28. Dezember 2026
