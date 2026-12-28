@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 28. Dezember 2026
 
+- **[2026.12.6 · Flüssiger durch Lindenholm](cmd/lindenbote/history/2026.12.6.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587111242550481070) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/3f82b814aa69b9cd5513bb36bcb022e2072c5569)
+
 - **[2026.12.5 · Neue Viertel, 30 Paar Schuhe und Gehen als Standard](cmd/lindenbote/history/2026.12.5.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1586981007700140116) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/6cd768c35e65b127d4fbf1e116a5f1436a3e05e6)
 
 - **[2026.12.4 · Auf der Küstenstraße mit Metal und Vulkan](cmd/lindenbote/history/2026.12.4.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1586906642077982723) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/ee9a698e79b4197c01463c6687dc72cf90d68a06)
