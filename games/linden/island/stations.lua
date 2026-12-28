@@ -1,0 +1,65 @@
+local abs = math.abs
+local Stations = {
+    prices = {petrol = 175, diesel = 161, electric = 49},
+    list = {}, halfWidth = 2.3, halfLength = 6,
+    lanes = {"fuel", "electric", "service"},
+}
+
+-- Local X runs away from the road. Both ends of each lane are open.
+function Stations.point(site, x, z)
+    return site.x + x*site.c + z*site.s, site.z + z*site.c - x*site.s
+end
+
+local function add(id, name, x, z, horizontal)
+    local site = {
+        id = "fjord_" .. id, name = "Fjordfunke " .. name, x = x, z = z,
+        yaw = horizontal and math.pi/2 or 0, c = horizontal and 0 or 1, s = horizontal and 1 or 0,
+        bays = {},
+    }
+    for i, kind in ipairs(Stations.lanes) do
+        local offset = (i - 1) * 6
+        local u, v = Stations.point(site, offset, 0)
+        site.bays[kind] = {x = u, z = v, yaw = site.yaw, offset = offset}
+    end
+    Stations.list[#Stations.list + 1] = site
+end
+
+add("nordwall", "Nordwall", -90, -264)
+add("westbogen", "Westbogen", -346, -6, true)
+add("suedhafen", "Südhafen", 438, 3284)
+add("kamm", "Kammstraße", -1482, -5190)
+add("forst", "Tannengrund", -2882, -2512)
+add("silbersee", "Silbersee", 510, -2868, true)
+add("oststrand", "Oststrand", 2960, -2108, true)
+
+-- Return a drivable destination and the straight-line distance in metres.
+function Stations.closest(x, z)
+    local nearest, best = nil, math.huge
+    for _, site in ipairs(Stations.list) do
+        local distance = (x - site.x)^2 + (z - site.z)^2
+        if distance < best then nearest, best = site, distance end
+    end
+    return nearest, math.sqrt(best)
+end
+
+-- Project the stopped vehicle onto the painted rectangle, in either direction.
+function Stations.nearest(car)
+    if (car.speed or 0) ~= 0 then return end
+    local site, distance = Stations.closest(car.x, car.z)
+    if distance > 16 then return end
+    local dx, dz = car.x - site.x, car.z - site.z
+    local x, z = dx*site.c - dz*site.s, dz*site.c + dx*site.s
+    local w, d = Stations.halfWidth, Stations.halfLength
+    if car.spec then
+        local yaw = (car.yaw or site.yaw) - site.yaw
+        local c, s = abs(math.cos(yaw)), abs(math.sin(yaw))
+        local width, depth = car.spec.halfWidth, car.spec.halfLength
+        w, d = w - width*c - depth*s, d - depth*c - width*s
+    end
+    if abs(z) > d then return end
+    for _, kind in ipairs(Stations.lanes) do
+        if abs(x - site.bays[kind].offset) <= w then return site, kind end
+    end
+end
+
+return Stations
