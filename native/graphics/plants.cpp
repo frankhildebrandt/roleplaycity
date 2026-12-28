@@ -1,5 +1,7 @@
 #include "geometry.hpp"
 
+#include <raymath.h>
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -17,6 +19,14 @@ thread_local std::array<std::vector<Leaf>, 253> forms;
 
 Vector3 rotate(Vector3 point, float s, float c) {
     return {c * point.x + s * point.z, point.y, c * point.z - s * point.x};
+}
+
+// Round the light over the crown once per prototype. Bark, stems and rocks retain their own normals.
+Vector3 canopy(Vector3 normal, Vector3 local, unsigned char material) {
+    constexpr unsigned char leaves = 0x2c, needles = 0x2d;
+    if (material != leaves && material != needles) return normal;
+    const auto radial = Vector3Normalize({local.x, (local.y - 0.6f) * 0.62f, local.z});
+    return Vector3Normalize(normal * 0.46f + radial);
 }
 
 // Keep the Lua generator's double precision until the final vertex conversion.
@@ -102,6 +112,7 @@ void Geometry::still() {
     for (auto i = root.first; i < vertices.size(); ++i) {
         const auto local = (vertices[i] - root.base) / root.height;
         if (save) {
+            normals[i] = canopy(normals[i], local, colors[i].a);
             form.push_back({rotate(local, -root.sine, root.cosine),
                             rotate(normals[i], -root.sine, root.cosine), colors[i]});
         }

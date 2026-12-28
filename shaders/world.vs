@@ -64,10 +64,27 @@ void main() {
         normal = mat3(model) * vertexNormal;
     }
     offset = point;
-    if (surface == 0 && pass == 0 && vertexTexCoord2.y == -4.0) point.xz += wind(point);
     uv = vertexTexCoord;
+    if (surface == 0 && vertexTexCoord2.y == -4.0) {
+        if (pass == 0) point.xz += wind(point);
+        // A plant's root is only needed for wind. Pass triangle coordinates on to the foliage mask.
+        int corner = gl_VertexID % 3;
+        uv = vec2(corner == 1, corner == 2);
+    }
     secondary = vertexTexCoord2;
     tint = vertexColor;
+    // Painted quads are two independent triangles, BL-BR-TR and BL-TR-TL.
+    int pane = int(vertexColor.a * 255.0 + 0.5) - 0x19;
+    if (surface == 0 && pass == 0 && pane >= 0 && pane < 4) {
+        int corner = gl_VertexID % 3;
+        uv = vec2(corner > 0, corner == 2);
+        if (pane >= 2) uv = vec2(corner == 1, corner > 0);
+        tint.a = float(0x19 + (pane & 1)) / 255.0;
+        // Both triangles start at the same lower left. Interpolate its room number and weight together.
+        vec3 cornerCell = floor(vertexPosition + 0.37) + round(model[3].xyz + origin);
+        float key = mod(dot(cornerCell, vec3(432, 137, 581)), 1021.0);
+        secondary = corner == 0 ? vec2(key, 1.0) : vec2(0.0);
+    }
     gl_Position = clipPosition(viewProjection * vec4(point, 1.0));
     gl_ClipDistance[0] = mirrorDistance(point.y + origin.y - 0.025);
     screen = gl_Position.xyw;

@@ -283,6 +283,10 @@ void scissor(int x, int y, int w, int h) {
     ink.clip = SDL_Rect{left, top, wide, high};
 }
 
+void clipStudio(SDL_GPURenderPass* pass) {
+    if (ink.clip) SDL_SetGPUScissor(pass, &*ink.clip);
+}
+
 void unclip() {
     ink.clip.reset();
 }

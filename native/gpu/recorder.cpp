@@ -31,6 +31,7 @@ static_assert(sizeof(Paint) == 32 && sizeof(Costume) == 64);
 void Recorder::warm(const Target& color, SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover) {
     pipelines.get(Program::background, color, true, true);
     pipelines.get(Program::world, color, true, true);
+    pipelines.get(Program::canopy, color);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
     for (bool flag : {false, true}) {
@@ -62,9 +63,10 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
     if (active == pipeline) return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
-    if (shader == Program::world || shader == Program::person || shader == Program::personDepth ||
+    const bool scenery = shader == Program::world || shader == Program::canopy;
+    if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
-        samplers.bind(pass, shader != Program::world);
+        samplers.bind(pass, !scenery);
     }
 }
 
@@ -85,7 +87,8 @@ void Recorder::paint(Color tint, SDL_GPUTexture* map) {
 }
 
 void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain) {
-    bind(mode, rain, rain);
+    // Keep early depth rejection for opaque terrain, buildings and static props.
+    bind(mode == Program::world && mesh.foliage ? Program::canopy : mode, rain, rain);
     world.model = MatrixToFloatV(model);
     world.surface = rain ? 13 : 0;
     vertex(1, world);

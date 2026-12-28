@@ -26,6 +26,9 @@ vec3 position;
 #include "cosmetics.glsl"
 #include "skin.glsl"
 #include "layers.glsl"
+#include "fabrics.glsl"
+#include "footwear.glsl"
+#include "stockings.glsl"
 #include "hair.glsl"
 #include "light.glsl"
 #include "air.glsl"
@@ -52,12 +55,18 @@ float studioShadow(vec3 n, vec3 key) {
 vec3 albedo(out float opacity) {
     opacity = 1.0;
     if (surface == 14) return layerColor();
+    if (surface == 15) return fabricColor();
+    if (surface == 18) return shoeColor();
+    if (surface == 17) return texture(texture0, uv).rgb;
     if (surface == 0) return tint.rgb;
     if (surface == 11) return beardColor(opacity);
     if (surface == 10) return lockColor(opacity);
     vec4 texel = texture(texture0, uv, hair() ? -0.65 : -0.15);
     if (texel.a < 0.04 || (pass == 1 && texel.a < 0.5)) discard;
-    if (surface == 1 && pass != 1) return skinColor(texel.rgb * colDiffuse.rgb);
+    if ((surface == 1 || surface == 16) && pass != 1) {
+        vec3 skin = skinColor(texel.rgb * colDiffuse.rgb);
+        return surface == 16 ? stockingColor(skin) : skin;
+    }
     if (surface == 9) {
         opacity = texel.a;
         // The reading glasses store the lenses in their own atlas quadrant.
@@ -108,7 +117,7 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
     float edge = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
     float back = max(0.0, dot(n, rim));
     vec3 bounce = vec3(0.38, 0.435, 0.49) + 0.095 * n.y;
-    if (surface == 1) {
+    if (skinSurface()) {
         vec3 fill = vec3(0.42, 0.45, 0.51) + 0.061 * n.y;
         vec3 lit = skinLight(base, n, v, key, pores()) * vec3(0.71, 0.67, 0.63) * visibility;
         return softHighlights(base * fill + lit + (base + 0.31 * edge) * vec3(0.49, 0.67, 0.72) * back);
@@ -119,6 +128,7 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
     float specular = pow(max(dot(n, normalize(v + key)), 0.0), surface == 3 ? 160.0 : 32.0);
     vec3 edgeColor = hair() ? base * vec3(0.23, 0.31, 0.38) : vec3(0.20, 0.30, 0.33);
     vec3 color = base * light + gloss * specular * visibility + edgeColor * edge * back;
+    if (surface == 18) color += shoeGloss(n, v, key) * visibility;
     if (hair()) color += hairSheen(base, n, v, key) * visibility + hairSheen(base, n, v, rim) * 0.64;
     return hair() || surface == 11 ? softHighlights(color) : color;
 }
@@ -131,20 +141,32 @@ vec3 tone(vec3 light) {
 // The part of a light that a surface takes up. In skin it spreads past the edge of the shade, red the farthest,
 // just as in skinLight().
 vec3 received(vec3 n, vec3 l) {
-    vec3 wrap = surface == 1 ? vec3(0.56, 0.33, 0.26) : vec3(0.0);
+    vec3 wrap = skinSurface() ? vec3(0.56, 0.33, 0.26) : vec3(0.0);
     return max((dot(n, l) + wrap) / (1.0 + wrap), 0.0);
 }
 
 // Skin, hair and cloth each answer to a light in their own way.
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
-    if (surface == 1) return skinLight(base, n, v, l, pore);
+    if (skinSurface()) return skinLight(base, n, v, l, pore);
     vec3 color = base * max(dot(n, l), 0.0);
+    if (surface == 18) return color + shoeGloss(n, v, l);
     return hair() ? color + hairSheen(base, n, v, l) : color;
 }
 
 // Prop surfaces with this tag glow on their own, for example the display of a phone.
 bool unlit() {
     return surface == 0 && tint.a < 0.01;
+}
+
+// A matte, poster-coloured mannequin with a drawn contour. The canvas contains only tattoo ink.
+vec3 mannequin(vec3 canvas, vec3 n, vec3 view) {
+    vec3 fill = mix(vec3(0.47, 0.66, 0.70), vec3(0.90, 0.89, 0.79), colDiffuse.g);
+    float d = dot(n, normalize(vec3(-0.53, 0.80, 0.32) + 0.58 * view));
+    float band = 0.62 + 0.21 * smoothstep(-0.14, -0.10, d) + 0.17 * smoothstep(0.47, 0.51, d);
+    vec3 color = mix(vec3(0.13, 0.20, 0.24), fill * canvas * band, smoothstep(0.10, 0.16, dot(n, view)));
+    if (pass >= 2) return color;
+    vec3 light = ambientLight(n, surroundings(vec3(0.0)).x) + sunLight * sunlight(n);
+    return mix(color * min(tone(light), vec3(1.05)), display(airColor(-view)), hazeAt(length(offset)));
 }
 
 void main() {
@@ -158,6 +180,10 @@ void main() {
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
     vec3 v = -normalize(offset);
+    if (surface == 17) {
+        finalColor = vec4(mannequin(base, n, v), 1.0);
+        return;
+    }
     if (pass >= 2) {
         vec3 color = portrait(base, n, v);
         if (surface == 3) color = eyeLight(color, base);
@@ -166,7 +192,7 @@ void main() {
     }
     vec3 dome = ambientLight(n, surroundings(vec3(0.0)).x);
     vec3 key = sunLight * sunlight(n);
-    float pore = surface == 1 ? pores() : 0.0;
+    float pore = skinSurface() ? pores() : 0.0;
     vec3 total = dome + key * received(n, sun);
     vec3 rgb = base * dome + lit(base, n, v, sun, pore) * key;
     uvec4 nearby = lampsNearby();
@@ -180,7 +206,7 @@ void main() {
     }
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;
-    if (surface == 1 || hair() || surface == 11) rgb = softHighlights(rgb);
+    if (skinSurface() || hair() || surface == 11) rgb = softHighlights(rgb);
     if (surface == 3) rgb = eyeLight(rgb, base);
     finalColor = vec4(mix(rgb, display(airColor(-v)), hazeAt(length(offset))), opacity);
 }

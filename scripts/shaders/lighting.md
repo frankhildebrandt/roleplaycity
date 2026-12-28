@@ -12,6 +12,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
 |---|---|---|---|---|
 | world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 32 | Szene oder Spiegelbild |
+| world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 32 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
 | world.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
 | world.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
 | person.vs | person.fs | Frame, Draw 3696 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |

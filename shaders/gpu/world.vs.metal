@@ -5,6 +5,21 @@
 
 using namespace metal;
 
+// Implementation of the GLSL mod() function, which is slightly different than Metal fmod()
+template<typename Tx, typename Ty>
+inline Tx mod(Tx x, Ty y)
+{
+    return x - y * floor(x / y);
+}
+
+// Implementation of signed integer mod accurate to SPIR-V specification
+template<typename Tx, typename Ty>
+inline Tx spvSMod(Tx x, Ty y)
+{
+    Tx remainder = x - y * (x / y);
+    return select(Tx(remainder + y), remainder, remainder == 0 || (x >= 0) == (y >= 0));
+}
+
 struct Frame
 {
     float4x4 viewProjection;
@@ -185,7 +200,7 @@ void setDaylight(constant Frame& _59, thread float3& sunLight, thread float3& do
     zenithLight = zenithColor(_59);
 }
 
-vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _59 [[buffer(0)]], constant Draw& _454 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]])
+vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _59 [[buffer(0)]], constant Draw& _454 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
 {
     rpc_main_out out = {};
     float3 point;
@@ -214,39 +229,68 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _59 [[
         }
     }
     out.offset = point;
-    bool _620 = _454.surface == 0;
-    bool _626;
-    if (_620)
-    {
-        _626 = _59.pass == 0;
-    }
-    else
-    {
-        _626 = _620;
-    }
-    bool _633;
-    if (_626)
-    {
-        _633 = in.vertexTexCoord2.y == (-4.0);
-    }
-    else
-    {
-        _633 = _626;
-    }
-    if (_633)
-    {
-        float3 param_4 = point;
-        float3 _639 = point;
-        float2 _641 = _639.xz + wind(param_4, _59, in.vertexTexCoord2, in.vertexTexCoord, _454);
-        point.x = _641.x;
-        point.z = _641.y;
-    }
     out.uv = in.vertexTexCoord;
+    bool _623 = _454.surface == 0;
+    bool _630;
+    if (_623)
+    {
+        _630 = in.vertexTexCoord2.y == (-4.0);
+    }
+    else
+    {
+        _630 = _623;
+    }
+    if (_630)
+    {
+        if (_59.pass == 0)
+        {
+            float3 param_4 = point;
+            float3 _641 = point;
+            float2 _643 = _641.xz + wind(param_4, _59, in.vertexTexCoord2, in.vertexTexCoord, _454);
+            point.x = _643.x;
+            point.z = _643.y;
+        }
+        int corner = spvSMod(int(gl_VertexIndex), 3);
+        out.uv = float2(float(corner == 1), float(corner == 2));
+    }
     out.secondary = in.vertexTexCoord2;
     out.tint = in.vertexColor;
+    int pane = int((in.vertexColor.w * 255.0) + 0.5) - 25;
+    bool _678 = _454.surface == 0;
+    bool _684;
+    if (_678)
+    {
+        _684 = _59.pass == 0;
+    }
+    else
+    {
+        _684 = _678;
+    }
+    if ((_684 && (pane >= 0)) && (pane < 4))
+    {
+        int corner_1 = spvSMod(int(gl_VertexIndex), 3);
+        out.uv = float2(float(corner_1 > 0), float(corner_1 == 2));
+        if (pane >= 2)
+        {
+            out.uv = float2(float(corner_1 == 1), float(corner_1 > 0));
+        }
+        out.tint.w = float(25 + (pane & 1)) / 255.0;
+        float3 cornerCell = floor(in.vertexPosition + float3(0.37000000476837158203125)) + round(_454.model[3].xyz + float3(_59.origin));
+        float key = mod(dot(cornerCell, float3(432.0, 137.0, 581.0)), 1021.0);
+        float2 _746;
+        if (corner_1 == 0)
+        {
+            _746 = float2(key, 1.0);
+        }
+        else
+        {
+            _746 = float2(0.0);
+        }
+        out.secondary = _746;
+    }
     float4 param_5 = _59.viewProjection * float4(point, 1.0);
-    float4 _669 = clipPosition(param_5);
-    out.gl_Position = _669;
+    float4 _767 = clipPosition(param_5);
+    out.gl_Position = _767;
     float param_6 = (point.y + _59.origin[1u]) - 0.02500000037252902984619140625;
     out.gl_ClipDistance[0] = mirrorDistance(param_6, _59);
     out.screen = out.gl_Position.xyw;

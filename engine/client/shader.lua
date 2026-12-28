@@ -5,8 +5,15 @@ local function source(name)
     return text
 end
 
--- Expand shared material routines before handing the complete program to OpenGL.
+-- Expand nested shader modules before handing the complete program to OpenGL.
 return function(name)
-    local program = source(name):gsub('#include "([%w_%.]+)"', source)
-    return program
+    local active = {}
+    local function expand(path)
+        assert(not active[path], "Circular shader include in " .. path)
+        active[path] = true
+        local program = source(path):gsub('#include "([%w_%.]+)"', expand)
+        active[path] = nil
+        return program
+    end
+    return expand(name)
 end

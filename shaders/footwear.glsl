@@ -1,0 +1,32 @@
+// TEXCOORD_1.x stores the panel type, shared by every shoe on both rigs.
+vec3 shoeColor() {
+    if (pass == 1) return vec3(1.0);
+    int role = int(round(secondary.x));
+    vec3 dye = colDiffuse.rgb;
+    vec3 accent = detail.rgb;
+    vec2 weave = uv * 18.0;
+    vec2 dx = dFdx(weave), dy = dFdy(weave);
+    if (role == 2) return mix(vec3(0.083, 0.081, 0.089), dye, 0.08);
+    if (role == 3) return mix(accent, vec3(0.98, 0.96, 0.89), 0.64);
+    if (role == 4) return vec3(0.63, 0.66, 0.70);
+    if (role == 5) return mix(vec3(0.11, 0.085, 0.076), dye, 0.21);
+    if (role == 6) return vec3(0.91, 0.89, 0.84);
+    if (role == 7) return vec3(0.66, 0.42, 0.22);
+    if (role == 8) return dye * 0.64;
+    if (role == 9) return vec3(0.91, 0.68, 0.27);
+    float grain = fabricMask(fabricTiles[0], weave, dx, dy).b - 0.5;
+    float textureStrength = detail.w <= 6.0 || detail.w == 26.0 ? 1.15 : 0.42;
+    return (role == 1 ? accent : dye) * (1.0 + grain * textureStrength);
+}
+
+// Keep rubber matte, with narrower highlights on dress leather and the metal hardware.
+float shoeGloss(vec3 n, vec3 v, vec3 l) {
+    int role = int(round(secondary.x));
+    bool metal = role == 4 || role == 9;
+    bool polished = (role < 2 || role == 8) &&
+        ((detail.w >= 9.0 && detail.w <= 12.0) || detail.w == 17.0 || (detail.w >= 27.0 && detail.w <= 29.0));
+    if (!metal && !polished) return 0.0;
+    float light = clamp(dot(n, l) * 4.0, 0.0, 1.0);
+    float reflection = max(dot(n, normalize(l + v)), 0.0);
+    return light * (metal ? 0.64 : 0.22) * pow(reflection, metal ? 76.0 : 38.0);
+}

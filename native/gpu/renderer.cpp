@@ -261,11 +261,12 @@ class Renderer {
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
         scene().frame.eye = view.position;
         scene().frame.reflectionPlane = scene().targets.reflectionPlane();
-        scene().shadows.publish(scene().frame);
-        scene().sky.publish(scene().frame);
         clip = MatrixMultiply(rotation, projection);
         start(pass, clip, view.position);
+        scene().shadows.publish(scene().frame);
+        scene().sky.publish(scene().frame);
         auto* renderPass = scene().targets.begin(view.position, clip, scene().post.target(), pass != 0);
+        if (pass == 2 || pass == 3) clipStudio(renderPass);
         scene().recorder.begin(renderPass, scene().targets.format(), Program::world, scene().frame);
     }
 

@@ -90,6 +90,23 @@ void coat(int layer, bool bent, inout vec3 color, inout Finish finish) {
     color *= 1.0 + 0.24 * (noiseOn(face, 0.053).r - 0.5);
 }
 
+// The generated relief already encodes gaps between leaves. Fade small gaps before they alias.
+void canopy(int layer, float distanceToEye, vec3 view, inout vec3 color, inout Finish finish) {
+    // Project on the actual triangle, independently of the rounded crown lighting.
+    Face face = faceOf(normalize(cross(stepX, stepY)), true);
+    Grain leaves = material(layer, face, vec2(0.0));
+    vec4 group = noiseOn(face, 0.71);
+    float rim = 1.0 - abs(dot(finish.normal, view));
+    vec3 bary = vec3(uv, 1.0 - uv.x - uv.y);
+    float corner = smoothstep(0.35, 0.88, dot(bary, bary));
+    float opening = layer == LEAVES ? 0.37 + 0.19 * rim + 0.75 * corner : 0.115 + 0.064 * rim + 0.40 * corner;
+    opening += (layer == LEAVES ? 0.35 : 0.22) * (group.r - 0.5);
+    float fade = 1.0 - smoothstep(24.0, 89.0, distanceToEye);
+    if (leaves.height < opening * fade) discard;
+    apply(leaves, face, color, finish);
+    color *= 0.91 + 0.25 * group.g;
+}
+
 // Plain paint on wood, metal and trim is never quite even.
 void paint(bool bent, float near, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);

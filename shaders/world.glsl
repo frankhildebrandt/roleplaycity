@@ -1,0 +1,152 @@
+in vec3 offset;
+in vec3 normal;
+in vec4 tint;
+in vec2 uv;
+in vec2 secondary;
+in vec3 screen;
+flat in vec3 sunLight;
+flat in vec3 domeLight;
+flat in vec3 airLight;
+flat in vec3 zenithLight;
+#include "frame.glsl"
+#include "projection.glsl"
+#include "lamp_block.glsl"
+uniform sampler2D texture0;
+uniform vec4 colDiffuse;
+uniform int surface;
+out vec4 finalColor;
+vec3 position;
+
+#include "light.glsl"
+#include "shadows.glsl"
+#include "material_list.glsl"
+#include "materials.glsl"
+#include "landscape.glsl"
+#include "air.glsl"
+#include "sky.glsl"
+#include "reflections.glsl"
+#include "furnishings.glsl"
+#include "rooms.glsl"
+#include "glass.glsl"
+#include "water.glsl"
+#include "weather.glsl"
+#include "surroundings.glsl"
+#include "lamps.glsl"
+
+// The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
+int tag() {
+    return surface == 0 ? int(tint.a * 255.0 + 0.5) : -1;
+}
+
+bool tagged(int value) {
+    return tag() == value;
+}
+
+// Local ambient occlusion stays under planted feet even under roofs or in diffuse light.
+float contactShade(float dist) {
+    float strength = 0.0;
+    for (int i = 0; i < contactCount; ++i) {
+        vec3 from = position - contact[2*i].xyz;
+        if (dot(from, from) > 0.64) continue;
+        vec3 edge = contact[2*i + 1].xyz - contact[2*i].xyz;
+        float u = clamp(dot(from, edge) / max(0.0001, dot(edge, edge)), 0.0, 1.0);
+        vec3 delta = from - u * edge;
+        float d2 = dot(delta.xz, delta.xz);
+        float fade = exp2(-12.0 * abs(delta.y));
+        strength = max(strength, fade * (0.55 * exp2(-89.0 * d2) + 0.24 * exp2(-11.0 * d2)));
+    }
+    return 1.0 - strength * (1.0 - smoothstep(7.5, 11.0, dist));
+}
+
+vec3 lampLight(vec3 base, vec3 n, vec3 v, float gloss, float shine) {
+    uvec4 nearby = lampsNearby();
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 16; ++i) {
+        int id = lampAt(nearby, i);
+        if (id == 255) break;
+        vec3 l;
+        vec3 energy = lampEnergy(id, n, l);
+        sum += energy * (base * (0.16 + 0.84 * max(0.0, dot(n, l))) + shine * highlight(n, v, l, gloss) * 0.09);
+    }
+    return sum;
+}
+
+// Keep the distant glow independent of the number of visible rooms.
+vec3 roomLight() {
+    vec2 pane = floor(vec2(position.x + position.z, position.y) * vec2(0.41, 0.33));
+    float pick = grain(pane);
+    vec3 warm = mix(vec3(1.0, 0.52, 0.17), vec3(1.0, 0.78, 0.48), pick);
+    return warm * (0.30 + 0.55 * grain(pane + 7.3)) * (0.78 + 0.22 * sin(position.y * 2.1));
+}
+
+void main() {
+    position = offset + origin;
+    if (surface == 13) {
+        finalColor = rainColor();
+        return;
+    }
+    float dist = length(offset);
+    vec3 v = -offset / dist;
+    stepX = dFdx(offset);
+    stepY = dFdy(offset);
+    vec2 panePixel = fwidth(uv);
+    if (tagged(0x08)) {
+        finalColor = vec4(display(skyColor(-v)), 1.0);
+        return;
+    }
+    vec3 n = normalize(normal);
+    if (surface == 12 && !gl_FrontFacing) n = -n;
+    bool bent = dot(fwidth(normal), vec3(1.0)) > 0.00002;
+    float close = 1.0 - smoothstep(14.0, 48.0, dist);
+    vec3 base = surface == 12 ? texture(texture0, uv).rgb * colDiffuse.rgb : tint.rgb;
+    float paving = 0.0;
+    int layer = tag() - 0x20;
+    bool leaf = layer == LEAVES || layer == NEEDLES;
+    Finish finish = Finish(n, 0.35, 1.0);
+    if (tagged(0x10)) landscape(dist, base, finish, paving);
+    else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
+#ifdef RPC_CUTOUT
+    else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
+#endif
+    else if (layer >= GRASS && layer <= NEEDLES) coat(layer, bent, base, finish);
+    else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
+    n = finish.normal;
+    base = linear(max(base, 0.0));
+
+    vec2 around = surroundings(normalize(normal));
+    float open = around.x, hollow = finish.open;
+    float visible = sunlight(normalize(normal));
+    float gloss = finish.gloss, film = 0.0;
+    bool ground = tagged(0x10) || tagged(0x14);
+    if (ground && weather.w > 0.005 && n.y > 0.72) {
+        float soak = weather.w * mix(0.45, 1.0, paving) * (1.0 - around.y);
+        base = wetGround(base, n, film, soak, dist);
+        film *= paving;
+        gloss = mix(0.45, 0.86, film);
+    }
+    float incidence = max(dot(n, sun), 0.0);
+    if (leaf) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0) + 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
+    vec3 rgb = base * (ambientLight(n, open) * hollow + sunLight * visible * incidence);
+    if (film > 0.0) {
+        vec3 ray = reflect(-v, n);
+        vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
+        rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
+        rgb += sunLight * visible * film * highlight(n, v, sun, gloss) * 0.04;
+    }
+    bool furnished = tagged(0x19) || tagged(0x1a);
+    float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
+    if (amount < 1.0) rgb += lampLight(base, n, v, gloss, film);
+    if (tagged(0x15) || tagged(0x16) || furnished) {
+        bool lit = tagged(0x16) || tagged(0x1a);
+        float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y);
+        if (amount > 0.0) rgb = mix(rgb, room(n, v, panePixel, lit, night, open, visible), amount);
+        rgb = paneColor(rgb, n, v, open, visible);
+        if (lit && amount < 1.0) rgb += roomLight() * night * (1.0 - amount);
+    }
+    if (tagged(0x01)) rgb = linear(tint.rgb) * 1.9;
+    if (tagged(0x18)) rgb = mix(rgb * vec3(0.36, 0.47, 0.72), linear(tint.rgb) * 5.0, skySun.w);
+    if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
+    if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
+    if (dist < 11.0 && n.y > 0.65) rgb *= contactShade(dist);
+    finalColor = vec4(display(mix(rgb, airColor(-v), hazeAt(dist))), 1.0);
+}

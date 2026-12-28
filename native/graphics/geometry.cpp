@@ -177,7 +177,6 @@ void Geometry::upload() {
         box = {Vector3Min(box.min, point), Vector3Max(box.max, point)};
     sphere = Sphere::around(box);
     sphere.radius += sway;
-    sway = 0;
 #ifdef RPC_GPU
     Mesh gpu{};
 #endif
@@ -194,6 +193,7 @@ void Geometry::upload() {
     }
 #ifdef RPC_GPU
     buffer = rpc::gpu::MeshBuffer(gpu);
+    buffer.foliage = sway > 0;
 #else
     UploadMesh(&gpu, false);
     gpu.vertices = nullptr;
@@ -201,6 +201,7 @@ void Geometry::upload() {
     gpu.colors = nullptr;
     gpu.texcoords = gpu.texcoords2 = nullptr;
 #endif
+    sway = 0;
     std::vector<Vector3>().swap(vertices);
     std::vector<Vector3>().swap(normals);
     std::vector<Color>().swap(colors);

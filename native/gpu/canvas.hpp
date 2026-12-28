@@ -20,6 +20,8 @@ void freeAtlas(Atlas atlas);
 void paint(std::span<const Ink> triangles, Atlas atlas, bool world, bool depth);
 void scissor(int x, int y, int width, int height);
 void unclip();
+// Apply the current logical HUD clip to a studio pass on the same display target.
+void clipStudio(SDL_GPURenderPass* pass);
 void clear(Color color);
 Vector3 eye();
 void stroke(Vector3 a, Vector3 b, Color color, bool depth);

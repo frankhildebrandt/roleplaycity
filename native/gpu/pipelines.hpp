@@ -7,7 +7,7 @@
 #include <string_view>
 
 namespace rpc::gpu {
-enum class Program { background, world, depth, cover, person, personDepth, glow, rigid, rigidDepth };
+enum class Program { background, world, canopy, depth, cover, person, personDepth, glow, rigid, rigidDepth };
 
 struct Target {
     SDL_GPUTextureFormat color = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;

@@ -10,7 +10,7 @@ function Studio.portrait(p, look, rows)
     return 0.1 + rows * 1.04 * scale, Motion.eyeHeight(look.body, false, look.height) - 0.052 * scale
 end
 
-function Studio.sheet(renderer, name, columns, rows, setup)
+function Studio.sheet(renderer, name, columns, rows, setup, caption)
     local w, h = window.size()
     window.begin()
     overlay.clear(0x243b42)
@@ -28,6 +28,7 @@ function Studio.sheet(renderer, name, columns, rows, setup)
         renderer:studio(distance, target, 26, x + (p.center or 0) * h, y, true)
         avatar:draw(renderer, p, time)
         renderer:finish()
+        if caption then caption(i, x, y, w / columns, h / rows) end
         overlay.unclip()
     end
     assert(window.screenshot("build/" .. name .. ".png"))

@@ -14,6 +14,7 @@ class MeshBuffer {
     explicit MeshBuffer(const Mesh& mesh, std::span<const float> joints = {},
                         std::span<const std::vector<float>> morphs = {});
     static SDL_GPUVertexInputState input(bool person);
+    bool foliage{};
     bool valid() const { return vertices.get() != nullptr; }
     explicit operator bool() const { return valid(); }
     void draw(SDL_GPURenderPass* pass, uint32_t instances = 1) const;
