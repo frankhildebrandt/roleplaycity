@@ -448,7 +448,7 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     local shape = Layout.new(2, 3)
     click(shape.sections[3])
     assert(editor.section == 3 and editor.preview.zoom == 0)
-    for i, key in ipairs({"fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize"}) do
+    for i, key in ipairs({"fullness", "belly", "hipWidth", "glutes", "thighSize", "thighGap", "calfSize", "armSize"}) do
         click(shape.rows[i], 0.99)
         assert(editor.draft[key] == 9 and editor.draft.height == 9)
         press(string.byte("R"))

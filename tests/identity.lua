@@ -77,6 +77,10 @@ for _, key in ipairs(require("games.linden.character.figure").fields) do
     assert(Look.decode(before)[key] == 5)
     previous[key] = 9
 end
+assert(Look.fields[138] == "calfSize" and #Look.encode(previous) == 100)
+previous.calfSize = 5
+assert(Look.fields[137] == "thighGap" and #Look.encode(previous) == 99)
+previous.thighGap = 5
 assert(#Look.encode(previous) == 98 and Look.encode(previous):sub(1, #before) == before)
 assert(not Look.valid("_" .. original:sub(2)))
 assert(Look.upgrade("4010700VVVVVVOOOOOF2") == Look.encode(Look.neutral()))

@@ -20,6 +20,7 @@ local function fitting(body, column)
     Dressing.set(look, "bottom", 10)
     look.bottomColor, look.bottomPrint = 1, 8
     for _, key in ipairs(Figure.fields) do look[key] = ({5, 5, 7, 9, 7, 9})[column] end
+    look.thighGap, look.calfSize = 5, 5
     if column == 1 then look.build, look.fitness = 1, 7 end
     if column == 4 then look.belly, look.hipWidth, look.glutes, look.armSize, look.thighSize = 5, 5, 5, 5, 5 end
     if column == 5 then look.hipWidth, look.glutes, look.belly = 9, 9, 9 end
@@ -67,9 +68,35 @@ for _, view in ipairs({"vorn", "profil", "hinten", "schritt", "sitz", "jacke"}) 
     end)
 end
 
+-- Compare the same legs at rest and at the same instant of a step. Only the gap changes within a trio.
+for body = 1, 2 do
+    Studio.sheet(renderer, "silhouette-abstand-" .. body, 6, 2, function(p, i)
+        local column = (i - 1) % 6
+        local look = fitting(body, column < 3 and 2 or 6)
+        look.bottom, look.briefs, look.briefsColor, look.briefsPrint = 1, 5, 1, 2
+        look.stockings, look.stockingsColor, look.stockingsCuff = 7, 1, 3
+        look.thighGap = 1 + 4 * (column % 3)
+        look.calfSize = column < 3 and 5 or 9
+        p.state.look, p.state.walk, p.id, p.yaw = Look.encode(look), 1, 1, math.pi
+        if i > 6 then p.speed, p.lead = 1.55, 110 end
+        local scale = (body == 1 and 1 or 0.935) * Stature.scale(body, look.height)
+        return 5.94 * scale, 0.689 * scale, 3
+    end)
+end
+
+Studio.sheet(renderer, "silhouette-waden", 6, 2, function(p, i)
+    local column, body = (i - 1) % 6, i <= 6 and 2 or 1
+    local look = fitting(body, 6)
+    look.bottom, look.shorts, look.shoeCut = 1, 2, column < 3 and 1 or 17
+    look.calfSize = 1 + 4 * (column % 3)
+    p.state.look, p.state.walk, p.id, p.yaw = Look.encode(look), 1, 1, 2.98
+    local scale = (body == 1 and 1 or 0.935) * Stature.scale(body, look.height)
+    return 5.63 * scale, 0.518 * scale, 3
+end)
+
 Studio.sheet(renderer, "silhouette-vorlagen", 4, 2, function(p, i)
     p.state.look = Templates.codes[14 + (i - 1) % 4]
     p.yaw = i <= 4 and 0.26 or -1.13
     return 8.85, 0.93, 0
 end)
-print("PASS figure | 2 rigs, 6 body sliders, cache, standing, walking, sitting, jackets and presets")
+print("PASS figure | 2 rigs, 8 body sliders, cache, standing, walking, sitting, jackets and presets")

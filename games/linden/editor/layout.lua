@@ -87,7 +87,7 @@ function Layout.new(page, section, picker)
     local space = math.min(145, (footer - start - 5) / #entries)
     local rowH = math.min(tabHeight, space * 0.48)
     local labelH = math.min(compact and 20 or 31, space - rowH - (layout.dense and 3 or 4))
-    layout.fontSize = math.min(compact and 15 or 19, labelH - 2)
+    layout.fontSize = clamp(labelH - 2, 10, compact and 15 or 19)
     for i, entry in ipairs(entries) do
         local y = start + (i - 0.5) * space
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)

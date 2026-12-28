@@ -54,7 +54,8 @@ class Rig {
                                         weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f)};
             const rpc::FigureShape figure{
                 weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
-                weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f)};
+                weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
+                weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress")};
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,

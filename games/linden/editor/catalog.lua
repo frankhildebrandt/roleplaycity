@@ -106,6 +106,8 @@ local tabs = {
         slider("hipWidth", "Hüftbreite", "Schmal", "Breit"),
         slider("glutes", "Gesäß", "Flach", "Rund"),
         slider("thighSize", "Oberschenkel", "Schmal", "Kräftig"),
+        slider("thighGap", "Oberschenkelabstand", "Eng", "Weit"),
+        slider("calfSize", "Waden", "Schmal", "Kräftig"),
         slider("armSize", "Oberarme", "Schmal", "Kräftig"),
     }},
     face,

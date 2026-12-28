@@ -7,7 +7,7 @@
 
 namespace rpc {
 struct FigureShape {
-    float fullness{}, belly{}, hipWidth{}, glutes{}, thighSize{}, armSize{};
+    float fullness{}, belly{}, hipWidth{}, glutes{}, thighSize{}, armSize{}, thighGap{}, calfSize{};
 };
 
 // Displace the skin and each garment in the same space before the first pose. The two rigs have
@@ -18,7 +18,8 @@ class FigureField {
         : second(body == 2), mass(scale(shape.fullness, 0.20f)), belly(scale(shape.belly, 0.30f)),
           hips(scale(shape.hipWidth, 0.47f)), seat(scale(shape.glutes, 0.41f)),
           thigh(scale(shape.thighSize, 0.43f)), arm(scale(shape.armSize, 0.50f)),
-          neutral(mass == 0 && belly == 0 && hips == 0 && seat == 0 && thigh == 0 && arm == 0) {}
+          gap(scale(shape.thighGap, 0.30f)), calf(scale(shape.calfSize, 0.42f)),
+          neutral(mass == 0 && belly == 0 && hips == 0 && seat == 0 && thigh == 0 && arm == 0 && calf == 0) {}
 
     Offset at(const Offset& p) const {
         if (p.y < 0.23f || p.y > 1.704f) return {};
@@ -45,10 +46,22 @@ class FigureField {
         return h < peak ? fade(low, peak, h) : 1 - fade(peak, high, h);
     }
 
-    // Fill the hollow between the adductors without moving the seam, knees or hip joints.
-    static float inside(float lateral, float x, float h) {
-        if (x >= 0.13f || h <= 0.59f || h >= 0.884f) return 0;
-        return -0.55f * lateral * (1 - fade(0.024f, 0.13f, x)) * bulge(h, 0.59f, 0.761f, 0.884f);
+    // Move only the inner contour. The centre seam, knees and outer silhouette stay fixed.
+    float inside(float lateral, float x, float h) const {
+        const float top = 0.884f - 0.16f * std::min(gap, 0.0f);
+        if (x >= 0.13f || h <= 0.59f || h >= top) return 0;
+        return (gap - 0.55f) * lateral * (1 - fade(0.024f, 0.13f, x)) * bulge(h, 0.59f, 0.761f, top);
+    }
+
+    // The shin stays straighter than the back of the calf. Taper through the knee into the thigh.
+    Offset lowerLeg(float x, float h, float z) const {
+        if (calf == 0 || h <= 0.262f || h >= 0.772f || x >= 0.32f) return {};
+        const float amount = calf * bulge(h, 0.262f, 0.47f, 0.772f) * fade(0.040f, 0.115f, x) *
+                             (1 - fade(0.236f, 0.32f, x));
+        const float axis = (second ? 0.145f : 0.159f) + 0.106f * (0.53f - h);
+        const float lateral = 0.046f * fade(-0.080f, 0.088f, x - axis) - 0.017f;
+        const float rear = fade(-0.081f, 0.034f, z);
+        return {amount * lateral, 0, amount * (0.044f * rear - 0.009f)};
     }
 
     Offset trunk(float x, float h, float z) const {
@@ -71,7 +84,7 @@ class FigureField {
         const float rear = fade(-0.035f, 0.065f, z);
         const float front = volume + 0.026f * upper + (0.075f * belly + 0.025f * mass) * abdomen;
         const float back = volume * 0.70f + 0.024f * upper + seat * 0.043f * pelvis;
-        return {dx, 0, (back * rear - front * forward) * edge * reach};
+        return Offset{dx, 0, (back * rear - front * forward) * edge * reach} + lowerLeg(x, h, z);
     }
 
     // Expand across the axis of the upper arm, tapering into the shoulder and mid-forearm.
@@ -88,7 +101,7 @@ class FigureField {
     }
 
     bool second;
-    float mass, belly, hips, seat, thigh, arm;
+    float mass, belly, hips, seat, thigh, arm, gap, calf;
     bool neutral;
 };
 } // namespace rpc

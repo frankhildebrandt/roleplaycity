@@ -30,13 +30,34 @@ void profile(int body) {
     check(large.at(waist).x > 0.065f && large.at(front).z < -0.085f, "missing volume");
     check(round.at(front).z < -0.070f && round.at({0, height, 0.10f}).z == 0, "belly should only grow forward");
     const float y = body == 2 ? 0.673f : 0.76f;
+    const FigureField strong(body, {.calfSize = 1}), slim(body, {.calfSize = -1});
+    const Offset calf{0.216f, body == 2 ? 0.404f : 0.462f, 0.05f};
+    check(strong.at(calf).x > 0.02f && strong.at(calf).z > 0.03f && slim.at(calf).x < 0, "missing calf volume");
+    check(strong.at(waist) == Offset{} && strong.at({0.18f, 0.20f, 0}) == Offset{}, "calf moved the waist or ankle");
+    for (float fullness : {0.0f, 1.0f}) {
+        rpc::FigureShape shape{.fullness = fullness, .hipWidth = fullness, .thighSize = fullness};
+        const FigureField middle(body, shape);
+        const Offset inner{0.044f, y, 0};
+        float previous = -1;
+        for (int step = -4; step <= 4; ++step) {
+            shape.thighGap = 0.25f * step;
+            const FigureField current(body, shape);
+            const float dx = current.at(inner).x;
+            check(dx > previous, "gap direction");
+            previous = dx;
+            for (const auto& point : {Offset{0.155f, y, 0}, Offset{0, y, 0}, Offset{0.05f, y - 0.21f, 0},
+                                      Offset{0.05f, height, 0}}) {
+                check(middle.at(point) == current.at(point), "gap moved the outer leg, seam, knee or waist");
+            }
+        }
+    }
     check(plain.at({0.04f, y, 0}).x < -0.016f, "hollow inner thigh");
     check(plain.at({0, y, 0}).x == 0 && plain.at({0.18f, y, 0}).x == 0, "shifted seam or outer leg");
 }
 
 void sweep(int body, int mask) {
     const auto sign = [=](int bit) { return mask & (1 << bit) ? 1.0f : -1.0f; };
-    const FigureField field(body, {sign(0), sign(1), sign(2), sign(3), sign(4), sign(5)});
+    const FigureField field(body, {sign(0), sign(1), sign(2), sign(3), sign(4), sign(5), sign(6), sign(7)});
     check(field.at({0.19f, 0.19f, -0.05f}) == Offset{}, "shoe moved");
     check(field.at({0.51f, 1.09f, -0.21f}) == Offset{}, "hand moved");
     check(field.at({0.036f, body == 1 ? 1.70f : 1.60f, -0.14f}) == Offset{}, "eye moved");
@@ -62,7 +83,7 @@ void sweep(int body, int mask) {
 int main() {
     for (int body : {1, 2}) {
         profile(body);
-        for (int mask = 0; mask < 64; ++mask) sweep(body, mask);
+        for (int mask = 0; mask < 256; ++mask) sweep(body, mask);
     }
-    std::puts("PASS figure | 2 bodies, 64 slider corners, seams, normals, hands, eyes and feet");
+    std::puts("PASS figure | 2 bodies, 256 slider corners, seams, normals, hands, eyes and feet");
 }

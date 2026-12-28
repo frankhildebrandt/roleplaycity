@@ -11,7 +11,7 @@ local presets = {5, 6}
 local edits = {
     {tip = 6, noseLength = 5, browTilt = 6, chest = 5, hair = 65, beard = 1, beardCut = 26, shoeCut = 14, shoeAccent = 11},
     {eyes = 5, spacing = 5, freckles = 3, liftL = 4, dress = 4, stockings = 19, stockingsCuff = 7,
-        fullness = 8, thighSize = 6, armSize = 7},
+        fullness = 8, thighSize = 6, armSize = 7, thighGap = 2, calfSize = 8},
 }
 local selected = {}
 for slot, preset in ipairs(presets) do

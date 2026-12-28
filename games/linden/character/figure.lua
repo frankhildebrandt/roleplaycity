@@ -1,5 +1,5 @@
 local Figure = {
-    fields = {"fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize"},
+    fields = {"fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize"},
     steps = 9, neutral = 5,
 }
 
