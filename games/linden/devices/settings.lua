@@ -9,7 +9,7 @@ local rows = {
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
 
-    {"I", "Eigene Kleidung"}, {"K", "Laden, Studio, Umkleide"},
+    {"I / dann B", "Kleidung / Taschen und Geld"}, {"K", "Laden, Studio, Umkleide"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
     {"Tab", "Inselkarte und Reise"}, {"V halten", "Sprechen"},
     {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},
