@@ -19,6 +19,17 @@ struct Paint {
     Vector4 tint;
     SurfaceId surface;
 };
+struct Part {
+    SurfaceId surface;
+    Vector4 detail;
+    float16 model;
+};
+struct Palette {
+    Vector4 blend;
+    std::array<float16, jointLimit> bones;
+};
+static_assert(sizeof(Part) == 96 && sizeof(Palette) == 3600);
+
 struct Costume {
     Vector4 tint, detail;
     SurfaceId surface;
@@ -117,8 +128,8 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
 }
 
 void Recorder::pose(Pose& pose, Vector4 weights) {
-    actor.blend = weights;
-    actor.bones = pose.palette();
+    blend = weights;
+    vertex(2, Palette{weights, pose.palette()});
 }
 
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
@@ -129,11 +140,8 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
                                   : (depth ? Program::personDepth : Program::person);
     bind(shader, kind != 0, translucent);
     world.surface = -1;
-    actor.surface = kind;
-    actor.detail = detail;
-    actor.model = MatrixToFloatV(transform);
-    vertex(1, actor);
-    fragment(1, Costume{tint, detail, {kind}, actor.blend});
+    vertex(1, Part{{kind}, detail, MatrixToFloatV(transform)});
+    fragment(1, Costume{tint, detail, {kind}, blend});
     samplers.diffuse(pass, texture);
     mesh.draw(pass);
 }

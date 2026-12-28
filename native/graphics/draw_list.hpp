@@ -39,6 +39,7 @@ class SceneryProgram : public Program {
 class DrawList {
   public:
     void begin(const Matrix& clip, Vector3 origin, DepthRange depth = DepthRange::standard);
+    bool visible(double x, double y, double z, float radius) const;
     void add(const Geometry& geometry, Matrix model);
     void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true);
     void submit(const SceneryProgram& program);

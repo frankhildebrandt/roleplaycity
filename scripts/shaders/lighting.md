@@ -15,8 +15,8 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 32 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
 | caster.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
-| person.vs | person.fs | Frame, Draw 3696 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
-| person.vs | depth.fs | Frame, Draw 3696 | keine | Tiefe ohne Alphatest |
+| person.vs | person.fs | Frame, Placement 96, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
+| person.vs | depth.fs | Frame, Placement 96, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
@@ -31,8 +31,9 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   Jede Instanz erhält zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
   in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
   0 und `surface` bei 16. In `cover.fs` liegt `surface` bei 0.
-- `person.vs` erhält `blend` bei 0, `joints[56]` bei 16, `surface` bei 3600, `detail` bei 3616
-  und `matModel` bei 3632. In `person.fs` liegen `colDiffuse`, `detail`, `surface` und `blend`
+- `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16 und `matModel` bei 32.
+  Slot 2 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16.
+  In `person.fs` liegen `colDiffuse`, `detail`, `surface` und `blend`
   bei 0, 16, 32 und 48. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
   gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
   Textur desselben Typs verwenden.

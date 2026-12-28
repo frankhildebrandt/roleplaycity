@@ -37,6 +37,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("endEffects", &Renderer::endEffects);
     renderer.set_function("begin", &Renderer::begin);
     renderer.set_function("studio", &Renderer::studio);
+    renderer.set_function("visible", &Renderer::visible);
     renderer.set_function("pose", &Renderer::pose);
     renderer.set_function("part", &Renderer::part);
     renderer.set_function("light", &Renderer::light);

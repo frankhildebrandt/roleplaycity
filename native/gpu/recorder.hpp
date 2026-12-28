@@ -32,15 +32,9 @@ class Recorder {
         int surface;
         alignas(16) std::array<Vector4, 128> placements;
     } world{};
-    struct alignas(16) Actor {
-        Vector4 blend;
-        std::array<float16, jointLimit> bones;
-        int surface;
-        alignas(16) Vector4 detail;
-        float16 model;
-    } actor{};
+    Vector4 blend{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, placements) == 80);
-    static_assert(sizeof(World) == 2128 && sizeof(Actor) == 3696 && sizeof(Frame) == 1440);
+    static_assert(sizeof(World) == 2128 && sizeof(Frame) == 1440);
     Pipelines pipelines;
     SDL_GPURenderPass* pass{};
     SDL_GPUGraphicsPipeline* active{};

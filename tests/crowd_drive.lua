@@ -1,0 +1,80 @@
+local Scenes = require("tests.render_scenes")
+local Templates = require("games.linden.editor.templates")
+local Options = require("games.linden.settings.options")
+local dt, frames, warmup = 1 / 60, 180, 15
+
+-- Turn through a crowd on the open lot at Werftstraße. All people are simulated locally.
+local function stage(client, game, count)
+    local me = Scenes.start(client, game)
+    Scenes.enter(client, game, {x = 568, z = 3392, yaw = 0, pitch = 0.1, hour = 12, sky = "sun"})
+    Scenes.settle(client)
+    local players = client.session.players
+    for id = 2, count do
+        local actor = game.spawn(id, "Gast" .. id)
+        actor.state.look = Templates.codes[(id - 2) % (#Templates.names - 1) + 2]
+        actor.speed = 1.55
+        players[id] = actor
+    end
+    client.session.count = count
+    return me, players
+end
+
+-- Keep the same angular spacing at every sample, with natural walking speed on each circle.
+local function advance(client, me, players, t)
+    for id = 2, #players do
+        local actor, radius = players[id], 5 + (id - 2) % 8 * 5
+        local angle = id * 2.39996323 + actor.speed * t / radius
+        actor.x, actor.z = me.x + radius * math.cos(angle), me.z + radius * math.sin(angle)
+        actor.yaw = math.pi - angle
+    end
+    client.camera.yaw = 2 * math.pi * t / (frames * dt)
+end
+
+local function report(samples, label)
+    table.sort(samples)
+    local sum, tail = 0, 0
+    local slow = math.ceil(#samples * 0.01)
+    for i, ms in ipairs(samples) do
+        sum = sum + ms
+        if i > #samples - slow then tail = tail + ms end
+    end
+    print(("crowd phase=%s mean=%.3f p50=%.3f p95=%.3f p99=%.3f worst1=%.3f max=%.3f"):format(
+        label, sum/#samples, samples[math.ceil(#samples*.5)], samples[math.ceil(#samples*.95)],
+        samples[math.ceil(#samples*.99)], tail/slow, samples[#samples]))
+end
+
+return function(client, game)
+    local count = tonumber(arg[3] or 128)
+    local capture = arg[4] == "capture"
+    assert(count and count >= 1 and count <= 128 and count % 1 == 0)
+    Scenes.resize(2560, 1600)
+    local options = Options.read()
+    options.range, options.detail, options.rays = 3, 3, 3
+    client.scene:configure(Options.graphics(options))
+    local me, players = stage(client, game, count)
+    assert(not window.visible() and window.syncGPU())
+    local w, h = window.renderSize()
+    print(("crowd backend=%s width=%d height=%d actors=%d frames=%d"):format(
+        window.backend and window.backend() or "gl", w, h, count, frames))
+    local cpu, wait, total = {}, {}, {}
+    for i = 1 - warmup, frames do
+        local time = (i + warmup) * dt
+        advance(client, me, players, time)
+        local begin = clock.now()
+        client.actors:update(players, dt)
+        local shot = capture and i > 0 and i % 15 == 0 and ("build/crowd-%03d.png"):format(i) or nil
+        client:render(time, shot)
+        local submitted = clock.now()
+        assert(window.syncGPU())
+        local ready = clock.now()
+        if i > 0 then
+            cpu[i], wait[i] = (submitted - begin)*1000, (ready - submitted)*1000
+            total[i] = (ready - begin)*1000
+        end
+    end
+    for id = 1, count do assert(client.scene.avatars[id], "Missing avatar") end
+    if capture then return end
+    report(cpu, "cpu")
+    report(wait, "wait")
+    report(total, "frame")
+end

@@ -56,7 +56,11 @@ end
 
 function Avatar:draw(renderer, player, time, distance)
     local motion = self.motion
-    renderer:pose(self.pose, motion.x, motion.ground + motion.offset, motion.z, motion.yaw,
+    local height = motion.ground + motion.offset
+    -- Allow for outstretched limbs, long hair and held props even at the edge of a shadow cascade.
+    if distance and not self.ragdoll.rig
+        and not renderer:visible(motion.x, height + 0.9, motion.z, 3.0 * motion.scale) then return end
+    renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale)
     for _, part in ipairs(self.parts) do
         if not part.near or not distance or distance < 7 then

@@ -16,11 +16,20 @@ layout(location = 14) in vec3 normalB;
 layout(location = 15) in vec3 normalC;
 layout(location = 6) in vec3 normalD;
 #include "frame.glsl"
-uniform vec4 blend;
-uniform mat4 joints[56];
+#ifdef RPC_GPU
+// Placement changes per attachment. All parts of one actor share the following joint palette.
+layout(std140) uniform Placement {
+    int surface;
+    vec4 detail;
+    mat4 matModel;
+};
+#else
 uniform int surface;
 uniform vec4 detail;
-uniform mat4 matModel;          // to positions relative to origin
+uniform mat4 matModel;
+#endif
+uniform vec4 blend;
+uniform mat4 joints[56];
 out vec3 offset;
 out vec3 normal;
 out vec4 tint;

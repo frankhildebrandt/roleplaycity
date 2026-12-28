@@ -1,4 +1,5 @@
 #include "draw_list.hpp"
+#include "camera.hpp"
 #include "geometry.hpp"
 #ifdef RPC_GPU
 #include "gpu/recorder.hpp"
@@ -41,6 +42,11 @@ void DrawList::clear() {
     items.clear();
     models.clear();
     placements.clear();
+}
+
+// Test animated bounds in the same frame and depth range as the current pass.
+bool DrawList::visible(double x, double y, double z, float radius) const {
+    return frustum.contains({relativeTo(origin, x, y, z), radius});
 }
 
 void DrawList::add(const Geometry& geometry, Matrix model) {

@@ -204,6 +204,10 @@ class Renderer {
                               detail, translucent);
     }
 
+    bool visible(double x, double y, double z, float radius) const {
+        return list.visible(x, y, z, radius);
+    }
+
     void draw(const rpc::Geometry& geometry, float x, float y, float z, float yaw, float pitch, float roll) {
         list.add(geometry, placement(x, y, z, yaw, pitch, roll));
     }
