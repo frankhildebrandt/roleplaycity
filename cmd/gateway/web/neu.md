@@ -12,3 +12,6 @@
 **Was Wetter und Alltag hinterlassen**
 • Auf dem Kopfsteinpflaster fehlen einzelne Kanten. Im Asphalt erkennt ihr geflickte Stellen. An manchen Toren rostet das Blech, an feuchten Sockeln wächst Grünbelag und am Wasser setzt sich Salz in den Fugen ab.
 • 216 neue kleine Spuren verteilen sich vor allem auf Arbeitsplätze und belebte Ecken. Frisch gestrichene Fassaden und intakte Wege findet ihr weiterhin.
+
+**Hinweis zum Spielstart**
+• Habt ihr noch den alten Launcher mit OpenGL, holt euch einmal das aktuelle ZIP für Mac oder Windows auf https://roleplaycity.hildebrandt.io/ und entpackt es vollständig. Eure Figur bleibt erhalten. Der Launcher aktualisiert das Spiel, sich selbst müsst ihr separat ersetzen.
