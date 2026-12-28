@@ -1,6 +1,7 @@
 #include "rig.hpp"
 
 #include "glb.hpp"
+#include "torso_shape.hpp"
 #ifndef RPC_GPU
 #include <rlgl.h>
 #endif
@@ -28,15 +29,15 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-                        const MorphChannels& channels) {
+                        const MorphChannels& channels, TorsoShape shape) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
         !part.indices || !part.indices->count || targets.size() > part.targets_count ||
         part.indices->component_type != cgltf_component_type_r_16u || part.indices->count % 3 != 0 ||
         part.indices->count > 3000000 || jointCount < 1 || jointCount > jointLimit)
         throw std::runtime_error("Unsupported skinned mesh");
-    auto read = [&](cgltf_attribute_type type, cgltf_type shape) {
-        return unpack(cgltf_find_accessor(&part, type, 0), base->count, shape);
+    auto read = [&](cgltf_attribute_type type, cgltf_type format) {
+        return unpack(cgltf_find_accessor(&part, type, 0), base->count, format);
     };
     auto positions = unpack(base, base->count, cgltf_type_vec3);
     auto normals = read(cgltf_attribute_type_normal, cgltf_type_vec3);
@@ -64,6 +65,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         throw std::runtime_error("Invalid triangle indices");
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
+    fitTorso(positions, normals, shape);
 
     std::array<std::vector<float>, 2 * morphCount> deltas;
     for (size_t i = 0; i < channels.size(); ++i) {

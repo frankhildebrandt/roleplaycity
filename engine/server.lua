@@ -75,7 +75,7 @@ function Server:receive(id, channel, data)
         if not move then player.snapshots:ack(data)
         elseif not player.managed or player.created then sim:input(player, move) end
     elseif channel == Protocol.events then
-        if self.characters and #data <= 112 and (data:sub(1, 3) == "ch:" or data:sub(1, 6) == "start "
+        if self.characters and #data <= Protocol.requestLimit and (data:sub(1, 3) == "ch:" or data:sub(1, 6) == "start "
                 or data:sub(1, 6) == "reset ") then
             return self:character(id, data)
         end

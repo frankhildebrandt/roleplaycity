@@ -1,4 +1,7 @@
-local Protocol = {events = 0, movement = 1, voice = 2, version = 9, stateLimit = 43}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 10}
+
+-- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
+Protocol.stateLimit, Protocol.requestLimit = 140, 262
 
 -- A line tag travels with each frame, independently of reliable call events.
 function Protocol.audio(packet, line)
@@ -133,7 +136,7 @@ function Protocol.readSnapshot(data, game, history)
     local players, open, changed = {}, {}, {}
     local visible = 0
     for line in data:gmatch("\n([^\n]+)") do
-        if #line > 90 then return end
+        if #line > 54 + Protocol.stateLimit then return end
         local door = line:match("^D (%d+)$")
         if door then
             open[tonumber(door)] = true

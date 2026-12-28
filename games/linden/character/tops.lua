@@ -1,0 +1,48 @@
+local Torso = require("games.linden.character.torso")
+local Fabrics = require("games.linden.character.fabrics")
+local Underwear = require("games.linden.character.underwear")
+local Tops = {}
+local bodies = {"male", "female"}
+local rigs = {}
+local meshes = setmetatable({}, {__mode = "v"})
+
+-- Saved cut numbers match the two adult libraries. Slot one keeps the original outfit.
+Tops.names = {
+    "Standardoberteil", "Schnürkorsage", "Miederkorsage", "Goth-Korsage",
+    "Matrosen-Crop", "Wickel-Crop", "One-Shoulder-Crop", "Bandeau",
+    "Loop-Top", "Muskelshirt", "Racerback", "Fischerhemd",
+    "Kapuzenweste", "Puffärmelbluse", "Schößchentop", "Glockenärmel",
+    "Trikot", "Laufshirt", "Trainingsjacke",
+    "V-Ausschnitt-Shirt", "U-Ausschnitt-Shirt", "Herzausschnitt-Top",
+    "Wickelbluse", "Offenes Hemd", "Reversbluse",
+}
+
+-- Only cuts with exposed midriffs need the matching waistband of the original trousers.
+local function trimName(look)
+    local cut = look.top
+    local name = "topTrim" .. cut
+    if cut <= 9 or cut == 11 or cut == 14 or cut == 16 then
+        local waist = Underwear.waist(look)
+        if waist ~= "waist" then return name .. "_" .. waist end
+    end
+    return name
+end
+
+-- The matching trim carries the exposed arms, neck and waist on the tattooed layer map.
+function Tops.fit(look, add, parts, targets, animated, lowerSkin)
+    local body, cut = bodies[look.body], look.top
+    if cut == 1 or not Tops.names[cut] then return end
+    rigs[body] = rigs[body] or Rig.new("assets/characters/tops-" .. body .. ".glb")
+    local rig, shape = rigs[body], look.build .. look.fitness
+    local cloth = add("top" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor], shape, rig)
+    cloth.variant = look.topPrint
+    local name = trimName(look)
+    local key = Torso.key(body, name, shape, targets)
+    local mesh = meshes[key] or rig:part(name, targets, animated)
+    meshes[key] = mesh
+    parts[#parts + 1] = {
+        mesh = mesh, texture = lowerSkin(), kind = 1, color = parts[1].color, variant = 0, transparent = false,
+    }
+end
+
+return Tops

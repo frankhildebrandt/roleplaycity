@@ -10,6 +10,24 @@ Die [Lua-Schnittstelle](../native/graphics/renderer_binding.hpp) bleibt auf beid
 
 Für einen direkten Vergleich mit der alten Darstellung in einem eigenen Build-Verzeichnis mit `-DRPC_OPENGL_REFERENCE=ON` konfigurieren. Der Schalter `-DRPC_TEST_VULKAN=ON` erlaubt auf macOS einen eigenen Vulkan-Testbuild mit installiertem Vulkan-Loader und MoltenVK. Damit lässt sich der SPIR-V-Pfad vorab prüfen. Tests auf echter Windows-Hardware bleiben erforderlich.
 
+### Bildwechsel im Vulkan-Client
+
+Im unsichtbaren Grafiktest auf macOS mit MoltenVK blieben beim Wechsel zwischen
+Outfits Teile des vorigen Bildes stehen. Der Test wechselt die Hintergrundfarbe
+und rendert in jedem Bild acht Figuren mit neu geladenen Kleidungsstücken.
+Er prüft in jeder Bildzeile einen Punkt im freien Rand zwischen den Figuren.
+
+SDL GPU kann beim Abschicken eines separaten Mesh-Uploads die Speicherbelegung
+einer Textur ändern. Der [Vulkan-Pfad](../native/gpu/swapchain.cpp) bindet das
+aktuelle Renderziel deshalb beim Öffnen des Befehlsbuffers in einen Kopiervorgang
+ein. Er kopiert einen Pixel in eine wiederverwendbare Textur auf der GPU.
+Die CPU muss dafür weder Bilddaten lesen noch auf die GPU warten.
+
+Der [Regressionstest](../tests/readback.lua) zeigte vor der Änderung zwei fehlerhafte
+Bilder in 40 Durchläufen. Nach der Korrektur blieben 120 aufeinanderfolgende Bilder
+fehlerfrei. Das ist eine lokale Messung mit MoltenVK. Für einen Vergleich auf
+Windows lässt sich derselbe Test mit `check3d readback 120` starten.
+
 ## Nachladen bei der Fahrt
 
 [Lua](../engine/client/object_stream.lua) schaut bei fortlaufender Bewegung 16 Meter voraus und priorisiert auf Basis des Raumindex die nächsten Modelle. Der Client verwendet das verbleibende Zeitbudget eines Bilds für die Vorbereitung. Bei einem Sprung auf der Karte entfällt die Vorhersage. Die [native Zeichenliste](../native/graphics/draw_list.cpp) trennt die Geometrie für Schatten von den Farbtexturen. Der [Bodenbewuchs](../native/graphics/plants.cpp) entsteht in C++ aus denselben Vorgaben wie in der Lua-Referenz.

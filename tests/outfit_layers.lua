@@ -1,0 +1,281 @@
+local Look = require("games.linden.character.look")
+local Fabrics = require("games.linden.character.fabrics")
+local Coats = require("games.linden.character.coats")
+local Appearance = require("games.linden.duty.appearance")
+
+-- Capture the weights before the next garment reuses the same target table.
+local function rig(path)
+    local function part(_, name, targets)
+        return {name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
+                ankle = targets.tucked, glasses = targets.glasses}
+    end
+    return {part = part, pose = function() return path end}
+end
+
+-- Keep the fake rigs, tattoo surfaces and all garment caches private to this test.
+local function fixture()
+    local function surface(path, body, ink)
+        if type(path) == "number" then return {body = path, ink = body, stencil = true} end
+        return {path = path, body = body, ink = ink}
+    end
+    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface}}, {__index = _G})
+    local loaded = {["games.linden.character.look"] = Look}
+    for _, slot in ipairs({"masks", "hats", "neck", "ears", "wrists", "rings"}) do
+        loaded["games.linden.character.accessories." .. slot] = function(r) r[slot] = true end
+    end
+    function env.require(name)
+        if not loaded[name] then
+            local path = name:gsub("%.", "/") .. ".lua"
+            loaded[name] = setfenv(assert(loadfile(path)), env)()
+        end
+        return loaded[name]
+    end
+    return env.require("games.linden.character.wardrobe"), env.require("games.linden.character.accessories.init")
+end
+
+local Wardrobe, Accessories = fixture()
+local count = 0
+
+-- Check the complete set of visible pieces, including the absence of duplicate limbs.
+local function fit(look, expected)
+    local pose, parts = Wardrobe.fit(look, "ink")
+    local body = look.body == 1 and "male" or "female"
+    assert(pose == "assets/characters/" .. body .. ".glb")
+    assert(parts[1].mesh.name == "skin" and parts[1].kind == 1)
+    local worn, names, hosiery = {}, {}
+    for i, part in ipairs(parts) do
+        local name, kind = part.mesh.name, part.kind
+        assert(part.mesh.path:match("[/-]" .. body .. "%.glb$"), name)
+        if kind == 1 or kind == 16 or kind == 17 then
+            assert(part.texture.ink == "ink" and part.texture.body == look.body and part.color == parts[1].color)
+            assert((kind == 17) == (part.texture.stencil == true))
+        elseif kind == 15 then
+            local slot = name:match("^(%a+)%d+$")
+            assert(part.texture.path == "assets/characters/" .. Fabrics.texture and not part.texture.ink)
+            if look.studio then
+                assert(part.variant == 1 and part.color == Fabrics.palette[1])
+            elseif slot == "swimEdge" or slot == "costumeAccent" then
+                assert(part.variant == 1 and part.color ~= parts[i - 1].color)
+            else
+                assert(part.variant == (look[slot .. "Print"] or 1))
+                assert(part.color == Fabrics.palette[look[slot .. "Color"] or 1])
+            end
+        end
+        if kind == 16 then
+            assert(part.variant < 0 and not part.transparent)
+            if hosiery then
+                assert(part.texture == hosiery.texture)
+                assert(part.variant == hosiery.variant and part.accent == hosiery.accent)
+            end
+            hosiery = part
+        end
+        if i > 1 and (kind == 1 or kind == 4 or kind >= 14) then
+            assert(not worn[name] and not part.transparent, name)
+            names[#names + 1] = name
+        end
+        worn[name] = part
+    end
+    local actual = table.concat(names, " ")
+    assert(actual == expected, actual .. " instead of " .. expected)
+    count = count + 1
+    return worn
+end
+
+-- Peel back the same outfit without clearing any covered choices in the saved look.
+local function combinations(look)
+    look.outfit, look.trousers, look.jacket = 8, 8, 4
+    look.costume, look.dress, look.coat, look.top = 12, 4, 6, 2
+    look.bra, look.briefs, look.bottom, look.gloves = 3, 5, 2, 2
+    look.stockings, look.stockingsColor, look.stockingsPrint, look.stockingsWeave = 11, 3, 7, 4
+    look.topColor, look.topPrint, look.bottomColor, look.bottomPrint = 12, 9, 6, 11
+    look.mask, look.glasses, look.hair, look.beard = 2, 3, 8, 5
+    look.swim, look.swimColor, look.swimPrint = 8, 2, 5
+    local worn = fit(look, "swim8 swimEdge8 swimTrim8 swimLegs8 footwear ankles gloves")
+    assert(worn.reader and worn.swimLegs8.kind == 16 and worn.swimTrim8.kind == 1)
+    local renderer = {}
+    Accessories.draw(renderer, {}, look)
+    assert(renderer.masks and look.costume == 12)
+    look.swim, renderer.masks = 1, nil
+    worn = fit(look, "costume12 costumeAccent12 costumeTrim12 costumeLegs12 footwear ankles gloves")
+    assert(not worn.reader and worn.long01.mesh.glasses == 0 and worn.costumeLegs12.kind == 16)
+    assert(worn.skin.kind == 11)
+    Accessories.draw(renderer, {}, look)
+    assert(not renderer.masks and look.glasses == 3 and look.mask == 2)
+    look.costume = 1
+    Accessories.draw(renderer, {}, look)
+    worn = fit(look, "dress4 dressTrim4 dressLegs4 footwear ankles gloves")
+    assert(renderer.masks and worn.reader and worn.long01.mesh.glasses == 1 and worn.skin.kind == 1)
+    assert(worn.dressLegs4.kind == 16 and worn.dressTrim4.kind == 1)
+    local collar = Wardrobe.collar(look)
+    look.dress = 1
+    assert(Wardrobe.collar(look) == Coats.collar(look) and Wardrobe.collar(look) > collar)
+    worn = fit(look, "coat6 coatTrim6 bottom2 bottomLegs2 footwear ankles gloves")
+    assert(worn.bottom2.mesh.back == 0 and worn.bottom2.mesh.tuck == 1)
+    assert(worn.bottomLegs2.kind == 16 and worn.ankles.mesh.ankle == 0)
+    look.coat, look.gloves = 1, 1
+    fit(look, "bottom2 bottomLegs2 trim2 upper9 footwear ankles")
+    look.jacket = 1
+    worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 footwear ankles")
+    assert(worn.bottom2.mesh.back == 1 and worn.bottom2.mesh.tuck == 0 and worn.ankles.kind == 16)
+    look.bottom, look.shoes = 5, 4
+    worn = fit(look, "top2 topTrim2 bottom5 feet")
+    assert(worn.feet.kind == 16 and worn.feet.mesh.ankle == 1)
+    look.top = 1
+    worn = fit(look, "bra3 torso3 arms waist bottom5 feet")
+    assert(worn.waist.mesh.back == 1 and worn.bottom5.mesh.back == 1)
+    look.bottom = 1
+    worn = fit(look, "bra3 torso3 arms waist5 briefs5 legs5 feet")
+    assert(worn.torso3.mesh.back == 0 and worn.briefs5.mesh.tuck == 0)
+    assert(worn.legs5.kind == 16 and worn.feet.mesh.ankle == 0)
+    look.top = 2
+    worn = fit(look, "top2 topTrim2 waist5 briefs5 legs5 feet")
+    assert(worn.briefs5.mesh.back == 1 and worn.briefs5.mesh.tuck == 0)
+    look.coat = 6
+    worn = fit(look, "coat6 coatTrim6 waist5 briefs5 legs5 feet")
+    assert(worn.briefs5.mesh.back == 0 and worn.briefs5.mesh.tuck == 1)
+    look.coat, look.top, look.outfit = 1, 1, 1
+    fit(look, "waist5 briefs5 legs5 trim1 upper1 feet")
+    look.briefs = 1
+    worn = fit(look, "trim1 upper1 shorts legs feet")
+    assert(worn.legs.kind == 16 and worn.feet.kind == 16)
+    look.shoes, look.trousers, look.bottom = 1, 1, 5
+    fit(look, "bottom5 trim1 upper1 footwear ankles")
+    look.bottom, look.top = 1, 2
+    local waists = {"Jeans", "Denim", "Suit", "Denim", "Denim", "Denim", "Work", "Jeans"}
+    for i, waist in ipairs(waists) do
+        look.trousers = i > 7 and 1 or i
+        fit(look, "top2 topTrim2_waist" .. waist .. " trousers" .. look.trousers .. " footwear ankles")
+    end
+    look.stockings = 1
+    fit(look, "top2 topTrim2_waistJeans trousers1 shoes03")
+    look.top = 1
+    fit(look, "trim1 male_casualsuit01 shoes03")
+end
+
+-- The studio overrides a uniform as well as a private outfit and never edits either.
+local function studio(look)
+    local duty = Appearance.dress(look, 1)
+    duty.swim, duty.costume, duty.bottom, duty.stockings = 8, 18, 2, 3
+    assert(fit(duty, "trim1 duty1 dutyTrousers shoes03").reader)
+    duty.studio, duty.bra, duty.briefs, duty.braColor, duty.briefsPrint = true, 3, 7, 6, 8
+    local expected = "torso17 arms waist5 briefs5 legs5 feet"
+    local worn = fit(duty, expected)
+    assert(worn.feet.kind == 1 and worn.feet.mesh.ankle == 0 and worn.legs5.kind == 1)
+    assert(worn.torso17.kind == 17 and worn.arms.kind == 17 and worn.waist5.kind == 17)
+    assert(duty.bra == 3 and duty.briefs == 7 and duty.braColor == 6 and duty.briefsPrint == 8)
+    look.studio, look.swim, look.gloves = true, 8, 4
+    local cover = fit(look, expected)
+    look.studio = nil
+    fit(look, "swim8 swimEdge8 swimTrim8 swimLegs8 footwear anklesSock gloves")
+    look.swim, look.gloves, look.shoes, look.socks = 1, 1, 4, 4
+    look.outfit, look.trousers, look.bra, look.briefs = 8, 8, 17, 5
+    look.braColor, look.braPrint, look.briefsColor, look.briefsPrint = 12, 4, 16, 7
+    local chosen = fit(look, expected)
+    assert(chosen.torso17.mesh == cover.torso17.mesh and chosen.briefs5.mesh == cover.briefs5.mesh)
+    look.briefs = 1
+    worn = fit(look, "torso17 arms waistShorts shorts legs feet")
+    assert(worn.waistShorts.kind == 17 and worn.waistShorts.mesh.back == 1)
+end
+
+-- Only the mascot is visible. The saved outfit returns when the wearer changes.
+local function animals(look)
+    look.hat, look.earL, look.wristR, look.ringL1, look.neck = 2, 3, 2, 2, 2
+    look.dress, look.shoes, look.socks, look.gloves, look.stockings = 4, 3, 2, 3, 12
+    look.costumeColor, look.costumePrint = 12, 4
+    for cut = 17, 19 do
+        look.costume = cut
+        local saved = {}
+        for key, value in pairs(look) do saved[key] = value end
+        local pose, parts = Wardrobe.fit(look, "ink")
+        assert(pose and #parts > 0)
+        for _, part in ipairs(parts) do
+            assert(part.kind == 15 and not part.transparent and not part.texture.ink)
+        end
+        count = count + 1
+        local renderer = {}
+        Accessories.draw(renderer, pose, look)
+        Accessories.draw(renderer, pose, look, 14)
+        assert(not next(renderer))
+        for key, value in pairs(saved) do assert(look[key] == value, key) end
+        look.hat = 1
+        assert(not Wardrobe.collar(look))
+        look.hat, look.swim = 2, 8
+        local worn = fit(look, "swim8 swimEdge8 swimTrim8 swimLegs8 footwear ankles gloves")
+        assert(worn.reader and worn.short04 and worn.ankles.kind == 16)
+        Accessories.draw(renderer, pose, look)
+        assert(renderer.masks and renderer.hats and renderer.neck)
+        assert(renderer.ears and renderer.wrists and renderer.rings)
+        look.swim = 1
+    end
+    look.costume = 1
+    assert(fit(look, "dress4 dressTrim4 dressLegs4 footwear ankles gloves").reader)
+end
+
+-- Older profiles have no fabric fields. A partial selection still gets the first dye and print.
+local function defaults(body)
+    local look = Look.neutral()
+    look.body = body
+    for _, key in ipairs({"bra", "briefs", "stockings", "dress", "top", "coat", "bottom", "costume", "swim"}) do
+        look[key], look[key .. "Color"], look[key .. "Print"] = nil, nil, nil
+    end
+    look.stockingsWeave = nil
+    fit(look, "trim1 male_casualsuit01 shoes03")
+    look.swim, look.costume, look.dress, look.bottom, look.coat, look.top = 99, 99, 99, 99, 99, 99
+    fit(look, "trim1 male_casualsuit01 shoes03")
+    look.swim, look.costume, look.dress, look.coat = nil, nil, nil, nil
+    look.bottom, look.top, look.stockings = 2, 2, 3
+    local worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 footwear ankles")
+    assert(worn.ankles.accent == Fabrics.palette[1] and worn.bottom2.mesh.back == 1)
+    look.coat, look.hair = 9, 8
+    local angle = Wardrobe.collar(look)
+    assert(angle == Coats.collar(look))
+    for _, hair in ipairs({6, 7, 49}) do
+        look.hair = hair
+        local adjusted = Wardrobe.collar(look)
+        assert(adjusted > 0 and adjusted < angle)
+        look.coat = 1
+        if hair < 8 then assert(not Wardrobe.collar(look)) end
+        look.coat = 9
+    end
+    look.hat = 2
+    assert(not Wardrobe.collar(look))
+end
+
+-- The same pair should keep its dyes while the hem, socks and bare ankle change.
+local function shoes(body)
+    local look = Look.neutral()
+    look.body, look.shoes, look.socks = body, 4, 4
+    look.shoeColor, look.shoeAccent = 11, 6
+    local standard = "trim1 male_casualsuit01 "
+    for cut = 2, Look.limits.shoeCut do
+        local pair = "shoe" .. cut
+        local foot = cut >= 21 and "shoeFeet" .. cut or cut >= 12 and "shoeShins" or "shoeAnkles"
+        local expected = pair .. " " .. foot
+        look.shoeCut, look.socks, look.stockings, look.bottom, look.top = cut, 4, 1, 1, 1
+        local worn = fit(look, standard .. expected)
+        assert(worn[pair].kind == 18 and worn[pair].variant == cut)
+        assert(worn[pair].accent == Fabrics.palette[6] and worn[pair].color == Fabrics.palette[11])
+        assert(worn[pair].mesh.ankle == 1 and worn[foot].kind == 1)
+        look.socks = 2
+        worn = fit(look, standard .. expected .. "Sock")
+        assert(worn[foot .. "Sock"].kind == 14)
+        look.bottom, look.top, look.stockings = 2, 2, 3
+        worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 " .. expected)
+        assert(worn[pair].mesh.ankle == 0 and worn[foot].kind == 16 and worn.bottomLegs2.kind == 16)
+    end
+end
+
+for body = 1, 2 do
+    shoes(body)
+    defaults(body)
+    for build = 1, Look.limits.build do
+        for fitness = 1, Look.limits.fitness do
+            local look = Look.neutral()
+            look.body, look.build, look.fitness = body, build, fitness
+            combinations(look)
+            studio(look)
+            animals(look)
+        end
+    end
+end
+print("PASS outfit layers | " .. count .. " fits on both rigs, waist, ankles, masks, tattoos, duty, studio and mascots")

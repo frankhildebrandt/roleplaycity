@@ -1,4 +1,5 @@
 local Layout = require("games.linden.editor.layout")
+local Dressing = require("games.linden.editor.dressing")
 local HairPanel = require("games.linden.editor.hair_panel")
 local Stature = require("games.linden.character.stature")
 local Text = require("games.linden.social.text")
@@ -65,7 +66,9 @@ local function stage(editor, layout, over)
     fonts.bold:draw(site, pad + 17, pad, labelSize, gold, spacing)
     local identity = editor.registration or editor.profile
     local name, size = identity and identity.name or editor.name, small and 22 or 34
-    size = math.max(16, math.min(size, size * available / fonts.serif:width(name, size, 0)))
+    -- Leave the centre of the preview clear even when a close-up fills the entire stage.
+    available = math.min(available, layout.stage * (editor.preview.zoom >= 0.5 and 0.31 or 0.40) - pad)
+    size = math.max(15, math.min(size, size * available / fonts.serif:width(name, size, 0)))
     if fonts.serif:width(name, size, 0) > available then
         repeat name = Text.erase(name) until #name == 0 or fonts.serif:width(name .. "...", size, 0) <= available
         name = name .. "..."
@@ -75,7 +78,7 @@ local function stage(editor, layout, over)
     historyButton(layout.undo, -1, #history.past > 0, over(layout.undo))
     historyButton(layout.redo, 1, #history.future > 0, over(layout.redo))
     button(zoom, 0xed11232a, zoom.h / 2)
-    for i, label in ipairs({editor.page == 5 and "Nahansicht" or "Porträt", "Ganzkörper"}) do
+    for i, label in ipairs({editor.page == 2 and "Oberkörper" or editor.page == 5 and "Nahansicht" or "Porträt", "Ganzkörper"}) do
         local selected = (editor.preview.zoom >= 0.5) == (i == 1)
         local x = zoom.x + (i - 1) * zoom.w / 2
         if selected then rect(x + 4, zoom.y + 4, zoom.w / 2 - 8, zoom.h - 8, zoom.h / 2, 0x385158) end
@@ -88,13 +91,16 @@ local function stage(editor, layout, over)
         rect(zoom.cx - width / 2, top - 32, width, 25, 12, 0xed11232a)
         centered(fonts.body, label, zoom.cx, top - 19, size, gold)
     end
+    local detail = editor.page == 2 and editor.section == 2
     if small and (#layout.sections > 0 or editor.picker) then
         local hint = editor.picker and "Pfeile wählen  ·  Mausrad blättert" or "Q / E   Bereich wechseln"
+        if detail then hint = "Seiten aus Sicht der Figur" end
         local width = fonts.body:width(hint, 12, 0) + 22
         rect(zoom.cx - width / 2, layout.h - 15, width, 15, 7, 0xb411232a)
         centered(fonts.body, hint, zoom.cx, layout.h - 8, 12, paper)
     elseif not small and layout.stage > 490 then
         local hint = "Mit der Maus drehen   ·   Mausrad zum Zoomen"
+        if detail then hint = "Seiten aus Sicht der Figur   ·   Rechtsklick zum Zurücksetzen" end
         if editor.page == 3 then hint = "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen" end
         if editor.picker then hint = "Pfeile   Auswählen    ·    Mausrad   Blättern    ·    Eingabe   Übernehmen" end
         if editor.page == 5 then hint = "Q / E   Bereich wechseln    ·    Leertaste   Ansicht wechseln" end
@@ -139,7 +145,9 @@ local function header(editor, layout, over)
     for i, item in ipairs(layout.sections) do
         local selected = i == editor.section
         button(item, selected and 0x3e6162 or (over(item) and border or track), 7)
-        centered(fonts.bold, item.label, item.cx, item.cy, small and 13 or 16, selected and mint or soft)
+        local size = small and 13 or 16
+        while size > 10 and fonts.bold:width(item.label, size, 0) > item.w - 6 do size = size - 1 end
+        centered(fonts.bold, item.label, item.cx, item.cy, size, selected and mint or soft)
     end
 end
 
@@ -198,6 +206,9 @@ local function description(row, value, look)
         return value == 1 and total .. " Vorlagen" or (value - 1) .. " / " .. total
     end
     if row.kind == "stepper" then return value .. " / " .. row.count end
+    if row.id == "neckline" then
+        return value == 1 and "Natürlich" or "Angehoben " .. (value - 1)
+    end
     if row.kind == "slider" then
         local delta = value - (row.count + 1) / 2
         if delta == 0 then return "Neutral" end
@@ -217,7 +228,7 @@ function Panel.draw(editor, layout)
     if editor.picker then return editor.picker:draw(layout, fonts) end
     header(editor, layout, over)
     for i, row in ipairs(layout.rows) do
-        local value = editor.draft[row.id] or editor.template
+        local value = Dressing.value(editor.draft, row.id) or editor.template
         local active = over(row) or (editor.keyboard and editor.row == i)
         local title = row.label
         local detail = description(row, value, editor.draft)

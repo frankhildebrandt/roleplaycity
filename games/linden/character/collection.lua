@@ -1,0 +1,42 @@
+local Fabrics = require("games.linden.character.fabrics")
+local Underwear = require("games.linden.character.underwear")
+local Stockings = require("games.linden.character.stockings")
+local Collection = {room = 64, fields = {}, labels = {}, cuts = {}}
+
+-- The wardrobe is saved in this order. Append new fields and new labels, each field has room for 64.
+local function field(key, labels)
+    assert(#labels <= Collection.room, key)
+    Collection.fields[#Collection.fields + 1], Collection.labels[key] = key, labels
+end
+
+local function cut(key, names)
+    field(key, names)
+    Collection.cuts[key] = true
+end
+
+local function garment(key, names)
+    cut(key, names)
+    field(key .. "Color", Fabrics.colors)
+    field(key .. "Print", Fabrics.prints)
+end
+
+garment("dress", require("games.linden.character.dresses").names)
+garment("bra", Underwear.bras)
+garment("briefs", Underwear.briefs)
+garment("stockings", Stockings.names)
+garment("top", require("games.linden.character.tops").names)
+garment("bottom", require("games.linden.character.bottoms").names)
+garment("coat", require("games.linden.character.coats").names)
+garment("costume", require("games.linden.character.costumes").names)
+garment("swim", require("games.linden.character.swimwear").names)
+field("stockingsWeave", Stockings.weaves)
+cut("shoeCut", require("games.linden.character.footwear").names)
+field("shoeColor", Fabrics.colors)
+field("shoeAccent", Fabrics.colors)
+field("stockingsCuff", Stockings.cuffs)
+
+function Collection.defaults(look)
+    for _, key in ipairs(Collection.fields) do look[key] = 1 end
+end
+
+return Collection

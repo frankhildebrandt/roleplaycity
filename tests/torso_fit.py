@@ -1,0 +1,213 @@
+"""Fit the shipped GLBs with the actual C++ field, without a renderer or modelling inputs."""
+
+import ctypes
+from itertools import product
+import os
+import subprocess
+
+import numpy as np
+
+from wardrobe_assets import ASSETS, Library
+
+
+ROOT = ASSETS.parents[1]
+SHAPES = np.array(list(product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7))), dtype=np.float32)
+NEUTRAL = len(SHAPES) // 2
+COMMON = tuple(product((-1, 0, 1), (-1, 0, 1), np.linspace(0, 1, 5)))
+OPPOSITE = tuple((c, b, n, v, -v, h, -h)
+                 for c, b, n, v, h in product((-1, 1), (-1, 0, 1), (0, 1), (-1, 1), (-1, 1)))
+SINGLE = tuple((0, 0, 0, *row) for row in np.vstack((np.eye(4), -np.eye(4))))
+SETTINGS = COMMON + OPPOSITE + SINGLE
+FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
+            "duty-", "bottoms-")
+
+
+def build():
+    """Keep the test bridge and compiler output outside tracked files."""
+    directory = ROOT / "build-next-torso"
+    directory.mkdir(exist_ok=True)
+    path = directory / "libtorso.so"
+    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-O3", "-shared", "-fPIC", "-Inative",
+                    "tests/torso_shape.cpp", "-o", path], check=True, cwd=ROOT)
+    fit = ctypes.CDLL(str(path)).fitPoints
+    data = np.ctypeslib.ndpointer(np.float32, flags="C_CONTIGUOUS")
+    faces = np.ctypeslib.ndpointer(np.uint16, flags="C_CONTIGUOUS")
+    fit.argtypes = [ctypes.c_int, data, ctypes.c_int, ctypes.c_int, data, data, faces, ctypes.c_int]
+    return fit
+
+
+class Mesh:
+    """Apply the GLB targets in file order, as in SkinMesh."""
+
+    def __init__(self, library, name, extra=None):
+        mesh = library.meshes[name]
+        part, = mesh["primitives"]
+        attrs = part["attributes"]
+        self.library, self.attrs = library, attrs
+        self.faces = library.read(part["indices"]).reshape(-1, 3)
+        self.points, self.normals = [
+            np.tile(library.read(attrs[key]).reshape(-1, 3), (len(SHAPES), 1, 1)) for key in ("POSITION", "NORMAL")
+        ]
+        for key, target in zip(mesh.get("extras", {}).get("targetNames", []), part.get("targets", []), strict=True):
+            if key == extra:
+                weights = 1
+            elif key in ("build-decr", "build-incr", "fitness-decr", "fitness-incr"):
+                axis = SHAPES[:, int(key.startswith("fitness"))]
+                weights = np.maximum(0, axis if key.endswith("incr") else -axis)[:, None, None]
+            else:
+                continue
+            for field, data in (("POSITION", self.points), ("NORMAL", self.normals)):
+                if field in target:
+                    data += weights * library.read(target[field]).reshape(-1, 3)
+
+    def crop(self, shoulder):
+        """Retain whole triangles even if only one corner touches the torso in one morph."""
+        x, y, _ = self.points.transpose(2, 0, 1)
+        region = ((abs(x) < 0.22) & (y > shoulder - 0.30) & (y < shoulder)).any(axis=0)
+        faces = self.faces[region[self.faces].any(axis=1)]
+        used, indices = np.unique(faces, return_inverse=True)
+        self.faces = indices.reshape(-1, 3).astype(np.uint16)
+        self.points, self.normals = self.points[:, used], self.normals[:, used]
+
+    def seam(self, uv):
+        """Only weld corners with identical joint indices and weights, including across UV islands."""
+        fields = ["POSITION", "JOINTS_0", "WEIGHTS_0"]
+        if uv:
+            fields.append("TEXCOORD_0")
+        rows = [self.library.read(self.attrs[k]).reshape(self.points.shape[1], -1) for k in fields]
+        return {tuple(key): i for i, key in enumerate(np.column_stack(rows))}
+
+    def fitted(self, fit, body, settings, name, fixed=False):
+        points, normals = self.points.copy(), self.normals.copy()
+        count = 0 if fixed else len(self.faces)
+        controls = np.zeros(7, np.float32)
+        controls[:len(settings)] = settings
+        issue = fit(body, controls, len(points), points[0].size, points, normals, self.faces, count)
+        assert issue == -1, (name, settings, "normal" if issue == -2 else divmod(issue, count))
+        if fixed or settings == (0, 0, 0):
+            assert np.array_equal(points.view("u4"), self.points.view("u4"))
+            assert np.array_equal(normals.view("u4"), self.normals.view("u4"))
+        return points
+
+
+def section(points, faces, height):
+    """Measure a closed horizontal ring, excluding the disconnected arm sections."""
+    triangles = points[faces].astype(float)
+    above = triangles[:, :, 1] > height
+    crossing = above != np.roll(above, 1, axis=1)
+    a, b = triangles[crossing], np.roll(triangles, 1, axis=1)[crossing]
+    t = (height - a[:, 1]) / (b[:, 1] - a[:, 1])
+    segments = (a + t[:, None] * (b - a)).reshape(-1, 2, 3)
+    ring = segments[(abs(segments[:, :, 0]) < 0.205).all(axis=1)]
+    _, counts = np.unique(ring.reshape(-1, 3).round(7), axis=0, return_counts=True)
+    assert len(ring) > 30 and (counts == 2).all()
+    length = np.linalg.norm(ring[:, 1] - ring[:, 0], axis=1).sum()
+    return 100 * np.array([length, np.ptp(ring[:, :, 0]), -ring[:, :, 2].min(), ring[:, :, 2].max()])
+
+
+def measurements(fit, body, rig, shoulder, form, top):
+    """Check all seven sizes on each axis and all five lift levels at every build and fitness."""
+    def measure(chest, bust):
+        points = form.fitted(fit, body, (chest, bust, 0), "torso17")
+        if not chest:
+            assert np.array_equal(points[:, :, :2], form.points[:, :, :2])
+            back = form.points[:, :, 2] >= 0
+            assert np.array_equal(points[back], form.points[back])
+        return [section(p, form.faces, shoulder - 0.135) for p in points]
+
+    steps = np.linspace(-1, 1, 7)
+    chest = np.array([measure(value, 0) for value in steps])
+    bust = np.array([measure(0, value) for value in steps])
+    assert (np.diff(chest, axis=0) > 0).all()
+    assert (np.diff(bust[:, :, 2], axis=0) > 0).all()
+    assert not np.ptp(bust[:, :, [1, 3]], axis=0).any()
+    assert (chest[-1, :, 0] - chest[0, :, 0] > 12).all()
+    assert (bust[-1, :, 2] - bust[0, :, 2] > 2.0).all()
+    lifts = []
+    for level in np.linspace(0, 1, 5):
+        points = top.fitted(fit, body, (0, 0, level), "top20")
+        inward = abs(top.points[:, :, 0]) - abs(points[:, :, 0])
+        up = points[:, :, 1] - top.points[:, :, 1]
+        assert inward.min() >= 0 and up.min() >= 0
+        lifts.append([up.max(axis=1), inward.max(axis=1)])
+    lifts = np.array(lifts) * 100
+    assert (np.diff(lifts, axis=0) > 0).all()
+    assert (lifts[-1, 0] > 1.2).all() and (lifts[-1, 1] > 0.6).all()
+    circumference = chest[::3, NEUTRAL, 0].round(2)
+    projection = (bust[::3, NEUTRAL, 2] - bust[3, NEUTRAL, 2]).round(2)
+    print(f"PASS {rig} (cm) | chest {circumference}, front delta {projection}, "
+          f"shirt lift {lifts[-1, 0, NEUTRAL]:.2f}, inward {lifts[-1, 1, NEUTRAL]:.2f}")
+
+
+def independent(fit, body, rig, part, name):
+    """Test each anatomical side in isolation on a V-neck and a sweetheart neckline."""
+    x = part.points[:, :, 0]
+    extremes = []
+    for channel in range(4):
+        fixed = x >= 0 if channel % 2 == 0 else x <= 0
+        axis = 2 if channel < 2 else 1
+        ranges = []
+        for value in np.linspace(-1, 1, 5):
+            settings = [0] * 7
+            settings[3 + channel] = value
+            points = part.fitted(fit, body, tuple(settings), name)
+            assert np.array_equal(points[fixed], part.points[fixed])
+            change = (points - part.points)[:, :, axis] * (-1 if axis == 2 else 1)
+            assert (change * value >= 0).all()
+            ranges.append(100 * abs(change).max(axis=1) * np.sign(value))
+        assert (np.diff(ranges, axis=0) > 0).all()
+        extremes.append(ranges[-1][NEUTRAL])
+    print(f"PASS {rig} {name} | individual depth and lift L/R (cm) {np.round(extremes, 2)}")
+
+
+def seams(fit, body, rig, base, shoulder):
+    """Track fixed neck, hands, arm and waist joins plus a moving fabric seam and its skin trim."""
+    underwear, tops = Library("underwear-" + rig), Library("tops-" + rig)
+    parts = {key: Mesh(underwear, key) for key in ("torso17", "arms", "waist")}
+    parts.update(skin=Mesh(base, "skin"), top20=Mesh(tops, "top20"), trim=Mesh(tops, "topTrim20"))
+    pairs = []
+    for a, b, count in (("torso17", "arms", 58), ("torso17", "waist", 59), ("skin", "trim", 85),
+                        ("top20", "trim", 304 if body == 1 else 319)):
+        left, right = parts[a].seam(a != "top20"), parts[b].seam(a != "top20")
+        common = left.keys() & right.keys()
+        assert len(common) == count
+        pairs.append((a, [left[k] for k in common], b, [right[k] for k in common]))
+    for setting in SETTINGS:
+        fitted = {key: part.fitted(fit, body, setting, key, key in ("arms", "waist", "skin"))
+                  for key, part in parts.items()}
+        for a, i, b, j in pairs:
+            assert np.array_equal(fitted[a][:, i], fitted[b][:, j]), (rig, a, b, setting)
+            if a == "top20" and setting == (1, 1, 1):
+                assert not np.array_equal(fitted[a][:, i], parts[a].points[:, i])
+    measurements(fit, body, rig, shoulder, parts["torso17"], parts["top20"])
+    independent(fit, body, rig, parts["top20"], "top20")
+    independent(fit, body, rig, Mesh(Library("dresses-" + rig), "dress21"), "dress21")
+
+
+def garments(fit, body, rig, shoulder):
+    """Check all cuts, linings, trims and uniform accessories against their morphed input."""
+    checked = 0
+    for family in FAMILIES:
+        library = Library(family + rig)
+        for name, mesh in library.meshes.items():
+            if not family and not name.startswith(("male_", "upper", "trim", "trousers", "denim")):
+                continue
+            targets = mesh.get("extras", {}).get("targetNames", [])
+            for extra in [None] + [key for key in targets if key in ("backEase", "underShirt")]:
+                part = Mesh(library, name, extra)
+                part.crop(shoulder)
+                if not len(part.faces):
+                    continue
+                checked += 1
+                for setting in SETTINGS:
+                    part.fitted(fit, body, setting, (rig, name, extra))
+    print(f"PASS {rig} | {checked} mesh fits, {len(SHAPES)} shapes, {len(SETTINGS)} settings, winding and normals")
+
+
+if __name__ == "__main__":
+    fit = build()
+    for body, rig in enumerate(("male", "female"), start=1):
+        base = Library(rig)
+        shoulder = -base.bind[base.joints.index("upperarm_r"), 13]
+        seams(fit, body, rig, base, shoulder)
+        garments(fit, body, rig, shoulder)

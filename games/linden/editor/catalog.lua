@@ -84,9 +84,20 @@ local tabs = {
         {"skin", "Hautton", "swatches", {0xf6d0b1, 0xe7b394, 0xd79c77, 0xb77652, 0x86563d, 0x603e30}},
     }},
     {{
+        title = "Proportionen",
         slider("height", "Größe", "Klein", "Groß"),
         slider("build", "Statur", "Schmal", "Kräftig"),
         slider("fitness", "Muskulatur", "Weich", "Athletisch"),
+        slider("chest", "Brustkorbumfang", "Schmal", "Breit"),
+        slider("bust", "Brustvolumen", "Weniger", "Mehr"),
+        slider("neckline", "Dekolleté", "Natürlich", "Angehoben"),
+    }, {
+        title = "Brustdetails",
+        slider("bustL", "Volumen links", "Weniger", "Mehr"),
+        slider("bustR", "Volumen rechts", "Weniger", "Mehr"),
+        slider("liftL", "Höhe links", "Tiefer", "Höher"),
+        slider("liftR", "Höhe rechts", "Tiefer", "Höher"),
+        slider("cleavage", "Falte im Ausschnitt", "Dezent", "Ausgeprägt"),
     }},
     face,
     {{
@@ -109,7 +120,13 @@ end
 
 function Catalog.each(page, visit)
     for _, rows in ipairs(tabs[page]) do
-        for _, entry in ipairs(rows) do visit(entry[1]) end
+        for _, entry in ipairs(rows) do
+            if entry.fields then
+                for _, key in ipairs(entry.fields) do visit(key) end
+            else
+                visit(entry[1])
+            end
+        end
     end
 end
 

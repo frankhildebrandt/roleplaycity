@@ -1,7 +1,7 @@
 local Protocol = require("engine.protocol")
 local Profiles = {}
 Profiles.__index = Profiles
-local limit = 1024
+local limit = 2048
 
 function Profiles.new(directory)
     if directory == nil then return end

@@ -1,0 +1,106 @@
+local Fabrics = require("games.linden.character.fabrics")
+local Stockings = require("games.linden.character.stockings")
+local Torso = require("games.linden.character.torso")
+local Rig, loads = {}, 0
+
+-- Keep this fake rig local so the same test can also run inside the native test process.
+function Rig.new(path)
+    loads = loads + 1
+    local rig = {path = path}
+    function rig:part(name, targets, animated)
+        return {library = self, name = name, shape = targets.shape, fit = targets.fitKey, animated = animated}
+    end
+    return rig
+end
+
+local loadDresses = assert(loadfile("games/linden/character/dresses.lua"))
+setfenv(loadDresses, setmetatable({Rig = Rig}, {__index = _G}))
+local Dresses = loadDresses()
+for _, look in ipairs({{}, {dress = 1}, {dress = 0}, {dress = 25}}) do
+    assert(Dresses.fit(look) == nil)
+end
+assert(loads == 0 and #Dresses.names == 24 and Dresses.names[1] == "Kein Kleid")
+local names = {}
+for _, label in ipairs(Dresses.names) do
+    assert(label:find("%S") and not names[label])
+    names[label] = true
+end
+
+local animated = {"blink1", "speech", "smile", "brow"}
+local function fit(look)
+    local texture = {}
+    local parts = {{color = 0xe9c5af}}
+    local targets = {shape = look.build .. look.fitness}
+    Torso.bind(targets, look)
+    local function add(name, file, kind, color, shape, rig)
+        assert(name == "dress" .. look.dress and shape == targets.shape)
+        local body = look.body == 1 and "male" or "female"
+        assert(rig.path == "assets/characters/dresses-" .. body .. ".glb")
+        assert(file == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.dressColor])
+        parts[2] = {mesh = rig:part(name, targets, animated)}
+        return parts[2]
+    end
+    local legs = Dresses.fit(look, add, parts, targets, animated, function() return texture end)
+    assert(#parts == 4 and legs == parts[4] and parts[2].variant == look.dressPrint)
+    for i, prefix in ipairs({"dressTrim", "dressLegs"}) do
+        local skin = parts[i + 2]
+        assert(skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
+        assert(skin.texture == texture and skin.variant == 0)
+        assert(skin.mesh.name == prefix .. look.dress and skin.mesh.library == parts[2].mesh.library)
+        assert(skin.mesh.shape == targets.shape and skin.mesh.animated == animated)
+        assert(skin.mesh.fit == targets.fitKey)
+    end
+    Stockings.fit(look, legs)
+    assert(legs.kind == 16 and parts[3].kind == 1)
+    return legs.mesh, parts[3].mesh
+end
+
+-- Reuse the neutral neckline after trying all combinations of the three upper-body controls.
+local function contours(look)
+    local legs, trim = fit(look)
+    for chest = 1, Torso.steps do
+        for bust = 1, Torso.steps do
+            for neckline = 1, Torso.contours do
+                look.chest, look.bust, look.neckline = chest, bust, neckline
+                local fitted, collar = fit(look)
+                local neutral = chest == Torso.neutral and bust == Torso.neutral and neckline == 1
+                assert((trim == collar) == neutral and (legs == fitted) == neutral)
+            end
+        end
+    end
+    for _, key in ipairs(Torso.sides) do
+        look[key] = 1
+        local _, low = fit(look)
+        look[key] = 5
+        local _, high = fit(look)
+        assert(low ~= high)
+        look[key] = 3
+    end
+end
+
+local count = 0
+for body = 1, 2 do
+    for dress = 2, #Dresses.names do
+        local look = {body = body, dress = dress, build = 5, fitness = 4, stockings = 11}
+        look.chest, look.bust, look.neckline, look.cleavage = Torso.neutral, Torso.neutral, 1, Torso.natural
+        for _, key in ipairs(Torso.sides) do look[key] = 3 end
+        local mesh
+        for color = 1, #Fabrics.palette do
+            for pattern = 1, #Fabrics.prints do
+                look.dressColor, look.dressPrint = color, pattern
+                local legs = fit(look)
+                assert(not mesh or mesh == legs)
+                mesh, count = legs, count + 1
+            end
+        end
+        for build = 1, 9 do
+            for fitness = 1, 7 do
+                look.build, look.fitness = build, fitness
+                assert((fit(look) == mesh) == (build == 5 and fitness == 4))
+            end
+        end
+        contours(look)
+    end
+end
+assert(loads == 2)
+print("PASS dresses | " .. count .. " dye and print combinations, 63 shapes, torso controls, separate stockings")

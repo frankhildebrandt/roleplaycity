@@ -29,11 +29,42 @@ return function(client, game)
         draw("anlegen" .. suffix)
         editor.form:next()
         draw("aussehen" .. suffix)
+        editor:select(2)
+        for _, body in ipairs({1, 2}) do
+            editor:set("body", body)
+            for _, value in ipairs({1, 7}) do
+                editor:set("chest", value)
+                editor:set("bust", value)
+                editor:set("neckline", value == 1 and 1 or 5)
+                draw(("koerper-%d-%d"):format(body, value) .. suffix)
+            end
+        end
+        editor:select(5, 8)
+        editor:set("top", 22)
+        draw("kollektion" .. suffix)
+        editor:select(5, 4)
+        editor:set("bottom", 2)
+        editor:set("socks", 4)
+        for _, cut in ipairs({17, 22, 29}) do
+            editor:set("shoeCut", cut)
+            draw("schuhprobe-" .. cut .. suffix)
+        end
+        editor:select(5, 14)
+        editor:set("stockingLength", 17)
+        editor:set("stockingsCuff", 15)
+        editor:set("stockingsColor", 3)
+        editor:set("stockingsWeave", 2)
+        draw("strumpfprobe" .. suffix)
+        editor:set("beard", 1)
+        editor:select(2, 2)
+        editor:set("bustL", 4)
+        editor:set("liftR", 2)
+        draw("brustdetails" .. suffix)
         player.created, player.characterName, player.characterAge = true, "Mia Albers", 29
         player.resetGranted = true
         profile("saved")
         client:action("sheet")
-        for i = 1, 5 do
+        for i = 1, 15 do
             editor.sheet:select(i)
             draw("garderobe-" .. i .. suffix)
         end

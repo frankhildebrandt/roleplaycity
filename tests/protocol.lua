@@ -52,7 +52,7 @@ for _, message in ipairs({
     "S 1 4\nP 2 A 999999999 0 0 0 004" .. code, prefix .. "___" .. code,
     prefix .. ":20" .. code, prefix .. "0:0" .. code, prefix .. "02:" .. code,
     prefix .. "02:0:0:4010700VVVVVVOOOOOF2", prefix .. "020001113121165566222",
-    prefix .. "008" .. code .. "1", prefix .. "008_" .. code:sub(2),
+    prefix .. "008" .. code .. "3", prefix .. "008_" .. code:sub(2),
 }) do
     assert(not Protocol.readSnapshot(message, Game))
 end

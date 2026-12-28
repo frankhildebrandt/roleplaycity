@@ -1,9 +1,10 @@
 local Layout = require("games.linden.editor.layout")
+local Dressing = require("games.linden.editor.dressing")
 local clamp = function(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 
 local function step(editor, row, by)
     if by == 0 then return end
-    local n, limit = editor.draft[row.id] or editor.template, row.count
+    local n, limit = Dressing.value(editor.draft, row.id) or editor.template, row.count
     local value = row.kind == "slider" and clamp(n + by, 1, limit) or (n + by - 1) % limit + 1
     editor:set(row.id, value)
 end

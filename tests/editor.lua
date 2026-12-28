@@ -119,33 +119,42 @@ end
 
 -- Exercise both ends of every picker and verify that no other slot changed.
 local function wardrobe()
+    local Dressing = require("games.linden.editor.dressing")
     local style, seen = Layout.new(5), {}
     local originalDraft = Look.encode(editor.draft)
-    assert(#style.sections == 7 and #style.angles == 0)
+    assert(#style.sections == 16 and #style.angles == 0)
     for section, area in ipairs(style.sections) do
         click(area)
         local layout = Layout.new(5, section)
+        assert(layout.fontSize >= 12, "unreadable wardrobe labels")
         assert(editor.section == section and editor.row == 1 and #layout.rows <= 5)
         checkRows(layout)
         for i, row in ipairs(layout.rows) do
-            assert(not seen[row.id] and row.count == Look.limits[row.id])
+            local choices = Clothing.labels[row.id]
+            if row.id == "shoePair" then
+                seen.shoeCut, seen.shoes, choices = true, true, Dressing.pairs
+            elseif row.id == "stockingLength" then
+                seen.stockings, choices = true, Dressing.lengths
+            end
+            assert(not seen[row.id] and row.count == (Look.limits[row.id] or #choices))
             seen[row.id] = true
-            local value = editor.draft[row.id]
+            local value = Dressing.value(editor.draft, row.id)
             if row.kind == "swatches" then
-                assert(row.id == "dye" or row.id == "pants")
+                assert(row.id == "dye" or row.id == "pants" or row.id == "shoeAccent" or row.id:match("Color$"))
                 swatch(row, row.count)
                 assert(editor.draft[row.id] == row.count)
                 swatch(row, 1)
                 assert(editor.draft[row.id] == 1)
                 swatch(row, value)
             else
-                assert(row.kind == "stepper" and row.options == Clothing.labels[row.id])
+                assert(row.kind == "stepper" and row.options == choices)
                 for n = 1, row.count do
                     if n == 1 then click(row, 0.90) else press(key.right) end
-                    assert(editor.row == i and editor.draft[row.id] == (value + n - 1) % row.count + 1)
+                    assert(editor.row == i and Dressing.value(editor.draft, row.id) == (value + n - 1) % row.count + 1)
                 end
             end
-            assert(Look.encode(editor.draft) == originalDraft, row.id)
+            if section <= 7 then assert(Look.encode(editor.draft) == originalDraft, row.id)
+            else editor.draft = Look.decode(originalDraft) end
         end
     end
     for field in pairs(Clothing.labels) do assert(seen[field], field) end
@@ -154,6 +163,8 @@ local function wardrobe()
     press(string.byte("E"))
     assert(editor.section == 1 and editor.preview.zoom == 0)
     press(string.byte("Q"))
+    assert(editor.section == 16)
+    click(style.sections[7])
     assert(editor.section == 7 and editor.preview.zoom == 1)
     press(key.up)
     assert(editor.row == 5)
@@ -250,6 +261,18 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     click(layout.tabs[2])
     click(Layout.new(2).rows[1], 0.99)
     assert(editor.draft.height == 9 and editor.preview.zoom == 0)
+    local details = Layout.new(2, 2)
+    click(details.sections[2])
+    assert(editor.preview.view == "proportions" and editor.preview.zoom == 1)
+    click(details.rows[1], 0.99)
+    click(details.rows[4], 0.01)
+    assert(editor.draft.bustL == 5 and editor.draft.bustR == 3)
+    assert(editor.draft.liftL == 3 and editor.draft.liftR == 1)
+    click(details.undo)
+    assert(editor.draft.bustL == 5 and editor.draft.liftR == 3)
+    step({x = details.rows[1].cx, y = details.rows[1].cy, right = true})
+    assert(editor.draft.bustL == 3 and editor.draft.height == 9)
+    click(details.sections[1])
     click(layout.tabs[3])
     local face = Layout.new(3)
     assert(editor.page == 3 and face.rows[5].y + face.rows[5].h <= face.footer)
@@ -365,6 +388,8 @@ assert(editor.draft.lipstick == Look.decode(original).lipstick % Look.limits.lip
 press(key.tab)
 press(key.tab)
 press(string.byte("Q"))
+assert(editor.section == 16)
+click(Layout.new(5).sections[7])
 press(key.up)
 press(key.right)
 assert(editor.draft.ringR5 == Look.decode(original).ringR5 % Look.limits.ringR5 + 1)

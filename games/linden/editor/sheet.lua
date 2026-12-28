@@ -1,3 +1,4 @@
+local Dressing = require("games.linden.editor.dressing")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Style = require("games.linden.editor.style")
@@ -9,10 +10,19 @@ local titles = {"Outfit", "Kopf", "Extras", "Ring L", "Ring R"}
 local pages = {
     {"outfit", "dye", "jacket", "trousers", "pants", "lower"},
     {"hat", "glasses", "mask", "earL", "earR", "neck"},
-    {"gloves", "wristL", "wristR", "socks", "shoes"},
+    {"gloves", "wristL", "wristR"},
     {}, {},
 }
 for i = 1, 5 do pages[4][i], pages[5][i] = "ringL" .. i, "ringR" .. i end
+local views = {}
+local function addPage(section)
+    local fields = {}
+    for j, entry in ipairs(section) do fields[j] = entry[1] end
+    pages[#pages + 1] = fields
+    titles[#pages], views[#pages] = section.title, section.view
+end
+for i = 8, #Style do addPage(Style[i]) end
+addPage(Style[4])
 local entries = {}
 for _, section in ipairs(Style) do
     for _, row in ipairs(section) do entries[row[1]] = row end
@@ -30,7 +40,9 @@ end
 function Sheet:select(page)
     self.page, self.row = (page - 1) % #pages + 1, 1
     local preview = self.editor.preview
-    if self.page >= 4 then
+    if views[self.page] then
+        preview:frame(views[self.page], self.editor.draft)
+    elseif self.page >= 4 then
         preview:frame(self.page == 4 and "ringsL" or "ringsR", self.editor.draft)
     else
         preview.view, preview.zoom, preview.player.yaw = nil, self.page == 2 and 1 or 0, 0.16
@@ -41,23 +53,25 @@ end
 function Sheet:change(direction)
     if self.duty then return end
     local editor, field = self.editor, pages[self.page][self.row]
-    local value, limit = editor.draft[field], Look.limits[field]
+    local value = Dressing.value(editor.draft, field)
+    local limit = Look.limits[field] or #entries[field][4]
     local empty, owned = Ownership.empty(field), editor.profile.owned
     local previous = editor.remember[field]
-    if not direction and field ~= "dye" and field ~= "pants" then
+    if not direction and Dressing.toggleable(field) then
         if value ~= empty then
-            editor.remember[field], editor.draft[field] = value, empty
+            editor.remember[field] = value
+            Dressing.set(editor.draft, field, empty)
             return
-        elseif previous and Ownership.has(owned, field, previous) then
-            editor.draft[field] = previous
+        elseif previous and Ownership.has(owned, Dressing.slot(field, previous)) then
+            Dressing.set(editor.draft, field, previous)
             return
         end
     end
     for step = 1, limit do
         local choice = (value - 1 + (direction or 1) * step) % limit + 1
-        if Ownership.has(owned, field, choice) then
+        if Ownership.has(owned, Dressing.slot(field, choice)) then
             if value ~= empty then editor.remember[field] = value end
-            editor.draft[field] = choice
+            Dressing.set(editor.draft, field, choice)
             return
         end
     end
@@ -106,7 +120,7 @@ function Sheet:draw(layout)
     Panel.draw(layout, fonts, profile.name, rank or profile.age .. " Jahre", titles, self.page)
     for i, area in ipairs(layout.rows) do
         local field = pages[self.page][i]
-        local row, value = entries[field], editor.draft[field]
+        local row, value = entries[field], Dressing.value(editor.draft, field)
         local labels = row[5] or row[4]
         local empty = Ownership.empty(field) == value
         Panel.row(area, i == self.row)

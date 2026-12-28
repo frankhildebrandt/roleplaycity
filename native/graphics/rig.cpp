@@ -3,6 +3,7 @@
 #include "gpu/mesh_image.hpp"
 #include "modules.hpp"
 #include "tattoos.hpp"
+#include "torso_shape.hpp"
 
 #include <raymath.h>
 #ifndef RPC_GPU
@@ -41,7 +42,12 @@ class Rig {
                 for (size_t c = 0; c < channels.size(); ++c)
                     if (animated.get_or(c + 1, std::string{}) == key) channels[c] = static_cast<int>(t);
             }
-            return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count, channels);
+            const rpc::TorsoShape shape{weights.get_or("body", 0), weights.get_or("chest", 0.0f),
+                                        weights.get_or("bust", 0.0f), weights.get_or("neckline", 0.0f),
+                                        weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
+                                        weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f)};
+            return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
+                                                   channels, shape);
         }
         throw std::runtime_error("Missing mesh " + name);
     }
@@ -54,15 +60,27 @@ class Rig {
 namespace rpc {
 Surface::Surface(const std::string& path) : Surface(path, 0, "") {}
 
+// The illustrated torso samples only ink on an opaque white canvas. A blank one needs one texel.
+Surface::Surface(int body, const std::string& ink) {
+    const int side = ink.empty() ? 1 : 1024;
+    MeshImage mask(GenImageColor(side, side, WHITE));
+    if (!IsImageValid(mask.image)) throw std::runtime_error("Could not allocate tattoo canvas");
+    upload(mask.image, body, ink);
+}
+
 Surface::Surface(const std::string& path, int body, const std::string& code) {
     MeshImage pixels(LoadImage(path.c_str()));
     if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load texture " + path);
-    if (!code.empty()) applyTattoos(pixels.image, body, code);
+    upload(pixels.image, body, code);
+}
+
+void Surface::upload(Image image, int body, const std::string& code) {
+    if (!code.empty()) applyTattoos(image, body, code);
 #ifdef RPC_GPU
-    map = gpu::MeshTexture(gpu::uploadTexture(pixels.image, false));
+    map = gpu::MeshTexture(gpu::uploadTexture(image, false));
 #else
-    map = LoadTextureFromImage(pixels.image);
-    if (!IsTextureValid(map)) throw std::runtime_error("Could not load texture " + path);
+    map = LoadTextureFromImage(image);
+    if (!IsTextureValid(map)) throw std::runtime_error("Could not upload character texture");
     GenTextureMipmaps(&map);
     SetTextureFilter(map, TEXTURE_FILTER_TRILINEAR);
 #endif
@@ -176,6 +194,7 @@ void Pose::upload(int location) {
 void bindRig(sol::state& lua) {
     lua.new_usertype<Surface>("Surface",
                               sol::constructors<Surface(const std::string&),
+                                                Surface(int, const std::string&),
                                                 Surface(const std::string&, int, const std::string&)>());
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",

@@ -16,22 +16,24 @@ end
 
 local rect = Layout.rect
 
--- Balance long section lists over two lines, even in the smallest window.
+-- Fit longer groups into a compact grid with balanced rows.
 local function sections(layout, page, y)
     local count = Catalog.sectionCount(page)
     if count == 1 then return y end
     local height, gap = layout.compact and 26 or 36, 4
-    local first = count > 5 and math.ceil(count / 2) or count
+    if layout.dense then height, gap = clamp((layout.h - 420) * 0.075 + 20, 20, 26), 3 end
+    local rows = count <= 5 and 1 or math.ceil(count / 4)
+    local first = math.ceil(count / rows)
     for i = 1, count do
-        if i == first + 1 then y = y + height + gap end
-        local column, columns = i - 1, first
-        if i > first then column, columns = column - first, count - first end
+        local column = (i - 1) % first
+        if i > 1 and column == 0 then y = y + height + gap end
+        local columns = math.min(first, count - i + column + 1)
         local width = (layout.size + gap) / columns
         local area = rect(layout.x + column * width, y, width - gap, height)
         area.label = Catalog.rows(page, i).title
         layout.sections[i] = area
     end
-    return y + height + clamp(layout.h * 0.019, 5, 20)
+    return y + height + (layout.dense and 5 or clamp(layout.h * 0.019, 5, 20))
 end
 
 function Layout.new(page, section, picker)
@@ -50,6 +52,7 @@ function Layout.new(page, section, picker)
     local icon = compact and 31 or 39
     local layout = {
         w = w, h = h, x = x, size = size, stage = stage, compact = compact, footer = footer,
+        dense = page == 5 and h < 510,
         random = rect(x + size - diceW, (tabsY - tabHeight) / 2 + 3, diceW, tabHeight),
         undo = rect(stage - pad - 2 * icon - 5, pad, icon, icon),
         redo = rect(stage - pad - icon, pad, icon, icon),
@@ -77,7 +80,7 @@ function Layout.new(page, section, picker)
     local start = sections(layout, page, tabsY + tabHeight + clamp(h * 0.02, 6, 20))
     local space = math.min(145, (footer - start - 5) / #entries)
     local rowH = math.min(tabHeight, space * 0.48)
-    local labelH = math.min(compact and 20 or 31, space - rowH - 4)
+    local labelH = math.min(compact and 20 or 31, space - rowH - (layout.dense and 3 or 4))
     layout.fontSize = math.min(compact and 15 or 19, labelH - 2)
     for i, entry in ipairs(entries) do
         local y = start + (i - 0.5) * space
@@ -86,7 +89,7 @@ function Layout.new(page, section, picker)
         if row.id == "hair" then row.open = rect(x + 40, row.y, size - 80, rowH) end
         row.top = row.y - labelH
         row.count = Look.limits[row.id] or #row.options
-        row.reset = row.kind == "slider" and (row.count + 1) / 2 or entries.reset
+        row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
         row.tight = space < 70
         if row.kind == "swatches" then
             row.radius = math.min(rowH / 2 - 1, size / #row.options / 2 - 4)

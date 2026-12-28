@@ -5,7 +5,7 @@ local Identity = {}
 
 -- Favor moderate proportions while leaving the full range available for defining features.
 function Identity.generate(pick, existing)
-    local look = {}
+    local look = Look.neutral()
     for i = 1, Look.originalCount do
         local key = Look.fields[i]
         look[key] = pick(key == "outfit" and 7 or Look.limits[key])

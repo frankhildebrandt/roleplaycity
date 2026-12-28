@@ -9,8 +9,12 @@ local bareHands = {gloves = 1, notice = "Vorschau ohne Handschuhe"}
 local ears = {hair = 9, notice = "Vorschau ohne Haare"}
 local closeups = {
     torso = {jacket = 1, notice = "Vorschau ohne Jacke"},
-    waist = {trousers = Look.limits.trousers, notice = "Vorschau ohne Hose"},
-    socks = {trousers = Look.limits.trousers, shoes = Look.limits.shoes, notice = "Vorschau ohne Hose und Schuhe"},
+    waist = {bottom = 1, trousers = Look.limits.trousers, notice = "Vorschau ohne Hose"},
+    socks = {bottom = 1, trousers = Look.limits.trousers, shoes = Look.limits.shoes, shoeCut = 1,
+        notice = "Vorschau ohne Hose und Schuhe"},
+    hosiery = {trousers = 8, bottom = 1, lower = 5, briefs = 6, shoes = 4, shoeCut = 1, socks = 4,
+        dress = 1, costume = 1, swim = 1, coat = 1,
+        notice = "Vorschau mit freien Beinen"},
     hair = {hat = 1, mask = 1, notice = "Vorschau ohne Hut und Maske"},
     ringsL = bareHands, ringsR = bareHands,
     earL = ears, earR = ears,

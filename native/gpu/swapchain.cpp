@@ -7,12 +7,14 @@
 #include <limits>
 #include <memory>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace rpc::gpu {
 namespace {
 SDL_Window* claimed{};
 SDL_GPUTexture* target{};
+SDL_GPUTexture* marker{};
 SDL_GPUCommandBuffer* buffer{};
 uint32_t targetWidth{}, targetHeight{};
 
@@ -33,11 +35,29 @@ void resizeTarget() {
     target = next;
     targetWidth = info.width;
     targetHeight = info.height;
+    if (!marker && std::string_view(SDL_GetGPUDeviceDriver(device())) == "vulkan") {
+        info.width = info.height = 1;
+        marker = SDL_CreateGPUTexture(device(), &info);
+        if (!marker) displayError("allocate canvas marker");
+    }
+}
+
+// Vulkan in SDL 3.4 may move a render target when a separate mesh upload is submitted.
+// Register a transfer on the drawing command buffer to keep all passes on the same allocation.
+void retainCanvas() {
+    if (!marker) return;
+    auto* copy = SDL_BeginGPUCopyPass(buffer);
+    if (!copy) displayError("begin canvas transfer");
+    const SDL_GPUTextureLocation source{target, 0, 0, 0, 0, 0};
+    const SDL_GPUTextureLocation destination{marker, 0, 0, 0, 0, 0};
+    SDL_CopyGPUTextureToTexture(copy, &source, &destination, 1, 1, 1, false);
+    SDL_EndGPUCopyPass(copy);
 }
 
 void acquire() {
     buffer = SDL_AcquireGPUCommandBuffer(device());
     if (!buffer) displayError("acquire command buffer");
+    retainCanvas();
 }
 
 // The swapchain can change size or disappear while the game is drawing.
@@ -144,6 +164,7 @@ void releaseTargets() {
     }
     SDL_WaitForGPUIdle(device());
     shutdown();
+    if (marker) SDL_ReleaseGPUTexture(device(), std::exchange(marker, nullptr));
     if (target) SDL_ReleaseGPUTexture(device(), std::exchange(target, nullptr));
     if (claimed) SDL_ReleaseWindowFromGPUDevice(device(), std::exchange(claimed, nullptr));
 }

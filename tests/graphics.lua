@@ -1,6 +1,25 @@
+if arg[2] == "readback" then return require("tests.readback") end
+if arg[2] == "windows" then return require("tests.window_graphics") end
+if arg[2] == "coastline" then return require("tests.coastline_graphics") end
+if arg[2] == "moewenhof" then return require("tests.moewenhof_graphics") end
+if arg[2] == "gaengeviertel" then return require("tests.gaengeviertel_graphics") end
+if arg[2] == "lotsenreihe" then return require("tests.lotsenreihe_graphics") end
+if arg[2] == "eigenheim" then return require("tests.eigenheim_graphics") end
+if arg[2] == "torso" then return require("tests.torso_graphics") end
+if arg[2] == "footwear" then return require("tests.footwear_graphics") end
+if arg[2] == "tops" then return require("tests.tops_graphics") end
+if arg[2] == "bottoms" then return require("tests.bottoms_graphics") end
+if arg[2] == "stockings" then return require("tests.stockings_graphics") end
+if arg[2] == "coats" then return require("tests.coats_graphics") end
+if arg[2] == "swimwear" then return require("tests.swimwear_graphics") end
+if arg[2] == "costumes" then return require("tests.costumes_graphics") end
+if arg[2] == "underwear" then return require("tests.underwear_graphics") end
+if arg[2] == "shadows" then return require("tests.shadow_origin") end
+if arg[2] == "neighbours" or arg[2] == "streets" then return require("tests.street_graphics") end
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
 if arg[2] == "postprocess" then return require("tests.postprocess") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
+if arg[2] == "stege" then return require("tests.stege_graphics") end
 if arg[2] == "lichtflut" then return require("tests.lichtflut_graphics") end
 if arg[2] == "speicher" then return require("tests.speicher_graphics") end
 if arg[2] == "signs" then return require("tests.signs") end
@@ -21,6 +40,7 @@ local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
+if arg[2] == "dresses" then return require("tests.dresses_graphics")(client.scene.renderer) end
 if arg[2] == "clothing" then return require("tests.layers")(client.scene.renderer) end
 if arg[2] == "characters" then return require("tests.character_graphics")(client, Game) end
 if arg[2] == "hair_picker" then return require("tests.hair_picker_graphics")(client, Game) end

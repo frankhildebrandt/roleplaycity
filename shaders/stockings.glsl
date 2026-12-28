@@ -1,11 +1,3 @@
-// Top and depth of the welt, in metres on the taller rig, starting with cut 2.
-const vec2 stockingWelts[12] = vec2[12](
-    vec2(0.142, 0.018), vec2(0.254, 0.042), vec2(0.362, 0.028),
-    vec2(0.430, 0.057), vec2(0.501, 0.043), vec2(0.585, 0.032),
-    vec2(0.616, 0.062), vec2(0.672, 0.025), vec2(0.665, 0.072),
-    vec2(0.668, 0.074), vec2(0.609, 0.038), vec2(0.790, 0.132)
-);
-
 float stockingCover = 0.0;
 
 // Exposed pixels keep the original skin illumination in the studio and in the world.
@@ -176,21 +168,7 @@ float stockingKnit(vec2 at, vec2 pixel) {
     return 0.85 + 0.41 * stitch - 0.24 * channel;
 }
 
-// The leg mesh ends at the garment. Let both ribbons meet that edge, even on a high cut.
-vec3 stockingStraps(vec3 cloth, float u, float rise, vec2 pixel) {
-    float across = (0.18 - abs(u - 0.25)) * 0.42 - 0.13 * rise;
-    float width = max(pixel.x * 0.42, pixel.y);
-    float ribbon = stockingLine(across, 0.009, width) * smoothstep(-0.016 - width, -0.016 + width, rise);
-    float clip = max(abs(across) - 0.013, abs(rise - 0.001) - 0.013);
-    float buckle = 1.0 - smoothstep(-width, width, clip);
-    float trim = stockingLine(abs(across) - 0.0065, 0.0008, width);
-    vec3 tape = detail.rgb * (0.72 + 0.30 * trim);
-    float metal = max(stockingLine(clip + 0.002, 0.0018, width),
-                      stockingLine(rise - 0.002, 0.002, width)) * buckle;
-    float cover = max(ribbon, buckle);
-    stockingCover = max(stockingCover, cover);
-    return mix(mix(cloth, tape, cover), vec3(0.88, 0.75, 0.51), metal);
-}
+#include "stocking_cuffs.glsl"
 
 // Follow the bent shin and thigh axes in the morphed bind pose. Both ankle parts share this frame.
 vec2 stockingRadial(vec3 p, bool second) {
@@ -215,55 +193,32 @@ float stockingFoot(float across, bool second) {
     return 1.0 - 0.22 * cap - 0.19 * stockingLine(edge, 0.0014, pixel);
 }
 
-// Keep the cuff legible even when the shaft has a print.
-vec3 stockingBand(int cut, vec3 yarn, float rib, float u, float depth, float hem, vec2 pixel) {
-    vec3 band = detail.rgb * (0.82 + 0.20 * rib);
-    if (cut == 5 || cut == 8) {
-        float stripe = stockingLine(abs(depth - 0.028) - 0.010, 0.0055, pixel.y);
-        band = mix(band, yarn, 0.91 * stripe);
-    } else if (cut == 10) {
-        float trim = stockingLine(abs(depth - 0.036) - 0.026, 0.0017, pixel.y);
-        band = mix(band, yarn, 0.53 * trim);
-    } else if (cut == 11) {
-        vec2 repeat = vec2(12.0 * u, (depth - 0.009) * 31.0);
-        band = stockingLace(detail.rgb, yarn, repeat, max(12.0 * pixel.x, 31.0 * pixel.y));
-        band = mix(band, yarn, 0.61 * stockingLine(hem - 0.002, 0.0016, pixel.y));
-    } else if (cut == 13) {
-        float offset = depth - 0.116;
-        float inset = 1.0 - smoothstep(0.010 - pixel.y, 0.010 + pixel.y, abs(offset));
-        vec2 stitch = vec2(12.0 * u, 50.0 * offset);
-        float width = 12.0 * pixel.x + 50.0 * pixel.y;
-        float braid = max(stockingStripe(stitch.x + stitch.y, 0.041, width),
-                          stockingStripe(stitch.x - stitch.y, 0.041, width));
-        float border = stockingLine(abs(offset) - 0.011, 0.0012, pixel.y);
-        band = mix(band, yarn, 0.58 * max(braid * inset, border));
-    }
-    return band;
-}
-
 // Measure all derivatives before the per-pixel decision to keep the original skin.
 vec3 stockingColor(vec3 skin) {
     int fields = int(-detail.w / 64.0);
-    int cut = (fields & 15) + 1;
-    int pattern = ((fields >> 4) & 15) + 1;
-    bool second = (fields & 256) != 0;
-    int weave = (fields >> 9) + 1;
+    int cut = (fields & 31) + 1;
+    int pattern = ((fields >> 5) & 15) + 1;
+    bool second = (fields & 512) != 0;
+    int weave = ((fields >> 10) & 7) + 1;
+    int finish = (fields >> 13) + 1;
+    bool straps = finish == 8 || finish == 15;
     vec3 p = vec3(abs(rest.x), rest.yz) / (second ? 0.903 : 1.0);
     vec2 radial = stockingRadial(p, second);
     float u = atan(radial.x, radial.y) * 0.15915494;
     vec2 pixel = max(vec2(0.00001), vec2(length(fwidth(normalize(radial))) * 0.15915494, fwidth(p.y)));
-    vec2 welt = stockingWelts[cut - 2];
-    float depth = welt.x - p.y;
+    float top = stockingTops[cut - 2];
+    float width = stockingWidth(top, finish);
+    float depth = top - p.y;
     if (cut == 2) depth -= 0.17 * radial.y;
-    float scallop = cut == 11 ? 0.006 * cos(75.39822 * u) : 0.0;
-    float fade = 1.0 - smoothstep(0.25, 0.72, 12.0 * pixel.x);
-    float hem = cut == 11 ? depth - 0.006 - scallop * fade : depth;
-    float edge = max(0.0001, 0.65 * mix(fwidth(depth), fwidth(depth - scallop), fade));
+    vec2 scallop = stockingScallop(finish, u);
+    float fade = 1.0 - smoothstep(0.25, 0.72, scallop.y * pixel.x);
+    float hem = depth - scallop.x * fade;
+    float edge = max(0.0001, 0.65 * mix(fwidth(depth), fwidth(depth - scallop.x), fade));
     stockingCover = smoothstep(-edge, edge, hem);
     float close = 1.0 - smoothstep(0.001, 0.004, length(fwidth(rest)));
     float knit = layerRib(p.y, 0.0024);
     float foot = stockingFoot(radial.x, second);
-    if (stockingCover == 0.0 && cut != 12) return skin;
+    if (stockingCover == 0.0 && !straps) return skin;
 
     vec3 dye = detail.rgb;
     bool pale = dot(dye, vec3(0.26, 0.63, 0.11)) > 0.52;
@@ -281,16 +236,18 @@ vec3 stockingColor(vec3 skin) {
     }
     if (weave == 6) cloth *= stockingKnit(at, pixel);
     float rib = stockingStripe(64.0 * u, 0.22, 64.0 * pixel.x) - 0.44;
-    if (cut == 3 || cut == 4) cloth *= 1.0 + rib * (cut == 3 ? 0.24 : 0.12);
-    float seam = stockingLine(0.5 - abs(u), 0.005, pixel.x);
-    if (cut == 4 || cut == 9 || cut == 12) cloth *= 1.0 - 0.33 * seam;
-    vec3 band = stockingBand(cut, yarn, rib, u, depth, hem, pixel);
-    float cuff = 1.0 - smoothstep(welt.y - pixel.y, welt.y + pixel.y, depth);
-    cloth = mix(cloth, band, cuff);
-    cloth *= 1.0 - 0.23 * stockingLine(depth - welt.y + 0.003, 0.0011, pixel.y);
+    float cuff = 0.0;
+    if (width > 0.0) {
+        cuff = 1.0 - smoothstep(width - pixel.y, width + pixel.y, depth);
+        if (cuff > 0.0) {
+            vec3 band = stockingBand(finish, yarn, rib, u, depth, hem, width, pixel);
+            cloth = mix(cloth, band, cuff);
+            cloth *= 1.0 - 0.23 * stockingLine(depth - width + 0.003, 0.0011, pixel.y);
+        }
+    }
     float shaft = smoothstep(0.052, 0.105, p.y);
     stockingCover *= mix(1.0, density, shaft * (1.0 - cuff));
-    if (cut == 12) cloth = stockingStraps(cloth, u, -depth, pixel);
+    if (straps) cloth = stockingStraps(cloth, u, -depth, pixel, top);
     if (stockingCover == 0.0) return skin;
     cloth = mix(dye, cloth, shaft);
     float fibre = close > 0.0 ? tissue(rest * 770.0) * close : 0.0;

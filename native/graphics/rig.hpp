@@ -20,11 +20,12 @@ namespace rpc {
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
 using MorphChannels = std::array<int, morphCount>;
+struct TorsoShape;
 
 class SkinMesh {
   public:
     SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-             const MorphChannels& channels);
+             const MorphChannels& channels, TorsoShape shape);
     SkinMesh(const SkinMesh&) = delete;
     SkinMesh& operator=(const SkinMesh&) = delete;
 #ifdef RPC_GPU
@@ -43,11 +44,15 @@ class SkinMesh {
 };
 
 class Surface {
+    void upload(Image image, int body, const std::string& code);
+
   public:
     explicit Surface(const std::string& path);
+    Surface(int body, const std::string& ink);
     Surface(const std::string& path, int body, const std::string& code);
     Surface(const Surface&) = delete;
     Surface& operator=(const Surface&) = delete;
+
 #ifdef RPC_GPU
     SDL_GPUTexture* texture() const { return map.get(); }
 

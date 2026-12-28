@@ -1,0 +1,70 @@
+local Stockings = require("games.linden.character.stockings")
+local Fabrics = require("games.linden.character.fabrics")
+
+local texture = {}
+local function skin(mesh)
+    return {mesh = mesh, texture = texture, color = 0xe9c5af, kind = 1, variant = 0, transparent = false}
+end
+
+local function checkPart(part, name, look)
+    assert(part.mesh == name and part.texture == texture and part.color == 0xe9c5af)
+    assert(part.transparent == false and part.kind == 16)
+    assert(part.accent == Fabrics.palette[look.stockingsColor])
+    assert(part.variant < 0 and part.variant % 64 == 0)
+    local fields = -part.variant / 64
+    assert(fields % 32 + 1 == look.stockings)
+    assert(math.floor(fields / 32) % 16 + 1 == look.stockingsPrint)
+    assert(math.floor(fields / 512) % 2 + 1 == look.body)
+    assert(math.floor(fields / 1024) % 8 + 1 == (look.stockingsWeave or 1))
+    assert(math.floor(fields / 8192) + 1 == (look.stockingsCuff or 1))
+end
+
+-- A saved look with no stocking fields must be indistinguishable from an explicit opt-out.
+for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 22}}) do
+    local part = skin("legs")
+    Stockings.fit(look, part, nil)
+    assert(part.kind == 1 and part.accent == nil and part.variant == 0)
+end
+
+assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 21 and #Stockings.cuffs == 16)
+assert(#Stockings.weaves == 6 and #Fabrics.colors == 16 and #Fabrics.palette == 16 and #Fabrics.prints == 16)
+
+local function checkWeaves(look, name)
+    for weave = 1, #Stockings.weaves do
+        look.stockingsWeave = weave
+        local legs, feet = skin("legs"), skin(name)
+        Stockings.fit(look, legs, feet)
+        checkPart(legs, "legs", look)
+        checkPart(feet, name, look)
+    end
+    return #Stockings.weaves
+end
+
+local count = 0
+for body = 1, 2 do
+    for cut = 2, #Stockings.names do
+        local look = {body = body, stockings = cut}
+        for color = 1, #Fabrics.colors do
+            for pattern = 1, #Fabrics.prints do
+                look.stockingsColor, look.stockingsPrint = color, pattern
+                for cuff = 1, #Stockings.cuffs do
+                    look.stockingsCuff = cuff
+                    count = count + checkWeaves(look, pattern % 2 == 0 and "ankles" or "feet")
+                end
+            end
+        end
+        local legs, feet = skin("legs"), skin("ankles")
+        Stockings.fit(look, nil, nil)
+        Stockings.fit(look, nil, feet)
+        Stockings.fit(look, legs, nil)
+        checkPart(legs, "legs", look)
+        checkPart(feet, "ankles", look)
+    end
+end
+
+local shoe = {kind = 14, variant = 12}
+local foot = skin("feet")
+Stockings.fit({stockings = 3}, shoe, foot)
+assert(shoe.kind == 14 and shoe.variant == 12 and shoe.accent == nil)
+checkPart(foot, "feet", {body = 1, stockings = 3, stockingsColor = 1, stockingsPrint = 1})
+print("PASS stockings | " .. count .. " fits, missing layers and original skin data")

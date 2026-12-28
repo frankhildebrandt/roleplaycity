@@ -8,7 +8,7 @@ local Inbox = require("games.linden.social.inbox")
 local store = {records = {}}
 function store:read(name) return self.records[name] end
 function store:write(name, data)
-    if self.failed or #data > 1024 then return false end
+    if self.failed or #data > 2048 then return false end
     self.records[name] = data
     return true
 end

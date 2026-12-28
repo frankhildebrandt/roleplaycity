@@ -54,6 +54,11 @@ if(RPC_SERVER_ONLY)
     return()
 endif()
 
+add_executable(torso-shape-test tests/torso_shape.cpp)
+target_compile_features(torso-shape-test PRIVATE cxx_std_20)
+target_include_directories(torso-shape-test PRIVATE native)
+add_test(NAME torso-shape COMMAND torso-shape-test)
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
@@ -83,12 +88,18 @@ endif()
 
 include(cmake/launcher.cmake)
 
-foreach(suite world seating streaming island island_map objects cafe workshop
+foreach(suite world seating streaming island streets island_map objects cafe workshop
               venues environment station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity editor motion playback audio network contacts phone capacity
               lookout activation corners nature materials facades visibility accessories cosmetics doors profiles
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker
               hair_motion prop_catalog gestures
+              avenue_crowns
+              neighbours collection footwear
+              outfit_layers
+              stege swimwear
+              dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats
+              windows coastline inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher
               plant_cache
               tattoo_studios
@@ -101,4 +112,5 @@ foreach(suite world seating streaming island island_map objects cafe workshop
 endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
+set_tests_properties(coastline stege inselgut PROPERTIES TIMEOUT 90)
 set_tests_properties(audio PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

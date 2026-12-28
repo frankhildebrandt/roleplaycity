@@ -8,18 +8,27 @@ local me = Game.spawn(1, "Frank")
 local original = me.state.look
 local installed = {}
 for page in ipairs(Catalog.tabs) do
+    Catalog.each(page, function(field)
+        assert(not installed[field], field)
+        installed[field] = true
+    end)
     for section = 1, Catalog.sectionCount(page) do
         for _, row in ipairs(Catalog.rows(page, section)) do
             local field, kind, choices = row[1], row[3], row[4]
-            assert(not installed[field], field)
-            installed[field] = true
-            if kind ~= "slider" and field ~= "template" then assert(#choices == Look.limits[field], field) end
+            if field == "shoePair" then
+                assert(#choices == Look.limits.shoes + Look.limits.shoeCut - 1)
+            elseif field == "stockingLength" then
+                assert(#choices == Look.limits.stockings)
+            elseif kind ~= "slider" and field ~= "template" then
+                assert(#choices == Look.limits[field], field)
+            end
         end
     end
 end
 
--- Sweep every choice individually. A slider must never change its packed neighbor.
-for _, field in ipairs(Look.fields) do
+-- Sweep every choice individually. A slider must never change its neighbor, only later features lengthen a code.
+local neutral, released = Look.neutral(), 68
+for i, field in ipairs(Look.fields) do
     assert(installed[field], field)
     local draft = Look.neutral()
     for v = 1, Look.limits[field] do
@@ -31,6 +40,7 @@ for _, field in ipairs(Look.fields) do
         local body, height = Look.size(code)
         assert(body == draft.body and height == draft.height)
         local expected = draft.hair <= 11 and 32 or 33
+        if i > released and v ~= neutral[field] then expected = expected + i - released end
         assert(#Game.state.encode(me.state) == expected and #code + 3 == expected)
     end
     for _, invalid in ipairs({0, 1.5, Look.limits[field] + 1}) do
@@ -40,7 +50,7 @@ for _, field in ipairs(Look.fields) do
 end
 
 me.state.look = original
-for _, data in ipairs({"", original .. "1", original:sub(1, -2), "../skin", "1\n" .. original, "1113121165566222"}) do
+for _, data in ipairs({"", original .. "3", original .. "7", original:sub(1, -2), "../skin", "1\n" .. original, "1113121165566222"}) do
     assert(not Game.action(nil, me, nil, "ch:" .. data))
 end
 for i = 1, #original do
@@ -48,7 +58,7 @@ for i = 1, #original do
     assert(not Look.valid(broken) and not Game.action(nil, me, nil, "ch:" .. broken))
 end
 assert(me.state.look == original)
-assert(#original == (Look.decode(original).hair <= 11 and 29 or 30) and #Look.fields == 68)
+assert(#original == (Look.decode(original).hair <= 11 and 29 or 30) and #Look.fields == 108)
 assert(not Look.valid("_" .. original:sub(2)))
 assert(Look.upgrade("4010700VVVVVVOOOOOF2") == Look.encode(Look.neutral()))
 assert(Look.upgrade("76DJm65qVVXVjOOceHF2") == Templates.codes[5])

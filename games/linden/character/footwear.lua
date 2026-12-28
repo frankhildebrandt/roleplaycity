@@ -1,0 +1,45 @@
+local Fabrics = require("games.linden.character.fabrics")
+local Torso = require("games.linden.character.torso")
+local Footwear = {}
+local bodies = {"male", "female"}
+local rigs = {}
+local meshes = setmetatable({}, {__mode = "v"})
+local socks = {0x303138, 0xe7e5df, 0x213554}
+
+-- Cut one keeps the original shoe and barefoot choices in Layers.
+Footwear.names = {
+    "Standard", "Laufschuh", "Hallenschuh", "Basketballschuh", "Skateschuh", "Stadtsneaker",
+    "Mokassin", "Bootsschuh", "Pennyloafer", "Oxford", "Budapester",
+    "Friesenstiefel", "Arbeitsschuh", "Wanderstiefel", "Chelsea-Boot", "Westernstiefel",
+    "Reitstiefel", "Schnürstiefel", "Stiefelette", "Polarstiefel",
+    "Sandalen", "Flipflops", "Pantoletten", "Römersandalen", "Ballerinas", "Espadrilles",
+    "Slingbacks", "Pumps", "Stilettos", "Keilsandalen", "Plateausandalen",
+}
+
+-- Keep the skin and its tattoo atlas available for sheer stockings on open shoes.
+function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered, stockings)
+    local body, cut = bodies[look.body], look.shoeCut
+    if cut == 1 or not Footwear.names[cut] then return end
+    local shape = look.build .. look.fitness .. (covered and 1 or 0)
+    rigs[body] = rigs[body] or Rig.new("assets/characters/footwear-" .. body .. ".glb")
+    local rig, previous = rigs[body], targets.tucked
+    targets.tucked = covered and 1 or 0
+    local pair = add("shoe" .. cut, Fabrics.texture, 18, Fabrics.palette[look.shoeColor], shape, rig)
+    pair.accent, pair.variant = Fabrics.palette[look.shoeAccent], cut
+    local color = not stockings and socks[look.socks]
+    local name = cut >= 21 and "shoeFeet" .. cut or cut >= 12 and "shoeShins" or "shoeAnkles"
+    if color then name = name .. "Sock" end
+    local key = Torso.key(body, name, shape, targets)
+    local mesh = meshes[key] or rig:part(name, targets, animated)
+    meshes[key] = mesh
+    targets.tucked = previous
+    local skin = parts[1]
+    local foot = {
+        mesh = mesh, texture = color and skin.texture or lowerSkin(), kind = color and 14 or 1,
+        color = color or skin.color, variant = color and 5 + look.socks or 0, transparent = false,
+    }
+    parts[#parts + 1] = foot
+    return foot
+end
+
+return Footwear

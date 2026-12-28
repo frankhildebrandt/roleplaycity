@@ -1,3 +1,4 @@
+local Collection = require("games.linden.character.collection")
 local Clothing = {}
 
 -- Indices are shared by the editor, rendering and saved characters. Append new choices deliberately.
@@ -22,6 +23,8 @@ for _, side in ipairs({"L", "R"}) do
     for i = 1, 5 do Clothing.labels["ring" .. side .. i] = ring end
 end
 
+for key, labels in pairs(Collection.labels) do Clothing.labels[key] = labels end
+
 -- Eight symbols for the additional garment slots. The original dye, pants, outfit and glasses stay in the base.
 Clothing.groups = {
     {"trousers", "lower"}, {"jacket", "gloves", "shoes"}, {"socks", "neck", "hat"},
@@ -31,6 +34,7 @@ Clothing.groups = {
 
 -- A v1 or v2 suit always starts with its matching trousers and no extra layers.
 function Clothing.defaults(look)
+    Collection.defaults(look)
     for _, group in ipairs(Clothing.groups) do
         for _, key in ipairs(group) do look[key] = 1 end
     end

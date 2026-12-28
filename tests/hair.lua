@@ -43,13 +43,24 @@ for id, cut in ipairs(Hair.cuts) do
             player.state.look = code
             local packet = Game.state.encode(player.state)
             assert(#packet <= Protocol.stateLimit and Game.state.decode(packet).look == code)
-            assert(not Look.valid(code:sub(1, -2)) and not Look.valid(code .. "0"))
+            assert(not Look.valid(code:sub(1, -2)) and not Look.valid(code .. "3"))
         end
         local other = Game.spawn(1, player.name)
         assert(Save.restore(sim.world, other, {}, assert(Save.encode(player)), Game.radius))
         assert(other.state.look == player.state.look and other.wardrobe == player.wardrobe)
     end
 end
+
+-- The catalogue may grow to 138 cuts before a look needs another format.
+Look.limits.hair = 138
+for id = 1, Look.limits.hair do
+    local draft = Look.neutral()
+    draft.hair, draft.stockingsCuff = id, 16
+    local code = Look.encode(draft)
+    local read = Look.decode(code)
+    assert(#code == 40 + (id < 12 and 29 or id < 75 and 30 or 31) and read.hair == id and read.stockingsCuff == 16)
+end
+Look.limits.hair = #Hair.cuts
 
 -- Reject every unassigned escape and suffix, including truncated extensions.
 for i = 55, 63 do

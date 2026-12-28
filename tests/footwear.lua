@@ -1,0 +1,83 @@
+local Look = require("games.linden.character.look")
+local Ownership = require("games.linden.character.ownership")
+local Footwear = require("games.linden.character.footwear")
+local Appearance = require("games.linden.duty.appearance")
+local Dressing = require("games.linden.editor.dressing")
+local Preview = require("games.linden.editor.preview")
+local Sheet = require("games.linden.editor.sheet")
+
+-- Dress a figure without any of the new pairs.
+local function previous(body)
+    local look = Look.neutral()
+    look.body, look.hair, look.bustL = body, Look.limits.hair, 2
+    look.stockings, look.stockingsWeave, look.swimPrint = 6, 6, 16
+    local owned = Ownership.initial(Look.encode(look))
+    assert(Ownership.valid(owned))
+    assert(not Ownership.has(owned, "shoeCut", 2) and Ownership.has(owned, "shoeCut", 1))
+    return look, owned
+end
+
+-- Check every model in all pairs of colours.
+local function palette(body)
+    local look, owned = previous(body)
+    for cut = 2, #Footwear.names do
+        Dressing.set(look, "shoeCut", cut)
+        assert(look.shoes == 4 and look.stockings == 6)
+        for color = 1, Look.limits.shoeColor do
+            for accent = 1, Look.limits.shoeAccent do
+                look.shoeColor, look.shoeAccent = color, accent
+                local copy = Look.decode(Look.encode(look))
+                assert(copy.bustL == 2 and copy.stockingsWeave == 6)
+                assert(copy.shoeCut == cut and copy.shoeColor == color and copy.shoeAccent == accent)
+            end
+        end
+        local acquired = Ownership.add(owned, look)
+        assert(Ownership.valid(acquired) and Ownership.has(acquired, "shoeCut", cut))
+        assert(not Ownership.has(owned, "shoeCut", cut))
+        assert(Appearance.dress(look, 8).shoeCut == 1 and look.shoeCut == cut)
+    end
+end
+
+-- Inventory cycling only visits owned pairs. Close-ups must not alter the actual outfit.
+local function closet(body)
+    local look, owned = previous(body)
+    local preview = setmetatable({player = {}}, Preview)
+    local editor = {draft = look, remember = {}, preview = preview, profile = {owned = owned}}
+    local sheet = Sheet.new(editor)
+    sheet:select(15)
+    assert(preview.view == "feet")
+    sheet:change(1)
+    assert(look.shoeCut == 1 and look.shoes == 4)
+    sheet:change(1)
+    assert(look.shoeCut == 1 and look.shoes == 1)
+    for _, cut in ipairs({7, 17, 29}) do
+        Dressing.set(look, "shoeCut", cut)
+        editor.profile.owned = Ownership.add(editor.profile.owned, look)
+    end
+    sheet:change(-1)
+    assert(look.shoeCut == 17)
+    sheet:change()
+    assert(look.shoeCut == 1 and look.shoes == 4)
+    sheet:change()
+    assert(look.shoeCut == 17)
+    for _, cut in ipairs({29, 1, 1, 7}) do
+        sheet:change(1)
+        assert(look.shoeCut == cut)
+    end
+    sheet:change(1)
+    assert(look.shoeCut == 17)
+    for _, view in ipairs({"socks", "hosiery"}) do
+        preview.view, preview.zoom = view, 1
+        local close = Look.decode(preview:selection(look, false))
+        assert(close.shoeCut == 1 and close.shoes == 4 and look.shoeCut == 17)
+    end
+    Dressing.set(look, "shoes", 2)
+    assert(look.shoeCut == 1 and look.shoes == 2)
+end
+
+assert(#Footwear.names == 31)
+for body = 1, 2 do
+    palette(body)
+    closet(body)
+end
+print("PASS footwear | 15360 model and colour combinations, inventory and duty")

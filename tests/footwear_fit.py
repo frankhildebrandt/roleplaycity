@@ -1,0 +1,152 @@
+"""Verify the shipped pairs, pressure points and rig seams without modelling data or a window."""
+
+from itertools import product
+
+import numpy as np
+
+from stockings_fit import seam, shape
+from tattoo_layers import Part, at_origin, joined
+from wardrobe_assets import ASSETS, Library
+
+
+CUTS = range(2, 32)
+OPEN = range(21, 32)
+SKIN = ["shoeAnkles", "shoeShins", *(f"shoeFeet{i}" for i in OPEN)]
+
+
+def cross(points, faces):
+    a, b, c = points[faces].transpose(1, 0, 2)
+    return np.cross(b - a, c - a)
+
+
+def shapes(name, points, faces, offsets):
+    """Compare every changing triangle with the original winding, including tucked cuffs."""
+    rest = cross(points, faces)
+    assert (np.linalg.norm(rest, axis=1) > 1e-12).all(), name
+    for tucked in (0, 1):
+        base = points + tucked * offsets.get("tucked", 0)
+        if tucked:
+            assert (np.sum(rest * cross(base, faces), axis=1) > 0).all(), (name, "tucked")
+        moving = np.zeros(len(points), dtype=bool)
+        for key, delta in offsets.items():
+            if key != "tucked":
+                moving |= np.any(delta != 0, axis=1)
+        if not moving.any():
+            continue
+        affected = moving[faces].any(axis=1)
+        for build, fitness in product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)):
+            xyz = shape((base, faces, offsets), build, fitness)
+            changed = cross(xyz, faces[affected])
+            assert (np.sum(rest[affected] * changed, axis=1) > 0).all(), (name, build, fitness, tucked)
+
+
+def flexion(lib, name, data, faces, offsets):
+    """Compare skinned normals against the winding at full ankle and toe flexion."""
+    points = data["POSITION"].astype(float)
+    faces = faces[points[faces[:, 0], 0] > 0]
+    joints, weights = data["JOINTS_0"], data["WEIGHTS_0"]
+    foot, ball = (lib.joints.index(joint) for joint in ("foot_r", "ball_r"))
+    for joint, angle in ((foot, -0.60), (foot, 0.42), (ball, 0.72)):
+        pivot = -lib.bind[joint, 12:15]
+        moving = (joints == joint) | (joints == ball)
+        weight = (weights * moving).sum(axis=1, keepdims=True)
+        mean = weight[faces].mean(axis=1)
+        c, s = np.cos(angle), np.sin(angle)
+        delta = np.array([[0, 0, 0], [0, c - 1, s], [0, -s, c - 1]])
+        for build, fitness, tucked in ((0, 0, 0), (-1, 1, 1), (1, -1, 1)):
+            xyz = shape((points, faces, offsets), build, fitness) + tucked * offsets.get("tucked", 0)
+            rest = cross(xyz, faces)
+            normal = rest + mean * (rest @ delta)
+            posed = xyz + weight * ((xyz - pivot) @ delta)
+            assert (np.sum(normal * cross(posed, faces), axis=1) > 0).all(), (name, angle, build)
+
+
+def read(lib, name):
+    """Validate joint indices, unit weights, material and every generated vertex stream."""
+    mesh = lib.meshes[name]
+    primitive, = mesh["primitives"]
+    material = lib.doc["materials"][primitive["material"]]
+    assert material["alphaMode"] == "OPAQUE"
+    attrs = primitive["attributes"]
+    count = lib.doc["accessors"][attrs["POSITION"]]["count"]
+    data = {key: lib.read(i).reshape(count, -1) for key, i in attrs.items()}
+    faces = lib.read(primitive["indices"]).reshape(-1, 3)
+    assert faces.max() < count < 65536 and all(np.isfinite(v).all() for v in data.values())
+    assert np.allclose(np.linalg.norm(data["NORMAL"], axis=1), 1)
+    weights, joints = data["WEIGHTS_0"], data["JOINTS_0"]
+    assert (weights >= 0).all() and np.allclose(weights.sum(axis=1), 1)
+    assert joints.max() < len(lib.joints)
+    points = data["POSITION"]
+    for sign, side in ((-1, "l"), (1, "r")):
+        select = sign * points[:, 0] > 0
+        used = set(joints[select][weights[select] > 0])
+        assert {lib.joints[i] for i in used} <= {bone + side for bone in ("calf_", "foot_", "ball_")}
+    targets = zip(mesh.get("extras", {}).get("targetNames", []), primitive.get("targets", []), strict=True)
+    offsets = {key: lib.read(target["POSITION"]).reshape(-1, 3) for key, target in targets}
+    shapes(name, points, faces, offsets)
+    flexion(lib, name, data, faces, offsets)
+    return data, faces, offsets
+
+
+def heel_contact(shoe, skin, pivot, sign):
+    """Ray-test the actual heel pad against the top triangles of the exported footbed."""
+    x, _, z = skin.T
+    heel = skin[(abs(x * sign - pivot[0]) < 0.020) & (z > pivot[2] + 0.007) & (z < pivot[2] + 0.038)]
+    point = heel[heel[:, 1].argmin()]
+    hits, bary = at_origin(shoe[:, :, ::2] - point[::2])
+    levels = (shoe[hits, :, 1] * bary).sum(axis=1)
+    assert len(levels) and -0.0015 < point[1] - levels.max() < 0.0007, (point, levels)
+    return point[1]
+
+
+def check(body, directory=ASSETS):
+    lib = Library(directory.resolve() / f"footwear-{body}")
+    base, layers = Library(body), Library("layers-" + body)
+    assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
+    assert set(lib.meshes) == {f"shoe{i}" for i in CUTS} | {name + end for name in SKIN for end in ("", "Sock")}
+    legs = Part(layers, "legs")
+    for name in SKIN:
+        seam(layers, "legs", lib, name)
+        assert joined(legs, Part(lib, name)) == 42
+        skin = read(lib, name)[0]
+        sock = read(lib, name + "Sock")[0]
+        assert not skin["_DETAIL"].any() and not skin["TEXCOORD_1"].any()
+        assert (sock["TEXCOORD_0"][:, 1] > 0).any()
+        if name.startswith("shoeFeet"):
+            assert np.array_equal(skin["TEXCOORD_0"], Part(layers, "feet").uv)
+
+    pivot = -lib.bind[lib.joints.index("foot_r"), 12:15]
+    ball = -lib.bind[lib.joints.index("ball_r"), 12:15]
+    profiles = set()
+    for cut in CUTS:
+        name = f"shoe{cut}"
+        data, faces, offsets = read(lib, name)
+        points = data["POSITION"]
+        roles, constant = data["TEXCOORD_1"].T
+        assert {0, 1} <= set(roles) <= set(range(10)) and (constant == 1).all(), name
+        assert (np.ptp(roles[faces], axis=1) == 0).all()
+        assert np.allclose(points[:len(points)//2] * [-1, 1, 1], points[len(points)//2:])
+        ground = points[points[:, 1] < 1e-6]
+        assert points[:, 1].min() == 0 and not offsets.get("tucked", np.zeros_like(points))[points[:, 1] == 0].any()
+        assert ground[:, 2].max() > pivot[2] and ground[:, 2].min() < ball[2] + 0.012, name
+        assert (points + offsets.get("tucked", 0))[:, 1].max() <= 0.191, name
+        profiles.add((len(faces), *np.round(points.max(axis=0), 4)))
+        if cut not in OPEN:
+            continue
+        for end in ("", "Sock"):
+            skin = lib.garment(f"shoeFeet{cut}" + end)[0]
+            for sign in (-1, 1):
+                rear = heel_contact(points[faces], skin, pivot, sign)
+                front = skin[skin[:, 2] < ball[2] + 0.01, 1].min()
+                assert 0 < front < 0.045
+                if cut == 22:
+                    assert abs(rear - front) < 0.003
+                if cut in (27, 28, 29, 30, 31):
+                    assert rear > front + (0.070 if cut == 29 else 0.026), (name, rear, front)
+    assert len(profiles) == len(CUTS)
+    print(f"PASS {body} | 30 pairs, 63 shapes, tucked shafts, ankle and toe flexion, 13 seams and 44 heel contacts")
+
+
+if __name__ == "__main__":
+    for rig in ("male", "female"):
+        check(rig)

@@ -28,7 +28,8 @@ function Panel.layout(count, rows)
     local pad = small and 14 or 28
     local x, size = w - side + pad, side - 2*pad
     local top, tab = small and 55 or 94, small and 31 or 43
-    local first = top + tab + (small and 8 or 18)
+    local lines = math.max(1, math.ceil(count / 5))
+    local first = top + lines * tab + (small and 8 or 18)
     local footer = h - (small and 78 or 121)
     local gap = small and 4 or 8
     local height = math.min((footer - first) / rows, small and 58 or 78)
@@ -41,7 +42,11 @@ function Panel.layout(count, rows)
         back = rect(x, buttons, size * 0.44, btn),
         next = rect(x + size * 0.44 + 9, buttons, size * 0.56 - 9, btn),
     }
-    for i = 1, count do layout.tabs[i] = rect(x + (i-1)*size/count, top, size/count, tab) end
+    for i = 1, count do
+        local line = math.floor((i - 1) / 5)
+        local width = size / math.min(5, count - line * 5)
+        layout.tabs[i] = rect(x + (i - 1) % 5 * width, top + line * tab, width, tab)
+    end
     for i = 1, rows do layout.rows[i] = rect(x, first + (i-1)*height, size, height - gap) end
     return layout
 end

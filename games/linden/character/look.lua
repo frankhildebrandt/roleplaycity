@@ -1,3 +1,5 @@
+local Torso = require("games.linden.character.torso")
+local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
 local symbols = require("games.linden.symbols")
@@ -28,10 +30,10 @@ end
 Look.originalCount = #Look.fields
 Look.limits.outfit = #Clothing.labels.outfit
 
--- Cut 12 is an escape in the original five-freckle slot. Existing codes remain byte-identical.
-local extended = Look.limits.hair + 1
+-- Cut 12 is an escape in the original five-freckle slot and adds a symbol. From cut 75 on, a second one follows.
+local extended, again = Look.limits.hair + 1, 63
 Look.limits.hair = #Hair.cuts
-assert(Look.limits.hair < extended + 64)
+assert(Look.limits.hair < extended + again + 64)
 
 -- Each group fits one URL-safe symbol. Only new cuts have a suffix.
 local groups = {
@@ -57,6 +59,26 @@ for _, group in ipairs(cosmetics) do
     end
 end
 
+-- Every later feature has a symbol of its own, in this order. Append new ones so that shorter codes stay valid.
+local details = {
+    "chest", "bust", "neckline", "bustL", "bustR", "liftL", "liftR", "cleavage",
+    "dress", "dressColor", "dressPrint", "bra", "braColor", "braPrint", "briefs", "briefsColor", "briefsPrint",
+    "stockings", "stockingsColor", "stockingsPrint", "top", "topColor", "topPrint", "bottom", "bottomColor",
+    "bottomPrint", "coat", "coatColor", "coatPrint", "costume", "costumeColor", "costumePrint", "swim", "swimColor",
+    "swimPrint", "stockingsWeave", "shoeCut", "shoeColor", "shoeAccent", "stockingsCuff",
+}
+local neutral = {}
+local function detail(key, limit, default)
+    assert(limit <= 64, key)
+    Look.limits[key], neutral[key] = limit, default
+end
+for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
+for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
+for _, key in ipairs(details) do
+    assert(neutral[key], key)
+    Look.fields[#Look.fields + 1] = key
+end
+
 local combinations = {}
 for i, group in ipairs(groups) do
     local n = 1
@@ -65,16 +87,41 @@ for i, group in ipairs(groups) do
     combinations[i] = n
 end
 
-function Look.valid(code)
-    if type(code) ~= "string" or (#code ~= #groups and #code ~= #groups + 1) then return false end
+-- Return an escaped cut and the position of its last symbol.
+local function readHair(code)
+    local at = #groups + 1
+    local n = symbols.index[code:byte(at)]
+    if n ~= again then return n and extended + n, at end
+    n = symbols.index[code:byte(at + 1)]
+    return n and extended + again + n, at + 1
+end
+
+-- Return where the details start and an escaped cut. The code ends with the last detail that is not neutral.
+local function validate(code)
+    if type(code) ~= "string" or #code < #groups then return end
     for i, count in ipairs(combinations) do
         local value = symbols.index[code:byte(i)]
-        if not value or value >= count then return false end
+        if not value or value >= count then return end
     end
     local cut = math.floor(symbols.index[code:byte(3)] / Look.limits.freckles) + 1
-    if cut ~= extended then return #code == #groups end
-    local suffix = symbols.index[code:byte(#groups + 1)]
-    return suffix ~= nil and extended + suffix <= Look.limits.hair
+    local base, hair = #groups, nil
+    if cut == extended then
+        hair, base = readHair(code)
+        if not hair or hair > Look.limits.hair then return end
+    end
+    local count = #code - base
+    if count > #details then return end
+    local last
+    for i = 1, count do
+        last = symbols.index[code:byte(base + i)]
+        if not last or last >= Look.limits[details[i]] then return end
+    end
+    if last and last + 1 == neutral[details[count]] then return end
+    return base, hair
+end
+
+function Look.valid(code)
+    return validate(code) ~= nil
 end
 
 function Look.size(code)
@@ -84,8 +131,8 @@ function Look.size(code)
 end
 
 function Look.decode(code)
-    assert(Look.valid(code), "Invalid character")
-    local look = {}
+    local look, base, hair = {}, validate(code)
+    assert(base, "Invalid character")
     for i, group in ipairs(groups) do
         local value = symbols.index[code:byte(i)]
         for j = #group, 1, -1 do
@@ -94,8 +141,18 @@ function Look.decode(code)
             value = math.floor(value / Look.limits[key])
         end
     end
-    if look.hair == extended then look.hair = extended + symbols.index[code:byte(#code)] end
+    look.hair = hair or look.hair
+    for i, key in ipairs(details) do
+        local value = symbols.index[code:byte(base + i)]
+        look[key] = value and value + 1 or neutral[key]
+    end
     return look
+end
+
+local function choice(look, key)
+    local n = look[key]
+    assert(n and n >= 1 and n <= Look.limits[key] and n % 1 == 0, key)
+    return n
 end
 
 function Look.encode(look)
@@ -103,22 +160,29 @@ function Look.encode(look)
     for i, group in ipairs(groups) do
         local value = 0
         for _, key in ipairs(group) do
-            local n, limit = look[key], Look.limits[key]
-            assert(n and n >= 1 and n <= limit and n % 1 == 0, key)
+            local n = choice(look, key)
             if key == "hair" and n >= extended then
-                code[#groups + 1], n = symbols[n - extended], extended
+                local rest = n - extended
+                code[#groups + 1] = rest < again and symbols[rest] or symbols[again] .. symbols[rest - again]
+                n = extended
             end
-            value = value * limit + n - 1
+            value = value * Look.limits[key] + n - 1
         end
         code[i] = symbols[value]
     end
-    return table.concat(code)
+    local base, size = #code, #code
+    for i, key in ipairs(details) do
+        local n = choice(look, key)
+        code[base + i] = symbols[n - 1]
+        if n ~= neutral[key] then size = base + i end
+    end
+    return table.concat(code, "", 1, size)
 end
 
 function Look.neutral()
     local look = {}
     for i, key in ipairs(Look.fields) do
-        look[key] = i <= Look.originalCount and (Look.limits[key] + 1) / 2 or 1
+        look[key] = i <= Look.originalCount and (Look.limits[key] + 1) / 2 or neutral[key] or 1
     end
     look.body, look.profile, look.age, look.skin, look.eyes = 1, 1, 1, 2, 1
     look.hair, look.color, look.beard, look.outfit, look.dye, look.glasses = 1, 2, 1, 1, 1, 1

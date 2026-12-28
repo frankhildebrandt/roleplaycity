@@ -1,50 +1,68 @@
+local Collection = require("games.linden.character.collection")
 local bit = require("bit")
 local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
 local Ownership = {}
 
--- A byte per slot records every choice acquired so far. The empty option is always available.
+-- Every choice owns one bit and four choices share a hex digit. Released slots keep their places.
 local empty = {outfit = 8, trousers = 8, lower = 5, shoes = 4, socks = 4}
 local keys = {"outfit", "dye", "pants", "glasses"}
 for _, group in ipairs(Clothing.groups) do
     for _, key in ipairs(group) do keys[#keys + 1] = key end
 end
-local index = {}
-for i, key in ipairs(keys) do index[key] = i * 2 - 1 end
+local released = #keys * 2
+for _, key in ipairs(Collection.fields) do keys[#keys + 1] = key end
 
 function Ownership.empty(key)
     return empty[key] or 1
+end
+
+local index, neutral = {}, ""
+for _, key in ipairs(keys) do
+    local room = Collection.labels[key] and Collection.room or 8
+    neutral = neutral .. ("%0" .. room / 4 .. "x"):format(2 ^ (Ownership.empty(key) - 1))
+    index[key] = {last = #neutral, room = room}
 end
 
 function Ownership.slot(key)
     return index[key] ~= nil
 end
 
-local function mask(owned, key)
-    local i = index[key]
-    return tonumber(owned:sub(i, i + 1), 16)
+-- A record leaves out its neutral rest, so later slots read as empty in every older one.
+local function read(owned, key, value)
+    local at = index[key].last - math.floor((value - 1) / 4)
+    local digit = tonumber((at > #owned and neutral or owned):sub(at, at), 16)
+    return at, digit, 2 ^ ((value - 1) % 4)
+end
+
+function Ownership.has(owned, key, value)
+    if key == "bra" and value == 17 then return true end
+    local _, digit, flag = read(owned, key, value)
+    return bit.band(digit, flag) ~= 0
 end
 
 function Ownership.valid(owned)
-    if type(owned) ~= "string" or #owned ~= 2 * #keys or not owned:match("^[0-9a-f]+$") then return false end
+    if type(owned) ~= "string" or #owned < released or #owned > #neutral then return false end
+    if owned:find("[^0-9a-f]") then return false end
     for _, key in ipairs(keys) do
-        local n = mask(owned, key)
-        if n >= 2 ^ Look.limits[key] or bit.band(n, 2 ^ (Ownership.empty(key) - 1)) == 0 then return false end
+        if not Ownership.has(owned, key, Ownership.empty(key)) then return false end
+        for value = Look.limits[key] + 1, index[key].room do
+            if Ownership.has(owned, key, value) then return false end
+        end
     end
     return true
 end
 
-function Ownership.has(owned, key, value)
-    return bit.band(mask(owned, key), 2 ^ (value - 1)) ~= 0
-end
-
 function Ownership.add(owned, look)
-    local nextItems = {}
-    for i, key in ipairs(keys) do
-        local n = owned and mask(owned, key) or 2 ^ (Ownership.empty(key) - 1)
-        nextItems[i] = ("%02x"):format(bit.bor(n, 2 ^ (look[key] - 1)))
+    local record = owned or ""
+    record = record .. neutral:sub(#record + 1)
+    for _, key in ipairs(keys) do
+        local at, digit, flag = read(record, key, look[key])
+        record = record:sub(1, at - 1) .. ("%x"):format(bit.bor(digit, flag)) .. record:sub(at + 1)
     end
-    return table.concat(nextItems)
+    local size = #record
+    while size > released and record:byte(size) == neutral:byte(size) do size = size - 1 end
+    return record:sub(1, size)
 end
 
 function Ownership.initial(code)

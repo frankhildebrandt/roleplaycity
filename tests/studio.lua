@@ -10,6 +10,18 @@ function Studio.portrait(p, look, rows)
     return 0.1 + rows * 1.04 * scale, Motion.eyeHeight(look.body, false, look.height) - 0.052 * scale
 end
 
+-- Build a natural step from consecutive samples ending at the centre of the tile.
+local function approach(avatar, p, time)
+    local x, z = p.x, p.z
+    for frame = p.lead, 1, -1 do
+        local remaining = frame * p.speed / 60
+        p.x, p.z = x + math.sin(p.yaw) * remaining, z + math.cos(p.yaw) * remaining
+        p.distance = (p.lead - frame) * p.speed / 60
+        avatar:animate(p, time - frame / 60)
+    end
+    p.x, p.z, p.distance = x, z, p.lead * p.speed / 60
+end
+
 function Studio.sheet(renderer, name, columns, rows, setup, caption)
     local w, h = window.size()
     window.begin()
@@ -22,6 +34,7 @@ function Studio.sheet(renderer, name, columns, rows, setup, caption)
         local distance, target, time = setup(p, i)
         time = time or (1 - 1.73 * p.id)
         local avatar = Avatar.new()
+        if p.lead then approach(avatar, p, time) end
         avatar:studioShadow(renderer, p, time, target, p.center and 0.95 or 2.6)
         overlay.clip(math.floor(x - w / columns / 2 + 0.5), math.floor(y - h / rows / 2 + 0.5),
                      math.ceil(w / columns), math.ceil(h / rows))

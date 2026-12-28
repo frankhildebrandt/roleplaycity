@@ -38,7 +38,18 @@ local function sample(steps)
     return view, bytes, parts
 end
 
+-- Use the longest legal state on every row in the offline model, including extended hair and posture.
+local Look = require("games.linden.character.look")
+local Collection = require("games.linden.character.collection")
+for _, p in pairs(sim.players) do
+    local look = Look.decode(p.state.look)
+    look.hair = Look.limits.hair
+    for _, key in ipairs(Collection.fields) do look[key] = Look.limits[key] end
+    p.state.look, p.state.walk = Look.encode(look), 6
+    assert(#Game.state.encode(p.state) <= Protocol.stateLimit)
+end
 local initial, full, chunks = sample(0)
+for id, p in pairs(sim.players) do assert(initial.players[id].state.look == p.state.look) end
 assert(chunks > 1)
 for _, p in pairs(sim.players) do sim:input(p, {x = 0, z = 1}) end
 local moving, motion = sample(3)

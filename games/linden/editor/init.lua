@@ -1,3 +1,4 @@
+local Dressing = require("games.linden.editor.dressing")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Catalog = require("games.linden.editor.catalog")
@@ -81,7 +82,12 @@ function Editor:focus(section)
     self.preview.view = self.page == 4 and "hair" or nil
     if self.page == 5 then return self:choose(1) end
     if self.page == 4 then return self.preview:angle(1) end
-    self.preview.zoom = self.page == 2 and 0 or 1
+    if self.page == 2 then
+        self.preview:frame("proportions", self.draft)
+        if section == 1 then self.preview.zoom = 0 end
+        return
+    end
+    self.preview.zoom = 1
     self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
 end
 
@@ -117,14 +123,15 @@ end
 
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
 function Editor:set(field, value)
-    if value == (self.draft[field] or self.template) then return end
+    if value == (Dressing.value(self.draft, field) or self.template) then return end
     self.history:record(self)
     if field == "template" then
         if self.template == 1 then self.custom = self.draft end
         self:replace(value == 1 and self.custom or Look.decode(Templates.codes[value]))
         self.template = value
     else
-        self.template, self.custom, self.draft[field] = 1, nil, value
+        self.template, self.custom = 1, nil
+        Dressing.set(self.draft, field, value)
     end
 end
 
@@ -135,8 +142,27 @@ function Editor:randomize()
         self:replace(Identity.generate(math.random))
         return
     end
+    if self.page == 2 and self.section == 2 then
+        for _, row in ipairs(Catalog.rows(2, 2)) do self.draft[row[1]] = math.random(2, 4) end
+        return
+    end
+    if self.page == 5 and self.section >= 8 then
+        local rows = Catalog.rows(self.page, self.section)
+        for i, row in ipairs(rows) do
+            local field = row[1]
+            Dressing.set(self.draft, field, math.random(i == 1 and 2 or 1, Look.limits[field] or #row[4]))
+        end
+        self.preview.zoom = 0
+        return
+    end
     local choices = Identity.generate(math.random, self.draft)
-    Catalog.each(self.page, function(field) self.draft[field] = choices[field] end)
+    if self.page == 2 then
+        choices.neckline = math.random(Look.limits.neckline)
+        choices.chest, choices.bust = math.random(Look.limits.chest), math.random(Look.limits.bust)
+        for _, row in ipairs(Catalog.rows(2, 1)) do self.draft[row[1]] = choices[row[1]] end
+    else
+        Catalog.each(self.page, function(field) self.draft[field] = choices[field] end)
+    end
     if self.page == 5 then self.preview.zoom = 0 end
 end
 

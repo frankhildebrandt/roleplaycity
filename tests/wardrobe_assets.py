@@ -12,6 +12,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets" / "characters"
 ANGLES = np.linspace(0, 2 * np.pi, 72, endpoint=False)
 HEIGHTS = np.linspace(-0.027, 0.081, 10)
 SEATED_ANGLES = np.linspace(0, 2 * np.pi, 360, endpoint=False)
+FLY_RAYS = np.array(list(itertools.product(np.linspace(-0.030, 0.030, 13), np.linspace(-0.080, -0.010, 15))))
 
 
 class Library:
@@ -81,12 +82,12 @@ def coverage(garment, pelvis, build, fitness, short=0):
     return np.array([section(triangles[near], height) for height in HEIGHTS])
 
 
-def check_seated(base, jacket, pelvis, build, fitness):
-    """Flex both thighs by 82 degrees. The padded jacket used to separate from its jeans here."""
-    attrs = base.meshes["male_casualsuit05"]["primitives"][0]["attributes"]
+def seated(base, name, garment, pelvis, build, fitness, short=0):
+    """Flex both thighs by 82 degrees using the selected mesh's own joint weights."""
+    attrs = base.meshes[name]["primitives"][0]["attributes"]
     joints = base.read(attrs["JOINTS_0"]).reshape(-1, 4)
     weights = base.read(attrs["WEIGHTS_0"]).reshape(-1, 4)
-    vertices = morph(jacket, pelvis, build, fitness)
+    vertices = morph(garment, pelvis, build, fitness, short)
     posed = vertices.copy()
     angle = np.deg2rad(82)
     c, s = np.cos(angle), np.sin(angle)
@@ -96,12 +97,46 @@ def check_seated(base, jacket, pelvis, build, fitness):
         pivot = -base.bind[bone, 12:15] - pelvis
         yz = vertices[:, 1:] - pivot[1:]
         posed[:, 1:] += weight[:, None] * (yz @ [[c, s], [-s, c]] - yz)
-    triangles = posed[jacket[1]]
+    return posed[garment[1]]
+
+
+def check_seated(base, jacket, pelvis, build, fitness):
+    """The padded jacket used to separate from its jeans here."""
+    triangles = seated(base, "male_casualsuit05", jacket, pelvis, build, fitness)
     waist = (abs(triangles[:, :, 0]) < 0.33).all(axis=1)
     waist &= (triangles[:, :, 1].min(axis=1) < 0.082) & (triangles[:, :, 1].max(axis=1) > 0.04)
     band = triangles[waist]
     for height in np.arange(0.04, 0.082, 0.001):
         assert section(band, height, SEATED_ANGLES).all(), ("Seated waistband", build, fitness, height)
+
+
+def lower_halves(base, garments, bottoms, sets):
+    """Reuse the split indices so jacket hems cannot mask a folded fly in a complete outfit."""
+    def material(name):
+        return base.meshes[name]["primitives"][0]["material"]
+
+    cuts = {name: garments[name] for name in bottoms}
+    legs = {material(name): garment[1] for name, garment in cuts.items()}
+    for name in sets:
+        points, _, offsets = garments[name]
+        cuts[name] = (points, legs[material(name)], offsets)
+    return cuts
+
+
+def fly_covered(triangles):
+    """Trace front rays along the seated fly. The nearest fabric must face the viewer."""
+    near = (triangles[:, :, 0].min(axis=1) <= 0.030) & (triangles[:, :, 0].max(axis=1) >= -0.030)
+    near &= (triangles[:, :, 1].min(axis=1) <= -0.010) & (triangles[:, :, 1].max(axis=1) >= -0.080)
+    a, b, c = triangles[near].transpose(1, 0, 2)
+    u, v = b - a, c - a
+    area = np.cross(u, v)[:, 2]
+    divisor = np.where(area != 0, area, 1)
+    x, y = FLY_RAYS.T[:, :, None] - a[:, :2].T[:, None]
+    s = (x * v[:, 1] - y * v[:, 0]) / divisor
+    t = (y * u[:, 0] - x * u[:, 1]) / divisor
+    hit = (area != 0) & (s >= 0) & (t >= 0) & (s + t <= 1)
+    depth = np.where(hit, a[:, 2] + s * u[:, 2] + t * v[:, 2], np.inf)
+    return hit.any(axis=1).all() and (area[depth.argmin(axis=1)] < 0).all()
 
 
 def check(body):
@@ -115,6 +150,7 @@ def check(body):
     sets = [name for name in base.meshes if name.startswith("male_")]
     assert len(sets) == 7
     garments = {name: base.garment(name) for name in tops + bottoms + sets}
+    cuts = lower_halves(base, garments, bottoms, sets)
     shorts = layers.garment("shorts")
     faces = shorts[1]
     edges = np.column_stack((faces.ravel(), np.roll(faces, 1, axis=1).ravel()))
@@ -125,11 +161,16 @@ def check(body):
         for name in sets:
             assert visible[name].all(), (body, build, fitness, name)
         check_seated(base, garments["male_casualsuit05"], pelvis, build, fitness)
+        for name, cut in cuts.items():
+            triangles = seated(base, name, cut, pelvis, build, fitness)
+            assert fly_covered(triangles), ("Seated fly", body, name, build, fitness)
         for cut in (0, 1):
             visible[cut] = coverage(shorts, pelvis, build, fitness, cut)
+            triangles = seated(layers, "shorts", shorts, pelvis, build, fitness, cut)
+            assert fly_covered(triangles), ("Seated shorts", body, cut, build, fitness)
         for top, bottom in itertools.product(tops, bottoms + [0, 1]):
             assert (visible[top] | visible[bottom]).all(), (body, build, fitness, top, bottom)
-    print(f"PASS {body} | 63 shapes, opaque waist, seated jacket, closed shorts, matching skeletons and glasses")
+    print(f"PASS {body} | 63 shapes, opaque waist, seated fly and jacket, closed shorts, matching skeletons and glasses")
 
 
 if __name__ == "__main__":
