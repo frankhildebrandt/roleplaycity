@@ -41,6 +41,10 @@ class Lamps {
 
     void add(const Lamp& lamp) { submitted.push_back(lamp); }
 
+    // The scene submits fixed fixtures first. Moving lights are appended independently on each frame.
+    void saveFixtures() { fixtures = submitted; }
+    void useFixtures() { submitted = fixtures; }
+
     // Take over all lamps since the last call, as seen by a player at this point.
     void publish(Vector3 viewer);
     int count() const { return static_cast<int>(order.size()); }
@@ -77,7 +81,7 @@ class Lamps {
     LampGrid grid;
     LampShadows cubes;
     Block block{};
-    std::vector<Lamp> submitted, known;
+    std::vector<Lamp> submitted, known, fixtures;
     std::vector<size_t> order;
     std::vector<int> assigned;
     Vector3 anchor{};

@@ -38,9 +38,9 @@ Stages stages(Program program) {
     case Program::canopy:
         return {"world.vs", "canopy.fs", MeshBuffer::input(false)};
     case Program::depth:
-        return {"world.vs", "depth.fs", MeshBuffer::input(false)};
+        return {"caster.vs", "depth.fs", MeshBuffer::input(false)};
     case Program::cover:
-        return {"world.vs", "cover.fs", MeshBuffer::input(false)};
+        return {"caster.vs", "cover.fs", MeshBuffer::input(false)};
     case Program::person:
     case Program::personDepth:
         return {"person.vs", "person.fs", MeshBuffer::input(true)};

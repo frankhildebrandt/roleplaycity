@@ -29,9 +29,6 @@ out vec2 secondary;
 out vec3 fiber;
 out vec3 rest;
 
-#include "light.glsl"
-#include "daylight.glsl"
-
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
     vec4 point = vec4(vertexPosition, 1.0);
@@ -66,5 +63,4 @@ void main() {
     secondary = vertexTexCoord2;
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
     gl_ClipDistance[0] = mirrorDistance(offset.y + origin.y - 0.025);
-    setDaylight();
 }

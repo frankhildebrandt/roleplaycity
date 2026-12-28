@@ -76,7 +76,7 @@ end
 
 function Horizon.new()
     return setmetatable({
-        patches = {}, nearby = {}, rows = {}, water = sea(), sky = sky(),
+        patches = {}, rows = {}, batch = TerrainBatch.new(), water = sea(), sky = sky(),
         range = 2, detail = 2,
     }, Horizon)
 end
@@ -104,9 +104,10 @@ end
 -- Swap complete covers together so each building belongs to exactly one mesh.
 local function publish(self)
     release(self.patches, self.required)
-    self.patches, self.required, self.nearby, self.rows = self.required, nil, {}, {}
+    self.patches, self.required, self.rows = self.required, nil, {}
+    self.batch = TerrainBatch.new()
     for _, patch in pairs(self.patches) do
-        if patch.near then self.nearby[#self.nearby + 1] = patch end
+        self.batch:add(patch.mesh, patch.x, patch.z, patch.size, patch.near)
     end
     for origin = -48, 0, 48 do
         local dx, dz = self.cx - origin, self.cz
@@ -139,15 +140,7 @@ end
 function Horizon:draw(renderer, camera, shadow)
     local dx, dz = math.sin(camera.yaw), -math.cos(camera.yaw)
     local close = camera.reflected or (shadow and shadow < self.range * 48 + 48)
-    local patches = close and self.nearby or self.patches
-    for _, p in pairs(patches) do
-        local x, z = p.x + p.size / 2 - camera.eye.x, p.z + p.size / 2 - camera.eye.z
-        local visible = camera.overview or x * dx + z * dz > -p.size * 0.71 - 16
-        if shadow then visible = max(abs(x), abs(z)) < shadow + p.size / 2 end
-        if visible then
-            renderer:draw(p.mesh, 0, 0, 0, 0, 0, 0)
-        end
-    end
+    self.batch:draw(renderer, camera.eye.x, camera.eye.z, dx, dz, shadow or 0, close or false, camera.overview or false)
     if not shadow and not camera.reflected then
         for _, x in ipairs(self.rows) do
             if camera.overview or (x - camera.eye.x) * dx - camera.eye.z * dz > -24 then

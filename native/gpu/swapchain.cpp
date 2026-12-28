@@ -133,6 +133,13 @@ void beginDrawing() {
     acquire();
 }
 
+// Run the light passes while the CPU collects the visible meshes. The next submit follows on the same queue.
+void submitShadows() {
+    endFrame();
+    if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit shadows");
+    acquire();
+}
+
 void finishDrawing(bool present) {
     if (!buffer) throw std::logic_error("window.finish requires window.begin");
     endFrame();

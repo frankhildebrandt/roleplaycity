@@ -79,7 +79,12 @@ void Skylight::advance() {
     glBindTexture(GL_TEXTURE_2D, cover.texture.id);
     glBindVertexArray(triangle);
     grid.advance([&](int target, int next) {
-        glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, volumes[target], 0, next);
+        constexpr GLenum slots[]{GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2,
+                                 GL_COLOR_ATTACHMENT3};
+        static_assert(std::size(slots) == SkylightGrid::slicesPerFrame);
+        for (int i = 0; i < SkylightGrid::slicesPerFrame; ++i)
+            glFramebufferTextureLayer(GL_FRAMEBUFFER, slots[i], volumes[target], 0, next + i);
+        glDrawBuffers(SkylightGrid::slicesPerFrame, slots);
         glUniform1f(slice, static_cast<float>(next));
         glDrawArrays(GL_TRIANGLES, 0, 3);
     });

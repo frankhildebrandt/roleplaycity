@@ -13,6 +13,7 @@ local Walkways = require("games.linden.walkways.draw")
 local Doors = require("games.linden.scenery.doors")
 local Motion = require("games.linden.doors.motion")
 local Scenery = {
+    fixedLights = true,
     door = Doors.new, drawDoor = Doors.draw,
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.clocks"),
@@ -86,7 +87,7 @@ local function owns(cell, site)
     return math.abs(site.x - cell.x) <= 24 and math.abs(site.z - cell.z) <= 24
 end
 
--- Submit all lamps of the loaded tiles once per frame, and the street lamps of the whole town.
+-- Fixed fixtures depend only on the visible cells and the street lighting level.
 function Scenery.lights(renderer, tiles, climate)
     local power = climate and climate.lamps or 0
     if power > 0 then City.lights(function(x, z) streetLamp(renderer, x, z, power) end) end

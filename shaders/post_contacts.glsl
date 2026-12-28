@@ -1,23 +1,28 @@
-// March a view-space ray toward the key light. Only the visible surface has known depth.
+// Compute the depth differences of adjacent taps while their independent reads are in flight.
+float traceThree(vec3 origin, vec3 direction, vec3 t, float shadow) {
+    vec3 travel = 0.55 * t * (0.35 + 0.65 * t);
+    vec3 d = -(origin.z + direction.z * travel);
+    vec2 scale = focalScale();
+    vec3 divisor = max(d, nearDistance());
+    vec3 x = ((origin.x + direction.x * travel) * scale.x / divisor - cameraProjection[2].x) * 0.5 + 0.5;
+    vec3 y = ((origin.y + direction.y * travel) * scale.y / divisor - cameraProjection[2].y) * 0.5 + 0.5;
+    vec3 behind = d - vec3(depthAt(vec2(x.x, y.x)), depthAt(vec2(x.y, y.y)), depthAt(vec2(x.z, y.z)));
+    vec3 edge = min(min(x, 1.0 - x), min(y, 1.0 - y));
+    vec3 thickness = 0.07 + 0.18 * travel;
+    vec3 hit = smoothstep(0.003, 0.025, behind) * (1.0 - smoothstep(vec3(0.04), thickness, behind));
+    vec3 fade = smoothstep(0.0, 0.025, edge) * (1.0 - smoothstep(0.12, 0.55, travel));
+    vec3 value = hit * fade * vec3(greaterThan(d, vec3(nearDistance())));
+    shadow = max(shadow, value.x);
+    shadow = shadow >= 0.99 ? shadow : max(shadow, value.y);
+    shadow = shadow >= 0.99 ? shadow : max(shadow, value.z);
+    return shadow;
+}
+
+// Each trace moves monotonically towards the edge of the frustum. Taps past the edge have zero weight.
 float traceContact(vec3 origin, vec3 direction, int steps) {
-    float shadow = 0.0;
-    for (int i = 1; i <= steps; ++i) {
-        float u = (float(i) - 0.5) / float(steps);
-        float travel = 0.55 * u * (0.35 + 0.65 * u);
-        vec3 point = origin + direction * travel;
-        if (point.z >= -nearDistance()) break;
-        vec2 uv = (point.xy * focalScale() / -point.z - cameraProjection[2].xy) * 0.5 + 0.5;
-        vec2 border = min(uv, 1.0 - uv);
-        float edge = min(border.x, border.y);
-        if (edge <= 0.0) break;
-        float behind = -point.z - depthAt(uv);
-        float thickness = 0.07 + 0.18 * travel;
-        if (behind <= 0.003 || behind >= thickness) continue;
-        float hit = smoothstep(0.003, 0.025, behind) * (1.0 - smoothstep(0.04, thickness, behind));
-        float fade = smoothstep(0.0, 0.025, edge) * (1.0 - smoothstep(0.12, 0.55, travel));
-        shadow = max(shadow, hit * fade);
-        if (shadow >= 0.99) break;
-    }
+    float shadow = traceThree(origin, direction, vec3(0.5, 1.5, 2.5) / float(steps), 0.0);
+    if (shadow < 0.99) shadow = traceThree(origin, direction, vec3(3.5, 4.5, 5.5) / float(steps), shadow);
+    if (steps == 9 && shadow < 0.99) shadow = traceThree(origin, direction, vec3(6.5, 7.5, 8.5) / 9.0, shadow);
     return shadow;
 }
 

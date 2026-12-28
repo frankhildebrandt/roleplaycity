@@ -113,6 +113,7 @@ function Objects:door(leaf, id, reachable)
     x, z = x + self.size / 2, z + self.size / 2
     for _, box in ipairs(self.solids:at(x, z) or {}) do
         if box.object == leaf then
+            leaf.door = true
             box.id, box.reachable = id, reachable
             self.doors:add(box, x, z, x, z)
             return box

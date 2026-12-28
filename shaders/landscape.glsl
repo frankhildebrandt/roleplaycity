@@ -54,27 +54,36 @@ void openGround(float dist, inout vec3 color, inout Finish finish) {
 void landscape(float dist, inout vec3 color, inout Finish finish, out float paving) {
     float near = 1.0 - smoothstep(26.0, 90.0, dist);
     float pixel = clamp(0.65 * length(fwidth(offset.xz)), 0.008, 1.4);
-    bool town = color.r > 0.69 && color.g > 0.62 && color.b > 0.64;
-    Finish flatFinish = finish;
-    if (town) {
-        color *= 1.0 + 0.20 * (noiseOn(level, 0.047).r - 0.5);
-        slabs(position.xz * vec2(1.0, 1.6), near, pixel, color, finish);
-    } else {
-        openGround(dist, color, finish);
-    }
-    paving = town ? 1.0 : 0.0;
-    float verge = uv.x;
-    if (verge > 2.4) return;
-    float style = secondary.y, station = secondary.x, track = abs(uv.y);
+    float verge = uv.x, style = secondary.y, station = secondary.x, track = abs(uv.y);
     float road = smoothstep(-1.85, -1.23, style);
-    bool city = style < -0.5;
-    Grain stones = material(GRAVEL, level, vec2(0.0));
-    float shoulder = city ? 1.0 - smoothstep(0.12 - pixel, 0.12 + pixel, verge)
-                          : 1.0 - smoothstep(0.35, 1.45, verge + 1.1 * near * (0.45 - stones.height));
-    vec3 dirt = city ? vec3(0.81, 0.79, 0.71) : vec3(0.57, 0.49, 0.36) * stones.tone;
     float cover = (1.0 - smoothstep(-pixel, pixel, verge)) * road;
-    if (!city) finish.normal = mix(finish.normal, tilt(flatFinish.normal, level, stones.slope), shoulder);
-    color = mix(color, dirt, shoulder * mix(0.86, 1.0, road));
+    bool city = style < -0.5;
+    Finish flatFinish = finish;
+    paving = cover;
+    // Fully paved pixels have no contribution from the terrain, slabs or shoulder underneath.
+    if (cover < 1.0) {
+        bool town = color.r > 0.69 && color.g > 0.62 && color.b > 0.64;
+        if (town) {
+            color *= 1.0 + 0.20 * (noiseOn(level, 0.047).r - 0.5);
+            slabs(position.xz * vec2(1.0, 1.6), near, pixel, color, finish);
+            paving = 1.0;
+        } else {
+            openGround(dist, color, finish);
+        }
+        if (verge > 2.4) return;
+        float shoulder;
+        vec3 dirt;
+        if (city) {
+            shoulder = 1.0 - smoothstep(0.12 - pixel, 0.12 + pixel, verge);
+            dirt = vec3(0.81, 0.79, 0.71);
+        } else {
+            Grain stones = material(GRAVEL, level, vec2(0.0));
+            shoulder = 1.0 - smoothstep(0.35, 1.45, verge + 1.1 * near * (0.45 - stones.height));
+            dirt = vec3(0.57, 0.49, 0.36) * stones.tone;
+            finish.normal = mix(finish.normal, tilt(flatFinish.normal, level, stones.slope), shoulder);
+        }
+        color = mix(color, dirt, shoulder * mix(0.86, 1.0, road));
+    }
     if (cover <= 0.0) return;
     float wheel = 1.0 - smoothstep(0.12, 0.45, abs(abs(track - 1.95) - 0.74));
     vec3 deck = vec3(0.345, 0.355, 0.365);
@@ -85,12 +94,11 @@ void landscape(float dist, inout vec3 color, inout Finish finish, out float pavi
     float seam = fwidth(station) / max(0.01, length(fwidth(offset.xz)));
     float centre = stripe(track, 0.081, pixel) * dash * interior * (1.0 - smoothstep(2.0, 5.0, seam));
     float marking = max(centre, line * (city ? 0.22 : 0.88)) * (1.0 - smoothstep(0.085, 0.39, pixel));
-    marking *= 0.80 + 0.35 * smoothstep(0.30, 0.55, noiseOn(level, 0.83).r);
+    if (marking > 0.0) marking *= 0.80 + 0.35 * smoothstep(0.30, 0.55, noiseOn(level, 0.83).r);
     deck = mix(deck, vec3(0.88, 0.87, 0.79), min(marking, 0.94));
     color = mix(color, deck, cover);
     finish = Finish(normalize(mix(finish.normal, flatFinish.normal, cover)), mix(finish.gloss, flatFinish.gloss, cover),
                     mix(finish.open, flatFinish.open, cover));
-    paving = max(paving, cover);
 }
 
 // Quay paving and the asphalt in front of the shops.

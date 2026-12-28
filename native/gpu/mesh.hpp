@@ -12,17 +12,19 @@ class MeshBuffer {
     MeshBuffer() = default;
     // Borrow raylib's CPU arrays only while packing the transfer buffer.
     explicit MeshBuffer(const Mesh& mesh, std::span<const float> joints = {},
-                        std::span<const std::vector<float>> morphs = {});
+                        std::span<const std::vector<float>> morphs = {}, std::span<const uint32_t> order = {});
     static SDL_GPUVertexInputState input(bool person);
-    bool foliage{};
+    enum class Range { all, opaque, foliage };
+    uint32_t foliage{};
     bool valid() const { return vertices.get() != nullptr; }
     explicit operator bool() const { return valid(); }
-    void draw(SDL_GPURenderPass* pass, uint32_t instances = 1) const;
+    void draw(SDL_GPURenderPass* pass, uint32_t instances = 1, Range range = Range::all) const;
 
   private:
     MeshStorage vertices, indices;
     uint32_t count{}, morphOffset{};
     bool person{};
+    SDL_GPUIndexElementSize elementSize{SDL_GPU_INDEXELEMENTSIZE_16BIT};
 };
 
 // The caller owns both the original image and the returned texture.

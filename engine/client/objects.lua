@@ -1,5 +1,6 @@
 local Visibility = require("engine.client.object_visibility")
 local predict = require("engine.client.object_stream")
+local Groups = require("engine.client.object_groups")
 local clear = require("table.clear")
 local Objects = {}
 Objects.__index = Objects
@@ -15,6 +16,7 @@ function Objects:setQuality(range, detail)
     if self.range == range and self.detail == detail then return end
     self.x, self.queue, self.retired = nil, {}, {}
     self.range, self.detail, self.levels = range, detail, {}
+    self.groups = nil
 end
 
 local function release(asset)
@@ -29,12 +31,13 @@ function Objects:replace(placements, reload)
     end
     self.placements, self.nearby, self.overview = placements, {}, {}
     self.x, self.levels, self.queue, self.retired = nil, {}, {}, {}
-    self.hidden, self.preview = nil, nil
+    self.hidden, self.preview, self.groups = nil, nil, nil
 end
 
 -- Keep a compact list for all passes and the original bucket for distant editor cameras.
 function Objects:update(player, streaming)
     if self.x and (player.x - self.x)^2 + (player.z - self.z)^2 < 64 then return end
+    if self.groups then self.groups:remember(self.levels) end
     local index = self.placements.visibility
     self.nearby = Visibility.collect(index, player, self.range)
     self.overview = index:at(player.x, player.z) or {}
@@ -130,6 +133,7 @@ end
 
 -- Share hand offsets across the colour, reflection and shadow passes without mutating physics.
 function Objects:poses(dynamic, avatars)
+    if self.dynamic ~= dynamic then self.groups = nil end
     self.dynamic = dynamic
     if not dynamic then return end
     for _, item in ipairs(dynamic.moved) do
@@ -147,6 +151,10 @@ function Objects:draw(renderer, camera, shadow)
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
     local items = camera.overview and self.overview or self.nearby
     local moved, hidden = self.dynamic and self.dynamic.moved, self.dynamic and self.dynamic.hidden
+    if renderer.group and not (self.onerror or camera.overview or camera.prediction or self.hidden or self.preview) then
+        self.groups = self.groups or Groups.new()
+        items = self.groups:draw(self, renderer, camera, sx, sz, shadow)
+    end
     local n = #items
     for i = 1, n + (moved and #moved or 0) + (self.preview and 1 or 0) do
         local item = items[i] or (moved and moved[i-n]) or self.preview

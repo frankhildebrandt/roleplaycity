@@ -51,6 +51,7 @@ void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const
     if (!next) throw std::logic_error("Missing scene render pass");
     pass = next;
     active = nullptr;
+    world.surface = -1;
     target = format;
     this->mode = mode;
     this->frame = frame;
@@ -86,14 +87,19 @@ void Recorder::paint(Color tint, SDL_GPUTexture* map) {
     }
 }
 
-void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain) {
+void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool leaves) {
     // Keep early depth rejection for opaque terrain, buildings and static props.
-    bind(mode == Program::world && mesh.foliage ? Program::canopy : mode, rain, rain);
-    world.model = MatrixToFloatV(model);
-    world.surface = rain ? 13 : 0;
-    vertex(1, world);
-    paint(WHITE, nullptr);
-    mesh.draw(pass);
+    bind(leaves ? Program::canopy : mode, rain, rain);
+    const auto placement = MatrixToFloatV(model);
+    const bool changed = world.surface != (rain ? 13 : 0);
+    if (changed || std::memcmp(&world.model, &placement, sizeof(placement)) != 0) {
+        world.model = placement;
+        world.surface = rain ? 13 : 0;
+        vertex(1, world);
+    }
+    if (changed) paint(WHITE, nullptr);
+    using Range = MeshBuffer::Range;
+    mesh.draw(pass, 1, !shading() ? Range::all : leaves ? Range::foliage : Range::opaque);
 }
 
 void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements) {
@@ -120,11 +126,11 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
                                   : (depth ? Program::personDepth : Program::person);
     bind(shader, kind != 0, translucent);
+    world.surface = -1;
     actor.surface = kind;
     actor.detail = detail;
     actor.model = MatrixToFloatV(transform);
     vertex(1, actor);
-    fragment(0, frame);
     fragment(1, Costume{tint, detail, {kind}, actor.blend});
     samplers.diffuse(pass, texture);
     mesh.draw(pass);

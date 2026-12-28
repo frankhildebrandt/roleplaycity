@@ -6,18 +6,13 @@ in vec4 vertexColor;
 in vec2 vertexTexCoord;
 in vec2 vertexTexCoord2;
 #include "frame.glsl"
-uniform mat4 model;             // to positions relative to origin
-uniform vec4 placement[128];    // position and scale, then rotation (x, y, z, w)
-uniform int surface;            // 0 painted geometry, 12 textured objects, 13 rain
+#include "placement.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
 out vec2 uv;
 out vec2 secondary;
 out vec3 screen;
-
-#include "light.glsl"
-#include "daylight.glsl"
 
 // Drops fall along a fixed column. Expand each one to a narrow triangle facing the camera.
 vec3 raindrop() {
@@ -34,10 +29,6 @@ vec3 raindrop() {
     return point - origin;
 }
 
-vec3 turn(vec3 point, vec4 q) {
-    return point + 2.0 * cross(q.xyz, cross(q.xyz, point) + q.w * point);
-}
-
 // Rooted bending follows the same gust front as loose hair. Texture projection stays in rest space.
 vec2 wind(vec3 point) {
     vec2 root = vertexTexCoord + model[3].xz + origin.xz;
@@ -49,19 +40,9 @@ vec2 wind(vec3 point) {
 }
 
 void main() {
-    vec3 point;
-    if (surface == 12) {
-        vec4 place = placement[2 * gl_InstanceID];
-        vec4 rotation = placement[2 * gl_InstanceID + 1];
-        point = place.xyz - origin + turn(vertexPosition, rotation) * place.w;
-        normal = turn(vertexNormal, rotation);
-    } else if (surface == 13) {
-        point = raindrop();
-        normal = vertexNormal;
-    } else {
-        point = vec3(model * vec4(vertexPosition, 1.0));
-        normal = mat3(model) * vertexNormal;
-    }
+    vec3 point = surface == 13 ? raindrop() : placedPosition();
+    normal = surface == 12 ? turn(vertexNormal, placement[2 * gl_InstanceID + 1])
+                           : (surface == 13 ? vertexNormal : mat3(model) * vertexNormal);
     offset = point;
     uv = vertexTexCoord;
     if (surface == 0 && vertexTexCoord2.y == -4.0) {
@@ -87,5 +68,4 @@ void main() {
     gl_Position = clipPosition(viewProjection * vec4(point, 1.0));
     gl_ClipDistance[0] = mirrorDistance(point.y + origin.y - 0.025);
     screen = gl_Position.xyw;
-    setDaylight();
 }

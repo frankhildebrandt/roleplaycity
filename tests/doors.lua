@@ -76,6 +76,9 @@ for _, list in ipairs({world.objects.entrances, world.objects.slidingDoors, worl
         if type(door) == "table" then
             assert(not seen[door.id], "Duplicated door ID")
             seen[door.id] = true
+            for _, leaf in ipairs(door.leaves) do
+                assert(not leaf.object or leaf.object.door, "Moving door entered a static draw group")
+            end
             if door.automatic then automatic = automatic + 1 else manual = manual + 1 end
             cross(door, 1)
             cross(door, -1)

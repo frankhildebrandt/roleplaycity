@@ -1,6 +1,7 @@
 #pragma once
 
 #include "frustum.hpp"
+#include "grid_indices.hpp"
 #ifdef RPC_GPU
 #include "gpu/mesh.hpp"
 #endif
@@ -30,7 +31,8 @@ class Geometry {
     void oval(Vector3 center, Vector3 radius, int sides, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
     void particle(float x, float y, float z, float phase, float seed);
-    void grid(float x, float z, float step, int side, const std::vector<Sample>& samples, bool textured);
+    void grid(float x, float z, float step, int side, const std::vector<Sample>& samples,
+              bool textured, bool skirt);
     bool plant(Vector3 base, float height, float flexibility, int key, float yaw);
     void grass(double x, double y, double z, double seed, double size, int count,
                uint32_t first, uint32_t second, uint32_t third, uint32_t fourth);
@@ -38,7 +40,7 @@ class Geometry {
               uint32_t first, uint32_t second, uint32_t third, uint32_t fourth);
     void still();
     static void clearPlants();
-    std::size_t triangles() const { return vertices.size() / 3; }
+    std::size_t triangles() const { return gridIndices.triangles(vertices.size()); }
     void upload();
     void release();
 #ifdef RPC_GPU
@@ -64,6 +66,7 @@ class Geometry {
     } root;
     float sway = 0;
     Sphere sphere;
+    GridIndices gridIndices;
     std::vector<Vector3> vertices;
     std::vector<Vector3> normals;
     std::vector<Color> colors;

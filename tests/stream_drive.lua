@@ -10,7 +10,7 @@ local routes = {
 }
 local phases = {"frame", "cpu", "wait", "update", "render", "shadows", "finish", "tiles", "horizon",
                 "cells", "tile", "patch", "upload", "objects", "prepare", "draw", "load", "batch",
-                "acquire", "lights", "publish", "color", "geometry", "labels", "flush", "post"}
+                "acquire", "lights", "publish", "color", "geometry", "labels", "flush", "post", "distant"}
 local counts = {"cells_n", "tile_n", "patch_n", "upload_n", "triangles", "load_n", "draw_load_n",
                 "batch_n", "queue", "pending"}
 local row
@@ -41,6 +41,7 @@ local function instrument(scene)
     watch(scene.style.scenery, "labels", "labels")
     watch(scene.tiles, "update", "tiles")
     watch(scene.horizon, "update", "horizon")
+    watch(scene.horizon, "draw", "distant")
     watch(scene.objects, "update", "objects")
     if scene.objects.prepare then watch(scene.objects, "prepare", "prepare") end
     watch(scene.objects, "draw", "draw")
@@ -51,6 +52,7 @@ local function instrument(scene)
     watch(StaticModel, "new", "load")
     local renderer = getmetatable(scene.renderer).__index
     watch(renderer, "objects", "batch")
+    if renderer.group then watch(renderer, "group", "batch") end
     watch(renderer, "illuminate", "publish")
     watch(renderer, "finish", "flush")
     watch(renderer, "endEffects", "post")

@@ -44,25 +44,6 @@ local function crown(g, x, y, z, seed, step)
     g:tube(u, y - 1.4, v, u, y + h, v, w, 0, 4, Materials.needles + (pick < 0.36 and 0x2d5945 or 0x406342))
 end
 
--- Hide gaps along mismatched resolutions. Only the higher edge is visible from outside.
-local function skirt(g, values, n, stride, step, x, z)
-    local function join(a, b)
-        local ax, az = x + (a % n) * step, z + math.floor(a / n) * step
-        local bx, bz = x + (b % n) * step, z + math.floor(b / n) * step
-        local ay, by = values[a * stride + 1], values[b * stride + 1]
-        local tint = values[a * stride + 2] % 0x1000000
-        local bottom = math.min(ay, by) - step
-        g:triangle(ax,ay,az, bx,by,bz, bx,bottom,bz, tint)
-        g:triangle(ax,ay,az, bx,bottom,bz, ax,bottom,az, tint)
-    end
-    for i = 0, n - 2 do
-        join(i, i + 1)
-        join(n * (i + 1) - 1, n * (i + 2) - 1)
-        join(n * n - 1 - i, n * n - 2 - i)
-        join(n * (i + 1), n * i)
-    end
-end
-
 function Ground.patch(p)
     local g = Geometry.new()
     local step = p.near and Terrain.step or p.size / 16
@@ -92,8 +73,7 @@ function Ground.patch(p)
         end
     end
     if dry then
-        g:grid(p.x, p.z, step, n, samples)
-        skirt(g, samples, n, stride, step, p.x, p.z)
+        g:grid(p.x, p.z, step, n, samples, true)
     end
     if not p.near then
         for _, b in ipairs(skyline) do

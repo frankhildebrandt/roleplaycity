@@ -40,13 +40,19 @@ function Visibility.collect(index, point, range)
     return result
 end
 
+function Visibility.limits(self, item)
+    local radius, factor = item.radius, scale[self.detail]
+    return reach(item, self.range), max(16, radius * 3.2) * factor, max(56, radius * 10) * factor
+end
+
 -- Only the main camera updates the hysteresis shared with the shadow pass, which gives its reach.
 function Visibility.level(self, item, camera, sx, sz, shadow)
     local dx, dz = item.cx - camera.eye.x, item.cz - camera.eye.z
     local radius, distance = item.radius, dx*dx + dz*dz
     local previous = self.levels[item]
     local track = not shadow and not camera.reflected and not camera.overview and not camera.prediction
-    local limit = reach(item, self.range) + (previous and 4 or 0)
+    local limit, close, middle = Visibility.limits(self, item)
+    if previous then limit = limit + 4 end
     if shadow then
         limit = min(shadow, limit)
     elseif camera.overview then
@@ -62,9 +68,6 @@ function Visibility.level(self, item, camera, sx, sz, shadow)
         if distance < 8^2 then return 0 end
         return distance < 36^2 and 1 or 2
     end
-    local factor = scale[self.detail]
-    local close = max(16, radius * 3.2) * factor
-    local middle = max(56, radius * 10) * factor
     if not camera.overview then
         if previous == 0 then close = close * 1.12 end
         if previous and previous <= 1 then middle = middle * 1.1 end

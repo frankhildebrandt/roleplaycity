@@ -1,6 +1,7 @@
 #include "canvas.hpp"
 #include "postprocess.hpp"
 #include "recorder.hpp"
+#include "swapchain.hpp"
 #include "graphics/camera.hpp"
 #include "graphics/color.hpp"
 #include "graphics/draw_list.hpp"
@@ -66,6 +67,7 @@ class Renderer {
     void endShadow() {
         submit();
         scene().shadows.finish();
+        if (nearLayer) submitShadows();
     }
 
     void beginCover(float x, float y, float z) {
@@ -100,7 +102,7 @@ class Renderer {
         scene().frame.weather = {clouds, rain, fog, wetness};
     }
 
-    // Submit every fixed lamp once per frame, in any number. Lamps in the open carry farther and show a halo.
+    // Lamps in the open carry farther and show a halo.
     void light(float x, float y, float z, float radius, uint32_t rgb, float intensity,
                sol::optional<bool> open) {
         shine({x, y, z}, radius, rgb, intensity, open.value_or(false) ? rpc::Mount::open : rpc::Mount::room);
@@ -113,6 +115,8 @@ class Renderer {
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) { scene().lamps.publish({x, y, z}); }
+    void saveFixtures() { scene().lamps.saveFixtures(); }
+    void useFixtures() { scene().lamps.useFixtures(); }
     void lampShadows(bool enabled) { scene().lamps.shadows().enable(enabled); }
 
     // Texels per side of the generated materials.
@@ -218,6 +222,11 @@ class Renderer {
         scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), true);
     }
 
+    void group(rpc::StaticModel& asset, const rpc::ObjectGroups& groups, size_t index) {
+        const auto& batch = groups.batch(index);
+        list.add(asset, batch.level, batch.placements, scene().frame.pass != 1);
+    }
+
     void objects(rpc::StaticModel& asset, int level, sol::stack_table values, sol::optional<bool> tilted) {
         rpc::readPlacements(values, tilted.value_or(false), placements);
         list.add(asset, level, placements, scene().frame.pass != 1);
@@ -245,6 +254,7 @@ class Renderer {
     }
 
     void cast(int layer, bool clamp) {
+        nearLayer = clamp && layer == 0;
         start(1, scene().shadows.clip(layer), scene().shadows.origin(layer));
         const Target format{SDL_GPU_TEXTUREFORMAT_INVALID, scene().shadows.depthFormat(),
                             SDL_GPU_SAMPLECOUNT_1, clamp};
@@ -286,6 +296,7 @@ class Renderer {
     std::optional<Scene> resources;
     DrawList list;
     int segments{};
+    bool nearLayer{};
     std::optional<int> cube;
     std::vector<Placement> placements;
     Matrix transform{}, clip{};

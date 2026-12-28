@@ -14,7 +14,8 @@ namespace rpc {
 // Keep in step with shaders/surroundings.glsl and shaders/skylight.fs. Axes are X, Z, Y.
 class SkylightGrid {
   public:
-    static constexpr int side = 96, height = 20, texels = 576;
+    static constexpr int side = 96, height = 20, texels = 576, slicesPerFrame = 4;
+    static_assert(height % slicesPerFrame == 0);
 
     // Look straight down. Move in whole voxels so unchanged places keep exactly the same values.
     Matrix locate(Vector3 focus) {
@@ -41,10 +42,9 @@ class SkylightGrid {
     // Keep sampling the previous volume and its corner until every replacement slice is complete.
     template <class Draw> void advance(Draw draw) {
         if (!baking()) return;
-        constexpr int slicesPerFrame = 4;
-        const int target = 1 - active, last = std::min(height, next + slicesPerFrame);
-        for (; next < last; ++next)
-            draw(target, next);
+        const int target = 1 - active;
+        draw(target, next);
+        next += slicesPerFrame;
         if (baking()) return;
         active = target;
         corner = {pending.x, pending.y, pending.z, 1};

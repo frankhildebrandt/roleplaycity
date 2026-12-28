@@ -95,6 +95,12 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
             program.recorder.instances(*item.parts, {placements.data() + item.first + i, count});
         }
     }
+    if (program.recorder.shading()) {
+        for (const auto& item : items) {
+            if (item.mesh && item.mesh->foliage && view.contains(item.bounds))
+                program.recorder.geometry(*item.mesh, models[item.first], false, true);
+        }
+    }
 #else
     glUseProgram(program.shader().id);
     bindTexture(0, GL_TEXTURE_2D, rlGetTextureIdDefault());

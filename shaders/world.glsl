@@ -4,10 +4,6 @@ in vec4 tint;
 in vec2 uv;
 in vec2 secondary;
 in vec3 screen;
-flat in vec3 sunLight;
-flat in vec3 domeLight;
-flat in vec3 airLight;
-flat in vec3 zenithLight;
 #include "frame.glsl"
 #include "projection.glsl"
 #include "lamp_block.glsl"
@@ -18,6 +14,7 @@ out vec4 finalColor;
 vec3 position;
 
 #include "light.glsl"
+#include "daylight.glsl"
 #include "shadows.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
@@ -81,6 +78,7 @@ vec3 roomLight() {
 
 void main() {
     position = offset + origin;
+    setDaylight();
     if (surface == 13) {
         finalColor = rainColor();
         return;

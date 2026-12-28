@@ -2,6 +2,8 @@
 
 #include "modules.hpp"
 #include "objects.hpp"
+#include "object_groups.hpp"
+#include "terrain_batch.hpp"
 
 #include <sol/sol.hpp>
 #include <memory>
@@ -10,6 +12,12 @@ namespace rpc {
 template <class Renderer> void registerRenderer(sol::state& lua) {
     lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
                                   "release", &StaticModel::release, "prepare", &StaticModel::prepare);
+    lua.new_usertype<ObjectGroups>("ObjectGroups", sol::constructors<ObjectGroups()>(),
+                                     "clear", &ObjectGroups::clear, "add", &ObjectGroups::add,
+                                     "previous", &ObjectGroups::previous, "shape", &ObjectGroups::shape,
+                                     "collect", &ObjectGroups::collect);
+    lua.new_usertype<TerrainBatch>("TerrainBatch", sol::constructors<TerrainBatch()>(),
+                                    "add", &TerrainBatch::add, "draw", &TerrainBatch::draw<Renderer>);
     auto renderer =
         lua.new_usertype<Renderer>("Renderer", sol::factories([](int size, sol::function source) {
                                        return std::make_unique<Renderer>(size, [&](const char* name) {
@@ -31,6 +39,8 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("pose", &Renderer::pose);
     renderer.set_function("part", &Renderer::part);
     renderer.set_function("light", &Renderer::light);
+    renderer.set_function("saveFixtures", &Renderer::saveFixtures);
+    renderer.set_function("useFixtures", &Renderer::useFixtures);
     renderer.set_function("movingLight", &Renderer::movingLight);
     renderer.set_function("illuminate", &Renderer::illuminate);
     renderer.set_function("lampShadows", &Renderer::lampShadows);
@@ -46,6 +56,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("draw", &Renderer::draw);
     renderer.set_function("attach", &Renderer::attach);
     renderer.set_function("objects", &Renderer::objects);
+    renderer.set_function("group", &Renderer::group);
     renderer.set_function("submit", &Renderer::submit);
     renderer.set_function("finish", &Renderer::finish);
     renderer.set_function("project", &Renderer::project);

@@ -108,10 +108,10 @@ void link(const char* vs, const char* fs, bool maskedShadow = false) {
         attributes[1] = {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, 12};
         attributes[2] = {3, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 20};
         info.vertex_input_state = {&buffer, 1, attributes.data(), 3};
-    } else if (input == "world.vs" || input == "person.vs") {
+    } else if (input == "world.vs" || input == "caster.vs" || input == "person.vs") {
         buffer.pitch = attributes.size() * 16;
         Uint32 count = 0;
-        const Uint32 slots = input == "world.vs" ? 6 : 16;
+        const Uint32 slots = input == "person.vs" ? 16 : 6;
         for (Uint32 i = 0; i < slots; ++i) {
             if (i == 4) continue;
             auto format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3;
@@ -152,8 +152,8 @@ int main(int argc, char** argv) {
             link("screen.vs", "depth.fs");
             link("world.vs", "world.fs");
             link("world.vs", "canopy.fs");
-            link("world.vs", "depth.fs");
-            link("world.vs", "cover.fs");
+            link("caster.vs", "depth.fs");
+            link("caster.vs", "cover.fs");
             link("person.vs", "person.fs");
             link("person.vs", "person.fs", true);
             link("person.vs", "depth.fs");

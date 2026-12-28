@@ -59,6 +59,11 @@ target_compile_features(torso-shape-test PRIVATE cxx_std_20)
 target_include_directories(torso-shape-test PRIVATE native)
 add_test(NAME torso-shape COMMAND torso-shape-test)
 
+add_executable(grid-indices-test tests/grid_indices.cpp)
+target_compile_features(grid-indices-test PRIVATE cxx_std_20)
+target_include_directories(grid-indices-test PRIVATE native)
+add_test(NAME grid-indices COMMAND grid-indices-test)
+
 add_executable(projection-test tests/projection.cpp)
 target_compile_features(projection-test PRIVATE cxx_std_20)
 target_include_directories(projection-test PRIVATE native)

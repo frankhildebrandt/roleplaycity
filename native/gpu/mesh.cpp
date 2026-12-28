@@ -110,10 +110,11 @@ SDL_GPUVertexInputState MeshBuffer::input(bool person) {
 }
 
 MeshBuffer::MeshBuffer(const Mesh& mesh, std::span<const float> joints,
-                       std::span<const std::vector<float>> morphs)
+                       std::span<const std::vector<float>> morphs, std::span<const uint32_t> order)
     : person(!joints.empty()) {
     if (!mesh.vertices || !mesh.normals || mesh.vertexCount <= 0 ||
-        (mesh.indices ? mesh.triangleCount <= 0 : mesh.vertexCount % 3 != 0))
+        (mesh.indices ? mesh.triangleCount <= 0 : mesh.vertexCount % 3 != 0) ||
+        (!order.empty() && (mesh.indices || order.size() % 3 || person)))
         throw std::invalid_argument("Invalid mesh vertex or index data");
     const auto size = uint64_t(mesh.vertexCount);
     auto vertexBytes = uploadSize(size * (person ? sizeof(Person) : sizeof(Vertex)));
@@ -136,18 +137,27 @@ MeshBuffer::MeshBuffer(const Mesh& mesh, std::span<const float> joints,
         throw std::invalid_argument("Morphs require a skinned mesh");
     }
 
-    const auto indexBytes =
-        mesh.indices ? uploadSize(uint64_t(mesh.triangleCount) * 3 * sizeof(uint16_t)) : 0;
-    MeshTransfer upload(uploadSize(uint64_t(vertexBytes) + indexBytes));
+    auto data = std::as_bytes(order);
+    count = static_cast<uint32_t>(mesh.vertexCount);
+    if (!order.empty()) {
+        elementSize = SDL_GPU_INDEXELEMENTSIZE_32BIT;
+        count = static_cast<uint32_t>(order.size());
+    } else if (mesh.indices) {
+        const auto bytes = uploadSize(uint64_t(mesh.triangleCount) * 3 * sizeof(*mesh.indices));
+        count = bytes / sizeof(*mesh.indices);
+        data = std::as_bytes(std::span{mesh.indices, count});
+    }
+    MeshTransfer upload(uploadSize(uint64_t(vertexBytes) + data.size()));
     pack(upload.data(), mesh, joints, morphs);
-    if (mesh.indices) std::memcpy(upload.data() + vertexBytes, mesh.indices, indexBytes);
+    if (!data.empty()) std::memcpy(upload.data() + vertexBytes, data.data(), data.size());
     vertices = upload.buffer(SDL_GPU_BUFFERUSAGE_VERTEX, vertexBytes);
-    if (mesh.indices) indices = upload.buffer(SDL_GPU_BUFFERUSAGE_INDEX, indexBytes, vertexBytes);
-    count = mesh.indices ? static_cast<uint32_t>(mesh.triangleCount) * 3
-                         : static_cast<uint32_t>(mesh.vertexCount);
+    if (!data.empty()) indices = upload.buffer(SDL_GPU_BUFFERUSAGE_INDEX, uploadSize(data.size()), vertexBytes);
 }
 
-void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances) const {
+void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, Range range) const {
+    const auto first = range == Range::foliage ? count - foliage : 0;
+    const auto end = range == Range::opaque ? count - foliage : count;
+    if (first == end) return;
     const SDL_GPUBufferBinding vertex{vertices.get(), 0};
     if (!vertex.buffer || !instances) return;
     if (person) {
@@ -158,10 +168,10 @@ void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances) const {
         SDL_BindGPUVertexBuffers(pass, 0, &vertex, 1);
     }
     if (const SDL_GPUBufferBinding index{indices.get(), 0}; index.buffer) {
-        SDL_BindGPUIndexBuffer(pass, &index, SDL_GPU_INDEXELEMENTSIZE_16BIT);
-        SDL_DrawGPUIndexedPrimitives(pass, count, instances, 0, 0, 0);
+        SDL_BindGPUIndexBuffer(pass, &index, elementSize);
+        SDL_DrawGPUIndexedPrimitives(pass, end - first, instances, first, 0, 0);
     } else {
-        SDL_DrawGPUPrimitives(pass, count, instances, 0, 0);
+        SDL_DrawGPUPrimitives(pass, end - first, instances, first, 0);
     }
 }
 } // namespace rpc::gpu

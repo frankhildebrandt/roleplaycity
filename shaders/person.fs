@@ -7,10 +7,6 @@ in vec2 uv;
 in vec2 secondary;
 in vec3 fiber;
 in vec3 rest;
-flat in vec3 sunLight;
-flat in vec3 domeLight;
-flat in vec3 airLight;
-flat in vec3 zenithLight;
 #include "frame.glsl"
 #include "projection.glsl"
 #include "lamp_block.glsl"
@@ -30,6 +26,7 @@ vec3 position;
 #include "stockings.glsl"
 #include "hair.glsl"
 #include "light.glsl"
+#include "daylight.glsl"
 #include "air.glsl"
 #include "surroundings.glsl"
 #include "lamps.glsl"
@@ -173,6 +170,7 @@ vec3 mannequin(vec3 canvas, vec3 n, vec3 view) {
 }
 
 void main() {
+    setDaylight();
     position = offset + origin;
     float opacity;
     vec3 base = albedo(opacity);

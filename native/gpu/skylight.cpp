@@ -9,6 +9,8 @@
 
 namespace rpc::gpu {
 namespace {
+constexpr int count = SkylightGrid::slicesPerFrame, side = SkylightGrid::side;
+using Planes = std::array<TextureHandle, count>;
 constexpr auto volumeFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 constexpr auto colorUsage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
 
@@ -19,16 +21,17 @@ template <class T> T checked(T value, const char* operation) {
 
 PipelineHandle makePipeline() {
     const ShaderHandle vertex(loadShader("screen.vs")), fragment(loadShader("skylight.fs"));
-    SDL_GPUColorTargetDescription target{};
-    target.format = volumeFormat;
+    SDL_GPUColorTargetDescription formats[count]{};
+    for (auto& target : formats)
+        target.format = volumeFormat;
     SDL_GPUGraphicsPipelineCreateInfo info{};
     info.vertex_shader = vertex.get();
     info.fragment_shader = fragment.get();
     info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     info.rasterizer_state.enable_depth_clip = true;
     info.multisample_state.sample_count = SDL_GPU_SAMPLECOUNT_1;
-    info.target_info.color_target_descriptions = &target;
-    info.target_info.num_color_targets = 1;
+    info.target_info.color_target_descriptions = formats;
+    info.target_info.num_color_targets = count;
     return PipelineHandle(checked(SDL_CreateGPUGraphicsPipeline(device(), &info), "create slice pipeline"));
 }
 
@@ -53,17 +56,31 @@ TextureHandle makeTexture(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags 
     return TextureHandle(checked(SDL_CreateGPUTexture(device(), &info), "create texture"));
 }
 
-// A restart can overtake an unfinished bake. Only slice zero may discard all earlier planes.
-SDL_GPURenderPass* slicePass(SDL_GPUCommandBuffer* command, SDL_GPUTexture* volume, int slice,
-                             SDL_GPULoadOp load) {
-    SDL_GPUColorTargetInfo target{};
-    target.texture = volume;
-    target.layer_or_depth_plane = static_cast<Uint32>(slice);
-    target.clear_color = {1, 0, 0, 1};
-    target.load_op = load;
-    target.store_op = SDL_GPU_STOREOP_STORE;
-    target.cycle = slice == 0;
-    return checked(SDL_BeginGPURenderPass(command, &target, 1, nullptr), "begin slice pass");
+// Use independent 2D targets. A 3D mip shares a single Vulkan layout across all its planes.
+SDL_GPURenderPass* slicePass(SDL_GPUCommandBuffer* command, const Planes& planes, SDL_GPULoadOp load) {
+    SDL_GPUColorTargetInfo targets[count]{};
+    for (int i = 0; i < count; ++i) {
+        auto& target = targets[i];
+        target.texture = planes[i].get();
+        target.clear_color = {1, 0, 0, 1};
+        target.load_op = load;
+        target.store_op = SDL_GPU_STOREOP_STORE;
+        target.cycle = true;
+    }
+    return checked(SDL_BeginGPURenderPass(command, targets, count, nullptr), "begin slice pass");
+}
+
+// Only a restart at plane zero may discard all previously calculated heights.
+void storePlanes(SDL_GPUCommandBuffer* command, const Planes& planes, SDL_GPUTexture* volume, int first) {
+    auto* pass = checked(SDL_BeginGPUCopyPass(command), "copy skylight");
+    for (int i = 0; i < count; ++i) {
+        SDL_GPUTextureLocation from{}, to{};
+        from.texture = planes[i].get();
+        to.texture = volume;
+        to.z = static_cast<Uint32>(first + i);
+        SDL_CopyGPUTextureToTexture(pass, &from, &to, side, side, 1, to.z == 0);
+    }
+    SDL_EndGPUCopyPass(pass);
 }
 } // namespace
 
@@ -73,11 +90,14 @@ Skylight::Skylight()
       cover(makeTexture(SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT, colorUsage, SkylightGrid::texels)),
       depth(makeTexture(depthFormat(), SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, SkylightGrid::texels)) {
     for (auto& volume : volumes)
-        volume = makeTexture(volumeFormat, colorUsage, SkylightGrid::side, SkylightGrid::height);
+        volume = makeTexture(volumeFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, side, SkylightGrid::height);
+    for (auto& plane : planes)
+        plane = makeTexture(volumeFormat, SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, side);
     std::unique_ptr<SDL_GPUCommandBuffer, decltype(&SDL_CancelGPUCommandBuffer)> command(
         checked(SDL_AcquireGPUCommandBuffer(device()), "acquire command buffer"), SDL_CancelGPUCommandBuffer);
-    for (int slice = 0; slice < SkylightGrid::height; ++slice)
-        SDL_EndGPURenderPass(slicePass(command.get(), texture(), slice, SDL_GPU_LOADOP_CLEAR));
+    SDL_EndGPURenderPass(slicePass(command.get(), planes, SDL_GPU_LOADOP_CLEAR));
+    for (int slice = 0; slice < SkylightGrid::height; slice += count)
+        storePlanes(command.get(), planes, texture(), slice);
     checked(SDL_SubmitGPUCommandBuffer(command.release()), "clear initial volume");
 }
 
@@ -116,7 +136,7 @@ void Skylight::advance() {
     if (!command) throw std::logic_error("Baking skylight requires an active frame");
     const SDL_GPUTextureSamplerBinding input{cover.get(), sampler.get()};
     grid.advance([&](int target, int slice) {
-        auto* pass = slicePass(command, volumes[target].get(), slice, SDL_GPU_LOADOP_DONT_CARE);
+        auto* pass = slicePass(command, planes, SDL_GPU_LOADOP_DONT_CARE);
         SDL_BindGPUGraphicsPipeline(pass, pipeline.get());
         SDL_BindGPUFragmentSamplers(pass, 0, &input, 1);
         const Vector4 draw{static_cast<float>(slice), 0, 0, 0};
@@ -124,6 +144,7 @@ void Skylight::advance() {
         SDL_PushGPUFragmentUniformData(command, 0, &draw, sizeof(draw));
         SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
         SDL_EndGPURenderPass(pass);
+        storePlanes(command, planes, volumes[target].get(), slice);
     });
 }
 } // namespace rpc::gpu

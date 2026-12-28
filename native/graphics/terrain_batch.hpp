@@ -1,0 +1,50 @@
+#pragma once
+
+#include "geometry.hpp"
+
+#include <sol/sol.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+namespace rpc {
+// The published terrain is immutable until the next complete footprint replaces it.
+// Retain each Lua mesh as long as the native list uses its address.
+class TerrainBatch {
+    struct Patch {
+        sol::object owner;
+        const Geometry* mesh;
+        double x, z, size;
+        bool near;
+    };
+
+  public:
+    void add(sol::object mesh, double x, double z, double size, bool near) {
+        const auto* geometry = mesh.as<sol::optional<Geometry*>>().value_or(nullptr);
+        if (!geometry) throw std::invalid_argument("Missing terrain mesh");
+        patches.push_back({std::move(mesh), geometry, x + size / 2, z + size / 2, size, near});
+    }
+
+    // Broad phase only. The draw list still tests the 3D bounds against the actual frustum.
+    template <class Renderer>
+    void draw(Renderer& renderer, double x, double z, double dx, double dz, double shadow,
+              bool close, bool overview) const {
+        for (const auto& patch : patches) {
+            if (close && !patch.near) continue;
+            const auto u = patch.x - x, v = patch.z - z;
+            if (shadow > 0) {
+                if (std::max(std::abs(u), std::abs(v)) >= shadow + patch.size / 2) continue;
+            } else if (!overview && u * dx + v * dz <= -patch.size * 0.71 - 16) {
+                continue;
+            }
+            renderer.draw(*patch.mesh, 0, 0, 0, 0, 0, 0);
+        }
+    }
+
+  private:
+    std::vector<Patch> patches;
+};
+} // namespace rpc

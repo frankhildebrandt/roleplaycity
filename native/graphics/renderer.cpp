@@ -34,8 +34,8 @@ class Renderer {
     // The loader returns the complete source of a shader by its file name.
     Renderer(int resolution, const std::function<std::string(const char*)>& source)
         : shadows(resolution), world(source("world.vs"), source("world.fs"), true),
-          depth(source("world.vs"), source("depth.fs"), false),
-          cover(source("world.vs"), source("cover.fs"), false),
+          depth(source("caster.vs"), source("depth.fs"), false),
+          cover(source("caster.vs"), source("cover.fs"), false),
           materials(source("screen.vs"), source("bake.fs")),
           sky(source("screen.vs"), source("skylight.fs")),
           glow(source("glow.vs"), source("glow.fs")), person(source("person.vs"), source("person.fs")),
@@ -113,7 +113,7 @@ class Renderer {
         frame.weather = {clouds, rain, fog, wetness};
     }
 
-    // Submit every fixed lamp once per frame, in any number. Lamps in the open carry farther and show a halo.
+    // Lamps in the open carry farther and show a halo.
     void light(float x, float y, float z, float radius, uint32_t rgb, float intensity, sol::optional<bool> open) {
         shine({x, y, z}, radius, rgb, intensity, open.value_or(false) ? rpc::Mount::open : rpc::Mount::room);
     }
@@ -125,6 +125,8 @@ class Renderer {
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) { lamps.publish({x, y, z}); }
+    void saveFixtures() { lamps.saveFixtures(); }
+    void useFixtures() { lamps.useFixtures(); }
     void lampShadows(bool enabled) { lamps.shadows().enable(enabled); }
 
     // Texels per side of the generated materials.
@@ -264,6 +266,11 @@ class Renderer {
         glUseProgram(0);
         rlEnableDepthMask();
         rlEnableBackfaceCulling();
+    }
+
+    void group(rpc::StaticModel& asset, const rpc::ObjectGroups& groups, size_t index) {
+        const auto& batch = groups.batch(index);
+        list.add(asset, batch.level, batch.placements, scenery->textured);
     }
 
     void objects(rpc::StaticModel& asset, int level, sol::stack_table values, sol::optional<bool> tilted) {

@@ -30,6 +30,7 @@ class Skylight {
     SamplerHandle sampler;
     TextureHandle cover, depth;
     std::array<TextureHandle, 2> volumes;
+    std::array<TextureHandle, SkylightGrid::slicesPerFrame> planes;
     PassHandle active;
 };
 } // namespace rpc::gpu

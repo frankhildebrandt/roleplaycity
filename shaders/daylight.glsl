@@ -1,8 +1,8 @@
-// One light for the whole frame, handed from the vertex to the fragment shader.
-flat out vec3 sunLight;
-flat out vec3 domeLight;
-flat out vec3 airLight;
-flat out vec3 zenithLight;
+// Compute from frame constants without moving four extra colours through every triangle.
+vec3 sunLight;
+vec3 domeLight;
+vec3 airLight;
+vec3 zenithLight;
 
 void setDaylight() {
     sunLight = sunColor();

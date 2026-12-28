@@ -122,6 +122,23 @@ function Scene:colorPass(player, actors, camera, time, climate)
     renderer:halos()
 end
 
+-- A published footprint keeps the same cells through mesh detail changes. Vehicle lights stay live.
+function Scene:lights(climate)
+    local scenery, tiles, renderer = self.style.scenery, self.tiles, self.renderer
+    if not scenery.lights then return end
+    local fixed = scenery.fixedLights and tiles.synchronized
+    local power = climate and climate.lamps
+    if fixed and self.lightTiles == tiles.loaded and self.lightPower == power then
+        renderer:useFixtures()
+        return
+    end
+    scenery.lights(renderer, tiles.loaded, climate)
+    if fixed then
+        renderer:saveFixtures()
+        self.lightTiles, self.lightPower = tiles.loaded, power
+    end
+end
+
 function Scene:render(player, actors, camera, time, guides)
     local renderer, style = self.renderer, self.style
     local climate = self.world.environment or style.preview
@@ -131,7 +148,7 @@ function Scene:render(player, actors, camera, time, guides)
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
     end
-    if style.scenery.lights then style.scenery.lights(renderer, self.tiles.loaded, climate) end
+    self:lights(climate)
     if self.world.vehicles then self.world.vehicles:lights(renderer) end
     renderer:illuminate(player.x, camera.eye.y, player.z)
     self.shadows:draw(self, player, actors, camera, sun, time)

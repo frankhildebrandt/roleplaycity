@@ -42,14 +42,20 @@ void Geometry::quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t rgb) {
 
 // Convert a row-major grid to triangles split along the NE/SW diagonal.
 void Geometry::grid(float x, float z, float step, int side, const std::vector<Sample>& samples,
-                    bool textured) {
+                    bool textured, bool skirt) {
+#ifdef RPC_GPU
+    gridIndices.add(vertices.size(), side);
+    const auto count = vertices.size() + GridIndices::padded(side);
+#else
     const auto count = vertices.size() + 6 * (side - 1) * (side - 1);
-    vertices.reserve(count);
-    normals.reserve(count);
-    colors.reserve(count);
+#endif
+    const auto total = count + (skirt ? 24 * (side - 1) : 0);
+    vertices.reserve(total);
+    normals.reserve(total);
+    colors.reserve(total);
     if (textured) {
-        uv.reserve(count);
-        secondary.reserve(count);
+        uv.reserve(total);
+        secondary.reserve(total);
         uv.resize(vertices.size());
         secondary.resize(vertices.size());
     }
@@ -64,21 +70,40 @@ void Geometry::grid(float x, float z, float step, int side, const std::vector<Sa
         return Vector3Normalize({(samples[left].height - samples[right].height) / ((right - left) * step), 1,
                                  (samples[back].height - samples[front].height) / ((front - back) / side * step)});
     };
-    auto emit = [&](int a, int b, int c) {
-        for (int i : {a, b, c}) {
-            vertex(point(i), slope(i), samples[i].color);
-            if (textured) {
-                uv.push_back(samples[i].uv);
-                secondary.push_back(samples[i].secondary);
-            }
+    auto emit = [&](int i) {
+        vertex(point(i), slope(i), samples[i].color);
+        if (textured) {
+            uv.push_back(samples[i].uv);
+            secondary.push_back(samples[i].secondary);
         }
     };
+#ifdef RPC_GPU
+    for (int i = 0; i < side * side; ++i)
+        emit(i);
+    while (vertices.size() < count)
+        emit(side * side - 1);
+#else
     for (int row = 0; row < side - 1; ++row) {
         for (int col = 0; col < side - 1; ++col) {
             const int a = row * side + col;
-            emit(a, a + side, a + 1);
-            emit(a + 1, a + side, a + side + 1);
+            for (int i : {a, a + side, a + 1, a + 1, a + side, a + side + 1})
+                emit(i);
         }
+    }
+#endif
+    if (!skirt) return;
+    // A vertical face hides the seam between patches of different resolutions. Keep the four edges wound outward.
+    auto edge = [&](int from, int to) {
+        const auto a = point(from), b = point(to);
+        const auto tint = samples[from].color;
+        const float y = std::min(a.y, b.y) - step;
+        quad(a, b, {b.x, y, b.z}, {a.x, y, a.z}, (tint.r << 16) | (tint.g << 8) | tint.b);
+    };
+    for (int i = 0; i < side - 1; ++i) {
+        edge(i, i + 1);
+        edge(side * (i + 1) - 1, side * (i + 2) - 1);
+        edge(side * side - 1 - i, side * side - 2 - i);
+        edge(side * (i + 1), side * i);
     }
 }
 
@@ -169,6 +194,31 @@ void Geometry::particle(float x, float y, float z, float phase, float seed) {
 }
 
 // Both backends copy the staging arrays before returning.
+#ifdef RPC_GPU
+// Put only the masked leaves at the back. The two ranges share a vertex buffer and one depth draw.
+static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<Color>& colors,
+                                const std::vector<Vector2>& data) {
+    std::vector<uint32_t> leaves;
+    const bool indexed = !order.empty();
+    const auto n = indexed ? order.size() : colors.size();
+    if (!indexed) order.resize(n);
+    size_t dst = 0;
+    for (size_t t = 0; t < n; t += 3) {
+        const auto first = indexed ? order[t] : static_cast<uint32_t>(t);
+        const auto tag = colors[first].a;
+        const bool mask = (tag == 0x2c || tag == 0x2d) && data[first].y == -4.0f;
+        for (size_t j = t; j < t + 3; ++j) {
+            const auto v = indexed ? order[j] : static_cast<uint32_t>(j);
+            if (mask) leaves.push_back(v);
+            else order[dst++] = v;
+        }
+    }
+    if (!indexed && (dst == 0 || leaves.empty())) order.clear();
+    else std::copy(leaves.begin(), leaves.end(), order.begin() + dst);
+    return static_cast<uint32_t>(leaves.size());
+}
+#endif
+
 void Geometry::upload() {
     if (vertices.empty()) return;
     release();
@@ -181,7 +231,7 @@ void Geometry::upload() {
     Mesh gpu{};
 #endif
     gpu.vertexCount = static_cast<int>(vertices.size());
-    gpu.triangleCount = gpu.vertexCount / 3;
+    gpu.triangleCount = static_cast<int>(triangles());
     gpu.vertices = &vertices.front().x;
     gpu.normals = &normals.front().x;
     gpu.colors = &colors.front().r;
@@ -192,8 +242,10 @@ void Geometry::upload() {
         gpu.texcoords2 = &secondary.front().x;
     }
 #ifdef RPC_GPU
-    buffer = rpc::gpu::MeshBuffer(gpu);
-    buffer.foliage = sway > 0;
+    auto order = gridIndices.finish(vertices.size());
+    const auto leaves = sway > 0 ? partitionLeaves(order, colors, secondary) : 0;
+    buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
+    buffer.foliage = leaves;
 #else
     UploadMesh(&gpu, false);
     gpu.vertices = nullptr;
@@ -223,7 +275,8 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("triangles", &Geometry::triangles);
     shape.set_function("particle", &Geometry::particle);
     shape.set_function(
-        "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values) {
+        "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values,
+                   sol::optional<bool> skirt) {
             if (side < 2 || side > 512 || step <= 0) throw std::invalid_argument("Invalid grid dimensions");
             const auto count = static_cast<size_t>(side * side);
             const bool textured = values.size() == count * 6;
@@ -238,7 +291,7 @@ void bindGeometry(sol::state& lua) {
                     sample.secondary = {values.raw_get<float>(i++), values.raw_get<float>(i++)};
                 }
             }
-            g.grid(x, z, step, side, samples, textured);
+            g.grid(x, z, step, side, samples, textured, skirt.value_or(false));
         });
     shape.set_function("box", [](Geometry& g, float x, float y, float z, float w, float h, float d,
                                  uint32_t rgb, sol::optional<float> yaw, sol::optional<float> pitch,

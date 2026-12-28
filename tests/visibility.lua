@@ -23,6 +23,25 @@ Geometry = {new = function() return mesh("scenery") end}
 StaticModel = {new = mesh}
 Ground.patch = function() return mesh("patch") end
 
+local batch = TerrainBatch
+TerrainBatch = {}
+function TerrainBatch.new()
+    local items = {}
+    local function add(_, g, x, z, size, near)
+        items[#items + 1] = {mesh = g, x = x + size/2, z = z + size/2, size = size, near = near}
+    end
+    local function draw(_, renderer, x, z, dx, dz, shadow, close, overview)
+        assert(overview)
+        for _, p in ipairs(items) do
+            local distance = math.max(math.abs(p.x - x), math.abs(p.z - z))
+            if (not close or p.near) and (shadow == 0 or distance < shadow + p.size/2) then
+                renderer:draw(p.mesh)
+            end
+        end
+    end
+    return {add = add, draw = draw}
+end
+
 local function count(items)
     local n = 0
     for _ in pairs(items) do n = n + 1 end
@@ -129,7 +148,9 @@ local function streaming()
             coverage(tiles, horizon, -240, 0, range)
             assert(#horizon.rows == (range == 3 and 1 or 2))
             assert(submissions(horizon, point) == count(horizon.patches) + #horizon.rows + 2)
-            assert(submissions(horizon, point, true) == #horizon.nearby + 2)
+            local nearby = 0
+            for _, p in pairs(horizon.patches) do if p.near then nearby = nearby + 1 end end
+            assert(submissions(horizon, point, true) == nearby + 2)
             assert(submissions(horizon, point, false, 40) == 9)
             assert(count(live) == count(tiles.loaded) + count(horizon.patches) + 3)
         end
@@ -263,7 +284,41 @@ local function prediction()
     assert(not next(objects.cache))
 end
 
+-- Only a fully published set of cells can be reused. A pending neighbourhood still lights the visible one.
+local function fixtures()
+    local Scene = require("engine.client.scene")
+    local renderer, tiles = {}, {loaded = {}}
+    local calls, saved, reused = 0, 0, 0
+    function renderer:saveFixtures() saved = saved + 1 end
+    function renderer:useFixtures() reused = reused + 1 end
+    local scenery = {fixedLights = true, lights = function(_, loaded)
+        calls = calls + 1
+        assert(loaded == tiles.loaded)
+    end}
+    local scene = setmetatable({tiles = tiles, style = {scenery = scenery}, renderer = renderer}, Scene)
+    local night = {lamps = 1}
+    scene:lights(night)
+    scene:lights(night)
+    assert(calls == 2 and saved == 0 and reused == 0)
+    tiles.synchronized = true
+    scene:lights(night)
+    tiles.pending = {}
+    scene:lights(night)
+    assert(calls == 3 and saved == 1 and reused == 1)
+    tiles.loaded = tiles.pending
+    scene:lights(night)
+    scene:lights({lamps = 0})
+    scene:lights({lamps = 0})
+    assert(calls == 5 and saved == 3 and reused == 2)
+    scenery.fixedLights = false
+    scene:lights({lamps = 0})
+    assert(calls == 6 and saved == 3 and reused == 2)
+end
+
 streaming()
+TerrainBatch = batch
 models()
 prediction()
+fixtures()
+require("tests.object_groups")
 clock, Geometry, StaticModel, Ground.patch = oldClock, geometry, model, patch

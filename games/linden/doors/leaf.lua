@@ -43,6 +43,7 @@ function Leaf.add(door, side, box)
     }
     if box then
         leaf.object = box.object
+        leaf.object.door = true
         door.object = box.object
     else
         box = {d = door.d, y = door.y, h = door.h, volume = true}

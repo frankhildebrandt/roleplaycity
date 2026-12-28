@@ -13,20 +13,20 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 |---|---|---|---|---|
 | world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 32 | Szene oder Spiegelbild |
 | world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 32 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
-| world.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
-| world.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
+| caster.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
+| caster.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
 | person.vs | person.fs | Frame, Draw 3696 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
 | person.vs | depth.fs | Frame, Draw 3696 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
-| screen.vs | skylight.fs | keine | Draw 16 | eine Scheibe im 3D-Volumen |
+| screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
 | screen.vs | post.fs | keine | Draw 176 | SDR |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | keine | HUD oder Schilder |
 
 - Für `Frame` bleibt die Feldfolge aus `frame.glsl`. `pass` ist 0 für die Welt samt Spiegelbild,
   1 für Schatten und Abdeckung, 2 für das Studio und 3 für das Studio mit Schatten.
-- `world.vs` erhält `model` bei 0, `placement[128]` bei 64 und `surface` bei 2112. Für Oberfläche
+- `world.vs` und `caster.vs` erhalten `model` bei 0, `placement[128]` bei 64 und `surface` bei 2112. Für Oberfläche
   12 je Instanz zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
   in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
   0 und `surface` bei 16. In `cover.fs` liegt `surface` bei 0.
@@ -35,7 +35,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   bei 0, 16, 32 und 48. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
   gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
   Textur desselben Typs verwenden.
-- `bake.fs` erhält `int layer` bei 0 und `float side` bei 4, `skylight.fs` nur `float slice` bei 0.
+- `bake.fs` erhält `int layer` bei 0 und `float side` bei 4, `skylight.fs` die erste Höhe als `float slice` bei 0.
   `screen.vs` zeichnet drei Vertices ohne Vertexbuffer. Für `glow.vs` vier Vertices je Lampe,
   `first_vertex = first_instance = 0`, Tiefentest ohne Schreiben, Blendfaktoren ONE und ONE_MINUS_SRC_COLOR.
 - Attribute für Welt und Person liegen bei 0 Position, 1 UV, 2 Normale, 3 RGBA als UBYTE4_NORM
@@ -94,7 +94,7 @@ Alpha enthält je nach Material Deckung, Kennung oder Maske. Lampenlicht ist lin
 in RGBA8_UNORM, die Swapchain nutzt SDR. Nur das erste Backziel kodiert RGB automatisch als
 sRGB. `bake.fs` dekodiert dafür die Rezeptfarbe und lässt die Höhe im Alphakanal linear.
 Nach allen Schichten für beide Materialarrays Mipmaps erzeugen. `skylight.fs` liest in Slot 0
-die RG16_FLOAT-Abdeckung linear mit clamp. `ink.fs` nutzt in Slot 0 den RGBA8_UNORM-Atlas mit
+die RG16_FLOAT-Abdeckung linear mit clamp. Jeder Durchlauf schreibt vier RG16_FLOAT-Bilder. OpenGL bindet dafür direkt vier Ebenen des 3D-Volumens. SDL kopiert die vier Ergebnisse auf der GPU ins Volumen. `ink.fs` nutzt in Slot 0 den RGBA8_UNORM-Atlas mit
 geradem Alpha.
 
 ## Lampen und Atlas
