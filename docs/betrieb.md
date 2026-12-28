@@ -59,7 +59,7 @@ Für einen eigenen Betrieb müssen Domain, Repository- und Workflow-Identität, 
 
 Spieler sehen `Jahr.Monat.Release`, etwa `2026.12.2`. Der Deployment-Dienst nimmt die Zeit in `Europe/Berlin` beim Aktivieren und zählt ab 1. Er speichert die Nummer mit dem Commit in `release.json`. Nur der aktive Stand zählt für die nächste Nummer. Ein abgelehnter Upload oder eine fehlgeschlagene Aktivierung mit automatischem Rollback verbraucht keine Nummer. Nach `2026.12.9` folgt im Dezember `2026.12.10`, im Januar beginnt die Zählung mit `2027.01.1`.
 
-`/healthz` enthält ab dem nächsten Spiel-Deployment `version` als Text. Die interne `sequence` bleibt für Updates und Rückrollschutz unverändert. Die beiden älteren Stände vom 27. Dezember 2026 werden beim Lesen den Versionen `2026.12.1` und `2026.12.2` zugeordnet. Der Lindenbote passt die Überschrift und Fußzeile der vorhandenen Discord-Beiträge einmalig an. Links und Text bleiben bestehen.
+`/healthz` gibt `version` als Text zurück. Die interne `sequence` bleibt für Updates und Rückrollschutz unverändert. Die beiden älteren Stände vom 27. Dezember 2026 werden beim Lesen den Versionen `2026.12.1` und `2026.12.2` zugeordnet. Der Lindenbote passt die Überschrift und Fußzeile der vorhandenen Discord-Beiträge einmalig an. Links und Text bleiben bestehen.
 
 Vor dem nächsten Push auf `main` die [Spielhinweise](../cmd/gateway/web/neu.md) durch die Änderungen dieses Builds ersetzen. Die erste Zeile ist eine Markdown-Überschrift mit höchstens 90 Zeichen. Danach folgen bis zu 3.900 Zeichen zu Neuerungen, Bedienung und bekannten Einschränkungen. Der Text ist öffentlich. Keine Erwähnungen, privaten Daten oder administrativen Details eintragen.
 
