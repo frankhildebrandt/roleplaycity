@@ -7,13 +7,13 @@ import numpy as np
 from complexion import fade
 from dresses.stride import weights
 from gltf import normals
-from separates.jackets import ease
 from tops.sewing import garment, sew
 from underwear.panels import LEGS
 
 from . import casual, classics, metal, outdoor, riders, tailored
 from .cuts import ARMHOLES
 from .facings import collar
+from .fit import ease, measures
 from .notions import Panel
 from .tailor import draft
 from .trims import bindings, panels
@@ -44,13 +44,6 @@ def coat_skirt(v, block, cut):
     v["weights"] += (stride - v["weights"]) * fade(0.002, 0.125, drop)[:, None]
 
 
-def front_room(x, z, down, body):
-    """Leave a rounded channel for draped necklines and loose shirts behind the two open edges."""
-    front = body * fade(-0.025, 0.120, down) * fade(0.585, 0.465, down) * fade(-0.066, -0.128, z)
-    depth = 0.198 + 0.027 * fade(0.265, 0.192, down) - 0.020 * (abs(x) / 0.100)**3
-    z -= np.maximum(0, z + depth) * front
-
-
 def drape(piece, block, cut):
     """Take in tailored waists and let loose panels fall in shallow folds over the hips."""
     ease(piece, block, cut)
@@ -60,19 +53,17 @@ def drape(piece, block, cut):
     down = block.shoulder - y
     body = fade(0.35, 0.06, v["arm"])
     waist = fade(0.125, 0.288, down) * fade(0.472, 0.316, down) * body
-    if cut.style in ("racer", "short", "tux", "hussar", "wheel", "flame", "storm", "raven"):
-        x *= 1 - 0.125 * waist
-        z -= 0.078 * waist * (z + 0.029)
-    if cut.style in ("knit", "kimono", "parka", "zip", "fleece", "glass", "puffer", "flight", "trucker"):
+    if cut.chest < 20:
+        x *= 1 - 0.029 * waist
+    elif cut.chest >= 30:
         angle = np.arctan2(x, -1.42 * (z + 0.029))
-        loose = 0.085 * waist + 0.024 * np.cos(12 * angle) * body * fade(0.140, 0.362, down)
+        loose = 0.058 * waist + 0.019 * np.cos(12 * angle) * body * fade(0.140, 0.362, down)
         x *= 1 + loose
         z += 0.62 * loose * (z + 0.029)
     hands = body * fade(0.250, 0.398, down)
     side = 0.173 if cut.style == "gear" else 0.192
     x -= np.sign(x) * 0.70 * np.maximum(0, abs(x) - side) * hands
-    front_room(x, z, down, body)
-    if cut.style == "felt":
+    if cut.drop > 130:
         coat_skirt(v, block, cut)
     v["clothNormal"] = normals(v["outer"], piece.faces)
 
@@ -104,7 +95,7 @@ def crop(piece, block, cut):
     piece.cut(v["hem"], LEGS)
 
 
-def opening(piece, block, cut, profile):
+def opening(piece, block, cut, profile, armhole):
     """Measure the opening in the finished cloth so the lapels meet the same line on both rigs."""
     v = piece.values
     x, y, z = v["outer"].T * 1000
@@ -122,25 +113,30 @@ def opening(piece, block, cut, profile):
     piece.cut(v["gap"], LEGS)
     if cut.drop < 0:
         crop(piece, block, cut)
-    if cut.style in ARMHOLES:
-        side, depth = ARMHOLES[cut.style]
+    if armhole:
+        side, depth = armhole
         edge = side + np.clip(v["y"] * 0.07, 0, 21) - abs(v["x"])
         v["wrist"] = np.maximum(edge, np.minimum(v["y"] - depth, 212 - abs(v["x"])))
         piece.cut(v["wrist"], LEGS)
 
 
-def layer(block, index, cut, profile):
-    """Use the uncut neckline as a collar guide. Only the open shell becomes a mesh."""
-    piece = draft(block, cut._replace(drop=max(8, cut.drop)), drape)
+def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=None, fit=None, paneling=None):
+    """Build one open shell, optionally using a collection's own panel details and measurements."""
+    adjusted = measures(cut, fit)._replace(drop=max(8, cut.drop))
+    piece = draft(block, adjusted, drape)
     guide = sew(piece, block.model)
-    opening(piece, block, cut, profile)
+    opening(piece, block, cut, profile, armhole or ARMHOLES.get(cut.style))
     bindings(piece, cut)
     panels(piece, cut.style, block.shoulder)
+    if paneling:
+        paneling(piece, cut)
     v = piece.values
-    thickness = {"watch": 10, "knit": 8, "parka": 8, "fleece": 9, "wings": 3, "kimono": 3,
-                 "felt": 9, "puffer": 14, "flight": 10, "wheel": 7, "raven": 7}
-    piece.points[:] = v["outer"] - thickness.get(cut.style, 5) * 0.001 * v["clothNormal"]
+    if thickness is None:
+        thickness = {"watch": 10, "knit": 8, "parka": 8, "fleece": 9, "wings": 3, "kimono": 3,
+                     "felt": 9, "puffer": 14, "flight": 10, "wheel": 7, "raven": 7}.get(cut.style, 5)
+    piece.points[:] = v["outer"] - thickness * 0.001 * v["clothNormal"]
     shell = sew(piece, block.model)
-    FINISH[cut.style](Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
+    finish = finish or FINISH[cut.style]
+    finish(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
     collar(shell, guide, block.shoulder, cut)
     garment(block.model, f"openCoat{index}", shell, piece)

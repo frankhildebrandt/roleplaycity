@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from complexion import fade
 from dresses.applique import Surface
 from underwear.panels import BAND, BUTTON, CLOTH, STITCH
 
@@ -15,7 +16,12 @@ class Panel:
         self.shoulder = shoulder
 
     def xy(self, points):
-        return np.asarray(points) * [0.001, -0.001] + [0, self.shoulder]
+        """Grade wide pockets into the shorter rig's waist without moving the open edges."""
+        x, down = np.asarray(points, dtype=float).T
+        if self.shoulder < 1.4:
+            waist = fade(55, 144, down) * fade(387, 272, down)
+            x = x - 0.39 * waist * np.sign(x) * np.maximum(0, abs(x) - 96)
+        return np.stack((0.001 * x, self.shoulder - 0.001 * down), axis=-1)
 
     def tape(self, path, width, role=BAND, lift=6):
         """Subdivide long runs to follow the chest and abdomen in a bent pose."""

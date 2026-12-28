@@ -99,9 +99,9 @@ def waist(piece, block, cut):
     angle = np.arctan2(x, -1.48 * (z + 0.029))
     extra = hemline(cut.style, v["x"], v["back"])
     blend = fade(0.137, -0.045, rise) * fade(0.300, 0.233, abs(x))
-    spread = 0.001 * (cut.sweep * 0.65 + np.clip(0.32 * (cut.drop + extra - 20), 0, 49))
-    width = (0.189 if block.model.gender == "male" else 0.199) + spread
-    depth = 0.138 + 0.72 * spread
+    spread = 0.001 * (cut.sweep * 0.47 + np.clip(0.23 * (cut.drop + extra - 40), 0, 46))
+    width = (0.174 if block.model.gender == "male" else 0.187) + spread
+    depth = 0.122 + 0.72 * spread
     pleat = (0.002 + 0.00009 * cut.chest) * np.cos(11 * angle)
     shift = (cut.drop + extra - 45) * blend
     v["outer"][:, 0] += blend * ((width + pleat) * np.sin(angle) - v["outer"][:, 0])
@@ -125,13 +125,13 @@ def shape(piece, block, cut):
         quilt = 9 * np.cos((v["y"] - 26) * (2 * np.pi / 58))
         room += quilt * (1 - arm) * (0.33 + 0.67 * fade(43, 125, abs(v["x"])))
     if cut.style in ("bomber", "record", "wind", "zip", "fleece", "parka", "rally"):
-        room += 13 * fade(92, 240, v["y"]) * (1 - arm)
+        room += 6 * fade(92, 240, v["y"]) * (1 - arm)
     room = 5 + (room - 5) * fade(0.044, 0.123, armhole) * fade(0, 94, v["neck"])
     outward = relax(v["normal"], piece.faces, 24)
     v["outer"] = piece.points + 0.001 * room[:, None] * outward
     if cut.style in ("bomber", "record", "wind", "down", "skate", "rain", "baseball", "garage"):
         drape = fade(70, 235, v["y"]) * fade(443, 335, v["y"])
-        loose = 0.034 + cut.chest * 0.0019
+        loose = 0.019 + cut.chest * 0.0009
         v["outer"][:, 0] *= 1 + loose * drape * fade(0.26, 0.012, v["arm"])
     waist(piece, block, cut)
     v["clothNormal"] = normals(v["outer"], piece.faces)

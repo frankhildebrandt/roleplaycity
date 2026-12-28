@@ -4,14 +4,11 @@ import numpy as np
 
 from coats.cuts import CUTS, Cut
 from coats.details import back
+from coats.fit import ease, measures
 from coats.stage import cape
 from coats.tailor import draft
-from complexion import fade
-from gltf import normals
-from layers_mesh import relax
 from separates.lapels import decorate
 from tops.sewing import garment, sew
-from underwear.finish import back_ease
 from underwear.panels import BAND, LEGS, STITCH
 
 
@@ -69,27 +66,12 @@ def bib(piece, narrow):
     piece.binding(v["hem"], 28, BAND)
 
 
-def ease(piece, block, cut):
-    """Offset the uncut block, so new edges and their shape targets keep matching interpolation."""
-    v = piece.values
-    clearance = 0.009 + 0.008 * fade(200, 125, abs(v["x"]))
-    armhole = np.hypot(abs(v["x"]) - 175, v["y"] - 102)
-    clearance += 0.012 * fade(132, 38, armhole)
-    if cut.style == "quilted":
-        clearance += 0.006 * np.cos((v["y"] - 39.5) * (2 * np.pi / 65))
-    v["outer"] += clearance[:, None] * relax(v["clothNormal"], piece.faces, 12)
-    x, y, z = piece.points.T
-    v["outer"][:, 2] += 0.58 * back_ease(y, z, block.hip) * fade(0.255, 0.182, abs(x))
-    v["clothNormal"] = normals(v["outer"], piece.faces)
-
-
 def layer(block, name, cut):
     """Allow for a second garment and its raised trim, then turn the edges back by five millimetres."""
     if cut.style == "cape":
         piece = draft(block, cut)
     else:
-        cut = cut._replace(chest=max(cut.chest, 30), arm=max(cut.arm, 22))
-        piece = draft(block, cut, ease)
+        piece = draft(block, measures(cut), ease)
     v = piece.values
     guide = sew(piece, block.model)
     if cut.style == "cape":

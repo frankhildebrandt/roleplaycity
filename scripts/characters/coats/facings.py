@@ -39,7 +39,7 @@ def lacing(panel, side, start, count):
 def hood(shell, edge, shoulder, radial, style):
     """Open out the hood across the shoulders and fold the crown back towards its lining."""
     drop, width = {"zip": (0.138, 0.065), "parka": (0.209, 0.082),
-                   "diagonal": (0.163, 0.048), "puffer": (0.160, 0.092)}[style]
+                   "diagonal": (0.163, 0.048), "puffer": (0.160, 0.092)}.get(style, (0.155, 0.067))
     rear = np.clip((radial[:, 2] + 0.5) / 1.5, 0, 1)
     top = shifted(edge, 0.005 * radial)
     top[:, 1] = shoulder + 0.081 + 0.044 * fade(-0.5, 0.15, radial[:, 2]) - 0.066 * rear**3
