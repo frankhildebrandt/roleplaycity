@@ -1,10 +1,12 @@
-local Layout = {views = {"Seite L", "Brustfalte", "Seite R"}, tabs = {"Kopf", "Rumpf", "Arme", "Hände", "Beine", "Füße"}, starts = {1, 11, 25, 33, 37, 45}}
+local Layout = {tabs = {"Kopf", "Rumpf", "Arme", "Hände", "Beine", "Füße"}, starts = {1, 11, 25, 33, 37, 45}}
+local Camera = require("games.linden.tattoos.camera")
+local Rack = require("games.linden.tattoos.rack")
 local function rect(x, y, w, h)
     return {x = x, y = y, w = w, h = h, cx = x+w/2, cy = y+h/2}
 end
 
 -- Grid positions are shared by hit testing and rendering. Scale vertically to compact laptop screens.
-function Layout.new()
+function Layout.new(studio)
     local w, h = window.size()
     local side = math.min(w*0.57, math.max(340, math.min(540, w*0.4)))
     local stage = w-side
@@ -18,16 +20,14 @@ function Layout.new()
     end
     local layout = {
         w=w, h=h, stage=stage, x=x, size=size, scale=scale, small=h < 640,
-        views={}, title=41*scale, number=42*scale, tabs={}, tiles={}, colors={}, controls={},
+        title=41*scale, number=42*scale, tabs={}, tiles={}, colors={}, controls={},
         confirm=row(566,52), region=row(112,50), page=row(175,32), dye=row(391,30), remove=row(655,40),
         note=718*scale, back=row(741,45,1,2), next=row(741,45,2,2), angles={},
         zoom=rect(stage*0.5-72, h-54*scale, 144, 34*scale),
-        outfit=rect(16, 20, math.min(190, stage-32), math.max(26, 34*scale)),
+        outfit=rect(stage/2-math.min(104,stage/2-8),12,math.min(208,stage-16),math.max(26,34*scale)),
     }
-    local width = math.min(100,(stage-36)/3)
-    for i = 1, 3 do
-        layout.views[i] = rect(stage/2+(i-2.5)*width, h-136*scale, width-4, math.max(22,31*scale))
-    end
+    layout.previewBottom = layout.zoom.y-62*scale
+    Rack.layout(layout, studio and Camera.close(studio.editor.preview))
     for i = 1, #Layout.tabs do layout.tabs[i] = row(74,31,i,#Layout.tabs,3) end
     for i = 1, 8 do
         layout.tiles[i] = row(i <= 4 and 217 or 300, 77, 1+(i-1)%4, 4)

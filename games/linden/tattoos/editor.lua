@@ -1,8 +1,9 @@
+local Camera = require("games.linden.tattoos.camera")
 local Ink = require("games.linden.tattoos.codec")
 local Layer = require("games.linden.tattoos.layer")
 local Layout = require("games.linden.tattoos.layout")
 local Studios = require("games.linden.tattoos.studios")
-local Look = require("games.linden.character.look")
+local Fitting = require("games.linden.tattoos.fitting")
 local pick = require("games.linden.tattoos.pick")
 local Studio = {layout = Layout.new, draw = require("games.linden.tattoos.panel"), control = require("games.linden.tattoos.input")}
 Studio.__index = Studio
@@ -14,17 +15,36 @@ function Studio.new(editor, id, original)
     local self = setmetatable({editor=editor, id=id, clinic=clinic, original=original,
         count=original.count+#original.base/7, name=clinic and "Klinik Lindenholm" or Studios[id].name,
         design={body=editor.draft.body, motif=id == 1 and 33 or 49, dye=9, size=105, angle=0},
-        history={}, page=id == 1 and 5 or 7}, Studio)
+        history={}, page=id == 1 and 5 or 7, fitting=Fitting.new(editor.draft)}, Studio)
     self:focus(11)
     if clinic then editor.preview.zoom = 0 end
     return self
+end
+
+-- Keep the camera, tattoo and joint pose when switching between placement and fitting.
+function Studio:wear(outfit)
+    if self.clinic and outfit then return end
+    self.outfit, self.editor.drag = outfit, nil
+    local player = self.editor.preview.player
+    player.studio, player.region = not outfit, self.region
+    if outfit then
+        self.draft = self.fitting:selection()
+    else
+        local view = setmetatable({hat=1, glasses=1, mask=1, jacket=1}, {__index=self.editor.draft})
+        if self.region <= 19 then view.hair = 9 end
+        self.draft = view
+    end
+    self.editor.error = nil
+end
+
+function Studio:toggle(index)
+    if not self.clinic and self.fitting:toggle(index) then self:wear(true) end
 end
 
 -- Original layers are immutable. Undo and discard only ever replace the pending design.
 function Studio:preview()
     local editor = self.editor
     local player = editor.preview.player
-    player.studio, player.region = not self.outfit, self.region
     local layer = Layer.encode(self.design)
     if layer ~= self.layer then
         self.layer, player.ink = layer, self.original
@@ -34,13 +54,6 @@ function Studio:preview()
             player.ink = {original=self.original, base=self.original.base, canvas=self.original.canvas, draft=draft}
         end
     end
-    self.draft = editor.draft
-    if not self.outfit then
-        local look = Look.decode(Look.encode(editor.draft))
-        look.hat, look.glasses, look.mask, look.jacket = 1, 1, 1, 1
-        if self.region <= 19 then look.hair = 9 end
-        self.draft = look
-    end
     editor.error = nil
 end
 
@@ -48,19 +61,10 @@ function Studio:focus(region)
     self.region = (region-1)%#Ink.regions + 1
     local view = Ink.regions[self.region]
     local preview = self.editor.preview
-    preview.region, preview.player.yaw, preview.zoom = view, view.yaw, 1
-    preview.pitch, preview.panX, preview.panY = 0, 0, 0
+    preview.region, preview.player.yaw = view, view.yaw
+    Camera.reset(preview, 1)
     for i, first in ipairs(Layout.starts) do if self.region >= first then self.group = i end end
-    self:preview()
-end
-
--- Keep the arms out of the side view and look upward across the lower contour.
-function Studio:contour(index)
-    self:focus(11)
-    local view = self.editor.preview
-    local lower = index == 2
-    view.region = {name=Layout.views[index], down=lower and 0.31 or 0.33, height=0.36, width=0.36}
-    view.player.yaw, view.pitch = (index-2)*1.15, lower and 0.51 or 0.12
+    self:wear(self.outfit)
 end
 
 function Studio:remember()
@@ -70,13 +74,13 @@ function Studio:remember()
     if #self.history > 64 then table.remove(self.history, 1) end
 end
 
-function Studio:place(x, y, dragging)
+function Studio:place(x, y)
     if self.outfit or self.clinic then return end
     local face, u, v = pick(self.editor.preview, x, y)
     if not face then return end
     local d = self.design
     if face == d.face and d.u == u and d.v == v then return end
-    if not dragging then self:remember() end
+    self:remember()
     d.face, d.u, d.v = face, u, v
     self:preview()
     return true
@@ -107,6 +111,7 @@ function Studio:save()
         if self.count == 0 then return self.editor:finish() end
         if not self.confirm then self.confirm = true return end
     elseif not self.layer then
+        self:wear(false)
         self.editor.error = "Klicke zuerst auf die Figur."
         return
     end

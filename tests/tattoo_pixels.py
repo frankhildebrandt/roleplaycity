@@ -30,6 +30,7 @@ for rig in (1, 2):
     changed(rig, "blackout", 355, 410)
     changed(rig, "zoom", 365, 360)
     changed(rig, "arm", 360, 395)
+    changed(rig, "underwear-arm" if rig == 1 else "swim-arm", 360, 395)
     region = (445, 360, 525, 440)
     colour = read("lower", rig).crop(region)
     grey = read("grey", rig).crop(region)

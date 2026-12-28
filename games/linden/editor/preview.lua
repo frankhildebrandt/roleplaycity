@@ -67,7 +67,7 @@ end
 -- Strip occluders only from the preview, never from a saved or replicated selection.
 function Preview:selection(look, facial)
     self.notice = nil
-    if self.player.studio then return Look.encode(look) end
+    if self.region then return Look.encode(look) end
     local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeup(self.view, look)
     local unmask = self.zoom >= 0.5 and self.view ~= "full" and Outfit.masked(look)
     if not overrides and not unmask then return Look.encode(look) end
@@ -101,11 +101,11 @@ function Preview:draw(renderer, look, layout, time)
         overlay.glow(cx, ground, h * 0.18, h * 0.018, 0xde07171a)
     end
     cx, cy = cx + (self.panX or 0), cy + (self.panY or 0)
-    if self.player.studio then
-        self.camera = {distance=distance, target=target, cx=cx, cy=cy, pitch=self.pitch or 0,
-                       pixel=2*math.tan(math.rad(13))/h}
+    local fov = 26
+    if self.region then
+        fov = require("games.linden.tattoos.camera").project(self, distance, target, height, cx, cy, h)
     end
-    renderer:studio(distance, target, 26, cx, cy, true, self.pitch or 0)
+    renderer:studio(distance, target, fov, cx, cy, true, self.pitch or 0)
     self.avatar:draw(renderer, self.player, time)
     renderer:finish()
 end

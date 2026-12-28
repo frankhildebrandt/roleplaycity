@@ -13,11 +13,14 @@ Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herant
 
 Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 64 Motive an. Zu den 32 bisherigen Zeichnungen kommen je acht aus Punk, Gothic, Realismus und Blackout. Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
-- **Linksklick** setzt das Motiv direkt auf die sichtbare Oberfläche. Halte die Taste zum Verschieben gedrückt.
-- Ziehe **rechts** zum Drehen und Neigen oder **mit gedrücktem Mausrad** zum Verschieben der Ansicht. Drehe das Rad zum Zoomen. **Leertaste** wechselt zwischen Detail und ganzer Figur.
-- **Q** und **E** wechseln zwischen 48 Kameraansichten. **Tab** springt zur nächsten Körpergruppe. Unter **Rumpf** findest du außerdem beide Seitenansichten und den Blick auf die Brustfalte von unten.
+- Ein kurzer **Linksklick** setzt das Motiv direkt auf die sichtbare Oberfläche. Klicke erneut, um es zu versetzen.
+- Ziehe mit der **linken oder mittleren Maustaste**, um die Ansicht zu verschieben. Mit **Umschalt + Linksziehen** oder der **rechten Maustaste** drehst und neigst du die Kamera.
+- Scrolle mit zwei Fingern auf dem Trackpad oder mit dem Mausrad, um die Stelle unter dem Zeiger zu vergrößern. Die **Leertaste** zentriert die Ansicht und wechselt zwischen Detail und ganzer Figur.
+- **Q** und **E** wechseln zwischen 48 Kameraansichten. **Tab** springt zur nächsten Körpergruppe.
 - Stelle Größe (12 bis 350 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
-- **V** zeigt das Ergebnis mit deiner Kleidung. Wechsle zum Platzieren zurück zur glatten, blickdichten Studiofigur mit Slip. Deine Garderobe bleibt unverändert.
+- Mit **V** wechselst du zwischen der stilisierten Figur zum Platzieren und deiner Kleidung zum Vergleichen. Kamera, Pose und Entwurf bleiben erhalten.
+- Klicke auf einen der 16 Kleidungsplätze neben der Figur, um das Teil in der Vorschau auszublenden. Ein zweiter Klick zeigt es wieder. Beim Wechsel mit **V** bleibt die Auswahl erhalten. Sie endet mit dem Studiobesuch und verändert deine Garderobe nicht.
+- Wenn du **Wäsche oben** ausblendest, erscheint das blickdichte Studiocover. Bei **Wäsche unten** bleibt die Grundschicht sichtbar. Ein Badeanzug belegt beide Wäscheplätze und lässt sich über jeden der beiden umschalten. Separat angelegte Badeteile kannst du einzeln ein- und ausblenden.
 
 **Z** macht Änderungen am Entwurf rückgängig. **Rücktaste** oder **Entf** entfernt den Entwurf. Mit **Esc** verlässt du die Vorschau. **Jetzt stechen** oder **Enter** fügt genau eine dauerhafte Schicht hinzu. Öffne das Studio für die nächste Schicht erneut. Es gibt bisher keine Preisabbuchung.
 

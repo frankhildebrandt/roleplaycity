@@ -1,4 +1,6 @@
+local Camera = require("games.linden.tattoos.camera")
 local Layout = require("games.linden.tattoos.layout")
+local Rack = require("games.linden.tattoos.rack")
 local Ink = require("games.linden.tattoos.codec")
 local UI = require("games.linden.ui.panel")
 local label, rect, circle = UI.label, overlay.rect, overlay.circle
@@ -70,7 +72,7 @@ local function controls(self, l, fonts, accent, design)
     local yaw = (view.player.yaw+math.pi)%(2*math.pi)-math.pi
     local values = {design.size.." mm", design.angle.."°", ("%.0f°"):format(math.deg(yaw)),
                     ("%.0f°"):format(math.deg(view.pitch))}
-    local stops = {(design.size-12)/338, design.angle/359, yaw/(2*math.pi)+0.5, view.pitch/1.6+0.5}
+    local stops = {(design.size-12)/338, design.angle/359, yaw/(2*math.pi)+0.5, view.pitch/(2*Camera.tilt)+0.5}
     for i, r in ipairs(l.controls) do
         box(r, UI.hit(r,input.position()) and border or tile, 8)
         label(fonts.body, fields[i], r.cx, r.cy-r.h*0.25, text-1, soft, r.w-42, "center")
@@ -120,18 +122,15 @@ return function(self, l)
     gallery(self,l,fonts,accent,design)
     controls(self,l,fonts,accent,design)
     box(l.outfit,0xe4122931,8)
-    label(fonts.bold,self.outfit and "V   Studioansicht" or "V   Eigene Kleidung",l.outfit.cx,l.outfit.cy,text-1,accent,l.outfit.w-10,"center")
-    if self.group == 2 then
-        for i,r in ipairs(l.views) do
-            box(r,0xe4122931,8)
-            label(fonts.bold,Layout.views[i],r.cx,r.cy,text-2,accent,r.w-8,"center")
-        end
-    end
-    local hint = self.outfit and "V   Zurück zum Platzieren" or "Links platzieren · Rechts drehen · Rad zoomen"
-    local hintWidth = math.min(l.stage-12,380)
-    local y = l.zoom.y-21*l.scale
-    rect((l.stage-hintWidth)/2,y-14*l.scale,hintWidth,28*l.scale,7,0xe4122931)
-    label(fonts.bold,hint,l.stage/2,y,text-1,paper,hintWidth-12,"center")
+    local mode = self.outfit and "V   Stilisiert platzieren" or "V   Kleidung ansehen"
+    label(fonts.bold,mode,l.outfit.cx,l.outfit.cy,text-1,accent,l.outfit.w-10,"center")
+    local tip = Rack.draw(self,l,fonts,accent)
+    local hint = tip or (self.outfit and "Klick auf Platz · Ein- oder ausblenden" or "Klick setzt Motiv · Ziehen verschiebt Ansicht")
+    local hintWidth = math.min(l.stage-12,400)
+    local y = l.zoom.y-32*l.scale
+    rect((l.stage-hintWidth)/2,y-24*l.scale,hintWidth,48*l.scale,7,0xe4122931)
+    label(fonts.bold,hint,l.stage/2,y-10*l.scale,text-1,paper,hintWidth-12,"center")
+    label(fonts.body,"Rechts oder Shift + Ziehen dreht · Scrollen zoomt",l.stage/2,y+10*l.scale,text-2,soft,hintWidth-12,"center")
     box(l.zoom,0xe4122931,12)
-    label(fonts.bold,self.editor.preview.zoom > 0.5 and "Ganze Figur" or "Nahansicht",l.zoom.cx,l.zoom.cy,text-1,paper,l.zoom.w-12,"center")
+    label(fonts.bold,Camera.close(self.editor.preview) and "Ganze Figur" or "Nahansicht",l.zoom.cx,l.zoom.cy,text-1,paper,l.zoom.w-12,"center")
 end

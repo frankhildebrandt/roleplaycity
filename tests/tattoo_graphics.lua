@@ -1,9 +1,24 @@
+local Mouse = require("tests.tattoo_camera")
 local Ink = require("games.linden.tattoos.codec")
 local Layer = require("games.linden.tattoos.layer")
 local Studios = require("games.linden.tattoos.studios")
 local Look = require("games.linden.character.look")
 
--- Drive the actual K action with an in-memory session. All previews keep the dedicated studio outfit.
+-- Exercise the clothing slots and the comparison shortcut through the same input path.
+local function switch(studio, index)
+    local original = input
+    local tab = studio:layout().gear[index]
+    input = {
+        pressed = function(k) return not tab and k == string.byte("V") end,
+        position = function() if tab then return tab.cx, tab.cy end return 0, 0 end,
+        clicked = function(button) return tab and button == 0 end,
+        mouse = function() return false end,
+    }
+    studio:control()
+    input = original
+end
+
+-- Drive the actual K action with an in-memory session.
 return function(client, game)
     local editor, me = client.editor, game.spawn(1, "Nora")
     local session = {players={me}, id=1, count=1, inbox=game.inbox.new(), managed=true}
@@ -16,6 +31,10 @@ return function(client, game)
         me.x, me.z = center.x, center.z
         local look = Look.neutral()
         look.body, look.hair, look.skin = body, 43, body == 1 and 2 or 5
+        look.bra, look.braColor, look.braPrint = 3, 14, 5
+        look.briefs, look.briefsColor, look.briefsPrint = 4, 14, 5
+        look.jacket, look.gloves, look.hat = 2, 2, 2
+        if body == 2 then look.swim, look.swimColor, look.swimPrint = 3, 12, 7 end
         local code = Look.encode(look)
         me.state.look, editor.profile = code, {code=code, created=true}
         session.profile = editor.profile
@@ -46,11 +65,12 @@ return function(client, game)
             client:render(1, ("build/ink-%s-%d.png"):format(tag,body))
         end
         local function torso(x,y)
-            assert(studio:place(x,y))
+            Mouse.click(studio,x,y)
             local start = body == 1 and 40310 or 40724
             assert(studio.design.face >= start and studio.design.face < start+(body == 1 and 2726 or 2846))
         end
         render("front")
+        Mouse.zoom(studio, render)
         torso(360,410)
         print("anchor", body, studio.design.face, studio.layer)
         render("placed")
@@ -61,11 +81,11 @@ return function(client, game)
         studio:edit("motif", 49)
         studio:edit("angle", 47)
         studio:edit("size", 126)
-        studio:contour(3)
+        Mouse.turn(studio,render,115,20,-170,true)
         render("side-before")
         torso(360,440)
         render("side")
-        studio:contour(2)
+        Mouse.turn(studio,render,0,85,-145,false)
         studio:edit("motif", 52)
         render("lower-before")
         torso(485,400)
@@ -74,7 +94,7 @@ return function(client, game)
         studio:edit("dye", 10)
         render("grey")
         studio:edit("motif", 60)
-        studio:contour(1)
+        Mouse.turn(studio,render,-115,20,-170,true)
         render("blackout-before")
         torso(355,410)
         render("blackout")
@@ -85,20 +105,49 @@ return function(client, game)
         studio:edit("dye",9)
         render("anchor")
         studio:edit("motif",49)
+        studio:focus(11)
         view.zoom = 0.72
         view.player.yaw = 0.22
         render("zoom-before")
         torso(365,360)
         render("zoom")
         studio:focus(29)
+        local tag = body == 1 and "underwear" or "swim"
+        for _,slot in ipairs({1,3,4,7,12,15,16}) do switch(studio,slot) end
+        render(tag .. "-arm-before")
+        switch(studio)
         render("arm-before")
         assert(studio:place(360,395))
         render("arm")
-        studio.outfit = true
-        studio:preview()
+        local expected, ink, history = studio.layer, view.player.ink, #studio.history
+        switch(studio)
+        render(tag .. "-arm")
+        assert(not view.avatar.studio and not studio:place(355,400))
+        assert(view.avatar.look.gloves == 1 and view.avatar.look.jacket == 1)
+        studio:focus(11)
+        view.zoom, view.player.yaw, view.panX, view.pitch = 0, 0.15, 5, 0.03
+        render(tag)
+        switch(studio,6)
+        render("cover")
+        assert(view.avatar.look.bra == 14 and view.avatar.look.swim == 1)
+        if body == 1 then
+            assert(view.avatar.look.briefs == 4)
+            switch(studio,13)
+        end
+        render("base")
+        assert(view.avatar.look.lower == 5 and view.avatar.look.briefs == 1)
+        switch(studio,13)
+        if body == 1 then switch(studio,6) end
+        for _,slot in ipairs({16,15,12,7,4,3,1}) do switch(studio,slot) end
         render("dressed")
         assert(not view.avatar.studio and view.avatar.code == code)
-        local expected = studio.layer
+        assert(view.zoom == 0 and view.player.yaw == 0.15 and view.panX == 5 and view.pitch == 0.03)
+        assert(view.avatar.ink == ink and #studio.history == history and not sent)
+        assert(Look.encode(editor.draft) == code and studio.layer == expected)
+        switch(studio)
+        assert(not studio.outfit)
+        switch(studio)
+        assert(studio.outfit)
         studio:save()
         editor:sync(session)
         assert(editor.pending and sent == "app ink " .. body .. " 0 " .. body .. " " .. expected)
@@ -123,8 +172,9 @@ return function(client, game)
         sent = nil
         me.x, me.z = center.x, center.z
         client:action("editor")
+        switch(editor.studio,3)
         editor.studio:save()
-        assert(editor.error and not editor.pending)
+        assert(not editor.studio.outfit and editor.error and not editor.pending)
         me.state.sitting = true
         editor:sync(session)
         assert(not editor.active and not sent)
@@ -140,5 +190,5 @@ return function(client, game)
         assert(not editor.active and not sent)
         session.closed = nil
     end
-    print("PASS both studios, rigs, legacy designs, picking, undo, colour, outfit and clinical confirmation")
+    print("PASS both studios, rigs, legacy designs, picking, undo, colour, individual clothing slots and clinical confirmation")
 end

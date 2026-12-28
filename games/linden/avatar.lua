@@ -46,7 +46,7 @@ function Avatar:animate(player, time, actors, world)
     self.rest:apply(player, time, motion, layer)
     if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
-    if self.studio then require("games.linden.tattoos.pose")(self.pose, player.region) end
+    if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end
 end
 
 -- Move the visual load with the hands. Keep the centre close to the server's swept collision box.
