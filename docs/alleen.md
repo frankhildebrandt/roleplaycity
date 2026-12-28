@@ -14,7 +14,16 @@ Die mittlere Detailstufe behält die Spitzen der Hauptäste und fasst deren Laub
 jeweils zusammen. In der Ferne bleiben Stamm und eine einzelne Blattgruppe.
 Alle drei Stufen nutzen weiter dieselben Cache-Schlüssel, Windparameter und
 Materialien. Die Geometrie bleibt im bestehenden Zeichenaufruf der Kachel.
-Wald und Alleen teilen sich die Laubbaum-Modelle.
+Die Laubbäume im Wald und an den Alleen teilen sich ihre Modelle mit
+55 weiteren Bäumen in Pflanzbeeten. 31 davon stehen in der Altstadt,
+je sechs am Lindenkai und an der Speicherstraße und zwölf am Brunnenplatz.
+Am Kai bleiben die Kronen auch auf der fernsten Detailstufe sichtbar.
+Die Rinde folgt am Übergang von der Wurzel zum Stamm derselben Achse.
+
+Die zwölf Pflanzkübel in der Stadt und zehn vor den Läden am Wasser tragen
+Blüten in Korallrot, Violett, Gelb oder Creme. Der Wind bewegt die Stiele
+und Blattgruppen über der Erde. Ton und Erde bleiben fest, die kleineren
+Tischpflanzen in Innenräumen ebenfalls.
 
 ## Kronen und Wind
 
@@ -38,7 +47,9 @@ Platz für die Windbewegung. Der Test läuft ohne Grafikfenster.
 Die Grafiktests `check3d neighbours` und `check3d streets` zeigen die Alleen bei
 unterschiedlichem Licht. Der Markt eignet sich für die mittlere Stufe,
 der Westhafen für die Verzweigungen und die Seestraße für die Birken.
-`check3d bewegung` prüft die Windbewegung.
+Die Ansichten `sitzplatz` und `lindenkai` in `check3d neighbours` zeigen
+Pflanzkübel und Baumreihen aus Fußgängerhöhe. `check3d bewegung` prüft
+die Windbewegung.
 
 ## Messfahrt
 

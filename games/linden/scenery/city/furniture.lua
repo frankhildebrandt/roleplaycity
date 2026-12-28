@@ -14,17 +14,7 @@ function Furniture.bench(g, x, z, detail)
 end
 
 function Furniture.pot(g, x, z, detail, item)
-    if detail > 0 then
-        g:tube(x, 0, z, x, 0.7, z, 0.34, 0.5, 6, 0xbc6c50)
-        g:oval(x, 0.97, z, 0.61, 0.48, 0.61, 6, 0x588250)
-        return
-    end
-    Props.plant(g, x, 0, z, 1.28)
-    local flower = item.seed % 2 == 0 and 0xf2bc59 or 0xd85b51
-    for i = 1, 6 do
-        local a = i * 2.4
-        g:oval(x + 0.3 * math.cos(a), 1.12 + i % 2 * 0.09, z + 0.3 * math.sin(a), 0.12, 0.13, 0.12, 5, flower)
-    end
+    Props.plant(g, x, 0, z, 1.28, item.seed, detail)
 end
 
 function Furniture.lamp(g, x, z, detail)

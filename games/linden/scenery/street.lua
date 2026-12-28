@@ -53,11 +53,10 @@ return function(g, cell, detail)
         seams(g)
         for _, bench in ipairs(cell.benches) do Props.bench(g, bench.x, bench.z) end
     end
-    if detail == 2 then return end
     for _, side in ipairs({-1, 1}) do
         Props.tree(g, 7.15 * side, 6.3, cell.seed + side, detail)
         Props.tree(g, 17.8 * side, 7.6, cell.seed + 2, detail)
         Props.tree(g, 10 * side, -16.9, cell.seed + 1, detail)
-        Props.lamp(g, 4.8 * side, 8.6)
+        if detail < 2 then Props.lamp(g, 4.8 * side, 8.6) end
     end
 end

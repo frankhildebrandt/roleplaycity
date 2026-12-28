@@ -53,3 +53,69 @@ for _, road in ipairs(Plan.roads) do avenues(road, check) end
 assert(count == 205 and species.lime and species.birch and species.oak and species.alder)
 assert(totals[1] < 115000 and totals[2] <= 22020 and totals[3] <= 4715)
 print(("%d avenue trees, %d / %d / %d triangles"):format(count, totals[1], totals[2], totals[3]))
+
+-- The town, park and quay use the same cached branches above a rigid planter.
+local Props = require("games.linden.scenery.props")
+local Furniture = require("games.linden.scenery.city.furniture")
+local townTrees, pots, blossoms = 0, 0, {}
+
+local function probe()
+    local g = Mesh.new()
+    function g:box()
+        assert(not self.root)
+        self.triangles = self.triangles + 12
+    end
+    function g:still()
+        local p = assert(self.root)
+        if p.key then return Mesh.still(self) end
+        assert(p.leaves and p.top > p.h * 0.75 and p.top <= p.h * 1.05)
+        self.root = nil
+    end
+    function g:triangle(x, y, z, u, v, w, a, b, c, color)
+        Mesh.triangle(self, x, y, z, u, v, w, a, b, c, color)
+        if self.root and not self.root.key and color > 0x800000 and color < 0x1000000 then
+            self.bloom = math.max(self.bloom or 0, y, v, b)
+            blossoms[color] = true
+        end
+    end
+    return g
+end
+
+require("games.linden.scenery.city.plan")(function(kind, x, z)
+    if kind ~= "tree" and kind ~= "pot" then return end
+    local item = {seed = math.floor(x * 13 + z * 17) % 97}
+    for detail = 0, 2 do
+        local g = probe()
+        Furniture[kind](g, 0, 0, detail, item)
+        local p = g.roots[1]
+        assert(p and not g.root)
+        if kind == "tree" then
+            assert(p.y == 0.46 and p.bark and p.leaves and p.key and p.key > 64*detail)
+            assert(p.key <= 64*detail + 30 and p.h >= 7 and p.h < 8)
+            assert(g.triangles < ({760, 150, 50})[detail+1])
+        else
+            assert(#g.roots == 1 and not p.key and p.y > 0.68 and p.leaves)
+            assert(g.bloom > 1.1 and g.triangles <= (detail == 0 and 620 or 70))
+        end
+    end
+    if kind == "tree" then townTrees = townTrees + 1 else pots = pots + 1 end
+end)
+-- Collect the three quay tiles, including the park, at the furthest detail.
+local world = require("engine.world").new(require("games.linden.layout"))
+local street, park = require("games.linden.scenery.street"), require("games.linden.scenery.park")
+local quay = 0
+for i = -1, 1 do
+    local cell, g = world.grid:get(i, 0), probe()
+    function g:oval() assert(not self.root) end
+    street(g, cell, 2)
+    if cell.park then park(g, cell, 2) end
+    for _, tree in ipairs(g.roots) do assert(tree.key and tree.bark and tree.leaves) end
+    quay = quay + #g.roots
+end
+assert(quay == 24)
+
+local indoor = probe()
+Props.plant(indoor, 0, 1.13, 0, 0.56)
+assert(#indoor.roots == 0 and indoor.triangles > 0)
+assert(townTrees == 31 and pots == 12 and size(blossoms) >= 10)
+print(("%d town trees, %d quay trees, %d planters"):format(townTrees, quay, pots))

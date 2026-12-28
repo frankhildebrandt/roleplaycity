@@ -108,7 +108,7 @@ void main() {
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
-    else if (layer >= GRASS && layer <= NEEDLES) coat(layer, bent, base, finish);
+    else if (layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
     else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     n = finish.normal;
     base = linear(max(base, 0.0));

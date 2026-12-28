@@ -68,7 +68,7 @@ return function(g, shop, detail)
         g:box(x + side * 6.28, 2.025, -5.38, 0.24, 4.07, 10.96, Materials.plaster + 0xe7c39a)
         if detail == 0 then
             display(g, x + side * 3.7, accent)
-            Props.plant(g, x + side * 5.75, 0, 0.55, 1.06)
+            Props.plant(g, x + side * 5.75, 0, 0.55, 1.06, shop.index * 2 + side)
             g:box(x + side * 0.976, 1.5, 0, 0.118, 3, 0.34, frame)
             g:box(x + side * 0.976, 1.49, 0.175, 0.029, 2.98, 0.03, trim)
         end

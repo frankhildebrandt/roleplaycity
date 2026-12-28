@@ -38,6 +38,8 @@ end
 
 if arg[2] == "neighbours" then
     capture("markt-tag", -39, -113, 1.68, -16, -123, 3.8, 56)
+    capture("sitzplatz", 16.9, -113.4, 1.65, 20.25, -117, 1.31, 47)
+    capture("lindenkai", -1.5, 11.6, 1.65, 7.15, 5.2, 3.12, 57, 15.6)
     capture("markt-abend", 25, -112.5, 1.7, -12, -123, 3.5, 58, 19.8)
     capture("westhafen", -3555, -698, 1.6, -3538, -685, 3.5, 60)
     capture("seestrasse", 3150, -2091, 1.61, 3175, -2105, 3.5, 59, 10.1)

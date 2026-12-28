@@ -62,9 +62,17 @@ local function quay(cell, detail)
     local planes = {}
     local function ignore() end
     local g = {oval = ignore, tube = ignore}
+    function g:plant()
+        assert(not self.foliage)
+        self.foliage = true
+    end
+    function g:still()
+        assert(self.foliage)
+        self.foliage = false
+    end
     local area, floors = 0, 0
     function g:triangle(x, y, z, u, v, t, p, q, r)
-        if z ~= t or z ~= r then return end
+        if self.foliage or z ~= t or z ~= r then return end
         local normal = (u - x) * (q - y) - (v - y) * (p - x)
         assert(z * normal > 0, "Inward facing quay window")
         area = area + abs(normal) / 2
@@ -93,6 +101,7 @@ local function quay(cell, detail)
             assert(abs(g.bottom - cafe.y - cafe.h / 2) < epsilon, "Facade must meet the imported cafe")
         else
             store(g, shop, detail)
+            assert(not g.foliage)
         end
     end
     local pane, flat = 1.36 * 1.93, 1.6 * 2.18

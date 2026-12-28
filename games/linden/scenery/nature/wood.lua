@@ -49,9 +49,9 @@ local function section(g, seed, colors, n, x, y, z, u, v, w, lower, upper)
         local hi = upper * (1 + ridge * 0.08)
         local cx, cz, ex, ez = x + dx * lo, z + dz * lo, u + dx * hi, w + dz * hi
         if ax then
-            local tone = 2 + (seed + k * 7) % 3
+            local tone = ridge < -0.5 and 2 or 2 + (seed + k * 7) % 3
             if upper > 0 then g:triangle(ax,y,az, bx,v,bz, ex,v,ez, colors[tone]) end
-            g:triangle(ax,y,az, ex,v,ez, cx,y,cz, colors[ridge < -0.5 and 2 or tone])
+            g:triangle(ax,y,az, ex,v,ez, cx,y,cz, colors[tone])
             if colors == bark.birch and n > 4 and y > 0 and k % 2 == 0 then
                 local t = 0.49 + 0.32 * ridge
                 local mx, mz = ax + t * (bx - ax) + dx * 0.0005, az + t * (bz - az) + dz * 0.0005
