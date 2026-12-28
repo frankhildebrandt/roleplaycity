@@ -20,6 +20,18 @@ local function planted(f)
     end
 end
 
+-- Raised knees must not pass through the resting hands, even at the tallest stature.
+local function lap(f)
+    f.player.state.sitting = true
+    f:apply(1)
+    planted(f)
+    for _, side in ipairs({"l", "r"}) do
+        local knee = y(f, "calf_" .. side)
+        assert(y(f, "middle_01_" .. side) > knee + 0.080 * f.motion.scale)
+        assert(y(f, "middle_03_" .. side) > knee + 0.055 * f.motion.scale)
+    end
+end
+
 -- The ankle rises more than the head. The toe stays level above the actual forefoot thickness.
 local function standing(body, height)
     local base = Figure.new(body, {}, nil, height)
@@ -47,6 +59,7 @@ local function standing(body, height)
             local _, _, flat = base:near("calf_l")
             assert(knee > flat + 0.003 and f.motion.torso.pitch < -0.02)
         end
+        lap(f)
     end
     local low, pump, pin, platform = last(body, 25), last(body, 28), last(body, 29), last(body, 46)
     assert(last(body, 1).gain > low.gain and last(body, 1).gain < pump.gain)
@@ -82,11 +95,16 @@ local function chair(body, height, cut)
     for _, sit in ipairs({true, false}) do
         for _ = 1, 30 do step(sit) end
         assert(high.motion.seated == (sit and 1 or 0))
-        for emote in ipairs(Emotes) do
+        for emote, action in ipairs(Emotes) do
             for _, f in ipairs({bare, high}) do
                 f.player.state.emote, f.player.state.wave = emote, 2
             end
-            for _ = 1, 120 do step(sit) end
+            for _ = 1, 60 do step(sit) end
+            if sit and action.arm then
+                local hand = action.side == "left" and "hand_l" or "hand_r"
+                assert(abs(y(high, hand) - y(bare, hand)) < 0.0001, action.label)
+            end
+            for _ = 1, 60 do step(sit) end
         end
     end
 end
@@ -141,4 +159,4 @@ for body = 1, 2 do
         end
     end
 end
-print("PASS heels | 846 standing fits, head and knee height, stride, slopes, seats, gestures and camera")
+print("PASS heels | 846 standing and seated fits, hands, head, knees, stride, slopes, gestures and camera")

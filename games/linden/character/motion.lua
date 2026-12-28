@@ -29,12 +29,13 @@ end
 
 function Motion.new(pose, body, height, collar, sole, look)
     local scale = Stature.scale(body, height)
+    local gait, drop = Gait.new(pose, sole), Stature.seatDrop(body, scale)
     return setmetatable({
-        pose = pose, body = body, collar = collar, gait = Gait.new(pose, sole), face = Expression.new(),
-        height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
+        pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
+        height = Stature.eyeHeight(body, false, height), scale = scale, drop = drop, frame = {lap = gait:lap(drop)},
         skirt = look and Outfit.skirt(look),
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
-        root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {}, frame = {},
+        root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
         runRoom = look and Coats.runRoom(look) or 0, belly = look and Figure.belly(look) or 0,
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,

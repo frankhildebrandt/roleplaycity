@@ -23,6 +23,14 @@ function Gait.new(pose, sole)
     }, Gait)
 end
 
+-- With the shin upright at the seat, only the part of the shoe lift above the hip raises the lap.
+function Gait:lap(drop)
+    local leg, foot = self.legs[1], self.feet[1]
+    local hip = leg.height + leg.hy - drop
+    local knee = foot.height + leg.lower
+    return min(foot.sole.rise, max(0, knee - hip)) / leg.upper
+end
+
 -- Read the ground below a spot near the root. Stairs keep the foot level on their treads.
 function Gait:ground(x, z, yaw, foot)
     local terrain = self.terrain

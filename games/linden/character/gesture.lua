@@ -65,7 +65,7 @@ end
 local turn = Rotation.new()
 
 -- Swing one arm against its leg. Keep elbows bent through a fast reversal, raise both arms in the air and
--- rest them on the thighs while seated.
+-- follow the slope of the thighs with the resting hands before gestures take over.
 local function swing(self, arm, now, frame)
     local phase, body, seated, breath = frame.phase, frame.body, frame.seated, frame.breath
     local first, second = rest[self.body], lap[self.body]
@@ -77,10 +77,12 @@ local function swing(self, arm, now, frame)
     local pump = min(1, max(0, now.elbow)) * body
     room = room + pump * (0.067 + 0.53 * room)
     local shown, h, air = arm.shown, self.keys.arm.hinge, frame.air * body
-    Rotation.euler(shown[1], base(1, 1) + now.back * body + now.swing * wave * (1 - 0.55 * brace) + 0.014 * breath + 0.12 * air,
+    local lift = frame.lap * seated
+    local shoulder = base(1, 1) + 0.35 * lift + now.back * body + now.swing * wave * (1 - 0.55 * brace)
+    Rotation.euler(shown[1], shoulder + 0.014 * breath + 0.12 * air,
                    -base(1, 2) + now.cross * follow * body, -base(1, 3) + room + now.flare * body + 0.58 * air + 0.26 * brace)
     local lapFold = frame.skirt and 0.20 * seated or 0
-    Rotation.euler(shown[2], base(2, 1) + lapFold, -base(2, 2), -base(2, 3))
+    Rotation.euler(shown[2], base(2, 1) + lift + lapFold, -base(2, 2), -base(2, 3))
     local flexion = (now.elbow + now.pump * follow) * body + air * (0.55 - 0.90 * max(0, min(1, now.elbow)))
     flexion = flexion + (1.14 - flexion) * brace
     if flexion ~= 0 then Rotation.multiply(shown[2], Rotation.around(turn, h[1], h[2], h[3], flexion), shown[2]) end

@@ -13,8 +13,8 @@ local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
 local colors = {3, 9, 6, 8, 47, 3}
 
--- Keep the same clothes, yaw, idle phase and camera across a whole row.
-local function dress(p, body, cut, color, classic)
+-- Share the clothes with the comparison on the square.
+local function outfit(body, cut, color, classic)
     local look = Look.neutral()
     look.body, look.hair, look.skin = body, body == 1 and 1 or 5, 3
     look.top, look.topColor = body == 1 and 39 or 25, 2
@@ -24,7 +24,12 @@ local function dress(p, body, cut, color, classic)
     if classic then
         look.bottom, look.shoes, look.socks = 1, classic, classic == 4 and 4 or 1
     end
-    p.id, p.state.look, p.yaw = 1, Look.encode(look), -1.12
+    return Look.encode(look)
+end
+
+-- Keep the same yaw and idle phase across a whole row.
+local function dress(p, body, cut, color, classic)
+    p.id, p.state.look, p.yaw = 1, outfit(body, cut, color, classic), -1.12
 end
 
 -- Measure the rendered skeleton rather than printing the nominal shoe dimensions.
@@ -86,4 +91,5 @@ for body = 1, 2 do
     standing(body, "klassisch", {1, 1, 1, 1}, {4, 1, 2, 3})
     details(body)
 end
+require("tests.heel_square")(outfit)
 assert(not window.visible())

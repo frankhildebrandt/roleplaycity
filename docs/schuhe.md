@@ -118,8 +118,10 @@ done
 
 Der [Haltungstest](../tests/heel_posture.lua) prüft alle neun Größen im Stand sowie
 Schritte, Steigungen, Sitzen, Gesten und Blickhöhe. Mit `check3d footwear heels`
-entstehen in `build` die Bildreihen `absatzhoehe`, `klassisch`, `fussbett` und `absatzhaltung`
-jeweils für beide Grundkörper. Die Vergleichsbilder verwenden dieselbe Kamera,
+entstehen in `build` die Bildreihen `absatzhoehe`, `klassisch`, `fussbett`, `absatzhaltung`
+und `brunnenplatz` jeweils für beide Grundkörper. Auf dem [Brunnenplatz](../tests/heel_square.lua)
+zeigt die Bank die gemeinsame Sitzhöhe, die beiden stehenden Figuren den Unterschied
+zwischen barfuß und Stilettos. Die Vergleichsbilder verwenden dieselbe Kamera,
 Kleidung und Standphase. Die eingeblendete Augenhöhe stammt aus den beiden
 animierten Augengelenken.
 
