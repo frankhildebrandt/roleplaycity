@@ -10,7 +10,7 @@ from duty_scope import Stethoscope
 from garments import Library
 from garments_fit import separate, trousers, upper
 from gltf import Wardrobe
-from salon.fit import displacement
+from salon.skull import displacement
 from source import OUTPUT
 
 

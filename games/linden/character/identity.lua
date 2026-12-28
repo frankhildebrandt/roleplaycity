@@ -3,6 +3,14 @@ local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
 local Identity = {}
 
+-- Most beards take one of the later forms. Keep this draw at the end, so that every other feature of a seeded
+-- face stays as it was before these forms existed.
+local function trim(look, pick)
+    if look.beard > 1 and pick(4) > 1 then
+        look.beard, look.beardCut = 1, 1 + pick(Look.limits.beardCut - 1)
+    end
+end
+
 -- Favor moderate proportions while leaving the full range available for defining features.
 function Identity.generate(pick, existing)
     local look = Look.neutral()
@@ -28,6 +36,7 @@ function Identity.generate(pick, existing)
         look.lipstick, look.eyeshadow, look.blush = pick(8), pick(5), pick(3)
         look.eyeliner, look.lashes = pick(4), pick(4)
     end
+    trim(look, pick)
     return look
 end
 

@@ -79,8 +79,9 @@ end
 function Editor:focus(section)
     self.sectionByPage[self.page] = section
     self.section, self.row, self.drag = section, 1, nil
-    self.preview.view = self.page == 4 and "hair" or nil
-    if self.page == 5 then return self:choose(1) end
+    self.preview.view = nil
+    if self.page >= 4 then self:choose(1) end
+    if self.page == 5 then return end
     if self.page == 4 then return self.preview:angle(1) end
     if self.page == 2 then
         self.preview:frame("proportions", self.draft)
@@ -94,17 +95,21 @@ end
 -- Keep a manually chosen angle while comparing items on the same body part.
 function Editor:choose(row)
     self.row = row
-    if self.page ~= 5 then return end
+    if self.page < 4 then return end
     local rows = Catalog.rows(self.page, self.section)
     local view = rows[row].view or rows.view
     if view ~= self.preview.view then self.preview:frame(view, self.draft) end
 end
 
-function Editor:browseHair()
-    if self.page ~= 4 or self.picker then return end
-    self:choose(1)
+-- One key opens the list of the selected row. Rows without a list lead to the hairstyles.
+function Editor:listed()
+    return Catalog.rows(self.page, self.section)[self.row].catalogue and self.row or 1
+end
+
+function Editor:browse(row)
+    self:choose(row)
     self.drag, self.preview.zoom = nil, 1
-    self.picker = HairPicker.new(self.draft)
+    self.picker = HairPicker.new(self.draft, Catalog.rows(self.page, self.section)[row].catalogue)
 end
 
 function Editor:layout()
@@ -198,9 +203,9 @@ end
 function Editor:save()
     if self.sheet and self.sheet.duty then return self:finish() end
     if self.picker then
-        local id = self.picker.draft.hair
+        local picker = self.picker
         self.picker, self.drag = nil, nil
-        return self:set("hair", id)
+        return self:set(picker.catalogue.field, picker:chosen())
     end
     if self.profile then return Account.submit(self) end
     self.desired, self.nextSend = Look.encode(self.draft), 0

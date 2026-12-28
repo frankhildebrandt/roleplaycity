@@ -98,7 +98,7 @@ foreach(suite world seating streaming island streets island_map objects cafe wor
               venues environment station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity editor motion playback audio network contacts phone capacity
               lookout activation corners nature materials facades visibility accessories cosmetics doors profiles
-              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker
+              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion prop_catalog gestures
               avenue_crowns
               neighbours collection footwear

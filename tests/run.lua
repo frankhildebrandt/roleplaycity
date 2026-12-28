@@ -5,7 +5,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "island_ma
                 "protocol", "rigid", "controls", "identity", "editor", "motion", "playback", "audio", "network", "contacts", "phone", "capacity",
                 "lookout", "activation", "corners", "nature", "materials", "facades", "visibility", "accessories", "cosmetics",
                 "doors", "profiles", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
-                "characters", "settings", "hair", "hair_picker",
+                "characters", "settings", "hair", "hair_picker", "beards",
                 "hair_motion", "prop_catalog", "gestures",
                 "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",

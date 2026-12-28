@@ -15,24 +15,12 @@ float tissue(vec3 p) {
     return mix(mix(z.x, z.y, f.x), mix(z.z, z.w, f.x), f.y) - 0.5;
 }
 
+// The skin stores where a beard grows on the jaw and above the lip.
 float beard() {
-    return beardCoverage(mod(detail.w, 8.0), tint.rg, rest.x);
+    return mod(detail.w, 8.0) > 0.0 ? max(tint.r, tint.g) : 0.0;
 }
 
-// Short directional fibers on a shell that follows the animated jaw.
-vec3 beardColor(out float opacity) {
-    float density = beard();
-    if (density < 0.06 || !gl_FrontFacing) discard;
-    float reach = 1.0 - smoothstep(0.001, 0.004, length(fwidth(rest)));
-    vec3 guide = vec3(abs(rest.x) + 0.19 * rest.y, 0.22 * rest.y, rest.z * 0.7);
-    guide.x += 0.00072 * tissue(rest * 149.0);
-    float body = tissue(guide * 484.0);
-    float fiber = tissue(guide * 1430.0) * reach;
-    opacity = smoothstep(0.13, 0.87, density + 0.33 * fiber + 0.22 * body);
-    if (opacity < 0.03) discard;
-    return colDiffuse.rgb * (0.85 + 0.37 * body + 0.59 * fiber);
-}
-
+// Tint the skin and draw single short hairs on it. Only the hairs differ in tone, or their cells would show in a light beard.
 vec3 stubble(vec3 skin, float density) {
     vec2 p = uv * vec2(895.0, 660.0);
     float footprint = length(fwidth(p));
@@ -44,9 +32,10 @@ vec3 stubble(vec3 skin, float density) {
     q.x += (seed - 0.5) * q.y;
     float width = 0.11 + 0.16 * footprint;
     float hair = 1.0 - smoothstep(0.12 - width, 0.12 + width, length(q * vec2(1.0, 0.55)));
-    float alpha = mod(detail.w, 8.0) == 1.0 ? 0.24 : 0.78;
-    float coverage = alpha + fade * ((hair - 0.10) * 0.59 + (seed - 0.5) * 0.11);
-    vec3 tone = detail.rgb * (0.78 + (seed - 0.5) * 0.62 * fade);
+    float alpha = mod(detail.w, 8.0) == 1.0 ? 0.33 : 0.78;
+    float vary = (seed - 0.5) * hair * fade;
+    float coverage = alpha + fade * (hair - 0.10) * 0.59 + 0.11 * vary;
+    vec3 tone = detail.rgb * (0.78 + 0.62 * vary);
     return mix(skin, tone, clamp(coverage * density, 0.0, 1.0));
 }
 

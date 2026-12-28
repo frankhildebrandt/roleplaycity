@@ -2,6 +2,7 @@ local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Cosmetics = require("games.linden.character.cosmetics")
 local Costumes = require("games.linden.character.costumes")
+local Beards = require("games.linden.character.beard_catalog")
 local Hair = require("games.linden.character.hair_catalog")
 local Outfit = require("games.linden.character.outfit")
 local Layers = require("games.linden.character.layers")
@@ -12,10 +13,6 @@ local surfaces = setmetatable({}, {__mode = "v"})
 local meshes = setmetatable({}, {__mode = "v"})
 
 local bodies = {"male", "female"}
-local hairstyles = {"short02", "short01", "short04", "afro01", "bob02", "ponytail01", "braid01", "long01",
-                    false, "short03", "bob01"}
--- Diffuse maps range from nearly black curls to pale, straight locks.
-local hairLightness = {61, 29, 36, 8, 148, 61, 48, 42, 0, 68, 51}
 local clothes = {"male_casualsuit01", "male_casualsuit05", "male_elegantsuit01",
                  "male_casualsuit06", "male_casualsuit02", "male_casualsuit03", "male_worksuit01"}
 local jackets = {[2] = 2, [3] = 3, [4] = 9}
@@ -53,22 +50,19 @@ local function long(cut)
     return Hair.cuts[cut][2] == 3
 end
 
--- Tails, braids and salon cuts follow the hair joints more closely than long01.
-local function clearance(cut, angle)
-    if cut == 8 then return angle end
-    return angle * (cut == 7 and 0.75 or 0.40)
+-- Open hair already hangs clear of everyday clothes. Only a higher collar or a hood turns it away.
+local function clearance(angle)
+    return 0.6 * math.max(0, angle - 0.30)
 end
 
--- Preserve the original drape unless the outer garment has a raised collar.
+-- Return how far open hair leans away from the collar below it. All other cuts end above the clothes.
 function Wardrobe.collar(look)
     if Outfit.mascot(look) then return end
-    local cut = haircut(look)
-    if not long(cut) then return end
+    if not long(haircut(look)) then return end
     local upper, collar = Outfit.cut(look)
-    if collar then return clearance(cut, collar(look)) end
-    if cut == 6 or cut == 7 then return end
+    if collar then return clearance(collar(look)) end
     upper = upper or originalUpper(look)
-    return collarAngles[patterns[upper] or upper] + 0.025 * math.max(0, look.build - 5)
+    return clearance(collarAngles[patterns[upper] or upper] + 0.025 * math.max(0, look.build - 5))
 end
 
 local function shirt(look, add, upper, name, dye, shape)
@@ -146,8 +140,15 @@ function Wardrobe.fit(look, ink)
         meshes[key] = mesh
         local texture = surface(file, look.body, kind == 1 and ink)
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
-                             transparent = kind == 8 or kind == 10}
+                             transparent = kind == 8}
         return parts[#parts]
+    end
+    -- Drawn hair consists of closed surfaces and soft tips, which blend with everything behind them.
+    local function drawn(kind, name, pack, dye, shape)
+        local library = ("%s-%s-%d"):format(kind, body, pack)
+        rigs[library] = rigs[library] or Rig.new(directory .. library .. ".glb")
+        add(name, "strands.png", 2, dye, shape, rigs[library]).variant = 85 / 255
+        add(name, "strands.png", 8, dye, shape, rigs[library]).variant = 85 / 255
     end
     local tone = complexion[look.skin]
     local skin = body .. tone[1] .. look.age .. ".jpg"
@@ -166,7 +167,6 @@ function Wardrobe.fit(look, ink)
         return rig:pose(), parts
     end
     local cut, color = haircut(look), Wardrobe.hair[look.color]
-    local hair = hairstyles[cut]
     local head = table.concat({look.profile, look.shape, look.age})
     local bodyShape = look.build .. look.fitness
     local eyes = head .. look.spacing .. look.eyeSize .. look.tilt .. look.fold
@@ -175,8 +175,8 @@ function Wardrobe.fit(look, ink)
     for i, key in ipairs(Look.morphs) do shape[i] = look[key] end
     local face = head .. table.concat(shape)
     add("skin", skin, 1, tone[2], face)
-    local beard = Wardrobe.hair[look.beardColor - 1] or color
-    parts[1].accent, parts[1].variant = beard, look.beard - 1 + 8 * (look.freckles - 1)
+    local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
+    parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
     local upper, lower, legs = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
     Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
@@ -188,10 +188,7 @@ function Wardrobe.fit(look, ink)
     add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt)
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
     local masked = Outfit.masked(look)
-    if (look.mask == 1 or masked) and (look.beard == 3 or look.beard >= 5) then
-        local layer = add("skin", skin, 11, beard, face)
-        layer.variant = look.beard - 1
-    end
+    if beard.pack and (look.mask == 1 or masked) then drawn("beards", beard[4], beard.pack, beardColor, face) end
     local frame = not masked and glasses[look.glasses - 1]
     if frame then
         local fit = head .. math.max(0, look.nose - 5) .. math.max(0, look.depth - 4)
@@ -199,21 +196,8 @@ function Wardrobe.fit(look, ink)
         glassesPart.variant = frame == "reader" and 1 or 0
     end
     targets.opening = opening
-    if cut > 11 then
-        local pack = ("styles-%s-%d"):format(body, 1 + math.floor((cut - 12) / 20))
-        rigs[pack] = rigs[pack] or Rig.new(directory .. pack .. ".glb")
-        local style = Hair.cuts[cut][4]
-        add(style, "strands.png", 2, color, head, rigs[pack]).variant = 85 / 255
-        add(style, "strands.png", 8, color, head, rigs[pack]).variant = 85 / 255
-    elseif hair then
-        targets.glasses = frame and 1 or 0
-        local fit = head .. targets.glasses
-        local level = hairLightness[cut] / 255
-        add(hair, hair .. ".png", 2, color, fit).variant = level
-        add(hair, hair .. ".png", 8, color, fit).variant = level
-        local locks = add(hair .. "_locks", hair .. ".png", 10, color, fit)
-        locks.near, locks.variant = true, level
-    end
+    local style = Hair.cuts[cut]
+    if style.pack then drawn("styles", style[4], style.pack, color, head) end
     return rig:pose(), parts
 end
 

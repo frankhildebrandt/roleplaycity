@@ -2,6 +2,7 @@ local Torso = require("games.linden.character.torso")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
+local Beards = require("games.linden.character.beard_catalog")
 local symbols = require("games.linden.symbols")
 local Look = {fields = {}, limits = {}}
 
@@ -65,7 +66,7 @@ local details = {
     "dress", "dressColor", "dressPrint", "bra", "braColor", "braPrint", "briefs", "briefsColor", "briefsPrint",
     "stockings", "stockingsColor", "stockingsPrint", "top", "topColor", "topPrint", "bottom", "bottomColor",
     "bottomPrint", "coat", "coatColor", "coatPrint", "costume", "costumeColor", "costumePrint", "swim", "swimColor",
-    "swimPrint", "stockingsWeave", "shoeCut", "shoeColor", "shoeAccent", "stockingsCuff",
+    "swimPrint", "stockingsWeave", "shoeCut", "shoeColor", "shoeAccent", "stockingsCuff", "beardCut",
 }
 local neutral = {}
 local function detail(key, limit, default)
@@ -74,6 +75,7 @@ local function detail(key, limit, default)
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
 for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
+detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 for _, key in ipairs(details) do
     assert(neutral[key], key)
     Look.fields[#Look.fields + 1] = key

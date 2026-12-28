@@ -1,94 +1,145 @@
-"""Gather the hair into knots or ponytails with small wisps around the temples."""
+"""Ponytails, knots and rolls on combed sections."""
 
 import numpy as np
 
-from .geometry import PI, X, Y, Z, across, angles, curve, frame, radial, ramp, scalp
+from groom import unit
+from .comb import cap, comb, crown, sides
+from .geometry import PI, ramp, slerp, strands, vector
 from .loose import loose
+from .mesh import Sheet
+from .sections import Border, base, gather, pair, section, sleek
+from .tails import beads, bun, tail, tie
+
+MIRROR = (np.array([-1., 1., 1.]), np.array([1., 1., 1.]))
 
 
-def knot(g, center, size, normal, turns=3.1, messy=False):
-    """Wrap a hank around an axis and tuck the end into the roll."""
-    axis = np.cross(normal, X if abs(normal[0])<.9 else Z)
-    axis /= np.linalg.norm(axis)
-    lateral = np.cross(normal,axis)
-    t = np.linspace(0,1,39)
-    a = t[:,None]*2*PI*turns
-    orbit = axis*np.cos(a) + lateral*np.sin(a)
-    h = np.sin((t-.5)*PI)
-    r = np.sqrt(1.-(h*.94)**2)
-    u = center+size*(orbit*.79*r[:,None]+.75*normal*h[:,None])
-    g.rope(u,np.minimum(1,.15+(1.-t)*9)*size*.48,8,axis=normal)
-    for i in range(10 if messy else 4):
-        offset = g.rng.uniform(.23,.71 if messy else .35)
-        g.card(u+size*(orbit*offset + normal*g.rng.uniform(-.25,.25)),
-               size*g.rng.uniform(.07,.17),orbit,twist=.51,solid=i==0)
+def temples(g, length=112.):
+    """Let a soft strand escape in front of each ear. It starts below the combed hair and hangs beside the cheek."""
+    for flip in MIRROR:
+        start = np.linspace(.165, .215, 7)
+        root = g.skull.surface(unit(g.skull.hairline(start) + [0, .16, .10]), .4)
+        t = np.linspace(0, 1, 5)[:, None, None]
+        fall = vector(np.linspace(71, 80, 7), root[:, 1] - length, np.linspace(-62, -50, 7))
+        knots = root + (fall - root) * t ** [[[.55, 1., .8]]] + [3, 0, -3] * np.sin(PI * t)
+        sheet = Sheet(strands(knots, 20) * flip)
+        g.locks(sheet, 5, 12, columns=4, size=(9., 13.), depth=1.6, lift=(.2, 1.2), tip=36., drift=2.5, start=(0, .02),
+                reach=(.74, 1.))
 
 
-def ponytail(g, style):
-    t = np.linspace(0,1,23)
-    twin = style=="ponies"
-    for side in (-1,1) if twin else (1,):
-        if twin:
-            knots = [[59,41,38],[91,53,62],[116,33,84],[111,-58,88],[124,-188,97],[152,-264,80]]
-        elif style in ("lowpony","bubble"):
-            knots = [[0,-37,72],[0,-60,115],[0,-138,147],[10,-249,161],[-19,-342,139]]
-        else:
-            knots = [[0,83,56],[0,106,108],[0,66,156],[0,-112,169],[25,-242,135]]
-        axis = curve(knots,len(t))*[side,1,1]
-        radius = (17 if twin else 24) + 10*np.sin(PI*t)
-        if style=="bubble":
-            t = np.linspace(0,1,57)
-            axis = curve(knots,len(t))
-            radius = 9+25*np.abs(np.sin(np.clip((t-.14)*4.6,0,4)*PI))**.61
-        core = radius*(1.-t**9)
-        g.rope(axis,core,9)
-        u,v = frame(axis,X)
-        for a in angles(19 if not twin else 13):
-            turn = a+1.4*t if style!="bubble" else a+.23*t
-            normal = np.cos(turn[:,None])*u + np.sin(turn[:,None])*v
-            path = axis + normal*core[:,None]*g.rng.uniform(1.,1.4)
-            path -= Y*(g.rng.uniform(-22,30)*t*t)[:,None]
-            g.card(path,core*.5+1,normal,twist=.39)
+def highpony(g):
+    pole = np.array([0, .84, .54])
+    gather(g, pole, lift=(1.4, 7.))
+    base = g.skull.surface(unit(pole), 6.)
+    path, _ = tail(g, [base, [0, 112, 88], [0, 104, 132], [0, 30, 164], [0, -90, 172], [6, -236, 180]], 31., tip=80)
+    tie(g, base + unit(pole) * 5, path[3] - path[0], 14.)
+    temples(g)
 
 
-def tied(g, style):
-    messy = style=="messybun"
-    if style=="halfbun":
-        loose(g,style)
-    else:
-        g.cap(lambda a,p: 8*ramp(2.1,.3,p)+.8*np.cos(a*22),fade=.07)
-    if style in ("lowpony","highpony","bubble","ponies"):
-        ponytail(g,style)
-    elif style=="bantu":
-        for height,count in ((.42,4),(.92,7),(1.44,6)):
-            for a in angles(count)+height:
-                if height > 1 and np.cos(a)>.52:
-                    continue
-                n = np.sin(height)*radial(a)+Y*np.cos(height)
-                center = scalp(a,height,19)
-                t = np.linspace(0,1,19)
-                phase = t[:,None]*5*PI
-                path = center + n*((t-.5)*37)[:,None]
-                path += 12*(across(a)*np.sin(phase)+np.cross(n,across(a))*np.cos(phase))
-                g.rope(path,11*(1.-t**7),5)
-    elif style=="buns":
-        for k in (-1,1):
-            knot(g,np.array([k*68,87,16]),37.,(X*k*.6+Y*.8))
-    elif style=="roll":
-        for a in angles(19):
-            path = curve([[23*np.sin(a),-64,81], [-8+39*np.sin(a),-18,96+26*np.cos(a)],
-                          [47*np.sin(a),53,101+20*np.cos(a)], [24*np.sin(a),92,69],
-                          [17,82,42]],16)
-            g.card(path,16,radial(a),arch=.38,twist=1.1,solid=True)
-    elif style=="chignon":
-        knot(g,np.array([0.,-37.,103.]),47.,Z)
-    else:
-        center = {"topknot":[0,98,36],"halfbun":[0,83,93],"highbun":[0,111,42]}.get(style,[-24,106,49])
-        knot(g,np.array(center),31 if style in ("topknot","halfbun") else 43,Y*.8+Z*.6,messy=messy)
-    if messy or style in ("chignon","roll","highpony"):
-        for side in (-1,1):
-            for i in range(6):
-                a = .89+i*.024
-                curl = curve([scalp(a,.88,6), scalp(a,1.3,15), [87,0,-49],
-                              [77,-43,-58], [91,-98+6*i,-65]], 13)
-                g.card(curl*[side,1,1],np.linspace(5,.4,13),-Z+X*side,twist=.5)
+def ponytail(g):
+    """Tie the hair at the back of the head, level with the brows."""
+    pole = unit(np.array([0, .26, .97]))
+    gather(g, pole)
+    base = g.skull.surface(pole, 4.)
+    path, _ = tail(g, [base, [0, 22, 122], [0, -14, 138], [0, -86, 146], [0, -180, 160], [0, -276, 170]], 27., tip=70, locks=20)
+    tie(g, path[2], path[4] - path[0], 12.)
+
+
+def lowpony(g):
+    pole = np.array([0, -.36, .93])
+    gather(g, pole, via=[0, .34, .94])
+    base = g.skull.surface(unit(pole), 4.)
+    path, _ = tail(g, [base, [0, -52, 121], [0, -110, 128], [0, -180, 142], [0, -260, 166], [0, -338, 172]], 25., tip=70)
+    tie(g, path[2], path[4] - path[0], 12.)
+
+
+def bubble(g):
+    pole = unit(np.array([0, .42, .91]))
+    gather(g, pole)
+    base = g.skull.surface(pole, 4.)
+    knots = np.array([base, [0, 50, 130], [0, 8, 152], [0, -90, 162], [0, -190, 170], [0, -270, 172]])
+    path = strands(knots, 60)
+    tie(g, path[1], path[2] - path[0], 11.)
+    beads(g, path[:50], 31., 5)
+    tail(g, [path[49], path[52], path[55], path[59], path[59] - [0, 34, 2]], 15., tip=46, locks=8)
+
+
+def ponies(g):
+    for side, pole in pair(g, [.80, .30, .52], via=[.70, .52, .49]):
+        base = g.skull.surface(pole, 6.)
+        knots = [[108, 40, 60], [124, -8, 46], [121, -86, 6], [104, -166, -62], [94, -262, -124]]
+        path, _ = tail(g, np.vstack((base, np.multiply(knots, [side, 1, 1]))), 23., tip=60, chest=1., locks=11)
+        tie(g, path[1], path[3] - path[0], 11.)
+
+
+def highbun(g):
+    pole = unit(np.array([0, .92, .38]))
+    gather(g, pole, lift=(1.4, 8.))
+    base = g.skull.surface(pole, 3.)
+    bun(g, base, pole + [0, .1, .1], 43., 46.)
+
+
+def chignon(g):
+    pole = unit(np.array([0, -.30, .95]))
+    gather(g, pole, via=[0, .36, .93], lift=(1.8, 7.))
+    bun(g, g.skull.surface(pole, 1.), [0, -.12, 1], 41., 33., swirl=3.0)
+    temples(g, 88.)
+
+
+def messybun(g):
+    pole = unit(np.array([-.05, .86, .50]))
+    gather(g, pole, lift=(2.2, 11.), strength=.32, tip=12.)
+    bun(g, g.skull.surface(pole, 3.), pole, 45., 46., rough=.16, swirl=2.)
+    temples(g, 128.)
+
+
+def buns(g):
+    for _, pole in pair(g, [.62, .77, .16]):
+        bun(g, g.skull.surface(pole, 3.), pole, 32., 37.)
+
+
+def topknot(g):
+    """Tie the long top above clipped sides."""
+    cap(g, crown(2.2, 1., 44, 74), sides(-24, 46))
+    pole = unit(np.array([0, .93, .36]))
+    border = Border(g.skull, trim=.40)
+    sleek(g, section(g.skull, border, pole, lift=(3.8, 9.)), tip=9., locks=26)
+    bun(g, g.skull.surface(pole, 5.), pole, 27., 33., locks=16)
+
+
+def halfbun(g):
+    """Knot the upper hair and leave the lengths open."""
+    loose(g, "halfbun")
+    pole = unit(np.array([0, .80, .60]))
+    rise = lambda rays: 2.2 + 13.5 * ramp(-.80, -.30, rays[:, 2])
+    sheet = section(g.skull, Border(g.skull, trim=.42, sideburn=0.), pole, lift=(rise, 21.))
+    sleek(g, sheet, tip=22., locks=24, columns=61)
+    bun(g, g.skull.surface(pole, 18.), pole, 30., 34., locks=16)
+
+
+def fold(g, side, bulge, over, low=3.2):
+    """Comb one side to the back over the ear and let it bulge over an upright seam before it tucks in."""
+    front, back = (g.skull.hairline(side * np.linspace(*part)) for part in ((0, .28, 16), (.585, .985, 22)))
+    start = np.concatenate((front, slerp(front[-1:], back[:1], np.linspace(0, 1, 8)[1:-1]), back))
+    s = np.linspace(0, .985, 44)
+    height = 1.16 - 1.86 * s ** .85
+    seam = vector(-side * over, np.sin(height), np.cos(height))
+    full = ramp(.02, .34, s) * ramp(1.04, .72, s)
+    at = np.array([0, .30, .55, .72, .84, .93, 1.])
+    flat, round_ = np.array([low, 4., 6., 7., 7., 6., 3.]), np.array([0, .02, .22, .66, 1., .82, .12]) * bulge
+    lift = lambda t, w: np.interp(t, at, flat) + np.interp(t, at, round_) * full
+    return comb(g.skull, start, unit(seam), lift, rows=34)
+
+
+def roll(g):
+    """Fold one half of the hair over the other into an upright twist."""
+    base(g)
+    for side, bulge, over in ((-1, 0., -.06), (1, 27., .16)):
+        sheet = fold(g, side, bulge, over)
+        g.cover(sheet, 20, 40, panels=6, tip=4, ragged=0., strength=.24, bundles=24, relief=.9, root=.95)
+        g.locks(sheet, 15, columns=4, size=(9, 20), depth=1.2, lift=(.1, 1.2), tip=9, drift=2.5, start=(0., .05),
+                reach=(.92, 1.))
+    temples(g, 96.)
+
+
+STYLES = dict(ponytail=ponytail, highpony=highpony, lowpony=lowpony, bubble=bubble, ponies=ponies, highbun=highbun, chignon=chignon,
+              messybun=messybun, buns=buns, topknot=topknot, halfbun=halfbun, roll=roll)

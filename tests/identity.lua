@@ -19,6 +19,8 @@ for page in ipairs(Catalog.tabs) do
                 assert(#choices == Look.limits.shoes + Look.limits.shoeCut - 1)
             elseif field == "stockingLength" then
                 assert(#choices == Look.limits.stockings)
+            elseif field == "beardStyle" then
+                assert(#choices == Look.limits.beard + Look.limits.beardCut - 1)
             elseif kind ~= "slider" and field ~= "template" then
                 assert(#choices == Look.limits[field], field)
             end
@@ -58,7 +60,7 @@ for i = 1, #original do
     assert(not Look.valid(broken) and not Game.action(nil, me, nil, "ch:" .. broken))
 end
 assert(me.state.look == original)
-assert(#original == (Look.decode(original).hair <= 11 and 29 or 30) and #Look.fields == 108)
+assert(#original == (Look.decode(original).hair <= 11 and 29 or 30) and #Look.fields == 109)
 assert(not Look.valid("_" .. original:sub(2)))
 assert(Look.upgrade("4010700VVVVVVOOOOOF2") == Look.encode(Look.neutral()))
 assert(Look.upgrade("76DJm65qVVXVjOOceHF2") == Templates.codes[5])

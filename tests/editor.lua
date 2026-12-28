@@ -304,7 +304,7 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     local before = Look.encode(editor.draft)
     click(face.angles[3])
     local visible = Look.decode(editor.preview:selection(editor.draft, true))
-    assert(visible.glasses == 1 and visible.hair == 9 and visible.beard == 1)
+    assert(visible.glasses == 1 and visible.hair == 9 and visible.beard == 1 and visible.beardCut == 1)
     assert(visible.hat == 1 and visible.mask == 1 and visible.earL == 1)
     assert(editor.preview:selection(editor.draft, false) == before and Look.encode(editor.draft) == before)
     press(string.byte("F"))
@@ -318,7 +318,7 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     click(face.redo)
     assert(Look.encode(editor.draft) == rolled)
     for _, field in ipairs({"profile", "skin", "age", "body", "height", "build", "fitness", "hair",
-                           "beard", "beardColor", "color"}) do
+                           "beard", "beardCut", "beardColor", "color"}) do
         assert(editor.draft[field] == saved[field], field)
     end
     Catalog.each(5, function(field) assert(editor.draft[field] == saved[field], field) end)
@@ -340,7 +340,7 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(#editor.history.future == 0)
     click(style.zoom, 0.25)
     assert(editor.preview.zoom == 1)
-    click(style.rows[3], 0.9)
+    click(style.rows[3], 0.99)
     assert(editor.draft.beard == 3)
     click(style.tabs[5])
     assert(editor.page == 5 and editor.preview.zoom == 0)

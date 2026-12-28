@@ -59,7 +59,7 @@ local function click(editor, layout, x, y)
         end
         for i, row in ipairs(layout.rows) do
             if hit(row) then
-                if row.open and (y < row.y or hit(row.open)) then return editor:browseHair() end
+                if row.open and (y < row.y or hit(row.open)) then return editor:browse(i) end
                 editor:choose(i)
                 if y >= row.y then
                     mouseRow(editor, row, x)
@@ -120,7 +120,7 @@ return function(editor, dt)
     end
     if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end
     if editor.page == 4 then
-        if not editor.picker and input.pressed(string.byte("F")) then return editor:browseHair() end
+        if not editor.picker and input.pressed(string.byte("F")) then return editor:browse(editor:listed()) end
         if input.pressed(string.byte("1")) then preview:angle(1) end
         if input.pressed(string.byte("2")) then preview:angle(2) end
         if input.pressed(string.byte("3")) then preview:angle(3) end

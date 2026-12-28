@@ -86,7 +86,7 @@ function Layout.new(page, section, picker)
         local y = start + (i - 0.5) * space
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
-        if row.id == "hair" then row.open = rect(x + 40, row.y, size - 80, rowH) end
+        if entry.catalogue then row.open = rect(x + 40, row.y, size - 80, rowH) end
         row.top = row.y - labelH
         row.count = Look.limits[row.id] or #row.options
         row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset

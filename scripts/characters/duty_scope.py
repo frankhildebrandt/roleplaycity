@@ -1,16 +1,18 @@
 """Sweep a stethoscope around the fitted coat collar and transfer the local cloth deformation."""
 
+from types import SimpleNamespace
+
 import numpy as np
 from scipy.spatial import cKDTree
 
-from salon.geometry import curve
+from salon.geometry import spline
 from salon.mesh import Groom
 
 
 class Stethoscope:
     def __init__(self, body):
         self.short = body == "female"
-        self.tubes = Groom(seed=0)
+        self.tubes = Groom(None, seed=0)
         self.samples, self.palette = [], []
 
     def path(self, knots, count):
@@ -20,7 +22,7 @@ class Stethoscope:
             x = x*.90
             drop = drop + np.interp(drop, [65, 155], [23, 0])
         neck = 1536 if self.short else 1620
-        return curve(np.column_stack((x, neck-drop, -shallow if self.short else -deep)), count)
+        return spline(np.column_stack((x, neck-drop, -shallow if self.short else -deep)), np.linspace(0, 1, count))
 
     def pipe(self, path, radius, color, sides=8):
         """Take one skin sample per ring to keep the cross section circular through morphs."""
@@ -55,10 +57,10 @@ class Stethoscope:
 
     def export(self, pack, coat, weights, targets):
         self.shape()
-        mesh, points, _ = self.tubes.bake()
-        del mesh.secondary
-        mesh.uv[:, 0] = (40 + 64*np.asarray(self.palette)) / 1536
-        mesh.uv[:, 1] = 742/768
+        faces, points, normals, *_ = (np.concatenate(part) for part in zip(*self.tubes.parts))
+        shades = (40 + 64*np.asarray(self.palette)) / 1536
+        mesh = SimpleNamespace(normals=normals, triangles=np.stack((faces, faces), -1),
+                               uv=np.column_stack((shades, np.full(len(shades), 742/768))))
         distance, indices = cKDTree(coat * 1000).query(np.vstack(self.samples), k=6)
         influence = (5 + distance)**-3
         influence /= influence.sum(axis=1, keepdims=True)

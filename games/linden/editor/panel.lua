@@ -234,7 +234,8 @@ function Panel.draw(editor, layout)
         local detail = description(row, value, editor.draft)
         if row.open then
             title = title .. "   " .. detail
-            HairPanel.shortcut(fonts.body, "Alle anzeigen", "F", row.x + row.w, row.top + size / 2, size - 1, mint, true)
+            HairPanel.shortcut(fonts.body, "Alle anzeigen", i == editor:listed() and "F", row.x + row.w, row.top + size / 2,
+                               size - 1, mint, true)
         elseif detail then
             right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft)
         end

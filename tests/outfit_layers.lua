@@ -45,7 +45,7 @@ local function fit(look, expected)
     local worn, names, hosiery = {}, {}
     for i, part in ipairs(parts) do
         local name, kind = part.mesh.name, part.kind
-        assert(part.mesh.path:match("[/-]" .. body .. "%.glb$"), name)
+        assert(part.mesh.path:match("[/-]" .. body .. "[%d-]*%.glb$"), name)
         if kind == 1 or kind == 16 or kind == 17 then
             assert(part.texture.ink == "ink" and part.texture.body == look.body and part.color == parts[1].color)
             assert((kind == 17) == (part.texture.stencil == true))
@@ -88,7 +88,7 @@ local function combinations(look)
     look.bra, look.briefs, look.bottom, look.gloves = 3, 5, 2, 2
     look.stockings, look.stockingsColor, look.stockingsPrint, look.stockingsWeave = 11, 3, 7, 4
     look.topColor, look.topPrint, look.bottomColor, look.bottomPrint = 12, 9, 6, 11
-    look.mask, look.glasses, look.hair, look.beard = 2, 3, 8, 5
+    look.mask, look.glasses, look.hair, look.beard = 2, 3, 1, 5
     look.swim, look.swimColor, look.swimPrint = 8, 2, 5
     local worn = fit(look, "swim8 swimEdge8 swimTrim8 swimLegs8 footwear ankles gloves")
     assert(worn.reader and worn.swimLegs8.kind == 16 and worn.swimTrim8.kind == 1)
@@ -97,18 +97,19 @@ local function combinations(look)
     assert(renderer.masks and look.costume == 12)
     look.swim, renderer.masks = 1, nil
     worn = fit(look, "costume12 costumeAccent12 costumeTrim12 costumeLegs12 footwear ankles gloves")
-    assert(not worn.reader and worn.long01.mesh.glasses == 0 and worn.costumeLegs12.kind == 16)
-    assert(worn.skin.kind == 11)
+    assert(not worn.reader and worn.parted and worn.costumeLegs12.kind == 16)
+    assert(worn.goatee)
     Accessories.draw(renderer, {}, look)
     assert(not renderer.masks and look.glasses == 3 and look.mask == 2)
     look.costume = 1
     Accessories.draw(renderer, {}, look)
     worn = fit(look, "dress4 dressTrim4 dressLegs4 footwear ankles gloves")
-    assert(renderer.masks and worn.reader and worn.long01.mesh.glasses == 1 and worn.skin.kind == 1)
+    assert(renderer.masks and worn.reader and worn.parted and not worn.goatee)
     assert(worn.dressLegs4.kind == 16 and worn.dressTrim4.kind == 1)
+    look.hair = 8
     local collar = Wardrobe.collar(look)
     look.dress = 1
-    assert(Wardrobe.collar(look) == Coats.collar(look) and Wardrobe.collar(look) > collar)
+    assert(Wardrobe.collar(look) > collar)
     worn = fit(look, "coat6 coatTrim6 bottom2 bottomLegs2 footwear ankles gloves")
     assert(worn.bottom2.mesh.back == 0 and worn.bottom2.mesh.tuck == 1)
     assert(worn.bottomLegs2.kind == 16 and worn.ankles.mesh.ankle == 0)
@@ -225,7 +226,7 @@ local function animals(look)
         assert(not Wardrobe.collar(look))
         look.hat, look.swim = 2, 8
         local worn = fit(look, "swim8 swimEdge8 swimTrim8 swimLegs8 footwear ankles gloves")
-        assert(worn.reader and worn.short04 and worn.ankles.kind == 16)
+        assert(worn.reader and worn.tucked and worn.ankles.kind == 16)
         Accessories.draw(renderer, pose, look)
         assert(renderer.masks and renderer.hats and renderer.neck)
         assert(renderer.ears and renderer.wrists and renderer.rings)
@@ -250,15 +251,14 @@ local function defaults(body)
     look.bottom, look.top, look.stockings = 2, 2, 3
     local worn = fit(look, "top2 topTrim2 bottom2 bottomLegs2 footwear ankles")
     assert(worn.ankles.accent == Fabrics.palette[1] and worn.bottom2.mesh.back == 1)
-    look.coat, look.hair = 9, 8
-    local angle = Wardrobe.collar(look)
-    assert(angle == Coats.collar(look))
-    for _, hair in ipairs({6, 7, 49}) do
+    look.coat = 9
+    local angle = Coats.collar(look)
+    for _, hair in ipairs({6, 7, 8, 49}) do
         look.hair = hair
         local adjusted = Wardrobe.collar(look)
         assert(adjusted > 0 and adjusted < angle)
         look.coat = 1
-        if hair < 8 then assert(not Wardrobe.collar(look)) end
+        assert(Wardrobe.collar(look) < adjusted)
         look.coat = 9
     end
     look.hat = 2

@@ -1,4 +1,3 @@
-local Hair = require("games.linden.character.hair_catalog")
 local Layout = require("games.linden.editor.layout")
 local UI = require("games.linden.ui.panel")
 local Panel = {}
@@ -21,9 +20,9 @@ function Panel.layout(picker, l)
     local title = small and 43 or math.min(94, l.h * 0.1)
     local caption, height, gap = small and 19 or 27, small and 26 or 38, small and 4 or 7
     l.titleY = title * 0.53
-    l.lengths = filters(l, title + caption, height, gap, #Hair.lengths, 4)
+    l.lengths = filters(l, title + caption, height, gap, #picker.catalogue.lengths, 4)
     local styleY = l.lengths[1].y + height + gap
-    l.styles = filters(l, styleY + caption, height, gap, #Hair.styles, 3)
+    l.styles = filters(l, styleY + caption, height, gap, #picker.catalogue.styles, 3)
     if picker.length ~= 0 or picker.style ~= 0 then
         l.reset = rect(l.x + l.size / 2, title, l.size / 2, caption)
     end
@@ -42,10 +41,12 @@ function Panel.layout(picker, l)
     return l
 end
 
+-- A row without a key only shows its text.
 function Panel.shortcut(font, text, keyName, x, cy, size, color, right)
     local span, cap = font:width(text, size, 0), size + 6
-    if right then x = x - span - cap - 6 end
+    if right then x = x - span - (keyName and cap + 6 or 0) end
     label(font, text, x, cy, size, color, span)
+    if not keyName then return end
     x = x + span + 6
     overlay.rect(x, cy - size / 2 - 1, cap, size + 2, 4, border)
     label(font, keyName, x + cap / 2, cy, size - 1, paper, cap - 2, "center")
@@ -85,10 +86,11 @@ end
 
 function Panel.draw(picker, l, fonts)
     local size, title = l.compact and 14 or 17, l.compact and 24 or 35
-    label(fonts.serif, "Frisuren", l.x, l.titleY, title, paper, l.size * 0.41)
-    label(fonts.bold, Hair.labels[picker.draft.hair], l.x + l.size, l.titleY, size, mint, l.size * 0.56, "right")
-    filter(fonts.bold, "Länge", "Q", l.lengths, Hair.lengths, picker.length, size - 1)
-    filter(fonts.bold, "Stil", "E", l.styles, Hair.styles, picker.style, size - 1)
+    local catalogue = picker.catalogue
+    label(fonts.serif, catalogue.title, l.x, l.titleY, title, paper, l.size * 0.41)
+    label(fonts.bold, catalogue.labels[picker:chosen()], l.x + l.size, l.titleY, size, mint, l.size * 0.56, "right")
+    filter(fonts.bold, "Länge", "Q", l.lengths, catalogue.lengths, picker.length, size - 1)
+    filter(fonts.bold, "Stil", "E", l.styles, catalogue.styles, picker.style, size - 1)
     if l.reset then
         local color = UI.hit(l.reset, input.position()) and paper or mint
         Panel.shortcut(fonts.body, "Filter löschen", "R", l.x + l.size, l.reset.cy, size - 1, color, true)
@@ -96,8 +98,8 @@ function Panel.draw(picker, l, fonts)
     range(picker, l, fonts, size)
     for i, area in ipairs(l.rows) do
         local index = picker.first + i - 1
-        local cut, selected = Hair.cuts[picker.ids[index]], index == picker.index
-        local traits = Hair.lengths[cut[2]] .. " · " .. Hair.styles[cut[3]]
+        local cut, selected = catalogue.cuts[picker.ids[index]], index == picker.index
+        local traits = catalogue.lengths[cut[2]] .. " · " .. catalogue.styles[cut[3]]
         local width = math.min(area.w * 0.4, fonts.body:width(traits, size - 1, 0))
         UI.row(area, selected)
         label(fonts.bold, cut[1], area.x + 12, area.cy, size, selected and mint or paper, area.w - width - 32)

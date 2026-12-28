@@ -6,6 +6,7 @@ local views = {
     face = {down = 0.040, height = 0.395, width = 0.31},
     portrait = {down = 0.089, height = 0.54, width = 0.43},
     hair = {down = 0.062, height = 0.69, width = 0.49},
+    beard = {down = 0.135, height = 0.54, width = 0.42, yaw = 0.5},
     head = {down = 0.024, height = 0.62, width = 0.45},
     earL = {down = 0.061, height = 0.34, width = 0.29, yaw = -1.32},
     earR = {down = 0.061, height = 0.34, width = 0.29, yaw = 1.32},

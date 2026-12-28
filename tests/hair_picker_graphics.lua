@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Beards = require("games.linden.character.beard_catalog")
 local Hair = require("games.linden.character.hair_catalog")
 local Look = require("games.linden.character.look")
 local Templates = require("games.linden.editor.templates")
@@ -12,8 +13,9 @@ return function(client, game)
         client.actors:update(client.session.players, 1)
         client:render(1, ("build/frisuren-%s-%d.png"):format(name, width))
         local visible = editor.preview.avatar.look
-        assert(visible.hair == (editor.picker or editor).draft.hair)
-        assert(visible.hat == 1 and visible.mask == 1)
+        local draft = (editor.picker or editor).draft
+        assert(visible.hair == draft.hair and visible.beard == draft.beard and visible.beardCut == draft.beardCut)
+        assert(visible.mask == 1 and visible.hat == (editor.preview.view == "hair" and 1 or draft.hat))
     end
     for _, size in ipairs({{1240, 780}, {560, 420}}) do
         window.resize(unpack(size))
@@ -23,7 +25,7 @@ return function(client, game)
         editor.form.name, editor.form.age = "Mia Albers", "29"
         editor.form:next()
         editor:select(4)
-        editor:browseHair()
+        editor:browse(1)
         editor.preview:angle(1)
         capture("auswahl", width)
         local picker = editor.picker
@@ -48,11 +50,23 @@ return function(client, game)
         assert(editor.mode == "salon" and editor.page == 4)
         editor.preview:angle(1)
         capture("friseur", width)
-        editor:browseHair()
+        editor:browse(1)
         capture("front", width)
         assert(editor.preview.notice and Look.encode(editor.draft) == editor.profile.code)
         editor:cancel()
+
+        editor:browse(3)
+        for view, name in ipairs({"bart", "bart-profil", "bart-hinten"}) do
+            editor.preview:angle(view)
+            capture(name, width)
+        end
+        editor.picker:filter(0, #Beards.styles)
+        editor.picker:choose(#editor.picker.ids)
+        assert(editor.picker:chosen() == #Beards.cuts and editor.preview.notice)
+        capture("vollbart", width)
+        editor:save()
+        assert(editor.draft.beardCut == Look.limits.beardCut and editor.draft.beard == 1)
         editor:cancel()
     end
-    print("PASS hair picker in creation and salon at two resolutions")
+    print("PASS hair and beard picker in creation and salon at two resolutions")
 end

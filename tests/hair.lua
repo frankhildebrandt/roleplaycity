@@ -23,7 +23,7 @@ assert(#Hair.cuts == Look.limits.hair and #Hair.cuts == 71)
 for id, cut in ipairs(Hair.cuts) do
     assert(not labels[cut[1]] and Hair.lengths[cut[2]] and Hair.styles[cut[3]])
     labels[cut[1]] = true
-    if id > 11 then
+    if cut[4] then
         assert(cut[4]:match("^[a-z]+$") and not assets[cut[4]])
         assets[cut[4]] = true
     end

@@ -4,7 +4,7 @@ local Framing = require("games.linden.editor.framing")
 local Preview = {frame = Framing.select}
 Preview.__index = Preview
 
-local clearFace = {hair = 9, beard = 1, glasses = 1, hat = 1, mask = 1, earL = 1, earR = 1, neck = 1}
+local clearFace = {hair = 9, beard = 1, beardCut = 1, glasses = 1, hat = 1, mask = 1, earL = 1, earR = 1, neck = 1}
 local bareHands = {gloves = 1, notice = "Vorschau ohne Handschuhe"}
 local ears = {hair = 9, notice = "Vorschau ohne Haare"}
 -- A cropped view exposes the whole boot shaft or cuff while keeping the saved layers intact.
@@ -21,6 +21,7 @@ local closeups = {
     socks = bareLegs({shoes = 4, shoeCut = 1, stockings = 1, notice = "Vorschau ohne Schuhe und Strümpfe"}),
     hosiery = bareLegs({shoes = 4, shoeCut = 1, socks = 4, notice = "Vorschau mit freien Beinen"}),
     hair = {hat = 1, mask = 1, notice = "Vorschau ohne Hut und Maske"},
+    beard = {mask = 1, notice = "Vorschau ohne Maske"},
     ringsL = bareHands, ringsR = bareHands,
     earL = ears, earR = ears,
 }
@@ -32,7 +33,7 @@ end
 
 -- Leave room for waist-length cuts in the rear view while keeping hats hidden.
 function Preview:angle(index)
-    if index == 3 and self.view == "hair" then
+    if index == 3 and self.view then
         self.player.yaw, self.zoom = math.pi, 0.68
         return
     elseif index == 3 then

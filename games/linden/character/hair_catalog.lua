@@ -1,22 +1,24 @@
+local number = require("games.linden.character.packs")
+
 -- The position in this catalogue is the saved id. Append entries to preserve previous characters.
 local Hair = {
+    title = "Frisuren", field = "hair",
     lengths = {"Kurz", "Mittel", "Lang"},
     styles = {"Glatt", "Wellig", "Lockig", "Geflochten", "Gebunden"},
-    labels = {},
 }
 
 Hair.cuts = {
-    {"Seitenscheitel", 1, 1},
-    {"Kurz", 1, 1},
-    {"Zurückgekämmt", 1, 1},
-    {"Locken", 2, 3},
-    {"Bob", 2, 1},
-    {"Pferdeschwanz", 3, 5},
-    {"Geflochten", 3, 4},
-    {"Lang", 3, 1},
+    {"Seitenscheitel", 1, 1, "parted"},
+    {"Kurz", 1, 1, "short"},
+    {"Zurückgekämmt", 1, 1, "tucked"},
+    {"Locken", 2, 3, "mop"},
+    {"Bob", 2, 1, "sidebob"},
+    {"Pferdeschwanz", 3, 5, "ponytail"},
+    {"Geflochten", 3, 4, "backbraid"},
+    {"Lang", 3, 1, "long"},
     {"Rasiert", 1, 1},
-    {"Seitlicher Pony", 1, 1},
-    {"Asymmetrischer Bob", 2, 1},
+    {"Seitlicher Pony", 1, 1, "sweep"},
+    {"Asymmetrischer Bob", 2, 1, "asym"},
     {"Buzz Cut", 1, 1, "buzz"},
     {"Crew Cut", 1, 1, "crew"},
     {"Flat Top", 1, 1, "flat"},
@@ -79,6 +81,4 @@ Hair.cuts = {
     {"Bubble Ponytail", 3, 5, "bubble"},
 }
 
-for id, cut in ipairs(Hair.cuts) do Hair.labels[id] = cut[1] end
-
-return Hair
+return number(Hair)

@@ -22,7 +22,6 @@ out vec4 finalColor;
 vec3 position;
 
 #include "shadows.glsl"
-#include "beard.glsl"
 #include "cosmetics.glsl"
 #include "skin.glsl"
 #include "layers.glsl"
@@ -59,8 +58,6 @@ vec3 albedo(out float opacity) {
     if (surface == 18) return shoeColor();
     if (surface == 17) return texture(texture0, uv).rgb;
     if (surface == 0) return tint.rgb;
-    if (surface == 11) return beardColor(opacity);
-    if (surface == 10) return lockColor(opacity);
     vec4 texel = texture(texture0, uv, hair() ? -0.65 : -0.15);
     if (texel.a < 0.04 || (pass == 1 && texel.a < 0.5)) discard;
     if ((surface == 1 || surface == 16) && pass != 1) {
@@ -136,7 +133,7 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
     vec3 color = base * light + gloss * specular * visibility + edgeColor * edge * back;
     if (surface == 18) color += shoeGloss(n, v, key) * visibility;
     if (hair()) color += hairSheen(base, n, v, key) * visibility + hairSheen(base, n, v, rim) * 0.64;
-    return hair() || surface == 11 ? softHighlights(color) : color;
+    return hair() ? softHighlights(color) : color;
 }
 
 // Character materials work with display values. This factor brings a middle grey to the same tone as the scene.
@@ -187,6 +184,7 @@ void main() {
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
     vec3 v = -normalize(offset);
+    if (hair()) shadeHair(base, n, v);
     if (surface == 17) {
         finalColor = vec4(mannequin(base, n, v), 1.0);
         return;
@@ -213,7 +211,7 @@ void main() {
     }
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;
-    if (skinSurface() || hair() || surface == 11) rgb = softHighlights(rgb);
+    if (skinSurface() || hair()) rgb = softHighlights(rgb);
     if (surface == 3) rgb = eyeLight(rgb, base);
     finalColor = vec4(mix(rgb, display(airColor(-v)), hazeAt(length(offset))), opacity);
 }

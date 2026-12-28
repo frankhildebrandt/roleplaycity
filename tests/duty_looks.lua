@@ -31,7 +31,7 @@ for body = 1, 2 do
             assert(look.mask == 1 and look.hat == 1 and look.neck == 1)
             assert(look.body == body and look.hair == hair and look.glasses == original.glasses)
             assert(look.build == original.build and look.fitness == original.fitness)
-            local long = hair == 8 or (hair > 11 and style[2] == 3)
+            local long = style[2] == 3
             assert((Wardrobe.collar(look) ~= nil) == long)
             Accessories.draw({}, {}, look)
             assert(Look.valid(Look.encode(look)))

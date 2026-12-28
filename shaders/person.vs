@@ -29,7 +29,6 @@ out vec2 secondary;
 out vec3 fiber;
 out vec3 rest;
 
-#include "beard.glsl"
 #include "light.glsl"
 #include "daylight.glsl"
 
@@ -38,16 +37,10 @@ void main() {
     vec4 point = vec4(vertexPosition, 1.0);
     vec3 n = vertexNormal;
     fiber = vec3(0);
+    tint = vertexColor;
     if (surface != 0) {
         point.xyz += deltaA.xyz * blend.x + deltaB.xyz * blend.y + deltaC.xyz * blend.z + deltaD.xyz * blend.w;
         n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
-        if (surface == 11) {
-            float cover = beardCoverage(detail.w, vertexColor.rg, vertexPosition.x);
-            float chin = 1.0 - smoothstep(0.006, 0.068, abs(vertexPosition.x));
-            float growth = detail.w == 5.0 ? 0.003 : 0.010;
-            float jaw = growth * chin * vertexColor.r;
-            point.xyz += (normalize(n) * (0.0025 + 0.56 * jaw) - vec3(0, jaw, 0)) * cover;
-        }
         // Align both upper lash strips in the atlas and curl only the tips with the blink.
         if (surface == 6 && detail.w == 3.0) {
             vec2 lash = vertexTexCoord;
@@ -61,15 +54,16 @@ void main() {
                   + joints[bone.z] * vertexBoneWeights.z + joints[bone.w] * vertexBoneWeights.w;
         point = pose * point;
         n = mat3(pose) * n;
-        if (surface == 2 || surface == 8 || surface == 10)
+        if (surface == 2 || surface == 8) {
             fiber = mat3(matModel) * mat3(pose) * (vertexColor.xyz * 2.0 - 1.0);
+            tint.a = min(1.0, length(vertexColor.xyz * 2.0 - 1.0));
+        }
     }
     rest = vertexPosition;
     offset = vec3(matModel * point);
     normal = mat3(matModel) * n;
     uv = vertexTexCoord;
     secondary = vertexTexCoord2;
-    tint = vertexColor;
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
     gl_ClipDistance[0] = mirrorDistance(offset.y + origin.y - 0.025);
     setDaylight();

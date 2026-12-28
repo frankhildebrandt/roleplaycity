@@ -1,3 +1,4 @@
+local Beards = require("games.linden.character.beard_catalog")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Stockings = require("games.linden.character.stockings")
@@ -21,6 +22,7 @@ end
 
 function Dressing.value(look, key)
     if key == "stockingLength" then return positions[look.stockings] end
+    if key == "beardStyle" then return Beards.chosen(look) end
     if key ~= "shoePair" then return look[key] end
     if look.shoeCut > 1 then return look.shoeCut + #classic - 1 end
     return look.shoes % #classic + 1
@@ -28,6 +30,7 @@ end
 
 function Dressing.slot(key, value)
     if key == "stockingLength" then return "stockings", Stockings.order[value] end
+    if key == "beardStyle" then return Beards.slot(value) end
     if key ~= "shoePair" then return key, value end
     if value > #classic then return "shoeCut", value - #classic + 1 end
     return "shoes", value == 1 and #classic or value - 1
@@ -62,6 +65,10 @@ function Dressing.set(look, key, value)
         look.shoes = 4
     elseif key == "shoes" then
         look.shoeCut = 1
+    elseif key == "beardCut" then
+        look.beard = 1
+    elseif key == "beard" then
+        look.beardCut = 1
     end
 end
 

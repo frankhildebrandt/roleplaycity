@@ -1,104 +1,73 @@
-"""Construct straight, layered and wavy silhouettes from parted sweeps and overlapping ends."""
+"""Assemble open cuts from an inner lining, a closed cover, soft locks and loose strands."""
 
 import numpy as np
 
-from .barber import fringe
-from .geometry import PI, X, Y, Z, across, curve, radial, ramp, scalp
-
-# Drop below the crown centre, side flare, forward length, part offset, wave amplitude, layers.
-CUTS = {
-    "curtains": (62, 16, -24, 0, 7, 20),
-    "mullet": (252, 22, -124, -13, 6, 74),
-    "page": (112, 16, 0, 0, 0, 3),
-    "micro": (73, 8, 2, -13, 1, 3),
-    "french": (99, 18, -9, 3, 5, 14),
-    "blunt": (149, 6, 1, -8, 0, 4),
-    "aline": (103, 13, 100, -29, 0, 10),
-    "stacked": (87, 30, 45, 28, 1, 36),
-    "lob": (198, 9, 5, 0, 2, 10),
-    "wavy": (166, 25, -13, 24, 12, 35),
-    "shag": (213, 29, -70, -5, 10, 87),
-    "wolf": (349, 22, -177, 0, 12, 110),
-    "butterfly": (435, 29, -155, 0, 13, 130),
-    "fringe": (389, 15, -20, 1, 1, 19),
-    "beach": (460, 28, -65, -12, 13, 78),
-    "sleek": (538, -1, 3, 0, 0, 13),
-    "side": (393, 25, -51, 35, 18, 54),
-    "halfbun": (343, 10, -70, 0, 6, 38),
-}
+from .comb import fan
+from .cuts import CUTS
+from .drape import drape
+from .fringe import fringe
+from .geometry import ramp
+from .mesh import Sheet
 
 
-def lock(g, angle, style, layer):
-    drop, flare, angle_cut, part, wave, layers = CUTS[style]
-    face = ramp(1.98, .72, abs(angle))
-    sign = np.sign(angle)
-    n = radial(angle)
-    side = across(angle)
-    length = max(31., drop + angle_cut*face - layers*(layer*.69 + g.rng.uniform(-.12,.24)))
-    if style == "mullet":
-        length = max(22., length - 143*ramp(2.24, 1.67, abs(angle)))
-    lift = 9 + 12*layer + g.rng.uniform(-3.,4.)
-    temple = scalp(angle, 1.39, lift)
-    start = scalp(angle, .28, 7)
-    start[0] = part + 1.8*sign
-    start[2] = n[2]*72
-    start[1] = 109*np.sqrt(max(.15, 1-(part/79)**2 - (start[2]/110)**2))
-    peak = scalp(angle, .73, lift+2) + X*part*.41
-    peak[1] -= abs(part)*.19 + max(0.,float(peak[0])*sign - 50)*.32
-    if abs(angle) < 1.10:
-        peak[2] = min(peak[2], -87 + 11*abs(angle))
-        temple[0] = sign*max(71,abs(temple[0]))
-        temple[2] = min(temple[2], -79 + 23*abs(angle))
-    mid = n * [86 + .58*flare, 0, 114+.75*flare] + n*lift*.74
-    mid[1] = -min(67, length*.60)
-    tip = n * [88+flare, 0, 115+flare] - length*Y + side*g.rng.uniform(-4,4)
-    if style in ("page", "curtains", "french", "stacked"):
-        tip -= n * (26 if style == "page" else 10)
-    if style in ("butterfly", "shag", "wolf"):
-        tip += X*sign*face*29 + n*17
-    if style=="side":
-        tip += X*71 + Z*42
-    if style=="curtains":
-        temple = temple + X*sign*6 - Z*16*face
-    parting = .49*start+.51*peak+Y*(11+layer*2)
-    path = curve([start,parting,peak,temple,mid,tip], 16 if drop < 220 else 23)
-    t = np.linspace(0,1,len(path))
-    depth = ramp(-65,-215,path[:,1])
-    path[:,2] += depth * (63 + face*46)
-    path[:,0] += sign*28*face*depth
-    if wave:
-        phase = angle*4. + g.rng.uniform(-.58,.58)
-        wave_t = path[:,1] / (30 if style in ("side","beach") else 17)
-        path += (np.sin(wave_t + phase)[:,None]*n + np.cos(wave_t*.89 + phase)[:,None]*side*.70) * (
-            wave * ramp(.22,.62,t))[:,None]
-    facing = n + Y*ramp(.69,.09,t)[:,None]*2
-    if face:
-        # Keep the outline outside glasses and the cheeks, then behind the shoulders.
-        catch = ramp(64,22,path[:,1])*ramp(-190,-128,path[:,1]) * face
-        path[:,0] += sign * np.maximum(0,92 - abs(path[:,0])) * catch
-    path[:,2] += ramp(-90,-175,path[:,1])*np.maximum(0,119 - path[:,2])*ramp(-260,-193,path[:,1])
-    width = g.rng.uniform(14,22)*(1-.41*layer) * (.65 + .52*ramp(0,.35,t)) * (1.-.33*t**5)
-    g.card(path, width, facing, twist=g.rng.uniform(-.63,.63) if wave else .14*sign, arch=.31)
+def foundation(g, light=.75, inset=.10):
+    """Hide the scalp below open hair. The visible hairline belongs to the hair above."""
+    rays = fan(g.skull, np.linspace(-1, 1, 57), np.linspace(.02, 1 - inset, 9)[:, None], sideburn=.2)
+    g.crop(Sheet(g.skull.surface(rays, 1.2)), 9, 57, light=light)
 
 
-def loose(g, style):
-    _, _, _, part, _, _ = CUTS[style]
-    g.cap(lambda a,p: 12*ramp(1.94,.39,p), part=part*.23)
-    half = .60 if style in ("curtains","butterfly","side","wolf") else .83
-    for layer,count in enumerate((28,20)):
-        for s in (-1,1):
-            for a in np.linspace(half + .069*layer, PI + .07, count):
-                lock(g,s*(a + g.rng.uniform(-.031,.031)),style,layer)
-    if style in ("fringe","page","micro","french","shag","wolf","mullet"):
-        depth = {"fringe":37,"micro":9,"mullet":21,"wolf":32}.get(style,28)
-        angle = -.22 if style in ("wolf","shag") else .02
-        fringe(g,20,.82,depth,angle,roughness=7 if angle<0 else 1.2,lift=14,peak=7)
-    if style in ("side","stacked","curtains","butterfly","aline"):
-        for i in range(13):
-            d = i/12
-            sign = 1 if part >= 0 else -1
-            if style in ("curtains","butterfly"):
-                sign = (1 if i%2 else -1)
-            p = curve([[part,78,-52], [part-sign*25,81+12*d,-85], [-sign*61,34+26*d,-101],
-                       [-sign*93,6+22*d,-67], [-sign*(82+16*d),-42,-34]], 12)
-            g.card(p,np.linspace(10,4,12) * np.linspace(.35,1.18,12),-Z-X*sign*.64,twist=.6*sign)
+def taper(g, lift=5., light=.95):
+    """Cover the sides closely down to the sideburns, the ears and the nape."""
+    t = np.linspace(.02, 1, 18)[:, None]
+    paths = g.skull.surface(fan(g.skull, np.linspace(-1, 1, 81), t), 1 + lift * ramp(1, .55, t))
+    g.crop(Sheet(paths), 20, 81, light=light, density=ramp(1., .90, np.linspace(0, 1, 20))[:, None], combed=True)
+
+
+def strew(g, sheet, share, cut, *, chest=0., locks=13, wisps=26):
+    """Lay soft locks and single strands over a cover."""
+    slack = .8 if cut.wave else 1.
+    g.locks(sheet, max(2, round(locks * share)), columns=4, tip=cut.tip * 1.4, chest=chest,
+            drift=5 * slack, reach=(.93 - cut.ragged, 1.01))
+    g.wisps(sheet, round(wisps * share), chest=chest, drift=8 * slack)
+
+
+def bangs(g, cut, side):
+    """Frame the face with a short parted fringe that turns away from the eyes."""
+    length, curl = cut.bangs
+    short = type(cut)(back=length, side=length, part=cut.part, volume=cut.volume + 3, front=.95, curl=curl,
+                      face=(74, 6, -62), bow=1.05, tip=30, ragged=.12)
+    sheet = drape(g.skull, short, side, g.rng, span=(0., .17), columns=16)
+    g.cover(sheet, 14, 10, panels=1, tip=30, ragged=.12)
+    g.locks(sheet, 4, size=(12., 20.), tip=30)
+    g.wisps(sheet, 9)
+
+
+def loose(g, name):
+    """Build an open cut. Its lining never turns outwards, so its tips stay below the cover."""
+    cut = CUTS[name]
+    taper(g) if cut.cropped else foundation(g)
+    rows = 15 + int(cut.back / 30) + (6 if cut.wave else 0)
+    for side in (-1, 1):
+        half = cut.half(side)
+        for (a, b), forward in cut.groups():
+            options = dict(forward=forward)
+            chest, share, step = float(forward), b - a, int(g.rng.integers(1 << 30))
+            inner = drape(g.skull, half, side, np.random.default_rng(step), lift=-6, share=.93, curl=min(cut.curl, 0),
+                          span=(a, b), **options)
+            g.cover(inner, rows // 2 + 2, round(6 + 14 * share), panels=2, light=.85, chest=chest, tip=cut.tip)
+            sheet = drape(g.skull, half, side, np.random.default_rng(step), span=(a, b), **options)
+            g.cover(sheet, rows, round(8 + 30 * share), panels=max(2, round(6 * share)), chest=chest,
+                    tip=cut.tip, ragged=cut.ragged)
+            strew(g, sheet, share, cut, chest=chest)
+            for length, lift, curl in cut.layers:
+                layer = drape(g.skull, half, side, np.random.default_rng(step), lift=lift, share=length, curl=curl, span=(a, b), **options)
+                g.locks(layer.follow(sheet), round(18 * share), columns=4, size=(20, 38), lift=(0, 2), tip=30, reach=(.72, 1.04),
+                        start=(.12, .32), emerge=lift - 2, chest=chest)
+        if cut.bangs:
+            bangs(g, cut, side)
+    if cut.fringe:
+        height, half, sweep, rough = cut.fringe
+        sheet = fringe(g.skull, height, half, sweep)
+        g.cover(sheet, 13, 30, panels=5, tip=4 + rough * 2, ragged=.01 + rough * .012)
+        g.locks(sheet, 9, size=(14., 26.), tip=6 + 2 * rough, drift=1.5 * rough, reach=(1 - .02 * rough, 1.01))
+        g.wisps(sheet, 16, drift=2 * rough, reach=(.8, 1.02))
