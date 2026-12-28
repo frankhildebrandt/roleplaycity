@@ -29,10 +29,7 @@ class Mannequin(Part):
         """Check seam duplicates and the winding of every original tattoo triangle."""
         assert joined(self, arms) == 58
         assert all(joined(self, waist) == 59 for waist in waists)
-        assert np.all((self.uv >= 0) & (self.uv <= 1))
-        a, b, c = self.corners().transpose(1, 0, 2)
-        area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1])
-        assert (area < 0).all()
+        self.check_atlas()
         path = DATA / "3dobjs/base.obj"
         if path.exists():
             mesh = Mesh(path, "body")

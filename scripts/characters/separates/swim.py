@@ -90,9 +90,9 @@ def half(block, cut, index, top):
         for row in shell.rows[ornaments:]:
             row[:, depth] -= 0.023 * np.sign(row[:, 2])
     fabric(shell, model, piece, index, prefix)
-    skin(piece, model, f"{prefix}Trim{index}", gradient=True)
+    skin(piece, model, f"{prefix}Trim{index}")
     if not top:
-        skin(piece, model, f"swimBottomLegs{index}", LEGS, gradient=True)
+        skin(piece, model, f"swimBottomLegs{index}", LEGS)
 
 
 def bake(block):

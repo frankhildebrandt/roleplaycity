@@ -1,7 +1,6 @@
 """Check the two baked libraries, including all cut combinations, with NumPy and no window."""
 
 from itertools import product
-import struct
 
 import numpy as np
 
@@ -9,7 +8,6 @@ from tattoo_layers import Part, anchors, joined
 from underwear_mannequin import Mannequin
 from wardrobe_assets import ASSETS, Library
 from layers_mesh import boundary
-from underwear.finish import GRADIENT
 
 
 BRAS = range(2, 17)
@@ -19,17 +17,14 @@ BRIDGES = sorted({"waist", *WAISTS})
 SHAPES = tuple(product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)))
 
 
-def uninked(stream, body):
-    """Keep the sampled strips and their bilinear footprints outside all tattoo triangles."""
-    strips = np.array(GRADIENT[body]) + 0.5
-    low, high = strips.min(axis=1) - 1, strips.max(axis=1) + 1
-    for region in range(1, 49):
-        vertices, count, _, _ = struct.unpack("<4H", stream.read(8))
-        packed = np.frombuffer(stream.read(8 * vertices), "<u2").reshape(-1, 4)
-        faces = np.frombuffer(stream.read(6 * count), "<u2").reshape(-1, 3)
-        triangles = packed[faces, :2] / 32
-        overlap = (triangles.min(axis=1)[:, None] <= high) & (triangles.max(axis=1)[:, None] >= low)
-        assert not overlap.all(axis=2).any(), (body, region)
+def atlas(library, parts, body):
+    """Cover both sides of the waistband in the journal, including every lower-cut variant."""
+    lining = Part(library, "inkLining")
+    assert len(lining.faces) == (1516 if body == "male" else 1562)
+    assert joined(lining, parts["waist5"]) == 85
+    assert joined(lining, parts["legs5"]) == 86
+    assert len(border(parts["waist5"], lining, parts["legs5"])) == 98
+    lining.check_atlas()
 
 
 def border(*parts, fitted=False):
@@ -75,7 +70,7 @@ def material(library, name, part, body):
     if not name.startswith(("bra", "briefs")):
         assert part.texture == f"layers-{body}11.jpg"
         assert not secondary.any() and not library.read(attrs["_DETAIL"]).any()
-        assert np.all((part.uv >= 0) & (part.uv <= 1))
+        part.check_atlas()
         return set()
     assert part.texture == "fabrics.png"
     roles, across = secondary.T
@@ -118,8 +113,9 @@ def necklines(parts, shoulder):
 def check(body, stream):
     base, layers, library = map(Library, (body, "layers-" + body, "underwear-" + body))
     assert base.joints == library.joints and np.array_equal(base.bind, library.bind)
-    parts = {name: Part(library, name) for name in library.meshes if name != "torso17"}
+    parts = {name: Part(library, name) for name in library.meshes if name not in ("torso17", "inkLining")}
     assert len(parts) == 2 * len(BRAS) + 3 * len(BRIEFS) + 1 + len(BRIDGES)
+    atlas(library, parts, body)
     roles = set()
     for name, part in parts.items():
         used = material(library, name, part, body)
@@ -180,8 +176,5 @@ if __name__ == "__main__":
     with (ASSETS / "ink/regions.bin").open("rb") as stream:
         assert stream.read(8) == b"RPCINK1\n"
         for body in bodies:
-            start = stream.tell()
-            uninked(stream, body)
-            stream.seek(start)
             check(body, stream)
         assert not stream.read(1)

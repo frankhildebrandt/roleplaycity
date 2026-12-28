@@ -1,6 +1,6 @@
 #include "ink_canvas.hpp"
 #include "ink_art.hpp"
-#include "ink_mesh.hpp"
+#include "ink_patch.hpp"
 
 namespace rpc {
 namespace {
@@ -29,7 +29,7 @@ struct Layer {
         u = pair(10) / 4095.0f;
         v = pair(12) / 4095.0f;
         return dye >= 1 && dye <= 10 && pair(2) >= 12 && pair(2) <= 350 && pair(4) < 360 &&
-               (body == 1 || body == 2) && face < (body == 1 ? 51366 : 51854) && pair(10) + pair(12) <= 4095;
+               (body == 1 || body == 2) && face < triangleCount(body) && pair(10) + pair(12) <= 4095;
     }
 };
 
@@ -64,8 +64,7 @@ void raster(InkCanvas& canvas, const Layer& layer, Vertex a, Vertex b, Vertex c)
     }
 }
 
-// Traverse connected skin only. Rotate each chord halfway between the two tangent planes
-// to unfold convex flanks and the underside without projecting onto the opposite limb.
+// Unfold the skin in the local orientation stored with the design.
 void paint(InkCanvas& canvas, const Layer& layer) {
     const auto& map = surface(layer.body);
     const auto [i, j, k] = map.faces[layer.face].corners;
@@ -76,47 +75,26 @@ void paint(InkCanvas& canvas, const Layer& layer) {
     const Vector3 up = std::abs(n.y) < 0.96f ? Vector3{0, 1, 0} : Vector3{0, 0, 1};
     const auto right = Vector3Normalize(Vector3CrossProduct(up, n));
     const auto down = Vector3CrossProduct(right, n);
-    const float cs = std::cos(layer.angle) / layer.size, sn = std::sin(layer.angle) / layer.size;
-    const auto horizontal = right * cs + down * sn, vertical = down * cs - right * sn;
-    auto vertex = [&](int id) {
-        const auto& p = map.points[id];
-        const auto delta = p.position - origin;
-        const auto mid = Vector3Normalize(n + p.normal);
-        const auto unrolled =
-            delta - (mid + n) * (Vector3DotProduct(delta, n) / (1 + Vector3DotProduct(n, mid)));
-        return Vertex{
-            p.uv * float(canvas.side) - Vector2{0.5f, 0.5f},
-            {0.5f + Vector3DotProduct(unrolled, horizontal), 0.5f + Vector3DotProduct(unrolled, vertical)}};
-    };
-    thread_local std::vector<unsigned> seen;
-    thread_local std::vector<int> queue;
-    thread_local unsigned generation = 0;
-    seen.resize(map.faces.size());
-    if (++generation == 0) {
-        std::fill(seen.begin(), seen.end(), 0);
-        ++generation;
-    }
-    queue.clear();
-    queue.push_back(layer.face);
-    seen[layer.face] = generation;
-    const float radius = layer.size * 0.72f;
-    for (size_t index = 0; index < queue.size(); ++index) {
-        const auto& face = map.faces[queue[index]];
-        if (Vector3DotProduct(face.normal, n) < -0.32f) continue;
-        for (int corner : face.corners) {
-            const auto& point = map.points[corner];
-            if (index && Vector3DistanceSqr(point.position, origin) > radius * radius) continue;
-            for (int next : map.adjacent[point.weld]) {
-                if (seen[next] == generation) continue;
-                seen[next] = generation;
-                queue.push_back(next);
-            }
-        }
-        canvas.include(queue[index] < map.starts[1] ? 1 : queue[index] < map.starts[4] ? 2 : 4);
-        const auto [x, y, z] = face.corners;
-        raster(canvas, layer, vertex(x), vertex(y), vertex(z));
+    const auto axis = right * std::cos(layer.angle) + down * std::sin(layer.angle);
+    const float half = layer.size * 0.5f;
+    thread_local Patch patch;
+    for (int id : patch.unfold(map, layer.face, {origin, n, axis}, layer.size)) {
+        const auto& face = map.faces[id];
+        const auto flat = patch.coordinates(map, face);
+        const auto [p, q, r] = flat;
+        if (std::min({p.x, q.x, r.x}) > half || std::max({p.x, q.x, r.x}) < -half ||
+            std::min({p.y, q.y, r.y}) > half || std::max({p.y, q.y, r.y}) < -half)
+            continue;
+        auto vertex = [&](int i) {
+            const auto uv = map.points[face.corners[i]].uv;
+            return Vertex{uv * float(canvas.side) - Vector2{0.5f, 0.5f},
+                          flat[i] * (1.0f / layer.size) + Vector2{0.5f, 0.5f}};
+        };
+        canvas.include(id < map.starts[1] ? 1 : id < map.starts[4] ? 2 : id < map.starts[6] ? 4 : 6);
+        raster(canvas, layer, vertex(0), vertex(1), vertex(2));
     }
 }
+
 Color over(Color ink, Color p) {
     const int remain = 255 - ink.a;
     auto mix = [remain](int a, int b) { return uint8_t(a + (b * remain + 127) / 255); };

@@ -41,6 +41,13 @@ class Part:
     def corners(self):
         return self.uv[self.faces]
 
+    def check_atlas(self):
+        """Every triangle needs a distinct, consistently wound area for picking and pigment."""
+        assert np.all((self.uv >= 0) & (self.uv <= 1))
+        a, b, c = self.corners().transpose(1, 0, 2)
+        area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1])
+        assert (area < -1e-12).all()
+
     def check_shapes(self):
         """Check that fitting either garment never turns triangles inside out."""
         def normals(points):

@@ -32,7 +32,7 @@ def shell(block):
     model = block.model
     upper = model.points[model.faces, 1].mean(axis=1) > block.hip + 0.150
     patch = model.body.triangles[block.covered & upper]
-    original = block.torso & (block.uv[:, 0, 0] >= 0)
+    original = block.torso & block.original
     helper = block.faces[block.torso & ~original]
     faces = patch[:, :, 0]
     rim = boundary(faces)

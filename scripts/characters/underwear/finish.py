@@ -9,19 +9,6 @@ from layers_mesh import boundary
 from underwear.panels import CLOTH, LACE, LEGS, SKIN, STITCH
 
 
-# Uninked texels matched to exposed seams across all nine layer maps for each body.
-SHIRT = {
-    "male": ((213, 2026), (1120, 75), (1234, 867)),
-    "female": ((507, 85), (507, 85), (737, 1733)),
-}
-GRADIENT = {
-    "male": (((191, 255), (191, 256)), ((1120, 75), (1121, 75)),
-             ((1328, 251), (1328, 251)), ((1303, 1569), (1303, 1570))),
-    "female": (((738, 1727), (739, 1728)), ((738, 1727), (739, 1728)),
-               ((737, 1733), (737, 1733)), ((109, 2016), (104, 2014))),
-}
-
-
 def back_ease(y, z, hip):
     """Follow the lower back of a separate top without moving the seat or side seams."""
     curve = fade(0.234, 0.157, y - hip) * fade(0.025, 0.098, y - hip)
@@ -57,28 +44,13 @@ def unit(vectors):
     return vectors / np.linalg.norm(vectors, axis=1)[:, None]
 
 
-def swatches(points, model, material, gradient):
-    """Match the collar, underband, waist and thighs without stretching adjacent tattoos."""
-    height = points[:, :, 1].mean(axis=1)
-    zone = np.where(height > model.joints["upperarm_r"][1] - 0.158, 0, 1)
-    zone[height < model.joints["pelvis"][1] + 0.15] = 2
-    if not gradient:
-        return np.array(SHIRT[model.gender])[zone, None]
-    if material == LEGS:
-        zone.fill(3)
-    front, rear = np.array(GRADIENT[model.gender])[zone].transpose(1, 0, 2)
-    blend = fade(-0.120, 0.015 if material == LEGS else -0.035, points[:, :, 2])
-    return front[:, None] + blend[:, :, None] * (rear - front)[:, None]
-
-
-def skin(piece, model, name, material=SKIN, *, gradient=False):
+def skin(piece, model, name, material=SKIN, *, lining=False):
     """Preserve both UV indices at each OBJ seam, including the shared ankle edges."""
-    keep = piece.material == material
+    keep = piece.material >= CLOTH if lining else piece.material == material
     faces = piece.faces[keep]
     uv = piece.uv[keep]
-    missing = uv[:, 0, 0] < 0
-    texels = swatches(piece.points[faces[missing]], model, material, gradient)
-    uv[missing] = (texels + 0.5) / 2048
+    if not np.all((uv >= 0) & (uv <= 1)):
+        raise ValueError(f"{name} has missing skin coordinates")
     uv, indices = np.unique(uv.reshape(-1, 2), axis=0, return_inverse=True)
     corners = np.stack((faces, indices.reshape(-1, 3)), axis=2)
     mesh = SimpleNamespace(uv=uv, triangles=corners, normals=unit(piece.values["normal"]),
@@ -101,7 +73,7 @@ def waist(block):
     piece.points[:, 2] -= 0.095 * (piece.points[:, 2] + 0.005) * taper
     inside = 0.34 * fade(0.039, 0.036, height)
     piece.points[:] -= (piece.points + [0, 0, 0.030]) * [1, 0, 1] * inside[:, None]
-    skin(piece, block.model, "waist", CLOTH, gradient=True)
+    skin(piece, block.model, "waist", CLOTH)
 
 
 def garment(piece, model, name):

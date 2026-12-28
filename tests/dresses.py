@@ -1,7 +1,6 @@
 """Verify the shipped dress libraries, including welded skin, trim and all body shapes."""
 
 from itertools import product
-from types import SimpleNamespace
 
 import numpy as np
 
@@ -12,8 +11,6 @@ from underwear_assets import border
 from wardrobe_assets import ASSETS, Library
 
 from layers_mesh import boundary
-from underwear.finish import swatches
-from underwear.panels import SKIN
 
 
 CUTS = range(2, 25)
@@ -72,17 +69,15 @@ def check_lobes(part, seam, shoulder):
         assert np.all(np.cross(b - a, c - a)[:, 2] < 0), ("Fold at neckline", build, fitness)
 
 
-def neckline(model, number, dress, trim, painted):
-    """Verify the four silhouettes and restrict borrowed collar texels to the upper chest."""
-    width, shoulder, _ = model.joints["upperarm_r"]
+def neckline(width, shoulder, number, dress, trim, painted):
+    """Check all four silhouettes and the tattoo surface at the edges of the neckline."""
     uv = trim.corners()
     extra = np.array([face.tobytes() not in painted for face in uv])
     points = trim.points[trim.faces[extra]]
     assert len(points) > 10
     assert (abs(points[:, :, 0]) < width * 0.63).all()
     assert (points[:, :, 1] > shoulder - 0.135).all() and (points[:, :, 2] < -0.05).all()
-    expected = swatches(points, model, SKIN, True)
-    assert np.max(abs(uv[extra] * 2048 - 0.5 - expected)) < 0.001
+    trim.check_atlas()
     shared = set(map(tuple, dress.keys)) & set(map(tuple, trim.keys))
     if number == 21:
         check_lobes(dress, shared, shoulder)
@@ -136,8 +131,6 @@ def check(body):
     painted = corners(sport) | corners(Part(layers, "legs"))
     hip = -base.bind[base.joints.index("thigh_r"), 13]
     width, shoulder, _ = -base.bind[base.joints.index("upperarm_r"), 12:15]
-    joints = {name: -matrix[12:15] for name, matrix in zip(base.joints, base.bind, strict=True)}
-    model = SimpleNamespace(gender=body, joints=joints)
     skin, roles = [], set()
     assert len(library.meshes) == 3 * len(CUTS)
     for number in CUTS:
@@ -154,7 +147,7 @@ def check(body):
         assert legs.points[:, 1].max() < 0.78 * hip
         skin.append(legs)
         if number >= 21:
-            neckline(model, number, dress, trim, painted)
+            neckline(width, shoulder, number, dress, trim, painted)
         else:
             assert corners(trim) <= painted
             x, y, z = trim.points.T

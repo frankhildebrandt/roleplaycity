@@ -68,7 +68,10 @@ def check(body):
     for name, part in parts.items():
         assert np.isfinite(part.keys).all() and np.isfinite(part.uv).all(), name
         assert part.keys[:, 7:11].min() >= 0
-        assert part.texture == (f"layers-{body}11.jpg" if any(k in name for k in ("Trim", "Legs", "Waist")) else "fabrics.png")
+        skin = any(k in name for k in ("Trim", "Legs", "Waist"))
+        assert part.texture == (f"layers-{body}11.jpg" if skin else "fabrics.png")
+        if skin:
+            part.check_atlas()
         part.check_shapes()
         if name.startswith(("jacket", "openCoat")) and name not in ("openCoat14", "openCoat20", "openCoat22"):
             front(name, part, hip, shoulder)

@@ -64,6 +64,7 @@ return function(client, game)
         local function render(tag)
             client:render(1, ("build/ink-%s-%d.png"):format(tag,body))
         end
+        require("tests.tattoo_edges")(editor, render, body)
         local function torso(x,y)
             Mouse.click(studio,x,y)
             local start = body == 1 and 40310 or 40724
@@ -130,7 +131,11 @@ return function(client, game)
         local expected, ink, history = studio.layer, view.player.ink, #studio.history
         switch(studio)
         render(tag .. "-arm")
-        assert(not view.avatar.studio and not studio:place(355,400))
+        assert(not view.avatar.studio and studio:place(355,400))
+        assert(studio.layer ~= expected and not studio.covered)
+        studio:undo()
+        assert(studio.layer == expected)
+        ink = view.player.ink
         assert(view.avatar.look.gloves == 1 and view.avatar.look.jacket == 1)
         studio:focus(11)
         view.zoom, view.player.yaw, view.panX, view.pitch = 0, 0.15, 5, 0.03
@@ -179,9 +184,9 @@ return function(client, game)
         sent = nil
         me.x, me.z = center.x, center.z
         client:action("editor")
-        switch(editor.studio,3)
+        switch(editor.studio)
         editor.studio:save()
-        assert(not editor.studio.outfit and editor.error and not editor.pending)
+        assert(editor.studio.outfit and editor.error and not editor.pending)
         me.state.sitting = true
         editor:sync(session)
         assert(not editor.active and not sent)

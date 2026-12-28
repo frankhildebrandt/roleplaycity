@@ -117,5 +117,5 @@ def export(block):
     original = piece.values
     for name in CUTS:
         piece.values = original | pattern.fit(piece, name)
-        skin(piece, block.model, name, CLOTH, gradient=True)
+        skin(piece, block.model, name, CLOTH)
         piece.values = original

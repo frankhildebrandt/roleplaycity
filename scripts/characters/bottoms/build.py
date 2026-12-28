@@ -37,7 +37,7 @@ def bake(body, height, output):
         drapery.decorate(shell, pattern, cut)
         garment(shell, model, f"bottom{index}")
         if cut.cropped:
-            skin(piece, model, f"bottomLegs{index}", LEGS, gradient=True)
+            skin(piece, model, f"bottomLegs{index}", LEGS)
     compact(model.library)
     path = output / f"bottoms-{body}.glb"
     model.library.save(path)

@@ -61,9 +61,9 @@ def bake(body, height, output):
             collar(shell, block.shoulder)
         decorate(shell, block, cut)
         fabric(shell, model, piece, index)
-        skin(piece, model, f"swimTrim{index}", gradient=True)
+        skin(piece, model, f"swimTrim{index}")
         if cut.style != "dress":
-            skin(piece, model, f"swimLegs{index}", LEGS, gradient=True)
+            skin(piece, model, f"swimLegs{index}", LEGS)
     path = output / f"swimwear-{body}.glb"
     compact(model.library)
     model.library.save(path)

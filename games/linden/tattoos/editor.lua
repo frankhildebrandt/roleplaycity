@@ -21,10 +21,10 @@ function Studio.new(editor, id, original)
     return self
 end
 
--- Keep the camera, tattoo and joint pose when switching between placement and fitting.
+-- Both views support placement. Only the displayed clothing changes.
 function Studio:wear(outfit)
     if self.clinic and outfit then return end
-    self.outfit, self.editor.drag = outfit, nil
+    self.outfit, self.editor.drag, self.covered = outfit, nil, nil
     local player = self.editor.preview.player
     player.studio, player.region = not outfit, self.region
     if outfit then
@@ -75,9 +75,10 @@ function Studio:remember()
 end
 
 function Studio:place(x, y)
-    if self.outfit or self.clinic then return end
-    local face, u, v = pick(self.editor.preview, x, y)
+    if self.clinic then return end
+    local face, u, v, covered = pick(self.editor.preview, x, y)
     if not face then return end
+    self.covered = covered
     local d = self.design
     if face == d.face and d.u == u and d.v == v then return end
     self:remember()
@@ -91,7 +92,7 @@ function Studio:edit(field, value, dragging)
     if self.clinic or field ~= "remove" and d[field] == value then return end
     if not dragging then self:remember() end
     if field == "remove" then
-        d.face, d.u, d.v = nil, nil, nil
+        d.face, d.u, d.v, self.covered = nil, nil, nil, nil
     else
         d[field] = value
         if field == "motif" then self.page = math.ceil(value/8) end
@@ -102,7 +103,7 @@ end
 function Studio:undo()
     local previous = table.remove(self.history)
     if not previous then return end
-    self.design, self.page = previous, math.ceil(previous.motif/8)
+    self.design, self.page, self.covered = previous, math.ceil(previous.motif/8), nil
     self:preview()
 end
 
@@ -111,7 +112,6 @@ function Studio:save()
         if self.count == 0 then return self.editor:finish() end
         if not self.confirm then self.confirm = true return end
     elseif not self.layer then
-        self:wear(false)
         self.editor.error = "Klicke zuerst auf die Figur."
         return
     end

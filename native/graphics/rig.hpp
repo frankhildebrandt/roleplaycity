@@ -39,7 +39,7 @@ class SkinMesh {
     SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
              const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
-                                          float limit) const;
+                                          float limit, bool skin) const;
     SkinMesh(const SkinMesh&) = delete;
     SkinMesh& operator=(const SkinMesh&) = delete;
 #ifdef RPC_GPU

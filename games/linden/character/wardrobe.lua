@@ -177,7 +177,7 @@ function Wardrobe.fit(look, ink)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {}
-    targets.studio = look.studio
+    targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve = Coats.sleeve(look)
     local function add(name, file, kind, color, shape, library)
@@ -187,7 +187,6 @@ function Wardrobe.fit(look, ink)
             targets.outerSleeve = sleeve
             key = key .. ":" .. sleeve
         end
-        if look.studio and name ~= "briefs5" then key = "studio:" .. key end
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
         targets.outerSleeve = nil
         meshes[key] = mesh

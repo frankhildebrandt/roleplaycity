@@ -5,7 +5,7 @@ import numpy as np
 from costumes_fit import envelope, layouts, poses
 from stockings_fit import seam
 from tattoo_layers import Part, joined
-from underwear_assets import SHAPES, border, uninked
+from underwear_assets import SHAPES, border
 from wardrobe_assets import ASSETS, Library, section
 
 
@@ -26,7 +26,7 @@ def read(rig, body, prefix, cut):
     if prefix in ("Trim", "Legs"):
         assert part.texture == f"layers-{body}11.jpg"
         assert not role.any() and not across.any() and not rig.read(attrs["_DETAIL"]).any()
-        assert np.all((part.uv >= 0) & (part.uv <= 1))
+        part.check_atlas()
     else:
         assert part.texture == "fabrics.png" and np.ptp(part.uv, axis=0).min() > 0.02
         assert 0 in role and set(role) <= set(range(5))
@@ -105,9 +105,5 @@ def check(body):
 
 
 if __name__ == "__main__":
-    with (ASSETS / "ink/regions.bin").open("rb") as stream:
-        assert stream.read(8) == b"RPCINK1\n"
-        for body in ("male", "female"):
-            uninked(stream, body)
-            check(body)
-        assert not stream.read(1)
+    for body in ("male", "female"):
+        check(body)

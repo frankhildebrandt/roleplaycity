@@ -29,7 +29,26 @@ def changed(body, tag, x, y, before=None):
     assert count > 110, (body, tag, count)
 
 
+def contrast(body, tag, box):
+    delta = ImageChops.difference(read(tag, body).crop(box), read(tag + "-before", body).crop(box))
+    return sum(max(p) > 25 for p in pixels(delta))
+
+
+def seams(body):
+    """Check the visible side of a strap, the crescent's lower arc and the reverse of a rotated arm."""
+    area = (345, 360, 545, 520)
+    visible = read("cassette", body).crop(area)
+    assert contrast(body, "cassette", area) > 6500
+    for tag in ("cassette-return", "cassette-loaded"):
+        difference = ImageChops.difference(visible, read(tag, body).crop(area))
+        assert not any(max(p) > 12 for p in pixels(difference)), (tag, body)
+    assert contrast(body, "moon", (250, 520, 390, 540)) > 900
+    assert contrast(body, "pin-around", (320, 455, 521, 585)) > 2400
+    assert contrast(body, "pin-around", (130, 304, 310, 540)) < 12
+
+
 for rig in (1, 2):
+    seams(rig)
     changed(rig, "volume", 360, 410)
     changed(rig, "placed", 360, 410, "front")
     changed(rig, "side", 360, 440)

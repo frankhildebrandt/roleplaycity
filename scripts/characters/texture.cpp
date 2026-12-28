@@ -15,7 +15,7 @@
 
 namespace {
 // Keep only texels referenced by the exposed head, neck, arms and hands, with room for mip filtering.
-bool trim(unsigned char* rgb, int width, int height, const char* path) {
+bool trim(unsigned char* rgb, int width, int height, const char* path, int sample) {
     std::ifstream stream(path, std::ios::binary);
     if (!stream) return false;
     std::vector<bool> used(width * height);
@@ -30,20 +30,28 @@ bool trim(unsigned char* rgb, int width, int height, const char* path) {
             for (int x = left; x < right; ++x)
                 used[y * width + x] = true;
     }
+    // Lined clothing sections use a flat tint from the shoulder. Never reveal the masked source.
+    std::array<unsigned char, 3> fill{112, 112, 112};
+    if (sample >= 0) {
+        const int x = sample % 2048 * width / 2048, y = sample / 2048 * height / 2048;
+        if (y >= height || !used[y * width + x]) return false;
+        std::copy_n(rgb + 3 * (y * width + x), 3, fill.begin());
+    }
     for (int i = 0; i < width * height; ++i)
-        if (!used[i]) std::fill_n(rgb + 3 * i, 3, 112);
+        if (!used[i]) std::copy(fill.begin(), fill.end(), rgb + 3 * i);
     return stream.eof();
 }
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 4 && argc != 5) return 1;
+    if (argc < 4 || argc > 6) return 1;
     const bool alpha = std::string(argv[2]).ends_with(".png");
     const int limit = std::stoi(argv[3]);
     int w, h, channels;
     auto* data = stbi_load(argv[1], &w, &h, &channels, alpha ? 4 : 3);
     if (!data) return 2;
-    if (argc == 5 && (alpha || !trim(data, w, h, argv[4]))) return 3;
+    const int sample = argc == 6 ? std::stoi(argv[5]) : -1;
+    if (argc >= 5 && (alpha || !trim(data, w, h, argv[4], sample))) return 3;
     if (const int size = std::max(w, h); size > limit) {
         const int x = w * limit / size, y = h * limit / size;
         auto* resized =

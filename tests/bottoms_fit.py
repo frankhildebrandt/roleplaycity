@@ -24,7 +24,7 @@ def material(lib, name, part, body):
     if name.startswith("bottomLegs"):
         assert part.texture == f"layers-{body}11.jpg"
         assert not role.any() and not lib.read(attrs["_DETAIL"]).any()
-        assert ((part.uv >= 0) & (part.uv <= 1)).all()
+        part.check_atlas()
         return
     assert part.texture == "fabrics.png" and (np.ptp(part.uv, axis=0) > 0.1).all()
     assert {0, 1, 2} <= set(role) <= {0, 1, 2, 4}

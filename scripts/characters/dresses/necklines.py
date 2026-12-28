@@ -30,14 +30,13 @@ def opening(model, style):
     return np.maximum(distance * 0.001, z + 0.064)
 
 
-def expose(model, number, exposed, unpainted, values, smooth, shapes):
-    """Keep the painted OBJ corners and borrow the shared collar swatch only below their edge."""
+def expose(model, number, exposed, values, smooth, shapes):
+    """Keep the full tattoo coordinates through the neckline, including the lined panels."""
     uv = model.body.uv[model.body.triangles[exposed, :, 1]]
-    uv[unpainted[exposed]] = -1
     data = dict(points=values[:, :3], normal=smooth, weights=values[:, 15:], **shapes)
     piece = Panels(model.faces[exposed], uv, data)
     piece.material.fill(SKIN)
-    skin(piece, model, f"dressTrim{number}", gradient=True)
+    skin(piece, model, f"dressTrim{number}")
 
 
 def sweetheart(model, values, cloth, skin, border, edge):

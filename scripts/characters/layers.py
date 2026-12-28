@@ -142,6 +142,7 @@ def gloves(model):
 
 def textures(model):
     """Keep only the UV islands used by exposed layer triangles, with the usual mip padding."""
+    sample = 1120 + 75*2048 if model.gender == "male" else 738 + 1727*2048
     corners = model.body.triangles[model.exposed, :, 1]
     with TemporaryDirectory() as directory:
         mask = Path(directory) / "exposed.uv"
@@ -150,7 +151,7 @@ def textures(model):
             for j, age in enumerate(AGES, 1):
                 source = next((PACK / f"skins/{age}_{tone}_{model.gender}").glob("*.png"))
                 dest = OUTPUT / f"layers-{model.gender}{i}{j}.jpg"
-                subprocess.run([WORK / "texture", source, dest, "2048", mask], check=True)
+                subprocess.run([WORK / "texture", source, dest, "2048", mask, str(sample)], check=True)
 
 
 def bake(gender, height):

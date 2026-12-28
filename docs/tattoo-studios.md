@@ -13,12 +13,12 @@ Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herant
 
 Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 64 Motive an. Zu den 32 bisherigen Zeichnungen kommen je acht aus Punk, Gothic, Realismus und Blackout. Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
-- Ein kurzer **Linksklick** setzt das Motiv direkt auf die sichtbare Oberfläche. Klicke erneut, um es zu versetzen.
+- Mit einem kurzen **Linksklick** setzt du ein Motiv auf die Haut. Ein weiterer Klick versetzt den Entwurf. Das funktioniert auch mit Kleidung. Klickst du auf einen Ärmel oder Träger, sitzt die Tinte auf der Haut darunter. Die blickdichte Grundschicht am Unterkörper bleibt ausgespart.
 - Ziehe mit der **linken oder mittleren Maustaste**, um die Ansicht zu verschieben. Mit **Umschalt + Linksziehen** oder der **rechten Maustaste** drehst und neigst du die Kamera.
 - Scrolle mit zwei Fingern auf dem Trackpad oder mit dem Mausrad, um die Stelle unter dem Zeiger zu vergrößern. Die **Leertaste** zentriert die Ansicht und wechselt zwischen Detail und ganzer Figur.
 - **Q** und **E** wechseln zwischen 48 Kameraansichten. **Tab** springt zur nächsten Körpergruppe.
 - Stelle Größe (12 bis 350 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
-- Mit **V** wechselst du zwischen der stilisierten Figur zum Platzieren und deiner Kleidung zum Vergleichen. Kamera, Pose und Entwurf bleiben erhalten.
+- Mit **V** wechselst du zwischen der stilisierten Studioansicht und deiner Kleidung. So kannst du die Position auch unter einem Kleidungsstück prüfen. Kamera, Pose und Entwurf bleiben erhalten.
 - Klicke auf einen der 16 Kleidungsplätze neben der Figur, um das Teil in der Vorschau auszublenden. Ein zweiter Klick zeigt es wieder. Beim Wechsel mit **V** bleibt die Auswahl erhalten. Sie endet mit dem Studiobesuch und verändert deine Garderobe nicht.
 - Wenn du **Wäsche oben** ausblendest, erscheint das blickdichte Studiocover. Bei **Wäsche unten** bleibt die Grundschicht sichtbar. Ein Badeanzug belegt beide Wäscheplätze und lässt sich über jeden der beiden umschalten. Separat angelegte Badeteile kannst du einzeln ein- und ausblenden.
 
@@ -44,7 +44,7 @@ Der [Nachrichtenaustausch](../games/linden/tattoos/stream.lua) läuft unabhängi
 
 Der Client prüft Reihenfolge und Prüfsummen. Eine [Hintergrundaufgabe](../native/graphics/ink_loader.cpp) zeichnet den ersten Stand einer Figur auf der CPU. Der Grafikthread übernimmt die fertige Textur. Wenn eine Figur verschwindet oder den Server verlässt, verwirft der Client ihre offenen Arbeiten. Im Offline-Test mit 10.003 Schichten, 48 alten Motiven und einer Person im Sichtbereich liegen nach 70 Schritten bei 10 Hz alle Daten vor. Hinzu kommen Netzlaufzeit und die restliche Zeichenzeit. Bei mehreren großen Stapeln teilen sich die Figuren das Übertragungsbudget.
 
-Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs Grundflächen und die Motivnummern sind Teil des Speicherformats. Änderungen daran benötigen eine Migration. Der [Renderer](../native/graphics/ink_canvas.cpp) berechnet die Schichten in kleinen Kacheln vor und verwendet die vorhandenen Hauttexturen. Nur der aktive Entwurf wird beim Verschieben neu aufgebaut.
+Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs bisherigen Grundflächen und die Motivnummern bleiben erhalten. Eine siebte Fläche ergänzt die bislang abgeschnittene Kante am Bund. Sie dient nur der Zuordnung und wird nie gezeichnet. Die [Abwicklung](../native/graphics/ink_patch.hpp) folgt den verbundenen Dreiecken um Rundungen und über Texturgrenzen hinweg. Der [Renderer](../native/graphics/ink_canvas.cpp) berechnet die Schichten in kleinen Kacheln vor und verwendet die vorhandenen Hauttexturen. Nur der aktive Entwurf wird beim Verschieben neu aufgebaut.
 
 Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die 32 neuen Motive, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow.
 

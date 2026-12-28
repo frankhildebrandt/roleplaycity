@@ -56,9 +56,7 @@ class Rig {
                 weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
                 weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f)};
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress")};
-            const int part = rpc::tattoos::partIndex(name);
-            const bool shared = (part > 0 && part < 6) || name == "briefs5";
-            const int pick = shared || weights.get_or("studio", false) ? part : -1;
+            const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
                                                    channels, shape, fit, figure, pick);
         }

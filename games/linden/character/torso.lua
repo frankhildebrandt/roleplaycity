@@ -29,7 +29,8 @@ function Torso.bind(targets, look)
 end
 
 function Torso.key(body, name, shape, targets)
-    return table.concat({body, name, shape or "", targets.fitKey or "", targets.opening or ""}, ":")
+    local key = table.concat({body, name, shape or "", targets.fitKey or "", targets.opening or ""}, ":")
+    return targets.picking and "studio:" .. key or key
 end
 
 return Torso

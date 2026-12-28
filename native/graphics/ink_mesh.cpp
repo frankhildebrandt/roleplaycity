@@ -8,7 +8,8 @@
 
 namespace rpc::tattoos {
 namespace {
-constexpr std::array<std::string_view, 6> names{"skin", "torso17", "arms", "waist5", "legs5", "feet"};
+constexpr std::array<std::string_view, surfaces> names{
+    "skin", "torso17", "arms", "waist5", "legs5", "feet", "inkLining"};
 
 const cgltf_primitive& find(const Glb& data, std::string_view name) {
     for (size_t i = 0; i < data->meshes_count; ++i) {
@@ -27,7 +28,7 @@ int partIndex(std::string_view name) {
     return int(std::find(names.begin(), names.end(), name) - names.begin());
 }
 
-// The six shipped studio meshes define the immutable face order of the journal.
+// Preserve the six original face ranges. The lining can only extend the journal at the end.
 // Weld positions only for traversal, retaining both UV addresses at every seam.
 Map::Map(int body) {
     const std::string file = body == 1 ? "male.glb" : "female.glb";
@@ -35,7 +36,7 @@ Map::Map(int body) {
     std::map<std::array<int, 3>, int> welds;
     auto data = loadGlb(root + file);
     for (int part = 0; part < int(names.size()); ++part) {
-        if (part == 1) data = loadGlb(root + "underwear-" + file);
+        if (part == 1 || part == 6) data = loadGlb(root + "underwear-" + file);
         if (part == 5) data = loadGlb(root + "layers-" + file);
         starts[part] = int(faces.size());
         const auto& primitive = find(data, names[part]);
@@ -63,14 +64,13 @@ Map::Map(int body) {
                 const int index = base + int(cgltf_accessor_read_index(primitive.indices, i + j));
                 face.corners[j] = index;
                 adjacent[points.at(index).weld].push_back(int(faces.size()));
-                face.normal += points[index].normal;
             }
-            face.normal = Vector3Normalize(face.normal);
             faces.push_back(face);
         }
     }
     starts.back() = int(faces.size());
-    if (starts.back() != (body == 1 ? 51366 : 51854)) throw std::runtime_error("Tattoo topology changed");
+    if (starts[6] != (body == 1 ? 51366 : 51854) || starts.back() != triangleCount(body))
+        throw std::runtime_error("Tattoo topology changed");
 }
 
 const Map& surface(int body) {
@@ -82,9 +82,11 @@ const Map& surface(int body) {
     return female;
 }
 
-// Resolve subdivided torso triangles against the original UV chart.
+// A tailored cut can span several charts. Lips, hands and ears retain their original head chart.
 std::tuple<int, int, int> Map::anchor(int part, Vector2 uv) const {
-    for (int index = starts[part]; index < starts[part + 1]; ++index) {
+    const int first = part == surfaces ? starts[1] : starts[part];
+    const int end = part == surfaces ? starts.back() : starts[part + 1];
+    for (int index = first; index < end; ++index) {
         const auto [i, j, k] = faces[index].corners;
         const auto a = points[i].uv, b = points[j].uv - a, c = points[k].uv - a;
         const float det = cross(b, c);

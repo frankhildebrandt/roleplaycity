@@ -7,6 +7,10 @@
 #include <vector>
 
 namespace rpc::tattoos {
+constexpr int surfaces = 7;
+
+constexpr int triangleCount(int body) { return body == 1 ? 52882 : 53416; }
+
 struct Point {
     Vector3 position, normal;
     Vector2 uv;
@@ -15,14 +19,13 @@ struct Point {
 
 struct Face {
     std::array<int, 3> corners;
-    Vector3 normal;
 };
 
 struct Map {
     std::vector<Point> points;
     std::vector<Face> faces;
     std::vector<std::vector<int>> adjacent;
-    std::array<int, 7> starts{};
+    std::array<int, surfaces + 1> starts{};
 
     explicit Map(int body);
     std::tuple<int, int, int> anchor(int part, Vector2 uv) const;

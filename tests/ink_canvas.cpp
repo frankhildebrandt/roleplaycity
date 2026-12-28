@@ -1,6 +1,7 @@
 // Offline compositor checks against both shipped studio meshes.
 #include "graphics/ink_canvas.hpp"
 #include "graphics/ink_loader.hpp"
+#include "graphics/ink_mesh.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -51,6 +52,31 @@ void placement(const std::string& iris) {
     check(base.append(mono) && equal(render(base), preview), "draft differs from append");
     InkCanvas stacked;
     check(stacked.append(iris + mono) && equal(render(stacked), preview), "batch composition differs");
+}
+
+// The last old face must keep its address. New addresses belong only to the hidden seam patch.
+void boundary(int body) {
+    const auto& map = rpc::tattoos::surface(body);
+    const int first = body == 1 ? 51366 : 51854;
+    const int total = body == 1 ? 52882 : 53416;
+    check(map.starts[6] == first && map.starts[7] == total, "old journal moved");
+    auto code = [&](int face) {
+        const std::string alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+        std::string result = "u91f001AL71-mU";
+        result[6] = alphabet[body];
+        for (int i = 9; i >= 7; --i, face >>= 6) result[i] = alphabet[face & 63];
+        return result;
+    };
+    InkCanvas seam;
+    check(!seam.append(code(total)), "off-by-one journal address");
+    check(seam.append(code(first)) && seam.touches(2) && seam.touches(4), "missing waistband projection");
+    check(seam.append(code(total - 1)) && seam.append(code(first - 1)), "boundary face rejected");
+    for (int id = first; id < total; id += 11) {
+        const auto [a, b, c] = map.faces[id].corners;
+        const auto p = map.points[a].uv, q = map.points[b].uv, r = map.points[c].uv;
+        auto [face, u, v] = map.anchor(rpc::tattoos::surfaces, {(p.x+q.x+r.x)/3, (p.y+q.y+r.y)/3});
+        check(face == id && std::abs(u - 1365) <= 1 && std::abs(v - 1365) <= 1, "wrong waist chart");
+    }
 }
 
 // A later occupant must never inherit pixels or pending work from a former occupant.
@@ -110,6 +136,8 @@ int main() {
     SetTraceLogLevel(LOG_WARNING);
     placement("m91-0l1AS2eG38");
     placement("m91-0l2AeAAbKH");
+    boundary(1);
+    boundary(2);
     benchmark();
     std::puts("PASS overlap, colour, monochrome, alpha, atomicity, both contours, draft and cache");
 }

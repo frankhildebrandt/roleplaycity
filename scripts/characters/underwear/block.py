@@ -5,6 +5,7 @@ import numpy as np
 from gltf import normals
 from layers_sport import available, cover, cut, openings, sew, tailor
 from source import DATA, Mesh
+from underwear.atlas import chart
 from underwear.panels import Panels
 
 
@@ -38,8 +39,8 @@ class Block:
         self.values["normal"] = normals(self.values["points"], full)
 
         original = model.body.uv[model.body.triangles[skin, :, 1]]
-        extra = np.full((len(cloth), 3, 2), -1.0)
-        self.uv = np.vstack((original, extra))
+        self.original = np.arange(len(self.faces)) < len(original)
+        self.uv = np.vstack((original, chart(model, self.values["points"], cloth, covered)))
         centre = self.values["points"][self.faces].mean(axis=1)
         self.legs = (centre[:, 1] < self.hip + 0.150) & (abs(centre[:, 0]) < 0.28)
         self.arms = ~self.legs & (abs(points[self.faces, 0]).min(axis=1) > 0.225)

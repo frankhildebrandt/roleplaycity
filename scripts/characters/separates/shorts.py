@@ -26,4 +26,4 @@ def bake(block):
         shell = sew(piece, block.model, cut)
         style.decorate(shell, pattern, cut)
         garment(shell, block.model, f"shorts{index}")
-        skin(piece, block.model, f"shortsLegs{index}", LEGS, gradient=True)
+        skin(piece, block.model, f"shortsLegs{index}", LEGS)

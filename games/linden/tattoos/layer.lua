@@ -1,6 +1,6 @@
 local symbols = require("games.linden.symbols")
 local Layer = {bytes = 14, batch = 24, initial = 1}
-local triangles = {51366, 51854}
+local triangles = {52882, 53416}
 
 local function pair(n)
     return symbols[math.floor(n/64)] .. symbols[n%64]

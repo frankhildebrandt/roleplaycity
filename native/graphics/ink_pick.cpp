@@ -6,7 +6,7 @@
 namespace rpc {
 // The picker sees the same morphed positions, bone weights and camera as the last studio frame.
 std::tuple<float, int, int, int> SkinMesh::pick(Pose& pose, float x, float y, float z, float dx, float dy,
-                                                float dz, float limit) const {
+                                                float dz, float limit, bool skin) const {
     if (!pickData) return {limit, -1, 0, 0};
     const auto& data = *pickData;
     const auto& matrices = pose.transforms();
@@ -42,7 +42,7 @@ std::tuple<float, int, int, int> SkinMesh::pick(Pose& pose, float x, float y, fl
         found = true;
         hit = uv(a) * (1 - u - v) + uv(b) * u + uv(c) * v;
     }
-    if (!found || data.part == 6) return {limit, -1, 0, 0};
+    if (!found || !skin) return {limit, -1, 0, 0};
     const auto [index, u, v] = tattoos::surface(data.body).anchor(data.part, hit);
     return {limit, index, u, v};
 }

@@ -35,7 +35,7 @@ def material(library, name, part, cut, shoulder):
     role, across = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
     if name.startswith("coatTrim"):
         assert not role.any() and not across.any() and not library.read(attrs["_DETAIL"]).any()
-        assert ((part.uv >= 0) & (part.uv <= 1)).all()
+        part.check_atlas()
         return
     assert (np.ptp(part.uv, axis=0) > 0.1).all()
     assert {0, 1, 2, 4} <= set(role) <= set(range(5))

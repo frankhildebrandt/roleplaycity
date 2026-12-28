@@ -23,6 +23,7 @@ function Avatar:animate(player, time, actors, world)
         self.duty = player.state.duty
         if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
         self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
+        look.picking = player.region ~= nil
         self.pose, self.parts = Wardrobe.fit(look, self.ink)
         self.batch = SkinBatch.new()
         for _, part in ipairs(self.parts) do

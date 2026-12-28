@@ -78,7 +78,6 @@ class Bodice:
         self.bottom = np.maximum(y - self.waist, abs(x) - 0.27)
         self.upper = self.region & (self.bottom[model.faces].mean(axis=1) > 0.050)
         self.limit = straps(abs(x), y - shoulder, z, width)
-        self.unpainted = cover(model.faces, self.region, self.limit)
 
     def sew(self, shell, cut, number):
         """Stitch to the original skin and keep the wrist and neck rings fixed."""
@@ -129,7 +128,7 @@ class Bodice:
         smooth = normals(points, np.vstack((model.faces[~covered], cloth)))
         shapes = {key: values[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
         if cut.style in necklines.OPEN:
-            necklines.expose(model, number, exposed, self.unpainted, values, smooth, shapes)
+            necklines.expose(model, number, exposed, values, smooth, shapes)
         else:
             model.skin(f"dressTrim{number}", exposed, points, smooth, weights=values[:, 15:], **shapes)
         upper = values[ids]

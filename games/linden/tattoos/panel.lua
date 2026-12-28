@@ -122,10 +122,11 @@ return function(self, l)
     gallery(self,l,fonts,accent,design)
     controls(self,l,fonts,accent,design)
     box(l.outfit,0xe4122931,8)
-    local mode = self.outfit and "V   Stilisiert platzieren" or "V   Kleidung ansehen"
+    local mode = self.outfit and "V   Studioansicht" or "V   Mit Kleidung"
     label(fonts.bold,mode,l.outfit.cx,l.outfit.cy,text-1,accent,l.outfit.w-10,"center")
     local tip = Rack.draw(self,l,fonts,accent)
-    local hint = tip or (self.outfit and "Klick auf Platz · Ein- oder ausblenden" or "Klick setzt Motiv · Ziehen verschiebt Ansicht")
+    local hint = tip or self.covered and "Unter dem Stoff platziert · V zeigt die Stelle"
+        or "Klick setzt Motiv · Ziehen verschiebt Ansicht"
     local hintWidth = math.min(l.stage-12,400)
     local y = l.zoom.y-32*l.scale
     rect((l.stage-hintWidth)/2,y-24*l.scale,hintWidth,48*l.scale,7,0xe4122931)

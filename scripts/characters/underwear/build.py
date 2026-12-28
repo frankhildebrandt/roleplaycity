@@ -34,13 +34,13 @@ def bake(gender, height, output):
     model = Model(gender, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     block = Block(model)
-    finish.skin(block.piece(block.arms), model, "arms", CLOTH, gradient=True)
+    finish.skin(block.piece(block.arms), model, "arms", CLOTH)
     finish.waist(block)
     for index, cut in bras.CUTS.items():
         piece = block.piece(block.torso)
         finish.prepare(piece, block)
         bras.tailor(piece, block, cut)
-        finish.skin(piece, model, f"torso{index}", gradient=True)
+        finish.skin(piece, model, f"torso{index}")
         notions.attach(piece, cut.style)
         finish.garment(piece, model, f"bra{index}")
     for index, cut in briefs.CUTS.items():
@@ -48,8 +48,11 @@ def bake(gender, height, output):
         weights.stride(piece, block)
         finish.prepare(piece, block, cut.ease, lower=True)
         briefs.tailor(piece, block, cut)
-        finish.skin(piece, model, f"waist{index}", gradient=True)
-        finish.skin(piece, model, f"legs{index}", LEGS, gradient=True)
+        finish.skin(piece, model, f"waist{index}")
+        finish.skin(piece, model, f"legs{index}", LEGS)
+        if index == 5:
+            # Keep the chart continuous beyond the opaque edge for higher leg openings.
+            finish.skin(piece, model, "inkLining", lining=True)
         notions.attach(piece, cut.style)
         finish.garment(piece, model, f"briefs{index}")
     mannequin.export(block)
