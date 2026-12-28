@@ -6,7 +6,7 @@ Ein C++20-Programm kann Server, Client oder beides mit getrennten Prozessen star
 | --- | --- |
 | [native/](../native/) | Prozesse, Zeit, Fenster, Eingaben, lokale Profildateien, glTF, GPU-Puffer, Zeichenaufrufe, ENet, SDL3 und Opus. C++ verwaltet die Lebensdauer der nativen Ressourcen. |
 | [engine/](../engine/) | Start und Taktung, Sitzungen, Netzwerkprotokoll, räumliche Suche, Kollision, Streaming, Kamera, Darstellung und Sprachkanäle in Lua. |
-| [games/linden/](../games/linden/) | Orte, Charaktereditor, Animation, Bewegung, Türen, Sitzen, Winken, Hörweite, Kontakte, Telefonie, Tablet, Tastaturbelegung und UI des Spielpakets in Lua. |
+| [games/linden/](../games/linden/) | Orte, Charaktereditor, Animation, Bewegung, Türen, Sitzen, [Gesten](emotes.md), [Spielgeräusche](klang.md), Hörweite, Kontakte, Telefonie, Tablet, Tastaturbelegung und UI des Spielpakets in Lua. |
 | [shaders/](../shaders/) | GLSL für Skelettanimation, Mimik, [erzeugte Materialien](grafik.md), Beleuchtung, Schatten, Wasser und Entfernungseffekt. Lua legt Kamera, Lichtquellen und die Durchgänge eines Bildes fest. |
 
 ## Leistung messen

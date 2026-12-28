@@ -1,0 +1,176 @@
+require("tests.sound_mixer")
+
+local setup = require("tests.sound_scene")
+local Options = require("games.linden.settings.options")
+local mixer = {events={}, levels={}, clears=0}
+function mixer:load(path)
+    local name = assert(path:match("^assets/sounds/(%w+).wav$"))
+    return name
+end
+function mixer:clear()
+    self.levels, self.clears = {}, self.clears + 1
+end
+function mixer:play(name, gain, pan, pitch)
+    assert(gain > 0 and math.abs(pan) <= 1 and pitch >= 0.5 and pitch <= 2)
+    self.events[#self.events+1] = {name=name, gain=gain, pan=pan, pitch=pitch}
+end
+function mixer:loop(slot, name, gain, pan, pitch)
+    assert(slot > 0 and slot <= 36 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
+    self.levels[slot] = {name=name, gain=gain, pan=pan, pitch=pitch}
+end
+
+local sound, client, figure, step = setup(mixer)
+local me, motion, world, inbox = figure.player, figure.motion, client.world, client.session.inbox
+local function last(name)
+    local e = mixer.events[#mixer.events]
+    assert(e and e.name:match("^"..name.."%d*$"), (e and e.name or "silence") .. " instead of " .. name)
+    return e
+end
+
+-- Compare sound onset against actual contacts through changes of speed.
+me.x, me.z = -3825, -1230
+step(1/60)
+assert(#mixer.events == 0 and sound.outside and mixer.levels[3].gain > 0)
+local old = {}
+for i, foot in ipairs(motion.gait.feet) do old[i] = foot.planted end
+local strikes = 0
+for _, v in ipairs({1.55,3.8,5.8,3.8,1.55}) do
+    me.speed = v
+    for _ = 1,60 do
+        step(1/60)
+        for i, foot in ipairs(motion.gait.feet) do
+            if foot.planted and not old[i] then
+                strikes = strikes + 1
+                local hit = last("sand")
+                assert(hit.pan == (i == 1 and -0.10 or 0.10))
+            end
+            old[i] = foot.planted
+        end
+        assert(#mixer.events == strikes, #mixer.events .. " vs " .. strikes)
+    end
+end
+assert(strikes >= 9)
+me.speed, me.lift = 0, 0.7
+step(0.1)
+me.lift = 0
+for i = 1,18 do step(1/60) end
+assert(#mixer.events == strikes+1 and last("sand").pitch == 0.83)
+local reset = mixer.clears
+me.x, me.z = 0, 0
+step(0.1)
+assert(mixer.clears > reset and #mixer.events == strikes+1)
+local other = {id=2, x=4, z=0, state={}, speed=2}
+local avatar = {look={shoes=1}, motion={openAir=true, leap={height=0}, gait={feet={{},{}}}}}
+client.actors.visible[2], client.scene.avatars[2] = other, avatar
+local function strike()
+    local foot = avatar.motion.gait.feet[1]
+    foot.planted = false
+    step(0.12)
+    foot.planted = true
+    step(0.03)
+end
+motion.openAir = true
+strike()
+assert(last("stone").pan > 0.85)
+local level = last("stone").gain
+client.camera.yaw = math.pi
+other.state.floor = 2
+world.environment.weather[2], world.environment.weather[4] = 0.75, 0.85
+strike()
+assert(last("wet").pan < -0.85 and last("wet").gain < level * 0.2 and mixer.levels[2].gain > 0)
+other.state.floor = 0
+avatar.motion.openAir = false
+strike()
+last("wood")
+avatar.look.shoes = 4
+strike()
+last("soft")
+local count = #mixer.events
+for _, key in ipairs({"car", "bed", "sitting", "climb", "ragdoll"}) do
+    other.state[key] = 1
+    strike()
+    other.state[key] = nil
+end
+other.x = 24
+strike()
+other.x = 4
+step(0.12)
+assert(count == #mixer.events)
+other.state.carry = 4
+step(0.1)
+last("take")
+other.state.carry = nil
+step(0.1)
+last("drop")
+client.actors.visible[2] = nil
+local door = world.grid:at(0,0).shops[2].door
+me.x, me.z = door.x, door.z+1
+step(0.1)
+assert(not sound.people[2])
+world.open[door.id] = true
+step(0.1)
+last("open")
+step(0.1)
+world.open[door.id] = nil
+step(0.1)
+last("close")
+local car = world.vehicles.list[1]
+me.x, me.z = car.x, car.z
+step(0.1)
+car.driver = 1
+step(0.1)
+last("start")
+for i=1,10 do step(0.1) end
+assert(mixer.levels[4].gain > 0)
+car.speed = 16
+step(0.14)
+assert(mixer.levels[4].gain == 0 and mixer.levels[5].gain > 0 and mixer.levels[6].gain > 0)
+car.speed = 11
+step(0.14)
+last("brake")
+count = #mixer.events
+car.speed = 1
+step(0.14)
+assert(count == #mixer.events)
+car.driver = nil
+step(0.1)
+last("car")
+for i=4,6 do assert(mixer.levels[i].gain == 0) end
+client.editor.active, client.editor.inventory = true, {}
+step(0.1)
+last("bag")
+assert(not next(mixer.levels))
+for _, pair in ipairs({{"bought", "coins"}, {"used", "cap"}, {"moved", "bag"}}) do
+    inbox.economy = {status=pair[1]}
+    step(0.1)
+    last(pair[2])
+    count = #mixer.events
+    step(0.1)
+    assert(#mixer.events == count)
+end
+client.editor.active, client.editor.inventory = false, nil
+step(0.1)
+last("zip")
+inbox.alert = {number=12}
+step(0.1)
+last("tap")
+inbox.credit = {amount=1}
+step(0.1)
+last("coins")
+local options = Options.read()
+options.volume = 1
+sound:configure(options)
+assert(not sound.enabled and not next(mixer.levels))
+reset = mixer.clears
+sound:configure(options)
+step(0.1)
+assert(mixer.clears == reset)
+options.volume, options.ambience = 9, 1
+sound:configure(options)
+step(0.1)
+assert(sound.enabled and not mixer.levels[1] and not mixer.levels[2])
+sound:update(client,nil,figure.time)
+assert(not sound.listener and not next(mixer.levels))
+print("SFX", strikes, "contacts match walk/run/sprint, landing, distance, occlusion, doors, car, inventory")
+
+if arg[3] then require("tests.sound_demo")(arg[3]) end

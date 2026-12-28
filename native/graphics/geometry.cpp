@@ -1,4 +1,5 @@
 #include "geometry.hpp"
+#include "smooth.hpp"
 #include "color.hpp"
 #include "modules.hpp"
 
@@ -27,6 +28,11 @@ void Geometry::vertex(Vector3 point, Vector3 normal, Color color) {
     vertices.push_back(point);
     normals.push_back(normal);
     colors.push_back(color);
+}
+
+void Geometry::smooth(float degrees, std::size_t from) {
+    if (gridIndices.indexed()) throw std::invalid_argument("Smooth requires a triangle list");
+    smooth::apply(vertices, normals, colors, degrees, from);
 }
 
 void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
@@ -273,6 +279,9 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("fern", &Geometry::fern);
     shape.set_function("clearPlants", &Geometry::clearPlants);
     shape.set_function("triangles", &Geometry::triangles);
+    shape.set_function("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
+        g.smooth(degrees, first.value_or(0));
+    });
     shape.set_function("particle", &Geometry::particle);
     shape.set_function(
         "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values,

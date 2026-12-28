@@ -58,7 +58,7 @@ Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Li
 
 ## Deine Figur gestalten
 
-Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von [zwölf Vorlagen](docs/profile.png) wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
+Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von 16 Vorlagen wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
 
 ![Gesichtsregler im nativen Client mit der Vorlage Nora](docs/augen.png)
 
@@ -76,7 +76,7 @@ Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** bl
 - **Tab** wechselt den Reiter, **Q/E** den Bereich für Körper, Gesicht oder Stil. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
 - **A/D** dreht die Figur. Die **Leertaste** wechselt zwischen Porträt und Ganzkörperansicht.
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
-- **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Du hörst die Umgebung weiter, dein Mikrofon bleibt aus.
+- **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Umgebungsgeräusche und Mikrofon pausieren.
 
 Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **Mitnehmen** übernimmt deine Auswahl kostenlos. **I** öffnet die eigene [Garderobe mit 16 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz oder öffne mit **F** die Galerie. Das Kreuz legt ein Teil ab. Die Pfeile wechseln Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
@@ -95,6 +95,8 @@ Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fen
 
 [So sieht das Gespräch am Cafétisch aus.](docs/cafe.png)
 
+Unter **O → Ton** kannst du die [Spielgeräusche](docs/klang.md) getrennt vom Sprachchat regeln. Die Änderung ist sofort hörbar. **Esc** stellt die bisherige Mischung wieder her.
+
 Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
 
 | Taste | Aktion |
@@ -108,7 +110,7 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 | P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
 | Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
 | I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
-| O oder F3 | Grafik, Effekte, Maus und Sprache |
+| O oder F3 | Grafik, Effekte, Licht, Maus, Sprache und [Ton](docs/klang.md) |
 | L | Maus für freie Sicht einfangen oder freigeben |
 | B | Mikrofon stummschalten oder freigeben |
 | E | Tür, Sitz, Bett oder Auto benutzen |

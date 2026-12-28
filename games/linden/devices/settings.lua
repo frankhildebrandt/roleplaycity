@@ -13,7 +13,7 @@ local rows = {
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
     {"Tab", "Inselkarte und Reise"}, {"V halten", "Sprechen"},
     {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},
-    {"M", "Wiedergabe umschalten"}, {"O / F3", "Grafik, Maus und Sprache"},
+    {"M", "Wiedergabe umschalten"}, {"O / F3", "Bild, Maus, Sprache und Ton"},
     {"H / F1", "Handbuch"}, {"Esc", "Freigeben, schließen, beenden"},
 }
 
@@ -46,7 +46,7 @@ function Settings.audio(ui, view, hud)
     control("notifications", "Telefon einblenden", hud.notifications and "Bei Ereignissen" or "Aus", 244)
     local note = view.silenced and "Mikrofon stumm" or view.inbox.line and "Anruf aktiv"
         or view.automatic and "Sprachaktivierung" or "Zum Sprechen V halten"
-    control("settings", "Einstellungen", "Grafik, Maus und Sprache", 440)
+    control("settings", "Einstellungen", "Bild, Maus, Sprache und Ton", 440)
     overlay.rect(x, 337, w, 98, 16, 0xdfeee8)
     ui:text(view.issue or note, ui.w/2, 360, 18, teal, w-18, "center", "bold")
     ui:text("Bei einem Anruf hört dich nur", ui.w/2, 390, 16, ink, w-18, "center")

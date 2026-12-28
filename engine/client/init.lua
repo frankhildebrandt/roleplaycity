@@ -31,6 +31,7 @@ function Client.new(game, config, devices)
     }, Client)
     self.dispatch = function(action) self:action(action) end
     self.hud = style.hud.new(fonts, self.dispatch)
+    if style.sound and not config.hidden then self.sound = style.sound.new() end
     if style.settings then
         self.settings = style.settings.new(config, fonts)
         self.settings:apply(self)
@@ -41,6 +42,7 @@ function Client.new(game, config, devices)
 end
 
 function Client:connect()
+    if self.sound then self.sound:reset() end
     if self.hud.reset then self.hud:reset() end
     self.voice:close()
     if self.gestures then self.gestures:close() end
@@ -209,6 +211,10 @@ function Client:render(time, capture)
     else
         window.begin()
     end
+    if self.sound then
+        local listening = player and not paused and not self.session.closed and window.focused()
+        self.sound:update(self, listening and player or nil, time)
+    end
     if not paused and self.settings and self.settings.active and player then
         self.settings:render(self.scene.lens ~= nil)
     elseif not paused and self.gestures and self.gestures.active and player then
@@ -222,6 +228,7 @@ function Client:render(time, capture)
 end
 
 function Client:close()
+    if self.sound then self.sound:close() end
     self.camera:capture(false)
     self.voice:close()
     self.session:close("Beendet")

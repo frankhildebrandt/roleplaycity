@@ -1,0 +1,25 @@
+local Game = require("games.linden")
+local Simulation = require("engine.simulation")
+local Figure = require("tests.animation_figure")
+local Sound = require("games.linden.sound")
+local Options = require("games.linden.settings.options")
+
+-- A real island grid and walking skeleton. Only the device and network inputs are substituted.
+return function(mixer, body)
+    local world = Simulation.new(Game).world
+    world.environment = {seconds = 200, weather = {0.25, 0, 0.02, 0}}
+    local figure = Figure.new(body or 2, {walk = 1})
+    figure.look = {shoeCut = 1, shoes = 1}
+    figure.motion.flex = 0
+    local player = figure.player
+    local client = {world = world, actors = {visible = {[1] = player}}, scene = {avatars = {[1] = figure}},
+                    session = {inbox = {}}, editor = {}, camera = {yaw = 0}}
+    local sound = Sound.new(mixer)
+    sound:configure(Options.read())
+    local function step(dt)
+        figure:step(dt)
+        world.environment.seconds = world.environment.seconds + dt
+        sound:update(client, player, figure.time)
+    end
+    return sound, client, figure, step
+end

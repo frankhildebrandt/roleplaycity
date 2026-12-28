@@ -1,0 +1,56 @@
+local Bank = {}
+Bank.__index = Bank
+local singles = {
+    "open", "close", "car", "coins", "start", "brake", "bag", "zip", "take", "drop", "cap", "tap",
+    "surf", "wind", "rain", "idle", "engine", "road",
+}
+local steps = {stone = 5, wood = 6, soft = 5, grass = 4, gravel = 5, sand = 6, wet = 7}
+
+-- A missing sample must not prevent login. Only the affected source stays silent.
+function Bank.new(offline)
+    local mixer = offline or audio.effects()
+    local function load(name)
+        local id = mixer:load("assets/sounds/" .. name .. ".wav")
+        if id == 0 then print("Sound unavailable: " .. name) end
+        return id
+    end
+    local sounds = {}
+    for _, name in ipairs(singles) do sounds[name] = load(name) end
+    for name, count in pairs(steps) do
+        sounds[name] = {}
+        for i = 1, count do sounds[name][i] = load(name .. i) end
+    end
+    return setmetatable({mixer = mixer, sounds = sounds, playing = {}, previous = {},
+                         ready = offline ~= nil or mixer:start()}, Bank)
+end
+
+function Bank:play(group, name, volume, pan, pitch)
+    local gain = self[group] * volume
+    if gain < 0.001 then return end
+    local clip = self.sounds[name]
+    if type(clip) == "table" then
+        local index = (self.previous[name] or 0) % #clip + 1
+        self.previous[name] = index
+        clip = clip[index]
+    end
+    self.mixer:play(clip, gain, pan or 0, pitch or 1)
+end
+
+-- Keep an individual source's cursor across ticks, including changes in pitch or camera direction.
+function Bank:loop(slot, group, name, volume, pan, pitch)
+    local gain = self[group] * volume
+    if gain < 0.001 then
+        if not self.playing[slot] then return end
+        self.playing[slot], gain = nil, 0
+    else
+        self.playing[slot] = true
+    end
+    self.mixer:loop(slot, self.sounds[name], gain, pan or 0, pitch or 1)
+end
+
+function Bank:clear()
+    self.mixer:clear()
+    self.playing = {}
+end
+
+return Bank

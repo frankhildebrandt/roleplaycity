@@ -1,0 +1,53 @@
+local shore = require("games.linden.island.shore")
+local Wind = require("games.linden.environment.wind")
+local max, min, sqrt = math.max, math.min, math.sqrt
+
+-- The coast is a diffuse source. Its local gradient points inland, so pan toward the opposite side.
+local function coast(bus, x, z, cover)
+    local distance = shore(x, z)
+    local water = max(0, min(1, (90 - distance) / 78))
+    local pan = 0
+    if water > 0 then
+        local dx, dz = shore(x-7, z) - shore(x+7, z), shore(x, z-7) - shore(x, z+7)
+        pan = (dx * bus.rightX + dz * bus.rightZ) * 0.62 / max(1, sqrt(dx*dx + dz*dz))
+    end
+    bus.bank:loop(3, "nature", "surf", cover * water * water * 0.81, pan)
+end
+
+local function doors(bus, world, player)
+    local x, z = player.x, player.z
+    local floor = player.state.floor or 0
+    world.grid:visit(x-15, z-15, x+15, z+15, function(cell)
+        for _, door in ipairs(cell.doors) do
+            local gain, pan = bus:locate(door, 15)
+            if gain > 0 and (door.floor or 0) == floor then
+                local id = door.id
+                local state = world.doorState and world.doorState[id]
+                local opened = world.open[id] or (state and state.phase > 0) or false
+                local last = bus.doors[id]
+                if not last then
+                    last = {}
+                    bus.doors[id] = last
+                elseif last.opened ~= opened then
+                    bus.bank:play("action", opened and "open" or "close", gain * 0.81, pan,
+                                  door.automatic and 1.15 or 1)
+                end
+                last.opened, last.seen = opened, bus.now
+            end
+        end
+    end)
+    for id, door in pairs(bus.doors) do
+        if door.seen ~= bus.now then bus.doors[id] = nil end
+    end
+end
+
+return function(bus, world)
+    local player = bus.listener
+    local x, z = player.x, player.z
+    local cover = player.state.car and 0.26 or bus.outside and 1 or 0.13
+    local gust = Wind.speed(x, z, world.environment and world.environment.seconds or bus.now, bus.weather)
+    bus.bank:loop(1, "nature", "wind", cover * (0.069 + 0.23 * gust), 0.10 * math.sin(bus.now * 0.4), 0.94 + 0.14 * gust)
+    bus.bank:loop(2, "nature", "rain", cover * bus.weather[2] * 0.42)
+    coast(bus, x, z, cover)
+    doors(bus, world, player)
+end

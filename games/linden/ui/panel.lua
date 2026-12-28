@@ -28,7 +28,9 @@ function Panel.layout(count, rows, zoom)
     local pad = small and 14 or 28
     local x, size = w - side + pad, side - 2*pad
     local top, tab = small and 55 or 94, small and 31 or 43
-    local lines = math.max(1, math.ceil(count / 5))
+    local perLine = count == 6 and size >= 444 and 6 or 5
+    local lines = math.max(1, math.ceil(count / perLine))
+    local columns = math.ceil(count / lines)
     local footer = h - (small and 78 or 121)
     if small then tab = math.max(22, math.min(tab, math.floor((footer - top - 8 - 6 * 26) / lines))) end
     local first = top + lines * tab + (small and 8 or 18)
@@ -48,9 +50,9 @@ function Panel.layout(count, rows, zoom)
         layout.zoom = rect((layout.stage - width) / 2, buttons, width, btn)
     end
     for i = 1, count do
-        local line = math.floor((i - 1) / 5)
-        local width = size / math.min(5, count - line * 5)
-        layout.tabs[i] = rect(x + (i - 1) % 5 * width, top + line * tab, width, tab)
+        local line = math.floor((i - 1) / columns)
+        local width = size / math.min(columns, count - line * columns)
+        layout.tabs[i] = rect(x + (i - 1) % columns * width, top + line * tab, width, tab)
     end
     for i = 1, rows do layout.rows[i] = rect(x, first + (i-1)*height, size, height - gap) end
     return layout

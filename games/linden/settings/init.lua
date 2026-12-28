@@ -34,7 +34,7 @@ function Settings:save()
     self:cancel()
 end
 
--- Preview only graphics. Mouse capture and the microphone require an explicit save.
+-- Preview graphics and game sound. Mouse capture and the microphone require an explicit save.
 function Settings:apply(client)
     local preset = self.draft or self.values
     if not self.graphics then
@@ -42,6 +42,7 @@ function Settings:apply(client)
         client.scene:configure(graphics)
         if self.persist then window.limit(graphics.limit) end
         self.graphics = graphics
+        if client.sound then client.sound:configure(preset) end
     end
     if self.applied == self.values then return end
     self.applied = self.values

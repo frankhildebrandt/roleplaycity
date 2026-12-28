@@ -1,6 +1,7 @@
-local Options = {tabs = {"Grafik", "Effekte", "Licht", "Maus", "Sprache"}}
+local Options = {tabs = {"Grafik", "Effekte", "Licht", "Maus", "Sprache", "Ton"}}
 local strength = {"Aus", "Dezent", "Mittel", "Stark"}
 local switch = {"Aus", "Ein"}
+local volume = {"Aus", "12,5 %", "25 %", "37,5 %", "50 %", "62,5 %", "75 %", "87,5 %", "100 %"}
 
 Options.pages = {
     {
@@ -27,12 +28,18 @@ Options.pages = {
         {"voice", "Mikrofon", {"Taste V", "Sprachaktivierung", "Stumm"}, 1, "Automatik sendet, sobald du sprichst"},
         {"threshold", "Empfindlichkeit", {"Sehr gering", "Gering", "Normal", "Hoch", "Sehr hoch"}, 3,
          "Hoch erkennt auch leises Sprechen"},
+    }, {
+        {"volume", "Spielgeräusche", volume, 7, "Gesamtlautstärke des Spiels ohne Sprachchat"},
+        {"ambience", "Insel & Wetter", volume, 6, "Wind, Regen und Brandung"},
+        {"footsteps", "Schritte", volume, 7, "Eigene Schritte, Landungen und Personen in der Nähe"},
+        {"traffic", "Fahrzeuge", volume, 6, "Motoren, Fahrbahn, Bremsen und Autotüren"},
+        {"interaction", "Aktionen", volume, 7, "Türen, Gegenstände und Inventar"},
     },
 }
 
 -- Saved digits keep their places forever. Append new pages here, wherever the menu shows them.
-local saved = {1, 2, 4, 5, 3}
-local released = 13
+local saved = {1, 2, 4, 5, 3, 6}
+local legacy = {[13] = true, [18] = true}
 
 local function each(visit)
     for _, page in ipairs(saved) do
@@ -47,18 +54,18 @@ function Options.pack(values)
 end
 
 -- Reject an entire corrupt profile so a shifted digit can never enable the microphone.
--- A profile from before the light effects ends early and takes their defaults.
+-- Known shorter profiles inherit only the appended light and sound defaults.
 function Options.read(code)
     local values, i, valid = {}, 0, true
     if type(code) ~= "string" then code = "" end
     each(function(row)
         i = i + 1
         local n = tonumber(code:sub(i, i))
-        if #code == released and i > released then n = row[4] end
+        if legacy[#code] and i > #code then n = row[4] end
         if not n or not row[3][n] then valid = false end
         values[row[1]] = n
     end)
-    if not valid or (#code ~= i and #code ~= released) then each(function(row) values[row[1]] = row[4] end) end
+    if not valid or (#code ~= i and not legacy[#code]) then each(function(row) values[row[1]] = row[4] end) end
     return values
 end
 

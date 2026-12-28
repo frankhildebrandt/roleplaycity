@@ -27,6 +27,7 @@ class GridIndices {
     // Painted panes and foliage use gl_VertexID modulo three to identify the triangle's corner.
     static int padded(int side) { return (side * side + 2) / 3 * 3; }
 
+    bool indexed() const { return !order.empty(); }
     std::size_t triangles(std::size_t vertices) const { return (order.size() + vertices - next) / 3; }
 
     std::vector<uint32_t> finish(std::size_t vertices) {

@@ -74,6 +74,12 @@ target_compile_features(grid-indices-test PRIVATE cxx_std_20)
 target_include_directories(grid-indices-test PRIVATE native)
 add_test(NAME grid-indices COMMAND grid-indices-test)
 
+add_executable(smooth-test tests/smooth.cpp)
+target_compile_features(smooth-test PRIVATE cxx_std_20)
+target_include_directories(smooth-test PRIVATE native)
+target_link_libraries(smooth-test PRIVATE raylib)
+add_test(NAME smooth COMMAND smooth-test)
+
 add_executable(projection-test tests/projection.cpp)
 target_compile_features(projection-test PRIVATE cxx_std_20)
 target_include_directories(projection-test PRIVATE native)
@@ -85,6 +91,7 @@ add_executable(roleplaycity
     native/process.cpp
     native/storage.cpp
     native/audio/device.cpp
+    native/audio/effects.cpp
     native/graphics/geometry.cpp
     native/graphics/plants.cpp
     native/graphics/objects.cpp
@@ -116,7 +123,7 @@ include(cmake/launcher.cmake)
 
 foreach(suite world seating streaming island streets island_map objects cafe workshop
               venues environment station autohaus kneipe krankenhaus motel polizei restaurant shop
-              protocol controls identity editor motion steering animation_turns idle playback audio network contacts phone capacity
+              protocol controls identity editor motion steering animation_turns idle playback audio sound network contacts phone capacity
               look lookout activation corners nature materials facades visibility accessories cosmetics doors profiles economy
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion prop_catalog gestures
@@ -139,4 +146,4 @@ endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
 set_tests_properties(coastline stege inselgut PROPERTIES TIMEOUT 90)
-set_tests_properties(audio PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
+set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

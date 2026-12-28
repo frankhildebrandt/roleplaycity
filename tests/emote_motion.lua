@@ -1,6 +1,6 @@
 local Figure = require("tests.animation_figure")
 local Shape = require("games.linden.character.figure")
-local Motion = require("games.linden.character.motion")
+local Look = require("games.linden.character.look")
 local Emotes = require("games.linden.character.animation.emotes")
 local min, max, sqrt = math.min, math.max, math.sqrt
 
@@ -70,11 +70,10 @@ local function heart(f)
 end
 
 local function actor(body, height, size)
-    local f, look = Figure.new(body, nil, nil, height), {build = size}
+    local look = Look.neutral()
+    look.body, look.height, look.build = body, height, size
     for _, field in ipairs(Shape.fields) do look[field] = size end
-    f.motion = Motion.new(f.pose, body, height, nil, nil, look)
-    f.motion.frame.belly = 0.177 * max(0, (size - 5) / 4)
-    return f:run(0.5)
+    return Figure.new(body, nil, nil, height, nil, look):run(0.5)
 end
 
 for body = 1, 2 do

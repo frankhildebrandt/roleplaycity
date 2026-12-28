@@ -33,6 +33,7 @@ if arg[2] == "lamps" then return require("tests.render_lamps") end
 if arg[2] == "gait" then return require("tests.gait_graphics") end
 if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
+if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
@@ -48,6 +49,8 @@ local Templates = require("games.linden.editor.templates")
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
 if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
+if arg[2] == "sleeves" then return require("tests.sleeves_graphics")(client.scene.renderer) end
+if arg[2] == "hems" then return require("tests.hems_graphics")(client.scene.renderer) end
 if arg[2] == "dresses" then return require("tests.dresses_graphics")(client.scene.renderer) end
 if arg[2] == "clothing" then return require("tests.layers")(client.scene.renderer) end
 if arg[2] == "characters" then return require("tests.character_graphics")(client, Game) end

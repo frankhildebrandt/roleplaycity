@@ -97,6 +97,7 @@ return {
             and not Game.interaction(world, me, session.players)
     end,
     settings = require("games.linden.settings"),
+    sound = require("games.linden.sound"),
     view = require("games.linden.view"),
     look = require("games.linden.environment.look").at,
     scenery = require("games.linden.scenery"),

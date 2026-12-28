@@ -99,6 +99,7 @@ int run(int argc, char** argv) {
     rpc::bindProcess(lua);
     rpc::bindStorage(lua);
     rpc::bindAudio(lua);
+    rpc::bindEffects(lua);
     rpc::bindWindow(lua);
     rpc::bindOverlay(lua);
     rpc::bindGeometry(lua);
