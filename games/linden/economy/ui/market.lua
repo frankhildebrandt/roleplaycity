@@ -1,3 +1,4 @@
+local targets = require("games.linden.island.atlas").targets
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Items = require("games.linden.economy.ui.items")
@@ -17,7 +18,9 @@ function Market.guide(ui, id)
     local site = Places[id]
     ui.title = site.name
     ui.hint = "Inventar schließen · Tab für die Inselkarte"
-    ui:add(id == "cafe" and "Orte · Lindenkai" or "Gebäude · " .. site.name, site.label)
+    local target = targets[site.destination] or site
+    local stop = id == "cafe" or target.id == "kai"
+    ui:add(stop and "Orte · Lindenkai" or "Gebäude · " .. target.name, site.label)
     for _, article in ipairs(site.stock) do
         local name, description, price = offer(article)
         ui:add(name, description, Money.format(price))

@@ -44,3 +44,27 @@ visit("gaengeviertel", "buy haze cash", {0, 2}, {0, -8.67}, {-5.42, -8.67}, {-5.
 visit("motel", "buy locker bank", {0, -3.72})
 f:action(p, "move pocket locker bread", "moved")
 assert(p.economy.locker.bread == 1)
+
+-- Reach all outdoor terminals from the advertised destinations and use the same server actions as the till.
+for _, box in ipairs(require("games.linden.island.terminals")) do
+    local id = box.destination
+    assert(sim:action(p, "travel:" .. id))
+    assert(not Places.at(world, p))
+    local cell = world.grid:at(box.x, box.z)
+    assert(cell.terminal == box and world:blocked(box.x, box.z, Game.radius))
+    local z = box.z - (targets[id].origin and targets[id].origin.z or 0)
+    walk(id, box.offset, z + 1.52)
+    sim:input(p, nil)
+    for _ = 1, 60 do sim:step() end
+    local here = Places.at(world, p)
+    assert(here == "atm" .. id and Places.bank(here), id)
+    local cash, bank = p.economy.cash, p.economy.bank
+    f:action(p, "deposit 165", "paid")
+    assert(p.economy.cash == cash - 165 and p.economy.bank == bank + 165)
+    f:action(p, "withdraw 165", "paid")
+    assert(p.economy.cash == cash and p.economy.bank == bank)
+    f:action(p, "buy water bank", "unavailable")
+    p.z = box.z - 1
+    assert(not Places.bank(Places.at(world, p)), id)
+    f:action(p, "withdraw 165", "far")
+end

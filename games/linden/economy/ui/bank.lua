@@ -8,13 +8,22 @@ local verbs = {
     withdraw = {name = "Abheben", source = "bank", detail = "Vom Konto in die Geldbörse"},
 }
 
+function Bank.locations(ui)
+    ui.title, ui.hint = "Bankservice", "Tab öffnet die Karte nach dem Schließen des Inventars."
+    for _, site in ipairs(Places) do
+        if site.bank then
+            ui:add(site.name, site.label, "Info", function() ui:open("guide", site.id) end)
+        end
+    end
+end
+
 function Bank.wallet(ui)
-    ui.title, ui.hint = "Geldbörse", "Bankservice an der Kasse von Korn & Koje."
+    ui.title, ui.hint = "Geldbörse", "Bankservice am Automaten und bei Korn & Koje."
     for _, action in ipairs({"give", "deposit", "withdraw", "wire"}) do
         local verb = verbs[action]
         local enabled = action == "give" or Places.bank(ui.here)
-        ui:add(verb.name, verb.detail, enabled and "Wählen" or "Korn & Koje", function()
-            if not enabled then return ui:open("guide", "shop") end
+        ui:add(verb.name, verb.detail, enabled and "Wählen" or "Standorte", function()
+            if not enabled then return ui:open("locations") end
             ui.verb, ui.recipient, ui.amount = action, nil, ""
             ui:open((action == "give" or action == "wire") and "contacts" or "amount")
         end)

@@ -3,7 +3,7 @@ local notices = {
     busy = "Gerade nicht möglich. Bitte kurz warten.",
     error = "Speichern fehlgeschlagen. Nichts gebucht.",
     invalid = "Ungültige Eingabe.", funds = "Guthaben reicht nicht.", limit = "Kontolimit erreicht.",
-    unavailable = "Hier nicht erhältlich.", owned = "Gehört dir bereits.", far = "Geh näher an die richtige Kasse.",
+    unavailable = "Hier nicht erhältlich.", owned = "Gehört dir bereits.", far = "Geh näher an die Kasse oder den Automaten.",
     near = "Ihr braucht Sichtkontakt in der Nähe.", contact = "Dieser Kontakt ist nicht erreichbar.",
     missing = "Gegenstand oder Tasche fehlt.", full = "Zu schwer, Stapel oder Tasche voll.",
     active = "Warte, bis die Wirkung nachlässt.", satisfied = "Gerade kein Bedarf. Du behältst den Artikel.",

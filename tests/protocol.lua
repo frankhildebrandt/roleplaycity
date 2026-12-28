@@ -4,10 +4,14 @@ local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
 for _, message in ipairs({"join 0 linden Frank", "join 4 linden Frank", "join 5 other Frank", "join 5 linden A\nB",
-    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "join 7 linden Frank", "join 8 linden Frank", "join 9 linden Frank", "join 10 linden Frank",
+    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "join 7 linden Frank", "join 8 linden Frank", "join 9 linden Frank", "join 10 linden Frank", "join 11 linden Frank",
     "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
+
+assert(not Protocol.readJoin(Game, Protocol.join(Game, "Frank") .. "\n"))
+assert(not Protocol.readJoin(Game, Protocol.join(Game, "F") .. string.rep("a", 16)))
+assert(not Protocol.readJoin(Game, Protocol.join({id = "elsewhere"}, "Frank")))
 
 local move = Protocol.readMove(Protocol.move(1, 1, true))
 assert(math.abs(move.x^2 + move.z^2 - 1) < 0.00001 and move.run)

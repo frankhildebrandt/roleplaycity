@@ -17,17 +17,17 @@ local function store(id, name, description, x, z, distance, yaw, style)
 end
 
 local venues = {
-    venue("shop", "Korn & Koje", "Laden am Brunnenplatz", 88, 1, 5.6),
+    venue("shop", "Korn & Koje", "Brunnenplatz · Laden und Bankservice", 88, 1, 5.6),
     venue("restaurant", "Kutter & Klee", "Restaurant am Alten Markt", 18, -53, 5.8),
     venue("krankenhaus", "Klinik Lindenholm", "Klinik am Stadtring West", -140, -122, 6.5),
     venue("autohaus", "Autohaus", "Schauraum am Osttor", 252, -4, 10.6),
-    venue("kneipe", "Kuttermond", "Hafenkneipe am Westhafen", -3551, -711, 5.5),
-    venue("motel", "Motel Strandläufer", "Seestraße am Oststrand", 3116, -2118, 10),
+    venue("kneipe", "Kuttermond", "Westhafen · Kneipe und Geldautomat", -3551, -711, 5.5),
+    venue("motel", "Motel Strandläufer", "Oststrand · Motel und Geldautomat", 3116, -2118, 10),
     venue("stadt", "Stadtwache", "Polizei in der Altstadt Ost", 143, -59, 11.6, 0, 0, -0.225),
     venue("land", "Landwache", "Polizei in Mühlgrund", 657, -1480, 8, 90, -1.45),
     venue("posten", "Hafenposten", "Polizei am Südhafen", 438, 3553, 8, -90, -1.55),
-    venue("baudi", "Baudi", "Bau- und Gartenmarkt am Westbogen", -243, -26, 13, 0, 0, -0.10),
-    store("fundstueck", "Fundstück", "Secondhand am Kaiweg · günstig", 330, 3457, 6, 0, 1),
+    venue("baudi", "Baudi", "Westbogen · Baumarkt und Geldautomat", -243, -26, 13, 0, 0, -0.10),
+    store("fundstueck", "Fundstück", "Kaiweg · günstig · Geldautomat", 330, 3457, 6, 0, 1),
     store("wind", "Wind und Wetter", "Outdoor am Lindenkai · Mittelklasse", 24, 31, 5.4, 180, 2),
     store("seide", "Saum & Seide", "Am Alten Markt · gehoben", -35, -98, 6, 180, 3),
     store("havn", "Atelier Havn", "Couture am Oststrand · exklusiv", 3148, -2072, 8, 180, 4),

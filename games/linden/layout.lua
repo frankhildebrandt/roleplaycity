@@ -3,6 +3,7 @@ local Seats = require("games.linden.seats")
 local Doors = require("games.linden.placements.haustueren")
 local Island = require("games.linden.island")
 local Streets = require("games.linden.island.streets")
+local Terminals = require("games.linden.island.terminals")
 local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
 Doors.register(objects)
 local Layout = {
@@ -74,6 +75,7 @@ local function generate(cell, placements)
     cell.shops, cell.benches, cell.seats = {}, {}, {}
     placements:populate(cell)
     Streets.populate(cell)
+    Terminals.populate(cell)
     local row = district(cell.i, cell.j)
     if not row then return Island.populate(cell, placements) end
     cell.name, cell.park, cell.quay = row.name, row.park, true

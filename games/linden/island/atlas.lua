@@ -32,7 +32,7 @@ local function stop(id, name, desc, x, z, yaw, pitch)
 end
 
 Atlas.stops = {
-    stop("kai", "Lindenkai", "Café Linde und kleine Läden", 0, 6, 0),
+    stop("kai", "Lindenkai", "Café Linde · Geldautomat", 0, 6, 0),
     stop("markt", "Alter Markt", "Uhrturm und Markthalle", -5, -52, -0.10, -0.15),
     stop("kap", "Nordkap", "Leuchtturm am Kap", -952, -6513, -0.06, -0.10),
     stop("pass", "Tannenpass", "Forststation am Pass", -914, -4001, 0.13),

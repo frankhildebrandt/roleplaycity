@@ -1,6 +1,7 @@
 local street = require("games.linden.scenery.street")
 local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
+local Terminal = require("games.linden.scenery.terminal")
 local store = require("games.linden.scenery.shop")
 local park = require("games.linden.scenery.park")
 local Nature = require("games.linden.scenery.nature")
@@ -44,6 +45,7 @@ end
 
 function Scenery.tile(cell, detail)
     local g = Geometry.new()
+    if cell.terminal then Terminal.draw(g, cell, detail) end
     if cell.quay then
         street(g, cell, detail)
     else
@@ -107,6 +109,7 @@ function Scenery.lights(renderer, tiles, climate)
 end
 
 function Scenery.labels(fonts, cell, open, world)
+    if cell.terminal then Terminal.label(fonts, cell.terminal) end
     if not cell.quay then
         Coast.label(fonts, cell)
         Corners.label(fonts, cell)

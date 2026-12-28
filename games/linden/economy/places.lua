@@ -1,4 +1,5 @@
 local targets = require("games.linden.island.atlas").targets
+local Terminals = require("games.linden.island.terminals")
 local Places = {}
 
 -- Targets are the actual registers, counters and reception desk, in metres from the venue threshold.
@@ -21,6 +22,17 @@ counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "sp
 counter("motel", 0, -4.675, "Rezeption · Schließfach", {"locker"})
 Places.shop.bank = true
 
+for _, box in ipairs(Terminals) do
+    local site = targets[box.destination]
+    local side = box.offset < 0 and "links" or "rechts"
+    local place = {
+        id = "atm" .. site.id, name = "Inselbank · " .. site.name,
+        label = "Draußen " .. side .. " vom Eingang", stock = {}, bank = true,
+        x = box.x, z = box.z + box.d / 2 + .08, destination = site.id,
+    }
+    Places[#Places+1], Places[place.id] = place, place
+end
+
 function Places.bank(id)
     return type(Places[id]) == "table" and Places[id].bank
 end
@@ -29,7 +41,8 @@ function Places.at(world, player)
     local state = player.state
     if (state.floor or 0) ~= 0 or state.car or state.climb or state.lift or state.bed or state.ragdoll then return end
     for _, site in ipairs(Places) do
-        if (site.x-player.x)^2 + (site.z-player.z)^2 <= 2.4^2 then
+        local dx, dz = site.x - player.x, site.z - player.z
+        if (not site.destination or dz < 0) and dx*dx + dz*dz <= 2.4^2 then
             local eyes = world:height(player.x, player.z) + (state.sitting and 1.18 or 1.57)
             local target = {x = site.x, z = site.z, y = world:height(site.x, site.z) + 1.58}
             if world:trace({x = player.x, z = player.z, y = eyes}, target) == 1 then return site.id end
