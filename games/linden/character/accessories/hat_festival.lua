@@ -1,3 +1,4 @@
+local loft = require("games.linden.character.accessories.hat_loft")
 local Festival = {}
 local pi, sin, cos, max = math.pi, math.sin, math.cos, math.max
 local cream, gold, iron = 0xffe6c1, 0xf1ad40, 0x273342
@@ -35,10 +36,10 @@ end
 
 function Festival.flowers(mesh, far, petals)
     local green = 0x38694a
-    mesh:loft({
+    loft(mesh, {
         {34, 67, 87}, {34, 90, 114, green}, {38, 94, 118, green},
         {52, 94, 118, petals}, {55, 90, 114, green}, {55, 67, 87, green},
-    }, far and 24 or 48, function(x, y, z) return {x, y-z*0.12, z} end)
+    }, far, function(x, y, z) return {x, y-z*0.12, z} end)
     for i = 0, 13 do
         local main = i%2 == 0
         sprig(mesh, far, pi*i/7, main and 30 or 22, main and petals or cream)
@@ -46,13 +47,13 @@ function Festival.flowers(mesh, far, petals)
 end
 
 function Festival.lighthouse(mesh, far, paint, shade, _, stripe)
-    mesh:loft({
+    loft(mesh, {
         {32, 68, 87}, {32, 123, 141, iron}, {41, 123, 141, shade}, {43, 99, 123, iron},
         {82, 91, 112, paint}, {125, 79, 95, stripe}, {164, 64, 75, paint},
         {165, 80, 90, iron}, {173, 80, 90, iron}, {173, 45, 50, shade}, {179, 45, 50, iron},
         {216, 45, 50, 0xffce68}, {216, 56, 61, iron}, {222, 56, 61, iron},
         {246, 8, 8, paint}, {255, 0, 0, iron},
-    }, far and 16 or 40)
+    }, far)
     local last
     for i = 0, 8 do
         local x, z = sin(pi*i/4), -cos(pi*i/4)
@@ -94,17 +95,17 @@ end
 
 -- Lift three sides and leave a point facing forward between the two front folds.
 function Festival.tricorn(mesh, far, felt, shade)
-    mesh:loft({
+    loft(mesh, {
         {31, 68, 87}, {31, 96, 120, shade}, {30, 138, 161, shade}, {31, 177, 201, shade},
         {34, 184, 208, gold}, {41, 184, 208, gold}, {43, 176, 200, gold}, {38, 138, 161, felt},
         {39, 96, 120, felt}, {70, 95, 119, iron}, {103, 87, 107, felt},
         {128, 69, 87, felt}, {142, 41, 53, felt}, {146, 0, 0, felt},
-    }, far and 24 or 60, function(x, y, z, angle)
+    }, far, function(x, y, z, angle)
         local rim = max(0, math.sqrt((x/96)^2 + (z/120)^2) - 1)/0.82
         local fold = math.abs(sin(1.5*angle))*rim
         local curl = fold*(48*rim + y-35)
         return {x - sin(angle)*curl, y - z*0.05 + 88*fold, z + cos(angle)*curl}
-    end)
+    end, far and 30 or 96)
     plume(mesh, far)
 end
 

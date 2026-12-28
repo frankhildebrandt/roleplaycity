@@ -1,39 +1,20 @@
+local bill = require("games.linden.character.accessories.hat_bill")
+local loft = require("games.linden.character.accessories.hat_loft")
 local Caps = {}
 local sin, cos, max, min = math.sin, math.cos, math.max, math.min
 local leather, gold = 0x25212a, 0xe7b963
 
--- A common inner curve follows the cap band. Each peak has its own reach, pitch and width.
-local function peak(mesh, far, width, reach, rise, top, edge)
-    local inner, outer, under, back = {}, {}, {}, {}
-    local steps = far and 10 or 24
-    for i = 1, steps+1 do
-        local u = 2*(i-1)/steps - 1
-        local x = width*u
-        local z = -115*math.sqrt(1-(x/93)^2)
-        local y = 33 - z*0.095
-        local front = z - reach*(1-u*u)^0.65 - 4
-        local lip = y + rise*(1-u*u) - 6*u*u
-        inner[i], outer[i] = {x, y, z+6}, {x, lip, front}
-        back[i], under[i] = {x, y-5, z+6}, {x, lip-5, front}
-    end
-    mesh:strip(outer, inner, top)
-    mesh:strip(under, outer, edge)
-    mesh:strip(back, under, leather)
-    mesh:strip({back[1], under[1]}, {inner[1], outer[1]}, edge)
-    mesh:strip({under[#under], back[#back]}, {outer[#outer], inner[#inner]}, edge)
-end
-
 function Caps.skipper(mesh, far, cloth, shade, seam)
-    mesh:loft({
+    loft(mesh, {
         {30, 68, 87}, {30, 91, 117, leather}, {35, 92, 118, leather}, {54, 92, 118, shade},
         {58, 93, 119, leather}, {66, 107, 133, cloth}, {91, 113, 141, cloth},
         {105, 113, 141, seam}, {110, 110, 138, shade}, {123, 92, 116, cloth},
         {134, 62, 78, cloth}, {137, 0, 0, cloth},
-    }, far and 20 or 40, function(x, y, z)
+    }, far, function(x, y, z)
         local puff = max(0, y-58)/79
         return {x, y - z*(0.095 + 0.13*puff), z - 10*puff}
     end)
-    peak(mesh, far, 84, 49, -11, leather, 0x564744)
+    bill(mesh, far, {width = 84, reach = 49, rise = -6, drop = 2}, leather, 0x564744, leather)
     local last
     local steps = far and 8 or 20
     for i = 0, steps do
@@ -47,11 +28,11 @@ function Caps.skipper(mesh, far, cloth, shade, seam)
 end
 
 function Caps.beret(mesh, far, felt, shade)
-    mesh:loft({
+    loft(mesh, {
         {30, 67, 87}, {30, 90, 116, leather}, {40, 90, 116, leather}, {43, 95, 119, shade},
         {55, 112, 132, felt}, {73, 123, 140, felt}, {90, 121, 136, felt},
         {114, 105, 118, felt}, {135, 80, 90, felt}, {145, 44, 49, felt}, {148, 0, 0, felt},
-    }, far and 20 or 40, function(x, y, z)
+    }, far, function(x, y, z)
         local slouch = min(1, max(0, (y-41)/34))
         return {x - 17*slouch, y - z*0.085 + x*0.23*slouch, z}
     end)
@@ -63,6 +44,7 @@ local function stripe(mesh, rows, shape, width, color)
     local last
     for side = 1, -1, -2 do
         local first, finish = 3, #rows-1
+        while rows[finish][2] < width do finish = finish - 1 end
         if side < 0 then first, finish = finish, first end
         for i = first, finish, side do
             local y, w, d = unpack(rows[i])
@@ -84,8 +66,8 @@ function Caps.flat(mesh, far, cloth, shade, seam)
         {54, 104, 139, cloth}, {60, 106, 141, seam}, {81, 102, 132, cloth}, {105, 92, 113, cloth},
         {126, 76, 91, cloth}, {139, 51, 61, cloth}, {144, 22, 27, cloth}, {145, 0, 0, cloth},
     }
-    mesh:loft(panels, far and 20 or 40, slope)
-    peak(mesh, far, 79, 45, -6, shade, seam)
+    panels = loft(mesh, panels, far, slope)
+    bill(mesh, far, {width = 79, reach = 45, rise = -6, drop = 2}, shade, seam, leather)
     if far then return end
     stripe(mesh, panels, slope, 1.4, seam)
     mesh:oval(0, 47, -154, 5, 4, 3, leather)
@@ -98,9 +80,9 @@ function Caps.cycling(mesh, far, cloth, shade, seam, contrast)
         {83, 84, 109, cloth}, {105, 75, 96, cloth}, {121, 57, 78, cloth}, {129, 38, 51, cloth},
         {133, 16, 21, cloth}, {134, 0, 0, cloth},
     }
-    mesh:loft(panels, far and 20 or 40, dome)
+    panels = loft(mesh, panels, far, dome)
     stripe(mesh, panels, dome, 10, contrast)
-    peak(mesh, far, 72, 26, 32, cloth, contrast)
+    bill(mesh, far, {width = 72, reach = 26, rise = 29, drop = 21}, cloth, contrast, leather)
 end
 
 return Caps

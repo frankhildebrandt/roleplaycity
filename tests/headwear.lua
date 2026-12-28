@@ -8,7 +8,7 @@ local originalGeometry = Geometry
 
 local function measure(points, colorIndex)
     return function(model, ...)
-        assert(not model.uploaded)
+        assert(not model.uploaded and not model.smoothed)
         local color = select(colorIndex, ...)
         assert(color >= 0 and color <= 0xffffff)
         model.colors[color] = true
@@ -19,6 +19,8 @@ local function measure(points, colorIndex)
             model.width = math.max(model.width, math.abs(x))
             model.height = math.max(model.height, y)
             model.depth = math.max(model.depth, math.abs(z))
+            model.front = math.min(model.front, z)
+            model.back = math.max(model.back, z)
         end
     end
 end
@@ -37,11 +39,23 @@ local triangle = measure(3, 10)
 local model = {tube = measure(2, 10), oval = measure(1, 8), box = measure(1, 7)}
 function model:triangle(...)
     triangle(self, ...)
+    if not Geometry.sample then return end
     self.top = math.max(self.top, height(0, 0, ...) or 0)
+    if Geometry.bill then
+        self.center = math.max(self.center, height(0, Geometry.bill, ...) or 0)
+        self.side = math.max(self.side, height(0.060, Geometry.bill, ...) or 0)
+    end
     for side = -1, 1, 2 do
         self.temple = math.min(self.temple, height(side*0.080, -0.010, ...) or 1)
         self.frame = math.min(self.frame, height(side*0.081, -0.112, ...) or 1)
+        self.high = math.min(self.high, height(side*0.076, -0.109, ...) or 1)
     end
+end
+
+function model:smooth(degrees)
+    assert(self.calls > 0 and not self.uploaded and not self.smoothed)
+    assert(degrees >= 30 and degrees < 90)
+    self.smoothed = true
 end
 
 function model:upload()
@@ -50,21 +64,45 @@ function model:upload()
 end
 Geometry = {new = function()
     return setmetatable({colors = {}, calls = 0, width = 0, height = 0, depth = 0,
-                         top = 0, temple = 1, frame = 1}, {__index = model})
+                         front = 0, back = 0, top = 0, temple = 1, frame = 1, high = 1,
+                         center = 0, side = 0}, {__index = model})
 end}
 
 local renderer = {}
 function renderer:attach(piece, look, bone, x, y, z, yaw, pitch, roll)
     assert(not self.piece and piece.uploaded and bone == "head")
-    assert(x == 0 and yaw == 0 and pitch == 0 and roll == 0)
+    assert(x == 0 and yaw == 0 and roll == 0)
+    assert((piece.smoothed == true) == (look.headwear ~= 17))
+    if (look.eyewear or 1) == 1 then
+        assert(pitch == 0)
+    elseif (look.headwear or 1) == 1 then
+        assert(pitch == (look.hat == 2 and 0.18 or 0.115))
+    end
     assert(y == (look.body == 1 and 1.700 or 1.588) and z == (look.body == 1 and -0.054 or -0.046))
-    self.piece = piece
+    self.piece, self.pitch = piece, pitch
 end
 
 local function draw(look, distance)
+    local id = look.headwear or 1
+    Geometry.sample = look.body == 1 and (id == 1 or look.hatColor == 1)
+    Geometry.bill = id >= 18 and (id == 25 and 0.145 or -0.145)
     renderer.piece = nil
     Accessories.draw(renderer, look, look, distance)
     return renderer.piece
+end
+
+-- Changing frames must only rotate the cached hat. Check the upper outside corner of the tallest frame.
+local function eyewear(look, piece, distance)
+    for frame = 2, 33 do
+        look.eyewear = frame
+        assert(draw(look, distance) == piece)
+        local angle = renderer.pitch
+        assert(angle >= 0 and angle <= 0.18)
+        if look.body == 1 then
+            assert(piece.high*math.cos(angle) + 0.109*math.sin(angle) > 0.036)
+        end
+    end
+    look.eyewear = 1
 end
 
 -- A code with no extended slots must still select exactly one of the original four settings.
@@ -77,8 +115,12 @@ local function classics(body)
         restored.headwear, restored.hatColor = nil, nil
         local original = draw(restored)
         assert((original ~= nil) == (hat > 1))
-        restored.headwear, restored.hatColor = 1, 16
+        restored.headwear, restored.hatColor = 1, #Fabrics.palette
         assert(draw(restored) == original)
+        if original then
+            eyewear(restored, original)
+            eyewear(restored, draw(restored, 12), 12)
+        end
     end
 end
 
@@ -103,9 +145,16 @@ end
 local function clearance(piece, id)
     assert(piece.temple > 0.029 and piece.frame > 0.022, "Hat crosses the glasses")
     assert((piece.top > 0.120) == (id ~= 11), Headwear.names[id])
+    if id >= 18 then
+        assert((piece.front < -0.170) == (id ~= 25))
+        assert((piece.back > 0.170) == (id == 25))
+        local curve = piece.center - piece.side
+        assert(piece.side > 0.015 and curve > 0.001)
+        assert((curve < 0.005) == (id == 20 or id == 23), Headwear.names[id])
+    end
 end
 
-assert(Headwear.names[1] == "Standard" and #Headwear.names == 17)
+assert(Headwear.names[1] == "Standard" and #Headwear.names == 25)
 for body = 1, 2 do
     classics(body)
     local silhouettes = {}
@@ -120,6 +169,9 @@ for body = 1, 2 do
         assert(draw(look, 11.99) == near)
         local far = draw(look, 12)
         assert(far ~= near and draw(look, 25) == far and far.calls <= near.calls)
+        eyewear(look, near)
+        eyewear(look, far, 12)
+        if id == 17 then assert(near.calls == 74 and far.calls == 74) end
         if body == 1 then
             clearance(near, id)
             clearance(far, id)
@@ -137,4 +189,5 @@ for body = 1, 2 do
     end
 end
 Geometry = originalGeometry
-print("PASS headwear | 16 silhouettes, all dyes, three profiles per rig, legacy hats and distance")
+print(("PASS headwear | 24 cuts, %d dyes, 32 frames, three profiles per rig, legacy hats and distance")
+      :format(#Fabrics.palette))

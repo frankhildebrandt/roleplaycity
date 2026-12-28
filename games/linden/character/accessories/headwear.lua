@@ -3,42 +3,54 @@ local Brims = require("games.linden.character.accessories.hat_brims")
 local Caps = require("games.linden.character.accessories.hat_caps")
 local Winter = require("games.linden.character.accessories.hat_winter")
 local Festival = require("games.linden.character.accessories.hat_festival")
-local Headwear = {names = {"Standard"}}
+local Baseball = require("games.linden.character.accessories.hat_baseball")
+local Headwear = {names = {"Standard"}, tilt = {}}
 local cuts = {}
 
--- Append only. The first entry delegates to the original four hat settings.
-local function add(name, build)
+-- Append only. Pitch in radians clears the highest eyewear at the front of each brim.
+local function add(name, build, tilt)
     local id = #Headwear.names + 1
-    Headwear.names[id], cuts[id] = name, build
+    Headwear.names[id], cuts[id], Headwear.tilt[id] = name, build, tilt or 0
+    return id
 end
 
 add("Südwester", Brims.oilskin)
-add("Schiffermütze", Caps.skipper)
-add("Fischerhut", Brims.bucket)
-add("Sonnenstrohhut", Brims.sun)
+add("Schiffermütze", Caps.skipper, 0.055)
+add("Fischerhut", Brims.bucket, 0.085)
+add("Sonnenstrohhut", Brims.sun, 0.075)
 add("Baskenmütze", Caps.beret)
-add("Schiebermütze", Caps.flat)
-add("Westernhut", Brims.western)
+add("Schiebermütze", Caps.flat, 0.055)
+add("Westernhut", Brims.western, 0.040)
 add("Radmütze", Caps.cycling)
 add("Bommelmütze", Winter.pom)
 add("Blütenkranz", Festival.flowers)
-add("Leuchtturmhut", Festival.lighthouse)
-add("Glockenhut", Brims.cloche)
-add("Kreissäge", Brims.boater)
+add("Leuchtturmhut", Festival.lighthouse, 0.055)
+add("Glockenhut", Brims.cloche, 0.060)
+add("Kreissäge", Brims.boater, 0.070)
 add("Fliegermütze", Winter.aviator)
 add("Dreispitz", Festival.tricorn)
-add("Papierboot", Festival.boat)
+Headwear.paperBoat = add("Papierboot", Festival.boat, 0.025)
+add("Baseballcap", Baseball.classic, 0.100)
+add("Dad Cap", Baseball.dad, 0.100)
+add("Snapback", Baseball.snap, 0.025)
+add("Trucker-Cap", Baseball.trucker, 0.060)
+add("Sportcap", Baseball.sport, 0.100)
+add("Fünf-Panel-Cap", Baseball.camp, 0.025)
+add("Cordcap", Baseball.cord, 0.070)
+add("Cap rückwärts", Baseball.reverse)
 
 function Headwear.worn(look)
     return (look.headwear or 1) > 1 or (look.hat or 1) > 1
 end
 
--- Mix each RGB channel with black for the lining and white for the piping.
+-- Darken the lining. Use the same thread on very pale cloth so the stitching stays visible.
 function Headwear.build(mesh, look, far)
     local dye = Fabrics.palette[look.hatColor or 1]
     local lining = dye - bit.rshift(bit.band(dye, 0xfcfcfc), 2)
     local piping = dye + bit.rshift(bit.band(0xffffff - dye, 0xf8f8f8), 3)
-    local contrast = dye == Fabrics.palette[2] and Fabrics.palette[8] or 0xffe6c1
+    local pale = bit.band(dye, 0xc0c0c0) == 0xc0c0c0
+    if pale then piping = lining end
+    local contrast = pale and Fabrics.palette[8] or 0xffe6c1
     cuts[look.headwear](mesh, far, dye, lining, piping, contrast)
 end
 

@@ -1,4 +1,5 @@
 local Accessories = require("games.linden.character.accessories")
+local Clothing = require("games.linden.character.clothing")
 local Headwear = require("games.linden.character.accessories.headwear")
 local Hair = require("games.linden.character.hair_motion")
 local Look = require("games.linden.character.look")
@@ -14,7 +15,8 @@ window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
 local dyes = {7, 1, 15, 8, 9, 6, 5, 12, 14, 10, 8, 11, 1, 6, 3, 13}
-assert(#Headwear.names == #dyes+1)
+local caps = {1, 94, 47, 14, 54, 4, 39, 128}
+assert(#Headwear.names == #dyes+#caps+1)
 
 local function hair(look)
     local _, parts = Wardrobe.fit(look)
@@ -26,10 +28,11 @@ end
 -- A saved long haircut must use the tucked mesh, and a shaved head must stay bare.
 local function check(look)
     local saved = Look.decode(Look.encode(look))
-    assert(saved.headwear == look.headwear and saved.hatColor == look.hatColor)
+    assert(saved.headwear == look.headwear and saved.hatColor == look.hatColor and saved.hat == look.hat)
+    assert(saved.eyewear == look.eyewear and saved.frameColor == look.frameColor)
     assert(saved.hair == look.hair and Hair.flex(saved) == 0)
     local worn = hair(saved)
-    saved.headwear = 1
+    saved.headwear, saved.hat = 1, 1
     if saved.hair == 9 then
         assert(not worn)
     else
@@ -49,8 +52,8 @@ local function check(look)
     assert(probe.bytes and probe.bytes <= near)
 end
 
-local function label(i, x, y, w, h)
-    Panel.label(font, Headwear.names[i+1], x, y+h/2-18, 18, 0xfff9ee, w-20, "center")
+local function label(name, x, y, w, h)
+    Panel.label(font, name, x, y+h/2-18, 18, 0xfff9ee, w-20, "center")
 end
 
 for body = 1, 2 do
@@ -67,8 +70,46 @@ for body = 1, 2 do
             p.id, p.yaw, p.state.look = 1, angle, Look.encode(look)
             local distance, target = Studio.portrait(p, look, 4)
             return distance, target + 0.083*Stature.scale(body, look.height), 0
-        end, label)
+        end, function(i, ...) label(Headwear.names[i+1], ...) end)
     end
 end
+
+-- A closer crop shows the crown and bill. The reversed cap needs less room in front of the face.
+local function close(p, look, angle)
+    check(look)
+    p.id, p.yaw, p.state.look = 1, angle, Look.encode(look)
+    local distance, target = Studio.portrait(p, look, 2)
+    p.center = p.center*(look.headwear == 25 and 0.4 or 1.65)
+    return distance*0.91, target + 0.086*Stature.scale(look.body, look.height), 0
+end
+
+window.resize(1680, 1000)
+for body = 1, 2 do
+    for view, angle in ipairs({0, 1.52, -0.65, 3.14}) do
+        Studio.sheet(renderer, ("caps-%d-%d"):format(body, view), 4, 2, function(p, i)
+            local look = Look.neutral()
+            look.body, look.headwear, look.hatColor = body, i+17, caps[i]
+            look.hair, look.skin, look.color = view == 2 and 9 or 8, (i+body)%6+1, 5
+            look.profile, look.shape = (view+i)%3+1, view == 2 and 9 or 1
+            if view == 2 then
+                look.eyewear, look.frameColor, look.ears = 32, 3, 7
+                look.nose, look.depth, look.bridge, look.noseLength = 9, 7, 7, 1
+            elseif view == 3 then
+                look.glasses = i%3+2
+            end
+            return close(p, look, angle)
+        end, function(i, ...) label(Headwear.names[i+17], ...) end)
+    end
+end
+
+window.resize(1260, 1000)
+for view, angle in ipairs({0, 1.52}) do
+    Studio.sheet(renderer, "hats-"..view, 3, 2, function(p, i)
+        local look = Look.neutral()
+        look.body, look.hat, look.hair = i > 3 and 2 or 1, (i-1)%3+2, 8
+        if view == 2 then look.eyewear, look.frameColor = 32, 3 end
+        return close(p, look, angle)
+    end, function(i, ...) label(Clothing.labels.hat[(i-1)%3+2], ...) end)
+end
 assert(not window.visible())
-print("PASS headwear | both rigs, tucked hair, shaved heads, glasses and two detail levels")
+print("PASS headwear | 24 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")
