@@ -60,10 +60,13 @@ for _, b in ipairs(buildings) do
     if b.kind == "terrace" or district(b.x, b.z) then
         local dx = b.yaw == 90 and b.facing or 0
         local dz = b.yaw ~= 90 and b.facing or 0
-        local width = b.kind == "depot" and 8 or b.name and 3.6 or 2.4
+        local width = (b.kind == "depot" or b.style == "warehouse") and 8 or b.name and 3.6 or 2.4
         local x, z = b.x + dx*b.w/2, b.z + dz*b.d/2
-        local w, d = abs(dz)*b.w/2 + 0.6, abs(dx)*b.d/2 + 0.6
-        pave(x-w+min(0, dx*width), z-d+min(0, dz*width), x+w+max(0, dx*width), z+d+max(0, dz*width))
+        -- Start one terrain cell behind the wall so interpolation cannot grow grass under a door.
+        local w, d = abs(dz)*b.w/2 + 1, abs(dx)*b.d/2 + 1
+        local u, v = x - dx*3, z - dz*3
+        local a, c = x + dx*width, z + dz*width
+        pave(min(u,a)-w, min(v,c)-d, max(u,a)+w, max(v,c)+d)
     end
 end
 

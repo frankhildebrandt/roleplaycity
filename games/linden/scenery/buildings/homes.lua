@@ -1,4 +1,5 @@
 local Materials = require("games.linden.scenery.materials")
+local patina = require("games.linden.scenery.buildings.patina")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Homes = {}
 local walls = Materials.palette(Materials.plaster, {0xdba77e, 0xdec89e, 0xe9d9c0, 0xd0985c, 0xa2b4a1})
@@ -54,6 +55,7 @@ function Homes.cottage(k, b)
     local wall = skins[b.seed % #skins + 1]
     local wood = cabin and Materials.planks + 0x603e33 or shutters[b.seed % #shutters + 1]
     local tiles = b.seed % 4 == 1 and clay or k.slate
+    wall, tiles = patina(b, wall, tiles)
     local width, depth, eave = b.w * 0.88, b.d * 0.8, b.h * 0.63
     local z = depth / 2
     local alongX = not cabin and b.seed % 3 == 1
@@ -117,12 +119,11 @@ function Homes.block(k, b)
     local w, d = b.w * 0.92, b.d * 0.87
     local flat = b.seed % 3 == 0
     local eave = b.h - (flat and 1.6 or 3.2)
-    local wall = walls[b.seed % #walls + 1]
+    local wall, tiles = patina(b, walls[b.seed % #walls + 1], b.seed % 4 == 1 and clay or k.slate)
     if flat then
         k:box(0, eave, 0, w + 0.5, 0.55, d + 0.5, Materials.asphalt + 0x425665)
         k:box(-w * 0.15, eave + 0.8, 0, w * 0.51, 1.6, d * 0.74, Materials.concrete + 0x877b72)
     else
-        local tiles = b.seed % 4 == 1 and clay or k.slate
         local alongX = b.seed % 3 == 2
         k:gable(0, 0, w + 0.5, d + 0.5, eave, b.h, wall, tiles, alongX)
         if not alongX and k.detail <= 1 then

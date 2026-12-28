@@ -1,7 +1,7 @@
 local Materials = require("games.linden.scenery.materials")
 local Towers = {}
 local red, white = Materials.plaster + 0xb34232, Materials.plaster + 0xf2e5ce
-local oak, stone = Materials.planks + 0x684634, Materials.concrete + 0x82766c
+local oak, stone = Materials.planks + 0x684634, Materials.exterior(Materials.concrete + 0x82766c)
 local sides = {24, 16, 10, 6}
 
 local function drum(k, y, top, r, tip, color)
@@ -70,8 +70,8 @@ end
 
 function Towers.mill(k, b)
     local h, r = b.h, math.min(b.w, b.d) / 2
-    drum(k, -1.5, h * 0.26, r * 0.8, r * 0.76, Materials.brick + 0xa4553e)
-    drum(k, h * 0.26, h * 0.72, r * 0.74, r * 0.47, Materials.plaster + 0xe7d2ab)
+    drum(k, -1.5, h * 0.26, r * 0.8, r * 0.76, Materials.exterior(Materials.brick + 0xa4553e))
+    drum(k, h * 0.26, h * 0.72, r * 0.74, r * 0.47, Materials.exterior(Materials.plaster + 0xe7d2ab))
     drum(k, h * 0.72, h * 0.84, r * 0.56, r * 0.42, k.slate)
     drum(k, h * 0.84, h, r * 0.42, 0, k.slate)
     sails(k, b)

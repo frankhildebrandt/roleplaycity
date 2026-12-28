@@ -3,7 +3,7 @@ local Rural = {lookout = require("games.linden.scenery.buildings.lookout")}
 
 function Rural.barn(k, b)
     local w, d, y = b.w * 0.95, b.d * 0.92, b.h * 0.59
-    local red = Materials.planks + (b.seed % 2 == 0 and 0x9f4338 or 0xab5644)
+    local red = Materials.exterior(Materials.planks + (b.seed % 2 == 0 and 0x9f4338 or 0xab5644))
     k:body(w, d, y, red)
     k:gable(0, 0, b.w - 0.1, b.d, y, b.h * 0.89, red, k.slate, true)
     k:box(0, b.h * 0.87, 0, w * 0.41, b.h * 0.18, 2.76, Materials.planks + 0x6a4840)

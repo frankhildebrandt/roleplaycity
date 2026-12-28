@@ -1,11 +1,11 @@
 local Materials = require("games.linden.scenery.materials")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Port = {}
-local blue, white, ochre = 0x315367, Materials.plaster + 0xede4cc, 0xd19235
+local blue, white, ochre = 0x315367, Materials.exterior(Materials.plaster + 0xede4cc), 0xd19235
 
 function Port.depot(k, b)
     local w, d, eave = b.w * 0.96, b.d * 0.91, b.h * 0.69
-    local steel = b.seed % 2 == 0 and 0x728283 or 0x887a6f
+    local steel = Materials.iron + (b.seed % 2 == 0 and 0x728283 or 0x887a6f)
     k:body(w, d, eave, steel)
     local span = (w + 0.32) / 3
     for i = -1, 1 do
@@ -21,7 +21,7 @@ function Port.depot(k, b)
         if k.detail <= 1 then
             k:window(x, eave + 0.91, z + 0.16, gate * 0.62, 1.21, k.glass)
             k:window(x, eave * 0.67, -z, gate, 1.51, k.glass)
-            k:panel(x, eave * 0.33, z + 0.12, gate - 0.43, eave * 0.646, 0x677577)
+            k:panel(x, eave * 0.33, z + 0.12, gate - 0.43, eave * 0.646, Materials.iron + 0x677577)
             k:box(x, eave * 0.694, z + 0.27, gate + 0.47, 0.21, 0.81, blue)
             for s = -1, 1, 2 do
                 k:panel(s * (w / 2 + 0.05), eave * 0.67, i * d * 0.31, d * 0.24, 1.51, k.glass, true)

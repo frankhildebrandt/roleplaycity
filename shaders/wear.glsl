@@ -39,20 +39,3 @@ void repair(float near, inout vec3 color) {
     float seam = 1.0 - smoothstep(0.0, 0.010 + pixel, abs(cut));
     color *= 1.0 - near * step(0.918, choice) * (0.18 * sealed + 0.21 * seam);
 }
-
-// Keep rain streaks aligned with gravity, including on buildings above sea level.
-void runoff(int layer, float dist, inout vec3 color, inout Finish finish) {
-    Face face = faceOf(finish.normal, false);
-    apply(material(layer, face, vec2(0.0)), face, color, finish);
-    float near = 1.0 - smoothstep(13.0, 60.0, dist);
-    vec4 stain = noiseOn(face, 0.053);
-    color *= 1.0 + 0.24 * (stain.r - 0.5);
-    if (near <= 0.0 || face.up.y < 0.94) return;
-    Face vertical = Face(face.side, 0.075 * face.up);
-    vec4 streak = noiseOn(vertical, 0.23);
-    float plinth = layer == CONCRETE ? 1.0 : 0.0;
-    float damp = smoothstep(0.49, 0.79, 0.64 * stain.r + 0.36 * streak.r + plinth * 0.06);
-    float rust = smoothstep(0.57, 0.73, streak.a) * smoothstep(0.48, 0.65, stain.a);
-    color *= 1.0 - near * (damp * vec3(0.19, 0.19, 0.15) + rust * vec3(0.12, 0.19, 0.24));
-    color = mix(color, vec3(0.21, 0.26, 0.15), plinth * near * damp * 0.49);
-}

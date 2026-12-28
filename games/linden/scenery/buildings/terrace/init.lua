@@ -1,4 +1,5 @@
 local Materials = require("games.linden.scenery.materials")
+local patina = require("games.linden.scenery.buildings.patina")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Roof = require("games.linden.scenery.buildings.coastline.roof")
 local Walls = require("games.linden.scenery.buildings.terrace.walls")
@@ -24,7 +25,7 @@ local function design(b)
     if style == "bay" then form = "mansard" end
     if style == "kontor" or (style == "coast" and seed%3 == 0) then roof = copper end
     local wall = palette[(seed%#palette)+1]
-    if seed%5 < (style == "warehouse" and 4 or 2) then wall = Materials.exterior(wall) end
+    wall, roof = patina(b, wall, roof)
     return {
         w = w, d = d, h = b.h, eave = 4.2 + (b.floors-1)*3.05,
         wall = wall, roof = roof, form = form, gable = gable,

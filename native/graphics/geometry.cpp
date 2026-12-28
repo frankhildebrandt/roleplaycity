@@ -30,6 +30,21 @@ void Geometry::vertex(Vector3 point, Vector3 normal, Color color) {
     colors.push_back(color);
 }
 
+// Project the current building in metres. Windows, plants and ground keep their UVs.
+void Geometry::wallUV(std::size_t first, float x, float y, float z, float w, float d) {
+    if (first > vertices.size()) throw std::invalid_argument("Invalid wall range");
+    for (auto i = first; i < vertices.size(); ++i) {
+        if (colors[i].a < 0x36 || colors[i].a > 0x3c) continue;
+        if (uv.size() < vertices.size()) {
+            uv.resize(vertices.size());
+            secondary.resize(vertices.size());
+        }
+        const bool side = std::abs(normals[i].x) > std::abs(normals[i].z);
+        uv[i] = {side ? vertices[i].z - z : vertices[i].x - x, vertices[i].y - y};
+        secondary[i] = {0.5f * (side ? d : w), 0.0f};
+    }
+}
+
 void Geometry::smooth(float degrees, std::size_t from) {
     if (gridIndices.indexed()) throw std::invalid_argument("Smooth requires a triangle list");
     smooth::apply(vertices, normals, colors, degrees, from);
@@ -279,6 +294,8 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("fern", &Geometry::fern);
     shape.set_function("clearPlants", &Geometry::clearPlants);
     shape.set_function("triangles", &Geometry::triangles);
+    shape.set_function("vertexCount", &Geometry::vertexCount);
+    shape.set_function("wallUV", &Geometry::wallUV);
     shape.set_function("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
         g.smooth(degrees, first.value_or(0));
     });

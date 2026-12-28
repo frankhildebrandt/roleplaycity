@@ -1,4 +1,5 @@
 local Materials = require("games.linden.scenery.materials")
+local patina = require("games.linden.scenery.buildings.patina")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Walls = require("games.linden.scenery.buildings.coastline.walls")
 local Roof = require("games.linden.scenery.buildings.coastline.roof")
@@ -34,8 +35,9 @@ local function plan(b, types)
         elseif wall >= brick then wall = brick + (seed % 3 == 0 and 0x904737 or 0xc07459)
         elseif types == shops then wall = plaster + wash[seed % #wash + 1] end
     end
+    local aged, roof = patina(b, wall, style.roof)
     return {
-        w = w, d = d, h = b.h, form = style.form, wall = wall, roof = style.roof,
+        w = w, d = d, h = b.h, form = style.form, wall = aged, roof = roof,
         paint = paint[seed % #paint + 1], reed = style.roof == reed,
         gable = style.form == "gable" or style.form == "steps" or style.form == "hip",
     }

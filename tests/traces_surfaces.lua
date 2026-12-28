@@ -43,6 +43,10 @@ end
 
 function Surfaces:still() self.planting = false end
 function Surfaces:upload() self.uploads = self.uploads + 1 end
+function Surfaces:vertexCount() return 0 end
+function Surfaces:wallUV(first, x, y, z, w, d)
+    assert(first == 0 and x and y and z and w > 0 and d > 0)
+end
 function Surfaces:grass() end
 function Surfaces:fern() end
 Surfaces.oval = Surfaces.add

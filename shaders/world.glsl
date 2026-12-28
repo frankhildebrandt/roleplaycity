@@ -19,6 +19,7 @@ vec3 position;
 #include "material_list.glsl"
 #include "materials.glsl"
 #include "wear.glsl"
+#include "facade.glsl"
 #include "landscape.glsl"
 #include "air.glsl"
 #include "sky.glsl"
@@ -123,7 +124,8 @@ void main() {
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
     else if (layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
-    else if (layer >= 16 + CONCRETE && layer <= 16 + PLANKS) runoff(layer - 16, dist, base, finish);
+    else if (tagged(0x3b)) iron(bent, dist, base, finish);
+    else if (tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, base, finish);
     else if (pavingStone) {
         coat(tagged(0x17) ? CONCRETE : BRICK, false, base, finish);
         paving = 1.0;

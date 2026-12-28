@@ -7,7 +7,7 @@ local Store = require("games.linden.scenery.buildings.coastline.store")
 local flowers = require("games.linden.scenery.buildings.coastline.flowers")
 local Walls = {}
 local white, stone = Joinery.white, Joinery.stone
-local plinth = Materials.concrete + 0x776b5e
+local plinth = Materials.exterior(Materials.concrete + 0x776b5e)
 
 -- Wrought tie bars between the bays of exposed brick walls.
 local function anchor(k, x, y, z)

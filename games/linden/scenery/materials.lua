@@ -10,6 +10,9 @@ local Materials = {glass = 0x15000000, lit = 0x16000000}
 Materials.flags, Materials.pavers, Materials.chalk = 0x17000000, 0x1e000000, 0x1f000000
 for i, name in ipairs(names) do Materials[name] = (0x1f + i) * 0x1000000 end
 
+-- Weathered paint and salt-stained brick have their own surface response.
+Materials.iron, Materials.salt = 0x3b000000, 0x3c000000
+
 -- Exterior walls use the same material recipe, plus runoff. Interior walls stay dry.
 function Materials.exterior(color)
     return 0x10000000 + color

@@ -12,6 +12,8 @@ local time, uploads, live = 0, 0, {}
 clock = {now = function() time = time + 0.005 return time end}
 local function mesh(kind)
     local g = {upload = function() end, triangle = function() end, box = function() end}
+    function g:vertexCount() return 0 end
+    function g:wallUV() end
     live[g], uploads = kind, uploads + 1
     function g:bytes() return 1024 end
     function g:release()

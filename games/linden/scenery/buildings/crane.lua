@@ -1,4 +1,5 @@
-local paint, steel = 0xd18c35, 0x49575a
+local iron = require("games.linden.scenery.materials").iron
+local paint, steel = iron + 0xd18c35, iron + 0x49575a
 
 local function boom(k, b)
     local x, y = -b.w * 0.145, b.h * 0.431

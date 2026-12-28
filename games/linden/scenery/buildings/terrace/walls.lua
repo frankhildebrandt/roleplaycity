@@ -47,7 +47,7 @@ local function ground(face, p, front, side)
         if k.detail == 0 then face:fill(3.88, p.paint) end
     elseif front and p.freight then
         face:fill(0.03)
-        face:row(1.63, 3.13, 1, p.w, p.w*0.56, p.paint)
+        face:row(1.63, 3.13, 1, p.w, p.w*0.56, Materials.iron + p.paint)
         if k.detail < 2 then
             k:panel(0, 1.63, face.offset+0.051, 0.13, 3.13, k.iron)
             for s = -1, 1, 2 do
@@ -91,7 +91,7 @@ function Walls.draw(k, p)
     for s = -1, 1, 2 do
         k:box(s*(p.w/2-0.08), p.eave/2, p.d/2, 0.24, p.eave-0.06, 0.32, p.stone)
         if k.detail == 0 then
-            k:box(s*(p.w/2-0.23), p.eave/2, p.d/2+0.188, 0.079, p.eave-0.22, 0.087, k.iron)
+            k:box(s*(p.w/2-0.23), p.eave/2, p.d/2+0.188, 0.079, p.eave-0.22, 0.087, Materials.iron + k.iron)
         end
     end
 end

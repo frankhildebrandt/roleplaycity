@@ -62,13 +62,17 @@ Die [Standorte](../games/linden/island/venues.lua) bestimmen Position, Drehung u
 
 ## Straßen und Nachbarschaften
 
-An 19 Straßen stehen 115 zusätzliche Ladenfassaden und 113 Wohnhäuser. Durch die [Fenster](fenster.md) sieht man in eingerichtete Räume. Die Fassaden bleiben geschlossen. Die begehbaren Ziele findest du in der Tabelle oben. Die [Straßen](strassen.md) haben unter anderem abgesenkte Bordsteine, Inseln für Fußgänger und [Baumreihen](alleen.md). Marktstände, Fahrräder und Vorgärten gehören zum [Inventar der Straßen](inselgut.md).
+In Lindenstadt liegen hinter dem Nordwall Backsteinspeicher und Kontorhäuser. An der südlichen Kanalbiegung öffnen sich kleine Terrassen zur Straße. Die Westhafen-Promenade führt an Fischerhäusern vorbei. Am Südhafen zweigt zwischen den Speichern eine Gasse zum Steg ab. Auch in den Dörfern treffen sich die Häuser an gemeinsamen Seitenwänden. Am Pass folgen die Eingänge stufenweise dem Straßenprofil.
+
+Die [132 Häuserzeilen](../games/linden/island/rows) ergänzen 511 Häuser, davon 122 mit Ladenfront und einer Leuchte am Eingang. Ihre Höfe, Ladeflächen und Zugänge teilen sich den Platz mit Gärten. Je nach Lage und Pflegezustand zeigen sich helle Ablagerungen in den Klinkerfugen, ausgeblichenes Holz, abgeplatzter Putz und Rost an den Hallentoren. Feuchtigkeit sammelt sich besonders an Sockeln und unter Fallrohren. Die [Oberflächen](../shaders/facade.glsl) bleiben beim Wechsel der Sichtweite am Gebäude verankert.
+
+An den bisherigen 19 Straßen stehen außerdem 115 Ladenfassaden und 113 Wohnhäuser. Durch die [Fenster](fenster.md) sieht man in eingerichtete Räume. Die Fassaden bleiben geschlossen. Die begehbaren Ziele findest du in der Tabelle oben. Die [Straßen](strassen.md) haben unter anderem abgesenkte Bordsteine, Inseln für Fußgänger und [Baumreihen](alleen.md). Marktstände, Fahrräder und Vorgärten gehören zum [Inventar der Straßen](inselgut.md).
 
 Bei den [Häuserzeilen](inselarchitektur.md) haben wir uns unter anderem die niedrigen Zäune und den Blumenschmuck in [Nieblum](https://budgettraveller.org/things-to-do-in-fohr/), die Ladeneingänge und Fahrräder auf [Norderney](https://www.nomo-norderney.de/fussgaengerzone-ist-erst-einmal-vom-tisch/) sowie die auskragenden Ladenschilder auf [Nantucket](https://www.touropia.com/most-beautiful-main-streets-across-america/) angesehen. Die Geometrie, Schilder und Läden sind eigene Entwürfe für Lindenholm.
 
 ## Fahrzeit als Planwert
 
-Die [Straßen und Wege](../games/linden/island/roads.lua) ergeben zusammen 48,03 km. Die orange Hauptstrecke ist 8,6 m breit. Für die Kalkulation wird je Abschnitt die Länge der Mittellinie durch eine angenommene Durchschnittsgeschwindigkeit geteilt. Die niedrigeren Werte im Ort und vor dem Fährkai berücksichtigen langsameren Verkehr.
+Die [Straßen und Wege](../games/linden/island/roads.lua) ergeben zusammen 51,83 km. Die orange Hauptstrecke ist 8,6 m breit. Für die Kalkulation wird je Abschnitt die Länge der Mittellinie durch eine angenommene Durchschnittsgeschwindigkeit geteilt. Die niedrigeren Werte im Ort und vor dem Fährkai berücksichtigen langsameren Verkehr.
 
 | Abschnitt von Norden nach Süden | Länge, gerundet | Angenommener Schnitt |
 | --- | ---: | ---: |
