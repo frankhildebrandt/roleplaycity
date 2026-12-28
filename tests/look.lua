@@ -6,7 +6,7 @@ local Atlas = require("games.linden.island.atlas")
 
 local function numbers(look)
     local s, l = look.shadows, look.lights
-    return {s[1], s[2], s[3], l[1], l[2], l[3], look.saturation, look.contrast, look.exposure}
+    return {s[1], s[2], s[3], l[1], l[2], l[3], look.saturation, look.contrast, look.exposure, look.glow}
 end
 
 local function distance(a, b)
@@ -28,6 +28,7 @@ for _, sky in ipairs({"sun", "clouds", "rain", "fog"}) do
     for minute = 2, 1440, 2 do
         local look = Look.at(climate(minute / 60, sky), 0, 0)
         assert(distance(last, look) < 0.012, sky .. " jumps at minute " .. minute)
+        assert(math.abs(look.threshold - last.threshold) < 0.25 and look.threshold > 1)
         assert(math.abs(look.saturation) < 0.4 and look.contrast > -0.2 and look.contrast < 0.35)
         last = look
     end
@@ -53,3 +54,9 @@ for _, sky in ipairs({"sun", "clouds", "rain", "fog"}) do
         assert(night.exposure >= 0.09 and night.contrast <= 0.1, "Dark streets need their light")
     end
 end
+
+-- Lamps spill more light over damp air, and by day a white wall never starts to glow.
+local dry, damp = Look.at(climate(22, "sun"), 0, 0), Look.at(climate(22, "fog"), 0, 0)
+assert(damp.glow > dry.glow + 0.05 and damp.threshold < dry.threshold)
+assert(Look.at(climate(22, "fog"), -941, -6582).glow > damp.glow)
+assert(town.threshold > 3 and town.glow < 0.16)

@@ -14,7 +14,7 @@ class Film {
     void setup();
     void configure(const FilmSettings& next);
     bool wantsBeams() const { return settings.shafts && scene; }
-    void grade(const Grade& next) { mood = next; }
+    void grade(const Look& next) { look = next; }
     void resize(Uint32 width, Uint32 height);
     // The scene draws here instead of on display values. Without hdr there is no such target.
     SDL_GPUTexture* light() const { return settings.hdr ? scene.get() : nullptr; }
@@ -28,7 +28,7 @@ class Film {
     };
 
     FilmSettings settings;
-    Grade mood;
+    Look look;
     ScreenPass print;
     Bloom bloom;
     Shafts shafts;

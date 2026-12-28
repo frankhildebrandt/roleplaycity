@@ -107,7 +107,7 @@ class Renderer {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
     }
-    void grade(const rpc::Grade&) {}
+    void grade(const rpc::Look&) {}
     void beam(const rpc::Beam&) {}
     void sight(float meters) { frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {

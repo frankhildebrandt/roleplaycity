@@ -1,7 +1,6 @@
 #include "film.hpp"
 #include "pipelines.hpp"
 
-#include <cmath>
 #include <cstddef>
 
 namespace rpc::gpu {
@@ -42,12 +41,11 @@ void Film::resize(Uint32 width, Uint32 height) {
 void Film::develop(SDL_GPUTexture* output, const Sight& sight) const {
     Draw draw;
     static_assert(offsetof(Draw, bloom) == 36 && offsetof(Draw, depth) == 40 && sizeof(Draw) == 48);
-    if (settings.grading) draw.grade = mood;
+    if (settings.grading) draw.grade = look.grade;
     SDL_GPUTexture* glow = scene.get();
     if (settings.bloom) {
-        // A sunlit wall stays below the threshold by day, a lit sign rises above it at night.
-        glow = bloom.spread(scene.get(), std::lerp(3.2f, 1.3f, sight.frame.skySun.w));
-        draw.bloom = 0.14f;
+        glow = bloom.spread(scene.get(), look.glow.threshold);
+        draw.bloom = look.glow.strength;
     }
     auto* cones = settings.shafts ? shafts.draw(sight) : nullptr;
     if (cones) draw.depth = sight.rays.depth;

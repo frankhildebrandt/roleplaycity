@@ -153,6 +153,17 @@ renderer:film({hdr = true, grading = true})
 if window.backend then assert(change(developed, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) > 2, "The mood is missing") end
 renderer:grade(neutral)
 assert(change(developed, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) < 0.01, "A neutral mood changed the picture")
+-- The mood also decides how bright light spreads, even while the colours stay as they are.
+renderer:film({hdr = true, bloom = true})
+neutral.glow, neutral.threshold = 0, 0.2
+renderer:grade(neutral)
+local calm = frame(0, 0, 0, 2, 0)
+neutral.glow = 0.5
+renderer:grade(neutral)
+if window.backend then assert(change(calm, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) > 2, "The glow ignores its strength") end
+neutral.threshold = 50
+renderer:grade(neutral)
+assert(change(calm, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) < 0.1, "Light below the threshold spread")
 renderer:film({hdr = true})
 assert(change(direct, frame(0), 0, 0.99, 0, 0.99) < 0.01, "A scene without the lens must reach the canvas as display values")
 renderer:film({})

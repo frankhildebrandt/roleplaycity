@@ -11,4 +11,15 @@ struct Grade {
     float contrast = 0;
     float exposure = 0;
 };
+
+// How bright light spreads over its surroundings. By default a sunlit wall stays below the threshold.
+struct Glow {
+    float strength = 0.14f;
+    float threshold = 3.2f;
+};
+
+struct Look {
+    Grade grade;
+    Glow glow;
+};
 } // namespace rpc

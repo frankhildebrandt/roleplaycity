@@ -1,7 +1,12 @@
 -- The colour mood of the finished picture. Each entry shifts a neutral look, scaled by how much it applies now.
 -- "shadows" and "lights" add red, green and blue to the dark and bright tones, "exposure" doubles the light at one.
+-- "glow" adds to the strength of the light that spills over bright things, "threshold" to the light it takes.
 local Look = {}
-local neutral = {shadows = {0, 0, 0}, lights = {0, 0, 0}, saturation = 0, contrast = 0, exposure = 0}
+local neutral = {shadows = {0, 0, 0}, lights = {0, 0, 0}, saturation = 0, contrast = 0, exposure = 0,
+                 glow = 0, threshold = 0}
+
+-- A sunlit wall stays below the threshold by day, a lit sign rises above it once the lamps are on.
+Look.glow = {strength = 0.14, day = 3.2, night = 1.3}
 
 Look.times = {
     day = {shadows = {-0.004, 0, 0.008}, lights = {0.010, 0.004, -0.010}, saturation = 0.06, contrast = 0.12},
@@ -11,14 +16,16 @@ Look.times = {
 }
 Look.weather = {
     {shadows = {0, 0.002, 0.004}, lights = {-0.006, 0, 0.008}, saturation = -0.07, contrast = -0.03},
-    {shadows = {-0.006, 0.004, 0.010}, lights = {-0.012, 0.002, 0.012}, saturation = -0.05, contrast = 0.04},
-    {shadows = {0.004, 0.006, 0.008}, lights = {-0.008, 0, 0.006}, saturation = -0.14, contrast = -0.10},
+    {shadows = {-0.006, 0.004, 0.010}, lights = {-0.012, 0.002, 0.012}, saturation = -0.05, contrast = 0.04,
+     glow = 0.03},
+    {shadows = {0.004, 0.006, 0.008}, lights = {-0.008, 0, 0.006}, saturation = -0.14, contrast = -0.10,
+     glow = 0.09, threshold = -0.15},
 }
 -- Reach in metres. The mood of a place fades in over its outer half.
 Look.places = {
     {name = "Lindenholm", x = 0, z = 0, reach = 700, lights = {0.008, 0.002, -0.006}, saturation = 0.03},
     {name = "Nordkap", x = -941, z = -6582, reach = 700, shadows = {-0.010, 0.002, 0.014},
-     lights = {-0.010, 0, 0.010}, saturation = -0.08, contrast = 0.06},
+     lights = {-0.010, 0, 0.010}, saturation = -0.08, contrast = 0.06, glow = 0.03},
     {name = "Bergland", x = -1500, z = -3750, reach = 1300, shadows = {-0.006, 0.002, 0.010},
      lights = {0, 0.002, 0.004}, contrast = 0.06},
     {name = "Tannengrund", x = -2894, z = -2680, reach = 700, shadows = {-0.010, 0.008, -0.002},
@@ -48,7 +55,9 @@ end
 
 -- Time, weather and place all change continuously, so the mood never jumps while somebody walks or waits.
 function Look.at(climate, x, z)
-    local look = {shadows = {0, 0, 0}, lights = {0, 0, 0}, saturation = 0, contrast = 0, exposure = 0}
+    local look = {shadows = {0, 0, 0}, lights = {0, 0, 0}, saturation = 0, contrast = 0, exposure = 0,
+                  glow = Look.glow.strength,
+                  threshold = Look.glow.day + (Look.glow.night - Look.glow.day) * climate.lamps}
     local height, clouds = climate.sun[2], climate.weather[1]
     local night = 1 - smooth(-0.14, 0.02, height)
     local day = smooth(0.12, 0.42, height)

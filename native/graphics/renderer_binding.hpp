@@ -11,6 +11,8 @@
 #include "terrain_batch.hpp"
 
 #include <sol/sol.hpp>
+
+#include <algorithm>
 #include <memory>
 
 namespace rpc {
@@ -23,9 +25,13 @@ inline Vector3 readTone(const sol::table& values) {
     return {values.get<float>(1), values.get<float>(2), values.get<float>(3)};
 }
 
-inline Grade readGrade(const sol::table& values) {
-    return {readTone(values["shadows"]), values["saturation"], readTone(values["lights"]), values["contrast"],
-            values["exposure"]};
+// A threshold of zero has its own meaning for the bloom, so keep a little distance.
+inline Look readLook(const sol::table& values) {
+    const Glow usual;
+    return {{readTone(values["shadows"]), values["saturation"], readTone(values["lights"]), values["contrast"],
+             values["exposure"]},
+            {std::max(values["glow"].get_or(usual.strength), 0.0f),
+             std::max(values["threshold"].get_or(usual.threshold), 0.1f)}};
 }
 
 template <class Renderer> void registerRenderer(sol::state& lua) {
@@ -55,7 +61,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("bakeSky", &Renderer::bakeSky);
     renderer.set_function("effects", &Renderer::effects);
     renderer.set_function("film", [](Renderer& renderer, sol::table values) { renderer.film(readFilm(values)); });
-    renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readGrade(values)); });
+    renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readLook(values)); });
     renderer.set_function("sight", &Renderer::sight);
     renderer.set_function("beginEffects", &Renderer::beginEffects);
     renderer.set_function("endEffects", &Renderer::endEffects);

@@ -18,7 +18,7 @@ class PostProcess {
     bool setup(const std::string& fragment);
     void configure(const FilmSettings& settings) { film.configure(settings); }
     bool wantsBeams() const { return film.wantsBeams(); }
-    void grade(const Grade& mood) { film.grade(mood); }
+    void grade(const Look& look) { film.grade(look); }
     // A single-sample world always needs FXAA, even with motion, focus blur and contacts off.
     bool begin(float motion, float blur, float focus, int quality, float seconds);
     SDL_GPUTexture* target() const {
