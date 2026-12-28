@@ -139,6 +139,34 @@ def fly_covered(triangles):
     return hit.any(axis=1).all() and (area[depth.argmin(axis=1)] < 0).all()
 
 
+def signed_area(points, faces):
+    """Project the sleeve along the back view, preserving each triangle's winding."""
+    a, b, c = points[faces].transpose(1, 0, 2)
+    u, v = b - a, c - a
+    return 0.5 * (u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
+
+
+def check_sleeve(base, name, garment, build, fitness):
+    """Lower each arm by 30 degrees. Allow small creases, but no broad inverted underarm panel."""
+    attr = base.meshes[name]["primitives"][0]["attributes"]
+    bones = base.read(attr["JOINTS_0"]).reshape(-1, 4)
+    weights = base.read(attr["WEIGHTS_0"]).reshape(-1, 4)
+    for side, sign in (("l", -1), ("r", 1)):
+        joint = base.joints.index("upperarm_" + side)
+        local = morph(garment, -base.bind[joint, 12:15], build, fitness)
+        faces = garment[1]
+        x, y, z = local[faces].mean(axis=1).T
+        panel = faces[(abs(x) < 0.064) & (abs(y + 0.085) < 0.067) & (z > 0.052)]
+        pull = (weights * (bones == joint)).sum(axis=1)
+        angle = np.deg2rad(30 * sign)
+        c, s = np.cos(angle), np.sin(angle)
+        flat = local[:, :2]
+        lowered = flat + pull[:, None] * (flat @ [[c, -s], [s, c]] - flat)
+        outside = panel[signed_area(flat, panel) > 0]
+        area = -np.minimum(0, signed_area(lowered, outside)).sum()
+        assert len(outside) and area < 0.0003, ("Sleeve fold", name, side, build, fitness, area)
+
+
 def check(body):
     base, layers = Library(body), Library("layers-" + body)
     assert base.joints == layers.joints and np.array_equal(base.bind, layers.bind)
@@ -160,6 +188,8 @@ def check(body):
         visible = {key: coverage(item, pelvis, build, fitness) for key, item in garments.items()}
         for name in sets:
             assert visible[name].all(), (body, build, fitness, name)
+        for name in tops:
+            check_sleeve(base, name, garments[name], build, fitness)
         check_seated(base, garments["male_casualsuit05"], pelvis, build, fitness)
         for name, cut in cuts.items():
             triangles = seated(base, name, cut, pelvis, build, fitness)
