@@ -166,6 +166,27 @@ local function positions()
     assert(p.state.floor == 0 and not sim.world:blocked(p.x, p.z, Game.radius))
 end
 
+-- The new facades occupy land where a player could have logged out in 2026.12.4.
+local function streets()
+    local sim = Simulation.new(Game)
+    local p = registered(Game.spawn(1, "Mila"))
+    for _, site in ipairs(require("games.linden.island.neighbours")) do
+        p.x, p.z = site.x, site.z
+        local record = assert(Save.encode(p))
+        local first = Game.spawn(1, p.name)
+        assert(Save.restore(sim.world, first, {}, record, Game.radius))
+        local dx, dz = first.x - site.x, first.z - site.z
+        local front = (site.yaw == 0 and dz or dx) * site.facing
+        assert(front > 5 and front < 8 and dx^2 + dz^2 < 64, site.street)
+        assert(not sim.world:blocked(first.x, first.z, Game.radius))
+        local nextPlayer = Game.spawn(2, "Sven")
+        assert(Save.restore(sim.world, nextPlayer, {first}, record, Game.radius))
+        assert((nextPlayer.x - first.x)^2 + (nextPlayer.z - first.z)^2 >= (2 * Game.radius)^2)
+        assert((nextPlayer.x - site.x)^2 + (nextPlayer.z - site.z)^2 < 100, site.street)
+        assert(nextPlayer.characterName == p.characterName and nextPlayer.state.look == p.state.look)
+    end
+end
+
 -- A full offline crowd gets one checkpoint each and idle sessions produce no extra writes.
 local function checkpoints()
     local store = memory()
@@ -210,5 +231,6 @@ reset()
 reconnect()
 seating()
 positions()
+streets()
 checkpoints()
 malformed()

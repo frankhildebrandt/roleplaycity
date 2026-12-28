@@ -1,6 +1,7 @@
 local Levels = require("games.linden.levels")
 local Floors = require("games.linden.placements.polizei.etagen")
 local Lookout = require("games.linden.island.lookout")
+local houses = require("games.linden.island.neighbours")
 local Walkways = require("games.linden.walkways.plan")
 local Seats = require("games.linden.seats")
 
@@ -43,6 +44,18 @@ local function vacant(peers, x, z, radius)
     return true
 end
 
+-- A saved outdoor position can now be inside a solid facade. Stay on that street.
+local function pavement(x, z)
+    for _, site in ipairs(houses) do
+        if math.abs(x - site.x) <= site.w / 2 and math.abs(z - site.z) <= site.d / 2 then
+            local step = site.facing * 6.75
+            if site.yaw == 0 then return site.x, site.z + step end
+            return site.x + step, site.z
+        end
+    end
+    return x, z
+end
+
 -- Prefer the exact spot. Search short rings around new obstacles or other visitors.
 local function place(world, player, players, point, floor, radius)
     if math.max(math.abs(point.x), math.abs(point.z)) > world.grid.edge then return end
@@ -56,12 +69,17 @@ local function place(world, player, players, point, floor, radius)
         player.x, player.z, player.yaw = x, z, point.yaw
         return true
     end
-    if stand(point.x, point.z) then return view, peers end
+    local x, z = point.x, point.z
+    if stand(x, z) then return view, peers end
+    if floor == 0 and view:blocked(x, z, radius) then
+        x, z = pavement(x, z)
+        if (x ~= point.x or z ~= point.z) and stand(x, z) then return view, peers end
+    end
     for ring = 1, 10 do
         local distance, count = ring * radius, ring * 8
         for i = 0, count - 1 do
             local angle = i * 2 * math.pi / count
-            if stand(point.x + distance * math.cos(angle), point.z + distance * math.sin(angle)) then
+            if stand(x + distance * math.cos(angle), z + distance * math.sin(angle)) then
                 return view, peers
             end
         end
