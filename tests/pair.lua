@@ -60,11 +60,13 @@ function Pair:walk(me, other, elapsed, received)
             self:stage("near")
         end
     elseif state == "near" then
-        -- Wait for the reply before walking away, even if a slow first frame queued the audio.
+        -- A slow first render may outlast the two-second greeting. Retry only until the peer replies.
         self.waved = self.waved or other.state.wave > 0
-        if not self.waveSent and session.tick >= self.greetAt and (self.slot == 2 or self.waved) then
+        local greet = self.slot == 2 and not self.waved
+        local reply = self.slot == 1 and other.state.wave > 0
+        if session.tick >= self.greetAt and (greet or reply) then
             session:action("wave")
-            self.waveSent = true
+            self.waveSent, self.greetAt = true, session.tick + 132
         end
         if self.slot == 2 and received >= 35 and self.waved then self:stage("leaving") end
         if self.slot == 1 and other.x > 14 then
