@@ -44,10 +44,18 @@ def coat_skirt(v, block, cut):
     v["weights"] += (stride - v["weights"]) * fade(0.002, 0.125, drop)[:, None]
 
 
+def front_room(x, z, down, body):
+    """Leave a rounded channel for draped necklines and loose shirts behind the two open edges."""
+    front = body * fade(-0.025, 0.120, down) * fade(0.585, 0.465, down) * fade(-0.066, -0.128, z)
+    depth = 0.198 + 0.027 * fade(0.265, 0.192, down) - 0.020 * (abs(x) / 0.100)**3
+    z -= np.maximum(0, z + depth) * front
+
+
 def drape(piece, block, cut):
     """Take in tailored waists and let loose panels fall in shallow folds over the hips."""
     ease(piece, block, cut)
     v = piece.values
+    v["outer"] += 0.012 * fade(80, 8, v["neck"])[:, None] * v["clothNormal"]
     x, y, z = v["outer"].T
     down = block.shoulder - y
     body = fade(0.35, 0.06, v["arm"])
@@ -63,6 +71,7 @@ def drape(piece, block, cut):
     hands = body * fade(0.250, 0.398, down)
     side = 0.173 if cut.style == "gear" else 0.192
     x -= np.sign(x) * 0.70 * np.maximum(0, abs(x) - side) * hands
+    front_room(x, z, down, body)
     if cut.style == "felt":
         coat_skirt(v, block, cut)
     v["clothNormal"] = normals(v["outer"], piece.faces)

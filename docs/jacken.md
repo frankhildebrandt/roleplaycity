@@ -97,7 +97,10 @@ Die Stofffläche nutzt Material 15. `TEXCOORD_1.x` trennt Druck, Kontrastbänder
 Nähte, Spitzenborten, Knöpfe und Pailletten. `TEXCOORD_1.y` führt die Spitze von
 der freien Kante zur Naht. Die umgeschlagenen Kanten der neuen Schnitte messen
 je nach Stoff 3 bis 14 mm. Der Filzmantel folgt unterhalb der Hüfte beiden
-Oberschenkeln. Die kurzen Kutten 41, 43 und 47 lassen den Shirtbund frei.
+Oberschenkeln. Bei den offenen Jacken ab Platz 23 lässt der Schnitt am Hals
+und hinter den Vorderkanten Platz für Blusenkragen und locker fallende Oberteile.
+Die Seiten bleiben bei den taillierten Modellen eingezogen. Unter den
+Dreiviertelärmeln des Kurzblazers bleiben lange Blusenmanschetten sichtbar.
 
 ## Herstellung und Prüfung
 
@@ -138,3 +141,7 @@ den Einzelkauf und die Rückkehr zum vorherigen Outfit nach dem Ablegen.
 nur die dritte. `check3d coats pixels` färbt Shirt, Korsage, Crop oder Bikini
 um und misst die Farbänderung vorn sowie die Blickdichte am mittleren Rücken
 im Stand, im Schritt, im Sitzen und bei zwei extremen Staturen.
+Bei den taillierten Jacken 24, 25, 30 und 36 prüft der Test zusätzlich die
+Vorderteile und Ärmel über einer Wickelbluse. Mit dem erweiterten Katalog
+kommen Schluppenbluse, Baseballshirt, Häkel-Top und Wasserfalltop dazu.
+Beim Kurzblazer prüft er auch die sichtbaren Blusenmanschetten.
