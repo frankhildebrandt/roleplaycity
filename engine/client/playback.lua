@@ -2,17 +2,15 @@ local Playback = {bridge = 15}
 Playback.__index = Playback
 local min, max, abs, pi = math.min, math.max, math.abs, math.pi
 
--- The server simulates 60 ticks a second and sends every third. Playing back 4.5 ticks late leaves room for a
--- snapshot that arrives late.
-local rate, delay = 60, 4.5
+local rate = 60
 
 function Playback.new()
-    return setmetatable({views = {}, clock = 0, age = 0}, Playback)
+    return setmetatable({views = {}, clock = 0, age = 0, interval = 3}, Playback)
 end
 
 -- Run evenly against the irregular arrival of snapshots. The clock catches up gently, starts over after a long
 -- silence and never passes the latest snapshot, so nobody moves further than the server confirmed.
-local function advance(self, latest, dt)
+local function advance(self, latest, dt, delay)
     local behind = latest + self.age - delay - self.clock
     if abs(behind) > 2 * self.bridge then
         self.clock = latest - delay
@@ -26,12 +24,15 @@ end
 -- Keep the snapshots around the clock. "tick" is the server tick of the latest one.
 function Playback:record(states, tick, dt)
     local views = self.views
+    local gap = views[1] and tick - views[#views].tick
+    if gap == 2 or gap == 3 then self.interval = gap end
+    local delay = self.interval == 3 and 4.5 or 2.4 + dt * rate * 0.5
     if not views[1] then self.clock = tick - delay end
     self.age = self.age + dt * rate
     if not views[1] or tick > views[#views].tick then
         views[#views + 1], self.age = {tick = tick, states = states}, 0
     end
-    advance(self, tick, dt)
+    advance(self, tick, dt, delay)
     while views[2] and views[2].tick <= self.clock do table.remove(views, 1) end
 end
 

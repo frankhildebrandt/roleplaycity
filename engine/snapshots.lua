@@ -1,4 +1,5 @@
 local Protocol = require("engine.protocol")
+local Delta = require("engine.delta")
 local Snapshots = {}
 Snapshots.__index = Snapshots
 
@@ -17,15 +18,18 @@ local function remember(self, view)
 end
 
 -- Ignore stale acknowledgements and ticks never sent to this connection.
-function Snapshots:ack(data)
-    if #data > 14 then return end
-    local tick = tonumber(data:match("^A (%d+)$"))
-    if tick and tick > self.confirmed and self.history[tick] then self.confirmed = tick end
+function Snapshots:ack(sequence)
+    local latest = self.ticks[#self.ticks]
+    if not latest then return end
+    local tick = latest - (latest - sequence) % 65536
+    if tick > self.confirmed and self.history[tick] then self.confirmed = tick end
 end
 
 -- Keep every unreliable message below ENet's threshold for reliable fragmentation.
 function Snapshots:encode(sim, player, rows, emit)
-    local data, view = Protocol.snapshot(sim, player, rows, self.history[self.confirmed])
+    local data, view, same = Protocol.snapshot(sim, player, rows, self.history[self.confirmed])
+    if same and self.nextIdle and sim.tick < self.nextIdle then return end
+    self.nextIdle = same and sim.tick + 6 or nil
     remember(self, view)
     if #data <= payload then return emit(data) end
     assert(#data <= maxBytes, "Snapshot exceeds reassembly limit")
@@ -58,9 +62,14 @@ end
 
 -- Commit players, doors and count together, only after receiving every part.
 function Snapshots:decode(data, game, id, applied)
-    local kind, tick = data:match("^([SF]) (%d+) ")
-    if not tick or #tick > 12 then return end
-    tick = tonumber(tick)
+    local kind, tick = data:match("^([SBF]) (%d+) ")
+    if kind then
+        if #tick > 12 then return end
+        tick = tonumber(tick)
+    elseif data:sub(1, 1) == "M" then
+        tick = Delta.tick(data)
+    end
+    if not tick then return end
     if tick <= applied or (self.partial and tick < self.partial.tick) then return end
     if kind == "F" then
         data = collect(self, data, tick)

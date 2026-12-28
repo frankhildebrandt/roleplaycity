@@ -71,9 +71,9 @@ function Server:receive(id, channel, data)
             self.host:send(id, Protocol.events, true, "rejected")
         end
     elseif channel == Protocol.movement then
-        local move = Protocol.readMove(data)
-        if not move then player.snapshots:ack(data)
-        elseif not player.managed or player.created then sim:input(player, move) end
+        local move, ack = Protocol.readMove(data)
+        if ack then player.snapshots:ack(ack) end
+        if move and (not player.managed or player.created) then sim:input(player, move) end
     elseif channel == Protocol.events then
         if self.characters and #data <= Protocol.requestLimit and (data:sub(1, 3) == "ch:" or data:sub(1, 6) == "start "
                 or data:sub(1, 6) == "reset ") then
@@ -120,11 +120,17 @@ function Server:update()
     local now = clock.now()
     if self.admissions then self.admissions:refresh(self, now) end
     self.nextTick = math.max(self.nextTick, now - 0.1)
-    local snapshot = false
+    local snapshot, objects = false, false
     while self.nextTick <= now do
         self.sim:step()
-        if self.sim.tick % 3 == 0 then snapshot = true end
+        if self.sim.tick % Protocol.interval == 0 then snapshot = true end
+        if self.sim.tick % 3 == 0 then objects = true end
         self.nextTick = self.nextTick + Simulation.dt
+    end
+    if objects and self.sim.replication then
+        self.sim.replication:step(self.sim.tick, self.sim.players, function(id, data, reliable)
+            self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
+        end)
     end
     if snapshot then
         if self.sim.environment and self.sim.count > 0 and now >= self.nextEnvironment then
@@ -137,11 +143,6 @@ function Server:update()
                 self.host:disconnect(id)
                 self.pending[id] = nil
             end
-        end
-        if self.sim.replication then
-            self.sim.replication:step(self.sim.tick, self.sim.players, function(id, data, reliable)
-                self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
-            end)
         end
         local rows = Protocol.rows(self.sim)
         for id, player in pairs(self.sim.players) do

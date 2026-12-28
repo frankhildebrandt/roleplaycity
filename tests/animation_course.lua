@@ -2,9 +2,10 @@ local Actors = require("engine.client.actors")
 local Figure = require("tests.animation_figure")
 local sin, cos, min, max, abs, pi = math.sin, math.cos, math.min, math.max, math.abs, math.pi
 
--- Drive a figure like the network does: 20 snapshots a second, smoothed to the frame rate. Turning is limited to
+-- Drive a figure at the network cadence, smoothed to the frame rate. Turning is limited to
 -- the speed of a mouse. Returns the worst slip on the ground, penetration, early lift-off and drop of the hips.
-local function drive(body, style, rate, legs)
+local function drive(body, style, rate, legs, interval)
+    local period = interval / 60
     local figure = Figure.new(body, {walk = style})
     local actors, dt = Actors.new(), 1 / rate
     local x, z, yaw, due, tick = 0, 0, 0, 0, 0
@@ -17,8 +18,8 @@ local function drive(body, style, rate, legs)
             local turn = (heading - yaw + pi) % (2 * pi) - pi
             yaw = yaw + max(-9 * dt, min(9 * dt, turn))
             x, z, due = x - sin(yaw) * speed * dt, z - cos(yaw) * speed * dt, due + dt
-            if due >= 0.05 then
-                due, tick = due - 0.05, tick + 3
+            if due >= period then
+                due, tick = due - period, tick + interval
                 snapshot = {{id = 1, name = "Jo", x = x, z = z, yaw = yaw, speed = speed, state = state}}
             end
             actors:update(snapshot, dt, tick)
@@ -45,12 +46,14 @@ end
 
 local route = {{0.5, 0, 0}, {1.5, 1.55, 0}, {1.2, 0, 0}, {1.2, 0, 1.6}, {1.5, 3.25, 1.6}, {0.8, 3.25, 3.0}, {1.2, 7.6, 3.0},
                {1.0, 1.55, 2.2}, {1.5, 0, 2.2}}
-for body = 1, 2 do
-    for _, case in ipairs({{1, 60}, {2, 30}, {3, 144}, {4, 60}, {5, 30}, {6, 60}}) do
-        local worst, figure = drive(body, case[1], case[2], route)
-        assert(worst.slip < 0.006 and worst.depth < 0.002 and worst.float < 0.035, "Lost contact on the course")
-        assert(worst.drop < 0.18, "The hips collapsed on the course")
-        rested(figure)
+for _, interval in ipairs({3, 2}) do
+    for body = 1, 2 do
+        for _, case in ipairs({{1, 60}, {2, 30}, {3, 144}, {4, 60}, {5, 30}, {6, 60}}) do
+            local worst, figure = drive(body, case[1], case[2], route, interval)
+            assert(worst.slip < 0.006 and worst.depth < 0.002 and worst.float < 0.035, "Lost contact on the course")
+            assert(worst.drop < 0.18, "The hips collapsed on the course")
+            rested(figure)
+        end
     end
 end
 

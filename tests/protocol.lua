@@ -4,7 +4,7 @@ local Simulation = require("engine.simulation")
 
 assert(Protocol.readJoin(Game, Protocol.join(Game, "Frank-01")) == "Frank-01")
 for _, message in ipairs({"join 0 linden Frank", "join 4 linden Frank", "join 5 other Frank", "join 5 linden A\nB",
-    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "join 7 linden Frank", "join 8 linden Frank",
+    "join 5 linden abcdefghijklmnopq", "join 6 linden Frank", "join 7 linden Frank", "join 8 linden Frank", "join 9 linden Frank", "join 10 linden Frank",
     "", "welcome 1"}) do
     assert(not Protocol.readJoin(Game, message))
 end
@@ -76,3 +76,6 @@ empty:voice(player, opus.Encoder.new():encode(string.rep("\0", opus.samples * 2)
 end)
 
 require("tests.snapshots")
+require("tests.sync.delta")
+require("tests.sync.audience")
+require("tests.sync.input")

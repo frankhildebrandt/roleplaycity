@@ -34,7 +34,7 @@ local function sample(steps)
     end)
     assert(view and view.tick == sim.tick and view.count == sim.count)
     previous = view.tick
-    encoder:ack("A " .. view.tick)
+    encoder:ack(view.tick)
     return view, bytes, parts
 end
 
@@ -53,8 +53,8 @@ local initial, full, chunks = sample(0)
 for id, p in pairs(sim.players) do assert(initial.players[id].state.look == p.state.look) end
 assert(chunks > 1)
 for _, p in pairs(sim.players) do sim:input(p, {x = 0, z = 1}) end
-local moving, motion = sample(3)
-assert(motion < full / 2)
+local moving, motion, parts = sample(3)
+assert(motion < full / 2 and parts == 1, "The whole crowd must be able to start walking in one packet")
 for id, p in pairs(sim.players) do
     local copy = moving.players[id]
     assert(copy.z > initial.players[id].z and copy.speed > 0 and math.abs(copy.z - p.z) < 0.001)

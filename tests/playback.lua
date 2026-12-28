@@ -3,14 +3,16 @@ local abs, max, min, sin, cos, pi = math.abs, math.max, math.min, math.sin, math
 
 -- Send a simulated walk to a client. "route" gives position, heading, speed and state for a time in seconds, "late"
 -- the delay of a snapshot in seconds or false if it is lost. Calls "watch" for each frame.
-local function play(route, seconds, fps, late, watch, snap)
+local function play(route, seconds, fps, late, watch, snap, interval)
+    interval = interval or 3
+    local period = interval / 60
     local actors, queue, latest, last = Actors.new(snap), {}, nil, -1
     for frame = 0, seconds * fps do
         local now = frame / fps
-        while (last + 1) * 0.05 <= now do
+        while (last + 1) * period <= now do
             last = last + 1
             local delay = late(last)
-            if delay then queue[#queue + 1] = {due = last * 0.05 + delay, tick = last * 3, state = route(last * 0.05)} end
+            if delay then queue[#queue + 1] = {due = last * period + delay, tick = last * interval, state = route(last * period)} end
         end
         for i = #queue, 1, -1 do
             if queue[i].due <= now then
@@ -29,22 +31,24 @@ local function play(route, seconds, fps, late, watch, snap)
 end
 
 local function punctual() return 0 end
-math.randomseed(7)
 local function jitter() return 0.012 * math.random() end
 
--- A steady run looks steady at every frame rate, although only 20 snapshots a second arrive.
-for _, fps in ipairs({30, 60, 75, 144}) do
-    for _, case in ipairs({{punctual, 0.04}, {jitter, 0.08}}) do
-        local before, low, high
-        play(function(t) return {z = -3.25 * t, speed = 3.25} end, 6, fps, case[1], function(actor, now)
-            if now > 1 then
-                local speed = (before - actor.z) * fps
-                low, high = min(low or speed, speed), max(high or speed, speed)
-                assert(actor.z >= -3.25 * now and actor.z < -3.25 * (now - 0.12), "The figure lags behind")
-            end
-            before = actor.z
-        end)
-        assert(low > 3.25 * (1 - case[2]) and high < 3.25 * (1 + case[2]), ("Judder at %d fps: %.2f to %.2f"):format(fps, low, high))
+-- Compare the current cadence with legacy 20 Hz snapshots at different display rates.
+for _, interval in ipairs({3, 2}) do
+    math.randomseed(7)
+    for _, fps in ipairs({30, 60, 75, 90, 100, 120, 144, 165, 240}) do
+        for _, case in ipairs({{punctual, 0.04}, {jitter, 0.08}}) do
+            local before, low, high
+            play(function(t) return {z = -3.25 * t, speed = 3.25} end, 6, fps, case[1], function(actor, now)
+                if now > 1 then
+                    local speed = (before - actor.z) * fps
+                    low, high = min(low or speed, speed), max(high or speed, speed)
+                    assert(actor.z >= -3.25 * now and actor.z < -3.25 * (now - 0.12), "The figure lags behind")
+                end
+                before = actor.z
+            end, nil, interval)
+            assert(low > 3.25 * (1 - case[2]) and high < 3.25 * (1 + case[2]), ("Judder at %d fps: %.2f to %.2f"):format(fps, low, high))
+        end
     end
 end
 

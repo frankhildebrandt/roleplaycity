@@ -1,4 +1,5 @@
 #include "modules.hpp"
+#include "sync/audience.hpp"
 
 #include <enet/enet.h>
 #include <sol/sol.hpp>
@@ -103,6 +104,8 @@ class Transport {
 
 void rpc::bindTransport(sol::state& lua) {
     auto net = lua.create_named_table("net");
+    net.new_usertype<Audience>("Audience", sol::constructors<Audience()>(), "add", &Audience::add,
+                                "at", &Audience::at, "encode", &Audience::encode);
     net.new_usertype<Transport>("Host", sol::no_constructor, "send", &Transport::send, "poll",
                                 &Transport::poll, "flush", &Transport::flush, "disconnect",
                                 &Transport::disconnect, "port", &Transport::port, "loopbackPort",

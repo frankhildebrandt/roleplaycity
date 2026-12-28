@@ -64,6 +64,12 @@ function Session:receive(channel, data, onVoice)
     end
 end
 
+-- A quiet client can confirm receipt with the sequence alone.
+function Session:acknowledge()
+    self.host:send(1, Protocol.movement, false, Protocol.receipt(self.tick))
+    self.ackDue = nil
+end
+
 function Session:poll(onVoice)
     if self.closed then return end
     local previous = self.tick
@@ -78,17 +84,37 @@ function Session:poll(onVoice)
             self:receive(channel, data, onVoice)
         end
     end
+    local now = clock.now()
     if self.id and self.tick > previous then
-        self.host:send(1, Protocol.movement, false, "A " .. self.tick)
+        if previous < 0 then self.nextMove = 0 end
+        self.ackDue = self.ackDue or now + 1 / 12
     end
-    if not self.closed and clock.now() > self.deadline then self:close("Server nicht erreichbar") end
+    if self.id and self.ackDue and now >= self.ackDue then self:acknowledge() end
+    if not self.closed and now > self.deadline then self:close("Server nicht erreichbar") end
 end
 
+-- Repeat a changed input for two more ticks before going to 15 Hz. Only small steering corrections may wait.
 function Session:move(x, z, run, control)
     if not self.id then return end
     local now, data = clock.now(), Protocol.move(x, z, run, control)
-    if data == self.previousMove and now < self.nextMove then return end
-    self.previousMove, self.nextMove = data, now + 1 / 30
+    local changed = data ~= self.previousMove
+    if not changed and now + 1e-8 < self.nextMove then return end
+    if changed and self.previousMove and now < self.lastMove + 1 / 60 and
+       self.run == run and self.control == control and (x ~= 0 or z ~= 0) and
+       (self.x ~= 0 or self.z ~= 0) and (x - self.x)^2 + (z - self.z)^2 < 0.04 then return end
+    if not changed and self.retry == 0 and x == 0 and z == 0 and not run and not control then
+        if self.ackDue then self:acknowledge() end
+        self.nextMove = now + 1 / 15
+        return
+    end
+    self.x, self.z, self.run, self.control = x, z, run, control
+    self.previousMove, self.lastMove = data, now
+    self.retry = changed and 2 or math.max(0, self.retry - 1)
+    self.nextMove = now + (self.retry > 0 and 1 / 60 or 1 / 15)
+    if self.tick >= 0 then
+        data = data .. Protocol.receipt(self.tick)
+        self.ackDue = nil
+    end
     self.host:send(1, Protocol.movement, false, data)
 end
 

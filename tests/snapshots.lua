@@ -38,12 +38,14 @@ assert(not read(first[1]:sub(1, -2)) and current.tick == -1)
 local original = assert(read(first[1]))
 assert(original.tick == 1 and original.open[door.id] and original.players[32])
 assert(not read(first[1]))
-encoder:ack("A 1")
+encoder:ack(1)
 
 -- Lose one part across a door closure and a departure, then overtake it with a new tick.
 sim.world.open[door.id] = nil
 sim:leave(32)
-for _, p in pairs(sim.players) do p.state.mode = 1 end
+for _, p in pairs(sim.players) do
+    p.name, p.state.mode = "Other" .. p.name:sub(6), 1
+end
 local lost = encode(2)
 for i = 1, #lost - 1 do assert(not read(lost[i])) end
 assert(current == original and current.count == 32 and current.open[door.id])
@@ -56,14 +58,16 @@ assert(not current.open[door.id] and current.players[1].x == -1 and current.play
 assert(original.players[1].x == 0 and original.players[1].state.mode == 2 and original.open[door.id])
 
 -- A lost acknowledgement keeps tick 1 as the reference even after displaying tick 3.
-for _, p in pairs(sim.players) do p.state.mode = 2 end
+for _, p in pairs(sim.players) do
+    p.name, p.state.mode = "Guest" .. p.name:sub(6), 2
+end
 me.x = 0.125
 local delta = encode(4)
 assert(#delta == 1 and #delta[1] < 64 and read(delta[1]))
 assert(current.players[1].x == 0.125 and current.players[1].state.mode == 2 and not current.players[32])
-encoder:ack("A 4")
-encoder:ack("A 1")
-encoder:ack("A 999")
+encoder:ack(4)
+encoder:ack(1)
+encoder:ack(999)
 
 -- Reject unknown references, conflicting rows, missing self and impossible part lengths.
 for _, invalid in ipairs({
@@ -75,15 +79,15 @@ for _, invalid in ipairs({
 end
 
 -- Expired acknowledgements fall back to a complete, independently decodable snapshot.
-for tick = 5, 20 do
+for tick = 10, 100, 6 do
     local idle = encode(tick)
-    assert(#idle == 1 and idle[1]:match(" 4\n$") and read(idle[1]))
+    assert(#idle == 1 and idle[1]:sub(1, 1) == "M" and idle[1]:byte(7) == tick - 4 and read(idle[1]))
 end
-local refresh = encode(21)
+local refresh = encode(106)
 assert(#refresh > 1)
 decoder = Snapshots.new()
 for _, data in ipairs(refresh) do read(data) end
-assert(current.tick == 21 and current.count == 31 and current.players[1].x == 0.125)
+assert(current.tick == 106 and current.count == 31 and current.players[1].x == 0.125)
 
 -- Exercise the widest header with enough door rows to span ten full parts.
 function sim.world:openDoorsNear(_, _, visit)
