@@ -5,6 +5,7 @@ from math import cos, radians, sin
 import greenware as gw
 
 from examples.cladding import open_box
+from examples.glow import lamp
 from finishes import ASH, BRASS, COCOA, FELT, GOLD, INK, IRON, IVORY, NUT, OAK, SLATE, STEEL
 
 
@@ -40,7 +41,7 @@ def cloud(m):
     m.box(IRON, (0, 0, -.586), (2.08, .894, .122))
     m.box(FELT, (0, 0, -.659), (1.998, .814, .024))
     for sign in (-1, 1):
-        m.box(IVORY, (0, .292*sign, -.686), (1.882, .089, .03))
+        m.box(lamp(IVORY), (0, .292*sign, -.686), (1.882, .089, .03))
         m.box(STEEL, (.866*sign, 0, -.2625), (.024, .024, .525))
         if m.near:
             m.box(OAK, (0, .454*sign, -.586), (2.1, .014, .124))

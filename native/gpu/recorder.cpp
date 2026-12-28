@@ -17,7 +17,9 @@ struct alignas(16) SurfaceId {
 };
 struct Paint {
     Vector4 tint;
-    SurfaceId surface;
+    Vector3 glow;
+    int surface;
+    Vector4 body;
 };
 struct Part {
     SurfaceId surface;
@@ -35,11 +37,11 @@ struct Costume {
     SurfaceId surface;
     Vector4 blend;
 };
-static_assert(sizeof(Paint) == 32 && sizeof(Costume) == 64);
+static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64);
 } // namespace
 
 // Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
-void Recorder::warm(const Target& color, SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover) {
+void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
     pipelines.get(Program::world, color, true, true);
     pipelines.get(Program::canopy, color);
@@ -48,6 +50,11 @@ void Recorder::warm(const Target& color, SDL_GPUTextureFormat sun, SDL_GPUTextur
     for (bool flag : {false, true}) {
         pipelines.get(Program::world, color, flag);
         pipelines.get(Program::person, color, true, flag);
+    }
+}
+
+void Recorder::warmDepth(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover) {
+    for (bool flag : {false, true}) {
         pipelines.get(Program::cover, {SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT, cover}, flag);
         pipelines.get(Program::depth, {SDL_GPU_TEXTUREFORMAT_INVALID, LampShadows::format()}, flag);
         const Target depth{SDL_GPU_TEXTUREFORMAT_INVALID, sun, SDL_GPU_SAMPLECOUNT_1, flag};
@@ -84,15 +91,15 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
 
 void Recorder::background(Color sky, Color horizon) {
     bind(Program::background, true, true);
-    fragment(0, std::array{ColorNormalize(sky), ColorNormalize(horizon)});
+    fragment(0, std::array{ColorNormalize(sky), ColorNormalize(horizon), Vector4{frame.linearTarget, 0, 0, 0}});
     SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
     fragment(0, frame);
 }
 
-void Recorder::paint(Color tint, SDL_GPUTexture* map) {
+void Recorder::paint(const StaticModel::Part& part) {
     if (mode == Program::world) {
-        samplers.diffuse(pass, map);
-        fragment(1, Paint{ColorNormalize(tint), {world.surface}});
+        samplers.object(pass, part.maps);
+        fragment(1, Paint{ColorNormalize(part.tint), part.glow, world.surface, part.body});
     } else if (mode == Program::cover) {
         fragment(0, SurfaceId{world.surface});
     }
@@ -108,7 +115,7 @@ void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool le
         world.surface = rain ? 13 : 0;
         SDL_PushGPUVertexUniformData(commands(), 1, &world, offsetof(World, placements));
     }
-    if (changed) paint(WHITE, nullptr);
+    if (changed) paint({});
     using Range = MeshBuffer::Range;
     mesh.draw(pass, 1, !shading() ? Range::all : leaves ? Range::foliage : Range::opaque);
 }
@@ -122,7 +129,7 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
     SDL_PushGPUVertexUniformData(commands(), 1, &world, static_cast<Uint32>(bytes));
     for (const auto& part : parts) {
         bind(mode, part.doubleSided);
-        paint(part.tint, part.texture);
+        paint(part);
         part.mesh.draw(pass, static_cast<Uint32>(placements.size()));
     }
 }

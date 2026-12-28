@@ -3,6 +3,7 @@
 from math import cos, pi, sin
 
 import greenware as gw
+from examples.glow import sign
 
 
 def arc(x, z, r, start, end, steps):
@@ -41,7 +42,7 @@ def schriftzug(m):
         shape = extrude(contours[0], 0)
         if len(contours) > 1:
             shape = gw.cut(shape, *(extrude(hole, .03) for hole in contours[1:]))
-        m.add(paint, shape)
+        m.add(sign(paint), shape)
 
     letter(0, [(0, .52), (.506, 1.028), (1.014, .52), (.851, .36),
                (.506, .704), (.161, .36)][::-1], paint="gold", depth=.205)
@@ -56,4 +57,4 @@ def schriftzug(m):
     letter(4.628, arc(.118, .925, .136, 0, 360, 2*n)[:-1], paint="gold", depth=.205)
     if m.lod == 0:
         for i in range(4):
-            m.box("honey", ((.453+.101*i-2.42)*2.12, -.207, .359), (.031, .016, .18 if i%2 else .11))
+            m.box(sign("honey"), ((.453+.101*i-2.42)*2.12, -.207, .359), (.031, .016, .18 if i%2 else .11))

@@ -81,14 +81,14 @@ struct Scene {
     Matrix clip;
     SDL_GPUTexture *color, *depth, *resolve;
     SDL_GPUSampleCount samples;
-    SDL_GPUTextureFormat depthFormat;
+    SDL_GPUTextureFormat depthFormat, colorFormat = rgba8;
 };
 
 enum class Primitive { Hud, Sign, Guide };
 
 struct PipelineKey {
     SDL_GPUSampleCount samples;
-    SDL_GPUTextureFormat depthFormat;
+    SDL_GPUTextureFormat depthFormat, colorFormat;
     Primitive primitive;
     bool test;
     auto operator<=>(const PipelineKey&) const = default;
@@ -127,9 +127,9 @@ const Texture& texture(Atlas id) {
 }
 
 // Keep straight-alpha RGB and preserve the coverage of an opaque destination.
-SDL_GPUColorTargetDescription colorTarget() {
+SDL_GPUColorTargetDescription colorTarget(SDL_GPUTextureFormat format) {
     SDL_GPUColorTargetDescription target{};
-    target.format = rgba8;
+    target.format = format;
     auto& blend = target.blend_state;
     blend.enable_blend = true;
     blend.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
@@ -151,7 +151,7 @@ SDL_GPUGraphicsPipeline* pipeline(PipelineKey style) {
         {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Ink, uv)},
         {3, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(Ink, color)},
     };
-    const auto target = colorTarget();
+    const auto target = colorTarget(style.colorFormat);
     SDL_GPUGraphicsPipelineCreateInfo info{};
     info.vertex_shader = ink.vertex.get();
     info.fragment_shader = ink.fragment.get();
@@ -181,7 +181,7 @@ void append(std::span<const Ink> vertices, Atlas id, Primitive primitive, bool t
     if (!world && SDL_RectEmpty(&clip)) return;
     if (vertices.size() > UINT32_MAX / sizeof(Ink) - ink.vertices.size())
         throw std::length_error("GPU canvas vertex buffer exceeds 4 GiB");
-    auto* program = pipeline({scene.samples, scene.depthFormat, primitive, test && scene.depth});
+    auto* program = pipeline({scene.samples, scene.depthFormat, scene.colorFormat, primitive, test && scene.depth});
     const auto& atlas = texture(id);
     if (ink.batches.empty() || ink.batches.back().pipeline != program || ink.batches.back().atlas != atlas ||
         !SDL_RectsEqual(&ink.batches.back().clip, &clip)) {
@@ -229,6 +229,8 @@ void draw(SDL_GPURenderPass* pass) {
     const auto clip = world ? ink.scene.clip : MatrixOrtho(0, logicalWidth(), logicalHeight(), 0, -1, 1);
     const auto matrix = MatrixToFloatV(clip);
     SDL_PushGPUVertexUniformData(commands(), 0, &matrix, sizeof(matrix));
+    const Vector4 linearTarget{ink.scene.colorFormat == rgba8 ? 0.0f : 1.0f, 0, 0, 0};
+    SDL_PushGPUFragmentUniformData(commands(), 0, &linearTarget, sizeof(linearTarget));
     const SDL_GPUBufferBinding buffer{ink.buffer.get(), 0};
     SDL_BindGPUVertexBuffers(pass, 0, &buffer, 1);
     SDL_GPUGraphicsPipeline* active{};
@@ -303,15 +305,16 @@ Vector3 eye() {
 }
 
 void sceneInk(Vector3 camera, Matrix clip, SDL_GPUTexture* color, SDL_GPUTexture* depth,
-              SDL_GPUSampleCount samples, SDL_GPUTexture* resolve, SDL_GPUTextureFormat depthFormat) {
+              SDL_GPUSampleCount samples, SDL_GPUTexture* resolve, SDL_GPUTextureFormat depthFormat,
+              SDL_GPUTextureFormat colorFormat) {
     flushInk();
     if (!color) {
         ink.scene = {};
         return;
     }
     if (samples == SDL_GPU_SAMPLECOUNT_1) resolve = nullptr;
-    ink.scene = {
-        camera, clip, color, depth, resolve, samples, depth ? depthFormat : SDL_GPU_TEXTUREFORMAT_INVALID};
+    ink.scene = {camera, clip, color, depth, resolve, samples,
+                 depth ? depthFormat : SDL_GPU_TEXTUREFORMAT_INVALID, colorFormat};
     ink.resolvePending = resolve != nullptr;
 }
 
@@ -344,11 +347,11 @@ void flushInk() {
 }
 
 // Prepare the two scene overlays before the first road sign or construction guide comes into view.
-void prepareInk(SDL_GPUTextureFormat depthFormat) {
-    pipeline({SDL_GPU_SAMPLECOUNT_1, SDL_GPU_TEXTUREFORMAT_INVALID, Primitive::Hud, false});
+void prepareInk(SDL_GPUTextureFormat depthFormat, SDL_GPUTextureFormat colorFormat) {
+    pipeline({SDL_GPU_SAMPLECOUNT_1, SDL_GPU_TEXTUREFORMAT_INVALID, rgba8, Primitive::Hud, false});
     for (bool test : {false, true}) {
-        pipeline({SDL_GPU_SAMPLECOUNT_1, depthFormat, Primitive::Sign, test});
-        pipeline({SDL_GPU_SAMPLECOUNT_1, depthFormat, Primitive::Guide, test});
+        pipeline({SDL_GPU_SAMPLECOUNT_1, depthFormat, colorFormat, Primitive::Sign, test});
+        pipeline({SDL_GPU_SAMPLECOUNT_1, depthFormat, colorFormat, Primitive::Guide, test});
     }
 }
 

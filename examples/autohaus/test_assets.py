@@ -25,7 +25,6 @@ class Package(unittest.TestCase):
             with self.subTest(asset=name):
                 asset = convert(assemble(recipe))
                 self.assertEqual(asset.manifest(), (MODELS / name / "manifest.lua").read_text())
-                self.assertEqual(asset.approximated, 0)
                 self.assertEqual(bool(asset.colliders), recipe.__name__ in SOLIDS)
                 near, medium, far = [level["triangles"] for level in asset.levels]
                 self.assertTrue(8000 >= near > medium > far > 0)

@@ -5,12 +5,14 @@ from random import Random
 
 import numpy as np
 from PIL import Image, ImageDraw
+from examples.glow import lamp
 
 SHELL, WHITE, LIME, SAND = "#E8E2D6", "#FFFDF4", "#FAF2DF", "#DFD1B4"
 ASH, OAK, HONEY, WALNUT = "#D2A069", "#B87C4D", "#E6B77D", "#754832"
 PETROL, INK, SLATE, SEA = "#204D4E", "#172E35", "#36545A", "#448E89"
 FOAM, SUN, CORAL = "#CADFCF", "#FFC96C", "#E86F47"
-BLACK, METAL, LIGHT = "#1D2225", "#9EABA9", "#FFEDBD"
+BLACK, METAL = "#1D2225", "#9EABA9"
+LIGHT = lamp("#FFEDBD")
 
 
 @lru_cache

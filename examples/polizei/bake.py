@@ -6,6 +6,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw
 
+from examples.glow import emit, unwrap
 from objects.output import Batch, Output
 
 from finishes import PAINT
@@ -33,27 +34,28 @@ class Bake:
             self.inks[paint] = (x+8)/128, (y+8)/128
         return self.inks[paint]
 
-    def material(self, image):
-        index = self.images.setdefault(id(image), (len(self.images), image))[0]
-        return index
+    def material(self, image, strength):
+        """Number each combination of image and glow. The importer merges equal images."""
+        return self.images.setdefault((id(image), strength), (len(self.images), image, strength))[0]
 
     def textures(self):
-        for index, image in self.images.values():
+        for index, image, strength in self.images.values():
             data = BytesIO()
             image.save(data, format="PNG", optimize=True)
             view = self.out.view(data.getvalue())
             self.out.add("images", {"bufferView": view, "mimeType": "image/png"})
             self.out.add("textures", {"source": index})
-            self.out.add("materials", {"pbrMetallicRoughness": {
-                "baseColorTexture": {"index": index}, "metallicFactor": 0}})
+            finish = {"pbrMetallicRoughness": {"baseColorTexture": {"index": index}, "metallicFactor": 0}}
+            self.out.add("materials", emit(self.out, finish, strength) if strength else finish)
 
     def level(self, model):
         batches = {}
         for finish, (points, normals, uv, faces) in model.parts:
+            finish, strength = unwrap(finish)
             if isinstance(finish, str):
                 uv = np.broadcast_to(self.swatch(finish), uv.shape)
                 finish = self.palette
-            index = self.material(finish)
+            index = self.material(finish, strength)
             if index not in batches:
                 batches[index] = Batch(self.out, index, True)
             vertices = list(map(tuple, np.hstack((game_axes(points), game_axes(normals), uv))))

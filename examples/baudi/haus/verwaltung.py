@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
+from examples.glow import screen
 from grafik import text
 from wegweiser import GOLD, NAVY, PAPER, TEAL
 
@@ -32,7 +33,7 @@ def monitor(m):
     if m.lod == 2:
         return
     m.images["eingang"] = orders()
-    m.panel("eingang", (0, -.034, .345), .643, .362)
+    m.panel(screen("eingang"), (0, -.034, .345), .643, .362)
     m.box("slate", (0, .043, .362), (.421, .045, .231), .018)
     if not m.lod:
         m.box("gold", (0, -.034, .154), (.064, .009, .011))

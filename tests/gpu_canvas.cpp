@@ -148,7 +148,7 @@ void plane(float left, float right, float z, Color tint, bool test = true) {
     paint(std::array{a, b, c, a, c, d}, 0, true, test);
 }
 
-// Exercise the clip-space conversion, read-only depth, depth overrides and the empty resolve path.
+// Reversed depth puts the near plane at one. Test read-only depth, clipping and the empty resolve.
 void world(SDL_GPUSampleCount samples, SDL_GPUTextureFormat format) {
     const bool msaa = samples != SDL_GPU_SAMPLECOUNT_1;
     auto color = msaa ? target(rgba, samples) : nullptr;
@@ -160,13 +160,13 @@ void world(SDL_GPUSampleCount samples, SDL_GPUTextureFormat format) {
         sceneInk({568, 2, 3442}, MatrixIdentity(), output, depth.get(), samples, msaa ? screen : nullptr,
                  format);
         if (!empty) {
-            plane(-1, 0, -0.75f, green);
-            plane(-1, 0, -0.25f, red);
+            plane(-1, 0, 0.875f, green);
+            plane(-1, 0, 0.625f, red);
             plane(-1, 1, 0.25f, green);
-            plane(0, 0.5f, 0.75f, green, false);
-            plane(-1, 1, -1.25f, blue);
-            plane(1, 0.5f, -0.5f, red);
-            stroke({-1, 0, 0.8f}, {1, 0, 0.8f}, WHITE, true);
+            plane(0, 0.5f, 0.125f, green, false);
+            plane(-1, 1, 1.125f, blue);
+            plane(1, 0.5f, 0.75f, red);
+            stroke({-1, 0, 0.1f}, {1, 0, 0.1f}, WHITE, true);
             Painter guides;
             guides.depth(false);
             guides.line3d(567, 2.78125f, 3442.75f, 569, 2.78125f, 3442.75f, 0xffffff);

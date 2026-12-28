@@ -31,7 +31,7 @@ int groundLayer(vec3 color, float steep, float uneven) {
     return warm < 0.32 ? SAND : SOIL;
 }
 
-// Meadows mix fresh and dry tufts, fields keep the rows of the plough.
+// Meadows mix fresh and dry tufts, fields keep the rows of the plough. Blades of grass hide every damp gloss.
 void openGround(float dist, inout vec3 color, inout Finish finish) {
     vec4 broad = noiseOn(level, 0.0067), patches = noiseOn(level, 0.041);
     float green = smoothstep(0.01, 0.09, color.g - max(color.r, color.b));
@@ -48,6 +48,7 @@ void openGround(float dist, inout vec3 color, inout Finish finish) {
     color *= mix(vec3(1.0), mix(vec3(0.93, 0.93, 0.90), vec3(1.10, 1.02, 0.86), dry), green);
     color *= 1.0 + 0.26 * (broad.a - 0.5) + 0.20 * (patches.a - 0.5);
     apply(material(layer, level, vec2(0.0)), level, color, finish);
+    finish.gloss *= 1.0 - green;
 }
 
 // The mesh stores the distance to the road's edge and centre, the station along it and its kind.

@@ -93,3 +93,16 @@ for _, x in ipairs({2.52, 3.64}) do
     close(Rain.surface(world, shop.x + x, shop.z + 2.25), world:height(shop.x + x, shop.z + 2.25))
 end
 print("Clock modes, calendar, sun path, weather transitions, overrides and eleven sheltered interiors passed")
+
+-- The lighthouse turns with the shared clock, only at dusk and only for players who can see it.
+local Beacon = require("games.linden.scenery.beacon")
+local beams = {}
+local recorder = {beam = function(_, ...) beams[#beams + 1] = {...} end}
+Beacon.light(recorder, {x = -952, z = -6513}, Environment.preview(12, 0))
+Beacon.light(recorder, {x = 0, z = 0}, Environment.preview(22, 0))
+assert(#beams == 0)
+Beacon.light(recorder, {x = -952, z = -6513}, Environment.preview(22, 3))
+assert(#beams == 2)
+close(beams[1][4], -beams[2][4])
+close(beams[1][6], -beams[2][6])
+close(Beacon.angle(3), Beacon.angle(3 + Beacon.period))

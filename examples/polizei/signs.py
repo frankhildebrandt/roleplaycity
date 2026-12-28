@@ -1,5 +1,6 @@
 """Wall pieces start at their lower rear edge and project toward the viewer."""
 
+from examples.glow import sign as lit
 from printshop import dial, directory, mat, plaque, station
 
 
@@ -14,15 +15,15 @@ def sign(m, width, height, face):
 
 
 def schild_stadt(m):
-    sign(m, 4.7, .97, station("STADTWACHE", "AM LOTSENTOR"))
+    sign(m, 4.7, .97, lit(station("STADTWACHE", "AM LOTSENTOR")))
 
 
 def schild_land(m):
-    sign(m, 3.75, .78, station("LANDWACHE", "DEICHWINKEL"))
+    sign(m, 3.75, .78, lit(station("LANDWACHE", "DEICHWINKEL")))
 
 
 def schild_posten(m):
-    sign(m, 3.38, .71, station("HAFENPOSTEN", "MÖWENPIER"))
+    sign(m, 3.38, .71, lit(station("HAFENPOSTEN", "MÖWENPIER")))
 
 
 def gespraech(m):

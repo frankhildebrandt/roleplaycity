@@ -20,14 +20,21 @@ struct Scene {
     explicit Scene(int size) : shadows(size) {
         materials.bake(512);
         sky.publish(frame);
-        recorder.warm(targets.format(), shadows.depthFormat(), sky.depthFormat());
-        prepareInk(targets.format().depth);
+        recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
+        warmScene();
+    }
+    // Compile the pipelines for the current kind of scene before the player can see it.
+    void warmScene() {
+        const auto format = targets.sceneFormat();
+        recorder.warmScene(format);
+        prepareInk(format.depth, format.color);
     }
     Frame frame{};
     Shadows shadows;
     Skylight sky;
     Materials materials;
     Lamps lamps;
+    Beams beams;
     Recorder recorder;
     PostProcess post;
     Targets targets;
@@ -87,6 +94,18 @@ class Renderer {
     void endReflection() { finish(); }
 
     bool effects(const std::string& fragment) { return scene().post.setup(fragment); }
+    // Both ways to draw stay ready: straight to display values or as light for the film.
+    void film(const FilmSettings& wanted) {
+        const auto settings = wanted.resolved();
+        auto& frame = scene().frame;
+        frame.emission = settings.emission;
+        frame.polish = settings.polish;
+        frame.haloFade = settings.bloom ? 0.45f : 0.0f;
+        scene().post.configure(settings);
+        scene().targets.collectLight(settings.hdr);
+        scene().warmScene();
+    }
+    void grade(const Look& look) { scene().post.grade(look); }
     void sight(float meters) { scene().frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return scene().post.begin(motion, blur, focus, rays, dt);
@@ -94,7 +113,7 @@ class Renderer {
     void endEffects() {
         scene().post.depth(scene().targets.depth());
         if (scene().post.target()) submitPasses();
-        scene().post.finish();
+        scene().post.finish(scene().frame, scene().beams);
     }
 
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,
@@ -115,7 +134,14 @@ class Renderer {
     }
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
-    void illuminate(float x, float y, float z) { scene().lamps.publish({x, y, z}); }
+    void illuminate(float x, float y, float z) {
+        scene().lamps.publish({x, y, z});
+        if (scene().post.wantsBeams()) scene().lamps.castBeams(scene().beams);
+    }
+    // A cone of light in the air. The haze is the least moisture that makes it visible.
+    void beam(const Beam& light) {
+        if (scene().post.wantsBeams()) scene().beams.add(light);
+    }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void lampShadows(bool enabled) { scene().lamps.shadows().enable(enabled); }
@@ -278,6 +304,8 @@ class Renderer {
 
     void shoot(int pass, Matrix projection, Vector3 eyeOffset = {}) {
         const auto rotation = MatrixLookAt({}, view.target - view.position, view.up);
+        const auto format = scene().targets.format(scene().post.collectsLight());
+        scene().frame.linearTarget = format.color == lightFormat;
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
         scene().frame.eye = view.position;
         scene().frame.reflectionPlane = scene().targets.reflectionPlane();
@@ -286,9 +314,9 @@ class Renderer {
         start(pass, clip, view.position);
         scene().shadows.publish(scene().frame);
         scene().sky.publish(scene().frame);
-        auto* renderPass = scene().targets.begin(view.position, clip, scene().post.target(), pass != 0);
+        auto* renderPass = scene().targets.begin(view.position, clip, scene().post.target(), pass != 0, format.color);
         if (pass == 2 || pass == 3) clipStudio(renderPass);
-        scene().recorder.begin(renderPass, scene().targets.format(), Program::world, scene().frame);
+        scene().recorder.begin(renderPass, format, Program::world, scene().frame);
     }
 
     void start(int pass, const Matrix& clip, Vector3 origin) {

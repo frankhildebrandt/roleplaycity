@@ -3,7 +3,7 @@ vec4 rainColor() {
     float fade = smoothstep(0.8, 2.4, dist) * (1.0 - smoothstep(7.0, 14.0, dist));
     float density = smoothstep(secondary.y * 0.74, secondary.y * 0.74 + 0.26, weather.y);
     float alpha = (1.0 - uv.y * 0.84) * fade * density * (0.18 + secondary.x * 0.24);
-    return vec4(display(1.5 * domeLight + 0.02), alpha);
+    return developed(display(1.5 * domeLight + 0.02), alpha, airLight);
 }
 
 // Rings spread from drops that hit standing water. Every cell repeats its drop at another place.

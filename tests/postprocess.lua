@@ -124,6 +124,51 @@ frame(0, 0.55, 0.45, 2, 2)
 local all = frame(0.03, 0.55, 0.45, 2, 2)
 assert(change(direct, all, 0, 0.05, 0, 0.05) < 0.1, "Postprocess changed the HUD or sky orientation")
 assert(frame(0, 0, 0, 2, 0) == base, "Turning effects off did not restore the base image")
+-- Collecting light develops the same picture, with and without the lens. The canvas keeps display values.
+renderer:film({hdr = true})
+local developed = frame(0, 0, 0, 2, 0)
+if window.backend then
+    assert(change(base, developed, 0, 0.99, 0, 0.99) < 0.6, "The film changed the tones of the scene")
+    assert(change(still, frame(0, 0, 0, 2, 2), 0.34, 0.46, 0.7, 0.86) > 0.1, "The film lost its contact shadow")
+    assert(far(frame(0, 0, 1, 2, 0)) > 1, "The film lost its focus blur")
+end
+-- A cone from above lights the air of the left half. Dry air and a surface in front of it show nothing.
+renderer:film({hdr = true, shafts = true})
+local function cone(haze, z)
+    renderer:beam(-0.4, 3, z, 0, -1, 0, 4, 0.95, 0xffffff, 4, haze)
+    return frame(0, 0, 0, 2, 0)
+end
+if window.backend then
+    assert(change(developed, cone(1, -1.5), 0.3, 0.45, 0.3, 0.5) > 2, "The light cone is missing")
+    assert(change(developed, cone(1, -1.5), 0.7, 0.9, 0.3, 0.5) < 0.01, "The light cone leaves its place")
+end
+assert(cone(0, -1.5) == developed, "Dry air must not show a light cone")
+assert(frame(0, 0, 0, 2, 0) == developed, "A light cone must not outlive its frame")
+renderer:film({hdr = true})
+local neutral = {shadows = {0, 0, 0}, lights = {0, 0, 0}, saturation = 0, contrast = 0, exposure = 0}
+local mood = {shadows = {0.04, 0, 0}, lights = {0.05, 0, 0}, saturation = 0.1, contrast = 0.1, exposure = 0.1}
+renderer:grade(mood)
+assert(frame(0, 0, 0, 2, 0) == developed, "A mood must not show while the grading is off")
+renderer:film({hdr = true, grading = true})
+if window.backend then assert(change(developed, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) > 2, "The mood is missing") end
+renderer:grade(neutral)
+assert(change(developed, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) < 0.01, "A neutral mood changed the picture")
+-- The mood also decides how bright light spreads, even while the colours stay as they are.
+renderer:film({hdr = true, bloom = true})
+neutral.glow, neutral.threshold = 0, 0.2
+renderer:grade(neutral)
+local calm = frame(0, 0, 0, 2, 0)
+neutral.glow = 0.5
+renderer:grade(neutral)
+if window.backend then assert(change(calm, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) > 2, "The glow ignores its strength") end
+neutral.threshold = 50
+renderer:grade(neutral)
+assert(change(calm, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) < 0.1, "Light below the threshold spread")
+renderer:film({hdr = true})
+assert(change(direct, frame(0), 0, 0.99, 0, 0.99) < 0.01, "A scene without the lens must reach the canvas as display values")
+renderer:film({})
+assert(frame(0, 0, 0, 2, 0) == base, "The efficient renderer did not return to its own picture")
+renderer:film({hdr = true})
 local before = width
 window.resize(746, 510)
 window.begin()

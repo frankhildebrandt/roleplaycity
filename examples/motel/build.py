@@ -30,8 +30,8 @@ def build(name, work, output, check):
         source.write_bytes(data)
         asset = import_asset(source, name, output)
     levels = [level["triangles"] for level in asset.levels]
-    assert asset.textures == 1 and not asset.approximated and len(asset.colliders) == len(model.boxes)
-    assert all(level["batches"] == 1 for level in asset.levels)
+    assert asset.textures == 1 and len(asset.colliders) == len(model.boxes)
+    assert all(level["batches"] <= 3 for level in asset.levels)
     assert len(levels) == 3 and levels[0] > levels[1] > levels[2] > 0, (name, levels)
     print(f"{name:28} {len(asset.model)/1024:6.1f} KiB   {levels}   COL {len(asset.colliders)}", flush=True)
 

@@ -6,6 +6,7 @@ import greenware as gw
 from PIL import Image, ImageDraw
 
 from examples.cladding import open_box
+from examples.glow import sign
 from finishes import BRASS, BRONZE, FUND, HAVN, INK, MILK, SEIDE, WIND
 from lettering import atelier, outdoor, tailoring, text, thrift
 
@@ -24,7 +25,7 @@ def enamel(m):
     window = (width - 0.178, 1.058)
     m.put(FUND.trim, open_box((width, 0.114, 1.21), at=(x, -0.057, 0.605), window=(width - 0.118, 1.087)))
     m.put(MILK, open_box((width - 0.118, 0.023, 1.087), "+y", at=(x, -0.1255, 0.605), window=window))
-    m.panel(thrift, (x, -0.137, 0.605), *window)
+    m.panel(sign(thrift), (x, -0.137, 0.605), *window)
     if m.near:
         m.disc(FUND.accent, (-2.805, -0.139, 0.602), 0.355, 0.014, "+y", 32)
         for i in (-1, 1):
@@ -42,7 +43,7 @@ def fascia(m, design):
                  HAVN: (5.856, 1.769, atelier)}[design]
     window = (w - 0.31, h - 0.214)
     m.put(design.dark, open_box((w, 0.128, h), at=(0, -0.064, h / 2), window=window))
-    m.panel(art, (0, -0.128, h / 2), *window)
+    m.panel(sign(art), (0, -0.128, h / 2), *window)
     if not m.near:
         return
     for side in (-1, 1):

@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from examples.glow import lamp
 from finishes import ASH, BRASS, FOAM, GOLD, INK, MILK, SLATE, WHITE
 
 
@@ -12,7 +13,7 @@ def pendant(m):
     m.disc(INK, (0, 0, -.37), .066, .112, sides=12)
     m.lathe(ASH, (0, 0, -.541), [(.083, .158), (.256, .112), (.34, .051), (.336, .025),
                                (.247, .069), (.092, .114)], 26)
-    m.oval(MILK, (0, 0, -.527), (.231, .231, .147), sides=18)
+    m.oval(lamp(MILK), (0, 0, -.527), (.231, .231, .147), sides=18)
     if m.near:
         m.disc(INK, (0, 0, -.554), .288, .028, sides=26)
         m.disc(GOLD, (0, 0, -.584), .265, .032, sides=26)

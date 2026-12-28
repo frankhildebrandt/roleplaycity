@@ -29,7 +29,7 @@ def triangles(source, primitive, transform, textured):
     require(len(normals) == len(points), "NORMAL count does not match POSITION")
     uv = [()] * len(points)
     if textured:
-        require("TEXCOORD_0" in attrs, "Base colour texture requires TEXCOORD_0")
+        require("TEXCOORD_0" in attrs, "Textures require TEXCOORD_0")
         uv = source.read(attrs["TEXCOORD_0"], "TEXCOORD_0")
         require(len(uv) == len(points), "TEXCOORD_0 count does not match POSITION")
     basis, mirrored = transform.normals()

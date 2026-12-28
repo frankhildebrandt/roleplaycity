@@ -8,6 +8,7 @@ in vec2 secondary;
 #include "lamp_block.glsl"
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
+uniform vec3 glow;      // light that an object emits at dusk
 uniform int surface;
 out vec4 finalColor;
 vec3 position;
@@ -27,7 +28,9 @@ vec3 position;
 #include "water.glsl"
 #include "weather.glsl"
 #include "surroundings.glsl"
+#include "sheen.glsl"
 #include "lamps.glsl"
+#include "objects.glsl"
 
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
@@ -59,7 +62,8 @@ float contactShade(float dist) {
     return 1.0 - strength * (1.0 - smoothstep(7.5, 11.0, dist));
 }
 
-vec3 lampLight(vec3 base, vec3 n, vec3 v, float gloss, float shine) {
+vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
+    bool shiny = film > 0.0 || sheen != vec3(0.0);
     uvec4 nearby = lampsNearby();
     vec3 sum = vec3(0.0);
     for (int i = 0; i < 16; i += 2) {
@@ -69,13 +73,10 @@ vec3 lampLight(vec3 base, vec3 n, vec3 v, float gloss, float shine) {
         LampRay first, second;
         lampPair(a, b, n, first, second);
         vec2 diffuse = 0.16 + 0.84 * max(vec2(dot(n, first.direction), dot(n, second.direction)), 0.0);
-        vec2 glint = vec2(0.0);
-        if (shine > 0.0) {
-            glint = shine * vec2(highlight(n, v, first.direction, gloss),
-                                 highlight(n, v, second.direction, gloss)) * 0.09;
-        }
-        sum += first.energy * (base * diffuse.x + glint.x);
-        sum += second.energy * (base * diffuse.y + glint.y);
+        sum += base * (first.energy * diffuse.x + second.energy * diffuse.y);
+        if (!shiny) continue;
+        sum += first.energy * glint(n, v, first.direction, sheen, film, gloss) * 0.09;
+        sum += second.energy * glint(n, v, second.direction, sheen, film, gloss) * 0.09;
     }
     return sum;
 }
@@ -92,7 +93,7 @@ void main() {
     position = offset + origin;
     setDaylight();
     if (tagged(0x08)) {
-        finalColor = vec4(display(skyColor(normalize(offset))), 1.0);
+        finalColor = vec4(exposed(skyColor(normalize(offset))), 1.0);
         return;
     }
     if (surface == 13) {
@@ -108,11 +109,12 @@ void main() {
     if (surface == 12 && !gl_FrontFacing) n = -n;
     bool bent = dot(fwidth(normal), vec3(1.0)) > 0.00002;
     float close = 1.0 - smoothstep(14.0, 48.0, dist);
-    vec3 base = surface == 12 ? texture(texture0, uv).rgb * colDiffuse.rgb : tint.rgb;
-    float paving = 0.0;
+    vec3 texel = surface == 12 ? texture(texture0, uv).rgb : vec3(0.0);
+    vec3 base = surface == 12 ? texel * colDiffuse.rgb : tint.rgb;
+    float paving = 0.0, metal = 0.0;
     int layer = tag() - 0x20;
     bool leaf = layer == LEAVES || layer == NEEDLES;
-    Finish finish = Finish(n, 0.35, 1.0);
+    Finish finish = Finish(n, 0.0, 1.0);
     if (tagged(0x10)) landscape(dist, base, finish, paving);
     else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
 #ifdef RPC_CUTOUT
@@ -120,6 +122,7 @@ void main() {
 #endif
     else if (layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
     else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
+    else if (surface == 12 && polish > 0.0) crafted(finish, metal);
     n = finish.normal;
     base = linear(max(base, 0.0));
 
@@ -127,25 +130,29 @@ void main() {
     float open = around.x, hollow = finish.open;
     float visible = sunlight(normalize(normal));
     float gloss = finish.gloss, film = 0.0;
+    vec3 sheen = drySheen(base, gloss, metal);
     bool ground = tagged(0x10) || tagged(0x14);
     if (ground && weather.w > 0.005 && n.y > 0.72) {
         float soak = weather.w * mix(0.45, 1.0, paving) * (1.0 - around.y);
         base = wetGround(base, n, film, soak, dist);
         film *= paving;
-        gloss = mix(0.45, 0.86, film);
+        gloss = mix(mix(0.45, gloss, polish), 0.86, film);
+        sheen *= 1.0 - film;
     }
+    vec3 polished = vec3(0.0), diffuse = base * (1.0 - metal);
+    if (surface == 12 && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);
     if (leaf) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0) + 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
-    vec3 rgb = base * (ambientLight(n, open) * hollow + sunLight * visible * incidence);
+    vec3 rgb = polished + diffuse * (ambientLight(n, open) * hollow + sunLight * visible * incidence);
     if (film > 0.0) {
         vec3 ray = reflect(-v, n);
         vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
         rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
-        rgb += sunLight * visible * film * highlight(n, v, sun, gloss) * 0.04;
     }
+    if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
     bool furnished = tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
-    if (amount < 1.0) rgb += lampLight(base, n, v, gloss, film);
+    if (amount < 1.0) rgb += lampLight(base, n, v, sheen, film, gloss);
     if (tagged(0x15) || tagged(0x16) || furnished) {
         bool lit = tagged(0x16) || tagged(0x1a);
         float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y);
@@ -157,6 +164,7 @@ void main() {
     if (tagged(0x18)) rgb = mix(rgb * vec3(0.36, 0.47, 0.72), linear(tint.rgb) * 5.0, skySun.w);
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
     if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
+    if (surface == 12) rgb += linear(texel) * glow * (emission * skySun.w);
     if (dist < 11.0 && n.y > 0.65) rgb *= contactShade(dist);
-    finalColor = vec4(display(mix(rgb, airColor(-v), hazeAt(dist))), 1.0);
+    finalColor = vec4(exposed(mix(rgb, airColor(-v), hazeAt(dist))), 1.0);
 }

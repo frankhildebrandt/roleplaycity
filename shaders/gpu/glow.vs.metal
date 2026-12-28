@@ -22,6 +22,10 @@ struct Frame
     int contactCount;
     int pass;
     float4 skylight;
+    float linearTarget;
+    float emission;
+    float polish;
+    float haloFade;
     float4 contact[64];
 };
 

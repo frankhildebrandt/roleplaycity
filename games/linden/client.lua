@@ -98,6 +98,7 @@ return {
     end,
     settings = require("games.linden.settings"),
     view = require("games.linden.view"),
+    look = require("games.linden.environment.look").at,
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),
     controls = require("games.linden.controls"),

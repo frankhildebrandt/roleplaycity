@@ -5,6 +5,7 @@ from math import cos, sin, tau
 import greenware as gw
 
 from examples.cladding import open_box
+from examples.glow import lamp
 from finishes import ASH, BRASS, CORAL, GLASS, INK, MILK, NAVY, OAK, SLATE, TEAL, TIN, WHITE
 from roofs import gable, wing
 
@@ -128,7 +129,7 @@ def villa(m, h):
     m.box(OAK, (0, -.29, 3.039), (h.width-.39, .468, .051))
     m.box(INK, (h.entry, -.769, 2.762), (3.45, 1.535, .192))
     m.box(ASH, (h.entry, -.74, 2.634), (3.332, 1.467, .064))
-    m.box(MILK, (h.entry, -1.411, 2.583), (3.108, .052, .038))
+    m.box(lamp(MILK), (h.entry, -1.411, 2.583), (3.108, .052, .038))
     for i in range(3 if h.entry > 0 else 4):
         x = (r-.489-i*.195)*side
         m.box(ASH, (x, -.249, 1.518), (.092, .498, 3.036))

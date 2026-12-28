@@ -35,14 +35,16 @@ Targets::Targets() {
 }
 
 void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor) {
-    if (pair.w == w && pair.h == h) return;
+    const auto format = withColor ? formats.color : SDL_GPU_TEXTUREFORMAT_INVALID;
+    if (pair.w == w && pair.h == h && pair.format == format) return;
     Pair resized{};
     resized.depth = attachment(w, h, formats.depth, depthUsage);
     if (withColor)
         resized.color =
-            attachment(w, h, formats.color, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET);
+            attachment(w, h, format, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET);
     resized.w = w;
     resized.h = h;
+    resized.format = format;
     pair = std::move(resized);
 }
 
@@ -57,11 +59,19 @@ bool Targets::reflect(float elevation) {
 
 Vector2 Targets::reflectionPlane() {
     valid = std::exchange(ready, false);
-    return {height, drawing ? -1.0f : valid ? 1.0f : 0.0f};
+    const float content = mirror.format == lightFormat ? 2.0f : 1.0f;
+    return {height, drawing ? -1.0f : valid ? content : 0.0f};
+}
+
+Target Targets::format(bool collectsLight) const {
+    auto result = formats;
+    if (!drawing) result.color = collectsLight ? lightFormat : displayFormat;
+    return result;
 }
 
 // The studio composites a person onto an already drawn 2D background.
-SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* target, bool preserve) {
+SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* target, bool preserve,
+                                  SDL_GPUTextureFormat colorFormat) {
     if (!commands() || pass) throw std::logic_error("Scene needs window.begin and no active scene");
     if (!drawing) resize(screen, width(), gpu::height(), false);
     auto& pair = drawing ? mirror : screen;
@@ -76,7 +86,7 @@ SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* targ
     z.store_op = drawing ? SDL_GPU_STOREOP_DONT_CARE : SDL_GPU_STOREOP_STORE;
     z.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
     z.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
-    sceneInk(eye, clip, color.texture, z.texture, formats.samples, nullptr, formats.depth);
+    sceneInk(eye, clip, color.texture, z.texture, formats.samples, nullptr, formats.depth, colorFormat);
     pass.reset(SDL_BeginGPURenderPass(commands(), &color, 1, &z));
     if (!pass) displayError("begin scene");
     return pass.get();

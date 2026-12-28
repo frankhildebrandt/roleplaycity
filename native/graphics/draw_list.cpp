@@ -21,7 +21,10 @@ void drawPart(const rpc::StaticModel::Part& part, const rpc::SceneryProgram& pro
     if (program.textured) {
         const auto tint = ColorNormalize(part.tint);
         glUniform4f(program.tint, tint.x, tint.y, tint.z, tint.w);
-        glBindTexture(GL_TEXTURE_2D, part.texture.id ? part.texture.id : rlGetTextureIdDefault());
+        glUniform3f(program.glow, part.glow.x, part.glow.y, part.glow.z);
+        glUniform4f(program.body, part.body.x, part.body.y, part.body.z, part.body.w);
+        for (int i = rpc::StaticModel::mapCount; i-- > 0;)
+            rpc::bindTexture(i, GL_TEXTURE_2D, part.maps[i].id ? part.maps[i].id : rlGetTextureIdDefault());
     }
     if (part.doubleSided) rlDisableBackfaceCulling();
     glBindVertexArray(part.mesh.vaoId);
@@ -111,7 +114,8 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     }
 #else
     glUseProgram(program.shader().id);
-    bindTexture(0, GL_TEXTURE_2D, rlGetTextureIdDefault());
+    // Procedural geometry shares the object shader before any imported map has been drawn.
+    for (int i = StaticModel::mapCount; i-- > 0;) bindTexture(i, GL_TEXTURE_2D, rlGetTextureIdDefault());
     int surface = -1;
     for (const auto& item : items) {
         if (!filtered && !view.contains(item.bounds)) continue;

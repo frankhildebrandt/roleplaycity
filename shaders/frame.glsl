@@ -11,10 +11,14 @@ layout(std140) uniform Frame {
     float shadowDetail;
     vec4 skySun;            // direction to the sun, lamps
     vec4 weather;           // clouds, rain, fog, wetness
-    vec2 reflectionPlane;   // height, -1 while drawing the mirror image, 1 when it can be used
+    vec2 reflectionPlane;   // height, -1 while drawing the mirror image, 1 when it holds display values, 2 for light
     int contactCount;
     int pass;               // 0 world, 1 shadow, 2 studio, 3 studio with shadow
     vec4 skylight;          // corner of the sampled block of air, one when it is ready
+    float linearTarget;     // one when the pass collects light instead of display values
+    float emission;         // strength of parts that glow on their own
+    float polish;           // strength of highlights on dry surfaces
+    float haloFade;         // share of the halo around a lamp that the bloom replaces
     vec4 contact[64];
 };
 

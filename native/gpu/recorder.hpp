@@ -11,7 +11,8 @@ namespace rpc::gpu {
 class Recorder {
   public:
     Samplers samplers;
-    void warm(const Target& color, SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover);
+    void warmScene(const Target& color);
+    void warmDepth(SDL_GPUTextureFormat sun, SDL_GPUTextureFormat cover);
 
     void begin(SDL_GPURenderPass* pass, Target format, Program mode, const Frame& frame);
     void background(Color sky, Color horizon);
@@ -25,7 +26,7 @@ class Recorder {
 
   private:
     void bind(Program shader, bool twoSided = false, bool translucent = false);
-    void paint(Color tint, SDL_GPUTexture* map);
+    void paint(const StaticModel::Part& part);
 
     struct alignas(16) World {
         float16 model;
@@ -34,7 +35,7 @@ class Recorder {
     } world{};
     Vector4 blend{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, placements) == 80);
-    static_assert(sizeof(World) == 2128 && sizeof(Frame) == 1440);
+    static_assert(sizeof(World) == 2128 && sizeof(Frame) == 1456);
     Pipelines pipelines;
     SDL_GPURenderPass* pass{};
     SDL_GPUGraphicsPipeline* active{};

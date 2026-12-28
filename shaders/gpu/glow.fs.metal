@@ -10,11 +10,11 @@ struct Frame
     float4x4 viewProjection;
     float4x4 shadowMatrix[3];
     float4 cascade[3];
-    float3 origin;
+    packed_float3 origin;
     float time;
-    float3 eye;
+    packed_float3 eye;
     float fogDistance;
-    float3 sun;
+    packed_float3 sun;
     float shadowDetail;
     float4 skySun;
     float4 weather;
@@ -22,6 +22,10 @@ struct Frame
     int contactCount;
     int pass;
     float4 skylight;
+    float linearTarget;
+    float emission;
+    float polish;
+    float haloFade;
     float4 contact[64];
 };
 
@@ -45,13 +49,36 @@ float3 display(thread const float3& light)
     return sqrt(mix(x * ((1.0 - exp(-peak)) / peak), float3(1.0) - exp(-x), float3(0.4000000059604644775390625)));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]])
+static inline __attribute__((always_inline))
+float3 undisplay(thread const float3& color)
+{
+    float3 y = fast::min(color * color, float3(0.995999991893768310546875));
+    float top = fast::max(fast::max(y.x, y.y), fast::max(y.z, 9.9999997473787516355514526367188e-05));
+    float peak = -log(1.0 - top);
+    float slope = (0.60000002384185791015625 * top) / peak;
+    float3 x = y * (peak / top);
+    for (int i = 0; i < 2; i++)
+    {
+        float3 fade = exp(-x) * 0.4000000059604644775390625;
+        x += ((((y - float3(0.4000000059604644775390625)) + fade) - (x * slope)) / (float3(slope) + fade));
+    }
+    return fast::max(x, float3(0.0)) / float3(1.08000004291534423828125);
+}
+
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _189 [[buffer(0)]])
 {
     rpc_main_out out = {};
     float r = dot(in.corner, in.corner);
     float ring = fast::max(0.0, 1.0 - r);
     float light = (0.89999997615814208984375 * exp((-mix(70.0, 320.0, in.spread)) * r)) + (((mix(0.026000000536441802978515625, 0.02199999988079071044921875, in.spread) * ring) * ring) / (0.0500000007450580596923828125 + (2.0 * r)));
-    float3 param = in.glow * light;
-    out.finalColor = float4(display(param), 1.0);
+    float3 param = (in.glow * light) * (1.0 - _189.haloFade);
+    float3 shown = display(param);
+    if (_189.linearTarget > 0.0)
+    {
+        float3 param_1 = shown + ((float3(1.0) - shown) * 0.119999997317790985107421875);
+        float3 param_2 = float3(0.119999997317790985107421875);
+        shown = undisplay(param_1) - undisplay(param_2);
+    }
+    out.finalColor = float4(shown, 1.0);
     return out;
 }

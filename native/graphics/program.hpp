@@ -10,9 +10,11 @@
 #include <utility>
 
 namespace rpc {
-// Units zero to eleven belong to raylib's material maps, of which only the first is in use.
-// OpenGL 3.3 guarantees sixteen of them.
+// Raylib samples albedo at zero. Imported objects use the next two units and clothes use slot six.
+// The nine shared scene maps occupy the remaining units guaranteed by OpenGL 3.3.
 enum TextureUnit {
+    objectNormalUnit = 1,
+    objectFinishUnit,
     fabricUnit = 6,
     materialUnit,
     reliefUnit,
@@ -47,6 +49,8 @@ class Program {
                                          {"fabricSheet", fabricUnit},
                                          {"materialMap", materialUnit},
                                          {"reliefMap", reliefUnit},
+                                         {"normalMap", objectNormalUnit},
+                                         {"finishMap", objectFinishUnit},
                                          {"skyVolume", skylightUnit},
                                          {"lampCells", lampCellUnit},
                                          {"lampShadow", lampShadowUnit}})

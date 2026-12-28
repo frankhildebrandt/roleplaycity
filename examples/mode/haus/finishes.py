@@ -6,8 +6,10 @@ from random import Random
 
 import numpy as np
 from PIL import Image, ImageDraw
+from examples.glow import lamp
 
-MILK, LIGHT, BRASS, BRONZE = "#fff2d6", "#fffbe1", "#e9c78b", "#a07249"
+MILK, BRASS, BRONZE = "#fff2d6", "#e9c78b", "#a07249"
+LIGHT = lamp("#fffbe1")
 IRON, INK, SLATE, GLASS = "#303e47", "#20343f", "#445665", "#7d9fa8"
 OAK, PINE, RUST, WALNUT = "#d69553", "#efb974", "#975936", "#563b33"
 

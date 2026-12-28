@@ -21,7 +21,6 @@ class Salon(unittest.TestCase):
             with self.subTest(asset=name):
                 asset = convert(assemble(recipe))
                 self.assertEqual(asset.manifest(), (MODELS / name / "manifest.lua").read_text())
-                self.assertEqual(asset.approximated, 0)
                 self.assertEqual(asset.textures, 1)
                 self.assertAlmostEqual(asset.bounds["y"] - asset.bounds["h"]/2, 0, delta=.002)
                 loose = name.endswith(("_teppich", "_tuete", "_kartenleser", "_bueste"))

@@ -24,6 +24,12 @@ function renderer:movingLight(x, y, z, range)
     self.z, self.range = z, range
 end
 
+-- Each lens casts its own cone, no longer than the way to the nearest wall allows.
+function renderer:beam(x, y, z, dx, dy, dz, range)
+    self.beams = (self.beams or 0) + 1
+    assert(math.abs(dx^2 + dz^2 - 1) < 0.001 and dy < 0 and range > 0)
+end
+
 function renderer:draw(g, x, y, z, yaw, pitch, roll)
     assert(g.ready and x and y and z and yaw and pitch and roll)
     slots[#slots+1] = {mesh = g, x = x, y = y, z = z, yaw = yaw, pitch = pitch, roll = roll}

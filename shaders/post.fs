@@ -1,6 +1,7 @@
 #version 330
 
 #include "projection.glsl"
+#include "tone.glsl"
 in vec2 fragTexCoord;
 out vec4 finalColor;
 uniform sampler2D texture0;
@@ -11,6 +12,7 @@ uniform vec3 lens; // shutter fraction, defocus strength, focal distance in metr
 uniform vec3 lightDirection;
 uniform int rayCount;
 uniform bool antialias;
+uniform bool lightBlur; // the film collected light, so blur it as light too
 
 float nearDistance() {
 #ifdef RPC_GPU

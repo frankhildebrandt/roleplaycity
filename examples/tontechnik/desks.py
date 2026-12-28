@@ -1,5 +1,6 @@
 """Two control rooms, a walnut broadcast desk and a compact blue editing station."""
 
+from examples.glow import screen
 from examples.restaurant.model import Model
 
 from .console import console
@@ -28,11 +29,11 @@ def speaker(m, x, y, cone):
     mount(m, box, (x, y, .946), yaw=-12 if x > 0 else 12)
 
 
-def screen(m, x, y, width, art):
+def display(m, x, y, width, art):
     height = (width-.03)*9/16+.03
     m.box(STEEL, (x, y+.024, 1.029), (.077, .043, .176), .006)
     m.framed(RUBBER, (x, y, .991+height/2), (width, .046, height),
-             art, (width-.03, height-.03), .007)
+             screen(art), (width-.03, height-.03), .007)
     if m.near:
         m.box(BLACK, (x, y, .954), (.276, .16, .016), .006)
         m.box(SLATE, (x, y+.031, 1.172), (.175, .046, .204), .01)
@@ -91,10 +92,10 @@ def desk(m, large):
             m.box(lip, (x, centre-.012, .89), (.042, length-.035, .011), .005, (8, 0, 0))
         speaker(m, side*(w/2-.208), y, GOLD if large else IVORY)
     if large:
-        screen(m, -.349, y, .681, arrangement)
-        screen(m, .349, y, .681, analyser)
+        display(m, -.349, y, .681, arrangement)
+        display(m, .349, y, .681, analyser)
     else:
-        screen(m, 0, y, .744, arrangement)
+        display(m, 0, y, .744, arrangement)
     if m.near:
         m.box(BRASS if large else SILVER, (0, -d/2, .72), (w-.071, .008, .014))
         m.box(lip, (0, y-.15, .925), (w-.163, .008, .012))

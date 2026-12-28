@@ -3,7 +3,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "island_ma
                 "venues", "environment", "station", "autohaus", "kneipe", "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
                 "protocol", "rigid", "controls", "identity", "editor", "motion", "steering", "animation_turns", "idle", "playback", "audio", "network", "contacts", "phone", "capacity",
-                "lookout", "activation", "corners", "nature", "materials", "facades", "visibility", "accessories", "cosmetics",
+                "look", "lookout", "activation", "corners", "nature", "materials", "facades", "visibility", "accessories", "cosmetics",
                 "doors", "profiles", "economy", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "hair", "hair_picker", "beards",
                 "hair_motion", "prop_catalog", "gestures",

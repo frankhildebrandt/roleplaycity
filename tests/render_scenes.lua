@@ -1,6 +1,7 @@
 local Templates = require("games.linden.editor.templates")
 local Weather = require("games.linden.environment.weather")
 local Schedule = require("games.linden.environment.config")
+local film = require("tests.film")
 local Scenes = {}
 
 -- Place, camera, clock and weather are fixed, so two builds can be compared image by image.
@@ -39,6 +40,17 @@ Scenes.list = {
     {name = "himmel-abend", x = -914, z = -4001, yaw = -1.3, pitch = -0.30, hour = 17.7, sky = "sun", first = true},
     {name = "himmel-wolken", x = -914, z = -4001, yaw = 2.2, pitch = -0.42, hour = 13, sky = "clouds", first = true},
     {name = "sterne", x = -914, z = -4001, yaw = 0.13, pitch = -0.15, hour = 23, sky = "sun"},
+    {name = "leuchtturm-nacht", x = -952, z = -6490, yaw = -0.06, pitch = -0.16, hour = 22, sky = "sun"},
+    {name = "leuchtturm-tag", x = -952, z = -6490, yaw = -0.06, pitch = -0.16, hour = 13, sky = "sun"},
+    {name = "leuchtturm-nebel", x = -952, z = -6513, yaw = -0.06, pitch = -0.10, hour = 22, sky = "fog"},
+    {name = "kai-nachtnebel", x = 2, z = 12, yaw = 4.83, pitch = 0.038, hour = 22, sky = "fog"},
+    {name = "auto-nachtnebel", x = -108, z = 60, yaw = 0, pitch = 0.05, hour = 22, sky = "fog",
+     car = {x = -106.2, z = 44, yaw = math.pi + 0.12}},
+    {name = "auto-nachtregen", x = -108, z = 60, yaw = 0, pitch = 0.05, hour = 22, sky = "rain",
+     car = {x = -109.6, z = 53, yaw = 0.06}},
+    {name = "salon-tag", x = -24, z = 33.4, yaw = math.pi, pitch = 0.08, hour = 12, sky = "sun", first = true},
+    {name = "salon-platz", x = -26.9, z = 36.6, yaw = 4.4, pitch = 0.2, hour = 12, sky = "sun", first = true},
+    {name = "pass-gegenlicht", x = -917, z = -4001, yaw = 0.8, pitch = 0.09, hour = 7.3, sky = "sun"},
 }
 
 -- Size the hidden window in physical pixels, independent of the display scale.
@@ -81,8 +93,17 @@ local function invite(client, game, scene)
     client.session.count = #players
 end
 
+-- An occupied car has its lights on. Other scenes leave it where it is parked.
+local function drive(client, spot)
+    local car = client.world.vehicles.list[1]
+    Scenes.parked = Scenes.parked or {x = car.x, z = car.z, yaw = car.yaw}
+    for key, value in pairs(spot or Scenes.parked) do car[key] = value end
+    car.y, car.driver = client.world:height(car.x, car.z), spot and 1 or nil
+end
+
 function Scenes.enter(client, game, scene)
     invite(client, game, scene)
+    drive(client, scene.car)
     local me, camera = client.session.players[1], client.camera
     me.x, me.z, me.yaw, me.speed = scene.x, scene.z, -scene.yaw, 0
     camera.lastX, camera.lastZ, camera.first = me.x, me.z, scene.first or false
@@ -99,6 +120,7 @@ end
 function Scenes.capture(client, game)
     Scenes.resize(1600, 1000)
     Scenes.start(client, game)
+    client.scene:configure(film())
     for _, scene in ipairs(Scenes.list) do
         if not arg[3] or scene.name:find(arg[3], 1, true) then
             Scenes.enter(client, game, scene)

@@ -24,6 +24,7 @@ function Scene:configure(graphics)
     self.graphics = graphics
     self.range, self.detail = graphics.range, graphics.detail
     self.renderer:sight(({2080, 3140, 4090})[self.range])
+    self.renderer:film(graphics.film or {})
     self.renderer:lampShadows(self.detail > 1)
     self.renderer:grain(({256, 512, 1024})[self.detail])
 end
@@ -155,8 +156,10 @@ function Scene:render(player, actors, camera, time, guides)
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
     end
+    if climate and style.look then renderer:grade(style.look(climate, player.x, player.z)) end
     self:lights(climate)
     if self.world.vehicles then self.world.vehicles:lights(renderer) end
+    if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
     renderer:illuminate(player.x, camera.eye.y, player.z)
     self.shadows:draw(self, player, actors, camera, sun, time)
 

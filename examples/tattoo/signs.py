@@ -4,6 +4,7 @@ from functools import lru_cache, partial
 
 from PIL import Image, ImageDraw, ImageFont
 
+from examples.glow import sign
 from finishes import BRASS, GOLD, HARBOUR, INK, PAPER, RED
 from flash import Print, anchor, compass, crescent, moth, poppy, sail, star
 
@@ -67,7 +68,7 @@ def collection(design):
 
 def fascia(m, design):
     h = .95 if design == HARBOUR else .716
-    m.framed(BRASS, (0, -.092, .034+h/2), (5.66, .184, h), partial(header, design), (5.46, h-.052), .014)
+    m.framed(BRASS, (0, -.092, .034+h/2), (5.66, .184, h), sign(partial(header, design)), (5.46, h-.052), .014)
     if m.near:
         m.box(design.trim, (0, -.112, h+.066), (5.8, .224, .064))
         m.box(design.trim, (0, -.114, .017), (5.77, .227, .034))
@@ -85,10 +86,10 @@ def blade(m, design):
     m.box(INK, (0, -.711, 1.14), (.081, 1.27, .071))
     m.box(design.trim, (0, -.038, .911), (.134, .076, .646))
     m.disc(BRASS, (0, -.803, .46), .46, .099, "+x", 48)
-    image = partial(crest, design)
-    for sign in (-1, 1):
-        m.panel(image, (sign*.052, -.803, .46), .875, .875, (0, 0, 90*sign), circle=True)
-        m.disc(INK, (0, -.803+.17*sign, .972), .021, .264, sides=10)
+    image = sign(partial(crest, design))
+    for side in (-1, 1):
+        m.panel(image, (side*.052, -.803, .46), .875, .875, (0, 0, 90*side), circle=True)
+        m.disc(INK, (0, -.803+.17*side, .972), .021, .264, sides=10)
     if m.near:
         m.rail(INK, [(0, -.024, .632), (0, -.493, 1.125)], .024)
         m.oval(GOLD, (0, -1.347, 1.14), (.064, .064, .064))

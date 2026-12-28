@@ -50,11 +50,11 @@ def logo():
     w, h = points.max(axis=0) - start
     image = Image.new("RGBA", (2048, round(2048*h/w)))
     draw = ImageDraw.Draw(image)
-    for paint, positions, triangles, *_ in model.parts:
+    for glow, positions, triangles, *_ in model.parts:
         xy = (positions[:, (0, 2)] - start) * (2047/w)
         xy[:, 1] = image.height - 1 - xy[:, 1]
         for face in triangles:
-            draw.polygon([tuple(p) for p in xy[face]], fill=PAINT[paint])
+            draw.polygon([tuple(p) for p in xy[face]], fill=PAINT[glow.paint])
     return image
 
 

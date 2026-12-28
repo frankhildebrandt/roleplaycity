@@ -29,7 +29,7 @@ local function checkModels()
             local levels = shape.levels
             assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                 and levels[2].triangles > levels[3].triangles and levels[3].triangles > 0, id)
-            for _, level in ipairs(levels) do assert(level.batches <= 3, id) end
+            for _, level in ipairs(levels) do assert(level.batches <= 4, id) end
             count = count+1
         end
     end

@@ -4,7 +4,7 @@ from math import cos, sin, tau
 
 import greenware as gw
 
-from finishes import ASH, BRASS, CHESTNUT, DARK, GLOW, INK, MILK, OAK, RUST, TEAL, ZINC
+from finishes import ASH, BRASS, CHESTNUT, DARK, INK, LENS, MILK, OAK, RUST, TEAL, ZINC
 
 ENAMEL = "#279B92"
 TYRE = "#273035"
@@ -47,7 +47,7 @@ def basket(m):
         m.box(RUST, (.621, .035, 1.065), (.117, .182, .034), 0, (12, -9, 0))
         m.oval("#678143", (.626, -.099, 1.017), (.113, .09, .084), sides=6)
         m.disc(INK, (.825, 0, .937), .059, .081, "+x", 12)
-        m.disc(GLOW, (.866, 0, .937), .047, .012, "+x", 12)
+        m.disc(LENS, (.866, 0, .937), .047, .012, "+x", 12)
 
 
 def bike(m):

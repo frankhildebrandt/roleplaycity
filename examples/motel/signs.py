@@ -5,9 +5,10 @@ from functools import partial
 import greenware as gw
 from greenware.geom import profile_circle
 
+from examples.glow import sign as neon
 import art
 from examples.cladding import open_box
-from palette import BRASS, BULB, CORAL, GOLD, INK, NAVY, PETROL, RUST, SHELL
+from palette import BRASS, CORAL, GOLD, INK, LIT, NAVY, PETROL, RUST, SHELL
 
 
 def badge(m, x, y, z, radius, side=-1):
@@ -53,13 +54,13 @@ def road_sign(m):
     m.solid("pfeil", (.23, 0, 2.675), (3.4, .24, .59))
     for side in (-1, 1):
         turn = (0, 0, 0 if side == -1 else 180)
-        m.print(art.neon, (0, .215*side, 3.88), 3.46, 1.025, turn)
-        m.print(art.wordmark, (0, .195*side, 4.93), 3.03, .585, turn)
-        m.print(art.vacancy, (-.147, .14*side, 2.675), 2.21, .414, turn)
+        m.print(neon(art.neon), (0, .215*side, 3.88), 3.46, 1.025, turn)
+        m.print(neon(art.wordmark), (0, .195*side, 4.93), 3.03, .585, turn)
+        m.print(neon(art.vacancy), (-.147, .14*side, 2.675), 2.21, .414, turn)
         badge(m, 0, .125*side, 5.94, .812, side)
         for x in (-1, 1):
             for i in range(5):
-                m.disk(BULB, (x*1.77, .207*side, 3.43+i*.225), .032, .036, "y", 8, 0)
+                m.disk(LIT, (x*1.77, .207*side, 3.43+i*.225), .032, .036, "y", 8, 0)
             for i in range(3):
                 w = .78 - i*.14
                 m.box(CORAL, (x*(.79+w/2), side*.035, 5.92-i*.185), (w, .066, .098), .016, 1)

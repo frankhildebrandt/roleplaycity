@@ -8,5 +8,5 @@ return {
     colliders = {
         {x = 0, y = 0.5199999809, z = 0, w = 2.812999964, h = 1.039999962, d = 0.851000011, yaw = 0},
     },
-    textures = 3,
+    textures = 6,
 }

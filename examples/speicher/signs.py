@@ -7,6 +7,7 @@ import greenware as gw
 from PIL import Image, ImageDraw, ImageFont
 
 from examples.cladding import open_box
+from examples.glow import sign
 from finishes import BRASS, GOLD, INK, IRON, IVORY, JADE, MIST, NUT, OAK, PAPER, RED, TIDE, WINE
 from plan import LOUNGE, PORTALS, Portal, SKIN
 
@@ -48,7 +49,7 @@ def logo():
 
 
 def fascia(m):
-    m.framed(BRASS, (0, -.096, .555), (5.82, .192, 1.11), logo, (5.63, 1.055), .012)
+    m.framed(BRASS, (0, -.096, .555), (5.82, .192, 1.11), sign(logo), (5.63, 1.055), .012)
     if m.near:
         for z in (.027, 1.083):
             m.box(IRON, (0, -.117, z), (5.95, .25, .066))

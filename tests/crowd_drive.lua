@@ -50,7 +50,7 @@ return function(client, game)
     Scenes.resize(2560, 1600)
     local options = Options.read()
     options.range, options.detail, options.rays = 3, 3, 3
-    client.scene:configure(Options.graphics(options))
+    client.scene:configure(require("tests.film")(options))
     local me, players = stage(client, game, count)
     assert(not window.visible() and window.syncGPU())
     local w, h = window.renderSize()

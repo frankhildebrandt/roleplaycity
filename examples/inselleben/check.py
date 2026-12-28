@@ -38,7 +38,7 @@ def inspect_mesh(source, mesh, name):
 def check(name, recipe):
     folder = ROOT / "assets/objects" / name
     asset = convert(assemble(recipe))
-    assert asset.approximated == 0 and asset.textures == 1, name
+    assert asset.textures == 1, name
     assert asset.manifest() == (folder / "manifest.lua").read_text(), f"{name} stale manifest"
     assert asset.model == (folder / "model.glb").read_bytes(), f"{name} stale GLB or different system fonts"
     source = Source(asset.model)

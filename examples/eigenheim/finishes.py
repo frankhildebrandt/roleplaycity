@@ -5,13 +5,15 @@ from random import Random
 
 import numpy as np
 from PIL import Image, ImageDraw
+from examples.glow import lamp
 
 CHALK, LINEN, SAND, CLAY = "#FFFAEC", "#F2E9D7", "#E0CEAF", "#A1553C"
 WOOD, OAK, HONEY, WALNUT = "#AD6C42", "#CB935C", "#E5BC7F", "#66412D"
 BRASS, GOLD, ONYX, ZINC = "#BB844B", "#F2C67E", "#20272C", "#58616B"
 GREEN, SAGE, MOSS, FOG = "#1D534B", "#A1C3AE", "#657F68", "#DFE7E1"
 INK, TIDE, BLUE, SKY = "#233A4B", "#22747B", "#5189A3", "#ADCDCF"
-BERRY, EMBER, MELON, LAMP = "#9A413B", "#DA6E46", "#F2AD6F", "#FFF1C7"
+BERRY, EMBER, MELON = "#9A413B", "#DA6E46", "#F2AD6F"
+LAMP = lamp("#FFF1C7")
 
 
 @cache

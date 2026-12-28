@@ -45,6 +45,10 @@ class Renderer {
         blend = person.uniform("blend");
         surface = person.uniform("surface");
         detail = person.uniform("detail");
+        const auto white = rlGetTextureIdDefault();
+        rpc::bindTexture(rpc::objectNormalUnit, GL_TEXTURE_2D, white);
+        rpc::bindTexture(rpc::objectFinishUnit, GL_TEXTURE_2D, white);
+        rpc::bindTexture(rpc::fabricUnit, GL_TEXTURE_2D, white);
         rpc::bindTexture(rpc::noiseUnit, GL_TEXTURE_2D, noise.id());
         reflection.publish(frame);
         sky.publish(frame);
@@ -102,6 +106,13 @@ class Renderer {
     }
 
     bool effects(const std::string& fragment) { return post.setup(fragment); }
+    // The reference draws display values only. It shows the surface effects without the film.
+    void film(const rpc::FilmSettings& settings) {
+        frame.emission = settings.emission;
+        frame.polish = settings.polish;
+    }
+    void grade(const rpc::Look&) {}
+    void beam(const rpc::Beam&) {}
     void sight(float meters) { frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return post.begin(motion, blur, focus, rays, dt);

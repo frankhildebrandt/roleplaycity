@@ -158,7 +158,7 @@ return function(client, game)
     Scenes.resize(unpack(size))
     local options = Options.read()
     options.range, options.detail, options.rays = level, level, level
-    client.scene:configure(Options.graphics(options))
+    client.scene:configure(require("tests.film")(options))
     assert(not window.visible() and window.syncGPU(), "Requires a hidden window and GPU synchronization")
     local width, height = window.renderSize()
     local backend = window.backend and window.backend() or "gl"

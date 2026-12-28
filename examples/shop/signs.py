@@ -3,6 +3,7 @@
 from PIL import Image, ImageDraw
 
 from examples.cladding import open_box
+from examples.glow import sign
 from lettering import ear, emblem, gull, text, waves
 from model import BEECH, BRASS, CREAM, FOAM, GOLD, INK, NAVY, OAK, RED, SEA, WHITE, WOOD
 
@@ -19,7 +20,7 @@ def fascia(m):
         text(d, x, 110, word, 154, INK, "serif", 570)
         text(d, x, 104, word, 154, WHITE, "serif", 570)
     text(d, 960, 102, "&", 147, GOLD, "italic")
-    m.paint("letters", image)
+    m.paint("letters", sign(image))
     panel = 6.13, .664
     m.add(NAVY, open_box((6.28, .096, .72), window=panel), (0, -.048, .36))
     m.print("letters", (0, -.096, .36), *panel, "body")
@@ -32,7 +33,7 @@ def fascia(m):
 
 
 def roundel(m):
-    m.paint("boot", emblem())
+    m.paint("boot", sign(emblem()))
     m.disc(BRASS, (0, -.054, .56), .56, .108, axis="y", sides=32)
     m.disc(NAVY, (0, -.099, .56), .544, .052, "detail", "y", 32)
     m.print("boot", (0, -.127, .56), 1.076, 1.076, "body", circle=True)
@@ -42,7 +43,7 @@ def roundel(m):
 
 
 def bracket(m):
-    m.paint("boot", emblem())
+    m.paint("boot", sign(emblem()))
     m.box(NAVY, (0, -.045, .66), (.16, .09, .9))
     m.box(NAVY, (0, -.69, 1.04), (.082, 1.4, .078))
     m.tube(BRASS, [(0, 0, .52), (0, -.24, .93), (0, -.62, 1.04)], .023, "detail", bend=.12)

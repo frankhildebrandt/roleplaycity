@@ -1,5 +1,6 @@
 local Scenes = require("tests.render_scenes")
 local Options = require("games.linden.settings.options")
+local film = require("tests.film")
 local profile = require("jit.profile")
 local warmup, frames, dt = 12, 90, 1 / 60
 local sizes = {klein = {1280, 800}, gross = {2560, 1600}}
@@ -63,7 +64,7 @@ return function(client, game)
     Scenes.start(client, game)
     local values = Options.read()
     values.range, values.detail, values.rays = level, level, level
-    client.scene:configure(Options.graphics(values))
+    client.scene:configure(film(values))
     assert(window.syncGPU(), "Timing requires GPU synchronization")
     if os.getenv("RPC_PROFILE") then profile.start("i1", sample) end
     local w, h = window.renderSize()

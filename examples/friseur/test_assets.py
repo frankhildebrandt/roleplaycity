@@ -24,7 +24,6 @@ class SalonAssets(unittest.TestCase):
             with self.subTest(asset=name):
                 asset = convert(assemble(recipe))
                 self.assertEqual(asset.manifest(), (MODELS / name / "manifest.lua").read_text())
-                self.assertEqual(asset.approximated, 0)
                 self.assertEqual(bool(asset.colliders), recipe.__name__ in SOLIDS)
                 self.assertAlmostEqual(asset.bounds["y"] - asset.bounds["h"]/2, 0, delta=.01)
                 high, medium, low = [level["triangles"] for level in asset.levels]

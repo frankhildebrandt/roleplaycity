@@ -1,15 +1,39 @@
 #pragma once
 
 #include "modules.hpp"
+#include "beams.hpp"
+#include "color.hpp"
+#include "film_settings.hpp"
+#include "grade.hpp"
 #include "objects.hpp"
 #include "object_groups.hpp"
 #include "skin_batch.hpp"
 #include "terrain_batch.hpp"
 
 #include <sol/sol.hpp>
+
+#include <algorithm>
 #include <memory>
 
 namespace rpc {
+inline FilmSettings readFilm(const sol::table& values) {
+    const auto on = [&](const char* name) { return values.get_or(name, false); };
+    return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish")};
+}
+
+inline Vector3 readTone(const sol::table& values) {
+    return {values.get<float>(1), values.get<float>(2), values.get<float>(3)};
+}
+
+// A threshold of zero has its own meaning for the bloom, so keep a little distance.
+inline Look readLook(const sol::table& values) {
+    const Glow usual;
+    return {{readTone(values["shadows"]), values["saturation"], readTone(values["lights"]), values["contrast"],
+             values["exposure"]},
+            {std::max(values["glow"].get_or(usual.strength), 0.0f),
+             std::max(values["threshold"].get_or(usual.threshold), 0.1f)}};
+}
+
 template <class Renderer> void registerRenderer(sol::state& lua) {
     lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
                                   "release", &StaticModel::release, "prepare", &StaticModel::prepare);
@@ -36,6 +60,8 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("endCover", &Renderer::endCover);
     renderer.set_function("bakeSky", &Renderer::bakeSky);
     renderer.set_function("effects", &Renderer::effects);
+    renderer.set_function("film", [](Renderer& renderer, sol::table values) { renderer.film(readFilm(values)); });
+    renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readLook(values)); });
     renderer.set_function("sight", &Renderer::sight);
     renderer.set_function("beginEffects", &Renderer::beginEffects);
     renderer.set_function("endEffects", &Renderer::endEffects);
@@ -48,6 +74,10 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("saveFixtures", &Renderer::saveFixtures);
     renderer.set_function("useFixtures", &Renderer::useFixtures);
     renderer.set_function("movingLight", &Renderer::movingLight);
+    renderer.set_function("beam", [](Renderer& renderer, float x, float y, float z, float dx, float dy, float dz,
+                                     float range, float edge, uint32_t rgb, float power, float haze) {
+        renderer.beam({{x, y, z}, range, Vector3Normalize({dx, dy, dz}), edge, adapted(linear(color(rgb))) * power, haze});
+    });
     renderer.set_function("illuminate", &Renderer::illuminate);
     renderer.set_function("lampShadows", &Renderer::lampShadows);
     renderer.set_function("grain", &Renderer::grain);

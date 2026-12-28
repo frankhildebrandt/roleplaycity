@@ -4,6 +4,8 @@ import json
 import math
 import struct
 
+GLOW = "KHR_materials_emissive_strength"
+
 
 def require(condition, message):
     if not condition:
@@ -45,7 +47,8 @@ class Source:
         doc = self.doc = json.loads(payload.tobytes().decode("utf-8"))
         require(isinstance(doc, dict) and isinstance(doc.get("asset"), dict)
                 and doc["asset"].get("version") == "2.0", "Expected a glTF 2.0 document")
-        extensions = doc.get("extensionsRequired") or doc.get("extensionsUsed")
+        extensions = set(doc.get("extensionsRequired") or []) | set(doc.get("extensionsUsed") or [])
+        extensions = sorted(extensions - {GLOW})
         require(not extensions, f"Unsupported glTF extensions {extensions}. Export without compression or add-ons")
         require(not doc.get("animations") and not doc.get("skins"), "Only static models are supported")
         buffer = self.element("buffers", 0)
@@ -60,7 +63,8 @@ class Source:
         require(isinstance(items, list) and index < len(items) and isinstance(items[index], dict),
                 f"Missing or invalid {group}[{index}]")
         item = items[index]
-        require(not item.get("extensions"), f"Unsupported extension on {group}[{index}]")
+        extensions = set(item.get("extensions") or {})
+        require(extensions <= ({GLOW} if group == "materials" else set()), f"Unsupported extension on {group}[{index}]")
         return item
 
     def view(self, index):

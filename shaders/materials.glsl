@@ -112,4 +112,5 @@ void paint(bool bent, float near, inout vec3 color, inout Finish finish) {
     Face face = faceOf(finish.normal, bent);
     vec4 broad = noiseOn(face, 0.061), fine = noiseOn(face, 0.53);
     color *= 1.0 + 0.10 * (broad.r - 0.5) + near * (0.07 * (fine.a - 0.5) + 0.05 * (fine.g - 0.5));
+    finish.gloss = 0.24;
 }

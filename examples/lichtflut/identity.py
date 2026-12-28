@@ -6,6 +6,7 @@ from math import cos, pi, sin
 from PIL import Image, ImageDraw, ImageFont
 
 from examples.cladding import open_box
+from examples.glow import sign
 from finishes import ASH, CORAL, FOAM, INK, LIGHT, LIME, PETROL, SEA, SUN, WHITE
 
 # (caption, X, depth, facing) in the same frame as the shell.
@@ -48,7 +49,7 @@ def header():
 
 
 def fascia(m):
-    m.framed(INK, (0, -.076, .601), (6.4, .152, 1.202), header, (6.27, 1.1), .019)
+    m.framed(INK, (0, -.076, .601), (6.4, .152, 1.202), sign(header), (6.27, 1.1), .019)
     if m.near:
         m.box(ASH, (0, -.077, 1.227), (6.457, .17, .05))
         m.box(LIGHT, (0, -.09, .018), (6.32, .166, .022))

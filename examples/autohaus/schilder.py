@@ -3,6 +3,7 @@
 from math import cos, degrees, sin, tau
 
 from examples.cladding import open_box
+from examples.glow import sign
 from grafik import fascia, header
 from kueste import panorama
 
@@ -20,7 +21,7 @@ def enamel(m, image, width, height):
     depth = .234 if m.lod == 2 else .10
     panel = open_box((width+.077, depth, height+.063), window=(width, height))
     m.add("navy", panel, (0, -.234+depth/2, z))
-    m.panel("druck", (0, -.234, z), width, height)
+    m.panel(sign("druck"), (0, -.234, z), width, height)
 
 
 def fassadenschild(m):

@@ -26,7 +26,7 @@ return function(self, effects)
         arrow(r.x+r.w-14, y, 1)
         label(fonts.bold, choices[self.draft[field]], cx, y, size, mint, r.w*0.5-42, "center")
     end
-    if page == 4 then
+    if Options.tabs[page] == "Sprache" then
         local y = l.rows[2].cy + l.rows[2].h/2 + 23
         label(fonts.bold, "Mikrofon beim Spielen", l.x, y, size, mint, l.size)
         local lines = {"Nur im Spiel und im laufenden Anruf.", "Beim Tippen, in Menüs und bei Fokusverlust",
@@ -36,7 +36,7 @@ return function(self, effects)
         end
     end
     local note = small and rows[self.row][5] or "Q / E   Seite wechseln      ·      Pfeile   Einstellen"
-    if page == 2 and not effects then note = "Bildfilter auf diesem Gerät nicht verfügbar" end
+    if (page == 2 or page == 3) and not effects then note = "Bildfilter auf diesem Gerät nicht verfügbar" end
     if self.failure then note = "Speichern fehlgeschlagen" end
     label(fonts.body, note, l.x, l.note, small and 13 or 15, self.failure and 0xffb49b or soft, l.size)
     Panel.button(fonts.bold, l.back, "Abbrechen", false, small)

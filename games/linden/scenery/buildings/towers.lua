@@ -25,7 +25,7 @@ function Towers.lighthouse(k, b)
     drum(k, h * 0.51, h * 0.69, r * 0.68, r * 0.59, white)
     drum(k, h * 0.69, h * 0.8, r * 0.59, r * 0.54, red)
     drum(k, h * 0.8, h * 0.84, r * 0.54, r * 0.82, k.iron)
-    drum(k, h * 0.84, h * 0.94, r * 0.46, r * 0.46, 0x01ffda86)
+    drum(k, h * 0.84, h * 0.94, r * 0.46, r * 0.46, 0x18ffda86)
     drum(k, h * 0.94, h, r * 0.58, 0, red)
     if k.detail >= 3 then return end
     drum(k, h * 0.84, h * 0.86, r * 0.58, r * 0.55, k.iron)
