@@ -101,7 +101,6 @@ class RestaurantAssets(unittest.TestCase):
                 rows = re.findall(r"triangles = (\d+), batches = (\d+)", manifest)
                 self.assertEqual(stats, [(int(n), int(b)) for n, b in rows])
                 self.assertIn(f"textures = {len(materials.textures)},", manifest)
-                self.assertEqual(materials.approximated, 0)
                 for image in source.doc["images"]:
                     self.assertEqual(image["mimeType"], "image/png")
                     self.assertEqual(source.view(image["bufferView"])[25], 2, "Expected opaque RGB")

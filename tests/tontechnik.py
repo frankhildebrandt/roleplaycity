@@ -62,7 +62,6 @@ class StudioEquipment(unittest.TestCase):
                 folder = ASSETS / name
                 self.assertEqual((folder / "manifest.lua").read_text(), asset.manifest())
                 self.assertTrue((folder / "model.glb").read_bytes() == asset.model, "Stale game model")
-                self.assertEqual(asset.approximated, 0)
                 self.assertGreaterEqual(asset.textures, 2)
                 near, middle, far = (level["triangles"] for level in asset.levels)
                 self.assertTrue(near > middle > far > 0)

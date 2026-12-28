@@ -51,7 +51,7 @@ def audit(folder, sources):
     assert stats == [(int(n), int(m)) for n, m in rows], folder.name
     counts = [n for n, _ in stats]
     assert counts[0] > counts[1] > counts[2] > 0, folder.name
-    assert not materials.approximated and f"textures = {len(materials.textures)}," in manifest
+    assert f"textures = {len(materials.textures)}," in manifest
 
 
 def main():

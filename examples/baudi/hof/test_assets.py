@@ -24,7 +24,6 @@ class Courtyard(unittest.TestCase):
             with self.subTest(asset=name):
                 result = convert(assemble(recipe))
                 self.assertEqual(result.manifest(), (MODELS / name / "manifest.lua").read_text())
-                self.assertEqual(result.approximated, 0)
                 self.assertEqual(bool(result.colliders), recipe.__name__ not in PAVEMENT | DECOR)
                 near, mid, far = [level["triangles"] for level in result.levels]
                 self.assertTrue(4000 >= near > mid > far > 0)

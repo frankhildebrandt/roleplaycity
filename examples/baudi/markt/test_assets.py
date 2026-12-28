@@ -40,7 +40,6 @@ class Market(unittest.TestCase):
             with self.subTest(asset=name):
                 asset = convert(assemble(recipe))
                 self.assertEqual(asset.manifest(), (MODELS / name / "manifest.lua").read_text())
-                self.assertEqual(asset.approximated, 0)
                 self.assertEqual(bool(asset.colliders), name.removeprefix(PREFIX) not in ACCESSORIES)
                 self.assertEqual(asset.textures, 1)
                 self.assertEqual([level["batches"] for level in asset.levels], [1, 1, 1])

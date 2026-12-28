@@ -7,5 +7,5 @@ return {
     },
     colliders = {
     },
-    textures = 2,
+    textures = 5,
 }

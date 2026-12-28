@@ -14,6 +14,7 @@ from ausbau import intarsie, leuchte, schiebetuer
 from empfang import couchtisch, empfang, wartebank
 from formen import Salon
 from haus import haus
+from material import FINISHES
 from kasse import kasse, terminal, terminbuch
 from kollektion import bart, farbe, schnitt
 from markise import markise
@@ -38,7 +39,7 @@ def assemble(recipe):
     models = [Salon(i) for i in range(3)]
     for model in models:
         recipe(model)
-    return source(models)
+    return source(models, FINISHES)
 
 
 def main():

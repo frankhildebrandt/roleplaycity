@@ -40,7 +40,6 @@ class Stations(unittest.TestCase):
                 asset = convert(Bake().assemble(recipe))
                 self.assertEqual((folder / "manifest.lua").read_text(), asset.manifest())
                 self.assertEqual(len(asset.colliders), WALLS.get(name, int(name in FURNITURE)))
-                self.assertEqual(asset.approximated, 0)
                 near, mid, far = (level["triangles"] for level in asset.levels)
                 self.assertGreater(near, mid)
                 self.assertGreater(mid, far)

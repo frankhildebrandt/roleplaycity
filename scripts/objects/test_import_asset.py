@@ -101,7 +101,6 @@ class ImportTests(unittest.TestCase):
         asset = convert(source.encode())
         result = Source(asset.model)
         self.assertEqual(asset.textures, 1)
-        self.assertEqual(asset.approximated, 2)
         self.assertEqual(asset.levels, [{"batches": 1, "triangles": n} for n in (2, 1, 1)])
         self.assertEqual([m["name"] for m in result.doc["meshes"]], ["LOD0", "LOD1", "LOD2"])
         self.assertEqual(len(result.doc["materials"]), 1)
@@ -121,6 +120,28 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(result.doc["extensionsUsed"], [GLOW])
         with self.assertRaisesRegex(ValueError, "base colour image"):
             convert(lit_triangle().encode())
+
+    def test_finish_keeps_factors_and_packed_maps(self):
+        maps = {"normalTexture": {"index": 1, "scale": 0.5}, "occlusionTexture": {"index": 0, "strength": 0.25},
+                "emissiveFactor": [0, 0, 0], "extensions": {}}
+        packed = {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 0},
+                  "metallicFactor": 0.75, "roughnessFactor": 0.5}
+        result = Source(convert(lit_triangle(pbrMetallicRoughness=packed, **maps).encode()).model)
+        material, = result.doc["materials"]
+        self.assertEqual(material["normalTexture"], {"index": 0, "scale": 0.5})
+        self.assertEqual(material["occlusionTexture"], {"index": 0, "strength": 0.25})
+        self.assertEqual(material["pbrMetallicRoughness"], dict(packed, baseColorFactor=[1, 1, 1, 1]))
+        apart = {k: v for k, v in packed.items() if k != "metallicRoughnessTexture"}
+        with self.assertRaisesRegex(ValueError, "same image"):
+            convert(lit_triangle(pbrMetallicRoughness=apart, **maps).encode())
+
+    def test_matte_materials_stay_plain(self):
+        source = triangle()
+        source.add("materials", {"pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 1}})
+        source.doc["meshes"][0]["primitives"][0]["material"] = 0
+        material, = Source(convert(source.encode()).model).doc["materials"]
+        self.assertEqual(material, {"pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0},
+                                    "doubleSided": False})
 
     def test_dark_materials_carry_no_emission(self):
         source = triangle()

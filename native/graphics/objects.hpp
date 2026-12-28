@@ -32,6 +32,13 @@ static_assert(sizeof(Placement) == 2 * sizeof(Vector4));
 // The GLB, uploaded meshes and texture cache are shared by all placements of one asset.
 class StaticModel {
   public:
+#ifdef RPC_GPU
+    using Map = SDL_GPUTexture*;
+#else
+    using Map = Texture2D;
+#endif
+    enum MapKind { colorMap, normalMap, finishMap, mapCount };
+
     explicit StaticModel(const std::string& path);
     StaticModel(const StaticModel&) = delete;
     StaticModel& operator=(const StaticModel&) = delete;
@@ -40,16 +47,15 @@ class StaticModel {
     struct Part {
 #ifdef RPC_GPU
         gpu::MeshBuffer mesh;
-        Color tint = WHITE;
-        SDL_GPUTexture* texture{};
 #else
         Mesh mesh{};
-        Color tint = WHITE;
-        Texture2D texture{};
 #endif
+        Color tint = WHITE;
         Vector3 glow{}; // light that the surface emits at dusk, tinted by the texture
         bool doubleSided = false;
-        const cgltf_image* image{};
+        Vector4 body{1, 0, 0, 0}; // roughness, metal, depth of the normal map, strength of the occlusion
+        std::array<Map, mapCount> maps{};
+        std::array<const cgltf_image*, mapCount> images{}; // still to be uploaded
     };
     struct Level {
         std::vector<Part> parts;
@@ -65,10 +71,9 @@ class StaticModel {
     std::array<Level, 3> levels;
 #ifdef RPC_GPU
     std::unordered_map<const cgltf_image*, gpu::MeshTexture> textures;
-    SDL_GPUTexture* load(const cgltf_image& image);
 #else
     std::unordered_map<const cgltf_image*, Texture2D> textures;
-    Texture2D load(const cgltf_image& image);
 #endif
+    Map load(const cgltf_image& image);
 };
 } // namespace rpc

@@ -11,8 +11,11 @@
 
 namespace rpc {
 // Units zero to eleven belong to raylib's material maps, of which only the first is in use.
+// The next two hold the optional maps of imported objects in the order of StaticModel::MapKind.
 // OpenGL 3.3 guarantees sixteen of them.
 enum TextureUnit {
+    objectNormalUnit = 1,
+    objectFinishUnit,
     materialUnit = 7,
     reliefUnit,
     reflectionUnit,
@@ -45,6 +48,8 @@ class Program {
                                          {"noiseMap", noiseUnit},
                                          {"materialMap", materialUnit},
                                          {"reliefMap", reliefUnit},
+                                         {"normalMap", objectNormalUnit},
+                                         {"finishMap", objectFinishUnit},
                                          {"skyVolume", skylightUnit},
                                          {"lampCells", lampCellUnit},
                                          {"lampShadow", lampShadowUnit}})

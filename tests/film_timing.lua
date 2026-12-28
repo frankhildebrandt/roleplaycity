@@ -4,7 +4,7 @@ local warmup, frames, rounds, dt = 6, 24, 5, 1 / 60
 local sizes = {klein = {1280, 800}, gross = {2560, 1600}}
 local picks = {
     "kai-mittag", "kai-regen", "stadt", "nebel", "cafe", "strasse-nachtregen", "salon-aussen", "baudi-aussen",
-    "personen-nacht", "leuchtturm-nacht",
+    "personen-nacht", "leuchtturm-nacht", "kai-nachtnebel", "salon-nacht",
 }
 -- Every effect is measured with and without its own switch. Bloom shows most with glowing surfaces.
 local variants = {

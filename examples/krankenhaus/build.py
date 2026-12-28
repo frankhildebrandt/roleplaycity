@@ -43,7 +43,7 @@ def main():
         asset = import_asset(work / f"{name}.glb", name, args.output)
         counts = [lod["triangles"] for lod in asset.levels]
         assert len(counts) == 3 and counts[0] > counts[1] > counts[2] > 0, (name, counts)
-        assert not asset.approximated and asset.textures, name
+        assert asset.textures, name
         if args.blends:
             args.blends.mkdir(parents=True, exist_ok=True)
             shutil.copy2(work / f"{name}.blend", args.blends)

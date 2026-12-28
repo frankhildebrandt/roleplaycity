@@ -47,6 +47,9 @@ Scenes.list = {
      car = {x = -106.2, z = 44, yaw = math.pi + 0.12}},
     {name = "auto-nachtregen", x = -108, z = 60, yaw = 0, pitch = 0.05, hour = 22, sky = "rain",
      car = {x = -109.6, z = 53, yaw = 0.06}},
+    {name = "salon-tag", x = -24, z = 33.4, yaw = math.pi, pitch = 0.08, hour = 12, sky = "sun", first = true},
+    {name = "salon-platz", x = -26.9, z = 36.6, yaw = 4.4, pitch = 0.2, hour = 12, sky = "sun", first = true},
+    {name = "pass-gegenlicht", x = -917, z = -4001, yaw = 0.8, pitch = 0.09, hour = 7.3, sky = "sun"},
 }
 
 -- Size the hidden window in physical pixels, independent of the display scale.

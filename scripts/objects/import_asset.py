@@ -32,7 +32,6 @@ class Asset:
     levels: list
     colliders: list
     textures: int
-    approximated: int
 
     def manifest(self):
         lines = ["return {", f"    bounds = {_row(self.bounds)},"]
@@ -70,7 +69,7 @@ def convert(data):
     require(0 in levels, "Missing visible LOD0 geometry")
     require(2 not in levels or 1 in levels, "LOD2 requires LOD1. Rename objects to use consecutive levels")
     stats = [output.level(i, levels[i]) for i in range(len(levels))]
-    return Asset(output.encode(), output.bounds, stats, colliders, len(materials.textures), materials.approximated)
+    return Asset(output.encode(), output.bounds, stats, colliders, len(materials.textures))
 
 
 def import_asset(source, name, base):
@@ -110,9 +109,6 @@ def main():
         asset = import_asset(args.source, name, args.output)
     except (OSError, ValueError, OverflowError, RecursionError, struct.error) as error:
         parser.error(str(error))
-    if asset.approximated:
-        print(f"Warning: {asset.approximated} material(s) use scalar metallic/roughness. "
-              "The game approximates them using base colour only.", file=sys.stderr)
     print(f"{args.output / name}: {len(asset.model) / 1024:.1f} KiB, "
           f"{asset.textures} textures, {len(asset.colliders)} collision boxes")
     for i, level in enumerate(asset.levels):

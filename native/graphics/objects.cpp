@@ -23,6 +23,26 @@ Vector3 emitted(const cgltf_material& material) {
     return {factor[0] * strength, factor[1] * strength, factor[2] * strength};
 }
 
+const cgltf_image* imageOf(const cgltf_texture_view& view) {
+    if (!view.texture) return nullptr;
+    if (!view.texture->image) throw std::runtime_error("Missing texture image");
+    return view.texture->image;
+}
+
+// The importer guarantees that occlusion, roughness and metal share one image.
+void dress(rpc::StaticModel::Part& part, const cgltf_material& material) {
+    const auto& pbr = material.pbr_metallic_roughness;
+    const auto& tint = pbr.base_color_factor;
+    part.doubleSided = material.double_sided;
+    part.glow = emitted(material);
+    part.tint = {channel(tint[0]), channel(tint[1]), channel(tint[2]), 255};
+    part.images = {imageOf(pbr.base_color_texture), imageOf(material.normal_texture),
+                   imageOf(pbr.metallic_roughness_texture)};
+    part.body = {pbr.roughness_factor, pbr.metallic_factor,
+                 part.images[rpc::StaticModel::normalMap] ? material.normal_texture.scale : 0.0f,
+                 material.occlusion_texture.texture ? material.occlusion_texture.scale : 0.0f};
+}
+
 auto upload(const cgltf_primitive& part, bool textured, BoundingBox& box) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     const auto* index = part.indices;
@@ -92,11 +112,10 @@ void StaticModel::release() {
     data.reset();
 }
 
+StaticModel::Map StaticModel::load(const cgltf_image& image) {
 #ifdef RPC_GPU
-SDL_GPUTexture* StaticModel::load(const cgltf_image& image) {
     if (const auto it = textures.find(&image); it != textures.end()) return it->second.get();
 #else
-Texture2D StaticModel::load(const cgltf_image& image) {
     if (const auto it = textures.find(&image); it != textures.end()) return it->second;
 #endif
     const auto* view = image.buffer_view;
@@ -137,18 +156,9 @@ const StaticModel::Level& StaticModel::level(int index) {
     for (size_t i = 0; i < mesh.primitives_count; ++i) {
         const auto& primitive = mesh.primitives[i];
         Part part{};
-        if (const auto* material = primitive.material) {
-            part.doubleSided = material->double_sided;
-            part.glow = emitted(*material);
-            const auto& pbr = material->pbr_metallic_roughness;
-            const auto& tint = pbr.base_color_factor;
-            part.tint = {channel(tint[0]), channel(tint[1]), channel(tint[2]), 255};
-            if (const auto* tex = pbr.base_color_texture.texture) {
-                if (!tex->image) throw std::runtime_error("Missing base color texture");
-                part.image = tex->image;
-            }
-        }
-        part.mesh = upload(primitive, part.image != nullptr, box);
+        if (primitive.material) dress(part, *primitive.material);
+        const bool textured = std::ranges::any_of(part.images, [](const auto* image) { return image; });
+        part.mesh = upload(primitive, textured, box);
         parts.push_back(std::move(part));
     }
     bounds = Sphere::around(box);
@@ -160,13 +170,16 @@ bool StaticModel::prepare(int index, bool incremental) {
     level(index);
     bool uploaded = false;
     for (auto& part : levels[index].parts) {
-        if (!part.image) continue;
-        if (incremental && !textures.contains(part.image)) {
-            if (uploaded) return false;
-            uploaded = true;
+        for (size_t kind = 0; kind < mapCount; ++kind) {
+            auto& image = part.images[kind];
+            if (!image) continue;
+            if (incremental && !textures.contains(image)) {
+                if (uploaded) return false;
+                uploaded = true;
+            }
+            part.maps[kind] = load(*image);
+            image = nullptr;
         }
-        part.texture = load(*part.image);
-        part.image = nullptr;
     }
     return true;
 }

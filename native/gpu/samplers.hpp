@@ -5,6 +5,7 @@
 #include "gpu/shadows.hpp"
 #include "gpu/targets.hpp"
 #include "graphics/lamps.hpp"
+#include "graphics/objects.hpp"
 
 namespace rpc::gpu {
 // All shaders use the same scene inputs. Never sample an attachment while replacing it.
@@ -15,12 +16,14 @@ class Samplers {
                bool depth);
     void bind(SDL_GPURenderPass* pass, bool skin);
     void diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
+    void object(SDL_GPURenderPass* pass, const std::array<SDL_GPUTexture*, StaticModel::mapCount>& maps);
 
   private:
     SamplerHandle tiled, clamp, raw, compare;
     TextureHandle white, empty;
-    SDL_GPUTextureSamplerBinding world[9]{}, person[5]{};
+    SDL_GPUTextureSamplerBinding world[11]{}, person[5]{};
     SDL_GPUBuffer* grids[2]{};
     SDL_GPUTexture* current{};
+    std::array<SDL_GPUTexture*, 2> details{}; // normal and finish map of the current object
 };
 } // namespace rpc::gpu

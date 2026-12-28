@@ -22,7 +22,6 @@ class Shops(unittest.TestCase):
             with self.subTest(asset=name):
                 asset = convert(assemble(recipe))
                 self.assertEqual(asset.manifest(), (MODELS / name / "manifest.lua").read_text())
-                self.assertEqual(asset.approximated, 0)
                 if name in SHELLS:
                     self.assertGreater(len(asset.colliders), 1)
                 else:

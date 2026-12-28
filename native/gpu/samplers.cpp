@@ -49,14 +49,16 @@ void Samplers::scene(Materials& materials, Skylight& sky, Shadows& shadows, Targ
     world[6] = {mirror ? mirror : white.get(), clamp.get()};
     world[7] = person[3] = {sky.texture(), clamp.get()};
     world[8] = person[4] = {lamps.shadows().texture(), compare.get()};
+    world[9] = world[10] = {white.get(), tiled.get()};
     grids[0] = lamps.entries();
     grids[1] = lamps.cells();
 }
 
 void Samplers::bind(SDL_GPURenderPass* pass, bool skin) {
-    SDL_BindGPUFragmentSamplers(pass, 0, skin ? person : world, skin ? 5 : 9);
+    SDL_BindGPUFragmentSamplers(pass, 0, skin ? person : world, skin ? std::size(person) : std::size(world));
     SDL_BindGPUFragmentStorageBuffers(pass, 0, grids, 2);
     current = white.get();
+    details = {white.get(), white.get()};
 }
 
 void Samplers::diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture) {
@@ -65,5 +67,16 @@ void Samplers::diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture) {
     const SDL_GPUTextureSamplerBinding material{texture, tiled.get()};
     SDL_BindGPUFragmentSamplers(pass, 0, &material, 1);
     current = texture;
+}
+
+// Missing maps are white and keep the factors of the material.
+void Samplers::object(SDL_GPURenderPass* pass, const std::array<SDL_GPUTexture*, StaticModel::mapCount>& maps) {
+    diffuse(pass, maps[StaticModel::colorMap]);
+    const auto orWhite = [this](SDL_GPUTexture* map) { return map ? map : white.get(); };
+    const std::array next{orWhite(maps[StaticModel::normalMap]), orWhite(maps[StaticModel::finishMap])};
+    if (next == details) return;
+    const SDL_GPUTextureSamplerBinding bindings[]{{next[0], tiled.get()}, {next[1], tiled.get()}};
+    SDL_BindGPUFragmentSamplers(pass, 9, bindings, 2);
+    details = next;
 }
 } // namespace rpc::gpu

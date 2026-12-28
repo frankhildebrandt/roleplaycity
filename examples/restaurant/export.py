@@ -1,35 +1,38 @@
 """Write reimportable LOD and COL_ nodes using the project's GLB builder."""
 
-from io import BytesIO
-
 import numpy as np
 from PIL import Image, ImageDraw
 
+from examples.finish import MATTE, dress, normals, packed, png
 from examples.glow import emit, unwrap
 from objects.output import Batch, Output
 
 
-def material(out, image, strength=0):
-    data = BytesIO()
-    image.save(data, format="PNG", optimize=True)
-    view = out.view(data.getvalue())
+def material(out, image, strength=0, maps=()):
+    """Join a print, its glow and the optional finish and normal maps."""
+    view = out.view(png(image))
     source = out.add("images", {"bufferView": view, "mimeType": "image/png"})
     texture = out.add("textures", {"source": source})
     finish = {"pbrMetallicRoughness": {"baseColorTexture": {"index": texture}, "metallicFactor": 0}}
+    if maps:
+        dress(out, finish, *maps)
     return out.add("materials", emit(out, finish, strength) if strength else finish)
+
+
+def swatches(fills):
+    assert len(fills) <= 64, "Too many swatches in one object"
+    image = Image.new("RGB", (128, 128))
+    draw = ImageDraw.Draw(image)
+    for i, fill in enumerate(fills):
+        x, y = 16 * (i % 8), 16 * (i // 8)
+        draw.rectangle((x, y, x + 15, y + 15), fill=fill)
+    return image
 
 
 def palette(colours):
     """Reuse the same swatches at all distances, one batch per solid-colour mesh and glow."""
-    image = Image.new("RGB", (128, 128))
-    draw = ImageDraw.Draw(image)
-    points = {}
-    for i, colour in enumerate(colours):
-        assert i < 64, "Too many swatches in one object"
-        x, y = 16 * (i % 8), 16 * (i // 8)
-        draw.rectangle((x, y, x + 15, y + 15), fill=colour)
-        points[colour] = ((x + 8) / 128, (y + 8) / 128)
-    return image, points
+    points = {colour: ((16 * (i % 8) + 8) / 128, (16 * (i // 8) + 8) / 128) for i, colour in enumerate(colours)}
+    return swatches(list(colours)), points
 
 
 def game_axes(points):
@@ -42,18 +45,31 @@ def append(batch, part, uv):
     batch.extend((vertices[a], vertices[b], vertices[c]) for a, b, c in part.indices)
 
 
-def source(levels):
-    out = Output()
+def swatch_maps(colours, finishes):
+    """A second palette gives every swatch its own roughness and metal without another batch."""
+    if finishes.keys().isdisjoint(colours):
+        return ()
+    return swatches([finishes[c].packed if c in finishes else MATTE for c in colours]),
+
+
+def print_maps(image, finish):
+    return (packed(image, finish), normals(image, finish)) if finish else ()
+
+
+def source(levels, finishes=None):
+    """Write all levels. The finishes map swatches and prints to an examples.finish.Finish."""
+    out, finishes = Output(), finishes or {}
     paints = dict.fromkeys(paint for model in levels for paint, _ in model.parts)
-    swatches, points = palette(dict.fromkeys(key for key, _ in map(unwrap, paints) if isinstance(key, str)))
-    solid = {0: material(out, swatches)}
+    colours = dict.fromkeys(key for key, _ in map(unwrap, paints) if isinstance(key, str))
+    paper, points = palette(colours)
+    solid = {0: material(out, paper, maps=swatch_maps(colours, finishes))}
     textures = {}
     for paint in paints:
         key, strength = unwrap(paint)
         if key not in points:
-            textures[paint] = material(out, key(), strength)
+            textures[paint] = material(out, key(), strength, print_maps(key(), finishes.get(key)))
         elif strength not in solid:
-            solid[strength] = material(out, swatches, strength)
+            solid[strength] = material(out, paper, strength)
     for i, model in enumerate(levels):
         groups = {}
         for paint, part in model.parts:
