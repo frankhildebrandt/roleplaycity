@@ -1,0 +1,46 @@
+local Fixture = require("tests.economy.fixture")
+local Game = require("games.linden")
+local Pace = require("tests.pace")
+local Places = require("games.linden.economy.places")
+local targets = require("games.linden.island.atlas").targets
+local f = Fixture.new()
+local p = f:join(1, "Nora")
+local sim, world = f.sim, f.sim.world
+
+-- Walk from the real map arrivals with ordinary server input, including the manually operated café door.
+local function walk(id, x, z)
+    local origin = targets[id] and targets[id].origin or {x = 0, z = 0, yaw = 0}
+    local c, s = math.cos(math.rad(origin.yaw)), math.sin(math.rad(origin.yaw))
+    local tx, tz = origin.x+c*x+s*z, origin.z-s*x+c*z
+    for _ = 1, Pace.ticks(tx-p.x, tz-p.z, true) do
+        local dx, dz = tx-p.x, tz-p.z
+        local d = math.sqrt(dx*dx+dz*dz)
+        if d < .06 then return end
+        local door = world:nearDoor(p, Game.reach)
+        if door and not door.automatic and not world.open[door.id] then sim:action(p, "use") end
+        sim:input(p, {x = dx/d, z = dz/d, run = true})
+        sim:step()
+    end
+    error(("Blocked on the way to %s at %.2f / %.2f (target %.2f / %.2f)"):format(id, p.x, p.z, tx, tz))
+end
+
+local function visit(id, action, ...)
+    if id ~= "cafe" then assert(sim:action(p, "travel:" .. id)) end
+    assert(not Places.at(world, p))
+    for _, point in ipairs({...}) do walk(id, point[1], point[2]) end
+    sim:input(p, nil)
+    for _ = 1, 60 do sim:step() end
+    assert(Places.at(world, p) == id, id)
+    f:action(p, action, "bought")
+end
+
+visit("cafe", "buy pastry cash", {0, 1}, {0, -6.25})
+visit("shop", "buy pack bank", {0, -1}, {3.94, -1})
+f:action(p, "deposit 165", "paid")
+visit("restaurant", "buy stew cash", {0, -1}, {-1.25, -1})
+visit("kneipe", "buy beer bank", {0, -4.15}, {-.75, -5.14})
+visit("gaengeviertel", "buy haze cash", {0, 2}, {0, -8.67}, {-5.42, -8.67}, {-5.42, -18.52},
+    {-14.5, -18.52}, {-14.5, -19.75}, {-14.5, -23.76})
+visit("motel", "buy locker bank", {0, -3.72})
+f:action(p, "move pocket locker bread", "moved")
+assert(p.economy.locker.bread == 1)

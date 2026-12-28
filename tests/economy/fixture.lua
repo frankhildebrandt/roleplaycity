@@ -1,0 +1,74 @@
+local Game = require("games.linden")
+local Simulation = require("engine.simulation")
+local Profiles = require("engine.profiles")
+local Places = require("games.linden.economy.places")
+local Fixture = {}
+Fixture.__index = Fixture
+
+function Fixture.new(store)
+    if not store then
+        store = Profiles.temporary(Game.capacity)
+        local write = store.write
+        function store:write(name, data)
+            return not self.failed and write(self, name, data)
+        end
+    end
+    local sim = Simulation.new(Game, store)
+    local self = setmetatable({sim = sim, store = store, inbox = {}, sent = {}}, Fixture)
+    sim.service = Game.service.new(sim, function(id, message)
+        self.sent[#self.sent+1] = {id, message}
+        self.inbox[id]:receive(message)
+    end)
+    return self
+end
+
+function Fixture:join(id, name, draft)
+    local p = assert(self.sim:join(id, name))
+    self.inbox[id] = Game.inbox.new()
+    Game.characters.join(p)
+    self.sim.service:join(p)
+    if not draft and not p.created then
+        assert(Game.characters.request(self.sim, p, "start 29 " .. p.state.look .. " " .. name .. " West") == "saved")
+        p = self.sim.players[id]
+    end
+    return p, self.inbox[id]
+end
+
+function Fixture:send(p, message)
+    self.sim.tick = self.sim.tick + 30
+    self.sim.service:receive(p, message)
+end
+
+-- Skip movement and physics when exercising long periods of connected time.
+function Fixture:advance(seconds)
+    local Service = require("games.linden.economy.service")
+    for _ = 1, seconds do
+        self.sim.tick = self.sim.tick + 60
+        for _, p in pairs(self.sim.players) do
+            if p.created then
+                p.economy.ticks = 59
+                Service.step(self.sim.service, p)
+            end
+        end
+    end
+end
+
+function Fixture:action(p, action, expected, revision)
+    if action ~= "view" then action = (revision or p.economy.revision) .. " " .. action end
+    local inbox = self.inbox[p.id]
+    inbox.economy = nil
+    self:send(p, "econ " .. action)
+    local response = assert(inbox.economy, action)
+    assert(response.status == expected, action .. " returned " .. response.status .. " instead of " .. expected)
+    return response.state
+end
+
+-- Stand on the public side, clear of the counter, stools and neighbouring walls.
+function Fixture:visit(p, id)
+    local site = Places[id]
+    p.x, p.z = site.x, site.z + (id == "shop" and 1 or 1.52)
+    assert(not self.sim.world:blocked(p.x, p.z, Game.radius), id)
+    assert(Places.at(self.sim.world, p) == id, id)
+end
+
+return Fixture

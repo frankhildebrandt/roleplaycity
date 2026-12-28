@@ -1,7 +1,7 @@
 local Protocol = require("engine.protocol")
-local Profiles = {}
+local Profiles = {limit = 2048}
 Profiles.__index = Profiles
-local limit = 2048
+local limit = Profiles.limit
 
 function Profiles.new(directory)
     if directory == nil then return end
@@ -53,6 +53,30 @@ end
 
 local function valid(data)
     return type(data) == "string" and #data > 0 and #data <= limit
+end
+
+-- A LAN round without a profile directory keeps one bounded roster for the life of the process.
+-- Never evict a disconnected player to make room, as that would renew their starting balance.
+function Profiles.temporary(capacity)
+    local records, count, store = {}, 0, {}
+    function store:read(name)
+        if type(name) ~= "string" or not Protocol.validName(name) then return nil, "invalid profile name" end
+        if not records[name] and count >= capacity then return nil, "temporary roster full" end
+        return records[name]
+    end
+    function store:write(name, data)
+        local previous, err = self:read(name)
+        if err or not valid(data) then return false end
+        if not previous then count = count + 1 end
+        records[name] = data
+        return true
+    end
+    function store:writePair(a, first, b, second)
+        if a == b or not records[a] or not records[b] or not valid(first) or not valid(second) then return false end
+        records[a], records[b] = first, second
+        return true
+    end
+    return store
 end
 
 function Profiles:write(name, data)

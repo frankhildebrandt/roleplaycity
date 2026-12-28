@@ -3,6 +3,7 @@ local Doors = require("games.linden.doors")
 local Levels = require("games.linden.levels")
 local Ladder = require("games.linden.walkways.ladder")
 local Gravity = require("games.linden.gravity")
+local Needs = require("games.linden.economy.needs")
 
 local function speed(move, state)
     if state.carry then return 1.55 end
@@ -26,6 +27,7 @@ return function(world, player, move, dt, radius)
     local floor = layer:height(x, z)
     if walking then
         local desired = speed(move, state)
+        if player.economy then desired = math.min(desired, Needs.speed(player.economy)) end
         local dx, dz = move.x * desired * dt, move.z * desired * dt
         if state.activity == 5 then state.activity, state.remaining = nil, nil end
         local yaw = math.atan2(-move.x, -move.z)

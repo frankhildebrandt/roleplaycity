@@ -1,0 +1,122 @@
+local Actions = require("games.linden.economy.actions")
+local Money = require("games.linden.economy.money")
+local Needs = require("games.linden.economy.needs")
+local Places = require("games.linden.economy.places")
+local Record = require("games.linden.economy.record")
+local Recovery = require("games.linden.economy.recovery")
+local nearby = require("games.linden.social.nearby")
+local Service = {}
+
+local changed = {paid = true, moved = true, used = true, bought = true, danger = true}
+
+-- Reconnecting during the last warning must not silently skip it.
+function Service.join(exchange, player)
+    if not player.created then return end
+    local e = player.economy
+    if e.rest > 0 then return exchange.send(player.id, "econ sleep " .. e.rest) end
+    if e.risk > 0 then return exchange.send(player.id, "econ note danger") end
+    for _, key in ipairs({"thirst", "hunger"}) do
+        if Needs.percent(e, key) >= Needs.critical then return exchange.send(player.id, "econ note critical" .. key) end
+    end
+end
+
+-- Both characters stay on the old revision if the store cannot commit the proposed balances.
+local function commit(sim, player, draft, peer, credit)
+    local old, other = player.economy, peer and peer.economy
+    draft.revision, player.economy = Record.next(draft), draft
+    if peer then credit.revision, peer.economy = Record.next(credit), credit end
+    local profiles = sim.profiles
+    if not profiles then return true end
+    if peer then
+        if profiles:savePair(player, peer) then return true end
+        peer.economy = other
+    elseif profiles:save(player) then
+        return true
+    end
+    player.economy = old
+    return false
+end
+
+-- A phone number belongs to this connection. Never resolve a payment by a reusable network slot.
+local function transfer(exchange, player, draft, here, verb, number, amount)
+    local sim = exchange.sim
+    local peer = player.contacts[number]
+    if not peer or peer.name == player.name or sim.players[peer.id] ~= peer or peer.number ~= number
+        or peer.contacts[player.number] ~= player or (peer.managed and not peer.created) then return "contact" end
+    if verb == "give" then
+        if Actions.busy(peer) or not nearby(sim.world, player, peer) then return "near" end
+    elseif not Places.bank(here) then
+        return "far"
+    end
+    local source = verb == "give" and "cash" or "bank"
+    local credit = Record.decode(Record.encode(peer.economy))
+    local status = Money.move(draft, source, credit, source, Money.read(amount))
+    if status ~= "paid" then return status end
+    if not commit(sim, player, draft, peer, credit) then return "error" end
+    exchange.send(peer.id, ("econ credit %s %s %s"):format(source, amount, player.number))
+    return status
+end
+
+local function request(exchange, player, here, data)
+    if data == "view" then return "ready" end
+    local revision, action = data:match("^(%d+) (.+)$")
+    if not revision or #data > 72 then return "invalid" end
+    if revision ~= tostring(player.economy.revision) then return "changed" end
+    if Actions.busy(player) then return "busy" end
+    local draft = Record.decode(Record.encode(player.economy))
+    local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
+    if verb == "give" or verb == "wire" then
+        return transfer(exchange, player, draft, here, verb, number, amount)
+    end
+    local status = Actions.apply(draft, here, action)
+    if changed[status] and not commit(exchange.sim, player, draft) then return "error" end
+    return status
+end
+
+-- A small burst allows opening the sheet and buying immediately, independent of chat and calls.
+function Service.receive(exchange, player, data)
+    local sim = exchange.sim
+    if sim.players[player.id] ~= player or not player.created then return end
+    local credits = math.min(5, (player.tradeCredits or 5) + (sim.tick - (player.tradeTick or sim.tick)) / 12)
+    if credits < 1 then
+        if sim.tick >= (player.tradeNotice or 0) then
+            exchange.send(player.id, "econ busy")
+            player.tradeNotice = sim.tick + 30
+        end
+        return
+    end
+    player.tradeCredits, player.tradeTick = credits - 1, sim.tick
+    local here = Places.at(sim.world, player)
+    local status = request(exchange, player, here, data)
+    exchange.send(player.id, ("econ state %s %s %s"):format(status, here or "-", Record.encode(player.economy)))
+end
+
+-- Keep the full credit due if the balance is capped or the profile cannot be written.
+local function salary(exchange, player)
+    local e = player.economy
+    if e.bank + Money.salary > Money.limit then
+        if e.online == Money.interval then exchange.send(player.id, "econ note limit") end
+        return
+    end
+    local draft = Record.decode(Record.encode(e))
+    draft.online, draft.bank = e.online - Money.interval, e.bank + Money.salary
+    if commit(exchange.sim, player, draft) then
+        exchange.send(player.id, "econ salary " .. Money.salary)
+    end
+end
+
+-- Count only simulated ticks of a connected, registered character, including partial seconds on rejoin.
+function Service.step(exchange, player)
+    local e = player.economy
+    e.ticks = e.ticks + 1
+    if e.ticks < 60 then return end
+    e.ticks, e.online = 0, math.min(2147483647, e.online + 1)
+    local transition = Needs.second(e, function(note)
+        exchange.send(player.id, "econ note " .. note)
+    end)
+    if transition then Recovery[transition](exchange, player) end
+    if e.online >= Money.interval then salary(exchange, player) end
+    return transition
+end
+
+return Service

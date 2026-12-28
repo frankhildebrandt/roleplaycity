@@ -5,6 +5,8 @@ local Voice = require("games.linden.voice")
 local place = require("games.linden.character.position")
 local Ink = require("games.linden.tattoos.codec")
 local Ladder = require("games.linden.walkways.ladder")
+local Economy = require("games.linden.economy.record")
+local limit = require("engine.profiles").limit
 local Save = {}
 
 local function validPose(point)
@@ -45,10 +47,12 @@ function Save.encode(player)
     end
     local rank = state.duty or 0
     if type(rank) ~= "number" or rank % 1 ~= 0 or rank < 0 or rank > 10 then return end
-    local header = walk == 1 and rank == 0 and "linden2" or ("linden3 " .. walk .. " " .. rank)
+    local economy = Economy.encode(player.economy)
     local ink = player.ink or ""
-    if not Ink.valid(ink) then return end
-    if ink ~= "" then header = ("linden4 %s %d %d"):format(ink, walk, rank) end
+    if not economy or not Ink.valid(ink) then return end
+    if player.economy.rest > 0 and (not player.created or not state.ragdoll
+        or state.sitting or state.climb or state.bed) then return end
+    local header = ("linden5 %s %s %d %d"):format(economy, ink ~= "" and ink or "-", walk, rank)
     local temporary = state.car or state.bed or state.climb
     if state.climb then standing, floor = Ladder.exit(state) end
     if temporary and not validPose(standing) then return end
@@ -59,8 +63,15 @@ end
 
 -- Parse a complete versioned record before applying any of its fields to a fresh spawn.
 function Save.restore(world, player, players, data, radius)
-    if type(data) ~= "string" then return false end
+    if type(data) ~= "string" or #data > limit then return false end
     local record = data:gsub("^linden1 ", "linden2 0 ", 1)
+    local economy
+    if record:sub(1, 8) == "linden5 " then
+        local code, tattoos, rest = record:match("^linden5 (%S+) (%S+) (.+)$")
+        economy = Economy.decode(code)
+        if not economy then return false end
+        record = (tattoos == "-" and "linden3 " or "linden4 " .. tattoos .. " ") .. rest
+    end
     local ink = record:match("^linden4 (%S+) ")
     if ink then
         if not Ink.valid(ink) then return false end
@@ -81,10 +92,13 @@ function Save.restore(world, player, players, data, radius)
     local age, name = registration:match("^(%d+) (.+)$")
     age = tonumber(age)
     if registration ~= "-" and not Registration.valid(name, age) then return false end
+    if economy and economy.rest > 0 and (standing or registration == "-") then return false end
     if not place(world, player, players, floor, point, standing, radius) then return false end
     player.state.look, player.state.mode, player.state.walk = look, mode, walk or 1
     player.wardrobe, player.created, player.resetUsed = wardrobe, registration ~= "-", reset == "1"
     player.characterName, player.characterAge, player.ink = name, age, ink
+    player.economy = economy or Economy.new()
+    if player.economy.rest > 0 then player.state.ragdoll = true end
     if rank and rank > 0 and world.roster then
         player.state.duty = rank
         world.roster:check(player)

@@ -8,6 +8,8 @@ local Ladder = require("games.linden.walkways.ladder")
 local Walkways = require("games.linden.walkways.plan")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
+local Economy = require("games.linden.economy.record")
+local Service = require("games.linden.economy.service")
 
 local Acts = require("games.linden.activities")
 local Runtime = require("games.linden.runtime")
@@ -41,7 +43,7 @@ function Game.spawn(id, name)
         x, z = (id - 17) % 16 - 7.5, 9.65 + math.floor((id - 17) / 16)
     end
     return {
-        id = id, name = name, speed = 0,
+        id = id, name = name, speed = 0, economy = Economy.new(),
         state = {floor = 0, mode = 2, wave = 0, sitting = false, look = Identity.initial(name)},
         x = x, z = z,
         yaw = side < 0 and -0.15 or 2.35,
@@ -49,6 +51,13 @@ function Game.spawn(id, name)
 end
 
 function Game.step(world, player, move, dt)
+    if world.exchange and player.created then
+        local transition = Service.step(world.exchange, player)
+        if player.economy.rest > 0 or transition then
+            player.move, player.speed = nil, 0
+            return
+        end
+    end
     return locomotion(world, player, move, dt, Game.radius)
 end
 
@@ -91,6 +100,7 @@ end
 
 function Game.action(world, player, players, action)
     if player.managed and not player.created then return false end
+    if player.economy and player.economy.rest > 0 then return false end
     local travel = action:match("^travel:(%w+)$")
     local state = player.state
     if state.climb and action ~= "use" and action ~= "voice" and not travel then return false end

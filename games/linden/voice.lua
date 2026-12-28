@@ -19,6 +19,7 @@ end
 
 -- Sound between rooms travels through their entrances. A closed door isolates the room.
 function Voice.gain(world, speaker, listener)
+    if speaker.economy and speaker.economy.rest > 0 then return 0 end
     if not Levels.same(speaker, listener) then return 0 end
     world = Levels.view(world, speaker.state.floor)
     local limit = Voice.range(speaker)
