@@ -41,16 +41,17 @@ function Beach.parasol(k, site)
     end
 end
 
+-- End the back and side panels at the canopy underside to keep their outer faces disjoint.
 function Beach.chair(k, site)
     k:box(0, 0.14, -0.05, 1.45, 0.52, 1.38, cane)
-    k:box(0, 0.98, -0.63, 1.45, 1.25, 0.18, cane)
+    k:box(0, 0.925, -0.63, 1.45, 1.14, 0.18, cane)
     k:box(0, 1.57, -0.24, 1.45, 0.15, 0.95, site.color)
     if k.detail == 2 then return end
     k:box(0, 0.448, 0.09, 1.36, 0.145, 1.11, linen)
     k:box(0, 0.99, -0.44, 1.3, 0.96, 0.22, linen)
     for side = -1, 1, 2 do
         k:box(side * 0.67, 0.58, 0.05, 0.105, 0.46, 1.24, cane)
-        k:box(side * 0.67, 1.13, -0.44, 0.11, 0.86, 0.4, cane)
+        k:box(side * 0.67, 1.0975, -0.44, 0.11, 0.795, 0.4, cane)
         k:box(side * 0.67, 0.8, 0.06, 0.137, 0.071, 1.26, k.timber)
         k:box(side * 0.315, 0.21, 0.66, 0.55, 0.179, 0.198, site.color)
     end
