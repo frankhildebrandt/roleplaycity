@@ -64,6 +64,12 @@ for i, b in ipairs(rows) do
     cells[world.grid:at(b.x, b.z)] = true
 end
 
+-- Leave a bank alongside the bend at the end of the timber row, not a cliff.
+for x = -2826, -2818, 2 do
+    local rise = world:height(x, -2694) - world:height(x, -2690)
+    assert(rise > 0 and rise < 2.1, "Forsttal roadside cut at " .. x)
+end
+
 -- The collision grid may carry multiple copies, but the renderer and lamp list must not.
 local Lamps = require("games.linden.scenery.buildings.terrace.lamps")
 local seen, lit = 0, 0

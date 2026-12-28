@@ -133,7 +133,7 @@ local function roadbed(x, z)
     if gap and gap > 2 then
         local edge, segment, t = Lanes.bend(x, z)
         if segment and edge < segment.road.bank then
-            -- The broad cut at the summit path tapers before it reaches either junction.
+            -- Taper the hillside cuts before they reach either junction.
             local road, along = segment.road, segment.start + t
             local bank = 3.5 + (road.bank-3.5) * fade((min(along, road.meters-along)-38)/34)
             local level = road.profile(along)
