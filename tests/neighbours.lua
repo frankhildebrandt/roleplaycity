@@ -25,6 +25,16 @@ for i, house in ipairs(houses) do
         end
     end
     local yaw = math.rad(house.yaw)
+    -- Check the sides of each forecourt as well as the centre of its doorway.
+    local u, v = house.facing * math.sin(yaw), house.facing * math.cos(yaw)
+    for side = -4, 4 do
+        for offset = 5, 10, 0.5 do
+            local x, z = house.x + offset*u + side*v, house.z + offset*v - side*u
+            local h = terrain.height(x, z)
+            assert(math.abs(terrain.height(x+0.5*u, z+0.5*v) - h) < 0.125, house.name or house.street)
+            assert(math.abs(terrain.height(x+0.5*v, z-0.5*u) - h) < 0.125, house.name or house.street)
+        end
+    end
     for _, distance in ipairs({5.35, 6.75, 7.6}) do
         local step = distance * house.facing
         if house.name then
@@ -71,10 +81,18 @@ local function bench(item)
     for _ = 1, 10 do sim:step() end
 end
 
-local props, seats = 0, 0
+local props, seats, bikes = 0, 0, 0
 for _, object in ipairs(Game.layout.objects.all) do
     if object.shape.id:match("^inselgut_") then
         props = props + 1
+        if object.shape.id:match("^inselgut_rad_") then
+            -- Axle offset from the centre of the frame in inselleben/wheels.py.
+            for _, dx in ipairs({-0.555, 0.555}) do
+                local y = terrain.height(object.x + object.c*dx, object.z - object.s*dx)
+                assert(math.abs(y - object.y) < 0.01, ("Bicycle off ground at %.2f, %.2f"):format(object.x, object.z))
+            end
+            bikes = bikes + 1
+        end
         if object.shape.seats and #object.shape.seats > 0 then
             assert(#object.shape.seats == 2)
             bench(object)
@@ -88,5 +106,6 @@ for _, object in ipairs(Game.layout.objects.all) do
         end
     end
 end
+assert(bikes >= 112)
 assert(#houses >= 228 and stores >= 115 and streetCount >= 19 and props >= 550 and seats >= 130)
 print(("Frontages %d, shops %d, streets %d, props %d, seats %d"):format(#houses, stores, streetCount, props, seats))

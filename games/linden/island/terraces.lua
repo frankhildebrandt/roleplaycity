@@ -12,7 +12,7 @@ return function(natural, fade)
         local _, segment, t = Lanes.nearest(site.x, site.z, true)
         if segment then
             local level = segment.road.grade(segment.start + t)
-            y = level + min(0.65, max(-0.65, (y - level) * 0.18))
+            y = level + min(0.28, max(-0.28, (y - level) * 0.18))
         end
         group.sum, group.count = group.sum + y, group.count + 1
         groups[site] = group
@@ -26,32 +26,37 @@ return function(natural, fade)
             shops:add({x = site.x, z = site.z, w = w, d = d}, site.x-w, site.z-d, site.x+w, site.z+d)
         end
         if site.y ~= 0 then
-            local x, z = site.x, site.z
-            local w, d = site.w / 2 + 11, site.d / 2 + 11
-            pads:add(site, x-w, z-d, x+w, z+d)
+            -- Extend the level foundation 2.5 m past the entrance for stalls and bike racks.
+            local u = site.yaw == 90 and 1.25 or 0
+            local v = 1.25 - u
+            local x, z = site.x + u * site.facing, site.z + v * site.facing
+            local w, d = site.w / 2 + u, site.d / 2 + v
+            local pad = {x = x, z = z, y = site.y, w = w, d = d}
+            pads:add(pad, x-w-11, z-d-11, x+w+11, z+d+11)
         end
     end
 
     -- Blend outside the foundation only. Asphalt and its immediate verge keep their grade.
     local function grade(x, z, y, roadGap)
-        if roadGap <= 4.5 then return y end
+        if roadGap <= 2.25 then return y end
         local list = pads:at(x, z)
         if not list then return y end
+        local verge = fade((roadGap - 2.25) / 2.5)
         local weight, total, amount = 0, 0, 0
         for i = 1, #list do
             local p = list[i]
-            local gap = max(abs(x - p.x) - p.w/2, abs(z - p.z) - p.d/2)
-            if gap <= 2 then
-                return y + (p.y - y) * fade((roadGap - 4.5) / 2.5)
+            local gap = max(abs(x - p.x) - p.w, abs(z - p.z) - p.d)
+            if gap <= 0.25 then
+                return y + (p.y - y) * verge
             elseif gap < 11 then
-                local influence = fade((11 - gap) / 9)
-                local factor = influence / (gap - 2)^2
+                local influence = fade((11 - gap) / 10.75)
+                local factor = influence / (gap - 0.25)
                 weight, total = weight + factor, total + p.y * factor
                 amount = max(amount, influence)
             end
         end
         if weight == 0 then return y end
-        return y + (total / weight - y) * amount * fade((roadGap - 4.5) / 2.5)
+        return y + (total / weight - y) * amount * verge
     end
 
     -- Continue the pavement under the shopfronts without paving residential gardens.

@@ -49,13 +49,15 @@ end
 
 -- Level plots have a small apron and a gradual transition back to the surrounding land.
 local pads = Buckets.new(96)
-local function platform(x, z, w, d, y, blend)
-    local pad = {x = x, z = z, w = w / 2, d = d / 2, y = y, blend = blend}
+local function platform(x, z, w, d, y, blend, slope)
+    local pad = {x = x, z = z, w = w / 2, d = d / 2, y = y, blend = blend, slope = slope or 0}
     local u, v = pad.w + blend, pad.d + blend
     pads:add(pad, x - u, z - v, x + u, z + v)
 end
 platform(435, 3465, 335, 284, 0, 125)
-platform(-3560, -700, 156, 196, 0, 130)
+platform(-3520, -700, 236, 196, 0, 150)
+-- A gently descending promenade connects the Oststrand shops without lifting the beach.
+platform(3112, -2084, 230, 92, 3.64, 130, -0.017)
 platform(-963, -6560, 130, 110, 6, 125)
 platform(1303, -2413, 35, 40, 0.5, 10)
 
@@ -68,7 +70,10 @@ local function natural(x, z)
         for i = 1, #list do
             local p = list[i]
             local gap = max(abs(x - p.x) - p.w, abs(z - p.z) - p.d)
-            if gap < p.blend then y = p.y + (y - p.y) * fade(gap / p.blend) end
+            if gap < p.blend then
+                local level = p.y + (x - p.x) * p.slope
+                y = level + (y - level) * fade(gap / p.blend)
+            end
         end
     end
     if distance < 30 then y = min(y, Terrain.sea + distance * 0.2) end

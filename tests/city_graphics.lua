@@ -39,6 +39,10 @@ local function street(suffix)
 end
 
 world.environment = Game.environment.preview(14)
+shot("wellenbrecher", 3196.8, -2095.4, 3192.7, -2099, 0.84, 1.66, 56)
+shot("korb", 3204.45, -2095.3, 3208.8, -2098.9, 0.64, 1.75, 52)
+shot("strandgasse", 3190, -2094.1, 3188.4, -2104, 0.95, 2.4, 73)
+if arg[3] == "cycles" then return end
 street("")
 shot("ecke", -108.4,-100, -111.5,-103.7, 0)
 shot("gosse", -110.1,-74, -115.5,-78.8, 0)
