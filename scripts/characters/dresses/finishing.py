@@ -41,7 +41,8 @@ def ruche(front, shoulder):
             t = np.linspace(0, 1, 14)
             x = s * (0.005 + 0.114 * t)
             y = shoulder - 0.158 - i * 0.014 + t * (0.056 - i * 0.030) - 0.024 * np.sin(t * np.pi)
-            front.tape(np.column_stack((x, y)), 0.009, 1 if i == 1 else 0)
+            rise = np.interp(t, [0, 0.20, 0.80, 1], [0.001, 0.004, 0.004, 0.001])
+            front.tape(np.column_stack((x, y)), 0.009, 1 if i == 1 else 0, rise)
     front.tape(np.linspace([0, shoulder - 0.145], [0, shoulder - 0.202], 6), 0.019, 1, 0.008)
     for y in np.linspace(shoulder - 0.154, shoulder - 0.193, 3):
         front.button(0, y, 0.005, 0.012)

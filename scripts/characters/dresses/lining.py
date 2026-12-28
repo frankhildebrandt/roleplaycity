@@ -11,12 +11,16 @@ from .sweep import hem_at
 
 
 def underlap(model, cut, rim, exposed, legs):
-    """Ease the hidden thigh edge under the lap and even the jagged cut through the skin quads."""
+    """Lift and tuck the hidden leg edges under short hems, then smooth the cut through the skin quads."""
     points = model.points.copy()
     if cut.hem > 0.54:
         ids = np.unique(model.faces[exposed])
         x, y, z = points[ids].T
         lip = hem_at(rim, x)
+        if 0.60 <= cut.hem < 0.66:
+            y += 0.022 * fade(lip - 0.112, lip - 0.040, y)
+            points[ids, 1] = y
+            points[ids, 0] -= 0.014 * np.sign(x) * fade(0.135, 0.184, abs(x)) * fade(lip - 0.096, lip - 0.026, y)
         overlap = fade(lip - 0.024, lip + 0.026, y)
         inset = 0.041 if cut.hem > 0.60 else 0.022
         points[ids, 2] += inset * overlap * fade(-0.005, -0.112, z)

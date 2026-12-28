@@ -123,7 +123,9 @@ class Bodice:
         if cut.style in ("sundress", "pinafore", "heart"):
             draw_straps(points, model.joints["upperarm_r"], cut.style, ids, model.faces[exposed])
         if cut.style == "heart":
-            necklines.sweetheart(model, points, cloth, model.faces[exposed])
+            values = necklines.sweetheart(model, values, cloth, model.faces[exposed], borders[0], edges[0])
+            local = np.searchsorted(ids, cloth)
+            points = values[:, :3]
         smooth = normals(points, np.vstack((model.faces[~covered], cloth)))
         shapes = {key: values[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
         if cut.style in necklines.OPEN:

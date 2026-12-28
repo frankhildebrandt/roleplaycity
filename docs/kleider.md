@@ -50,6 +50,19 @@ in die Geometrie geschnitten und mit der sichtbaren Haut vernäht. Die
 Schulterbreite steuert die Ausschnittweite. Rücken und Ärmel bleiben separat
 formbar. Die Kleider sind blickdicht, auch am Futter und unter der Spitze.
 
+Die Herzrobe erhält ihre endgültige Naht erst nach dem Formen der Bögen.
+An den Trägern folgt die Stoffkante dem neuen Verlauf. Der Test in
+[tests/dresses.py](../tests/dresses.py) prüft die Blickrichtung der
+angrenzenden Dreiecke beider Stoff- und Hautkanten in allen 63 Kombinationen
+aus Statur und Muskulatur je Körper. Am Raffkleid laufen die Stoffbänder
+flach zur Knopfleiste und zur Seite aus.
+
+Bei den kurzen Schnitten 11, 12, 16 und 22 verteilt sich die Zugabe an
+den Knien über die Vorderbahn und die Seiten. Das Futter schließt dadurch
+näher am Saum ab. Die überarbeiteten Bahnen wurden erneut in 362.880
+Sprintproben auf Kontakte mit den Beinen und den Standardschuhen geprüft.
+Die Stand- und Sitzprobe mit allen 23 Schnitten wurde ebenfalls wiederholt.
+
 Als gestalterische Orientierung für die vier offenen Ausschnitte dienten
 öffentliche Produktseiten und deren Bildbeschreibungen. Sämtliche Schnitte
 und Verzierungen sind im Projekt konstruiert. Fotos, Musterdateien und

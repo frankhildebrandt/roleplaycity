@@ -1,5 +1,6 @@
 """Verify the shipped dress libraries, including welded skin, trim and all body shapes."""
 
+from itertools import product
 from types import SimpleNamespace
 
 import numpy as np
@@ -57,6 +58,20 @@ def corners(part):
     return {triangle.tobytes() for triangle in part.corners()}
 
 
+def check_lobes(part, seam, shoulder):
+    """Both panels at the sweetheart seam must face forward on every build."""
+    touches = np.array([tuple(key) in seam for key in part.keys])
+    faces = part.faces[touches[part.faces].any(axis=1)]
+    x, y, z = part.points[faces].mean(axis=1).T
+    faces = faces[(abs(x) < 0.100) & (y > shoulder - 0.143) & (y < shoulder + 0.008) & (z < -0.080)]
+    assert len(faces) > 30
+    for build, fitness in product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)):
+        points = part.points[faces] + abs(build) * part.offsets[int(build > 0)][faces]
+        points += abs(fitness) * part.offsets[2 + int(fitness > 0)][faces]
+        a, b, c = points.transpose(1, 0, 2)
+        assert np.all(np.cross(b - a, c - a)[:, 2] < 0), ("Fold at neckline", build, fitness)
+
+
 def neckline(model, number, dress, trim, painted):
     """Verify the four silhouettes and restrict borrowed collar texels to the upper chest."""
     width, shoulder, _ = model.joints["upperarm_r"]
@@ -69,6 +84,9 @@ def neckline(model, number, dress, trim, painted):
     expected = swatches(points, model, SKIN, True)
     assert np.max(abs(uv[extra] * 2048 - 0.5 - expected)) < 0.001
     shared = set(map(tuple, dress.keys)) & set(map(tuple, trim.keys))
+    if number == 21:
+        check_lobes(dress, shared, shoulder)
+        check_lobes(trim, shared, shoulder)
     x, y, z = np.array(list(shared))[:, :3].T
     front = (z < -0.080) & (y > shoulder - 0.15) & (abs(x) < width * 0.75)
     for side in (-1, 1):

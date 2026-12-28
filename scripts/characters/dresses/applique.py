@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from .bindings import shifted
 from .shell import unit
 
 
@@ -21,7 +20,9 @@ class Surface:
         self.inverse = np.linalg.inv(np.stack((b - a, c - a), axis=1)[facing, :, :2])
 
     def raise_by(self, row, height):
-        return shifted(row, [0, 0, self.outward * height])
+        raised = row.copy()
+        raised[:, 2] += self.outward * height
+        return raised
 
     def pin(self, xy, lift):
         """Project the pattern onto the outermost layer, interpolating all rig attributes."""

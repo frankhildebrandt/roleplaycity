@@ -45,7 +45,7 @@ def short_hem(model, cut, row, hip):
     if cut.hem < 0.66:
         knee = fade(hip - 0.12, hip - 0.26, y) * fade(0.225, 0.17, abs(x)) * fade(-0.02, -0.16, z)
         support += 0.045 * knee
-        y += 0.045 * knee
+        y += 0.021 * front + 0.024 * (level - back)
     carry = support / np.maximum(1 - waist, 1e-8)
     weights *= (1 - carry)[:, None]
     waist += carry

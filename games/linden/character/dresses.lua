@@ -15,7 +15,7 @@ Dresses.names = {
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
-Dresses.openings = {[21] = 0.101, [22] = 0.083, [23] = 0.107, [24] = 0.120}
+Dresses.openings = {[21] = 0.109, [22] = 0.083, [23] = 0.107, [24] = 0.120}
 
 -- Expose the legs separately so hosiery can follow the same cut down to the shared ankle rings.
 function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
