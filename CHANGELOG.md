@@ -6,6 +6,10 @@ Die [aktuellen Spielhinweise dieses Quellstands](cmd/gateway/web/neu.md) stehen 
 
 Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Veröffentlichungen pro Kalendermonat nach Berliner Zeit, beginnend mit 1.
 
+## 29. Dezember 2026
+
+- **[2026.12.14 · Neuer Launcher ohne OpenGL](cmd/lindenbote/history/2026.12.14.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587249400907042949) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/d9f0cacfb0d0ee035ac3760a83fffb2767030e36)
+
 ## 28. Dezember 2026
 
 - **[2026.12.13 · 14 neue Fahrzeuge und eure eigene Werkstatt](cmd/lindenbote/history/2026.12.13.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587222725125083269) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b4edb913117b539cf6d92c0d7c60afca65b38d09)
