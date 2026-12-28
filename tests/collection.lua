@@ -38,6 +38,21 @@ for i = 1, 70 do
 end
 assert(not Look.valid(rest .. symbols[1]))
 
+-- This fully dressed profile and its inventory were captured before expanding the two cut fields.
+local previous = "LMvUNfnFWgxDN5MkEcB3avEJavEevp_pCOocF5VWO3KGg6wRODpO3x_qbmLuD-p5LnTizqAHOLbzE2Hxess0c0A5Vb7WPLP74omWqy7Y4GUS7mTwV6u4e2Ks1G"
+local saved = Look.decode(previous)
+assert(saved.coat == 53 and saved.shoeCut == 47 and saved.glovesColor == 129 and saved.coatClosure == 1)
+assert(Look.encode(saved) == previous)
+local oldRecord = Ownership.initial(previous)
+local checksum = 0
+for i = 1, #oldRecord do checksum = (checksum*131 + oldRecord:byte(i)) % 2147483647 end
+assert(#oldRecord == 2012 and checksum == 1307794820 and Ownership.valid(oldRecord))
+assert(Ownership.has(oldRecord, "coatClosure", 2))
+saved.coatClosure = 2
+assert(Ownership.accept(oldRecord, Look.decode(previous), saved, false, false))
+assert(Ownership.add(oldRecord, saved) == oldRecord)
+assert(Look.decode(Look.encode(saved)).coatClosure == 2)
+
 -- Accepted prefixes must have a unique representation even when the last symbol spans two fields.
 local seed = 41
 local function pick(count)
@@ -60,7 +75,7 @@ end
 
 -- A high palette entry cannot change the ownership bits of the adjacent cut or the old palette.
 for _, key in ipairs(details) do
-    for _, n in ipairs({2, 31, 32, 33, 64, 65, 66, 127, 128, 129}) do
+    for _, n in ipairs({2, 31, 32, 33, 64, 65, 66, 103, 127, 128, 129, 147, 148}) do
         if n <= Look.limits[key] then
             local draft = Look.neutral()
             draft[key] = n

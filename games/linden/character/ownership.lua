@@ -21,9 +21,15 @@ end
 
 local index, neutral = {}, ""
 local function reserve(key, room)
-    local free = key == "mascotHead" and 3 or 2 ^ (Ownership.empty(key) - 1)
+    local free = (key == "mascotHead" or key == "coatClosure") and 3 or 2 ^ (Ownership.empty(key) - 1)
     neutral = neutral .. string.rep("0", room / 4 - 2) .. ("%02x"):format(free)
     index[key] = {last = #neutral, room = room}
+end
+
+local extensions = {coat = 128, shoeCut = 192}
+local function extend(entry, room)
+    neutral = neutral .. string.rep("0", (room - 64) / 4)
+    entry.room, entry.extension = room, #neutral
 end
 
 -- Keep the original bit positions. The extra palette choices follow the entire released block.
@@ -32,11 +38,15 @@ for i, key in ipairs(keys) do
 end
 for _, key in ipairs(keys) do
     local entry = index[key]
+    if key == "coatClosure" then
+        -- Freeze the end of the published accessory block before any new slots are assigned.
+        extend(index.coat, extensions.coat)
+        extend(index.shoeCut, extensions.shoeCut)
+    end
     if not entry then
         reserve(key, Look.limits[key] > 128 and 132 or Look.limits[key] > 64 and 128 or 64)
-    elseif entry.room == 64 and Look.limits[key] > 64 then
-        neutral = neutral .. string.rep("0", 16)
-        entry.room, entry.extension = 128, #neutral
+    elseif entry.room == 64 and Look.limits[key] > 64 and not extensions[key] then
+        extend(entry, 128)
     end
 end
 
