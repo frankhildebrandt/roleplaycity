@@ -1,0 +1,48 @@
+"""Keep the five articulated fingers, with either full coverage or individual open hems."""
+
+from types import SimpleNamespace
+
+import numpy as np
+
+from dresses.shell import loops, unit
+from underwear.finish import garment
+from underwear.panels import BAND, Panels, SKIN
+
+
+def glove(arm):
+    """Reuse the split glove for the full fabric hand and the untouched opposite classic glove."""
+    model = arm.model
+    source = model.gloves
+    faces = source.faces[(source.points[source.faces, 0] * arm.sign > 0).all(axis=1)]
+    ids, index = np.unique(faces, return_inverse=True)
+    index = index.reshape(-1, 3)
+    mesh = SimpleNamespace(uv=source.uv[ids], normals=source.normals[ids], secondary=np.zeros((len(ids), 2)),
+                           triangles=np.stack((index, index), axis=2))
+    targets = {k: delta[ids] for k, delta in source.deltas.items()}
+    library = model.library
+    library.part("armGlove" + arm.side, mesh, source.points[ids], source.weights[ids],
+                 "male_casualsuit05.jpg", targets=targets, visible=False)
+    part, = library.document["meshes"][-1]["primitives"]
+    for key, target in zip(targets, part["targets"], strict=True):
+        target["NORMAL"] = library.accessor(source.turns[key][ids], sparse=True)
+    return faces
+
+
+def fingerless(arm, faces):
+    """Cut through the proximal phalanges. The thumb starts one joint further into the palm."""
+    model = arm.model
+    source = model.gloves
+    reach = np.zeros(len(model.joints))
+    for i, joint in enumerate(model.joints):
+        if joint.startswith(("thumb", "index", "middle", "ring", "pinky")):
+            reach[i] = int(joint.split("_")[1]) - joint.startswith("thumb")
+    values = dict(points=source.points, normal=source.normals, weights=source.weights, **source.deltas)
+    piece = Panels(faces, source.uv[faces], values)
+    v = piece.values
+    v["end"] = (1.14 - v["weights"] @ reach) * 32
+    piece.cut(v["end"], SKIN)
+    piece.binding(v["end"], 3.8, BAND)
+    assert len(list(loops(piece.faces[piece.material >= 0]))) == 6
+    v["outer"] = piece.points.copy()
+    piece.points[:] -= 0.004 * unit(v["normal"])
+    garment(piece, SimpleNamespace(library=model.library, deltas=source.deltas), "armOpen" + arm.side)
