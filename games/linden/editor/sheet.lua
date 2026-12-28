@@ -3,6 +3,7 @@ local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Style = require("games.linden.editor.style")
 local Panel = require("games.linden.ui.panel")
+local Inventory = require("games.linden.economy.ui")
 local Sheet = {}
 Sheet.__index = Sheet
 
@@ -37,6 +38,12 @@ function Sheet:layout()
     local view = self.editor.preview.view
     local zoom = view and view ~= "full" and not self.duty
     return Panel.layout(#pages, #pages[self.page], zoom)
+end
+
+function Sheet:switch()
+    local l = self:layout()
+    local w, h = math.min(192, l.stage - 2*l.pad), l.small and 31 or 41
+    return {x = l.pad, y = l.titleY-h/2, w = w, h = h, cx = l.pad+w/2, cy = l.titleY}
 end
 
 function Sheet:select(page)
@@ -85,6 +92,10 @@ end
 function Sheet:control()
     local editor, pressed = self.editor, input.pressed
     if pressed(key.escape) or pressed(string.byte("I")) then return editor:cancel() end
+    if editor.economy and (pressed(string.byte("B")) or input.clicked(0) and Panel.hit(self:switch(), input.position())) then
+        editor.inventory = Inventory.new(editor)
+        return
+    end
     if pressed(key.enter) then return editor:save() end
     if pressed(key.tab) or pressed(string.byte("E")) then return self:select(self.page + 1) end
     if pressed(string.byte("Q")) then return self:select(self.page - 1) end
@@ -127,6 +138,7 @@ function Sheet:draw(layout)
     local mint, paper, soft = 0x91e2c6, 0xfff9ee, 0xb8c9cd
     local rank = require("games.linden.duty.ranks")[self.duty]
     Panel.draw(layout, fonts, profile.name, rank or profile.age .. " Jahre", titles, self.page)
+    if editor.economy then Panel.button(fonts.bold, self:switch(), "B   Taschen & Geld", true, layout.small) end
     for i, area in ipairs(layout.rows) do
         local field = pages[self.page][i]
         local row, value = entries[field], Dressing.value(editor.draft, field)

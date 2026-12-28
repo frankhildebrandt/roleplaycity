@@ -1,0 +1,13 @@
+require("tests.economy.journal")
+require("tests.economy.money")
+require("tests.economy.record")
+require("tests.economy.actions")
+require("tests.economy.transfers")
+require("tests.economy.lan")
+require("tests.economy.needs")
+require("tests.economy.salary")
+require("tests.economy.recovery")
+require("tests.economy.release")
+require("tests.economy.walk")
+require("tests.economy.network")
+if not dedicated then require("tests.economy.ui") end

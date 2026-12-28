@@ -41,6 +41,7 @@ local Client = require("engine.client")
 local Templates = require("games.linden.editor.templates")
 
 local client = Client.new(Game, {name = "Frank", slot = 0, hidden = true})
+if arg[2] == "economy" then return require("tests.economy.graphics")(client, Game) end
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "dresses" then return require("tests.dresses_graphics")(client.scene.renderer) end
 if arg[2] == "clothing" then return require("tests.layers")(client.scene.renderer) end

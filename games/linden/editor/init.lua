@@ -175,6 +175,7 @@ function Editor:control(dt)
     if self.pending or not window.focused() then self.drag = nil return end
     if self.form then return self.form:control() end
     if self.studio then return self.studio:control() end
+    if self.inventory then return self.inventory:control() end
     if self.sheet then return self.sheet:control() end
     edit(self, dt)
 end
@@ -193,7 +194,7 @@ function Editor:cancel()
 end
 
 function Editor:finish()
-    self.studio = nil
+    self.studio, self.inventory = nil, nil
     self.sheet, self.form, self.registration, self.picker = nil, nil, nil, nil
     self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil
     self.active, self.draft, self.drag = false, nil, nil
@@ -222,9 +223,18 @@ function Editor:sync(session)
         return
     end
     local me = session.players[session.id]
+    if session.inbox and session.inbox.paused then
+        self.inventory = nil
+        return
+    end
     if self.studio then return self.studio:sync(session, me) end
     if self.sheet and me and self.sheet.duty ~= me.state.duty then self:finish() end
-    if session.managed then return Account.sync(self, session, me) end
+    if session.managed then
+        self.economy = session.inbox and (not session.game or session.game.id == "linden")
+        Account.sync(self, session, me)
+        if self.inventory then self.inventory:sync(session) end
+        return
+    end
     if not me or not self.desired or me.state.look == self.desired then return end
     local now = clock.now()
     if now < self.nextSend then return end
@@ -233,6 +243,10 @@ function Editor:sync(session)
 end
 
 function Editor:render(renderer, time)
+    if self.inventory then
+        window.begin()
+        return self.inventory:draw()
+    end
     local special = self.form or self.sheet or self.studio
     local layout = special and special:layout() or self:layout()
     window.begin()

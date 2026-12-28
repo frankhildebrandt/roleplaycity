@@ -92,10 +92,10 @@ function Register:draw(l)
     if self.confirm then
         info(l, fonts, l.rows[1].cy, {
             "Du kannst deine Figur einmalig ersetzen.",
-            "Beim endgültigen Speichern gehen Name,",
-            "Aussehen, Kleidung, Kontakte und Standort",
-            "deiner bisherigen Figur verloren.",
-            "Bis dahin kannst du abbrechen.",
+            "Name, Kleidung, Taschen, Schlüssel,",
+            "Kontakte und Standort gehen verloren.",
+            "Geld und Gehaltszeit bleiben erhalten.",
+            "Bis zum Speichern kannst du abbrechen.",
         })
     else
         for i, field in ipairs({"RP-Name", "Alter in Jahren"}) do

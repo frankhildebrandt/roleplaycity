@@ -2,11 +2,14 @@ local nearby = require("games.linden.social.nearby")
 local Text = require("games.linden.social.text")
 local Calls = require("games.linden.social.calls")
 local Ink = require("games.linden.tattoos.service")
+local Economy = require("games.linden.economy.service")
 local Exchange = {}
 Exchange.__index = Exchange
 
 function Exchange.new(sim, send)
-    return setmetatable({sim = sim, send = send, calls = Calls.new(send), serial = 4100}, Exchange)
+    local self = setmetatable({sim = sim, send = send, calls = Calls.new(send), serial = 4100}, Exchange)
+    if sim.game.id == "linden" then sim.world.exchange = self end
+    return self
 end
 
 -- Phone numbers belong to a connection. A recycled ENet slot never inherits a conversation.
@@ -16,6 +19,7 @@ function Exchange:join(player)
     player.credits, player.refill = 6, self.sim.tick
     self.send(player.id, "number " .. player.number)
     Ink.join(self, player)
+    if self.sim.game.id == "linden" then Economy.join(self, player) end
 end
 
 local function withdraw(self, sender, recipient, reason)
@@ -24,11 +28,15 @@ local function withdraw(self, sender, recipient, reason)
     self.send(recipient.id, "withdraw " .. reason)
 end
 
-function Exchange:leave(player)
-    Ink.leave(self, player)
+function Exchange:interrupt(player)
     self.calls:finish(player, "offline")
     if player.offer then withdraw(self, player, player.offer, "offline") end
     if player.invite then withdraw(self, player.invite, player, "offline") end
+end
+
+function Exchange:leave(player)
+    Ink.leave(self, player)
+    self:interrupt(player)
     for _, peer in pairs(player.contacts) do
         peer.contacts[player.number] = nil
         self.send(peer.id, "gone " .. player.number)
@@ -38,6 +46,7 @@ end
 function Exchange:offer(player, id)
     local peer = self.sim.players[tonumber(id)]
     if not nearby(self.sim.world, player, peer) then return self.send(player.id, "error far") end
+    if peer.economy and peer.economy.rest > 0 then return self.send(player.id, "error busy") end
     if player.invite or player.offer or peer.invite or peer.offer or player.contacts[peer.number] then
         return self.send(player.id, "error pending")
     end
@@ -74,6 +83,10 @@ end
 
 function Exchange:receive(player, data)
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
+    if player.economy and player.economy.rest > 0 then return end
+    if data:sub(1, 5) == "econ " and self.sim.game.id == "linden" then
+        return Economy.receive(self, player, data:sub(6))
+    end
     local device = data:match("^device ([012])$")
     if device then
         player.device = device ~= "0" and tonumber(device) or nil
@@ -110,6 +123,7 @@ function Exchange:receive(player, data)
         local x, z = math.floor(player.x + 0.5), math.floor(player.z + 0.5)
         return self:deliver(player, peer, ("pin %d %d"):format(x, z))
     end
+    if peer.economy and peer.economy.rest > 0 then return reject("busy") end
     self.calls:dial(player, peer, tick)
 end
 

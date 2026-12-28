@@ -142,7 +142,12 @@ function Client:control(dt)
     end
     local x, z, run, talk, control = 0, 0, false, false, false
     local automatic = false
-    if settings and settings.active then
+    local paused = self.session.inbox and self.session.inbox.paused
+    if paused then
+        if self.hud and self.hud.device then self.hud:dismiss(true) end
+        if self.gestures and self.gestures.active then self.gestures:close() end
+        if input.pressed(key.escape) and window.focused() then self.quit = true end
+    elseif settings and settings.active then
         settings:control()
         settings:apply(self)
     elseif self.gestures and self.gestures.active then
@@ -174,7 +179,7 @@ function Client:control(dt)
     modal = modal or (self.gestures and self.gestures.active)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
     local device = self.hud and self.hud.device
-    if self.camera then self.camera:capture(ready and not device) end
+    if self.camera then self.camera:capture(ready and not device and not paused) end
     self:transmit(ready and talk or false, ready and automatic and (not device or self.hud.app == "call"))
     self.session.host:flush()
 end
@@ -183,7 +188,8 @@ function Client:render(time, capture)
     local inbox = self.session.inbox
     self.voice:update(self.session.players, inbox and inbox.line)
     local player = self.actors.visible[self.session.id]
-    local editing = self.editor and self.editor.active and player
+    local paused = player and inbox and inbox.paused
+    local editing = not paused and self.editor and self.editor.active and player
     local afterSubmit
     if editing then
         self.editor:render(self.scene.renderer, time)
@@ -203,13 +209,14 @@ function Client:render(time, capture)
     else
         window.begin()
     end
-    if self.settings and self.settings.active and player then
+    if not paused and self.settings and self.settings.active and player then
         self.settings:render(self.scene.lens ~= nil)
-    elseif self.gestures and self.gestures.active and player then
+    elseif not paused and self.gestures and self.gestures.active and player then
         self.gestures:render()
-    elseif not editing then
+    elseif not paused and not editing then
         self.hud:present(self.style.view(self), time)
     end
+    if player and self.hud and self.hud.notice then self.hud:notice(inbox) end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish(afterSubmit)
 end

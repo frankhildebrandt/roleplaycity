@@ -86,4 +86,24 @@ function Hud:present(view, time)
     end
 end
 
+-- Critical gameplay messages stay readable over menus even when phone banners are disabled.
+function Hud:notice(inbox)
+    if not inbox or not inbox.paused and not inbox.warning then return end
+    local now, message = clock.now()
+    if inbox.paused then
+        local seconds = math.max(0, math.ceil(inbox.paused - now))
+        message = ("Bewusstlos · Du wachst automatisch auf · %d:%02d min"):format(math.floor(seconds/60), seconds%60)
+    elseif inbox.warning.untilTime > now then
+        message = inbox.warning.text
+    else
+        inbox.warning = nil
+        return
+    end
+    local w, h = window.size()
+    local width, y = math.min(w-32, 580), inbox.paused and h/2 or h-64
+    overlay.rect((w-width)/2, y-24, width, 48, 12, 0xee11232a)
+    local Panel = require("games.linden.ui.panel")
+    Panel.label(self.fonts.bold, message, w/2, y, 18, 0xffc399, width-24, "center")
+end
+
 return Hud

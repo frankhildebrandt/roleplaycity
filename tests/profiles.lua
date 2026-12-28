@@ -54,7 +54,8 @@ end
 local function reset()
     local store = memory()
     local old = Save.encode(registered(Game.spawn(1, "Jule")))
-    store.records.Jule = old:gsub("^linden2 0 ", "linden1 ")
+    store.records.Jule = old:gsub("^linden5 %S+ %- 1 0 0 ", "linden1 ")
+    assert(store.records.Jule:match("^linden1 "))
     local sim = Simulation.new(Game, store)
     local player = assert(sim:join(1, "Jule"))
     assert(player.created and player.resetUsed == false and store.records.Jule == old)
@@ -210,7 +211,8 @@ local function malformed()
     local store = memory()
     local sim = Simulation.new(Game, store)
     local p = registered(Game.spawn(1, "Mila"))
-    local data = assert(Save.encode(p))
+    local data = assert(Save.encode(p)):gsub("^linden5 %S+ %- 1 0 ", "linden2 ")
+    assert(data:match("^linden2 "))
     for _, bad in ipairs({
         "return {created=true}", data:sub(1, -2), data .. "extra", data:gsub("linden2", "linden3"),
         data:gsub("linden2 0", "linden2 2"), data:gsub("linden2 0 %S+", "linden2 0 " .. string.rep("_", 29)),

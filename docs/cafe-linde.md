@@ -2,7 +2,7 @@
 
 ![Café Linde mit Gästen an einem der beiden Außentische](cafe-linde.jpg)
 
-Direkt am Startpunkt steht das Café mit fünf Tischen und zehn benutzbaren Stühlen. Geh zur grünen Tür und benutze die Interaktion. Innen kannst du dich an einen Tisch setzen oder an beiden Enden der Theke in den Servicebereich gehen. Die Tür, die Sitzbelegung und die Sprachreichweite regelt das Spiel. Kasse, Speisen und Maschinen sind Requisiten.
+Direkt am Startpunkt steht das Café mit fünf Tischen und zehn benutzbaren Stühlen. Geh zur grünen Tür und benutze die Interaktion. Innen kannst du dich an einen Tisch setzen oder an beiden Enden der Theke in den Servicebereich gehen. Die Tür, die Sitzbelegung und die Sprachreichweite regelt das Spiel. An der Kasse kannst du über [**I → B**](wirtschaft.md) Croissants, Cappuccino und Wasser kaufen. Die Maschinen bleiben Requisiten.
 
 ## Einen Tisch an einem anderen Ort decken
 

@@ -48,7 +48,7 @@ end
 -- Project actual movement onto the opening. Walking along the facade must not trigger it.
 local function approaching(door, player, radius)
     local move = player.move
-    if not move or player.state.sitting or (player.state.floor or 0) ~= 0 then return false end
+    if not move or player.state.sitting or player.state.ragdoll or (player.state.floor or 0) ~= 0 then return false end
     local u, v = localPoint(door, player.x, player.z)
     if math.abs(v) > 4 or math.abs(u) > door.w / 2 + 0.65 then return false end
     local du = door.cos * move.x - door.sin * move.z

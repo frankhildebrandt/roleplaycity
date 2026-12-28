@@ -6,7 +6,7 @@ local function profileStore(game, config)
     local directory = os.getenv("RPC_PROFILES")
     if not directory then
         assert(not os.getenv("RPC_ADMISSIONS"), "Authenticated servers require RPC_PROFILES")
-        if config.host ~= "127.0.0.1" then return end
+        if config.host ~= "127.0.0.1" then return Profiles.temporary(8 * game.capacity) end
         local home = os.getenv("LOCALAPPDATA") or os.getenv("HOME") or os.getenv("USERPROFILE")
         directory = assert(home, "Set RPC_PROFILES for this server") .. "/.roleplaycity/" .. game.id .. "/local"
     end

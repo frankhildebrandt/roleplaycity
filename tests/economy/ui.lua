@@ -1,0 +1,220 @@
+local Game = require("games.linden")
+local Client = require("engine.client")
+local Editor = require("games.linden.editor")
+local Fixture = require("tests.economy.fixture")
+local Money = require("games.linden.economy.money")
+local Needs = require("games.linden.economy.needs")
+local Protocol = require("engine.protocol")
+local Voice = require("engine.voice")
+
+local f = Fixture.new()
+local me, inbox = f:join(1, "Nora")
+local peer = f:join(2, "Emil")
+me.x, me.z, peer.x, peer.z = 0, 5, 1, 5
+f:send(me, "offer 2")
+f:send(peer, "agree " .. me.number)
+local inputBefore, graphics, size, focus = input, overlay, window.size, window.focused
+local event, width, height, labels = {}, 560, 420, {}
+window.size = function() return width, height end
+window.focused = function() return not event.blur end
+input = {
+    pressed = function(code) return code == event.key end, repeated = function() return false end,
+    down = function() return false end, clicked = function(button) return button == 0 and event.x ~= nil end,
+    mouse = function() return false end, delta = function() return 0, 0 end,
+    wheel = function() return event.wheel or 0 end, position = function() return event.x or 0, event.y or 0 end,
+    command = function() return false end, codepoint = function() return event.text and table.remove(event.text,1) or 0 end,
+}
+local function noop() end
+overlay = {rect = noop, glow = noop, clear = noop, line = noop}
+local font = {}
+function font:width(text, px) return #text * px * .52 end
+function font:draw(text, x, y, px)
+    labels[text] = true
+    assert(x >= -1 and x+self:width(text, px) <= width+1 and y >= 0 and y+px <= height+1, text)
+end
+local editor = Editor.new({name = "Nora", hidden = true}, {serif = font, body = font, bold = font})
+local session = {game = Game, id = 1, managed = true, inbox = inbox, host = {flush = noop}}
+session.players = Protocol.readSnapshot(Protocol.snapshot(f.sim, me), Game).players
+session.profile = Game.characters.parse(Game.characters.packet(me, "ready"))
+function session:action(data)
+    assert(data:sub(1, 9) == "app econ ", data)
+    self.sent = data
+    if not self.hold then f:send(me, data:sub(5)) end
+end
+function session:move(x, z, run) assert(x == 0 and z == 0 and not run) end
+local client = setmetatable({
+    style = require("games.linden.client"), game = Game, editor = editor, session = session,
+    voice = Voice.new(require("tests.devices").new(7)),
+}, Client)
+client.dispatch = function(action) client:action(action) end
+editor:sync(session)
+
+local function step(keys)
+    event, labels = keys or {}, {}
+    client:control(1/60)
+    if editor.inventory then editor.inventory:draw() end
+end
+local function press(k) step({key = type(k) == "string" and string.byte(k) or k}) end
+local function click(area) step({x = area.cx, y = area.cy}) end
+local function row(index) click(editor.inventory:layout().rows[index]) end
+local function tab(index) click(editor.inventory:layout().tabs[index]) end
+local function typeAmount(text) step({text = {text:byte(1, -1)}}) end
+
+-- Opening the original wardrobe must not fetch finances or lose a draft when switching back.
+press("I")
+local sheet = editor.sheet
+assert(sheet and not editor.inventory and not session.sent)
+sheet:select(2)
+local draft = editor.draft
+click(sheet:switch())
+assert(editor.inventory and labels["Hosentaschen"] and labels[Money.format(me.economy.cash)])
+press("B")
+assert(editor.sheet == sheet and sheet.page == 2 and not editor.inventory and editor.draft == draft)
+press("B")
+press("E")
+assert(labels["Bargeld geben"])
+row(1)
+row(1)
+typeAmount("2,50")
+assert(labels["Prüfen"] and labels["An Emil West"])
+local balance = me.economy.cash
+press(key.enter)
+assert(labels["Bestätigen"] and labels["2,50 EUR"] and me.economy.cash == balance)
+step({blur = true, key = key.enter})
+assert(me.economy.cash == balance)
+press(key.escape)
+assert(me.economy.cash == balance)
+press(key.enter)
+click(editor.inventory:layout().next)
+assert(me.economy.cash == balance - 250 and peer.economy.cash == balance + 250)
+assert(labels["Zahlung bestätigt."])
+press("I")
+assert(not editor.active and not editor.inventory)
+
+width, height = 1280, 800
+f:visit(me, "shop")
+press("I")
+press("B")
+assert(labels["Bankservice"] and labels["Gehalt"])
+row(4)
+row(2)
+assert(me.economy.pack and labels["Gekauft und verstaut."])
+tab(1)
+row(1)
+row(1)
+row(2)
+assert(me.economy.pack.water == 1 and not me.economy.pocket.water)
+
+-- A delayed answer must not submit another request, including when Enter is hit twice.
+tab(2)
+row(2)
+for _, bad in ipairs({"-1", "+1", "1.0,2", "999999,999"}) do
+    typeAmount(bad)
+    assert(not labels["Prüfen"])
+    for _ = 1, #bad do press(key.backspace) end
+end
+typeAmount("0,001")
+assert(not labels["Prüfen"])
+press(key.backspace)
+press(key.backspace)
+typeAmount("5")
+assert(labels["Prüfen"])
+press(key.enter)
+session.hold = true
+press(key.enter)
+local held = session.sent
+assert(held:match(" deposit 5$") and labels["Warte auf den Server ..."])
+session.sent = nil
+press(key.enter)
+assert(not session.sent)
+session.hold = nil
+f:send(me, held:sub(5))
+editor:sync(session)
+step()
+assert(labels["Zahlung bestätigt."] and me.economy.cash == balance-255)
+row(4)
+row(1)
+typeAmount("10")
+press(key.enter)
+assert(labels["Bestätigen"])
+f.sim:leave(peer.id)
+step()
+assert(not labels["Bestätigen"])
+press(key.enter)
+assert(not session.sent)
+press("I")
+f:visit(me, "motel")
+press("I")
+press("B")
+tab(3)
+row(1)
+row(1)
+assert(me.economy.locker)
+row(1)
+assert(labels["Leer"])
+press(key.escape)
+row(2)
+row(1)
+row(3)
+assert(me.economy.locker.bread == 1)
+press("B")
+assert(not editor.inventory and editor.sheet)
+press("I")
+assert(not editor.active)
+
+-- A second intoxicant warns and defaults to cancelling. After recovery the wardrobe draft still exists.
+width, height = 560, 420
+f:visit(me, "kneipe")
+press("I")
+press("B")
+row(1)
+row(1)
+row(1)
+row(1)
+assert(me.economy.pocket.beer == 2)
+tab(1)
+row(1)
+row(1)
+row(1)
+assert(me.economy.effect == "beer" and me.economy.pocket.beer == 1)
+row(1)
+row(1)
+assert(labels["Aktiver Rausch"] and labels["Trotzdem konsumieren"])
+press(key.enter)
+assert(me.economy.pocket.beer == 1 and not labels["Aktiver Rausch"])
+row(1)
+row(2)
+assert(me.economy.risk == Needs.delay and not me.economy.pocket.beer)
+local hud = require("games.linden.hud").new(editor.fonts, noop)
+hud:notice(inbox)
+assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
+local realTime, now = clock.now, clock.now()
+clock.now = function() return now end
+inbox:receive("econ sleep 121")
+assert(not inbox.paused)
+f:advance(Needs.delay)
+editor:sync(session)
+assert(inbox.paused and not editor.inventory)
+hud.device, client.hud = "phone", hud
+session.sent = nil
+press("B")
+press("I")
+assert(editor.active and not editor.inventory and not session.sent and not hud.device)
+local function notice(expected)
+    labels = {}
+    hud:notice(inbox)
+    assert(labels[expected], expected)
+end
+notice("Bewusstlos · Du wachst automatisch auf · 2:00 min")
+now = now + 60
+f:advance(60)
+notice("Bewusstlos · Du wachst automatisch auf · 1:00 min")
+now = now + 60
+notice("Bewusstlos · Du wachst automatisch auf · 0:00 min")
+assert(inbox.paused)
+f:advance(60)
+notice("Du bist wieder bei Bewusstsein.")
+client.hud, clock.now = nil, realTime
+press("I")
+assert(not editor.active)
+input, overlay, window.size, window.focused = inputBefore, graphics, size, focus
