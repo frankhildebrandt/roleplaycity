@@ -203,11 +203,23 @@ function Pair:run()
         :format(self.slot, self.stats.captured, self.stats.received, self.direct))
 end
 
+-- Build the spawn scene before the network clock starts on a cold graphics runner.
+local function warmup(client, player)
+    client.actors:update({[player.id] = player}, 0)
+    local actors = client.actors.visible
+    client.scene:update(player, actors, 0, true)
+    client.camera:place(client.world, player)
+    client.scene:render(player, actors, client.camera, 0)
+    window.finish()
+    assert(window.syncGPU(), "Could not finish loading the spawn scene")
+end
+
 return function(game, config)
     assert(config.slot == 1 or config.slot == 2, "Pair needs --slot 1 or --slot 2")
     config.hidden = true
     local devices = Devices.new(53 * config.slot)
     local client = Client.new(game, config, devices)
+    warmup(client, game.spawn(config.slot, config.name))
     client:connect()
     setmetatable({client = client, slot = config.slot, stats = devices.stats}, Pair):run()
 end
