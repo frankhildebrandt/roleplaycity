@@ -48,13 +48,14 @@ function Pair:walk(me, other, elapsed, received)
         end
     elseif state == "appearance" then
         if me.state.look == selected[self.slot] and other.state.look == selected[3 - self.slot] then
-            self.appearanceOK = true
+            -- On a LAN the appearance change also starts the eight-tick action cooldown.
+            self.appearanceOK, self.greetAt = true, session.tick + 8
             self:stage("near")
         end
     elseif state == "near" then
         -- Wait for the reply before walking away, even if a slow first frame queued the audio.
         self.waved = self.waved or other.state.wave > 0
-        if not self.waveSent and (self.slot == 2 or self.waved) then
+        if not self.waveSent and session.tick >= self.greetAt and (self.slot == 2 or self.waved) then
             session:action("wave")
             self.waveSent = true
         end
