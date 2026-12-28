@@ -15,7 +15,7 @@ local function freighter(g, s, x, y, z, scale, paint, near)
         local p = point(u,v,0.006)
         face(g, p[1],p[2],p[3], w*scale,h*scale,color,s)
     end
-    Body.disc(g, s, x,y,z, 0.536*scale, near and 20 or 10, 0xf3b24a)
+    Body.disc(g, s, x,y,z, 0.536*scale, near and 32 or 14, 0xf3b24a)
     quad(g, point(-0.4,-0.314,0.01), point(0.37,-0.314,0.01),
             point(0.63,-0.101,0.01), point(-0.576,-0.138,0.01), navy)
     cargo(-0.317,-0.032, 0.195,0.235,navy)
@@ -35,9 +35,11 @@ local function livery(g, s, paint, level)
     freighter(g, s, s*1.128,2.429,1.08+1.51*s, 1,paint,level == 0)
     sign(g, "BODDENGUT", s*1.13,2.36,1.08-s*0.634, 0.365,navy,s)
     local a, b, c
-    for _, row in ipairs({{-2.223,1.78}, {-1.65,1.82}, {-1.23,1.91}, {-0.84,1.95},
-                           {-0.36,1.9}, {0.4,1.71}, {1.0,1.66}, {1.54,1.69}, {2.223,1.85}}) do
-        local p, q, r = point(row[1],1.491), point(row[1],row[2]-0.095), point(row[1],row[2])
+    local steps = level == 0 and 20 or 8
+    for i = 0, steps do
+        local u = 4.446*(i/steps-0.5)
+        local y = 1.805+0.144*math.cos((u+0.84)*1.664)
+        local p, q, r = point(u,1.491), point(u,y-0.095), point(u,y)
         if a then
             quad(g, a,p,q,b,navy)
             quad(g, b,q,r,c,paint)
@@ -110,7 +112,7 @@ function Freight.frame(g, spec, level)
             end
             g:box(s*1.062,0.721,0.062, 0.058,0.084,2.814,metal)
             g:box(s*1.076,0.424,0.062, 0.033,0.038,2.79,0x778588)
-            g:box(s*0.817,0.956,0.364, 0.236,0.092,4.126,iron)
+            g:box(s*0.817,0.97,0.364, 0.236,0.064,4.126,iron)
             g:box(s*0.788,0.532,3.495, 0.339,0.05,0.023,0xb7bdba)
         end
     end

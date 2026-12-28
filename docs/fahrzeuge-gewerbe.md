@@ -25,11 +25,17 @@ Die [Karosserien](../games/linden/vehicles/transit/init.lua) entstehen in Lua au
 
 Die Flotte ergänzt Räder, Kennzeichen, Lenkrad, Zifferblätter, Zeiger und aktive Lampen. Die Karosserie enthält die festen Leuchten und die Lenksäule. Die Fenster sind in den beiden näheren Stufen offen. Aus der Ferne schließen getönte Flächen die Kabine. Die Radkästen bleiben in allen drei Stufen ausgeschnitten.
 
+## Rundungen
+
+Am Bus laufen die Rundungen der Stoßfänger bis in die Seitenwände. Die Frontscheibe sitzt in der Rundung der A-Säulen, damit der Fahrer seitlich am Spiegel vorbeisehen kann. Das Dach wölbt sich über die Ecken. Beim Lkw bleiben der Koffer, der Kühlergrill und die rechteckigen Leuchten kantig. Fahrerhaus, Stoßfängerenden und Windabweiser folgen weicheren Profilen.
+
+Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In den beiden weiteren Stufen genügen zehn und fünf Segmente. Nach dem Aufbau glättet die Flotte mit `g:smooth(spec.smooth)` die Normalen an gemeinsamen Kanten. Beide Modelle verwenden 40 Grad. Bei größeren Winkeln oder Farbwechseln bleibt eine scharfe Kante erhalten.
+
 ## Prüfen
 
-`luajit tests/transit.lua` baut beide Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
+`luajit tests/transit.lua` baut beide Karosserien mit Standardfarben und mit einer zweiten Lackierung. Der Test prüft Geometriegrenzen, freie Sicht, Radkästen, Montageflächen und Dreieckszahlen. An den Dachbögen und Stoßfängern misst er die Abweichung vom elliptischen Profil und die Winkel zwischen benachbarten Flächennormalen. Die Werte gelten für die Karosserie ohne die gemeinsam gezeichneten Teile.
 
 | Modell | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
-| Boddengut 72 | 3 542 | 1 470 | 348 |
-| Dünensprung 86 | 5 072 | 1 748 | 312 |
+| Boddengut 72 | 5 486 | 1 898 | 348 |
+| Dünensprung 86 | 7 994 | 2 278 | 312 |

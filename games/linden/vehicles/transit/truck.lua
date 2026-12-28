@@ -1,10 +1,10 @@
-local Surfaces = require("games.linden.vehicles.surfaces")
+local Curves = require("games.linden.vehicles.transit.curves")
 local Body = require("games.linden.vehicles.transit.bodywork")
 local Cab = require("games.linden.vehicles.transit.cab")
 local Freight = require("games.linden.vehicles.transit.freight")
 local distant = require("games.linden.vehicles.transit.distant")
 local truck = {
-    name = "Boddengut 72", category = "Lkw",
+    name = "Boddengut 72", category = "Lkw", smooth = 40,
     halfWidth = 1.34, halfLength = 3.58, height = 3.26,
     axle = 2.06, track = 0.91, radius = 0.435,
     seatX = -0.54, seatY = 0.82, seatZ = -2.34,
@@ -18,11 +18,12 @@ local truck = {
 local rubber, bright, glass = 0x1e2d33, 0xbed0cf, 0x466775
 
 local function nose(g, paint, accent, level)
-    Body.nose(g, -3.088, 1.067, {
-        {0.289,0.791,-3.417}, {0.365,0.828,-3.536,rubber}, {0.612,0.828,-3.536,rubber},
+    Curves.endPanel(g, -3.088, 1.067, {
+        {0.289,0.791,-3.417}, {0.319,0.819,-3.504,rubber}, {0.365,0.828,-3.536,rubber},
+        {0.612,0.828,-3.536,rubber},
         {0.668,0.841,-3.49,paint}, {1.023,0.841,-3.464,paint}, {1.486,0.804,-3.445,paint},
         {1.593,0.841,-3.421,accent}, {1.653,0.865,-3.4,rubber},
-    }, level)
+    }, level == 0 and 10 or 5, rubber)
     g:box(0,0.916,-3.462, 1.061,0.531,0.072,rubber)
     g:box(0,1.336,-3.425, 1.446,0.17,0.115,rubber)
     g:box(0,1.335,-3.48, 1.325,0.031,0.047,bright)
@@ -48,18 +49,21 @@ end
 
 -- Keep the air deflector behind the flat section reserved for roof fittings.
 local function canopy(g, paint, accent, level)
-    Surfaces.shell(g, {
-        {2.476,1.004,-3.235,-1.34,0.111},
-        {2.53,1.046,-3.247,-1.324,0.13,rubber},
-        {2.601,1.037,-3.214,-1.328,0.157,paint},
-        {2.65,0.958,-3.098,-1.405,0.151,accent},
-    }, rubber)
-    Surfaces.shell(g, {
-        {2.636,0.937,-2.548,-1.405,0.113},
-        {2.724,0.96,-2.38,-1.375,0.116,paint},
-        {3.048,0.985,-1.842,-1.333,0.118,paint},
-        {3.125,0.966,-1.637,-1.359,0.084,paint},
-    }, paint)
+    local edge = {
+        {2.476,1.042,-3.243,-1.34,0.147},
+        {2.53,1.057,-3.247,-1.324,0.159,rubber},
+        {2.583,1.048,-3.229,-1.333,0.154,paint},
+    }
+    Curves.crown(edge, truck.roofY, 0.112, level == 0 and 4 or 3, accent)
+    Curves.shell(g, edge, rubber, level == 0 and 6 or 3)
+    Curves.shell(g, {
+        {2.636,0.937,-2.548,-1.405,0.175},
+        {2.724,0.96,-2.38,-1.375,0.173,paint},
+        {2.959,0.985,-2.023,-1.341,0.172,paint},
+        {3.064,0.982,-1.84,-1.333,0.147,paint},
+        {3.111,0.955,-1.728,-1.351,0.128,paint},
+        {3.125,0.924,-1.638,-1.382,0.1,paint},
+    }, nil, level == 0 and 5 or 2)
     if level ~= 0 then return end
     for _, x in ipairs({-0.795, -0.165, 0, 0.165, 0.795}) do
         g:box(x,2.573,-3.228, 0.081,0.044,0.042,0xf7b342)
@@ -75,7 +79,7 @@ local function cabSide(g, s, paint, accent, level)
     g:box(x,1.627,-2.219, 0.085,0.064,1.738,rubber)
     g:box(s*1.019,2.064,-1.551, 0.095,0.84,0.402,paint)
     g:box(s*0.996,2.056,-1.773, 0.106,0.845,0.068,rubber)
-    g:tube(s*0.94,1.612,-3.35, s*0.902,2.512,-3.129, 0.085,0.076,7,paint)
+    g:tube(s*0.94,1.612,-3.35, s*0.902,2.512,-3.129, 0.085,0.076,level == 0 and 14 or 8,paint)
     Body.mirror(g, s, 1.235, 2.071, -3.057, 0.93, -3.286, paint, level == 0)
     Body.face(g, s*1.071,1.5395,-2.219, 1.738,0.107,accent,s)
     if level ~= 0 then return end

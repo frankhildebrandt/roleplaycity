@@ -55,8 +55,10 @@ function Mesh:triangle(x, y, z, u, v, w, p, q, r, color)
     local hi = {math.max(x,u,p), math.max(y,v,q), math.max(z,w,r)}
     local a, b, c = u-x, v-y, w-z
     local d, e, f = p-x, q-y, r-z
-    assert((b*f-c*e)^2+(c*d-a*f)^2+(a*e-b*d)^2 > 1e-16, "Degenerate triangle")
-    self:part(lo, hi, color, 1, {{x,y,z}, {a,b,c}, {d,e,f}})
+    local nx, ny, nz = b*f-c*e, c*d-a*f, a*e-b*d
+    local length = math.sqrt(nx*nx+ny*ny+nz*nz)
+    assert(length > 1e-8, "Degenerate triangle")
+    self:part(lo, hi, color, 1, {{x,y,z}, {a,b,c}, {d,e,f}, {nx/length,ny/length,nz/length}})
 end
 
 -- Project a triangle along one axis and interpolate the surface at a probe point.
@@ -71,15 +73,16 @@ end
 
 function Mesh:edge(axis, side, u, v)
     local i, j, best = axis%3+1, (axis+1)%3+1, -math.huge
+    local normal
     for _, part in ipairs(self) do
         local lo, hi, triangle = unpack(part)
         if lo[i] <= u and u <= hi[i] and lo[j] <= v and v <= hi[j] then
             local value = side < 0 and lo[axis] or hi[axis]
             if triangle then value = hit(triangle, axis, i, j, u, v) end
-            if value then best = math.max(best, side*value) end
+            if value and side*value > best then best, normal = side*value, triangle and triangle[4] end
         end
     end
-    return side*best
+    return side*best, normal
 end
 
 return Mesh

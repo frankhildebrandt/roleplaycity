@@ -61,7 +61,7 @@ function Distant.bus(g, t, paint, accent)
         face(g, s*1.179,0.987,0, 8.07,0.05,accent,s)
         face(g, s*t.lightX,0.753,-4.227, 0.385,0.254,dark)
         face(g, s*t.tailX,0.808,4.234, 0.26,0.511,dark)
-        mirror(g, s, 1.26, 1.941, -3.989)
+        mirror(g, s, 1.26, 1.941, -3.89)
         lamps(g, t, s)
     end
     for _, z in ipairs({-3.348, 0.866}) do face(g, 1.183,0.673,z, 1.213,0.817,dark,1) end

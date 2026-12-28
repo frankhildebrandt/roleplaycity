@@ -2,13 +2,14 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 
 local transit = require("games.linden.vehicles.transit")
 local Mesh = require("tests.transit_mesh")
+local curves = require("tests.transit_curves")
 
 local function flush(actual, expected)
     assert(math.abs(actual-expected) < 0.001, ("Expected mount at %.4f, got %.4f"):format(expected,actual))
 end
 
 -- Include the shoulder of a steered tyre in the profile swept through each front arch.
-local function clearance(g, t)
+local function clearance(g, t, level)
     for s = -1, 1, 2 do
         for axle = -1, 1, 2 do
             local radius = t.radius*(axle < 0 and math.sqrt(1+0.33^2) or 1)
@@ -21,6 +22,14 @@ local function clearance(g, t)
                 local a, rim = i*math.pi/8, t.radius+0.08
                 local y, z = t.radius+rim*math.sin(a), axle*t.axle+rim*math.cos(a)
                 assert(s*g:edge(1,s,y,z) > t.track+t.radius*0.33, t.name .. " missing arch")
+            end
+            if level < 2 then
+                local arc = t.radius+(level == 0 and 0.055 or 0.05)
+                for i = 0, 23 do
+                    local a = (i+0.5)*math.pi/24
+                    local y, z = t.radius+arc*math.sin(a), axle*t.axle+arc*math.cos(a)
+                    assert(s*g:edge(1,s,y,z) < t.track, t.name .. " polygonal arch")
+                end
             end
         end
     end
@@ -67,8 +76,9 @@ local function check(spec, budgets)
     local counts = {}
     for level = 0, 2 do
         local g = Mesh.new(spec, level)
-        clearance(g, spec)
+        clearance(g, spec, level)
         if level < 2 then
+            curves(g, level)
             windows(g, spec)
             mounts(g, spec)
         end
@@ -83,6 +93,6 @@ local function check(spec, budgets)
     print(spec.name .. " triangles per LOD " .. table.concat(counts, " / "))
 end
 
-check(transit.truck, {3700, 1550, 350})
-check(transit.bus, {5250, 1800, 350})
-print("PASS transit | wheel wells, sight lines, mounts, wraps and LOD budgets")
+check(transit.truck, {5500, 1950, 350})
+check(transit.bus, {8000, 2350, 350})
+print("PASS transit | profiles, normals, wheel wells, sight lines, mounts, wraps and LOD budgets")
