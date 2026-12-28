@@ -12,13 +12,13 @@ function Tailoring.rig(body)
     return rigs[body]
 end
 
--- The two six-bit fields travel to the shader together. Plain cloth keeps its original variant.
+-- Pack seven pattern bits, six motif bits and two panel bits below the body and crop flags.
 function Tailoring.print(look, slot)
     local pattern = look[slot .. "Print"] or 1
     local motif = look[slot .. "Motif"] or 1
     if motif == 1 then return pattern end
-    local crop = slot == "top" and look.top >= 5 and look.top <= 9
-    return pattern + 64 * (motif - 1) + 4096 * (look.body - 1) + (crop and 1600 or 0)
+    local crop = slot == "top" and (look.top >= 5 and look.top <= 9 or Pieces.cropped(look.top))
+    return pattern + 128 * (motif - 1) + 32768 * (look.body - 1) + (crop and 65536 or 0)
 end
 
 function Tailoring.outer(look, add, slot)

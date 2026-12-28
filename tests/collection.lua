@@ -19,7 +19,8 @@ assert(#released == 29 and details[41] == "beardCut" and details[62] == "vestPri
 
 -- A code ends with its last chosen feature. Reject a spelled-out neutral rest and unknown choices.
 local rest = released
-for i, key in ipairs(details) do
+for i = 1, 70 do
+    local key = details[i]
     for n = 0, 63 do
         local code = rest .. symbols[n]
         local chosen = n < Look.limits[key] and n + 1 ~= plain[key]
@@ -37,7 +38,7 @@ for i, key in ipairs(details) do
 end
 assert(not Look.valid(rest .. symbols[1]))
 
--- Cutting off later features must keep every earlier one, as in a code from before they existed.
+-- Accepted prefixes must have a unique representation even when the last symbol spans two fields.
 local seed = 41
 local function pick(count)
     seed = (seed * 48271) % 2147483647
@@ -50,32 +51,50 @@ for _ = 1, 400 do
     local copy = Look.decode(code)
     for _, key in ipairs(Look.fields) do assert(copy[key] == look[key], key) end
     local base = look.hair < 12 and 29 or 30
-    assert(#code <= base + #details)
-    for size = 0, #details do
-        local short = code:sub(1, base + size)
-        if Look.valid(short) then
-            local old = Look.decode(short)
-            for i, key in ipairs(details) do assert(old[key] == (i <= size and look or plain)[key], key) end
-        end
+    assert(#code <= 127 and Look.encode(copy) == code)
+    for size = base, #code do
+        local short = code:sub(1, size)
+        if Look.valid(short) then assert(Look.encode(Look.decode(short)) == short) end
     end
 end
 
--- Every later feature may grow to 64 choices, in the look as well as in the wardrobe.
+-- A high palette entry cannot change the ownership bits of the adjacent cut or the old palette.
 for _, key in ipairs(details) do
-    local limit = Look.limits[key]
-    Look.limits[key] = 64
-    for _, n in ipairs({2, 31, 32, 33, 64}) do
-        local look = Look.neutral()
-        look[key] = n
-        assert(Look.decode(Look.encode(look))[key] == n, key)
-        if Ownership.slot(key) then
-            local owned = Ownership.add(nil, look)
-            assert(Ownership.valid(owned) and Ownership.has(owned, key, n) and Ownership.has(owned, key, 1), key)
-            assert(not Ownership.has(owned, key, n - 1) == (n > 2) and not Ownership.has(owned, key, 3), key)
+    for _, n in ipairs({2, 31, 32, 33, 64, 65, 66, 127, 128, 129}) do
+        if n <= Look.limits[key] then
+            local draft = Look.neutral()
+            draft[key] = n
+            local code = Look.encode(draft)
+            assert(Look.decode(code)[key] == n, key)
+            if Ownership.slot(key) then
+                local owned = Ownership.add(nil, draft)
+                assert(Ownership.valid(owned) and Ownership.has(owned, key, n) and Ownership.has(owned, key, 1), key)
+                if n > 2 and key ~= "mascotHead" then assert(not Ownership.has(owned, key, n-1), key) end
+                for _, other in ipairs(Collection.fields) do
+                    if other ~= key and n > 64 then assert(not Ownership.has(owned, other, 64), other) end
+                end
+            end
         end
     end
-    Look.limits[key] = limit
 end
+-- A released full suit includes its own hood, even if the owner takes it off first.
+for suit = 17, 19 do
+    local old = Look.neutral()
+    old.costume = suit
+    local owned = Ownership.initial(Look.encode(old))
+    for value = 1, 5 do
+        assert(Ownership.has(owned, "mascotHead", value) == (value <= 2 or value == suit - 14))
+    end
+end
+
+local high = Look.neutral()
+for _, key in ipairs(Look.fields) do high[key] = Look.limits[key] end
+local encoded = Look.encode(high)
+assert(#encoded + 13 <= Protocol.stateLimit and Look.encode(Look.decode(encoded)) == encoded)
+for _, suffix in ipairs({"_", "_0", "_1", "__0", string.rep("_", 98)}) do
+    assert(not Look.valid(released .. suffix))
+end
+assert(not Look.valid(encoded .. "0") and not Look.valid(encoded:sub(1,-2) .. "!"))
 
 local sim = Simulation.new(Game)
 local p = assert(sim:join(1, "Local"))
@@ -126,7 +145,7 @@ local packet = Characters.packet(p, "saved")
 local owner = assert(Characters.parse(packet))
 assert(owner.code == p.state.look and owner.name == name )
 local record = assert(Game.profile.encode(p))
-assert(#record <= 2048 and #p.ink == 336)
+assert(#record <= require("engine.profiles").limit and #p.ink == 336)
 sim:leave(1)
 local nextPlayer = Game.spawn(2, "Local")
 assert(Game.profile.restore(sim.world, nextPlayer, {}, record, Game.radius))

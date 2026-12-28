@@ -4,9 +4,9 @@ local Stockings = require("games.linden.character.stockings")
 local Pieces = require("games.linden.character.separates")
 local Collection = {room = 64, fields = {}, labels = {}, cuts = {}}
 
--- The wardrobe is saved in this order. Append new fields and new labels, each field has room for 64.
+-- The wardrobe is saved in this order. Append fields and labels to keep the released ownership bits in place.
 local function field(key, labels)
-    assert(#labels <= Collection.room, key)
+    assert(#labels <= 129, key)
     Collection.fields[#Collection.fields + 1], Collection.labels[key] = key, labels
 end
 
@@ -46,6 +46,28 @@ field("shirtMotif", Fabrics.motifs)
 field("topMotif", Fabrics.motifs)
 garment("shorts", Pieces.shorts)
 garment("vest", Pieces.vests)
+
+Collection.released = #Collection.fields
+garment("skirt", require("games.linden.character.skirts").names)
+cut("headwear", require("games.linden.character.accessories.headwear").names)
+field("hatColor", Fabrics.colors)
+cut("eyewear", require("games.linden.character.accessories.eyewear").names)
+field("frameColor", Fabrics.colors)
+cut("belt", require("games.linden.character.belts").names)
+field("beltColor", Fabrics.colors)
+field("buckleColor", Fabrics.colors)
+local Armwear = require("games.linden.character.armwear")
+cut("armwear", Armwear.names)
+field("armColor", Fabrics.colors)
+field("armPrint", Fabrics.prints)
+field("armSide", Armwear.sides)
+field("armEnd", Armwear.ends)
+local Costumes = require("games.linden.character.costumes")
+cut("mascotHead", Costumes.heads)
+local auto = Costumes.headColors
+for _, slot in ipairs({"mascot", "shirt", "trousers", "lower", "socks", "gloves"}) do
+    field(slot .. "Color", auto)
+end
 
 function Collection.defaults(look)
     for _, key in ipairs(Collection.fields) do look[key] = 1 end

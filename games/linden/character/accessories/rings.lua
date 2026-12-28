@@ -1,3 +1,4 @@
+local Armwear = require("games.linden.character.armwear")
 local Mesh = require("games.linden.character.accessories.mesh")
 local fingers = {"thumb_02", "index_01", "middle_01", "ring_01", "pinky_01"}
 
@@ -45,12 +46,12 @@ end
 
 return function(renderer, pose, look)
     local hand = mounts[look.body]
-    local allowance = (look.gloves or 1) > 1 and 3 or 0
     for _, slot in ipairs(slots) do
         local style = look[slot[1]]
         if style and style > 1 then
             local x, y, z, yaw, pitch, roll, radius = unpack(hand[slot[3]])
             local sign = slot[4]
+            local allowance = Armwear.covered(look, sign) and 3 or 0
             local key = radius * 100 + allowance * 10 + style
             local model = ring(look, key, radius, style, allowance)
             renderer:attach(model, pose, slot[2], sign*x/1000, y/1000, z/1000, sign*yaw, pitch, sign*roll)

@@ -15,9 +15,13 @@ local function fitting(picker, id)
     Dressing.set(look, cat.field, id)
     if cat.field == "shirt" or cat.field == "top" then
         look.coat, look.jacket = 1, 1
+    elseif cat.field == "armSide" or cat.field == "armEnd" then
+        if look.armwear == 1 then look.armwear = 3 end
+    elseif cat.field == "belt" and look.trousers == 8 and look.bottom == 1 and look.skirt == 1 then
+        look.bottom = 14
     elseif cat.field == "stockingsWeave" then
         if look.stockings == 1 then look.stockings = 9 end
-    elseif cat.field == "trousers" or cat.field == "trouserCut" or cat.field == "shorts" then
+    elseif cat.field == "trousers" or cat.field == "trouserCut" or cat.field == "skirt" or cat.field == "shorts" then
         look.dress, look.costume, look.swim, look.jacket, look.coat = 1, 1, 1, 1, 1
         if cat.field ~= "shorts" then look.shorts = 1 end
     end
@@ -30,9 +34,9 @@ local function fitting(picker, id)
 end
 
 local function dye(look, slot)
-    if slot == "shirt" then return Wardrobe.dye[look.dye] end
+    if slot == "shirt" then return Fabrics.custom[look.shirtColor] or Wardrobe.dye[look.dye] end
     if slot == "trousers" then return Wardrobe.trouserColor(look) end
-    if Pieces.colors[slot] then return Pieces.colors[slot][look[slot]] or Fabrics.palette[1] end
+    if Pieces.colors[slot] then return Fabrics.custom[look[slot .. "Color"]] or Pieces.colors[slot][look[slot]] or Fabrics.palette[1] end
     return Fabrics.palette[look[slot .. "Color"] or 1]
 end
 
@@ -51,7 +55,9 @@ end
 function Tiles.draw(picker, renderer, r, value, visible)
     if picker.print or picker.motif then return fabric(picker, r, value) end
     if picker.palette then
-        overlay.rect(r.x, r.y, r.w, r.h, 6, picker.palette[value])
+        local color = picker.palette[value]
+        overlay.rect(r.x, r.y, r.w, r.h, 6, color or 0x243b42)
+        if not color then overlay.line(r.x + 6, r.y + r.h - 6, r.x + r.w - 6, r.y + 6, 2, 0x8ce3c2) end
         return
     end
     local preview = picker.tiles[value] or fitting(picker, value)

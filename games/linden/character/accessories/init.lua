@@ -1,3 +1,4 @@
+local Costumes = require("games.linden.character.costumes")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Outfit = require("games.linden.character.outfit")
 local ears = require("games.linden.character.accessories.ears")
@@ -13,16 +14,21 @@ local Accessories = {}
 local cuts = {[8] = 4, [9] = 2}
 
 function Accessories.draw(renderer, pose, look, distance)
-    if Outfit.mascot(look) then return end
+    local animal = Costumes.head(look)
     distance = distance or 0
     local far = distance >= 12
-    if Headwear.worn(look) then hats(renderer, pose, look, far) end
-    if (look.mask or 1) > 1 and not Outfit.masked(look) then masks(renderer, pose, look, far) end
+    if not animal then
+        if Headwear.worn(look) then hats(renderer, pose, look, far) end
+        if (look.mask or 1) > 1 and not Outfit.masked(look) then masks(renderer, pose, look, far) end
+        if distance < 8 and ((look.earL or 1) > 1 or (look.earR or 1) > 1) then ears(renderer, pose, look) end
+    end
+    if Outfit.mascot(look) then return end
     local upper = Wardrobe.upper(look) or 1
     upper = cuts[upper] or upper
-    if (look.neck or 1) > 1 and (look.neck ~= 2 or distance < 10) then neck(renderer, pose, look, upper) end
+    if not animal and (look.neck or 1) > 1 and (look.neck ~= 2 or distance < 10) then
+        neck(renderer, pose, look, upper)
+    end
     if not far then wrists(renderer, pose, look, upper) end
-    if distance < 8 and ((look.earL or 1) > 1 or (look.earR or 1) > 1) then ears(renderer, pose, look) end
     if distance < 4 then rings(renderer, pose, look) end
 end
 

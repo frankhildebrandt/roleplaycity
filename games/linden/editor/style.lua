@@ -7,6 +7,14 @@ local function item(key, name, view)
     return {key, name, "stepper", Clothing.labels[key], view = view}
 end
 
+local function palette(key, label, view)
+    return {key, label or "Farbe", "swatches", Fabrics.palette, Fabrics.colors, view = view}
+end
+
+local function custom(slot)
+    return {slot .. "Color", "Farbpalette", "swatches", Fabrics.custom, Clothing.labels[slot .. "Color"]}
+end
+
 local function rings(side, title)
     local rows = {title = title, view = "rings" .. side}
     for i, name in ipairs({"Daumen", "Zeigefinger", "Mittelfinger", "Ringfinger", "Kleiner Finger"}) do
@@ -46,16 +54,15 @@ return {
             {"Original", "Petrol", "Rostrot", "Ocker", "Indigo", "Anthrazit", "Salbei", "Malve"}},
         item("shirtPrint", "Muster"),
         item("shirtMotif", "Aufdruck"),
-        item("neck", "Hals", "neck"),
+        custom("shirt"),
     },
     {
         title = "Jeans", view = "legs",
         item("trousers", "Hose"),
         {"pants", "Hosenfarbe", "swatches", Wardrobe.pants,
             {"Original", "Marine", "Kakao", "Sand", "Oliv", "Schiefer", "Bordeaux", "Schwarz"}},
-        item("lower", "Unterwäsche", "waist"),
+        custom("trousers"),
         item("trousersPrint", "Hosenmuster"),
-        item("lowerPrint", "Wäschemuster", "waist"),
     },
     {
         title = "Kopf", view = "head",
@@ -68,10 +75,8 @@ return {
     {
         title = "Schuhe", view = "feet",
         {"shoePair", "Schuhmodell", "stepper", Dressing.pairs, fields = {"shoes", "shoeCut"}},
-        item("socks", "Socken", "socks"),
         {"shoeColor", "Hauptfarbe", "swatches", Fabrics.palette, Fabrics.colors},
         {"shoeAccent", "Akzentfarbe", "swatches", Fabrics.palette, Fabrics.colors},
-        item("socksPrint", "Sockenmuster", "socks"),
     },
     {
         title = "Hände", view = "hands",
@@ -79,6 +84,7 @@ return {
         item("wristL", "Handgelenk links", "wristL"),
         item("wristR", "Handgelenk rechts", "wristR"),
         item("glovesPrint", "Handschuhmuster"),
+        custom("gloves"),
     },
     rings("L", "Ringe L"),
     rings("R", "Ringe R"),
@@ -96,4 +102,35 @@ return {
     garment("jacket", "Sakkos", "jacket", "Klassische Jacke"),
     garment("shorts", "Shorts", "legs", "Überziehshorts"),
     garment("vest", "Unterhemden", "vest", "Unterhemd"),
+    garment("skirt", "Röcke", "legs", "Rock"),
+    {
+        title = "Hüte & Caps", view = "head",
+        item("headwear", "Kopfbedeckung"), palette("hatColor"),
+    },
+    {
+        title = "Brillen", view = "portrait",
+        item("eyewear", "Fassung"), palette("frameColor", "Gestellfarbe"),
+    },
+    {
+        title = "Gürtel", view = "belt",
+        item("belt", "Gürtel"), palette("beltColor", "Band"), palette("buckleColor", "Schließe"),
+    },
+    {
+        title = "Stulpen", view = "arms",
+        item("armwear", "Armstulpen"), item("armSide", "Seite"), item("armEnd", "Hand"),
+        palette("armColor", "Stofffarbe"), item("armPrint", "Muster"),
+    },
+    {
+        title = "Tierköpfe", view = "mascot",
+        item("mascotHead", "Tierkopf"), custom("mascot"),
+    },
+    {
+        title = "Boxer", view = "waist",
+        item("lower", "Unterwäsche"), custom("lower"), item("lowerPrint", "Wäschemuster"),
+    },
+    {
+        title = "Socken", view = "socks",
+        item("socks", "Socken"), custom("socks"), item("socksPrint", "Sockenmuster"),
+    },
+    {title = "Hals", view = "neck", item("neck", "Halsschmuck")},
 }

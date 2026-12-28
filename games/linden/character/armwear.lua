@@ -42,8 +42,9 @@ local function classic(look, add, name, texture, shape, body)
     local color = Pieces.colors.gloves[look.gloves]
     if not color then return end
     local rig = library(body)
-    if (look.glovesPrint or 1) > 1 then
-        add(name, Fabrics.texture, 15, color, shape, rig).variant = 8192 + look.glovesPrint
+    local dye = Fabrics.palette[(look.glovesColor or 1) - 1]
+    if dye or (look.glovesPrint or 1) > 1 then
+        add(name, Fabrics.texture, 15, dye or color, shape, rig).variant = 8192 + (look.glovesPrint or 1)
     else
         add(name, texture, 14, color, shape, rig).variant = 7 + look.gloves
     end

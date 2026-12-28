@@ -32,12 +32,13 @@ function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local pair = add("shoe" .. cut, Fabrics.texture, 18, Fabrics.palette[look.shoeColor], shape, rig)
     parts.sole = sole(look.body, cut)
     pair.accent, pair.variant = Fabrics.palette[look.shoeAccent], cut
+    local dye = Fabrics.palette[(look.socksColor or 1) - 1]
     local color = socks[look.socks]
     local name = cut >= 21 and "shoeFeet" .. cut or cut >= 12 and "shoeShins" or "shoeAnkles"
     if color then name = name .. "Sock" end
-    if color and (look.socksPrint or 1) > 1 then
-        local cloth = add(name, Fabrics.texture, 15, color, shape, rig)
-        cloth.variant = 8192 + look.socksPrint
+    if color and (dye or (look.socksPrint or 1) > 1) then
+        local cloth = add(name, Fabrics.texture, 15, dye or color, shape, rig)
+        cloth.variant = 8192 + (look.socksPrint or 1)
         targets.tucked = previous
         return cloth
     end

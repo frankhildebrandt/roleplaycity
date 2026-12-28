@@ -13,7 +13,7 @@ local waists = {"waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDen
 -- Four original trousers share the denim waistband. New separates keep their own lining.
 function Underwear.waist(look)
     local cut = look.trousers or look.outfit
-    if (look.shorts or 1) > 1 or (look.bottom or 1) > 1 or Pieces.suit(look.swim)
+    if (look.skirt or 1) > 1 or (look.shorts or 1) > 1 or (look.bottom or 1) > 1 or Pieces.suit(look.swim)
         or cut == 8 and ((look.briefs or 1) > 1 or (look.swimBottom or 1) > 1 or Stockings.tights(look)) then
         return "waist"
     end

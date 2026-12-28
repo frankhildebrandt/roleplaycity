@@ -1,4 +1,5 @@
 local Clothing = require("games.linden.character.clothing")
+local Costumes = require("games.linden.character.costumes")
 local Ownership = require("games.linden.character.ownership")
 local Pieces = Clothing.labels.swimTop and require("games.linden.character.separates")
 local Fitting = {}
@@ -6,19 +7,25 @@ Fitting.__index = Fitting
 
 -- Same two columns as the wardrobe. A preview hides a physical slot, including its legacy cuts.
 local slots = {
-    {"Kopf", "hat", "hat"}, {"Hals", "neck", "neck"},
+    {"Kopf", "hat", "hat", "headwear"}, {"Hals", "neck", "neck"},
     {"Jacke", "jacket", "coat", "jacket"}, {"Oberteil", "top", "top", "outfit"},
     {"Unterhemd", "vest", "vest"}, {"Wäsche oben", "foundation", "swimTop", "bra"},
     {"Hände", "gloves", "gloves"}, {"Armschmuck", "wrist", "wristL", "wristR"},
-    {"Brille", "glasses", "glasses"}, {"Einteiler", "dress", "costume", "dress"},
+    {"Brille", "glasses", "glasses", "eyewear"}, {"Einteiler", "dress", "costume", "dress"},
     {"Überziehshorts", "shorts", "shorts"}, {"Hose", "trousers", "bottom", "trousers"},
     {"Wäsche unten", "briefs", "swimBottom", "briefs", "lower"},
     {"Strümpfe", "hosiery", "stockings"}, {"Socken", "socks", "socks"},
     {"Schuhe", "shoes", "shoeCut", "shoes"},
+    {"Gürtel", "belt", "belt"}, {"Tierkopf", "mascotHead", "mascotHead"},
+    {"Stulpen", "armwear", "armwear"}, {"Rock", "skirt", "skirt"},
 }
 
 local function worn(look, slot)
     local key = slot[2]
+    if key == "mascotHead" then
+        local cut = Costumes.head(look)
+        return key, cut and Clothing.labels.costume[cut]
+    end
     if (key == "foundation" or key == "briefs") and look.swim > 1 then
         return "suit", Clothing.labels.swim[look.swim]
     end
@@ -51,6 +58,14 @@ function Fitting:selection()
             for i = 3, #slot do
                 local field = slot[i]
                 view[field] = Ownership.empty(field)
+            end
+        end
+    end
+    if self.hidden.dress and view.mascotHead == 1 then
+        local cut = Costumes.head(self.look)
+        if cut then
+            for choice, suit in pairs(Costumes.suits) do
+                if suit == cut then view.mascotHead = choice end
             end
         end
     end

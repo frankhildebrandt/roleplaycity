@@ -28,13 +28,17 @@ function Rig.new(path)
     return rig
 end
 
-local loadDresses = assert(loadfile("games/linden/character/dresses.lua"))
-setfenv(loadDresses, setmetatable({Rig = Rig}, {__index = _G}))
-local Dresses = loadDresses()
-for _, look in ipairs({{}, {dress = 1}, {dress = 0}, {dress = 25}}) do
+local env = setmetatable({Rig = Rig}, {__index = _G})
+local function load(name)
+    return setfenv(assert(loadfile("games/linden/character/" .. name .. ".lua")), env)()
+end
+local series = {bridal = load("bridal"), nightlife = load("nightlife")}
+function env.require(name) return series[name:match("([^.]+)$")] or require(name) end
+local Dresses = load("dresses")
+for _, look in ipairs({{}, {dress = 1}, {dress = 0}, {dress = #Dresses.names + 1}}) do
     assert(Dresses.fit(look) == nil)
 end
-assert(loads == 0 and #Dresses.names == 24 and Dresses.names[1] == "Kein Kleid")
+assert(loads == 0 and #Dresses.names == 55 and Dresses.names[1] == "Kein Kleid")
 local names = {}
 for _, label in ipairs(Dresses.names) do
     assert(label:find("%S") and not names[label])
@@ -50,7 +54,9 @@ local function fit(look)
     local function add(name, file, kind, color, shape, rig)
         assert(name == (#parts == 1 and "dress" .. look.dress or "danceShorts") and shape == targets.shape)
         local body = look.body == 1 and "male" or "female"
-        assert(rig.path == "assets/characters/dresses-" .. body .. ".glb")
+        local cut = name ~= "danceShorts" and look.dress
+        local library = series.bridal.names[cut] and "bridal" or series.nightlife.names[cut] and "nightlife" or "dresses"
+        assert(rig.path == "assets/characters/" .. library .. "-" .. body .. ".glb", name)
         assert(file == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.dressColor])
         parts[#parts + 1] = {mesh = rig:part(name, targets, animated), color = color}
         return parts[#parts]
@@ -61,7 +67,7 @@ local function fit(look)
         local skin = parts[i + 3]
         assert(skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
         assert(skin.texture == texture and skin.variant == 0)
-        assert(skin.mesh.name == name and skin.mesh.library == parts[2].mesh.library)
+        assert(skin.mesh.name == name and skin.mesh.library == parts[i+1].mesh.library)
         assert(skin.mesh.shape == targets.shape and skin.mesh.animated == animated)
         assert(skin.mesh.fit == targets.fitKey)
     end
@@ -117,5 +123,5 @@ for body = 1, 2 do
         contours(look)
     end
 end
-assert(loads == 2)
+assert(loads == 6)
 print("PASS dresses | " .. count .. " dye and print combinations, 63 shapes, torso controls, separate stockings")

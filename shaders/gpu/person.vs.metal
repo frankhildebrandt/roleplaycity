@@ -168,13 +168,18 @@ void drape(thread const float4& rest, thread float4& point, thread float3& n, co
         float side = (dot(b - a, outward) / fast::max(length(outward), 9.9999997473787516355514526367188e-05)) + (rest.x * 0.4000000059604644775390625);
         float share = smoothstep(-0.12999999523162841796875, 0.12999999523162841796875, side);
         target = mix(target, mix(a, b, float3(share)), float3(seat));
+        float lap = smoothstep(0.1500000059604644775390625, 0.2389999926090240478515625, depth) * fast::max(0.0, (rest.y - hip) + 0.4600000083446502685546875);
+        float3 _807 = target;
+        float2 _809 = _807.yz - (float2(0.09700000286102294921875, 0.60000002384185791015625) * (seat * lap));
+        target.y = _809.x;
+        target.z = _809.y;
         normal = mix(normal, mix(float3x3(left[0].xyz, left[1].xyz, left[2].xyz) * vertexNormal, float3x3(right[0].xyz, right[1].xyz, right[2].xyz) * vertexNormal, float3(share)), float3(seat));
     }
-    float4 _814 = point;
-    float3 _819 = mix(_814.xyz, target, float3(support));
-    point.x = _819.x;
-    point.y = _819.y;
-    point.z = _819.z;
+    float4 _841 = point;
+    float3 _846 = mix(_841.xyz, target, float3(support));
+    point.x = _846.x;
+    point.y = _846.y;
+    point.z = _846.z;
     n = mix(n, normal, float3(support));
 }
 
@@ -213,32 +218,32 @@ float mirrorDistance(thread const float& height, constant Frame& _47)
     return _83;
 }
 
-vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[buffer(0)]], constant Placement& _850 [[buffer(1)]], constant Draw& _134 [[buffer(2)]])
+vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[buffer(0)]], constant Placement& _877 [[buffer(1)]], constant Draw& _134 [[buffer(2)]])
 {
     rpc_main_out out = {};
     float4 point = float4(in.vertexPosition, 1.0);
     float3 n = in.vertexNormal;
     out.fiber = float3(0.0);
     out.tint = in.vertexColor;
-    if (_850.surface != 0)
+    if (_877.surface != 0)
     {
-        float4 _883 = point;
-        float3 _885 = _883.xyz + ((((in.deltaA.xyz * _134.blend.x) + (in.deltaB.xyz * _134.blend.y)) + (in.deltaC.xyz * _134.blend.z)) + (in.deltaD.xyz * _134.blend.w));
-        point.x = _885.x;
-        point.y = _885.y;
-        point.z = _885.z;
+        float4 _910 = point;
+        float3 _912 = _910.xyz + ((((in.deltaA.xyz * _134.blend.x) + (in.deltaB.xyz * _134.blend.y)) + (in.deltaC.xyz * _134.blend.z)) + (in.deltaD.xyz * _134.blend.w));
+        point.x = _912.x;
+        point.y = _912.y;
+        point.z = _912.z;
         n += ((((in.normalA * _134.blend.x) + (in.normalB * _134.blend.y)) + (in.normalC * _134.blend.z)) + (in.normalD * _134.blend.w));
-        bool _920 = _850.surface == 6;
-        bool _927;
-        if (_920)
+        bool _947 = _877.surface == 6;
+        bool _954;
+        if (_947)
         {
-            _927 = _850.detail.w == 3.0;
+            _954 = _877.detail.w == 3.0;
         }
         else
         {
-            _927 = _920;
+            _954 = _947;
         }
-        if (_927)
+        if (_954)
         {
             float2 lash = in.vertexTexCoord;
             if (in.vertexPosition.x < 0.0)
@@ -247,34 +252,34 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[
             }
             float x = lash.x - 0.36000001430511474609375;
             float tip = 1.0 - smoothstep(0.0350000001490116119384765625, 0.1550000011920928955078125, lash.y - ((1.12999999523162841796875 * x) * x));
-            float4 _973 = point;
-            float3 _975 = _973.xyz + (float3(0.00120000005699694156646728515625 * sign(in.vertexPosition.x), mix(0.0024999999441206455230712890625, -0.00150000001303851604461669921875, _134.blend.x), -0.001599999959580600261688232421875) * tip);
-            point.x = _975.x;
-            point.y = _975.y;
-            point.z = _975.z;
+            float4 _1000 = point;
+            float3 _1002 = _1000.xyz + (float3(0.00120000005699694156646728515625 * sign(in.vertexPosition.x), mix(0.0024999999441206455230712890625, -0.00150000001303851604461669921875, _134.blend.x), -0.001599999959580600261688232421875) * tip);
+            point.x = _1002.x;
+            point.y = _1002.y;
+            point.z = _1002.z;
         }
         int4 bone = int4(in.vertexBoneIndices);
-        float4x4 _997 = _134.joints[bone.x] * in.vertexBoneWeights.x;
-        float4x4 _1004 = _134.joints[bone.y] * in.vertexBoneWeights.y;
-        float4x4 _1017 = float4x4(_997[0] + _1004[0], _997[1] + _1004[1], _997[2] + _1004[2], _997[3] + _1004[3]);
-        float4x4 _1024 = _134.joints[bone.z] * in.vertexBoneWeights.z;
-        float4x4 _1037 = float4x4(_1017[0] + _1024[0], _1017[1] + _1024[1], _1017[2] + _1024[2], _1017[3] + _1024[3]);
-        float4x4 _1044 = _134.joints[bone.w] * in.vertexBoneWeights.w;
-        float4x4 pose = float4x4(_1037[0] + _1044[0], _1037[1] + _1044[1], _1037[2] + _1044[2], _1037[3] + _1044[3]);
+        float4x4 _1024 = _134.joints[bone.x] * in.vertexBoneWeights.x;
+        float4x4 _1031 = _134.joints[bone.y] * in.vertexBoneWeights.y;
+        float4x4 _1044 = float4x4(_1024[0] + _1031[0], _1024[1] + _1031[1], _1024[2] + _1031[2], _1024[3] + _1031[3]);
+        float4x4 _1051 = _134.joints[bone.z] * in.vertexBoneWeights.z;
+        float4x4 _1064 = float4x4(_1044[0] + _1051[0], _1044[1] + _1051[1], _1044[2] + _1051[2], _1044[3] + _1051[3]);
+        float4x4 _1071 = _134.joints[bone.w] * in.vertexBoneWeights.w;
+        float4x4 pose = float4x4(_1064[0] + _1071[0], _1064[1] + _1071[1], _1064[2] + _1071[2], _1064[3] + _1071[3]);
         float4 original = point;
         point = pose * point;
         n = float3x3(pose[0].xyz, pose[1].xyz, pose[2].xyz) * n;
-        bool _1076 = _850.surface == 15;
-        bool _1083;
-        if (_1076)
+        bool _1103 = _877.surface == 15;
+        bool _1110;
+        if (_1103)
         {
-            _1083 = in.vertexTexCoord.x < (-0.75);
+            _1110 = in.vertexTexCoord.x < (-0.75);
         }
         else
         {
-            _1083 = _1076;
+            _1110 = _1103;
         }
-        if (_1083)
+        if (_1110)
         {
             float4 param = original;
             float4 param_1 = point;
@@ -283,30 +288,30 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _47 [[
             point = param_1;
             n = param_2;
         }
-        bool _1098 = _850.surface == 2;
-        bool _1106;
-        if (!_1098)
+        bool _1125 = _877.surface == 2;
+        bool _1133;
+        if (!_1125)
         {
-            _1106 = _850.surface == 8;
+            _1133 = _877.surface == 8;
         }
         else
         {
-            _1106 = _1098;
+            _1133 = _1125;
         }
-        if (_1106)
+        if (_1133)
         {
-            out.fiber = (float3x3(_850.matModel[0].xyz, _850.matModel[1].xyz, _850.matModel[2].xyz) * float3x3(pose[0].xyz, pose[1].xyz, pose[2].xyz)) * ((in.vertexColor.xyz * 2.0) - float3(1.0));
+            out.fiber = (float3x3(_877.matModel[0].xyz, _877.matModel[1].xyz, _877.matModel[2].xyz) * float3x3(pose[0].xyz, pose[1].xyz, pose[2].xyz)) * ((in.vertexColor.xyz * 2.0) - float3(1.0));
             out.tint.w = fast::min(1.0, length((in.vertexColor.xyz * 2.0) - float3(1.0)));
         }
     }
     out.rest = in.vertexPosition;
-    out.offset = float3((_850.matModel * point).xyz);
-    out.normal = float3x3(_850.matModel[0].xyz, _850.matModel[1].xyz, _850.matModel[2].xyz) * n;
+    out.offset = float3((_877.matModel * point).xyz);
+    out.normal = float3x3(_877.matModel[0].xyz, _877.matModel[1].xyz, _877.matModel[2].xyz) * n;
     out.uv = in.vertexTexCoord;
     out.secondary = in.vertexTexCoord2;
     float4 param_3 = _47.viewProjection * float4(out.offset, 1.0);
-    float4 _1185 = clipPosition(param_3, _47);
-    out.gl_Position = _1185;
+    float4 _1212 = clipPosition(param_3, _47);
+    out.gl_Position = _1212;
     float param_4 = (out.offset.y + _47.origin[1u]) - 0.02500000037252902984619140625;
     out.gl_ClipDistance[0] = mirrorDistance(param_4, _47);
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];

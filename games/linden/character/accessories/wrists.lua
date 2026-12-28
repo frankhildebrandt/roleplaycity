@@ -1,4 +1,5 @@
 local Fit = require("games.linden.character.accessories.fit")
+local Armwear = require("games.linden.character.armwear")
 local Mesh = require("games.linden.character.accessories.mesh")
 local sin, cos, pi = math.sin, math.cos, math.pi
 
@@ -138,6 +139,7 @@ end)
 
 local function wrist(renderer, pose, look, sleeve, sign, style)
     local x, y, z, yaw, pitch, roll = unpack(mounts[look.body])
+    if sleeve == 4 and Armwear.covered(look, sign) then sleeve = 0 end
     local left = sign < 0
     local key = look.body * 1000 + (left and 100 or 0) + sleeve * 10 + style
     local joint = left and "lowerarm_l" or "lowerarm_r"
@@ -147,7 +149,6 @@ end
 
 return function(renderer, pose, look, sleeve)
     if sleeve == 7 then sleeve = 4 end
-    if sleeve == 4 and (look.gloves or 1) > 1 then sleeve = 0 end
     if (look.wristL or 1) > 1 then wrist(renderer, pose, look, sleeve, -1, look.wristL) end
     if (look.wristR or 1) > 1 then wrist(renderer, pose, look, sleeve, 1, look.wristR) end
 end

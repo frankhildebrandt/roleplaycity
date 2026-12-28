@@ -17,9 +17,9 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 42 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 54 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
-assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 64)
+assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
 for _, label in ipairs(Tops.names) do
     assert(label ~= "" and not labels[label])
@@ -39,9 +39,11 @@ local function check(look, path)
         parts[#parts + 1] = {mesh = library:part(name, targets, animated)}
         return parts[#parts]
     end
-    for dye = 1, #Fabrics.colors do
+    -- Material and size are independent. Cross the full palette on the reference shape of every cut.
+    local reference = look.build == 5 and look.fitness == 4
+    for dye = 1, reference and #Fabrics.colors or 16 do
         look.topColor, texture = dye, {}
-        for pattern = 1, #Fabrics.prints do
+        for pattern = 1, reference and #Fabrics.prints or 64 do
             look.topPrint = pattern
             parts = {{kind = 1, color = 0xe9c5af}}
             Tops.fit(look, add, parts, targets, animated, lowerSkin)
@@ -117,7 +119,7 @@ for body, name in ipairs({"male", "female"}) do
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
-        local library = cut == 26 and "separates" or cut > 26 and "tops-mode" or "tops"
+        local library = cut == 26 and "separates" or cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"
         local path = "assets/characters/" .. library .. "-" .. name .. ".glb"
         local saved = Look.neutral()
         saved.body, saved.top, saved.topMotif = body, cut, #Fabrics.motifs
@@ -133,4 +135,4 @@ for body, name in ipairs({"male", "female"}) do
         end
     end
 end
-print("PASS tops | " .. count .. " fits, 41 cuts, cached waistbands, asymmetric fits and skin maps")
+print("PASS tops | " .. count .. " fits, 53 cuts, cached waistbands, asymmetric fits and skin maps")

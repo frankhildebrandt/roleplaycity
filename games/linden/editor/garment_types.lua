@@ -4,12 +4,12 @@ local Types = {}
 local categories = {
     {"Oberteile", "shirt", "top", "vest"},
     {"Jacken", "jacket", "coat"},
-    {"Hosen", "trousers", "trouserCut", "shorts"},
-    {"Einteiler", "dress", "costume"},
-    {"Wäsche", "foundation", "briefs", "swimTop", "swimBottom", "suit"},
-    {"Beine", "stockingLength", "shoePair"},
-    {"Kopf", "hat"},
-    {"Hände", "gloves", "ringL1", "ringR1"},
+    {"Unterteile", "trousers", "trouserCut", "shorts", "skirt", "belt"},
+    {"Einteiler", "dress", "costume", "mascotHead"},
+    {"Wäsche", "foundation", "briefs", "lower", "swimTop", "swimBottom", "suit"},
+    {"Beine", "stockingLength", "socks", "shoePair"},
+    {"Kopf", "hat", "headwear", "eyewear", "neck"},
+    {"Hände", "gloves", "armwear", "ringL1", "ringR1"},
 }
 
 local function collect(index, overview)

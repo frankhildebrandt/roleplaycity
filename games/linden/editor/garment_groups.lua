@@ -6,22 +6,29 @@ end
 return {
     top = {
         group("Korsagen", 1, 2, 3, 4), group("Crops", 5, 6, 7, 8, 9),
-        group("Shirts", 20, 21, 22, 26, 12, 24), group("Blusen", 14, 15, 16, 23, 25),
-        group("Sport", 10, 11, 13, 17, 18, 19),
+        group("Shirts", 20, 21, 22, 26, 12, 24, 35, 36, 39, 40, 42), group("Blusen", 14, 15, 16, 23, 25, 31, 32, 33, 38),
+        group("Sport", 10, 11, 13, 17, 18, 19), group("Neckholder", 27, 28, 29, 30, 46),
+        group("Sommer", 34, 37, 41), group("Nachtleben", 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54),
     },
     coat = {
-        group("Freizeit", 1, 2, 5, 6, 7, 8), group("Westen", 3, 9, 15),
-        group("Arbeit", 11, 12, 13, 14, 16, 22), group("Bühne", 19, 20, 21),
-        group("Geschlossen", 4, 10, 17, 18),
+        group("Freizeit", 1, 2, 5, 6, 7, 8, 23, 24, 26, 27, 32, 33, 52, 53), group("Westen", 3, 9, 15, 28, 39),
+        group("Arbeit", 11, 12, 13, 14, 16, 22), group("Bühne", 19, 20, 21, 31, 35, 36, 37),
+        group("Geschlossen", 4, 10, 17, 18), group("Outdoor", 29, 34, 38, 51),
+        group("Business", 25, 30, 50), group("Kutten", 40, 41, 42, 43, 44, 45, 46, 47, 48, 49),
     },
     trouserCut = {
-        group("Shorts", 1, 2, 3, 7, 12, 15), group("Eng", 4, 5, 6),
+        group("Shorts", 1, 2, 3, 7, 12, 15, 37, 38, 39), group("Eng", 4, 5, 6),
         group("Sport", 8, 9, 10), group("Freizeit", 11, 13, 14),
-        group("Arbeit", 16, 17, 18), group("Weit", 19, 20, 21, 22),
+        group("Arbeit", 16, 17, 18, 40, 41), group("Weit", 19, 20, 21, 22),
+        group("Jeans", 23, 24, 25, 26, 27, 44, 46, 48), group("Stoff", 28, 29, 30, 31, 32, 36),
+        group("Cargo", 33, 34, 35), group("Mode", 42, 43, 45, 47),
+        group("Nachtleben", 49, 50, 51, 52, 53, 54, 55, 56, 57, 58),
     },
     dress = {
-        group("Alltag", 1, 2, 3, 4, 5, 6, 10, 13), group("Kurz", 7, 16, 18, 22),
-        group("Abend", 8, 9, 12, 15, 21, 23, 24), group("Thema", 11, 14, 17, 19, 20),
+        group("Alltag", 1, 2, 3, 4, 5, 6, 10, 13, 25), group("Kurz", 7, 16, 18, 22),
+        group("Abendmode", 8, 9, 12, 15, 21, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37,
+            48, 49, 50, 51, 52, 53, 54, 55),
+        group("Thema", 11, 14, 17, 19, 20), group("Nachtleben", 38, 39, 40, 41, 42, 43, 44, 45, 46, 47),
     },
     costume = {
         group("Fest", 1, 2, 3, 4, 5, 6, 7, 8), group("Fantasie", 9, 10, 11, 12, 13, 14, 15, 16),
@@ -29,9 +36,11 @@ return {
     },
     foundation = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),
+        group("Rückenfrei & Träger", 17, 18, 19, 20, 21, 22),
     },
     briefs = {
         group("Slips", 1, 4, 5, 6, 7, 8, 10, 12), group("Shorts", 2, 3, 9, 11, 13),
+        group("Tanga & Co.", 14, 15, 16, 17, 18),
     },
     swimTop = {
         group("Bikinis", 1, 2, 3, 4, 5, 6, 12, 13, 14), group("Schwimmshirts", 7, 8, 9, 10, 11),
@@ -44,8 +53,29 @@ return {
         group("Overknees", 13, 14, 15, 16, 17, 18, 19, 20, 21), group("Strumpfhosen", 22, 23),
     },
     shoePair = {
-        group("Klassisch", 1, 2, 3, 4, 10, 11, 12, 13, 14), group("Sport", 5, 6, 7, 8, 9),
-        group("Stiefel", 15, 16, 17, 18, 19, 20, 21, 22, 23), group("Sommer", 24, 25, 26, 27, 28, 29),
-        group("Absätze", 30, 31, 32, 33, 34),
+        group("Klassisch", 1, 2, 3, 4, 10, 11, 12, 13, 14, 35, 36, 37, 38), group("Sport", 5, 6, 7, 8, 9, 39, 40, 41, 42),
+        group("Stiefel", 15, 16, 17, 18, 19, 20, 21, 22, 23, 43, 44), group("Sommer", 24, 25, 26, 27, 28, 29),
+        group("Absätze", 30, 31, 32, 33, 34, 45, 46, 47, 48, 49, 50),
+    },
+    skirt = {
+        group("Mini", 1, 2, 3, 4, 5, 6), group("Kurz", 7, 8, 9, 10, 11),
+        group("Midi", 12, 13, 14, 15, 16), group("Maxi", 17, 18, 19, 20, 21),
+    },
+    headwear = {
+        group("Caps", 1, 18, 19, 20, 21, 22, 23, 24, 25),
+        group("Hüte", 2, 4, 5, 8, 13, 14), group("Mützen", 3, 6, 7, 9, 10, 15),
+        group("Fest", 11, 12, 16, 17),
+    },
+    eyewear = {
+        group("Klarglas", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17),
+        group("Sonnenbrillen", 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33),
+    },
+    belt = {
+        group("Leder", 1, 2, 3, 4, 5, 6, 7), group("Metall", 8, 9, 10, 11),
+        group("Funktion", 12, 13, 14, 15, 16), group("Schmuck", 17, 18, 19, 20, 21),
+    },
+    armwear = {
+        group("Sport", 1, 2, 3, 4, 5), group("Club", 6, 7, 8, 9, 15, 16),
+        group("Abend", 10, 11, 12, 13, 14, 17),
     },
 }

@@ -24,9 +24,11 @@ SETTINGS = COMMON + OPPOSITE + SINGLE
 CORNERS = SHAPES[np.isin(SHAPES, (-1, 0, 1)).all(axis=1)]
 FOLDS = tuple((*row, fold) for row in OPPOSITE + tuple((*row, 0, 0, 0, 0) for row in COMMON) for fold in (-1, 1))
 WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
+        "nightlife": ("dress", "dressTrim"), "bridal": ("dress", "dressTrim"),
         "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
 FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
-            "duty-", "bottoms-")
+            "duty-", "bottoms-", "bottoms-extra-", "bottoms-night-", "coats-open-",
+            "tops-mode-", "tops-night-", "bridal-", "nightlife-")
 
 
 def build():
@@ -235,15 +237,25 @@ def closing(part, shoulder):
     return shoulder - points[points[:, 2] < -0.03, 1].max()
 
 
+def neckline_seam(cloth, skin, shoulder):
+    """Raised ornaments and crossed straps can sit above the opening. Use the actual skin join."""
+    neutral = len(cloth.points) // 2
+    shared = set(map(tuple, cloth.points[neutral])) & set(map(tuple, skin.points[neutral]))
+    x, y, z = np.asarray(list(shared)).T
+    return shoulder - y[(abs(x) < 0.005) & (z < -0.03) & (y > shoulder - 0.30)].min()
+
+
 def necklines(fit, seams, body, rig, shoulder, pool):
     """List every low neckline at its real depth, then fit and refine its cloth and skin without a gap."""
     def check(job):
         library, family, cut, opening = job
         parts = [Mesh(library, f"{name}{cut}", shapes=CORNERS) for name in WORN[family]]
         depth = closing(parts[0], shoulder)
-        assert (depth > 0.06) == (opening > 0), (rig, family, cut, depth)
         if not opening:
+            assert depth <= 0.06, (rig, family, cut, depth)
             return 0
+        if family == "bridal" and abs(opening - depth) >= 0.005:
+            depth = neckline_seam(*parts, shoulder)
         assert opening == 1 or abs(opening - depth) < 0.005, (rig, family, cut, depth)
         for part in parts:
             part.crop(shoulder)
@@ -258,10 +270,14 @@ def necklines(fit, seams, body, rig, shoulder, pool):
 
     jobs = []
     for family, (cloth, *_) in WORN.items():
-        library, depths = Library(f"{family}-{rig}"), openings(family)
-        cuts = [int(name[len(cloth):]) for name in library.meshes if re.fullmatch(cloth + r"\d+", name)]
-        assert depths.keys() <= set(cuts)
-        jobs += [(library, family, cut, depths.get(cut, 0)) for cut in cuts]
+        depths, seen = openings(family), set()
+        for pack in (("tops", "tops-mode", "tops-night") if family == "tops" else (family,)):
+            library = Library(f"{pack}-{rig}")
+            cuts = {int(name[len(cloth):]) for name in library.meshes if re.fullmatch(cloth + r"\d+", name)}
+            assert seen.isdisjoint(cuts), (pack, seen & cuts)
+            seen.update(cuts)
+            jobs.extend((library, family, cut, depths.get(cut, 0)) for cut in sorted(cuts))
+        assert depths.keys() <= seen, (family, depths.keys() - seen)
     print(f"PASS {rig} | {sum(pool.map(check, jobs))} necklines of {len(jobs)} cuts, {len(CORNERS)} shapes, "
           f"{len(FOLDS)} settings, refined seams")
 

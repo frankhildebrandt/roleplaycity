@@ -92,6 +92,9 @@ function Layout.new(page, section, picker)
         local y = start + (i - 0.5) * space
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
+        if row.kind == "swatches" and #row.options > 16 then
+            row.kind, row.palette, row.options = "stepper", row.options, row.names
+        end
         if entry.catalogue or page == 5 and row.kind == "stepper" then
             row.open = rect(x + 40, row.y, size - 80, rowH)
         end

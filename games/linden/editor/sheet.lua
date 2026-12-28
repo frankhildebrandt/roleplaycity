@@ -13,8 +13,8 @@ Sheet.__index = Sheet
 local titles = {"Outfit", "Kopf", "Extras", "Ring L", "Ring R"}
 local pages = {
     {"shirt", "top", "jacket", "coat", "trousers", "trouserCut"},
-    {"hat", "glasses", "mask", "earL", "earR", "neck"},
-    {"gloves", "wristL", "wristR", "glovesPrint"},
+    {"hat", "glasses", "mask", "earL", "earR"},
+    {"gloves", "wristL", "wristR", "glovesPrint", "glovesColor"},
     {}, {},
 }
 for i = 1, 5 do pages[4][i], pages[5][i] = "ringL" .. i, "ringR" .. i end

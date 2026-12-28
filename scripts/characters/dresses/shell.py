@@ -101,7 +101,7 @@ class Shell:
         targets = {key: values[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
         targets.update(fit)
         corners = np.stack((np.vstack(self.faces), np.vstack(self.trim)), axis=2)
-        detail = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [3, 1], [6, 0], [7, 0]])
+        detail = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [3, 1], [6, 0], [7, 0], [8, 0]])
         anchors = np.zeros_like(detail, dtype=float)
         if draped:
             anchors[:] = drape_pivots(model)

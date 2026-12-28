@@ -1,3 +1,4 @@
+local Headwear = require("games.linden.character.accessories.headwear")
 local Catalog = require("games.linden.character.hair_catalog")
 local Wind = require("games.linden.environment.wind")
 local Hair = {}
@@ -6,7 +7,7 @@ local pi = math.pi
 
 -- Long loose lengths, plaits and gathered tails carry different mass below their pivot.
 function Hair.flex(look)
-    if look.hat > 1 then return 0 end
+    if Headwear.worn(look) then return 0 end
     local cut = Catalog.cuts[look.hair]
     local length, style, name = cut[2], cut[3], cut[4]
     if length == 1 or name == "crown" or name == "afro" or (length == 2 and style == 5) then return 0 end

@@ -20,7 +20,7 @@ return function(wardrobe)
         look.shirtPrint, look.shirtMotif, look.trousersPrint = 64, 25, 35
         look.gloves, look.glovesPrint, look.socks, look.socksPrint = 2, 47, 2, 55
         local worn = parts(look)
-        assert(worn.upper4.variant == 1600 + 4096 * (body - 1))
+        assert(worn.upper4.variant == 3136 + 32768 * (body - 1))
         assert(worn.trousers2.variant == 8192 + 35 and worn.gloves.variant == 8192 + 47)
         assert(worn.anklesSock.variant == 8192 + 55)
         local atlas = worn.upper4.texture
@@ -35,7 +35,7 @@ return function(wardrobe)
         set(look, "vest", 3)
         look.vestPrint = 61
         worn = parts(look)
-        assert(worn.top7.variant == 3200 + 4096 * (body - 1))
+        assert(worn.top7.variant == 68672 + 32768 * (body - 1))
         assert(worn.vest3.variant == 16384 + 61 and worn.vest3.mesh.tuck == 1 and not worn.vestTrim3)
         assert(worn.swimTop5 and worn.swimBottom20 and not worn.swimTopTrim5)
         set(look, "top", 1)

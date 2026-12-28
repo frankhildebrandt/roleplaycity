@@ -1,3 +1,6 @@
+local Armwear = require("games.linden.character.armwear")
+local Eyewear = require("games.linden.character.accessories.eyewear")
+local Headwear = require("games.linden.character.accessories.headwear")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Cosmetics = require("games.linden.character.cosmetics")
@@ -37,6 +40,7 @@ Wardrobe.pants = {0xffffff, 0x32405a, 0x675654, 0xa39a80, 0x566149, 0x48515e, 0x
 
 -- A standalone classic trouser keeps its original denim shade in the pattern picker too.
 function Wardrobe.trouserColor(look)
+    if (look.trousersColor or 1) > 1 then return Fabrics.palette[look.trousersColor - 1] end
     if look.pants == 1 and look.trousers ~= look.outfit and denim[look.trousers] then return denim[look.trousers] end
     return Wardrobe.pants[look.pants]
 end
@@ -52,7 +56,7 @@ end
 
 -- Use the short tucked cut under hats and restore the chosen style on removal.
 local function haircut(look)
-    if look.hat > 1 and look.hair ~= 9 then return 3 end
+    if Headwear.worn(look) and look.hair ~= 9 then return 3 end
     return look.hair
 end
 
@@ -68,7 +72,7 @@ end
 
 -- Return how far open hair leans away from the collar below it. All other cuts end above the clothes.
 function Wardrobe.collar(look)
-    if Outfit.mascot(look) then return end
+    if Costumes.head(look) then return end
     if not long(haircut(look)) then return end
     local upper, collar = Outfit.cut(look)
     if collar then return clearance(collar(look)) end
@@ -78,7 +82,7 @@ end
 
 local function shirt(look, add, upper, name, dye, shape)
     local print = Tailoring.print(look, "shirt")
-    if print > 1 then
+    if print > 1 or (look.shirtColor or 1) > 1 then
         add("upper" .. upper, Fabrics.texture, 15, dye, shape).variant = print
         return
     end
@@ -102,12 +106,13 @@ local function dress(look, add, skin, tone, shape, newUpper, newLower)
     if not newUpper then
         local upper = look.duty and originalUpper(look) or look.outfit
         local pattern = patterns[upper] or upper
-        local name, dye = clothes[pattern], Wardrobe.dye[look.dye]
+        local name, dye = clothes[pattern], Fabrics.palette[(look.shirtColor or 1) - 1] or Wardrobe.dye[look.dye]
         add("trim" .. pattern, skin, 1, tone, shape)
         if look.duty then
             return require("games.linden.duty.appearance").fit(look, add, shape, bodies[look.body])
         end
         if not newLower and matching and upper == lower and not Coats.sleeve(look)
+            and (look.shirtColor or 1) == 1 and (look.trousersColor or 1) == 1
             and Tailoring.print(look, "shirt") == 1 and (look.trousersPrint or 1) == 1 then
             add(name, name .. ".jpg", 4, dye, shape).accent = pants
             return
@@ -117,8 +122,8 @@ local function dress(look, add, skin, tone, shape, newUpper, newLower)
     if not newLower and clothes[lower] then
         local original = matching and denim[lower]
         local mesh = (original and "denim" or "trousers") .. lower
-        if (look.trousersPrint or 1) > 1 then
-            add(mesh, Fabrics.texture, 15, pants, shape).variant = 8192 + look.trousersPrint
+        if (look.trousersPrint or 1) > 1 or (look.trousersColor or 1) > 1 then
+            add(mesh, Fabrics.texture, 15, pants, shape).variant = 8192 + (look.trousersPrint or 1)
         else
             add(mesh, clothes[lower] .. ".jpg", 4, nil, shape).accent = pants
         end
@@ -183,7 +188,7 @@ function Wardrobe.fit(look, ink)
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
         if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top%d")
-            or name:match("^vest%d") or name:match("^swimTop") or name:match("^dress%d")) then
+            or name:match("^bra%d") or name:match("^vest%d") or name:match("^swimTop") or name:match("^dress%d")) then
             targets.outerSleeve = sleeve
             key = key .. ":" .. sleeve
         end
@@ -211,8 +216,9 @@ function Wardrobe.fit(look, ink)
     local function studioMask()
         return surface(nil, look.body, ink, look.studio and 2)
     end
-    if Outfit.mascot(look) then
-        Costumes.fit(look, add, parts, targets, animated, lowerSkin)
+    local suit, animal = Costumes.mascot(look), Costumes.head(look)
+    if suit and animal then
+        Costumes.fitMascot(look, add)
         return rig:pose(), parts
     end
     local cut, color = haircut(look), Wardrobe.hair[look.color]
@@ -223,16 +229,23 @@ function Wardrobe.fit(look, ink)
     local shape = {}
     for i, key in ipairs(Look.morphs) do shape[i] = look[key] end
     local face = head .. table.concat(shape)
-    add("skin", skin, 1, tone[2], face)
+    add(suit and "skinHead" or animal and "skinHands" or "skin", skin, 1, tone[2], animal and bodyShape or face)
     local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
     parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
     local upper, lower, legs = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
-    if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
-    Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
-    if (look.stockingsPrint or 1) > 16 then
-        for _, part in ipairs(parts) do
-            if part.kind == 16 then part.texture:patterns(surface(Fabrics.texture)) end
+    if not suit then
+        if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
+        Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
+        Armwear.fit(look, add, parts, targets)
+        if (look.stockingsPrint or 1) > 16 then
+            for _, part in ipairs(parts) do
+                if part.kind == 16 then part.texture:patterns(surface(Fabrics.texture)) end
+            end
         end
+    end
+    if animal then
+        Costumes.fitHead(look, add, targets)
+        return rig:pose(), parts
     end
     local opening = long(cut) and targets.opening or nil
     targets.opening = nil
@@ -243,7 +256,7 @@ function Wardrobe.fit(look, ink)
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
     local masked = Outfit.masked(look)
     if beard.pack and (look.mask == 1 or masked) then drawn("beards", beard[4], beard.pack, beardColor, face) end
-    local frame = not masked and glasses[look.glasses - 1]
+    local frame = not masked and (look.eyewear or 1) == 1 and glasses[look.glasses - 1]
     if frame then
         local fit = head .. math.max(0, look.nose - 5) .. math.max(0, look.depth - 4)
         local glassesPart = add(frame, frame .. ".png", 9, nil, fit)
@@ -252,6 +265,8 @@ function Wardrobe.fit(look, ink)
     targets.opening = opening
     local style = Hair.cuts[cut]
     if style.pack then drawn("styles", style[4], style.pack, color, head) end
+    targets.opening = nil
+    if not masked and (look.eyewear or 1) > 1 then Eyewear.fit(look, add, parts, targets, animated) end
     return rig:pose(), parts
 end
 

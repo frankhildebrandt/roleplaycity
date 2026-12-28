@@ -49,11 +49,11 @@ end
 -- Pullover, anorak, high-neck stage coat and wrap smock cover the whole shirt.
 Coats.closed = {[4] = true, [10] = true, [17] = true, [18] = true}
 
--- Vests tuck only the waist. Short cut-offs leave the shirt untucked.
+-- Tuck the shirt sides beneath every vest, keeping the sleeves free.
 local sleeves = {
     [3] = -1, [8] = 1.32, [9] = -1, [14] = 0, [15] = -1, [20] = 0, [22] = 0,
     [25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, [39] = -1,
-    [40] = -1, [41] = 0, [42] = -1, [43] = 0, [44] = -1, [45] = -1, [46] = -1, [47] = 0, [48] = -1, [49] = -1,
+    [40] = -1, [41] = -1, [42] = -1, [43] = -1, [44] = -1, [45] = -1, [46] = -1, [47] = -1, [48] = -1, [49] = -1,
 }
 function Coats.sleeve(look)
     if look.duty or look.studio or (look.costume or 1) > 1 then return end

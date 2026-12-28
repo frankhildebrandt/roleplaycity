@@ -180,7 +180,9 @@ local function controls(row, value, font, size, active)
         if row.open then
             local area = row.open
             rect(area.x, area.y, area.w, area.h, 0, active and border or 0x2a474e)
-            UI.label(font, row.options[value], row.cx, row.cy, size, paper, area.w - 8, "center")
+            local color = row.palette and row.palette[value]
+            if color then circle(area.x + 14, row.cy, math.min(8, area.h * 0.32), color) end
+            UI.label(font, row.options[value], row.cx, row.cy, size, paper, area.w - (color and 52 or 8), "center")
         else
             centered(font, row.options[value], row.cx, row.cy, size, paper)
         end

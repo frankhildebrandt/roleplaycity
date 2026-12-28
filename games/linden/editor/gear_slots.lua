@@ -8,24 +8,26 @@ local Slots = {}
 
 -- One physical slot may draw from several catalogues, including the original clothing IDs.
 local slots = {
-    {"Kopf", "hat", "hat"},
+    {"Kopf", "hat", "hat", "headwear"},
     {"Hals", "neck", "neck"},
     {"Jacke", "jacket", "jacket", "coat"},
     {"Oberteil", "top", "top", "shirt"},
     {"Unterhemd", "vest", "vest"},
     {"Wäsche oben", "foundation", "foundation", "swimTop", "suit"},
-    {"Hände", "gloves", "gloves"},
+    {"Hände", "gloves", "gloves", "armwear"},
     {"Armschmuck", "wrist", "wristL", "wristR"},
-    {"Brille", "glasses", "glasses"},
+    {"Brille", "glasses", "glasses", "eyewear"},
     {"Einteiler", "dress", "dress", "costume"},
     {"Überziehshorts", "shorts", "shorts"},
-    {"Hose", "trousers", "trousers", "trouserCut"},
+    {"Unterteil", "trousers", "trousers", "trouserCut", "skirt"},
     {"Wäsche unten", "briefs", "briefs", "swimBottom", "lower", "suit"},
     {"Strümpfe", "hosiery", "stockingLength"},
     {"Socken", "socks", "socks"},
     {"Schuhe", "shoes", "shoePair"},
+    {"Gürtel", "belt", "belt"},
+    {"Tierkopf", "mascotHead", "mascotHead"},
 }
-local labels = {suit = "Badeanzug", swimTop = "Bikinitop", swimBottom = "Badehose", lower = "Boxer",
+local labels = {glasses = "Klassisch", hat = "Klassisch", suit = "Badeanzug", swimTop = "Bikinitop", swimBottom = "Badehose", lower = "Boxer",
     foundation = "BH", briefs = "Slips", jacket = "Sakkos", coat = "Jacken", trousers = "Jeans",
     socks = "Socken", trouserCut = "Hosen", wristL = "Links", wristR = "Rechts"}
 local entries = {}
@@ -36,6 +38,10 @@ for section, rows in ipairs(Style) do
 end
 
 local function worn(look, slot)
+    if slot[2] == "mascotHead" then
+        local cut = require("games.linden.character.costumes").head(look)
+        return "mascotHead", cut and entries.costume.labels[cut]
+    end
     for i = 3, #slot do
         local field = slot[i]
         local value = Dressing.value(look, field)
@@ -97,8 +103,9 @@ function Slots.click(editor, l, x, y, remove)
         if UI.hit(r, x, y) then
             local field = r.field
             if r.title and (remove or close(r, x, y)) then
-                if editor.sheet then editor.sheet:wear(Ownership.empty(field), field)
-                else editor:set(field, Ownership.empty(field)) end
+                local empty = Ownership.empty(field)
+                if editor.sheet then editor.sheet:wear(empty, field)
+                else editor:set(field, empty) end
             elseif not remove then
                 browse(editor, r.slot, field)
             end

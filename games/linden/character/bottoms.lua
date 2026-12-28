@@ -41,7 +41,7 @@ local function trousers(body, cut)
 end
 
 -- A separate top or a visible bra uses the curved back of the shared waist.
-local function backEase(look)
+function Bottoms.backEase(look)
     local top = look.top or 1
     if top > 1 or look.outfit == 8 and ((look.bra or 1) > 1 or (look.swimTop or 1) > 1 or (look.vest or 1) > 1) then return 1 end
     return 0
@@ -54,7 +54,7 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     local body, shape = bodies[look.body], look.build .. look.fitness
     local rig = over and Tailoring.rig(look.body) or trousers(body, cut)
     local back, shirt = targets.backEase, targets.underShirt
-    targets.backEase = backEase(look)
+    targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase
     local color = Fabrics.palette[look[slot .. "Color"] or 1]
     local cloth = add(slot .. cut, Fabrics.texture, 15, color, shape .. targets.backEase, rig)

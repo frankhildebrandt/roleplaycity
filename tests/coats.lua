@@ -93,7 +93,6 @@ end
 
 local sleeves = {[25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, [39] = -1}
 for cut = 40, 49 do sleeves[cut] = -1 end
-for _, cut in ipairs({41, 43, 47}) do sleeves[cut] = 0 end
 for body = 1, 2 do
     for _, top in ipairs({1, 2, 6, 7, 20, 22}) do choose(body, top) end
     local path = "assets/characters/coats-open-" .. bodies[body] .. ".glb"

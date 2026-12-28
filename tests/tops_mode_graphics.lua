@@ -9,7 +9,7 @@ local Wardrobe = require("games.linden.character.wardrobe")
 local dyes = {14, 9, 11, 12, 15, 8, 16, 3, 1, 2, 7, 9, 14, 4, 2, 10}
 local prints = {60, 16, 37, 23, 7, 38, 45, 59, 1, 1, 48, 11, 24, 27, 35, 1}
 local motifs = {[35] = 2, [36] = 16, [42] = 20}
-assert(#Tops.names == 26 + #dyes and #prints == #dyes)
+assert(#Tops.names >= 26 + #dyes and #dyes == 16 and #prints == #dyes)
 
 -- A layered outfit must keep its own exposed skin, fabric and print through a save round-trip.
 local function fitted(look)

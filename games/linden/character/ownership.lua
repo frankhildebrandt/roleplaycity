@@ -1,4 +1,5 @@
 local Collection = require("games.linden.character.collection")
+local Costumes = require("games.linden.character.costumes")
 local bit = require("bit")
 local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
@@ -6,7 +7,7 @@ local Pieces = require("games.linden.character.separates")
 local Ownership = {}
 
 -- Every choice owns one bit and four choices share a hex digit. Released slots keep their places.
-local empty = {outfit = 8, trousers = 8, lower = 5, shoes = 4, socks = 4}
+local empty = {outfit = 8, trousers = 8, lower = 5, shoes = 4, socks = 4, mascotHead = 2}
 local keys = {"outfit", "dye", "pants", "glasses"}
 for _, group in ipairs(Clothing.groups) do
     for _, key in ipairs(group) do keys[#keys + 1] = key end
@@ -19,10 +20,24 @@ function Ownership.empty(key)
 end
 
 local index, neutral = {}, ""
-for _, key in ipairs(keys) do
-    local room = Collection.labels[key] and Collection.room or 8
-    neutral = neutral .. ("%0" .. room / 4 .. "x"):format(2 ^ (Ownership.empty(key) - 1))
+local function reserve(key, room)
+    local free = key == "mascotHead" and 3 or 2 ^ (Ownership.empty(key) - 1)
+    neutral = neutral .. string.rep("0", room / 4 - 2) .. ("%02x"):format(free)
     index[key] = {last = #neutral, room = room}
+end
+
+-- Keep the original bit positions. The extra palette choices follow the entire released block.
+for i, key in ipairs(keys) do
+    if i <= released / 2 + Collection.released then reserve(key, Collection.labels[key] and 64 or 8) end
+end
+for _, key in ipairs(keys) do
+    local entry = index[key]
+    if not entry then
+        reserve(key, Look.limits[key] > 128 and 132 or Look.limits[key] > 64 and 128 or 64)
+    elseif entry.room == 64 and Look.limits[key] > 64 then
+        neutral = neutral .. string.rep("0", 16)
+        entry.room, entry.extension = 128, #neutral
+    end
 end
 
 function Ownership.slot(key)
@@ -31,7 +46,9 @@ end
 
 -- A record leaves out its neutral rest, so later slots read as empty in every older one.
 local function read(owned, key, value)
-    local at = index[key].last - math.floor((value - 1) / 4)
+    local slot = index[key]
+    local last = value > 64 and slot.extension and slot.extension + 16 or slot.last
+    local at = last - math.floor((value - 1) / 4)
     local digit = tonumber((at > #owned and neutral or owned):sub(at, at), 16)
     return at, digit, 2 ^ ((value - 1) % 4)
 end
@@ -46,6 +63,10 @@ function Ownership.has(owned, key, value)
         return false
     end
     if key == "bra" and value == 17 or unlocked(owned, key, value) then return true end
+    if key == "mascotHead" then
+        local suit = Costumes.suits[value]
+        return suit ~= nil and unlocked(owned, "costume", suit)
+    end
     local old, id, pair, cuts = Pieces.previous(key, value)
     if not old or not id or not unlocked(owned, old, id) then return false end
     if not pair then return true end

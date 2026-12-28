@@ -197,7 +197,7 @@ float stockingFoot(float across, bool second) {
 vec3 stockingColor(vec3 skin) {
     int fields = int(-detail.w / 64.0);
     int cut = (fields & 31) + 1;
-    int pattern = ((fields >> 5) & 15) + ((fields >> 17) & 3) * 16 + 1;
+    int pattern = ((fields >> 5) & 15) + ((fields >> 17) & 7) * 16 + 1;
     bool second = (fields & 512) != 0;
     int weave = ((fields >> 10) & 7) + 1;
     int finish = cut >= 22 ? 16 : ((fields >> 13) & 15) + 1;
@@ -234,7 +234,11 @@ vec3 stockingColor(vec3 skin) {
         vec3 ink = fabricMask(fabricSheet, tile, vec2(u, -p.y) * repeats,
                               vec2(stepSize.x, 0.0), vec2(0.0, stepSize.y));
         cloth = clamp(fabricDye(pattern, dye, ink), 0.0, 1.0);
-        if (pattern <= 23) density = mix(density, 1.0, clamp(ink.r + ink.g, 0.0, 1.0));
+        if (pattern <= 23 || (pattern >= 93 && pattern <= 96)) {
+            density = mix(density, 1.0, clamp(ink.r + ink.g, 0.0, 1.0));
+        } else if ((pattern >= 65 && pattern <= 72) || (pattern >= 89 && pattern <= 92)) {
+            density = mix(density, 1.0, ink.r);
+        }
     } else if (pattern >= 13) {
         float motif = stockingGoth(pattern, at, pixel);
         bool sheer = weave >= 2 && weave <= 5;

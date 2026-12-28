@@ -1,3 +1,4 @@
+local Eyewear = require("games.linden.character.accessories.eyewear")
 local Mesh = require("games.linden.character.accessories.mesh")
 local abs = math.abs
 
@@ -21,6 +22,7 @@ local colors = {
 
 -- Lower the upper seam under the lenses. The second profile sits lower on the shorter rig.
 local function rim(look)
+    if (look.eyewear or 1) > 1 then return Eyewear.rim(look) end
     if (look.glasses or 1) == 1 then return 0 end
     local drop = look.body == 2 and look.profile == 2 and 5 or 0
     return (look.glasses == 3 and 18 or 31) + drop
@@ -39,7 +41,7 @@ local function fit(look)
     local side = 4 * cheeks + 3 * bones + (wide and 7 or 0) + (female and 4 or 0) + (deep and 3 or 0)
     local nose = 1.7 * ((look.depth or 4) - 4)
     local bridge = (look.bridge or 4) - 4
-    if (look.glasses or 1) > 1 then
+    if (look.glasses or 1) > 1 or (look.eyewear or 1) > 1 then
         bridge = bridge + math.max(0, 4 - (look.noseLength or 4)) + 0.5 * math.max(0, (look.nose or 5) - 5)
     end
     local tip = math.max(0, 4 - (look.tip or 4))
@@ -159,7 +161,7 @@ return function(renderer, pose, look, far)
     local key = string.char(look.body, look.mask, far and 1 or 0, look.profile or 1, look.shape or 5,
                             look.cheeks or 5, look.bones or 4, look.jaw or 4, look.depth or 4,
                             look.bridge or 4, look.tip or 4, look.chin or 5, look.chinHeight or 4,
-                            look.age or 1, look.lips or 5, look.glasses or 1, look.nose or 5, look.noseLength or 4)
+                            look.age or 1, look.lips or 5, look.glasses or 1, look.eyewear or 1, look.nose or 5, look.noseLength or 4)
     local model = mask(look, key, far)
     renderer:attach(model, pose, "head", 0, female and 1.588 or 1.7, 0, 0, 0, 0)
 end

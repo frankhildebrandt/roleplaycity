@@ -30,7 +30,7 @@ function Studio:wear(outfit)
     if outfit then
         self.draft = self.fitting:selection()
     else
-        local view = setmetatable({hat=1, glasses=1, mask=1, jacket=1}, {__index=self.editor.draft})
+        local view = setmetatable({hat=1, headwear=1, glasses=1, eyewear=1, mascotHead=2, mask=1, jacket=1}, {__index=self.editor.draft})
         if self.region <= 19 then view.hair = 9 end
         self.draft = view
     end

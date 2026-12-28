@@ -73,9 +73,10 @@ local details = {
     "vest", "vestColor", "vestPrint",
     "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize",
 }
+for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
 local neutral = {}
 local function detail(key, limit, default)
-    assert(limit <= 64, key)
+    assert(limit <= 129, key)
     Look.limits[key], neutral[key] = limit, default
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
@@ -86,6 +87,7 @@ for _, key in ipairs(details) do
     Look.fields[#Look.fields + 1] = key
 end
 
+local codec = require("games.linden.character.details").new(details, Look.limits, neutral)
 local combinations = {}
 for i, group in ipairs(groups) do
     local n = 1
@@ -104,7 +106,7 @@ local function readHair(code)
 end
 
 -- Return where the details start and an escaped cut. The code ends with the last detail that is not neutral.
-local function validate(code)
+local function validate(code, look)
     if type(code) ~= "string" or #code < #groups then return end
     for i, count in ipairs(combinations) do
         local value = symbols.index[code:byte(i)]
@@ -116,15 +118,7 @@ local function validate(code)
         hair, base = readHair(code)
         if not hair or hair > Look.limits.hair then return end
     end
-    local count = #code - base
-    if count > #details then return end
-    local last
-    for i = 1, count do
-        last = symbols.index[code:byte(base + i)]
-        if not last or last >= Look.limits[details[i]] then return end
-    end
-    if last and last + 1 == neutral[details[count]] then return end
-    return base, hair
+    if codec.read(code, base, look) then return base, hair end
 end
 
 function Look.valid(code)
@@ -138,7 +132,8 @@ function Look.size(code)
 end
 
 function Look.decode(code)
-    local look, base, hair = {}, validate(code)
+    local look = {}
+    local base, hair = validate(code, look)
     assert(base, "Invalid character")
     for i, group in ipairs(groups) do
         local value = symbols.index[code:byte(i)]
@@ -149,10 +144,6 @@ function Look.decode(code)
         end
     end
     look.hair = hair or look.hair
-    for i, key in ipairs(details) do
-        local value = symbols.index[code:byte(base + i)]
-        look[key] = value and value + 1 or neutral[key]
-    end
     return look
 end
 
@@ -177,13 +168,7 @@ function Look.encode(look)
         end
         code[i] = symbols[value]
     end
-    local base, size = #code, #code
-    for i, key in ipairs(details) do
-        local n = choice(look, key)
-        code[base + i] = symbols[n - 1]
-        if n ~= neutral[key] then size = base + i end
-    end
-    return table.concat(code, "", 1, size)
+    return codec.write(code, look)
 end
 
 function Look.neutral()

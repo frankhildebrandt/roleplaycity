@@ -4,6 +4,7 @@ local Palette = require("games.linden.palette")
 return {
     texture = "fabrics.png",
     palette = Palette.palette,
+    custom = {false, unpack(Palette.palette)},
     colors = Palette.colors,
     colorFamilies = Palette.families,
     prints = {

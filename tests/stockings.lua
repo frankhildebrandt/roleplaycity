@@ -27,7 +27,7 @@ for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 24}}) 
 end
 
 assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 23 and #Stockings.cuffs == 16)
-assert(#Stockings.weaves == 6 and #Fabrics.colors == 16 and #Fabrics.palette == 16 and #Fabrics.prints == 64)
+assert(#Stockings.weaves == 6 and #Fabrics.colors == 128 and #Fabrics.palette == 128 and #Fabrics.prints == 128)
 
 local function checkWeaves(look, name)
     for weave = 1, #Stockings.weaves do
@@ -44,7 +44,8 @@ local count = 0
 for body = 1, 2 do
     for cut = 2, #Stockings.names do
         local look = {body = body, stockings = cut}
-        for color = 1, #Fabrics.colors do
+        -- The dye is a second shader input, independent of the weave, cuff and pattern bits.
+        for color = 1, cut == 2 and #Fabrics.colors or 16 do
             for pattern = 1, #Fabrics.prints do
                 look.stockingsColor, look.stockingsPrint = color, pattern
                 for cuff = 1, #Stockings.cuffs do

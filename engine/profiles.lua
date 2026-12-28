@@ -1,5 +1,5 @@
 local Protocol = require("engine.protocol")
-local Profiles = {limit = 2048}
+local Profiles = {limit = 4096}
 Profiles.__index = Profiles
 local limit = Profiles.limit
 

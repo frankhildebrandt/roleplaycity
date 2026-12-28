@@ -4,7 +4,7 @@ local Rack = {}
 
 -- Keep the edge controls clear of the camera controls.
 function Rack.layout(l, compact)
-    local rows, margin = 8, 8
+    local rows, margin = 10, 8
     local step = math.min(76, (l.previewBottom-64)/rows)
     local height = math.min(step-4, 52)
     local width = math.min(154, l.stage*0.215)

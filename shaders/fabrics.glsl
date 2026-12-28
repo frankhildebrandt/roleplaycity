@@ -162,6 +162,16 @@ vec3 fabricColor() {
         float trough = layerRib(along, 0.0116);
         fabric *= 1.0 - 0.086 * ribs + 0.105 * trough;
     }
+    // A broad light strip and a cool edge reflection follow the lacquered shell.
+    if (uv.x < -0.75 && role == 8) {
+        vec3 n = normalize(normal), v = -normalize(offset);
+        vec3 ray = reflect(-v, n);
+        float edge = 1.0 - clamp(dot(n, v), 0.0, 1.0);
+        float band = dot(ray, vec3(0.82, 0.14, 0.55));
+        float glint = 0.25 / (1.0 + 26.0 * band * band) + 0.32 / (1.0 + 188.0 * band * band);
+        float rim = 0.20 * smoothstep(0.88, 0.995, abs(dot(ray.xz, vec2(0.80, 0.60))));
+        return mix(0.77 * fabric, vec3(0.87, 0.92, 1.0), glint + rim + 0.27 * edge * edge);
+    }
     if (role == 5) return sequins(fabric, vec2(along, -rest.y), secondary.y);
     return fabric;
 }

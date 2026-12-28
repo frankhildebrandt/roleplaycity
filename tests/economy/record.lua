@@ -1,3 +1,4 @@
+local Profiles = require("engine.profiles")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Look = require("games.linden.character.look")
@@ -52,12 +53,12 @@ e.pocket = {apple = 1, bread = 1, pastry = 1, haze = 8}
 e.pack = {water = 2, apple = 3, beer = 1, pastry = 8, haze = 8, spark = 8}
 e.locker = {apple = 8, bread = 8, beer = 5, spirit = 2, coffee = 4, tide = 8, haze = 8, spark = 8}
 local full = assert(Game.profile.encode(player))
-assert(#full <= 2048)
+assert(#full <= Profiles.limit)
 local back = assert(restore(full))
 assert(back.state.sitting and back.state.look == player.state.look and back.wardrobe == player.wardrobe)
 assert(back.characterName == player.characterName and back.ink == player.ink and #back.ink == 336)
 assert(Record.encode(back.economy) == Record.encode(e))
-print(("Economy with full wardrobe, all tattoos and all containers: %d / 2048 bytes"):format(#full))
+print(("Economy with full wardrobe, all tattoos and all containers: %d / %d bytes"):format(#full, Profiles.limit))
 
 local sample = assert(Record.encode(e))
 for _, invalid in ipairs({
@@ -85,11 +86,11 @@ local layer = require("games.linden.tattoos.layer").encode({
 assert(Game.profile.attach(back, profiles.store))
 for _ = 1, 1000 do assert(journal.commit(profiles, back, layer)) end
 local complete = assert(Game.profile.encode(back))
-assert(#complete == #full + 23 and #complete <= 2048)
+assert(#complete == #full + 23 and #complete <= Profiles.limit)
 local again = assert(restore(complete))
 assert(Game.profile.attach(again, profiles.store))
 assert(again.book.base == player.ink and again.book.count == 1000)
 assert(Record.encode(again.economy) == sample)
 assert(journal.commit(profiles, again, nil))
 assert(Record.encode(again.economy) == sample and not again.ink)
-print(("Full profile including 1,000 additional tattoos: %d / 2048 bytes"):format(#complete))
+print(("Full profile including 1,000 additional tattoos: %d / %d bytes"):format(#complete, Profiles.limit))

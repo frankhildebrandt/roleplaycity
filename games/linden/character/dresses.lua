@@ -1,3 +1,5 @@
+local Bridal = require("games.linden.character.bridal")
+local Nightlife = require("games.linden.character.nightlife")
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
 local Dresses = {}
@@ -17,27 +19,47 @@ Dresses.names = {
 -- Metres from the shoulder down to the end of each low neckline.
 Dresses.openings = {[21] = 0.109, [22] = 0.083, [23] = 0.107, [24] = 0.120}
 
--- Expose the legs separately so hosiery can follow the same cut down to the shared ankle rings.
+for _, series in ipairs({Nightlife, Bridal}) do
+    for cut, name in pairs(series.names) do
+        assert(not Dresses.names[cut], cut)
+        Dresses.names[cut], Dresses.openings[cut] = name, series.openings[cut]
+    end
+end
+
+local function base(body)
+    rigs[body] = rigs[body] or Rig.new("assets/characters/dresses-" .. body .. ".glb")
+    return rigs[body]
+end
+
+local function skin(body, rig, name, shape, parts, targets, animated, lowerSkin)
+    local key = Torso.key(body, name, shape, targets)
+    local mesh = meshes[key] or rig:part(name, targets, animated)
+    meshes[key] = mesh
+    local part = {mesh = mesh, texture = lowerSkin(), kind = 1, color = parts[1].color, variant = 0, transparent = false}
+    parts[#parts + 1] = part
+    return part
+end
+
+-- All open hems share the fitted inner shorts and the same leg surface for tights and tattoos.
+function Dresses.lower(look, add, parts, targets, animated, lowerSkin, color, trim)
+    local body, shape = bodies[look.body], look.build .. look.fitness
+    local rig = base(body)
+    add("danceShorts", Fabrics.texture, 15, color, shape, rig).variant = 1
+    if trim then trim() end
+    return skin(body, rig, "dressLegs", shape, parts, targets, animated, lowerSkin)
+end
+
 function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.dress
     if cut == 1 or not Dresses.names[cut] then return end
-    rigs[body] = rigs[body] or Rig.new("assets/characters/dresses-" .. body .. ".glb")
-    local rig, shape = rigs[body], look.build .. look.fitness
+    local rig = Bridal.rig(body, cut) or Nightlife.rig(body, cut) or base(body)
+    local shape = look.build .. look.fitness
     targets.opening = Dresses.openings[cut]
     local fabric = add("dress" .. cut, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)
     fabric.variant = look.dressPrint
-    add("danceShorts", Fabrics.texture, 15, fabric.color, shape, rig).variant = 1
-    local texture, tone = lowerSkin(), parts[1].color
-    local function skin(name)
-        local key = Torso.key(body, name, shape, targets)
-        local mesh = meshes[key] or rig:part(name, targets, animated)
-        meshes[key] = mesh
-        local part = {mesh = mesh, texture = texture, kind = 1, color = tone, variant = 0, transparent = false}
-        parts[#parts + 1] = part
-        return part
-    end
-    skin("dressTrim" .. cut)
-    return skin("dressLegs")
+    return Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
+        skin(body, rig, "dressTrim" .. cut, shape, parts, targets, animated, lowerSkin)
+    end)
 end
 
 return Dresses

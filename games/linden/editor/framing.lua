@@ -13,6 +13,9 @@ local views = {
     proportions = {down = 0.365, height = 0.91, width = 0.77, yaw = 0},
     torso = {down = 0.40, height = 1.12, width = 0.78},
     neck = {down = 0.25, height = 0.60, width = 0.46},
+    arms = {y = 1.14, height = 1.24, width = 0.94, yaw = 0.35},
+    mascot = {down = 0.03, height = 1.20, width = 0.92, yaw = 0.35},
+    belt = {y = 1.01, height = 0.92, width = 0.90},
     legs = {y = 0.54, height = 1.42, width = 0.72},
     hosiery = {y = 0.51, height = 1.47, width = 0.66},
     suit = {y = 1.02, height = 1.53, width = 0.86},
@@ -77,10 +80,18 @@ function Framing.place(preview, renderer, look, layout, time)
     return distance, target, height, cx, cy
 end
 
+-- Centre thumbnails on the item. The main view still shows the surrounding outfit.
+local details = {
+    portrait = {down = 0.006, height = 0.22, width = 0.235},
+    belt = {y = 0.97, height = 0.32, width = 0.55},
+    head = {down = -0.080, height = 0.46, width = 0.41},
+    mascot = {down = -0.055, height = 0.88, width = 0.61},
+}
+
 -- Fit an already posed mannequin into a small clipped viewport without a separate shadow pass.
 function Framing.tile(preview, renderer, rect)
     local avatar, player = preview.avatar, preview.player
-    local view, look = views[preview.view], avatar.look
+    local view, look = details[preview.view] or views[preview.view], avatar.look
     local scale = Stature.scale(look.body, look.height)
     local eye = Stature.eyeHeight(look.body, false, look.height)
     local x, y = 0, view.down and eye - view.down * scale or view.y and view.y * scale

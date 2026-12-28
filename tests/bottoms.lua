@@ -6,6 +6,7 @@ local cropped = {
     [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true,
     [13] = true, [16] = true, [19] = true, [24] = true,
     [36] = true, [38] = true, [39] = true, [40] = true, [41] = true, [47] = true,
+    [51] = true, [52] = true, [59] = true,
 }
 
 -- Capture the exact morphs at mesh creation, including the temporary waist adjustments.
@@ -24,7 +25,7 @@ end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 50)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 60)
 assert(Bottoms.names[24] == "Fächer-Culotte" and Bottoms.names[25] == "Mom-Jeans")
 assert(Bottoms.names[50] == "Puddle-Jeans" and Look.limits.bottom == #Bottoms.names)
 -- These two released codes select the layered running shorts and the last original cut.
@@ -41,7 +42,7 @@ for _, label in ipairs(Bottoms.names) do
     assert(label:find("%S") and not unique[label])
     unique[label] = true
 end
-for _, look in ipairs({{}, {bottom = 0}, {bottom = 1}, {bottom = 51}}) do
+for _, look in ipairs({{}, {bottom = 0}, {bottom = 1}, {bottom = #Bottoms.names + 1}}) do
     assert(Bottoms.fit(look) == nil)
 end
 assert(next(rigs) == nil)
@@ -50,7 +51,7 @@ assert(next(rigs) == nil)
 local count = 0
 local function check(look)
     local cut, shape = look.bottom, look.build .. look.fitness
-    local prefix = cut < 25 and "bottoms-" or "bottoms-extra-"
+    local prefix = cut < 25 and "bottoms-" or cut >= 51 and "bottoms-night-" or "bottoms-extra-"
     local path = "assets/characters/" .. prefix .. bodies[look.body] .. ".glb"
     local targets = {shape = shape, underShirt = 0.3, backEase = 0.6}
     local parts, texture, legMesh
@@ -98,8 +99,10 @@ local function check(look)
     look.coat, look.jacket = 1, 2
     wear(1)
     look.jacket = 1
-    for dye = 1, #Fabrics.colors do
-        for print = 1, #Fabrics.prints do
+    -- Cover every new material on every cut. Retain the full original matrix on every shape.
+    local reference = look.build == 5 and look.fitness == 4
+    for dye = 1, reference and #Fabrics.colors or 16 do
+        for print = 1, reference and #Fabrics.prints or 64 do
             look.bottomColor, look.bottomPrint = dye, print
             wear(1)
         end
@@ -120,4 +123,4 @@ for body = 1, 2 do
         if cut == 24 then assert(not rigs["assets/characters/bottoms-extra-" .. bodies[body] .. ".glb"]) end
     end
 end
-print("PASS bottoms | " .. count .. " fits, 49 cuts, both rigs, waist selection and cached legs")
+print("PASS bottoms | " .. count .. " fits, 59 cuts, both rigs, waist selection and cached legs")

@@ -15,7 +15,7 @@ Costumes.names = {
 
 Costumes.heads = {"Automatisch", "Ohne Tierkopf", Costumes.names[17], Costumes.names[18], Costumes.names[19]}
 Costumes.headColors = {"Automatisch", unpack(Fabrics.colors)}
-local heads = {[3] = 17, [4] = 18, [5] = 19}
+Costumes.suits = {[3] = 17, [4] = 18, [5] = 19}
 local natural = {[17] = 6, [18] = 7, [19] = 2}
 
 -- Each cut has a preferred lining and an alternative for similar dyes.
@@ -54,7 +54,7 @@ function Costumes.head(look)
         if Costumes.mascot(look) then return look.costume end
         return
     end
-    return heads[look.mascotHead]
+    return Costumes.suits[look.mascotHead]
 end
 
 -- Keep the saved glasses and face covering for when the mask comes off.

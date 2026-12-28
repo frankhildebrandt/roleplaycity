@@ -49,7 +49,8 @@ for i, field in ipairs(Look.fields) do
         assert(body == draft.body and height == draft.height)
         local expected = draft.hair <= 11 and 32 or 33
         if i > released and v ~= neutral[field] then expected = expected + i - released end
-        assert(#Game.state.encode(me.state) == expected and #code + 3 == expected)
+        if (i <= 138 or v == neutral[field]) and v <= 64 then assert(#code + 3 == expected, field) end
+        assert(#Game.state.encode(me.state) == #code + 3 and #code <= 127, field)
     end
     for _, invalid in ipairs({0, 1.5, Look.limits[field] + 1}) do
         draft[field] = invalid

@@ -10,6 +10,11 @@ if arg[2] == "eigenheim" then return require("tests.eigenheim_graphics") end
 if arg[2] == "figure" then return require("tests.figure_graphics") end
 if arg[2] == "torso" then return require("tests.torso_graphics") end
 if arg[2] == "combinations" then return require("tests.combinations_graphics") end
+if arg[2] == "armwear" then return require("tests.armwear_graphics") end
+if arg[2] == "belts" then return require("tests.belts_graphics") end
+if arg[2] == "headwear" then return require("tests.headwear_graphics") end
+if arg[2] == "skirts" then return require("tests.skirts_graphics") end
+if arg[2] == "bottoms_night" then return require("tests.bottoms_night_graphics") end
 if arg[2] == "fabrics" then return require("tests.fabric_graphics") end
 if arg[2] == "footwear" then return require("tests.footwear_graphics") end
 if arg[2] == "tops" then return require("tests.tops_graphics") end
@@ -51,6 +56,12 @@ if arg[2] == "economy" then return require("tests.economy.graphics")(client, Gam
 if arg[2] == "tattoos" then return require("tests.tattoo_graphics")(client, Game) end
 if arg[2] == "sleeves" then return require("tests.sleeves_graphics")(client.scene.renderer) end
 if arg[2] == "hems" then return require("tests.hems_graphics")(client.scene.renderer) end
+if arg[2] == "mascots" then return require("tests.mascots_graphics")(client.scene.renderer) end
+if arg[2] == "bridal" then return require("tests.bridal_graphics")(client.scene.renderer) end
+if arg[2] == "nightlife" then return require("tests.nightlife_graphics")(client.scene.renderer) end
+if arg[2] == "eyewear" then return require("tests.eyewear_graphics")(client.scene.renderer) end
+if arg[2] == "tops_night" then return require("tests.tops_night_graphics")(client.scene.renderer) end
+if arg[2] == "tops_mode" then return require("tests.tops_mode_graphics")(client.scene.renderer) end
 if arg[2] == "dresses" then return require("tests.dresses_graphics")(client.scene.renderer) end
 if arg[2] == "clothing" then return require("tests.layers")(client.scene.renderer) end
 if arg[2] == "characters" then return require("tests.character_graphics")(client, Game) end

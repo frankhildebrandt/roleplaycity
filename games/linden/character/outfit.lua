@@ -1,3 +1,5 @@
+local Belts = require("games.linden.character.belts")
+local Skirts = require("games.linden.character.skirts")
 local Bottoms = require("games.linden.character.bottoms")
 local Coats = require("games.linden.character.coats")
 local Costumes = require("games.linden.character.costumes")
@@ -27,15 +29,16 @@ end
 
 function Outfit.skirt(look)
     local cut = suit(look)
-    return cut == "dress" or (cut == "swim" and look.swim == 11)
+    return cut == "dress" or cut == "swim" and look.swim == 11
+        or not cut and not look.studio and not look.duty and selected(look.skirt, Skirts.names)
 end
 
 function Outfit.masked(look)
-    return Costumes.masked(look) and suit(look) == "costume"
+    return Costumes.masked(look)
 end
 
 function Outfit.mascot(look)
-    return Costumes.mascot(look) and suit(look) == "costume"
+    return Costumes.mascot(look)
 end
 
 -- Give wide capes and the folded vest hood room below each rig's hair pivot.
@@ -70,6 +73,7 @@ end
 
 -- An upper and a lower cut can each own only one skin surface at the waistband.
 local function trousers(look)
+    if selected(look.skirt, Skirts.names) then return "skirt" end
     if selected(look.bottom, Bottoms.names) or selected(look.shorts, Pieces.shorts) then return "bottom" end
     if look.trousers ~= 8 then return end
     if Pieces.suit(look.swim) and not Stockings.tights(look) then return "swim" end
@@ -120,7 +124,9 @@ function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
             legs = Underwear.fit(look, add, parts, targets, animated, lowerSkin,
                 upper == "bra", lower == "briefs", studioMask)
         end
+        if lower == "skirt" then legs = Skirts.fit(look, add, parts, targets, animated, lowerSkin) end
         if lower == "bottom" then legs = Bottoms.fit(look, add, parts, targets, animated, lowerSkin) end
+        Belts.fit(look, add, parts, targets, animated)
     end
     if layer == "coat" then Coats.fit(look, add, parts, targets, animated, lowerSkin) end
     if layer == "jacket" then Tailoring.outer(look, add, layer) end

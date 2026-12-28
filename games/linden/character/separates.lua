@@ -52,8 +52,12 @@ function Pieces.fitted(cut)
     return cut == 5 or cut == 6 or cut == 7
 end
 
+function Pieces.cropped(cut)
+    return cut == 30 or cut == 37 or cut == 42 or cut == 50
+end
+
 function Pieces.midriff(cut)
-    return cut <= 9 or cut == 11 or cut == 14 or cut == 16
+    return cut <= 9 or cut == 11 or cut == 14 or cut == 16 or Pieces.cropped(cut)
 end
 
 function Pieces.isPair(cut)

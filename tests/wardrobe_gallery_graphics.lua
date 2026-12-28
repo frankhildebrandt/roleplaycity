@@ -77,6 +77,28 @@ return function(renderer, fitting)
     editor.picker:choose(16)
     image("drucke")
     editor:cancel()
+    local function catalogue(name, section, row, family, entry)
+        editor.draft = Look.neutral()
+        editor.draft.body = 2
+        editor.draft.dressColor, editor.draft.buckleColor = 2, 8
+        if section == 23 and row == 2 then editor.draft.headwear = 18 end
+        editor:select(5, section)
+        editor:browse(row)
+        local picker = editor.picker
+        picker:filter(family)
+        assert(picker.ids[entry], name)
+        picker:choose(entry)
+        image(name)
+        editor:cancel()
+    end
+    catalogue("abendmode", 11, 1, 3, 8)
+    catalogue("roecke", 22, 1, 4, 3)
+    catalogue("caps", 23, 1, 1, 2)
+    catalogue("sonnenbrillen", 24, 1, 2, 2)
+    catalogue("guertel", 25, 1, 2, 1)
+    catalogue("stulpen", 26, 1, 2, 3)
+    catalogue("tierkoepfe", 27, 1, 1, 4)
+    catalogue("farbpalette", 8, 2, 16, 5)
     editor.draft = look
     local owned = Ownership.initial(Look.encode(look))
     for i = 1, 3 do owned = Ownership.add(owned, fitting(2, i)) end
@@ -105,5 +127,7 @@ return function(renderer, fitting)
     editor.picker:filter(3)
     image("klein-spitze")
     editor:cancel()
+    catalogue("klein-farbpalette", 23, 2, 16, 7)
+    catalogue("klein-abendmode", 11, 1, 3, 8)
     print("PASS wardrobe gallery | editor, shop and owned-only previews")
 end

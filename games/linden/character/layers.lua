@@ -1,3 +1,4 @@
+local Armwear = require("games.linden.character.armwear")
 local Torso = require("games.linden.character.torso")
 local Footwear = require("games.linden.character.footwear")
 local Stockings = require("games.linden.character.stockings")
@@ -24,7 +25,8 @@ end
 
 -- Stockings need the exposed skin mesh, even under the default shoes.
 local function footwear(look, add, mesh, wear, covered, targets, stockings)
-    if covered and not stockings and look.shoes == 1 and look.socks == 1 and (look.socksPrint or 1) == 1 then
+    if covered and not stockings and look.shoes == 1 and look.socks == 1
+        and (look.socksColor or 1) == 1 and (look.socksPrint or 1) == 1 then
         add("shoes03", "shoes03.jpg", 4)
         return
     end
@@ -54,9 +56,11 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
     end
     local function wear(name, color, variant, cut)
         local shape = look.build .. look.fitness .. (cut or "")
-        local print = color and look[variant <= 5 and "lowerPrint" or variant <= 8 and "socksPrint" or "glovesPrint"]
-        if print and print > 1 then
-            local cloth = add(name, Fabrics.texture, 15, color, shape, library())
+        local slot = color and (variant <= 5 and "lower" or variant <= 8 and "socks" or "gloves")
+        local print = slot and look[slot .. "Print"] or 1
+        local dye = slot and Fabrics.palette[(look[slot .. "Color"] or 1) - 1]
+        if print > 1 or dye then
+            local cloth = add(name, Fabrics.texture, 15, dye or color, shape, library())
             cloth.variant = 8192 + print
             return cloth
         end
@@ -87,7 +91,7 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
         feet = footwear(look, add, mesh, wear, not legs, targets, stockings)
     end
     if stockings then Stockings.fit(look, legs, feet) end
-    if gloves[look.gloves] then wear("gloves", gloves[look.gloves], 7 + look.gloves) end
+    if gloves[look.gloves] and not Armwear.replaces(look) then wear("gloves", gloves[look.gloves], 7 + look.gloves) end
 end
 
 return Layers

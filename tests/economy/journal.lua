@@ -9,7 +9,7 @@ local left, right = "Nora", "nora"
 assert(store:write(left, "L") and store:write(right, "R"))
 assert(not store:writePair(left, "L2", left, "R2"))
 assert(not store:writePair(left, "", right, "R2"))
-assert(not store:writePair(left, "L2", right, ("x"):rep(2049)))
+assert(not store:writePair(left, "L2", right, ("x"):rep(Profiles.limit + 1)))
 assert(not store:writePair("../x", "L2", right, "R2"))
 
 -- Failure before publication leaves the old pair. Failure between profile replacements is recoverable.
@@ -22,7 +22,7 @@ end
 assert(not store:writePair(left, "L2", right, "R2"))
 assert(store:read(left) == "L" and store:read(right) == "R")
 fail = store:path(right)
-local first, second = ("a\n"):rep(1024), ("b\n"):rep(1024)
+local first, second = ("a\n"):rep(Profiles.limit / 2), ("b\n"):rep(Profiles.limit / 2)
 assert(store:writePair(left, first, right, second))
 assert(not store:write(left, "partial") and not store:writePair(left, "L3", right, "R3"))
 local record, err = Profiles.new(directory):read(left)

@@ -10,7 +10,7 @@ local complete = {dress = true, costume = true, swim = true}
 local foundation = {bra = true, swimTop = true, lower = true, briefs = true, swimBottom = true}
 local slots = {
     {"outfit", "top"}, {"coat", "jacket"}, {"bra", "swimTop"},
-    {"trousers", "bottom"}, {"lower", "briefs", "swimBottom"},
+    {"trousers", "bottom", "skirt"}, {"lower", "briefs", "swimBottom"},
 }
 local same, empty = {}, {outfit = 8, trousers = 8, lower = 5}
 for _, group in ipairs(slots) do
@@ -38,13 +38,13 @@ Dressing.lengths = picker("stockingLength", "stockings", Stockings.order)
 Dressing.suits = picker("suit", "swim", Pieces.suits, "Ohne Einteiler")
 Dressing.shirts = picker("shirt", "outfit", Pieces.shirts, "Ohne Shirt")
 Dressing.bottoms = picker("trouserCut", "bottom", Pieces.individualBottoms(#Clothing.labels.bottom))
-Dressing.bras = picker("foundation", "bra", {17, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}, "Ohne BH")
+Dressing.bras = picker("foundation", "bra", {17, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23}, "Ohne BH")
 
 function Dressing.value(look, key)
     look = Pieces.view(look)
     local list = pickers[key]
     if key == "shirt" and look.top > 1 then return 1 end
-    if key == "trousers" and (look.bottom > 1 or look.shorts > 1) then return 8 end
+    if key == "trousers" and (look.bottom > 1 or look.shorts > 1 or look.skirt > 1) then return 8 end
     if key == "jacket" and look.coat > 1 then return 1 end
     if foundation[list and list.slot or key] and Pieces.suit(look.swim) then return empty[key] or 1 end
     if list then return list.positions[look[list.slot]] or 1 end
@@ -75,9 +75,9 @@ local function wear(look, key, value)
         end
         for _, other in ipairs(same[key] or {}) do look[other] = empty[other] or 1 end
         if key == "shorts" then
-            look.trousers = 8
+            look.trousers, look.skirt = 8, 1
             if not Pieces.fitted(look.bottom) then look.bottom = 1 end
-        elseif key == "trousers" or key == "bottom" and not Pieces.fitted(value) then
+        elseif key == "trousers" or key == "skirt" or key == "bottom" and not Pieces.fitted(value) then
             look.shorts = 1
         end
     end
@@ -88,7 +88,7 @@ local function wear(look, key, value)
 end
 
 function Dressing.set(look, key, value)
-    if Dressing.value(look, key) == value then return end
+    if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
     key, value = Dressing.slot(key, value)
     if complete[key] or same[key] or key == "shorts" or key == "vest" then return wear(look, key, value) end
     if key:match("^swim") or key:match("^jacket") or key:match("^top") or key:match("^coat")
@@ -96,7 +96,19 @@ function Dressing.set(look, key, value)
         Pieces.unpack(look)
     end
     look[key] = value
-    if key == "shoeCut" and value ~= 1 then
+    if key == "hat" and value > 1 then
+        look.headwear = 1
+    elseif key == "headwear" and value > 1 then
+        look.hat = 1
+    elseif key == "glasses" and value > 1 then
+        look.eyewear = 1
+    elseif key == "eyewear" and value > 1 then
+        look.glasses = 1
+    elseif key == "dye" then
+        look.shirtColor = 1
+    elseif key == "pants" then
+        look.trousersColor = 1
+    elseif key == "shoeCut" and value ~= 1 then
         look.shoes = 4
     elseif key == "shoes" then
         look.shoeCut = 1

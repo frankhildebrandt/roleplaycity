@@ -106,7 +106,7 @@ local function movement(renderer, body, name, setup)
 end
 
 return function(renderer)
-    assert(#dyes == #Dresses.names and #prints == #Dresses.names)
+    assert(#dyes == 24 and #prints == #dyes and #Dresses.names >= #dyes)
     for _, first in ipairs({2, 7, 12, 17, 21}) do catalogue(renderer, first) end
     necklines(renderer, "necklines", 9, 7, 4, 4, 1)
     necklines(renderer, "contours", 9, 7, 7, 7, 5)

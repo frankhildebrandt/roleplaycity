@@ -1,7 +1,7 @@
 # Kleidung in Schichten
 
 Im Editor und in der Anprobe findest du die Garderobe unter **Stil**. Mit **I**
-öffnest du deine eigenen Sachen. Klicke einen der 16 Plätze neben deiner Figur an.
+öffnest du deine eigenen Sachen. Klicke einen der 18 Plätze neben deiner Figur an.
 Ein Plus markiert einen freien Platz. Das Kreuz oder ein Rechtsklick legt das Teil ab.
 Mit **F** auf einer Zeile öffnest du dieselbe Galerie. Rechts kannst du erst die
 Art und dann den Schnitt wählen.
@@ -14,6 +14,21 @@ Art und dann den Schnitt wählen.
   es ab. **Esc** verwirft die Anprobe, **Übernehmen** übernimmt sie in den Entwurf.
 - Bestätige den Entwurf im Laden mit **Mitnehmen**, im Inventar mit **Eingabe**.
   **B** wechselt dort zwischen der Garderobe und den Taschen.
+
+Unter **Einteiler → Kleider → Abendmode** stehen die 20 Brautkleider. Alle
+lassen sich einfärben. **Tierköpfe → Automatisch** kombiniert Bär, Giraffe
+und Einhorn wie bisher. **Ohne Tierkopf** lässt die Figur im Anzug ihr Gesicht
+zeigen. Du kannst einen vorhandenen Kopf mit einem anderen Anzug oder
+Alltagskleidung tragen. Ein früherer Kauf des Anzugs umfasst auch den Kopf.
+
+Unter **Unterteile** wählst du einen Rock anstelle einer Hose. Das Band und
+die Schließe eines Gürtels haben eigene Farben. Bei den Armstulpen unter
+**Hände** sind Schnitt, Seite und Handabschluss getrennt wählbar. Du kannst
+die Hand frei lassen, nur die Finger zeigen oder einen Vollhandschuh tragen.
+
+Die [Farbpalette](stoffe.md) hat 16 Gruppen mit je acht Tönen. Bei klassischen
+Teilen verwendet **Automatisch** die bisherige Farbe. Eine Farbe aus der
+Palette übersteuert die alte Auswahl, bis du sie wieder zurücksetzt.
 
 ## Beispiele
 

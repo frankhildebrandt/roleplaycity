@@ -74,6 +74,9 @@ void drape(vec4 rest, inout vec4 point, inout vec3 n) {
         float side = dot(b - a, outward) / max(length(outward), 0.0001) + rest.x * 0.40;
         float share = smoothstep(-0.13, 0.13, side);
         target = mix(target, mix(a, b, share), seat);
+        // Carry the upper front over the abdomen, fading the extra reach toward the knees.
+        float lap = smoothstep(0.15, 0.239, depth) * max(0.0, rest.y - hip + 0.46);
+        target.yz -= seat * lap * vec2(0.097, 0.60);
         normal = mix(normal, mix(mat3(left) * vertexNormal, mat3(right) * vertexNormal, share), seat);
     }
     point.xyz = mix(point.xyz, target, support);

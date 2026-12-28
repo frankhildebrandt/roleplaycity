@@ -79,7 +79,8 @@ local function swing(self, arm, now, frame)
     local shown, h, air = arm.shown, self.keys.arm.hinge, frame.air * body
     Rotation.euler(shown[1], base(1, 1) + now.back * body + now.swing * wave * (1 - 0.55 * brace) + 0.014 * breath + 0.12 * air,
                    -base(1, 2) + now.cross * follow * body, -base(1, 3) + room + now.flare * body + 0.58 * air + 0.26 * brace)
-    Rotation.euler(shown[2], base(2, 1), -base(2, 2), -base(2, 3))
+    local lapFold = frame.skirt and 0.20 * seated or 0
+    Rotation.euler(shown[2], base(2, 1) + lapFold, -base(2, 2), -base(2, 3))
     local flexion = (now.elbow + now.pump * follow) * body + air * (0.55 - 0.90 * max(0, min(1, now.elbow)))
     flexion = flexion + (1.14 - flexion) * brace
     if flexion ~= 0 then Rotation.multiply(shown[2], Rotation.around(turn, h[1], h[2], h[3], flexion), shown[2]) end
