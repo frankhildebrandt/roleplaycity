@@ -41,7 +41,7 @@ endif()
 find_package(SDL3 3.2 CONFIG REQUIRED)
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
-# EndDrawing owns buffer swaps, input polling and frame pacing in both native windows.
+# EndDrawing owns buffer swaps and input in the OpenGL reference client.
 set(SUPPORT_CUSTOM_FRAME_CONTROL OFF CACHE BOOL "" FORCE)
 set(SUPPORT_BUSY_WAIT_LOOP OFF CACHE BOOL "" FORCE)
 set(SUPPORT_PARTIALBUSY_WAIT_LOOP OFF CACHE BOOL "" FORCE)

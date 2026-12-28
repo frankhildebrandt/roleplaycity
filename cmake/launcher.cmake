@@ -1,16 +1,19 @@
-add_executable(roleplaycity-ui
+set(launcher_common
     native/launcher/channel.cpp
-    native/launcher/main.cpp
     native/launcher/status.cpp
     native/launcher/view.cpp
 )
-target_link_libraries(roleplaycity-ui PRIVATE raylib)
-
-add_executable(launcher-tests native/launcher/tests.cpp native/launcher/status.cpp)
+add_executable(launcher-tests native/launcher/tests.cpp ${launcher_common})
+target_compile_features(launcher-tests PRIVATE cxx_std_20)
 add_test(NAME launcher COMMAND launcher-tests)
 
+# Only Windows and macOS ship a desktop launcher.
+if(NOT APPLE AND NOT WIN32)
+    return()
+endif()
+add_executable(roleplaycity-ui native/launcher/main.cpp ${launcher_common})
+target_compile_features(roleplaycity-ui PRIVATE cxx_std_20)
 foreach(target IN ITEMS roleplaycity-ui launcher-tests)
-    target_compile_features(${target} PRIVATE cxx_std_20)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /utf-8 /permissive-)
     else()
@@ -19,14 +22,24 @@ foreach(target IN ITEMS roleplaycity-ui launcher-tests)
 endforeach()
 
 if(APPLE)
-    foreach(app IN ITEMS roleplaycity roleplaycity-ui)
-        target_sources(${app} PRIVATE native/app-icons/icon.mm native/graphics/window_format.mm)
-        target_link_libraries(${app} PRIVATE "-framework AppKit")
-    endforeach()
+    target_sources(roleplaycity PRIVATE native/app-icons/icon.mm)
+    if(RPC_OPENGL_REFERENCE)
+        target_sources(roleplaycity PRIVATE native/graphics/window_format.mm)
+    endif()
+    target_link_libraries(roleplaycity PRIVATE "-framework AppKit")
+    target_sources(roleplaycity-ui PRIVATE native/launcher/mac_window.mm native/launcher/mac_canvas.mm)
+    set_target_properties(roleplaycity-ui PROPERTIES OBJCXX_STANDARD 20)
+    target_compile_options(roleplaycity-ui PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+    target_link_libraries(roleplaycity-ui PRIVATE "-framework AppKit")
 elseif(WIN32)
     set_target_properties(roleplaycity-ui PROPERTIES WIN32_EXECUTABLE TRUE)
+    target_sources(roleplaycity-ui PRIVATE native/launcher/win_window.cpp native/launcher/win_canvas.cpp)
+    target_link_libraries(roleplaycity-ui PRIVATE gdiplus)
+    target_compile_definitions(roleplaycity-ui PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
     if(MSVC)
-        target_link_options(roleplaycity-ui PRIVATE /ENTRY:mainCRTStartup)
+        target_link_options(roleplaycity-ui PRIVATE /ENTRY:wmainCRTStartup)
+    elseif(MINGW)
+        target_link_options(roleplaycity-ui PRIVATE -municode)
     endif()
     enable_language(RC)
     foreach(app IN ITEMS roleplaycity roleplaycity-server roleplaycity-ui)

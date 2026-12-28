@@ -31,7 +31,11 @@ func main() {
 	err := start(ctx, os.Args[1:])
 	cancel()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Das Launcher-Fenster konnte nicht geöffnet werden. Bitte entpacke das vollständige Paket.")
+		message := windowFailure(err)
+		fmt.Fprintln(os.Stderr, message)
+		if len(os.Args) == 1 {
+			showWindowFailure(message)
+		}
 		os.Exit(1)
 	}
 }

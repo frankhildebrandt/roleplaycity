@@ -109,7 +109,7 @@ func notice(err error, fallback string) string {
 	case errors.Is(err, update.ErrCache):
 		return "Prüfe, ob genug Speicherplatz frei ist und du in deinen Spielordner schreiben darfst."
 	case errors.Is(err, errGame):
-		return "Das Spiel wurde unerwartet beendet. Prüfe, ob dein System OpenGL 3.3 unterstützt."
+		return gameNotice(err)
 	default:
 		return fallback
 	}

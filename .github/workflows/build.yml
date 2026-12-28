@@ -96,19 +96,26 @@ jobs:
           Expand-Archive build/dist/launcher.zip build/app
           $app = Start-Process build/app/RoleplayCity/RoleplayCity.exe -ArgumentList '--check' -PassThru -Wait
           if ($app.ExitCode -ne 0) { throw "Launcher check failed with exit code $($app.ExitCode)" }
+          $app = Start-Process build/app/RoleplayCity/RoleplayCity.exe -ArgumentList '--preview','build/preview' -WorkingDirectory $PWD.Path -PassThru -Wait
+          $frames = Get-ChildItem build -Filter 'preview-*.png' | Get-FileHash
+          if ($app.ExitCode -ne 0 -or @($frames.Hash | Sort-Object -Unique).Count -ne 6) {
+            throw "Expected six different Windows launcher previews (exit code $($app.ExitCode))"
+          }
       - name: Verify the unpacked Mac application, signature and artwork
         if: runner.os == 'macOS'
         run: |
           ditto -x -k build/dist/launcher.zip build/app
           codesign --verify --deep --strict build/app/RoleplayCity.app
           build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --check
-      - name: Exercise Mac windows on a graphics-capable host
+          build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/preview"
+          test "$(shasum -a 256 build/preview-*.png | cut -d' ' -f1 | sort -u | wc -l)" -eq 6
+      - name: Exercise two game clients on a Metal-capable Mac
         if: runner.os == 'macOS'
         run: |
-          if build/app/RoleplayCity.app/Contents/MacOS/roleplaycity-ui --preview "$PWD/build/preview"; then
+          if xcrun swift -e 'import Metal; import Darwin; exit(MTLCreateSystemDefaultDevice() == nil ? 77 : 0)'; then
             ./build/roleplaycity check --port 27244
           elif [[ $? == 77 ]]; then
-            echo "::notice::No accelerated NSGL pixel format. Run --preview and the two-client graphics check on a physical Mac."
+            echo "::notice::No Metal device. Run the two-client graphics check on a physical Mac."
           else
             exit 1
           fi

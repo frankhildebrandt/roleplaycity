@@ -2,7 +2,7 @@
 
 #import <AppKit/AppKit.h>
 
-// The game and UI have their own Dock entries even when launched by the bundled updater.
+// The game has its own Dock entry even when started by the updater.
 void rpc::setApplicationIcon() {
     @autoreleasepool {
         NSString* root = NSFileManager.defaultManager.currentDirectoryPath;

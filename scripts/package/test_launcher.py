@@ -8,6 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import launcher
+from notices import copy_notices
 
 
 class LauncherTest(unittest.TestCase):
@@ -50,6 +51,12 @@ class LauncherTest(unittest.TestCase):
     def test_missing_notices(self):
         with self.assertRaises(FileNotFoundError):
             launcher.resources(self.root, self.root / "app")
+
+    def test_native_window_needs_no_game_libraries(self):
+        destination = self.root / "licenses"
+        copy_notices(self.root / "empty-build", destination, "ui")
+        self.assertEqual(list(destination.iterdir()), [])
+        self.assertEqual(set(launcher.NOTICES), {"LICENSE", "NOTICE.md", "go.txt", "source.txt"})
 
     @patch("launcher.seal")
     @patch("launcher.build_controller", side_effect=lambda path, *_: path.write_bytes(b"controller"))

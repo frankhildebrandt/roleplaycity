@@ -4,7 +4,7 @@ Lua beschreibt, was leuchtet und woraus etwas besteht. Auswahl, Schatten und Zei
 
 ## Grafiktreiber und Updates
 
-Die Spielwelt nutzt [SDL GPU](https://wiki.libsdl.org/SDL3/CategoryGPU). Der Client fordert auf macOS **Metal** und auf Windows **Vulkan** an. Ein inkompatibler Treiber führt beim Start zu einer Fehlermeldung. Der separate Launcher zeichnet sein Fenster weiter über raylib und OpenGL. Der dedizierte Server braucht keine Grafikkarte.
+Die Spielwelt nutzt [SDL GPU](https://wiki.libsdl.org/SDL3/CategoryGPU). Der Client fordert auf macOS **Metal** und auf Windows **Vulkan** an. Der [Launcher](betrieb.md) zeichnet sein eigenes Fenster mit AppKit auf macOS und GDI+ unter Windows. Er kann einen fehlgeschlagenen Spielstart auch ohne OpenGL oder ein funktionierendes 3D-Gerät melden. Der dedizierte Server braucht keine Grafikkarte.
 
 Die [Lua-Schnittstelle](../native/graphics/renderer_binding.hpp) bleibt auf beiden Plattformen gleich. Materialien, Licht, Spiegelungen, Figuren, Schrift und die Bildfilter verwenden vorbereitete Shader. Mit `python3 scripts/shaders/compile.py` entstehen aus den GLSL-Quellen SPIR-V und Metal-Quelltext. Die [Bauanleitung](../scripts/shaders/README.md) erklärt Werkzeuge und Prüfsummen. Das signierte Weltpaket enthält beide Formate. Änderungen an der C++-Schnittstelle erfordern weiterhin einen neuen Client.
 
