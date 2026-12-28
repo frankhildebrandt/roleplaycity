@@ -1,12 +1,15 @@
 local Materials = require("games.linden.scenery.materials")
 local alleys = require("games.linden.scenery.alleys")
 local Terrain = require("games.linden.island.terrain")
+local Forecourts = require("games.linden.island.forecourts")
 local Lanes = require("games.linden.island.lanes")
 local Streets = require("games.linden.island.streets.plan")
 local Buildings = require("games.linden.scenery.buildings")
 local skyline = require("games.linden.island.buildings")
 local Sea = require("games.linden.scenery.sea")
 local exposure = require("games.linden.island.exposure")
+local stations = require("games.linden.island.stations").list
+local Stations = require("games.linden.scenery.stations")
 local Hedge = require("games.linden.scenery.nature.ground").hedge
 local Ground = {}
 
@@ -24,7 +27,7 @@ local function color(x, z, biome)
 end
 
 -- Keep the verge distance continuous at junctions. Signed centre and station drive the paint.
-local function pavement(values, i, x, z)
+local function pavement(values, i, x, z, biome)
     local edge, segment, t = Lanes.nearest(x, z)
     local offset, station, style = 0, 0, 0
     if segment then
@@ -37,6 +40,11 @@ local function pavement(values, i, x, z)
             -- Tuck the landscape shader's straight shoulder stripe below the rounded pavement.
             edge, station, style = edge - 1.15, 0, -1
         end
+    end
+    local drive = biome == "town" and Forecourts.verge(x, z)
+    if drive and drive < edge then
+        if edge > 0 then offset, station, style = 5, 0, -1 end
+        edge = drive
     end
     values[i], values[i + 1], values[i + 2], values[i + 3] = edge, offset, station, style
 end
@@ -73,7 +81,7 @@ function Ground.patch(p)
             if biome ~= "sea" then dry = true end
             if detailed then
                 rgb = rgb + 0x10000000
-                pavement(samples, i + 2, x, z)
+                pavement(samples, i + 2, x, z, biome)
                 if distance < Sea.inland then surf(samples, i + 2, x, z) end
             elseif step <= 12 and Lanes.nearest(x, z) < 0 then
                 rgb = 0x71716b
@@ -92,6 +100,11 @@ function Ground.patch(p)
     end
     Sea.patch(g, p, step, n, beds, shores)
     if not p.near then
+        for _, site in ipairs(stations) do
+            if site.x >= p.x and site.x < p.x + p.size and site.z >= p.z and site.z < p.z + p.size then
+                Stations.draw(g, {x = 0, z = 0}, site, 3)
+            end
+        end
         for _, b in ipairs(skyline) do
             if b.x >= p.x and b.x < p.x + p.size and b.z >= p.z and b.z < p.z + p.size then
                 Buildings.draw(g, b, 3)

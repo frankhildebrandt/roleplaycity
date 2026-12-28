@@ -5,6 +5,7 @@ local Lanes = require("games.linden.island.lanes")
 local Surface = require("games.linden.island.streets.surface")
 local grade = require("games.linden.island.grade")
 local buildings = require("games.linden.island.buildings")
+local Forecourts = require("games.linden.island.forecourts")
 local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
 local Terrain = {step = 2, sea = -3}
 
@@ -152,12 +153,13 @@ end
 local graded = require("games.linden.island.rows.foundations")(roadbed, fade)
 
 -- Taper the neighbouring hillside foundations outside both motel wings, including grid vertices.
-local function land(x, z)
+local function coastal(x, z)
     local y, distance = graded(x, z)
     local gap = max(abs(x - motel.x - 10) - 22, abs(z - motel.z) - 12)
     if gap < 2 then y = motelHeight + (y - motelHeight) * fade(gap / 2) end
     return y, distance
 end
+local land = Forecourts.grade(coastal, fade)
 
 -- Follow the graded surface right up to the road instead of floating paving over a slope.
 local showroom = Atlas.targets.autohaus.origin
@@ -176,7 +178,7 @@ end
 local block = require("games.linden.island.blocks")
 local function biome(x, z, y, distance)
     if distance < 0 then return "sea" end
-    if forecourt(x, z) or paved(x, z) then return "town" end
+    if forecourt(x, z) or paved(x, z) or Forecourts.paved(x, z, 0) then return "town" end
     local surface = block(x, z)
     if surface then return surface end
     if distance < 42 + 14 * sin(x / 52 - z / 49) then return "sand" end

@@ -1,0 +1,103 @@
+# Fjordfunke auf Lindenholm
+
+Auf der [Inselkarte](insel.md) markiert eine goldene Zapfsäule mit türkisfarbenem
+Schlauch die Stationen. Ab dreifachem Zoom erscheint der Standortname, wenn
+genug Platz bleibt. Die Karte hält Schnellreiseziele und die eigene Position
+frei. Die Stationen sind Wegmarken zum Anfahren.
+
+Fahre an einem Ende des Vorplatzes ein und stelle das Fahrzeug vollständig
+zwischen die weißen Seitenlinien und die farbigen Querlinien. Beide
+Fahrtrichtungen sind möglich. Auf der anderen Seite kannst du vorwärts
+ausfahren. Jede Bucht ist 4,60 m breit und 12 m lang. Unter dem Dach bleiben
+4,40 m Höhe frei.
+
+| Spur | Erkennbar an | Angebot |
+| --- | --- | --- |
+| 1 · Tanken | Orange, zwei Zapfsäulen mit Pistolen | Super 95 für 175 ct/l, Diesel für 161 ct/l |
+| 2 · Laden | Türkis, zwei Lader mit Spitzbogen und Blitz | Strom für 49 ct/kWh |
+| 3 · Service | Korallenrot, Luft und Wasser, Reifen am Tor | Werkstattbereich unter dem Vordach |
+
+Der Werkstattbereich liegt vor dem geschlossenen Rolltor. Auch mit Bus oder
+Lkw hast du hier Platz zum Aussteigen.
+
+## Standorte und Haltepunkte
+
+Die Koordinaten geben jeweils die Mitte der Bucht als **X, Z** in Metern an.
+Von der Fahrbahn aus liegt Spur 1 vorn, Spur 3 am weitesten hinten.
+
+| Station | Straße | ID | Tanken | Laden | Service |
+| --- | --- | --- | --- | --- | --- |
+| Nordwall | Stadtring West am Mühlenweg | `fjord_nordwall` | −90, −264 | −84, −264 | −78, −264 |
+| Westbogen | Westbogen westlich von Baudi | `fjord_westbogen` | −346, −6 | −346, −12 | −346, −18 |
+| Südhafen | Deichstraße vor dem Fährkai | `fjord_suedhafen` | 438, 3284 | 444, 3284 | 450, 3284 |
+| Kammstraße | Abzweig Hochwald an der Kapstraße | `fjord_kamm` | −1482, −5190 | −1476, −5190 | −1470, −5190 |
+| Tannengrund | Alte Forststraße südlich der Siedlung | `fjord_forst` | −2882, −2512 | −2876, −2512 | −2870, −2512 |
+| Silbersee | Seestraße am Tannenpass | `fjord_silbersee` | 510, −2868 | 510, −2874 | 510, −2880 |
+| Oststrand | Seestraße westlich des Motels | `fjord_oststrand` | 2960, −2108 | 2960, −2114 | 2960, −2120 |
+
+## Marke und Außenwerbung
+
+Fjordfunke ist eine fiktive Marke für Lindenholm. Zwei türkisfarbene
+Landspitzen umschließen einen bernsteinfarbenen Blitz. Das Zeichen sitzt am
+gefalteten Dach, an den Geräten, am Preismast und auf den Plakaten. Der
+8,60 m hohe Mast zeigt auf beiden Seiten die drei Preise als Leuchtziffern.
+Abends beleuchten sechs Deckenleuchten die Spuren und zwei weitere Leuchten
+die Pflanzkästen am Mast.
+
+Auf beiden Stirnseiten jeder Werkstatt hängt ein eigenes
+[Plakat](../games/linden/scenery/stations/posters.lua) unter dem Standortnamen.
+Logo, Schriftanordnung und Motive entstehen aus Spielgeometrie und den
+vorhandenen Schriften. Die Gestaltung verwendet keine fremden Marken oder
+Bilddateien.
+
+| Standorte | Motiv | Text |
+| --- | --- | --- |
+| Nordwall, Westbogen | Beleuchtete Giebelhäuser vor der Abendsonne | Noch eine Runde? |
+| Kammstraße, Tannengrund | Tannen und Bergkämme | Kraft fürs Kap. |
+| Südhafen, Silbersee, Oststrand | Leuchtturm mit Lichtkegel | Leise an die See. |
+
+## Anschluss an die Spielregeln
+
+Das [Stationsmodul](../games/linden/island/stations.lua) liefert den Inselplan
+und die Preise. `Atlas.stations` verweist auf dieselbe Liste wie `Stations.list`.
+Die Koordinaten `site.x` und `site.z` bezeichnen die Tankbucht. Unter
+`site.bays.fuel`, `site.bays.electric` und `site.bays.service` stehen die
+jeweiligen Ziele mit `x`, `z` und `yaw` im Bogenmaß.
+
+- `Stations.closest(x, z)` gibt die nächste Station und die Luftlinie zur
+  Tankbucht in Metern zurück.
+- `Stations.nearest(car)` gibt beim Stillstand die Station und den Spurtyp
+  `fuel`, `electric` oder `service` zurück. Bei Bewegung oder außerhalb der
+  Bucht kommt `nil` zurück. Für Fahrzeuge mit `car.spec` zählt der gesamte
+  gedrehte Grundriss. Ohne Maße prüft die Funktion nur den Punkt.
+- `Stations.prices` enthält `petrol`, `diesel` und `electric` in ganzen Cent
+  pro Liter bzw. Kilowattstunde. Mast und Geräte lesen dieselben Werte.
+  Antriebsart, benötigte Menge, Reparaturen und Bezahlung bestimmen die
+  Spielregeln getrennt von der Standortprüfung.
+
+Die [Vorplätze](../games/linden/island/forecourts.lua) folgen an der Straße dem
+Gelände und laufen zur ebenen Standfläche aus. Die
+[Kollisionskörper](../games/linden/island/station_parts.lua) liegen in allen
+berührten Weltkacheln. Eine einzelne Kachel zeichnet die
+[Station](../games/linden/scenery/stations/init.lua) samt Licht und Schildern.
+
+## Prüfen
+
+```sh
+luajit tests/stations.lua
+./build/roleplaycity test stations
+./build/roleplaycity check3d stations build/tankstellen
+./build/roleplaycity check3d stations build/tankstellen abend
+```
+
+Der [Fahrtest](../tests/stations_drive.lua) lenkt Pkw, Bus und Lkw aus beiden
+Richtungen durch alle 21 Buchten. Er prüft die Radpositionen auf der Zufahrt,
+Anhalten, Aussteigen, Wiedereinsteigen und Weiterfahrt. Der
+[Standorttest](../tests/stations.lua) kontrolliert alle Fahrzeugmaße, die
+Geländehöhen, Fahrbahn, Parkplätze und Kollisionen an Kachelgrenzen.
+
+Der [Bildtest](../tests/stations_graphics.lua) rendert echte Spielkacheln
+einschließlich der Anfahrt aus der Stadt, der Nachtbeleuchtung, aller drei
+Plakate und des Südhafens mit gleichzeitig belegten Spuren. Acht leicht
+versetzte Kamerapositionen pro 3D-Ansicht prüfen auf Flimmern. Die Ansicht
+`karte` zeigt die beiden Stationen am Stadtrand.

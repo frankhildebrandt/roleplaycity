@@ -1,5 +1,6 @@
 local Layout = require("games.linden.map.layout")
 local Style = require("games.linden.map.style")
+local stations = require("games.linden.island.atlas").stations
 local Symbols = {}
 local mint, gold, paper, ink = Style.mint, Style.gold, Style.paper, Style.ink
 
@@ -14,7 +15,7 @@ end
 
 local function label(font, l, pin, accent)
     if not pin then return end
-    local item = Layout.groups[pin.group][pin.index]
+    local item = pin.site or Layout.groups[pin.group][pin.index]
     local size = l.small and 14 or 16
     local w, h = font:width(item.name, size, 0) + 12, size + 7
     local side = pin.x > l.stage / 2 and 1 or -1
@@ -26,6 +27,23 @@ local function label(font, l, pin, accent)
             return
         end
         side = -side
+    end
+end
+
+-- Fuel pumps are landmarks. Keep the existing travel pins and their click targets free.
+local function pumps(font, l)
+    for _, site in ipairs(stations) do
+        local x, y = l:point(site)
+        if y > 52 and l:label(x, y, 20, 20) then
+            overlay.rect(x-10, y-10, 20, 20, 5, ink)
+            overlay.rect(x-6, y-6, 8, 12, 1, gold)
+            overlay.rect(x-5, y-5, 6, 4, 1, ink)
+            overlay.rect(x-7, y+5, 10, 2, 0, gold)
+            overlay.line(x+3, y-6, x+6, y-3, 2, mint)
+            overlay.line(x+6, y-3, x+6, y+4, 2, mint)
+            overlay.line(x+6, y+4, x+2, y+4, 2, mint)
+            if l.zoom >= 3 then label(font, l, {site = site, x = x, y = y, radius = 10}) end
+        end
     end
 end
 
@@ -85,6 +103,7 @@ end
 
 function Symbols.draw(map, layout, player, time)
     markers(map, layout)
+    pumps(map.fonts.bold, layout)
     position(layout, player.yaw, time)
     guide(map.fonts.bold, layout)
     if map.pin then

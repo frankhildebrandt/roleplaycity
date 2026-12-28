@@ -4,6 +4,7 @@ local Atlas = {
     extent = 512,
     name = "Lindenholm", bounds = {left = -4100, right = 4100, top = -7100, bottom = 4000},
     roads = Roads.all, journey = Roads.journey, venues = require("games.linden.island.venues"),
+    stations = require("games.linden.island.stations").list,
 }
 
 -- A single continuous shoreline, including the cut-ins at the three ferry basins.
