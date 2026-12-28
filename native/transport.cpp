@@ -12,6 +12,10 @@
 
 namespace {
 constexpr int channels = 3;
+// Cold scenery uploads can hold the client thread through several ENet retries.
+// Movement expires independently after 15 simulation ticks.
+constexpr enet_uint32 retryMinimumMs = 8000;
+constexpr enet_uint32 retryMaximumMs = 12000;
 constexpr size_t maxPacketBytes = 16 * 1024;
 using Event = std::tuple<std::string, int, int, std::string>;
 
@@ -44,7 +48,7 @@ class Transport {
         const int id = static_cast<int>(event.peer - host->peers) + 1;
         switch (event.type) {
         case ENET_EVENT_TYPE_CONNECT:
-            enet_peer_timeout(event.peer, 16, 2000, 6000);
+            enet_peer_timeout(event.peer, 16, retryMinimumMs, retryMaximumMs);
             return {"connect", id, 0, ""};
         case ENET_EVENT_TYPE_DISCONNECT:
             return {"disconnect", id, 0, ""};

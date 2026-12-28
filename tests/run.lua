@@ -24,7 +24,9 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "avenue_crowns"}
 if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos"} end
 if not dedicated and arg[2] == "economy.ui" then suites = {arg[2]} end
-if arg[2] == "admissions" or arg[2] == "synchrony" or arg[2] == "sync.fanout" then suites = {arg[2]} end
+if arg[2] == "admissions" or arg[2] == "synchrony" or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then
+    suites = {arg[2]}
+end
 for _, suite in ipairs(suites) do
     if not arg[2] or arg[2] == suite then
         found = true

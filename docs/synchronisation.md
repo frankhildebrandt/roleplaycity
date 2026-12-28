@@ -2,6 +2,8 @@
 
 Der Spielserver gibt die Position vor. Er simuliert 60 Schritte pro Sekunde und prüft jeden zweiten Schritt, was sich für die einzelnen Spieler geändert hat. Der Sichtbereich bleibt 84 m groß. Bei Bewegung können so 30 vollständige Zustände pro Sekunde ankommen. Bei unverändertem, bestätigtem Stand reicht ein Lebenszeichen alle sechs Schritte. Eine Änderung beendet die Pause sofort.
 
+Beim ersten Laden eines Viertels kann die Grafik den Client mehrere Sekunden aufhalten. Für ausbleibende Paketbestätigungen nutzt [ENet](../native/transport.cpp) deshalb eine Mindestfrist von acht und eine Höchstfrist von zwölf Sekunden. Der Server verwirft die letzte Bewegungsrichtung weiterhin nach 15 Schritten. Eine ausdrückliche Abmeldung wirkt sofort. Der [Ladetest](../tests/sync/resume.lua) hält einen der beiden lokalen Clients für 5,2 Sekunden an und prüft Stillstand, Sichtbarkeit und Aufholen.
+
 ## Von der Eingabe zum Bild
 
 - Die [Sitzung](../engine/client/session.lua) schickt Anlaufen, Anhalten, starke Richtungswechsel und geänderte Lauftasten sofort. Sie wiederholt den aktuellen Stand zweimal im Abstand von mindestens einem Simulationsschritt. Kleine Lenkkorrekturen fasst sie pro Schritt zusammen. Bei gleichbleibender Bewegung folgen höchstens 15 Meldungen pro Sekunde. Nach 250 ms ohne neue Eingabe hält der Server die Figur an.
