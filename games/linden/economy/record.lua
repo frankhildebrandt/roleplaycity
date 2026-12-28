@@ -28,7 +28,7 @@ local function valid(e)
     if not within(e.revision, 999999999999) or not within(e.hunger, Needs.hunger)
         or not within(e.thirst, Needs.thirst) then return false end
     if not within(e.ticks, 59) or not within(e.online, 2147483647)
-        or not within(e.rest, 3600) or not within(e.risk, Needs.delay) then return false end
+        or not within(e.rest, Needs.recovery) or not within(e.risk, Needs.delay) then return false end
     if e.effect == nil then return e.remaining == 0 and e.risk == 0 end
     local good = type(e.effect) == "string" and Goods[e.effect]
     return good and good.seconds and within(e.remaining, good.seconds) and e.remaining > 0

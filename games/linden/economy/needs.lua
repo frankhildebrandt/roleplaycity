@@ -1,6 +1,6 @@
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
-local Needs = {hunger = 6000, thirst = 4000, warning = 75, critical = 95, delay = 10, recovery = 30}
+local Needs = {hunger = 6000, thirst = 4000, warning = 75, critical = 95, delay = 10, recovery = 120}
 
 -- Hunger and thirst count online seconds. The displayed percentages grow as the need increases.
 function Needs.percent(e, key)

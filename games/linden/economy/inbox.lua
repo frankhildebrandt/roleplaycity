@@ -31,7 +31,7 @@ return function(inbox, data)
         return
     end
     local seconds = tonumber(data:match("^sleep (%d+)$"))
-    if seconds and seconds > 0 and seconds <= 3600 then
+    if seconds and seconds > 0 and seconds <= Needs.recovery then
         inbox.paused, inbox.warning = clock.now() + seconds, nil
         inbox.economy = nil
         return

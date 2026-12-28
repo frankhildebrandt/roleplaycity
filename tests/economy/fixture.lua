@@ -42,13 +42,10 @@ end
 -- Skip movement and physics when exercising long periods of connected time.
 function Fixture:advance(seconds)
     local Service = require("games.linden.economy.service")
-    for _ = 1, seconds do
-        self.sim.tick = self.sim.tick + 60
+    for _ = 1, seconds * 60 do
+        self.sim.tick = self.sim.tick + 1
         for _, p in pairs(self.sim.players) do
-            if p.created then
-                p.economy.ticks = 59
-                Service.step(self.sim.service, p)
-            end
+            if p.created then Service.step(self.sim.service, p) end
         end
     end
 end

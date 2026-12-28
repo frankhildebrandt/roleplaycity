@@ -188,6 +188,10 @@ assert(me.economy.risk == Needs.delay and not me.economy.pocket.beer)
 local hud = require("games.linden.hud").new(editor.fonts, noop)
 hud:notice(inbox)
 assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
+local realTime, now = clock.now, clock.now()
+clock.now = function() return now end
+inbox:receive("econ sleep 121")
+assert(not inbox.paused)
 f:advance(Needs.delay)
 editor:sync(session)
 assert(inbox.paused and not editor.inventory)
@@ -196,12 +200,21 @@ session.sent = nil
 press("B")
 press("I")
 assert(editor.active and not editor.inventory and not session.sent and not hud.device)
-hud:notice(inbox)
-local seen
-for label in pairs(labels) do if label:find("Bewusstlos") then seen = true end end
-assert(seen)
-client.hud = nil
-f:advance(Needs.recovery)
+local function notice(expected)
+    labels = {}
+    hud:notice(inbox)
+    assert(labels[expected], expected)
+end
+notice("Bewusstlos · Du wachst automatisch auf · 2:00 min")
+now = now + 60
+f:advance(60)
+notice("Bewusstlos · Du wachst automatisch auf · 1:00 min")
+now = now + 60
+notice("Bewusstlos · Du wachst automatisch auf · 0:00 min")
+assert(inbox.paused)
+f:advance(60)
+notice("Du bist wieder bei Bewusstsein.")
+client.hud, clock.now = nil, realTime
 press("I")
 assert(not editor.active)
 input, overlay, window.size, window.focused = inputBefore, graphics, size, focus
