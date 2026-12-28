@@ -205,7 +205,8 @@ assert(me.economy.risk == Needs.delay and not me.economy.pocket.beer)
 local hud = require("games.linden.hud").new(editor.fonts, noop)
 hud:notice(inbox)
 assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
-local realTime, now = clock.now, clock.now()
+-- Subtracting these fractional timestamps leaves the one-minute boundary just above 60.
+local realTime, now = clock.now, 0.001
 clock.now = function() return now end
 inbox:receive("econ sleep 121")
 assert(not inbox.paused)
@@ -226,7 +227,9 @@ notice("Bewusstlos · Du wachst automatisch auf · 2:00 min")
 now = now + 60
 f:advance(60)
 notice("Bewusstlos · Du wachst automatisch auf · 1:00 min")
-now = now + 60
+now = now + 59.99
+notice("Bewusstlos · Du wachst automatisch auf · 0:01 min")
+now = now + 0.01
 notice("Bewusstlos · Du wachst automatisch auf · 0:00 min")
 assert(inbox.paused)
 f:advance(60)

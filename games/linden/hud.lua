@@ -91,7 +91,7 @@ function Hud:notice(inbox)
     if not inbox or not inbox.paused and not inbox.warning then return end
     local now, message = clock.now()
     if inbox.paused then
-        local seconds = math.max(0, math.ceil(inbox.paused - now))
+        local seconds = math.max(0, math.ceil(inbox.paused - now - 1e-6))
         message = ("Bewusstlos · Du wachst automatisch auf · %d:%02d min"):format(math.floor(seconds/60), seconds%60)
     elseif inbox.warning.untilTime > now then
         message = inbox.warning.text
