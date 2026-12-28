@@ -20,7 +20,7 @@ local style = {
 }
 local world = require("engine.world").new({size = 48, extent = 150})
 local scene = Scene.new(world, style, require("engine.client.fonts").new())
-local cell = {x = 3216, z = -2112}
+local cell = {x = 3216, z = -2112, doors = {}}
 local tile = {cell = cell}
 scene.tiles.loaded = {tile}
 local time = 0
@@ -38,6 +38,7 @@ local function load(buildings, detail)
     end
     g:upload()
     tile.detail, tile.mesh = detail, g
+    scene.tiles.batch = nil
     scene.shadows = require("engine.client.shadows").new()
 end
 

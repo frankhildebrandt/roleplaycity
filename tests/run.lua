@@ -14,7 +14,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "island_ma
                 "tattoo_studios",
                 "plant_cache",
                 "lichtflut", "speicher",
-                "windows", "coastline", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",
+                "windows", "coastline", "traces", "inselgut", "moewenhof", "eigenheim", "lotsenreihe", "gaengeviertel",
                 "mascots", "skirts", "belts", "armwear", "headwear", "eyewear", "nightlife", "tops_night", "bottoms_night",
                 "dresses", "stockings", "stockings_wardrobe", "fabrics", "underwear", "tops", "costumes", "bottoms", "coats",
                 "stege", "swimwear",

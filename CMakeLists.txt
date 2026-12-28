@@ -133,7 +133,7 @@ foreach(suite world seating streaming island streets island_map objects cafe wor
               stege swimwear
               mascots skirts belts armwear headwear eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats
-              windows coastline inselgut moewenhof eigenheim lotsenreihe gaengeviertel
+              windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher
               plant_cache
               tattoo_studios
@@ -146,6 +146,6 @@ foreach(suite world seating streaming island streets island_map objects cafe wor
 endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
-set_tests_properties(coastline stege inselgut PROPERTIES TIMEOUT 90)
+set_tests_properties(coastline traces stege inselgut PROPERTIES TIMEOUT 90)
 set_tests_properties(footwear headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
