@@ -33,7 +33,7 @@ end
 
 -- Measure in ems so that the same name fits Georgia, DejaVu and the fallback typeface.
 function Signs.label(fonts, b, x, z)
-    if b.kind ~= "frontage" then return end
+    if b.kind ~= "frontage" and b.kind ~= "terrace" then return end
     local w, d = Frame.size(b)
     local title = b.name
     if not title or title == "" then title = names[b.seed % #names + 1] end

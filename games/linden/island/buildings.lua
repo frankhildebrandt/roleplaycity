@@ -70,4 +70,7 @@ row("house", 3370, 1, {381,399,454,471})
 for _, plot in ipairs(require("games.linden.island.neighbours")) do
     plans[#plans + 1] = plot
 end
+for _, plot in ipairs(require("games.linden.island.rows")) do
+    plans[#plans + 1] = plot
+end
 return plans

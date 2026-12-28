@@ -75,7 +75,7 @@ local function panel(self, x, y, z, w, h, color, side, window)
 end
 
 -- Only these empty buildings also use plain panels for windows. Coastal shop doors use Kit.glass.
-local panes = {house = true, chalet = true, block = true, barn = true, depot = true, terminal = true, captain = true}
+local panes = {house = true, chalet = true, block = true, barn = true, depot = true, terminal = true, captain = true, terrace = true}
 function Kit:panel(x, y, z, w, h, color, side)
     local kind = self.b.kind
     local window = panes[kind] or (kind == "frontage" and color ~= self.glass)

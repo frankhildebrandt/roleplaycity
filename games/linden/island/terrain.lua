@@ -88,7 +88,7 @@ for _, lot in ipairs(Atlas.plots) do
 end
 
 for _, site in ipairs(buildings) do
-    if not site.street then
+    if not site.street and site.kind ~= "terrace" then
         site.y = natural(site.x, site.z)
         if site.y ~= 0 then platform(site.x, site.z, site.w + 6, site.d + 6, site.y, 10) end
     end
@@ -128,7 +128,7 @@ for _, road in ipairs(Atlas.roads) do
     if road.bend then road.profile = grade(road, foundation) end
 end
 
-local function land(x, z)
+local function roadbed(x, z)
     local y, distance, gap = foundation(x, z)
     if gap and gap > 2 then
         local edge, segment, t = Lanes.bend(x, z)
@@ -139,6 +139,8 @@ local function land(x, z)
     end
     return y, distance
 end
+
+local land = require("games.linden.island.rows.foundations")(roadbed, fade)
 
 -- Follow the graded surface right up to the road instead of floating paving over a slope.
 local showroom = Atlas.targets.autohaus.origin

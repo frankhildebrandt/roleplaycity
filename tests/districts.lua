@@ -1,0 +1,55 @@
+local Game = require("games.linden")
+local Atlas = require("games.linden.island.atlas")
+local Lanes = require("games.linden.island.lanes")
+local buildings = require("games.linden.island.buildings")
+local rows = require("games.linden.island.rows")
+local world = require("engine.simulation").new(Game).world
+local streets, stores = 0, 0
+
+local function gap(b, x, z, w, d)
+    return math.max(math.abs(x - b.x) - (w + b.w)/2, math.abs(z - b.z) - (d + b.d)/2)
+end
+
+-- Neighbours share an entire wall. No daylight or walkable slit at a streaming boundary.
+local function shared(b, previous, label)
+    assert(previous.yaw == b.yaw and previous.facing == b.facing, label)
+    if b.yaw == 0 then
+        assert(previous.x + previous.w/2 == b.x - b.w/2 and previous.z == b.z and previous.d == b.d, label)
+    else
+        assert(previous.z + previous.d/2 == b.z - b.d/2 and previous.x == b.x and previous.w == b.w, label)
+    end
+    assert(world:blocked((b.x + previous.x)/2, (b.z + previous.z)/2, Game.radius), label)
+end
+
+for i, b in ipairs(rows) do
+    local label = ("%s (%.2f, %.2f)"):format(b.name or b.style, b.x, b.z)
+    assert(b.joinLeft or b.joinRight, label)
+    if b.adjoins then
+        shared(b, rows[i-1], label)
+    else
+        streets = streets + 1
+        assert(rows[i+1] and rows[i+1].adjoins == b, label)
+    end
+    if b.name then stores = stores + 1 end
+    for _, other in ipairs(buildings) do
+        if b ~= other then assert(gap(b, other.x, other.z, other.w, other.d) >= -0.0001, label) end
+    end
+    for _, site in ipairs(Game.layout.objects.venues) do
+        assert(gap(b, site.x, site.z, 2*site.rx, 2*site.rz) >= 0, label)
+    end
+    for _, lot in ipairs(Atlas.plots) do assert(gap(b, lot.x, lot.z, lot.w, lot.d) >= 0.1, label) end
+    for edge = -1, 1, 0.25 do
+        for sign = -1, 1, 2 do
+            assert(Lanes.nearest(b.x + edge*b.w/2, b.z + sign*b.d/2) > 2, label)
+            assert(Lanes.nearest(b.x + sign*b.w/2, b.z + edge*b.d/2) > 2, label)
+        end
+    end
+
+    local dx = b.yaw == 90 and b.facing or 0
+    local dz = b.yaw == 0 and b.facing or 0
+    local x, z = b.x + dx*b.w/2, b.z + dz*b.d/2
+    assert(math.abs(world:height(x, z) - b.y) < 0.14, label)
+    assert(not world:blocked(x + dx*1.5, z + dz*1.5, Game.radius), label)
+end
+
+assert(#rows >= 500 and streets >= 130 and stores >= 120)
