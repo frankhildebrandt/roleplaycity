@@ -41,11 +41,14 @@ class Waist:
         return shell
 
     def export(self, shell, name):
-        """Keep the back seam on the separate tops and recess the waist beneath classic shirts."""
+        """Tuck the upper back under classic shirts while keeping the seated panel over the shorts."""
         points = np.vstack(shell.rows)[:, :3]
         back = np.zeros_like(points)
         back[:len(self.rows)] = self.back
         back[len(self.rows):len(self.rows) + len(self.upper)] = self.back[self.upper]
         tuck = under_shirt(points, self.faces, self.hip)
-        tuck[:, 2] -= 0.016 * fade(0, 0.060, points[:, 2]) * fade(-0.027, 0.055, points[:, 1] - self.hip)
+        back_panel = fade(0, 0.060, points[:, 2])
+        height = points[:, 1] - self.hip
+        tuck[:, 2] -= 0.016 * back_panel * fade(-0.027, 0.055, height)
+        tuck[:, 2] *= 1 - 0.88 * back_panel * fade(0.078, -0.003, height)
         shell.export(self.model, name, draped=True, backEase=back, underShirt=tuck)

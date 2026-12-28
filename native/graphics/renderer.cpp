@@ -237,11 +237,9 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              uint32_t accent, float variant, bool translucent) {
+              Vector4 layer, bool translucent) {
         if (translucent && scenery == &depth) return;
         setSurface(kind);
-        auto layer = ColorNormalize(rpc::color(accent));
-        layer.w = variant;
         SetShaderValue(skin.shader, detail, &layer, SHADER_UNIFORM_VEC4);
         auto& diffuse = skin.maps[MATERIAL_MAP_DIFFUSE];
         const auto previous = diffuse;

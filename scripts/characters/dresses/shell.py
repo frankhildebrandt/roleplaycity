@@ -105,6 +105,8 @@ class Shell:
         anchors = np.zeros_like(detail, dtype=float)
         if draped:
             anchors[:] = drape_pivots(model)
+            if name.startswith("skirt"):
+                anchors[:, 1] *= -1
         smoothing = np.vstack(self.faces + 3 * self.outside)
         mesh = SimpleNamespace(triangles=corners, uv=anchors, uv_detail=detail,
                                normals=normals(positions, smoothing))

@@ -1,10 +1,30 @@
-// Shift the loose hem only as far as the legs exhaust its slack. The waistband stays skinned.
-vec3 freeDrape(vec4 rest, mat4 left, mat4 right, float hip, vec2 radial) {
+struct DrapePose {
+    vec3 left, right, hang;
+    vec2 heel;
+    float heelSide;
+};
+
+// Both garments use the same leg supports and the higher shoe in pelvis space.
+DrapePose drapePose(vec4 rest, mat4 left, mat4 right, float hip) {
+    DrapePose pose;
     float drop = hip - rest.y;
     float halfWidth = hip * 0.115;
-    vec3 a = (left * vec4(-halfWidth, rest.y, -0.024, 1.0)).xyz + vec3(halfWidth, 0, 0);
-    vec3 b = (right * vec4(halfWidth, rest.y, -0.024, 1.0)).xyz - vec3(halfWidth, 0, 0);
-    vec3 hang = (joints[0] * vec4(0.0, hip, -0.024, 1.0)).xyz - vec3(0, drop, 0);
+    pose.left = (left * vec4(-halfWidth, rest.y, -0.024, 1.0)).xyz + vec3(halfWidth, 0, 0);
+    pose.right = (right * vec4(halfWidth, rest.y, -0.024, 1.0)).xyz - vec3(halfWidth, 0, 0);
+    pose.hang = (joints[0] * vec4(0.0, hip, -0.024, 1.0)).xyz - vec3(0, drop, 0);
+    vec2 l = (joints[12] * vec4(-0.2 * hip, 0.0, 0.044, 1.0)).yz;
+    vec2 r = (joints[20] * vec4( 0.2 * hip, 0.0, 0.044, 1.0)).yz;
+    pose.heelSide = smoothstep(-0.08, 0.08, r.x + r.y - l.x - l.y);
+    pose.heel = mix(l, r, pose.heelSide) - pose.hang.yz;
+    return pose;
+}
+
+#include "skirt.glsl"
+
+// Shift the loose hem only as far as the legs exhaust its slack. The waistband stays skinned.
+vec3 freeDrape(vec4 rest, DrapePose pose, float hip, vec2 radial) {
+    float drop = hip - rest.y;
+    vec3 a = pose.left, b = pose.right, hang = pose.hang;
     float span = length((b - a).xz);
     float turn = dot((b - a).xz, radial) + 0.30 * rest.x;
     float width = 0.09 + 0.8 * span;
@@ -30,9 +50,7 @@ vec3 freeDrape(vec4 rest, mat4 left, mat4 right, float hip, vec2 radial) {
              * (1.0 - 0.68 * smoothstep(0.278, 0.412, length(offset.xz)));
 
     // The hem follows the higher shoe at the back. Let the remaining length fall behind it.
-    vec2 l = (joints[12] * vec4(-0.2 * hip, 0.0, 0.044, 1.0)).yz;
-    vec2 r = (joints[20] * vec4( 0.2 * hip, 0.0, 0.044, 1.0)).yz;
-    vec2 heel = mix(l, r, smoothstep(-0.08, 0.08, r.x + r.y - l.x - l.y)) - hang.yz;
+    vec2 heel = pose.heel;
     float kick = smoothstep(0.08, 0.21, heel.y);
     vec2 path = vec2(heel.x - drop + 0.012, max(0.035, heel.y - 0.069));
     float reach = max(0.04, length(path));
@@ -46,7 +64,11 @@ vec3 freeDrape(vec4 rest, mat4 left, mat4 right, float hip, vec2 radial) {
 // In a seated pose the cloth rests on the lap instead of hanging from the pelvis.
 void drape(vec4 rest, inout vec4 point, inout vec3 n) {
     float hip = -vertexTexCoord.x;
-    float knee = vertexTexCoord.y;
+    float knee = abs(vertexTexCoord.y);
+    float lift = min(joints[10][1].z, joints[18][1].z);
+    float seat = vertexTexCoord.y < 0.0 ? smoothstep(0.65, 0.97, lift) : smoothstep(0.38, 0.79, lift);
+    if (vertexTexCoord.y < 0.0 && seat > 0.0)
+        point.xyz = skirtCrease(rest, point.xyz, hip, seat);
     float support = smoothstep(-0.02, 0.18, hip - rest.y);
     if (support <= 0.0) return;
     float bend = 1.0 - smoothstep(knee - 0.11, knee + 0.09, rest.y);
@@ -54,9 +76,10 @@ void drape(vec4 rest, inout vec4 point, inout vec3 n) {
     mat4 right = joints[18] * (1.0 - bend) + joints[19] * bend;
     vec2 radial = vec2(rest.x * 0.65, rest.z + 0.024);
     radial /= max(length(radial), 0.0001);
-    vec3 target = freeDrape(rest, left, right, hip, radial);
     vec3 normal = vertexNormal;
-    float seat = smoothstep(0.38, 0.79, min(joints[10][1].z, joints[18][1].z));
+    DrapePose pose = drapePose(rest, left, right, hip);
+    vec3 target = vertexTexCoord.y < 0.0 ? skirtDrape(rest, pose, hip, radial, normal)
+                                        : freeDrape(rest, pose, hip, radial);
     if (seat > 0.0) {
         vec4 panel = rest;
         float thigh = smoothstep(0.06, 0.21, hip - rest.y) * smoothstep(knee - 0.07, knee + 0.08, rest.y);
@@ -80,5 +103,7 @@ void drape(vec4 rest, inout vec4 point, inout vec3 n) {
         normal = mix(normal, mix(mat3(left) * vertexNormal, mat3(right) * vertexNormal, share), seat);
     }
     point.xyz = mix(point.xyz, target, support);
+    if (vertexTexCoord.y < 0.0 && seat > 0.0)
+        point.xyz = mix(point.xyz, skirtLap(rest, point.xyz, hip, knee, seat, normal), seat);
     n = mix(n, normal, support);
 }

@@ -4,12 +4,11 @@ import numpy as np
 
 from complexion import fade
 from dresses.lining import hemline
-from dresses.movement import settle
 from dresses.shell import loops, strip
-from dresses.skirt import Skirt
 from underwear.panels import BAND, CLOTH, LACE, STITCH
 
-from .profiles import ease, flounce, shape
+from .fall import Fall
+from .profiles import flounce
 
 
 LACQUER = 8
@@ -68,6 +67,8 @@ def seams(cut, length, flounces):
         marks[length - distance * 0.001] = role
     if cut.style == "heart":
         marks[0.62 * length] = CLOTH
+    if cut.style == "tulip":
+        marks.update(dict.fromkeys(np.arange(0.068, 0.20, 0.012), CLOTH))
     if cut.style in VENTS:
         marks[VENTS[cut.style][0] * length] = CLOTH
     marks.update(dict.fromkeys(flounces, CLOTH))
@@ -89,16 +90,13 @@ def panels(waist, cut):
     shell = waist.shell(cut.style)
     block = waist.rows[waist.lower].copy()
     block[:, 1] = waist.hip + 0.030
-    skirt = Skirt(waist.model, cut, block)
+    skirt = Fall(waist.model, cut, block)
     tip, column, gap = VENTS.get(cut.style, (1, 0, 0))
     flounces = {skirt.length * 0.39: 0, skirt.length * 0.69: np.pi} if cut.style == "chiffon" else {}
     previous = None
     for drop, trim in seams(cut, skirt.length, flounces):
         t = drop / skirt.length
         row = skirt.ring(drop)
-        shape(skirt, row, t)
-        settle(waist.model, cut, row)
-        ease(skirt, row)
         if drop in flounces:
             previous = flounce(skirt, shell, previous, row, flounces[drop])
         opened = t > tip + 1e-8

@@ -3,6 +3,7 @@
 #include "figure_shape.hpp"
 #include "glb.hpp"
 #include "shirt_fit.hpp"
+#include "skirt_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
 #ifndef RPC_GPU
@@ -95,7 +96,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         light = detail.light();
     }
     fitTorso(positions, normals, shape);
-    if (shape.body == 1 || shape.body == 2) fitField(positions, normals, FigureField(shape.body, figure));
+    if (shape.body == 1 || shape.body == 2) {
+        const FigureField field(shape.body, figure);
+        if (uv[0] < -0.75f && uv[1] < 0)
+            fitField(positions, normals, SkirtField(field, -uv[0]));
+        else
+            fitField(positions, normals, field);
+    }
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
     std::vector<Color> colors;
     colors.reserve(mask.size() / 3);

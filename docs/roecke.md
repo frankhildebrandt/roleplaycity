@@ -23,7 +23,7 @@ die Grundlinie vor Falten, schrägen Säumen und Bewegungszugaben.
 | 9 | Cargorock | 51,4 % | Zwei aufgesetzte Pattentaschen und seitliche Teilungsnähte |
 | 10 | Bleistiftrock | 48,1 % | Schmale Linie, vordere Abnäher und offener Gehschlitz hinten |
 | 11 | Tennisrock | 70,8 % | 16 Falten, flache Passe und zwei Sportstreifen am Saum |
-| 12 | Tulpenrock | 52,9 % | Gebauschte Hüfte und hochgeraffte, gerundete Vorderkante |
+| 12 | Tulpenrock | 52,9 % | Drei geraffte Biesen am Knopf, weiche Längsfalten und hochgezogene Vorderkante |
 | 13 | Knopfrock | 41,5 % | Eckige Taschen, sieben Knöpfe und ein mittiger Schlitz |
 | 14 | Plissee-Midi | 35,4 % | Dicht gelegte Falten, schmale Borte und Schleife hinten |
 | 15 | Schrägsaum | 39,5 % | Seitlich auslaufender Fächer mit drei schrägen Biesen |
@@ -42,13 +42,36 @@ frei von Beschlägen. `Bottoms.backEase` wählt die Rückenform für separate
 Oberteile oder den eingezogenen Bund unter klassischen Shirts. Die beiden
 Formziele `backEase` und `underShirt` gelten nur beim Anpassen des Rocks.
 
+Die [Schnittbahnen](../scripts/characters/skirts/fall.py) fallen ab der
+Hüfte nach unten. Weite, Faltentiefe und Verlauf hängen vom Schnitt ab.
+Beim Tulpenrock folgen die Raffung im Stoff und die aufgesetzten Nähte
+derselben Kurve. Der Generator setzt die Gelenkgewichte auf die geformten
+Bahnen. Nur deren vier Körperformziele werden für die Kompression auf
+1/65536 m gerundet. Der Bund behält die Originalwerte der Cargohose.
+
+Beim Anziehen bestimmt die [Passform](../native/graphics/skirt_fit.hpp)
+die Zugaben an Hüfte, Oberschenkel und Wade. Der Bund folgt dem Körper.
+Darunter läuft die Weite über das Knie hinweg weiter. Die Garderobe
+speichert das angepasste Netz samt Normalen wie bei anderen Kleidungsstücken.
+
 Jeder Rock ist unten offen. Die letzten Millimeter des Saums und die Kanten
 der drei Schlitze schlagen nach innen um. Der gemeinsame
 [Kleiderexport](../scripts/characters/dresses/shell.py) schreibt in
-`TEXCOORD_0` die negative Hüfthöhe und die Kniehöhe. Damit folgen die
-Bahnen den Beinen im [Bewegungsshader](../shaders/drape.glsl). In
+`TEXCOORD_0` die negative Hüfthöhe und die Kniehöhe. Nur bei separaten
+Röcken ist auch die Kniehöhe negativ. An diesem Vorzeichen erkennen
+Passform und [Bewegungsshader](../shaders/drape.glsl) den Rock. In
 `TEXCOORD_1.x` steht 7 für die eingeschlagene Kante und 8 für den
 Lackglanz an Schnitt 4.
+
+Die [Saumbewegung](../games/linden/character/skirt_motion.lua) rechnet
+pro Figur mit drei gedämpften Federn für Seitenbewegung, Nachlauf und
+Verdrehung. Schrittphase, Tempoänderung und Drehung regen sie an. Im Sitzen
+und nach dem Ausschwingen ruhen sie. Die drei Werte stehen in den freien
+Farbkanälen des Rocks, die Musternummer bleibt im vierten Kanal.
+Der [Rockshader](../shaders/skirt.glsl) lässt die Bewegung erst unterhalb
+der Hüfte einsetzen. Er berücksichtigt die Beinstellung und die gehobene
+Ferse und legt den Stoff im Sitzen über die Knie. Schatten und Hauptbild
+verwenden denselben Zustand. Es gibt keine laufende Netzsimulation auf der CPU.
 
 `Skirts.fit(look, add, parts, targets, animated, lowerSkin)` lädt je Figur
 eine Bibliothek mit den 20 Außenröcken. `Dresses.lower` ergänzt die
@@ -67,13 +90,27 @@ Mit `--output build/skirts` lässt sich ein zweiter Satz zum Vergleich erzeugen.
 build/characters/venv/bin/python -B scripts/characters/skirts/build.py
 luajit tests/skirts.lua
 build/characters/venv/bin/python -B tests/skirts_fit.py
+cmake --build build-gpu --target roleplaycity figure-shape-test
+ctest --test-dir build-gpu -R '^(skirts|figure-shape)$' --output-on-failure
 build-gpu/roleplaycity check3d skirts
+build-gpu/roleplaycity check3d skirts pixels
+build-gpu/roleplaycity check3d skirts fitting
+build-gpu/roleplaycity check3d skirts crowd
 ```
 
-Der Lua-Test prüft Farben, Muster und den Wechsel zwischen Shirt, Top und
-BH. Der Geometrietest vergleicht den Bund mit der Cargohose, prüft die
-offenen Kanten und alle 63 Kombinationen aus Körperbau und Fitness je
-Grundkörper. Der Grafiktest erzeugt unter `build/` für beide Figuren
-Vorder- und Rückansichten sowie Bildreihen beim Gehen, Sprinten und Sitzen.
+Der Lua-Test prüft die Schichten, die Muster und den Federverlauf bei
+30 und 120 Hz. Der Geometrietest vergleicht den Bund mit der Cargohose,
+misst Falten und Seitenlinie und prüft die offenen Kanten sowie alle
+63 Kombinationen aus Körperbau und Fitness je Grundkörper. Der native
+Test prüft beide Figuren an den 256 Extremkombinationen der Körperregler.
+
+Der Grafiktest erzeugt unter `build/` für beide Figuren Vorder- und
+Rückansichten sowie Bildreihen beim Gehen, Sprinten und Sitzen. `pixels`
+misst durch Farbwechsel die sichtbaren Rock- und Strumpfflächen und
+prüft, ob die Innenhose im Sitzen hinten unter dem Shirt hervorschaut.
+`fitting` zeigt den Tulpenrock in der Anprobe, prüft das Nachschwingen
+bei gleicher Pose und schreibt die Bewegungsübersicht `skirts-actions.png`.
+`crowd` misst 80 animierte Figuren ohne Welt oder Netzwerk. Nach 30 Bildern
+zum Aufwärmen folgen 90 Messbilder mit GPU-Synchronisation.
 Bei sehr weiten Säumen oder maximalen Körpermaßen können Hände den Stoff
 im Sitzen berühren oder teilweise darin verschwinden.

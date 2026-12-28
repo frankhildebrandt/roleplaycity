@@ -5,7 +5,7 @@ import numpy as np
 from bottoms_fit import fitted, rear, seated
 from tattoo_layers import Part
 from underwear_assets import SHAPES, border, shapes
-from underwear_waist import closed
+from underwear_waist import closed, section
 from wardrobe_assets import ASSETS, Library, morph
 
 
@@ -31,6 +31,35 @@ def waistband(body, hip):
     return set(map(tuple, keys))
 
 
+def tulip(part, pivot):
+    """Prevent a second hip below the seat on either side of the gathered panel."""
+    for build, fitness in ((-1, 0), (0, 0), (1, -1), (-1, 1)):
+        points = part.points + abs(build) * part.offsets[int(build > 0)]
+        points += abs(fitness) * part.offsets[2 + int(fitness > 0)]
+        triangles = points[part.faces]
+        sides = []
+        for drop in (0, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35):
+            x = section(triangles, pivot - drop)[:, 0]
+            sides.append([-x.min(), x.max()])
+        widths = np.array(sides)
+        assert (widths.max(axis=0) - widths[0] < 0.065).all(), "Balloon below the waistband"
+        assert (np.ptp(widths[2:], axis=0) < 0.020).all(), "Kink in the tulip side seam"
+
+
+def folds(hem, index):
+    """Measure the actual flutes around the unprinted rim, independent of the two rig sizes."""
+    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 19: 9, 20: 14}
+    if index not in counts:
+        return
+    plane = hem[:, [0, 2]]
+    size = np.ptp(plane, axis=0)
+    x, z = ((plane - plane.mean(axis=0)) / size).T
+    angle = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+    radii = np.interp(angle, np.arctan2(x, z), np.hypot(x, z) * size.mean(), period=2 * np.pi)
+    depth = 2 * abs(np.fft.rfft(radii)[counts[index]]) / len(angle)
+    assert 0.006 < depth < 0.030, (index, "fold depth", depth)
+
+
 def edge(lib, part, index, hip):
     """Keep the hem and waistband open through any vents, including their tips."""
     role = roles(lib, f"skirt{index}")
@@ -41,6 +70,7 @@ def edge(lib, part, index, hip):
     rim = np.array(list(border(part, fitted=True)))[:, :, :3]
     assert np.array_equal(rim[:, 0, 1] > hip[1], rim[:, 1, 1] > hip[1])
     hem = rim[rim[:, 0, 1] < hip[1], 0]
+    folds(hem, index)
     assert len(hem) >= 48 and len(rim) - len(hem) >= 60
     assert hem[:, 1].max() < hip[1] - 0.175 and hem[:, 1].min() > 0.07
     assert np.hypot(hem[:, 0], hem[:, 2]).min() > 0.089
@@ -88,7 +118,7 @@ def check(body):
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
     assert set(lib.meshes) == {f"skirt{i}" for i in CUTS}
     hip = -base.bind[base.joints.index("pelvis"), 12:15].astype(float)
-    expected = [lib.bind[18, 13], -lib.bind[19, 13]]
+    expected = [lib.bind[18, 13], lib.bind[19, 13]]
     cargo = waistband(body, hip)
     profiles = set()
     for i in CUTS:
@@ -97,6 +127,8 @@ def check(body):
         assert part.texture == "fabrics.png" and np.isfinite(part.keys).all()
         assert np.allclose(part.uv, expected) and part.faces.max() < len(part.keys) < 65536
         shapes(lib, name, part)
+        if i == 12:
+            tulip(part, -lib.bind[18, 13])
         tuck, back = part.fits
         assert tuck[:, 1].max() > 0.020 and not back[part.points[:, 1] < hip[1] - 0.03].any()
         band = np.column_stack((part.keys, back))[part.points[:, 1] > hip[1]]

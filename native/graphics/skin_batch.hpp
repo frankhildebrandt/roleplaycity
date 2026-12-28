@@ -1,5 +1,6 @@
 #pragma once
 
+#include "color.hpp"
 #include "rig.hpp"
 
 #include <sol/sol.hpp>
@@ -10,6 +11,12 @@
 #include <vector>
 
 namespace rpc {
+inline Vector4 skinDetail(std::uint32_t accent, float variant) {
+    auto detail = ColorNormalize(color(accent));
+    detail.w = variant;
+    return detail;
+}
+
 // Keep the selected meshes and surfaces alive between outfit changes, including in the shadow passes.
 class SkinBatch {
     struct Part {
@@ -17,8 +24,8 @@ class SkinBatch {
         const SkinMesh* mesh;
         const Surface* texture;
         int kind;
-        std::uint32_t color, accent;
-        float variant;
+        std::uint32_t color;
+        Vector4 detail;
         bool transparent, nearOnly;
     };
 
@@ -28,15 +35,20 @@ class SkinBatch {
         const auto* shape = mesh.as<sol::optional<SkinMesh*>>().value_or(nullptr);
         const auto* surface = texture.as<sol::optional<Surface*>>().value_or(nullptr);
         if (!shape || !surface) throw std::invalid_argument("Missing character mesh or texture");
-        parts.push_back({std::move(mesh), std::move(texture), shape, surface, kind, color, accent,
-                         variant, transparent, nearOnly});
+        parts.push_back({std::move(mesh), std::move(texture), shape, surface, kind, color,
+                         skinDetail(accent, variant), transparent, nearOnly});
+    }
+
+    // A skirt has a print but no accent dye. Update its three free channels once for all passes.
+    void drape(std::size_t index, float side, float trail, float twist) {
+        auto& detail = parts.at(index - 1).detail;
+        detail = {side, trail, twist, detail.w};
     }
 
     template <class Renderer> void draw(Renderer& renderer, bool detailed) const {
         for (const auto& part : parts) {
             if (part.nearOnly && !detailed) continue;
-            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.accent,
-                          part.variant, part.transparent);
+            renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent);
         }
     }
 

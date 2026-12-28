@@ -2,6 +2,7 @@ local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Motion = require("games.linden.character.motion")
 local Hair = require("games.linden.character.hair_motion")
+local Hem = require("games.linden.character.skirt_motion")
 local Levels = require("games.linden.levels")
 local Accessories = require("games.linden.character.accessories")
 local prop = require("games.linden.devices.prop")
@@ -31,6 +32,7 @@ function Avatar:animate(player, time, actors, world)
         end
         self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
         self.motion.flex = Hair.flex(look)
+        self.hem = self.parts.skirt and Hem.new(self.parts.skirt, look.skirt)
         self.interactions = Interactions.new(self.pose, look)
         self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
         self.look, self.code = look, code
@@ -40,6 +42,7 @@ function Avatar:animate(player, time, actors, world)
     local motion = self.motion
     self.interactions:prepare(player, time, motion)
     motion:apply(self.rest:actor(player), time, actors, layer)
+    if self.hem then self.hem:update(self.batch, motion, player.speed) end
     motion.ground = (layer and layer:height(motion.x, motion.z) or 0) + (player.lift or player.state.lift or 0)
     self.interactions:apply(player, time, motion, layer)
     self.rest:apply(player, time, motion, layer)

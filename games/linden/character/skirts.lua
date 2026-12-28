@@ -25,6 +25,7 @@ function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     local shape = look.build .. look.fitness .. targets.backEase
     local color = Fabrics.palette[look.skirtColor or 1]
     local cloth = add("skirt" .. cut, Fabrics.texture, 15, color, shape, rigs[body])
+    parts.skirt = #parts
     targets.backEase, targets.underShirt = back, shirt
     cloth.variant = look.skirtPrint or 1
     return Dresses.lower(look, add, parts, targets, animated, lowerSkin, color)

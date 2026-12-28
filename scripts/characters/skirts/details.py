@@ -10,6 +10,7 @@ from dresses.sweep import hem_at
 from underwear.panels import BAND, STITCH
 
 from . import night
+from .profiles import tucks
 
 
 def jeans(shell, waist):
@@ -65,9 +66,9 @@ def tulip(front, hip, hem):
     """Gather a single petal at one hip and roll it away from the raised hem."""
     at = np.array([0.104, hip - 0.058])
     overlap(front, at, [-0.090, hem_at(hem, -0.090) + 0.011], 0.085)
+    t = np.linspace(1, 0, 17)
     for i in range(3):
-        fold = np.linspace([-0.117, hip - 0.022 - 0.044 * i], at, 17)
-        fold[:, 1] -= (0.027 + 0.009 * i) * np.sin(np.linspace(0, np.pi, len(fold)))
+        fold = np.column_stack((at[0] - 0.221 * t, hip - tucks(t, i)))
         front.tape(fold, 0.010, STITCH, 0.006)
     front.button(*at, 0.014, 0.012)
 

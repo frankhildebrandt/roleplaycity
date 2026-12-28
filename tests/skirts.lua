@@ -56,7 +56,7 @@ local function check(look)
         local legs = Skirts.fit(look, add, parts, targets, animated, lowerSkin)
         assert(targets.backEase == 0.3 and targets.underShirt == 0.6)
         local cloth, shorts = parts[2], parts[3]
-        assert(#parts == 4 and cloth.variant == look.skirtPrint and shorts.variant == 1)
+        assert(#parts == 4 and parts[parts.skirt] == cloth and cloth.variant == look.skirtPrint and shorts.variant == 1)
         assert(cloth.mesh.back == back and cloth.mesh.tuck == 1 - back)
         assert(shorts.mesh == meshes["danceShorts" .. shape] and shorts.mesh.path == dresses)
         assert(shorts.mesh.back == 0.3 and shorts.mesh.tuck == 0.6)
@@ -95,4 +95,5 @@ for body = 1, 2 do
         end
     end
 end
-print("PASS skirts | " .. count .. " fits, 20 cuts, two rigs, shared shorts and legs")
+require("tests.skirt_motion")
+print("PASS skirts | " .. count .. " fits, 20 cuts, two rigs, shared shorts and legs, damped hems")

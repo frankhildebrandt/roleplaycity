@@ -228,9 +228,7 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              uint32_t accent, float variant, bool translucent) {
-        auto detail = ColorNormalize(color(accent));
-        detail.w = variant;
+              Vector4 detail, bool translucent) {
         scene().recorder.part(mesh.mesh(), transform, texture.texture(), kind, ColorNormalize(color(tint)),
                               detail, translucent, texture.patternMap());
     }

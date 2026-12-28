@@ -1,4 +1,5 @@
 #include "graphics/figure_shape.hpp"
+#include "graphics/skirt_fit.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -12,8 +13,8 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-// A positive determinant keeps the outside of a sleeve or trouser leg facing out.
-float volume(const FigureField& field, Offset p) {
+// A positive determinant keeps the outside of a garment facing out.
+float volume(const auto& field, Offset p) {
     auto tangent = [&](Offset axis) {
         const auto step = axis * 0.0005f;
         return axis + (field.at(p + step) - field.at(p - step)) * 1000;
@@ -55,9 +56,31 @@ void profile(int body) {
     check(plain.at({0, y, 0}).x == 0 && plain.at({0.18f, y, 0}).x == 0, "shifted seam or outer leg");
 }
 
+// A hanging panel must clear independently enlarged thighs and calves and keep the exact belt profile.
+void skirt(int body, const FigureField& field) {
+    const float hip = body == 1 ? .978f : .880f;
+    const rpc::SkirtField cloth(field, hip);
+    for (float x : {0.0f, .07f, .14f, .19f, .25f}) {
+        for (float z : {-.16f, -.07f, .01f, .10f}) {
+            const Offset band{x, hip + .02f, z};
+            check(cloth.at(band) == field.at(band), "skirt moved the waistband");
+            for (float drop : {.04f, .12f, .18f, .32f, .50f, .71f}) {
+                const Offset p{x, hip - drop, z};
+                const auto d = cloth.at(p);
+                check(cloth.at({-x, p.y, z}) == Offset{-d.x, d.y, d.z}, "asymmetric skirt");
+                check(volume(cloth, p) > .075f, "folded skirt");
+            }
+        }
+    }
+    const Offset thigh{.19f, hip - .20f, -.03f}, knee{.19f, hip - .45f, -.03f};
+    check(cloth.at(thigh).x + .005f >= field.at(thigh).x, "tight thigh");
+    check(cloth.at(knee).x >= cloth.at(thigh).x - .018f, "skirt pinched at knee");
+}
+
 void sweep(int body, int mask) {
     const auto sign = [=](int bit) { return mask & (1 << bit) ? 1.0f : -1.0f; };
     const FigureField field(body, {sign(0), sign(1), sign(2), sign(3), sign(4), sign(5), sign(6), sign(7)});
+    skirt(body, field);
     check(field.at({0.19f, 0.19f, -0.05f}) == Offset{}, "shoe moved");
     check(field.at({0.51f, 1.09f, -0.21f}) == Offset{}, "hand moved");
     check(field.at({0.036f, body == 1 ? 1.70f : 1.60f, -0.14f}) == Offset{}, "eye moved");
@@ -85,5 +108,5 @@ int main() {
         profile(body);
         for (int mask = 0; mask < 256; ++mask) sweep(body, mask);
     }
-    std::puts("PASS figure | 2 bodies, 256 slider corners, seams, normals, hands, eyes and feet");
+    std::puts("PASS figure | 2 bodies, 256 slider corners, skirts, seams, normals, hands, eyes and feet");
 }

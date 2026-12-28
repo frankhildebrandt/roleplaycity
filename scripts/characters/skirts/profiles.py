@@ -6,27 +6,30 @@ from complexion import fade
 from underwear.panels import CLOTH, LACE
 
 
-# Half-width at the upper thigh and the hem, in metres.
-FITTED = {
-    "club": (0.201, 0.192),
-    "zip": (0.201, 0.204),
-    "denim": (0.206, 0.228),
-    "sheath": (0.205, 0.197),
-    "tulip": (0.239, 0.212),
-}
+def tucks(t, fold):
+    """Trace one of the three seams that gather the front panel into the tulip pin."""
+    return 0.058 + (0.044 * fold - 0.036) * t + (0.027 + 0.009 * fold) * np.sin(np.pi * t)
+
+
+def petal(skirt, row, edge):
+    """Let the fabric rise at each stitched tuck and drape around the raised knee opening."""
+    a = skirt.angle
+    front = np.maximum(0, np.cos(a + 0.43))**7
+    row[:, 1] += 0.104 * front * edge
+    t = np.clip((0.104 - row[:, 0]) / 0.221, 0, 1)
+    span = fade(0, 0.35, t) * fade(1, 0.77, t) * fade(0, -0.10, row[:, 2])
+    drop = skirt.hip - row[:, 1]
+    for fold in range(3):
+        rise = (drop - tucks(t, fold)) / 0.014
+        row[:, 2] -= 0.010 * span * np.exp(-rise**2)
+    row[:, 2] -= 0.014 * front * edge
 
 
 def shape(skirt, row, t):
-    """Press knife pleats, draw up the side seams and cut the petal and handkerchief hems."""
+    """Draw up the side seams and cut the petal and handkerchief hems."""
     cut, a = skirt.cut, skirt.angle
     style = cut.style
     edge = fade(0.28, 1, t)
-    if style in ("kilt", "pleats"):
-        phase = a * cut.folds
-        wave = np.sin(phase) if style == "kilt" else -np.cos(2 * phase)
-        amount = cut.ripple * fade(0.25, 0.84, t) * (0.92 * wave + 0.32 * np.sin(2 * phase))
-        row[:, 0] += amount * np.sin(a)
-        row[:, 2] -= amount * np.cos(a)
     if style == "club":
         row[:, 1] += 0.026 * np.sin(a)**8 * edge
         row[:, 2] -= 0.008 * np.maximum(0, np.cos(a)) * edge
@@ -34,38 +37,12 @@ def shape(skirt, row, t):
         row[:, 1] += 0.015 * np.cos(5 * a + 0.4) * edge
     elif style == "lace":
         row[:, 1] += (0.094 * np.cos(a) + 0.009 * np.cos(12 * a)) * edge
-    elif style == "cargo":
-        room = 0.019 * fade(0.13, 0.43, t) * fade(0.89, 0.62, t)
-        row[:, 2] -= room * np.maximum(0, np.cos(a))
     elif style == "tulip":
-        row[:, 1] += 0.104 * np.maximum(0, np.cos(a + 0.43))**7 * edge
+        petal(skirt, row, edge)
     elif style == "slit":
         row[:, 1] += 0.057 * np.cos(a - 0.68) * edge
-    elif style == "evening":
-        below = skirt.model.joints["calf_r"][1] - row[:, 1]
-        room = 0.031 * fade(-0.02, 0.100, below) * fade(0.275, 0.148, below)
-        row[:, 0] += room * np.sin(a)**5
     elif style == "points":
         row[:, 1] += edge * (0.105 - 0.244 * abs(np.cos(a * 2 + 0.42))**2)
-
-
-def ease(skirt, row):
-    """Keep a rounded section over each thigh, easing into the side seams below the palms."""
-    x, _, z = row[:, :3].T
-    drop = skirt.hip - row[:, 1].mean()
-    style = skirt.cut.style
-    if style in FITTED:
-        hip, hem = FITTED[style]
-        width = hip + (hem - hip) * fade(0.154, skirt.length - 0.052, drop)
-        x *= 1 + (width / abs(x).max() - 1) * fade(0.055, 0.186, drop)
-    span = 0.219 if skirt.model.gender == "male" else 0.205
-    if skirt.model.gender == "female":
-        lift = fade(0.050, 0.114, drop) * fade(0.224, 0.154, drop)
-        z -= 0.007 * lift * fade(-0.070, -0.146, z)
-    knee = fade(0.310, 0.468, drop)
-    room = span + 0.019 * knee - 4.4 * (z + 0.057 - 0.032 * knee)**2 - abs(x)
-    thigh = fade(0.061, 0.176, drop) * fade(0.675, 0.493, drop)
-    x += 0.85 * np.maximum(0, room) * np.sign(x) * fade(0.100, 0.157, abs(x)) * thigh
 
 
 def flounce(skirt, shell, previous, row, phase):

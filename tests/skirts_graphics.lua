@@ -11,7 +11,12 @@ window.open(1280, 1024, "Röcke", true)
 assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
-local font = require("engine.client.fonts").new().bold
+local fonts = require("engine.client.fonts").new()
+local font = fonts.bold
+
+if arg[3] == "fitting" then return require("tests.skirt_fitting")(renderer, fonts) end
+if arg[3] == "crowd" then return require("tests.skirt_crowd")(renderer) end
+if arg[3] == "pixels" then return require("tests.skirt_pixels")(renderer) end
 
 local dyes = {9, 8, 3, 14, 12, 8, 11, 16, 1, 2, 10, 5, 14, 7, 13, 9, 3, 8, 16, 11}
 local prints = {1, 9, 1, 60, 1, 7, 13, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 37, 45}

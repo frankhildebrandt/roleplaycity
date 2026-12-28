@@ -46,7 +46,8 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                     "add", &TerrainBatch::add, "draw", &TerrainBatch::draw<Renderer>,
                                     "tile", &TerrainBatch::tile, "drawTiles", &TerrainBatch::drawTiles<Renderer>);
     lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
-                                 "add", &SkinBatch::add, "draw", &SkinBatch::draw<Renderer>);
+                                "add", &SkinBatch::add, "drape", &SkinBatch::drape,
+                                "draw", &SkinBatch::draw<Renderer>);
     auto renderer =
         lua.new_usertype<Renderer>("Renderer", sol::factories([](int size, sol::function source) {
                                        return std::make_unique<Renderer>(size, [&](const char* name) {
@@ -69,7 +70,10 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("studio", &Renderer::studio);
     renderer.set_function("visible", &Renderer::visible);
     renderer.set_function("pose", &Renderer::pose);
-    renderer.set_function("part", &Renderer::part);
+    renderer.set_function("part", [](Renderer& renderer, const SkinMesh& mesh, const Surface& texture, int kind,
+                                     uint32_t tint, uint32_t accent, float variant, bool translucent) {
+        renderer.part(mesh, texture, kind, tint, skinDetail(accent, variant), translucent);
+    });
     renderer.set_function("light", &Renderer::light);
     renderer.set_function("saveFixtures", &Renderer::saveFixtures);
     renderer.set_function("useFixtures", &Renderer::useFixtures);
