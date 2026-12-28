@@ -65,7 +65,7 @@ local function steady(pose, arm, keys, reach, extend)
     aimJoint(pose, arm, "hand_" .. side, keys[3], reach)
 end
 
--- The thumb lands first. Follow the moving panel briefly, then release before withdrawing.
+-- Reach farther down from raised shoes. Follow the moving panel briefly, then release before withdrawing.
 function Door.apply(pose, motion, t, arm)
     local side, sign, bend = arm.side, arm.sign, arm.bend
     local glance = pulse(t, 0, 0.21, 0.42, 0.76)
@@ -84,7 +84,7 @@ function Door.apply(pose, motion, t, arm)
     pose:turn("upperarm_" .. side, level * reach + 0.24 * press, sign * 0.02 * press, 0)
     pose:turn("lowerarm_" .. side, -0.38 * press, -sign * 0.19 * press, sign * 0.04 * press)
     pose:turn("hand_" .. side, -0.05 * press, sign * 0.03 * press, -sign * 0.06 * press)
-    local fold = bend * reach
+    local fold = math.max(0, bend - 2 * motion.gait.gain) * reach
     if fold > 0 then Pose.arm(pose, side, sign, tucked, fold, fold, fold) end
     Pose.grasp(pose, side, sign, 0.91 * close - 0.23 * reach, 0.69 * thumb - 0.16 * reach)
     local down = (motion.body == 1 and 0.72 or 0.68) + 0.45 * bend + 1.2 * (motion.scale - 1)

@@ -1,0 +1,40 @@
+"""Reconstruct the exported shoe geometry in the standing pose without a renderer."""
+
+import re
+
+import numpy as np
+
+from wardrobe_assets import ASSETS
+
+
+PACKS = {"footwear": range(2, 32), "footwear-extra": range(32, 48)}
+OPEN = {*range(21, 33), 34, *range(42, 48)}
+
+
+def profiles(body):
+    """Read the millimetre measurements for the same fixed IDs as the wardrobe."""
+    file = ASSETS.parents[1] / "games/linden/character/animation/lasts.lua"
+    block = file.read_text().split("{ -- " + body, 1)[1].split("\n    },", 1)[0]
+    return {int(i): np.fromstring(row, sep=",") / 1000 for i, row in re.findall(r"\[(\d+)\] = \{([^}]+)", block)}
+
+
+def standing(lib, name, profile):
+    """Skin the bind mesh with the resting foot pitch and an equal opposite ball rotation."""
+    attrs = lib.meshes[name]["primitives"][0]["attributes"]
+    points = lib.read(attrs["POSITION"]).reshape(-1, 3).astype(float)
+    bones = lib.read(attrs["JOINTS_0"]).reshape(-1, 4)
+    weights = lib.read(attrs["WEIGHTS_0"]).reshape(-1, 4)
+    ankle, ball = -lib.bind[[lib.joints.index(j + "_r") for j in ("foot", "ball")], 12:15].astype(float)
+    _, _, _, thickness, pitch, rise = profile
+    c, s = np.cos(pitch), np.sin(pitch)
+    delta = np.array([[0, 0, 0], [0, c - 1, -s], [0, s, c - 1]])
+    shift = (ball - ankle) @ delta
+    for joint, offset in (("foot", (points - ankle) @ delta), ("ball", shift)):
+        ids = [lib.joints.index(joint + "_" + side) for side in "lr"]
+        points += (weights * np.isin(bones, ids)).sum(axis=1, keepdims=True) * offset
+    points[:, 1] += rise
+    ball += shift
+    ball[1] += rise
+    ankle[1] += rise
+    assert abs(ball[1] + lib.bind[lib.joints.index("ball_r"), 13] - thickness) < 1e-6
+    return points, ankle, ball

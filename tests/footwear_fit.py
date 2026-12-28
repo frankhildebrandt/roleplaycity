@@ -3,14 +3,11 @@
 import numpy as np
 
 from footwear_clearance import clearance
+from footwear_pose import OPEN, PACKS, profiles, standing
 from stockings_fit import seam, shape
 from tattoo_layers import Part, at_origin, joined
 from underwear_assets import SHAPES
 from wardrobe_assets import ASSETS, Library
-
-
-PACKS = {"footwear": range(2, 32), "footwear-extra": range(32, 48)}
-OPEN = {*range(21, 33), 34, *range(42, 48)}
 
 
 def cross(points, faces):
@@ -98,7 +95,7 @@ def heel_contact(shoe, skin, pivot, sign):
     return point[1]
 
 
-def check_pack(lib, cuts, base, layers):
+def check_pack(lib, cuts, base, layers, body):
     """Keep the original shared ankles and check every individually fitted replacement."""
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
     skin_names = [f"shoeFeet{i}" for i in cuts if i >= 21]
@@ -117,49 +114,56 @@ def check_pack(lib, cuts, base, layers):
         if name in exposed:
             assert np.array_equal(skin["TEXCOORD_0"], feet.uv)
 
-    pivot = -lib.bind[lib.joints.index("foot_r"), 12:15]
-    ball = -lib.bind[lib.joints.index("ball_r"), 12:15]
-    profiles = set()
+    sizes = profiles(body)
+    drop = lib.bind[lib.joints.index("ball_r"), 13] - lib.bind[lib.joints.index("foot_r"), 13]
+    span = 0.146 * (1.04 if body == "male" else 0.89)
+    shapes_seen, pairs = set(), {}
     for cut in cuts:
         name = f"shoe{cut}"
         data, faces, offsets = read(lib, name)
         points = data["POSITION"]
+        pairs[cut] = points, faces, offsets
         roles, constant = data["TEXCOORD_1"].T
         assert {0, 1} <= set(roles) <= set(range(10)) and (constant == 1).all(), name
         assert (np.ptp(roles[faces], axis=1) == 0).all()
         assert np.allclose(points[:len(points)//2] * [-1, 1, 1], points[len(points)//2:])
-        ground = points[points[:, 1] < 1e-6]
-        assert points[:, 1].min() == 0 and not offsets.get("tucked", np.zeros_like(points))[points[:, 1] == 0].any()
+        points, pivot, ball = standing(lib, name, sizes[cut])
+        contact = points[:, 1] < 1e-6
+        ground = points[contact]
+        assert abs(points[:, 1].min()) < 1e-6 and ("tucked" not in offsets or not offsets["tucked"][contact].any())
         assert ground[:, 2].max() > pivot[2] and ground[:, 2].min() < ball[2] + 0.012, name
-        assert (points + offsets.get("tucked", 0))[:, 1].max() <= 0.191, name
-        profiles.add((len(faces), *np.round(points.max(axis=0), 4)))
+        assert (data["POSITION"] + offsets.get("tucked", 0))[:, 1].max() <= 0.191, name
+        shapes_seen.add((len(faces), *np.round(points.max(axis=0), 4)))
         if cut not in OPEN:
             continue
+        _, _, _, thickness, pitch, _ = sizes[cut]
+        pivot[2] += drop * np.sin(pitch)
         for end in ("", "Sock"):
-            skin = lib.garment(f"shoeFeet{cut}" + end)[0]
+            skin, _, _ = standing(lib, f"shoeFeet{cut}" + end, sizes[cut])
             for sign in (-1, 1):
                 rear = heel_contact(points[faces], skin, pivot, sign)
-                front = skin[skin[:, 2] < ball[2] + 0.01, 1].min()
-                assert 0 < front < 0.045
+                front = skin[(skin[:, 0] * sign > 0) & (skin[:, 2] < ball[2] + 0.01), 1].min()
+                assert abs(front - thickness) < 0.001
+                assert abs(rear - thickness - span * np.sin(pitch)) < 0.001
                 if cut == 22:
                     assert abs(rear - front) < 0.003
                 if cut in (27, 28, 29, 30, 31, 34) or cut >= 42:
                     assert rear > front + (0.070 if cut in (29, 42, 43) else 0.026), (name, rear, front)
-    return profiles, len(skin_names)
+    if 39 in pairs:
+        clearance(lib, body, pairs)
+    return shapes_seen, len(skin_names)
 
 
 def check(body, directory=ASSETS):
     base, layers = Library(body), Library("layers-" + body)
-    profiles, seams = set(), 0
+    seen, seams = set(), 0
     for pack, cuts in PACKS.items():
         lib = Library(directory.resolve() / f"{pack}-{body}")
-        pairs, count = check_pack(lib, cuts, base, layers)
-        if pack == "footwear-extra":
-            clearance(lib, body)
-        profiles.update(pairs)
+        pairs, count = check_pack(lib, cuts, base, layers, body)
+        seen.update(pairs)
         seams += count
-    assert len(profiles) == sum(map(len, PACKS.values()))
-    print(f"PASS {body} | {len(profiles)} pairs, {len(SHAPES)} shapes, cuff and hem clearance, ankle and toe flexion, "
+    assert len(seen) == sum(map(len, PACKS.values()))
+    print(f"PASS {body} | {len(seen)} pairs, {len(SHAPES)} shapes, cuff and hem clearance, ankle and toe flexion, "
           f"{seams} seams and {4 * len(OPEN)} heel contacts")
 
 

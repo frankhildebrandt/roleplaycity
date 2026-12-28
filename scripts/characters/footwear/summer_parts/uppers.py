@@ -54,7 +54,7 @@ def quarters(s, front, heights, role=MAIN):
 
     def section(side, z):
         x = s.edge(z, side)
-        height = np.interp(z, stops, rises)
+        height = np.interp(z, stops, rises) / (1 + 0.008 * s.heel * ease((135 - z) / 55))
         row = []
         for t in np.linspace(0, 1, 4):
             y = s.bed(z) - 1 + t * (height + 1)

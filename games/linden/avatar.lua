@@ -49,6 +49,7 @@ function Avatar:animate(player, time, actors, world)
     motion.vehicle = nil
     if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
+    if actors then player.eyeY = motion.eyeY end
     if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end
 end
 
@@ -82,14 +83,13 @@ function Avatar:contacts(renderer, eye)
     local motion, pose = self.motion, self.pose
     if (eye.x - motion.x)^2 + (eye.z - motion.z)^2 > 12^2 then return end
     local c, s = math.cos(motion.yaw) * motion.scale, math.sin(motion.yaw) * motion.scale
-    local function sole(bone, advance)
-        local bx, _, bz = pose:pivot(bone)
-        local x, y, z = pose:point(bone, bx, 0, bz + advance)
+    local function world(x, y, z)
         return motion.x + x*c + z*s, motion.ground + motion.offset + y * motion.scale, motion.z + z*c - x*s
     end
-    for i, side in ipairs({"l", "r"}) do
-        local x, y, z = sole("foot_" .. side, motion.gait.feet[i].sole.heel)
-        renderer:contact(x, y, z, sole("ball_" .. side, 0))
+    for i, foot in ipairs(motion.gait.feet) do
+        local x, y, z, u, v, w = foot:contacts(pose, motion.gait.legs[i])
+        x, y, z = world(x, y, z)
+        renderer:contact(x, y, z, world(u, v, w))
     end
 end
 

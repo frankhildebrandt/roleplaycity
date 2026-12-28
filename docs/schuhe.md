@@ -41,15 +41,21 @@ Bei den Schnürplateaus läuft die Schnürung über den offenen Spann bis zum Kn
 
 ## Passform und Schichten
 
-Der [Generator](../scripts/characters/footwear/build.py) passt jedes Paar an das Skelett
-des jeweiligen Grundkörpers an. Die Sohle steht im Ruhezustand auf dem Boden. Bei offenen
-und tief ausgeschnittenen Schuhen folgt der Fuß dem Fußbett. Beim Stiletto steigt die
-Ferse an, während der Ballen vorne aufliegt. Beim Abrollen bewegen sich der Schuh und
-der sichtbare Fuß mit den Gelenken von Wade, Fuß und Ballen. Beim Aufsetzen und
-Abdrücken berücksichtigt die [Beinanimation](../games/linden/character/animation/foot.lua)
-für jedes Paar die Position des Absatzes, die Länge der Spitze und die Wölbung
-der Laufsohle. Das gilt auch für den Bodenschatten an der Ferse. Körpergröße und
-Gehstil bleiben bei jedem Schuhwechsel gleich.
+Mit höheren Schuhen stehen deine Figur und ihre Augen höher. Bei mittlerer Körpergröße
+gewinnt sie gegenüber barfuß in Ballerinas rund 1 cm, in Stilettos 6 bis 7 cm und in
+Schnürplateaus rund 8 cm. Der genaue Wert hängt vom Grundkörper und der Größe ab.
+Beim Hinsetzen sinkt die Hüfte auf dieselbe Sitzfläche wie barfuß. Die Kamera
+und die Blicke anderer Figuren folgen der veränderten Augenhöhe.
+
+Der [Generator](../scripts/characters/footwear/posture.py) misst die Sohle am Ballen
+und den Höhenunterschied zur Ferse. Daraus berechnet er für jedes Paar und jeden
+Grundkörper die Fußneigung und den Anstieg des Knöchels. Die Knochen behalten ihre
+Länge. Die [Beinanimation](../games/linden/character/animation/foot.lua) dreht den Fuß
+am Knöchel und gleicht die Neigung im Ballengelenk aus. Absatz und Vorderfuß stehen
+gemeinsam auf dem Boden. Die Knie federn leicht ein, das Becken kippt nach vorn
+und die Schritte werden mit steileren Absätzen kürzer. Das Tempo bleibt gleich.
+Beim Abrollen bestimmen Absatz, Ballen und Schuhspitze den Bodenkontakt und die
+Position der Kontaktschatten. Die Darstellung verwendet die vorhandene Modellnummer.
 
 [Footwear.fit](../games/linden/character/footwear.lua) ergänzt das Paar und gibt den
 sichtbaren Haut- oder Sockenabschnitt an die Garderobe zurück. Die Modelle 2 bis 11
@@ -80,15 +86,20 @@ Zum Erzeugen der Bibliotheken werden die [lokalen Quelldaten der Figuren](../ass
 benötigt. Ohne Schalter erzeugt der Generator die Modelle 2 bis 31, mit `--extra` nur
 die Modelle 32 bis 47. Für beide Grundkörper liegen die Dateien getrennt in
 `assets/characters` als `footwear-<Körper>.glb` und `footwear-extra-<Körper>.glb`.
-Das Spiel lädt die jeweils benötigte Bibliothek beim ersten Anziehen.
+Das Spiel lädt die jeweils benötigte Bibliothek beim ersten Anziehen. Nach Änderungen
+an den Schuhen erzeugt `--profiles` die [Kontaktmaße](../games/linden/character/animation/lasts.lua)
+für beide Grundkörper in Millimetern und Milliradiant.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py --extra
+build/characters/venv/bin/python -B scripts/characters/footwear/build.py --profiles games/linden/character/animation/lasts.lua
 build/characters/venv/bin/python -B tests/footwear_fit.py
 build/characters/venv/bin/python -B tests/footwear_steps.py ./build-gpu/roleplaycity
 LUA_PATH='./?.lua;./?/init.lua' luajit tests/footwear.lua
+./build-gl/roleplaycity test footwear heels
 ./build-gl/roleplaycity check3d footwear
+./build-gl/roleplaycity check3d footwear heels
 ```
 
 Mit `--output` lässt sich ein zweiter Export bytegenau mit den ausgelieferten Dateien vergleichen.
@@ -99,6 +110,13 @@ for body in male female; do
     cmp "build/schuhe/footwear-extra-$body.glb" "assets/characters/footwear-extra-$body.glb"
 done
 ```
+
+Der [Haltungstest](../tests/heel_posture.lua) prüft alle neun Größen im Stand sowie
+Schritte, Steigungen, Sitzen, Gesten und Blickhöhe. Mit `check3d footwear heels`
+entstehen in `build` die Bildreihen `absatzhoehe`, `fussbett` und `absatzhaltung`
+jeweils für beide Grundkörper. Die Vergleichsbilder verwenden dieselbe Kamera,
+Kleidung und Standphase. Die eingeblendete Augenhöhe stammt aus den beiden
+animierten Augengelenken.
 
 Der [Schritttest](../tests/footwear_steps.py) liest die Gelenkbewegungen aus
 dem Spiel und wendet sie auf die ausgelieferten Schuhe an. Er vergleicht Absatz,

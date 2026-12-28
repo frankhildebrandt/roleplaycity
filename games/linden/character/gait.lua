@@ -16,6 +16,7 @@ function Gait.new(pose, sole)
     local left, right = Leg.new(pose, "l", -1), Leg.new(pose, "r", 1)
     return setmetatable({
         pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1, sole), Foot.new(pose, "r", 1, sole)},
+        gain = sole and sole.gain or 0, arch = sole and sole.pitch or 0,
         phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
         x = 0, z = -1, grade = 0, pace = 0, length = 1, pivot = 0, lead = 0,
         stagger = 0, sway = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
@@ -40,7 +41,7 @@ function Gait:ground(x, z, yaw, foot)
     return back + slope * heel, atan(slope, 1)
 end
 
--- Test the rotated hip sockets against the soles, leaving half a percent of leg length for a soft knee.
+-- Measure reach from the unshod ankle before adding the shoe's gain and knee flexion.
 local function yield(self, dt)
     local need = 0
     for i, foot in ipairs(self.feet) do
@@ -50,7 +51,8 @@ local function yield(self, dt)
             local hx, hy, hz = Rotation.apply(self.pelvis, leg.hx, leg.hy, leg.hz)
             local x, z = ankle.x - hx, ankle.z - hz - leg.depth
             local limit = 0.995 * (leg.upper + leg.lower)
-            local missing = leg.height + hy + self.offset - ankle.y - sqrt(max(0, limit^2 - x*x - z*z))
+            local ankleY = ankle.y - foot.sole.rise
+            local missing = leg.height + hy + self.offset - ankleY - sqrt(max(0, limit^2 - x*x - z*z))
             need = max(need, min(0.16, missing) * weight)
         end
     end
@@ -134,7 +136,7 @@ function Gait:stand(now, leap, seated, seatHeight, dt)
     shift(self, now, leap.air)
     self.offset = self.scale * (now.bounce * cos(4 * pi * (self.phase - now.apex)) * (1 - leap.air) - now.sink - leap.sink)
     yield(self, dt)
-    self.offset = self.offset * (1 - seated) - seatHeight * seated
+    self.offset = (self.offset + self.gain) * (1 - seated) - seatHeight * seated
     if leap.air > 0 then hover(self, leap) end
     if seated > 0 then sit(self, seated) end
     self:solve()

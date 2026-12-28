@@ -43,19 +43,20 @@ local function shoe(at, spec, crank, side, foot)
     local _, _, hip = at("thigh_" .. side)
     local _, _, ankle = at("foot_" .. side)
     assert(sign*knee > 0 and depth < (hip+ankle)/2, "Knie knickt seitlich oder nach hinten weg")
-    local x, y, z = at("ball_" .. side, 0)
+    local soleY = -foot.sole.thickness
+    local x, y, z = at("ball_" .. side, soleY)
     local u, v, w
     if spec == cycles.bike then
         u = sign*spec.pedalX
         v = spec.crankY + sign*spec.crankRadius*cos(crank) + 0.012
         w = spec.crankZ + sign*spec.crankRadius*sin(crank)
-        local _, toe = at("ball_" .. side, 0, -foot.sole.tip)
+        local _, toe = at("ball_" .. side, soleY, -foot.sole.tip)
         assert(abs(toe-y) < 0.001, "Schuhspitze kippt durch das Pedal")
     elseif spec == cycles.motorbike then
         u, v, w = sign*0.245, 0.345, 0.155
     else
-        local ax, ay, az = at("foot_" .. side, 0, foot.sole.heel)
-        local bx, by, bz = at("ball_" .. side, 0, -foot.sole.tip)
+        local ax, ay, az = at("foot_" .. side, foot.heelY, foot.heelZ)
+        local bx, by, bz = at("ball_" .. side, soleY, -foot.sole.tip)
         assert(abs(ay-by) < 0.001, "Sohle steht schief")
         x, y, z = (ax+bx)/2, (ay+by)/2, (az+bz)/2
         if spec == cycles.scooter then
@@ -77,8 +78,8 @@ local function eyes(f)
 end
 
 -- Joining mid-ride, steering both ways and pedalling through both dead centres on a cambered road.
-local function circuit(body, height, spec)
-    local f = Figure.new(body, {sitting = true, car = 1}, nil, height, sole(body, height%2 == 0 and 1 or 2))
+local function circuit(body, height, spec, cut)
+    local f = Figure.new(body, {sitting = true, car = 1}, nil, height, sole(body, cut))
     local car = {x = 127.5, y = 12.3, z = -44.7}
     for i = 0, 72 do
         local a = i*math.pi/36
@@ -107,7 +108,10 @@ end
 
 for _, spec in ipairs({cycles.bike, cycles.scooter, cycles.moped, cycles.motorbike}) do
     for body = 1, 2 do
-        for height = 1, 9 do circuit(body, height, spec) end
+        for height = 1, 9 do
+            circuit(body, height, spec, height%2 == 0 and 1 or 2)
+            circuit(body, height, spec, height%2 == 0 and 29 or 46)
+        end
     end
 end
 print(("PASS Fahrerhaltung | je %d Kontakte, größter Versatz Griff %.4f mm, Sohle %.4f mm")

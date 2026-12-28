@@ -7,7 +7,7 @@ import sys
 
 import numpy as np
 
-from footwear_fit import PACKS
+from footwear_pose import PACKS, standing
 from wardrobe_assets import Library
 
 
@@ -16,20 +16,19 @@ def sole(library, cut, side, profile):
     primitive, = library.meshes[f"shoe{cut}"]["primitives"]
     attrs = primitive["attributes"]
     xyz = library.read(attrs["POSITION"]).reshape(-1, 3)
+    planted, ankle, ball = standing(library, f"shoe{cut}", profile)
     select = (xyz[:, 0] > 0) == (side == "r")
-    select &= xyz[:, 1] < 0.095
     indices = library.read(attrs["JOINTS_0"]).reshape(-1, 4)[select]
     weights = library.read(attrs["WEIGHTS_0"]).reshape(-1, 4)[select]
     joints = [library.joints.index(j + side) for j in ("calf_", "foot_", "ball_")]
-    ankle, ball = -library.bind[joints[1:], 14]
-    points = xyz[select]
-    heel = points[points[:, 1] == 0, 2].max() - ankle
+    points = planted[select]
+    heel = points[points[:, 1] < 1e-6, 2].max() - ankle[2]
     tread = points[points[:, 1] <= profile[2] + 1e-5]
     tip = tread[tread[:, 2].argmin()]
-    assert np.allclose([heel, ball - tip[2], tip[1]], profile, atol=1e-5), (cut, side, profile)
+    assert np.allclose([heel, ball[2] - tip[2], tip[1]], profile[:3], atol=1e-5), (cut, side, profile)
     influence = np.stack([(weights * (indices == j)).sum(axis=1) for j in joints], axis=1)
     assert np.allclose(influence.sum(axis=1), 1)
-    points = np.column_stack((points, np.ones(len(points))))
+    points = np.column_stack((xyz[select], np.ones(len(points))))
     vertices = (points[:, None, :] * influence[:, :, None]).reshape(-1, 12)
     return np.unique(vertices, axis=0)
 

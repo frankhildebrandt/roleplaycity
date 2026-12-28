@@ -1,6 +1,7 @@
 local Look = require("games.linden.character.look")
 local Motion = require("games.linden.character.motion")
 local Ragdoll = require("games.linden.character.ragdoll")
+local sole = require("games.linden.character.animation.soles")
 local Levels = require("games.linden.levels")
 local World = require("engine.world")
 local yaw = 0.73
@@ -15,12 +16,13 @@ local function point(a, name)
 end
 
 -- Give each run an independent skeleton, gait and clock.
-local function actor(model, body, height, layer)
+local function actor(model, body, height, layer, cut)
     local pose, look = model:pose(), Look.neutral()
     look.body, look.height = body, height
+    if cut then look.shoeCut, look.shoes = cut, 4 end
     local player = {id = 1, x = 0, z = 0, yaw = yaw, speed = 0,
                     state = {look = Look.encode(look), wave = 0, ragdoll = true}}
-    return {player = player, pose = pose, layer = layer, motion = Motion.new(pose, body, height),
+    return {player = player, pose = pose, layer = layer, motion = Motion.new(pose, body, height, nil, sole(body, cut)),
             ragdoll = Ragdoll.new(pose, look)}
 end
 
@@ -97,6 +99,24 @@ local function fall(model, body, height)
     recovery(fast)
 end
 
+-- A fallen shoe keeps its arch when the toes relax and regains both contacts after the rise.
+local function heels(model, body, cut)
+    local a = actor(model, body, 5, nil, cut)
+    local m = a.motion
+    for i = 0, 250 do
+        a.player.state.ragdoll = i < 180
+        frame(a, i/60)
+        for j, leg in ipairs(m.gait.legs) do
+            local x, _, _, w = a.pose:orientation(leg.ball)
+            assert(math.abs(2*math.atan2(x, w) - m.gait.arch) < 1e-5, "Folded shoe")
+            local _, back, _, _, front = m.gait.feet[j]:contacts(a.pose, leg)
+            local low = m.offset + math.min(back, front)*m.scale
+            assert(low > -0.001, "Shoe through floor")
+            if i == 250 then assert(math.abs(low) < 0.0001 and math.abs(back - front) < 0.0001) end
+        end
+    end
+end
+
 -- A fall that begins above a floor must accelerate independently of the server's frozen root.
 local function gravity(model, body)
     local layer = World.new({size = 8, extent = 2, generate = function() end})
@@ -164,6 +184,8 @@ for body, name in ipairs({"male", "female"}) do
     gravity(model, body)
     fall(model, body, 1)
     fall(model, body, 9)
+    heels(model, body, 29)
+    heels(model, body, 46)
     obstacle(model, body, false, false)
     obstacle(model, body, false, true)
     obstacle(model, body, true, false)

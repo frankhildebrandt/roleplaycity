@@ -23,11 +23,12 @@ function Torso:balance(speed, turn, dt)
     self.bank = self.bank + (bank - self.bank) * (1 - exp(-7 * dt))
 end
 
--- Turn the hips with the stride and over the leg that carries the weight while standing.
+-- Let the pelvis tip forward on heels while the feet carry weight.
 function Torso:hips(now, frame, gait, bow)
     local phase, body, idle = frame.phase, frame.body, frame.idle
     local shift = idle.shift * (1 - gait.move) * body
-    self.shift, self.pitch = shift, 0.18 * now.lean * body - 0.5 * bow
+    self.tilt = -0.085 * gait.arch * body * (1 - frame.air)
+    self.shift, self.pitch = shift, 0.18 * now.lean * body - 0.5 * bow + self.tilt
     self.yaw = now.turn * cos(phase - tau * now.turned) * body + 0.030 * shift + idle.twist
     self.roll = now.list * cos(phase - tau * now.listed) * body - 0.026 * shift + 0.35 * self.bank * body + idle.tilt
     gait:turn(self.pitch, self.yaw, self.roll)
@@ -50,7 +51,7 @@ function Torso:apply(now, frame, face, act, ease)
     local roll = now.sway * cos(phase - tau * now.swayed) * loose + lie
     local waist = lie - now.waist * cos(phase - tau * now.bent) * loose
     local turn = yaw - self.yaw
-    pose:rotate("spine_01", 0.52 * rest - 0.22 * slouch, 0.36 * turn, 0.7 * (waist - self.roll))
+    pose:rotate("spine_01", 0.52 * rest - 0.22 * slouch - self.tilt, 0.36 * turn, 0.7 * (waist - self.roll))
     pose:rotate("spine_02", 0.10 * rest - 0.22 * slouch, 0.26 * turn, 0.3 * (waist - self.roll))
     pose:rotate("spine_03", 0.38 * rest - 0.40 * slouch + 0.014 * breath, 0.38 * turn + 0.16 * frame.gaze, roll - waist)
     local level = (0.1 * act.bow - lean) * ease

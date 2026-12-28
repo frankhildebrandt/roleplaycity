@@ -26,9 +26,9 @@ def fan(s):
         return pivot + [t * (1 + 7 * (i % 2)), r * np.cos(a), r * np.sin(a)]
 
     for i in range(14):
-        s.grid(ACCENT if i % 2 else MAIN, [[ray(j, t) for j in (i, i + 1)] for t in (0.06, 0.56, 1)])
+        s.grid(ACCENT if i % 2 else MAIN, [[ray(j, t) for j in (i, i + 1)] for t in (0.06, 0.37, 0.68, 1)])
     for i in range(0, 15, 2):
-        s.tube(GOLD, [ray(i, t) for t in (0.02, 0.56, 1)], 1.35, 5)
+        s.tube(GOLD, [ray(i, t) for t in (0.02, 0.37, 0.68, 1)], 1.35, 5)
     s.tube(GOLD, [pivot + [x, 0, 0] for x in (-5, 6)], 10, 12)
     s.tube(ACCENT, [pivot + [x, 0, 0] for x in (5, 9)], 7, 10)
 
@@ -48,7 +48,7 @@ def laced(s):
         def facing(t, d, h):
             return instep(s, side * t, 141 + d, 2 + h)
 
-        band(s, MAIN, facing, np.linspace(0.39, 1, 8), 66, 4.5, 8)
+        band(s, MAIN, facing, np.linspace(0.39, 1, 8), 66, 4.5, 12)
         for depth in (11, 24):
             stripe(s, side, ACCENT, depth, 2.5)
     rows = [[instep(s, t, z, 2.8 + 8.6 * abs(t)) for t in np.linspace(-0.49, 0.49, 9)]

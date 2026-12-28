@@ -13,7 +13,7 @@ def weights(fit, points, heel=0, skin=None):
     above = np.maximum(0, y - 15)
     ball = fade(154 + 0.5 * above, 221 + 0.7 * above, z)
     ankle = fade(68 + 0.30 * heel, 148 + 0.24 * heel, y)
-    instep = fade(104, 170, z) * fade(170, 125, y)
+    instep = fade(104 + 0.22 * heel, 170 + 0.27 * heel, z) * fade(170, 125 - 0.30 * heel, y)
     calf = ankle * (1 - instep) * (1 - ball)
     bones = list(fit.model.joints)
     values = np.zeros((len(points), len(bones)))

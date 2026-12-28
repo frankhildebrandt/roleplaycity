@@ -32,7 +32,7 @@ local function segment(rig, name, parent, mass, radius, limit, x, y, z)
 end
 
 -- Give the ankle, heel and toe separate contacts so a boot can roll over an edge.
-local function leg(rig, hip, side, sign)
+local function leg(rig, hip, side, sign, shoe)
     local pose = rig.pose
     local thigh = segment(rig, "thigh_" .. side, hip, 8, 0.093,
         Joint.ball(-0.45, 1.65, 0.42, -0.30 + sign*0.09, 0.30 + sign*0.09), pose:pivot("calf_" .. side))
@@ -49,9 +49,12 @@ local function leg(rig, hip, side, sign)
     if rig.workwear then probe(shin, 1, 0.063, 0, 0, 0.035) end
     thigh.kick, shin.kick, foot.kick = 0.16, 0.31, 0.36
     foot.friction = 0.24
+    foot.arch = shoe.sole.pitch
+    local s, c = math.sin(foot.arch), math.cos(foot.arch)
+    local dy = 0.046 - shoe.ball
     probe(foot, 0, 0.058, 0, 0.065-y, 0.014)
-    probe(foot, 0, 0.022, 0, 0.022-y, 0.052)
-    probe(foot, 1, 0.046, 0, 0.046-v, -0.034)
+    probe(foot, 0, 0.022, 0, shoe.heelY-y+0.022*c, shoe.heelZ+0.022*s)
+    probe(foot, 1, 0.046, 0, dy*c+0.034*s, dy*s-0.034*c)
     return thigh, shin, foot
 end
 
@@ -115,8 +118,8 @@ function Skeleton.new(pose, look, motion)
     probe(chest, 0.70, 0.133+girth,  0.067)
     probe(head, 0.9, 0.119, 0, 0, -0.026)
     if look.hair == 6 then probe(head, 1, 0.081, 0, 0, 0.046) end
-    local lt, ls, lf = leg(rig, hip, "l", -1)
-    local rt, rs, rf = leg(rig, hip, "r", 1)
+    local lt, ls, lf = leg(rig, hip, "l", -1, motion.gait.feet[1])
+    local rt, rs, rf = leg(rig, hip, "r", 1, motion.gait.feet[2])
     separate(rig, lt, rt)
     separate(rig, ls, rs)
     separate(rig, lf, rf)

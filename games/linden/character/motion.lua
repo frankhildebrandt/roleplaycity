@@ -49,7 +49,8 @@ function Motion:place(player, dt)
     local target = seated and 1 or 0
     self.seat = min(1, max(0, (self.seat or target) + (2 * target - 1) * dt / 0.41))
     local blend = ease(self.seat)
-    self.seated, self.eyeY = blend, self.height - self.drop * self.scale * blend
+    self.seated = blend
+    self.eyeY = self.height + (self.gait.gain * (1 - blend) - self.drop * blend) * self.scale
     local a, b = self.standing, self.sitting
     if blend == target then
         self.x, self.z, self.yaw = player.x, player.z, player.yaw
@@ -101,7 +102,8 @@ function Motion:apply(player, time, actors, world)
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
     local busy = state.carry or (state.remaining or 0) > 0
-    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt)
+    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt,
+                 gait.arch)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
     self.hold:update(not state.climb and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)

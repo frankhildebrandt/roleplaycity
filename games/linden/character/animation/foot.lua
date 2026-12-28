@@ -3,7 +3,7 @@ Foot.__index = Foot
 local sin, cos, asin, atan, sqrt, pi = math.sin, math.cos, math.asin, math.atan2, math.sqrt, math.pi
 local min, max, abs = math.min, math.max, math.abs
 -- The sole rolls over three points: the heel, the ball and finally the tip of the toes.
-local normal = {heel = 0.052, tip = 0.070, spring = 0}
+local normal = {heel = 0.052, tip = 0.070, spring = 0, thickness = 0, pitch = 0, rise = 0}
 local crease = 0.72
 
 local function smooth(t)
@@ -16,17 +16,31 @@ local function place()
     return {x = 0, y = 0, z = 0, yaw = 0, tilt = 0}
 end
 
+-- Project the ankle-to-ball segment onto the pitched last and express the heel in bind coordinates.
 function Foot.new(pose, side, sign, sole)
     sole = sole or normal
     local tip = sole.tip
     local _, ankle, z = pose:pivot("foot_" .. side)
-    local _, ball, front = pose:pivot("ball_" .. side)
+    local _, ball, toe = pose:pivot("ball_" .. side)
+    local s, c = sin(sole.pitch), cos(sole.pitch)
+    local front = (z - toe) * c - (ankle - ball) * s
+    local height = ankle + sole.rise
     return setmetatable({
-        sole = sole, sign = sign, height = ankle, rest = z, ball = ball, front = z - front, planted = true, phase = 0,
-        length = sqrt(ankle^2 + (z - front + tip)^2), slant = atan(ankle, z - front + tip),
+        sole = sole, sign = sign, height = height, rest = z, ball = ball + sole.thickness, front = front,
+        heelY = ankle - height*c - sole.heel*s, heelZ = sole.heel*c - height*s,
+        planted = true, phase = 0, length = sqrt(height^2 + (front + tip)^2), slant = atan(height, front + tip),
         at = place(), from = place(), to = place(), release = 0, angle = 0, pitch = 0, swing = 0,
-        ankle = {x = 0, y = 0, z = 0, pitch = 0, yaw = 0, bend = 0, knee = 0, free = 0, droop = 0, low = 0},
+        ankle = {x = 0, y = 0, z = 0, pitch = 0, yaw = 0, bend = 0, knee = 0, free = 0, droop = 0, low = 0,
+                 arch = sole.pitch},
     }, Foot)
+end
+
+-- Share the skinned heel and forefoot contacts between shadows and floor clearance.
+function Foot:contacts(pose, leg)
+    local x, _, z = pose:pivot(leg.foot)
+    local hx, hy, hz = pose:point(leg.foot, x, self.heelY, z + self.heelZ)
+    local bx, _, bz = pose:pivot(leg.ball)
+    return hx, hy, hz, pose:point(leg.ball, bx, -self.sole.thickness, bz)
 end
 
 -- Keep a spot fixed in the world while the root moves and turns above it.
@@ -148,7 +162,7 @@ function Foot:roll(now, scale)
     local front = angle < 0 and -self.front or self.sole.heel
     local tip, spring = self.sole.tip, self.sole.spring
     local radius = self.height - (angle < 0 and self.ball or 0)
-    ankle.bend = min(crease, max(0, -angle)) * (1 - smooth(s / 0.30))
+    ankle.bend = min(crease - ankle.arch, max(0, -angle)) * (1 - smooth(s / 0.30))
     local over = max(0, -angle) - ankle.bend
     local so, co = sin(over), cos(over)
     local toeLift = contact(tip, spring, so, co)

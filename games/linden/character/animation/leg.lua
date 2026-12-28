@@ -33,7 +33,7 @@ end
 local thigh, shank, sole, turn = Rotation.new(), Rotation.new(), Rotation.new(), Rotation.new()
 
 -- Keep the knee over its own foot during a pivot. A high returning heel opens the thigh a little so the
--- knees can pass one another. The airborne foot hangs from the shank.
+-- knees can pass one another. Count the arch towards the limit on how far a free foot can point down.
 function Leg:solve(ankle, pelvis, inverse, offset)
     local pose = self.pose
     local hx, hy, hz = Rotation.apply(pelvis, self.hx, self.hy, self.hz)
@@ -53,12 +53,13 @@ function Leg:solve(ankle, pelvis, inverse, offset)
     Rotation.euler(turn, 0, kneeYaw, roll)
     Rotation.multiply(thigh, turn, Rotation.around(thigh, 1, 0, 0, lift))
     Rotation.multiply(shank, turn, Rotation.around(shank, 1, 0, 0, lift + bend))
-    local pitch = ankle.pitch + (max(ankle.low, lift + bend + ankle.droop) - ankle.pitch) * ankle.free
-    Rotation.multiply(sole, Rotation.inverse(shank, shank), Rotation.euler(sole, pitch, ankle.yaw, 0))
+    local hang = max(ankle.droop, ankle.arch - 0.80)
+    local pitch = ankle.pitch + (max(ankle.low, lift + bend + hang) - ankle.pitch) * ankle.free
+    Rotation.multiply(sole, Rotation.inverse(shank, shank), Rotation.euler(sole, pitch - ankle.arch, ankle.yaw, 0))
     rotate(pose, self.thigh, Rotation.multiply(thigh, inverse, thigh))
     pose:rotate(self.calf, bend, 0, 0)
     rotate(pose, self.foot, sole)
-    pose:rotate(self.ball, ankle.bend, 0, 0)
+    pose:rotate(self.ball, ankle.arch + ankle.bend, 0, 0)
 end
 
 return Leg

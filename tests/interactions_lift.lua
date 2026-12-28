@@ -15,12 +15,12 @@ join(3, 0.35, 29)
 join(4, 1.10, nil)
 
 -- Hold both heel and toe in place through the entire squat, including on an incline.
-local function sole(f, bone, back)
-    local x, y, z = f:at(bone, 0, back)
+local function sole(f, bone, height, back)
+    local x, y, z = f:at(bone, height, back)
     local floor = f.terrain and f.terrain:height(x, z) or 0
     assert(math.abs(y - floor) < 0.004, "Sole missed the ground")
     return function()
-        local a, b, c = f:at(bone, 0, back)
+        local a, b, c = f:at(bone, height, back)
         assert((a-x)^2 + (b-y)^2 + (c-z)^2 < 0.003^2, "Sole slipped during transfer")
     end
 end
@@ -34,9 +34,10 @@ local function transfer(id, f)
     f.time = -1 / 60
     f:frame(f.time)
     local checks = {}
-    for _, side in ipairs({"l", "r"}) do
-        checks[#checks + 1] = sole(f, "foot_" .. side, 0.052)
-        checks[#checks + 1] = sole(f, "ball_" .. side, 0)
+    for i, side in ipairs({"l", "r"}) do
+        local foot = motion.gait.feet[i]
+        checks[#checks + 1] = sole(f, "foot_" .. side, foot.heelY, foot.heelZ)
+        checks[#checks + 1] = sole(f, "ball_" .. side, -foot.sole.thickness, 0)
     end
     local start = motion.eyeY
     local x, y, z = f:at("hand_r")

@@ -16,12 +16,12 @@ local views = {
     arms = {y = 1.14, height = 1.24, width = 0.94, yaw = 0.35},
     mascot = {down = 0.03, height = 1.20, width = 0.92, yaw = 0.35},
     belt = {y = 1.01, height = 0.92, width = 0.90},
-    legs = {y = 0.54, height = 1.42, width = 0.72},
-    hosiery = {y = 0.51, height = 1.47, width = 0.66},
+    legs = {y = 0.54, height = 1.42, width = 0.72, lift = 0.5},
+    hosiery = {y = 0.51, height = 1.47, width = 0.66, lift = 0.5},
     suit = {y = 1.02, height = 1.53, width = 0.86},
     waist = {down = 0.77, height = 0.71, width = 0.69},
-    feet = {y = 0.205, height = 0.59, width = 0.61, yaw = 0.66},
-    socks = {y = 0.14, height = 0.53, width = 0.59, yaw = 0.60},
+    feet = {y = 0.205, height = 0.59, width = 0.61, yaw = 0.66, lift = 0},
+    socks = {y = 0.14, height = 0.53, width = 0.59, yaw = 0.60, lift = 0},
     hands = {bone = "hand_l", offset = -0.07, height = 0.36, width = 0.25, yaw = -1.22},
     wristL = {bone = "hand_l", offset = 0.02, height = 0.29, width = 0.22, yaw = -1.23},
     wristR = {bone = "hand_r", offset = 0.02, height = 0.29, width = 0.22, yaw = 1.23},
@@ -30,7 +30,7 @@ local views = {
 }
 views.jacket, views.foundation, views.vest = views.torso, views.torso, views.torso
 views.shirt, views.cuff = views.torso, views.hosiery
-views.full = {y = 0.9, height = 2.15, width = 0.95}
+views.full = {y = 0.9, height = 2.15, width = 0.95, lift = 0.5}
 
 function Framing.select(preview, name, look)
     preview.view = name
@@ -73,6 +73,10 @@ function Framing.place(preview, renderer, look, layout, time)
     if view.bone then
         x, y, z = anchor(avatar, view, scale)
         target = 1 - zoom + y * zoom
+    else
+        local gain = avatar.motion.eyeY - eye
+        local wide = view == views.hair and 1 or 0.5
+        target = target + gain * (wide * (1 - zoom) + (view.lift or 1) * zoom)
     end
     local distance = height / (2 * math.tan(math.rad(13))) - z * zoom
     local cx = w / 2 + x * zoom * h / height
@@ -93,8 +97,9 @@ function Framing.tile(preview, renderer, rect)
     local avatar, player = preview.avatar, preview.player
     local view, look = details[preview.view] or views[preview.view], avatar.look
     local scale = Stature.scale(look.body, look.height)
-    local eye = Stature.eyeHeight(look.body, false, look.height)
-    local x, y = 0, view.down and eye - view.down * scale or view.y and view.y * scale
+    local motion = avatar.motion
+    local x, y = 0, view.down and motion.eyeY - view.down * scale
+    if view.y then y = (view.y + (view.lift or 1) * motion.gait.gain) * scale end
     if view.bone then x, y = anchor(avatar, view, scale) end
     local ratio = math.max(view.height / rect.h, view.width / rect.w) * scale
     local _, height = window.size()

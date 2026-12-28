@@ -1,12 +1,20 @@
 local rightAngle = math.pi / 2
 
+-- Settle the back of a relaxed shoe on the cover. The fit follows the rear edge of each unscaled rig.
+local function support(motion)
+    local sole = motion.gait.feet[1].sole
+    if sole.thickness == 0 then return 0 end
+    local inset = motion.body == 1 and 0.008 or 0.002
+    return 0.2 * (sole.heel + sole.thickness) - 0.030 * sole.pitch - inset
+end
+
 -- Lift bent knees before turning the feet onto the cover. Relax each ankle outwards.
 local function legs(rest, motion)
     local pose, sit, lift = motion.pose, rest.sit, rest.lift
     local tuck = math.sin(math.pi * lift)
     local clear = (0.12 + rest.bed.board) * lift * (1 - rest:blend(0.75, 0.97))
     local runner = rest.bed.runner * math.max(0, math.min(1, (1.76 - motion.height) / 0.10))
-    local heel = (motion.body == 1 and 0.035 or 0.005) + runner
+    local heel = (motion.body == 1 and 0.035 or 0.005) + runner + support(motion) * lift
     local thigh = rightAngle * (sit - rest.recline) + 0.41 * tuck + clear + heel * sit
     local knee = -rightAngle * (sit - lift) - 0.36 * tuck - 0.025 * lift
     for sign = -1, 1, 2 do
@@ -41,7 +49,7 @@ return function(rest, motion)
     local bend, lumbar = surface.back / motion.scale, surface.lumbar / motion.scale
     pose:rotate("pelvis", rightAngle * recline, 0, 0)
     legs(rest, motion)
-    pose:turn("spine_01", -0.32 * rest.brace - lumbar * recline, 0, 0)
+    pose:turn("spine_01", motion.torso.tilt - 0.32 * rest.brace - lumbar * recline, 0, 0)
     pose:turn("spine_03", (lumbar - bend) * recline, -0.12 * face.yaw * settle, 0)
     pose:turn("neck_01", -surface.neck * recline - 0.23 * (recline - settle), -0.20 * face.yaw * settle, 0)
     pose:turn("head", (-0.08 - face.pitch) * settle, (0.22 - 0.52 * face.yaw) * settle, 0)

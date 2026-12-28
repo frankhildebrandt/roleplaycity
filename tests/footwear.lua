@@ -1,4 +1,6 @@
 if arg and arg[3] == "steps" then return require("tests.footwear_steps") end
+if Rig then require("tests.heel_posture") end
+if arg and arg[3] == "heels" then return end
 
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")

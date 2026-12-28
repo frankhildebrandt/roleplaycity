@@ -1,3 +1,5 @@
+if arg[3] == "heels" then return require("tests.heel_graphics") end
+
 local Look = require("games.linden.character.look")
 local Fabrics = require("games.linden.character.fabrics")
 local Footwear = require("games.linden.character.footwear")
@@ -11,6 +13,7 @@ window.open(1560, 960, "Schuhprobe", true)
 assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
+require("tests.heel_fitting")(renderer)
 local font = require("engine.client.fonts").new().bold
 local palette = {
     12, 14, 8, 3, 2, 6, 5, 9, 3, 6, 7, 5, 15, 3, 6, 3, 16, 9, 2, 6, 8, 14, 5, 11, 1, 2, 9, 8, 13, 3,

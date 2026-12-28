@@ -11,9 +11,14 @@ local function smooth(t)
     return t * t * (3 - 2 * t)
 end
 
+-- Use the local pose, including shoes and the chair transition, once a new arrival has been animated.
 local function eyes(actor, world)
-    local body, height = Look.size(actor.state.look)
-    local y = world:height(actor.x, actor.z) + Stature.eyeHeight(body, actor.state.sitting, height)
+    local y = actor.eyeY
+    if not y then
+        local body, height = Look.size(actor.state.look)
+        y = Stature.eyeHeight(body, actor.state.sitting, height)
+    end
+    y = world:height(actor.x, actor.z) + y
     return {x = actor.x, y = y, z = actor.z}
 end
 

@@ -6,11 +6,12 @@ import numpy as np
 
 from gltf import normals
 
-from .rig import calf_shapes, tucked, weights
+from .rig import calf_shapes, tucked
 
 
-def pair(fit, shoe, cut):
+def pair(posture, cut):
     """Keep hardware in the same primitive as the upper and give each face a single role."""
+    fit, shoe = posture.fit, posture.shoe
     positions, indices, roles = [], [], []
     start = 0
     for role, points, faces in shoe.patches:
@@ -23,6 +24,7 @@ def pair(fit, shoe, cut):
     if local[:, 1].min() < -0.001:
         raise ValueError(f"Shoe {cut} crosses the floor")
     points = np.vstack((fit.world(local, -1), fit.world(local, 1)))
+    points, influence = posture.bind(points)
     faces = np.vstack((faces, faces[:, ::-1] + start))
     triangles = np.stack((faces, faces), axis=2)
     x, y, z = local.T
@@ -35,6 +37,6 @@ def pair(fit, shoe, cut):
     if np.any(abs(tuck) > 1e-7):
         targets["tucked"] = tuck
     library = fit.model.library
-    library.part(f"shoe{cut}", mesh, points, weights(fit, points, shoe.heel), "fabrics.png",
+    library.part(f"shoe{cut}", mesh, points, influence, "fabrics.png",
                  targets=targets, visible=False)
     library.document["materials"][-1]["alphaMode"] = "OPAQUE"

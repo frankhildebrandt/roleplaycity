@@ -78,7 +78,10 @@ end
 
 -- Heel, ball and toe tip of one sole.
 function Figure:sole(side)
-    return {{self:at("foot_" .. side, 0, 0.052)}, {self:at("ball_" .. side, 0)}, {self:at("ball_" .. side, 0, -0.070)}}
+    local foot = self.motion.gait.feet[side == "l" and 1 or 2]
+    local sole = foot.sole
+    return {{self:at("foot_" .. side, foot.heelY, foot.heelZ)}, {self:at("ball_" .. side, -sole.thickness)},
+            {self:at("ball_" .. side, sole.spring - sole.thickness, -sole.tip)}}
 end
 
 -- Lowest clearance of one sole and the way its resting point moved since the last call.

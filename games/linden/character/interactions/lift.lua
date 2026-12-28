@@ -19,7 +19,7 @@ end
 local function crouch(motion, depth)
     if depth == 0 then return end
     local drop = (motion.body == 1 and 0.45 or 0.425) + 0.42 * (motion.scale - 1)
-    motion:crouch(drop * depth, 0.18 * depth)
+    motion:crouch((drop + motion.gait.gain / motion.gait.scale) * depth, 0.18 * depth)
 end
 
 -- Lower a load more slowly. Pause on contact before the hands change grip and the legs straighten.

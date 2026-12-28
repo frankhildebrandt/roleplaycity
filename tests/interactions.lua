@@ -3,6 +3,7 @@ local State = require("games.linden.state")
 local Interactions = require("games.linden.character.interactions")
 local Look = require("games.linden.character.look")
 local Figure = require("tests.animation_figure")
+local sole = require("games.linden.character.animation.soles")
 local door = require("tests.interactions_door")
 local transfer = require("tests.interactions_lift")
 
@@ -38,12 +39,13 @@ local function alignment(self, eye, target, bone, x, y, z)
 end
 
 -- Run the same layers as Avatar:animate with independently timed snapshots.
-local function actor(body, height, id, wrist)
+local function actor(body, height, id, wrist, cut)
     local look = Look.neutral()
     look.body, look.height = body, height
+    if cut then look.shoeCut, look.shoes = cut, 4 end
     if wrist then look[wrist] = 2 end
     local state = {mode = 2, look = Look.encode(look), activity = id}
-    local figure = Figure.new(body, state, nil, height)
+    local figure = Figure.new(body, state, nil, height, sole(body, cut))
     local animator = Interactions.new(figure.pose, look)
     figure.alignment = alignment
     function figure:frame(t, sample, layer)
@@ -116,12 +118,18 @@ local function stop()
     end
 end
 
+local function onHeels(body, height, id)
+    return actor(body, height, id, nil, 46)
+end
+
 snapshots()
 stop()
 for body = 1, 2 do
     for _, height in ipairs({1, 5, Look.limits.height}) do
-        for sign = -1, 1, 2 do door(actor, body, height, sign) end
-        for id = 3, 4 do transfer(actor, body, height, id) end
+        for _, dressed in ipairs({actor, onHeels}) do
+            for sign = -1, 1, 2 do door(dressed, body, height, sign) end
+            for id = 3, 4 do transfer(dressed, body, height, id) end
+        end
     end
     watch(body)
     watch(body, "wristL")

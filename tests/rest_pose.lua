@@ -3,6 +3,7 @@ local Rest = require("games.linden.rest")
 local Beds = require("games.linden.rest.beds")
 local Pose = require("games.linden.rest.pose")
 local Motion = require("games.linden.character.motion")
+local sole = require("games.linden.character.animation.soles")
 local world = require("engine.world").new(Game.layout)
 
 -- Measure the skinned skeleton relative to the cover, in the furniture's own axes.
@@ -23,11 +24,11 @@ local function animate(player, motion, rest, time)
 end
 
 -- Joining late must give a settled pose, even for the tallest and shortest characters.
-local function settled(rig, body, height, bed, side)
+local function settled(rig, body, height, bed, side, cut)
     local player = Game.spawn(body, "Anne")
     player.x, player.z = bed:point(0.12 * side, bed.halfLength + 0.45)
     assert(Rest.use(world, player, {player}))
-    local motion = Motion.new(rig:pose(), body, height)
+    local motion = Motion.new(rig:pose(), body, height, nil, sole(body, cut))
     animate(player, motion, Pose.new(), 0)
     local hx, hy, hz = point(bed, motion, "head")
     local _, py, pz = point(bed, motion, "pelvis")
@@ -35,8 +36,9 @@ local function settled(rig, body, height, bed, side)
     assert(math.abs(hx - side * bed.pillow) < 0.03 and math.abs(hz + bed.head) < 0.09)
     assert(hz < pz and py > 0.09 and py < 0.15 and hy > py + 0.04, "Bad mattress contact")
     if bed.item.shape.id == "krankenhaus_liege" then assert(hy > 0.29, "Missed raised headrest") end
-    for _, suffix in ipairs({"l", "r"}) do
-        local _, heel, foot = point(bed, motion, "foot_" .. suffix, 0.04, 0.064)
+    for i, suffix in ipairs({"l", "r"}) do
+        local shoe = motion.gait.feet[i]
+        local _, heel, foot = point(bed, motion, "foot_" .. suffix, cut and shoe.heelY or 0.04, cut and shoe.heelZ or 0.064)
         local _, hand = point(bed, motion, "middle_03_" .. suffix)
         assert(math.abs(heel - bed.runner) < 0.04 and foot > pz + 0.70 and foot < bed.halfLength)
         assert(hand > -0.01 and hand < 0.10)
@@ -46,12 +48,13 @@ local function settled(rig, body, height, bed, side)
     local ex, ez = bed:point((x + a) / 2, (z + c) / 2)
     assert(y > hy + 0.05 and math.abs((y + b) / 2 + bed.y - motion.ground - motion.eyeY) < 0.001)
     assert(math.abs(motion.eyeX - ex) < 0.001 and math.abs(motion.eyeZ - ez) < 0.001)
+    return motion.eyeY
 end
 
 -- Follow the head through a full round trip and an interrupted entry at 60 Hz.
-local function transition(rig, body, bed, u, v)
+local function transition(rig, body, bed, u, v, cut)
     local player = Game.spawn(body, "Anne")
-    local motion, rest = Motion.new(rig:pose(), body, 5), Pose.new()
+    local motion, rest = Motion.new(rig:pose(), body, 5, nil, sole(body, cut)), Pose.new()
     player.x, player.z = bed:point(u, v)
     player.yaw = math.atan2(player.x - bed.x, player.z - bed.z)
     animate(player, motion, rest, 0)
@@ -111,12 +114,18 @@ for body, name in ipairs({"male", "female"}) do
     local rig = Rig.new("assets/characters/" .. name .. ".glb")
     for _, bed in ipairs(Beds.list(world)) do
         for height = 1, 9 do
-            settled(rig, body, height, bed, 1)
+            local eye = settled(rig, body, height, bed, 1)
+            if bed.board > 0 then
+                for _, cut in ipairs({29, 46}) do
+                    assert(math.abs(settled(rig, body, height, bed, 1, cut) - eye) < 0.0001)
+                end
+            end
             if bed.pillow > 0 then settled(rig, body, height, bed, -1) end
         end
     end
     transition(rig, body, Rest.get(world, 1), 0.75, 0)
     transition(rig, body, Rest.get(world, 2), 0, 1.56)
+    transition(rig, body, Rest.get(world, 2), 0, 1.56, 46)
     transition(rig, body, Rest.get(world, 4), -1.25, 0.25)
     sprint(rig, body)
 end

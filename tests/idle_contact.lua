@@ -1,15 +1,17 @@
 local Figure = require("tests.animation_figure")
 local Look = require("games.linden.character.look")
+local last = require("games.linden.character.animation.soles")
 local Styles = require("games.linden.character.animation.idle.styles")
 local moment = require("tests.idle_moment")
 local flat = {height = function() return 0 end}
 
 -- Both soles stay on their spot during a minute of weight shifts and gestures.
-local function feet(body, walk, height)
-    local figure = Figure.new(body, {walk = walk}, flat, height)
+local function feet(body, walk, height, cut)
+    local figure = Figure.new(body, {walk = walk}, flat, height, last(body, cut))
     figure.player.id, figure.time = walk + 10 * height, 100
     figure:run(4)
-    local start, reach = {}, 0
+    local start, reach, eye = {}, 0, figure.motion.eyeY
+    local gain = figure.motion.gait.gain * figure.motion.scale
     for index = 1, 2 do start[index] = figure.motion.gait.feet[index].planted end
     for _ = 1, 60 * 30 do
         figure:run(1 / 30, 30)
@@ -19,7 +21,8 @@ local function feet(body, walk, height)
             assert(math.abs(low) < 0.006, "A sole floats or sinks in")
             assert(slip < 0.0015, "A waiting foot slips")
         end
-        reach = math.max(reach, math.abs(figure.motion.offset))
+        assert(figure.motion.eyeY == eye)
+        reach = math.max(reach, math.abs(figure.motion.offset - gain))
     end
     assert(reach < 0.03, "The hips bob")
 end
@@ -61,6 +64,8 @@ end
 for body = 1, 2 do
     for walk = 1, #Styles do
         for _, height in ipairs({1, 5, Look.limits.height}) do feet(body, walk, height) end
+        feet(body, walk, 5, 29)
+        feet(body, walk, 5, 46)
     end
     for _, width in ipairs({0.14, 0.18, 0.24, 0.30}) do hands(body, width) end
     assert(not acting(body, 2, "neck", "r").motion.idle.act.arm, "The hand reaches through bulky clothes")

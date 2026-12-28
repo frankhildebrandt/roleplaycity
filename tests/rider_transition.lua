@@ -1,4 +1,5 @@
 local Figure = require("tests.animation_figure")
+local sole = require("games.linden.character.animation.soles")
 local cycles = require("games.linden.vehicles.cycles")
 local ride = require("games.linden.vehicles.rider")
 local joints = {"pelvis", "head", "middle_01_l", "middle_01_r", "foot_l", "foot_r"}
@@ -47,15 +48,19 @@ local function devices(f, spec, last)
     end
 end
 
+local function trip(body, cut, spec)
+    local f = Figure.new(body, {}, nil, body == 1 and 9 or 1, sole(body, cut))
+    local last = board(f, spec)
+    devices(f, spec, last)
+    local p = f.player
+    p.x, p.z, p.yaw, p.state.sitting, p.state.car = -0.9, 0.15, -0.3, nil, nil
+    for i = 1, 30 do step(f, spec, last) end
+    assert(f.motion.seated == 0)
+end
+
 for _, spec in ipairs({cycles.bike, cycles.scooter, cycles.moped, cycles.motorbike}) do
     for body = 1, 2 do
-        local f = Figure.new(body, {}, nil, body == 1 and 9 or 1)
-        local last = board(f, spec)
-        devices(f, spec, last)
-        local p = f.player
-        p.x, p.z, p.yaw, p.state.sitting, p.state.car = -0.9, 0.15, -0.3, nil, nil
-        for i = 1, 30 do step(f, spec, last) end
-        assert(f.motion.seated == 0)
+        for _, cut in ipairs({1, 29, 46}) do trip(body, cut, spec) end
     end
 end
 print("PASS Fahrerhaltung | Aufsteigen, Telefon, Tablet und Absteigen")
