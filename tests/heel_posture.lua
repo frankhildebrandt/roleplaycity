@@ -25,8 +25,7 @@ local function standing(body, height)
     local base = Figure.new(body, {}, nil, height)
     base:apply(1)
     local scale = base.motion.scale
-    assert(not last(body, 1))
-    for cut = 2, 47 do
+    for cut = 1, 47 do
         local sole = assert(last(body, cut))
         local f = Figure.new(body, {}, nil, height, sole)
         f:apply(1)
@@ -50,6 +49,7 @@ local function standing(body, height)
         end
     end
     local low, pump, pin, platform = last(body, 25), last(body, 28), last(body, 29), last(body, 46)
+    assert(last(body, 1).gain > low.gain and last(body, 1).gain < pump.gain)
     assert(low.gain < 0.013 and pump.gain > low.gain + 0.03 and pin.gain > pump.gain + 0.01)
     assert(pin.gain > 0.055 and platform.gain > 0.07 and platform.gain > pin.gain)
     assert(last(body, 38).gain > 0.04 and last(body, 38).pitch < 0.05)
@@ -141,4 +141,4 @@ for body = 1, 2 do
         end
     end
 end
-print("PASS heels | 828 standing fits, head and knee height, stride, slopes, seats, gestures and camera")
+print("PASS heels | 846 standing fits, head and knee height, stride, slopes, seats, gestures and camera")

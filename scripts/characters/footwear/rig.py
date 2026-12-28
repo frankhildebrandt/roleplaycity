@@ -7,6 +7,17 @@ from complexion import fade
 from .shoe import calf_axis
 
 
+def influences(bones, x, ball, calf):
+    """Split each side between the shin, rigid arch and flexible forefoot."""
+    values = np.zeros((len(x), len(bones)))
+    for sign, side in ((-1, "l"), (1, "r")):
+        ids = x * sign > 0
+        values[ids, bones.index("ball_" + side)] = ball[ids]
+        values[ids, bones.index("foot_" + side)] = 1 - ball[ids] - calf[ids]
+        values[ids, bones.index("calf_" + side)] = calf[ids]
+    return values
+
+
 def weights(fit, points, heel=0, skin=None):
     """Keep the sole rigid through the arch and roll the toe around the ball joint."""
     _, y, z = fit.local(points).T
@@ -15,13 +26,7 @@ def weights(fit, points, heel=0, skin=None):
     ankle = fade(68 + 0.30 * heel, 148 + 0.24 * heel, y)
     instep = fade(104 + 0.22 * heel, 170 + 0.27 * heel, z) * fade(170, 125 - 0.30 * heel, y)
     calf = ankle * (1 - instep) * (1 - ball)
-    bones = list(fit.model.joints)
-    values = np.zeros((len(points), len(bones)))
-    for sign, side in ((-1, "l"), (1, "r")):
-        ids = points[:, 0] * sign > 0
-        values[ids, bones.index("ball_" + side)] = ball[ids]
-        values[ids, bones.index("foot_" + side)] = 1 - ball[ids] - calf[ids]
-        values[ids, bones.index("calf_" + side)] = calf[ids]
+    values = influences(list(fit.model.joints), points[:, 0], ball, calf)
     if skin is not None:
         blend = fade(132, 170, y)[:, None]
         values = values * (1 - blend) + skin * blend

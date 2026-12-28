@@ -3,6 +3,7 @@ local Framing = require("games.linden.editor.framing")
 local Look = require("games.linden.character.look")
 local Preview = require("games.linden.editor.preview")
 local Stature = require("games.linden.character.stature")
+local sole = require("games.linden.character.animation.soles")
 local abs = math.abs
 
 -- Read the two actual contact shadows from the posed avatar, not just its gait targets.
@@ -36,6 +37,12 @@ local function fit(renderer, body, height)
         return target, avatar.motion.eyeY - eye
     end
     local face, shoe, wide = frame("face"), frame("feet"), frame("full")
+    for color = 1, 3 do
+        look.shoes = color
+        local close, gain = frame("face")
+        assert(avatar.parts.sole == sole(body, 1) and gain > 0.02 and abs(close - face - gain) < 1e-6)
+    end
+    look.shoes = 4
     for _, cut in ipairs({29, 46}) do
         look.shoeCut = cut
         local close, gain = frame("face")
@@ -50,7 +57,7 @@ local function fit(renderer, body, height)
     assert(not avatar.parts.sole and avatar.motion.eyeY == eye)
     look.costume, player.state.duty = 1, 8
     frame("full")
-    assert(not avatar.parts.sole and avatar.motion.eyeY == eye)
+    assert(avatar.parts.sole == sole(body, 1) and avatar.motion.eyeY > eye)
     player.state.duty = nil
     frame("full")
     assert(avatar.parts.sole and avatar.motion.eyeY > eye)

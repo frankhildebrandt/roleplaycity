@@ -1,4 +1,5 @@
 local Avatar = require("games.linden.avatar")
+local Clothing = require("games.linden.character.clothing")
 local Footwear = require("games.linden.character.footwear")
 local Look = require("games.linden.character.look")
 local Panel = require("games.linden.ui.panel")
@@ -10,17 +11,19 @@ assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
-local cuts = {1, 25, 16, 28, 29, 46}
 local colors = {3, 9, 6, 8, 47, 3}
 
 -- Keep the same clothes, yaw, idle phase and camera across a whole row.
-local function dress(p, body, cut, color)
+local function dress(p, body, cut, color, classic)
     local look = Look.neutral()
     look.body, look.hair, look.skin = body, body == 1 and 1 or 5, 3
     look.top, look.topColor = body == 1 and 39 or 25, 2
     look.bottom, look.bottomColor = 40, 30
     look.socks, look.shoes, look.shoeCut = 4, 4, cut
     look.shoeColor, look.shoeAccent = color, 38
+    if classic then
+        look.bottom, look.shoes, look.socks = 1, classic, classic == 4 and 4 or 1
+    end
     p.id, p.state.look, p.yaw = 1, Look.encode(look), -1.12
 end
 
@@ -32,7 +35,7 @@ local function eyes(avatar)
     return motion.offset + (a + b) * motion.scale / 2
 end
 
-local function standing(body)
+local function standing(body, title, cuts, classic)
     local w, h = window.size()
     local baseline
     window.begin()
@@ -40,7 +43,7 @@ local function standing(body)
     overlay.glow(w/2, h/2, w, h, 0x86a8a0)
     for i, cut in ipairs(cuts) do
         local p = {x = 0, z = 0, speed = 0, state = {wave = 0}}
-        dress(p, body, cut, colors[i])
+        dress(p, body, cut, colors[i], classic and classic[i])
         local avatar = Avatar.new()
         local x, y, width = (i - 0.5) * w/#cuts, h * 0.46, w/#cuts
         avatar:studioShadow(renderer, p, 0, 0.95, 2.5)
@@ -50,12 +53,13 @@ local function standing(body)
         avatar:draw(renderer, p, 0)
         renderer:finish()
         local name = cut == 1 and "Barfuß" or Footwear.names[cut]
+        if classic and i > 1 then name = Clothing.labels.shoes[classic[i]] end
         Panel.label(font, name, x, h - 68, 23, 0xfff9ee, width - 18, "center")
         local height = ("Augenhöhe  %.1f cm"):format(eye * 100):gsub("%.", ",")
         Panel.label(font, height, x, h - 36, 18, 0xbce7db, width - 18, "center")
         print(("rig %d  %-20s  eyes %.1f mm  gain %+.1f mm"):format(body, name, 1000*eye, 1000*(eye-baseline)))
     end
-    assert(window.screenshot("build/absatzhoehe-" .. body .. ".png"))
+    assert(window.screenshot("build/" .. title .. "-" .. body .. ".png"))
     window.finish()
 end
 
@@ -78,7 +82,8 @@ local function details(body)
 end
 
 for body = 1, 2 do
-    standing(body)
+    standing(body, "absatzhoehe", {1, 25, 16, 28, 29, 46})
+    standing(body, "klassisch", {1, 1, 1, 1}, {4, 1, 2, 3})
     details(body)
 end
 assert(not window.visible())

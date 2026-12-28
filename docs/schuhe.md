@@ -42,12 +42,13 @@ Bei den Schnürplateaus läuft die Schnürung über den offenen Spann bis zum Kn
 ## Passform und Schichten
 
 Mit höheren Schuhen stehen deine Figur und ihre Augen höher. Bei mittlerer Körpergröße
-gewinnt sie gegenüber barfuß in Ballerinas rund 1 cm, in Stilettos 6 bis 7 cm und in
-Schnürplateaus rund 8 cm. Der genaue Wert hängt vom Grundkörper und der Größe ab.
+gewinnt sie gegenüber barfuß in Ballerinas rund 1 cm, im klassischen Schuh rund 3 cm,
+in Stilettos 6 bis 7 cm und in Schnürplateaus rund 8 cm. Der genaue Wert hängt vom
+Grundkörper und der Größe ab.
 Beim Hinsetzen sinkt die Hüfte auf dieselbe Sitzfläche wie barfuß. Die Kamera
 und die Blicke anderer Figuren folgen der veränderten Augenhöhe.
 
-Der [Generator](../scripts/characters/footwear/posture.py) misst die Sohle am Ballen
+Der [Generator](../scripts/characters/footwear/arch.py) misst die Sohle am Ballen
 und den Höhenunterschied zur Ferse. Daraus berechnet er für jedes Paar und jeden
 Grundkörper die Fußneigung und den Anstieg des Knöchels. Die Knochen behalten ihre
 Länge. Die [Beinanimation](../games/linden/character/animation/foot.lua) dreht den Fuß
@@ -55,7 +56,9 @@ am Knöchel und gleicht die Neigung im Ballengelenk aus. Absatz und Vorderfuß s
 gemeinsam auf dem Boden. Die Knie federn leicht ein, das Becken kippt nach vorn
 und die Schritte werden mit steileren Absätzen kürzer. Das Tempo bleibt gleich.
 Beim Abrollen bestimmen Absatz, Ballen und Schuhspitze den Bodenkontakt und die
-Position der Kontaktschatten. Die Darstellung verwendet die vorhandene Modellnummer.
+Position der Kontaktschatten. Der Generator bestimmt zusätzlich die Auflagepunkte
+der abgerundeten Schuhspitze bei mehreren Neigungen. Die Darstellung verwendet
+die vorhandene Modellnummer.
 
 [Footwear.fit](../games/linden/character/footwear.lua) ergänzt das Paar und gibt den
 sichtbaren Haut- oder Sockenabschnitt an die Garderobe zurück. Die Modelle 2 bis 11
@@ -88,7 +91,9 @@ die Modelle 32 bis 47. Für beide Grundkörper liegen die Dateien getrennt in
 `assets/characters` als `footwear-<Körper>.glb` und `footwear-extra-<Körper>.glb`.
 Das Spiel lädt die jeweils benötigte Bibliothek beim ersten Anziehen. Nach Änderungen
 an den Schuhen erzeugt `--profiles` die [Kontaktmaße](../games/linden/character/animation/lasts.lua)
-für beide Grundkörper in Millimetern und Milliradiant.
+für beide Grundkörper in Millimetern und Milliradiant. Der [klassische Schuh](../scripts/characters/layers_shoes.py)
+liegt mit eingenähten Socken im Grundmodell und ohne Socken in der Schichtbibliothek.
+Die beiden Varianten entstehen zusammen mit den [Grundkörpern](../assets/characters/README.md).
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py
@@ -113,7 +118,7 @@ done
 
 Der [Haltungstest](../tests/heel_posture.lua) prüft alle neun Größen im Stand sowie
 Schritte, Steigungen, Sitzen, Gesten und Blickhöhe. Mit `check3d footwear heels`
-entstehen in `build` die Bildreihen `absatzhoehe`, `fussbett` und `absatzhaltung`
+entstehen in `build` die Bildreihen `absatzhoehe`, `klassisch`, `fussbett` und `absatzhaltung`
 jeweils für beide Grundkörper. Die Vergleichsbilder verwenden dieselbe Kamera,
 Kleidung und Standphase. Die eingeblendete Augenhöhe stammt aus den beiden
 animierten Augengelenken.
@@ -121,9 +126,10 @@ animierten Augengelenken.
 Der [Schritttest](../tests/footwear_steps.py) liest die Gelenkbewegungen aus
 dem Spiel und wendet sie auf die ausgelieferten Schuhe an. Er vergleicht Absatz,
 Spitze und Wölbung mit den [Sohlenprofilen](../games/linden/character/animation/soles.lua)
-und prüft beide Füße aller 46 Paare auf ebenem Grund. Für beide Grundkörper in
+und prüft beide Füße aller 46 Paare sowie die beiden Varianten des klassischen
+Schuhs auf ebenem Grund. Für beide Grundkörper in
 drei Größen, mit sechs Gehstilen, vier Geschwindigkeiten und 96 Bildern je Kombination
-ergeben sich 1 271 808 Fußstellungen. Beim Abrollen darf kein Sohlenpunkt mehr als 1,5 mm einsinken.
+ergeben sich 1 327 104 Fußstellungen. Beim Abrollen darf kein Sohlenpunkt mehr als 1,5 mm einsinken.
 In der Standphase darf der tiefste Punkt höchstens 5,5 mm über dem Boden liegen.
 
 Der [Geometrietest](../tests/footwear_fit.py) prüft pro Grundkörper 63 Körperformen,

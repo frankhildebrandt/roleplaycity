@@ -11,6 +11,7 @@ from complexion import fade, masks
 from features import SKINS, features
 from gltf import Wardrobe
 from groom import attach, clear_frames, comb, fringe_sheen, locks, parting, side_part
+from layers_shoes import Classic
 from source import DATA, OUTPUT, PACK, ROOT, Garment, Mesh, skeleton, target
 
 WORK = ROOT / "build/characters"
@@ -158,22 +159,19 @@ def bake(body, cuffs, clothes, details, hair, gender, height):
             # Recess the jacket seam under both lapels on the shorter frame (pinned OBJ indices).
             points[[1165, 628], 2] += 0.0035
             points[[1168, 629, 851, 306], 2] += 0.0015
-        if name == "shoes03":
-            # Narrow the top of the socks under the fitted trousers.
-            for side in ["l", "r"]:
-                ankle = joints[f"foot_{side}"][1]
-                leg = points[:, 0] * ankle[0] > 0
-                fade = np.clip((points[leg, 1:2] - 0.092) / 0.058, 0, 1)
-                points[leg] += (ankle - points[leg]) * fade * [0.46, 0, 0.46]
         fitted_shapes = {}
-        if name != "shoes03":
+        if name == "shoes03":
+            pivots = {key: point for key, (_, point) in joints.items()}
+            points, skin = Classic(pivots, garment.mesh, points).bind()
+        else:
+            skin = garment.transfer(weights)
             garment.mesh.uv_detail = garment.fabric(points, name == "male_worksuit01")
             if name == "male_casualsuit05" and gender == "male":
                 raise_waistband(garment.mesh, points)
             for key in build:
                 moved = garment.fit(adult + shapes[key]) - fitted_points
                 fitted_shapes[key] = moved * scale
-        wardrobe.part(name, garment.mesh, points, garment.transfer(weights), f"{name}.jpg",
+        wardrobe.part(name, garment.mesh, points, skin, f"{name}.jpg",
                       targets=fitted_shapes, visible=name in (OUTFITS[0], "shoes03"))
     center = adult[sorted(body.groups["joint-head"])].mean(axis=0)
     accessories = {key: Garment("clothes/" + folder) for key, folder in GLASSES.items()}

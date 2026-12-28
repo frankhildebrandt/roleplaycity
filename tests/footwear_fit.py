@@ -136,7 +136,7 @@ def check_pack(lib, cuts, base, layers, body):
         shapes_seen.add((len(faces), *np.round(points.max(axis=0), 4)))
         if cut not in OPEN:
             continue
-        _, _, _, thickness, pitch, _ = sizes[cut]
+        _, _, _, thickness, pitch, _ = sizes[cut][:6]
         pivot[2] += drop * np.sin(pitch)
         for end in ("", "Sock"):
             skin, _, _ = standing(lib, f"shoeFeet{cut}" + end, sizes[cut])
@@ -154,8 +154,22 @@ def check_pack(lib, cuts, base, layers, body):
     return shapes_seen, len(skin_names)
 
 
+def classic(base, layers, profile):
+    """The same low block heel and leather must survive switching sock layers."""
+    combined, _, _ = read(base, "shoes03")
+    separate, _, _ = read(layers, "footwear")
+    leather = combined["TEXCOORD_0"][:, 1] > 0.198
+    for key in ("POSITION", "NORMAL", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0"):
+        assert np.array_equal(combined[key][leather], separate[key]), key
+    points, ankle, ball = standing(layers, "footwear", profile)
+    floor = points[points[:, 1] < 1e-6]
+    assert floor[:, 2].max() > ankle[2] and floor[:, 2].min() < ball[2]
+    assert 0.019 < profile[3] < 0.025 and 0.030 < profile[5] < 0.036
+
+
 def check(body, directory=ASSETS):
     base, layers = Library(body), Library("layers-" + body)
+    classic(base, layers, profiles(body)[1])
     seen, seams = set(), 0
     for pack, cuts in PACKS.items():
         lib = Library(directory.resolve() / f"{pack}-{body}")
@@ -163,8 +177,8 @@ def check(body, directory=ASSETS):
         seen.update(pairs)
         seams += count
     assert len(seen) == sum(map(len, PACKS.values()))
-    print(f"PASS {body} | {len(seen)} pairs, {len(SHAPES)} shapes, cuff and hem clearance, ankle and toe flexion, "
-          f"{seams} seams and {4 * len(OPEN)} heel contacts")
+    print(f"PASS {body} | classic and {len(seen)} pairs, {len(SHAPES)} shapes, cuff and hem clearance, "
+          f"ankle and toe flexion, {seams} seams and {4 * len(OPEN)} heel contacts")
 
 
 if __name__ == "__main__":

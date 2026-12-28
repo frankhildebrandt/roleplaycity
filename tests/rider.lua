@@ -111,6 +111,7 @@ end
 for _, spec in ipairs({cycles.bike, cycles.scooter, cycles.moped, cycles.motorbike}) do
     for body = 1, 2 do
         for height = 1, 9 do
+            circuit(body, height, spec)
             circuit(body, height, spec, height%2 == 0 and 1 or 2)
             circuit(body, height, spec, 29)
             circuit(body, height, spec, 46)

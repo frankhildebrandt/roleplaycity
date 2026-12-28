@@ -35,17 +35,18 @@ local function contacts(motion, side, sign)
     return math.sqrt(dx*dx + dy*dy + dz*dz)
 end
 
-local worst = 0
+local worst, grips = 0, 0
 for body, name in ipairs({"male", "female"}) do
     local rig = Rig.new("assets/characters/" .. name .. ".glb")
     for height = 1, 9 do
-        for _, cut in ipairs({1, 29, 46}) do
+        for _, cut in ipairs({0, 1, 29, 46}) do
             local motion = Motion.new(rig:pose(), body, height, nil, sole(body, cut))
             for i = -2, 2 do
                 car.steer = i*0.31
                 motion:apply(player, 0)
                 fleet:pose(player, motion)
                 worst = math.max(worst, contacts(motion, "l", -1), contacts(motion, "r", 1))
+                grips = grips + 2
             end
         end
     end
@@ -89,4 +90,4 @@ capture("cockpit", -0.39, 1.28, -0.08, -0.39, 1.02, -1.5, 70, true)
 capture("fahrt", -3.1, 1.62, 4.8, 0, 0.8, 0.25, 36)
 world.environment = Game.environment.preview(23, 0, {0.4, 0, 0.1, 0.6})
 capture("nacht", 0.42, 3.2, 6.4, 0, 1.05, -2, 51)
-print(("PASS vehicle graphics | 540 grips, maximum offset %.1f mm"):format(worst*1000))
+print(("PASS vehicle graphics | %d grips, maximum offset %.1f mm"):format(grips, worst*1000))

@@ -60,6 +60,7 @@ end
 
 for _, spec in ipairs({cycles.bike, cycles.scooter, cycles.moped, cycles.motorbike}) do
     for body = 1, 2 do
+        trip(body, nil, spec)
         for _, cut in ipairs({1, 29, 46}) do trip(body, cut, spec) end
     end
 end

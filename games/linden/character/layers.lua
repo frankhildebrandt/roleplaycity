@@ -1,6 +1,7 @@
 local Armwear = require("games.linden.character.armwear")
 local Torso = require("games.linden.character.torso")
 local Footwear = require("games.linden.character.footwear")
+local sole = require("games.linden.character.animation.soles")
 local Stockings = require("games.linden.character.stockings")
 local Underwear = require("games.linden.character.underwear")
 local Fabrics = require("games.linden.character.fabrics")
@@ -88,6 +89,7 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
     if not look.duty and look.shoeCut ~= 1 and Footwear.names[look.shoeCut] then
         feet = Footwear.fit(look, add, parts, targets, animated, lowerSkin, not legs)
     else
+        if shoes[look.shoes] then parts.sole = sole(look.body, 1) end
         feet = footwear(look, add, mesh, wear, not legs, targets, stockings)
     end
     if stockings then Stockings.fit(look, legs, feet) end

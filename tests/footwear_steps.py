@@ -11,12 +11,12 @@ from footwear_pose import PACKS, standing
 from wardrobe_assets import Library
 
 
-def sole(library, cut, side, profile):
+def sole(library, name, side, profile):
     """Compare the support points and fold joint weights into homogeneous vertex positions."""
-    primitive, = library.meshes[f"shoe{cut}"]["primitives"]
+    primitive, = library.meshes[name]["primitives"]
     attrs = primitive["attributes"]
     xyz = library.read(attrs["POSITION"]).reshape(-1, 3)
-    planted, ankle, ball = standing(library, f"shoe{cut}", profile)
+    planted, ankle, ball = standing(library, name, profile)
     select = (xyz[:, 0] > 0) == (side == "r")
     indices = library.read(attrs["JOINTS_0"]).reshape(-1, 4)[select]
     weights = library.read(attrs["WEIGHTS_0"]).reshape(-1, 4)[select]
@@ -25,7 +25,7 @@ def sole(library, cut, side, profile):
     heel = points[points[:, 1] < 1e-6, 2].max() - ankle[2]
     tread = points[points[:, 1] <= profile[2] + 1e-5]
     tip = tread[tread[:, 2].argmin()]
-    assert np.allclose([heel, ball[2] - tip[2], tip[1]], profile[:3], atol=1e-5), (cut, side, profile)
+    assert np.allclose([heel, ball[2] - tip[2], tip[1]], profile[:3], atol=1e-5), (name, side, profile)
     influence = np.stack([(weights * (indices == j)).sum(axis=1) for j in joints], axis=1)
     assert np.allclose(influence.sum(axis=1), 1)
     points = np.column_stack((xyz[select], np.ones(len(points))))
@@ -46,26 +46,29 @@ def poses(game, cut):
 
 def models():
     """Keep only one pair of libraries in use as we walk the catalogue."""
+    bodies = ("male", "female")
+    yield 1, "shoes03", [Library(body) for body in bodies]
+    yield 1, "footwear", [Library("layers-" + body) for body in bodies]
     for pack, cuts in PACKS.items():
-        rigs = [Library(f"{pack}-{body}") for body in ("male", "female")]
+        rigs = [Library(f"{pack}-{body}") for body in bodies]
         for cut in cuts:
-            yield cut, rigs
+            yield cut, f"shoe{cut}", rigs
 
 
 def check(game):
     low, high, count = 0, 0, 0
-    for cut, rigs in models():
+    for cut, name, rigs in models():
         profiles, rows = poses(game, cut)
         count += len(rows)
         for body, rig in enumerate(rigs, 1):
             for i, side in enumerate("lr", 1):
-                vertices = sole(rig, cut, side, profiles[body - 1])
+                vertices = sole(rig, name, side, profiles[body - 1])
                 frames = rows[(rows[:, 0] == body) & (rows[:, 5] == i)]
                 for batch in np.array_split(frames, 12):
                     heights = (batch[:, 7:] @ vertices.T).min(axis=1)
                     contact = batch[:, 6] == 1
                     errors = (heights < -0.0015) | (contact & (heights > 0.0055))
-                    assert not errors.any(), (cut, batch[errors][0, :7], heights[errors][0])
+                    assert not errors.any(), (name, batch[errors][0, :7], heights[errors][0])
                     low = min(low, heights.min())
                     high = max(high, heights[contact].max(initial=0))
     print(f"PASS {count} foot poses | minimum {low * 1000:.2f} mm, maximum while planted {high * 1000:.2f} mm")

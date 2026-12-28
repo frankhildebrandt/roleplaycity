@@ -14,6 +14,7 @@ local function check(look)
     end
     local lower = {}
     Layers.fit(look, add, parts, {}, {}, function() return lower end)
+    assert((parts.sole ~= nil) == (look.shoes < 4))
     local variants, exposed, classic = {}, 0, false
     for i = 2, #parts do
         local part = parts[i]

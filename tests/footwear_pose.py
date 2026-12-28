@@ -25,7 +25,7 @@ def standing(lib, name, profile):
     bones = lib.read(attrs["JOINTS_0"]).reshape(-1, 4)
     weights = lib.read(attrs["WEIGHTS_0"]).reshape(-1, 4)
     ankle, ball = -lib.bind[[lib.joints.index(j + "_r") for j in ("foot", "ball")], 12:15].astype(float)
-    _, _, _, thickness, pitch, rise = profile
+    _, _, _, thickness, pitch, rise = profile[:6]
     c, s = np.cos(pitch), np.sin(pitch)
     delta = np.array([[0, 0, 0], [0, c - 1, -s], [0, s, c - 1]])
     shift = (ball - ankle) @ delta
