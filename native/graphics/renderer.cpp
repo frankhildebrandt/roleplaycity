@@ -103,7 +103,7 @@ class Renderer {
 
     bool effects(const std::string& fragment) { return post.setup(fragment); }
     // The reference draws display values only. It shows the surface effects without the film.
-    void film(const FilmSettings& settings) {
+    void film(const rpc::FilmSettings& settings) {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
     }

@@ -6,13 +6,13 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1440 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1456 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
 |---|---|---|---|---|
-| world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 32 | Szene oder Spiegelbild |
-| world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 32 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
+| world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 48 | Szene oder Spiegelbild |
+| world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
 | caster.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
 | person.vs | person.fs | Frame, Placement 96, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
@@ -20,6 +20,10 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
+| screen.vs | shafts.fs | keine | Frame, Draw 816 | RGBA16_FLOAT in halber Größe |
+| screen.vs | bloom_down.fs | keine | Draw 16 | RGBA16_FLOAT, fünf Stufen ab Viertelgröße |
+| screen.vs | bloom_up.fs | keine | Draw 16 | dieselben Stufen, additiv |
+| screen.vs | film.fs | keine | Draw 48 | RGBA8_UNORM, danach post.fs |
 | screen.vs | post.fs | keine | Draw 176 | SDR |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | keine | HUD oder Schilder |
@@ -30,7 +34,8 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   Der Renderer schreibt den 80-Byte-Kopf und nur für Oberfläche 12 die tatsächlich gezeichneten Instanzen.
   Jede Instanz erhält zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
   in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
-  0 und `surface` bei 16. In `cover.fs` liegt `surface` bei 0.
+  0, `glow` bei 16, `surface` bei 28 und `body` bei 32. `body` enthält Rauheit, Metall, Stärke der
+  Normalkarte und Stärke der Verschattung. In `cover.fs` liegt `surface` bei 0.
 - `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16 und `matModel` bei 32.
   Slot 2 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16.
   In `person.fs` liegen `colDiffuse`, `detail`, `surface` und `blend`
@@ -82,6 +87,8 @@ Backen der Materialien zählt `gl_FragCoord.xy` direkt ab der ersten gespeichert
 | 6 | – | reflectionMap | 2D RGBA8_UNORM, linear, clamp |
 | 7 | 3 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
 | 8 | 4 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
+| 9 | – | normalMap | 2D RGBA8_UNORM, trilinear, repeat, ohne Karte weiß |
+| 10 | – | finishMap | 2D RGBA8_UNORM mit Verschattung, Rauheit, Metall, ohne Karte weiß |
 
 Für die Tiefenarrays D32_FLOAT auf Unterstützung für `DEPTH_STENCIL_TARGET | SAMPLER` prüfen.
 D16_UNORM eignet sich auch für die Kaskaden. Für trilineare Sampler die ganze Mipmap-Kette
@@ -120,6 +127,19 @@ Scissor oben links bei `(128 * (place % 12), 128 * (place / 12))` mit ganzzahlig
 Der Shader dreht Y nur innerhalb der 128 × 128 großen Kachel um. Die Lage mit LOAD und STORE
 öffnen, `cycle = false`, mit `screen.vs` und `depth.fs` bei aktiviertem Tiefenschreiben und
 Vergleich ALWAYS die Kachel auf 1 setzen, dann die Schattenwerfer zeichnen.
+
+## HDR und Entwicklung
+
+`linearTarget` in `Frame` ist 1, wenn der Durchgang Licht statt Anzeigewerte sammelt. Die Szene, ihr
+Spiegelbild und der Hintergrund schreiben dann nach RGBA16_FLOAT. `reflectionPlane.y` hat beim Lesen den
+Wert 2 für ein Spiegelbild mit Lichtwerten und 1 für Anzeigewerte. `emission` und `polish` schalten
+leuchtende Flächen und trockene Glanzlichter. `haloFade` nimmt den Lichthöfen den Anteil, den der
+Lichtschein übernimmt. Alle vier Werte sind im effizienten Renderer 0.
+
+`film.fs` liest Szene und Lichtschein linear, Kegel und Tiefe nearest, alle mit clamp. Ein fehlender
+Effekt bindet stattdessen die Szene und hat die Stärke 0. `bloomStrength` liegt bei 36, `depthScale` bei
+40, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
+legt die Entfernung in Alpha ab. `film.fs` vergrößert das Ergebnis damit entlang der Objektkanten.
 
 ## Postprozess
 

@@ -76,9 +76,28 @@ Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit da
 
 1. Pro Objekt-ID eine eigene Szene anlegen. Ein Blender-Meter entspricht einem Spielmeter. Der Szenenursprung liegt am Boden am gewünschten Drehpunkt. In Blender zeigen X nach Osten, Y nach Norden und Z nach oben. Die Vorderseite zeigt nach −Y. Der Export mit **+Y oben** erledigt die Umrechnung.
 2. **Objekte** benennen. `LOD0_Wand` ist die Nahansicht. Ein sichtbares Mesh ohne Präfix zählt ebenfalls als LOD0. Optional folgen `LOD1_Wand` und `LOD2_Wand`. Jede Stufe muss das gesamte sichtbare Objekt am selben Ort darstellen. Keine Stufe überspringen. Ein Collection-Name allein genügt nicht.
-3. Mit [Principled BSDF und der ersten UV-Karte](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) arbeiten. Der Importer übernimmt die deckende Grundfarbe oder eine eingebettete PNG-/JPEG-Textur am Eingang **Base Color**. Lineare Filterung und Wiederholung verwenden. Holz, Schilder und andere prozedurale Materialien vorab in die Farbtextur backen. Beim Seehaus sind die Fenster deckend.
+3. Mit [Principled BSDF und der ersten UV-Karte](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) arbeiten. Der Importer übernimmt die deckende Grundfarbe oder eine eingebettete PNG-/JPEG-Textur am Eingang **Base Color** sowie [Rauheit, Metall und Relief](#rauheit-metall-und-relief). Lineare Filterung und Wiederholung verwenden. Holz, Schilder und andere prozedurale Materialien vorab in die Farbtextur backen. Beim Seehaus sind die Fenster deckend.
 4. Pro Kollisionskörper einen eigenen geschlossenen Würfel anlegen, passend skalieren und z. B. `COL_Wand_L` nennen. Nur um die Hochachse drehen. Keine Fasen, Unterteilungen oder zusammengefügten Boxen. Diese Objekte werden beim Import aus dem sichtbaren Modell entfernt.
-5. Transformierte Kinder unter einem gemeinsamen Ursprung sind möglich. Auf angewandte Modifikatoren achten. Der Import ist für statische Dreiecksnetze ausgelegt. Animationen, Skins, transparente Blätter, Vertexfarben, Normal Maps und Kompression gehören noch nicht zum unterstützten Umfang. Metall- und Rauheitswerte werden mit einer Warnung angenähert.
+5. Transformierte Kinder unter einem gemeinsamen Ursprung sind möglich. Auf angewandte Modifikatoren achten. Der Import ist für statische Dreiecksnetze ausgelegt. Animationen, Skins, transparente Blätter, Vertexfarben und Kompression gehören noch nicht zum unterstützten Umfang.
+
+### Leuchtende Flächen
+
+Lampenschirme, Schilder und Displays bekommen ein eigenes Material mit **Emission**. Die Farbe ist dieselbe Bilddatei wie bei **Base Color** oder ein fester Farbwert ohne Bild. Eine andere Bilddatei lehnt der Importer ab, weil das Spiel nur ein Farbbild je Material liest. Die Stärke darf bis 16 gehen. Als Anhalt nutzen die Python-Bausätze 1,2 für Displays, 2,2 für Schilder und 4 für Lampen. Die Fläche leuchtet erst, wenn die Laternen angehen, und beleuchtet ihre Umgebung nicht. Dafür gehört ein Licht in den [Lichthaken](grafik.md#lampen).
+
+### Rauheit, Metall und Relief
+
+Alle Angaben sind freiwillig. Ein Material mit Rauheit 1 und Metall 0 bleibt matt. Blender setzt neue Materialien auf Rauheit 0,5, das ergibt im Spiel sichtbaren Glanz. Für matte Stoffe, Putz und Papier den Wert deshalb auf 1 stellen.
+
+- **Roughness** und **Metallic** gelten als Zahl oder als gepacktes glTF-Bild. Darin liegen Verschattung in Rot, Rauheit in Grün und Metall in Blau. Eine Verschattungskarte ist nur zusammen mit Rauheit und Metall im selben Bild möglich.
+- **Normal Map** als Tangentenraum-Karte mit Grün nach oben, Stärke bis 4. Alle Karten nutzen die erste UV-Karte. Tangenten im Export sind nicht nötig.
+- Jede Karte kostet Speicher und Ladezeit. Sinnvoll ist sie bei Oberflächen, vor denen Spielfiguren stehen bleiben, etwa Holz, Fliesen und Leder.
+
+Python-Bausätze beschreiben das mit [Finish](../examples/finish.py). Farbfelder erhalten ihre Werte über eine zweite Palette und brauchen dafür keine weitere Materialgruppe. Aus der Helligkeit eines Musters entstehen Relief und Fugen. Der [Salon Küstenschnitt](../examples/friseur/material.py) ist das erste Set damit.
+
+```python
+FINISHES = {BRASS: Finish(.30, 1), walnut: Finish(.44, depth=1.6)}
+source(models, FINISHES)
+```
 
 ### Direkt exportieren
 

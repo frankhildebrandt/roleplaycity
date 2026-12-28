@@ -87,7 +87,11 @@ void link(const char* vs, const char* fs, bool maskedShadow = false) {
     if (input == "glow.vs") info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
     const bool material = output == "bake.fs", depthOnly = output == "depth.fs" || maskedShadow;
     SDL_GPUColorTargetDescription targets[2]{};
-    targets[0].format = material ? srgb : output == "cover.fs" ? SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT : rgba;
+    targets[0].format = rgba;
+    if (material) targets[0].format = srgb;
+    if (output == "cover.fs") targets[0].format = SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT;
+    if (output == "shafts.fs" || output.starts_with("bloom_"))
+        targets[0].format = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
     targets[1].format = rgba;
     info.target_info.color_target_descriptions = targets;
     info.target_info.num_color_targets = material ? 2 : depthOnly ? 0 : 1;
@@ -160,6 +164,10 @@ int main(int argc, char** argv) {
             link("glow.vs", "glow.fs");
             link("ink.vs", "ink.fs");
             link("screen.vs", "post.fs");
+            link("screen.vs", "film.fs");
+            link("screen.vs", "shafts.fs");
+            link("screen.vs", "bloom_down.fs");
+            link("screen.vs", "bloom_up.fs");
         }
         for (int i = 2; i < argc; i += 2)
             link(argv[i], argv[i + 1]);

@@ -89,7 +89,7 @@ c++ -std=c++20 -O2 -Inative scripts/shaders/smoke.cpp native/gpu/shader.cpp \
 ```
 
 `smoke vulkan` prüft den SPIR-V-Pfad. Ohne weitere Argumente erstellt der Test die Pipelines
-für die Renderer-Paare einschließlich Ink, Postprozess und dem Löschen einzelner Lampenkacheln.
+für die Renderer-Paare einschließlich Ink, Postprozess, HDR-Entwicklung und dem Löschen einzelner Lampenkacheln.
 Er prüft `person.fs` auch mit reinem Tiefenziel für Schatten mit Alphatest. Beim Materialpass
 liest er Farbe und Rauheit einer 8 × 8 Pixel großen Graskachel zurück und bricht bei fehlender
 Ausgabe ab.

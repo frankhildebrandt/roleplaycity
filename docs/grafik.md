@@ -74,6 +74,34 @@ local wood = Materials.palette(Materials.planks, {frame = 0x6b4630, boards = {0x
 
 Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es beschreibt Farbe, Höhe, Rauheit und Verschattung eines Punkts mit den [Grundmustern](../shaders/patterns.glsl). Die Kanten müssen sich nahtlos wiederholen. Trage es in [bake.fs](../shaders/bake.fs) und am Ende der beiden oben verlinkten Listen ein und erhöhe die Anzahl der Lagen in [materials.cpp](../native/graphics/materials.cpp). `test materials` vergleicht die Listen, `check3d materials` zeigt jedes Material auf Boden, Wand, Pfeiler und Kugel.
 
+## Glanz und Materialkarten
+
+Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Asphalt glänzt im flachen Gegenlicht, Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
+
+Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. In Räumen steht dafür das Umgebungslicht, einzelne Gegenstände erscheinen nicht im Spiegelbild. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren behalten ihre eigene Schattierung.
+
+## Schein, Stimmung und Lichtkegel
+
+Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene in Gleitkommawerten. [film.fs](../shaders/film.fs) entwickelt es einmal am Ende zum Anzeigebild. Erst dadurch bleibt eine Lampe heller als eine weiße Wand. Jeder Effekt hat einen eigenen Schalter.
+
+| Einstellung | Wirkung | Mehraufwand |
+| --- | --- | ---: |
+| Bildaufbau: HDR | Licht in 16-Bit-Gleitkomma, gemeinsame Entwicklung | +0,10 ms |
+| Leuchten: Flächen | Schilder, Displays und Lampenschirme leuchten ab der Dämmerung | +0,06 ms |
+| Leuchten: Mit Lichtschein | Helles Licht streut in fünf Stufen ab Viertelgröße | +0,14 ms |
+| Farbstimmung | Look nach Tageszeit, Wetter und Ort | im Messrauschen |
+| Lichtkegel | Kegel in feuchter Luft in halber Auflösung | bis +0,4 ms |
+| Oberflächenglanz | Glanzlichter und Materialkarten | +0,12 ms |
+| Alles zusammen | 3,63 → 4,19 ms | +0,56 ms |
+
+Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar.
+
+**Bildaufbau: Effizient** schaltet Lichtschein, Farbstimmung und Lichtkegel ab und gibt deren Texturen frei. Sind zusätzlich **Leuchten** und **Oberflächenglanz** aus, entsteht das bisherige Bild. In 34 festen Szenen wichen 2 von 54,4 Millionen Bildpunkten um mehr als 2 von 255 Stufen ab. HDR allein verändert 0,9 Prozent der Bildpunkte, vor allem Lichthöfe vor hellem Hintergrund, Regenfäden, nasse Spiegelungen und die weichen Kanten von Schriftzügen.
+
+- **Leuchtende Flächen** kommen aus dem Modell. Die [Bausätze](../examples/glow.py) markieren sie mit `lamp`, `sign` oder `screen`. `climate.lamps` blendet sie mit den Laternen ein.
+- **Farbstimmungen** stehen in [look.lua](../games/linden/environment/look.lua). Ein Eintrag verschiebt Schatten, Lichter, Sättigung, Kontrast und Belichtung gegenüber neutral. Übergänge laufen weich. Die Anprobe bleibt neutral, damit Stofffarben stimmen.
+- **Lichtkegel** entstehen für die nächsten Lampen im Freien bei Regen oder Nebel. Für alles andere gibt es `renderer:beam(x, y, z, dx, dy, dz, range, edge, rgb, power, haze)`, einmal pro Bild im Lichthaken aufgerufen. `edge` ist der Kosinus des halben Öffnungswinkels. `haze` ist die Feuchte, die der Kegel auch bei klarer Luft annimmt. Damit bleibt das [Leuchtfeuer am Nordkap](../games/linden/scenery/beacon.lua) jede Nacht sichtbar. Höchstens 16 Kegel im Bild werden gezeichnet. Gegenstände im Kegel werfen darin keinen Schatten.
+
 ## Schatten und Himmelslicht
 
 Die Sonne wirft Schatten in drei Lagen von 40, 150 und 620 m Breite. Die nahe Lage entsteht in jedem Bild neu und enthält auch Figuren und Türblätter. Die beiden weiten zeigen nur die Umgebung. Pro Bild erneuert der Client höchstens eine davon.
@@ -119,11 +147,18 @@ Sichtweite und Kontaktstrahlen stellst du unter **O → Grafik und Effekte** get
 ./build/roleplaycity check3d lamps
 ./build/roleplaycity check3d scenes strasse
 ./build/roleplaycity check3d timing klein 2
+./build/roleplaycity check3d effekte gross 3
+./build/roleplaycity check3d polish
+RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 ```
 
 - [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand in beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
 - [`flicker`](../tests/render_flicker.lua) bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker all` prüft 35 Standorte um 14 Uhr, darunter beide Tattoo- und Musikstudios, die neuen Wohnungen, Häuser und Hinterhöfe. `flicker all 22` wiederholt die Messung nachts. Für den Bewegungsnachweis zählt auch ein kleiner Farbunterschied. Das ist zum Beispiel auf dem dunklen Tannenpass wichtig. Ein einzelner Name wie `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen zum Nachmessen.
 - In den ursprünglichen 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
+- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts` und `polish`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
+- `effekte` misst jeden Lichteffekt mit und ohne in denselben Szenen. Den Test allein laufen lassen.
+- `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.
+- `flicker all` ergab mit allen Lichteffekten um 14 Uhr 181 statt 133 auffällige Bildpunkte über alle Standorte, um 22 Uhr 50 statt 39. Der höchste Wert eines Standorts lag bei 23, erlaubt sind 160.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
 - `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.

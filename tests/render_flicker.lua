@@ -1,6 +1,7 @@
 -- With a scene name, export raw frames. Measure four interiors by default or every camera with "all".
 local Scenes = require("tests.render_scenes")
 local Changes = require("tests.surface_changes")
+local film = require("tests.film")
 local Flicker = {}
 
 -- Use the same walkable positions as the building tours, in metres from the front wall.
@@ -128,6 +129,7 @@ end
 function Flicker.run(client, game)
     Scenes.resize(1600, 1000)
     local me = Scenes.start(client, game)
+    client.scene:configure(film())
     local found, all = false, arg[3] == "all"
     for _, scene in ipairs(Flicker.list) do
         if all or scene.name == arg[3] or not arg[3] and interiors[scene.name] then
