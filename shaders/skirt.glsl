@@ -68,12 +68,19 @@ vec3 skirtDrape(vec4 rest, DrapePose pose, float hip, vec2 radial, inout vec3 no
     return hang + shift + vec3(offset.x, 0.0, offset.y);
 }
 
+// As the knee rises above the seat, carry its slope up to the waist and fade it along the lap.
+float skirtKneeLift(float drop) {
+    float slope = min(joints[10][1].y, joints[18][1].y);
+    return max(0.0, 0.12 - slope) * max(0.0, 0.25 - drop);
+}
+
 // The front crease rides up between the thighs and abdomen when both thighs are raised.
 vec3 skirtCrease(vec4 rest, vec3 point, float hip, float seat) {
     float width = length(vec2(0.82 * rest.x, rest.z));
     float belly = smoothstep(0.135, 0.26, width);
     float front = smoothstep(-0.02, 0.18, -rest.z) * (1.0 - smoothstep(0.058, 0.115, hip - rest.y));
-    float lift = max(0.0, hip + 0.118 + 0.063 * belly - point.y);
+    float centre = smoothstep(0.09, 0.21, max(-point.z, 0.275 - abs(rest.x)));
+    float lift = max(0.0, hip + 0.125 + 0.056 * belly + skirtKneeLift(0.0) * centre - point.y);
     point.y += seat * front * lift * 0.88;
     point.y -= seat * 0.012 * smoothstep(0.0, 0.05, rest.z) * smoothstep(0.0, 0.04, hip - rest.y);
     return point;
@@ -91,11 +98,12 @@ vec3 skirtLap(vec4 rest, vec3 point, float hip, float knee, float seat, inout ve
     float under = hip - 0.119 - 0.24 * rest.z - 0.091 * drop - max(0.0, knee - rest.y - 0.06) * 0.88;
     point.y = mix(point.y, under, 0.88 * back * smoothstep(0.0, 0.10, drop));
     float settle = max(0.0, min(joints[10][1].y, joints[18][1].y) - 0.20);
-    point.z = mix(point.z, -0.33 * hip + 0.34 * rest.z + 0.52 * settle, 0.85 * back * smoothstep(0.15, 0.43, drop));
+    point.z = mix(point.z, -0.28 * hip + 0.34 * rest.z + 0.52 * settle, 0.85 * back * smoothstep(0.15, 0.43, drop));
     point.y -= 0.21 * back * lap * (1.0 - seat);
     float top = smoothstep(0.04, 0.14, -rest.z) * lap;
     float peak = clamp((abs(point.x) - 0.117) / 0.13, -1.0, 1.0);
-    point.y += top * (0.007 - 0.018 * peak * peak);
+    float ridge = smoothstep(0.155, 0.195, -rest.z - 0.26 * abs(rest.x));
+    point.y += top * (0.007 - 0.018 * peak * peak + skirtKneeLift(drop) * ridge);
     normal.x += top * 0.26 * peak * side * normal.y;
     return point;
 }

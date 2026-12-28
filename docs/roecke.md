@@ -74,8 +74,10 @@ und nach dem Ausschwingen ruhen sie. Die drei Werte stehen in den freien
 Farbkanälen des Rocks, die Musternummer bleibt im vierten Kanal.
 Der [Rockshader](../shaders/skirt.glsl) lässt die Bewegung erst unterhalb
 der Hüfte einsetzen. Er berücksichtigt die Beinstellung und die gehobene
-Ferse und legt den Stoff im Sitzen über die Knie. Schatten und Hauptbild
-verwenden denselben Zustand. Es gibt keine laufende Netzsimulation auf der CPU.
+Ferse und legt den Stoff im Sitzen über die Knie. Bei hohen Knien steigt
+die vordere Falte bis zum Bund an. Die äußere Bahn bleibt unter dem
+Unterarm. Schatten und Hauptbild verwenden denselben Zustand. Es gibt
+keine laufende Netzsimulation auf der CPU.
 
 `Skirts.fit(look, add, parts, targets, animated, lowerSkin)` lädt je Figur
 eine Bibliothek mit den 20 Außenröcken. `Dresses.lower` ergänzt die
@@ -110,8 +112,9 @@ Test prüft beide Figuren an den 256 Extremkombinationen der Körperregler.
 
 Der Grafiktest erzeugt unter `build/` für beide Figuren Vorder- und
 Rückansichten sowie Bildreihen beim Gehen, Sprinten und Sitzen. `pixels`
-misst durch Farbwechsel die sichtbaren Rock- und Strumpfflächen und
-prüft, ob die Innenhose im Sitzen hinten unter dem Shirt hervorschaut.
+misst durch Farbwechsel die Weite im Stand und die sichtbaren
+Strumpfflächen, auch bei hohen Absätzen im Sitzen. Eine Rückenansicht
+prüft, ob die Innenhose hinten unter dem Shirt hervorschaut.
 `fitting` zeigt den Tulpenrock in der Anprobe, prüft das Nachschwingen
 bei gleicher Pose und schreibt die Bewegungsübersicht `skirts-actions.png`.
 `crowd` misst 80 animierte Figuren ohne Welt oder Netzwerk. Nach 30 Bildern

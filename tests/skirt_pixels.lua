@@ -38,12 +38,18 @@ local function capture(renderer, body, pose, color)
         if pose == "walk" then p.lead, p.speed, p.yaw = 76, 1.55, 2.95 end
         if pose == "sprint" then p.lead, p.speed, p.yaw = 90, 7.6, 0.65 end
         if pose == "seat" then p.state.sitting, p.tilt = true, math.rad(-24) end
+        if pose == "knees" then
+            look.height, look.shoeCut, look.fitness = 9, 46, 1
+            look.belly, look.armSize, look.thighGap = 9, 9, 9
+            p.state.sitting, p.yaw, p.tilt = true, 0.12, math.rad(-46)
+        end
         if pose == "tucked" then
             look.top, look.outfit, look.trousers, look.stockingsColor = 1, 4, 4, 3
             p.state.sitting, p.yaw = true, math.pi
         end
         p.state.look = Look.encode(look)
         local scale = body == 1 and 1.11 or 1
+        if pose == "knees" then return 6.6 * scale, 0.45 * scale, 3 end
         return 7.6 * scale, (p.state.sitting and 0.36 or 0.72) * scale, 3
     end)
     Wardrobe.fit = original
@@ -97,7 +103,7 @@ end
 return function(renderer)
     local w, h = window.renderSize()
     for body = 1, 2 do
-        for _, pose in ipairs({"slim", "broad", "mixed", "walk", "sprint", "seat", "tucked"}) do
+        for _, pose in ipairs({"slim", "broad", "mixed", "walk", "sprint", "seat", "knees", "tucked"}) do
             local a, b = capture(renderer, body, pose, 8), capture(renderer, body, pose, 12)
             assert(#a == w * h * 4 and #a == #b)
             for cut = 2, 21 do
@@ -110,11 +116,13 @@ return function(renderer)
                     assert(count == 0, label .. " lining visible below shirt")
                 else
                     assert(first > (pose == "seat" and 0.32 or 0.50), label .. " exposed thigh")
-                    if cut <= 12 then assert(count > 100, label .. " missing stockings") end
+                    if cut <= (pose == "knees" and 4 or 12) then
+                        assert(count > 100, label .. " missing stockings")
+                    end
                     if cut == 17 or cut == 19 or cut == 20 then assert(count == 0, label .. " open panel") end
                 end
             end
         end
     end
-    print("PASS skirts | 280 rendered silhouettes, linings and hosiery layers")
+    print("PASS skirts | 320 rendered silhouettes, linings and hosiery layers")
 end

@@ -8,20 +8,22 @@ local stiffness = damping^2 + frequency^2
 local flex = {[2] = 0.38, [4] = 0.42, [6] = 0.48, [9] = 0.64, [10] = 0.35, [12] = 0.61, [17] = 0.76, [19] = 0.72}
 
 -- Shoulder pitch above a plain panel, in radians. A short hem ends before the fingertips.
-local folds = {[2] = -0.065, [3] = 0.024, [4] = -0.02, [7] = 0.036, [10] = -0.01,
-               [11] = 0.010, [13] = 0.008, [14] = 0.006, [15] = 0.006, [16] = 0.044, [20] = 0.023, [21] = 0.006}
+local folds = {[2] = -0.045, [3] = 0.029, [4] = -0.02, [7] = 0.036, [10] = -0.01,
+               [11] = 0.010, [13] = 0.008, [14] = 0.012, [15] = 0.006, [16] = 0.044, [20] = 0.023, [21] = 0.012}
 
 -- Fit the resting arm once per outfit. Wider elbows shift support from the fingertips towards
--- the wrist. Count only the slope of the thigh not already followed by the seated arm.
+-- the wrist. Raised knees also lift the fold underneath the outer forearm.
 function Hem.armRest(look, motion)
     local leg, foot = motion.gait.legs[1], motion.gait.feet[1]
     local slope = (foot.height + leg.lower - (leg.height + leg.hy - motion.drop)) / leg.upper
     local lap, fold = motion.frame.lap or 0, folds[look.skirt] or 0
     local tip = look.body == 1 and 0.072 + fold + slope - 0.65 * lap or 0.042 + 2 * fold + 0.87 * (slope - lap)
     local wrist = 0.073 + 0.3 * max(0, fold) + 0.4 * (slope - lap)
-    local outside = wrist > tip and max(0, (look.fullness - 5) / 4) or min(1, max(0, 8 * motion.clearance - 1))
-    local fit = 0.003 * (look.build - 5) + 0.3 * motion.belly + 2.1 * motion.track - 0.78 * motion.clearance
-    return {pitch = tip + (wrist - tip) * outside + fit}
+    local width = max((look.fullness - 5) / 4, 12 * motion.track)
+    local outside = wrist > tip and width or min(1, max(0, 8 * motion.clearance - 1))
+    local fit = 0.003 * (look.build - 5) + 0.3 * motion.belly + 2.1 * motion.track - 0.75 * motion.clearance
+    local ridge = max(0, slope) * min(0.55, 2.5 * motion.clearance)
+    return {pitch = tip + (wrist - tip) * outside + fit + ridge}
 end
 
 function Hem.new(index, cut)
