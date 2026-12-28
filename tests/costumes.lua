@@ -74,7 +74,12 @@ local function fit(look, torso)
     assert(Costumes.masked(look) == (cut == 12 or cut >= 17))
     assert(Costumes.mascot(look) == (cut >= 17))
     if cut < 17 then parts[1] = {kind = 1, color = tone} end
-    local legs = Costumes.fit(look, add, parts, targets, animated, skin)
+    local legs
+    if cut >= 17 then
+        Costumes.fitMascot(look, add)
+    else
+        legs = Costumes.fit(look, add, parts, targets, animated, skin)
+    end
     local at = cut < 17 and 2 or 1
     local cloth, lining = parts[at], parts[at + 1]
     assert(cloth.name == "costume" .. cut and cloth.color == (Fabrics.palette[look.costumeColor] or Fabrics.palette[1]))
@@ -148,4 +153,5 @@ for _, cut in ipairs({12, 17, 18, 19}) do
     end
 end
 assert(count == 2 * (#Costumes.names - 1) * #Fabrics.palette * #Fabrics.prints)
+require("tests.mascots")(Costumes)
 print("PASS costumes | " .. count .. " fabric combinations, 2268 fits, owl mask, stockings and closed mascots")

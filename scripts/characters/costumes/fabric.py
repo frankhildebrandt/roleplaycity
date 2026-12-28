@@ -31,6 +31,16 @@ def coordinates(index, points, tag, model):
 
 
 class Suit(Shell):
+    def __init__(self):
+        super().__init__()
+        self.removable = []
+
+    def headpiece(self, sew, *args):
+        """Mark complete panels while keeping the original order of each garment's triangles."""
+        first = len(self.faces)
+        sew(*args)
+        self.removable.extend(range(first, len(self.faces)))
+
     def save(self, model, number, tags=("", "Accent")):
         """Share outward-facing shading across colours, folds and the lace coordinates."""
         values = np.vstack(self.rows)
@@ -39,6 +49,11 @@ class Suit(Shell):
         faces, trim = np.vstack(self.faces), np.vstack(self.trim)
         smooth = normals(positions, np.vstack(self.faces + 3 * self.outside))
         assert trim.max() < ACCENT * len(tags)
+        if self.removable:
+            panels = np.zeros(len(self.faces), dtype=bool)
+            panels[self.removable] = True
+            head = np.repeat(panels, [len(row) for row in self.faces])
+        pieces = {}
         for dye, tag in enumerate(tags):
             selected = trim[:, 0] // ACCENT == dye
             vertices, masks = faces[selected], trim[selected] - dye * ACCENT
@@ -49,6 +64,9 @@ class Suit(Shell):
             corners = np.stack((vertices, mapped.reshape(-1, 3)), axis=-1)
             detail = coordinates(index, points, tag, model)
             mesh = SimpleNamespace(uv=uv, triangles=corners, uv_detail=detail, normals=smooth)
-            model.library.part(f"costume{tag}{number}", mesh, positions, weights, "fabrics.png",
-                               targets=targets, visible=False)
+            name = f"costume{tag}{number}"
+            model.library.part(name, mesh, positions, weights, "fabrics.png", targets=targets, visible=False)
             model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"
+            if self.removable:
+                pieces[name] = number, head[selected]
+        return pieces

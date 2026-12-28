@@ -10,7 +10,7 @@ from dresses.applique import Surface
 from layers_mesh import Model
 from source import OUTPUT
 
-from costumes import back, fantasy, mascots, owl, wings
+from costumes import back, fantasy, giraffe, mascots, neck, owl, unicorn, wings
 from costumes.block import Block
 from costumes.collars import collar
 from costumes.cuts import CUTS
@@ -24,6 +24,7 @@ def bake(body, height, output):
     model = Model(body, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting mesh CC0 MakeHuman"
     block = Block(model)
+    pieces = {}
     for number, cut in CUTS.items():
         shell, edges = block.sew(cut, number)
         cut.decorate(Surface(shell), block.shoulder, block.waist)
@@ -32,14 +33,18 @@ def bake(body, height, output):
         if cut.style == "reef":
             fantasy.fins(shell, [shell.rows[0][edge] for edge in edges[3:]])
         if cut.style == "owl":
-            owl.mask(shell, model)
+            shell.headpiece(owl.mask, shell, model)
         collar(shell, shell.rows[0][edges[0]], block, cut.style)
         tails(shell, block, cut)
         finish(shell, edges, cut, block.waist)
-        shell.save(model, number)
-    mascots.bake(block)
+        pieces.update(shell.save(model, number))
+    mascots.bake(block, pieces)
     path = output / f"costumes-{body}.glb"
-    compact(model.library)
+    original = len(model.library.document["bufferViews"])
+    neck.lining(block)
+    compact(model.library, pieces, original)
+    neck.solo(model, "costumeHeadPlush18", giraffe.tuck)
+    neck.solo(model, "costumeBodyPlush19", unicorn.fold)
     model.library.save(path)
     print(f"{path}: {len(CUTS) + 3} costumes, {path.stat().st_size / 2**20:.2f} MiB")
 

@@ -7,6 +7,24 @@ from .fabric import ACCENT, PEARL
 from .plush import GOLD, MILK, PLUSH, ROSE, Plush
 
 
+BASE, ROLL = -0.102, -0.042
+
+
+def tuck(points):
+    """Round the exposed lower edge into a shirt instead of flaring over the shoulders."""
+    x, y, z = points.T
+    hem, roll = np.isclose(y, BASE), np.isclose(y, ROLL)
+    assert hem.sum() == 19 and roll.sum() == 18
+    delta = np.zeros_like(points)
+    delta[hem, 0] = -0.41 * x[hem]
+    delta[hem, 1] = 0.051 + 0.22 * z[hem]
+    delta[hem, 2] = -0.52 * z[hem] - 0.020
+    delta[roll, 0] = -0.08 * x[roll]
+    delta[roll, 1] = 0.019 + 0.16 * z[roll]
+    delta[roll, 2] = -0.12 * z[roll] - 0.010
+    return delta
+
+
 def headpiece(head):
     """Set the horns behind the brow and taper the bridge into a wide velvet muzzle."""
     head.oval([0, 0, 0], [0.179, 0.158, 0.168], PLUSH, 22, 14)
@@ -31,10 +49,9 @@ def headpiece(head):
         head.oval([side * 0.131, -0.035, -0.119], [0.021, 0.012, 0.008], ROSE, 8, 5, yaw=side * 0.72)
 
 
-def dress(shell, block, neck):
-    """Graduate the neck into the padded shoulders and distribute the spots around it."""
-    flecks.spots(shell)
-    neck.loft([(0, -0.102, 0, 0.130, 0.111), (0, -0.042, 0, 0.115, 0.109),
+def mane(neck):
+    """Keep the spotted extension and the mane with the head when it is lifted off."""
+    neck.loft([(0, BASE, 0, 0.130, 0.111), (0, ROLL, 0, 0.115, 0.109),
                (0, 0.055, 0, 0.099, 0.099), (0, 0.149, -0.009, 0.093, 0.097),
                (0, 0.244, -0.030, 0.102, 0.102)], PLUSH, 18)
     for i in range(3):
@@ -46,11 +63,17 @@ def dress(shell, block, neck):
                       [0.033, 0.024, 0.005], ACCENT, 7, 4, 0.24 * (-1)**j, a)
     for i in range(6):
         neck.oval([0, 0.036 * i, 0.102 - i * 0.003], [0.028, 0.040, 0.036], ACCENT, 8, 5)
+
+
+def dress(shell, block, neck):
+    """Leave the gold collar, chest spots and brush tail on the suit."""
+    flecks.spots(shell)
+    shell.headpiece(mane, neck)
     neck.loft([(0, -0.070, -0.022, 0.151, 0.128), (0, -0.054, -0.022, 0.153, 0.131),
                (0, -0.025, -0.012, 0.127, 0.119)], [GOLD, ACCENT], 20)
     neck.oval([0, -0.054, -0.155], [0.032, 0.034, 0.014], GOLD, 12, 6)
     neck.oval([0, -0.054, -0.168], [0.018, 0.020, 0.006], ACCENT + PEARL, 10, 5)
-    headpiece(Plush(shell, block.model, "head", (0, 0.179, -0.026)))
+    shell.headpiece(headpiece, Plush(shell, block.model, "head", (0, 0.179, -0.026)))
     tail = Plush(shell, block.model, "pelvis")
     tail.curl([[0, 0.019, 0.086], [0.035, 0.004, 0.181], [0.093, -0.057, 0.262],
                [0.179, -0.154, 0.303], [0.225, -0.218, 0.285]],

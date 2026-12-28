@@ -215,5 +215,6 @@ Studio.sheet(renderer, "costumes-unicorn", 3, 1, function(p, i)
     if i == 2 then return 2.32, 1.56, 0 end
     return i == 1 and 5.12 or 4.93, i == 1 and 1.03 or 0.98, 0
 end)
+require("tests.mascots_graphics")(renderer)
 assert(not window.visible())
 print("PASS costumes | both rigs, prints, stockings, owl mask, mascots, running, waving, sitting and swaps")

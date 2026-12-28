@@ -5,6 +5,7 @@ from itertools import product
 
 import numpy as np
 
+import costumes_heads
 from tattoo_layers import Part, joined, original_corners
 from wardrobe_assets import ANGLES, ASSETS, Library, section
 
@@ -169,7 +170,7 @@ def animal(vertices, rig, cut):
 def check(body):
     base, layers, rig = Library(body), Library("layers-" + body), Library("costumes-" + body)
     assert rig.joints == base.joints and np.array_equal(rig.bind, base.bind)
-    assert len(rig.meshes) == 83
+    assert len(rig.meshes) == 125
     layouts(rig)
     head = Part(base, "skin")
     feet = [Part(layers, name) for name in ("ankles", "feet")]
@@ -202,7 +203,8 @@ def check(body):
         assert not len(rim), "Open mascot shell"
         animal(vertices, rig, cut)
         poses(rig, vertices.astype(float), faces)
-    print(f"PASS {body} | 18 costumes, 63 shapes, seams, seated waist, eye openings and closed mascots")
+    costumes_heads.check(base, rig, read(rig, "costumeNeck", set()), envelope)
+    print(f"PASS {body} | 18 costumes, 63 shapes, seams, seated waist, eye openings and detachable heads")
 
 
 if __name__ == "__main__":

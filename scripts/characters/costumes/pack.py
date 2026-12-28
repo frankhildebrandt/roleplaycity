@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from garments import dense
+
 
 def fabric_uvs(library):
     """Use normalized 16-bit coordinates for the planar fabric UVs only."""
@@ -21,11 +23,33 @@ def fabric_uvs(library):
         uv.update(componentType=5123, normalized=True)
 
 
-def compact(library):
-    """Share exact aligned subranges, including blank masks of different lengths."""
+def separate(library, pieces):
+    """Append index lists only. Complete looks keep their original meshes, UVs and morphs."""
+    for source in list(library.document["meshes"]):
+        name = source["name"]
+        if name not in pieces:
+            continue
+        primitive, = source["primitives"]
+        faces = dense(library.document, library.binary, primitive["indices"]).reshape(-1, 3).copy()
+        cut, head = pieces[name]
+        for prefix, rows in (("costumeBody", ~head), ("costumeHead", head)):
+            if not rows.any() or (prefix == "costumeHead" and cut == 12):
+                continue
+            part = primitive.copy()
+            if not rows.all():
+                part["indices"] = library.accessor(faces[rows].reshape(-1, 1), "<u2")
+            label = prefix + name.removeprefix("costume")
+            mesh = dict(source, name=label, primitives=[part])
+            library.append("nodes", {"name": label, "mesh": library.append("meshes", mesh), "skin": 0})
+
+
+def compact(library, pieces, original):
+    """Share aligned subranges while preserving the original binary as an exact prefix."""
     fabric_uvs(library)
+    separate(library, pieces)
     data = bytearray()
-    for view in sorted(library.document["bufferViews"], key=lambda item: -item["byteLength"]):
+    views = library.document["bufferViews"]
+    for view in sorted(views[:original], key=lambda item: -item["byteLength"]) + views[original:]:
         start = view["byteOffset"]
         block = library.binary[start:start + view["byteLength"]]
         offset = data.find(block)

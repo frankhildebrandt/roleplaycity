@@ -8,6 +8,7 @@ from .plush import GOLD, IRIS, MILK, PLUSH, ROSE, SEA, Plush, cap
 
 
 RAINBOW = (ROSE, GOLD, SEA, IRIS, ACCENT)
+COLLAR_TOP = 0.074
 
 
 def twist(head):
@@ -52,14 +53,8 @@ def glint(head, center, size):
     cap(head.shell, edge, head.skin(centre[None] - [0, 0, 0.006])[0], MILK)
 
 
-def dress(shell, block, neck):
-    """Seat the sequinned hood above a rose collar and a cabochon clasp."""
-    neck.loft([(0, -0.117, 0, 0.137, 0.125), (0, -0.051, -0.010, 0.134, 0.122),
-               (0, -0.036, -0.010, 0.140, 0.122), (0, -0.004, -0.009, 0.119, 0.125),
-               (0, 0.074, -0.014, 0.097, 0.117)], [PLUSH + SEQUIN, GOLD, ROSE, PLUSH + SEQUIN], 20)
-    neck.oval([0, -0.043, -0.144], [0.038, 0.038, 0.024], GOLD, 11, 6)
-    neck.oval([0, -0.042, -0.165], [0.023, 0.023, 0.013], SEA + PEARL, 9, 6)
-    head = Plush(shell, block.model, "head", (0, 0.061, -0.019))
+def headpiece(head):
+    """Attach the horn, cheek stars and rainbow mane to the removable hood."""
     head.oval([0, 0, 0], [0.199, 0.191, 0.199], PLUSH + SEQUIN, 24, 15)
     head.oval([0, -0.026, -0.132], [0.119, 0.124, 0.138], PLUSH + SEQUIN, 17, 11)
     faces.ears(head, False)
@@ -70,6 +65,16 @@ def dress(shell, block, neck):
         glint(head, [side * 0.133, -0.049, -0.164], 0.020)
     twist(head)
     mane(head)
+
+
+def dress(shell, block, neck):
+    """Seat the sequinned hood above a rose collar and a cabochon clasp."""
+    neck.loft([(0, -0.117, 0, 0.137, 0.125), (0, -0.051, -0.010, 0.134, 0.122),
+               (0, -0.036, -0.010, 0.140, 0.122), (0, -0.004, -0.009, 0.119, 0.125),
+               (0, COLLAR_TOP, -0.014, 0.097, 0.117)], [PLUSH + SEQUIN, GOLD, ROSE, PLUSH + SEQUIN], 20)
+    neck.oval([0, -0.043, -0.144], [0.038, 0.038, 0.024], GOLD, 11, 6)
+    neck.oval([0, -0.042, -0.165], [0.023, 0.023, 0.013], SEA + PEARL, 9, 6)
+    shell.headpiece(headpiece, Plush(shell, block.model, "head", (0, 0.061, -0.019)))
     tail = Plush(shell, block.model, "pelvis")
     for i, dye in enumerate(RAINBOW):
         x = (i - 2) * 0.038
@@ -78,3 +83,13 @@ def dress(shell, block, neck):
                 [x - 0.171, -0.245, 0.403], [x - 0.246, -0.356, 0.372],
                 [x - 0.228, -0.466 + abs(x), 0.280]]
         tail.curl(path, [0.028, 0.032, 0.041, 0.048, 0.047, 0.038, 0.031, 0.003], dye, 7)
+
+
+def fold(points):
+    """Turn the upper sequin band down under the chin when the human face is exposed."""
+    rim = np.isclose(points[:, 1], COLLAR_TOP)
+    assert rim.sum() == 21
+    delta = np.zeros_like(points)
+    delta[rim, 1] = -0.060 + 0.07 * points[rim, 2]
+    delta[rim, 2] = -0.21 * points[rim, 2]
+    return delta

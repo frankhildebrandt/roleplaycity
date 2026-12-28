@@ -1,9 +1,9 @@
 # Kostüme für Lindenholm
 
 Alle 18 Schnitte passen beiden erwachsenen Grundkörpern. Kombiniere die
-[16 Stofffarben und 64 Muster](stoffe.md). Das zweite Stoffteil bleibt einfarbig.
+[Stofffarben und Muster](stoffe.md). Das zweite Stoffteil bleibt einfarbig.
 Ist seine Farbe dem Hauptstoff zu ähnlich, wechselt es zur zweiten Akzentfarbe des
-Schnitts. So bleiben etwa die Rauten des Harlekins auch auf dunklem Grund sichtbar.
+Schnitts. Bei dunklen Stoffen, die beiden Farben ähneln, hebt sich Elfenbein ab.
 
 | ID | Kostüm | Erkennungsmerkmale |
 | --- | --- | --- |
@@ -33,13 +33,36 @@ von Korallrot über Gold und Türkis bis Rosa. Die Stofffarbe und der Druck
 scheinen zwischen den Plättchen durch. Pflaume betont den Glanz, auf Elfenbein
 wirken die Farben pastellig.
 
+## Tierköpfe einzeln tragen
+
+Wähle **Ohne Tierkopf**, um den Bären-, Giraffen- oder Einhornanzug mit der
+eigenen Frisur und Brille zu tragen. Tatzen oder Hufe und der Schwanz bleiben
+am Anzug. Mit **Kein Kostüm** und einem der drei Tierköpfe trägst du ihn zur
+Alltagskleidung. Du kannst auch den Kopf eines anderen Tiers aufsetzen, etwa
+den Giraffenkopf zum Bärenanzug.
+
+| `mascotHead` | Auswahl | Wirkung |
+| --- | --- | --- |
+| 1 | Automatisch | Zum Tieranzug gehört der passende Kopf. Sonst bleibt der eigene Kopf sichtbar. |
+| 2 | Ohne Tierkopf | Der Tieranzug bleibt an, das Gesicht wird sichtbar. |
+| 3 | Bär | Bärenkopf mit runden Ohren |
+| 4 | Giraffe | Giraffenkopf mit geflecktem Hals und Mähne |
+| 5 | Pailletten-Einhorn | Einhornkopf mit Spiralhorn und Regenbogenmähne |
+
+Die Kopffarbe `mascotColor` steht anfangs auf **Automatisch** (1). Sie folgt
+der Farbe des getragenen Tieranzugs. Ohne Tieranzug trägt der Bär Kastanie,
+die Giraffe Ocker und das Einhorn Elfenbein. Die Werte 2 bis 129 entsprechen
+den 128 Stofffarben in ihrer bisherigen Reihenfolge. Der Druck bleibt auf dem
+Anzug. Gespeicherte Looks ohne die beiden Felder verwenden jeweils Automatisch.
+
 ## Zusammenspiel mit der Garderobe
 
 [Costumes.fit](../games/linden/character/costumes.lua) erhält dieselben Argumente
 wie `Dresses.fit`. `look.costume` bestimmt den Schnitt, `costumeColor` die Farbe und
 `costumePrint` den Druck. Ein Kostüm ersetzt Oberteil, Hose,
 Kleid, Jacke und Unterwäsche, solange es getragen wird.
-Bademode, Dienstkleidung und die Vorschau im Tätowierstudio haben Vorrang.
+Frühere vollständige Badeoutfits haben Vorrang vor dem gespeicherten Kostüm.
+Dienstkleidung und die Vorschau im Tätowierstudio blenden auch Tierköpfe aus.
 
 Jeder Schnitt hat eine geschlossene, blickdichte Hose, auch unter einem Rock.
 Die Stoffteile verwenden Material 15. Die zweite UV-Koordinate trennt Druck,
@@ -51,15 +74,22 @@ Hauttextur mit den ursprünglichen UV-Inseln für Tätowierungen. Die sichtbaren
 Beine gehen als Rückgabewert an `Stockings.fit`. Fußteile schließen mit
 `tucked = 0` an. Handschuhe und Schuhe bleiben separat wählbar.
 
-Beim Eulenball folgt die Maske dem Kopfgelenk. `Costumes.masked(look)` signalisiert
-der Garderobe und dem Zubehör, Brille und Gesichtsmaske vorübergehend auszublenden.
-Die gespeicherte Auswahl bleibt erhalten.
+Beim Eulenball folgt die Maske dem Kopfgelenk. Ein Tierkopf verdeckt sie,
+bis du ihn abnimmst. `Costumes.masked(look)` signalisiert bei beiden Varianten,
+dass Brille und Gesichtsmaske vorübergehend ausgeblendet werden.
 
-Bei den Nummern 17 bis 19 meldet `Costumes.mascot(look)` ein vollständiges
-Tierkostüm. Die Garderobe zeigt nur dessen geschlossene Teile. Die gewählte
-Frisur, Brille, Maske, Schmuck, Handschuhe, Strümpfe und Schuhe kehren beim
-Ausziehen zurück. Der Kopf folgt dem Kopfgelenk, der Schwanz bewegt sich mit
-dem Becken. An einer Sitzlehne können sich Schwanz oder Flügel mit der Lehne
+`Costumes.mascot(look)` erkennt den getragenen Tieranzug. `Costumes.head(look)`
+liefert unabhängig davon die Kostümnummer des Tierkopfs (17 bis 19) oder `nil`.
+
+| Sichtbar | Aufruf | Haut und Hals |
+| --- | --- | --- |
+| Tieranzug mit eigenem Gesicht | `Costumes.fit(…)` | `skinHead` mit der bisherigen Mimik. Der Einhornkragen klappt unter das Kinn. |
+| Tierkopf über Kleidung | `Costumes.fitHead(look, add, targets)` | `skinHands` lässt die Hände frei. Der Stoffeinsatz schließt an die 42 Punkte der Halsnaht an. |
+| Tieranzug mit Tierkopf | `Costumes.fitMascot(look, add)` | Die Kombination braucht keine Haut. Bei gleichem Tier und gleicher Farbe werden die ursprünglichen Gesamtmodelle verwendet. |
+
+Die Garderobe behält die Auswahl für Haare, Schmuck, Handschuhe, Strümpfe
+und Schuhe. Der Kopf folgt dem Kopfgelenk, der Schwanz bewegt sich mit dem
+Becken. An einer Sitzlehne können sich Schwanz oder Flügel mit der Lehne
 überschneiden.
 
 ## Modelle erzeugen und prüfen
@@ -67,14 +97,23 @@ dem Becken. An einer Sitzlehne können sich Schwanz oder Flügel mit der Lehne
 Der [Generator](../scripts/characters/costumes/build.py) verwendet die lokal
 eingerichteten [CC0-Grunddaten](../assets/characters/README.md), NumPy sowie
 die Schnitt- und Nahtfunktionen der Kleider und Unterwäsche. Die Motive entstehen
-aus eigenen Schnittmustern. Der erste Befehl erzeugt nur die beiden Dateien
-`assets/characters/costumes-{male,female}.glb`. Mit `--output` lässt sich ein
-separates Ziel angeben.
+aus eigenen Schnittmustern. Der [Kleidungsgenerator](../scripts/characters/garments.py)
+ergänzt die beiden Grundmodelle um getrennte Indexlisten für Kopf und Hände.
+Der Kostümgenerator schreibt `assets/characters/costumes-{male,female}.glb`.
+Mit `--output` lässt sich für die Kostüme ein separates Ziel angeben.
+
+Die ursprünglichen Modelle, ihre Namen und die Reihenfolge der Teile bleiben
+erhalten. Zusätzliche Indexlisten verweisen auf die vorhandenen Punkte, Textur-
+und Formdaten. Nur der Halsabschluss erhält eigene Geometrie. Die Form
+`mascotSolo` passt den unteren Giraffenhals und den oberen Einhornkragen bei
+getrennt getragenen Teilen an.
 
 ```sh
+build/characters/venv/bin/python -B scripts/characters/garments.py
 build/characters/venv/bin/python -B scripts/characters/costumes/build.py
+build/characters/venv/bin/python -B tests/wardrobe_assets.py
 build/characters/venv/bin/python -B tests/costumes_fit.py
-luajit tests/costumes.lua
+LUA_PATH='./?.lua;./?/init.lua;;' luajit tests/costumes.lua
 ./build-public/roleplaycity check3d costumes
 ```
 
@@ -82,9 +121,16 @@ Der [Geometrietest](../tests/costumes_fit.py) prüft 2.268 Passformen aus zwei
 Grundkörpern, 18 Schnitten, neun Staturen und sieben Muskelstufen. Er kontrolliert
 Nähte, Formgewichte, Druckmasken, Augenöffnungen, die geschlossene Hülle der
 Tieranzüge und die Deckung im Stehen und Sitzen.
-Der [Lua-Test](../tests/costumes.lua) prüft 36.864 Kombinationen aus Grundkörper,
-Schnitt, Farbe und Druck samt Speichern und Laden. Der
-[Grafiktest](../tests/costumes_graphics.lua) wechselt zwischen Kostümen und
-erzeugt in einem verdeckten Fenster 25 Bildtafeln unter `build/costumes-*.png`.
-`costumes-animals.png` zeigt alle drei Tiere auf beiden Grundkörpern.
-`costumes-unicorn.png` zeigt die Pailletten im Detail.
+Der [Halstest](../tests/costumes_heads.py) setzt die getrennten Dreiecke zu
+den Originalen zusammen und prüft die Halsnaht bei sechs Kopfhaltungen und
+neun Körperformen. Die [Lua-Tests](../tests/costumes.lua) kombinieren alle
+Farben und Drucke mit beiden Grundkörpern und prüfen die
+[Tierköpfe](../tests/mascots.lua) auch einzeln und über Kreuz.
+
+Der [Grafiktest](../tests/costumes_graphics.lua) erzeugt in einem verdeckten
+Fenster die bisherigen Bildtafeln unter `build/costumes-*.png` und acht weitere
+[Ansichten](../tests/mascots_graphics.lua) unter `build/mascots-*.png`.
+`mascots-open.png` zeigt die Tieranzüge mit freiem Gesicht,
+`mascots-shirt.png` die Köpfe zum Hemd und `mascots-run.png` die laufenden
+Figuren. `mascots-mix-1.png` und `mascots-mix-2.png` zeigen alle sechs
+Kombinationen aus einem Anzug und dem Kopf eines anderen Tiers.

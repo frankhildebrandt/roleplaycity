@@ -1,26 +1,14 @@
-"""Three complete animal costumes. No skin, hair, human hands or shoes are needed."""
+"""Three padded animal suits with detachable heads, their own mitts and built-in shoes."""
 
 import numpy as np
 
-from complexion import fade
 from dresses.applique import Surface
 
 from . import faces, giraffe, unicorn
 from .fabric import ACCENT, PEARL, STITCH
+from .neck import Neck
 from .onesie import coverall, limbs
 from .plush import GOLD, MILK, PLUSH, ROSE, TAGS, Plush, cap
-
-
-class Neck(Plush):
-    def skin(self, points):
-        """Keep the collar on the shoulders and carry the top of a long neck with the head."""
-        values = super().skin(points)
-        height = points[:, 1] - self.origin[1]
-        lower, upper = fade(0, -0.10, height), fade(0.026, 0.162, height)
-        values[:, 15:] *= 1 - (lower + upper)[:, None]
-        for joint, factor in (("spine_03", lower), ("head", upper)):
-            values[:, 15 + list(self.model.joints).index(joint)] = factor
-        return values
 
 
 def bib(shell, block):
@@ -55,14 +43,14 @@ def bear(shell, block, neck):
     neck.oval([0.084, -0.060, -0.186], [0.013, 0.013, 0.005], MILK + PEARL, 10, 5)
     tail = Plush(shell, model, "pelvis")
     tail.oval([0, -0.015, 0.182], [0.088, 0.087, 0.085], PLUSH, 14, 9)
-    faces.bear(Plush(shell, model, "head", (0, 0.039, -0.007)))
+    shell.headpiece(faces.bear, Plush(shell, model, "head", (0, 0.039, -0.007)))
 
 
-def bake(block):
+def bake(block, pieces):
     """Append the mascots after the fifteen costumes with exposed cuffs."""
     for cut, decorate in ((17, bear), (18, giraffe.dress), (19, unicorn.dress)):
         shell = coverall(block, cut)
         neck = Neck(shell, block.model, "neck_01")
         decorate(shell, block, neck)
         limbs(shell, block.model, cut)
-        shell.save(block.model, cut, TAGS if cut == 19 else TAGS[:7])
+        pieces.update(shell.save(block.model, cut, TAGS if cut == 19 else TAGS[:7]))
