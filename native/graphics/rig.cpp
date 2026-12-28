@@ -78,12 +78,13 @@ Surface::Surface(const std::string& path, int body, const std::string& code) {
 void Surface::upload(Image image, int body, const std::string& code) {
     if (!code.empty()) applyTattoos(image, body, code);
 #ifdef RPC_GPU
-    map = gpu::MeshTexture(gpu::uploadTexture(image, false));
+    *map = gpu::MeshTexture(gpu::uploadTexture(image, false));
 #else
-    map = LoadTextureFromImage(image);
-    if (!IsTextureValid(map)) throw std::runtime_error("Could not upload character texture");
-    GenTextureMipmaps(&map);
-    SetTextureFilter(map, TEXTURE_FILTER_TRILINEAR);
+    auto& texture = map->texture;
+    texture = LoadTextureFromImage(image);
+    if (!IsTextureValid(texture)) throw std::runtime_error("Could not upload character texture");
+    GenTextureMipmaps(&texture);
+    SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
 #endif
 }
 
@@ -196,7 +197,8 @@ void bindRig(sol::state& lua) {
     lua.new_usertype<Surface>("Surface",
                               sol::constructors<Surface(const std::string&),
                                                 Surface(int, const std::string&),
-                                                Surface(const std::string&, int, const std::string&)>());
+                                                Surface(const std::string&, int, const std::string&)>(),
+                              "patterns", &Surface::patterns);
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",

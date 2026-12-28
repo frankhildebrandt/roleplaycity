@@ -197,16 +197,16 @@ float stockingFoot(float across, bool second) {
 vec3 stockingColor(vec3 skin) {
     int fields = int(-detail.w / 64.0);
     int cut = (fields & 31) + 1;
-    int pattern = ((fields >> 5) & 15) + 1;
+    int pattern = ((fields >> 5) & 15) + ((fields >> 17) & 3) * 16 + 1;
     bool second = (fields & 512) != 0;
     int weave = ((fields >> 10) & 7) + 1;
-    int finish = (fields >> 13) + 1;
+    int finish = cut >= 22 ? 16 : ((fields >> 13) & 15) + 1;
     bool straps = finish == 8 || finish == 15;
     vec3 p = vec3(abs(rest.x), rest.yz) / (second ? 0.903 : 1.0);
     vec2 radial = stockingRadial(p, second);
     float u = atan(radial.x, radial.y) * 0.15915494;
     vec2 pixel = max(vec2(0.00001), vec2(length(fwidth(normalize(radial))) * 0.15915494, fwidth(p.y)));
-    float top = stockingTops[cut - 2];
+    float top = cut >= 22 ? 1.08 : stockingTops[cut - 2];
     float width = stockingWidth(top, finish);
     float depth = top - p.y;
     if (cut == 2) depth -= 0.17 * radial.y;
@@ -226,7 +226,16 @@ vec3 stockingColor(vec3 skin) {
     vec2 at = vec2(u, p.y);
     float density = stockingDensity(weave, at, pixel);
     vec3 cloth;
-    if (pattern >= 13) {
+    if (pattern > 16) {
+        vec4 tile = fabricTiles[pattern - 1];
+        // Close the repeat around the leg. An explicit footprint skips the angular seam.
+        vec2 repeats = vec2(max(1.0, round(0.42 * tile.w)), tile.w);
+        vec2 stepSize = pixel * repeats;
+        vec3 ink = fabricMask(fabricSheet, tile, vec2(u, -p.y) * repeats,
+                              vec2(stepSize.x, 0.0), vec2(0.0, stepSize.y));
+        cloth = clamp(fabricDye(pattern, dye, ink), 0.0, 1.0);
+        if (pattern <= 23) density = mix(density, 1.0, clamp(ink.r + ink.g, 0.0, 1.0));
+    } else if (pattern >= 13) {
         float motif = stockingGoth(pattern, at, pixel);
         bool sheer = weave >= 2 && weave <= 5;
         cloth = mix(dye, yarn, motif * (sheer ? 0.07 : 0.69));

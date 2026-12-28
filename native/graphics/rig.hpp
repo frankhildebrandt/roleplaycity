@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <tuple>
@@ -44,6 +45,16 @@ class SkinMesh {
 };
 
 class Surface {
+#ifdef RPC_GPU
+    using Map = gpu::MeshTexture;
+#else
+    struct Map {
+        Texture2D texture{};
+        ~Map() { UnloadTexture(texture); }
+    };
+#endif
+    std::shared_ptr<Map> map = std::make_shared<Map>();
+    std::shared_ptr<Map> sheet;
     void upload(Image image, int body, const std::string& code);
 
   public:
@@ -53,17 +64,14 @@ class Surface {
     Surface(const Surface&) = delete;
     Surface& operator=(const Surface&) = delete;
 
+    // Share only the atlas handle so a skin outliving the Lua swatch keeps its sampler valid.
+    void patterns(const Surface& atlas) { sheet = atlas.map; }
 #ifdef RPC_GPU
-    SDL_GPUTexture* texture() const { return map.get(); }
-
-  private:
-    gpu::MeshTexture map;
+    SDL_GPUTexture* texture() const { return map->get(); }
+    SDL_GPUTexture* patternMap() const { return sheet ? sheet->get() : nullptr; }
 #else
-    ~Surface() { UnloadTexture(map); }
-    Texture2D texture() const { return map; }
-
-  private:
-    Texture2D map{};
+    Texture2D texture() const { return map->texture; }
+    unsigned int patternMap() const { return sheet ? sheet->texture.id : 0; }
 #endif
 };
 

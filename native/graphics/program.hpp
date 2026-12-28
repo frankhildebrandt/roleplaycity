@@ -13,7 +13,8 @@ namespace rpc {
 // Units zero to eleven belong to raylib's material maps, of which only the first is in use.
 // OpenGL 3.3 guarantees sixteen of them.
 enum TextureUnit {
-    materialUnit = 7,
+    fabricUnit = 6,
+    materialUnit,
     reliefUnit,
     reflectionUnit,
     shadowUnit,
@@ -43,6 +44,7 @@ class Program {
                                          {"shadowMap", shadowUnit},
                                          {"shadowDepth", shadowDepthUnit},
                                          {"noiseMap", noiseUnit},
+                                         {"fabricSheet", fabricUnit},
                                          {"materialMap", materialUnit},
                                          {"reliefMap", reliefUnit},
                                          {"skyVolume", skylightUnit},

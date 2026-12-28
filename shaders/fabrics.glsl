@@ -20,20 +20,19 @@ const vec4 fabricTiles[68] = vec4[68](
 );
 
 // Use unwrapped gradients. Fade to the tile's own last mip before a tap can leave its repeated border.
-vec3 fabricMask(vec4 tile, vec2 at, vec2 dx, vec2 dy) {
+vec3 fabricMask(sampler2D atlas, vec4 tile, vec2 at, vec2 dx, vec2 dy) {
     vec2 center = tile.xy / 2048.0;
     float span = 0.75 * tile.z / 2048.0;
     vec2 coord = center + span * (fract(at) - 0.5);
-    vec3 ink = textureGrad(texture0, coord, span * dx, span * dy).rgb;
+    vec3 ink = textureGrad(atlas, coord, span * dx, span * dy).rgb;
     float footprint2 = max(dot(dx, dx), dot(dy, dy));
     if (footprint2 < 0.015625) return ink;
-    vec3 mean = textureLod(texture0, center, log2(tile.z)).rgb;
+    vec3 mean = textureLod(atlas, center, log2(tile.z)).rgb;
     return mix(ink, mean, smoothstep(0.015625, 0.10, footprint2));
 }
 
 // Two inks on a dyed ground. The third channel holds relief, or green leaves on botanical prints.
-vec3 fabricDye(int id, vec3 ink) {
-    vec3 dye = colDiffuse.rgb;
+vec3 fabricDye(int id, vec3 dye, vec3 ink) {
     bool pale = dot(dye, vec3(0.26, 0.63, 0.11)) > 0.52;
     vec3 thread = pale ? vec3(0.105, 0.17, 0.255) : vec3(0.975, 0.941, 0.847);
     vec3 accent = pale ? vec3(0.83, 0.36, 0.14) : vec3(0.98, 0.69, 0.29);
@@ -72,8 +71,10 @@ vec3 sequins(vec3 base, vec2 panel, float gradient) {
 }
 
 // Project one graphic onto the front panel before the pose is applied. The decal stays on the cloth.
-vec3 shirtPrint(vec3 fabric, int index, bool second) {
-    vec2 p = vec2(-rest.x, (second ? 1.172 : 1.300) - rest.y) / (second ? 0.214 : 0.236);
+vec3 shirtPrint(vec3 fabric, int index, bool second, bool crop) {
+    float middle = crop ? (second ? 1.218 : 1.317) : (second ? 1.172 : 1.270);
+    float width = crop ? 0.126 : (second ? 0.214 : 0.236);
+    vec2 p = vec2(-rest.x, middle - rest.y) / width;
     vec2 du = dFdx(p), dv = dFdy(p);
     if (rest.z >= -0.02 || max(abs(p.x), abs(p.y)) > 0.5) return fabric;
     vec2 center = vec2(index % 8, index / 8 + 5) * 256.0 + 128.0;
@@ -94,8 +95,9 @@ vec3 shirtPrint(vec3 fabric, int index, bool second) {
 vec3 fabricColor() {
     if (pass == 1) return vec3(1.0);
     int variant = max(1, int(detail.w));
-    int role = variant >= 8192 ? 0 : int(round(secondary.x));
-    if (variant >= 8192) variant = clamp(variant - 8192, 1, 64);
+    int panel = variant >> 13;
+    int role = panel != 0 ? 0 : int(round(secondary.x));
+    if (panel != 0) variant = clamp(variant & 8191, 1, 64);
     int id = (role >= 1 && role <= 4) ? 64 + role : 1 + ((variant - 1) & 63);
     vec4 tile = fabricTiles[id - 1];
     vec2 radial = vec2(rest.x, (rest.z + 0.025) * 1.35);
@@ -118,14 +120,22 @@ vec3 fabricColor() {
             vec2 shift = vec2(0.0, 0.25 * height * split);
             du.y *= 1.0 - 0.5 * split;
             dv.y *= 1.0 - 0.5 * split;
-            vec3 ink = 0.5 * (fabricMask(tile, at - shift, du, dv) + fabricMask(tile, at + shift, du, dv));
-            return clamp(fabricDye(id, ink), 0.0, 1.0);
+            vec3 ink = 0.5 * (fabricMask(texture0, tile, at - shift, du, dv) + fabricMask(texture0, tile, at + shift, du, dv));
+            return clamp(fabricDye(id, colDiffuse.rgb, ink), 0.0, 1.0);
         }
 #endif
     }
-    vec3 fabric = clamp(fabricDye(id, fabricMask(tile, at, du, dv)), 0.0, 1.0);
+    vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, fabricMask(texture0, tile, at, du, dv)), 0.0, 1.0);
     int decal = ((variant - 1) >> 6) & 63;
-    if (role == 0 && decal > 0 && decal <= 24) return shirtPrint(fabric, decal - 1, variant > 4096);
+    bool crop = decal > 25;
+    if (crop) decal -= 25;
+    if (role == 0 && decal > 0 && decal <= 24) return shirtPrint(fabric, decal - 1, variant > 4096, crop);
+    if (panel == 2) fabric *= 1.0 + 0.13 * layerRib(along, 0.0040);
+    if (panel == 3) {
+        float ribs = layerRib(along, 0.0058);
+        float trough = layerRib(along, 0.0116);
+        fabric *= 1.0 - 0.086 * ribs + 0.105 * trough;
+    }
     if (role == 5) return sequins(fabric, vec2(along, -rest.y), secondary.y);
     return fabric;
 }

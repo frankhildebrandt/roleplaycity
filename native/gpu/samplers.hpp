@@ -15,12 +15,14 @@ class Samplers {
                bool depth);
     void bind(SDL_GPURenderPass* pass, bool skin);
     void diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
+    void patterns(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
 
   private:
     SamplerHandle tiled, clamp, raw, compare;
     TextureHandle white, empty;
-    SDL_GPUTextureSamplerBinding world[9]{}, person[5]{};
+    SDL_GPUTextureSamplerBinding world[9]{}, person[6]{};
     SDL_GPUBuffer* grids[2]{};
     SDL_GPUTexture* current{};
+    SDL_GPUTexture* sheet{};
 };
 } // namespace rpc::gpu

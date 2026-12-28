@@ -49,14 +49,16 @@ void Samplers::scene(Materials& materials, Skylight& sky, Shadows& shadows, Targ
     world[6] = {mirror ? mirror : white.get(), clamp.get()};
     world[7] = person[3] = {sky.texture(), clamp.get()};
     world[8] = person[4] = {lamps.shadows().texture(), compare.get()};
+    person[5] = person[0];
     grids[0] = lamps.entries();
     grids[1] = lamps.cells();
 }
 
 void Samplers::bind(SDL_GPURenderPass* pass, bool skin) {
-    SDL_BindGPUFragmentSamplers(pass, 0, skin ? person : world, skin ? 5 : 9);
+    SDL_BindGPUFragmentSamplers(pass, 0, skin ? person : world, skin ? 6 : 9);
     SDL_BindGPUFragmentStorageBuffers(pass, 0, grids, 2);
     current = white.get();
+    sheet = nullptr;
 }
 
 void Samplers::diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture) {
@@ -65,5 +67,12 @@ void Samplers::diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture) {
     const SDL_GPUTextureSamplerBinding material{texture, tiled.get()};
     SDL_BindGPUFragmentSamplers(pass, 0, &material, 1);
     current = texture;
+}
+
+void Samplers::patterns(SDL_GPURenderPass* pass, SDL_GPUTexture* texture) {
+    if (sheet == texture) return;
+    const SDL_GPUTextureSamplerBinding atlas{texture, tiled.get()};
+    SDL_BindGPUFragmentSamplers(pass, 5, &atlas, 1);
+    sheet = texture;
 }
 } // namespace rpc::gpu

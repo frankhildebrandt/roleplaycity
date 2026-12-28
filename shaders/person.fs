@@ -23,13 +23,14 @@ vec3 position;
 #include "layers.glsl"
 #include "fabrics.glsl"
 #include "footwear.glsl"
-#include "stockings.glsl"
 #include "hair.glsl"
 #include "light.glsl"
 #include "daylight.glsl"
 #include "air.glsl"
 #include "surroundings.glsl"
 #include "lamps.glsl"
+uniform sampler2D fabricSheet;
+#include "stockings.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
