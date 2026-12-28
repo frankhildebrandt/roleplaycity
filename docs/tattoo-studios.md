@@ -9,19 +9,39 @@ Im Westhafen erkennst du das Backsteinhaus am Bullauge im blauen Giebel und am A
 
 Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herantreten und schließt hinter dir. Mit **E** kannst du die Tür auch von Hand bedienen, dich setzen und wieder aufstehen. Das WC liegt hinter dem Empfang. Stell dich zum Öffnen oder Schließen mit **E** direkt vor die Schiebetür. Sie lässt sich von beiden Seiten bedienen und hat kein Schloss. Die Instrumente auf dem Arbeitsschrank und das Terminbuch sind Dekoration.
 
-## Eine Tätowierung auswählen
+## Ein Motiv platzieren
 
-Stell dich im Verkaufsraum hin und drücke **K**. Mit **Q** und **E** wechselst du zwischen 48 Körperstellen. Die sechs Reiter springen direkt zu einer Körpergruppe. Auf der Motivleiste blätterst du durch vier Seiten mit je acht eigenen Zeichnungen. Beide Studios führen die vollständige Auswahl. Alle Tinten sind für alle Figuren verfügbar.
+Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 64 Motive an. Zu den 32 bisherigen Zeichnungen kommen je acht aus Punk, Gothic, Realismus und Blackout. Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
-Wähle ein Motiv und eine von acht Tinten. Die Felder darunter regeln Größe, Drehung und Lage. Mit der Maus drehst du die Vorschau und zoomst per Mausrad. Die Leertaste wechselt zwischen Detail und ganzer Figur. **V** zeigt das Motiv unter der eigenen Kleidung oder im blickdichten Studio-Outfit. Bei Kopf und Oberkörper blendet die Studioansicht störende Haare zeitweise aus.
+- **Linksklick** setzt das Motiv direkt auf die sichtbare Oberfläche. Halte die Taste zum Verschieben gedrückt.
+- Ziehe **rechts** zum Drehen und Neigen oder **mit gedrücktem Mausrad** zum Verschieben der Ansicht. Drehe das Rad zum Zoomen. **Leertaste** wechselt zwischen Detail und ganzer Figur.
+- **Q** und **E** wechseln zwischen 48 Kameraansichten. **Tab** springt zur nächsten Körpergruppe. Unter **Rumpf** findest du außerdem beide Seitenansichten und den Blick auf die Brustfalte von unten.
+- Stelle Größe (12 bis 350 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
+- **V** zeigt das Ergebnis mit deiner Kleidung. Wechsle zum Platzieren zurück zur glatten, blickdichten Studiofigur mit Slip. Deine Garderobe bleibt unverändert.
 
-Pro Stelle ist ein Motiv möglich. Rücktaste entfernt es, **Z** nimmt Änderungen zurück. **Esc** verwirft den Entwurf. Erst **Speichern** oder **Enter** bestätigt alle Änderungen. Der Server prüft den Standort und sichert das Ergebnis im Charakterprofil. Beim Verlassen des Studios bleiben die Motive auf der Haut. Ein vollständiger Charakterreset entfernt sie. Eine Preisabbuchung gibt es bisher nicht.
+**Z** macht Änderungen am Entwurf rückgängig. **Rücktaste** oder **Entf** entfernt den Entwurf. Mit **Esc** verlässt du die Vorschau. **Jetzt stechen** oder **Enter** fügt genau eine dauerhafte Schicht hinzu. Öffne das Studio für die nächste Schicht erneut. Es gibt bisher keine Preisabbuchung.
+
+## Alle Tattoos entfernen
+
+Wähle **Krankenhaus** auf der Inselkarte. Geh geradeaus durch den Eingang bis zum Empfang im Erdgeschoss (X −140, Z −124). Dort erscheint der Hinweis zur Tattooentfernung. Drücke **E** oder **K**, wähle **Entfernung prüfen** und bestätige mit **Ja, alle entfernen**. Bis dahin kannst du abbrechen.
+
+Die Entfernung betrifft alle Tätowierungen dieser Figur einschließlich früherer Motive. Einzelne Schichten lassen sich nach dem Stechen nicht mehr ändern oder entfernen. Ein freigegebener vollständiger Charakterreset löscht ebenfalls alle Motive. Für Studio und Empfang musst du stehen und außer Dienst sein.
 
 ## Einbau und Schnittstelle
 
 Die [Standorte](../games/linden/tattoos/studios.lua) enthalten die Schwellen und die Ankunftsabstände. Die Insel übernimmt beide als Ziele mit `service = "tattoo"`. Die [Gebäudegruppen](../games/linden/placements/tattoo/init.lua) platzieren Hüllen, Möbel, Türblätter und acht Lichtquellen je Standort. Die Eingangstüren nutzen die [Türliste](../games/linden/placements/eingangstueren.lua). Server und Client brauchen dieselben Platzierungen in derselben Reihenfolge. Die festen Gruppen bleiben außerhalb des vom Workshop erzeugten Bauplans.
 
 `require("games.linden.tattoos.studios").at(player)` liefert im Hauptraum von Stich & Sturm `1`, bei Mohn & Tinte `2`. Auf der Schwelle, im WC, auf anderen Etagen und draußen liefert die Funktion `nil`. `center(1)` und `center(2)` geben jeweils eine neue freie Position mit `x`, `z`, `yaw` im Bogenmaß und `floor = 0` zurück. Das Modul lädt keine Spielinstanz.
+
+## Speicherung und Übertragung
+
+Der Server prüft Standort, Zustand, Sitzung, Schichtanzahl und den neuen Eintrag. Der [Profilverweis](../games/linden/tattoos/journal.lua) ergänzt den unveränderten Altbestand einmalig um 23 Zeichen für Anzahl und Prüfsumme. Sichere die Profildatei und die gleichnamige Datei mit dem Zusatz `.ink` zusammen. Pro neuer Schicht kommen 14 Byte in der separaten Datei hinzu. Nur der im Profil bestätigte Teil der Datei gilt. Scheitert ein Profilwechsel, überschreibt der nächste Versuch den unbestätigten Rest. Bei fehlenden oder beschädigten bestätigten Daten lehnt der Server das Laden ab.
+
+Der [Nachrichtenaustausch](../games/linden/tattoos/stream.lua) läuft unabhängig von der Bewegung. Andere Figuren laden die Daten auf derselben Etage bis 24 m Entfernung. Bei Änderungen erhalten sie nur den neuen Stand mit Altbestand und die noch fehlenden Einträge. Je 100 ms werden pro Empfänger bis zu vier Figuren mit je einer Seite von höchstens 24 Einträgen bedient. Der Client prüft Reihenfolge und Prüfsummen. Eine initiale Übertragung von 10.003 Schichten für eine einzelne Figur braucht so rund 42 Sekunden.
+
+Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs Grundflächen und die Motivnummern sind Teil des Speicherformats. Änderungen daran benötigen eine Migration. Der [Renderer](../native/graphics/ink_canvas.cpp) berechnet die Schichten in kleinen Kacheln vor und verwendet die vorhandenen Hauttexturen. Nur der aktive Entwurf wird beim Verschieben neu aufgebaut.
+
+Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die 32 neuen Motive, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow.
 
 ## Modelle neu bauen
 
@@ -48,6 +68,9 @@ Beide Studios nutzen `tattoo_leuchte`, `tattoo_schrank`, `tattoo_farben` und `ta
 ```sh
 ./build-public/roleplaycity test tattoos
 ./build-public/roleplaycity check3d tattoos
+python3 tests/tattoo_pixels.py
+python3 tests/tattoo_motifs.py
+sh tests/tattoo_uv.sh
 ./build-public/roleplaycity test tattoo_studios
 ./build-public/roleplaycity test venues
 ./build-public/roleplaycity test island

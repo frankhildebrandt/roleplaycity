@@ -37,7 +37,8 @@ function Sessions:join(sim, player)
     if self.saved[name] then return false end
     local data, err = self.pending[name]
     if not data then data, err = self.store:read(name) end
-    if err or (data and not self.codec.restore(sim.world, player, sim.players, data, sim.game.radius)) then
+    if err or (data and not self.codec.restore(sim.world, player, sim.players, data, sim.game.radius))
+        or (self.codec.attach and not self.codec.attach(player, self.store)) then
         io.stderr:write("Could not load character profile\n")
         return false
     end

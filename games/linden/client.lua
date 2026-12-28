@@ -91,7 +91,9 @@ return {
     pushToTalk = function() return input.down(string.byte("V")) end,
     editor = require("games.linden.editor"),
     editorAt = function(world, me, session)
-        return (require("games.linden.tattoos.studios").at(me) or session.managed and venue(me))
+        local studios = require("games.linden.tattoos.studios")
+        if studios.clinic(me) and studios.ready(me) then return true end
+        return (studios.at(me) or session.managed and venue(me))
             and not Game.interaction(world, me, session.players)
     end,
     settings = require("games.linden.settings"),

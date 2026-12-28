@@ -27,4 +27,16 @@ function Studios.center(id)
     return {x = studio.x, z = studio.z - studio.side * 4.8, yaw = math.rad(studio.yaw), floor = 0}
 end
 
+function Studios.ready(player)
+    local s = player.state
+    return not (s.duty or s.sitting or s.car or s.bed or s.climb or s.ragdoll or s.lift
+        or s.carry or s.activity or player.economy and player.economy.rest > 0)
+end
+
+-- Stand at the public side of the reception counter, clear of the entrance.
+function Studios.clinic(player)
+    return (player.state.floor or 0) == 0 and math.abs(player.x + 140) <= 1.65
+        and player.z >= -124.65 and player.z <= -123.35
+end
+
 return Studios

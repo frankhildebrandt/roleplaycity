@@ -100,7 +100,12 @@ function Preview:draw(renderer, look, layout, time)
         overlay.glow(cx, ground, h * 0.36, h * 0.048, 0xc407171a)
         overlay.glow(cx, ground, h * 0.18, h * 0.018, 0xde07171a)
     end
-    renderer:studio(distance, target, 26, cx, cy, true)
+    cx, cy = cx + (self.panX or 0), cy + (self.panY or 0)
+    if self.player.studio then
+        self.camera = {distance=distance, target=target, cx=cx, cy=cy, pitch=self.pitch or 0,
+                       pixel=2*math.tan(math.rad(13))/h}
+    end
+    renderer:studio(distance, target, 26, cx, cy, true, self.pitch or 0)
     self.avatar:draw(renderer, self.player, time)
     renderer:finish()
 end

@@ -5,6 +5,8 @@
 #include "modules.hpp"
 #include "shirt_fit.hpp"
 #include "tattoos.hpp"
+#include "ink_mesh.hpp"
+#include "ink_canvas.hpp"
 #include "torso_shape.hpp"
 
 #include <raymath.h>
@@ -53,8 +55,11 @@ class Rig {
                 weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
                 weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f)};
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress")};
+            const int part = rpc::tattoos::partIndex(name);
+            const bool shared = (part > 0 && part < 6) || name == "briefs5";
+            const int pick = shared || weights.get_or("studio", false) ? part : -1;
             return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
-                                                   channels, shape, fit, figure);
+                                                   channels, shape, fit, figure, pick);
         }
         throw std::runtime_error("Missing mesh " + name);
     }
@@ -79,6 +84,17 @@ Surface::Surface(const std::string& path, int body, const std::string& code) {
     MeshImage pixels(LoadImage(path.c_str()));
     if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load texture " + path);
     upload(pixels.image, body, code);
+}
+
+// Only an empty path selects the illustrated torso. Never use a skin texture for that part.
+Surface::Surface(const std::string& path, int body, const std::string& code, const InkCanvas& layers,
+                 const InkCanvas& draft) {
+    MeshImage pixels(path.empty() ? GenImageColor(InkCanvas::side, InkCanvas::side, WHITE)
+                                  : LoadImage(path.c_str()));
+    if (!IsImageValid(pixels.image)) throw std::runtime_error("Could not load tattoo surface");
+    if (!code.empty()) applyTattoos(pixels.image, body, code);
+    layers.compose(pixels.image, &draft);
+    upload(pixels.image, body, "");
 }
 
 void Surface::upload(Image image, int body, const std::string& code) {
@@ -203,12 +219,15 @@ void Pose::upload(int location) {
 #endif
 
 void bindRig(sol::state& lua) {
+    lua.new_usertype<InkCanvas>("InkCanvas", sol::constructors<InkCanvas()>(), "append", &InkCanvas::append,
+                                "touches", &InkCanvas::touches);
     lua.new_usertype<Surface>("Surface",
-                              sol::constructors<Surface(const std::string&),
-                                                Surface(int, const std::string&),
-                                                Surface(const std::string&, int, const std::string&)>(),
+                              sol::constructors<Surface(const std::string&), Surface(int, const std::string&),
+                                                Surface(const std::string&, int, const std::string&),
+                                                Surface(const std::string&, int, const std::string&,
+                                                        const InkCanvas&, const InkCanvas&)>(),
                               "patterns", &Surface::patterns);
-    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor);
+    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",
                            &Pose::blend);

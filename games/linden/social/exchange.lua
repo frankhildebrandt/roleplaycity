@@ -133,6 +133,7 @@ end
 
 function Exchange:update()
     for _, player in pairs(self.sim.players) do
+        Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
         local call = player.call
         if call and call.expires and self.sim.tick >= call.expires then self.calls:finish(player, "missed") end

@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -25,10 +26,20 @@ struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
 
+class Pose;
 class SkinMesh {
+    struct Picking {
+        int body, part;
+        std::vector<float> positions, uv, joints, weights;
+        std::vector<unsigned short> indices;
+    };
+    std::unique_ptr<Picking> pickData;
+
   public:
     SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure);
+             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
+    std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
+                                          float limit) const;
     SkinMesh(const SkinMesh&) = delete;
     SkinMesh& operator=(const SkinMesh&) = delete;
 #ifdef RPC_GPU
@@ -46,6 +57,7 @@ class SkinMesh {
 #endif
 };
 
+class InkCanvas;
 class Surface {
 #ifdef RPC_GPU
     using Map = gpu::MeshTexture;
@@ -63,6 +75,8 @@ class Surface {
     explicit Surface(const std::string& path);
     Surface(int body, const std::string& ink);
     Surface(const std::string& path, int body, const std::string& code);
+    Surface(const std::string& path, int body, const std::string& code, const InkCanvas& layers,
+            const InkCanvas& draft);
     Surface(const Surface&) = delete;
     Surface& operator=(const Surface&) = delete;
 
@@ -86,6 +100,10 @@ class Pose {
     void blend(const std::string& joint, float x, float y, float z, float w, float weight);
     std::tuple<float, float, float> pivot(const std::string& joint) const;
     std::tuple<float, float, float> point(const std::string& joint, float x, float y, float z);
+    const auto& transforms() {
+        update();
+        return matrices;
+    }
     Matrix matrix(const std::string& joint);
 #ifdef RPC_GPU
     const std::array<float16, jointLimit>& palette();

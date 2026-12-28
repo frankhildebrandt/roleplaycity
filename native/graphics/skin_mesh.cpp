@@ -32,7 +32,7 @@ void deform(std::vector<float>& positions, std::vector<float>& normals, const cg
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
-                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure) {
+                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
         !part.indices || !part.indices->count || targets.size() > part.targets_count ||
@@ -140,6 +140,10 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     rlDisableVertexArray();
     rlDisableVertexBuffer();
 #endif
+    if (pickPart >= 0) {
+        pickData.reset(new Picking{shape.body, pickPart, std::move(positions), std::move(uv),
+                                   std::move(joints), std::move(weights), std::move(indices)});
+    }
 }
 
 #ifndef RPC_GPU

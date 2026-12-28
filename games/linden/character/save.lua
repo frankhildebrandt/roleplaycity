@@ -3,11 +3,11 @@ local Ownership = require("games.linden.character.ownership")
 local Registration = require("games.linden.character.registration")
 local Voice = require("games.linden.voice")
 local place = require("games.linden.character.position")
-local Ink = require("games.linden.tattoos.codec")
+local Ink = require("games.linden.tattoos.journal")
 local Ladder = require("games.linden.walkways.ladder")
 local Economy = require("games.linden.economy.record")
 local limit = require("engine.profiles").limit
-local Save = {}
+local Save = {attach = Ink.load}
 
 local function validPose(point)
     return point and type(point.x) == "number" and math.abs(point.x) < math.huge

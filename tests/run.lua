@@ -20,7 +20,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "island_ma
                 "outfit_layers", "separates", "wardrobe_fit",
                 "neighbours", "collection", "footwear",
                 "avenue_crowns"}
-if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid"} end
+if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos"} end
 if not dedicated and arg[2] == "economy.ui" then suites = {arg[2]} end
 if arg[2] == "admissions" or arg[2] == "synchrony" or arg[2] == "sync.fanout" then suites = {arg[2]} end
 for _, suite in ipairs(suites) do

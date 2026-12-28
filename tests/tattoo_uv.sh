@@ -14,3 +14,7 @@ esac
     native/graphics/tattoos.cpp tests/tattoo_uv.cpp "$deps/raylib-build/raylib/libraylib.a" "$@" -o "$out/tattoo_uv"
 "$out/tattoo_uv" --fixture
 "$out/tattoo_uv"
+"${CXX:-c++}" -std=c++20 -O3 -Wall -Wextra -Wpedantic -Werror -Inative -isystem "$deps/raylib-src/src" \
+    native/graphics/ink_canvas.cpp native/graphics/ink_mesh.cpp tests/ink_canvas.cpp \
+    "$deps/raylib-build/raylib/libraylib.a" "$@" -o "$out/ink_canvas"
+"$out/ink_canvas"

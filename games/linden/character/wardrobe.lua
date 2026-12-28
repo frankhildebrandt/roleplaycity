@@ -137,10 +137,29 @@ local function morphs(look)
 end
 
 -- Cache ink as part of the skin only. An outfit change can keep the same painted surfaces.
-local function surface(file, body, ink)
+local function surface(file, body, ink, group)
     if file == Fabrics.texture then
         fabricAtlas = fabricAtlas or Surface.new(directory .. file)
         return fabricAtlas
+    end
+    if group and ink and ink.draft and not ink.draft:touches(group) then ink = ink.original end
+    if type(ink) == "table" then
+        local layered = ink.canvas or ink.draft
+        if not layered then return surface(file, body, ink.base) end
+        ink.textures = ink.textures or setmetatable({}, {__mode="v"})
+        local name = file or "canvas"
+        local key = body .. ":" .. name
+        if not ink.textures[key] then
+            ink.textures[key] = Surface.new(file and directory .. file or "", body, ink.base,
+                                            layered, ink.draft or layered)
+        end
+        return ink.textures[key]
+    end
+    if not file then
+        local code = ink or ""
+        local key = "canvas:" .. body .. ":" .. code
+        if not surfaces[key] then surfaces[key] = Surface.new(body, code) end
+        return surfaces[key]
     end
     local key = file
     if ink and ink ~= "" then key = file .. ":" .. ink end
@@ -158,6 +177,7 @@ function Wardrobe.fit(look, ink)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {}
+    targets.studio = look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve = Coats.sleeve(look)
     local function add(name, file, kind, color, shape, library)
@@ -167,10 +187,11 @@ function Wardrobe.fit(look, ink)
             targets.outerSleeve = sleeve
             key = key .. ":" .. sleeve
         end
+        if look.studio and name ~= "briefs5" then key = "studio:" .. key end
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
         targets.outerSleeve = nil
         meshes[key] = mesh
-        local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink) or file
+        local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink, look.studio and 1) or file
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
                              transparent = kind == 8}
         return parts[#parts]
@@ -185,14 +206,11 @@ function Wardrobe.fit(look, ink)
     local tone = complexion[look.skin]
     local skin = body .. tone[1] .. look.age .. ".jpg"
     local function lowerSkin()
-        return surface("layers-" .. skin, look.body, ink)
+        return surface("layers-" .. skin, look.body, ink, look.studio and 4)
     end
     -- The stylised torso needs an ink-only mask. Never substitute a skin photograph.
     local function studioMask()
-        local code = ink or ""
-        local key = "canvas:" .. body .. ":" .. code
-        if not surfaces[key] then surfaces[key] = Surface.new(look.body, code) end
-        return surfaces[key]
+        return surface(nil, look.body, ink, look.studio and 2)
     end
     if Outfit.mascot(look) then
         Costumes.fit(look, add, parts, targets, animated, lowerSkin)

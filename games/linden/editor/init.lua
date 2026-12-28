@@ -43,10 +43,12 @@ function Editor:open(player, sheet, ink)
     local profile = self.profile
     self:prepare(profile and profile.code or self.desired or player.state.look)
     self.preview.player.ink = ink
-    local studio = not sheet and require("games.linden.tattoos.studios").at(player)
+    local studios = require("games.linden.tattoos.studios")
+    local studio = not sheet and (studios.at(player) or studios.clinic(player) and 0)
     if studio then
+        if not ink or not studios.ready(player) then return self:finish() end
         self.mode = "studio"
-        self.studio = require("games.linden.tattoos.editor").new(self, studio, ink or "")
+        self.studio = require("games.linden.tattoos.editor").new(self, studio, ink)
         return
     end
     if not profile then return end

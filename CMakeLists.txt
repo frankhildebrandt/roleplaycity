@@ -41,7 +41,7 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
-foreach(suite protocol network capacity profiles economy rigid synchrony)
+foreach(suite protocol network capacity profiles economy rigid synchrony tattoos)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -94,6 +94,9 @@ add_executable(roleplaycity
     native/graphics/lamps.cpp
     native/graphics/rig.cpp
     native/graphics/tattoos.cpp
+    native/graphics/ink_mesh.cpp
+    native/graphics/ink_pick.cpp
+    native/graphics/ink_canvas.cpp
     native/graphics/skin_mesh.cpp
 )
 include(cmake/renderer.cmake)

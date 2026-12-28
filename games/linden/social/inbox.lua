@@ -12,7 +12,7 @@ local notices = {
 }
 
 function Inbox.new()
-    return setmetatable({contacts = {}, order = {}, ink = {}}, Inbox)
+    return setmetatable({contacts = {}, order = {}, ink = {}, streams = {}}, Inbox)
 end
 
 function Inbox:notify(title, detail, app, number)

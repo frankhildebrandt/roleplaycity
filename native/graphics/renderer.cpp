@@ -195,9 +195,14 @@ class Renderer {
     }
 
     void studio(float distance, float target, float fov, float centerX, float centerY,
-                sol::optional<bool> shadow) {
+                sol::optional<bool> shadow, sol::optional<float> pitch) {
         post.resetHistory();
-        view = {{0, target, -distance}, {0, target, 0}, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
+        const float tilt = pitch.value_or(0);
+        view = {{0, target - distance * std::sin(tilt), -distance * std::cos(tilt)},
+                {0, target, 0},
+                {0, 1, 0},
+                fov,
+                CAMERA_PERSPECTIVE};
         BeginMode3D(view);
         auto projection = rlGetMatrixProjection();
         projection.m8 = 1 - 2 * centerX / GetScreenWidth();

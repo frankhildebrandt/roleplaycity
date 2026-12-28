@@ -62,6 +62,7 @@ local function create(sim, player, action, age, look, name)
         if sim.world.occupants then sim.world.occupants:remove(fresh) end
         return "error"
     end
+    if reset then require("games.linden.tattoos.journal").discard(sim.profiles.store, player) end
     if sim.game.depart then sim.game.depart(sim.world, player) end
     fresh.snapshots, fresh.voiceBudget = player.snapshots, player.voiceBudget
     fresh.resetGranted, fresh.nextEdit = player.resetGranted, player.nextEdit

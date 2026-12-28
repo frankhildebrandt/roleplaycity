@@ -155,3 +155,18 @@ end
 for id, studio in ipairs(Studios) do visit(studio, id) end
 assert(#Studios == 2 and not Studios.center(3))
 print("Checked both tattoo studios, doors, walkable rooms and eleven usable seats")
+
+-- Walk straight in from the island destination, ending on the public side of the counter.
+assert(Game.action(world, player, players, "travel:krankenhaus"))
+assert(not Studios.clinic(player))
+player.move = {x=0,z=-1}
+for tick = 1, 420 do
+    Game.updateDoors(world, players, 1/60, Game.radius)
+    Game.step(world, player, player.move, 1/60, Game.radius)
+    if Studios.clinic(player) then break end
+end
+assert(Studios.clinic(player) and Studios.ready(player))
+assert(not Studios.at(player) and not world:blocked(player.x,player.z,Game.radius))
+for _, point in ipairs({{-140,-122,0}, {-140,-124,1}, {-140,-126,0}, {-138,-124,0}}) do
+    assert(not Studios.clinic({x=point[1],z=point[2],state={floor=point[3]}}))
+end

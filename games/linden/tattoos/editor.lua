@@ -1,59 +1,96 @@
 local Ink = require("games.linden.tattoos.codec")
+local Layer = require("games.linden.tattoos.layer")
 local Layout = require("games.linden.tattoos.layout")
 local Studios = require("games.linden.tattoos.studios")
 local Look = require("games.linden.character.look")
+local pick = require("games.linden.tattoos.pick")
 local Studio = {layout = Layout.new, draw = require("games.linden.tattoos.panel"), control = require("games.linden.tattoos.input")}
 Studio.__index = Studio
-local errors = {denied="Nur im Studio im Stehen möglich.", busy="Kurz warten, dann erneut speichern.",
-    invalid="Dieses Motiv ist ungültig.", error="Speichern fehlgeschlagen. Bitte erneut versuchen."}
+local errors = {denied="Hier im Stehen und außer Dienst möglich.", busy="Kurz warten, dann erneut versuchen.",
+    stale="Stand geändert. Bitte neu öffnen.", invalid="Ungültiges Motiv.", error="Speichern fehlgeschlagen."}
 
-function Studio.new(editor, id, code)
-    local designs = assert(Ink.decode(code))
-    local self = setmetatable({editor=editor, id=id, name=Studios[id].name,
-        designs=designs, original=code, page=id == 1 and 1 or 3, history={}}, Studio)
-    self:focus(next(designs) or 29)
+function Studio.new(editor, id, original)
+    local clinic = id == 0
+    local self = setmetatable({editor=editor, id=id, clinic=clinic, original=original,
+        count=original.count+#original.base/7, name=clinic and "Klinik Lindenholm" or Studios[id].name,
+        design={body=editor.draft.body, motif=id == 1 and 33 or 49, dye=9, size=105, angle=0},
+        history={}, page=id == 1 and 5 or 7}, Studio)
+    self:focus(11)
+    if clinic then editor.preview.zoom = 0 end
     return self
 end
 
--- The preview outfit and uncovered head never enter the character or wardrobe packet.
+-- Original layers are immutable. Undo and discard only ever replace the pending design.
 function Studio:preview()
-    local editor, region = self.editor, self.region
+    local editor = self.editor
     local player = editor.preview.player
-    player.studio, player.region, player.ink = not self.outfit, region, Ink.encode(self.designs)
+    player.studio, player.region = not self.outfit, self.region
+    local layer = Layer.encode(self.design)
+    if layer ~= self.layer then
+        self.layer, player.ink = layer, self.original
+        if layer then
+            local draft = InkCanvas.new()
+            assert(draft:append(layer))
+            player.ink = {original=self.original, base=self.original.base, canvas=self.original.canvas, draft=draft}
+        end
+    end
+    self.draft = editor.draft
     if not self.outfit then
         local look = Look.decode(Look.encode(editor.draft))
         look.hat, look.glasses, look.mask, look.jacket = 1, 1, 1, 1
-        if region <= 19 then look.hair = 9 end
+        if self.region <= 19 then look.hair = 9 end
         self.draft = look
-    else
-        self.draft = editor.draft
     end
     editor.error = nil
 end
 
 function Studio:focus(region)
     self.region = (region-1)%#Ink.regions + 1
-    local view, design = Ink.regions[self.region], self.designs[self.region]
+    local view = Ink.regions[self.region]
     local preview = self.editor.preview
     preview.region, preview.player.yaw, preview.zoom = view, view.yaw, 1
+    preview.pitch, preview.panX, preview.panY = 0, 0, 0
     for i, first in ipairs(Layout.starts) do if self.region >= first then self.group = i end end
-    if design then self.page = math.ceil(design.motif/8) end
     self:preview()
 end
 
-function Studio:edit(field, value)
-    local current = self.designs[self.region]
-    if not current and field ~= "motif" or current and current[field] == value and field ~= "remove" then return end
-    local undo = self.history
-    undo[#undo+1] = {self.region, self.editor.preview.player.ink}
-    if #undo > 64 then table.remove(undo, 1) end
+-- Keep the arms out of the side view and look upward across the lower contour.
+function Studio:contour(index)
+    self:focus(11)
+    local view = self.editor.preview
+    local lower = index == 2
+    view.region = {name=Layout.views[index], down=lower and 0.31 or 0.33, height=0.36, width=0.36}
+    view.player.yaw, view.pitch = (index-2)*1.15, lower and 0.51 or 0.12
+end
+
+function Studio:remember()
+    local copy = {}
+    for key, value in pairs(self.design) do copy[key] = value end
+    self.history[#self.history+1] = copy
+    if #self.history > 64 then table.remove(self.history, 1) end
+end
+
+function Studio:place(x, y, dragging)
+    if self.outfit or self.clinic then return end
+    local face, u, v = pick(self.editor.preview, x, y)
+    if not face then return end
+    local d = self.design
+    if face == d.face and d.u == u and d.v == v then return end
+    if not dragging then self:remember() end
+    d.face, d.u, d.v = face, u, v
+    self:preview()
+    return true
+end
+
+function Studio:edit(field, value, dragging)
+    local d = self.design
+    if self.clinic or field ~= "remove" and d[field] == value then return end
+    if not dragging then self:remember() end
     if field == "remove" then
-        self.designs[self.region] = nil
+        d.face, d.u, d.v = nil, nil, nil
     else
-        local design = current or Ink.default()
-        design[field] = value
-        self.designs[self.region] = design
-        self.page = math.ceil(design.motif/8)
+        d[field] = value
+        if field == "motif" then self.page = math.ceil(value/8) end
     end
     self:preview()
 end
@@ -61,28 +98,38 @@ end
 function Studio:undo()
     local previous = table.remove(self.history)
     if not previous then return end
-    self.designs = Ink.decode(previous[2])
-    self:focus(previous[1])
+    self.design, self.page = previous, math.ceil(previous.motif/8)
+    self:preview()
 end
 
 function Studio:save()
-    local code = self.editor.preview.player.ink
-    if code == self.original then return self.editor:finish() end
+    if self.clinic then
+        if self.count == 0 then return self.editor:finish() end
+        if not self.confirm then self.confirm = true return end
+    elseif not self.layer then
+        self.editor.error = "Klicke zuerst auf die Figur."
+        return
+    end
     self.editor.pending, self.send = true, true
 end
 
 function Studio:sync(session, me)
-    local inbox = session.inbox
+    local inbox, editor = session.inbox, self.editor
+    if self.editor.pending and not self.send and inbox.studioToken == self.original.token and inbox.studio then
+        local status = inbox.studio
+        inbox.studio, editor.pending = nil, nil
+        if status == "saved" then return editor:finish() end
+        editor.error = errors[status] or errors.error
+        self.confirm = nil
+    end
+    if not me or not Studios.ready(me) or (self.clinic and not Studios.clinic(me))
+        or (not self.clinic and Studios.at(me) ~= self.id) or inbox.ink[me.id] ~= self.original then
+        return editor:finish()
+    end
     if self.send then
         inbox.studio, self.send = nil, false
-        session:action("app ink " .. self.editor.preview.player.ink)
-    elseif self.editor.pending and inbox.studio then
-        local status = inbox.studio
-        inbox.studio, self.editor.pending = nil, nil
-        if status == "saved" then return self.editor:finish() end
-        self.editor.error = errors[status] or errors.error
-    elseif me and not self.editor.pending and Studios.at(me) ~= self.id then
-        self.editor:finish()
+        local action = self.clinic and "erase ALL" or self.id .. " " .. self.layer
+        session:action(("app ink %d %.0f %s"):format(self.original.token, self.original.count, action))
     end
 end
 

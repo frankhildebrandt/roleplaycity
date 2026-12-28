@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/characters/ink"))
 
 import flash
+import nocturne
 from inkpen import render
 
 
@@ -76,6 +77,23 @@ class TattooMotifs(unittest.TestCase):
             with self.subTest(motif=number, name=name):
                 delta = ImageChops.difference(self.cell(number), render(recipe))
                 self.assertIsNone(delta.getbbox())
+
+    def test_new_flash(self):
+        """Keep all 32 layered designs, captions and tint previews in lockstep."""
+        directory = ROOT / "assets/characters/ink"
+        names = [name for name, _ in nocturne.MOTIFS]
+        self.assertEqual(len(names), 32)
+        self.assertEqual(len(set(names)), 32)
+        catalogue = (ROOT / "games/linden/tattoos/nocturne.lua").read_text(encoding="utf-8")
+        self.assertEqual(catalogue.split('"')[1::2], names)
+        with Image.open(directory / "nocturne.png") as atlas, Image.open(directory / "swatches.png") as swatches:
+            self.assertEqual(atlas.size, (2048, 1024))
+            for i, (name, recipe) in enumerate(nocturne.MOTIFS):
+                x, y = 256*(i%8), 256*(i//8)
+                tile = atlas.crop((x, y, x+256, y+256))
+                self.assertIsNotNone(tile.getbbox(), name)
+                self.assertTrue(tile.tobytes() == nocturne.render(recipe).tobytes(), name)
+            self.assertTrue(swatches.tobytes() == nocturne.swatches(atlas).tobytes())
 
     def test_rebuild(self):
         """Verify the complete packing path, including the hidden RGB pixels."""

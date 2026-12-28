@@ -1,0 +1,93 @@
+// Offline compositor checks against both shipped studio meshes.
+#include "graphics/ink_canvas.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <stdexcept>
+
+namespace {
+using rpc::InkCanvas;
+using Clock = std::chrono::steady_clock;
+constexpr int side = InkCanvas::side;
+using Pixels = std::vector<Color>;
+constexpr Color white{255, 255, 255, 73};
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+Pixels render(const InkCanvas& layers, const InkCanvas* draft = nullptr) {
+    Pixels pixels(side * side, white);
+    layers.compose({pixels.data(), side, side, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8}, draft);
+    return pixels;
+}
+
+bool equal(const Pixels& a, const Pixels& b) {
+    return std::memcmp(a.data(), b.data(), a.size() * sizeof(Color)) == 0;
+}
+
+void placement(const std::string& iris) {
+    InkCanvas base, draft;
+    check(base.append(iris) && base.touches(2), "missing contour");
+    const auto full = render(base);
+    size_t teal = 0, pigment = 0;
+    for (auto c : full) {
+        check(c.a == white.a, "alpha changed");
+        if (c.r < 230) ++pigment;
+        if (c.g > c.r + 50 && c.b > c.r + 50) ++teal;
+    }
+    check(teal > 20 && pigment > 500, "missing polychrome iris");
+    auto mono = iris;
+    mono[1] = 'A';
+    check(draft.append(mono), "invalid monochrome");
+    for (auto c : render(draft))
+        check(c.r == c.g && c.g == c.b, "monochrome hue");
+    auto preview = render(base, &draft);
+    check(!equal(preview, full), "overlap ignored");
+    check(!base.append(mono + "!" + mono.substr(1)) && !base.append(std::string(350, '0')), "invalid batch");
+    check(equal(render(base), full), "partial page modified skin");
+    check(base.append(mono) && equal(render(base), preview), "draft differs from append");
+    InkCanvas stacked;
+    check(stacked.append(iris + mono) && equal(render(stacked), preview), "batch composition differs");
+}
+
+// Replay the same 128 saved layers for each of eight edits, then reuse the painted prefix.
+void benchmark() {
+    std::string page;
+    for (int i = 0; i < 16; ++i) {
+        std::string code = "m91f002A7hJL5z";
+        code[5] = "0123456789ABCDEF"[i];
+        page += code;
+    }
+    auto load = [&](InkCanvas& canvas) {
+        for (int i = 0; i < 8; ++i)
+            check(canvas.append(page), "load page");
+    };
+    auto trial = [&](bool cache) {
+        InkCanvas fixed;
+        if (cache) load(fixed);
+        const auto start = Clock::now();
+        Pixels result;
+        for (int i = 0; i < 8; ++i) {
+            InkCanvas replay, draft;
+            if (!cache) load(replay);
+            check(draft.append(page.substr(i * 14, 14)), "draft");
+            result = render(cache ? fixed : replay, &draft);
+        }
+        const double ms = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+        std::printf("128 layers, 8 edits, %s: %.2f ms\n", cache ? "cached" : "replayed", ms);
+        return result;
+    };
+    auto baseline = trial(false);
+    check(equal(baseline, trial(true)), "replay differs from cache");
+}
+} // namespace
+
+int main() {
+    SetTraceLogLevel(LOG_WARNING);
+    placement("m91-0l1AS2eG38");
+    placement("m91-0l2AeAAbKH");
+    benchmark();
+    std::puts("PASS overlap, colour, monochrome, alpha, atomicity, both contours, draft and cache");
+}

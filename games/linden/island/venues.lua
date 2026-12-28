@@ -19,7 +19,7 @@ end
 local venues = {
     venue("shop", "Korn & Koje", "Brunnenplatz · Laden und Bankservice", 88, 1, 5.6),
     venue("restaurant", "Kutter & Klee", "Restaurant am Alten Markt", 18, -53, 5.8),
-    venue("krankenhaus", "Klinik Lindenholm", "Klinik am Stadtring West", -140, -122, 6.5),
+    venue("krankenhaus", "Klinik Lindenholm", "Stadtring West · Tattooentfernung am Empfang", -140, -122, 6.5),
     venue("autohaus", "Autohaus", "Schauraum am Osttor", 252, -4, 10.6),
     venue("kneipe", "Kuttermond", "Westhafen · Kneipe und Geldautomat", -3551, -711, 5.5),
     venue("motel", "Motel Strandläufer", "Oststrand · Motel und Geldautomat", 3116, -2118, 10),

@@ -78,6 +78,7 @@ function Hud:present(view, time)
     self:sync(view)
     if self.device then return display(self, view, time) end
     self:peek()
+    require("games.linden.tattoos.prompt")(view, self.fonts)
     if view.active and view.automatic then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30

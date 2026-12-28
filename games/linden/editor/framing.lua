@@ -51,6 +51,8 @@ end
 -- Both ends of the hair zoom follow the rig so long cuts stay clear of the controls.
 function Framing.place(preview, renderer, look, layout, time)
     local avatar, player, zoom = preview.avatar, preview.player, preview.zoom
+    local detail = math.max(1, zoom)
+    zoom = math.min(1, zoom)
     local w, h = layout.stage, layout.h
     local top = (layout.angles[1] or layout.zoom).y
     local fit = math.min(1, (top - 10) / (0.9 * h))
@@ -64,6 +66,7 @@ function Framing.place(preview, renderer, look, layout, time)
     end
     local full = math.max(span / fit, 0.82 * scale * h / w)
     local height = full * (1 - zoom) + math.max(view.height, view.width * h / w) * scale * zoom
+    height = height / detail
     local target = base * (1 - zoom) + y * zoom
     avatar:studioShadow(renderer, player, time, target, height + (view.bone and 0.65 or 0.40))
     local x, z = -math.sin(player.yaw) * 0.060 * scale, -0.10
