@@ -29,7 +29,7 @@ function Needs.consume(e, bag, id, confirmed)
         if hunger == e.hunger and thirst == e.thirst then return "satisfied" end
         e.hunger, e.thirst = hunger, thirst
     end
-    Bags.take(e[bag], id)
+    Bags.take(e, bag, id)
     return confirmed and "danger" or "used"
 end
 

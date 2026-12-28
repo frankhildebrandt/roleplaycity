@@ -18,6 +18,9 @@ local Goods = {
      kind = "RP-Pille", seconds = 180, speed = 1.55},
 }
 
-for _, good in ipairs(Goods) do Goods[good.id] = good end
+for index, good in ipairs(Goods) do
+    good.index = index
+    Goods[good.id] = good
+end
 
 return Goods

@@ -94,3 +94,36 @@ assert(Record.encode(again.economy) == sample)
 assert(journal.commit(profiles, again, nil))
 assert(Record.encode(again.economy) == sample and not again.ink)
 print(("Full profile including 1,000 additional tattoos: %d / %d bytes"):format(#complete, Profiles.limit))
+
+-- Save the same character with all positions, eight shortcuts and one fit per vehicle.
+local Bags = require("games.linden.economy.bags")
+local data = back.economy
+data.revision, data.garage = 999999999999, {}
+for kind in ipairs(require("games.linden.vehicles.catalog")) do data.garage[kind] = "100000" end
+local garage = assert(Record.encode(data)):match("(:G.+)$")
+for _, kind in ipairs({"pocket", "pack", "locker"}) do
+    local row = Bags.row(data, kind)
+    row[1], row[#row] = row[#row], row[1]
+    Bags.arrange(data, kind, row)
+end
+data.quick = {"beer", "water", "apple", "haze", "pastry", "bread", "spark", "tide"}
+local packed = assert(Game.profile.encode(back))
+local code = assert(Record.encode(data))
+assert(#packed <= Profiles.limit and code:sub(-#garage) == garage)
+assert(Record.encode(assert(restore(packed)).economy) == code)
+assert(not restore((packed:gsub(":S.", ":SZ"))))
+print(("With ordered stacks, eight bindings and garage: %d / %d bytes"):format(#packed, Profiles.limit))
+
+local plain = assert(Record.encode(Record.new()))
+local positions = "C00A" .. ("0"):rep(14) .. "A000000C"
+assert(Record.decode(plain .. ":S" .. positions))
+for _, bad in ipairs({positions:sub(1, -2), positions .. "A", "A" .. positions:sub(2),
+    "0" .. positions:sub(2), positions:sub(1, 4) .. "B" .. positions:sub(6), positions:sub(1, -2) .. "A",
+    positions:sub(1, -2) .. "L", positions .. ":S" .. positions, ("0"):rep(26)}) do
+    assert(not Record.decode(plain .. ":S" .. bad), bad)
+end
+for _, bad in ipairs({{[0] = "bread"}, {[9] = "apple"}, {"water", "water"}, {"pack"}, {false}, {3}}) do
+    local record = Record.new()
+    record.quick = bad
+    assert(not Record.encode(record))
+end

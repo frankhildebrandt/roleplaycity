@@ -10,7 +10,14 @@ local Recovery = require("games.linden.economy.recovery")
 local nearby = require("games.linden.social.nearby")
 local Service = {}
 
-local changed = {paid = true, moved = true, used = true, bought = true, danger = true}
+local changed = {paid = true, moved = true, used = true, bought = true, danger = true, bound = true}
+
+-- Only a returning owner with bindings needs a revision before opening the inventory.
+local function keys(exchange, player)
+    if next(player.economy.quick) then
+        exchange.send(player.id, "econ keys " .. player.economy.revision)
+    end
+end
 
 -- Reconnecting during the last warning must not silently skip it.
 function Service.join(exchange, player)
@@ -18,6 +25,7 @@ function Service.join(exchange, player)
     local e = player.economy
     if e.rest > 0 then return exchange.send(player.id, "econ sleep " .. e.rest) end
     Conditions.resume(exchange, player)
+    keys(exchange, player)
     if e.risk > 0 then return exchange.send(player.id, "econ note danger") end
     for _, key in ipairs({"thirst", "hunger"}) do
         if Needs.percent(e, key) >= Needs.critical then return exchange.send(player.id, "econ note critical" .. key) end
@@ -58,6 +66,7 @@ local function transfer(exchange, player, draft, here, verb, number, amount)
     if status ~= "paid" then return status end
     if not commit(sim, player, draft, peer, credit) then return "error" end
     exchange.send(peer.id, ("econ credit %s %s %s"):format(source, amount, player.number))
+    keys(exchange, peer)
     return status
 end
 
@@ -70,6 +79,7 @@ local function request(exchange, player, here, data)
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 5) == "tune " then return Garage(exchange.sim, player, action, draft, commit) end
     if Actions.busy(player) then return "busy" end
+    if action:match("^quick ") and Actions.handsBusy(player) then return "busy" end
     local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
     if verb == "give" or verb == "wire" then
         return transfer(exchange, player, draft, here, verb, number, amount)
@@ -108,6 +118,7 @@ local function salary(exchange, player)
     draft.online, draft.bank = e.online - Money.interval, e.bank + Money.salary
     if commit(exchange.sim, player, draft) then
         exchange.send(player.id, "econ salary " .. Money.salary)
+        keys(exchange, player)
     end
 end
 
@@ -121,6 +132,7 @@ function Service.step(exchange, player)
         exchange.send(player.id, "econ note " .. note)
     end)
     if transition then Recovery[transition](exchange, player) end
+    if transition == "awake" then keys(exchange, player) end
     if e.online >= Money.interval then salary(exchange, player) end
     return transition
 end
