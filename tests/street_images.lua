@@ -1,3 +1,5 @@
+local Changes = require("tests.surface_changes")
+
 local function read(path)
     local file = assert(io.open(path, "rb"))
     local pixels = file:read("*a")
@@ -53,30 +55,17 @@ return function(name, output, camera, render)
     if name ~= "querung" and name ~= "markt" and name ~= "oststrand" and name ~= "stadtring" then return end
     local width, height = window.renderSize()
     local path = output .. "/probe-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
-    local previous, counts, repeated, road = nil, {}, 0, 0
-    local start = name == "querung" and 0 or 4 * width * math.floor(height * 0.60)
+    local changes = Changes.new(width, height)
     for frame = 0, 7 do
         render(path)
         local pixels = read(path)
-        assert(#pixels == 4 * width * height)
+        changes:sample(pixels)
         if frame == 0 and name == "querung" then crossing(pixels, width, height) end
-        if previous then
-            for i = 1, #pixels, 4 do
-                local r, g, b = pixels:byte(i, i + 2)
-                local x, y, z = previous:byte(i, i + 2)
-                if math.max(math.abs(r-x), math.abs(g-y), math.abs(b-z)) > 40 then
-                    counts[i] = (counts[i] or 0) + 1
-                    if counts[i] == 3 then
-                        repeated = repeated + 1
-                        if i > start then road = road + 1 end
-                    end
-                end
-            end
-        end
-        previous = pixels
         for _, p in ipairs({camera.eye, camera.target}) do p.x, p.z = p.x + 0.00005, p.z + 0.00004 end
     end
+    local repeated = changes:count()
+    local road = changes:count(name == "querung" and 0 or math.floor(height * 0.60))
     print(("Flicker %s: %d unstable pixels, %d in road view"):format(name, repeated, road))
     assert(road < width * height / 100000, "Unstable pavement: " .. name)
-    assert(next(counts) and repeated < width * height / 10000, "Unstable or empty image: " .. name)
+    assert(changes.peak > 0 and repeated < width * height / 10000, "Unstable or empty image: " .. name)
 end

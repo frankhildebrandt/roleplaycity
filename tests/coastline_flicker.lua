@@ -1,9 +1,10 @@
 -- Eight subpixel steps. Three large changes at the same pixel suggest two surfaces fighting for depth.
+local Changes = require("tests.surface_changes")
 local failed = {}
 local function sweep(path, frame, name, x, y, z, tx, ty, tz, fov)
     local file = path .. "/coastline-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
-    local previous, counts, repeated, moved = nil, {}, 0, false
     local width, height = window.renderSize()
+    local changes = Changes.new(width, height)
     for i = 0, 7 do
         local dx, dz = 0.000028*i, 0.000022*i
         frame(x+dx, y, z+dz, tx+dx, ty, tz+dz, fov)
@@ -13,22 +14,11 @@ local function sweep(path, frame, name, x, y, z, tx, ty, tz, fov)
         local pixels = stream:read("*a")
         stream:close()
         assert(os.remove(file))
-        assert(#pixels == 4*width*height)
-        if previous then
-            moved = moved or pixels ~= previous
-            for j = 1, #pixels, 4 do
-                local r, g, b = pixels:byte(j, j+2)
-                local a, u, v = previous:byte(j, j+2)
-                if math.max(math.abs(r-a), math.abs(g-u), math.abs(b-v)) > 40 then
-                    counts[j] = (counts[j] or 0)+1
-                    if counts[j] == 3 then repeated = repeated+1 end
-                end
-            end
-        end
-        previous = pixels
+        changes:sample(pixels)
     end
+    local repeated = changes:count()
     print(("Flicker %-15s %4d / %d pixels"):format(name, repeated, width*height))
-    assert(moved, "No visible camera movement in " .. name)
+    assert(changes.peak > 0, "No visible camera movement in " .. name)
     if repeated >= width*height/10000 then failed[#failed+1] = name end
 end
 

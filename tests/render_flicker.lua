@@ -1,6 +1,15 @@
 -- With a scene name, export raw frames. Measure four interiors by default or every camera with "all".
 local Scenes = require("tests.render_scenes")
+local Changes = require("tests.surface_changes")
 local Flicker = {}
+
+-- Use the same walkable positions as the building tours, in metres from the front wall.
+local function room(id, x,z, tx,tz, name)
+    local p = require("games.linden.island.atlas").targets[id].origin
+    local yaw = math.rad(p.yaw or 0)
+    local c, s = math.cos(yaw), math.sin(yaw)
+    return {name = name or id, x = p.x+c*x+s*z, z = p.z-s*x+c*z, yaw = math.atan2(tx-x, z-tz)-yaw}
+end
 
 Flicker.list = {
     {name = "cafe", x = -2.1, z = -2.6, yaw = 0.5},
@@ -14,6 +23,18 @@ Flicker.list = {
     {name = "autohaus", x = 252, z = -8, yaw = 0.2},
     {name = "motel", x = 3122.6, z = -2120, yaw = 0.3},
     {name = "kneipe", x = -3551, z = -714, yaw = 0.2},
+    {name = "stich", x = -3523.96, z = -713.03, yaw = -0.31},
+    {name = "mohn", x = 525.04, z = 3486.03, yaw = math.pi + 0.31},
+    room("lichtflut", -6.35,-8.97, -8.64,-12.56),
+    room("speicher", -3.61,-8.91, -5.2,-12.21),
+    room("deichhaus", 0.22,-4.728, 4.325,-2.45),
+    room("kuestenvilla", -0.27,-4.28, 6.74,-8.55),
+    room("moewenhof", 5.544,-3.628, 4.091,-0.648),
+    room("lotsenreihe", -0.24,-2.78, -3.15,-4.874),
+    room("zwillingshaus", -1.374,-1.631, -7.029,-5.414),
+    room("gaengeviertel", -6.74,-24.38, -11.23,-22.54),
+    room("gaengeviertel", -17.769,-22.399, -19.597,-24.36, "seilerei"),
+    room("gaengeviertel", 18.89,-25.67, 20.813,-21.955, "blechwerk"),
     {name = "kai", x = 2, z = 12, yaw = 4.83, outdoor = true},
     {name = "strasse", x = -108, z = 80, yaw = 0, outdoor = true},
     {name = "forst", x = -2894, z = -2680, yaw = 0.44, outdoor = true},
@@ -85,31 +106,21 @@ local interiors = {salon = true, baudi = true, wache = true, mode = true}
 -- pixel in a submillimetre walk instead point to competing surfaces.
 local function probe(scene)
     local file = "build/surface-" .. scene.name .. "-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
-    local previous, counts, repeated = nil, {}, 0
+    local width, height = window.renderSize()
+    local changes = Changes.new(width, height)
     local function capture(client)
         client:render(0, file)
         local stream = assert(io.open(file, "rb"))
         local pixels = stream:read("*a")
         stream:close()
         assert(os.remove(file))
-        local width, height = window.renderSize()
-        assert(#pixels == 4 * width * height)
-        if previous then
-            for i = 1, #pixels, 4 do
-                local r, g, b = pixels:byte(i, i + 2)
-                local x, y, z = previous:byte(i, i + 2)
-                if math.max(math.abs(r-x), math.abs(g-y), math.abs(b-z)) > 40 then
-                    counts[i] = (counts[i] or 0) + 1
-                    if counts[i] == 3 then repeated = repeated + 1 end
-                end
-            end
-        end
-        previous = pixels
+        changes:sample(pixels)
     end
     local function check()
-        print(("Flicker %s: %d unstable pixels"):format(scene.name, repeated))
-        assert(next(counts), "No visible camera movement in " .. scene.name)
-        assert(repeated < #previous / 40000, "Unstable surfaces in " .. scene.name)
+        local repeated = changes:count()
+        print(("Flicker %s: %d unstable pixels, peak %d"):format(scene.name, repeated, changes.peak))
+        assert(changes.peak > 0, "No visible camera movement in " .. scene.name)
+        assert(repeated < width * height / 10000, "Unstable surfaces in " .. scene.name)
     end
     return capture, check
 end
