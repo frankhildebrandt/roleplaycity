@@ -27,8 +27,11 @@ def collar(shell, guide, cut):
     height = {"rib": 0.021, "lapel": 0.022, "stand": 0.055, "shirt": 0.046, "shawl": 0.043}[cut.collar]
     top = shifted(edge, 0.007 * radial + (0.45 + 0.55 * rear) * [0, height, 0])
     fold = shifted(top, 0.008 * radial + [0, -0.004, 0])
-    base = shifted(edge, 0.023 * radial + [0, -0.008, 0])
-    shell.facing([top, fold, base], [STITCH, CLOTH], shifted(edge, -0.005 * radial), closed=False)
+    # Let the facing overlap the cut neckline through the shoulder roll of a walking pose.
+    overlap = rear * [0, -0.010, 0] if cut.collar == "lapel" else 0
+    base = shifted(edge, 0.023 * radial + [0, -0.008, 0] + overlap)
+    inside = shifted(edge, -0.005 * radial + overlap)
+    shell.facing([top, fold, base], [STITCH, CLOTH], inside, closed=False)
 
 
 def lapel(panel, side, style):

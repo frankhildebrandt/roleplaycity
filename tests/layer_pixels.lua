@@ -3,10 +3,10 @@ return function(examples)
     local name = "probe-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
     local w, h = window.renderSize()
     local width, height = w / 4, h / 2
-    local function capture(turn, change, pose, shape)
+    local function capture(turn, change, pose, shape, step)
         examples(name, function(p, look, index)
             p.yaw = turn
-            if pose == "walk" then p.lead, p.speed = 33, 2.75 end
+            if pose == "walk" then p.lead, p.speed = step or 33, 2.75 end
             if pose == "seat" then p.state.sitting = true end
             if change then change(look, index) end
         end, shape)
@@ -74,5 +74,14 @@ return function(examples)
             assert(through == 0, ("Shirt through jacket in %s tile %d (%d pixels)"):format(pose, i, through))
         end
     end
-    print("PASS combinations | real chest, strap and briefs pixels, 16 moving armholes, 40 closed backs across poses")
+    -- Look straight through the raised collar at the nape while each shoulder rolls forwards.
+    for _, pose in ipairs({{19, 0.268}, {28, 0.310}, {37, 0.262}, {46, 0.300}}) do
+        local step, collar = unpack(pose)
+        local a, b = capture(math.pi, red, "walk", nil, step), capture(math.pi, blue, "walk", nil, step)
+        for _, i in ipairs({2, 6}) do
+            local through = diff(a, b, i, collar, 0.38, 0.075)
+            assert(through == 0, ("Shirt through collar in tile %d at step %d (%d pixels)"):format(i, step, through))
+        end
+    end
+    print("PASS combinations | real chest, strap and briefs pixels, 16 moving armholes, 40 closed backs, 8 collars")
 end
