@@ -50,3 +50,10 @@ class Mount:
             rows.append(self.vertices(path + wire * (np.cos(t) * (x + y) + np.sin(t) * normal)))
         for start, end in zip(rows, rows[1:] + rows[:1]):
             self.shell.band(start, end, BUTTON)
+
+    def buckle(self, width=26, height=16):
+        """Fold the prong over one end of a brass frame."""
+        for sign in (-1, 1):
+            self.bar((-width, sign * height, 0), (width, sign * height, 0), 3, depth=2)
+            self.bar((sign * width, -height, 0), (sign * width, height, 0), 3, depth=2)
+        self.bar((-width, 0, 0), (4, 0, -3), 2)

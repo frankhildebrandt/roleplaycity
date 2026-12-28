@@ -15,12 +15,25 @@ Bottoms.names = {
     "Skate-Bermudas", "Cargohose", "Parachute-Hose", "Bandana-Shorts",
     "Shorts über Leggings", "Montagehose", "Malerbermudas", "Zunfthose",
     "Drapierte Hose", "Schlaghose", "Pluderhose", "Fächer-Culotte",
+    "Mom-Jeans", "Straight-Jeans", "Slim-Jeans", "Bootcut-Jeans", "Flare-Jeans",
+    "Bundfaltenhose", "Chino", "Marlenehose", "Paperbag-Hose", "Palazzo-Hose",
+    "Cargo-Jogger", "Cargo-Bermudas", "Zip-off-Cargohose", "Leinen-Culotte", "Jeansshorts",
+    "Bundfaltenshorts", "Leinenbermudas", "Carpenter-Jeans", "Warnschutzhose", "Matrosenhose",
+    "Reithose", "Barrel-Jeans", "Caprihose", "Patchwork-Jeans", "Schnürhose", "Puddle-Jeans",
 }
 
 local cropped = {
     [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true,
     [13] = true, [16] = true, [19] = true, [24] = true,
+    [36] = true, [38] = true, [39] = true, [40] = true, [41] = true, [47] = true,
 }
+
+-- A saved outfit only loads the library containing the selected cut.
+local function trousers(body, cut)
+    local name = cut < 25 and body or "extra-" .. body
+    if not rigs[name] then rigs[name] = Rig.new("assets/characters/bottoms-" .. name .. ".glb") end
+    return rigs[name]
+end
 
 -- A separate top or a visible bra uses the curved back of the shared waist.
 local function backEase(look)
@@ -34,8 +47,7 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     local cut = over and Pieces.over[look.shorts] or look.bottom
     local slot = over and "shorts" or "bottom"
     local body, shape = bodies[look.body], look.build .. look.fitness
-    if not over and not rigs[body] then rigs[body] = Rig.new("assets/characters/bottoms-" .. body .. ".glb") end
-    local rig = over and Tailoring.rig(look.body) or rigs[body]
+    local rig = over and Tailoring.rig(look.body) or trousers(body, cut)
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = backEase(look)
     targets.underShirt = 1 - targets.backEase

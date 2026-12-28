@@ -6,7 +6,7 @@ import numpy as np
 
 from dresses.applique import Surface
 from dresses.shell import Shell
-from underwear.panels import BAND, CLOTH, STITCH
+from underwear.panels import BAND, BUTTON, CLOTH, STITCH
 
 
 class Panel(Surface):
@@ -64,6 +64,14 @@ class Panel(Surface):
         self.pad(top, width + 0.004, 0.038, lift + 0.008, BAND, point=0.009)
         for side in (-1, 1):
             self.button(top[0] + side * width * 0.31, top[1] - 0.005, 0.006, lift + 0.011)
+
+    def zipper(self, path, lift=0.005):
+        """Inset the teeth into a wider placket and hang a short pull from the first end."""
+        self.tape(path, 0.016, BAND, lift)
+        teeth = (path[:-1] + path[1:]) / 2
+        self.tape(teeth, 0.005, BUTTON, lift + 0.003)
+        self.button(*path[0], 0.006, lift + 0.006)
+        self.tape(np.linspace(path[0], path[0] + [0.006, -0.025], 4), 0.008, BUTTON, lift + 0.009)
 
 
 @contextmanager

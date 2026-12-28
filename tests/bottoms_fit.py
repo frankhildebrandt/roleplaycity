@@ -2,14 +2,14 @@
 
 import numpy as np
 
+from bottoms_legs import lining, silhouettes
 from tattoo_layers import Part, at_origin, joined
 from underwear_assets import SHAPES, border, shapes
 from underwear_waist import closed
 from wardrobe_assets import ASSETS, Library, morph
 
 
-CUTS = range(2, 25)
-CROPPED = {2, 3, 4, 6, 7, 8, 13, 16, 19, 24}
+CROPPED = {2, 3, 4, 6, 7, 8, 13, 16, 19, 24, 36, 38, 39, 40, 41, 47}
 
 
 def material(lib, name, part, body):
@@ -29,8 +29,9 @@ def material(lib, name, part, body):
     assert part.texture == "fabrics.png" and (np.ptp(part.uv, axis=0) > 0.1).all()
     assert {0, 1, 2} <= set(role) <= {0, 1, 2, 4}
     assert (np.ptp(role[part.faces], axis=1) == 0).all()
-    if name in ("bottom12", "bottom18", "bottom19", "bottom20"):
-        assert 4 in role
+    index = int(name.removeprefix("bottom"))
+    if index in (12, 18, 19, 20) or index >= 25:
+        assert (4 in role) == (index != 33), name
 
 
 def fitted(lib, name, target):
@@ -69,19 +70,19 @@ def seated(lib, name, item):
     return rest, faces, targets
 
 
-def waist(body, hip, base, lib):
+def waist(body, hip, base, lib, indices):
     """Require overlapping closed rings on each side of the two waistband transitions."""
     tops, bras = Library("tops-" + body), Library("underwear-" + body)
     shirts = [base.garment(f"upper{i}") for i in range(1, 10)]
     cuts = [int(suffix) for name in tops.meshes if (suffix := name.removeprefix("topTrim")).isdigit()]
     separates = {i: (tops.garment(f"top{i}"), tops.garment(f"topTrim{i}")) for i in cuts}
     bridge = fitted(bras, "waist", "backEase")
-    tucked = [fitted(lib, f"bottom{i}", "underShirt") for i in CUTS]
-    exposed = [fitted(lib, f"bottom{i}", "backEase") for i in CUTS]
+    tucked = [fitted(lib, f"bottom{i}", "underShirt") for i in indices]
+    exposed = [fitted(lib, f"bottom{i}", "backEase") for i in indices]
     jacket = seated(base, "upper3", shirts[2])
     belly = seated(bras, "waist", bridge)
     seated_pairs = [(seated(lib, f"bottom{i}", plain), seated(lib, f"bottom{i}", curved))
-                    for i, plain, curved in zip(CUTS, tucked, exposed)]
+                    for i, plain, curved in zip(indices, tucked, exposed)]
     for build, fitness in SHAPES:
         def band(item):
             triangles = morph(item, hip, build, fitness)[item[1]]
@@ -99,26 +100,27 @@ def waist(body, hip, base, lib):
         for i, pair in separates.items():
             seal(f"top{i}", np.vstack([band(item) for item in pair]), upper)
         back = np.maximum(rear(band(bridge)), rear(band(separates[5][1])))
-        for i, plain, curved in zip(CUTS, tucked, exposed):
+        for i, plain, curved in zip(indices, tucked, exposed):
             seal(f"tucked{i}", band(plain), np.linspace(-0.027, 0.102, 12))
             fit = band(curved)
             seal(f"exposed{i}", fit, np.linspace(-0.027, 0.033, 6))
             assert (rear(fit) > back + 0.001).all(), (body, i, build, fitness, "back")
         jacket_band, belly_band = band(jacket), band(belly)
-        for i, (plain, curved) in zip(CUTS, seated_pairs):
+        for i, (plain, curved) in zip(indices, seated_pairs):
             seal(f"seat-shirt{i}", np.vstack((jacket_band, band(plain))), (0.025, 0.057, 0.080, 0.098))
             seal(f"seat-bra{i}", np.vstack((belly_band, band(curved))), (0.025, 0.037, 0.055))
     return len(separates)
 
 
-def check(body):
-    base, layers, lib = map(Library, (body, "layers-" + body, "bottoms-" + body))
+def check(body, prefix, indices):
+    base, layers, lib = map(Library, (body, "layers-" + body, prefix + body))
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
-    assert set(lib.meshes) == {f"bottom{i}" for i in CUTS} | {f"bottomLegs{i}" for i in CROPPED}
+    cropped = CROPPED.intersection(indices)
+    assert set(lib.meshes) == {f"bottom{i}" for i in indices} | {f"bottomLegs{i}" for i in cropped}
     hip = -base.bind[base.joints.index("pelvis"), 12:15].astype(float)
     feet = [Part(layers, name) for name in ("feet", "ankles")]
     profiles = set()
-    for i in CUTS:
+    for i in indices:
         name = f"bottom{i}"
         cloth = Part(lib, name)
         material(lib, name, cloth, body)
@@ -131,6 +133,8 @@ def check(body):
         if i not in CROPPED:
             assert not border(cloth, fitted=True)
             continue
+        if i >= 25:
+            lining(lib, name, cloth)
         name = f"bottomLegs{i}"
         legs = Part(lib, name)
         material(lib, name, legs, body)
@@ -140,13 +144,17 @@ def check(body):
         legs.fits = [np.zeros_like(legs.points)] * 2
         assert len(border(cloth, legs, fitted=True)) == 40
         assert all(joined(legs, foot) == 42 for foot in feet)
-    assert len(profiles) == len(CUTS)
-    tops = waist(body, hip, base, lib)
-    print(f"PASS {body} | 23 cuts, 63 shapes, 10 ankle pairs, 9 shirts, {tops} tops, bra waist and seat")
+    assert len(profiles) == len(indices)
+    if 50 in indices:
+        silhouettes(body, hip[1], lib)
+    tops = waist(body, hip, base, lib, indices)
+    print(f"PASS {prefix}{body} | {len(indices)} cuts, 63 shapes, {len(cropped)} ankle pairs, "
+          f"9 shirts, {tops} tops, bra waist and seat")
 
 
 if __name__ == "__main__":
     bodies = ("male", "female")
-    assert sum((ASSETS / f"bottoms-{body}.glb").stat().st_size for body in bodies) < 25 * 2**20
-    for body in bodies:
-        check(body)
+    for prefix, cuts, budget in (("bottoms-", range(2, 25), 25), ("bottoms-extra-", range(25, 51), 24)):
+        assert sum((ASSETS / f"{prefix}{body}.glb").stat().st_size for body in bodies) <= budget * 2**20
+        for body in bodies:
+            check(body, prefix, cuts)

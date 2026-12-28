@@ -5,6 +5,7 @@ local animated = {"blink1", "speech"}
 local cropped = {
     [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true,
     [13] = true, [16] = true, [19] = true, [24] = true,
+    [36] = true, [38] = true, [39] = true, [40] = true, [41] = true, [47] = true,
 }
 
 -- Capture the exact morphs at mesh creation, including the temporary waist adjustments.
@@ -23,13 +24,24 @@ end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 24)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 50)
+assert(Bottoms.names[24] == "Fächer-Culotte" and Bottoms.names[25] == "Mom-Jeans")
+assert(Bottoms.names[50] == "Puddle-Jeans" and Look.limits.bottom == #Bottoms.names)
+-- These two released codes select the layered running shorts and the last original cut.
+for cut, code in pairs({
+    [4] = "d002070VVVVVVOOOOOJ0000000000330222220000000000000003E_",
+    [24] = "d002070VVVVVVOOOOOJ000000000033022222000000000000000NE_",
+}) do
+    local old = Look.decode(code)
+    assert(old.bottom == cut and old.body == 2 and old.bottomColor == 15 and old.bottomPrint == 64)
+    assert(Look.encode(old) == code)
+end
 local unique = {}
 for _, label in ipairs(Bottoms.names) do
     assert(label:find("%S") and not unique[label])
     unique[label] = true
 end
-for _, look in ipairs({{}, {bottom = 0}, {bottom = 1}, {bottom = 25}}) do
+for _, look in ipairs({{}, {bottom = 0}, {bottom = 1}, {bottom = 51}}) do
     assert(Bottoms.fit(look) == nil)
 end
 assert(next(rigs) == nil)
@@ -38,7 +50,8 @@ assert(next(rigs) == nil)
 local count = 0
 local function check(look)
     local cut, shape = look.bottom, look.build .. look.fitness
-    local path = "assets/characters/bottoms-" .. bodies[look.body] .. ".glb"
+    local prefix = cut < 25 and "bottoms-" or "bottoms-extra-"
+    local path = "assets/characters/" .. prefix .. bodies[look.body] .. ".glb"
     local targets = {shape = shape, underShirt = 0.3, backEase = 0.6}
     local parts, texture, legMesh
     local clothes = {}
@@ -95,11 +108,16 @@ end
 
 for body = 1, 2 do
     for cut = 2, #Bottoms.names do
+        local look = Look.neutral()
+        look.body, look.bottom, look.bottomColor, look.bottomPrint = body, cut, 16, 64
+        local code = Look.encode(look)
+        assert(Look.decode(code).bottom == cut and Look.encode(Look.decode(code)) == code)
         for build = 1, Look.limits.build do
             for fitness = 1, Look.limits.fitness do
                 check({body = body, bottom = cut, build = build, fitness = fitness})
             end
         end
+        if cut == 24 then assert(not rigs["assets/characters/bottoms-extra-" .. bodies[body] .. ".glb"]) end
     end
 end
-print("PASS bottoms | " .. count .. " fits, 23 cuts, both rigs, waist selection and cached legs")
+print("PASS bottoms | " .. count .. " fits, 49 cuts, both rigs, waist selection and cached legs")

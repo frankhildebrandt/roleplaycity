@@ -3,7 +3,7 @@
 import numpy as np
 
 from complexion import fade
-from dresses.shell import Shell, loops, packed
+from dresses.shell import Shell, loops, packed, unit
 from gltf import normals
 from underwear.finish import export, targets
 from underwear.panels import STITCH
@@ -17,7 +17,24 @@ def close(shell, edge, inside):
     shell.panel(np.column_stack((np.roll(ids, -1), ids, np.full_like(ids, hub[0]))), STITCH)
 
 
-def sew(piece, model, cut):
+def turned(shell, edge, rim, cropped):
+    """Fold a 4 mm cloth edge back up the inside, leaving the skin join in its original pose."""
+    lip = rim.copy()
+    inward = unit((lip[:, :3].mean(axis=0) - lip[:, :3]) * [1, 0, 1])
+    lip[:, :3] += 0.004 * inward
+    inner = shell.add(lip)
+    shell.band(inner, edge, STITCH)
+    if cropped:
+        lining = lip.copy()
+        lining[:, :3] += 0.006 * inward
+        lining[:, 1] += 0.012
+        upper = shell.add(lining)
+        shell.band(upper, inner, STITCH)
+        return upper
+    return inner
+
+
+def sew(piece, model, cut, *, folded=False):
     """Keep both copies of a hem vertex coincident after morphing and skinning."""
     shell = Shell()
     v = piece.values
@@ -34,13 +51,14 @@ def sew(piece, model, cut):
     close(shell, waist, inside)
     for edge in (left, right):
         facing = rows[edge].copy()
+        seam = turned(shell, edge, facing, cut.cropped) if folded else edge
         if cut.cropped:
             facing[:, :3] = piece.points[edge]
-            shell.band(shell.add(facing), edge, STITCH)
+            shell.band(shell.add(facing), seam, STITCH)
         else:
             facing += 0.27 * (facing.mean(axis=0) - facing)
-            facing[:, 1] += 0.008
-            close(shell, edge, facing)
+            facing[:, 1] += 0.035 if folded else 0.008
+            close(shell, seam, facing)
     return shell
 
 
@@ -54,7 +72,7 @@ def under_shirt(points, faces, hip):
     return shift
 
 
-def garment(shell, model, name):
+def garment(shell, model, name, surface=None):
     """Store the print, seam and trim regions on UV1 without splitting the draw call."""
     rows, faces = np.vstack(shell.rows), np.vstack(shell.faces)
     roles = np.vstack(shell.trim)[:, 0]
@@ -64,6 +82,6 @@ def garment(shell, model, name):
     deltas["underShirt"] = under_shirt(points, shell.faces[0], model.joints["pelvis"][1])
     smooth = normals(points, faces)
     size = len(shell.rows[0])
-    smooth[:size] = normals(points[:size], shell.faces[0])
+    smooth[:size] = normals(points[:size], shell.faces[0]) if surface is None else surface
     weights = rows[:, 3 * (1 + len(keys)):]
     export(model, name, faces, roles, points, weights, deltas, smooth, np.zeros(len(rows)))

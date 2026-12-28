@@ -10,7 +10,10 @@ window.open(1800, 1210, "Hosen", true)
 assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
-local dyes = {4, 8, 14, 11, 3, 9, 12, 1, 14, 3, 4, 1, 12, 16, 5, 1, 3, 1, 2, 6, 9, 11, 7, 14}
+local dyes = {
+    4, 8, 14, 11, 3, 9, 12, 1, 14, 3, 4, 1, 12, 16, 5, 1, 3, 1, 2, 6, 9, 11, 7, 14,
+    13, 1, 3, 12, 1, 4, 5, 9, 15, 14, 16, 5, 4, 2, 12, 11, 15, 1, 7, 1, 6, 12, 8, 13, 3, 1,
+}
 assert(#Bottoms.names == #dyes)
 
 -- A matching legacy suit must split when the trousers are replaced.
@@ -56,26 +59,39 @@ local function check(body)
         look.outfit, look.top, look.bra, look.braColor, look.braPrint = 8, 1, 3, 2, 1
         assert(fitted(look) == curved)
     end
-    assert(cropped == 10)
+    assert(cropped == 16)
 end
 
--- The first tile is the original pair for comparison. All other tiles follow the saved indices.
-local function sheet(body, name, setup)
+-- Keep the original sheets unchanged. Fill spare tiles with the old baggy and flared cuts.
+local references = {[27] = 12, [28] = 22}
+local function catalogue(body, name, setup, extra)
     local rows = (name == "seat" or name == "run") and 4 or 3
-    Studio.sheet(renderer, "bottoms-" .. name .. "-" .. body, 24 / rows, rows, function(p, i)
-        local look = outfit(body, i)
+    local columns = extra and (rows == 4 and 7 or 9) or 24 / rows
+    local prefix = extra and "bottoms-extra-" or "bottoms-"
+    Studio.sheet(renderer, prefix .. name .. "-" .. body, columns, rows, function(p, i)
+        local cut = extra and (references[i] or i + 24) or i
+        local look = outfit(body, cut)
         p.yaw, p.id = 0.12, 1
-        setup(p, look, i)
+        setup(p, look, cut)
+        if extra and name == "front" then look.top, look.topColor = 5, 2 end
+        if extra and name == "seat" then look.hipWidth, look.thighSize, look.belly = 9, 9, 9 end
         local scale = Stature.scale(body, look.height)
         local focus, distance = body == 1 and 0.580 or 0.535, body == 1 and 7.72 or 7.08
         if p.state.sitting then
             focus, distance, p.center = 0.446, 9.16, -0.024
         elseif p.speed > 0 then
             distance = 11.8
+        elseif extra then
+            distance = distance * 1.09
         end
         p.state.look = Look.encode(look)
         return distance * scale, focus * scale, 0
     end)
+end
+
+local function sheet(body, name, setup)
+    catalogue(body, name, setup, false)
+    catalogue(body, name, setup, true)
 end
 
 for body = 1, 2 do
@@ -101,16 +117,38 @@ for body = 1, 2 do
 end
 
 -- Include the small tools, wallet chain, layered hems and individual folded panels at leg height.
-for name, cuts in pairs({detail = {12, 13, 18, 19, 20}, folds = {16, 21, 22, 23, 24}}) do
+local details = {
+    detail = {12, 13, 18, 19, 20}, folds = {16, 21, 22, 23, 24},
+    waist = {25, 30, 33, 40, 44}, pockets = {35, 36, 37, 42, 48}, hems = {27, 29, 45, 49, 50},
+}
+for name, cuts in pairs(details) do
     Studio.sheet(renderer, "bottoms-" .. name, 5, 2, function(p, i)
         local body, cut = i <= 5 and 1 or 2, cuts[(i - 1) % 5 + 1]
         local look = outfit(body, cut)
         look.top, look.topColor, look.topPrint = 5, 2, 1
-        p.yaw = (cut == 13 or cut == 18) and -0.52 or 0.56
+        p.yaw = (cut == 13 or cut == 18 or cut == 42) and -0.52 or 0.56
+        if name == "waist" then p.yaw = 0.30 end
         p.id, p.state.look = 1, Look.encode(look)
         if cut == 22 then return 3.70, 0.37, 0 end
+        if name == "hems" then return 3.80, 0.294, 0 end
+        if name == "waist" then return 3.10, body == 1 and 0.915 or 0.837, 0 end
         return body == 1 and 3.83 or 3.57, body == 1 and 0.704 or 0.645, 0
     end)
 end
+
+-- Check the lowest cuffs from the side and through a walking stride with different shoes.
+Studio.sheet(renderer, "bottoms-puddle", 4, 2, function(p, i)
+    local body, column = i <= 4 and 1 or 2, (i - 1) % 4 + 1
+    local look = outfit(body, column == 1 and 12 or 50)
+    look.shoeCut = ({5, 5, 4, 6})[column]
+    look.shoeColor, look.shoeAccent = 2, 4
+    p.id, p.state.look = 1, Look.encode(look)
+    p.yaw = column == 3 and 1.44 or 0.44
+    if column == 4 then
+        p.yaw, p.speed, p.lead = 1.18, 1.55, body == 1 and 119 or 107
+        return 6.90, 0.385, 0
+    end
+    return 4.23, 0.305, 0
+end)
 assert(not window.visible())
-print("PASS bottoms | 23 cuts, both rigs, waist and leg caches, prints, details, run and seat")
+print("PASS bottoms | 49 cuts, both rigs, waist and leg caches, prints, details, run and seat")
