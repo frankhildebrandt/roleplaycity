@@ -23,7 +23,16 @@ function Session:receive(channel, data, onVoice)
         self.replication:receive(data)
         return
     end
-    if channel == Protocol.events then
+    local initial = channel == Protocol.events and data:sub(1, 2) == "F "
+    if self.id and (initial or channel == Protocol.movement) then
+        self.snapshots = self.snapshots or Snapshots.new()
+        local snap = self.snapshots:decode(data, self.game, self.id, self.tick)
+        if not snap then return end
+        self.players, self.open = snap.players, snap.open
+        self.tick, self.count = snap.tick, snap.count
+        self.deadline = clock.now() + 5
+        if initial then self:acknowledge(true) end
+    elseif channel == Protocol.events then
         local managed = data:match("^welcome (%d+) managed$")
         local id = tonumber(managed or data:match("^welcome (%d+)$"))
         if id and id > 0 and id <= self.game.capacity then
@@ -46,13 +55,6 @@ function Session:receive(channel, data, onVoice)
         elseif self.id and self.inbox and data:sub(1, 4) == "app " then
             self.inbox:receive(data:sub(5), self.environment)
         end
-    elseif channel == Protocol.movement and self.id then
-        self.snapshots = self.snapshots or Snapshots.new()
-        local snap = self.snapshots:decode(data, self.game, self.id, self.tick)
-        if not snap then return end
-        self.players, self.open = snap.players, snap.open
-        self.tick, self.count = snap.tick, snap.count
-        self.deadline = clock.now() + 5
     elseif channel == Protocol.voice and onVoice and #data > 2 then
         local id, volume = data:byte(1, 2)
         if id == 0 then
@@ -65,8 +67,8 @@ function Session:receive(channel, data, onVoice)
 end
 
 -- A quiet client can confirm receipt with the sequence alone.
-function Session:acknowledge()
-    self.host:send(1, Protocol.movement, false, Protocol.receipt(self.tick))
+function Session:acknowledge(reliable)
+    self.host:send(1, Protocol.movement, reliable or false, Protocol.receipt(self.tick))
     self.ackDue = nil
 end
 

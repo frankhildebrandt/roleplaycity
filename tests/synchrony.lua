@@ -15,27 +15,34 @@ local function probe(group, loss, visible)
     local inbox = {}
     local host = {}
     function host:send(_, channel, reliable, data)
-        assert(channel == Protocol.movement and not reliable)
-        up:send(frame, data)
+        assert(channel == Protocol.movement)
+        up:send(frame, data, reliable)
     end
     function host:poll()
-        if #inbox > 0 then return "data", 1, Protocol.movement, table.remove(inbox, 1) end
+        if #inbox > 0 then return "data", 1, unpack(table.remove(inbox, 1)) end
         return ""
     end
     local session = setmetatable({host = host, game = sim.game, tick = -1, id = 1, deadline = 6, nextMove = 0}, Session)
     local errors, age, samples, worst, turns, turnError, updates = {}, 0, 0, 0, 0, 0, 0
     local bytes, sent, upstream, inputs
-    local function enqueue(data) inbox[#inbox + 1] = data end
+    local function enqueue(data, reliable)
+        inbox[#inbox + 1] = {reliable and Protocol.events or Protocol.movement, data}
+    end
     local function deliver(data) server:receive(1, Protocol.movement, data) end
-    local function send(data) down:send(frame, data) end
+    local function send(data, reliable) down:send(frame, data, reliable) end
+    local initial, ready, accepted
     for i = 0, frames - 1 do
         frame = i
         Crowd.step(sim, i)
         up:receive(i, deliver)
+        if not initial and me.snapshots.confirmed >= 0 then
+            initial, accepted = {sent = down.sent, bytes = down.bytes}, i
+        end
         if i % (Protocol.interval or 3) == 0 then me.snapshots:encode(sim, me, Protocol.rows(sim), send) end
         down:receive(i, enqueue)
         local tick = session.tick
         session:poll()
+        if not ready and session.tick >= 0 then ready = i end
         local phase = math.floor(i / 90) % 4
         local x = group ~= "idle" and (phase == 1 and 1 or phase == 3 and -1) or 0
         session:move(x, 0, false, false)
@@ -56,6 +63,10 @@ local function probe(group, loss, visible)
             assert(seen == visible, "Interest radius changed")
         end
     end
+    if group == "dense" then
+        print(("join loss=%.0f%% ready=%.1f confirmed=%.1f down=%d/%d"):format(
+            loss * 100, ready * 1000 / 60, accepted * 1000 / 60, initial.sent, initial.bytes))
+    end
     table.sort(errors)
     if Protocol.version >= 11 and group == "dense" then
         assert(down.sent - sent <= 900 and down.bytes - bytes < 600000)
@@ -72,6 +83,7 @@ local function probe(group, loss, visible)
 end
 
 local function run()
+    if Protocol.version >= 11 then require("tests.sync.acquire")() end
     require("tests.sync.controls")()
     probe("idle", 0.05, 128)
     probe("spread", 0.05, 8)

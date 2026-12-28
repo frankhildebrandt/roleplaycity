@@ -14,6 +14,8 @@ Der Spielserver gibt die Position vor. Er simuliert 60 Schritte pro Sekunde und 
 
 [Zustandsbilder](../engine/snapshots.lua) beziehen sich nur auf eine bestätigte, noch vorhandene Referenz. Beide Seiten behalten je Verbindung 16 Bilder. Fehlt die Referenz, sendet der Server wieder einen vollständigen Stand. Pro Teil stehen 1.152 Byte Nutzlast zur Verfügung. Mit Kopf bleibt jede Teilnachricht unter 1.200 Byte.
 
+Für ein mehrteiliges Bild ohne Referenz nutzt der Server einmalig den zuverlässigen Kanal der Begrüßung. So trifft es erst nach der Spielerkennung ein. ENet kann einzelne fehlende Teile nachliefern. Sobald alle Teile da sind, bestätigt der Client den vollständigen Stand zuverlässig. Fehlt diese Bestätigung nach einer Sekunde, bietet der Server den aktuellen Stand erneut an. Spätere Bewegungen bleiben auf dem eigenen Kanal und dürfen verspätete Nachrichten überholen.
+
 | Kennung | Inhalt |
 | --- | --- |
 | `S` | Textkopf, offene Türen, vollständige Spielerzeilen und Abgänge |
@@ -34,6 +36,8 @@ Auf dem Mac liefen der veröffentlichte Server aus `6cd768c` und der neue Releas
 ```
 
 [128 simulierte Spieler](../tests/sync/crowd.lua) folgen vorgegebenen geraden und gebogenen Wegen mit vier Geschwindigkeiten, Pausen und Kehrtwenden. Der [Test](../tests/synchrony.lua) verfolgt aus einer Sitzung 30 Sekunden nach zwei Sekunden Vorlauf. Die [Übertragung im Speicher](../tests/sync/wire.lua) benötigt pro Richtung zwei bis drei Schritte, bei 4 % der Sendezeitpunkte drei weitere. Ein neuerer Eingang verdrängt Nachzügler. Die Verlustwahrscheinlichkeit beträgt je Nachricht 5 %, außer beim ausdrücklich verlustfreien Lauf.
+
+Beim Beitritt in die dichte Gruppe brauchte der Server bis zur ersten Bestätigung 10 Nachrichten mit 10.587 Byte. Die vorherige Version schickte den vollständigen Stand zweimal und brauchte 20 Nachrichten mit 21.179 Byte. In beiden Durchläufen war die erste Ansicht nach 33 ms verfügbar und nach 67 ms bestätigt. Im [zusätzlichen Beitrittstest](../tests/sync/acquire.lua) mit 25 % simuliertem Verlust verzögert jede nötige Wiederholung die Zustellung um 100 ms. Der Test prüft, dass die Gruppe erst vollständig erscheint und dass danach die laufenden Änderungen ankommen. Die 100 ms sind eine Modellannahme. Die tatsächliche Wiederholungszeit von ENet hängt von der Verbindung ab.
 
 In jeder Zelle steht zuerst der alte und dann der neue Wert. Nachrichten und Bytes umfassen beide Richtungen. Der Positionsfehler ist der Abstand der gezeichneten Figur von der gleichzeitigen Serverposition in der Bodenebene. Das Alter misst die Zeit seit der Erzeugung des zuletzt vollständig empfangenen Zustands, vor dem Wiedergabepuffer.
 

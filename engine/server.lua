@@ -146,8 +146,8 @@ function Server:update()
         end
         local rows = Protocol.rows(self.sim)
         for id, player in pairs(self.sim.players) do
-            player.snapshots:encode(self.sim, player, rows, function(data)
-                self.host:send(id, Protocol.movement, false, data)
+            player.snapshots:encode(self.sim, player, rows, function(data, reliable)
+                self.host:send(id, reliable and Protocol.events or Protocol.movement, reliable, data)
             end)
         end
     end

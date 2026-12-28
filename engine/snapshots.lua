@@ -22,20 +22,26 @@ function Snapshots:ack(sequence)
     local latest = self.ticks[#self.ticks]
     if not latest then return end
     local tick = latest - (latest - sequence) % 65536
-    if tick > self.confirmed and self.history[tick] then self.confirmed = tick end
+    if tick > self.confirmed and self.history[tick] then
+        self.confirmed, self.retryAt = tick, nil
+    end
 end
 
--- Keep every unreliable message below ENet's threshold for reliable fragmentation.
+-- Let ENet retry individual parts of a large initial view instead of resending the full roster every tick.
+-- If no confirmation arrives within a second, start from a fresh view.
 function Snapshots:encode(sim, player, rows, emit)
-    local data, view, same = Protocol.snapshot(sim, player, rows, self.history[self.confirmed])
+    if self.retryAt and sim.tick < self.retryAt then return end
+    local base = self.history[self.confirmed]
+    local data, view, same = Protocol.snapshot(sim, player, rows, base)
     if same and self.nextIdle and sim.tick < self.nextIdle then return end
     self.nextIdle = same and sim.tick + 6 or nil
     remember(self, view)
-    if #data <= payload then return emit(data) end
+    if #data <= payload then return emit(data, false) end
+    if not base then self.retryAt = sim.tick + 60 end
     assert(#data <= maxBytes, "Snapshot exceeds reassembly limit")
     for i = 1, math.ceil(#data / payload) do
         local header = ("F %d %d %d\n"):format(sim.tick, i, #data)
-        emit(header .. data:sub((i - 1) * payload + 1, i * payload))
+        emit(header .. data:sub((i - 1) * payload + 1, i * payload), not base)
     end
 end
 

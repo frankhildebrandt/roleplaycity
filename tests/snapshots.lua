@@ -97,3 +97,15 @@ local wide = encode(999999999999)
 assert(#wide > 10)
 for _, data in ipairs(wide) do read(data) end
 assert(current.tick == sim.tick and current.open[2000] and current.players[31])
+
+-- A missing application receipt does not cause a burst. After one second offer the latest state.
+encoder, decoder, current = Snapshots.new(), Snapshots.new(), {tick = -1}
+assert(#encode(120) > 1 and #encode(179) == 0)
+me.x = -3
+for _, data in ipairs(encode(180)) do read(data) end
+assert(current.tick == 180 and current.players[me.id].x == -3)
+encoder:ack(120)
+local late = encode(182)
+assert(#late == 1 and late[1]:sub(1, 1) == "M", "Accept a late but retained confirmation")
+encoder:ack(180)
+assert(#encode(184) == 1)
