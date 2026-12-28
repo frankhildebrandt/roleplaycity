@@ -8,11 +8,15 @@ Pair.__index = Pair
 local Look = require("games.linden.character.look")
 local Templates = require("games.linden.editor.templates")
 local presets = {5, 6}
-local edits = {{tip = 6, noseLength = 5, browTilt = 6}, {eyes = 5, spacing = 5, freckles = 3}}
+local edits = {
+    {tip = 6, noseLength = 5, browTilt = 6, chest = 5, hair = 65, shoeCut = 14, shoeAccent = 11},
+    {eyes = 5, spacing = 5, freckles = 3, liftL = 4, dress = 4, stockings = 19, stockingsCuff = 7},
+}
 local selected = {}
 for slot, preset in ipairs(presets) do
     local draft = Look.decode(Templates.codes[preset])
     for field, value in pairs(edits[slot]) do draft[field] = value end
+    if slot == 1 then draft.shoes = 4 else draft.socks = 4 end
     selected[slot] = Look.encode(draft)
 end
 
@@ -48,13 +52,17 @@ function Pair:walk(me, other, elapsed, received)
             self:stage("near")
         end
     elseif state == "near" then
-        if not self.waveSent and elapsed > 0.24 then
+        -- Wait for the reply before walking away, even if a slow first frame queued the audio.
+        self.waved = self.waved or other.state.wave > 0
+        if not self.waveSent and (self.slot == 2 or self.waved) then
             session:action("wave")
             self.waveSent = true
         end
-        self.waved = self.waved or other.state.wave > 0
         if self.slot == 2 and received >= 35 and self.waved then self:stage("leaving") end
-        if self.slot == 1 and other.x > 14 then self:stage("distant") end
+        if self.slot == 1 and other.x > 14 then
+            assert(self.waved, "Peer left before both gestures arrived")
+            self:stage("distant")
+        end
     elseif state == "leaving" then
         -- Follow the clear strip between the café seating and the second parked car.
         if math.abs(me.z - 4) > 0.1 then z = math.max(-1, math.min(1, (4 - me.z) * 2))
@@ -174,7 +182,9 @@ function Pair:run()
         assert(now < deadline, "Pair timeout in " .. (self.state or "handshake"))
     until window.closing()
     self.client:close()
-    assert(self.distanceOK and self.doorOK and self.waved and self.state == "complete")
+    assert(self.distanceOK and self.doorOK, "Missing distance or closed door check")
+    assert(self.waveSent and self.waved, "Missing greeting or reply")
+    assert(self.state == "complete", self.state)
     assert(self.appearanceOK and self.mouthOK and self.quietOK and self.onPass)
     assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
     assert(self.stats.opens == 1 and self.stats.closes == 1)
