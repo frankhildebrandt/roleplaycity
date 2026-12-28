@@ -121,3 +121,7 @@ width, height = 560, 420
 click(Layout.new().items[17], "walk:5")
 assert(player.state.walk == 6)
 input, window = previousInput, previousWindow
+
+require("tests.emote_clock")
+require("tests.emote_motion")
+require("tests.emote_transitions")

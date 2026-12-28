@@ -1,4 +1,5 @@
-local sin, cos, pi = math.sin, math.cos, math.pi
+local Poses = require("games.linden.character.animation.emote_poses")
+local sin, cos, tau = math.sin, math.cos, 2 * math.pi
 local min, max = math.min, math.max
 
 local function ease(t, from, to)
@@ -10,108 +11,147 @@ local function pulse(t, a, b, c, d)
     return ease(t, a, b) * (1 - ease(t, c, d))
 end
 
--- Every entry lasts two seconds and takes "span" seconds to rise and to end, 0.36 by default. Arm goals are read by
--- Arm:reach for the right arm and mirror to the left, unless "left" gives it other goals written the same way. With two
--- goals, "beat" gives the share of the second one. "trail" delays the wrist behind the forearm. "head" returns pitch,
--- yaw and roll, "body" the forward lean and the turn of the chest. "loop" lets a repeated choice continue, and "solo"
--- needs both hands free of any device.
+-- The first nod carries the most weight. Each following dip is shallower and returns a little sooner.
+local function nod(t)
+    return 0.39 * pulse(t, 0.15, 0.39, 0.41, 0.67) + 0.31 * pulse(t, 0.70, 0.91, 0.94, 1.16)
+         + 0.24 * pulse(t, 1.20, 1.40, 1.43, 1.66)
+end
+
+local function approval(t)
+    return pulse(t, 0.24, 0.53, 0.55, 0.78) + 0.81 * pulse(t, 0.72, 0.98, 1.11, 1.56)
+end
+
+local function applaud(t)
+    local phase = (3.4 * (t - 0.42)) % 1
+    return pulse(phase, 0, 0.45, 0.53, 1)
+end
+
+-- The order is the wire ID. Each two-second clip has its own lift (span) and return (release), in seconds.
+-- Beat drives the two central arm goals. The face, head and trunk follow their own cues in move.
 return {
     {
-        label = "Winken", side = "left", loop = true, shape = "open", trail = 0.11, mood = {smile = 0.73, brow = 0.42},
-        arm = {
-            {"upperarm_r", 0.13, 0.16, 0.20, fingers = {-0.12, 1, 0.10}, palm = {-0.10, 0, 1}, elbow = {0.45, -1, 0.05}, raise = 0.08},
-            {"upperarm_r", 0.32, 0.14, 0.17, fingers = {0.52, 1, 0.05}, palm = {0.06, 0, 1}, elbow = {0.45, -1, 0.05}, raise = 0.10},
-        },
-        beat = function(t) return 0.5 - 0.5 * cos(2 * pi * 1.55 * t) end,
-        head = function() return 0.02, 0, 0.06 end,
-    },
-    {
-        label = "Nicken", mood = {smile = 0.30, brow = 0.15},
-        head = function(t)
-            return 0.06 - (0.42 - 0.15 * t) * (0.5 - 0.5 * cos(2 * pi * max(0, t - 0.16) / 0.58)), 0, 0
+        label = "Winken", side = "left", loop = true, span = 0.39, release = 0.47,
+        arm = Poses.wave, shape = "open", trail = 0.095,
+        beat = function(t) return 0.5 + 0.5 * cos(tau * 1.55 * (t - 0.52)) end,
+        move = function(p, t)
+            local sway = sin(tau * 1.55 * (t - 0.52))
+            p.bow, p.chest = 0.026 + 0.008 * sway, -0.024 + 0.013 * sway
+            p.pitch, p.roll = 0.044 - 0.07 * pulse(t, 0.26, 0.53, 0.57, 0.77), 0.061 + 0.019 * sway
+            p.smile, p.brow = 0.68 + 0.07 * sway, 0.31 + 0.23 * pulse(t, 0.02, 0.23, 0.33, 0.81)
         end,
     },
     {
-        label = "Kopf schütteln", mood = {smile = -0.14, brow = -0.05},
-        head = function(t) return -0.05, 0.29 * sin(2 * pi * t / 0.60) * (1 - ease(t, 1.1, 1.9)), 0 end,
+        label = "Nicken", span = 0.26, release = 0.37,
+        move = function(p, t)
+            local dip = nod(t)
+            p.pitch, p.roll = 0.054 - dip, 0.028 * pulse(t, 0.7, 1.3, 1.43, 1.83)
+            p.bow, p.shrug = 0.10 * nod(t - 0.07), 0.033 * pulse(t, 0, 0.17, 0.19, 0.48) - 0.055 * dip
+            p.smile, p.brow, p.squint = 0.14 + 0.23 * ease(t, 0.15, 1.2), 0.23 - 0.35 * dip, 0.19 * dip
+        end,
     },
     {
-        label = "Daumen hoch", side = "right", shape = "thumb", mood = {smile = 0.62, brow = 0.30},
-        arm = {
-            {"upperarm_r", -0.03, -0.20, 0.30, fingers = {-0.55, 0.05, 0.85}, palm = {-0.85, 0, -0.55}, elbow = {0.45, -1, -0.2}},
-            {"upperarm_r", -0.02, -0.14, 0.36, fingers = {-0.50, 0.12, 0.85}, palm = {-0.85, 0, -0.50}, elbow = {0.45, -1, -0.2}},
-        },
-        beat = function(t) return pulse(t, 0.22, 0.48, 1.35, 1.75) - 0.22 * pulse(t, 0.45, 0.62, 0.62, 0.86) end,
-        head = function(t) return -0.10 * pulse(t, 0.30, 0.55, 0.60, 0.95), 0, 0.11 end,
+        label = "Kopf schütteln", span = 0.27, release = 0.36,
+        move = function(p, t)
+            local turn = sin(tau * (t - 0.09) / 0.58) * (1 - ease(t, 1.22, 1.83))
+            p.pitch, p.yaw, p.roll = -0.044 + 0.018 * turn, 0.30 * turn, -0.041 * turn
+            p.bow, p.chest, p.shrug = -0.014, 0.029 * turn, 0.049 * pulse(t, 0.07, 0.39, 0.56, 1.45)
+            p.smile, p.brow, p.squint = -0.13 + 0.04 * turn, -0.07 + 0.15 * turn, 0.12 - 0.06 * turn
+        end,
     },
     {
-        label = "Zeigen", side = "right", shape = "point", mood = {smile = 0.10, brow = 0.28},
-        arm = {
-            {"upperarm_r", 0.02, -0.08, 0.42, fingers = {0.02, 0.10, 1}, palm = {-0.75, -0.65, 0}, elbow = {0.6, -1, 0}},
-            {"upperarm_r", 0.01, -0.01, 0.51, fingers = {0, 0.05, 1}, palm = {-0.65, -0.75, 0}, elbow = {0.7, -1, 0}, forward = 0.12},
-        },
-        beat = function(t) return ease(t, 0.12, 0.42) - 0.20 * pulse(t, 0.70, 0.84, 0.86, 1.02) end,
-        body = function(t) return 0.03, 0.13 * ease(t, 0.05, 0.40) end,
-        head = function() return 0, -0.08, 0 end,
+        label = "Daumen hoch", side = "right", span = 0.43, release = 0.45,
+        arm = Poses.thumb, shape = "thumb", curl = 0.67, thumb = 0.34, beat = approval,
+        move = function(p, t)
+            local push = approval(t)
+            p.bow, p.chest = 0.024 * push, 0.036 + 0.022 * push
+            p.pitch, p.roll = 0.034 - 0.17 * pulse(t, 0.3, 0.56, 0.59, 0.88), 0.104 - 0.025 * push
+            p.smile, p.brow = 0.46 + 0.24 * push, 0.23 + 0.19 * approval(t + 0.16)
+        end,
     },
     {
-        label = "Schulterzucken", side = "both", solo = true, shape = "soft", mood = {smile = -0.10, brow = 0.75},
-        arm = {
-            {"upperarm_r", 0.13, -0.30, 0.23, fingers = {0.42, 0, 0.90}, palm = {-0.45, 0.90, 0}, elbow = {0.2, -1, -0.4}, raise = 0.14},
-            {"upperarm_r", 0.27, -0.08, 0.17, fingers = {0.86, -0.05, 0.50}, palm = {-0.25, 0.90, 0.35}, elbow = {0.2, -1, -0.2}, raise = 0.24},
-        },
-        beat = function(t) return pulse(t, 0.10, 0.52, 1.15, 1.65) end,
-        head = function(t) return 0.05, 0, 0.17 * pulse(t, 0.15, 0.50, 1.10, 1.65) end,
+        label = "Zeigen", side = "right", span = 0.47, release = 0.47,
+        arm = Poses.point, shape = "point", curl = 0.82,
+        beat = function(t)
+            return pulse(t, 0.24, 0.51, 1.35, 1.70) - 0.32 * pulse(t, 0.66, 0.86, 0.89, 1.10)
+        end,
+        move = function(p, t)
+            local reach = pulse(t, 0.11, 0.49, 1.32, 1.77)
+            p.bow, p.chest = 0.033 * reach, 0.14 * reach
+            p.pitch, p.yaw = 0.03 - 0.053 * reach, -0.106 + 0.032 * reach
+            p.smile, p.brow, p.squint = 0.14 - 0.08 * reach, 0.39 - 0.23 * reach, 0.10 * reach
+        end,
     },
     {
-        label = "Verbeugen", side = "right", shape = "flat", mood = {smile = 0.22, brow = 0.05}, still = true,
-        arm = {
-            {"spine_03", 0.02, 0.03, 0.225, along = 0.55, fingers = {-0.95, 0.18, 0.22}, palm = {0.05, 0.05, -1}, elbow = {0.5, -1, -0.3}},
-        },
-        body = function(t) return 0.82 * pulse(t, 0.12, 0.72, 1.02, 1.72), 0 end,
-        head = function(t) return -0.22 * pulse(t, 0.05, 0.60, 1.05, 1.60), 0, 0 end,
+        label = "Schulterzucken", side = "both", solo = true, span = 0.43, release = 0.45, delay = 0.04,
+        arm = Poses.shrug, shape = "soft",
+        beat = function(t) return pulse(t, 0.18, 0.58, 0.96, 1.58) end,
+        move = function(p, t)
+            local lift = pulse(t, 0.09, 0.46, 0.85, 1.55)
+            p.bow, p.chest = -0.023 * lift, 0.031 * lift
+            p.pitch, p.roll = 0.064 * lift, 0.17 * pulse(t, 0.15, 0.53, 1.06, 1.67)
+            p.smile, p.brow = 0.03 - 0.14 * lift, 0.20 + 0.61 * lift
+        end,
     },
     {
-        label = "Salutieren", side = "right", shape = "flat", still = true, mood = {smile = -0.10, brow = 0},
-        arm = {
-            {"eye_r", 0.036, 0.036, -0.008, along = 1, fingers = {-0.74, 0.60, 0.26}, palm = {-0.42, -0.84, 0.34}, elbow = {1, -0.25, 0.15}, raise = 0.10},
-        },
-        body = function() return -0.035, 0 end,
-        head = function() return 0.02, 0, 0 end,
+        label = "Verbeugen", side = "right", span = 0.41, release = 0.43, still = true,
+        arm = Poses.bow, shape = "flat", beat = function(t) return pulse(t, 0.41, 0.86, 1, 1.49) end,
+        move = function(p, t)
+            local bend = pulse(t, 0.18, 0.79, 0.98, 1.67)
+            p.bow = 0.82 * bend - 0.031 * pulse(t, 0, 0.14, 0.15, 0.34)
+            p.pitch = -0.23 * pulse(t, 0.08, 0.61, 1.09, 1.71) + 0.035 * ease(t, 1.55, 1.8)
+            p.smile, p.brow, p.squint = 0.31 - 0.19 * bend, 0.12 - 0.15 * bend, 0.22 * bend
+        end,
     },
     {
-        label = "Klatschen", side = "both", loop = true, shape = "flat", mood = {smile = 0.70, brow = 0.35},
-        arm = {
-            {"spine_03", 0.126, 0.173, 0.35, along = 0.42, fingers = {-0.37, 0.64, 0.67}, palm = {-0.87, -0.50, 0}, elbow = {0.4, -1, -0.3}},
-            {"spine_03", 0.031, 0.118, 0.35, along = 0.42, fingers = {-0.37, 0.64, 0.67}, palm = {-0.87, -0.50, 0}, elbow = {0.4, -1, -0.3}},
-        },
-        left = {
-            {"spine_03", 0.044, 0.075, 0.35, along = 0.42, fingers = {0.09, 0.15, 0.98}, palm = {-0.87, 0.50, 0}, elbow = {0.4, -1, -0.3}},
-            {"spine_03", 0.031, 0.082, 0.35, along = 0.42, fingers = {0.09, 0.15, 0.98}, palm = {-0.87, 0.50, 0}, elbow = {0.4, -1, -0.3}},
-        },
-        beat = function(t) return min(1, 0.68 - 0.68 * cos(2 * pi * 3.6 * t)) end,
-        head = function(t) return -0.03 + 0.02 * sin(2 * pi * 1.8 * t), 0, 0.03 end,
+        label = "Salutieren", side = "right", span = 0.42, release = 0.46, still = true,
+        arm = Poses.salute, shape = "flat", curl = 0.65,
+        beat = function(t) return pulse(t, 0.32, 0.55, 0.61, 1.55) end,
+        move = function(p, t)
+            local lift = pulse(t, 0.03, 0.32, 0.54, 1.52)
+            p.bow, p.pitch = -0.022 - 0.024 * lift, 0.037 * lift - 0.021 * pulse(t, 0.72, 0.96, 1, 1.46)
+            p.smile, p.brow, p.squint = -0.046 - 0.072 * lift, -0.03 + 0.16 * lift, 0.09 * lift
+        end,
     },
     {
-        label = "Hände hoch", side = "both", solo = true, shape = "open", span = 0.48, mood = {smile = -0.12, brow = 0.85},
-        arm = {
-            {"upperarm_r", 0.155, 0.40, 0.09, fingers = {0.10, 1, 0.02}, palm = {-0.12, 0, 1}, elbow = {1, 0, 0.15}, raise = 0.26},
-        },
-        body = function() return -0.05, 0 end,
-        head = function() return 0.03, 0, 0 end,
+        label = "Klatschen", side = "both", loop = true, span = 0.42, release = 0.48,
+        arm = Poses.clap, left = Poses.catch, shape = "flat", beat = applaud,
+        move = function(p, t)
+            local bounce = sin(tau * 1.7 * t)
+            p.bow, p.chest = 0.027 + 0.009 * bounce, 0.017 * applaud(t)
+            p.pitch, p.roll = -0.032 + 0.035 * bounce, 0.031 + 0.019 * bounce
+            p.smile, p.brow = 0.67 + 0.075 * bounce, 0.29 + 0.11 * bounce
+        end,
     },
     {
-        label = "Augen abschirmen", side = "right", shape = "flat", span = 0.44, still = true, mood = {smile = 0.02, brow = -0.05, squint = 0.34},
-        arm = {
-            {"eye_r", -0.020, 0.052, 0.040, along = 0.72, fingers = {-0.96, 0.14, 0.20}, palm = {0.10, -1, 0.28}, elbow = {1, -0.35, 0.30}, raise = 0.10},
-        },
-        body = function(t) return 0.07, 0.24 * sin(2 * pi * (t - 0.35) / 2.1) * ease(t, 0.25, 0.75) end,
+        label = "Hände hoch", side = "both", solo = true, span = 0.47, release = 0.50, delay = 0.025,
+        arm = Poses.high, shape = "open", curl = 0.61,
+        beat = function(t) return pulse(t, 0.28, 0.54, 0.57, 0.91) + 0.59 * pulse(t, 0.91, 1.21, 1.29, 1.62) end,
+        move = function(p, t)
+            local startle = pulse(t, 0, 0.26, 0.43, 1.12)
+            p.bow, p.pitch = -0.034 - 0.038 * startle, 0.049 * startle - 0.025
+            p.yaw = 0.077 * pulse(t, 0.43, 0.77, 0.84, 1.46)
+            p.smile, p.brow = -0.08 - 0.058 * startle, 0.49 + 0.37 * startle
+        end,
     },
     {
-        label = "Herz", side = "both", shape = "heart", mood = {smile = 0.85, brow = 0.35},
-        arm = {
-            {"spine_03", 0.114, 0.11, 0.30, fingers = {-0.407, 0.697, 0.621}, palm = {-0.914, -0.352, -0.204}, elbow = {0.5, -1, -0.2}},
-        },
-        head = function(t) return 0, 0, 0.17 * ease(t, 0.15, 0.6) end,
+        label = "Augen abschirmen", side = "right", span = 0.46, release = 0.48, still = true,
+        arm = Poses.shade, shape = "flat", curl = 0.78,
+        beat = function(t) return pulse(t, 0.52, 0.94, 1.07, 1.49) end,
+        move = function(p, t)
+            local scan = sin(tau * (t - 0.35) / 2.1) * ease(t, 0.22, 0.69)
+            p.bow, p.chest, p.pitch = 0.072 + 0.018 * scan, 0.24 * scan, 0.016 * scan
+            p.smile, p.brow, p.squint = 0.025 + 0.032 * scan, -0.03 - 0.055 * scan, 0.41 - 0.16 * scan
+        end,
+    },
+    {
+        label = "Herz", side = "both", span = 0.49, release = 0.49,
+        arm = Poses.heart, shape = "heart", thumb = 0.12,
+        beat = function(t) return pulse(t, 0.46, 0.85, 1.01, 1.58) end,
+        move = function(p, t)
+            local offer = pulse(t, 0.41, 0.85, 1.19, 1.76)
+            p.bow, p.roll = 0.042 * offer, 0.17 * pulse(t, 0.16, 0.68, 1.21, 1.82)
+            p.pitch = -0.108 * pulse(t, 0, 0.28, 0.34, 0.69) + 0.042 * offer
+            p.smile, p.brow, p.squint = 0.41 + 0.43 * offer, 0.44 - 0.23 * offer, 0.14 * offer
+        end,
     },
 }

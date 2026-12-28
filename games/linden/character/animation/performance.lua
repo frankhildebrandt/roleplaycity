@@ -1,10 +1,9 @@
 local Emotes = require("games.linden.character.animation.emotes")
 local Performance = {}
 Performance.__index = Performance
-local min, max, abs = math.min, math.max, math.abs
-local none = {mood = {}}
--- What a gesture adds to the trunk, the head and the face. "still" keeps the gaze from wandering.
-local traits = {"bow", "chest", "pitch", "yaw", "roll", "smile", "brow", "squint", "still"}
+local min, max = math.min, math.max
+local none = {}
+local traits = {"bow", "chest", "pitch", "yaw", "roll", "smile", "brow", "squint", "still", "shrug"}
 local goal = {}
 
 local function smooth(t)
@@ -17,25 +16,67 @@ local function towards(value, target, step)
 end
 
 function Performance.new()
-    local self = setmetatable({emote = none, weight = 0, time = 0, left = 0, rise = 0, past = 0, fade = 0,
-                               load = 0, lifted = 0, width = 0, from = {}}, Performance)
-    for _, name in ipairs(traits) do self[name], self.from[name] = 0, 0 end
+    local self = setmetatable({emote = none, weight = 0, time = 0, left = 0, remaining = 0, rise = 0,
+                               past = 0, fade = 0, device = 0, phone = 0, load = 0, lifted = 0, width = 0,
+                               from = {}, previous = {}, speed = {}}, Performance)
+    for _, name in ipairs(traits) do self[name], self.from[name], self.speed[name] = 0, 0, 0 end
     return self
 end
 
--- Follow the countdown with a local clock, so the snapshot rate never shows. A new choice starts at once while the
--- interrupted pose fades. Only looping gestures continue when they are chosen again.
+-- Keep the interrupted performance for one return stroke, including a change during a previous return.
+local function interrupt(self, dt)
+    self.fresh = self.remaining > dt + 0.001 or self.past > 0
+    if not self.fresh then return end
+    local height = max(self.weight, self.fade)
+    self.release = (self.emote.release or 0.46) * (0.74 + 0.26 * height)
+    self.past, self.interval = 1, self.dt > 0 and self.dt or 1
+    self.freeArms = 1 - self.load
+    self.freeChest = self.freeArms * (1 - smooth(self.device))
+    for _, name in ipairs(traits) do
+        self.from[name], self.speed[name] = self[name], self[name] - self.previous[name]
+    end
+end
+
+-- Run between snapshots. A late join samples the stroke at its actual age. If an existing actor
+-- first receives a short remainder, use the return arc throughout the overlapping lift and descent.
+-- Extending a wave or applause moves only the end of the clip and preserves the beat.
 local function perform(self, state, dt)
     local left = state.wave or 0
-    local chosen = left > 0 and (Emotes[state.emote or 1] or Emotes[1]) or self.emote
-    self.fresh = chosen ~= self.emote or left > self.left + 0.3 and not chosen.loop
-    self.left, self.time = left, self.time + dt
-    if self.fresh then self.emote, self.rise, self.past = chosen, 0, 1 end
-    if self.fresh or left > 0 and abs(self.time - 2 + left) > 0.25 and not chosen.loop then self.time = 2 - left end
-    local span = chosen.span or 0.36
-    self.rise = towards(self.rise, left > span and 1 or 0, dt / span)
-    self.past = towards(self.past, 0, dt / span)
-    self.weight, self.fade = smooth(self.rise), smooth(self.past)
+    local chosen = left > 0 and (Emotes[state.emote or 1] or Emotes[1]) or none
+    local again, snap = left > self.left + 0.10, dt >= 0.25
+    self.fresh = false
+    if snap or chosen ~= self.emote or again and not chosen.loop then
+        if snap then self.past = 0 else interrupt(self, dt) end
+        self.emote, self.time, self.remaining = chosen, 2 - left, left
+        self.rise = 0
+        self.lowering = not snap and chosen ~= none and left < chosen.span + chosen.release
+    elseif chosen ~= none then
+        local step = dt
+        if again then
+            if self.lowering then
+                interrupt(self, dt)
+                self.rise, self.lowering = 0, false
+            end
+            self.remaining = left
+        else
+            if left < self.remaining - dt - 0.04 then step = 1.4 * dt end
+            self.remaining = max(0, self.remaining - step)
+        end
+        self.time = self.time + step
+    end
+    self.left, self.dt, self.coast = left, dt, 0
+    if self.past > 0 then
+        self.past = max(0, self.past - dt / self.release)
+        local elapsed = (1 - self.past) * self.release
+        self.coast = elapsed / self.interval * max(0, 1 - elapsed / 0.15)^2
+    end
+    self.fade = smooth(self.past)
+    if chosen == none then self.weight, self.progress = 0, 0 return end
+    self.rise = min(1, self.time / chosen.span, self.rise + dt / chosen.span)
+    local fall = min(1, self.remaining / chosen.release)
+    self.lowering = self.lowering or fall < 1
+    self.progress = self.rise * fall
+    self.weight = smooth(self.progress)
 end
 
 -- Lift the arms for a load and open the hands to its width, which they keep until it is put down. A factor from
@@ -54,26 +95,44 @@ local function carry(self, state, factor, width, dt)
     self.load = smooth(self.lifted)
 end
 
--- Read the curves and the mood of the current gesture into the shared goal.
-local function read(self)
-    local emote, mood = self.emote, self.emote.mood
-    for _, name in ipairs(traits) do goal[name] = mood[name] or 0 end
-    goal.still = emote.still and 1 or 0
-    if self.weight == 0 then return end
-    if emote.body then goal.bow, goal.chest = emote.body(self.time) end
-    if emote.head then goal.pitch, goal.yaw, goal.roll = emote.head(self.time) end
+-- A new grip also takes precedence over an interrupted stroke. Only take away the part of the
+-- movement lost since the interruption, so a partially lifted object never causes a jump.
+local function remaining(free, initial)
+    if initial == 0 then return 0 end
+    local ratio = min(1, free / initial)
+    return ratio * (2 - ratio)
 end
 
--- Bend less while walking, sitting or carrying something.
+-- The face can react before the hands arrive and settle after they let go. A handset or a load keeps the
+-- chest quiet. The free arm and the head still respond.
 function Performance:update(state, factor, width, dt, upright)
     perform(self, state, dt)
     carry(self, state, factor, width, dt)
-    read(self)
-    goal.bow = goal.bow * upright * (1 - 0.6 * self.load)
-    for _, name in ipairs(traits) do
-        if self.fresh then self.from[name] = self[name] end
-        self[name] = goal[name] * self.weight + self.from[name] * self.fade
+    self.upright = towards(self.upright or upright, upright, dt / 0.52)
+    self.device = towards(self.device, state.device and 1 or 0, dt / 0.36)
+    local phone = state.device == 1 or state.device == 3
+    self.phone = towards(self.phone, phone and 1 or 0, dt / 0.46)
+    local free = (1 - smooth(self.device)) * (1 - self.load)
+    local chest = 0
+    if self.fade > 0 then
+        self.reach = remaining(1 - self.load, self.freeArms)
+        chest = remaining(free, self.freeChest)
     end
+    for _, name in ipairs(traits) do goal[name] = 0 end
+    if self.weight > 0 then
+        local emote = self.emote
+        emote.move(goal, self.time)
+        goal.still = emote.still and 1 or 0
+        goal.bow, goal.chest = goal.bow * self.upright * free, goal.chest * free
+    end
+    local strength = smooth(min(1, self.progress * 1.65))
+    for _, name in ipairs(traits) do
+        local leaving = self.from[name] + self.coast * self.speed[name]
+        if name == "bow" or name == "chest" then leaving = leaving * chest end
+        self.previous[name] = self[name]
+        self[name] = leaving * self.fade + goal[name] * strength * (1 - self.fade)
+    end
+    self.still = min(1, max(0, self.still))
 end
 
 return Performance

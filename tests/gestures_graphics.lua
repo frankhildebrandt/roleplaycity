@@ -1,3 +1,5 @@
+if arg[3] == "emotes" then return require("tests.emote_graphics") end
+
 local Game = require("games.linden")
 local Style = require("games.linden.client")
 local Gestures = require("games.linden.gestures")

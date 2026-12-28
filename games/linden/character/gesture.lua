@@ -1,5 +1,6 @@
 local Arm = require("games.linden.character.animation.arm")
 local Emotes = require("games.linden.character.animation.emotes")
+local Path = require("games.linden.character.animation.emote_path")
 local Hands = require("games.linden.character.animation.hands")
 local Rotation = require("games.linden.character.animation.rotation")
 local Gesture = {}
@@ -37,8 +38,8 @@ local function keys(pose, body)
     local set = {arm = arm, load = solve(loads)}
     for _, emote in ipairs(Emotes) do
         if emote.arm then
-            local right = solve(emote.arm)
-            set[emote] = {r = right, l = emote.left and solve(emote.left) or right}
+            local right = Path.solve(arm, emote.arm)
+            set[emote] = {r = right, l = emote.left and Path.solve(arm, emote.left) or right}
         end
     end
     cache[body] = set
@@ -61,7 +62,7 @@ function Gesture.new(pose, body)
     return setmetatable({pose = pose, body = body, keys = keys(pose, body), left = side("l", -1), right = side("r", 1)}, Gesture)
 end
 
-local turn, blend = Rotation.new(), Rotation.new()
+local turn = Rotation.new()
 
 -- Swing one arm against its leg. Keep elbows bent through a fast reversal, raise both arms in the air and
 -- rest them on the thighs while seated.
@@ -109,12 +110,6 @@ local function middle(pair, share, late)
     return between
 end
 
-local function express(self, arm, act)
-    local emote = act.emote
-    local share = emote.beat and emote.beat(act.time) or 0
-    return middle(self.keys[emote][arm.name], share, emote.trail and emote.beat(act.time - emote.trail) or share)
-end
-
 -- Open the hands to the width of a load, as far as the arms reach.
 local function embrace(self, width)
     local fit = widths[self.body]
@@ -122,46 +117,18 @@ local function embrace(self, width)
     return middle(self.keys.load, share, share)
 end
 
--- Decide how much of the gesture this arm shows. A handset moves one-handed gestures to the other side.
-local function share(arm, act, hold)
-    local emote = act.emote
-    if act.weight == 0 or not emote.arm then return 0 end
-    local busy = arm.sign == 1 and hold.amount or hold.tablet
-    if emote.side == "both" then
-        if not emote.solo then busy = max(busy, hold.amount) end
-    elseif (emote.side == "left") ~= (arm.sign == -1) then
-        return arm.sign == -1 and act.weight * (hold.amount - hold.tablet) * (1 - act.load) or 0
-    end
-    return act.weight * (1 - busy) * (1 - act.load)
-end
-
--- Start a gesture from the pose it interrupts. The difference between both is kept once and fades out.
-local function recall(arm, act)
-    local shown, past, fade = arm.shown, arm.past, act.fade
-    for i = 1, 3 do
-        if act.fresh then Rotation.multiply(past[i], past[i], Rotation.inverse(turn, shown[i])) end
-        blend[1], blend[2], blend[3], blend[4] = 1, 0, 0, 0
-        Rotation.multiply(shown[i], Rotation.mix(blend, past[i], fade), shown[i])
-    end
-    for k = 1, 9 do
-        if act.fresh then past.shape[k] = past.shape[k] - shown.shape[k] end
-        shown.shape[k] = shown.shape[k] + past.shape[k] * fade
-    end
-    if act.fresh then past.forward, past.raise = past.forward - shown.forward, past.raise - shown.raise end
-    shown.forward, shown.raise = shown.forward + past.forward * fade, shown.raise + past.raise * fade
-end
-
 local function pose(self, arm, now, frame, act, hold)
-    if act.fresh then arm.shown, arm.past = arm.past, arm.shown end
+    Path.begin(arm, act)
     local rig, sign, shown = self.pose, arm.sign, arm.shown
     local free = 1 - (sign == 1 and hold.amount or hold.tablet)
-    local carry, show = act.load * free, share(arm, act, hold)
+    local carry = act.load * free
     swing(self, arm, now, frame)
     frame.idle:reach(arm, mix)
     if carry > 0 then mix(shown, embrace(self, act.width), Hands.grip, carry) end
-    if show > 0 then mix(shown, express(self, arm, act), Hands[act.emote.shape], show) end
-    if act.fade > 0 then recall(arm, act) end
-    rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * shown.raise)
+    local base = shown.raise
+    Path.apply(self.keys, arm, act, frame, free)
+    local raise = base + (shown.raise - base) * free
+    rig:rotate(arm.clavicle, 0, sign * shown.forward * free, sign * raise)
     for i = 1, 3 do
         local pitch, yaw, roll = Rotation.angles(shown[i])
         rig:rotate(arm.joints[i], hold:arm(sign, i, pitch, sign * yaw, sign * roll))
