@@ -92,7 +92,7 @@ def check(body):
         for i, pieces in cuts.items():
             for fit in ("underShirt", "backEase"):
                 seal((i, fit), np.vstack([band(item, fit) for item in pieces]), lower)
-    print(f"PASS {body} | 63 shapes, 9 original tops, 8 trousers/shorts, 12 briefs with both waist fits")
+    print(f"PASS {body} | 63 shapes, 9 original tops, 8 trousers/shorts, {len(BRIEFS)} briefs with both waist fits")
 
 
 if __name__ == "__main__":

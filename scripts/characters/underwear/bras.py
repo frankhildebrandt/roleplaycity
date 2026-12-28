@@ -35,6 +35,12 @@ CUTS = {
     14: Cut("studio", 70, 0, 0, 147, 194, 0, 4),
     15: Cut("plunge", 136, 128, 104, 22, 202, 15, 9),
     16: Cut("sweetheart", 83, 109, 0, 0, 210, 19, 13),
+    18: Cut("adhesive", 49, 0, 0, 155, 204, 0, 4),
+    19: Cut("cross_front", 92, 113, 94, 30, 208, 17, 5),
+    20: Cut("cross_back", 75, 151, 92, 26, 212, 23, 5),
+    21: Cut("halter_v", 108, 157, 76, 20, 214, 21, 8),
+    22: Cut("one_shoulder", 38, 63, 87, 54, 220, 21, 8),
+    23: Cut("keyhole", 6, 62, 82, 43, 230, 29, 7),
 }
 
 
@@ -77,24 +83,55 @@ def straps(cut, x, y, back):
     armhole = outer + (180 - outer) * descent**2 - x
     if style == "tank":
         armhole -= 16 * fade(0, -90, y) * fade(-148, -94, y)
-    if style == "halter":
-        neckline = scoop(x, y, inner, -cut.front, 72)
+    if style in ("halter", "halter_v"):
+        if style == "halter":
+            neckline = scoop(x, y, inner, -cut.front, 72)
+        else:
+            neckline = np.maximum(x - inner, 0.57 * (1.45 * x - cut.front - y))
+            armhole -= 18 * fade(5, -63, y) * fade(-148, -77, y)
         reverse = scoop(x, y, inner, 46, 26)
         yoke = np.maximum(np.minimum(-cut.back - y, 179 - x), np.minimum(outer - x, y - 16))
         armhole += back * (yoke - armhole)
     return neckline + back * (reverse - neckline), armhole
 
 
+def crossed(piece, cut, x, y, back, neck, arm):
+    """Run two diagonal straps from the shoulders and cut the window below their crossing separately."""
+    if cut.style == "cross_front":
+        side, line = 1 - back, 1.72 * (y + 36)
+        panel = -cut.front - y + 15 * fade(0, 76, x) - 70 * fade(96, 167, x)
+    else:
+        side, line = back, 1.16 * (y + 62)
+        panel = -cut.back - y
+    half = cut.width / 2
+    track = np.clip(line, -110, cut.strap + half)
+    upper = np.maximum(panel, x + half - track)
+    outside = np.maximum(panel, abs(track) + half - x)
+    piece.values["window"] = np.maximum(panel, x + half + track) + 200 * (1 - side)
+    return neck + side * (upper - neck), arm + side * (outside - arm)
+
+
 def cover(piece, cut, x, y, z):
-    """Keep the adhesive wings connected by a broad bridge, without a back or shoulder band."""
+    """Keep the plain studio panel and the upswept clasped wings entirely on the front."""
     radius = (cut.drop - cut.front) / 2
-    wing = np.maximum(abs(x) - cut.width + radius, 0)
-    bridge = np.exp(-(x / 36)**2)
-    rise = (y + cut.front + radius + 7 * bridge) / (1 - 0.25 * bridge)
-    outline = radius - np.hypot(wing, rise)
-    piece.values["edge"] = np.minimum(outline, -1000 * z - 94)
-    piece.cut(piece.values["edge"], SKIN)
-    piece.binding(piece.values["edge"], cut.binding, STITCH)
+    if cut.style == "studio":
+        wing = np.maximum(x - cut.width + radius, 0)
+        bridge = np.exp(-(x / 36)**2)
+        rise = (y + cut.front + radius + 7 * bridge) / (1 - 0.25 * bridge)
+        outline = radius - np.hypot(wing, rise)
+        depth = 94
+    else:
+        centre = -cut.drop + radius + 0.17 * (x - 76)
+        wing = np.hypot((x - 76) * radius / (cut.width - 76), y - centre)
+        bridge = 38 - abs(y + 138) - np.maximum(0, x - 26)
+        outline = np.maximum(radius - wing, bridge)
+        depth = 83
+    v = piece.values
+    v.update(x=x, y=y, edge=np.minimum(outline, -1000 * z - depth))
+    piece.cut(v["edge"], SKIN)
+    piece.binding(v["edge"], cut.binding, STITCH)
+    if cut.style == "adhesive":
+        piece.cut(v["x"] - 10, BAND)
 
 
 def tailor(piece, block, cut):
@@ -102,10 +139,17 @@ def tailor(piece, block, cut):
     px, py, pz = piece.points.T
     x = px * 175 / block.width
     y = (py - block.shoulder) * 1000
-    if cut.style == "studio":
-        return cover(piece, cut, x, y, pz)
+    if cut.style in ("studio", "adhesive"):
+        return cover(piece, cut, abs(x), y, pz)
     back = fade(-0.055, 0.005, pz)
     neck, arm = straps(cut, abs(x), y, back)
+    if cut.style in ("cross_front", "cross_back"):
+        neck, arm = crossed(piece, cut, abs(x), y, back, neck, arm)
+    elif cut.style == "one_shoulder":
+        depth = cut.front + back * (cut.back - cut.front)
+        neck = np.maximum(x - cut.strap, np.maximum(-103, 0.58 * x - depth) - y)
+    elif cut.style == "keyhole":
+        piece.values["window"] = np.hypot(x * (1 + 0.007 * (y + 58)), 0.68 * (y + 58)) - 26 + 180 * back
     hem = y + cut.drop
     if cut.style == "wrap":
         hem = hem + 0.075 * x * (1 - back)
@@ -115,13 +159,15 @@ def tailor(piece, block, cut):
         hem = hem - 17 * np.exp(-(x / 34)**2)
     elif cut.style == "plunge":
         hem -= 10 * np.exp(-(x / 37)**2) * (1 - back)
-    piece.values.update(x=x, y=y, back=back, hem=hem, neck=neck, arm=arm)
-    piece.cut(piece.values["arm"], SKIN)
-    piece.cut(piece.values["hem"], SKIN)
-    piece.cut(piece.values["neck"], SKIN)
-
     v = piece.values
-    lower = LACE if cut.style in ("longline", "bralette") else BAND
+    v.update(x=x, y=y, back=back, hem=hem, neck=neck, arm=arm)
+    piece.cut(v["arm"], SKIN)
+    piece.cut(v["hem"], SKIN)
+    piece.cut(v["neck"], SKIN)
+    if "window" in v:
+        piece.cut(v["window"], SKIN)
+        piece.binding(v["window"], cut.binding, STITCH)
+    lower = LACE if cut.style in ("longline", "bralette", "halter_v") else BAND
     upper = LACE if cut.style in ("bralette", "balconette", "sweetheart") else STITCH
     if cut.style == "plunge":
         upper = BAND
@@ -143,6 +189,8 @@ def details(piece, cut):
         piece.seam(abs(v["x"]) - 103 - 0.30 * (v["y"] + 135))
     elif cut.style == "wrap":
         piece.seam(y + cut.front + 0.69 * v["x"] - rear * 300, 14, BAND)
+    elif cut.style == "one_shoulder":
+        piece.seam(v["neck"] - 18, 7, BAND)
     elif cut.style in ("racer", "tank", "sport"):
         inset = np.interp(y, [-270, -180, -112, -45], [114, 94, 125, 164])
         piece.cut(inset - x, BAND)

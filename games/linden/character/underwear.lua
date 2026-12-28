@@ -24,18 +24,20 @@ end
 Underwear.bras = {
     "Grundschicht", "Bustier", "Sport-BH", "Bralette", "Bügel-BH", "Longline", "Bandeau",
     "Racerback", "Trägerhemd", "Wickel-BH", "Neckholder", "Balconette", "Sporttop",
-    "Studiocover", "Plunge", "Herzform", "Frei · Stilisiert",
+    "Studiocover", "Plunge", "Herzform", "Ohne BH · Stilisiert",
+    "Klebe-BH · Unsichtbar", "Kreuz vorn", "Kreuz hinten", "Neckholder · V", "Einträger-BH", "Schlüsselloch-BH",
 }
 Underwear.briefs = {
     "Grundschicht", "Boxer", "Shorts", "Hipster", "Klassikslip", "Hoher Beinausschnitt", "Taillenslip",
     "String-Optik", "Radler", "Spitzenslip", "Retroshorts", "V-Bund", "Laufshorts",
+    "Tanga", "String-Tanga", "Brasilslip", "Doppelbund", "Taillenpanty",
 }
 
 -- Metres from the shoulder down to the end of each neckline. Sports cuts and the bare torso stay plain.
 local cups = Torso.cups
 Underwear.openings = {
     [2] = 0.072, [4] = cups, [5] = cups, [6] = cups, [7] = cups, [9] = 0.081, [10] = cups,
-    [12] = cups, [14] = cups, [15] = cups, [16] = cups,
+    [12] = cups, [14] = cups, [15] = cups, [16] = cups, [18] = cups, [20] = cups, [21] = cups,
 }
 
 -- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
@@ -43,7 +45,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
     local swim = Pieces.pairs[look.swimTop]
     local bathing = swim and swim > 1
-    local under = separate and (bathing or (look.bra or 1) > 1 and look.bra < 17)
+    local under = separate and (bathing or (look.bra or 1) > 1 and look.bra ~= 17)
     if not top and not bottom and not under then return end
     local mannequin = top and not bathing and look.bra == 17
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")

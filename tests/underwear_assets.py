@@ -4,14 +4,15 @@ from itertools import product
 
 import numpy as np
 
+import underwear_cuts
 from tattoo_layers import Part, anchors, joined
 from underwear_mannequin import Mannequin
 from wardrobe_assets import ASSETS, Library
 from layers_mesh import boundary
 
 
-BRAS = range(2, 17)
-BRIEFS = range(2, 14)
+BRAS = (*range(2, 17), *range(18, 24))
+BRIEFS = range(2, 19)
 WAISTS = ("waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDenim", "waistDenim", "waistWork", "waistShorts")
 BRIDGES = sorted({"waist", *WAISTS})
 SHAPES = tuple(product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)))
@@ -89,7 +90,7 @@ def studio(stream, base, layers, parts, shoulder):
     assert z.max() < -0.090 and y.max() < shoulder - 0.065 and y.min() > shoulder - 0.20
     exposed = [Part(base, "skin"), Part(layers, "feet"), parts["arms"]]
     start = stream.tell()
-    for torso, i in product(("torso14", "torso17"), (4, 5, 6)):
+    for torso, i in product(("torso14", "torso17", "torso18"), (4, 5, 6, 14, 15, 16, 17)):
         stream.seek(start)
         anchors(stream, exposed + [parts[torso], parts[f"waist{i}"], parts[f"legs{i}"]])
 
@@ -136,6 +137,8 @@ def check(body, stream):
     form.profile(shoulder)
     studio(stream, base, layers, parts, shoulder)
     necklines(parts, shoulder)
+    underwear_cuts.bras(parts, shoulder)
+    underwear_cuts.briefs(parts, hip)
     outline = border(form, parts["arms"])
     tops = [{(b, a) for a, b in outline if a not in head}]
     bottoms = []
@@ -160,6 +163,7 @@ def check(body, stream):
         lower = border(parts[f"briefs{i}"], legs, waist)
         assert len(border(parts[f"briefs{i}"], legs, waist, fitted=True)) == len(lower) == 98
         assert all(joined(legs, foot) == 42 for foot in feet)
+        assert not joined(legs, waist)
         bottoms.append({(a, b) for a, b in lower if a[1] > 0.22})
         assert waist.points[:, 1].min() > hip + 0.02
         x, y, _ = legs.points.T
@@ -167,12 +171,14 @@ def check(body, stream):
     for top, bottom in product(tops, bottoms):
         assert len(top) == 58 and top == bottom
     assert all(tops[0] <= border(part) for part in bridges)
-    print(f"PASS {body} | 180 fabric + 12 mannequin pairs, 63 shapes, 48 studio anchors, matching seams")
+    print(f"PASS {body} | {len(BRAS) * len(BRIEFS)} fabric + {len(BRIEFS)} mannequin pairs, "
+          "63 shapes, 48 studio anchors, matching seams")
 
 
 if __name__ == "__main__":
     bodies = ("male", "female")
-    assert sum((ASSETS / f"underwear-{body}.glb").stat().st_size for body in bodies) < 23 * 2**20
+    original = 11_479_664 + 11_797_760
+    assert sum((ASSETS / f"underwear-{body}.glb").stat().st_size for body in bodies) <= original + 12 * 2**20
     with (ASSETS / "ink/regions.bin").open("rb") as stream:
         assert stream.read(8) == b"RPCINK1\n"
         for body in bodies:

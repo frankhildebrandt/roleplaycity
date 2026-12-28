@@ -1,4 +1,5 @@
 local Fabrics = require("games.linden.character.fabrics")
+local Look = require("games.linden.character.look")
 local bodies = {"male", "female"}
 local waists = {"waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDenim", "waistDenim",
                 "waistWork", "waistShorts"}
@@ -32,6 +33,8 @@ local clothes = {}
 local function check(look, hidden)
     local top, bottom = look.bra > 1 and not hidden, look.briefs > 1
     local mannequin = top and look.bra == 17
+    local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
+    local under = separate and look.bra > 1 and look.bra ~= 17
     local tone, texture, mask = 0xe9c5af, {}, {}
     local masks, skins = 0, 0
     local parts = {{kind = 1, color = tone}}
@@ -80,20 +83,23 @@ local function check(look, hidden)
     if top then
         assert((worn["bra" .. look.bra] == nil) == mannequin)
         assert(worn["torso" .. look.bra] and worn.arms)
+        assert(targets.opening == Underwear.openings[look.bra])
         assert(worn["torso" .. look.bra].mesh.back == (bottom and 0 or 1))
         local expected = look.bottom == 2 and "waist" or waists[look.trousers] or "waist"
         assert(Underwear.waist(look) == expected)
         assert(bottom or worn[expected])
+    else
+        assert((worn["bra" .. look.bra] ~= nil) == under and not worn.arms)
+        assert(not worn["torso" .. look.bra] and not targets.opening)
     end
     if bottom then
         assert(legs.kind == 1 and legs == worn["legs" .. look.briefs])
-        local crop = not top and look.top == 2
         for _, name in ipairs({"briefs", "waist", "legs"}) do
             local mesh = worn[name .. look.briefs].mesh
-            assert(mesh.tuck == ((top or crop) and 0 or 1) and mesh.back == (crop and 1 or 0))
+            assert(mesh.tuck == ((top or separate) and 0 or 1) and mesh.back == (separate and 1 or 0))
         end
     end
-    local upper = mannequin and 2 or top and 3 or 0
+    local upper = mannequin and 2 or top and 3 or under and 1 or 0
     assert(#parts == 1 + upper + (bottom and 3 or top and 1 or 0))
 end
 
@@ -104,10 +110,19 @@ local function missingMask(mask)
     assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
-catalogue(Underwear.bras, 17)
-catalogue(Underwear.briefs, 13)
+catalogue(Underwear.bras, 23)
+catalogue(Underwear.briefs, 18)
 assert(Underwear.bras[14] == "Studiocover" and Underwear.bras[15] == "Plunge" and Underwear.bras[16] == "Herzform")
-assert(Underwear.bras[17] == "Frei · Stilisiert")
+assert(Underwear.bras[17] == "Ohne BH · Stilisiert" and Underwear.bras[18] == "Klebe-BH · Unsichtbar")
+assert(Underwear.briefs[14] == "Tanga" and Underwear.briefs[15] == "String-Tanga")
+
+-- Saved before the new cuts, with a different fabric and print on each half.
+for bra, code in pairs({[14] = "C002077VVVVVVOOOOOJZ00000000033022222000DB8C7F",
+                        [17] = "d002077VVVVVVOOOOOJZ00000000033022222000GB8C7F"}) do
+    local old = Look.decode(code)
+    assert(old.bra == bra and old.briefs == 13 and Look.encode(old) == code)
+    assert(old.braColor == 12 and old.braPrint == 9 and old.briefsColor == 8 and old.briefsPrint == 16)
+end
 missingMask()
 missingMask(function() return nil end)
 assert(Underwear.waist({trousers = 8, briefs = 2}) == "waist")
@@ -125,7 +140,7 @@ for body = 1, 2 do
                         briefsPrint = 1 + (bra + briefs + 3) % #Fabrics.prints,
                     }
                     check(look)
-                    if (bra == 15 or bra == 17) and briefs == 1 then
+                    if (bra == 15 or bra >= 17) and briefs == 1 then
                         for trousers = 1, 8 do
                             look.trousers, look.bottom = trousers, 1
                             check(look)
@@ -133,7 +148,13 @@ for body = 1, 2 do
                             check(look)
                         end
                     end
-                    if bra == 17 then check(look, true) end
+                    if bra >= 17 then
+                        check(look, true)
+                        look.top, look.vest = 2, 1
+                        check(look, true)
+                        look.top, look.vest = 1, 2
+                        check(look, true)
+                    end
                     if bra == 1 and briefs > 1 then
                         look.top, look.jacket = 2, 1
                         check(look)

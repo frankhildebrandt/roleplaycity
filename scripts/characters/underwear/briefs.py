@@ -31,7 +31,29 @@ CUTS = {
     11: Cut("retro", 115, -143, -170, 24, 13, 5),
     12: Cut("chevron", 89, 0, -126, 26, 7),
     13: Cut("track", 85, -167, -235, 32, 12, 12),
+    14: Cut("tanga", 78, 47, -134, 13, 6),
+    15: Cut("string", 87, 73, -136, 12, 4),
+    16: Cut("brazilian", 53, -7, -134, 9, 18),
+    17: Cut("double", 104, 7, -131, 15, 6),
+    18: Cut("panty", 124, -102, -159, 39, 21),
 }
+
+
+WINGS = {"tanga": (34, 145, 137), "string": (52, 127, 97), "brazilian": (12, 165, 146)}
+
+
+def straps(piece, cut):
+    """Keep the back bridge and the two side windows above the opaque central panel."""
+    v = piece.values
+    if cut.style == "double":
+        lower = cut.band + 21
+        piece.seam(v["rise"] - lower - cut.band / 2, cut.band, BAND)
+        piece.cut(np.maximum(78 - v["x"], v["rise"] - lower), SKIN)
+    elif cut.style == "string":
+        seat = 23 + 0.007 * (v["x"] - 27)**2
+        v["bridge"] = np.maximum(9 - v["x"], seat - v["y"] + 170 * (1 - v["back"]))
+        piece.cut(v["bridge"], SKIN)
+        piece.binding(v["bridge"], cut.binding, BAND)
 
 
 def tailor(piece, block, cut):
@@ -43,9 +65,15 @@ def tailor(piece, block, cut):
     rise = cut.rise - 7 * (1 - back) * np.exp(-(x / 87)**2)
     if cut.style == "chevron":
         rise = cut.rise - (54 - back * 28) * np.maximum(1 - x / 151, 0)
+    if cut.style == "double":
+        rise = cut.rise - (31 - 17 * back) * fade(140, 0, x)
     if cut.style == "lace":
         rise += 6 * np.cos(0.048 * x)
-    if cut.style == "track":
+    if cut.style in WINGS:
+        dip, front, rear = WINGS[cut.style]
+        rise = cut.rise - dip * (1 - 0.62 * back) * fade(front, 0, x)
+        blend = (1 - back) * fade(35, front, x) + back * fade(46, rear, x)
+    elif cut.style == "track":
         blend = fade(102, 194, x)**1.8
     elif cut.inside < -150:
         blend = fade(24, 194, x)
@@ -61,8 +89,11 @@ def tailor(piece, block, cut):
     piece.cut(v["hem"], LEGS)
     band = LACE if cut.style == "lace" else BAND
     binding = STITCH if cut.style in ("boxer", "classic", "waist", "overlay", "chevron") else band
+    if cut.style in ("brazilian", "panty"):
+        binding = LACE
     piece.binding(v["rise"], cut.band, band)
     piece.binding(v["hem"], cut.binding, binding)
+    straps(piece, cut)
     details(piece, cut)
 
 
@@ -82,5 +113,9 @@ def details(piece, cut):
         piece.seam(v["hem"] - cut.binding - 7, 4)
     elif cut.style in ("waist", "high", "hipster"):
         piece.seam(x - 83 - y * 0.18, 4, BAND)
+    elif cut.style == "panty":
+        piece.seam(x - 83 - 0.0015 * (y + 23)**2, 6, BAND)
+    elif cut.style in ("tanga", "string"):
+        piece.cut(111 - x, BAND)
     if cut.style in ("boxer", "classic", "cycle", "chevron", "waist"):
         piece.seam(v["rise"] - cut.band - 5)

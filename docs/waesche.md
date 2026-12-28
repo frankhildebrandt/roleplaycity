@@ -1,7 +1,7 @@
 # Wäsche für erwachsene Figuren
 
-Die beiden Grundformen teilen sich die Schnittnummern. Die 15 Stoffoberteile
-und die stilisierte Studioform passen jeweils zu allen 12 Unterteilen.
+Die beiden Grundformen teilen sich die Schnittnummern. Die 21 Stoffoberteile
+und die stilisierte Studioform passen jeweils zu allen 17 Unterteilen.
 Gewicht und Fitness bleiben unabhängig einstellbar. Die erste Position
 behält die bisherige Grundschicht mit ihren eigenen Farben.
 
@@ -20,10 +20,16 @@ behält die bisherige Grundschicht mit ihren eigenen Farben.
 | 11 | Neckholder | Retroshorts |
 | 12 | Balconette | V-Bund |
 | 13 | Sporttop | Laufshorts |
-| 14 | Studiocover | – |
-| 15 | Plunge | – |
-| 16 | Herzform | – |
-| 17 | Frei · Stilisiert | – |
+| 14 | Studiocover | Tanga |
+| 15 | Plunge | String-Tanga |
+| 16 | Herzform | Brasilslip |
+| 17 | Ohne BH · Stilisiert | Doppelbund |
+| 18 | Klebe-BH · Unsichtbar | Taillenpanty |
+| 19 | Kreuz vorn | – |
+| 20 | Kreuz hinten | – |
+| 21 | Neckholder · V | – |
+| 22 | Einträger-BH | – |
+| 23 | Schlüsselloch-BH | – |
 
 Für den Alltag lassen sich etwa Bustier und Hipster kombinieren. Unter
 Businesskleidung passen ein schlichtes Trägerhemd und ein Taillenslip zusammen.
@@ -32,35 +38,35 @@ Bralette, Longline, Balconette und Spitzenslip tragen Spitzenborten. Bei der
 String-Optik laufen Kontrastbänder über einen vollständig geschlossenen Slip.
 Auch die Spitze bleibt blickdicht.
 
-## Ausschnitte und Vorbilder
+## Schnitte und Träger
 
-Die Auswahl reicht vom hoch geschlossenen Sporttop über den runden Ausschnitt
-des Bustiers und die breite, fast gerade Balconette bis zum tiefen V des
-Plunge. Für die eigenen Schnitte dienten freigestellte Produktansichten als
-Orientierung. Schnittmuster und Bilder der Hersteller sind im Spiel nicht enthalten.
+Beim Tanga laufen die Seitenteile in etwa drei Zentimeter breite Bänder
+aus. Der String-Tanga hat schmalere Bänder und einen kurzen Steg am Rücken.
+Die Mitte bleibt bei beiden Schnitten blickdicht. Der Brasilslip sitzt
+tiefer und schließt mit einer Spitzenborte ab. Beim Doppelbund laufen zwei
+getrennte Bänder über die Hüfte. Die Taillenpanty reicht bis zur Taille
+und hat einen kurzen Beinansatz.
 
-- Die breiten Träger und die abgerundete Einfassung des
-  [Freya Dynamic](https://www.freyalingerie.com/en-row/products/dynamic-jet-soft-cup-crop-top-sports-bra-ac4014jet)
-  zeigen die zurückhaltende Sportform.
-- Beim [Freya Tailored High Apex](https://www.freyalingerie.com/en-row/products/tailored-black-high-apex-bra-aa401121blk)
-  führt die Einfassung vom tiefen Steg zu den Trägern. Beim Plunge verläuft
-  sie über blickdichtem Stoff. Das Unterbrustband steigt zur Mitte leicht an.
-- Die zwei Bögen des [Freya Deco Strapless](https://www.freyalingerie.com/row/en/lingerie/bras/moulded-bras/deco-u-w-moulded-strapless-bra/p/aa4233blk/)
-  zeigen die trägerlose Linienführung. Die Herzform ergänzt eine Spitzenkante.
-- Die gerundeten, selbsthaftenden Flächen des
-  [NuBra Seamless](https://nubra.com/products/seamless) waren das Vorbild für
-  die freien Seiten des Studiocovers. Ein breiter Stoffsteg verbindet die
-  beiden Seiten ohne Verschluss.
+Der Klebe-BH (`bra = 18`) lässt Schultern und Rücken frei. Seine beiden
+seitlich ansteigenden Stoffflächen schließen vorn mit einem kleinen Knopf.
+„Unsichtbar“ bezieht sich auf die Träger und das Rückenband. Für einen Look
+ganz ohne sichtbaren BH gibt es die [stilisierte Studioform](#stilisierte-studioform)
+unter der bisherigen ID 17.
+
+Bei „Kreuz vorn“ und „Kreuz hinten“ treffen sich die Träger jeweils über
+einer dreieckigen Öffnung. Der zweite Neckholder kombiniert einen tiefen
+V-Ausschnitt mit einer Spitzenborte am unteren Rand. Beim Einträger-BH
+verläuft die Kante schräg über eine Schulter. Der Schlüsselloch-BH hat
+eine eingefasste, tropfenförmige Öffnung unter dem Ausschnitt.
 
 ## Tätowierstudio
 
 Das selbsthaftende Studiocover (`bra = 14`) bedeckt die Vorderseite. Es hat
 keine Träger, Schleife oder Rückenbänder. Schultern, Rücken, Flanken und Bauch
-bleiben frei. Mit Hipster, Klassikslip oder hohem Beinausschnitt
-(`briefs = 4`, `5` oder `6`) sind bei freien Füßen alle 48 Tattoo-Anker auf
-beiden Grundformen sichtbar. Für den Studiobesuch eignet sich besonders der
-Klassikslip. Die bisherigen Texturgrenzen gelten auch hier, sodass große
-oder stark verschobene Motive dort enden können.
+bleiben frei. Das Studiocover, die stilisierte Studioform und der Klebe-BH
+lassen bei freien Füßen alle 48 Tattoo-Anker auf beiden Grundformen sichtbar,
+wenn dazu eines der Unterteile 4 bis 6 oder 14 bis 17 getragen wird.
+Der hohe Bund der Taillenpanty kann Motive an der Taille verdecken.
 
 ### Stilisierte Studioform
 
@@ -68,7 +74,7 @@ oder stark verschobene Motive dort enden können.
 Vorderseite folgt einer glatten, durchgehenden Wölbung. Ihre Tiefe verändert
 sich bei Gewicht und Fitness gleichmäßig. Der [Generator](../scripts/characters/underwear/mannequin.py)
 übernimmt die UV-Dreiecke für Tätowierungen und formt die Fläche aus der
-geglätteten Schneiderform. Das neue Mesh hat eine einfarbige, blickdichte
+geglätteten Schneiderform. Das Mesh hat eine einfarbige, blickdichte
 Grundfläche ohne Fototextur. Der Unterkörper bleibt mit einem Slip, Shorts
 oder einer Hose bedeckt.
 
@@ -129,8 +135,11 @@ bewegen.
 Die zusätzlichen Hautflächen teilen sich die UV-Karte der Figur.
 [atlas.py](../scripts/characters/underwear/atlas.py) hält deren Randpunkte fest und
 verteilt die neuen Punkte dazwischen. Dadurch bleiben Tattoos über Ausschnitte
-und oberhalb des Bunds hinweg sichtbar. Bei stark gebeugten Gelenken können sich die
-eng anliegenden Stoffflächen stauchen.
+und oberhalb des Bunds hinweg sichtbar. Das zusätzliche Netz `inkLining` unter dem Klassikslip führt die Tattoo-Fläche
+über dessen Bund und Beinausschnitte hinaus. So kommen verdeckte Motive beim
+Wechsel zu einem höheren Beinausschnitt wieder zum Vorschein. An den
+Oberschenkeln kann ein Farbübergang der Hauttextur sichtbar sein. Bei stark
+gebeugten Gelenken können sich die eng anliegenden Stoffflächen stauchen.
 
 ## Neu bauen und prüfen
 
@@ -143,15 +152,16 @@ build/characters/venv/bin/python -B scripts/characters/underwear/build.py
 luajit tests/underwear.lua
 build/characters/venv/bin/python -B tests/underwear_assets.py
 build/characters/venv/bin/python -B tests/underwear_waist.py
+./build/roleplaycity check3d underwear
 ```
 
-Die Tests prüfen beide Bibliotheken in `assets/characters`, alle 180
-Stoffpaarungen und die 12 Kombinationen der Studioform, die 9 × 7 Körperformen,
+Die Tests prüfen beide Bibliotheken in `assets/characters`, alle 357
+Stoffpaarungen und die 17 Kombinationen der Studioform, die 9 × 7 Körperformen,
 die Materialrollen und die Übergänge zu den bisherigen Hemden und Hosen.
-Sie prüfen außerdem den Abstand der Farbproben
-zu allen 48 Tätowierungsbereichen. Die [Studioform](../tests/underwear_mannequin.py)
+Sie prüfen außerdem die [Schnittformen](../tests/underwear_cuts.py) und
+die Sichtbarkeit aller 48 Tattoo-Anker. Die [Studioform](../tests/underwear_mannequin.py)
 wird ausschließlich in den Meshdaten und mit einem Lua-Test der Materialauswahl
-geprüft. Der [Grafiktest](../tests/underwear_graphics.lua) beschränkt sich auf
-die IDs 1 bis 16. Er öffnet ein unsichtbares Fenster und zeichnet bekleidete Figuren von vorne,
-von hinten, in gemischten Outfits, beim Laufen und im Sitzen. Er ist für
-den Aufruf über `check3d underwear` vor dem Start des Spielclients vorgesehen.
+geprüft. Der [Grafiktest](../tests/underwear_graphics.lua) öffnet ein
+unsichtbares Fenster und zeichnet bekleidete Figuren von vorne, von hinten,
+in gemischten Outfits, beim Laufen und im Sitzen. Die Bilder liegen im
+Ordner `build` des Projekts, in dem die ausführbare Datei liegt.

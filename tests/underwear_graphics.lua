@@ -14,7 +14,7 @@ if window.renderSize() > 1700 then window.resize(780, 525) end
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {1, 8, 9, 14, 11, 12, 4, 2, 6, 16, 3, 10}
-assert(#Underwear.bras == 17 and #Underwear.briefs == #dyes + 1)
+assert(#Underwear.bras == 23 and #Underwear.briefs == 18)
 
 local designs = {}
 for i = 11, 24 do
@@ -27,16 +27,16 @@ local angles = {0, 0.62, -1.31, math.pi}
 
 -- Check the actual GPU parts before drawing a complete, dressed figure.
 local function fitted(look)
-    assert(look.bra <= 16, "The mannequin belongs in the geometry tests only")
+    assert(look.bra ~= 17, "The mannequin belongs in the geometry tests only")
     local code = Look.encode(look)
     local restored = Look.decode(code)
     assert(restored.bra == look.bra and restored.briefs == look.briefs)
     local _, parts = Wardrobe.fit(restored)
     local expected = {}
     look = Pieces.view(restored)
-    if look.top > 1 then expected[1] = "top"
-    elseif look.vest > 1 then expected[1] = "vest"
-    elseif look.bra > 1 and look.outfit == 8 then expected[1] = "bra" end
+    if look.top > 1 then expected[1] = "top" end
+    if look.vest > 1 then expected[#expected + 1] = "vest" end
+    if look.bra > 1 and look.outfit == 8 then expected[#expected + 1] = "bra" end
     if look.briefs > 1 and look.trousers == 8 then expected[#expected + 1] = "briefs" end
     if look.jacket > 1 then expected[#expected + 1] = "jacket" end
     if look.coat > 1 then expected[#expected + 1] = "coat" end
@@ -48,7 +48,7 @@ local function fitted(look)
             assert(part.mesh and part.texture and not part.transparent)
             assert(part.color == Fabrics.palette[look[slot .. "Color"]])
             assert(part.variant == look[slot .. "Print"])
-            if slot ~= "coat" and slot ~= "jacket" then
+            if slot == "briefs" or (count == 1 and slot ~= "coat" and slot ~= "jacket") then
                 local skin = parts[i + 1]
                 assert(skin.mesh and skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)
             end
@@ -92,6 +92,44 @@ local function sheet(body, name, setup)
     end)
 end
 
+-- Show the same cut, colour and shape on both sides, then test it in motion and under a separate.
+local function collection(body)
+    local function outfit(look, i)
+        local cut = math.floor((i - 1) / 2)
+        look.bra, look.briefs, look.skin = 18 + cut, 14 + cut % 5, 2
+        look.braColor, look.briefsColor = dyes[cut + 1], dyes[cut + 1]
+    end
+    sheet(body, "cuts", function(p, look, i)
+        outfit(look, i)
+        p.yaw = i % 2 == 1 and 0 or math.pi
+        if look.bra == 18 then p.ink = studioInk end
+    end)
+    sheet(body, "fits", function(p, look, i)
+        outfit(look, i)
+        look.braPrint, look.briefsPrint = i + 3, i + 6
+        if i % 2 == 1 then
+            p.yaw, p.speed, p.distance = -1.02, 5.8, 0.41 * i
+            look.build, look.fitness = 1, 7
+        else
+            p.yaw, p.state.sitting = 0.66, true
+            look.build, look.fitness = 9, 1
+        end
+    end)
+    sheet(body, "layers", function(p, look, i)
+        outfit(look, i)
+        p.yaw = i % 2 == 1 and -0.3 or 0.29
+        if i % 2 == 1 then look.top = 24 else look.vest, look.jacket = 6, 2 end
+    end)
+    sheet(body, "shapes", function(p, look, i)
+        outfit(look, i)
+        local broad = i % 2 == 1
+        look.build, look.fitness = broad and 9 or 1, broad and 1 or 7
+        look.chest, look.bust, look.neckline = broad and 7 or 1, 7, 5
+        look.hipWidth, look.thighSize, look.fullness = broad and 9 or 1, 9, broad and 9 or 1
+        p.yaw = broad and 0.51 or -2.69
+    end)
+end
+
 for body = 1, 2 do
     jeans(body)
     sheet(body, "front", function() end)
@@ -124,5 +162,6 @@ for body = 1, 2 do
         p.yaw, p.state.sitting, look.build, look.fitness = -0.52, true, 9, 1
     end)
 end
+for body = 1, 2 do collection(body) end
 assert(not window.visible())
-print("PASS underwear | both rigs, 15 tops, 12 bottoms, studio ink, prints, shirts, trousers, run and seat")
+print("PASS underwear | both rigs, 21 tops, 17 bottoms, studio ink, prints, layers, trousers, run and seat")

@@ -8,9 +8,9 @@ from underwear.panels import BAND, BUTTON
 
 BUTTONS = {
     "wire": (-109,), "longline": (-109, -143, -177, -211), "bandeau": (-112, -148),
-    "boxer": (14, -21), "retro": (61, 24, -13),
+    "boxer": (14, -21), "retro": (61, 24, -13), "adhesive": (-138,),
 }
-BOWS = {"bralette": -130, "balconette": -94, "lace": 48, "chevron": 18}
+BOWS = {"bralette": -130, "balconette": -94, "lace": 48, "chevron": 18, "tanga": 31}
 
 
 def sweep(rings, count):
