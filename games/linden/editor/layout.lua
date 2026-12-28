@@ -1,5 +1,7 @@
 local Catalog = require("games.linden.editor.catalog")
 local Look = require("games.linden.character.look")
+local Ownership = require("games.linden.character.ownership")
+local Types = require("games.linden.editor.garment_types")
 local Layout = {tabs = Catalog.tabs}
 
 local function clamp(value, lo, hi)
@@ -17,12 +19,16 @@ end
 local rect = Layout.rect
 
 -- Fit longer groups into a compact grid with balanced rows.
-local function sections(layout, page, y)
+local function sections(layout, page, section, y)
     local count = Catalog.sectionCount(page)
     if count == 1 then return y end
     local height, gap = layout.compact and 26 or 36, 4
     if layout.dense then height, gap = clamp((layout.h - 420) * 0.075 + 20, 20, 26), 3 end
-    local rows = count <= 5 and 1 or math.ceil(count / 4)
+    if page == 5 then
+        layout.sections, y = Types.buttons(Types.style, section or 1, layout, y, height, gap)
+        return y + (layout.dense and 4 or 12)
+    end
+    local rows = count <= 5 and 1 or math.ceil(count / (count > 16 and 5 or 4))
     local first = math.ceil(count / rows)
     for i = 1, count do
         local column = (i - 1) % first
@@ -77,7 +83,7 @@ function Layout.new(page, section, picker)
         layout.tabs[i] = rect(x + (i - 1) * size / #Layout.tabs, tabsY, size / #Layout.tabs, tabHeight)
     end
     local entries = Catalog.rows(page, section)
-    local start = sections(layout, page, tabsY + tabHeight + clamp(h * 0.02, 6, 20))
+    local start = sections(layout, page, section, tabsY + tabHeight + clamp(h * 0.02, 6, 20))
     local space = math.min(145, (footer - start - 5) / #entries)
     local rowH = math.min(tabHeight, space * 0.48)
     local labelH = math.min(compact and 20 or 31, space - rowH - (layout.dense and 3 or 4))
@@ -86,10 +92,19 @@ function Layout.new(page, section, picker)
         local y = start + (i - 0.5) * space
         local row = rect(x, y + (labelH - rowH) / 2, size, rowH)
         row.id, row.label, row.kind, row.options, row.names = unpack(entry)
-        if entry.catalogue then row.open = rect(x + 40, row.y, size - 80, rowH) end
+        if entry.catalogue or page == 5 and row.kind == "stepper" then
+            row.open = rect(x + 40, row.y, size - 80, rowH)
+        end
         row.top = row.y - labelH
         row.count = Look.limits[row.id] or #row.options
         row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
+        if page == 5 then
+            row.reset = Ownership.empty(row.id)
+            if row.open then
+                local span = compact and 61 or 80
+                row.clear = rect(x + size - span, row.top, span, labelH)
+            end
+        end
         row.tight = space < 70
         if row.kind == "swatches" then
             row.radius = math.min(rowH / 2 - 1, size / #row.options / 2 - 4)

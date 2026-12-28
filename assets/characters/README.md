@@ -1,6 +1,6 @@
 # Quellen der Spielfiguren
 
-Für den Spielbetrieb reichen die beiden GLB-Dateien und ihre Texturen in diesem Ordner. Der Client braucht weder Blender noch einen externen Avatar-Dienst.
+Für den Spielbetrieb reichen die GLB-Dateien und ihre Texturen in diesem Ordner. Die Bibliotheken `separates-male.glb` und `separates-female.glb` enthalten die [einzeln kombinierbaren Kleidungsstücke](../../docs/schichten.md). Der Client braucht weder Blender noch einen externen Avatar-Dienst.
 
 Die folgenden Quelldaten sind unter [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) veröffentlicht. MakeHuman beschreibt die [Verwendung in einem eigenen Charaktergenerator](https://www.makehumancommunity.org/mpfb/faq/build_other_chargen.html) ausdrücklich.
 

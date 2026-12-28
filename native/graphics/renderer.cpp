@@ -230,6 +230,7 @@ class Renderer {
         auto& diffuse = skin.maps[MATERIAL_MAP_DIFFUSE];
         const auto previous = diffuse;
         diffuse.texture = texture.texture();
+        if (const auto sheet = texture.patternMap()) rpc::bindTexture(rpc::fabricUnit, GL_TEXTURE_2D, sheet);
         diffuse.color = rpc::color(tint);
         rlDisableBackfaceCulling();
         if (translucent) rlDisableDepthMask();

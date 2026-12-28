@@ -201,7 +201,7 @@ class Renderer {
         auto detail = ColorNormalize(color(accent));
         detail.w = variant;
         scene().recorder.part(mesh.mesh(), transform, texture.texture(), kind, ColorNormalize(color(tint)),
-                              detail, translucent);
+                              detail, translucent, texture.patternMap());
     }
 
     bool visible(double x, double y, double z, float radius) const {

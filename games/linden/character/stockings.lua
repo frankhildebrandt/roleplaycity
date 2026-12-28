@@ -1,4 +1,5 @@
 local Fabrics = require("games.linden.character.fabrics")
+local Tailoring = require("games.linden.character.tailoring")
 local Stockings = {}
 
 -- Save slots match the shader heights. Present them in ascending order in the fitting room.
@@ -8,14 +9,28 @@ Stockings.names = {
     "Schenkel · Mitte", "Schenkel · verlängert", "Overknee", "Extrahoch",
     "Knöcheltief", "Knöchelhoch", "Kurzer Schaft", "Wade · dreiviertel",
     "Unterm Knie", "Knielang", "Schenkel · tief", "Schenkel · hoch",
+    "Strumpfhose", "Strumpfhose · Hoher Bund",
 }
-Stockings.order = {1, 2, 14, 15, 3, 16, 4, 17, 5, 18, 6, 19, 7, 12, 8, 20, 10, 11, 9, 21, 13}
+Stockings.order = {1, 2, 14, 15, 3, 16, 4, 17, 5, 18, 6, 19, 7, 12, 8, 20, 10, 11, 9, 21, 13, 22, 23}
 Stockings.cuffs = {
     "Feiner Saum", "Rippbund", "Rollsaum", "Sportstreifen", "College", "Halterlos · breit",
     "Bogenspitze", "Mit Haltern", "Flechtband", "Mäusezähnchen", "Blütenspitze", "Rautenband",
     "Satinband", "Wellenrand", "Spitze mit Haltern", "Nahtlos",
 }
 Stockings.weaves = {"Blickdicht", "Feinstrumpf", "Hauchzart", "Feinnetz", "Grobnetz", "Grobstrick"}
+
+function Stockings.tights(look)
+    return look.stockings == 22 or look.stockings == 23
+end
+
+-- A reinforced opaque upper panel meets the knitted legs on the same moving seam.
+function Stockings.waist(look, add, shape, skin, tone)
+    local rig, cut = Tailoring.rig(look.body), look.stockings
+    add("tightsWaist" .. cut, skin, 1, tone, shape, rig)
+    local cloth = add("tights" .. cut, Fabrics.texture, 15, Fabrics.palette[look.stockingsColor], shape, rig)
+    cloth.variant = look.stockingsPrint
+    return add("tightsLegs" .. cut, skin, 1, tone, shape, rig)
+end
 
 -- Keep the original mesh, skin tint and tattoo atlas on both sides of the ankle.
 local function cover(part, dye, variant)
@@ -32,8 +47,9 @@ function Stockings.fit(look, legs, feet)
     local pattern = Fabrics.prints[look.stockingsPrint] and look.stockingsPrint or 1
     local weave = Stockings.weaves[look.stockingsWeave] and look.stockingsWeave or 1
     local cuff = Stockings.cuffs[look.stockingsCuff] and look.stockingsCuff or 1
-    local fields = cut - 1 + 32 * (pattern - 1) + (look.body == 2 and 512 or 0)
+    local fields = cut - 1 + 32 * ((pattern - 1) % 16) + (look.body == 2 and 512 or 0)
     fields = fields + 1024 * (weave - 1) + 8192 * (cuff - 1)
+    fields = fields + math.floor((pattern - 1) / 16) * 131072
     local variant = -64 * fields
     cover(legs, dye, variant)
     cover(feet, dye, variant)

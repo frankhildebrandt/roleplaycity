@@ -1,22 +1,21 @@
 # Jacken
 
-Die **Standardjacke** auf Platz 1 lässt die bisherige Kleidung sichtbar.
-Die Plätze 2 bis 21 stehen beiden erwachsenen Grundkörpern in jeder Statur
-offen. Jeder Schnitt bringt seinen eigenen Unterbau mit. So bleibt etwa das
-Langarmshirt unter der offenen Baseballjacke beim Hosenwechsel erhalten.
-Alle Schnitte lassen sich mit den 16 Farben und 16 Drucken aus dem
+**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 22
+stehen beiden erwachsenen Grundkörpern in jeder Statur offen. Bei den offenen
+Schnitten wählst du die [Schichten darunter](schichten.md) selbst.
+Alle Schnitte lassen sich mit den 16 Farben und 64 Mustern aus dem
 [Stoffkatalog](stoffe.md) kombinieren.
 
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
 | --- | --- | --- | --- |
 | 2 | Brandung · Collegejacke | Kontrastärmel und brechende Welle mit Sonne | Bordeaux, Uni |
-| 3 | Nachtfalter · Bikerkutte | Nieten, schräger Reißverschluss und geflügelter Falter über einem T-Shirt | Schwarz, Spinnennetz |
+| 3 | Nachtfalter · Bikerkutte | Nieten, schräger Reißverschluss und geflügelter Falter | Schwarz, Spinnennetz |
 | 4 | Taktwerk · Crew-Hoodie | Schallplatte mit Tonarm, Pegelanzeige und Kängurutasche | Petrol, Fischgrat |
 | 5 | Dachfüchse · Trainingsjacke | Fuchskopf, Stehkragen und doppelte Brustwinkel | Tanne, Sportstreifen |
 | 6 | Oversize-Bomber | Weite Ärmel, breite Strickbündchen und schräge Leistentaschen | Marine, Kreidestreifen |
-| 7 | Baseballjacke | Offene Kurzarmjacke mit rundem Saum und Equalizer auf dem Shirt | Mohnrot, Nadelstreifen |
-| 8 | Skaterhemd | Hochgeschlagene Ärmel, Brusttaschen und Boardmotiv auf dem Shirt | Kastanie, Schottenkaro |
-| 9 | Steppweste mit Kapuze | Gewölbte Steppbahnen über langen Kontrastärmeln | Kornblume, Ringel |
+| 7 | Baseballjacke | Offene Kurzarmjacke mit rundem Saum | Mohnrot, Nadelstreifen |
+| 8 | Skaterhemd | Hochgeschlagene Ärmel und Brusttaschen | Kastanie, Schottenkaro |
+| 9 | Steppweste mit Kapuze | Gewölbte Steppbahnen mit Kapuze | Kornblume, Ringel |
 | 10 | Schlupfanorak | Kurzer Reißverschluss und breite Brusttasche unter einer Patte | Salbei, Vichykaro |
 | 11 | Werkstattjacke | Vier Taschen, Stiftfach und Hemdkragen | Schiefer, Tupfen |
 | 12 | Warnschutzjacke | Durchgehende Schulterstreifen und zwei Querbänder | Ocker, Uni |
@@ -28,7 +27,8 @@ Alle Schnitte lassen sich mit den 16 Farben und 16 Drucken aus dem
 | 18 | Atelierkittel | Schräger Wickelsaum, Schärpe und drei Pinsel | Eisblau, Wiesenblumen |
 | 19 | Schwalbenschwanz | Geteilter Rücken, Fliege und vier Paare geschwungener Borten | Bordeaux, Spitze |
 | 20 | Faltencape | Asymmetrischer Überwurf mit gefütterten Falten und schrägem Saum | Petrol, Mondphasen |
-| 21 | Sternenbolero | Puffärmel und achtstrahliger Stern über einem geschlossenen Oberteil | Altrosa, Fledermäuse |
+| 21 | Sternenbolero | Puffärmel und achtstrahliger Stern | Altrosa, Fledermäuse |
+| 22 | Arbeitslatz | Latz mit Trägern, separat vom Arbeitsshirt | Marine, Uni |
 
 Die vier Crews sind erfunden. Ihre [Motive](../scripts/characters/coats/badges.py)
 erscheinen vorn als kleiner Aufnäher und hinten als großes Emblem. Sie bleiben
@@ -39,9 +39,11 @@ Warnstreifen verwenden das Kontrastband des Stoffs.
 
 [`Coats.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/coats.lua)
 liest `coat`, `coatColor` und `coatPrint` aus dem Look. Bei Platz 1 oder einer
-unbekannten Nummer fügt der Aufruf nichts hinzu. Für eine aktive Jacke ersetzt
-das Paar `coatN` und `coatTrimN` den gesamten oberen Teil des Outfits samt
-Hautflächen. Ein separates Oberteil oder ein BH bleibt darunter ausgeblendet.
+unbekannten Nummer fügt der Aufruf nichts hinzu. Bei den geschlossenen Schnitten
+4, 10, 17 und 18 verdecken `coatN` und `coatTrimN` das gewählte Oberteil. Beim
+Ablegen wird es wieder sichtbar. Die offenen Schnitte `openCoatN` und die
+klassischen Jacken `jacketN` stammen aus der Bibliothek `separates`. Sie lassen
+den gewählten Ausschnitt, den Aufdruck und die sichtbaren Hautflächen frei.
 Auch bei gleichen Outfit- und Hosennummern wird die Hose einzeln geladen.
 Shorts, Schuhe und Handschuhe bleiben eigene Schichten. In der Prüfung für lange
 Frisuren liefert `Coats.collar(look)` den Haarwinkel einschließlich Staturzuschlag.
@@ -70,7 +72,7 @@ Die Geometrieprüfung vergleicht Skelett, Gewichte, Hals- und Handanschlüsse,
 Stoffmasken und geschlossene Querschnitte an Brust und Bund für alle 63
 Kombinationen aus Statur und Muskulatur je Grundkörper. Sie prüft auch den
 Überlappungsbereich der sieben Hosen und der Shorts. Der Lua-Test variiert
-alle 256 Farb- und Druckpaare je Schnitt.
+alle 1.024 Farb- und Musterpaare je Schnitt.
 
 Nach Registrierung im Grafiktest erzeugt `./build-public/roleplaycity check3d coats`
 im verborgenen Fenster zwölf Tafeln in `build/`. Die Dateien heißen

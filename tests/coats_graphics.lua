@@ -19,6 +19,7 @@ for _ = 1, 3 do
 end
 local dyes = {9, 3, 14, 16, 1, 8, 6, 12, 15, 4, 7, 7, 6, 5, 3, 11, 13, 9, 14, 10}
 local prints = {1, 13, 3, 5, 4, 2, 9, 6, 8, 7, 1, 1, 3, 11, 4, 15, 10, 12, 16, 14}
+dyes[21], prints[21] = 2, 17
 assert(#Coats.names == #dyes + 1 and #prints == #dyes)
 
 local function outfit(body, i)
@@ -32,20 +33,26 @@ end
 -- The matching legacy outfit must still split at the waist when a jacket is worn.
 local function fitted(look)
     local _, parts = Wardrobe.fit(look)
-    local cloth, trousers
+    local cloth, trousers, shirts
     for i, part in ipairs(parts) do
         if part.kind == 15 then
             assert(not cloth and not part.transparent and part.variant == look.coatPrint)
             assert(part.mesh and part.texture and part.color == Fabrics.palette[look.coatColor])
-            local trim = parts[i + 1]
-            assert(trim.kind == 1 and trim.mesh and trim.texture and trim.texture ~= part.texture)
-            assert(not trim.transparent and trim.color == parts[1].color)
+            if Coats.closed[look.coat] then
+                local trim = parts[i + 1]
+                assert(trim.kind == 1 and trim.mesh and trim.texture and trim.texture ~= part.texture)
+                assert(not trim.transparent and trim.color == parts[1].color)
+            end
             cloth = part
+        elseif part.kind == 4 and part.accent == Wardrobe.dye[look.dye] and not shirts
+            and not Coats.closed[look.coat] then
+            shirts = part
         elseif (part.kind == 4 and part.accent) or (part.kind == 14 and part.variant == 3) then
             assert(not trousers and not part.transparent)
             trousers = part.mesh
         end
     end
+    assert((shirts == nil) == (Coats.closed[look.coat] == true))
     return assert(cloth), assert(trousers)
 end
 
@@ -72,7 +79,8 @@ end
 for body = 1, 2 do
     for i = 1, #dyes do
         local look = outfit(body, i)
-        look.outfit = look.trousers
+        look.outfit = ({1, 4, 5, 6})[(i - 1) % 4 + 1]
+        look.trousers = look.outfit
         local a, pants = fitted(look)
         look.coatColor, look.coatPrint = 2, 16
         local b, same = fitted(look)
@@ -100,4 +108,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS coats | 20 cuts on both rigs, trousers, dyes, prints, front, back, wave, seat and run")
+print("PASS coats | 21 cuts on both rigs, trousers, dyes, prints, front, back, wave, seat and run")

@@ -1,6 +1,7 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Underwear = require("games.linden.character.underwear")
 local Stockings = require("games.linden.character.stockings")
+local Pieces = require("games.linden.character.separates")
 local Collection = {room = 64, fields = {}, labels = {}, cuts = {}}
 
 -- The wardrobe is saved in this order. Append new fields and new labels, each field has room for 64.
@@ -28,12 +29,23 @@ garment("top", require("games.linden.character.tops").names)
 garment("bottom", require("games.linden.character.bottoms").names)
 garment("coat", require("games.linden.character.coats").names)
 garment("costume", require("games.linden.character.costumes").names)
-garment("swim", require("games.linden.character.swimwear").names)
+garment("swim", Pieces.swimNames(require("games.linden.character.swimwear").names))
 field("stockingsWeave", Stockings.weaves)
 cut("shoeCut", require("games.linden.character.footwear").names)
 field("shoeColor", Fabrics.colors)
 field("shoeAccent", Fabrics.colors)
 field("stockingsCuff", Stockings.cuffs)
+
+garment("swimTop", Pieces.swimTop)
+garment("swimBottom", Pieces.swimBottom)
+field("jacketColor", Fabrics.colors)
+for _, key in ipairs({"jacket", "shirt", "trousers", "lower", "socks", "gloves"}) do
+    field(key .. "Print", Fabrics.prints)
+end
+field("shirtMotif", Fabrics.motifs)
+field("topMotif", Fabrics.motifs)
+garment("shorts", Pieces.shorts)
+garment("vest", Pieces.vests)
 
 function Collection.defaults(look)
     for _, key in ipairs(Collection.fields) do look[key] = 1 end

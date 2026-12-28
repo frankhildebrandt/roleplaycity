@@ -1,36 +1,47 @@
 // Centre and side in atlas texels, then repeats per metre. The last row is reserved for trim.
-const vec4 fabricTiles[20] = vec4[20](
-    vec4( 64,  64, 128, 10), vec4(192,  64, 128, 10), vec4( 64, 192, 128, 12), vec4(192, 192, 128, 10),
-    vec4(896, 128, 256,  4), vec4(320,  64, 128, 10), vec4(448,  64, 128, 10), vec4(320, 192, 128, 10),
-    vec4(128, 384, 256,  5), vec4(384, 384, 256, 4.5), vec4(640, 384, 256,  4), vec4(768, 768, 512,  7),
-    vec4(128, 640, 256,  6), vec4(384, 640, 256,  5), vec4(128, 896, 256,  6), vec4(384, 896, 256,  5),
-    vec4(448, 192, 128, 12), vec4(576,  64, 128, 12), vec4(896, 384, 256, 12), vec4(704,  64, 128, 28)
+const vec4 fabricTiles[68] = vec4[68](
+    vec4(  64,   64, 128,  10), vec4( 192,   64, 128,  10), vec4(  64,  192, 128,  12), vec4( 192,  192, 128,  10),
+    vec4( 896,  128, 256,   4), vec4( 320,   64, 128,  10), vec4( 448,   64, 128,  10), vec4( 320,  192, 128,  10),
+    vec4( 128,  384, 256,   5), vec4( 384,  384, 256, 4.5), vec4( 640,  384, 256,   4), vec4( 768,  768, 512,   7),
+    vec4( 128,  640, 256,   6), vec4( 384,  640, 256,   5), vec4( 128,  896, 256,   6), vec4( 384,  896, 256,   5),
+    vec4(1152,  128, 256,   6), vec4(1408,  128, 256,   6), vec4(1664,  128, 256,   6), vec4(1920,  128, 256,   6),
+    vec4(1152,  384, 256,   6), vec4(1408,  384, 256,   6), vec4(1664,  384, 256,   7), vec4(  64, 1088, 128,   3),
+    vec4( 192, 1088, 128,   3), vec4( 320, 1088, 128,   5), vec4( 448, 1088, 128,   4), vec4( 576, 1088, 128,   5),
+    vec4( 704, 1088, 128,   6), vec4( 832, 1088, 128,   7), vec4( 960, 1088, 128,   4), vec4(1088, 1088, 128,   6),
+    vec4(1216, 1088, 128,   8), vec4(1344, 1088, 128,   5), vec4(1472, 1088, 128,   7), vec4(1600, 1088, 128,   5),
+    vec4(1920,  384, 256,   5), vec4(1152,  640, 256,   6), vec4(1408,  640, 256,   5), vec4(1664,  640, 256,   4),
+    vec4(1728, 1088, 128,   5), vec4(1856, 1088, 128,   6), vec4(1984, 1088, 128,   7), vec4(  64, 1216, 128,   5),
+    vec4( 192, 1216, 128,   6), vec4( 320, 1216, 128,   6), vec4( 448, 1216, 128,   5), vec4( 576, 1216, 128,   5),
+    vec4( 704, 1216, 128,   6), vec4( 832, 1216, 128,   5), vec4(1920,  640, 256,   7), vec4(1152,  896, 256,   5),
+    vec4(1408,  896, 256,   5), vec4(1664,  896, 256,   6), vec4(1920,  896, 256,   5), vec4( 960, 1216, 128,   5),
+    vec4(1088, 1216, 128,   6), vec4(1216, 1216, 128,   5), vec4(1344, 1216, 128,   6), vec4(1472, 1216, 128,   6),
+    vec4(1600, 1216, 128,   5), vec4(1728, 1216, 128,   5), vec4(1856, 1216, 128,   7), vec4(1984, 1216, 128,   6),
+    vec4( 448,  192, 128,  12), vec4( 576,   64, 128,  12), vec4( 896,  384, 256,  12), vec4( 704,   64, 128,  28)
 );
 
 // Use unwrapped gradients. Fade to the tile's own last mip before a tap can leave its repeated border.
-vec3 fabricMask(vec4 tile, vec2 at, vec2 dx, vec2 dy) {
-    vec2 center = tile.xy / 1024.0;
-    float span = 0.75 * tile.z / 1024.0;
+vec3 fabricMask(sampler2D atlas, vec4 tile, vec2 at, vec2 dx, vec2 dy) {
+    vec2 center = tile.xy / 2048.0;
+    float span = 0.75 * tile.z / 2048.0;
     vec2 coord = center + span * (fract(at) - 0.5);
-    vec3 ink = textureGrad(texture0, coord, span * dx, span * dy).rgb;
+    vec3 ink = textureGrad(atlas, coord, span * dx, span * dy).rgb;
     float footprint2 = max(dot(dx, dx), dot(dy, dy));
     if (footprint2 < 0.015625) return ink;
-    vec3 mean = textureLod(texture0, center, log2(tile.z)).rgb;
+    vec3 mean = textureLod(atlas, center, log2(tile.z)).rgb;
     return mix(ink, mean, smoothstep(0.015625, 0.10, footprint2));
 }
 
 // Two inks on a dyed ground. The third channel holds relief, or green leaves on botanical prints.
-vec3 fabricDye(int id, vec3 ink) {
-    vec3 dye = colDiffuse.rgb;
+vec3 fabricDye(int id, vec3 dye, vec3 ink) {
     bool pale = dot(dye, vec3(0.26, 0.63, 0.11)) > 0.52;
     vec3 thread = pale ? vec3(0.105, 0.17, 0.255) : vec3(0.975, 0.941, 0.847);
     vec3 accent = pale ? vec3(0.83, 0.36, 0.14) : vec3(0.98, 0.69, 0.29);
-    if (id == 10 || id == 11) {
+    if (id == 10 || id == 11 || (id >= 37 && id <= 40)) {
         vec3 flower = dye.r > dye.b + 0.12 && !pale ? vec3(1.0, 0.72, 0.28) : vec3(0.92, 0.25, 0.26);
         vec3 leaf = pale ? vec3(0.14, 0.35, 0.28) : vec3(0.58, 0.75, 0.49);
         return mix(dye, thread, ink.r) + ink.g * (flower - dye) + ink.b * (leaf - dye);
     }
-    if (id == 12 || id == 19) {
+    if (id == 12 || id == 67 || (id >= 17 && id <= 23)) {
         thread = mix(dye, thread, 0.9);
         accent = vec3(0.99, 0.96, 0.90);
     }
@@ -59,20 +70,44 @@ vec3 sequins(vec3 base, vec2 panel, float gradient) {
     return clamp(mix(base, thread, mix(0.64, disc, focus)), 0.0, 1.0);
 }
 
+// Project one graphic onto the front panel before the pose is applied. The decal stays on the cloth.
+vec3 shirtPrint(vec3 fabric, int index, bool second, bool crop) {
+    float middle = crop ? (second ? 1.218 : 1.317) : (second ? 1.172 : 1.270);
+    float width = crop ? 0.126 : (second ? 0.214 : 0.236);
+    vec2 p = vec2(-rest.x, middle - rest.y) / width;
+    vec2 du = dFdx(p), dv = dFdy(p);
+    if (rest.z >= -0.02 || max(abs(p.x), abs(p.y)) > 0.5) return fabric;
+    vec2 center = vec2(index % 8, index / 8 + 5) * 256.0 + 128.0;
+    vec2 coord = (center + 192.0 * p) / 2048.0;
+    float span = 192.0 / 2048.0;
+    vec3 ink = textureGrad(texture0, coord, span * du, span * dv).rgb;
+    float fade = 1.0 - smoothstep(0.10, 0.24, max(length(du), length(dv)));
+    bool pale = dot(colDiffuse.rgb, vec3(0.26, 0.63, 0.11)) > 0.52;
+    vec3 paper = pale ? vec3(0.105, 0.17, 0.255) : vec3(0.975, 0.941, 0.847);
+    vec3 gold = pale ? vec3(0.83, 0.36, 0.14) : vec3(0.98, 0.69, 0.29);
+    vec3 edge = pale ? vec3(0.412, 0.725, 0.718) : vec3(0.078, 0.129, 0.212);
+    float cover = dot(ink, vec3(1.0));
+    vec3 paint = paper * ink.r + gold * ink.g + edge * ink.b;
+    return fabric * (1.0 - min(cover, 1.0) * fade) + paint * (fade / max(1.0, cover));
+}
+
 // Wrap the front and back panels towards the side seams in the bind pose.
 vec3 fabricColor() {
     if (pass == 1) return vec3(1.0);
-    int role = int(round(secondary.x));
-    int id = role >= 1 && role <= 4 ? 16 + role : clamp(int(detail.w), 1, 16);
+    int variant = max(1, int(detail.w));
+    int panel = variant >> 13;
+    int role = panel != 0 ? 0 : int(round(secondary.x));
+    if (panel != 0) variant = clamp(variant & 8191, 1, 64);
+    int id = (role >= 1 && role <= 4) ? 64 + role : 1 + ((variant - 1) & 63);
     vec4 tile = fabricTiles[id - 1];
     vec2 radial = vec2(rest.x, (rest.z + 0.025) * 1.35);
     float side = 1.0 - abs(radial.y) * inversesqrt(dot(radial, radial) + 0.0001);
     float along = rest.x * (1.0 + 0.56 * side);
-    if (id == 18) along = rest.x + rest.y + rest.z;
+    if (id == 66) along = rest.x + rest.y + rest.z;
     vec2 at = vec2(along, -rest.y) * tile.w;
     vec2 du = dFdx(at), dv = dFdy(at);
     vec2 across = vec2(dFdx(secondary.y), dFdy(secondary.y));
-    if (id == 19 && dot(across, across) > 0.0) {
+    if (id == 67 && dot(across, across) > 0.0) {
         at.y = 0.99 - 0.98 * secondary.y;
         du.y = -0.98 * across.x;
         dv.y = -0.98 * across.y;
@@ -85,12 +120,22 @@ vec3 fabricColor() {
             vec2 shift = vec2(0.0, 0.25 * height * split);
             du.y *= 1.0 - 0.5 * split;
             dv.y *= 1.0 - 0.5 * split;
-            vec3 ink = 0.5 * (fabricMask(tile, at - shift, du, dv) + fabricMask(tile, at + shift, du, dv));
-            return clamp(fabricDye(id, ink), 0.0, 1.0);
+            vec3 ink = 0.5 * (fabricMask(texture0, tile, at - shift, du, dv) + fabricMask(texture0, tile, at + shift, du, dv));
+            return clamp(fabricDye(id, colDiffuse.rgb, ink), 0.0, 1.0);
         }
 #endif
     }
-    vec3 fabric = clamp(fabricDye(id, fabricMask(tile, at, du, dv)), 0.0, 1.0);
+    vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, fabricMask(texture0, tile, at, du, dv)), 0.0, 1.0);
+    int decal = ((variant - 1) >> 6) & 63;
+    bool crop = decal > 25;
+    if (crop) decal -= 25;
+    if (role == 0 && decal > 0 && decal <= 24) return shirtPrint(fabric, decal - 1, variant > 4096, crop);
+    if (panel == 2) fabric *= 1.0 + 0.13 * layerRib(along, 0.0040);
+    if (panel == 3) {
+        float ribs = layerRib(along, 0.0058);
+        float trough = layerRib(along, 0.0116);
+        fabric *= 1.0 - 0.086 * ribs + 0.105 * trough;
+    }
     if (role == 5) return sequins(fabric, vec2(along, -rest.y), secondary.y);
     return fabric;
 }

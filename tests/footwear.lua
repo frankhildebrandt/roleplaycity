@@ -73,7 +73,7 @@ local function closet(body)
     sheet:focus(2)
     assert(preview.view == "socks" and preview.zoom == 1)
     local exposed = Look.decode(preview:selection(look, false))
-    assert(exposed.shoeCut == 1 and exposed.stockings == 1 and preview.notice)
+    assert(exposed.shoeCut == 1 and exposed.stockings == 15 and preview.notice)
     sheet:focus(3)
     assert(preview.view == "feet" and Look.decode(preview:selection(look, false)).shoeCut == 17)
     preview.zoom, preview.player.yaw = 0.34, 1.52
@@ -85,7 +85,7 @@ local function closet(body)
         local close = Look.decode(preview:selection(look, false))
         assert(close.costume == 1 and close.trousers == 8 and close.briefs == 6)
         assert(close.shoeCut == (view == "feet" and 17 or 1) and close.shoes == 4)
-        assert(close.stockings == (view == "socks" and 1 or 15))
+        assert(close.stockings == 15)
         preview.zoom = 0
         assert(preview:selection(look, false) == saved and Look.encode(look) == saved)
     end

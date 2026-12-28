@@ -1,8 +1,9 @@
 # Hosen
 
-Beide erwachsenen Grundkörper haben dieselben 23 neuen Schnitte. Jeder lässt sich mit den
-16 Farben und 16 Drucken des [Stoffkatalogs](../games/linden/character/fabrics.lua) kombinieren.
-Platz 1 heißt „Standardhose“ und erhält die bisherige Wahl des Outfits.
+Beide Grundkörper haben dieselben Schnitte und die Wahl zwischen 16 Farben und 64 Mustern
+im [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
+Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster.
 
 | Nr. | Schnitt | Erkennbares Detail |
 | --- | --- | --- |
@@ -38,17 +39,15 @@ Kleid, Kostüm und Uniform haben Vorrang. Bei einem neuen Schnitt entfallen die 
 die Grundshorts und deren Beinmodell. Ein zusammenhängendes Outfit wird dafür am Bund getrennt.
 Bei Platz 1 und unbekannten Nummern fügt der Aufruf nichts hinzu.
 
-Für den Bund gibt es kein zusätzliches Argument. Wenn `jacket == 1` und `(coat or 1) == 1`,
-gilt bei `top > 1` das gemeinsame Rückenprofil aus
-[`back_ease`](../scripts/characters/underwear/finish.py) mit bis zu 23 mm Zugabe. Dasselbe gilt
-bei Standardoberteil, `outfit == 8` und sichtbarem BH (`bra > 1`). Hier liefert
-`Underwear.fit(..., true, false)` das Taillenteil. Bei den übrigen Oberteilen reicht der
-eingezogene Bund unter das offene Sakko. `Bottoms.fit` setzt `backEase` und `underShirt`
-vorübergehend für die Hose und stellt beide Werte danach wieder her.
+Für den Bund zählt das sichtbare Oberteil. Ein Top, ein Unterhemd oder die sichtbare
+Wäsche nutzen das gemeinsame Rückenprofil aus [`back_ease`](../scripts/characters/underwear/finish.py).
+Eine offene Jacke ändert diese Wahl nicht. `Bottoms.fit` setzt `backEase` und `underShirt`
+vorübergehend für die Hose und stellt beide Werte danach wieder her. Überziehshorts
+bringen ein eigenes Beinsegment mit. Unter längeren Leggings bleibt es ausgeblendet.
 
-Die Schnitte 2, 3, 4, 6, 7, 8, 13, 16, 19 und 24 geben das angefügte Beinsegment
+Die Schnitte 2, 3, 6, 7, 8, 13, 16, 19 und 24 geben das angefügte Beinsegment
 `bottomLegsN` zurück. Es nutzt die Hautfarbe der Figur und die Karte von `lowerSkin()` samt
-Tätowierungen. Die Garderobe reicht es an `Stockings.fit` weiter. Bei den 13 langen Hosen
+Tätowierungen. Die Garderobe reicht es an `Stockings.fit` weiter. Bei langen Hosen
 bleibt der Rückgabewert `nil` und die Füße werden mit `covered = true` angepasst.
 
 ## Herstellung und Prüfung

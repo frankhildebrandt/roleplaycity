@@ -22,9 +22,17 @@ local function garment(key, title, view, label)
         {key .. "Color", "Stofffarbe", "swatches", Fabrics.palette, Fabrics.colors},
         item(key .. "Print", "Muster"),
     }
-    if key == "stockings" then
+    if key == "swim" then
+        rows[1] = {"suit", "Badeanzug", "stepper", Dressing.suits, fields = {"swim"}}
+    elseif key == "bra" then
+        rows[1] = {"foundation", "BH oder Bustier", "stepper", Dressing.bras, fields = {"bra"}}
+    elseif key == "top" then
+        rows[4] = item("topMotif", "Aufdruck")
+    elseif key == "bottom" then
+        rows[1] = {"trouserCut", "Hosenschnitt", "stepper", Dressing.bottoms, fields = {"bottom"}}
+    elseif key == "stockings" then
         rows[1] = {"stockingLength", "Länge", "stepper", Dressing.lengths, fields = {"stockings"}}
-        table.insert(rows, 2, item("stockingsCuff", "Abschluss"))
+        table.insert(rows, 2, item("stockingsCuff", "Abschluss", "cuff"))
         rows[5] = item("stockingsWeave", "Gewebe")
     end
     return rows
@@ -32,11 +40,12 @@ end
 
 return {
     {
-        title = "Oberteil", view = "torso",
-        item("outfit", "Oberteil"),
-        {"dye", "Farbe des Oberteils", "swatches", Wardrobe.dye,
+        title = "Shirts", view = "torso",
+        {"shirt", "Klassisches Shirt", "stepper", Dressing.shirts, fields = {"outfit"}},
+        {"dye", "Shirtfarbe", "swatches", Wardrobe.dye,
             {"Original", "Petrol", "Rostrot", "Ocker", "Indigo", "Anthrazit", "Salbei", "Malve"}},
-        item("jacket", "Jacke", "jacket"),
+        item("shirtPrint", "Muster"),
+        item("shirtMotif", "Aufdruck"),
         item("neck", "Hals", "neck"),
     },
     {
@@ -45,6 +54,8 @@ return {
         {"pants", "Hosenfarbe", "swatches", Wardrobe.pants,
             {"Original", "Marine", "Kakao", "Sand", "Oliv", "Schiefer", "Bordeaux", "Schwarz"}},
         item("lower", "Unterwäsche", "waist"),
+        item("trousersPrint", "Hosenmuster"),
+        item("lowerPrint", "Wäschemuster", "waist"),
     },
     {
         title = "Kopf", view = "head",
@@ -60,22 +71,29 @@ return {
         item("socks", "Socken", "socks"),
         {"shoeColor", "Hauptfarbe", "swatches", Fabrics.palette, Fabrics.colors},
         {"shoeAccent", "Akzentfarbe", "swatches", Fabrics.palette, Fabrics.colors},
+        item("socksPrint", "Sockenmuster", "socks"),
     },
     {
         title = "Hände", view = "hands",
         item("gloves", "Handschuhe"),
         item("wristL", "Handgelenk links", "wristL"),
         item("wristR", "Handgelenk rechts", "wristR"),
+        item("glovesPrint", "Handschuhmuster"),
     },
     rings("L", "Ringe L"),
     rings("R", "Ringe R"),
-    garment("top", "Tops", "jacket", "Shirt oder Bluse"),
-    garment("coat", "Jacken", "full", "Jacke oder Mantel"),
+    garment("top", "Tops", "shirt", "Oberteil"),
+    garment("coat", "Jacken", "jacket", "Jacke oder Mantel"),
     garment("bottom", "Hosen", "legs", "Hosenschnitt"),
     garment("dress", "Kleider", "full", "Kleiderschnitt"),
-    garment("bra", "BHs", "jacket", "BH oder Bustier"),
+    garment("bra", "BHs", "foundation", "BH oder Bustier"),
     garment("briefs", "Slips", "waist", "Slip oder Shorts"),
     garment("stockings", "Strümpfe", "hosiery", "Strümpfe"),
-    garment("swim", "Baden", "full", "Bademode"),
+    garment("swim", "Einteiler", "suit"),
     garment("costume", "Kostüme", "full", "Kostüm"),
+    garment("swimTop", "Badetops", "foundation", "Bikini oder Top"),
+    garment("swimBottom", "Badehosen", "waist", "Badehose"),
+    garment("jacket", "Sakkos", "jacket", "Klassische Jacke"),
+    garment("shorts", "Shorts", "legs", "Überziehshorts"),
+    garment("vest", "Unterhemden", "vest", "Unterhemd"),
 }

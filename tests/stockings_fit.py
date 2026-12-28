@@ -22,8 +22,11 @@ def welts():
     tops, widths = table("stockingTops"), table("stockingWidths")
     order = catalogue.split("Stockings.order = {", 1)[1].split("}", 1)[0]
     slots = [int(x) for x in order.split(",")]
-    assert len(tops) == 20 and len(widths) == 16 and sorted(slots) == list(range(1, 22))
-    assert slots[0] == 1 and (np.diff(tops[np.array(slots[1:]) - 2]) >= 0.02).all()
+    assert len(tops) == 20 and len(widths) == 16 and sorted(slots) == list(range(1, 24))
+    assert slots[0] == 1 and (np.diff(tops[np.array(slots[1:-2]) - 2]) >= 0.02).all()
+    assert slots[-2:] == [22, 23]
+    hosiery = (root / "shaders/stockings.glsl").read_text()
+    assert "cut >= 22 ? 16" in hosiery and "cut >= 22 ? 1.08" in hosiery
     assert np.count_nonzero(widths > 0) == 15 and widths[-1] == 0
     depth = np.minimum(widths, 0.028 + np.maximum(tops[:, None] - 0.142, 0) * 0.55)
     lower = tops[:, None] - depth
@@ -102,6 +105,7 @@ def check(body, scale):
     underwear = Library("underwear-" + body)
     high = underwear.garment("legs6")
     total = alternate_legs(library, underwear, "legs")
+    total += alternate_legs(library, Library("separates-" + body), "tightsLegs")
     if (ASSETS / f"dresses-{body}.glb").is_file():
         total += alternate_legs(library, Library("dresses-" + body), "dressLegs")
     feet = [(library.garment(name), *seam(library, "legs", library, name)) for name in ("ankles", "feet")]

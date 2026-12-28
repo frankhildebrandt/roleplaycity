@@ -1,5 +1,8 @@
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
+local Pieces = require("games.linden.character.separates")
+local Swimwear = require("games.linden.character.swimwear")
+local Stockings = require("games.linden.character.stockings")
 local Underwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -10,7 +13,10 @@ local waists = {"waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDen
 -- Four original trousers share the denim waistband. New separates keep their own lining.
 function Underwear.waist(look)
     local cut = look.trousers or look.outfit
-    if (look.bottom or 1) > 1 or cut == 8 and (look.briefs or 1) > 1 then return "waist" end
+    if (look.shorts or 1) > 1 or (look.bottom or 1) > 1 or Pieces.suit(look.swim)
+        or cut == 8 and ((look.briefs or 1) > 1 or (look.swimBottom or 1) > 1 or Stockings.tights(look)) then
+        return "waist"
+    end
     return waists[cut] or "waist"
 end
 
@@ -34,10 +40,14 @@ Underwear.openings = {
 
 -- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
 function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
-    if not top and not bottom then return end
-    local mannequin = top and look.bra == 17
+    local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
+    local swim = Pieces.pairs[look.swimTop]
+    local bathing = swim and swim > 1
+    local under = separate and (bathing or (look.bra or 1) > 1 and look.bra < 17)
+    if not top and not bottom and not under then return end
+    local mannequin = top and not bathing and look.bra == 17
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
-    local skin = (bottom or not mannequin) and lowerSkin()
+    local skin = (bottom or top and not mannequin) and lowerSkin()
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new("assets/characters/underwear-" .. body .. ".glb")
     local rig, shape = rigs[body], look.build .. look.fitness
@@ -53,25 +63,37 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     end
 
     local function wear(slot, fit)
-        local dye = Fabrics.palette[look[slot .. "Color"]]
+        local dye = Fabrics.palette[look[slot .. "Color"] or 1]
         local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, rig)
-        cloth.variant = look[slot .. "Print"]
+        cloth.variant = look[slot .. "Print"] or 1
     end
 
     local shirt, back = targets.underShirt, targets.backEase
-    local separate = not top and (look.top or 1) > 1 and look.jacket == 1
     targets.underShirt = (top or separate) and 0 or 1
     targets.backEase = (top and not bottom or separate) and 1 or 0
     local fit = shape .. targets.underShirt .. targets.backEase
-    if top then
-        targets.opening = Underwear.openings[look.bra]
-        if not mannequin then wear("bra", fit) end
-        exposed("torso" .. look.bra, fit, mask)
-        exposed("arms", shape, mask)
-        if not bottom then exposed(Underwear.waist(look), fit, mask) end
+    if top or under then
+        if bathing then
+            if top then targets.opening = Swimwear.openings[swim] end
+            targets.underShirt = under and 1 or 0
+            Swimwear.half(look, add, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
+            targets.underShirt = 0
+        else
+            if top then targets.opening = Underwear.openings[look.bra] end
+            if not mannequin then wear("bra", fit) end
+            if top then
+                exposed("torso" .. look.bra, fit, mask)
+                exposed("arms", shape, mask)
+            end
+        end
+        if top and not bottom then exposed(Underwear.waist(look), fit, mask) end
     end
     local legs
-    if bottom then
+    if bottom and Stockings.tights(look) then
+        legs = Stockings.waist(look, add, fit, skin, parts[1].color)
+    elseif bottom and (look.swimBottom or 1) > 1 then
+        legs = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
+    elseif bottom then
         exposed("waist" .. look.briefs, fit, mask)
         wear("briefs", fit)
         legs = exposed("legs" .. look.briefs, fit)

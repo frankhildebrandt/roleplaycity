@@ -2,6 +2,7 @@ local Collection = require("games.linden.character.collection")
 local bit = require("bit")
 local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
+local Pieces = require("games.linden.character.separates")
 local Ownership = {}
 
 -- Every choice owns one bit and four choices share a hex digit. Released slots keep their places.
@@ -35,19 +36,32 @@ local function read(owned, key, value)
     return at, digit, 2 ^ ((value - 1) % 4)
 end
 
-function Ownership.has(owned, key, value)
-    if key == "bra" and value == 17 then return true end
+local function unlocked(owned, key, value)
     local _, digit, flag = read(owned, key, value)
     return bit.band(digit, flag) ~= 0
+end
+
+function Ownership.has(owned, key, value)
+    if not index[key] or type(value) ~= "number" or value % 1 ~= 0 or value < 1 or value > Look.limits[key] then
+        return false
+    end
+    if key == "bra" and value == 17 or unlocked(owned, key, value) then return true end
+    local old, id, pair, cuts = Pieces.previous(key, value)
+    if not old or not id or not unlocked(owned, old, id) then return false end
+    if not pair then return true end
+    for i = 2, #cuts do
+        if unlocked(owned, pair, cuts[i]) then return true end
+    end
+    return false
 end
 
 function Ownership.valid(owned)
     if type(owned) ~= "string" or #owned < released or #owned > #neutral then return false end
     if owned:find("[^0-9a-f]") then return false end
     for _, key in ipairs(keys) do
-        if not Ownership.has(owned, key, Ownership.empty(key)) then return false end
+        if not unlocked(owned, key, Ownership.empty(key)) then return false end
         for value = Look.limits[key] + 1, index[key].room do
-            if Ownership.has(owned, key, value) then return false end
+            if unlocked(owned, key, value) then return false end
         end
     end
     return true

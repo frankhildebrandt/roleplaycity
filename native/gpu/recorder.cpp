@@ -133,7 +133,7 @@ void Recorder::pose(Pose& pose, Vector4 weights) {
 }
 
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
-                    Vector4 detail, bool translucent) {
+                    Vector4 detail, bool translucent, SDL_GPUTexture* patterns) {
     const bool depth = mode == Program::depth;
     if (depth && translucent) return;
     const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
@@ -143,6 +143,7 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     vertex(1, Part{{kind}, detail, MatrixToFloatV(transform)});
     fragment(1, Costume{tint, detail, {kind}, blend});
     samplers.diffuse(pass, texture);
+    if (patterns && !depth) samplers.patterns(pass, patterns);
     mesh.draw(pass);
 }
 

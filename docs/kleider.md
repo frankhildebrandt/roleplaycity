@@ -77,7 +77,8 @@ Schnittvorlagen der Hersteller sind in den Spieldaten nicht enthalten.
 
 Die Garderobe ruft `Dresses.fit(look, add, parts, targets, animated, lowerSkin)`
 nach der gemeinsamen Haut und vor Schuhen und Handschuhen auf. Bei aktivem
-Kleid entfallen die sonstigen Ober- und Unterteile sowie die Standardbeine.
+Kleid entfallen das Shirt, die Hose und die Standardbeine. Eine offene Jacke oder
+ein Sakko lässt sich als [eigene Schicht](schichten.md) darüber tragen.
 Der Aufrufer wählt für Dienstkleidung und Sportvorschauen den jeweiligen
 anderen Pfad. Die Kleiderbibliothek lädt pro Grundkörper bei der ersten
 Nutzung ein GLB und verwendet angepasste Meshes für neue Farben erneut.
@@ -126,7 +127,7 @@ build-gpu/roleplaycity check3d dresses
 Der erste Befehl erzeugt ausschließlich `dresses-male.glb` und
 `dresses-female.glb`. Mit `--output build-next-dresses/assets/characters`
 kann die Ausgabe separat geprüft werden. Der Lua-Test prüft die Materialwahl
-und die Trennung von Haut und Strümpfen bei 16 Farben und 16 Stoffmustern.
+und die Trennung von Haut und Strümpfen bei 16 Farben und 64 Stoffmustern.
 Für die Oberkörperregler prüft er, ob der Cache die passende Form liefert.
 Der Python-Test kontrolliert in beiden Bibliotheken die 63 Körperformen,
 UV-Ecken, Gelenkgewichte, offenen Kanten, Ausschnittformen, Spitzenborten

@@ -51,7 +51,7 @@ local function fitted(look, tattoos)
     assert(#cloth == 2 and cloth[1].texture == cloth[2].texture and cloth[1].mesh ~= cloth[2].mesh)
     assert(cloth[1].color == Fabrics.palette[look.swimColor] and cloth[1].variant == look.swimPrint)
     assert(cloth[2].color ~= cloth[1].color and cloth[2].variant == 1)
-    assert(stockings == (look.stockings > 1 and 2 or 0))
+    assert(stockings == (look.stockings > 1 and (look.socks == 4 and 2 or 1) or 0))
     return code, cloth
 end
 

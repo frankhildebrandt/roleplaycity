@@ -92,4 +92,4 @@ inventory()
 for body = 1, 2 do
     for shape = 0, 3 do combinations(body, shape) end
 end
-print("PASS stockings wardrobe | 5376 saved combinations, live profiles, shop and owned pieces")
+print("PASS stockings wardrobe | 5888 saved combinations, live profiles, shop and owned pieces")

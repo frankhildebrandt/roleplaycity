@@ -15,7 +15,7 @@ for i, key in ipairs(Look.fields) do
     if key == "chest" or details[1] then details[#details + 1] = key end
 end
 local released = Look.encode(plain)
-assert(#released == 29 and #details == 41)
+assert(#released == 29 and details[41] == "beardCut" and details[62] == "vestPrint")
 
 -- A code ends with its last chosen feature. Reject a spelled-out neutral rest and unknown choices.
 local rest = released

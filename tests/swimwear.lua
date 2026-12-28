@@ -15,7 +15,7 @@ end
 local loadSwimwear = assert(loadfile("games/linden/character/swimwear.lua"))
 setfenv(loadSwimwear, setmetatable({Rig = Rig}, {__index = _G}))
 local Swimwear = loadSwimwear()
-for _, look in ipairs({{}, {swim = 1}, {swim = 0}, {swim = 21}}) do
+for _, look in ipairs({{}, {swim = 1}, {swim = 0}, {swim = 24}}) do
     assert(Swimwear.fit(look) == nil)
 end
 assert(loads == 0 and #Swimwear.names == 20 and Swimwear.names[1] == "Keine Bademode")
@@ -82,5 +82,5 @@ for body = 1, 2 do
         end
     end
 end
-assert(loads == 2 and count == 9728)
+assert(loads == 2 and count == 2 * (#Swimwear.names - 1) * #Fabrics.palette * #Fabrics.prints)
 print("PASS swimwear | " .. count .. " dye and print combinations, 63 shapes, separate stocking meshes")

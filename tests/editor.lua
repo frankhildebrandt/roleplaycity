@@ -23,6 +23,7 @@ local event = {}
 input = {
     down = function(k) return event.key == k or (event.shift and k == key.shift) or k == 86 or k == 87 end,
     pressed = function(key) return event.key == key end,
+    repeated = function() return false end,
     mouse = function() return event.drag end,
     clicked = function(button) return button == 0 and event.click or button == 1 and event.right end,
     delta = function() return event.dx or 0, 0 end,
@@ -118,13 +119,32 @@ local function makeup(face)
 end
 
 -- Exercise both ends of every picker and verify that no other slot changed.
+local function chooseType(page, sheet)
+    local function buttons()
+        return sheet and sheet:layout().tabs or editor:layout().sections
+    end
+    local function select(target, category)
+        for _, area in ipairs(buttons()) do
+            if area.target == target and area.category == category then
+                click(area)
+                return true
+            end
+        end
+    end
+    if select(page, false) or select(page, true) then return end
+    local types = require("games.linden.editor.garment_types")
+    local group = (sheet and sheet.types or types.style).byPage[page]
+    assert(select(group.pages[1], true) and select(page, false))
+end
+
 local function wardrobe()
     local Dressing = require("games.linden.editor.dressing")
     local style, seen = Layout.new(5), {}
     local originalDraft = Look.encode(editor.draft)
-    assert(#style.sections == 16 and #style.angles == 0)
-    for section, area in ipairs(style.sections) do
-        click(area)
+    local types = require("games.linden.editor.garment_types").style
+    assert(#types.order == Catalog.sectionCount(5) and #style.angles == 0)
+    for _, section in ipairs(types.order) do
+        chooseType(section)
         local layout = Layout.new(5, section)
         assert(layout.fontSize >= 12, "unreadable wardrobe labels")
         assert(editor.section == section and editor.row == 1 and #layout.rows <= 5)
@@ -135,6 +155,14 @@ local function wardrobe()
                 seen.shoeCut, seen.shoes, choices = true, true, Dressing.pairs
             elseif row.id == "stockingLength" then
                 seen.stockings, choices = true, Dressing.lengths
+            elseif row.id == "shirt" then
+                seen.outfit, choices = true, Dressing.shirts
+            elseif row.id == "suit" then
+                seen.swim, choices = true, Dressing.suits
+            elseif row.id == "foundation" then
+                seen.bra, choices = true, Dressing.bras
+            elseif row.id == "trouserCut" then
+                seen.bottom, choices = true, Dressing.bottoms
             end
             assert(not seen[row.id] and row.count == (Look.limits[row.id] or #choices))
             seen[row.id] = true
@@ -149,11 +177,11 @@ local function wardrobe()
             else
                 assert(row.kind == "stepper" and row.options == choices)
                 for n = 1, row.count do
-                    if n == 1 then click(row, 0.90) else press(key.right) end
+                    if n == 1 then click(row, 0.96) else press(key.right) end
                     assert(editor.row == i and Dressing.value(editor.draft, row.id) == (value + n - 1) % row.count + 1)
                 end
             end
-            if section <= 7 then assert(Look.encode(editor.draft) == originalDraft, row.id)
+            if section >= 3 and section <= 7 then assert(Look.encode(editor.draft) == originalDraft, row.id)
             else editor.draft = Look.decode(originalDraft) end
         end
     end
@@ -163,8 +191,8 @@ local function wardrobe()
     press(string.byte("E"))
     assert(editor.section == 1 and editor.preview.zoom == 0)
     press(string.byte("Q"))
-    assert(editor.section == 16)
-    click(style.sections[7])
+    assert(editor.section == 7)
+    chooseType(7)
     assert(editor.section == 7 and editor.preview.zoom == 1)
     press(key.up)
     assert(editor.row == 5)
@@ -192,7 +220,9 @@ local function wardrobe()
     click(style.redo)
     assert(Look.encode(editor.draft) == both and editor.section == 6 and editor.row == 1)
     press(string.byte("F"))
-    assert(not editor.preview.clear)
+    assert(not editor.preview.clear and editor.picker and editor.picker.wardrobe)
+    press(key.escape)
+    assert(not editor.picker and Look.encode(editor.draft) == both)
     local saved = Look.decode(both)
     click(style.random)
     assert(editor.preview.zoom == 0 and editor.section == 6)
@@ -218,25 +248,50 @@ local function closeups()
     local before = Look.encode(editor.draft)
     local function inspect(section, i)
         local layout = Layout.new(5, section)
-        click(layout.sections[section])
+        chooseType(section)
         local row = layout.rows[i]
         step({x = row.cx, y = row.top + 2, click = true})
         local preview = editor.preview
         assert(preview.zoom == 1 and editor.row == i and #editor.history.past == 0)
         local near = Look.decode(preview:selection(editor.draft, false))
-        assert(preview.notice and Look.encode(editor.draft) == before)
+        assert((section == 1 or preview.notice) and Look.encode(editor.draft) == before)
         press(key.space)
         assert(preview:selection(editor.draft, false) == before and not preview.notice)
         return near
     end
-    assert(inspect(1, 1).jacket == 1)
+    assert(inspect(1, 1).jacket == 3)
     assert(inspect(2, 3).trousers == Look.limits.trousers)
     assert(inspect(3, 4).hair == 9)
     local feet = inspect(4, 2)
     assert(feet.shoes == Look.limits.shoes and feet.trousers == Look.limits.trousers)
     assert(inspect(6, 2).gloves == 1 and inspect(7, 4).gloves == 1)
+    editor.draft.jacket, editor.draft.coat, editor.draft.stockings = 1, 4, 23
+    before = Look.encode(editor.draft)
+    assert(inspect(1, 1).coat == 1 and inspect(8, 1).coat == 1)
+    assert(inspect(14, 2).stockings == 9 and editor.draft.stockings == 23)
     click(Layout.new(5).cancel)
     assert(not editor.active and not next(stored) and #sent == 0 and me.state.look == original)
+end
+
+-- Every slot must reach its own gallery, including all related categories, without changing the draft.
+local function equipment()
+    if not editor.sheet then editor:select(5) end
+    local slots = (editor.sheet or editor):layout().gear
+    assert(#slots == 16)
+    local code = Look.encode(editor.draft)
+    for _, slot in ipairs(slots) do
+        click(slot)
+        assert(editor.picker and editor.picker.catalogue.field == slot.field,
+            slot.field .. " vs " .. tostring(editor.picker and editor.picker.catalogue.field) .. " at " .. width .. "x" .. height)
+        if editor.picker.related then
+            for i = 4, #slot.slot do
+                press(key.tab)
+                assert(editor.picker.catalogue.field == slot.slot[editor.picker.current+2])
+            end
+        end
+        press(key.escape)
+        assert(Look.encode(editor.draft) == code and not editor.picker)
+    end
 end
 
 -- Drive the inventory through input events, including the full outfit under the preview.
@@ -249,16 +304,17 @@ local function fitting()
     press(string.byte("I"))
     local sheet, preview = editor.sheet, editor.preview
     assert(sheet:layout().zoom.w == 0)
-    click(sheet:layout().tabs[2])
+    equipment()
+    chooseType(2, sheet)
     assert(preview.view == "head" and Look.decode(preview:selection(editor.draft, false)).costume == 1)
     press(key.up)
     assert(preview.view == "neck")
     press(key.up)
     assert(preview.view == "earR")
-    click(sheet:layout().tabs[3])
+    chooseType(3, sheet)
     press(key.down)
     assert(preview.view == "wristL")
-    click(sheet:layout().tabs[15])
+    chooseType(15, sheet)
     assert(preview.view == "feet")
     press(key.down)
     assert(preview.view == "socks" and preview.zoom == 1)
@@ -270,16 +326,94 @@ local function fitting()
     assert(preview.zoom == 0 and preview:selection(editor.draft, false) == saved)
     click(layout.zoom)
     assert(preview.zoom == 1 and Look.encode(editor.draft) == saved)
-    click(layout.tabs[14])
+    chooseType(14, sheet)
     assert(preview.view == "full" and sheet:layout().zoom.w == 0)
     press(string.byte("I"))
     assert(not editor.active and #sent == 0 and me.state.look == original)
+    me.state.duty = 1
+    press(string.byte("I"))
+    assert(editor.sheet and not editor.sheet:layout().gear)
+    press(string.byte("F"))
+    assert(not editor.picker)
+    press(string.byte("I"))
+    me.state.duty = nil
     editor.profile = nil
+end
+
+-- Exercise real hit boxes, trial history and the independent selection behind an open jacket.
+local function gallery()
+    press(string.byte("K"))
+    editor.draft = Look.neutral()
+    editor.draft.jacket, editor.draft.swimTop = 3, 5
+    equipment()
+    editor:select(5, 8)
+    local original = Look.encode(editor.draft)
+    press(string.byte("F"))
+    local page = editor:layout()
+    assert(editor.picker and page.rows[1].image.h > 55)
+    click(page.rows[2])
+    assert(editor.picker.draft.top == 2 and editor.picker.draft.jacket == 3)
+    press(string.byte("R"))
+    assert(editor.picker.draft.top == 1)
+    press(string.byte("Z"))
+    assert(editor.picker.draft.top == 2 and Look.encode(editor.draft) == original)
+    press(key.escape)
+    assert(not editor.picker and Look.encode(editor.draft) == original)
+    click(editor:layout().rows[1])
+    press(key.right)
+    click(editor:layout().save)
+    assert(editor.draft.top == 2 and editor.draft.swimTop == 5)
+    local gear = editor:layout().gear
+    assert(#gear == 16 and gear[3].field == "jacket" and gear[6].field == "swimTop")
+    local first = gear[3]
+    click(first)
+    assert(editor.section == 19 and editor.picker.current == 1)
+    click(editor:layout().groups[2])
+    assert(editor.section == 9 and editor.picker.catalogue.field == "coat")
+    press(key.escape)
+    step({x = first.x+first.w-8, y = first.y+7, click = true})
+    assert(editor.draft.jacket == 1 and editor.draft.top == 2 and editor.draft.swimTop == 5)
+    press(string.byte("Z"))
+    assert(editor.draft.jacket == 3)
+    click(gear[4])
+    assert(editor.picker.current == 1 and #editor:layout().groups == 7)
+    click(editor:layout().groups[4])
+    click(editor:layout().rows[1])
+    assert(editor.picker.draft.top == 5 and editor.picker.draft.swimTop == 5)
+    press(key.escape)
+    click(gear[5])
+    press(key.right)
+    press(key.right)
+    press(key.enter)
+    assert(editor.draft.vest == 3)
+    step({x = gear[5].x + 5, y = gear[5].cy, right = true})
+    assert(editor.draft.vest == 1 and editor.draft.top == 2)
+    click(gear[14])
+    click(editor:layout().groups[4])
+    click(editor:layout().rows[2])
+    press(key.enter)
+    assert(editor.draft.stockings == 23 and editor.draft.socks == 1)
+    editor:select(5, 8)
+    click(editor:layout().rows[3])
+    local families = editor:layout()
+    assert(#families.groups > 5 and families.groups[#families.groups].y < families.rows[1].y)
+    click(families.groups[3])
+    assert(editor.picker.group == 3 and #editor.picker.ids == 8)
+    press(string.byte("E"))
+    assert(editor.picker.group == 4)
+    press(string.byte("Q"))
+    press(key.right)
+    assert(editor.picker:chosen() == editor.picker.ids[1])
+    press(key.enter)
+    assert(editor.draft.topPrint > 1)
+    press(key.escape)
+    assert(not editor.active and #sent == 0)
 end
 
 closeups()
 for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     width, height = unpack(bounds)
+    gallery()
     fitting()
     press(string.byte("K"))
     assert(editor.active and not client.quit)
@@ -387,12 +521,12 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     local outfit = Layout.new(5)
     editor:set("glasses", 2)
     editor:set("outfit", 1)
-    click(outfit.sections[3])
-    click(Layout.new(5, 3).rows[2], 0.8)
+    chooseType(3)
+    click(Layout.new(5, 3).rows[2], 0.97)
     assert(editor.draft.glasses == 3 and editor.preview.zoom == 1)
-    click(outfit.sections[1])
-    click(outfit.rows[1], 0.8)
-    assert(editor.draft.outfit == 2 and editor.preview.zoom == 0)
+    chooseType(1)
+    click(outfit.rows[1], 0.97)
+    assert(editor.draft.outfit == 4 and editor.preview.zoom == 0)
     press(key.space)
     assert(editor.preview.zoom == 1)
     focus = false
@@ -427,8 +561,8 @@ assert(editor.draft.lipstick == Look.decode(original).lipstick % Look.limits.lip
 press(key.tab)
 press(key.tab)
 press(string.byte("Q"))
-assert(editor.section == 16)
-click(Layout.new(5).sections[7])
+assert(editor.section == 7)
+chooseType(7)
 press(key.up)
 press(key.right)
 assert(editor.draft.ringR5 == Look.decode(original).ringR5 % Look.limits.ringR5 + 1)

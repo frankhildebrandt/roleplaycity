@@ -78,7 +78,7 @@ Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** bl
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Du hörst die Umgebung weiter, dein Mikrofon bleibt aus.
 
-Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **Mitnehmen** übernimmt deine Auswahl kostenlos. **I** öffnet überall die eigene Garderobe. Klicke auf eine Zeile zum Ablegen oder Anziehen. Mit den Pfeilen wechselst du zwischen eigenen Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
+Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **Mitnehmen** übernimmt deine Auswahl kostenlos. **I** öffnet die eigene [Garderobe mit 16 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz oder öffne mit **F** die Galerie. Das Kreuz legt ein Teil ab. Die Pfeile wechseln Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
 Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern.
 

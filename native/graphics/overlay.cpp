@@ -7,10 +7,24 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <numeric>
 #include <string>
 
 namespace {
+// Retina scale can differ from a hidden window's actual framebuffer, especially after changing displays.
+void clip(int x, int y, int width, int height) {
+    const auto scaleX = static_cast<double>(GetRenderWidth()) / GetScreenWidth();
+    const auto scaleY = static_cast<double>(GetRenderHeight()) / GetScreenHeight();
+    const int left = static_cast<int>(std::lround(x * scaleX));
+    const int right = static_cast<int>(std::lround((x + width) * scaleX));
+    const int top = static_cast<int>(std::lround(y * scaleY));
+    const int bottom = static_cast<int>(std::lround((y + height) * scaleY));
+    rlDrawRenderBatchActive();
+    rlEnableScissorTest();
+    rlScissor(left, GetRenderHeight() - bottom, right - left, bottom - top);
+}
+
 // Match the camera-relative world pass. Keep the depth test, but do not write transparent glyph margins.
 struct SignPass {
     Matrix saved{};
@@ -85,7 +99,7 @@ void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
     bindTiles(overlay);
     overlay.set_function("clear", [](uint32_t rgb) { ClearBackground(color(rgb)); });
-    overlay.set_function("clip", &BeginScissorMode);
+    overlay.set_function("clip", &clip);
     overlay.set_function("unclip", &EndScissorMode);
     overlay.set_function("push", [](float x, float y, float scale) {
         rlPushMatrix();

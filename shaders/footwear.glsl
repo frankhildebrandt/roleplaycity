@@ -14,7 +14,7 @@ vec3 shoeColor() {
     if (role == 7) return vec3(0.66, 0.42, 0.22);
     if (role == 8) return dye * 0.64;
     if (role == 9) return vec3(0.91, 0.68, 0.27);
-    float grain = fabricMask(fabricTiles[0], weave, dx, dy).b - 0.5;
+    float grain = fabricMask(texture0, fabricTiles[0], weave, dx, dy).b - 0.5;
     float textureStrength = detail.w <= 6.0 || detail.w == 26.0 ? 1.15 : 0.42;
     return (role == 1 ? accent : dye) * (1.0 + grain * textureStrength);
 }

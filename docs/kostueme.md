@@ -1,7 +1,7 @@
 # Kostüme für Lindenholm
 
 Alle 18 Schnitte passen beiden erwachsenen Grundkörpern. Kombiniere die
-[16 Stofffarben und 16 Drucke](stoffe.md). Das zweite Stoffteil bleibt einfarbig.
+[16 Stofffarben und 64 Muster](stoffe.md). Das zweite Stoffteil bleibt einfarbig.
 Ist seine Farbe dem Hauptstoff zu ähnlich, wechselt es zur zweiten Akzentfarbe des
 Schnitts. So bleiben etwa die Rauten des Harlekins auch auf dunklem Grund sichtbar.
 
@@ -82,7 +82,7 @@ Der [Geometrietest](../tests/costumes_fit.py) prüft 2.268 Passformen aus zwei
 Grundkörpern, 18 Schnitten, neun Staturen und sieben Muskelstufen. Er kontrolliert
 Nähte, Formgewichte, Druckmasken, Augenöffnungen, die geschlossene Hülle der
 Tieranzüge und die Deckung im Stehen und Sitzen.
-Der [Lua-Test](../tests/costumes.lua) prüft 9.216 Kombinationen aus Grundkörper,
+Der [Lua-Test](../tests/costumes.lua) prüft 36.864 Kombinationen aus Grundkörper,
 Schnitt, Farbe und Druck samt Speichern und Laden. Der
 [Grafiktest](../tests/costumes_graphics.lua) wechselt zwischen Kostümen und
 erzeugt in einem verdeckten Fenster 25 Bildtafeln unter `build/costumes-*.png`.

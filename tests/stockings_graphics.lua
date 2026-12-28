@@ -37,7 +37,8 @@ local function fits(body)
                 for _, part in ipairs(parts) do
                     if part.kind == 16 then stockings[#stockings + 1] = part end
                 end
-                assert(#stockings == 2 and stockings[1].mesh ~= stockings[2].mesh)
+                assert(#stockings == (look.socks == 4 and 2 or 1))
+                if stockings[2] then assert(stockings[1].mesh ~= stockings[2].mesh) end
                 for _, part in ipairs(stockings) do
                     assert(part.color == parts[1].color and not part.transparent)
                     assert(part.texture == stockings[1].texture and part.variant == stockings[1].variant)
@@ -85,6 +86,15 @@ for body = 1, 2 do
         p.yaw = 0.61
         return look, 3.04, body == 1 and 0.114 or 0.104
     end, finish)
+    for page = 1, 4 do
+        sheet("yarn-" .. body .. "-" .. page, 6, 2, function(p, i)
+            local pattern = 16 + (page - 1) * 12 + i
+            local look = outfit(body, 11, 3, pattern)
+            look.stockingsCuff, look.briefs, look.shoes = 5, 6, 4
+            assert(Look.decode(Look.encode(look)).stockingsPrint == pattern)
+            return look, 3.05, body == 1 and 0.53 or 0.472
+        end)
+    end
     sheet("prints-" .. body, 6, 2, function(p, pattern)
         p.yaw = pattern == 5 and 1.06 or 0.12
         return outfit(body, 9, 1, pattern)

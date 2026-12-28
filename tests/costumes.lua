@@ -147,5 +147,5 @@ for _, cut in ipairs({12, 17, 18, 19}) do
         assert(preview:selection(saved, false) == code and Look.encode(saved) == code)
     end
 end
-assert(count == 9216)
+assert(count == 2 * (#Costumes.names - 1) * #Fabrics.palette * #Fabrics.prints)
 print("PASS costumes | " .. count .. " fabric combinations, 2268 fits, owl mask, stockings and closed mascots")

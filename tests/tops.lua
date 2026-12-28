@@ -15,16 +15,15 @@ local function rig(path)
     return rigs[path]
 end
 
-local env = setmetatable({Rig = {new = rig}}, {__index = _G})
-local Tops = setfenv(assert(loadfile("games/linden/character/tops.lua")), env)()
-assert(#Tops.names == 25 and Tops.names[1] == "Standardoberteil")
-assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 16)
+local Tops = require("tests.tailoring_fixture")("tops", rig)
+assert(#Tops.names == 26 and Tops.names[1] == "Ohne Top")
+assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 64)
 local labels = {}
 for _, label in ipairs(Tops.names) do
     assert(label ~= "" and not labels[label])
     labels[label] = true
 end
-for _, look in ipairs({{}, {top = 1}, {top = 0}, {top = 26}}) do Tops.fit(look) end
+for _, look in ipairs({{}, {top = 1}, {top = 0}, {top = 27}}) do Tops.fit(look) end
 assert(next(rigs) == nil)
 
 local function check(look, path)
@@ -103,9 +102,9 @@ for body, name in ipairs({"male", "female"}) do
         for build = 1, Look.limits.build do
             for fitness = 1, Look.limits.fitness do
                 look.build, look.fitness = build, fitness
-                check(look, "assets/characters/tops-" .. name .. ".glb")
+                check(look, "assets/characters/" .. (cut > 25 and "separates-" or "tops-") .. name .. ".glb")
             end
         end
     end
 end
-print("PASS tops | " .. count .. " fits, 24 cuts, two libraries, cached waistbands, asymmetric fits and skin maps")
+print("PASS tops | " .. count .. " fits, 25 cuts, cached waistbands, asymmetric fits and skin maps")
