@@ -113,7 +113,7 @@ void finish(sol::optional<sol::protected_function> afterSubmit) {
     finishDrawing(display.screen.visible());
     if (afterSubmit) {
         auto result = (*afterSubmit)();
-        if (!result.valid()) throw sol::error(result);
+        if (!result.valid()) throw result.get<sol::error>();
     }
     pace();
     display.closing = pollInput(display.screen.scale);
