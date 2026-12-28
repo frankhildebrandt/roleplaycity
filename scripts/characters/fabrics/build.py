@@ -1,4 +1,4 @@
-"""Pack 64 repeating fabrics, four trim masks and 24 placed prints without shared mip texels."""
+"""Pack 128 repeating fabrics, four trim masks and 32 placed prints without shared mip texels."""
 
 import argparse
 from functools import lru_cache
@@ -7,18 +7,28 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
+import batik
+import broderie
 import club
 import coast
+import crochet
+import denim
 import dock
 import embroidery
+import flora
 import flowers
 import garden
 import goth
 import graphic
+import island
 import lace
+import loom
 import night
+import street
+import stripes
 import swatches
 import tailoring
+import traders
 import weaves
 import wildlife
 
@@ -48,12 +58,11 @@ ORIGINAL = (
 )
 DETAIL = embroidery.DESIGNS + garden.DESIGNS + wildlife.DESIGNS
 SIMPLE = tailoring.DESIGNS + coast.DESIGNS + graphic.DESIGNS
-BOTANICAL = (flowers.meadow, flowers.vines) + garden.DESIGNS
-NEW = (embroidery.DESIGNS + tailoring.DESIGNS + garden.DESIGNS + coast.DESIGNS
-       + wildlife.DESIGNS + graphic.DESIGNS)
+LEGACY = (embroidery.DESIGNS + tailoring.DESIGNS + garden.DESIGNS + coast.DESIGNS
+          + wildlife.DESIGNS + graphic.DESIGNS)
 
 
-def layout(draw):
+def legacy_slot(draw):
     """Keep 256 px for foliage, animal markings and lace. The rest need 128 px."""
     if draw in DETAIL:
         row, col = divmod(DETAIL.index(draw), 4)
@@ -62,9 +71,21 @@ def layout(draw):
     return draw, 64+col*128, 1088+row*128, 128
 
 
-MOTIFS = tuple((draw, 128+256*(i%8), 1408+256*(i//8), 256)
-               for i, draw in enumerate(dock.DESIGNS + club.DESIGNS + night.DESIGNS))
-TILES = ORIGINAL[:16] + tuple(map(layout, NEW)) + ORIGINAL[16:]
+def row(designs, top, side=256):
+    """Keep every square aligned with the texel it occupies in its last independent mip."""
+    columns = 2048//side
+    return tuple((draw, (i%columns)*side + side//2, top + (i//columns)*side + side//2, side)
+                 for i, draw in enumerate(designs))
+
+
+MOTIFS = row(dock.DESIGNS + club.DESIGNS + night.DESIGNS + traders.DESIGNS + island.DESIGNS, 1280)
+TILES = (ORIGINAL[:16] + tuple(map(legacy_slot, LEGACY))
+         + row(crochet.DESIGNS + denim.DESIGNS, 2304)
+         + row(loom.DESIGNS, 3840, 128)
+         + row(broderie.DESIGNS + flora.DESIGNS, 2816)
+         + row(stripes.DESIGNS, 3968, 128)
+         + row(batik.DESIGNS + street.DESIGNS, 3328)
+         + ORIGINAL[16:])
 HALF_REPEAT = (weaves.pinstripe, weaves.herringbone, weaves.chalk, weaves.sailor, weaves.dots, weaves.gingham)
 
 
@@ -82,10 +103,10 @@ def threads(side):
 
 def atlas():
     """Keep the original thread density on short repeats and save the largest square for lace."""
-    result = Image.new("RGB", (2048, 2048))
-    for draw, x, y, side in TILES:
+    result = Image.new("RGB", (2048, 4096))
+    for pattern, (draw, x, y, side) in enumerate(TILES, 1):
         tile = draw().padded(side, draw in HALF_REPEAT)
-        if draw not in BOTANICAL + (weaves.shell,):
+        if pattern not in swatches.FLOWERS and draw != weaves.shell:
             r, g, b = tile.split()
             tile = Image.merge("RGB", (r, g, ImageChops.add(b, threads(side), offset=-128)))
         result.paste(tile, (x - side//2, y - side//2))
