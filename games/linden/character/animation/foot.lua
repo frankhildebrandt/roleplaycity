@@ -3,7 +3,8 @@ Foot.__index = Foot
 local sin, cos, asin, atan, sqrt, pi = math.sin, math.cos, math.asin, math.atan2, math.sqrt, math.pi
 local min, max, abs = math.min, math.max, math.abs
 -- The sole rolls over three points: the heel, the ball and finally the tip of the toes.
-local heel, tip, crease = 0.052, 0.070, 0.72
+local normal = {heel = 0.052, tip = 0.070, spring = 0}
+local crease = 0.72
 
 local function smooth(t)
     t = min(1, max(0, t))
@@ -15,11 +16,13 @@ local function place()
     return {x = 0, y = 0, z = 0, yaw = 0, tilt = 0}
 end
 
-function Foot.new(pose, side, sign)
+function Foot.new(pose, side, sign, sole)
+    sole = sole or normal
+    local tip = sole.tip
     local _, ankle, z = pose:pivot("foot_" .. side)
     local _, ball, front = pose:pivot("ball_" .. side)
     return setmetatable({
-        sign = sign, height = ankle, rest = z, ball = ball, front = z - front, planted = true, phase = 0,
+        sole = sole, sign = sign, height = ankle, rest = z, ball = ball, front = z - front, planted = true, phase = 0,
         length = sqrt(ankle^2 + (z - front + tip)^2), slant = atan(ankle, z - front + tip),
         at = place(), from = place(), to = place(), release = 0, angle = 0, pitch = 0, swing = 0,
         ankle = {x = 0, y = 0, z = 0, pitch = 0, yaw = 0, bend = 0, knee = 0, free = 0, droop = 0, low = 0},
@@ -121,17 +124,25 @@ function Foot:settle(phase, stride)
     travel(self, now, self.swing)
 end
 
+-- As the toes bend, support moves from the ball to the bevel and finally to the raised tip.
+local function contact(tip, spring, s, c)
+    return max(0.019 * s, 0.036 * s - 0.00094 * c, tip * s - spring * c)
+end
+
 -- Roll the sole over the point it stands on and tilt the result with the ground. An airborne foot hangs freely,
 -- but only as far as its toes clear the ground by a finger's width. Rising ground behind the hips takes over a part
 -- of its lift.
 function Foot:roll(now, scale)
     local at, ankle, angle, s = self.at, self.ankle, self.pitch, self.swing
-    local front = angle < 0 and -self.front or heel
+    local front = angle < 0 and -self.front or self.sole.heel
+    local tip, spring = self.sole.tip, self.sole.spring
     local radius = self.height - (angle < 0 and self.ball or 0)
     ankle.bend = min(crease, max(0, -angle)) * (1 - smooth(s / 0.30))
     local over = max(0, -angle) - ankle.bend
-    local back = radius * sin(angle) + front * (1 - cos(angle)) - tip * (1 - cos(over)) - self.ball * sin(over)
-    local up = self.height + radius * (cos(angle) - 1) + front * sin(angle) + tip * sin(over) - self.ball * (1 - cos(over))
+    local so, co = sin(over), cos(over)
+    local toeLift = contact(tip, spring, so, co)
+    local back = radius * sin(angle) + front * (1 - cos(angle)) - tip * (1 - co) - (self.ball - spring) * so
+    local up = self.height + radius * (cos(angle) - 1) + front * sin(angle) + toeLift - self.ball * (1 - co)
     local ct, st = cos(at.tilt), sin(at.tilt)
     back, up = back * ct + up * st, up * ct - back * st
     local rise = s * (1 - now.crest) / (now.crest + s * (1 - 2 * now.crest))

@@ -1,5 +1,6 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Torso = require("games.linden.character.torso")
+local sole = require("games.linden.character.animation.soles")
 local Footwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -25,6 +26,7 @@ function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered, s
     local rig, previous = rigs[body], targets.tucked
     targets.tucked = covered and 1 or 0
     local pair = add("shoe" .. cut, Fabrics.texture, 18, Fabrics.palette[look.shoeColor], shape, rig)
+    parts.sole = sole(look.body, cut)
     pair.accent, pair.variant = Fabrics.palette[look.shoeAccent], cut
     local color = not stockings and socks[look.socks]
     local name = cut >= 21 and "shoeFeet" .. cut or cut >= 12 and "shoeShins" or "shoeAnkles"

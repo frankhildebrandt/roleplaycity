@@ -22,10 +22,10 @@ local function ease(t)
     return t * t * (3 - 2 * t)
 end
 
-function Motion.new(pose, body, height, collar)
+function Motion.new(pose, body, height, collar, sole)
     local scale = Stature.scale(body, height)
     return setmetatable({
-        pose = pose, body = body, collar = collar, gait = Gait.new(pose), face = Expression.new(),
+        pose = pose, body = body, collar = collar, gait = Gait.new(pose, sole), face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = Stature.seatDrop(body, scale),
         standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), now = {}, frame = {},

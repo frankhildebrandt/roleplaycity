@@ -11,10 +11,10 @@ local function smooth(t)
     return t * t * (3 - 2 * t)
 end
 
-function Gait.new(pose)
+function Gait.new(pose, sole)
     local left, right = Leg.new(pose, "l", -1), Leg.new(pose, "r", 1)
     return setmetatable({
-        pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1), Foot.new(pose, "r", 1)},
+        pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1, sole), Foot.new(pose, "r", 1, sole)},
         phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
         x = 0, z = -1, grade = 0, pace = 0, length = 1, stagger = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
@@ -30,12 +30,12 @@ function Gait:ground(x, z, yaw, foot)
         return (terrain:height(root.x + (px * c + pz * s) * root.scale, root.z + (pz * c - px * s) * root.scale)
                 - root.ground) / root.scale
     end
-    local ahead = foot.front
+    local ahead, heel = foot.front, foot.sole.heel
     local front = height(x - sin(yaw) * ahead, z - cos(yaw) * ahead)
-    local back = height(x + sin(yaw) * 0.052, z + cos(yaw) * 0.052)
-    local slope = (front - back) / (ahead + 0.052)
+    local back = height(x + sin(yaw) * heel, z + cos(yaw) * heel)
+    local slope = (front - back) / (ahead + heel)
     if abs(slope) > 0.42 then return (front + back) / 2, 0 end
-    return back + slope * 0.052, atan(slope, 1)
+    return back + slope * heel, atan(slope, 1)
 end
 
 -- Close the feet after a stop or a turn on the spot. Returns the extra cycles per second.

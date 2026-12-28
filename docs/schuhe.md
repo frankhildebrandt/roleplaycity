@@ -10,7 +10,10 @@ Bei den neuen Paaren wählst du **Hauptfarbe** und **Akzentfarbe** unabhängig a
 16 [Stofffarben](../games/linden/character/fabrics.lua). Je nach Modell färbt der Akzent
 etwa die Schnürung, einen Riemen oder die Flügelkappe. Socken und Strümpfe schließen
 einander aus. Für nackte Füße wählst du „Ohne Schuhe“ und ziehst auch die Socken oder
-Strümpfe aus.
+Strümpfe aus. Die Nahansicht zeigt den ganzen Stiefelschaft und blendet dafür
+lange Hosen, Kleider und Kostüme aus. In der Sockenansicht verschwinden auch
+Schuhe und Strümpfe. Wechsle zur Ganzkörperansicht, um die Kombination zu prüfen.
+Deine Auswahl bleibt dabei erhalten.
 
 | Gruppe | Modelle in der Reihenfolge der Anprobe |
 | --- | --- |
@@ -31,7 +34,10 @@ Der [Generator](../scripts/characters/footwear/build.py) passt jedes Paar an das
 des jeweiligen Grundkörpers an. Die Sohle steht im Ruhezustand auf dem Boden. Bei offenen
 und tief ausgeschnittenen Schuhen folgt der Fuß dem Fußbett. Beim Stiletto steigt die
 Ferse an, während der Ballen vorne aufliegt. Beim Abrollen bewegen sich der Schuh und
-der sichtbare Fuß mit den Gelenken von Wade, Fuß und Ballen.
+der sichtbare Fuß mit den Gelenken von Wade, Fuß und Ballen. Beim Aufsetzen und
+Abdrücken berücksichtigt die [Beinanimation](../games/linden/character/animation/foot.lua)
+für jedes Paar die Position des Absatzes, die Länge der Spitze und die Wölbung
+der Laufsohle. Das gilt auch für den Bodenschatten an der Ferse.
 
 [Footwear.fit](../games/linden/character/footwear.lua) ergänzt das Paar und gibt den
 sichtbaren Haut- oder Sockenabschnitt an die Garderobe zurück. Geschlossene Halbschuhe
@@ -63,9 +69,17 @@ verwenden die fertigen Dateien `assets/characters/footwear-male.glb` und
 ```sh
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py
 build/characters/venv/bin/python -B tests/footwear_fit.py
+build/characters/venv/bin/python -B tests/footwear_steps.py ./build-gpu/roleplaycity
 LUA_PATH='./?.lua;./?/init.lua' luajit tests/footwear.lua
 ./build-gl/roleplaycity check3d footwear
 ```
+
+Der [Schritttest](../tests/footwear_steps.py) liest die Gelenkbewegungen aus
+dem Spiel und wendet sie auf die ausgelieferten Schuhe an. Er prüft beide Füße
+aller 30 Paare auf ebenem Grund, für beide Grundkörper in drei Größen, mit sechs
+Gehstilen und vier Geschwindigkeiten. Über 96 Bilder je Kombination ergeben sich
+829 440 Fußstellungen. Beim Abrollen darf kein Sohlenpunkt mehr als 1,5 mm einsinken.
+In der Standphase darf der tiefste Punkt höchstens 5,5 mm über dem Boden liegen.
 
 Der [Geometrietest](../tests/footwear_fit.py) prüft pro Grundkörper 63 Körperformen,
 13 Beinanschlüsse, 44 Fersenkontakte sowie die Dreiecksrichtung beim Beugen von

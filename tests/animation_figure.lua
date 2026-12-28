@@ -6,12 +6,12 @@ local rigs = {Rig.new("assets/characters/male.glb"), Rig.new("assets/characters/
 local tips = {thumb = 0.79, index = 1.16, middle = 0.95, pinky = 1.31}
 
 -- A figure on open ground or on a terrain. All measurements read the finished skeleton in world coordinates.
-function Figure.new(body, state, terrain, height)
+function Figure.new(body, state, terrain, height, sole)
     state = state or {}
     state.wave = state.wave or 0
     local pose = rigs[body]:pose()
     return setmetatable({
-        body = body, pose = pose, motion = Motion.new(pose, body, height or 5), terrain = terrain, time = 0, ground = 0,
+        body = body, pose = pose, motion = Motion.new(pose, body, height or 5, nil, sole), terrain = terrain, time = 0, ground = 0,
         player = {id = 1, x = 0, z = 0, yaw = 0, speed = 0, distance = 0, state = state},
     }, Figure)
 end

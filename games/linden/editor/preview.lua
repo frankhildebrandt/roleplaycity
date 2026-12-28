@@ -7,14 +7,19 @@ Preview.__index = Preview
 local clearFace = {hair = 9, beard = 1, glasses = 1, hat = 1, mask = 1, earL = 1, earR = 1, neck = 1}
 local bareHands = {gloves = 1, notice = "Vorschau ohne Handschuhe"}
 local ears = {hair = 9, notice = "Vorschau ohne Haare"}
+-- A cropped view exposes the whole boot shaft or cuff while keeping the saved layers intact.
+local function bareLegs(view)
+    view.trousers, view.bottom, view.lower, view.briefs = 8, 1, 5, 6
+    view.dress, view.costume, view.swim, view.coat = 1, 1, 1, 1
+    return view
+end
+
 local closeups = {
     torso = {jacket = 1, notice = "Vorschau ohne Jacke"},
     waist = {bottom = 1, trousers = Look.limits.trousers, notice = "Vorschau ohne Hose"},
-    socks = {bottom = 1, trousers = Look.limits.trousers, shoes = Look.limits.shoes, shoeCut = 1,
-        notice = "Vorschau ohne Hose und Schuhe"},
-    hosiery = {trousers = 8, bottom = 1, lower = 5, briefs = 6, shoes = 4, shoeCut = 1, socks = 4,
-        dress = 1, costume = 1, swim = 1, coat = 1,
-        notice = "Vorschau mit freien Beinen"},
+    feet = bareLegs({notice = "Vorschau mit freien Beinen"}),
+    socks = bareLegs({shoes = 4, shoeCut = 1, stockings = 1, notice = "Vorschau ohne Schuhe und Strümpfe"}),
+    hosiery = bareLegs({shoes = 4, shoeCut = 1, socks = 4, notice = "Vorschau mit freien Beinen"}),
     hair = {hat = 1, mask = 1, notice = "Vorschau ohne Hut und Maske"},
     ringsL = bareHands, ringsR = bareHands,
     earL = ears, earR = ears,

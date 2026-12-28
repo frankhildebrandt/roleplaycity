@@ -1,3 +1,5 @@
+if arg[3] == "steps" then return require("tests.footwear_steps") end
+
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Footwear = require("games.linden.character.footwear")
@@ -66,10 +68,16 @@ local function closet(body)
     end
     sheet:change(1)
     assert(look.shoeCut == 17)
-    for _, view in ipairs({"socks", "hosiery"}) do
+    look.costume, look.stockings, look.socks = 17, 15, 4
+    local saved = Look.encode(look)
+    for _, view in ipairs({"feet", "socks", "hosiery"}) do
         preview.view, preview.zoom = view, 1
         local close = Look.decode(preview:selection(look, false))
-        assert(close.shoeCut == 1 and close.shoes == 4 and look.shoeCut == 17)
+        assert(close.costume == 1 and close.trousers == 8 and close.briefs == 6)
+        assert(close.shoeCut == (view == "feet" and 17 or 1) and close.shoes == 4)
+        assert(close.stockings == (view == "socks" and 1 or 15))
+        preview.zoom = 0
+        assert(preview:selection(look, false) == saved and Look.encode(look) == saved)
     end
     Dressing.set(look, "shoes", 2)
     assert(look.shoeCut == 1 and look.shoes == 2)

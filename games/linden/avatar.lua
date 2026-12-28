@@ -23,7 +23,7 @@ function Avatar:animate(player, time, actors, world)
         if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
         self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
         self.pose, self.parts = Wardrobe.fit(look, self.ink)
-        self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look))
+        self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole)
         self.motion.flex = Hair.flex(look)
         self.interactions = Interactions.new(self.pose, look)
         self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
@@ -78,8 +78,8 @@ function Avatar:contacts(renderer, eye)
         local x, y, z = pose:point(bone, bx, 0, bz + advance)
         return motion.x + x*c + z*s, motion.ground + motion.offset + y * motion.scale, motion.z + z*c - x*s
     end
-    for _, side in ipairs({"l", "r"}) do
-        local x, y, z = sole("foot_" .. side, 0.052)
+    for i, side in ipairs({"l", "r"}) do
+        local x, y, z = sole("foot_" .. side, motion.gait.feet[i].sole.heel)
         renderer:contact(x, y, z, sole("ball_" .. side, 0))
     end
 end

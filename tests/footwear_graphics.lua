@@ -32,7 +32,7 @@ local function check(look, bare)
             pair = part.mesh
         elseif part.kind == 16 then stockings = stockings + 1 end
     end
-    assert(pair and pair ~= bare)
+    assert(pair and pair ~= bare and parts.sole)
     if look.stockings ~= 1 then assert(stockings == (look.bottom == 2 and 2 or 1)) end
     return pair
 end
