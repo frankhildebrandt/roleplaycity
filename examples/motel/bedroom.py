@@ -6,7 +6,7 @@ from math import cos, sin, tau
 import greenware as gw
 from greenware.geom import profile_rounded_rect
 
-from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, FOAM, GOLD, HONEY, MINT, NAVY, OAK,
+from palette import (BRASS, BRONZE, CEDAR, CORAL, FOAM, GOLD, HONEY, LIT, MINT, NAVY, OAK,
                      PEACH, PETROL, SEA, SHELL, WALNUT, WHITE)
 from surfaces import woven
 
@@ -83,7 +83,7 @@ def lamp(m):
                             (.073, .19), (.035, .211), (.03, .299)], 16)
     for z, r in ((.05, .103), (.123, .113), (.145, .103), (.225, .036)):
         m.disk(GOLD, (0, 0, z), r, .014, sides=16, last=0)
-    m.lathe(BULB, (0, 0, 0), [(.186, .245), (.132, .47)], 24)
+    m.lathe(LIT, (0, 0, 0), [(.186, .245), (.132, .47)], 24)
     for z, r in ((.245, .188), (.465, .135)):
         m.disk(BRASS, (0, 0, z), r, .015, sides=24, last=1)
     for i in range(12):

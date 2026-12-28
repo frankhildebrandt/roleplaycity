@@ -6,6 +6,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw
 
+from examples.glow import emit, unwrap
 from formen import Model, PAINT
 from objects.output import Batch, Output
 
@@ -15,14 +16,14 @@ def game(points):
     return points[:, (0, 2, 1)] * (1, 1, -1)
 
 
-def material(out, image):
+def material(out, image, strength=0):
     data = BytesIO()
     image.save(data, format="PNG")
     view = out.view(data.getvalue())
     source = out.add("images", {"bufferView": view, "mimeType": "image/png"})
     texture = out.add("textures", {"source": source})
-    return out.add("materials", {"pbrMetallicRoughness": {
-        "baseColorTexture": {"index": texture}, "metallicFactor": 0}})
+    finish = {"pbrMetallicRoughness": {"baseColorTexture": {"index": texture}, "metallicFactor": 0}}
+    return out.add("materials", emit(out, finish, strength) if strength else finish)
 
 
 def palette():
@@ -49,18 +50,20 @@ def collision(out, name, shape):
 def assemble(recipe):
     out = Output()
     paints, centres = palette()
-    textures = {"palette": material(out, paints)}
+    textures = {("palette", 0): material(out, paints)}
     for lod in range(3):
         model = Model(lod)
         recipe(model)
         batches = {}
         for paint, positions, indices, normals, uv in model.parts:
-            if paint in centres:
-                uv[:] = centres[paint]
-                paint = "palette"
-            if paint not in textures:
-                textures[paint] = material(out, model.images[paint])
-            index = textures[paint]
+            key, strength = unwrap(paint)
+            if key in centres:
+                uv[:] = centres[key]
+                key = "palette"
+            if (key, strength) not in textures:
+                image = paints if key == "palette" else model.images[key]
+                textures[key, strength] = material(out, image, strength)
+            index = textures[key, strength]
             if index not in batches:
                 batches[index] = Batch(out, index, True)
             vertices = list(map(tuple, np.hstack((game(positions), game(normals), uv))))

@@ -2,6 +2,7 @@
 
 from examples.baudi.hof.druck import ALU, ASH, CREAM, DARK, GOLD, INK, OAK, PETROL, STEEL
 from examples.baudi.hof.plakate import bluete, werkzeug
+from examples.glow import lamp
 
 
 def frame(m, print_face, width, height, centre):
@@ -27,7 +28,7 @@ def floodlights(m, z, spacing):
         for s in (-1, 1):
             m.box(PETROL, (x, s*.497, z+.014), (.619, .205, .119), .026)
             if m.fine:
-                m.box(CREAM, (x, s*.493, z-.048), (.557, .166, .019))
+                m.box(lamp(CREAM), (x, s*.493, z-.048), (.557, .166, .019))
                 for k in (-1, 0, 1):
                     m.box(INK, (x, s*.493+k*.048, z+.081), (.515, .019, .026))
 

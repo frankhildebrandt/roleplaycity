@@ -5,8 +5,9 @@ from io import BytesIO
 
 from PIL import Image
 
+from examples.glow import emit
 from objects.geometry import triangles
-from objects.glb import require
+from objects.glb import GLOW, require
 from objects.output import Batch, Output
 from objects.transform import instances
 
@@ -60,9 +61,13 @@ class Atlas:
         self.image.save(data, format="PNG", optimize=True)
         index = out.add("images", {"bufferView": out.view(data.getvalue()), "mimeType": "image/png"})
         index = out.add("textures", {"source": index})
-        return out.add("materials", {"doubleSided": self.two_sided, "pbrMetallicRoughness": {
-            "baseColorTexture": {"index": index}, "metallicFactor": 0,
-        }})
+        return index
+
+    def material(self, out, texture, strength):
+        finish = {"doubleSided": self.two_sided, "pbrMetallicRoughness": {
+            "baseColorTexture": {"index": texture}, "metallicFactor": 0,
+        }}
+        return out.add("materials", emit(out, finish, strength) if strength else finish)
 
     def geometry(self, source, primitive, transform):
         name = source.element("materials", primitive["material"])["name"]
@@ -70,6 +75,11 @@ class Atlas:
         width, height = self.image.size
         for tri in triangles(source, primitive, transform, True):
             yield [v[:6] + ((x + v[6] * du) / width, (y + v[7] * dv) / height) for v in tri]
+
+
+def brightness(source, primitive):
+    material = source.element("materials", primitive["material"])
+    return material.get("extensions", {}).get(GLOW, {}).get("emissiveStrength", 0)
 
 
 def collisions(out, boxes):
@@ -95,13 +105,19 @@ def collisions(out, boxes):
 def assemble(sources, boxes):
     out = Output()
     atlas = Atlas(sources)
-    material = atlas.write(out)
+    texture = atlas.write(out)
+    materials = {}
     for index, src in enumerate(sources):
-        batch = Batch(out, material, True)
+        batches = {}
         for _, mesh, transform in instances(src):
             for primitive in mesh["primitives"]:
-                batch.extend(atlas.geometry(src, primitive, transform))
-        out.level(index, {material: batch})
+                strength = brightness(src, primitive)
+                if strength not in materials:
+                    materials[strength] = atlas.material(out, texture, strength)
+                if strength not in batches:
+                    batches[strength] = Batch(out, materials[strength], True)
+                batches[strength].extend(atlas.geometry(src, primitive, transform))
+        out.level(index, batches)
         out.doc["nodes"][-1]["name"] = f"LOD{index}_shop"
     if boxes:
         collisions(out, boxes)

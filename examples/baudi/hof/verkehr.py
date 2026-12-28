@@ -1,6 +1,7 @@
 """Powder-coated street furniture, low impact guards and twin LED fixtures."""
 
 from examples.baudi.hof.druck import ALU, AMBER, CREAM, DARK, GOLD, INK, PETROL, STEEL
+from examples.glow import lamp
 
 
 def poller(m):
@@ -43,12 +44,12 @@ def leuchte(m):
     m.solid("kopf", (0, 0, 4.837), (2.662, .471, .242))
     m.box(DARK, (0, 0, 4.835), (2.662, .443, .174), .035)
     if m.lod == 2:
-        m.box(CREAM, (0, 0, 4.74), (2.519, .391, .042))
+        m.box(lamp(CREAM), (0, 0, 4.74), (2.519, .391, .042))
         return
     m.box(GOLD, (0, 0, .57), (.278, .278, .098), .016)
     m.box(INK, (0, 0, 4.512), (.24, .24, .48), .014)
     for s in (-1, 1):
-        m.box(CREAM, (s*.771, 0, 4.734), (.961, .365, .063), .012)
+        m.box(lamp(CREAM), (s*.771, 0, 4.734), (.961, .365, .063), .012)
         m.box(GOLD, (s*1.29, 0, 4.842), (.127, .452, .149), .021)
         if m.fine:
             m.rail(ALU, [(s*.091, 0, 4.196), (s*.417, 0, 4.745)], .031)

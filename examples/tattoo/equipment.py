@@ -2,6 +2,7 @@
 
 from math import cos, pi, sin
 
+from examples.glow import lamp as lit
 from finishes import BLOOM, BRASS, GOLD, INK, LEAF, PAPER, RED, STEEL, TIDE, WHITE
 
 
@@ -19,7 +20,7 @@ def lamp(m):
         m.disc(BRASS, point, .061, .104, "+x", 16)
     m.lathe(INK, (0, -.8, 1.902), [(.175, .007), (.176, .057), (.215, .069),
                                   (.232, .041), (.229, .007), (.175, .007)], sides=36)
-    m.lathe(WHITE, (0, -.8, 1.896), [(.18, .017), (.18, 0), (.224, 0), (.224, .017)], sides=36)
+    m.lathe(lit(WHITE), (0, -.8, 1.896), [(.18, .017), (.18, 0), (.224, 0), (.224, .017)], sides=36)
     if m.near:
         m.disc(BRASS, (0, 0, .065), .206, .017, sides=24)
         m.disc(BRASS, (0, 0, .92), .055, .035, sides=12)
@@ -30,7 +31,7 @@ def lamp(m):
             m.disc(STEEL, point, .025, .121, "+x", 12)
         for i in range(16):
             a = i*pi/8
-            m.disc("#FFF6C5", (.201*cos(a), -.8+.201*sin(a), 1.895), .015, .006, sides=8)
+            m.disc(lit("#FFF6C5"), (.201*cos(a), -.8+.201*sin(a), 1.895), .015, .006, sides=8)
 
 
 def cabinet(m):

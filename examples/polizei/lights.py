@@ -1,17 +1,21 @@
 """Maritime enamel fixtures. Only the demo client adds real local light sources."""
 
+from examples.glow import lamp
+
+LAMP = lamp("sun")
+
 
 def deckenlicht(m):
     """Lower pole of the globe at the origin. Mount 64 cm below the ceiling."""
     if m.lod == 2:
-        m.disc("sun", (0, 0, .185), .291, .14, sides=8)
+        m.disc(LAMP, (0, 0, .185), .291, .14, sides=8)
         m.disc("navy", (0, 0, .416), .034, .448, sides=6)
         return
     m.disc("ink", (0, 0, .613), .144, .054)
     m.disc("brass", (0, 0, .46), .023, .336, sides=12)
     m.lathe("navy", (0, 0, 0), [(.363, .121), (.361, .157), (.202, .246),
                                  (.105, .276), (.064, .334)], 24)
-    m.lathe("sun", (0, 0, 0), [(.049, 0), (.153, .031), (.212, .096), (.216, .131)], 24)
+    m.lathe(LAMP, (0, 0, 0), [(.049, 0), (.153, .031), (.212, .096), (.216, .131)], 24)
     if not m.lod:
         m.disc("gold", (0, 0, .125), .378, .024, sides=24)
         m.disc("ivory", (0, 0, .112), .334, .014, sides=24)
@@ -22,7 +26,7 @@ def deckenlicht(m):
 def wandlicht(m):
     m.box("ink", (0, -.052, .339), (.149, .104, .495), .025)
     m.box("navy", (0, -.196, .507), (.069, .369, .076), .016)
-    m.disc("sun", (0, -.312, .207), .131, .315)
+    m.disc(LAMP, (0, -.312, .207), .131, .315)
     if m.lod == 2:
         return
     m.lathe("navy", (0, -.312, 0), [(.199, .347), (.198, .373), (.071, .471), (.043, .506)], 16)
@@ -45,10 +49,10 @@ def schreibtischlampe(m):
     m.disc("navy", (0, .032, .298), .033, .058, "+x", 12)
     m.lathe("sea", (0, -.158, .331), [(.126, .018), (.125, .042), (.098, .103),
                                       (.052, .148), (.029, .171)], 18)
-    m.disc("sun", (0, -.158, .346), .119, .014)
+    m.disc(LAMP, (0, -.158, .346), .119, .014)
     if not m.lod:
         m.disc("teal", (0, 0, .039), .088, .015)
         m.disc("gold", (0, .032, .298), .015, .068, "+x", 10)
         m.disc("gold", (0, -.158, .355), .131, .013)
-        m.oval("sun", (0, -.158, .359), (.061, .061, .055))
+        m.oval(LAMP, (0, -.158, .359), (.061, .061, .055))
         m.box("ink", (0, -.066, .047), (.041, .018, .022), .004)

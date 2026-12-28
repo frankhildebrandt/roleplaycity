@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
+from examples.glow import lamp
 from finishes import PAINT
 
 
@@ -99,6 +100,9 @@ def sichtschutz(m):
                 m.box("slate", (x, 0, .071), (.124, .143, .142), .015)
 
 
+LAMP = lamp("sun")
+
+
 def zellenlicht(m):
     """Split the flush diffuser at the two retaining straps. The underside is one surface."""
     m.box("navy", (0, 0, .11625), (1.014, .421, .0445), .02)
@@ -106,9 +110,9 @@ def zellenlicht(m):
         m.box("steel", (0, 0, .076), (.955, .37, .036), .016)
     if m.lod:
         height = .058 if m.lod == 1 else .094
-        m.box("sun", (0, 0, height/2), (.911, .32, height))
+        m.box(LAMP, (0, 0, height/2), (.911, .32, height))
         return
-    m.box("sun", (0, 0, .029), (.741, .32, .058))
+    m.box(LAMP, (0, 0, .029), (.741, .32, .058))
     for sign in (-1, 1):
         m.box("spruce", (sign*.385, 0, .029), (.029, .333, .058))
-        m.box("sun", (sign*.4275, 0, .029), (.056, .32, .058))
+        m.box(LAMP, (sign*.4275, 0, .029), (.056, .32, .058))

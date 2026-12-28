@@ -25,7 +25,7 @@ local function assets(objects)
             assert(data.textures == 1 and #data.levels == 3, id)
             local last = math.huge
             for _, level in ipairs(data.levels) do
-                assert(level.batches == 1 and level.triangles > 0 and level.triangles < last, id)
+                assert(level.batches <= 2 and level.triangles > 0 and level.triangles < last, id)
                 last = level.triangles
             end
             assert(#shape.colliders == (solids[id] or 0), id)

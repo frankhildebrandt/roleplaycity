@@ -18,7 +18,7 @@ layout(std140) uniform Frame {
     float linearTarget;     // one when the pass collects light instead of display values
     float emission;         // strength of parts that glow on their own
     float polish;           // strength of highlights on dry surfaces
-    float haloStrength;     // the bloom of the film already surrounds a lamp with light
+    float haloFade;         // share of the halo around a lamp that the bloom replaces
     vec4 contact[64];
 };
 

@@ -5,6 +5,11 @@
 
 using namespace metal;
 
+struct Draw
+{
+    float bloomStrength;
+};
+
 struct rpc_main_out
 {
     float4 finalColor [[color(0)]];
@@ -30,13 +35,19 @@ float3 display(thread const float3& light)
     return sqrt(mix(x * ((1.0 - exp(-peak)) / peak), float3(1.0) - exp(-x), float3(0.4000000059604644775390625)));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], texture2d<float> scene [[texture(0)]], sampler sceneSmplr [[sampler(0)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _83 [[buffer(0)]], texture2d<float> scene [[texture(0)]], texture2d<float> bloom [[texture(1)]], sampler sceneSmplr [[sampler(0)]], sampler bloomSmplr [[sampler(1)]])
 {
     rpc_main_out out = {};
     float2 param = in.fragTexCoord;
     float2 _76 = renderUV(param);
     float3 light = scene.sample(sceneSmplr, _76, level(0.0)).xyz;
-    float3 param_1 = light;
-    out.finalColor = float4(display(param_1), 1.0);
+    if (_83.bloomStrength > 0.0)
+    {
+        float2 param_1 = in.fragTexCoord;
+        float2 _99 = renderUV(param_1);
+        light += (bloom.sample(bloomSmplr, _99, level(0.0)).xyz * _83.bloomStrength);
+    }
+    float3 param_2 = light;
+    out.finalColor = float4(display(param_2), 1.0);
     return out;
 }

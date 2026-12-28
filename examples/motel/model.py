@@ -8,6 +8,7 @@ import numpy as np
 from greenware.geom import profile_circle, rounded_path
 from PIL import Image, ImageDraw
 
+from examples.glow import emit, unwrap
 from objects.output import Batch, Output
 
 
@@ -17,8 +18,12 @@ class Atlas:
     def __init__(self):
         self.colors = {}
         self.images = {}
+        self.strengths = {0: 0}
 
     def add(self, finish):
+        """Register a finish. All finishes that glow equally share one material."""
+        finish, strength = unwrap(finish)
+        self.strengths.setdefault(strength, len(self.strengths))
         if isinstance(finish, str):
             self.colors.setdefault(finish, len(self.colors))
         elif finish not in self.images:
@@ -44,8 +49,9 @@ class Atlas:
         canvas.save(data, format="PNG")
         image = out.add("images", {"bufferView": out.view(data.getvalue()), "mimeType": "image/png"})
         texture = out.add("textures", {"source": image})
-        out.add("materials", {"pbrMetallicRoughness": {"baseColorTexture": {"index": texture},
-                                                     "metallicFactor": 0}})
+        for strength in self.strengths:
+            finish = {"pbrMetallicRoughness": {"baseColorTexture": {"index": texture}, "metallicFactor": 0}}
+            out.add("materials", emit(out, finish, strength) if strength else finish)
         return {key: np.array(rect) / canvas.size for key, rect in rects.items()}
 
 
@@ -117,11 +123,16 @@ class Model:
         out = Output()
         rects = self.atlas.bake(out)
         for level in range(3):
-            batch = Batch(out, 0, True)
+            batches = {}
             for finish, shape, first, last, top in self.parts:
-                if first <= level <= last:
-                    batch.extend(triangles(shape, level, rects[finish], rects.get(top)))
-            out.level(level, {0: batch})
+                if not first <= level <= last:
+                    continue
+                paint, strength = unwrap(finish)
+                index = self.atlas.strengths[strength]
+                if index not in batches:
+                    batches[index] = Batch(out, index, True)
+                batches[index].extend(triangles(shape, level, rects[paint], rects.get(top)))
+            out.level(level, batches)
             out.doc["nodes"][-1]["name"] = f"LOD{level}_visual"
         for name, shape in self.boxes.items():
             batch = Batch(out, 0, False)

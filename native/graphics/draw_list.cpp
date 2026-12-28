@@ -21,6 +21,7 @@ void drawPart(const rpc::StaticModel::Part& part, const rpc::SceneryProgram& pro
     if (program.textured) {
         const auto tint = ColorNormalize(part.tint);
         glUniform4f(program.tint, tint.x, tint.y, tint.z, tint.w);
+        glUniform3f(program.glow, part.glow.x, part.glow.y, part.glow.z);
         glBindTexture(GL_TEXTURE_2D, part.texture.id ? part.texture.id : rlGetTextureIdDefault());
     }
     if (part.doubleSided) rlDisableBackfaceCulling();

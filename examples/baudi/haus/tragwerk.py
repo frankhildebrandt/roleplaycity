@@ -2,6 +2,7 @@
 
 import greenware as gw
 
+from examples.glow import lamp
 from bau import brace, wall
 
 ROOF_THICKNESS = .224
@@ -81,7 +82,7 @@ def oberlicht(m):
 
 def lichtband(m):
     m.box("slate", (0, 0, .123), (5.2, .37, .16))
-    m.box("white", (0, 0, .034), (5.04, .328, .068))
+    m.box(lamp("white"), (0, 0, .034), (5.04, .328, .068))
     if m.lod == 2:
         return
     for s in (-1, 1):

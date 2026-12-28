@@ -27,9 +27,10 @@ class SceneryProgram : public Program {
   public:
     SceneryProgram(const std::string& vertex, const std::string& fragment, bool textured)
         : Program(vertex, fragment), model(uniform("model")), placement(uniform("placement[0]")),
-          surface(uniform("surface")), tint(textured ? uniform("colDiffuse") : -1), textured(textured) {}
+          surface(uniform("surface")), tint(textured ? uniform("colDiffuse") : -1),
+          glow(textured ? uniform("glow") : -1), textured(textured) {}
 
-    int model, placement, surface, tint;
+    int model, placement, surface, tint, glow;
     bool textured;
 };
 

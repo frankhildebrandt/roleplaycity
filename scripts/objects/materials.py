@@ -3,7 +3,9 @@
 import struct
 import zlib
 
-from .glb import number, require, vector
+from .glb import GLOW, number, require, vector
+
+BRIGHTEST = 16
 
 
 def _validate_image(mime, data):
@@ -58,6 +60,27 @@ class Materials:
             self.textures[data] = self.output.add("textures", {"source": index})
         return self.textures[data]
 
+    def _glow(self, material, image):
+        """Return the emitted light. It shines through the base colour image, never through a second one."""
+        factor = vector(material.get("emissiveFactor", [0, 0, 0]), 3, "emissiveFactor")
+        strength = number(material.get("extensions", {}).get(GLOW, {}).get("emissiveStrength", 1), "emissiveStrength")
+        require(all(0 <= c <= 1 for c in factor) and 0 <= strength <= BRIGHTEST,
+                f"Emission needs a colour in [0, 1] and a strength up to {BRIGHTEST}")
+        glow = tuple(c * strength for c in factor)
+        if any(glow):
+            info = material.get("emissiveTexture")
+            require((self.texture(info) if info else None) == image, "Use the base colour image for the emission too")
+        return glow
+
+    def _emit(self, material, glow, image):
+        strength = max(1, *glow)
+        material["emissiveFactor"] = [c / strength for c in glow]
+        if image is not None:
+            material["emissiveTexture"] = {"index": image}
+        if strength > 1:
+            material["extensions"] = {GLOW: {"emissiveStrength": strength}}
+            self.output.doc["extensionsUsed"] = [GLOW]
+
     def resolve(self, primitive):
         key = primitive.get("material")
         if "material" in primitive:
@@ -72,11 +95,9 @@ class Materials:
         pbr = material.get("pbrMetallicRoughness", {})
         require(isinstance(pbr, dict), "Invalid PBR material")
         require(material.get("alphaMode", "OPAQUE") == "OPAQUE", "Use opaque materials, no alpha mask or blend")
-        require(not {"normalTexture", "emissiveTexture", "occlusionTexture"}.intersection(material)
+        require(not {"normalTexture", "occlusionTexture"}.intersection(material)
                 and "metallicRoughnessTexture" not in pbr and not pbr.get("extensions"),
-                "Only a base colour texture is supported. Remove normal, emission, AO and metallic maps")
-        emissive = vector(material.get("emissiveFactor", [0, 0, 0]), 3, "emissiveFactor")
-        require(not any(emissive), "Emissive materials are not supported")
+                "Only a base colour texture is supported. Remove normal, AO and metallic maps")
         metallic = number(pbr.get("metallicFactor", 1), "metallicFactor")
         roughness = number(pbr.get("roughnessFactor", 1), "roughnessFactor")
         require(0 <= metallic <= 1 and 0 <= roughness <= 1, "Metallic and roughness must be in [0, 1]")
@@ -87,10 +108,14 @@ class Materials:
         both = material.get("doubleSided", False)
         require(type(both) is bool, "Invalid doubleSided setting")
         image = self.texture(pbr["baseColorTexture"]) if "baseColorTexture" in pbr else None
-        key = colour, image, both
+        glow = self._glow(material, image)
+        key = colour, image, both, glow
         if key not in self.materials:
             result = {"baseColorFactor": colour, "metallicFactor": 0}
             if image is not None:
                 result["baseColorTexture"] = {"index": image}
-            self.materials[key] = self.output.add("materials", {"pbrMetallicRoughness": result, "doubleSided": both})
+            converted = {"pbrMetallicRoughness": result, "doubleSided": both}
+            if any(glow):
+                self._emit(converted, glow, image)
+            self.materials[key] = self.output.add("materials", converted)
         return self.materials[key], image is not None

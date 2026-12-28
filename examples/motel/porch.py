@@ -4,7 +4,7 @@ from math import cos, sin, tau
 
 import surfaces
 from examples.cladding import open_box
-from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, GLASS, GOLD, HONEY, INK, NAVY, PEACH,
+from palette import (BRASS, BRONZE, CEDAR, CORAL, GLASS, GOLD, HONEY, INK, LIT, NAVY, PEACH,
                      PETROL, RUST, SEA, SHELL, WALNUT, WHITE)
 
 
@@ -86,7 +86,7 @@ def lantern(m):
     m.tube(BRONZE, [(0, -.018, 0), (0, -.192, 0)], .046, 1)
     m.lathe(INK, (0, -.19, 0), [(.15, .076), (.16, .103), (.14, .127),
                                  (.072, .166), (.042, .209)], 16)
-    m.disk(BULB, (0, -.19, -.04), .106, .246, sides=16)
+    m.disk(LIT, (0, -.19, -.04), .106, .246, sides=16)
     m.oval(GOLD, (0, -.19, -.15), (.106, .106, .067), last=1)
     for z in (.082, -.139):
         m.disk(BRASS, (0, -.19, z), .123, .024, sides=16, last=1)

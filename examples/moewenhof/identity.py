@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 
 from examples.cafe.schrift import font
 from examples.cladding import open_box
+from examples.glow import sign
 from finishes import BRASS, INK, MILK, OAK, RUST, SAGE, SAND, SUN, TEAL, WHITE
 from plan import BATH, BEDROOM, FLATS, HALL
 
@@ -40,7 +41,7 @@ def title():
 
 
 def fascia(m):
-    m.framed(INK, (0, -.051, .398), (4.208, .102, .796), title, (4.146, .747), .012)
+    m.framed(INK, (0, -.051, .398), (4.208, .102, .796), sign(title), (4.146, .747), .012)
     if m.near:
         m.box(BRASS, (0, -.054, .816), (4.238, .126, .04))
     if m.fine:

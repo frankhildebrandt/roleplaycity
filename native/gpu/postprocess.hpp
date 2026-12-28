@@ -31,7 +31,8 @@ class PostProcess {
     }
     void camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projection);
     void resetHistory() { previous.reset(); }
-    void finish();
+    // The film needs the time of day and the weather of the frame.
+    void finish(const Frame& frame);
 
   private:
     struct Program {

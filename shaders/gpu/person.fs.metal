@@ -101,7 +101,7 @@ struct Frame
     float linearTarget;
     float emission;
     float polish;
-    float haloStrength;
+    float haloFade;
     float4 contact[64];
 };
 

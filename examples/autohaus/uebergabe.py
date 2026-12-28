@@ -4,6 +4,7 @@ from math import cos, sin, tau
 
 import greenware as gw
 
+from examples.glow import lamp
 from oberflaechen import wheel_tracks
 
 
@@ -44,11 +45,11 @@ def schleife(m):
 
 def ringlicht(m):
     if m.lod == 2:
-        m.disc("white", (0, 0, .063), .891, .126, sides=40)
+        m.disc(lamp("white"), (0, 0, .063), .891, .126, sides=40)
         return
     m.lathe("petrol", (0, 0, 0), [(.796, .013), (.889, .013), (.898, .152),
                                   (.792, .152), (.796, .013)], sides=36)
-    m.ring("white", (0, 0, .009), .894, .793, turn=(180, 0, 0), sides=36)
+    m.ring(lamp("white"), (0, 0, .009), .894, .793, turn=(180, 0, 0), sides=36)
     m.disc("navy", (0, 0, .867), .175, .065, sides=16)
     for i in range(3):
         t = i*tau/3

@@ -5,6 +5,8 @@ from math import cos, sin, tau
 import greenware as gw
 from greenware.geom import profile_circle, rounded_path
 
+from examples.glow import unwrap
+
 NAVY = "#16374A"
 BLUE = "#20536A"
 SEA = "#27858A"
@@ -24,6 +26,11 @@ INK = "#182B35"
 METAL = "#98ADAE"
 
 
+def light(strength):
+    """Mark a material for bake.py, which lets the packed texture shine through."""
+    return {"glow": "#FFFFFF", "glow_strength": strength} if strength else {}
+
+
 class Model:
     def __init__(self):
         self.asset = gw.Asset("shop")
@@ -33,13 +40,15 @@ class Model:
     def add(self, colour, shape, at=(0, 0, 0), group="body", turn=None):
         if colour not in self.colours:
             name = f"paint_{len(self.colours)}"
-            self.asset.material(name, base_color=colour, metallic=0, roughness=1)
+            paint, strength = unwrap(colour)
+            self.asset.material(name, base_color=paint, metallic=0, roughness=1, **light(strength))
             self.colours[colour] = name
         self.groups.add(group)
         self.asset.part(shape, at=at, material=self.colours[colour], group=group, turn=turn)
 
     def paint(self, name, image):
-        self.asset.material(name, base_color="#FFFFFF", base_map=image, metallic=0, roughness=1)
+        image, strength = unwrap(image)
+        self.asset.material(name, base_color="#FFFFFF", base_map=image, metallic=0, roughness=1, **light(strength))
         self.colours[name] = name
 
     def box(self, colour, at, size, group="body", edge=0, turn=None):

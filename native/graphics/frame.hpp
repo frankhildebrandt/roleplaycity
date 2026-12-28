@@ -28,7 +28,7 @@ struct Frame {
     Vector2 reflectionPlane;
     int contactCount, pass;
     Vector4 skylight;
-    float linearTarget, emission, polish, haloStrength;
+    float linearTarget, emission, polish, haloFade;
     std::array<Vector4, 2 * contactLimit> contact;
 };
 static_assert(offsetof(Frame, contact) % sizeof(Vector4) == 0 && sizeof(Frame) % sizeof(Vector4) == 0);

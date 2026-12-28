@@ -7,9 +7,12 @@ import unittest
 from array import array
 from pathlib import Path
 
-from scripts.objects.glb import Source
+from scripts.objects.glb import GLOW, Source
 from scripts.objects.import_asset import convert, import_asset
 from scripts.objects.output import Batch, Output
+
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk"
+                       "+A8AAQUBAScY42YAAAAASUVORK5CYII=")
 
 
 def triangle():
@@ -19,6 +22,25 @@ def triangle():
     model.add("meshes", {"primitives": [{"attributes": {"POSITION": position, "NORMAL": normal}}]})
     model.add("nodes", {"mesh": 0, "name": "Chair"})
     model.doc["scenes"][0]["nodes"] = [0]
+    return model
+
+
+def png_texture(model):
+    view = model.view(PNG)
+    return model.add("textures", {"source": model.add("images", {"bufferView": view, "mimeType": "image/png"})})
+
+
+def lit_triangle(**material):
+    """A textured triangle that glows orange. The two textures hold copies of the same image."""
+    model = triangle()
+    primitive = model.doc["meshes"][0]["primitives"][0]
+    primitive["attributes"]["TEXCOORD_0"] = model.accessor(array("f", [0, 0, 1, 0, 0, 1]), 2)
+    primitive["material"] = 0
+    base, _ = png_texture(model), png_texture(model)
+    model.doc["extensionsUsed"] = [GLOW]
+    model.add("materials", {"pbrMetallicRoughness": {"baseColorTexture": {"index": base}},
+                            "emissiveFactor": [1, 0.5, 0], "extensions": {GLOW: {"emissiveStrength": 6}},
+                            **material})
     return model
 
 
@@ -61,8 +83,6 @@ class ImportTests(unittest.TestCase):
 
     def test_lods_merge_equivalent_materials_and_embedded_images(self):
         source = triangle()
-        png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk"
-                               "+A8AAQUBAScY42YAAAAASUVORK5CYII=")
         view = source.view(bytes([0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0]))
         source.doc["bufferViews"][view]["byteStride"] = 4
         uv = source.add("accessors", {"bufferView": view, "componentType": 5121, "normalized": True,
@@ -72,8 +92,7 @@ class ImportTests(unittest.TestCase):
         primitive["material"] = 0
         source.add("meshes", {"primitives": [dict(primitive, material=1)]})
         for i in (0, 1):
-            source.add("images", {"bufferView": source.view(png), "mimeType": "image/png"})
-            source.add("textures", {"source": i})
+            png_texture(source)
             source.add("materials", {"name": str(i), "doubleSided": True,
                                      "pbrMetallicRoughness": {"baseColorTexture": {"index": i}}})
         for i in (0, 1, 2):
@@ -87,10 +106,29 @@ class ImportTests(unittest.TestCase):
         self.assertEqual([m["name"] for m in result.doc["meshes"]], ["LOD0", "LOD1", "LOD2"])
         self.assertEqual(len(result.doc["materials"]), 1)
         self.assertTrue(result.doc["materials"][0]["doubleSided"])
-        self.assertEqual(result.view(result.doc["images"][0]["bufferView"]), png)
+        self.assertEqual(result.view(result.doc["images"][0]["bufferView"]), PNG)
         part = result.doc["meshes"][0]["primitives"][0]
         self.assertEqual(result.read(part["attributes"]["TEXCOORD_0"], "TEXCOORD_0")[:3],
                          [(0, 0), (1, 0), (0, 1)])
+
+    def test_emission_keeps_its_strength_and_shares_the_base_image(self):
+        source = lit_triangle(emissiveTexture={"index": 1})
+        result = Source(convert(source.encode()).model)
+        material, = result.doc["materials"]
+        self.assertEqual(material["emissiveFactor"], [1, 0.5, 0])
+        self.assertEqual(material["extensions"], {GLOW: {"emissiveStrength": 6}})
+        self.assertEqual(material["emissiveTexture"], material["pbrMetallicRoughness"]["baseColorTexture"])
+        self.assertEqual(result.doc["extensionsUsed"], [GLOW])
+        with self.assertRaisesRegex(ValueError, "base colour image"):
+            convert(lit_triangle().encode())
+
+    def test_dark_materials_carry_no_emission(self):
+        source = triangle()
+        source.add("materials", {"emissiveFactor": [0, 0, 0]})
+        source.doc["meshes"][0]["primitives"][0]["material"] = 0
+        result = Source(convert(source.encode()).model)
+        self.assertNotIn("emissiveFactor", result.doc["materials"][0])
+        self.assertNotIn("extensionsUsed", result.doc)
 
     def test_uint16_batches_split_only_at_triangle_boundaries(self):
         output = Output()
@@ -138,7 +176,9 @@ class ImportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bufferView"):
             convert(source.encode())
         for bad in [{"alphaMode": "BLEND"}, {"normalTexture": {}}, {"pbrMetallicRoughness": {
-                "metallicRoughnessTexture": {}}}, {"emissiveFactor": [1, 0, 0]}]:
+                "metallicRoughnessTexture": {}}}, {"emissiveFactor": [2, 0, 0]}, {"emissiveFactor": [1, 0, 0],
+                "extensions": {"KHR_materials_emissive_strength": {"emissiveStrength": 99}}},
+                {"extensions": {"KHR_materials_unlit": {}}}]:
             source = triangle()
             source.add("materials", bad)
             source.doc["meshes"][0]["primitives"][0]["material"] = 0

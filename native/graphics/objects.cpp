@@ -15,6 +15,14 @@ unsigned char channel(float factor) {
     return static_cast<unsigned char>(std::lround(s * 255));
 }
 
+// The importer guarantees that an emissive texture is the base colour texture.
+Vector3 emitted(const cgltf_material& material) {
+    const float strength =
+        material.has_emissive_strength ? material.emissive_strength.emissive_strength : 1.0f;
+    const auto& factor = material.emissive_factor;
+    return {factor[0] * strength, factor[1] * strength, factor[2] * strength};
+}
+
 auto upload(const cgltf_primitive& part, bool textured, BoundingBox& box) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     const auto* index = part.indices;
@@ -131,6 +139,7 @@ const StaticModel::Level& StaticModel::level(int index) {
         Part part{};
         if (const auto* material = primitive.material) {
             part.doubleSided = material->double_sided;
+            part.glow = emitted(*material);
             const auto& pbr = material->pbr_metallic_roughness;
             const auto& tint = pbr.base_color_factor;
             part.tint = {channel(tint[0]), channel(tint[1]), channel(tint[2]), 255};

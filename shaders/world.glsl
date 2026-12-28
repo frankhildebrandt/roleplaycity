@@ -8,6 +8,7 @@ in vec2 secondary;
 #include "lamp_block.glsl"
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
+uniform vec3 glow;      // light that an object emits at dusk
 uniform int surface;
 out vec4 finalColor;
 vec3 position;
@@ -108,7 +109,8 @@ void main() {
     if (surface == 12 && !gl_FrontFacing) n = -n;
     bool bent = dot(fwidth(normal), vec3(1.0)) > 0.00002;
     float close = 1.0 - smoothstep(14.0, 48.0, dist);
-    vec3 base = surface == 12 ? texture(texture0, uv).rgb * colDiffuse.rgb : tint.rgb;
+    vec3 texel = surface == 12 ? texture(texture0, uv).rgb : vec3(0.0);
+    vec3 base = surface == 12 ? texel * colDiffuse.rgb : tint.rgb;
     float paving = 0.0;
     int layer = tag() - 0x20;
     bool leaf = layer == LEAVES || layer == NEEDLES;
@@ -157,6 +159,7 @@ void main() {
     if (tagged(0x18)) rgb = mix(rgb * vec3(0.36, 0.47, 0.72), linear(tint.rgb) * 5.0, skySun.w);
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
     if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
+    if (surface == 12) rgb += linear(texel) * glow * (emission * skySun.w);
     if (dist < 11.0 && n.y > 0.65) rgb *= contactShade(dist);
     finalColor = vec4(exposed(mix(rgb, airColor(-v), hazeAt(dist))), 1.0);
 }

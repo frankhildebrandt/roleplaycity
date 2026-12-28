@@ -6,11 +6,13 @@ from random import Random
 
 import numpy as np
 from PIL import Image, ImageDraw
+from examples.glow import lamp
 
 INK, DEEP, TEAL, TIDE, MINT = "#10272B", "#073D41", "#075956", "#1C7972", "#98C3AF"
 BRONZE, BRASS, GOLD = "#886036", "#C29B59", "#E6C57C"
 WALNUT, OAK = "#50312A", "#B87549"
-CREAM, LINEN, PEARL, OPAL = "#F2E2C2", "#FFF2D4", "#FAF8EF", "#FFEDBA"
+CREAM, LINEN, PEARL = "#F2E2C2", "#FFF2D4", "#FAF8EF"
+OPAL = lamp("#FFEDBA")
 STEEL, CHROME, GLASS = "#72878B", "#CBD8D5", "#9CBDC2"
 RUST, CORAL, ROSE = "#A3462D", "#DD7350", "#F2B592"
 BLACK, CHARCOAL, RED, BLUE = "#182123", "#354345", "#C82F38", "#224B82"

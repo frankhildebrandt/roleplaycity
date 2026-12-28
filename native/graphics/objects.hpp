@@ -47,6 +47,7 @@ class StaticModel {
         Color tint = WHITE;
         Texture2D texture{};
 #endif
+        Vector3 glow{}; // light that the surface emits at dusk, tinted by the texture
         bool doubleSided = false;
         const cgltf_image* image{};
     };

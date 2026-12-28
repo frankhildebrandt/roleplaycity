@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
+from examples.glow import screen
 from finishes import BRASS, GOLD, INK, IRON, IVORY, JADE, MIST, PAPER, RED, SLATE, STEEL, TIDE, WINE
 from signs import schedule, text
 
@@ -40,7 +41,7 @@ def cut():
 def monitor(m):
     m.box(IRON, (0, 0, .011), (.38, .223, .022), .006)
     m.box(STEEL, (0, .055, .185), (.079, .041, .335))
-    m.framed(INK, (0, 0, .329), (.748, .073, .446), cut, (.705, .397), .009)
+    m.framed(INK, (0, 0, .329), (.748, .073, .446), screen(cut), (.705, .397), .009)
     if m.near:
         m.box(JADE, (.305, -.038, .118), (.036, .004, .006))
         if m.fine:
@@ -64,7 +65,7 @@ def booking():
 
 def laptop(m):
     m.box(IRON, (0, 0, .012), (.435, .284, .024), .008)
-    m.framed(INK, (0, .132, .154), (.435, .019, .26), booking, (.402, .226), .005)
+    m.framed(INK, (0, .132, .154), (.435, .019, .26), screen(booking), (.402, .226), .005)
     if m.near:
         m.box(STEEL, (0, -.087, .025), (.147, .078, .002))
         m.box(JADE, (0, .144, .154), (.058, .005, .029))

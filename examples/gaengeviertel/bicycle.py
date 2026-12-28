@@ -4,7 +4,7 @@ from math import cos, pi, sin, tau
 
 import greenware as gw
 
-from surfaces import BRASS, CREAM, DECK, GLOW, HEMP, IRON, OAK, OXIDE, SEA, STEEL, TAR, ZINC
+from surfaces import BRASS, CREAM, DECK, HEMP, IRON, LENS, OAK, OXIDE, SEA, STEEL, TAR, ZINC
 
 
 def wheel(m, x):
@@ -51,7 +51,7 @@ def bicycle(m):
             m.rail(ZINC, [(-.115, sign*.057, .301), (-.115+sign*.123, sign*.113, .301-sign*.093)], .013)
             m.box(TAR, (-.115+sign*.123, sign*.138, .301-sign*.093), (.089, .097, .034))
         m.box(OXIDE, (-.851, 0, .756), (.029, .104, .04))
-        m.disc(GLOW, (.487, 0, .864), .056, .064, "+x", 12)
+        m.disc(LENS, (.487, 0, .864), .056, .064, "+x", 12)
         m.rail(IRON, [(-.325, 0, .365), (-.411, -.215, .015)], .011)
         m.oval(BRASS, (.338, -.172, 1.133), (.036, .036, .024))
         m.rail(TAR, [(.327, .221, 1.109), (.603, .132, .944), (.587, .085, .805), (.406, .04, .724)],

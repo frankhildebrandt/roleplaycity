@@ -7,6 +7,7 @@ import greenware as gw
 from PIL import Image, ImageDraw
 
 from examples.cladding import open_box
+from examples.glow import sign
 from material import BLUE, BRASS, BRONZE, DEEP, GOLD, OPAL, PEARL, RED, WALNUT
 from schrift import fascia, label, seal, services
 from wellen import panorama
@@ -27,7 +28,7 @@ def plate(m, image, w, h):
 
 
 def schriftzug(m):
-    plate(m, fascia, 8.11, 1.109)
+    plate(m, sign(fascia), 8.11, 1.109)
     if m.fine:
         for s in (-1, 1):
             m.box(GOLD, (4.063*s, -.042, .554), (.045, .081, 1.017))

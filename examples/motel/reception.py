@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 
 import art
 from examples.cladding import open_box
-from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, GOLD, HONEY, INK, NAVY, OAK, PETROL,
+from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, GOLD, HONEY, INK, LIT, NAVY, OAK, PETROL,
                      RUST, SHELL, WALNUT, WHITE)
 from signs import badge
 
@@ -100,7 +100,7 @@ def pendant(m):
     """Anchor on the ceiling, with the centre of the glowing globe 0.53 m below."""
     m.disk(BRONZE, (0, 0, -.023), .086, .046, sides=16, last=1)
     m.disk(INK, (0, 0, -.195), .013, .39, sides=8)
-    m.oval(BULB, (0, 0, -.53), (.198, .198, .196), sides=16)
+    m.oval(LIT, (0, 0, -.53), (.198, .198, .196), sides=16)
     m.lathe(PETROL, (0, 0, 0), [(.25, -.473), (.24, -.44), (.17, -.354),
                                 (.077, -.321), (.049, -.29)], 20)
     m.disk(GOLD, (0, 0, -.472), .251, .018, sides=20, last=1)

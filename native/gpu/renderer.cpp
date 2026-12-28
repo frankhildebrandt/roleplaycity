@@ -99,6 +99,7 @@ class Renderer {
         auto& frame = scene().frame;
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.haloFade = settings.bloom ? 0.45f : 0.0f;
         scene().post.configure(settings);
         scene().targets.collectLight(settings.hdr);
         scene().warmScene();
@@ -110,7 +111,7 @@ class Renderer {
     void endEffects() {
         scene().post.depth(scene().targets.depth());
         if (scene().post.target()) submitPasses();
-        scene().post.finish();
+        scene().post.finish(scene().frame);
     }
 
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,

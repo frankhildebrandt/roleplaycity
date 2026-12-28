@@ -1,5 +1,6 @@
 #include "postprocess.hpp"
 #include "display.hpp"
+#include "pipelines.hpp"
 
 #include <SDL3/SDL_log.h>
 
@@ -92,7 +93,7 @@ bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* depth) const {
 }
 
 // Keep the world and its signs visible if the post pass cannot run. The HUD follows on the canvas.
-void PostProcess::finish() {
+void PostProcess::finish(const Frame& frame) {
     if (!active) return;
     active = false;
     auto* depth = std::exchange(depthMap, nullptr);
@@ -102,7 +103,7 @@ void PostProcess::finish() {
         resetHistory();
         return;
     }
-    if (film.light()) film.develop(color.get());
+    if (film.light()) film.develop(color.get(), frame);
     if (hasCamera && depth && render(output, depth)) return;
     resetHistory();
     SDL_GPUBlitInfo copy{};

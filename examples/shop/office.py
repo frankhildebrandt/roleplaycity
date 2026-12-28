@@ -2,6 +2,7 @@
 
 from PIL import Image, ImageDraw
 
+from examples.glow import screen
 from lettering import gull, sailboat, text, waves
 from model import BEECH, BLUE, BRASS, CREAM, FOAM, GOLD, INK, NAVY, OAK, RED, SEA, WHITE, WOOD
 
@@ -22,7 +23,7 @@ def monitor(m):
         d.ellipse((35, y - 10, 55, y + 10), (RED, SEA, GOLD, BLUE)[i])
         for x, label, colour in ((141, product, NAVY), (324, source, BLUE), (522, quantity, SEA)):
             text(d, x, y, label, 25, colour)
-    m.paint("liste", image)
+    m.paint("liste", screen(image))
     m.box(NAVY, (0, 0, .318), (.619, .047, .372))
     m.box(BLUE, (0, .044, .314), (.406, .055, .241), "detail", edge=.013)
     m.box(INK, (0, .053, .13), (.064, .06, .251))

@@ -26,7 +26,7 @@ class Recorder {
 
   private:
     void bind(Program shader, bool twoSided = false, bool translucent = false);
-    void paint(Color tint, SDL_GPUTexture* map);
+    void paint(Color tint, Vector3 glow, SDL_GPUTexture* map);
 
     struct alignas(16) World {
         float16 model;

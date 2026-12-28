@@ -2,6 +2,7 @@
 
 from math import cos, sin, tau
 
+from examples.glow import screen
 import paper
 
 
@@ -58,7 +59,7 @@ def notebook(m):
     m.box("slate", (0, .165, .143), (.416, .024, .257), .009, (-14, 0, 0))
     if m.lod == 2:
         return
-    m.panel(paper.screen(), (0, .151, .146), .384, .225, turn=(-14, 0, 0))
+    m.panel(screen(paper.screen()), (0, .151, .146), .384, .225, turn=(-14, 0, 0))
     if not m.lod:
         m.panel(paper.keys(), (0, .034, .0265), .383, .133, (-90, 0, 0))
         m.box("steel", (0, -.082, .026), (.126, .07, .002))

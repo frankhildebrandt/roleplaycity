@@ -4,13 +4,15 @@ from functools import lru_cache
 
 import numpy as np
 from PIL import Image
+from examples.glow import lamp
 
 IRON, TAR, ZINC, STEEL = "#263739", "#202626", "#77928C", "#495F62"
 OAK, BEAM, DECK, HEMP = "#795038", "#49342B", "#AB7645", "#D5B175"
 CREAM, LIME, SAND, SOAP = "#EFE1BF", "#E1D2B9", "#C6B597", "#C3CEC2"
 OXIDE, WINE, COPPER, BRASS = "#A45235", "#733734", "#BC6537", "#E1A553"
 PETROL, MOSS, SEA, BLUE = "#194845", "#466355", "#347873", "#304F69"
-SMOKE, GLASS, GLOW = "#34454D", "#628087", "#FFE6A5"
+SMOKE, GLASS, LENS = "#34454D", "#628087", "#FFE6A5"
+GLOW = lamp(LENS)
 
 
 def tile(data):

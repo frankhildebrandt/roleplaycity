@@ -1,5 +1,6 @@
 """Enamel, painted pine, washed linen and metals across the Strandläufer range."""
 
+from examples.glow import lamp
 INK = "#14323B"
 NAVY = "#174756"
 PETROL = "#16646B"
@@ -22,6 +23,7 @@ RUST = "#A53F2D"
 CORAL = "#E8593E"
 PEACH = "#FF9775"
 BULB = "#FFF3B1"
+LIT = lamp(BULB)
 PINE = "#345D47"
 LEAF = "#76A551"
 LIME = "#AAC85F"

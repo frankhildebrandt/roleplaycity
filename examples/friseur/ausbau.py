@@ -4,6 +4,7 @@ from math import cos, sin, tau
 
 import greenware as gw
 
+from examples.glow import lamp
 from material import BRASS, BRONZE, CREAM, DEEP, GOLD, INK, LINEN, MINT, OPAL, TEAL, TIDE, WALNUT, walnut
 from schrift import seal
 
@@ -35,7 +36,7 @@ def leuchte(m):
     if not m.near:
         m.oval(OPAL, (0, 0, .215), (.343, .343, .215), sides=28)
         return
-    m.lathe(LINEN, (0, 0, 0), [(.07, 0), (.177, .027), (.24, .085), (.242, .132),
+    m.lathe(lamp(LINEN), (0, 0, 0), [(.07, 0), (.177, .027), (.24, .085), (.242, .132),
                                 (.309, .167), (.327, .221), (.321, .279),
                                 (.235, .317), (.181, .383), (.106, .407)], sides=20)
     m.disc(BRASS, (0, 0, .287), .331, .023, sides=20)

@@ -30,7 +30,7 @@ class Shops(unittest.TestCase):
                     self.assertEqual(len(asset.colliders), int(solid))
                 close, middle, far = [level["triangles"] for level in asset.levels]
                 self.assertTrue(8000 >= close > middle > far > 0)
-                self.assertTrue(all(level["batches"] <= 4 for level in asset.levels))
+                self.assertTrue(all(level["batches"] <= 5 for level in asset.levels))
 
     def test_meshes(self):
         for name in ASSETS:
