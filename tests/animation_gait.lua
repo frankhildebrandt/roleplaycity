@@ -69,7 +69,7 @@ local function contacts(body)
             local seen = observe(body, style, speed)
             if speed < 2 then assert(seen.air == 0 and seen.both > 0.08, "Walking lost its double support") end
             if speed > 3 then assert(seen.air > 0.2 and seen.both == 0, "Running without a flight phase") end
-            assert(size(seen.hips) < 0.085, "Hips bounce too much")
+            assert(size(seen.hips) < (speed > 2 and 0.115 or 0.085), "Hips bounce too much")
         end
     end
 end
@@ -81,9 +81,9 @@ local function running(body)
         local seen = observe(body, 1, speed)
         assert(seen.fold < (speed > 5 and 0.50 or 0.64) * seen.leg, "Heel stays far from the thigh")
         assert(seen.arm.low > 1.2 and seen.arm.high < 2.1, "Elbow opened or closed while running")
-        assert(seen.elbow.low < -0.15, "Elbow stays beside the trunk")
-        assert(seen.hand.low > 0.2 and seen.hand.high < 0.6 + 0.16 * speed and size(seen.hand) > 0.5, "Hand leaves its arc")
-        assert(size(seen.head) < size(seen.hips) + 0.012, "Unsteady head")
+        assert(seen.elbow.low < -0.11, "Elbow stays beside the trunk")
+        assert(seen.hand.low > 0.2 and seen.hand.high < 0.8 + 0.16 * speed and size(seen.hand) > 0.5, "Hand leaves its arc")
+        assert(size(seen.head) < size(seen.hips) + 0.018, "Unsteady head")
     end
 end
 

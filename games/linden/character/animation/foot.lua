@@ -152,11 +152,11 @@ function Foot:moment(stride)
     return now.lead * now.contact - (side * stride.x + back * stride.z) / stride.length
 end
 
--- Tell how far a planted foot has strayed from its resting place.
+-- Tell how far a planted foot has strayed from its resting place. Feet too close together count more than one ahead.
 function Foot:strayed(stride)
     local at, now = self.at, stride.now
     local x, z = at.x - self.sign * now.track * stride.scale, at.z - self.rest + self.sign * stride.stagger
-    return max(sqrt(x*x + z*z) / 0.07, abs(at.yaw + self.sign * now.splay) / 0.33)
+    return max(sqrt(3 * x*x + z*z) / 0.07, abs(at.yaw + self.sign * now.splay) / 0.33)
 end
 
 return Foot

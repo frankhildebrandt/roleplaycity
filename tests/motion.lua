@@ -154,4 +154,4 @@ player.z = 22
 actors:update({player}, 1/60)
 assert(actor.distance == traveled, "Teleport added a stride")
 
-for _, part in ipairs({"gait", "course", "acts", "layers"}) do require("tests.animation_" .. part) end
+for _, part in ipairs({"human", "gait", "course", "acts", "layers"}) do require("tests.animation_" .. part) end

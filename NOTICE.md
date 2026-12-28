@@ -9,6 +9,7 @@ Zum [Quellcode](https://github.com/frankhildebrandt/roleplaycity) gehören die B
 ## Übernommene Inhalte und Werkzeuge
 
 - Die [Figuren, Formdaten und Texturen von MakeHuman und MPFB](assets/characters/README.md) stehen unter CC0 1.0. Die Quellen, Urheber und Schritte zur Aufbereitung sind dort aufgeführt. Die Freigabe der Quelldaten bleibt bestehen.
+- Gehen und Laufen richten sich nach eigenen Auswertungen der CMU Graphics Lab Motion Capture Database und der Datensätze von Fukuchi, Fukuchi und Duarte (CC BY 4.0). Die [Übersicht](docs/gangreferenzen.md) nennt Quellen, Lizenzen und Danksagung. Aufnahmen werden nicht ausgeliefert.
 - Die Grundmuster der [erzeugten Materialien](shaders/patterns.glsl) sind aus [slop3.js](https://github.com/frankhildebrandt/slop3.js) von Frank Hildebrandt nach GLSL übertragen. slop3.js steht unter der MIT-Lizenz.
 - Die Objektbibliothek entsteht aus eigenen Modellen und Rezepten. Blender, Greenware, Marmor, NumPy und Pillow dienen zur Bearbeitung. Für Systemschriften verwendet das Spiel lokal installierte Dateien.
 - Das neue Leuchtturm-Motiv wurde für RoleplayCity mit OpenAI Image Generation erzeugt. Die Inselansichten sind Aufnahmen aus dem Spiel.

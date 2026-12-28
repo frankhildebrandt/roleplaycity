@@ -15,7 +15,7 @@ function Gait.new(pose)
     local left, right = Leg.new(pose, "l", -1), Leg.new(pose, "r", 1)
     return setmetatable({
         pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1), Foot.new(pose, "r", 1)},
-        phase = 0, move = 0, run = 0, sag = 0, offset = 0, scale = (left.upper + left.lower) / 0.88,
+        phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
         x = 0, z = -1, grade = 0, pace = 0, length = 1, stagger = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
 end
@@ -161,9 +161,17 @@ function Gait:walk(now, speed, root, terrain, seated, dt)
     end
 end
 
--- Pose the legs below the turned pelvis and return the height of the hips against standing.
+-- Carry the hips over the standing foot, which stays where it is.
+local function shift(self, now, air)
+    self.side = self.scale * now.side * cos(2 * pi * (self.phase - 0.73)) * (1 - air)
+    for _, foot in ipairs(self.feet) do foot.ankle.x = foot.ankle.x - self.side end
+end
+
+-- Pose the legs below the turned pelvis and return the height of the hips against standing. Their way to the side is
+-- kept for the caller, who moves the root along.
 function Gait:stand(now, leap, seated, seatHeight, dt)
     for _, foot in ipairs(self.feet) do foot:roll(now, self.scale) end
+    shift(self, now, leap.air)
     self.offset = self.scale * (now.bounce * cos(4 * pi * (self.phase - now.apex)) * (1 - leap.air) - now.sink - leap.sink)
     yield(self, dt)
     self.offset = self.offset * (1 - seated) - seatHeight * seated

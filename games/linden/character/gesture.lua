@@ -68,14 +68,14 @@ local turn, blend = Rotation.new(), Rotation.new()
 local function swing(self, arm, now, frame)
     local phase, body, seated, breath = frame.phase, frame.body, frame.seated, frame.breath
     local first, second = rest[self.body], lap[self.body]
-    local wave = arm.sign * cos(phase - now.lag) * body
-    local follow = 0.5 + 0.5 * arm.sign * cos(phase - now.lag - 0.40)
+    local wave = -arm.sign * cos(phase - 2 * pi * now.swung) * body
+    local follow = 0.5 - 0.5 * arm.sign * cos(phase - 2 * pi * now.pumped)
     local function base(i, k) return first[i][k] + (second[i][k] - first[i][k]) * seated end
     local shown, h, air = arm.shown, self.keys.arm.hinge, frame.air * body
     Rotation.euler(shown[1], base(1, 1) + now.back * body + now.swing * wave + 0.014 * breath + 0.12 * air,
-                   -base(1, 2) + now.cross * follow * body, -base(1, 3) + now.flare * body + 0.42 * air)
+                   -base(1, 2) + now.cross * follow * body, -base(1, 3) + now.flare * body + 0.58 * air)
     Rotation.euler(shown[2], base(2, 1), -base(2, 2), -base(2, 3))
-    local flexion = (now.elbow + now.pump * follow) * body + 0.55 * air * (1 - 0.6 * min(1, now.elbow))
+    local flexion = (now.elbow + now.pump * follow) * body + air * (0.55 - 0.90 * max(0, min(1, now.elbow)))
     if flexion ~= 0 then Rotation.multiply(shown[2], Rotation.around(turn, h[1], h[2], h[3], flexion), shown[2]) end
     Rotation.euler(shown[3], base(3, 1) + 0.06 * wave, -base(3, 2) + 0.10 * now.fist * body, -base(3, 3))
     shown.forward, shown.raise = 0.055 * wave, 0.009 * breath

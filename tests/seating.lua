@@ -37,8 +37,11 @@ assert(sim:action(b, "use") and not world:blocked(b.x, b.z, Game.radius))
 
 -- A remote character must sit on the seat in the same frame the seated pose starts.
 local actors = require("engine.client.actors").new(require("games.linden.client").snap)
+local sent = 0
 local function renderState(x, sitting)
-    actors:update({{id = 1, name = "Anna", x = x, z = 2, yaw = x, speed = 0, state = {sitting = sitting}}}, 1/60)
+    local states = {{id = 1, name = "Anna", x = x, z = 2, yaw = x, speed = 0, state = {sitting = sitting}}}
+    sent = sent + 3
+    for _ = 1, sitting and 1 or 3 do actors:update(states, 1/60, sent) end
     return actors.visible[1]
 end
 renderState(0, false)

@@ -1,7 +1,7 @@
 local Torso = {}
 Torso.__index = Torso
 local sin, cos, pi, exp = math.sin, math.cos, math.pi, math.exp
-local min, max = math.min, math.max
+local min, max, tau = math.min, math.max, 2 * math.pi
 
 function Torso.new(pose)
     return setmetatable({pose = pose, speed = 0, surge = 0, bank = 0}, Torso)
@@ -25,26 +25,29 @@ function Torso:hips(now, frame, gait, bow)
     local phase, body = frame.phase, frame.body
     local shift = math.tanh(2.6 * sin(0.43 * frame.beat)) * (1 - gait.move) * body
     self.shift, self.pitch = shift, 0.18 * now.lean * body - 0.5 * bow
-    self.yaw = -now.turn * cos(phase - 0.54) * body + 0.030 * shift
-    self.roll = -now.list * cos(phase - 0.85) * body - 0.026 * shift + 0.35 * self.bank * body
+    self.yaw = now.turn * cos(phase - tau * now.turned) * body + 0.030 * shift
+    self.roll = now.list * cos(phase - tau * now.listed) * body - 0.026 * shift + 0.35 * self.bank * body
     gait:turn(self.pitch, self.yaw, self.roll)
 end
 
--- Counter the hips with the shoulders, stack the chest above them and keep the head level. A load steadies the
--- shoulders. "ease" releases the head from the chest, except while a hand stays at the face.
+-- Counter the hips with the shoulders, bend the waist over the standing leg and keep the head level. A load steadies
+-- the shoulders. "ease" releases the head from the chest, except while a hand stays at the face.
 function Torso:apply(now, frame, face, act, ease)
     local pose, phase, body, seated, breath = self.pose, frame.phase, frame.body, frame.seated, frame.breath
-    local lean = (now.lean - self.surge + 0.055 * act.load - 0.06 * frame.air - 1.6 * frame.sink) * body - 0.041 * seated
+    local pulse = now.pulse * cos(2 * phase - 2 * tau * now.pulsed)
+    local lean = (now.lean - pulse - self.surge + 0.055 * act.load - 0.06 * frame.air - 1.6 * frame.sink) * body - 0.041 * seated
                  - 0.19 * sin(pi * seated)
     local rest = lean - 0.18 * now.lean * body - 0.5 * act.bow
     local slouch = now.slouch * (body + 0.4 * seated) * ease
     local loose = body * (1 - 0.75 * act.load)
-    local yaw = now.twist * cos(phase - 0.20) * loose - 0.018 * self.shift + act.chest
-    local roll = now.sway * cos(phase - 1.0) * loose + 0.012 * self.shift + 0.8 * self.bank * body
-    local turn, tilt = yaw - self.yaw, roll - self.roll
-    pose:rotate("spine_01", 0.52 * rest - 0.22 * slouch, 0.36 * turn, 0.50 * tilt)
-    pose:rotate("spine_02", 0.10 * rest - 0.22 * slouch, 0.26 * turn, 0.24 * tilt)
-    pose:rotate("spine_03", 0.38 * rest - 0.40 * slouch + 0.014 * breath, 0.38 * turn + 0.16 * frame.gaze, 0.26 * tilt)
+    local yaw = now.twist * cos(phase - tau * now.twisted) * loose - 0.018 * self.shift + act.chest
+    local lie = 0.012 * self.shift + 0.8 * self.bank * body
+    local roll = now.sway * cos(phase - tau * now.swayed) * loose + lie
+    local waist = lie - now.waist * cos(phase - tau * now.bent) * loose
+    local turn = yaw - self.yaw
+    pose:rotate("spine_01", 0.52 * rest - 0.22 * slouch, 0.36 * turn, 0.7 * (waist - self.roll))
+    pose:rotate("spine_02", 0.10 * rest - 0.22 * slouch, 0.26 * turn, 0.3 * (waist - self.roll))
+    pose:rotate("spine_03", 0.38 * rest - 0.40 * slouch + 0.014 * breath, 0.38 * turn + 0.16 * frame.gaze, roll - waist)
     local level = (0.1 * act.bow - lean) * ease
     local speech = face.speech * (0.048 * sin(6.4 * frame.beat) - 0.025)
     pose:rotate("neck_01", 0.30 * level - 0.10 * slouch + 0.37 * speech + 0.35 * act.pitch,

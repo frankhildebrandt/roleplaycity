@@ -98,7 +98,7 @@ function Client:poll(dt)
     self.world.open = session.open
     self.world.environment = session.environment and session.environment:at(clock.now())
     if session.replication then session.replication:update(dt) end
-    self.actors:update(session.players, dt)
+    self.actors:update(session.players, dt, session.tick)
     if session.inbox and session.inbox.ink then
         for id, actor in pairs(self.actors.visible) do actor.ink = session.inbox.ink[id] end
     end

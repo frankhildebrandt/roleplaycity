@@ -103,7 +103,8 @@ local function sprint(rig, body)
             end
         end
     end
-    assert(motion.lying == 0 and motion.gait.run == 1 and motion.x == player.x and motion.z == player.z)
+    assert(motion.lying == 0 and motion.gait.run == 1)
+    assert((motion.x - player.x)^2 + (motion.z - player.z)^2 < 0.002^2, "The run left its place")
 end
 
 for body, name in ipairs({"male", "female"}) do

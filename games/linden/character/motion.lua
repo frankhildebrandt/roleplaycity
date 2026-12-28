@@ -84,7 +84,7 @@ function Motion:apply(player, time, actors, world)
     self.time, self.distance = time, distance
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
     local busy = state.carry or (state.remaining or 0) > 0
-    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and 1 or state.walk, dt)
+    Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
     self.hold:update(state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
@@ -93,6 +93,7 @@ function Motion:apply(player, time, actors, world)
     local frame, ease = describe(self, time, player, seated)
     torso:hips(now, frame, gait, act.bow)
     self.offset = gait:stand(now, self.leap, seated, self.drop, dt) * scale
+    self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
     self:hair(self.yaw + face.yaw, dt, frame.phase)
