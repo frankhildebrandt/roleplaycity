@@ -1,9 +1,9 @@
 # Hosen
 
-Beide Grundkörper haben dieselben Schnitte und die Wahl zwischen 16 Farben und 64 Mustern
-im [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
+Beide Grundkörper haben dieselben Schnitte und nutzen die Farben und Muster aus dem
+[Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
 Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
-Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 50 sind
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 60 sind
 einzeln tragbare Hosen. Alle bisherigen Nummern behalten ihre Bedeutung.
 
 | Nr. | Schnitt | Erkennbares Detail |
@@ -57,6 +57,16 @@ einzeln tragbare Hosen. Alle bisherigen Nummern behalten ihre Bedeutung.
 | 48 | Patchwork-Jeans | Schräg angesetzte, versetzte Stofffelder auf Vorder- und Rückseite |
 | 49 | Schnürhose | Gürtelschnalle und gekreuzte Schnürung über zwei Nietenleisten je Bein |
 | 50 | Puddle-Jeans | Sehr weite Baggy-Jeans mit tiefem Schritt und Staufalten über den Schuhen |
+| 51 | Fransen-Hotpants | Kurzer, körpernaher Jeansschnitt mit unterlegten Rissen und ausgefransten Säumen |
+| 52 | Korsettshorts | Hoher Bund in Kunstlederoptik, geschwungene Stäbe, Doppelschnalle und seitliche Reißverschlüsse |
+| 53 | Rocker-Schnürhose | Gekreuzte Schnürung von der Hüfte bis zum Knie, schräge Zippertaschen und ausgestellter Saum |
+| 54 | Cutout-Hüfthose | Tiefer Bund mit Ring, enges Bein und drei genietete Stege über jedem blickdichten Einsatz |
+| 55 | Rave-Baggy | Tiefer Schritt, je zwei abfallende Gurtschlaufen, schräge Kniebänder und aufgesetzte Gesäßtasche |
+| 56 | Fächer-Palazzo | Breite Seitenfächer vom Hüftknopf bis zum Knöchel und zwei Stoffbögen an einer Ringschließe |
+| 57 | Bikerhose | Gerippte Knie- und Rückenpartie, schräge Belüftungsschlitze und doppelte Knöchelschnallen |
+| 58 | Smokinghose | Hoher Kummerbund mit drei Falten, schmale Bügelfalte und seitlicher Galon |
+| 59 | Ketten-Shorts | Locker ausgestelltes Bein, schräger Wickelverschluss und zwei unterschiedlich tief hängende Gliederketten |
+| 60 | Volant-Schlaghose | Körpernahes Knie, V-förmiger Gürtel mit Ring und je drei gewellte, überlappende Volants |
 
 ## Einbindung
 
@@ -72,8 +82,8 @@ Eine offene Jacke ändert diese Wahl nicht. `Bottoms.fit` setzt `backEase` und `
 vorübergehend für die Hose und stellt beide Werte danach wieder her. Überziehshorts
 bringen ein eigenes Beinsegment mit. Unter längeren Leggings bleibt es ausgeblendet.
 
-Die Schnitte 2, 3, 4, 6, 7, 8, 13, 16, 19, 24, 36, 38, 39, 40, 41 und 47 geben das angefügte Beinsegment
-`bottomLegsN` zurück. Es nutzt die Hautfarbe der Figur und die Karte von `lowerSkin()` samt
+Die Schnitte 2, 3, 4, 6, 7, 8, 13, 16, 19, 24, 36, 38, 39, 40, 41, 47, 51, 52 und 59 geben das
+angefügte Beinsegment `bottomLegsN` zurück. Es nutzt die Hautfarbe der Figur und die Karte von `lowerSkin()` samt
 Tätowierungen. Die Garderobe reicht es an `Stockings.fit` weiter. Bei langen Hosen
 bleibt der Rückgabewert `nil` und die Füße werden mit `covered = true` angepasst.
 
@@ -106,7 +116,7 @@ sich alle vier Dateien getrennt erzeugen und mit den mitgelieferten GLBs bytewei
 Der Geometrietest prüft 63 Körperformen pro Grundkörper, die UV-Masken, die Dreiecksrichtung,
 die Anschlüsse am Fuß und den Bund mit neun Standardoberteilen, allen Tops und der BH-Taille.
 Für die Sitzprobe beugt er beide Oberschenkel um 82 Grad und prüft das Sakko und die BH-Taille.
-Querschnitte an Oberschenkel, Knie und Knöchel prüfen die Silhouetten. Bei den sechs neuen kurzen
+Querschnitte an Oberschenkel, Knie und Knöchel prüfen die Silhouetten. Bei den sechs kurzen
 Schnitten misst der Test die Saumstärke und prüft, ob das Futter im Hosenbein bleibt.
 Der Saum der Puddle-Jeans fällt bei allen geprüften Körperformen mindestens drei Zentimeter
 tiefer als bei der Baggy-Jeans.
@@ -117,3 +127,34 @@ Der [versteckte Grafiktest](../tests/bottoms_graphics.lua) schreibt 26 Tafeln na
 Erweiterung zeigen die bisherigen Schnitte 12 und 22 zum Vergleich. Die Nahansichten zeigen
 Verschlüsse, Taschen, Werkzeuge, Falten und Säume. `build/bottoms-puddle.png` vergleicht 12 und 50
 am selben Schuh und zeigt die Puddle-Jeans zusätzlich von der Seite und beim Gehen.
+
+## Abendhosen ab Platz 51
+
+Der [Abendhosen-Generator](../scripts/characters/bottoms/night.py) erzeugt ausschließlich
+`bottoms-night-male.glb` und `bottoms-night-female.glb`. Die beiden Dateien dürfen zusammen
+höchstens 14 MiB belegen. Mit `--output build/hosen` lassen sie sich separat nachbauen.
+
+Die Hose bleibt unter den Rissen, Stegen und Volants geschlossen. Die Fransen folgen der
+gebogenen Saumkante. Die Schlaufen der Rave-Baggy halten ihre Breite auch an den Hüften.
+Die Kettenglieder übernehmen die Bewegung der gemeinsamen Kette, damit beim Sitzen
+keine Lücken zwischen den Gliedern entstehen.
+
+```sh
+build/characters/venv/bin/python -B scripts/characters/bottoms/night.py
+luajit tests/bottoms_night.lua
+build/characters/venv/bin/python -B tests/bottoms_night_fit.py
+./build-public/roleplaycity check3d bottoms_night
+```
+
+Der [Geometrietest](../tests/bottoms_night_fit.py) vergleicht Bundhöhen, Beinweiten und
+Volantstufen. Er prüft für jede Körperform fünf geschlossene Querschnitte unterhalb des
+Bundes sowie die Übergänge zu Oberteilen, Beinen und Füßen. Am Übergang zum Matrosen-Crop
+misst er zusätzlich mindestens vier Millimeter Spiel für die Hüftdrehung. Die Fransen-Hotpants enden
+bei beiden Figuren mindestens vier Zentimeter oberhalb der Jeansshorts auf Platz 39.
+
+Der [Grafiktest](../tests/bottoms_night_graphics.lua) kombiniert jede Hose mit allen Tops
+und wechselt Farbe und Muster. Die 18 Tafeln unter `build/bottoms-night-*.png` zeigen je
+Figur die Plätze 51 bis 60 von vorn und hinten, gemustert, beim Gehen, Laufen, Heben
+der Arme und Sitzen. Die Tafeln `stride` zeigen den Bund beim Sprint aus der Nähe.
+Die Nahaufnahmen `waist` und `stage` zeigen dieselben Details
+an beiden Figuren übereinander.

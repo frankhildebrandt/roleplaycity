@@ -20,17 +20,22 @@ Bottoms.names = {
     "Cargo-Jogger", "Cargo-Bermudas", "Zip-off-Cargohose", "Leinen-Culotte", "Jeansshorts",
     "Bundfaltenshorts", "Leinenbermudas", "Carpenter-Jeans", "Warnschutzhose", "Matrosenhose",
     "Reithose", "Barrel-Jeans", "Caprihose", "Patchwork-Jeans", "Schnürhose", "Puddle-Jeans",
+    "Fransen-Hotpants", "Korsettshorts", "Rocker-Schnürhose", "Cutout-Hüfthose", "Rave-Baggy",
+    "Fächer-Palazzo", "Bikerhose", "Smokinghose", "Ketten-Shorts", "Volant-Schlaghose",
 }
 
 local cropped = {
     [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true,
     [13] = true, [16] = true, [19] = true, [24] = true,
     [36] = true, [38] = true, [39] = true, [40] = true, [41] = true, [47] = true,
+    [51] = true, [52] = true, [59] = true,
 }
 
 -- A saved outfit only loads the library containing the selected cut.
 local function trousers(body, cut)
-    local name = cut < 25 and body or "extra-" .. body
+    local name = body
+    if cut >= 51 then name = "night-" .. body
+    elseif cut >= 25 then name = "extra-" .. body end
     if not rigs[name] then rigs[name] = Rig.new("assets/characters/bottoms-" .. name .. ".glb") end
     return rigs[name]
 end
