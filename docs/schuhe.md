@@ -113,8 +113,8 @@ Der [Geometrietest](../tests/footwear_fit.py) prüft pro Grundkörper 63 Körper
 Knöchel und Ballen. [Querschnitte](../tests/footwear_clearance.py) prüfen bei allen
 63 Körperformen, ob der Sockenbund im Stiefel und der eingezogene Schaft unter der
 Laufleggings bleiben. Die beiden zusätzlichen Bibliotheken dürfen zusammen höchstens
-16 MiB belegen. Der [Lua-Test](../tests/footwear.lua) prüft 23.552 Kombinationen aus
-Grundkörper, Modell und Farben sowie Inventar, Dienstkleidung und alte Profile.
+16 MiB belegen. Der [Lua-Test](../tests/footwear.lua) prüft 1.507.328 Kombinationen aus
+zwei Grundkörpern, 46 Modellen und je 128 Haupt- und Akzentfarben sowie Inventar, Dienstkleidung und alte Profile.
 
 Der [Grafiktest](../tests/footwear_graphics.lua) schreibt pro Grundkörper drei
 beschriftete Übersichten nach `build/schuhregal-<Körper>-<Startnummer>.png`.

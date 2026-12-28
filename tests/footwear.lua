@@ -109,4 +109,5 @@ for body = 1, 2 do
     palette(body)
     closet(body)
 end
-print("PASS footwear | 23552 model and colour combinations, inventory, duty and old profiles")
+local combinations = 2 * (#Footwear.names-1) * Look.limits.shoeColor * Look.limits.shoeAccent
+print("PASS footwear | " .. combinations .. " model and colour combinations, inventory, duty and old profiles")
