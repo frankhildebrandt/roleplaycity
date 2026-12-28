@@ -3,17 +3,18 @@
 import numpy as np
 
 from tattoo_layers import Part, at_origin, joined
+from tops_mode_fit import fashion
 from underwear_assets import SHAPES, WAISTS, border
 from underwear_waist import closed, overlap
-from wardrobe_assets import Library, morph
+from wardrobe_assets import ASSETS, Library, morph
 from dresses.shell import loops
 
 
-CUTS = range(2, 26)
-CROPS = (*range(2, 10), 11, 14, 16)
+LIBRARIES = {"tops": range(2, 26), "tops-mode": range(27, 43)}
+CROPS = {*range(2, 10), 11, 14, 16, 30, 37, 42}
 TROUSERS = {WAISTS[i - 1]: f"trousers{i}" for i in (1, 2, 3, 7)}
 TROUSERS[WAISTS[7]] = "shorts"
-LACE = {2, 4, 8, 14, 16, 22}
+LACE = {2, 4, 8, 14, 16, 22, 30, 32, 38, 41}
 
 
 def material(lib, name, part, cut):
@@ -52,17 +53,18 @@ def neckline(trim, shoulder):
     return depth, width
 
 
-def openings(cloth):
-    """A sleeved shirt has exactly one neck, two cuffs and one hem, even with raised appliqués."""
+def openings(cloth, cut):
+    """The halters share an open back. Only the crop adds a fourth loop for the keyhole."""
     _, welded = np.unique(cloth.keys, axis=0, return_inverse=True)
-    assert len(list(loops(welded[cloth.faces]))) == 4
+    expected = 3 if cut in (27, 28, 29, 34) else 4
+    assert len(list(loops(welded[cloth.faces]))) == expected, cut
 
 
 def coverage(cloth, trim, shoulder, hip, cut):
     """Sample the opaque chest panel alone and the full waist across both sides of the tuck."""
     origin = np.array([0, shoulder, -0.036])
     chest = (-0.14, -0.16, -0.18)
-    if cut >= 20:
+    if cut >= 20 and cut not in CROPS:
         chest += (-0.30, -0.39)
     waist = hip - shoulder + np.array([0.002, 0.043, 0.051, 0.125])
     for build, fitness in SHAPES:
@@ -111,18 +113,19 @@ def waistband(body, trousers, lib, hip, cut, waist):
         overlap(bridge, band(trousers), (body, name, build, fitness))
 
 
-def check(body):
-    base, lib, layers = Library(body), Library("tops-" + body), Library("layers-" + body)
+def check(body, library, cuts):
+    base, lib, layers = Library(body), Library(f"{library}-{body}"), Library("layers-" + body)
     trousers = {waist: (layers if name == "shorts" else base).garment(name) for waist, name in TROUSERS.items()}
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
-    standard = {prefix + str(i) for prefix in ("top", "topTrim") for i in CUTS}
-    assert set(lib.meshes) == standard | {f"topTrim{i}_{waist}" for i in CROPS for waist in TROUSERS}
+    standard = {prefix + str(i) for prefix in ("top", "topTrim") for i in cuts}
+    variants = {f"topTrim{i}_{waist}" for i in CROPS.intersection(cuts) for waist in TROUSERS}
+    assert set(lib.meshes) == standard | variants
     pelvis = -lib.bind[lib.joints.index("pelvis"), 12:15].astype(float)
     hip, shoulder = pelvis[1], -lib.bind[lib.joints.index("upperarm_r"), 13]
     head = Part(base, "skin")
     skin = set(map(tuple, head.keys))
     profiles, necks = set(), {}
-    for cut in CUTS:
+    for cut in cuts:
         cloth = Part(lib, f"top{cut}")
         assert cloth.texture == "fabrics.png"
         material(lib, f"top{cut}", cloth, cut)
@@ -135,23 +138,30 @@ def check(body):
             material(lib, name, trim, cut)
             trim.check_shapes()
             ends = {a for a, _ in border(cloth, trim)}
-            assert joined(head, trim) == 85 and len(ends & skin) == 82
-            assert len(ends - skin) >= 30 and all(abs(a[1] - hip + 0.008) < 1e-6 for a in ends - skin)
+            assert joined(head, trim) == 85 and len(ends & skin) == 82, name
+            assert len(ends - skin) >= 30 and all(abs(a[1] - hip + 0.008) < 1e-6 for a in ends - skin), name
             if waist:
                 waistband(body, trousers[waist], lib, pelvis, cut, waist)
             else:
                 coverage(cloth, trim, shoulder, hip, cut)
         if cut >= 20:
-            openings(cloth)
+            openings(cloth, cut)
+        if 20 <= cut <= 25:
             necks[cut] = neckline(trim, shoulder)
         profiles.add(tuple(np.round(np.percentile(cloth.points[:, 1], [1, 25, 50, 75, 99]), 3)))
-    assert len(profiles) == len(CUTS)
-    assert 0.035 < necks[20][0] < 0.055 < necks[23][0] < necks[21][0] < necks[24][0] < 0.130
-    assert necks[24][1] < necks[25][1] < necks[21][1] < necks[22][1]
-    pockets(base, lib, hip)
-    print(f"PASS {body} | 24 cuts, 63 shapes, 55 waist fits, skinning, closed chest and waist, opaque trim and lace")
+    assert len(profiles) == len(cuts)
+    if library == "tops":
+        assert 0.035 < necks[20][0] < 0.055 < necks[23][0] < necks[21][0] < necks[24][0] < 0.130
+        assert necks[24][1] < necks[25][1] < necks[21][1] < necks[22][1]
+        pockets(base, lib, hip)
+    else:
+        fashion(lib, body, shoulder, cuts)
+    print(f"PASS {library}-{body} | {len(cuts)} cuts, 63 shapes, {len(variants)} waist fits, closed seams and skinning")
 
 
 if __name__ == "__main__":
-    for rig in ("male", "female"):
-        check(rig)
+    rigs = ("male", "female")
+    assert sum((ASSETS / f"tops-mode-{rig}.glb").stat().st_size for rig in rigs) <= 24 * 2**20
+    for rig in rigs:
+        for name, numbers in LIBRARIES.items():
+            check(rig, name, numbers)

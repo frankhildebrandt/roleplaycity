@@ -34,9 +34,11 @@ def drape(shell, tip, z):
         tip[1:-1] = (tip[:-2] + 2 * tip[1:-1] + tip[2:]) / 4
 
 
-def collar(shell, y, lapel):
+def collar(shell, y, style):
     """Shape the turned-down ends into pointed leaves or the upper half of a notch."""
-    edge = stand(shell, y - (0.037 if lapel else 0.051))
+    lapel = style == "lapel"
+    stop = {"shirt": 0.051, "lapel": 0.037, "polo": 0.031}[style]
+    edge = stand(shell, y - stop)
     x, h, z = edge[:, :3].T
     front = fade(-0.043, -0.127, z)
     shoulder = fade(0.010, 0.085, h - y)

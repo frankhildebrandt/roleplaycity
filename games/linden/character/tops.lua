@@ -8,7 +8,7 @@ local bodies = {"male", "female"}
 local rigs = {}
 local meshes = setmetatable({}, {__mode = "v"})
 
--- Saved cut numbers match the two adult libraries. Slot one keeps the original outfit.
+-- Both adult rigs use the same saved numbers. Slot one keeps the original outfit.
 Tops.names = {
     "Ohne Top", "Schnürkorsage", "Miederkorsage", "Goth-Korsage",
     "Matrosen-Crop", "Wickel-Crop", "One-Shoulder-Crop", "Bandeau",
@@ -17,14 +17,27 @@ Tops.names = {
     "Trikot", "Laufshirt", "Trainingsjacke",
     "V-Ausschnitt-Shirt", "U-Ausschnitt-Shirt", "Herzausschnitt-Top",
     "Wickelbluse", "Offenes Hemd", "Reversbluse",
-    "Arbeitsshirt",
+    "Arbeitsshirt", "Hoher Neckholder", "V-Neckholder", "Wickel-Neckholder", "Neckholder-Crop",
+    "Schluppenbluse", "Carmenbluse", "Stehkragenbluse", "Diagonaltop", "Ringershirt",
+    "Baseballshirt", "Fransen-Crop", "Spitzenbluse", "Poloshirt", "Henley",
+    "Häkel-Top", "Bonbon-Kurzshirt",
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
 Tops.openings = {
     [2] = 0.081, [3] = 0.061, [6] = 0.072, [8] = 0.078, [10] = 0.078,
     [21] = 0.106, [22] = 0.112, [23] = 0.090, [24] = 0.122, [25] = 0.110,
+    [28] = 0.124, [29] = 0.073, [34] = 0.0604, [37] = 0.069,
+    [38] = 0.082, [39] = 0.078, [41] = 0.074,
 }
+
+-- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
+local function library(body, cut)
+    if cut == 26 then return Tailoring.rig(body) end
+    local name = (cut >= 27 and "tops-mode-" or "tops-") .. bodies[body]
+    rigs[name] = rigs[name] or Rig.new("assets/characters/" .. name .. ".glb")
+    return rigs[name]
+end
 
 -- Only cuts with exposed midriffs need the matching waistband of the original trousers.
 local function trimName(look)
@@ -41,13 +54,7 @@ end
 function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.top
     if cut == 1 or not Tops.names[cut] then return end
-    local rig = rigs[body]
-    if cut >= 26 then
-        rig = Tailoring.rig(look.body)
-    elseif not rig then
-        rig = Rig.new("assets/characters/tops-" .. body .. ".glb")
-        rigs[body] = rig
-    end
+    local rig = library(look.body, cut)
     local shape = look.build .. look.fitness
     targets.opening = Tops.openings[cut]
     local cloth = add("top" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)

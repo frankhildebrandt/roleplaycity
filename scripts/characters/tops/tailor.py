@@ -38,9 +38,16 @@ def shape(piece, block, cut):
         ease += 51 * fade(174, 0, v["arm"])
     if cut.style == "heart":
         ease += 29 * fade(82, 0, v["arm"]) * fade(160, 222, abs(v["x"]))
-    if cut.style == "surplice":
+    if cut.style in ("surplice", "tie"):
         ease += 24 * np.exp(-((v["arm"] - 88) / 57)**2) * fade(222, 277, abs(v["x"]))
-    if cut.style in ("fisher", "sailor", "hood", "muscle", "jersey", "track", "shirt"):
+    if cut.style == "carmen":
+        ease += 16 * np.exp(-((v["neck"] - 47) / 33)**2) * fade(0.048, 0.098, armhole)
+        ease += 13 * np.exp(-((v["arm"] - 62) / 45)**2) * fade(188, 240, abs(v["x"]))
+    if cut.style in ("candy", "lace"):
+        flare = 14 if cut.style == "candy" else 28
+        ease += flare * fade(91, 0, v["arm"]) * fade(161, 234, abs(v["x"]))
+    if cut.style in ("fisher", "sailor", "hood", "muscle", "jersey", "track", "shirt",
+                     "baseball", "polo", "tie", "crochet"):
         smooth = fade(-145, -270, v["y"]) * fade(200, 145, abs(v["x"]))
         ease += smooth * (10 + 3 * np.cos(10 * np.arctan2(x, -z - 0.035)))
     outward = relax(v["normal"], piece.faces, 5)
@@ -48,11 +55,27 @@ def shape(piece, block, cut):
     v["outer"] = points + 0.001 * ease[:, None] * outward
 
 
-def waist(piece, hip):
-    """Keep the front clear of trouser pockets and turn the abdomen under the belt."""
+def drape(piece, cut):
+    """Bridge the bralette clasp and let looser fabrics fall clear of the waist."""
+    v = piece.values
+    x, _, z = piece.points.T
+    bridge = fade(0.079, 0.032, abs(x)) * fade(-0.070, -0.115, z)
+    bridge *= fade(-34, -95, v["y"]) * fade(-245, -181, v["y"])
+    v["outer"][:, 2] -= np.maximum(0, 0.017 - (z - v["outer"][:, 2])) * bridge
+    if cut.style in ("baseball", "tie", "crochet"):
+        angle = np.arctan2(x, -z - 0.035)
+        flare = fade(-145, -321, v["y"]) * fade(216, 152, abs(v["x"]))
+        fall = (0.011 + 0.005 * np.cos(9 * angle)) * flare
+        v["outer"][:, 0] += fall * np.sin(angle)
+        v["outer"][:, 1] += 0.005 * flare * np.cos(6 * angle)
+        v["outer"][:, 2] -= fall * np.cos(angle)
+
+
+def waist(piece, hip, material=CLOTH):
+    """Turn exposed skin under the belt without extending the waist cuts across a finished shirt."""
     for level in (49, 44, -8):
-        piece.material.fill(CLOTH)
-        piece.cut(1000 * (piece.points[:, 1] - hip) - level, LEGS)
+        piece.material[piece.material == LEGS] = material
+        piece.cut(1000 * (piece.points[:, 1] - hip) - level, LEGS, material)
     piece.values["untucked"] = piece.points.copy()
     x, y, z = piece.points.T
     back = back_ease(y, z, hip)
@@ -72,17 +95,20 @@ def waist(piece, hip):
 def bands(piece, cut):
     """Cut the neckline, cuff and hem bindings directly into the outer surface."""
     v, style = piece.values, cut.style
-    neck = LACE if style in ("laceup", "blouse", "heart") else BAND
-    hem = LACE if style in ("gothic", "bandeau") else BAND
+    neck = LACE if style in ("laceup", "blouse", "heart", "carmen", "lace") else BAND
+    hem = LACE if style in ("gothic", "bandeau", "halter_crop", "crochet") else BAND
     piece.binding(v["neck"], cut.binding, neck)
     piece.binding(v["hem"], cut.hem, hem)
     cuff = {"fisher": 37, "sailor": 18, "blouse": 23, "wrap": 17, "bell": 46,
             "jersey": 22, "track": 42, "vneck": 16, "scoop": 24, "heart": 13,
-            "surplice": 41, "shirt": 47, "lapel": 35}.get(style, 9)
-    if style in ("vneck", "scoop", "heart", "surplice", "shirt", "lapel"):
+            "surplice": 41, "shirt": 47, "lapel": 35, "tie": 46, "carmen": 22, "mandarin": 13,
+            "diagonal": 31, "ringer": 24, "baseball": 18, "lace": 37, "polo": 21, "henley": 48}.get(style, 9)
+    if style in ("vneck", "scoop", "heart", "surplice", "shirt", "lapel", "tie", "carmen",
+                 "mandarin", "diagonal", "ringer", "baseball", "lace", "polo", "henley"):
         torso = np.minimum(-v["y"] - 255, 260 - abs(v["x"]))
         v["arm"] = np.maximum(v["arm"], torso)
-    piece.binding(v["arm"], cuff, LACE if style == "bell" else STITCH)
+    trims = {"bell": LACE, "lace": LACE, "ringer": BAND, "polo": BAND, "candy": BAND}
+    piece.binding(v["arm"], cuff, trims.get(style, STITCH))
     if style in ("sailor", "muscle", "hood", "racer", "vneck", "shirt", "lapel"):
         piece.seam(v["arm"] - cuff - 7, 5, BAND)
     if style in ("fisher", "sailor", "blouse", "bodice", "loop", "vneck", "scoop"):
@@ -111,9 +137,15 @@ def bands(piece, cut):
         piece.cut(np.maximum(abs(belt) - 18, abs(v["x"]) - 215), BAND)
     if style in ("jersey", "run", "track"):
         inserts(piece, style)
+    if style == "halter_wrap":
+        piece.seam(v["y"] + 301 - 0.056 * v["x"] * (1 - v["back"]), 28, BAND)
+    if style == "baseball":
+        piece.cut(106 - abs(v["x"]) - 0.72 * v["y"], BAND)
+    if style in ("polo", "ringer"):
+        piece.seam(v["arm"] - cuff - 7, 5)
 
 
-def tailor(block, cut):
+def tailor(block, cut, *, free_hem=False):
     """Keep the collar and both wrists on the exact loops of the shared character mesh."""
     above = block.values["points"][block.faces, 1].mean(axis=1) > block.hip - 0.115
     piece = block.piece(above)
@@ -123,17 +155,26 @@ def tailor(block, cut):
     back = fade(-0.055, 0.008, z)
     neck, arm = openings(cut, x, y, back)
     if cut.sleeve:
-        arm = cuff(piece.points, block.model.joints, cut.sleeve)
-        arm = np.maximum(arm, 190 - abs(x))
+        sleeve = cuff(piece.points, block.model.joints, cut.sleeve)
+        if cut.style == "candy":
+            angle = np.arctan2(1000 * z + 22, 0.74 * (abs(x) - 175) + 0.67 * y)
+            sleeve += 7 * np.cos(7 * angle)
+        sleeve = np.maximum(sleeve, 190 - abs(x))
+        arm = np.where(x < 0, sleeve, arm) if cut.style == "diagonal" else sleeve
     else:
         arm = np.maximum(arm, np.minimum(-y - 168, 214 - abs(x)))
     hem = hemline(cut, x, y, back)
     v = piece.values
     v.update(x=x, y=y, back=back, neck=neck, arm=arm, hem=hem)
     shape(piece, block, cut)
-    waist(piece, block.hip)
+    if free_hem:
+        drape(piece, cut)
+    else:
+        waist(piece, block.hip)
     for edge in ("hem", "arm", "neck"):
         piece.cut(v[edge], SKIN)
+    if free_hem:
+        waist(piece, block.hip, SKIN)
     if cut.style == "gothic":
         release_tip(piece, block.hip)
     bands(piece, cut)

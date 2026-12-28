@@ -33,7 +33,7 @@ def surplice(front, y):
 
 def shirt(front, y):
     """Set the first fastened button below the opening and keep both collar leaves apart."""
-    collar(front.shell, y, False)
+    collar(front.shell, y, "shirt")
     placket(front, y - 0.123, y - 0.458, 6)
     pocket(front, 0.084, y - 0.140, 0.078)
     for x, depth in ((0.046, 0.065), (0.024, 0.102)):
@@ -42,7 +42,7 @@ def shirt(front, y):
 
 def lapels(front, y):
     """Finish the double-breasted blouse with two rows of covered buttons and an offset seam."""
-    collar(front.shell, y, True)
+    collar(front.shell, y, "lapel")
     for side in (-1, 1):
         seam = line([side * 0.060, y - 0.036], [side * 0.001, y - 0.119], 16)
         fold = line([side * 0.132, y - 0.047], [side * 0.003, y - 0.161], 16)

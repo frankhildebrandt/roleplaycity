@@ -6,6 +6,7 @@ import numpy as np
 
 from complexion import fade
 from underwear.bras import scoop
+from .halters import halter
 
 
 class Cut(NamedTuple):
@@ -51,9 +52,34 @@ CUTS = {
 }
 
 
+FASHION = {
+    27: Cut("halter_high", 435, -49, 105, 57, 82, 0, 10, 15, 16),
+    28: Cut("halter_v", 456, 124, 130, 62, 84, 0, 9, 10, 9),
+    29: Cut("halter_wrap", 445, 96, 112, 67, 102, 0, 11, 16, 11),
+    30: Cut("halter_crop", 247, -30, 122, 65, 92, 0, 9, 8, 24),
+    31: Cut("tie", 453, 26, 9, 82, 0, 1.83, 18, 17, 8),
+    32: Cut("carmen", 430, 62, 57, 0, 0, 0.88, 14, 21, 26),
+    33: Cut("mandarin", 460, -3, -15, 76, 0, 0.29, 11, 10, 11),
+    34: Cut("diagonal", 430, 65, 72, 96, 0, 1.78, 10, 26, 16),
+    35: Cut("ringer", 427, 31, 8, 77, 0, 0.56, 13, 19, 9),
+    36: Cut("baseball", 462, 17, 7, 81, 0, 1.39, 23, 11, 13),
+    37: Cut("fringe", 222, 73, 99, 106, 130, 0, 10, 8, 17),
+    38: Cut("lace", 442, 86, 35, 122, 0, 1.14, 12, 35, 17),
+    39: Cut("polo", 452, 83, -8, 76, 0, 0.71, 16, 9, 16),
+    40: Cut("henley", 454, 48, 14, 89, 0, 1.86, 9, 13, 24),
+    41: Cut("crochet", 435, 80, 68, 115, 151, 0, 18, 14, 24),
+    42: Cut("candy", 254, 44, 19, 102, 0, 0.40, 10, 11, 9),
+}
+
+
 def openings(cut, x, y, back):
     """Draft the inside and outside edges of the straps independently on each side."""
     side, style = abs(x), cut.style
+    if style.startswith("halter_"):
+        return halter(cut, x, y, back)
+    if style == "carmen":
+        level = -cut.front + (cut.front - cut.back) * back + 26 * fade(0, 165, side)
+        return level - y, 179 - side
     if style in ("laceup", "bandeau"):
         level = -cut.front
         if style == "laceup":
@@ -63,11 +89,21 @@ def openings(cut, x, y, back):
         underarm = 54 * fade(105, 166, side)
         return (level - underarm) * (1 - back) - cut.back * back - y, 179 - side
 
-    radius = 15 if style in ("bodice", "blouse") else 70
+    radius = 15 if style in ("bodice", "blouse", "fringe") else 70
     front = scoop(side, y, cut.inside, -cut.front, radius)
     rear = scoop(side, y, cut.inside, -cut.back, radius)
     outer = cut.outside
-    if style in ("sailor", "wrap", "peplum", "jersey"):
+    if style == "diagonal":
+        front = np.maximum(-121, -0.75 * x - cut.front) - y
+        rear = np.maximum(-116, -0.82 * x - cut.back) - y
+        return np.maximum(-x - cut.inside, front + back * (rear - front)), 179 - side
+    if style == "crochet":
+        front = scoop(side, y, cut.inside, 0.46 * side - cut.front, 28)
+    elif style == "lace":
+        front = scoop(side, y, cut.inside, 24 * np.sin(side * 0.026) - cut.front, 26)
+    elif style == "polo":
+        front = np.maximum(side - cut.inside, (2.12 * side - cut.front - y) * 0.43)
+    elif style in ("sailor", "wrap", "peplum", "jersey"):
         vee = (0.75 * side - cut.front - y) * 0.8
         front = np.maximum(vee, side - cut.inside)
     elif style in ("vneck", "surplice", "shirt", "lapel"):
@@ -118,4 +154,13 @@ def hemline(cut, x, y, back):
         distance -= lift * fade(41, 171, abs(x))
     elif cut.style == "surplice":
         distance += 0.09 * x * (1 - back)
+    elif cut.style in ("baseball", "halter_v", "mandarin"):
+        distance -= 38 * fade(50, 165, abs(x))
+    elif cut.style == "diagonal":
+        distance += 0.20 * x
+    elif cut.style == "halter_crop":
+        distance += 33 * np.maximum(0, 1 - abs(x) / 108) * (1 - back)
+    elif cut.style in ("crochet", "candy"):
+        wave = 10 if cut.style == "crochet" else 7
+        distance += wave * np.cos(x * 0.084)
     return np.maximum(distance, abs(x) - 227)

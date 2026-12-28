@@ -1,8 +1,9 @@
 # Oberteile
 
-Beide erwachsenen Grundkörper haben dieselben 25 Schnitte. Neben 16 Farben und 64 Mustern
-kannst du einen [Aufdruck](stoffe.md) auswählen. Nummer 1 lässt das klassische Shirt sichtbar.
-Ein offenes Sakko sitzt als [eigene Schicht](schichten.md) darüber.
+Beide erwachsenen Figuren können alle 41 Oberteile einzeln tragen. Du kannst einen BH oder ein
+Bikinioberteil darunter und eine [offene Jacke](schichten.md) darüber anziehen. Alle 16 Farben,
+64 Muster und [Aufdrucke](stoffe.md) stehen bei jedem Schnitt zur Wahl.
+Nummer 1 lässt das klassische Shirt sichtbar.
 
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
 | --- | --- | --- | --- |
@@ -31,8 +32,31 @@ Ein offenes Sakko sitzt als [eigene Schicht](schichten.md) darüber.
 | 24 | Offenes Hemd | Bis zur Brust geöffneter Spitzkragen, Knopfleiste, Brusttasche und gerundeter Saum | Eisblau, Nadelstreifen |
 | 25 | Reversbluse | Gekerbtes Revers, zwei Knopfreihen und seitlich versetzte Vordernaht | Pflaume, Fischgrat |
 | 26 | Arbeitsshirt | Brusttasche und eigenständiger Schnitt ohne Latz | Marine, Uni |
+| 27 | Hoher Neckholder | Hoher Rundhals, vier Falten und ein Knopf im Nacken | Petrol, Paisley |
+| 28 | V-Neckholder | Tiefes V mit Öse, schmale Nackenträger und gerundeter Saum | Bordeaux, Mondphasen |
+| 29 | Wickel-Neckholder | Versetzter Ausschnitt, breite Wickelbahn und seitlicher Ring mit zwei Bandenden | Pflaume, Wildrosen |
+| 30 | Neckholder-Crop | Tropfenförmige Öffnung mit Knopf und vorn spitze Saumkante | Kornblume, Sternenspitze |
+| 31 | Schluppenbluse | Weite Ärmel mit Manschetten und eine Schleife mit ungleich langen Enden | Salbei, Tupfen |
+| 32 | Carmenbluse | Freie Schultern, geraffte Spitze und kurze Puffärmel | Mohnrot, Gänseblümchen |
+| 33 | Stehkragenbluse | Eingekerbter Kragen und drei Schlingenverschlüsse auf einer geschwungenen Leiste | Tanne, Fächer |
+| 34 | Diagonaltop | Ein langer Ärmel, ein schräger Saum und zwei zum Ring gezogene Falten | Schwarz, Herzen |
+| 35 | Ringershirt | Körpernahes Shirt mit breitem, abgesetztem Hals- und Ärmelbund | Marine, Leuchtfeuer |
+| 36 | Baseballshirt | Lockere Raglanform mit kontrastierenden Dreiviertelärmeln und gerundetem Saum | Elfenbein, Startnummer 08 |
+| 37 | Fransen-Crop | Eckiger Ausschnitt, zwei Ösen und 40 einzeln geformte Fransen | Ocker, Segelboote |
+| 38 | Spitzenbluse | Doppelbogen mit breiter Spitze, fünf Knöpfe und ausgestellte Ärmel | Bordeaux, Blütenranken |
+| 39 | Poloshirt | Umgelegter Kragen, kurze Leiste mit zwei Knöpfen und gestreifte Ärmelbündchen | Petrol, Bretonisch |
+| 40 | Henley | Körpernahes Langarmshirt mit rundem Ausschnitt und vier Knöpfen | Schiefer, Diagonal |
+| 41 | Häkel-Top | Breite Träger, flaches V und ein locker fallender Wellensaum mit Spitze | Elfenbein, Flechtwerk |
+| 42 | Bonbon-Kurzshirt | Kurze Wellenärmel, seitliche Schleife und ein gewellter Saum | Altrosa, Schmetterling |
 
-## Vorbilder für die Ausschnitte
+Die vier Neckholder lassen den oberen Rücken unter dem Nackenband frei. Die Schluppenbluse,
+das Baseballshirt und das Häkel-Top fallen an der Taille locker in Falten. Bei neutraler Statur
+geben sie dort auf jeder Seite mehr als zwei Zentimeter zusätzlichen Platz gegenüber Ringershirt
+und Henley. Umschläge verbinden die Stoffaußenseite mit der Innenseite an den Schnittkanten.
+Bei 35, 36 und 42 bleibt die ganze Druckfläche vor der Brust frei von Bändern, Knöpfen und Nähten.
+Leuchtfeuer, Startnummer 08 und Schmetterling sind austauschbare Aufdrucke.
+
+## Vorbilder für die Ausschnitte 20 bis 25
 
 Die sechs hüftlangen Schnitte reichen vom dezenten V bis zum weiten Herzausschnitt.
 Für die Proportionen und Details dienten öffentliche Produktseiten und ihre Bildbeschreibungen
@@ -50,8 +74,8 @@ Produktbilder und fremde Schnittmuster sind nicht Bestandteil der Modelle.
 ## Einbindung
 
 [`Tops.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/tops.lua) liest
-`look.top`, `look.topColor` und `look.topPrint`. Bei Nummer 1 oder unbekanntem Schnitt fügt der Aufruf
-nichts hinzu. Bei 2 bis 26 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
+`look.top`, `look.topColor`, `look.topPrint` und `look.topMotif`. Bei Nummer 1 oder unbekanntem Schnitt fügt der Aufruf
+nichts hinzu. Bei 2 bis 42 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
 Die Garderobe entscheidet, ob ein Kleid, Kostüm, eine geschlossene Jacke oder Dienstkleidung Vorrang hat.
 Die Trainingsjacke auf Platz 19 ist ein eigener Oberteilschnitt.
 
@@ -61,7 +85,7 @@ Hautkarte samt Tätowierungen. Auch ergänzte Hautflächen nutzen diese Koordina
 Hosen, Unterwäsche und Beine bleiben separat. Beim bisherigen Outfit ist dafür die einzelne Hose
 `trousersN` vorgesehen. Ein kompletter Anzug würde das gewählte Oberteil verdecken.
 
-Bei den Schnitten 2 bis 9, 11, 14 und 16 liegt der Bauch über dem Hosenbund frei.
+Bei den Schnitten 2 bis 9, 11, 14, 16, 30, 37 und 42 liegt der Bauch über dem Hosenbund frei.
 Hier wählt `Underwear.waist(look)` die passende Form für die ursprünglichen Hosen.
 Die Nummern 2, 4, 5 und 6 teilen sich `waistDenim`. Für 1, 3 und 7 gelten
 `waistJeans`, `waistSuit` und `waistWork`. Die ursprünglichen Shorts auf Platz 8 haben
@@ -75,8 +99,12 @@ es bei `topTrim8`. Damit kommen pro Oberteil weiterhin nur zwei Teile zum Einsat
 Die Schnitte und Verzierungen entstehen im [Generator](../scripts/characters/tops/build.py).
 Grundkörper, Anpassungsmodell, Gewichte und 56 Gelenke stammen aus den lokalen
 [CC0-Quelldaten der Spielfiguren](../assets/characters/README.md). Der Generator nutzt die gemeinsamen
-Schnittwerkzeuge für Unterwäsche und Kleider. Er schreibt `tops-male.glb` und `tops-female.glb`
-nach `assets/characters/`. Mit `--output` lässt sich ein anderes Ziel wählen.
+Schnittwerkzeuge für Unterwäsche und Kleider. Die Garderobe lädt jede Bibliothek erst beim
+ersten Gebrauch. Die Nummern 2 bis 25 bleiben in `tops-male.glb` und `tops-female.glb`.
+Das Arbeitsshirt auf Platz 26 entsteht mit dem [Generator für Einzelteile](../scripts/characters/separates/build.py).
+Die Nummern 27 bis 42 teilen sich je Figur eine weitere Datei, `tops-mode-male.glb` bzw.
+`tops-mode-female.glb`. Beide zusammen belegen weniger als 24 MiB. Mit `--library tops-mode`
+lässt sich nur diese Erweiterung erzeugen, mit `--output` ein anderes Ziel als `assets/characters/` wählen.
 
 `TEXCOORD_0` enthält Umfang und Höhe. Für den Druck nutzt der gemeinsame Stoffshader die Ruhepose.
 `TEXCOORD_1.x` trennt Grundstoff (0), Kontrastband (1), Naht (2), Spitze (3) und Beschläge (4).
@@ -93,14 +121,21 @@ build/characters/venv/bin/python -B tests/tops_fit.py
 Der Lua-Test wechselt Farbe und Druck bei jedem Schnitt und jeder Statur. Er prüft auch den Wechsel
 von Denim zu anderen Hosen und zurück bei asymmetrischem Oberkörper. Der Geometrietest liest
 die fertigen GLBs und prüft 63 Körperformen pro Grundkörper, die Anschlüsse an Hals und Händen,
-die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille. Bei allen 55 Kombinationen
-aus kurzem Oberteil und Bundform misst er den seitlichen Übergang und den Abstand zu den
-Hosentaschen. Bei 20 bis 25 prüft er
-zusätzlich Breite und Tiefe der Ausschnitte sowie die Stoffabdeckung bis zur Hüfte.
+die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille. Bei allen 70 Kombinationen
+aus kurzem Oberteil und Bundform misst er den seitlichen Übergang. Bei 20 bis 25 prüft er
+zusätzlich Breite und Tiefe der Ausschnitte sowie die Stoffabdeckung bis zur Hüfte. Bei 27 bis 42
+vergleicht er unter anderem die Taillenweite, die Tiefe der Neckholder, den Abstand zur Schleife
+der Bralette und die freien Druckflächen.
 
-Der versteckte Grafiktest schreibt je Grundkörper sechs Übersichtstafeln nach `build/tops-*.png`.
-Die 24 Schnitte laufen von links nach rechts in vier Reihen, beginnend mit der Schnürkorsage.
+Der versteckte Grafiktest schreibt die Übersichtstafeln nach `build/tops-*.png`.
+Die Nummern 2 bis 25 laufen von links nach rechts in vier Reihen, beginnend mit der Schnürkorsage.
 Die Nahaufnahmen `build/tops-ausschnitte-1.png` und `build/tops-ausschnitte-2.png` zeigen oben
 die Nummern 20 bis 22 und darunter 23 bis 25 in einfarbigem Stoff.
 Die beiden Tafeln `build/tops-bund-1.png` und `build/tops-bund-2.png` zeigen das Bandeau
 mit der bisherigen Jeans bei schmalem Körperbau im Stand, beim Winken, Laufen und Sitzen.
+
+Mit `check3d tops mode` entstehen nur die sechs Tafeln je Figur unter `build/tops-mode-*.png`.
+Jede zeigt die 16 neuen Oberteile zeilenweise von 27 bis 42. Neben Vorder- und Rückansicht
+gibt es Muster und Aufdrucke, Winken mit BH oder Bikinioberteil, Gehen im offenen Sakko und Sitzen.
+Der Pixeltest färbt jeweils eine Schicht um. In der Brustmitte muss der Stoff die Wäsche verdecken.
+Das offene Sakko muss dort das Oberteil zeigen und in der Rückenmitte vollständig abdecken.

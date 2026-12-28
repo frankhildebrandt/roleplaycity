@@ -6,7 +6,7 @@ from dresses.applique import Surface
 from dresses.details import bow, line, placket, pocket
 from underwear.panels import BAND, CLOTH, STITCH
 
-from . import shirts, sport
+from . import fashion, halters, shirts, sport
 from .hardware import brooch, eyelet, lacing, sail, stays
 from .volume import collar, peplum
 
@@ -70,7 +70,7 @@ def hoodie(front, y):
     front.tape(line([-0.065, y - 0.244], [0.065, y - 0.244]), 0.008, STITCH, 0.013)
 
 
-def decorate(shell, block, cut):
+def decorate(shell, block, cut, piece):
     """Use the same measurements for both rigs and project them onto their own cloth."""
     front = Surface(shell)
     style, y = cut.style, block.shoulder
@@ -119,5 +119,9 @@ def decorate(shell, block, cut):
         sport.decorate(front, y, style)
     elif style in ("scoop", "heart", "surplice", "shirt", "lapel"):
         shirts.decorate(front, y, style)
+    elif style.startswith("halter_"):
+        halters.decorate(front, y, style)
+    else:
+        fashion.decorate(front, y, style, piece)
     if style in ("fisher", "hood", "bell", "track"):
         collar(shell, style, y)

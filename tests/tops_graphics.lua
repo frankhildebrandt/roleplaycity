@@ -13,7 +13,7 @@ local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {9, 16, 3, 1, 14, 11, 8, 12, 4, 7, 1, 14, 10, 9, 3, 8, 13, 16, 1, 14, 9, 16, 13, 11}
 local prints = {1, 11, 13, 6, 7, 14, 12, 16, 3, 5, 2, 9, 10, 8, 15, 4, 3, 5, 6, 7, 12, 11, 2, 3}
 dyes[25], prints[25] = 7, 17
-assert(#Tops.names == #dyes + 1 and #prints == #dyes)
+assert(#dyes == 25 and #prints == #dyes)
 
 local function outfit(body, index)
     local look = Look.neutral()
@@ -101,6 +101,9 @@ local function sheet(body, name, setup)
     end)
 end
 
+require("tests.tops_mode_graphics")(renderer)
+if arg[3] == "mode" then return end
+
 for body = 1, 2 do
     for i = 1, #dyes do
         local look = outfit(body, i)
@@ -134,4 +137,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS tops | both rigs, 25 cuts, necklines, dyes, prints, waistbands, asymmetric fits, wave, run and seat")
+print("PASS tops | both rigs, " .. (#Tops.names - 1) .. " cuts, necklines, dyes, prints, waistbands, wave, run and seat")

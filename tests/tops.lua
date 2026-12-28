@@ -1,6 +1,7 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Torso = require("games.linden.character.torso")
+local Dressing = require("games.linden.editor.dressing")
 local rigs, count = {}, 0
 local animated = {"blink1", "speech", "smile", "brow"}
 
@@ -16,14 +17,15 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 26 and Tops.names[1] == "Ohne Top")
+assert(#Tops.names == 42 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 64)
 local labels = {}
 for _, label in ipairs(Tops.names) do
     assert(label ~= "" and not labels[label])
     labels[label] = true
 end
-for _, look in ipairs({{}, {top = 1}, {top = 0}, {top = 27}}) do Tops.fit(look) end
+for _, look in ipairs({{}, {top = 1}, {top = 0}, {top = #Tops.names + 1}}) do Tops.fit(look) end
 assert(next(rigs) == nil)
 
 local function check(look, path)
@@ -44,6 +46,7 @@ local function check(look, path)
             parts = {{kind = 1, color = 0xe9c5af}}
             Tops.fit(look, add, parts, targets, animated, lowerSkin)
             local cloth, trim = parts[2], parts[3]
+            assert(targets.opening == Tops.openings[look.top])
             assert(#parts == 3 and cloth.variant == pattern and not cloth.transparent)
             assert(trim.texture == texture and trim.kind == 1 and trim.color == parts[1].color)
             assert(trim.variant == 0 and trim.transparent == false)
@@ -94,17 +97,40 @@ local function waistbands(body)
     assert(fit(2) == fit(3))
 end
 
+-- Selecting or removing a top in the editor must leave the other two layers intact.
+local function layers(body, cut)
+    for slot, under in pairs({bra = 4, swimTop = 2}) do
+        local look = Look.neutral()
+        look.body = body
+        Dressing.set(look, slot, under)
+        Dressing.set(look, "top", cut)
+        Dressing.set(look, "jacket", 3)
+        local saved = Look.decode(Look.encode(look))
+        assert(saved[slot] == under and saved.top == cut and saved.jacket == 3)
+        Dressing.set(saved, "top", 1)
+        assert(saved[slot] == under and saved.top == 1 and saved.jacket == 3)
+    end
+end
+
 for body, name in ipairs({"male", "female"}) do
     waistbands(body)
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
+        local library = cut == 26 and "separates" or cut > 26 and "tops-mode" or "tops"
+        local path = "assets/characters/" .. library .. "-" .. name .. ".glb"
+        local saved = Look.neutral()
+        saved.body, saved.top, saved.topMotif = body, cut, #Fabrics.motifs
+        local code = Look.encode(saved)
+        local restored = Look.decode(code)
+        assert(restored.top == cut and restored.topMotif == saved.topMotif and Look.encode(restored) == code)
+        if cut >= 27 then layers(body, cut) end
         for build = 1, Look.limits.build do
             for fitness = 1, Look.limits.fitness do
                 look.build, look.fitness = build, fitness
-                check(look, "assets/characters/" .. (cut > 25 and "separates-" or "tops-") .. name .. ".glb")
+                check(look, path)
             end
         end
     end
 end
-print("PASS tops | " .. count .. " fits, 25 cuts, cached waistbands, asymmetric fits and skin maps")
+print("PASS tops | " .. count .. " fits, 41 cuts, cached waistbands, asymmetric fits and skin maps")
