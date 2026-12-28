@@ -23,9 +23,11 @@ local function design(b)
     local roof = seed%3 == 1 and clay or slate
     if style == "bay" then form = "mansard" end
     if style == "kontor" or (style == "coast" and seed%3 == 0) then roof = copper end
+    local wall = palette[(seed%#palette)+1]
+    if seed%5 < (style == "warehouse" and 4 or 2) then wall = Materials.exterior(wall) end
     return {
         w = w, d = d, h = b.h, eave = 4.2 + (b.floors-1)*3.05,
-        wall = palette[(seed%#palette)+1], roof = roof, form = form, gable = gable,
+        wall = wall, roof = roof, form = form, gable = gable,
         stone = style == "timber" and 0x59372a or (business and 0xd2b188 or 0xf2e4c9),
         paint = paint[math.floor(seed / 3)%#paint + 1], business = business,
         freight = style == "warehouse",

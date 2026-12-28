@@ -2,11 +2,18 @@
 -- The top byte holds 0x20 plus the layer in shaders/material_list.glsl.
 local names = {
     "grass", "soil", "gravel", "sand", "rock", "asphalt", "concrete",
-    "plaster", "brick", "roof", "planks", "bark", "leaves", "needles",
+    "plaster", "brick", "roof", "planks", "bark", "leaves", "needles", "wear",
 }
 -- Panes mirror their surroundings. Lit ones show a warm room after dusk.
 local Materials = {glass = 0x15000000, lit = 0x16000000}
+-- Outdoor masonry and road paint need the weathering pass even above the terrain mesh.
+Materials.flags, Materials.pavers, Materials.chalk = 0x17000000, 0x1e000000, 0x1f000000
 for i, name in ipairs(names) do Materials[name] = (0x1f + i) * 0x1000000 end
+
+-- Exterior walls use the same material recipe, plus runoff. Interior walls stay dry.
+function Materials.exterior(color)
+    return 0x10000000 + color
+end
 
 -- Both halves keep the pane's tint. The two tags give world.vs its local corners.
 function Materials.window(color)

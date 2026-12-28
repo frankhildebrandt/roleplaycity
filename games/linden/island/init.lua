@@ -77,7 +77,7 @@ local function clear(x, z, radius)
 end
 
 local names = {
-    town = "Altstadt", grass = "Weideland", forest = "Hochwald",
+    town = "Altstadt", garden = "Innenhof", grass = "Weideland", forest = "Hochwald",
     rock = "Adlerkamm", field = "Ackerland", sand = "Strand", sea = "See",
 }
 

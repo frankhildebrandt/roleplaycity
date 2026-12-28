@@ -156,10 +156,12 @@ local function forecourt(x, z)
         and z >= motel.z + 11 and z <= motel.z + 28
 end
 
+local block = require("games.linden.island.blocks")
 local function biome(x, z, y, distance)
     if distance < 0 then return "sea" end
-    if (abs(x) < 225 and abs(z) < 225) or (abs(x - 434) < 160 and abs(z - 3466) < 138)
-       or (abs(x + 3560) < 82 and abs(z + 700) < 90) or forecourt(x, z) or paved(x, z) then return "town" end
+    if forecourt(x, z) or paved(x, z) then return "town" end
+    local surface = block(x, z)
+    if surface then return surface end
     if distance < 42 + 14 * sin(x / 52 - z / 49) then return "sand" end
     local edge = 0.67 * sin(x / 145 + z / 93) + sin(z / 282) * cos(x / 291) + 0.2 * sin(z / 30 - x / 43)
     if y > 218 + edge * 30 then return "rock" end

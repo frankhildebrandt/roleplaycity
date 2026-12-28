@@ -4,7 +4,7 @@ local Lanes = require("games.linden.island.lanes")
 local buildings = require("games.linden.island.buildings")
 local rows = require("games.linden.island.rows")
 local world = require("engine.simulation").new(Game).world
-local streets, stores = 0, 0
+local cells, streets, stores = {}, 0, 0
 
 local function gap(b, x, z, w, d)
     return math.max(math.abs(x - b.x) - (w + b.w)/2, math.abs(z - b.z) - (d + b.d)/2)
@@ -49,7 +49,24 @@ for i, b in ipairs(rows) do
     local dz = b.yaw == 0 and b.facing or 0
     local x, z = b.x + dx*b.w/2, b.z + dz*b.d/2
     assert(math.abs(world:height(x, z) - b.y) < 0.14, label)
-    assert(not world:blocked(x + dx*1.5, z + dz*1.5, Game.radius), label)
+    local u, v = x + dx*1.5, z + dz*1.5
+    assert(not world:blocked(u, v, Game.radius), label)
+    assert(select(2, world.terrain.sample(u, v)) == "town", label)
+    cells[world.grid:at(b.x, b.z)] = true
 end
 
+-- The collision grid may carry multiple copies, but the renderer and lamp list must not.
+local Lamps = require("games.linden.scenery.buildings.terrace.lamps")
+local seen, lit = 0, 0
+local function light(_, x, y, z)
+    assert(y - world:height(x, z) > 2.3)
+    lit = lit + 1
+end
+for cell in pairs(cells) do
+    for _, b in ipairs(cell.buildings) do
+        if b.kind == "terrace" then seen = seen + 1 end
+    end
+    Lamps.light({light = light}, cell, 1)
+end
+assert(seen == #rows and lit == stores)
 assert(#rows >= 500 and streets >= 130 and stores >= 120)

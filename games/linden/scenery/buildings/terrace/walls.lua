@@ -3,7 +3,7 @@ local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local Store = require("games.linden.scenery.buildings.coastline.store")
 local Materials = require("games.linden.scenery.materials")
-local plinth = Materials.concrete + 0x726257
+local plinth = Materials.exterior(Materials.concrete + 0x726257)
 local Walls = {}
 
 -- Cut the glass directly into the wall. Nearby sills and mullions add relief without

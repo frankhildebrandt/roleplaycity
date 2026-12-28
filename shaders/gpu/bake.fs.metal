@@ -88,7 +88,7 @@ struct Draw
     float side;
 };
 
-constant spvUnsafeArray<float, 14> _2386 = spvUnsafeArray<float, 14>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125 });
+constant spvUnsafeArray<float, 15> _2531 = spvUnsafeArray<float, 15>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875 });
 
 struct rpc_main_out
 {
@@ -170,7 +170,7 @@ Mark marks(thread const float2& uv, thread const int& period, thread const int& 
     float2 p = uv * float(period);
     int2 cell = int2(floor(p));
     Mark top = Mark{ 0.0, 0.0, 0.0 };
-    float _568;
+    float _571;
     for (int i = 0; i < 9; i++)
     {
         int2 at = (cell + int2(spvSMod(i, 3), i / 3)) - int2(1);
@@ -197,24 +197,24 @@ Mark marks(thread const float2& uv, thread const int& period, thread const int& 
         float across = (2.0 * abs((from.y * axis.x) - (from.x * axis.y))) / (size.y * fast::max(1.0 - (along * along), 0.001000000047497451305389404296875));
         if (abs(along) < 1.0)
         {
-            _568 = 1.0 - smoothstep(0.699999988079071044921875, 1.0, across);
+            _571 = 1.0 - smoothstep(0.699999988079071044921875, 1.0, across);
         }
         else
         {
-            _568 = 0.0;
+            _571 = 0.0;
         }
-        float cover = _568;
-        bool _578 = cover > 0.0;
-        bool _585;
-        if (_578)
+        float cover = _571;
+        bool _581 = cover > 0.0;
+        bool _588;
+        if (_581)
         {
-            _585 = id >= top.id;
+            _588 = id >= top.id;
         }
         else
         {
-            _585 = _578;
+            _588 = _581;
         }
-        if (_585)
+        if (_588)
         {
             top = Mark{ cover, id, 0.5 + (0.5 * along) };
         }
@@ -366,17 +366,17 @@ Sample gravel(thread const float2& uv)
         Cell stone = cells(param_5, param_6, param_7);
         float size = mix(0.3400000035762786865234375, 0.560000002384185791015625, fract(stone.id * 13.69999980926513671875));
         float dome = 1.0 - powr(stone.radius / size, 2.0);
-        bool _951 = dome <= 0.0;
-        bool _962;
-        if (!_951)
+        bool _954 = dome <= 0.0;
+        bool _965;
+        if (!_954)
         {
-            _962 = stone.id > (0.920000016689300537109375 - (0.23999999463558197021484375 * float(i)));
+            _965 = stone.id > (0.920000016689300537109375 - (0.23999999463558197021484375 * float(i)));
         }
         else
         {
-            _962 = _951;
+            _965 = _954;
         }
-        if (_962)
+        if (_965)
         {
             continue;
         }
@@ -498,6 +498,50 @@ Sample asphalt(thread const float2& uv)
     float tone = ((0.36000001430511474609375 + (stone * (0.070000000298023223876953125 + ((0.20000000298023223876953125 * chip.id) * chip.id)))) + (0.23999999463558197021484375 * (dust - 0.5))) + (0.07999999821186065673828125 * (speck - 0.5));
     tone += ((0.14000000059604644775390625 * step(0.98500001430511474609375, chip.id)) * stone);
     return Sample{ mix(float3(0.17000000178813934326171875, 0.17000000178813934326171875, 0.180000007152557373046875), float3(0.86000001430511474609375, 0.85000002384185791015625, 0.819999992847442626953125), float3(fast::clamp(tone, 0.0, 1.0))), (0.449999988079071044921875 + (0.3499999940395355224609375 * stone)) + (0.20000000298023223876953125 * dust), 0.87999999523162841796875 - (0.119999997317790985107421875 * stone), 0.800000011920928955078125 + (0.20000000298023223876953125 * stone), 0.002199999988079071044921875 };
+}
+
+static inline __attribute__((always_inline))
+Sample damage(thread const float2& uv)
+{
+    float2 param = uv;
+    int param_1 = 12;
+    int param_2 = 731;
+    float param_3 = 0.0670000016689300537109375;
+    float2 param_4 = warp(param, param_1, param_2, param_3);
+    int param_5 = 51;
+    int param_6 = 49;
+    float param_7 = 0.017999999225139617919921875;
+    float2 param_8 = warp(param_4, param_5, param_6, param_7);
+    int param_9 = 194;
+    int param_10 = 21;
+    float param_11 = 0.006000000052154064178466796875;
+    float2 p = warp(param_8, param_9, param_10, param_11);
+    float2 param_12 = p;
+    int2 param_13 = int2(6, 8);
+    int param_14 = 991;
+    Cell plate = cells(param_12, param_13, param_14);
+    float2 param_15 = p;
+    int2 param_16 = int2(24, 21);
+    int param_17 = 701;
+    Cell flake = cells(param_15, param_16, param_17);
+    float2 param_18 = uv;
+    int param_19 = 243;
+    int param_20 = 98;
+    float grit = _noise(param_18, param_19, param_20);
+    float seam = plate.boundary + (0.01899999938905239105224609375 * (grit - 0.5));
+    float crack = 1.0 - smoothstep(0.001000000047497451305389404296875, 0.0390000008046627044677734375, seam);
+    float chips = (1.0 - smoothstep(0.0350000001490116119384765625, 0.189999997615814208984375, seam)) * smoothstep(0.519999980926513671875, 0.87999999523162841796875, flake.id);
+    float rim = 1.0 - smoothstep(0.0130000002682209014892578125, 0.082999996840953826904296875, flake.boundary);
+    float2 param_21 = p;
+    int param_22 = 7;
+    int param_23 = 77;
+    int param_24 = 5;
+    float param_25 = 0.63999998569488525390625;
+    float weathered = fbm(param_21, param_22, param_23, param_24, param_25);
+    float pit = smoothstep(0.60699999332427978515625, 0.6909999847412109375, weathered + (0.083999998867511749267578125 * (grit - 0.5)));
+    float stone = (0.12999999523162841796875 + (0.439999997615814208984375 * grit)) + (0.430000007152557373046875 * flake.id);
+    float depth = ((0.64999997615814208984375 * crack) + (0.3499999940395355224609375 * chips)) + (pit * ((0.5299999713897705078125 + (0.180000007152557373046875 * rim)) - (0.17000000178813934326171875 * grit)));
+    return Sample{ float3(crack, chips + (pit * rim), pit), fast::clamp(0.910000026226043701171875 - depth, 0.0, 1.0), stone, 1.0 - (0.7400000095367431640625 * depth), 0.004800000227987766265869140625 };
 }
 
 static inline __attribute__((always_inline))
@@ -739,9 +783,9 @@ Sample plaster(thread const float2& uv)
 }
 
 static inline __attribute__((always_inline))
-Sample recipe(thread const float2& uv, constant Draw& _2200)
+Sample recipe(thread const float2& uv, constant Draw& _2340)
 {
-    switch (_2200.layer)
+    switch (_2340.layer)
     {
         case 0:
         {
@@ -773,52 +817,57 @@ Sample recipe(thread const float2& uv, constant Draw& _2200)
             float2 param_5 = uv;
             return asphalt(param_5);
         }
-        case 6:
+        case 14:
         {
             float2 param_6 = uv;
-            return concrete(param_6);
+            return damage(param_6);
+        }
+        case 6:
+        {
+            float2 param_7 = uv;
+            return concrete(param_7);
         }
         case 8:
         {
-            float2 param_7 = uv;
-            return brick(param_7);
+            float2 param_8 = uv;
+            return brick(param_8);
         }
         case 9:
         {
-            float2 param_8 = uv;
-            return roof(param_8);
+            float2 param_9 = uv;
+            return roof(param_9);
         }
         case 10:
         {
-            float2 param_9 = uv;
-            return planks(param_9);
+            float2 param_10 = uv;
+            return planks(param_10);
         }
         case 11:
         {
-            float2 param_10 = uv;
-            return bark(param_10);
+            float2 param_11 = uv;
+            return bark(param_11);
         }
         case 12:
         {
-            float2 param_11 = uv;
-            return leaves(param_11);
+            float2 param_12 = uv;
+            return leaves(param_12);
         }
         case 13:
         {
-            float2 param_12 = uv;
-            return needles(param_12);
+            float2 param_13 = uv;
+            return needles(param_13);
         }
     }
-    float2 param_13 = uv;
-    return plaster(param_13);
+    float2 param_14 = uv;
+    return plaster(param_14);
 }
 
 static inline __attribute__((always_inline))
-float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2200)
+float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2340)
 {
     float2 param = uv - texel;
     float2 param_1 = uv + texel;
-    return recipe(param, _2200).height - recipe(param_1, _2200).height;
+    return recipe(param, _2340).height - recipe(param_1, _2340).height;
 }
 
 static inline __attribute__((always_inline))
@@ -827,17 +876,17 @@ float3 bakeColor(thread const float3& color)
     return select(powr((color + float3(0.054999999701976776123046875)) / float3(1.05499994754791259765625), float3(2.400000095367431640625)), color / float3(12.9200000762939453125), color <= float3(0.040449999272823333740234375));
 }
 
-fragment rpc_main_out rpc_main(constant Draw& _2200 [[buffer(0)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(constant Draw& _2340 [[buffer(0)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
-    float2 uv = gl_FragCoord.xy / float2(_2200.side);
+    float2 uv = gl_FragCoord.xy / float2(_2340.side);
     float2 param = uv;
-    Sample here = recipe(param, _2200);
+    Sample here = recipe(param, _2340);
     float2 param_1 = uv;
-    float2 param_2 = float2(1.0 / _2200.side, 0.0);
+    float2 param_2 = float2(1.0 / _2340.side, 0.0);
     float2 param_3 = uv;
-    float2 param_4 = float2(0.0, 1.0 / _2200.side);
-    float2 slope = ((float2(fall(param_1, param_2, _2200), fall(param_3, param_4, _2200)) * here.depth) * _2200.side) * 0.5;
+    float2 param_4 = float2(0.0, 1.0 / _2340.side);
+    float2 slope = ((float2(fall(param_1, param_2, _2340), fall(param_3, param_4, _2340)) * here.depth) * _2340.side) * 0.5;
     float3 param_5 = fast::clamp(here.color, float3(0.0), float3(1.0));
     out.colorMap = float4(bakeColor(param_5), fast::clamp(here.height, 0.0, 1.0));
     out.reliefMap = fast::clamp(float4(float2(0.5) + (slope * 0.5), here.roughness, here.open), float4(0.0), float4(1.0));

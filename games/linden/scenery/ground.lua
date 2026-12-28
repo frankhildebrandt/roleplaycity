@@ -9,7 +9,7 @@ local Ground = {}
 
 local palette = {
     grass = 0x879e58, forest = 0x486541, sand = 0xd5c598, rock = 0x88887c,
-    town = 0xbeb9ac, sea = 0x628e88, field = 0xcbb15e,
+    town = 0xbeb9ac, garden = 0x728a50, sea = 0x628e88, field = 0xcbb15e,
 }
 local styles = {main = 1, ["local"] = 0, street = -1, trail = -2}
 

@@ -18,6 +18,7 @@ void asphalt(float wheel, float near, inout vec3 color, inout Finish finish) {
     float patches = noiseOn(level, 0.023).a - 0.5;
     color = mix(color, vec3(dot(color, vec3(0.333))), 0.5) * vec3(0.96, 0.95, 0.93);
     color *= 1.0 + 0.22 * patches + 0.06 * wheel;
+    repair(near, color);
     apply(material(ASPHALT, level, vec2(0.0)), level, color, finish);
 }
 
@@ -35,10 +36,10 @@ int groundLayer(vec3 color, float steep, float uneven) {
 void openGround(float dist, inout vec3 color, inout Finish finish) {
     vec4 broad = noiseOn(level, 0.0067), patches = noiseOn(level, 0.041);
     float green = smoothstep(0.01, 0.09, color.g - max(color.r, color.b));
-    float steep = smoothstep(0.86, 0.66, finish.normal.y);
+    float steep = 1.0 - smoothstep(0.66, 0.86, finish.normal.y);
     int layer = groundLayer(color, steep, patches.a - 0.5);
     float dry = smoothstep(0.42, 0.66, 0.55 * broad.r + 0.45 * patches.r);
-    if (color.r > color.g && color.b < 0.5) {
+    if (color.r > color.g && color.b < 0.45) {
         const vec2 plough = vec2(3.43, -0.65);
         float row = dot(offset.xz, plough) + mod(dot(origin.xz, plough), 6.2831853);
         float fade = 1.0 - smoothstep(40.0, 115.0, dist);
@@ -95,7 +96,7 @@ void landscape(float dist, inout vec3 color, inout Finish finish, out float pavi
     float seam = fwidth(station) / max(0.01, length(fwidth(offset.xz)));
     float centre = stripe(track, 0.081, pixel) * dash * interior * (1.0 - smoothstep(2.0, 5.0, seam));
     float marking = max(centre, line * (city ? 0.22 : 0.88)) * (1.0 - smoothstep(0.085, 0.39, pixel));
-    if (marking > 0.0) marking *= 0.80 + 0.35 * smoothstep(0.30, 0.55, noiseOn(level, 0.83).r);
+    if (marking > 0.0) marking *= 0.47 + 0.56 * smoothstep(0.28, 0.52, noiseOn(level, 0.83).r);
     deck = mix(deck, vec3(0.88, 0.87, 0.79), min(marking, 0.94));
     color = mix(color, deck, cover);
     finish = Finish(normalize(mix(finish.normal, flatFinish.normal, cover)), mix(finish.gloss, flatFinish.gloss, cover),

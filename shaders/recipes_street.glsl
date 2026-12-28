@@ -18,3 +18,21 @@ Sample concrete(vec2 uv) {
     return Sample(mix(vec3(0.36, 0.35, 0.33), vec3(0.88, 0.87, 0.84), clamp(tone, 0.0, 1.0)),
                   0.6 + 0.35 * (sandy - 0.5) - 0.5 * hole, 0.84, 1.0 - 0.5 * hole, 0.0035);
 }
+
+// The three masks share one relief. Bake the branching fissures and loose aggregate once,
+// then vary their presence along the street with a much larger, independent noise field.
+Sample damage(vec2 uv) {
+    vec2 p = warp(warp(warp(uv, 12, 731, 0.067), 51, 49, 0.018), 194, 21, 0.006);
+    Cell plate = cells(p, ivec2(6, 8), 991), flake = cells(p, ivec2(24, 21), 701);
+    float grit = noise(uv, 243, 98);
+    float seam = plate.boundary + 0.019 * (grit - 0.5);
+    float crack = 1.0 - smoothstep(0.001, 0.039, seam);
+    float chips = (1.0 - smoothstep(0.035, 0.19, seam)) * smoothstep(0.52, 0.88, flake.id);
+    float rim = 1.0 - smoothstep(0.013, 0.083, flake.boundary);
+    float weathered = fbm(p, 7, 77, 5, 0.64);
+    float pit = smoothstep(0.607, 0.691, weathered + 0.084 * (grit - 0.5));
+    float stone = 0.13 + 0.44 * grit + 0.43 * flake.id;
+    float depth = 0.65 * crack + 0.35 * chips + pit * (0.53 + 0.18 * rim - 0.17 * grit);
+    return Sample(vec3(crack, chips + pit * rim, pit), clamp(0.91 - depth, 0.0, 1.0), stone,
+                  1.0 - 0.74 * depth, 0.0048);
+}

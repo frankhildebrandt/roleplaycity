@@ -6,7 +6,7 @@ local Sections = require("games.linden.island.streets.sections")
 local Iron = require("games.linden.scenery.streets.iron")
 local Materials = require("games.linden.scenery.materials")
 local markings = Buckets.new(48)
-local chalk, tactile, paint = 0xe7e2ce, 0xeee2be, 0.009
+local chalk, tactile, paint = Materials.chalk + 0xe7e2ce, Materials.flags + 0xeee2be, 0.009
 
 local function mark(draw, r, t, sign)
     local x, z = Plan.point(r, t, 0)
@@ -54,7 +54,7 @@ local function crossing(m, r, t)
         local a, b = Refuges.offset - Refuges.half, Refuges.offset + Refuges.half
         zebra(m, r, t, left, a, paint)
         zebra(m, r, t, b, right, paint)
-        m:strip(r, t - Refuges.gap, t + Refuges.gap, a, b, paint, Materials.brick + 0xbb896f)
+        m:strip(r, t - Refuges.gap, t + Refuges.gap, a, b, paint, Materials.pavers + 0xbb896f)
     else
         local h = r.setts and t > r.setts[1] and t < r.setts[2] and Surface.setts or 0
         zebra(m, r, t, left, right, h + paint)

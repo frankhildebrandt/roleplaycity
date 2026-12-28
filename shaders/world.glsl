@@ -18,6 +18,7 @@ vec3 position;
 #include "shadows.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
+#include "wear.glsl"
 #include "landscape.glsl"
 #include "air.glsl"
 #include "sky.glsl"
@@ -113,6 +114,7 @@ void main() {
     vec3 base = surface == 12 ? texel * colDiffuse.rgb : tint.rgb;
     float paving = 0.0, metal = 0.0;
     int layer = tag() - 0x20;
+    bool pavingStone = tagged(0x17) || tagged(0x1e);
     bool leaf = layer == LEAVES || layer == NEEDLES;
     Finish finish = Finish(n, 0.0, 1.0);
     if (tagged(0x10)) landscape(dist, base, finish, paving);
@@ -121,8 +123,22 @@ void main() {
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
     else if (layer >= GRASS && layer <= NEEDLES) coat(layer, bent || layer == BARK, base, finish);
-    else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
+    else if (layer >= 16 + CONCRETE && layer <= 16 + PLANKS) runoff(layer - 16, dist, base, finish);
+    else if (pavingStone) {
+        coat(tagged(0x17) ? CONCRETE : BRICK, false, base, finish);
+        paving = 1.0;
+    } else if (tagged(0x1f)) {
+        float intact = smoothstep(0.30, 0.52, noiseOn(level, 0.83).r);
+        base = mix(vec3(0.34), base, 1.0 - close * (1.0 - intact));
+        paving = 1.0;
+    } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
+    bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
+    if (ground && paving > 0.0 && n.y > 0.72) {
+        float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;
+        float traffic = tagged(0x1f) || (tagged(0x10) && uv.x < 0.0) || (tagged(0x14) && tint.r < 0.6) ? 1.0 : 0.0;
+        wear(dist, traffic, edge, base, finish);
+    }
     n = finish.normal;
     base = linear(max(base, 0.0));
 
@@ -131,7 +147,6 @@ void main() {
     float visible = sunlight(normalize(normal));
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
-    bool ground = tagged(0x10) || tagged(0x14);
     if (ground && weather.w > 0.005 && n.y > 0.72) {
         float soak = weather.w * mix(0.45, 1.0, paving) * (1.0 - around.y);
         base = wetGround(base, n, film, soak, dist);

@@ -2,6 +2,7 @@ if arg[2] == "display" then return require("tests.gpu_display") end
 if arg[2] == "depth" then return require("tests.depth") end
 if arg[2] == "readback" then return require("tests.readback") end
 if arg[2] == "windows" then return require("tests.window_graphics") end
+if arg[2] == "districts" then return require("tests.city_graphics") end
 if arg[2] == "traces" then return require("tests.traces_graphics") end
 if arg[2] == "traces_cost" then return require("tests.traces_cost") end
 if arg[2] == "coastline" then return require("tests.coastline_graphics") end

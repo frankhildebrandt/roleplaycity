@@ -65,9 +65,14 @@ local function band(face, p, entry, edge)
     face:fill(3.88, p.paint)
 end
 
+-- The awnings and the lamp above the door use the same opening.
+function Store.entrance(b, width)
+    return (b.seed%3-1)*(width-5.5)*0.362
+end
+
 function Store.draw(face, p)
     local k, z = face.kit, face.offset
-    local entry = (k.b.seed%3-1)*(p.w-5.5)*0.362
+    local entry = Store.entrance(k.b, p.w)
     local edge = p.w/2-0.284
     display(k, p, -edge, entry-0.867, true)
     display(k, p, entry+0.867, edge, false)

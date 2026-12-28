@@ -1,4 +1,5 @@
 local Materials = require("games.linden.scenery.materials")
+local Lamps = require("games.linden.scenery.buildings.terrace.lamps")
 local Details = {}
 
 -- A recessed copper penthouse with a brick parapet on each office block.
@@ -58,6 +59,7 @@ end
 
 function Details.front(k, p)
     local b, z = k.b, p.d/2
+    if b.name then Lamps.draw(k, p) end
     if p.freight then
         winch(k, p, z)
     elseif b.style == "kontor" then
