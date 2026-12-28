@@ -1,11 +1,14 @@
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
+local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local Coats = {}
 local bodies = {"male", "female"}
 local rigs = {}
 local trims = setmetatable({}, {__mode = "v"})
-local hoods = {[4] = true, [9] = true, [10] = true, [13] = true}
+local hoods = {[4] = true, [9] = true, [10] = true, [13] = true, [27] = true, [29] = true, [38] = true, [51] = true}
+local raised = {[24] = true, [34] = true, [36] = true, [39] = true, [42] = true,
+                [45] = true, [46] = true, [49] = true, [50] = true, [52] = true}
 
 -- Saved indices match both adult libraries. The first entry leaves the original jacket in charge.
 Coats.names = {
@@ -15,21 +18,43 @@ Coats.names = {
     "Werkstattjacke", "Warnschutzjacke", "Friesennerz", "Handwerkerlatz", "Anglerweste", "Zunftjacke",
     "Fächerkragen", "Atelierkittel", "Schwalbenschwanz", "Faltencape", "Sternenbolero",
     "Arbeitslatz",
+    "Kurze Jeansjacke", "Café-Racer · Lederjacke", "Kurzblazer", "Strickcardigan",
+    "Kurzer Zip-Hoodie", "Safariweste", "Küstenparka", "Smokingjacke",
+    "Strandkimono", "Westernjacke", "Rallyejacke", "Wanderfleece",
+    "Matrosenjacke", "Dragonerjacke", "Flügelbolero", "Asymmetrische Kapuzenjacke",
+    "Deichwacht · Einsatzweste",
+    "Salzkurve · Motorradkutte", "Hafenrost · Motorradkutte", "Fernfahrt · Tourenkutte",
+    "Glutwind · Chopperkutte", "Nachtflug · Rennkutte",
+    "Eisenriff · Metal-Kutte", "Düsterflut · Metal-Kutte", "Widderhorn · Metal-Kutte",
+    "Stahlorkan · Metal-Kutte", "Rabenschlag · Metal-Kutte",
+    "Filzmantel", "Daunenjacke", "Fliegerjacke · Leder", "Jeansjacke · Oversize",
 }
 
 -- Called only for long hairstyles. Each rig has its own pivot above the folded hood.
 function Coats.collar(look)
+    local cut, male = look.coat or 1, look.body == 1
     local angle = 0.43
-    if hoods[look.coat] then angle = look.body == 1 and 0.75 or 1.05 end
-    if look.coat == 20 then angle = look.body == 1 and 0.72 or 1.20 end
+    if cut >= 23 then
+        angle = male and 0.54 or 0.65
+        if raised[cut] then angle = male and 0.87 or 0.98 end
+        if hoods[cut] then angle = male and 0.95 or 1.18 end
+    elseif hoods[cut] then
+        angle = male and 0.75 or 1.05
+    elseif cut == 20 then
+        angle = male and 0.72 or 1.20
+    end
     return angle + 0.025 * math.max(0, look.build - 5)
 end
 
 -- Pullover, anorak, high-neck stage coat and wrap smock cover the whole shirt.
 Coats.closed = {[4] = true, [10] = true, [17] = true, [18] = true}
 
--- Sleeve length along the two arm segments. Vests tuck only the waist.
-local sleeves = {[3] = -1, [8] = 1.32, [9] = -1, [14] = 0, [15] = -1, [20] = 0, [22] = 0}
+-- Vests tuck only the waist. Short cut-offs leave the shirt untucked.
+local sleeves = {
+    [3] = -1, [8] = 1.32, [9] = -1, [14] = 0, [15] = -1, [20] = 0, [22] = 0,
+    [25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, [39] = -1,
+    [40] = -1, [41] = 0, [42] = -1, [43] = 0, [44] = -1, [45] = -1, [46] = -1, [47] = 0, [48] = -1, [49] = -1,
+}
 function Coats.sleeve(look)
     if look.duty or look.studio or (look.costume or 1) > 1 then return end
     if Coats.names[look.coat] and look.coat > 1 then
@@ -39,15 +64,30 @@ function Coats.sleeve(look)
     end
 end
 
+-- Extra shoulder roll before the running arm swing. The two rigs sweep different arcs at hip height.
+local short = {[23] = true, [25] = true, [27] = true, [35] = true, [36] = true, [37] = true,
+               [41] = true, [43] = true, [47] = true}
+function Coats.runRoom(look)
+    local cut = look and look.coat
+    if not cut or cut < 23 or not Coats.names[cut] or not Coats.sleeve(look) then return 0 end
+    if (look.swim or 1) > 1 and (Pieces.view(look).coat ~= cut or (look.dress or 1) > 1) then return 0 end
+    if look.body == 1 then return 0.035 end
+    return short[cut] and 0.07 or 0.125
+end
+
 -- An open front uses the shirt's own skin, neckline and lower edge.
 function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.coat
     if cut == 1 or not Coats.names[cut] then return end
-    if not Coats.closed[cut] then return Tailoring.outer(look, add, "coat") end
-    rigs[body] = rigs[body] or Rig.new("assets/characters/coats-" .. body .. ".glb")
-    local rig, shape = rigs[body], look.build .. look.fitness
-    local coat = add("coat" .. cut, Fabrics.texture, 15, Fabrics.palette[look.coatColor], shape, rig)
-    coat.variant = look.coatPrint
+    local closed = Coats.closed[cut]
+    if not closed and cut <= 22 then return Tailoring.outer(look, add, "coat") end
+    local library = (closed and "coats-" or "coats-open-") .. body
+    rigs[library] = rigs[library] or Rig.new("assets/characters/" .. library .. ".glb")
+    local rig, shape = rigs[library], look.build .. look.fitness
+    local piece = (closed and "coat" or "openCoat") .. cut
+    local coat = add(piece, Fabrics.texture, 15, Fabrics.palette[look.coatColor or 1], shape, rig)
+    coat.variant = look.coatPrint or 1
+    if not closed then return end
     local name = "coatTrim" .. cut
     local key = Torso.key(body, name, shape, targets)
     local mesh = trims[key] or rig:part(name, targets, animated)

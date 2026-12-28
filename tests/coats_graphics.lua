@@ -17,9 +17,16 @@ for _ = 1, 3 do
     overlay.clear(0x243b42)
     window.finish()
 end
-local dyes = {9, 3, 14, 16, 1, 8, 6, 12, 15, 4, 7, 7, 6, 5, 3, 11, 13, 9, 14, 10}
-local prints = {1, 13, 3, 5, 4, 2, 9, 6, 8, 7, 1, 1, 3, 11, 4, 15, 10, 12, 16, 14}
-dyes[21], prints[21] = 2, 17
+local dyes = {
+    9, 3, 14, 16, 1, 8, 6, 12, 15, 4, 7, 7, 6, 5, 3, 11, 13, 9, 14, 10,
+    2, 12, 3, 9, 5, 14, 5, 16, 3, 13, 6, 8, 15, 1, 9, 11, 4, 1,
+    3, 12, 5, 9, 14, 1, 11, 4, 8, 3, 4, 7, 6, 12,
+}
+local prints = {
+    1, 13, 3, 5, 4, 2, 9, 6, 8, 7, 1, 1, 3, 11, 4, 15, 10, 12, 16, 14,
+    17, 3, 1, 29, 33, 41, 28, 1, 2, 40, 60, 57, 34, 24, 4, 23, 58, 1,
+    1, 3, 28, 4, 1, 6, 2, 1, 1, 13, 29, 1, 1, 3,
+}
 assert(#Coats.names == #dyes + 1 and #prints == #dyes)
 
 local function outfit(body, i)
@@ -56,9 +63,36 @@ local function fitted(look)
     return assert(cloth), assert(trousers)
 end
 
-local function sheet(body, name, setup)
-    Studio.sheet(renderer, "coats-" .. name .. "-" .. body, 5, 4, function(p, i)
+-- Mix corsets, short tops, shirts and a two-piece swimsuit beneath the new jackets.
+local tops = {2, 20, 22, 6, 8, 6, 20, 2, 7, 21, 8, 20, 2, 20, 7, 1, 10,
+              20, 10, 20, 2, 17, 8, 4, 20, 7, 2, 20, 10, 2, 6}
+local function layers(look)
+    if look.coat == 3 then look.outfit, look.top = 8, 2 end
+    if look.coat < 23 then return end
+    look.outfit = 8
+    look.top = tops[look.coat - 22]
+    look.topColor = look.coatColor == 5 and 1 or 2
+    if look.top == 1 or look.top == 7 then
+        look.swimTop, look.swimTopColor = 2, 8
+        look.swimBottom, look.swimBottomColor, look.trousers = 2, 8, 8
+    end
+end
+
+local pages = {
+    {first = 2, last = 21, columns = 5, rows = 4, prefix = "coats-"},
+    {first = 22, last = 39, columns = 6, rows = 3, prefix = "coats-open-"},
+    {first = 40, last = 53, columns = 5, rows = 3, prefix = "coats-ride-"},
+}
+local function sheet(body, name, setup, page)
+    local legacy = page == pages[1]
+    local file = page.prefix .. name .. "-" .. body
+    if arg[3] == "pixels" then file = name end
+    Studio.sheet(renderer, file, page.columns, page.rows, function(p, i)
+        i = i + page.first - 2
+        -- Put the released biker vest beside the new cuts in the last spare tile.
+        if i >= page.last then i = 2 end
         local look = outfit(body, i)
+        if not legacy and arg[3] ~= "pixels" then layers(look) end
         p.yaw, p.id = 0.08, 1
         setup(p, look, i)
         local scale = Stature.scale(body, look.height)
@@ -69,12 +103,34 @@ local function sheet(body, name, setup)
         assert(saved.coat == look.coat and saved.coatColor == look.coatColor and saved.coatPrint == look.coatPrint)
         if name == "wave" then
             p.center = -0.035
-            return 11.10 * scale, (target + 0.095) * scale, 0
+            return (legacy and 11.10 or 10.9) * scale, (target + 0.095) * scale, 0
         end
         local distance = (name == "front" or name == "back") and 10.44 or 8.58
-        return distance * scale, target * scale, 0
+        return (legacy and distance or 7.9) * scale, target * scale, 0
     end)
 end
+
+local function series(body, page)
+    sheet(body, "front", function(_, look) look.coatPrint = 1 end, page)
+    sheet(body, "back", function(p, look) p.yaw, look.coatPrint = math.pi, 1 end, page)
+    sheet(body, "prints", function(p, look)
+        p.yaw, look.build, look.fitness = -0.5, 9, 1
+    end, page)
+    sheet(body, "wave", function(p, look)
+        p.state.wave, p.yaw = 1.1, 0.51
+        look.height, look.build, look.fitness = 1, 1, 7
+    end, page)
+    sheet(body, "seat", function(p, look)
+        p.state.sitting, p.yaw = true, -0.68
+        look.height, look.build, look.fitness = 9, 9, 7
+    end, page)
+    sheet(body, "run", function(p, look, i)
+        p.speed, p.distance, p.yaw = 5.8, i * 0.42, 2.35
+        look.height, look.build, look.fitness, look.hair = 1, 1, 1, 8
+    end, page)
+end
+
+if arg[3] == "pixels" then return require("tests.coats_pixels")(sheet, pages) end
 
 for body = 1, 2 do
     for i = 1, #dyes do
@@ -89,23 +145,9 @@ for body = 1, 2 do
         local c, other = fitted(look)
         assert(c.mesh == b.mesh and other ~= same)
     end
-    sheet(body, "front", function(_, look) look.coatPrint = 1 end)
-    sheet(body, "back", function(p, look) p.yaw, look.coatPrint = math.pi, 1 end)
-    sheet(body, "prints", function(p, look)
-        p.yaw, look.build, look.fitness = -0.5, 9, 1
-    end)
-    sheet(body, "wave", function(p, look)
-        p.state.wave, p.yaw = 1.1, 0.51
-        look.height, look.build, look.fitness = 1, 1, 7
-    end)
-    sheet(body, "seat", function(p, look)
-        p.state.sitting, p.yaw = true, -0.68
-        look.height, look.build, look.fitness = 9, 9, 7
-    end)
-    sheet(body, "run", function(p, look, i)
-        p.speed, p.distance, p.yaw = 5.8, i * 0.42, 2.35
-        look.height, look.build, look.fitness, look.hair = 1, 1, 1, 8
-    end)
+    if not arg[3] then series(body, pages[1]) end
+    if arg[3] ~= "ride" then series(body, pages[2]) end
+    series(body, pages[3])
 end
 assert(not window.visible())
-print("PASS coats | 21 cuts on both rigs, trousers, dyes, prints, front, back, wave, seat and run")
+print("PASS coats | 52 cuts on both rigs, trousers, dyes and prints")

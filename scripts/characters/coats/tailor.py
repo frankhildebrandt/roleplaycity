@@ -29,6 +29,16 @@ def measure_arms(piece, model, sleeve):
 def sleeves(cut, along, wrist):
     """Gather sleeves above a knitted cuff or open them out into a bell."""
     room = cut.arm
+    if cut.style == "kimono":
+        return room + 70 * fade(125, 0, wrist)
+    if cut.style == "wings":
+        return room + 53 * fade(163, 2, wrist)
+    if cut.style in ("short", "sailor", "western"):
+        return room + 9 * fade(cut.cuff + 12, cut.cuff - 6, wrist)
+    if cut.style == "racer":
+        room += 6 * np.cos(along * 0.12) * fade(177, 229, along)
+    if cut.style in ("zip", "knit", "flight"):
+        room += 20 * np.exp(-((wrist - cut.cuff - 41) / 57)**2)
     if cut.style == "fan":
         return room + 68 * fade(195, 0, wrist)
     if cut.style == "studio":
@@ -58,6 +68,26 @@ def hemline(style, x, back):
         return back * (146 + 90 * fade(0, 60, abs(x)) - 128 * fade(115, 184, abs(x)))
     if style == "cape":
         return 0.3 * (x + 135)
+    if style == "parka":
+        return back * (18 + 75 * fade(0, 86, abs(x)) - 93 * fade(99, 175, abs(x)))
+    if style == "knit":
+        return 15 * fade(83, 163, abs(x))
+    if style == "kimono":
+        return 31 * np.cos(0.018 * x) + 35 * back
+    if style == "western":
+        return 43 * fade(151, 59, abs(x)) * (1 - back)
+    if style == "tux":
+        return -47 * (1 - back) * fade(115, 64, abs(x))
+    if style == "compass":
+        return 63 * back * fade(167, 66, abs(x))
+    if style == "glass":
+        return 42 * np.cos(0.030 * x) * back + 21 * fade(120, 45, abs(x))
+    if style == "raven":
+        return 94 * back * fade(154, 46, abs(x)) - 40 * fade(121, 177, abs(x))
+    if style == "felt":
+        return -101 * back * fade(45, 0, abs(x)) - 34 * (1 - back) * fade(151, 68, abs(x))
+    if style == "trucker":
+        return 29 * back - 24 * fade(132, 178, abs(x))
     return 0
 
 
@@ -91,7 +121,10 @@ def shape(piece, block, cut):
     room = cut.chest + (sleeves(cut, v["along"], v["wrist"]) - cut.chest) * arm
     if cut.style == "down":
         room += 11 * np.cos(v["y"] * 0.072) * (1 - arm)
-    if cut.style in ("bomber", "record", "wind"):
+    if cut.style == "watch":
+        quilt = 9 * np.cos((v["y"] - 26) * (2 * np.pi / 58))
+        room += quilt * (1 - arm) * (0.33 + 0.67 * fade(43, 125, abs(v["x"])))
+    if cut.style in ("bomber", "record", "wind", "zip", "fleece", "parka", "rally"):
         room += 13 * fade(92, 240, v["y"]) * (1 - arm)
     room = 5 + (room - 5) * fade(0.044, 0.123, armhole) * fade(0, 94, v["neck"])
     outward = relax(v["normal"], piece.faces, 24)

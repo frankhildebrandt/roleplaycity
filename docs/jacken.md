@@ -1,6 +1,6 @@
 # Jacken
 
-**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 22
+**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 53
 stehen beiden erwachsenen Grundkörpern in jeder Statur offen. Bei den offenen
 Schnitten wählst du die [Schichten darunter](schichten.md) selbst.
 Alle Schnitte lassen sich mit den 16 Farben und 64 Mustern aus dem
@@ -29,11 +29,50 @@ Alle Schnitte lassen sich mit den 16 Farben und 64 Mustern aus dem
 | 20 | Faltencape | Asymmetrischer Überwurf mit gefütterten Falten und schrägem Saum | Petrol, Mondphasen |
 | 21 | Sternenbolero | Puffärmel und achtstrahliger Stern | Altrosa, Fledermäuse |
 | 22 | Arbeitslatz | Latz mit Trägern, separat vom Arbeitsshirt | Marine, Uni |
+| 23 | Kurze Jeansjacke | Brusttaschen mit Druckknöpfen, Taillenbund und Rückenriegel | Kornblume, Fischgrat |
+| 24 | Café-Racer · Lederjacke | Schmale Taille, Stehkragen, abgesteppte Schultern und schräge Reißverschlüsse | Schwarz, Uni |
+| 25 | Kurzblazer | Taillierter Schnitt, fallendes Revers, Dreiviertelärmel und Abnäher | Bordeaux, Glencheck |
+| 26 | Strickcardigan | Langer, lockerer Fall mit großen Knöpfen und breiten Taschen | Sand, Zopfmuster |
+| 27 | Kurzer Zip-Hoodie | Kapuze, geteilte Kängurutasche und weite Ärmel mit Strickbund | Petrol, Konfetti |
+| 28 | Safariweste | Vier Taschen, Gürtelschlaufen und Schnalle | Sand, Fensterkaro |
+| 29 | Küstenparka | Tiefe Kapuze, Regenpatten und geteilter Rückensaum | Tanne, Uni |
+| 30 | Smokingjacke | Figurbetontes Sakko mit Schalkragen, einem Knopf und Einstecktuch | Schwarz, Nadelstreifen |
+| 31 | Strandkimono | Weite Glockenärmel und ein Reiher über Wellen | Eisblau, Hibiskus |
+| 32 | Westernjacke | Spitzer Kragen, Fransen an der Passe und Perlmuttknöpfe | Kastanie, Paisley |
+| 33 | Rallyejacke | Schräge Farbbahnen, Startnummer 27 und breite Bündchen | Mohnrot, Schachbrett |
+| 34 | Wanderfleece | Lockerer Rumpf, Stehkragen, Brusttasche und Bergsilhouette | Salbei, Nordstern |
+| 35 | Matrosenjacke | Kurze Ärmel, eckiger Rückenkragen mit zwei Borten und Anker | Marine, Bretonisch |
+| 36 | Dragonerjacke | Taillierter Rock mit Schulterriegeln, hohen Manschetten und fünf Tressenpaaren | Bordeaux, Kreidestreifen |
+| 37 | Flügelbolero | Kurzer Saum, Spitzenbesatz und zwei Paillettenflügel | Pflaume, Sternenspitze |
+| 38 | Asymmetrische Kapuzenjacke | Schräger Saum, versetzte Schnallen und Reißverschluss am Rücken | Schiefer, Blitze |
+| 39 | Deichwacht · Einsatzweste | Abgesteppte Gurte, Koppelschlaufen, Ausrüstungstaschen und Leuchtfeuer | Marine, Uni |
+| 40 | Salzkurve · Motorradkutte | Taillierte Lederkutte mit breitem Revers und geflügeltem Speichenrad | Schwarz, Uni |
+| 41 | Hafenrost · Motorradkutte | Kurze Jeanskutte, breite Schultern und gekreuzte Kolben im Zahnrad | Kornblume, Fischgrat |
+| 42 | Fernfahrt · Tourenkutte | Verlängerter Rücken mit Kompassrose und Kartentasche | Sand, Fensterkaro |
+| 43 | Glutwind · Chopperkutte | Tiefe Armausschnitte, geschnürte Frontspitzen und Flamme | Bordeaux, Kreidestreifen |
+| 44 | Nachtflug · Rennkutte | Schräge Passe, kontrastierende Armlöcher und Integralhelm | Petrol, Uni |
+| 45 | Eisenriff · Metal-Kutte | Offene Brusttaschen, Nieten und E-Gitarre mit sechs Wirbeln | Marine, Ringel |
+| 46 | Düsterflut · Metal-Kutte | Langer Bogensaum, Sanduhr und zwei Ketten am Rücken | Pflaume, Nadelstreifen |
+| 47 | Widderhorn · Metal-Kutte | Zickzacksaum, doppelte Nietenreihen und Widderschädel | Schiefer, Uni |
+| 48 | Stahlorkan · Metal-Kutte | Einseitige Schnürung, schräger Bund und Blitz über gekreuzten Trommelstöcken | Mohnrot, Uni |
+| 49 | Rabenschlag · Metal-Kutte | Schmale Schultern, Federbesatz und Rabe über dem langen Rückenzipfel | Schwarz, Spinnennetz |
+| 50 | Filzmantel | Breites Revers, zwei Knopfreihen, Rückenriegel und Gehschlitz | Schiefer, Glencheck |
+| 51 | Daunenjacke | Kapuze, gewölbte Steppbahnen und Kordeln am Saum | Ocker, Uni |
+| 52 | Fliegerjacke · Leder | Lockerer Schnitt, breiter Kontrastkragen und seitliche Schnallen | Kastanie, Uni |
+| 53 | Jeansjacke · Oversize | Tiefer Bund, Kellerfalten, große Pattentaschen und geschwungener Rücken | Kornblume, Fischgrat |
 
 Die vier Crews sind erfunden. Ihre [Motive](../scripts/characters/coats/badges.py)
 erscheinen vorn als kleiner Aufnäher und hinten als großes Emblem. Sie bleiben
 beim Umfärben erhalten. Die Arbeitskleidung hat rein optische Details. Die
 Warnstreifen verwenden das Kontrastband des Stoffs.
+
+Alle Schnitte ab 23 sind offen. Unter dem Kurzblazer bleibt das Shirt sichtbar,
+unter der kurzen Jeansjacke die Schnürung einer Korsage. Zum Strandkimono passen
+ein Triangel-Bikini und ein einseitiges Crop-Top. Die [Deichwacht](../scripts/characters/coats/outdoor.py)
+ist eine erfundene Inselwache. Ihre Weste verleiht keine Dienstrechte. Die fünf
+[Motorradkutten](../scripts/characters/coats/riders.py) und fünf
+[Metal-Kutten](../scripts/characters/coats/metal.py) haben eigene, direkt aus
+Stoffbahnen, Nähten und Beschlägen aufgebaute Rückenbilder.
 
 ## Einbindung
 
@@ -41,26 +80,33 @@ Warnstreifen verwenden das Kontrastband des Stoffs.
 liest `coat`, `coatColor` und `coatPrint` aus dem Look. Bei Platz 1 oder einer
 unbekannten Nummer fügt der Aufruf nichts hinzu. Bei den geschlossenen Schnitten
 4, 10, 17 und 18 verdecken `coatN` und `coatTrimN` das gewählte Oberteil. Beim
-Ablegen wird es wieder sichtbar. Die offenen Schnitte `openCoatN` und die
-klassischen Jacken `jacketN` stammen aus der Bibliothek `separates`. Sie lassen
-den gewählten Ausschnitt, den Aufdruck und die sichtbaren Hautflächen frei.
+Ablegen wird es wieder sichtbar. Die offenen Schnitte `openCoatN` bis 22 und
+die klassischen Jacken `jacketN` stammen aus der Bibliothek `separates`. Für
+23 bis 53 lädt die Garderobe beim ersten Anziehen je Grundkörper die eigene
+Bibliothek `coats-open`. Jeder Schnitt fügt ein Stoffmesh hinzu. Das Oberteil
+darunter behält seinen Ausschnitt, seinen Aufdruck und die sichtbare Haut.
 Auch bei gleichen Outfit- und Hosennummern wird die Hose einzeln geladen.
 Shorts, Schuhe und Handschuhe bleiben eigene Schichten. In der Prüfung für lange
 Frisuren liefert `Coats.collar(look)` den Haarwinkel einschließlich Staturzuschlag.
 
+Für die neuen Schnitte liefert `Coats.runRoom(look)` je nach Grundkörper und
+Saumhöhe die zusätzliche Schulterdrehung beim Laufen. Bei älteren Schnitten,
+im Dienst und im Studio bleibt der Zuschlag null.
+
 Die Stofffläche nutzt Material 15. `TEXCOORD_1.x` trennt Druck, Kontrastbänder,
-Nähte, Spitzenborten und Knöpfe. `TEXCOORD_1.y` führt die Spitze von der freien
-Kante zur Naht. Der Stoff bleibt überall blickdicht. Die sichtbaren Bereiche
-von Hals und Armen erhalten mit Material 1 über `lowerSkin()` die zur Figur
-gehörende Hautkarte einschließlich Tätowierungen.
+Nähte, Spitzenborten, Knöpfe und Pailletten. `TEXCOORD_1.y` führt die Spitze von
+der freien Kante zur Naht. Die umgeschlagenen Kanten der neuen Schnitte messen
+je nach Stoff 3 bis 14 mm. Der Filzmantel folgt unterhalb der Hüfte beiden
+Oberschenkeln. Die kurzen Kutten 41, 43 und 47 lassen den Shirtbund frei.
 
 ## Herstellung und Prüfung
 
 Der [Generator](../scripts/characters/coats/build.py) nutzt die lokalen
 [CC0-Formdaten und Gelenke](../assets/characters/README.md) sowie die
 Schnittwerkzeuge für Wäsche, Oberteile und Kleider. Er schreibt
-`coats-male.glb` und `coats-female.glb` nach `assets/characters/`.
-Mit `--output` lässt sich ein anderes Ziel wählen.
+`coats-male.glb`, `coats-female.glb`, `coats-open-male.glb` und
+`coats-open-female.glb` nach `assets/characters/`. Mit `--open-only` erzeugt er
+nur die beiden Erweiterungen. Mit `--output` lässt sich ein anderes Ziel wählen.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/coats/build.py
@@ -71,10 +117,24 @@ luajit tests/coats.lua
 Die Geometrieprüfung vergleicht Skelett, Gewichte, Hals- und Handanschlüsse,
 Stoffmasken und geschlossene Querschnitte an Brust und Bund für alle 63
 Kombinationen aus Statur und Muskulatur je Grundkörper. Sie prüft auch den
-Überlappungsbereich der sieben Hosen und der Shorts. Der Lua-Test variiert
-alle 1.024 Farb- und Musterpaare je Schnitt.
+Überlappungsbereich der sieben Hosen und der Shorts. Bei den Erweiterungen
+misst sie die Öffnung vorn, die Weite an der Taille und die Position beider
+Ärmelenden oder Armlöcher sowie die elf Rückenbilder der Einsatzweste und der
+Kutten. Der Lua-Test variiert alle 1.024 Farb- und Musterpaare je Schnitt und
+liest einen gespeicherten Arbeitslatz wieder ein. Er prüft für jeden Platz
+den Einzelkauf und die Rückkehr zum vorherigen Outfit nach dem Ablegen.
 
-Nach Registrierung im Grafiktest erzeugt `./build-public/roleplaycity check3d coats`
-im verborgenen Fenster zwölf Tafeln in `build/`. Die Dateien heißen
-`coats-<Ansicht>-<Körper>.png`. Die Ansichten `front`, `back`, `prints`,
-`wave`, `seat` und `run` zeigen beide Körpermodelle mit den Nummern 1 und 2.
+`./build-public/roleplaycity check3d coats` erzeugt im verborgenen Fenster
+36 Tafeln in `build/`. Jede Serie zeigt die Ansichten `front`, `back`, `prints`,
+`wave`, `seat` und `run` für die Körpermodelle 1 und 2.
+
+| Dateiname | Inhalt |
+| --- | --- |
+| `coats-<Ansicht>-<Körper>.png` | Plätze 2–21 |
+| `coats-open-<Ansicht>-<Körper>.png` | Plätze 22–39 |
+| `coats-ride-<Ansicht>-<Körper>.png` | Plätze 40–53 und die frühere Bikerkutte 3 zum Vergleich |
+
+`check3d coats open` erzeugt die letzten beiden Serien, `check3d coats ride`
+nur die dritte. `check3d coats pixels` färbt Shirt, Korsage, Crop oder Bikini
+um und misst die Farbänderung vorn sowie die Blickdichte am mittleren Rücken
+im Stand, im Schritt, im Sitzen und bei zwei extremen Staturen.

@@ -1,4 +1,7 @@
 local Fabrics = require("games.linden.character.fabrics")
+local Look = require("games.linden.character.look")
+local Ownership = require("games.linden.character.ownership")
+local Dressing = require("games.linden.editor.dressing")
 local bodies = {"male", "female"}
 local loads = {}
 
@@ -14,7 +17,11 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 22)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 53 and Look.limits.coat == #Coats.names)
+local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
+local legacy = Look.decode(saved)
+assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
+assert(Coats.names[legacy.coat] == "Arbeitslatz" and Look.encode(legacy) == saved)
 local names = {}
 for _, label in ipairs(Coats.names) do
     assert(label:find("%S") and not names[label])
@@ -24,6 +31,34 @@ for _, look in ipairs({{}, {coat = 1}, {coat = 0}, {coat = #Coats.names + 1}}) d
     Coats.fit(look)
 end
 assert(not next(loads))
+assert(Coats.runRoom() == 0 and Coats.runRoom({coat = 54}) == 0)
+assert(Coats.runRoom({body = 2, coat = 41}) < Coats.runRoom({body = 2, coat = 51}))
+assert(Coats.runRoom({body = 1, coat = 51}) < Coats.runRoom({body = 2, coat = 51}))
+assert(Coats.runRoom({coat = 41, swim = 5}) == 0)
+
+-- A single grant must unlock the chosen cut and taking it off must restore every layer.
+local function choose(body, top)
+    local base = Look.neutral()
+    base.body = body
+    Dressing.set(base, "swimTop", 2)
+    Dressing.set(base, "swimBottom", 2)
+    Dressing.set(base, "top", top)
+    Dressing.set(base, "coatColor", 12)
+    Dressing.set(base, "coatPrint", 53)
+    local saved, inventory = Look.encode(base), Ownership.add(nil, base)
+    for cut = 2, #Coats.names do
+        local draft = Look.decode(saved)
+        Dressing.set(draft, "coat", cut)
+        local look = Look.decode(Look.encode(draft))
+        assert(look.coat == cut and look.coatColor == 12 and look.coatPrint == 53)
+        assert(look.top == top and look.swimTop == 2 and look.swimBottom == 2)
+        assert(not Ownership.accept(inventory, base, look, false, false))
+        local granted = Ownership.add(inventory, look)
+        assert(Ownership.has(granted, "coat", cut) and Ownership.accept(granted, base, look, false, false))
+        Dressing.set(look, "coat", 1)
+        assert(Look.encode(look) == saved)
+    end
+end
 
 -- Keep the trim alive across dye changes. A different tattoo still needs a fresh surface.
 local function fit(look)
@@ -41,7 +76,9 @@ local function fit(look)
     local cloth, trim = parts[2], parts[3]
     assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint)
     if not Coats.closed[look.coat] then
-        assert(#parts == 2 and cloth.mesh.path == "assets/characters/separates-" .. bodies[look.body] .. ".glb")
+        local family = look.coat <= 22 and "separates-" or "coats-open-"
+        assert(#parts == 2 and cloth.mesh.path == "assets/characters/" .. family .. bodies[look.body] .. ".glb")
+        assert(cloth.mesh.build == look.build and cloth.mesh.fitness == look.fitness)
         return
     end
     assert(#parts == 3)
@@ -54,9 +91,24 @@ local function fit(look)
     return trim.mesh
 end
 
+local sleeves = {[25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, [39] = -1}
+for cut = 40, 49 do sleeves[cut] = -1 end
+for _, cut in ipairs({41, 43, 47}) do sleeves[cut] = 0 end
 for body = 1, 2 do
+    for _, top in ipairs({1, 2, 6, 7, 20, 22}) do choose(body, top) end
+    local path = "assets/characters/coats-open-" .. bodies[body] .. ".glb"
     for cut = 2, #Coats.names do
         local look = {body = body, coat = cut, build = 5, fitness = 4}
+        if cut <= 23 then assert(not loads[path]) end
+        assert((Coats.runRoom(look) > 0) == (cut >= 23))
+        if cut >= 23 then
+            assert(not Coats.closed[cut] and Coats.sleeve(look) == (sleeves[cut] or 1.86))
+            for key, value in pairs({duty = true, studio = true, costume = 2}) do
+                look[key] = value
+                assert(not Coats.sleeve(look) and Coats.runRoom(look) == 0)
+                look[key] = nil
+            end
+        end
         local angle = Coats.collar(look)
         assert(angle > 0 and angle < 1.3)
         look.build = 9
@@ -78,5 +130,6 @@ for body = 1, 2 do
             end
         end
     end
+    assert(loads[path])
 end
-print("PASS coats | both rigs, 21 cuts, 63 shapes and 1024 colour/print pairs per cut")
+print("PASS coats | both rigs, 52 cuts, 63 shapes and 1024 colour/print pairs per cut")
