@@ -10,13 +10,19 @@ local Templates = require("games.linden.editor.templates")
 local presets = {5, 6}
 local edits = {
     {tip = 6, noseLength = 5, browTilt = 6, chest = 5, hair = 65, beard = 1, beardCut = 26, shoeCut = 14, shoeAccent = 11},
-    {eyes = 5, spacing = 5, freckles = 3, liftL = 4, dress = 4, stockings = 19, stockingsCuff = 7},
+    {eyes = 5, spacing = 5, freckles = 3, liftL = 4, dress = 4, stockings = 19, stockingsCuff = 7,
+        fullness = 8, thighSize = 6, armSize = 7},
 }
 local selected = {}
 for slot, preset in ipairs(presets) do
     local draft = Look.decode(Templates.codes[preset])
     for field, value in pairs(edits[slot]) do draft[field] = value end
-    if slot == 1 then draft.shoes = 4 else draft.socks = 4 end
+    if slot == 1 then
+        draft.shoes = 4
+    else
+        -- Choosing a dress separates the original jacket and vest. Socks remain independent.
+        draft.outfit, draft.jacket, draft.vest = 8, 3, 2
+    end
     selected[slot] = Look.encode(draft)
 end
 
@@ -43,6 +49,7 @@ function Pair:walk(me, other, elapsed, received)
     if state == "editor" then
         if elapsed > 0.35 then
             assert(me.state.look ~= selected[self.slot], "An unsaved draft was replicated")
+            assert(Look.encode(self.client.editor.draft) == selected[self.slot], "Unexpected layers in editor")
             self.client.editor:save()
             self:stage("appearance")
         end
