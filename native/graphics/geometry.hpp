@@ -44,8 +44,13 @@ class Geometry {
     void upload();
     void release();
 #ifdef RPC_GPU
+    std::size_t bytes() const { return buffer.bytes(); }
     const gpu::MeshBuffer& mesh() const { return buffer; }
 #else
+    // Include both UV streams in the budget even when one buffer is absent.
+    std::size_t bytes() const {
+        return std::size_t(gpu.vertexCount) * (2 * sizeof(Vector3) + 2 * sizeof(Vector2) + sizeof(Color));
+    }
     const Mesh& mesh() const { return gpu; }
 #endif
     const Sphere& bounds() const { return sphere; }

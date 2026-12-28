@@ -13,6 +13,7 @@ clock = {now = function() time = time + 0.005 return time end}
 local function mesh(kind)
     local g = {upload = function() end, triangle = function() end, box = function() end}
     live[g], uploads = kind, uploads + 1
+    function g:bytes() return 1024 end
     function g:release()
         assert(live[self], "Mesh released twice")
         live[self] = nil
@@ -316,6 +317,7 @@ local function fixtures()
 end
 
 streaming()
+require("tests.mesh_cache")(mesh, live)
 TerrainBatch = batch
 models()
 prediction()

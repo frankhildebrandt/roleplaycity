@@ -16,13 +16,14 @@ class MeshBuffer {
     static SDL_GPUVertexInputState input(bool person);
     enum class Range { all, opaque, foliage };
     uint32_t foliage{};
+    uint32_t bytes() const { return storage; }
     bool valid() const { return vertices.get() != nullptr; }
     explicit operator bool() const { return valid(); }
     void draw(SDL_GPURenderPass* pass, uint32_t instances = 1, Range range = Range::all) const;
 
   private:
     MeshStorage vertices, indices;
-    uint32_t count{}, morphOffset{};
+    uint32_t count{}, morphOffset{}, storage{};
     bool person{};
     SDL_GPUIndexElementSize elementSize{SDL_GPU_INDEXELEMENTSIZE_16BIT};
 };

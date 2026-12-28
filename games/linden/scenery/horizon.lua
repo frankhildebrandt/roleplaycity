@@ -86,7 +86,7 @@ function Horizon:setQuality(range, detail)
     self.range, self.detail, self.dirty = range, detail, true
 end
 
-function Horizon:request(cx, cz)
+function Horizon:request(cx, cz, cache)
     self.cx, self.cz, self.dirty = cx, cz, false
     local required, queue = {}, {}
     local x0, z0 = floor((cx + 24) / width) * width - 24, floor((cz + 24) / width) * width - 24
@@ -96,14 +96,14 @@ function Horizon:request(cx, cz)
             divide(self, required, queue, x0 + i * width, z0 + j * width, width)
         end
     end
-    release(self.required, self.patches, required)
+    release(self.required, self.patches, required, cache)
     table.sort(queue, function(a, b) return a.distance > b.distance end)
     self.required, self.queue = required, queue
 end
 
 -- Swap complete covers together so each building belongs to exactly one mesh.
-local function publish(self)
-    release(self.patches, self.required)
+local function publish(self, cache)
+    release(self.patches, self.required, nil, cache)
     self.patches, self.required, self.rows = self.required, nil, {}
     self.batch = TerrainBatch.new()
     for _, patch in pairs(self.patches) do
@@ -121,17 +121,18 @@ end
 function Horizon:update(player, warmup, tiles, deadline)
     local x = tiles and tiles.cx or floor(player.x / 48 + 0.5) * 48
     local z = tiles and tiles.cz or floor(player.z / 48 + 0.5) * 48
-    if self.dirty or x ~= self.cx or z ~= self.cz then self:request(x, z) end
+    local cache = tiles and tiles.cache
+    if self.dirty or x ~= self.cx or z ~= self.cz then self:request(x, z, cache) end
     if self.required then
         if deadline and #self.queue > 0 and clock.now() >= deadline then return end
         deadline = deadline or (clock.now() + (warmup and 10 or self.detail == 1 and 0.0015 or 0.003))
         while #self.queue > 0 do
             local patch = table.remove(self.queue)
-            patch.mesh = Ground.patch(patch)
+            patch.mesh = cache and cache:take(patch) or Ground.patch(patch)
             if #self.queue > 0 and clock.now() >= deadline then return end
         end
         if tiles and #tiles.queue > 0 then return end
-        publish(self)
+        publish(self, cache)
     end
     if tiles then tiles:publish() end
 end

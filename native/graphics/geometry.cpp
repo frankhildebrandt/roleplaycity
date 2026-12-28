@@ -193,7 +193,6 @@ void Geometry::particle(float x, float y, float z, float phase, float seed) {
     }
 }
 
-// Both backends copy the staging arrays before returning.
 #ifdef RPC_GPU
 // Put only the masked leaves at the back. The two ranges share a vertex buffer and one depth draw.
 static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<Color>& colors,
@@ -219,6 +218,7 @@ static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<
 }
 #endif
 
+// Both backends copy the staging arrays before returning.
 void Geometry::upload() {
     if (vertices.empty()) return;
     release();
@@ -308,6 +308,7 @@ void bindGeometry(sol::state& lua) {
         g.triangle({x, y, z}, {bx, by, bz}, {cx, cy, cz}, rgb);
     });
     shape.set_function("upload", &Geometry::upload);
+    shape.set_function("bytes", &Geometry::bytes);
     shape.set_function("release", &Geometry::release);
 }
 } // namespace rpc

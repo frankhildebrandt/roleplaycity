@@ -147,7 +147,8 @@ MeshBuffer::MeshBuffer(const Mesh& mesh, std::span<const float> joints,
         count = bytes / sizeof(*mesh.indices);
         data = std::as_bytes(std::span{mesh.indices, count});
     }
-    MeshTransfer upload(uploadSize(uint64_t(vertexBytes) + data.size()));
+    storage = uploadSize(uint64_t(vertexBytes) + data.size());
+    MeshTransfer upload(storage);
     pack(upload.data(), mesh, joints, morphs);
     if (!data.empty()) std::memcpy(upload.data() + vertexBytes, data.data(), data.size());
     vertices = upload.buffer(SDL_GPU_BUFFERUSAGE_VERTEX, vertexBytes);

@@ -1,4 +1,5 @@
 local release = require("engine.client.release_meshes")
+local Cache = require("engine.client.mesh_cache")
 local Tiles = {}
 Tiles.__index = Tiles
 local abs, max = math.abs, math.max
@@ -8,6 +9,7 @@ local budgetSeconds = {0.001, 0.0015, 0.0015}
 
 function Tiles.new(grid, scenery)
     return setmetatable({
+        cache = scenery.cacheBytes and Cache.new(scenery.cacheBytes),
         grid = grid, scenery = scenery, loaded = {}, queue = {}, range = 2, detail = 2,
     }, Tiles)
 end
@@ -20,6 +22,7 @@ end
 function Tiles:release()
     release(self.pending, self.loaded)
     release(self.loaded)
+    if self.cache then self.cache:clear() end
     self.loaded, self.pending, self.queue, self.cells = {}, nil, {}, nil
     self.x, self.z, self.cx, self.cz, self.synchronized = nil, nil, nil, nil, nil
 end
@@ -28,7 +31,7 @@ end
 function Tiles:publish()
     self.synchronized = true
     if not self.pending then return end
-    release(self.loaded, self.pending)
+    release(self.loaded, self.pending, nil, self.cache)
     self.loaded, self.pending = self.pending, nil
 end
 
@@ -53,11 +56,11 @@ local function selectCells(self, point)
             end
         end
     end
-    release(self.pending, self.loaded, selected)
+    release(self.pending, self.loaded, selected, self.cache)
     if self.synchronized then
         self.pending = selected
     else
-        release(self.loaded, selected)
+        release(self.loaded, selected, nil, self.cache)
         self.loaded = selected
     end
     self.cells, self.cx, self.cz, self.radius = cells, cx, cz, radius
@@ -97,10 +100,12 @@ function Tiles:update(point, budget)
         local tile = table.remove(self.queue)
         local id = tile.cell.id
         local old = target[id]
-        tile.mesh = self.scenery.tile(tile.cell, tile.detail)
+        tile.mesh = self.cache and self.cache:take(tile) or self.scenery.tile(tile.cell, tile.detail)
         target[id] = tile
         if old and self.loaded[id] == old then self.loaded[id] = tile end
-        if old then old.mesh:release() end
+        if old then
+            if self.cache then self.cache:keep(old) else old.mesh:release() end
+        end
         if clock.now() >= deadline then break end
     end
     return deadline

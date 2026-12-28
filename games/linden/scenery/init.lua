@@ -14,6 +14,7 @@ local Doors = require("games.linden.scenery.doors")
 local Motion = require("games.linden.doors.motion")
 local Scenery = {
     fixedLights = true,
+    cacheBytes = 128 * 1024 * 1024,
     door = Doors.new, drawDoor = Doors.draw,
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.clocks"),
