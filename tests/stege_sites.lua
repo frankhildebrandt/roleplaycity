@@ -86,7 +86,7 @@ local function stairs(site, u, run, control)
             local after = Levels.view(world, p.state.floor):height(p.x, p.z)
             assert(not p.state.lift and abs(after - before) < 0.075)
             local v = (p.z - site.z)*site.facing
-            if p.speed == 0 or v < -site.length-0.98 then return v, after end
+            if p.speed == 0 or move.z ~= site.facing and v < -site.length-0.98 then return v, after end
         end
         error("Stair test did not reach either end")
     end

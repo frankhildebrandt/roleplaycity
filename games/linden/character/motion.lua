@@ -61,7 +61,9 @@ local function describe(self, time, player, seated)
     frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
     frame.air, frame.sink = self.leap.air, self.leap.sink
-    frame.gaze, frame.elevation = self.face.yaw * free, self.face.pitch * free
+    frame.lead = self.torso.lead * frame.body * free * (1 - self.hold.ear) * (1 - 0.65 * self.act.load)
+    frame.brace = min(1, math.abs(frame.lead) * 3.2) * min(1, self.torso.approach / 5.8)
+    frame.gaze, frame.elevation = self.face.yaw * free + frame.lead, self.face.pitch * free
     return frame, (1 - self.hold.ear) * free
 end
 
@@ -105,7 +107,7 @@ function Motion:apply(player, time, actors, world)
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
     if state.climb then climb(self, player, dt) end
-    self:hair(self.yaw + face.yaw, dt, frame.phase)
+    self:hair(self.yaw + face.yaw + frame.lead, dt, frame.phase)
 end
 
 -- Sink onto bent knees with both soles in place. Lengths are in metres for a leg of 0.88 m.

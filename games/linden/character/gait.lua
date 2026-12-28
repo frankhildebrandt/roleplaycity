@@ -1,3 +1,4 @@
+local advance = require("games.linden.character.animation.stride")
 local Foot = require("games.linden.character.animation.foot")
 local Leg = require("games.linden.character.animation.leg")
 local Rotation = require("games.linden.character.animation.rotation")
@@ -16,7 +17,8 @@ function Gait.new(pose, sole)
     return setmetatable({
         pose = pose, legs = {left, right}, feet = {Foot.new(pose, "l", -1, sole), Foot.new(pose, "r", 1, sole)},
         phase = 0, move = 0, run = 0, sag = 0, offset = 0, side = 0, scale = (left.upper + left.lower) / 0.88,
-        x = 0, z = -1, grade = 0, pace = 0, length = 1, stagger = 0, sway = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
+        x = 0, z = -1, grade = 0, pace = 0, length = 1, pivot = 0, lead = 0,
+        stagger = 0, sway = 0, pelvis = Rotation.new(), inverse = Rotation.new(),
     }, Gait)
 end
 
@@ -38,59 +40,17 @@ function Gait:ground(x, z, yaw, foot)
     return back + slope * heel, atan(slope, 1)
 end
 
--- Close the feet after a stop or a turn on the spot. Returns the extra cycles per second.
-local function fidget(self, speed)
-    if speed >= 0.3 then return 0 end
-    local left, right = self.feet[1], self.feet[2]
-    if not left.planted or not right.planted then return 1.5 * (1 - speed / 0.3) end
-    local strayed = max(left:strayed(self), right:strayed(self))
-    self.restless = strayed > (self.restless and 0.25 or 1)
-    return self.restless and 3 * (1 - speed / 0.3) or 0
-end
-
--- Set off with the foot further behind. After a change of speed or course, hurry or wait until the cycle fits
--- the standing foot again. Returns the pace of the cycle against the distance covered.
-local function adapt(self, speed)
-    local left, right = self.feet[1], self.feet[2]
-    local still = speed < 0.3
-    if self.still and not still and left.planted and right.planted then
-        local a, b = left:moment(self), right:moment(self)
-        self.phase = a > b and b + 0.5 or a
-    end
-    self.still = still
-    if still or left.planted == right.planted then return 1 end
-    local foot = left.planted and left or right
-    return max(0.4, min(3, 1 + 6 * (foot:moment(self) - foot.phase)))
-end
-
--- Advance the cycle by the distance covered, so the stride length follows the speed. Course and pace of the next
--- footprints change smoothly, and steep ground shortens them.
-local function advance(self, speed, shift, dt, snap)
-    local follow = snap and 1 or 1 - exp(-15 * dt)
-    if shift.travel > 0 then
-        self.x = self.x + (shift.x / shift.travel - self.x) * follow
-        self.z = self.z + (shift.z / shift.travel - self.z) * follow
-        self.grade = self.grade + (min(0.6, abs(shift.y) / shift.travel) - self.grade) * follow
-    end
-    local pace = self.now.stride * self.scale * (1 - 0.5 * self.grade)
-    self.length = pace
-    local extra = snap and 0 or fidget(self, speed)
-    local reach = speed > 0 and speed / (speed / pace + extra) or 0
-    self.pace = self.pace + (reach - self.pace) * follow
-    if snap and speed < 0.3 then self.phase = 0 end
-    self.phase = (self.phase + shift.travel / pace * (snap and 1 or adapt(self, speed)) + extra * dt) % 1
-end
-
--- Lower the hips while a foot on the ground or close to landing is out of reach, as on stairs or steep ground.
+-- Test the rotated hip sockets against the soles, leaving half a percent of leg length for a soft knee.
 local function yield(self, dt)
     local need = 0
     for i, foot in ipairs(self.feet) do
         local leg, ankle = self.legs[i], foot.ankle
         local weight = foot.planted and 1 or smooth((foot.swing - 0.55) / 0.45)
         if weight > 0 then
-            local x, z = ankle.x - leg.hx, ankle.z - leg.hz - leg.depth
-            local limit = 0.9985 * (leg.upper + leg.lower)
-            local missing = leg.height + leg.hy + self.offset - ankle.y - sqrt(max(0, limit^2 - x*x - z*z))
+            local hx, hy, hz = Rotation.apply(self.pelvis, leg.hx, leg.hy, leg.hz)
+            local x, z = ankle.x - hx, ankle.z - hz - leg.depth
+            local limit = 0.995 * (leg.upper + leg.lower)
+            local missing = leg.height + hy + self.offset - ankle.y - sqrt(max(0, limit^2 - x*x - z*z))
             need = max(need, min(0.16, missing) * weight)
         end
     end

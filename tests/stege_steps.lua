@@ -62,13 +62,13 @@ local function traverse(site, speed, direction, body, size)
 end
 
 -- At 144 Hz a late change to the next tread would move the shoe by 30 cm in a single frame.
--- Supply a fresh position every three server ticks so playback can retain the previous snapshot.
-local function smooth(site, speed, direction, style)
+-- Cover both 30 Hz playback and the slower 20 Hz sample stream.
+local function smooth(site, speed, direction, style, interval)
     local f = walker(site, speed, direction, site.id, 5, style)
     local p, actors, last = f.player, Actors.new(), {}
     local dt, limit = 1/144, speed > 5.8 and 0.28 or 0.24
     for frame = 0, (site.length - site.deck + 3.1)/speed/dt do
-        local tick = math.floor(frame*20/144)*3
+        local tick = math.floor(frame*60/144/interval)*interval
         local z = p.z + direction*speed*site.facing*tick/60
         actors:update({{x = p.x, z = z, yaw = p.yaw, speed = speed, state = p.state}}, dt, tick)
         f.player = actors.visible[1]
@@ -117,7 +117,10 @@ for _, site in ipairs(Plan.sites) do
     for style = 1, 6 do
         stop(site, style)
         for direction = -1, 1, 2 do
-            for _, speed in ipairs(speeds) do smooth(site, speed, direction, style) end
+            for _, speed in ipairs(speeds) do
+                smooth(site, speed, direction, style, 2)
+                smooth(site, speed, direction, style, 3)
+            end
         end
     end
 end

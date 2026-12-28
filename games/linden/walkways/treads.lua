@@ -21,7 +21,8 @@ local function surface(site, root, anchor)
 end
 
 -- On the way down, measure from the ankle so the next tread stays within reach.
--- Only the predicted landing moves towards a new target. Finish aligning it before contact.
+-- Ease the predicted landing towards its tread. Lock that tread through stance and push-off, including
+-- the first frame after release. Small corrections to the predicted root must never move a planted foot.
 local function footprint(foot, at, gait, site, lock, dt)
     local root = gait.root
     local mid = cos(root.yaw+at.yaw)*(foot.front+0.018)/2
@@ -32,12 +33,12 @@ local function footprint(foot, at, gait, site, lock, dt)
     local hold = Plan.tread + back*max(0, -root.cos*site.facing)
     local margin = at == foot.to and foot.swing <= 0.5 and 0.19 or hold
     margin = margin + (0.21-margin)*gait.run
-    if lock.anchor and goal ~= v and math.abs(v-lock.anchor+guide-back) < margin then
+    if lock.anchor and (not dt or goal ~= v and math.abs(v-lock.anchor+guide-back) < margin) then
         goal = lock.anchor
     end
     lock.anchor = goal
     if dt and lock.aim then
-        goal = lock.aim + (goal-lock.aim)*min(1, 30*dt + ease(foot.swing, 0.80, 0.97))
+        goal = lock.aim + (goal-lock.aim)*min(1, 30*dt + 0.55*ease(foot.swing, 0.80, 0.99))
     end
     lock.aim = dt and goal
     local shift = (goal - v)*site.facing/root.scale

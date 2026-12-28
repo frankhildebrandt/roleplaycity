@@ -32,14 +32,16 @@ end
 
 local thigh, shank, sole, turn = Rotation.new(), Rotation.new(), Rotation.new(), Rotation.new()
 
--- Reach an ankle below the turned pelvis. The knee points along its own heading, and an airborne foot
--- hangs from the shank instead of keeping its angle to the ground.
+-- Keep the knee over its own foot during a pivot. A high returning heel opens the thigh a little so the
+-- knees can pass one another. The airborne foot hangs from the shank.
 function Leg:solve(ankle, pelvis, inverse, offset)
     local pose = self.pose
     local hx, hy, hz = Rotation.apply(pelvis, self.hx, self.hy, self.hz)
     local x, z = ankle.x - hx, ankle.z - hz - self.depth
     local drop = self.height + hy + offset - ankle.y
-    local c, s = cos(ankle.knee), sin(ankle.knee)
+    local high = ankle.free * min(1, max(0, (0.57 - drop) * 4))
+    local kneeYaw = self.sign * (min(0.055, self.sign * ankle.knee) - 0.26 * high)
+    local c, s = cos(kneeYaw), sin(kneeYaw)
     local lateral, forward = x * c - z * s, -(x * s + z * c)
     local vertical = sqrt(max(0, drop*drop + lateral*lateral - self.span^2))
     local roll = atan(lateral, drop) - atan(self.span, vertical)
@@ -48,7 +50,7 @@ function Leg:solve(ankle, pelvis, inverse, offset)
     local hip = atan(forward, vertical) + acos(max(-1, min(1, (distance^2 + a*a - b*b) / (2 * a * distance))))
     local knee = -acos(max(-1, min(1, (distance^2 - a*a - b*b) / (2 * a * b))))
     local lift, bend = hip - self.front, knee - self.back + self.front
-    Rotation.euler(turn, 0, ankle.knee, roll)
+    Rotation.euler(turn, 0, kneeYaw, roll)
     Rotation.multiply(thigh, turn, Rotation.around(thigh, 1, 0, 0, lift))
     Rotation.multiply(shank, turn, Rotation.around(shank, 1, 0, 0, lift + bend))
     local pitch = ankle.pitch + (max(ankle.low, lift + bend + ankle.droop) - ankle.pitch) * ankle.free

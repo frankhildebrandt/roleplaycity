@@ -51,9 +51,11 @@ end
 local function land(self, stride, remaining)
     local now, to = stride.now, self.to
     local ahead = (remaining + now.lead * now.contact) * stride.pace
-    to.x = self.sign * now.track * stride.scale + stride.x * ahead
-    to.z = self.rest - self.sign * stride.stagger + stride.z * ahead
-    to.yaw = -self.sign * now.splay
+    local spread = (max(0.028 + 0.018 * stride.run, now.track) + 0.076 * stride.pivot) * stride.scale
+    local side = stride.x * min(0.18, ahead)
+    to.x = self.sign * max(0.73 * spread, spread + self.sign * side * (1 - 0.55 * stride.pivot))
+    to.z = self.rest - self.sign * stride.stagger + stride.z * ahead * (1 - 0.36 * stride.pivot)
+    to.yaw = -self.sign * now.splay + stride.lead
     to.y, to.tilt = stride:ground(to.x, to.z, to.yaw, self)
 end
 
@@ -70,23 +72,29 @@ end
 
 -- Swing from the last footprint to the next one. A fast foot leaves and lands with some speed of its own. Between
 -- two heights it passes above their connecting line to clear the edge of a step.
-local function travel(self, now, s)
+local function travel(self, stride, s)
+    local now = stride.now
     local from, to, at = self.from, self.to, self.at
     local way = smooth(s) + (now.leave * (1 - s) - now.impact * s) * s * (1 - s)
     at.x, at.z = from.x + (to.x - from.x) * way, from.z + (to.z - from.z) * way
+    local arch = smooth(s / 0.16) * smooth((1 - s) / 0.19)
+    local room = (0.088 + 0.010 * stride.pivot) * stride.scale
+    at.x = at.x + self.sign * max(0, room - self.sign * at.x) * arch
     at.yaw, at.tilt = from.yaw + (to.yaw - from.yaw) * way, from.tilt + (to.tilt - from.tilt) * way
     at.y = from.y + (to.y - from.y) * way + min(0.08, 0.3 * abs(to.y - from.y)) * sin(pi * s)
     self.pitch = self.angle * (1 - smooth(s / 0.50)) + now.heel * smooth((s - 0.35) / 0.55)
 end
 
--- Tell whether a sudden change of course has left this foot further from the hips than any stride would.
+-- Let go before the hips carry the leg across the other one, or beyond a comfortable reach.
 local function strained(self, stride)
     local at, now = self.at, stride.now
+    local drift = self.sign * stride.root.shift.x
+    if self.sign * at.x < 0.055 * stride.pivot + max(0, 1.15 * drift) then return true end
     local limit = (1 - now.lead) * now.contact * stride.length + 0.05
     return at.x^2 + (at.z - self.rest)^2 > max(limit, 0.62 * stride.scale)^2
 end
 
--- Advance through one cycle: leave the ground at the end of the contact and land as the phase wraps.
+-- Land as the phase wraps. Braking can lengthen the contact, but a raised heel must not roll back mid-push.
 function Foot:step(phase, stride)
     local now, struck = stride.now, phase < self.phase
     self.phase = phase
@@ -99,11 +107,14 @@ function Foot:step(phase, stride)
         self.planted, self.release, self.angle = false, phase, self.pitch
     end
     if self.planted then
-        self.swing, self.pitch = 0, planted(now, phase / now.contact, (self.at.z - self.rest) / stride.scale)
+        local behind = (self.at.z - self.rest) / stride.scale
+        local pitch = planted(now, phase / now.contact, behind)
+        if not struck and self.pitch < 0 and behind > 0.25 then pitch = min(pitch, self.pitch) end
+        self.swing, self.pitch = 0, pitch
     else
         self.swing = (phase - self.release) / (1 - self.release)
         land(self, stride, 1 - phase)
-        travel(self, now, self.swing)
+        travel(self, stride, self.swing)
     end
 end
 
@@ -121,7 +132,7 @@ function Foot:settle(phase, stride)
     self.release, self.angle = now.contact, planted(now, 1, 0)
     self.swing = (phase - now.contact) / (1 - now.contact)
     land(self, stride, 1 - phase)
-    travel(self, now, self.swing)
+    travel(self, stride, self.swing)
 end
 
 -- As the toes bend, support moves from the ball to the bevel and finally to the raised tip.

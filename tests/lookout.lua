@@ -55,6 +55,7 @@ local function route(site, run)
         local probe = Game.spawn(2, "Emil")
         probe.x, probe.z, probe.state.floor = p.x, p.z, p.state.floor
         local move = {x = dx*site.facing, z = dz*site.facing, run = true}
+        probe.yaw, probe.speed = math.atan2(-move.x, -move.z), 5.8
         for _ = 1, 60 do Game.step(world, probe, move, sim.dt) end
         local moved = math.abs(probe.x - p.x) + math.abs(probe.z - p.z)
         assert(probe.speed == 0 and probe.state.floor == p.state.floor, "Walked through a guard")

@@ -42,7 +42,7 @@ sim:leave(2)
 assert(sim:action(actor, "rotate"))
 tick(10)
 assert(math.abs(chair.qy-math.sin(math.pi/8)) < 0.01)
-tick(55, {x=0, z=1})
+tick(75, {x=0, z=1})
 tick(10)
 assert(actor.z > home.z + 2 and chair.z > actor.z)
 assert(sim:action(actor, "take"))
@@ -68,6 +68,7 @@ local function bump(control, run)
     local body = layOut()
     world.dynamic:set(body.id, 0, body.h/2, 6, 0, 0, 0, 1, nil, true)
     actor.x, actor.z, actor.yaw = 0, 6.59, 0
+    actor.speed = run and 7.6 or 1.55
     tick(3, {control=control, run=run, x=0, z=-1})
     tick(390)
     assert(body.asleep and body.z < 6 and body.y > 0.19, ("Collision sleep=%s z=%.5f y=%.5f actor=%.5f"):format(tostring(body.asleep),body.z,body.y,actor.z))
@@ -78,9 +79,12 @@ assert(math.abs(bump(true, true)) < 0.1)
 
 -- Measure travel with ordinary server inputs, independently of the animation clips.
 for _, pace in ipairs({{nil, nil, 1.55}, {true, false, 3.25}, {false, true, 5.8}, {true, true, 7.6}}) do
-    actor.x, actor.z = -108, 80
-    tick(60, {x=0, z=-1, control=pace[1], run=pace[2]})
-    assert(math.abs(80-actor.z-pace[3]) < 0.001 and math.abs(actor.speed-pace[3]) < 0.001)
+    actor.x, actor.z = -108, 88
+    local input = {x=0, z=-1, control=pace[1], run=pace[2]}
+    tick(60, input)
+    local start = actor.z
+    tick(60, input)
+    assert(math.abs(start-actor.z-pace[3]) < 0.001 and math.abs(actor.speed-pace[3]) < 0.001)
 end
 
 -- A manual fall is reversible, an impact keeps the player down for the recovery interval.

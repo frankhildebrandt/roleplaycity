@@ -12,7 +12,7 @@ local function advance(seconds)
 end
 
 local function run(limit)
-    p.x, p.z = 0, 6
+    p.x, p.z, p.yaw, p.speed = 0, 6, 0, 7.6
     Game.step(f.sim.world, p, {x = 0, z = -1, run = true, control = true}, 1/60)
     assert(math.abs(p.speed - limit) < 0.001)
 end

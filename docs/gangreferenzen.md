@@ -54,4 +54,22 @@ Die Videos dienten nur zum Hinsehen. Sie sind nicht Teil des Projekts.
 - Eine Seitenansicht des ganzen Körpers beim alltäglichen Gehen fehlt als Video. Dafür stehen die CMU-Messungen.
 - Oberhalb von 4,5 m/s gibt es keine Messwerte. Rennen und Sprinten setzen den Verlauf fort.
 - Die sechs Gehstile sind gestaltet. Für sie gibt es keine Messreihe.
-- Auf Treppen folgen die Füße der Schräge und nicht den einzelnen Stufen.
+- Auf den Holzstegen rasten die Sohlen auf einzelnen Stufen ein. Auf anderen Treppen kann die Figur der durchgehenden begehbaren Schräge folgen.
+
+## Richtungswechsel
+
+Im [öffentlichen Video der CDC](https://commons.wikimedia.org/wiki/File:The_Timed_Up_and_Go_(TUG)_Test.webm) sieht man bei 00:56 bis 00:58 einen Richtungswechsel am Bodenzeichen. Während der eine Fuß noch trägt, beginnt der Oberkörper die Drehung. Erst setzt ein Fuß in die neue Richtung, dann zieht der andere nach. Die langsamere Person im Video liefert die Reihenfolge der Bewegung. Das Tempo im Spiel orientiert sich zusätzlich an den [CMU-Aufnahmen](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/cmu-mocap-index-text.txt) und der nötigen Reaktionszeit auf die Tastatur.
+
+Die [Auswertung](../scripts/characters/turn_reference.py) glättet die Gelenkbahnen bei 5 Hz. Aus der Verbindung der beiden Oberschenkelansätze ergibt sich die Ausrichtung des Beckens, aus den Oberarmansätzen die der Schultern. Die Tabelle zeigt den Betrag der höchsten Winkelgeschwindigkeit und das horizontale Tempo der Hüfte im selben Moment.
+
+| Aufnahmen | Bewegung | Grad/s | m/s |
+| --- | --- | ---: | ---: |
+| 16_17 bis 16_20 | Gehen um die Ecke | 172–228 | 0,6–0,7 |
+| 16_41 bis 16_44 | Joggen um die Ecke | 182–234 | 1,8–2,0 |
+| 16_51 bis 16_54 | Rennen um die Ecke | 151–214 | 2,5–3,1 |
+
+69_13, 69_16 und 69_18 zeigen zusätzlich Wendungen mit wenig Vorwärtsbewegung. Die Schultern eilen dem Becken je nach Schrittphase voraus oder fallen zurück. Die Originaldaten bleiben außerhalb des Spiels. Zur Wiederholung die gewünschten BVH-Dateien aus den Ordnern `data/016` und `data/069` als Argumente an `python3 scripts/characters/turn_reference.py` übergeben.
+
+Der [Server](../games/linden/steering.lua) beginnt die Drehung mit begrenzter Beschleunigung. Er erlaubt bis zu 263 Grad/s im Gehen und 339 Grad/s im Sprint. So bleibt ein Wechsel per Tastatur auch bei einer halben Drehung steuerbar. Anders als bei einer geplanten Kurve kann die Figur eine plötzliche Eingabe erst im Moment des Richtungswechsels abbremsen. Für enge Wendungen verkürzt sie den Schritt deshalb sofort. Die [Animation](../games/linden/character/animation/stride.lua) führt die Füße dabei weiter auseinander. Die Standfläche bleibt bis zum Abstoß bestehen, solange das andere Bein noch Platz hat.
+
+[48 Abläufe](../tests/animation_turns.lua) prüfen beide Körperformen und alle sechs Gehstile bei 30, 60 und 144 Bildern/s mit 20 oder 30 Positionsmeldungen pro Sekunde. Gemessen werden die tatsächlichen Fuß- und Kniepositionen nach der Animation, die Beckenhöhe, der Bodenkontakt und die Drehung zwischen zwei Bildern.

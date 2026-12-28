@@ -86,7 +86,7 @@ Für offenes langes Haar legt [Wardrobe.collar](../games/linden/character/wardro
 
 Mit **J** wählst du eine Geste oder den Gehstil **Natürlich**, **Lässig**, **Zielstrebig**, **Elegant**, **Federnd** oder **Wuchtig**. Der Stil ist beim Gehen und beim Warten sichtbar und tritt beim Sprinten zurück. Bei Interaktionen und mit einer Last in der Hand gilt eine ruhigere neutrale Bewegung. Die [Alltagsbewegungen](alltag.md) ergänzen das Greifen, Drehen und Absetzen.
 
-Mit **WASD** gehst du. Halte **Strg** zum Joggen, **Shift** zum Rennen oder **Strg und Shift** zum Sprinten. Wer einen Gegenstand trägt, geht immer im Schritttempo.
+Mit **WASD** gehst du. Halte **Strg** zum Joggen, **Shift** zum Rennen oder **Strg und Shift** zum Sprinten. Wer einen Gegenstand trägt, geht immer im Schritttempo. Beim [Richtungswechsel](gangreferenzen.md#richtungswechsel) bestimmt die Eingabe sofort die Laufrichtung. Blick, Schultern und Becken folgen mit eigenem Tempo. Beschleunigung und Abbremsen beim Gangwechsel berechnet der Server.
 
 Die [Schrittlängen](../games/linden/character/animation/tempo.lua) und die Bodenkontaktzeiten wechseln kontinuierlich zwischen Gehen (1,55 m/s), Joggen (3,25 m/s), Rennen (5,8 m/s) und Sprinten (7,6 m/s). Becken, Rumpf, Schultern und Arme erreichen ihre größte Auslenkung zu eigenen Zeitpunkten des Schritts. Ausschlag und Zeitpunkt richten sich nach gemessenen Menschen. [Quellen, Lizenzen und Auswertung](gangreferenzen.md) sind einzeln aufgeführt. Die Bewegung entsteht direkt aus den Gelenken der eigenen Figuren.
 

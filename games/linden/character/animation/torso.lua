@@ -4,18 +4,21 @@ local sin, cos, pi, exp = math.sin, math.cos, math.pi, math.exp
 local min, max, tau = math.min, math.max, 2 * math.pi
 
 function Torso.new(pose)
-    return setmetatable({pose = pose, speed = 0, surge = 0, bank = 0}, Torso)
+    return setmetatable({pose = pose, speed = 0, surge = 0, bank = 0, lead = 0, approach = 0}, Torso)
 end
 
--- Lean into a start and a bend, and back while braking.
+-- Carry the speed of approach into a turn. Eyes and shoulders lead, the trunk banks into a bend and leans back on braking.
 function Torso:balance(speed, turn, dt)
     if dt >= 0.25 then
-        self.speed, self.surge, self.bank = speed, 0, 0
+        self.speed, self.surge, self.bank, self.lead, self.approach = speed, 0, 0, 0, speed
         return
     end
     self.speed = self.speed + (speed - self.speed) * (1 - exp(-4 * dt))
     local surge = max(-0.13, min(0.12, 0.05 * (speed - self.speed)))
-    local bank = max(-0.17, min(0.17, 0.016 * speed * turn / dt))
+    self.approach = max(speed, self.approach * exp(-1.3 * dt))
+    local look = max(-0.36, min(0.36, 0.076 * turn / dt))
+    self.lead = self.lead + (look - self.lead) * (1 - exp(-15 * dt))
+    local bank = max(-0.17, min(0.17, 0.016 * self.approach * turn / dt))
     self.surge = self.surge + (surge - self.surge) * (1 - exp(-10 * dt))
     self.bank = self.bank + (bank - self.bank) * (1 - exp(-7 * dt))
 end
@@ -36,12 +39,13 @@ function Torso:apply(now, frame, face, act, ease)
     local pose, phase, body, seated, breath = self.pose, frame.phase, frame.body, frame.seated, frame.breath
     local idle = frame.idle
     local pulse = now.pulse * cos(2 * phase - 2 * tau * now.pulsed)
-    local lean = (now.lean - pulse - self.surge + 0.055 * act.load - 0.06 * frame.air - 1.6 * frame.sink) * body - 0.041 * seated + idle.lean
-                 - 0.19 * sin(pi * seated)
+    local running = now.lean - pulse - self.surge - 0.21 * frame.brace
+    local lean = (running + 0.055 * act.load - 0.06 * frame.air - 1.6 * frame.sink) * body
+                 - 0.041 * seated + idle.lean - 0.19 * sin(pi * seated)
     local rest = lean - 0.18 * now.lean * body - 0.5 * act.bow
     local slouch = now.slouch * (body + 0.4 * seated) * ease
     local loose = body * (1 - 0.75 * act.load)
-    local yaw = now.twist * cos(phase - tau * now.twisted) * loose - 0.018 * self.shift + act.chest
+    local yaw = now.twist * cos(phase - tau * now.twisted) * loose - 0.018 * self.shift + act.chest + 0.31 * frame.lead
     local lie = 0.012 * self.shift + 0.8 * self.bank * body + idle.lie
     local roll = now.sway * cos(phase - tau * now.swayed) * loose + lie
     local waist = lie - now.waist * cos(phase - tau * now.bent) * loose

@@ -3,10 +3,10 @@ local Style = require("games.linden.client")
 local Actors = require("engine.client.actors")
 local Templates = require("games.linden.editor.templates")
 local sin, cos, floor = math.sin, math.cos, math.floor
-local step, snapshot = 1 / 60, 3
+local step, snapshot = 1 / 60, require("engine.protocol").interval
 
--- Film a dressed figure on a real street in a hidden window. The server rules move it, and snapshots reach the
--- client 20 times a second. Usage: check3d gait NAME [key=value ...], pictures go to build/gait/NAME-000.png
+-- Film a figure on a real street at the server's snapshot cadence, using the live movement rules.
+-- Usage: check3d gait NAME [key=value ...], pictures go to build/gait/NAME-000.png
 local options = {
     view = "side", template = 3, walk = 1, keys = "walk", seconds = 1, rate = 20, lead = 2, wide = 360, high = 560,
     x = -108, z = 80, heading = 0, distance = 3.4, target = 0.92, rise = 0.10,
