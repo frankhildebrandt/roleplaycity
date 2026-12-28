@@ -4,6 +4,8 @@ local Seats = require("games.linden.seats")
 local Doors = require("games.linden.doors")
 local Levels = require("games.linden.levels")
 local Lookout = require("games.linden.island.lookout")
+local Ladder = require("games.linden.walkways.ladder")
+local Walkways = require("games.linden.walkways.plan")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 
@@ -68,6 +70,8 @@ end
 
 function Game.interaction(world, player, players)
     local state = player.state
+    local site = Ladder.near(player)
+    if site then return "ladder", site end
     if state.ragdoll or state.lift or state.carry or state.activity == 4 then return end
     if state.car then return "car" end
     if state.bed then return "rest" end
@@ -89,6 +93,7 @@ function Game.action(world, player, players, action)
     if player.managed and not player.created then return false end
     local travel = action:match("^travel:(%w+)$")
     local state = player.state
+    if state.climb and action ~= "use" and action ~= "voice" and not travel then return false end
     if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
     if state.ragdoll then return false end
     if action == "duty" then return Duty.toggle(world, player, players) end
@@ -98,7 +103,7 @@ function Game.action(world, player, players, action)
         return world.props:use(player)
     end
     if travel then
-        if state.carry or state.lift or state.bed or state.activity == 4 then return false end
+        if state.carry or (state.lift and not state.climb) or state.bed or state.activity == 4 then return false end
         if state.car then
             if not require("games.linden.island.atlas").targets[travel] then return false end
             world.vehicles:leave(player)
@@ -114,6 +119,7 @@ function Game.action(world, player, players, action)
     elseif action == "use" then
         local verb, target = Game.interaction(world, player, players)
         if not verb then return false end
+        if verb == "ladder" then return Ladder.use(world, player, players, target, Game.radius) end
         if verb == "car" then return world.vehicles:use(player, players) end
         if verb == "rest" then return Rest.use(world, player, players) end
         if verb == "sit" then
@@ -138,6 +144,8 @@ end
 
 function Game.location(world, player)
     local floor = player.state and player.state.floor or 0
+    local site = Walkways.locate(player.x, player.z)
+    if site and player.state and (floor == Walkways.level or player.state.climb) then return site.name end
     if floor > 0 and Lookout.locate(player.x, player.z) then
         if floor == 2 then return "Adlerhöhe · Ausguck" end
         return "Adlerhöhe · Treppe"

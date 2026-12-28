@@ -24,6 +24,8 @@ return function(client, game, capture)
     capture("inselkarte")
     client.hud.map.group, client.hud.map.index = 3, 1
     capture("gebaeude")
+    client.hud.map.index = #Atlas.venues
+    capture("wohnviertel")
     window.resize(560, 420)
     client.hud.map.group, client.hud.map.index = 2, 8
     capture("inselkarte-klein")

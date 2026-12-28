@@ -8,7 +8,7 @@ local step, snapshot = 1 / 60, 3
 -- Film a dressed figure on a real street in a hidden window. The server rules move it, and snapshots reach the
 -- client 20 times a second. Usage: check3d gait NAME [key=value ...], pictures go to build/gait/NAME-000.png
 local options = {
-    view = "side", template = 3, walk = 1, keys = "control", seconds = 1, rate = 20, lead = 2, wide = 360, high = 560,
+    view = "side", template = 3, walk = 1, keys = "walk", seconds = 1, rate = 20, lead = 2, wide = 360, high = 560,
     x = -108, z = 80, heading = 0, distance = 3.4, target = 0.92, rise = 0.10,
 }
 local name, state = arg[3] or "gang", {}
@@ -19,6 +19,8 @@ for i = 4, #arg do
 end
 local angles = {side = math.pi / 2, left = -math.pi / 2, back = 0, front = math.pi, oblique = 0.7}
 
+assert(os.ensureDirectory("build"))
+assert(os.ensureDirectory("build/gait"))
 window.open(options.wide, options.high, "Gang", true)
 window.limit(0)
 window.minimum(200, 150)

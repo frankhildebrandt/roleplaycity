@@ -8,6 +8,15 @@ local names = {
 local Materials = {glass = 0x15000000, lit = 0x16000000}
 for i, name in ipairs(names) do Materials[name] = (0x1f + i) * 0x1000000 end
 
+-- Both halves keep the pane's tint. The two tags give world.vs its local corners.
+function Materials.window(color)
+    return color + 0x04000000, color + 0x06000000
+end
+
+function Materials.isPane(color)
+    return (color >= Materials.glass and color < 0x17000000) or (color >= 0x19000000 and color < 0x1d000000)
+end
+
 -- Give every colour of a palette the same material.
 function Materials.palette(material, colors)
     for key, color in pairs(colors) do

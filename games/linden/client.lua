@@ -1,5 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
+local ladderCamera = require("games.linden.walkways.camera")
 local Game = require("games.linden")
 
 local function arrive(camera, player)
@@ -52,6 +53,7 @@ local function viewpoint(camera, player, avatar)
         return motion
     end
     camera.car = nil
+    ladderCamera(camera, player.state, motion)
     if player.state.sitting then
         if not camera.seated or camera.lastFirst ~= camera.first then
             local target = -player.yaw + (camera.first and 0 or 0.36)
@@ -73,6 +75,7 @@ return {
     preview = require("games.linden.environment").preview(17),
     snap = function(previous, current)
         return previous.sitting ~= current.sitting or previous.bed ~= current.bed or previous.car ~= current.car
+            or previous.climb ~= current.climb
     end,
     gestures = require("games.linden.gestures"),
     locker = function(me) return require("games.linden.duty.rooms").at(me) end,

@@ -1,4 +1,5 @@
 local street = require("games.linden.scenery.street")
+local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
 local store = require("games.linden.scenery.shop")
 local park = require("games.linden.scenery.park")
@@ -8,6 +9,7 @@ local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Corners = require("games.linden.scenery.corners")
+local Walkways = require("games.linden.walkways.draw")
 local Doors = require("games.linden.scenery.doors")
 local Motion = require("games.linden.doors.motion")
 local Scenery = {
@@ -47,9 +49,11 @@ function Scenery.tile(cell, detail)
         City.draw(g, cell, detail)
         Coast.draw(g, cell, detail)
         Corners.draw(g, cell, detail)
+        Walkways.tile(g, cell, detail)
         for _, b in ipairs(cell.buildings) do Buildings.draw(g, b, detail) end
         for _, plot in ipairs(cell.plots) do Plots.draw(g, cell, plot, detail) end
     end
+    Streets.draw(g, cell, detail)
     if cell.park then park(g, cell, detail) end
     Doors.frames(g, cell)
     for _, shop in ipairs(cell.shops) do
@@ -93,6 +97,7 @@ function Scenery.lights(renderer, tiles, climate)
         end
         if not cell.park then shopLights(renderer, cell, power) end
         Corners.lights(renderer, cell, power)
+        Walkways.lights(renderer, cell, power)
         for _, site in ipairs(cell.venues or {}) do
             if owns(cell, site) then site.lights(renderer) end
         end
@@ -103,6 +108,7 @@ function Scenery.labels(fonts, cell, open, world)
     if not cell.quay then
         Coast.label(fonts, cell)
         Corners.label(fonts, cell)
+        Walkways.label(fonts, cell)
         for _, b in ipairs(cell.buildings) do Buildings.label(fonts, b, cell.x + b.x, cell.z + b.z) end
         for _, plot in ipairs(cell.plots) do Plots.label(fonts, cell, plot) end
         return

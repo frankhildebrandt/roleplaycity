@@ -73,8 +73,15 @@ local function bump(control, run)
     assert(body.asleep and body.z < 6 and body.y > 0.19, ("Collision sleep=%s z=%.5f y=%.5f actor=%.5f"):format(tostring(body.asleep),body.z,body.y,actor.z))
     return 1-2*(body.qx^2 + body.qz^2)
 end
-assert(bump(true, false) > 0.96)
+assert(bump(false, false) > 0.96)
 assert(math.abs(bump(true, true)) < 0.1)
+
+-- Measure travel with ordinary server inputs, independently of the animation clips.
+for _, pace in ipairs({{nil, nil, 1.55}, {true, false, 3.25}, {false, true, 5.8}, {true, true, 7.6}}) do
+    actor.x, actor.z = -108, 80
+    tick(60, {x=0, z=-1, control=pace[1], run=pace[2]})
+    assert(math.abs(80-actor.z-pace[3]) < 0.001 and math.abs(actor.speed-pace[3]) < 0.001)
+end
 
 -- A manual fall is reversible, an impact keeps the player down for the recovery interval.
 assert(sim:action(actor, "fall") and actor.state.ragdoll)

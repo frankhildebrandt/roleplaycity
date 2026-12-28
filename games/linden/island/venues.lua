@@ -48,4 +48,18 @@ local warehouse = venue("speicher", "Speicher 7", "Tonstudio · Fischerweg im We
 warehouse.service = "music"
 venues[#venues + 1] = warehouse
 
+-- Leave room for a full group to arrive outside the front wall.
+local function home(id, name, description, x, z, yaw)
+    local site = venue(id, name, description, x, z, 6, yaw)
+    site.fixed = true
+    venues[#venues + 1] = site
+end
+
+home("deichhaus", "Deichhaus", "Haus am Südhafen · Mittelklasse", 349, 3385, 90)
+home("kuestenvilla", "Küstenvilla", "Exklusive Villa am Nordkap", -972, -6564, 90)
+home("moewenhof", "Möwenhof", "Vier 2-Zimmer-Wohnungen am Stadtring", -203, -143, 90)
+home("lotsenreihe", "Lotsenreihe", "Preiswerte Reihenhäuser am Kaiweg", 389, 3459)
+home("zwillingshaus", "Zwillingshaus", "Zwei Haushälften am Stadtring · gehoben", 219, 157, -90)
+home("gaengeviertel", "Gängeviertel", "Gangtreffs im Seilerhof und Zinkhof", 219, -145, -90)
+
 return venues

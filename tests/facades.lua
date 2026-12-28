@@ -95,7 +95,9 @@ local function quay(cell, detail)
             store(g, shop, detail)
         end
     end
-    if detail > 0 then assert(abs(area - floors * 5 * 1.6 * 2.18) < epsilon, "Incomplete quay windows") end
+    local pane, flat = 1.36 * 1.93, 1.6 * 2.18
+    local expected = ({[0] = 2 * pane, pane + flat, flat})[detail]
+    assert(abs(area - floors * 5 * expected) < epsilon, "Incomplete quay windows")
 end
 
 for i = -1, 0 do

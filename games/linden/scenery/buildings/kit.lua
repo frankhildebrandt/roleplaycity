@@ -62,12 +62,24 @@ function Kit:spire(w, d, y, top, roof)
 end
 
 -- Flat facade details keep window rows cheap, including the two side walls.
-function Kit:panel(x, y, z, w, h, color, side)
+local function panel(self, x, y, z, w, h, color, side, window)
+    local upper = color
+    if window and self.detail < 2 and color >= Materials.glass and color < 0x17000000 then
+        color, upper = Materials.window(color)
+    end
     local dx = side and 0 or (z < 0 and -w or w) / 2
     local dz = side and (x < 0 and w or -w) / 2 or 0
     local lo, hi = y - h / 2, y + h / 2
     self:tri(x - dx, lo, z - dz, x + dx, lo, z + dz, x + dx, hi, z + dz, color)
-    self:tri(x - dx, lo, z - dz, x + dx, hi, z + dz, x - dx, hi, z - dz, color)
+    self:tri(x - dx, lo, z - dz, x + dx, hi, z + dz, x - dx, hi, z - dz, upper)
+end
+
+-- Only these empty buildings also use plain panels for windows. Coastal shop doors use Kit.glass.
+local panes = {house = true, chalet = true, block = true, barn = true, depot = true, terminal = true, captain = true}
+function Kit:panel(x, y, z, w, h, color, side)
+    local kind = self.b.kind
+    local window = panes[kind] or (kind == "frontage" and color ~= self.glass)
+    panel(self, x, y, z, w, h, color, side, window and h >= 0.9 and h <= 3.2)
 end
 
 function Kit:windowColor(x, y, z, color)
@@ -79,11 +91,11 @@ function Kit:window(x, y, z, w, h, color)
     local s = z < 0 and -1 or 1
     color = self:windowColor(x, y, z, color)
     if self.detail > 0 then
-        self:panel(x, y, z + s * 0.06, w, h, color)
+        panel(self, x, y, z + s * 0.06, w, h, color, false, true)
         return
     end
     self:panel(x, y, z + s * 0.03, w + 0.22, h + 0.2, self.trim)
-    self:panel(x, y, z + s * 0.055, w, h, color)
+    panel(self, x, y, z + s * 0.055, w, h, color, false, true)
     self:panel(x, y, z + s * 0.07, 0.065, h, self.trim)
     self:panel(x, y + h * 0.21, z + s * 0.07, w, 0.065, self.trim)
     self:box(x, y - h / 2 - 0.08, z + s * 0.08, w + 0.35, 0.14, 0.29, self.trim)
@@ -93,7 +105,7 @@ function Kit:door(x, z, w, h, color)
     self:box(x, h / 2, z, w + 0.28, h + 0.26, 0.23, self.trim)
     self:panel(x, h / 2, z + 0.13, w, h, color)
     if self.detail ~= 0 then return end
-    self:panel(x, h * 0.72, z + 0.15, w * 0.78, h * 0.36, self.glass)
+    panel(self, x, h * 0.72, z + 0.15, w * 0.78, h * 0.36, self.glass)
     self:panel(x, h * 0.72, z + 0.16, 0.06, h * 0.36, color)
     self:box(x + w * 0.37, 1.13, z + 0.2, 0.075, 0.25, 0.11, 0xdcb464)
 end

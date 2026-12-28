@@ -92,8 +92,13 @@ for item, saved in pairs(original) do
     assert(objects.all[i] == item and item.x == x and item.y == y and item.z == z)
     assert(item.yaw == yaw and item.scale == scale)
     local id = item.shape.id
-    if seats[id] or parts[id] or id == "krankenhaus_gruenpflanze" then assert(used[item], id) end
-    if parents[id] and id ~= "friseur_tuecher" and id ~= "krankenhaus_monitor" then assert(used[item], id) end
+    if item.fixed then
+        assert(not used[item], id)
+    elseif seats[id] or parts[id] or id == "krankenhaus_gruenpflanze" then
+        assert(used[item], id)
+    elseif parents[id] and id ~= "friseur_tuecher" and id ~= "krankenhaus_monitor" then
+        assert(used[item], id)
+    end
 end
 for id in pairs(seats) do assert(counts[id], id) end
 assert(counts.bugholzstuhl == 10 and counts.stuhl == 3 and counts.pflanzkuebel == 16)
@@ -111,6 +116,7 @@ for floor = 0, 2 do
 end
 site:place("polizei_topf", {x = 1, z = -3, lift = 0.85})
 site:place("polizei_topf", {x = 21, z = -3, lift = Floors.pitch})
+site:place("polizei_hortensie", {x = 1, z = -3, lift = 0.532}).fixed = true
 local stacked = Catalog.list(scene)
 assert(#stacked == 3)
 for _, def in ipairs(stacked) do

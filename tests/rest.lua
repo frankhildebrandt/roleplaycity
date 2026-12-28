@@ -17,14 +17,25 @@ local function approach(bed, x, z)
 end
 
 -- Check the actual island furniture, including the rotated couch and both pillows of a double.
-local expected = {krankenhaus_liege = 1, krankenhaus_bett = 2, motel_doppelbett = 2, motel_einzelbett = 4}
+local expected = {
+    krankenhaus_liege = 1, krankenhaus_bett = 2, motel_doppelbett = 10, motel_einzelbett = 9,
+    eigenheim_kojenbett = 2, eigenheim_sprossenbett = 2, eigenheim_polsterbett = 1,
+}
 for id, bed in ipairs(Beds.list(world)) do
     local model = bed.item.shape.id
     expected[model] = expected[model] - 1
+    if model:match("^eigenheim_") then
+        assert(close(bed.y - bed.item.y, 0.55) and close(bed.halfLength, 1.07))
+        assert(bed.pillow == (model == "eigenheim_kojenbett" and 0 or 0.43))
+    end
     assert(id == bed.id and Rest.get(world, id) == bed)
     assert(world:blocked(bed.x, bed.z, Game.radius))
     for side = -1, 1, 2 do
         approach(bed, side * 0.12, bed.halfLength + 0.45)
+        if model:match("^eigenheim_") then
+            local action, selected = Game.interaction(world, player, players)
+            assert(action == "rest" and selected == bed, model)
+        end
         local x, z, yaw, look = player.x, player.z, player.yaw, player.state.look
         player.speed, player.move = 3.25, {x = 1, z = 0}
         assert(Rest.nearest(world, player, players) == bed)

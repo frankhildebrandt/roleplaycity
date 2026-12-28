@@ -1,16 +1,19 @@
 local Beds = {}
 Beds.__index = Beds
 
-local function motel(pillow)
-    return {top = 0.648, head = 0.642, lumbar = 0.17, back = 0.17, neck = 0.05, runner = 0.023, pillow = pillow}
+local function mattress(top, pillow)
+    return {top = top, head = 0.642, lumbar = 0.17, back = 0.17, neck = 0.05, runner = 0.023, pillow = pillow}
 end
 
 -- Cover and head support in model metres. Split the incline between lumbar spine and shoulders.
 local surfaces = {
     krankenhaus_liege = {top = 0.869, head = 0.778, lumbar = 0.09, back = 0.44, neck = 0.14},
     krankenhaus_bett = {top = 0.825, head = 0.740, lumbar = 0.04, back = 0.06, neck = 0.14, board = 0.169},
-    motel_einzelbett = motel(0),
-    motel_doppelbett = motel(0.43),
+    motel_einzelbett = mattress(0.648, 0),
+    motel_doppelbett = mattress(0.648, 0.43),
+    eigenheim_kojenbett = mattress(0.55, 0),
+    eigenheim_sprossenbett = mattress(0.55, 0.43),
+    eigenheim_polsterbett = mattress(0.55, 0.43),
 }
 
 -- Number furniture in placement order, independent of streamed cells and client meshes.

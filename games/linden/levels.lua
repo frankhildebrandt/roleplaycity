@@ -1,7 +1,8 @@
--- Storeys 0..2 are connected by return staircases 3 and 4.
+-- Return stairs use layers 3 and 4. Each harbour walk stays on layer 3 from the first tread.
 local Grid = require("engine.world.grid")
 local Floors = require("games.linden.placements.polizei.etagen")
 local Lookout = require("games.linden.island.lookout")
+local Walkways = require("games.linden.walkways.plan")
 local Levels = {}
 
 function Levels.same(a, b)
@@ -27,6 +28,10 @@ end
 
 function Levels.rise(objects, level, x, z)
     if not level or level == 0 then return 0 end
+    if level == Walkways.level then
+        local site, _, v = Walkways.locate(x, z)
+        if site then return Walkways.rise(site, v) end
+    end
     local pitch, left, t = stairs(objects, x, z)
     if level <= 2 then return level * pitch end
     if not t then return (level - 3) * pitch end
@@ -59,6 +64,8 @@ end
 
 -- At either end of the ramp the next storey depends on the side of the central rail.
 function Levels.advance(world, player)
+    local site, u, v = Walkways.locate(player.x, player.z)
+    if site then return Walkways.advance(player, site, u, v) end
     local _, left, _, entering = stairs(world.objects, player.x, player.z)
     if entering == nil then return end
     local level = player.state.floor or 0

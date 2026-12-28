@@ -1,6 +1,7 @@
 package.path = "./?.lua;./?/init.lua"
 
 local Game = require("games.linden")
+local Pace = require("tests.pace")
 local Levels = require("games.linden.levels")
 local Placement = require("games.linden.workshop.placement")
 local Rooms = require("games.linden.duty.rooms")
@@ -40,11 +41,11 @@ local function route(venue, steps)
     for _, step in ipairs(steps) do
         local x, z, floor, room = unpack(step)
         local tx, tz = origin.x + x, origin.z + z
-        for _ = 1, 300 do
+        for _ = 1, Pace.ticks(tx-player.x, tz-player.z) do
             local dx, dz = tx - player.x, tz - player.z
             local distance = math.sqrt(dx*dx + dz*dz)
             if distance < .0001 then break end
-            local length = math.max(distance, 3.25 * sim.dt)
+            local length = math.max(distance, Pace.walk * sim.dt)
             sim:input(player, {x = dx / length, z = dz / length})
             sim:step()
         end

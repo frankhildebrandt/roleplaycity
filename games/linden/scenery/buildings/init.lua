@@ -1,3 +1,4 @@
+local Coastline = require("games.linden.scenery.buildings.coastline")
 local Kit = require("games.linden.scenery.buildings.kit")
 local Homes = require("games.linden.scenery.buildings.homes")
 local Rural = require("games.linden.scenery.buildings.rural")
@@ -7,6 +8,7 @@ local Port = require("games.linden.scenery.buildings.port")
 local Buildings = {}
 
 local draw = {
+    captain = Coastline.home, frontage = Coastline.shop,
     house = Homes.cottage, chalet = Homes.cottage, block = Homes.block,
     barn = Rural.barn, lookout = Rural.lookout,
     lighthouse = Towers.lighthouse, mill = Towers.mill,
@@ -31,6 +33,7 @@ function Buildings.draw(g, b, detail)
 end
 
 function Buildings.label(fonts, b, x, z)
+    if b.kind == "frontage" then return Coastline.label(fonts, b, x, z) end
     local sign = signs[b.kind]
     if not sign then return end
     local front = z + b.facing * (b.d * sign.z + 0.29)

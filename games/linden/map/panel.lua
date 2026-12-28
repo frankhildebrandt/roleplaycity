@@ -30,8 +30,10 @@ local function heading(map, l, over)
 end
 
 local function listing(map, l, player, accent)
-    local fonts = map.fonts
-    for i, area in ipairs(l.rows) do
+    local fonts, bar = map.fonts, l.scroll
+    if bar then overlay.rect(bar.x, bar.y, bar.w, bar.h, 1, Style.soft) end
+    for _, area in ipairs(l.rows) do
+        local i = area.index
         local item = l.targets[i]
         local selected = i == map.index
         local hover = l.hoverGroup == map.group and l.hover == i

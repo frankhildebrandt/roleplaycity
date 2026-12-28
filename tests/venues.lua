@@ -33,7 +33,7 @@ end
 
 -- Check the full floor area, including overhangs, against terrain and reserved plots.
 local function checkSite(site)
-    if site.target.service or site.target.id == "baudi" then
+    if site.target.service or site.target.fixed or site.target.id == "baudi" then
         require("games.linden.scenery.city.plan")(function(kind, x, z)
             assert(math.abs(site.x-x) > site.rx+1 or math.abs(site.z-z) > site.rz+1,
                 kind .. " inside " .. site.target.id)
@@ -47,6 +47,9 @@ local function checkSite(site)
     for x = math.floor(site.x - site.rx), math.ceil(site.x + site.rx) do
         for z = math.floor(site.z - site.rz), math.ceil(site.z + site.rz) do
             assert(math.abs(world:height(x, z) - floor) < 0.001, "Uneven ground at " .. site.target.id)
+            if site.target.fixed then
+                assert(Lanes.nearest(x, z) >= 2.6, "Road reserve at " .. site.target.id)
+            end
         end
     end
     for _, lot in ipairs(Atlas.plots) do
@@ -55,7 +58,29 @@ local function checkSite(site)
     end
 end
 
-assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 19)
+-- Shared models must stay attached to their own site, including seats outside the front wall.
+local homes = {
+    {"deichhaus", 13}, {"kuestenvilla", 23}, {"moewenhof", 33},
+    {"lotsenreihe", 31}, {"zwillingshaus", 45}, {"gaengeviertel", 29},
+}
+assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 19 + #homes)
+for i, home in ipairs(homes) do
+    local id, seats = unpack(home)
+    local site = objects.venues[19 + i]
+    assert(site.target.id == id and site.target.fixed, id)
+    for _, other in ipairs(objects.venues) do
+        assert(site == other or math.abs(site.x - other.x) > site.rx + other.rx
+            or math.abs(site.z - other.z) > site.rz + other.rz, id .. " overlaps " .. other.target.id)
+    end
+    for _, item in ipairs(objects.all) do
+        if math.abs(item.cx - site.x) <= site.rx and math.abs(item.cz - site.z) <= site.rz then
+            assert(item.fixed and not item.index, id .. " movable " .. item.shape.id)
+            seats = seats - #(item.shape.seats or {})
+        end
+    end
+    assert(seats == 0, id .. " seat count")
+end
+
 local boards = 0
 for _, item in ipairs(objects.all) do
     if item.shape.id:match("^baudi_hof_reklame%d+$") then

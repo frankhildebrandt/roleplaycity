@@ -11,13 +11,19 @@ local bark = Materials.palette(Materials.bark, {
     beech  = {0x514c43, 0x6a665b, 0x817d6e, 0x928e7d},
     alder  = {0x3d3a32, 0x564f42, 0x6e6250, 0x88765e},
 })
-local levels = {{0.046, 0.26, 0.49, 0.74}, {0.26, 0.74}, {0.91}}
+
+local function sections(tip)
+    return {{0.046, 0.26, 0.49, tip}, {0.26, tip}, {0.91}}
+end
+local levels = {broadleaf = sections(0.84), fir = sections(0.74)}
 
 -- Keep the walking part of the stem centred on its collision footprint.
 function Wood.axis(form, seed, t)
     local rise = math.max(0, t - 0.26)
-    local lean = form.kind == "fir" and 0.017 or 0.039
-    if form.name == "pine" then lean = 0.042 end
+    if form.kind == "broadleaf" then
+        return rise * (0.036 + 0.017 * cos(seed * 3)), rise * 0.024 * sin(seed * 5)
+    end
+    local lean = form.name == "pine" and 0.042 or 0.017
     return lean * rise, lean * rise * 0.46 * sin(seed + 6 * t)
 end
 
@@ -57,11 +63,16 @@ local function section(g, seed, colors, n, x, y, z, u, v, w, lower, upper)
     end
 end
 
+-- The elbow carries several tapering twigs, so keep some thickness at its far end.
+function Wood.limb(g, form, seed, x, y, z, u, v, w, radius)
+    section(g, seed, bark[form.name], 3, x,y,z, u,v,w, radius, radius*0.61)
+end
+
 function Wood.trunk(g, form, seed, detail)
     local r, colors = form.width / 2, bark[form.name]
     local n = detail == 0 and 8 or detail == 1 and 4 or 3
     local x, y, z, radius = 0, -form.width, 0, detail == 0 and r * 1.76 or r * 1.08
-    for _, t in ipairs(levels[detail + 1]) do
+    for _, t in ipairs(levels[form.kind][detail + 1]) do
         local u, w = Wood.axis(form, seed, t)
         local top = detail == 2 and 0 or r * (1 - 0.91 * t)
         section(g, seed, colors, n, x,y,z, u,t,w, radius, top)

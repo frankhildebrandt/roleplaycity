@@ -27,8 +27,7 @@ function State.decode(data)
     value = math.floor(value / modes)
     local ms, look = math.floor(value / floors), data:sub(4)
     local extra
-    if #look > 30 then
-        if look:sub(-10, -10) ~= ":" then return end
+    if look:sub(-10, -10) == ":" then
         look, extra = look:sub(1, -11), look:sub(-9)
     end
     if ms > 2000 or not Look.valid(look) then return end

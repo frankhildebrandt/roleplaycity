@@ -1,5 +1,6 @@
 -- Real 60 Hz movement from the forecourt to the top floor, including both landings.
 local Game = require("games.linden")
+local Pace = require("tests.pace")
 local Levels = require("games.linden.levels")
 local Floors = require("games.linden.placements.polizei.etagen")
 local Walk = require("tests.polizei_walk")
@@ -14,11 +15,11 @@ local function route(world, site, player, run)
     return function(x, depth, floor)
         local tx = site.x + x*site.c - depth*site.s
         local tz = site.z - x*site.s - depth*site.c
-        for _ = 1, 400 do
+        for _ = 1, Pace.ticks(tx-player.x, tz-player.z, run) do
             local dx, dz = tx - player.x, tz - player.z
             local distance = math.sqrt(dx*dx + dz*dz)
             if distance < 1e-5 then break end
-            local divisor = math.max(distance, (run and 5.8 or 3.25)/60)
+            local divisor = math.max(distance, (run and Pace.run or Pace.walk)/60)
             local before = ground(world, player)
             Game.step(world, player, {x = dx/divisor, z = dz/divisor, run = run}, 1/60)
             local after = ground(world, player)

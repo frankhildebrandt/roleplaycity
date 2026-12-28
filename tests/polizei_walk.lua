@@ -1,5 +1,6 @@
 -- Reachability from outside with the actual movement and interaction rules.
 local Game = require("games.linden")
+local Pace = require("tests.pace")
 local Walk = {}
 local radius, step = Game.radius, 0.16
 
@@ -47,7 +48,7 @@ function Walk.reception(game)
     local sim = require("engine.simulation").new(game)
     local guests = {sim:join(1, "Nora"), sim:join(2, "Emil")}
     local function walk(z)
-        for _ = 1, 240 do
+        for _ = 1, math.ceil(13 / (Pace.walk * sim.dt)) do
             for _, guest in ipairs(guests) do sim:input(guest, {x = 0, z = z}) end
             sim:step()
         end

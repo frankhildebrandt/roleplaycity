@@ -4,15 +4,9 @@ local concrete = Materials.concrete
 
 local function paving(g)
     g:box(0, -0.125, -3.375, 48, 0.2, 41.25, concrete + 0xccc6b8)
-    g:box(0, -0.052, 4.625, 48, 0.104, 9.25, 0x14d7cfba)
-    g:box(0, -0.06, 12.5, 48, 0.08, 6.5, 0x14646b70)
-    g:box(0, -0.064, 16.5, 48, 0.125, 1.5, 0x14c3b7a3)
-    for _, edge in ipairs({9.25, 15.75}) do
-        g:box(0, -0.024, edge, 48, 0.067, 0.3, concrete + 0xe8ddc6)
-    end
-    for x = -22, 23, 4 do
-        g:box(x, -0.017, 12.5, 1.85, 0.01, 0.108, 0xf2e5c1)
-    end
+    g:box(0, -0.052, 4.45, 48, 0.104, 8.9, 0x14d7cfba)
+    g:box(0, -0.04, 12.2, 48, 0.08, 6.6, 0x14646b70)
+    g:box(0, -0.06, 16.375, 48, 0.12, 1.75, 0x14c3b7a3)
 end
 
 local function seams(g)
@@ -25,9 +19,6 @@ local function seams(g)
     for _, z in ipairs({0.33, 5.55, 8.85}) do
         g:box(0, 0.003, z, 48, 0.002, 0.16, 0xb4a897)
         g:box(0, 0.004, z - 0.095, 48, 0.002, 0.024, 0xf4ebd3)
-    end
-    for z = 9.85, 15.35, 0.78 do
-        g:box(0, -0.009, z, 2.9, 0.012, 0.39, 0xeae3ce)
     end
     for i = 1, 38 do
         local x, z = (i * 13.221 % 45) - 22.5, (i * 0.853 % 7) + 2

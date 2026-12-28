@@ -1,0 +1,97 @@
+local Row = {}
+
+-- Small galley, musician's corner and a single berth beside the garden passage.
+function Row.kutter(h)
+    h:put("lichtflut_sofa", -1.62, -1.03, 180)
+    h:put("motel_teppich", -1.61, -2.63)
+    h:coffee(-1.61, -2.63, .013)
+    h:television(-1.89, -5.816, 0)
+    h:put("ton_amp", -3.48, -3.705, 90)
+    h:put("ton_gitarre", -3.32, -4.463, 53)
+    h:put("motel_rettungsring", -3.594, -4.48, 90, 1.956)
+    h:put("kneipe_kuestenbild", -1.94, -6.081, 0, 2.314)
+    h:put("mode_haus_haken", 3.704, -1.341, -90, 1.55)
+    h:kitchen(3.35, -4.588, -90, false)
+    local rack = h:at(h:put("restaurant_bord", 3.54, -4.588, -90, 1.38))
+    rack:put("shop_kaffee", -.858, .018, -13, .3385)
+    rack:put("shop_tee", -.661, .023, 7, .3385)
+    rack:put("shop_konfituere", -.409, .042, 0, .3385)
+    rack:put("polizei_becher", -.169, -.022, -7, .3385)
+    rack:put("motel_krug", .682, -.009, 11, .3385)
+    rack:put("motel_strauss", .682, -.009, 53, .5905)
+    h:dine(.926, -4.117, 90, false)
+    h:put("polizei_wanduhr", 2.164, -6.096, 0, 1.618)
+
+    h:bed(-2.04, -9.19, 0, false)
+    h:put("lotsen_schrank", -2.671, -6.735, 180)
+    h:put("motel_kuestenbild", -.403, -9.237, -90, 1.955)
+    h:vanity(3.451, -7.367, -90)
+    h:put("motel_dusche", 2.06, -9.812)
+    h:put("polizei_wc", 3.148, -9.891)
+    h:put("polizei_papierhalter", 3.728, -9.408, -90, .681)
+    h:put("motel_handtuchhalter", 1.554, -8.712, 90, 1.37)
+    h:pendants(3.08, {{-1.773, -2.58}, {1.805, -4.49}, {-2.158, -7.793, "motel_pendelleuchte"}})
+end
+
+-- Two bay windows frame breakfast on the left and a reading sofa on the right.
+function Row.boje(h)
+    h:kitchen(-3.75, -4.907, 90, true)
+    local rack = h:at(h:put("restaurant_bord", -3.942, -4.907, 90, 1.532))
+    rack:put("shop_muesli", -.79, .012, 8, .3385)
+    rack:put("shop_kakao", -.517, -.006, -12, .3385)
+    rack:put("restaurant_vorrat", -.223, .001, 19, .3385)
+    for i = 0, 2 do rack:put("restaurant_flasche", .381+i*.218, -.014, 17*i, .3385) end
+    h:dine(-2.093, -1.603, 90, false)
+    h:put("lotsen_regatta", -2.713, -6.509, 0, 1.208)
+    h:put("lotsen_dreier", 2.429, -1.075, 180)
+    h:put("lichtflut_teppich", 2.43, -3.26)
+    h:coffee(2.442, -2.965, .008)
+    h:put("lotsen_buecher", 3.918, -5.205, -90)
+    h:television(3.069, -6.226, 0)
+    h:put("bild_silbersee", 4.092, -2.125, -90, 1.056)
+    h:put("krankenhaus_gruenpflanze", -1.067, -5.817)
+
+    h:bed(2.285, -10.14, 0, true)
+    h:put("motel_vorhaenge", 2.33, -11.202, 0, 1.173, .781)
+    h:put("lotsen_schrank", 3.12, -7.142, 180)
+    h:put("motel_teppich", 2.28, -8.275)
+    h:put("motel_kuestenbild", .499, -9.201, 90, 1.925)
+    h:vanity(-3.85, -7.891, 90)
+    h:put("polizei_wc", -2.245, -10.895)
+    h:put("polizei_papierhalter", -1.664, -10.49, -90, .679)
+    h:put("motel_dusche", -3.621, -10.812)
+    h:put("motel_handtuchhalter", -1.658, -9.263, -90, 1.451)
+    h:pendants(3.08, {{-2.09, -1.603, "motel_pendelleuchte"}, {-2.28, -5.029},
+                       {2.30, -3.044}, {2.192, -8.52}, {-.608, -9.105}})
+end
+
+-- Garden kitchen and a quiet writing desk at the street window.
+function Row.brise(h)
+    h:desk(-.124, -.814, 180)
+    h:put("lichtflut_sofa", -3.892, -4.67, 90)
+    h:put("motel_sessel", -1.921, -7.051, -31)
+    h:put("lotsen_webteppich", -2.172, -4.663, 90)
+    h:coffee(-2.239, -4.693, .01)
+    h:television(.122, -4.928, -90)
+    h:put("lotsen_buecher", -3.32, -7.763)
+    h:put("lotsen_regatta", -4.529, -4.65, 90, 1.216)
+    h:put("krankenhaus_gruenpflanze", -3.754, -1.055)
+    h:kitchen(4.151, -10.746, -90, true)
+    h:dine(2.736, -6.584, 0, true)
+    h:put("kneipe_kuestenbild", 2.917, -4.411, 180, 1.733)
+    h:put("baudi_hof_giesskanne", 3.536, -12.609, 174)
+
+    h:bed(-3.387, -10.553, 90, true)
+    h:put("lotsen_schrank", -.071, -11.816, -90)
+    h:put("motel_teppich", -1.549, -10.57, 90)
+    h:put("bild_lindenkai", -2.988, -8.313, 180, 1.02)
+    h:vanity(4.25, -2.869, -90)
+    h:put("polizei_wc", 2.355, -.704, 180)
+    h:put("polizei_papierhalter", 1.628, -1.091, 90, .669)
+    h:put("motel_dusche", 3.917, -.788, 180)
+    h:put("motel_handtuchhalter", 3.092, -4.108, 0, 1.425)
+    h:pendants(3.08, {{-1.328, -1.961}, {-2.246, -4.551}, {2.736, -6.584, "motel_pendelleuchte"},
+                       {2.74, -10.50}, {-1.887, -10.407}})
+end
+
+return Row

@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Pace = require("tests.pace")
 local Atlas = require("games.linden.island.atlas")
 local Motion = require("games.linden.doors.motion")
 local world = require("engine.world").new(Game.layout)
@@ -76,7 +77,7 @@ local function enter()
     local a, b = point(0, 1), point(0, -1)
     assert(world:trace(a, b) < 1)
     player.move = {x = -s, z = -c}
-    for _ = 1, 360 do
+    for _ = 1, Pace.ticks(origin.x - player.x - 2.2*s, origin.z - player.z - 2.2*c) do
         Game.updateDoors(world, players, 1/60, Game.radius)
         Game.step(world, player, player.move, 1/60)
         if (origin.x-player.x)*s + (origin.z-player.z)*c >= 2.2 then break end

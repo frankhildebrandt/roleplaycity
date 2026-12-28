@@ -9,19 +9,20 @@ local slate, clay = Materials.roof + 0x415767, Materials.roof + 0x9c5040
 local dark = 0x31414a
 local frameW, frameH, paneW, paneH = 1.6, 2.18, 1.36, 1.93
 
+local function strip(g, x, y, z, mirror, w, h, lower, upper)
+    local a, b = x - mirror * w / 2, x + mirror * w / 2
+    local lo, hi = y - h / 2, y + h / 2
+    g:triangle(a, lo, z, b, lo, z, b, hi, z, lower)
+    g:triangle(a, lo, z, b, hi, z, a, hi, z, upper or lower)
+end
+
 -- The distant pane and frame share their edges in one plane.
 local function flatWindow(g, x, y, z, mirror, blue)
-    local function strip(cx, cy, w, h, color)
-        local a, b = cx - mirror * w / 2, cx + mirror * w / 2
-        local lo, hi = cy - h / 2, cy + h / 2
-        g:triangle(a, lo, z, b, lo, z, b, hi, z, color)
-        g:triangle(a, lo, z, b, hi, z, a, hi, z, color)
-    end
     local side, rail = (frameW - paneW) / 2, (frameH - paneH) / 2
-    strip(x, y, paneW, paneH, blue)
+    strip(g, x, y, z, mirror, paneW, paneH, blue)
     for s = -1, 1, 2 do
-        strip(x + s * (paneW + side) / 2, y, side, paneH, trim)
-        strip(x, y + s * (paneH + rail) / 2, frameW, rail, trim)
+        strip(g, x + s * (paneW + side) / 2, y, z, mirror, side, paneH, trim)
+        strip(g, x, y + s * (paneH + rail) / 2, z, mirror, frameW, rail, trim)
     end
 end
 
@@ -30,21 +31,18 @@ local function window(g, x, y, z, mirror, detail, seed)
     blue = blue + ((math.floor(x * 13 + y * 17) + seed) % 7 < 3 and Materials.lit or Materials.glass)
     if detail > 1 then return flatWindow(g, x, y, z + mirror * 0.125, mirror, blue) end
     g:box(x, y, z, frameW, frameH, 0.15, trim)
-    g:box(x, y, z + mirror * 0.09, paneW, paneH, 0.07, blue)
+    strip(g, x, y, z + mirror * 0.125, mirror, paneW, paneH, Materials.window(blue))
     g:box(x, y - 1.11, z + mirror * 0.11, 1.91, 0.15, 0.37, trim)
     g:box(x, y + 1.14, z + mirror * 0.13, 1.83, 0.16, 0.29, trim)
     g:box(x, y, z + mirror * 0.16, 0.075, 2, 0.075, trim)
     g:box(x, y + 0.44, z + mirror * 0.16, 1.43, 0.072, 0.075, trim)
     if detail > 0 then return end
-    g:box(x, y + 0.73, z + mirror * 0.14, 1.32, 0.44, 0.02, 0x88a1aa)
     if seed % 3 == 0 then
         g:box(x, y - 0.92, z + mirror * 0.28, 1.59, 0.31, 0.35, 0x8e5142)
         for k = -2, 2 do
             g:oval(x + 0.29 * k, y - 0.72, z + mirror * 0.31, 0.24, 0.19, 0.21, 6, 0x63905d)
             g:oval(x + 0.29 * k, y - 0.59, z + mirror * 0.4, 0.1, 0.1, 0.1, 6, 0xf59471)
         end
-    elseif seed % 3 == 1 then
-        g:box(x - 0.48, y - 0.25, z + mirror * 0.13, 0.35, 1.34, 0.04, 0xe3cba4)
     end
 end
 

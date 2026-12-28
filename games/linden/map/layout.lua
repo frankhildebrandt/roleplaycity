@@ -90,6 +90,24 @@ function Layout:move(map, zoom, x, y, dx, dy)
     map.cz = clamp(cz, bounds.top + depth * factor, bounds.bottom - depth * factor)
 end
 
+-- Scroll just far enough to keep the selection visible, including after a resize.
+local function rows(layout, map, top)
+    local space, total = layout.footer - top - 5, #layout.targets
+    local count = clamp(math.floor(space / (layout.small and 24 or 30)), 1, total)
+    local height = math.min(layout.small and 33 or 52, space / count)
+    local first = clamp(map.first or 1, map.index - count + 1, map.index)
+    first = clamp(first, 1, total - count + 1)
+    for i = 1, count do
+        local row = box(layout.x, top + (i - 1) * height, layout.size, height)
+        row.index = first + i - 1
+        layout.rows[i] = row
+    end
+    if count < total then
+        local step = space / total
+        layout.scroll = box(layout.x + layout.size + 4, top + (first - 1) * step, 3, count * step)
+    end
+end
+
 function Layout.new(map, player)
     local w, h = window.size()
     if map.frame then w, h = map.frame.w, map.height end
@@ -101,7 +119,6 @@ function Layout.new(map, player)
     local rowsY = top + tabH + (small and 4 or 10)
     local footer = h - (small and 96 or 152)
     local targets = Layout.groups[map.group]
-    local rowH = math.min(small and 33 or 52, (footer - rowsY - 5) / #targets)
     local buttonH, closeW = small and 32 or 46, small and 39 or 54
     local scale = map.zoom * math.min((stage - 2 * pad) / width, (h - 5 * pad) / depth)
     local cy = h / 2 - pad / 2
@@ -118,9 +135,7 @@ function Layout.new(map, player)
     for i = 1, #Layout.groups do
         self.tabs[i] = box(x + (i - 1) * tabWidth, top, tabWidth, tabH)
     end
-    for i = 1, #targets do
-        self.rows[i] = box(x, rowsY + (i - 1) * rowH, size, rowH)
-    end
+    rows(self, map, rowsY)
     self.px, self.py = self:point(player)
     pins(self, map.group, true)
     for group = 1, #Layout.groups do

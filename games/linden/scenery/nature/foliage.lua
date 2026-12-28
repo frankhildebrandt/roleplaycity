@@ -25,8 +25,8 @@ function Foliage.tuft(g, x, y, z, w, h, seed, colors, tone, n, shoulder)
     end
 end
 
--- Two ragged edges step out from the shaded core. Birch has longer trailing tips.
-function Foliage.cluster(g, x, y, z, w, h, seed, colors, tone, hanging)
+-- Two ragged edges step out from the shaded core of a shrub or pine.
+function Foliage.cluster(g, x, y, z, w, h, seed, colors, tone)
     local ax, ay, az, bx, by, bz, cx, cy, cz
     for i = 0, 7 do
         local a = seed + (i % 7) * 2 * math.pi / 7
@@ -41,7 +41,7 @@ function Foliage.cluster(g, x, y, z, w, h, seed, colors, tone, hanging)
             local angle = a - 0.38
             local u, v = cos(angle)*w, sin(angle)*w
             local length = 0.89 + 0.085*sin(a*6.3)
-            local drop = (hanging and 0.88 or 0.48) + 0.17*cos(a*12)
+            local drop = 0.48 + 0.17*cos(a*12)
             local tx, ty, tz = x+u*length, y-h*drop, z+v*length
             local lift = 0.34 + 0.19*sin(a*4.2)
             local px, py, pz = x+u*0.86-v*0.21, y+h*lift, z+v*0.86+u*0.21
@@ -56,12 +56,36 @@ function Foliage.cluster(g, x, y, z, w, h, seed, colors, tone, hanging)
             g:triangle(fx,fy,fz, ex,ey,ez, px,py,pz, colors[tone])
             g:triangle(ex,ey,ez, bx,by,bz, px,py,pz, colors[shade])
             g:triangle(x,y+h,z, fx,fy,fz, cx,cy,cz, colors[tone+1])
-            local lx, ly, lz = x+u*1.04+v*0.11, hanging and ty-h*0.06 or (ey+ty)*0.5, z+v*1.04-u*0.11
+            local lx, ly, lz = x+u*1.04+v*0.11, (ey+ty)*0.5, z+v*1.04-u*0.11
             g:triangle(tx,ty,tz, px,py,pz, lx,ly,lz, colors[tone])
             g:triangle(px,py,pz, ex,ey,ez, lx,ly,lz, colors[shade])
             g:triangle(ex,ey,ez, tx,ty,tz, lx,ly,lz, colors[tone-1])
         end
         ax, ay, az, bx, by, bz, cx, cy, cz = dx, dy, dz, ex, ey, ez, fx, fy, fz
+    end
+end
+
+-- Orient overlapping leaf sprays along a golden-angle spiral on an ellipsoid.
+-- The last triangle touches the very top. Shorter groups use broader faces to keep their cover.
+function Foliage.spray(g, x, y, z, w, h, seed, colors, tone, count, hanging)
+    local depth = count >= 16 and 0.72 or count >= 12 and 0.636 or 0.545
+    for i = 1, count do
+        local a = seed + i * 2.39996
+        local u, v = cos(a) * w, sin(a) * w
+        local d = depth + 0.046 * sin(a * 7.1)
+        local tilt = i == count and d or (2*i - 1) / count - 1
+        local side = math.sqrt(1 - tilt*tilt)
+        local reach = math.sqrt(1 - d*d) * ((count-i) % 2 == 0 and 1 or -1)
+        local shoulder = d*side + 0.5*reach*tilt
+        local tip = d*side - reach*tilt
+        local low = d*tilt - 0.5*reach*side
+        local high = d*tilt + reach*side
+        local dx, dz = x + u*shoulder, z + v*shoulder
+        local span = reach * 0.866
+        local by = y + h * low * (hanging and low < 0 and 1.11 or 1)
+        local ty = y + h * high * (hanging and high < 0 and 1.18 or 1)
+        local shade = tilt < -0.5 and tone-1 or tilt > 0.63 and tone+1 or tone
+        g:triangle(dx+v*span,by,dz-u*span, x+u*tip,ty,z+v*tip, dx-v*span,by,dz+u*span, colors[shade])
     end
 end
 

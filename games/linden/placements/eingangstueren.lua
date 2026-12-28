@@ -1,5 +1,6 @@
 -- Thresholds in the shell's local frame. A positive swing opens towards local +Z, zero slides.
-return {
+local entrances = {
+    moewenhof_haus = require("games.linden.placements.moewenhof.doors").entrance,
     speicher_haus = require("games.linden.placements.speicher.doors").entrance,
     lichtflut_haus = require("games.linden.placements.lichtflut.doors").entrance,
     tattoo_haus_stich = {z = -0.15, w = 2.2, h = 2.54, style = "blue", swing = -1},
@@ -29,3 +30,13 @@ return {
     restaurant_haus = {z = 0.281, w = 2.27, h = 2.66, model = "restaurant_tuerfluegel", swing = 1,
         rear = {x = 5.45, z = -13.86, yaw = 180, w = 1.99, h = 2.51, style = "oak", swing = 1}},
 }
+
+for _, group in ipairs({
+    require("games.linden.placements.eigenheim.doors").entrances,
+    require("games.linden.placements.lotsenreihe.doors").entrances,
+    require("games.linden.placements.gaengeviertel.doors").entrances,
+}) do
+    for id, door in pairs(group) do entrances[id] = door end
+end
+
+return entrances

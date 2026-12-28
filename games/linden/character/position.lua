@@ -1,6 +1,7 @@
 local Levels = require("games.linden.levels")
 local Floors = require("games.linden.placements.polizei.etagen")
 local Lookout = require("games.linden.island.lookout")
+local Walkways = require("games.linden.walkways.plan")
 local Seats = require("games.linden.seats")
 
 -- From the middle floor both the ascending and descending stair lanes are active.
@@ -13,6 +14,10 @@ end
 -- Station floor colliders have gaps at the seams. The tower has solid treads and open shafts.
 local function supported(view, x, z)
     if not view.level then return true end
+    local site, u, v = Walkways.locate(x, z)
+    if site then
+        return view.level == Walkways.level and Walkways.supports(site, u, v)
+    end
     local tower, side, depth = Lookout.locate(x, z)
     if not tower then
         if not Floors.locate(view.objects, x, z) then return false end

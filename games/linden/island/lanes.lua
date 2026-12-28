@@ -3,6 +3,7 @@ local Buckets = require("engine.world.buckets")
 local min, max = math.min, math.max
 local bins = Buckets.new(48)
 local Lanes = {}
+local Refuges = require("games.linden.island.streets.refuges")
 
 local function index(road)
     local offset = 0
@@ -12,7 +13,7 @@ local function index(road)
         local length = math.sqrt(dx * dx + dz * dz)
         local seg = {
             x = a.x, z = a.z, tx = dx / length, tz = dz / length, length = length,
-            start = offset, road = road, radius = road.width * 0.5,
+            start = offset, road = road, radius = road.width * 0.5, refuge = Refuges.stations[road.name],
         }
         local pad = seg.radius + 22
         bins:add(seg, min(a.x, b.x) - pad, min(a.z, b.z) - pad, max(a.x, b.x) + pad, max(a.z, b.z) + pad)
@@ -36,6 +37,9 @@ function Lanes.nearest(x, z, graded)
                 best, nearest, along = distance, line, t
             end
         end
+    end
+    if not graded and nearest and nearest.refuge and x > nearest.x then
+        best = best - min(2 * (x - nearest.x), Refuges.flare(z - nearest.refuge))
     end
     return best, nearest, along
 end

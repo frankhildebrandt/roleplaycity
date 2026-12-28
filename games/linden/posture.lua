@@ -1,8 +1,12 @@
 local symbols = require("games.linden.symbols")
+local Plan = require("games.linden.walkways.plan")
 local Posture = {}
 local floor, min = math.floor, math.min
 
--- Walking, hand action and time fit in 18 bits. Only one object can own a pose.
+-- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse
+-- the hand timer for grip strength. Unmounted poses retain their original encoding.
+local stride = 65536
+assert(101 * 6 * 12 * 6 < stride and #Plan.sites <= 3)
 local function slot(state)
     if state.car then return state.car end
     if state.bed then return state.bed + 63 end
@@ -18,6 +22,9 @@ end
 function Posture.encode(state)
     local hand = (state.activity or 0) + 6 * math.ceil((state.remaining or 0) * 50)
     local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
+    if state.climb then
+        gesture = state.climb * stride + floor(state.grip * 100 + 0.5) * 6 + (state.walk or 1) - 1
+    end
     local object = slot(state)
     local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
@@ -35,6 +42,12 @@ function Posture.read(state, data)
     if n[9] > 10 then return end
     if n[9] > 0 then state.duty = n[9] end
     local gesture = n[1] * 4096 + n[2] * 64 + n[3]
+    if gesture >= stride then
+        state.climb = floor(gesture / stride)
+        state.grip = floor(gesture % stride / 6) / 100
+        if not Plan.sites[state.climb] or state.grip > 1 then return end
+        gesture = gesture % stride % 6
+    end
     local hand = floor(gesture / 72)
     local activity, ticks = hand % 6, floor(hand / 6)
     if ticks > 100 or (activity == 0) ~= (ticks == 0) then return end
@@ -45,7 +58,12 @@ function Posture.read(state, data)
     elseif object > 63 then state.bed = object - 63
     elseif object > 0 then state.car = object end
     local lift = n[6] * 64 + n[7]
-    if lift > 0 then state.lift = lift / 100 end
+    if state.climb then
+        local top = floor(Plan.sites[state.climb].height * 100 + 0.5)
+        if object > 0 or n[8] > 0 or state.floor ~= 0 or state.sitting or (state.wave or 0) > 0 then return end
+        if lift > top or (state.grip < 1 and lift ~= 0 and lift ~= top) then return end
+    end
+    if lift > 0 or state.climb then state.lift = lift / 100 end
     if n[8] > 0 then
         state.ragdoll = true
         if n[8] > 1 then state.impact = (n[8] - 1) / 4 end

@@ -37,6 +37,18 @@ local item = project.objects.editable[1]
 assert(world:blocked(bank.x, bank.z, 0.35))
 assert(check("bank", bank.x, bank.z) and not check("bank", bank.x, bank.z, item))
 assert(Placement.pick(project.objects, {x = bank.x, y = 8, z = bank.z}, {x = 0, y = -1, z = 0}) == item)
+
+-- A rebuilt plan can edit its own bench while the same model stays fixed in the courtyards.
+local benches = 0
+for _, seat in ipairs(project.objects.all) do
+    if seat.shape == item.shape and seat.fixed then
+        assert(not seat.index and world:blocked(seat.x, seat.z, 0.35))
+        assert(not Placement.pick(project.objects, {x = seat.x, y = 8, z = seat.z}, {x = 0, y = -1, z = 0}))
+        benches = benches + 1
+    end
+end
+assert(benches >= 4 and not item.fixed)
+
 local old = window.size
 window.size = function() return 1320, 820 end
 local camera = Camera.new(58)

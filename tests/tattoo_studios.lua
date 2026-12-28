@@ -3,6 +3,7 @@ local Studios = require("games.linden.tattoos.studios")
 assert(package.loaded["games.linden"] == loaded, "Studio lookup must be independent of game startup")
 
 local Game = require("games.linden")
+local Pace = require("tests.pace")
 local Atlas = require("games.linden.island.atlas")
 local world = require("engine.world").new(Game.layout)
 local player = Game.spawn(1, "Mira")
@@ -126,7 +127,7 @@ local function visit(studio, id)
     assert(Game.action(world, player, players, "travel:" .. studio.id))
     assert(not Studios.at(player) and Game.location(world, player) == studio.name)
     player.move = {x = 0, z = -s}
-    for _ = 1, 200 do
+    for _ = 1, Pace.ticks(0, studio.z - player.z - 2.2*s) do
         Game.updateDoors(world, players, 1/60, Game.radius)
         Game.step(world, player, player.move, 1/60)
         if (studio.z - player.z)*s >= 2.2 then break end

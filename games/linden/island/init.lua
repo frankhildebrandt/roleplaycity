@@ -2,9 +2,12 @@ local Atlas = require("games.linden.island.atlas")
 local Corners = require("games.linden.island.corners")
 local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
+local Streets = require("games.linden.island.streets.plan")
 local Buckets = require("engine.world.buckets")
 local buildings = require("games.linden.island.buildings")
 local Lookout = require("games.linden.island.lookout")
+local Ladder = require("games.linden.walkways.ladder")
+local walkways = require("games.linden.walkways.solids")
 local Nature = require("games.linden.scenery.nature")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
@@ -61,7 +64,9 @@ local function clear(x, z, radius)
     if (x < -3598 and x > -3702 and z > -763 and z < -674)
        or (x > 345 and x < 500 and z > 3550 and z < 3685)
        or (x > 3250 and x < 3290 and z > -2140 and z < -2045) then return false end
-    if Lanes.nearest(x, z) < radius + 1.6 or onApproach(x, z, radius) then return false end
+    local gap, lane = Lanes.nearest(x, z)
+    if gap < radius + 1.6 or onApproach(x, z, radius) then return false end
+    if gap < radius + 3.8 and lane and Streets.contains(lane.road, x, z) then return false end
     local neighbors = sites:at(x, z)
     if neighbors then
         for _, site in ipairs(neighbors) do
@@ -113,6 +118,7 @@ function Island.populate(cell, objects)
         end
     end
     Lookout.populate(cell)
+    walkways(cell)
     Corners.populate(cell)
     Nature.populate(cell, Terrain, function(px, pz, radius)
         return objects:clear(px, pz, radius + 1.6) and clear(px, pz, radius)
@@ -130,6 +136,7 @@ function Island.travel(world, player, id, radius, players)
     local x, z = arrival(world, target, player, players, radius)
     if not x then return false end
     player.x, player.z, player.yaw = x, z, -target.yaw
+    if player.state.climb then Ladder.clear(player) end
     player.state.floor = 0
     player.move, player.speed = nil, 0
     return true

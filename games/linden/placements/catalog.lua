@@ -13,6 +13,9 @@ return function(objects)
                          "kaffeepaket", "blumenvase", "tulpen"}) do
         objects:define(id, {range = 32})
     end
+    local seats = {{x = -0.46, z = 0.0725}, {x = 0.46, z = 0.0725}}
+    objects:define("inselgut_bank", {seats = seats})
+    objects:define("inselgut_bank_weiss", {seats = seats})
     objects:define("bank", {
         draft = {{w = 2.45, d = 0.65, h = 0.48, color = 0xae8057}},
         seats = {{x = -0.56, z = 0.0725}, {x = 0.56, z = 0.0725}},

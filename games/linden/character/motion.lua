@@ -9,6 +9,8 @@ local Root = require("games.linden.character.animation.root")
 local Tempo = require("games.linden.character.animation.tempo")
 local Torso = require("games.linden.character.animation.torso")
 local Hair = require("games.linden.character.hair_motion")
+local climb = require("games.linden.walkways.pose")
+local standOnTreads = require("games.linden.walkways.treads")
 local Motion = {eyeHeight = Stature.eyeHeight, hair = Hair.step}
 Motion.__index = Motion
 
@@ -74,11 +76,12 @@ end
 -- the style.
 function Motion:apply(player, time, actors, world)
     local dt = self.time and time - self.time or 1
+    if self.ladder ~= player.state.climb then self.ladder, self.grip, dt = player.state.climb, nil, 1 end
     if dt <= 0 or dt > 0.25 then dt = 1 end
     local state, distance, seated = player.state, player.distance or 0, self:place(player, dt)
     local pose, gait, act, face, now, torso = self.pose, self.gait, self.act, self.face, self.now, self.torso
     local speed, scale = player.speed * (1 - seated), self.scale
-    self.leap:update(player.lift or state.lift or 0, dt)
+    self.leap:update(state.climb and 0 or player.lift or state.lift or 0, dt)
     local walking = speed > 0 and self.leap.height < 0.03
     local travel = walking and max(0, distance - (self.distance or 0)) or 0
     self.time, self.distance = time, distance
@@ -86,16 +89,17 @@ function Motion:apply(player, time, actors, world)
     local busy = state.carry or (state.remaining or 0) > 0
     Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
-    self.hold:update(state.device, dt)
+    self.hold:update(not state.climb and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
     gait:walk(now, speed, self.root, world, seated, dt)
     local frame, ease = describe(self, time, player, seated)
     torso:hips(now, frame, gait, act.bow)
-    self.offset = gait:stand(now, self.leap, seated, self.drop, dt) * scale
+    self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
+    if state.climb then climb(self, player, dt) end
     self:hair(self.yaw + face.yaw, dt, frame.phase)
 end
 

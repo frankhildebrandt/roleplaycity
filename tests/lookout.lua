@@ -1,5 +1,6 @@
 package.path = "./?.lua;./?/init.lua"
 local Game = require("games.linden")
+local Pace = require("tests.pace")
 local Levels = require("games.linden.levels")
 local Simulation = require("engine.simulation")
 local Protocol = require("engine.protocol")
@@ -14,7 +15,7 @@ end
 local function route(site, run)
     local sim = Simulation.new(Game)
     local p, world = sim:join(1, "Nora"), sim.world
-    local step = (run and 5.8 or 3.25) * sim.dt
+    local step = (run and Pace.run or Pace.walk) * sim.dt
     local function point(x, z)
         return site.x + site.facing*x, site.z + site.facing*z
     end
@@ -29,7 +30,7 @@ local function route(site, run)
     -- Check the client's height against the authoritative position, including floor changes.
     local function walk(x, z, floor, rise)
         local tx, tz = point(x, z)
-        for _ = 1, 1200 do
+        for _ = 1, Pace.ticks(tx-p.x, tz-p.z, run) do
             local dx, dz = tx - p.x, tz - p.z
             local distance = math.sqrt(dx*dx + dz*dz)
             if distance < 1e-5 then break end

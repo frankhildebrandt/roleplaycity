@@ -2,7 +2,7 @@ local Icons = require("games.linden.devices.icons")
 local Settings = {}
 local ink, soft, teal = 0x112f39, 0x526975, 0x116c61
 local rows = {
-    {"W A S D", "Joggen / Auto steuern"}, {"Strg / Shift", "Gehen / Rennen"},
+    {"W A S D", "Gehen / Auto steuern"}, {"Strg / Shift", "Joggen / Rennen"},
     {"Strg + Shift", "Sprinten"}, {"Leertaste / X", "Springen / Fallen, aufstehen"},
     {"E", "Tür, Sitz, Bett oder Auto"}, {"F / Q", "Heben, ablegen / Drehen"},
     {"J", "Gesten und Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},

@@ -14,14 +14,6 @@ local phases = {"frame", "cpu", "wait", "update", "render", "shadows", "finish",
 local counts = {"cells_n", "tile_n", "patch_n", "upload_n", "triangles", "load_n", "draw_load_n",
                 "batch_n", "queue", "pending"}
 local row
-local profile = os.getenv("RPC_STREAM_PROFILE") == "1" and require("jit.profile")
-local samples
-
--- Count VM states on a separate profiling run. No timing is inferred from unflushed GPU submissions.
-local function sample(_, n, state)
-    if row then samples[state] = (samples[state] or 0) + n end
-end
-
 -- Times are inclusive. Count native submissions separately, including lazy LOD and texture upload.
 local function watch(t, key, name)
     local call, count = assert(t[key]), name .. "_n"
@@ -92,11 +84,6 @@ local function report(label, rows)
         for _, sample in ipairs(rows) do total = total + (sample[key] or 0) end
         io.write((" %s=%d"):format(key, total))
     end
-    if samples then
-        local lua = (samples.N or 0) + (samples.I or 0)
-        io.write((" lua_samples=%d c_samples=%d gc_samples=%d jit_samples=%d interval_ms=1")
-            :format(lua, samples.C or 0, samples.G or 0, samples.J or 0))
-    end
     io.write((" lua_heap_MiB=%.2f\n"):format(collectgarbage("count") / 1024))
     io.flush()
 end
@@ -133,7 +120,6 @@ local function measure(client, game, route, previous)
     local me, car = start(client, game, route)
     local rows, gas, sky = {}, {forward = 1}, {sky = "sun"}
     local tiles, horizon = client.scene.tiles, client.scene.horizon
-    if profile then samples = {} end
     for i = 1, route.frames do
         local time = i * dt
         assert(client.world.vehicles:step(me, gas, dt) and car.speed > 0, "Drive blocked")
@@ -175,11 +161,13 @@ return function(client, game)
     local backend = window.backend and window.backend() or "gl"
     io.write(("stream backend=%s width=%d height=%d level=%d dt=1/60 sync=1\n"):format(backend, width, height, level))
     io.flush()
+    if os.getenv("RPC_STREAM_PROFILE") == "1" then
+        require("tests.stream_profile")(client.scene, phases, function() return row end)
+    end
     instrument(client.scene)
     local path = os.getenv("RPC_STREAM_CSV")
     local file = path and assert(io.open(path, "w"))
     if file then file:write("route,pass,i,x,z,", table.concat(phases, ","), ",", table.concat(counts, ","), "\n") end
-    if profile then profile.start("i1", sample) end
     for _, route in ipairs(routes) do
         if pick == "alle" or pick == route.name then
             local previous
@@ -195,5 +183,4 @@ return function(client, game)
         end
     end
     if file then file:close() end
-    if profile then profile.stop() end
 end

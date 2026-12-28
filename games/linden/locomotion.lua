@@ -1,12 +1,13 @@
 local Acts = require("games.linden.activities")
 local Doors = require("games.linden.doors")
 local Levels = require("games.linden.levels")
+local Ladder = require("games.linden.walkways.ladder")
 local Gravity = require("games.linden.gravity")
 
 local function speed(move, state)
     if state.carry then return 1.55 end
-    if move.control then return move.run and 7.6 or 1.55 end
-    return move.run and 5.8 or 3.25
+    if move.run then return move.control and 7.6 or 5.8 end
+    return move.control and 3.25 or 1.55
 end
 
 -- One authoritative speed for movement, contacts, footsteps and remote animation alike.
@@ -14,6 +15,7 @@ return function(world, player, move, dt, radius)
     local state = player.state
     Acts.tick(player, dt)
     player.speed = 0
+    if state.climb then return Ladder.step(world, player, move, dt, radius) end
     if state.car then return world.vehicles:step(player, move, dt) end
     if state.ragdoll then return Gravity.recover(world, player, dt) end
     if state.sitting or state.bed or state.activity == 3 or state.activity == 4 then return end

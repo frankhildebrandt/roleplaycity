@@ -56,11 +56,13 @@ local function collect(items)
     end
     for _, item in ipairs(items) do
         local shape = item.shape
-        local model, group = models[shape.id], groups[shape.id]
-        if model and shape.levels and (not model.seat or (shape.seats and #shape.seats == 1)) then
-            roots[#roots + 1] = item
-        elseif group and shape.levels then
-            group[#group + 1] = item
+        if not item.fixed and shape.levels then
+            local model, group = models[shape.id], groups[shape.id]
+            if model and (not model.seat or (shape.seats and #shape.seats == 1)) then
+                roots[#roots + 1] = item
+            elseif group then
+                group[#group + 1] = item
+            end
         end
     end
     table.sort(roots, before)

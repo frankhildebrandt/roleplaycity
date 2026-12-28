@@ -16,7 +16,7 @@ function Map.new(fonts)
 end
 
 function Map:open(player)
-    self.active = true
+    self.active, self.first = true, 1
     overview(self)
     local best = math.huge
     for group, items in ipairs(Layout.groups) do
@@ -79,26 +79,33 @@ function Map:control(dt, player, dispatch)
     if input.pressed(key.enter) then return travel(self, player, dispatch) end
     if input.pressed(key.space) or input.clicked(1) then return overview(self) end
     local layout = Layout.new(self, player)
+    self.first = layout.rows[1].index
     if input.pressed(key.left) or input.pressed(key.right) then
         local step = input.pressed(key.left) and -1 or 1
         return selectTarget(self, layout, (self.group - 1 + step) % #Layout.groups + 1, 1)
     end
-    local x, y = self:cursor()
-    local wheel = input.wheel()
     local step = (input.pressed(key.down) and 1 or 0) - (input.pressed(key.up) and 1 or 0)
-    if wheel ~= 0 and x >= layout.stage then step = wheel > 0 and -1 or 1 end
     if step ~= 0 then
         return selectTarget(self, layout, self.group, (self.index - 1 + step) % #layout.targets + 1)
     end
+    local x, y = self:cursor()
     if self.frame and (y < 0 or y >= self.height or x < 0 or x >= self.frame.w) then self.drag = nil return end
+    local wheel = input.wheel()
+    if wheel ~= 0 and x >= layout.stage then
+        local delta = wheel > 0 and -1 or 1
+        local index = self.index + delta
+        if index < 1 or index > #layout.targets then return end
+        self.first = self.first + delta
+        return selectTarget(self, layout, self.group, index)
+    end
     if input.clicked(0) then
         if Layout.contains(layout.close, x, y) then return self:cancel() end
         if Layout.contains(layout.go, x, y) then return travel(self, player, dispatch) end
         for i, tab in ipairs(layout.tabs) do
             if Layout.contains(tab, x, y) then return selectTarget(self, layout, i, 1) end
         end
-        for i, row in ipairs(layout.rows) do
-            if Layout.contains(row, x, y) then return selectTarget(self, layout, self.group, i) end
+        for _, row in ipairs(layout.rows) do
+            if Layout.contains(row, x, y) then return selectTarget(self, layout, self.group, row.index) end
         end
         if x < layout.stage then
             local group, index = layout:pin(x, y)
@@ -119,8 +126,8 @@ function Map:render(player, time)
     if not self.active then return end
     local layout = Layout.new(self, player)
     local x, y = self:cursor()
-    for i, row in ipairs(layout.rows) do
-        if Layout.contains(row, x, y) then layout.hoverGroup, layout.hover = self.group, i end
+    for _, row in ipairs(layout.rows) do
+        if Layout.contains(row, x, y) then layout.hoverGroup, layout.hover = self.group, row.index end
     end
     if x < layout.stage then layout.hoverGroup, layout.hover = layout:pin(x, y) end
     Chart.draw(self, layout, player, time)

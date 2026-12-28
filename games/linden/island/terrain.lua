@@ -2,6 +2,7 @@ local Atlas = require("games.linden.island.atlas")
 local Buckets = require("engine.world.buckets")
 local shore = require("games.linden.island.shore")
 local Lanes = require("games.linden.island.lanes")
+local Surface = require("games.linden.island.streets.surface")
 local grade = require("games.linden.island.grade")
 local buildings = require("games.linden.island.buildings")
 local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
@@ -87,8 +88,10 @@ for _, lot in ipairs(Atlas.plots) do
 end
 
 for _, site in ipairs(buildings) do
-    site.y = natural(site.x, site.z)
-    if site.y ~= 0 then platform(site.x, site.z, site.w + 6, site.d + 6, site.y, 10) end
+    if not site.street then
+        site.y = natural(site.x, site.z)
+        if site.y ~= 0 then platform(site.x, site.z, site.w + 6, site.d + 6, site.y, 10) end
+    end
 end
 
 -- Grade buildings and forecourts together without changing the existing road profiles.
@@ -107,6 +110,8 @@ local function yard(x, z)
     return abs(x - market.x) <= 48 and z >= market.z - 53 and z <= market.z + 33
 end
 
+local terrace, paved = require("games.linden.island.terraces")(natural, fade)
+
 local function land(x, z)
     local y, distance = natural(x, z)
     if distance < 0 or (abs(x) < 280 and abs(z) < 230) or yard(x, z) then return y, distance end
@@ -115,7 +120,7 @@ local function land(x, z)
         local level = segment.road.grade(segment.start + t)
         y = level + (y - level) * fade((gap - 1.75) / 10.25)
     end
-    return y, distance
+    return terrace(x, z, y, gap), distance
 end
 
 -- Follow the graded surface right up to the road instead of floating paving over a slope.
@@ -135,7 +140,7 @@ end
 local function biome(x, z, y, distance)
     if distance < 0 then return "sea" end
     if (abs(x) < 225 and abs(z) < 225) or (abs(x - 434) < 160 and abs(z - 3466) < 138)
-       or (abs(x + 3560) < 82 and abs(z + 700) < 90) or forecourt(x, z) then return "town" end
+       or (abs(x + 3560) < 82 and abs(z + 700) < 90) or forecourt(x, z) or paved(x, z) then return "town" end
     if distance < 42 + 14 * sin(x / 52 - z / 49) then return "sand" end
     local edge = 0.67 * sin(x / 145 + z / 93) + sin(z / 282) * cos(x / 291) + 0.2 * sin(z / 30 - x / 43)
     if y > 218 + edge * 30 then return "rock" end
@@ -166,12 +171,26 @@ local function interpolate(x, z, sample)
     return h + (sample(a + step, b) - h) * u + (sample(a, b + step) - h) * v
 end
 
+-- The chassis and its four corners repeatedly hit the same immutable grid vertices.
+-- Reuse an 8 by 8 window without retaining terrain as the vehicle travels across the island.
+local nearby = {}
+local function contact(x, z)
+    local key = (x / Terrain.step) % 8 + 8 * ((z / Terrain.step) % 8)
+    local v = nearby[key]
+    if not v then
+        v = {}
+        nearby[key] = v
+    end
+    if v.x ~= x or v.z ~= z then v.x, v.z, v.y = x, z, land(x, z) end
+    return v.y
+end
+
 function Terrain.height(x, z)
-    return interpolate(x, z, land)
+    return interpolate(x, z, contact) + Surface.lift(x, z)
 end
 
 -- A dense local query such as rain only needs to evaluate each shared vertex once.
-function Terrain.sampler()
+function Terrain.sampler(bare)
     local rows = {}
     local function vertex(x, z)
         local row = rows[z]
@@ -182,11 +201,12 @@ function Terrain.sampler()
         if not row[x] then row[x] = land(x, z) end
         return row[x]
     end
-    return function(x, z) return interpolate(x, z, vertex) end
+    if bare then return function(x, z) return interpolate(x, z, vertex) end end
+    return function(x, z) return interpolate(x, z, vertex) + Surface.lift(x, z) end
 end
 
 function Terrain.blocked(x, z)
-    return Terrain.height(x, z) < Terrain.sea + 0.18
+    return interpolate(x, z, contact) < Terrain.sea + 0.18
 end
 
 return Terrain

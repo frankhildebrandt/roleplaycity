@@ -14,7 +14,7 @@ Die Küstenlinie umschließt rund **56,5 km² Land** nach Abzug des Sees. Die In
 
 Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
 
-![Die 19 Gebäude auf der Tablet-Karte im Spiel](gebaeude.png)
+![Die sechs Wohnziele auf der Tablet-Karte mit dem Gängeviertel als Ziel 25](gebaeude.png)
 
 | Nr. | Bausatz | Standort | Sitzplätze |
 | ---: | --- | --- | ---: |
@@ -37,6 +37,16 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 17 | [Mohn & Tinte](tattoo-studios.md) | Südhafen | 5 |
 | 18 | [Lichtflut](lichtflut.md) | Oststrand, Seestraße | 25 |
 | 19 | [Speicher 7](speicher.md) | Westhafen, Fischerweg | 21 |
+| 20 | [Deichhaus](eigenheim.md) | Südhafen | 13 |
+| 21 | [Küstenvilla](eigenheim.md) | Nordkap | 23 |
+| 22 | [Möwenhof](moewenhof.md) | Stadtring West | 33 |
+| 23 | [Lotsenreihe](lotsenreihe.md) | Kaiweg | 31 |
+| 24 | [Zwillingshaus](lotsenreihe.md) | Stadtring Ost | 45 |
+| 25 | [Gängeviertel](gaengeviertel.md) | Stadtring Ost | 29 |
+
+Die sechs neuen Ziele sind für alle offen. Im **Möwenhof** führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Die Einrichtung gehört zum Haus. Preisangaben dienen dem Rollenspiel. Die Häuser lassen sich weder mieten noch kaufen.
+
+Auf den [Hafenstegen](stege.md) am West- und Südhafen kannst du die Treppe hinaufgehen und auf der anderen Seite die Leiter nehmen. Greife sie mit **E**, klettere mit **W** aufwärts oder mit **S** abwärts. Wenn du loslässt, hält sich die Figur an der Leiter fest.
 
 **Lichtflut** hat eine Tageslichtbühne, eine Maske und eine Hohlkehle für Filmaufnahmen. **Speicher 7** im alten Backsteinspeicher bietet eine Bühne und eine Lounge. In beiden Studios gibt es Empfang, Büros, Toiletten, Regie, Aufnahmeraum, Gesangskabine, Mixraum, Videoproduktion und Lager. Die [Studiotechnik](tontechnik.md) lässt sich auch im eigenen Bauplan verwenden. Instrumente, Kameras und Regler dienen als Requisiten. Die Studios nehmen nichts auf.
 
@@ -49,6 +59,12 @@ Der Server ist für 128 Plätze konfiguriert. In der [Stadtwache](polizei.md#run
 Im Erdgeschoss führt das Dienstzimmer zu drei Zellen. Geh mittig vor eine Gittertür und drücke **E**. Solange jemand im Durchgang steht, bleibt die Tür offen. Die drei Pritschen zählen zu den 15 Plätzen im Erdgeschoss.
 
 Die [Standorte](../games/linden/island/venues.lua) bestimmen Position, Drehung und Ankunft vor dem Eingang. Die [Platzierung](../games/linden/placements/venues.lua) baut daraus die Modellgruppen mit Licht, Sitzplätzen und Kollisionen auf. Der persönliche Bauplan bleibt separat. Die Vorführungen der einzelnen Bausätze verwenden eigene Standorte. B01 bis B08 bleiben im normalen Spiel frei.
+
+## Straßen und Nachbarschaften
+
+An 19 Straßen stehen 115 zusätzliche Ladenfassaden und 113 Wohnhäuser. Durch die [Fenster](fenster.md) sieht man in eingerichtete Räume. Die Fassaden bleiben geschlossen. Die begehbaren Ziele findest du in der Tabelle oben. Die [Straßen](strassen.md) haben unter anderem abgesenkte Bordsteine, Inseln für Fußgänger und [Baumreihen](alleen.md). Marktstände, Fahrräder und Vorgärten gehören zum [Inventar der Straßen](inselgut.md).
+
+Bei den [Häuserzeilen](inselarchitektur.md) haben wir uns unter anderem die niedrigen Zäune und den Blumenschmuck in [Nieblum](https://budgettraveller.org/things-to-do-in-fohr/), die Ladeneingänge und Fahrräder auf [Norderney](https://www.nomo-norderney.de/fussgaengerzone-ist-erst-einmal-vom-tisch/) sowie die auskragenden Ladenschilder auf [Nantucket](https://www.touropia.com/most-beautiful-main-streets-across-america/) angesehen. Die Geometrie, Schilder und Läden sind eigene Entwürfe für Lindenholm.
 
 ## Fahrzeit als Planwert
 

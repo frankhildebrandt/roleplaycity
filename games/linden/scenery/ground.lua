@@ -1,6 +1,7 @@
 local Materials = require("games.linden.scenery.materials")
 local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
+local Streets = require("games.linden.island.streets.plan")
 local Buildings = require("games.linden.scenery.buildings")
 local skyline = require("games.linden.island.buildings")
 local Hedge = require("games.linden.scenery.nature.ground").hedge
@@ -27,6 +28,10 @@ local function pavement(values, i, x, z)
         offset = (x - segment.x) * segment.tz - (z - segment.z) * segment.tx
         station = segment.start + t
         style = styles[segment.road.kind]
+        if Streets.contains(segment.road, x, z) then
+            -- Tuck the landscape shader's straight shoulder stripe below the rounded pavement.
+            edge, station, style = edge - 1.15, 0, -1
+        end
     end
     values[i], values[i + 1], values[i + 2], values[i + 3] = edge, offset, station, style
 end

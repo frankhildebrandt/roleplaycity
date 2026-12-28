@@ -18,7 +18,13 @@ local function police(variant)
 end
 
 local tattoo = require("games.linden.placements.tattoo")
+local homes = require("games.linden.placements.eigenheim")
+local row = require("games.linden.placements.lotsenreihe")
 local builders = {
+    deichhaus = homes.deichhaus, kuestenvilla = homes.kuestenvilla,
+    lotsenreihe = row.lotsenreihe, zwillingshaus = row.zwillingshaus,
+    moewenhof = require("games.linden.placements.moewenhof"),
+    gaengeviertel = require("games.linden.placements.gaengeviertel"),
     speicher = require("games.linden.placements.speicher"),
     lichtflut = require("games.linden.placements.lichtflut"),
     stich = tattoo.stich, mohn = tattoo.mohn,
@@ -71,6 +77,9 @@ return function(objects)
         local first = #objects.all + 1
         local build = target.style and builders.shopfront or builders[target.id]
         local lights = build(objects, target.origin, target.style)
+        if target.fixed then
+            for i = first, #objects.all do objects.all[i].fixed = true end
+        end
         local site = bounds(objects.all, first)
         site.target, site.lights = target, lights
         objects.venues[#objects.venues + 1] = site

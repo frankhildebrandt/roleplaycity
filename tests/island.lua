@@ -51,6 +51,11 @@ for _, list in ipairs({Atlas.stops, Atlas.plots, Atlas.venues}) do
             assert(Game.action(world, p, occupied, "travel:" .. target.id), "Blocked arrival at " .. target.id)
             local limit = id <= 16 and 2 or 11
             assert(math.abs(p.x - target.x) < limit and math.abs(p.z - target.z) < limit)
+            if target.fixed then
+                local dx, dz = p.x - target.origin.x, p.z - target.origin.z
+                assert(dx * math.sin(p.yaw) + dz * math.cos(p.yaw) > 0, "Indoor arrival at " .. target.id)
+                assert(Lanes.nearest(p.x, p.z) > Game.radius, "Arrival on road at " .. target.id)
+            end
             for _, other in ipairs(occupied) do
                 assert((other.x - p.x)^2 + (other.z - p.z)^2 > (Game.radius * 2)^2)
             end

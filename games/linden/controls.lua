@@ -43,6 +43,7 @@ local function read(camera, dt, dispatch, me)
     if pressed("C") then dispatch("camera") end
 
     local forward = axis(string.byte("W"), string.byte("S"))
+    if me and me.state and me.state.climb then return 0, -forward, false, input.down(string.byte("V")) end
     local right = axis(string.byte("D"), string.byte("A"))
     if me and me.state and me.state.car then
         return right, -forward, input.down(key.shift), input.down(string.byte("V"))

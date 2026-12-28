@@ -36,22 +36,41 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(map.active and map.group == 1 and map.index == 1)
     for group, items in ipairs(Layout.groups) do
         local layout = Layout.new(map, player)
-        assert(layout.rows[#items].y + layout.rows[#items].h <= layout.footer)
+        local rows = layout.rows
+        assert(rows[1].index == 1 and rows[1].h >= 24 and rows[#rows].y + rows[#rows].h <= layout.footer)
+        assert((layout.scroll ~= nil) == (#rows < #items))
         local count = 0
         for _, pin in ipairs(layout.pins) do
             if pin.group == group then
                 step({button = 0, x = pin.x, y = pin.y})
                 assert(map.active and map.group == group and map.index == pin.index)
+                local visible = Layout.new(map, player).rows
+                assert(visible[1].index <= pin.index and pin.index <= visible[#visible].index)
                 map:render(player, 0)
                 count = count + 1
             end
         end
         assert(count == #items)
-        click(layout.rows[1])
+        click(layout.tabs[group])
+        click(rows[1])
         step({key = key.up})
+        assert(map.index == #items)
+        local last = Layout.new(map, player).rows
+        assert(last[#last].index == #items)
+        click(last[1])
+        assert(map.index == last[1].index)
+        click(last[#last])
+        assert(map.index == #items)
+        step({wheel = -1, x = rows[1].cx, y = rows[1].cy})
         assert(map.index == #items)
         step({key = key.down})
         assert(map.index == 1)
+        if #rows < #items then
+            step({wheel = -1, x = rows[1].cx, y = rows[1].cy})
+            assert(Layout.new(map, player).rows[1].index == 2 and map.index == 2 and map.zoom == 1)
+            step({wheel = 1, x = rows[1].cx, y = rows[1].cy})
+            assert(Layout.new(map, player).rows[1].index == 1 and map.index == 1)
+        end
         step({key = key.right})
     end
     local layout = Layout.new(map, player)
@@ -85,6 +104,13 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
         step({key = code})
         assert(not map.active and #sent == 2)
     end
+    map:open(player)
+    click(layout.tabs[3])
+    step({key = key.up})
+    local buildings = Layout.new(map, player)
+    click(buildings.rows[#buildings.rows])
+    click(buildings.go)
+    assert(not map.active and #sent == 3 and sent[3] == "travel:gaengeviertel")
     sent = {}
 end
 input, overlay, window.size, window.focused = oldInput, oldOverlay, oldSize, oldFocused

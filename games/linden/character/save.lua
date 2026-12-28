@@ -4,6 +4,7 @@ local Registration = require("games.linden.character.registration")
 local Voice = require("games.linden.voice")
 local place = require("games.linden.character.position")
 local Ink = require("games.linden.tattoos.codec")
+local Ladder = require("games.linden.walkways.ladder")
 local Save = {}
 
 local function validPose(point)
@@ -48,7 +49,8 @@ function Save.encode(player)
     local ink = player.ink or ""
     if not Ink.valid(ink) then return end
     if ink ~= "" then header = ("linden4 %s %d %d"):format(ink, walk, rank) end
-    local temporary = state.car or state.bed
+    local temporary = state.car or state.bed or state.climb
+    if state.climb then standing, floor = Ladder.exit(state) end
     if temporary and not validPose(standing) then return end
     return ("%s %d %s %s %d %d\n%s\n%s\n%s\n"):format(header, player.resetUsed and 1 or 0,
         state.look, wardrobe, state.mode, floor, pose(temporary and standing or player),

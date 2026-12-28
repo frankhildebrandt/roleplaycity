@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Pace = require("tests.pace")
 local Levels = require("games.linden.levels")
 local Scenery = require("games.linden.scenery")
 local Simulation = require("engine.simulation")
@@ -21,7 +22,8 @@ end
 
 -- Cross the actual geometry in both directions. A sprint may briefly wait for an oncoming leaf.
 local function cross(door, side)
-    local range = door.automatic and 2 or (door.travel and 0.73 or 1.65)
+    local range = door.travel and 0.73 or 1.65
+    if door.automatic then range = math.max(2, door.depth + Game.radius + door.d / 2 + 0.1) end
     stand(door, 0, side * range)
     local layer = Levels.view(world, walker.state.floor)
     local function clear()
@@ -43,15 +45,17 @@ local function cross(door, side)
         assert(sim:action(walker, "use"))
     end
     local move = {x = -side * door.sin, z = -side * door.cos, run = side < 0}
-    local v
-    for _ = 1, 100 do
+    local v, crossed = nil, 0
+    for _ = 1, Pace.ticks(2*range, 0, move.run) do
         ticks(1, move)
         clear()
         v = (walker.x - door.x)*door.sin + (walker.z - door.z)*door.cos
+        if side*v <= 0 then crossed = crossed + 1 end
         if -side*v >= range - 0.06 then break end
     end
     assert(-side*v >= range - 0.06 and world.open[door.id], "Blocked passage " .. door.id)
-    ticks(60)
+    -- Measure from crossing the threshold. Walking to the end of the approach takes longer than jogging.
+    ticks(math.max(0, 96 - crossed))
     assert(world.open[door.id], "Door closed too early " .. door.id)
     assert(layer:trace(sight(0.5), sight(-0.5)) == 1, "Open passage obstructed " .. door.id)
     ticks(120)
@@ -78,7 +82,7 @@ for _, list in ipairs({world.objects.entrances, world.objects.slidingDoors, worl
         end
     end
 end
-assert(automatic >= 20 and manual >= 20)
+assert(automatic >= 50 and manual >= 112)
 
 -- Passing, standing and aiming at the frame leave a shop shut. A cell never responds to approach.
 stand(cafe, -1, 1)
@@ -158,7 +162,7 @@ assert(not world.open[cafe.id])
 ticks(45)
 assert(sim:action(walker, "use"))
 other.x = 2 -- Keep the observer clear of the doorway.
-ticks(55, {x = 0, z = -1})
+ticks(math.ceil(3 / (Pace.walk * sim.dt)), {x = 0, z = -1})
 assert(walker.z < -1.6 and world.open[cafe.id])
 ticks(160)
 assert(not world.open[cafe.id])
