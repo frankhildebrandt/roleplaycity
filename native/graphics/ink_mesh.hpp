@@ -21,11 +21,17 @@ struct Face {
     std::array<int, 3> corners;
 };
 
+struct Limb {
+    Vector3 root, bend, end;
+};
+
 struct Map {
     std::vector<Point> points;
     std::vector<Face> faces;
     std::vector<std::vector<int>> adjacent;
     std::array<int, surfaces + 1> starts{};
+    std::array<Limb, 2> arms, legs;
+    Vector3 pelvis;
 
     explicit Map(int body);
     std::tuple<int, int, int> anchor(int part, Vector2 uv) const;

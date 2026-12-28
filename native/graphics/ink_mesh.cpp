@@ -22,6 +22,17 @@ const cgltf_primitive& find(const Glb& data, std::string_view name) {
 float cross(Vector2 a, Vector2 b) {
     return a.x * b.y - a.y * b.x;
 }
+
+Vector3 joint(const Glb& data, std::string_view name) {
+    for (size_t i = 0; i < data->nodes_count; ++i) {
+        const auto& node = data->nodes[i];
+        if (!node.name || name != node.name) continue;
+        float world[16];
+        cgltf_node_transform_world(&node, world);
+        return {world[12], world[13], world[14]};
+    }
+    throw std::runtime_error("Missing tattoo bind joint " + std::string(name));
+}
 } // namespace
 
 int partIndex(std::string_view name) {
@@ -37,6 +48,16 @@ Map::Map(int body) {
     auto data = loadGlb(root + file);
     for (int part = 0; part < int(names.size()); ++part) {
         if (part == 1 || part == 6) data = loadGlb(root + "underwear-" + file);
+        if (part == 1) {
+            for (int i = 0; i < 2; ++i) {
+                const std::string side = i == 0 ? "_l" : "_r";
+                arms[i] = {joint(data, "upperarm" + side), joint(data, "lowerarm" + side),
+                           joint(data, "hand" + side)};
+                legs[i] = {joint(data, "thigh" + side), joint(data, "calf" + side),
+                           joint(data, "foot" + side)};
+            }
+            pelvis = joint(data, "pelvis");
+        }
         if (part == 5) data = loadGlb(root + "layers-" + file);
         starts[part] = int(faces.size());
         const auto& primitive = find(data, names[part]);
