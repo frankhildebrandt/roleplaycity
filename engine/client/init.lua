@@ -158,7 +158,7 @@ function Client:control(dt)
         end
         if not consumed then
             if input.pressed(key.escape) and window.focused() then
-                if self.camera and self.camera.captured then self.camera.locked = false
+                if self.camera and self.camera.locked then self.camera.locked = false
                 else self.quit = true end
             else
                 local me = self.session.players[self.session.id]
@@ -184,6 +184,7 @@ function Client:render(time, capture)
     self.voice:update(self.session.players, inbox and inbox.line)
     local player = self.actors.visible[self.session.id]
     local editing = self.editor and self.editor.active and player
+    local afterSubmit
     if editing then
         self.editor:render(self.scene.renderer, time)
     elseif player then
@@ -191,7 +192,8 @@ function Client:render(time, capture)
             local source = inbox and id == inbox.speaker and 0 or id
             actor.level = self.voice:level(id ~= player.id and source or nil)
         end
-        self.scene:update(player, self.actors.visible, time, capture ~= nil)
+        local defer = window.backend ~= nil
+        afterSubmit = self.scene:update(player, self.actors.visible, time, capture ~= nil, defer)
         local anchor
         if self.style.viewpoint then
             anchor = self.style.viewpoint(self.camera, self.session.players[player.id], self.scene.avatars[player.id])
@@ -209,7 +211,7 @@ function Client:render(time, capture)
         self.hud:present(self.style.view(self), time)
     end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
-    window.finish()
+    window.finish(afterSubmit)
 end
 
 function Client:close()

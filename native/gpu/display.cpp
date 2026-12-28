@@ -80,6 +80,9 @@ void openWindow(int w, int h, const std::string& title, bool hidden) {
     SetTraceLogLevel(LOG_WARNING);
     SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, hidden ? "1" : "0");
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
+#if defined(__APPLE__) && defined(SDL_HINT_MAC_PRESS_AND_HOLD)
+    SDL_SetHint(SDL_HINT_MAC_PRESS_AND_HOLD, "0");
+#endif
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) displayError("initialize SDL video");
     display.initialized = true;
     display.hidden = hidden;
@@ -95,7 +98,6 @@ void openWindow(int w, int h, const std::string& title, bool hidden) {
         if (!hidden) {
             claimWindow(display.screen.get());
             icon();
-            if (!SDL_StartTextInput(display.screen.get())) displayError("start text input");
         }
         resetInput(display.screen.get());
         display.closing = pollInput(display.screen.scale);
@@ -106,8 +108,13 @@ void openWindow(int w, int h, const std::string& title, bool hidden) {
     }
 }
 
-void finish() {
+// Stream on the main thread while the GPU renders, before waiting for the frame limiter.
+void finish(sol::optional<sol::protected_function> afterSubmit) {
     finishDrawing(display.screen.visible());
+    if (afterSubmit) {
+        auto result = (*afterSubmit)();
+        if (!result.valid()) throw sol::error(result);
+    }
     pace();
     display.closing = pollInput(display.screen.scale);
     display.screen.measure();

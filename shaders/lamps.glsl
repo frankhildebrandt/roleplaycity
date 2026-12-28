@@ -51,14 +51,30 @@ float lampOpen(int i, vec3 n) {
     return texture(lampShadow, vec4((place + renderUV(uv)) / 12.0, face, compare));
 }
 
-// Light that arrives from a lamp and its direction, before the angle of the surface counts.
-vec3 lampEnergy(int i, vec3 n, out vec3 l) {
-    vec3 delta = lamp[i].position - position;
-    float d2 = dot(delta, delta);
-    float edge = d2 * lamp[i].edge;
-    l = delta * inversesqrt(max(d2, 0.0001));
-    if (edge >= 1.0) return vec3(0.0);
-    float share = (1.0 - edge * edge) * (1.0 - edge * edge) / (1.0 + d2 * lamp[i].core);
-    if (lamp[i].shade > 0.0) share *= mix(1.0, lampOpen(i, n), lamp[i].shade);
-    return 2.0 * share * lamp[i].light;
+struct LampRay {
+    vec3 direction;
+    vec3 energy;
+};
+
+// Fetch two independent shadows in parallel. An odd tail reuses a valid lamp with zero energy.
+void lampPair(int a, int b, vec3 n, out LampRay first, out LampRay second) {
+    bool paired = b != 255;
+    if (!paired) b = a;
+    vec3 u = lamp[a].position - position;
+    vec3 w = lamp[b].position - position;
+    vec2 d2 = vec2(dot(u, u), dot(w, w));
+    vec2 edge = d2 * vec2(lamp[a].edge, lamp[b].edge);
+    bvec2 valid = bvec2(edge.x < 1.0, paired && edge.y < 1.0);
+    vec2 shade = vec2(lamp[a].shade, lamp[b].shade);
+    float left = valid.x && shade.x > 0.0 ? lampOpen(a, n) : 1.0;
+    float right = valid.y && shade.y > 0.0 ? lampOpen(b, n) : 1.0;
+    vec2 inverseLength = inversesqrt(max(d2, vec2(0.0001)));
+    u *= inverseLength.x;
+    w *= inverseLength.y;
+    vec2 falloff = 1.0 - edge * edge;
+    vec2 energy = falloff * falloff / (1.0 + d2 * vec2(lamp[a].core, lamp[b].core));
+    energy *= mix(vec2(1.0), vec2(left, right), shade);
+    energy = mix(vec2(0.0), 2.0 * energy, valid);
+    first = LampRay(u, energy.x * lamp[a].light);
+    second = LampRay(w, energy.y * lamp[b].light);
 }

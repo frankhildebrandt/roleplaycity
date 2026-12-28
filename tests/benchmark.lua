@@ -57,8 +57,9 @@ local function run(client, name, x, z, chairs)
     local original, finish = scene.update, Objects.measure(scene)
     function scene:update(...)
         local before = clock.now()
-        original(self, ...)
+        local stream = original(self, ...)
         update[#update + 1] = (clock.now() - before) * 1000
+        return stream
     end
     for i = 1, frames do
         me.z = z - i * dt * me.speed

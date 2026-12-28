@@ -22,8 +22,7 @@ local function read(camera, dt, dispatch, me)
         return 0, 0, false, false
     end
     local dx, dy = input.delta()
-    local drag = (camera.captured or input.mouse(1)) and not camera.skipDelta
-    camera.skipDelta = nil
+    local drag = camera:drag()
     local speed = camera.sensitivity or 0.004
     camera:look(axis(key.right, key.left) * dt * 2.2 + (drag and dx * speed or 0),
                 axis(key.down, key.up) * dt * 1.2 + (drag and dy * speed * (camera.inverted and -1 or 1) or 0),

@@ -1,9 +1,11 @@
 -- Exercise the hidden game canvas without creating a swapchain or a client session.
 window.open(640, 480, "GPU display", true)
 window.limit(0)
-local driver = jit.os == "OSX" and "metal" or "vulkan"
+local driver = arg[4] or (jit.os == "OSX" and "metal" or "vulkan")
 assert(window.backend() == driver)
 assert(not window.visible() and not window.focused() and not window.closing())
+assert(not input.capture(true) and not input.captured())
+assert(input.capture(false) and input.codepoint() == 0)
 local _, _, mw, mh = window.monitor()
 assert(mw > 0 and mh > 0)
 
@@ -23,6 +25,14 @@ local function number(bytes, start)
     return ((a * 256 + b) * 256 + c) * 256 + d
 end
 
+-- A failed tile load must reach the client even when it runs after submission.
+window.begin()
+local ok, message = pcall(window.finish, function() error("tile error") end)
+assert(not ok and tostring(message):find("tile error", 1, true))
+window.begin()
+window.finish()
+
+window.limit(60)
 window.minimum(320, 200)
 for _, size in ipairs({{640, 480}, {575, 421}, {320, 200}}) do
     window.resize(unpack(size))
@@ -48,7 +58,8 @@ for _, size in ipairs({{640, 480}, {575, 421}, {320, 200}}) do
     local png = capture(".png")
     assert(png:sub(1, 8) == "\137PNG\r\n\26\n")
     assert(number(png, 17) == pw and number(png, 21) == ph)
-    window.finish()
-    assert(window.syncGPU() and not window.visible())
+    local calls = 0
+    window.finish(function() calls = calls + 1 end)
+    assert(calls == 1 and window.syncGPU() and not window.visible())
     print(("PASS %s | %d x %d (%d x %d px)"):format(driver, w, h, pw, ph))
 end

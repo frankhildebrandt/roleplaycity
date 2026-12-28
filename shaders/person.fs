@@ -169,6 +169,11 @@ vec3 mannequin(vec3 canvas, vec3 n, vec3 view) {
     return mix(color * min(tone(light), vec3(1.05)), display(airColor(-view)), hazeAt(length(offset)));
 }
 
+void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 total, inout vec3 rgb) {
+    total += ray.energy * (0.18 + 0.82 * received(n, ray.direction));
+    rgb += (0.18 * base + 0.82 * lit(base, n, v, ray.direction, pore)) * ray.energy;
+}
+
 void main() {
     setDaylight();
     position = offset + origin;
@@ -199,13 +204,15 @@ void main() {
     vec3 total = dome + key * received(n, sun);
     vec3 rgb = base * dome + lit(base, n, v, sun, pore) * key;
     uvec4 nearby = lampsNearby();
-    for (int i = 0; i < 16; ++i) {
-        int id = lampAt(nearby, i);
-        if (id == 255) break;
-        vec3 l;
-        vec3 energy = lampEnergy(id, n, l);
-        total += energy * (0.18 + 0.82 * received(n, l));
-        rgb += (0.18 * base + 0.82 * lit(base, n, v, l, pore)) * energy;
+    for (int i = 0; i < 16; i += 2) {
+        int a = lampAt(nearby, i);
+        if (a == 255) break;
+        int b = lampAt(nearby, i + 1);
+        LampRay first, second;
+        lampPair(a, b, n, first, second);
+        addLamp(first, base, n, v, pore, total, rgb);
+        if (b == 255) break;
+        addLamp(second, base, n, v, pore, total, rgb);
     }
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;

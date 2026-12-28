@@ -23,6 +23,11 @@ function Avatar:animate(player, time, actors, world)
         if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
         self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
         self.pose, self.parts = Wardrobe.fit(look, self.ink)
+        self.batch = SkinBatch.new()
+        for _, part in ipairs(self.parts) do
+            self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
+                           part.variant or 0, part.transparent, part.near or false)
+        end
         self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole)
         self.motion.flex = Hair.flex(look)
         self.interactions = Interactions.new(self.pose, look)
@@ -62,12 +67,7 @@ function Avatar:draw(renderer, player, time, distance)
         and not renderer:visible(motion.x, height + 0.9, motion.z, 3.0 * motion.scale) then return end
     renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale)
-    for _, part in ipairs(self.parts) do
-        if not part.near or not distance or distance < 7 then
-            renderer:part(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
-                          part.variant or 0, part.transparent)
-        end
-    end
+    self.batch:draw(renderer, not distance or distance < 7)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
     prop(renderer, self.pose, motion.hold)
 end

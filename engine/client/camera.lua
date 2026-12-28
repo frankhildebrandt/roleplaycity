@@ -5,12 +5,22 @@ function Camera.new()
     return setmetatable({yaw = 0, pitch = 0.115, zoom = 3.45, first = false, height = 1.64}, Camera)
 end
 
--- Change cursor mode once per transition. The first delta can include an OS warp.
+-- A blur and a refocus can share one frame. Drop its delta before looking around.
+function Camera:drag()
+    if self.captured and input.captured and not input.captured() then
+        self.captured, self.skipDelta = false, true
+    end
+    local drag = (self.captured or input.mouse(1)) and not self.skipDelta
+    self.skipDelta = nil
+    return drag
+end
+
+-- Retry rejected grabs and ignore the first delta after an OS warp.
 function Camera:capture(playing)
     local enabled = playing and self.locked or false
     if enabled == (self.captured or false) then return end
-    input.capture(enabled)
-    self.captured, self.skipDelta = enabled, true
+    if input.capture(enabled) ~= false then self.captured = enabled end
+    self.skipDelta = true
 end
 
 function Camera:look(turn, tilt, zoom)

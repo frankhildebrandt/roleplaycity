@@ -37,21 +37,27 @@ function Scene:replace(world, reload)
     self.world = world
 end
 
+-- Rebuild the draw list here so the next frame can start drawing as soon as the camera moves.
+function Scene:stream(player, warmup)
+    local deadline = self.tiles:update(player, warmup and 10 or nil)
+    if self.horizon then self.horizon:update(player, warmup, self.tiles, deadline) end
+    if self.objects and not warmup then self.objects:prepare(deadline) end
+    self.tiles:view()
+end
+
+-- Stream ordinary movement after submission. Jumps need the new scenery before we cache its shadows.
 -- Pose each avatar once so the camera, shadows and color pass agree about its position.
-function Scene:update(player, actors, time, warmup)
+function Scene:update(player, actors, time, warmup, defer)
     if self.style.scenery.update then self.style.scenery.update(self.world, time) end
     local range, detail = self.range or 2, self.detail or 2
     self.tiles:setQuality(range, detail)
     if self.horizon then self.horizon:setQuality(range, detail) end
     if self.objects then self.objects:setQuality(range, detail) end
-    warmup = warmup or not self.tiles.x
-        or (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2 > 144^2
-    local deadline = self.tiles:update(player, warmup and 10 or nil)
-    if self.horizon then self.horizon:update(player, warmup, self.tiles, deadline) end
-    if self.objects then
-        self.objects:update(player, not warmup)
-        if not warmup then self.objects:prepare(deadline) end
-    end
+    local distance2 = self.tiles.x and (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2
+    warmup = warmup or not distance2 or distance2 > 144^2
+    defer = defer and not warmup and distance2 <= 4^2
+    if self.objects then self.objects:update(player, not warmup) end
+    if not defer then self:stream(player, warmup) end
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
     end
@@ -61,26 +67,27 @@ function Scene:update(player, actors, time, warmup)
         if avatar.animate then avatar:animate(actor, time, actors, self.world) end
     end
     if self.objects then self.objects:poses(self.world.dynamic, self.avatars) end
+    if defer then
+        return function() self:stream(player) end
+    end
 end
 
 -- Terrain, buildings and objects. A shadow pass gives its reach in metres instead of a view.
 function Scene:scenery(player, camera, reach)
     local renderer = self.renderer
-    for _, tile in pairs(self.tiles.loaded) do
-        local cell = tile.cell
-        local dx, dz = cell.x - player.x, cell.z - player.z
-        local visible = camera.overview or dx * math.sin(camera.yaw) - dz * math.cos(camera.yaw) > -55
-        if camera.reflected and tile.detail == 2 then visible = false end
-        if reach then visible = math.max(math.abs(dx), math.abs(dz)) < reach + 34 end
-        if visible then
-            renderer:draw(tile.mesh, cell.x, 0, cell.z, 0, 0, 0)
-            if self.door then
-                for _, door in ipairs(cell.doors) do
-                    if not door.object and self.style.scenery.drawDoor then
-                        self.style.scenery.drawDoor(renderer, self.door, door, self.world)
-                    elseif not door.object and not self.world.open[door.id] then
-                        renderer:draw(self.door, door.x, 0, door.z, 0, 0, 0)
-                    end
+    local batch, i = self.tiles:view(), 0
+    local dx = camera.overview and 0 or math.sin(camera.yaw)
+    local dz = camera.overview and 0 or math.cos(camera.yaw)
+    while true do
+        i = batch.meshes:drawTiles(renderer, i, player.x, player.z, dx, dz, reach or -1, camera.reflected or false)
+        if i == 0 then break end
+        if self.door then
+            local draw = self.style.scenery.drawDoor
+            for _, door in ipairs(batch.doors[i]) do
+                if not door.object and draw then
+                    draw(renderer, self.door, door, self.world)
+                elseif not door.object and not self.world.open[door.id] then
+                    renderer:draw(self.door, door.x, 0, door.z, 0, 0, 0)
                 end
             end
         end
@@ -167,10 +174,8 @@ function Scene:render(player, actors, camera, time, guides)
     if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate) end
     if style.scenery.labels then
         overlay.beginSigns(camera.eye.x, camera.eye.y, camera.eye.z)
-        for _, tile in pairs(self.tiles.loaded) do
-            if tile.detail <= (self.style.scenery.labelDetail and self.style.scenery.labelDetail(tile.cell) or 0) then
-                style.scenery.labels(self.fonts, tile.cell, self.world.open, self.world)
-            end
+        for _, cell in ipairs(self.tiles:view().labels) do
+            style.scenery.labels(self.fonts, cell, self.world.open, self.world)
         end
         overlay.endSigns()
     end

@@ -3,6 +3,7 @@
 #include "modules.hpp"
 #include "objects.hpp"
 #include "object_groups.hpp"
+#include "skin_batch.hpp"
 #include "terrain_batch.hpp"
 
 #include <sol/sol.hpp>
@@ -18,7 +19,10 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                      "previous", &ObjectGroups::previous, "shape", &ObjectGroups::shape,
                                      "bind", &ObjectGroups::bind, "collect", &ObjectGroups::collect);
     lua.new_usertype<TerrainBatch>("TerrainBatch", sol::constructors<TerrainBatch()>(),
-                                    "add", &TerrainBatch::add, "draw", &TerrainBatch::draw<Renderer>);
+                                    "add", &TerrainBatch::add, "draw", &TerrainBatch::draw<Renderer>,
+                                    "tile", &TerrainBatch::tile, "drawTiles", &TerrainBatch::drawTiles<Renderer>);
+    lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
+                                 "add", &SkinBatch::add, "draw", &SkinBatch::draw<Renderer>);
     auto renderer =
         lua.new_usertype<Renderer>("Renderer", sol::factories([](int size, sol::function source) {
                                        return std::make_unique<Renderer>(size, [&](const char* name) {

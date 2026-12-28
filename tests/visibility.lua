@@ -40,7 +40,10 @@ function TerrainBatch.new()
             end
         end
     end
-    return {add = add, draw = draw}
+    local function tile(self, g, x, z, near, doors)
+        self[#self + 1] = {mesh = g, x = x, z = z, near = near, doors = doors}
+    end
+    return {add = add, draw = draw, tile = tile}
 end
 
 local function count(items)
@@ -318,6 +321,7 @@ end
 
 streaming()
 require("tests.mesh_cache")(mesh, live)
+require("tests.stream_stages")(mesh, live)
 TerrainBatch = batch
 models()
 prediction()

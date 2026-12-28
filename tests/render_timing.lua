@@ -26,7 +26,7 @@ local function sample(_, count, state)
     if state == "C" then samples.native = samples.native + count end
 end
 
--- The first list ends with the last command handed to OpenGL, the second waits for the GPU.
+-- The first list ends at submission. The second includes completion on the GPU.
 -- The clock runs at game speed, so cached shadows refresh as often as they do in play.
 local function measure(client, game, scene, walk)
     Scenes.enter(client, game, scene)
@@ -64,12 +64,14 @@ return function(client, game)
     local values = Options.read()
     values.range, values.detail, values.rays = level, level, level
     client.scene:configure(Options.graphics(values))
-    assert(window.syncGPU(), "glFinish is required for timing")
+    assert(window.syncGPU(), "Timing requires GPU synchronization")
     if os.getenv("RPC_PROFILE") then profile.start("i1", sample) end
     local w, h = window.renderSize()
+    local all = {}
     for _, name in ipairs(arg[5] and {arg[5]} or picks) do
         for _, walk in ipairs({false, true}) do
             local cpu, total = measure(client, game, find(name), walk)
+            for _, ms in ipairs(total) do all[#all + 1] = ms end
             local lua = samples.all > 0 and (" lua_share=%.2f"):format(1 - samples.native / samples.all) or ""
             print(("timing scene=%s walk=%s width=%d height=%d level=%d cpu_p10=%.2f cpu_median=%.2f "
                    .. "frame_p10=%.2f frame_median=%.2f frame_p95=%.2f%s")
@@ -78,5 +80,15 @@ return function(client, game)
             io.flush()
         end
     end
+    table.sort(all)
+    local sum, slow, count = 0, 0, math.ceil(#all * 0.01)
+    for i, ms in ipairs(all) do
+        sum = sum + ms
+        if i > #all - count then slow = slow + ms end
+    end
+    print(("timing frames=%d mean=%.3f p50=%.3f p95=%.3f p99=%.3f worst1=%.3f max=%.3f")
+          :format(#all, sum/#all, percentile(all, 0.5), percentile(all, 0.95),
+                  percentile(all, 0.99), slow/count, all[#all]))
+    io.flush()
     os.exit(0)
 end

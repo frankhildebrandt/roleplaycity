@@ -1,4 +1,5 @@
 #include "input.hpp"
+#include "swapchain.hpp"
 
 #include <SDL3/SDL.h>
 #include <raylib.h>
@@ -59,6 +60,7 @@ struct Changes {
     SDL_FPoint delta{}, wheel{};
     std::vector<int> text;
     std::size_t next{};
+    bool reading{};
 };
 
 SDL_Window* target{};
@@ -74,10 +76,37 @@ void release() {
     frame = {};
 }
 
+bool focused() {
+    return target && SDL_GetKeyboardFocus() == target;
+}
+
+bool captured() {
+    return target && SDL_GetWindowRelativeMouseMode(target);
+}
+
+// Cocoa may defer a grab during a focus click. Check it again after the next event pump.
+bool capture(bool enabled) {
+    if (!target || (enabled && !focused())) return false;
+    if (captured() != enabled && !SDL_SetWindowRelativeMouseMode(target, enabled)) return false;
+    frame.delta = {};
+    return captured() == enabled;
+}
+
+// Only a widget that consumed codepoints this frame needs the OS text service on the next poll.
+void textInput(bool enabled) {
+    if (!target || SDL_TextInputActive(target) == enabled) return;
+    if (!(enabled ? SDL_StartTextInput(target) : SDL_StopTextInput(target)))
+        rpc::gpu::displayError("switch text input");
+}
+
 void handle(const SDL_Event& event, float scale) {
     switch (event.type) {
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+        capture(false);
         release();
+        break;
+    case SDL_EVENT_WINDOW_FOCUS_GAINED:
+        frame.delta = {};
         break;
     case SDL_EVENT_KEY_DOWN:
         if (event.key.repeat) {
@@ -91,6 +120,7 @@ void handle(const SDL_Event& event, float scale) {
         held.reset(event.key.scancode);
         break;
     case SDL_EVENT_TEXT_INPUT: {
+        if (!SDL_TextInputActive(target)) break;
         const char* text = event.text.text;
         while (const auto code = SDL_StepUTF8(&text, nullptr))
             frame.text.push_back(static_cast<int>(code));
@@ -124,11 +154,16 @@ void handle(const SDL_Event& event, float scale) {
 }
 
 int codepoint() {
+    frame.reading = true;
     return frame.next < frame.text.size() ? frame.text[frame.next++] : 0;
 }
 } // namespace
 
 void rpc::gpu::resetInput(SDL_Window* window) {
+    if (target) {
+        capture(false);
+        textInput(false);
+    }
     target = window;
     position = {};
     release();
@@ -136,6 +171,7 @@ void rpc::gpu::resetInput(SDL_Window* window) {
 
 // Lua reads a stable snapshot until the next finish, even for short press/release pairs.
 bool rpc::gpu::pollInput(float scale) {
+    textInput(frame.reading && focused() && !captured());
     frame = {};
     bool closing = false;
     SDL_Event event;
@@ -145,6 +181,7 @@ bool rpc::gpu::pollInput(float scale) {
         if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) closing = true;
         handle(event, scale);
     }
+    if (captured() && (!focused() || SDL_GetMouseFocus() != target)) capture(false);
     if (SDL_GetMouseFocus() == target) {
         SDL_GetMouseState(&position.x, &position.y);
         position.x /= scale;
@@ -174,7 +211,6 @@ void rpc::gpu::bindInput(sol::state& lua) {
         return held[SDL_SCANCODE_LCTRL] || held[SDL_SCANCODE_RCTRL] || held[SDL_SCANCODE_LGUI] ||
                held[SDL_SCANCODE_RGUI];
     });
-    input.set_function("capture", [](bool enabled) {
-        if (target) SDL_SetWindowRelativeMouseMode(target, enabled);
-    });
+    input.set_function("capture", &capture);
+    input.set_function("captured", &captured);
 }

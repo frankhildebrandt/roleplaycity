@@ -24,6 +24,7 @@ function Tiles:release()
     release(self.loaded)
     if self.cache then self.cache:clear() end
     self.loaded, self.pending, self.queue, self.cells = {}, nil, {}, nil
+    self.batch = nil
     self.x, self.z, self.cx, self.cz, self.synchronized = nil, nil, nil, nil, nil
 end
 
@@ -32,7 +33,7 @@ function Tiles:publish()
     self.synchronized = true
     if not self.pending then return end
     release(self.loaded, self.pending, nil, self.cache)
-    self.loaded, self.pending = self.pending, nil
+    self.loaded, self.pending, self.batch = self.pending, nil, nil
 end
 
 -- Avoid rebuilding both sides of a grid boundary when walking back and forth.
@@ -61,7 +62,7 @@ local function selectCells(self, point)
         self.pending = selected
     else
         release(self.loaded, selected, nil, self.cache)
-        self.loaded = selected
+        self.loaded, self.batch = selected, nil
     end
     self.cells, self.cx, self.cz, self.radius = cells, cx, cz, radius
     grid:prune({{x = cx, z = cz}}, radius)
@@ -101,7 +102,7 @@ function Tiles:update(point, budget)
         local id = tile.cell.id
         local old = target[id]
         tile.mesh = self.cache and self.cache:take(tile) or self.scenery.tile(tile.cell, tile.detail)
-        target[id] = tile
+        target[id], self.batch = tile, nil
         if old and self.loaded[id] == old then self.loaded[id] = tile end
         if old then
             if self.cache then self.cache:keep(old) else old.mesh:release() end
@@ -109,6 +110,29 @@ function Tiles:update(point, budget)
         if clock.now() >= deadline then break end
     end
     return deadline
+end
+
+-- Cache the exact order for repeated shadow and colour passes until a tile changes.
+function Tiles:view()
+    if self.batch then return self.batch end
+    local batch = {meshes = TerrainBatch.new(), doors = {}, labels = {}}
+    local index = 0
+    for _, tile in pairs(self.loaded) do
+        index = index + 1
+        local cell = tile.cell
+        for _, door in ipairs(cell.doors) do
+            if not door.object then
+                batch.doors[index] = cell.doors
+                break
+            end
+        end
+        batch.meshes:tile(tile.mesh, cell.x, cell.z, tile.detail ~= 2, batch.doors[index] ~= nil)
+        if tile.detail <= (self.scenery.labelDetail and self.scenery.labelDetail(cell) or 0) then
+            batch.labels[#batch.labels + 1] = cell
+        end
+    end
+    self.batch = batch
+    return batch
 end
 
 return Tiles

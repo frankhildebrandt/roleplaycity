@@ -168,9 +168,12 @@ void Pose::update() {
     for (size_t i = 0; i < joints.size(); ++i) {
         const auto& joint = joints[i];
         const auto& p = joint.pivot;
-        const auto local = joint.overlay ? QuaternionToMatrix(*joint.overlay) : joint.rotation;
-        Matrix transform = MatrixMultiply(MatrixTranslate(-p.x, -p.y, -p.z), local);
-        transform = MatrixMultiply(transform, MatrixTranslate(p.x, p.y, p.z));
+        Matrix transform = joint.overlay ? QuaternionToMatrix(*joint.overlay) : joint.rotation;
+        // Rotating around p only adds a translation by p - R*p.
+        const auto offset = Vector3Subtract(p, Vector3Transform(p, transform));
+        transform.m12 = offset.x;
+        transform.m13 = offset.y;
+        transform.m14 = offset.z;
         if (joint.parent >= 0) transform = MatrixMultiply(transform, matrices[joint.parent]);
         matrices[i] = transform;
 #ifdef RPC_GPU

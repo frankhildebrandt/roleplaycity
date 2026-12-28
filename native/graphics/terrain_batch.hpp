@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -18,7 +19,7 @@ class TerrainBatch {
         sol::object owner;
         const Geometry* mesh;
         double x, z, size;
-        bool near;
+        bool near, doors = false;
     };
 
   public:
@@ -42,6 +43,29 @@ class TerrainBatch {
             }
             renderer.draw(*patch.mesh, 0, 0, 0, 0, 0, 0);
         }
+    }
+
+    void tile(sol::object mesh, double x, double z, bool near, bool doors) {
+        add(std::move(mesh), x, z, 0, near);
+        patches.back().doors = doors;
+    }
+
+    // Street tiles use local vertices. Stop only where Lua must insert a live door in draw order.
+    template <class Renderer>
+    std::size_t drawTiles(Renderer& renderer, std::size_t index, double x, double z, double dx, double dz,
+                          double shadow, bool reflection) const {
+        while (index < patches.size()) {
+            const auto& tile = patches[index++];
+            const double u = tile.x - x, v = tile.z - z;
+            if (shadow >= 0) {
+                if (std::max(std::abs(u), std::abs(v)) >= shadow + 34) continue;
+            } else if ((reflection && !tile.near) || u * dx - v * dz <= -55) {
+                continue;
+            }
+            renderer.draw(*tile.mesh, static_cast<float>(tile.x), 0, static_cast<float>(tile.z), 0, 0, 0);
+            if (tile.doors) return index;
+        }
+        return 0;
     }
 
   private:

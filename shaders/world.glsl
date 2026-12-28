@@ -62,12 +62,20 @@ float contactShade(float dist) {
 vec3 lampLight(vec3 base, vec3 n, vec3 v, float gloss, float shine) {
     uvec4 nearby = lampsNearby();
     vec3 sum = vec3(0.0);
-    for (int i = 0; i < 16; ++i) {
-        int id = lampAt(nearby, i);
-        if (id == 255) break;
-        vec3 l;
-        vec3 energy = lampEnergy(id, n, l);
-        sum += energy * (base * (0.16 + 0.84 * max(0.0, dot(n, l))) + shine * highlight(n, v, l, gloss) * 0.09);
+    for (int i = 0; i < 16; i += 2) {
+        int a = lampAt(nearby, i);
+        if (a == 255) break;
+        int b = lampAt(nearby, i + 1);
+        LampRay first, second;
+        lampPair(a, b, n, first, second);
+        vec2 diffuse = 0.16 + 0.84 * max(vec2(dot(n, first.direction), dot(n, second.direction)), 0.0);
+        vec2 glint = vec2(0.0);
+        if (shine > 0.0) {
+            glint = shine * vec2(highlight(n, v, first.direction, gloss),
+                                 highlight(n, v, second.direction, gloss)) * 0.09;
+        }
+        sum += first.energy * (base * diffuse.x + glint.x);
+        sum += second.energy * (base * diffuse.y + glint.y);
     }
     return sum;
 }

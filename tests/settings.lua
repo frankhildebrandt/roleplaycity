@@ -15,7 +15,11 @@ storage = {
     write = function(k, v) if failed then return false end stored[k] = v return true end,
 }
 input = {
-    capture = function(locked) changes[#changes+1] = locked end,
+    captured = function() return changes[#changes] == true and not event.dropped end,
+    capture = function(locked)
+        changes[#changes+1] = locked and not event.refused
+        return not event.refused
+    end,
     pressed = function(k) return k == event.press end,
     down = function(k) return event.key == k end,
     position = function() return 0, 0 end, clicked = function() return false end,
@@ -73,12 +77,26 @@ step(nil, {blur = true})
 assert(not camera.captured and not voice.mic)
 step()
 assert(camera.captured and voice.mic)
+-- A complete blur and refocus can happen between two client frames.
+local previous = camera.yaw
+step(nil, {dropped = true, refused = true, dx = 320})
+assert(camera.locked and not camera.captured)
+step(nil, {dx = 450})
+assert(camera.captured and camera.yaw == previous)
+step(nil, {dx = 450})
+assert(camera.yaw == previous)
+step(nil, {dx = 10})
+assert(camera.yaw > previous)
 step("B")
 assert(client.silenced and not voice.mic)
 step("B")
 assert(not client.silenced and voice.mic)
 step(key.escape)
 assert(not camera.captured and not camera.locked and not client.quit)
+step("L", {refused = true})
+assert(camera.locked and not camera.captured)
+step(key.escape)
+assert(not camera.locked and not client.quit)
 step("L")
 assert(camera.captured)
 step("O")
