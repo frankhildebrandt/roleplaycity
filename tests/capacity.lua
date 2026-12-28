@@ -46,7 +46,8 @@ for _, p in pairs(sim.players) do
     look.hair, look.beardCut = Look.limits.hair, Look.limits.beardCut
     for _, key in ipairs(Collection.fields) do look[key] = Look.limits[key] end
     p.state.look, p.state.walk = Look.encode(look), 6
-    assert(#Game.state.encode(p.state) <= Protocol.stateLimit)
+    local packed = Game.state.encode(p.state)
+    assert(#packed <= Protocol.stateLimit and Game.state.decode(packed).look == p.state.look)
 end
 local initial, full, chunks = sample(0)
 for id, p in pairs(sim.players) do assert(initial.players[id].state.look == p.state.look) end
