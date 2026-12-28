@@ -1,0 +1,135 @@
+# Beleuchtung mit SDL GPU
+
+Die Bindungen gelten pro Shaderstufe. Bei einem Wechsel des Fragmentshaders behalten die
+Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateiname. Der
+[Layoutbericht](README.md) nennt die Offsets und enthält auch auf Metal ungenutzte Slots.
+
+## Programme und Uniforms
+
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1440 Byte in Slot 0 der jeweiligen
+Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
+
+| Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
+|---|---|---|---|---|
+| world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 32 | Szene oder Spiegelbild |
+| world.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
+| world.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
+| person.vs | person.fs | Frame, Draw 3696 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
+| person.vs | depth.fs | Frame, Draw 3696 | keine | Tiefe ohne Alphatest |
+| glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
+| screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
+| screen.vs | skylight.fs | keine | Draw 16 | eine Scheibe im 3D-Volumen |
+| screen.vs | post.fs | keine | Draw 176 | SDR |
+| screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
+| ink.vs | ink.fs | Draw 64 | keine | HUD oder Schilder |
+
+- Für `Frame` bleibt die Feldfolge aus `frame.glsl`. `pass` ist 0 für die Welt samt Spiegelbild,
+  1 für Schatten und Abdeckung, 2 für das Studio und 3 für das Studio mit Schatten.
+- `world.vs` erhält `model` bei 0, `placement[128]` bei 64 und `surface` bei 2112. Für Oberfläche
+  12 je Instanz zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
+  in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
+  0 und `surface` bei 16. In `cover.fs` liegt `surface` bei 0.
+- `person.vs` erhält `blend` bei 0, `joints[56]` bei 16, `surface` bei 3600, `detail` bei 3616
+  und `matModel` bei 3632. In `person.fs` liegen `colDiffuse`, `detail`, `surface` und `blend`
+  bei 0, 16, 32 und 48. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
+  gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
+  Textur desselben Typs verwenden.
+- `bake.fs` erhält `int layer` bei 0 und `float side` bei 4, `skylight.fs` nur `float slice` bei 0.
+  `screen.vs` zeichnet drei Vertices ohne Vertexbuffer. Für `glow.vs` vier Vertices je Lampe,
+  `first_vertex = first_instance = 0`, Tiefentest ohne Schreiben, Blendfaktoren ONE und ONE_MINUS_SRC_COLOR.
+- Attribute für Welt und Person liegen bei 0 Position, 1 UV, 2 Normale, 3 RGBA als UBYTE4_NORM
+  und 5 zweite UV. Personen ergänzen bei 7 und 8 Gelenknummern und Gewichte als FLOAT4, bei
+  9–12 die vier Positionsdeltas und bei 13, 14, 15, 6 die Normalendeltas als FLOAT3.
+  Ink nutzt 0, 1 und 3 sowie die Matrix `clip` bei 0.
+
+## Koordinaten
+
+Alle Matrizen über `MatrixToFloatV` in Spaltenreihenfolge übergeben. Die Kamera, der Blick von
+oben, die Sonnen- und Lampenschatten, das Spiegelbild und Ink behalten den GL-Clipraum.
+Die Vertexshader setzen nur für SDL GPU `z = (z + w) * 0.5`. Der Viewport hat den Tiefenbereich
+0 bis 1. Für die geklemmten Sonnenkaskaden `enable_depth_clip = false` setzen.
+
+`viewProjection` wirkt auf Positionen relativ zu `origin`. Bei der Kamera ist das die Rotation
+gefolgt von der Projektion, bei Schatten die Projektion des jeweiligen Lichts. `model` und
+`matModel` enthalten bereits den Abzug von `origin`. `eye`, Lampen und Kontakte bleiben in
+Weltkoordinaten. `shadowMatrix[i]` transformiert von der aktuellen relativen Position über
+`origin - focus` und die Lichtmatrix in GL-Texturkoordinaten mit `0.5 * xyz + 0.5`.
+
+`reflectionPlane` enthält die Höhe und den Zustand −1 beim Zeichnen, 0 ohne Bild und +1 beim
+Lesen. SDLs standardmäßig aktive Clipdistanz liefert nur bei `pass == 0` und Zustand −1 den
+Abstand zur Ebene. Alle anderen Durchgänge erhalten +1. Für die Spiegelkamera bleibt die
+bisherige vertikale Projektion erhalten. Die Shader drehen Y erst beim Lesen der gerenderten
+Bilder um, einschließlich Verzerrung, Studiolicht und Postprozess. Geladene UVs bleiben gleich.
+
+Die Abdeckung blickt mit `x_ndc = 2*x/144 - 1`, `y_ndc = 1 - 2*z/144` nach unten. Sie speichert
+Höhe über der Blockunterkante und Deckung in RG, Löschwert (−1000, 0). Das RGBA8_UNORM-Volumen
+hat 96 × 96 × 20 Zellen zu 1,5 m in der Reihenfolge X, Z, Y. Beim Füllen des Volumens und
+Backen der Materialien zählt `gl_FragCoord.xy` direkt ab der ersten gespeicherten Zeile.
+
+## Sampler und Farbraum
+
+| world.fs | person.fs | Textur | Format und Filter |
+|---|---|---|---|
+| 0 | 0 | texture0 | 2D RGBA8_UNORM, Objekt- oder Personenbild, trilinear, repeat |
+| 1 | 1 | shadowMap | Tiefenarray mit 3 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
+| 2 | 2 | shadowDepth | gleiches Array, nearest ohne Vergleich, clamp |
+| 3 | – | noiseMap | 2D RGBA8_UNORM, trilinear, repeat |
+| 4 | – | materialMap | 2D-Array RGBA8_UNORM_SRGB, 14 Lagen, trilinear, repeat |
+| 5 | – | reliefMap | 2D-Array RGBA8_UNORM, 14 Lagen, trilinear, repeat |
+| 6 | – | reflectionMap | 2D RGBA8_UNORM, linear, clamp |
+| 7 | 3 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
+| 8 | 4 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
+
+Für die Tiefenarrays D32_FLOAT auf Unterstützung für `DEPTH_STENCIL_TARGET | SAMPLER` prüfen.
+D16_UNORM eignet sich auch für die Kaskaden. Für trilineare Sampler die ganze Mipmap-Kette
+freigeben, etwa mit `max_lod = 32`. Der Wert 0 sperrt auch den Zugriff auf den Mittelwert der
+Materialfarbe in der kleinsten Mipmap. Die Referenz nutzt Anisotropie 4 für Rauschen und 6
+für die beiden Materialarrays.
+
+Vertexfarben, Objekt- und Personenbilder, `colDiffuse` und `detail.rgb` sind Anzeigewerte.
+Die linearen glTF-Faktoren vor der Verwendung als `colDiffuse` nach sRGB umrechnen.
+Alpha enthält je nach Material Deckung, Kennung oder Maske. Lampenlicht ist linear, wie in
+`color.hpp` mit Exponent 2,2 und Anpassung an Grau berechnet. Die Szene schreibt Anzeigewerte
+in RGBA8_UNORM, die Swapchain nutzt SDR. Nur das erste Backziel kodiert RGB automatisch als
+sRGB. `bake.fs` dekodiert dafür die Rezeptfarbe und lässt die Höhe im Alphakanal linear.
+Nach allen Schichten für beide Materialarrays Mipmaps erzeugen. `skylight.fs` liest in Slot 0
+die RG16_FLOAT-Abdeckung linear mit clamp. `ink.fs` nutzt in Slot 0 den RGBA8_UNORM-Atlas mit
+geradem Alpha.
+
+## Lampen und Atlas
+
+`world.fs` und `person.fs` binden mit `SDL_BindGPUFragmentStorageBuffers` ab Slot 0 zwei
+`GRAPHICS_STORAGE_READ`-Puffer. `glow.vs` bindet nur `Lamps` in Vertex-Storage-Slot 0.
+
+| SDL-Slot | Block | Größe | Reihenfolge |
+|---|---|---|---|
+| 0 | Lamps | 12 272 Byte | Zwei `vec4` für Gitterecke und Zellgröße, dann 255 Lampen à 48 Byte |
+| 1 | Cells | 2 097 152 Byte | 131 072 Einträge à `uvec4` mit 16 Lampen-IDs |
+
+In einer Lampe liegen `position`, `core`, `light`, `edge`, `place`, `shade`, `halo`, `spare`
+bei 0, 12, 16, 28, 32, 36, 40 und 44. Die Zelle hat den Index
+`x + 64 * (z + 64 * (y + 16 * level))`. Das feine Gitter hat Level 0, das grobe Level 1.
+Jedes Wort beginnt mit dem niederwertigsten Byte. 255 beendet die Liste.
+
+Der Atlas hat 1536 × 1536 Texel pro Lage. Die Flächenfolge ist +X, −X, +Y, −Y, +Z, −Z.
+`LampShadows::clip` behält nah 0,5 und fern 32. Für `place` von 0 bis 143 beginnen Viewport und
+Scissor oben links bei `(128 * (place % 12), 128 * (place / 12))` mit ganzzahliger Division.
+Der Shader dreht Y nur innerhalb der 128 × 128 großen Kachel um. Die Lage mit LOAD und STORE
+öffnen, `cycle = false`, mit `screen.vs` und `depth.fs` bei aktiviertem Tiefenschreiben und
+Vergleich ALWAYS die Kachel auf 1 setzen, dann die Schattenwerfer zeichnen.
+
+## Postprozess
+
+`post.fs` liest zwei einfach abgetastete 2D-Texturen mit clamp, in Slot 0 RGBA8_UNORM linear
+und in Slot 1 D32_FLOAT nearest ohne Vergleich. Vor der Erzeugung die Unterstützung für
+`DEPTH_STENCIL_TARGET | SAMPLER` prüfen, D16_UNORM ist eine Alternative. SDL 3.4.22 unterstützt
+weder einen Depth-Resolve noch das Binden von MSAA-Texturen an Fragment-Sampler. Für Tiefe sind
+auch Storage-Flags ausgeschlossen. Bei MSAA-Farbe braucht der Postprozess separate 1×-Tiefe.
+
+`cameraProjection` bei 0 bleibt die aktuelle GL-Perspektive inklusive Linsenversatz.
+`previousClip` bei 64 führt von den aktuellen Blickkoordinaten über inverse Rotation, den
+Versatz der Augenpositionen, vorige Rotation und vorige Projektion zum vorigen Clipraum.
+`lens` bei 128 enthält Verschlussanteil, Unschärfe und Fokusdistanz. `lightDirection` bei 144
+ist die Lichtrichtung im Blickraum, `int rayCount` bei 156 die Kontaktqualität und
+`uint32_t antialias` bei 160 der FXAA-Schalter. Der Shader rechnet mit nach oben wachsendem Y
+und berücksichtigt für die Kontaktnormalen die umgekehrte Bildschirmableitung.

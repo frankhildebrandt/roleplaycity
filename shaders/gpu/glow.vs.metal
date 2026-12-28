@@ -1,0 +1,155 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Frame
+{
+    float4x4 viewProjection;
+    float4x4 shadowMatrix[3];
+    float4 cascade[3];
+    packed_float3 origin;
+    float time;
+    packed_float3 eye;
+    float fogDistance;
+    packed_float3 sun;
+    float shadowDetail;
+    float4 skySun;
+    float4 weather;
+    float2 reflectionPlane;
+    int contactCount;
+    int pass;
+    float4 skylight;
+    float4 contact[64];
+};
+
+struct Lamp
+{
+    float3 position;
+    float core;
+    float3 light;
+    float edge;
+    float place;
+    float shade;
+    float halo;
+    float spare;
+};
+
+struct Lamp_1
+{
+    packed_float3 position;
+    float core;
+    packed_float3 light;
+    float edge;
+    float place;
+    float shade;
+    float halo;
+    float spare;
+};
+
+struct Lamps
+{
+    float4 lampGrid[2];
+    Lamp_1 lamp[255];
+};
+
+struct rpc_main_out
+{
+    float2 corner [[user(locn0)]];
+    float3 glow [[user(locn1)]];
+    float spread [[user(locn2)]];
+    float4 gl_Position [[position]];
+    float gl_ClipDistance [[clip_distance]] [1];
+    float gl_ClipDistance_0 [[user(clip0)]];
+};
+
+static inline __attribute__((always_inline))
+float3 hazeAt(thread const float& distanceToEye, constant Frame& _35, thread float3& position)
+{
+    float fog = _35.weather.z;
+    float _86;
+    if (_35.fogDistance > 0.0)
+    {
+        _86 = _35.fogDistance;
+    }
+    else
+    {
+        _86 = 3140.0;
+    }
+    float reach = _86;
+    float density = ((0.0003600000054575502872467041015625 * (3140.0 / reach)) + (0.001550000044517219066619873046875 * _35.weather.y)) + (((0.02099999971687793731689453125 * fog) * fog) * fog);
+    float low = exp((-0.006000000052154064178466796875) * fast::max(0.0, fast::min(position.y, _35.eye[1u])));
+    density *= mix(1.0, fast::max(0.4199999868869781494140625, low), fog);
+    float3 scatter = mix(float3(0.7200000286102294921875, 1.0, 1.41999995708465576171875), float3(1.0), float3(fast::clamp(fog + _35.weather.y, 0.0, 1.0)));
+    float3 fade = float3(1.0) - exp(scatter * ((-fast::max(0.0, distanceToEye - 3.0)) * density));
+    return mix(fade, float3(1.0), float3(smoothstep(0.4600000083446502685546875 * reach, reach, distanceToEye)));
+}
+
+static inline __attribute__((always_inline))
+float4 clipPosition(thread float4& p)
+{
+    p.z = (p.z + p.w) * 0.5;
+    return p;
+}
+
+static inline __attribute__((always_inline))
+float mirrorDistance(thread const float& height, constant Frame& _35)
+{
+    bool _41 = _35.pass == 0;
+    bool _51;
+    if (_41)
+    {
+        _51 = _35.reflectionPlane.y < 0.0;
+    }
+    else
+    {
+        _51 = _41;
+    }
+    float _52;
+    if (_51)
+    {
+        _52 = height - _35.reflectionPlane.x;
+    }
+    else
+    {
+        _52 = 1.0;
+    }
+    return _52;
+}
+
+vertex rpc_main_out rpc_main(constant Frame& _35 [[buffer(0)]], const device Lamps& _179 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
+{
+    rpc_main_out out = {};
+    Lamp source;
+    source.position = float3(_179.lamp[int(gl_InstanceIndex)].position);
+    source.core = _179.lamp[int(gl_InstanceIndex)].core;
+    source.light = float3(_179.lamp[int(gl_InstanceIndex)].light);
+    source.edge = _179.lamp[int(gl_InstanceIndex)].edge;
+    source.place = _179.lamp[int(gl_InstanceIndex)].place;
+    source.shade = _179.lamp[int(gl_InstanceIndex)].shade;
+    source.halo = _179.lamp[int(gl_InstanceIndex)].halo;
+    source.spare = _179.lamp[int(gl_InstanceIndex)].spare;
+    out.corner = (float2(float(int(gl_VertexIndex) & 1), float(int(gl_VertexIndex) >> 1)) * 2.0) - float2(1.0);
+    float3 position = source.position;
+    float3 ray = position - float3(_35.eye);
+    float dist = length(ray);
+    out.spread = fast::clamp(_35.weather.z + (0.3499999940395355224609375 * _35.weather.y), 0.0, 1.0);
+    float size = fast::max(mix(1.2000000476837158203125, 2.599999904632568359375, out.spread), 0.007000000216066837310791015625 * dist) * source.halo;
+    float param = dist;
+    out.glow = source.light * (float3(1.0) - hazeAt(param, _35, position));
+    float4 center = _35.viewProjection * float4((position - float3(_35.origin)) - ((ray / float3(dist)) * 0.4000000059604644775390625), 1.0);
+    float2 focal = float2(length(float3(_35.viewProjection[0].x, _35.viewProjection[1].x, _35.viewProjection[2].x)), length(float3(_35.viewProjection[0].y, _35.viewProjection[1].y, _35.viewProjection[2].y)));
+    float4 param_1 = center + float4((out.corner * size) * focal, 0.0, 0.0);
+    float4 _318 = clipPosition(param_1);
+    out.gl_Position = _318;
+    float param_2 = position.y;
+    out.gl_ClipDistance[0] = mirrorDistance(param_2, _35);
+    float3 sunLight;
+    float3 domeLight;
+    float3 airLight;
+    float3 zenithLight;
+    out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
+    return out;
+}

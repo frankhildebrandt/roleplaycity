@@ -75,6 +75,7 @@ jobs:
       - name: Test content tools and packaging
         shell: bash
         run: |
+          python -B scripts/shaders/check.py
           python -B -m unittest discover -s scripts/objects
           python -B -m unittest discover -s scripts/package
       - name: Stage native programs and notices

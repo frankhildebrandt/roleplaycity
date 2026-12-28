@@ -1,0 +1,3 @@
+shaders/gpu/*.metal text eol=lf
+shaders/gpu/*.txt text eol=lf
+shaders/gpu/*.spv binary
