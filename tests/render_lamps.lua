@@ -45,5 +45,8 @@ end
 assert(cubes(20, function() row(3) end) == 3, "A fixed lamp needs its cube once")
 assert(cubes(20, function(frame) car(frame) row(5) end) == 2, "A moving lamp keeps the others waiting")
 assert(cubes(200, function() row(400) end) == 139, "The nearest lamps must fill the atlas once")
+assert(cubes(4, function() end) == 0, "Leaving the last lit area must clear all places")
+assert(cubes(8, function(frame) if frame == 1 or frame >= 4 then row(1) end end) == 2,
+       "Re-entering the same area must refresh its shadow")
 print(("PASS lamps | 400 lamps %.3f ms, with a car %.3f ms per frame"):format(
     cost(function() row(400) end), cost(function(frame) car(frame) row(400) end)))

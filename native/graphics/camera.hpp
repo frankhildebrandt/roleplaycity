@@ -5,6 +5,7 @@
 
 namespace rpc {
 inline Matrix placement(float x, float y, float z, float yaw, float pitch, float roll) {
+    if (yaw == 0 && pitch == 0 && roll == 0) return MatrixTranslate(x, y, z);
     auto model = MatrixMultiply(MatrixRotateZ(roll), MatrixRotateX(pitch));
     model = MatrixMultiply(model, MatrixRotateY(yaw));
     model.m12 = x;

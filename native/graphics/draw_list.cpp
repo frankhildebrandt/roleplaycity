@@ -89,9 +89,11 @@ void DrawList::submit(const SceneryProgram& program) {
 }
 
 void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
+    // add() already rejected invisible items. Only individual faces of a light cube use a new view.
+    const bool filtered = &view == &frustum;
 #ifdef RPC_GPU
     for (const auto& item : items) {
-        if (!view.contains(item.bounds)) continue;
+        if (!filtered && !view.contains(item.bounds)) continue;
         if (item.mesh) {
             program.recorder.geometry(*item.mesh, models[item.first]);
             continue;
@@ -103,7 +105,7 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     }
     if (program.recorder.shading()) {
         for (const auto& item : items) {
-            if (item.mesh && item.mesh->foliage && view.contains(item.bounds))
+            if (item.mesh && item.mesh->foliage && (filtered || view.contains(item.bounds)))
                 program.recorder.geometry(*item.mesh, models[item.first], false, true);
         }
     }
@@ -112,7 +114,7 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     bindTexture(0, GL_TEXTURE_2D, rlGetTextureIdDefault());
     int surface = -1;
     for (const auto& item : items) {
-        if (!view.contains(item.bounds)) continue;
+        if (!filtered && !view.contains(item.bounds)) continue;
         const int kind = item.mesh ? 0 : 12;
         if (kind != surface) glUniform1i(program.surface, surface = kind);
         if (item.mesh) {

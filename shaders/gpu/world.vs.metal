@@ -54,7 +54,6 @@ struct rpc_main_out
     float4 tint [[user(locn2)]];
     float2 uv [[user(locn3)]];
     float2 secondary [[user(locn4)]];
-    float3 screen [[user(locn5)]];
     float4 gl_Position [[position]];
     float gl_ClipDistance [[clip_distance]] [1];
     float gl_ClipDistance_0 [[user(clip0)]];
@@ -256,7 +255,6 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _45 [[
     out.gl_Position = _565;
     float param_4 = (point.y + _45.origin[1u]) - 0.02500000037252902984619140625;
     out.gl_ClipDistance[0] = mirrorDistance(param_4, _45);
-    out.screen = out.gl_Position.xyw;
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
     return out;
 }

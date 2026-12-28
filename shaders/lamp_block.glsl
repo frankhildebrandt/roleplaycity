@@ -14,6 +14,6 @@ layout(std140) readonly buffer Lamps {
 #else
 layout(std140) uniform Lamps {
 #endif
-    vec4 lampGrid[2];   // corner and cell size of the fine and the coarse grid
+    vec4 lampGrid[2];   // corner and cell size per grid, first size zero when no lights reach the view
     Lamp lamp[255];
 };

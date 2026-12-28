@@ -3,7 +3,6 @@ in vec3 normal;
 in vec4 tint;
 in vec2 uv;
 in vec2 secondary;
-in vec3 screen;
 #include "frame.glsl"
 #include "projection.glsl"
 #include "lamp_block.glsl"

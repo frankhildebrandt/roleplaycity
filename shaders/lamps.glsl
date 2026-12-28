@@ -18,6 +18,7 @@ uvec4 lampCell(ivec3 cell, int level) {
 
 // Up to sixteen lamps reach a cell, packed as bytes. The coarse grid continues where the fine one ends.
 uvec4 lampsNearby() {
+    if (lampGrid[0].w == 0.0) return uvec4(0xffffffffu);
     for (int i = 0; i < 2; ++i) {
         ivec3 cell = ivec3(floor((position - lampGrid[i].xyz) / lampGrid[i].w));
         if (all(greaterThanEqual(cell, ivec3(0))) && all(lessThan(cell, ivec3(64, 16, 64))))

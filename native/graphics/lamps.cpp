@@ -38,7 +38,7 @@ bool sameFixture(const rpc::Lamp& a, const rpc::Lamp& b) {
 
 namespace rpc {
 #ifdef RPC_GPU
-Lamps::Lamps() : block{grid.corners(), {}}, buffers(blockBytes(), grid.lists()) {}
+Lamps::Lamps() : buffers(blockBytes(), grid.lists()) {}
 #else
 Lamps::Lamps() {
     glGenBuffers(1, &buffer);
@@ -49,15 +49,18 @@ Lamps::Lamps() {
 #endif
 
 void Lamps::publish(Vector3 viewer) {
+    if (submitted.empty() && known.empty()) return;
     const bool changed = rearranged(viewer);
     if (changed) arrange(viewer);
     cubes.advance();
     block.grid = grid.corners();
+    if (order.empty()) block.grid[0].w = 0;
     for (size_t i = 0; i < order.size(); ++i)
         block.lamps[i] = entry(submitted[order[i]], assigned[i], viewer);
     const auto size = offsetof(Block, lamps) + order.size() * sizeof(Entry);
 #ifdef RPC_GPU
-    buffers.publish(blockBytes().first(size), changed ? grid.lists() : std::span<const std::byte>{});
+    const bool uploadGrid = changed && !order.empty();
+    buffers.publish(blockBytes().first(size), uploadGrid ? grid.lists() : std::span<const std::byte>{});
 #else
     glBindBuffer(GL_UNIFORM_BUFFER, buffer);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, static_cast<GLsizeiptr>(size), &block);
@@ -101,7 +104,7 @@ void Lamps::arrange(Vector3 viewer) {
         spheres.push_back({lamp.position, reachOf(lamp, 1), Vector3Length(lamp.light)});
     }
     cubes.assign(fixed);
-    grid.rebuild(viewer, spheres);
+    if (!spheres.empty()) grid.rebuild(viewer, spheres);
     assigned.clear();
     for (const auto i : order)
         assigned.push_back(cubes.find(submitted[i].position).value_or(-1));

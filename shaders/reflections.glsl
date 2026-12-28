@@ -40,6 +40,8 @@ vec3 mirror(vec3 ray, vec2 shift, float blur, float dist) {
     float level = 1.0 - smoothstep(0.06, 0.30, abs(position.y - reflectionPlane.x));
     float range = 1.0 - smoothstep(45.0, 80.0, dist);
     if (level * range <= 0.0) return sky;
+    // Only nearby reflective surfaces need the projected coordinates.
+    vec3 screen = (viewProjection * vec4(offset, 1.0)).xyw;
     vec2 st = screen.xy / screen.z * vec2(0.5, -0.5) + 0.5 + shift;
     vec2 spread = vec2(0.0012, 0.0060) * blur;
     vec3 image = 0.4 * reflectionAt(st);

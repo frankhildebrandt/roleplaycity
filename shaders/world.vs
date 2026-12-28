@@ -12,7 +12,6 @@ out vec3 normal;
 out vec4 tint;
 out vec2 uv;
 out vec2 secondary;
-out vec3 screen;
 
 // Drops fall along a fixed column. Expand each one to a narrow triangle facing the camera.
 vec3 raindrop() {
@@ -67,5 +66,4 @@ void main() {
     }
     gl_Position = clipPosition(viewProjection * vec4(point, 1.0));
     gl_ClipDistance[0] = mirrorDistance(point.y + origin.y - 0.025);
-    screen = gl_Position.xyw;
 }
