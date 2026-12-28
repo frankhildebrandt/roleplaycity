@@ -33,6 +33,7 @@ function Avatar:animate(player, time, actors, world)
         self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
         self.motion.flex = Hair.flex(look)
         self.hem = self.parts.skirt and Hem.new(self.parts.skirt, look.skirt)
+        if self.hem then self.motion.skirtRest = Hem.armRest(look, self.motion) end
         self.interactions = Interactions.new(self.pose, look)
         self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
         self.look, self.code = look, code

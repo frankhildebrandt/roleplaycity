@@ -112,5 +112,8 @@ prüft, ob die Innenhose im Sitzen hinten unter dem Shirt hervorschaut.
 bei gleicher Pose und schreibt die Bewegungsübersicht `skirts-actions.png`.
 `crowd` misst 80 animierte Figuren ohne Welt oder Netzwerk. Nach 30 Bildern
 zum Aufwärmen folgen 90 Messbilder mit GPU-Synchronisation.
-Bei sehr weiten Säumen oder maximalen Körpermaßen können Hände den Stoff
-im Sitzen berühren oder teilweise darin verschwinden.
+Bei getragenen Röcken berücksichtigt die Armauflage die Falten über den
+Oberschenkeln, die Kniehöhe und die Breite der Figur. Der Grafiktest
+prüft die Fingerspitzen im Sitzen auch bei entspannter, gebeugter Haltung.
+Die Auflage ist eine Näherung. Bei extremen Proportionen können Finger oder
+Unterarme einzelne Falten noch durchdringen.
