@@ -102,6 +102,11 @@ class Renderer {
     }
 
     bool effects(const std::string& fragment) { return post.setup(fragment); }
+    // The reference draws display values only. It shows the surface effects without the film.
+    void film(const FilmSettings& settings) {
+        frame.emission = settings.emission;
+        frame.polish = settings.polish;
+    }
     void sight(float meters) { frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return post.begin(motion, blur, focus, rays, dt);

@@ -92,7 +92,7 @@ void main() {
     position = offset + origin;
     setDaylight();
     if (tagged(0x08)) {
-        finalColor = vec4(display(skyColor(normalize(offset))), 1.0);
+        finalColor = vec4(exposed(skyColor(normalize(offset))), 1.0);
         return;
     }
     if (surface == 13) {
@@ -158,5 +158,5 @@ void main() {
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
     if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
     if (dist < 11.0 && n.y > 0.65) rgb *= contactShade(dist);
-    finalColor = vec4(display(mix(rgb, airColor(-v), hazeAt(dist))), 1.0);
+    finalColor = vec4(exposed(mix(rgb, airColor(-v), hazeAt(dist))), 1.0);
 }

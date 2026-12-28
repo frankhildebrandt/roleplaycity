@@ -1,6 +1,7 @@
 local Templates = require("games.linden.editor.templates")
 local Weather = require("games.linden.environment.weather")
 local Schedule = require("games.linden.environment.config")
+local film = require("tests.film")
 local Scenes = {}
 
 -- Place, camera, clock and weather are fixed, so two builds can be compared image by image.
@@ -99,6 +100,7 @@ end
 function Scenes.capture(client, game)
     Scenes.resize(1600, 1000)
     Scenes.start(client, game)
+    client.scene:configure(film())
     for _, scene in ipairs(Scenes.list) do
         if not arg[3] or scene.name:find(arg[3], 1, true) then
             Scenes.enter(client, game, scene)

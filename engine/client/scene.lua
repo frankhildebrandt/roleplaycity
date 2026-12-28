@@ -24,6 +24,7 @@ function Scene:configure(graphics)
     self.graphics = graphics
     self.range, self.detail = graphics.range, graphics.detail
     self.renderer:sight(({2080, 3140, 4090})[self.range])
+    self.renderer:film(graphics.film or {})
     self.renderer:lampShadows(self.detail > 1)
     self.renderer:grain(({256, 512, 1024})[self.detail])
 end

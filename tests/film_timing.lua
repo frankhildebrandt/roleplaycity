@@ -1,0 +1,85 @@
+local Scenes = require("tests.render_scenes")
+local Options = require("games.linden.settings.options")
+local warmup, frames, rounds, dt = 6, 24, 5, 1 / 60
+local sizes = {klein = {1280, 800}, gross = {2560, 1600}}
+local picks = {
+    "kai-mittag", "kai-regen", "stadt", "nebel", "cafe", "strasse-nachtregen", "salon-aussen", "baudi-aussen",
+    "personen-nacht", "leuchtturm-nacht",
+}
+-- Every effect is measured with and without its own switch. Bloom shows most with glowing surfaces.
+local variants = {
+    {"effizient"}, {"hdr", "hdr"}, {"flaechen", "emission"}, {"glanz", "polish"},
+    {"hdr+flaechen", "hdr", "emission"}, {"hdr+flaechen+schein", "hdr", "emission", "bloom"},
+    {"hdr+stimmung", "hdr", "grading"}, {"hdr+kegel", "hdr", "shafts"},
+    {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
+}
+
+local function configure(client, values, variant)
+    local graphics = Options.graphics(values)
+    for name in pairs(graphics.film) do graphics.film[name] = false end
+    for i = 2, #variant do graphics.film[variant[i]] = true end
+    client.scene:configure(graphics)
+end
+
+local function median(values)
+    table.sort(values)
+    return values[math.ceil(#values / 2)]
+end
+
+-- Alternate the variants within a scene, so a busy or throttled machine affects all of them alike.
+local function measure(client, game, scene, values, times)
+    Scenes.enter(client, game, scene)
+    Scenes.settle(client)
+    local now = 0
+    for round = 1, rounds do
+        for i = 1, #variants do
+            local pick = round % 2 == 1 and i or #variants + 1 - i
+            configure(client, values, variants[pick])
+            for frame = 1, warmup + frames do
+                now = now + dt
+                window.syncGPU()
+                local before = clock.now()
+                client:render(now)
+                window.syncGPU()
+                if frame > warmup then table.insert(times[pick], (clock.now() - before) * 1000) end
+            end
+        end
+    end
+end
+
+-- check3d effekte [klein|gross] [graphics level 1 to 3] [scene]
+return function(client, game)
+    local width, height = unpack(sizes[arg[3] or "gross"])
+    local level = tonumber(arg[4] or 3)
+    Scenes.resize(width, height)
+    Scenes.start(client, game)
+    local values = Options.read()
+    values.range, values.detail, values.rays = level, level, level
+    configure(client, values, variants[1])
+    assert(window.syncGPU(), "Timing requires GPU synchronization")
+    local sums = {}
+    for i = 1, #variants do sums[i] = 0 end
+    local count = 0
+    for _, scene in ipairs(Scenes.list) do
+        local wanted = arg[5] and scene.name == arg[5]
+        for _, name in ipairs(arg[5] and {} or picks) do wanted = wanted or scene.name == name end
+        if wanted then
+            local times, line = {}, {}
+            for i = 1, #variants do times[i] = {} end
+            measure(client, game, scene, values, times)
+            for i, list in ipairs(times) do
+                local ms = median(list)
+                sums[i], line[i] = sums[i] + ms, ("%s=%.2f"):format(variants[i][1], ms)
+            end
+            count = count + 1
+            print("effekte scene=" .. scene.name .. " " .. table.concat(line, " "))
+            io.flush()
+        end
+    end
+    assert(count > 0, "Unknown scene")
+    for i, variant in ipairs(variants) do
+        print(("effekte %-22s mean_median=%.3f ms  %+.3f ms"):format(variant[1], sums[i]/count, (sums[i]-sums[1])/count))
+    end
+    io.flush()
+    os.exit(0)
+end

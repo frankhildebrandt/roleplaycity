@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 deps="${RPC_BUILD_DIR:-build-public}/_deps"
 out=build-next-canvas
 mkdir -p "$out/source"
-cp shaders/ink.vs shaders/ink.fs "$out/source/"
+cp shaders/ink.vs shaders/ink.fs shaders/tone.glsl "$out/source/"
 python3 -B scripts/shaders/compile.py --source "$out/source" --output "$out/shaders/gpu"
 "${CXX:-c++}" -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror \
     -Inative -isystem "$deps/raylib-src/src" native/gpu/canvas.cpp native/gpu/paint.cpp \

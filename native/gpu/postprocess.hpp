@@ -2,7 +2,7 @@
 
 #include <raylib.h>
 
-#include "gpu/handle.hpp"
+#include "gpu/film.hpp"
 #include "graphics/post_camera.hpp"
 
 #include <optional>
@@ -16,9 +16,15 @@ class PostProcess {
     PostProcess& operator=(const PostProcess&) = delete;
 
     bool setup(const std::string& fragment);
+    void configure(const FilmSettings& settings) { film.configure(settings); }
     // A single-sample world always needs FXAA, even with motion, focus blur and contacts off.
     bool begin(float motion, float blur, float focus, int quality, float seconds);
-    SDL_GPUTexture* target() const { return active ? color.get() : nullptr; }
+    SDL_GPUTexture* target() const {
+        if (!active) return nullptr;
+        return film.light() ? film.light() : color.get();
+    }
+    // The scene has to use the pipelines of this format.
+    bool collectsLight() const { return active && film.light(); }
     // Borrow the world's stored, sampleable depth only until finish().
     void depth(SDL_GPUTexture* texture) {
         if (active) depthMap = texture;
@@ -29,7 +35,7 @@ class PostProcess {
 
   private:
     struct Program {
-        PipelineHandle pipeline;
+        ScreenPass lens;
         SamplerHandle linear, nearest;
     };
 
@@ -39,13 +45,14 @@ class PostProcess {
         Vector3 lens;
         alignas(16) Vector3 lightDirection;
         Sint32 rayCount;
-        Uint32 antialias = 1;
+        Uint32 antialias = 1, lightBlur = 0;
     };
 
     bool resize(Uint32 w, Uint32 h);
-    bool render(SDL_GPUCommandBuffer* command, SDL_GPUTexture* output, SDL_GPUTexture* depth) const;
+    bool render(SDL_GPUTexture* output, SDL_GPUTexture* depth) const;
 
     Program program;
+    Film film;
     TextureHandle color;
     Uint32 targetWidth{}, targetHeight{};
     SDL_GPUTexture* depthMap{};

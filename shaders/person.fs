@@ -189,7 +189,7 @@ void main() {
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     if (surface == 17) {
-        finalColor = vec4(mannequin(base, n, v), 1.0);
+        finalColor = developed(mannequin(base, n, v), 1.0, airLight);
         return;
     }
     if (pass >= 2) {
@@ -218,5 +218,5 @@ void main() {
     if (unlit()) rgb = tint.rgb;
     if (skinSurface() || hair()) rgb = softHighlights(rgb);
     if (surface == 3) rgb = eyeLight(rgb, base);
-    finalColor = vec4(mix(rgb, display(airColor(-v)), hazeAt(length(offset))), opacity);
+    finalColor = developed(mix(rgb, display(airColor(-v)), hazeAt(length(offset))), opacity, airLight);
 }

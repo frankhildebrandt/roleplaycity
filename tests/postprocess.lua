@@ -124,6 +124,18 @@ frame(0, 0.55, 0.45, 2, 2)
 local all = frame(0.03, 0.55, 0.45, 2, 2)
 assert(change(direct, all, 0, 0.05, 0, 0.05) < 0.1, "Postprocess changed the HUD or sky orientation")
 assert(frame(0, 0, 0, 2, 0) == base, "Turning effects off did not restore the base image")
+-- Collecting light develops the same picture, with and without the lens. The canvas keeps display values.
+renderer:film({hdr = true})
+local developed = frame(0, 0, 0, 2, 0)
+if window.backend then
+    assert(change(base, developed, 0, 0.99, 0, 0.99) < 0.6, "The film changed the tones of the scene")
+    assert(change(still, frame(0, 0, 0, 2, 2), 0.34, 0.46, 0.7, 0.86) > 0.1, "The film lost its contact shadow")
+    assert(far(frame(0, 0, 1, 2, 0)) > 1, "The film lost its focus blur")
+end
+assert(change(direct, frame(0), 0, 0.99, 0, 0.99) < 0.01, "A scene without the lens must reach the canvas as display values")
+renderer:film({})
+assert(frame(0, 0, 0, 2, 0) == base, "The efficient renderer did not return to its own picture")
+renderer:film({hdr = true})
 local before = width
 window.resize(746, 510)
 window.begin()

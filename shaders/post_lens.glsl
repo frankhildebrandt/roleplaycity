@@ -1,7 +1,3 @@
-float luma(vec3 color) {
-    return dot(color, vec3(0.299, 0.587, 0.114));
-}
-
 // FXAA for single-sample rendering. Leave low-contrast detail alone.
 vec3 smoothEdge(vec2 uv, vec2 pixel, vec3 center) {
     float nw = luma(colorAt(uv + vec2(-pixel.x, pixel.y)));
@@ -29,6 +25,12 @@ vec2 motionPixels(vec2 uv, vec3 position, vec2 size) {
     return velocity * min(1.0, limit / max(length(velocity), 0.001));
 }
 
+// Bright lamps keep their strength in a blur of light. Display values would wash them out.
+vec3 blurTap(vec2 uv) {
+    vec3 color = colorAt(uv);
+    return lightBlur ? undisplay(color) : color;
+}
+
 // Share the colour and depth taps between the shutter and a small disc of confusion.
 vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
     vec3 center = colorAt(uv);
@@ -41,7 +43,7 @@ vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
 
     const vec2 disc[4] = vec2[4](vec2(0.21, 0.42), vec2(-0.91, 0.32),
                                 vec2(0.63, -0.25), vec2(-0.25, -0.81));
-    vec3 sum = center;
+    vec3 sum = blurTap(uv);
     float weight = 1.0;
     for (int i = 0; i < 4; ++i) {
         vec2 offset = (radius * disc[i] + motion * (float(i) + 1.0) * 0.125) / size;
@@ -49,9 +51,9 @@ vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
             vec2 tap = uv + float(side) * offset;
             float gap = abs(depthAt(tap) - depth) / depth;
             float w = 1.0 - smoothstep(0.035, 0.14, gap);
-            sum += w * colorAt(tap);
+            sum += w * blurTap(tap);
             weight += w;
         }
     }
-    return sum / weight;
+    return lightBlur ? display(sum / weight) : sum / weight;
 }

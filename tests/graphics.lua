@@ -56,6 +56,7 @@ if arg[2] == "materials" then return require("tests.render_materials")(client, G
 if arg[2] == "crowd" then return require("tests.crowd_drive")(client, Game) end
 if arg[2] == "stream" then return require("tests.stream_drive")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
+if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end
 local me, other = Game.spawn(1, "Frank"), Game.spawn(2, "Mira")

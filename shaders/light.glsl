@@ -1,21 +1,16 @@
-// The palette holds display values. Light adds up in linear space and is encoded once at the end.
-vec3 linear(vec3 color) {
-    return color * (color * (color * 0.305306011 + 0.682171111) + 0.012522878);
+#include "tone.glsl"
+
+// A pass either collects light for the film or writes display values right away.
+vec3 exposed(vec3 light) {
+    return linearTarget > 0.0 ? light : display(light);
 }
 
-const float exposure = 1.08;
-
-// Film never clips. Follow the brightest channel to keep the hue and let strong light fade a little to white.
-// The square root doubles as the display curve.
-vec3 display(vec3 light) {
-    vec3 x = light * exposure;
-    float peak = max(max(x.r, x.g), max(x.b, 0.0001));
-    return sqrt(mix(x * ((1.0 - exp(-peak)) / peak), 1.0 - exp(-x), 0.4));
-}
-
-// Recover the light from an image that already went through display().
-vec3 undisplay(vec3 color) {
-    return -log(1.0 - min(color * color, 0.99)) / exposure;
+// Colour and cover of materials that work with display values, such as skin and hair.
+// The air at the horizon stands for whatever a strand or a drop is seen against.
+vec4 developed(vec3 shown, float cover, vec3 air) {
+    if (linearTarget == 0.0) return vec4(shown, cover);
+    if (cover < 1.0) cover = lightCover(shown, cover, luma(display(0.6 * air)));
+    return vec4(undisplay(shown), cover);
 }
 
 float daylight() {

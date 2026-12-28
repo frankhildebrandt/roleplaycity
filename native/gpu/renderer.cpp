@@ -20,8 +20,14 @@ struct Scene {
     explicit Scene(int size) : shadows(size) {
         materials.bake(512);
         sky.publish(frame);
-        recorder.warm(targets.format(), shadows.depthFormat(), sky.depthFormat());
-        prepareInk(targets.format().depth);
+        recorder.warmDepth(shadows.depthFormat(), sky.depthFormat());
+        warmScene();
+    }
+    // Compile the pipelines for the current kind of scene before the player can see it.
+    void warmScene() {
+        const auto format = targets.sceneFormat();
+        recorder.warmScene(format);
+        prepareInk(format.depth, format.color);
     }
     Frame frame{};
     Shadows shadows;
@@ -87,6 +93,16 @@ class Renderer {
     void endReflection() { finish(); }
 
     bool effects(const std::string& fragment) { return scene().post.setup(fragment); }
+    // Both ways to draw stay ready: straight to display values or as light for the film.
+    void film(const FilmSettings& wanted) {
+        const auto settings = wanted.resolved();
+        auto& frame = scene().frame;
+        frame.emission = settings.emission;
+        frame.polish = settings.polish;
+        scene().post.configure(settings);
+        scene().targets.collectLight(settings.hdr);
+        scene().warmScene();
+    }
     void sight(float meters) { scene().frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return scene().post.begin(motion, blur, focus, rays, dt);
@@ -273,6 +289,8 @@ class Renderer {
 
     void shoot(int pass, Matrix projection, Vector3 eyeOffset = {}) {
         const auto rotation = MatrixLookAt({}, view.target - view.position, view.up);
+        const auto format = scene().targets.format(scene().post.collectsLight());
+        scene().frame.linearTarget = format.color == lightFormat;
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
         scene().frame.eye = view.position;
         scene().frame.reflectionPlane = scene().targets.reflectionPlane();
@@ -281,9 +299,9 @@ class Renderer {
         start(pass, clip, view.position);
         scene().shadows.publish(scene().frame);
         scene().sky.publish(scene().frame);
-        auto* renderPass = scene().targets.begin(view.position, clip, scene().post.target(), pass != 0);
+        auto* renderPass = scene().targets.begin(view.position, clip, scene().post.target(), pass != 0, format.color);
         if (pass == 2 || pass == 3) clipStudio(renderPass);
-        scene().recorder.begin(renderPass, scene().targets.format(), Program::world, scene().frame);
+        scene().recorder.begin(renderPass, format, Program::world, scene().frame);
     }
 
     void start(int pass, const Matrix& clip, Vector3 origin) {

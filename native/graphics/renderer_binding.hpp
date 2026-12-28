@@ -1,6 +1,7 @@
 #pragma once
 
 #include "modules.hpp"
+#include "film_settings.hpp"
 #include "objects.hpp"
 #include "object_groups.hpp"
 #include "skin_batch.hpp"
@@ -10,6 +11,11 @@
 #include <memory>
 
 namespace rpc {
+inline FilmSettings readFilm(const sol::table& values) {
+    const auto on = [&](const char* name) { return values.get_or(name, false); };
+    return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish")};
+}
+
 template <class Renderer> void registerRenderer(sol::state& lua) {
     lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
                                   "release", &StaticModel::release, "prepare", &StaticModel::prepare);
@@ -36,6 +42,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("endCover", &Renderer::endCover);
     renderer.set_function("bakeSky", &Renderer::bakeSky);
     renderer.set_function("effects", &Renderer::effects);
+    renderer.set_function("film", [](Renderer& renderer, sol::table values) { renderer.film(readFilm(values)); });
     renderer.set_function("sight", &Renderer::sight);
     renderer.set_function("beginEffects", &Renderer::beginEffects);
     renderer.set_function("endEffects", &Renderer::endEffects);
