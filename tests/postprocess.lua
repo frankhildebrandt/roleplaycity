@@ -132,6 +132,19 @@ if window.backend then
     assert(change(still, frame(0, 0, 0, 2, 2), 0.34, 0.46, 0.7, 0.86) > 0.1, "The film lost its contact shadow")
     assert(far(frame(0, 0, 1, 2, 0)) > 1, "The film lost its focus blur")
 end
+-- A cone from above lights the air of the left half. Dry air and a surface in front of it show nothing.
+renderer:film({hdr = true, shafts = true})
+local function cone(haze, z)
+    renderer:beam(-0.4, 3, z, 0, -1, 0, 4, 0.95, 0xffffff, 4, haze)
+    return frame(0, 0, 0, 2, 0)
+end
+if window.backend then
+    assert(change(developed, cone(1, -1.5), 0.3, 0.45, 0.3, 0.5) > 2, "The light cone is missing")
+    assert(change(developed, cone(1, -1.5), 0.7, 0.9, 0.3, 0.5) < 0.01, "The light cone leaves its place")
+end
+assert(cone(0, -1.5) == developed, "Dry air must not show a light cone")
+assert(frame(0, 0, 0, 2, 0) == developed, "A light cone must not outlive its frame")
+renderer:film({hdr = true})
 local neutral = {shadows = {0, 0, 0}, lights = {0, 0, 0}, saturation = 0, contrast = 0, exposure = 0}
 local mood = {shadows = {0.04, 0, 0}, lights = {0.05, 0, 0}, saturation = 0.1, contrast = 0.1, exposure = 0.1}
 renderer:grade(mood)

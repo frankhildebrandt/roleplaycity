@@ -34,6 +34,7 @@ struct Scene {
     Skylight sky;
     Materials materials;
     Lamps lamps;
+    Beams beams;
     Recorder recorder;
     PostProcess post;
     Targets targets;
@@ -112,7 +113,7 @@ class Renderer {
     void endEffects() {
         scene().post.depth(scene().targets.depth());
         if (scene().post.target()) submitPasses();
-        scene().post.finish(scene().frame);
+        scene().post.finish(scene().frame, scene().beams);
     }
 
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,
@@ -133,7 +134,14 @@ class Renderer {
     }
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
-    void illuminate(float x, float y, float z) { scene().lamps.publish({x, y, z}); }
+    void illuminate(float x, float y, float z) {
+        scene().lamps.publish({x, y, z});
+        if (scene().post.wantsBeams()) scene().lamps.castBeams(scene().beams);
+    }
+    // A cone of light in the air. The haze is the least moisture that makes it visible.
+    void beam(const Beam& light) {
+        if (scene().post.wantsBeams()) scene().beams.add(light);
+    }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void lampShadows(bool enabled) { scene().lamps.shadows().enable(enabled); }

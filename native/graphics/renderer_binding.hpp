@@ -1,6 +1,8 @@
 #pragma once
 
 #include "modules.hpp"
+#include "beams.hpp"
+#include "color.hpp"
 #include "film_settings.hpp"
 #include "grade.hpp"
 #include "objects.hpp"
@@ -66,6 +68,10 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("saveFixtures", &Renderer::saveFixtures);
     renderer.set_function("useFixtures", &Renderer::useFixtures);
     renderer.set_function("movingLight", &Renderer::movingLight);
+    renderer.set_function("beam", [](Renderer& renderer, float x, float y, float z, float dx, float dy, float dz,
+                                     float range, float edge, uint32_t rgb, float power, float haze) {
+        renderer.beam({{x, y, z}, range, Vector3Normalize({dx, dy, dz}), edge, adapted(linear(color(rgb))) * power, haze});
+    });
     renderer.set_function("illuminate", &Renderer::illuminate);
     renderer.set_function("lampShadows", &Renderer::lampShadows);
     renderer.set_function("grain", &Renderer::grain);

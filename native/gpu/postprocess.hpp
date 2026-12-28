@@ -17,6 +17,7 @@ class PostProcess {
 
     bool setup(const std::string& fragment);
     void configure(const FilmSettings& settings) { film.configure(settings); }
+    bool wantsBeams() const { return film.wantsBeams(); }
     void grade(const Grade& mood) { film.grade(mood); }
     // A single-sample world always needs FXAA, even with motion, focus blur and contacts off.
     bool begin(float motion, float blur, float focus, int quality, float seconds);
@@ -32,8 +33,8 @@ class PostProcess {
     }
     void camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projection);
     void resetHistory() { previous.reset(); }
-    // The film needs the time of day and the weather of the frame.
-    void finish(const Frame& frame);
+    // The film needs the time of day, the weather and the light cones of the frame.
+    void finish(const Frame& frame, Beams& beams);
 
   private:
     struct Program {
@@ -51,6 +52,7 @@ class PostProcess {
     };
 
     bool resize(Uint32 w, Uint32 h);
+    void develop(const Frame& frame, Beams& beams, SDL_GPUTexture* depth);
     bool render(SDL_GPUTexture* output, SDL_GPUTexture* depth) const;
 
     Program program;
@@ -58,7 +60,7 @@ class PostProcess {
     TextureHandle color;
     Uint32 targetWidth{}, targetHeight{};
     SDL_GPUTexture* depthMap{};
-    std::optional<PostCamera> previous;
+    std::optional<PostCamera> previous, current;
     Draw draw{};
     float dt{};
     bool active{}, hasCamera{};

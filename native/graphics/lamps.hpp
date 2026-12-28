@@ -1,5 +1,6 @@
 #pragma once
 
+#include "beams.hpp"
 #include "lamp_grid.hpp"
 #include "lamp_shadows.hpp"
 
@@ -47,6 +48,8 @@ class Lamps {
 
     // Take over all lamps since the last call, as seen by a player at this point.
     void publish(Vector3 viewer);
+    // Street lamps shine down through moist air.
+    void castBeams(Beams& beams) const;
     int count() const { return static_cast<int>(order.size()); }
 
     // The next lamp whose surroundings have to be drawn.

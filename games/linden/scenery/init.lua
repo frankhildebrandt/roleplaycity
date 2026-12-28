@@ -20,6 +20,7 @@ local Scenery = {
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.clocks"),
     precipitation = require("games.linden.scenery.rain"),
+    beacon = require("games.linden.scenery.beacon").light,
 }
 
 function Scenery.update(world, time)

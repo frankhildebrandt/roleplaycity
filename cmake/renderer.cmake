@@ -21,6 +21,7 @@ else()
         native/gpu/display.cpp
         native/gpu/bloom.cpp
         native/gpu/film.cpp
+        native/gpu/shafts.cpp
         native/graphics/noise.cpp
         native/gpu/input.cpp
         native/gpu/lamp.cpp

@@ -64,17 +64,17 @@ bool PostProcess::begin(float motion, float blur, float focus, int quality, floa
 
 void PostProcess::camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projection) {
     if (!active) return;
-    const PostCamera current(eye, view, projection);
-    draw.cameraProjection = MatrixToFloatV(current.projection);
-    draw.lightDirection = Vector3Transform(sun, current.rotation);
+    current = PostCamera(eye, view, projection);
+    draw.cameraProjection = MatrixToFloatV(current->projection);
+    draw.lightDirection = Vector3Transform(sun, current->rotation);
     hasCamera = true;
     if (draw.lens.x <= 0) {
         resetHistory();
         return;
     }
-    if (previous && current.hasMotion(*previous, dt)) {
+    if (previous && current->hasMotion(*previous, dt)) {
         draw.lens.x *= std::min(1.5f, 1.0f / (90.0f * dt));
-        draw.previousClip = MatrixToFloatV(current.toPreviousClip(*previous));
+        draw.previousClip = MatrixToFloatV(current->toPreviousClip(*previous));
     } else {
         draw.lens.x = 0;
     }
@@ -92,8 +92,18 @@ bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* depth) const {
     return program.lens.draw(output, inputs, uniforms);
 }
 
+// Without a camera there are no light cones, but the picture still has to become display values.
+void PostProcess::develop(const Frame& frame, Beams& beams, SDL_GPUTexture* depth) {
+    const auto camera = current.value_or(PostCamera({}, MatrixIdentity(), MatrixIdentity()));
+    Sight sight{frame, ViewRays(camera), depth, {}, 0};
+    const auto clip = MatrixMultiply(camera.rotation, camera.projection);
+    const float moisture = std::min(1.0f, frame.weather.z + 0.45f * frame.weather.y);
+    sight.count = beams.select(camera.eye, Frustum(clip, DepthRange::reversed), moisture, sight.beams);
+    film.develop(color.get(), sight);
+}
+
 // Keep the world and its signs visible if the post pass cannot run. The HUD follows on the canvas.
-void PostProcess::finish(const Frame& frame) {
+void PostProcess::finish(const Frame& frame, Beams& beams) {
     if (!active) return;
     active = false;
     auto* depth = std::exchange(depthMap, nullptr);
@@ -103,7 +113,7 @@ void PostProcess::finish(const Frame& frame) {
         resetHistory();
         return;
     }
-    if (film.light()) film.develop(color.get(), frame);
+    if (film.light()) develop(frame, beams, hasCamera ? depth : nullptr);
     if (hasCamera && depth && render(output, depth)) return;
     resetHistory();
     SDL_GPUBlitInfo copy{};

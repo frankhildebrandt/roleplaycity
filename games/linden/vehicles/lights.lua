@@ -24,6 +24,15 @@ function Lights.contacts(renderer, car, pitch, roll)
     end
 end
 
+-- Moist air shows the light of each lamp until the road or a wall ends it.
+local function cones(renderer, car, range, power)
+    local dx, dz = -math.sin(car.yaw), -math.cos(car.yaw)
+    for side = -1, 1, 2 do
+        local x, z = Chassis.point(car, side * 0.612, -2)
+        renderer:beam(x, car.y + 0.64, z, dx, -0.035, dz, range, 0.965, 0xffedcd, 0.8 * power, 0)
+    end
+end
+
 -- Each pair shares one light. Keep it on this side of walls and let faster cars see farther.
 function Lights.road(renderer, world, car)
     local power = world.environment and world.environment.lamps or 0
@@ -34,6 +43,7 @@ function Lights.road(renderer, world, car)
     local to = {x = x, y = world:height(x, z)+1.12, z = z}
     local t = world:trace(from, to, 0.28)
     local y = from.y + t*(to.y-from.y)
+    cones(renderer, car, t < 1 and range*t or 1.9*range, power)
     renderer:movingLight(car.x+t*(x-car.x), y, car.z+t*(z-car.z), range*t+0.2, 0xffedcd, 3.2*power)
 end
 

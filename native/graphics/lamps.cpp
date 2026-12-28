@@ -10,6 +10,9 @@ constexpr float roomFade = 85, roomLimit = 110;
 // Multiples of the radius that the game assigns to a lamp.
 constexpr float closed = 1.0f, furnished = 1.9f, outside = 2.7f, core = 0.35f;
 
+// The visible cone below a street lamp ends about where it meets the pavement.
+constexpr float coneReach = 0.5f, coneEdge = 0.77f;
+
 // Walls and ceilings throw the light of a room back at it.
 constexpr float bounce = 1.6f;
 
@@ -68,6 +71,17 @@ void Lamps::publish(Vector3 viewer) {
 #endif
     known.swap(submitted);
     submitted.clear();
+}
+
+// The published lamps are sorted by distance, so the first ones are the nearest. Many of them are out of view.
+void Lamps::castBeams(Beams& beams) const {
+    size_t left = 4 * Beams::limit;
+    for (size_t i = 0; i < order.size() && left; ++i) {
+        const auto& lamp = known[order[i]];
+        if (!open(lamp)) continue;
+        beams.add({lamp.position, coneReach * lamp.radius, {0, -1, 0}, coneEdge, lamp.light, 0});
+        --left;
+    }
 }
 
 float Lamps::reach(int place) const {
