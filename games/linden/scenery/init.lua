@@ -10,6 +10,7 @@ local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Corners = require("games.linden.scenery.corners")
+local Traces = require("games.linden.scenery.traces")
 local Walkways = require("games.linden.walkways.draw")
 local Doors = require("games.linden.scenery.doors")
 local Motion = require("games.linden.doors.motion")
@@ -65,6 +66,7 @@ function Scenery.tile(cell, detail)
         facade(g, shop, cell, detail)
         if not shop.fitted then store(g, shop, detail) end
     end
+    Traces.draw(g, cell, detail)
     g:upload()
     return g
 end
