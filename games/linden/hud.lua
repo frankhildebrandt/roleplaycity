@@ -105,6 +105,7 @@ function Hud:present(view, time)
     else
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
+    require("games.linden.economy.ui.hotbar").present(view, self.fonts)
     if view.active and view.automatic then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30

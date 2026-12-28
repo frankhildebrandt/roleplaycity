@@ -1,0 +1,181 @@
+-- Draw the same pocket-sized illustrations at any UI scale, including the floating drag copy.
+local art = {}
+local milk, lemon, amber, leaf = 0xfff0ce, 0xffdf87, 0xe9933b, 0x90d68d
+
+local function quad(x, y, a, b, c, d, u, v, color)
+    overlay.triangle(x, y, a, b, c, d, color)
+    overlay.triangle(x, y, c, d, u, v, color)
+end
+
+function art.water()
+    overlay.rect(-5, -17, 10, 10, 2, 0xb9edf5)
+    overlay.rect(-10, -11, 20, 32, 6, 0xaeebff)
+    overlay.rect(-8, -8, 16, 27, 4, 0x468fcd)
+    overlay.rect(-8, -7, 12, 24, 4, 0x6cc9ed)
+    overlay.rect(-6, -21, 12, 6, 2, 0x4ea2e5)
+    overlay.rect(-4, -20, 6, 2, 1, 0xa2e2f5)
+    overlay.rect(-10, -4, 20, 14, 2, 0xf2f9e8)
+    overlay.triangle(-7, 6, -1, -2, 4, 6, 0x4081bc)
+    overlay.triangle(-2, 6, 3, 0, 8, 6, 0x53b9b9)
+    overlay.rect(-6, 12, 3, 5, 1, 0xbff5ff)
+end
+
+function art.apple()
+    overlay.line(0, -6, -4, -18, 3, 0xdfa669)
+    overlay.line(1, -11, 11, -18, 7, leaf)
+    overlay.triangle(3, -15, 16, -21, 10, -14, 0xc3eb88)
+    overlay.circle(-5, 3, 13, 0xff714c)
+    overlay.circle(5, 3, 13, 0xe0403c)
+    overlay.circle(-4, 9, 10, 0xf75738)
+    overlay.circle(5, 9, 10, 0xd3383a)
+    overlay.circle(-4, 3, 11, 0xf75738)
+    overlay.arc(-5, 3, 10, 3, 193, 258, 0xffc28c)
+    overlay.circle(-13, 5, 1.4, 0xffad81)
+end
+
+function art.bread()
+    quad(-20, -1, 10, -9, 21, 4, 21, 10, 0xa8542f)
+    overlay.triangle(-20, 0, -11, 18, 21, 10, 0xd47d3e)
+    overlay.triangle(-20, -2, -10, 14, 21, 6, 0x6ab468)
+    overlay.triangle(-17, -3, 9, 15, 19, 0, 0xffbe3c)
+    overlay.triangle(-19, -6, -10, 10, 21, 3, amber)
+    overlay.triangle(-19, -6, 10, -17, 21, 3, 0xe69d55)
+    overlay.triangle(-19, -6, -10, 7, 21, 3, 0xf5c181)
+    overlay.triangle(-17, -6, 10, -14, 19, 1, milk)
+    overlay.triangle(-17, -6, -10, 5, 19, 1, milk)
+    overlay.line(1, -9, 6, -3, 2.5, 0xf5bc6b)
+    overlay.line(-7, -7, -2, -1, 2.5, 0xf5bc6b)
+end
+
+function art.pastry()
+    overlay.arc(0, 6, 20, 11, 160, 380, 0xb56234)
+    overlay.arc(0, 4, 20, 11, 160, 380, amber)
+    for _, side in ipairs({-1, 1}) do
+        overlay.triangle(side*19, 8, side*10, 3, side*14, 16, 0xffc461)
+        overlay.line(side*14, -8, side*7, 0, 9, 0xc77434)
+        overlay.line(side*13, -9, side*8, -1, 8, 0xffbf55)
+        overlay.line(side*15, -7, side*12, -3, 2, lemon)
+    end
+    quad(-9, -15, 9, -15, 5, -1, -5, -1, 0xc36e2f)
+    quad(-8, -16, 8, -16, 4, -3, -4, -3, 0xffb74e)
+    overlay.rect(-6, -15, 11, 4, 2, lemon)
+end
+
+function art.coffee()
+    overlay.arc(11, 4, 9, 4, 250, 470, 0x83bdbb)
+    overlay.rect(-18, 15, 35, 4, 2, 0x74b9bd)
+    overlay.rect(-15, -5, 28, 21, 9, 0x82c9bf)
+    overlay.rect(-15, -5, 22, 18, 8, 0xb6ebe0)
+    overlay.rect(-16, -7, 30, 7, 3, milk)
+    overlay.rect(-13, -5, 24, 4, 2, 0xaf673f)
+    overlay.rect(-11, 2, 3, 7, 1.5, 0xfaefda)
+    for x = -6, 3, 9 do
+        overlay.arc(x, -14, 4, 2, -95, 55, milk)
+        overlay.arc(x+5, -18, 4, 2, 83, 190, milk)
+    end
+end
+
+function art.stew()
+    overlay.line(4, -2, 16, -17, 3, 0xc1dae0)
+    overlay.rect(-22, -4, 44, 6, 3, amber)
+    overlay.rect(-16, -6, 32, 22, 8, 0xbf5337)
+    overlay.rect(-16, -6, 25, 19, 7, 0xff8251)
+    overlay.rect(-18, -9, 36, 11, 5, lemon)
+    overlay.rect(-15, -7, 30, 7, 3, 0xc96a32)
+    overlay.circle(-7, -6, 3, leaf)
+    overlay.rect(-1, -7, 5, 5, 1, milk)
+    overlay.circle(8, -5, 2, 0xffae56)
+    overlay.rect(-11, 4, 3, 6, 1, 0xffc588)
+end
+
+function art.beer()
+    overlay.arc(11, 2, 10, 4, 260, 460, 0xf0cd91)
+    overlay.rect(-15, -12, 27, 31, 4, 0xffdd94)
+    overlay.rect(-12, -9, 21, 24, 3, 0xd47c2d)
+    overlay.rect(-11, -9, 15, 23, 3, 0xffb32b)
+    for x = -9, 3, 6 do overlay.rect(x, -4, 2, 15, 1, lemon) end
+    for x = -11, 9, 5 do overlay.circle(x, -11, 5, milk) end
+    overlay.circle(-4, -14, 6, milk)
+    overlay.rect(-10, -11, 5, 12, 2.5, milk)
+end
+
+function art.spirit()
+    overlay.rect(-5, -20, 10, 14, 2, 0xeab6bd)
+    overlay.rect(-6, -21, 12, 6, 1, amber)
+    overlay.rect(-13, -9, 26, 29, 6, 0xe8a9b5)
+    overlay.rect(-11, -6, 22, 23, 4, 0xa12f56)
+    overlay.rect(-10, -6, 16, 20, 4, 0xd44967)
+    quad(0, -5, 8, 4, 0, 13, -8, 4, lemon)
+    overlay.circle(0, 4, 3, 0xba3b5f)
+end
+
+function art.haze()
+    overlay.rect(-15, -16, 30, 35, 4, 0x639f88)
+    overlay.rect(-15, -16, 26, 33, 4, 0x9bd5ae)
+    overlay.rect(-16, -18, 32, 6, 2, 0xd2efb9)
+    for i = 0, 2 do
+        local y = -5 + i*7
+        overlay.line(-10, y, 10, y, 2, 0x297967)
+        overlay.arc(-5, y, 4, 2, 180, 360, 0x297967)
+        overlay.arc(5, y, 4, 2, 0, 180, 0x297967)
+    end
+end
+
+function art.spark()
+    overlay.rect(-8, -19, 16, 11, 2, 0xab9add)
+    overlay.rect(-10, -21, 20, 5, 2, lemon)
+    overlay.circle(0, 4, 16, 0xcbbcf8)
+    overlay.circle(0, 4, 13, 0x835dbc)
+    overlay.arc(0, 4, 13, 13, 0, 180, 0xae7ce3)
+    quad(0, -9, 3, 3, 0, 14, -3, 3, milk)
+    quad(-10, 3, 0, 0, 10, 3, 0, 6, milk)
+    overlay.circle(8, -3, 1.5, lemon)
+    overlay.circle(-6, 10, 1.5, lemon)
+end
+
+function art.tide()
+    overlay.circle(0, 2, 18, 0x5076ba)
+    overlay.circle(0, -1, 17, 0xa5ccff)
+    overlay.circle(0, -1, 14, 0x5777d3)
+    overlay.circle(-2, -1, 9, milk)
+    overlay.circle(2, -5, 9, 0x5777d3)
+    overlay.circle(6, -6, 2, lemon)
+end
+
+function art.pack()
+    overlay.arc(0, -12, 8, 3, 180, 360, 0xe3b272)
+    overlay.rect(-19, 1, 38, 15, 4, 0x997345)
+    overlay.rect(-16, -15, 32, 35, 8, 0x507f79)
+    overlay.rect(-15, -15, 27, 33, 7, 0x669e8a)
+    overlay.rect(-16, -15, 32, 14, 6, 0x97c6a9)
+    for x = -10, 6, 16 do
+        overlay.rect(x, -15, 4, 17, 1, 0xb67544)
+        overlay.rect(x-1, -5, 6, 4, 1, lemon)
+    end
+    overlay.rect(-12, 5, 24, 12, 3, 0x345e5e)
+    overlay.rect(-11, 5, 22, 9, 3, 0x86bba1)
+    overlay.rect(-8, 7, 16, 2, 1, 0x497e74)
+    overlay.rect(3, 7, 3, 5, 1, lemon)
+end
+
+function art.locker()
+    overlay.arc(8, -8, 11, 5, 0, 360, amber)
+    overlay.arc(8, -9, 11, 4, 0, 360, lemon)
+    overlay.line(3, -3, -16, 16, 6, amber)
+    overlay.line(1, -4, -18, 15, 3, milk)
+    overlay.line(-14, 12, -7, 19, 5, lemon)
+    overlay.line(-8, 6, -3, 11, 4, lemon)
+end
+
+function art.basket()
+    quad(-18, -3, 18, -3, 13, 15, -13, 15, 0x70b5a3)
+    for x = -8, 8, 8 do overlay.rect(x-1.5, 1, 3, 10, 1.5, 0x204049) end
+    overlay.rect(-21, -6, 42, 5, 2, 0xa5dfc2)
+    for _, side in ipairs({-1, 1}) do overlay.line(4*side, -17, 12*side, -4, 4, lemon) end
+end
+
+return function(id, x, y, size)
+    overlay.push(x, y, size / 48)
+    art[id]()
+    overlay.pop()
+end

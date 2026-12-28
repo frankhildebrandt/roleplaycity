@@ -121,6 +121,27 @@ a = connect("Mira")
 local restored = ask(a, "view", "ready")
 assert(restored.cash == reset.cash and restored.bank == reset.bank and a.profile.name == "Lea Nord")
 assert(not a.inbox.credit and not stranger.inbox.economy)
+
+-- A reconnect must be able to use a shortcut before requesting a private inventory.
+local owner = server.sim.players[a.id]
+owner.x, owner.z, owner.economy.hunger = Places.shop.x, Places.shop.z+1, 2000
+local observer = server.sim.players[stranger.id]
+observer.x, observer.z = owner.x-1, owner.z
+local order = restored.revision .. " cart shop cash 410 0110"
+local bought = ask(a, order, "bought")
+assert(ask(a, order, "changed").cash == restored.cash - 410)
+local bound = ask(a, bought.revision .. " bind 8 bread", "bound")
+local arranged = ask(a, bound.revision .. " drop pocket 2 pocket 4", "moved")
+assert(arranged.order.pocket[4] == "bread" and arranged.pocket.bread == 2)
+drop(a)
+a = connect("Mira")
+await(function() return a.inbox.keyRevision == arranged.revision end)
+local use = a.inbox.keyRevision .. " quick 8"
+assert(ask(a, use, "used").pocket.bread == 1)
+assert(ask(a, use, "changed").pocket.bread == 1)
+await(function() return stranger.players[a.id] end)
+assert(not b.inbox.keyRevision and not stranger.inbox.keyRevision and not stranger.inbox.economy)
+assert(not b.inbox.economy.state.quick[8] and not stranger.players[a.id].economy)
 drop(a)
 drop(b)
 drop(stranger)

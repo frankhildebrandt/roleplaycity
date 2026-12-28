@@ -1,0 +1,71 @@
+local Actions = require("games.linden.economy.actions")
+local Goods = require("games.linden.economy.goods")
+local Slots = require("games.linden.economy.slots")
+local label = require("games.linden.ui.panel").label
+local icon = require("games.linden.economy.ui.icons")
+local Hotbar = {}
+local mint, soft, amber = 0x98e7c9, 0xacc5c8, 0xffc288
+local notes = {
+    empty = "Freie Taste · Mit I und B belegen", missing = "Nicht in den Taschen",
+    active = "Wirkung aktiv · Im Inventar prüfen", busy = "Gerade nicht möglich",
+    satisfied = "Kein Bedarf · Artikel behalten", error = "Speichern fehlgeschlagen",
+    changed = "Bestand aktualisiert · Erneut wählen", used = "Benutzt",
+}
+
+function Hotbar.row(state, x, y, width, height, gap)
+    local step = (width + gap) / Slots.keys
+    local cells = {}
+    for i = 1, Slots.keys do
+        local id = state and state.quick[i]
+        local left = x + (i-1)*step
+        cells[i] = {
+            kind = "quick", slot = i, id = id, count = id and Slots.count(state, id),
+            x = left, y = y, w = step-gap, h = height, cx = left+(step-gap)/2, cy = y+height/2,
+        }
+    end
+    return cells
+end
+
+function Hotbar.draw(fonts, r, selected)
+    local w, h = r.w, r.h
+    local size = math.min(w, h)
+    local px = math.min(16, math.max(12, size*.24))
+    local color = r.count == 0 and amber or mint
+    overlay.rect(r.x, r.y, w, h, 8, selected and mint or r.id and 0x476a70 or 0x314e56)
+    local edge = selected and 2 or 1
+    overlay.rect(r.x+edge, r.y+edge, w-edge*2, h-edge*2, 7,
+        selected and 0x29544f or r.id and 0x203c43 or 0x122931)
+    if r.id then
+        icon(r.id, r.cx, r.cy, size*.75)
+        if r.count == 0 then overlay.rect(r.x+2, r.y+2, w-4, h-4, 6, 0xa610222a) end
+        label(fonts.bold, tostring(r.slot), r.x+4, r.y+px*.7, px, mint, px)
+        label(fonts.bold, tostring(r.count), r.x+w-4, r.y+h-px*.7, px, color, px*1.6, "right")
+    else
+        label(fonts.bold, tostring(r.slot), r.cx, r.cy, px+2, selected and mint or soft, w-4, "center")
+    end
+end
+
+-- Keep the game view clear outside a key press. No refresh timer requests the inventory.
+function Hotbar.present(view, fonts)
+    local inbox = view.inbox
+    local use = inbox and inbox.shortcut
+    if not use or not view.me or not view.me.state or Actions.handsBusy(view.me) or inbox.call then return end
+    local age = clock.now() - use.at
+    if age > (use.pending and 4 or 2.4) then
+        inbox.shortcut = nil
+        return
+    end
+    local state = use.state or inbox.economy and inbox.economy.state
+    local w = window.size()
+    local width = math.min(488, w - 42)
+    local x = (w-width)/2
+    overlay.rect(x-10, 12, width+20, 92, 14, 0xf20c2029)
+    local cells = Hotbar.row(state, x, 22, width, 46, 5)
+    for i, cell in ipairs(cells) do Hotbar.draw(fonts, cell, i == use.index) end
+    local good = Goods[cells[use.index].id]
+    local note = notes[use.status] or (age > 3 and "Keine Antwort · Bestand prüfen" or "Warte auf den Server ...")
+    if good then note = good.name .. "   ·   " .. note end
+    label(fonts.bold, note, w/2, 85, 16, use.status == "used" and mint or amber, width, "center")
+end
+
+return Hotbar

@@ -1,0 +1,116 @@
+local Client = require("engine.client")
+local Game = require("games.linden")
+local Fixture = require("tests.economy.fixture")
+local Protocol = require("engine.protocol")
+local Voice = require("engine.voice")
+
+local f = Fixture.new()
+local me, inbox = f:join(1, "Nora")
+local before, focused = input, window.focused
+local event = {}
+local function noop() end
+window.focused = function() return not event.blur end
+input = {
+    pressed = function(code) return code == event.key or code == event.other end,
+    down = function(code) return code == event.held end,
+    repeated = function(code) return code == event.held end,
+    codepoint = function()
+        local text = event.text
+        event.text = nil
+        return text or 0
+    end,
+    mouse = noop, clicked = noop, command = function() return event.command end,
+    position = function() return 0, 0 end, delta = function() return 0, 0 end, wheel = function() return 0 end,
+}
+
+local session = {game = Game, id = 1, inbox = inbox, managed = true, host = {flush = noop}, move = noop}
+session.players = Protocol.readSnapshot(Protocol.snapshot(f.sim, me), Game).players
+session.profile = assert(Game.characters.parse(Game.characters.packet(me, "ready")))
+local count = 0
+function session:action(data)
+    if data:match("^app econ .+ quick ") then
+        count, self.last = count + 1, data
+        if not self.hold then f:send(me, data:sub(5)) end
+    end
+end
+
+local devices = require("tests.devices").new(7)
+local style = require("games.linden.client")
+local client = setmetatable({
+    style = style, game = Game, session = session, world = f.sim.world,
+    voice = Voice.new(devices), camera = require("engine.client.camera").new(),
+    editor = style.editor.new({name = "Nora", hidden = true}, {}),
+}, Client)
+client.dispatch = function(action) client:action(action) end
+client.hud = style.hud.new({}, client.dispatch)
+client.gestures = style.gestures.new({}, client.dispatch)
+client.editor:sync(session)
+
+local function step(keys)
+    event = keys or {}
+    client:control(1/60)
+end
+local eight = string.byte("8")
+step({key = eight})
+assert(count == 0 and inbox.shortcut.status == "empty")
+for i = 1, 8 do
+    f:action(me, "bind " .. i .. " water", "bound")
+    me.economy.pocket.water, me.economy.thirst = 2, 3000
+    local revision = me.economy.revision
+    step({key = 48+i})
+    assert(session.last == "app econ " .. revision .. " quick " .. i)
+    assert(inbox.shortcut.status == "used" and inbox.shortcut.index == i and me.economy.pocket.water == 1)
+    for _ = 1, 10 do step({held = 48+i}) end
+    assert(count == i and inbox.keyRevision == me.economy.revision)
+end
+
+-- Modal input, focus loss and competing actions win, including the frame that opens a menu.
+for _, letter in ipairs({"P", "T", "J", "I", "G", "U", "E", "F", "X"}) do
+    step({key = eight, other = string.byte(letter)})
+    step({key = eight, blur = true})
+    client.hud:dismiss(true)
+    client.gestures:close()
+    client.editor:finish()
+end
+client.editor:open(session.players[1], true)
+step({key = eight})
+client.editor:finish()
+client.settings = {active = true, control = noop, apply = noop}
+step({key = eight})
+client.settings = nil
+client.gestures:open(session.players[1])
+step({key = eight})
+client.gestures:close()
+local hud = client.hud
+hud.device, hud.app, hud.number = "phone", "thread", "1000"
+inbox.contacts["1000"] = {slot = 2}
+step({key = eight, text = eight})
+assert(inbox.contacts["1000"].draft == "8")
+hud:dismiss(true)
+inbox.call = {state = "live"}
+step({key = eight})
+inbox.call = nil
+inbox.paused = clock.now()+120
+step({key = eight})
+inbox.paused = nil
+step({key = eight, command = true})
+step({key = string.byte("9")})
+local state = session.players[1].state
+for _, key in ipairs({"car", "device", "ragdoll", "wave", "activity", "lift", "carry", "bed", "climb"}) do
+    state[key] = 1
+    step({key = eight})
+    state[key] = nil
+end
+assert(count == 8 and devices.stats.opens == 0)
+
+session.hold = true
+step({key = eight})
+step({key = eight})
+assert(inbox.shortcut.pending and count == 9)
+f:send(me, session.last:sub(5))
+assert(not inbox.shortcut.pending and not me.economy.pocket.water)
+f:advance(1)
+local sent = #f.sent
+for _ = 1, 200 do step() end
+assert(count == 9 and #f.sent == sent)
+input, window.focused = before, focused

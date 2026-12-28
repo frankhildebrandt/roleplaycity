@@ -12,4 +12,7 @@ require("tests.economy.recovery")
 require("tests.economy.release")
 require("tests.economy.walk")
 require("tests.economy.network")
-if not dedicated then require("tests.economy.ui") end
+if not dedicated then
+    require("tests.economy.ui")
+    require("tests.economy.shortcuts")
+end

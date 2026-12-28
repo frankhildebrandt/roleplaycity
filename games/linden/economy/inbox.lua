@@ -18,12 +18,21 @@ local warnings = {
 -- Accept only owner replies. A receipt invalidates the displayed balance without sending anyone else's bag.
 return function(inbox, data)
     if data:sub(1, 11) == "conditions " then return Conditions.read(inbox, data) end
+    local revision = data:match("^keys (%d+)$")
+    if revision and #revision <= 12 and revision == tostring(tonumber(revision)) then
+        inbox.keyRevision = tonumber(revision)
+        return
+    end
     local status, site, code = data:match("^state (%a+) ([%a%-]+) (%S+)$")
     if status then
         local state = Record.decode(code)
         if not state or site ~= "-" and type(Places[site]) ~= "table" then return end
         Conditions.sync(inbox, state)
         inbox.economy = {status = status, here = site, state = state, at = clock.now()}
+        inbox.keyRevision = next(state.quick) and state.revision
+        if inbox.shortcut and inbox.shortcut.pending then
+            inbox.shortcut = {index = inbox.shortcut.index, at = clock.now(), status = status, state = state}
+        end
         if status == "used" and state.risk == 0 and Needs.percent(state, "hunger") < Needs.critical
             and Needs.percent(state, "thirst") < Needs.critical then inbox.warning = nil end
         if status == "danger" then inbox.warning = {text = warnings.danger, untilTime = clock.now() + state.risk} end
@@ -31,12 +40,15 @@ return function(inbox, data)
     end
     if data == "busy" then
         inbox.economy = {status = "busy"}
+        if inbox.shortcut and inbox.shortcut.pending then
+            inbox.shortcut.pending, inbox.shortcut.status = nil, "busy"
+        end
         return
     end
     local seconds = tonumber(data:match("^sleep (%d+)$"))
     if seconds and seconds > 0 and seconds <= Needs.recovery then
         inbox.paused, inbox.warning = clock.now() + seconds, nil
-        inbox.economy, inbox.conditions = nil, nil
+        inbox.economy, inbox.conditions, inbox.keyRevision, inbox.shortcut = nil, nil, nil, nil
         return
     end
     if data == "wake" then

@@ -1,3 +1,5 @@
+local Shortcuts = require("games.linden.economy.shortcuts")
+
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
 end
@@ -6,7 +8,7 @@ local function pressed(letter)
     return input.pressed(string.byte(letter))
 end
 
-local function read(camera, dt, dispatch, me)
+local function read(camera, dt, dispatch, me, inbox)
     if not window.focused() then return 0, 0, false, false end
     local screen
     if input.pressed(key.f2) or pressed("P") then screen = "phone"
@@ -49,6 +51,7 @@ local function read(camera, dt, dispatch, me)
         if pressed("N") then dispatch("app roof") end
         return right, -forward, input.down(key.shift), input.down(string.byte("V"))
     end
+    Shortcuts.control(me, inbox, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
     return (forward * s + right * c) / length, (-forward * c + right * s) / length,

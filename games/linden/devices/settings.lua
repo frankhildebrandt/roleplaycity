@@ -11,7 +11,8 @@ local rows = {
     {"F im Stand", "Tanken, laden, Pannenhilfe"},
     {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
 
-    {"I / dann B", "Kleidung / Taschen und Geld"}, {"K", "Laden, Studio, Umkleide"},
+    {"I / dann B", "Kleidung / Taschen und Geld"}, {"1 bis 8", "Schnelltaste benutzen"},
+    {"Rechtsklick", "Aktionen im Inventar"}, {"K", "Laden, Studio, Umkleide"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
     {"Tab", "Inselkarte und Reise"}, {"V halten", "Sprechen"},
     {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},

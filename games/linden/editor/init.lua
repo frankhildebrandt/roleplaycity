@@ -190,7 +190,11 @@ function Editor:randomize()
 end
 
 function Editor:control(dt)
-    if self.pending or not window.focused() then self.drag = nil return end
+    if self.pending or not window.focused() then
+        self.drag = nil
+        if self.inventory then self.inventory.drag, self.inventory.menu = nil, nil end
+        return
+    end
     if self.form then return self.form:control() end
     if self.studio then return self.studio:control() end
     if self.inventory then return self.inventory:control() end

@@ -169,7 +169,8 @@ function Client:control(dt)
                 else self.quit = true end
             else
                 local me = self.session.players[self.session.id]
-                x, z, run, talk, control = self.style.controls(self.camera, dt, self.dispatch, me)
+                local inbox = self.session.profile and self.session.profile.created and self.session.inbox
+                x, z, run, talk, control = self.style.controls(self.camera, dt, self.dispatch, me, inbox)
                 automatic = true
             end
         elseif self.hud.app == "call" and self.session.inbox.line then
