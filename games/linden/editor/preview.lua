@@ -1,4 +1,5 @@
 local Avatar = require("games.linden.avatar")
+local Outfit = require("games.linden.character.outfit")
 local Look = require("games.linden.character.look")
 local Framing = require("games.linden.editor.framing")
 local Preview = {frame = Framing.select}
@@ -7,6 +8,7 @@ Preview.__index = Preview
 local clearFace = {hair = 9, beard = 1, beardCut = 1, glasses = 1, hat = 1, mask = 1, earL = 1, earR = 1, neck = 1}
 local bareHands = {gloves = 1, notice = "Vorschau ohne Handschuhe"}
 local ears = {hair = 9, notice = "Vorschau ohne Haare"}
+
 -- A cropped view exposes the whole boot shaft or cuff while keeping the saved layers intact.
 local function bareLegs(view)
     view.trousers, view.bottom, view.lower, view.briefs = 8, 1, 5, 6
@@ -49,11 +51,16 @@ function Preview:selection(look, facial)
     self.notice = nil
     if self.player.studio then return Look.encode(look) end
     local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeups[self.view]
-    if not overrides then return Look.encode(look) end
+    local unmask = self.zoom >= 0.5 and self.view ~= "full" and Outfit.masked(look)
+    if not overrides and not unmask then return Look.encode(look) end
     local copy = {}
     for _, key in ipairs(Look.fields) do
-        copy[key] = overrides[key] or look[key]
+        copy[key] = (overrides and overrides[key]) or look[key]
         if copy[key] ~= look[key] then self.notice = overrides.notice end
+    end
+    if unmask then
+        copy.costume = 1
+        self.notice = self.notice or "Vorschau ohne Kostüm"
     end
     return Look.encode(copy)
 end

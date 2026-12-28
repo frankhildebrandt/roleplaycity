@@ -239,9 +239,48 @@ local function closeups()
     assert(not editor.active and not next(stored) and #sent == 0 and me.state.look == original)
 end
 
+-- Drive the inventory through input events, including the full outfit under the preview.
+local function fitting()
+    local look = Look.neutral()
+    look.costume, look.socks, look.shoeCut, look.shoes = 17, 2, 17, 4
+    local saved = Look.encode(look)
+    editor.profile = {code = saved, owned = require("games.linden.character.ownership").initial(saved)}
+    editor.remember = {}
+    press(string.byte("I"))
+    local sheet, preview = editor.sheet, editor.preview
+    assert(sheet:layout().zoom.w == 0)
+    click(sheet:layout().tabs[2])
+    assert(preview.view == "head" and Look.decode(preview:selection(editor.draft, false)).costume == 1)
+    press(key.up)
+    assert(preview.view == "neck")
+    press(key.up)
+    assert(preview.view == "earR")
+    click(sheet:layout().tabs[3])
+    press(key.down)
+    assert(preview.view == "wristL")
+    click(sheet:layout().tabs[15])
+    assert(preview.view == "feet")
+    press(key.down)
+    assert(preview.view == "socks" and preview.zoom == 1)
+    local close = Look.decode(preview:selection(editor.draft, false))
+    assert(close.socks == 2 and close.costume == 1 and close.shoeCut == 1)
+    local layout = sheet:layout()
+    assert(layout.zoom.x > 0 and layout.zoom.x + layout.zoom.w < layout.stage)
+    click(layout.zoom)
+    assert(preview.zoom == 0 and preview:selection(editor.draft, false) == saved)
+    click(layout.zoom)
+    assert(preview.zoom == 1 and Look.encode(editor.draft) == saved)
+    click(layout.tabs[14])
+    assert(preview.view == "full" and sheet:layout().zoom.w == 0)
+    press(string.byte("I"))
+    assert(not editor.active and #sent == 0 and me.state.look == original)
+    editor.profile = nil
+end
+
 closeups()
 for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     width, height = unpack(bounds)
+    fitting()
     press(string.byte("K"))
     assert(editor.active and not client.quit)
     local layout = Layout.new(1)

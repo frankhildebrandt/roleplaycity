@@ -4,7 +4,9 @@ Mit **K** öffnest du in einem der vier Läden die Anprobe. Unter **Schuhe → S
 stehen für beide erwachsenen Grundkörper 34 Möglichkeiten zur Wahl. Den Anfang machen
 „Ohne Schuhe“, „Klassisch“, „Weiß“ und „Braun“. Es folgen die 30 Modelle aus der Tabelle.
 Mit **I** öffnest du dein Inventar. Dort kannst du die Schuhe ausziehen oder zwischen
-deinen eigenen Paaren wechseln.
+deinen eigenen Paaren wechseln. Mit den Pfeiltasten **↑/↓** springst du zwischen Schuhmodell,
+Socken und Farben. Die Vorschau folgt der Zeile. Der Knopf unter der Figur wechselt
+zwischen **Nahansicht** und **Ganzkörper**.
 
 Bei den neuen Paaren wählst du **Hauptfarbe** und **Akzentfarbe** unabhängig aus jeweils
 16 [Stofffarben](../games/linden/character/fabrics.lua). Je nach Modell färbt der Akzent

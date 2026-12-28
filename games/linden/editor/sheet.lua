@@ -14,7 +14,7 @@ local pages = {
     {}, {},
 }
 for i = 1, 5 do pages[4][i], pages[5][i] = "ringL" .. i, "ringR" .. i end
-local views = {}
+local views = {"full", "head", "hands", "ringsL", "ringsR"}
 local function addPage(section)
     local fields = {}
     for j, entry in ipairs(section) do fields[j] = entry[1] end
@@ -34,19 +34,24 @@ function Sheet.new(editor)
 end
 
 function Sheet:layout()
-    return Panel.layout(#pages, #pages[self.page])
+    local view = self.editor.preview.view
+    local zoom = view and view ~= "full" and not self.duty
+    return Panel.layout(#pages, #pages[self.page], zoom)
 end
 
 function Sheet:select(page)
-    self.page, self.row = (page - 1) % #pages + 1, 1
+    self.page = (page - 1) % #pages + 1
+    self:focus(1)
+end
+
+-- Keep the chosen angle until the selected item needs a different close-up.
+function Sheet:focus(row)
+    self.row = row
+    if self.duty then return end
+    local entry = entries[pages[self.page][row]]
+    local view = entry.view or views[self.page]
     local preview = self.editor.preview
-    if views[self.page] then
-        preview:frame(views[self.page], self.editor.draft)
-    elseif self.page >= 4 then
-        preview:frame(self.page == 4 and "ringsL" or "ringsR", self.editor.draft)
-    else
-        preview.view, preview.zoom, preview.player.yaw = nil, self.page == 2 and 1 or 0, 0.16
-    end
+    if preview.view ~= view then preview:frame(view, self.editor.draft) end
 end
 
 -- Toggle the last worn item or cycle through the variants this character actually owns.
@@ -84,12 +89,16 @@ function Sheet:control()
     if pressed(key.tab) or pressed(string.byte("E")) then return self:select(self.page + 1) end
     if pressed(string.byte("Q")) then return self:select(self.page - 1) end
     local n = #pages[self.page]
-    if pressed(key.up) then self.row = (self.row-2) % n + 1 end
-    if pressed(key.down) then self.row = self.row % n + 1 end
+    if pressed(key.up) then self:focus((self.row-2) % n + 1) end
+    if pressed(key.down) then self:focus(self.row % n + 1) end
     if pressed(key.left) then return self:change(-1) end
     if pressed(key.right) then return self:change(1) end
     if pressed(key.space) then return self:change() end
     local layout, x, y = self:layout(), input.position()
+    if Panel.hit(layout.zoom, x, y) and input.clicked(0) then
+        editor.preview.zoom = editor.preview.zoom >= 0.5 and 0 or 1
+        return
+    end
     if x < layout.stage then
         local view = editor.preview
         if input.mouse(0) then view.player.yaw = view.player.yaw + input.delta() * 0.011 end
@@ -106,7 +115,7 @@ function Sheet:control()
     for i, area in ipairs(layout.tabs) do if Panel.hit(area, x, y) then return self:select(i) end end
     for i, area in ipairs(layout.rows) do
         if Panel.hit(area, x, y) then
-            self.row = i
+            self:focus(i)
             return self:change(x < area.x+34 and -1 or x > area.x+area.w-34 and 1 or nil)
         end
     end
@@ -130,6 +139,14 @@ function Sheet:draw(layout)
             local x, y = area.cx + dir * (area.w/2 - 18), area.cy
             overlay.line(x, y-5, x+dir*4, y, 2, mint)
             overlay.line(x, y+5, x+dir*4, y, 2, mint)
+        end
+    end
+    if layout.zoom.w > 0 then
+        local zoom, preview = layout.zoom, editor.preview
+        local target = preview.zoom >= 0.5 and "Ganzkörper" or "Nahansicht"
+        Panel.button(fonts.bold, zoom, target, false, layout.small)
+        if preview.notice then
+            label(fonts.body, preview.notice, zoom.cx, zoom.y - 14, size-1, 0xffc399, layout.stage - 16, "center")
         end
     end
     local hint = profile.reset and "N   Neuanfang mit Discord-Freigabe" or "Klick oder Leertaste   An- und ablegen"

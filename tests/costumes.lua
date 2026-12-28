@@ -127,5 +127,25 @@ for body = 1, 2 do
         end
     end
 end
+-- A player can still inspect a haircut or change facial features while wearing a mascot.
+local preview = require("games.linden.editor.preview").new()
+for _, cut in ipairs({12, 17, 18, 19}) do
+    local saved = Look.neutral()
+    saved.costume, saved.hat, saved.mask = cut, 2, 2
+    local code = Look.encode(saved)
+    for _, view in ipairs({"hair", "portrait", "proportions", "hands", "full"}) do
+        preview:frame(view, saved)
+        preview.zoom = 1
+        local near = Look.decode(preview:selection(saved, false))
+        if view == "full" then
+            assert(near.costume == cut)
+        else
+            assert(near.costume == 1 and preview.notice)
+            if view == "hair" then assert(near.hat == 1 and near.mask == 1) end
+        end
+        preview.zoom = 0
+        assert(preview:selection(saved, false) == code and Look.encode(saved) == code)
+    end
+end
 assert(count == 9216)
 print("PASS costumes | " .. count .. " fabric combinations, 2268 fits, owl mask, stockings and closed mascots")

@@ -21,7 +21,7 @@ function Panel.label(font, text, x, cy, size, color, width, align)
 end
 
 -- Keep all interactive positions in logical window coordinates, also on Retina screens.
-function Panel.layout(count, rows)
+function Panel.layout(count, rows, zoom)
     local w, h = window.size()
     local side = math.min(w * 0.64, math.max(326, math.min(540, w * 0.42)))
     local small = side < 410 or h < 610
@@ -42,6 +42,10 @@ function Panel.layout(count, rows)
         back = rect(x, buttons, size * 0.44, btn),
         next = rect(x + size * 0.44 + 9, buttons, size * 0.56 - 9, btn),
     }
+    if zoom then
+        local width = math.min(layout.stage - 24, small and 174 or 205)
+        layout.zoom = rect((layout.stage - width) / 2, buttons, width, btn)
+    end
     for i = 1, count do
         local line = math.floor((i - 1) / 5)
         local width = size / math.min(5, count - line * 5)

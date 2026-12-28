@@ -68,6 +68,12 @@ return function(client, game)
             editor.sheet:select(i)
             draw("garderobe-" .. i .. suffix)
         end
+        editor.sheet:focus(2)
+        draw("garderobe-socken" .. suffix)
+        assert(editor.preview.notice and editor.sheet:layout().zoom.w > 0)
+        editor.preview.zoom = 0
+        draw("garderobe-kombination" .. suffix)
+        assert(not editor.preview.notice and editor.preview.player.state.look == player.state.look)
         editor:confirmReset()
         draw("neuanfang" .. suffix)
         editor:finish()
