@@ -32,11 +32,28 @@ def unchanged(a, b, message):
     assert error.max() <= 2 and error.mean() < 0.0001, message
 
 
+def check_yarn(read, body):
+    """The upper pattern bits and the second sampler must both survive an outfit change."""
+    samples = []
+    for page in range(1, 5):
+        for row in np.vsplit(read(f"yarn-{body}-{page}"), 2):
+            for example in np.hsplit(row, 6):
+                h, w = example.shape[:2]
+                calf = example[h*2//5:h*5//6:3, w//8:7*w//8:3]
+                samples.append(calf.astype(np.int16))
+    for i, current in enumerate(samples, 17):
+        for j, previous in enumerate(samples[:i-17], 17):
+            contrast = np.abs(current - previous).max(axis=2)
+            assert np.mean(contrast > 12) > 0.015, f"Indistinguishable yarn {body} / {i} and {j}"
+
+
 def check(folder):
     def read(name):
         with Image.open(folder / f"stockings-{name}.png") as image:
             return np.asarray(image)[:, :, :3]
 
+    for body in (1, 2):
+        check_yarn(read, body)
     reference, reference_ink = read("reference"), read("reference-ink")
     worn, worn_ink = read("worn"), read("worn-ink")
     tattoo = np.abs(reference.astype(np.int16) - reference_ink).max(axis=2) > 2

@@ -85,6 +85,15 @@ for body = 1, 2 do
         p.yaw = 0.61
         return look, 3.04, body == 1 and 0.114 or 0.104
     end, finish)
+    for page = 1, 4 do
+        sheet("yarn-" .. body .. "-" .. page, 6, 2, function(p, i)
+            local pattern = 16 + (page - 1) * 12 + i
+            local look = outfit(body, 11, 3, pattern)
+            look.stockingsCuff, look.briefs, look.shoes = 5, 6, 4
+            assert(Look.decode(Look.encode(look)).stockingsPrint == pattern)
+            return look, 3.05, body == 1 and 0.53 or 0.472
+        end)
+    end
     sheet("prints-" .. body, 6, 2, function(p, pattern)
         p.yaw = pattern == 5 and 1.06 or 0.12
         return outfit(body, 9, 1, pattern)
