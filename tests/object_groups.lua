@@ -5,13 +5,14 @@ local Visibility = require("engine.client.object_visibility")
 local function sweep(detail, range)
     local batches, eye = ObjectGroups.new(), {x = 0, z = 0}
     local settings = {detail = detail, range = range, levels = {}}
-    local items = {}
+    local items, slots = {}, {}
     for i = 1, 23 do
         local item = {cx = math.sin(i) * i * 0.53, cz = i * 2.8, radius = i * 0.41, range = 6 * i}
         items[i] = item
         local limit, close, middle = Visibility.limits(settings, item)
-        batches:add(i, 2, -1, item.cx, item.cz, item.radius, limit, close, middle, i, 0, i, 0, 1)
+        slots[i] = batches:add(i, 2, -1, item.cx, item.cz, item.radius, limit, close, middle, i, 0, i, 0, 1)
     end
+    batches:select(slots)
     local function compare(direction, shadow, reflected)
         local camera = {eye = eye, reflected = reflected}
         local count = batches:collect(eye.x, eye.z, 0, direction, shadow or -1, reflected)
@@ -57,8 +58,36 @@ local function movable()
     scene.nearby = {prop}
     groups:refresh(scene)
     assert(groups.batches:collect(0, 17, 0, -1, -1, false) == 0)
+    assert(#groups.batches:history() == 0)
+    scene.nearby = {stool, prop, door, chair}
+    groups:refresh(scene)
+    assert(groups.batches:history() == "\1\1")
+    assert(groups.active[1] == 2 and groups.active[2] == 1)
+    assert(not pcall(groups.batches.select, groups.batches, {0}))
 end
 
+-- Movement in the same buckets can bring a new prop into range. Reloads own different buckets.
+local function regions()
+    local fixture = {cx = 96, cz = 60, range = 10, radius = 1}
+    local calls = 0
+    local index = {size = 192, at = function()
+        calls = calls + 1
+        return {fixture}
+    end}
+    local items, region = Visibility.collect(index, {x = 60, z = 60}, 2)
+    assert(#items == 0 and calls == 1)
+    items, region = Visibility.collect(index, {x = 69, z = 60}, 2, region)
+    assert(#items == 1 and items[1] == fixture and calls == 1)
+    items, region = Visibility.collect(index, {x = 60, z = 60}, 2, region)
+    assert(#items == 0 and calls == 1)
+    items, region = Visibility.collect(index, {x = 69, z = 60}, 3, region)
+    assert(#items == 1 and items[1] == fixture and calls > 1)
+    local replacement = {size = 192, at = function() return {} end}
+    items = Visibility.collect(replacement, {x = 69, z = 60}, 3, region)
+    assert(#items == 0)
+end
+
+regions()
 for quality = 1, 3 do
     for range = 1, 3 do sweep(quality, range) end
 end

@@ -26,8 +26,9 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 - Für `Frame` bleibt die Feldfolge aus `frame.glsl`. `pass` ist 0 für die Welt samt Spiegelbild,
   1 für Schatten und Abdeckung, 2 für das Studio und 3 für das Studio mit Schatten.
-- `world.vs` und `caster.vs` erhalten `model` bei 0, `placement[128]` bei 64 und `surface` bei 2112. Für Oberfläche
-  12 je Instanz zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
+- `world.vs` und `caster.vs` erhalten `model` bei 0, `surface` bei 64 und `placement[128]` bei 80.
+  Der Renderer schreibt den 80-Byte-Kopf und nur für Oberfläche 12 die tatsächlich gezeichneten Instanzen.
+  Jede Instanz erhält zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
   in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
   0 und `surface` bei 16. In `cover.fs` liegt `surface` bei 0.
 - `person.vs` erhält `blend` bei 0, `joints[56]` bei 16, `surface` bei 3600, `detail` bei 3616

@@ -1,6 +1,6 @@
 uniform mat4 model;             // to positions relative to origin
-uniform vec4 placement[128];    // position and scale, then rotation (x, y, z, w)
 uniform int surface;            // 0 painted geometry, 12 textured objects, 13 rain
+uniform vec4 placement[128];    // position and scale, then rotation (x, y, z, w)
 
 vec3 turn(vec3 point, vec4 q) {
     return point + 2.0 * cross(q.xyz, cross(q.xyz, point) + q.w * point);

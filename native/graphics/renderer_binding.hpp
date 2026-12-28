@@ -13,9 +13,10 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
                                   "release", &StaticModel::release, "prepare", &StaticModel::prepare);
     lua.new_usertype<ObjectGroups>("ObjectGroups", sol::constructors<ObjectGroups()>(),
-                                     "clear", &ObjectGroups::clear, "add", &ObjectGroups::add,
+                                     "select", &ObjectGroups::select, "add", &ObjectGroups::add,
+                                     "history", &ObjectGroups::history,
                                      "previous", &ObjectGroups::previous, "shape", &ObjectGroups::shape,
-                                     "collect", &ObjectGroups::collect);
+                                     "bind", &ObjectGroups::bind, "collect", &ObjectGroups::collect);
     lua.new_usertype<TerrainBatch>("TerrainBatch", sol::constructors<TerrainBatch()>(),
                                     "add", &TerrainBatch::add, "draw", &TerrainBatch::draw<Renderer>);
     auto renderer =
@@ -56,7 +57,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("draw", &Renderer::draw);
     renderer.set_function("attach", &Renderer::attach);
     renderer.set_function("objects", &Renderer::objects);
-    renderer.set_function("group", &Renderer::group);
+    renderer.set_function("group", [](Renderer& renderer, ObjectGroups& groups) { return groups.draw(renderer); });
     renderer.set_function("submit", &Renderer::submit);
     renderer.set_function("finish", &Renderer::finish);
     renderer.set_function("project", &Renderer::project);

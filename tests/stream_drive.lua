@@ -52,6 +52,7 @@ local function instrument(scene)
     watch(StaticModel, "new", "load")
     local renderer = getmetatable(scene.renderer).__index
     watch(renderer, "objects", "batch")
+    -- Count crossings into the native batcher. One call can encode many GPU draws.
     if renderer.group then watch(renderer, "group", "batch") end
     watch(renderer, "illuminate", "publish")
     watch(renderer, "finish", "flush")

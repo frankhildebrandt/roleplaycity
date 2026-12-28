@@ -95,7 +95,7 @@ void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool le
     if (changed || std::memcmp(&world.model, &placement, sizeof(placement)) != 0) {
         world.model = placement;
         world.surface = rain ? 13 : 0;
-        vertex(1, world);
+        SDL_PushGPUVertexUniformData(commands(), 1, &world, offsetof(World, placements));
     }
     if (changed) paint(WHITE, nullptr);
     using Range = MeshBuffer::Range;
@@ -106,7 +106,9 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
     if (placements.size_bytes() > sizeof(world.placements)) throw std::out_of_range("Too many instances");
     std::memcpy(world.placements.data(), placements.data(), placements.size_bytes());
     world.surface = 12;
-    vertex(1, world);
+    // The vertex shader indexes the tail only up to the number of submitted instances.
+    const auto bytes = offsetof(World, placements) + placements.size_bytes();
+    SDL_PushGPUVertexUniformData(commands(), 1, &world, static_cast<Uint32>(bytes));
     for (const auto& part : parts) {
         bind(mode, part.doubleSided);
         paint(part.tint, part.texture);

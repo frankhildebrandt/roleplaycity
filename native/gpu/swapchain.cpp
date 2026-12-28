@@ -133,10 +133,10 @@ void beginDrawing() {
     acquire();
 }
 
-// Run the light passes while the CPU collects the visible meshes. The next submit follows on the same queue.
-void submitShadows() {
+// Start finished passes while the CPU records the next ones. Commands on this queue stay ordered.
+void submitPasses() {
     endFrame();
-    if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit shadows");
+    if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit scene passes");
     acquire();
 }
 

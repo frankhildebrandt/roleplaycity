@@ -4,6 +4,8 @@
 #include "graphics/objects.hpp"
 #include "graphics/rig.hpp"
 
+#include <cstddef>
+
 namespace rpc::gpu {
 // Encode the GLSL std140 draw blocks directly for both Metal and Vulkan.
 class Recorder {
@@ -27,8 +29,8 @@ class Recorder {
 
     struct alignas(16) World {
         float16 model;
-        std::array<Vector4, 128> placements;
         int surface;
+        alignas(16) std::array<Vector4, 128> placements;
     } world{};
     struct alignas(16) Actor {
         Vector4 blend;
@@ -37,6 +39,7 @@ class Recorder {
         alignas(16) Vector4 detail;
         float16 model;
     } actor{};
+    static_assert(offsetof(World, surface) == 64 && offsetof(World, placements) == 80);
     static_assert(sizeof(World) == 2128 && sizeof(Actor) == 3696 && sizeof(Frame) == 1440);
     Pipelines pipelines;
     SDL_GPURenderPass* pass{};

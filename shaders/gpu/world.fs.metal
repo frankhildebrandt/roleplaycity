@@ -220,25 +220,6 @@ void setDaylight(constant Frame& _468, thread float3& sunLight, thread float3& d
 }
 
 static inline __attribute__((always_inline))
-float3 display(thread const float3& light)
-{
-    float3 x = light * 1.08000004291534423828125;
-    float peak = fast::max(fast::max(x.x, x.y), fast::max(x.z, 9.9999997473787516355514526367188e-05));
-    return sqrt(mix(x * ((1.0 - exp(-peak)) / peak), float3(1.0) - exp(-x), float3(0.4000000059604644775390625)));
-}
-
-static inline __attribute__((always_inline))
-float4 rainColor(constant Frame& _468, thread float3& domeLight, thread float3& offset, thread float2& uv, thread float2& secondary)
-{
-    float dist = length(offset);
-    float fade = smoothstep(0.800000011920928955078125, 2.400000095367431640625, dist) * (1.0 - smoothstep(7.0, 14.0, dist));
-    float density = smoothstep(secondary.y * 0.7400000095367431640625, (secondary.y * 0.7400000095367431640625) + 0.2599999904632568359375, _468.weather.y);
-    float alpha = (((1.0 - (uv.y * 0.839999973773956298828125)) * fade) * density) * (0.180000007152557373046875 + (secondary.x * 0.23999999463558197021484375));
-    float3 param = (domeLight * 1.5) + float3(0.0199999995529651641845703125);
-    return float4(display(param), alpha);
-}
-
-static inline __attribute__((always_inline))
 int tag(constant Draw& _5417, thread float4& tint)
 {
     int _5422;
@@ -346,6 +327,25 @@ float3 skyColor(thread const float3& ray, constant Frame& _468, thread float3& s
     float4 cloud = cloudColor(param_2, param_3, _468, sunLight, domeLight, airLight, noiseMap, noiseMapSmplr);
     sky = mix(sky, cloud.xyz, float3(cloud.w * smoothstep(0.004999999888241291046142578125, 0.10999999940395355224609375, ray.y)));
     return mix(sky, air, float3(fast::max(_468.weather.z * 0.85000002384185791015625, exp((-32.0) * ray.y))));
+}
+
+static inline __attribute__((always_inline))
+float3 display(thread const float3& light)
+{
+    float3 x = light * 1.08000004291534423828125;
+    float peak = fast::max(fast::max(x.x, x.y), fast::max(x.z, 9.9999997473787516355514526367188e-05));
+    return sqrt(mix(x * ((1.0 - exp(-peak)) / peak), float3(1.0) - exp(-x), float3(0.4000000059604644775390625)));
+}
+
+static inline __attribute__((always_inline))
+float4 rainColor(constant Frame& _468, thread float3& domeLight, thread float3& offset, thread float2& uv, thread float2& secondary)
+{
+    float dist = length(offset);
+    float fade = smoothstep(0.800000011920928955078125, 2.400000095367431640625, dist) * (1.0 - smoothstep(7.0, 14.0, dist));
+    float density = smoothstep(secondary.y * 0.7400000095367431640625, (secondary.y * 0.7400000095367431640625) + 0.2599999904632568359375, _468.weather.y);
+    float alpha = (((1.0 - (uv.y * 0.839999973773956298828125)) * fade) * density) * (0.180000007152557373046875 + (secondary.x * 0.23999999463558197021484375));
+    float3 param = (domeLight * 1.5) + float3(0.0199999995529651641845703125);
+    return float4(display(param), alpha);
 }
 
 static inline __attribute__((always_inline))
@@ -1847,9 +1847,17 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _468
     float3 airLight;
     float3 zenithLight;
     setDaylight(_468, sunLight, domeLight, airLight, zenithLight);
+    int param = 8;
     float3 stepX;
     float3 stepY;
     float pen;
+    if (tagged(param, _5417, in.tint))
+    {
+        float3 param_1 = fast::normalize(in.offset);
+        float3 param_2 = skyColor(param_1, _468, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr);
+        out.finalColor = float4(display(param_2), 1.0);
+        return out;
+    }
     if (_5417.surface == 13)
     {
         out.finalColor = rainColor(_468, domeLight, in.offset, in.uv, in.secondary);
@@ -1860,14 +1868,6 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _468
     stepX = dfdx(in.offset);
     stepY = dfdy(in.offset);
     float2 panePixel = fwidth(in.uv);
-    int param = 8;
-    if (tagged(param, _5417, in.tint))
-    {
-        float3 param_1 = -v;
-        float3 param_2 = skyColor(param_1, _468, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr);
-        out.finalColor = float4(display(param_2), 1.0);
-        return out;
-    }
     float3 n = fast::normalize(in.normal);
     bool _5695 = _5417.surface == 12;
     bool _5702;

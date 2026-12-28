@@ -268,8 +268,7 @@ class Renderer {
         rlEnableBackfaceCulling();
     }
 
-    void group(rpc::StaticModel& asset, const rpc::ObjectGroups& groups, size_t index) {
-        const auto& batch = groups.batch(index);
+    void group(rpc::StaticModel& asset, const rpc::ObjectGroups::Batch& batch) {
         list.add(asset, batch.level, batch.placements, scenery->textured);
     }
 

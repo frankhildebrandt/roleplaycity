@@ -32,7 +32,12 @@ vec3 position;
 
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
+// Only the two foliage tags are submitted to the dedicated cutout pipeline.
+#if defined(RPC_GPU) && defined(RPC_CUTOUT)
+    return tint.a < (float(0x20 + NEEDLES) - 0.5) / 255.0 ? 0x20 + LEAVES : 0x20 + NEEDLES;
+#else
     return surface == 0 ? int(tint.a * 255.0 + 0.5) : -1;
+#endif
 }
 
 bool tagged(int value) {
@@ -79,6 +84,10 @@ vec3 roomLight() {
 void main() {
     position = offset + origin;
     setDaylight();
+    if (tagged(0x08)) {
+        finalColor = vec4(display(skyColor(normalize(offset))), 1.0);
+        return;
+    }
     if (surface == 13) {
         finalColor = rainColor();
         return;
@@ -88,10 +97,6 @@ void main() {
     stepX = dFdx(offset);
     stepY = dFdy(offset);
     vec2 panePixel = fwidth(uv);
-    if (tagged(0x08)) {
-        finalColor = vec4(display(skyColor(-v)), 1.0);
-        return;
-    }
     vec3 n = normalize(normal);
     if (surface == 12 && !gl_FrontFacing) n = -n;
     bool bent = dot(fwidth(normal), vec3(1.0)) > 0.00002;

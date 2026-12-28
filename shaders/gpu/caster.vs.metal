@@ -28,8 +28,8 @@ struct Frame
 struct Draw
 {
     float4x4 model;
-    float4 placement[128];
     int surface;
+    float4 placement[128];
 };
 
 struct rpc_main_out

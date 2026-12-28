@@ -8,7 +8,7 @@ namespace rpc::gpu {
 void claimWindow(SDL_Window* window);
 void releaseTargets();
 void beginDrawing();
-void submitShadows();
+void submitPasses();
 void finishDrawing(bool present);
 bool screenshot(const std::string& path);
 } // namespace rpc::gpu

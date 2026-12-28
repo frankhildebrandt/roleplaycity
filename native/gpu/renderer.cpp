@@ -67,7 +67,7 @@ class Renderer {
     void endShadow() {
         submit();
         scene().shadows.finish();
-        if (nearLayer) submitShadows();
+        if (nearLayer) submitPasses();
     }
 
     void beginCover(float x, float y, float z) {
@@ -93,6 +93,7 @@ class Renderer {
     }
     void endEffects() {
         scene().post.depth(scene().targets.depth());
+        if (scene().post.target()) submitPasses();
         scene().post.finish();
     }
 
@@ -222,8 +223,7 @@ class Renderer {
         scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), true);
     }
 
-    void group(rpc::StaticModel& asset, const rpc::ObjectGroups& groups, size_t index) {
-        const auto& batch = groups.batch(index);
+    void group(rpc::StaticModel& asset, const rpc::ObjectGroups::Batch& batch) {
         list.add(asset, batch.level, batch.placements, scene().frame.pass != 1);
     }
 

@@ -29,7 +29,7 @@ function Objects:replace(placements, reload)
         for _, asset in pairs(self.cache) do release(asset) end
         self.cache = {}
     end
-    self.placements, self.nearby, self.overview = placements, {}, {}
+    self.placements, self.nearby, self.overview, self.region = placements, {}, {}, nil
     self.x, self.levels, self.queue, self.retired = nil, {}, {}, {}
     self.hidden, self.preview, self.groups = nil, nil, nil
 end
@@ -39,7 +39,7 @@ function Objects:update(player, streaming)
     if self.x and (player.x - self.x)^2 + (player.z - self.z)^2 < 64 then return end
     if self.groups then self.groups:remember(self.levels) end
     local index = self.placements.visibility
-    self.nearby = Visibility.collect(index, player, self.range)
+    self.nearby, self.region = Visibility.collect(index, player, self.range, self.region)
     self.overview = index:at(player.x, player.z) or {}
     self.queue, self.retired = streaming and predict(self, player) or {}, {}
     self.x, self.z = player.x, player.z

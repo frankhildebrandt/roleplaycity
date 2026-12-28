@@ -20,24 +20,39 @@ function Visibility.near(item, x, z, range)
     return dx*dx + dz*dz <= limit*limit
 end
 
--- Query adjacent buckets for the extra range without changing the world's spatial index.
-function Visibility.collect(index, point, range)
-    local x, z, size = point.x, point.z, index.size
-    if not size then return index:at(x, z) or {} end
-    local offset = padding + (range == 3 and extension or 0)
-    local seen, result = {}, {}
-    for i = floor((x - offset) / size), floor((x + offset) / size) do
-        for j = floor((z - offset) / size), floor((z + offset) / size) do
-            local items = index:at(i * size, j * size)
-            for _, item in ipairs(items or {}) do
+-- Merge adjacent buckets once, keeping the first occurrence of overlapping props.
+local function region(index, left, right, top, bottom)
+    local seen, items = {}, {}
+    for i = left, right do
+        for j = top, bottom do
+            local bucket = index:at(i * index.size, j * index.size)
+            for _, item in ipairs(bucket or {}) do
                 if not seen[item] then
                     seen[item] = true
-                    if Visibility.near(item, x, z, range) then result[#result + 1] = item end
+                    items[#items + 1] = item
                 end
             end
         end
     end
-    return result
+    return {index = index, left = left, right = right, top = top, bottom = bottom, items = items}
+end
+
+-- Preserve the order of the spatial index. Refilter distances even within the same buckets.
+function Visibility.collect(index, point, range, previous)
+    local x, z, size = point.x, point.z, index.size
+    if not size then return index:at(x, z) or {} end
+    local offset = padding + (range == 3 and extension or 0)
+    local left, right = floor((x - offset) / size), floor((x + offset) / size)
+    local top, bottom = floor((z - offset) / size), floor((z + offset) / size)
+    if not previous or previous.index ~= index or previous.left ~= left or previous.right ~= right
+        or previous.top ~= top or previous.bottom ~= bottom then
+        previous = region(index, left, right, top, bottom)
+    end
+    local result = {}
+    for _, item in ipairs(previous.items) do
+        if Visibility.near(item, x, z, range) then result[#result + 1] = item end
+    end
+    return result, previous
 end
 
 function Visibility.limits(self, item)
