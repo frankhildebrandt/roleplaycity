@@ -84,6 +84,8 @@ In Metal und Vulkan liegt die nahe Ebene der Kamera bei 1 und die ferne bei 0 (R
 
 Deckungsgleiche Flächen können weiterhin flackern. Leisten und Schilder brauchen deshalb einen Abstand zur Wand. Der 16-Bit-Ersatzpuffer und die OpenGL-Referenz haben eine gröbere Tiefenauflösung. Bei den bisherigen 24 Bit liegt eine Tiefenstufe in 100 m Entfernung bei etwa 5 mm und in 200 m bei etwa 2 cm.
 
+Einige Kilometer vom Ursprung entfernt kann bereits das Runden der Kamera und der Figur auf zwei getrennte Gleitkommawerte die Kontur der Figur um einen Bildpunkt versetzen. Metal und Vulkan berechnen den Abstand der Figur zum Ursprung des Bildes in doppelter Genauigkeit. Die Projektionsmatrix berücksichtigt den Rest der Kameraposition einmal für alle Objekte und Beschriftungen. Beim [Kameratest](../tests/projection.cpp) bleibt der Abstand über 64 kleine Schritte in beiden Inselhälften konstant.
+
 Die Beschriftung der Bauflächen verwendet eine zur Kamera relative Position. Die nächste Schriftzeile bekommt keinen zusätzlichen Tiefenversatz aus der 2D-Zeichenliste. Der Tiefentest bleibt aktiv, sodass eine Wand auch die Schrift dahinter verdeckt. [B08 und B01](../tests/signs.lua) prüfen Vorder- und Rückseite, Distanz und Verdeckung.
 
 ## Vegetation
@@ -117,9 +119,9 @@ Sichtweite und Kontaktstrahlen stellst du unter **O → Grafik und Effekte** get
 ./build/roleplaycity check3d timing klein 2
 ```
 
-- [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand aus beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
+- [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand in beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
 - [`flicker`](../tests/render_flicker.lua) bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker all` prüft alle 23 Standorte, `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen um 14 Uhr zum Nachmessen.
-- In den 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134. Vulkan über MoltenVK kam auf 135. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
+- In den 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
 - `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.

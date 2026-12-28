@@ -24,7 +24,7 @@ local function panels(distance)
 end
 
 local function probe(chart, distance, sign)
-    local x, z = sign * 1180, sign * 3800
+    local x, z = sign * 1180.01032, sign * 3800.00543
     window.begin()
     renderer:begin(x, 1.6, z, x, 1.6, z - 1, 58, 0, 0, 0, 7000)
     renderer:draw(chart, x, 1.6, z - distance, 0, 0, 0)
@@ -37,6 +37,11 @@ local function probe(chart, distance, sign)
     assert(os.remove(path))
     local width, height = window.renderSize()
     local w, h = window.size()
+    if window.backend then
+        local u, v, depth = renderer:project(x, 1.6, z - 2.8)
+        assert(math.abs(depth - 2.8) < 1e-6 and math.abs(u - w / 2) < 0.0001 and math.abs(v - h / 2) < 0.0001,
+               "Camera and tracked point moved apart during projection")
+    end
     for _, side in ipairs({-1, 1}) do
         for offset = -2, 2 do
             local dx = (side * 0.3 + offset * 0.08) * distance

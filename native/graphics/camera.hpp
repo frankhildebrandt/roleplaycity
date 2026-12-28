@@ -13,6 +13,19 @@ inline Matrix placement(float x, float y, float z, float yaw, float pitch, float
     return model;
 }
 
+// Subtract the shared render origin before casting, even when both positions
+// are several kilometres from the centre of the island.
+inline Vector3 relativeTo(Vector3 origin, double x, double y, double z) {
+    return {static_cast<float>(x - origin.x), static_cast<float>(y - origin.y),
+            static_cast<float>(z - origin.z)};
+}
+
+// Geometry and lettering use a float origin. Carry the remaining fraction
+// of the eye position into the clip matrix once for the whole pass.
+inline Matrix cameraClip(Matrix clip, Vector3 eyeOffset) {
+    return MatrixMultiply(MatrixTranslate(-eyeOffset.x, -eyeOffset.y, -eyeOffset.z), clip);
+}
+
 // Put the near plane at one and the far plane at zero. Form the small depth coefficients
 // directly, before rounding to float, so a millimetre of relief survives across the street.
 inline Matrix reversedPerspective(double fovy, double aspect, double nearPlane, double farPlane) {

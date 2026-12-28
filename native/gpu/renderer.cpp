@@ -165,7 +165,7 @@ class Renderer {
         if (centerX) projection.m8 = 1 - 2 * *centerX / logicalWidth();
         scene().frame.time = seconds;
         scene().frame.contactCount = std::exchange(segments, 0);
-        shoot(0, projection);
+        shoot(0, projection, relativeTo(view.position, x, y, z));
         scene().recorder.background(color(sky), color(horizon));
     }
 
@@ -179,14 +179,15 @@ class Renderer {
         shoot(shadow.value_or(false) ? 3 : 2, projection);
     }
 
-    void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second, float third,
+    void pose(rpc::Pose& pose, double x, double y, double z, float yaw, float first, float second, float third,
               float fourth, sol::optional<float> scale) {
         submit();
         const auto size = scale.value_or(1.0f);
         transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
-        transform.m12 = x - scene().frame.origin.x;
-        transform.m13 = y - scene().frame.origin.y;
-        transform.m14 = z - scene().frame.origin.z;
+        const auto offset = relativeTo(scene().frame.origin, x, y, z);
+        transform.m12 = offset.x;
+        transform.m13 = offset.y;
+        transform.m14 = offset.z;
         scene().recorder.pose(pose, {first, second, third, fourth});
     }
 
@@ -228,9 +229,9 @@ class Renderer {
         scene().targets.finish();
     }
 
-    std::tuple<float, float, float> project(float x, float y, float z) const {
-        const auto offset = Vector3{x, y, z} - view.position;
-        const auto distance = Vector3DotProduct(offset, Vector3Normalize(view.target - view.position));
+    std::tuple<float, float, float> project(double x, double y, double z) const {
+        const auto offset = relativeTo(view.position, x, y, z);
+        const auto distance = clip.m3 * offset.x + clip.m7 * offset.y + clip.m11 * offset.z + clip.m15;
         if (distance <= 0.01f) return {0, 0, distance};
         const auto point = Vector3Transform(offset, clip);
         return {(1 + point.x / distance) * 0.5f * logicalWidth(),
@@ -256,12 +257,13 @@ class Renderer {
                                    farPlane.value_or(1000));
     }
 
-    void shoot(int pass, Matrix projection) {
+    void shoot(int pass, Matrix projection, Vector3 eyeOffset = {}) {
         const auto rotation = MatrixLookAt({}, view.target - view.position, view.up);
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
         scene().frame.eye = view.position;
         scene().frame.reflectionPlane = scene().targets.reflectionPlane();
         clip = MatrixMultiply(rotation, projection);
+        if (pass == 0) clip = cameraClip(clip, eyeOffset);
         start(pass, clip, view.position);
         scene().shadows.publish(scene().frame);
         scene().sky.publish(scene().frame);
