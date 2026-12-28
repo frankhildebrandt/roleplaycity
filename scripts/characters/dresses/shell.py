@@ -1,0 +1,112 @@
+"""Sewn panels, each vertex carrying the same position, four body offsets and bone weights."""
+
+from types import SimpleNamespace
+
+import numpy as np
+
+from gltf import normals
+
+from layers_mesh import boundary
+from layers_sport import stitch
+
+
+def loops(faces):
+    """Trace each opening once, following the original winding."""
+    edges = boundary(faces)
+    following = dict(edges)
+    assert len(following) == len(edges), "Branch in a cut edge"
+    while following:
+        point = next(iter(following))
+        ring = []
+        while point in following:
+            ring.append(point)
+            point = following.pop(point)
+        assert point == ring[0]
+        yield np.array(ring)
+
+
+def strip(start, end, closed=True):
+    """Join two ordered rows, wrapping the last quad on a closed loop."""
+    a, b = start, np.roll(start, -1)
+    c, d = end, np.roll(end, -1)
+    quads = np.column_stack((a, b, c, b, d, c))
+    return (quads if closed else quads[:-1]).reshape(-1, 3)
+
+
+def unit(direction):
+    return direction / np.maximum(1e-10, np.linalg.norm(direction, axis=-1, keepdims=True))
+
+
+def packed(points, deltas, weights):
+    return np.column_stack((points, *deltas.values(), weights))
+
+
+class Shell:
+    """Share geometry across UV boundaries so trim inherits the exact surface normals and motion."""
+
+    def __init__(self):
+        self.rows = []
+        self.count = 0
+        self.faces = []
+        self.trim = []
+        self.outside = []
+
+    def add(self, values):
+        start = self.count
+        self.rows.append(values)
+        self.count += len(values)
+        return np.arange(start, self.count)
+
+    def panel(self, faces, trim=0):
+        self.faces.append(faces)
+        self.trim.append(np.broadcast_to(trim, faces.shape))
+
+    def band(self, start, end, trim=0, closed=True):
+        """Keep the lace coordinate at one near the seam and zero at its free edge."""
+        faces = strip(start, end, closed)
+        if trim == 3:
+            trim = np.where(np.isin(faces, start), 5, 3)
+        self.panel(faces, trim)
+
+    def sew(self, start, end):
+        """Join unequal rings along their shortest sequence of connecting edges."""
+        points = np.vstack(self.rows)[:, :3]
+        self.panel(np.array(list(stitch(points, start, end))))
+
+    def facing(self, rows, trims, inside, closed=True):
+        """Turn a raised binding under the fabric. Close both ends of a short facing."""
+        rims = [self.add(row) for row in rows]
+        inner = self.add(inside)
+        for a, b, trim in zip(rims, rims[1:], trims):
+            self.band(a, b, trim, closed)
+            self.outside.append(self.faces[-1])
+            if not closed:
+                self.panel(np.array([[inner[0], a[0], b[0]], [inner[-1], b[-1], a[-1]]]), trim)
+        self.band(rims[-1], inner, trims[-1], closed)
+        self.band(inner, rims[0], trims[0], closed)
+
+    def export(self, model, name):
+        """Weight the outer faces more strongly so the hidden folds cannot darken a flat patch."""
+        values = np.vstack(self.rows)
+        positions, weights = values[:, :3], values[:, 15:]
+        targets = {key: values[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
+        corners = np.stack((np.vstack(self.faces), np.vstack(self.trim)), axis=2)
+        detail = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [3, 1]])
+        smoothing = np.vstack(self.faces + 3 * self.outside)
+        mesh = SimpleNamespace(triangles=corners, uv=np.zeros_like(detail), uv_detail=detail,
+                               normals=normals(positions, smoothing))
+        model.library.part(name, mesh, positions, weights, "fabrics.png", targets=targets, visible=False)
+        model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"
+        normal_targets(model.library, mesh, positions, targets, smoothing)
+
+
+def normal_targets(library, mesh, positions, targets, smoothing):
+    """Store sparse changes where a body morph turns a fabric normal by at least three degrees."""
+    vertices = np.unique(mesh.triangles.reshape(-1, 2), axis=0)[:, 0]
+    primitive, = library.document["meshes"][-1]["primitives"]
+    tolerance = 2 * np.sin(np.deg2rad(3) / 2)
+    for target, delta in zip(primitive["targets"], targets.values(), strict=True):
+        change = normals(positions + delta, smoothing) - mesh.normals
+        change[np.linalg.norm(change, axis=1) < tolerance] = 0
+        if change.any():
+            target["NORMAL"] = library.accessor(change[vertices], sparse=True)

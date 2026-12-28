@@ -1,0 +1,78 @@
+"""Bake the adult swim collection from the local CC0 rig and fitting block used by layers.py."""
+
+import argparse
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from dresses.pack import compact
+from dresses.shell import unit
+from gltf import normals
+from layers_mesh import Model
+from source import OUTPUT
+from tops.sewing import sew
+from underwear.block import Block
+from underwear.finish import export, skin
+from underwear.panels import CLOTH, LEGS
+
+from swimwear import panels
+from swimwear.cuts import CUTS
+from swimwear.details import collar, decorate
+from swimwear.skirt import drape
+from swimwear.tailor import EDGE, tailor
+
+
+def fabric(shell, model, piece, number):
+    """Keep normals and morphs continuous where the printed panels meet the solid binding."""
+    rows = np.vstack(shell.rows)
+    faces = np.vstack(shell.faces)
+    roles = np.vstack(shell.trim)[:, 0]
+    points = rows[:, :3]
+    deltas = {key: rows[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
+    smooth = normals(points, np.vstack(shell.faces + 3 * shell.outside))
+    smooth[:len(piece.points)] = unit(piece.values["clothNormal"])
+    lace = np.zeros(len(rows))
+    lace[:len(piece.points)] = piece.values.get("lace", 0)
+    edge = roles == EDGE
+    for name, selected in (("swim", ~edge), ("swimEdge", edge)):
+        masks = np.where(edge[selected], CLOTH, roles[selected])
+        export(model, f"{name}{number}", faces[selected], masks, points, rows[:, 15:], deltas, smooth, lace)
+
+
+def bake(body, height, output):
+    """Share the exact neck, wrist and ankle seams of the two existing adult rigs."""
+    model = Model(body, height)
+    model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
+    block = Block(model)
+    for index, cut in CUTS.items():
+        piece = tailor(block, cut)
+        panels.suits(piece, cut.style)
+        panels.bikinis(piece, cut.style)
+        panels.beach(piece, cut.style)
+        panels.neoprene(piece, block, cut.style)
+        shell = sew(piece, model)
+        if cut.style == "dress":
+            drape(shell, model, index)
+        if cut.style in ("shorty", "surf"):
+            collar(shell, block.shoulder)
+        decorate(shell, block, cut)
+        fabric(shell, model, piece, index)
+        skin(piece, model, f"swimTrim{index}", gradient=True)
+        if cut.style != "dress":
+            skin(piece, model, f"swimLegs{index}", LEGS, gradient=True)
+    path = output / f"swimwear-{body}.glb"
+    compact(model.library)
+    model.library.save(path)
+    print(f"{path}: {len(CUTS)} outfits, {path.stat().st_size / 2**20:.2f} MiB")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    directory = parser.parse_args().output
+    directory.mkdir(parents=True, exist_ok=True)
+    bake("male", 1.81, directory)
+    bake("female", 1.70, directory)

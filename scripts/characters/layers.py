@@ -10,6 +10,7 @@ import numpy as np
 from bake import AGES, WORK
 from complexion import fade
 from features import SKINS
+from garments import dense, ease_seat
 from garments_fit import trousers
 from gltf import normals
 from layers_feet import legs
@@ -52,6 +53,20 @@ def fit_hem(piece, ends, model, height):
             delta[ids] = model.deltas[key][near]
 
 
+def fit_seat(model, hem):
+    """Keep the original joint order and both rolled hems when easing the packed shorts weights."""
+    library = model.library
+    mesh = next(item for item in library.document["meshes"] if item["name"] == "shorts")
+    attrs = mesh["primitives"][0]["attributes"]
+
+    def attribute(key):
+        return dense(library.document, library.binary, attrs[key])
+
+    points = attribute("POSITION")
+    rows = np.flatnonzero(points[:, 1] > np.float32(hem))
+    ease_seat(points, model.joints, rows, attribute("JOINTS_0"), attribute("WEIGHTS_0"), short=True)
+
+
 def shorts(model):
     """Tailor the denim template, keeping its single continuous seat and both leg loops."""
     cloth = Garment("clothes/male_casualsuit05")
@@ -86,6 +101,7 @@ def shorts(model):
     lift = fade(hip * 0.88, hem, piece.points[:, 1])
     piece.shapes["short"] = lift[:, None] * [0, 0.018, 0]
     piece.export(model, "shorts")
+    fit_seat(model, hem)
     return hem
 
 

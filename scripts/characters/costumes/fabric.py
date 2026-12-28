@@ -1,0 +1,54 @@
+"""Fabrics share their seam vertices, body offsets, smoothing and trim coordinates."""
+
+from types import SimpleNamespace
+
+import numpy as np
+
+from dresses.shell import Shell
+from gltf import normals
+
+
+PRINT, BAND, STITCH, LACE, PEARL = range(5)
+SEQUIN = 6
+ROLES = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [3, 1], [5, 0]], float)
+ACCENT = len(ROLES)
+
+
+def coordinates(index, points, tag, model):
+    """Sweep the rainbow down the suit, reserving lavender for the hood and amber for the hooves."""
+    detail = ROLES[index % len(ROLES)]
+    glitter = detail[:, 0] == 5
+    if glitter.any():
+        y = points[glitter, 1]
+        shoulder = model.joints["upperarm_r"][1]
+        gradient = (shoulder + 0.065 - y) / (shoulder - 0.118)
+        if tag == "Plush":
+            gradient = 0.80 + 0.4 * (model.joints["head"][1] - y)
+        if tag == "Gold":
+            gradient = 0.11
+        detail[glitter, 1] = np.clip(gradient, 0, 1)
+    return detail
+
+
+class Suit(Shell):
+    def save(self, model, number, tags=("", "Accent")):
+        """Share outward-facing shading across colours, folds and the lace coordinates."""
+        values = np.vstack(self.rows)
+        positions, weights = values[:, :3], values[:, 15:]
+        targets = {key: values[:, 3*i:3*i+3] for i, key in enumerate(model.deltas, 1)}
+        faces, trim = np.vstack(self.faces), np.vstack(self.trim)
+        smooth = normals(positions, np.vstack(self.faces + 3 * self.outside))
+        assert trim.max() < ACCENT * len(tags)
+        for dye, tag in enumerate(tags):
+            selected = trim[:, 0] // ACCENT == dye
+            vertices, masks = faces[selected], trim[selected] - dye * ACCENT
+            assert np.all((0 <= masks) & (masks < len(ROLES)))
+            index, mapped = np.unique(vertices * len(ROLES) + masks, return_inverse=True)
+            points = positions[index // len(ROLES)]
+            uv = np.array([0.5, 1]) + points[:, :2] * [0.5, -0.43]
+            corners = np.stack((vertices, mapped.reshape(-1, 3)), axis=-1)
+            detail = coordinates(index, points, tag, model)
+            mesh = SimpleNamespace(uv=uv, triangles=corners, uv_detail=detail, normals=smooth)
+            model.library.part(f"costume{tag}{number}", mesh, positions, weights, "fabrics.png",
+                               targets=targets, visible=False)
+            model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"

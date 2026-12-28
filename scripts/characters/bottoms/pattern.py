@@ -1,0 +1,113 @@
+"""Cut the fitted helper and the adjacent leg skin along one shared set of edges."""
+
+import numpy as np
+
+from complexion import fade
+from underwear.finish import fit_back
+from underwear.panels import BAND, CLOTH, LEGS, SKIN, STITCH, Panels
+from underwear.weights import stride
+
+
+class Pattern:
+    """Measure each shin and thigh in the bind pose, including the independent ankle piece."""
+
+    def __init__(self, block):
+        self.model, self.hip = block.model, block.hip
+        self.scale = (self.hip - self.model.joints["calf_r"][1]) / 440
+        faces = self.model.faces
+        height = self.model.points[faces, 1].mean(axis=1)
+        ankle = (height < 0.20) & (height > 0.067)
+        self.shins = block.legs.sum()
+        self.faces = np.vstack((block.faces[block.legs], faces[ankle]))
+        corners = self.model.body.triangles[ankle, :, 1]
+        self.uv = np.vstack((block.uv[block.legs], self.model.body.uv[corners]))
+        self.values = block.values
+        self.levels = np.arange(120, 901, 20)
+        self.centres = np.array([self.centre(d) for d in self.levels])
+
+    def centre(self, depth):
+        """Intersect the right leg with a horizontal plane before adding the wearing ease."""
+        points = self.values["points"]
+        y = self.hip - self.scale * depth
+        a, b = self.faces, np.roll(self.faces, -1, axis=1)
+        cross = (points[a, 1] < y) & (points[b, 1] >= y)
+        left, right = points[a[cross]], points[b[cross]]
+        t = (y - left[:, 1]) / (right[:, 1] - left[:, 1])
+        ring = left + t[:, None] * (right - left)
+        xz = ring[ring[:, 0] > 0][:, [0, 2]]
+        return (xz.min(axis=0) + xz.max(axis=0)) / 2
+
+    def axis(self, depth):
+        return tuple(np.interp(depth, self.levels, values) for values in self.centres.T)
+
+    def cut(self, cut):
+        """Weight both materials together, then split the waist and hems on the measured block."""
+        end = self.shins if cut.cropped else None
+        piece = Panels(self.faces[:end], self.uv[:end], self.values)
+        stride(piece, self)
+        fit_back(piece, self)
+        px, py, pz = piece.points.T
+        d = (self.hip - py) / self.scale
+        cx, cz = self.axis(d)
+        x = abs(px) * 1000
+        dx, dz = abs(px) - cx, pz - cz
+        side = 75 * np.arctan2(dz, np.maximum(dx, 0.006))
+        rear = fade(-0.063, 0.025, dz)
+        rise = d + cut.rise - 7 * (1 - rear) * np.exp(-(x / 81)**2)
+        hem = cut.length - d - opening(cut.style, side, rear)
+        piece.values.update(x=x, d=d, side=side, along=dx, rear=rear, hem=hem, rise=rise)
+        piece.cut(rise, SKIN)
+        piece.cut(piece.values["hem"], LEGS)
+        borders(piece, cut)
+        return piece
+
+
+def opening(style, side, rear):
+    """Raise the outside corners of running shorts or open a vent in a basketball hem."""
+    if style == "sprint":
+        return 63 * np.exp(-(side / 51)**2) + 10 * (1 - rear)
+    if style == "court":
+        return np.maximum(0, 44 - abs(side) * 1.5)
+    if style == "trail":
+        return 19 * np.exp(-(side / 59)**2) - 17 * rear
+    if style == "fan":
+        return 51 * np.cos(side / 75) + 18 * rear
+    return 0
+
+
+def borders(piece, cut):
+    """Reserve solid bindings and stitched seams independently of the chosen fabric print."""
+    v, style = piece.values, cut.style
+    welt = BAND if style in ("sprint", "capri", "cycle", "court", "track", "fan", "harem") else STITCH
+    band = cut.band
+    if style in ("baggy", "skate", "scarf", "cargo"):
+        band += (cut.rise - cut.band) * (1 - v["rear"]) * fade(151, 92, v["x"])
+    piece.binding(v["rise"], band, BAND)
+    piece.binding(v["hem"], cut.hem, welt)
+    if style in ("double", "layer"):
+        depth = 264 if style == "double" else 402
+        v["split"] = depth - v["d"] - 30 * np.exp(-(v["side"] / 48)**2)
+        piece.seam(v["split"] - 9, 18, BAND)
+        piece.seam(v["split"] + 2, 4)
+    if style in ("sprint", "court", "cycle", "skate", "paint", "bell", "fan"):
+        piece.seam(v["hem"] - cut.hem - 10, 5, STITCH if welt == BAND else BAND)
+    inseam = -4
+    outer = v["along"][piece.faces].mean(axis=1) > 0
+    piece.material[~outer & (piece.material == CLOTH)] = inseam
+    if style in ("runner", "capri", "cycle"):
+        v["curve"] = np.interp(v["d"], [0, 191, 320, 420, 540, 675, 846], [27, 60, 38, 29, 46, 58, 31])
+        piece.seam(v["side"] + v["curve"], 9, BAND)
+        piece.cut(abs(v["side"]) - v["curve"] + 8, STITCH)
+    elif style in ("sprint", "court", "snap", "track", "double"):
+        width = {"sprint": 12, "court": 25, "snap": 18, "track": 7, "double": 21}[style]
+        piece.seam(v["side"], 2 * width, BAND)
+        if style in ("court", "track"):
+            piece.seam(v["side"] + width + 10, 5, BAND)
+    elif style in ("sweat", "chute", "baggy", "skate", "paint", "guild", "scarf"):
+        piece.seam(v["side"] + 9, 5, STITCH)
+    piece.material[piece.material == inseam] = CLOTH
+    if style in ("runner", "capri", "chute", "fitter"):
+        slope = 0.41 if style == "runner" else -0.33
+        piece.seam(v["d"] - 528 + slope * (v["x"] - 140), 22 if style == "capri" else 8, BAND)
+    if style in ("baggy", "skate", "scarf", "guild", "paint", "fitter", "cargo"):
+        piece.seam(v["d"] + 0.27 * v["x"] - 78 + 192 * (1 - v["rear"]), 6)

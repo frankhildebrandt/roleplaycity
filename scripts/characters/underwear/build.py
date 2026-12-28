@@ -1,0 +1,69 @@
+"""Bake the adult separates from the same local CC0 source as layers.py."""
+
+import argparse
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from dresses.pack import compact
+from layers_mesh import Model
+from source import OUTPUT
+from underwear import bras, briefs, finish, mannequin, notions, waist, weights
+from underwear.block import Block
+from underwear.panels import CLOTH, LEGS
+
+
+def pack(library):
+    """Share one zero-filled span across different lengths of blank detail and UV attributes."""
+    data = memoryview(library.binary)
+    blank = []
+    for view in library.document["bufferViews"]:
+        start, length = view["byteOffset"], view["byteLength"]
+        if not any(data[start:start + length]):
+            blank.append((view, length))
+    longest, size = max(blank, key=lambda item: item[1])
+    for view, _ in blank:
+        view["byteOffset"], view["byteLength"] = longest["byteOffset"], size
+    compact(library)
+    for view, length in blank:
+        view["byteLength"] = length
+
+
+def bake(gender, height, output):
+    model = Model(gender, height)
+    model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
+    block = Block(model)
+    finish.skin(block.piece(block.arms), model, "arms", CLOTH, gradient=True)
+    finish.waist(block)
+    for index, cut in bras.CUTS.items():
+        piece = block.piece(block.torso)
+        finish.prepare(piece, block)
+        bras.tailor(piece, block, cut)
+        finish.skin(piece, model, f"torso{index}", gradient=True)
+        notions.attach(piece, cut.style)
+        finish.garment(piece, model, f"bra{index}")
+    for index, cut in briefs.CUTS.items():
+        piece = block.piece(block.legs)
+        weights.stride(piece, block)
+        finish.prepare(piece, block, cut.ease, lower=True)
+        briefs.tailor(piece, block, cut)
+        finish.skin(piece, model, f"waist{index}", gradient=True)
+        finish.skin(piece, model, f"legs{index}", LEGS, gradient=True)
+        notions.attach(piece, cut.style)
+        finish.garment(piece, model, f"briefs{index}")
+    mannequin.export(block)
+    waist.export(block)
+    path = output / f"underwear-{gender}.glb"
+    pack(model.library)
+    model.library.save(path)
+    print(f"{path}  {path.stat().st_size / 2**20:.2f} MiB")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    options = parser.parse_args()
+    options.output.mkdir(parents=True, exist_ok=True)
+    for body, height in (("male", 1.81), ("female", 1.70)):
+        bake(body, height, options.output)
