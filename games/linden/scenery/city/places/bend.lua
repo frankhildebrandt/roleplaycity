@@ -1,0 +1,37 @@
+return function(put)
+    -- Outside the ropewalk. The widened pavement follows the curve of the road.
+    put("box", -153.43, 201.89)
+    put("bike", -145.68, 201.74)
+    put("lantern", -139.37, 202.62)
+    put("lime", -158.06, 206.55)
+    put("bench", -154.57, 206.84)
+    put("hedge", -150.22, 207.03)
+    put("bench", -146.16, 206.84)
+    put("bin", -144.31, 206.92)
+
+    -- The baker sells the first loaves through a little counter outside.
+    put("loaves", -86.63, 202.01, 0, "KRUSTE")
+    put("chalk", -84.68, 202.13, 0, "FRISCH")
+    put("box", -77.51, 201.87)
+    put("lantern", -71.41, 202.56)
+    put("cafe", -81.66, 205.61)
+    put("shade", -77.39, 205.73)
+    put("lime", -72.82, 205.42)
+    put("bike", -35.36, 201.87)
+    put("bench", -20.48, 201.91, 180)
+
+    -- A breakfast terrace with a continuous aisle immediately outside the doors.
+    put("cycles", 147.81, 202.52)
+    put("box", 153.49, 201.92)
+    put("chalk", 164.13, 202.32, 0, "BRUNCH")
+    put("box", 170.31, 201.91)
+    put("bike", 177.13, 201.87)
+    put("lime", 149.04, 207.51)
+    put("bench", 152.51, 207.49)
+    put("lantern", 154.72, 207.58, 180)
+    put("shade", 159.21, 206.98)
+    put("cafe", 163.24, 206.98)
+    put("shade", 167.54, 206.98)
+    put("hedge", 171.26, 206.33, 90)
+    put("festoon", 161.44, 209.53)
+end

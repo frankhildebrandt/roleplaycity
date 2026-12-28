@@ -81,5 +81,5 @@ return function(plan)
     hut("spur_drahtstuhl", -3.744, 0.586, 17)
     hut("spur_kaffeetisch", -3.026, 0.517)
     hut("spur_fotoapparat", -3.04, 0.497, -21, 0.7)
-    hut("spur_holzstoss", 3.397, 0.389)
+    hut("spur_holzstoss", 2.498, 0.389)
 end

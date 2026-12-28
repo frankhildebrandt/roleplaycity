@@ -1,0 +1,49 @@
+local Seats = require("games.linden.seats")
+local Garden = require("games.linden.scenery.city.garden")
+local Terrace = require("games.linden.scenery.city.terrace")
+local Lighting = require("games.linden.scenery.city.lighting")
+local Street = require("games.linden.scenery.city.street")
+local Harbour = require("games.linden.scenery.city.harbour")
+local Cycles = require("games.linden.scenery.city.cycles")
+local Neighbours = require("games.linden.scenery.city.neighbours")
+local farmshop = {2.06, 0.9, 2.19, draw = require("games.linden.scenery.city.farmshop"),
+    sign = {1.963, 0.451, 0.184}}
+local kiosk = {3.71, 2.48, 3.48, draw = require("games.linden.scenery.city.kiosk"),
+    sign = {2.837, 1.344, 0.391}, light = {2.217, 1.192, 5.4}}
+
+-- Each footprint is given in its local frame. Festoon cables remain walkable underneath.
+return {
+    loaves = farmshop, honey = farmshop, pottery = farmshop, orchard = farmshop,
+    bench = {2.65, 0.84, 0.95, draw = Terrace.bench, seat = 0.56},
+    cafe = {2.38, 1.19, 1.08, draw = Terrace.cafe, seat = Seats.chairOffset, table = true},
+    shade = {2.38, 1.19, 1.08, draw = Terrace.cafe, seat = Seats.chairOffset, table = true},
+    chess = {2.25, 0.84, 0.84, draw = Neighbours.chess, seat = 0.882, table = true},
+    books = {1.38, 0.61, 2.28, draw = Neighbours.books, sign = {2.105, 0.308, 0.134}},
+    pump = {2.06, 0.95, 1.88, draw = Neighbours.pump},
+    screen = {6.32, 0.87, 4.82, draw = require("games.linden.scenery.city.cinema"),
+        sign = {4.588, 0.252, 0.466}, light = {3.04, 1.05, 6}},
+    box = {2.21, 0.82, 0.97, draw = Garden.box},
+    hedge = {4.3, 1.06, 1.03, draw = Garden.hedge},
+    lime = {2.26, 2.26, 2.4, draw = Garden.lime},
+    lantern = {0.408, 0.408, 4.5, draw = Lighting.lantern, light = {3.8, 0.72, 8.4}},
+    festoon = {draw = Lighting.line, light = {3.8, 0.27, 6.4},
+        parts = {{0.388, 0.388, 5.2, x = -6}, {0.388, 0.388, 5.2, x = 6}}},
+    pillar = {1.8, 1.8, 3.78, draw = Street.pillar},
+    bin = {0.59, 0.59, 1.04, draw = Street.bin},
+    guide = {0.284, 0.284, 3.4, draw = Street.guide, sign = {2.78, 0.09, 0.236}},
+    chalk = {0.83, 0.69, 1.32, draw = Street.chalk, sign = {1.073, 0.217, 0.109}},
+    cycles = {2.42, 1.8, 1.11, draw = Cycles.rack},
+    bike = {1.78, 0.56, 1.11, draw = Cycles.single},
+    ice = {1.95, 0.72, 1.02, draw = Harbour.cargo},
+    freight = {1.95, 0.72, 1.14, draw = Harbour.cargo},
+    piles = {6, 0.42, 1.38, draw = Harbour.piles},
+    fountain = {4.89, 4.89, 2.71, draw = require("games.linden.scenery.city.fountain"),
+        light = {1.36, 1.08, 4}},
+    anchor = {3.68, 1.92, 3.78, draw = Harbour.anchor, sign = {0.53, 0.912, 0.211}},
+    shelter = {draw = Harbour.shelter, seat = 0.56,
+        parts = {{3.47, 0.814, 1.05, z = -0.05}, {3.47, 0.148, 2.84, z = 0.431}},
+        sign = {2.454, -0.212, 0.263}, light = {2.563, -0.746, 4.7}},
+    fish = {3.78, 1.04, 1.23, draw = require("games.linden.scenery.city.fish"),
+        sign = {2.241, 0.129, 0.217}},
+    kiosk = kiosk, fishbar = kiosk, popcorn = kiosk,
+}

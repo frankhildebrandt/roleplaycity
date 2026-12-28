@@ -2,8 +2,10 @@
 
 Auf dem Tisch vor dem Buchladen liegen ein Buch mit Lesezeichen und eine Brille.
 An der Werft führen Öltropfen von der Auffangwanne weg. Am Fischerweg stehen
-Verstärker und Gitarrenkoffer schon zum Abholen bereit. Die 75 kleinen Szenen
-bestehen aus 402 von Hand gesetzten Details. Im [Katalog](#katalog) stehen die
+Verstärker und Gitarrenkoffer schon zum Abholen bereit. Vor dem Schollenstand
+läuft Schmelzwasser über das Pflaster. Im Hofkino hat jemand einen Schirm
+und Kopfhörer vergessen. Die 118 kleinen Szenen bestehen aus 618 von Hand
+gesetzten Details. Im [Katalog](#katalog) stehen die
 280 Modelle mit ihren festen IDs, Abmessungen und Fundorten.
 
 ## Eine Spur setzen
@@ -88,7 +90,7 @@ vergleicht er die Dreieckszahlen zusätzlich mit der nativen Geometrie. Nach
 LOD-Wechsel und Leeren des Zellcaches müssen alle Teile wieder identisch sein.
 
 Der [Standorttest](../tests/traces_placement.lua) baut die umgebenden
-100 Kacheln der Grundkarte mit einem Geometrieprotokoll nach. Er prüft
+126 Kacheln der Grundkarte mit einem Geometrieprotokoll nach. Er prüft
 Wandkontakt, Auflagen und Überschneidungen anhand von Hüllquadern sowie
 [Freiräume](../tests/traces_clearance.lua) für Fahrzeuge, Bauten, Vegetation,
 Sitze und Ankünfte. Pro Grundfläche prüft ein 5 × 5-Raster Höhen und Abstände
@@ -107,9 +109,9 @@ diesem Bild zwei statt 2.897 Pixel auf. Beide liegen außerhalb der Dachkante.
 ## Lokale Kosten
 
 Alle Modelle zusammen ergeben einmalig gezählt 33.491 Dreiecke. Auf der Karte
-verteilen sich 46.512 Dreiecke auf 47 Nahkacheln mit höchstens 3.125 je Kachel.
-Das reine Erzeugen der Spuren vor dem Upload dauert im Median 0,094 ms je
-belegter Kachel, im 95. Perzentil 0,284 ms.
+verteilen sich 56.597 Dreiecke auf 67 Nahkacheln mit höchstens 3.125 je Kachel.
+Das reine Erzeugen der Spuren vor dem Upload dauert im Median 0,084 ms je
+belegter Kachel, im 95. Perzentil 0,268 ms.
 
 Der [Kostenvergleich](../tests/traces_cost.lua) wechselt die Reihenfolge mit
 und ohne `Traces.draw` in derselben Szene. Pro Lauf folgen auf vier
@@ -122,13 +124,13 @@ den gesamten Durchlauf.
 
 | Szene | Meshes in beiden Fällen | Bytes ohne → mit | Median in ms ohne → mit | 95. Perzentil in ms ohne → mit |
 |---|---:|---:|---:|---:|
-| LOD 0 | 12 | 23.691.396 → 26.226.852 | 37,216 → 39,346 | 41,466 → 45,867 |
-| LOD 1 | 12 | 5.129.088 → 5.129.088 | 10,135 → 9,439 | 19,724 → 17,815 |
-| LOD 2 | 12 | 1.748.292 → 1.748.292 | 3,421 → 3,344 | 6,260 → 7,031 |
-| Kai–Markt und zurück | 19 | 8.080.488 → 8.240.760 | 15,326 → 15,581 | 21,308 → 22,079 |
-| Werft–Netzhof und zurück | 25 | 2.267.892 → 2.510.904 | 11,747 → 12,570 | 14,567 → 17,262 |
+| LOD 0 | 12 | 30.978.096 → 33.605.628 | 57,394 → 62,578 | 63,181 → 67,615 |
+| LOD 1 | 12 | 7.633.032 → 7.633.032 | 22,693 → 24,541 | 27,587 → 28,507 |
+| LOD 2 | 12 | 2.676.828 → 2.676.828 | 7,881 → 7,345 | 17,104 → 15,279 |
+| Kai–Markt und zurück | 19 | 13.442.760 → 13.638.312 | 35,219 → 35,984 | 41,578 → 40,645 |
+| Werft–Netzhof und zurück | 25 | 6.406.992 → 6.742.080 | 26,132 → 27,227 | 30,593 → 34,199 |
 
-### Stadtfahrt
+### Frühere Stadtfahrt mit 402 Details
 
 Die [Messfahrt](../tests/stream_drive.lua) mit `check3d stream stadt 2 klein`
 lief mit 1.280 × 800 Pixeln auf Metal. Für die Referenz wurde nach dem Laden
@@ -193,7 +195,7 @@ Mit `luajit tests/traces_catalog.lua` die folgenden Tabellen neu ausgeben.
 | `spur_schieberdeckel` | -189…189 | 0…19 | -189…189 | 102 | Marktgasse · alte Leitungen | -27,28 / -46,10 |
 | `spur_setzsteinbogen` | -510…510 | 6…7 | -177…187 | 16 | Markt · Platten und Reparaturen | -0,41 / -64,37 |
 | `spur_stopfbeton` | -496…499 | 6…8 | -170…253 | 18 | Markt · Platten und Reparaturen | -24,82 / -71,02 |
-| `spur_teerflicken` | -551…537 | 5…9 | -387…336 | 46 | Stadtring · ausgebesserter Rand | -113,11 / -159,44 |
+| `spur_teerflicken` | -551…537 | 5…9 | -387…336 | 46 | Stadtring · ausgebesserter Rand | -112,89 / -159,44 |
 | `spur_ziegelersatz` | -255…255 | 5…7 | -129…129 | 12 | Stadtring · ausgebesserter Rand | -112,77 / -160,50 |
 
 ### [Balkon](../games/linden/scenery/traces/models/balcony.lua) · Auflage

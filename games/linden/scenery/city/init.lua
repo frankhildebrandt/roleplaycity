@@ -1,28 +1,54 @@
 local Buckets = require("engine.world.buckets")
 local Seats = require("games.linden.seats")
+local Terrain = require("games.linden.island.terrain")
+local Frame = require("games.linden.scenery.city.frame")
 local Furniture = require("games.linden.scenery.city.furniture")
 local Market = require("games.linden.scenery.city.market")
+local Fixtures = require("games.linden.scenery.city.fixtures")
 local plan = require("games.linden.scenery.city.plan")
 local City = {}
 
 local sizes = {
-    tree = {1.9, 1.9, 2.4}, bench = {2.65, 0.84, 0.95}, pot = {0.98, 0.98, 1.24},
+    tree = {1.9, 1.9, 2.4}, pot = {0.98, 0.98, 1.24},
     lamp = {0.36, 0.36, 4}, banner = {0.36, 0.36, 4},
 }
-local displays, solids = Buckets.new(48), Buckets.new(48)
+local displays, solids, seats = Buckets.new(48), Buckets.new(48), Buckets.new(48)
 local lamps = {}
 
 -- Grid coordinates identify tile centres. Buckets start at the upper left corner.
-local function solid(x, z, w, d, h)
-    local item = {x = x, z = z, w = w, d = d, h = h}
-    solids:add(item, x - w / 2 + 24, z - d / 2 + 24, x + w / 2 + 24, z + d / 2 + 24)
+local function solid(x, z, w, d, h, y)
+    local box = {x = x, z = z, w = w, d = d, h = h, y = y}
+    solids:add(box, x - w / 2 + 24, z - d / 2 + 24, x + w / 2 + 24, z + d / 2 + 24)
 end
 
-plan(function(kind, x, z)
-    local item = {kind = kind, x = x, z = z, seed = math.floor(x * 13 + z * 17) % 97}
+-- Seats stream with their actual positions. A bench can straddle two cells.
+local function fixture(item, model)
+    local c, s = math.cos(item.yaw), math.sin(item.yaw)
+    for _, part in ipairs(model.parts or {model}) do
+        local w, d, h = unpack(part)
+        local x, z = part.x or 0, part.z or 0
+        if math.abs(s) > 0.5 then w, d = d, w end
+        solid(item.x + x*c + z*s, item.z + z*c - x*s, w, d, h, item.y)
+    end
+    if not model.seat then return end
+    for side = -1, 1, 2 do
+        local x, z = item.x + side*model.seat*c, item.z - side*model.seat*s
+        local yaw = item.yaw + (model.table and side*math.pi/2 or 0)
+        seats:add({x = x, z = z, yaw = yaw}, x+24, z+24, x+24, z+24)
+    end
+end
+
+plan(function(kind, x, z, degrees, title)
+    local item = {
+        kind = kind, x = x, z = z, seed = math.floor(x * 13 + z * 17) % 97,
+        yaw = math.rad(degrees or 0), title = title, model = Fixtures[kind],
+    }
     displays:add(item, x + 24, z + 24, x + 24, z + 24)
     if kind == "lamp" or kind == "banner" then lamps[#lamps + 1] = item end
-    if Market.colors[kind] then
+    if item.model then
+        item.y = Terrain.height(x, z)
+        fixture(item, item.model)
+    elseif Market.colors[kind] then
         Market.colliders(solid, x, z)
     else
         local size = sizes[kind]
@@ -35,21 +61,50 @@ function City.populate(cell)
     if boxes then
         for _, box in ipairs(boxes) do cell.solids[#cell.solids + 1] = box end
     end
-    cell.city = displays:at(cell.x, cell.z)
-    if not cell.city then return end
-    for _, item in ipairs(cell.city) do
-        if item.kind == "bench" then
-            cell.seats = cell.seats or {}
-            for s = -1, 1, 2 do Seats.add(cell, item.x - cell.x + s * 0.56, item.z - cell.z, 0) end
+    local positions = seats:at(cell.x, cell.z)
+    if positions then
+        cell.seats = cell.seats or {}
+        for _, seat in ipairs(positions) do
+            Seats.add(cell, seat.x - cell.x, seat.z - cell.z, seat.yaw)
         end
     end
+    cell.city = displays:at(cell.x, cell.z)
 end
 
 function City.draw(g, cell, detail)
     if not cell.city then return end
     for _, item in ipairs(cell.city) do
-        local draw = Furniture[item.kind] or Market.draw
-        draw(g, item.x - cell.x, item.z - cell.z, detail, item)
+        if item.model then
+            local k = Frame.new(g, cell, item, detail)
+            item.model.draw(k, item)
+        else
+            local draw = Furniture[item.kind] or Market.draw
+            draw(g, item.x - cell.x, item.z - cell.z, detail, item)
+        end
+    end
+end
+
+function City.label(fonts, cell)
+    if not cell.city then return end
+    for _, item in ipairs(cell.city) do
+        if item.title then
+            local y, z, size = unpack(item.model.sign)
+            fonts.bold:sign(item.title, item.x + z*math.sin(item.yaw), item.y + y,
+                item.z + z*math.cos(item.yaw), size, item.yaw + (z < 0 and math.pi or 0), 0xffe6ac, 0.018)
+        end
+    end
+end
+
+-- Submit the smaller pools of warm light only while their fixtures are present.
+function City.glow(renderer, cell, power)
+    if not cell.city or power <= 0 then return end
+    for _, item in ipairs(cell.city) do
+        local bulb = item.model and item.model.light
+        if bulb then
+            local y, z, radius = unpack(bulb)
+            renderer:light(item.x + z*math.sin(item.yaw), item.y + y, item.z + z*math.cos(item.yaw),
+                radius, 0xffbc73, power, item.kind == "lantern")
+        end
     end
 end
 

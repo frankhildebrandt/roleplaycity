@@ -4,7 +4,11 @@ local plan = require("games.linden.scenery.traces.plan").new()
 local tiles = Buckets.new(48)
 local Traces = {sites = plan, catalog = require("games.linden.scenery.traces.catalog")}
 
-for _, district in ipairs({"quay", "town", "yards", "gardens", "repair", "docks", "coast", "night"}) do
+local districts = {
+    "quay", "town", "yards", "gardens", "repair", "docks", "coast", "night",
+    "courts", "ferry", "fronts",
+}
+for _, district in ipairs(districts) do
     require("games.linden.scenery.traces.places." .. district)(plan)
 end
 
