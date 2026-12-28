@@ -10,7 +10,8 @@ vec3 exposed(vec3 light) {
 vec4 developed(vec3 shown, float cover, vec3 air) {
     if (linearTarget == 0.0) return vec4(shown, cover);
     if (cover < 1.0) cover = lightCover(shown, cover, luma(display(0.6 * air)));
-    return vec4(undisplay(shown), cover);
+    // White cloth in the sun is close to the end of the film. It must not count as a lamp.
+    return vec4(min(undisplay(shown), vec3(3.0)), cover);
 }
 
 float daylight() {

@@ -104,6 +104,7 @@ class Renderer {
         scene().targets.collectLight(settings.hdr);
         scene().warmScene();
     }
+    void grade(const Grade& mood) { scene().post.grade(mood); }
     void sight(float meters) { scene().frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return scene().post.begin(motion, blur, focus, rays, dt);

@@ -2,6 +2,7 @@
 
 #include "modules.hpp"
 #include "film_settings.hpp"
+#include "grade.hpp"
 #include "objects.hpp"
 #include "object_groups.hpp"
 #include "skin_batch.hpp"
@@ -14,6 +15,15 @@ namespace rpc {
 inline FilmSettings readFilm(const sol::table& values) {
     const auto on = [&](const char* name) { return values.get_or(name, false); };
     return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish")};
+}
+
+inline Vector3 readTone(const sol::table& values) {
+    return {values.get<float>(1), values.get<float>(2), values.get<float>(3)};
+}
+
+inline Grade readGrade(const sol::table& values) {
+    return {readTone(values["shadows"]), values["saturation"], readTone(values["lights"]), values["contrast"],
+            values["exposure"]};
 }
 
 template <class Renderer> void registerRenderer(sol::state& lua) {
@@ -43,6 +53,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("bakeSky", &Renderer::bakeSky);
     renderer.set_function("effects", &Renderer::effects);
     renderer.set_function("film", [](Renderer& renderer, sol::table values) { renderer.film(readFilm(values)); });
+    renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readGrade(values)); });
     renderer.set_function("sight", &Renderer::sight);
     renderer.set_function("beginEffects", &Renderer::beginEffects);
     renderer.set_function("endEffects", &Renderer::endEffects);

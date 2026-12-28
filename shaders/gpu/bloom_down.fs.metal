@@ -48,7 +48,7 @@ static inline __attribute__((always_inline))
 float3 bright(thread const float3& light, constant Draw& _95)
 {
     float peak = fast::max(light.x, fast::max(light.y, light.z));
-    float knee = 0.5 * _95.threshold;
+    float knee = 0.25 * _95.threshold;
     float soft = fast::clamp((peak - _95.threshold) + knee, 0.0, 2.0 * knee);
     float extra = fast::max(peak - _95.threshold, (soft * soft) / (4.0 * knee));
     return light * (extra / fast::max(peak, 9.9999997473787516355514526367188e-05));

@@ -132,6 +132,15 @@ if window.backend then
     assert(change(still, frame(0, 0, 0, 2, 2), 0.34, 0.46, 0.7, 0.86) > 0.1, "The film lost its contact shadow")
     assert(far(frame(0, 0, 1, 2, 0)) > 1, "The film lost its focus blur")
 end
+local neutral = {shadows = {0, 0, 0}, lights = {0, 0, 0}, saturation = 0, contrast = 0, exposure = 0}
+local mood = {shadows = {0.04, 0, 0}, lights = {0.05, 0, 0}, saturation = 0.1, contrast = 0.1, exposure = 0.1}
+renderer:grade(mood)
+assert(frame(0, 0, 0, 2, 0) == developed, "A mood must not show while the grading is off")
+renderer:film({hdr = true, grading = true})
+if window.backend then assert(change(developed, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) > 2, "The mood is missing") end
+renderer:grade(neutral)
+assert(change(developed, frame(0, 0, 0, 2, 0), 0, 0.99, 0, 0.99) < 0.01, "A neutral mood changed the picture")
+renderer:film({hdr = true})
 assert(change(direct, frame(0), 0, 0.99, 0, 0.99) < 0.01, "A scene without the lens must reach the canvas as display values")
 renderer:film({})
 assert(frame(0, 0, 0, 2, 0) == base, "The efficient renderer did not return to its own picture")

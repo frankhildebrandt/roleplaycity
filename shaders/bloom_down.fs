@@ -19,7 +19,7 @@ vec4 weighted(vec2 uv) {
 
 vec3 bright(vec3 light) {
     float peak = max(light.r, max(light.g, light.b));
-    float knee = 0.5 * threshold;
+    float knee = 0.25 * threshold;
     float soft = clamp(peak - threshold + knee, 0.0, 2.0 * knee);
     float extra = max(peak - threshold, soft * soft / (4.0 * knee));
     return light * (extra / max(peak, 0.0001));

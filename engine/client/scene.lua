@@ -156,6 +156,7 @@ function Scene:render(player, actors, camera, time, guides)
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
     end
+    if climate and style.look then renderer:grade(style.look(climate, player.x, player.z)) end
     self:lights(climate)
     if self.world.vehicles then self.world.vehicles:lights(renderer) end
     renderer:illuminate(player.x, camera.eye.y, player.z)
