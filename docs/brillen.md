@@ -1,0 +1,78 @@
+# Brillen aus Lindenholm
+
+Beide erwachsenen Figuren tragen dieselben 32 neuen Modelle. Bei fehlendem
+`look.eyewear` oder dem Wert 1 bleibt die bisherige Auswahl aus
+`look.glasses` (1 bis 4) aktiv. Die Nummern 2 bis 17 haben klare Gläser,
+18 bis 33 getönte. `look.frameColor` wählt die Farbe der Fassung und der
+Bügel aus `Fabrics.palette`. Gläser, Scharniere und Einlagen behalten ihre Farbe.
+
+## Werkstätten und Modelle
+
+Der [Markenkatalog](../games/linden/brands/optics.lua) liefert je Werkstatt
+`id`, `name`, `story`, `colors`, `slogan` und `logo`. Die erste Farbe ist der
+Grundton, die zweite der Akzent. Die transparenten Zeichen sind 512 × 512 Pixel
+groß. Aus der Modellnummer liefert `Eyewear.brand` die stabile Marken-ID und
+`Eyewear.names` den vollständigen Anzeigenamen.
+
+| Zeichen | Werkstatt und ID | Klare Gläser | Sonnenbrillen |
+| --- | --- | --- | --- |
+| <img src="../assets/brands/kaimetrik.png" width="72" alt="Sextant"> | Kaimetrik · `kaimetrik` | 2 Lot, 3 Wabe, 4 Feder, 5 Peilung | 18 Lotse, 19 Pegel, 20 Echolot, 21 Zenit |
+| <img src="../assets/brands/bogenkoje.png" width="72" alt="Doppelbogen"> | Bogenkoje · `bogenkoje` | 6 Kontor, 7 Luke, 8 Lesedeck, 9 Klinker | 22 Dampfer, 23 Kutter, 24 Bernstein, 25 Promenade |
+| <img src="../assets/brands/flutlauf.png" width="72" alt="Welle"> | Flutlauf · `flutlauf` | 10 Aufwind, 11 Kehrwasser, 12 Strömung, 13 Durchzug | 26 Sprint, 27 Brecher, 28 Riff, 29 Leuchtspur |
+| <img src="../assets/brands/faltlicht.png" width="72" alt="Schmetterling"> | Faltlicht · `faltlicht` | 14 Fächer, 15 Prisma, 16 Silhouette, 17 Theater | 30 Bass, 31 Diva, 32 Loge XL, 33 Zugabe |
+
+Kaimetrik baut schmale Drahtfassungen und verschraubte, randlose Gläser.
+Bei Bogenkoje sitzen Doppelnieten in kräftigen Bügeln. Die Brauen von
+Kontor und Kutter laufen unten in einen dünnen Metallrand aus. Flutlauf
+verwendet griffige Bügelenden und gebogene Sportgläser. Sprint, Brecher und
+Leuchtspur haben eine durchgehende Scheibe mit Nasenausschnitt. Faltlicht
+kombiniert Flügel, Facetten und Herzbögen mit einem kleinen Stern am Bügel.
+
+## Passform und Zeichenreihenfolge
+
+[Eyewear.fit](../games/linden/character/accessories/eyewear.lua) erhält
+`look, add, parts, targets, animated` aus der Garderobe. Vollmasken und
+Maskottchen blenden die Brille aus. Bei den übrigen Figuren kommt die neue
+Brille nach den Haarspitzen, wenn `targets.opening` zurückgesetzt ist. So
+bleibt das Haar hinter transparenten Gläsern sichtbar.
+
+Die gemeinsame Bibliothek lädt erst bei der ersten neuen Brille. Zwei Teile
+pro Modell trennen die färbbare Fassung von Glas und Beschlägen. Beide
+nutzen Oberfläche 9 und denselben Texturatlas. Für klare Gläser aktiviert
+`variant = 1` die winkelabhängige Transparenz im rechten unteren Quadranten.
+Die obere Hälfte enthält 16 getrennte Tönungen. Ein Farbwechsel benötigt
+keine neue Geometrie.
+
+Fünf Formziele passen Höhe und Tiefe des Kopfes, Profil, Breite, Nasensteg
+und Ohrhöhe an. Die Bügelenden bleiben beim Verschieben des Nasenstegs an
+den Ohren. `Eyewear.rim(look)` gibt für die Maskennaht den Abstand unter
+Augenhöhe in Millimetern vor. Die Maskengeometrie braucht daher auch die
+Modellnummer im Cache-Schlüssel.
+
+## Erzeugen und prüfen
+
+Der [Generator](../scripts/characters/eyewear/build.py) liest die beiden
+ausgelieferten Grundkörper aus `assets/characters`. Die
+[Konturen](../scripts/characters/eyewear/profiles.py) sind in Millimetern
+gezeichnet. Die [Zeichen](../scripts/characters/eyewear/logos.py) verwenden
+den Vektorstift des Tattoostudios und die Farben aus dem Markenkatalog.
+
+```sh
+build/characters/venv/bin/python -B scripts/characters/eyewear/build.py
+build/characters/venv/bin/python -B scripts/characters/eyewear/logos.py
+luajit tests/eyewear.lua
+build/characters/venv/bin/python -B tests/eyewear.py
+build-gpu/roleplaycity check3d eyewear
+```
+
+Mit `--output build/brillen` schreibt der erste Befehl GLB und Materialatlas
+separat. Der Lua-Test prüft die Marken, die Formziele und alle verfügbaren
+Farben. Der Python-Test liest das fertige GLB und prüft Gelenke, Bügel,
+Glasflächen, Tönungen und das Budget von 8 MiB.
+
+Der [Grafiktest](../tests/eyewear_graphics.lua) wird mit dem Renderer des Studios
+als `require("tests.eyewear_graphics")(renderer)` aufgerufen. Er schreibt
+`build/brillen-klar.png` und `build/brillen-sonne.png` mit Namen und Nummern.
+`build/brillen-sitz-klar.png` und `build/brillen-sitz-sonne.png` zeigen jedes
+Modell auf dem jeweils anderen Kopf mit starken Gesichtsvarianten, Masken,
+Kopfbedeckungen und Profilansichten.

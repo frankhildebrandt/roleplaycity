@@ -1,0 +1,83 @@
+local brands = require("games.linden.brands.optics")
+local Fabrics = require("games.linden.character.fabrics")
+local Look = require("games.linden.character.look")
+
+local makers, names, rigs = {}, {}, 0
+for _, brand in ipairs(brands) do
+    assert(not makers[brand.id] and brand.id:match("^[a-z][a-z0-9_]*$"))
+    assert(#brand.colors == 2 and brand.colors[1] ~= brand.colors[2])
+    assert(#brand.name > 0 and #brand.story > 0 and #brand.slogan > 0)
+    local file = assert(io.open(brand.logo, "rb"))
+    assert(file:read(8) == "\137PNG\r\n\26\n")
+    file:close()
+    makers[brand.id] = 0
+end
+
+-- Keep the fake rig out of the game's module cache when running the complete suite.
+local function loadRig(path)
+    rigs = rigs + 1
+    assert(path == "assets/characters/eyewear-catalog.glb")
+    return {}
+end
+
+local env = setmetatable({Rig = {new = loadRig}}, {__index = _G})
+local Eyewear = setfenv(assert(loadfile("games/linden/character/accessories/eyewear.lua")), env)()
+
+local function fitted(look)
+    local parts, targets = {}, {opening = .41}
+    local function add(name, file, kind, color, shape, rig)
+        assert(file == "eyewear-finishes.png" and kind == 9 and rig)
+        assert(targets.eyewearShort == look.body - 1)
+        for key, weight in pairs(targets) do
+            assert(weight >= 0 and weight <= 1, key)
+        end
+        local piece = {name = name, color = color, shape = shape, rig = rig, reach = targets.eyewearReach,
+                       ear = targets.eyewearEar, inset = targets.eyewearInset, wide = targets.eyewearWide}
+        parts[#parts+1] = piece
+        return piece
+    end
+    Eyewear.fit(look, add, parts, targets, {})
+    assert(targets.opening == .41)
+    targets.opening = nil
+    assert(not next(targets))
+    local frame, lens = unpack(parts)
+    assert(#parts == 2 and frame.rig == lens.rig and frame.shape == lens.shape)
+    assert(frame.name == "eyewearFrame" .. look.eyewear and lens.name == "eyewearLens" .. look.eyewear)
+    assert(frame.color == Fabrics.palette[look.frameColor] and not lens.color)
+    assert(lens.variant == (look.eyewear < 18 and 1 or 0))
+    return frame
+end
+
+for _, look in ipairs({{}, {eyewear = 1}, {eyewear = 0}, {eyewear = 34}}) do
+    Eyewear.fit(look, error, {}, {}, {})
+    assert(Eyewear.rim(look) == 0)
+end
+assert(rigs == 0 and #Eyewear.names == 33 and #brands == 4)
+
+for cut = 2, #Eyewear.names do
+    local id, name = Eyewear.brand[cut], Eyewear.names[cut]
+    assert(not names[name] and makers[id])
+    names[name], makers[id] = true, makers[id] + 1
+    for body = 1, 2 do
+        local look = Look.neutral()
+        look.body, look.eyewear = body, cut
+        assert(Eyewear.rim(look) >= 16 and Eyewear.rim(look) <= 45)
+        local before
+        for color = 1, #Fabrics.palette do
+            look.frameColor = color
+            local piece = fitted(look)
+            assert(not before or before.shape == piece.shape)
+            before = piece
+        end
+        look.nose, look.depth, look.bridge, look.noseLength = 9, 7, 7, 1
+        local high = fitted(look)
+        assert(high.reach > before.reach and high.shape ~= before.shape)
+        look.shape, look.profile, look.ears = 1, 2, 7
+        local broad = fitted(look)
+        assert(broad.wide > high.wide and broad.inset > high.inset and broad.ear > high.ear)
+        assert(broad.shape ~= high.shape)
+    end
+end
+for _, count in pairs(makers) do assert(count == 8) end
+assert(rigs == 1)
+print(("PASS eyewear | four makers, one rig, %d model and dye combinations"):format(64 * #Fabrics.palette))

@@ -1,0 +1,61 @@
+local brands = require("games.linden.brands.optics")
+local Fabrics = require("games.linden.character.fabrics")
+local Eyewear = {names = {"Klassisch"}, brand = {}}
+local rims, makers = {}, {}
+local rig
+
+for _, brand in ipairs(brands) do makers[brand.id] = brand.name end
+
+-- Saved index, model name and minimum mask seam drop in millimetres from eye level.
+local function series(id, first, cuts)
+    for i, cut in ipairs(cuts) do
+        local index = first + i - 1
+        Eyewear.names[index] = makers[id] .. " " .. cut[1]
+        Eyewear.brand[index], rims[index] = id, cut[2]
+    end
+end
+
+series("kaimetrik", 2, {{"Lot", 30}, {"Wabe", 26}, {"Feder", 20}, {"Peilung", 25}})
+series("bogenkoje", 6, {{"Kontor", 28}, {"Luke", 31}, {"Lesedeck", 20}, {"Klinker", 34}})
+series("flutlauf", 10, {{"Aufwind", 22}, {"Kehrwasser", 21}, {"Strömung", 23}, {"Durchzug", 25}})
+series("faltlicht", 14, {{"Fächer", 27}, {"Prisma", 28}, {"Silhouette", 23}, {"Theater", 33}})
+
+series("kaimetrik", 18, {{"Lotse", 35}, {"Pegel", 31}, {"Echolot", 27}, {"Zenit", 28}})
+series("bogenkoje", 22, {{"Dampfer", 33}, {"Kutter", 32}, {"Bernstein", 35}, {"Promenade", 23}})
+series("flutlauf", 26, {{"Sprint", 28}, {"Brecher", 37}, {"Riff", 29}, {"Leuchtspur", 25}})
+series("faltlicht", 30, {{"Bass", 17}, {"Diva", 28}, {"Loge XL", 40}, {"Zugabe", 35}})
+
+function Eyewear.rim(look)
+    local drop = rims[look.eyewear] or 0
+    return look.body == 2 and math.ceil(drop / 0.95) or drop
+end
+
+-- Keep the tips behind the ears when the front moves out over the nose.
+local function fitHead(look, targets)
+    local female = look.body == 2
+    local round = math.max(0, 5 - look.shape) / 4
+    local wide = look.profile == 2 and not female
+    local nose = 0.8 * math.max(0, look.nose - 5) + 1.3 * math.max(0, look.depth - 4)
+    local bridge = 0.8 * math.max(0, look.bridge - 4) + 0.55 * math.max(0, 4 - look.noseLength)
+    targets.eyewearShort = female and 1 or 0
+    targets.eyewearInset = look.profile == 2 and (female and 1 or 0.25) or 0
+    targets.eyewearWide = (8 * round + (wide and 2 or 0)) / 10
+    targets.eyewearReach = (nose + bridge) / (female and look.profile ~= 2 and 12 or 25)
+    targets.eyewearEar = 0.58 * (look.ears - 1) / 6 + (female and look.profile == 3 and 0 or 0.42)
+    return table.concat({look.profile, look.shape, look.nose, look.depth, look.bridge, look.noseLength, look.ears})
+end
+
+-- The second pass keeps the tint and metal fittings independent of the frame dye.
+function Eyewear.fit(look, add, parts, targets, animated)
+    local cut = look.eyewear
+    if not rims[cut] then return end
+    rig = rig or Rig.new("assets/characters/eyewear-catalog.glb")
+    local texture = "eyewear-finishes.png"
+    local shape = fitHead(look, targets)
+    add("eyewearFrame" .. cut, texture, 9, Fabrics.palette[look.frameColor] or Fabrics.palette[1], shape, rig)
+    add("eyewearLens" .. cut, texture, 9, nil, shape, rig).variant = cut < 18 and 1 or 0
+    targets.eyewearShort, targets.eyewearInset, targets.eyewearWide = nil, nil, nil
+    targets.eyewearReach, targets.eyewearEar = nil, nil
+end
+
+return Eyewear
