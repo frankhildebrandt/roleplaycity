@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 28. Dezember 2026
 
+- **[2026.12.12 · 200 neue Tattoos und die Spuren der Insel](cmd/lindenbote/history/2026.12.12.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587214671700693080) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/1d5a3cb3a24637b379a3134ef475fff13279d3d5)
+
 - **[2026.12.11 · 265 neue Teile für eure Garderobe](cmd/lindenbote/history/2026.12.11.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587211148892045463) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f18865f8e783da9ac1a46d853e85e2e629ac7a18)
 
 - **[2026.12.10 · Lindenholm bekommt eine Klangkulisse](cmd/lindenbote/history/2026.12.10.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587195042940985457) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/54a5ee7654c4aa29397d69d7cfd070fa6696dd6e)
