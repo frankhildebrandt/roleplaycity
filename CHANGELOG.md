@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 28. Dezember 2026
 
+- **[2026.12.13 · 14 neue Fahrzeuge und eure eigene Werkstatt](cmd/lindenbote/history/2026.12.13.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587222725125083269) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b4edb913117b539cf6d92c0d7c60afca65b38d09)
+
 - **[2026.12.12 · 200 neue Tattoos und die Spuren der Insel](cmd/lindenbote/history/2026.12.12.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587214671700693080) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/1d5a3cb3a24637b379a3134ef475fff13279d3d5)
 
 - **[2026.12.11 · 265 neue Teile für eure Garderobe](cmd/lindenbote/history/2026.12.11.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587211148892045463) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f18865f8e783da9ac1a46d853e85e2e629ac7a18)
