@@ -27,7 +27,7 @@ function Foot.new(pose, side, sign, sole)
     local height = ankle + sole.rise
     return setmetatable({
         sole = sole, sign = sign, height = height, rest = z, ball = ball + sole.thickness, front = front,
-        heelY = ankle - height*c - sole.heel*s, heelZ = sole.heel*c - height*s,
+        heelY = ankle - height*c - sole.heel*s, heelZ = sole.heel*c - height*s, flexion = max(0, crease - sole.pitch),
         planted = true, phase = 0, length = sqrt(height^2 + (front + tip)^2), slant = atan(height, front + tip),
         at = place(), from = place(), to = place(), release = 0, angle = 0, pitch = 0, swing = 0,
         ankle = {x = 0, y = 0, z = 0, pitch = 0, yaw = 0, bend = 0, knee = 0, free = 0, droop = 0, low = 0,
@@ -162,7 +162,7 @@ function Foot:roll(now, scale)
     local front = angle < 0 and -self.front or self.sole.heel
     local tip, spring = self.sole.tip, self.sole.spring
     local radius = self.height - (angle < 0 and self.ball or 0)
-    ankle.bend = min(crease - ankle.arch, max(0, -angle)) * (1 - smooth(s / 0.30))
+    ankle.bend = min(self.flexion, max(0, -angle)) * (1 - smooth(s / 0.30))
     local over = max(0, -angle) - ankle.bend
     local so, co = sin(over), cos(over)
     local toeLift = contact(tip, spring, so, co)

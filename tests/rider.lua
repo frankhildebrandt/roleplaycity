@@ -99,6 +99,8 @@ local function circuit(body, height, spec, cut)
         end
         for j, side in ipairs({"l", "r"}) do
             local foot = f.motion.gait.feet[j]
+            local x, _, _, w = f.pose:orientation("ball_" .. side)
+            assert(math.abs(2*math.atan2(x, w)) < 0.72001, "Zehen am Pedal überstreckt")
             grip(at, spec, car.steer, side, foot.sign)
             shoe(at, spec, car.crank, side, foot)
             count = count + 1
@@ -110,7 +112,8 @@ for _, spec in ipairs({cycles.bike, cycles.scooter, cycles.moped, cycles.motorbi
     for body = 1, 2 do
         for height = 1, 9 do
             circuit(body, height, spec, height%2 == 0 and 1 or 2)
-            circuit(body, height, spec, height%2 == 0 and 29 or 46)
+            circuit(body, height, spec, 29)
+            circuit(body, height, spec, 46)
         end
     end
 end

@@ -27,7 +27,7 @@ local function plant(gait, foot, t, x, y, z, pitch, knee, bend)
     a.yaw, a.free, a.bend = keep*a.yaw, keep*a.free, keep*a.bend + t*bend
 end
 
--- Work back from the contact patch to the ankle. On the flat pedal the toes stay level as the heel rises.
+-- Work back from the contact patch. A flat pedal can only use the toe flexion left by the shoe.
 return function(motion, spec, crank, offset, seat)
     local gait, scale = motion.gait, motion.scale
     for i, foot in ipairs(gait.feet) do
@@ -40,6 +40,7 @@ return function(motion, spec, crank, offset, seat)
             front = (front + foot.sole.tip - foot.sole.heel)/2
         end
         local pivot = spec.category == "Fahrrad" and foot.ball or 0
+        if pivot > 0 then pitch = max(pitch, -foot.flexion) end
         local c, s = cos(pitch), sin(pitch)
         local up = y/scale + pivot + (foot.height-pivot)*c - front*s
         local back = (z-seat)/scale + (foot.height-pivot)*s + front*c

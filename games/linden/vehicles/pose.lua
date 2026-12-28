@@ -15,6 +15,7 @@ local function grip(motion, side, sign, steer)
     p:rotate("hand_" .. side, -0.09 - 0.3*lift, sign*0.08, sign*(0.34 + 0.15*h))
 end
 
+-- Keep the seat and hands fixed. Raised heels use a steeper pedal angle to avoid overextending the ankle.
 return function(fleet, car, motion)
     local spec = car.spec or Chassis
     motion.vehicle = car
@@ -24,10 +25,11 @@ return function(fleet, car, motion)
     motion.x, motion.ground, motion.z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY, spec.seatZ)
     motion.yaw = car.yaw
     motion.pose:turn("spine_01", pitch, 0, roll)
+    local pedal = -0.55 + 0.8*motion.gait.arch
     for _, side in ipairs({"l", "r"}) do
         motion.pose:turn("thigh_" .. side, 0.195, 0, 0)
         motion.pose:turn("calf_" .. side, 0.55, 0, 0)
-        motion.pose:turn("foot_" .. side, -0.55, 0, 0)
+        motion.pose:turn("foot_" .. side, pedal, 0, 0)
     end
     if motion.hold.tablet < 0.1 then grip(motion, "l", -1, car.steer) end
     if motion.hold.amount < 0.1 then grip(motion, "r", 1, car.steer) end

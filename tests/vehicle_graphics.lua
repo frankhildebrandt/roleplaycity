@@ -2,6 +2,7 @@ local Game = require("games.linden")
 local Style = require("games.linden.client")
 local Scene = require("engine.client.scene")
 local Motion = require("games.linden.character.motion")
+local sole = require("games.linden.character.animation.soles")
 local Chassis = require("games.linden.vehicles.chassis")
 local Fleet = require("games.linden.vehicles")
 local world = require("engine.world").new(Game.layout)
@@ -26,6 +27,11 @@ local function contacts(motion, side, sign)
     local foot = "foot_" .. side
     local _, ankle = p:point(foot, p:pivot(foot))
     assert(ankle*motion.scale + motion.offset > 0.21, "Foot below the floor pan")
+    local qx, qy, qz, qw = p:orientation(foot)
+    assert(2*(qw*qx - qy*qz) > math.sin(-0.85), "Overextended ankle at the pedal")
+    local i = sign == -1 and 1 or 2
+    local _, heel, _, _, ball = motion.gait.feet[i]:contacts(p, motion.gait.legs[i])
+    assert(heel*motion.scale + motion.offset > 0.125 and ball > heel, "Shoe left the footwell")
     return math.sqrt(dx*dx + dy*dy + dz*dz)
 end
 
@@ -33,12 +39,14 @@ local worst = 0
 for body, name in ipairs({"male", "female"}) do
     local rig = Rig.new("assets/characters/" .. name .. ".glb")
     for height = 1, 9 do
-        local motion = Motion.new(rig:pose(), body, height)
-        for i = -2, 2 do
-            car.steer = i*0.31
-            motion:apply(player, 0)
-            fleet:pose(player, motion)
-            worst = math.max(worst, contacts(motion, "l", -1), contacts(motion, "r", 1))
+        for _, cut in ipairs({1, 29, 46}) do
+            local motion = Motion.new(rig:pose(), body, height, nil, sole(body, cut))
+            for i = -2, 2 do
+                car.steer = i*0.31
+                motion:apply(player, 0)
+                fleet:pose(player, motion)
+                worst = math.max(worst, contacts(motion, "l", -1), contacts(motion, "r", 1))
+            end
         end
     end
 end
@@ -81,4 +89,4 @@ capture("cockpit", -0.39, 1.28, -0.08, -0.39, 1.02, -1.5, 70, true)
 capture("fahrt", -3.1, 1.62, 4.8, 0, 0.8, 0.25, 36)
 world.environment = Game.environment.preview(23, 0, {0.4, 0, 0.1, 0.6})
 capture("nacht", 0.42, 3.2, 6.4, 0, 1.05, -2, 51)
-print(("PASS vehicle graphics | 180 grips, maximum offset %.1f mm"):format(worst*1000))
+print(("PASS vehicle graphics | 540 grips, maximum offset %.1f mm"):format(worst*1000))
