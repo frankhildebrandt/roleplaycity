@@ -54,16 +54,6 @@ local function mesh(build, ...)
     return g
 end
 
--- Compose the local X hinge after the car's roll. The renderer takes Y-X-Z Euler angles.
-local function swing(yaw, pitch, roll, angle)
-    if roll == 0 or angle == 0 then return yaw, pitch+angle, roll end
-    local cp, sp, cr, sr = cos(pitch), sin(pitch), cos(roll), sin(roll)
-    local c, s = cos(angle), sin(angle)
-    return yaw + atan2(sr*s, cp*c-sp*cr*s),
-           math.asin(math.max(-1, math.min(1, cp*cr*s+sp*c))),
-           atan2(cp*sr, cp*cr*c-sp*s)
-end
-
 local function ease(t)
     t = math.max(0, math.min(1, t))
     return t*t*(3-2*t)
@@ -90,11 +80,11 @@ return function(model)
             renderer:draw(cache.tray, x, b, d, car.yaw, pitch, roll)
         end
         local x, b, d = Chassis.mount(car, pitch, roll, 0, y-drop, model.pivot)
-        renderer:draw(cache.bow, x, b, d, swing(car.yaw, pitch, roll, angle))
+        renderer:draw(cache.bow, x, b, d, Chassis.swing(car.yaw, pitch, roll, angle))
         local lift = 0.245*sin(math.pi*progress) + 0.018*progress
         local dy = y - drop + h*cos(angle) - z*sin(angle)
         local dz = model.pivot + h*sin(angle) + z*cos(angle)
         x, b, d = Chassis.mount(car, pitch, roll, 0, dy, dz)
-        renderer:draw(cache.canopy, x, b, d, swing(car.yaw, pitch, roll, lift))
+        renderer:draw(cache.canopy, x, b, d, Chassis.swing(car.yaw, pitch, roll, lift))
     end
 end

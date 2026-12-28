@@ -42,6 +42,12 @@ if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
+if arg[2] == "convertibles" then return require("tests.convertibles_graphics") end
+if arg[2] == "cycles" then return require("tests.cycles_graphics") end
+if arg[2] == "rider" then return require("tests.rider_graphics") end
+if arg[2] == "custom_wheels" then return require("tests.custom_wheels_graphics") end
+if arg[2] == "fleet" then return require("tests.fleet_graphics") end
+if arg[2] == "garage" then return require("tests.garage_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
 if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end

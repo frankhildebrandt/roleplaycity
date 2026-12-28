@@ -1,7 +1,10 @@
 local Chassis = {
     halfWidth = 1.035, halfLength = 2.04, height = 1.64,
     axle = 1.23, track = 0.765, radius = 0.325,
-    seatX = -0.39, seatZ = -0.08,
+    seatX = -0.39, seatY = 0, seatZ = -0.08,
+    name = "Lindenkai 4", category = "Stadtwagen",
+    stripeX = 0.897, stripeY = 0.49, stripeZ = 0, stripeLength = 1.62,
+    roofY = 1.613, roofZ = 0.35, lightX = 0.612, lightY = 0.64, lightZ = -2,
     steeringY = 0.955, steeringZ = -0.53, rake = -0.35,
 }
 
@@ -27,6 +30,16 @@ function Chassis.mount(car, pitch, roll, x, y, z)
     y, z = y*c - z*s, y*s + z*c
     x, z = Chassis.point(car, x, z)
     return x, car.y + y, z
+end
+
+-- Compose the local X hinge after the car's roll. The renderer takes Y-X-Z Euler angles.
+function Chassis.swing(yaw, pitch, roll, angle)
+    if roll == 0 or angle == 0 then return yaw, pitch+angle, roll end
+    local cp, sp, cr, sr = math.cos(pitch), math.sin(pitch), math.cos(roll), math.sin(roll)
+    local c, s = math.cos(angle), math.sin(angle)
+    return yaw + math.atan2(sr*s, cp*c-sp*cr*s),
+           math.asin(math.max(-1, math.min(1, cp*cr*s+sp*c))),
+           math.atan2(cp*sr, cp*cr*c-sp*s)
 end
 
 return Chassis

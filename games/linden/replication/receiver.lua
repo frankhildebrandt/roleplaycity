@@ -1,5 +1,6 @@
 local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
+local Garage = require("games.linden.replication.garage")
 local Receiver = {}
 Receiver.__index = Receiver
 
@@ -17,9 +18,10 @@ function Receiver.new(world)
             Pose.apply(world, object, original, 1)
         end
     end
+    Garage.reset(cars)
     world.replicationOrigins = {}
     return setmetatable({
-        world = world, cars = cars, bodies = bodies, ticks = {}, pending = {},
+        world = world, cars = cars, bodies = bodies, ticks = {}, pending = {}, fittings = {}, roofs = {},
         edge = world.grid and world.grid.edge or 24600,
     }, Receiver)
 end
@@ -48,6 +50,7 @@ end
 
 -- A late reliable packet can contain both an outdated car and a still-current chair.
 function Receiver:receive(data)
+    if type(data) == "string" and data:sub(1, 5) == "obj G" then return Garage.receive(self, data) end
     local tick, changes, initial = Packet.decode(data, self)
     if not tick then return false end
     local applied = false
@@ -64,6 +67,7 @@ end
 -- Finish each transition in one sample interval even when the frame rate varies.
 function Receiver:update(dt)
     if not (dt > 0) then return end
+    Garage.update(self, dt)
     for object, target in pairs(self.pending) do
         local remaining = target.remaining
         if remaining - dt < 1e-8 then

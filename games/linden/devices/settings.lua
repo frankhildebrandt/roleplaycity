@@ -8,6 +8,7 @@ local rows = {
     {"J", "Gesten und Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
+    {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
 
     {"I / dann B", "Kleidung / Taschen und Geld"}, {"K", "Laden, Studio, Umkleide"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},

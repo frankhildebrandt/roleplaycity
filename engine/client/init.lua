@@ -195,6 +195,8 @@ function Client:render(time, capture)
     local afterSubmit
     if editing then
         self.editor:render(self.scene.renderer, time)
+    elseif player and not paused and self.hud and self.hud.preview then
+        self.hud.preview:render(self.scene.renderer, time)
     elseif player then
         for id, actor in pairs(self.actors.visible) do
             local source = inbox and id == inbox.speaker and 0 or id

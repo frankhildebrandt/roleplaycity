@@ -54,7 +54,7 @@ end
 -- Recover whole turns lost between packets using travel along the car's forward axis.
 local function roll(p, target, heading)
     local dx, dz = target.x - p.x, target.z - p.z
-    local expected = (dx * math.sin(heading) + dz * math.cos(heading)) / Chassis.radius
+    local expected = (dx * math.sin(heading) + dz * math.cos(heading)) / (p.spec or Chassis).radius
     return expected + angle(target.wheel - p.wheel - expected)
 end
 
@@ -65,8 +65,11 @@ function Pose.apply(world, p, target, t)
         x, y, z = mix(p.x, x, t), mix(p.y, y, t), mix(p.z, z, t)
     end
     if p.yaw then
+        local turn = angle(target.yaw - p.yaw)
+        if p.spec and p.spec.crank then
+            p.crank = angle(p.crank + roll(p, target, p.yaw + turn/2) * t / 2.5)
+        end
         if t < 1 then
-            local turn = angle(target.yaw - p.yaw)
             p.wheel = angle(p.wheel + roll(p, target, p.yaw + turn/2) * t)
             p.yaw = angle(p.yaw + turn * t)
             p.speed, p.steer = mix(p.speed, target.speed, t), mix(p.steer, target.steer, t)

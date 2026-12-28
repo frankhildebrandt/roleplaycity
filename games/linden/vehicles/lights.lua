@@ -2,7 +2,19 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Lights = {}
 
 -- Only occupied cars light their lenses. A reversing car also shows two white lamps.
-function Lights.build(g, reverse)
+function Lights.build(g, reverse, spec)
+    if spec and spec.cycle then return spec.lights(g) end
+    if spec and spec ~= Chassis then
+        for side = -1, 1, 2 do
+            local x, y, z = side*spec.lightX, spec.lightY, spec.lightZ - 0.002
+            g:box(x,y,z, 0.18,0.052,0.004,0x18fff2d6)
+            g:box(x,y+0.014,z-0.003, 0.156,0.009,0.003,0x01fffdf0)
+            x, y, z = side*spec.tailX, spec.tailY, spec.tailZ + 0.002
+            g:box(x,y,z, 0.16,0.06,0.004,0x18ec3225)
+            if reverse then g:box(x,y-0.017,z+0.003, 0.13,0.021,0.004,0x01fffbde) end
+        end
+        return
+    end
     for side = -1, 1, 2 do
         local x = side*0.612
         g:tube(x,0.636,-1.993, x,0.636,-1.998, 0.102,0.099,12,0x18fff0cd)
@@ -15,9 +27,10 @@ end
 
 -- Queue contact shadows before Renderer:begin consumes the next pass's lighting.
 function Lights.contacts(renderer, car, pitch, roll)
-    for side = -1, 1, 2 do
+    local spec = car.spec or Chassis
+    for side = -1, spec.cycle and -1 or 1, 2 do
         for axle = -1, 1, 2 do
-            local u, v = side*Chassis.track, axle*Chassis.axle
+            local u, v = side*spec.track, axle*spec.axle
             local x, y, z = Chassis.mount(car, pitch, roll, u-0.085, 0, v)
             renderer:contact(x, y, z, Chassis.mount(car, pitch, roll, u+0.085, 0, v))
         end
@@ -27,9 +40,10 @@ end
 -- Moist air shows the light of each lamp until the road or a wall ends it.
 local function cones(renderer, car, range, power)
     local dx, dz = -math.sin(car.yaw), -math.cos(car.yaw)
-    for side = -1, 1, 2 do
-        local x, z = Chassis.point(car, side * 0.612, -2)
-        renderer:beam(x, car.y + 0.64, z, dx, -0.035, dz, range, 0.965, 0xffedcd, 0.8 * power, 0)
+    local spec = car.spec or Chassis
+    for side = -1, spec.cycle and -1 or 1, 2 do
+        local x, z = Chassis.point(car, side * spec.lightX, spec.lightZ)
+        renderer:beam(x, car.y + spec.lightY, z, dx, -0.035, dz, range, 0.965, 0xffedcd, 0.8 * power, 0)
     end
 end
 
@@ -37,9 +51,11 @@ end
 function Lights.road(renderer, world, car)
     local power = world.environment and world.environment.lamps or 0
     if power <= 0 then return end
-    local range = 6.2 + math.max(car.speed, 0)*0.18
+    local spec = car.spec or Chassis
+    if spec.cycle then power = power * 0.6 end
+    local range = 6.2 + math.max(0, -spec.lightZ - 2) + math.max(car.speed, 0)*0.18
     local x, z = Chassis.point(car, 0, -range)
-    local from = {x = car.x, y = car.y+0.7, z = car.z}
+    local from = {x = car.x, y = car.y+spec.lightY+0.06, z = car.z}
     local to = {x = x, y = world:height(x, z)+1.12, z = z}
     local t = world:trace(from, to, 0.28)
     local y = from.y + t*(to.y-from.y)

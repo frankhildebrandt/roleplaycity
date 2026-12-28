@@ -56,10 +56,25 @@ local function viewpoint(camera, player, avatar)
             camera.yaw = (camera.yaw + camera.driverYaw - motion.yaw) % (2 * math.pi)
         end
         camera.driverYaw, camera.car = motion.yaw, player.state.car
-        camera.height, camera.lastFirst, camera.seated = 1.28, camera.first, nil
+        local car = motion.vehicle
+        camera.lastFirst, camera.seated = camera.first, nil
+        camera.extra, camera.rise = 2.8, 1.95
+        camera.height = 1.28
+        if car and car.spec.cycle then
+            camera.height, camera.extra = motion.eyeY, 1.1
+            if camera.first and motion.eyeX then
+                return {x = motion.eyeX, ground = motion.ground, z = motion.eyeZ}
+            end
+        elseif car and not camera.first then
+            local spec = car.spec
+            camera.height = math.max(1.28, spec.height*0.88)
+            camera.extra = 2.8 + math.max(0, spec.halfLength-2)*1.7
+            camera.rise = math.max(1.95, spec.height + 0.3)
+            return {x = car.x, z = car.z, ground = car.y}
+        end
         return motion
     end
-    camera.car = nil
+    camera.car, camera.extra, camera.rise = nil, nil, nil
     ladderCamera(camera, player.state, motion)
     if player.state.sitting then
         if not camera.seated or camera.lastFirst ~= camera.first then

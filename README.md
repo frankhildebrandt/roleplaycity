@@ -44,7 +44,7 @@ Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** find
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Über **E** steigt ihr am Lindenkai oder an sieben weiteren Standorten in [fahrbare Autos](docs/autos.md). Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit derselben Taste hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
+Am **Autohaus** könnt ihr alle 15 [Fahrzeugmodelle](docs/autos.md) ausprobieren. **E** steigt ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit derselben Taste hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 

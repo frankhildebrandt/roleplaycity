@@ -32,13 +32,14 @@ function Wheels.build(g)
 end
 
 -- Distant wheels share a single draw with the body.
-function Wheels.fixed(g, far)
+function Wheels.fixed(g, far, spec, tint)
+    spec = spec or Chassis
     for side = -1, 1, 2 do
         for axle = -1, 1, 2 do
-            local x, y, z = side*Chassis.track, Chassis.radius, axle*Chassis.axle
-            local face = x + side*0.104
-            g:tube(x-side*0.1,y,z, face,y,z, y,y,far and 6 or 10,0x272b2e)
-            if not far then g:tube(face,y,z, face+side*0.012,y,z, 0.19,0.18,8,0xb7bbb3) end
+            local x, y, z = side*spec.track, spec.radius, axle*spec.axle
+            local face = x + side*y*0.32
+            g:tube(x-side*y*0.31,y,z, face,y,z, y,y,far and 6 or 10,0x272b2e)
+            if not far then g:tube(face,y,z, face+side*0.012,y,z, y*0.61,y*0.58,10,tint or 0xb7bbb3) end
         end
     end
 end

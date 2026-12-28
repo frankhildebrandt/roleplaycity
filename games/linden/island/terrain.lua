@@ -114,7 +114,7 @@ local terrace, paved = require("games.linden.island.terraces")(natural, fade)
 
 local function land(x, z)
     local y, distance = natural(x, z)
-    if distance < 0 or (abs(x) < 280 and abs(z) < 230) or yard(x, z) then return y, distance end
+    if distance < 0 or (abs(x) <= 280 and abs(z) < 230) or yard(x, z) then return y, distance end
     local gap, segment, t = Lanes.nearest(x, z, true)
     if gap < 12 then
         local level = segment.road.grade(segment.start + t)
@@ -130,7 +130,7 @@ local function forecourt(x, z)
     if abs(x - studio.x) <= 16 and z >= studio.z - 20 and z <= studio.z + 25 then return true end
     if yard(x, z) or (abs(x - market.x) <= 45 and z > market.z + 30 and z <= market.z + 38) then return true end
     if abs(x - atelier.x) <= 10 and z < atelier.z and z > atelier.z - 18 then return true end
-    if abs(x - showroom.x - 2) <= 18 and z >= showroom.z and z <= showroom.z + 16 then return true end
+    if abs(x - showroom.x - 2) <= 26 and z >= showroom.z and z <= showroom.z + 16 then return true end
     if abs(z - station.z) <= 6 and x >= station.x and x <= station.x + 23 then return true end
     if abs(x - motel.x - 12) <= 16 and z >= motel.z and z <= motel.z + 11 then return true end
     return (abs(x - motel.x) <= 3 or abs(x - motel.x - 17) <= 2.4)

@@ -2,6 +2,7 @@ local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
+local Tuning = require("games.linden.vehicles.tuning")
 local Record = {}
 
 -- Replacing a character preserves balances and accrued online time without a second welcome payment.
@@ -48,9 +49,10 @@ end
 function Record.encode(e)
     if not valid(e) then return end
     local pocket, pack, locker = encodeBag(e, "pocket"), encodeBag(e, "pack"), encodeBag(e, "locker")
-    if not pocket or not pack or not locker then return end
+    local garage = Tuning.save(e.garage)
+    if not pocket or not pack or not locker or not garage then return end
     return ("%d:%d:%d:%d:%d:%s:%d:%d:%d:%d:%d:%s:%s:%s"):format(e.revision, e.cash, e.bank,
-        e.hunger, e.thirst, e.effect or "-", e.remaining, e.risk, e.rest, e.online, e.ticks, pocket, pack, locker)
+        e.hunger, e.thirst, e.effect or "-", e.remaining, e.risk, e.rest, e.online, e.ticks, pocket, pack, locker) .. garage
 end
 
 local function decodeBag(code)
@@ -66,11 +68,13 @@ end
 
 -- A malformed balance or stack must fail the whole record, never overwrite it with starter money.
 function Record.decode(data)
-    if type(data) ~= "string" or #data > 192 then return end
+    if type(data) ~= "string" or #data > 304 then return end
+    local body, rows = data:match("^(.*):G([%w_%-]+)$")
     local revision, cash, bank, hunger, thirst, effect, remaining, risk, rest, online, ticks, pocket, pack, locker =
-        data:match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
+        (body or data):match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
     if not cash then return end
     local e = {
+        garage = rows and Tuning.read(rows),
         revision = tonumber(revision), cash = tonumber(cash), bank = tonumber(bank),
         hunger = tonumber(hunger), thirst = tonumber(thirst),
         remaining = tonumber(remaining), risk = tonumber(risk), rest = tonumber(rest),

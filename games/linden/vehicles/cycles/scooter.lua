@@ -5,7 +5,7 @@ local Wheels = require("games.linden.vehicles.cycles.wheels")
 local black, metal, rubber = 0x263138, 0x9ca9aa, 0x18242b
 
 local scooter = {
-    name = "Kaimücke", category = "E-Scooter",
+    name = "Kaimücke", category = "E-Scooter", electric = true,
     halfWidth = 0.30, halfLength = 0.61, height = 1.24,
     axle = 0.465, radius = 0.13, seatY = 0.165, seatZ = 0.055,
     handleY = 0.31, handleZ = -0.465, gripX = 0.225, gripY = 1.19, gripZ = -0.36,

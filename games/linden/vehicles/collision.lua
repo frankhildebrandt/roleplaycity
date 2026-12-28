@@ -1,11 +1,9 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local abs, max, cos, sin = math.abs, math.max, math.cos, math.sin
-local width, depth = Chassis.halfWidth, Chassis.halfLength
-local radius = math.sqrt(width*width + depth*depth)
 local Collision = {}
 
 -- Test the two axes of each rectangle, including rotated doors and very thin railings.
-local function overlaps(dx, dz, c, s, w, d, u, v)
+local function overlaps(dx, dz, c, s, w, d, u, v, width, depth)
     local a, b = abs(c*u + s*v), abs(c*v - s*u)
     return abs(dx*c - dz*s) < width + w*a + d*b
        and abs(dx*s + dz*c) < depth + d*a + w*b
@@ -16,6 +14,8 @@ end
 function Collision.pedestrian(cars, x, z, reach)
     for _, car in ipairs(cars) do
         local dx, dz = x - car.x, z - car.z
+        local spec = car.spec or Chassis
+        local width, depth, radius = spec.halfWidth, spec.halfLength, spec.extent
         if abs(dx) < radius + reach and abs(dz) < radius + reach then
             local c, s = cos(car.yaw), sin(car.yaw)
             local u = max(0, abs(dx*c - dz*s) - width)
@@ -26,7 +26,7 @@ function Collision.pedestrian(cars, x, z, reach)
     return false
 end
 
-local function submerged(terrain, x, z, c, s)
+local function submerged(terrain, x, z, c, s, width, depth)
     for sign = -1, 1, 2 do
         local u, v = x + sign * depth*s, z + sign * depth*c
         if terrain.blocked(u + width*c, v - width*s) or terrain.blocked(u - width*c, v + width*s) then
@@ -36,18 +36,25 @@ local function submerged(terrain, x, z, c, s)
 end
 
 -- Mirror World:blocked's door and vertical clearance rules over the full footprint.
-function Collision.blocked(fleet, car, x, y, z, yaw)
+function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
     local c, s = cos(yaw), sin(yaw)
+    local spec, fit = car.spec or Chassis, proposal or car.fit
+    local width, depth, height = spec.halfWidth, spec.halfLength, spec.height
+    if spec.cycle and car.driver then height = 2.1 end
+    if spec.roofY and fit and fit.service > 0 then height = max(height, spec.roofY + 0.25) end
     local rx = abs(c)*width + abs(s)*depth
     local rz = abs(s)*width + abs(c)*depth
     local world = fleet.world
     if max(abs(x) + rx, abs(z) + rz) > world.grid.edge then return true end
-    if world.terrain and submerged(world.terrain, x, z, c, s) then return true end
+    if world.terrain and submerged(world.terrain, x, z, c, s, width, depth) then return true end
     for _, other in ipairs(fleet.list) do
         if other ~= car then
             local dx, dz = x - other.x, z - other.z
+            local otherSpec = other.spec or Chassis
+            local radius = otherSpec.extent
             if abs(dx) < rx + radius and abs(dz) < rz + radius
-                and overlaps(dx, dz, c, s, width, depth, cos(other.yaw), sin(other.yaw)) then return true end
+                and overlaps(dx, dz, c, s, otherSpec.halfWidth, otherSpec.halfLength,
+                             cos(other.yaw), sin(other.yaw), width, depth) then return true end
         end
     end
     for _, player in pairs(world.players or {}) do
@@ -66,8 +73,8 @@ function Collision.blocked(fleet, car, x, y, z, yaw)
         local dx, dz = x - box.x, z - box.z
         local r = (box.w + box.d) / 2
         if abs(dx) < rx + r and abs(dz) < rz + r
-            and (not box.volume or (box.y < y + Chassis.height and box.y + box.h > y + (box.step or 0.04)))
-            and overlaps(dx, dz, c, s, box.w/2, box.d/2, box.cos or 1, box.sin or 0) then return true end
+            and (not box.volume or (box.y < y + height and box.y + box.h > y + (box.step or 0.04)))
+            and overlaps(dx, dz, c, s, box.w/2, box.d/2, box.cos or 1, box.sin or 0, width, depth) then return true end
     end)
 end
 

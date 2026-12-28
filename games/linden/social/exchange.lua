@@ -87,6 +87,9 @@ function Exchange:receive(player, data)
     if data:sub(1, 5) == "econ " and self.sim.game.id == "linden" then
         return Economy.receive(self, player, data:sub(6))
     end
+    if data == "roof" and self.sim.game.id == "linden" then
+        return require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
+    end
     local device = data:match("^device ([012])$")
     if device then
         player.device = device ~= "0" and tonumber(device) or nil

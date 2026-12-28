@@ -8,8 +8,9 @@ end
 
 local function forecourt(site)
     for _, z in ipairs({2, 6}) do
-        site:row("autohaus_pflaster", {x = -14, z = z, dx = 4, count = 9})
+        site:row("autohaus_pflaster", {x = -22, z = z, dx = 4, count = 13})
     end
+    site:row("autohaus_pflaster", {x = -22, z = -2, dx = 4, count = 2})
     for _, x in ipairs({14, 18}) do
         site:row("autohaus_pflaster", {x = x, z = -2, dz = -4, count = 4})
     end

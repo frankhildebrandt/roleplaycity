@@ -84,6 +84,10 @@ end
 
 function Actions:control(view, dt)
     if not view.me or not view.inbox then return false end
+    if self.preview then
+        self.preview:control(view, dt)
+        return true
+    end
     self:sync(view)
     if not window.focused() then return true end
     if not self.device then

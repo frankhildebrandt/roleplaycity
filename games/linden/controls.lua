@@ -16,7 +16,7 @@ local function read(camera, dt, dispatch, me)
     elseif input.pressed(key.f3) or pressed("O") then screen = "settings"
     elseif pressed("J") then screen = "gestures"
     elseif pressed("I") then screen = "sheet"
-    elseif pressed("K") then screen = "editor" end
+    elseif pressed("K") then screen = me and me.state and me.state.car and "garage" or "editor" end
     if screen then
         dispatch(screen)
         return 0, 0, false, false
@@ -45,6 +45,7 @@ local function read(camera, dt, dispatch, me)
     if me and me.state and me.state.climb then return 0, -forward, false, input.down(string.byte("V")) end
     local right = axis(string.byte("D"), string.byte("A"))
     if me and me.state and me.state.car then
+        if pressed("N") then dispatch("app roof") end
         return right, -forward, input.down(key.shift), input.down(string.byte("V"))
     end
     local length = math.max(1, math.sqrt(forward^2 + right^2))

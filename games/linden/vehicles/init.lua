@@ -2,6 +2,8 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
 local parking = require("games.linden.vehicles.parking")
 local drive = require("games.linden.vehicles.drive")
+local models = require("games.linden.vehicles.catalog")
+local Tuning = require("games.linden.vehicles.tuning")
 local Fleet = {}
 Fleet.__index = Fleet
 local radius, reach = 0.32, 2.5
@@ -10,9 +12,11 @@ function Fleet.new(world)
     local list = {}
     for id, spot in ipairs(parking) do
         list[id] = {
-            id = id, model = spot.model, x = spot.x, z = spot.z, y = world:height(spot.x, spot.z),
+            id = id, model = spot.model or 1, kind = spot.kind or 1, spec = models[spot.kind or 1],
+            x = spot.x, z = spot.z, y = world:height(spot.x, spot.z), roof = 0, crank = 0,
             yaw = math.rad(spot.yaw), speed = 0, steer = 0, wheel = 0,
         }
+        Tuning.apply(list[id], Tuning.stock)
     end
     return setmetatable({world = world, list = list}, Fleet)
 end
@@ -27,6 +31,15 @@ local function visible(world, car, x, z)
     return world:trace(from, to, 0.1) == 1
 end
 
+-- Measure the closest door at the driver's row so a narrow neighbour cannot steal a truck's entry.
+local function door(car, player)
+    local x, z = Chassis.point(car, 0, car.spec.seatZ)
+    local dx, dz = x - player.x, z - player.z
+    if dx*dx + dz*dz >= reach*reach then return math.huge end
+    local c, s = math.cos(car.yaw), math.sin(car.yaw)
+    return (math.abs(dx*c - dz*s) - car.spec.halfWidth)^2 + (dx*s + dz*c)^2
+end
+
 -- Never redirect an interaction with an occupied car to a different car beside it.
 function Fleet:nearest(player)
     local state = player.state
@@ -35,7 +48,7 @@ function Fleet:nearest(player)
     local nearest, best = nil, reach^2
     for _, car in ipairs(self.list) do
         if car.driver == player.id then return end
-        local distance = (car.x - player.x)^2 + (car.z - player.z)^2
+        local distance = door(car, player)
         if distance < best and visible(self.world, car, player.x, player.z) then
             nearest, best = car, distance
         end
@@ -55,11 +68,14 @@ local function occupied(world, players, player, x, z)
 end
 
 -- Try the driver's door first, then the passenger door and the ends of the vehicle.
-local exits = {{-1.48, 0}, {1.48, 0}, {-1.48, 1}, {1.48, 1}, {-1.48, -1}, {1.48, -1}, {0, 2.5}, {0, -2.5}}
+local exits = {{-1, 0}, {1, 0}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}, {0, 1}, {0, -1}}
 
 local function exit(fleet, car, player, players)
+    local spec = car.spec
     for _, point in ipairs(exits) do
-        local x, z = Chassis.point(car, point[1], point[2])
+        local u = point[1] * (spec.halfWidth + 0.445)
+        local v = u == 0 and point[2]*(spec.halfLength+0.46) or spec.seatZ + point[2]
+        local x, z = Chassis.point(car, u, v)
         if not fleet:blocked(x, z, radius) and not fleet.world:blocked(x, z, radius)
             and not occupied(fleet.world, players, player, x, z) and visible(fleet.world, car, x, z) then return x, z end
     end
@@ -73,7 +89,7 @@ local function park(car, player, x, z)
 end
 
 local function seat(car, player)
-    player.x, player.z = Chassis.point(car, Chassis.seatX, Chassis.seatZ)
+    player.x, player.z = Chassis.point(car, car.spec.seatX, car.spec.seatZ)
     player.yaw, player.speed = car.yaw, 0
 end
 
@@ -89,6 +105,8 @@ function Fleet:use(player, players)
     end
     local car = self:nearest(player)
     if not car then return false end
+    local garage = player.economy and player.economy.garage
+    Tuning.apply(car, garage and garage[car.kind] or Tuning.stock)
     player.standing = {x = player.x, z = player.z, yaw = player.yaw}
     state.car, state.sitting, player.move, car.driver = car.id, true, nil, player.id
     seat(car, player)
@@ -109,7 +127,7 @@ function Fleet:step(player, move, dt)
     drive(self, car, move, dt)
     seat(car, player)
     local spot = player.standing
-    if (spot.x - car.x)^2 + (spot.z - car.z)^2 > 3^2 or self:blocked(spot.x, spot.z, radius) then
+    if (spot.x - player.x)^2 + (spot.z - player.z)^2 > 3^2 or self:blocked(spot.x, spot.z, radius) then
         local x, z = exit(self, car, player)
         if x then spot.x, spot.z, spot.yaw = x, z, car.yaw end
     end

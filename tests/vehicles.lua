@@ -82,4 +82,4 @@ assert(fleet:leave(b) and not fleet:leave(b))
 
 require("tests.vehicle_collision")
 require("tests.vehicle_render")
-print("PASS vehicles | 10 bays, spawn, seats, gears, steering, collision and mesh reuse")
+print("PASS vehicles | 24 bays, spawn, seats, gears, steering, collision and mesh reuse")

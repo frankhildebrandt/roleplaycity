@@ -16,9 +16,12 @@ local function grip(motion, side, sign, steer)
 end
 
 return function(fleet, car, motion)
-    if motion.seated < 0.95 then return end
+    local spec = car.spec or Chassis
+    motion.vehicle = car
     local pitch, roll = slope(fleet, car)
-    motion.x, motion.ground, motion.z = Chassis.mount(car, pitch, roll, Chassis.seatX, 0, Chassis.seatZ)
+    if spec.cycle then return require("games.linden.vehicles.rider")(fleet, car, motion, spec, pitch, roll) end
+    if motion.seated < 0.95 then return end
+    motion.x, motion.ground, motion.z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY, spec.seatZ)
     motion.yaw = car.yaw
     motion.pose:turn("spine_01", pitch, 0, roll)
     for _, side in ipairs({"l", "r"}) do

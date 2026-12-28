@@ -4,7 +4,7 @@ local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
 Hud.__index = Hud
-Hud.screens = {phone = true, tablet = true, map = true, help = true}
+Hud.screens = {garage = true, phone = true, tablet = true, map = true, help = true}
 
 function Hud.new(fonts, dispatch)
     return setmetatable({
@@ -18,7 +18,8 @@ function Hud:reset()
 end
 
 function Hud:dismiss(disconnected)
-    if self.device and not disconnected then self:send("device 0") end
+    if self.device and not self.preview and not disconnected then self:send("device 0") end
+    self.preview = nil
     self.map:cancel()
     self.device, self.app, self.number, self.frame, self.peekBox = nil, nil, nil, nil, nil
     self.banner, self.alert, self.sent, self.scrollAnchor = nil, nil, nil, nil
@@ -50,6 +51,15 @@ end
 function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
+    if action == "garage" then
+        local car = view.world.vehicles.list[view.me.state.car]
+        if not car or car.driver ~= view.me.id then return end
+        if car.speed ~= 0 then return inbox:notify("Werkstatt", "Halte zuerst an und drücke nochmals K.") end
+        self.preview = require("games.linden.vehicles.workshop").new(car, self)
+        self.device, self.app = "garage", "garage"
+        self.preview:request(inbox)
+        return
+    end
     local app, number = "home", nil
     self.device = action == "phone" and "phone" or "tablet"
     if action == "phone" then
@@ -75,6 +85,7 @@ end
 
 function Hud:present(view, time)
     if view.status then return connecting(self.fonts, view) end
+    if self.preview then return self.preview:draw() end
     self:sync(view)
     if self.device then return display(self, view, time) end
     self:peek()

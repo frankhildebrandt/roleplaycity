@@ -140,6 +140,7 @@ foreach(suite world seating streaming island streets island_map objects cafe wor
               tattoos
               duty
               movable duty_rooms duty_looks permissions
+              touring utility transit convertibles cycles rider rider_transition custom_wheels garage
               rest vehicles interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")

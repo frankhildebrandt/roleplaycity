@@ -1,5 +1,4 @@
 local Chassis = require("games.linden.vehicles.chassis")
-local axle, track = Chassis.axle, Chassis.track
 
 -- Share the same road plane between the driver, wheels, shadow, reflection and colour pass.
 return function(fleet, car)
@@ -10,7 +9,8 @@ return function(fleet, car)
         fleet.slopes[car.id] = plane
     end
     if car.x ~= plane.x or car.z ~= plane.z or car.yaw ~= plane.yaw then
-        local world = fleet.world
+        local world, spec = fleet.world, car.spec or Chassis
+        local axle, track = spec.axle, math.max(0.16, spec.track)
         local left = world:height(Chassis.point(car, -track, 0))
         local right = world:height(Chassis.point(car, track, 0))
         local front = world:height(Chassis.point(car, 0, -axle))
@@ -19,5 +19,6 @@ return function(fleet, car)
         plane.pitch = math.atan((front - back) / (2 * axle))
         plane.roll = math.atan((right - left) / (2 * track))
     end
-    return plane.pitch, plane.roll
+    local lean = car.spec and car.spec.cycle and -0.49 * math.tanh(car.speed^2 * car.steer / 16) or 0
+    return plane.pitch, plane.roll + lean
 end

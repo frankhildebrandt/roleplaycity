@@ -43,6 +43,7 @@ function Avatar:animate(player, time, actors, world)
     motion.ground = (layer and layer:height(motion.x, motion.z) or 0) + (player.lift or player.state.lift or 0)
     self.interactions:apply(player, time, motion, layer)
     self.rest:apply(player, time, motion, layer)
+    motion.vehicle = nil
     if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
     if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end

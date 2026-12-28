@@ -11,13 +11,16 @@ local stops = {"kai", "kai", "markt", "autohaus", "baudi", "baudi", "krankenhaus
 local function walk(world, car, target)
     local p = Game.spawn(1, "Gast")
     assert(Island.travel(world, p, target, Game.radius, {p}))
-    local x, z = Chassis.point(car, -1.48, 0)
-    if car.id == 2 then
+    local x, z = Chassis.point(car, -car.spec.halfWidth-0.47, car.spec.seatZ)
+    if target == "autohaus" then
+        world:move(p, 0, 6.1-p.z, Game.radius)
+        world:move(p, x-p.x, 0, Game.radius)
+    elseif car.id == 2 then
         world:move(p, 0, 9.5-p.z, Game.radius)
         world:move(p, x-p.x, 0, Game.radius)
     end
     world:move(p, x-p.x, z-p.z, Game.radius)
-    assert(world.vehicles:nearest(p) == car, "Unreachable from " .. target)
+    assert(world.vehicles:nearest(p) == car, "Unreachable from " .. target .. " at " .. car.id .. " from " .. p.x .. "," .. p.z)
     return p
 end
 
@@ -59,8 +62,9 @@ end
 
 return function(world)
     local replica = Fleet.new(world)
-    assert(#replica.list == #stops)
-    for id, target in ipairs(stops) do
+    assert(#replica.list == #stops + 14)
+    for id = 1, #replica.list do
+        local target = stops[id] or "autohaus"
         local fleet = Fleet.new(world)
         world.vehicles = fleet
         local car, copy = fleet.list[id], replica.list[id]

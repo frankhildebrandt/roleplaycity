@@ -21,6 +21,19 @@ local function seat(g, x, near)
     end
 end
 
+function Interior.dials(g, spec)
+    local y, z = spec.seatY + 0.927, spec.seatZ - 0.612
+    for sign = -1, 1, 2 do
+        local x = spec.seatX + sign*0.087
+        g:tube(x,y,z-0.138, x,y,z-0.012, 0.084,0.082,20,0x35444a)
+        g:tube(x,y,z-0.013, x,y,z, 0.067,0.067,20,0x18f5ebca)
+        for i = -4, sign > 0 and 7 or 4 do
+            local a = i*math.pi/6
+            g:box(x-0.054*math.sin(a),y+0.054*math.cos(a),z+0.002, 0.004,0.012,0.004,0x2a3737,0,0,a)
+        end
+    end
+end
+
 local function dashboard(g)
     g:box(0, 0.474, -0.944, 1.636, 0.592, 0.049, cabin)
     g:box(0, 0.199, -0.825, 1.541, 0.048, 0.398, cabin)
@@ -29,14 +42,8 @@ local function dashboard(g)
     g:box(0, 0.862, -0.717, 1.515, 0.053, 0.042, fabric)
     g:box(0, 0.823, -0.71, 0.268, 0.136, 0.062, 0x152226)
     g:box(0, 0.843, -0.674, 0.238, 0.06, 0.015, 0x30676c)
+    Interior.dials(g, Chassis)
     for sign = -1, 1, 2 do
-        local x = Chassis.seatX + sign*0.087
-        g:tube(x,0.927,-0.83, x,0.927,-0.704, 0.084,0.082,14,0x35444a)
-        g:tube(x,0.927,-0.705, x,0.927,-0.692, 0.067,0.067,14,0x18f5ebca)
-        for i = -4, sign > 0 and 7 or 4 do
-            local a = i*math.pi/6
-            g:box(x-0.054*math.sin(a),0.927+0.054*math.cos(a),-0.69, 0.004,0.012,0.004,0x2a3737,0,0,a)
-        end
         g:tube(sign*0.087,0.795,-0.684, sign*0.087,0.795,-0.664, 0.019,0.019,8,0xd3cdb3)
     end
     g:box(0,0.345,-0.16, 0.177,0.26,1.08,cabin)
@@ -57,13 +64,15 @@ end
 
 -- The left instrument reads 0–80 km/h. The right shares Lindenholm's civic clock.
 function Interior.gauges(renderer, cache, car, pitch, roll, stamp)
-    local x, y, z = Chassis.mount(car, pitch, roll, Chassis.seatX-0.087, 0.927, -0.685)
+    local spec = car.spec or Chassis
+    local h, d = spec.seatY + 0.927, spec.seatZ - 0.599
+    local x, y, z = Chassis.mount(car, pitch, roll, spec.seatX-0.087, h, d)
     local fraction = math.abs(car.speed)*3.6/80
     renderer:draw(cache.needle, x, y, z, car.yaw, pitch, roll + (1 - 2*fraction)*2*math.pi/3)
     local hour, minute = Clocks.angles(stamp)
-    x, y, z = Chassis.mount(car, pitch, roll, Chassis.seatX+0.087, 0.927, -0.685)
+    x, y, z = Chassis.mount(car, pitch, roll, spec.seatX+0.087, h, d)
     renderer:draw(cache.needle, x, y, z, car.yaw, pitch, roll + minute)
-    x, y, z = Chassis.mount(car, pitch, roll, Chassis.seatX+0.087, 0.927, -0.679)
+    x, y, z = Chassis.mount(car, pitch, roll, spec.seatX+0.087, h, d+0.006)
     renderer:draw(cache.hour, x, y, z, car.yaw, pitch, roll + hour)
 end
 

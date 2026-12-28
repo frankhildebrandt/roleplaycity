@@ -38,7 +38,7 @@ local function base(g, paint, near)
         g:box(x, 0.225, 0, 0.122, 0.057, 1.656, rubber)
         g:box(s*0.807, 0.84, 0.298, 0.054, 0.205, 2.45, rubber)
         for endSign = -1, 1, 2 do
-            arch(g, s, endSign*Chassis.axle, paint, near and 10 or 5)
+            arch(g, s, endSign*Chassis.axle, paint, near and 22 or 8)
         end
         g:box(0, 0.497, s*1.775, 1.776, 0.506, 0.276, paint)
         g:box(0, 0.506, s*1.916, 1.595, 0.464, 0.041, paint)
@@ -48,7 +48,7 @@ local function base(g, paint, near)
         {0.802, 0.899, -1.92, 1.934, 0.096, paint},
         {0.844, 0.86, -1.83, 1.879, 0.122, paint},
         {0.942, 0.823, -0.981, 1.703, 0.104, paint},
-    })
+    }, nil, near and 6 or 2)
 end
 
 -- Keep the windscreen and side windows open to the driver and the first-person camera.
@@ -76,7 +76,7 @@ local function cabin(g, paint, roof, near)
         {1.542, 0.756, -0.516, 1.415, 0.078, rubber},
         {1.595, 0.714, -0.449, 1.356, 0.134},
         {1.622, 0.581, -0.316, 1.262, 0.159},
-    }, roof)
+    }, roof, near and 6 or 2)
     Interior.build(g, near)
 end
 
@@ -90,8 +90,8 @@ local function distant(g, paint, roof)
     end
 end
 
-return function(g, model, level)
-    local paint, roof = unpack(coats[model])
+return function(g, model, level, colour, contrast, custom)
+    local paint, roof = colour or coats[model][1], contrast or coats[model][2]
     local near, far = level == 0, level == 2
     if far then
         distant(g, paint, roof)
@@ -100,5 +100,5 @@ return function(g, model, level)
         cabin(g, paint, roof, near)
         trim(g, paint, roof, near)
     end
-    if not near then Wheels.fixed(g, far) end
+    if not near and not custom then Wheels.fixed(g, far) end
 end

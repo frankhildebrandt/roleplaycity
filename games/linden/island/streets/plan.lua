@@ -23,7 +23,7 @@ local streets = {
     ["Westbogen"] = {from = -301, to = -192, slope = true, cross = {targets.baudi.x},
                      drives = {{-1, -279.5, 5.8}, {-1, -262.32, 4.5}, {-1, -223.68, 4.5}}},
     ["Osttor"] = {from = 208, to = 270, slope = true, cross = {244},
-                  drives = {{-1, bays[4].x, 3.1}}},
+                  drives = {{-1, 232, 4.1}, {-1, bays[4].x, 3.1}}},
     ["Fischerweg"] = {from = -3587, to = -3450, slope = true, cross = {targets.kneipe.x, targets.stich.x, targets.speicher.x},
                       setts = {-3573, -3516}, cover = {-3557, 0.65}, drives = {{-1, bays[9].x, 2.5}, {-1, -3468, 3.5}}},
     ["Seestraße"] = {from = 3080, to = 3232, slope = true, cross = {targets.motel.x, targets.havn.x, 3217},
