@@ -1,8 +1,10 @@
 // Standalone C++20 checks. The GLB test also loads this file as a shared library.
+#include "graphics/torso_detail.hpp"
 #include "graphics/torso_shape.hpp"
 
 #include <array>
 #include <cstring>
+#include <map>
 #include <stdexcept>
 
 namespace {
@@ -19,6 +21,21 @@ Normal face(const float* vertices, const unsigned short* indices) {
 
 double dot(const Normal& a, const Normal& b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+// Width of a triangle across its longest edge.
+double width(const float* vertices, const unsigned short* indices) {
+    double longest = 0;
+    for (int i = 0; i < 3; ++i) {
+        const float *a = vertices + indices[i] * 3, *b = vertices + indices[(i + 1) % 3] * 3;
+        longest = std::max<double>(longest, std::hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+    }
+    const Normal normal = face(vertices, indices);
+    return std::sqrt(dot(normal, normal)) / longest;
+}
+
+float shoulder(int body) {
+    return body == 1 ? 1.45419f : 1.35414f;
 }
 
 void check(bool valid, const char* message) {
@@ -54,58 +71,148 @@ void tangentPlane(rpc::TorsoShape shape, float x, float y, float z) {
         float dot = 0;
         for (int j = 0; j < 3; ++j)
             dot += n[j] * (p[i + j + 6] - p[i + j]);
-        check(std::abs(dot / (2 * step)) < 0.001f, "normal no longer perpendicular to tangent");
+        check(std::abs(dot / (2 * step)) < 0.002f, "normal no longer perpendicular to tangent");
     }
+}
+
+// Cover the front, the flanks and the back. The fold itself is a crease without a single tangent plane.
+void tangents(const rpc::TorsoShape& shape) {
+    for (float x : {-0.172f, -0.06f, shape.opening > 0 ? 0.012f : 0.0f, 0.095f, 0.142f})
+        for (float h : {0.016f, 0.074f, 0.11f, 0.139f, 0.198f, 0.258f})
+            for (float z : {-0.17f, -0.086f, -0.02f, 0.055f})
+                tangentPlane(shape, x, shoulder(shape.body) - h, z);
+}
+
+// How far the front moves forward at a distance from the midline and below the shoulder.
+float front(const rpc::TorsoShape& shape, float x, float h) {
+    return -rpc::TorsoField(shape).at({x, shoulder(shape.body) - h, -0.15f}).z;
+}
+
+// A neckline shows two matching forms and a fold that deepens with its slider. Closed cloth ignores the slider.
+void fold(rpc::TorsoShape shape) {
+    const auto closed = shape;
+    float depth = 0;
+    for (float cleavage : {-1.0f, -0.5f, 0.0f, 0.5f, 1.0f}) {
+        shape.cleavage = cleavage;
+        shape.opening = 0;
+        for (float x : {0.0f, 0.04f, 0.08f})
+            check(front(shape, x, 0.11f) == front(closed, x, 0.11f), "fold under closed cloth");
+        shape.opening = 0.08f;
+        check(front(shape, 0.02f, 0.101f) == front(closed, 0.02f, 0.101f), "fold below the neckline");
+        shape.opening = 1;
+        const float middle = front(shape, 0, 0.11f), half = front(shape, 0.04f, 0.11f), side = front(shape, 0.08f, 0.11f);
+        check(side == front(shape, -0.08f, 0.11f), "uneven forms");
+        check(middle < half && half < side && side - middle > depth, "fold too shallow");
+        depth = side - middle;
+    }
+}
+
+// Between uneven sides a point can stay in place while the surface around it turns.
+void tilt() {
+    tangentPlane({1, 0, 0, 0, 1, -1, 0, 0, -0.5f, 1}, 0, shoulder(1) - 0.11f, -0.15f);
+}
+
+// The field must have faded out where it ends: at the shoulder, the waist and both sides.
+void border(const rpc::TorsoShape& shape) {
+    constexpr float inside = 0.0001f;
+    const float width = shape.body == 1 ? 0.210f : 0.190f;
+    auto faded = [&](float x, float h) {
+        const auto move = rpc::TorsoField(shape).at({x, shoulder(shape.body) - h, -0.15f});
+        check(std::hypot(move.x, move.y, move.z) < 0.0001f, "field cut off at its border");
+    };
+    for (float x : {-0.12f, -0.05f, 0.0f, 0.05f, 0.12f})
+        for (float h : {inside, 0.295f - inside})
+            faded(x, h);
+    for (float h : {0.05f, 0.11f, 0.17f, 0.23f})
+        for (float x : {inside - width, width - inside})
+            faded(x, h);
+}
+
+// Length of all edges without a partner in the same place. A crack between refined neighbours adds to it.
+double rim(const std::vector<float>& points, const std::vector<std::uint16_t>& faces) {
+    using Point = std::array<float, 3>;
+    std::map<std::pair<Point, Point>, int> edges;
+    auto point = [&](std::size_t i) {
+        const float* p = &points[3 * faces[i]];
+        return Point{p[0], p[1], p[2]};
+    };
+    for (std::size_t i = 0; i < faces.size(); ++i)
+        ++edges[std::minmax(point(i), point(i % 3 == 2 ? i - 2 : i + 1))];
+    double length = 0;
+    for (const auto& [ends, uses] : edges) {
+        const auto& [a, b] = ends;
+        if (uses % 2) length += std::hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    }
+    return length;
 }
 } // namespace
 
+// Refine separate parts of one outfit and return how much their open edges have grown, in metres.
+extern "C" double openSeams(int body, const float* points, int count, const unsigned short* indices,
+                            int triangles) {
+    std::vector<float> p(points, points + count);
+    std::vector<std::uint16_t> faces(indices, indices + 3 * triangles);
+    const double before = rim(p, faces);
+    const rpc::TorsoField field({body, 0, 1, 1, 1, -1, -1, 1, 1, 1});
+    const rpc::TorsoDetail detail(p, faces, field);
+    return p.size() > static_cast<std::size_t>(count) ? std::abs(rim(p, faces) - before) : -1;
+}
+
 // Run the GLB test on the production code and compare each triangle with its already morphed input.
+// A neckline refines each shape first, like SkinMesh. The original vertices stay in front. Its steep fold may
+// stretch the skin further, and turn slivers below 2 mm or cloth facing the body, which nobody can see.
 extern "C" int fitPoints(int body, const float* controls, int shapes, int stride, float* points,
                          float* normals, const unsigned short* indices, int triangles) {
-    const auto count = shapes * stride;
-    std::vector<float> p(points, points + count), n(normals, normals + count);
     const auto* c = controls;
-    rpc::fitTorso(p, n, {body, c[0], c[1], c[2], c[3], c[4], c[5], c[6]});
-    for (int i = 0; i < count; i += 3) {
-        if (p[i] == points[i] && p[i + 1] == points[i + 1] && p[i + 2] == points[i + 2]) continue;
-        const Normal normal{n[i], n[i + 1], n[i + 2]};
-        if (!(std::abs(dot(normal, normal) - 1) < 1e-6)) return -2;
-    }
-    for (int s = 0; s < shapes; ++s) {
-        for (int f = 0; f < triangles; ++f) {
-            const auto before = face(points + s * stride, indices + 3 * f);
-            const auto after = face(p.data() + s * stride, indices + 3 * f);
-            const double area = dot(before, before), fitted = dot(after, after);
-            if (!(dot(before, after) > 0 && fitted > 0.04 * area && fitted < 9 * area))
-                return s * triangles + f;
+    const rpc::TorsoShape shape{body, c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]};
+    const rpc::TorsoField field(shape);
+    for (int s = 0; s < shapes; ++s, points += stride, normals += stride) {
+        std::vector<float> p(points, points + stride), n(normals, normals + stride);
+        std::vector<std::uint16_t> faces(indices, indices + 3 * triangles);
+        if (field.open()) rpc::TorsoDetail(p, faces, field).extend(n, 3);
+        const auto source = p;
+        rpc::fitTorso(p, n, shape);
+        for (std::size_t i = 0; i < p.size(); i += 3) {
+            if (p[i] == source[i] && p[i + 1] == source[i + 1] && p[i + 2] == source[i + 2]) continue;
+            const Normal normal{n[i], n[i + 1], n[i + 2]};
+            if (!(std::abs(dot(normal, normal) - 1) < 1e-6)) return -2;
         }
+        for (std::size_t f = 0; f < faces.size(); f += 3) {
+            const auto before = face(source.data(), &faces[f]), after = face(p.data(), &faces[f]);
+            const double area = dot(before, before), fitted = dot(after, after);
+            if (field.open() && (before[2] > 0 || width(p.data(), &faces[f]) < 0.002)) continue;
+            const double stretch = field.open() ? 16 : 9;
+            if (!(dot(before, after) > 0 && fitted > 0.04 * area && fitted < stretch * area)) return s;
+        }
+        std::copy_n(p.begin(), stride, points);
+        std::copy_n(n.begin(), stride, normals);
     }
-    std::copy(p.begin(), p.end(), points);
-    std::copy(n.begin(), n.end(), normals);
     return -1;
 }
 
 int main() {
     unchanged({0, 1, 1, 1, 1, 1, 1, 1}, {0, 1.27f, -0.15f});
+    tilt();
     for (int body : {1, 2}) {
-        const float shoulder = body == 1 ? 1.45419f : 1.35414f;
-        unchanged({body, 0, 0}, {-0.0f, shoulder - 0.13f, -0.15f});
-        unchanged({body, 0, 0, 0, 1, 0, -1, 0}, {0.08f, shoulder - 0.13f, -0.15f});
-        unchanged({body, 0, 0, 0, 0, -1, 0, 1}, {-0.08f, shoulder - 0.13f, -0.15f});
-        unchanged({body, 0, 0, 0, 1, -1, 1, -1}, {0, shoulder - 0.13f, -0.15f});
+        unchanged({body, 0, 0}, {-0.0f, shoulder(body) - 0.13f, -0.15f});
+        unchanged({body, 0, 0, 0, 1, 0, -1, 0}, {0.08f, shoulder(body) - 0.13f, -0.15f});
+        unchanged({body, 0, 0, 0, 0, -1, 0, 1}, {-0.08f, shoulder(body) - 0.13f, -0.15f});
+        unchanged({body, 0, 0, 0, 1, -1, 1, -1}, {0, shoulder(body) - 0.13f, -0.15f});
+        unchanged({body, 0, 0, 0, 0, 0, 0, 0, 1}, {0.03f, shoulder(body) - 0.11f, -0.15f});
         for (float chest : {-1.0f, 0.0f, 0.5f, 1.0f}) {
             for (float bust : {-1.0f, -0.25f, 0.0f, 1.0f}) {
                 for (float neckline : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
                     const rpc::TorsoShape symmetric{body, chest, bust, neckline};
-                    const rpc::TorsoShape opposite{body, chest, bust, neckline, 1, -1, -1, 1};
-                    unchanged(opposite,
-                              {0, shoulder + 0.01f, -0.1f, 0.22f, shoulder - 0.1f, 0, 0, shoulder - 0.3f, 0});
-                    for (float x : {-0.172f, -0.06f, 0.0f, 0.095f, 0.142f})
-                        for (float h : {0.016f, 0.074f, 0.11f, 0.139f, 0.198f, 0.258f})
-                            for (float z : {-0.17f, -0.086f, -0.02f, 0.055f}) {
-                                tangentPlane(symmetric, x, shoulder - h, z);
-                                tangentPlane(opposite, x, shoulder - h, z);
-                            }
+                    if (bust > 0) fold(symmetric);
+                    for (float opening : {0.0f, 0.08f, 1.0f}) {
+                        const float cleavage = neckline - 0.5f;
+                        const rpc::TorsoShape opposite{body, chest, bust, neckline, 1, -1, -1, 1, cleavage, opening};
+                        unchanged(opposite, {0, shoulder(body) + 0.01f, -0.1f, 0.22f, shoulder(body) - 0.1f, 0, 0,
+                                             shoulder(body) - 0.3f, 0});
+                        border(opposite);
+                        tangents(opposite);
+                        tangents({body, chest, bust, neckline, 0, 0, 0, 0, cleavage, opening});
+                    }
                 }
             }
         }

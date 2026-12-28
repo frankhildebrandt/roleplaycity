@@ -96,6 +96,12 @@ vec3 albedo(out float opacity) {
     return texel.rgb * colDiffuse.rgb;
 }
 
+// Contact shade in the fold of a neckline, stored per vertex. Light bounced between skin turns warm.
+vec3 hollow() {
+    if (surface == 0 || hair()) return vec3(1.0);
+    return mix(skinSurface() ? vec3(0.60, 0.46, 0.41) : vec3(0.68), vec3(1.0), tint.a);
+}
+
 // Two softbox reflections on the cornea of the paired iris atlas.
 vec3 eyeLight(vec3 rgb, vec3 base) {
     vec2 pupil = uv.x > 0.5 ? vec2(0.705, 0.297) : vec2(0.295, 0.702);
@@ -177,6 +183,7 @@ void main() {
         finalColor = vec4(1.0);
         return;
     }
+    base *= hollow();
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
     vec3 v = -normalize(offset);

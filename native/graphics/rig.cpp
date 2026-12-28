@@ -45,7 +45,8 @@ class Rig {
             const rpc::TorsoShape shape{weights.get_or("body", 0), weights.get_or("chest", 0.0f),
                                         weights.get_or("bust", 0.0f), weights.get_or("neckline", 0.0f),
                                         weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
-                                        weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f)};
+                                        weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f),
+                                        weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f)};
             return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
                                                    channels, shape);
         }

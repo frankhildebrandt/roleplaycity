@@ -75,7 +75,7 @@ end
 -- A cache miss is required only when the shape changes. Retain the original for the return trip.
 local function check(look)
     local original = fabric(look)
-    for _, key in ipairs({"liftL", "liftR", "bustL", "bustR", "neckline"}) do
+    for _, key in ipairs({"liftL", "liftR", "bustL", "bustR", "neckline", "cleavage"}) do
         look[key] = look[key] + 1
         assert(fabric(look) ~= original, key)
         look[key] = look[key] - 1
@@ -83,9 +83,24 @@ local function check(look)
     assert(fabric(look) == original)
 end
 
+-- Show all five steps of the fold on a top, a dress, a bra and a bikini.
+local function folds(body)
+    local garments = {{"top", 22}, {"dress", 23}, {"bra", 15}, {"swim", 5}}
+    Studio.sheet(renderer, "falte-" .. body, 5, #garments, function(p, i)
+        local look = fitting(body)
+        local slot, cut = unpack(garments[math.ceil(i / 5)])
+        look[slot], look[slot .. "Color"], look[slot .. "Print"] = cut, 9, 1
+        look.chest, look.neckline, look.cleavage = 4, 3, (i - 1) % 5 + 1
+        p.id, p.yaw, p.state.look = 1, 0.3, Look.encode(look)
+        local scale = Stature.scale(body, look.height)
+        return 3.9 * scale, (body == 1 and 1.31 or 1.22) * scale, 0
+    end)
+end
+
 clipTest()
 local angles = {0, 0.35, -1.32, 2.77}
 for body = 1, 2 do
+    folds(body)
     Studio.sheet(renderer, "passform-" .. body, 4, 3, function(p, i)
         local look = fitting(body)
         local column = (i - 1) % 4 + 1
@@ -111,4 +126,4 @@ for body = 1, 2 do
         return 5.8 * scale, focus, 0
     end)
 end
-print("PASS torso | select, return, clip, both rigs, denim in motion and seated")
+print("PASS torso | select, return, clip, both rigs, folds, denim in motion and seated")

@@ -25,6 +25,13 @@ Underwear.briefs = {
     "String-Optik", "Radler", "Spitzenslip", "Retroshorts", "V-Bund", "Laufshorts",
 }
 
+-- Metres from the shoulder down to the end of each neckline. Sports cuts and the bare torso stay plain.
+local cups = Torso.cups
+Underwear.openings = {
+    [2] = 0.072, [4] = cups, [5] = cups, [6] = cups, [7] = cups, [9] = 0.081, [10] = cups,
+    [12] = cups, [14] = cups, [15] = cups, [16] = cups,
+}
+
 -- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
 function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
     if not top and not bottom then return end
@@ -57,6 +64,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     targets.backEase = (top and not bottom or separate) and 1 or 0
     local fit = shape .. targets.underShirt .. targets.backEase
     if top then
+        targets.opening = Underwear.openings[look.bra]
         if not mannequin then wear("bra", fit) end
         exposed("torso" .. look.bra, fit, mask)
         exposed("arms", shape, mask)

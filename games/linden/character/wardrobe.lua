@@ -48,6 +48,11 @@ local function haircut(look)
     return look.hair
 end
 
+-- Only these cuts lie on the chest and follow a neckline. All others keep their mesh when the clothes change.
+local function long(cut)
+    return Hair.cuts[cut][2] == 3
+end
+
 -- Tails, braids and salon cuts follow the hair joints more closely than long01.
 local function clearance(cut, angle)
     if cut == 8 then return angle end
@@ -58,7 +63,7 @@ end
 function Wardrobe.collar(look)
     if Outfit.mascot(look) then return end
     local cut = haircut(look)
-    if Hair.cuts[cut][2] ~= 3 then return end
+    if not long(cut) then return end
     local upper, collar = Outfit.cut(look)
     if collar then return clearance(cut, collar(look)) end
     if cut == 6 or cut == 7 then return end
@@ -175,6 +180,8 @@ function Wardrobe.fit(look, ink)
     local upper, lower, legs = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
     Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
+    local opening = long(cut) and targets.opening or nil
+    targets.opening = nil
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
     local brow = brows[look.brows]
@@ -191,6 +198,7 @@ function Wardrobe.fit(look, ink)
         local glassesPart = add(frame, frame .. ".png", 9, nil, fit)
         glassesPart.variant = frame == "reader" and 1 or 0
     end
+    targets.opening = opening
     if cut > 11 then
         local pack = ("styles-%s-%d"):format(body, 1 + math.floor((cut - 12) / 20))
         rigs[pack] = rigs[pack] or Rig.new(directory .. pack .. ".glb")

@@ -1,8 +1,10 @@
 """Fit the shipped GLBs with the actual C++ field, without a renderer or modelling inputs."""
 
+from concurrent.futures import ThreadPoolExecutor
 import ctypes
 from itertools import product
 import os
+import re
 import subprocess
 
 import numpy as np
@@ -18,6 +20,11 @@ OPPOSITE = tuple((c, b, n, v, -v, h, -h)
                  for c, b, n, v, h in product((-1, 1), (-1, 0, 1), (0, 1), (-1, 1), (-1, 1)))
 SINGLE = tuple((0, 0, 0, *row) for row in np.vstack((np.eye(4), -np.eye(4))))
 SETTINGS = COMMON + OPPOSITE + SINGLE
+# Necklines refine the mesh for every figure. Keep the outermost builds and add both ends of the fold slider.
+CORNERS = SHAPES[np.isin(SHAPES, (-1, 0, 1)).all(axis=1)]
+FOLDS = tuple((*row, fold) for row in OPPOSITE + tuple((*row, 0, 0, 0, 0) for row in COMMON) for fold in (-1, 1))
+WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
+        "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
 FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
             "duty-", "bottoms-")
 
@@ -29,30 +36,32 @@ def build():
     path = directory / "libtorso.so"
     subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-O3", "-shared", "-fPIC", "-Inative",
                     "tests/torso_shape.cpp", "-o", path], check=True, cwd=ROOT)
-    fit = ctypes.CDLL(str(path)).fitPoints
+    library = ctypes.CDLL(str(path))
     data = np.ctypeslib.ndpointer(np.float32, flags="C_CONTIGUOUS")
     faces = np.ctypeslib.ndpointer(np.uint16, flags="C_CONTIGUOUS")
-    fit.argtypes = [ctypes.c_int, data, ctypes.c_int, ctypes.c_int, data, data, faces, ctypes.c_int]
-    return fit
+    library.fitPoints.argtypes = [ctypes.c_int, data, ctypes.c_int, ctypes.c_int, data, data, faces, ctypes.c_int]
+    library.openSeams.argtypes = [ctypes.c_int, data, ctypes.c_int, faces, ctypes.c_int]
+    library.openSeams.restype = ctypes.c_double
+    return library.fitPoints, library.openSeams
 
 
 class Mesh:
     """Apply the GLB targets in file order, as in SkinMesh."""
 
-    def __init__(self, library, name, extra=None):
+    def __init__(self, library, name, extra=None, shapes=SHAPES):
         mesh = library.meshes[name]
         part, = mesh["primitives"]
         attrs = part["attributes"]
         self.library, self.attrs = library, attrs
         self.faces = library.read(part["indices"]).reshape(-1, 3)
         self.points, self.normals = [
-            np.tile(library.read(attrs[key]).reshape(-1, 3), (len(SHAPES), 1, 1)) for key in ("POSITION", "NORMAL")
+            np.tile(library.read(attrs[key]).reshape(-1, 3), (len(shapes), 1, 1)) for key in ("POSITION", "NORMAL")
         ]
         for key, target in zip(mesh.get("extras", {}).get("targetNames", []), part.get("targets", []), strict=True):
             if key == extra:
                 weights = 1
             elif key in ("build-decr", "build-incr", "fitness-decr", "fitness-incr"):
-                axis = SHAPES[:, int(key.startswith("fitness"))]
+                axis = shapes[:, int(key.startswith("fitness"))]
                 weights = np.maximum(0, axis if key.endswith("incr") else -axis)[:, None, None]
             else:
                 continue
@@ -80,10 +89,10 @@ class Mesh:
     def fitted(self, fit, body, settings, name, fixed=False):
         points, normals = self.points.copy(), self.normals.copy()
         count = 0 if fixed else len(self.faces)
-        controls = np.zeros(7, np.float32)
+        controls = np.zeros(9, np.float32)
         controls[:len(settings)] = settings
         issue = fit(body, controls, len(points), points[0].size, points, normals, self.faces, count)
-        assert issue == -1, (name, settings, "normal" if issue == -2 else divmod(issue, count))
+        assert issue == -1, (name, settings, "normal" if issue == -2 else f"shape {issue}")
         if fixed or settings == (0, 0, 0):
             assert np.array_equal(points.view("u4"), self.points.view("u4"))
             assert np.array_equal(normals.view("u4"), self.normals.view("u4"))
@@ -184,30 +193,85 @@ def seams(fit, body, rig, base, shoulder):
     independent(fit, body, rig, Mesh(Library("dresses-" + rig), "dress21"), "dress21")
 
 
-def garments(fit, body, rig, shoulder):
+def garments(fit, body, rig, shoulder, pool):
     """Check all cuts, linings, trims and uniform accessories against their morphed input."""
-    checked = 0
+    def check(job):
+        library, name, extra = job
+        part = Mesh(library, name, extra)
+        part.crop(shoulder)
+        if len(part.faces):
+            for setting in SETTINGS:
+                part.fitted(fit, body, setting, (rig, name, extra))
+        return len(part.faces) > 0
+
+    jobs = []
     for family in FAMILIES:
         library = Library(family + rig)
         for name, mesh in library.meshes.items():
             if not family and not name.startswith(("male_", "upper", "trim", "trousers", "denim")):
                 continue
             targets = mesh.get("extras", {}).get("targetNames", [])
-            for extra in [None] + [key for key in targets if key in ("backEase", "underShirt")]:
-                part = Mesh(library, name, extra)
-                part.crop(shoulder)
-                if not len(part.faces):
-                    continue
-                checked += 1
-                for setting in SETTINGS:
-                    part.fitted(fit, body, setting, (rig, name, extra))
+            jobs += [(library, name, extra)
+                     for extra in [None] + [key for key in targets if key in ("backEase", "underShirt")]]
+    checked = sum(pool.map(check, jobs))
     print(f"PASS {rig} | {checked} mesh fits, {len(SHAPES)} shapes, {len(SETTINGS)} settings, winding and normals")
 
 
+def openings(module):
+    """Read the necklines of a garment module. Cups follow each side and count as one metre."""
+    source = (ROOT / f"games/linden/character/{module}.lua").read_text(encoding="utf-8")
+    table = re.search(r"\.openings = {(.*?)}", source, re.S)[1]
+    return {int(cut): 1 if depth == "cups" else float(depth)
+            for cut, depth in re.findall(r"\[(\d+)] = ([\w.]+)", table)}
+
+
+def closing(part, shoulder):
+    """Find where the cloth closes over the breastbone, in metres below the shoulder."""
+    triangles = part.points[len(part.points) // 2][part.faces]
+    left = triangles[:, :, 0] < 0
+    crossing = left != np.roll(left, 1, axis=1)
+    a, b = triangles[crossing], np.roll(triangles, 1, axis=1)[crossing]
+    points = a + a[:, :1] / (a[:, :1] - b[:, :1]) * (b - a)
+    return shoulder - points[points[:, 2] < -0.03, 1].max()
+
+
+def necklines(fit, seams, body, rig, shoulder, pool):
+    """List every low neckline at its real depth, then fit and refine its cloth and skin without a gap."""
+    def check(job):
+        library, family, cut, opening = job
+        parts = [Mesh(library, f"{name}{cut}", shapes=CORNERS) for name in WORN[family]]
+        depth = closing(parts[0], shoulder)
+        assert (depth > 0.06) == (opening > 0), (rig, family, cut, depth)
+        if not opening:
+            return 0
+        assert opening == 1 or abs(opening - depth) < 0.005, (rig, family, cut, depth)
+        for part in parts:
+            part.crop(shoulder)
+        starts = np.cumsum([0] + [part.points.shape[1] for part in parts[:-1]])
+        faces = np.concatenate([part.faces + start for part, start in zip(parts, starts)]).astype(np.uint16)
+        for points in np.concatenate([part.points for part in parts], axis=1).copy():
+            assert 0 <= seams(body, points, points.size, faces, len(faces)) < 1e-6, (rig, family, cut)
+        for part in parts:
+            for setting in FOLDS:
+                part.fitted(fit, body, (*setting, opening), (rig, family, cut))
+        return 1
+
+    jobs = []
+    for family, (cloth, *_) in WORN.items():
+        library, depths = Library(f"{family}-{rig}"), openings(family)
+        cuts = [int(name[len(cloth):]) for name in library.meshes if re.fullmatch(cloth + r"\d+", name)]
+        assert depths.keys() <= set(cuts)
+        jobs += [(library, family, cut, depths.get(cut, 0)) for cut in cuts]
+    print(f"PASS {rig} | {sum(pool.map(check, jobs))} necklines of {len(jobs)} cuts, {len(CORNERS)} shapes, "
+          f"{len(FOLDS)} settings, refined seams")
+
+
 if __name__ == "__main__":
-    fit = build()
-    for body, rig in enumerate(("male", "female"), start=1):
-        base = Library(rig)
-        shoulder = -base.bind[base.joints.index("upperarm_r"), 13]
-        seams(fit, body, rig, base, shoulder)
-        garments(fit, body, rig, shoulder)
+    fit, refine = build()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for body, rig in enumerate(("male", "female"), start=1):
+            base = Library(rig)
+            shoulder = -base.bind[base.joints.index("upperarm_r"), 13]
+            seams(fit, body, rig, base, shoulder)
+            necklines(fit, refine, body, rig, shoulder, pool)
+            garments(fit, body, rig, shoulder, pool)

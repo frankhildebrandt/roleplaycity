@@ -1,6 +1,7 @@
 #include "rig.hpp"
 
 #include "glb.hpp"
+#include "torso_detail.hpp"
 #include "torso_shape.hpp"
 #ifndef RPC_GPU
 #include <rlgl.h>
@@ -45,14 +46,11 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     std::vector<float> secondary;
     if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
         secondary = unpack(data, base->count, cgltf_type_vec2);
-    std::vector<Color> colors;
+    std::vector<float> mask;
     for (size_t a = 0; a < part.attributes_count; ++a) {
         const auto& attribute = part.attributes[a];
         if (!attribute.name || std::string_view(attribute.name) != "_DETAIL") continue;
-        const auto mask = unpack(attribute.data, base->count, cgltf_type_vec3);
-        colors.reserve(base->count);
-        for (size_t i = 0; i < mask.size(); i += 3)
-            colors.push_back(ColorFromNormalized({mask[i], mask[i + 1], mask[i + 2], 1}));
+        mask = unpack(attribute.data, base->count, cgltf_type_vec3);
         break;
     }
     auto weights = read(cgltf_attribute_type_weights, cgltf_type_vec4);
@@ -65,7 +63,6 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         throw std::runtime_error("Invalid triangle indices");
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
-    fitTorso(positions, normals, shape);
 
     std::array<std::vector<float>, 2 * morphCount> deltas;
     for (size_t i = 0; i < channels.size(); ++i) {
@@ -82,10 +79,29 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         }
     }
 
+    std::vector<float> light;
+    if (const TorsoField torso(shape); torso.open()) {
+        const TorsoDetail detail(positions, indices, torso);
+        detail.extend(normals, 3);
+        detail.extend(uv, 2);
+        detail.extend(secondary, 2);
+        detail.extend(mask, 3);
+        for (auto& delta : deltas)
+            detail.extend(delta, 3);
+        detail.rig(joints, weights);
+        light = detail.light();
+    }
+    fitTorso(positions, normals, shape);
+    if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
+    std::vector<Color> colors;
+    colors.reserve(mask.size() / 3);
+    for (size_t i = 0; i < mask.size(); i += 3)
+        colors.push_back(ColorFromNormalized({mask[i], mask[i + 1], mask[i + 2], light.empty() ? 1 : light[i / 3]}));
+
 #ifdef RPC_GPU
     Mesh gpu{};
 #endif
-    gpu.vertexCount = static_cast<int>(base->count);
+    gpu.vertexCount = static_cast<int>(positions.size() / 3);
     gpu.triangleCount = static_cast<int>(indices.size() / 3);
     gpu.vertices = positions.data();
     gpu.normals = normals.data();

@@ -17,6 +17,12 @@ Tops.names = {
     "Wickelbluse", "Offenes Hemd", "Reversbluse",
 }
 
+-- Metres from the shoulder down to the end of each low neckline.
+Tops.openings = {
+    [2] = 0.081, [3] = 0.061, [6] = 0.072, [8] = 0.078, [10] = 0.078,
+    [21] = 0.106, [22] = 0.112, [23] = 0.090, [24] = 0.122, [25] = 0.110,
+}
+
 -- Only cuts with exposed midriffs need the matching waistband of the original trousers.
 local function trimName(look)
     local cut = look.top
@@ -34,6 +40,7 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 1 or not Tops.names[cut] then return end
     rigs[body] = rigs[body] or Rig.new("assets/characters/tops-" .. body .. ".glb")
     local rig, shape = rigs[body], look.build .. look.fitness
+    targets.opening = Tops.openings[cut]
     local cloth = add("top" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor], shape, rig)
     cloth.variant = look.topPrint
     local name = trimName(look)

@@ -14,6 +14,13 @@ Swimwear.names = {
     "Triangel-Bikini · Knapp", "Bandeau-Bikini · Knapp",
 }
 
+-- Metres from the shoulder down to the end of each neckline. Closed and sports cuts stay plain.
+local cups = Torso.cups
+Swimwear.openings = {
+    [2] = 0.085, [5] = cups, [6] = cups, [7] = cups, [9] = cups, [11] = 0.081,
+    [18] = cups, [19] = cups, [20] = cups,
+}
+
 -- Use navy on light fabrics. Cooler piping distinguishes the two neoprene suits.
 local light = {[2] = true, [5] = true, [7] = true, [10] = true, [13] = true, [15] = true}
 
@@ -24,6 +31,7 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new("assets/characters/swimwear-" .. body .. ".glb")
     local rig, shape = rigs[body], look.build .. look.fitness
+    targets.opening = Swimwear.openings[cut]
     local dye = Fabrics.palette[look.swimColor] or Fabrics.palette[1]
     local pattern = Fabrics.prints[look.swimPrint] and look.swimPrint or 1
     add("swim" .. cut, Fabrics.texture, 15, dye, shape, rig).variant = pattern

@@ -56,6 +56,7 @@ local function fitted(look, tattoos)
 end
 
 -- Retain one look per hairstyle so the weak texture cache can reuse the skin and hair surfaces.
+-- Only long hair needs another mesh, because it lies on the neckline.
 local function hairstyles(body)
     local references = {}
     for cut = 2, #dyes do
@@ -68,10 +69,11 @@ local function hairstyles(body)
                 if part.kind == 15 and not cloth then cloth = part.mesh end
                 if part.kind == 2 then hair = part.mesh end
             end
-            if cut == 2 then references[style] = {parts = parts, hair = hair} end
+            local key = style .. ":" .. (Hair.cuts[style][2] == 3 and Swimwear.openings[cut] or "")
+            references[key] = references[key] or {parts = parts, hair = hair}
             if style == 1 then outfitMesh = assert(cloth) end
             assert((hair == nil) == (style == 9))
-            assert(cloth == outfitMesh and hair == references[style].hair)
+            assert(cloth == outfitMesh and hair == references[key].hair)
         end
     end
 end

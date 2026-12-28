@@ -7,7 +7,7 @@ local Appearance = require("games.linden.duty.appearance")
 local function rig(path)
     local function part(_, name, targets)
         return {name = name, path = path, back = targets.backEase, tuck = targets.underShirt,
-                ankle = targets.tucked, glasses = targets.glasses}
+                ankle = targets.tucked, glasses = targets.glasses, opening = targets.opening}
     end
     return {part = part, pose = function() return path end}
 end
@@ -152,6 +152,30 @@ local function combinations(look)
     fit(look, "trim1 male_casualsuit01 shoes03")
 end
 
+-- Only a visible neckline may shape the chest. Any closed garment above it hides both.
+local function necklines(body)
+    local look = Look.neutral()
+    look.body, look.outfit, look.bottom = body, 8, 2
+    look.swim, look.dress, look.coat, look.top, look.bra = 5, 23, 6, 22, 15
+    local function check(opening, garment, legs)
+        local worn = fit(look, garment .. " " .. (legs or "bottom2 bottomLegs2") .. " footwear anklesSock")
+        for name in garment:gmatch("%S+") do assert(worn[name].mesh.opening == opening, name) end
+    end
+    check(1, "swim5 swimEdge5 swimTrim5", "swimLegs5")
+    look.swim = 1
+    check(0.107, "dress23 dressTrim23", "dressLegs23")
+    look.dress = 1
+    check(nil, "coat6 coatTrim6")
+    look.coat = 1
+    check(0.112, "top22 topTrim22")
+    look.top = 20
+    check(nil, "top20 topTrim20")
+    look.top = 1
+    check(1, "bra15 torso15 arms waist")
+    look.bra = 3
+    check(nil, "bra3 torso3 arms waist")
+end
+
 -- The studio overrides a uniform as well as a private outfit and never edits either.
 local function studio(look)
     local duty = Appearance.dress(look, 1)
@@ -268,6 +292,7 @@ end
 for body = 1, 2 do
     shoes(body)
     defaults(body)
+    necklines(body)
     for build = 1, Look.limits.build do
         for fitness = 1, Look.limits.fitness do
             local look = Look.neutral()

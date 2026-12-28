@@ -6,7 +6,7 @@
 
 Die [Vorlagen](../games/linden/editor/templates.lua) liefern 12 Startpunkte. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
 
-Im Reiter **Gesicht** wechselt **Q/E** zwischen fünf Bereichen. Der Würfel ändert alle 25 Werte in diesem Reiter. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
+Im Reiter **Gesicht** wechselt **Q/E** zwischen sechs Bereichen. Der Würfel erzeugt eine neue Auswahl für die 30 Merkmale dieses Reiters. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
 
 | Bereich | Merkmale |
 | --- | --- |
@@ -15,24 +15,48 @@ Im Reiter **Gesicht** wechselt **Q/E** zwischen fünf Bereichen. Der Würfel än
 | Nase | Breite, Länge, Tiefe, Rücken und Spitze |
 | Mund | Lippenfülle, Mundbreite, Position, Winkel und Kinnlänge |
 | Details | Fünf Brauenformen, Höhe, Winkel, Ohrengröße und fünf Stufen für Sommersprossen |
+| Make-up | Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
 
 In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/editor/catalog.lua). Grundkörper, Profil, Alter, Hautton, Frisur, Kleidung, Pose und Beleuchtung bleiben pro Reihe gleich.
 
 ![Vier Gesichter je Ausgangsfigur](gesichter.png)
+
+## Körper und Passform
+
+Unter **Körper → Proportionen** ändern **Brustkorbumfang** und **Brustvolumen** die Breite des Rumpfs und die Wölbung vorn unabhängig voneinander. **Dekolleté** hebt die Kontur in fünf Stufen an. In **Brustdetails** kannst du Höhe und Volumen für die linke und rechte Seite deiner Figur einzeln anpassen. Drehe sie mit der Maus ins Profil, um die Wölbung zu beurteilen. Die Mitte der vier Feinregler lässt beide Seiten gleich.
+
+**Falte im Ausschnitt** bestimmt in fünf Stufen, wie deutlich die Falte zwischen den Brüsten ausfällt. Die Mitte entspricht der natürlichen Form. Zu sehen ist sie an Kleidung mit tiefem Ausschnitt, an BHs und an Bikinis. Geschlossener Stoff liegt wie bisher glatt darüber. Das Spiel wechselt die Form beim Umziehen selbst.
+
+Die Form entsteht in C++ beim Anpassen eines Körper- oder Kleidungsstücks. Pro Bild übernimmt das Skelett die Bewegung. Alle Schnitte stehen beiden Körperformen offen. Die Form bleibt beim Wechsel von Oberteil, Uniform und Badeanzug erhalten. Alte Profile erhalten neutrale Werte für alle neuen Regler.
+
+## Kleidung kombinieren
+
+Bei der Erstellung und im Laden öffnet **Stil** die Anprobe. **Q** und **E** wechseln die Rubrik. Mit **I** kannst du unterwegs eigene Stücke wechseln. Der Server prüft den Besitz und speichert auch die gewählten Farben und Muster. Die neuen Stücke kosten in dieser Fassung kein Spielgeld.
+
+- [Oberteile](oberteile.md), [Jacken](jacken.md) und [Hosen](hosen.md) lassen sich einzeln wählen. Für die Bundhöhe zählt auch, ob eine Jeans, eine klassische Shorts oder eine separate Hose darunter sitzt.
+- [Kleider](kleider.md), [Kostüme](kostueme.md) und [Bademode](bademode.md) bestimmen das gesamte Outfit. Ziehst du ein einzelnes Oberteil oder eine Hose an, wird das ganze Outfit abgelegt. Unter den Maskottchen bleiben Kopf und Accessoires verborgen.
+- [Wäsche](waesche.md) und [Strümpfe](struempfe.md) haben eigene Schnitte, [Stofffarben und Muster](stoffe.md). Unter **Stil → Strümpfe** kannst du 20 Längen, 16 Abschlüsse und sechs Gewebe frei kombinieren. Die Vorschau zeigt dir das Bein bis zum Fuß. Bei der Oberteiloption **Frei · Stilisiert** und in der Tattoo-Anprobe wird der Oberkörper als glatte, stilisierte Figur mit sichtbaren Tätowierungen dargestellt. Am Unterkörper bleibt immer eine blickdichte Schicht.
+- Unter [Schuhe](schuhe.md) wählst du im selben Feld zwischen **Ohne Schuhe**, den drei klassischen Paaren und 30 neuen Modellen. Bei den neuen Modellen kannst du Hauptfarbe und Akzent getrennt einstellen. Für die Nahansicht von Socken und Strümpfen blendet die Vorschau Schuhe und lange Hosen aus. Das gespeicherte Outfit bleibt dabei erhalten.
+
+Zur Schnittführung dienten öffentlich gezeigte Nähmuster für [Rundhals](https://www.seamwork.com/sewing-patterns/pattern-hacks-how-to-create-a-scoop-neck-and-tie), [Wickelbluse](https://patternsandplains.com/products/burda-style-pattern-b6425-womens-feminine-wrap-blouses-6425), [Herzausschnitt](https://couponscouture.fr/products/patron-vogue-1922-a5-haut-femme-double-et-sans-manches?variant=53588588822876) und [Wickelkleid](https://www.burdastyle.de/burda-schnittmuster-damen-wickelkleider-mit-v-ausschnitt-5648-gr-34-44) als Anschauungsmaterial. Die Geometrie und Muster erzeugen die Generatoren des Projekts.
 
 ## Vom Entwurf zum Mitspieler
 
 1. Beim ersten Verbinden startet die [Registrierung](../games/linden/editor/register.lua). Wähle einen Rollenspielnamen mit 2 bis 32 Buchstaben und zulässigen Trennzeichen sowie ein Alter von 18 bis 99 Jahren. Auf **Basis** lässt sich das Erscheinungsalter separat einstellen. **Losspielen** legt den Charakter an.
 2. **K** im Salon **Küstenschnitt** öffnet die Reiter für Körper, Gesicht, Haare und Kosmetik. Dort lassen sich unter anderem Lippenstift, Lidschatten, Wimpern, Eyeliner und Rouge kombinieren. Der Rollenspielname und das bei der Erstellung angegebene Alter bleiben bestehen.
 3. **K** in einem der vier [Modehäuser](insel.md#gebäude-auf-lindenholm) öffnet die Anprobe. **Mitnehmen** ergänzt die Garderobe um die ausgewählten Stücke und Farben. Die Preislagen sind Teil der Ausstattung. Das Spiel hat noch kein Bezahlsystem.
-4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Klicke auf eine Zeile oder drücke die Leertaste, um etwas abzulegen oder erneut anzuziehen. Die Pfeile wechseln Varianten. Die Hände, Ohren und alle zehn Finger sind unabhängig. Ein blickdichter Grundschutz bleibt immer erhalten.
+4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Klicke auf eine Zeile oder drücke die Leertaste, um etwas abzulegen oder erneut anzuziehen. Die Pfeile wechseln Varianten. Die Hände, Ohren und alle zehn Finger sind unabhängig. Der Unterkörper bleibt immer blickdicht bedeckt.
 5. Die Vorschau arbeitet auf einer Kopie. **Übernehmen** oder **Eingabe** sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/character/ownership.lua) anhand seiner eigenen Daten. Andere sehen nur übernommene Änderungen.
 
-Das [Format](../games/linden/character/look.lua) fasst 68 Werte in 29 oder 30 Zeichen zusammen. Für die bisherigen Haar-IDs 1–11 bleibt die Kodierung bytegleich. Die neuen Schnitte verwenden einen freien Marker im Haarfeld und ein zusätzliches Zeichen. Ungenutzte Kombinationen werden verworfen. Die Aktion `ch:` mit Auswahl passt in 33 Byte. Im [Zustandsbild](../games/linden/state.lua) stehen stattdessen drei Zeichen für die übrigen Zustände vor der Auswahl. Ein optionaler Zusatz überträgt Haltung, Tätigkeit und Dienstgrad. Beide Seiten benötigen Protokollversion 9 und denselben Modellkatalog.
+Das [Format](../games/linden/character/look.lua) speichert 108 Merkmale. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Ein neutraler Rest am Ende entfällt, die längste Auswahl braucht 70 Zeichen. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
+
+Im [Zustandsbild](../games/linden/state.lua) stehen drei Zeichen für die übrigen Zustände vor der Auswahl. Ein optionaler Zusatz überträgt unter anderem Haltung, Tätigkeit und Dienstgrad. Client und Server benötigen Protokollversion 10 und denselben Modellkatalog. Die [Garderobe](../games/linden/character/ownership.lua) behält die bisherigen Positionen für bereits freigeschaltete Stücke. Dahinter ist für jedes neue Merkmal Platz für 64 Einträge, also für 64 Schnitte, 64 Farben und 64 Muster je Kleidungsart. Auch hier entfällt der neutrale Rest.
+
+Der [Zustand](../engine/protocol.lua) einer Figur darf 140 Zeichen lang werden und nutzt derzeit höchstens 83. Damit passen weitere 57 Merkmale hinein. Ein [Spielstand](../engine/profiles.lua) darf 2048 Byte belegen.
 
 ## Lokale Profile
 
-Im [Online-Betrieb](betrieb.md) stellt der Server anhand des stabilen Discord-Pseudonyms den [Spielstand](../games/linden/character/save.lua) wieder her, auch nach einem Gerätewechsel. Er umfasst Name, Alter, Aussehen, Garderobe, angelegte Teile, Sprachreichweite, Blickrichtung, Position, Etage, Sitzplatz, Gehstil, [Tätowierungen](tattoo-studios.md) und [Dienstkleidung](dienst.md). Wer im Auto oder Bett ausloggt, kehrt zu Fuß zurück. Die Fraktionsliste auf dem Spielserver entscheidet beim erneuten Anmelden über das Recht auf die Uniform. Ist der Platz belegt oder nach einem Umbau verschwunden, sucht er eine freie Position. Telefonnummern, Kontakte und Gespräche gelten für die Sitzung. Der Spielserver schreibt regelmäßig und bei regulärem Verlassen. Bei einem Absturz können einige Sekunden fehlen.
+Im [Online-Betrieb](betrieb.md) stellt der Server anhand des stabilen Discord-Pseudonyms den [Spielstand](../games/linden/character/save.lua) wieder her, auch nach einem Gerätewechsel. Er umfasst Name, Alter, Aussehen, Garderobe, angelegte Teile, Sprachreichweite, Blickrichtung, Position, Etage, Sitzplatz, Gehstil, [Tätowierungen](tattoo-studios.md) und [Dienstkleidung](dienst.md). Wer im Auto oder Bett ausloggt, kehrt zu Fuß zurück. Die Fraktionsliste auf dem Spielserver entscheidet beim erneuten Anmelden über das Recht auf die Uniform. Ist der Platz belegt oder nach einem Umbau verschwunden, sucht er eine freie Position. Blockiert eine neue Straßenfassade den letzten Standort, sucht der Server zuerst einen freien Platz vor dem Haus. Telefonnummern, Kontakte und Gespräche gelten für die Sitzung. Der Spielserver schreibt regelmäßig und bei regulärem Verlassen. Bei einem Absturz können einige Sekunden fehlen.
 
 Bei einer lokalen Runde auf dem Loopback-Interface verwendet der Server den gewählten Anmeldenamen und den Ordner `~/.roleplaycity/linden/local` bzw. `%LOCALAPPDATA%\.roleplaycity\linden\local`. Ein [Client-Entwurf](../games/linden/editor/init.lua) im SDL-Benutzerverzeichnis (v1, v2 oder v3) kann die erste Auswahl vorgeben. Ein bereits angelegter Servercharakter hat Vorrang. Ein eigener LAN-Server braucht für dauerhafte Profile ein separates Verzeichnis in `RPC_PROFILES`. Dort gelten frei gewählte Anmeldenamen. Dieses Verzeichnis darf nie mit einem öffentlichen Server geteilt werden.
 
@@ -60,6 +84,8 @@ Für offenes langes Haar legt [Wardrobe.collar](../games/linden/character/wardro
 
 Mit **J** wählst du eine Geste oder den Gehstil **Natürlich**, **Lässig**, **Zielstrebig**, **Elegant**, **Federnd** oder **Wuchtig**. Der Stil ist besonders beim Gehen sichtbar und tritt beim Sprinten zurück. Bei Interaktionen und mit einer Last in der Hand gilt eine ruhigere neutrale Bewegung. Die [Alltagsbewegungen](alltag.md) ergänzen das Greifen, Drehen und Absetzen.
 
+Mit **WASD** gehst du. Halte **Strg** zum Joggen, **Shift** zum Rennen oder **Strg und Shift** zum Sprinten. Wer einen Gegenstand trägt, geht immer im Schritttempo.
+
 Die [Schrittlängen](../games/linden/character/animation/tempo.lua) und die Bodenkontaktzeiten wechseln kontinuierlich zwischen Gehen (1,55 m/s), Joggen (3,25 m/s), Rennen (5,8 m/s) und Sprinten (7,6 m/s). Becken, Rumpf, Schultern und Arme erreichen ihre größte Auslenkung zu eigenen Zeitpunkten des Schritts. Ausschlag und Zeitpunkt richten sich nach gemessenen Menschen. [Quellen, Lizenzen und Auswertung](gangreferenzen.md) sind einzeln aufgeführt. Die Bewegung entsteht direkt aus den Gelenken der eigenen Figuren.
 
 Die [Haarbewegung](../games/linden/character/hair_motion.lua) verbindet Kopfwendung, Tempoänderung und Wind mit zwei gedämpften Gelenken. Kurze Schnitte und Hüte bleiben fest. Ein Dach schirmt die Böen ab. Die Bewegung ist lokal und benötigt keine zusätzlichen Netzwerkdaten.
@@ -81,7 +107,7 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 - [Netzwerk](../tests/network.lua) prüft die Änderung im Sitzen und den späteren Beitritt. [Zwei 3D-Clients](../tests/pair.lua) prüfen gemeinsam Entwürfe, Speichern, Mundbewegung beim Sprechen, Stille hinter der geschlossenen Tür, Reichweite und Sitzplätze.
 - `check3d` erzeugt unter `build/` die fünf Reiter und Gesichtsbereiche und [Vergleichsansichten](../tests/wardrobe.lua) für Gesichtsformen, Mimik, Frisuren, Kleidung, Schritte und Gesten. In `scheitel.png` lässt sich der Glanz am Mittelscheitel kontrollieren. `gespraech.png` und `gegenueber.png` zeigen das Licht an beiden Sitzplätzen im Café.
 - `check3d gait NAME view=side keys=control` filmt eine Figur mit den Bewegungsregeln des Servers und schreibt die Bilder nach `build/gait/`. [Alle Angaben](../tests/gait_graphics.lua) wie Vorlage, Gehstil, Tasten und Blickwinkel stehen am Anfang der Datei.
-- `check3d portraits` rendert dieselbe [Namensfolge](../tests/portraits.lua) in zehn Bildern von `Spieler-0001-0100.png` bis `Spieler-0901-1000.png`. Jedes Bild zeigt 100 Porträts zeilenweise von links nach rechts. Die Serverkapazität beträgt weiterhin 16 Spieler.
+- `check3d portraits` rendert dieselbe [Namensfolge](../tests/portraits.lua) in zehn Bildern von `Spieler-0001-0100.png` bis `Spieler-0901-1000.png`. Jedes Bild zeigt 100 Porträts zeilenweise von links nach rechts. Die Porträtserie läuft ohne Server. Die Grenze von 128 Spielern prüfen wir getrennt in einer Simulation.
 
 ## Frisuren
 
