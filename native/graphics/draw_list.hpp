@@ -38,7 +38,7 @@ class SceneryProgram : public Program {
 // Collect opaque scenery, skip what the camera cannot see and submit the rest front to back.
 class DrawList {
   public:
-    void begin(const Matrix& clip, Vector3 origin);
+    void begin(const Matrix& clip, Vector3 origin, DepthRange depth = DepthRange::standard);
     void add(const Geometry& geometry, Matrix model);
     void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true);
     void submit(const SceneryProgram& program);

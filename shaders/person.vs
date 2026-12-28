@@ -16,7 +16,6 @@ layout(location = 14) in vec3 normalB;
 layout(location = 15) in vec3 normalC;
 layout(location = 6) in vec3 normalD;
 #include "frame.glsl"
-#include "projection.glsl"
 uniform vec4 blend;
 uniform mat4 joints[56];
 uniform int surface;

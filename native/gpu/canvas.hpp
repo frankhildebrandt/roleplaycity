@@ -27,7 +27,7 @@ Vector3 eye();
 void stroke(Vector3 a, Vector3 b, Color color, bool depth);
 
 // Borrow the scene's RGBA8 and depth targets after its geometry pass. A null color selects the HUD.
-// The clip matrix projects eye-relative positions with a [-w, w] depth range. Resolve only MSAA targets.
+// Scene ink uses the same eye-relative reversed depth as the geometry below it.
 void sceneInk(Vector3 eye, Matrix clip, SDL_GPUTexture* color, SDL_GPUTexture* depth,
               SDL_GPUSampleCount samples, SDL_GPUTexture* resolve = nullptr,
               SDL_GPUTextureFormat depthFormat = SDL_GPU_TEXTUREFORMAT_D32_FLOAT);

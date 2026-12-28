@@ -13,13 +13,22 @@ uniform int rayCount;
 uniform bool antialias;
 
 float nearDistance() {
+#ifdef RPC_GPU
+    return cameraProjection[3][2] / (cameraProjection[2][2] + 1.0);
+#else
     return cameraProjection[3][2] / (cameraProjection[2][2] - 1.0);
+#endif
 }
 
 // Recover positive axial distance from the actual perspective matrix.
 float depthAt(vec2 uv) {
-    float z = textureLod(depthMap, renderUV(uv), 0.0).r * 2.0 - 1.0;
+    float raw = textureLod(depthMap, renderUV(uv), 0.0).r;
+#ifdef RPC_GPU
+    return cameraProjection[3][2] / (raw + cameraProjection[2][2]);
+#else
+    float z = raw * 2.0 - 1.0;
     return -cameraProjection[3][2] / max(0.000001, -z - cameraProjection[2][2]);
+#endif
 }
 
 vec2 focalScale() {

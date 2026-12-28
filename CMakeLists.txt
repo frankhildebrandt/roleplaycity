@@ -59,6 +59,12 @@ target_compile_features(torso-shape-test PRIVATE cxx_std_20)
 target_include_directories(torso-shape-test PRIVATE native)
 add_test(NAME torso-shape COMMAND torso-shape-test)
 
+add_executable(projection-test tests/projection.cpp)
+target_compile_features(projection-test PRIVATE cxx_std_20)
+target_include_directories(projection-test PRIVATE native)
+target_link_libraries(projection-test PRIVATE raylib)
+add_test(NAME projection COMMAND projection-test)
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp

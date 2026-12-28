@@ -1,7 +1,6 @@
 #version 330
 
 #include "frame.glsl"
-#include "projection.glsl"
 #include "lamp_block.glsl"
 out vec2 corner;
 flat out vec3 glow;
@@ -25,6 +24,6 @@ void main() {
     vec4 center = viewProjection * vec4(position - origin - ray / dist * 0.4, 1.0);
     vec2 focal = vec2(length(vec3(viewProjection[0][0], viewProjection[1][0], viewProjection[2][0])),
                       length(vec3(viewProjection[0][1], viewProjection[1][1], viewProjection[2][1])));
-    gl_Position = clipPosition(center + vec4(corner * size * focal, 0.0, 0.0));
+    gl_Position = center + vec4(corner * size * focal, 0.0, 0.0);
     gl_ClipDistance[0] = mirrorDistance(position.y);
 }

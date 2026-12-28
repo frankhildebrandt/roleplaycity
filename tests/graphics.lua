@@ -1,3 +1,4 @@
+if arg[2] == "depth" then return require("tests.depth") end
 if arg[2] == "readback" then return require("tests.readback") end
 if arg[2] == "windows" then return require("tests.window_graphics") end
 if arg[2] == "coastline" then return require("tests.coastline_graphics") end

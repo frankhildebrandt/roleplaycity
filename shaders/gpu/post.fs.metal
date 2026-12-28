@@ -54,7 +54,7 @@ struct Draw
     uint antialias;
 };
 
-constant spvUnsafeArray<float2, 4> _757 = spvUnsafeArray<float2, 4>({ float2(0.20999999344348907470703125, 0.4199999868869781494140625), float2(-0.910000026226043701171875, 0.319999992847442626953125), float2(0.62999999523162841796875, -0.25), float2(-0.25, -0.810000002384185791015625) });
+constant spvUnsafeArray<float2, 4> _751 = spvUnsafeArray<float2, 4>({ float2(0.20999999344348907470703125, 0.4199999868869781494140625), float2(-0.910000026226043701171875, 0.319999992847442626953125), float2(0.62999999523162841796875, -0.25), float2(-0.25, -0.810000002384185791015625) });
 
 struct rpc_main_out
 {
@@ -84,8 +84,8 @@ float depthAt(thread const float2& uv, constant Draw& _84, texture2d<float> dept
 {
     float2 param = uv;
     float2 _106 = renderUV(param);
-    float z = (depthMap.sample(depthMapSmplr, _106, level(0.0)).x * 2.0) - 1.0;
-    return (-_84.cameraProjection[3].z) / fast::max(9.9999999747524270787835121154785e-07, (-z) - _84.cameraProjection[2].z);
+    float raw = depthMap.sample(depthMapSmplr, _106, level(0.0)).x;
+    return _84.cameraProjection[3].z / (raw + _84.cameraProjection[2].z);
 }
 
 static inline __attribute__((always_inline))
@@ -107,7 +107,7 @@ float3 contactNormal(thread const float3& position)
 static inline __attribute__((always_inline))
 float nearDistance(constant Draw& _84)
 {
-    return _84.cameraProjection[3].z / (_84.cameraProjection[2].z - 1.0);
+    return _84.cameraProjection[3].z / (_84.cameraProjection[2].z + 1.0);
 }
 
 static inline __attribute__((always_inline))
@@ -186,8 +186,8 @@ static inline __attribute__((always_inline))
 float3 colorAt(thread const float2& uv, texture2d<float> texture0, sampler texture0Smplr)
 {
     float2 param = uv;
-    float2 _162 = renderUV(param);
-    return texture0.sample(texture0Smplr, _162, level(0.0)).xyz;
+    float2 _156 = renderUV(param);
+    return texture0.sample(texture0Smplr, _156, level(0.0)).xyz;
 }
 
 static inline __attribute__((always_inline))
@@ -246,18 +246,18 @@ float3 smoothEdge(thread const float2& uv, thread const float2& pixel, thread co
     float2 param_13 = uv + (edge * 0.5);
     float3 outer = (inner * 0.5) + ((colorAt(param_12, texture0, texture0Smplr) + colorAt(param_13, texture0, texture0Smplr)) * 0.25);
     float3 param_14 = outer;
-    bool _580 = luma(param_14) < low;
-    bool _589;
-    if (!_580)
+    bool _574 = luma(param_14) < low;
+    bool _583;
+    if (!_574)
     {
         float3 param_15 = outer;
-        _589 = luma(param_15) > high;
+        _583 = luma(param_15) > high;
     }
     else
     {
-        _589 = _580;
+        _583 = _574;
     }
-    return select(outer, inner, bool3(_589));
+    return select(outer, inner, bool3(_583));
 }
 
 static inline __attribute__((always_inline))
@@ -272,37 +272,37 @@ float3 lensColor(thread const float2& uv, thread const float3& position, thread 
     float depth = -position.z;
     float defocus = smoothstep(0.07999999821186065673828125, 0.949999988079071044921875, abs(1.0 - (fast::max(_84.lens.z, nearDistance(_84)) / depth)));
     float radius = (_84.lens.y * fast::min(5.0, size.y * 0.0040000001899898052215576171875)) * defocus;
-    bool _699 = radius < 0.3499999940395355224609375;
-    bool _707;
-    if (_699)
+    bool _693 = radius < 0.3499999940395355224609375;
+    bool _701;
+    if (_693)
     {
-        _707 = dot(motion, motion) < 0.4900000095367431640625;
+        _701 = dot(motion, motion) < 0.4900000095367431640625;
     }
     else
     {
-        _707 = _699;
+        _701 = _693;
     }
-    if (_707)
+    if (_701)
     {
-        float3 _715;
+        float3 _709;
         if (_84.antialias != 0u)
         {
             float2 param_4 = uv;
             float2 param_5 = float2(1.0) / size;
             float3 param_6 = center;
-            _715 = smoothEdge(param_4, param_5, param_6, texture0, texture0Smplr);
+            _709 = smoothEdge(param_4, param_5, param_6, texture0, texture0Smplr);
         }
         else
         {
-            _715 = center;
+            _709 = center;
         }
-        return _715;
+        return _709;
     }
     float3 sum = center;
     float weight = 1.0;
     for (int i = 0; i < 4; i++)
     {
-        float2 offset = ((_757[i] * radius) + ((motion * (float(i) + 1.0)) * 0.125)) / size;
+        float2 offset = ((_751[i] * radius) + ((motion * (float(i) + 1.0)) * 0.125)) / size;
         for (int side = -1; side <= 1; side += 2)
         {
             float2 tap = uv + (offset * float(side));
@@ -323,17 +323,17 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _84 [
     float2 size = float2(int2(texture0.get_width(), texture0.get_height()));
     float2 param = in.fragTexCoord;
     float3 position = viewPosition(param, _84, depthMap, depthMapSmplr);
-    float _841;
+    float _835;
     if (_84.rayCount > 0)
     {
         float3 param_1 = position;
-        _841 = contactShadow(param_1, _84, depthMap, depthMapSmplr);
+        _835 = contactShadow(param_1, _84, depthMap, depthMapSmplr);
     }
     else
     {
-        _841 = 0.0;
+        _835 = 0.0;
     }
-    float shade = _841;
+    float shade = _835;
     float2 param_2 = in.fragTexCoord;
     float3 param_3 = position;
     float2 param_4 = size;

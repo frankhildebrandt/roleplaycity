@@ -28,6 +28,5 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _19 [[b
     out.gl_Position = _19.clip * float4(in.vertexPosition, 1.0);
     out.inkUV = in.vertexTexCoord;
     out.inkTint = in.vertexColor;
-    out.gl_Position.z = (out.gl_Position.z + out.gl_Position.w) * 0.5;
     return out;
 }

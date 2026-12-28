@@ -6,7 +6,6 @@ in vec4 vertexColor;
 in vec2 vertexTexCoord;
 in vec2 vertexTexCoord2;
 #include "frame.glsl"
-#include "projection.glsl"
 uniform mat4 model;             // to positions relative to origin
 uniform vec4 placement[128];    // position and scale, then rotation (x, y, z, w)
 uniform int surface;            // 0 painted geometry, 12 textured objects, 13 rain

@@ -252,8 +252,8 @@ class Renderer {
 
     Matrix perspective(sol::optional<float> farPlane) const {
         const auto aspect = double(logicalWidth()) / logicalHeight();
-        return MatrixPerspective(view.fovy * DEG2RAD, aspect, farPlane ? 0.12 : 0.01,
-                                 farPlane.value_or(1000));
+        return reversedPerspective(view.fovy * DEG2RAD, aspect, farPlane ? 0.12 : 0.01,
+                                   farPlane.value_or(1000));
     }
 
     void shoot(int pass, Matrix projection) {
@@ -276,7 +276,7 @@ class Renderer {
         scene().frame.viewProjection = MatrixToFloatV(clip);
         scene().recorder.samplers.scene(scene().materials, scene().sky, scene().shadows, scene().targets,
                                         scene().lamps, pass == 1);
-        list.begin(clip, origin);
+        list.begin(clip, origin, pass == 1 ? DepthRange::standard : DepthRange::reversed);
     }
 
     static inline std::set<Renderer*> live;

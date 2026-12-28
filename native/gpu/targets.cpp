@@ -72,7 +72,7 @@ SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* targ
     SDL_GPUDepthStencilTargetInfo z{};
     z.texture = pair.depth.get();
     z.load_op = SDL_GPU_LOADOP_CLEAR;
-    z.clear_depth = 1;
+    z.clear_depth = 0;
     z.store_op = drawing ? SDL_GPU_STOREOP_DONT_CARE : SDL_GPU_STOREOP_STORE;
     z.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
     z.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;

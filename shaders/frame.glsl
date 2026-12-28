@@ -18,6 +18,14 @@ layout(std140) uniform Frame {
     vec4 contact[64];
 };
 
+// Camera matrices already emit reversed depth on SDL GPU. Only light passes need GL's depth remap.
+vec4 clipPosition(vec4 p) {
+#ifdef RPC_GPU
+    if (pass == 1) p.z = (p.z + p.w) * 0.5;
+#endif
+    return p;
+}
+
 // SDL enables clip distances for every draw, including depth and cover passes.
 float mirrorDistance(float height) {
     return pass == 0 && reflectionPlane.y < 0.0 ? height - reflectionPlane.x : 1.0;

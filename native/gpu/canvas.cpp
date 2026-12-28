@@ -162,7 +162,7 @@ SDL_GPUGraphicsPipeline* pipeline(PipelineKey style) {
     info.rasterizer_state.enable_depth_clip = true;
     info.multisample_state.sample_count = style.samples;
     info.depth_stencil_state.enable_depth_test = style.test;
-    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
+    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_GREATER_OR_EQUAL;
     info.target_info.color_target_descriptions = &target;
     info.target_info.num_color_targets = 1;
     info.target_info.depth_stencil_format = style.depthFormat;

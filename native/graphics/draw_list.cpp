@@ -31,8 +31,8 @@ void drawPart(const rpc::StaticModel::Part& part, const rpc::SceneryProgram& pro
 } // namespace
 
 namespace rpc {
-void DrawList::begin(const Matrix& clip, Vector3 center) {
-    frustum = Frustum(clip);
+void DrawList::begin(const Matrix& clip, Vector3 center, DepthRange depth) {
+    frustum = Frustum(clip, depth);
     origin = center;
     clear();
 }

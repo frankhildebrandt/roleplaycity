@@ -99,7 +99,9 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, b
     info.multisample_state.sample_count = target.samples;
     info.depth_stencil_state.enable_depth_test = depth;
     info.depth_stencil_state.enable_depth_write = depth && !translucent && !glow;
-    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
+    const bool camera = color && program != Program::cover;
+    info.depth_stencil_state.compare_op =
+        camera ? SDL_GPU_COMPAREOP_GREATER_OR_EQUAL : SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
     info.target_info.has_depth_stencil_target = depth;
     info.target_info.depth_stencil_format = target.depth;
     const SDL_GPUColorTargetDescription output{target.color, blendState(program, translucent)};
