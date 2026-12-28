@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 28. Dezember 2026
 
+- **[2026.12.4 · Auf der Küstenstraße mit Metal und Vulkan](cmd/lindenbote/history/2026.12.4.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1586906642077982723) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/ee9a698e79b4197c01463c6687dc72cf90d68a06)
+
 - **[2026.12.3 · Zehn Autos, zwei Musikstudios und neue Geschichten für eure Figuren](cmd/lindenbote/history/2026.12.3.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1586891290979737651) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/120f4fb26658e1a63188ace024de7286d4d946a7)
 
 ## 27. Dezember 2026
