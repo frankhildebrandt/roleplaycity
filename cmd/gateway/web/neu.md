@@ -1,29 +1,21 @@
-# Neue Viertel, 30 Paar Schuhe und Gehen als Standard
+# Flüssiger durch Lindenholm
 
-**Unterwegs auf Lindenholm**
-• Mit **WASD** geht ihr. Haltet **Strg** zum Joggen, **Shift** zum Rennen oder beide zum Sprinten. Im Auto bleibt Shift die Bremse. Mit **J** wählt ihr euren persönlichen Gehstil.
-• Die Füße rollen passend zur Sohle ab. Arme, Schultern und Becken bewegen sich im Gegentakt. Als Vorbild dienten öffentliche Videos und Bewegungsdaten der Carnegie Mellon University. Auch andere Figuren gehen gleichmäßiger.
-• Am **Werftlauf** neben dem gelben Kran im Südhafen und am **Reusenblick** im Westhafen führen Treppen und Leitern über die Decks in die Höfe. Mit **E** greift ihr die Leiter, mit **W/S** klettert ihr.
+**Unterwegs auf der Insel**
+• Beim Fahren bereitet das Spiel die Umgebung für den nächsten Abschnitt vor, während die Grafikkarte das aktuelle Bild zeichnet. Bei einem großen Sprung über die Karte wird das Ziel schon vor der ersten Schattenberechnung geladen.
+• Kürzlich besuchte Straßen und Landschaften bleiben ein Stück weit im Speicher. Beim Zurückfahren muss euer Rechner sie seltener neu aufbauen.
+• Wenn viele Figuren zusammenkommen, prüft das Spiel für die Kamera und jede Schattenansicht einzeln, wen es tatsächlich zeichnen muss.
 
-**Sechs neue Ziele unter Tab → Gebäude**
-• **20 Deichhaus** und **21 Küstenvilla** reichen vom kleinen Friesenhaus mit Ofen und Obstgarten bis zum Haus am Nordkap mit Kamin, Bibliothek und Holzdeck.
-• **22 Möwenhof** hat vier Zweizimmerwohnungen mit eigener Küche und eigenem Bad. Hinter dem Laubengang liegen die beiden größeren Wohnungen. Am Eingang findet ihr den Aushang mit Flächen und Mietpreisen fürs Rollenspiel.
-• **23 Lotsenreihe** und **24 Zwillingshaus** bieten drei Reihenhäuser und zwei Doppelhaushälften. Schaut nach der Musikecke, dem Pflanztisch und den Terrassen.
-• **25 Gängeviertel** führt durch schmale Gassen in den Seilerhof und den Zinkhof. In der alten Seilerei und im Blechwerk gibt es eigene Treffpunkte, daneben zwei Wohnungen.
-• Alle Wohnungen und Häuser sind möbliert, frei zugänglich und mietfrei.
+**Gemeinsam spielen**
+• Bei Bewegung sendet der Server bis zu 30 Positionsstände pro Sekunde. Wer stehen bleibt, erzeugt weniger Verkehr. Beim Betreten einer großen Gruppe kommen die ersten Daten in gesicherten Teilen an.
+• Im lokalen Test mit 128 bewegten Figuren und 5 % simuliertem Nachrichtenverlust brauchte die Bewegungssynchronisation rund 71 % weniger Daten. Die angezeigte Position wich im Mittel noch 33 cm von der aktuellen Serverposition ab. Vorher waren es 47 cm.
 
-**Mehr Leben an der Straße**
-• An 19 Straßen sind 115 Ladenfronten und 113 Wohnfassaden dazugekommen. Dazwischen findet ihr Fahrräder, Marktstände, Pflanzkübel und 65 Bänke für jeweils zwei Personen. Hinter den Fenstern der Kulissen seht ihr beim Vorbeigehen Küchen, Büros und Ladentheken. Sie sind nur von außen sichtbar.
-• Neue Bordsteine, abgesenkte Einfahrten und Verkehrsinseln säumen die Straßen. 260 Bäume in der Stadt und an den Alleen haben verzweigte Äste und lichtere Kronen.
-• Schilder, Fensterrahmen und eng anliegende Flächen flackern beim Vorbeigehen deutlich seltener.
+**Maus und Tastatur auf dem Mac**
+• Mit **L** fangt ihr die Maus ein, **Esc** gibt sie frei. Nach einem Fensterwechsel versucht das Spiel erneut, die Maus einzufangen. Die Kamera ignoriert dabei den ersten Sprung des Mauszeigers.
+• Ein gehaltenes **E** soll beim Spielen keine macOS-Akzentauswahl mehr öffnen. Namensfelder und Nachrichten nehmen weiter Text an.
 
-**Anprobe und Garderobe**
-• Bei **Küstenschnitt** findet ihr überarbeitete Frisuren und 25 neue Bärte vom Zwirbelbart bis zum Vollbart. Wählt unter **Haare** die Zeile **Bart** und drückt **F**. Mit **Q/E** filtert ihr nach Länge und Stil.
-• Öffnet in einem der vier Modeläden mit **K** die Anprobe. Unter **Stil → Schuhe** findet ihr 30 neue Modelle, die drei bisherigen Paare und **Ohne Schuhe**. Neu sind etwa Laufschuhe, Mokassins, Friesenstiefel, Flipflops, Sandalen, Pumps und Stilettos. Hauptfarbe und Akzent gibt es in je 16 Farben.
-• Kombiniert Tops, Blusen, Korsagen, Jacken und Mäntel mit Shorts und Hosen. Dazu kommen 23 Kleiderschnitte, Wäsche mit Spitze, Badeanzüge, Bikinis und Kostüme bis hin zum Pailletten-Einhorn. Alle Stücke passen sich beiden Körperformen an. **I** öffnet eure Garderobe. Klickt unter der Figur auf **Ganzkörper**, um die Kombination zu prüfen.
-• Unter **Stil → Strümpfe** lassen sich **20 Längen und 16 Abschlüsse** frei kombinieren. Probiert einen kurzen Schaft mit Blütenspitze oder Overknees mit Sportbund. Farbe, Muster und Gewebe bleiben getrennt wählbar.
-• Bei der Erstellung und im Salon könnt ihr Brustkorbumfang, Volumen und Dekolleté getrennt einstellen. Unter **Körper → Brustdetails** wählt ihr die Form am Ausschnitt und stimmt Höhe und Volumen links und rechts fein ab. Tattoos bleiben auf dem stilisierten freien Oberkörper sichtbar. Der Unterkörper bleibt bedeckt.
-• Der Bund von Jeans und Shorts schließt beim Sitzen und Laufen besser an. Auch die Ärmel, der Herzausschnitt und die Säume kurzer Kleider folgen der Bewegung besser.
+**So haben wir gemessen**
+• Auf einem MacBook Pro mit M5 Pro und Metal sank die mittlere Bildzeit auf einer festen Stadt- und Waldstrecke von 4,01 auf 2,40 ms. Auflösung und Grafikstufe blieben bei 2.560 × 1.600 und Stufe 3. Je nach Szene, Hardware und parallelen Programmen fällt der Unterschied anders aus.
+• Die Tests mit 128 Figuren liefen offline. Sie messen Darstellung und Synchronisation getrennt. Wie viele Menschen gleichzeitig online spielen können, ist damit noch offen.
 
 **Nach dem Update**
-• Startet über den Launcher. Eure Figur und die Garderobe bleiben erhalten. Ist euer letzter Standort jetzt bebaut, startet ihr möglichst auf dem Gehweg davor.
+• Startet über den Launcher, damit euer Spiel zum neuen Netzwerkprotokoll passt. Eure Figuren bleiben erhalten.

@@ -30,6 +30,8 @@ Windows lässt sich derselbe Test mit `check3d readback 120` starten.
 
 ## Nachladen bei der Fahrt
 
+Die [Messreihe zur Bildzeit](bildzeit.md) vergleicht Stadt, Wald, Innenräume und Gruppen von bis zu 128 lokal bewegten Figuren bei gleicher Grafikstufe.
+
 [Lua](../engine/client/object_stream.lua) schaut bei fortlaufender Bewegung 16 Meter voraus und priorisiert auf Basis des Raumindex die nächsten Modelle. Der Client verwendet das verbleibende Zeitbudget eines Bilds für die Vorbereitung. Bei einem Sprung auf der Karte entfällt die Vorhersage. Die [native Zeichenliste](../native/graphics/draw_list.cpp) trennt die Geometrie für Schatten von den Farbtexturen. Der [Bodenbewuchs](../native/graphics/plants.cpp) entsteht in C++ aus denselben Vorgaben wie in der Lua-Referenz.
 
 ```sh
