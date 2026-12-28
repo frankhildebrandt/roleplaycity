@@ -37,7 +37,7 @@ def measures(cut, fit=None):
 
 
 def ease(piece, block, cut):
-    """Keep sleeves close to the block and release the shirt towards the lower back."""
+    """Reserve room at the collar, lapels and lower back while keeping the shoulders compact."""
     v = piece.values
     armhole = np.hypot(abs(v["x"]) - 175, v["y"] - 102)
     clearance = 0.004 + 0.008 * fade(125, 35, armhole)
@@ -45,5 +45,8 @@ def ease(piece, block, cut):
         clearance += 0.006 * np.cos((v["y"] - 39.5) * (2 * np.pi / 65))
     v["outer"] += clearance[:, None] * relax(v["clothNormal"], piece.faces, 12)
     x, y, z = piece.points.T
+    front = fade(-0.066, -0.116, z) * fade(0.157, 0.080, abs(x))
+    v["outer"][:, 2] -= 0.007 * front
     v["outer"][:, 2] += 0.58 * back_ease(y, z, block.hip) * fade(0.255, 0.182, abs(x))
+    v["outer"] += 0.012 * fade(80, 8, v["neck"])[:, None] * normals(v["outer"], piece.faces)
     v["clothNormal"] = normals(v["outer"], piece.faces)

@@ -48,7 +48,6 @@ def drape(piece, block, cut):
     """Take in tailored waists and let loose panels fall in shallow folds over the hips."""
     ease(piece, block, cut)
     v = piece.values
-    v["outer"] += 0.012 * fade(80, 8, v["neck"])[:, None] * v["clothNormal"]
     x, y, z = v["outer"].T
     down = block.shoulder - y
     body = fade(0.35, 0.06, v["arm"])

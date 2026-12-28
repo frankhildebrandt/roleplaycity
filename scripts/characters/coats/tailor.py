@@ -8,6 +8,8 @@ from layers_mesh import relax
 from underwear.bras import scoop
 from underwear.panels import BAND, LACE, LEGS, SKIN, STITCH
 
+from .fit import measures
+
 
 def measure_arms(piece, model, sleeve):
     """Project onto both arm segments once for the shoulder puff, rolled cuffs and vest openings."""
@@ -101,7 +103,7 @@ def waist(piece, block, cut):
     blend = fade(0.137, -0.045, rise) * fade(0.300, 0.233, abs(x))
     spread = 0.001 * (cut.sweep * 0.47 + np.clip(0.23 * (cut.drop + extra - 40), 0, 46))
     width = (0.174 if block.model.gender == "male" else 0.187) + spread
-    depth = 0.122 + 0.72 * spread
+    depth = 0.134 + 0.72 * spread + 0.009 * np.sin(angle)**2
     pleat = (0.002 + 0.00009 * cut.chest) * np.cos(11 * angle)
     shift = (cut.drop + extra - 45) * blend
     v["outer"][:, 0] += blend * ((width + pleat) * np.sin(angle) - v["outer"][:, 0])
@@ -187,6 +189,9 @@ def draft(block, cut, ease=None):
 
 
 def tailor(block, cut):
+    """Use a closer hooded pullover and keep the windbreaker's room for movement."""
+    if cut.style in ("record", "wind"):
+        cut = measures(cut, "regular" if cut.style == "record" else "loose")
     piece = draft(block, cut)
     panels(piece, cut)
     return piece
