@@ -1,8 +1,8 @@
 # Oberteile
 
-Beide erwachsenen Figuren können alle 41 Oberteile einzeln tragen. Du kannst einen BH oder ein
-Bikinioberteil darunter und eine [offene Jacke](schichten.md) darüber anziehen. Alle 16 Farben,
-64 Muster und [Aufdrucke](stoffe.md) stehen bei jedem Schnitt zur Wahl.
+Beide erwachsenen Figuren können alle 53 Oberteile einzeln tragen. Du kannst einen BH oder ein
+Bikinioberteil darunter und eine [offene Jacke](schichten.md) darüber anziehen. Alle
+[Farben, Muster und Aufdrucke](stoffe.md) stehen bei jedem Schnitt zur Wahl.
 Nummer 1 lässt das klassische Shirt sichtbar.
 
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
@@ -49,12 +49,36 @@ Nummer 1 lässt das klassische Shirt sichtbar.
 | 41 | Häkel-Top | Breite Träger, flaches V und ein locker fallender Wellensaum mit Spitze | Elfenbein, Flechtwerk |
 | 42 | Bonbon-Kurzshirt | Kurze Wellenärmel, seitliche Schleife und ein gewellter Saum | Altrosa, Schmetterling |
 
-Die vier Neckholder lassen den oberen Rücken unter dem Nackenband frei. Die Schluppenbluse,
+Die Neckholder 27 bis 30 lassen den oberen Rücken unter dem Nackenband frei. Die Schluppenbluse,
 das Baseballshirt und das Häkel-Top fallen an der Taille locker in Falten. Bei neutraler Statur
 geben sie dort auf jeder Seite mehr als zwei Zentimeter zusätzlichen Platz gegenüber Ringershirt
 und Henley. Umschläge verbinden die Stoffaußenseite mit der Innenseite an den Schnittkanten.
 Bei 35, 36 und 42 bleibt die ganze Druckfläche vor der Brust frei von Bändern, Knöpfen und Nähten.
 Leuchtfeuer, Startnummer 08 und Schmetterling sind austauschbare Aufdrucke.
+
+## Nachtleben
+
+| Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
+| --- | --- | --- | --- |
+| 43 | Kettenrücken-Top | Tiefer Rückenausschnitt mit zwei unterschiedlich langen Gliederketten | Petrol, Paisley |
+| 44 | Wasserfalltop | Drei weiche Falten am Ausschnitt und ein schräg fallender, weiter Saum | Pflaume, Mondphasen |
+| 45 | Smokingtop | Tiefes V mit gekerbtem Revers, zwei Knopfreihen und zwei Saumspitzen | Schwarz, Nadelstreifen |
+| 46 | Ring-Neckholder | Schmale Nackenschlaufe mit Knopf, Ring und zwei genieteten Schrägbändern | Mohnrot, Sternbilder |
+| 47 | Spitzkorsage | Trägerlos mit spitzem Saum, sechs gewölbten Stäbchen und fünf Haken | Bordeaux, Blütenranken |
+| 48 | Gurt-Top | Schultergurte mit Nieten, vorn durch einen Ring geführt und hinten zum Taillenband gekreuzt | Schiefer, Fischgrat |
+| 49 | Tresenmieder | Eckiger Ausschnitt mit Spitze, Kreuzschnürung und kontrastierende Puffärmel | Tanne, Fensterkaro |
+| 50 | Knotenbluse | Weite Ärmel, vorn kurz gebundene Zipfel und ein langer, gerundeter Rücken | Elfenbein, Vichykaro |
+| 51 | Netz-Top | Lange Ärmel und ein Rautenfeld aus 18 gekreuzten Schnüren auf Stoff | Marine, Motten |
+| 52 | Riss-Top | Zwei ungleiche Schulterriemen, drei gezackte Risse und ein ausgefranster Schrägsaum | Kornblume, Blitze |
+| 53 | Konzertshirt | Lockerer Fall, weite Ärmel bis kurz vor den Ellenbogen und gewellter Saum | Schwarz, Vinylclub |
+| 54 | Cape-Top | Ein ausgestellter Spitzenärmel und drei Querfalten an einer Schulterbrosche | Altrosa, Sternenspitze |
+
+Die Ketten am Rücken von Nummer 43 bestehen aus 15 und 21 einzelnen Gliedern. Vorn bleibt wie
+beim Konzertshirt die große Fläche für einen Wechselaufdruck frei. Das Konzertshirt bietet an
+der Taille je Seite rund vier Zentimeter mehr Platz als die Spitzkorsage und das Gurt-Top.
+Unter Gurten, Schnürung, Netz und Rissen liegt durchgehend blickdichter Stoff. Die Knotenbluse
+endet vorn über der Taille und verwendet die kleine Druckfläche. Hinten fällt sie auch im Sitzen
+über den Hosenbund.
 
 ## Vorbilder für die Ausschnitte 20 bis 25
 
@@ -75,7 +99,7 @@ Produktbilder und fremde Schnittmuster sind nicht Bestandteil der Modelle.
 
 [`Tops.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/tops.lua) liest
 `look.top`, `look.topColor`, `look.topPrint` und `look.topMotif`. Bei Nummer 1 oder unbekanntem Schnitt fügt der Aufruf
-nichts hinzu. Bei 2 bis 42 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
+nichts hinzu. Bei 2 bis 54 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
 Die Garderobe entscheidet, ob ein Kleid, Kostüm, eine geschlossene Jacke oder Dienstkleidung Vorrang hat.
 Die Trainingsjacke auf Platz 19 ist ein eigener Oberteilschnitt.
 
@@ -85,7 +109,7 @@ Hautkarte samt Tätowierungen. Auch ergänzte Hautflächen nutzen diese Koordina
 Hosen, Unterwäsche und Beine bleiben separat. Beim bisherigen Outfit ist dafür die einzelne Hose
 `trousersN` vorgesehen. Ein kompletter Anzug würde das gewählte Oberteil verdecken.
 
-Bei den Schnitten 2 bis 9, 11, 14, 16, 30, 37 und 42 liegt der Bauch über dem Hosenbund frei.
+Bei den Schnitten 2 bis 9, 11, 14, 16, 30, 37, 42 und 50 liegt der Bauch über dem Hosenbund frei.
 Hier wählt `Underwear.waist(look)` die passende Form für die ursprünglichen Hosen.
 Die Nummern 2, 4, 5 und 6 teilen sich `waistDenim`. Für 1, 3 und 7 gelten
 `waistJeans`, `waistSuit` und `waistWork`. Die ursprünglichen Shorts auf Platz 8 haben
@@ -105,6 +129,9 @@ Das Arbeitsshirt auf Platz 26 entsteht mit dem [Generator für Einzelteile](../s
 Die Nummern 27 bis 42 teilen sich je Figur eine weitere Datei, `tops-mode-male.glb` bzw.
 `tops-mode-female.glb`. Beide zusammen belegen weniger als 24 MiB. Mit `--library tops-mode`
 lässt sich nur diese Erweiterung erzeugen, mit `--output` ein anderes Ziel als `assets/characters/` wählen.
+Der [Nachtleben-Generator](../scripts/characters/tops/night.py) schreibt ausschließlich
+`tops-night-male.glb` und `tops-night-female.glb` für die Nummern 43 bis 54. Beide Dateien
+zusammen bleiben unter 14 MiB. Auch hier wählt `--output` ein separates Ziel zum Vergleichen.
 
 `TEXCOORD_0` enthält Umfang und Höhe. Für den Druck nutzt der gemeinsame Stoffshader die Ruhepose.
 `TEXCOORD_1.x` trennt Grundstoff (0), Kontrastband (1), Naht (2), Spitze (3) und Beschläge (4).
@@ -113,19 +140,25 @@ an den Strickeinsätzen bleibt der Stoff geschlossen. Alle Materialien sind blic
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/tops/build.py
+build/characters/venv/bin/python -B scripts/characters/tops/night.py
 luajit tests/tops.lua
+luajit tests/tops_night.lua
 build/characters/venv/bin/python -B tests/tops_fit.py
+build/characters/venv/bin/python -B tests/tops_night_fit.py
 ./build-public/roleplaycity check3d tops
 ```
 
 Der Lua-Test wechselt Farbe und Druck bei jedem Schnitt und jeder Statur. Er prüft auch den Wechsel
 von Denim zu anderen Hosen und zurück bei asymmetrischem Oberkörper. Der Geometrietest liest
 die fertigen GLBs und prüft 63 Körperformen pro Grundkörper, die Anschlüsse an Hals und Händen,
-die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille. Bei allen 70 Kombinationen
+die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille. Bei allen 75 Kombinationen
 aus kurzem Oberteil und Bundform misst er den seitlichen Übergang. Bei 20 bis 25 prüft er
 zusätzlich Breite und Tiefe der Ausschnitte sowie die Stoffabdeckung bis zur Hüfte. Bei 27 bis 42
 vergleicht er unter anderem die Taillenweite, die Tiefe der Neckholder, den Abstand zur Schleife
 der Bralette und die freien Druckflächen.
+Für Nachtleben prüft der eigene Test zusätzlich den tiefen Kettenrücken, die trägerlose Oberkante,
+den einseitigen Cape-Ärmel und die beiden großen Druckflächen. Für die Knotenbluse beugt er
+beide Hüftgelenke um 82 Grad und prüft auf neun Höhen, ob der Stoff den unteren Rücken bedeckt.
 
 Der versteckte Grafiktest schreibt die Übersichtstafeln nach `build/tops-*.png`.
 Die Nummern 2 bis 25 laufen von links nach rechts in vier Reihen, beginnend mit der Schnürkorsage.
@@ -139,3 +172,7 @@ Jede zeigt die 16 neuen Oberteile zeilenweise von 27 bis 42. Neben Vorder- und R
 gibt es Muster und Aufdrucke, Winken mit BH oder Bikinioberteil, Gehen im offenen Sakko und Sitzen.
 Der Pixeltest färbt jeweils eine Schicht um. In der Brustmitte muss der Stoff die Wäsche verdecken.
 Das offene Sakko muss dort das Oberteil zeigen und in der Rückenmitte vollständig abdecken.
+
+Die [Nachtleben-Tafeln](../tests/tops_night_graphics.lua) unter `build/tops-night-*.png` zeigen
+die Nummern 43 bis 54 in drei Reihen zu je vier Schnitten. Die sechs Ansichten je Figur zeigen
+Vorder- und Rückseite, Muster und Drucke, Winken, Gehen im offenen Sakko und Sitzen.
