@@ -8,9 +8,11 @@ out vec3 offset;
 out vec4 tint;
 
 // Cover uses height and the material tag. Depth passes need only the clip position.
+// The moving sea would shade its own troughs, so it casts no shadow at all.
 void main() {
     offset = placedPosition();
     tint = vertexColor;
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
+    if (surface == 0 && int(vertexColor.a * 255.0 + 0.5) == 0x07) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     gl_ClipDistance[0] = 1.0;
 }

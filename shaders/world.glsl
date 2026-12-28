@@ -28,7 +28,10 @@ vec3 position;
 #include "rooms.glsl"
 #include "glass.glsl"
 #include "water.glsl"
+#include "sea_waves.glsl"
+#include "swash.glsl"
 #include "weather.glsl"
+#include "spray.glsl"
 #include "surroundings.glsl"
 #include "sheen.glsl"
 #include "lamps.glsl"
@@ -91,6 +94,8 @@ vec3 roomLight() {
     return warm * (0.30 + 0.55 * grain(pane + 7.3)) * (0.78 + 0.22 * sin(position.y * 2.1));
 }
 
+#include "sea.glsl"
+
 void main() {
     position = offset + origin;
     setDaylight();
@@ -99,13 +104,17 @@ void main() {
         return;
     }
     if (surface == 13) {
-        finalColor = rainColor();
+        finalColor = secondary.y < 2.0 ? rainColor() : sprayColor();
         return;
     }
     float dist = length(offset);
     vec3 v = -offset / dist;
     stepX = dFdx(offset);
     stepY = dFdy(offset);
+    if (tagged(0x07)) {
+        finalColor = vec4(exposed(mix(seaColor(v, dist), airColor(-v), hazeAt(dist))), 1.0);
+        return;
+    }
     vec2 panePixel = fwidth(uv);
     vec3 n = normalize(normal);
     if (surface == 12 && !gl_FrontFacing) n = -n;
@@ -156,6 +165,8 @@ void main() {
         gloss = mix(mix(0.45, gloss, polish), 0.86, film);
         sheen *= 1.0 - film;
     }
+    if (tagged(0x10) && position.y < SEA + 0.8 && uv.x > 8.0)
+        washBeach(dist, secondary.x * smoothstep(8.0, 10.0, uv.x), base, n, film, gloss, sheen);
     vec3 polished = vec3(0.0), diffuse = base * (1.0 - metal);
     if (surface == 12 && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);

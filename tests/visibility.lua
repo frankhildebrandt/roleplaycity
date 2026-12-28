@@ -11,7 +11,7 @@ local oldClock, geometry, model, patch = clock, Geometry, StaticModel, Ground.pa
 local time, uploads, live = 0, 0, {}
 clock = {now = function() time = time + 0.005 return time end}
 local function mesh(kind)
-    local g = {upload = function() end, triangle = function() end, box = function() end}
+    local g = {upload = function() end, triangle = function() end, grid = function() end, box = function() end}
     function g:vertexCount() return 0 end
     function g:wallUV() end
     live[g], uploads = kind, uploads + 1

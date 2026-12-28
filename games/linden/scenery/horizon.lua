@@ -1,5 +1,5 @@
 local Ground = require("games.linden.scenery.ground")
-local Terrain = require("games.linden.island.terrain")
+local Sea = require("games.linden.scenery.sea")
 local bounds = require("games.linden.island.atlas").bounds
 local facade = require("games.linden.scenery.facade")
 local release = require("engine.client.release_meshes")
@@ -37,15 +37,6 @@ local function divide(self, required, queue, x, z, size)
     end
 end
 
-local function sea()
-    local g = Geometry.new()
-    local w, y = 4800, Terrain.sea
-    g:triangle(-w,y,-w, -w,y,w, w,y,-w, 0x06388794)
-    g:triangle(w,y,-w, -w,y,w, w,y,w, 0x06388794)
-    g:upload()
-    return g
-end
-
 -- Both shop rows have the same roof profile and are absent from the island skyline.
 -- Reuse one facade mesh with an inset ground floor behind the fitted cafe.
 local function shops()
@@ -76,7 +67,7 @@ end
 
 function Horizon.new()
     return setmetatable({
-        patches = {}, rows = {}, batch = TerrainBatch.new(), water = sea(), sky = sky(),
+        patches = {}, rows = {}, batch = TerrainBatch.new(), water = Sea.horizon(4800), sky = sky(),
         range = 2, detail = 2,
     }, Horizon)
 end

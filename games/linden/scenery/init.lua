@@ -21,7 +21,7 @@ local Scenery = {
     door = Doors.new, drawDoor = Doors.draw,
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.clocks"),
-    precipitation = require("games.linden.scenery.rain"),
+    precipitation = require("games.linden.scenery.particles"),
     beacon = require("games.linden.scenery.beacon").light,
 }
 

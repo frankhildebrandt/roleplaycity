@@ -182,9 +182,10 @@ local function biome(x, z, y, distance)
     return "grass"
 end
 
+-- Height, ground cover and the signed distance to the shore, negative at sea.
 function Terrain.sample(x, z)
     local y, distance = land(x, z)
-    return y, biome(x, z, y, distance)
+    return y, biome(x, z, y, distance), distance
 end
 
 -- Barycentric interpolation uses the same diagonal as the rendered grid on every machine.

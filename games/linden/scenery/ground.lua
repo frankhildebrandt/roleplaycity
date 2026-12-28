@@ -4,12 +4,14 @@ local Lanes = require("games.linden.island.lanes")
 local Streets = require("games.linden.island.streets.plan")
 local Buildings = require("games.linden.scenery.buildings")
 local skyline = require("games.linden.island.buildings")
+local Sea = require("games.linden.scenery.sea")
+local exposure = require("games.linden.island.exposure")
 local Hedge = require("games.linden.scenery.nature.ground").hedge
 local Ground = {}
 
 local palette = {
     grass = 0x879e58, forest = 0x486541, sand = 0xd5c598, rock = 0x88887c,
-    town = 0xbeb9ac, garden = 0x728a50, sea = 0x628e88, field = 0xcbb15e,
+    town = 0xbeb9ac, garden = 0x728a50, sea = 0xd5c598, field = 0xcbb15e,
 }
 local styles = {main = 1, ["local"] = 0, street = -1, trail = -2}
 
@@ -38,6 +40,11 @@ local function pavement(values, i, x, z)
     values[i], values[i + 1], values[i + 2], values[i + 3] = edge, offset, station, style
 end
 
+-- The station of a road means nothing far from its verge. On the beach the slot holds the reach of the waves.
+local function surf(values, i, x, z)
+    if values[i] > 6 then values[i + 2] = exposure(x, z) end
+end
+
 local function crown(g, x, y, z, seed, step)
     local pick = math.sin(seed * 1.7943) * 142.37 % 1
     if pick > 0.78 then return end
@@ -53,16 +60,20 @@ function Ground.patch(p)
     local detailed = step <= 3
     local stride = detailed and 6 or 2
     local samples, i, dry = {}, 1, false
+    local beds, shores, count = {}, {}, 0
     for row = 0, n - 1 do
         local z = p.z + row * step
         for col = 0, n - 1 do
             local x = p.x + col * step
-            local y, biome = Terrain.sample(x, z)
+            local y, biome, distance = Terrain.sample(x, z)
+            count = count + 1
+            beds[count], shores[count] = y, distance
             local rgb = color(x, z, biome)
             if biome ~= "sea" then dry = true end
             if detailed then
                 rgb = rgb + 0x10000000
                 pavement(samples, i + 2, x, z)
+                if distance < Sea.inland then surf(samples, i + 2, x, z) end
             elseif step <= 12 and Lanes.nearest(x, z) < 0 then
                 rgb = 0x71716b
             end
@@ -77,6 +88,7 @@ function Ground.patch(p)
     if dry then
         g:grid(p.x, p.z, step, n, samples, true)
     end
+    Sea.patch(g, p, step, n, beds, shores)
     if not p.near then
         for _, b in ipairs(skyline) do
             if b.x >= p.x and b.x < p.x + p.size and b.z >= p.z and b.z < p.z + p.size then

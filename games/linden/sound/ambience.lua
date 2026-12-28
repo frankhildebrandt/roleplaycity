@@ -1,17 +1,19 @@
 local shore = require("games.linden.island.shore")
+local exposure = require("games.linden.island.exposure")
 local Wind = require("games.linden.environment.wind")
 local max, min, sqrt = math.max, math.min, math.sqrt
 
--- The coast is a diffuse source. Its local gradient points inland, so pan toward the opposite side.
+-- The coast is a diffuse source, louder under cloud and rain and quiet at lakes and harbours. Its local gradient points inland, so pan toward the opposite side.
 local function coast(bus, x, z, cover)
     local distance = shore(x, z)
     local water = max(0, min(1, (90 - distance) / 78))
-    local pan = 0
+    local pan, swell = 0, 0
     if water > 0 then
+        swell = (0.22 + 0.78 * exposure(x, z)) * (0.62 + 0.14 * bus.weather[1] + 0.24 * bus.weather[2])
         local dx, dz = shore(x-7, z) - shore(x+7, z), shore(x, z-7) - shore(x, z+7)
         pan = (dx * bus.rightX + dz * bus.rightZ) * 0.62 / max(1, sqrt(dx*dx + dz*dz))
     end
-    bus.bank:loop(3, "nature", "surf", cover * water * water * 0.81, pan)
+    bus.bank:loop(3, "nature", "surf", cover * water * water * 0.81 * swell, pan)
 end
 
 local function doors(bus, world, player)

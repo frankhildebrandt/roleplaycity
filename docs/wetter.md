@@ -66,6 +66,20 @@ env:setWeather("auto", 60)
 
 `setClock` setzt den gewählten Modus neu. `setWeather` wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
 
+## Wellen und Strand
+
+Der Seegang folgt dem Wetter. Bei Sonne läuft eine flache Dünung ein, Wolken und Regen bringen höhere Windwellen, Schaumkronen und Gischt. Weil die Dünung auch von der Nässe abhängt, klingt sie nach dem Regen erst allmählich ab. Auf dem Sand läuft jede Welle unterschiedlich weit auf und fließt zurück. Der nasse Streifen trocknet über die nächsten Wellen.
+
+| Oststrand bei Sonne | Dieselbe Stelle bei Regen |
+| --- | --- |
+| ![Brandung und nasser Sand bei Sonne](wetter/brandung.png) | ![Hoher Seegang mit Schaum bei Regen](wetter/brandung-regen.png) |
+
+Alle Wellen berechnet der Shader aus der gemeinsamen Uhr, dem Ort und den vier Wetterwerten. Alle Spieler sehen dieselbe Welle, ohne dass der Server etwas zusätzlich überträgt. Die Wellenformen stehen in [sea_waves.glsl](../shaders/sea_waves.glsl), das Auflaufen auf den Sand in [swash.glsl](../shaders/swash.glsl) und die Wasserfarbe in [sea.glsl](../shaders/sea.glsl).
+
+[exposure.lua](../games/linden/island/exposure.lua) legt fest, wie viel Seegang eine Stelle erreicht. An der offenen Küste ist der Wert 1, in den beiden Häfen und am Silbersee höchstens 0,2. Buchten liegen dazwischen. [sea.lua](../games/linden/scenery/sea.lua) legt das Wasser auf dasselbe Raster wie das Gelände. Nur unbebauter Boden bis 80 cm über dem Meer kann nass werden. Der Test `sea` prüft, dass dort kein Haus und kein Ankunftspunkt steht.
+
+Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am Ufer stehen, und die Boote an den Anlegern schaukeln nicht.
+
 ## Darstellung und Prüfung
 
 Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Die Nacht zeigt Mond und Sterne. Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge.
@@ -76,6 +90,8 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ./build/roleplaycity test environment
 ./build/roleplaycity test network
 ./build/roleplaycity check3d weather
+./build/roleplaycity test sea
+./build/roleplaycity check3d sea
 ```
 
 Unter Windows verwende `.\build\Release\roleplaycity.exe`. Die Grafikprüfung schreibt 16 Aufnahmen unter `build/wetter-*.png`, darunter Tageslicht, Dämmerung, Regen, Nebel am Pass, eine geschützte Innenansicht und beide Geräte. Sie prüft auch die Winkel beider Zeiger der Fassadenuhr um 16:45 Uhr. Die lokale Bauansicht arbeitet mit einer festen Nachmittagsbeleuchtung.

@@ -7,6 +7,7 @@ in vec2 vertexTexCoord;
 in vec2 vertexTexCoord2;
 #include "frame.glsl"
 #include "placement.glsl"
+#include "sea_waves.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -28,6 +29,24 @@ vec3 raindrop() {
     return point - origin;
 }
 
+// Spray leaves the front of a broken wave, rises with the wind and thins out. The last value is its cover.
+vec4 spray() {
+    float seed = fract(0.6180 * floor(vertexTexCoord2.y)), exposure = fract(vertexTexCoord2.y);
+    float offshore = -vertexTexCoord2.x;
+    vec3 point = vertexPosition;
+    Surf surf = shoreWave(point.xz, offshore, surfPower(seaState().x, exposure));
+    float age = (surf.phase - surf.front * (0.45 + 0.5 * seed)) / (0.06 + 0.06 * seed);
+    if (age <= 0.0 || age >= 1.0) return vec4(point - origin, 0.0);
+    float power = surf.broken * seaState().y;
+    point.y += surf.height + power * (0.15 + (0.8 + 1.8 * seed) * age * (1.0 - age) * 2.0);
+    vec2 lateral = eye.xz - point.xz;
+    vec2 right = vec2(lateral.y, -lateral.x) / max(length(lateral), 0.05);
+    float size = 0.07 + (0.16 + 0.22 * seed) * age;
+    point.xz += right * vertexTexCoord.x * size + vec2(-0.96, 0.28) * age * power;
+    point.y += (vertexTexCoord.y - 0.36) * size;
+    return vec4(point - origin, (0.80 - 0.60 * seed) * power * smoothstep(0.0, 0.15, age) * (1.0 - age));
+}
+
 // Rooted bending follows the same gust front as loose hair. Texture projection stays in rest space.
 vec2 wind(vec3 point) {
     vec2 root = vertexTexCoord + model[3].xz + origin.xz;
@@ -42,6 +61,16 @@ void main() {
     vec3 point = surface == 13 ? raindrop() : placedPosition();
     normal = surface == 12 ? turn(vertexNormal, placement[2 * gl_InstanceID + 1])
                            : (surface == 13 ? vertexNormal : mat3(model) * vertexNormal);
+    if (surface == 0 && pass == 0 && int(vertexColor.a * 255.0 + 0.5) == 0x07) {
+        float away = length(point.xz + origin.xz - eye.xz);
+        point.y += seaHeight(point.xz + origin.xz, max(-vertexTexCoord.x, 0.0), vertexColor.b, away);
+    }
+    tint = vertexColor;
+    if (surface == 13 && vertexTexCoord2.y >= 2.0) {
+        vec4 puff = spray();
+        point = puff.xyz;
+        tint.a = puff.w;
+    }
     offset = point;
     uv = vertexTexCoord;
     if (surface == 0 && vertexTexCoord2.y == -4.0) {
@@ -51,7 +80,6 @@ void main() {
         uv = vec2(corner == 1, corner == 2);
     }
     secondary = vertexTexCoord2;
-    tint = vertexColor;
     // Painted quads are two independent triangles, BL-BR-TR and BL-TR-TL.
     int pane = int(vertexColor.a * 255.0 + 0.5) - 0x19;
     if (surface == 0 && pass == 0 && pane >= 0 && pane < 4) {
