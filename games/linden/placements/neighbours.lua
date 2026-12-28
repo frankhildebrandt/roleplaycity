@@ -38,7 +38,9 @@ local function shop(group, house)
     elseif seed % 5 == 2 then
         place(group, "bank", x, 5.77)
     elseif not house.joinLeft or not house.joinRight then
-        place(group, "wegweiser", house.joinLeft and 3.7 or -3.7, 6.52)
+        local side = house.joinLeft and 1 or -1
+        place(group, "wegweiser", side * 3.7, 6.52)
+        x = side * 3.1
     end
     if seed % 7 == 0 then
         place(group, "briefkasten", -x, 5.63)
@@ -49,7 +51,7 @@ end
 
 local function garden(group, house)
     local seed = house.seed
-    local x = (seed % 2 == 1 and 1 or -1) * (3.3 + seed % 3 * 0.31)
+    local x = (seed % 8 < 4 and 1 or -1) * (3.3 + seed % 3 * 0.31)
     place(group, seed % 5 < 2 and "rosen_rot" or "rosen_rosa", x, 5.92)
     if seed % 3 ~= 0 then place(group, "zaun", x, 6.49) end
     if seed % 4 == 0 then

@@ -40,7 +40,7 @@ park:place("inselgut_rad_rot",  {x =  .78, z = .86, yaw = 90})
 
 **Hecken und Zaun.** Beide Rosenfarben enthalten einen Friesenwall mit zwei Steinlagen und abgeschlossenen Stirnseiten. Hecken und weißer Lattenzaun lassen sich mit `dx = 2.40` aneinanderreihen. Bei parallelem Verlauf liegen die Mittellinien von Hecke und Zaun im Musteraufbau 0,53 m auseinander.
 
-**Bänke.** Die Holzbank mit Gusseisenwangen und die weiße Küstenbank haben dieselbe Sitzhöhe von 0,48 m. Beide Plätze blicken nach +Z. Die Definitionen einmal vor der ersten Platzierung registrieren. Die Testpersonen stehen zum Hinsetzen und Aufstehen bei lokalem `z = 0.94`.
+**Bänke.** Die Holzbank mit Gusseisenwangen und die weiße Küstenbank haben dieselbe Sitzhöhe von 0,48 m. Beide Plätze blicken nach +Z. Die Definitionen einmal vor der ersten Platzierung registrieren. Der [Modelltest](../tests/inselgut.lua) setzt die Testpersonen bei lokalem `z = 0.94` vor die Bank. Der [Straßentest](../tests/neighbours.lua) prüft mit zwei Personen alle 65 Bänke auf der Insel. Er hält vor beiden Plätzen den Bereich von 0,85 bis 1,35 m frei und prüft, dass beide wieder an ihrer ursprünglichen Stelle aufstehen.
 
 ```lua
 local seats = {{x = -.46, z = .0725}, {x = .46, z = .0725}}

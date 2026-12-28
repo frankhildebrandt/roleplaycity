@@ -2,7 +2,8 @@ local Game = require("games.linden")
 local Objects = require("engine.world.objects")
 local houses = require("games.linden.island.neighbours")
 local lanes = require("games.linden.island.lanes")
-local world = require("engine.world").new(Game.layout)
+local sim = require("engine.simulation").new(Game)
+local world = sim.world
 local terrain = Game.layout.terrain
 local streets, stores, streetCount = {}, 0, 0
 
@@ -45,11 +46,40 @@ require("games.linden.scenery.city.plan")(function(kind, x, z)
     end
 end)
 
+-- Guests should reach both sides together, even beside signs, trees and cycle racks.
+local guests = {sim:join(1, "Anna"), sim:join(2, "Ben")}
+local function bench(item)
+    for i, guest in ipairs(guests) do
+        local side = item.shape.seats[i].x
+        for cm = 85, 135, 10 do
+            local distance = cm / 100
+            guest.x = item.x + side * item.c + distance * item.s
+            guest.z = item.z - side * item.s + distance * item.c
+            assert(not world:blocked(guest.x, guest.z, Game.radius), item.shape.id)
+        end
+    end
+    sim:step()
+    for _, guest in ipairs(guests) do
+        assert(sim:action(guest, "use") and guest.seatObject == item)
+    end
+    for _ = 1, 10 do sim:step() end
+    for _, guest in ipairs(guests) do
+        local spot = assert(guest.standing)
+        assert(sim:action(guest, "use") and not guest.state.sitting)
+        assert(guest.x == spot.x and guest.z == spot.z)
+    end
+    for _ = 1, 10 do sim:step() end
+end
+
 local props, seats = 0, 0
 for _, object in ipairs(Game.layout.objects.all) do
     if object.shape.id:match("^inselgut_") then
         props = props + 1
-        seats = seats + #(object.shape.seats or {})
+        if object.shape.seats and #object.shape.seats > 0 then
+            assert(#object.shape.seats == 2)
+            bench(object)
+            seats = seats + 2
+        end
         local box = Objects.volume(object, object.shape.bounds)
         for dx = -1, 1, 2 do
             for dz = -1, 1, 2 do
@@ -58,5 +88,5 @@ for _, object in ipairs(Game.layout.objects.all) do
         end
     end
 end
-assert(#houses >= 228 and stores >= 115 and streetCount >= 19 and props >= 550 and seats >= 120)
+assert(#houses >= 228 and stores >= 115 and streetCount >= 19 and props >= 550 and seats >= 130)
 print(("Frontages %d, shops %d, streets %d, props %d, seats %d"):format(#houses, stores, streetCount, props, seats))
