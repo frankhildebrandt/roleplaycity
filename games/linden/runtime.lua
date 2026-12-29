@@ -47,7 +47,8 @@ function Runtime.depart(world, player)
     if world.occupants then world.occupants:remove(player) end
 end
 
-function Runtime.beforeStep(world, players, tick)
+function Runtime.beforeStep(world, players, tick, dt, environment)
+    if environment and tick % 6 == 1 then world.environment = environment:conditions() end
     world.occupants:begin(players, world.groundHeight)
     if tick % 300 == 0 then Duty.refresh(world, players) end
 end

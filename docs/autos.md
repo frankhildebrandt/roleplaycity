@@ -10,6 +10,7 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 | **A / D** | Nach links oder rechts lenken. Loslassen stellt die Räder wieder gerade. |
 | **Shift** | Kräftig bremsen und im Stand halten. |
 | **C** | Zwischen Außenansicht und Cockpit wechseln. |
+| **F** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
 | **K** | Im Stand die Werkstatt öffnen. Zu Fuß bleibt K beim Charaktereditor. |
 | **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. |
 
@@ -59,6 +60,21 @@ Eure Figur speichert pro Modell einen Ausbau. Die vier Werksfarben des Lindenkai
 
 Der Server prüft Sitz, Stillstand, Platz, Preis, Saldo und Kontostandversion gemeinsam und speichert dann Profil und Umbau. Die sechs Zeichen mit den gewählten Optionen gehen bei einer Änderung an die anderen Spieler. Beim Beitritt erhalten sie auch laufende Dachbewegungen. Die normalen Bewegungspakete behalten ihre Größe.
 
+## Antrieb und Fahrverhalten
+
+Der Tacho zeigt Tempo, Gang, Drehzahl und Zustand. Bei Motorfahrzeugen
+kommt der Füllstand von Tank oder Akku hinzu. Die Reservewarnung beginnt
+bei 15 %, ab 5 % wird sie rot. Unterwegs verbrauchen die [Antriebe](antriebe.md)
+Energie. Verbrenner schalten automatisch, Elektrofahrzeuge gewinnen beim
+Bremsen Energie zurück. Das Fahrrad fährt mit Muskelkraft.
+
+Die [Federung](federung.md) erfasst Bodenhöhe und Steigung am Rad.
+[Wind](../games/linden/vehicles/air.lua) und Fahrtwind wirken zusammen.
+Die Böen folgen derselben Wetterfront wie die Bäume. Der seitliche Versatz
+hängt von Seitenfläche, Masse und Geschwindigkeit ab. Reifenhaftung begrenzt
+ihn beim Fahren und hält parkende Autos fest. [Unfallschäden](unfallschaeden.md)
+werden an vier Seiten sichtbar und verringern den Vortrieb.
+
 ## Simulation und Darstellung
 
 Server und Client legen mit `require("games.linden.vehicles").new(world)` je eine Flotte in `world.vehicles` an. Die Listenposition ist die feste Fahrzeugnummer. Der Server wählt bei `use(player, players)` einen sichtbaren Wagen innerhalb von 2,5 Metern aus. `player.state.car` und `car.driver` verbinden Figur und Fahrersitz. Nur dieses Paar kann mit `step(player, move, dt)` fahren. `leave(player)` löst die Verbindung auch während der Fahrt.
@@ -69,6 +85,8 @@ Alle [Modelle](../games/linden/vehicles/catalog.lua) entstehen aus Lua-Geometrie
 
 ## Prüfen
 
+- `./roleplaycity test drivetrain` prüft Wind, Gefälle, Gang, Drehzahl und den gemeinsamen Fahrzeugzustand.
+- `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
 - `./roleplaycity test garage` prüft Kosten, abgelehnte Käufe, Fahrerwechsel, erneutes Einloggen und Dachbewegungen.
 - `./roleplaycity check3d garage` überprüft die Vorschauen, den Zahlvorgang und die Klickbereiche bei zwei Fenstergrößen. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.
 

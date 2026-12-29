@@ -29,10 +29,15 @@ Sekunde. Das Verdeck und jede Wand einzeln werden akustisch nicht simuliert.
 
 Der [Mischer](../native/audio/mixer.hpp) spielt über SDL3 mit 48 kHz in Stereo.
 Er verarbeitet bis zu 24 einzelne Geräusche gleichzeitig und hält für Wind,
-Wellen, Regen und Fahrzeuge 36 Plätze für Schleifen frei. Die 56 Effekte
+Wellen, Regen und Fahrzeuge 36 Plätze für Schleifen frei. Die 57 Effekte
 liegen als Mono-WAV mit 24 kHz und 16 Bit im Spiel. Der Client lädt sie vor
 dem Start der Wiedergabe. Fehlende Dateien betreffen nur das jeweilige Geräusch.
 Bei fehlender Audioausgabe bleibt das Spiel bedienbar.
+
+Bei Verbrennern folgt die Tonhöhe der Motordrehzahl. Das Abrollen folgt
+der Geschwindigkeit und bleibt auch beim Schalten oder Ausrollen hörbar.
+Elektrofahrzeuge verwenden eine eigene, rechnerisch erzeugte Motorschleife,
+die im Stand verstummt. Das Fahrrad hat kein Motorgeräusch.
 
 Die neun Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.
 [Der Zuschnitt](../scripts/sounds/bake.py) benötigt NumPy und die separaten

@@ -125,6 +125,12 @@ assert(mixer.levels[4].gain > 0)
 car.speed = 16
 step(0.14)
 assert(mixer.levels[4].gain == 0 and mixer.levels[5].gain > 0 and mixer.levels[6].gain > 0)
+car.rpm = 4700
+step(0.1)
+local high = mixer.levels[5].pitch
+car.rpm = 2300
+step(0.1)
+assert(mixer.levels[5].pitch < high)
 car.speed = 11
 step(0.14)
 last("brake")
@@ -132,7 +138,17 @@ count = #mixer.events
 car.speed = 1
 step(0.14)
 assert(count == #mixer.events)
-car.driver = nil
+local model = car.kind
+car.kind, car.speed, car.rpm = 3, 10, 3400
+step(0.1)
+assert(mixer.levels[4].gain == 0 and mixer.levels[5].name == "electric" and mixer.levels[5].gain > 0)
+car.energy = 0
+step(0.1)
+assert(mixer.levels[5].gain == 0 and mixer.levels[6].gain > 0)
+car.energy, car.kind, car.damage = 1, model, 1
+step(0.1)
+assert(mixer.levels[4].gain == 0 and mixer.levels[5].gain == 0)
+car.driver, car.damage = nil, 0
 step(0.1)
 last("car")
 for i=4,6 do assert(mixer.levels[i].gain == 0) end

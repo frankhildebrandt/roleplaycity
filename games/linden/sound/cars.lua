@@ -1,14 +1,21 @@
+local Power = require("games.linden.vehicles.power")
 local abs, min, max = math.abs, math.min, math.max
 
--- An occupied car has three independent loops. Cross-fade idle, load and road noise with speed.
-local function engine(bank, id, speed, model, gain, pan, quiet)
-    local v = min(1, speed / 20)
-    local blend = min(1, speed / 6)
-    local tuning = 0.96 + 0.035 * (model - 1)
-    local slot = 3 * id
-    local power = quiet and 0 or gain
-    bank:loop(slot + 1, "cars", "idle", power * 0.46 * (1 - blend), pan, tuning + v * 0.52)
-    bank:loop(slot + 2, "cars", "engine", power * blend * (0.32 + v * 0.24), pan, tuning * (0.80 + v * 0.73))
+-- Engine pitch follows the shaft through shifts. Road noise stays coupled to wheel speed.
+local function engine(bank, id, car, gain, pan)
+    local p, speed = Power.spec(car), abs(car.speed)
+    local v, blend = min(1, speed / 20), min(1, speed / 6)
+    local tuning = car.spec.cycle and 1.18 or car.spec.height > 2 and 0.86 or 0.96 + 0.035 * (car.model - 1)
+    local rpm = max(0, ((car.rpm or 0) - p.idle) / (p.redline - p.idle))
+    local slot, power = 3 * id, gain
+    if p.kind == "pedal" or car.energy == 0 or car.damage == 1 then power = 0 end
+    if p.kind == "electric" then
+        bank:loop(slot + 1, "cars", "idle", 0, pan)
+        bank:loop(slot + 2, "cars", "electric", power * min(1, speed / 3) * 0.17, pan, 0.59 + rpm * 1.34)
+    else
+        bank:loop(slot + 1, "cars", "idle", power * 0.46 * (1 - blend), pan, tuning + rpm * 0.38)
+        bank:loop(slot + 2, "cars", "engine", power * blend * (0.32 + rpm * 0.24), pan, tuning * (0.77 + rpm * 0.90))
+    end
     bank:loop(slot + 3, "cars", "road", gain * 0.32 * v, pan, 0.77 + v * 0.49)
 end
 
@@ -24,7 +31,7 @@ local function change(bus, car, track, gain, pan, speed, quiet)
     end
     local dt = now - track.time
     if dt >= 0.12 then
-        if car.driver and not quiet and track.speed > 6 and now > track.cooldown and dt < 0.26 and
+        if car.driver and not car.spec.crank and track.speed > 6 and now > track.cooldown and dt < 0.26 and
             track.speed - speed > dt * 6.4 then
             bus.bank:play("cars", "brake", gain * 0.38, pan)
             track.cooldown = now + 1.65
@@ -47,11 +54,11 @@ return function(bus, vehicles)
                 track = {driver = car.driver, speed = speed, start = bus.now - 2, cooldown = bus.now, time = bus.now}
                 bus.cars[id] = track
             end
-            local quiet = car.spec.crank or car.spec.electric
+            local quiet = Power.spec(car).idle == 0 or car.energy == 0 or car.damage == 1
             change(bus, car, track, gain, pan, speed, quiet)
             if car.driver then
                 track.priority = bus.listener.state.car == id and 2 or gain
-                track.pan, track.gain, track.quiet, track.car = pan, gain, quiet, car
+                track.pan, track.gain, track.car = pan, gain, car
                 audible[#audible+1] = track
             end
         elseif track then
@@ -67,9 +74,10 @@ return function(bus, vehicles)
         local car = track.car
         local speed = abs(car.speed)
         local fade = min(1, max(0, bus.now - track.start - 0.58, speed / 4))
-        local tone = car.spec.cycle and 7 or car.spec.height > 2 and -3 or car.model
-        engine(bus.bank, i, speed, tone, track.gain * fade, track.pan, track.quiet)
+        engine(bus.bank, i, car, track.gain * fade, track.pan)
     end
-    for i = count+1, bus.motorCount or 0 do engine(bus.bank, i, 0, 1, 0, 0) end
+    for i = count+1, bus.motorCount or 0 do
+        for offset, name in ipairs({"idle", "engine", "road"}) do bus.bank:loop(3*i + offset, "cars", name, 0, 0) end
+    end
     bus.motorCount = count
 end

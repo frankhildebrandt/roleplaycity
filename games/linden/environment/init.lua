@@ -20,6 +20,12 @@ function Environment:setWeather(name, fadeSeconds)
     self.weather:set(name, fadeSeconds, clock.now() - self.origin)
 end
 
+-- Physics reads the same moving weather front as the clients, in island seconds.
+function Environment:conditions()
+    local seconds = clock.now() - self.origin
+    return {seconds = seconds, weather = self.weather:read(seconds)}
+end
+
 -- Only the server reads the system clock and chooses the next weather front.
 function Environment:packet()
     local seconds = clock.now() - self.origin

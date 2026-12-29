@@ -14,6 +14,7 @@ local function read(camera, dt, dispatch, me)
     elseif input.pressed(key.tab) then screen = "map"
     elseif input.pressed(key.f1) or pressed("H") then screen = "help"
     elseif input.pressed(key.f3) or pressed("O") then screen = "settings"
+    elseif pressed("F") and me and me.state and me.state.car then screen = "service"
     elseif pressed("J") then screen = "gestures"
     elseif pressed("I") then screen = "sheet"
     elseif pressed("K") then screen = me and me.state and me.state.car and "garage" or "editor" end

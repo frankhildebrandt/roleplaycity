@@ -1,3 +1,4 @@
+local Chassis = require("games.linden.vehicles.chassis")
 local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
@@ -70,7 +71,7 @@ local function viewpoint(camera, player, avatar)
             camera.height = math.max(1.28, spec.height*0.88)
             camera.extra = 2.8 + math.max(0, spec.halfLength-2)*1.7
             camera.rise = math.max(1.95, spec.height + 0.3)
-            return {x = car.x, z = car.z, ground = car.y}
+            return {x = car.x, z = car.z, ground = Chassis.bodyY(car)}
         end
         return motion
     end

@@ -84,6 +84,10 @@ end
 
 function Actions:control(view, dt)
     if not view.me or not view.inbox then return false end
+    if self.counter then
+        self.counter:control(view)
+        return true
+    end
     if self.preview then
         self.preview:control(view, dt)
         return true

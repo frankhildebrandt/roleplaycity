@@ -1,15 +1,13 @@
-# Feine Stoffe und eine ruhigere Spielansicht
+# Auf Tour mit der Testflotte
 
-**Anprobe**
-• Die fünf Neckholder laufen jetzt im Nacken zu einem Knoten zusammen. Träger, Bänder, Bündchen und Knöpfe sind feiner ausgearbeitet.
-• Bei der Knotenbluse fällt der Rücken über den Bund. Für die Slip-Vorschau wird das Oberteil kurz ausgeblendet. Beim Zurückgehen ist es wieder da.
-• Leichte Hosen, Wäsche und Jacken haben dünnere Kanten. Bei Röcken und Kleidern legt sich der Stoff beim Hinsetzen über die Oberschenkel und fällt zwischen den Knien tiefer.
-• Am Übergang von Wäsche zu Haut und an den Rändern von Tattoos sind sichtbare Kanten geglättet.
+**Fahren**
+• Bei der Probefahrt zahlst du weiterhin nichts fürs Fahrzeug. Die Modelle unterscheiden sich jetzt bei Gewicht, Federung und Antrieb. Bei Seitenwind merkst du den Unterschied zwischen einem Kleinwagen und einem Bus.
+• Benziner und Diesel schalten automatisch. Beim Elektroauto gewinnst du beim Bremsen Energie zurück. Das neue Instrument zeigt Tempo, Gang, Drehzahl, Fahrzeugzustand und Tank oder Akku.
 
-**Körper**
-• Brustumfang und Brustgröße lassen sich bis über das bisherige Maximum hinaus einstellen. Für beide stehen jeweils 129 Positionen zur Verfügung. Auch Höhe, Seiten und Ausschnitt lassen sich feiner verändern.
-• Gespeicherte Figuren behalten ihre bisherigen Einstellungen. Die Kleidung passt sich den neuen Formen an.
+**Fjordfunke**
+• Sieben Stationen sind auf der Karte mit einer Zapfsäule markiert. Fahr vollständig in die passende Spur und drücke im Stand F. Orange steht für Tanken, Türkis für Laden und Koralle für Reparaturen.
+• Du siehst vorab den Preis in Spielgeld. Wähle Bar oder Konto und bestätige mit einem Klick oder der Eingabetaste. Abseits der Station zeigt dir F, wo die nächste liegt.
 
-**Unterwegs**
-• Hunger und Durst erscheinen erst, wenn es Zeit zum Essen oder Trinken wird. Bei starkem Hunger und Durst wechseln die Hinweise auf Rot.
-• Aktive Rauschzustände zeigen euch die verbleibende Zeit. Sobald alles abgeklungen ist, verschwinden die Hinweise wieder.
+**Nach einem Unfall**
+• Kleine Parkrempler bleiben folgenlos. Bei einem stärkeren Treffer siehst du den Schaden an der betroffenen Seite und verlierst Leistung.
+• Bei einem Totalschaden bleibt das Fahrzeug stehen. Mit F holst du die Pannenhilfe. Sie hilft auch bei leerem Tank oder Akku. Ein Fahrerwechsel setzt Schäden und Füllstand nicht zurück.

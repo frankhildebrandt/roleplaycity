@@ -55,6 +55,10 @@ if arg[2] == "rider" then return require("tests.rider_graphics") end
 if arg[2] == "custom_wheels" then return require("tests.custom_wheels_graphics") end
 if arg[2] == "fleet" then return require("tests.fleet_graphics") end
 if arg[2] == "garage" then return require("tests.garage_graphics") end
+if arg[2] == "suspension" then return require("tests.suspension_graphics") end
+if arg[2] == "damage" then return require("tests.vehicle_damage_graphics") end
+if arg[2] == "instruments" then return require("tests.instruments_graphics") end
+if arg[2] == "stations" then return require("tests.stations_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
 if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end

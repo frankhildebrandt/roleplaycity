@@ -31,9 +31,14 @@ end
 -- The bays are level. Both approaches follow the roadside profile, including the
 -- mountain junction. Keep the existing road and its shoulders at their original grade.
 function Forecourts.grade(ground, fade)
-    local levels = {}
+    local levels, ramps = {}, {}
     for _, site in ipairs(Stations.list) do
-        levels[site] = ground(Stations.point(site, -18, 0))
+        local level = ground(Stations.point(site, -18, 0))
+        levels[site] = level
+        ramps[site] = {
+            low = (ground(Stations.point(site, -18, -32)) - level) / 24,
+            high = (ground(Stations.point(site, -18, 32)) - level) / 24,
+        }
     end
     return function(x, z)
         local y, distance = ground(x, z)
@@ -42,11 +47,15 @@ function Forecourts.grade(ground, fade)
         local site = list[1]
         local u, v = Stations.localPoint(site, x, z)
         local length = max(34, reach(u)+2)
-        local weight = fade((u+12)/2) * fade((42-u)/20) * fade((length+10-abs(v))/10)
+        -- End the apron before the next level shopfront and its cycle stands.
+        local weight = fade((u+12)/2) * fade((42-u)/20) * fade((length+6-abs(v))/6)
         if weight == 0 then return y, distance end
         local road = ground(Stations.point(site, -18, v))
-        local level = fade((u+13)/9) * fade((26-abs(v))/18)
-        local pad = road + (levels[site]-road) * level
+        local ramp = ramps[site]
+        local slope = v < 0 and ramp.low or ramp.high
+        local yRamp = levels[site] + slope * max(0, abs(v)-8)
+        local blend = fade((u+12)/8) * fade((36-abs(v))/8)
+        local pad = road + (yRamp-road) * blend
         return y + (pad-y) * weight, distance
     end
 end

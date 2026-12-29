@@ -83,8 +83,21 @@ def render(folder, name, clip):
         wav.writeframes(samples.astype("<i2").tobytes())
 
 
+def electric():
+    """Make a looping traction motor effect with winding noise and a faint gear whine."""
+    count = 3 * RATE
+    angle = np.arange(count) * (2 * np.pi / count)
+    shaft = 387 * angle + 0.4 * np.sin(angle * 4) + 0.11 * np.sin(angle * 19)
+    rotor = np.sin(2 * shaft) + 0.28 * np.sin(7 * shaft) + 0.19 * np.sin(11 * shaft)
+    bins = np.fft.rfftfreq(count, 1 / RATE)
+    air = np.fft.rfft(np.random.default_rng(42).standard_normal(count))
+    air *= np.exp(-((bins - 860) / 520) ** 2) * np.minimum(bins / 260, 1)
+    return 0.38 * rotor + np.fft.irfft(air)
+
+
 def bake(files, folder):
     folder.mkdir(exist_ok=True, parents=True)
+    render(folder, "electric", electric())
     source = {key: read(path) for key, path in files.items()}
     for material, (key, cues) in STEPS.items():
         for i, t in enumerate(cues, 1):

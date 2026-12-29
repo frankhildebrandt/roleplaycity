@@ -53,7 +53,7 @@ end
 
 function Simulation:step()
     self.tick = self.tick + 1
-    if self.game.beforeStep then self.game.beforeStep(self.world, self.players, self.tick, self.dt) end
+    if self.game.beforeStep then self.game.beforeStep(self.world, self.players, self.tick, self.dt, self.environment) end
     if self.game.updateDoors then self.game.updateDoors(self.world, self.players, self.dt, self.game.radius) end
     for _, player in pairs(self.players) do
         if player.lastInput and self.tick - player.lastInput > 15 then player.move = nil end

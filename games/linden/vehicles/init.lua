@@ -4,7 +4,7 @@ local parking = require("games.linden.vehicles.parking")
 local drive = require("games.linden.vehicles.drive")
 local models = require("games.linden.vehicles.catalog")
 local Tuning = require("games.linden.vehicles.tuning")
-local Fleet = {}
+local Fleet = {drawDamage = require("games.linden.vehicles.damage").draw}
 Fleet.__index = Fleet
 local radius, reach = 0.32, 2.5
 
@@ -14,6 +14,7 @@ function Fleet.new(world)
         list[id] = {
             id = id, model = spot.model or 1, kind = spot.kind or 1, spec = models[spot.kind or 1],
             x = spot.x, z = spot.z, y = world:height(spot.x, spot.z), roof = 0, crank = 0,
+            energy = 1, damage = 0, dents = 0, gear = 0, rpm = 0,
             yaw = math.rad(spot.yaw), speed = 0, steer = 0, wheel = 0,
         }
         Tuning.apply(list[id], Tuning.stock)
@@ -83,6 +84,7 @@ end
 
 local function park(car, player, x, z)
     car.driver, car.speed, car.steer, car.shift = nil, 0, 0, nil
+    car.gear, car.rpm, car.slip, car.suspension = 0, 0, 0, nil
     player.x, player.z, player.yaw, player.speed = x, z, car.yaw, 0
     player.state.car, player.state.sitting, player.standing, player.move = nil, false, nil, nil
     return true

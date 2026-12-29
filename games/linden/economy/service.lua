@@ -1,5 +1,6 @@
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
+local Assistance = require("games.linden.vehicles.assistance")
 local Garage = require("games.linden.vehicles.purchase")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
@@ -66,6 +67,7 @@ local function request(exchange, player, here, data)
     if not revision or #data > 72 then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
     local draft = Record.decode(Record.encode(player.economy))
+    if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 5) == "tune " then return Garage(exchange.sim, player, action, draft, commit) end
     if Actions.busy(player) then return "busy" end
     local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")

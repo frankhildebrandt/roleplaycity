@@ -40,13 +40,16 @@ assert(not blocked(0, 0) and blocked(0, 0, math.pi/2))
 pose.x = 0.94
 assert(blocked(0, 0))
 
--- Stop at a centimetre-wide diagonal obstacle even during a long frame. Reverse out again.
+-- A crash into a thin diagonal obstacle disables the car until roadside assistance repairs it.
 cell.solids = {{x = 0, z = -7, w = 14, d = 0.01, h = 1, cos = math.cos(0.43), sin = math.sin(0.43)}}
 assert(fleet:use(p, {p}))
 car.speed = 20
 fleet:step(p, forward, 1)
 assert(car.speed == 0 and car.z < -4 and car.z > -5 and not blocked(car.x, car.z))
 local z = car.z
+fleet:step(p, {x = 0, z = 1}, 0.5)
+assert(car.z == z and car.speed == 0 and car.damage == 1 and car.dents > 0 and car.rpm == 0)
+require("games.linden.vehicles.damage").repair(car)
 fleet:step(p, {x = 0, z = 1}, 0.5)
 assert(car.z > z and car.speed < 0)
 

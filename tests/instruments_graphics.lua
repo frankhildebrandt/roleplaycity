@@ -90,8 +90,14 @@ for _, size in ipairs({{1280, 800}, {560, 420}}) do
     service = true
     capture("reserve")
     car.energy, car.damage = 0, 1
-    service = "E   Pannenhilfe"
+    service = nil
     capture("breakdown")
+    client:action("service")
+    inbox.economy = {status = "ready", state = me.economy or require("games.linden.economy.record").new()}
+    hud.counter:sync(inbox)
+    assert(hud.counter.offer.action == "help")
+    capture("hilfe")
+    hud:dismiss()
     inbox:notify("Mira", "Neue Nachricht", "messages")
     inbox.alert.at, speaking = clock.now() - 0.6, true
     capture("preview")

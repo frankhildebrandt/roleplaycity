@@ -1,5 +1,6 @@
 local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
+local Ride = require("games.linden.vehicles.ride")
 local Garage = require("games.linden.replication.garage")
 local Receiver = {}
 Receiver.__index = Receiver
@@ -37,6 +38,7 @@ local function accept(self, p, target, initial)
     if target.row == original.row then target, initial = original, true end
     if initial or Pose.jump(target, p) or (target.asleep and not target.held) or (p.driver and not target.driver) then
         self.pending[p] = nil
+        if p.yaw then p.suspension, p.previousSpeed = nil, nil end
         Pose.apply(self.world, p, target, 1)
     else
         Pose.align(p, target)
@@ -78,6 +80,7 @@ function Receiver:update(dt)
             target.remaining = remaining - dt
         end
     end
+    Ride.observe(self.world, self.cars, dt)
 end
 
 return Receiver

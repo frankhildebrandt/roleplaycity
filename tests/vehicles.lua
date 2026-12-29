@@ -57,8 +57,10 @@ assert(car.speed == 0)
 assert(fleet:use(b, players))
 local x, z = car.x, car.z
 fleet:step(b, forward, 1)
-assert(close(car.speed, 4.2) and close(car.x-x, 2.1) and close(car.z, z))
-assert(close(car.wheel, Chassis.angle(-2.1 / Chassis.radius)))
+-- Still air opposes the moving car, reducing launch speed by about 2 mm/s.
+assert(car.speed > 4.19 and car.speed < 4.2 and math.abs(car.x-x-2.1) < 0.001 and close(car.z, z))
+assert(close(car.wheel, Chassis.angle(-(car.x-x) / Chassis.radius)))
+assert(car.gear == 1 and car.rpm > 1700 and car.rpm < 1900 and car.energy < 1)
 local sx, sz = Chassis.point(car, Chassis.seatX, Chassis.seatZ)
 assert(close(b.x, sx) and close(b.z, sz) and close(b.yaw, car.yaw) and b.speed == 0)
 fleet:step(b, {x = 0, z = 0}, 0.25)

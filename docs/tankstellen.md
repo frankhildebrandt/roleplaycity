@@ -20,6 +20,33 @@ ausfahren. Jede Bucht ist 4,60 m breit und 12 m lang. Unter dem Dach bleiben
 Der Werkstattbereich liegt vor dem geschlossenen Rolltor. Auch mit Bus oder
 Lkw hast du hier Platz zum Aussteigen.
 
+## Bezahlen und Pannenhilfe
+
+Drücke **F** auf dem Fahrersitz im Stand. Links wählst du Bargeld, rechts dein
+Konto. Mit einem Klick auf **Bezahlen** oder mit **Eingabe** bestätigst du
+den angezeigten Spielgeldbetrag. **F** oder **Esc** schließt die Kasse.
+Außerhalb einer Station zeigt F bei einem fahrbereiten Fahrzeug die nächste
+Station mit Luftlinie an. **Tab** öffnet die Karte.
+
+Die passende Spur füllt Tank oder Akku auf. Abgerechnet wird auf Grundlage
+des Füllstands in Tausendsteln der Kapazität, auf Cent gerundet. Ein Promille
+Toleranz vermeidet eine neue Rechnung für die ersten Sekunden im Leerlauf.
+Für die Reparatur gelten 12,50 EUR Grundpreis plus 0,12 EUR je Kilogramm
+Fahrzeugmasse multipliziert mit dem Schadensanteil.
+
+Bei einem schweren Unfall steht das Fahrzeug bis zur Pannenhilfe. **F**
+bietet vor Ort die Reparatur für den angezeigten Preis zuzüglich 85 EUR
+Anfahrt an. Bei leerem Tank oder Akku bringt die Pannenhilfe 15 % der
+Kapazität zum regulären Preis mit. Teilbeschädigungen bleiben bei reiner
+Energielieferung erhalten. Wer mit leerem Tank bereits an der passenden
+Säule steht und keinen Totalschaden hat, füllt dort direkt auf.
+
+Die Probefahrt selbst ist kostenlos. Schäden und Füllstand bleiben beim
+Fahrzeug, auch beim Fahrerwechsel. Beim Neustart der Welt startet die
+Testflotte wieder in ihren Buchten. Die Bezahlung wird mit dem
+Charakter gespeichert. Der Server prüft Platz, Fahrersitz, Preis und Saldo
+beim Bestätigen und ändert den Wagen erst nach erfolgreicher Buchung.
+
 ## Standorte und Haltepunkte
 
 Die Koordinaten geben jeweils die Mitte der Bucht als **X, Z** in Metern an.

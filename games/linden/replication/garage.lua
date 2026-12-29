@@ -1,5 +1,6 @@
 local symbols = require("games.linden.symbols")
 local Tuning = require("games.linden.vehicles.tuning")
+local Condition = require("games.linden.replication.condition")
 local Garage = {}
 local travel = 3
 
@@ -20,9 +21,15 @@ end
 -- Keep the common motion packet untouched. Only a joining observer needs intermediate roof positions.
 local function packet(tick, cars)
     if not cars then return end
-    local rows = {}
-    for i, car in ipairs(cars) do rows[i] = row(car, tick) end
-    return "obj G" .. tick .. " " .. table.concat(rows)
+    local rows, extended = {}, false
+    for _, car in ipairs(cars) do
+        if Condition.sample(car) ~= Condition.new then extended = true break end
+    end
+    for i, car in ipairs(cars) do
+        rows[i] = row(car, tick)
+        if extended then rows[i] = rows[i] .. Condition.write(Condition.sample(car)) end
+    end
+    return "obj G" .. tick .. (extended and " !" or " ") .. table.concat(rows)
 end
 
 function Garage.diff(sender, tick, joining)
@@ -30,17 +37,18 @@ function Garage.diff(sender, tick, joining)
     for _, car in ipairs(sender.fleet.list) do
         if car.code then
             local prior = sender.garage[car]
-            local dirty = prior and (prior.code ~= car.code or prior.open ~= car.open)
+            local condition = Condition.sample(car)
+            local dirty = prior and (prior.code ~= car.code or prior.open ~= car.open or prior.condition ~= condition)
             if not prior then
                 prior = {}
                 sender.garage[car] = prior
             end
-            prior.code, prior.open = car.code, car.open
+            prior.code, prior.open, prior.condition = car.code, car.open, condition
             if dirty then
                 changes = changes or {}
                 changes[#changes+1] = car
             end
-            if joining and (car.code ~= Tuning.stock or car.open
+            if joining and (condition ~= Condition.new or car.code ~= Tuning.stock or car.open
                 or car.changedAt and tick - car.changedAt < 60*travel) then
                 initial = initial or {}
                 initial[#initial+1] = car
@@ -54,29 +62,36 @@ function Garage.reset(cars)
     for _, car in pairs(cars) do
         if car.spec then
             Tuning.apply(car, Tuning.stock)
+            Condition.apply(car, Condition.new)
+            car.rpm, car.gear, car.suspension, car.previousSpeed = 0, 0, nil, nil
             car.roof, car.open, car.crank, car.preview = 0, nil, 0, nil
         end
     end
 end
 
 function Garage.receive(receiver, data)
-    if #data > 524 then return false end
-    local tick, rows = data:match("^obj G(%d+) ([%w_%-]+)$")
-    if not tick or #tick > 12 or #rows % 8 ~= 0 then return false end
+    if #data > 1024 then return false end
+    local tick, tag, rows = data:match("^obj G(%d+) (!?)([%w_%-]+)$")
+    local width = tag == "!" and 8 + Condition.width or 8
+    if not tick or #tick > 12 or #rows % width ~= 0 then return false end
     local updates = {}
-    for i = 1, #rows, 8 do
+    for i = 1, #rows, width do
         local car = receiver.cars[symbols.index[rows:byte(i)]]
         local code, roof = rows:sub(i+1, i+6), symbols.index[rows:byte(i+7)]
         if not car or updates[car] or not Tuning.decode(car.spec, code)
             or not roof or roof > 0 and not car.spec.roof then return false end
-        updates[car] = {code = code, roof = roof}
+        local condition = Condition.new
+        if tag == "!" then condition = Condition.read(rows, i+8) end
+        if not condition then return false end
+        updates[car] = {code = code, roof = roof, condition = condition}
     end
     local applied = false
     tick = tonumber(tick)
     for car, state in pairs(updates) do
         if tick > (receiver.fittings[car] or -1) then
             receiver.fittings[car], applied = tick, true
-            Tuning.apply(car, state.code)
+            if car.code ~= state.code then Tuning.apply(car, state.code) end
+            Condition.apply(car, state.condition)
             car.open, car.roof = state.roof >= 32, (state.roof % 32) / 31
             if car.spec.roof then receiver.roofs[car] = true end
         end

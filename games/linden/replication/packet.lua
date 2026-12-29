@@ -1,3 +1,4 @@
+local Power = require("games.linden.vehicles.power")
 local Packet = {}
 local floor, abs, char = math.floor, math.abs, string.char
 local angle = 32767 / math.pi
@@ -27,14 +28,17 @@ end
 
 -- Each row carries an absolute pose, including ownership, even on the lossy channel.
 function Packet.row(p)
-    local kind = p.yaw and "C" or (p.asleep and "S" or "A")
-    local head = kind .. word(p.id) .. char(p.driver or p.held or 0)
-        .. position(p.x) .. position(p.y) .. position(p.z)
     if p.yaw then
-        return head .. scaled(p.yaw, angle) .. scaled(p.speed, 1000)
+        -- A car ID fits in a byte and elevation in 24 bits. Keep all 24 bytes at millimetre precision.
+        local engine = (1 + (p.gear or 0)) * 4096 + floor((p.rpm or 0) / 5 + 0.5)
+        local y = floor(p.y * 1000 + 0.5) + 8388608
+        return "C" .. char(floor(engine/256), p.id, p.driver or 0) .. position(p.x)
+            .. char(floor(y/65536)) .. word(y % 65536) .. char(engine % 256) .. position(p.z)
+            .. scaled(p.yaw, angle) .. scaled(p.speed, 1000)
             .. scaled(p.steer, 10000) .. scaled(p.wheel, angle)
     end
-    return head .. orientation(p)
+    return (p.asleep and "S" or "A") .. word(p.id) .. char(p.held or 0)
+        .. position(p.x) .. position(p.y) .. position(p.z) .. orientation(p)
 end
 
 -- Every part stands alone. The count also catches truncation at a row boundary.
@@ -60,9 +64,11 @@ end
 local function read(data, i, receiver)
     local kind, id, owner = data:sub(i, i), number(data, i + 1), data:byte(i + 3)
     if owner > 128 or (kind ~= "C" and kind ~= "A" and kind ~= "S") then return end
+    if kind == "C" then id = data:byte(i + 2) end
     local object = (kind == "C" and receiver.cars or receiver.bodies)[id]
     if not object then return end
-    local x, y, z = metres(data, i + 4), metres(data, i + 8), metres(data, i + 12)
+    local x, z = metres(data, i + 4), metres(data, i + 12)
+    local y = kind == "C" and ((data:byte(i+8)-128) * 65536 + number(data, i+9)) / 1000 or metres(data, i+8)
     if abs(x) > receiver.edge or abs(z) > receiver.edge or abs(y) > 1024 then return end
     local a, b = number(data, i + 16) - 32768, number(data, i + 18) - 32768
     local c, d = number(data, i + 20) - 32768, number(data, i + 22) - 32768
@@ -70,7 +76,11 @@ local function read(data, i, receiver)
     if kind == "C" then
         local speed, steer = b / 1000, c / 10000
         if abs(a) > 32767 or abs(d) > 32767 or speed < -5 or speed > 20 or abs(steer) > 0.62 then return end
-        return object, {x = x, y = y, z = z, driver = owner,
+        local engine = data:byte(i+1) * 256 + data:byte(i+11)
+        local gear, rpm = floor(engine / 4096) - 1, (engine % 4096) * 5
+        local spec = Power.spec(object)
+        if gear > spec.gears or rpm > spec.redline + 2.5 then return end
+        return object, {x = x, y = y, z = z, driver = owner, gear = gear, rpm = rpm,
             yaw = a / angle, speed = speed, steer = steer, wheel = d / angle}
     end
     local norm = math.sqrt(a*a + b*b + c*c + d*d)

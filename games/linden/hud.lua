@@ -4,7 +4,7 @@ local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
 Hud.__index = Hud
-Hud.screens = {garage = true, phone = true, tablet = true, map = true, help = true}
+Hud.screens = {garage = true, service = true, phone = true, tablet = true, map = true, help = true}
 
 function Hud.new(fonts, dispatch)
     return setmetatable({
@@ -18,8 +18,8 @@ function Hud:reset()
 end
 
 function Hud:dismiss(disconnected)
-    if self.device and not self.preview and not disconnected then self:send("device 0") end
-    self.preview = nil
+    if self.device and not self.preview and not self.counter and not disconnected then self:send("device 0") end
+    self.preview, self.counter = nil, nil
     self.map:cancel()
     self.device, self.app, self.number, self.frame, self.peekBox = nil, nil, nil, nil, nil
     self.banner, self.alert, self.sent, self.scrollAnchor = nil, nil, nil, nil
@@ -51,9 +51,15 @@ end
 function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
-    if action == "garage" then
+    if action == "garage" or action == "service" then
         local car = view.world.vehicles.list[view.me.state.car]
         if not car or car.driver ~= view.me.id then return end
+        if action == "service" then
+            if car.speed ~= 0 then return inbox:notify("Fahrzeugservice", "Halte zuerst an und drücke nochmals F.") end
+            self.device, self.app = "service", "service"
+            self.counter = require("games.linden.vehicles.counter").open(self, inbox, car)
+            return
+        end
         if car.speed ~= 0 then return inbox:notify("Werkstatt", "Halte zuerst an und drücke nochmals K.") end
         self.preview = require("games.linden.vehicles.workshop").new(car, self)
         self.device, self.app = "garage", "garage"
@@ -86,11 +92,15 @@ end
 function Hud:present(view, time)
     if view.status then return connecting(self.fonts, view) end
     if self.preview then return self.preview:draw() end
+    if self.counter then return self.counter:draw() end
     self:sync(view)
     if self.device then return display(self, view, time) end
     self:peek()
     require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
     if view.me and view.me.state and view.me.state.car then
+        local cars = view.world and view.world.vehicles
+        local car = cars and cars.list[view.me.state.car]
+        view.vehicleService = view.vehicleService or car and require("games.linden.vehicles.assistance").prompt(car)
         require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
     else
         require("games.linden.tattoos.prompt")(view, self.fonts)
