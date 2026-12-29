@@ -25,12 +25,14 @@ local Walkways = require("games.linden.walkways.draw")
 local Dockyards = require("games.linden.places.docks.scenery")
 local Doors = require("games.linden.scenery.doors")
 local Motion = require("games.linden.doors.motion")
+local owns = require("games.linden.scenery.owns")
 local Scenery = {
     fixedLights = true,
     cacheBytes = 128 * 1024 * 1024,
     door = Doors.new, drawDoor = Doors.draw,
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.fixtures"),
+    plumes = require("games.linden.scenery.plumes"),
     precipitation = require("games.linden.scenery.particles"),
 }
 
@@ -112,12 +114,6 @@ end
 
 local function streetLamp(renderer, x, z, power)
     renderer:light(x, 3.94, z, 8.6, 0xffc882, 1.33 * power, true)
-end
-
--- A venue can cross several tiles. The one at its centre submits the lamps.
-local function owns(cell, site)
-    local dx, dz = site.x - cell.x, site.z - cell.z
-    return dx >= -24 and dx < 24 and dz >= -24 and dz < 24
 end
 
 -- Fixed fixtures depend only on the visible cells and the street lighting level.

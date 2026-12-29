@@ -15,6 +15,7 @@ local Sea = require("games.linden.scenery.sea")
 local exposure = require("games.linden.island.exposure")
 local stations = require("games.linden.island.stations").list
 local Stations = require("games.linden.scenery.stations")
+local Glimmer = require("games.linden.scenery.glimmer")
 local Hedge = require("games.linden.scenery.nature.ground").hedge
 local Ground = {}
 
@@ -61,6 +62,7 @@ local function surf(values, i, x, z)
 end
 
 function Ground.patch(p, objects)
+    p.lamps = Glimmer.new()
     local g = Geometry.new()
     local step = p.near and Terrain.step or p.size / 16
     local n = p.size / step + 1

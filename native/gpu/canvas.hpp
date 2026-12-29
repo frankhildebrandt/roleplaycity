@@ -17,7 +17,8 @@ struct Ink {
 using Atlas = uint32_t;
 Atlas makeAtlas(int width, int height, const unsigned char* rgba);
 void freeAtlas(Atlas atlas);
-void paint(std::span<const Ink> triangles, Atlas atlas, bool world, bool depth);
+// On a scene that collects light, shine makes the ink of a lit sign that many times as bright.
+void paint(std::span<const Ink> triangles, Atlas atlas, bool world, bool depth, float shine = 1);
 void scissor(int x, int y, int width, int height);
 void unclip();
 // Apply the current logical HUD clip to a studio pass on the same display target.

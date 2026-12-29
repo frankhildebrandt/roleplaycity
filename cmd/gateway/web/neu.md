@@ -1,13 +1,15 @@
-# Von der Werft zum Maskenball
+# Wenn am Ravenmere Park die Lichter angehen
 
-**Zwölf neue Rollenlooks**
-• Öffne im Modegeschäft mit K die Anprobe. Drück G und wechsle mit Q/E zu Herren. Dort warten unter anderem der Werftschweißer, der Flugkurier und der DJ vom Plattenteller.
-• Unter dem Zylinder vom Maskenball steckt eine eigene Maske. Tausch sie gegen die Schweißmaske oder kombiniere die karierte Bühnenhose mit deinem Lieblingshemd.
-• Mit R kommst du zu deinem Entwurf zurück. Übernehmen bringt dich wieder in die Anprobe. Erst Mitnehmen legt deine Auswahl kostenlos in die Garderobe.
+**Drei Schaufenster auf Klint**
+• Am Rook Market leuchten abends der Name und das 24/7-Zeichen. Weiter hinten in der Ruby Alley strahlt die Reklame über der Straße.
+• Geh an Morrow's oder Cutler & Pike vorbei. Von vorn siehst du die Tische und Kleider hinter Glas. Aus dem Augenwinkel spiegelt sich die Straße darin.
+• Ab Ironhook Field bringt dich die Linie 5 Richtung Mist Wharf zu den Läden. Steig an Bussteig 3 ein und wähle Rook Market. Auf der Klint-Karte findest du die drei Läden unter 16, 17 und 18.
 
-**200 neue Teile für beide Körperformen**
-• 30 Oberteile, 6 Unterhemden und 26 Jacken und Mäntel. Bei 24 davon öffnet und schließt V die Knöpfe oder den Reißverschluss.
-• 26 lange Hosen, 6 Shorts, 8 Badehosen, 10 Einteiler, 8 Unterhosen, 8 Strumpfmodelle und 28 Paar Schuhe.
-• 12 Kopfbedeckungen, 6 Masken, 6 Handschuhmodelle, 2 Gürtel, 6 Brillen und 12 Schmuckstücke.
+**Vom Gipfel bis in die Gassen**
+• Nachts erkennst du ferne Orte an den Laternen und am Lichtschein darüber. Tagsüber bekommen die Wolken helle Ränder und dunkle Unterseiten.
+• Zwischen hohen Häusern fällt weniger Himmelslicht auf die Straße. Aus Gullys steigt Dampf auf, über den Dächern ziehen Rauchschwaden.
+• Beim Gang von der hellen Straße ins Café dauert es einen Moment, bis sich deine Augen an den Raum gewöhnt haben.
 
-Deine bisherige Garderobe bleibt erhalten. Frisur, Bart, Tattoos und Körpermaße bleiben bei allen 43 Rollenlooks deine eigenen.
+**Deine Einstellungen**
+• Unter O → Licht kannst du bei aktivem HDR die fünf neuen Effekte einzeln schalten. In kleinen Fenstern findest du sie unter Bild & Himmel und Lichtdetails. Das Profil Niedrig lässt sie aus.
+• Für ein Foto mit allen Effekten öffnest du mit F6 den Fotomodus und wählst mit U Ultra. Deine normalen Spieleinstellungen bleiben erhalten.

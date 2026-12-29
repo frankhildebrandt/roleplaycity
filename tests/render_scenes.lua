@@ -50,6 +50,15 @@ Scenes.list = {
      car = {x = -109.6, z = 53, yaw = 0.06}},
     {name = "salon-tag", x = -24, z = 33.4, yaw = math.pi, pitch = 0.08, hour = 12, sky = "sun", first = true},
     {name = "salon-platz", x = -26.9, z = 36.6, yaw = 4.4, pitch = 0.2, hour = 12, sky = "sun", first = true},
+    {name = "lack-tag", x = -108.9, z = 53.2, yaw = 0.2, pitch = 0.05, hour = 11, sky = "sun",
+     car = {x = -106.6, z = 50, yaw = 0.05}, first = true},
+    {name = "lack-nacht", x = -108.9, z = 53.2, yaw = 0.2, pitch = 0.05, hour = 22, sky = "sun",
+     car = {x = -106.6, z = 50, yaw = 0.05}, first = true},
+    {name = "ausstellung", x = 249, z = 8.5, yaw = 0.35, pitch = 0.05, hour = 11, sky = "sun", first = true},
+    {name = "gully-tag", x = 25.2, z = 14.6, yaw = 0.78, pitch = 0.06, hour = 12, sky = "sun", first = true},
+    {name = "gully-nacht", x = 25.2, z = 14.6, yaw = 0.78, pitch = 0.06, hour = 22, sky = "sun", first = true},
+    {name = "gully-regen", x = 25.2, z = 14.6, yaw = 0.78, pitch = 0.06, hour = 22, sky = "rain", first = true},
+    {name = "raeucherei", x = -3192, z = -700, yaw = math.pi, pitch = -0.2, hour = 16, sky = "sun", first = true},
     {name = "pass-gegenlicht", x = -917, z = -4001, yaw = 0.8, pitch = 0.09, hour = 7.3, sky = "sun"},
 }
 

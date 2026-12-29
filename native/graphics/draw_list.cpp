@@ -39,6 +39,7 @@ void DrawList::begin(const Matrix& clip, Vector3 center, DepthRange depth) {
     frustum = Frustum(clip, depth);
     origin = center;
     clear();
+    panes.clear();
 }
 
 void DrawList::clear() {
@@ -102,8 +103,20 @@ void DrawList::submit(const SceneryProgram& program) {
     if (items.empty()) return;
     std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.distance < b.distance; });
     draw(program, frustum);
+#ifdef RPC_GPU
+    for (const auto& item : items)
+        if (item.mesh && item.mesh->panes) panes.push_back({item.distance, item.mesh, models[item.first]});
+#endif
     clear();
 }
+
+#ifdef RPC_GPU
+void DrawList::glaze(const SceneryProgram& program) {
+    std::sort(panes.begin(), panes.end(), [](const Pane& a, const Pane& b) { return a.distance > b.distance; });
+    for (const auto& pane : panes) program.recorder.geometry(*pane.mesh, pane.model, gpu::Layer::panes);
+    panes.clear();
+}
+#endif
 
 void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     // add() already rejected invisible items. Only individual faces of a light cube use a new view.
@@ -123,7 +136,7 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
     if (program.recorder.shading()) {
         for (const auto& item : items) {
             if (item.mesh && item.mesh->foliage && (filtered || view.contains(item.bounds)))
-                program.recorder.geometry(*item.mesh, models[item.first], false, true);
+                program.recorder.geometry(*item.mesh, models[item.first], gpu::Layer::foliage);
         }
     }
 #else

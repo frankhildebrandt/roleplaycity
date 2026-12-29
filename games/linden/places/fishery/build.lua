@@ -15,27 +15,35 @@ local function build(objects, target)
         x = target.x + approach * math.sin(target.yaw), z = target.z - approach * math.cos(target.yaw),
         yaw = -math.deg(target.yaw),
     })
-    local lamps = {}
+    local lamps, plumes = {}, {}
     local function put(id, x, z, yaw, lift, scale)
         local item = group:place(id, {x = x, z = z, yaw = yaw, lift = lift, scale = scale})
         item.fixed = true
         return item
     end
-    local function light(item, height, forward, radius, color, power, open, side)
-        side = side or 0
-        lamps[#lamps + 1] = {
+    local function beside(item, height, forward, side)
+        return {
             x = item.x + item.s * forward + item.c * side, z = item.z + item.c * forward - item.s * side,
             y = item.y + height,
-            radius = radius, color = color, power = power, open = open,
         }
     end
-    local width, depth = builders[target.id](put, light)
+    local function light(item, height, forward, radius, color, power, open, side)
+        local lamp = beside(item, height, forward, side or 0)
+        lamp.radius, lamp.color, lamp.power, lamp.open = radius, color, power, open
+        lamps[#lamps + 1] = lamp
+    end
+    local function vent(item, height, forward, side, color, power, breadth)
+        local plume = beside(item, height, forward, side)
+        plume.color, plume.power, plume.width = color, power, breadth
+        plumes[#plumes + 1] = plume
+    end
+    local width, depth = builders[target.id](put, light, vent)
     local front = approach + 2
     local centre = (depth - front) / 2
     depth = depth + front
     local c, s = math.abs(group.c), math.abs(group.s)
     return {
-        target = target, lights = Lamps.all(lamps),
+        target = target, lights = Lamps.all(lamps), plumes = plumes,
         x = group.x - group.s * centre, z = group.z - group.c * centre,
         rx = (width * c + depth * s) / 2 + 1, rz = (width * s + depth * c) / 2 + 1,
     }

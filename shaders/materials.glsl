@@ -113,3 +113,11 @@ void paint(bool bent, float near, inout vec3 color, inout Finish finish) {
     color *= 1.0 + 0.10 * (broad.r - 0.5) + near * (0.07 * (fine.a - 0.5) + 0.05 * (fine.g - 0.5));
     finish.gloss = 0.24;
 }
+
+// Car paint lies under a smooth clear coat, and its metal flakes strengthen what it mirrors.
+void lacquer(bool bent, float near, inout vec3 color, inout Finish finish, inout float metal) {
+    paint(bent, near, color, finish);
+    if (polish == 0.0) return;
+    finish.gloss = 0.90;
+    metal = 0.22;
+}

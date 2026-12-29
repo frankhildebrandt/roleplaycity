@@ -15,7 +15,7 @@ local truck = {
     roofY = 2.65, roofZ = -2.835,
     stripeX = 1.12, stripeY = 1.36, stripeZ = 1.08, stripeLength = 4.28,
 }
-local rubber, bright, glass = 0x1e2d33, 0xbed0cf, 0x466775
+local rubber, bright, glass = 0x1e2d33, 0xbed0cf, 0x15466775
 
 local function nose(g, paint, accent, level)
     Curves.endPanel(g, -3.088, 1.067, {

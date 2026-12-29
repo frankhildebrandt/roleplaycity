@@ -12,6 +12,7 @@ uniform sampler2D depthMap;
 uniform sampler2D occlusion;  // open share of the surroundings, depth and contact shadow
 uniform sampler2D bounce;     // light from surfaces nearby and depth
 uniform sampler2D albedoMap;  // square root of the share that a surface reflects
+uniform sampler2D pupil;      // a single pixel with the exposure of an eye in green
 // The mood from games/linden/environment/look.lua. Keep the order in step with native/graphics/grade.hpp.
 uniform vec3 shadows;
 uniform float saturation;
@@ -23,6 +24,7 @@ uniform vec2 depthScale;
 uniform bool hasShafts;
 uniform bool hasOcclusion;
 uniform bool hasBounce;
+uniform bool adapts;
 
 // Colour the dark and the bright tones apart. Black and white stay clean, and zero changes nothing.
 vec3 graded(vec3 color) {
@@ -78,5 +80,6 @@ void main() {
     vec3 light = occluded(collected, corner.r, corner.b, found);
     if (bloomStrength > 0.0) light += bloomStrength * textureLod(bloom, renderUV(fragTexCoord), 0.0).rgb;
     if (hasShafts) light += enlarged(shafts, 3, depth).rgb;
+    if (adapts) light *= texelFetch(pupil, ivec2(0), 0).g;
     finalColor = vec4(graded(display(light * (1.0 + exposureShift))), 1.0);
 }

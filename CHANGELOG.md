@@ -8,6 +8,16 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.48 · Wenn am Ravenmere Park die Lichter angehen](cmd/lindenbote/history/2026.12.48.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587530716118392985) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/2c6401be147e7640c2347cdbbb0b6910890c4e3a)
+
+- **[2026.12.47 · Mit sechs Buslinien durch Klint](cmd/lindenbote/history/2026.12.47.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587525053623312459) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f54fcae63467c27e6b3f0c71757a7c6dc0843aed)
+
+- **[2026.12.46 · Vom Flugzeug durch die Einreisekontrolle](cmd/lindenbote/history/2026.12.46.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587519517356073113) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/936df183732a96a1ea196ef4c9186ae075f8f589)
+
+- **[2026.12.45 · Von der Werft zum Maskenball](cmd/lindenbote/history/2026.12.45.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587507689175650488) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/ea73dc5419c8ee458879be333b059b485c4083f4)
+
+- **[2026.12.44 · Wer spricht da?](cmd/lindenbote/history/2026.12.44.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587500643873063103) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/0d15906d3f7d228c02a8f3d4d8ae3ce34de14713)
+
 - **[2026.12.43 · Deine Bilder aus Lindenholm](cmd/lindenbote/history/2026.12.43.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587491331947892899) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/ca7a8f86b96410bf1dfb8e9167eaac054e76f775)
 
 - **[2026.12.42 · Ankunft in Ironhook Field](cmd/lindenbote/history/2026.12.42.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587485228446912523) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/577b1b1605a904fc7b1f20c0b1051196a4752d63)

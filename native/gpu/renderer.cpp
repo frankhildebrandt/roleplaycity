@@ -1,6 +1,9 @@
+#include "billows.hpp"
 #include "canvas.hpp"
 #include "postprocess.hpp"
 #include "recorder.hpp"
+#include "skyline.hpp"
+#include "steam.hpp"
 #include "swapchain.hpp"
 #include "graphics/camera.hpp"
 #include "graphics/color.hpp"
@@ -35,6 +38,9 @@ struct Scene {
     Materials materials;
     Lamps lamps;
     Beams beams;
+    Skyline skyline;
+    Steam steam;
+    Billows billows;
     Recorder recorder;
     PostProcess post;
     Targets targets;
@@ -103,6 +109,10 @@ class Renderer {
         frame.skinDepth = settings.scatter;
         frame.cloudShade = settings.cloudShade();
         frame.haloFade = settings.bloom ? 0.45f : 0.0f;
+        scene().skyline.show(settings.skyline);
+        scene().steam.show(settings.steam);
+        scene().billows.show(settings.billows);
+        scene().billows.publish(frame);
         scene().post.configure(settings);
         scene().targets.collectLight(settings.hdr);
         scene().targets.recordAlbedo(settings.bounce);
@@ -126,7 +136,8 @@ class Renderer {
     void endEffects() {
         scene().post.surfaces(scene().targets.surfaces());
         if (scene().post.target()) submitPasses();
-        scene().post.finish(scene().frame, scene().beams);
+        if (scene().post.collectsLight()) steamUp();
+        scene().post.finish(scene().frame, scene().beams, scene().skyline);
     }
 
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,
@@ -149,12 +160,17 @@ class Renderer {
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) {
         scene().lamps.publish({x, y, z});
+        scene().skyline.publish();
         if (scene().post.wantsBeams()) scene().lamps.castBeams(scene().beams);
     }
     // A cone of light in the air. The haze is the least moisture that makes it visible.
     void beam(const Beam& light) {
         if (scene().post.wantsBeams()) scene().beams.add(light);
     }
+    // All lamps beyond the loaded surroundings. They stay until the next call.
+    void skyline(std::vector<DistantLamp> lamps) { scene().skyline.light(std::move(lamps)); }
+    // Everything around that gives off steam or smoke. It stays until the next call.
+    void steam(const std::vector<Plume>& sources) { scene().steam.rise(sources); }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }
@@ -191,9 +207,11 @@ class Renderer {
         cube.reset();
     }
 
+    // Panes cover the finished scenery and figures. Light in the air lies in front of both.
     void halos() {
         submit();
-        scene().recorder.halos(scene().lamps);
+        list.glaze({scene().recorder});
+        scene().recorder.halos(scene().lamps, scene().skyline);
     }
 
     void contact(float ax, float ay, float az, float bx, float by, float bz) {
@@ -271,7 +289,7 @@ class Renderer {
     void particles(const Geometry& geometry) {
         if (!geometry.mesh()) return;
         submit();
-        scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), true);
+        scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), Layer::weather);
     }
 
     void group(rpc::StaticModel& asset, const rpc::ObjectGroups::Batch& batch) {
@@ -286,6 +304,7 @@ class Renderer {
     void submit() { list.submit({scene().recorder}); }
     void finish() {
         submit();
+        list.glaze({scene().recorder});
         scene().targets.finish();
     }
 
@@ -299,6 +318,12 @@ class Renderer {
     }
 
   private:
+    void steamUp() {
+        auto& world = scene();
+        world.steam.draw(world.post.target(), {world.frame, world.lamps, world.recorder.samplers.daylight(),
+                                               world.targets.surfaces().depth, depthScale});
+    }
+
     void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount) {
         if (radius <= 0 || intensity <= 0) return;
         scene().lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount});
@@ -325,44 +350,64 @@ class Renderer {
         format.albedo = format.albedo && pass == 0 && scene().post.collectsLight();
         scene().frame.linearTarget = format.color == lightFormat;
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
+        depthScale = {projection.m14, projection.m10};
         scene().frame.eye = view.position;
         scene().frame.reflectionPlane = scene().targets.reflectionPlane();
         clip = MatrixMultiply(rotation, projection);
         if (pass == 0) clip = cameraClip(clip, eyeOffset);
         start(pass, clip, view.position);
-        const auto drawn = format.motion ? follow(clip, view.position) : clip;
+        const auto drawn = pass == 0 && scene().post.target() ? follow(clip, view.position, format.motion) : clip;
         scene().shadows.publish(scene().frame);
         scene().sky.publish(scene().frame);
+        if (pass == 0 && scene().post.collectsLight()) cloudOver();
         auto* renderPass = scene().targets.begin(view.position, drawn, scene().post.target(), scene().post.extent(),
                                                  pass != 0, format);
         if (pass == 2 || pass == 3) clipStudio(renderPass);
         scene().recorder.begin(renderPass, format, Program::world, scene().frame);
     }
 
-    // Shift the picture by a part of a pixel and tell every surface what the last frame saw. Return the shifted clip
-    // matrix, which only draws. The game still projects points with the resting one.
-    Matrix follow(const Matrix& clip, Vector3 origin) {
+    // Tell every surface what the last frame saw. To collect frames, also shift the picture by a part of a pixel.
+    // Return the shifted clip matrix, which only draws. The game still projects points with the resting one.
+    Matrix follow(const Matrix& clip, Vector3 origin, bool collects) {
         auto& frame = scene().frame;
         const auto last = seen.value_or(View{clip, origin, frame.time});
         const auto travel = origin - last.origin;
         if (!seen || Vector3Length(travel) > cut) scene().post.resetHistory();
         frame.previousView = MatrixToFloatV(MatrixMultiply(MatrixTranslate(travel.x, travel.y, travel.z), last.clip));
         frame.previousTime = last.time;
+        seen = View{clip, origin, frame.time};
+        remember(scene().post.echo());
+        if (!collects) return clip;
         frame.jitter = scene().post.jitter();
         frame.tracking = 1;
-        seen = View{clip, origin, frame.time};
         const auto drawn = MatrixMultiply(clip, MatrixTranslate(frame.jitter.x, frame.jitter.y, 0));
         frame.viewProjection = MatrixToFloatV(drawn);
         return drawn;
     }
 
+    // The sky moves on once in every frame, ahead of the scene that looks it up.
+    void cloudOver() {
+        auto& world = scene();
+        world.billows.advance(world.frame, world.recorder.samplers.noise());
+        world.billows.publish(world.frame);
+        world.recorder.samplers.overcast(world.billows.pictures());
+    }
+
+    // Smooth surfaces of this frame mirror the picture of the last one.
+    void remember(SDL_GPUTexture* echo) {
+        if (!echo) return;
+        scene().frame.mirrors = 1;
+        scene().recorder.samplers.recall(echo);
+    }
+
     void start(int pass, const Matrix& clip, Vector3 origin) {
         scene().frame.pass = pass;
-        scene().frame.tracking = 0;
+        scene().frame.tracking = scene().frame.mirrors = 0;
         scene().frame.origin = origin;
         scene().frame.viewProjection = MatrixToFloatV(clip);
         scene().recorder.samplers.scene(scene().materials, scene().sky, scene().shadows, scene().targets,
                                         scene().lamps, pass == 1);
+        scene().recorder.samplers.overcast(scene().billows.pictures());
         list.begin(clip, origin, pass == 1 ? DepthRange::standard : DepthRange::reversed);
     }
 
@@ -384,6 +429,7 @@ class Renderer {
     std::vector<Placement> placements;
     Matrix transform{}, clip{};
     Camera3D view{};
+    Vector2 depthScale{};
     std::optional<View> seen;
 };
 } // namespace

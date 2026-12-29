@@ -71,6 +71,7 @@ for _, lane in ipairs(Plan.lanes) do
 end
 
 local shops, seats, park, yards, houses = {},0,0,0,0
+local shopfronts, chimneys, grates = 0, 0, 0
 local bounds = Plan.bounds
 world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
     if cell.style == "park" then
@@ -78,6 +79,9 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         seats = seats+#cell.seats
     end
     if cell.freight then yards = yards+1 end
+    for _, plume in ipairs(cell.plumes or {}) do
+        if plume.y > 1 then chimneys = chimneys+1 else grates = grates+1 end
+    end
     for _, b in ipairs(cell.oldtown or {}) do
         houses = houses+1
         assert(world:blocked(b.x,b.z,Game.radius))
@@ -90,6 +94,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
         end
     end
     for _, b in ipairs(cell.houses) do
+        if b.store then shopfronts = shopfronts+1 end
         houses = houses+1
         assert(world:blocked(b.x,b.z,Game.radius))
         if b.shop then
@@ -104,6 +109,7 @@ for _, list in pairs(Houses.shops) do
 end
 for _, shop in ipairs(require("games.linden.klint.oldtown.shops")) do assert(shops[shop.name],shop.name) end
 assert(houses > 1400)
+assert(shopfronts == 3 and chimneys > 0 and grates > 0, "Storefronts, chimneys and street steam must coexist on Klint")
 assert(park == 32 and seats >= 40 and yards == 8)
 assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game.radius))
 print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))

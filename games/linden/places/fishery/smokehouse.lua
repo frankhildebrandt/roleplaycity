@@ -1,4 +1,4 @@
-return function(put, light)
+return function(put, light, vent)
     local yard = put("fishery_raeucherhof")
     put("fishery_kielrauch", -5.15, .59, 0, 3.13)
     put("fishery_verkauf", -5.26, -2.29, 0, .022)
@@ -19,6 +19,7 @@ return function(put, light)
     light(put("kneipe_haengelampe", -5.17, -3.21, 0, 3.46), -.94, 0, 5.9, 0xffce84, .93)
     for side = -1, 1, 2 do
         light(yard, .47, -9.41, 3.86, 0xff732c, .94, false, 2.196*side)
+        vent(yard, 12.1+1.824*side, -12.32, 2.196*side, 0xaea99f, .55, .92)
     end
     return 17.1, 14.5
 end

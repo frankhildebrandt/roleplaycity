@@ -8,6 +8,7 @@ using namespace metal;
 struct Draw
 {
     float linearTarget;
+    float shine;
 };
 
 struct rpc_main_out
@@ -75,7 +76,7 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _186 
         float3 param_2 = out.finalColor.xyz;
         float param_3 = out.finalColor.w;
         float param_4 = board;
-        out.finalColor = float4(undisplay(param_1), lightCover(param_2, param_3, param_4));
+        out.finalColor = float4(undisplay(param_1) * _186.shine, lightCover(param_2, param_3, param_4));
     }
     return out;
 }

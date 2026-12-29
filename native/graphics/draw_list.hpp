@@ -47,6 +47,10 @@ class DrawList {
     void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true,
              std::span<const float> masks = {});
     void submit(const SceneryProgram& program);
+#ifdef RPC_GPU
+    // Blend the clear panes of all submitted scenery over the picture, the farthest first.
+    void glaze(const SceneryProgram& program);
+#endif
 
     // Draw one of several views of the same scenery without giving it up.
     void draw(const SceneryProgram& program, const Frustum& view) const;
@@ -62,9 +66,16 @@ class DrawList {
         bool fading = false;
     };
 
+    struct Pane {
+        float distance;
+        const SceneryMesh* mesh;
+        Matrix model;
+    };
+
     Frustum frustum;
     Vector3 origin{};
     std::vector<Item> items;
+    std::vector<Pane> panes;
     std::vector<Matrix> models;
     std::vector<Placement> placements;
 };

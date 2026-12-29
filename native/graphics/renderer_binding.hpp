@@ -6,7 +6,9 @@
 #include "film_settings.hpp"
 #include "grade.hpp"
 #include "objects.hpp"
+#include "plumes.hpp"
 #include "object_groups.hpp"
+#include "quarters.hpp"
 #include "skin_batch.hpp"
 #include "terrain_batch.hpp"
 #include "trance.hpp"
@@ -15,12 +17,16 @@
 
 #include <algorithm>
 #include <memory>
+#include <stdexcept>
+#include <vector>
 
 namespace rpc {
 inline FilmSettings readFilm(const sol::table& values) {
     const auto on = [&](const char* name) { return values.get_or(name, false); };
     return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish"),
-            on("occlusion"), on("clouds"), on("scatter"), on("bounce"), on("fineBloom"), on("fineShafts")};
+            on("occlusion"), on("clouds"), on("scatter"), on("bounce"), on("mirrors"),
+            on("skyline"), on("steam"), on("iris"), on("billows"),
+            on("fineBloom"), on("fineShafts")};
 }
 
 inline Vector3 readTone(const sol::table& values) {
@@ -41,6 +47,17 @@ inline Trance readTrance(const sol::table& values) {
     return {{at("roll"), at("double"), at("ripple"), at("phase")},
             {at("fringe"), at("rim"), at("mist"), at("saturation")},
             {at("red"), at("green"), at("blue"), at("zoom")}};
+}
+
+// Read a flat list with a colour in the fourth place of every row. The rows end up in the order of the list.
+template <std::size_t stride, class Row, class Make> std::vector<Row> readRows(const sol::table& values, Make make) {
+    const auto count = values.size();
+    if (count % stride) throw std::invalid_argument("Incomplete list for the renderer");
+    std::vector<Row> rows;
+    rows.reserve(count / stride);
+    for (std::size_t i = 1; i <= count; i += stride)
+        rows.push_back(make([&](std::size_t k) { return values.raw_get<float>(i + k); }, values.raw_get<uint32_t>(i + 3)));
+    return rows;
 }
 
 template <class Renderer> void registerRenderer(sol::state& lua) {
@@ -95,6 +112,18 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("beam", [](Renderer& renderer, float x, float y, float z, float dx, float dy, float dz,
                                      float range, float edge, uint32_t rgb, float power, float haze) {
         renderer.beam({{x, y, z}, range, Vector3Normalize({dx, dy, dz}), edge, adapted(linear(color(rgb))) * power, haze});
+    });
+    // Five numbers per lamp: place, colour and power.
+    renderer.set_function("skyline", [](Renderer& renderer, sol::table values) {
+        renderer.skyline(readRows<5, DistantLamp>(values, [](auto at, uint32_t rgb) {
+            return DistantLamp{{at(0), at(1), at(2)}, adapted(linear(color(rgb))) * at(4)};
+        }));
+    });
+    // Six numbers per source: place, colour, power and width of the opening.
+    renderer.set_function("steam", [](Renderer& renderer, sol::table values) {
+        renderer.steam(readRows<6, Plume>(values, [](auto at, uint32_t rgb) {
+            return Plume{{at(0), at(1), at(2)}, at(5), linear(color(rgb)), at(4)};
+        }));
     });
     renderer.set_function("illuminate", &Renderer::illuminate);
     renderer.set_function("shadowSize", &Renderer::shadowSize);

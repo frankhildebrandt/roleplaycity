@@ -139,9 +139,9 @@ void Typeface::draw(const std::string& text, float x, float y, float size, uint3
 }
 
 void Typeface::sign(const std::string& text, float x, float y, float z, float size, float yaw, uint32_t rgb,
-                    float tracking) {
+                    float tracking, std::optional<float> glow) {
     const float base = font.baseSize, spacing = base * tracking;
     layout(text, {-width(text, base, spacing) / 2, -base / 2}, base, color(rgb), spacing);
-    painter->sign(vertices, font.texture.id, {x, y, z}, size / base, yaw);
+    painter->sign(vertices, font.texture.id, {x, y, z}, size / base, yaw, glow.value_or(0));
 }
 } // namespace rpc::gpu

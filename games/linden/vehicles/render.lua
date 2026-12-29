@@ -9,6 +9,7 @@ local slope = require("games.linden.vehicles.slope")
 
 local Parts = require("games.linden.vehicles.articulation")
 local Custom = require("games.linden.vehicles.custom")
+local Materials = require("games.linden.scenery.materials")
 local models = require("games.linden.vehicles.catalog")
 local palette = require("games.linden.palette").palette
 local build = Parts.mesh
@@ -41,8 +42,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
     if spec == Chassis then
         body(g, car.model, level, paint, accent, true)
     else
-        local stock = car.display or spec
-        spec.build(g, level, paint or stock.paint, accent or stock.accent, car.display)
+        spec.build(g, level, paint, accent, car.display)
     end
     if g.smooth and level < 2 then g:smooth(spec.smooth or 32) end
     if spec.cycle then return end
@@ -67,10 +67,17 @@ local function meshes(cache, car, fit)
     return entry
 end
 
+-- Factory colours of the first car stay with its body.
+local function lacquer(color)
+    return color and Materials.lacquer + color
+end
+
 local function draw(fleet, renderer, cache, car, level, shadow, distance2)
     local fit, spec = car.fit, car.spec
     local parts = meshes(cache, car, fit)
-    local paint, accent, trim = palette[fit.paint], palette[fit.accent], palette[fit.trim]
+    local stock = car.display or spec
+    local paint, accent = lacquer(palette[fit.paint] or stock.paint), lacquer(palette[fit.accent] or stock.accent)
+    local trim = palette[fit.trim]
     local separate = level == 1 and not spec.cycle and car.suspension and distance2 <= near2
     local key = separate and "sprung" or level
     local lod = parts[key]
@@ -82,7 +89,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
     local height = Chassis.bodyY(car)
     renderer:draw(lod.hull, car.x, height, car.z, car.yaw, pitch, roll)
     if fleet.drawDamage then fleet.drawDamage(renderer, car, pitch, roll, level, shadow) end
-    if spec.roof then spec.roof(renderer, lod, car, pitch, roll, level, car.roof, paint, accent) end
+    if spec.roof then spec.roof(renderer, lod, car, pitch, roll, level, car.roof, paint, palette[fit.accent]) end
     if car.driver and not shadow then
         local lamps = car.speed < 0 and "reverse" or "headlights"
         parts[lamps] = parts[lamps] or build(Lights.build, car.speed < 0, spec)
@@ -96,7 +103,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
         end
     end
     if spec.cycle then
-        return Parts.cycle(renderer, lod, car, pitch, roll, level, paint or spec.paint, accent or spec.accent,
+        return Parts.cycle(renderer, lod, car, pitch, roll, level, paint, accent,
                            car.driver and not shadow)
     end
     if separate then return Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf) end

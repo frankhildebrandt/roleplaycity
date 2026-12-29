@@ -1,7 +1,7 @@
 local Body = require("games.linden.vehicles.transit.bodywork")
 local Frames = require("games.linden.vehicles.transit.frames")
 local quad = require("games.linden.vehicles.surfaces").quad
-local trim, glass, rail = 0x152832, 0x395969, 0xffb526
+local trim, glass, rail = 0x152832, 0x15395969, 0xffb526
 
 -- Glazed pairs of folding leaves, with the clear opening continued below the handrail.
 local function door(g, first, last, near)

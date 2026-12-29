@@ -14,7 +14,8 @@ local scene = Scene.new(world, style, fonts)
 local player = Game.spawn(1, "Gast")
 local graphics = Options.graphics(Options.read())
 graphics.motion, graphics.rays, graphics.lod = 0, 0, 0.75
-graphics.film.bloom, graphics.film.shafts, graphics.reflections = false, false, false
+-- Mirror images come from the frame before and would mix two steps of a fade.
+graphics.film.bloom, graphics.film.shafts, graphics.film.mirrors, graphics.reflections = false, false, false, false
 scene:configure(graphics)
 world.environment = Game.environment.preview(14)
 player.x, player.z = 3124, -2094
@@ -154,6 +155,11 @@ panel(2, 6, "uebergang")
 panel(1, 4, "detaildistanz-klein")
 panel(1, 1, "ultra-klein", 4)
 panel(3, 5, "material-klein", 4)
+panel(3, 10, "glas-klein", 4)
+resize(1280, 720)
+panel(3, 13, "belichtung", 4)
 resize(1440, 900)
 panel(1, 1, "ultra-gross", 4)
 panel(3, 6, "licht-gross", 4)
+resize(1600, 1200)
+panel(3, 15, "licht-voll", 4)

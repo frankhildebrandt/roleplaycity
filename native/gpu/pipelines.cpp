@@ -39,6 +39,8 @@ Stages stages(Program program) {
         return {"world.vs", "transition.fs", MeshBuffer::input(false)};
     case Program::canopy:
         return {"world.vs", "canopy.fs", MeshBuffer::input(false)};
+    case Program::pane:
+        return {"world.vs", "pane.fs", MeshBuffer::input(false)};
     case Program::depth:
         return {"caster.vs", "depth.fs", MeshBuffer::input(false)};
     case Program::cover:
@@ -58,7 +60,8 @@ Stages stages(Program program) {
 // Hair, glasses and lashes can blend even on parts that write depth.
 SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat target, bool translucent) {
     const bool glow = program == Program::glow;
-    const bool alpha = program == Program::person || (program == Program::world && translucent);
+    const bool alpha = program == Program::person || program == Program::pane ||
+                       (program == Program::world && translucent);
     if (!glow && !alpha) return {};
 
     SDL_GPUColorTargetBlendState blend{};
@@ -70,7 +73,7 @@ SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat ta
     if (glow && target == lightFormat) blend.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
     blend.src_alpha_blendfactor = blend.src_color_blendfactor;
     blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
-    // The alpha of collected light holds the share that came from the surroundings. Halos, rain and spray keep it,
+    // The alpha of collected light holds the share that came from the surroundings. Halos, panes, rain and spray keep it,
     // a figure takes the constant that Recorder::begin sets.
     if (target == lightFormat) {
         const bool figure = program == Program::person;
@@ -81,10 +84,12 @@ SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat ta
     return blend;
 }
 
-// The background and the halos are no surfaces and have no output for motion and colour.
+// The background and the halos are no surfaces and have no output for motion and colour. A clear pane leaves both
+// to what stands behind it.
 SDL_GPUColorTargetBlendState surfaceState(Program program) {
     SDL_GPUColorTargetBlendState state{};
-    state.enable_color_write_mask = program == Program::background || program == Program::glow;
+    state.enable_color_write_mask = program == Program::background || program == Program::glow ||
+                                    program == Program::pane;
     return state;
 }
 

@@ -7,7 +7,7 @@ namespace {
 SamplerHandle makeSampler(SDL_GPUFilter filter, bool repeat = false, bool shadow = false) {
     SDL_GPUSamplerCreateInfo info{};
     info.mag_filter = info.min_filter = filter;
-    info.mipmap_mode = repeat ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+    info.mipmap_mode = filter == SDL_GPU_FILTER_LINEAR ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
     info.address_mode_u = info.address_mode_v = info.address_mode_w =
         repeat ? SDL_GPU_SAMPLERADDRESSMODE_REPEAT : SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
     info.max_lod = 32;
@@ -46,13 +46,19 @@ void Samplers::scene(Materials& materials, Skylight& sky, Shadows& shadows, Targ
     world[3] = person[3] = {materials.noise(), tiled.get()};
     world[4] = {materials.colors(), tiled.get()};
     world[5] = {materials.relief(), tiled.get()};
-    world[6] = {mirror ? mirror : white.get(), clamp.get()};
-    world[7] = person[4] = {sky.texture(), clamp.get()};
-    world[8] = person[5] = {lamps.shadows().texture(), compare.get()};
+    world[6] = world[7] = world[8] = {white.get(), clamp.get()};
+    world[9] = {mirror ? mirror : white.get(), clamp.get()};
+    world[10] = person[4] = {sky.texture(), clamp.get()};
+    world[11] = person[5] = {lamps.shadows().texture(), compare.get()};
     person[6] = person[0];
-    world[9] = world[10] = {white.get(), tiled.get()};
+    world[12] = world[13] = {white.get(), tiled.get()};
     grids[0] = lamps.entries();
     grids[1] = lamps.cells();
+}
+
+void Samplers::overcast(const std::array<SDL_GPUTexture*, 2>& billows) {
+    for (size_t i = 0; i < billows.size(); ++i)
+        if (billows[i]) world[6 + i].texture = billows[i];
 }
 
 void Samplers::bind(SDL_GPURenderPass* pass, bool skin) {
@@ -85,7 +91,7 @@ void Samplers::object(SDL_GPURenderPass* pass, const std::array<SDL_GPUTexture*,
     const std::array next{orWhite(maps[StaticModel::normalMap]), orWhite(maps[StaticModel::finishMap])};
     if (next == details) return;
     const SDL_GPUTextureSamplerBinding bindings[]{{next[0], tiled.get()}, {next[1], tiled.get()}};
-    SDL_BindGPUFragmentSamplers(pass, 9, bindings, 2);
+    SDL_BindGPUFragmentSamplers(pass, 12, bindings, 2);
     details = next;
 }
 } // namespace rpc::gpu

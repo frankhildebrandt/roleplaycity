@@ -7,9 +7,10 @@ local Settings = require("games.linden.settings")
 local controls = require("games.linden.controls")
 local originalInput, originalWindow, originalStorage = input, window, storage
 local event, changes, stored, failed = {}, {}, {}
+local width, height = 560, 420
 window = {
     focused = function() return not event.blur end, limit = function() end,
-    size = function() return 560, 420 end,
+    size = function() return width, height end,
 }
 storage = {
     read = function(k) return stored[k] end,
@@ -23,7 +24,7 @@ input = {
     end,
     pressed = function(k) return k == event.press end,
     down = function(k) return event.key == k end,
-    position = function() return 0, 0 end, clicked = function() return false end,
+    position = function() return event.x or 0, event.y or 0 end, clicked = function() return event.x ~= nil end,
     delta = function() return event.dx or 0, 0 end,
     wheel = function() return 0 end, mouse = function() return false end,
 }
@@ -67,9 +68,32 @@ step(key.left)
 assert(Presets.index(settings.draft) == 4)
 step(key.escape)
 assert(not settings.active and client.scene.applied.range == 2 and not client.quit)
+-- Both halves of a short light panel must address the same controls after resizing.
 step(key.f3)
 step(key.tab)
 step(key.tab)
+local first = settings:layout()
+assert(first.offset == 0 and #first.rows == 8 and first.rows[1].h >= 20)
+local function click(area)
+    step(nil, {x = area.x + area.w - 8, y = area.cy})
+end
+click(first.sections[2])
+local second = settings:layout()
+assert(second.offset == 8 and #second.rows == 7 and settings.row == 9)
+click(second.rows[2])
+assert(settings.row == 10 and settings.draft.mirrors == 1 and settings.draft.glow == 3)
+width, height = 1440, 900
+local full = settings:layout()
+assert(full.offset == 0 and #full.rows == 15 and not full.sections)
+click(full.rows[10])
+assert(settings.row == 10 and settings.draft.mirrors == 2)
+width, height = 560, 420
+assert(settings:layout().offset == 8)
+click(settings:layout().sections[1])
+step(key.up)
+assert(settings.row == 15 and settings:layout().offset == 8)
+step(key.down)
+assert(settings.row == 1 and settings:layout().offset == 0)
 step(key.tab)
 step(key.right)
 step(key.tab)
@@ -203,6 +227,26 @@ assert(beforeSpatial.spatial == 1 and beforeSpatial.bounce == 1)
 beforeSpatial.spatial = 2
 local speakers = Options.read(Options.pack(beforeSpatial))
 assert(speakers.spatial == 2 and speakers.voice == beforeSpatial.voice and speakers.bounce == 1)
+-- Preserve the audio digit at the end of a real 2026.12.45 profile.
+local low45 = Options.read("U11132121131331211176767122111123112")
+assert(Presets.index(low45) == 1 and low45.voice == 3 and low45.spatial == 2)
+local photo = require("games.linden.photos.quality")({values = low45}, 16/9, true)
+assert(photo.film.mirrors and photo.film.skyline and photo.film.steam and photo.film.iris and photo.film.billows)
+assert(photo.scale == 1.5 and Presets.index(low45) == 1 and low45.spatial == 2)
+local ultra45 = "U54432421131332423276767942142223222"
+local migrated = Options.read(ultra45)
+assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
+assert(Options.pack(migrated) == ultra45 .. "22222")
+local code = ultra45
+for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
+    local v = Options.read(code)
+    assert(v[effect] == 2 and Options.graphics(v).film[effect], effect)
+    code = code .. "1"
+    v = Options.read(code)
+    assert(v[effect] == 1 and not Options.graphics(v).film[effect], effect)
+    assert(v.spatial == 2 and v.voice == 3 and v.bounce == 2)
+end
+assert(Options.pack(Options.read(code)) == code)
 step(key.escape)
 step("L")
 step(key.escape)

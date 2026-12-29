@@ -8,7 +8,7 @@ assert(os.ensureDirectory(output))
 window.open(1536, 864, "Klint", true)
 window.limit(0)
 local scene = Scene.new(world, style, require("engine.client.fonts").new())
-scene.renderer:film({polish=true, hdr=true, occlusion=true, emission=true, bloom=true, grading=true})
+scene:configure(require("tests.film")())
 local time = 0
 
 local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
@@ -18,6 +18,13 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
     time, style.fov = time+1, fov
     world.environment = Game.environment.preview(hour, 0, {0.64,0,0.07,0.56})
     scene:update(focus, {}, time, true)
+    -- Store windows sample the last frame. Let them reflect this street, not the previous viewpoint.
+    if window.backend then
+        for _ = 1, 8 do
+            scene:render(focus, {}, camera, time)
+            window.finish()
+        end
+    end
     scene:render(focus, {}, camera, time)
     if overlay then overlay(scene.fonts) end
     assert(window.screenshot(output.."/"..name..".png"))
@@ -187,7 +194,6 @@ view("turboprop",115,2.11,13126,103,2.98,13140,56,18.4)
 view("welcome",103,1.7,13132.06,102,2.3,13107,58,16.9)
 view("welcome-night",103,1.7,13132.06,102,2.3,13107,58,21.5)
 view("walkway",108,18,13147,92,0,13120,66,17.1)
-scene:configure(require("tests.film")())
 view("clothier",433,1.68,11783,437,2.1,11772,59,17.8)
 view("fitting",436.4,1.73,11772.3,437,1.32,11765,78,17.6)
 view("morrow",383,1.65,11783,379,2.28,11772,59,18.75)
@@ -195,6 +201,9 @@ view("supper",378.8,1.69,11772,381,1.26,11765,76,19.1)
 view("rook",337,1.69,11782,341,2.0,11772,65,20)
 view("grocery",340.8,1.7,11772.5,341,1.18,11765,80,18.9)
 view("rookday",337,1.69,11782,341,2.0,11772,65,13)
+-- Match the viewing angle and daylight across all three shop windows.
+view("marketwindow",333.7,1.62,11774.8,337.9,1.53,11772.3,64,14)
+view("dinerwindow",371.7,1.62,11774.8,375.9,1.53,11772.3,64,14)
 view("display",429.7,1.62,11774.8,433.9,1.53,11772.3,64,14)
 view("parkview",383,1.49,11769.7,380.7,1.48,11776,68,16.3)
 view("beltclaim",82.5,1.71,13102,76,1.8,13091,79,16.9)

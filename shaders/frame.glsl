@@ -24,6 +24,8 @@ layout(std140) uniform Frame {
     float previousTime;
     float tracking;         // one when the pass records how far everything moved
     float skinDepth;        // one when light spreads inside skin
+    float mirrors;          // one when smooth surfaces mirror the picture of the last frame
+    vec4 billowView[2];     // the pictures of clouds with height: place on the map, time, share of the picture
     vec4 contact[64];
 };
 

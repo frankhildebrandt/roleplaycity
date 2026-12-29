@@ -14,6 +14,7 @@ struct Draw
     packed_float3 rayForward;
     float depthShift;
     float4 beams[48];
+    float4 quarters[24];
 };
 
 struct Frame
@@ -42,6 +43,8 @@ struct Frame
     float previousTime;
     float tracking;
     float skinDepth;
+    float mirrors;
+    float4 billowView[2];
     float4 contact[64];
 };
 
@@ -78,41 +81,41 @@ float2 insideCone(thread const float3& from, thread const float3& ray, thread co
     float b = (along * start) - (c2 * dot(from, ray));
     float c = (start * start) - (c2 * dot(from, from));
     float root = (b * b) - (a * c);
-    bool _109 = root <= 0.0;
-    bool _117;
-    if (!_109)
+    bool _114 = root <= 0.0;
+    bool _122;
+    if (!_114)
     {
-        _117 = abs(a) < 9.9999999747524270787835121154785e-07;
+        _122 = abs(a) < 9.9999999747524270787835121154785e-07;
     }
     else
     {
-        _117 = _109;
+        _122 = _114;
     }
-    if (_117)
+    if (_122)
     {
         return float2(0.0);
     }
     root = sqrt(root);
     float2 hits = float2((-b) - root, (-b) + root) / float2(a);
-    float2 _140;
+    float2 _145;
     if (a < 0.0)
     {
-        _140 = hits.yx;
+        _145 = hits.yx;
     }
     else
     {
-        float2 _148;
+        float2 _153;
         if (along > 0.0)
         {
-            _148 = float2(fast::max(hits.x, hits.y), reach);
+            _153 = float2(fast::max(hits.x, hits.y), reach);
         }
         else
         {
-            _148 = float2(0.0, fast::min(hits.x, hits.y));
+            _153 = float2(0.0, fast::min(hits.x, hits.y));
         }
-        _140 = _148;
+        _145 = _153;
     }
-    float2 part = _140;
+    float2 part = _145;
     if ((start + ((along * 0.5) * (part.x + part.y))) < 0.0)
     {
         return float2(0.0);
@@ -136,12 +139,12 @@ float scatter(thread const float& towards)
 }
 
 static inline __attribute__((always_inline))
-float3 beamLight(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _233, constant Frame& _264)
+float3 beamLight(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _240, constant Frame& _273)
 {
-    float4 place = _233.beams[3 * i];
-    float4 aim = _233.beams[(3 * i) + 1];
-    float4 glow = _233.beams[(3 * i) + 2];
-    float3 from = float3(_264.eye) - place.xyz;
+    float4 place = _240.beams[3 * i];
+    float4 aim = _240.beams[(3 * i) + 1];
+    float4 glow = _240.beams[(3 * i) + 2];
+    float3 from = float3(_273.eye) - place.xyz;
     float3 param = from;
     float3 param_1 = ray;
     float3 param_2 = aim.xyz;
@@ -165,29 +168,69 @@ float3 beamLight(thread const int& i, thread const float3& ray, thread const flo
         float param_6 = -dot(away, ray);
         sum += ((((core * end) * end) / (1.0 + ((24.0 * far) / place.w))) * scatter(param_6));
     }
-    float fade = exp((-(part.x + (0.300000011920928955078125 * (part.y - part.x)))) * ((0.00019999999494757503271102905273438 + (0.00150000001303851604461669921875 * _264.weather.y)) + (0.017999999225139617919921875 * powr(_264.weather.z, 3.0))));
+    float fade = exp((-(part.x + (0.300000011920928955078125 * (part.y - part.x)))) * ((0.00019999999494757503271102905273438 + (0.00150000001303851604461669921875 * _273.weather.y)) + (0.017999999225139617919921875 * powr(_273.weather.z, 3.0))));
     return glow.xyz * ((((sum * stride) * fade) * 12.0) / place.w);
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _264 [[buffer(0)]], constant Draw& _233 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], sampler depthMapSmplr [[sampler(0)]])
+static inline __attribute__((always_inline))
+float3 townGlow(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _240, constant Frame& _273)
+{
+    float4 place = _240.quarters[2 * i];
+    float3 from = place.xyz - float3(_273.eye);
+    float nearest = dot(from, ray);
+    float h = sqrt((dot(from, from) - (nearest * nearest)) + (place.w * place.w));
+    float crossed = (((atan((reach - nearest) / h) + atan(nearest / h)) * place.w) * place.w) / (h * h);
+    float moist = ((0.25 + (0.5 * _273.weather.x)) + (0.800000011920928955078125 * _273.weather.y)) + (1.2999999523162841796875 * _273.weather.z);
+    float fade = exp((-length(from)) * ((0.00019999999494757503271102905273438 + (0.0005000000237487256526947021484375 * _273.weather.y)) + (0.0040000001899898052215576171875 * powr(_273.weather.z, 3.0))));
+    return _240.quarters[(2 * i) + 1].xyz * ((((0.0010999999940395355224609375 * moist) * crossed) * fade) * _273.skySun.w);
+}
+
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _273 [[buffer(0)]], constant Draw& _240 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], sampler depthMapSmplr [[sampler(0)]])
 {
     rpc_main_out out = {};
     float2 param = in.fragTexCoord;
-    float2 _436 = renderUV(param);
-    float param_1 = depthMap.sample(depthMapSmplr, _436, level(0.0)).x;
-    float param_2 = _233.depthNear;
-    float param_3 = _233.depthShift;
+    float2 _550 = renderUV(param);
+    float param_1 = depthMap.sample(depthMapSmplr, _550, level(0.0)).x;
+    float param_2 = _240.depthNear;
+    float param_3 = _240.depthShift;
     float depth = viewDepth(param_1, param_2, param_3);
     float2 screen = (in.fragTexCoord * 2.0) - float2(1.0);
-    float3 ray = (float3(_233.rayForward) + (float3(_233.rayRight) * screen.x)) + (float3(_233.rayUp) * screen.y);
+    float3 ray = (float3(_240.rayForward) + (float3(_240.rayRight) * screen.x)) + (float3(_240.rayUp) * screen.y);
     float scale = length(ray);
     float3 light = float3(0.0);
-    for (int i = 0; i < _233.beamCount; i++)
+    for (int i = 0; i < _240.beamCount; i++)
     {
         int param_4 = i;
         float3 param_5 = ray / float3(scale);
         float param_6 = depth * scale;
-        light += beamLight(param_4, param_5, param_6, _233, _264);
+        light += beamLight(param_4, param_5, param_6, _240, _273);
+    }
+    int i_1 = 0;
+    for (;;)
+    {
+        bool _622 = i_1 < 12;
+        bool _631;
+        if (_622)
+        {
+            _631 = _240.quarters[(2 * i_1) + 1].w > 0.0;
+        }
+        else
+        {
+            _631 = _622;
+        }
+        if (_631)
+        {
+            int param_7 = i_1;
+            float3 param_8 = ray / float3(scale);
+            float param_9 = depth * scale;
+            light += townGlow(param_7, param_8, param_9, _240, _273);
+            i_1++;
+            continue;
+        }
+        else
+        {
+            break;
+        }
     }
     out.finalColor = float4(light, depth);
     return out;

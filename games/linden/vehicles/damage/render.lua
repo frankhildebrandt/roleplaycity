@@ -3,6 +3,7 @@ local mesh = require("games.linden.vehicles.articulation").mesh
 local Zones = require("games.linden.vehicles.damage.zones")
 local body = require("games.linden.vehicles.damage.body")
 local Cycles = require("games.linden.vehicles.damage.cycles")
+local Materials = require("games.linden.scenery.materials")
 local palette = require("games.linden.palette").palette
 local truck = require("games.linden.vehicles.transit").truck
 local factory = {0x168083, 0xcc5032, 0xeaa53d, 0x415b9a}
@@ -25,7 +26,7 @@ local function parts(car, zone, stage, detail)
     local part = entry[key]
     if not part or part.stage ~= stage or part.paint ~= paint then
         part = {stage = stage, paint = paint}
-        part.panel = mesh(s.cycle and Cycles.build or body, s, zone, stage, paint, detail)
+        part.panel = mesh(s.cycle and Cycles.build or body, s, zone, stage, Materials.lacquer + paint, detail)
         if s.cycle and (zone == Zones.front or zone == Zones.rear) and stage > 1 then
             part.rim = mesh(Cycles.rim, s, zone, stage, paint, detail)
         end

@@ -12,8 +12,13 @@ local variants = {
     {"hdr+flaechen", "hdr", "emission"}, {"hdr+flaechen+schein", "hdr", "emission", "bloom"},
     {"hdr+stimmung", "hdr", "grading"}, {"hdr+kegel", "hdr", "shafts"},
     {"wolken", "clouds"}, {"haut", "scatter"}, {"hdr+umgebung", "hdr", "occlusion"}, {"hdr+abprall", "hdr", "bounce"},
+    {"hdr+spiegel", "hdr", "polish", "mirrors"},
+    {"hdr+dampf", "hdr", "steam"},
+    {"hdr+auge", "hdr", "iris"},
+    {"hdr+wolken", "hdr", "billows"},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
-    {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce"},
+    {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce",
+     "mirrors", "skyline", "steam", "iris", "billows"},
 }
 local complete = variants[#variants]
 -- The edge filters and resolutions are measured with every effect, as they are played.

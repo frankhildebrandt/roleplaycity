@@ -17,6 +17,7 @@ local draw = {
     depot = Port.depot, terminal = Port.terminal,
     crane = require("games.linden.scenery.buildings.crane"),
 }
+local flues = {house = Homes.flue, chalet = Homes.flue, captain = Coastline.flue, frontage = Coastline.flue}
 local signs = {
     hall = {title = "MARKTHALLE", font = "serif", y = 0.35, z = 0.45, color = 0x2d544e},
     terminal = {title = "FÄHRHAUS", font = "bold", y = 0.51, z = 0.355, color = 0x315367},
@@ -31,6 +32,13 @@ function Buildings.draw(g, b, detail)
         k:box(0, y, z + 0.11, 7.4, 1.11, 0.19, k.trim)
         k:box(0, y, z + 0.2, 7.21, 0.95, 0.13, sign.color)
     end
+end
+
+-- The top of the chimney from the middle of the tile, or nothing for a house without one.
+function Buildings.flue(b)
+    if not flues[b.kind] then return end
+    local x, z = flues[b.kind](b)
+    return b.x + b.facing * x, b.y + b.h + 0.1, b.z + b.facing * z
 end
 
 function Buildings.label(fonts, b, x, z)

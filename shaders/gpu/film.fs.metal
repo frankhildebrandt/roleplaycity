@@ -17,6 +17,7 @@ struct Draw
     uint hasShafts;
     uint hasOcclusion;
     uint hasBounce;
+    uint adapts;
 };
 
 struct rpc_main_out
@@ -105,7 +106,7 @@ float3 graded(thread float3& color, constant Draw& _128)
     return mix(color, (color * color) * (float3(3.0) - (color * 2.0)), float3(_128.contrast));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _128 [[buffer(0)]], texture2d<float> scene [[texture(0)]], texture2d<float> bloom [[texture(1)]], texture2d<float> shafts [[texture(2)]], texture2d<float> depthMap [[texture(3)]], texture2d<float> occlusion [[texture(4)]], texture2d<float> bounce [[texture(5)]], texture2d<float> albedoMap [[texture(6)]], sampler sceneSmplr [[sampler(0)]], sampler bloomSmplr [[sampler(1)]], sampler shaftsSmplr [[sampler(2)]], sampler depthMapSmplr [[sampler(3)]], sampler occlusionSmplr [[sampler(4)]], sampler bounceSmplr [[sampler(5)]], sampler albedoMapSmplr [[sampler(6)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _128 [[buffer(0)]], texture2d<float> scene [[texture(0)]], texture2d<float> bloom [[texture(1)]], texture2d<float> shafts [[texture(2)]], texture2d<float> depthMap [[texture(3)]], texture2d<float> occlusion [[texture(4)]], texture2d<float> bounce [[texture(5)]], texture2d<float> albedoMap [[texture(6)]], texture2d<float> pupil [[texture(7)]], sampler sceneSmplr [[sampler(0)]], sampler bloomSmplr [[sampler(1)]], sampler shaftsSmplr [[sampler(2)]], sampler depthMapSmplr [[sampler(3)]], sampler occlusionSmplr [[sampler(4)]], sampler bounceSmplr [[sampler(5)]], sampler albedoMapSmplr [[sampler(6)]], sampler pupilSmplr [[sampler(7)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
     float2 param = in.fragTexCoord;
@@ -177,9 +178,13 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _128 
         float param_15 = depth;
         light += enlarged(shafts, shaftsSmplr, param_14, param_15, in.fragTexCoord).xyz;
     }
+    if (_128.adapts != 0u)
+    {
+        light *= pupil.read(uint2(int2(0)), 0).y;
+    }
     float3 param_16 = light * (1.0 + _128.exposureShift);
     float3 param_17 = display(param_16);
-    float3 _513 = graded(param_17, _128);
-    out.finalColor = float4(_513, 1.0);
+    float3 _526 = graded(param_17, _128);
+    out.finalColor = float4(_526, 1.0);
     return out;
 }
