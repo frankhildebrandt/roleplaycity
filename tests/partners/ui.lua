@@ -58,6 +58,14 @@ local menu = Gestures.new(fonts, function(data) session:action(data) end)
 local hud = Hud.new(fonts, function(data) f.sim.service:receive(b, data:sub(5)) end)
 local view = {me = b, players = session.players, inbox = f.inbox[b.id]}
 
+-- Two strangers one shoulder width apart can share a distance and an eight-way bearing.
+local left, right = session.players[b.id], session.players[c.id]
+local lx, lz, rx, rz = left.x, left.z, right.x, right.z
+left.x, left.z, right.x, right.z = -0.34, 3.96, 0.34, 3.96
+local options = require("games.linden.partners.choices")(session)
+assert(#options == 2 and options[1].name == "Auf 1 Uhr" and options[2].name == "Auf 11 Uhr")
+left.x, left.z, right.x, right.z = lx, lz, rx, rz
+
 -- A closer bystander cannot replace the selection. Accept only from a focused, previously displayed prompt.
 for i, action in ipairs(Catalog.gestures) do
     session.tick = f.sim.tick

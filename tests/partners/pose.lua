@@ -60,6 +60,8 @@ local function pair(action, gap, angle, size, dy, first, second)
             f.ground, f.motion.ground = i == 1 and dy or 0, i == 1 and dy or 0
         end
         arrange(avatars, actors)
+        assert(a.pair and a.pair == b.pair)
+        if tick == 0 or tick >= Catalog.duration(action)-15 then assert(a.pair.weight == 0) end
         assert(a.player.x == ax and a.player.z == az and b.player.x == bx and b.player.z == bz)
         for _, f in ipairs(avatars) do
             local ground = 10

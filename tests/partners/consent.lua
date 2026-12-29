@@ -93,6 +93,19 @@ world.trace = function() return 0.25 end
 f:update(6)
 f:done()
 
+-- A wall beside the pair still permits a handshake but leaves no space for the dance step.
+f, a, b, one = fixture()
+local previous = f.sim.world.solids
+local wall = {x = 0.5, z = 5.41, w = 3, d = 0.10, h = 2.4}
+function f.sim.world:solids(l, back, r, front, visit)
+    if front >= wall.z - wall.d/2 and visit(wall) then return true end
+    return previous(self, l, back, r, front, visit)
+end
+assert(Access.distance(f.sim.world, a, b, "shake"))
+f:request(a, f:payload(b, "dance"))
+f:done()
+assert(one.notice.text:match("seitlich"))
+
 -- Stale choices and approvals cannot attach to a new connection, even under the same name.
 f, a, b = fixture()
 local old = f:payload(b, "shake")

@@ -4,6 +4,7 @@ local Inbox = {}
 Inbox.__index = Inbox
 local notices = {
     far = "Bleibt in Sichtweite und höchstens 1,15 m auseinander.",
+    room = "Bleibt nah beieinander und lasst seitlich Platz zum Tanzen.",
     busy = "Beide müssen stillstehen und die Hände frei haben.",
     declined = "Anfrage abgelehnt.", timeout = "Anfrage abgelaufen.",
     cancelled = "Abgebrochen.", offline = "Die Person ist nicht mehr da.",

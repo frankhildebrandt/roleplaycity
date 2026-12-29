@@ -44,7 +44,10 @@ local function check(self, pair, tick)
     if not pair.start and tick >= pair.expires then return "timeout" end
     if not Access.ready(a) or not Access.ready(b) then return "busy" end
     if a.x ~= pair.ax or a.z ~= pair.az or b.x ~= pair.bx or b.z ~= pair.bz
-        or a.state.floor ~= pair.floor or not Access.distance(self.sim.world, a, b) then return "far" end
+        or a.state.floor ~= pair.floor then return "far" end
+    if not Access.distance(self.sim.world, a, b, pair.action) then
+        return pair.action == "dance" and "room" or "far"
+    end
 end
 
 -- Bind the choice to the snapshot that showed the person. A reused slot is stale even for the same name.

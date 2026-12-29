@@ -1,7 +1,6 @@
 local Access = require("games.linden.partners.access")
 local pi = math.pi
-local directions = {"Vor dir", "Vorne rechts", "Rechts von dir", "Hinten rechts",
-    "Hinter dir", "Hinten links", "Links von dir", "Vorne links"}
+local cardinal = {[0] = "Vor dir", [3] = "Rechts von dir", [6] = "Hinter dir", [9] = "Links von dir"}
 
 -- Keep the order and identity of the snapshot the user saw until the next deliberate search.
 -- People who have not exchanged numbers are identified by their position, as on the phone.
@@ -19,7 +18,8 @@ return function(session)
         local d = not p.state.partner and Access.ready(p) and Access.distance(world, me, p)
         if d then
             local angle = math.atan2(p.x-me.x, me.z-p.z) + me.yaw
-            local direction = directions[math.floor(angle*4/pi + 0.5)%8+1]
+            local hour = math.floor(angle*6/pi + 0.5)%12
+            local direction = cardinal[hour] or "Auf " .. hour .. " Uhr"
             local distance = ("%.2f m"):format(d):gsub("%.", ",")
             choices[#choices+1] = {
                 name = contacts[id] or direction, id = id, distance = d,

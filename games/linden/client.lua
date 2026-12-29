@@ -1,6 +1,7 @@
 local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
+local partnerCamera = require("games.linden.partners.camera")
 local Game = require("games.linden")
 
 local function arrive(camera, player)
@@ -90,7 +91,7 @@ local function viewpoint(camera, player, avatar)
         camera.seated = nil
     end
     camera.height, camera.lastFirst = motion.eyeY, camera.first
-    return steady(motion)
+    return partnerCamera(camera, player, avatar) or steady(motion)
 end
 
 return {
