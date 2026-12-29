@@ -3,7 +3,7 @@ local Files = require("engine.records")
 local Storage = {}
 Storage.__index = Storage
 
--- Keep real disk tests self-contained, including the world records created alongside profiles.
+-- Track world records written by all services sharing a real, temporary profile directory.
 function Storage.new()
     local path = os.tmpname()
     os.remove(path)

@@ -1,25 +1,12 @@
 local Game = require("games.linden")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
-local Profiles = require("engine.profiles")
-local Files = require("engine.records")
 local Wire = require("games.linden.photos.wire")
-local directory = os.tmpname()
-os.remove(directory)
-assert(os.ensureDirectory(directory))
-local address, active, server, store = "127.0.0.1", {}
-local written = {}
+local disk = require("tests.storage").new()
+local address, active, server = "127.0.0.1", {}
 
 local function restart()
-    store = Profiles.new(directory)
-    function store:writeGroup(changes)
-        for id in pairs(changes) do
-            local domain, key = id:match("^([^/]+)/(.+)$")
-            if domain then written[directory .. "/world-" .. domain .. "-" .. Files.hex(key) .. ".dat"] = true end
-        end
-        return Profiles.writeGroup(self, changes)
-    end
-    server = Server.new(Game, {host = address, port = 0, characters = true, profiles = store})
+    server = Server.new(Game, {host = address, port = 0, characters = true, profiles = disk:open()})
 end
 
 local function await(condition)
@@ -119,7 +106,5 @@ await(function() return b.ready end)
 assert(b.key ~= previous and not next(b.follows))
 disconnect(second)
 assert(server.sim:flush())
-for path in pairs(written) do assert(os.remove(path)) end
-for _, name in ipairs({"Elif", "Henrik"}) do assert(os.remove(store:path(name))) end
-os.remove(directory)
+disk:close({"Elif", "Henrik"})
 print("PASS photos network | two clients, binary transport, profile slots, two restarts, revocation")

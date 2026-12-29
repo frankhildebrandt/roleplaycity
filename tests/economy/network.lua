@@ -3,7 +3,7 @@ local Money = require("games.linden.economy.money")
 local Places = require("games.linden.economy.places")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
-local disk = require("tests.smartphone.storage").new()
+local disk = require("tests.storage").new()
 local store = disk:open()
 local address, active = "127.0.0.1", {}
 local server = Server.new(Game, {host = address, port = 0, characters = true, profiles = store})

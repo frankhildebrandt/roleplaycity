@@ -1,5 +1,5 @@
 local Fixture = require("tests.smartphone.fixture")
-local disk = require("tests.smartphone.storage").new()
+local disk = require("tests.storage").new()
 local function restart()
     return Fixture.new({store = disk:open()})
 end

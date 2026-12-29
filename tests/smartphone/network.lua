@@ -1,7 +1,7 @@
 local Game = require("games.linden")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
-local disk = require("tests.smartphone.storage").new()
+local disk = require("tests.storage").new()
 local host, server, active = "127.0.0.1", nil, {}
 
 local function restart()

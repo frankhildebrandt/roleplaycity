@@ -1,36 +1,22 @@
 local Game = require("games.linden")
 local Server = require("engine.server")
+local World = require("engine.world")
 local Client = require("engine.client.session")
-local Profiles = require("engine.profiles")
-local Files = require("engine.records")
+local Storage = require("tests.storage")
 local Round = {}
 Round.__index = Round
 local address = "127.0.0.1"
 
 function Round.new()
-    local directory = os.tmpname()
-    os.remove(directory)
-    assert(os.ensureDirectory(directory))
-    local self = setmetatable({directory = directory, files = {}, clients = {}}, Round)
+    local self = setmetatable({disk = Storage.new(), accounts = {}, clients = {}}, Round)
     self:start()
     return self
 end
 
 -- Start with a new store and no in-memory state, even on the second visit.
 function Round:start()
-    local directory, files = self.directory, self.files
-    local store = Profiles.new(directory)
-    function store:writeGroup(changes)
-        local ok = Profiles.writeGroup(self, changes)
-        if not ok then return false end
-        for id in pairs(changes) do
-            local domain, key = id:match("^([^/]+)/(.+)$")
-            if domain then files[directory .. "/world-" .. domain .. "-" .. Files.hex(key) .. ".dat"] = true end
-        end
-        return true
-    end
-    self.server = Server.new(Game, {host = address, port = 0, characters = true, profiles = store})
-    self.sim, self.store = self.server.sim, store
+    self.server = Server.new(Game, {host = address, port = 0, characters = true, profiles = self.disk:open()})
+    self.sim = self.server.sim
 end
 
 function Round:wait(label, ready)
@@ -49,7 +35,10 @@ end
 
 function Round:join(login, name)
     local c = Client.new(Game, {name = login, host = address, port = self.server.host:port()})
-    self.files[self.store:path(login)] = true
+    local world = World.new(Game.layout)
+    Game.prepare(world)
+    c.replication = Game.replication.receiver(world)
+    self.accounts[login] = true
     self.clients[c] = true
     local receive = c.receive
     function c:receive(channel, data, voice)
@@ -90,8 +79,9 @@ end
 
 function Round:finish()
     self:stop()
-    for path in pairs(self.files) do assert(os.remove(path)) end
-    os.remove(self.directory)
+    local names = {}
+    for login in pairs(self.accounts) do names[#names+1] = login end
+    self.disk:close(names)
 end
 
 return Round

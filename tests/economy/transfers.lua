@@ -1,7 +1,7 @@
 local Game = require("games.linden")
 local Money = require("games.linden.economy.money")
 local Fixture = require("tests.economy.fixture")
-local disk = require("tests.smartphone.storage").new()
+local disk = require("tests.storage").new()
 local f = Fixture.new(disk:open())
 local a, one = f:join(1, "Mira")
 local b, two = f:join(2, "Emil")
