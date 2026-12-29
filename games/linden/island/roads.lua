@@ -61,6 +61,7 @@ link("Südspange", {-108,280, -530,630, -710,1070, -1300,1310, -1300,1600, -1300
 add("trail", "Gipfelpfad", {-920,-4030, -1250,-3850, -1550,-3900, -1750,-3730,
                              -1990,-3570, -2060,-3410})
 add("trail", "Seeweg", {440,-2850, 830,-2580, 1000,-2370, 1300,-2390})
+require("games.linden.places.stories.paths")(add)
 for _, z in ipairs({-186, -110, -42, 12, 61, 128}) do
     add("street", "Altstadt", {-192,z, 208,z})
 end

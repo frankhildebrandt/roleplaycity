@@ -4,8 +4,14 @@ local buildings = require("games.linden.island.buildings")
 local pads = require("engine.world.buckets").new(24)
 local abs, min, max = math.abs, math.min, math.max
 
-local function pave(x1, z1, x2, z2)
-    pads:add({x1, z1, x2, z2}, x1, z1, x2, z2)
+local function pave(x1, z1, x2, z2, surface)
+    pads:add({x1, z1, x2, z2, surface or "town"}, x1, z1, x2, z2)
+end
+
+for _, site in pairs(require("games.linden.places.stories.sites")) do
+    if site.surface then
+        pave(site.x-site.rx, site.z-site.rz, site.x+site.rx, site.z+site.rz, site.surface)
+    end
 end
 
 -- Market, quay promenade and smaller courts connected to the street.
@@ -76,7 +82,7 @@ return function(x, z)
     if list then
         for i = 1, #list do
             local p = list[i]
-            if x >= p[1] and x <= p[3] and z >= p[2] and z <= p[4] then return "town" end
+            if x >= p[1] and x <= p[3] and z >= p[2] and z <= p[4] then return p[5] end
         end
     end
     if district(x, z) then return Lanes.nearest(x, z) < 2.3 and "town" or "garden" end

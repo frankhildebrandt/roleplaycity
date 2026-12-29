@@ -112,6 +112,9 @@ local studio = Atlas.targets.lichtflut.origin
 platform(studio.x, studio.z + 11, 36, 34, natural(studio.x, studio.z + 11), 7)
 local warehouse = Atlas.targets.speicher.origin
 platform(warehouse.x, warehouse.z + 11, 34, 32, natural(warehouse.x, warehouse.z + 11), 12)
+for _, site in pairs(require("games.linden.places.stories.sites")) do
+    platform(site.x, site.z, 2*site.rx, 2*site.rz, site.y or natural(site.x, site.z), site.blend)
+end
 local market = Atlas.targets.baudi.origin
 local function yard(x, z)
     return abs(x - market.x) <= 48 and z >= market.z - 53 and z <= market.z + 33

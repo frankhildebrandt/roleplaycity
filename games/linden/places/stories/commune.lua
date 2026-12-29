@@ -1,0 +1,82 @@
+local interior = require("games.linden.places.stories.interior")
+
+-- Furnish each wagon in the frame of its own step-free entrance.
+local function wagon(site, paint, x, z, yaw, room, light)
+    local inside, shell = interior(site, "story_wagen_" .. paint, {x = x, z = z, yaw = yaw})
+    inside:place("lichtflut_sofa", {x = -3.1, z = -1.68, yaw = 90, lift = .024})
+    inside:place("eigenheim_rundteppich", {x = -.75, z = -1.75, scale = .85, lift = .024})
+    inside:place("eigenheim_flechtstuhl", {x = 2.45, z = -.89, yaw = -117, lift = .024})
+    inside:place("moewenhof_regal", {x = -1.72, z = -3.25, lift = .024})
+    inside:place("motel_blumenkasten", {x = 2.36, z = .292, lift = 1.27, scale = .81})
+    inside:place("shop_strandblumen", {x = 2.36, z = .292, lift = 1.473, scale = .91})
+    inside:place("eigenheim_gartenplatten", {z = 3.2, scale = .59})
+    if room == "kitchen" then
+        inside:place("moewenhof_kueche", {x = 2.09, z = -3.07, lift = .024})
+        inside:place("eigenheim_kraeutertopf", {x = -.49, z = -3.1, lift = .024})
+    elseif room == "library" then
+        inside:place("eigenheim_buecherwand", {x = 2, z = -3.19, lift = .024})
+        inside:place("motel_beistelltisch", {x = 1.49, z = -1.69, lift = .024})
+        inside:place("restaurant_buch", {x = 1.49, z = -1.69, yaw = 31, lift = .581})
+    else
+        inside:place("moewenhof_kommode", {x = 2, z = -3.16, lift = .024})
+        inside:place("moewenhof_plattenspieler", {x = 1.83, z = -3.16, lift = .788})
+        inside:place("ton_gitarre", {x = .09, z = -3.19, yaw = 17, lift = .024})
+        inside:place("ton_amp", {x = -.633, z = -3.11, yaw = 8, lift = .024})
+    end
+    light(shell, 0, 2.74, -1.75, 4.85, 0xffc97e, .82)
+    light(shell, -1.15, 1.73, .45, 3.11, 0xffca71, .72)
+end
+
+local function garden(site)
+    for i, crop in ipairs({"erbsen", "kuerbis", "erbsen"}) do
+        site:row("story_" .. crop, {x = 7.4, z = -15.85+3.65*i, count = 2, dx = 5.57})
+    end
+    site:place("baudi_hof_pflanztisch", {x = 3.18, z = -8.13, yaw = 90})
+    site:place("baudi_hof_giesskanne", {x = 3.29, z = -7.42, yaw = 73, lift = .82})
+    site:place("eigenheim_kraeutertopf", {x = 3, z = -8.75, lift = .82})
+    site:place("baudi_hof_toepfe", {x = 3.11, z = -11.45, yaw = 84})
+    site:place("story_kompost", {x = 3.31, z = -13.1, yaw = 99})
+    site:place("eigenheim_bollerwagen", {x = 7.38, z = -2.32, yaw = -19})
+    site:row("ganghof_zaun", {x = 5, z = -14.58, count = 5, dx = 2.5})
+    site:row("ganghof_zaun", {x = 16.25, z = -13.33, count = 4, dz = 2.5, yaw = 90})
+    site:row("shop_strandblumen", {x = 16.61, z = -12.3, count = 4, dz = 1.21, yaw = 90})
+end
+
+local function council(site, light)
+    site:place("eigenheim_sonnensegel", {x = -1.56, z = -.38})
+    site:place("baudi_markt_stammtisch", {x = -1.56})
+    site:place("story_stamm", {x = -1.56, z = -1.26})
+    site:place("story_stamm", {x = -1.56, z = 1.26, yaw = 180})
+    site:place("ganghof_skat", {x = -1.49, lift = .773, yaw = 8})
+    site:place("restaurant_krug", {x = -.607, z = -.199, lift = .773})
+    site:place("motel_becher", {x = -.65, z = .21, lift = .773})
+    local lamp = site:place("kneipe_windlicht", {x = -2.54, z = .116, lift = .773})
+    light(lamp, 0, .35, 0, 4.2, 0xffca77, .77)
+end
+
+return function(objects, origin, light)
+    local site = objects:group(origin)
+    wagon(site, "sand", -4, -10.19, 8, "kitchen", light)
+    wagon(site, "moos", -13.64, -.4, 87, "music", light)
+    wagon(site, "sand", -4, 10.37, 166, "library", light)
+    garden(site)
+    council(site, light)
+    site:place("story_sonnenrad", {x = 17.24, z = 4.81, yaw = 72})
+    site:place("story_wurzelwerk", {x = 17.72, z = 4.79, yaw = 72})
+    site:place("ganghof_briefkasten", {x = 17.65, z = -3.9, yaw = 97})
+    site:place("ganghof_fahrrad", {x = 15.58, z = 6.48, yaw = 29})
+    site:place("eigenheim_apfelbaum", {x = 10.18, z = 11.74})
+    site:place("inselgut_bank_weiss", {x = 10.74, z = 9.38, yaw = -146})
+    site:row("story_mast", {x = 2.13, z = 7.64, count = 2, dx = 6})
+    site:place("ganghof_waesche", {x = 5.13, z = 7.64, lift = 2.77})
+    site:place("ganghof_lichterkette", {x = 5.13, z = 7.64, lift = 3.156})
+    site:place("ganghof_hofbaum", {x = -12.5, z = 10.81})
+    site:place("eigenheim_rosenhecke", {x = -9.83, z = 9.02, yaw = 31})
+    site:place("eigenheim_rosenhecke", {x = -10.29, z = -6.68, yaw = -44})
+    site:place("eigenheim_rosenhecke", {x = 5.18, z = 10.86, yaw = 28})
+    site:place("eigenheim_duenengras", {x = 13.72, z = 12.35, yaw = 58})
+    site:place("eigenheim_duenengras", {x = 17.67, z = -7.88, yaw = 75})
+    site:place("eigenheim_gartenplatten", {x = 10.81, z = .61, yaw = 84})
+    site:place("ganghof_werkbank", {x = -13.15, z = -10.22, yaw = 42})
+    site:place("ganghof_haspel", {x = -11.26, z = -11.816, yaw = 91})
+end
