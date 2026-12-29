@@ -113,7 +113,7 @@ function Motion:apply(player, time, actors, world)
     Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt,
                  gait.arch, stagger.weight > 0 and stagger.kind.walk, stagger.weight)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
-    self.hold:update(not state.climb and state.device, dt)
+    self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
     gait:walk(now, speed, self.root, world, seated, dt)

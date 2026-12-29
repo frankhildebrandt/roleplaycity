@@ -96,6 +96,7 @@ vec3 roomLight() {
 }
 
 #include "sea.glsl"
+#include "immersion.glsl"
 
 void main() {
 #if defined(RPC_FADE) || !defined(RPC_GPU)
@@ -107,6 +108,10 @@ void main() {
 #endif
     position = offset + origin;
     setDaylight();
+    if (submerged() && (tagged(0x08) || tagged(0x07))) {
+        finalColor = vec4(exposed(underside(normalize(offset), length(offset))), 1.0);
+        return;
+    }
     if (tagged(0x08)) {
         finalColor = vec4(exposed(skyColor(normalize(offset))), 1.0);
         return;
@@ -117,6 +122,10 @@ void main() {
     }
     float dist = length(offset);
     vec3 v = -offset / dist;
+    if (submerged() && dist >= -fogDistance) {
+        finalColor = vec4(exposed(airColor(-v)), 1.0);
+        return;
+    }
     stepX = dFdx(offset);
     stepY = dFdy(offset);
     if (tagged(0x07)) {
@@ -167,20 +176,21 @@ void main() {
     float visible = sunlight(normalize(normal));
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
-    if (ground && weather.w > 0.005 && n.y > 0.72) {
+    if (!submerged() && ground && weather.w > 0.005 && n.y > 0.72) {
         float soak = weather.w * mix(0.45, 1.0, paving) * (1.0 - around.y);
         base = wetGround(base, n, film, soak, dist);
         film *= paving;
         gloss = mix(mix(0.45, gloss, polish), 0.86, film);
         sheen *= 1.0 - film;
     }
-    if (tagged(0x10) && position.y < SEA + 0.8 && uv.x > 8.0)
+    if (!submerged() && tagged(0x10) && uv.x > 8.0 && secondary.y < -2.0 && position.y < secondary.y + 0.8)
         washBeach(dist, secondary.x * smoothstep(8.0, 10.0, uv.x), base, n, film, gloss, sheen);
     vec3 polished = vec3(0.0), diffuse = base * (1.0 - metal);
     if (surface == 12 && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);
     if (leaf) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0) + 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
     vec3 rgb = polished + diffuse * (ambientLight(n, open) * hollow + sunLight * visible * incidence);
+    if (submerged()) rgb *= waterLight(n, visible);
     if (film > 0.0) {
         vec3 ray = reflect(-v, n);
         vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);

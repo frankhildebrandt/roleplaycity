@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Water = require("games.linden.island.water")
 local shore = require("games.linden.island.shore")
 local min, max, floor, sqrt = math.min, math.max, math.floor, math.sqrt
 local spacing, reach, rays, calm = 64, 900, 12, 0.09
@@ -7,22 +8,6 @@ local lattice = {}
 local function fade(low, high, value)
     local t = min(1, max(0, (value - low) / (high - low)))
     return t * t * (3 - 2 * t)
-end
-
-local lakes = {}
-for i, points in ipairs(Atlas.lakes) do
-    local box = {left = math.huge, right = -math.huge, top = math.huge, bottom = -math.huge}
-    for _, p in ipairs(points) do
-        box.left, box.right = min(box.left, p.x), max(box.right, p.x)
-        box.top, box.bottom = min(box.top, p.z), max(box.bottom, p.z)
-    end
-    lakes[i] = box
-end
-
-local function inland(x, z)
-    for _, box in ipairs(lakes) do
-        if x > box.left - 60 and x < box.right + 60 and z > box.top - 60 and z < box.bottom + 60 then return true end
-    end
 end
 
 -- Walk out from the beach first, so a lattice point on land describes the water in front of it.
@@ -63,7 +48,7 @@ local function vertex(i, j)
     local value = lattice[key]
     if not value then
         local x, z = i * spacing, j * spacing
-        if inland(x, z) then
+        if Water.inland(x, z) then
             value = calm
         else
             value = calm + (1 - calm) * fade(0.20, 0.44, fetch(launch(x, z)))

@@ -3,6 +3,7 @@ local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
 local Game = require("games.linden")
+local WaterView = require("games.linden.diving.view")
 
 local function arrive(camera, player)
     camera.yaw, camera.pitch = -player.yaw, 0.095
@@ -51,6 +52,7 @@ local function viewpoint(camera, player, avatar)
         approach(camera, motion)
     end
     camera.lastX, camera.lastZ = player.x, player.z
+    camera.submerged, camera.sight = nil, nil
     if player.state.car then
         if camera.car ~= player.state.car or camera.lastFirst ~= camera.first then
             camera.yaw, camera.pitch = -motion.yaw, camera.first and 0.035 or 0.22
@@ -93,6 +95,7 @@ local function viewpoint(camera, player, avatar)
         camera.seated = nil
     end
     camera.height, camera.lastFirst = motion.eyeY, camera.first
+    if motion.swimming then return WaterView.anchor(camera, motion, player) end
     return steady(motion)
 end
 
@@ -117,7 +120,7 @@ return {
     settings = require("games.linden.settings"),
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),
-    look = require("games.linden.environment.look").at,
+    look = WaterView.look,
     vision = require("games.linden.influence.vision"),
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),

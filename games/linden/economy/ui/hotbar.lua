@@ -51,7 +51,7 @@ function Hotbar.draw(fonts, r, selected)
 end
 
 -- Keep the game view clear outside a key press. No refresh timer requests the inventory.
-function Hotbar.present(view, fonts)
+function Hotbar.present(view, fonts, edge)
     local inbox = view.inbox
     local use = inbox and inbox.shortcut
     if not use or not view.me or not view.me.state or Actions.handsBusy(view.me) or inbox.call then return end
@@ -62,15 +62,17 @@ function Hotbar.present(view, fonts)
     end
     local state = use.state or inbox.economy and inbox.economy.state
     local w = window.size()
-    local width = math.min(488, w - 42)
-    local x = (w-width)/2
+    edge = edge or w
+    local width = math.min(488, edge - 42)
+    local x = math.min((w-width)/2, edge-width-20)
     overlay.rect(x-10, 12, width+20, 92, 14, 0xf20c2029)
     local cells = Hotbar.row(state, x, 22, width, 46, 5)
     for i, cell in ipairs(cells) do Hotbar.draw(fonts, cell, i == use.index) end
     local good = Goods[cells[use.index].id]
     local note = notes[use.status] or (age > 3 and "Keine Antwort · Bestand prüfen" or "Warte auf den Server ...")
     if good then note = good.name .. "   ·   " .. note end
-    label(fonts.bold, note, w/2, 85, 16, use.status == "used" and mint or amber, width, "center")
+    label(fonts.bold, note, x+width/2, 85, 16, use.status == "used" and mint or amber, width, "center")
+    return true
 end
 
 return Hotbar

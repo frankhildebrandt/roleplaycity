@@ -4,11 +4,16 @@ local Levels = require("games.linden.levels")
 local Ladder = require("games.linden.walkways.ladder")
 local Gravity = require("games.linden.gravity")
 local Steering = require("games.linden.steering")
+local Dive = require("games.linden.diving")
+local Shore = require("games.linden.diving.shore")
+local Breath = require("games.linden.diving.breath")
 
 -- One authoritative speed for movement, contacts, footsteps and remote animation alike.
 return function(world, player, move, dt, radius)
     local state = player.state
     Acts.tick(player, dt)
+    if state.depth then return Dive.swim(world, player, move, dt, radius) end
+    if state.air then Breath.recover(state, dt) end
     local fixed = state.climb or state.car or state.ragdoll or state.sitting or state.bed or state.activity == 3 or state.activity == 4
     local walking = not fixed and move and (move.x ~= 0 or move.z ~= 0)
     if not walking then player.speed, player.turnRate = 0, nil end
@@ -19,9 +24,12 @@ return function(world, player, move, dt, radius)
     local x, z = player.x, player.z
     local layer = Levels.view(world, state.floor)
     local floor = layer:height(x, z)
+    if layer == world and Dive.enter(world, player, floor) then return Dive.swim(world, player, move, dt, radius) end
     if walking then
         if state.activity == 5 then state.activity, state.remaining = nil, nil end
-        local dx, dz, speed = Steering.step(player, move, world.props, dt)
+        if layer == world then layer = Shore.layer(world, player, floor) end
+        local pace = player.wading and floor < world.terrain.level(x, z) and 1.55
+        local dx, dz, speed = Steering.step(player, move, world.props, dt, pace)
         if dx and not Doors.waiting(world, player, dx, dz, radius) then
             player.pushSpeed = speed
             layer:move(player, dx, dz, radius)
@@ -30,5 +38,6 @@ return function(world, player, move, dt, radius)
         player.speed = math.sqrt((player.x - x)^2 + (player.z - z)^2) / dt
         if player.speed > 0 then Levels.advance(world, player) end
     end
+    if player.wading and Dive.enter(world, player, world:height(player.x, player.z)) then return end
     Gravity.step(world, player, floor, dt)
 end

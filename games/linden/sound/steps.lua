@@ -9,7 +9,7 @@ local function ground(actor, outside, moisture)
     if not outside then return "inside" end
     local x, z = actor.x, actor.z
     local height, biome = Terrain.sample(x, z)
-    if height < Terrain.sea + 0.22 then return "wet" end
+    if height < Terrain.level(x, z) + 0.22 then return "wet" end
     local gap = Lanes.nearest(x, z)
     if gap <= 0 or biome == "town" then return moisture > 0.66 and "wet" or "stone" end
     if gap < 1 or biome == "rock" then return "gravel" end
@@ -40,6 +40,17 @@ end
 -- Use each rendered foot's contact edge, including turning steps. A new pose is a baseline.
 local function contact(bus, actor, avatar, track, gain, pan)
     local motion, state = avatar.motion, actor.state
+    if state.depth then
+        local phase = motion.swimming and motion.swimming.t or 0
+        if track.pose == motion and track.free then
+            bus.bank:play("steps", "wet", gain*0.84, pan, 0.63)
+        elseif state.depth == 0 and actor.speed > 0.15 and track.phase and phase < track.phase then
+            bus.bank:play("steps", "wet", gain*0.42, pan, 0.73)
+        end
+        track.pose, track.free, track.phase = motion, false, phase
+        return
+    end
+    track.phase = nil
     local feet = motion.gait.feet
     local left, right = feet[1].planted, feet[2].planted
     local airborne = motion.leap.height > 0.03

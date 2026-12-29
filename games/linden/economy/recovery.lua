@@ -1,4 +1,5 @@
 local Ladder = require("games.linden.walkways.ladder")
+local Shore = require("games.linden.diving.shore")
 local Levels = require("games.linden.levels")
 local Rest = require("games.linden.rest")
 local Seats = require("games.linden.seats")
@@ -21,7 +22,9 @@ local function release(sim, player)
     local world, state = sim.world, player.state
     if player.flight then require("games.linden.admin.flight").land(sim, player, true) end
     if world.props then world.props:leave(player) end
-    if state.car then
+    if state.depth or player.wading then
+        Shore.rescue(world, player, sim.game.radius)
+    elseif state.car then
         world.vehicles:leave(player)
         clearSpot(sim, player, player, 0)
     elseif state.climb then

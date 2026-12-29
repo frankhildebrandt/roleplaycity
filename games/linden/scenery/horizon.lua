@@ -1,5 +1,6 @@
 local Ground = require("games.linden.scenery.ground")
 local Sea = require("games.linden.scenery.sea")
+local Water = require("games.linden.island.water")
 local bounds = require("games.linden.island.atlas").bounds
 local facade = require("games.linden.scenery.facade")
 local release = require("engine.client.release_meshes")
@@ -51,8 +52,8 @@ local function shops()
 end
 
 -- The farthest corner must fit inside the 7 km far plane, even when looking up.
-local function sky()
-    local g, w, h, color = Geometry.new(), 4600, 1800, 0x08ffffff
+local function sky(w, h)
+    local g, color = Geometry.new(), 0x08ffffff
     local points = {{-w,-w}, {w,-w}, {w,w}, {-w,w}}
     for i, a in ipairs(points) do
         local b = points[i % 4 + 1]
@@ -67,7 +68,7 @@ end
 
 function Horizon.new()
     return setmetatable({
-        patches = {}, rows = {}, batch = TerrainBatch.new(), water = Sea.horizon(4800), sky = sky(),
+        patches = {}, rows = {}, batch = TerrainBatch.new(), water = Sea.horizon(4800), sky = sky(4600,1800),
         range = 2, detail = 2,
     }, Horizon)
 end
@@ -131,8 +132,14 @@ end
 -- A shadow pass gives its reach in metres. Only a wide one also needs the distant patches.
 function Horizon:draw(renderer, camera, shadow)
     local dx, dz = math.sin(camera.yaw), -math.cos(camera.yaw)
-    local close = camera.reflected or (shadow and shadow < self.range * 48 + 48)
+    local close = camera.reflected or (camera.submerged and not shadow) or (shadow and shadow < self.range * 48 + 48)
     self.batch:draw(renderer, camera.eye.x, camera.eye.z, dx, dz, shadow or 0, close or false, camera.overview or false)
+    if not shadow and camera.submerged then
+        self.ceiling = self.ceiling or sky(40,20)
+        local x, z = camera.eye.x, camera.eye.z
+        renderer:draw(self.ceiling, x, Water.level(x, z) - 20, z, 0, 0, 0)
+        return
+    end
     if not shadow and not camera.reflected then
         for _, x in ipairs(self.rows) do
             if camera.overview or (x - camera.eye.x) * dx - camera.eye.z * dz > -24 then
