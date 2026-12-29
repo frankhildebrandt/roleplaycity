@@ -24,7 +24,7 @@ type bot struct {
 
 func main() {
 	if len(os.Args) != 2 {
-		log.Fatal("Aufruf: lindenbote setup | support | posts | changelog | serve")
+		log.Fatal("Aufruf: lindenbote setup | support | posts | changelog | serve | check-pictures")
 	}
 	if err := run(os.Args[1]); err != nil {
 		var api *d.RESTError
@@ -98,6 +98,8 @@ func run(action string) error {
 			return err
 		}
 		return b.changelog(build)
+	case "check-pictures":
+		return b.checkPictures()
 	case "serve":
 		return b.serve()
 	default:

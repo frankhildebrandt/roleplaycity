@@ -1,0 +1,179 @@
+local Draw = require("games.linden.photos.draw")
+local Exposure = require("games.linden.photos.exposure")
+local Layout = require("games.linden.photos.layout")
+local quality = require("games.linden.photos.quality")
+local Photo = {}
+Photo.__index = Photo
+
+function Photo.new(fonts)
+    return setmetatable({fonts=fonts, size=2, ultra=true, hide=false}, Photo)
+end
+
+function Photo:shareable(session)
+    local sender = session.photos
+    return self.reviewed and self.last and self.last.share and sender and not sender.key
+        and not session.closed and session.inbox and session.inbox.admin
+        and (not self.sent or self.sent.status~="sent" and self.sent.status~="unknown")
+end
+
+local function live(client)
+    local s = client.session
+    return not s.closed and s.players[s.id] and s.inbox and not s.inbox.paused
+        and not client.hud.device and not (client.editor and client.editor.active)
+        and not (client.gestures and client.gestures.active) and not client.settings.active
+end
+
+local function restore(self, client)
+    if self.original then
+        client.scene:configure(self.original)
+        client.scene.lens.eye = nil
+        self.original = nil
+    end
+    client.scene.hidden = nil
+end
+
+function Photo:close(client)
+    restore(self, client)
+    self.mode, self.shot, self.message, self.reviewed = nil, nil, nil, nil
+end
+
+local function notify(self, text)
+    self.toast, self.untilTime = text, clock.now()+4
+end
+
+-- Poll only while the encoder owns a frame. A closed finder never reopens itself.
+function Photo:update(client)
+    local session = client.session
+    if self.session and self.session ~= session then
+        self:close(client)
+        self.last, self.sent, self.toast = nil, nil, nil
+    end
+    self.session = session
+    if (self.mode or self.shot) and not live(client) then self:close(client) end
+    if self.mode=="confirm" and (not self:shareable(session) or not window.focused()) then self.mode="review" end
+    if self.toast and clock.now() >= self.untilTime then self.toast = nil end
+    if self.sent and self.sent.status~=self.status then
+        self.status = self.sent.status
+        if not self.sent.key and self.mode~="review" then notify(self, Draw.status(self.sent)) end
+    end
+    if not self.pending then return end
+    local path,w,h,share = pictures.result()
+    if pictures.busy() then return end
+    self.pending = nil
+    if self.pendingSession ~= session then self.pendingSession = nil return end
+    self.pendingSession = nil
+    if path=="" then
+        self:close(client)
+        notify(self, "Speichern fehlgeschlagen. Prüfe deinen Bilderordner.")
+        return
+    end
+    self.last = {path=path,w=w,h=h,share=share}
+    if self.mode=="saving" then self.mode = "review"
+    else notify(self, ("Gespeichert   ·   %d × %d   ·   F6 Vorschau"):format(w,h)) end
+end
+
+function Photo:act(client, action)
+    local session = client.session
+    if action=="close" then self:close(client) return end
+    if self.mode=="confirm" then
+        if action=="back" then self.mode = "review"
+        elseif action=="post" and self:shareable(session) and clock.now() >= self.armed then
+            self.mode = "review"
+            if session.photos:start(session, pictures.attachment(), clock.now()) then
+                self.sent, self.status = session.photos, nil
+            else self.message = "Die Kopie konnte nicht gesendet werden." end
+        end
+        return
+    end
+    if self.mode=="review" then
+        if action=="share" and self:shareable(session) then
+            self.mode, self.armed = "confirm", clock.now()+0.4
+        elseif action=="redo" then self.mode, self.message = "finder", nil end
+        return
+    end
+    if self.pending or self.shot then return end
+    if action=="last" and self.last then
+        restore(self, client)
+        self.mode, self.message, self.reviewed = "review", nil, false
+    elseif action=="finder" then self.mode, self.toast = "finder", nil
+    elseif action=="shutter" or action=="quick" then
+        if session.photos and session.photos.key then
+            local message = "Das vorige Bild wird gerade übertragen."
+            notify(self, message)
+            return
+        end
+        self.shot = Exposure.new(action=="quick", self.size, self.ultra)
+        self.sent, self.message, self.toast = nil, nil, nil
+    elseif action=="hide" then self.hide = not self.hide
+    elseif action=="ultra" then self.ultra = not self.ultra
+    elseif type(action)=="number" then self.size = action end
+end
+
+function Photo:control(client, dt)
+    if not window.focused() then return self.mode end
+    local pressed = input.pressed
+    if not self.mode then
+        if not live(client) then return false end
+        if self.pending and pressed(key.f6) then self.mode = "saving"
+        elseif pressed(key.f12) then self:act(client,"quick")
+        elseif pressed(key.f6) then self:act(client,self.toast and self.last and "last" or "finder")
+        else return false end
+        return true
+    end
+    if pressed(key.escape) or pressed(key.f6) then
+        self:act(client,self.mode=="confirm" and "back" or "close")
+    elseif not self.shot and not self.pending then
+        if input.clicked(0) then self:act(client,Layout.click(self.mode,input.position()))
+        elseif self.mode=="finder" then
+            client.camera:orbit(dt)
+            if pressed(key.enter) or pressed(key.f12) then self:act(client,"shutter")
+            elseif pressed(string.byte("H")) then self:act(client,"hide")
+            elseif pressed(string.byte("U")) then self:act(client,"ultra")
+            elseif pressed(key.tab) then self:act(client,"last")
+            else
+                for i=1,3 do if pressed(48+i) then self:act(client,i) end end
+            end
+        elseif self.mode=="review" and (pressed(key.enter) or pressed(key.tab)) then self:act(client,"redo") end
+    end
+    return true
+end
+
+function Photo:prepare(client, player)
+    if self.mode=="finder" then
+        if self.ultra and not self.original then
+            self.original = client.scene.graphics
+            client.scene:configure(quality(client.settings))
+        elseif not self.ultra and self.original then restore(self,client) end
+        client.scene.hidden = self.hide and player.id or nil
+    end
+    if self.shot then
+        Exposure.prepare(self.shot, client)
+        return not self.shot.quick
+    end
+end
+
+function Photo:expose()
+    if self.shot then Exposure.expose(self.shot) end
+end
+
+function Photo:finish(client)
+    local shot = self.shot
+    if not shot or not Exposure.finish(shot) then return end
+    self:close(client)
+    if not shot.ok then notify(self,"Aufnahme fehlgeschlagen.") return end
+    self.pending, self.pendingSession, self.last = true, client.session, nil
+    if not shot.quick then self.mode="saving" end
+end
+
+function Photo:render(session)
+    if self.shot then return end
+    if self.mode=="finder" then Draw.finder(self)
+    elseif self.mode=="saving" then Draw.toast(self.fonts.bold, "Foto wird gespeichert …", nil, 15)
+    else Draw.review(self, session) end
+end
+
+function Photo:notice()
+    if self.toast then Draw.toast(self.fonts.bold,self.toast,nil,15) end
+end
+
+return Photo

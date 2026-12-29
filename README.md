@@ -134,6 +134,8 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 | V halten, R | Sprechen, Reichweite ändern |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
+| F6 | [Fotomodus](docs/fotomodus.md) bis 8K öffnen. Im Sucher mit Tab zum letzten Bild wechseln |
+| F12 | Direkt ein PNG ohne Anzeigen speichern. Im Fotomodus gelten die gewählten Aufnahmeoptionen |
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
 | Esc | Dialog schließen, Maus freigeben, sonst Spiel verlassen |
 | Eingabe | Nach Verbindungsabbruch erneut verbinden |
