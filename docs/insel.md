@@ -10,6 +10,10 @@ Der Lindenkai liegt am Ursprung der Welt. Nördlich des Cafés beginnt der Markt
 
 Die Küstenlinie umschließt rund **56,5 km² Land** nach Abzug des Sees. Die Insel misst ungefähr 7,7 km von West nach Ost und 10,5 km von Nord nach Süd. Die [Geografie](../games/linden/island/atlas.lua) enthält eine Küste mit Buchten und dem See. Die Ortszentren haben feste Positionen. Die Vegetation folgt Standort, Höhenlage und einem reproduzierbaren Muster. Der alte Lindenkai kommt nur einmal vor.
 
+## Zu Fuß durch die Höfe
+
+Schmale, eingefasste Wege führen von den Bürgersteigen an die Haustüren. Bei Gefälle folgen Stufen und Podeste den Schwellen. Die Durchgänge zwischen den Häuserzeilen bleiben offen. Tore, Pflanzen und abgestellte Fahrzeuge lassen Platz für die Wege. An 29 Garagenstandorten gibt es 40 Stellplätze.
+
 ## Gebäude auf Lindenholm
 
 Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
