@@ -11,6 +11,9 @@ local Lamps = require("games.linden.scenery.buildings.terrace.lamps")
 local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
+local Beacon = require("games.linden.scenery.beacon")
+local WaterView = require("games.linden.diving.view")
+local Dives = require("games.linden.scenery.dives")
 local Corners = require("games.linden.scenery.corners")
 local Cape = require("games.linden.places.cape.world")
 local Gardens = require("games.linden.scenery.gardens")
@@ -24,10 +27,14 @@ local Scenery = {
     cacheBytes = 128 * 1024 * 1024,
     door = Doors.new, drawDoor = Doors.draw,
     horizon = require("games.linden.scenery.horizon"),
-    fixtures = require("games.linden.scenery.clocks"),
+    fixtures = require("games.linden.scenery.fixtures"),
     precipitation = require("games.linden.scenery.particles"),
-    beacon = require("games.linden.scenery.beacon").light,
 }
+
+function Scenery.beacon(renderer, player, climate)
+    if player.state and (player.state.depth or 0) > 0 then return WaterView.lamp(renderer, player, climate) end
+    Beacon.light(renderer, player, climate)
+end
 
 function Scenery.update(world, time)
     if world.objects then Motion.display(world, time) end
@@ -36,7 +43,7 @@ end
 -- Only level streets can use a single reflected camera. Hills use a rough sky reflection.
 function Scenery.reflection(world, player, climate)
     if not climate or climate.weather[4] <= 0.14 then return end
-    if player.state and (player.state.floor or 0) > 0 then return end
+    if player.state and ((player.state.floor or 0) > 0 or player.state.depth) then return end
     local x, z = player.x, player.z
     local y = world:height(x, z)
     for _, step in ipairs({-12, 12}) do
@@ -119,6 +126,7 @@ function Scenery.lights(renderer, tiles, climate)
         if not cell.park then shopLights(renderer, cell, power) end
         if power > 0 then Lamps.light(renderer, cell, power) end
         if cell.station then Stations.lights(renderer, cell.station, power) end
+        if cell.rack then Dives.lights(renderer, cell, power) end
         City.glow(renderer, cell, power)
         Corners.lights(renderer, cell, power)
         if cell.cape and power > 0 then Cape.lights(renderer, cell.cape, power) end

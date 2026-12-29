@@ -38,6 +38,7 @@ function Camera:place(world, player)
     local distance = zoom * math.cos(self.pitch)
     local eye = {x = player.x - dx * distance, z = player.z - dz * distance,
                  y = target.y + zoom * math.sin(self.pitch)}
+    if player.orbit then player:orbit(world, target, eye) end
     local fraction = world:trace(target, eye, 0.19)
     local rise = eye.y - target.y
     if rise < -1.12 then fraction = math.min(fraction, -1.12 / rise) end

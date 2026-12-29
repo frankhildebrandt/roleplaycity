@@ -54,7 +54,7 @@ Swash swashAt(float height, float top, float pixel) {
 // Darken the damp sand, let the thin sheet mirror the sky and spread foam along its edge.
 void washBeach(float dist, float exposure, inout vec3 base, inout vec3 n, inout float film, inout float gloss,
                inout vec3 sheen) {
-    float height = position.y - SEA, near = 1.0 - smoothstep(90.0, 170.0, dist);
+    float height = position.y - secondary.y, near = 1.0 - smoothstep(90.0, 170.0, dist);
     float swell = seaState().x, top = mix(0.10, 0.58, swell) * exposure * near;
     if (height > top + 0.15) return;
     float pixel = max(abs(dFdx(height)), abs(dFdy(height)));

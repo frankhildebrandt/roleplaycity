@@ -11,6 +11,8 @@ local Interactions = require("games.linden.character.interactions")
 local Ragdoll = require("games.linden.character.ragdoll")
 local Rest = require("games.linden.rest.pose")
 local Influence = require("games.linden.influence")
+local Swim = require("games.linden.diving.pose")
+local Gear = require("games.linden.diving.gear")
 local Avatar = {}
 Avatar.__index = Avatar
 
@@ -34,8 +36,6 @@ local function heelLift(parts, index)
 end
 
 local function dress(self, player, look)
-    self.duty = player.state.duty
-    if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
     self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
     look.picking = player.region ~= nil
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
@@ -51,19 +51,18 @@ local function dress(self, player, look)
     if self.hem then self.motion.skirtRest = Hem.armRest(look, self.motion) end
     self.interactions = Interactions.new(self.pose, look)
     self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
-    return look
 end
 
 function Avatar:animate(player, time, actors, world)
-    local code = player.state.look
-    local replace = self.duty ~= player.state.duty or self.ink ~= player.ink or self.studio ~= player.studio
+    local code, duty, gear = player.state.look, player.state.duty, player.state.tank ~= nil
+    local replace = self.duty ~= duty or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
     if self.code ~= code or replace then
         local look = Look.decode(code)
-        if replace or not self.coat or not closureOnly(self.look, look) then
-            look = dress(self, player, look)
-        end
+        if duty then look = require("games.linden.duty.appearance").dress(look, duty) end
+        if gear then Gear.fit(look) end
+        if replace or not self.coat or not closureOnly(self.look, look) then dress(self, player, look) end
         self.coat = Coat.new(self.parts, look, self.coat, time)
-        self.look, self.code = look, code
+        self.look, self.code, self.duty, self.gear = look, code, duty, gear
     end
     Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)
@@ -76,6 +75,7 @@ function Avatar:animate(player, time, actors, world)
     motion.ground = (layer and layer:height(motion.x, motion.z) or 0) + (player.lift or player.state.lift or 0)
     self.interactions:apply(player, time, motion, layer)
     self.rest:apply(player, time, motion, layer)
+    Swim.apply(motion, player, time, world)
     motion.vehicle = nil
     if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
@@ -105,12 +105,14 @@ function Avatar:draw(renderer, player, time, distance)
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale)
     self.batch:draw(renderer, not distance or distance < 7)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
+    if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)
 end
 
 -- Transform the same heel and toe points as the gait solver, including the stride and seat pose.
 function Avatar:contacts(renderer, eye)
     local motion, pose = self.motion, self.pose
+    if motion.swimming then return end
     if (eye.x - motion.x)^2 + (eye.z - motion.z)^2 > 12^2 then return end
     local c, s = math.cos(motion.yaw) * motion.scale, math.sin(motion.yaw) * motion.scale
     local function world(x, y, z)

@@ -40,7 +40,8 @@ end
 function Sound:locate(source, radius)
     if source == self.listener then return 1, 0 end
     local x, z = source.x - self.listener.x, source.z - self.listener.z
-    local d = x*x + z*z
+    local depth = (source.state and source.state.depth or 0) - (self.listener.state.depth or 0)
+    local d = x*x + z*z + depth*depth
     if d >= radius*radius then return 0, 0 end
     d = math.sqrt(d)
     local pan = (x*self.rightX + z*self.rightZ) / math.max(1, d)

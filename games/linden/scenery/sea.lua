@@ -19,21 +19,24 @@ end
 function Sea.patch(g, p, step, n, beds, shores)
     local nearest, lowest = -math.huge, math.huge
     for i = 1, n * n do nearest, lowest = max(nearest, shores[i]), min(lowest, shores[i]) end
-    if lowest > 0 or (nearest < -Sea.offshore and not p.near) then return end
+    if lowest > 0 or (nearest < -Sea.offshore and not p.near and Terrain.level(p.x,p.z) == Terrain.sea) then return end
     local values, k = {}, 1
     for row = 0, n - 1 do
         for col = 0, n - 1 do
             local i = row * n + col + 1
             local distance = shores[i]
+            local x, z = p.x + col * step, p.z + row * step
             local dx, dz, open = 0, 0, 1
             if distance > -Sea.offshore and distance < Sea.inland then
                 local left, right = max(0, col - 1), min(n - 1, col + 1)
                 local back, front = max(0, row - 1), min(n - 1, row + 1)
                 dx = (shores[row * n + right + 1] - shores[row * n + left + 1]) / ((right - left) * step)
                 dz = (shores[front * n + col + 1] - shores[back * n + col + 1]) / ((front - back) * step)
-                open = exposure(p.x + col * step, p.z + row * step)
+                open = exposure(x, z)
+            elseif distance <= -Sea.offshore and Terrain.level(x, z) ~= Terrain.sea then
+                open = exposure(x, z)
             end
-            values[k], values[k + 1] = Terrain.sea, pack(dx, dz, open)
+            values[k], values[k + 1] = Terrain.level(x, z), pack(dx, dz, open)
             values[k + 2], values[k + 3], values[k + 4], values[k + 5] = distance, beds[i], 0, 0
             k = k + 6
         end

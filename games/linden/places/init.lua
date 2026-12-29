@@ -15,6 +15,7 @@ section("Marschland", require("games.linden.places.marsh"))
 section("Stadtviertel", require("games.linden.places.asphalt"))
 section("Westwald", require("games.linden.places.woodland"))
 section("Südhafen", require("games.linden.places.docks"))
+section("Tauchreviere", require("games.linden.places.dives"))
 
 function Places.page(index)
     return math.floor((index - 1) / Places.size) + 1

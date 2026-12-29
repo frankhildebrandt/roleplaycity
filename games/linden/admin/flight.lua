@@ -41,7 +41,11 @@ function Flight.set(sim, player, mode)
     if mode ~= "fly" and mode ~= "noclip" then return "invalid" end
     local world, state = sim.world, player.state
     if not player.flight then
-        if state.sitting or state.device or Actions.busy(player) then return "busy" end
+        if state.sitting or state.device or state.depth or Actions.busy(player) then return "busy" end
+        if player.wading then
+            if world.terrain.blocked(player.x, player.z) then return "busy" end
+            require("games.linden.diving.shore").clear(player)
+        end
         player.flight = {x = player.x, z = player.z, yaw = player.yaw, floor = state.floor}
         state.lift = Levels.rise(world.objects, state.floor, player.x, player.z)
         state.floor, state.wave, state.emote = 0, 0, nil

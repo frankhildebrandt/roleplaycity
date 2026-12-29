@@ -4,6 +4,7 @@ local Fleet = require("games.linden.vehicles")
 local Duty = require("games.linden.duty")
 local Occupants = require("engine.world.occupants")
 local Levels = require("games.linden.levels")
+local Shore = require("games.linden.diving.shore")
 local place = require("games.linden.character.position")
 local Runtime = {}
 
@@ -15,6 +16,7 @@ function Runtime.prepare(world, players, radius)
     world.players = players
     world.occupants = Occupants.new(radius)
     world.groundHeight = function(player, x, z)
+        if player.state.depth then return Shore.base(player, x, z) end
         return Levels.view(world, player.state.floor):height(x, z) + (player.state.lift or 0)
     end
     world.occupants:begin(players, world.groundHeight)
