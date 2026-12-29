@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu/screen_pass.hpp"
+#include "gpu/skyline.hpp"
 #include "gpu/targets.hpp"
 #include "graphics/beams.hpp"
 #include "graphics/frame.hpp"
@@ -14,9 +15,10 @@ struct Sight {
     Surfaces surfaces;
     std::array<Beam, Beams::limit> beams;
     int count;
+    Skyline::Glow quarters; // the first one without lamps ends the list
 };
 
-// Draws the light cones in moist air at half or full resolution.
+// Draws the light cones in moist air and the glow of distant towns at half or full resolution.
 class Shafts {
   public:
     Shafts() = default;
@@ -24,7 +26,7 @@ class Shafts {
     void setup();
     // A size of zero releases the texture.
     void resize(Uint32 width, Uint32 height, bool fine = false);
-    // Return the light with its depth in alpha, or nothing when no beam is in view.
+    // Return the light with its depth in alpha, or nothing when the air stays dark.
     SDL_GPUTexture* draw(const Sight& sight) const;
 
   private:
@@ -36,8 +38,9 @@ class Shafts {
         Vector3 forward;
         float shift;
         std::array<Beam, Beams::limit> beams;
+        Skyline::Glow quarters;
     };
-    static_assert(sizeof(Draw) == 48 + Beams::limit * sizeof(Beam));
+    static_assert(sizeof(Draw) == 48 + Beams::limit * sizeof(Beam) + sizeof(Skyline::Glow));
 
     ScreenPass program;
     SamplerHandle nearest;

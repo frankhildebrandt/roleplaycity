@@ -215,27 +215,42 @@ void Geometry::particle(float x, float y, float z, float phase, float seed) {
 }
 
 #ifdef RPC_GPU
-// Put only the masked leaves at the back. The two ranges share a vertex buffer and one depth draw.
-static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<Color>& colors,
-                                const std::vector<Vector2>& data) {
-    std::vector<uint32_t> leaves;
+// Move the triangles that start with a chosen vertex to the back and return how many vertices they have.
+// All ranges share a vertex buffer and one depth draw.
+template <class Test> static uint32_t sendBack(std::vector<uint32_t>& order, std::size_t vertices, Test chosen) {
+    std::vector<uint32_t> moved;
     const bool indexed = !order.empty();
-    const auto n = indexed ? order.size() : colors.size();
+    const auto n = indexed ? order.size() : vertices;
     if (!indexed) order.resize(n);
     size_t dst = 0;
     for (size_t t = 0; t < n; t += 3) {
         const auto first = indexed ? order[t] : static_cast<uint32_t>(t);
-        const auto tag = colors[first].a;
-        const bool mask = (tag == 0x2c || tag == 0x2d) && data[first].y == -4.0f;
+        const bool back = chosen(first);
         for (size_t j = t; j < t + 3; ++j) {
             const auto v = indexed ? order[j] : static_cast<uint32_t>(j);
-            if (mask) leaves.push_back(v);
+            if (back) moved.push_back(v);
             else order[dst++] = v;
         }
     }
-    if (!indexed && (dst == 0 || leaves.empty())) order.clear();
-    else std::copy(leaves.begin(), leaves.end(), order.begin() + dst);
-    return static_cast<uint32_t>(leaves.size());
+    if (!indexed && (dst == 0 || moved.empty())) order.clear();
+    else std::copy(moved.begin(), moved.end(), order.begin() + dst);
+    return static_cast<uint32_t>(moved.size());
+}
+
+// Only the masked leaves need the cutout pipeline.
+static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<Color>& colors,
+                                const std::vector<Vector2>& data) {
+    return sendBack(order, colors.size(), [&](uint32_t vertex) {
+        const auto tag = colors[vertex].a;
+        return (tag == 0x2c || tag == 0x2d) && data[vertex].y == -4.0f;
+    });
+}
+
+// Clear panes blend over everything else. Most meshes have none and keep their order.
+static uint32_t partitionPanes(std::vector<uint32_t>& order, const std::vector<Color>& colors) {
+    const auto clear = [](Color color) { return color.a == 0x3e; };
+    if (std::none_of(colors.begin(), colors.end(), clear)) return 0;
+    return sendBack(order, colors.size(), [&](uint32_t vertex) { return clear(colors[vertex]); });
 }
 #endif
 
@@ -265,8 +280,10 @@ void Geometry::upload() {
 #ifdef RPC_GPU
     auto order = gridIndices.finish(vertices.size());
     const auto leaves = sway > 0 ? partitionLeaves(order, colors, secondary) : 0;
+    const auto panes = partitionPanes(order, colors);
     buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
     buffer.foliage = leaves;
+    buffer.panes = panes;
 #else
     UploadMesh(&gpu, false);
     gpu.vertices = nullptr;

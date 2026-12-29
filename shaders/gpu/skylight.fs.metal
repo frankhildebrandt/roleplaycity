@@ -68,8 +68,29 @@ static inline __attribute__((always_inline))
 float2 coverAt(thread const float2& p, texture2d<float> texture0, sampler texture0Smplr)
 {
     float2 param = float2(p.x, 144.0 - p.y) / float2(144.0);
-    float2 _53 = renderUV(param);
-    return texture0.sample(texture0Smplr, _53, level(0.0)).xy;
+    float2 _88 = renderUV(param);
+    return texture0.sample(texture0Smplr, _88, level(0.0)).xy;
+}
+
+static inline __attribute__((always_inline))
+float4 heightOf(thread const float4& layer)
+{
+    return ((fast::min(layer, float4(20.0)) + float4(0.5)) * 1.5) + (step(float4(20.0), layer) * ((((layer - float4(20.0)) + float4(0.5)) * 6.0) - float4(0.75)));
+}
+
+static inline __attribute__((always_inline))
+float4 onRoof(thread const float4& y, thread const float& roof, constant Draw& _221)
+{
+    float4 _226;
+    if (_221.slice < 20.0)
+    {
+        _226 = y;
+    }
+    else
+    {
+        _226 = mix(y, float4(roof + 0.5), step(y, float4(roof)) * step(float4(roof), y + float4(6.0)));
+    }
+    return _226;
 }
 
 static inline __attribute__((always_inline))
@@ -79,14 +100,14 @@ float4 escape(thread const float2& p, thread const float4& start, thread const f
     float4 light = float4(1.0);
     float4 activeRay = float4(1.0);
     float travel = 0.449999988079071044921875;
-    spvUnsafeArray<float2, 8> taps;
-    for (int i = 0; i < 8; i++, travel *= 1.7200000286102294921875)
+    spvUnsafeArray<float2, 10> taps;
+    for (int i = 0; i < 10; i++, travel *= 1.7200000286102294921875)
     {
         float2 param = p + (side * travel);
         taps[i] = coverAt(param, texture0, texture0Smplr);
     }
     travel = 0.449999988079071044921875;
-    for (int i_1 = 0; i_1 < 8; i_1++, travel *= 1.7200000286102294921875)
+    for (int i_1 = 0; i_1 < 10; i_1++, travel *= 1.7200000286102294921875)
     {
         float2 cover = taps[i_1];
         float4 height = start + float4(rise * travel);
@@ -100,7 +121,7 @@ float4 escape(thread const float2& p, thread const float4& start, thread const f
     return light;
 }
 
-fragment rpc_main_out rpc_main(constant Draw& _194 [[buffer(0)]], texture2d<float> texture0 [[texture(0)]], sampler texture0Smplr [[sampler(0)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(constant Draw& _221 [[buffer(0)]], texture2d<float> texture0 [[texture(0)]], sampler texture0Smplr [[sampler(0)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
     float2 sky0 = {};
@@ -108,21 +129,24 @@ fragment rpc_main_out rpc_main(constant Draw& _194 [[buffer(0)]], texture2d<floa
     float2 sky2 = {};
     float2 sky3 = {};
     float2 p = gl_FragCoord.xy * 1.5;
-    float4 y = (float4(_194.slice) + float4(0.5, 1.5, 2.5, 3.5)) * 1.5;
     float2 param = p;
     float2 roof = coverAt(param, texture0, texture0Smplr);
+    float4 param_1 = float4(_221.slice) + float4(0.0, 1.0, 2.0, 3.0);
+    float4 param_2 = heightOf(param_1);
+    float param_3 = roof.x;
+    float4 y = onRoof(param_2, param_3, _221);
     float4 sum = float4(0.0);
     for (int i = 0; i < 28; i++)
     {
         float radius = sqrt((float(i) + 0.5) / 28.0);
         float angle = 2.399962902069091796875 * float(i);
-        float2 param_1 = p;
-        float4 param_2 = y;
-        float2 param_3 = float2(cos(angle), sin(angle));
-        float param_4 = sqrt(1.0 - (radius * radius)) / radius;
-        float2 param_5 = roof;
-        float4 _251 = escape(param_1, param_2, param_3, param_4, param_5, texture0, texture0Smplr);
-        sum += _251;
+        float2 param_4 = p;
+        float4 param_5 = y;
+        float2 param_6 = float2(cos(angle), sin(angle));
+        float param_7 = sqrt(1.0 - (radius * radius)) / radius;
+        float2 param_8 = roof;
+        float4 _317 = escape(param_4, param_5, param_6, param_7, param_8, texture0, texture0Smplr);
+        sum += _317;
     }
     float4 shelter = smoothstep(float4(0.300000011920928955078125), float4(1.2000000476837158203125), float4(roof.x) - y) * step(0.89999997615814208984375, roof.y);
     sky0 = float2(sum.x / 28.0, shelter.x);

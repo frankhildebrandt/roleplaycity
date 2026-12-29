@@ -12,7 +12,11 @@ class Painter {
     void push(float x, float y, float scale);
     void pop();
     void depth(bool enabled) { testDepth = enabled; }
-    void beginSigns(float x, float y, float z) { signEye = Vector3{x, y, z}; }
+    // Lamps tells how far the lit signs of the scene are switched on, from zero to one.
+    void beginSigns(float x, float y, float z, std::optional<float> lamps) {
+        signEye = Vector3{x, y, z};
+        dusk = lamps.value_or(0);
+    }
     void endSigns() { signEye.reset(); }
     void line3d(float x, float y, float z, float bx, float by, float bz, uint32_t rgb) const;
 
@@ -24,7 +28,8 @@ class Painter {
     void arc(float x, float y, float radius, float width, float from, float to, uint32_t rgb);
 
     void screen(std::span<Ink> vertices, Atlas atlas = 0) const;
-    void sign(std::span<Ink> vertices, Atlas atlas, Vector3 center, float scale, float yaw) const;
+    void sign(std::span<Ink> vertices, Atlas atlas, Vector3 center, float scale, float yaw,
+              float glow = 0) const;
 
   private:
     struct Transform {
@@ -32,6 +37,7 @@ class Painter {
     };
     std::vector<Transform> stack{{}};
     std::optional<Vector3> signEye;
+    float dusk = 0;
     bool testDepth = true;
     std::vector<Ink> shape;
 

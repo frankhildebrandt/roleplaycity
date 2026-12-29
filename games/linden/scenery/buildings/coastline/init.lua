@@ -63,4 +63,10 @@ function Coastline.home(k, b)
     Roof.draw(k, p)
 end
 
+function Coastline.flue(b)
+    local x, z = Roof.flue(plan(b, b.kind == "captain" and homes or shops), b.seed)
+    if b.yaw == 90 then return Frame.place(x, z) end
+    return x, z
+end
+
 return Coastline

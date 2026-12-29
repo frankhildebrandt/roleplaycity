@@ -1,13 +1,14 @@
+local Materials = require("games.linden.scenery.materials")
 local Chassis = require("games.linden.vehicles.chassis")
 local Surfaces = require("games.linden.vehicles.surfaces")
 local Interior = require("games.linden.vehicles.interior")
 local trim = require("games.linden.vehicles.trim")
 local Wheels = require("games.linden.vehicles.wheels")
 local shell, quad = Surfaces.shell, Surfaces.quad
-local rubber, glass = 0x243136, 0x50707c
-local coats = {
+local rubber, glass = 0x243136, 0x1550707c
+local coats = Materials.palette(Materials.lacquer, {
     {0x168083, 0xf3e7c7}, {0xcc5032, 0xeee2be}, {0xeaa53d, 0x284651}, {0x415b9a, 0xd8ded2},
-}
+})
 
 -- Close the recessed wheel wells so daylight stays out when a tyre drops.
 local function arch(g, side, z, paint, count)

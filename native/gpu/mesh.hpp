@@ -14,8 +14,9 @@ class MeshBuffer {
     explicit MeshBuffer(const Mesh& mesh, std::span<const float> joints = {},
                         std::span<const std::vector<float>> morphs = {}, std::span<const uint32_t> order = {});
     static SDL_GPUVertexInputState input(bool person);
-    enum class Range { all, opaque, foliage };
-    uint32_t foliage{};
+    // Leaves and panes stand at the end of the mesh in this order, because both need a pipeline of their own.
+    enum class Range { all, opaque, foliage, panes };
+    uint32_t foliage{}, panes{};
     uint32_t bytes() const { return storage; }
     bool valid() const { return vertices.get() != nullptr; }
     explicit operator bool() const { return valid(); }

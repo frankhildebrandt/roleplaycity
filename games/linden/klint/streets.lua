@@ -37,6 +37,12 @@ function Street.populate(cell)
     end
     cell.lamp = post(7,7,0.38,0.38,6.6)
     if cell.grit then post(38,7.3,1.8,0.85,1.4) end
+    cell.plumes = {}
+    local function steam(px, pz)
+        cell.plumes[#cell.plumes+1] = {x=px, y=0.05, z=pz, color=0xf1f3f4, power=0.42, width=0.7}
+    end
+    if cell.variant%4 == 0 then steam(a-(16+cell.variant%26)*sx, b-3.4*sz) end
+    if cell.variant%5 == 0 then steam(a-3.4*sx, b-(16+(cell.variant+7)%26)*sz) end
 end
 
 local function lamp(k, s, t)

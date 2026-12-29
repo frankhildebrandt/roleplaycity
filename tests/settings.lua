@@ -203,6 +203,26 @@ assert(beforeSpatial.spatial == 1 and beforeSpatial.bounce == 1)
 beforeSpatial.spatial = 2
 local speakers = Options.read(Options.pack(beforeSpatial))
 assert(speakers.spatial == 2 and speakers.voice == beforeSpatial.voice and speakers.bounce == 1)
+-- Preserve the audio digit at the end of a real 2026.12.45 profile.
+local low45 = Options.read("U11132121131331211176767122111123112")
+assert(Presets.index(low45) == 1 and low45.voice == 3 and low45.spatial == 2)
+local photo = require("games.linden.photos.quality")({values = low45}, 16/9, true)
+assert(photo.film.mirrors and photo.film.skyline and photo.film.steam and photo.film.iris and photo.film.billows)
+assert(photo.scale == 1.5 and Presets.index(low45) == 1 and low45.spatial == 2)
+local ultra45 = "U54432421131332423276767942142223222"
+local migrated = Options.read(ultra45)
+assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
+assert(Options.pack(migrated) == ultra45 .. "22222")
+local code = ultra45
+for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
+    local v = Options.read(code)
+    assert(v[effect] == 2 and Options.graphics(v).film[effect], effect)
+    code = code .. "1"
+    v = Options.read(code)
+    assert(v[effect] == 1 and not Options.graphics(v).film[effect], effect)
+    assert(v.spatial == 2 and v.voice == 3 and v.bounce == 2)
+end
+assert(Options.pack(Options.read(code)) == code)
 step(key.escape)
 step("L")
 step(key.escape)

@@ -56,6 +56,8 @@ local function build(cell, x, width, seed, shop)
     Construction.assign(cell,b)
     cell.houses[#cell.houses+1] = b
     if not Retail.fit(cell,b) then cell.solids[#cell.solids+1] = b end
+    if style ~= "mill" or seed%3 == 0 then return end
+    cell.plumes[#cell.plumes+1] = {x=x-facing*width/4, y=h+15.4+seed%17, z=z-facing*d/4, color=0xa9a8a6, power=0.62, width=2.4}
 end
 
 local function district(cell)
@@ -164,6 +166,7 @@ function City.horizon(g, patch)
             local cell = {x=x, z=z, solids={}, seats={}}
             City.populate(cell)
             City.draw(g, cell, 3)
+            City.lights(patch.lamps, cell, 1)
         end
     end
 end

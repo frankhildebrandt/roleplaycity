@@ -98,6 +98,7 @@ struct Batch {
     SDL_GPUGraphicsPipeline* pipeline;
     Texture atlas;
     SDL_Rect clip;
+    float shine;
     Uint32 first, count;
 };
 
@@ -172,7 +173,7 @@ SDL_GPUGraphicsPipeline* pipeline(PipelineKey style) {
 }
 
 // Merge only adjacent compatible draws. Retain the texture if Lua collects a font before the flush.
-void append(std::span<const Ink> vertices, Atlas id, Primitive primitive, bool test) {
+void append(std::span<const Ink> vertices, Atlas id, Primitive primitive, bool test, float shine = 1) {
     if (vertices.empty()) return;
     const auto& scene = ink.scene;
     const bool world = primitive != Primitive::Hud;
@@ -184,8 +185,8 @@ void append(std::span<const Ink> vertices, Atlas id, Primitive primitive, bool t
     auto* program = pipeline({scene.samples, scene.depthFormat, scene.colorFormat, primitive, test && scene.depth});
     const auto& atlas = texture(id);
     if (ink.batches.empty() || ink.batches.back().pipeline != program || ink.batches.back().atlas != atlas ||
-        !SDL_RectsEqual(&ink.batches.back().clip, &clip)) {
-        ink.batches.push_back({program, atlas, clip, Uint32(ink.vertices.size()), 0});
+        ink.batches.back().shine != shine || !SDL_RectsEqual(&ink.batches.back().clip, &clip)) {
+        ink.batches.push_back({program, atlas, clip, shine, Uint32(ink.vertices.size()), 0});
     }
     ink.vertices.insert(ink.vertices.end(), vertices.begin(), vertices.end());
     ink.batches.back().count += Uint32(vertices.size());
@@ -229,15 +230,20 @@ void draw(SDL_GPURenderPass* pass) {
     const auto clip = world ? ink.scene.clip : MatrixOrtho(0, logicalWidth(), logicalHeight(), 0, -1, 1);
     const auto matrix = MatrixToFloatV(clip);
     SDL_PushGPUVertexUniformData(commands(), 0, &matrix, sizeof(matrix));
-    const Vector4 linearTarget{ink.scene.colorFormat == rgba8 ? 0.0f : 1.0f, 0, 0, 0};
-    SDL_PushGPUFragmentUniformData(commands(), 0, &linearTarget, sizeof(linearTarget));
+    const float linearTarget = ink.scene.colorFormat == rgba8 ? 0.0f : 1.0f;
     const SDL_GPUBufferBinding buffer{ink.buffer.get(), 0};
     SDL_BindGPUVertexBuffers(pass, 0, &buffer, 1);
     SDL_GPUGraphicsPipeline* active{};
+    float shine = 0;
     for (const auto& batch : ink.batches) {
         if (batch.pipeline != active) {
             active = batch.pipeline;
             SDL_BindGPUGraphicsPipeline(pass, active);
+        }
+        if (batch.shine != shine) {
+            shine = batch.shine;
+            const Vector4 light{linearTarget, shine, 0, 0};
+            SDL_PushGPUFragmentUniformData(commands(), 0, &light, sizeof(light));
         }
         if (!world) SDL_SetGPUScissor(pass, &batch.clip);
         const SDL_GPUTextureSamplerBinding binding{batch.atlas.get(), ink.sampler.get()};
@@ -270,8 +276,8 @@ void freeAtlas(Atlas atlas) {
     if (atlas) ink.atlases.erase(atlas);
 }
 
-void paint(std::span<const Ink> triangles, Atlas atlas, bool world, bool depth) {
-    append(triangles, atlas, world ? Primitive::Sign : Primitive::Hud, depth);
+void paint(std::span<const Ink> triangles, Atlas atlas, bool world, bool depth, float shine) {
+    append(triangles, atlas, world ? Primitive::Sign : Primitive::Hud, depth, shine);
 }
 
 void stroke(Vector3 a, Vector3 b, Color color, bool depth) {

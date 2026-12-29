@@ -117,17 +117,18 @@ SDL_GPUTexture* PostProcess::smoothed(const Surfaces& seen) {
 }
 
 // Without a camera there are no light cones, but the picture still has to become display values.
-void PostProcess::develop(const Frame& frame, Beams& beams, const Surfaces& seen) {
+void PostProcess::develop(const Frame& frame, Beams& beams, const Skyline& skyline, const Surfaces& seen) {
     const auto camera = current.value_or(PostCamera({}, MatrixIdentity(), MatrixIdentity()));
-    Sight sight{frame, ViewRays(camera), seen, {}, 0};
+    Sight sight{frame, ViewRays(camera), seen, {}, 0, {}};
     const auto clip = MatrixMultiply(camera.rotation, camera.projection);
     const float moisture = std::min(1.0f, frame.weather.z + 0.45f * frame.weather.y);
     sight.count = beams.select(camera.eye, Frustum(clip, DepthRange::reversed), moisture, sight.beams);
-    film.develop(color.get(), camera, sight, contacts);
+    if (frame.skySun.w > 0) sight.quarters = skyline.glow(camera.eye);
+    film.develop(color.get(), camera, sight, contacts, dt);
 }
 
 // Keep the world and its signs visible if the post pass cannot run. The HUD follows on the canvas.
-void PostProcess::finish(const Frame& frame, Beams& beams) {
+void PostProcess::finish(const Frame& frame, Beams& beams, const Skyline& skyline) {
     if (!active) return;
     active = false;
     const auto seen = std::exchange(scenery, {});
@@ -137,7 +138,7 @@ void PostProcess::finish(const Frame& frame, Beams& beams) {
         resetHistory();
         return;
     }
-    if (film.light()) develop(frame, beams, hasCamera ? seen : Surfaces{});
+    if (film.light()) develop(frame, beams, skyline, hasCamera ? seen : Surfaces{});
     auto* picture = smoothed(seen);
     if (hasCamera && seen.depth && render(output, picture, seen.depth)) return;
     resetHistory();

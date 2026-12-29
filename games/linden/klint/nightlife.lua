@@ -47,7 +47,7 @@ end
 local function sign(fonts,v,x,y,z,yaw,w)
     local f = fonts[v.font]
     local size = math.min(0.52,w/f:width(v.name,1,0.07))
-    f:sign(v.name,x,y,z,size,yaw,v.ink,0.07)
+    f:sign(v.name,x,y,z,size,yaw,v.ink,0.07,3)
 end
 
 function Nightlife.label(fonts,cell)

@@ -50,7 +50,7 @@ SDL_GPURenderPass* start(SDL_GPUCommandBuffer* command, SDL_GPUTexture* depth, i
 }
 } // namespace
 
-LampBuffers::Storage::Storage(Uint32 size) {
+StorageBuffer::StorageBuffer(Uint32 size) {
     const SDL_GPUBufferCreateInfo info{SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, size, 0};
     const SDL_GPUTransferBufferCreateInfo upload{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, size, 0};
     buffer.reset(checked(SDL_CreateGPUBuffer(device(), &info), "allocate storage"));
@@ -58,13 +58,13 @@ LampBuffers::Storage::Storage(Uint32 size) {
 }
 
 // Cycle both sides so a second publish cannot overwrite data still used by a draw.
-void LampBuffers::Storage::stage(Bytes bytes) const {
+void StorageBuffer::stage(std::span<const std::byte> bytes) const {
     auto* out = checked(SDL_MapGPUTransferBuffer(device(), transfer.get(), true), "map upload buffer");
     std::memcpy(out, bytes.data(), bytes.size());
     SDL_UnmapGPUTransferBuffer(device(), transfer.get());
 }
 
-void LampBuffers::Storage::copy(SDL_GPUCopyPass* pass, Uint32 size) const {
+void StorageBuffer::copy(SDL_GPUCopyPass* pass, Uint32 size) const {
     const SDL_GPUTransferBufferLocation source{transfer.get(), 0};
     const SDL_GPUBufferRegion target{buffer.get(), 0, size};
     SDL_UploadToGPUBuffer(pass, &source, &target, true);

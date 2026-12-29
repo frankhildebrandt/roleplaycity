@@ -24,8 +24,8 @@ class ScreenPass {
 };
 
 SamplerHandle clampSampler(SDL_GPUFilter filter);
-// A single-sample texture that one pass writes and the next one reads.
-TextureHandle screenTexture(Uint32 width, Uint32 height, SDL_GPUTextureFormat format);
+// A single-sample texture that one pass writes and the next one reads. Smaller levels need their own update.
+TextureHandle screenTexture(Uint32 width, Uint32 height, SDL_GPUTextureFormat format, Uint32 levels = 1);
 
 template <class T> std::span<const std::byte> uniform(const T& value) {
     static_assert(sizeof(T) % 16 == 0);

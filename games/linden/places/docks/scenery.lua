@@ -28,6 +28,7 @@ function Scenery.horizon(g, patch)
     for _, site in pairs(Yards.sites) do
         if site.x >= patch.x and site.x < patch.x+patch.size and site.z >= patch.z and site.z < patch.z+patch.size then
             draw(g, origin, site, 3)
+            Scenery.lights(patch.lamps, {dock = site}, 1)
         end
     end
 end

@@ -36,6 +36,15 @@ struct Costume {
 };
 static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64 && offsetof(Costume, soak) == 36);
 
+Program program(Layer layer, Program solid) {
+    return layer == Layer::foliage ? Program::canopy : layer == Layer::panes ? Program::pane : solid;
+}
+
+MeshBuffer::Range range(Layer layer) {
+    using Range = MeshBuffer::Range;
+    return layer == Layer::foliage ? Range::foliage : layer == Layer::panes ? Range::panes : Range::opaque;
+}
+
 // Figures blend with their cover, so all of them share one estimate of the light from their surroundings.
 constexpr float softLight = 0.65f;
 } // namespace
@@ -45,6 +54,7 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
     pipelines.get(Program::world, color, true, true);
     pipelines.get(Program::canopy, color);
+    pipelines.get(Program::pane, color, false, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
     for (bool flag : {false, true}) {
@@ -88,7 +98,8 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
     if (active == pipeline) return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
-    const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition;
+    const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition ||
+                         shader == Program::pane;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
         samplers.bind(pass, !scenery);
@@ -111,10 +122,11 @@ void Recorder::paint(const StaticModel::Part& part) {
     }
 }
 
-void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool leaves) {
+void Recorder::geometry(const MeshBuffer& mesh, Matrix model, Layer layer) {
+    const bool rain = layer == Layer::weather;
     // Keep early depth rejection for opaque terrain, buildings and static props.
-    const auto shader = shading() && model.m3 != 0 ? Program::transition : (leaves ? Program::canopy : mode);
-    bind(shader, rain, rain);
+    const bool fading = shading() && model.m3 != 0 && layer != Layer::panes;
+    bind(fading ? Program::transition : program(layer, mode), rain, rain || layer == Layer::panes);
     const auto placement = MatrixToFloatV(model);
     const auto last = tracks() ? MatrixToFloatV(trails.follow(mesh, model)) : placement;
     const auto differs = [](const float16& a, const float16& b) { return std::memcmp(&a, &b, sizeof(a)) != 0; };
@@ -126,8 +138,7 @@ void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool le
         SDL_PushGPUVertexUniformData(commands(), 1, &world, offsetof(World, placements));
     }
     if (changed) paint({});
-    using Range = MeshBuffer::Range;
-    mesh.draw(pass, 1, !shading() ? Range::all : leaves ? Range::foliage : Range::opaque);
+    mesh.draw(pass, 1, shading() ? range(layer) : MeshBuffer::Range::all);
 }
 
 void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements,
@@ -172,11 +183,14 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     mesh.draw(pass);
 }
 
-void Recorder::halos(Lamps& lamps) {
-    if (!lamps.count()) return;
-    bind(Program::glow);
-    auto* entries = lamps.entries();
-    SDL_BindGPUVertexStorageBuffers(pass, 0, &entries, 1);
-    SDL_DrawGPUPrimitives(pass, 4, lamps.count(), 0, 0);
+void Recorder::halos(const Lamps& lamps, const Skyline& skyline) {
+    const auto draw = [&](SDL_GPUBuffer* entries, int count) {
+        if (!count) return;
+        bind(Program::glow);
+        SDL_BindGPUVertexStorageBuffers(pass, 0, &entries, 1);
+        SDL_DrawGPUPrimitives(pass, 4, Uint32(count), 0, 0);
+    };
+    draw(lamps.entries(), lamps.count());
+    if (frame.skySun.w > 0) draw(skyline.entries(), skyline.count());
 }
 } // namespace rpc::gpu

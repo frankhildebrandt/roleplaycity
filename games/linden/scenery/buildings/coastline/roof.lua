@@ -90,9 +90,27 @@ local function loft(k, p, u, z, top)
     end
 end
 
-local function chimney(k, p, u, v)
-    local x = u*(p.form == "mansard" and 0.853 or 0.51)
-    local z = v*(k.b.seed%2 == 0 and 0.635 or -0.635)
+-- Half the span and half the ridge. A roof without a gable to the street lies a quarter turn from its house.
+local function extents(p)
+    local overhang = (p.form == "long" or p.form == "cross") and 0.192 or 0.32
+    if p.gable then return p.w/2+0.205, p.d/2+0.105 end
+    return p.d/2+overhang, p.w/2+0.055
+end
+
+local function stack(p, seed)
+    local u, v = extents(p)
+    return u*(p.form == "mansard" and 0.853 or 0.51), v*(seed%2 == 0 and 0.635 or -0.635)
+end
+
+-- The place of the chimney as seen from the middle of the house.
+function Roof.flue(p, seed)
+    local x, z = stack(p, seed)
+    if p.gable then return x, z end
+    return Frame.place(x, z)
+end
+
+local function chimney(k, p)
+    local x, z = stack(p, k.b.seed)
     local low, high = p.eave+0.117, p.h-0.176
     k:box(x,(low+high)/2,z, 0.651,high-low,0.748, brick)
     if k.detail < 2 then
@@ -103,9 +121,7 @@ end
 
 function Roof.draw(k, p)
     local roof = p.gable and k or Frame.turn(k)
-    local overhang = (p.form == "long" or p.form == "cross") and 0.192 or 0.32
-    local u = p.gable and p.w/2+0.205 or p.d/2+overhang
-    local v = p.gable and p.d/2+0.105 or p.w/2+0.055
+    local u, v = extents(p)
     local top = p.h - (p.reed and 0.193 or 0.093)
     local ridge = p.reed and v*0.565 or v
     if p.reed or p.form == "mansard" then
@@ -117,7 +133,7 @@ function Roof.draw(k, p)
     for s = -1, 1, 2 do
         if p.gable or not Frame.joined(k.b, s) then loft(roof, p, u, s*v, top) end
     end
-    chimney(roof, p, u, v)
+    chimney(roof, p)
     if k.detail == 0 then
         local r = p.reed and 0.213 or 0.116
         roof:tube(0,top-0.025,-ridge-0.034, 0,top-0.025,ridge+0.034, r,r,8, p.reed and reed or p.roof)

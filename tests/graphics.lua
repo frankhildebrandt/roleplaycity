@@ -54,6 +54,14 @@ if arg[2] == "postprocess" then return require("tests.postprocess") end
 if arg[2] == "surroundings" then return require("tests.surroundings") end
 if arg[2] == "polish" then return require("tests.polish") end
 if arg[2] == "bounce" then return require("tests.bounce") end
+if arg[2] == "mirrors" then return require("tests.mirrors") end
+if arg[2] == "panes" then return require("tests.panes") end
+if arg[2] == "lit_signs" then return require("tests.lit_signs") end
+if arg[2] == "gorge" then return require("tests.gorge") end
+if arg[2] == "skyline" then return require("tests.skyline") end
+if arg[2] == "steam" then return require("tests.steam") end
+if arg[2] == "iris" then return require("tests.iris") end
+if arg[2] == "billows" then return require("tests.billows") end
 if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
 if arg[2] == "stege" then return require("tests.stege_graphics") end

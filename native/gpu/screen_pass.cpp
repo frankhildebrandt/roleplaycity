@@ -4,6 +4,7 @@
 
 #include <SDL3/SDL_log.h>
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
@@ -64,14 +65,16 @@ SamplerHandle clampSampler(SDL_GPUFilter filter) {
     return SamplerHandle(checked(SDL_CreateGPUSampler(device(), &info), "create sampler"));
 }
 
-TextureHandle screenTexture(Uint32 width, Uint32 height, SDL_GPUTextureFormat format) {
+TextureHandle screenTexture(Uint32 width, Uint32 height, SDL_GPUTextureFormat format, Uint32 levels) {
     SDL_GPUTextureCreateInfo info{};
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = format;
     info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
     info.width = width;
     info.height = height;
-    info.layer_count_or_depth = info.num_levels = 1;
+    info.layer_count_or_depth = 1;
+    for (info.num_levels = 1; info.num_levels < levels && std::min(width, height) >> info.num_levels;)
+        ++info.num_levels;
     info.sample_count = SDL_GPU_SAMPLECOUNT_1;
     return TextureHandle(checked(SDL_CreateGPUTexture(device(), &info), "create screen texture"));
 }

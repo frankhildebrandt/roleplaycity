@@ -44,6 +44,7 @@ function Cape.horizon(g, patch)
     for _, site in ipairs(Cape.sites) do
         if site.x >= patch.x and site.x < patch.x+patch.size and site.z >= patch.z and site.z < patch.z+patch.size then
             site:draw(g, 3, 0, 0)
+            Cape.lights(patch.lamps, site, 1)
         end
     end
 end

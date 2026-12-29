@@ -1,13 +1,21 @@
 uniform sampler3D skyVolume;
 
+#include "skylight_grid.glsl"
+
 // Look up the block of air around the player: visible sky and shelter from rain. Outside of it all is open.
 vec2 surroundings(vec3 n) {
     if (skylight.w == 0.0) return vec2(1.0, 0.0);
-    vec3 cell = (position - skylight.xyz + n * 1.2) / 1.5;
-    vec3 q = cell.xzy / vec3(96.0, 96.0, 20.0);
-    vec3 border = min(q, 1.0 - q) * vec3(8.0, 8.0, 10.0);
-    float inside = clamp(min(min(border.x, border.y), border.z), 0.0, 1.0);
-    return mix(vec2(1.0, 0.0), texture(skyVolume, q).rg, inside);
+    vec3 place = position - skylight.xyz + n * 1.2;
+    float layer = layerAt(place.y);
+    vec2 q = place.xz / span, border = 8.0 * min(q, 1.0 - q);
+    float inside = clamp(min(min(border.x, border.y), min(layer / 2.0, (layers - layer) / 3.0)), 0.0, 1.0);
+    return mix(vec2(1.0, 0.0), texture(skyVolume, vec3(q, layer / layers)).rg, inside);
+}
+
+// Towers keep the sky away from the street between them, the more the deeper it lies. Rooms have their own light.
+float gorge(vec2 around, float dist) {
+    float depth = 1.0 - smoothstep(0.12, 0.52, around.x);
+    return 1.0 - 0.5 * depth * (1.0 - around.y) * (1.0 - smoothstep(24.0, 72.0, dist));
 }
 
 // The sky lights a surface from above, sunlit ground from below. Rooms keep about half of the sky.

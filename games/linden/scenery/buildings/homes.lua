@@ -49,6 +49,11 @@ local function cottageWalls(k, width, depth, eave, color)
     if front then front:fill(eave) end
 end
 
+-- The chimney leaves one side of the roof behind the ridge.
+function Homes.flue(b)
+    return (b.seed % 2 == 0 and 1 or -1) * b.w * 0.88 * 0.28, -b.d * 0.8 * 0.27
+end
+
 function Homes.cottage(k, b)
     local cabin = b.kind == "chalet"
     local skins = cabin and timber or walls
@@ -62,15 +67,15 @@ function Homes.cottage(k, b)
     cottageWalls(k, width, depth, eave, wall)
     k:gable(0, 0, b.w, b.d * 0.95, eave, b.h, wall, tiles, alongX)
     if k.detail == 3 then return end
-    local chimney = b.seed % 2 == 0 and width * 0.28 or -width * 0.28
-    k:box(chimney, (eave + b.h) / 2, -depth * 0.27, 0.85, b.h - eave, 0.92, Materials.brick + 0x955142)
+    local flue, back = Homes.flue(b)
+    k:box(flue, (eave + b.h) / 2, back, 0.85, b.h - eave, 0.92, Materials.brick + 0x955142)
     if k.detail == 2 then return end
     for s = -1, 1, 2 do
         for i = -1, 1 do
             k:panel((width / 2 + 0.04) * s, 1.74, i * depth * 0.32, 1.51, 1.62, k.glass, true)
         end
     end
-    k:box(chimney, b.h - 0.11, -depth * 0.27, 1.05, 0.21, 1.14, k.trim)
+    k:box(flue, b.h - 0.11, back, 1.05, 0.21, 1.14, k.trim)
     k:door(0, z, 1.56, 2.45, wood)
     if not alongX then k:window(0, eave + 0.96, b.d * 0.475, 1.05, 1.23, k.glass) end
     if cabin then

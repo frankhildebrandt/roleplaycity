@@ -7,6 +7,11 @@ function Frame.turn(k)
     return setmetatable({parent = k, detail = k.detail, b = k.b}, Frame)
 end
 
+-- A point of the turned frame as its parent sees it.
+function Frame.place(x, z)
+    return z, -x
+end
+
 function Frame:tri(x, y, z, u, v, w, a, h, c, color)
     self.parent:tri(z, y, -x, w, v, -u, c, h, -a, color)
 end

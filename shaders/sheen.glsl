@@ -24,5 +24,9 @@ vec3 softMirror(vec3 n, vec3 v, vec3 base, float gloss, float metal, float open)
     float edge = 1.0 - clamp(dot(n, v), 0.0, 1.0);
     vec3 fresnel = front + (max(vec3(gloss * gloss), front) - front) * pow(edge, 5.0);
     vec3 image = mix(ambientLight(ray, open), skyMirror(ray, 0.6), gloss * open);
+    if (gloss > 0.45) {
+        vec4 found = echo(ray, 0.35 * (1.0 - gloss));
+        image = mix(image, found.rgb, found.a * smoothstep(0.45, 0.70, gloss));
+    }
     return fresnel * image * max(metal, smoothstep(0.20, 0.90, gloss));
 }
