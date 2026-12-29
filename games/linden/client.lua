@@ -1,6 +1,7 @@
 local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
+local vehicleCamera = require("games.linden.vehicles.camera")
 local Game = require("games.linden")
 
 local function arrive(camera, player)
@@ -48,35 +49,7 @@ local function viewpoint(camera, player, avatar)
         approach(camera, motion)
     end
     camera.lastX, camera.lastZ = player.x, player.z
-    if player.state.car then
-        local car = motion.vehicle
-        if camera.car ~= player.state.car or camera.placeIndex ~= player.state.seat or camera.lastFirst ~= camera.first then
-            camera.yaw, camera.pitch = -motion.yaw, camera.first and 0.16 or 0.22
-            local seat = car and car.spec.seats[player.state.seat or 1]
-            if camera.first and seat and seat.z > car.spec.seatZ then
-                local angle = math.abs(seat.x) > 0.7 and 0.55 or -0.55
-                camera.yaw = camera.yaw + (seat.x < 0 and -angle or seat.x > 0 and angle or 0)
-            end
-            camera.approach = nil
-        else
-            camera.yaw = (camera.yaw + camera.driverYaw - motion.yaw) % (2 * math.pi)
-        end
-        camera.driverYaw, camera.car, camera.placeIndex = motion.yaw, player.state.car, player.state.seat
-        camera.lastFirst, camera.seated = camera.first, nil
-        camera.extra, camera.rise = car and car.spec.cycle and 1.1 or 2.8, 1.95
-        camera.height = motion.eyeY
-        if camera.first and motion.eyeX then
-            return {x = motion.eyeX, ground = motion.ground, z = motion.eyeZ}
-        elseif car and not car.spec.cycle and not camera.first then
-            local spec = car.spec
-            camera.height = math.max(1.28, spec.height*0.88)
-            camera.extra = 2.8 + math.max(0, spec.halfLength-2)*1.7
-            camera.rise = math.max(1.95, spec.height + 0.3)
-            return {x = car.x, z = car.z, ground = car.y, chaseLimit = spec.halfLength+0.35,
-                    insideEye = {x = motion.eyeX, y = motion.ground+motion.eyeY, z = motion.eyeZ}}
-        end
-        return motion
-    end
+    if player.state.car then return vehicleCamera(camera, player.state, motion) end
     camera.car, camera.extra, camera.rise = nil, nil, nil
     ladderCamera(camera, player.state, motion)
     if player.state.sitting then
