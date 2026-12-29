@@ -20,6 +20,7 @@ local locomotion = require("games.linden.locomotion")
 local Stations = require("games.linden.diving.stations")
 local Breath = require("games.linden.diving.breath")
 local Shore = require("games.linden.diving.shore")
+local Belt = require("games.linden.klint.expressway.belt")
 local Ferry = require("games.linden.klint.ferry")
 
 local Game = {
@@ -198,6 +199,14 @@ function Game.location(world, player)
     if floor == 0 and player.state then
         local rack = Stations.near(player, 11)
         if rack then return rack.site.name end
+    end
+    if (floor == 3 or floor == 4) and player.z > 10000 then
+        if Belt.height(player.x,player.z) then
+            return floor == 4 and "Ironhook Spur" or Belt.name
+        end
+        if player.z > 11976 and math.abs(player.x-24) < 100 then return "Ironhook Spur" end
+        local key = player.z > 12156 and 1 or (player.x > 792 and 3 or 2)
+        return require("games.linden.klint.plan").expressways[key].name
     end
     local site = Walkways.locate(player.x, player.z)
     if site and player.state and (floor == Walkways.level or player.state.climb) then return site.name end

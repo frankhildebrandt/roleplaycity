@@ -48,29 +48,49 @@ board(Ferry[2])
 if not net then return end
 local host = "127.0.0.1"
 local server = require("engine.server").new(Game, {host = host, port = 0})
-local client = require("engine.client.session").new(Game, {host = host, port = server.host:port(), name = "Nora"})
+local Session = require("engine.client.session")
+local function join(name)
+    return Session.new(Game, {host = host, port = server.host:port(), name = name})
+end
+local clients = {join("Nora"),join("Tom")}
+
 local function await(check)
-    local deadline = clock.now() + 4
+    local deadline = clock.now() + 5
     repeat
         server:poll(1)
         server:update()
-        client:poll()
-        assert(not client.closed, client.status)
-        local me = client.players[client.id]
-        if me and check(me) then return end
+        local ready = true
+        for _, client in ipairs(clients) do
+            client:poll()
+            assert(not client.closed,client.status)
+            local me = client.players[client.id]
+            if not me or not check(me,client) then ready = false end
+        end
+        if ready then return end
     until clock.now() > deadline
     error("Ferry transfer timed out")
 end
 
 await(function() return true end)
-local passenger = server.sim.players[client.id]
 for _, port in ipairs(Ferry) do
-    passenger.x, passenger.z = port.x, port.z-port.sea
-    await(function(me)
-        return Ferry.destination(me) == port.target and server.sim.tick >= (passenger.nextAction or 0)
+    for i, client in ipairs(clients) do
+        local p = server.sim.players[client.id]
+        p.x,p.z = port.x+2*i-3,port.z-port.sea
+    end
+    await(function(me,client)
+        local p = server.sim.players[client.id]
+        return Ferry.destination(me) == port.target and server.sim.tick >= (p.nextAction or 0)
     end)
-    client:action("use")
+    for _, client in ipairs(clients) do client:action("use") end
     local stop = Atlas.targets[port.target]
-    await(function(me) return math.abs(me.z-stop.z) < 2 and math.abs(me.x-stop.x) < 2 end)
+    await(function(me,client)
+        for _, other in ipairs(clients) do
+            local seen = client.players[other.id]
+            if not seen or math.abs(seen.z-stop.z) > 2 or math.abs(seen.x-stop.x) > 2 then return false end
+        end
+        return not Ferry.destination(me)
+    end)
+    local a,b = server.sim.players[clients[1].id],server.sim.players[clients[2].id]
+    assert((a.x-b.x)^2+(a.z-b.z)^2 >= (2*Game.radius)^2)
 end
-client:close("Done")
+for _, client in ipairs(clients) do client:close("Done") end

@@ -4,6 +4,8 @@ local Game = require("games.linden")
 local World = require("engine.world")
 local Fleet = require("games.linden.vehicles")
 local Chassis = require("games.linden.vehicles.chassis")
+local Levels = require("games.linden.levels")
+local Route = require("games.linden.klint.expressway.route")
 local world = World.new(Game.layout)
 Game.updateDoors(world, {}, 0, Game.radius)
 local fleet = Fleet.new(world)
@@ -82,6 +84,54 @@ fleet:step(b, nil, 1)
 assert(car.speed == 0, "Expired input must brake")
 assert(fleet:leave(b) and not fleet:leave(b))
 
+-- Two drivers can park directly above one another and still select their own door.
+local street, deck = fleet.list[25], fleet.list[26]
+local function parkOn(car, y)
+    car.x, car.y, car.z, car.yaw = 340, y, 12170.3, -math.pi/2
+end
+parkOn(street, 0)
+parkOn(deck, 9)
+local below, above = approach(street), approach(deck, 2)
+local pair = {below, above}
+above.state.floor = 3
+assert(Game.action(world, above, pair, "use") and above.state.car == deck.id)
+assert(Game.action(world, below, pair, "use") and below.state.car == street.id)
+for _ = 1, 240 do
+    for _, driver in ipairs(pair) do assert(fleet:step(driver, forward, 1/60)) end
+end
+assert(street.speed == 14 and deck.speed > 14 and street.y == 0 and deck.y == 9)
+assert(below.state.floor == 0 and above.state.floor == 3)
+
+-- A reconnect uses the last safe door position on the driver's own carriageway.
+local function cloverleaf()
+    local cars = Fleet.new(world)
+    world.vehicles = cars
+    local lower, upper = cars.list[25], cars.list[26]
+    lower.x, lower.y, lower.z, lower.yaw = 29.4, 2, 12171, 0
+    upper.x, upper.y, upper.z, upper.yaw = 29.4, 9, 12171, -math.pi/2
+    local drivers = {approach(lower), approach(upper, 2)}
+    for i, car in ipairs({lower, upper}) do
+        local p = drivers[i]
+        local level = i == 1 and Route.lower or Route.level
+        p.state.floor = level
+        local view = Levels.view(world, level)
+        assert(view:height(p.x, p.z) == car.y and not view:blocked(p.x, p.z, Game.radius))
+        assert(Game.action(world, p, drivers, "use") and p.state.car == car.id)
+        assert(p.state.floor == level)
+        local restored = Game.spawn(p.id, "Gast")
+        assert(Game.profile.restore(world, restored, {}, Game.profile.encode(p), Game.radius))
+        assert(restored.state.floor == level and cars:nearest(restored) == nil)
+        assert(close(restored.x, p.standing.x) and close(restored.z, p.standing.z))
+        assert(Game.action(world, p, drivers, "use") and cars:nearest(p) == car)
+        assert(Game.action(world, p, drivers, "use"))
+    end
+    for _ = 1, 150 do
+        for _, p in ipairs(drivers) do assert(cars:step(p, forward, 1/60)) end
+        assert(lower.speed > 0 and upper.speed > 0 and lower.y == 2 and upper.y == 9)
+    end
+end
+cloverleaf()
+
 require("tests.vehicle_collision")
 require("tests.vehicle_render")
-print("PASS vehicles | 24 bays, spawn, seats, gears, steering, collision and mesh reuse")
+print("PASS vehicles | 28 bays, spawn, seats, gears, steering, collision and mesh reuse")

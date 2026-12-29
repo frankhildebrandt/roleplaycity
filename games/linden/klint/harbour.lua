@@ -185,4 +185,6 @@ local function junction(x,z)
 end
 Harbour.links[3] = {name="South Channel Bridge",a=junction(-219,12318),b=junction(-254,12548)}
 
+street("Belt Approach","quay",false,{24,12576, 28.5625,12598.875})
+
 return Harbour

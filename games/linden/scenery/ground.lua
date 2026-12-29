@@ -25,6 +25,7 @@ local palette = {
 local styles = {main = 1, ["local"] = 0, street = -1, trail = -2}
 
 local function color(x, z, biome)
+    if z > 10000 and biome == "town" then return 0x696761 end
     if biome ~= "field" then return palette[biome] end
     local field = math.floor(Hedge(x, z) / 138 - z * 0.19 / 138 + 0.5) + math.floor(z / 260)
     if field % 5 == 0 then return 0x859e4a end

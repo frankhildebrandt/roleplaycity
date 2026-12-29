@@ -2,6 +2,11 @@ local Harbour = require("games.linden.klint.harbour")
 local Plan = {
     bounds = {left = -540, right = 1356, top = 11390, bottom = 13146},
     blocks = {}, bridges = {}, stops = {},
+    expressways = {
+        {name="Crosscut Expressway", x=402,z=12168},
+        {name="Foundry Expressway", x=103,z=11688},
+        {name="Eastbank Expressway", x=984,z=12026},
+    },
     coasts = Harbour.coasts, lanes = Harbour.lanes, links = Harbour.links,
     shore = require("games.linden.island.outline")(Harbour.coasts),
 }
@@ -24,7 +29,7 @@ local function bridge(name, x, z, kind)
     Plan.bridges[#Plan.bridges + 1] = {name = name, x = x, z = z, kind = kind}
 end
 bridge("Chain Street Bridge", 24, 11784, "cable")
-bridge("Blackwater Arch", 24, 12168, "arch")
+bridge("Blackwater Arch", 24, 12072, "arch")
 bridge("East Cut Bridge", 792, 11880, "truss")
 bridge("Pilot Bridge", 792, 12264, "cable")
 
@@ -45,6 +50,8 @@ stop("klintband", "Spindle Yard", "Werkstätten und Künstlerhöfe", 984, 12168,
 
 stop("klintironhook", "Ironhook", "Alte Werften und Hafengassen", -131, 12710)
 stop("klintbreakers", "The Breakers", "Klippenstraße und Villen am Sund", 833, 12763)
+
+stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
 function Plan.district(x, z)
     if z > 12500 then

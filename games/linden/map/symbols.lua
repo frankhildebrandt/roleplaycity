@@ -88,6 +88,9 @@ local function streetNames(font, l)
             end
         end
     end
+    caption("Klint Beltway",0xffaf73,l:point({x=586,z=11688}))
+    caption("Ironhook Spur",0xffaf73,l:point({x=24,z=12480}))
+    for _, road in ipairs(Atlas.klint.expressways) do caption(road.name,0xffaf73,l:point(road)) end
     for _, bridge in ipairs(Atlas.klint.bridges) do caption(bridge.name, gold, l:point(bridge)) end
     for _, link in ipairs(Atlas.klint.links) do
         local x, y = l:point(link.a)

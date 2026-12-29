@@ -1,6 +1,8 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
 local Lanes = require("games.linden.island.lanes")
+local Klint = require("games.linden.klint.plan").bounds
+local Route = require("games.linden.klint.expressway.route")
 local Power = require("games.linden.vehicles.power")
 local Damage = require("games.linden.vehicles.damage")
 local Air = require("games.linden.vehicles.air")
@@ -24,7 +26,11 @@ local function controls(move)
     return right, gas, move.run
 end
 
-local function limit(x, z)
+local function limit(car)
+    local x, z = car.x, car.z
+    if z >= Klint.top and z <= Klint.bottom and x >= Klint.left and x <= Klint.right then
+        return Route.onDeck(x, car.y, z) and limits.main or limits.street
+    end
     local verge, lane = Lanes.nearest(x, z)
     if verge > 1 then return 6 end
     local road = lane.road
@@ -48,7 +54,7 @@ local function advance(fleet, car, right, gas, brake, dt)
     local mass, last = Power.spec(car).mass, car.speed
     local wind, side = Air.forces(car, fleet.world.environment)
     local grade = Ride.grade(fleet.world, car)
-    local nextSpeed = Power.step(car, gas, brake, limit(car.x, car.z), dt, grade, wind)
+    local nextSpeed = Power.step(car, gas, brake, limit(car), dt, grade, wind)
     local drift = Air.slip(car, dt, side, mass) * dt
     local distance = (nextSpeed + car.speed) * dt / 2
     if distance == 0 then
@@ -60,7 +66,7 @@ local function advance(fleet, car, right, gas, brake, dt)
     local x = car.x - sin(mid)*distance + spec.axle * (sin(car.yaw) - sin(yaw))
     local z = car.z - cos(mid)*distance + spec.axle * (cos(car.yaw) - cos(yaw))
     x, z = x + cos(mid)*drift, z - sin(mid)*drift
-    local y = fleet.world:height(x, z)
+    local y = Route.surface(fleet.world, car, x, z)
     local blocked, hit = Collision.blocked(fleet, car, x, y, z, yaw)
     if blocked then
         stop(car, hit, (last + nextSpeed)/2, mass)

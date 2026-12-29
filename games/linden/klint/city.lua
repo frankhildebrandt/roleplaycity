@@ -9,9 +9,18 @@ local Plan = require("games.linden.klint.plan")
 local Park = require("games.linden.klint.park")
 local Houses = require("games.linden.klint.houses")
 local Furniture = require("games.linden.klint.furniture")
+local Highway = require("games.linden.klint.expressway")
+local Arcade = require("games.linden.klint.arcade")
+local Nightlife = require("games.linden.klint.nightlife")
+local Shipyard = require("games.linden.klint.shipyard")
+local Construction = require("games.linden.klint.construction")
+local Guide = require("games.linden.klint.expressway.guide")
 local City = {}
 
 function City.lights(renderer, cell, power)
+    Nightlife.lights(renderer,cell,power)
+    Highway.lights(renderer,cell,power)
+    Arcade.lights(renderer,cell,power)
     Street.lights(renderer,cell,power)
     Lanes.lights(renderer,cell,power)
 end
@@ -38,11 +47,12 @@ local function build(cell, x, width, seed, shop)
     local d = 29 + math.floor(seed/19)%6
     local z = cell.z + facing*(13-d/2)
     local b = {kind="block", x=x, y=0, z=z, w=width, d=d, h=h, seed=seed, style=style, facing=facing, shop=shop}
+    Construction.assign(cell,b)
     cell.houses[#cell.houses+1] = b
     cell.solids[#cell.solids+1] = b
 end
 
-function City.populate(cell)
+local function district(cell)
     local x, z = cell.x, cell.z
     cell.klint, cell.buildings, cell.plots, cell.houses = true, {}, {}, {}
     Old.populate(cell)
@@ -65,7 +75,35 @@ function City.populate(cell)
     local shop = row and row[x] and Houses.shops[cell.style][row[x]]
     local seed = cell.variant
     local start = x - cell.sx*5
-    if cell.style == "tenement" or (cell.style == "loft" and seed%3 ~= 0) then
+    local cx = x<408 and -168 or 984
+    local offset = x-cx
+    local ramp = offset==24 and z>=11808 and z<=12096 or offset==-24 and z>=11904 and z<=12048
+    local edge = z<11780 and 11780 or z>12076 and 12076
+    local sign = x<408 and 1 or -1
+    if edge and offset*sign>0 and offset*sign<=96 and math.abs(z-edge)<92 then
+        local u,v = math.abs(offset)-92,math.abs(z-edge)
+        if u*u+v*v < 57^2 then
+            build(cell,start,32,seed,shop)
+        elseif math.abs(offset)==24 and v<30 then
+            build(cell,x+sign*10,20,seed,shop)
+        elseif v>60 and math.abs(offset)==72 then
+            build(cell,start,26,seed,shop)
+            local house = cell.houses[1]
+            house.d,house.z = 18,z+(z<edge and 1 or -1)*10
+        end
+    elseif ramp then
+        build(cell,x+(offset>0 and 8 or -8),24,seed,shop)
+    elseif z==12192 and (x==384 or x==432 or x==480) then
+        build(cell,start,32,seed,shop)
+        local house = cell.houses[1]
+        house.d,house.z = 22,z+9
+    elseif z==11616 and math.abs(x-408)==24 then
+        build(cell,x+(x>408 and 9 or -9),22,seed,shop)
+    elseif z==11664 and math.abs(x-408)==24 then
+        build(cell,x+(x>408 and 15 or -15),14,seed,shop)
+        local house = cell.houses[1]
+        house.d,house.z = 14,z-14
+    elseif cell.style == "tenement" or (cell.style == "loft" and seed%3 ~= 0) then
         build(cell, start-9, 17.9, seed, shop)
         build(cell, start+9, 17.9, seed+67)
     else
@@ -75,7 +113,22 @@ function City.populate(cell)
     Furniture.populate(cell)
 end
 
+function City.populate(cell)
+    district(cell)
+    Shipyard.populate(cell)
+    Nightlife.populate(cell)
+    if cell.nightlife then cell.name = "Ruby Alley" end
+    Arcade.populate(cell)
+    Highway.populate(cell)
+    Guide.populate(cell)
+end
+
 function City.draw(g, cell, detail)
+    Shipyard.draw(g,cell,detail)
+    Nightlife.draw(g,cell,detail)
+    Highway.draw(g,cell,detail)
+    Guide.draw(g,cell,detail)
+    Arcade.draw(g,cell,detail)
     if not cell.style then Waterfront.draw(g,cell,detail) end
     Old.draw(g,cell,detail)
     Lanes.draw(g,cell,detail)
@@ -85,11 +138,12 @@ function City.draw(g, cell, detail)
     if cell.style == "park" then return Park.draw(g,cell,detail) end
     if cell.furniture and detail < 3 then Furniture.draw(g,cell,detail) end
     for _, b in ipairs(cell.houses) do
+        local draw = b.levels and Construction.draw or Houses.draw
         if detail == 3 then
-            Houses.draw(g,b,detail)
+            draw(g,b,detail)
         else
             local localHouse = setmetatable({x=b.x-cell.x, z=b.z-cell.z}, {__index=b})
-            Houses.draw(g,localHouse,detail)
+            draw(g,localHouse,detail)
         end
     end
 end
@@ -105,6 +159,9 @@ function City.horizon(g, patch)
 end
 
 function City.label(fonts, cell)
+    Guide.label(fonts,cell)
+    Nightlife.label(fonts,cell)
+    Arcade.label(fonts,cell)
     Old.label(fonts,cell)
     for _, b in ipairs(cell.houses) do
         if b.shop then Houses.label(fonts,b,b.x,b.z) end

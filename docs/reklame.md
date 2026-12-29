@@ -131,3 +131,32 @@ Warengruppe. Auch diese Läden sind reine Fassaden.
 | Anchor Street | Weston Fish Co. | Rückenflosse | #273b4c | #d6d2be | Antiqua |
 | Belmont Drive | Marlow Books | Buchrücken | #493436 | #e8c5a1 | Antiqua |
 | Breaker Street | Nash Opticians | Rundbrille | #263e40 | #d6c6ab | Grotesk |
+
+Die [Läden unter dem Crosscut Expressway](../games/linden/klint/arcade.lua)
+liegen paarweise zwischen den Querstraßen. Je eine offene Ausgabetheke und
+eine verschlossene Werkstatt teilen sich eine Wand. Die Schrift steht nur
+auf der Blende über der Theke.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| Hale News | Satzspiegel | #4a3027 | #ecc88c | Grotesk |
+| Grant Tire | Reifenquerschnitt | #293b40 | #e6ac5a | Grotesk |
+| Ellis Keys | Bartschlüssel | #3e4032 | #e0c478 | Grotesk |
+| West Cut Deli | Sandwich | #63302c | #e6d6aa | Grotesk |
+| Fordham Radio | Funkimpuls | #343745 | #d5c8ae | Grotesk |
+| Cutler Coffee | Kaffeebohne | #543829 | #e6ceaa | Grotesk |
+| Bates Tool Co. | Schlosserhammer | #343b3c | #e5ae63 | Grotesk |
+| Novak Watch | Zifferblatt | #213a39 | #d9c38b | Grotesk |
+
+[**Ruby Alley**](../games/linden/klint/nightlife.lua) in Slate Row hat vier
+Eingänge zur Straße mit beidseitigen Auslegern. Der fünfte Betrieb liegt
+im Hinterhof. Die roten Leuchtröhren und die Eingangslichter schalten bei Dämmerung
+ein. Die Türen sind Kulissen.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| Lowell Bar | Stielglas | #32322a | #e6b77c | Antiqua |
+| Ruby Rooms | Geschliffener Rubin | #471920 | #ff9a86 | Antiqua |
+| The Revue | Fächer | #27232a | #e9bf91 | Grotesk |
+| Brass Pole Club | Stange im Ring | #33262b | #dfad66 | Grotesk |
+| Harlan Peep Show | Auge | #382629 | #ea8f79 | Grotesk |

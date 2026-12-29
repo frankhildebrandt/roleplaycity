@@ -22,7 +22,7 @@ for _, bridge in ipairs(Plan.bridges) do
         assert(world:blocked(x,z+side*7.64,Game.radius))
         local walker = {x=x-96,z=z+side*6.1}
         world:move(walker,192,0,Game.radius)
-        assert(math.abs(walker.x-x-96)<0.001,bridge.name)
+        assert(math.abs(walker.x-x-96)<0.001,bridge.name.." "..walker.x.." "..walker.z)
         for u = x-96, x+96 do
             local lane = z+side*2.7
             assert(terrain.height(u,lane) == 0 and sample(u,lane) == 0,bridge.name)
@@ -107,3 +107,5 @@ assert(houses > 1400)
 assert(park == 32 and seats >= 40 and yards == 8)
 assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game.radius))
 print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))
+require("tests.klint_expressway")
+require("tests.klint_local")

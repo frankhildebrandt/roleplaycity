@@ -1,6 +1,10 @@
 local Plan = require("games.linden.island.atlas").klint
 local Oldtown = require("games.linden.klint.oldtown")
 local Infill = require("games.linden.klint.infill")
+local Belt = require("games.linden.klint.expressway.belt")
+local Feeds = require("games.linden.klint.expressway.feeds")
+local Clover = require("games.linden.klint.expressway.clover")
+local Shipyard = require("games.linden.klint.shipyard")
 local Style = require("games.linden.map.style")
 local inlets = require("games.linden.map.inlets")
 local road = 0xe7d9bb
@@ -73,11 +77,40 @@ local function span(x, y, u, v, width)
     overlay.line(x, y, u, v, width, Style.gold)
 end
 
+local function elevated(l)
+    local s,w = l.scale, math.max(3,15.6*l.scale)
+    local function line(x,z,u,v,width,color)
+        overlay.line(l.ox+x*s,l.oy+z*s,l.ox+u*s,l.oy+v*s,width,color)
+    end
+    for pass = 1,2 do
+        local color = pass == 1 and Style.ink or 0xdd854c
+        local width = pass == 1 and w+2 or w
+        line(24,12148.4,24,12576,width,color)
+        for _, module in ipairs({Feeds,Clover}) do
+            for _, path in ipairs(module.paths) do
+                for i=2,#path do
+                    local a,b = path[i-1],path[i]
+                    line(a.x,a.z,b.x,b.z,width*0.52,color)
+                end
+            end
+        end
+        for _,p in ipairs(Belt.spans) do
+            local u,v = p.length*p.c/2,-p.length*p.s/2
+            line(p.x-u,p.z-v,p.x+u,p.z+v,width,color)
+        end
+    end
+end
+
 return function(l)
     inlets(l)
     streets(l)
     roofs(l,Oldtown.houses)
     roofs(l,Infill.houses)
+    for _, lot in ipairs(Shipyard.lots) do
+        local x,y = l:point(lot)
+        local w,d = lot.w*l.scale,lot.d*l.scale
+        overlay.rect(x-w/2,y-d/2,w,d,0,fill.mill)
+    end
     if l.zoom >= 2 then lanes(l, 10*l.scale+2, 0x675e51) end
     lanes(l, math.max(1.7, 10*l.scale), road)
     park(l)
@@ -91,4 +124,5 @@ return function(l)
         local u, v = l:point(link.b)
         span(x, y, u, v, width)
     end
+    elevated(l)
 end

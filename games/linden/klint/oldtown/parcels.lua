@@ -38,12 +38,21 @@ end
 
 function Parcels.index()
     local index = Buckets.new(48)
+    for _, p in ipairs(require("games.linden.klint.shipyard").lots) do
+        Parcels.reserve(index,Parcels.box(p.x,p.z,p.w,p.d,1,0))
+    end
     for _, b in ipairs(Plan.blocks) do
         Parcels.reserve(index,Parcels.box((b.left+b.right)/2,(b.top+b.bottom)/2,
             b.right-b.left+24,b.bottom-b.top+24,1,0))
     end
     for _, b in ipairs(Plan.bridges) do
         Parcels.reserve(index,Parcels.box(b.x,b.z,192,24,1,0))
+    end
+    Parcels.reserve(index,Parcels.box(408,12168,1440,20,1,0))
+    Parcels.reserve(index,Parcels.box(408,11688,1152,20,1,0))
+    Parcels.reserve(index,Parcels.box(24,12576,19,51,1,0))
+    for _, p in ipairs(require("games.linden.klint.expressway.belt").spans) do
+        Parcels.reserve(index,Parcels.box(p.x,p.z,p.length+1,19,p.c,p.s))
     end
     for _, link in ipairs(Plan.links) do road(index,link.a,link.b,18) end
     for _, lane in ipairs(Plan.lanes) do

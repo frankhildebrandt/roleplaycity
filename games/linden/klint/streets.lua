@@ -59,13 +59,13 @@ local function lamp(k, s, t)
 end
 
 -- Local u runs from the crossing to the middle of the block, v from the centreline to the curb.
-local function lane(k, s, t, sidewalk, seed)
+local function lane(k, s, t, sidewalk, seed, arcade)
     k:box(27*s,-0.06,3*t,42,0.18,6,asphalt)
     if sidewalk then
         k:box(27*s,0,7.5*t,42,0.19,3,concrete)
         k:box(27*s,0,6.12*t,42,0.22,0.24,M.concrete+0x99978c)
     end
-    if k.detail == 3 then return end
+    if k.detail == 3 or arcade then return end
     k:box(30*s,0.034,0.156*t,36,0.007,0.105,M.chalk+0xbf913b)
     k:box(30*s,0.035,5.59*t,36,0.008,0.094,chalk)
     for i = 0, 4 do k:box(8.7*s,0.036,(0.63+i*1.14)*t,3.25,0.01,0.54,chalk) end
@@ -94,7 +94,8 @@ function Street.draw(g, cell, detail)
     local seed = cell.variant or 0
     k:box(-3*s,-0.06,-3*t,6,0.18,6,asphalt)
     local sidewalk = cell.lamp or cell.style == "park"
-    if cell.eastWest then lane(k,-s,-t,sidewalk,seed) end
+    local arcade = origin.z == 12168 and (math.abs(cell.x-216)<96 or math.abs(cell.x-600)<96)
+    if cell.eastWest then lane(k,-s,-t,sidewalk,seed,arcade) end
     if cell.northSouth then lane(k:at(0,0,0,90),t,-s,sidewalk,seed+7) end
     if not cell.lamp or detail >= 3 then return end
     lamp(k:at(-7*s,0,-7*t),s,t)

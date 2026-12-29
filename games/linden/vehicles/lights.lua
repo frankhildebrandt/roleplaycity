@@ -1,4 +1,5 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local Route = require("games.linden.klint.expressway.route")
 local Lights = {}
 
 -- Only occupied cars light their lenses. A reversing car also shows two white lamps.
@@ -61,9 +62,11 @@ function Lights.road(renderer, world, car)
     local range = 6.2 + math.max(0, -spec.lightZ - 2) + math.max(car.speed, 0)*0.18
     local x, z = Chassis.point(car, 0, -range)
     local from = {x = car.x, y = Chassis.bodyY(car)+spec.lightY+0.06, z = car.z}
-    local to = {x = x, y = world:height(x, z)+1.12, z = z}
+    local level = Route.layer(car.x, car.y, car.z)
+    local y = level ~= 0 and Route.deck(x, z, level) or Route.surface(world, car, x, z)
+    local to = {x = x, y = y+1.12, z = z}
     local t = world:trace(from, to, 0.28)
-    local y = from.y + t*(to.y-from.y)
+    y = from.y + t*(to.y-from.y)
     cones(renderer, car, t < 1 and range*t or 1.9*range, power)
     renderer:movingLight(car.x+t*(x-car.x), y, car.z+t*(z-car.z), range*t+0.2, 0xffedcd, 3.2*power)
 end

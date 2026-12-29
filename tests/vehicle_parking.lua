@@ -5,7 +5,10 @@ local Protocol = require("engine.protocol")
 local Fleet = require("games.linden.vehicles")
 local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
+local Levels = require("games.linden.levels")
+local Route = require("games.linden.klint.expressway.route")
 local stops = {"kai", "kai", "markt", "autohaus", "baudi", "baudi", "krankenhaus", "motel", "kneipe", "posten"}
+local klint = {"klintwalze", "klintschlacke", "klintband", "klint"}
 
 -- Use the map arrival, walking around the bookshop's café tables by the kerb.
 local function walk(world, car, target)
@@ -18,6 +21,8 @@ local function walk(world, car, target)
     elseif car.id == 2 then
         world:move(p, 0, 9.5-p.z, Game.radius)
         world:move(p, x-p.x, 0, Game.radius)
+    elseif target == "klintband" then
+        world:move(p, 0, z-p.z, Game.radius)
     end
     world:move(p, x-p.x, z-p.z, Game.radius)
     assert(world.vehicles:nearest(p) == car, "Unreachable from " .. target .. " at " .. car.id .. " from " .. p.x .. "," .. p.z)
@@ -39,8 +44,8 @@ local function baudi(car, drive)
     while yaw() < 177 do turn(-1) end
 end
 
--- Each departure uses ordinary key states and a fresh fleet with the other nine bays occupied.
-local function depart(fleet, car, player)
+-- Each departure uses ordinary key states and a fresh fleet with every other bay occupied.
+local function depart(fleet, car, player, ramp)
     local ticks = 0
     local function drive(right, gas)
         ticks = ticks + 1
@@ -56,15 +61,23 @@ local function depart(fleet, car, player)
     elseif car.id == 5 or car.id == 6 then
         baudi(car, drive)
     end
-    while Lanes.nearest(car.x, car.z) > -2 do drive(0, true) end
+    if ramp then
+        local height = ramp == "klint" and 5.9 or 9
+        while car.y < height do drive(0, true) end
+        assert(player.state.floor == Route.level and car.speed > 14)
+    else
+        while Lanes.nearest(car.x, car.z) > -2 do drive(0, true) end
+    end
     assert(car.speed > 5 and car.steer == 0 and Game.profile.encode(player))
 end
 
 return function(world)
     local replica = Fleet.new(world)
-    assert(#replica.list == #stops + 14)
+    local original = #stops + 14
+    assert(#replica.list == original + #klint)
     for id = 1, #replica.list do
-        local target = stops[id] or "autohaus"
+        local ramp = klint[id-original]
+        local target = stops[id] or ramp or "autohaus"
         local fleet = Fleet.new(world)
         world.vehicles = fleet
         local car, copy = fleet.list[id], replica.list[id]
@@ -77,10 +90,18 @@ return function(world)
         assert(Game.profile.encode(p) and fleet:use(p, {p}) and not p.state.car and not p.state.sitting)
         assert(not world:blocked(p.x, p.z, Game.radius) and not fleet:blocked(p.x, p.z, Game.radius))
         assert(fleet:use(p, {p}))
-        depart(fleet, car, p)
+        depart(fleet, car, p, ramp)
         assert(not fleet:use(p, {p}) and car.driver == p.id, "Exit at speed")
         assert(fleet:leave(p) and not car.driver and car.speed == 0 and not p.state.sitting)
-        assert(not world:blocked(p.x, p.z, Game.radius) and not fleet:blocked(p.x, p.z, Game.radius))
+        local view = Levels.view(world, p.state.floor)
+        assert(not view:blocked(p.x, p.z, Game.radius) and not fleet:blocked(p.x, p.z, Game.radius, view:height(p.x,p.z)))
+        if ramp then
+            -- A narrow ramp can force an exit behind the car. Walk around it to the driver's door.
+            local x, z = Chassis.point(car, -car.spec.halfWidth-Game.radius-0.035, car.spec.seatZ)
+            view:move(p, x-p.x, 0, Game.radius)
+            view:move(p, 0, z-p.z, Game.radius)
+            assert(p.state.floor == Route.level and fleet:nearest(p) == car)
+        end
         assert(not p.move and not p.standing and Game.profile.encode(p))
     end
 end

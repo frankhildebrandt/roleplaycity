@@ -19,6 +19,7 @@ function terrain.sample(x, z)
 end
 
 local function clear(x, z, radius)
+    if x>=372-radius and z>=12148-radius then return false end
     return Paths.clear(x-origin.x,z-origin.z,radius)
 end
 
@@ -85,7 +86,7 @@ function Park.populate(cell)
         if abs(z) > 16 and abs(z) < 180 then avenue(cell,side*7,z) end
     end
     fixture(cell,"bench",side*5,cz,side*90)
-    fixture(cell,"lantern",side*5,cz+12,-90*side)
+    if cz~=168 then fixture(cell,"lantern",side*5,cz+12,-90*side) end
     if abs(cz) == 168 then
         fixture(cell,"cycles",side*10,cz)
         fixture(cell,"bin",side*5,cz-10)

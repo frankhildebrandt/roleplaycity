@@ -1,0 +1,44 @@
+local Buckets = require("engine.world.buckets")
+local Belt = require("games.linden.klint.expressway.belt")
+local bins = Buckets.new(48)
+local abs = math.abs
+
+-- Every box is shared by the tiles it intersects, including the two halves of a street.
+local function box(x,z,w,d,y,h,yaw,step)
+    local b = {x=x,z=z,w=w,d=d,y=y,h=h,volume=true,step=step or (y == 7.85 and 0.8 or nil)}
+    if yaw then
+        b.cos,b.sin = math.cos(yaw),math.sin(yaw)
+        w,d = abs(b.cos)*w+abs(b.sin)*d,abs(b.cos)*d+abs(b.sin)*w
+    end
+    bins:add(b,x+24-w/2,z+24-d/2,x+24+w/2,z+24+d/2)
+end
+
+for _,p in ipairs(Belt.spans) do
+    box(p.x,p.z,p.length,15.6,7.85,1.08,p.yaw)
+    for side=-1,1 do
+        if side==0 or p.open~="both" and p.open~=side then
+            local v = side*7.55
+            local u = (p.left+p.right)*v/2
+            box(p.x+p.c*u+p.s*v,p.z-p.s*u+p.c*v,p.length+(p.right-p.left)*v+0.04,0.5,9,1.08,p.yaw)
+        end
+    end
+    if p.pier then box(p.x,p.z,4.52,13.68,-16,23.2,p.yaw) end
+    if p.column then
+        for s=-1,1,2 do
+            box(p.x+p.c*p.column+p.s*s*6.5,p.z-p.s*p.column+p.c*s*6.5,1.27,1.27,0,7.6)
+        end
+    end
+end
+
+require("games.linden.klint.expressway.links").colliders(box)
+require("games.linden.klint.expressway.clover").colliders(box)
+require("games.linden.klint.expressway.feeds").colliders(box)
+
+return function(cell)
+    local list = bins:at(cell.x,cell.z)
+    if not list then return end
+    for _, b in ipairs(cell.solids) do
+        if b.h and b.h < 8 then b.volume,b.y = true,b.y or 0 end
+    end
+    for _, b in ipairs(list) do cell.solids[#cell.solids+1] = b end
+end

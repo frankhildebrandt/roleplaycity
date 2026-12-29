@@ -67,7 +67,15 @@ local function section(a,b,street,bridge,index)
         if interior and p.clear and p.index%2 == 0 then
             p.lamp = p.index%4 == 0 and 1 or -1
             p.shift = bridge == 3 and p.length/4 or 0
-            if not bridge then solid(p,0,p.lamp*4.74,0.36,0.36,5.75) end
+            if not bridge then
+                local x,z = p.x+p.lamp*p.s*4.74,p.z+p.lamp*p.c*4.74
+                local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
+                if (dx<6 or dz<6) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7)) then
+                    p.lamp = nil
+                else
+                    solid(p,0,p.lamp*4.74,0.36,0.36,5.75)
+                end
+            end
         end
         own(p)
     end
