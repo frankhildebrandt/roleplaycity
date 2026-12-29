@@ -42,6 +42,14 @@ function Stairs.build(box,wall)
         box(x,mid-0.09,(turn+back)/2,w*2,0.18,turn-back,wood)
         box(x,mid+1.97,back+0.06,2.4,0.055,0.06,0x01ffe2bc)
     end
+    -- A satin interlayer keeps the bedroom private from both flights, right up to the rear window.
+    local rear = -6.395
+    local centre = (front+rear)/2
+    wall(x-w,1.5*Site.pitch,(back+rear)/2,0.075,Site.pitch,back-rear,glass)
+    box(x-w,1.5*Site.pitch,centre,0.048,Site.pitch,front-rear,0xacc4c3)
+    for _,h in ipairs({1.24,1.31}) do
+        box(x-w,Site.pitch+h,centre,0.056,0.024,front-rear,0xdbe7e2)
+    end
     -- Recess the cabinet under the last tread to clear the return lane at the floor switch.
     wall(x-w/2,1.50,front+0.46,w,3,0.12,wood)
     for _,u in ipairs({x-w,x}) do wall(u,1.50,front+0.23,0.09,3,0.46,metal) end

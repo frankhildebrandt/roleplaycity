@@ -56,6 +56,16 @@ for direction=1,-1,-2 do
                     walk(room,1.68)
                     use()
                 end
+                walk(-4.45,2.77)
+                for _,chair in ipairs({-5.01,-6.64}) do
+                    walk(chair,2.77)
+                    use()
+                    assert(p.state.sitting and p.seatObject.shape.id=="motel_sessel")
+                    use()
+                    assert(not p.state.sitting)
+                end
+                walk(-4.45,2.77)
+                walk(-4.45,1.68)
             end
             walk(x,1.68)
             walk(x,z-0.61)
