@@ -6,6 +6,38 @@ local Preview = require("games.linden.editor.preview")
 local Sheet = require("games.linden.editor.sheet")
 local symbols = require("games.linden.symbols")
 
+-- A later sock must not move either neighbour or grant its low-bit counterpart.
+local function socks()
+    local old = {
+        {"C002070VVVVVVOOOOOJ00F0000000", "810101018111010109090909010101010101010101010101010101"},
+        {"C002070VVVVVVOOOOOJ00O0000000", "8101010181110101090a0501010101010101010101010101010101"},
+        {"C002070VVVVVVOOOOOJ00b0000000", "8101010181110101090c0303010101010101010101010101010101"},
+        {"C002070VVVVVVOOOOOJ00o0000000", "810101018111010109080105010101010101010101010101010101"},
+    }
+    for pair, fixture in ipairs(old) do
+        local code, owned = unpack(fixture)
+        local look = Look.decode(code)
+        assert(look.socks == pair and Look.encode(look) == code and Ownership.initial(code) == owned)
+        for id = 5, 8 do assert(not Ownership.has(owned, "socks", id)) end
+        for neck = 1, 4 do
+            for hat = 1, 4 do
+                look.socks, look.neck, look.hat = pair, neck, hat
+                local base = Look.encode(look)
+                assert(#base == 29)
+                look.socks = pair + 4
+                local extended = Look.encode(look)
+                assert(extended:sub(1, #base) == base)
+                local copy = Look.decode(extended)
+                assert(copy.socks == pair + 4 and copy.neck == neck and copy.hat == hat)
+                local plain = Ownership.initial(extended)
+                assert(Ownership.has(plain, "socks", pair) == (pair == 4))
+                assert(Ownership.has(plain, "socks", pair + 4))
+                assert(Ownership.valid(plain) and #plain == #owned)
+            end
+        end
+    end
+end
+
 -- Fixtures produced by release 2026.12.4, before either stocking picker existed.
 local function legacy(code, owned)
     local look = Look.decode(code)
@@ -88,6 +120,7 @@ end
 
 legacy("C052070VVVVVVOOOOOJA000000000", "810101018411010109090101010101010101010101010101010101")
 legacy("d0t2070VVVVVVOOOOOJF100000000p", "81010101881101010a090101010101010101010101010101010101")
+socks()
 inventory()
 for body = 1, 2 do
     for shape = 0, 3 do combinations(body, shape) end

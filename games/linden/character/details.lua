@@ -3,7 +3,7 @@ local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
 -- Preserve the first four values in the original group symbols. High bits are append-only.
 local high = {"mask", "neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3",
-    "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"}
+    "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5", "socks"}
 local Details = {base = {}}
 for _, key in ipairs(high) do Details.base[key] = 4 end
 local precise = symbols[61]
