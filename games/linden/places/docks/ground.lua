@@ -2,12 +2,23 @@ local Ground = {}
 
 -- Aprons and drives meet the existing road mesh. The freight siding ends west of the scrapyard.
 local yards = {
-    {438,3164, 482,3204}, {414,3178, 440,3190}, {418,3194, 440,3202},
-    {518,3590, 550,3636}, {528,3568, 540,3592},
-    {148,2706, 184,2752}, {182,2714, 208,2726}, {182,2736, 212,2748},
-    {582,3484, 606,3508}, {574,3488, 584,3500},
-    {96,3324, 124,3356}, {80,3344, 140,3352}, {104,3302, 116,3326},
+    {438,3164, 482,3204, id = "zolltor"}, {414,3178, 440,3190}, {418,3194, 440,3202},
+    {518,3590, 550,3636, id = "altewerft"}, {528,3568, 540,3592},
+    {148,2706, 184,2752, id = "kolben"}, {182,2714, 208,2726}, {182,2736, 212,2748},
+    {582,3484, 606,3508, id = "glutkaje"}, {574,3488, 584,3500},
+    {96,3324, 124,3356, id = "nachlauf"}, {80,3344, 140,3352}, {104,3302, 116,3326},
 }
+
+-- Only the yard itself carries the name. The access roads still belong to the district.
+function Ground.venue(target)
+    for _, lot in ipairs(yards) do
+        if lot.id == target.id then
+            local x0, z0, x1, z1 = unpack(lot)
+            return {target = target, x = (x0+x1)/2, z = (z0+z1)/2, rx = (x1-x0)/2, rz = (z1-z0)/2}
+        end
+    end
+    error("Unknown dock " .. target.id)
+end
 
 function Ground.pave(pave)
     for _, lot in ipairs(yards) do pave(unpack(lot)) end

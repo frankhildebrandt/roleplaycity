@@ -1,7 +1,6 @@
 local Game = require("games.linden")
 local Atlas = require("games.linden.island.atlas")
 local Stations = require("games.linden.island.stations")
-local arrival = require("games.linden.island.arrival")
 local targets = require("games.linden.places.docks")
 local Ground = require("games.linden.places.docks.ground")
 local Yards = require("games.linden.places.docks.yards")
@@ -30,12 +29,9 @@ local function visitors(target)
     local players = {}
     for id = 1, Game.capacity do
         local p = Game.spawn(id,"Gast")
-        if Atlas.targets[target.id] then
-            assert(Game.action(world,p,players,"travel:" .. target.id))
-            assert(p.yaw == -target.yaw and p.state.floor == 0)
-        else
-            p.x, p.z = arrival(world,target,p,players,Game.radius)
-        end
+        assert(Atlas.targets[target.id] == target)
+        assert(Game.action(world,p,players,"travel:" .. target.id))
+        assert(p.yaw == -target.yaw and p.state.floor == 0)
         assert(p.x and not world:blocked(p.x,p.z,Game.radius))
         local y, ground = world.terrain.sample(p.x,p.z)
         assert(ground == "town" and y > world.terrain.sea+1, "Bad arrival at " .. target.id)
@@ -90,7 +86,7 @@ local function render(cell, site)
         lights = lights+1
     end
     Scenery.label({bold=g},cell)
-    Scenery.lights(g,cell,1)
+    require("games.linden.scenery").lights(g, {{cell = cell}}, {lamps = 1})
     assert(labels >= 2 and lights >= 2)
 end
 
@@ -102,6 +98,7 @@ for _, target in ipairs(targets) do
     local site = Yards.sites[target.id]
     local cell = world.grid:at(site.x,site.z)
     assert(cell.dock == site and #site.seats >= 4 and math.abs(target.yaw) <= math.pi)
+    assert(Game.location(world, site) == target.name)
     visitors(target)
     solids(site)
     render(cell,site)

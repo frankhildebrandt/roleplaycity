@@ -125,7 +125,7 @@ function Scenery.lights(renderer, tiles, climate)
         Walkways.lights(renderer, cell, power)
         Dockyards.lights(renderer, cell, power)
         for _, site in ipairs(cell.venues or {}) do
-            if owns(cell, site) then site.lights(renderer) end
+            if site.lights and owns(cell, site) then site.lights(renderer) end
         end
     end
 end

@@ -1,7 +1,8 @@
 local Buckets = require("engine.world.buckets")
 local Seats = require("games.linden.seats")
 local Site = require("games.linden.places.docks.site")
-local Yards = {sites = {}}
+local Ground = require("games.linden.places.docks.ground")
+local Yards = {sites = {}, venues = {}}
 local centres, solids, seats = Buckets.new(48), Buckets.new(48), Buckets.new(48)
 
 -- The centre owns the mesh at every detail level. Shared walls must collide from either tile.
@@ -10,6 +11,7 @@ for _, target in ipairs(require("games.linden.places.docks")) do
     local site = Site.new(target, model)
     model.build(site)
     Yards.sites[target.id] = site
+    Yards.venues[#Yards.venues + 1] = Ground.venue(target)
     centres:add(site, site.x+24, site.z+24, site.x+24, site.z+24)
     for _, b in ipairs(site.boxes) do
         solids:add(b, b.x+24-b.w/2, b.z+24-b.d/2, b.x+24+b.w/2, b.z+24+b.d/2)
