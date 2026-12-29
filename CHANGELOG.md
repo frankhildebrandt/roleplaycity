@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.48 · Wenn am Ravenmere Park die Lichter angehen](cmd/lindenbote/history/2026.12.48.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587530716118392985) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/2c6401be147e7640c2347cdbbb0b6910890c4e3a)
+
 - **[2026.12.47 · Mit sechs Buslinien durch Klint](cmd/lindenbote/history/2026.12.47.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587525053623312459) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f54fcae63467c27e6b3f0c71757a7c6dc0843aed)
 
 - **[2026.12.46 · Vom Flugzeug durch die Einreisekontrolle](cmd/lindenbote/history/2026.12.46.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587519517356073113) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/936df183732a96a1ea196ef4c9186ae075f8f589)
