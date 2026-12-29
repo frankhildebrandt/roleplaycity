@@ -16,6 +16,7 @@ if arg[2] == "cape" then return require("tests.cape_graphics") end
 if arg[2] == "moewenhof" then return require("tests.moewenhof_graphics") end
 if arg[2] == "gaengeviertel" then return require("tests.gaengeviertel_graphics") end
 if arg[2] == "asphalt" then return require("tests.asphalt_graphics") end
+if arg[2] == "woodland" then return require("tests.woodland_graphics") end
 if arg[2] == "lotsenreihe" then return require("tests.lotsenreihe_graphics") end
 if arg[2] == "eigenheim" then return require("tests.eigenheim_graphics") end
 if arg[2] == "figure" then return require("tests.figure_graphics") end

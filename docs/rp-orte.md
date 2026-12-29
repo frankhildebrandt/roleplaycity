@@ -75,3 +75,15 @@ Vier Treffpunkte liegen am Osttor. Für die Bühne und den Backstagebereich geht
 | 28 | **Tiefgang 12** | Zwei Autos, eine freie Bucht. An der Fotowand soll heute das Titelbild für die nächste Ausgabe entstehen. |
 | 29 | **Sprühwerft** | Auf der Wand ist über Nacht ein Detail dazugekommen. Die Crew sucht beim offenen Sprühtag nach der neuen Signatur. |
 | 30 | **Reststrom** | Die Vorband hat abgesagt. Am Tresen behauptet jemand, die halbe Ersatzband sitzt schon im Backstage. |
+
+## Westwald
+
+Im [Westwald](woodland.md) gibt es 86 benutzbare Sitzplätze. Zur Bühne führen Wege zwischen den Rängen, in den alten Bus zwei Einstiege. Die Maschinen, der Honig und die Badeausstattung dienen als Kulisse.
+
+| Nr. | Treffpunkt | Eine Szene zum Einstieg |
+|---|---|---|
+| 31 | **Sägewerk Balkenbruch** | Am Hallentor streiten zwei Fuhrleute um denselben Stapel. Auf beiden Lieferscheinen steht die gleiche Unterschrift. |
+| 32 | **Waldkiosk Letzte Runde** | Im letzten Bus liegt ein Rucksack. Am Kiosk erzählt jeder eine andere Geschichte darüber, wem er gehört. |
+| 33 | **Imkerei Wabengold** | Beim Honigverkauf taucht ein Glas mit dem alten Etikett auf. Wer hat noch den Schlüssel zum Schleuderraum? |
+| 34 | **Waldtheater Farnbogen** | Nach dem Schlussapplaus bleibt eine Person im Publikum sitzen und bittet um eine Zugabe unter vier Augen. |
+| 35 | **Kurklinik Blassquell** | Die Kurklinik steht seit Jahren leer. Warum vereinbart ausgerechnet hier jemand Termine für morgen? |

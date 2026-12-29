@@ -14,6 +14,7 @@ return function(plan, library)
     require("games.linden.places.fishery.build")(objects)
     marsh(objects)
     require("games.linden.places.asphalt.install")(objects)
+    require("games.linden.places.woodland.build")(objects)
     objects.editable = {}
     for i, point in ipairs(plan) do
         local item = objects:place(point.id, point)
