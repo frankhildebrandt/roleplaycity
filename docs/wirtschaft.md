@@ -48,6 +48,11 @@ Halte die **linke Maustaste** auf einem Artikel und ziehe ihn auf freie Felder o
 
 **Altbestand** kennzeichnet Taschen aus früheren Spielständen, deren Inhalt mehr Platz braucht, als im neuen Raster verfügbar ist. Alle Stücke bleiben im ursprünglichen Behälter. Über Rechtsklick kannst du sie nutzen oder einzeln entnehmen. Sobald der Rest hineinpasst, erscheint automatisch das normale Raster.
 
+Bei einer Jacke mit Verschluss erscheint im Taschenreiter über den Statuswerten
+**V · Jacke öffnen** oder **V · Jacke schließen**. Klick oder **V** ändern
+die Vorschau. Mit **B** kommst du zur Garderobe und mit **Eingabe** übernimmst du
+den Entwurf. Außerhalb des Inventars bleibt **V** die Sprechtaste.
+
 ## Schnellleiste
 
 Ziehe einen mitgeführten Artikel auf **1 bis 8** oder nutze den Rechtsklick für die nächste freie Taste. Ziehen innerhalb der Leiste verschiebt oder tauscht die Belegung. Mit **Rechtsklick → Taste lösen** entfernst du sie. Die Leiste verweist auf die Artikelart. Du behältst die Zuordnung beim Umpacken, nach dem letzten Verbrauch und beim nächsten Anmelden mit der Figur. Eine ausgegraute Null bedeutet, dass du den Artikel gerade nicht bei dir hast. Das Schließfach ist nur an der Rezeption zugänglich.

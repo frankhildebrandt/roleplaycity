@@ -101,6 +101,12 @@ return function(client, game)
         e.quick = {"water", "bread", "apple", [5] = "coffee", [6] = "pastry", [8] = "stew"}
         view()
         draw("bag")
+        local draft = editor.draft
+        editor.draft = require("games.linden.character.look").neutral()
+        editor.draft.outfit, editor.draft.coat, editor.draft.top = 8, 79, 23
+        assert(ui:layout().jacket.label == "Jacke schließen")
+        draw("jacket")
+        editor.draft = draft
         inbox:receive("econ note criticalthirst")
         draw("warning")
         inbox.warning = nil

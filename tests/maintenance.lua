@@ -34,7 +34,10 @@ end
 
 -- Payment is bound to the stopped driver, live bay, amount and account revision.
 local function forecourt()
+    f:action(player, "bind 3 water", "bound")
     local car = mount(1)
+    f:action(player, "quick 3", "busy", inbox.keyRevision)
+    assert(player.economy.pocket.water == 1)
     assert(not Assistance.prompt(car))
     assert(Assistance.offer(car).detail:find("Luftlinie"))
     car.energy = 0.6
@@ -57,6 +60,8 @@ local function forecourt()
     f.store.failed = false
     local revision = player.economy.revision
     f:action(player, purchase, "serviced")
+    assert(inbox.keyRevision == player.economy.revision and inbox.keyRevision ~= revision)
+    assert(inbox.economy.state.quick[3] == "water" and inbox.economy.state.pocket.water == 1)
     f:action(player, purchase, "changed", revision)
     assert(car.energy == 1 and player.economy.cash == Money.cash-3010 and player.economy.bank == Money.bank)
     assert(not Assistance.offer(car).action)

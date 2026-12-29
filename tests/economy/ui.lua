@@ -80,8 +80,29 @@ local sheet = editor.sheet
 assert(sheet and not editor.inventory and not session.sent)
 sheet:select(2)
 local draft = editor.draft
+local Look = require("games.linden.character.look")
+local coat = Look.neutral()
+coat.outfit, coat.coat, coat.top = 8, 79, 23
+local owned = editor.profile.owned
+editor.draft = coat
+editor.profile.owned = require("games.linden.character.ownership").initial(Look.encode(coat))
 click(sheet:switch())
 assert(editor.inventory and labels["Hosentaschen"] and labels[Money.format(me.economy.cash)])
+assert(layout().jacket.label == "Jacke schließen")
+press("V")
+assert(editor.draft.coatClosure == 2 and layout().jacket.label == "Jacke öffnen" and editor.draft.top == 23)
+press("B")
+assert(editor.sheet == sheet and editor.draft.coatClosure == 2)
+press("B")
+click(layout().jacket)
+assert(editor.draft.coatClosure == 1 and editor.draft.coat == 79)
+local state, duty = session.players[session.id].state, sheet.duty
+sheet.duty, state.duty = true, true
+assert(not layout().jacket.label)
+press("V")
+assert(editor.draft.coatClosure == 1)
+sheet.duty, state.duty = duty, duty
+editor.draft, editor.profile.owned = draft, owned
 press("B")
 assert(editor.sheet == sheet and sheet.page == 2 and not editor.inventory and editor.draft == draft)
 press("B")

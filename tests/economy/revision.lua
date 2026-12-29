@@ -15,10 +15,22 @@ local function current()
     assert(not second.keyRevision and not outside.keyRevision and not outside.economy)
 end
 
+-- Rejoining restores both the private status chips and the current key assignment.
+owner.economy.thirst = math.ceil(Needs.thirst * Needs.warning / 100)
+inbox.keyRevision, inbox.conditions = nil, nil
+require("games.linden.economy.service").join(f.sim.service, owner)
+current()
+assert(inbox.conditions.thirst == 1 and not second.conditions and not outside.conditions)
+f:action(owner, "quick 3", "used", inbox.keyRevision)
+assert(not inbox.conditions and not owner.economy.pocket.water and inbox.keyRevision == owner.economy.revision)
+f:visit(owner, "shop")
+f:action(owner, "buy water cash", "bought")
+owner.x, owner.z = 0, 5
+
 -- Receiving money changes the revision without the owner touching the inventory.
-local previous = inbox.economy
+local previous, cash = inbox.economy, owner.economy.cash
 f:action(sender, "give " .. owner.number .. " 200", "paid")
-assert(inbox.economy == previous and owner.economy.cash == Money.cash+200)
+assert(inbox.economy == previous and owner.economy.cash == cash+200)
 current()
 owner.economy.online = Money.interval-1
 f:advance(1)

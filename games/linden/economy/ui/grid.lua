@@ -1,3 +1,4 @@
+local Closure = require("games.linden.editor.coat_closure")
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Hotbar = require("games.linden.economy.ui.hotbar")
@@ -52,6 +53,9 @@ function Grid.layout(ui, l)
     ui.title, ui.hint = "Inventar", "Artikel ziehen · Rechtsklick oder Eingabe für Aktionen"
     local m, gap = l.main, l.gap
     l.jacket = Layout.box(l.side.x, l.titleY-l.bar/2, l.side.w, l.bar)
+    if ui.editor.sheet and not ui.editor.sheet.duty then
+        l.jacket.label = Closure.label(ui.editor.draft)
+    end
     l.groups, l.grids = {}, {}
     local locker = ui.here == "motel" and ui.state.locker
     local h = math.min(l.small and 60 or 86, (m.w-7*gap)/8, m.h*.16)

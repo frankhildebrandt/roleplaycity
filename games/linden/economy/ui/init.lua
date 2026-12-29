@@ -1,3 +1,4 @@
+local Closure = require("games.linden.editor.coat_closure")
 local Panel = require("games.linden.ui.panel")
 local Bank = require("games.linden.economy.ui.bank")
 local Grid = require("games.linden.economy.ui.grid")
@@ -112,6 +113,11 @@ function Inventory:control()
         if click then
             for i, area in ipairs(l.tabs) do if Panel.hit(area, x, y) then return self:select(i) end end
         end
+    end
+    if l.jacket and l.jacket.label and (pressed(string.byte("V")) or click and Panel.hit(l.jacket, x, y)) then
+        Closure.toggle(self.editor)
+        self.note = "Jacke geändert · B zur Garderobe, Eingabe zum Anziehen"
+        return
     end
     if #l.cells == 0 then return list(self, l, x, y) end
     local cell = l:focus(self.page)

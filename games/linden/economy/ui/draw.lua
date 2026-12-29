@@ -63,6 +63,9 @@ return function(ui)
     local pending = ui.request or ui.pending
     local focus, target, action = Pointer.hover(ui, l)
     header(ui, l, fonts)
+    if l.jacket and l.jacket.label then
+        Panel.button(fonts.bold, l.jacket, "V   " .. l.jacket.label, false, l.small)
+    end
     if l.market then
         Shop.draw(ui, l, focus, target)
     else
