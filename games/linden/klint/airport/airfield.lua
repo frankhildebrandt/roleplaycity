@@ -9,6 +9,11 @@ function Airfield.contains(x,z)
     return x >= -370 and x <= 232 and z >= 13056 and z <= 13320
 end
 
+-- Only the isolated, account-free Ironhook preview can leave the terminal by map.
+function Airfield.restrictsTravel(player)
+    return not player.soloLab and Airfield.contains(player.x,player.z)
+end
+
 function site.part(draw,x,z,degrees,...)
     local p = {x=x,y=0,z=z,yaw=math.rad(degrees),draw=draw,args={...}}
     parts:add(p,x+24,z+24,x+24,z+24)

@@ -5,14 +5,17 @@ local Posture = require("games.linden.posture")
 local Diving = require("games.linden.diving.codec")
 local State = {}
 
--- Pack five floors, three voice modes, eight flags and 0..2000 ms into three symbols.
+-- Preserve every legacy code. Two extra levels use the unused range with a 5 ms wave tick.
 local floors, modes = 5, #Voice.modes
-assert(2001 * floors * modes * 8 <= 64^3)
+local extra = 2001 * floors
+assert((extra + 401 * 2) * modes * 8 <= 64^3)
 
 function State.encode(state)
     local flags = (state.sitting and 4 or 0) + (state.device or 0)
     local ms = math.floor(state.wave * 1000 + 0.5)
-    local value = ((ms * floors + (state.floor or 0)) * modes + state.mode - 1) * 8 + flags
+    local level = state.floor or 0
+    local stamp = level < floors and ms * floors + level or extra + math.floor((ms+2)/5)*2 + level-floors
+    local value = (stamp * modes + state.mode - 1) * 8 + flags
     return symbols[math.floor(value / 4096)] .. symbols[math.floor(value / 64) % 64]
         .. symbols[value % 64] .. state.look .. (state.depth and "" or Posture.encode(state)) .. Diving.encode(state)
 end
@@ -26,9 +29,12 @@ function State.decode(data)
     value = math.floor(value / 8)
     local mode = value % modes + 1
     value = math.floor(value / modes)
-    local ms = math.floor(value / floors)
+    local level, ms = value % floors, math.floor(value / floors)
+    if value >= extra then
+        level, ms = floors + (value-extra)%2, math.floor((value-extra)/2)*5
+    end
     if ms > 2000 then return end
-    local state = {floor = value % floors, mode = mode, wave = ms / 1000, sitting = sitting,
+    local state = {floor = level, mode = mode, wave = ms / 1000, sitting = sitting,
                    device = device > 0 and device or nil}
     local look = Diving.read(state, data:sub(4))
     if not look then return end

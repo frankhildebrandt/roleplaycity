@@ -25,26 +25,60 @@ local function gable(k,b,p,side)
     end
 end
 
+-- Timber tanks stand on four steel posts well behind the cornice.
+local function tank(k,w,h,d)
+    local x,z = -w*0.21,d*0.14
+    k:post(x,h+1.49,z,1.52,3.18,timber,1.52,12)
+    k:post(x,h+4.67,z,1.68,0.84,slate,0.05,12)
+    k:box(x,h+1.39,z,3.16,0.21,3.16,iron)
+    for i=-1,1,2 do
+        for j=-1,1,2 do k:box(x+i,h+0.71,z+j,0.14,1.4,0.14,iron) end
+    end
+    if k.detail>1 then return end
+    for i=0,3 do k:post(x,h+1.78+i*0.88,z,1.56,0.083,iron,1.56,12) end
+end
+
+function Details.bay(k,b,p)
+    local z = b.d/2
+    local x,w = (b.seed%2==0 and 1 or -1)*b.w*0.17,math.min(4.4,b.w*0.4)
+    for i=2,b.floors do
+        local y = 5.5+(i-2)*3.1
+        k:box(x,y,z+0.37,w,3.1,0.81,p.pier)
+        k:box(x,y-1.42,z+0.45,w+0.28,0.21,1,p.trim)
+        for j=-1,1 do
+            local u = x+w*j*0.3
+            Paint.face(k,u,y,z+0.79,w*0.27,2.18,iron)
+            Paint.face(k,u,y,z+0.808,w*0.27-0.13,2.02,M.glass+0x405155)
+            Paint.face(k,u,y+0.28,z+0.83,w*0.27,0.087,p.frame)
+        end
+    end
+    k:box(x,b.h,z+0.45,w+0.36,0.37,1.14,slate)
+end
+
 function Details.roof(k,b,color,p)
     local w,h,d = b.w,b.h,b.d
-    if b.style == "luxury" then
+    if p.roof=="hip" then
         Kit.spire(k,w+0.28,d+0.28,h,h+3.36,M.roof+0x465854)
         k:box(0,h-0.09,0,w+0.42,0.22,d+0.42,stone)
-    elseif b.style=="quay" and b.seed%3==2 then
+    elseif p.roof=="steps" then
         Paint.sheet(k,0,h,0,w,d,slate)
-        if k.detail<2 then
+        if k.detail<3 then
             k:box(0,h+0.21,0,w+0.52,0.47,d+0.52,p.trim)
             k:box(0,h+0.88,d/2-0.18,w*0.65,0.89,0.62,color)
             k:box(0,h+1.36,d/2-0.2,w*0.68,0.18,0.91,p.trim)
             k:box(0,h+1.28,d/2-0.16,w*0.31,1.16,0.72,color)
         end
-    elseif b.style=="quay" or b.seed%4==0 then
-        local side = b.seed%3==0
+    elseif p.roof=="gable" or p.roof=="ridge" then
+        local side = p.roof=="ridge"
         Kit.gable(k,0,0,w+0.27,d+0.28,h,h+2.7,color,slate,side)
         if k.detail<2 then gable(k,b,p,side) end
     else
         k:box(0,h,0,w+0.28,0.36,d+0.28,slate)
-        if b.seed%3 == 1 then k:box(-w/5,h+0.87,0,w/3,1.74,d*0.52,color) end
+        if p.fixture=="tank" then
+            tank(k,w,h,d)
+        elseif b.seed%3==1 then
+            k:box(-w/5,h+0.87,0,w/3,1.74,d*0.52,color)
+        end
     end
     k:box(w/4,h+0.96,-d/4,0.89,3.22,1.13,color)
     if k.detail > 1 then return end

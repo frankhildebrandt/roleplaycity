@@ -47,6 +47,7 @@ assert(front >= 880 and rear >= 739)
 
 -- Load both rows of quay shops before enumerating the actual entrance registry.
 for _, x in ipairs({-48, 0, 48}) do world.grid:at(x,0) end
+local stalls = {}
 path = walk(world, Game.radius, true)
 for _, door in pairs(world.objects.entrances) do
     if Airfield.contains(door.x, door.z) then
@@ -54,6 +55,8 @@ for _, door in pairs(world.objects.entrances) do
         for side = -1, 1, 2 do
             assert(not world:blocked(door.x + side*door.sin, door.z + side*door.cos, Game.radius))
         end
+    elseif door.cubicle then
+        stalls[#stalls + 1] = door
     else
         check(door.x, door.z, door.sin, door.cos, 0.52)
         playable = playable + 1
@@ -108,3 +111,22 @@ end
 print(("Checked %d walkway centres with the parked fleet"):format(samples))
 require("tests.alley_steps")
 require("tests.alley_mesh")
+
+-- From an interior stall the route uses the washroom slider and the street entrance.
+local diner = require("games.linden.island.atlas").targets.klintmorrow.origin
+local function openAt(x, z)
+    local visitor = {x = diner.x + x, z = diner.z + z, state = {floor = 0}}
+    local door = assert(world:nearDoor(visitor, 0.4))
+    world.open[door.id] = true
+end
+openAt(0, 0.16)
+local morrow = require("games.linden.klint.houses.morrow")
+for _, room in ipairs(morrow.rooms) do
+    if room[3] == "WC" then openAt(room.entry, morrow.doors) end
+end
+Game.updateDoors(world, {}, 0.8, Game.radius)
+path = walk(world, Game.radius, true)
+assert(#stalls == 5)
+for _, door in ipairs(stalls) do
+    check(door.x, door.z, door.sin, door.cos, 0.52)
+end

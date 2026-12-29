@@ -15,11 +15,13 @@ void slabs(vec2 grid, float near, float pixel, inout vec3 color, inout Finish fi
 
 // Old and new patches, polished where the wheels run.
 void asphalt(float wheel, float near, inout vec3 color, inout Finish finish) {
-    float patches = noiseOn(level, 0.023).a - 0.5;
+    vec4 patches = noiseOn(level, 0.023);
+    float mottling = noiseOn(level, 0.147).r - 0.5;
     color = mix(color, vec3(dot(color, vec3(0.333))), 0.5) * vec3(0.96, 0.95, 0.93);
-    color *= 1.0 + 0.22 * patches + 0.06 * wheel;
+    color *= 1.0 + 0.35 * (patches.a - 0.5) + near * 0.24 * mottling + 0.045 * wheel;
     repair(near, color);
     apply(material(ASPHALT, level, vec2(0.0)), level, color, finish);
+    finish.gloss += 0.027 * wheel + 0.04 * (patches.r - 0.5);
 }
 
 // The painted colour of the terrain tells its material. Uneven thresholds roughen the borders.
@@ -149,7 +151,9 @@ void street(float dist, inout vec3 color, inout Finish finish) {
     vec2 p = position.xz;
     if (color.r < 0.6) {
         float track = abs(abs(mod(p.y + 11.5, 48.0) - 24.0) - 1.56);
-        asphalt(1.0 - smoothstep(0.10, 0.50, abs(track - 0.76)), near, color, finish);
+        // The quay has straight wheel tracks. Dark city roads turn independently of the quay grid.
+        float wheel = smoothstep(0.27, 0.36, color.r) * (1.0 - smoothstep(0.10, 0.50, abs(track - 0.76)));
+        asphalt(wheel, near, color, finish);
         return;
     }
     vec2 slab = floor(p * vec2(0.5, 1.0));

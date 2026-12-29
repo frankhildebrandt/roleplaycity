@@ -6,6 +6,7 @@ local furnish = {
 }
 
 return function(objects)
+    require("games.linden.klint.kcpd").install(objects)
     local first = #objects.all + 1
     require("games.linden.placements.ironhook")(objects)
     for _, site in ipairs(stores) do furnish[site.id](objects, site.origin) end

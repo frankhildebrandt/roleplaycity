@@ -14,11 +14,15 @@ from recipes import MODELS
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kcpd", action="store_true", help="Build Klint police variants")
     parser.add_argument("models", nargs="*", help="Asset IDs, e.g. polizei_funkgeraet")
     parser.add_argument("--output", type=Path, default=ROOT / "assets/objects")
     parser.add_argument("--work", type=Path, default=ROOT / "build/polizei/source")
     args = parser.parse_args()
     recipes = {"polizei_" + f.__name__: f for f in MODELS}
+    if args.kcpd:
+        from kcpd import RECIPES
+        recipes = RECIPES
     for name in args.models:
         if name not in recipes:
             parser.error(f"Unknown ID {name}. Available: {', '.join(recipes)}")

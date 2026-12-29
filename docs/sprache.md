@@ -2,7 +2,15 @@
 
 Mit **V** sprichst du in der Nähe und mit **B** schaltest du dein Mikrofon stumm. Deine Wahl unter
 **O → Sprache** gilt auch am Telefon. Du kannst dort die Sprachaktivierung und ihre Empfindlichkeit
-einstellen. Die Wiedergabe unter **O → Ton → Stimmen im Raum** ändert nichts am Mikrofon.
+einstellen.
+
+Unter **O → Ton** regelst du **Sprachchat in der Nähe** und **Telefon** jeweils von
+**Aus** bis **100 %**. Beide starten bei der bisherigen Lautstärke. So kannst du
+während eines Anrufs die Stimmen auf der Straße leiser stellen. Dein Mikrofon
+und die Spielgeräusche bleiben gleich laut. **Übernehmen** speichert die Mischung,
+**Esc** verwirft die Vorschau. **M** schaltet beide Sprachkanäle zusammen stumm.
+
+Unter **Stimmen im Raum** wählst du die Wiedergabe für Gespräche in der Nähe.
 
 | Wiedergabe | Was du hörst |
 | --- | --- |

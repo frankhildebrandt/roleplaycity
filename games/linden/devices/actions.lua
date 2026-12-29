@@ -106,6 +106,12 @@ function Actions:control(view, dt)
     self:sync(view)
     if not window.focused() then return true end
     if not self.device then
+        local station = require("games.linden.klint.rental.locations").pressed(view.me)
+        if station then
+            self.device,self.app = "conway","conway"
+            self.counter = require("games.linden.klint.rental.menu").open(self,view,station)
+            return true
+        end
         if Package.open(self, view) then return true end
         if not self:clicked() then return false end
         self:launch("phone", view)

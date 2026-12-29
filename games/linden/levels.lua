@@ -5,6 +5,7 @@ local Floors = require("games.linden.placements.polizei.etagen")
 local Lookout = require("games.linden.island.lookout")
 local Walkways = require("games.linden.walkways.plan")
 local Route = require("games.linden.klint.expressway.route")
+local Station = require("games.linden.klint.kcpd.site")
 local Levels = {}
 
 -- Straight flights share a seat layer. The signed rise belongs to the individual deck.
@@ -68,7 +69,7 @@ end
 
 -- Validate props and saved positions against the same rotated layout.
 function Levels.supports(objects, level, x, z)
-    if z > 10000 then return Levels.road(level, x, z) ~= nil end
+    if z > 10000 then return Station.height(level,x,z) ~= nil or Levels.road(level, x, z) ~= nil end
     if not objects or not objects.upperFloor then return false end
     local rise = progress(objects, x, z)
     if rise then return (level == 3 and rise > 0 and rise < 1) or (level == 1 and rise == 1) end
@@ -99,7 +100,7 @@ end
 function Levels.rise(objects, level, x, z)
     if not level or level == 0 then return 0 end
     if z > 10000 then
-        local deck = Levels.road(level, x, z)
+        local deck = Station.height(level,x,z) or Levels.road(level, x, z)
         return deck and deck - objects.height(x, z) or 0
     end
     if level == Walkways.level then
@@ -144,8 +145,15 @@ function Levels.view(world, level)
         end)
     end
     if level == Route.level or level == Route.lower then Route.attach(view, world) end
+    if level == Route.level or level == Route.lower then
+        local drive = view.blocked
+        function view:blocked(x,z,radius,player)
+            if Station.inside(x,z) then return world.blocked(self,x,z,radius,player) end
+            return drive(self,x,z,radius,player)
+        end
+    end
     function view:height(x, z)
-        if z > 10000 then return Levels.road(level, x, z) or world:height(x, z) end
+        if z > 10000 then return Station.height(level,x,z) or Levels.road(level, x, z) or world:height(x, z) end
         return world:height(x, z) + Levels.rise(world.objects, level, x, z)
     end
     world.views[level] = view
@@ -153,8 +161,11 @@ function Levels.view(world, level)
 end
 
 -- Straight flights use landing height. Return stairs use the side of the central rail.
-function Levels.advance(world, player)
-    if player.z > 10000 then return Route.advance(player) end
+function Levels.advance(world, player, previousZ)
+    if player.z > 10000 then
+        if Station.inside(player.x,player.z) then return Station.advance(player,previousZ) end
+        return Route.advance(player)
+    end
     local site, u, v = Walkways.locate(player.x, player.z)
     if site then return Walkways.advance(player, site, u, v) end
     local rise = progress(world.objects, player.x, player.z)

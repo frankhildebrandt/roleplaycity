@@ -11,8 +11,14 @@ local Options = require("games.linden.settings.options")
 local Panel = require("games.linden.ui.panel")
 local Game = require("games.linden")
 local Style = require("games.linden.client")
+local shader = require("engine.client.shader")
 local Solo = {}
 Solo.__index = Solo
+
+-- A map reload rebuilds the renderer, but the running binary still writes the original GPU buffers.
+local function graphicsLayout()
+    return shader("frame.glsl") .. shader("lamp_block.glsl")
+end
 
 -- One in-process simulation. No sockets, account, persistent profiles, microphones or publish endpoint.
 function Solo.new(id, hidden)
@@ -28,11 +34,18 @@ function Solo.new(id, hidden)
         session={players=sim.players, id=1, inbox={}}, settings={values=Options.read()}, photos=Style.photos.new(fonts),
     }, Solo)
     self.scene:configure(Options.graphics(self.settings.values))
-    packs.reloadMap = function() return require("games.linden.labor.map")(self) end
+    local layout = graphicsLayout()
+    packs.reloadMap = function()
+        local ok, current = pcall(graphicsLayout)
+        if not ok or current ~= layout then
+            return nil, "Grafikdaten geändert. Bitte das Lua-Labor mit dem passenden Client neu starten."
+        end
+        return require("games.linden.labor.map")(self)
+    end
     self.dispatch = function(action)
         if action == "camera" then camera.first = not camera.first
         elseif action == "capture" then camera.locked = not camera.locked
-        elseif action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
+        elseif action == "lock" or action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
     end
     self:reload(true)
     if id == "ironhook" then self.admin = Admin.new(self) end
@@ -125,15 +138,17 @@ end
 
 function Solo:badge(lab)
     require("games.linden.labor.badge")(lab, self.fonts, self.me)
+    if self.admin and require("games.linden.klint.kcpd.menu").prompt(self.me,self.fonts,self.world) then return end
+    if self.admin and require("games.linden.klint.rental.prompt")(self.admin:view(),self.fonts) then return end
     if self.admin and require("games.linden.klint.transit.routes").near(self.me) then
         return require("games.linden.klint.transit.menu").prompt(self, self.fonts)
     end
     local w, h = window.size()
-    local keys = self.admin and "I   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
+    local keys = self.admin and "Tab   Karte      I   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
     local note = self.note or (keys.."      R   Zum Start      M   MCP " ..
         (self.packs.bridge and "trennen" or "verbinden") .. "      F6   Foto      Esc   Ende")
-    overlay.rect(w/2-math.min(336,w/2-12), h-56, math.min(672,w-24), 34, 12, 0xdf11232a)
-    Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(640,w-48), "center")
+    overlay.rect(w/2-math.min(382,w/2-12), h-56, math.min(764,w-24), 34, 12, 0xdf11232a)
+    Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(732,w-48), "center")
 end
 
 function Solo.run(id)

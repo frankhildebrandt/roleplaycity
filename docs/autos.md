@@ -18,6 +18,8 @@ Beim Ausparken kannst du eng einschlagen. Bei höherem Tempo wird die Lenkung ru
 
 Beim Aussteigen sucht das Spiel Platz an der Fahrertür, dann an der anderen Seite und vor oder hinter dem Wagen. Ist alles versperrt, rangiere ein Stück weiter.
 
+Auf Klint vermietet [Conway Car Rental](fahrzeuge-touren.md#conway-car-rental-auf-klint) drei Modelle mit Tankkarte und sieben Rückgabestellen.
+
 ## Wo stehen die Autos?
 
 Die Karte bringt dich mit **Tab** an die folgenden Orte. Die [Startplätze](../games/linden/vehicles/parking.lua) gelten für eine frische Spielwelt. Nach der Fahrt bleibt der Wagen dort, wo du ihn abstellst. Bei einem Verbindungsabbruch hält er sofort an und der Sitz wird frei.

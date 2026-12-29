@@ -1,7 +1,7 @@
 local M = require("games.linden.scenery.materials")
 local iron, oxide = M.iron+0x353d40,M.iron+0x763e31
 local stone, base = M.concrete+0x79776d,M.concrete+0x555753
-local road, stripe, yellow = M.asphalt+0x333536, M.chalk+0xc9c4b4,M.chalk+0xc08d41
+local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4,M.chalk+0xc08d41
 
 -- Use the radial offsets at each station to keep both sides of the sloping deck continuous.
 return function(k,p)

@@ -21,7 +21,7 @@ local function measure(profile, amount)
 end
 
 -- Client and server use the same per-mille reading. The charge is always recomputed at the car.
-function Assistance.offer(car)
+function Assistance.offer(car, rental)
     if car.speed ~= 0 then return end
     local site, bay = Stations.nearest(car)
     local p = Power.spec(car)
@@ -58,8 +58,10 @@ function Assistance.offer(car)
     end
     if energy >= 999 then return {title = site.name, desc = charge and "Akku voll" or "Tank voll"} end
     local price, desc, rate = measure(p, 1000 - energy)
-    return {action = pump, title = charge and "Aufladen" or "Tanken", price = math.max(1, price),
-            desc = desc, detail = site.name .. " · " .. rate, refill = 1}
+    local card = rental and rental == car.id
+    return {action = pump, title = charge and "Aufladen" or "Tanken", card = card,
+            price = card and 0 or math.max(1, price), desc = desc, refill = 1,
+            detail = site.name .. " · " .. (card and "Conway-Tankkarte" or rate)}
 end
 
 function Assistance.prompt(car)
@@ -72,15 +74,22 @@ end
 -- The client confirms an exact amount. Change the shared vehicle only after the debit is durable.
 function Assistance.buy(sim, player, action, draft, commit)
     local id, kind, price, payment = action:match("^service (%d+) (%a+) (%d+) (%a+)$")
-    if payment ~= "cash" and payment ~= "bank" then return "invalid" end
+    if payment ~= "cash" and payment ~= "bank" and payment ~= "card" then return "invalid" end
     local fleet, state = sim.world.vehicles, player.state
     local car = fleet and fleet.list[state.car]
     if not car or car.driver ~= player.id or tostring(car.id) ~= id or car.speed ~= 0
         or not state.sitting or state.ragdoll or draft.rest > 0 then return "busy" end
-    local offer = Assistance.offer(car)
+    local lease = player.economy.lease
+    local covered = lease and lease.kind == car.kind and player.rental == car and car.keeper == player
+    local offer = Assistance.offer(car, covered and car.id)
     if kind ~= offer.action or tostring(offer.price) ~= price then return "changed" end
-    if draft[payment] < offer.price then return "funds" end
-    draft[payment] = draft[payment] - offer.price
+    if payment == "card" then
+        if not offer.card then return "changed" end
+    else
+        if offer.card then return "changed" end
+        if draft[payment] < offer.price then return "funds" end
+        draft[payment] = draft[payment] - offer.price
+    end
     if not commit(sim, player, draft) then return "error" end
     if kind == "repair" or kind == "help" and car.damage == 1 then Damage.repair(car) end
     if offer.refill then car.energy = offer.refill end

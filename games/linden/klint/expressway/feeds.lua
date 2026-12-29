@@ -116,7 +116,7 @@ for _,path in ipairs(Feeds.paths) do
 end
 
 local function approach(k,entry)
-    k:box(0,0.049,-3.1,5.6,0.125,6.2,M.asphalt+0x333536)
+    k:box(0,0.049,-3.1,5.6,0.125,6.2,M.road+0x333536)
     if k.detail>=3 then return end
     local arrow = k:at(0,0.12,-3,entry and 0 or 180)
     local paint = M.chalk+0xd2cabb

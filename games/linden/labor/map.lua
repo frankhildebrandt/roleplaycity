@@ -24,6 +24,7 @@ local function prepare(ui)
     local solo = require("games.linden.labor.solo")
     me.x, me.z, me.yaw = ui.me.x, ui.me.z, ui.me.yaw
     assert(not sim.world:blocked(me.x, me.z, game.radius), "Neue Karte blockiert deinen Standort")
+    require("games.linden.labor.rental")(ui,sim,me)
     sim.world.occupants:update(me)
     sim.interest:update(me)
     sim.world.environment = ui.world.environment
@@ -44,8 +45,10 @@ end
 return function(ui)
     local state = ui.me.state
     if ui.admin and ui.admin.menu then return nil, "Adminmenü schließen" end
-    if ui.photos.mode or ui.photos.shot or ui.me.speed ~= 0 or state.floor ~= 0 or state.sitting
-        or state.car or state.carry or state.lift or state.depth or state.bed or state.climb or state.ragdoll then
+    local car = ui.me.rental
+    local parked = car and state.car==car.id and car.driver==ui.me.id and car.speed==0
+    if ui.photos.mode or ui.photos.shot or ui.me.speed ~= 0 or state.floor ~= 0
+        or ((state.sitting or state.car) and not parked) or state.carry or state.lift or state.depth or state.bed or state.climb or state.ragdoll then
         return nil, "Zum Neuladen auf ebenem Boden stehen bleiben und den Fotomodus schließen"
     end
     local saved = unload()

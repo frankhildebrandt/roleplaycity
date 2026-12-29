@@ -6,11 +6,17 @@ vorige Einstellung zurück. Die Seite **Sprache** regelt das Mikrofon getrennt.
 
 | Regler | Zu hören | Vorgabe |
 | --- | --- | --- |
-| Spielgeräusche | Alle vier Gruppen gemeinsam | 75 % |
+| Spielgeräusche | Insel & Wetter, Schritte, Fahrzeuge und Aktionen gemeinsam | 75 % |
 | Insel & Wetter | Wind, Regen, Donner und Brandung | 62,5 % |
 | Schritte | Eigene Schritte, Landungen und Personen in der Nähe | 75 % |
 | Fahrzeuge | Türen, Motor, Fahrt und Bremsen | 62,5 % |
 | Aktionen | Gebäudetüren, Gegenstände, Inventar und Zahlungen | 75 % |
+| Sprachchat in der Nähe | Stimmen in deiner Umgebung | 100 % |
+| Telefon | Stimme am anderen Ende der Leitung | 100 % |
+
+Die beiden [Sprachregler](sprache.md) wirken unabhängig voneinander und von den
+Spielgeräuschen. Mit **M** schaltest du beide zusammen stumm und wieder ein.
+Die gewählten Lautstärken bleiben dabei erhalten.
 
 Am Strand kommen die Wellen aus Richtung Wasser. Innenräume dämpfen Wetter und
 Außengeräusche. Die Kamera bestimmt, was links und rechts zu hören ist. Der

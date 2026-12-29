@@ -90,6 +90,27 @@ speak(0, quarter)
 assert(stats.left > stats.right)
 speak(0)
 local front = stats.samples
+-- The same Opus frame must retain the direction and phone routing at independent playback levels.
+voice.nearVolume = 0.5
+speak(0)
+for channel = 1, 2 do
+    local ratio = Signal.energy(stats.samples, channel) / Signal.energy(front, channel)
+    assert(math.abs(ratio - 0.5) < 0.002)
+end
+voice.nearVolume = 0
+speak(0)
+assert(stats.left == 0 and stats.right == 0 and voice:level(2) > 0)
+voice:direct("567", packet, 0)
+assert(stats.left == 0.85 and stats.right == 0.85)
+voice.callVolume = 0.25
+voice:direct("567", packet, 1)
+assert(stats.left == 0.85 * 0.25 and stats.left == stats.right)
+voice.callVolume, voice.nearVolume = 0, 1
+voice:direct("567", packet, 2)
+assert(stats.left == 0 and stats.right == 0)
+speak(0)
+assert(stats.samples == front and stats.opens == 0)
+voice.callVolume = 1
 speak(0, math.pi)
 assert(stats.samples ~= front)
 speak(0, 0, math.pi/4)
@@ -99,6 +120,11 @@ assert(above ~= front and above == stats.samples)
 voice.headphones = false
 speak(1, quarter)
 assert(not stats.samples and stats.left > stats.right)
+local left, right = stats.left, stats.right
+voice.nearVolume = 0.5
+speak(2, quarter)
+assert(stats.left == left * 0.5 and stats.right == right * 0.5)
+voice.nearVolume = 1
 voice.headphones = true
 voice:direct("567", packet, 0)
 assert(not stats.samples and stats.left == stats.right and not voice.listeners[0].filter)

@@ -6,10 +6,10 @@ local filler, fresh = Materials.concrete + 0x8c877c, Materials.concrete + 0xb9ae
 
 function M.teerflicken(k)
     local edge = {1,1.08,1.16,0.91,0.83,1.06,1.03,1.11,0.99,0.75,1,1.17,0.97,1.22,0.86,0.91}
-    P.spot(k,0,0.005,0, 0.537,0.343,0x554f49,edge)
-    P.spot(k,0,0.007,0, 0.503,0.321,Materials.asphalt+0x777470,edge)
+    P.spot(k,0,0.005,0, 0.537,0.343,Materials.asphalt+0x242323,edge)
+    P.spot(k,0,0.007,0, 0.503,0.321,Materials.road+0x303030,edge)
     for i = 1, 7 do
-        P.sheet(k,math.sin(i*2)*0.396,0.009,math.sin(i*1.19)*0.171, 0.027+i%3*0.011,0.019,0x88847b,i*11)
+        P.sheet(k,math.sin(i*2)*0.396,0.009,math.sin(i*1.19)*0.171, 0.027+i%3*0.011,0.019,0x55514a,i*11)
     end
 end
 

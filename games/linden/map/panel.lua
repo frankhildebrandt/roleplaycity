@@ -66,7 +66,7 @@ local function listing(map, l, player, accent)
 end
 
 local function details(map, l, player, over, accent)
-    local restricted = Airfield.contains(player.x, player.z)
+    local restricted = Airfield.restrictsTravel(player)
     local disabled = restricted or player.state.sitting
     local fonts, go, target = map.fonts, l.go, l.targets[map.index]
     local name = target.name

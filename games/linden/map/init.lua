@@ -56,7 +56,7 @@ function Map:locate(pin, player)
 end
 
 local function travel(map, player, dispatch)
-    if player.state.sitting or Airfield.contains(player.x, player.z) then return end
+    if player.state.sitting or Airfield.restrictsTravel(player) then return end
     local target = Layout.groups[map.group][map.index]
     map:cancel()
     dispatch("travel:" .. target.id)

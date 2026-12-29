@@ -45,6 +45,7 @@ end
 
 function Runtime.depart(world, player)
     if world.vehicles then world.vehicles:leave(player) end
+    if player.rental then require("games.linden.klint.rental.service").release(world,player) end
     if player.admin then require("games.linden.admin.vehicles").release(world, player) end
     if world.props then world.props:leave(player) end
     if world.occupants then world.occupants:remove(player) end

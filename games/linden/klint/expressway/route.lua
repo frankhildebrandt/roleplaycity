@@ -1,3 +1,4 @@
+local Garage = require("games.linden.klint.kcpd.ramp")
 local Ramps = require("games.linden.klint.expressway.ramps")
 local Belt = require("games.linden.klint.expressway.belt")
 local Clover = require("games.linden.klint.expressway.clover")
@@ -10,9 +11,13 @@ function Route.spur(z)
     return min(9,2+(z-12268)/12,(12576-z)/8)
 end
 
--- Only the cloverleaf has two possible heights for the same coordinates.
+-- The lower layer serves both the harbour spur and the station basement.
 function Route.deck(x,z,level)
     if z < 11604 or z > 12576 then return end
+    if level==Route.lower or level==nil then
+        local basement = Garage.height(x,z)
+        if basement then return basement end
+    end
     if abs(x-24) <= 7.8 and z >= 12148.4 and (level==Route.lower or abs(z-12168)>7.8) then
         return Route.spur(z)
     end
@@ -22,6 +27,7 @@ end
 
 function Route.layer(x,y,z)
     if z < 11604 then return 0 end
+    if Garage.layer(x,y,z) then return Route.lower end
     local floor = (y or 0)<5.5 and Route.lower or Route.level
     local h = Route.deck(x,z,floor)
     if not h or abs((y or 0)-h)>=0.8 then return 0 end
@@ -41,7 +47,11 @@ function Route.surface(world,car,x,z)
 end
 
 function Route.advance(player)
-    local level = player.state.floor
+    local level = player.state.floor or 0
+    if Garage.entry(player.x,player.z) then
+        player.state.floor = Route.lower
+        return
+    end
     local height = Route.deck(player.x,player.z,level)
     if level==Route.level or level==Route.lower or (height and height<0.6) then
         player.state.floor = height and Route.layer(player.x,height,player.z) or 0

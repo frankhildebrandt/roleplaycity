@@ -15,18 +15,22 @@ function Stations.localPoint(site, x, z)
     return dx*site.c - dz*site.s, dz*site.c + dx*site.s
 end
 
-local function add(id, name, x, z, horizontal)
+local function station(id, name, x, z, horizontal, lanes, spacing)
     local site = {
         id = "fjord_" .. id, name = "Fjordfunke " .. name, x = x, z = z,
         yaw = horizontal and math.pi/2 or 0, c = horizontal and 0 or 1, s = horizontal and 1 or 0,
-        bays = {},
+        bays = {}, lanes = lanes or Stations.lanes,
     }
-    for i, kind in ipairs(Stations.lanes) do
-        local offset = (i - 1) * Stations.spacing
+    for i, kind in ipairs(site.lanes) do
+        local offset = (i - 1) * (spacing or Stations.spacing)
         local u, v = Stations.point(site, offset, 0)
         site.bays[kind] = {x = u, z = v, yaw = site.yaw, offset = offset}
     end
-    Stations.list[#Stations.list + 1] = site
+    return site
+end
+
+local function add(...)
+    table.insert(Stations.list, station(...))
 end
 
 add("nordwall", "Nordwall", -90, -264)
@@ -37,10 +41,17 @@ add("forst", "Tannengrund", -2882, -2512)
 add("silbersee", "Silbersee", 510, -2868, true)
 add("oststrand", "Oststrand", 2960, -2108, true)
 
+-- Klint's pumps use the existing yards, without a workshop or a graded forecourt.
+local energy = {"fuel", "electric"}
+Stations.ironhook = station("ironhook", "Ironhook", 177, 13046, true, energy)
+Stations.eastbank = station("eastbank", "Eastbank", 1006, 12151.5, true, energy, 4.8)
+Stations.klint = {Stations.ironhook, Stations.eastbank}
+
 -- Return a drivable destination and the straight-line distance in metres.
 function Stations.closest(x, z)
     local nearest, best = nil, math.huge
-    for _, site in ipairs(Stations.list) do
+    local list = z > 10000 and Stations.klint or Stations.list
+    for _, site in ipairs(list) do
         local distance = (x - site.x)^2 + (z - site.z)^2
         if distance < best then nearest, best = site, distance end
     end
@@ -60,7 +71,7 @@ function Stations.nearest(car)
         w, d = w - width*c - depth*s, d - depth*c - width*s
     end
     if abs(z) > d+epsilon then return end
-    for _, kind in ipairs(Stations.lanes) do
+    for _, kind in ipairs(site.lanes) do
         if abs(x - site.bays[kind].offset) <= w+epsilon then return site, kind end
     end
 end

@@ -15,6 +15,7 @@ local function strip(k,a,b,l,h,r,t,color)
     local p,q = bx+b.nx*r,bz+b.nz*r
     local left,right = 0.041+h*a.h,0.041+h*b.h
     local top,endHeight = 0.041+t*a.h,0.041+t*b.h
+    if r==1.5 and a.crossing then top,endHeight=0.172,0.172 end
     k:tri(u,left,v, m,top,n, p,endHeight,q,color)
     k:tri(u,left,v, p,endHeight,q, x,right,z,color)
 end
@@ -41,10 +42,27 @@ local function stones(k,a,b)
     end
 end
 
+-- Extend slabs behind the lamp line to the house fronts. Keep the inner radius clear at turns.
+local function rear(k,a,b)
+    local da,db = a.depth or 1.5,b.depth or 1.5
+    local x,z = a.x-k.ox,a.z-k.oz
+    local u,v = b.x-k.ox,b.z-k.oz
+    local ax,az,bx,bz = x+a.nx*da,z+a.nz*da,u+b.nx*db,v+b.nz*db
+    local h,t = 0.041+0.131*a.h,0.041+0.131*b.h
+    if a.crossing then h,t=0.172,0.172 end
+    if da>1.5 then k:tri(x+1.5*a.nx,h,z+1.5*a.nz,ax,h,az,bx,t,bz,walk) end
+    if db>1.5 then k:tri(x+1.5*a.nx,h,z+1.5*a.nz,bx,t,bz,u+1.5*b.nx,t,v+1.5*b.nz,walk) end
+    if k.detail then
+        k:tri(ax,h,az,ax,-0.025,az,bx,-0.025,bz,face)
+        k:tri(ax,h,az,bx,-0.025,bz,bx,t,bz,face)
+    end
+end
+
 function Curb.top(k,a,b)
     strip(k,a,b,0,0.116,0.048,0.15,bevel)
     if k.detail==0 then stones(k,a,b) else strip(k,a,b,0.048,0.15,0.31,0.147,granite[1]) end
     strip(k,a,b,0.31,0.147,1.5,0.131,walk)
+    rear(k,a,b)
 end
 
 function Curb.draw(k,p)
@@ -53,11 +71,10 @@ function Curb.draw(k,p)
     k.ox,k.oz = p.x,p.z
     if p.corner then
         local x,z = p.corner.x-p.x,p.corner.z-p.z
-        k:tri(x,0.051,z,a.x-p.x,0.051,a.z-p.z,b.x-p.x,0.051,b.z-p.z,M.asphalt+0x383939)
+        k:tri(x,0.051,z,a.x-p.x,0.051,a.z-p.z,b.x-p.x,0.051,b.z-p.z,M.road+0x383939)
     end
     strip(k,a,b,0,0,0,0.116,face)
     Curb.top(k,a,b)
-    strip(k,a,b,1.5,0.131,1.5,-0.064,face)
     if k.detail<2 then strip(k,a,b,-0.157,0.015,0,0.015,gutter) end
 end
 

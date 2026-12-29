@@ -1,3 +1,4 @@
+local Morrow = require("games.linden.klint.houses.morrow")
 local M = require("games.linden.scenery.materials")
 local mark = require("games.linden.klint.houses.marks")
 local stores = require("games.linden.klint.stores")
@@ -12,14 +13,26 @@ function Retail.fit(cell, b)
         if site.origin.x == b.x then
             local x,z = b.x,site.origin.z
             b.store = site
-            cell.venues = {{target=site, x=x, z=z-6, rx=7, rz=6}}
+            local diner = site.mark=="fork"
+            local depth = diner and Morrow.back or 12
+            cell.venues = {{target=site,x=x,z=z-depth/2,rx=diner and 9 or 7,rz=depth/2}}
             local function solid(u,v,w,d,h,y)
                 cell.solids[#cell.solids+1] = {x=x+u,z=z+v,w=w,d=d,h=h,y=y or 0,volume=true}
             end
-            solid(0,-6-b.d/2,b.w,b.d-12,b.h)
-            solid(0,-6,14,12,b.h-3.75,3.75)
+            local function section(start,finish,width)
+                local v = -(start+finish)/2
+                solid(0,v,width,finish-start,b.h-3.75,3.75)
+                for s=-1,1,2 do
+                    solid(s*(b.w+width)/4,v,(b.w-width)/2,finish-start,b.h)
+                end
+            end
+            solid(0,-(b.d+depth)/2,b.w,b.d-depth,b.h)
+            section(0,diner and Morrow.front or depth,14)
+            if diner then
+                section(Morrow.front,depth,18)
+                Morrow.fit(solid)
+            end
             for s = -1,1,2 do
-                solid(s*(b.w+14)/4,-6,b.w/2-7,12,b.h)
                 solid(s*4.1,0,5.8,0.22,3.75)
             end
             if site.mark == "rook" then solid(6.4,-6.82,1.2,5.64,2.44) end
@@ -41,17 +54,19 @@ local function room(k, site, z)
     local market, diner = site.mark=="rook", site.mark=="fork"
     local backing = diner and M.brick+0x895244 or M.plaster+(market and 0xcac5ad or 0x686461)
     local floor = market and M.concrete+0xada997 or M.planks+(diner and 0x684636 or 0x46382f)
-    k:box(0,-0.05,z-6,14,0.12,12,floor)
-    k:box(0,3.88,z-6,14.4,0.26,12,market and 0xbab9ad or 0x393532)
-    k:box(0,1.87,z-12.1,14.4,3.76,0.2,backing)
+    local d = diner and Morrow.front or 12
+    local center = z-d/2
+    k:box(0,-0.05,center,14,0.12,d,floor)
+    k:box(0,3.88,center,14.4,0.26,d,market and 0xbab9ad or 0x393532)
+    if diner then Morrow.draw(k,z) else k:box(0,1.87,z-12.1,14.4,3.76,0.2,backing) end
     for s = -1,1,2 do
-        k:box(7.1*s,1.87,z-6,0.2,3.76,12,backing)
-        k:box(6.99*s,0.52,z-6,0.055,1.04,12,M.planks+site.color)
-        k:box(6.96*s,1.05,z-6,0.08,0.044,12,site.ink)
+        k:box(7.1*s,1.87,center,0.2,3.76,d,backing)
+        k:box(6.99*s,0.52,center,0.055,1.04,d,M.planks+site.color)
+        k:box(6.96*s,1.05,center,0.08,0.044,d,site.ink)
     end
     if k.detail > 0 then return end
     for i = -2,2 do
-        k:box(i*2.88,3.67,z-6,0.105,0.16,12,iron)
+        k:box(i*2.88,3.67,center,0.105,0.16,d,iron)
         for j = 1,3 do
             local v = z-4*j+2
             k:box(i*2.88,3.54,v,0.21,0.12,market and 2.15 or 0.21,iron)
@@ -66,7 +81,7 @@ local function room(k, site, z)
         groceries(k,site,z)
         for i = -6,6 do k:box(i,0.012,z-6,0.018,0.003,12,0x64645b) end
         for i = 1,11 do k:box(0,0.012,z-i,14,0.003,0.018,0x64645b) end
-    else
+    elseif not diner then
         for i = -3,3 do
             k:box(i*1.95,1.85,z-11.97,0.075,3.7,0.075,iron)
         end
@@ -120,6 +135,7 @@ end
 function Retail.label(fonts,site)
     local x,z = site.origin.x,site.origin.z
     local market = site.mark=="rook"
+    if site.mark=="fork" then Morrow.label(fonts,x,z) end
     local font = market and fonts.bold or fonts.serif
     font:sign(site.name,x,3.53,z+0.397,0.62,0,site.ink,0.055,market and 2 or 0)
     if market then
@@ -137,6 +153,7 @@ function Retail.lights(renderer,cell)
             renderer:light(x+3.45*s,3.19,z+v,6.9,site.light,1.38,true)
         end
     end
+    if site.mark=="fork" then Morrow.lights(renderer,x,z) end
     renderer:light(x,2.65,z+1.23,5.3,site.light,1.12,true)
 end
 

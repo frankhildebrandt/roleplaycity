@@ -16,7 +16,7 @@ def medallion():
     return image
 
 
-def schalter(m):
+def schalter(m, artwork=medallion):
     """The public face is +Z in game. Bays join at exactly 2.04 m."""
     m.solid("counter", (0, 0, .52), (2.04, .84, 1.04))
     m.box("navy", (0, 0, .495), (2.012, .729, .92), .027)
@@ -29,7 +29,7 @@ def schalter(m):
     m.box("sea", (0, -.361, .537), (1.862, .041, .593))
     m.box("navy", (0, -.387, .537), (1.807, .026, .559))
     m.disc("brass", (0, -.414, .542), .253, .052, "+y", 32)
-    m.panel(medallion(), (0, -.441, .542), .468, .468, sides=32)
+    m.panel(artwork(), (0, -.441, .542), .468, .468, sides=32)
     if not m.lod:
         for side in (-1, 1):
             for i in range(7):

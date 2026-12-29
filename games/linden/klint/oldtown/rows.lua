@@ -1,3 +1,5 @@
+local address = require("games.linden.klint.oldtown.addresses")
+local anchor = require("games.linden.klint.oldtown.anchor")
 local berths = require("games.linden.klint.oldtown.berths")
 local Plan = require("games.linden.klint.plan")
 local Parcels = require("games.linden.klint.oldtown.parcels")
@@ -24,13 +26,11 @@ local function path(points)
     end
 end
 
-local function breakers(x,z)
-    return z>12500 and x>408
-end
+local Homes = require("games.linden.klint.breakers.homes")
 
 -- Keep the loading door on the street and extend the seaward end of the shed.
 local function parcel(index,lane,seed,x,z,w,c,s)
-    local sparse = breakers(x,z)
+    local sparse = lane.style=="residential"
     local setback = sparse and 9+seed%6 or 6.14+floor(seed/11)%8*0.13
     local depth = 14 + floor(seed/31)%8
     local store = lane.style == "quay" or lane.style == "loft"
@@ -52,7 +52,8 @@ local function parcel(index,lane,seed,x,z,w,c,s)
     if not b then return end
     b.kind, b.seed, b.style = "block", seed, lane.style
     local base = lane.style=="quay" and 3 or lane.style=="loft" and 4 or 5
-    b.floors = sparse and 2+seed%2 or base+floor(seed/17)%4
+    b.floors = base+floor(seed/17)%4
+    if sparse then b.setback = setback end
     b.h = 3.95+(b.floors-1)*3.1
     Parcels.reserve(index,b)
     return b
@@ -62,7 +63,7 @@ local function frontage(index,lane,sign,houses)
     local length, sample = path(lane.points)
     local a = lane.points[1]
     local seed = floor(a.x*47+a.z*113+sign*199)%65521
-    local at = 2+seed%5
+    local at,number = 2+seed%5,sign==1 and 1 or 2
     while at+9 <= length do
         seed = (seed*173+1879)%65521
         local w = math.min(length-at,9.4+seed%13*0.61)
@@ -72,15 +73,19 @@ local function frontage(index,lane,sign,houses)
         local span = math.sqrt(dx*dx+dz*dz)
         if span >= w*0.93 then
             local b = parcel(index,lane,seed,(x+u)/2,(z+v)/2,w,sign*dx/span,-sign*dz/span)
-            if b then houses[#houses+1] = b end
+            if b then
+                b.address = number.." "..lane.name
+                if b.setback then Homes.assign(b,number) end
+                houses[#houses+1] = b
+            end
         end
-        local gap = breakers(x,z) and 9+seed%11 or (seed%9 == 0 and 3.8 or 0.53)
-        at = at+w+gap
+        local gap = lane.style=="residential" and 9+seed%11 or (seed%9 == 0 and 3.8 or 0.53)
+        at,number = at+w+gap,number+2
     end
 end
 
 local function courtyard(index,b)
-    if b.wharf or breakers(b.x,b.z) then return end
+    if b.wharf or b.home then return end
     local function try(w,d)
         local v = -b.d/2-d/2-3.74
         local box = Parcels.box(b.x+v*b.sin,b.z+v*b.cos,w,d,b.cos,b.sin)
@@ -95,12 +100,16 @@ local function courtyard(index,b)
         rear = try(5.8,4.2)
         if rear then rear.h, rear.seed, rear.shed = 3.4,b.seed,true end
     end
-    if rear then Parcels.reserve(index,rear) end
+    if rear then
+        rear.address = b.address.." Rear"
+        Parcels.reserve(index,rear)
+    end
     return rear
 end
 
 return function()
     local houses, index = {}, Parcels.index()
+    anchor(index,houses)
     local shop = 1
     for _, lane in ipairs(Plan.lanes) do
         local first = #houses+1
@@ -111,10 +120,12 @@ return function()
             shop = shop+1
         end
     end
+    Homes.ridge(index,houses)
     berths(index,houses)
     for i = 1, #houses do
         local rear = courtyard(index,houses[i])
         if rear then houses[#houses+1] = rear end
     end
+    for _,b in ipairs(houses) do address(b) end
     return houses
 end

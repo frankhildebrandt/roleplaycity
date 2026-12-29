@@ -64,7 +64,7 @@ local function build(site,p)
     local function pos(u,v)
         return p.x+c*u+s*v,p.z-s*u+c*v
     end
-    local x,z = pos(p.kind=="bay" and -1.42 or p.kind and 1.14 or 3.18,p.kind and 0 or 0.74)
+    local x,z = pos(p.kind=="bay" and -1.42 or p.kind and 1.14 or 3.18,p.kind and 0 or p.id=="breakers" and 1.48 or 0.74)
     site.part(pole,x,z,p.degrees)
     site.solid(x,z,0.24,0.24,3.33)
     local label = #p.lines > 3 and "01 - 06" or "0"..table.concat(p.lines,"  0")

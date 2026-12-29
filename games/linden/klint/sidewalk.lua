@@ -2,7 +2,8 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local feeds = require("games.linden.klint.expressway.feeds")
 local Plan = require("games.linden.klint.plan")
-local Walk = {}
+local stations = require("games.linden.klint.rental.stations")
+local Walk = {road=0.03}
 local joints, face, lip = 0x41413e, M.concrete+0x9b9587, M.concrete+0xd3cabb
 local gutter = M.asphalt+0x26292a
 local granite = M.palette(M.concrete,{0xb7ae9c,0xa9a89f,0xc1baad,0xaea797})
@@ -12,6 +13,8 @@ local central, depot = {{7.2,24},{28,36},{44,48}}, {{7.2,42}}
 
 -- Both ends of the high-speed network open onto ordinary streets at grade.
 local function spans(cell,across)
+    -- Booking yard and basement ramp on the north side of the KCPD block.
+    if across and cell.x==672 and cell.z==12000 then return {{7.2,19},{28,37},{45,48}} end
     if across and cell.lot=="station" then return central end
     if across and cell.lot=="depot" and cell.sz==-1 then return depot end
     local x,z = cell.x+24*cell.sx,cell.z+24*cell.sz
@@ -21,11 +24,19 @@ local function spans(cell,across)
         if not across then u,v=v,u end
         if u==15 and v==12 then return ramp end
     end
+    if not across then
+        for _,p in ipairs(stations) do
+            if x==p.streetX and (x-p.x)*cell.sx>0 then
+                local cut = (z-p.z)*cell.sz-p.apron.d/2
+                if cut>10.2 and cut<48 then return {{7.2,cut}} end
+            end
+        end
+    end
     return full
 end
 
 -- Collision queries may come from the server before a render tile exists.
-local cells = {}
+local cells,lanes = {},{}
 for _,block in ipairs(Plan.blocks) do
     for x=block.left+24,block.right,48 do
         for z=block.top+24,block.bottom,48 do
@@ -37,9 +48,32 @@ for _,block in ipairs(Plan.blocks) do
             local _,vertical = Plan.district(x+48*sx,z)
             if style~="park" or horizontal~="park" then cell.row=spans(cell,true) end
             if style~="park" or vertical~="park" then cell.column=spans(cell,false) end
+            -- A side street ends across the avenue from each park path. Keep the park curb straight.
+            if cell.row and not cell.column then
+                cell.gate = {width=5.5, border=1.25, top=0.022, trim=M.pavers+0x635a51}
+            elseif cell.column and not cell.row then
+                cell.gate = {width=z+24*sz==11976 and 3.5 or 2.5, border=0.22, top=0.018, trim=M.concrete+0x635f55}
+            end
             cells[x+z*2048]=cell
+            if style~="park" then
+                local function mark(u,v,axis)
+                    local key = u+v*2048
+                    local edges = lanes[key] or {}
+                    edges[axis] = true
+                    lanes[key] = edges
+                end
+                mark(x,z,"row")
+                mark(x,z,"column")
+                mark(x,z+48*sz,"row")
+                mark(x+48*sx,z,"column")
+                mark(x+48*sx,z+48*sz,"junction")
+            end
         end
     end
+end
+
+function Walk.lanes(x,z)
+    return lanes[x+z*2048]
 end
 
 function Walk.at(x,z)
@@ -63,11 +97,22 @@ local function surface(u,v,sections,apron)
 end
 
 function Walk.lift(x,z)
-    local cell = Walk.at(48*math.floor(x/48+0.5),48*math.floor(z/48+0.5))
-    if not cell or not (cell.row or cell.column) then return 0 end
-    local u,v = 24+(cell.x-x)*cell.sx,24+(cell.z-z)*cell.sz
-    if u<6 or v<6 then return 0 end
-    if u<=7.2 and v<=7.2 then return (7.2-u)^2+(7.2-v)^2<=1.44 and 0.15 or 0 end
+    local cx,cz = 48*math.floor(x/48+0.5),48*math.floor(z/48+0.5)
+    local edges = lanes[cx+cz*2048]
+    if not edges then return 0 end
+    local sx,sz = Plan.quadrant(cx,cz)
+    local u,v = 24+(cx-x)*sx,24+(cz-z)*sz
+    if (u<6 and edges.column) or (v<6 and edges.row) or (u<6 and v<6) then return Walk.road end
+    local cell = Walk.at(cx,cz)
+    if not cell then return 0 end
+    if cell.gate and (cell.column and v<=7.2 or cell.row and u<=7.2) then
+        if cell.column then u,v=v,u end
+        if v<=9 then return 0.15+0.031*math.max(0,1-(v-6)/0.32) end
+        if v<=11 and u<=cell.gate.width then return 0.15+(cell.gate.top-0.15)*(v-9)/2 end
+        return 0
+    end
+    if cx==672 and cz==12000 and v<=11 and (u>19 and u<28 or u>37 and u<45) then return Walk.road end
+    if u<=7.2 and v<=7.2 then return (7.2-u)^2+(7.2-v)^2<=1.44 and 0.15 or Walk.road end
     return math.max(surface(u,v,cell.row,cell.apron),surface(v,u,cell.column,cell.apron))
 end
 
@@ -97,6 +142,23 @@ local function stone(k,a,b,s,t,seed,radius)
             strip(k,a,dirt,s,t,0.04,0.184,0.32,0.154,joints)
         end
     end
+end
+
+-- Each half meets its neighbour on the park axis. Ease down to the existing paving behind the sidewalk.
+function Walk.gate(k,s,t,gate)
+    k:box(4.5*s,0.06,8.1*t,9,0.18,1.8,slabs[1])
+    local function point(x,z)
+        return {x=x,z=z,dx=0,dz=1,drop=0}
+    end
+    for i=0,5 do stone(k,point(i*1.2,6),point((i+1)*1.2,6),s,t,i) end
+    local inner = gate.width-gate.border
+    strip(k,point(0,9),point(inner,9),s,t,0,0.15,2,gate.top,M.flags+0xa39a8b)
+    strip(k,point(inner,9),point(gate.width,9),s,t,0,0.15,2,gate.top,gate.trim)
+    local x,lo,hi = gate.width*s,9*t,11*t
+    local a,b = 0.15,gate.top
+    if s~=t then lo,hi,a,b=hi,lo,b,a end
+    k:tri(x,a,lo,x,0,hi,x,0,lo,face)
+    k:tri(x,a,lo,x,b,hi,x,0,hi,face)
 end
 
 function Walk.corner(k,s,t)

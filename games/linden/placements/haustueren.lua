@@ -71,6 +71,7 @@ local function place(objects, item, spec, id)
             objects.solids:add(box, x - reach, z - reach, x + reach, z + reach)
         end
     end
+    return door
 end
 
 -- Only install entrance controllers in furnished island layouts, never for loose workshop previews.
@@ -95,6 +96,12 @@ function Doors.register(objects)
         local item = {x=origin.x, y=0, z=origin.z, yaw=0, c=1, s=0}
         local spec = {w=2.4, h=2.78, style="steel", swing=0, z=0.16}
         place(objects, item, spec, first + 10000 + index)
+        if site.id=="klintmorrow" then
+            item.y = 0.05
+            require("games.linden.klint.houses.washrooms").doors(function(stall,number)
+                return place(objects,item,stall,first + 10100 + number)
+            end)
+        end
     end
 end
 

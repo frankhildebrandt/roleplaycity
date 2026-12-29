@@ -75,6 +75,9 @@ end
 function Mirrors:update(world, items, camera, fov, aspect, now)
     if items ~= self.items then
         self.items, self.panels = items, Panels.collect(items, self.glasses)
+        for _,panel in ipairs(world.objects and world.objects.worldMirrors or {}) do
+            self.panels[#self.panels+1] = panel
+        end
     end
     local dt = self.last and max(0, min(0.1, now - self.last)) or 0
     self.last = now

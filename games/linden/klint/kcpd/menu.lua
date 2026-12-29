@@ -1,0 +1,57 @@
+local Lift = require("games.linden.klint.kcpd.lift")
+local Panel = require("games.linden.ui.panel")
+local Menu = {}
+Menu.__index = Menu
+
+function Menu.prompt(p,fonts,world)
+    local door = world and require("games.linden.klint.kcpd.access").door(world,p)
+    local text
+    if door then
+        text = world.open[door.lockId] and "F    ·    Aufschließen" or "F    ·    Abschließen"
+    elseif Lift.inside(p) then text = "E    ·    Etage wählen"
+    else return end
+    local w,h = window.size()
+    overlay.rect(w/2-125,h-68,250,38,10,0xf0132735)
+    Panel.label(fonts.bold,text,w/2,h-49,16,0xffdc92,226,"center")
+    return true
+end
+
+function Menu.open(hud,p)
+    local m = setmetatable({hud=hud,level=p.state.floor or 0,row=1,buttons={}},Menu)
+    for i,n in ipairs(Lift.order) do if n==m.level then m.row=i break end end
+    return m
+end
+
+function Menu:control(view)
+    if not Lift.inside(view.me) or input.pressed(key.escape) then return self.hud:dismiss() end
+    if not window.focused() then return end
+    local delta = input.pressed(key.up) and -1 or input.pressed(key.down) and 1
+    if delta then self.row = (self.row-1+delta)%#Lift.order+1 end
+    local choose = input.pressed(key.enter)
+    if input.clicked(0) then
+        for i,b in ipairs(self.buttons) do
+            if Panel.hit(b,input.position()) then self.row,choose=i,true end
+        end
+    end
+    if choose then
+        self.hud:dismiss()
+        self.hud.dispatch("lift:"..Lift.order[self.row])
+    end
+end
+
+function Menu:draw()
+    local w,h = window.size()
+    local height = 85+45*#Lift.order
+    local x,y,font = w/2-178,(h-height)/2,self.hud.fonts.bold
+    overlay.rect(x,y,356,height,11,0xf1112230)
+    Panel.label(font,"KCPD    /    ELEVATOR",x+20,y+26,16,0xecc285,306)
+    for i,n in ipairs(Lift.order) do
+        local v = y+48+(i-1)*45
+        self.buttons[i] = {x=x+12,y=v,w=332,h=41}
+        overlay.rect(x+12,v,332,41,5,i==self.row and 0xff36566a or 0xff192f40)
+        Panel.label(font,Lift.names[n],x+26,v+20,16,self.level==n and 0xffce79 or 0xf3f2eb,306)
+    end
+    Panel.label(font,"↑ ↓   Auswahl     Enter   Fahren     Esc   Zurück",x+20,y+height-21,13,0xc0ccd0,318)
+end
+
+return Menu

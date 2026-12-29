@@ -21,7 +21,7 @@ local function wear(k)
     Paint.stroke(k,0.017,0.026,0x354240,{-2.19,-3.69,-1.69,-3.91,-1.1,-3.854,-0.87,-4.22,-0.12,-4.9})
 end
 
-local function lane(k, offset, accent)
+function Paving.lane(k, offset, accent)
     local x, z = Stations.halfWidth, Stations.halfLength
     for side = -1, 1, 2 do
         Paint.sheet(k,offset+x*side,0.021,0, 0.112,2*z,white)
@@ -37,7 +37,7 @@ function Paving.draw(k)
     if k.detail > 1 then return end
     Paint.sheet(k,5.514,0.012,0, 18.954,15.92,M.asphalt+0x646c6a)
     for i, kind in ipairs(Stations.lanes) do
-        lane(k, (i-1)*Stations.spacing, M.chalk+B[kind])
+        Paving.lane(k, (i-1)*Stations.spacing, M.chalk+B[kind])
     end
     if k.detail == 0 then wear(k) end
 end

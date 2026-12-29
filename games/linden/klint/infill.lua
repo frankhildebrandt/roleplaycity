@@ -4,7 +4,13 @@ local Old = require("games.linden.klint.oldtown")
 local Plan = require("games.linden.klint.plan")
 local Infill = {houses = {}, plots = Parcels.index()}
 local bins = Buckets.new(48)
-for _, b in ipairs(Old.houses) do Parcels.reserve(Infill.plots,b) end
+for _, b in ipairs(Old.houses) do
+    Parcels.reserve(Infill.plots,b)
+    if b.path then
+        b.path.y = b.y
+        Parcels.reserve(Infill.plots,b.path)
+    end
+end
 
 local function register(b)
     Parcels.reserve(Infill.plots,b)
@@ -60,7 +66,6 @@ frontage(-45,13028,19,23,27,"tenement")
 frontage(-10,13030,28,20,16,"quay")
 frontage(19,13035,22,16,14,"estate")
 frontage(146,13037,22,14,10,"quay")
-frontage(178,13038,24,12,15,"loft")
 frontage(211,13037,24,14,9,"mill")
 
 function Infill.populate(cell)

@@ -240,7 +240,7 @@ assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and 
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "22222222221")
+assert(Options.pack(migrated) == ultra45 .. "2222222222199")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -287,6 +287,29 @@ assert(settings.draft.highlights == 1 and settings.row == 2, "An ordinary displa
 step(key.right, {headroom = 4})
 assert(settings.draft.highlights == 2 and client.scene.applied.film.highlights)
 step(key.escape)
+-- Older profiles keep the original voice mix, including the low graphics preset.
+local previousMix = Options.read(Options.pack(beforeHighlights):sub(1, 47))
+assert(previousMix.highlights == 2 and previousMix.nearVolume == 9 and previousMix.callVolume == 9)
+assert(low50.nearVolume == 9 and low50.callVolume == 9)
+step("O")
+step("Q")
+assert(Options.tabs[settings.page] == "Ton" and voice.nearVolume == 1 and voice.callVolume == 1)
+click(settings:layout().rows[6])
+assert(voice.nearVolume == 0 and voice.callVolume == 1 and not voice.muted)
+step(key.down)
+step(key.left)
+assert(voice.nearVolume == 0 and voice.callVolume == 0.875 and not voice.mic)
+step(key.escape)
+assert(voice.nearVolume == 1 and voice.callVolume == 1)
+step("O")
+step("Q")
+click(settings:layout().rows[7])
+step(key.up)
+step(key.left)
+step(key.enter)
+local savedMix = Settings.new(config, {}).values
+assert(savedMix.nearVolume == 8 and savedMix.callVolume == 1 and savedMix.voice == 2)
+assert(voice.nearVolume == 0.875 and voice.callVolume == 0 and not voice.muted)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

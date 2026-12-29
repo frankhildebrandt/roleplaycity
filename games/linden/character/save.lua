@@ -32,7 +32,7 @@ function Save.encode(player)
     if not Look.valid(state.look) or not Voice.modes[state.mode] then return end
     local floor = state.floor
     if state.car and standing and standing.floor then floor = standing.floor end
-    if type(floor) ~= "number" or floor % 1 ~= 0 or floor < 0 or floor > 4 then return end
+    if type(floor) ~= "number" or floor % 1 ~= 0 or floor < 0 or floor > 6 then return end
     if not validPose(player) or (state.sitting and not validPose(standing)) then return end
     local walk = state.walk or 1
     if type(walk) ~= "number" or walk % 1 ~= 0 or walk < 1 or walk > 6 then return end
@@ -90,7 +90,7 @@ function Save.restore(world, player, players, data, radius)
         record = record:gsub("^linden3 %d %d%d? ", "linden2 ", 1)
     end
     local reset, look, wardrobe, mode, floor, position, exit, registration =
-        record:match("^linden2 ([01]) (%S+) (%S+) (%d) ([0-4])\n([^\n]+)\n([^\n]+)\n([^\n]+)\n$")
+        record:match("^linden2 ([01]) (%S+) (%S+) (%d) ([0-6])\n([^\n]+)\n([^\n]+)\n([^\n]+)\n$")
     mode, floor = tonumber(mode), tonumber(floor)
     if not Look.valid(look) or not Ownership.valid(wardrobe) or not Voice.modes[mode] then return false end
     local point, standing = readPose(position), readPose(exit)

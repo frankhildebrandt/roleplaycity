@@ -52,7 +52,23 @@ link("Foundry Crossing",312,12456,120,12648)
 link("Narrows Bridge",504,12456,696,12648)
 
 
+-- Join the parent road before subdivision so the approach follows the junction tangent.
+local function junction(x,z)
+    local best, point = 20^2
+    for _, lane in ipairs(Harbour.lanes) do
+        for _, p in ipairs(lane.points) do
+            local d = (p.x-x)^2+(p.z-z)^2
+            if d < best then best, point = d, p end
+        end
+    end
+    return point
+end
+
 local function street(name, style, shops, points)
+    for _, i in ipairs({1,#points-1}) do
+        local p = junction(points[i],points[i+1])
+        if p then points[i],points[i+1] = p.x,p.z end
+    end
     local road = {name=name, style=style, shops=shops, points=Paths.curve(points,false)}
     Harbour.lanes[#Harbour.lanes+1] = road
 end
@@ -60,7 +76,7 @@ street("Shipwright Street","quay",true,{
     216,11592, 176,11612, 128,11602, 98,11566, 129,11542, 176,11573, 216,11592,
 })
 street("Exchange Slip","loft",false,{
-    600,11592, 677,11589, 733,11578, 684,11632, 656,11662, 648,11688,
+    600,11592, 677,11589, 728,11577, 716,11603, 656,11662, 648,11688,
 })
 street("Kiln Road","tenement",true,{
     -72,12168, -109,12201, -215,12203, -281,12249, -341,12246, -360,12168,
@@ -75,7 +91,7 @@ street("Dyers Walk","loft",false,{
     1080,12072, 1136,12082, 1170,12166, 1114,12184, 1071,12274, 1024,12296, 984,12264,
 })
 street("Basin Road","loft",false,{
-    888,12264, 975,12306, 1002,12376, 1077,12388, 1085,12339, 1024,12296,
+    888,12264, 975,12306, 1002,12376, 1077,12388, 1085,12339, 1042,12288,
 })
 street("Anchor Street","quay",true,{
     120,12648, 55,12660, -15,12614, -85,12602, -154,12652, -239,12630,
@@ -84,66 +100,69 @@ street("Anchor Street","quay",true,{
 street("Ropewalk","tenement",false,{
     -239,12630, -282,12576, -345,12612, -346,12690, -394,12757, -336,12800, -266,12745,
 })
-street("South Mill Road","loft",false,{
-    -131,12710, -103,12797, -141,12866, -90,12960, -9,12906, 78,12936, 144,12840,
+street("South Mill Road","loft",true,{
+    -123,12719, -103,12797, -141,12866, -90,12960, -9,12906, 78,12936, 144,12840,
 })
 street("Dry Dock Lane","quay",false,{
     120,12648, 88,12698, 37,12767, -9,12906,
 })
-street("Belmont Drive","luxury",true,{
+street("Belmont Drive","residential",false,{
     696,12648, 762,12640, 835,12598, 892,12628, 901,12712, 833,12763,
     767,12716, 665,12707, 631,12763, 662,12840,
 })
-street("Breaker Street","loft",true,{
+street("Breaker Street","residential",false,{
     662,12840, 724,12829, 791,12858, 924,12827, 988,12768, 1095,12740, 1157,12777,
 })
-street("Tideway","quay",false,{
+street("Tideway","residential",false,{
     901,12712, 936,12763, 988,12768,
 })
-street("South Reach","luxury",false,{
+street("South Reach","residential",false,{
     833,12763, 811,12821, 791,12858, 859,12956, 918,12925, 924,12827,
 })
 
 street("Hawser Quay","quay",false,{
-    -346,12690, -397,12698, -410,12755, -364,12814, -291,12816, -228,12803, -191,12736,
+    -346,12690, -397,12698, -410,12755, -364,12814, -291,12816, -228,12803, -201,12736,
 })
 street("Smelter Lane","tenement",false,{
-    -85,12602, -103,12657, -131,12710,
+    -85,12602, -103,12657, -123,12719,
 })
 street("North Basin","quay",false,{
     55,12660, 106,12612, 157,12638, 146,12699, 88,12698,
 })
-street("Beacon Point","luxury",false,{
+street("Beacon Point","residential",false,{
     835,12598, 879,12565, 918,12584, 919,12637, 892,12628,
 })
-street("Net Loft Road","quay",false,{
+street("Net Loft Road","residential",false,{
     1095,12740, 1112,12700, 1158,12704, 1195,12757, 1157,12777,
 })
 
-street("Canal Avenue","estate",false,{
+street("Canal Avenue","estate",true,{
     -346,12690, -259,12678, -199,12676, -103,12657, -30,12665, 88,12698,
 })
 street("Chandler Street","loft",false,{
-    -15,12614, -30,12665, -38,12703, -67,12750, -9,12906,
+    -15,12614, -30,12665, -38,12703, -67,12750, -60,12940,
 })
 street("Iron Avenue","estate",false,{
-    -228,12803, -103,12797, -38,12816, 97,12869, 144,12840,
+    -228,12803, -103,12797, -38,12816, 97,12869, 119,12876,
 })
 street("Foundry Row","tenement",false,{
-    -141,12866, -97,12857, -24,12868, 32,12840, 37,12767,
+    -131,12859, -97,12857, -24,12868, 8,12854,
 })
 street("Ballast Street","quay",false,{
-    -141,12866, -154,12962, -75,12997, -9,12906, 65,12971, 154,12933, 144,12840,
+    -129,12879, -162,12962, -75,12997, 9,12960, 65,12971, 154,12933, 144,12840,
 })
 street("Whaler Road","quay",false,{
-    -345,12612, -254,12548, -166,12585, -85,12602, -62,12550, 49,12606, 55,12660,
+    -279,12590, -254,12548, -166,12585, -85,12602, -62,12550, 49,12606, 46,12651,
 })
 street("Derrick Street","tenement",false,{
-    -254,12548, -239,12630, -199,12676, -191,12736, -228,12803,
+    -254,12548, -239,12630, -199,12676, -201,12736,
 })
-street("Salt Street","loft",false,{
-    37,12767, 133,12761, 146,12699,
-})
+local points = require("games.linden.klint.lanes.points")
+points.connect(Harbour.lanes)
+local salt = Paths.curve({87,12755, 134,12755, 146,12699},false)
+salt[#salt] = assert(junction(146,12699))
+table.insert(salt,1,points)
+Harbour.lanes[#Harbour.lanes+1] = {name="Salt Street",style="loft",points=salt}
 street("Old Furnace Road","quay",false,{
     -360,12168, -401,12233, -355,12279, -259,12291, -219,12318, -141,12268, -109,12201,
 })
@@ -154,44 +173,23 @@ street("Cutler Street","estate",false,{
     1080,11880, 1169,11855, 1216,11911, 1167,11966, 1136,12082,
 })
 street("Paper Mill Road","loft",false,{
-    1080,12168, 1114,12184, 1196,12171, 1167,12122, 1136,12082,
+    1080,12168, 1114,12163, 1196,12171, 1179,12132, 1157,12134,
 })
 street("Pier Road","quay",false,{
     216,11592, 281,11558, 373,11555, 408,11555, 481,11558, 540,11572, 600,11592,
 })
 
+-- Carry Dry Dock Lane across South Mill and separate the two terminal junctions.
+street("Dock Cut","quay",false,{2,12915, 3,12964})
 street("Approach Road","quay",false,{
-    65,12971, 66,13006, 56,13025, 56,13041, 84,13042, 114,13041, 114,13018, 88,12984, 65,12971,
+    57,12966, 62,13006, 56,13025, 56,13041, 84,13042, 114,13041, 114,13018, 98,12957,
 })
 
--- Snap side streets to the smoothed parent road, keeping the bridge landings fixed.
-for index, lane in ipairs(Harbour.lanes) do
-    for _, endpoint in ipairs({1,#lane.points}) do
-        local point = lane.points[endpoint]
-        local best, nearest = 20^2
-        for i = 1,index-1 do
-            for _, p in ipairs(Harbour.lanes[i].points) do
-                local d = (point.x-p.x)^2+(point.z-p.z)^2
-                if d < best then best, nearest = d, p end
-            end
-        end
-        if nearest then lane.points[endpoint] = nearest end
-    end
-end
+Harbour.links[3] = {name="South Channel Bridge",a=assert(junction(-219,12318)),b=assert(junction(-254,12548))}
 
--- Tie both ramps to the actual curve vertices on Old Furnace Road and Derrick Street.
-local function junction(x,z)
-    local best, point = 20^2
-    for _, lane in ipairs(Harbour.lanes) do
-        for _, p in ipairs(lane.points) do
-            local d = (p.x-x)^2+(p.z-z)^2
-            if d < best then best, point = d, p end
-        end
-    end
-    return assert(point)
-end
-Harbour.links[3] = {name="South Channel Bridge",a=junction(-219,12318),b=junction(-254,12548)}
-
-street("Belt Approach","quay",false,{24,12576, 28.5625,12598.875})
+-- The foot of the expressway is fixed, only the far end follows Whaler Road.
+Harbour.lanes[#Harbour.lanes+1] = {
+    name="Belt Approach",style="quay",shops=false,points={{x=24,z=12576},assert(junction(29,12599))},
+}
 
 return Harbour

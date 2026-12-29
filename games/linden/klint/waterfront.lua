@@ -1,6 +1,7 @@
 local Plan = require("games.linden.klint.plan")
 local Buckets = require("engine.world.buckets")
 local Grounds = require("games.linden.klint.grounds")
+local Grade = require("games.linden.klint.breakers.grade")
 local Nature = require("games.linden.scenery.nature")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
@@ -20,6 +21,10 @@ for _, coast in ipairs(Plan.coasts) do
             local x,z = a.x+t*dx,a.z+t*dz
             if z < 12500 or (x < 408 and z < 12920) or not Grounds.clear(x,z,5) then
                 local wall = {x=x,y=0,z=z,w=length/n,yaw=math.atan2(-dz,dx)}
+                -- Keep the cap below the deck where an angled approach crosses the quay.
+                for j=-2,2 do
+                    if Plan.deck(x+j*dx/(4*n),z+j*dz/(4*n)) then wall.y=-0.16 break end
+                end
                 walls:add(wall,x+24,z+24,x+24,z+24)
             end
         end
@@ -27,11 +32,15 @@ for _, coast in ipairs(Plan.coasts) do
     end
 end
 
+local function clear(x,z,r)
+    return Grounds.clear(x,z,r) and Grade.clear(x,z,r)
+end
+
 function Waterfront.populate(cell)
     cell.walls = walls:at(cell.x,cell.z)
     if Plan.shore(cell.x,cell.z) < -35 then return end
     cell.i,cell.j = cell.x/48,cell.z/48
-    Nature.populate(cell,Grounds,Grounds.clear)
+    Nature.populate(cell,Grounds,clear)
 end
 
 local function edge(k,p)

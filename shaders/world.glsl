@@ -205,7 +205,9 @@ void main() {
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;
         float traffic = tagged(0x1f) || (tagged(0x10) && uv.x < 0.0) || (tagged(0x14) && tint.r < 0.6) ? 1.0 : 0.0;
-        wear(dist, traffic, edge, base, finish);
+        // On paved streets only weathered stretches lose the top course. Keep paint aligned with its substrate.
+        bool sealed = (tagged(0x14) && traffic > 0.0) || tagged(0x1f);
+        wear(dist, traffic, edge, sealed, base, finish);
     }
     n = finish.normal;
     vec3 facet = tagged(CARD) ? n : normalize(normal);

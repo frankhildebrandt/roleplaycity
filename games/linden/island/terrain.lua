@@ -256,13 +256,20 @@ local function contact(x, z)
     return v.y
 end
 
-local function lift(x, z)
-    if z>10000 then return max(Walk.lift(x,z),Backstreets.lift(x,z)) end
-    return Surface.lift(x, z) + Asphalt.rise(x, z)
+-- Klint paving stores absolute elevations, including Crown Walk on the bluff.
+local Station = require("games.linden.klint.kcpd.site")
+local function surface(x,z,y)
+    if z>10000 then
+        local ground = Station.ground(x,z)
+        if ground then return ground end
+        local paving = max(Walk.lift(x,z),Backstreets.lift(x,z))
+        return paving>0 and max(y,paving) or y
+    end
+    return y + Surface.lift(x, z) + Asphalt.rise(x, z)
 end
 
 function Terrain.height(x, z)
-    return Terrain.interpolate(x, z, contact) + lift(x, z)
+    return surface(x,z,Terrain.interpolate(x,z,contact))
 end
 
 -- A dense local query such as rain only needs to evaluate each shared vertex once.
@@ -278,7 +285,7 @@ function Terrain.sampler(bare)
         return row[x]
     end
     if bare then return function(x, z) return Terrain.interpolate(x, z, vertex) end end
-    return function(x, z) return Terrain.interpolate(x, z, vertex) + lift(x, z) end
+    return function(x, z) return surface(x,z,Terrain.interpolate(x,z,vertex)) end
 end
 
 function Terrain.blocked(x, z)

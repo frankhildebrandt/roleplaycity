@@ -3,6 +3,7 @@ local Levels = require("games.linden.levels")
 local Shore = require("games.linden.diving.shore")
 local Look = require("games.linden.character.look")
 local Stature = require("games.linden.character.stature")
+local Acoustics = require("games.linden.klint.kcpd.lobby.acoustics")
 local Voice = {}
 
 Voice.modes = {
@@ -41,7 +42,7 @@ function Voice.gain(world, speaker, listener, actors)
     if not Levels.same(speaker, listener) then return 0 end
     world = Levels.view(world, speaker.state.floor)
     local limit = Voice.range(speaker)
-    local path = distance(world, speaker, listener)
+    local path = Acoustics.path(world, speaker, listener, distance(world, speaker, listener))
     if path >= limit then return 0 end
     local first, last = Layout.room(world, speaker), Layout.room(world, listener)
     if first ~= last then

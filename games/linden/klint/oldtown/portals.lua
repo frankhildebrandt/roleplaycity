@@ -66,7 +66,7 @@ local function entrance(k,z,p)
     Paint.face(k,0,1.49,z+0.193,1.77,2.98,iron)
     Paint.face(k,0,2.67,z+0.205,1.58,0.43,M.lit+0x554d41)
     Paint.face(k,0,1.62,z+0.213,1.46,1.41,glass)
-    Paint.face(k,0,1.56,z+0.224,0.091,2.98,p.pier)
+    Paint.face(k,0,1.56,z+0.224,0.091,2.98,p.frame)
     k:box(0,3.33,z+0.34,2.91,0.23,1.01,p.trim)
     if k.detail>0 then return end
     for s=-1,1,2 do
@@ -76,14 +76,23 @@ local function entrance(k,z,p)
     end
 end
 
-local function landing(k,z,w,seed,p)
+local function landing(k,z,w,seed,p,offset)
+    if offset then
+        local face = k:at(offset,0,0)
+        face.panel,face.b = k.panel,k.b
+        k = face
+    end
     local n = math.max(2,math.floor(w/2.5))
     local step = w/n
     Paint.face(k,0,1.89,z+0.062,w,2.32,iron)
     for i=1,n do
         local x = (i-(n+1)/2)*step
         local blind = (i+seed)%5==0
-        Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,blind and M.iron+0x5c5952 or glass)
+        if offset and not blind and p.entrance~="freight" then
+            k:panel(x,1.89,z+0.091,step-0.16,2.06,(seed+i)%3==0 and M.lit+0x3e4748 or glass)
+        else
+            Paint.face(k,x,1.89,z+0.091,step-0.16,2.06,blind and M.iron+0x5c5952 or glass)
+        end
         if k.detail==0 and blind then
             for j=-4,4 do Paint.face(k,x,1.91+j*0.22,z+0.107,step-0.18,0.039,iron) end
         end
@@ -92,20 +101,53 @@ local function landing(k,z,w,seed,p)
     Masonry.ledge(k,0,0.68,z,w+0.13,0.17,0.22,p.trim)
 end
 
+-- Keep equipment tight to the pier and above the raised pavement.
+local function service(k,x,z,h,seed)
+    local metal = seed%2==0 and M.iron+0x57625e or M.iron+0x714635
+    k:post(x,0.22,z+0.29,0.077,h-0.31,metal)
+    if k.detail>0 then return end
+    for i=1.1,h-0.5,3.1 do k:post(x,i,z+0.29,0.093,0.083,iron) end
+    if seed%3==0 then return end
+    local u = x+(x>0 and -0.55 or 0.55)
+    k:box(u,1.42,z+0.2,0.56,0.7,0.18,metal)
+    Paint.face(k,u,1.54,z+0.31,0.31,0.21,iron)
+    Paint.face(k,u,1.56,z+0.32,0.22,0.071,0x948979)
+    for i=-1,1 do
+        Paint.face(k,u,1.25+i*0.058,z+0.31,0.38,0.024,iron)
+        k:post(u+i*0.14,0.16,z+0.18,0.028,0.91,iron)
+    end
+end
+
+local function street(k,b,p,w,z,seed)
+    local side = seed%2==0 and 1 or -1
+    if p.entrance=="workshop" then
+        workshop(k,w,z,p)
+    elseif p.entrance=="side" then
+        entrance(k:at(side*(w/2-2.04),0,0),z,p)
+        landing(k,z,w-4.48,seed,p,-side*1.52)
+    else
+        local freight = p.entrance=="freight"
+        local width = freight and math.min(seed%3==2 and 3.32 or 4.31,w*0.43) or 2.37
+        if freight then shutter(k,z,width,seed) else entrance(k,z,p) end
+        for s=-1,1,2 do
+            landing(k,z,(w-width)/2-0.89,seed+s,p,s*(w+width)/4)
+        end
+    end
+    if p.awning or (p.awning==nil and p.entrance=="lobby" and seed%3==2) then
+        awning(k,z+0.18,w-0.7,canvas[seed%4+1])
+    end
+    if seed%4~=1 then service(k,-side*(w/2-0.23),z,b.h,seed) end
+end
+
 -- Keep the named shop fronts untouched. The other bays face the street, alleys and back yards.
 return function(k,b,p,w,z,turn)
     local front,back = turn==0,turn==2
     if front and b.shop then return Shops.draw(k,b) end
     if back and b.berth then return end
-    local freight = b.style=="quay" or b.style=="loft"
+    local freight = p.entrance=="freight" or p.entrance=="workshop"
     local seed = front and b.seed or b.seed+turn+1
     if front then
-        local width = freight and math.min(seed%3==2 and 3.32 or 4.31,w*0.43) or 2.37
-        if freight then shutter(k,z,width,seed) else entrance(k,z,p) end
-        for s=-1,1,2 do
-            landing(k:at(s*(w+width)/4,0,0),z,(w-width)/2-0.89,seed+s,p)
-        end
-        if seed%3==2 then awning(k,z+0.18,w-0.7,canvas[seed%4+1]) end
+        street(k,b,p,w,z,seed)
     elseif freight and not back and w>=14 and seed%3==0 then
         workshop(k,w,z,p)
     else

@@ -3,7 +3,7 @@ local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
 local Bridges = {}
 local iron, rust, curb = M.iron+0x303736, M.iron+0x643e32, M.concrete+0x655f57
-local paint, road = M.chalk+0xbd8b44, M.asphalt+0x33363a
+local paint, road = M.chalk+0xbd8b44, M.road+0x33363a
 local horizon = {x=0, z=0}
 
 -- Split at tile boundaries so the deck and cables stream in step with the shore.

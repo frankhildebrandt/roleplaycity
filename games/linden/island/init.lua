@@ -161,7 +161,7 @@ local arrival = require("games.linden.island.arrival")
 
 -- Both map travel and bus transfers resolve destinations on the server.
 function Island.arrive(world, player, target, radius, players)
-    if Airfield.contains(player.x, player.z) then return false end
+    if Airfield.restrictsTravel(player) then return false end
     if not target or player.state.sitting then return false end
     local x, z = arrival(world, target, player, players, radius)
     if not x then return false end

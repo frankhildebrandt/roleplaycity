@@ -88,8 +88,8 @@ struct Draw
     float side;
 };
 
-constant spvUnsafeArray<float, 15> _2531 = spvUnsafeArray<float, 15>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875 });
-constant spvUnsafeArray<float, 15> _2532 = spvUnsafeArray<float, 15>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
+constant spvUnsafeArray<float, 15> _2578 = spvUnsafeArray<float, 15>({ 0.550000011920928955078125, 0.5, 0.800000011920928955078125, 0.3300000131130218505859375, 0.2800000011920928955078125, 0.62000000476837158203125, 0.4199999868869781494140625, 0.5, 0.5, 0.4199999868869781494140625, 0.62000000476837158203125, 0.699999988079071044921875, 0.449999988079071044921875, 0.550000011920928955078125, 0.12999999523162841796875 });
+constant spvUnsafeArray<float, 15> _2579 = spvUnsafeArray<float, 15>({ 0.0, 0.01200000010430812835693359375, 0.02999999932944774627685546875, 0.0, 0.039999999105930328369140625, 0.0, 0.0, 0.0, 0.01200000010430812835693359375, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 });
 
 struct rpc_main_out
 {
@@ -482,23 +482,32 @@ static inline __attribute__((always_inline))
 Sample asphalt(thread const float2& uv)
 {
     float2 param = uv;
-    int param_1 = 13;
+    int param_1 = 17;
     int param_2 = 3;
-    int param_3 = 5;
-    float param_4 = 0.60000002384185791015625;
-    float dust = fbm(param, param_1, param_2, param_3, param_4);
+    int param_3 = 4;
+    float param_4 = 0.62999999523162841796875;
+    float fines = fbm(param, param_1, param_2, param_3, param_4);
     float2 param_5 = uv;
     int param_6 = 230;
     int param_7 = 5;
-    float speck = _noise(param_5, param_6, param_7);
+    float grit = _noise(param_5, param_6, param_7);
     float2 param_8 = uv;
-    int2 param_9 = int2(150);
-    int param_10 = 1;
-    Cell chip = cells(param_8, param_9, param_10);
-    float stone = smoothstep(0.0199999995529651641845703125, 0.2599999904632568359375, chip.boundary);
-    float tone = ((0.36000001430511474609375 + (stone * (0.070000000298023223876953125 + ((0.20000000298023223876953125 * chip.id) * chip.id)))) + (0.23999999463558197021484375 * (dust - 0.5))) + (0.07999999821186065673828125 * (speck - 0.5));
-    tone += ((0.14000000059604644775390625 * step(0.98500001430511474609375, chip.id)) * stone);
-    return Sample{ mix(float3(0.17000000178813934326171875, 0.17000000178813934326171875, 0.180000007152557373046875), float3(0.86000001430511474609375, 0.85000002384185791015625, 0.819999992847442626953125), float3(fast::clamp(tone, 0.0, 1.0))), (0.449999988079071044921875 + (0.3499999940395355224609375 * stone)) + (0.20000000298023223876953125 * dust), 0.87999999523162841796875 - (0.119999997317790985107421875 * stone), 0.800000011920928955078125 + (0.20000000298023223876953125 * stone), 0.002199999988079071044921875 };
+    int param_9 = 173;
+    int param_10 = 47;
+    float param_11 = 0.00260000000707805156707763671875;
+    float2 param_12 = warp(param_8, param_9, param_10, param_11);
+    int2 param_13 = int2(108);
+    int param_14 = 1;
+    Cell chip = cells(param_12, param_13, param_14);
+    float face = smoothstep(0.00999999977648258209228515625, 0.2599999904632568359375, chip.boundary);
+    float pit = face * (1.0 - smoothstep(0.02500000037252902984619140625, 0.085000000894069671630859375, chip.id));
+    float stone = face * smoothstep(0.04500000178813934326171875, 0.189999997615814208984375, chip.id);
+    float tone = (0.300000011920928955078125 + (stone * (0.07999999821186065673828125 + ((0.2700000107288360595703125 * chip.id) * chip.id)))) - (0.17000000178813934326171875 * pit);
+    tone += ((0.37999999523162841796875 * (fines - 0.5)) + (0.1500000059604644775390625 * (grit - 0.5)));
+    float height = (((0.180000007152557373046875 + (0.319999992847442626953125 * fines)) + (stone * (0.2199999988079071044921875 + (0.189999997615814208984375 * chip.id)))) + (0.12999999523162841796875 * grit)) - (0.2700000107288360595703125 * pit);
+    float rough = (0.95599997043609619140625 - ((0.085000000894069671630859375 * stone) * chip.id)) + (0.054999999701976776123046875 * (0.5 - fines));
+    float3 color = mix(float3(0.1599999964237213134765625, 0.1599999964237213134765625, 0.17000000178813934326171875), float3(0.87000000476837158203125, 0.86000001430511474609375, 0.829999983310699462890625), float3(fast::clamp(tone, 0.0, 1.0)));
+    return Sample{ color, height, rough, (0.7799999713897705078125 + (0.2199999988079071044921875 * stone)) - (0.300000011920928955078125 * pit), 0.003899999894201755523681640625 };
 }
 
 static inline __attribute__((always_inline))
@@ -784,9 +793,9 @@ Sample plaster(thread const float2& uv)
 }
 
 static inline __attribute__((always_inline))
-Sample recipe(thread const float2& uv, constant Draw& _2340)
+Sample recipe(thread const float2& uv, constant Draw& _2387)
 {
-    switch (_2340.layer)
+    switch (_2387.layer)
     {
         case 0:
         {
@@ -864,11 +873,11 @@ Sample recipe(thread const float2& uv, constant Draw& _2340)
 }
 
 static inline __attribute__((always_inline))
-float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2340)
+float fall(thread const float2& uv, thread const float2& texel, constant Draw& _2387)
 {
     float2 param = uv - texel;
     float2 param_1 = uv + texel;
-    return recipe(param, _2340).height - recipe(param_1, _2340).height;
+    return recipe(param, _2387).height - recipe(param_1, _2387).height;
 }
 
 static inline __attribute__((always_inline))
@@ -877,17 +886,17 @@ float3 bakeColor(thread const float3& color)
     return select(powr((color + float3(0.054999999701976776123046875)) / float3(1.05499994754791259765625), float3(2.400000095367431640625)), color / float3(12.9200000762939453125), color <= float3(0.040449999272823333740234375));
 }
 
-fragment rpc_main_out rpc_main(constant Draw& _2340 [[buffer(0)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(constant Draw& _2387 [[buffer(0)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
-    float2 uv = gl_FragCoord.xy / float2(_2340.side);
+    float2 uv = gl_FragCoord.xy / float2(_2387.side);
     float2 param = uv;
-    Sample here = recipe(param, _2340);
+    Sample here = recipe(param, _2387);
     float2 param_1 = uv;
-    float2 param_2 = float2(1.0 / _2340.side, 0.0);
+    float2 param_2 = float2(1.0 / _2387.side, 0.0);
     float2 param_3 = uv;
-    float2 param_4 = float2(0.0, 1.0 / _2340.side);
-    float2 slope = ((float2(fall(param_1, param_2, _2340), fall(param_3, param_4, _2340)) * here.depth) * _2340.side) * 0.5;
+    float2 param_4 = float2(0.0, 1.0 / _2387.side);
+    float2 slope = ((float2(fall(param_1, param_2, _2387), fall(param_3, param_4, _2387)) * here.depth) * _2387.side) * 0.5;
     float3 param_5 = fast::clamp(here.color, float3(0.0), float3(1.0));
     out.colorMap = float4(bakeColor(param_5), fast::clamp(here.height, 0.0, 1.0));
     out.reliefMap = fast::clamp(float4(float2(0.5) + (slope * 0.5), here.roughness, here.open), float4(0.0), float4(1.0));

@@ -129,8 +129,8 @@ Warengruppe. Auch diese Läden sind reine Fassaden.
 | Kiln Road | Dean Market | Marktwaage | #5a352c | #e1c7a2 | Grotesk |
 | Rivet Street | Riley Hardware | Sechskantmutter | #3c4538 | #e9b870 | Grotesk |
 | Anchor Street | Weston Fish Co. | Rückenflosse | #273b4c | #d6d2be | Antiqua |
-| Belmont Drive | Marlow Books | Buchrücken | #493436 | #e8c5a1 | Antiqua |
-| Breaker Street | Nash Opticians | Rundbrille | #263e40 | #d6c6ab | Grotesk |
+| South Mill Road | Marlow Books | Buchrücken | #493436 | #e8c5a1 | Antiqua |
+| Canal Avenue | Nash Opticians | Rundbrille | #263e40 | #d6c6ab | Grotesk |
 
 Die [Läden unter dem Crosscut Expressway](../games/linden/klint/arcade.lua)
 liegen paarweise zwischen den Querstraßen. Je eine offene Ausgabetheke und
@@ -187,3 +187,21 @@ Die [sechs Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marke
 In den Wartehallen und am ZOB hängen Hochformate von Signal, Morrow’s, Langford
 und Vega. Mercer Marine und Cutler & Pike nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
+
+In der Ladenpassage von Ironhook Field zeigen die [runden Litfaßsäulen](../examples/klint_ads/README.md#runde-litfaßsäulen) je drei Motive. Das Neon-M des Marsh Motel und die Liniengrafik von Klint Transit führen die Marken der Vorfahrt in die Halle.
+
+Der [Conway-Schalter](../games/linden/klint/transit/conway.lua) hat eine offene Durchreiche, eine Schlüsselwand und eine ockerfarbene Blende. Den hellen Schlüssel tragen auch die Ausleger über den [Rückgabebuchten](../games/linden/klint/rental/returns.lua). Die goldene Umrandung zeigt die Parkposition. Auf der Karte kennzeichnet derselbe Schlüssel alle sieben Stellen.
+
+### Klint · Gewerbefassaden
+
+An den [Straßen von Klint](../games/linden/klint/houses/plots/) tragen fünf
+Adressen einen Firmennamen. Die übrigen Fassaden zeigen ihre Nutzung mit
+Vordächern, Laderampen, Balkonen und Werkstatteinbauten.
+
+| Betrieb | Adresse | Signet | Farben | Schrift |
+| --- | --- | --- | --- | --- |
+| Ashvault | 7 Crown Street | Drei steigende Balken | #182e36 und #c49962 | Grotesk |
+| Hotel Orwyn | 23 Civic Avenue | Offene Raute | #452332 und #c49962 | Serif |
+| Twinroll | 2 Terminal Avenue | Zwei Walzen | #512c26 und #e7b573 | Grotesk |
+| Frostpin | 4 Terminal Avenue | Drei Eiszapfen | #203c43 und #c1dbd5 | Grotesk |
+| Rookfold Press | 6 Terminal Avenue | Drei Buchrücken | #1e3032 und #e39c54 | Grotesk |

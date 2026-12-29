@@ -8,27 +8,22 @@ local yard = require("games.linden.scenery.traces.models.yard")
 local wrappers = require("games.linden.scenery.traces.models.wrappers")
 local Walk = require("games.linden.klint.sidewalk")
 local Street = {}
-local iron, asphalt = M.iron+0x343936, M.asphalt+0x38393a
+local iron, asphalt = M.iron+0x343936, M.road+0x38393a
 local chalk = M.chalk+0xbfb9a6
 local horizon = {x=0,z=0}
 local junk = {bulk.matratze,bulk.waschmaschine,bulk.schublade,bulk.roehrenfernseher,bulk.stuhlbruch}
 local litter = {wrappers.faltkarton,wrappers.schmutzbeutel,wrappers.folienrest,wrappers.pizzaschachtel}
 
 -- Each tile owns one quadrant of a junction, including the waterfront halves without buildings.
-local function edge(x, z)
-    local _, style = Plan.district(x,z)
-    return Plan.block(x,z) and style ~= "park"
-end
-
 function Street.populate(cell)
     local x, z = cell.x, cell.z
     local sx, sz = Plan.quadrant(x,z)
     cell.sx, cell.sz = sx, sz
     local a, b = x+24*sx, z+24*sz
-    local here = edge(x,z)
-    cell.eastWest = here or edge(x,2*b-z)
-    cell.northSouth = here or edge(2*a-x,z)
-    if not here then return end
+    local lanes = Walk.lanes(x,z)
+    if not lanes then return end
+    cell.junction,cell.eastWest,cell.northSouth = true,lanes.row,lanes.column
+    if not Plan.block(x,z) or cell.style=="park" then return end
     cell.grit = cell.style == "estate" or cell.style == "tenement" or cell.style == "mill"
     cell.variant = math.floor(math.abs(math.sin(x*0.73 + z*0.41))*99991)
     local function post(u,v,w,d,h)
@@ -67,7 +62,7 @@ end
 
 -- Local u runs from the crossing to the middle of the block, v from the centreline to the curb.
 local function lane(k, s, t, seed, arcade, cuts, apron)
-    k:box(27*s,-0.06,3*t,42,0.18,6,asphalt)
+    k:box(27*s,Walk.road-0.09,3*t,42,0.18,6,asphalt)
     if cuts then Walk.draw(k,s,t,seed,cuts,apron) end
     if k.detail == 3 or arcade then return end
     k:box(30*s,0.034,0.156*t,36,0.007,0.105,M.chalk+0xbf913b)
@@ -83,23 +78,28 @@ local function lane(k, s, t, seed, arcade, cuts, apron)
     if k.detail > 0 then return end
     k:post(u*s,0.04,3.4*t,0.34,0.006,0x50504a,nil,12)
     for i = -2, 2 do k:box(u*s,0.048,3.4*t+i*0.09,0.49,0.003,0.023,iron) end
-    repairs.teerflicken(k:at((20+seed%16)*s,0.032,1.7*t,seed%20))
+    if seed%5==1 then repairs.teerflicken(k:at((20+seed%16)*s,0.032,1.7*t,seed%20)) end
     spills.oelhaut(k:at((26+seed%18)*s,0.031,5.05*t,seed))
     k:box(16*s,0.036,5.77*t,1.04,0.01,0.38,iron)
     for i = -4, 4 do k:box(16*s+i*0.11,0.043,5.77*t,0.05,0.01,0.34,0x181b1c) end
 end
 
 function Street.draw(g, cell, detail)
-    if not cell.eastWest and not cell.northSouth then return end
+    if not cell.junction then return end
     local s, t = cell.sx, cell.sz
     local origin = {x=cell.x+24*s,y=0,z=cell.z+24*t,yaw=0}
     local k = Frame.new(g,detail == 3 and horizon or cell,origin,detail)
     local seed = cell.variant or 0
-    k:box(-3*s,-0.06,-3*t,6,0.18,6,asphalt)
+    k:box(-3*s,Walk.road-0.09,-3*t,6,0.18,6,asphalt)
     local walk = Walk.at(cell.x,cell.z)
     local arcade = origin.z == 12168 and (math.abs(cell.x-216)<96 or math.abs(cell.x-600)<96)
     local apron = walk and walk.apron and (cell.grit and M.pavers+0x615951 or M.flags+0x66645e)
-    if walk then Walk.corner(k,-s,-t) end
+    if walk and walk.gate then
+        if walk.row then Walk.gate(k,-s,-t,walk.gate)
+        else Walk.gate(k:at(0,0,0,90),t,-s,walk.gate) end
+    elseif walk then
+        Walk.corner(k,-s,-t)
+    end
     if cell.eastWest then lane(k,-s,-t,seed,arcade,walk and walk.row,apron) end
     if cell.northSouth then lane(k:at(0,0,0,90),t,-s,seed+7,false,walk and walk.column,apron) end
     if not cell.lamp or detail >= 3 then return end
