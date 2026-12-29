@@ -214,6 +214,15 @@ void Geometry::particle(float x, float y, float z, float phase, float seed) {
     }
 }
 
+// The normal carries the speed at the nozzle and the colour the look of the drop.
+void Geometry::drop(Vector3 place, Vector3 speed, float phase, float life, Color look) {
+    for (Vector2 corner : {Vector2{-1, 0}, Vector2{1, 0}, Vector2{0, 1}}) {
+        vertex(place, speed, look);
+        uv.push_back(corner);
+        secondary.push_back({phase, -life});
+    }
+}
+
 #ifdef RPC_GPU
 // Move the triangles that start with a chosen vertex to the back and return how many vertices they have.
 // All ranges share a vertex buffer and one depth draw.
@@ -306,6 +315,11 @@ void Geometry::upload() {
     std::vector<Vector2>().swap(secondary);
 }
 
+// Shares between zero and one, packed the way shaders/drops.glsl reads them.
+static Color look(float size, float spread, float ring, float cover) {
+    return ColorFromNormalized({std::clamp(size, 0.0f, 1.0f), std::clamp(spread, 0.0f, 1.0f), ring, cover});
+}
+
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
     Geometry::clearPlants();
@@ -327,6 +341,16 @@ void bindGeometry(sol::state& lua) {
         g.smooth(degrees, first.value_or(0));
     });
     shape.set_function("particle", &Geometry::particle);
+    // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover.
+    shape.set_function("drop", [](Geometry& g, float x, float y, float z, float dx, float dy, float dz, float phase,
+                                  float life, float width, float spread, float cover) {
+        g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, 0, cover));
+    });
+    // A wave on level water that grows to this radius within its life.
+    shape.set_function("ripple", [](Geometry& g, float x, float y, float z, float phase, float life, float radius,
+                                    float cover) {
+        g.drop({x, y, z}, {0, 1, 0}, phase, life, look(radius / 2, 0, 1, cover));
+    });
     shape.set_function(
         "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values,
                    sol::optional<bool> skirt) {

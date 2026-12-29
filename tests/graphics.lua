@@ -71,6 +71,7 @@ if arg[2] == "grass" then return require("tests.grass") end
 if arg[2] == "relief" then return require("tests.relief") end
 if arg[2] == "tracks" then return require("tests.tracks") end
 if arg[2] == "puffs" then return require("tests.puffs") end
+if arg[2] == "fountain" then return require("tests.fountain") end
 if arg[2] == "billows" then return require("tests.billows") end
 if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end

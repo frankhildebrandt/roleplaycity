@@ -281,6 +281,23 @@ Die Luft bremst die Wolke, danach treibt sie mit dem Wind. `grit` macht aus eine
 
 Zehn Autos mit 54 km/h im Regen kosteten bei 2.560 × 1.600 Pixeln 0,55 ms (16,53 zu 17,08 ms im Wechsel gemessen), die Suche in Lua 0,02 ms. Der Test [`puffs`](../tests/puffs.lua) prüft das Bild, `test wake` die Auslöser.
 
+### Brunnen
+
+Wasserstrahlen bestehen aus einzelnen Tropfen, die alle auf ihrer Wurfbahn fliegen. Dicht an der Düse schließen sie sich zu einem Strahl, unterwegs reißt er auf. Wo er auftrifft, spritzt eine Krone, und Ringwellen verziehen das Spiegelbild. Der Wind drückt die Tropfen zur Seite, Laternen beleuchten sie. Das braucht weder HDR noch eine Einstellung.
+
+Ein Ort meldet seinen Brunnen in der Zelle an und baut das Wasser mit [water.lua](../games/linden/scenery/fountains/water.lua):
+
+```lua
+cell.fountains = {{x = x, z = z, water = function(x, z)
+    local w = Water.new(x, z)
+    local u, v = w:jet(1, 0.6, 0, -0.5, 4.2, 0, 0.45, {count = 200, width = 0.012, spread = 0.02, cover = 0.9})
+    w:splash(u, 0.45, v, 1, 0.8)
+    return w:finish()
+end}}
+```
+
+`jet` nimmt Düse, Geschwindigkeit in m/s und die Höhe des Wasserspiegels und gibt die Stelle zurück, an der der Strahl landet. Das Ergebnis ist ein unbewegtes Netz, [drops.glsl](../shaders/drops.glsl) bewegt es allein aus der Uhrzeit, [fountain.glsl](../shaders/fountain.glsl) malt es. Es ist nur im Umkreis von 85 m geladen. Der Brunnen im Ravenmere Park steht in [fountain.lua](../games/linden/klint/park/fountain.lua), dort laufen auch zwei Schalen über. Sein Wasser kostete bei 2.560 × 1.600 Pixeln aus der Nähe tags 1,2 ms und nachts 0,6 ms, gemessen auf einem Rechner, der nebenbei ausgelastet war. Der Test [`fountain`](../tests/fountain.lua) prüft das Bild, `test fountains` Bahnen und Nachladen.
+
 ### Spuren am Boden
 
 Mit **O → Licht → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
@@ -440,6 +457,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
 - `relief` prüft, dass Fugen und Steine nah an der Kamera Tiefe haben, in der Ferne nicht, dass nichts flimmert und dass Putz, Holz und Beton glatt bleiben.
 - `portraits` prüft, dass Bilder ferner Bäume morgens, mittags, abends und im Nebel Farbe und Größe der echten Bäume treffen.
+- `fountain` prüft, dass Strahlen ihre Bahn halten, während sich die Tropfen bewegen, dass sie hinter Wänden verschwinden, Ringe schlagen und Lampenlicht annehmen.
 - `puffs` prüft, dass Wolken hinter Fahrzeugen vergehen, mit dem Wind ziehen, in Pfützen dichter sind, das Licht von Laternen, Scheinwerfern und Rücklichtern annehmen, die Kamera nicht blenden und mit TAA keine Spur hinterlassen.
 - `tracks` prüft, dass Abdrücke auf Boden und Stufen liegen, nicht auf Wänden und Pfosten, dass Mulden Licht und Schatten haben, nasse Tritte trocknen und Brandung und Regen sie löschen.
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.

@@ -57,6 +57,8 @@ vec4 spray() {
     return vec4(point - origin, (0.80 - 0.60 * seed) * power * smoothstep(0.0, 0.15, age) * (1.0 - age));
 }
 
+#include "drops.glsl"
+
 // Rooted bending follows the same gust front as loose hair. Texture projection stays in rest space, so the former
 // place of a plant differs from it only by what the wind changed.
 vec2 wind(vec3 point, float seconds) {
@@ -91,13 +93,13 @@ void main() {
         normal = card.view;
     }
     tint = vertexColor;
-    if (surface == 13 && vertexTexCoord2.y >= 2.0) {
-        vec4 puff = spray();
-        point = puff.xyz;
-        tint.a = puff.w;
+    uv = vertexTexCoord;
+    if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {
+        vec4 moved = vertexTexCoord2.y < 0.0 ? drop(vertexTexCoord, uv) : spray();
+        point = moved.xyz;
+        tint.a = moved.w;
     }
     offset = point;
-    uv = vertexTexCoord;
     if (surface == 0 && vertexTexCoord2.y == -4.0) {
         vec2 bend = pass == 0 ? wind(point, time) : vec2(0.0);
         if (tracking > 0.0) former.xz += wind(point, previousTime) - bend;

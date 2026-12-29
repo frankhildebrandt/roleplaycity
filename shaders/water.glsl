@@ -1,3 +1,6 @@
+// What the depth of a pool or a fountain lets through.
+const vec3 POOL = vec3(0.035, 0.125, 0.115);
+
 // Two drifting wave fields. Mipmaps flatten the slopes with distance before they could flicker.
 vec2 waves() {
     vec2 slow = texture(noiseMap, ground(0.031) + time * vec2(0.0042, 0.0027)).ra - 0.5;
@@ -7,8 +10,7 @@ vec2 waves() {
 }
 
 // Looking down shows the tinted depth, looking across shows the sky.
-vec3 waterColor(vec3 v, float dist, float visible, vec3 depth, float swell) {
-    vec2 slope = waves() * swell;
+vec3 waterColor(vec3 v, float dist, float visible, vec3 depth, vec2 slope) {
     vec3 n = normalize(vec3(slope.x, 1.0, slope.y));
     vec3 ray = reflect(-v, n);
     ray.y = abs(ray.y) + 0.03;
