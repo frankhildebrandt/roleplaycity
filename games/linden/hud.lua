@@ -1,5 +1,6 @@
 local Hud = require("games.linden.devices.actions")
 local Config = require("games.linden.devices.config")
+local Apps = require("games.linden.devices.apps")
 local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
@@ -35,7 +36,8 @@ function Hud:show(app, view, number, pin)
     if app == "call" then number = inbox.call.contact.number end
     if app == "thread" then inbox.contacts[number].unread = 0 end
     local device = self.device
-    if app == "map" or app == "help" then device = "tablet" end
+    local screen = Apps.screens[app]
+    if app == "map" or app == "help" or screen and screen.tablet then device = "tablet" end
     if app == "call" then device = "phone" end
     if device ~= self.sent then
         self:send(device == "phone" and "device 1" or "device 2")

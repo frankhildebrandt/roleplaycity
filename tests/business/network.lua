@@ -50,7 +50,7 @@ end
 local function contacts(a, b)
     a:action("app offer " .. b.id)
     await(function() return b.inbox.invite end)
-    b:action("app agree " .. a.inbox.number)
+    b:action("app agree " .. b.inbox.invite.number)
     await(function() return a.inbox.contacts[b.inbox.number] and b.inbox.contacts[a.inbox.number] end)
 end
 

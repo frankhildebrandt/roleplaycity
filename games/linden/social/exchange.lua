@@ -3,12 +3,14 @@ local Text = require("games.linden.social.text")
 local Calls = require("games.linden.social.calls")
 local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
+local Life = require("games.linden.life")
 local Exchange = {}
 Exchange.__index = Exchange
 
 function Exchange.new(sim, send)
     local self = setmetatable({sim = sim, send = send, calls = Calls.new(send), serial = 4100}, Exchange)
     if sim.game.id == "linden" then sim.world.exchange = self end
+    Life.install(self)
     return self
 end
 
@@ -20,6 +22,7 @@ function Exchange:join(player)
     self.send(player.id, "number " .. player.number)
     Ink.join(self, player)
     if self.sim.game.id == "linden" then Economy.join(self, player) end
+    Life.event(self, "join", player)
 end
 
 local function withdraw(self, sender, recipient, reason)
@@ -35,6 +38,7 @@ function Exchange:interrupt(player)
 end
 
 function Exchange:leave(player)
+    Life.event(self, "leave", player)
     Ink.leave(self, player)
     self:interrupt(player)
     for _, peer in pairs(player.contacts) do
@@ -84,6 +88,7 @@ end
 function Exchange:receive(player, data)
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
     if player.economy and player.economy.rest > 0 then return end
+    if Life.request(self, player, data) then return end
     if data:sub(1, 5) == "econ " and self.sim.game.id == "linden" then
         return Economy.receive(self, player, data:sub(6))
     end
@@ -135,6 +140,7 @@ function Exchange:line(player)
 end
 
 function Exchange:update()
+    Life.event(self, "update", self.sim.tick)
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end

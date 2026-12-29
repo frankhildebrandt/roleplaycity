@@ -50,6 +50,7 @@ if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
+if arg[2] == "business" then return require("tests.business.graphics") end
 if arg[2] == "convertibles" then return require("tests.convertibles_graphics") end
 if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end

@@ -4,7 +4,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "polizei", "restaurant", "shop",
                 "protocol", "rigid", "controls", "identity", "editor", "motion", "steering", "animation_turns", "idle", "playback", "audio", "sound", "network", "contacts", "phone", "capacity",
                 "look", "lookout", "activation", "corners", "nature", "materials", "facades", "visibility", "accessories", "cosmetics",
-                "doors", "profiles", "archive", "economy", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
+                "doors", "profiles", "archive", "economy", "business", "photos", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "hair", "hair_picker", "beards",
                 "hair_motion", "prop_catalog", "gestures",
                 "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage",
@@ -23,7 +23,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "outfit_layers", "separates", "wardrobe_fit",
                 "neighbours", "collection", "footwear",
                 "avenue_crowns", "sea", "gardens", "alleys"}
-if dedicated then suites = {"protocol", "network", "capacity", "profiles", "archive", "economy", "rigid", "tattoos"} end
+if dedicated then suites = {"protocol", "network", "capacity", "profiles", "archive", "economy", "business", "photos", "rigid", "tattoos"} end
 if not dedicated and arg[2] == "economy.ui" then suites = {arg[2]} end
 if arg[2] == "admissions" or arg[2] == "synchrony" or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then
     suites = {arg[2]}

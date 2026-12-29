@@ -155,9 +155,12 @@ apps.screens.test = {
     end,
 }
 for _, device in ipairs({"phone", "tablet"}) do
+    local initial = #apps[device]
+    local capacity = device == "phone" and 8 or 12
+    while #apps[device] < capacity do table.insert(apps[device], "help") end
     table.insert(apps[device], "test")
     press(device == "phone" and p or t)
-    click("page " .. math.ceil(#apps[device] / (device == "phone" and 4 or 6)))
+    click("page 2")
     click("test")
     for _, letter in ipairs({"P", "T", "H", "V"}) do
         step({key = string.byte(letter), hold = v})
@@ -166,7 +169,7 @@ for _, device in ipairs({"phone", "tablet"}) do
     me.state.wave = 0
     click("@hello")
     assert(not hud.device and me.state.wave == 2)
-    table.remove(apps[device])
+    while #apps[device] > initial do table.remove(apps[device]) end
 end
 apps.screens.test = nil
 print("PASS devices | contact, draft, chat, pin, travel, call, focus, mute, notification, small screen")
