@@ -16,12 +16,17 @@ return function(self, effects)
     local fps = ("%d FPS"):format(window.fps())
     Panel.draw(l, fonts, "Einstellungen", fps, Options.tabs, page)
     local rows = Options.pages[page]
-    for i, r in ipairs(l.rows) do
+    if l.sections then
+        Panel.button(fonts.bold, l.sections[1], "Bild & Himmel", l.offset == 0, true)
+        Panel.button(fonts.bold, l.sections[2], "Lichtdetails", l.offset > 0, true)
+    end
+    for slot, r in ipairs(l.rows) do
+        local i = slot + l.offset
         Panel.row(r, i == self.row)
         local field, title, choices, _, hint = unpack(rows[i])
-        local y = r.cy - (small and 0 or 10)
+        local y = r.cy - (l.compact and 0 or 10)
         label(fonts.bold, title, r.x+13, y, size, paper, r.w*0.52-20)
-        if not small then label(fonts.body, hint, r.x+13, r.cy+14, 14, soft, r.w-26) end
+        if not l.compact then label(fonts.body, hint, r.x+13, r.cy+14, 14, soft, r.w-26) end
         local cx = r.x + r.w*0.75
         arrow(r.cx+13, y, -1)
         arrow(r.x+r.w-14, y, 1)
@@ -41,7 +46,7 @@ return function(self, effects)
             label(fonts.body, text, l.x, y + i * (small and 20 or 26), size, soft, l.size)
         end
     end
-    local note = small and rows[self.row][5] or "Q / E   Seite wechseln      ·      Pfeile   Einstellen"
+    local note = l.compact and rows[self.row][5] or "Q / E   Seite wechseln      ·      Pfeile   Einstellen"
     local field = rows[self.row][1]
     if not effects and (page == 2 and field ~= "transition"
         or page == 3 and field ~= "textures" and field ~= "shadow") then

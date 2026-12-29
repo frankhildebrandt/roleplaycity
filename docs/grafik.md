@@ -120,7 +120,7 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Lichter in der Ferne | Laternen und Lichtschein ferner Orte | +0,2 ms bei Nacht |
 | Wolken mit Volumen | Haufenwolken mit hellen Rändern und dunkler Unterseite | +0,1 bis +0,3 ms |
 | Dampf und Rauch | Schwaden über Schornsteinen und Gullys | bis +0,1 ms |
-| Augen gewöhnen sich ans Licht | Die Belichtung folgt der Helligkeit des Bilds | +0,1 ms |
+| Belichtung anpassen | Die Belichtung folgt der Helligkeit des Bilds | +0,1 ms |
 
 Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar. Umgebungs- und Wolkenschatten, Hautlicht und Abpralllicht kamen später dazu und wurden genauso in `stadt`, `cafe`, `personen-nacht` und `nebel` gemessen, die Spiegelungen in `cafe`, `stadt`, `kanal`, `ausstellung`, `salon-tag` und `nebel`, der Dampf in `gully-tag`, `gully-regen`, `raeucherei` und `stadt`, die Augenanpassung in `cafe`, `stadt` und `nebel`, die Wolken in `himmel-mittag`, `himmel-wolken`, `gipfel`, `stadt` und `baudi-aussen`.
 
@@ -182,9 +182,15 @@ Die Suche läuft in Viertelgröße mit vier Richtungen je Punkt. [bounce_blur.fs
 
 Das Verfahren kennt nur, was im Bild ist. Dreht sich eine Wand aus dem Bild, nimmt ihre Farbe über mehrere Grad ab. Licht von Flächen hinter der Kamera fehlt. Ab 42 m Entfernung blendet der Effekt aus und endet bei 70 m. Ohne HDR ist er abgeschaltet.
 
+### Bedienung bei wenig Platz
+
+**O → Licht** zeigt alle 15 Einstellungen, wenn die Fensterhöhe dafür reicht. In kleinen Fenstern teilt sich die Liste in **Bild & Himmel** und **Lichtdetails**. Die Volumenwolken stehen im ersten Bereich. Im zweiten findest du unter anderem Glas, ferne Lichter, Dampf und Belichtung. Mit den Pfeiltasten kannst du die Grenze zwischen beiden Bereichen in beiden Richtungen überqueren. Der Hinweis unten beschreibt die ausgewählte Einstellung.
+
+Die fünf neuen Schalter folgen in gespeicherten Profilen auf die Einstellung für räumliche Stimmen. Beim Laden eines älteren Profils bleiben Mikrofon und Kopfhörerwahl erhalten. Im Profil **Niedrig** sind die fünf Effekte aus. Der Fotomodus kann sie für ein einziges Bild mit **U** einschalten.
+
 ### Spiegelungen auf Glas und Lack
 
-Mit **O → Licht → Spiegelungen auf Glas und Lack** zeigt ein Autodach nachts die erleuchteten Fenster gegenüber, und ein polierter Boden spiegelt Möbel und Lampen. [echoes.glsl](../shaders/echoes.glsl) verfolgt den gespiegelten Strahl durch das Bild des vorigen Frames. [echo.fs](../shaders/echo.fs) hebt dafür das Licht und die Entfernung in halber Größe auf. Raue Flächen lesen eine kleinere Stufe davon und spiegeln deshalb unscharf. Ab einer Rauheit von 0,55 entfällt die Suche.
+Mit **O → Licht → Glas und Lack spiegeln** zeigt ein Autodach nachts die erleuchteten Fenster gegenüber, und ein polierter Boden spiegelt Möbel und Lampen. [echoes.glsl](../shaders/echoes.glsl) verfolgt den gespiegelten Strahl durch das Bild des vorigen Frames. [echo.fs](../shaders/echo.fs) hebt dafür das Licht und die Entfernung in halber Größe auf. Raue Flächen lesen eine kleinere Stufe davon und spiegeln deshalb unscharf. Ab einer Rauheit von 0,55 entfällt die Suche.
 
 Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
 
@@ -216,7 +222,7 @@ cell.plumes = {{x = 12, y = 0.05, z = -4, color = 0xf1f3f4, power = 0.4, width =
 
 ### Augen gewöhnen sich ans Licht
 
-Mit **O → Licht → Augen gewöhnen sich ans Licht** wird ein dunkler Raum nach dem Eintreten allmählich heller, und die Straße blendet beim Hinaustreten kurz. [meter.fs](../shaders/meter.fs) verkleinert das Licht der Szene auf 16 × 9 Punkte und mittelt die Helligkeit in Verdopplungen. Sehr helles Licht zählt dabei nicht mehr als eine sonnige Wand, sonst zöge eine einzelne Lampe das ganze Bild mit. [iris.fs](../shaders/iris.fs) nähert die Belichtung diesem Wert an, an Helles in etwa einer Sekunde, an Dunkles doppelt so langsam.
+Mit **O → Licht → Belichtung anpassen** wird ein dunkler Raum nach dem Eintreten allmählich heller, und die Straße blendet beim Hinaustreten kurz. [meter.fs](../shaders/meter.fs) verkleinert das Licht der Szene auf 16 × 9 Punkte und mittelt die Helligkeit in Verdopplungen. Sehr helles Licht zählt dabei nicht mehr als eine sonnige Wand, sonst zöge eine einzelne Lampe das ganze Bild mit. [iris.fs](../shaders/iris.fs) nähert die Belichtung diesem Wert an, an Helles in etwa einer Sekunde, an Dunkles doppelt so langsam.
 
 Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wetter. Deshalb bleibt das Bild draußen fast unverändert. Am Tag kann es um gut eine halbe Blende heller werden. Nachts wird es nie heller, nur ein hell erleuchteter Raum um eine Viertelblende dunkler. Nach einem Sprung auf der Karte gilt sofort der neue Wert. Messung und Ergebnis bleiben auf der Grafikkarte, der Prozessor wartet nicht darauf. Anprobe, Studio und Menüs haben keine Kamera in der Welt und behalten ihr Licht.
 

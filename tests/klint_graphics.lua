@@ -15,6 +15,13 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour)
     time, style.fov = time+1, fov
     world.environment = Game.environment.preview(hour, 0, {0.64,0,0.07,0.56})
     scene:update(focus, {}, time, true)
+    -- Store windows sample the last frame. Let them reflect this street, not the previous viewpoint.
+    if scene.graphics then
+        for _ = 1, 8 do
+            scene:render(focus, {}, camera, time)
+            window.finish()
+        end
+    end
     scene:render(focus, {}, camera, time)
     assert(window.screenshot(output.."/"..name..".png"))
     window.finish()
