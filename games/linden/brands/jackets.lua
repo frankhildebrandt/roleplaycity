@@ -51,4 +51,11 @@ return {
             "Zugabe · Tanzspencer",
         },
     },
+    {
+        name = "Faltensteg", category = "Betriebe", pack = "trade", first = 111,
+        colors = {0x9fc4b7, 0xefe9dc, 0xa53c2b, 0x472a1f}, slogan = "Hinter jedem Tresen ein anderer Schnitt.",
+        models = {
+            "Mangelgang · Arbeitskittel", "Feuermehl · Pizzabäckerjacke", "Uhrmacher · Vintage-Weste",
+        },
+    },
 }

@@ -334,15 +334,50 @@ local function workwear(body)
         end
     end
     look.costumeColor, look.costumePrint = 128, 128
-    for cut = 20, 23 do
+    for cut = 20, 24 do
         look.costume = cut
         local expected = ("costume%d costumeAccent%d costumeTrim%d footwear ankles gloves"):format(cut, cut, cut)
         assert(fit(look, expected).ankles.mesh.ankle == 1)
     end
 end
 
+-- Let the outer cut own the exposed arms while preserving all covered choices on disk.
+local function trade(body)
+    local look = Look.neutral()
+    look.body, look.outfit, look.trousers, look.bottom = body, 8, 8, 5
+    look.socks, look.shoes, look.gloves = 4, 2, 2
+    local boots = " footwear ankles gloves"
+    for vest = 11, 12 do
+        look.vest, look.top, look.coat = vest, 1, 1
+        local label = "vest" .. vest
+        local alone = fit(look, label .. " vestTrim" .. vest .. " bottom5" .. boots)
+        assert(alone[label].mesh.tuck == 0)
+        for top = 63, 64 do
+            look.top, look.coat = top, 113
+            local layered = ("top%d topTrim%d %s bottom5 openCoat113"):format(top, top, label)
+            assert(fit(look, layered .. boots)[label].mesh.tuck == 1)
+            for coat = 111, 112 do
+                look.coat = coat
+                fit(look, ("bottom5 coat%d coatTrim%d"):format(coat, coat) .. boots)
+                look = Look.decode(Look.encode(look))
+                assert(look.top == top and look.vest == vest and look.coat == coat)
+            end
+        end
+    end
+    local apron = "dress56 danceShorts dressTrim56 dressLegs"
+    look.dress, look.coat = 56, 112
+    fit(look, apron .. boots)
+    look.coat = 113
+    fit(look, apron .. " openCoat113" .. boots)
+    look.costume = 24
+    fit(look, "costume24 costumeAccent24 costumeTrim24" .. boots)
+    look.costume, look.coat = 1, 1
+    fit(look, apron .. boots)
+end
+
 for body = 1, 2 do
     workwear(body)
+    trade(body)
     shoes(body)
     defaults(body)
     necklines(body)

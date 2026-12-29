@@ -8,20 +8,23 @@ local tops = {
     [26] = 0.68, [31] = 1.83, [32] = 0.88, [33] = 0.29, [35] = 0.56, [36] = 1.39, [38] = 1.14,
     [39] = 0.71, [40] = 1.86, [42] = 0.40,
     [55] = 1.84, [56] = 0.74, [58] = 1.73, [59] = 1.25, [60] = 0.88, [61] = 1.83,
+    [63] = 0.65, [64] = 1.82,
 }
+local vests = {[7] = 0.37, [9] = 0.83, [12] = 0.32}
 local dresses = {
     [2] = 0.49, [4] = 1.48, [6] = 0.83, [8] = 0.72, [10] = 1.78, [11] = 0.58, [14] = 1.36,
     [16] = 0.56, [17] = 1.63, [19] = 0.61, [22] = 0.39, [24] = 1.18, [25] = 0.79, [27] = 0.91,
     [28] = 1.84, [32] = 0.41, [34] = 0.68, [36] = 0.32, [43] = 1.55, [47] = 0.26, [51] = 1.53,
+    [56] = 0.53,
 }
 local rightOnly = {[18] = 0.53, [29] = 1.28, [37] = 1.83, [40] = 1.73, [49] = 0.48}
 local costumes = {
     0, 0.58, 1.48, 0.72, 1.78, 0.83, 1.78, 1.78, 0, 0, 1.48, 1.78, 0.49, 1.78, 0, 1.20,
-    [20] = 1.78, [21] = 0.71, [22] = 0.46, [23] = 0,
+    [20] = 1.78, [21] = 0.71, [22] = 0.46, [23] = 0, [24] = 1.23,
 }
 local swim = {[13] = 0.39, [15] = 1.84, [16] = 0.70, [17] = 1.88}
 local shirts = {2, 2, 2, 0.55, 2, 2, 0.68, 0}
-local closed = {[4] = 1.86, [10] = 1.78, [17] = 1.78, [18] = 1.32}
+local closed = {[4] = 1.86, [10] = 1.78, [17] = 1.78, [18] = 1.32, [111] = 0.62, [112] = 0.84}
 
 -- Closed garments hide saved layers. A rashguard can still extend past a vest or a short top.
 local function inner(look, sign)
@@ -31,7 +34,7 @@ local function inner(look, sign)
     if closed[look.coat] then return closed[look.coat] end
     if (look.top or 1) == 1 and look.outfit ~= 8 then return shirts[look.outfit] or 0 end
     local top = look.top == 34 and sign < 0 and 1.78 or tops[look.top] or 0
-    local vest = look.vest == 7 and 0.37 or look.vest == 9 and 0.83 or 0
+    local vest = vests[look.vest] or 0
     local under = not Pieces.suit(look.swim) and swim[Pieces.pairs[look.swimTop]] or 0
     return math.max(top, vest, under)
 end

@@ -1,4 +1,5 @@
 local Look = require("games.linden.character.look")
+local Coats = require("games.linden.character.coats")
 
 -- Dye just the inner layer. Its colour must reach the camera through the opening, never through the back.
 return function(sheet, pages)
@@ -19,6 +20,9 @@ return function(sheet, pages)
             p.yaw = top and 0 or math.pi
             if pose == "bib" or pose == "bibWide" then
                 p.yaw, look.outfit, look.top, look.shirtColor = 0, 1, 1, color + 1
+            end
+            if pose == "trousers" then
+                p.yaw, look.trousers, look.trousersColor = 0, 3, color + 1
             end
             if pose == "walk" then p.lead, p.speed = 33, 2.75 end
             if pose == "seat" then p.state.sitting = true end
@@ -117,6 +121,12 @@ return function(sheet, pages)
 
     local visible, opaque, fittedCount = 0, 0, 0
     for body = 1, 2 do
+        -- The suit trousers must start below the laundry tunic on both thighs.
+        local page = pages[9]
+        local red, blue = capture(body, page, "trousers", 8), capture(body, page, "trousers", 12)
+        local through = difference(red, blue, page, 111, {0.063, 0.13, 0.68, 0.756})
+        assert(through == 0, ("Rig %d trousers through tunic, %d pixels"):format(body, through))
+        assert(difference(red, blue, page, 111, {0.063, 0.13, 0.86, 0.92}) > 500)
         bib(body, pages[1], 14)
         bib(body, pages[2], 22)
         waist(body, pages[2])
@@ -126,13 +136,13 @@ return function(sheet, pages)
                 fittedCount = fittedCount + #tailored
             end
         end
-        for _, page in ipairs({pages[2], pages[3], pages[8]}) do
+        for _, page in ipairs({pages[2], pages[3], pages[8], pages[9]}) do
             for _, pose in ipairs({"front", "corset", "crop", "bikini", "back", "walk", "seat", "broad", "slim"}) do
                 local red, blue = capture(body, page, pose, 8), capture(body, page, pose, 12)
                 for cut = math.max(23, page.first), page.last do
                     local count = difference(red, blue, page, cut, chest)
                     local valid
-                    if tops[pose] then
+                    if tops[pose] and not Coats.closed[cut] then
                         valid, visible = count > 500, visible + 1
                     else
                         valid, opaque = count == 0, opaque + 1

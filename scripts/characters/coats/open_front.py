@@ -125,7 +125,7 @@ def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=No
     """Build one open shell, optionally using a collection's own panel details and measurements."""
     adjusted = measures(cut, fit)._replace(drop=max(8, cut.drop))
     piece = draft(block, adjusted, drape)
-    guide = sew(piece, block.model)
+    guide = sew(piece, block.model) if cut.collar else None
     opening(piece, block, cut, profile, armhole or ARMHOLES.get(cut.style))
     bindings(piece, cut)
     panels(piece, cut.style, block.shoulder)
@@ -139,5 +139,6 @@ def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=No
     shell = sew(piece, block.model)
     finish = finish or FINISH[cut.style]
     finish(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
-    collar(shell, guide, block.shoulder, cut)
+    if guide:
+        collar(shell, guide, block.shoulder, cut)
     garment(block.model, f"openCoat{index}", shell, piece)

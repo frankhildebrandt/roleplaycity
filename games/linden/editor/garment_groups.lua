@@ -3,6 +3,10 @@ local function group(name, ...)
     return {name = name, ids = {...}}
 end
 
+local function trade(...)
+    return {name = "Betriebe", brand = "Faltensteg", ids = {...}}
+end
+
 local groups = {
     top = {
         group("Korsagen", 1, 2, 3, 4), group("Crops", 5, 6, 7, 8, 9),
@@ -10,9 +14,11 @@ local groups = {
         group("Sport", 10, 11, 13, 17, 18, 19), group("Neckholder", 27, 28, 29, 30, 46),
         group("Sommer", 34, 37, 41), group("Nachtleben", 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54),
         group("Tidenbruch", 55, 56, 57, 58, 59, 60, 61, 62),
+        trade(63, 64),
     },
     vest = {
         group("Klassisch", 1, 2, 3, 4, 5, 6, 7), group("Tidenbruch", 8, 9, 10),
+        trade(11, 12),
     },
     coat = {
         group("Freizeit", 1, 2, 5, 6, 7, 8, 23, 24, 26, 27, 32, 33, 52, 53), group("Westen", 3, 9, 15, 28, 39),
@@ -39,11 +45,13 @@ local groups = {
         group("Abendmode", 8, 9, 12, 15, 21, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37,
             48, 49, 50, 51, 52, 53, 54, 55),
         group("Thema", 11, 14, 17, 19, 20), group("Nachtleben", 38, 39, 40, 41, 42, 43, 44, 45, 46, 47),
+        trade(56),
     },
     costume = {
         group("Fest", 1, 2, 3, 4, 5, 6, 7, 8), group("Fantasie", 9, 10, 11, 12, 13, 14, 15, 16),
         group("Tiere", 17, 18, 19),
         {name = "Overalls", brand = "Werksiel", ids = {20, 21, 22, 23}},
+        trade(24),
     },
     foundation = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),

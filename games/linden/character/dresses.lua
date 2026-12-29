@@ -14,6 +14,7 @@ Dresses.names = {
     "Schürzenkleid", "Kaftan", "Ballkleid", "Polokleid",
     "Gothic-Schnürkleid", "Punk-Mini", "Trachtenkleid", "Fächerrobe",
     "Herzrobe", "Karree-Mini", "Raffkleid", "Reverskleid",
+    [56] = "Steinofen · Latzschürze",
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
@@ -26,9 +27,10 @@ for _, series in ipairs({Nightlife, Bridal}) do
     end
 end
 
-local function base(body)
-    rigs[body] = rigs[body] or Rig.new("assets/characters/dresses-" .. body .. ".glb")
-    return rigs[body]
+local function base(body, family)
+    local key = (family or "dresses") .. "-" .. body
+    rigs[key] = rigs[key] or Rig.new("assets/characters/" .. key .. ".glb")
+    return rigs[key]
 end
 
 local function skin(body, rig, name, shape, parts, targets, animated, lowerSkin)
@@ -52,7 +54,7 @@ end
 function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.dress
     if cut == 1 or not Dresses.names[cut] then return end
-    local rig = Bridal.rig(body, cut) or Nightlife.rig(body, cut) or base(body)
+    local rig = Bridal.rig(body, cut) or Nightlife.rig(body, cut) or base(body, cut == 56 and "dresses-trade" or nil)
     local shape = look.build .. look.fitness
     targets.opening = Dresses.openings[cut]
     local fabric = add("dress" .. cut, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)

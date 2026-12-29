@@ -17,6 +17,11 @@ local groups = {
     {section = 14, slot = "stockings", first = 27, last = 27, brand = "Fadengang"},
     {section = 4, slot = "shoeCut", first = 155, last = 157, brand = "Rinnensteg"},
     {section = 16, slot = "costume", first = 20, last = 23, brand = "Werksiel"},
+    {section = 8, slot = "top", first = 63, last = 64, brand = "Faltensteg"},
+    {section = 9, slot = "coat", first = 111, last = 113, brand = "Faltensteg"},
+    {section = 11, slot = "dress", first = 56, last = 56, brand = "Faltensteg"},
+    {section = 16, slot = "costume", first = 24, last = 24, brand = "Faltensteg"},
+    {section = 21, slot = "vest", first = 11, last = 12, brand = "Faltensteg"},
 }
 
 -- A saved two-layer purchase must never turn into the new overshort with the same mesh suffix.
@@ -64,7 +69,7 @@ local function layers(body)
             Dressing.set(look, "shorts", short)
             assert(look.bottom == inner and look.shorts == short)
             local layered = Look.encode(look)
-            for cut = 20, 23 do
+            for cut = 20, 24 do
                 Dressing.set(look, "costume", cut)
                 look = Look.decode(Look.encode(look))
                 assert(look.costume == cut and look.gloves == 3 and look.shoeCut == 13)
@@ -132,4 +137,4 @@ for body = 1, 2 do
     layers(body)
     verify(body)
 end
-print("PASS workwear | 21 cuts, both rigs, original pairs, preview, free shop, ownership and profile restore")
+print("PASS workwear | 30 cuts, both rigs, original pairs, preview, free shop, ownership and profile restore")

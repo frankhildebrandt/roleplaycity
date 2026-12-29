@@ -30,7 +30,7 @@ end
 -- Only the outermost shirt contributes the exposed neck and arms.
 function Tailoring.vest(look, add, targets, skin, tone)
     local index = look.vest
-    local rig = Tailoring.rig(look.body, index >= 8 and "tops-shift" or nil)
+    local rig = Tailoring.rig(look.body, index >= 11 and "tops-trade" or index >= 8 and "tops-shift" or nil)
     local before, back = targets.underShirt, targets.backEase
     targets.underShirt = skin and 0 or 1
     targets.backEase = Pieces.midriff(look.top) and 1 or 0

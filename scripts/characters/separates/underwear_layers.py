@@ -24,7 +24,7 @@ TIGHTS = {
 }
 
 
-def vest(block, index, piece):
+def vest(block, index, piece, *, decorate=None):
     """Tuck the same undershirt under a top or release its lower back when worn alone."""
     model, v = block.model, piece.values
     inset = v["outer"] - v["untucked"]
@@ -33,7 +33,10 @@ def vest(block, index, piece):
     v["underShirt"] = inset * (0.0026 / length - 1)[:, None]
     waist = fade(0.185, 0.095, piece.points[:, 1] - block.hip)
     v["backEase"] = inset * (0.012 * waist / length)[:, None]
-    garment(model, f"vest{index}", sew(piece, model), piece)
+    shell = sew(piece, model)
+    if decorate:
+        decorate(shell, block.shoulder)
+    garment(model, f"vest{index}", shell, piece)
     del v["backEase"]
     finish.skin(piece, model, f"vestTrim{index}")
 

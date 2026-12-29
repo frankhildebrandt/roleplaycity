@@ -25,6 +25,7 @@ Tops.names = {
     "Netz-Top", "Riss-Top", "Konzertshirt", "Cape-Top",
     "Stauergarn · Schulterpulli", "Ölspur · Monteurhemd", "Störlaut · Nadelshirt", "Restfaden · Flickpulli",
     "Umweg · Zipshirt", "Sielkrähen · Boxshirt", "Roulette · Biesenhemd", "Lichtregen · Paillettentop",
+    "Ofenpost · Bowlinghemd", "Zackenstich · Westernhemd",
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
@@ -34,12 +35,13 @@ Tops.openings = {
     [28] = 0.124, [29] = 0.073, [34] = 0.0604, [37] = 0.069,
     [38] = 0.082, [39] = 0.078, [41] = 0.074,
     [44] = 0.109, [45] = 0.129, [46] = 0.063, [47] = 0.103, [49] = 0.085, [50] = 0.106,
-    [56] = 0.075, [57] = 0.055, [61] = 0.115, [62] = 0.097,
+    [56] = 0.075, [57] = 0.055, [61] = 0.115, [62] = 0.097, [63] = 0.100, [64] = 0.0835,
 }
 
 -- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
 local function library(body, cut)
     if cut == 26 then return Tailoring.rig(body) end
+    if cut >= 63 then return Tailoring.rig(body, "tops-trade") end
     local family = cut >= 55 and "tops-shift" or cut >= 43 and "tops-night" or cut >= 27 and "tops-mode" or "tops"
     return Tailoring.rig(body, family)
 end

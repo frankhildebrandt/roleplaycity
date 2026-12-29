@@ -9,6 +9,7 @@ local Style = require("games.linden.editor.style")
 
 local previous = "C002077VVVVVVOOOOOJ0000000000-00000000000000000K300000c100000000000000000000000000000000003"
 local first = {top = 55, coat = 104, vest = 8}
+local last = {top = 62, coat = 110, vest = 10}
 
 -- Select through the same family row as the shop, starting from the previously worn layers.
 local function fitting(look, slot, id, owned)
@@ -49,7 +50,7 @@ local function shop(body)
         return Game.characters.request(sim, player, "ch:" .. code)
     end
     for _, slot in ipairs({"vest", "top", "coat"}) do
-        for id = first[slot], Look.limits[slot] do
+        for id = first[slot], last[slot] do
             local owned = player.wardrobe
             assert(Ownership.has(owned, slot, first[slot] - 1) and not Ownership.has(owned, slot, id))
             assert(not fitting(saved, slot, id, owned))
@@ -67,13 +68,13 @@ local function shop(body)
     assert(Game.profile.restore(sim.world, restored, {}, assert(Game.profile.encode(player)), Game.radius))
     assert(restored.state.look == start and restored.wardrobe == player.wardrobe)
     for slot, from in pairs(first) do
-        for id = from - 1, Look.limits[slot] do assert(Ownership.has(restored.wardrobe, slot, id)) end
+        for id = from - 1, last[slot] do assert(Ownership.has(restored.wardrobe, slot, id)) end
     end
 end
 
 return function()
     local saved = Look.decode(previous)
     assert(saved.top == 54 and saved.coat == 103 and saved.vest == 7 and Look.encode(saved) == previous)
-    assert(Look.limits.top == 62 and Look.limits.coat == 110 and Look.limits.vest == 10)
+    for slot, to in pairs(last) do assert(Look.limits[slot] >= to) end
     for body = 1, 2 do shop(body) end
 end

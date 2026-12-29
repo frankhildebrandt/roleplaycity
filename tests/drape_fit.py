@@ -15,6 +15,8 @@ AXES = np.column_stack((np.sin(ANGLE), np.cos(ANGLE)))
 
 
 def family(cut):
+    if cut == 56:
+        return "dresses-trade"
     return "nightlife" if cut in NIGHTLIFE else "bridal" if cut in BRIDAL else "dresses"
 
 
@@ -70,12 +72,12 @@ def piped(library, cut):
 
 
 def check(body):
-    libraries = {key: Library(f"{key}-{body}") for key in ("dresses", "nightlife", "bridal", "skirts")}
+    libraries = {key: Library(f"{key}-{body}") for key in ("dresses", "nightlife", "bridal", "skirts", "dresses-trade")}
     bind = libraries["dresses"].bind
     hip, knee = (-bind[libraries["dresses"].joints.index(joint), 13] for joint in ("thigh_r", "calf_r"))
     lining = [Part(libraries["dresses"], name) for name in ("danceShorts", "dressLegs")]
     legs = np.vstack([part.points[part.faces] for part in lining])
-    garments = [(family(i), f"dress{i}") for i in range(2, 56)] + [("skirts", f"skirt{i}") for i in range(2, 22)]
+    garments = [(family(i), f"dress{i}") for i in range(2, 57)] + [("skirts", f"skirt{i}") for i in range(2, 22)]
     for key, name in garments:
         cloth = Part(libraries[key], name)
         role = attribute(libraries[key], name, "TEXCOORD_1", 2)[:, 0]

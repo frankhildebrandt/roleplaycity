@@ -9,7 +9,7 @@ local Pieces = {
     pairs = {1, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 18, 19, 20},
     shirts = {8, 1, 4, 5, 6},
     vests = {"Ohne Unterhemd", "Klassisch", "Feinripp", "Doppelripp", "Racerback", "V-Unterhemd", "Kurzarm",
-        "Karree-Hemd", "Thermo-Raglan", "Seidenträger"},
+        "Karree-Hemd", "Thermo-Raglan", "Seidenträger", "Knopfsteg · Henleyhemd", "Breitwasser · U-Boot-Shirt"},
     shorts = {
         "Ohne Überziehshorts", "Laufshorts", "Streetshorts",
         "Schraubfach · Werkshorts", "Freiplatz · Teamshorts", "Türliste · Bundshorts",

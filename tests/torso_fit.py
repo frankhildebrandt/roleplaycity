@@ -33,7 +33,8 @@ FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costum
             "duty-", "bottoms-", "bottoms-extra-", "bottoms-night-", "coats-open-",
             "tops-mode-", "tops-night-", "tops-shift-", "coats-shift-", "bridal-", "nightlife-", "bottoms-yard-", "coveralls-",
             "bottoms-service-", "skirts-service-", "underwear-service-",
-            "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-")
+            "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-",
+            "tops-trade-", "coats-trade-", "dresses-trade-", "coveralls-trade-")
 
 
 def build():
@@ -274,6 +275,8 @@ def necklines(fit, seams, body, rig, shoulder, pool):
                 part.fitted(fit, body, (*setting, opening), (rig, family, cut))
         return 1
 
+    packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift", "tops-trade"),
+             "dresses": ("dresses", "dresses-trade")}
     jobs = []
     packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift"),
              "underwear": ("underwear", "underwear-service")}

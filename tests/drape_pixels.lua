@@ -1,9 +1,16 @@
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Studio = require("tests.studio")
-local columns, rows = 12, 5
 local garments = {{"swim", 11}, {"skirt", 13}, {"skirt", 17}, {"skirt", 18}, {"skirt", 19}, {"skirt", 21}}
 for cut = 2, 55 do garments[#garments + 1] = {"dress", cut} end
+local aprons = {{"dress", 56}}
+for _, build in ipairs({1, 9}) do
+    for _, fitness in ipairs({1, 7}) do
+        aprons[#aprons + 1] = {"dress", 56, build, fitness}
+    end
+end
+for _, garment in ipairs(aprons) do garments[#garments + 1] = garment end
+local rows = 5
 
 -- The legs show between the hanging fringes by design.
 local fringes = 45
@@ -35,14 +42,16 @@ local function dyed(layer)
     end
 end
 
-local function capture(renderer, body, pose, layer)
+local function capture(renderer, page, body, pose, layer)
     local fit, name = Wardrobe.fit, "drape-layers.raw"
     Wardrobe.fit = dyed(layer)
-    Studio.sheet(renderer, name, columns, rows, function(p, i)
+    Studio.sheet(renderer, name, #page / rows, rows, function(p, i)
         local look = Look.neutral()
         look.body = body
-        look[garments[i][1]] = garments[i][2]
+        local slot, cut, build, fitness = unpack(page[i])
+        look[slot] = cut
         for key, value in pairs(pose.look or {}) do look[key] = value end
+        if build then look.build, look.fitness = build, fitness end
         p.id, p.yaw, p.speed, p.lead = 1, pose.yaw or math.pi, pose.speed or 0, pose.lead
         p.state.look, p.state.walk, p.state.sitting = Look.encode(look), 1, pose.sitting
         local scale = body == 1 and 1.11 or 1
@@ -110,23 +119,26 @@ local function seated(renderer)
     print("PASS drape | seated profile sheets")
 end
 
-return function(renderer)
+return function(renderer, apronOnly)
     if arg[3] == "seat" then return seated(renderer) end
+    local page = apronOnly and aprons or garments
+    local columns = #page / rows
     poses.lap = {sitting = true, yaw = 0.53, look = poses.seat.look}
-    window.resize(1980, 1400)
+    window.resize(columns * 165, rows * 280)
     local width, height = window.renderSize()
     local w, h = math.floor(width / columns), math.floor(height / rows)
     for body = 1, 2 do
         for name, pose in pairs(poses) do
-            local plain = capture(renderer, body, pose)
-            local cloth, under = capture(renderer, body, pose, "cloth"), capture(renderer, body, pose, "under")
+            local plain = capture(renderer, page, body, pose)
+            local cloth = capture(renderer, page, body, pose, "cloth")
+            local under = capture(renderer, page, body, pose, "under")
             assert(#plain == width * height * 4)
-            for i, garment in ipairs(garments) do
+            for i, garment in ipairs(page) do
                 local left, top = (i - 1) % columns * w, math.floor((i - 1) / columns) * h
                 local outer = mask(plain, cloth, 110, width, left, top, w, h)
                 local inner = mask(plain, under, 24, width, left, top, w, h)
                 local count = holes(outer, inner, w, h)
-                local label = ("Rig %d %s %d %s"):format(body, garment[1], garment[2], name)
+                local label = ("Rig %d %s %s"):format(body, table.concat(garment, " "), name)
                 -- At the front, intentional gaps between the bridal petals reveal the legs.
                 local petals = name == "lap" and (garment[2] == 48 or garment[2] == 50)
                 if not petals and garment[2] ~= fringes then
@@ -135,5 +147,5 @@ return function(renderer)
             end
         end
     end
-    print(("PASS drape | %d garments standing, sprinting in heels and seated"):format(#garments))
+    print(("PASS drape | %d fits standing, sprinting in heels and seated"):format(#page))
 end

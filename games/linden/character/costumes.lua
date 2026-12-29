@@ -12,6 +12,7 @@ Costumes.names = {
     "Fjordfest", "Rabenfrack", "Waldgeist", "Korallenriff", "Sternwarte", "Eulenball",
     "Blütentanz", "Nordlicht", "Nachtfalter", "Drachenflug", "Bär", "Giraffe", "Pailletten-Einhorn",
     "Deckwache · Bordoverall", "Hubkolben · Werkoverall", "Zimmerklar · Serviceoverall", "Logenplatz · Smokingoverall",
+    "Spülgang · Wasch-Overall",
 }
 
 Costumes.heads = {"Automatisch", "Ohne Tierkopf", Costumes.names[17], Costumes.names[18], Costumes.names[19]}
@@ -23,7 +24,7 @@ local natural = {[17] = 6, [18] = 7, [19] = 2}
 local accents = {
     false, {2, 1}, {5, 6}, {3, 2}, {16, 7}, {7, 6}, {2, 6}, {9, 3}, {15, 16}, {10, 14},
     {7, 1}, {7, 6}, {10, 16}, {13, 14}, {7, 3}, {8, 3}, {2, 6}, {6, 7}, {13, 14},
-    {24, 30}, {53, 30}, {2, 85}, {62, 23},
+    {24, 30}, {53, 30}, {2, 85}, {62, 23}, {24, 30},
 }
 
 -- The extended palette also has shades close to both accents. Use ivory on those dark fabrics.
@@ -67,7 +68,8 @@ end
 -- A separate animal head always lives in the original library, even over a coverall.
 local function library(look, coverall)
     local body = bodies[look.body]
-    local key = (coverall and "coveralls-" or "costumes-") .. body
+    local family = coverall and (look.costume == 24 and "coveralls-trade-" or "coveralls-") or "costumes-"
+    local key = family .. body
     rigs[key] = rigs[key] or Rig.new("assets/characters/" .. key .. ".glb")
     return rigs[key], look.build .. look.fitness, body
 end

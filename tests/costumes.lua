@@ -15,7 +15,7 @@ end
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Costumes = setfenv(assert(loadfile("games/linden/character/costumes.lua")), env)()
 local names = {}
-assert(#Costumes.names == 23 and Costumes.names[1] == "Kein Kostüm")
+assert(#Costumes.names == 24 and Costumes.names[1] == "Kein Kostüm")
 for i, name in ipairs(Costumes.names) do
     assert(#name > 0 and not names[name])
     names[name] = i
@@ -26,7 +26,7 @@ for _, look in ipairs({{}, {costume = 1}, {costume = 0}, {costume = #Costumes.na
     assert(Costumes.fit(look) == nil and not Costumes.masked(look) and not Costumes.mascot(look))
 end
 assert(not next(libraries))
-for _, cut in ipairs({12, 17, 18, 19, 20, 21, 22, 23}) do
+for _, cut in ipairs({12, 17, 18, 19, 20, 21, 22, 23, 24}) do
     for _, look in ipairs({{costume = cut, studio = true}, {costume = cut, duty = 1}}) do
         assert(not Costumes.masked(look) and not Costumes.mascot(look) and not Costumes.fit(look))
     end
@@ -60,7 +60,7 @@ local function fit(look, torso)
     local texture, tone = {}, 0xd3aa8c
     local parts, cut = {}, look.costume
     local mascot = cut >= 17 and cut <= 19
-    local prefix = cut >= 20 and "coveralls-" or "costumes-"
+    local prefix = cut == 24 and "coveralls-trade-" or cut >= 20 and "coveralls-" or "costumes-"
     local function add(name, file, kind, color, size, library)
         assert(library.path == "assets/characters/" .. prefix .. bodies[look.body] .. ".glb")
         assert(file == Fabrics.texture and kind == 15 and size == shape)
@@ -158,4 +158,4 @@ for _, cut in ipairs({12, 17, 18, 19}) do
 end
 assert(count == 2 * (#Costumes.names - 1) * #Fabrics.palette * #Fabrics.prints)
 require("tests.mascots")(Costumes)
-print("PASS costumes | " .. count .. " fabric combinations, 2772 fits, stockings, mascots and coveralls")
+print("PASS costumes | " .. count .. " fabric combinations, 2898 fits, stockings, mascots and coveralls")

@@ -120,6 +120,23 @@ def inlays(piece, block, cut):
         piece.seam(v["waist"] - 8, 6, BAND)
 
 
+def assemble(piece, pattern, block, cut, number):
+    """Turn both open ankles into the suit before attaching the surface details."""
+    shell = Suit()
+    rows = np.column_stack((piece.points, piece.values["rig"]))
+    shell.add(rows)
+    keep = piece.material >= 0
+    shell.panel(piece.faces[keep], piece.material[keep, None])
+    for edge in openings(piece.points, shell.faces[0])[3:]:
+        facing = rows[edge].copy()
+        inside = turned(shell, edge, facing, "utility")
+        facing += 0.27 * (facing.mean(axis=0) - facing)
+        facing[:, 1] += 0.032
+        close(shell, inside, facing)
+    cut.decorate(shell, pattern, block)
+    shell.save(block.model, number)
+
+
 def bake(model):
     """Export a one-piece suit with ordinary footwear, an upper skin trim and one accent dye."""
     block, pattern = Block(model), Pattern(LegBlock(model))
@@ -127,17 +144,5 @@ def bake(model):
         piece = foundation(block, cut, number)
         leg_shape(piece, pattern, radii, cut.style)
         inlays(piece, block, cut)
-        shell = Suit()
-        rows = np.column_stack((piece.points, piece.values["rig"]))
-        shell.add(rows)
-        keep = piece.material >= 0
-        shell.panel(piece.faces[keep], piece.material[keep, None])
-        for edge in openings(piece.points, shell.faces[0])[3:]:
-            facing = rows[edge].copy()
-            inside = turned(shell, edge, facing, "utility")
-            facing += 0.27 * (facing.mean(axis=0) - facing)
-            facing[:, 1] += 0.032
-            close(shell, inside, facing)
-        cut.decorate(shell, pattern, block)
-        shell.save(model, number)
+        assemble(piece, pattern, block, cut, number)
     fabric_uvs(model.library)
