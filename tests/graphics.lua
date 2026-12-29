@@ -5,6 +5,7 @@ if arg[2] == "windows" then return require("tests.window_graphics") end
 if arg[2] == "lod" then return require("tests.lod_graphics") end
 if arg[2] == "alleys" then return require("tests.alleys_graphics") end
 if arg[2] == "gardens" then return require("tests.gardens_graphics") end
+if arg[2] == "marsh" then return require("tests.marsh_graphics") end
 if arg[2] == "districts" then return require("tests.city_graphics") end
 if arg[2] == "summer" then return require("tests.summer_graphics") end
 if arg[2] == "traces" then return require("tests.traces_graphics") end
