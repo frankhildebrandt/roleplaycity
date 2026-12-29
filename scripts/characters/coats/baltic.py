@@ -33,7 +33,7 @@ OPTIONS = {
     93: {"fit": "fitted", "thickness": 4, "paneling": panels.rain},
     94: {"fit": "regular", "paneling": panels.regatta},
     95: {"fit": "regular", "thickness": 4, "paneling": panels.shipyard},
-    96: {"fit": "loose", "thickness": 7, "paneling": panels.fishtail},
+    96: {"fit": "regular", "thickness": 7, "paneling": panels.fishtail},
     97: {"fit": "regular", "thickness": 9, "paneling": panels.quilt},
     98: {"fit": "fitted", "paneling": panels.trench},
     99: {"fit": "fitted", "armhole": (162, 185), "thickness": 6, "paneling": panels.cutter},

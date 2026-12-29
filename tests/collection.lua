@@ -143,6 +143,7 @@ look.top = 23
 assert(not Characters.equip(p, Look.encode(look)))
 visit("wind")
 for _, key in ipairs(Collection.fields) do look[key] = Look.limits[key] end
+look.coatClosure = 1
 assert(Characters.equip(p, Look.encode(look)))
 p.x, p.z = oldX, oldZ
 assert(Ownership.has(p.wardrobe, "top", 2) and Ownership.has(p.wardrobe, "top", look.top))

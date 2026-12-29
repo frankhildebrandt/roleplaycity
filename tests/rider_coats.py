@@ -92,7 +92,7 @@ def check(body, folder):
             waists[i] = np.ptp(x[(abs(x) < 0.23) & (abs(shoulder - y - 0.285) < 0.016)])
     assert len(silhouettes) == len(IDS)
     fitted = max(waists[i] for i in (67, 68, 70, 71, 75, 77, 78))
-    assert fitted < min(waists[72], waists[76]) and waists[73] > fitted + 0.04
+    assert fitted < min(waists[72], waists[76]) and 0.015 < waists[73] - fitted < 0.030
     print(f"PASS {body} | 12 open riders, 63 shapes, 2 vests, graded waists and shaped hems")
 
 

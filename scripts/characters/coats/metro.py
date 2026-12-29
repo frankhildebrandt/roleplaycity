@@ -36,10 +36,10 @@ OPTIONS = {
     83: dict(paneling=panels.shift, thickness=4),
     84: dict(paneling=panels.transfer),
     85: dict(paneling=panels.sprint, thickness=3),
-    86: dict(paneling=panels.coach, fit="oversize", thickness=4),
+    86: dict(paneling=panels.coach, fit="loose", thickness=4),
     87: dict(paneling=panels.cardigan, thickness=8),
     88: dict(paneling=panels.ball, thickness=3),
     89: dict(paneling=panels.cycle, thickness=3),
     90: dict(paneling=panels.crop, thickness=6),
-    91: dict(paneling=panels.skate, thickness=7),
+    91: dict(paneling=panels.skate, fit="regular", thickness=7),
 }

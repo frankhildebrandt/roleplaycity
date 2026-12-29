@@ -119,7 +119,7 @@ def check_open(body):
     assert len(patches) == 11
     fitted = max(waists[i] for i in (24, 25, 30, 36))
     loose = min(waists[i] for i in (26, 29, 31, 34))
-    assert loose > fitted + 0.05
+    assert 0.034 < loose - fitted < 0.047
     print(f"PASS {body} | 31 open jackets, 63 shapes, fitted and loose waists, cuffs, hems, armholes and masks")
 
 

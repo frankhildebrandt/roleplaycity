@@ -32,6 +32,18 @@ views.jacket, views.foundation, views.vest = views.torso, views.torso, views.tor
 views.shirt, views.cuff = views.torso, views.hosiery
 views.full = {y = 0.9, height = 2.15, width = 0.95, lift = 0.5}
 
+local boots = {y = 0.283, height = 0.765, width = 0.61, lift = 0}
+local overknees = {y = 0.425, height = 1.115, width = 0.64, lift = 0}
+
+-- A tall shaft needs the same headroom in a thumbnail as in the main fitting mirror.
+local function fitting(view, look)
+    if view ~= views.feet then return view end
+    local cut = look.shoeCut or 1
+    if cut == 148 or cut >= 58 and cut <= 67 then return overknees end
+    if cut == 17 or cut == 41 or cut >= 48 and cut <= 57 then return boots end
+    return view
+end
+
 function Framing.select(preview, name, look)
     preview.view = name
     preview.player.yaw = views[name].yaw or 0.16
@@ -56,8 +68,10 @@ function Framing.place(preview, renderer, look, layout, time)
     local avatar, player, zoom = preview.avatar, preview.player, preview.zoom
     local w, h = layout.stage, layout.h
     local top = layout.previewBottom or (layout.angles[1] or layout.zoom).y
+    local shoes = preview.view == "feet" and not preview.region
+    if shoes and preview.notice then top = top - 31 end
     local fit = math.min(1, (top - 10) / (0.9 * h))
-    local view = preview.region or views[preview.view or (layout.facial and "face" or "portrait")]
+    local view = preview.region or fitting(views[preview.view or (layout.facial and "face" or "portrait")], look)
     local scale = Stature.scale(look.body, look.height)
     local eye = Stature.eyeHeight(look.body, false, look.height)
     local y = view.down and eye - view.down * scale or (view.y or 0.87) * scale
@@ -66,7 +80,7 @@ function Framing.place(preview, renderer, look, layout, time)
         base, span = eye - 0.62 * scale, 2.58 * scale
     end
     local full = math.max(span / fit, 0.82 * scale * h / w)
-    local height = full * (1 - zoom) + math.max(view.height, view.width * h / w) * scale * zoom
+    local height = full * (1 - zoom) + math.max(shoes and view.height / fit or view.height, view.width * h / w) * scale * zoom
     local target = base * (1 - zoom) + y * zoom
     avatar:studioShadow(renderer, player, time, target, height + (view.bone and 0.65 or 0.40))
     local x, z = -math.sin(player.yaw) * 0.060 * scale, -0.10
@@ -80,7 +94,8 @@ function Framing.place(preview, renderer, look, layout, time)
     end
     local distance = height / (2 * math.tan(math.rad(13))) - z * zoom
     local cx = w / 2 + x * zoom * h / height
-    local cy = 0.46 * fit * h * (1 - zoom) + ((layout.facial or preview.view) and top * 0.535 or h * 0.50) * zoom
+    local center = shoes and top * 0.50 or (layout.facial or preview.view) and top * 0.535 or h * 0.50
+    local cy = 0.46 * fit * h * (1 - zoom) + center * zoom
     return distance, target, height, cx, cy
 end
 
@@ -95,7 +110,8 @@ local details = {
 -- Fit an already posed mannequin into a small clipped viewport without a separate shadow pass.
 function Framing.tile(preview, renderer, rect)
     local avatar, player = preview.avatar, preview.player
-    local view, look = details[preview.view] or views[preview.view], avatar.look
+    local look = avatar.look
+    local view = details[preview.view] or fitting(views[preview.view], look)
     local scale = Stature.scale(look.body, look.height)
     local motion = avatar.motion
     local x, y = 0, view.down and motion.eyeY - view.down * scale

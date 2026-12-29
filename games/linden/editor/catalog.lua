@@ -130,6 +130,7 @@ function Catalog.rows(page, section)
 end
 
 function Catalog.each(page, visit)
+    if page == 5 then visit("coatClosure") end
     for _, rows in ipairs(tabs[page]) do
         for _, entry in ipairs(rows) do
             if entry.fields then

@@ -2,6 +2,7 @@ local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
+local models = require("games.linden.brands.collections").coats.models
 local Coats = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -30,6 +31,10 @@ Coats.names = {
     "Filzmantel", "Daunenjacke", "Fliegerjacke · Leder", "Jeansjacke · Oversize",
 }
 
+for cut, model in pairs(models) do Coats.names[cut] = model.label end
+for _, cut in ipairs({56, 63, 65, 68, 72, 75, 77, 79, 85, 87, 89, 92, 93, 94, 98, 99, 101}) do raised[cut] = true end
+for _, cut in ipairs({91, 96, 100}) do hoods[cut] = true end
+
 -- Called only for long hairstyles. Each rig has its own pivot above the folded hood.
 function Coats.collar(look)
     local cut, male = look.coat or 1, look.body == 1
@@ -54,6 +59,10 @@ local sleeves = {
     [3] = -1, [8] = 1.32, [9] = -1, [14] = -1, [15] = -1, [20] = 0, [22] = -1,
     [25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, [39] = -1,
     [40] = -1, [41] = -1, [42] = -1, [43] = -1, [44] = -1, [45] = -1, [46] = -1, [47] = -1, [48] = -1, [49] = -1,
+    [55] = 1.32, [59] = 0.82, [60] = 0.68, [61] = 1.32, [62] = 1.32, [63] = 0.82, [64] = 1.32,
+    [69] = 1.32, [70] = -1, [71] = 0.68, [74] = 0.82, [75] = 1.32, [76] = -1,
+    [81] = 0.68, [82] = 1.32, [83] = 0.82, [85] = 1.32, [87] = 1.32, [88] = 0.82,
+    [95] = 1.32, [99] = -1, [101] = 0.82, [102] = 0.68,
 }
 function Coats.sleeve(look)
     if look.duty or look.studio or (look.costume or 1) > 1 then return end
@@ -67,6 +76,9 @@ end
 -- Extra shoulder roll before the running arm swing. The two rigs sweep different arcs at hip height.
 local short = {[23] = true, [25] = true, [27] = true, [35] = true, [36] = true, [37] = true,
                [41] = true, [43] = true, [47] = true}
+for _, cut in ipairs({54, 55, 56, 60, 61, 62, 63, 67, 69, 70, 71, 74, 78, 81, 85, 90, 94, 97, 99, 101}) do
+    short[cut] = true
+end
 function Coats.runRoom(look)
     local cut = look and look.coat
     if not cut or cut < 23 or not Coats.names[cut] or not Coats.sleeve(look) then return 0 end
@@ -81,7 +93,8 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 1 or not Coats.names[cut] then return end
     local closed = Coats.closed[cut]
     if not closed and cut <= 22 then return Tailoring.outer(look, add, "coat") end
-    local library = (closed and "coats-" or "coats-open-") .. body
+    local pack = models[cut] and models[cut].pack or "open"
+    local library = (closed and "coats-" or "coats-" .. pack .. "-") .. body
     rigs[library] = rigs[library] or Rig.new("assets/characters/" .. library .. ".glb")
     local rig, shape = rigs[library], look.build .. look.fitness
     local piece = (closed and "coat" or "openCoat") .. cut

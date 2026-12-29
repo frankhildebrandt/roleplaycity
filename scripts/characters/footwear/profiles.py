@@ -3,6 +3,7 @@
 import numpy as np
 
 from footwear import Shoe, boots, extra, street, summer
+from footwear.catalogue import PACKS, load
 from footwear.fit import Fit
 from footwear.posture import Posture
 from layers_mesh import Model
@@ -15,7 +16,7 @@ def profiles(body, height):
     fit = Fit(model)
     classic = Classic(model.joints, model.shoes, model.shoes.positions)
     yield 1, classic.profile(classic.points)
-    for catalogue in (street, boots, summer, extra):
+    for catalogue in (street, boots, summer, extra, *map(load, PACKS)):
         for cut in catalogue.CUTS:
             shoe = Shoe()
             catalogue.build(shoe, cut)

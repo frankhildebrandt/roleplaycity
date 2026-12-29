@@ -106,7 +106,7 @@ for cut, code in pairs({
     local owned = Ownership.initial(code)
     assert(Ownership.has(owned, "shoeCut", cut) and not Ownership.has(owned, "shoeCut", 32))
 end
-assert(#Footwear.names == 47 and #Dressing.pairs == 50)
+assert(#Footwear.names == 148 and #Dressing.pairs == 151)
 for body = 1, 2 do
     palette(body)
     closet(body)

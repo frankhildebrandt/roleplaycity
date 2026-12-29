@@ -1,3 +1,4 @@
+if arg[3] == "overknees" then return require("tests.overknees_graphics") end
 if arg[3] == "heels" then return require("tests.heel_graphics") end
 
 local Look = require("games.linden.character.look")
@@ -25,7 +26,7 @@ local accents = {[32] = 3, [33] = 5, [34] = 6, [36] = 12, [37] = 8, [38] = 11, [
 local function outfit(body, cut)
     local look = Look.neutral()
     look.body, look.bottom, look.socks, look.shoes = body, 2, 4, 4
-    look.shoeCut, look.shoeColor = cut, palette[cut - 1]
+    look.shoeCut, look.shoeColor = cut, palette[cut - 1] or (cut % 15 + 2)
     look.shoeAccent = accents[cut] or (cut % 3 == 0 and 7 or 2)
     return look
 end
@@ -55,8 +56,8 @@ local function catalog(body, start, columns, rows)
         local scale = Stature.scale(body, look.height)
         p.yaw, p.id, p.state.look = body == 1 and 0.81 or -1.16, 1, Look.encode(look)
         local height = cut >= 32 and 0.39 or 0.51
-        if cut == 40 then height = 0.51 end
-        if cut >= 12 and cut <= 20 or cut == 41 then height = 0.63 end
+        if cut == 40 or cut >= 83 and cut <= 97 then height = 0.51 end
+        if cut >= 12 and cut <= 20 or cut == 41 or cut >= 48 and cut <= 57 then height = 0.63 end
         height = height * scale
         p.center = -math.sin(p.yaw) * 0.088 * scale / (height * rows)
         return rows * height / 0.462 + 0.09, height * 0.285, 0
@@ -113,6 +114,10 @@ for body = 1, 2 do
     catalog(body, 1, 5, 3)
     catalog(body, 16, 5, 3)
     extra(body)
+    catalog(body, 47, 5, 2)
+    catalog(body, 67, 5, 3)
+    catalog(body, 82, 5, 3)
+    catalog(body, 97, 6, 3)
     local cuts = {2, 12, 17, 22, 29}
     Studio.sheet(renderer, "schritte-" .. body, 5, 3, function(p, i)
         local look = outfit(body, cuts[(i-1)%5+1])
@@ -135,4 +140,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS footwear | 46 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")
+print("PASS footwear | 147 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")

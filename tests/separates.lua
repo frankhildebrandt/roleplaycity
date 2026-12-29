@@ -285,7 +285,7 @@ local look = Look.neutral()
 for _, field in ipairs(Look.fields) do look[field] = Look.limits[field] end
 local code = Look.encode(look)
 local state = State.encode({look = code, mode = 1, wave = 0, walk = 6})
-assert(#state <= Protocol.stateLimit - 5 and State.decode(state).look == code)
+assert(#state <= Protocol.stateLimit - 4 and State.decode(state).look == code)
 assert(#("start 99 " .. code .. " " .. ("Ö"):rep(32)) <= Protocol.requestLimit)
 print(("PASS separates | %d choices, %d shops, %d-byte look, %d-byte state, purchases, fitting and inventory"):format(
     total, shops, #code, #state))

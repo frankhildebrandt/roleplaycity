@@ -3,7 +3,7 @@
 import numpy as np
 
 from footwear_clearance import clearance
-from footwear_pose import OPEN, PACKS, profiles, standing
+from footwear_pose import OPEN, OVERKNEES, PACKS, profiles, standing
 from stockings_fit import seam, shape
 from tattoo_layers import Part, at_origin, joined
 from underwear_assets import SHAPES
@@ -73,10 +73,13 @@ def read(lib, name):
     assert (weights >= 0).all() and np.allclose(weights.sum(axis=1), 1)
     assert joints.max() < len(lib.joints)
     points = data["POSITION"]
+    bones = {"calf_", "foot_", "ball_"}
+    if name in {f"shoe{i}" for i in OVERKNEES}:
+        bones.add("thigh_")
     for sign, side in ((-1, "l"), (1, "r")):
         select = sign * points[:, 0] > 0
         used = set(joints[select][weights[select] > 0])
-        assert {lib.joints[i] for i in used} <= {bone + side for bone in ("calf_", "foot_", "ball_")}
+        assert {lib.joints[i] for i in used} <= {bone + side for bone in bones}
     targets = zip(mesh.get("extras", {}).get("targetNames", []), primitive.get("targets", []), strict=True)
     offsets = {key: lib.read(target["POSITION"]).reshape(-1, 3) for key, target in targets}
     shapes(name, points, faces, offsets)
@@ -132,7 +135,7 @@ def check_pack(lib, cuts, base, layers, body):
         ground = points[contact]
         assert abs(points[:, 1].min()) < 1e-6 and ("tucked" not in offsets or not offsets["tucked"][contact].any())
         assert ground[:, 2].max() > pivot[2] and ground[:, 2].min() < ball[2] + 0.012, name
-        assert (data["POSITION"] + offsets.get("tucked", 0))[:, 1].max() <= 0.191, name
+        assert (data["POSITION"] + offsets.get("tucked", 0))[:, 1].max() <= (0.90 if cut in OVERKNEES else 0.191), name
         shapes_seen.add((len(faces), *np.round(points.max(axis=0), 4)))
         if cut not in OPEN:
             continue
@@ -147,7 +150,7 @@ def check_pack(lib, cuts, base, layers, body):
                 assert abs(rear - thickness - span * np.sin(pitch)) < 0.001
                 if cut == 22:
                     assert abs(rear - front) < 0.003
-                if cut in (27, 28, 29, 30, 31, 34) or cut >= 42:
+                if cut in (27, 28, 29, 30, 31, 34) or 42 <= cut <= 47:
                     assert rear > front + (0.070 if cut in (29, 42, 43) else 0.026), (name, rear, front)
     if 39 in pairs:
         clearance(lib, body, pairs)

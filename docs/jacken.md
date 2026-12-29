@@ -1,10 +1,16 @@
 # Jacken
 
-**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 53
+**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 103
 stehen beiden erwachsenen Grundkörpern in jeder Statur offen. Bei den offenen
 Schnitten wählst du die [Schichten darunter](schichten.md) selbst.
-Alle Schnitte lassen sich mit den 16 Farben und 64 Mustern aus dem
+Alle Schnitte lassen sich mit den 128 Farben und 128 Mustern aus dem
 [Stoffkatalog](stoffe.md) kombinieren.
+
+Die 50 neuen Modelle ergänzen die Tabelle. Die [vier Modehäuser](modemarken.md#jacken)
+bieten formelle Blazer und Boleros (54–66), Motorrad- und Clubjacken (67–78),
+Streetwear (79–91) sowie Arbeits- und Wetterjacken (92–103). Alle bisherigen
+Modellnummern bleiben erhalten. Die [Passform](jackenpassform.md) berücksichtigt
+Schultern, Taillen und den Platz für die Schicht darunter.
 
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
 | --- | --- | --- | --- |
@@ -66,7 +72,7 @@ erscheinen vorn als kleiner Aufnäher und hinten als großes Emblem. Sie bleiben
 beim Umfärben erhalten. Die Arbeitskleidung hat rein optische Details. Die
 Warnstreifen verwenden das Kontrastband des Stoffs.
 
-Alle Schnitte ab 23 sind offen. Unter dem Kurzblazer bleibt das Shirt sichtbar,
+Alle Schnitte ab 23 haben einen offenen Grundschnitt. Unter dem Kurzblazer bleibt das Shirt sichtbar,
 unter der kurzen Jeansjacke die Schnürung einer Korsage. Zum Strandkimono passen
 ein Triangel-Bikini und ein einseitiges Crop-Top. Die [Deichwacht](../scripts/characters/coats/outdoor.py)
 ist eine erfundene Inselwache. Ihre Weste verleiht keine Dienstrechte. Die fünf
@@ -83,7 +89,8 @@ unbekannten Nummer fügt der Aufruf nichts hinzu. Bei den geschlossenen Schnitte
 Ablegen wird es wieder sichtbar. Die offenen Schnitte `openCoatN` bis 22 und
 die klassischen Jacken `jacketN` stammen aus der Bibliothek `separates`. Für
 23 bis 53 lädt die Garderobe beim ersten Anziehen je Grundkörper die eigene
-Bibliothek `coats-open`. Jeder Schnitt fügt ein Stoffmesh hinzu. Das Oberteil
+Bibliothek `coats-open`. Für die neuen Modelle gilt `coats-<Paket>-<Körper>.glb`.
+Jeder Schnitt fügt ein Stoffmesh hinzu. Das Oberteil
 darunter behält seinen Ausschnitt, seinen Aufdruck und die sichtbare Haut.
 Auch bei gleichen Outfit- und Hosennummern wird die Hose einzeln geladen.
 Shorts, Schuhe und Handschuhe bleiben eigene Schichten. In der Prüfung für lange
@@ -128,7 +135,7 @@ liest einen gespeicherten Arbeitslatz wieder ein. Er prüft für jeden Platz
 den Einzelkauf und die Rückkehr zum vorherigen Outfit nach dem Ablegen.
 
 `./build-public/roleplaycity check3d coats` erzeugt im verborgenen Fenster
-36 Tafeln in `build/`. Jede Serie zeigt die Ansichten `front`, `back`, `prints`,
+84 Tafeln in `build/`. Jede Serie zeigt die Ansichten `front`, `back`, `prints`,
 `wave`, `seat` und `run` für die Körpermodelle 1 und 2.
 
 | Dateiname | Inhalt |
@@ -137,7 +144,9 @@ den Einzelkauf und die Rückkehr zum vorherigen Outfit nach dem Ablegen.
 | `coats-open-<Ansicht>-<Körper>.png` | Plätze 22–39 |
 | `coats-ride-<Ansicht>-<Körper>.png` | Plätze 40–53 und die frühere Bikerkutte 3 zum Vergleich |
 
-`check3d coats open` erzeugt die letzten beiden Serien, `check3d coats ride`
+`check3d coats new` rendert die vier zusätzlichen Serien. Der Generator erzeugt
+sie mit `--pack atelier`, `--pack rider`, `--pack metro` und `--pack baltic`.
+`check3d coats open` erzeugt die Serien für die Plätze 22 bis 53, `check3d coats ride`
 nur die dritte. `check3d coats pixels` färbt Shirt, Korsage, Crop oder Bikini
 um und misst die Farbänderung vorn sowie die Blickdichte am mittleren Rücken
 im Stand, im Schritt, im Sitzen und bei zwei extremen Staturen.

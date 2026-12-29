@@ -97,7 +97,7 @@ def check(body, directory):
             fishtail(edge)
     assert {i for i in IDS if hems[i] < -0.045} == SHORT
     assert len({round(value, 3) for value in hems.values()}) == len(IDS)
-    assert waists[96] > max(waists[i] for i in (92, 93, 98, 99)) + 0.040
+    assert 0.017 < waists[96] - max(waists[i] for i in (92, 93, 98, 99)) < 0.030
     print(f"PASS {body} | 12 Baltic jackets, 63 shapes, open fronts, sleeve radii, lap and split tails")
 
 

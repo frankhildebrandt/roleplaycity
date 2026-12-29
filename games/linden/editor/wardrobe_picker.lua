@@ -12,14 +12,14 @@ Picker.__index = Picker
 -- Filter both the family row and its variants. A wardrobe never offers a shop-only article.
 local function choices(entry, owned)
     local groups = {}
-    local function group(name, ids)
+    local function group(name, ids, brand)
         local choices = {}
         for _, id in ipairs(ids) do
             if not owned or Ownership.has(owned, Dressing.slot(entry[1], id)) then
                 choices[#choices + 1] = id
             end
         end
-        if #choices > 0 then groups[#groups + 1] = {name = name, ids = choices} end
+        if #choices > 0 then groups[#groups + 1] = {name = name, ids = choices, brand = brand} end
     end
     local families = entry[4] == Fabrics.prints and Fabrics.families or Garments[entry[1]]
     if entry[4] == Fabrics.palette or entry[4] == Fabrics.custom then
@@ -30,7 +30,7 @@ local function choices(entry, owned)
             group(f.name, ids)
         end
     elseif families then
-        for _, f in ipairs(families) do group(f.name, f.ids) end
+        for _, f in ipairs(families) do group(f.name, f.ids, f.brand) end
     else
         local ids = {}
         for i = 1, #entry[4] do ids[i] = i end

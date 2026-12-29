@@ -259,7 +259,7 @@ local function defaults(body)
     end
     look.stockingsWeave = nil
     fit(look, "trim1 male_casualsuit01 shoes03")
-    look.swim, look.costume, look.dress, look.bottom, look.coat, look.top = 99, 99, 99, 99, 99, 99
+    look.swim, look.costume, look.dress, look.bottom, look.coat, look.top = 99, 99, 99, 99, Look.limits.coat + 1, 99
     fit(look, "trim1 male_casualsuit01 shoes03")
     look.swim, look.costume, look.dress, look.coat = nil, nil, nil, nil
     look.bottom, look.top, look.stockings, look.socks = 2, 2, 3, 4

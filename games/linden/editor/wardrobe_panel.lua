@@ -74,7 +74,8 @@ end
 function Panel.draw(picker, l, fonts, renderer)
     local size, title = l.compact and 14 or 17, l.compact and 23 or 34
     local cat, reset = picker.catalogue, l.reset
-    label(fonts.serif, cat.title, l.x, l.titleY, title, paper, l.size * 0.98)
+    local brand = picker.groups[picker.group].brand
+    label(fonts.serif, brand and cat.title .. " · " .. brand or cat.title, l.x, l.titleY, title, paper, l.size * 0.98)
     label(fonts.bold, cat.labels[picker:chosen()], l.x, reset.cy, size, mint, reset.x - l.x - 6)
     local clear = Dressing.toggleable(cat.field) and "R   Ablegen" or "R   Zurücksetzen"
     UI.button(fonts.bold, reset, clear, false, l.compact)

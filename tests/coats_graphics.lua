@@ -22,11 +22,19 @@ local dyes = {
     9, 3, 14, 16, 1, 8, 6, 12, 15, 4, 7, 7, 6, 5, 3, 11, 13, 9, 14, 10,
     2, 12, 3, 9, 5, 14, 5, 16, 3, 13, 6, 8, 15, 1, 9, 11, 4, 1,
     3, 12, 5, 9, 14, 1, 11, 4, 8, 3, 4, 7, 6, 12,
+    47, 1, 84, 27, 3, 92, 123, 112, 32, 127, 14, 16, 98,
+    23, 47, 2, 3, 87, 30, 47, 62, 16, 28, 12, 14,
+    48, 30, 87, 16, 6, 7, 12, 9, 14, 1, 3, 4, 15,
+    30, 62, 2, 7, 14, 13, 5, 14, 9, 123, 16, 8,
 }
 local prints = {
     1, 13, 3, 5, 4, 2, 9, 6, 8, 7, 1, 1, 3, 11, 4, 15, 10, 12, 16, 14,
     17, 3, 1, 29, 33, 41, 28, 1, 2, 40, 60, 57, 34, 24, 4, 23, 58, 1,
     1, 3, 28, 4, 1, 6, 2, 1, 1, 13, 29, 1, 1, 3,
+    30, 4, 1, 2, 1, 84, 22, 18, 86, 1, 45, 3, 1,
+    1, 3, 1, 1, 1, 1, 1, 24, 1, 1, 29, 1,
+    1, 1, 1, 1, 4, 1, 1, 14, 16, 1, 1, 1, 4,
+    1, 1, 1, 1, 1, 4, 1, 1, 1, 24, 1, 29,
 }
 assert(#Coats.names == #dyes + 1 and #prints == #dyes)
 
@@ -71,7 +79,7 @@ local function layers(look)
     if look.coat == 3 then look.outfit, look.top = 8, 2 end
     if look.coat < 23 then return end
     look.outfit = 8
-    look.top = tops[look.coat - 22]
+    look.top = tops[look.coat - 22] or ({2, 20, 23, 31, 44})[look.coat % 5 + 1]
     look.topColor = look.coatColor == 5 and 1 or 2
     if look.top == 1 or look.top == 7 then
         look.swimTop, look.swimTopColor = 2, 8
@@ -83,6 +91,10 @@ local pages = {
     {first = 2, last = 21, columns = 5, rows = 4, prefix = "coats-"},
     {first = 22, last = 39, columns = 6, rows = 3, prefix = "coats-open-"},
     {first = 40, last = 53, columns = 5, rows = 3, prefix = "coats-ride-"},
+    {first = 54, last = 66, columns = 5, rows = 3, prefix = "coats-atelier-"},
+    {first = 67, last = 78, columns = 4, rows = 3, prefix = "coats-rider-"},
+    {first = 79, last = 91, columns = 5, rows = 3, prefix = "coats-metro-"},
+    {first = 92, last = 103, columns = 4, rows = 3, prefix = "coats-baltic-"},
 }
 local function sheet(body, name, setup, page)
     local legacy = page == pages[1]
@@ -147,8 +159,11 @@ for body = 1, 2 do
         assert(c.mesh == b.mesh and other ~= same)
     end
     if not arg[3] then series(body, pages[1]) end
-    if arg[3] ~= "ride" then series(body, pages[2]) end
-    series(body, pages[3])
+    if arg[3] ~= "ride" and arg[3] ~= "new" then series(body, pages[2]) end
+    if arg[3] ~= "new" then series(body, pages[3]) end
+    if not arg[3] or arg[3] == "new" then
+        for i = 4, #pages do series(body, pages[i]) end
+    end
 end
 assert(not window.visible())
-print("PASS coats | 52 cuts on both rigs, trousers, dyes and prints")
+print("PASS coats | 102 cuts on both rigs, trousers, dyes and prints")

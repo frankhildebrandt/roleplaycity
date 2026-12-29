@@ -3,7 +3,7 @@ local function group(name, ...)
     return {name = name, ids = {...}}
 end
 
-return {
+local groups = {
     top = {
         group("Korsagen", 1, 2, 3, 4), group("Crops", 5, 6, 7, 8, 9),
         group("Shirts", 20, 21, 22, 26, 12, 24, 35, 36, 39, 40, 42), group("Blusen", 14, 15, 16, 23, 25, 31, 32, 33, 38),
@@ -79,3 +79,16 @@ return {
         group("Abend", 10, 11, 12, 13, 14, 17),
     },
 }
+
+local collections = require("games.linden.brands.collections")
+for _, family in ipairs(collections.coats.groups) do
+    groups.coat[#groups.coat + 1] = family
+end
+-- The first four tiles are barefoot and the three original colour sets. Cut 1 selects these.
+for _, family in ipairs(collections.shoes.groups) do
+    local ids = {}
+    for i, cut in ipairs(family.ids) do ids[i] = cut + 3 end
+    groups.shoePair[#groups.shoePair + 1] = {name = family.name, brand = family.brand, ids = ids}
+end
+
+return groups

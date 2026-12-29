@@ -49,9 +49,11 @@ def upper_arm(part, arm, role, index):
 
 
 def silhouette(edges, waist, sleeves):
-    """Keep the two loose jackets distinct from the runners at both waist and upper arm."""
+    """Keep regular skatewear between the racing cuts and the loose coach jacket."""
     assert waist[79] < waist[80] < waist[91] < waist[86]
-    assert waist[91] - max(waist[i] for i in (79, 82, 89)) > 0.04
+    fitted = max(waist[i] for i in (79, 82, 89))
+    assert 0.016 < waist[91] - fitted < 0.030
+    assert 0.036 < waist[86] - fitted < 0.050
     assert max(sleeves[79], sleeves[89]) + 0.004 < sleeves[91] < sleeves[86]
     assert {i for i, (_, y, _) in edges.items() if y.min() > 50} == {81, 85, 90}
     x, y, z = edges[89]

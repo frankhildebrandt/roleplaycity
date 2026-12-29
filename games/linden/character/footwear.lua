@@ -1,6 +1,7 @@
 local Fabrics = require("games.linden.character.fabrics")
 local Torso = require("games.linden.character.torso")
 local sole = require("games.linden.character.animation.soles")
+local models = require("games.linden.brands.collections").shoes.models
 local Footwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -20,12 +21,15 @@ Footwear.names = {
     "Herzabsätze", "Schleifenpumps", "Tanzsandaletten", "Fächerpumps", "Schnürplateaus", "Blütenmules",
 }
 
+for cut, model in pairs(models) do Footwear.names[cut] = model.label end
+
 -- Keep the skin and its tattoo atlas available for sheer stockings on open shoes.
 function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local body, cut = bodies[look.body], look.shoeCut
     if cut == 1 or not Footwear.names[cut] then return end
     local shape = look.build .. look.fitness .. (covered and 1 or 0)
-    local pack = cut >= 32 and "extra-" .. body or body
+    local series = models[cut] and models[cut].pack or cut >= 32 and "extra"
+    local pack = series and series .. "-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/footwear-" .. pack .. ".glb")
     local rig, previous = rigs[pack], targets.tucked
     targets.tucked = covered and 1 or 0

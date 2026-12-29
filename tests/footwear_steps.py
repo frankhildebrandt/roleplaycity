@@ -17,7 +17,8 @@ def sole(library, name, side, profile):
     attrs = primitive["attributes"]
     xyz = library.read(attrs["POSITION"]).reshape(-1, 3)
     planted, ankle, ball = standing(library, name, profile)
-    select = (xyz[:, 0] > 0) == (side == "r")
+    # The sole and ankle follow the foot chain. The tall shafts also follow the thigh.
+    select = ((xyz[:, 0] > 0) == (side == "r")) & (xyz[:, 1] < 0.275)
     indices = library.read(attrs["JOINTS_0"]).reshape(-1, 4)[select]
     weights = library.read(attrs["WEIGHTS_0"]).reshape(-1, 4)[select]
     joints = [library.joints.index(j + side) for j in ("calf_", "foot_", "ball_")]

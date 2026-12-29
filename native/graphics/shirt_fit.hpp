@@ -85,12 +85,12 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit) {
             const float nape = std::max(fade(.026f, .073f, p.x), fade(0, .063f, arm.shoulder.y - p.y));
             const float across = fade(.31f, .22f, p.x) * fade(.19f, .35f, p.y - arm.hip) * nape;
             p.z -= .016f * across * fade(-.025f, .045f, p.z);
-            const float underarm = fade(.09f, .018f, std::abs(p.x - arm.shoulder.x)) *
-                                   fade(.112f, .045f, std::abs(p.y - arm.shoulder.y + .112f));
-            p.z -= .32f * underarm * (p.z - arm.shoulder.z);
-            p.y += .014f * underarm;
-            p.x -= .037f * underarm;
         }
+        const float underarm = fade(.09f, .018f, std::abs(p.x - arm.shoulder.x)) *
+                               fade(.112f, .045f, std::abs(p.y - arm.shoulder.y + .112f));
+        p.z -= .32f * underarm * (p.z - arm.shoulder.z);
+        p.y += .014f * underarm;
+        p.x -= .037f * underarm;
         const float down = arm.shoulder.y - p.y;
         if (p.x < .245f && down > -.10f && down < .56f) {
             const float release = fit.dress ? fade(-.045f, .012f, p.y - arm.hip) : fade(.56f, .47f, down);

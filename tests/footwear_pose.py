@@ -7,8 +7,15 @@ import numpy as np
 from wardrobe_assets import ASSETS
 
 
-PACKS = {"footwear": range(2, 32), "footwear-extra": range(32, 48)}
-OPEN = {*range(21, 33), 34, *range(42, 48)}
+OVERKNEES = {*range(58, 68), 148}
+PACKS = {
+    "footwear": range(2, 32), "footwear-extra": range(32, 48),
+    "footwear-harbour": range(48, 58), "footwear-overknees": sorted(OVERKNEES),
+    "footwear-elegance": range(68, 83), "footwear-platforms": range(83, 98),
+    "footwear-track": range(98, 116), "footwear-salon": range(116, 132), "footwear-breeze": range(132, 148),
+}
+OPEN = {*range(21, 33), 34, *range(42, 48), *range(68, 83), 89, 90, 91, 92, 94, 95, 97,
+        120, *range(122, 128), 130, *range(132, 148)}
 
 
 def profiles(body):

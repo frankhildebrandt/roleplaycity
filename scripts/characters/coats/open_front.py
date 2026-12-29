@@ -56,7 +56,7 @@ def drape(piece, block, cut):
         x *= 1 - 0.029 * waist
     elif cut.chest >= 30:
         angle = np.arctan2(x, -1.42 * (z + 0.029))
-        loose = 0.058 * waist + 0.019 * np.cos(12 * angle) * body * fade(0.140, 0.362, down)
+        loose = 0.018 * waist + 0.019 * np.cos(12 * angle) * body * fade(0.140, 0.362, down)
         x *= 1 + loose
         z += 0.62 * loose * (z + 0.029)
     hands = body * fade(0.250, 0.398, down)

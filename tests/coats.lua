@@ -17,7 +17,7 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 53 and Look.limits.coat == #Coats.names)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 103 and Look.limits.coat == #Coats.names)
 local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
 local legacy = Look.decode(saved)
 assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
@@ -31,7 +31,7 @@ for _, look in ipairs({{}, {coat = 1}, {coat = 0}, {coat = #Coats.names + 1}}) d
     Coats.fit(look)
 end
 assert(not next(loads))
-assert(Coats.runRoom() == 0 and Coats.runRoom({coat = 54}) == 0)
+assert(Coats.runRoom() == 0 and Coats.runRoom({coat = 104}) == 0)
 assert(Coats.runRoom({body = 2, coat = 41}) < Coats.runRoom({body = 2, coat = 51}))
 assert(Coats.runRoom({body = 1, coat = 51}) < Coats.runRoom({body = 2, coat = 51}))
 assert(Coats.runRoom({coat = 41, swim = 5}) == 0)
@@ -76,7 +76,10 @@ local function fit(look)
     local cloth, trim = parts[2], parts[3]
     assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint)
     if not Coats.closed[look.coat] then
-        local family = look.coat <= 22 and "separates-" or "coats-open-"
+        local cut = look.coat
+        local family = cut <= 22 and "separates-" or cut <= 53 and "coats-open-" or
+                       cut <= 66 and "coats-atelier-" or cut <= 78 and "coats-rider-" or
+                       cut <= 91 and "coats-metro-" or "coats-baltic-"
         assert(#parts == 2 and cloth.mesh.path == "assets/characters/" .. family .. bodies[look.body] .. ".glb")
         assert(cloth.mesh.build == look.build and cloth.mesh.fitness == look.fitness)
         return
@@ -91,7 +94,12 @@ local function fit(look)
     return trim.mesh
 end
 
-local sleeves = {[25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, [39] = -1}
+local sleeves = {[25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, [39] = -1,
+    [55] = 1.32, [59] = 0.82, [60] = 0.68, [61] = 1.32, [62] = 1.32, [63] = 0.82, [64] = 1.32,
+    [69] = 1.32, [70] = -1, [71] = 0.68, [74] = 0.82, [75] = 1.32, [76] = -1,
+    [81] = 0.68, [82] = 1.32, [83] = 0.82, [85] = 1.32, [87] = 1.32, [88] = 0.82,
+    [95] = 1.32, [99] = -1, [101] = 0.82, [102] = 0.68,
+}
 for cut = 40, 49 do sleeves[cut] = -1 end
 for body = 1, 2 do
     for _, top in ipairs({1, 2, 6, 7, 20, 22}) do choose(body, top) end
@@ -131,4 +139,4 @@ for body = 1, 2 do
     end
     assert(loads[path])
 end
-print("PASS coats | both rigs, 52 cuts, 63 shapes and 1024 colour/print pairs per cut")
+print("PASS coats | both rigs, 102 cuts, 63 shapes and all colour/print pairs per cut")
