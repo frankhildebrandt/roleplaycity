@@ -91,12 +91,11 @@ local function pavement(site)
     end
 end
 
--- The map owns registration. Exercise the real travel action in this set's standalone checkout too.
+-- Check the public destination, including the first visitor already in the party.
 local function arrival(target)
-    local previous, party = Atlas.targets[target.id], {player}
-    assert(not previous or previous == target)
-    Atlas.targets[target.id] = target
-    for i = 1, 16 do
+    local party = {player}
+    assert(Atlas.targets[target.id] == target)
+    for i = 1, Game.capacity do
         local visitor = party[i] or Game.spawn(i, "Gast")
         assert(Game.action(world, visitor, party, "travel:" .. target.id))
         assert(Game.location(world, visitor) == target.name and visitor.yaw == -target.yaw)
@@ -108,7 +107,6 @@ local function arrival(target)
         end
         party[i] = visitor
     end
-    Atlas.targets[target.id] = previous
 end
 
 assets()

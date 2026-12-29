@@ -27,7 +27,7 @@ end
 -- Keep the door, pavement and player spacing valid after a rotation or a change to the map.
 -- On narrow pavements a large group's outer rings may reach behind a fixed facade.
 return function(world, target, player, players, radius)
-    local step = target.origin and 0.76 or 0.95
+    local step = target.spacing or (target.origin and 0.76 or 0.95)
     local c, s = step, 0
     if target.origin then c, s = math.cos(target.yaw) * step, math.sin(target.yaw) * step end
     local start = player.id <= 16 and player.id or 1

@@ -63,3 +63,15 @@ Auf den [Höfen und am Siel](weideland.md) gibt es 38 Sitzplätze. Mit E öffnet
 | 23 | **Farbenrain** | Alle Sträuße sind bezahlt. In der Hofkasse steckt trotzdem nur ein einziger, viel zu großer Schein. |
 | 24 | **Lüttentanz** | Die Band ist unterwegs, die Tanzdiele voll. Wer überbrückt die Zeit auf der Bühne, bis der Bus wieder fährt? |
 | 25 | **Klinkensiel** | Um Mitternacht löst ihr die Wache ab. Der Pegel steht höher, als der letzte Eintrag im Logbuch vermuten lässt. |
+
+## Stadtviertel
+
+Vier Treffpunkte liegen am Osttor. Für die Bühne und den Backstagebereich geht es an die Uferallee. Der Weg in die Schraubergrube, die Rampen und das Gerüst sind begehbar. Auf dem [Rundgang](asphalt.md) gibt es 55 Sitzplätze. Boxen, Skaten, Malen und Auftritte spielt ihr selbst aus.
+
+| Nr. | Treffpunkt | Eine Szene zum Einstieg |
+|---|---|---|
+| 26 | **Gleishaken** | Die rote Ecke wartet auf ihren Gegner. Die blaue kommt vollzählig, hat aber einen anderen Kampf auf dem Zettel. |
+| 27 | **Betonbucht** | Vor dem letzten Lauf verschwindet das Brett des Favoriten. Die Leute oben auf der Tribüne haben alles gesehen. |
+| 28 | **Tiefgang 12** | Zwei Autos, eine freie Bucht. An der Fotowand soll heute das Titelbild für die nächste Ausgabe entstehen. |
+| 29 | **Sprühwerft** | Auf der Wand ist über Nacht ein Detail dazugekommen. Die Crew sucht beim offenen Sprühtag nach der neuen Signatur. |
+| 30 | **Reststrom** | Die Vorband hat abgesagt. Am Tresen behauptet jemand, die halbe Ersatzband sitzt schon im Backstage. |

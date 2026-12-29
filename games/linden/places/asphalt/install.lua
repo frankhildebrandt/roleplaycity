@@ -34,11 +34,12 @@ local function build(objects, site)
     local first = #objects.all+1
     require("games.linden.places.asphalt." .. site.target.id)(put, light, group, floodlight)
     for i = first, #objects.all do objects.all[i].fixed = true end
-    local x, z = Plan.point(site, 0, (site.d-site.setback)/2+1)
+    local approach = site.setback + 4
+    local x, z = Plan.point(site, 0, (site.d-approach)/2+1)
     return {
         target = site.target, x = x, z = z,
-        rx = site.rx + math.abs(site.s)*site.setback/2 + 1,
-        rz = site.rz + math.abs(site.c)*site.setback/2 + 1,
+        rx = site.rx + math.abs(site.s)*approach/2 + 1,
+        rz = site.rz + math.abs(site.c)*approach/2 + 1,
         lights = Lamps.all(lights),
     }
 end

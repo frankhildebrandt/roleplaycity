@@ -39,6 +39,6 @@ python3 -B examples/asphalt/build.py --output build/asphalt/objects
 
 Der erste Aufruf erzeugt die Quell-GLBs unter `build/asphalt/work` und einen getrennten Probeimport. Ohne `--output` schreibt er in `assets/objects`. Einzelne Modelle lassen sich über ihre vollständige ID auswählen. Die beiden Prüfungen verwenden den aus diesem Checkout gebauten Spielclient und die Modelle im Spielkatalog.
 
-Der [Spieltest](../tests/asphalt.lua) prüft 16 gleichzeitige Ankünfte je Ort, Straßenanschluss, Beleuchtung und Modellstufen. Die [Routen](../tests/asphalt_routes.lua) prüfen Bewegungen mit 60 Schritten pro Sekunde, beide Clubtüren und den Platzbedarf eines Stadtwagens. Der [Zugangstest](../tests/asphalt_access.lua) erreicht im 10-cm-Raster alle freien Punkte und kontrolliert Hinsetzen, Doppelbelegung und Aufstehen an allen 55 Plätzen.
+Der [Spieltest](../tests/asphalt.lua) prüft 128 simulierte Ankünfte je Ort über die Inselkarte, Straßenanschluss, Beleuchtung und Modellstufen. Die [Routen](../tests/asphalt_routes.lua) prüfen Bewegungen mit 60 Schritten pro Sekunde, beide Clubtüren und den Platzbedarf eines Stadtwagens. Der [Zugangstest](../tests/asphalt_access.lua) erreicht im 10-cm-Raster alle freien Punkte und kontrolliert Hinsetzen, Doppelbelegung und Aufstehen an allen 55 Plätzen.
 
 Der [Grafiktest](../tests/asphalt_graphics.lua) rendert 40 Ansichten mit Gelände, regulärer Sichtweite, Lichtern und Spielfiguren in einem unsichtbaren Fenster. Eine optionale ID hinter dem Ausgabeordner beschränkt den Lauf auf einen Ort, etwa `reststrom`.
