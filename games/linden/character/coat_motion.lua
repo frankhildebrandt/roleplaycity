@@ -59,6 +59,15 @@ local function free(state)
         and (state.wave or 0) <= 0 and (state.remaining or 0) <= 0
 end
 
+function Coat:drape(batch)
+    local top, bottom = 0, 0
+    if self.amount > 0 then top, bottom = self.top, self.bottom end
+    batch:drape(self.index, self.amount, top, bottom)
+    if self.inner then
+        for _, index in ipairs(self.inner) do batch:drape(index, -self.amount, top, bottom) end
+    end
+end
+
 function Coat:update(batch, motion, time, state)
     if self.done then return end
     local delay = self.travel > 0 and 0.28 * (1 - self.lift) or 0
@@ -66,12 +75,7 @@ function Coat:update(batch, motion, time, state)
     local t = self.travel == 0 and 1 or min(1, max(0, (elapsed - delay) / self.travel))
     self.amount = self.from + (self.target - self.from) * t
     if self.amount ~= self.sent then
-        local top, bottom = 0, 0
-        if self.amount > 0 then top, bottom = self.top, self.bottom end
-        batch:drape(self.index, self.amount, top, bottom)
-        if self.inner then
-            for _, index in ipairs(self.inner) do batch:drape(index, -self.amount, top, bottom) end
-        end
+        self:drape(batch)
         self.sent = self.amount
     end
     local rise = delay == 0 and self.lift or self.lift + (1 - self.lift) * ease(elapsed / delay)

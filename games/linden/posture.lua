@@ -1,5 +1,7 @@
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
+local parking = require("games.linden.vehicles.parking")
+local models = require("games.linden.vehicles.catalog")
 local Posture = {}
 local floor, min = math.floor, math.min
 
@@ -26,7 +28,8 @@ function Posture.encode(state)
         gesture = state.climb * stride + floor(state.grip * 100 + 0.5) * 6 + (state.walk or 1) - 1
     end
     local object = slot(state)
-    local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
+    -- Seated riders cannot jump. A zero lift keeps the original driver representation.
+    local lift = state.car and (state.seat or 1)-1 or min(4095, floor((state.lift or 0) * 100 + 0.5))
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
     if gesture + object + lift + fall == 0 and not state.duty then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
@@ -58,6 +61,11 @@ function Posture.read(state, data)
     elseif object > 63 then state.bed = object - 63
     elseif object > 0 then state.car = object end
     local lift = n[6] * 64 + n[7]
+    if state.car then
+        local spot = parking[state.car]
+        if not spot or not models[spot.kind or 1].seats[lift+1] or state.floor ~= 0 then return end
+        state.seat, lift = lift+1, 0
+    end
     if state.climb then
         local top = floor(Plan.sites[state.climb].height * 100 + 0.5)
         if object > 0 or n[8] > 0 or state.floor ~= 0 or state.sitting or (state.wave or 0) > 0 then return end

@@ -1,7 +1,7 @@
 local Chassis = {
     halfWidth = 1.035, halfLength = 2.04, height = 1.64,
     axle = 1.23, track = 0.765, radius = 0.325,
-    seatX = -0.39, seatY = 0, seatZ = -0.08,
+    seatX = -0.39, seatY = 0, seatZ = -0.08, benchZ = 0.88, floorOffset = 0.25,
     name = "Lindenkai 4", category = "Stadtwagen",
     stripeX = 0.897, stripeY = 0.49, stripeZ = 0, stripeLength = 1.62,
     roofY = 1.613, roofZ = 0.35, lightX = 0.612, lightY = 0.64, lightZ = -2,

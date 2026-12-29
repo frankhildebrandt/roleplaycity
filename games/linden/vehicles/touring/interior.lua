@@ -69,19 +69,21 @@ return function(p)
     local s, g = p.spec, p.g
     local w, y = s.width-0.142, s.seatY
     local span = s.footwell
-    local rear = s.axle-s.arch-0.054
+    local rear = s.benchZ+0.17
+    local width = s.sport and s.track-s.radius or w
     seats(p)
     dashboard(p, w)
-    g:box(0,y+0.8,rear, 2*w,0.555,0.163,dark,0,0.15)
+    g:box(0,y+0.8,rear, 2*width,0.555,0.163,dark,0,0.15)
+    if s.sport then g:box(0,y+0.91,rear+0.016, 2*w,0.328,0.157,dark,0,0.15) end
     g:box(0,y+0.899,(s.screen+rear)/2, 2*w,0.059,s.screen-rear,edge)
     if not p.near then return end
     local low, high = y+0.193, 2*s.radius+0.049
     p:quad({w,low,-span}, {w,low,span}, {w,high,span}, {w,high,-span}, dark)
     local length = s.sport and 0.348 or 0.453
-    g:box(0,y+0.426,rear-length/2, 2*w,0.164,length,s.upholstery)
-    g:box(0,y+0.791,rear-0.085, 2*w-0.099,0.428,0.031,s.upholstery,0,0.15)
+    g:box(0,y+0.426,rear-length/2, 2*width,0.164,length,s.upholstery)
+    g:box(0,y+0.791,rear-0.085, 2*width-0.099,0.428,0.031,s.upholstery,0,0.15)
     for side = -1, 1, 2 do
-        g:box(side*0.437,y+1.098,rear+0.015, 0.258,0.137,0.122,dark,0,0.116)
+        g:box(side*(s.sport and 0.26 or 0.437),y+1.098,rear+0.015, 0.258,0.137,0.122,dark,0,0.116)
         g:box(side*(w-0.022),y+0.685,0, 0.074,0.063,1.321,s.upholstery)
     end
     local h = s.roofY-0.165

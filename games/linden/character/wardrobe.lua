@@ -175,13 +175,13 @@ local function surface(file, body, ink, group)
     return surfaces[key]
 end
 
-function Wardrobe.fit(look, ink)
+function Wardrobe.fit(look, ink, inside)
     if not look.duty and not look.studio and (look.swim or 1) == 1 then look = Pieces.view(look) end
     -- Lua cannot see the memory owned by the GPU when cycling through outfits.
     collectgarbage("step", 128)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
-    local rig, targets, parts = rigs[body], morphs(look), {}
+    local rig, targets, parts = rigs[body], morphs(look), {inside = inside}
     targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve = Coats.sleeve(look)
@@ -221,6 +221,10 @@ function Wardrobe.fit(look, ink)
         return surface(nil, look.body, ink, look.studio and 2)
     end
     local suit, animal = Costumes.mascot(look), Costumes.head(look)
+    if suit and inside then
+        Costumes.fit(look, add, parts, targets, animated, lowerSkin)
+        return nil, parts
+    end
     if suit and animal then
         Costumes.fitMascot(look, add)
         return rig:pose(), parts
@@ -233,7 +237,8 @@ function Wardrobe.fit(look, ink)
     local shape = {}
     for i, key in ipairs(Look.morphs) do shape[i] = look[key] end
     local face = head .. table.concat(shape)
-    add(suit and "skinHead" or animal and "skinHands" or "skin", skin, 1, tone[2], animal and bodyShape or face)
+    local hands = animal or inside
+    add(suit and "skinHead" or hands and "skinHands" or "skin", skin, 1, tone[2], hands and bodyShape or face)
     local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
     parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
     local upper, lower, legs = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
@@ -247,6 +252,7 @@ function Wardrobe.fit(look, ink)
             end
         end
     end
+    if inside then return nil, parts end
     if animal then
         Costumes.fitHead(look, add, targets)
         return rig:pose(), parts

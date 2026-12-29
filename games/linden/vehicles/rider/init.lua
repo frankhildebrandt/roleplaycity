@@ -1,5 +1,6 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Rotation = require("games.linden.character.animation.rotation")
+local eyes = require("games.linden.vehicles.eyes")
 local feet = require("games.linden.vehicles.rider.feet")
 local grip = require("games.linden.vehicles.rider.grip")
 local sin, cos = math.sin, math.cos
@@ -26,17 +27,6 @@ local function posture(motion, spec, steer, roll)
     local chest = Rotation.euler({}, -bend, 0, bank)
     Rotation.multiply(chest, chest, Rotation.euler({}, 0, -twist, 0))
     return offset, seat, Rotation.inverse(chest, chest)
-end
-
--- Follow the eyes in first person, including the head's small counter-rotation in a bend.
-local function eyes(motion)
-    local pose, k = motion.pose, motion.scale/2
-    local ax, ay, az = pose:point("eye_l", pose:pivot("eye_l"))
-    local bx, by, bz = pose:point("eye_r", pose:pivot("eye_r"))
-    local c, s = cos(motion.yaw), sin(motion.yaw)
-    motion.eyeX = motion.x + ((ax+bx)*c + (az+bz)*s)*k
-    motion.eyeZ = motion.z + ((az+bz)*c - (ax+bx)*s)*k
-    motion.eyeY = motion.offset + (ay+by)*k
 end
 
 -- Pitch and roll the entire solved pose around its pelvis, then let Avatar apply yaw.

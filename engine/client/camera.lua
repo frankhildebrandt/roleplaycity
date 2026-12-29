@@ -43,9 +43,9 @@ function Camera:place(world, player)
     if rise < -1.12 then fraction = math.min(fraction, -1.12 / rise) end
     local limit = self.rise or 1.95
     if rise > limit then fraction = math.min(fraction, limit / rise) end
-    self.inside = self.first or fraction * zoom < 1.92
+    self.inside = self.first or fraction * zoom < (player.chaseLimit or 1.92)
     if self.inside then
-        eye = {x = player.x, y = ground + self.height, z = player.z}
+        eye = player.insideEye or {x = player.x, y = ground + self.height, z = player.z}
         target = {x = eye.x + dx, y = eye.y - math.tan(self.pitch), z = eye.z + dz}
     else
         eye.x = target.x + (eye.x - target.x) * fraction

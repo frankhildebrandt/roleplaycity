@@ -30,7 +30,7 @@ local function arch(g, side, z, paint, count)
 end
 
 local function base(g, paint, near)
-    g:box(0, 0.235, 0, 0.97, 0.129, 3.64, rubber)
+    g:box(0, 0.21, 0, 0.97, 0.08, 3.64, rubber)
     g:box(0, 0.214, 0, 1.704, 0.07, 1.646, rubber)
     for s = -1, 1, 2 do
         local x = s*0.836

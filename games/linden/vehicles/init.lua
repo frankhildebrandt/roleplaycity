@@ -1,12 +1,12 @@
+local Access = require("games.linden.vehicles.access")
 local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
 local parking = require("games.linden.vehicles.parking")
 local drive = require("games.linden.vehicles.drive")
 local models = require("games.linden.vehicles.catalog")
 local Tuning = require("games.linden.vehicles.tuning")
-local Fleet = {}
+local Fleet = {nearest = Access.nearest, window = require("games.linden.vehicles.windows").toggle}
 Fleet.__index = Fleet
-local radius, reach = 0.32, 2.5
 
 function Fleet.new(world)
     local list = {}
@@ -14,136 +14,129 @@ function Fleet.new(world)
         list[id] = {
             id = id, model = spot.model or 1, kind = spot.kind or 1, spec = models[spot.kind or 1],
             x = spot.x, z = spot.z, y = world:height(spot.x, spot.z), roof = 0, crank = 0,
-            yaw = math.rad(spot.yaw), speed = 0, steer = 0, wheel = 0,
+            yaw = math.rad(spot.yaw), speed = 0, steer = 0, wheel = 0, windows = 0, riders = {},
         }
         Tuning.apply(list[id], Tuning.stock)
     end
-    return setmetatable({world = world, list = list}, Fleet)
+    return setmetatable({world = world, list = list, aboard = {}}, Fleet)
 end
 
 function Fleet:blocked(x, z, radius)
     return Collision.pedestrian(self.list, x, z, radius)
 end
 
-local function visible(world, car, x, z)
-    local from = {x = car.x, y = car.y + 1.05, z = car.z}
-    local to = {x = x, y = world:height(x, z) + 1.2, z = z}
-    return world:trace(from, to, 0.1) == 1
-end
-
--- Measure the closest door at the driver's row so a narrow neighbour cannot steal a truck's entry.
-local function door(car, player)
-    local x, z = Chassis.point(car, 0, car.spec.seatZ)
-    local dx, dz = x - player.x, z - player.z
-    if dx*dx + dz*dz >= reach*reach then return math.huge end
-    local c, s = math.cos(car.yaw), math.sin(car.yaw)
-    return (math.abs(dx*c - dz*s) - car.spec.halfWidth)^2 + (dx*s + dz*c)^2
-end
-
--- Never redirect an interaction with an occupied car to a different car beside it.
-function Fleet:nearest(player)
+-- Check the actual session as well as its slot, which can be reused after a disconnect.
+function Fleet:riding(player)
+    local car = self.aboard[player.id]
     local state = player.state
-    if state.car or state.sitting or state.bed or state.ragdoll or state.carry or state.activity
-        or (state.floor or 0) ~= 0 then return end
-    local nearest, best = nil, reach^2
-    for _, car in ipairs(self.list) do
-        if car.driver == player.id then return end
-        local distance = door(car, player)
-        if distance < best and visible(self.world, car, player.x, player.z) then
-            nearest, best = car, distance
-        end
-    end
-    if nearest and not nearest.driver then return nearest end
+    if car and car.id == state.car and car.riders[state.seat] == player and state.sitting then return car end
 end
 
-local function occupied(world, players, player, x, z)
-    if world.occupants and world.occupants:occupied(player, x, z, world:height(x, z), radius) then return true end
-    for _, other in pairs(players or {}) do
-        if other ~= player and (other.state.floor or 0) == 0 then
-            local spot = other.standing
-            if (not world.occupants and (other.x - x)^2 + (other.z - z)^2 < (2*radius)^2)
-                or (spot and (spot.x - x)^2 + (spot.z - z)^2 < (2*radius)^2) then return true end
-        end
-    end
-end
-
--- Try the driver's door first, then the passenger door and the ends of the vehicle.
-local exits = {{-1, 0}, {1, 0}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}, {0, 1}, {0, -1}}
-
-local function exit(fleet, car, player, players)
-    local spec = car.spec
-    for _, point in ipairs(exits) do
-        local u = point[1] * (spec.halfWidth + 0.445)
-        local v = u == 0 and point[2]*(spec.halfLength+0.46) or spec.seatZ + point[2]
-        local x, z = Chassis.point(car, u, v)
-        if not fleet:blocked(x, z, radius) and not fleet.world:blocked(x, z, radius)
-            and not occupied(fleet.world, players, player, x, z) and visible(fleet.world, car, x, z) then return x, z end
-    end
-end
-
-local function park(car, player, x, z)
-    car.driver, car.speed, car.steer, car.shift = nil, 0, 0, nil
-    player.x, player.z, player.yaw, player.speed = x, z, car.yaw, 0
-    player.state.car, player.state.sitting, player.standing, player.move = nil, false, nil, nil
-    return true
-end
-
-local function seat(car, player)
-    player.x, player.z = Chassis.point(car, car.spec.seatX, car.spec.seatZ)
+local function position(car, player)
+    local seat = car.spec.seats[player.state.seat]
+    player.x, player.z = Chassis.point(car, seat.x, seat.z)
     player.yaw, player.speed = car.yaw, 0
 end
 
--- Only the server chooses a nearby vehicle. No client-supplied ID can claim a seat.
-function Fleet:use(player, players)
-    local state = player.state
-    if state.car then
-        local car = self.list[state.car]
-        if not car or car.driver ~= player.id or math.abs(car.speed) >= 1 then return false end
-        local x, z = exit(self, car, player, players)
-        if not x then return false end
-        return park(car, player, x, z)
+local function release(car, index)
+    car.riders[index] = nil
+    if index == 1 then
+        car.driver, car.speed, car.steer, car.shift = nil, 0, 0, nil
     end
-    local car = self:nearest(player)
-    if not car then return false end
-    local garage = player.economy and player.economy.garage
-    Tuning.apply(car, garage and garage[car.kind] or Tuning.stock)
-    player.standing = {x = player.x, z = player.z, yaw = player.yaw}
-    state.car, state.sitting, player.move, car.driver = car.id, true, nil, player.id
-    seat(car, player)
+end
+
+-- Only a new driver brings their garage. A passenger never resets a running vehicle.
+local function board(car, player, index)
+    if index == 1 then
+        local garage = player.economy and player.economy.garage
+        Tuning.apply(car, garage and garage[car.kind] or Tuning.stock)
+        car.driver = player.id
+    end
+    car.riders[index], player.move, player.turnRate = player, nil, nil
+    local state = player.state
+    state.car, state.seat, state.sitting = car.id, index, true
+    state.wave, state.emote = 0, nil
+    position(car, player)
+end
+
+-- Validate the destination before freeing the current seat. Never displace another rider.
+function Fleet:change(player, index)
+    local car = self:riding(player)
+    if not car or car.speed ~= 0 then return false end
+    local current, seats = player.state.seat, car.spec.seats
+    if not index then
+        for offset = 1, #seats-1 do
+            local nextSeat = (current-1+offset) % #seats + 1
+            if not car.riders[nextSeat] then index = nextSeat break end
+        end
+    end
+    if not seats[index] or car.riders[index] then return false end
+    release(car, current)
+    board(car, player, index)
     return true
 end
 
--- A disconnect must release the seat even at speed or with both doors blocked.
-function Fleet:leave(player)
-    local car = self.list[player.state.car]
-    if not car or car.driver ~= player.id then return false end
-    local x, z = exit(self, car, player)
-    return park(car, player, x or player.standing.x, z or player.standing.z)
+-- A disconnect, collapse or journey must release even a moving or boxed-in vehicle.
+function Fleet:leave(player, voluntary, players)
+    local car = self:riding(player)
+    if not car or voluntary and math.abs(car.speed) >= 1 then return false end
+    local x, z = Access.exit(self, car, player, players)
+    if voluntary and not x then return false end
+    release(car, player.state.seat)
+    self.aboard[player.id] = nil
+    player.x, player.z = x or player.standing.x, z or player.standing.z
+    player.yaw, player.speed, player.standing, player.move = car.yaw, 0, nil, nil
+    player.state.car, player.state.seat, player.state.sitting = nil, nil, false
+    return true
 end
 
-function Fleet:step(player, move, dt)
-    local car = self.list[player.state.car]
-    if not car or car.driver ~= player.id then return false end
-    drive(self, car, move, dt)
-    seat(car, player)
-    local spot = player.standing
-    if (spot.x - player.x)^2 + (spot.z - player.z)^2 > 3^2 or self:blocked(spot.x, spot.z, radius) then
-        local x, z = exit(self, car, player)
-        if x then spot.x, spot.z, spot.yaw = x, z, car.yaw end
+function Fleet:use(player, players)
+    if player.state.car then return self:leave(player, true, players) end
+    local car, index = self:nearest(player)
+    if not car then return false end
+    self.aboard[player.id] = car
+    player.standing = {x = player.x, z = player.z, yaw = player.yaw}
+    board(car, player, index)
+    return true
+end
+
+-- Save a recent, walkable return point for profiles even when a bus is carrying a full load.
+local function remember(fleet, car)
+    if car.savedX and (car.savedX-car.x)^2 + (car.savedZ-car.z)^2 < 2^2 then return end
+    car.savedX, car.savedZ = car.x, car.z
+    local stops = {}
+    for index, rider in pairs(car.riders) do
+        local door = car.spec.seats[index].door
+        if not stops[door] then
+            local x, z = Access.exit(fleet, car, rider)
+            stops[door] = {x = x, z = z}
+        end
+        local spot, stop = rider.standing, stops[door]
+        if stop.x then spot.x, spot.z, spot.yaw = stop.x, stop.z, car.yaw end
     end
+end
+
+-- Move everyone in the driver's tick, independent of player iteration order.
+function Fleet:step(player, move, dt)
+    local car = self:riding(player)
+    if not car then return false end
+    if player.state.seat ~= 1 or car.driver ~= player.id then return true end
+    drive(self, car, move, dt)
+    for _, rider in pairs(car.riders) do position(car, rider) end
+    remember(self, car)
     return true
 end
 
 function Fleet:pose(player, motion)
     local car = self.list[player.state.car]
-    if car and car.driver == player.id then require("games.linden.vehicles.pose")(self, car, motion) end
+    if car then require("games.linden.vehicles.pose")(self, car, motion, player.state.seat or 1) end
 end
 
 function Fleet:draw(renderer, camera, shadow, lod)
     require("games.linden.vehicles.render")(self, renderer, camera, shadow, lod)
 end
 
--- Submit the headlights of all occupied cars once per frame, before any pass is drawn.
+-- Submit the headlights of all driven cars once per frame, before any pass is drawn.
 function Fleet:lights(renderer)
     local Lights = require("games.linden.vehicles.lights")
     for _, car in ipairs(self.list) do

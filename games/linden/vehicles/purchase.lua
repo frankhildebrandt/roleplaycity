@@ -6,7 +6,7 @@ return function(sim, player, action, draft, commit)
     local id, code, payment = action:match("^tune (%d+) ([%w_%-]+) (%a+)$")
     if payment ~= "cash" and payment ~= "bank" then return "invalid" end
     local fleet, state = sim.world.vehicles, player.state
-    local car = fleet and fleet.list[state.car]
+    local car = fleet and fleet:riding(player)
     if not car or car.driver ~= player.id or tostring(car.id) ~= id or car.speed ~= 0
         or not state.sitting or state.ragdoll or draft.rest > 0 then return "busy" end
     local fit = Tuning.decode(car.spec, code)

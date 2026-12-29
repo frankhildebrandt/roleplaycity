@@ -13,6 +13,7 @@ local function model(s)
     s.cowl, s.sill = s.seatZ-0.95, s.seatY+0.942
     s.arch, s.ridge = s.radius+0.086, 2*s.radius+0.116
     s.footwell = s.axle-s.radius-0.045
+    s.benchZ = s.sport and 0.965 or s.axle-s.arch-0.224
     s.stripeX, s.stripeY, s.stripeZ = s.width, s.radius+0.206, 0
     s.stripeLength = 2*(s.axle-s.arch-0.045)
 

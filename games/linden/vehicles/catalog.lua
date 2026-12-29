@@ -4,6 +4,7 @@ local utility = require("games.linden.vehicles.utility")
 local transit = require("games.linden.vehicles.transit")
 local softtops = require("games.linden.vehicles.convertibles")
 local cycles = require("games.linden.vehicles.cycles")
+local Cabin = require("games.linden.vehicles.cabin")
 
 -- Stable garage IDs. The original four liveries share the same chassis and upgrades.
 local models = {
@@ -32,5 +33,12 @@ handling(cycles.bike, 7.5, 2.25, 6)
 handling(cycles.scooter, 5.55, 2.8, 5.7)
 handling(cycles.moped, 12.5, 3.7, 7.4)
 handling(cycles.motorbike, 20, 6.4, 10.5)
+
+for _, spec in ipairs(models) do
+    if spec == transit.bus then Cabin.bus(spec)
+    elseif spec == touring.compact then Cabin.car(spec, "coupe")
+    elseif spec == utility.suv or spec == utility.minivan then Cabin.car(spec, "bench")
+    else Cabin.car(spec) end
+end
 
 return models

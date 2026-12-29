@@ -26,17 +26,22 @@ local function closureOnly(before, after)
     return true
 end
 
+local function batch(parts)
+    local result = SkinBatch.new()
+    for _, part in ipairs(parts) do
+        result:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
+                   part.variant or 0, part.transparent, part.near or false)
+    end
+    return result
+end
+
 local function dress(self, player, look)
     self.duty = player.state.duty
     if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
     self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
     look.picking = player.region ~= nil
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
-    self.batch = SkinBatch.new()
-    for _, part in ipairs(self.parts) do
-        self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
-                       part.variant or 0, part.transparent, part.near or false)
-    end
+    self.batch, self.inside = batch(self.parts), nil
     self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
     self.motion.flex = Hair.flex(look)
     self.hem = self.parts.skirt and Hem.new(self.parts.skirt, look.skirt)
@@ -68,7 +73,12 @@ function Avatar:animate(player, time, actors, world)
     self.interactions:apply(player, time, motion, layer)
     self.rest:apply(player, time, motion, layer)
     motion.vehicle = nil
-    if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
+    if player.state.car and world and world.vehicles then
+        world.vehicles:pose(player, motion)
+        motion.sitting.ground = motion.ground
+    elseif motion.sitting.car and motion.sitting.ground and motion.seated > 0 then
+        motion.ground = motion.ground + (motion.sitting.ground-motion.ground)*motion.seated
+    end
     self.ragdoll:apply(player, time, motion, layer)
     if actors then player.eyeY = motion.eyeY end
     if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end
@@ -86,7 +96,18 @@ function Avatar:grip(body)
     return limit(x-body.x, .13), limit(y+rise-body.y, .19+rise), limit(z-body.z, .13)
 end
 
-function Avatar:draw(renderer, player, time, distance)
+-- Keep the local hands and clothing in the cabin. The mirror and shadows still see the complete head.
+function Avatar:drawInside(renderer, player, time)
+    if not self.motion.vehicle then return end
+    if not self.inside then
+        local _, parts = Wardrobe.fit(self.look, self.ink, true)
+        self.inside = batch(parts)
+    end
+    if self.coat then self.coat:drape(self.inside) end
+    self:draw(renderer, player, time, nil, self.inside)
+end
+
+function Avatar:draw(renderer, player, time, distance, inside)
     local motion = self.motion
     local height = motion.ground + motion.offset
     -- Allow for outstretched limbs, long hair and held props even at the edge of a shadow cascade.
@@ -94,8 +115,9 @@ function Avatar:draw(renderer, player, time, distance)
         and not renderer:visible(motion.x, height + 0.9, motion.z, 3.0 * motion.scale) then return end
     renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale)
-    self.batch:draw(renderer, not distance or distance < 7)
-    if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
+    local parts = inside or self.batch
+    parts:draw(renderer, not distance or distance < 7)
+    if not self.studio and not inside then Accessories.draw(renderer, self.pose, self.look, distance) end
     prop(renderer, self.pose, motion.hold)
 end
 

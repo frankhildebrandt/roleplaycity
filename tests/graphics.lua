@@ -58,6 +58,7 @@ if arg[2] == "custom_wheels" then return require("tests.custom_wheels_graphics")
 if arg[2] == "fleet" then return require("tests.fleet_graphics") end
 if arg[2] == "garage" then return require("tests.garage_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
+if arg[2] == "passengers" then return require("tests.passengers.graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
 if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end
 if arg[2] == "duty" then return require("tests.duty_graphics") end

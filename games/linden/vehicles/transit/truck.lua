@@ -7,7 +7,7 @@ local truck = {
     name = "Boddengut 72", category = "Lkw", smooth = 40,
     halfWidth = 1.34, halfLength = 3.58, height = 3.26,
     axle = 2.06, track = 0.91, radius = 0.435,
-    seatX = -0.54, seatY = 0.82, seatZ = -2.34,
+    seatX = -0.54, seatY = 0.82, seatZ = -2.34, floorOffset = 0.219,
     frontZ = -3.536, rearZ = 3.52, plateY = 0.529,
     lightX = 0.711, lightY = 0.801, lightZ = -3.526,
     tailX = 0.749, tailY = 0.672, tailZ = 3.526,

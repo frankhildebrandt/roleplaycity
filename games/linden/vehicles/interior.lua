@@ -78,10 +78,11 @@ end
 
 function Interior.build(g, near)
     for side = -1, 1, 2 do seat(g, side*Chassis.seatX, near) end
-    g:box(0, 0.815, 1.057, 1.416, 0.58, 0.167, leather, 0, 0.16)
+    local rear = Chassis.benchZ
+    g:box(0, 0.815, rear+0.177, 1.416, 0.58, 0.167, leather, 0, 0.16)
     if not near then return end
-    g:box(0, 0.421, 0.852, 1.386, 0.124, 0.485, fabric)
-    g:box(0, 0.788, 0.968, 1.308, 0.449, 0.026, fabric, 0, 0.16)
+    g:box(0, 0.421, rear-0.028, 1.386, 0.124, 0.485, fabric)
+    g:box(0, 0.788, rear+0.088, 1.308, 0.449, 0.026, fabric, 0, 0.16)
     g:box(0, 0.877, 1.473, 1.5, 0.078, 0.702, cabin)
     dashboard(g)
 end

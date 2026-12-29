@@ -136,7 +136,7 @@ function Costumes.fit(look, add, parts, targets, animated, lowerSkin)
     end
     local rig, shape, body = library(look)
     local pattern = Fabrics.prints[look.costumePrint] and look.costumePrint or 1
-    local prefix = cut == 12 and Costumes.head(look) and "costumeBody" or "costume"
+    local prefix = cut == 12 and (parts.inside or Costumes.head(look)) and "costumeBody" or "costume"
     add(prefix .. cut, Fabrics.texture, 15, dye, shape, rig).variant = pattern
     add(prefix .. "Accent" .. cut, Fabrics.texture, 15, lining(cut, dye), shape, rig).variant = 1
 
