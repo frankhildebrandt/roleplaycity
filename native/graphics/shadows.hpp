@@ -8,12 +8,18 @@
 #include <array>
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
 namespace rpc {
 // Camera-relative light views shared by the GL and SDL depth passes.
 class ShadowCascades {
   public:
     explicit ShadowCascades(int resolution) : size(resolution) {}
+
+    bool needsResize(int resolution) const {
+        if (resolution < 1 || resolution > 4096) throw std::invalid_argument("Invalid shadow resolution");
+        return size != resolution;
+    }
 
     // Keep the projection in GL clip space. The SDL vertex shader converts depth for the rasterizer.
     Matrix project(int index, Vector3 focus, Vector3 direction, float span, float nearClip, float farClip) {
@@ -103,6 +109,16 @@ class Shadows {
             glDeleteFramebuffers(1, &target.id);
         glDeleteSamplers(1, &comparison);
         glDeleteTextures(1, &texture);
+    }
+
+    // The new array is bound by the constructor before the old framebuffers retire.
+    void resize(int size) {
+        if (!cascades.needsResize(size)) return;
+        Shadows next(size);
+        std::swap(cascades, next.cascades);
+        std::swap(texture, next.texture);
+        std::swap(comparison, next.comparison);
+        std::swap(targets, next.targets);
     }
 
     // Look from 80 m toward the focus. raylib keeps the matrices for skinned meshes, see origin() for ours.

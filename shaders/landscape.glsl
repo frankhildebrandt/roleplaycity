@@ -52,6 +52,37 @@ void openGround(float dist, inout vec3 color, inout Finish finish) {
     finish.gloss *= 1.0 - green;
 }
 
+// Match the hedge contour in scenery/nature/species.lua even on a 48 m terrain grid.
+// World coordinates keep crop rows, clearings and scree fixed when a patch changes level.
+void distantGround(inout vec3 color, vec3 normal) {
+    vec4 broad = noiseOn(level, 0.00094);
+    vec4 grain = noiseOn(level, 0.0071);
+    vec4 speckle = noiseOn(level, 0.025);
+    float field = smoothstep(0.315, 0.38, color.r - color.b);
+    float forest = smoothstep(0.05, 0.125, color.g - color.r) * (1.0 - smoothstep(0.40, 0.54, color.g));
+    float stone = 1.0 - smoothstep(0.04, 0.14, color.g - color.b);
+    vec2 p = position.xz;
+    float shade = 0.32 * (broad.r - 0.5) + 0.25 * (grain.a - 0.5) + 0.15 * (speckle.a - 0.5);
+    float slope = 1.0 - normal.y;
+    float ridge = (grain.g - 0.5) * 0.48 + (speckle.g - 0.5) * 0.25;
+    vec3 rock = mix(vec3(0.88, 0.91, 0.96), vec3(1.09, 1.06, 0.98), broad.a);
+    color *= mix(vec3(1.0), rock * (1.0 + ridge - min(0.24, slope)), stone);
+    color *= 1.0 + shade + forest * 0.48 * (speckle.r - 0.6);
+    if (field > 0.0) {
+        float shift = p.y * 0.19 + sin(p.y / 133.0) * 17.0 + sin(p.y / 23.0) * 2.0;
+        float column = floor((p.x - shift) / 138.0 + 0.5);
+        float edge = abs(p.x - shift - column * 138.0);
+        float row = floor(p.y / 260.0);
+        float strip = mod(column + row, 5.0);
+        vec3 crop = strip < 1.0 ? vec3(0.53, 0.61, 0.30) : vec3(0.81, 0.71, 0.38);
+        if (strip >= 1.0 && mod(column + row, 3.0) < 1.0) crop = vec3(0.69, 0.68, 0.35);
+        float footprint = max(1.0, max(length(stepX.xz), length(stepY.xz)));
+        float hedge = (1.0 - smoothstep(0.0, 4.0 + footprint, edge)) * 4.0 / (4.0 + footprint);
+        crop *= 1.0 + shade + 0.055 * sin((p.x - p.y * 0.19) * 0.61) * (1.0 - smoothstep(1.5, 6.0, footprint));
+        color = mix(color, mix(crop, vec3(0.19, 0.31, 0.14), hedge), field);
+    }
+}
+
 // The mesh stores the distance to the road's edge and centre, the station along it and its kind.
 void landscape(float dist, inout vec3 color, inout Finish finish, out float paving) {
     float near = 1.0 - smoothstep(26.0, 90.0, dist);

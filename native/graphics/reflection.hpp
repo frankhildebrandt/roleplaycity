@@ -14,8 +14,8 @@ class Reflection {
         if (buffer.id) UnloadRenderTexture(buffer);
     }
 
-    bool begin(float height) {
-        const int width = std::min(GetScreenWidth(), 640);
+    bool begin(float height, int maxWidth) {
+        const int width = std::min(GetScreenWidth(), maxWidth);
         const int rows = std::max(1, width * GetScreenHeight() / std::max(1, GetScreenWidth()));
         if (width <= 0) return false;
         if (width != buffer.texture.width || rows != buffer.texture.height) {

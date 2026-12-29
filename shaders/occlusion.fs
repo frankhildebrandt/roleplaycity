@@ -72,7 +72,8 @@ float openSlice(ivec2 texel, vec3 center, vec3 normal, vec3 view, float angle, f
 // something in the way that is not much thicker than the distance covered.
 float contact(vec3 center, vec3 normal, float shift) {
     float facing = dot(normal, lightDirection), depth = -center.z;
-    if (probes == 0 || facing <= 0.05 || depth > 26.0) return 0.0;
+    float away = probes > 12 ? 36.0 : 26.0;
+    if (probes == 0 || facing <= 0.05 || depth > away) return 0.0;
     vec3 from = center + normal * (0.005 + 0.0015 * depth);
     vec2 size = vec2(textureSize(depthMap, 0));
     float shade = 0.0;
@@ -85,7 +86,7 @@ float contact(vec3 center, vec3 normal, float shift) {
         float hit = smoothstep(0.002, 0.012, behind) * (1.0 - smoothstep(0.04, 0.07 + 0.18 * travel, behind));
         shade = max(shade, hit * (1.0 - smoothstep(0.12, 0.5, travel)));
     }
-    return shade * smoothstep(0.05, 0.35, facing) * (1.0 - smoothstep(14.0, 26.0, depth));
+    return shade * smoothstep(0.05, 0.35, facing) * (1.0 - smoothstep(away - 12.0, away, depth));
 }
 
 // Ground-truth ambient occlusion after Jimenez et al. 2016. Sixteen neighbours share the directions, and

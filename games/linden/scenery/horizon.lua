@@ -8,8 +8,8 @@ local Horizon = {}
 Horizon.__index = Horizon
 local abs, floor, max = math.abs, math.floor, math.max
 local width = 768
-local reaches = {2200, 3300, 4300}
-local split = {0.55, 0.92, 1.25}
+local sight = require("engine.client.sight")
+local split = {0.55, 0.92, 1.25, 2.25}
 
 -- Divide patches only near the player. All leaf edges coincide with the 48 m scene grid.
 local function divide(self, required, queue, x, z, size)
@@ -17,7 +17,7 @@ local function divide(self, required, queue, x, z, size)
     local half = size / 2
     local dx, dz = abs(x + half - self.cx), abs(z + half - self.cz)
     local gapX, gapZ = max(0, dx - half), max(0, dz - half)
-    if gapX*gapX + gapZ*gapZ > reaches[self.range]^2 then return end
+    if gapX*gapX + gapZ*gapZ > sight[self.range].reach^2 then return end
     local radius = (self.range + 1) * 48
     if size > 48 and max(gapX, gapZ) < max(radius, size * split[self.detail]) then
         divide(self, required, queue, x, z, half)
@@ -28,9 +28,10 @@ local function divide(self, required, queue, x, z, size)
     end
     local near = max(dx, dz) <= radius
     if near and z == -24 and x >= -72 and x <= 24 then return end
-    local key = x .. "/" .. z .. "/" .. (near and 0 or size)
+    local full = self.detail == 4 and not near
+    local key = x .. "/" .. z .. "/" .. (near and 0 or size) .. (full and "/u" or "")
     local patch = self.patches[key] or (self.required and self.required[key])
-    if not patch then patch = {key = key, x = x, z = z, size = size, near = near} end
+    if not patch then patch = {key = key, x = x, z = z, size = size, near = near, full = full} end
     required[key] = patch
     if not patch.mesh then
         patch.distance = dx*dx + dz*dz
@@ -51,7 +52,7 @@ local function shops()
     return g
 end
 
--- The farthest corner must fit inside the 7 km far plane, even when looking up.
+-- The diagonal of the sky box must stay inside the far plane even when looking up.
 local function sky(w, h)
     local g, color = Geometry.new(), 0x08ffffff
     local points = {{-w,-w}, {w,-w}, {w,w}, {-w,w}}
@@ -75,6 +76,14 @@ end
 
 function Horizon:setQuality(range, detail)
     if self.range == range and self.detail == detail then return end
+    if (range > 3) ~= (self.range > 3) then
+        local extended = range > 3
+        self.sky:release()
+        self.water:release()
+        self.sky = extended and sky(12500, 4900) or sky(4600, 1800)
+        self.water = Sea.horizon(extended and 12800 or 4800)
+        self.farPlane = extended and 19000 or nil
+    end
     self.range, self.detail, self.dirty = range, detail, true
 end
 
@@ -82,7 +91,7 @@ function Horizon:request(cx, cz, cache)
     self.cx, self.cz, self.dirty = cx, cz, false
     local required, queue = {}, {}
     local x0, z0 = floor((cx + 24) / width) * width - 24, floor((cz + 24) / width) * width - 24
-    local roots = math.ceil(reaches[self.range] / width)
+    local roots = math.ceil(sight[self.range].reach / width)
     for i = -roots, roots do
         for j = -roots, roots do
             divide(self, required, queue, x0 + i * width, z0 + j * width, width)
@@ -91,6 +100,32 @@ function Horizon:request(cx, cz, cache)
     release(self.required, self.patches, required, cache)
     table.sort(queue, function(a, b) return a.distance > b.distance end)
     self.required, self.queue = required, queue
+end
+
+-- Never expose the rim of the old terrain while the next cover is streaming.
+function Horizon:visibility(now)
+    local target = sight[self.range].haze
+    local limit = self.visible or target
+    local rise = self.rise
+    if rise then
+        local t = math.max(0, math.min(1, (now - rise.start) / rise.duration))
+        limit = rise.from + (limit - rise.from) * (t*t*(3 - 2*t))
+        if t == 1 then self.rise = nil end
+    end
+    return math.min(target, limit)
+end
+
+local function reveal(self, warmup, tiles)
+    local limit = sight[self.range].haze
+    if warmup then self.rise = nil end
+    if limit == self.visible then return end
+    local duration = tiles and tiles.transition or 0
+    if self.visible and limit > self.visible and not warmup and duration > 0 then
+        self.rise = {from = self:visibility(tiles.now), start = tiles.now, duration = duration}
+    else
+        self.rise = nil
+    end
+    self.visible = limit
 end
 
 -- Swap complete covers together so each building belongs to exactly one mesh.
@@ -103,14 +138,14 @@ local function publish(self, cache)
     end
     for origin = -48, 0, 48 do
         local dx, dz = self.cx - origin, self.cz
-        if max(abs(dx), abs(dz)) > (self.range + 1) * 48 and dx*dx + dz*dz <= reaches[self.range]^2 then
+        if max(abs(dx), abs(dz)) > (self.range + 1) * 48 and dx*dx + dz*dz <= sight[self.range].reach^2 then
             self.shops = self.shops or shops()
             self.rows[#self.rows + 1] = origin
         end
     end
 end
 
-function Horizon:update(player, warmup, tiles, deadline)
+function Horizon:update(player, warmup, tiles, deadline, objects)
     local x = tiles and tiles.cx or floor(player.x / 48 + 0.5) * 48
     local z = tiles and tiles.cz or floor(player.z / 48 + 0.5) * 48
     local cache = tiles and tiles.cache
@@ -120,11 +155,12 @@ function Horizon:update(player, warmup, tiles, deadline)
         deadline = deadline or (clock.now() + (warmup and 10 or self.detail == 1 and 0.0015 or 0.003))
         while #self.queue > 0 do
             local patch = table.remove(self.queue)
-            patch.mesh = cache and cache:take(patch) or Ground.patch(patch)
+            patch.mesh = cache and cache:take(patch) or Ground.patch(patch, objects)
             if #self.queue > 0 and clock.now() >= deadline then return end
         end
         if tiles and #tiles.queue > 0 then return end
         publish(self, cache)
+        reveal(self, warmup, tiles)
     end
     if tiles then tiles:publish() end
 end

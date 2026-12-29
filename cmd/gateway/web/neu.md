@@ -1,10 +1,12 @@
-# Die Westernjacke sitzt
+# Bis zur anderen Küste
 
-**Weniger Luft vor der Brust**
-• Offene Jacken berücksichtigen die Schicht darunter. Wechsel in der Anprobe zwischen einem leichten Top und einem Hemd und dreh die Figur zur Seite. Die Kanten folgen dem Stoff, während Schulterpartie und Saum ihren Schnitt behalten.
-• Die Fransen an der Westernjacke fallen jetzt von der Passe herab. Beim Schließen mit V bleiben die Enden frei.
-• Deine gespeicherten Outfits behalten Schnitte, Farben und Muster. Die neue Passform gilt auch für bereits getragene Jacken.
+**Ultra für Lindenholm**
+• Öffne mit O die Grafik und wähle unter Grafikprofil die Stufe Ultra. Am besten siehst du den Unterschied oben am Ausguck. Bei klarer Luft kannst du den Straßen durch die Felder und Wälder bis zur Küste folgen.
+• Du kannst die Sichtweite auch einzeln auf 7 oder 12 km stellen. Das ist praktisch, wenn du weiter sehen und den Grafikspeicher schonen willst. Regen, dichter Nebel und die Sicht unter Wasser bleiben wetter- und ortsabhängig.
+• Der Autofokus lässt den Horizont scharf, wenn du über das Geländer ins Freie schaust. Sobald du auf eine Person oder einen Gegenstand zielst, wandert der Fokus wieder in die Nähe.
 
-**Unterwegs in Lindenholm**
-• Bei langen Fahrten und in größeren Gruppen kann das Spiel einmal vorbereitete Bewegungen länger wiederverwenden. Das verringert kurze Ruckler beim Wechsel zwischen belebten Straßen und freiem Gelände.
-• Auf dem Tablet findest du jetzt auch den Hinweis auf G für die Rollengalerie in der Anprobe. Auf kleinen Bildschirmen sind die Tasten in der Hilfe besser zu lesen.
+**Deine Einstellungen**
+• Das Grafikprofil steuert auch Spiegelungen, Kontaktschatten, Lichtschein, Lichtkegel und die Auflösung von Materialien und Sonnenschatten. Ultra braucht deutlich mehr Grafikspeicher. Beim ersten Wechsel kann der Aufbau der Landschaft ein paar Sekunden dauern.
+• Du kannst die Detaildistanz bis auf 275 % erhöhen und unter Effekte einen sehr weichen Übergang wählen. Beim Wechsel auf eine größere Sichtweite öffnet sich die Aussicht, sobald die Landschaft geladen ist.
+• Das Sichtfeld reicht bis 88°. Die neuen Bildratengrenzen liegen bei 144, 165, 180 und 240 Bildern pro Sekunde. Unbegrenzt bleibt verfügbar.
+• Deine bisherigen Einstellungen bleiben gespeichert. Das Profil lässt Sichtfeld, Bildrate, Unschärfe, Rauschwirkung, Maus und Ton so, wie du sie eingestellt hast.

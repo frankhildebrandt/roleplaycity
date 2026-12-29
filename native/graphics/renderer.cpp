@@ -99,7 +99,7 @@ class Renderer {
 
     void bakeSky() { sky.advance(); }
 
-    bool beginReflection(float height) { return reflection.begin(height); }
+    bool beginReflection(float height, int width) { return reflection.begin(height, width); }
     void endReflection() {
         submit();
         glDisable(GL_CLIP_DISTANCE0);
@@ -141,6 +141,7 @@ class Renderer {
     void illuminate(float x, float y, float z) { lamps.publish({x, y, z}); }
     void saveFixtures() { lamps.saveFixtures(); }
     void useFixtures() { lamps.useFixtures(); }
+    void shadowSize(int size) { shadows.resize(size); }
     void lampShadows(bool enabled) { lamps.shadows().enable(enabled); }
 
     // Texels per side of the generated materials.

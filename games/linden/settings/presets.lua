@@ -1,0 +1,34 @@
+-- Leave the camera, frame limiter, blur, accessibility and audio choices to the player.
+local Presets = {names = {"Niedrig", "Mittel", "Hoch", "Ultra", "Individuell"}}
+local levels = {
+    range       = {1, 2, 3, 5},
+    detail      = {1, 2, 3, 4},
+    lod         = {1, 2, 5, 9},
+    transition  = {2, 3, 3, 4},
+    reflections = {1, 2, 3, 4},
+    rays        = {1, 2, 3, 4},
+    occlusion   = {1, 2, 2, 2},
+    clouds      = {1, 2, 2, 2},
+    textures    = {1, 1, 1, 1},
+    shadow      = {1, 2, 3, 4},
+    hdr         = {1, 2, 2, 2},
+    glow        = {2, 3, 3, 4},
+    grading     = {1, 2, 2, 2},
+    shafts      = {1, 2, 2, 3},
+    polish      = {1, 2, 2, 2},
+}
+
+function Presets.apply(values, index)
+    for key, choices in pairs(levels) do values[key] = assert(choices[index]) end
+end
+
+-- Derive the label from actual options so a manual change cannot leave a stale preset.
+function Presets.index(values)
+    local level = values.detail
+    for key, choices in pairs(levels) do
+        if values[key] ~= choices[level] then return #Presets.names end
+    end
+    return level
+end
+
+return Presets

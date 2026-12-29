@@ -13,11 +13,12 @@ void Bloom::setup() {
     linear = clampSampler(SDL_GPU_FILTER_LINEAR);
 }
 
-void Bloom::resize(Uint32 width, Uint32 height) {
+void Bloom::resize(Uint32 width, Uint32 height, bool fine) {
     chain = {};
     if (!width) return;
-    for (int i = 0; i < levels; ++i)
-        chain[i] = screenTexture(std::max(1u, width >> (i + 2)), std::max(1u, height >> (i + 2)), lightFormat);
+    first = fine ? 0 : 1;
+    for (int i = first; i < levels; ++i)
+        chain[i] = screenTexture(std::max(1u, width >> (i + 1)), std::max(1u, height >> (i + 1)), lightFormat);
 }
 
 void Bloom::pass(const ScreenPass& program, SDL_GPUTexture* from, SDL_GPUTexture* to, float value) const {
@@ -28,11 +29,11 @@ void Bloom::pass(const ScreenPass& program, SDL_GPUTexture* from, SDL_GPUTexture
 }
 
 SDL_GPUTexture* Bloom::spread(SDL_GPUTexture* light, float threshold) const {
-    pass(down, light, chain[0].get(), threshold);
-    for (int i = 1; i < levels; ++i)
+    pass(down, light, chain[first].get(), threshold);
+    for (int i = first + 1; i < levels; ++i)
         pass(down, chain[i - 1].get(), chain[i].get(), 0);
-    for (int i = levels - 1; i > 0; --i)
+    for (int i = levels - 1; i > first; --i)
         pass(up, chain[i].get(), chain[i - 1].get(), 0.9f);
-    return chain[0].get();
+    return chain[first].get();
 }
 } // namespace rpc::gpu

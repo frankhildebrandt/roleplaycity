@@ -1,4 +1,6 @@
-local Materials = require("games.linden.scenery.materials")
+local Canopy = require("games.linden.scenery.nature.canopy")
+local roads = require("games.linden.scenery.distant_roads")
+local surface = require("games.linden.scenery.patch_height")
 local alleys = require("games.linden.scenery.alleys")
 local Terrain = require("games.linden.island.terrain")
 local Forecourts = require("games.linden.island.forecourts")
@@ -56,16 +58,7 @@ local function surf(values, i, x, z)
     if values[i] > 6 then values[i + 2], values[i + 3] = exposure(x, z), Terrain.level(x, z) end
 end
 
-local function crown(g, x, y, z, seed, step)
-    local pick = math.sin(seed * 1.7943) * 142.37 % 1
-    if pick > 0.78 then return end
-    local w, h = math.min(step * 0.73, 7.5), 10 + pick * 11
-    local u, v = x + w * (pick - 0.5), z + w * ((pick * 3.37) % 1 - 0.5)
-    if not Cape.clear(u, v, w) then return end
-    g:tube(u, y - 1.4, v, u, y + h, v, w, 0, 4, Materials.needles + (pick < 0.36 and 0x2d5945 or 0x406342))
-end
-
-function Ground.patch(p)
+function Ground.patch(p, objects)
     local g = Geometry.new()
     local step = p.near and Terrain.step or p.size / 16
     local n = p.size / step + 1
@@ -73,6 +66,9 @@ function Ground.patch(p)
     local stride = detailed and 6 or 2
     local samples, i, dry = {}, 1, false
     local beds, shores, count = {}, {}, 0
+    local height = surface(p, beds, n, step)
+    local edge = objects and not p.near and (detailed or p.full and step <= 6)
+    local cover = {}
     for row = 0, n - 1 do
         local z = p.z + row * step
         for col = 0, n - 1 do
@@ -87,15 +83,13 @@ function Ground.patch(p)
                 rgb = rgb + 0x10000000
                 pavement(samples, i + 2, x, z, biome)
                 if distance < Sea.inland then surf(samples, i + 2, x, z) end
-            elseif step <= 12 and Lanes.nearest(x, z) < 0 then
-                rgb = 0x71716b
+            else
+                if biome == "field" then rgb = palette.field end
+                rgb = rgb + 0x11000000
             end
             samples[i], samples[i + 1] = y, rgb
             i = i + stride
-            if not p.near and step <= 24 and biome == "forest" and row < n - 1 and col < n - 1
-                and x % 12 == 0 and z % 12 == 0 and Lanes.nearest(x, z) > 5 then
-                crown(g, x, y, z, x * 179 + z * 163, math.max(6, step))
-            end
+            if not p.near and not edge then cover[count] = biome end
         end
     end
     if dry or p.near then
@@ -104,6 +98,18 @@ function Ground.patch(p)
     end
     Sea.patch(g, p, step, n, beds, shores)
     if not p.near then
+        if not detailed and dry then roads(g, p, height, step) end
+        if edge then
+            Canopy.edge(g, p, objects, height)
+        else
+            local gap = math.max(12, math.min(step, p.full and 24 or 48))
+            for x = 0, p.size - gap, gap do
+                for z = 0, p.size - gap, gap do
+                    local biome = cover[math.floor(z / step)*n + math.floor(x / step) + 1]
+                    Canopy.stand(g, p.x+x, p.z+z, biome, gap, height, p.full)
+                end
+            end
+        end
         for _, site in ipairs(stations) do
             if site.x >= p.x and site.x < p.x + p.size and site.z >= p.z and site.z < p.z + p.size then
                 Stations.draw(g, {x = 0, z = 0}, site, 3)

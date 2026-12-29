@@ -59,7 +59,7 @@ struct Draw
     float4 tone;
 };
 
-constant spvUnsafeArray<float2, 4> _1113 = spvUnsafeArray<float2, 4>({ float2(0.20999999344348907470703125, 0.4199999868869781494140625), float2(-0.910000026226043701171875, 0.319999992847442626953125), float2(0.62999999523162841796875, -0.25), float2(-0.25, -0.810000002384185791015625) });
+constant spvUnsafeArray<float2, 6> _1197 = spvUnsafeArray<float2, 6>({ float2(0.20999999344348907470703125, 0.4199999868869781494140625), float2(-0.910000026226043701171875, 0.319999992847442626953125), float2(0.62999999523162841796875, -0.25), float2(-0.25, -0.810000002384185791015625), float2(0.319999992847442626953125, -0.540000021457672119140625), float2(0.7599999904632568359375, 0.5299999713897705078125) });
 
 struct rpc_main_out
 {
@@ -229,15 +229,25 @@ float traceContact(thread const float3& origin, thread const float3& direction, 
         float _622 = traceThree(param_5, param_6, param_7, param_8, param_9, _233, depthMap, depthMapSmplr);
         shadow = _622;
     }
-    if ((steps == 9) && (shadow < 0.9900000095367431640625))
+    if ((steps >= 9) && (shadow < 0.9900000095367431640625))
     {
         float3 param_10 = origin;
         float3 param_11 = direction;
-        float3 param_12 = float3(0.72222220897674560546875, 0.833333313465118408203125, 0.9444444179534912109375);
+        float3 param_12 = float3(6.5, 7.5, 8.5) / float3(float(steps));
         float param_13 = shadow;
         bool param_14 = interior;
-        float _644 = traceThree(param_10, param_11, param_12, param_13, param_14, _233, depthMap, depthMapSmplr);
-        shadow = _644;
+        float _648 = traceThree(param_10, param_11, param_12, param_13, param_14, _233, depthMap, depthMapSmplr);
+        shadow = _648;
+    }
+    if ((steps == 12) && (shadow < 0.9900000095367431640625))
+    {
+        float3 param_15 = origin;
+        float3 param_16 = direction;
+        float3 param_17 = float3(0.791666686534881591796875, 0.875, 0.958333313465118408203125);
+        float param_18 = shadow;
+        bool param_19 = interior;
+        float _670 = traceThree(param_15, param_16, param_17, param_18, param_19, _233, depthMap, depthMapSmplr);
+        shadow = _670;
     }
     return shadow;
 }
@@ -249,7 +259,8 @@ float contactShadow(thread const float3& position, constant Draw& _233, texture2
     float3 normal = contactNormal(param);
     float facing = dot(normal, float3(_233.lightDirection));
     float depth = -position.z;
-    if ((depth > 26.0) || (facing <= 0.0500000007450580596923828125))
+    float reach = (_233.rayCount > 2) ? 36.0 : 26.0;
+    if ((depth > reach) || (facing <= 0.0500000007450580596923828125))
     {
         return 0.0;
     }
@@ -265,15 +276,23 @@ float contactShadow(thread const float3& position, constant Draw& _233, texture2
     else
     {
         float3 spread = cross(normal, float3(_233.lightDirection)) * 0.054999999701976776123046875;
+        int steps = (_233.rayCount > 2) ? 12 : 9;
         float3 param_4 = origin;
         float3 param_5 = float3(_233.lightDirection) - spread;
-        int param_6 = 9;
+        int param_6 = steps;
         float3 param_7 = origin;
         float3 param_8 = float3(_233.lightDirection) + spread;
-        int param_9 = 9;
+        int param_9 = steps;
         shadow = 0.5 * (traceContact(param_4, param_5, param_6, _233, depthMap, depthMapSmplr) + traceContact(param_7, param_8, param_9, _233, depthMap, depthMapSmplr));
+        if (_233.rayCount > 2)
+        {
+            float3 param_10 = origin;
+            float3 param_11 = float3(_233.lightDirection);
+            int param_12 = 12;
+            shadow = mix(shadow, traceContact(param_10, param_11, param_12, _233, depthMap, depthMapSmplr), 0.4000000059604644775390625);
+        }
     }
-    return ((0.23999999463558197021484375 * shadow) * smoothstep(0.0500000007450580596923828125, 0.3499999940395355224609375, facing)) * (1.0 - smoothstep(14.0, 26.0, depth));
+    return ((0.23999999463558197021484375 * shadow) * smoothstep(0.0500000007450580596923828125, 0.3499999940395355224609375, facing)) * (1.0 - smoothstep(reach - 12.0, reach, depth));
 }
 
 static inline __attribute__((always_inline))
@@ -340,18 +359,18 @@ float3 smoothEdge(thread const float2& uv, thread const float2& pixel, thread co
     float2 param_13 = uv + (edge * 0.5);
     float3 outer = (inner * 0.5) + ((colorAt(param_12, texture0, texture0Smplr) + colorAt(param_13, texture0, texture0Smplr)) * 0.25);
     float3 param_14 = outer;
-    bool _917 = luma(param_14) < low;
-    bool _926;
-    if (!_917)
+    bool _974 = luma(param_14) < low;
+    bool _983;
+    if (!_974)
     {
         float3 param_15 = outer;
-        _926 = luma(param_15) > high;
+        _983 = luma(param_15) > high;
     }
     else
     {
-        _926 = _917;
+        _983 = _974;
     }
-    return select(outer, inner, bool3(_926));
+    return select(outer, inner, bool3(_983));
 }
 
 static inline __attribute__((always_inline))
@@ -375,17 +394,17 @@ float3 blurTap(thread const float2& uv, constant Draw& _233, texture2d<float> te
 {
     float2 param = uv;
     float3 color = colorAt(param, texture0, texture0Smplr);
-    float3 _1002;
+    float3 _1059;
     if (_233.lightBlur != 0u)
     {
         float3 param_1 = color;
-        _1002 = undisplay(param_1);
+        _1059 = undisplay(param_1);
     }
     else
     {
-        _1002 = color;
+        _1059 = color;
     }
-    return _1002;
+    return _1059;
 }
 
 static inline __attribute__((always_inline))
@@ -406,40 +425,43 @@ float3 lensColor(thread const float2& uv, thread const float3& position, thread 
     float2 param_3 = size;
     float2 motion = motionPixels(param_1, param_2, param_3, _233);
     float depth = -position.z;
-    float defocus = smoothstep(0.07999999821186065673828125, 0.949999988079071044921875, abs(1.0 - (fast::max(_233.lens.z, nearDistance(_233)) / depth)));
+    float focus = fast::max(_233.lens.z, nearDistance(_233));
+    float power = (1.0 - smoothstep(24.0, 32.0, focus)) / focus;
+    float defocus = smoothstep(0.07999999821186065673828125, 0.949999988079071044921875, fast::min(focus, 6.0) * abs(power - (1.0 / depth)));
     float radius = (_233.lens.y * fast::min(5.0, size.y * 0.0040000001899898052215576171875)) * defocus;
-    bool _1054 = radius < 0.3499999940395355224609375;
-    bool _1062;
-    if (_1054)
+    bool _1124 = radius < 0.3499999940395355224609375;
+    bool _1132;
+    if (_1124)
     {
-        _1062 = dot(motion, motion) < 0.4900000095367431640625;
+        _1132 = dot(motion, motion) < 0.4900000095367431640625;
     }
     else
     {
-        _1062 = _1054;
+        _1132 = _1124;
     }
-    if (_1062)
+    if (_1132)
     {
-        float3 _1069;
+        float3 _1139;
         if (_233.antialias != 0u)
         {
             float2 param_4 = uv;
             float2 param_5 = float2(1.0) / size;
             float3 param_6 = center;
-            _1069 = smoothEdge(param_4, param_5, param_6, texture0, texture0Smplr);
+            _1139 = smoothEdge(param_4, param_5, param_6, texture0, texture0Smplr);
         }
         else
         {
-            _1069 = center;
+            _1139 = center;
         }
-        return _1069;
+        return _1139;
     }
+    int taps = (fast::max(_233.lens.x, _233.lens.y) > 0.949999988079071044921875) ? 6 : 4;
     float2 param_7 = uv;
     float3 sum = blurTap(param_7, _233, texture0, texture0Smplr);
     float weight = 1.0;
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < taps; i++)
     {
-        float2 offset = ((_1113[i] * radius) + ((motion * (float(i) + 1.0)) * 0.125)) / size;
+        float2 offset = ((_1197[i] * radius) + ((motion * (float(i) + 1.0)) / float2(float(2 * taps)))) / size;
         for (int side = -1; side <= 1; side += 2)
         {
             float2 tap = uv + (offset * float(side));
@@ -451,17 +473,17 @@ float3 lensColor(thread const float2& uv, thread const float3& position, thread 
             weight += w;
         }
     }
-    float3 _1178;
+    float3 _1265;
     if (_233.lightBlur != 0u)
     {
         float3 param_10 = sum / float3(weight);
-        _1178 = display(param_10);
+        _1265 = display(param_10);
     }
     else
     {
-        _1178 = sum / float3(weight);
+        _1265 = sum / float3(weight);
     }
-    return _1178;
+    return _1265;
 }
 
 static inline __attribute__((always_inline))
@@ -493,48 +515,48 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _233 
 {
     rpc_main_out out = {};
     float2 size = float2(int2(texture0.get_width(), texture0.get_height()));
-    float2 _1391;
+    float2 _1478;
     if (_233.entranced != 0u)
     {
         float2 param = in.fragTexCoord;
         float param_1 = size.x / size.y;
-        _1391 = tranceUV(param, param_1, _233);
+        _1478 = tranceUV(param, param_1, _233);
     }
     else
     {
-        _1391 = in.fragTexCoord;
+        _1478 = in.fragTexCoord;
     }
-    float2 uv = _1391;
+    float2 uv = _1478;
     float2 param_2 = uv;
     float3 position = viewPosition(param_2, _233, depthMap, depthMapSmplr);
-    float _1416;
+    float _1503;
     if (_233.rayCount > 0)
     {
         float3 param_3 = position;
-        _1416 = contactShadow(param_3, _233, depthMap, depthMapSmplr);
+        _1503 = contactShadow(param_3, _233, depthMap, depthMapSmplr);
     }
     else
     {
-        _1416 = 0.0;
+        _1503 = 0.0;
     }
-    float shade = _1416;
+    float shade = _1503;
     float2 param_4 = uv;
     float3 param_5 = position;
     float2 param_6 = size;
     float3 color = lensColor(param_4, param_5, param_6, _233, depthMap, depthMapSmplr, texture0, texture0Smplr) * (1.0 - shade);
-    float3 _1440;
+    float3 _1527;
     if (_233.entranced != 0u)
     {
         float2 param_7 = uv;
         float3 param_8 = color;
         float2 param_9 = size;
-        float3 _1449 = tranceColor(param_7, param_8, param_9, _233, texture0, texture0Smplr);
-        _1440 = _1449;
+        float3 _1536 = tranceColor(param_7, param_8, param_9, _233, texture0, texture0Smplr);
+        _1527 = _1536;
     }
     else
     {
-        _1440 = color;
+        _1527 = color;
     }
-    out.finalColor = float4(_1440, 1.0);
+    out.finalColor = float4(_1527, 1.0);
     return out;
 }

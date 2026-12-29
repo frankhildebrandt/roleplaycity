@@ -15,14 +15,14 @@ struct Sight {
     int count;
 };
 
-// Draws the light cones in moist air at half the size of the scene.
+// Draws the light cones in moist air at half or full resolution.
 class Shafts {
   public:
     Shafts() = default;
     // Throws std::runtime_error if a shader or texture is not available.
     void setup();
     // A size of zero releases the texture.
-    void resize(Uint32 width, Uint32 height);
+    void resize(Uint32 width, Uint32 height, bool fine = false);
     // Return the light with its depth in alpha, or nothing when no beam is in view.
     SDL_GPUTexture* draw(const Sight& sight) const;
 

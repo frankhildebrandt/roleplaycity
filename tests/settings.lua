@@ -2,6 +2,7 @@ local Client = require("engine.client")
 local Camera = require("engine.client.camera")
 local Voice = require("engine.voice")
 local Options = require("games.linden.settings.options")
+local Presets = require("games.linden.settings.presets")
 local Settings = require("games.linden.settings")
 local controls = require("games.linden.controls")
 local originalInput, originalWindow, originalStorage = input, window, storage
@@ -53,6 +54,17 @@ assert(not voice.threshold and not camera.locked and not voice.mic)
 step("O")
 step(key.right)
 assert(settings.active and client.scene.applied.range == 3)
+step(key.right)
+local ultra = client.scene.applied
+assert(Presets.index(settings.draft) == 4 and ultra.range == 5 and ultra.detail == 4)
+assert(ultra.shadowSize == 4096 and ultra.lod == 2.75 and ultra.grain == 2048 and ultra.mirror == 1920 and ultra.rays == 3)
+assert(ultra.film.fineBloom and ultra.film.fineShafts and ultra.film.hdr)
+step(key.down)
+step(key.left)
+assert(Presets.index(settings.draft) == 5 and client.scene.applied.range == 4)
+step(key.up)
+step(key.left)
+assert(Presets.index(settings.draft) == 4)
 step(key.escape)
 assert(not settings.active and client.scene.applied.range == 2 and not client.quit)
 step(key.f3)
@@ -107,18 +119,47 @@ assert(Options.read(stored[settings.key] .. "1").voice == 1 and Options.read("ba
 -- A profile saved before the light effects keeps every choice, including a muted microphone.
 local old = Options.read("3125121312135")
 assert(old.range == 3 and old.limit == 1 and old.capture == 1 and old.sensitivity == 2 and old.voice == 3)
-assert(old.threshold == 5 and old.hdr == 2 and old.glow == 3 and #Options.pack(old) == 28)
+assert(old.threshold == 5 and old.hdr == 2 and old.glow == 3 and #Options.pack(old) == 26)
 assert(Options.read(Options.pack(old)).voice == 3 and Options.read("31251213121351").voice == 1)
+assert(Options.graphics(Options.read("3125521312135")).limit == 0, "Preserve unlimited frame rates")
+local values = Options.read()
+values.capture, values.vision, values.motion, values.focus, values.voice = 2, 1, 1, 5, 3
+values.fov, values.limit, values.volume = 9, 8, 2
+for i = 1, 4 do
+    Presets.apply(values, i)
+    local restored = Options.read(Options.pack(values))
+    assert(Presets.index(restored) == i and restored.voice == 3 and restored.capture == 2)
+    assert(restored.volume == 2 and restored.vision == 1 and restored.focus == 5 and restored.motion == 1)
+    assert(Options.graphics(restored).fov == 88 and Options.graphics(restored).limit == 240)
+end
+local high = Options.pack(values)
+assert(high:sub(1,1) == "U" and Options.read(high:sub(1,28)).voice == 3)
+assert(Options.read(high:sub(1,28)).shadow == 2 and Options.read(high).shadow == 4)
+local shaded = Options.read(high:sub(1,29))
+assert(shaded.shadow == 4 and shaded.occlusion == 2 and shaded.clouds == 2)
+assert(Options.read(high:sub(1,27)).voice == 1 and Options.read(high .. "0").voice == 1)
+assert(Options.read(high:sub(1,-2) .. "x").voice == 1)
+for _, page in ipairs(Options.pages) do
+    for _, row in ipairs(page) do
+        if row[1] ~= "profile" then
+            local sample = Options.read()
+            for n = 1, #row[3] do
+                sample[row[1]] = n
+                assert(Options.read(Options.pack(sample))[row[1]] == n, row[1])
+            end
+        end
+    end
+end
 assert(Options.read("3125121392135").voice == 1, "A damaged old profile must not change the microphone")
 local previous = Options.pack(old):sub(1, 23)
 local restored = Options.read(previous)
-assert(Options.pack(restored) == previous .. "23222" and restored.voice == 3)
+assert(Options.pack(restored) == previous .. "232" and restored.voice == 3)
 assert(Options.graphics(restored).lod == 1 and Options.graphics(restored).transition == 0.32)
 for distance = 1, 6 do
     for fade = 1, 4 do
         local code = previous .. distance .. fade
         local profile = Options.read(code)
-        assert(profile.voice == old.voice and Options.pack(profile) == code .. "222")
+        assert(profile.voice == old.voice and Options.pack(profile) == code .. "2")
         local graphics = Options.graphics(profile)
         assert(graphics.lod == (distance + 2)/4 and (graphics.transition > 0) == (fade > 1))
     end
@@ -131,7 +172,7 @@ local mix = Options.read(Options.pack(old):sub(1, 18) .. "19328")
 assert(mix.volume == 1 and mix.ambience == 9 and mix.footsteps == 3 and mix.traffic == 2 and mix.interaction == 8)
 assert(mix.vision == 2 and mix.voice == old.voice and not Options.graphics(mix).calm)
 mix.vision = 1
-assert(Options.pack(mix):sub(-10) == "1932823122" and Options.graphics(Options.read(Options.pack(mix))).calm)
+assert(Options.pack(mix):sub(-8) == "19328231" and Options.graphics(Options.read(Options.pack(mix))).calm)
 -- A profile saved before the ambient shadows keeps its choices and starts with both new shadows.
 local beforeShade = Options.read(Options.pack(mix):sub(1, 26))
 assert(beforeShade.vision == 1 and beforeShade.voice == old.voice)

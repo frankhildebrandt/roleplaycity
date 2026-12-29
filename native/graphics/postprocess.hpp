@@ -51,7 +51,7 @@ class PostProcess {
 
     bool begin(float motion, float blur, float focus, int quality, float seconds) {
         settings = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
-        rayCount = std::clamp(quality, 0, 2);
+        rayCount = std::clamp(quality, 0, 3);
         dt = seconds;
         shown = std::exchange(altered, {});
         if (!shader.id || (settings.x == 0 && settings.y == 0 && !rayCount && !shown)) {

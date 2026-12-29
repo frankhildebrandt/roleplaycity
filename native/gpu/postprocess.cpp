@@ -55,7 +55,7 @@ bool PostProcess::begin(float motion, float blur, float focus, int quality, floa
     if (!resize(w, h)) return false;
     draw = {};
     draw.lens = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
-    contacts.quality = std::clamp(quality, 0, 2);
+    contacts.quality = std::clamp(quality, 0, 3);
     draw.rayCount = film.drawsContacts() ? 0 : contacts.quality;
     draw.lightBlur = film.light() != nullptr;
     draw.entranced = altered.has_value();

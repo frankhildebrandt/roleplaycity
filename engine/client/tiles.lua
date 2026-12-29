@@ -3,9 +3,9 @@ local Cache = require("engine.client.mesh_cache")
 local Tiles = {}
 Tiles.__index = Tiles
 local abs, max = math.abs, math.max
-local close = {32, 38, 50}
-local middle = {60, 81, 105}
-local budgetSeconds = {0.001, 0.0015, 0.0015}
+local close = {32, 38, 50, 64}
+local middle = {60, 81, 105, 132}
+local budgetSeconds = {0.001, 0.0015, 0.0015, 0.002}
 
 function Tiles.new(grid, scenery)
     return setmetatable({

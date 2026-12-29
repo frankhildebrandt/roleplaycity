@@ -126,21 +126,34 @@ local low = check("objects")
 assert(difference(low, capture(1.05)) <= 5, "Visible pop on completing object fade")
 
 local settings = require("games.linden.settings").new({name = "Gast", hidden = true}, fonts)
-local function panel(page, row, name)
+local function panel(page, row, name, preset)
     settings:open(page)
+    if preset then require("games.linden.settings.presets").apply(settings.draft, preset) end
     settings.row = row
     window.begin()
     overlay.clear(0x243b42)
-    settings:render(false)
+    settings:render(scene.lens ~= nil)
     assert(window.screenshot(output .. "/" .. name .. ".png"))
     window.finish()
 end
-panel(1, 3, "detaildistanz")
-window.resize(560, 420)
-for _ = 1, 3 do
-    window.begin()
-    overlay.clear(0x243b42)
-    window.finish()
+panel(1, 4, "detaildistanz")
+panel(1, 1, "ultra", 4)
+panel(3, 5, "material", 4)
+panel(3, 6, "schatten", 4)
+local function resize(width, height)
+    window.resize(width, height)
+    for _ = 1, 3 do
+        window.begin()
+        overlay.clear(0x243b42)
+        window.finish()
+    end
 end
+
+resize(560, 420)
 panel(2, 5, "uebergang")
-panel(1, 3, "detaildistanz-klein")
+panel(1, 4, "detaildistanz-klein")
+panel(1, 1, "ultra-klein", 4)
+panel(3, 5, "material-klein", 4)
+resize(1440, 900)
+panel(1, 1, "ultra-gross", 4)
+panel(3, 6, "licht-gross", 4)

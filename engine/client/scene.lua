@@ -3,6 +3,7 @@ local Objects = require("engine.client.objects")
 local Lens = require("engine.client.lens")
 local Shadows = require("engine.client.shadows")
 local shader = require("engine.client.shader")
+local sight = require("engine.client.sight")
 local Scene = {}
 Scene.__index = Scene
 
@@ -15,7 +16,7 @@ function Scene.new(world, style, fonts)
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
-        shadows = Shadows.new(),
+        shadows = Shadows.new(style.shadowSize),
     }, Scene)
 end
 
@@ -24,11 +25,16 @@ function Scene:configure(graphics)
     self.graphics = graphics
     self.range, self.detail = graphics.range, graphics.detail
     self.lod = graphics.lod or 1
-    self.sight = ({2080, 3140, 4090})[self.range]
-    self.renderer:sight(self.sight)
+    self.sight = sight[self.range].haze
+    self.appliedSight = nil
     self.renderer:film(graphics.film or {})
+    local size = graphics.shadowSize or self.style.shadowSize
+    if size and size ~= self.shadows.resolution then
+        self.renderer:shadowSize(size)
+        self.shadows = Shadows.new(size)
+    end
     self.renderer:lampShadows(self.detail > 1)
-    self.renderer:grain(({256, 512, 1024})[self.detail])
+    self.renderer:grain(graphics.grain or ({256, 512, 1024, 2048})[self.detail])
 end
 
 -- Reuse terrain and unchanged models between edits, including across undo and redo.
@@ -44,7 +50,7 @@ end
 function Scene:stream(player, warmup)
     self.tiles.transition = self.graphics and self.graphics.transition or 0
     local deadline = self.tiles:update(player, warmup and 10 or nil, warmup)
-    if self.horizon then self.horizon:update(player, warmup, self.tiles, deadline) end
+    if self.horizon then self.horizon:update(player, warmup, self.tiles, deadline, self.world.objects) end
     if self.objects and not warmup then self.objects:prepare(deadline) end
     self.tiles:view()
 end
@@ -131,7 +137,7 @@ function Scene:colorPass(player, actors, camera, time, climate)
     local eye, target = camera.eye, camera.target
     local fov = self.graphics and self.graphics.fov or style.fov
     renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, fov, style.sky, style.horizon,
-                   self.world.environment and climate.seconds or time, style.farPlane, camera.centerX)
+                   self.world.environment and climate.seconds or time, self.horizon and self.horizon.farPlane or style.farPlane, camera.centerX)
     self:draw(player, actors, camera, time, false)
     if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars) end
     renderer:halos()
@@ -163,9 +169,10 @@ function Scene:render(player, actors, camera, time, guides)
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
     end
-    if camera.sight or self.override then
-        renderer:sight(camera.sight or self.sight or 3140)
-        self.override = camera.sight
+    local distance = camera.sight or (self.horizon and self.horizon:visibility(self.tiles.now)) or self.sight or 3140
+    if distance ~= self.appliedSight then
+        renderer:sight(distance)
+        self.appliedSight = distance
     end
     if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
     self:lights(climate)
@@ -176,7 +183,7 @@ function Scene:render(player, actors, camera, time, guides)
 
     local reflections = not self.graphics or self.graphics.reflections
     local plane = reflections and style.scenery.reflection and style.scenery.reflection(self.world, player, climate)
-    if plane and renderer:beginReflection(plane) then
+    if plane and renderer:beginReflection(plane, self.graphics and self.graphics.mirror or 640) then
         self:colorPass(player, actors, mirrored(camera, plane), time, climate)
         renderer:endReflection()
     end

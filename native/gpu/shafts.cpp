@@ -10,9 +10,10 @@ void Shafts::setup() {
     nearest = clampSampler(SDL_GPU_FILTER_NEAREST);
 }
 
-void Shafts::resize(Uint32 width, Uint32 height) {
+void Shafts::resize(Uint32 width, Uint32 height, bool fine) {
     air.reset();
-    if (width) air = screenTexture(std::max(1u, width / 2), std::max(1u, height / 2), lightFormat);
+    const auto divisor = fine ? 1u : 2u;
+    if (width) air = screenTexture(std::max(1u, width / divisor), std::max(1u, height / divisor), lightFormat);
 }
 
 SDL_GPUTexture* Shafts::draw(const Sight& sight) const {

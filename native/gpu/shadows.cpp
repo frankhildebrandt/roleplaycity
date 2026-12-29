@@ -50,6 +50,14 @@ Shadows::Shadows(int resolution) : cascades(resolution) {
     checked(SDL_SubmitGPUCommandBuffer(command.release()), "clear depth array");
 }
 
+void Shadows::resize(int resolution) {
+    if (!cascades.needsResize(resolution)) return;
+    if (active) throw std::logic_error("Cannot resize an open shadow pass");
+    Shadows next(resolution);
+    std::swap(cascades, next.cascades);
+    std::swap(depth, next.depth);
+}
+
 void Shadows::begin(int index, Vector3 focus, Vector3 direction, float span, float nearClip, float farClip) {
     if (index < 0 || index >= cascadeCount) throw std::out_of_range("Unknown shadow layer");
     auto* command = commands();

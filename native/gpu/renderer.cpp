@@ -90,7 +90,7 @@ class Renderer {
     }
 
     void bakeSky() { scene().sky.advance(); }
-    bool beginReflection(float height) { return scene().targets.reflect(height); }
+    bool beginReflection(float height, int width) { return scene().targets.reflect(height, Uint32(width)); }
     void endReflection() { finish(); }
 
     bool effects(const std::string& fragment) { return scene().post.setup(fragment); }
@@ -147,6 +147,7 @@ class Renderer {
     }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
+    void shadowSize(int size) { scene().shadows.resize(size); }
     void lampShadows(bool enabled) { scene().lamps.shadows().enable(enabled); }
 
     // Texels per side of the generated materials.

@@ -8,6 +8,10 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.34 · Unter der Wasseroberfläche](cmd/lindenbote/history/2026.12.34.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587427975681282090) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/9247f1c9ca4edd0a08dd68b0b81062439a556437)
+
+- **[2026.12.33 · An der Wasserkante im Süden](cmd/lindenbote/history/2026.12.33.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587419670498246667) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/aad4d4237953b8e5e33eebd0d4c352af5f300e44)
+
 - **[2026.12.32 · Zwischen den Bäumen](cmd/lindenbote/history/2026.12.32.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587414763158380616) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/de6077e2737fe23532dd5466cb1d6ad11927781b)
 
 - **[2026.12.31 · Nach Feierabend im Osten](cmd/lindenbote/history/2026.12.31.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587409730303819948) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/fb9e0761120eceeb4793716b2bff9be7d7bac1ec)

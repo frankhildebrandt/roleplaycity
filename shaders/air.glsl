@@ -26,8 +26,11 @@ vec3 hazeAt(float distanceToEye) {
     float fog = weather.z;
     float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
     float density = 0.00036 * (3140.0 / reach) + 0.00155 * weather.y + 0.021 * fog * fog * fog;
-    float low = exp(-0.006 * max(0.0, min(position.y, eye.y)));
-    density *= mix(1.0, max(0.42, low), fog);
+    // Estimate the path through the low mist, including rays descending from a lookout.
+    vec2 ends = max(vec2(position.y, eye.y), vec2(0.0));
+    vec2 low = exp(-0.006 * ends);
+    float layer = (low.x + low.y + 4.0 * sqrt(low.x * low.y)) / 6.0;
+    density *= mix(1.0, max(0.42, layer), fog);
     vec3 scatter = mix(vec3(0.72, 1.0, 1.42), vec3(1.0), clamp(fog + weather.y, 0.0, 1.0));
     vec3 fade = 1.0 - exp(-max(0.0, distanceToEye - 3.0) * density * scatter);
     return mix(fade, vec3(1.0), smoothstep(0.46 * reach, reach, distanceToEye));

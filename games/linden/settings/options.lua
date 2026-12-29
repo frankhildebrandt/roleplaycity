@@ -1,29 +1,33 @@
+local Presets = require("games.linden.settings.presets")
 local Options = {tabs = {"Grafik", "Effekte", "Licht", "Maus", "Sprache", "Ton"}}
-local strength = {"Aus", "Dezent", "Mittel", "Stark"}
+local strength = {"Aus", "Dezent", "Mittel", "Stark", "Maximal"}
 local switch = {"Aus", "Ein"}
 local volume = {"Aus", "12,5 %", "25 %", "37,5 %", "50 %", "62,5 %", "75 %", "87,5 %", "100 %"}
 
 Options.pages = {
     {
-        {"range", "Sichtweite", {"2,2 km", "3,3 km", "4,3 km"}, 2, "Gelände, Gebäude und Vegetation"},
-        {"detail", "Geometriedetails", {"Niedrig", "Mittel", "Hoch"}, 2, "Modelle, Materialien, Lampenschatten"},
-        {"lod", "Detaildistanz (LOD)", {"75 %", "100 %", "125 %", "150 %", "175 %", "200 %"}, 2,
+        {"profile", "Grafikprofil", Presets.names, 2, "Ultra zeigt die ganze Insel und benötigt viel Grafikspeicher"},
+        {"range", "Sichtweite", {"2,2 km", "3,3 km", "4,3 km", "7 km", "12 km"}, 2, "Gelände, Gebäude und Vegetation"},
+        {"detail", "Geometriedetails", {"Niedrig", "Mittel", "Hoch", "Ultra"}, 2, "Modelle, Materialien, Lampenschatten"},
+        {"lod", "Detaildistanz (LOD)", {"75 %", "100 %", "125 %", "150 %", "175 %", "200 %", "225 %", "250 %", "275 %"}, 2,
          "Höher hält feine Modelle länger sichtbar und braucht mehr Leistung"},
-        {"reflections", "Spiegelungen", switch, 2, "Spiegelbilder auf nassen Straßen"},
-        {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
-        {"limit", "Bildrate", {"30", "60", "90", "120", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
+        {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Spiegelbilder auf nassen Straßen mit bis zu 1920 Pixeln Breite"},
+        {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°", "78°", "83°", "88°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
+        {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
     }, {
-        {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein"}, 2, "Feine Schatten an Kanten und Füßen"},
+        {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
         {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen, braucht den Bildaufbau HDR"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
-        {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
+        {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
         {"vision", "Rauschwirkung", {"Reduziert", "Voll"}, 2, "Reduziert zeigt nur Farben ohne Bewegung"},
     }, {
         {"hdr", "Bildaufbau", {"Effizient", "HDR"}, 2, "Effizient schaltet Schein, Stimmung und Kegel ab"},
-        {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
+        {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein", "Ultra"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
         {"grading", "Farbstimmung", switch, 2, "Nach Tageszeit, Wetter und Ort"},
-        {"shafts", "Lichtkegel", switch, 2, "Laternen, Scheinwerfer und Leuchtturm"},
+        {"shafts", "Lichtkegel", {"Aus", "Ein", "Ultra"}, 2, "Laternen, Scheinwerfer und Leuchtturm"},
+        {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
+        {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
@@ -47,51 +51,78 @@ Options.pages = {
 local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
-    "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision",
+    "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
     "occlusion", "clouds",
 }
-local legacy = {[13] = true, [18] = true, [23] = true, [25] = true, [26] = true}
+
+-- A new format starts with U. Accept only the old ranges in unmarked profiles so
+-- an invalid legacy setting cannot accidentally switch on voice activation.
+local lengths = {[13]=true, [18]=true, [23]=true, [25]=true, [26]=true}
+local limits = {range=3, detail=3, reflections=2, fov=6, limit=5, rays=3,
+                motion=4, focus=4, glow=3, shafts=2, lod=6, transition=4}
 local fields = {}
 for _, page in ipairs(Options.pages) do
     for _, row in ipairs(page) do fields[row[1]] = row end
 end
 
-local function each(visit)
-    for _, key in ipairs(saved) do visit(fields[key]) end
-end
-
+-- Preserve the previous format when all settings fit. Unlimited used to follow 120 Hz.
 function Options.pack(values)
-    local digits = {}
-    each(function(row) digits[#digits+1] = values[row[1]] end)
-    return table.concat(digits)
+    local digits, old = {}, true
+    for i, key in ipairs(saved) do
+        local n = values[key]
+        local fits = n <= (limits[key] or 9)
+        if key == "limit" then fits = n <= 4 or n == 9 end
+        if i > 26 then fits = n == fields[key][4] end
+        old, digits[i] = old and fits, n
+    end
+    if not old then return "U" .. table.concat(digits) end
+    if values.limit == 9 then digits[5] = 5 end
+    return table.concat(digits, "", 1, 26)
 end
 
--- Reject an entire corrupt profile so a shifted digit can never enable the microphone.
--- Known shorter profiles inherit defaults only for the settings appended since then.
-function Options.read(code)
-    local values, i, valid = {}, 0, true
-    if type(code) ~= "string" then code = "" end
-    each(function(row)
-        i = i + 1
-        local n = tonumber(code:sub(i, i))
-        if legacy[#code] and i > #code then n = row[4] end
-        if not n or not row[3][n] then valid = false end
-        values[row[1]] = n
-    end)
-    if not valid or (#code ~= i and not legacy[#code]) then each(function(row) values[row[1]] = row[4] end) end
+local function defaults()
+    local values = {}
+    for _, key in ipairs(saved) do values[key] = fields[key][4] end
     return values
+end
+
+function Options.read(code)
+    local values = defaults()
+    if type(code) ~= "string" then return values end
+    local extended = code:sub(1,1) == "U"
+    if extended then
+        code = code:sub(2)
+        -- U originally had 27 digits. Any appended fields keep their defaults.
+        if #code < 27 or #code > #saved then return values end
+    elseif not lengths[#code] then return values end
+    for i = 1, #code do
+        local key, n = saved[i], tonumber(code:sub(i,i))
+        if not fields[key][3][n] or not extended and limits[key] and n > limits[key] then return defaults() end
+        if not extended and key == "limit" and n == 5 then n = 9 end
+        values[key] = n
+    end
+    return values
+end
+
+function Options.textureSize(values)
+    local level = values.textures == 1 and values.detail or values.textures - 1
+    return ({256, 512, 1024, 2048})[level]
 end
 
 function Options.graphics(values)
     return {
-        range = values.range, detail = values.detail, reflections = values.reflections == 2,
-        lod = 0.5 + values.lod * 0.25, transition = ({0, 0.16, 0.32, 0.55})[values.transition],
-        fov = 43 + values.fov * 5, limit = ({30, 60, 90, 120, 0})[values.limit],
-        motion = ({0, 0.35, 0.60, 0.92})[values.motion], focus = ({0, 0.33, 0.56, 0.87})[values.focus],
+        range = values.range, detail = values.detail,
+        grain = Options.textureSize(values),
+        shadowSize = values.shadow * 1024,
+        reflections = values.reflections > 1, mirror = ({0,640,1280,1920})[values.reflections],
+        lod = 0.5 + values.lod * 0.25, transition = ({0, 0.16, 0.32, 0.55, 0.85})[values.transition],
+        fov = 43 + values.fov * 5, limit = ({30,60,90,120,144,165,180,240,0})[values.limit],
+        motion = ({0, 0.35, 0.60, 0.92, 1})[values.motion], focus = ({0, 0.33, 0.56, 0.87, 1})[values.focus],
         rays = values.rays - 1, calm = values.vision == 1,
-        film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow == 3,
-                grading = values.grading == 2, shafts = values.shafts == 2, polish = values.polish == 2,
-                occlusion = values.occlusion == 2, clouds = values.clouds == 2},
+        film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
+                grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
+                occlusion = values.occlusion == 2, clouds = values.clouds == 2,
+                fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end
 

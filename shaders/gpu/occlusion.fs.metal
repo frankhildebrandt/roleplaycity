@@ -91,7 +91,8 @@ float contact(thread const float3& center, thread const float3& normal, thread c
 {
     float facing = dot(normal, _121.lightDirection);
     float depth = -center.z;
-    if (((_121.probes == 0) || (facing <= 0.0500000007450580596923828125)) || (depth > 26.0))
+    float away = (_121.probes > 12) ? 36.0 : 26.0;
+    if (((_121.probes == 0) || (facing <= 0.0500000007450580596923828125)) || (depth > away))
     {
         return 0.0;
     }
@@ -104,29 +105,29 @@ float contact(thread const float3& center, thread const float3& normal, thread c
         float travel = (0.5 * t) * (0.3499999940395355224609375 + (0.64999997615814208984375 * t));
         float3 point = from + (_121.lightDirection * travel);
         float2 uv = ((((point.xy / float2(-point.z)) - _121.lens.zw) / _121.lens.xy) * 0.5) + float2(0.5);
-        bool _543 = point.z > (-0.0500000007450580596923828125);
-        bool _555;
-        if (!_543)
+        bool _551 = point.z > (-0.0500000007450580596923828125);
+        bool _563;
+        if (!_551)
         {
-            _555 = any(abs(uv - float2(0.5)) > float2(0.5));
+            _563 = any(abs(uv - float2(0.5)) > float2(0.5));
         }
         else
         {
-            _555 = _543;
+            _563 = _551;
         }
-        if (_555)
+        if (_563)
         {
             break;
         }
         float2 param = uv;
-        float2 _562 = renderUV(param);
-        int2 param_1 = int2(_562 * size);
-        float3 _567 = pointAt(param_1, depthMap, depthMapSmplr, _121);
-        float behind = _567.z - point.z;
+        float2 _570 = renderUV(param);
+        int2 param_1 = int2(_570 * size);
+        float3 _575 = pointAt(param_1, depthMap, depthMapSmplr, _121);
+        float behind = _575.z - point.z;
         float hit = smoothstep(0.00200000009499490261077880859375, 0.01200000010430812835693359375, behind) * (1.0 - smoothstep(0.039999999105930328369140625, 0.070000000298023223876953125 + (0.180000007152557373046875 * travel), behind));
         shade = fast::max(shade, hit * (1.0 - smoothstep(0.119999997317790985107421875, 0.5, travel)));
     }
-    return (shade * smoothstep(0.0500000007450580596923828125, 0.3499999940395355224609375, facing)) * (1.0 - smoothstep(14.0, 26.0, depth));
+    return (shade * smoothstep(0.0500000007450580596923828125, 0.3499999940395355224609375, facing)) * (1.0 - smoothstep(away - 12.0, away, depth));
 }
 
 static inline __attribute__((always_inline))
@@ -194,8 +195,8 @@ fragment rpc_main_out rpc_main(constant Draw& _121 [[buffer(0)]], texture2d<floa
     int2 place = int2(gl_FragCoord.xy);
     int2 texel = int2(2) * place;
     int2 param = texel;
-    float3 _622 = pointAt(param, depthMap, depthMapSmplr, _121);
-    float3 center = _622;
+    float3 _633 = pointAt(param, depthMap, depthMapSmplr, _121);
+    float3 center = _633;
     float depth = -center.z;
     if (depth > 90.0)
     {
