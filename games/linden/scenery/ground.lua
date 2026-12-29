@@ -61,6 +61,8 @@ local function surf(values, i, x, z)
     if values[i] > 6 then values[i + 2], values[i + 3] = exposure(x, z), Terrain.level(x, z) end
 end
 
+Ground.color = color
+
 function Ground.patch(p, objects)
     p.lamps = Glimmer.new()
     local g = Geometry.new()

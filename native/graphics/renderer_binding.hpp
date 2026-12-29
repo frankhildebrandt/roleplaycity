@@ -146,6 +146,16 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         for (std::size_t i = 1; i <= values.size(); ++i) plants.push_back(&values.get<Geometry&>(i));
         renderer.portraits(plants);
     });
+    renderer.set_function("showLawn", &Renderer::showLawn);
+    // Four numbers per vertex of the tile: height, cover, colour and length of the blades.
+    renderer.set_function("lawn", [](Renderer& renderer, float x, float z, sol::table values) {
+        std::vector<Vector4> samples(values.size() / 4);
+        for (std::size_t i = 1; auto& sample : samples) {
+            const auto next = [&] { return values.raw_get<float>(i++); };
+            sample = {next(), next(), next(), next()};
+        }
+        renderer.lawn(x, z, samples);
+    });
     renderer.set_function("illuminate", &Renderer::illuminate);
     renderer.set_function("shadowSize", &Renderer::shadowSize);
     renderer.set_function("lampShadows", &Renderer::lampShadows);

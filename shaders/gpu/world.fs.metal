@@ -3994,188 +3994,198 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _786
     {
         _11880 = _11873;
     }
-    bool leaf = _11880;
-    Finish finish = Finish{ n, 0.0, 1.0 };
-    int param_23 = 16;
-    if (tagged(param_23, in.tint, _10576))
+    bool _11886;
+    if (!_11880)
     {
-        float param_24 = dist;
-        float3 param_25 = base;
-        Finish param_26 = finish;
-        float param_27;
-        landscape(param_24, param_25, param_26, param_27, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, in.secondary, in.uv);
-        base = param_25;
-        finish = param_26;
-        paving = param_27;
+        int param_23 = 48;
+        _11886 = tagged(param_23, in.tint, _10576);
     }
     else
     {
-        int param_28 = 17;
-        if (tagged(param_28, in.tint, _10576))
+        _11886 = _11880;
+    }
+    bool leaf = _11886;
+    Finish finish = Finish{ n, 0.0, 1.0 };
+    int param_24 = 16;
+    if (tagged(param_24, in.tint, _10576))
+    {
+        float param_25 = dist;
+        float3 param_26 = base;
+        Finish param_27 = finish;
+        float param_28;
+        landscape(param_25, param_26, param_27, param_28, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, in.secondary, in.uv);
+        base = param_26;
+        finish = param_27;
+        paving = param_28;
+    }
+    else
+    {
+        int param_29 = 17;
+        if (tagged(param_29, in.tint, _10576))
         {
-            float3 param_29 = base;
-            float3 param_30 = n;
-            distantGround(param_29, param_30, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY);
-            base = param_29;
+            float3 param_30 = base;
+            float3 param_31 = n;
+            distantGround(param_30, param_31, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY);
+            base = param_30;
         }
         else
         {
-            int param_31 = 20;
-            if (tagged(param_31, in.tint, _10576))
+            int param_32 = 20;
+            if (tagged(param_32, in.tint, _10576))
             {
-                float param_32 = dist;
-                float3 param_33 = base;
-                Finish param_34 = finish;
-                street(param_32, param_33, param_34, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
-                base = param_33;
-                finish = param_34;
+                float param_33 = dist;
+                float3 param_34 = base;
+                Finish param_35 = finish;
+                street(param_33, param_34, param_35, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+                base = param_34;
+                finish = param_35;
                 paving = 1.0;
             }
             else
             {
-                int param_35 = 47;
-                if (tagged(param_35, in.tint, _10576))
+                int param_36 = 47;
+                if (tagged(param_36, in.tint, _10576))
                 {
-                    float3 param_36 = in.normal;
-                    float2 param_37 = in.uv;
-                    float3 param_38 = v;
-                    float3 param_39 = base;
-                    Finish param_40 = finish;
-                    portrait(param_36, param_37, param_38, param_39, param_40);
-                    base = param_39;
-                    finish = param_40;
+                    float3 param_37 = in.normal;
+                    float2 param_38 = in.uv;
+                    float3 param_39 = v;
+                    float3 param_40 = base;
+                    Finish param_41 = finish;
+                    portrait(param_37, param_38, param_39, param_40, param_41);
+                    base = param_40;
+                    finish = param_41;
                 }
                 else
                 {
                     if ((layer >= 0) && (layer <= 13))
                     {
-                        int param_41 = layer;
-                        bool param_42 = bent || (layer == 11);
-                        float3 param_43 = base;
-                        Finish param_44 = finish;
-                        coat(param_41, param_42, param_43, param_44, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
-                        base = param_43;
-                        finish = param_44;
+                        int param_42 = layer;
+                        bool param_43 = bent || (layer == 11);
+                        float3 param_44 = base;
+                        Finish param_45 = finish;
+                        coat(param_42, param_43, param_44, param_45, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+                        base = param_44;
+                        finish = param_45;
                     }
                     else
                     {
-                        int param_45 = 59;
-                        if (tagged(param_45, in.tint, _10576))
+                        int param_46 = 59;
+                        if (tagged(param_46, in.tint, _10576))
                         {
-                            bool param_46 = bent;
-                            float param_47 = dist;
-                            float3 param_48 = base;
-                            Finish param_49 = finish;
-                            iron(param_46, param_47, param_48, param_49, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, in.secondary, in.uv);
-                            base = param_48;
-                            finish = param_49;
+                            bool param_47 = bent;
+                            float param_48 = dist;
+                            float3 param_49 = base;
+                            Finish param_50 = finish;
+                            iron(param_47, param_48, param_49, param_50, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, in.secondary, in.uv);
+                            base = param_49;
+                            finish = param_50;
                         }
                         else
                         {
-                            bool _11984 = tag(in.tint, _10576) >= 54;
-                            bool _11989;
-                            if (_11984)
+                            bool _11990 = tag(in.tint, _10576) >= 54;
+                            bool _11995;
+                            if (_11990)
                             {
-                                _11989 = tag(in.tint, _10576) <= 60;
+                                _11995 = tag(in.tint, _10576) <= 60;
                             }
                             else
                             {
-                                _11989 = _11984;
+                                _11995 = _11990;
                             }
-                            if (_11989)
+                            if (_11995)
                             {
-                                int param_50 = tag(in.tint, _10576);
-                                bool param_51 = bent;
-                                float param_52 = dist;
-                                float3 param_53 = base;
-                                Finish param_54 = finish;
-                                patina(param_50, param_51, param_52, param_53, param_54, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, in.secondary, in.uv);
-                                base = param_53;
-                                finish = param_54;
+                                int param_51 = tag(in.tint, _10576);
+                                bool param_52 = bent;
+                                float param_53 = dist;
+                                float3 param_54 = base;
+                                Finish param_55 = finish;
+                                patina(param_51, param_52, param_53, param_54, param_55, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr, in.secondary, in.uv);
+                                base = param_54;
+                                finish = param_55;
                             }
                             else
                             {
                                 if (pavingStone)
                                 {
-                                    int param_55 = 23;
-                                    int param_56 = tagged(param_55, in.tint, _10576) ? 6 : 8;
-                                    bool param_57 = n.y > 0.7200000286102294921875;
-                                    float3 param_58 = base;
-                                    Finish param_59 = finish;
-                                    coat(param_56, param_57, param_58, param_59, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
-                                    base = param_58;
-                                    finish = param_59;
+                                    int param_56 = 23;
+                                    int param_57 = tagged(param_56, in.tint, _10576) ? 6 : 8;
+                                    bool param_58 = n.y > 0.7200000286102294921875;
+                                    float3 param_59 = base;
+                                    Finish param_60 = finish;
+                                    coat(param_57, param_58, param_59, param_60, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+                                    base = param_59;
+                                    finish = param_60;
                                     paving = 1.0;
                                 }
                                 else
                                 {
-                                    int param_60 = 31;
-                                    if (tagged(param_60, in.tint, _10576))
+                                    int param_61 = 31;
+                                    if (tagged(param_61, in.tint, _10576))
                                     {
-                                        Face param_61 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
-                                        float param_62 = 0.829999983310699462890625;
-                                        float intact = smoothstep(0.300000011920928955078125, 0.519999980926513671875, noiseOn(param_61, param_62, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY).x);
+                                        Face param_62 = Face{ float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0) };
+                                        float param_63 = 0.829999983310699462890625;
+                                        float intact = smoothstep(0.300000011920928955078125, 0.519999980926513671875, noiseOn(param_62, param_63, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY).x);
                                         base = mix(float3(0.3400000035762786865234375), base, float3(1.0 - (close * (1.0 - intact))));
                                         paving = 1.0;
                                     }
                                     else
                                     {
-                                        int param_63 = 255;
-                                        bool _12047 = tagged(param_63, in.tint, _10576);
-                                        bool _12053;
-                                        if (!_12047)
+                                        int param_64 = 255;
+                                        bool _12053 = tagged(param_64, in.tint, _10576);
+                                        bool _12059;
+                                        if (!_12053)
                                         {
-                                            int param_64 = 0;
-                                            _12053 = tagged(param_64, in.tint, _10576);
+                                            int param_65 = 0;
+                                            _12059 = tagged(param_65, in.tint, _10576);
                                         }
                                         else
                                         {
-                                            _12053 = _12047;
+                                            _12059 = _12053;
                                         }
-                                        if (_12053)
+                                        if (_12059)
                                         {
-                                            bool param_65 = bent;
-                                            float param_66 = close;
-                                            float3 param_67 = base;
-                                            Finish param_68 = finish;
-                                            paint(param_65, param_66, param_67, param_68, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
-                                            base = param_67;
-                                            finish = param_68;
+                                            bool param_66 = bent;
+                                            float param_67 = close;
+                                            float3 param_68 = base;
+                                            Finish param_69 = finish;
+                                            paint(param_66, param_67, param_68, param_69, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
+                                            base = param_68;
+                                            finish = param_69;
                                         }
                                         else
                                         {
-                                            int param_69 = 61;
-                                            if (tagged(param_69, in.tint, _10576))
+                                            int param_70 = 61;
+                                            if (tagged(param_70, in.tint, _10576))
                                             {
-                                                bool param_70 = bent;
-                                                float param_71 = close;
-                                                float3 param_72 = base;
-                                                Finish param_73 = finish;
-                                                float param_74 = metal;
-                                                lacquer(param_70, param_71, param_72, param_73, param_74, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
-                                                base = param_72;
-                                                finish = param_73;
-                                                metal = param_74;
+                                                bool param_71 = bent;
+                                                float param_72 = close;
+                                                float3 param_73 = base;
+                                                Finish param_74 = finish;
+                                                float param_75 = metal;
+                                                lacquer(param_71, param_72, param_73, param_74, param_75, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
+                                                base = param_73;
+                                                finish = param_74;
+                                                metal = param_75;
                                             }
                                             else
                                             {
-                                                bool _12090 = _10576.surface == 12;
-                                                bool _12096;
-                                                if (_12090)
+                                                bool _12096 = _10576.surface == 12;
+                                                bool _12102;
+                                                if (_12096)
                                                 {
-                                                    _12096 = _786.polish > 0.0;
+                                                    _12102 = _786.polish > 0.0;
                                                 }
                                                 else
                                                 {
-                                                    _12096 = _12090;
+                                                    _12102 = _12096;
                                                 }
-                                                if (_12096)
+                                                if (_12102)
                                                 {
-                                                    Finish param_75 = finish;
-                                                    float param_76;
-                                                    crafted(param_75, param_76, stepX, stepY, in.uv, normalMap, normalMapSmplr, _10576, finishMap, finishMapSmplr);
-                                                    finish = param_75;
-                                                    metal = param_76;
+                                                    Finish param_76 = finish;
+                                                    float param_77;
+                                                    crafted(param_76, param_77, stepX, stepY, in.uv, normalMap, normalMapSmplr, _10576, finishMap, finishMapSmplr);
+                                                    finish = param_76;
+                                                    metal = param_77;
                                                 }
                                             }
                                         }
@@ -4188,469 +4198,469 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _786
             }
         }
     }
-    int param_77 = 16;
-    bool _12107 = tagged(param_77, in.tint, _10576);
-    bool _12113;
-    if (!_12107)
+    int param_78 = 16;
+    bool _12113 = tagged(param_78, in.tint, _10576);
+    bool _12119;
+    if (!_12113)
     {
-        int param_78 = 20;
-        _12113 = tagged(param_78, in.tint, _10576);
+        int param_79 = 20;
+        _12119 = tagged(param_79, in.tint, _10576);
     }
     else
     {
-        _12113 = _12107;
+        _12119 = _12113;
     }
-    bool _12115 = _12113 || pavingStone;
-    bool _12121;
-    if (!_12115)
+    bool _12121 = _12119 || pavingStone;
+    bool _12127;
+    if (!_12121)
     {
-        int param_79 = 31;
-        _12121 = tagged(param_79, in.tint, _10576);
+        int param_80 = 31;
+        _12127 = tagged(param_80, in.tint, _10576);
     }
     else
     {
-        _12121 = _12115;
+        _12127 = _12121;
     }
-    bool ground_1 = _12121;
-    bool _12125 = ground_1 && (paving > 0.0);
-    bool _12131;
-    if (_12125)
-    {
-        _12131 = n.y > 0.7200000286102294921875;
-    }
-    else
-    {
-        _12131 = _12125;
-    }
+    bool ground_1 = _12127;
+    bool _12131 = ground_1 && (paving > 0.0);
+    bool _12137;
     if (_12131)
     {
-        int param_80 = 16;
-        float _12137;
-        if (tagged(param_80, in.tint, _10576))
+        _12137 = n.y > 0.7200000286102294921875;
+    }
+    else
+    {
+        _12137 = _12131;
+    }
+    if (_12137)
+    {
+        int param_81 = 16;
+        float _12143;
+        if (tagged(param_81, in.tint, _10576))
         {
-            _12137 = 1.0 - smoothstep(0.180000007152557373046875, 0.7400000095367431640625, abs(in.uv.x));
+            _12143 = 1.0 - smoothstep(0.180000007152557373046875, 0.7400000095367431640625, abs(in.uv.x));
         }
         else
         {
-            _12137 = 0.0;
+            _12143 = 0.0;
         }
-        float edge = _12137;
-        int param_81 = 31;
-        bool _12149 = tagged(param_81, in.tint, _10576);
-        bool _12161;
-        if (!_12149)
+        float edge = _12143;
+        int param_82 = 31;
+        bool _12155 = tagged(param_82, in.tint, _10576);
+        bool _12167;
+        if (!_12155)
         {
-            int param_82 = 16;
-            bool _12154 = tagged(param_82, in.tint, _10576);
-            bool _12160;
-            if (_12154)
+            int param_83 = 16;
+            bool _12160 = tagged(param_83, in.tint, _10576);
+            bool _12166;
+            if (_12160)
             {
-                _12160 = in.uv.x < 0.0;
+                _12166 = in.uv.x < 0.0;
             }
             else
             {
-                _12160 = _12154;
+                _12166 = _12160;
             }
-            _12161 = _12160;
+            _12167 = _12166;
         }
         else
         {
-            _12161 = _12149;
+            _12167 = _12155;
         }
-        bool _12173;
-        if (!_12161)
+        bool _12179;
+        if (!_12167)
         {
-            int param_83 = 20;
-            bool _12166 = tagged(param_83, in.tint, _10576);
-            bool _12172;
-            if (_12166)
+            int param_84 = 20;
+            bool _12172 = tagged(param_84, in.tint, _10576);
+            bool _12178;
+            if (_12172)
             {
-                _12172 = in.tint.x < 0.60000002384185791015625;
+                _12178 = in.tint.x < 0.60000002384185791015625;
             }
             else
             {
-                _12172 = _12166;
+                _12178 = _12172;
             }
-            _12173 = _12172;
+            _12179 = _12178;
         }
         else
         {
-            _12173 = _12161;
+            _12179 = _12167;
         }
-        float traffic = float(_12173);
-        float param_84 = dist;
-        float param_85 = traffic;
-        float param_86 = edge;
-        float3 param_87 = base;
-        Finish param_88 = finish;
-        wear(param_84, param_85, param_86, param_87, param_88, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
-        base = param_87;
-        finish = param_88;
+        float traffic = float(_12179);
+        float param_85 = dist;
+        float param_86 = traffic;
+        float param_87 = edge;
+        float3 param_88 = base;
+        Finish param_89 = finish;
+        wear(param_85, param_86, param_87, param_88, param_89, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY, materialMap, materialMapSmplr, reliefMap, reliefMapSmplr);
+        base = param_88;
+        finish = param_89;
     }
     n = finish.normal;
-    int param_89 = 47;
-    float3 _12193;
-    if (tagged(param_89, in.tint, _10576))
+    int param_90 = 47;
+    float3 _12199;
+    if (tagged(param_90, in.tint, _10576))
     {
-        _12193 = n;
+        _12199 = n;
     }
     else
     {
-        _12193 = fast::normalize(in.normal);
+        _12199 = fast::normalize(in.normal);
     }
-    float3 facet = _12193;
-    float3 param_90 = fast::max(base, float3(0.0));
-    base = linear(param_90);
-    float3 param_91 = facet;
-    float2 around = surroundings(param_91, _786, position, skyVolume, skyVolumeSmplr);
+    float3 facet = _12199;
+    float3 param_91 = fast::max(base, float3(0.0));
+    base = linear(param_91);
+    float3 param_92 = facet;
+    float2 around = surroundings(param_92, _786, position, skyVolume, skyVolumeSmplr);
     float open = around.x;
-    float2 param_92 = around;
-    float param_93 = dist;
-    float hollow = finish.open * gorge(param_92, param_93);
-    float3 param_94 = facet;
-    float visible = sunlight(param_94, _786, in.offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr);
+    float2 param_93 = around;
+    float param_94 = dist;
+    float hollow = finish.open * gorge(param_93, param_94);
+    float3 param_95 = facet;
+    float visible = sunlight(param_95, _786, in.offset, noiseMap, noiseMapSmplr, position, shadowMap, shadowMapSmplr);
     float gloss = finish.gloss;
     float film = 0.0;
-    float3 param_95 = base;
-    float param_96 = gloss;
-    float param_97 = metal;
-    float3 sheen = drySheen(param_95, param_96, param_97, _786);
-    bool _12241 = (!submerged(_786)) && ground_1;
-    bool _12247;
-    if (_12241)
-    {
-        _12247 = _786.weather.w > 0.004999999888241291046142578125;
-    }
-    else
-    {
-        _12247 = _12241;
-    }
+    float3 param_96 = base;
+    float param_97 = gloss;
+    float param_98 = metal;
+    float3 sheen = drySheen(param_96, param_97, param_98, _786);
+    bool _12247 = (!submerged(_786)) && ground_1;
     bool _12253;
     if (_12247)
     {
-        _12253 = n.y > 0.7200000286102294921875;
+        _12253 = _786.weather.w > 0.004999999888241291046142578125;
     }
     else
     {
         _12253 = _12247;
     }
+    bool _12259;
     if (_12253)
     {
+        _12259 = n.y > 0.7200000286102294921875;
+    }
+    else
+    {
+        _12259 = _12253;
+    }
+    if (_12259)
+    {
         float soak = (_786.weather.w * mix(0.449999988079071044921875, 1.0, paving)) * (1.0 - around.y);
-        float3 param_98 = base;
-        float3 param_99 = n;
-        float param_100 = film;
-        float param_101 = soak;
-        float param_102 = dist;
-        float3 _12276 = wetGround(param_98, param_99, param_100, param_101, param_102, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
-        n = param_99;
-        film = param_100;
-        base = _12276;
+        float3 param_99 = base;
+        float3 param_100 = n;
+        float param_101 = film;
+        float param_102 = soak;
+        float param_103 = dist;
+        float3 _12282 = wetGround(param_99, param_100, param_101, param_102, param_103, _786, in.offset, noiseMap, noiseMapSmplr, stepX, stepY);
+        n = param_100;
+        film = param_101;
+        base = _12282;
         film *= paving;
         gloss = mix(mix(0.449999988079071044921875, gloss, _786.polish), 0.86000001430511474609375, film);
         sheen *= (1.0 - film);
     }
-    bool _12293 = !submerged(_786);
-    bool _12298;
-    if (_12293)
-    {
-        int param_103 = 16;
-        _12298 = tagged(param_103, in.tint, _10576);
-    }
-    else
-    {
-        _12298 = _12293;
-    }
+    bool _12299 = !submerged(_786);
     bool _12304;
-    if (_12298)
+    if (_12299)
     {
-        _12304 = in.uv.x > 8.0;
+        int param_104 = 16;
+        _12304 = tagged(param_104, in.tint, _10576);
     }
     else
     {
-        _12304 = _12298;
+        _12304 = _12299;
     }
     bool _12310;
     if (_12304)
     {
-        _12310 = in.secondary.y < (-2.0);
+        _12310 = in.uv.x > 8.0;
     }
     else
     {
         _12310 = _12304;
     }
-    bool _12319;
+    bool _12316;
     if (_12310)
     {
-        _12319 = position.y < (in.secondary.y + 0.800000011920928955078125);
+        _12316 = in.secondary.y < (-2.0);
     }
     else
     {
-        _12319 = _12310;
+        _12316 = _12310;
     }
-    if (_12319)
+    bool _12325;
+    if (_12316)
     {
-        float param_104 = dist;
-        float param_105 = in.secondary.x * smoothstep(8.0, 10.0, in.uv.x);
-        float3 param_106 = base;
-        float3 param_107 = n;
-        float param_108 = film;
-        float param_109 = gloss;
-        float3 param_110 = sheen;
-        washBeach(param_104, param_105, param_106, param_107, param_108, param_109, param_110, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary);
-        base = param_106;
-        n = param_107;
-        film = param_108;
-        gloss = param_109;
-        sheen = param_110;
+        _12325 = position.y < (in.secondary.y + 0.800000011920928955078125);
+    }
+    else
+    {
+        _12325 = _12316;
+    }
+    if (_12325)
+    {
+        float param_105 = dist;
+        float param_106 = in.secondary.x * smoothstep(8.0, 10.0, in.uv.x);
+        float3 param_107 = base;
+        float3 param_108 = n;
+        float param_109 = film;
+        float param_110 = gloss;
+        float3 param_111 = sheen;
+        washBeach(param_105, param_106, param_107, param_108, param_109, param_110, param_111, _786, in.offset, noiseMap, noiseMapSmplr, position, stepX, stepY, in.secondary);
+        base = param_107;
+        n = param_108;
+        film = param_109;
+        gloss = param_110;
+        sheen = param_111;
     }
     float3 polished = float3(0.0);
     float3 diffuse = base * (1.0 - metal);
-    bool _12356 = _10576.surface == 12;
-    bool _12362;
-    if (!_12356)
+    bool _12362 = _10576.surface == 12;
+    bool _12368;
+    if (!_12362)
     {
-        int param_111 = 61;
-        _12362 = tagged(param_111, in.tint, _10576);
+        int param_112 = 61;
+        _12368 = tagged(param_112, in.tint, _10576);
     }
     else
     {
-        _12362 = _12356;
+        _12368 = _12362;
     }
-    bool mirroring = _12362;
-    bool _12370;
+    bool mirroring = _12368;
+    bool _12376;
     if (mirroring)
     {
-        _12370 = fast::max(gloss, metal) > 0.0;
+        _12376 = fast::max(gloss, metal) > 0.0;
     }
     else
     {
-        _12370 = mirroring;
+        _12376 = mirroring;
     }
-    if (_12370)
+    if (_12376)
     {
-        float3 param_112 = n;
-        float3 param_113 = v;
-        float3 param_114 = base;
-        float param_115 = gloss;
-        float param_116 = metal;
-        float param_117 = open;
-        polished = softMirror(param_112, param_113, param_114, param_115, param_116, param_117, _786, in.offset, sunLight, domeLight, airLight, zenithLight, echoMap, echoMapSmplr) * hollow;
+        float3 param_113 = n;
+        float3 param_114 = v;
+        float3 param_115 = base;
+        float param_116 = gloss;
+        float param_117 = metal;
+        float param_118 = open;
+        polished = softMirror(param_113, param_114, param_115, param_116, param_117, param_118, _786, in.offset, sunLight, domeLight, airLight, zenithLight, echoMap, echoMapSmplr) * hollow;
     }
     float incidence = fast::max(dot(n, float3(_786.sun)), 0.0);
     if (leaf)
     {
         incidence = (0.7200000286102294921875 * fast::max((dot(n, float3(_786.sun)) + 0.3499999940395355224609375) / 1.35000002384185791015625, 0.0)) + (0.20000000298023223876953125 * powr(fast::max(dot(-v, float3(_786.sun)), 0.0), 3.0));
     }
-    float3 param_118 = n;
-    float param_119 = open;
-    float3 soft = polished + ((diffuse * ambientLight(param_118, param_119, _786, sunLight, domeLight, airLight)) * hollow);
+    float3 param_119 = n;
+    float param_120 = open;
+    float3 soft = polished + ((diffuse * ambientLight(param_119, param_120, _786, sunLight, domeLight, airLight)) * hollow);
     float3 rgb = soft + (((diffuse * sunLight) * visible) * incidence);
     if (submerged(_786))
     {
-        float3 param_120 = n;
-        float param_121 = visible;
-        rgb *= waterLight(param_120, param_121, _786, in.offset, noiseMap, noiseMapSmplr, position);
+        float3 param_121 = n;
+        float param_122 = visible;
+        rgb *= waterLight(param_121, param_122, _786, in.offset, noiseMap, noiseMapSmplr, position);
     }
     if (film > 0.0)
     {
         float3 ray = reflect(-v, n);
-        float3 param_122 = ray;
-        float2 param_123 = n.xz * float2(0.100000001490116119384765625, 0.2199999988079071044921875);
-        float param_124 = 1.39999997615814208984375 - film;
-        float param_125 = dist;
-        float3 image = mirror(param_122, param_123, param_124, param_125, _786, in.offset, sunLight, domeLight, airLight, zenithLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr) * mix(0.3499999940395355224609375, 1.0, open);
-        float param_126 = dot(n, v);
-        rgb = mix(rgb, image, float3(film * wetFresnel(param_126)));
+        float3 param_123 = ray;
+        float2 param_124 = n.xz * float2(0.100000001490116119384765625, 0.2199999988079071044921875);
+        float param_125 = 1.39999997615814208984375 - film;
+        float param_126 = dist;
+        float3 image = mirror(param_123, param_124, param_125, param_126, _786, in.offset, sunLight, domeLight, airLight, zenithLight, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr) * mix(0.3499999940395355224609375, 1.0, open);
+        float param_127 = dot(n, v);
+        rgb = mix(rgb, image, float3(film * wetFresnel(param_127)));
     }
     if ((film > 0.0) || any(sheen != float3(0.0)))
     {
-        float3 param_127 = n;
-        float3 param_128 = v;
-        float3 param_129 = float3(_786.sun);
-        float3 param_130 = sheen;
-        float param_131 = film;
-        float param_132 = gloss;
-        rgb += (((sunLight * visible) * glint(param_127, param_128, param_129, param_130, param_131, param_132)) * 0.039999999105930328369140625);
+        float3 param_128 = n;
+        float3 param_129 = v;
+        float3 param_130 = float3(_786.sun);
+        float3 param_131 = sheen;
+        float param_132 = film;
+        float param_133 = gloss;
+        rgb += (((sunLight * visible) * glint(param_128, param_129, param_130, param_131, param_132, param_133)) * 0.039999999105930328369140625);
     }
-    int param_133 = 25;
-    bool _12514 = tagged(param_133, in.tint, _10576);
-    bool _12520;
-    if (!_12514)
+    int param_134 = 25;
+    bool _12520 = tagged(param_134, in.tint, _10576);
+    bool _12526;
+    if (!_12520)
     {
-        int param_134 = 26;
-        _12520 = tagged(param_134, in.tint, _10576);
+        int param_135 = 26;
+        _12526 = tagged(param_135, in.tint, _10576);
     }
     else
     {
-        _12520 = _12514;
+        _12526 = _12520;
     }
-    bool furnished = _12520;
-    float _12523;
+    bool furnished = _12526;
+    float _12529;
     if (furnished)
     {
-        _12523 = 1.0 - smoothstep(13.0, 34.0, dist);
+        _12529 = 1.0 - smoothstep(13.0, 34.0, dist);
     }
     else
     {
-        _12523 = 0.0;
+        _12529 = 0.0;
     }
-    float amount = _12523;
+    float amount = _12529;
     if (amount < 1.0)
     {
-        float3 param_135 = base;
-        float3 param_136 = n;
-        float3 param_137 = v;
-        float3 param_138 = sheen;
-        float param_139 = film;
-        float param_140 = gloss;
-        float3 lamps = lampLight(param_135, param_136, param_137, param_138, param_139, param_140, position, _9705, _9733, lampShadow, lampShadowSmplr);
+        float3 param_136 = base;
+        float3 param_137 = n;
+        float3 param_138 = v;
+        float3 param_139 = sheen;
+        float param_140 = film;
+        float param_141 = gloss;
+        float3 lamps = lampLight(param_136, param_137, param_138, param_139, param_140, param_141, position, _9705, _9733, lampShadow, lampShadowSmplr);
         rgb += lamps;
         soft += (lamps * 0.699999988079071044921875);
     }
     float3 dark = rgb;
-    int param_141 = 21;
-    bool _12561 = tagged(param_141, in.tint, _10576);
-    bool _12567;
-    if (!_12561)
+    int param_142 = 21;
+    bool _12567 = tagged(param_142, in.tint, _10576);
+    bool _12573;
+    if (!_12567)
     {
-        int param_142 = 22;
-        _12567 = tagged(param_142, in.tint, _10576);
+        int param_143 = 22;
+        _12573 = tagged(param_143, in.tint, _10576);
     }
     else
     {
-        _12567 = _12561;
+        _12573 = _12567;
     }
-    if (_12567 || furnished)
+    if (_12573 || furnished)
     {
-        int param_143 = 22;
-        bool _12574 = tagged(param_143, in.tint, _10576);
-        bool _12580;
-        if (!_12574)
+        int param_144 = 22;
+        bool _12580 = tagged(param_144, in.tint, _10576);
+        bool _12586;
+        if (!_12580)
         {
-            int param_144 = 26;
-            _12580 = tagged(param_144, in.tint, _10576);
+            int param_145 = 26;
+            _12586 = tagged(param_145, in.tint, _10576);
         }
         else
         {
-            _12580 = _12574;
+            _12586 = _12580;
         }
-        bool lit = _12580;
+        bool lit = _12586;
         float night = 1.0 - smoothstep(-0.119999997317790985107421875, 0.100000001490116119384765625, _786.skySun.y);
         if (amount > 0.0)
         {
-            float3 param_145 = n;
-            float3 param_146 = v;
-            float2 param_147 = panePixel;
-            bool param_148 = lit;
-            float param_149 = night;
-            float param_150 = open;
-            float param_151 = visible;
-            float3 _12605 = room(param_145, param_146, param_147, param_148, param_149, param_150, param_151, _786, sunLight, domeLight, stepX, stepY, in.secondary, in.uv, pen, in.tint);
-            rgb = mix(rgb, _12605, float3(amount));
+            float3 param_146 = n;
+            float3 param_147 = v;
+            float2 param_148 = panePixel;
+            bool param_149 = lit;
+            float param_150 = night;
+            float param_151 = open;
+            float param_152 = visible;
+            float3 _12611 = room(param_146, param_147, param_148, param_149, param_150, param_151, param_152, _786, sunLight, domeLight, stepX, stepY, in.secondary, in.uv, pen, in.tint);
+            rgb = mix(rgb, _12611, float3(amount));
         }
-        float3 param_152 = rgb;
-        float3 param_153 = n;
-        float3 param_154 = v;
-        float param_155 = open;
-        float param_156 = visible;
-        float3 _12619 = paneColor(param_152, param_153, param_154, param_155, param_156, _786, in.offset, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr, stepX, stepY, billowOld, billowOldSmplr, billowNew, billowNewSmplr, echoMap, echoMapSmplr);
-        rgb = _12619;
+        float3 param_153 = rgb;
+        float3 param_154 = n;
+        float3 param_155 = v;
+        float param_156 = open;
+        float param_157 = visible;
+        float3 _12625 = paneColor(param_153, param_154, param_155, param_156, param_157, _786, in.offset, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr, stepX, stepY, billowOld, billowOldSmplr, billowNew, billowNewSmplr, echoMap, echoMapSmplr);
+        rgb = _12625;
         if (lit && (amount < 1.0))
         {
             rgb += ((roomLight(position) * night) * (1.0 - amount));
         }
     }
-    int param_157 = 1;
-    if (tagged(param_157, in.tint, _10576))
+    int param_158 = 1;
+    if (tagged(param_158, in.tint, _10576))
     {
-        float3 param_158 = in.tint.xyz;
-        rgb = linear(param_158) * 1.89999997615814208984375;
+        float3 param_159 = in.tint.xyz;
+        rgb = linear(param_159) * 1.89999997615814208984375;
     }
-    int param_159 = 24;
-    if (tagged(param_159, in.tint, _10576))
+    int param_160 = 24;
+    if (tagged(param_160, in.tint, _10576))
     {
-        float3 param_160 = in.tint.xyz;
-        rgb = mix(rgb * float3(0.36000001430511474609375, 0.4699999988079071044921875, 0.7200000286102294921875), linear(param_160) * 5.0, float3(_786.skySun.w));
+        float3 param_161 = in.tint.xyz;
+        rgb = mix(rgb * float3(0.36000001430511474609375, 0.4699999988079071044921875, 0.7200000286102294921875), linear(param_161) * 5.0, float3(_786.skySun.w));
     }
-    int param_161 = 63;
-    if (tagged(param_161, in.tint, _10576))
+    int param_162 = 63;
+    if (tagged(param_162, in.tint, _10576))
     {
-        float3 param_162 = in.tint.xyz;
-        rgb += (linear(param_162) * (0.119999997317790985107421875 * _786.skySun.w));
+        float3 param_163 = in.tint.xyz;
+        rgb += (linear(param_163) * (0.119999997317790985107421875 * _786.skySun.w));
     }
-    int param_163 = 3;
-    if (tagged(param_163, in.tint, _10576))
+    int param_164 = 3;
+    if (tagged(param_164, in.tint, _10576))
     {
-        float3 param_164 = v;
-        float param_165 = dist;
-        float param_166 = visible;
-        float3 param_167 = float3(0.0350000001490116119384765625, 0.125, 0.115000002086162567138671875);
-        float param_168 = 0.550000011920928955078125;
-        rgb = waterColor(param_164, param_165, param_166, param_167, param_168, _786, in.offset, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
+        float3 param_165 = v;
+        float param_166 = dist;
+        float param_167 = visible;
+        float3 param_168 = float3(0.0350000001490116119384765625, 0.125, 0.115000002086162567138671875);
+        float param_169 = 0.550000011920928955078125;
+        rgb = waterColor(param_165, param_166, param_167, param_168, param_169, _786, in.offset, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
     }
-    int param_169 = 6;
-    if (tagged(param_169, in.tint, _10576))
+    int param_170 = 6;
+    if (tagged(param_170, in.tint, _10576))
     {
-        float3 param_170 = v;
-        float param_171 = dist;
-        float param_172 = visible;
-        float3 param_173 = float3(0.01200000010430812835693359375, 0.07500000298023223876953125, 0.0949999988079071044921875);
-        float param_174 = 1.0;
-        rgb = waterColor(param_170, param_171, param_172, param_173, param_174, _786, in.offset, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
+        float3 param_171 = v;
+        float param_172 = dist;
+        float param_173 = visible;
+        float3 param_174 = float3(0.01200000010430812835693359375, 0.07500000298023223876953125, 0.0949999988079071044921875);
+        float param_175 = 1.0;
+        rgb = waterColor(param_171, param_172, param_173, param_174, param_175, _786, in.offset, sunLight, domeLight, airLight, zenithLight, noiseMap, noiseMapSmplr, position, echoMap, echoMapSmplr, reflectionMap, reflectionMapSmplr);
     }
     if (_10576.surface == 12)
     {
-        float3 param_175 = texel;
-        rgb += ((linear(param_175) * float3(_10576.glow)) * (_786.emission * _786.skySun.w));
+        float3 param_176 = texel;
+        rgb += ((linear(param_176) * float3(_10576.glow)) * (_786.emission * _786.skySun.w));
     }
-    float3 param_176 = diffuse;
-    float3 param_177 = dark;
-    float3 param_178 = rgb;
-    diffuse = withoutGlow(param_176, param_177, param_178);
-    bool _12729 = _10576.surface == 12;
-    bool _12733;
-    if (_12729)
+    float3 param_177 = diffuse;
+    float3 param_178 = dark;
+    float3 param_179 = rgb;
+    diffuse = withoutGlow(param_177, param_178, param_179);
+    bool _12735 = _10576.surface == 12;
+    bool _12739;
+    if (_12735)
     {
-        _12733 = onGlass(_786, in.offset);
+        _12739 = onGlass(_786, in.offset);
     }
     else
     {
-        _12733 = _12729;
+        _12739 = _12735;
     }
-    if (_12733)
+    if (_12739)
     {
         float4 seen = lookingGlass(_786, in.offset, reflectionMap, reflectionMapSmplr);
         rgb = mix(rgb, seen.xyz, float3(seen.w));
         soft *= (1.0 - seen.w);
         diffuse *= (1.0 - seen.w);
     }
-    bool _12756 = dist < 11.0;
-    bool _12762;
-    if (_12756)
+    bool _12762 = dist < 11.0;
+    bool _12768;
+    if (_12762)
     {
-        _12762 = n.y > 0.64999997615814208984375;
+        _12768 = n.y > 0.64999997615814208984375;
     }
     else
     {
-        _12762 = _12756;
+        _12768 = _12762;
     }
-    if (_12762)
+    if (_12768)
     {
-        float param_179 = dist;
-        float planted = contactShade(param_179, _786, position);
+        float param_180 = dist;
+        float planted = contactShade(param_180, _786, position);
         rgb *= planted;
         soft *= planted;
     }
-    float param_180 = dist;
-    float3 haze = hazeAt(param_180, _786, position);
-    float3 param_181 = ((diffuse * hollow) * (1.0 - amount)) * (float3(1.0) - haze);
-    float param_182 = 1.0;
-    recordAlbedo(param_181, param_182, out.finalAlbedo);
-    float3 param_183 = -v;
-    float3 param_184 = mix(rgb, airColor(param_183, _786, sunLight, airLight), haze);
-    float3 param_185 = soft * (float3(1.0) - haze);
-    out.finalColor = collected(param_184, param_185, _786);
+    float param_181 = dist;
+    float3 haze = hazeAt(param_181, _786, position);
+    float3 param_182 = ((diffuse * hollow) * (1.0 - amount)) * (float3(1.0) - haze);
+    float param_183 = 1.0;
+    recordAlbedo(param_182, param_183, out.finalAlbedo);
+    float3 param_184 = -v;
+    float3 param_185 = mix(rgb, airColor(param_184, _786, sunLight, airLight), haze);
+    float3 param_186 = soft * (float3(1.0) - haze);
+    out.finalColor = collected(param_185, param_186, _786);
     out.finalMotion.xy = finalMotion;
     return out;
 }

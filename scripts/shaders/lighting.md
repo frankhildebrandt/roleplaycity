@@ -15,6 +15,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | world.vs | transition.fs | Frame, Draw 2192 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
 | world.vs | canopy.fs | Frame, Draw 2192 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
 | world.vs | card.fs | Frame, Draw 2192 | Frame, Draw 48 | Bilder ferner Bäume, dazu als 15. Textur alle Ansichten aus `Portraits` |
+| grass.vs | grass.fs | Frame, Kacheln 160 | Frame, Draw 48 | Halme ohne Vertexdaten. Vertextexturen: Boden aus `Lawn` und das Höhenbild von oben |
 | world.vs | pane.fs | Frame, Draw 2192 | Frame, Draw 48 | Klares Glas über der fertigen Szene, schreibt weder Tiefe noch Bewegung oder Eigenfarbe |
 | caster.vs | cover.fs | Frame, Draw 2192 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2192 | keine | Tiefe |

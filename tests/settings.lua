@@ -230,6 +230,11 @@ local beforeFlashes = Options.read(Options.pack(beforeRays):sub(1, 41))
 assert(beforeFlashes.sunrays == 1 and not Options.graphics(beforeFlashes).dim)
 beforeFlashes.flashes = 1
 assert(Options.graphics(Options.read(Options.pack(beforeFlashes))).dim)
+-- And for the dense grass.
+local beforeGrass = Options.read(Options.pack(beforeFlashes):sub(1, 42))
+assert(beforeGrass.flashes == 1 and Options.graphics(beforeGrass).grass)
+beforeGrass.grass = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeGrass))).grass)
 step(key.escape)
 step("L")
 step(key.escape)

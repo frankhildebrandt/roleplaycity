@@ -47,6 +47,7 @@ struct Scene {
     Sunrays sunrays;
     Recorder recorder;
     Portraits portraits;
+    Lawn lawn;
     PostProcess post;
     Targets targets;
 };
@@ -217,6 +218,9 @@ class Renderer {
         world.portraits.bake(world.recorder, plants, world.targets.format(true).depth, plain);
         world.recorder.samplers.portray(world.portraits.texture());
     }
+    void showLawn(bool wanted) { scene().lawn.show(wanted); }
+    // The ground of a tile for the grass around the camera. See LawnTiles.
+    void lawn(float x, float z, std::span<const Vector4> samples) { scene().lawn.fill(x, z, samples); }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }
@@ -282,6 +286,8 @@ class Renderer {
     // Panes cover the finished scenery and figures. Light in the air lies in front of both.
     void halos() {
         submit();
+        // Grass is too fine for the images in water and mirrors.
+        if (scene().lawn && scene().frame.reflectionPlane.y >= 0) scene().recorder.grass(scene().lawn, scene().sky);
         list.glaze({scene().recorder});
         scene().recorder.halos(scene().lamps, scene().skyline);
     }

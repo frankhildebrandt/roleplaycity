@@ -306,6 +306,16 @@ Der [Vertexshader](../shaders/world.vs) bewegt die Kronen im Farbpass. Die Wurze
 
 Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees), die [Biegung im Vertexshader](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis) und das [Bündeln von Vegetation](https://dev.epicgames.com/documentation/unreal-engine/foliage-mode-in-unreal-engine?lang=en-US) hilfreich. Hier werden Baumgruppen pro Kachel gezeichnet. Der CPU-Test trennt den Aufbau der Geometrie von der Bildzeit.
 
+### Gras
+
+Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wiesen, Äckern, in Gärten und im Wald. Sie werden zum Rand hin kürzer und seltener, dahinter bleibt der gemalte Boden. Licht, Farbe und Körnung übernimmt jeder Halm vom Boden unter sich, deshalb wechselt die Wiese am Rand nicht die Helligkeit. Alle Halme biegt dieselbe Bö wie Büsche und Haare.
+
+[lawn.lua](../games/linden/scenery/nature/lawn.lua) beschreibt je Kachel Höhe, Bewuchs, Farbe und Halmlänge an jedem Punkt des Geländes. Eine neue Art Wiese braucht dort nur eine Zeile. [lawns.lua](../engine/client/lawns.lua) schickt pro Bild höchstens vier Reihen davon an den Renderer. [grass.vs](../shaders/grass.vs) setzt die Halme auf der Grafikkarte, ganz ohne Meshes. Ihr Platz hängt nur vom Ort ab.
+
+Ob ein Platz frei ist, entscheidet das Höhenbild von oben, aus dem auch das Himmelslicht entsteht. Unter Dächern, auf Wegen, Straßen und Terrassen wächst deshalb nichts, auch nicht unter Gebautem, von dem die Beschreibung nichts weiß. Nur unter Baumkronen sieht man von oben nichts, dort gilt der Plan aus Lua. Im Spiegelbild und in der OpenGL-Referenz fehlen die Halme.
+
+Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
+
 ### Ferne Bäume
 
 Jenseits der geladenen Kacheln steht statt eines Baummodells sein Bild auf zwei Dreiecken. Beim Start fotografiert der [Renderer](../native/gpu/portraits.cpp) alle 54 Varianten mit den Shadern der Szene aus acht Richtungen und drei Höhen und behält nur ihre Eigenfarbe. Licht, Schatten, Wetter und Dunst rechnet der [Shader](../shaders/portrait.glsl) in jedem Bild wie bei einem nahen Baum. Die Richtung der Krone zum Licht leitet er aus ihrer runden Form ab, ein zweites Bild dafür ist unnötig.
@@ -329,7 +339,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/post_lens.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Licht** erlaubt die getrennte Wahl der Materialauflösung und der drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung und das Volumen der Wolken aus.
+**O → Licht** erlaubt die getrennte Wahl der Materialauflösung und der drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken und das Gras aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -391,6 +401,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
+- `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
 - `portraits` prüft, dass Bilder ferner Bäume morgens, mittags, abends und im Nebel Farbe und Größe der echten Bäume treffen.
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.
 - `sunrays` prüft, dass die Sonne neben einem Turm durch den Nebel scheint und nicht durch ihn hindurch, dass ein Raum ohne Fenster klar bleibt und dass nichts kriecht.

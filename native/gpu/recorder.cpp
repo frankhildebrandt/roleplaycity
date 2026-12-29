@@ -65,6 +65,7 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::world, color, true, true);
     pipelines.get(Program::canopy, color);
     pipelines.get(Program::card, color);
+    pipelines.get(Program::grass, color, true);
     pipelines.get(Program::pane, color, false, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
@@ -110,7 +111,7 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
     const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition ||
-                         shader == Program::card || shader == Program::pane;
+                         shader == Program::card || shader == Program::grass || shader == Program::pane;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
         samplers.bind(pass, !scenery);
@@ -192,6 +193,21 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     samplers.diffuse(pass, texture);
     if (patterns && !depth) samplers.patterns(pass, patterns);
     mesh.draw(pass);
+}
+
+void Recorder::grass(const Lawn& lawn, const Skylight& sky) {
+    bind(Program::grass, true);
+    world.surface = 0;
+    paint({});
+    struct {
+        Vector4 block;
+        std::array<Vector4, 9> tiles;
+    } const place{{sky.origin().x, sky.origin().y, sky.origin().z, 0}, lawn.tiles()};
+    vertex(1, place);
+    const SDL_GPUTextureSamplerBinding maps[]{samplers.texels(lawn.texture()), samplers.texels(sky.fromAbove())};
+    SDL_BindGPUVertexSamplers(pass, 0, maps, 2);
+    SDL_DrawGPUPrimitives(pass, Lawn::vertices, Lawn::instances, 0, 0);
+    world.surface = -1;
 }
 
 void Recorder::halos(const Lamps& lamps, const Skyline& skyline) {

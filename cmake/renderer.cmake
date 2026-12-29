@@ -28,6 +28,7 @@ else()
         native/gpu/shafts.cpp
         native/gpu/skyline.cpp
         native/gpu/steam.cpp
+        native/gpu/lawn.cpp
         native/gpu/portraits.cpp
         native/gpu/sunrays.cpp
         native/gpu/occlusion.cpp

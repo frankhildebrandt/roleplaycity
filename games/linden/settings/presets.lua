@@ -6,6 +6,7 @@ local levels = {
     lod         = {1, 2, 5, 9},
     transition  = {2, 3, 3, 4},
     reflections = {1, 2, 3, 4},
+    grass       = {1, 2, 2, 2},
     rays        = {1, 2, 3, 4},
     occlusion   = {1, 2, 2, 2},
     clouds      = {1, 2, 2, 2},

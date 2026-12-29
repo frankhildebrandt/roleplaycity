@@ -46,13 +46,18 @@ vec3 position;
 #include "cards.glsl"
 #include "portrait.glsl"
 
+const int BLADE = 0x30;   // grass of the lawn, which only shaders/grass.vs draws
+
+
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
-// Only the two foliage tags are submitted to the dedicated cutout pipeline, and only clear panes and cards to their own.
+// Only the two foliage tags are submitted to the dedicated cutout pipeline, and clear panes, cards and grass to their own.
 #if defined(RPC_PANE)
     return 0x3e;
 #elif defined(RPC_CARD)
     return CARD;
+#elif defined(RPC_GRASS)
+    return BLADE;
 #elif defined(RPC_GPU) && defined(RPC_CUTOUT) && !defined(RPC_FADE)
     return tint.a < (float(0x20 + NEEDLES) - 0.5) / 255.0 ? 0x20 + LEAVES : 0x20 + NEEDLES;
 #else
@@ -169,11 +174,14 @@ void main() {
     float paving = 0.0, metal = 0.0;
     int layer = tag() - 0x20;
     bool pavingStone = tagged(0x17) || tagged(0x1e);
-    bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD);
+    bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD) || tagged(BLADE);
     Finish finish = Finish(n, 0.0, 1.0);
     if (tagged(0x10)) landscape(dist, base, finish, paving);
     else if (tagged(0x11)) distantGround(base, n);
     else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
+#ifdef RPC_GRASS
+    else if (tagged(BLADE)) blade(dist, base, finish);
+#endif
     else if (tagged(CARD)) portrait(normal, uv, v, base, finish);
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);

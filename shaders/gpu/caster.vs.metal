@@ -66,6 +66,7 @@ struct rpc_main_out
 {
     float3 offset [[user(locn0)]];
     float4 tint [[user(locn2)]];
+    float2 uv [[user(locn3)]];
     float4 gl_Position [[position]];
     float gl_ClipDistance [[clip_distance]] [1];
     float gl_ClipDistance_0 [[user(clip0)]];
@@ -185,16 +186,17 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _62 [[
     rpc_main_out out = {};
     out.offset = placedPosition(_62, _106, gl_InstanceIndex, in.vertexPosition);
     out.tint = in.vertexColor;
-    int _344;
+    out.uv = in.vertexTexCoord;
+    int _349;
     if (_106.surface == 0)
     {
-        _344 = int((in.vertexColor.w * 255.0) + 0.5);
+        _349 = int((in.vertexColor.w * 255.0) + 0.5);
     }
     else
     {
-        _344 = 0;
+        _349 = 0;
     }
-    int tag = _344;
+    int tag = _349;
     if (tag == 47)
     {
         float3 param = out.offset;
@@ -207,8 +209,8 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _62 [[
         out.offset = cardShadow(param_4, param_5, param_6);
     }
     float4 param_7 = _62.viewProjection * float4(out.offset, 1.0);
-    float4 _396 = clipPosition(param_7, _62);
-    out.gl_Position = _396;
+    float4 _399 = clipPosition(param_7, _62);
+    out.gl_Position = _399;
     if ((tag == 7) || (tag == 62))
     {
         out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);

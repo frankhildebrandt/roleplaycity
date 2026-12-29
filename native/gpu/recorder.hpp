@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gpu/lawn.hpp"
 #include "gpu/samplers.hpp"
 #include "gpu/skyline.hpp"
 #include "gpu/trails.hpp"
@@ -27,6 +28,8 @@ class Recorder {
     void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr);
+    // Blades on the ground around the camera, among the scenery and before anything that blends.
+    void grass(const Lawn& lawn, const Skylight& sky);
     void halos(const Lamps& lamps, const Skyline& skyline);
 
   private:

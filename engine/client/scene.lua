@@ -1,6 +1,7 @@
 local Tiles = require("engine.client.tiles")
 local Objects = require("engine.client.objects")
 local Lens = require("engine.client.lens")
+local Lawns = require("engine.client.lawns")
 local Mirrors = require("engine.client.mirrors")
 local Shadows = require("engine.client.shadows")
 local shader = require("engine.client.shader")
@@ -18,6 +19,7 @@ function Scene.new(world, style, fonts)
         renderer = Renderer.new(style.shadowSize, shader),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         shadows = Shadows.new(style.shadowSize),
+        lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn),
         mirrors = world.objects and style.scenery.mirrors and Mirrors.new(style.scenery.mirrors),
     }, Scene)
 end
@@ -37,6 +39,7 @@ function Scene:configure(graphics)
         self.renderer:shadowSize(size)
         self.shadows = Shadows.new(size)
     end
+    self.renderer:showLawn(graphics.grass or false)
     self.renderer:lampShadows(self.detail > 1)
     self.renderer:grain(graphics.grain or ({256, 512, 1024, 2048})[self.detail])
 end
@@ -48,6 +51,7 @@ function Scene:replace(world, reload)
     self.tiles = Tiles.new(world.grid, self.style.scenery)
     self.objects:replace(world.objects, reload)
     self.world = world
+    if self.lawns then self.lawns:forget() end
 end
 
 -- Rebuild the draw list here so the next frame can start drawing as soon as the camera moves.
@@ -246,6 +250,7 @@ function Scene:render(player, actors, camera, time, guides)
     self:lights(climate)
     self:steam()
     self:portray()
+    if self.lawns and self.graphics and self.graphics.grass then self.lawns:update(renderer, self.world.grid, camera.eye) end
     if self.horizon and self.skyline ~= self.horizon.lamps then
         self.skyline = self.horizon.lamps
         renderer:skyline(self.skyline)

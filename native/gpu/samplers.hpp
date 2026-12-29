@@ -22,6 +22,8 @@ class Samplers {
     std::span<const SDL_GPUTextureSamplerBinding> daylight() const { return std::span(person).subspan(1, 4); }
     // Show these two pictures of clouds until the next scene(). Without pictures the shaders do not look them up.
     void overcast(const std::array<SDL_GPUTexture*, 2>& billows);
+    // Single texels of a map without filtering.
+    SDL_GPUTextureSamplerBinding texels(SDL_GPUTexture* map) const { return {map, raw.get()}; }
     const SDL_GPUTextureSamplerBinding& noise() const { return world[3]; }
     // The pictures of distant trees stay until the next call.
     void portray(SDL_GPUTexture* pictures) { portraits = pictures; }

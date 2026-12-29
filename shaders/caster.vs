@@ -9,12 +9,14 @@ in vec2 vertexTexCoord;
 #include "cards.glsl"
 out vec3 offset;
 out vec4 tint;
+out vec2 uv;
 
 // Cover uses height and the material tag. Depth passes need only the clip position.
 // The moving sea would shade its own troughs and clear panes let the light through, so both cast no shadow at all.
 void main() {
     offset = placedPosition();
     tint = vertexColor;
+    uv = vertexTexCoord;
     int tag = surface == 0 ? int(vertexColor.a * 255.0 + 0.5) : 0;
     if (tag == CARD) offset = cardShadow(cardFacing(offset, vertexNormal, vertexTexCoord.y, sun), vertexTexCoord, sun);
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
