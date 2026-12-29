@@ -2,6 +2,7 @@ local Voice = require("games.linden.voice")
 local Look = require("games.linden.character.look")
 local symbols = require("games.linden.symbols")
 local Posture = require("games.linden.posture")
+local Diving = require("games.linden.diving.codec")
 local State = {}
 
 -- Pack five floors, three voice modes, eight flags and 0..2000 ms into three symbols.
@@ -13,7 +14,7 @@ function State.encode(state)
     local ms = math.floor(state.wave * 1000 + 0.5)
     local value = ((ms * floors + (state.floor or 0)) * modes + state.mode - 1) * 8 + flags
     return symbols[math.floor(value / 4096)] .. symbols[math.floor(value / 64) % 64]
-        .. symbols[value % 64] .. state.look .. Posture.encode(state)
+        .. symbols[value % 64] .. state.look .. (state.depth and "" or Posture.encode(state)) .. Diving.encode(state)
 end
 
 function State.decode(data)
@@ -25,13 +26,17 @@ function State.decode(data)
     value = math.floor(value / 8)
     local mode = value % modes + 1
     value = math.floor(value / modes)
-    local ms, look = math.floor(value / floors), data:sub(4)
+    local ms = math.floor(value / floors)
+    if ms > 2000 then return end
+    local state = {floor = value % floors, mode = mode, wave = ms / 1000, sitting = sitting,
+                   device = device > 0 and device or nil}
+    local look = Diving.read(state, data:sub(4))
+    if not look then return end
     local extra
     local mark = look:find(":", 1, true)
-    if mark then look, extra = look:sub(1, mark - 1), look:sub(mark + 1) end
-    if ms > 2000 or not Look.valid(look) then return end
-    local state = {floor = value % floors, mode = mode, wave = ms / 1000, sitting = sitting,
-            look = look, device = device > 0 and device or nil}
+    if mark and not state.depth then look, extra = look:sub(1, mark - 1), look:sub(mark + 1) end
+    if not Look.valid(look) then return end
+    state.look = look
     if extra then return Posture.read(state, extra) end
     return state
 end
