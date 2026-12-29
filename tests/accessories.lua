@@ -274,5 +274,3 @@ for body, name in ipairs({"male", "female"}) do
 end
 print("PASS accessories | both bodies, all slots, joint sides, mesh reuse and distance")
 Geometry = previous
-require("tests.jewellery")
-require("tests.wardrobe_fit")
