@@ -16,7 +16,7 @@ struct Brush {
     const Layer& layer;
     const Artwork& art;
     float top = 0, bottom = 1;
-    const Gutter* gutter = nullptr;
+    const Gutter& gutter = Gutter::get(layer.body);
 
     Color pigment(Vector2 point, int lod) const {
         if (point.y < top || point.y >= bottom) return {};
@@ -47,11 +47,9 @@ struct Brush {
             for (int x = left; x < right; ++x, sample += dx)
                 paint(x, y, sample);
         });
-        if (gutter) {
-            for (int pixel : gutter->pixels(id)) {
-                const int x = pixel % canvas.side, y = pixel / canvas.side;
-                paint(x, y, at(x, y));
-            }
+        for (int pixel : gutter.pixels(id)) {
+            const int x = pixel % canvas.side, y = pixel / canvas.side;
+            paint(x, y, at(x, y));
         }
     }
 };
@@ -74,8 +72,7 @@ bool band(InkCanvas& canvas, const Map& map, const Layer& layer) {
                           layer,
                           Artwork::get(layer.motif, true),
                           std::max(0.0f, height(chart.top)),
-                          std::min(1.0f, height(chart.bottom)),
-                          &Gutter::get(layer.body)};
+                          std::min(1.0f, height(chart.bottom))};
         for (const auto& face : chart.faces) {
             auto uv = face.uv;
             for (auto& p : uv)

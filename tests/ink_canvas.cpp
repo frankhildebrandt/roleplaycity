@@ -1,5 +1,6 @@
 // Offline compositor checks against both shipped studio meshes.
 #include "graphics/ink_canvas.hpp"
+#include "graphics/ink_gutter.hpp"
 #include "graphics/ink_loader.hpp"
 #include "graphics/ink_mesh.hpp"
 #include <algorithm>
@@ -27,6 +28,22 @@ Pixels render(const InkCanvas& layers, const InkCanvas* draft = nullptr) {
 
 bool equal(const Pixels& a, const Pixels& b) {
     return std::memcmp(a.data(), b.data(), a.size() * sizeof(Color)) == 0;
+}
+
+// The studio back design crosses the shoulder cut and the vertical UV seam.
+void shoulder() {
+    InkCanvas canvas;
+    check(canvas.append("aX8I002AQELLLL"), "missing shoulder design");
+    const auto pixels = render(canvas);
+    const auto& gutter = rpc::tattoos::Gutter::get(2);
+    int covered = 0;
+    for (int id = 0; id < rpc::tattoos::triangleCount(2); ++id) {
+        for (int pixel : gutter.pixels(id)) {
+            if (pixels[pixel].r < 100) ++covered;
+        }
+    }
+    std::printf("Back design covers %d guard pixels\n", covered);
+    check(covered > 100, "unpainted seams under linear filtering");
 }
 
 void placement(const std::string& iris) {
@@ -136,6 +153,7 @@ int main() {
     SetTraceLogLevel(LOG_WARNING);
     placement("m91-0l1AS2eG38");
     placement("m91-0l2AeAAbKH");
+    shoulder();
     boundary(1);
     boundary(2);
     benchmark();
