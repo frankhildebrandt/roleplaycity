@@ -17,12 +17,13 @@ function Actions.handsBusy(player)
 end
 
 local function arrange(e, here, data)
-    local from, a, to, b = data:match("^drop (%a+) ([1-8]) (%a+) ([1-8])$")
-    local item
+    local from, a, to, b = data:match("^drop (%a+) ([1-9]%d?) (%a+) ([1-9]%d?)$")
+    local item, slot
+    if not from then from, to, item, slot = data:match("^move (%a+) (%a+) (%a+) ([1-9]%d?)$") end
     if not from then from, to, item = data:match("^move (%a+) (%a+) (%a+)$") end
     if not from then return "invalid" end
     if (from == "locker" or to == "locker") and here ~= "motel" then return "far" end
-    if item then return Bags.move(e, from, to, item) end
+    if item then return Bags.move(e, from, to, item, tonumber(slot)) end
     return Bags.drop(e, from, tonumber(a), to, tonumber(b))
 end
 
@@ -42,9 +43,12 @@ function Actions.apply(e, here, data)
     if a then return Slots.swap(e, tonumber(a), tonumber(b)) end
     local index = data:match("^quick ([1-8])$")
     if index then return quick(e, index) end
-    local method, bag, item = data:match("^(%a+) (%a+) (%a+)$")
-    if method == "buy" then return Cart.buy(e, here, bag, item) end
-    if method == "use" or method == "risk" then return Needs.consume(e, bag, item, method == "risk") end
+    local method, bag, item, slot = data:match("^(%a+) (%a+) (%a+) ([1-9]%d?)$")
+    if not method then method, bag, item = data:match("^(%a+) (%a+) (%a+)$") end
+    if method == "buy" and not slot then return Cart.buy(e, here, bag, item) end
+    if method == "use" or method == "risk" then
+        return Needs.consume(e, bag, item, method == "risk", tonumber(slot))
+    end
     local verb, amount = data:match("^(%a+) (%d+)$")
     if verb == "deposit" or verb == "withdraw" then
         if not Places.bank(here) then return "far" end

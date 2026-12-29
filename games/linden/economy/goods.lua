@@ -1,25 +1,25 @@
 -- Stack positions are part of the save format. A catalogue change needs a profile migration.
 local Goods = {
-    {id = "water", name = "Mineralwasser", price = 125, grams = 520, drink = 42},
+    {id = "water", name = "Mineralwasser", price = 125, grams = 520, h = 2, drink = 42},
     {id = "apple", name = "Apfel", price = 85, grams = 160, food = 12, drink = 5},
-    {id = "bread", name = "Käsebrot", price = 325, grams = 220, food = 30},
+    {id = "bread", name = "Käsebrot", price = 325, grams = 220, w = 2, food = 30},
     {id = "pastry", name = "Croissant", price = 210, grams = 90, food = 18},
     {id = "coffee", name = "Cappuccino", price = 315, grams = 250, drink = 20},
-    {id = "stew", name = "Küsteneintopf", price = 875, grams = 470, food = 55, drink = 15},
-    {id = "beer", name = "Kaigold · Pils", price = 390, grams = 490,
+    {id = "stew", name = "Küsteneintopf", price = 875, grams = 470, w = 2, food = 55, drink = 15},
+    {id = "beer", name = "Kaigold · Pils", price = 390, grams = 490, h = 2,
      kind = "Alkohol", seconds = 120, speed = 3.25},
-    {id = "spirit", name = "Roter Priel · Likör", price = 525, grams = 240,
+    {id = "spirit", name = "Roter Priel · Likör", price = 525, grams = 240, h = 2,
      kind = "Alkohol", seconds = 180, speed = 1.55},
-    {id = "haze", name = "Hafennebel", price = 1400, grams = 40,
+    {id = "haze", name = "Hafennebel", price = 1400, grams = 40, stack = true,
      kind = "RP-Kraut", seconds = 150, speed = 2.4},
-    {id = "spark", name = "Leuchtstaub", price = 2250, grams = 40,
+    {id = "spark", name = "Leuchtstaub", price = 2250, grams = 40, stack = true,
      kind = "RP-Pulver", seconds = 210, speed = 4.2},
-    {id = "tide", name = "Mondflut", price = 1800, grams = 40,
+    {id = "tide", name = "Mondflut", price = 1800, grams = 40, stack = true,
      kind = "RP-Pille", seconds = 180, speed = 1.55},
 }
 
 for index, good in ipairs(Goods) do
-    good.index = index
+    good.index, good.w, good.h = index, good.w or 1, good.h or 1
     Goods[good.id] = good
 end
 

@@ -93,10 +93,12 @@ end
 function Service.receive(exchange, player, data)
     local sim = exchange.sim
     if sim.players[player.id] ~= player or not player.created then return end
+    local key = data:match("^%d+ quick ([1-8])$")
+    local prefix = key and "econ key " .. key .. " " or "econ "
     local credits = math.min(5, (player.tradeCredits or 5) + (sim.tick - (player.tradeTick or sim.tick)) / 12)
     if credits < 1 then
         if sim.tick >= (player.tradeNotice or 0) then
-            exchange.send(player.id, "econ busy")
+            exchange.send(player.id, prefix .. "busy")
             player.tradeNotice = sim.tick + 30
         end
         return
@@ -104,7 +106,7 @@ function Service.receive(exchange, player, data)
     player.tradeCredits, player.tradeTick = credits - 1, sim.tick
     local here = Places.at(sim.world, player)
     local status = request(exchange, player, here, data)
-    exchange.send(player.id, ("econ state %s %s %s"):format(status, here or "-", Record.encode(player.economy)))
+    exchange.send(player.id, prefix .. ("state %s %s %s"):format(status, here or "-", Record.encode(player.economy)))
 end
 
 -- Keep the full credit due if the balance is capped or the profile cannot be written.

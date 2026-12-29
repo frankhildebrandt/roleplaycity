@@ -55,7 +55,7 @@ step({key = eight})
 assert(count == 0 and inbox.shortcut.status == "empty")
 for i = 1, 8 do
     f:action(me, "bind " .. i .. " water", "bound")
-    me.economy.pocket.water, me.economy.thirst = 2, 3000
+    me.economy.pocket.water, me.economy.order.pocket, me.economy.thirst = 2, nil, 3000
     local revision = me.economy.revision
     step({key = 48+i})
     assert(session.last == "app econ " .. revision .. " quick " .. i)
@@ -107,6 +107,9 @@ session.hold = true
 step({key = eight})
 step({key = eight})
 assert(inbox.shortcut.pending and count == 9)
+f:action(me, "view", "ready")
+inbox:receive("econ key 7 busy")
+assert(inbox.shortcut.pending)
 f:send(me, session.last:sub(5))
 assert(not inbox.shortcut.pending and not me.economy.pocket.water)
 f:advance(1)

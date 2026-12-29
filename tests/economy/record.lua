@@ -102,8 +102,11 @@ data.revision, data.garage = 999999999999, {}
 for kind in ipairs(require("games.linden.vehicles.catalog")) do data.garage[kind] = "100000" end
 local garage = assert(Record.encode(data)):match("(:G.+)$")
 for _, kind in ipairs({"pocket", "pack", "locker"}) do
+    data[kind] = {water = 1, bread = 1, apple = 3, haze = 8}
     local row = Bags.row(data, kind)
-    row[1], row[#row] = row[#row], row[1]
+    for i, id in pairs(row) do
+        if id == "haze" then row[4], row[i] = id, row[4] break end
+    end
     Bags.arrange(data, kind, row)
 end
 data.quick = {"beer", "water", "apple", "haze", "pastry", "bread", "spark", "tide"}
@@ -115,11 +118,12 @@ assert(not restore((packed:gsub(":S.", ":SZ"))))
 print(("With ordered stacks, eight bindings and garage: %d / %d bytes"):format(#packed, Profiles.limit))
 
 local plain = assert(Record.encode(Record.new()))
-local positions = "C00A" .. ("0"):rep(14) .. "A000000C"
+local positions = "C00A" .. ("0"):rep(32) .. "A000000C"
 assert(Record.decode(plain .. ":S" .. positions))
 for _, bad in ipairs({positions:sub(1, -2), positions .. "A", "A" .. positions:sub(2),
+    "CA00" .. positions:sub(5), "A00C" .. positions:sub(5), "C000A000" .. positions:sub(9),
     "0" .. positions:sub(2), positions:sub(1, 4) .. "B" .. positions:sub(6), positions:sub(1, -2) .. "A",
-    positions:sub(1, -2) .. "L", positions .. ":S" .. positions, ("0"):rep(26)}) do
+    positions:sub(1, -2) .. "L", positions .. ":S" .. positions, ("0"):rep(44)}) do
     assert(not Record.decode(plain .. ":S" .. bad), bad)
 end
 for _, bad in ipairs({{[0] = "bread"}, {[9] = "apple"}, {"water", "water"}, {"pack"}, {false}, {3}}) do

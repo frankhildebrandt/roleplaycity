@@ -50,11 +50,13 @@ f.sim:leave(1)
 p = f:join(3, "Mira")
 assert(Record.encode(p.economy) == saved)
 
--- One free pocket slot has to go to the apple. Water can join an existing stack in a full pack.
+-- The final pocket variety must be the apple. Only a clear vertical run can receive the water.
 p.economy = Record.new()
 p.economy.pocket = {pastry = 1, haze = 1, tide = 1}
 p.economy.pack = {water = 1, bread = 1, beer = 1, pastry = 1, haze = 1, spark = 1}
 f:visit(p, "shop")
+reject("cart shop cash 210 1100", "full")
+f:action(p, "drop pack 6 pack 10", "moved")
 e = f:action(p, Cart.order("shop", {water = 1, apple = 1}, "cash"), "bought")
 assert(e.pack.water == 2 and e.pocket.apple == 1 and not e.pocket.water)
 reject("cart shop cash 1000 8000", "full")

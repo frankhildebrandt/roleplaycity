@@ -23,26 +23,28 @@ return function(inbox, data)
         inbox.keyRevision = tonumber(revision)
         return
     end
-    local status, site, code = data:match("^state (%a+) ([%a%-]+) (%S+)$")
+    local index, reply = data:match("^key ([1-8]) (.+)$")
+    index = tonumber(index)
+    local pending = inbox.shortcut
+    local matches = index and pending and pending.pending and pending.index == index
+    local status, site, code = (reply or data):match("^state (%a+) ([%a%-]+) (%S+)$")
     if status then
         local state = Record.decode(code)
         if not state or site ~= "-" and type(Places[site]) ~= "table" then return end
         Conditions.sync(inbox, state)
-        inbox.economy = {status = status, here = site, state = state, at = clock.now()}
+        inbox.economy = {status = status, here = site, state = state, at = clock.now(), key = index}
         inbox.keyRevision = next(state.quick) and state.revision
-        if inbox.shortcut and inbox.shortcut.pending then
-            inbox.shortcut = {index = inbox.shortcut.index, at = clock.now(), status = status, state = state}
+        if matches then
+            inbox.shortcut = {index = index, at = clock.now(), status = status, state = state}
         end
         if status == "used" and state.risk == 0 and Needs.percent(state, "hunger") < Needs.critical
             and Needs.percent(state, "thirst") < Needs.critical then inbox.warning = nil end
         if status == "danger" then inbox.warning = {text = warnings.danger, untilTime = clock.now() + state.risk} end
         return
     end
-    if data == "busy" then
-        inbox.economy = {status = "busy"}
-        if inbox.shortcut and inbox.shortcut.pending then
-            inbox.shortcut.pending, inbox.shortcut.status = nil, "busy"
-        end
+    if (reply or data) == "busy" then
+        inbox.economy = {status = "busy", key = index}
+        if matches then pending.pending, pending.status = nil, "busy" end
         return
     end
     local seconds = tonumber(data:match("^sleep (%d+)$"))

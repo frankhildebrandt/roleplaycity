@@ -19,35 +19,33 @@ function Cart.order(here, cart, payment)
     return ("cart %s %s %d %s"):format(here, payment, Cart.total(cart), table.concat(counts))
 end
 
-local function copy(bag)
-    if not bag then return end
-    local result = {}
-    for id, count in pairs(bag) do result[id] = count end
-    return result
-end
-
 -- Try pockets first, leaving room for later articles that only fit in one of the bags.
-local function plan(e, stock, cart)
-    local pocket, pack = copy(e.pocket), copy(e.pack or cart.pack and {})
-    local share = {}
-    local function fit(i)
+function Cart.plan(e, stock, cart)
+    local pocket, pack = Bags.copy(e.pocket), Bags.copy(e.pack or cart.pack and {})
+    local function fit(i, inPocket, inPack)
         local id = stock[i]
-        if not id then return true end
+        if not id then
+            local left = inPocket and Bags.fit(e, "pocket", pocket)
+            if inPocket and not left then return end
+            local right = inPack and Bags.fit(e, "pack", pack)
+            if inPack and not right then return end
+            return {pocket = pocket, pack = pack, left = left, right = right}
+        end
         local count = cart[id]
-        if not count or not Goods[id] then return fit(i + 1) end
+        if not count or not Goods[id] then return fit(i + 1, inPocket, inPack) end
         local first = math.min(count, Bags.room(pocket, "pocket", id))
         local last = math.max(0, count - Bags.room(pack, "pack", id))
         local left, right = pocket[id], pack and pack[id]
         for n = first, last, -1 do
             if n > 0 then pocket[id] = (left or 0) + n end
             if n < count then pack[id] = (right or 0) + count - n end
-            share[id] = n
-            if fit(i + 1) then return true end
+            local plan = fit(i + 1, inPocket or n > 0, inPack or n < count)
+            if plan then return plan end
             pocket[id] = left
             if pack then pack[id] = right end
         end
     end
-    if fit(1) then return share end
+    return fit(1)
 end
 
 local function purchase(e, site, cart, payment)
@@ -60,17 +58,12 @@ local function purchase(e, site, cart, payment)
     end
     local total = Cart.total(cart)
     if e[payment] < total then return "funds" end
-    local pocket = plan(e, site.stock, cart)
-    if not pocket then return "full" end
-    if cart.pack then e.pack = {} end
+    local plan = Cart.plan(e, site.stock, cart)
+    if not plan then return "full" end
+    e.pocket, e.pack = plan.pocket, plan.pack
+    if plan.left then Bags.arrange(e, "pocket", plan.left) end
+    if plan.right then Bags.arrange(e, "pack", plan.right) end
     if cart.locker then e.locker = {} end
-    for _, id in ipairs(site.stock) do
-        local n = pocket[id]
-        if n then
-            if n > 0 then Bags.put(e, "pocket", id, n) end
-            if n < cart[id] then Bags.put(e, "pack", id, cart[id] - n) end
-        end
-    end
     e[payment] = e[payment] - total
     return "bought"
 end
