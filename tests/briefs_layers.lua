@@ -24,9 +24,20 @@ local function fitted(look, covered)
     return code
 end
 
-local function capture(renderer, body, pose, shift, dye)
+local function pixels(renderer, setup)
     local name = "briefs-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
-    Studio.sheet(renderer, name, 4, 3, function(p, i)
+    Studio.sheet(renderer, name, 4, 3, setup)
+    local path = "build/" .. name
+    local file = assert(io.open(path, "rb"))
+    local raw = file:read("*a")
+    file:close()
+    local w, h = window.renderSize()
+    assert(os.remove(path) and #raw == w * h * 4)
+    return raw
+end
+
+local function capture(renderer, body, pose, shift, dye)
+    return pixels(renderer, function(p, i)
         local look = Look.neutral()
         look.outfit, look.bra, look.trousers, look.body = 8, 3, 8, body
         look.briefs, look.briefsColor = 22 + (i - 1 + (shift or 0)) % 11, dye
@@ -44,23 +55,20 @@ local function capture(renderer, body, pose, shift, dye)
         p.state.look = fitted(look, shift ~= nil)
         return 6.4, p.state.sitting and 0.53 or body == 1 and 0.98 or 0.89, 2
     end)
-    local path = "build/" .. name
-    local file = assert(io.open(path, "rb"))
-    local raw = file:read("*a")
-    file:close()
-    local w, h = window.renderSize()
-    assert(os.remove(path) and #raw == w * h * 4)
-    return raw
 end
 
 -- The red dye raises red and lowers blue. A brighter shadow edge can raise both channels.
+local function changed(red, blue, offset)
+    local r, _, b = red:byte(offset, offset + 2)
+    local rr, _, bb = blue:byte(offset, offset + 2)
+    return r > rr and bb > b and r - rr + bb - b > 21
+end
+
 local function compare(red, blue, visible, label)
     local w, h = window.renderSize()
     local hits = {}
     for offset = 1, #red, 4 do
-        local r, _, b = red:byte(offset, offset + 2)
-        local rr, _, bb = blue:byte(offset, offset + 2)
-        if r > rr and bb > b and r - rr + bb - b > 21 then
+        if changed(red, blue, offset) then
             local pixel = (offset - 1) / 4
             local tile = 1 + math.floor(pixel % w / (w/4)) + math.floor(pixel / w / (h/3)) * 4
             hits[tile] = (hits[tile] or 0) + 1
@@ -86,4 +94,5 @@ return function(renderer)
         end
     end
     print("PASS briefs | 528 covered cuts in motion and 24 positive controls")
+    require("tests.briefs_tops")(renderer, pixels, changed)
 end

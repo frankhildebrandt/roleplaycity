@@ -54,6 +54,17 @@ Underwear.openings = {
     [12] = cups, [14] = cups, [15] = cups, [16] = cups, [18] = cups, [20] = cups, [21] = cups,
 }
 
+-- A long hem covers the whole elastic. Recess just the tip or the blouse edges on the finer cuts.
+local function fitBriefs(look, family, targets)
+    if (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
+        targets.underShirt, targets.backEase = 1, 0
+    elseif family == "briefs" and look.top == 4 then
+        targets.underPoint = 1
+    elseif family == "briefs" and look.top == 50 then
+        targets.underShirt = 0.25
+    end
+end
+
 -- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
 function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
@@ -115,9 +126,15 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         legs = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
         local family = briefPacks[look.briefs]
+        local point = targets.underPoint
+        if separate then
+            fitBriefs(look, family, targets)
+            fit = shape .. targets.underShirt .. targets.backEase .. (targets.underPoint or "")
+        end
         exposed("waist" .. look.briefs, fit, mask, family)
         wear("briefs", fit, family)
         legs = exposed("legs" .. look.briefs, fit, nil, family)
+        targets.underPoint = point
     end
     targets.underShirt, targets.backEase = shirt, back
     return legs

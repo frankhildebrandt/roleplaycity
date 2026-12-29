@@ -81,6 +81,8 @@ def check(body):
         def band(item, fit=None):
             _, faces, targets = item
             points = morph(item, hip, build, fitness) + targets.get(fit, 0)
+            if fit == "underPoint":
+                points += targets.get("backEase", 0)
             triangles = points[faces]
             y = triangles[:, :, 1]
             return triangles[(y.min(axis=1) < upper[-1]) & (y.max(axis=1) > lower[0])]
@@ -97,9 +99,10 @@ def check(body):
         for name, item in shirts.items():
             seal(name, band(item), upper)
         for i, pieces in cuts.items():
-            for fit in ("underShirt", "backEase"):
+            fits = ("underShirt", "backEase", "underPoint") if i in CUTS else ("underShirt", "backEase")
+            for fit in fits:
                 seal((i, fit), np.vstack([band(item, fit) for item in pieces]), lower)
-    print(f"PASS {body} | 63 shapes, 9 original tops, 8 trousers/shorts, {len(cuts)} briefs with both waist fits")
+    print(f"PASS {body} | 63 shapes, 9 original tops, 8 trousers/shorts, {len(cuts)} briefs with all waist fits")
 
 
 if __name__ == "__main__":

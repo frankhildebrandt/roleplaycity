@@ -37,7 +37,8 @@ def prepare(piece, block, ease=0, lower=False, *, thickness=0.0013):
 
 
 def targets(piece, model):
-    return {key: piece.values[key] for key in (*model.deltas, "underShirt", "backEase") if key in piece.values}
+    keys = (*model.deltas, "underShirt", "backEase", "underPoint")
+    return {key: piece.values[key] for key in keys if key in piece.values}
 
 
 def unit(vectors):

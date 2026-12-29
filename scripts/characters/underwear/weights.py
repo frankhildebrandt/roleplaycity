@@ -12,8 +12,8 @@ def blend(weights, joints, strength, **shares):
         weights[:, joints.index(bone)] += strength * fraction
 
 
-def stride(piece, block):
-    """Keep the waistband on the torso and split the centre panel gradually between thighs."""
+def stride(piece, block, *, waist=(0.130, 0.090)):
+    """Keep the torso weights above the waist transition and share the lower panel between thighs."""
     x, y, z = piece.points.T
     height = y - block.hip
     weights = piece.values["weights"]
@@ -22,7 +22,7 @@ def stride(piece, block):
     thigh = fade(0.100, -0.260, height) * (1 - 0.35 * centre)
     side = fade(-0.110, 0.110, x)
     spine = 0.70 * fade(0, 0.110, height) * (1 - thigh)
-    strength = fade(0.130, 0.090, height) * fade(-0.313, -0.230, height)
+    strength = fade(*waist, height) * fade(-0.313, -0.230, height)
     blend(weights, joints, strength, pelvis=1 - spine - thigh, spine_01=spine,
           thigh_l=thigh * (1 - side), thigh_r=thigh * side)
 

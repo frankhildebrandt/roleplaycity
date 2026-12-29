@@ -10,7 +10,7 @@ local function rig(path)
         assert(animated[1] == "blink1")
         return {
             path = path, name = name, build = targets.build, fitness = targets.fitness,
-            tuck = targets.underShirt, back = targets.backEase,
+            tuck = targets.underShirt, back = targets.backEase, point = targets.underPoint,
         }
     end
     return {part = part}
@@ -60,7 +60,7 @@ local function check(look, hidden)
     local legs = Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
     assert(masks == (mannequin and 1 or 0))
     assert(skins == ((bottom or top and not mannequin) and 1 or 0))
-    assert(targets.underShirt == nil and targets.backEase == nil)
+    assert(targets.underShirt == nil and targets.backEase == nil and targets.underPoint == nil)
     assert(bottom and legs == parts[#parts] or not bottom and legs == nil)
     local worn = {}
     for i = 2, #parts do
@@ -101,10 +101,13 @@ local function check(look, hidden)
     end
     if bottom then
         assert(legs.kind == 1 and legs == worn["legs" .. look.briefs])
-        local back = separate and look.top ~= 50 and 1 or 0
+        local tucked = not top and (not separate or look.vest == 2 or look.top == 20)
+        local back = separate and not tucked and look.top ~= 50 and 1 or 0
+        local tuck = tucked and 1 or look.top == 50 and look.briefs >= 22 and 0.25 or 0
+        local point = look.top == 4 and look.briefs >= 22 and 1 or nil
         for _, name in ipairs({"briefs", "waist", "legs"}) do
             local mesh = worn[name .. look.briefs].mesh
-            assert(mesh.tuck == ((top or separate) and 0 or 1) and mesh.back == back)
+            assert(mesh.tuck == tuck and mesh.back == back and mesh.point == point)
         end
     end
     local upper = mannequin and 2 or top and 3 or under and 1 or 0
@@ -167,6 +170,10 @@ for body = 1, 2 do
                         look.top, look.jacket = 2, 1
                         check(look)
                         look.top = 50
+                        check(look)
+                        look.top = 20
+                        check(look)
+                        look.top = 4
                         check(look)
                         look.top = 2
                         look.jacket = 3

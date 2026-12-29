@@ -59,11 +59,14 @@ def shapes(library, name, part, omitted=()):
     _, _, targets = library.garment(name)
     required = {"build-decr", "build-incr", "fitness-decr", "fitness-incr"}
     assert required - targets.keys() == set(omitted), name
-    part.fits = [targets.get(key, np.zeros_like(part.points)) for key in ("underShirt", "backEase")]
-    for mode in (None, "underShirt", "backEase"):
+    fits = ("underShirt", "backEase", "underPoint")
+    part.fits = [targets.get(key, np.zeros_like(part.points)) for key in fits]
+    for mode in (None, *fits):
         if mode and mode not in targets:
             continue
         base = part.points + targets.get(mode, 0)
+        if mode == "underPoint":
+            base += targets["backEase"]
         for build, fitness in SHAPES:
             fit = base + abs(build) * part.offsets[int(build > 0)]
             fit += abs(fitness) * part.offsets[2 + int(fitness > 0)]

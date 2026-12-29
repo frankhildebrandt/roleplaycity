@@ -86,8 +86,22 @@ def details(piece, cut):
         piece.cut(-v["join"], BAND)
 
 
+def fit_waist(piece, hip):
+    """Keep the shared skin and cloth inside low hems and the pointed front of the gothic bodice."""
+    x, y, z = piece.points.T
+    height = y - hip
+    angle = np.arctan2(x, z + 0.035)
+    radial = np.column_stack((np.sin(angle), np.zeros_like(y), np.cos(angle)))
+    ease = 0.0035 * fade(0.115, 0.087, height) * fade(0.008, 0.040, height)
+    point = 0.013 * fade(0.108, 0.065, height) * fade(0.029, 0.067, height)
+    point *= fade(0.110, 0.035, abs(x)) * fade(-0.025, -0.104, z)
+    piece.values["backEase"] -= ease[:, None] * radial
+    piece.values["underPoint"] = -point[:, None] * radial
+
+
 def tailor(piece, block, cut):
     """Keep the elastic continuous even where the side is narrower than one source triangle."""
+    fit_waist(piece, block.hip)
     v = piece.values
     x, y, z = piece.points.T
     x, y = x * 1000, (y - block.hip) * 1000

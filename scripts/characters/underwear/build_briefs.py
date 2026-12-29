@@ -20,7 +20,7 @@ def bake(gender, height, output):
     block = Block(model)
     for index, cut in tangas.CUTS.items():
         piece = block.piece(block.legs)
-        weights.stride(piece, block)
+        weights.stride(piece, block, waist=(0.080, 0))
         finish.prepare(piece, block, lower=True, thickness=0.00065)
         tangas.tailor(piece, block, cut)
         finish.skin(piece, model, f"waist{index}")

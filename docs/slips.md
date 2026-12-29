@@ -40,6 +40,12 @@ dick. Flachgummi, Naht und Spitze teilen sich mit dem Hauptstoff eine
 blickdichte Oberfläche. Der umgelegte Rand schließt an denselben Punkten,
 Gelenkgewichten und Formzielen wie die angrenzende Haut.
 
+Damit große Schritte den Gummibund nicht verziehen, folgt er der Taille.
+Unter langen Shirts und Unterhemden sitzt er enger am Körper. Unter der
+Goth-Korsage weicht das Vorderteil nur an der Spitze zurück. Bei der hinten
+länger geschnittenen Knotenbluse entfällt die zusätzliche Rückenweite der
+Wäsche. Ihr offener Saum braucht an den Seiten etwas Platz.
+
 ## Nachbauen und prüfen
 
 Die [Namen](../games/linden/character/briefs.lua) belegen die vorhandenen
@@ -50,6 +56,7 @@ Schnitte bleiben in ihren eigenen Bibliotheken.
 ```sh
 build/characters/venv/bin/python -B scripts/characters/underwear/build_briefs.py
 build/characters/venv/bin/python -B tests/briefs_assets.py
+build/characters/venv/bin/python -B tests/underwear_assets.py
 build/characters/venv/bin/python -B tests/underwear_waist.py
 build/roleplaycity test underwear
 build/roleplaycity check3d briefs
@@ -64,4 +71,7 @@ Die Bildtafeln unter `build/briefs-*.png` zeigen beide Figuren und als
 Vergleich den bestehenden Schnitt 15. Der Schichttest prüft die Zeichenliste
 und wechselt die Farbe unter zwölf verschiedenen Kleidungsstücken im Sprint
 und im Sitzen. Die sichtbaren Kontrollbilder müssen auf den Farbwechsel
-reagieren.
+reagieren. Ein zweiter Vergleich ermittelt über dem Klassikslip die sichtbare
+Stofffläche von acht Oberteilen und einem Unterhemd. Beim Umfärben der neuen
+Slips darf sich innerhalb dieser Fläche kein Pixel verändern. Die 1.056
+Vergleiche erfassen beide Figuren im Sprint, beim Sitzen und beim Gehen.
