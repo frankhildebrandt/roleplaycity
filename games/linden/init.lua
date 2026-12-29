@@ -117,7 +117,13 @@ function Game.action(world, player, players, action)
     local travel = action:match("^travel:(%w+)$")
     local state = player.state
     if state.depth and action ~= "voice" and action ~= "use" and not (travel and state.depth == 0) then return false end
-    if player.wading and (action == "fall" or action == "take") then return false end
+    if player.wading and not state.depth then
+        if not world.terrain.blocked(player.x, player.z) then
+            Shore.clear(player)
+        elseif action == "fall" or action == "take" then
+            return false
+        end
+    end
     if state.climb and action ~= "use" and action ~= "voice" and not travel then return false end
     if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
     if state.ragdoll then return false end

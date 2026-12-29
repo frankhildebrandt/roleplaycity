@@ -60,3 +60,20 @@ p.x, p.z, p.yaw, p.state.carry = 3295, -2119, -math.pi/2, 1
 assert(Shore.layer(world, p, -3) == world)
 world:move(p, 40, 0, Game.radius)
 assert(not world.terrain.blocked(p.x, p.z) and p.x < 3302)
+
+-- A cached shoreline sweep can start on dry sand. Ordinary actions stay available up to the waterline.
+local beach = Game.spawn(1, "Nora")
+beach.x, beach.z, beach.yaw = 3300,-2119,-math.pi/2
+local out = {x=1,z=0}
+go(beach, out, 0.15)
+assert(beach.wading and not world.terrain.blocked(beach.x, beach.z))
+assert(Game.action(world, beach, {beach}, "fall") and beach.state.ragdoll)
+assert(Game.action(world, beach, {beach}, "fall") and not beach.state.ragdoll)
+world.props = {use = function() return true end}
+go(beach, out, 0.1)
+assert(beach.wading and Game.action(world, beach, {beach}, "take"))
+assert(go(beach, out, 10, function() return world:height(beach.x, beach.z) < world.terrain.sea-0.2 end))
+assert(beach.shore and not beach.state.depth)
+assert(not Game.action(world, beach, {beach}, "fall"))
+assert(not Game.action(world, beach, {beach}, "take"))
+assert(Game.action(world, beach, {beach}, "travel:kai") and not beach.shore and not beach.wading)

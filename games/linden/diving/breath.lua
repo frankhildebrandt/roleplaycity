@@ -41,7 +41,8 @@ function Breath.partner(world, player, players)
     local distance, partner = 2.25^2
     for _, other in pairs(players) do
         local q = other.state
-        if other ~= player and q.depth and q.depth > 0 and (q.air or 1) <= Breath.warning then
+        if other.id ~= player.id and (q.floor or 0) == (state.floor or 0)
+            and q.depth and q.depth > 0 and (q.air or 1) <= Breath.warning then
             local d2 = (player.x-other.x)^2 + (player.z-other.z)^2 + (state.depth-q.depth)^2
             if d2 < distance and world:trace(mouth(player), mouth(other)) == 1 then
                 distance, partner = d2, other

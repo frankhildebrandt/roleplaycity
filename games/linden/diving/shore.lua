@@ -29,7 +29,7 @@ function Shore.layer(world, player, floor)
     if not player.wading then
         player.wading = setmetatable({terrain = water, swimmer = player, height = height}, {__index = world})
     end
-    if floor >= level + 0.5 then
+    if floor >= level + 0.5 or (not player.shore and floor > level and not Terrain.blocked(player.x, player.z)) then
         local spot = player.shore or {}
         spot.x, spot.z, spot.yaw = player.x, player.z, player.yaw
         player.shore = spot
@@ -66,7 +66,8 @@ function Shore.rescue(world, player, radius)
     end
     if not x then return false end
     Shore.clear(player)
-    player.x, player.z, player.yaw = x, z, target.yaw
+    player.x, player.z = x, z
+    player.yaw = target == Atlas.targets.bad and -target.yaw or target.yaw
     player.move, player.speed, player.turnRate = nil, 0, nil
     return true
 end
