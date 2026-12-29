@@ -1,6 +1,27 @@
 local Fixture = require("tests.economy.fixture")
 local Inventory = require("games.linden.economy.ui")
 local Needs = require("games.linden.economy.needs")
+local Record = require("games.linden.economy.record")
+local Shortcuts = require("games.linden.economy.shortcuts")
+local Shop = require("games.linden.economy.ui.shop")
+
+-- A single-density display can render the real inventory at two pixels per logical point.
+local function retina(ui, size, path)
+    local original = window.size
+    local w, h = unpack(size)
+    window.resize(2*w, 2*h)
+    window.begin()
+    local pw, ph = window.renderSize()
+    assert(pw == w*2 and ph == h*2 and not window.visible())
+    window.size = function() return w, h end
+    overlay.push(0, 0, 2)
+    ui:draw()
+    overlay.pop()
+    window.size = original
+    assert(window.screenshot(path .. "-2x.png"))
+    window.finish()
+    window.resize(w, h)
+end
 
 -- Use private in-memory characters, without connecting to a running game or opening a local save.
 return function(client, game)
@@ -10,9 +31,6 @@ return function(client, game)
     me.x, me.z, peer.x, peer.z = 0, 5, 1, 5
     f:send(me, "offer 2")
     f:send(peer, "agree " .. me.number)
-    f:visit(me, "shop")
-    me.economy.hunger, me.economy.thirst = 1560, 3200
-    me.economy.effect, me.economy.remaining = "beer", 85
     local session = {game = game, managed = true, id = 1, count = 1, players = {me}, inbox = inbox}
     session.profile = game.characters.parse(game.characters.packet(me, "ready"))
     function session:action(action) f:send(me, action:sub(5)) end
@@ -20,32 +38,114 @@ return function(client, game)
     local editor = client.editor
     editor:sync(session)
     window.limit(0)
-    local function draw(name)
-        client.actors:update(session.players, 1)
-        client:render(1, "build/economy-" .. name .. ".png")
-    end
+    local original, mouse, press, button = input
+    input = {
+        position = function() return mouse and mouse.cx or 0, mouse and mouse.cy or 0 end,
+        pressed = function(code) return code == press end, wheel = function() return 0 end,
+        mouse = function(index) return index == button end, clicked = function(index) return index == button end,
+        command = function() return false end,
+    }
     for _, size in ipairs({{1280, 800}, {560, 420}}) do
         window.resize(unpack(size))
+        local function draw(name)
+            client.actors:update(session.players, 1)
+            local path = "build/economy-" .. name .. "-" .. size[1]
+            client:render(1, path .. ".png")
+            assert(not window.visible())
+            if arg[3] == "retina" and editor.inventory and window.renderSize() == size[1] then
+                retina(editor.inventory, size, path)
+            end
+        end
+        local e = Record.new()
+        me.economy, inbox.warning, inbox.shortcut = e, nil, nil
+        e.hunger, e.thirst, e.effect, e.remaining = 1560, 3200, "beer", 85
+        f:visit(me, "shop")
         client:action("sheet")
-        draw("sheet-" .. size[1])
+        draw("sheet")
         local ui = Inventory.new(editor)
         editor.inventory = ui
-        editor:sync(session)
-        draw("store-" .. size[1])
+        local function view()
+            ui.request = "view"
+            editor:sync(session)
+        end
+        local function drag(src, dst, name)
+            mouse, button = src, 0
+            ui:control()
+            mouse = dst
+            ui:control()
+            assert(ui.drag and ui.drag.moved)
+            draw(name)
+            button, mouse, ui.drag = nil, nil, nil
+        end
+        view()
+        draw("store")
+        ui.cart = {apple = 3, water = 1, bread = 2}
+        local l = ui:layout()
+        drag(l.stock[4], l.basket, "basket-drag")
+        ui.cart.pack = 1
+        draw("basket")
+        Shop.press(ui, ui:layout().review)
+        assert(not ui.page.full)
+        draw("checkout")
+        ui:select(4)
+        ui.cart = {apple = 8}
+        Shop.press(ui, ui:layout().review)
+        assert(ui.page.full)
+        draw("full")
+        ui.cart = {}
         ui:select(1)
-        ui:open("bag", "pocket")
-        draw("bag-" .. size[1])
+        draw("start")
+        e.pocket = {water = 1, apple = 2, bread = 1, pastry = 1}
+        e.pack = {coffee = 1, stew = 1, beer = 1, spirit = 1, spark = 1, tide = 3}
+        e.locker = {apple = 3, beer = 4, haze = 2}
+        e.quick = {"water", "bread", "apple", [5] = "coffee", [6] = "pastry", [8] = "stew"}
+        view()
+        draw("bag")
+        inbox:receive("econ note criticalthirst")
+        draw("warning")
+        inbox.warning = nil
+        l = ui:layout()
+        drag(l.pack[1], l.quick[4], "bind")
+        drag(l.pocket[1], l.pack[6], "fit")
+        drag(l.pocket[1], l.pocket[8], "blocked")
+        mouse, button = l.pocket[4], 1
+        ui:control()
+        assert(ui.menu)
+        draw("menu")
+        mouse, button, ui.menu = nil, nil, nil
+        f:visit(me, "motel")
+        view()
+        ui:select(1)
+        draw("locker")
+        e.pocket = {apple = 7, pastry = 3}
+        view()
+        draw("legacy")
+        e.pocket = {apple = 8}
+        e.pack = {water = 6}
+        e.quick = {"water", [3] = "apple"}
+        f:visit(me, "shop")
+        view()
+        ui:select(1)
+        draw("capacity")
         ui:select(2)
         ui.recipient, ui.verb, ui.amount = inbox.contacts[peer.number], "wire", "28,45"
         ui:open("review")
-        draw("payment-" .. size[1])
+        draw("payment")
         editor:finish()
+        press = string.byte("3")
+        Shortcuts.control(me, inbox, client.dispatch)
+        press = nil
+        assert(inbox.shortcut.status == "used")
+        draw("shortcut")
         me.economy.thirst = Needs.thirst - 1
         f:advance(1)
-        draw("recovery-" .. size[1])
+        draw("recovery")
         f:advance(Needs.recovery)
-        me.economy.thirst, me.economy.effect, me.economy.remaining = 3200, "beer", 85
-        inbox.warning = nil
+        local pw, ph = window.renderSize()
+        print(("PASS inventory at %d x %d (%d x %d px)"):format(size[1], size[2], pw, ph))
+        if arg[3] == "retina" and pw == size[1] then
+            print(("PASS simulated 2x at %d x %d px"):format(pw*2, ph*2))
+        end
     end
-    print("PASS inventory, store, payment confirmation and recovery at two window sizes")
+    input = original
 end

@@ -225,7 +225,7 @@ function Client:render(time, capture)
     elseif not paused and not editing then
         self.hud:present(self.style.view(self), time)
     end
-    if player and self.hud and self.hud.notice then self.hud:notice(inbox) end
+    if player and self.hud and self.hud.notice then self.hud:notice(inbox, editing and self.editor) end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish(afterSubmit)
 end

@@ -30,16 +30,21 @@ function Hotbar.draw(fonts, r, selected)
     local w, h = r.w, r.h
     local size = math.min(w, h)
     local px = math.min(16, math.max(12, size*.24))
-    local color = r.count == 0 and amber or mint
     overlay.rect(r.x, r.y, w, h, 8, selected and mint or r.id and 0x476a70 or 0x314e56)
     local edge = selected and 2 or 1
     overlay.rect(r.x+edge, r.y+edge, w-edge*2, h-edge*2, 7,
         selected and 0x29544f or r.id and 0x203c43 or 0x122931)
     if r.id then
-        icon(r.id, r.cx, r.cy, size*.75)
+        icon(r.id, r.cx, r.cy, size*(size < 48 and .65 or .75))
         if r.count == 0 then overlay.rect(r.x+2, r.y+2, w-4, h-4, 6, 0xa610222a) end
         label(fonts.bold, tostring(r.slot), r.x+4, r.y+px*.7, px, mint, px)
-        label(fonts.bold, tostring(r.count), r.x+w-4, r.y+h-px*.7, px, color, px*1.6, "right")
+        if r.count ~= 1 then
+            local qty = r.count == 0 and "0" or "×" .. r.count
+            local width = math.min(w*.55, px*(r.count == 0 and 1.15 or 1.9))
+            local x, y = r.x+w-2-width/2, r.y+h-px*.66
+            overlay.rect(x-width/2, y-px*.53, width, px*1.06, 4, 0xee10232b)
+            label(fonts.bold, qty, x, y, px, r.count == 0 and amber or 0xfff9ee, width-3, "center")
+        end
     else
         label(fonts.bold, tostring(r.slot), r.cx, r.cy, px+2, selected and mint or soft, w-4, "center")
     end

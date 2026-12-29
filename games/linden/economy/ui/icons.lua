@@ -89,14 +89,16 @@ function art.stew()
 end
 
 function art.beer()
-    overlay.arc(11, 2, 10, 4, 260, 460, 0xf0cd91)
-    overlay.rect(-15, -12, 27, 31, 4, 0xffdd94)
-    overlay.rect(-12, -9, 21, 24, 3, 0xd47c2d)
-    overlay.rect(-11, -9, 15, 23, 3, 0xffb32b)
-    for x = -9, 3, 6 do overlay.rect(x, -4, 2, 15, 1, lemon) end
-    for x = -11, 9, 5 do overlay.circle(x, -11, 5, milk) end
-    overlay.circle(-4, -14, 6, milk)
-    overlay.rect(-10, -11, 5, 12, 2.5, milk)
+    overlay.rect(-4, -20, 8, 15, 2, 0xb76131)
+    overlay.rect(-5, -21, 10, 4, 1, lemon)
+    quad(-4, -10, 4, -10, 10, -3, -10, -3, 0xb76131)
+    overlay.rect(-10, -4, 20, 25, 4, 0x984625)
+    overlay.rect(-10, -4, 16, 23, 3, 0xd4782a)
+    overlay.rect(-10, 0, 20, 14, 1, 0xffc446)
+    overlay.circle(0, 7, 6, milk)
+    overlay.line(0, 4, 0, 10, 2, 0x1a665f)
+    overlay.arc(0, 6, 4, 2, 20, 160, 0x1a665f)
+    overlay.rect(-7, 15, 2, 3, 1, 0xffc446)
 end
 
 function art.spirit()

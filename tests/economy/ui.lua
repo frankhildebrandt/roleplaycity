@@ -19,13 +19,15 @@ window.size = function() return width, height end
 window.focused = function() return not event.blur end
 input = {
     pressed = function(code) return code == event.key end, repeated = function() return false end,
-    down = function() return false end, clicked = function(button) return button == 0 and event.x ~= nil end,
-    mouse = function() return false end, delta = function() return 0, 0 end,
+    down = function() return false end,
+    clicked = function(button) return button == (event.button or 0) and event.x ~= nil and not event.move end,
+    mouse = function(button) return button == 0 and event.hold end, delta = function() return 0, 0 end,
     wheel = function() return event.wheel or 0 end, position = function() return event.x or 0, event.y or 0 end,
     command = function() return false end, codepoint = function() return event.text and table.remove(event.text,1) or 0 end,
 }
 local function noop() end
-overlay = {rect = noop, glow = noop, clear = noop, line = noop}
+overlay = {rect = noop, glow = noop, clear = noop, line = noop, circle = noop,
+           arc = noop, triangle = noop, push = noop, pop = noop}
 local font = {}
 function font:width(text, px) return #text * px * .52 end
 function font:draw(text, x, y, px)
@@ -56,6 +58,18 @@ local function step(keys)
 end
 local function press(k) step({key = type(k) == "string" and string.byte(k) or k}) end
 local function click(area) step({x = area.cx, y = area.cy}) end
+local function right(area) step({x = area.cx, y = area.cy, button = 1}) end
+local function layout() return editor.inventory:layout() end
+local function command(index)
+    local menu = require("games.linden.economy.ui.menu")
+    click(menu.layout(assert(editor.inventory.menu), layout()).rows[index])
+end
+local function drag(source, target)
+    step({x = source.cx, y = source.cy, hold = true})
+    step({x = target.cx, y = target.cy, hold = true, move = true})
+    assert(editor.inventory.drag and editor.inventory.drag.moved)
+    step({x = target.cx, y = target.cy, move = true})
+end
 local function row(index) click(editor.inventory:layout().rows[index]) end
 local function tab(index) click(editor.inventory:layout().tabs[index]) end
 local function typeAmount(text) step({text = {text:byte(1, -1)}}) end
@@ -112,14 +126,32 @@ width, height = 1280, 800
 f:visit(me, "shop")
 press("I")
 press("B")
-assert(labels["Bankservice"] and labels["Gehalt"])
-row(4)
-row(2)
+assert(labels["Bankservice"] and labels["Einkaufskorb"])
+require("tests.economy.drag")(editor.inventory, session, me, step)
+drag(layout().stock[4], layout().basket)
+assert(not me.economy.pack and labels["25,00 EUR"])
+click(layout().review)
+session.hold = true
+click(layout().bank)
+local order = session.sent
+assert(order:match(" cart shop bank 2500 0001$") and not me.economy.pack)
+session.sent = nil
+click(layout().bank)
+press(key.enter)
+assert(not session.sent)
+session.hold = nil
+f:send(me, order:sub(5))
+step()
 assert(me.economy.pack and labels["Gekauft und verstaut."])
 tab(1)
-row(1)
-row(1)
-row(2)
+assert(labels["Gehalt"])
+local water = layout().pocket[1]
+drag({cx = water.cx, cy = water.y+water.h*.8}, layout().pack[12])
+local pack = layout().pack
+assert(session.sent:match(" drop pocket 1 pack 6$") and pack[6] == pack[12])
+drag(layout().pack[6], layout().pocket[1])
+right(layout().pocket[1])
+command(2)
 assert(me.economy.pack.water == 1 and not me.economy.pocket.water)
 
 -- A delayed answer must not submit another request, including when Enter is hit twice.
@@ -165,15 +197,17 @@ press("I")
 press("B")
 tab(3)
 row(1)
-row(1)
+click(layout().stock[1])
+click(layout().review)
+click(layout().cash)
 assert(me.economy.locker)
 row(1)
-assert(labels["Leer"])
-press(key.escape)
-row(2)
-row(1)
-row(3)
+assert(labels["Schließfach"] and not layout().locker[1].id)
+drag(layout().pocket[2], layout().locker[15])
 assert(me.economy.locker.bread == 1)
+session.sent = nil
+drag(layout().locker[15], layout().quick[2])
+assert(not session.sent and layout().quick[1].count == 0)
 press("B")
 assert(not editor.inventory and editor.sheet)
 press("I")
@@ -184,25 +218,29 @@ width, height = 560, 420
 f:visit(me, "kneipe")
 press("I")
 press("B")
-row(1)
-row(1)
-row(1)
-row(1)
+click(layout().stock[1])
+click(layout().stock[1])
+click(layout().review)
+click(layout().cash)
 assert(me.economy.pocket.beer == 2)
 tab(1)
-row(1)
-row(1)
-row(1)
+right(layout().pocket[1])
+command(1)
 assert(me.economy.effect == "beer" and me.economy.pocket.beer == 1)
-row(1)
-row(1)
+right(layout().pocket[2])
+command(1)
 assert(labels["Aktiver Rausch"] and labels["Trotzdem konsumieren"])
 press(key.enter)
 assert(me.economy.pocket.beer == 1 and not labels["Aktiver Rausch"])
-row(1)
+right(layout().pocket[2])
+command(1)
 row(2)
 assert(me.economy.risk == Needs.delay and not me.economy.pocket.beer)
 local hud = require("games.linden.hud").new(editor.fonts, noop)
+assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
+labels = {}
+hud:notice(inbox, editor)
+assert(not next(labels))
 hud:notice(inbox)
 assert(labels["Starker Rausch. Du wirst gleich bewusstlos!"])
 -- Subtracting these fractional timestamps leaves the one-minute boundary just above 60.
