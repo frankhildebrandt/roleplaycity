@@ -5,6 +5,8 @@ return function(client)
     if not me then
         return {status = session.status, retry = session.closed or false, address = client.config.host}
     end
+    local housing = session.inbox and session.inbox.housing
+    if housing then housing:sync(client.world, session.inbox, client.hud.app) end
     return {
         me = me, inbox = session.inbox, world = client.world, players = session.players,
         stamp = client.world.environment and client.world.environment.stamp,

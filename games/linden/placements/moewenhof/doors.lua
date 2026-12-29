@@ -12,10 +12,12 @@ function Doors.place(site, floor)
             local door = flat.door
             if door.x*side > 0 then panel(door.x, door.z, door.yaw).home = flat.id end
         end
-        for _, z in ipairs({-4.64, -19.65}) do
-            local yaw = side < 0 and 180 or 0
-            panel(side*3.18, z, yaw)
-            panel(side*6.66, z, yaw)
+        local yaw = side < 0 and 180 or 0
+        for _, flat in ipairs(flats) do
+            if flat.door.x*side > 0 then
+                panel(flat.bath, flat.split, yaw)
+                panel(flat.bedroom, flat.split, yaw)
+            end
         end
     end
 end

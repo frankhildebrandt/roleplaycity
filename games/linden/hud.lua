@@ -35,7 +35,7 @@ function Hud:show(app, view, number, pin)
     if app == "call" then number = inbox.call.contact.number end
     if app == "thread" then inbox.contacts[number].unread = 0 end
     local device = self.device
-    if app == "map" or app == "help" then device = "tablet" end
+    if app == "map" or app == "help" or app == "housing" then device = "tablet" end
     if app == "call" then device = "phone" end
     if device ~= self.sent then
         self:send(device == "phone" and "device 1" or "device 2")

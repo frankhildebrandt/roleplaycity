@@ -7,6 +7,8 @@ local function room(id, title, size, rent, color, edge, rear, window, bedroom)
         direction = (rear and "Gartenhaus" or "Vorderhaus") .. (side < 0 and " links" or " rechts"),
         door = {x = x, z = z, yaw = 90},
         exit = {x = side*.88, z = z},
+        split = rear and -19.65 or -4.64, divider = side*5.38,
+        bath = side*3.18, bedroom = side*6.66,
         left = math.min(edge, x), right = math.max(edge, x),
         front = rear and -14.2 or 0, back = rear and -23.8 or -8.4,
         slots = {
