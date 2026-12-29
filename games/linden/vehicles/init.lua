@@ -5,7 +5,8 @@ local parking = require("games.linden.vehicles.parking")
 local drive = require("games.linden.vehicles.drive")
 local models = require("games.linden.vehicles.catalog")
 local Tuning = require("games.linden.vehicles.tuning")
-local Fleet = {nearest = Access.nearest, window = require("games.linden.vehicles.windows").toggle}
+local Windows = require("games.linden.vehicles.windows")
+local Fleet = {nearest = Access.nearest, window = Windows.toggle, updateWindows = Windows.update}
 Fleet.__index = Fleet
 
 function Fleet.new(world)
@@ -18,7 +19,7 @@ function Fleet.new(world)
         }
         Tuning.apply(list[id], Tuning.stock)
     end
-    return setmetatable({world = world, list = list, aboard = {}}, Fleet)
+    return setmetatable({world = world, list = list, aboard = {}, panes = {}, roofs = {}}, Fleet)
 end
 
 function Fleet:blocked(x, z, radius)
@@ -46,13 +47,14 @@ local function release(car, index)
 end
 
 -- Only a new driver brings their garage. A passenger never resets a running vehicle.
-local function board(car, player, index)
+local function board(car, player, index, entrance)
     if index == 1 then
         local garage = player.economy and player.economy.garage
         Tuning.apply(car, garage and garage[car.kind] or Tuning.stock)
         car.driver = player.id
     end
     car.riders[index], player.move, player.turnRate = player, nil, nil
+    player.standing.door = not car.spec.saloon and entrance or car.spec.seats[index].door
     local state = player.state
     state.car, state.seat, state.sitting = car.id, index, true
     state.wave, state.emote = 0, nil
@@ -92,11 +94,11 @@ end
 
 function Fleet:use(player, players)
     if player.state.car then return self:leave(player, true, players) end
-    local car, index = self:nearest(player)
+    local car, index, entrance = self:nearest(player)
     if not car then return false end
     self.aboard[player.id] = car
     player.standing = {x = player.x, z = player.z, yaw = player.yaw}
-    board(car, player, index)
+    board(car, player, index, entrance)
     return true
 end
 
@@ -105,8 +107,8 @@ local function remember(fleet, car)
     if car.savedX and (car.savedX-car.x)^2 + (car.savedZ-car.z)^2 < 2^2 then return end
     car.savedX, car.savedZ = car.x, car.z
     local stops = {}
-    for index, rider in pairs(car.riders) do
-        local door = car.spec.seats[index].door
+    for _, rider in pairs(car.riders) do
+        local door = rider.standing.door
         if not stops[door] then
             local x, z = Access.exit(fleet, car, rider)
             stops[door] = {x = x, z = z}

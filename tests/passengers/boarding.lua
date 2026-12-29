@@ -31,12 +31,13 @@ end
 for _, car in ipairs(fleet.list) do
     local spec = car.spec
     assert(#spec.seats == capacity[car.kind])
-    local players = {}
+    local players, exits = {}, {}
     for _, door in ipairs(spec.doors) do
         for _, index in ipairs(door) do
             if not car.riders[index] then
                 local p = approach(car, door, index)
                 players[index] = p
+                exits[index] = spec.saloon and spec.seats[index].door or door
                 assert(fleet:use(p, players), "Unreachable seat "..index.." at bay "..car.id)
                 check(car, index, p)
             end
@@ -54,7 +55,7 @@ for _, car in ipairs(fleet.list) do
         local p = players[i]
         assert(fleet:use(p, players) and not p.state.car and not p.state.seat and not p.standing)
         assert(not world:blocked(p.x, p.z, Game.radius) and not fleet:blocked(p.x, p.z, Game.radius))
-        local door = spec.seats[i].door
+        local door = exits[i]
         local x, z = Chassis.point(car, door.side*(spec.halfWidth+0.445), door.z)
         assert((p.x-x)^2 + (p.z-z)^2 < 0.001)
         players[i] = nil

@@ -1,4 +1,5 @@
 local Ladder = require("games.linden.walkways.ladder")
+local Collision = require("games.linden.vehicles.collision")
 local Levels = require("games.linden.levels")
 local Rest = require("games.linden.rest")
 local Seats = require("games.linden.seats")
@@ -7,12 +8,12 @@ local Record = require("games.linden.economy.record")
 local Recovery = {}
 
 -- Reuse the profile's supported-floor and obstacle checks when an exit is occupied or obstructed.
-local function clearSpot(sim, player, spot, floor)
+local function clearSpot(sim, player, spot, floor, radius)
     local others = {}
     for id, other in pairs(sim.players) do
         if other ~= player then others[id] = other end
     end
-    if place(sim.world, player, others, floor, spot, nil, sim.game.radius) then return end
+    if place(sim.world, player, others, floor, spot, nil, radius or sim.game.radius) then return end
     local fallback = sim.game.spawn(player.id, player.name)
     place(sim.world, player, others, 0, fallback, nil, sim.game.radius)
 end
@@ -22,7 +23,7 @@ local function release(sim, player)
     if world.props then world.props:leave(player) end
     if state.car then
         world.vehicles:leave(player)
-        clearSpot(sim, player, player, 0)
+        clearSpot(sim, player, player, 0, Collision.proneRadius)
     elseif state.climb then
         local spot, floor = Ladder.exit(state)
         Ladder.clear(player)

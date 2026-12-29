@@ -34,7 +34,7 @@ function Access.nearest(fleet, player)
     end
     if not nearest or nearest.speed ~= 0 or not clear(fleet.world, nearest, entrance, player.x, player.z) then return end
     for _, index in ipairs(entrance) do
-        if not nearest.riders[index] then return nearest, index end
+        if not nearest.riders[index] then return nearest, index, entrance end
     end
 end
 
@@ -65,7 +65,7 @@ end
 -- Prefer the occupant's own door. On the bus, passengers can use either folding door.
 function Access.exit(fleet, car, player, players)
     local spec = car.spec
-    local own = spec.seats[player.state.seat].door
+    local own = player.standing.door
     local x, z = outside(fleet, car, own, player, players)
     if x then return x, z end
     for _, door in ipairs(spec.doors) do
