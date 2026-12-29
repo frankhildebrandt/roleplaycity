@@ -150,6 +150,22 @@ func TestPublication(t *testing.T) {
 	}
 }
 
+func TestReleaseSizes(t *testing.T) {
+	file := func(name string, size uint64) *zip.File {
+		return &zip.File{FileHeader: zip.FileHeader{Name: "world/assets/" + name, UncompressedSize64: size}}
+	}
+	files := []*zip.File{file("a", 512<<20), file("b", 512<<20), file("c", 512<<20)}
+	if err := checkEntries(files); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkEntries(append(files, file("d", 1))); err == nil {
+		t.Error("accepted a release larger than 1536 MiB")
+	}
+	if err := checkEntries([]*zip.File{file("a", 512<<20+1)}); err == nil {
+		t.Error("accepted an individual file larger than 512 MiB")
+	}
+}
+
 func TestPaths(t *testing.T) {
 	for _, bad := range []string{"world/engine/../else", "world/engine/.hidden", "server/data", "launcher", "/root", "client/darwin-arm64/a\\b", "world/../other", "downloads/not-a-target.zip"} {
 		if allowedFile(bad) {

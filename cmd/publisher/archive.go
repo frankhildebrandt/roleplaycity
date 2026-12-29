@@ -14,7 +14,11 @@ import (
 	"strings"
 )
 
-const uploadLimit = 512 << 20
+const (
+	uploadLimit   = 768 << 20
+	expandedLimit = 1536 << 20
+	entryLimit    = 512 << 20
+)
 
 var packageFile = regexp.MustCompile(`^(world/(engine|games|assets|shaders)/|client/(darwin-arm64|windows-amd64)/|server/licenses/)[a-zA-Z0-9_][a-zA-Z0-9_./-]*$`)
 
@@ -40,21 +44,31 @@ func unpack(archive *os.File, dir, publicKey string) error {
 	if err != nil {
 		return err
 	}
-	if len(reader.File) > 18000 || len(reader.File) == 0 {
-		return errors.New("invalid file count")
+	if reader.Comment != publicKey {
+		return errors.New("launcher and signing key disagree")
 	}
-	remaining := uint64(1 << 30)
+	if err := checkEntries(reader.File); err != nil {
+		return err
+	}
 	for _, file := range reader.File {
-		if !file.Mode().IsRegular() || !allowedFile(file.Name) || file.UncompressedSize64 > uploadLimit || file.UncompressedSize64 > remaining {
-			return errors.New("invalid release entry")
-		}
-		remaining -= file.UncompressedSize64
-		if err = extract(file, dir); err != nil {
+		if err := extract(file, dir); err != nil {
 			return err
 		}
 	}
-	if reader.Comment != publicKey {
-		return errors.New("launcher and signing key disagree")
+	return nil
+}
+
+// Validate the entire table of contents before creating any files in staging.
+func checkEntries(files []*zip.File) error {
+	if len(files) > 18000 || len(files) == 0 {
+		return errors.New("invalid file count")
+	}
+	remaining := uint64(expandedLimit)
+	for _, file := range files {
+		if !file.Mode().IsRegular() || !allowedFile(file.Name) || file.UncompressedSize64 > entryLimit || file.UncompressedSize64 > remaining {
+			return errors.New("invalid release entry")
+		}
+		remaining -= file.UncompressedSize64
 	}
 	return nil
 }
