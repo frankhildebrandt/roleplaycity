@@ -40,6 +40,7 @@ Options.pages = {
         {"mirrors", "Spiegelungen auf Glas und Lack", switch, 2, "Zeigen, was im Bild zu sehen ist, braucht den Bildaufbau HDR"},
         {"skyline", "Lichter in der Ferne", switch, 2, "Laternen und Lichtschein ferner Orte, braucht den Bildaufbau HDR"},
         {"steam", "Dampf und Rauch", switch, 2, "Über Schornsteinen und Gullys, braucht den Bildaufbau HDR"},
+        {"tracks", "Spuren am Boden", switch, 2, "Fußabdrücke, nasse Schritte und Reifen, braucht den Bildaufbau HDR"},
         {"iris", "Augen gewöhnen sich ans Licht", switch, 2, "Räume hellen nach und nach auf, braucht den Bildaufbau HDR"},
         {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
@@ -66,7 +67,7 @@ local saved = {
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "mirrors", "skyline",
-    "steam", "iris", "billows", "sunrays", "flashes", "grass", "relief",
+    "steam", "iris", "billows", "sunrays", "flashes", "grass", "relief", "tracks",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -140,6 +141,7 @@ function Options.graphics(values)
                 scatter = values.skin == 2, bounce = values.bounce == 2, mirrors = values.mirrors == 2,
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
+                tracks = values.tracks == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

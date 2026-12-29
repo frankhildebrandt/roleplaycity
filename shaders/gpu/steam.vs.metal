@@ -113,9 +113,9 @@ struct rpc_main_out
 {
     float2 corner [[user(locn0)]];
     float2 grain [[user(locn1)]];
-    float3 lit [[user(locn2)]];
-    float cover [[user(locn3)]];
-    float away [[user(locn4)]];
+    float away [[user(locn2)]];
+    float3 lit [[user(locn3)]];
+    float cover [[user(locn4)]];
     float depth [[user(locn5)]];
     float4 gl_Position [[position]];
     float gl_ClipDistance [[clip_distance]] [1];

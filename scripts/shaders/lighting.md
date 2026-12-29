@@ -22,6 +22,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
 | person.vs | depth.fs | Frame, Placement 160, Former 3600, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
+| tracks.vs | tracks.fs | Frame | Frame, 16 | Fußabdrücke und Reifenspuren als Faktor auf dem fertigen Licht der Szene. Vertex-Speicher: `Marks`, Vertextextur: Rauschen |
 | steam.vs | steam.fs | Frame, Draw 1040 | Draw 16 | RGBA16_FLOAT der Szene, Dreiecksstreifen |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |

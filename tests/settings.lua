@@ -240,6 +240,11 @@ local beforeRelief = Options.read(Options.pack(beforeGrass):sub(1, 43))
 assert(beforeRelief.grass == 1 and beforeRelief.relief == 2)
 beforeRelief.relief = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeRelief))).film.relief)
+-- And for footprints.
+local beforeTracks = Options.read(Options.pack(beforeRelief):sub(1, 44))
+assert(beforeTracks.relief == 1 and beforeTracks.tracks == 2)
+beforeTracks.tracks = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeTracks))).film.tracks)
 step(key.escape)
 step("L")
 step(key.escape)

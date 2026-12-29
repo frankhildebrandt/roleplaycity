@@ -19,9 +19,9 @@ struct rpc_main_in
 {
     float2 corner [[user(locn0)]];
     float2 grain [[user(locn1)]];
-    float3 lit [[user(locn2)]];
-    float cover [[user(locn3), flat]];
-    float away [[user(locn4), flat]];
+    float away [[user(locn2), flat]];
+    float3 lit [[user(locn3)]];
+    float cover [[user(locn4), flat]];
     float depth [[user(locn5), flat]];
 };
 

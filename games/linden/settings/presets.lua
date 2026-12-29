@@ -16,6 +16,7 @@ local levels = {
     mirrors     = {1, 2, 2, 2},
     skyline     = {1, 2, 2, 2},
     steam       = {1, 2, 2, 2},
+    tracks      = {1, 2, 2, 2},
     iris        = {1, 2, 2, 2},
     billows     = {1, 2, 2, 2},
     sunrays     = {1, 2, 2, 2},

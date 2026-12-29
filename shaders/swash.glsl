@@ -31,10 +31,10 @@ Swash swashAt(float height, float top, float pixel) {
     Swash wash = Swash(-1.0, 0.0, 0.0, 0.0);
     for (int i = 0; i < 5; ++i) {
         float wave = number - float(i), age = phase + float(i), run = min(age / 1.5, 1.0);
-        vec2 place = fract(wave * vec2(0.3719, 0.2137));
-        float lobes = 0.72 * noiseOn(level, 0.013).a + 0.28 * texture(noiseMap, ground(0.043) + place).r;
-        lobes = 0.6 * lobes + 0.4 * texture(noiseMap, ground(0.011) - place).r;
-        float peak = top * surfStrength(wave) * (0.15 + 1.75 * lobes);
+        vec2 place = surfShift(wave);
+        vec3 cloud = vec3(noiseOn(level, 0.013).a, texture(noiseMap, ground(0.043) + place).r,
+                          texture(noiseMap, ground(0.011) - place).r);
+        float peak = surfPeak(wave, top, cloud);
         float up = 1.0 - run / 0.36, down = (run - 0.36) / 0.64;
         float share = run < 0.36 ? 1.0 - up * up : 1.0 - down * down;
         float now = mix(-0.12, peak, share);
@@ -55,7 +55,7 @@ Swash swashAt(float height, float top, float pixel) {
 void washBeach(float dist, float exposure, inout vec3 base, inout vec3 n, inout float film, inout float gloss,
                inout vec3 sheen) {
     float height = position.y - secondary.y, near = 1.0 - smoothstep(90.0, 170.0, dist);
-    float swell = seaState().x, top = mix(0.10, 0.58, swell) * exposure * near;
+    float top = surfTop(exposure) * near;
     if (height > top + 0.15) return;
     float pixel = max(abs(dFdx(height)), abs(dFdy(height)));
     Swash wash = swashAt(height, top, pixel);

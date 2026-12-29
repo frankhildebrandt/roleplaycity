@@ -18,6 +18,7 @@ function Scene.new(world, style, fonts)
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
+        marks = style.scenery.marks and style.scenery.marks.new(),
         shadows = Shadows.new(style.shadowSize),
         lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn),
         mirrors = world.objects and style.scenery.mirrors and Mirrors.new(style.scenery.mirrors),
@@ -250,6 +251,9 @@ function Scene:render(player, actors, camera, time, guides)
     self:lights(climate)
     self:steam()
     self:portray()
+    if self.marks and self.graphics and self.graphics.film.tracks then
+        self.marks:update(renderer, self.world, actors, self.avatars, camera.eye, time)
+    end
     if self.lawns and self.graphics and self.graphics.grass then self.lawns:update(renderer, self.world.grid, camera.eye) end
     if self.horizon and self.skyline ~= self.horizon.lamps then
         self.skyline = self.horizon.lamps

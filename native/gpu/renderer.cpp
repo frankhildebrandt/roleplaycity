@@ -5,6 +5,7 @@
 #include "recorder.hpp"
 #include "skyline.hpp"
 #include "steam.hpp"
+#include "tracks.hpp"
 #include "sunrays.hpp"
 #include "swapchain.hpp"
 #include "graphics/camera.hpp"
@@ -43,6 +44,7 @@ struct Scene {
     Beams beams;
     Skyline skyline;
     Steam steam;
+    Tracks tracks;
     Billows billows;
     Sunrays sunrays;
     Recorder recorder;
@@ -138,6 +140,7 @@ class Renderer {
         frame.haloFade = settings.bloom ? 0.45f : 0.0f;
         scene().skyline.show(settings.skyline);
         scene().steam.show(settings.steam);
+        scene().tracks.show(settings.tracks);
         scene().billows.show(settings.billows);
         scene().billows.publish(frame);
         scene().sunrays.show(settings.sunrays);
@@ -209,6 +212,11 @@ class Renderer {
     void skyline(std::vector<DistantLamp> lamps) { scene().skyline.light(std::move(lamps)); }
     // Everything around that gives off steam or smoke. It stays until the next call.
     void steam(const std::vector<Plume>& sources) { scene().steam.rise(sources); }
+    // Leave a footprint or a tyre mark. It counts its age from the frame before.
+    void mark(Mark mark) {
+        mark.born = scene().frame.time;
+        scene().tracks.add(mark);
+    }
     // Take a picture of each of these plants from all sides for Geometry:card(). It stays until the next call.
     void portraits(const std::vector<const rpc::Geometry*>& plants) {
         auto& world = scene();
@@ -397,12 +405,13 @@ class Renderer {
     }
 
   private:
-    // Steam, then the rays of the sun between everything.
+    // What lies on the ground, then steam, then the rays of the sun between everything.
     void fillAir() {
         auto& world = scene();
         auto* light = world.post.target();
         auto* depth = world.targets.surfaces().depth;
         const auto daylight = world.recorder.samplers.daylight();
+        world.tracks.draw(light, {world.frame, world.recorder.samplers.noise(), depth, depthScale});
         world.steam.draw(light, {world.frame, world.lamps, daylight, depth, depthScale});
         if (const auto camera = world.post.lens())
             world.sunrays.draw(light, world.post.extent(), {world.frame, ViewRays(*camera), daylight, depth});

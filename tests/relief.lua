@@ -57,14 +57,14 @@ for _, name in ipairs({"brick", "gravel", "rock", "pavers"}) do
     save(flat, name .. "-flat")
     save(deep, name .. "-deep")
     local depth = compare(flat, deep)
-    -- A step of a tenth of a millimetre must not make anything jump more than on the painted surface.
-    local _, calm = compare(flat, shot(geometry, false, 0.0001))
-    local _, moved = compare(deep, shot(geometry, true, 0.0001))
+    -- Edges of stones move along with the camera. Only a surface that flickers jumps after a hundredth of a millimetre.
+    local _, calm = compare(flat, shot(geometry, false, 0.00001))
+    local _, moved = compare(deep, shot(geometry, true, 0.00001))
     local far = compare(shot(geometry, false, 0, 24), shot(geometry, true, 0, 24))
     print(("relief %-7s near %.2f, far %.2f, jumps %.5f -> %.5f"):format(name, depth, far, calm, moved))
     assert(depth > 0.8, "The stones stay flat")
     assert(far < depth / 6, "The depth does not fade out")
-    assert(moved < calm + 0.0005, "The stones flicker")
+    assert(moved < calm + 0.0002, "The stones flicker")
 end
 for _, name in ipairs({"plaster", "planks", "concrete"}) do
     local geometry = scene(Materials[name] + 0x9a948a)

@@ -8,6 +8,7 @@
 #include "looking_glass.hpp"
 #include "spots.hpp"
 #include "objects.hpp"
+#include "marks.hpp"
 #include "plumes.hpp"
 #include "object_groups.hpp"
 #include "quarters.hpp"
@@ -28,7 +29,7 @@ inline FilmSettings readFilm(const sol::table& values) {
     return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish"),
             on("occlusion"), on("clouds"), on("scatter"), on("bounce"), on("mirrors"),
             on("skyline"), on("steam"), on("iris"), on("billows"),
-            on("sunrays"), on("relief"), on("fineBloom"), on("fineShafts")};
+            on("sunrays"), on("relief"), on("tracks"), on("fineBloom"), on("fineShafts")};
 }
 
 inline Vector3 readTone(const sol::table& values) {
@@ -145,6 +146,12 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         std::vector<const Geometry*> plants;
         for (std::size_t i = 1; i <= values.size(); ++i) plants.push_back(&values.get<Geometry&>(i));
         renderer.portraits(plants);
+    });
+    renderer.set_function("mark", [](Renderer& renderer, const sol::table& values) {
+        const auto number = [&](const char* name) { return values.get_or(name, 0.0f); };
+        renderer.mark({{number("x"), number("y"), number("z")}, number("yaw"), number("length"), number("width"),
+                       number("shape"), number("matter"), number("rise"), number("strength"), number("life"), 0,
+                       number("above"), number("exposure"), number("open"), 0});
     });
     renderer.set_function("showLawn", &Renderer::showLawn);
     // Four numbers per vertex of the tile: height, cover, colour and length of the blades.

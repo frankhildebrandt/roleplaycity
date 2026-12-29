@@ -35,6 +35,7 @@ local Scenery = {
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.fixtures"),
     plumes = require("games.linden.scenery.plumes"),
+    marks = require("games.linden.scenery.marks"),
     precipitation = require("games.linden.scenery.particles"),
     mirrors = require("games.linden.scenery.mirrors"),
     portraits = require("games.linden.scenery.nature.portraits").all,
