@@ -28,7 +28,10 @@ local function await(condition)
         if condition() then return end
         clock.sleep(1)
     until clock.now() > deadline
-    error("ENet round-trip timeout")
+    local other = b.players[a.id]
+    error(("ENet round-trip timeout: ticks %s/%s, heard %s/%s, wave %s"):format(
+        tostring(a.tick), tostring(b.tick), tostring(heardA), tostring(heardB),
+        tostring(other and other.state.wave)))
 end
 
 await(function() return a.count == 2 and b.count == 2 and a.profile and b.profile end)
@@ -38,10 +41,18 @@ b:action("start 43 " .. b.profile.code .. " Luca Weiß")
 await(function() return a.profile.created and b.profile.created end)
 assert(a.profile.name == "Anna Meier" and b.profile.name == "Luca Weiß")
 assert(a.players[b.id].name == arg[5] and b.players[a.id].name == arg[3])
-a:voice(sentA)
-b:voice(sentB)
+-- Voice uses unreliable datagrams. Send a short burst and test the reliable emote independently.
 a:action("wave")
-await(function() return heardA and heardB and b.players[a.id].state.wave > 0 end)
+local nextFrame, remaining, waved = clock.now(), 5, false
+await(function()
+    if remaining > 0 and clock.now() >= nextFrame then
+        if not heardB then a:voice(sentA) end
+        if not heardA then b:voice(sentB) end
+        nextFrame, remaining = clock.now() + 0.02, remaining - 1
+    end
+    waved = waved or b.players[a.id].state.wave > 0
+    return heardA and heardB and waved
+end)
 a:close()
 b:close()
 print("Two WSS sessions, ENet snapshots, wave and two-way Opus passed")
