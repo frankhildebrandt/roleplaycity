@@ -1,7 +1,18 @@
 local Scenes = require("tests.render_scenes")
+local Look = require("games.linden.character.look")
+local Roles = require("games.linden.editor.roles")
 local Templates = require("games.linden.editor.templates")
 local Options = require("games.linden.settings.options")
 local dt, frames, warmup = 1 / 60, 180, 15
+
+-- Cycle through the full gallery twice before repeating an outfit on the same body.
+local function costume(id)
+    local source = Templates.codes[(id - 2) % (#Templates.names - 1) + 2]
+    if arg[4] ~= "roles" then return source end
+    local look = Look.decode(source)
+    look.body = math.floor((id - 2) / #Roles) % 2 + 1
+    return Look.encode(Roles.fit(look, (id - 2) % #Roles + 1))
+end
 
 -- Turn through a crowd on the open lot at Werftstraße. All people are simulated locally.
 local function stage(client, game, count)
@@ -11,7 +22,7 @@ local function stage(client, game, count)
     local players = client.session.players
     for id = 2, count do
         local actor = game.spawn(id, "Gast" .. id)
-        actor.state.look = Templates.codes[(id - 2) % (#Templates.names - 1) + 2]
+        actor.state.look = costume(id)
         actor.speed = 1.55
         players[id] = actor
     end
@@ -45,7 +56,7 @@ end
 
 return function(client, game)
     local count = tonumber(arg[3] or 128)
-    local capture = arg[4] == "capture"
+    local capture = arg[4] == "capture" or arg[5] == "capture"
     assert(count and count >= 1 and count <= 128 and count % 1 == 0)
     Scenes.resize(2560, 1600)
     local options = Options.read()
@@ -56,13 +67,15 @@ return function(client, game)
     local w, h = window.renderSize()
     print(("crowd backend=%s width=%d height=%d actors=%d frames=%d"):format(
         window.backend and window.backend() or "gl", w, h, count, frames))
+    if arg[4] == "roles" then print(("crowd gallery=%d"):format(#Roles)) end
     local cpu, wait, total = {}, {}, {}
+    local output = arg[4] == "roles" and "build/roles-crowd-%03d.png" or "build/crowd-%03d.png"
     for i = 1 - warmup, frames do
         local time = (i + warmup) * dt
         advance(client, me, players, time)
         local begin = clock.now()
         client.actors:update(players, dt)
-        local shot = capture and i > 0 and i % 15 == 0 and ("build/crowd-%03d.png"):format(i) or nil
+        local shot = capture and i > 0 and i % 15 == 0 and output:format(i) or nil
         client:render(time, shot)
         local submitted = clock.now()
         assert(window.syncGPU())

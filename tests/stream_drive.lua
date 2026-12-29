@@ -102,10 +102,11 @@ local function trace(file, route, pass, rows)
     file:flush()
 end
 
+-- Start both passes in the same gear with a fresh suspension and no residual crosswind drift.
 local function start(client, game, route)
-    local car = client.world.vehicles.list[1]
-    car.x, car.z, car.yaw, car.speed = route.x, route.z, route.yaw, route.speed
-    car.steer, car.wheel, car.driver, car.y = 0, 0, 1, client.world:height(car.x, car.z)
+    local fleet = client.world.vehicles
+    local car = fleet:add(1, fleet.list[1].kind, route, route.yaw)
+    car.speed, car.driver = route.speed, 1
     local me = Scenes.start(client, game)
     me.state.car, me.state.sitting, me.standing = 1, true, {x = car.x, z = car.z}
     me.x, me.z = Chassis.point(car, Chassis.seatX, Chassis.seatZ)

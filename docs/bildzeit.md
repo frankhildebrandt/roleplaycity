@@ -20,7 +20,7 @@ Auf der kombinierten Fahrt lagen die beiden Mittelwerte bei 4,011 und 4,002 ms v
 
 ## Nachmessen
 
-Die [Fahrt](../tests/stream_drive.lua) folgt festen Punkten in Stadt und Forst, jeweils beim ersten Besuch und auf der Wiederholung. Sie prüft die Kameraposition in jedem Schritt. Die [Figurenprobe](../tests/crowd_drive.lua) bewegt die Kamera bei Baudi 08 um lokal simulierte Personen auf acht Ringen. Sie öffnet keine Netzwerkverbindungen. Der [Ortsvergleich](../tests/render_timing.lua) deckt auch Regen am Kai, die Straße bei Nacht und die Halle ab. Für einen direkten Vergleich die gleichen Messskripte in beiden Ständen verwenden und Hintergrundlast niedrig halten.
+Die [Fahrt](../tests/stream_drive.lua) folgt festen Punkten in Stadt und Forst, jeweils beim ersten Besuch und auf der Wiederholung. Für jede Fahrt setzt sie Auto, Gang, Federung und seitliche Drift zurück und vergleicht in jedem Schritt die Strecke und die Kameraposition. Die [Figurenprobe](../tests/crowd_drive.lua) bewegt die Kamera bei Baudi 08 um lokal simulierte Personen auf acht Ringen. Sie öffnet keine Netzwerkverbindungen. Mit `roles` tragen die Gäste abwechselnd die komplette Rollengalerie auf beiden Körpermodellen. Die Bildfolge mit `capture` dient der Sichtprüfung und geht nie in die Zeitmessung ein. Der [Ortsvergleich](../tests/render_timing.lua) deckt auch Regen am Kai, die Straße bei Nacht und die Halle ab. Für einen direkten Vergleich die gleichen Messskripte in beiden Ständen verwenden und Hintergrundlast niedrig halten.
 
 ```sh
 RPC_STREAM_CSV=build/fahrt.csv ./build/roleplaycity check3d stream alle 3 gross
@@ -29,6 +29,8 @@ RPC_STREAM_CSV=build/fahrt.csv ./build/roleplaycity check3d stream alle 3 gross
 ./build/roleplaycity check3d crowd 128
 ./build/roleplaycity check3d timing gross 3
 ./build/roleplaycity check3d crowd 128 capture
+./build/roleplaycity check3d crowd 128 roles
+./build/roleplaycity check3d crowd 64 roles capture
 ```
 
 Der letzte Aufruf schreibt zwölf Ansichten ohne Zeitmessung. Für einen getrennten Versuch mit ausgelasteter Spielsimulation und definierter Verzögerung gibt es die [Synchronisationsproben](synchronisation.md).
