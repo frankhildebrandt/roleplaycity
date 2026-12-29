@@ -276,10 +276,9 @@ def necklines(fit, seams, body, rig, shoulder, pool):
         return 1
 
     packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift", "tops-trade"),
-             "dresses": ("dresses", "dresses-trade")}
-    jobs = []
-    packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift"),
+             "dresses": ("dresses", "dresses-trade"),
              "underwear": ("underwear", "underwear-service")}
+    jobs = []
     for family, (cloth, *_) in WORN.items():
         depths, seen = openings(family), set()
         for pack in packs.get(family, (family,)):

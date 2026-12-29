@@ -67,15 +67,15 @@ local function gallery(section, index, name, brand)
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker
-    if brand then
-        for i, group in ipairs(picker.groups) do
-            if group.brand == brand then picker:filter(i) end
+    local collection = brand and "Betriebe" or "Viertel"
+    for i, group in ipairs(picker.groups) do
+        if group.name == collection and (not brand or group.brand == brand) then
+            picker:filter(i)
+            break
         end
-        assert(picker.groups[picker.group].brand == brand and picker.groups[picker.group].name == "Betriebe")
-    else
-        picker:filter(#picker.groups)
-        assert(picker.groups[picker.group].name == "Viertel")
     end
+    local active = picker.groups[picker.group]
+    assert(active.name == collection and (not brand or active.brand == brand), name)
     picker:choose(index)
     assert(Look.encode(picker.draft) ~= code and picker.index == index)
     editor:render(renderer, 0)
@@ -86,6 +86,7 @@ local function gallery(section, index, name, brand)
     assert(Look.encode(editor.draft) == code and not window.visible())
 end
 gallery(4, 3, "schuhe")
+gallery(4, 3, "stiefeletten", "Rinnensteg")
 gallery(25, 4, "guertel")
 gallery(26, 2, "stulpen")
 gallery(23, 3, "huete", "Schichtkopf")
@@ -106,4 +107,4 @@ gallery(4, 6, "kompakt")
 gallery(23, 2, "haarband-kompakt", "Schichtkopf")
 gallery(25, 1, "kette-kompakt", "Flohgold")
 gallery(26, 1, "waschgang-kompakt", "Seifenlot")
-print("PASS quarter | six outfits on both rigs, belt details and six shop galleries")
+print("PASS quarter | six outfits on both rigs, belt details and eleven shop galleries")

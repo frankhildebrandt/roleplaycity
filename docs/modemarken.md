@@ -8,7 +8,9 @@ enthalten die vollständigen Modelllisten, Farben und Werbezeilen. Die Kennung u
 Die Farben sind in sRGB angegeben. Der erste Ton eignet sich für den Grund.
 
 Die [Rollenmode 01 · Schichtwechsel](rollenmode.md) bündelt zehn Looks und verlinkt
-alle zugehörigen Marken, Werbezeilen und Motivkataloge.
+alle zugehörigen Marken, Werbezeilen und Motivkataloge. In der
+[Rollenmode 02 · Fundstücke](betriebsmode.md) kommen neun Looks für die
+Wäscherei, die Pizzeria und den Secondhandladen hinzu.
 
 ## Schuhe
 

@@ -1,8 +1,8 @@
 # Rollenmode 01 · Schichtwechsel
 
 In der Anprobe im Modehaus blätterst du mit **T** vorwärts und mit **Umschalt+T**
-zurück. Die beiden Pfeile neben dem Rollennamen tun dasselbe. Nach dem zehnten
-Look kommst du wieder zu deinem Entwurf. Körper, Haare, Wäsche und Tätowierungen
+zurück. Die beiden Pfeile neben dem Rollennamen tun dasselbe. Auf die ersten zehn Looks folgen
+[neun Schichten für die Betriebe](betriebsmode.md), dann dein eigener Entwurf. Körper, Haare, Wäsche und Tätowierungen
 bleiben beim Durchblättern erhalten. Du kannst jedes Teil einzeln austauschen.
 **Z** macht einen Schritt rückgängig, **Y** wiederholt ihn. Erst **Mitnehmen**
 legt die Auswahl kostenlos in deine Garderobe.

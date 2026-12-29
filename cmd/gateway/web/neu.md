@@ -1,14 +1,10 @@
-# Drei neue Adressen in Lindenholm
+# Fundstücke im Schaufenster
 
-**Wattfein am Osttor**
-• Die Wäscherei gegenüber dem Autohaus hat eine Ausgabe, ein Büro, ein WC und getrennte Räume zum Waschen und Trocknen. Mit F nimmst du einen beladenen Wäschewagen auf und stellst ihn ab. Mit Q drehst du ihn.
+**Neun Looks für die neue Schicht**
+• Annahme mit Kittel und Lesebrille, Waschschicht in Overall und langen Handschuhen oder Wäschetour mit U-Boot-Shirt. Bei Wattfein kannst du direkt loslegen.
+• Am Holzofen der Glutmöwe passen Kochjacke und Ofenmütze. Für den Ofenexpress gibt es ein Bowlinghemd. In der Gaststube sitzt die Latzschürze über einem Jerseykleid.
+• Beim Zweitfaden kannst du zwischen Nähplatz, Tanzprobe und Fundstücke wechseln. Schau dir die Melone, die Knopfkette und die Taschenuhr an.
 
-**Glutmöwe in der Färbergasse**
-• Zieh an der Theke eine der vier Pizzen von der Speisekarte in deinen Warenkorb. Öffne dafür mit I die Garderobe und wechsle mit B zu den Taschen. Du kannst bar oder vom Konto zahlen.
-• Hinter dem Gastraum liegen die Küche mit Holzofen, der Kühlraum, die Umkleide und das Büro. Die Treppe neben dem Gäste-WC führt in den Weinkeller.
-
-**Zweitfaden am Kanalweg**
-• Hinter der grünen Ladentür warten Secondhandmode, eine Theke, die Umkleide, ein Lager mit Nähplatz und ein WC. K öffnet die Anprobe im Laden und in der Kabine. Die Kleidung bleibt kostenlos.
-• Wer das Lager gründlich durchsucht, findet noch einen weiteren Raum.
-
-Alle drei Ziele erreichst du über Tab → Gebäude. Mit E schiebst du Türen auf, setzt dich hin und stehst wieder auf.
+**Deine eigene Kombination**
+• Im Modehaus und im Zweitfaden öffnet K die Anprobe. Umschalt+T führt vom eigenen Entwurf zum letzten neuen Look. Mit T blätterst du vorwärts. Du kannst alle 31 neuen Teile auch einzeln auswählen.
+• Wäsche, Körper und vorhandene Tattoos bleiben beim Wechsel erhalten. Im Studio gibt es zwölf neue Motive, vom Klammerherz bis zur Tanzkarte.
