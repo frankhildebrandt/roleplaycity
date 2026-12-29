@@ -1,4 +1,5 @@
 #include "skyline.hpp"
+#include "graphics/lamps.hpp"
 #include "graphics/strongest.hpp"
 
 #include <stdexcept>
@@ -7,7 +8,7 @@
 
 namespace rpc::gpu {
 namespace {
-// The structure in shaders/lamp_block.glsl, behind the two vectors of a grid that nobody reads here.
+// The structure in shaders/lamp_block.glsl, behind a grid and spots that nobody reads here.
 struct Entry {
     Vector3 position;
     float core;
@@ -16,7 +17,7 @@ struct Entry {
     float place, shade, halo, distant;
 };
 static_assert(sizeof(Entry) == 48);
-constexpr Uint32 head = 32;
+constexpr auto head = Uint32(Lamps::head);
 
 // A changed quarter reaches its new light within about a second.
 constexpr float pace = 0.04f;

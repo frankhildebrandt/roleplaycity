@@ -1,6 +1,7 @@
 local Materials = require("games.linden.scenery.materials")
 local Chassis = require("games.linden.vehicles.chassis")
 local Surfaces = require("games.linden.vehicles.surfaces")
+local Glass = require("games.linden.vehicles.glass")
 local Interior = require("games.linden.vehicles.interior")
 local trim = require("games.linden.vehicles.trim")
 local Wheels = require("games.linden.vehicles.wheels")
@@ -53,26 +54,25 @@ local function base(g, paint, near)
     }, nil, near and 6 or 2)
 end
 
--- Keep the windscreen and side windows open to the driver and the first-person camera.
+-- The panes run from the axis of the front pillars to that of the rear ones.
 local function cabin(g, paint, roof, near)
+    local a, b = {0.8,0.939,-0.922}, {0.712,1.52,-0.434}
+    local c, d = {0.712,1.508,1.31}, {0.8,0.939,1.564}
+    Glass.across(g, true, a, b)
+    Glass.across(g, false, d, c)
     for side = -1, 1, 2 do
         local x, top = side*0.8, side*0.712
+        Glass.side(g, side, a, b, c, d)
         g:box(side*0.822, 0.951, 0.363, 0.059, 0.042, 2.491, rubber)
         g:tube(x,0.939,-0.922, top,1.52,-0.434, 0.058,0.052,6,paint)
         g:tube(x,0.939,1.564, top,1.508,1.31, 0.108,0.093,6,paint)
         g:box(side*0.758, 1.224, 0.225, 0.073, 0.579, 0.093, rubber, 0, 0, side*0.15)
-        g:box(x, 0.965, 0.365, 0.074, 0.026, 2.4, glass)
         if near then
             g:tube(x,0.958,1.022, top,1.507,0.934, 0.029,0.03,5,rubber)
             g:tube(x*0.952,0.938,-0.925, top*0.955,1.52,-0.439, 0.039,0.035,5,rubber)
-            local a, b = {x,0.965,1.02}, {top,1.508,0.934}
-            local c, d = {top,1.508,1.314}, {x,0.965,1.563}
-            if side > 0 then quad(g, a,b,c,d,glass) else quad(g, d,c,b,a,glass) end
         end
     end
     g:box(0, 0.961, 1.602, 1.53, 0.091, 0.164, paint, 0, -0.4)
-    g:box(0, 1.469, -0.49, 1.426, 0.079, 0.019, glass, 0, 0.706)
-    g:box(0, 1.474, 1.328, 1.394, 0.066, 0.022, glass, 0, -0.41)
     shell(g, {
         {1.495, 0.739, -0.495, 1.388, 0.067},
         {1.542, 0.756, -0.516, 1.415, 0.078, rubber},

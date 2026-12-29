@@ -19,9 +19,10 @@ function renderer:contact()
     self.contacts = (self.contacts or 0) + 1
 end
 
-function renderer:movingLight(x, y, z, range)
+function renderer:spotLight(x, y, z, dx, dy, dz, range, _, _, power, shape)
     self.lights = (self.lights or 0) + 1
-    self.z, self.range = z, range
+    self.x, self.z, self.power, self.stop, self.twin = x, z, power, shape.stop, shape.twin
+    assert(math.abs(dx^2 + dy^2 + dz^2 - 1) < 0.001 and range >= shape.stop and shape.lift < 0)
 end
 
 -- Each lens casts its own cone, no longer than the way to the nearest wall allows.
@@ -94,10 +95,19 @@ local function run()
     assert(not renderer.lights, "Headlights must not depend on the pass")
     second.driver = nil
     fleet:lights(renderer)
-    assert(renderer.lights == 1 and renderer.z < -9, "One light for each occupied car")
+    assert(renderer.lights == 1 and math.abs(renderer.z + 2) < 0.2 and renderer.twin > 0.5,
+           "Each occupied car needs one light with two beams at its front")
     function fleet.world:trace() return 0.25 end
     fleet:lights(renderer)
-    assert(renderer.z > -2.5 and renderer.range < 3, "Headlights reached behind the wall")
+    assert(renderer.stop < 12, "Headlights reached behind the wall")
+    local whole, middle = renderer.power, renderer.x
+    car.dents = 6
+    fleet:lights(renderer)
+    assert(renderer.twin == 0 and renderer.x > middle + 0.5, "The dented lamp still shines")
+    car.dents = 12
+    fleet:lights(renderer)
+    assert(renderer.power < 0.5 * whole, "A crushed front keeps its full light")
+    car.dents = 0
     local active = draw(16)
     car.speed = -1
     assert(active > near*2 and draw(16) > active, "Missing reversing lights")

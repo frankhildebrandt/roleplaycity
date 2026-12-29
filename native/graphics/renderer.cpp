@@ -100,6 +100,11 @@ class Renderer {
     void bakeSky() { sky.advance(); }
 
     bool beginReflection(float height, int width) { return reflection.begin(height, width); }
+    // The reference keeps the painted surface of mirrors.
+    bool beginGlass(const rpc::LookingGlass&, double, double, double, double, double, double, float, int, float,
+                    sol::optional<float>) {
+        return false;
+    }
     void endReflection() {
         submit();
         glDisable(GL_CLIP_DISTANCE0);
@@ -142,6 +147,13 @@ class Renderer {
     void movingLight(float x, float y, float z, float radius, uint32_t rgb, float intensity) {
         shine({x, y, z}, radius, rgb, intensity, rpc::Mount::moving);
     }
+
+    void spotLight(Vector3 position, float range, const rpc::Cone& cone, uint32_t rgb, float intensity) {
+        shine(position, range, rgb, intensity, rpc::Mount::moving, cone);
+    }
+    // The reference ends their light at the first wall instead of drawing shadows.
+    std::tuple<float, float, float, float, float> beginSpot(int) { return {}; }
+    int endSpot() { return 0; }
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) { lamps.publish({x, y, z}); }
@@ -330,9 +342,10 @@ class Renderer {
     }
 
   private:
-    void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount) {
+    void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,
+               std::optional<rpc::Cone> cone = {}) {
         if (radius <= 0 || intensity <= 0) return;
-        lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount});
+        lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount, cone});
     }
 
     void cast(int layer) {

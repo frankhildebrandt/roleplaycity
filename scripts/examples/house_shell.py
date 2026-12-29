@@ -1,17 +1,28 @@
 """Exterior envelope and exposed timber structure, in metres."""
 
+from house_openings import FLANK, FRONT, wall
 from house_palette import CEDAR, IVORY, OAK, ROOF, STONE
+
+
+def timbers(model, lod):
+    """Only the close level has openings. Farther away painted panes cover the walls."""
+    def pair(window):
+        return [] if lod else [(s * window[0], window[1]) for s in (-1, 1)]
+
+    wall(model, -6.67, 6.67, 4.25, pair(FRONT))
+    for s in (-1, 1):
+        ends = sorted((s * 1.42, s * 6.67))
+        wall(model, *ends, -4.25, [w for w in pair(FRONT) if w[0] * s > 0])
+        wall(model, -4.40, 4.40, s * 6.82, pair(FLANK), side=True)
 
 
 def walls(model, lod):
     box = model.box
     box(STONE if lod < 2 else OAK, 0, -0.55, -0.29, 14.20, 10.1, 0.42)
     box(CEDAR, 0, -0.55, -0.03, 14.20, 10.1, 0.10)
-    box(CEDAR, 0, 4.25, 2.035, 13.34, 0.30, 4.03)
+    timbers(model, lod)
     box(CEDAR, 0, -4.25, 3.415, 2.84, 0.30, 1.27)
     for s in (-1, 1):
-        box(CEDAR, s * 4.045, -4.25, 2.035, 5.25, 0.30, 4.03)
-        box(CEDAR, s * 6.82, 0, 2.035, 0.30, 8.80, 4.03)
         model.prism(CEDAR, s * 4.25, 0.30, [(-6.97, 4.05), (6.97, 4.05), (0, 6.78)])
         if lod < 2:
             box(STONE, s * 4.045, -4.25, 0.44, 5.25, 0.43, 0.84)

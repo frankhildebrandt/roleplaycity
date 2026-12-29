@@ -37,7 +37,8 @@ function View.anchor(camera, motion, player)
     return anchor
 end
 
--- The regulator light follows the diver, so the seabed stays legible at night.
+-- The regulator light follows the diver, so the seabed stays legible at night. Drifting particles scatter a little
+-- of it around the hands. The cone starts before the outstretched arms, which would hide it.
 function View.lamp(renderer, player, climate)
     local state = player.state
     if not state.tank then return end
@@ -45,7 +46,8 @@ function View.lamp(renderer, player, climate)
     local dx, dz = -math.sin(player.yaw), -math.cos(player.yaw)
     local power = 0.28 + 1.65*climate.lamps + 0.06*state.depth
     renderer:beam(player.x, y, player.z, dx, -0.19, dz, 13, 0.88, 0xcaffed, 0.68*power, 0.015)
-    renderer:movingLight(player.x+dx*2, y+0.12, player.z+dz*2, 6, 0xd8fff5, power)
+    renderer:movingLight(player.x+dx*1.6, y+0.12, player.z+dz*1.6, 5, 0xd8fff5, 0.62*power)
+    renderer:spotLight(player.x+dx*1.2, y, player.z+dz*1.2, dx, -0.19, dz, 17, 0.7, 0xd8fff5, 2.2*power)
 end
 
 function View.look(climate, x, z, camera)

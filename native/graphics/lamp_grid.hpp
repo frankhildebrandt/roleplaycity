@@ -7,8 +7,12 @@
 #include "program.hpp"
 #endif
 
+#include "spots.hpp"
+
 #include <array>
 #include <cstdint>
+#include <optional>
+#include <utility>
 #include <vector>
 
 namespace rpc {
@@ -16,6 +20,14 @@ namespace rpc {
 struct LampSphere {
     Vector3 center;
     float reach, power;
+
+    // A cone leaves most of its sphere dark.
+    struct Beam {
+        Vector3 apex;
+        Cone cone;
+        bool lights(Vector3 center, float size) const;
+    };
+    std::optional<Beam> beam{};
 };
 
 // Lists the lamps that reach each cell of a fine grid around the player and a coarse one beyond it.
@@ -34,7 +46,11 @@ class LampGrid {
     ~LampGrid() { glDeleteTextures(1, &texture); }
 #endif
 
-    void rebuild(Vector3 viewer, const std::vector<LampSphere>& lamps);
+    // Place the fixed lamps. The moving ones have to follow anew.
+    void rebuild(Vector3 viewer, std::vector<LampSphere> fixed);
+    // Add the moving lamps behind the fixed ones and forget those of the last frame. Return whether a list changed.
+    bool move(const std::vector<LampSphere>& moving);
+    void publish() const;
 
     // Corner and cell size of both grids for the shader.
     const std::array<Vector4, 2>& corners() const { return places; }
@@ -43,13 +59,16 @@ class LampGrid {
     using List = std::array<uint8_t, listed>;
     static_assert(sizeof(List) == 16);
 
-    void insert(int level, uint8_t index, const std::vector<LampSphere>& lamps);
-    static void put(List& list, uint8_t index, Vector3 center, const std::vector<LampSphere>& lamps);
+    template <class Visit> void insert(int level, uint8_t index, Visit visit);
+    void put(List& list, uint8_t index, Vector3 center) const;
 
 #ifndef RPC_GPU
     unsigned int texture = 0;
 #endif
     std::array<Vector4, 2> places{};
     std::vector<List> cells;
+    std::vector<LampSphere> lamps;
+    size_t fixedCount = 0;
+    std::vector<std::pair<size_t, List>> touched; // lists of the fixed lamps below the moving ones
 };
 } // namespace rpc

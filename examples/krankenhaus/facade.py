@@ -3,6 +3,10 @@
 from math import pi
 
 
+CENTRE, HEIGHT = 2, 2.10
+TRIM = .035
+
+
 class Wall:
     def __init__(self, m, x, y, side=0):
         self.m = m
@@ -23,8 +27,45 @@ class Wall:
         """Bound each finish by its neighbours, including on exposed wall ends."""
         self.layer(colour, 0, (bottom + top) / 2, length, top - bottom, (start + end) / 2, end - start)
 
+    def pierced(self, colour, length, bottom, top, start, end, windows):
+        """A band around the openings of its windows, given as world coordinate along the wall and width."""
+        low, high = CENTRE - HEIGHT / 2 - TRIM, CENTRE + HEIGHT / 2 + TRIM
+        origin = self.x if self.u else self.y
+        holes = sorted(((at - origin) * (self.u + self.v), width / 2 + TRIM) for at, width, *_ in windows)
+        if not holes or top <= low or bottom >= high:
+            return self.band(colour, length, bottom, top, start, end)
+        out, depth = (start + end) / 2, end - start
+        left = -length / 2
+        for along, half in [*holes, (length / 2, 0)]:
+            right = along - half
+            self.layer(colour, (left + right) / 2, (bottom + top) / 2, right - left, top - bottom, out, depth)
+            for a, b in ((bottom, low), (high, top)):
+                if half and b > a:
+                    self.layer(colour, along, (a + b) / 2, 2 * half, b - a, out, depth)
+            left = along + half
 
-def window(wall, width, inside=False):
+
+def frame(wall, width, colour, trim):
+    """Line the opening from the face of the wall to its middle, where both halves meet."""
+    w, h = width + 2 * TRIM, HEIGHT + 2 * TRIM
+    for side in (-1, 1):
+        wall.layer(colour, side * (w + .065) / 2, CENTRE, .065, h + .13, .024, .065)
+        wall.layer(colour, 0, CENTRE + side * (h + .065) / 2, w, .065, .024, .065)
+        wall.layer(trim, side * (width + TRIM) / 2, CENTRE, TRIM, HEIGHT, -.036, .228)
+        wall.layer(trim, 0, CENTRE + side * (HEIGHT + TRIM) / 2, w, TRIM, -.036, .228)
+
+
+def bars(wall, width, colour):
+    wall.layer(colour, 0, 2, .058, 2.12, .091, .043)
+    wall.layer(colour, 0, 2.48, width, .061, .104, .04)
+    if not wall.m.lod:
+        for side in (-1, 1):
+            wall.layer(colour, side * width / 4, 2.765, .034, .54, .098, .036)
+
+
+def window(wall, width, inside=False, film=False):
+    """Up close an opening that the game glazes, farther away a painted pane. The bars sit outside.
+    Frosted film hides a standing patient."""
     m, layer = wall.m, wall.layer
     if m.lod == 2:
         if not inside:
@@ -33,21 +74,16 @@ def window(wall, width, inside=False):
     if m.lod and inside:
         return
     edge = "chalk" if not inside else "snow"
-    layer(edge, 0, 2, width + .20, 2.30, .024, .065)
     if m.lod:
+        layer(edge, 0, 2, width + .20, 2.30, .024, .065)
         layer("harbour", 0, 2, width, 2.10, .07, .032)
-    else:
-        trim = "steel" if inside else "petrol"
-        for side in (-1, 1):
-            layer(trim, side * (width + .035) / 2, 2, .035, 2.10, .067, .022)
-            layer(trim, 0, 2 + side * 1.0675, width + .07, .035, .067, .022)
-        wall.picture("licht" if inside else "glas", 2, width, 2.10, .078)
-    layer(edge, 0, 2, .058, 2.12, .091, .043)
-    layer(edge, 0, 2.48, width, .061, .104, .04)
-    if m.lod:
+        bars(wall, width, edge)
         return
-    for side in (-1, 1):
-        layer(edge, side * width / 4, 2.765, .034, .54, .098, .036)
+    frame(wall, width, edge, "steel" if inside else "petrol")
+    if not inside:
+        bars(wall, width, edge)
+        if film:
+            layer("ice", 0, 1.425, width, .95, .046, .012)
     layer("birch" if inside else "cream", 0, .88, width + .36, .12, .10, .22)
     if inside:
         layer("cream", 0, 3.04, width + .19, .23, .134, .10)

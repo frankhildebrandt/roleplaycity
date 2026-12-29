@@ -55,6 +55,12 @@ function Links.draw(g,cell,detail)
     end
 end
 
+function Links.lights(cell,emit)
+    for _,p in ipairs(bins:at(cell.x,cell.z) or {}) do
+        if p.lamp then emit(p.x,p.height(p.lamp),p.lamp,p.yaw) end
+    end
+end
+
 function Links.colliders(box)
     taper(function(x,z,y,yaw) box(x,z,18.42,0.39,y,1.08,yaw) end)
     for _,p in ipairs(sections) do

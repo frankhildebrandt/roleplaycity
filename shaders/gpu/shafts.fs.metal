@@ -44,6 +44,7 @@ struct Frame
     float tracking;
     float skinDepth;
     float mirrors;
+    float4 glass[2];
     float4 billowView[2];
     float4 contact[64];
 };
@@ -139,12 +140,12 @@ float scatter(thread const float& towards)
 }
 
 static inline __attribute__((always_inline))
-float3 beamLight(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _240, constant Frame& _273)
+float3 beamLight(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _240, constant Frame& _274)
 {
     float4 place = _240.beams[3 * i];
     float4 aim = _240.beams[(3 * i) + 1];
     float4 glow = _240.beams[(3 * i) + 2];
-    float3 from = float3(_273.eye) - place.xyz;
+    float3 from = float3(_274.eye) - place.xyz;
     float3 param = from;
     float3 param_1 = ray;
     float3 param_2 = aim.xyz;
@@ -168,29 +169,29 @@ float3 beamLight(thread const int& i, thread const float3& ray, thread const flo
         float param_6 = -dot(away, ray);
         sum += ((((core * end) * end) / (1.0 + ((24.0 * far) / place.w))) * scatter(param_6));
     }
-    float fade = exp((-(part.x + (0.300000011920928955078125 * (part.y - part.x)))) * ((0.00019999999494757503271102905273438 + (0.00150000001303851604461669921875 * _273.weather.y)) + (0.017999999225139617919921875 * powr(_273.weather.z, 3.0))));
+    float fade = exp((-(part.x + (0.300000011920928955078125 * (part.y - part.x)))) * ((0.00019999999494757503271102905273438 + (0.00150000001303851604461669921875 * _274.weather.y)) + (0.017999999225139617919921875 * powr(_274.weather.z, 3.0))));
     return glow.xyz * ((((sum * stride) * fade) * 12.0) / place.w);
 }
 
 static inline __attribute__((always_inline))
-float3 townGlow(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _240, constant Frame& _273)
+float3 townGlow(thread const int& i, thread const float3& ray, thread const float& reach, constant Draw& _240, constant Frame& _274)
 {
     float4 place = _240.quarters[2 * i];
-    float3 from = place.xyz - float3(_273.eye);
+    float3 from = place.xyz - float3(_274.eye);
     float nearest = dot(from, ray);
     float h = sqrt((dot(from, from) - (nearest * nearest)) + (place.w * place.w));
     float crossed = (((atan((reach - nearest) / h) + atan(nearest / h)) * place.w) * place.w) / (h * h);
-    float moist = ((0.25 + (0.5 * _273.weather.x)) + (0.800000011920928955078125 * _273.weather.y)) + (1.2999999523162841796875 * _273.weather.z);
-    float fade = exp((-length(from)) * ((0.00019999999494757503271102905273438 + (0.0005000000237487256526947021484375 * _273.weather.y)) + (0.0040000001899898052215576171875 * powr(_273.weather.z, 3.0))));
-    return _240.quarters[(2 * i) + 1].xyz * ((((0.0010999999940395355224609375 * moist) * crossed) * fade) * _273.skySun.w);
+    float moist = ((0.25 + (0.5 * _274.weather.x)) + (0.800000011920928955078125 * _274.weather.y)) + (1.2999999523162841796875 * _274.weather.z);
+    float fade = exp((-length(from)) * ((0.00019999999494757503271102905273438 + (0.0005000000237487256526947021484375 * _274.weather.y)) + (0.0040000001899898052215576171875 * powr(_274.weather.z, 3.0))));
+    return _240.quarters[(2 * i) + 1].xyz * ((((0.0010999999940395355224609375 * moist) * crossed) * fade) * _274.skySun.w);
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _273 [[buffer(0)]], constant Draw& _240 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], sampler depthMapSmplr [[sampler(0)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _274 [[buffer(0)]], constant Draw& _240 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], sampler depthMapSmplr [[sampler(0)]])
 {
     rpc_main_out out = {};
     float2 param = in.fragTexCoord;
-    float2 _550 = renderUV(param);
-    float param_1 = depthMap.sample(depthMapSmplr, _550, level(0.0)).x;
+    float2 _551 = renderUV(param);
+    float param_1 = depthMap.sample(depthMapSmplr, _551, level(0.0)).x;
     float param_2 = _240.depthNear;
     float param_3 = _240.depthShift;
     float depth = viewDepth(param_1, param_2, param_3);
@@ -203,27 +204,27 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _273
         int param_4 = i;
         float3 param_5 = ray / float3(scale);
         float param_6 = depth * scale;
-        light += beamLight(param_4, param_5, param_6, _240, _273);
+        light += beamLight(param_4, param_5, param_6, _240, _274);
     }
     int i_1 = 0;
     for (;;)
     {
-        bool _622 = i_1 < 12;
-        bool _631;
-        if (_622)
+        bool _623 = i_1 < 12;
+        bool _632;
+        if (_623)
         {
-            _631 = _240.quarters[(2 * i_1) + 1].w > 0.0;
+            _632 = _240.quarters[(2 * i_1) + 1].w > 0.0;
         }
         else
         {
-            _631 = _622;
+            _632 = _623;
         }
-        if (_631)
+        if (_632)
         {
             int param_7 = i_1;
             float3 param_8 = ray / float3(scale);
             float param_9 = depth * scale;
-            light += townGlow(param_7, param_8, param_9, _240, _273);
+            light += townGlow(param_7, param_8, param_9, _240, _274);
             i_1++;
             continue;
         }

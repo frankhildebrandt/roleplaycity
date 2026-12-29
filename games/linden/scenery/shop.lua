@@ -34,6 +34,7 @@ local function display(g, x, accent)
         g:box(px, 1.67, 0.241, 0.23, 1.88, 0.037, 0x284540)
         g:box(px, 2.92, 0, 0.57, 0.21, 0.6, cream)
     end
+    g:box(x, 1.865, 0, span - 0.1, 2.45, 0.012, Materials.pane + 0xf2f6f4)
     awning(g, x, accent)
 end
 

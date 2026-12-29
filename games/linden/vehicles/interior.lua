@@ -1,5 +1,6 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Clocks = require("games.linden.scenery.clocks")
+local backlit = require("games.linden.scenery.materials").backlit
 local Interior = {}
 local cabin, leather, fabric, piping = 0x273337, 0x704338, 0xb7784d, 0xe7be82
 
@@ -26,7 +27,7 @@ function Interior.dials(g, spec)
     for sign = -1, 1, 2 do
         local x = spec.seatX + sign*0.087
         g:tube(x,y,z-0.138, x,y,z-0.012, 0.084,0.082,20,0x35444a)
-        g:tube(x,y,z-0.013, x,y,z, 0.067,0.067,20,0x18f5ebca)
+        g:tube(x,y,z-0.013, x,y,z, 0.067,0.067,20,backlit + 0xf5ebca)
         for i = -4, sign > 0 and 7 or 4 do
             local a = i*math.pi/6
             g:box(x-0.054*math.sin(a),y+0.054*math.cos(a),z+0.002, 0.004,0.012,0.004,0x2a3737,0,0,a)
@@ -54,7 +55,7 @@ local function dashboard(g)
 end
 
 function Interior.needle(g)
-    g:box(0, 0.023, 0, 0.006, 0.056, 0.005, 0x01b64c2e)
+    g:box(0, 0.023, 0, 0.006, 0.056, 0.005, backlit + 0xb64c2e)
     g:tube(0,0,0, 0,0,0.005, 0.009,0.008,8,cabin)
 end
 

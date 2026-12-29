@@ -9,6 +9,7 @@
 #include "graphics/color.hpp"
 #include "graphics/draw_list.hpp"
 #include "graphics/geometry.hpp"
+#include "graphics/looking_glass.hpp"
 #include "graphics/placements.hpp"
 #include "graphics/renderer_binding.hpp"
 
@@ -96,7 +97,27 @@ class Renderer {
     }
 
     void bakeSky() { scene().sky.advance(); }
-    bool beginReflection(float height, int width) { return scene().targets.reflect(height, Uint32(width)); }
+    // The mirror image of the world in level water. It keeps the proportions of the canvas.
+    bool beginReflection(float height, int widest) {
+        const auto w = std::min(width(), Uint32(widest));
+        glass.reset();
+        waterLevel = height;
+        return w && scene().targets.reflect({w, std::max(1u, w * gpu::height() / width())});
+    }
+
+    // The room as a mirror on the wall shows it, from the mirrored camera. It takes the place of the water.
+    bool beginGlass(const LookingGlass& shown, double x, double y, double z, double tx, double ty, double tz,
+                    float fov, int widest, float seconds, sol::optional<float> farPlane) {
+        const auto [w, h] = shown.pixels(width(), height(), widest);
+        if (!scene().targets.reflect({Uint32(w), Uint32(h)})) return false;
+        glass = shown;
+        view = aim(x, y, z, tx, ty, tz, fov);
+        scene().frame.time = seconds;
+        scene().frame.contactCount = 0;
+        shoot(0, shown.crop(perspective(farPlane), scene().frame.jitter), relativeTo(view.position, x, y, z));
+        scene().recorder.background(BLACK, BLACK);
+        return true;
+    }
     void endReflection() { finish(); }
 
     bool effects(const std::string& fragment) { return scene().post.setup(fragment); }
@@ -157,6 +178,11 @@ class Renderer {
         shine({x, y, z}, radius, rgb, intensity, rpc::Mount::moving);
     }
 
+    // A lamp that shines one way, such as the headlights of a car.
+    void spotLight(Vector3 position, float range, const Cone& cone, uint32_t rgb, float intensity) {
+        shine(position, range, rgb, intensity, rpc::Mount::moving, cone);
+    }
+
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) {
         scene().lamps.publish({x, y, z});
@@ -174,7 +200,10 @@ class Renderer {
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }
-    void lampShadows(bool enabled) { scene().lamps.shadows().enable(enabled); }
+    void lampShadows(bool enabled) {
+        scene().lamps.shadows().enable(enabled);
+        scene().lamps.spots().enable(enabled);
+    }
 
     // Texels per side of the generated materials.
     void grain(int texels) { scene().materials.bake(texels); }
@@ -205,6 +234,29 @@ class Renderer {
         atlas.finish(*cube, SDL_GetTicksNS() * 1e-9);
         list.clear();
         cube.reset();
+    }
+
+    // Collect everything in front of the next moving lamp. A range of zero means there is none left.
+    std::tuple<float, float, float, float, float> beginSpot(int place) {
+        const auto& spots = scene().lamps.spots();
+        spot = spots.next(place);
+        if (!spot) return {};
+        const auto& lamp = spots.at(*spot);
+        start(1, Spots::clip(lamp), lamp.position);
+        const auto& atlas = scene().lamps.shadows();
+        pass.reset(atlas.beginSpot(*spot));
+        scene().recorder.begin(pass.get(), {SDL_GPU_TEXTUREFORMAT_INVALID, atlas.format()}, Program::depth,
+                               scene().frame);
+        return {lamp.position.x, lamp.position.y, lamp.position.z, lamp.range,
+                std::atan2(lamp.cone.axis.x, -lamp.cone.axis.z)};
+    }
+
+    // Return the place to continue with.
+    int endSpot() {
+        if (!spot) throw std::logic_error("No moving lamp selected");
+        submit();
+        pass.reset();
+        return *std::exchange(spot, std::nullopt) + 1;
     }
 
     // Panes cover the finished scenery and figures. Light in the air lies in front of both.
@@ -324,9 +376,10 @@ class Renderer {
                                                world.targets.surfaces().depth, depthScale});
     }
 
-    void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount) {
+    void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,
+               std::optional<Cone> cone = {}) {
         if (radius <= 0 || intensity <= 0) return;
-        scene().lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount});
+        scene().lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount, cone});
     }
 
     void cast(int layer, bool clamp) {
@@ -352,7 +405,7 @@ class Renderer {
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
         depthScale = {projection.m14, projection.m10};
         scene().frame.eye = view.position;
-        scene().frame.reflectionPlane = scene().targets.reflectionPlane();
+        hang(scene().targets.reflected());
         clip = MatrixMultiply(rotation, projection);
         if (pass == 0) clip = cameraClip(clip, eyeOffset);
         start(pass, clip, view.position);
@@ -366,6 +419,17 @@ class Renderer {
         scene().recorder.begin(renderPass, format, Program::world, scene().frame);
     }
 
+    // Tell the scene where the image of its mirror or of the water belongs.
+    void hang(float state) {
+        auto& frame = scene().frame;
+        const bool drawing = state < 0;
+        frame.reflectionPlane = {waterLevel, glass && !drawing ? 0 : state};
+        frame.glass = {};
+        if (!glass || state == 0) return;
+        const float share = drawing ? 0 : state > 1 ? glass->strength : -glass->strength;
+        frame.glass = {glass->plane(share, drawing), glass->opening()};
+    }
+
     // Tell every surface what the last frame saw. To collect frames, also shift the picture by a part of a pixel.
     // Return the shifted clip matrix, which only draws. The game still projects points with the resting one.
     Matrix follow(const Matrix& clip, Vector3 origin, bool collects) {
@@ -377,8 +441,8 @@ class Renderer {
         frame.previousTime = last.time;
         seen = View{clip, origin, frame.time};
         remember(scene().post.echo());
+        frame.jitter = collects ? scene().post.jitter() : Vector2{};
         if (!collects) return clip;
-        frame.jitter = scene().post.jitter();
         frame.tracking = 1;
         const auto drawn = MatrixMultiply(clip, MatrixTranslate(frame.jitter.x, frame.jitter.y, 0));
         frame.viewProjection = MatrixToFloatV(drawn);
@@ -425,12 +489,15 @@ class Renderer {
     DrawList list;
     int segments{};
     bool nearLayer{};
-    std::optional<int> cube;
+    std::optional<int> cube, spot;
+    PassHandle pass;
     std::vector<Placement> placements;
     Matrix transform{}, clip{};
     Camera3D view{};
     Vector2 depthScale{};
     std::optional<View> seen;
+    std::optional<LookingGlass> glass;
+    float waterLevel{};
 };
 } // namespace
 

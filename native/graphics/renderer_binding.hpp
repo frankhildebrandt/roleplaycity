@@ -5,6 +5,8 @@
 #include "color.hpp"
 #include "film_settings.hpp"
 #include "grade.hpp"
+#include "looking_glass.hpp"
+#include "spots.hpp"
 #include "objects.hpp"
 #include "plumes.hpp"
 #include "object_groups.hpp"
@@ -113,6 +115,21 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                      float range, float edge, uint32_t rgb, float power, float haze) {
         renderer.beam({{x, y, z}, range, Vector3Normalize({dx, dy, dz}), edge, adapted(linear(color(rgb))) * power, haze});
     });
+    // The direction, the range and half the width at a distance of one. The table may add a line above which the light
+    // ends, half the distance between two headlights and the way to the first wall.
+    renderer.set_function("spotLight", [](Renderer& renderer, float x, float y, float z, float dx, float dy, float dz,
+                                          float range, float slope, uint32_t rgb, float power,
+                                          sol::optional<sol::table> shape) {
+        rpc::Cone cone{Vector3Normalize({dx, dy, dz}), slope};
+        if (shape) {
+            cone.lift = shape->get_or("lift", cone.lift);
+            cone.twin = shape->get_or("twin", cone.twin);
+            cone.stop = shape->get_or("stop", cone.stop);
+        }
+        renderer.spotLight({x, y, z}, range, cone, rgb, power);
+    });
+    renderer.set_function("beginSpot", &Renderer::beginSpot);
+    renderer.set_function("endSpot", &Renderer::endSpot);
     // Five numbers per lamp: place, colour and power.
     renderer.set_function("skyline", [](Renderer& renderer, sol::table values) {
         renderer.skyline(readRows<5, DistantLamp>(values, [](auto at, uint32_t rgb) {
@@ -136,6 +153,17 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("atmosphere", &Renderer::atmosphere);
     renderer.set_function("beginReflection", [](Renderer& renderer, float height, sol::optional<int> width) {
         return renderer.beginReflection(height, std::clamp(width.value_or(640), 640, 1920));
+    });
+    // The glass on the wall and its part of the picture, then the mirrored camera and the widest image.
+    renderer.set_function("beginGlass", [](Renderer& renderer, sol::table glass, sol::table camera, float fov,
+                                           int widest, float seconds, sol::optional<float> farPlane) {
+        const auto at = [&](const char* name) { return glass.get<float>(name); };
+        const sol::table eye = camera["eye"], target = camera["target"];
+        const auto place = [](const sol::table& point, const char* name) { return point.get<double>(name); };
+        return renderer.beginGlass({{at("nx"), at("nz")}, at("depth"), at("left"), at("right"), at("bottom"),
+                                    at("top"), at("share")},
+                                   place(eye, "x"), place(eye, "y"), place(eye, "z"), place(target, "x"),
+                                   place(target, "y"), place(target, "z"), fov, widest, seconds, farPlane);
     });
     renderer.set_function("endReflection", &Renderer::endReflection);
     renderer.set_function("particles", &Renderer::particles);

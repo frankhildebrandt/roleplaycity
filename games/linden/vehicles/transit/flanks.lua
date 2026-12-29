@@ -1,5 +1,6 @@
 local Body = require("games.linden.vehicles.transit.bodywork")
 local Frames = require("games.linden.vehicles.transit.frames")
+local Glass = require("games.linden.vehicles.glass")
 local quad = require("games.linden.vehicles.surfaces").quad
 local trim, glass, rail = 0x152832, 0x15395969, 0xffb526
 
@@ -13,6 +14,7 @@ local function door(g, first, last, near)
     g:box(1.13,0.341,center, 0.08,0.193,depth,trim)
     g:box(1.136,1.114,center, 0.065,0.068,depth,trim)
     g:box(1.131,2.277,center, 0.064,0.163,depth,glass)
+    Glass.flank(g, 1, 1.15, first, last, 1.148, 2.196)
     if not near then return end
     g:box(1.075,0.399,center, 0.142,0.025,depth,rail)
     g:box(1.176,1.236,center, 0.018,1.961,0.014,0x596c74)
@@ -73,6 +75,7 @@ local function panes(g, s, first, last, posts, near)
     g:box(s*1.125,2.273,z, 0.068,0.173,last-first,glass)
     if near then g:box(s*1.133,2.177,z, 0.062,0.034,last-first,trim) end
     local function opening(a, b)
+        Glass.flank(g, s, 1.15, a, b, 1.104, 2.187)
         if near then Frames.side(g, s*1.166, a,b, 1.104,2.16,0.084,trim) end
     end
     for _, post in ipairs(posts) do

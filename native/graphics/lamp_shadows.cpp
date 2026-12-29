@@ -17,7 +17,7 @@ bool same(Vector3 a, Vector3 b) {
 
 namespace rpc {
 #ifdef RPC_GPU
-LampShadows::LampShadows() : atlas(side * size, faces), places(side * side) {}
+LampShadows::LampShadows() : atlas(side * size, faces + 1), places(side * side) {}
 LampShadows::~LampShadows() = default;
 #else
 LampShadows::LampShadows() : places(side * side) {
@@ -101,6 +101,11 @@ std::optional<int> LampShadows::stale(double now) const {
 }
 
 #ifdef RPC_GPU
+SDL_GPURenderPass* LampShadows::beginSpot(int place) const {
+    constexpr int part = side * size / Spots::side;
+    return atlas.begin(Spots::layer, {place % Spots::side * part, place / Spots::side * part, part, part});
+}
+
 SDL_GPURenderPass* LampShadows::begin(int place, int face) const {
     return atlas.begin(face, {place % side * size, place / side * size, size, size});
 }

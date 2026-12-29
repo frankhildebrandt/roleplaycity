@@ -1,3 +1,4 @@
+local clear = require("games.linden.vehicles.glass").clear
 local quad = require("games.linden.vehicles.surfaces").quad
 local Probe = {}
 Probe.__index = Probe
@@ -14,7 +15,9 @@ local function point(car, x,y,z)
     return {x,y,z}
 end
 
+-- Clear glass blocks no view.
 function Probe:triangle(x,y,z, u,v,w, a,b,c, color)
+    if color == clear then return end
     local nx = (v-y)*(c-z)-(w-z)*(b-y)
     local ny = (w-z)*(a-x)-(u-x)*(c-z)
     local nz = (u-x)*(b-y)-(v-y)*(a-x)

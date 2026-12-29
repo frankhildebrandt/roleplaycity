@@ -11,7 +11,7 @@ Options.pages = {
         {"detail", "Geometriedetails", {"Niedrig", "Mittel", "Hoch", "Ultra"}, 2, "Modelle, Materialien, Lampenschatten"},
         {"lod", "Detaildistanz (LOD)", {"75 %", "100 %", "125 %", "150 %", "175 %", "200 %", "225 %", "250 %", "275 %"}, 2,
          "Höher hält feine Modelle länger sichtbar und braucht mehr Leistung"},
-        {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Spiegelbilder auf nassen Straßen mit bis zu 1920 Pixeln Breite"},
+        {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Wandspiegel und nasse Straßen mit bis zu 1920 Pixeln Breite"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°", "78°", "83°", "88°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
         {"scale", "Renderauflösung", {"67 %", "77 %", "100 %", "150 %"}, 3, "Weniger ist schneller, am besten mit TAA"},
