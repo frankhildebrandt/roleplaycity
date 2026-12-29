@@ -77,6 +77,7 @@ treff = {
 Nach dem Neustart öffnet ein Klick auf **Treff** diese Ansicht. Für größere Apps kann der Eintrag auch `treff = require("games.linden.devices.treff")` lauten. Die eigene Datei gibt dann die Tabelle zurück.
 
 - `draw(ui, view, hud, time)` zeichnet innerhalb des [Geräterahmens](../games/linden/devices/frame.lua). Nutze `ui.w` und `ui.h`. Der Bereich von y = 90 bis `ui.h - 28` steht unterhalb der Titelleiste zur Verfügung. Mausposition, Skalierung und Trefferflächen werden gemeinsam umgerechnet.
+- `control(view, hud, dt)` läuft optional einmal vor den Tastenkürzeln. Gib während der Texteingabe `true` zurück, damit Buchstaben wie P und T im Textfeld landen. Das Beispiel [Firmen](../games/linden/business/app.lua) nutzt das für Namen und Beträge.
 - Schaltflächen mit `@` am Anfang rufen `press(action, view, hud)` der geöffneten App auf. Die Kennung kommt ohne `@` an. Die Symbole stehen in [icons.lua](../games/linden/devices/icons.lua). Ein fehlendes Symbol erhält ein einfaches Raster.
 - `hud.dispatch("wave")` nutzt die normale Spielaktion. Für neue Aktionen prüft der [Server](../games/linden/init.lua) die Regeln. Gezielte Nachrichten zwischen Personen verarbeitet der [Telefondienst](../games/linden/social/exchange.lua). Die Darstellung kennt weder Dateipfade des Gegenübers noch dessen Nachrichten an andere Spieler.
 

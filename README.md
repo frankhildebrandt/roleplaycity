@@ -36,7 +36,17 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 ![Nachrichten und geteilter Standort am Lindenkai](docs/chat.png)
 
-[Bedienung, Gesprächsregeln und eigene Lua-Apps](docs/geraete.md)
+[Bedienung und eigene Lua-Apps](docs/geraete.md) · [SMS und Gruppen](docs/smartphone.md) · [Kamera und Inselgram](docs/inselgram.md)
+
+## Gemeinsam auf der Insel leben
+
+[Inselleben zu zweit ausprobieren](docs/inselleben.md) führt euch vom ersten Kontakt bis zur gemeinsamen Fahrt und zum Einzug im Möwenhof. Der lokale Teststand verwendet eigene Profile. Beide Spielgeräte und der Server brauchen denselben Stand.
+
+- **J → Z** öffnet [Gesten zu zweit](docs/emotes.md#zu-zweit). Mit **I → B → Taschen** kannst du [einen Artikel übergeben](docs/wirtschaft.md). Beides braucht die Zustimmung der anderen Person.
+- **T → Wohnen** zeigt die vier [Wohnungen im Möwenhof](docs/moewenhof.md) mit Grundriss, Schlüsseln, Klingel und Einrichtung.
+- **T → Firmen** öffnet das [Auftragsbuch](docs/unternehmen.md). Ihr könnt einen Betrieb gründen, Arbeitsverträge schließen, Waren bestellen und Rechnungen stellen.
+
+Im [Ortsplan](docs/ortsplan.md) stehen zwölf Vorschläge für das Stadtleben und zehn ungewöhnliche Ziele für spätere Bauabschnitte.
 
 ## Die Insel erkunden und bebauen
 
@@ -154,7 +164,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 10 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Auf beiden Geräten denselben Stand mit [Protokollversion 19](engine/protocol.lua) verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank
@@ -172,6 +182,7 @@ Der Server läuft, solange das Fenster auf Gerät 1 geöffnet ist. Für einen se
 
 ```sh
 ctest --test-dir build --output-on-failure
+./build/roleplaycity test life
 ./build/roleplaycity check
 ./build/roleplaycity check3d
 ./build/roleplaycity check3d devices
@@ -192,4 +203,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Zehn [Autos](docs/autos.md) lassen sich fahren. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Im Möwenhof sind die freien Wohnungen für Besichtigungen offen. Für ein vergebenes Zuhause braucht ihr einen Schlüssel oder eine Einladung. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Zehn [Autos](docs/autos.md) lassen sich fahren. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
