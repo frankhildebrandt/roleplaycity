@@ -103,6 +103,7 @@ end
 return function(site)
     require("games.linden.klint.transit.depot.dispatch")(site)
     require("games.linden.klint.transit.depot.workshop")(site)
+    require("games.linden.klint.transit.depot.apron")(site)
     require("games.linden.klint.transit.depot.fuel")(site)
     perimeter(site)
     site.part(throat,1032,12082,0)

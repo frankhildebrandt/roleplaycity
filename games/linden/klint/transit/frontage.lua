@@ -124,11 +124,9 @@ local function fixture(site,kind,x,z)
 end
 
 return function(site)
-    street(site,-362,13031,-188,13031)
-    street(site,-188,13031,-149,13021)
-    street(site,-149,13021,14,13021)
-    street(site,14,13021,56,13031)
-    street(site,220,13031,114,13031)
+    for _,road in ipairs(require("games.linden.klint.transit.access")) do
+        street(site,unpack(road))
+    end
     for x=-352,-212,20 do barrier(site,x,13025.55,0,19.92) end
     barrier(site,211,13025.55,0,20)
     barrier(site,-366.46,13031,90,7.5)

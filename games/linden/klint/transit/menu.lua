@@ -9,6 +9,7 @@ function Menu.prompt(view,fonts)
     if not p then return end
     local text = "N   ·   Bus ab "..p.name
     if p.kind=="bay" then text=text.."   /   Bay "..p.platform end
+    if p.kind=="island" then text=text.."   /   0"..p.platform.."  "..Routes.lines[p.platform].name end
     local w,h = window.size()
     local width = math.min(w-24,fonts.bold:width(text,15,0)+36)
     overlay.rect((w-width)/2,h-68,width,38,10,0xee11232a)
@@ -19,13 +20,13 @@ end
 function Menu:select(index)
     self.index = (index-1)%#self.stop.lines+1
     self.n = self.stop.lines[self.index]
-    self.options = {}
-    local current
-    for _,id in ipairs(Routes.lines[self.n].path) do
-        if id == self.stop.id then current = #self.options+1 end
-        self.options[#self.options+1] = id
+    self.options = Routes.lines[self.n].path
+    for i,id in ipairs(self.options) do
+        if id == self.stop.id then
+            self.row = i == #self.options and i-1 or i+1
+            return
+        end
     end
-    self.row = current%#self.options+1
 end
 
 function Menu.open(hud,p)

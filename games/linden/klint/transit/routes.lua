@@ -20,8 +20,8 @@ end
 
 point("hook","Ironhook",-136,12707,90,"pole")
 point("pier","Mist Wharf",401,11548.9,0,"pole")
-point("slate","Slate Row",-208,11791.5,180)
-point("works","Cinder Works",-202,12064.5,0)
+point("slate","Slate Row",-198,11791.5,180)
+point("works","Cinder Works",-197,12064.5,0)
 point("press","Press Lane",246,11887.5,180)
 point("park","Ravenmere Park",319.5,11946,-90)
 point("market","Rook Market",355,11776.5,0)
@@ -33,6 +33,7 @@ point("ash","Ashbank",1015,11887.5,180)
 point("depot","Eastbank Depot",1050,12079.5,180)
 point("yard","Spindle Yard",951,12175.5,180)
 point("pilot","Pilot Bridge",665,12256.5,0)
+point("breakers","The Breakers",834,12744.2,2)
 
 local function line(...)
     local n = #Routes.lines+1
@@ -51,7 +52,7 @@ local function line(...)
 end
 
 line("field","hook","bank","central")
-line("field","hook","crown","bank","central")
+line("field","hook","central","bank","crown","breakers")
 line("field","hook","central","press","works","slate")
 line("field","hook","bank","central","pilot","depot","yard")
 line("field","hook","central","press","park","market","pier")

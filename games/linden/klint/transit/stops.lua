@@ -15,6 +15,19 @@ local function pole(k)
     for i=0,5 do k:box(0,1.812-0.085*i,0.095,0.295,0.023,0.009,i==0 and amber or navy) end
 end
 
+local function landing(k)
+    k:box(0,0.014,0.14,8.2,0.16,3.54,M.flags+0x837d70)
+    if k.detail > 1 then return end
+    for i=-3,3 do k:box(i*1.065,0.096,0.14,0.025,0.006,3.54,iron) end
+    for s=-1,1,2 do
+        k:box(s*3.39,0.36,-1.16,1.14,0.57,0.81,M.concrete+0x756e63)
+        k:box(s*3.39,0.644,-1.16,0.99,0.028,0.68,M.soil+0x372c23)
+        for i=-1,1 do
+            k:oval(s*3.39+i*0.28,0.79,-1.16,0.295,0.24,0.3,6,M.leaves+0x354932)
+        end
+    end
+end
+
 local function shelter(k)
     if k.detail == 3 then return end
     k:box(0,2.93,0,5.83,0.18,2.28,navy)
@@ -60,6 +73,13 @@ local function build(site,p)
         site.sign(label,x+s*d*0.081,2.69,z+c*d*0.081,angle,0.211,0xffbb4e)
     end
     if p.kind then return end
+    if p.id == "breakers" then
+        site.part(landing,p.x,p.z,p.degrees)
+        for d=-1,1,2 do
+            x,z = pos(d*3.39,-1.16)
+            site.solid(x,z,1.14,0.81,0.92,0,p.degrees)
+        end
+    end
     site.part(shelter,p.x,p.z,p.degrees)
     x,z = pos(0,-0.97)
     site.solid(x,z,5.5,0.14,2.94,0,p.degrees)

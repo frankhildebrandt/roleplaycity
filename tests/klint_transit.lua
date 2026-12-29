@@ -74,3 +74,36 @@ for id=1,30 do
     filled = filled+1
 end
 assert(filled>1 and filled<30)
+
+-- Walk straight up to each seat, sit facing the carriageway and return to the same spot.
+local seats = 0
+local bounds = require("games.linden.klint.plan").bounds
+world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
+    if not cell.transit then return end
+    for _,seat in ipairs(cell.transit.seats) do
+        local x,z = seat.x-math.sin(seat.yaw)*0.88,seat.z-math.cos(seat.yaw)*0.88
+        rider.x,rider.z = x,z
+        local where = ("seat at %.2f / %.2f"):format(seat.x,seat.z)
+        assert(not world:blocked(x,z,Game.radius),where)
+        assert(Game.action(world,rider,{rider},"use") and rider.state.sitting,where)
+        assert(rider.x==seat.x and rider.z==seat.z and not Routes.near(rider),where)
+        assert(Game.action(world,rider,{rider},"use") and rider.x==x and rider.z==z,where)
+        seats = seats+1
+    end
+end)
+assert(seats>=104)
+print(("Klint Transit · %d seats"):format(seats))
+
+-- Sample both sides of the airport loop approaches, including the bends by the quay.
+for _,r in ipairs(require("games.linden.klint.transit.access")) do
+    local x,z,u,v = unpack(r)
+    local dx,dz = u-x,v-z
+    local length = math.sqrt(dx*dx+dz*dz)
+    for i=0,math.ceil(length) do
+        local t = i/math.ceil(length)
+        for side=-1,1,2 do
+            local a,b = x+t*dx-side*1.7*dz/length,z+t*dz+side*1.7*dx/length
+            assert(not world:blocked(a,b,1.1),("airport access at %.2f / %.2f"):format(a,b))
+        end
+    end
+end
