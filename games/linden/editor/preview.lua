@@ -73,8 +73,9 @@ function Preview:angle(index)
 end
 
 -- Strip occluders only from the preview, never from a saved or replicated selection.
-function Preview:selection(look, facial)
+function Preview:selection(look, facial, gallery)
     self.notice = nil
+    if gallery then return Look.encode(look) end
     if self.region then return Look.encode(look) end
     local overrides = self.clear and facial and clearFace or self.zoom >= 0.5 and closeup(self.view, look)
     local unmask = self.zoom >= 0.5 and self.view ~= "full" and self.view ~= "mascot" and Outfit.masked(look)
@@ -99,7 +100,7 @@ end
 
 function Preview:draw(renderer, look, layout, time)
     local w, h, zoom = layout.stage, layout.h, self.zoom
-    self.player.state.look = self:selection(look, layout.facial)
+    self.player.state.look = self:selection(look, layout.facial, layout.gallery)
     local distance, target, height, cx, cy = Framing.place(self, renderer, look, layout, time)
     overlay.clear(0x10232b)
     overlay.glow(w / 2, h * 0.43, w * 0.86, h * 0.86, 0x82a59f)

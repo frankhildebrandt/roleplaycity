@@ -5,6 +5,8 @@ local History = require("games.linden.editor.history")
 local Layout = require("games.linden.editor.layout")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
+local Roles = require("games.linden.editor.roles")
+local Pieces = require("games.linden.character.separates")
 local Panel = require("games.linden.editor.wardrobe_panel")
 local Picker = {layout = Panel.layout, draw = Panel.draw, wardrobe = true}
 Picker.__index = Picker
@@ -40,7 +42,7 @@ local function choices(entry, owned)
 end
 
 function Picker:chosen()
-    return Dressing.value(self.draft, self.catalogue.field)
+    return self.role or Dressing.value(self.draft, self.catalogue.field)
 end
 
 function Picker:filter(group)
@@ -52,9 +54,18 @@ function Picker:filter(group)
 end
 
 -- Every trial starts at the same outfit. Merely paging past a one-piece must not clear other layers.
+function Picker:trial(id, tile)
+    local look = Look.decode(self.source)
+    if self.role then return Roles.fit(look, id) end
+    if tile then Pieces.unpack(look) end
+    Dressing.set(look, self.catalogue.field, id)
+    return look
+end
+
 local function select(picker, id)
-    picker.draft = Look.decode(picker.source)
-    Dressing.set(picker.draft, picker.catalogue.field, id)
+    picker.draft = picker:trial(id)
+    if picker.role then picker.role = id end
+    picker.index = nil
     for i, group in ipairs(picker.groups) do
         for _, value in ipairs(group.ids) do
             if value == id then return picker:filter(i) end
@@ -72,6 +83,20 @@ function Picker.new(draft, entry, view, owned)
     }, Picker)
     self.history = History.new(self.chosen, select)
     select(self, Dressing.value(draft, field))
+    if not self.group then self:filter(1) end
+    return self
+end
+
+-- A gallery trial keeps the personal draft through paging, undo and switches between collections.
+function Picker.gallery(editor)
+    local original = editor.role and editor.custom or editor.draft
+    local self = setmetatable({
+        source = Look.encode(original), groups = Roles.groups, tiles = {}, wheel = 0,
+        catalogue = {title = "Rollenlooks", labels = Roles.labels, view = "full"},
+        role = editor.role or 0, empty = 0, beforeZoom = editor.preview.zoom,
+    }, Picker)
+    self.history = History.new(self.chosen, select)
+    select(self, self.role)
     if not self.group then self:filter(1) end
     return self
 end

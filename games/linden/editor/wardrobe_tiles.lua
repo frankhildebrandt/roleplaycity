@@ -3,7 +3,6 @@ local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
 local Framing = require("games.linden.editor.framing")
 local Layout = require("games.linden.editor.layout")
-local Look = require("games.linden.character.look")
 local Pieces = require("games.linden.character.separates")
 local Preview = require("games.linden.editor.preview")
 local Wardrobe = require("games.linden.character.wardrobe")
@@ -11,9 +10,7 @@ local Tiles = {}
 
 -- Free the view of a covered item in its thumbnail. The large preview retains the outfit.
 local function fitting(picker, id)
-    local look, cat = Look.decode(picker.source), picker.catalogue
-    Pieces.unpack(look)
-    Dressing.set(look, cat.field, id)
+    local look, cat = picker:trial(id, true), picker.catalogue
     if cat.field == "shirt" or cat.field == "top" then
         look.coat, look.jacket = 1, 1
     elseif cat.field == "armSide" or cat.field == "armEnd" then

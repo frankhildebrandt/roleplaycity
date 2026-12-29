@@ -64,5 +64,28 @@ for _, width in ipairs({1280, 560}) do
         assert(window.screenshot(("build/rollenwahl-%d-%d.png"):format(width, editor.role or 0)))
         window.finish()
     end
+    Roles.move(editor, -(editor.role or 0))
+    editor.preview.view = "briefs"
+    editor:gallery()
+    local picker = editor.picker
+    for group, items in ipairs(Roles.groups) do
+        picker:filter(group)
+        picker:choose(1)
+        local l = editor:layout()
+        assert(l.gallery and l.groups[group].selected and #l.rows > 0 and picker:chosen() == items.ids[1])
+        editor:render(renderer, 0)
+        assert(window.screenshot(("build/rollengalerie-%d-%d.png"):format(width, group)))
+        window.finish()
+        picker:choose(#items.ids)
+        editor.preview.zoom = 1
+        editor:render(renderer, 0)
+        assert(editor.preview.player.state.look == Look.encode(picker.draft) and not editor.preview.notice)
+        editor.preview.zoom = 0
+        assert(picker.index >= picker.first and picker.index < picker.first + picker.capacity)
+        window.finish()
+    end
+    editor:cancel()
+    assert(editor.preview.view == "briefs")
+    editor.preview.view = "full"
 end
 print(("PASS roles | %d roles on both rigs and two fitting-room widths"):format(#Roles))

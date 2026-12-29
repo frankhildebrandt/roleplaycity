@@ -50,6 +50,62 @@ local function fitting(body)
     assert(not editor.role and not editor.active and not editor.custom)
 end
 
+-- The role gallery previews on our own character. Cancelling leaves the selected outfit untouched.
+local function gallery(body)
+    local p = Look.neutral()
+    p.body, p.bust, p.chest, p.briefs, p.coat, p.hair, p.top = body, 6.8125, 8.625, 27, 21, 12, 4
+    local source = Look.encode(p)
+    local editor = Editor.new({name = "Mika", hidden = true})
+    editor:prepare(source)
+    editor:gallery()
+    assert(not editor.picker)
+    editor.mode = "shop"
+    editor:select(5)
+    editor.preview.zoom = 0.75
+    editor:gallery()
+    local picker = editor.picker
+    assert(picker:chosen() == 0 and not picker.index and editor.preview.zoom == 0)
+    local count = 0
+    for i, group in ipairs(Roles.groups) do
+        picker:filter(i)
+        for j, id in ipairs(group.ids) do
+            count = count + 1
+            assert(id == count and Roles.labels[id] == Roles[id][1])
+            picker:choose(j)
+            assert(picker.index == j and picker:chosen() == id and picker.group == i)
+            local fitted = Look.encode(Roles.fit(p, id))
+            assert(Look.encode(picker.draft) == fitted and Look.encode(picker:trial(id, true)) == fitted)
+            assert(Look.encode(editor.draft) == source)
+        end
+    end
+    assert(count == #Roles)
+    picker:reset()
+    assert(picker:chosen() == 0 and not picker.index and Look.encode(picker.draft) == source)
+    picker.history:step(picker, true)
+    assert(picker:chosen() == count)
+    picker.history:step(picker, false)
+    assert(picker:chosen() == 0)
+    editor:cancel()
+    assert(not editor.picker and not editor.role and editor.preview.zoom == 0.75)
+    Roles.move(editor, 3)
+    editor:gallery()
+    picker = editor.picker
+    assert(picker:chosen() == 3 and picker.group == 1 and picker.index == 3)
+    picker:filter(2)
+    picker:choose(1)
+    editor:save()
+    assert(editor.active and not editor.picker and editor.role == Roles.groups[2].ids[1])
+    editor.history:step(editor, true)
+    assert(editor.role == 3)
+    editor:gallery()
+    editor.picker:reset()
+    editor:save()
+    assert(not editor.picker and not editor.role and Look.encode(editor.draft) == source)
+    editor:cancel()
+end
+
 fitting(1)
 fitting(2)
+gallery(1)
+gallery(2)
 print("PASS roles | shop, preview, personal details, undo and wardrobe")

@@ -97,6 +97,7 @@ local function stage(editor, layout, over)
     if small and (#layout.sections > 0 or editor.picker) then
         local hint = editor.picker and "Pfeile wählen  ·  Mausrad blättert" or "Q / E   Bereich wechseln"
         if detail then hint = "Seiten aus Sicht der Figur" end
+        if layout.roles and over(layout.roles) then hint = "G   Galerie    ·    T   Nächster Look" end
         local width = fonts.body:width(hint, 12, 0) + 22
         rect(zoom.cx - width / 2, layout.h - 15, width, 15, 7, 0xb411232a)
         centered(fonts.body, hint, zoom.cx, layout.h - 8, 12, paper)
@@ -106,6 +107,7 @@ local function stage(editor, layout, over)
         if editor.page == 3 then hint = "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen" end
         if wardrobe then hint = "Q / E   Bereich    ·    F   Vorschau    ·    R   Ablegen" end
         if editor.picker then hint = "Pfeile   Auswählen    ·    Mausrad   Blättern    ·    Eingabe   Übernehmen" end
+        if layout.roles and over(layout.roles) then hint = "G   Galerie    ·    T   Weiter    ·    Umschalt + T   Zurück" end
         if over(layout.undo) or over(layout.redo) then hint = "Z   Rückgängig    ·    Y   Wiederholen" end
         local width = fonts.body:width(hint, 15, 0) + 24
         rect(zoom.cx - width * 0.5, layout.h - 27, width, 22, 11, 0xd411232a)
@@ -128,7 +130,7 @@ local function roles(editor, bar, over)
     chevron(bar.x + bar.w - 19, bar.cy, 1, mint)
     local title = editor.role and Roles[editor.role][1] or "Rollenlooks"
     local font, size = editor.fonts.bold, bar.h < 42 and 14 or 17
-    local hint = editor.role and ("%d/%d"):format(editor.role, #Roles) or "T"
+    local hint = editor.role and ("%d/%d"):format(editor.role, #Roles) or "G  Galerie"
     local badge = math.ceil(font:width(hint, size - 2, 0) + 14)
     local width = math.min(bar.w - badge - 76, font:width(title, size, 0))
     local x = bar.cx + (width - badge + 10) / 2

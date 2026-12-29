@@ -13,6 +13,7 @@ local Templates = require("games.linden.editor.templates")
 local Ownership = require("games.linden.character.ownership")
 local venue = require("games.linden.character.venues")
 local Account = require("games.linden.editor.account")
+local Roles = require("games.linden.editor.roles")
 local Sheet = require("games.linden.editor.sheet")
 local edit = require("games.linden.editor.input")
 local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm}
@@ -110,6 +111,12 @@ function Editor:listed()
     return Catalog.rows(self.page, self.section)[self.row].catalogue and self.row or 1
 end
 
+function Editor:gallery()
+    if self.mode ~= "shop" or self.page ~= 5 or self.picker then return end
+    self.picker = WardrobePicker.gallery(self)
+    self.drag, self.preview.zoom = nil, 0
+end
+
 function Editor:browse(row)
     self:choose(row)
     self.drag, self.preview.zoom = nil, 1
@@ -204,7 +211,7 @@ end
 
 function Editor:cancel()
     if self.picker then
-        if self.sheet then self.preview.zoom = self.picker.beforeZoom end
+        if self.picker.beforeZoom then self.preview.zoom = self.picker.beforeZoom end
         self.picker, self.drag = nil, nil
         return
     end
@@ -233,6 +240,7 @@ function Editor:save()
             self.preview.zoom = picker.beforeZoom
             return self.sheet:wear(picker:chosen())
         end
+        if picker.role then return Roles.move(self, picker.role - (self.role or 0)) end
         return self:set(picker.catalogue.field, picker:chosen())
     end
     if self.profile then return Account.submit(self) end

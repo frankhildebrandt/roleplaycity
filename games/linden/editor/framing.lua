@@ -4,6 +4,7 @@ local Framing = {}
 -- Spans are in metres at the rig's original height. Head and torso anchors follow eye height.
 local views = {
     face = {down = 0.040, height = 0.395, width = 0.31},
+    gallery = {down = 0.365, height = 1.38, width = 0.95},
     portrait = {down = 0.089, height = 0.54, width = 0.43},
     mask = {down = 0.056, height = 0.47, width = 0.36, yaw = 0.29},
     hair = {down = 0.062, height = 0.69, width = 0.49},
@@ -78,7 +79,8 @@ function Framing.place(preview, renderer, look, layout, time)
     local shoes = preview.view == "feet" and not preview.region
     if shoes and preview.notice then top = top - 31 end
     local fit = math.min(1, (top - 10) / (0.9 * h))
-    local view = preview.region or fitting(views[preview.view or (layout.facial and "face" or "portrait")], look)
+    local name = layout.gallery and "gallery" or preview.view or (layout.facial and "face" or "portrait")
+    local view = preview.region or fitting(views[name], look)
     local scale = Stature.scale(look.body, look.height)
     local eye = Stature.eyeHeight(look.body, false, look.height)
     local y = view.down and eye - view.down * scale or (view.y or 0.87) * scale
