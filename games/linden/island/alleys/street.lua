@@ -19,7 +19,7 @@ return function(door)
         local a, b = x + dx*distance, z + dz*distance
         local left = Lanes.nearest(a-dz*r, b+dx*r)
         local right = Lanes.nearest(a+dz*r, b-dx*r)
-        distance = distance + (math.min(left, right) - 0.18)/cosine
+        distance = distance + (math.min(left, right) - 0.06)/cosine
     end
     return distance
 end

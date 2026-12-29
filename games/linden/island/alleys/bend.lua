@@ -40,7 +40,7 @@ return function(plan)
 
     -- Three café terraces. Walk behind the tables and come out beside the limes.
     lane(-161,203.5, -148,203.5)
-    lane(-161,203.5, -161,211)
+    lane(-161,203.5, -161,211.36)
     plan:lane(1.34, -85,203.48, -73.75,203.48)
     lane(-85,203.6, -85,206.3)
     lane(149.75,204.5, 166.5,204.5)

@@ -5,15 +5,15 @@ return function(plan)
         plan:add("path", x, z, u, v)
     end
 
-    -- Clinic wing, service doors, lake house and the four guest rooms beside reception.
+    -- Clinic wing, service door and lake house.
     walk(-126, -126.05, -124.5, -124.19)
     walk(-3564, -722.2, -3556.95, -720.88)
     walk(1302.04, -2409.65, 1303.96, -2400)
     plan:add("step", 1301.35, -2409.65, 1304.65, -2407.9)
-    for i = 0, 3 do
-        local x = 3120.474 + i*6
-        walk(x-0.7, -2117.8, x+0.7, -2109)
-    end
+
+    -- The motel gallery already serves every room. Follow its oak edge past the car.
+    plan:lane(1.34, 3116,-2109, 3116,-2114.7)
+    plan:add("lane", 3115.33, -2115.57, 3139.2, -2114.03)
 
     -- Three entrances to the paved lanes inside Seilerhof and Zinkhof.
     for _, z in ipairs({-157, -145, -134.6}) do walk(213.4, z-1.08, 217.68, z+1.08) end

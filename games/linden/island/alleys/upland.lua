@@ -29,7 +29,8 @@ return function(plan)
     lane(-914.8,-3968, -894,-3968)
     lane(-914.5,-3928, -894,-3928)
     lane(-965,-3930.7, -965,-3907.5, -932,-3907.5)
-    lane(1274,-2400, 1303,-2400, 1303,-2390)
+    lane(1303,-2400, 1303,-2390)
+    lane(1274,-2399, 1274,-2391.35)
 
     -- Two quiet paths round the villa garden and a return between facing houses below.
     lane(-984,-6591, -967,-6591, -967,-6570)

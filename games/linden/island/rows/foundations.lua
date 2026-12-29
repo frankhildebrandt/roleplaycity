@@ -38,7 +38,7 @@ return function(height, fade)
         end
     end
 
-    return function(x, z)
+    local function land(x, z)
         local y, distance = height(x, z)
         local near = pads:at(x, z)
         if not near then return y, distance end
@@ -64,4 +64,5 @@ return function(height, fade)
         end
         return y + (target-y) * amount * fade((edge + 0.2) / 0.8), distance
     end
+    return require("games.linden.island.alleys.grade")(land, fade)
 end
