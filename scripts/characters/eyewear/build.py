@@ -15,6 +15,7 @@ from eyewear import finishes
 from eyewear.editions import editions
 from eyewear.front import Front
 from eyewear.profiles import CLEAR, SUN
+from eyewear.salzgold import salzgold
 from eyewear.shops import collection
 from eyewear.temples import temples
 from eyewear.territories import territories
@@ -26,8 +27,8 @@ from source import OUTPUT
 TEXTURE = "eyewear-finishes.png"
 
 
-def fitted(points):
-    """Keep the front rigid above the nose and transfer the change of head width to the arms."""
+def fitted(points, spread):
+    """Blend each temple's spread into the shared six-millimetre adjustment at the hinge."""
     x, y, z = points.T
     side = np.sign(x)
     front = np.clip((z-76)/64, 0, 1)
@@ -41,16 +42,16 @@ def fitted(points):
     delta = {
         "eyewearShort": np.column_stack((-.015*x, -112-.04*y, 7+4*front-1.6*pad)),
         "eyewearInset": np.column_stack((-2.5*side*width, zero, 6.4*front+5*pad-6*ear)),
-        "eyewearWide": np.column_stack((side*width*(10-4*front), zero, zero)),
+        "eyewearWide": np.column_stack((side*width*(spread+(6-spread)*front), zero, zero)),
         "eyewearReach": np.column_stack((zero, zero, -6*reach)),
         "eyewearEar": np.column_stack((zero, 20*ear, zero)),
     }
     return rest / 1000, {name: change / 1000 for name, change in delta.items()}
 
 
-def emit(rig, joints, name, part):
+def emit(rig, joints, name, part, spread):
     points, faces, uv = part.pair()
-    positions, targets = fitted(points)
+    positions, targets = fitted(points, spread)
     weights = np.zeros((len(points), len(joints)))
     weights[:, list(joints).index("head")] = 1
     faces = faces[:, ::-1]
@@ -59,19 +60,24 @@ def emit(rig, joints, name, part):
 
 
 def pack(rig):
-    """Rigid glasses repeat one head influence. Share the longest array, keeping each view's count."""
+    """Share the head influence and the 0..n-1 indices of full-length morphs as prefixes."""
     doc = rig.document
     sizes = []
-    for key in ("JOINTS_0", "WEIGHTS_0"):
-        indices = [m["primitives"][0]["attributes"][key] for m in doc["meshes"]]
-        views = [doc["bufferViews"][doc["accessors"][i]["bufferView"]] for i in indices]
+
+    def share(views):
         longest = max(views, key=lambda view: view["byteLength"])
         start = longest["byteOffset"]
         for view in views:
             offset, length = view["byteOffset"], view["byteLength"]
-            assert rig.binary[offset:offset+length] == rig.binary[start:start+length], key
+            assert rig.binary[offset:offset+length] == rig.binary[start:start+length]
             sizes.append((view, length))
             view["byteOffset"], view["byteLength"] = start, longest["byteLength"]
+
+    for key in ("JOINTS_0", "WEIGHTS_0"):
+        indices = [m["primitives"][0]["attributes"][key] for m in doc["meshes"]]
+        share([doc["bufferViews"][doc["accessors"][i]["bufferView"]] for i in indices])
+    share([doc["bufferViews"][a["sparse"]["indices"]["bufferView"]] for a in doc["accessors"]
+           if "sparse" in a and a["sparse"]["count"] == a["count"]])
     compact(rig)
     for view, length in sizes:
         view["byteLength"] = length
@@ -85,12 +91,12 @@ def bake(directory):
     directory.mkdir(parents=True, exist_ok=True)
     finishes.bake(directory / TEXTURE)
     original = (Front(index, cut) for index, cut in enumerate(CLEAR + SUN, 2))
-    for front in chain(original, editions(), collection(), territories()):
+    for front in chain(original, editions(), collection(), territories(), salzgold()):
         index = front.number
         front.build()
         temples(front)
-        emit(rig, joints, f"eyewearFrame{index}", front.frame)
-        emit(rig, joints, f"eyewearLens{index}", front.lens)
+        emit(rig, joints, f"eyewearFrame{index}", front.frame, front.temple_spread)
+        emit(rig, joints, f"eyewearLens{index}", front.lens, front.temple_spread)
     pack(rig)
     path = directory / "eyewear-catalog.glb"
     rig.save(path)

@@ -155,6 +155,7 @@ local jewellery = {
     group("Klassisch", 1, 2, 3, 4),
     {name = "Schichtwechsel", brand = "Molenbruch", ids = {5, 6, 7, 8}},
     {name = "Revierwechsel", brand = "Lotfaden", ids = {9, 10, 11, 12}},
+    {name = "Herren", brand = "Salzgold", ids = {13, 14, 15, 16}},
 }
 for _, key in ipairs(require("games.linden.character.details").jewellery) do groups[key] = jewellery end
 
