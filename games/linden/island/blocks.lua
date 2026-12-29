@@ -14,6 +14,9 @@ for _, site in pairs(require("games.linden.places.stories.sites")) do
     end
 end
 
+-- Pedestrians enter the yard on the south side of the weighbridge road.
+pave(270, 3431, 280, 3441)
+
 -- Market, quay promenade and smaller courts connected to the street.
 pave(-46, -100, 25, -46)
 pave(-74, -25, 74, 26)

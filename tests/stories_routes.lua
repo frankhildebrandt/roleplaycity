@@ -9,7 +9,7 @@ local Pace = require("tests.pace")
 local routes = {
     bogen = {"Bogensteig", "Seestraße"}, glutbucht = {"Glutpfad", "Seeweg"},
     wurzel = {"Wurzelweg", "Alte Forststraße"}, faerberei = {"Färberstich", "Marschchaussee"},
-    schrott = {"Schrottweg", "Dockbogen"},
+    schrott = {"Schrottweg", "Dockbogen", {x = 275, z = 3428}},
 }
 local roads = {}
 for _, road in ipairs(Atlas.roads) do roads[road.name] = road end
@@ -26,10 +26,10 @@ end
 
 -- Start on the old road and follow the rendered centreline, including every smoothed bend.
 local function approach(world, target)
-    local name, from = unpack(routes[target.id])
+    local name, from, turn = unpack(routes[target.id])
     local road = assert(roads[name])
     local points = road.points
-    assert(joins(points[1], roads[from]) and joins(target, road), name)
+    assert(joins(points[1], roads[from]) and joins(turn or target, road), name)
     local walker = {x = points[1].x, z = points[1].z}
     for i = 2, #points do
         local a, b = points[i-1], points[i]
@@ -47,6 +47,10 @@ local function approach(world, target)
         end
         world:move(walker, dx, dz, Game.radius)
         assert(math.abs(walker.x-b.x) + math.abs(walker.z-b.z) < .001, name .. " blocked")
+    end
+    if turn then
+        world:move(walker, turn.x-walker.x, turn.z-walker.z, Game.radius)
+        assert(math.abs(walker.x-turn.x) + math.abs(walker.z-turn.z) < .001, name .. " crossing")
     end
     world:move(walker, target.x-walker.x, target.z-walker.z, Game.radius)
     assert(math.abs(walker.x-target.x) + math.abs(walker.z-target.z) < .001, name .. " disconnected")
