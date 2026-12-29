@@ -37,11 +37,6 @@ function site.seat(x,z,degrees)
     table.insert(bucket(x,z,true).seats,{x=x,z=z,yaw=math.rad(degrees)})
 end
 
-local bus = require("games.linden.klint.transit.bus")
-function site.bus(x,z,degrees,n)
-    bus(site,x,z,degrees,n)
-end
-
 require("games.linden.klint.transit.frontage")(site)
 require("games.linden.klint.transit.billboards")(site)
 require("games.linden.klint.transit.depot")(site)

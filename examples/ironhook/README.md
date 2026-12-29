@@ -1,6 +1,6 @@
 # Ironhook Field
 
-Die siebzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
+Die achtzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
 
 | ID | Verwendung |
 | --- | --- |
@@ -18,7 +18,8 @@ Die siebzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen i
 | `ironhook_gate_leaf` | Beidseitig gebürsteter Schiebeflügel mit Sichtfenster und Bügelgriffen |
 | `ironhook_gate_frame` | Edelstahlrahmen mit Lichtleisten und Statusanzeige |
 | `ironhook_guard_steel` | Verzinkte Vorfeldabsperrung mit Warnmanschetten und verschraubten Fußplatten |
-| `ironhook_seat_blue` | Sitz- und Lehnenpolster aus blauem Kunstleder für einen Platz auf der Wartebank |
+| `ironhook_seat_teal` | Sitz- und Lehnenpolster aus grünblauem Kunstleder für einen Flughafenplatz |
+| `ironhook_seat_blue` | Gleiches Polsterpaar in Marineblau, nur im Katalog |
 | `ironhook_armchair_blue` | Clubsessel mit marineblauem Kunstleder und Messingfüßen, nur im Katalog |
 | `ironhook_armchair_chestnut` | Gleiche Form mit etwas matterem, kastanienbraunem Leder, nur im Katalog |
 
@@ -28,7 +29,7 @@ Für das [Vorfeldtor](gate.py) wird derselbe Flügel zweimal an der vorhandenen 
 
 Die [Absperrung](guard.py) steht mit den Fußplatten auf Y = 0,033 m. Die Pfosten liegen bei X = −2,35 m, 0 m und +2,35 m. Die Kollision gehört zum [Terminaleingang](../../games/linden/klint/airport/terminal/entrance.lua).
 
-Ein [Polsterpaar](seat.py) sitzt mittig über einem Platz der Wartebank. Das Modell übernimmt die Standfläche des Gestells als Ursprung. Die Sitzfläche endet bei Y = 0,5085 m, die Lehne liegt bei Z = 0,29 m. Das Metallgestell, die Kollision und der Sitzpunkt gehören zur [Wartebank](../../games/linden/klint/airport/terminal/fixtures.lua).
+Jeder der 90 Plätze im Gebäude und der zehn Plätze an der Vorfahrt trägt ein [Polsterpaar](seat.py) im ursprünglichen Grünblau `#394946`. Das Modell übernimmt die Standfläche des Gestells als Ursprung. Die Sitzfläche endet bei Y = 0,5085 m, die Lehne liegt bei Z = 0,29 m. Das Metallgestell, die Kollision und der Sitzpunkt gehören zur [Wartebank](../../games/linden/klint/airport/terminal/fixtures.lua).
 
 Die [Sessel](armchair.py) stehen mit den Füßen auf Y = 0. Bei 0° liegt die Lehne in Richtung +Z, der Gast schaut nach −Z. Der lokale Sitzpunkt liegt bei (0, 0.430, 0). [upholstery.py](upholstery.py) glättet die Polster vor der UV-Aufteilung. Aus der Narbung des Bezugs entstehen über [finish.py](../finish.py) die Normalen- und Rauheitskarten.
 
@@ -46,7 +47,7 @@ python examples/ironhook/build.py
 python ~/.codex/skills/roleplaycity-assets/scripts/check.py build/ironhook-assets/*.glb --output build/ironhook-assets/objects
 ```
 
-Der folgende Lauf aktualisiert die siebzehn Katalogobjekte. Für einzelne Modelle die gewünschten IDs angeben, zum Beispiel `python examples/ironhook/build.py ironhook_seat_blue --output assets/objects`. Der Vergleich benötigt das Prüfskript aus dem Skill roleplaycity-assets.
+Der folgende Lauf aktualisiert die achtzehn Katalogobjekte. Für einzelne Modelle die gewünschten IDs angeben, zum Beispiel `python examples/ironhook/build.py ironhook_seat_teal --output assets/objects`. Der Vergleich benötigt das Prüfskript aus dem Skill roleplaycity-assets.
 
 ```sh
 python examples/ironhook/build.py --output assets/objects

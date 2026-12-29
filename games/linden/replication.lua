@@ -73,6 +73,11 @@ local function differences(records)
     return rows
 end
 
+local function sendGarage(id, packets, send)
+    if not packets then return end
+    for _, data in ipairs(packets) do send(id, data, true) end
+end
+
 -- Sample the world once at 20 Hz. Whole 100 m cells cover the 300 m view with some
 -- overlap. Distant players get motion at 1 Hz and the same reliable events as everyone.
 function Sender:step(tick, players, send)
@@ -104,11 +109,11 @@ function Sender:step(tick, players, send)
         if not self.joined[id] then
             initial = initial or differences(self.records)
             emit(id, tick, initial, send, true, true)
-            if fittings then send(id, fittings, true) end
+            sendGarage(id, fittings, send)
             self.joined[id] = true
         else
             emit(id, tick, events, send, true)
-            if changes then send(id, changes, true) end
+            sendGarage(id, changes, send)
             emit(id, tick, distant and motion or nearby:at(player.x, player.z), send, false)
         end
     end

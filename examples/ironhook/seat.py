@@ -1,16 +1,18 @@
 """One waiting seat's two covers. The metal frame, collision and seat belong to the bench."""
 
-from examples.ironhook.armchair import BLUE
-from examples.ironhook.upholstery import mesh, pad
+from functools import partial
 
-WELT = (4, "#102744")
+from examples.ironhook.armchair import BLUE
+from examples.ironhook.upholstery import leather, mesh, pad
+
+TEAL = partial(leather, (0x39, 0x49, 0x46))
 SEAT = ((.3795, .033), (.406, 0), (.427, .002), (.458, .003), (.463, .002),
         (.468, 0), (.479, .001), (.491, .008), (.501, .023), (.5085, .055))
 BACK = ((0, .029), (.025, 0), (.055, .002), (.091, .003), (.096, .002),
         (.101, 0), (.112, .001), (.122, .007), (.131, .025), (.140, .055))
 
 
-def stitching(m):
+def stitching(m, thread):
     """Follow the return of the rounded leather just inside the edges of both pads."""
     points, faces = [], []
 
@@ -25,11 +27,12 @@ def stitching(m):
     for side in (-1, 1):
         for i in range(-8, 9):
             stitch(lambda u, v: (side*.3065 + .0013*u, .732 + .020*i + .0055*v, .222 + .00039*side*u))
-    m.put("#58738c", mesh(points, faces))
+    m.put(thread, mesh(points, faces))
 
 
-def pair(m):
-    pad(m, BLUE, SEAT, .3515, .320, .072, lambda x, y, z: (x, y, z), trim=WELT)
-    pad(m, BLUE, BACK, .3515, .255, .072, lambda x, y, z: (x, .732 + z, .360 - y), trim=WELT)
+def pair(m, textile=BLUE):
+    welt, thread = ("#243331", "#7c9088") if textile is TEAL else ("#102744", "#58738c")
+    pad(m, textile, SEAT, .3515, .320, .072, lambda x, y, z: (x, y, z), trim=(4, welt))
+    pad(m, textile, BACK, .3515, .255, .072, lambda x, y, z: (x, .732 + z, .360 - y), trim=(4, welt))
     if m.fine:
-        stitching(m)
+        stitching(m, thread)

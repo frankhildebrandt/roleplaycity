@@ -1,5 +1,5 @@
 -- Ordered by network ID. Leave the arrival paths and accessible bays clear.
-return {
+local parking = {
     {x = -10.7, z = 16, yaw = -90, model = 1, name = "Lindenkai"},
     {x = 14, z = 6.7, yaw = 180, model = 2, name = "Buchladen"},
     {x = -12, z = -48.3, yaw = 180, model = 3, name = "Alter Markt"},
@@ -29,3 +29,8 @@ return {
     {x = 999, z = 12063.5, yaw = 0, kind = 10, name = "Spindle Yard"},
     {x = 393, z = 11600.5, yaw = 180, kind = 4, name = "Mist Wharf"},
 }
+
+for _, bus in ipairs(require("games.linden.klint.transit.bus")) do
+    parking[#parking+1] = bus
+end
+return parking

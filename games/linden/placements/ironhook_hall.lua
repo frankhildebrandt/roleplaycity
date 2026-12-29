@@ -12,7 +12,7 @@ end
 
 local function concourse(site)
     for _,pad in ipairs(require("games.linden.klint.airport.terminal").pads) do
-        site:place("ironhook_seat_blue",pad)
+        site:place("ironhook_seat_teal",pad)
     end
     for _, machine in ipairs(require("games.linden.klint.airport.vending")) do
         site:place("ironhook_cigarettes", machine.cabinet)

@@ -39,9 +39,6 @@ end
 
 return function(site)
     site.part(layover,84,13028,0)
-    site.bus(74,13031.94,90,3)
-    site.bus(94,13031.94,90,5)
-    site.bus(94,13024.06,-90,6)
     for _,x in ipairs({72,96}) do
         site.part(mast,x,13019.35,0)
         site.light(x,6.85,13021,14.4,0xffd099,1.83)

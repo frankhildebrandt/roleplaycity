@@ -3,7 +3,7 @@ local Body = require("games.linden.vehicles.transit.bodywork")
 local Curves = require("games.linden.vehicles.transit.curves")
 local Frames = require("games.linden.vehicles.transit.frames")
 local Cab = require("games.linden.vehicles.transit.cab")
-local sign = require("games.linden.vehicles.transit.signs")
+local destination = require("games.linden.vehicles.transit.destination")
 local flank = require("games.linden.vehicles.transit.flanks")
 local distant = require("games.linden.vehicles.transit.distant")
 local saloon = require("games.linden.vehicles.transit.saloon")
@@ -20,21 +20,7 @@ local bus = {
     stripeX = 1.165, stripeY = 0.73, stripeZ = -0.75, stripeLength = 1.62,
 }
 local trim, grey, red = 0x152832, 0x43575d, 0xc5382d
-local amber, white = 0x01df9227, 0xd9f0e9
-local face = Body.face
-
-local function destination(g, near)
-    Frames.lens(g, 0,2.496,-4.116, 1.933,0.289,0.043,0x0b191d)
-    sign(g, "7", 0.789,2.491,-4.124, 0.223,amber)
-    sign(g, "WESTHAFEN", -0.143,2.491,-4.124, 0.193,amber)
-    face(g, 0.619,2.489,-4.123, 0.012,0.205,0x80552c)
-    Frames.lens(g, 0.701,2.504,4.179, 0.346,0.257,0.036,0x0b191d)
-    sign(g, "7", 0.701,2.507,4.186, 0.193,amber)
-    if not near then return end
-    g:box(1.151,2.486,-1.944, 0.065,0.248,1.66,0x0b191d)
-    sign(g, "7", 1.189,2.486,-1.282, 0.18,amber,1)
-    sign(g, "WESTHAFEN", 1.189,2.486,-2.047, 0.161,amber,1)
-end
+local white = 0xd9f0e9
 
 local function roof(g, paint, accent, near)
     local edge = {
@@ -107,12 +93,12 @@ local function rear(g, paint, accent, near)
     g:box(0,1.156,4.226, 0.347,0.038,0.027,grey)
 end
 
-function bus.build(g, level, paint, accent)
+function bus.build(g, level, paint, accent, display)
     paint, accent = paint or bus.paint, accent or bus.accent
-    if level == 2 then return distant.bus(g, bus, paint, accent) end
+    if level == 2 then return distant.bus(g, bus, paint, accent, display) end
     local near = level == 0
     roof(g, paint, accent, near)
-    destination(g, near)
+    destination(g, level, display)
     nose(g, paint, accent, level)
     rear(g, paint, accent, near)
     for s = -1, 1, 2 do flank(g, bus, s, paint, accent, level) end

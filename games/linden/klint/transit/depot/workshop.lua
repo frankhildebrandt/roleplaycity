@@ -52,13 +52,13 @@ local function floor(k,bay)
     Paint.sheet(k,0,0.057,8.6,4.5,0.14,M.chalk+0xe2af4a)
     if bay == 2 or bay == 3 then
         cone(k,-2.14,7.8)
-        cone(k,-1.03,8.22)
+        cone(k,-2.84,8.22)
     end
     if k.detail > 0 then return end
     Spill.oelhaut(k:at(0.41,0.055,6.42,bay*57))
     Spill.tropfspur(k:at(0.61,0.055,7.36,82))
     if bay == 2 then
-        Garage.heber(k:at(-1.5,0.046,4.73))
+        Garage.heber(k:at(-2.39,0.046,4.73))
         Garage.altreifen(k:at(-2.22,0.046,3.63))
         Garage.felge(k:at(-2.21,0.232,3.67))
     end
@@ -142,6 +142,4 @@ return function(site)
     site.solid(995.75,12120,0.5,48,7.8)
     site.solid(1018.25,12120,0.55,48,2.55,5.28)
     site.solid(1007,12120,23,48,4.11,7.2)
-    site.bus(1008,12114,90,4)
-    site.bus(1006,12138,90,6)
 end

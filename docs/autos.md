@@ -37,6 +37,8 @@ Die Karte bringt dich mit **Tab** an die folgenden Orte. Die [Startplätze](../g
 | Plätze 17 bis 20 | Autohaus | Fahrrad, E-Scooter, Motorroller, Motorrad |
 | LH-21 bis LH-24 | Autohaus | Roadster, Küstencabrio, Limousine und Kombi |
 
+Auf Klint stehen 15 frei fahrbare [Linienbusse](fahrzeuge-gewerbe.md). LH-29 bis LH-31 parken an der Vorfahrt von Ironhook Field, LH-32 bis LH-36 an den Inselsteigen von Klint Central und LH-37 bis LH-43 im Eastbank Depot. Steige an der vorderen Tür mit **E** ein. Am Haltestellenschild öffnet **N** unabhängig vom Standort der Busse die Linienauswahl.
+
 Pro Auto fährt eine Person. Die übrigen Sitze gehören zur Ausstattung. Die Wagen stehen allen zur Verfügung. Es gibt keinen Kauf, keine Schlüssel und kein Fahrzeuggepäck. Die Ausstellungsstücke im Autohaus und die Kulissenfahrzeuge auf dem Baudi-Gelände bleiben stehen.
 
 ## Umbauten mit Spielgeld

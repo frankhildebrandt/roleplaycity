@@ -1,7 +1,7 @@
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
-local Posture = {}
+local Posture = {maxCar = 78}
 local floor, min = math.floor, math.min
 
 -- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse
@@ -60,8 +60,10 @@ function Posture.read(state, data)
     if activity > 0 then state.activity, state.remaining = activity, ticks / 50 end
     local object = n[4] * 64 + n[5]
     if object > 2047 then state.carry = object - 2047
+    -- Beds never set the seated flag. Preserve their existing numbers when extending the fleet.
+    elseif state.sitting and object > 0 and object <= Posture.maxCar then state.car = object
     elseif object > 63 then state.bed = object - 63
-    elseif object > 0 then state.car = object end
+    elseif object > 0 then return end
     local lift = n[6] * 64 + n[7]
     if state.climb then
         local top = floor(Plan.sites[state.climb].height * 100 + 0.5)
@@ -73,7 +75,7 @@ function Posture.read(state, data)
         state.ragdoll = true
         if n[8] > 1 then state.impact = (n[8] - 1) / 4 end
     end
-    if state.car and not state.sitting or state.sitting and (state.carry or state.bed)
+    if state.sitting and (state.carry or state.bed)
         or (lift > 0 or state.ragdoll) and (state.sitting or state.bed) then return end
     return state
 end

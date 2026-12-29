@@ -26,8 +26,9 @@ local function chairs(k,n,upholstered)
     end
 end
 
--- Imported cushions use the exact same anchors as the original seat interactions.
-function F.seats(site,x,z,dir,count,pads)
+-- The terminal collects every cushion for instancing. The central bus station draws its own.
+function F.seats(site,x,z,dir,count)
+    local pads = site.pads
     site.part(chairs,x,z,dir,count,pads~=nil)
     local yaw = math.rad(dir)
     local c,s = math.cos(yaw),math.sin(yaw)

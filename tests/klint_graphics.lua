@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Scene = require("engine.client.scene")
 local world = require("engine.world").new(Game.layout)
+world.vehicles = require("games.linden.vehicles").new(world)
 local style = setmetatable({}, {__index = require("games.linden.client")})
 local output = arg[3] or "build/klint"
 assert(os.ensureDirectory(output))
@@ -24,6 +25,12 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
     print(name)
 end
 
+view("turnaround",83.16,1.71,13038.73,93.15,1.53,13030.33,58,16.5)
+view("slatebus",82.6,1.89,13036.3,76.52,1.64,13032,48,16.5)
+view("busdoor",99.64,1.79,13035.89,96.06,1.83,13032.46,59,16.5)
+view("busface",103,1.8,13033.1,98.2,1.79,13031.94,46,16.5)
+view("lineup",1045.1,1.68,12090,1056,1.61,12101,54,17.1)
+view("seatrow",77.696,1.64,13062.87,67.1,1.27,13060.4,69,16.5)
 view("loopfoot",105.692,1.72,13034.122,135,1.4,12985,62,16.5)
 view("loopnorth",99,49,13065,91,0,13028,65,16.5)
 view("loopwest",72,1.65,13035,56,1,13020,68,16.5)

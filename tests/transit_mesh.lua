@@ -2,9 +2,9 @@
 local Mesh = {}
 Mesh.__index = Mesh
 
-function Mesh.new(spec, level, paint, accent)
+function Mesh.new(spec, level, paint, accent, display)
     local mesh = setmetatable({faces = 0, colors = {}, spec = spec}, Mesh)
-    spec.build(mesh, level, paint, accent)
+    spec.build(mesh, level, paint, accent, display)
     return mesh
 end
 

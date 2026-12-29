@@ -52,7 +52,8 @@ local function motion()
         assert(#rows[i] == 24)
     end
     local packets = Packet.batch(9, rows, true)
-    assert(#packets == 1 and #packets[1] < 1024 and receiver:receive(packets[1]))
+    assert(#packets == 2)
+    for _, packet in ipairs(packets) do assert(#packet <= 1024 and receiver:receive(packet)) end
     for id, car in ipairs(fleet.list) do
         local copy = receiver.cars[id]
         assert(copy.gear == car.gear and math.abs(copy.rpm - car.rpm) <= 2.5 and copy.driver == id)
@@ -83,6 +84,8 @@ local function readings()
     local car, copy = fleet.list[1], receiver.cars[1]
     car.damage, car.energy, car.dents = 1, 0, 65535
     local changed, join = Garage.diff(sender, 3, true)
+    assert(#changed == 1 and #join == 1)
+    changed, join = changed[1], join[1]
     assert(changed == join and #join < 1024 and receiver:receive(join))
     assert(copy.energy == 0 and copy.damage == 1 and copy.dents == 65535)
     assert(not Garage.diff(sender, 6) and not receiver:receive(join))
@@ -90,7 +93,7 @@ local function readings()
         assert(Condition.sample(receiver.cars[id]) == Condition.sample(source))
     end
     car.damage, car.energy, car.dents = 0, 1, 0
-    local reset = Garage.diff(sender, 9)
+    local reset = Garage.diff(sender, 9)[1]
     assert(not reset:find("!") and receiver:receive(reset))
     assert(copy.energy == 1 and copy.damage == 0 and copy.dents == 0)
     assert(not receiver:receive(join) and not receiver:receive(join:sub(1,-2)) and not receiver:receive(join:rep(4)))
@@ -104,7 +107,45 @@ local function readings()
     assert(copy.energy == 1 and copy.damage == 0 and copy.dents == 0 and not copy.suspension)
 end
 
+-- Fill all public and temporary slots. Slots 64+ must not change the first page or look like beds.
+local function fullFleet()
+    local Temporary = require("games.linden.admin.fleet")
+    local limit = require("games.linden.posture").maxCar
+    local source = {vehicles = Fleet.new(world), dynamic = {list = {}}}
+    local sender = Game.replication.sender(source)
+    local cars = source.vehicles
+    local first = #cars.list + 1
+    assert(limit - #cars.list == 35)
+    for id = first, limit do
+        Temporary.add(cars, id, {x = 0, y = 0, z = id, yaw = 0})
+    end
+    cars.changed = true
+    local state = Game.spawn(1, "Guest").state
+    for id, car in ipairs(cars.list) do
+        car.damage, car.dents = id/100, id
+        state.sitting, state.car = true, id
+        assert(Game.state.decode(Game.state.encode(state)).car == id)
+    end
+    state.sitting, state.car, state.bed = false, nil, 1
+    assert(Game.state.decode(Game.state.encode(state)).bed == 1)
+    local function receive(_, data, reliable)
+        assert(reliable and #data <= 1024 and receiver:receive(data))
+    end
+    local observer = {{x = 0, z = 0}}
+    sender:step(3, observer, receive)
+    for id, car in ipairs(cars.list) do
+        local copy = receiver.cars[id]
+        assert(copy.kind == car.kind and copy.damage == car.damage and copy.dents == id)
+    end
+    cars.list[64].damage = 0.1
+    cars.list[limit].damage = 0.2
+    sender:step(6, observer, receive)
+    assert(receiver.cars[64].damage == 0.1 and receiver.cars[limit].damage == 0.2)
+    assert(receiver.cars[limit-64].damage == (limit-64)/100)
+end
+
 forces()
 motion()
 readings()
+fullFleet()
 print("PASS drivetrain | sea breeze, gusts, grade, direction, 24-byte motion, fleet condition and rejoin")

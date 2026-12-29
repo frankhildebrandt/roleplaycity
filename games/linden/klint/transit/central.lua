@@ -20,8 +20,6 @@ local function platform(site,x,bay,east)
         for s = -1,1,2 do site.solid(x+1.68*s,z,0.66,0.66,5.16) end
     end
     for z = 12009,12039,10 do site.light(x,4.51,z,10.45,0xffe6bc,1.53) end
-    site.bus(x+5.6,12024,0,east)
-    if west ~= 5 then site.bus(x-5.6,12024,180,west) end
 end
 
 return function(site)

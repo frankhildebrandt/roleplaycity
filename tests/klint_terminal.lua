@@ -73,12 +73,35 @@ assert(world:blocked(70.37,13065.52,Game.radius))
 assert(world:blocked(81.06,13073.6,Game.radius))
 assert(world:blocked(78.61,13108.26,Game.radius))
 
+-- Each cushion belongs to one existing seat. Desks and café tables need a side approach.
+local pads,forecourt={},0
+local function checkPad(item)
+    local where=("seat %.3f / %.3f"):format(item.x,item.z)
+    assert(not pads[where] and #item.shape.colliders==0,where)
+    pads[where]=true
+    if item.z<13056 then forecourt=forecourt+1 end
+    for _,turn in ipairs({0,math.pi/2,-math.pi/2,math.pi}) do
+        local x=item.x-math.sin(item.yaw+turn)*0.79
+        local z=item.z-math.cos(item.yaw+turn)*0.79
+        if not world:blocked(x,z,Game.radius) then
+            guest.x,guest.z=x,z
+            assert(Game.action(world,guest,{guest},"use") and guest.state.sitting,where)
+            assert(guest.x==item.x and guest.z==item.z and guest.yaw==item.yaw,where)
+            assert(Game.action(world,guest,{guest},"use") and not guest.state.sitting,where)
+            assert(guest.x==x and guest.z==z,where)
+            return
+        end
+    end
+    error("No clear approach to "..where)
+end
+
 local fittings={}
 for _,item in ipairs(world.objects.all) do
     local id=item.shape.id
     if id:match("^ironhook_") then
         assert(item.fixed and #item.shape.levels==3,id)
         fittings[id]=(fittings[id] or 0)+1
+        if id=="ironhook_seat_teal" then checkPad(item) end
     end
 end
 -- The imported aircraft keeps the old wheel, wing and rotor clearances at its yaw.
@@ -90,7 +113,8 @@ for _,point in ipairs({{0,4.77},{-3.48,2.69},{3.48,2.69},{8,0},{-8,0}}) do
 end
 
 assert(fittings.ironhook_guard_steel==2 and fittings.ironhook_gate_frame==1)
-assert(fittings.ironhook_seat_blue==8)
+assert(fittings.ironhook_seat_teal==100 and forecourt==10)
+assert(not fittings.ironhook_seat_blue)
 local apron
 for _,door in ipairs(world.objects.airportGates) do
     if door.access=="apron" then apron=door end

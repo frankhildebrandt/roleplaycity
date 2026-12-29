@@ -21,6 +21,7 @@ RECIPES = {
     "ironhook_gate_leaf": gate.leaf,
     "ironhook_gate_frame": gate.portal,
     "ironhook_guard_steel": guard.guard,
+    "ironhook_seat_teal": partial(seat.pair, textile=seat.TEAL),
     "ironhook_seat_blue": seat.pair,
     "ironhook_armchair_blue": partial(armchair.chair, textile=armchair.BLUE),
     "ironhook_armchair_chestnut": partial(armchair.chair, textile=armchair.CHESTNUT),
@@ -35,6 +36,7 @@ RECIPES = {
        for art in (prints.signal, prints.pier, prints.sterling)},
 }
 FINISHES = {**livery.FINISHES, **armchair.FINISHES, **guard.FINISHES, **gate.FINISHES, cigarettes.WINE: Finish(0.42, 0.21),
+            seat.TEAL: armchair.FINISHES[armchair.BLUE],
             floor.terrazzo: Finish(0.52, depth=0.36), fixtures.STEEL: Finish(0.35, 0.75), fixtures.BRASS: Finish(0.42, 0.67),
             fixtures.BLUE: Finish(0.46, 0.18), fixtures.BLACK: Finish(0.59, 0.27)}
 

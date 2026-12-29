@@ -111,11 +111,9 @@ return function(site)
         for t = -1,1,2 do site.part(paving,1032+s*19,12120+t*19,0,s+2*t) end
     end
     -- Leave a cross aisle between the two ranks and a turning apron behind the shop.
-    local lines = {[1]=4,[3]=1,[4]=3,[7]=5,[9]=4}
     for i = 1,10 do
         local z = 12091.3+4.7*i+(i>5 and 8 or 0)
         site.part(parking,1059,z,0,i)
-        if lines[i] then site.bus(1059,z,-90,lines[i]) end
     end
     site.part(canopy,1059,12105.4,0)
     site.part(mast,1068,12137.6,0)

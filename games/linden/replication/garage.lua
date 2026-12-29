@@ -15,12 +15,11 @@ end
 local function row(car, tick)
     local phase = car.changedAt and math.min(1, (tick - car.changedAt) / (60*travel)) or 1
     local roof = car.open and 32 + math.floor(phase * 31 + 0.5) or math.floor((1 - phase) * 31 + 0.5)
-    return symbols[car.id] .. car.code .. symbols[roof]
+    return symbols[car.id % 64] .. car.code .. symbols[roof]
 end
 
 -- Keep the common motion packet untouched. Only a joining observer needs intermediate roof positions.
-local function packet(tick, cars)
-    if not cars then return end
+local function packet(tick, cars, page)
     local rows, extended = {}, false
     for _, car in ipairs(cars) do
         if Condition.sample(car) ~= Condition.new then extended = true break end
@@ -29,7 +28,21 @@ local function packet(tick, cars)
         rows[i] = row(car, tick)
         if extended then rows[i] = rows[i] .. Condition.write(Condition.sample(car)) end
     end
-    return "obj G" .. tick .. (extended and " !" or " ") .. table.concat(rows)
+    return "obj G" .. tick .. (page == 1 and " +" or " ") .. (extended and "!" or "") .. table.concat(rows)
+end
+
+-- Keep both the six-bit vehicle slot and the 1024-byte datagram limit even at full occupancy.
+local function add(pages, car)
+    local page = math.floor(car.id / 64)
+    pages[page] = pages[page] or {}
+    table.insert(pages[page], car)
+end
+
+local function packets(tick, pages)
+    if not pages then return end
+    local result = {}
+    for page, cars in pairs(pages) do result[#result+1] = packet(tick, cars, page) end
+    return result
 end
 
 function Garage.diff(sender, tick, joining)
@@ -47,16 +60,16 @@ function Garage.diff(sender, tick, joining)
             prior.code, prior.open, prior.condition = car.code, car.open, condition
             if dirty then
                 changes = changes or {}
-                changes[#changes+1] = car
+                add(changes, car)
             end
             if joining and (condition ~= Condition.new or car.code ~= Tuning.stock or car.open
                 or car.changedAt and tick - car.changedAt < 60*travel) then
                 initial = initial or {}
-                initial[#initial+1] = car
+                add(initial, car)
             end
         end
     end
-    return packet(tick, changes), packet(tick, initial)
+    return packets(tick, changes), packets(tick, initial)
 end
 
 function Garage.reset(cars)
@@ -72,12 +85,13 @@ end
 
 function Garage.receive(receiver, data)
     if #data > 1024 then return false end
-    local tick, tag, rows = data:match("^obj G(%d+) (!?)([%w_%-]+)$")
+    local tick, page, tag, rows = data:match("^obj G(%d+) (%+?)(!?)([%w_%-]+)$")
+    local offset = page == "+" and 64 or 0
     local width = tag == "!" and 8 + Condition.width or 8
     if not tick or #tick > 12 or #rows % width ~= 0 then return false end
     local updates = {}
     for i = 1, #rows, width do
-        local car = receiver.cars[symbols.index[rows:byte(i)]]
+        local car = receiver.cars[offset + symbols.index[rows:byte(i)]]
         local code, roof = rows:sub(i+1, i+6), symbols.index[rows:byte(i+7)]
         if not car or updates[car] or not Tuning.decode(car.spec, code)
             or not roof or roof > 0 and not car.spec.roof then return false end
