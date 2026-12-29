@@ -120,7 +120,7 @@ void main() {
         if ((pixel < abs(lodStep) - 1.0) != (lodStep > 0.0)) discard;
     }
 #endif
-    recordMotion(surface != 13);
+    recordMotion(surface != 13, false);
     recordAlbedo(vec3(0.0), surface == 13 ? 0.0 : 1.0);
     position = offset + origin;
     setDaylight();

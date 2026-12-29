@@ -85,6 +85,7 @@ class PostProcess {
         SetShaderValue(shader, light, &direction, SHADER_UNIFORM_VEC3);
     }
 
+    bool defocus() const { return active && settings.y > 0; }
     void resetHistory() { previous.reset(); }
 
     void finish() {

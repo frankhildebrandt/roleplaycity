@@ -35,9 +35,12 @@ Targets::Targets() {
     throw std::runtime_error("No sampleable depth format for the scene");
 }
 
-void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor, Uint32 layers) {
+void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor, const Target& written) {
+    const auto layers = written.layers();
+    const auto motionFormat = layers > 1 ? written.motionFormat() : SDL_GPU_TEXTUREFORMAT_INVALID;
     const auto format = withColor ? formats.color : SDL_GPU_TEXTUREFORMAT_INVALID;
-    if (pair.w == w && pair.h == h && pair.format == format && pair.layers == layers) return;
+    if (pair.w == w && pair.h == h && pair.format == format && pair.layers == layers &&
+        pair.motionFormat == motionFormat) return;
     Pair resized{};
     resized.depth = attachment(w, h, formats.depth, depthUsage);
     if (withColor) resized.color = attachment(w, h, format, colorUsage);
@@ -47,12 +50,13 @@ void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor, Uint32 laye
     resized.h = h;
     resized.format = format;
     resized.layers = layers;
+    resized.motionFormat = motionFormat;
     pair = std::move(resized);
 }
 
 bool Targets::reflect(Extent size) {
     if (!size.w || !size.h) return false;
-    resize(mirror, size.w, size.h, true, 1);
+    resize(mirror, size.w, size.h, true, {});
     drawing = true;
     return true;
 }
@@ -66,7 +70,7 @@ float Targets::reflected() {
 Target Targets::format(bool collectsLight) const {
     auto result = formats;
     if (!drawing) result.color = collectsLight ? lightFormat : displayFormat;
-    if (drawing) result.motion = result.albedo = false;
+    if (drawing) result.motion = result.albedo = result.focus = false;
     return result;
 }
 
@@ -75,7 +79,7 @@ SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* targ
                                   bool preserve, const Target& written) {
     if (!commands() || pass) throw std::logic_error("Scene needs window.begin and no active scene");
     auto& pair = drawing ? mirror : target ? screen : direct;
-    if (!drawing) resize(pair, size.w, size.h, false, written.layers());
+    if (!drawing) resize(pair, size.w, size.h, false, written);
     SDL_GPUColorTargetInfo colors[3]{};
     auto &color = colors[0], &motion = colors[1], &albedo = colors[2];
     color.texture = drawing ? mirror.color.get() : target ? target : canvas();

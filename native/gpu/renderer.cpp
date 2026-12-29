@@ -152,6 +152,7 @@ class Renderer {
     void trance(const Trance& seen) { scene().post.trance(seen); }
     void sight(float meters) { scene().frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
+        scene().targets.protectSubject(blur > 0);
         return scene().post.begin(motion, blur, focus, rays, dt);
     }
     void endEffects() {
@@ -300,7 +301,7 @@ class Renderer {
     }
 
     void pose(rpc::Pose& pose, double x, double y, double z, float yaw, float first, float second, float third,
-              float fourth, sol::optional<float> scale, sol::optional<float> wetness) {
+              float fourth, sol::optional<float> scale, sol::optional<float> wetness, sol::optional<bool> owner) {
         submit();
         const auto size = scale.value_or(1.0f);
         transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
@@ -308,7 +309,8 @@ class Renderer {
         transform.m12 = offset.x;
         transform.m13 = offset.y;
         transform.m14 = offset.z;
-        scene().recorder.pose(pose, transform, {first, second, third, fourth}, wetness.value_or(0.0f));
+        scene().recorder.pose(pose, transform, {first, second, third, fourth}, wetness.value_or(0.0f),
+                              owner.value_or(false));
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
@@ -400,6 +402,7 @@ class Renderer {
         const auto rotation = MatrixLookAt({}, view.target - view.position, view.up);
         auto format = scene().targets.format(scene().post.collectsLight());
         format.motion = format.motion && pass == 0 && scene().post.collectsFrames();
+        format.focus = format.focus && pass == 0 && scene().post.target();
         format.albedo = format.albedo && pass == 0 && scene().post.collectsLight();
         scene().frame.linearTarget = format.color == lightFormat;
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);

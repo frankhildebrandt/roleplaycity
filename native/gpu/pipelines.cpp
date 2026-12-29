@@ -138,7 +138,7 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, b
     info.target_info.has_depth_stencil_target = depth;
     info.target_info.depth_stencil_format = target.depth;
     const SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color, translucent)},
-                                                  {motionFormat, surfaceState(program)},
+                                                  {target.motionFormat(), surfaceState(program)},
                                                   {albedoFormat, albedoState(program, translucent)}};
     if (color) {
         info.target_info.color_target_descriptions = outputs;

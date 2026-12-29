@@ -6,6 +6,9 @@ in vec2 fragTexCoord;
 out vec4 finalColor;
 uniform sampler2D texture0;
 uniform sampler2D depthMap;
+#ifdef RPC_GPU
+uniform sampler2D subjectMap;
+#endif
 uniform mat4 cameraProjection;
 uniform mat4 previousClip;
 uniform vec3 lens; // shutter fraction, defocus strength, focal distance in metres

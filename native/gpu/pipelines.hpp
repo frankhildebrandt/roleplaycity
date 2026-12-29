@@ -13,7 +13,6 @@ enum class Program { background, world, canopy, transition, depth, cover, person
 inline constexpr auto displayFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 inline constexpr auto lightFormat = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
 
-inline constexpr auto motionFormat = SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT;
 inline constexpr auto albedoFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 
 struct Target {
@@ -24,8 +23,15 @@ struct Target {
     bool motion = false; // a second target takes how far every surface moved
     bool albedo = false; // a third one takes the colour of every surface without its light
 
+    bool focus = false;  // the camera owner's visible pixels share the motion attachment
+
+    SDL_GPUTextureFormat motionFormat() const {
+        if (!motion) return SDL_GPU_TEXTUREFORMAT_R8_UNORM;
+        return focus ? SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT : SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT;
+    }
+
     // The third target needs the second one in between.
-    Uint32 layers() const { return albedo ? 3 : motion ? 2 : 1; }
+    Uint32 layers() const { return albedo ? 3 : motion || focus ? 2 : 1; }
     auto operator<=>(const Target&) const = default;
 };
 

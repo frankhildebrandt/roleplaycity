@@ -90,7 +90,7 @@ g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
 
 **Fahrzeuge** haben getönte Scheiben aus [glass.lua](../games/linden/vehicles/glass.lua). Jede Fläche zeigt nur nach außen, am Steuer liegt deshalb nichts vor dem Blick auf die Straße. Ab der dritten Detailstufe ist das Glas deckend. Zwanzig geparkte Autos kosteten mit Scheiben bis zu 0,15 ms mehr.
 
-**Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und die Fenster aller Häuser mit Eingang haben klares Glas. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Dort stehen auch Obergeschosse ohne eigenen Eingang. Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
+**Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und Fenster begehbarer Häuser können klares Glas haben. Die Waschräume und WC-Kabinen am Flughafen behalten durchgehende, undurchsichtige Türfüllungen. In der Klinik schützt Folie die Umkleide und die Patientenzimmer vor Einblicken. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Dort stehen auch Obergeschosse ohne eigenen Eingang. Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
 
 ### Leuchtende Schriftzüge
 
@@ -193,6 +193,12 @@ Das Verfahren kennt nur, was im Bild ist. Dreht sich eine Wand aus dem Bild, nim
 
 Die fünf neuen Schalter folgen in gespeicherten Profilen auf die Einstellung für räumliche Stimmen. Beim Laden eines älteren Profils bleiben Mikrofon und Kopfhörerwahl erhalten. Im Profil **Niedrig** sind die fünf Effekte aus. Der Fotomodus kann sie für ein einziges Bild mit **U** einschalten.
 
+### Tiefenunschärfe
+
+Unter **O → Effekte → Tiefenunschärfe** bestimmst du die Stärke. In der Außenansicht bleibt deine Figur auch auf **Maximal** scharf. Der Autofokus schaut an dir vorbei. Zwischen deinen Armen und dem Körper bleibt die Welt in der passenden Schärfe. In der Ego-Ansicht und im Spiegel gilt die normale Entfernung zum Motiv.
+
+[Die Kamera](../engine/client/scene.lua) kennzeichnet beim Zeichnen die eigene Figur. [Die Linse](../shaders/post_lens.glsl) nimmt nur ihre sichtbaren Pixel von der Tiefenunschärfe aus. Bewegungsunschärfe und Rauschwirkung bleiben unabhängig einstellbar.
+
 ### Spiegelungen auf Glas und Lack
 
 Mit **O → Licht → Glas und Lack spiegeln** zeigt ein Autodach nachts die erleuchteten Fenster gegenüber, und ein polierter Boden spiegelt Möbel und Lampen. [echoes.glsl](../shaders/echoes.glsl) verfolgt den gespiegelten Strahl durch das Bild des vorigen Frames. [echo.fs](../shaders/echo.fs) hebt dafür das Licht und die Entfernung in halber Größe auf. Raue Flächen lesen eine kleinere Stufe davon und spiegeln deshalb unscharf. Ab einer Rauheit von 0,55 entfällt die Suche.
@@ -203,7 +209,7 @@ Autolack hat das Material `lacquer` mit der Kennung `0x3d`. Der Klarlack und die
 
 ### Spiegel an der Wand
 
-In Salon, Umkleiden, Bädern und Garderobe siehst du dich im Spiegel, dazu den Raum hinter dir und alle anderen Personen. Das gehört zu **O → Grafik → Spiegelungen** und kommt ohne HDR aus. Auf **Niedrig** bleibt die gemalte Spiegelfläche.
+In Salon, Umkleiden, Bädern und Garderobe siehst du dich im Spiegel, dazu den Raum hinter dir und alle anderen Personen. Das gehört zu **O → Grafik → Spiegelungen** und kommt ohne HDR aus. Mit **Spiegelungen → Aus** bleibt die gemalte Spiegelfläche.
 
 Eine zweite Kamera steht spiegelbildlich hinter der Wand und schaut durch das Glas zurück. Sie zeichnet nur den Ausschnitt, den der Spiegel im Bild einnimmt. Damit ist das Spiegelbild so fein wie die übrige Szene, auch bei flachem Blick entlang der Wand. [looking_glass.hpp](../native/graphics/looking_glass.hpp) berechnet Projektion und Bildgröße, [looking_glass.glsl](../shaders/looking_glass.glsl) setzt das Bild auf das Glas.
 
@@ -375,6 +381,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
 - `bounce` prüft, dass eine rote Wand den Schatten neben sich färbt und eine graue nicht, dass offener Boden gleich bleibt und dass die Farbe beim Drehen der Kamera nicht springt.
 - `mirrors` prüft, dass Lack eine rote Wand spiegelt und matter Boden nicht, und dass das Spiegelbild weich verschwindet, wenn die Wand das Bild verlässt.
+- [`focus`](../tests/focus.lua) vergleicht zwei gleich weit entfernte Figuren mit und ohne Tiefenunschärfe, tauscht die eigene Figur und wechselt in die Ego-Ansicht. Mit `check3d focus <Ordner> proof` speichert der Test die Vergleichsbilder in einem vorhandenen Ordner.
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.

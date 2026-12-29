@@ -51,6 +51,7 @@ if arg[2] == "neighbours" or arg[2] == "streets" then return require("tests.stre
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
 if arg[2] == "antialias" then return require("tests.antialias") end
 if arg[2] == "postprocess" then return require("tests.postprocess") end
+if arg[2] == "focus" then return require("tests.focus") end
 if arg[2] == "surroundings" then return require("tests.surroundings") end
 if arg[2] == "polish" then return require("tests.polish") end
 if arg[2] == "bounce" then return require("tests.bounce") end

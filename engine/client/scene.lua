@@ -122,7 +122,8 @@ function Scene:draw(player, actors, camera, time, shadow)
         if id ~= self.hidden and (shadow or id ~= player.id or not camera.inside) then
             local actor = actors[id]
             local distance = math.sqrt((actor.x - camera.eye.x)^2 + (actor.z - camera.eye.z)^2)
-            avatar:draw(renderer, actor, time, distance / (self.lod or 1))
+            local owner = id == player.id and not shadow and not camera.reflected and not camera.overview
+            avatar:draw(renderer, actor, time, distance / (self.lod or 1), owner)
         end
     end
 end
