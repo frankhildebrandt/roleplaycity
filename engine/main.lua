@@ -31,6 +31,12 @@ if dedicated then
 end
 
 local mode = arg[1] or "play"
+
+-- Leave room for both city streaming and outfit animation. Short-lived setup loops need no traces.
+if mode == "client" or mode == "pair" or mode == "check3d" then
+    require("jit.opt").start("maxtrace=16384", "maxmcode=16384", "hotloop=200", "hotexit=64", "maxside=40")
+end
+
 if mode == "test" then
     require("tests.run")
 elseif mode == "check3d" then

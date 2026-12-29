@@ -18,6 +18,48 @@ Die Reihenfolge war jeweils alt, neu, neu, alt. Jede Tabellenzelle ist das Mitte
 
 Auf der kombinierten Fahrt lagen die beiden Mittelwerte bei 4,011 und 4,002 ms vor dem Umbau sowie 2,395 und 2,399 ms danach. Im neuen Stand dauerte das längste Bild 12,57 ms. Zu zweit auf derselben GPU schwankten die Zeiten stärker. Bei einer früheren Fahrt mit einem zweiten laufenden Spiel sank der Mittelwert von 4,42 auf 3,20 ms. Für die neun Orte einschließlich Regen und Innenräumen betrug die Ersparnis in zwei Messreihen rund 28 und 35 %. Die Werte sind keine Garantie für andere Rechner, für Windows oder für einen einzelnen Ort.
 
+## Viele verschiedene Outfits auf der erweiterten Insel
+
+Mit 45 Treffpunkten und 31 Rollenlooks füllte der Client den Speicher für
+übersetzte Lua-Pfade bereits bei der Kamerafahrt über den Vorplatz. In einer
+getrennten Diagnose mit 128 lokal animierten Figuren hat LuaJIT diesen Speicher
+während 180 Messbildern 14-mal geleert. Immer wieder dieselben Schleifen zu
+übersetzen kostet Zeit.
+
+[Der Client](../engine/main.lua) wartet deshalb länger, bevor er eine Schleife
+oder eine Abzweigung übersetzt. Für die oft ausgeführten Pfade lässt er Platz
+für 16.384 Traces und 16 MiB Maschinencode. Das sind Obergrenzen.
+Spielserver und Launcher behalten ihre bisherigen Einstellungen. Details zu den
+[Optionen](https://luajit.org/ext_jit.html#jit_opt) und den
+[Standardwerten](https://github.com/LuaJIT/LuaJIT/blob/v2.1/src/lj_jit.h) stehen bei LuaJIT.
+
+Auf demselben M5 Pro lief jede Einstellung zweimal mit identischen Spielinhalten
+bei 2.560 × 1.600 Pixeln auf Stufe 3 mit Metal. Die Reihenfolge wurde im zweiten
+Durchlauf umgekehrt. Der Diagnosezähler und die Bildschirmaufnahmen waren aus.
+Die Werte in Millisekunden enthalten das Warten auf die GPU. Die Tabelle mittelt
+beide Läufe. Die Pfeile führen vom Standard zur angepassten Einstellung. Das
+95. Perzentil ist die Zeit, in der 95 % der Bilder fertig waren.
+
+| Probe | Bilder je Lauf | Standard | Angepasst | 95. Perzentil | Langsamste 1 % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stadt und Forst | 6.600 | 4,89 | 4,52 | 9,04 → 7,02 | 11,84 → 8,25 |
+| Davon Stadt | 4.440 | 5,41 | 4,78 | 9,44 → 7,22 | 12,04 → 8,42 |
+| Davon Forst | 2.160 | 3,82 | 4,00 | 5,29 → 6,31 | 9,15 → 6,93 |
+| Neun Szenen, stehend und gehend | 1.620 | 4,95 | 4,19 | 8,08 → 6,82 | 13,38 → 9,98 |
+| 128 Figuren mit Startvorlagen | 180 | 16,36 | 16,09 | 22,45 → 18,40 | 29,12 → 24,57 |
+| 128 Figuren mit Rollenlooks | 180 | 20,01 | 17,09 | 29,07 → 19,00 | 32,50 → 21,42 |
+| 64 Figuren mit Rollenlooks | 180 | 12,11 | 13,15 | 15,99 → 15,83 | 23,16 → 18,30 |
+| 16 Figuren mit Rollenlooks | 180 | 5,12 | 5,02 | 7,08 → 6,96 | 10,19 → 9,86 |
+
+Die CPU-Zeit für die 128 lokal animierten Figuren mit Rollenlooks ging
+im Mittel von 9,40 auf 6,17 ms zurück.
+Die gesamte Bildzeit sank in dieser Probe um 14,6 %.
+Die Messung erfasst weder Netzwerklast noch Verbindungen von 128 Spielern.
+
+Die mittlere Bildzeit stieg im Forst um 0,18 ms und bei 64 Rollenlooks um
+1,04 ms. Die langsamsten 1 % der Bilder wurden in beiden Szenen schneller.
+Der Vergleich entstand vor der Anpassung der offenen Jacken.
+
 ## Nachmessen
 
 Die [Fahrt](../tests/stream_drive.lua) folgt festen Punkten in Stadt und Forst, jeweils beim ersten Besuch und auf der Wiederholung. Für jede Fahrt setzt sie Auto, Gang, Federung und seitliche Drift zurück und vergleicht in jedem Schritt die Strecke und die Kameraposition. Die [Figurenprobe](../tests/crowd_drive.lua) bewegt die Kamera bei Baudi 08 um lokal simulierte Personen auf acht Ringen. Sie öffnet keine Netzwerkverbindungen. Mit `roles` tragen die Gäste abwechselnd die komplette Rollengalerie auf beiden Körpermodellen. Die Bildfolge mit `capture` dient der Sichtprüfung und geht nie in die Zeitmessung ein. Der [Ortsvergleich](../tests/render_timing.lua) deckt auch Regen am Kai, die Straße bei Nacht und die Halle ab. Für einen direkten Vergleich die gleichen Messskripte in beiden Ständen verwenden und Hintergrundlast niedrig halten.
