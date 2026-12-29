@@ -1,3 +1,4 @@
+local Retail = require("games.linden.klint.houses.retail")
 local Bridges = require("games.linden.klint.bridges")
 local Street = require("games.linden.klint.streets")
 local Freight = require("games.linden.klint.freight")
@@ -20,6 +21,7 @@ local Airfield = require("games.linden.klint.airport.airfield")
 local City = {}
 
 function City.lights(renderer, cell, power)
+    Retail.lights(renderer,cell)
     Terminal.lights(renderer,cell,power)
     Airfield.lights(renderer,cell,power)
     Nightlife.lights(renderer,cell,power)
@@ -53,7 +55,7 @@ local function build(cell, x, width, seed, shop)
     local b = {kind="block", x=x, y=0, z=z, w=width, d=d, h=h, seed=seed, style=style, facing=facing, shop=shop}
     Construction.assign(cell,b)
     cell.houses[#cell.houses+1] = b
-    cell.solids[#cell.solids+1] = b
+    if not Retail.fit(cell,b) then cell.solids[#cell.solids+1] = b end
 end
 
 local function district(cell)
@@ -173,6 +175,7 @@ function City.label(fonts, cell)
     Arcade.label(fonts,cell)
     Old.label(fonts,cell)
     for _, b in ipairs(cell.houses) do
+        if b.store then Retail.label(fonts,b.store) end
         if b.shop then Houses.label(fonts,b,b.x,b.z) end
     end
 end

@@ -71,7 +71,7 @@ function Furniture.populate(cell)
         elseif style == "estate" or style == "tenement" then
             add(cell,b,"dumpster",-side,true)
             add(cell,b,b.seed%3 == 0 and "fence" or "scrap",side,true)
-            if b.w > 24 then add(cell,b,"scrap",-side) end
+            if b.w > 24 and not b.store then add(cell,b,"scrap",-side) end
         else
             add(cell,b,b.seed%2 == 0 and "cycles" or "freight",-side,true)
             add(cell,b,style == "mill" and "scrap" or "dumpster",side,true)

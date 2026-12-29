@@ -52,6 +52,11 @@ return function(world, radius, model)
         local x, z = coords(key)
         -- The landscape shader starts the gravel shoulder 35 cm outside the asphalt.
         local street = Surface.lift(x,z) > 0 or Lanes.nearest(x,z) <= 0.35
+        if z > 10000 then
+            local cell = world.grid:at(x,z)
+            street = cell.eastWest and math.abs(z-cell.z-cell.sz*24) <= 6
+                or cell.northSouth and math.abs(x-cell.x-cell.sx*24) <= 6
+        end
         local pass = (street or paved(x,z,model)) and not world:blocked(x,z,radius)
             and not world.vehicles:blocked(x,z,radius)
         if pass and street then path[key] = true end

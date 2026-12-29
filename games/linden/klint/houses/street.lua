@@ -1,3 +1,4 @@
+local Retail = require("games.linden.klint.houses.retail")
 local ends = require("games.linden.klint.houses.ends")
 local M = require("games.linden.scenery.materials")
 local Shops = require("games.linden.klint.houses.shops")
@@ -70,7 +71,10 @@ return function(k, b)
     local rough = b.style == "tenement" or b.style == "estate"
     local loading = b.style == "mill" or b.style == "loft" or b.style == "quay"
     local gap = 2
-    if b.shop then
+    if b.store then
+        Retail.draw(k,b)
+        gap = 7.3
+    elseif b.shop then
         Shops.draw(k, b)
         gap = 7
     elseif b.style == "finance" or b.style == "luxury" then
@@ -95,5 +99,6 @@ return function(k, b)
         end
         k:box(s*(b.w/2-0.54), 2.05, z-0.05, 0.13, 4.1, 0.13, iron)
     end
+    if b.store then return end
     k:box(0, 0.22, 0, b.w-0.16, 0.57, b.d-0.16, stone)
 end

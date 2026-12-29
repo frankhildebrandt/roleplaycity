@@ -11,3 +11,10 @@ Wenn du eine Figur neu erstellst oder zurücksetzt, beginnst du in der Ankunftsh
 • Links und rechts der Ankunftshalle liegen zwei Gesprächsbüros, ein Raum für Gruppen und der gesicherte Trakt mit fünf Zellen.
 
 Der Flugplatz liegt auf aufgeschüttetem Land südlich der Werft. Die Maschine und die Gepäckwagen auf dem Vorfeld sind Kulissen.
+
+**Einkaufen am Ravenmere Park**
+
+Auf Klint liegen jetzt drei begehbare Geschäfte gegenüber dem Nordrand des Parks. Alle drei findest du auf der Karte.
+• Ziel 14 bringt dich zum Rook Market. An der rechten Kasse bekommst du rund um die Uhr Lebensmittel, Kaffee und einen Rucksack.
+• Ziel 15 führt zu Morrow's. Bestelle am Empfang links und nimm an einem der 30 Plätze vor der offenen Küche Platz.
+• Ziel 16 ist Cutler & Pike. Öffne im Mittelgang mit E die Kleiderauswahl. Die Anproben liegen hinten bei den Spiegeln.
