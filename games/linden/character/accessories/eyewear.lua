@@ -33,6 +33,15 @@ series("kaimetrik", 38, {{"Kleindruck", 26}})
 series("flutlauf", 39, {{"Gischtfang", 32}})
 series("bogenkoje", 40, {{"Ofenexpress", 32}})
 series("faltlicht", 41, {{"Samstagsball", 28}})
+series("kaimetrik", 42, {{"Grenzlot", 25}})
+series("bogenkoje", 43, {{"Kurzwelle", 31}})
+series("flutlauf", 44, {{"Firnkante", 34}})
+series("faltlicht", 45, {{"Nachhall", 20}})
+
+-- The catalogue and the lens shader must agree on which pairs use the clear quadrant.
+function Eyewear.clear(cut)
+    return cut < 18 or cut == 34 or cut == 35 or cut == 38 or cut == 39 or cut == 42 or cut == 43
+end
 
 function Eyewear.rim(look)
     local drop = rims[look.eyewear] or 0
@@ -62,8 +71,7 @@ function Eyewear.fit(look, add, parts, targets, animated)
     local texture = "eyewear-finishes.png"
     local shape = fitHead(look, targets)
     add("eyewearFrame" .. cut, texture, 9, Fabrics.palette[look.frameColor] or Fabrics.palette[1], shape, rig)
-    local clear = cut < 18 or cut == 34 or cut == 35 or cut == 38 or cut == 39
-    add("eyewearLens" .. cut, texture, 9, nil, shape, rig).variant = clear and 1 or 0
+    add("eyewearLens" .. cut, texture, 9, nil, shape, rig).variant = Eyewear.clear(cut) and 1 or 0
     targets.eyewearShort, targets.eyewearInset, targets.eyewearWide = nil, nil, nil
     targets.eyewearReach, targets.eyewearEar = nil, nil
 end

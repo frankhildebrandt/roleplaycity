@@ -1,4 +1,5 @@
 local pendants = require("games.linden.character.accessories.neck_pendants")
+local lotfaden = require("games.linden.character.accessories.lotfaden.neck")
 local steel, light = 0x82949e, 0xe9f8ff
 local gold, shine = 0xc98a3b, 0xffdd85
 
@@ -79,12 +80,20 @@ return function(mesh, look, depth, far)
         local reach = math.min(1, math.max(0, (depth[i]-36)/85))
         depth[i] = depth[i] + 4 + reach*mass*(17 + i*1.6)
     end
+    for i, p in ipairs(route) do
+        p[1] = p[1] * (1 + mass*.18*math.min(1, p[1]/55))
+        p[2], p[3] = -p[2], p[3] and p[3]+mass*10 or -depth[i-3]
+    end
+    if cut >= 9 then return lotfaden(mesh, look, route, depth, far, mass) end
+    -- Equal depths on the shorter rig can put two vertical collar edges on the same line.
+    if cut == 8 and not male and route[5][3] == route[6][3] then
+        route[6][1] = (route[5][1] + route[7][1])/2
+    end
     for sign = -1, 1, 2 do
         local last, tilt = nil, sign*.6
         for i = 1, ends[cut] do
-            local x, drop, back = unpack(route[i])
-            local width = x * (1 + mass*.18*math.min(1, x/55))
-            local point = {sign*width, -drop, back and back+mass*10 or -depth[i-3]}
+            local x, y, z = unpack(route[i])
+            local point = {sign*x, y, z}
             if i == 9 and cut == 5 then point = {sign*24, -223-sign*3, -depth[7]-4} end
             if i == 9 and cut == 8 then point = {sign*24, -222, -depth[7]-4} end
             if i == 10 and cut == 6 then point = {sign*12, -235, -depth[8]} end

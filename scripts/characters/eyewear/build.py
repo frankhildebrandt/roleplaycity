@@ -17,6 +17,7 @@ from eyewear.front import Front
 from eyewear.profiles import CLEAR, SUN
 from eyewear.shops import collection
 from eyewear.temples import temples
+from eyewear.territories import territories
 from garments import Library
 from gltf import Wardrobe, normals
 from salon.skull import Skull
@@ -57,6 +58,25 @@ def emit(rig, joints, name, part):
     rig.part(name, mesh, positions, weights, TEXTURE, targets=targets)
 
 
+def pack(rig):
+    """Rigid glasses repeat one head influence. Share the longest array, keeping each view's count."""
+    doc = rig.document
+    sizes = []
+    for key in ("JOINTS_0", "WEIGHTS_0"):
+        indices = [m["primitives"][0]["attributes"][key] for m in doc["meshes"]]
+        views = [doc["bufferViews"][doc["accessors"][i]["bufferView"]] for i in indices]
+        longest = max(views, key=lambda view: view["byteLength"])
+        start = longest["byteOffset"]
+        for view in views:
+            offset, length = view["byteOffset"], view["byteLength"]
+            assert rig.binary[offset:offset+length] == rig.binary[start:start+length], key
+            sizes.append((view, length))
+            view["byteOffset"], view["byteLength"] = start, longest["byteLength"]
+    compact(rig)
+    for view, length in sizes:
+        view["byteLength"] = length
+
+
 def bake(directory):
     joints = Skull.skeleton(Library(OUTPUT / "male.glb"))
     assert list(joints) == list(Skull.skeleton(Library(OUTPUT / "female.glb")))
@@ -65,13 +85,13 @@ def bake(directory):
     directory.mkdir(parents=True, exist_ok=True)
     finishes.bake(directory / TEXTURE)
     original = (Front(index, cut) for index, cut in enumerate(CLEAR + SUN, 2))
-    for front in chain(original, editions(), collection()):
+    for front in chain(original, editions(), collection(), territories()):
         index = front.number
         front.build()
         temples(front)
         emit(rig, joints, f"eyewearFrame{index}", front.frame)
         emit(rig, joints, f"eyewearLens{index}", front.lens)
-    compact(rig)
+    pack(rig)
     path = directory / "eyewear-catalog.glb"
     rig.save(path)
     print(f"{path}  {len(rig.document['meshes'])} parts, {path.stat().st_size/2**20:.2f} MiB")

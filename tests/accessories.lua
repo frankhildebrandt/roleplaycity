@@ -4,9 +4,18 @@ local previous = Geometry
 local mock = not Geometry or (arg and arg[1] == "test")
 if mock then
     package.path = "./?/init.lua;" .. package.path
+    local function collapsed(vertices, x, y, z, ax, ay, az, bx, by, bz)
+        local u, v, w = ax-x, ay-y, az-z
+        if vertices == 3 then
+            local a, b, c = bx-x, by-y, bz-z
+            u, v, w = v*c-w*b, w*a-u*c, u*b-v*a
+        end
+        return u*u + v*v + w*w < 1e-20
+    end
     local function emit(vertices)
         return function(self, ...)
             assert(not self.uploaded)
+            if vertices > 1 and collapsed(vertices, ...) then self.collapsed = true end
             for i = 1, select("#", ...) do assert(math.abs((select(i, ...))) < math.huge) end
             for i = 1, vertices * 3, 3 do
                 local x, y, z = select(i, ...)
@@ -70,6 +79,9 @@ local function check(look, count, distance)
     renderer.count = 0
     Accessories.draw(renderer, renderer.pose, look, distance)
     assert(renderer.count == count, "Unexpected number of attachments")
+    if mock and count == 1 and renderer.joint ~= "head" then
+        assert(not renderer.model.collapsed, "Degenerate jewellery triangle or tube on " .. renderer.joint)
+    end
     return renderer.model
 end
 
@@ -100,6 +112,13 @@ local function checkFit(body)
         assert(open.depth < broad.depth, "Pendant must sit closer to an open neckline")
         look.jacket = 2
         assert(check(look, 1) == open)
+        if style >= 9 then
+            look.outfit, look.dress = 4, 31
+            assert(check(look, 1) == open, "Pendant must sit on the exposed neckline of a gown")
+            look.dress, look.swim = 1, 2
+            assert(check(look, 1) == open, "Pendant must sit on the exposed neckline of a swimsuit")
+            look.swim = 1
+        end
         look.jacket, look.neck, look.fullness = 1, 1, 5
     end
     for style = 2, 4 do
@@ -149,6 +168,26 @@ local function checkCache(body)
     assert(not models[1], "Unused fit retained indefinitely")
 end
 
+-- Two-digit cuts used to collide with the next glove allowance or sleeve number.
+local function checkGroups(body)
+    local look = Look.neutral()
+    look.body, look.gloves, look.ringL4 = body, 2, 2
+    local classic = check(look, 1)
+    look.armwear, look.armEnd, look.armSide, look.ringL4 = 25, 3, 2, 12
+    local leaf = check(look, 1)
+    assert(leaf ~= classic)
+    look.ringL4, look.ringR4 = 1, 2
+    assert(check(look, 1) == classic)
+    look.ringR4 = 12
+    assert(check(look, 1) ~= leaf)
+    look.armSide = 3
+    assert(check(look, 1) == leaf)
+    look.ringR4, look.armwear, look.wristR, look.outfit = 1, 1, 12, 4
+    local shell = check(look, 1)
+    look.wristR, look.outfit = 2, 1
+    assert(check(look, 1) ~= shell)
+end
+
 for body, name in ipairs({"male", "female"}) do
     local look = Look.neutral()
     look.body = body
@@ -156,6 +195,7 @@ for body, name in ipairs({"male", "female"}) do
     if mock then
         checkFit(body)
         checkCache(body)
+        checkGroups(body)
     end
     check(look, 0)
     for field, joint in pairs(slots) do

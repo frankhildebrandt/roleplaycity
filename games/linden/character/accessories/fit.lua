@@ -1,8 +1,8 @@
 local Fit = {}
 
--- Include both body sliders in the key of a fitted accessory.
-function Fit.key(look, cut)
-    return cut * 100 + (look.build or 5) * 10 + (look.fitness or 4)
+-- Give each measurement its own byte so two-digit cuts never alias a neighbouring sleeve.
+function Fit.key(look, ...)
+    return string.char(look.body, look.build or 5, look.fitness or 4, ...)
 end
 
 local function adjust(section, delta, weight)

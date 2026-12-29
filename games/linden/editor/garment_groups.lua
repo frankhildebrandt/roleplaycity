@@ -97,10 +97,7 @@ local groups = {
         group("Hüte", 2, 4, 5, 8, 13, 14), group("Mützen", 3, 6, 7, 9, 10, 15),
         group("Fest", 11, 12, 16, 17),
     },
-    eyewear = {
-        group("Klarglas", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 34, 35, 38, 39),
-        group("Sonnenbrillen", 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 36, 37, 40, 41),
-    },
+    eyewear = {group("Klarglas"), group("Sonnenbrillen")},
     belt = {
         group("Leder", 1, 2, 3, 4, 5, 6, 7), group("Metall", 8, 9, 10, 11),
         group("Funktion", 12, 13, 14, 15, 16), group("Schmuck", 17, 18, 19, 20, 21),
@@ -115,6 +112,18 @@ local groups = {
         {name = "Viertel", brand = "Stichlot", ids = {18, 19, 20, 21, 22}},
     },
 }
+
+local Eyewear = require("games.linden.character.accessories.eyewear")
+for cut = 1, #Eyewear.names do
+    local ids = groups.eyewear[Eyewear.clear(cut) and 1 or 2].ids
+    ids[#ids+1] = cut
+end
+local jewellery = {
+    group("Klassisch", 1, 2, 3, 4),
+    {name = "Schichtwechsel", brand = "Molenbruch", ids = {5, 6, 7, 8}},
+    {name = "Revierwechsel", brand = "Lotfaden", ids = {9, 10, 11, 12}},
+}
+for _, key in ipairs(require("games.linden.character.details").jewellery) do groups[key] = jewellery end
 
 local collections = require("games.linden.brands.collections")
 for _, family in ipairs(collections.masks.groups) do

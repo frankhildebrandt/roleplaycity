@@ -20,17 +20,22 @@ for _, code in ipairs({classic, packed}) do
     for i, key in ipairs(slots) do assert(look[key] == old[i] and Ownership.has(inventory, key, old[i])) end
 end
 
--- Toggle every combination of high bits across the two packed layouts. The base must never change.
-for _, base in ipairs({classic, packed}) do
+-- Toggle every high bit in turn, including mixtures of the second and third groups.
+local function roundTrip(base, offset)
     local look = Look.decode(base)
     for flags = 0, 8191 do
-        for i, key in ipairs(slots) do look[key] = old[i] + 4 * bit.band(bit.rshift(flags, i-1), 1) end
+        for i, key in ipairs(slots) do look[key] = old[i] + offset + 4 * bit.band(bit.rshift(flags, i-1), 1) end
         local code = Look.encode(look)
         local copy = Look.decode(code)
-        assert(#code <= 127 and code:sub(1, 29) == base:sub(1, 29) and Look.encode(copy) == code)
+        assert(#code <= (offset == 0 and 127 or 136) and code:sub(1, 29) == base:sub(1, 29))
+        assert(Look.encode(copy) == code and copy.mask == look.mask and copy.socks == look.socks)
         for _, key in ipairs(slots) do assert(copy[key] == look[key], key) end
         assert(copy.coatClosure == look.coatClosure and copy.shoeCut == look.shoeCut)
     end
+end
+for _, base in ipairs({classic, packed}) do
+    roundTrip(base, 0)
+    roundTrip(base, 4)
 end
 
 -- Try on the actual shop rows and verify the inventory for each side and finger separately.
@@ -51,12 +56,22 @@ local function trial(key, cut)
     assert(Characters.equip(player, code))
     local bought = player.wardrobe
     assert(Ownership.valid(bought) and player.economy.cash == 46 and player.economy.bank == 130)
+    local group = picker.groups[picker.group]
     if key == "eyewear" then
-        local clear = cut == 34 or cut == 35 or cut == 38 or cut == 39
-        assert(picker.groups[picker.group].name == (clear and "Klarglas" or "Sonnenbrillen"))
+        local clear = cut == 34 or cut == 35 or cut == 38 or cut == 39 or cut == 42 or cut == 43
+        assert(group.name == (clear and "Klarglas" or "Sonnenbrillen"))
     else
-        assert(#bought == #inventory)
-        for _, other in ipairs(slots) do assert(Ownership.has(bought, other, cut) == (key == other)) end
+        if cut <= 8 then
+            assert(#bought == #inventory and group.brand == "Molenbruch")
+        else
+            assert(#bought > #inventory and bought:sub(1, #inventory) == inventory)
+            assert(group.name == "Revierwechsel" and group.brand == "Lotfaden" and #group.ids == 4)
+        end
+        for i, other in ipairs(slots) do
+            assert(Ownership.has(bought, other, old[i]))
+            assert(Ownership.has(bought, other, cut) == (key == other))
+            assert(picker.draft[other] == (key == other and cut or old[i]))
+        end
     end
     player.x, player.z = 0, 0
     assert(Characters.equip(player, classic) and Characters.equip(player, code))
@@ -68,7 +83,8 @@ local function trial(key, cut)
 end
 
 for _, key in ipairs(slots) do
-    for cut = 5, 8 do trial(key, cut) end
+    assert(Look.limits[key] == 12, key)
+    for cut = 5, 12 do trial(key, cut) end
 end
-for cut = 34, 41 do trial("eyewear", cut) end
-print("PASS jewellery | legacy codes and inventory, 8192 combinations per layout, 60 separate shop trials and grants")
+for cut = 34, 45 do trial("eyewear", cut) end
+print("PASS jewellery | legacy codes and inventory, 32768 round trips, 116 separate shop trials and grants")

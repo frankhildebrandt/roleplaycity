@@ -20,11 +20,11 @@ local function trial(look, key, cut)
     preview.player.state.look = preview:selection(picker.draft)
     preview.avatar:animate(preview.player, 0)
     assert(preview.avatar.look[key] == cut and look[key] == 1)
-    if look.gloves > 1 and key:match("^ring") then
-        assert(preview.avatar.look.gloves == 1)
+    if (look.gloves > 1 or look.armwear > 1) and key:match("^ring") then
+        assert(preview.avatar.look.gloves == 1 and preview.avatar.look.armwear == 1)
         preview.player.state.look = Look.encode(picker.draft)
         preview.avatar:animate(preview.player, 0)
-        assert(preview.avatar.look.gloves == look.gloves)
+        assert(preview.avatar.look.gloves == look.gloves and preview.avatar.look.armwear == look.armwear)
     end
     return preview
 end
@@ -208,5 +208,6 @@ sheet("aermel", function(look, i, body)
     return "wristR", i+4, 1.05, .204, "hand_r", -.016
 end)
 
+require("tests.lotfaden_graphics")(sheet)
 for name, bytes in pairs(costs) do print(("%s  %.1f KiB"):format(name, bytes/1024)) end
 print("PASS jewellery | hidden studio, both adult rigs, shop selections and fitted close-ups")

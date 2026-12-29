@@ -1,6 +1,8 @@
 local Fit = require("games.linden.character.accessories.fit")
 local Mesh = require("games.linden.character.accessories.mesh")
 local Coats = require("games.linden.character.coats")
+local Dresses = require("games.linden.character.dresses")
+local Swimwear = require("games.linden.character.swimwear")
 local Tops = require("games.linden.character.tops")
 local chains = require("games.linden.character.accessories.neck_chains")
 local gold, bright = 0xe7a444, 0xffdf8d
@@ -141,6 +143,11 @@ end
 -- Open jackets expose the shirt. Bare necklines need the shallower contour of the chest.
 local function neckline(look, upper)
     if look.studio or look.duty then return upper end
+    if look.neck >= 9 then
+        if (look.swim or 1) > 1 then return Swimwear.openings[look.swim] and 8 or upper end
+        if (look.costume or 1) > 1 then return upper end
+        if (look.dress or 1) > 1 then return Dresses.openings[look.dress] and 8 or 4 end
+    end
     if Coats.closed[look.coat] then return look.coat <= 10 and 9 or 10 end
     if (look.dress or 1) > 1 or (look.costume or 1) > 1 or (look.swim or 1) > 1 then return upper end
     if (look.top or 1) > 1 then return Tops.openings[look.top] and 8 or 4 end
@@ -158,11 +165,8 @@ end)
 
 return function(renderer, pose, look, upper, far)
     if look.neck >= 5 then upper = neckline(look, upper) end
-    local key = look.body * 1000 + upper * 10 + look.neck
-    if look.neck >= 5 then
-        key = key * 10 + (look.fullness or 5)
-        if far then key = -key end
-    end
-    local model = necklace(look, Fit.key(look, key), upper, far)
+    local key = Fit.key(look, upper, look.neck, look.neck >= 5 and (look.fullness or 5) or 0,
+                        look.neck >= 5 and far and 1 or 0)
+    local model = necklace(look, key, upper, far)
     renderer:attach(model, pose, "spine_03", 0, look.body == 1 and 1.700 or 1.602, 0, 0, 0, 0)
 end
