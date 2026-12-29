@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.37 · Bis zur anderen Küste](cmd/lindenbote/history/2026.12.37.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587444207096959136) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/36e95c7eb9d0228bf9b136b94fe350b7d40f3de1)
+
 - **[2026.12.36 · Die Westernjacke sitzt](cmd/lindenbote/history/2026.12.36.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587439176159338609) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f63e116f411ba82e420ed557991447cb1d953ff4)
 
 - **[2026.12.35 · Revierwechsel auf Lindenholm](cmd/lindenbote/history/2026.12.35.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587433889670889586) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/6781bc3bda74c86c0d1f68001760ac138944536e)
