@@ -11,6 +11,8 @@ local dials = {
     wanduhr = {y = .399, z = .093, r = .354},
 }
 
+dials.kcpd_clock = dials.polizei_wanduhr
+
 function Clocks.new()
     local towers = {}
     for _, b in ipairs(buildings) do

@@ -12,7 +12,7 @@ local aisles = {10.5,30.5,52}
 
 -- One set of dimensions for the retaining walls, the rim and the ceiling above the cars.
 local function shell(box)
-    box(9,-0.152,32,60,0.296,70,stone)
+    require("games.linden.klint.kcpd.stairs").slab(box,9,-0.152,32,60,0.296,70,stone)
     box(49.5,-0.152,32,3,0.296,70,stone)
     box(43.5,-0.152,52.5,9,0.296,29,stone)
     box(10.5,-2.25,0,57,4.5,0.32,stone)

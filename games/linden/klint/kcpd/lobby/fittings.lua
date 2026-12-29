@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local F = {
+    smoked = M.pane+0x82949d,
     navy = 0x182d3e, brass = 0xb59961, oak = M.planks + 0x75513c,
     chalk = M.plaster + 0xd5cfbe, steel = M.iron + 0x415159, light = 0x01ffebcc,
 }
@@ -28,11 +29,12 @@ function F.partition(b, side, axis, from, to, at, width, style, text)
     segment(from, at - width / 2)
     segment(at + width / 2, to)
     b:wall(x, 3.35, z, w, 1.8, d, F.chalk)
-    b:door(x, z, width, yaw, style)
-    if not text then return end
+    local door = b:door(x, z, width, yaw, style)
+    if not text then return door end
     b:box(x, 2.91, z, 2.45, 0.55, 0.26, F.navy, yaw)
     b:box(x, 2.68, z, 2.45, 0.035, 0.27, F.brass, yaw)
     b:sign(text, x + dx * 0.14, 2.93, z + dz * 0.14, 0.185, yaw, 0xffe6b7)
+    return door
 end
 
 function F.lamp(b, x, z)

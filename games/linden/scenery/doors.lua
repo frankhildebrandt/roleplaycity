@@ -3,6 +3,7 @@ local Materials = require("games.linden.scenery.materials")
 local clear = Materials.pane + 0xf2f6f4
 local Doors = {}
 local palettes = {
+    lift = {0x283238, 0x9ba5a8, 0xb9a17c},
     privacy = {0x253c3c, 0x345551, 0xb9b6a8},
     quay = {0x173e39, 0x296556, 0xe9b86c},
     oak = {0x553229, 0x8c5340, 0xe4b263},
@@ -47,6 +48,18 @@ local function panel(door, leaf)
     local edge = -leaf.side * (w / 2 - 0.072)
     local shop = door.quay and leaf.side < 0
     local bottom = door.swing == 0 and 0.22 or 0.72
+    if door.style=="lift" then
+        local face = Materials.lacquer+paint
+        band(g,w,h/2,h,0.101,face)
+        for _,s in ipairs({-1,1}) do
+            g:box(s*(w/2-0.017),h/2,0,0.033,h,0.11,rail)
+            g:box(s*(w/2-0.061),h/2,0,0.012,h,0.108,Materials.lacquer+metal)
+        end
+        band(g,w,0.07,0.14,0.113,rail)
+        band(g,w,0.151,0.012,0.113,metal)
+        g:upload()
+        return g
+    end
     if door.style=="gate" or door.style=="bars" then
         local count = math.ceil(w/0.125)
         for i=0,count do g:box((i/count-0.5)*(w-0.044),h/2,0,0.041,h,0.064,rail) end
@@ -55,7 +68,7 @@ local function panel(door, leaf)
         g:upload()
         return g
     end
-    glazing(g, w, bottom, h, rail, opaque and paint or clear)
+    glazing(g, w, bottom, h, rail, opaque and paint or door.tint or clear)
     if door.style == "clinic" then
         band(g, w - 0.18, 1.266, 0.2, 0.024, metal)
         for _, y in ipairs({1.101, 1.426}) do band(g, w - 0.18, y, 0.024, 0.024, 0xf3e7d2) end
@@ -131,7 +144,7 @@ end
 
 function Doors.draw(renderer, meshes, door, world)
     if door.panel then return slidingPanels(renderer, meshes, door, world) end
-    local key = door.style .. door.w .. "/" .. door.h
+    local key = door.style .. door.w .. "/" .. door.h .. "/" .. (door.tint or clear)
     local pair = meshes[key] or {}
     meshes[key] = pair
     for i, leaf in ipairs(door.leaves) do

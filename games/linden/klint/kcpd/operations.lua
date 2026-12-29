@@ -1,48 +1,5 @@
 local navy, steel, enamel = 0x203646,0x535f64,0xd3dad6
 
--- A continuous worktop with removable instruments and a strip of cold task lighting.
-local function bench(b,x,z)
-    b:wall(x,0.46,z,5.6,0.92,1.22,0x759795)
-    b:box(x,0.955,z,5.78,0.07,1.29,enamel)
-    b:box(x,0.082,z,5.61,0.164,1.226,steel)
-    for i=-3,3 do
-        for side=-1,1,2 do
-            b:box(x+i*0.8,0.53,z+side*0.616,0.774,0.695,0.025,0x98b7b2)
-            b:box(x+i*0.8,0.76,z+side*0.645,0.275,0.035,0.043,steel)
-        end
-    end
-    for side=-1,1,2 do b:post(x+side*2,2.95,z,0.032,1.30,steel) end
-    b:box(x,2.95,z,4.62,0.12,0.32,steel)
-    b:box(x,2.88,z,4.49,0.04,0.25,0x01e3faff)
-    b:prop("krankenhaus_schale",x+0.07,z+0.23,0,0.99)
-    b:prop("krankenhaus_klemmbrett",x-1.08,z+0.22,-8,0.99)
-    b:prop("krankenhaus_hocker",x-1.15,z+1.23,180)
-    b:prop("krankenhaus_rollwagen",x+3.84,z,90)
-end
-
-local function microscope(b,x,z)
-    b:box(x,1.022,z,0.35,0.064,0.44,navy)
-    b:box(x,1.25,z-0.134,0.12,0.4,0.09,enamel)
-    b:box(x,1.191,z,0.245,0.032,0.244,steel)
-    b:box(x,1.423,z-0.033,0.145,0.112,0.285,enamel)
-    b:post(x,1.252,z+0.061,0.074,0.13,navy)
-    for side=-1,1,2 do b:post(x+side*0.048,1.473,z+0.058,0.054,0.126,navy) end
-end
-
-local function laboratory(b)
-    for _,z in ipairs({5.2,12.6}) do
-        bench(b,-11.6,z)
-        microscope(b,-13.75,z+0.1)
-        b:prop("krankenhaus_bildschirm",-9.8,z-0.23,0,0.99)
-        b:prop("krankenhaus_tastatur",-9.8,z+0.18,0,0.99)
-    end
-    for i=-1,3 do b:prop("krankenhaus_schrank",-14.95+i*1.25,16.56,180) end
-    b:prop("krankenhaus_waschplatz",-8.45,16.56,180)
-    b:prop("krankenhaus_spender",-7.38,16.91,180,1.42)
-    b:prop("krankenhaus_untersuchungslicht",-15.7,5.12,90)
-    b:prop("krankenhaus_gruenpflanze",-6,1.5,0)
-end
-
 local function briefing(b)
     b:prop("kcpd_board",11.25,16.915,180,0.91)
     b:prop("kcpd_clock",15.6,16.915,180,2.1)
@@ -91,7 +48,7 @@ local function intake(b,x)
 end
 
 return function(b)
-    laboratory(b)
+    require("games.linden.klint.kcpd.forensics")(b)
     briefing(b)
     for i=0,9 do
         b:prop("polizei_schliessfach",-13.6+i*0.59,17.4,0)

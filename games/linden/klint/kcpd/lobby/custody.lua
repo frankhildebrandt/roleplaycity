@@ -7,16 +7,39 @@ local function camera(b, x, z)
     b:post(x, 3.91, z, 0.06, 0.03, 0x15223343, 0.19, 12)
 end
 
+-- The two fixed grilles leave a clear view over the low concrete plinth.
+local function grille(b,a,c)
+    local x,w = (a+c)/2,c-a
+    b:solid(x,1.25,44,w,2.5,0.16)
+    b:box(x,0.33,44,w,0.66,0.18,F.steel)
+    b:box(x,0.67,44,w,0.062,0.21,F.brass)
+    local n = math.ceil(w/0.165)
+    for i=0,n do b:box(a+i*w/n,1.59,44,0.035,1.83,0.054,F.steel) end
+    b:box(x,1.08,44,w,0.049,0.067,F.steel)
+end
+
 local function holding(b)
-    F.partition(b, 0, 40, -18, 18, 11, 2.06, "steel", "HOLDING")
-    b:sign("BOOKING", 11, 2.93, 40.14, 0.185, 0, 0xffe6b7)
+    F.wall(b,-13.5,40,9,0.2)
+    F.partition(b,0,40,-9,-2,-4.75,1.9,"steel","CUSTODY")
+    F.wall(b,0,39.86,4,0.22)
+    F.partition(b,0,40,2,4,3,1.5,"steel","BOOKING")
+    for s=-1,1,2 do b:wall(s*17.65,2.1,42,0.14,4.2,4,F.chalk) end
     for _, x in ipairs({-16, 0, 16}) do camera(b, x, 40.66) end
     for _, x in ipairs({-14, -5, 4, 13}) do F.lamp(b, x, 42) end
     for i = 1, 7 do
         local x = (i - 4) * 5
         local west = i == 1 and -18 or x - 2.5
         local east = i == 7 and 18 or x + 2.5
-        F.partition(b, 0, 44, west, east, x, 1.52, "bars", "C 0" .. i)
+        grille(b,west+0.12,x-0.78)
+        grille(b,x+0.78,east-0.12)
+        b:door(x,44,1.52,180,"bars")
+        b:wall((west+east)/2,3.37,44,east-west,1.76,0.2,F.navy)
+        b:box((west+east)/2,2.58,43.875,east-west,0.053,0.064,F.brass)
+        b:sign("0"..i,x,3.09,43.87,0.38,180)
+        b:box(x,2.48,43.87,1.32,0.073,0.21,F.light)
+        for _,u in ipairs({west+0.07,x-0.78,x+0.78,east-0.07}) do
+            b:box(u,1.26,44,0.14,2.52,0.22,F.steel)
+        end
         if i > 1 then F.wall(b, west, 47, 0.2, 6) end
         b:prop("polizei_pritsche", x - 1.86, 47, 90)
         b:prop("polizei_kopfkissen", x - 1.86, 47.69, 90, 0.47)
@@ -31,41 +54,28 @@ local function holding(b)
     for _, side in ipairs({-1, 1}) do b:wall(side * 17.74, 2.12, 46.92, 0.16, 4.24, 5.8, F.chalk) end
 end
 
--- A straight, unobstructed route joins the fenced van bay to the interview corridor.
-local function booking(b)
-    F.partition(b, -1, 4, 20, 40, 30, 2.14, "steel", "BOOKING")
-    b:sign("INTERVIEWS", 4.14, 2.93, 30, 0.185, 90, 0xffe6b7)
-    b:door(18, 30, 2.4, 90, "steel")
-    camera(b, 5.2, 27.1)
-    camera(b, 17.1, 32.5)
-    b:prop("kcpd_clock", 4.12, 24.7, 90, 1.87)
-    for i = 0, 12 do b:prop("polizei_schliessfach", 5.35 + i * 0.59, 20.48, 0) end
-    for _, x in ipairs({8, 10.04, 12.08}) do
-        b:prop("kcpd_counter", x, 26, 0)
-        b:prop("polizei_drehstuhl", x, 24.7, 0)
-        b:prop("kcpd_laptop", x, 25.92, 180, 1.04)
-        b:prop("kcpd_report", x - 0.61, 26.11, 8, 1.04)
-        b:prop("kcpd_radio", x + 0.55, 25.93, 177, 1.04)
+-- The desk is backed by the stair enclosure. Both ends open onto the cell gallery.
+local function desk(b)
+    b:box(0,2.08,40.02,3.95,4.16,0.18,F.navy)
+    b:sign("BOOKING",0,2.73,40.144,0.288,0)
+    b:box(0,2.49,40.135,3.22,0.036,0.052,F.brass)
+    b:prop("kcpd_clock",0,40.128,0,3.54)
+    for s=-1,1,2 do
+        local x = 1.02*s
+        b:prop("kcpd_counter",x,41.98,0)
+        b:prop("polizei_drehstuhl",x,40.86,0)
+        b:prop("kcpd_laptop",x,41.94,180,1.04)
+        b:prop("kcpd_report",x-0.61,42.11,8,1.04)
+        b:prop("kcpd_radio",x+0.55,41.93,177,1.04)
+        b:box(x,3.23,41.04,0.042,2.04,0.044,F.steel)
     end
-    b:prop("kcpd_notices", 15.61, 20.12, 0, 1.36)
-    for _, z in ipairs({33.78, 36.18, 38.58}) do b:prop("polizei_wartebank", 4.69, z, 90) end
-    for _, z in ipairs({24.73, 33.65}) do
-        for _, x in ipairs({7.5, 14.5}) do F.lamp(b, x, z) end
-    end
-    b:box(14.86, 1.21, 39.83, 3.43, 2.42, 0.12, 0xcac6b8)
-    for j = 0, 14 do
-        local y = 0.7 + j * 0.1
-        b:box(14.86, y, 39.76, 2.62, 0.018, 0.015, F.steel)
-        if j % 3 == 0 then b:sign(tostring(70 + 10 * j), 16.32, y, 39.74, 0.114, 180, 0x415159) end
-    end
-    b:post(14.86, 0, 35.84, 0.43, 0.08, F.steel)
-    b:post(14.86, 0.08, 35.84, 0.065, 1.43, F.steel)
-    b:wall(14.86, 1.61, 35.84, 0.45, 0.27, 0.39, F.navy)
-    b:box(14.86, 1.62, 36.09, 0.16, 0.16, 0.13, 0x142125)
-    b:box(14.86, 1.62, 36.16, 0.13, 0.13, 0.017, 0x15354758)
+    b:box(0,3.27,41.04,3.89,0.13,0.48,F.steel)
+    b:box(0,3.19,41.04,3.72,0.031,0.33,F.light)
+    b:light(0,2.94,41,4.8,0xffdeb6,1.04)
 end
 
 return function(b)
-    booking(b)
+    require("games.linden.klint.kcpd.lobby.intake")(b)
     holding(b)
+    desk(b)
 end

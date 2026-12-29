@@ -8,11 +8,11 @@ local height = 4.25
 -- Side rooms open on a continuous gallery that widens around the lift core.
 local wings = {
     {
-        {{0,9,"Forensics"}, {17,22,"Locker Room",true}, {27,33,"Evidence",true}},
+        {{0,9,"Forensic Lab"}, {17,22,"Locker Room",true}, {27,33,"Evidence",true}},
         {{0,9,"Briefing Room"}, {17,19.5,"WC",true}, {22,24.5,"WC",true}, {27,33,"Armory",true}},
     },
     {
-        {{4,10,"Chief of Police"}, {16,20,"Patrol"}, {24,28,"Detectives"}, {32,37,"Staff Lounge"}},
+        {{4,10,"Investigations"}, {16,20,"Patrol"}, {24,28,"Detectives"}, {32,37,"Staff Lounge"}},
         {{4,10,"Conference"}, {16,18,"WC",true}, {20,22,"WC",true},
          {24,28,"Traffic"}, {32,35.5,"Special Ops"}, {39,42.5,"Standards"}},
     },
@@ -94,6 +94,7 @@ local function wing(b,rows,side,level)
 end
 
 return function(b,level)
+    if level==6 then return require("games.linden.klint.kcpd.executive")(b) end
     local start = level==1 and 0 or 4
     for side=-1,1,2 do
         wing(b,wings[level][side<0 and 1 or 2],side,level)

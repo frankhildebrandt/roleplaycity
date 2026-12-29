@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 
 import equipment
 import joinery
+from memorial import officer
 import office
 import signs
 from printshop import dial, label
@@ -151,7 +152,17 @@ def chart():
     return image
 
 
+def mirror(m):
+    """Thin silver backing drawn only from the interview side of the glass."""
+    m.box("steel", (0, 0, .82), (4.2, .008, 1.64), .002 if not m.lod else 0)
+    if m.lod < 2:
+        for s in (-1, 1):
+            m.box("ink", (s*2.087, 0, .82), (.026, .012, 1.64))
+
+
 RECIPES = {
+    "kcpd_watch": officer,
+    "kcpd_mirror": mirror,
     "kcpd_mat": mat,
     "kcpd_clock": partial(signs.wanduhr, artwork=partial(dial, "KLINT")),
     "kcpd_counter": partial(joinery.schalter, artwork=badge),

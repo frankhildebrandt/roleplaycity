@@ -32,7 +32,7 @@ function Solo.new(id, hidden)
     self.dispatch = function(action)
         if action == "camera" then camera.first = not camera.first
         elseif action == "capture" then camera.locked = not camera.locked
-        elseif action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
+        elseif action == "lock" or action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
     end
     self:reload(true)
     if id == "ironhook" then self.admin = Admin.new(self) end
@@ -125,7 +125,7 @@ end
 
 function Solo:badge(lab)
     require("games.linden.labor.badge")(lab, self.fonts, self.me)
-    if self.admin and require("games.linden.klint.kcpd.menu").prompt(self.me,self.fonts) then return end
+    if self.admin and require("games.linden.klint.kcpd.menu").prompt(self.me,self.fonts,self.world) then return end
     if self.admin and require("games.linden.klint.rental.prompt")(self.admin:view(),self.fonts) then return end
     if self.admin and require("games.linden.klint.transit.routes").near(self.me) then
         return require("games.linden.klint.transit.menu").prompt(self, self.fonts)

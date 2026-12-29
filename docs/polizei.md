@@ -105,18 +105,20 @@ Der [Asset-Test](../tests/polizei_assets.py) vergleicht Geometrie, Materialien u
 
 In Gilt Terrace führt eine breite Freitreppe in die KCPD-Zentrale. Die umzäunte Zufahrt rechts führt direkt zum Gewahrsam. Über die Rampe erreichst du die Tiefgarage mit dem Auto. Alle Bereiche sind zum Testen auch für Bürger zugänglich.
 
-Im Aufzug öffnest du mit **E** die Etagenwahl. Wähle mit den Pfeiltasten und bestätige mit **Enter** oder klicke auf die Etage. Der Aufzug wechselt die Ebene direkt.
+Im Aufzug öffnest du mit **E** die Etagenwahl. Wähle mit den Pfeiltasten und bestätige mit **Enter** oder klicke auf die Etage. Alternativ verbindet das Treppenhaus alle Ebenen. Beide Zugänge zur Tiefgarage lassen sich zum Testen von beiden Seiten mit **F** auf- und abschließen. Ein belegter Durchgang bleibt offen.
 
 | Etage | Ziele |
 | --- | --- |
 | R | Dach mit Hubschrauberlandeplatz |
-| 2 | Chief, Abteilungsleitungen, Besprechung, Aufenthaltsraum und umlaufende Terrasse |
+| 4 | Chief of Police, Deputy Chief und Dachterrasse |
+| 3 | Fitnessraum, Umkleiden und Duschen |
+| 2 | Abteilungsleitungen, Besprechung, Aufenthaltsraum und umlaufende Terrasse |
 | 1 | Asservatenkammer, Forensik, Waffenkammer und Besprechung |
-| G | Empfang, Bürger-WCs, Verhörräume, Gewahrsam und Anlieferung |
+| G | Empfang, Bürger-WCs, Presse, Aussagen, Verhöre mit Zuhörräumen, Gewahrsam mit zwei Anwaltszimmern und Anlieferung |
 | B | Tiefgarage und Schießbahn |
 
 Die [Klint-Varianten](../examples/polizei/kcpd.py) verwenden eigene Drucke und Wappen. Ihre IDs sind
-`kcpd_mat`, `kcpd_clock`, `kcpd_counter`, `kcpd_safe`, `kcpd_board`, `kcpd_chief`, `kcpd_map`, `kcpd_notices`, `kcpd_radio`, `kcpd_laptop`, `kcpd_files` und `kcpd_report`.
+`kcpd_mat`, `kcpd_clock`, `kcpd_counter`, `kcpd_safe`, `kcpd_board`, `kcpd_chief`, `kcpd_map`, `kcpd_notices`, `kcpd_radio`, `kcpd_laptop`, `kcpd_files`, `kcpd_report`, `kcpd_mirror` und `kcpd_watch`.
 Der Neubau braucht zusätzlich LuaJIT für die Lagekarte. Die Modelle auf Lindenholm bleiben dabei unverändert.
 
 ```sh

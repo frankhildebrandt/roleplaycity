@@ -156,7 +156,7 @@ end
 
 -- Only a mirror nearby costs a pass. It takes the place of the wet street for that frame.
 function Scene:mirror(player, actors, camera, time, climate, widest)
-    if not self.mirrors or camera.overview or camera.centerX then return false end
+    if not self.mirrors or not self.renderer.beginGlass or camera.overview or camera.centerX then return false end
     local width, height = window.size()
     local glass = self.mirrors:update(self.world, self.objects.nearby, camera, self:fov(), width / height, time)
     if not glass then return false end

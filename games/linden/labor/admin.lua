@@ -61,6 +61,10 @@ function Admin:control()
         return true
     end
     if not window.focused() then return end
+    if input.pressed(string.byte("F")) and require("games.linden.klint.kcpd.access").near(self.ui.me) then
+        self.ui.sim:action(self.ui.me,"lock")
+        return true
+    end
     if input.pressed(string.byte("E")) and require("games.linden.klint.kcpd.lift").inside(self.ui.me) then
         local hud = self:cashier()
         hud.dispatch = function(action) self.ui.sim:action(self.ui.me,action) end

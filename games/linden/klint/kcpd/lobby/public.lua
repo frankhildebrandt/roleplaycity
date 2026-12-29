@@ -1,4 +1,6 @@
+local Acoustics = require("games.linden.klint.kcpd.lobby.acoustics")
 local F = require("games.linden.klint.kcpd.lobby.fittings")
+local interviews = require("games.linden.klint.kcpd.lobby.interviews")
 
 -- Every visitor can reach the washrooms without using the staff corridor.
 local function washroom(b, west, east, entry, name)
@@ -23,37 +25,21 @@ local function washroom(b, west, east, entry, name)
     F.lamp(b, x, 14.4)
 end
 
+-- A short gallery lets visitors enter either room without crossing another interview.
 local function statements(b)
     for _, z in ipairs({12, 20}) do F.wall(b, 11, z, 14, 0.2) end
-    F.partition(b, -1, 4, 12, 20, 16, 1.82, "steel", "STATEMENTS")
-    for _, x in ipairs({8.2, 14.38}) do
-        F.table(b, x, 16, false)
-        F.lamp(b, x, 16)
-    end
-    b:wall(11.25, 0.82, 17.37, 0.15, 1.64, 5.06, F.oak)
-    b:prop("kcpd_notices", 8.14, 12.12, 0, 1.36)
-    b:prop("kcpd_map", 14.38, 12.12, 0, 1.27)
-    F.plant(b, 16.97, 19.02)
-end
-
--- High sills admit daylight while screening the tables from the street.
-local function interviews(b)
-    F.wall(b, -12.5, 19, 11, 0.2)
-    local front = 19
-    for i, z in ipairs({24, 31, 37}) do
-        local back = z + 3
-        F.partition(b, 1, -7, front, back, z, 1.7, "privacy", "INTERVIEW 0" .. i)
-        if i < 3 then F.wall(b, -12.5, back, 11, 0.2) end
-        local mid = (front + back) / 2
-        b:box(-17.75, 1.28, mid, 0.1, 2.56, back - front - 0.18, F.chalk)
-        b:box(-17.66, 2.55, mid, 0.1, 0.08, back - front - 0.18, F.oak)
-        b:box(-13, 1.73, front + 0.15, 3.2, 1.57, 0.085, F.navy)
-        b:box(-13, 1.73, front + 0.2, 3.04, 1.39, 0.025, 0x15344851)
-        b:prop("kcpd_clock", -9, front + 0.12, 0, 1.88)
-        b:prop("polizei_stuhl", -10, back - 0.58, 180)
-        F.table(b, -12.9, mid, true)
-        F.lamp(b, -12.9, mid)
-        front = back
+    for _, x in ipairs({4, 11}) do F.wall(b, x, 17.2, 0.2, 5.6) end
+    for i, x in ipairs({4, 11}) do
+        local door = F.partition(b, 0, 14.4, x, x + 7, x + 2.1, 1.6, "privacy", "STATEMENT 0" .. i)
+        Acoustics.room(b, x, x + 7, 14.4, 20, door)
+        F.lamp(b, x + 3.5, 13.2)
+        F.lamp(b, x + 3.9, 17.28)
+        F.table(b, x + 3.9, 17.28, false)
+        b:prop("kcpd_laptop", x + 3.62, 16.97, -90, 0.764)
+        b:prop("polizei_stuhl", x + 1.38, 19.27, 180)
+        b:prop("kcpd_clock", x + 5.86, 14.52, 0, 1.92)
+        b:prop(i == 1 and "kcpd_map" or "kcpd_notices", x + 3.86, 19.88, 180, 1.27)
+        F.plant(b, x + 6.29, 19.21)
     end
 end
 

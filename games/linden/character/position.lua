@@ -99,7 +99,7 @@ return function(world, player, players, floor, pose, standing, radius)
         if Arrivals.zone(point.x, point.z) then return false end
         return place(world, player, players, player, 0, radius) ~= nil
     end
-    if standing and floor <= 2 then
+    if standing and (floor <= 2 or floor >= 5) then
         local seat = Seats.nearest(view, player, peers)
         if near(seat, pose.x, pose.z, 0.01) and vacant(peers, seat.x, seat.z, radius)
             and Arrivals.zone(seat.x, seat.z) == Arrivals.zone(point.x, point.z) then

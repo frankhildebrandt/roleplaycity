@@ -2,6 +2,7 @@ local Leaf = require("games.linden.doors.leaf")
 local Site = require("games.linden.klint.kcpd.site")
 local Build = {}
 Build.__index = Build
+Build.mirror = require("games.linden.klint.kcpd.glass").add
 
 -- Record one floor at a time. Detail meshes are divided at the same boundaries as the street tiles.
 function Build.new(level)
@@ -26,7 +27,7 @@ function Build:wall(x,y,z,w,h,d,color)
 end
 
 function Build:prop(id,x,z,yaw,lift)
-    self.props[#self.props+1] = {id=id,x=Site.x+x,z=Site.z+z,yaw=yaw,lift=lift or 0}
+    self.props[#self.props+1] = {id=id,x=Site.x+x,z=Site.z+z,yaw=yaw,y=self.y+(lift or 0)}
 end
 
 function Build:sign(text,x,y,z,height,yaw,color)
@@ -47,7 +48,7 @@ function Build:door(x,z,width,degrees,style)
     local yaw = math.rad(degrees)
     local d = {x=Site.x+x,y=self.y+0.012,z=Site.z+z,w=width,h=style=="gate" and 3.15 or 2.45,d=0.14,
         floor=self.floor,yaw=yaw,cos=math.cos(yaw),sin=math.sin(yaw),style=style,leaves={},depth=0,
-        swing=0,reachable=reachable,automatic=style=="entry" or style=="gate",id=16000000+self.floor*100+#self.doors+1}
+        swing=0,reachable=reachable,automatic=style=="lift" or style=="entry" or style=="gate",id=16000000+self.floor*100+#self.doors+1}
     self.doors[#self.doors+1] = d
     for side=-1,1,2 do
         local box = Leaf.add(d,side)
@@ -64,7 +65,7 @@ end
 function Build:install(objects)
     local target = objects.polizeiFloors and objects.polizeiFloors[self.floor] or objects
     for _,p in ipairs(self.props) do
-        local lift = self.y+p.lift-target.height(p.x,p.z)
+        local lift = p.y-target.height(p.x,p.z)
         target:place(p.id,{x=p.x,z=p.z,yaw=p.yaw,lift=lift}).fixed = true
     end
     for _,box in ipairs(self.solids) do index(objects.solids,box,box.w/2,box.d/2) end

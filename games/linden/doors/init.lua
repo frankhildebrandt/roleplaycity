@@ -51,8 +51,9 @@ end
 -- Project actual movement onto the opening. Walking along the facade must not trigger it.
 local function approaching(door, player, radius)
     local move = player.move
-    if not move or player.flight or player.state.sitting or player.state.ragdoll or (player.state.floor or 0) ~= 0 then return false end
+    if not move or player.flight or player.state.sitting or player.state.ragdoll or (player.state.floor or 0) ~= (door.floor or 0) then return false end
     local u, v = localPoint(door, player.x, player.z)
+    if door.style=="lift" then return math.abs(v)<2.4 and math.abs(u)<1.1 and v*(door.sin*move.x+door.cos*move.z)<0 end
     if math.abs(v) > 4 or math.abs(u) > door.w / 2 + 0.65 then return false end
     local du = door.cos * move.x - door.sin * move.z
     local dv = door.sin * move.x + door.cos * move.z
@@ -70,13 +71,28 @@ local function held(world, door, state, players)
     if not player then return false end
     local u, v = localPoint(door, player.x, player.z)
     if players[player.id] == player and (not door.access or Clearance.allowed(world,player,door))
-        and not player.flight and (player.state.floor or 0) == 0
+        and not player.flight and (player.state.floor or 0) == (door.floor or 0)
         and u*u + v*v < 2.5^2 and v * state.side > 0 then return true end
     if door.access and not Clearance.allowed(world,player,door) then state.remaining = 0 end
     state.holder = nil
 end
 
+function Doors.lock(world, player, players, radius)
+    local door = require("games.linden.klint.kcpd.access").door(world,player)
+    if not door then return false end
+    if world.open[door.lockId] then
+        world.open[door.lockId] = nil
+    else
+        if occupied(door, players, radius) then return false end
+        if world.open[door.id] and not Doors.toggle(world, player, players, door, radius) then return false end
+        world.open[door.lockId] = true
+    end
+    Acts.door(player, door)
+    return true
+end
+
 function Doors.toggle(world, player, players, door, radius)
+    if world.open[door.lockId] then return false end
     if door.access and not Clearance.allowed(world,player,door) then return false end
     if door.teamOnly and not Permissions.allows(player,"airportDoors") and not (door.custody and Clearance.staff(player)) then return false end
     if door.leaves and occupied(door, players, radius) then return false end
@@ -132,9 +148,10 @@ end
 local function update(world, door, players, dt, radius)
     if door.teamOnly and world.open[door.id] and not attended(door, players)
         and not occupied(door, players, radius) then world.open[door.id] = nil end
-    if door.automatic then automatic(world, door, players, radius, dt) end
+    if door.automatic and not world.open[door.lockId] then automatic(world, door, players, radius, dt) end
     if not Motion.advance(world, door, dt, players, radius) then
         world.open[door.id] = true
+        if door.lockId then world.open[door.lockId] = nil end
     end
     world.opening[door] = world.open[door.id] and Motion.state(world, door).phase < 1 or nil
 end

@@ -145,7 +145,7 @@ function Levels.view(world, level)
         end)
     end
     if level == Route.level or level == Route.lower then Route.attach(view, world) end
-    if level == Route.level then
+    if level == Route.level or level == Route.lower then
         local drive = view.blocked
         function view:blocked(x,z,radius,player)
             if Station.inside(x,z) then return world.blocked(self,x,z,radius,player) end
@@ -161,9 +161,9 @@ function Levels.view(world, level)
 end
 
 -- Straight flights use landing height. Return stairs use the side of the central rail.
-function Levels.advance(world, player)
+function Levels.advance(world, player, previousZ)
     if player.z > 10000 then
-        if Station.height(player.state.floor or 0, player.x, player.z) then return end
+        if Station.inside(player.x,player.z) then return Station.advance(player,previousZ) end
         return Route.advance(player)
     end
     local site, u, v = Walkways.locate(player.x, player.z)

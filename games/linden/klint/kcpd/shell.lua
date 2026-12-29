@@ -2,9 +2,12 @@ local M = require("games.linden.scenery.materials")
 local Site = require("games.linden.klint.kcpd.site")
 local Steps = require("games.linden.klint.kcpd.steps")
 local Shell = {}
+local Stairs = require("games.linden.klint.kcpd.stairs")
 local stone,navy,gold = M.concrete+0xb6aea0,0x182d3e,0xb59961
 local window,iron,light = M.pane+0xe1ecf0,M.iron+0x293740,0x01ffe3b9
+local smoked, mist = require("games.linden.klint.kcpd.lobby.fittings").smoked, M.pane+0xbccbd1
 local obsidian = M.glass+0x101920
+local cut = Site.setback
 local deck = M.concrete+0x99978c
 
 -- The two galleries wrap around the inset command floor, with exits to both ends.
@@ -40,6 +43,7 @@ end
 
 function Shell.build(b,n)
     local w,d = n>=2 and 14 or 18,n>=2 and 21 or 25
+    local trim = n==3 and cut or 0
     local h = n==3 and 1.06 or 4.25
     local function section(x,z,width,depth)
         b:solid(x,h/2,z,width,h,depth)
@@ -48,16 +52,25 @@ function Shell.build(b,n)
         if n==0 and s==1 then
             section(w,14.4,0.22,28.8)
             section(w,40.6,0.22,18.8)
-        else section(s*w,25,0.22,2*d) end
+        else section(s*w,25-trim/2,0.22,2*d-trim) end
         local front = n==0 and s==-1
         local z = front and Steps.door or 25+s*d
-        if n==2 or front then
+        if n==6 and s==1 then
+            for t=-1,1,2 do
+                b:door(t*7,46-cut,2,0,"steel").tint = mist
+                section(t*11,46-cut,6,0.22)
+            end
+            section(0,46-cut,12,0.22)
+        elseif n==2 or front then
             local gap = n==2 and 2.4 or 3.2
             for t=-1,1,2 do section(t*(w+gap/2)/2,z,w-gap/2,0.22) end
-            b:door(0,z,gap,0,n==0 and "entry" or "steel")
-        else section(0,25+s*d,2*w,0.22) end
+            b:door(0,z,gap,0,n==0 and "entry" or "steel").tint = front and smoked or mist
+        else section(0,z-(s==1 and trim or 0),2*w,0.22) end
     end
-    if n>0 then b:solid(0,-0.125,25,n==3 and 28 or 36,0.25,n==3 and 42 or 50) end
+    if n>0 then
+        local inset = n>=3
+        Stairs.slab(function(...) b:solid(...) end,0,-0.125,25-trim/2,inset and 28 or 36,0.25,inset and 42-trim or 50)
+    end
     if n==0 then
         Steps.build(b)
         for side=-1,1,2 do
@@ -78,13 +91,14 @@ function Shell.build(b,n)
         b:sign("KLINT CITY POLICE DEPARTMENT",0,3.81,-2.14,0.337,180,0xffe6bc)
         for _,x in ipairs({-4,-2,0,2,4}) do b:light(x,3.12,-1.02,4,0xffdfac,0.73) end
     elseif n==2 then terrace(b)
+    elseif n==6 then require("games.linden.klint.kcpd.skydeck")(b,edge)
     elseif n==3 then
         for s=-1,1,2 do
-            edge(b,s*13.9,25,0.085,41.8)
-            edge(b,0,25+s*20.9,27.8,0.085)
+            edge(b,s*13.9,25-trim/2,0.085,41.8-trim)
+            edge(b,0,25-trim/2+s*(20.9-trim/2),27.8,0.085)
         end
         for _,x in ipairs({-12,12}) do
-            for _,z in ipairs({6,21,43}) do
+            for _,z in ipairs({6,21,37}) do
                 b:post(x,0,z,0.2,0.89,iron)
                 b:post(x,0.89,z,0.21,0.13,light)
                 b:post(x,1.02,z,0.26,0.055,navy)
@@ -92,7 +106,8 @@ function Shell.build(b,n)
                 b:light(x,1.36,z,7.8,0xffe6bf,1.38)
             end
         end
-        for _,z in ipairs({27,42}) do b:light(0,2.8,z,10,0xc3e6ee,0.96) end
+        for _,z in ipairs({11,37}) do b:light(0,2.8,z,10,0xc3e6ee,0.96) end
+        b:sign("K C P D",0,-0.6,2.79,0.84,180,0xffe6bc)
         b:sign("ROOF   /   KCPD",0,2.38,24.09,0.219,0)
     end
 end
@@ -101,13 +116,14 @@ end
 local function bays(k,a,c,high)
     local n = math.ceil((c-a)/4.3)
     local pitch = (c-a)/n
+    local lower = k.y < Site.heights[2]
     local sill = high and 2.71 or 0.62
     k:box((a+c)/2,sill/2,0,c-a,sill,0.23,stone)
     k:box((a+c)/2,4.01,0,c-a,0.52,0.28,stone)
     k:box((a+c)/2,4.01,0.158,c-a,0.49,0.029,obsidian)
     if not high then k:box((a+c)/2,0.31,0.14,c-a,0.54,0.045,obsidian) end
     if k.detail>1 then
-        k:box((a+c)/2,(sill+3.75)/2,0,c-a,3.75-sill,0.09,M.glass+0x42565d)
+        k:box((a+c)/2,(sill+3.75)/2,0,c-a,3.75-sill,0.09,M.glass+(lower and 0x30414a or 0x52636c))
     end
     for i=0,n do
         local x = a+i*pitch
@@ -115,7 +131,7 @@ local function bays(k,a,c,high)
         k:box(x,2.1,0.24,0.15,3.91,0.075,iron)
         if i<n and k.detail<=1 then
             x = x+pitch/2
-            k:box(x,(sill+3.75)/2,0,pitch-0.36,3.75-sill,0.031,window)
+            k:box(x,(sill+3.75)/2,0,pitch-0.36,3.75-sill,0.031,lower and smoked or mist)
             k:box(x,sill,0,pitch-0.28,0.12,0.45,iron)
             k:box(x,3.21,0,pitch-0.36,0.085,0.18,navy)
             k:box(x,3.72,0,pitch-0.36,0.12,0.18,iron)
@@ -167,34 +183,49 @@ local function entrance(k)
 end
 
 function Shell.draw(k)
-    for n=0,2 do
-        local w,d = n==2 and 14 or 18,n==2 and 21 or 25
+    for _,n in ipairs({0,1,2,5,6}) do
+        local w,d = n>=2 and 14 or 18,n>=2 and 21 or 25
         local f = k:at(0,Site.heights[n],25)
         local inset = n==0 and Steps.door or 0
-        if n==0 then
-            f:box(0,-0.52,inset/2,36.16,1.04,50-inset,deck)
-        else f:box(0,-0.125,0,36.16,0.25,50.16,deck) end
-        f:box(0,4.34,0,w*2+0.67,0.18,d*2+0.67,navy)
-        f:box(0,4.25,0,w*2+0.72,0.049,d*2+0.72,gold)
-        face(f:at(0,0,-d+inset,180),-w,w,n~=1 and 0,n==0 and 3.2 or 2.4)
-        face(f:at(0,0,d),-w,w,n==2 and 0,2.4,n==0)
-        face(f:at(w,0,0,90),-d,d,n==0 and -5,2.4)
-        face(f:at(-w,0,0,-90),-d,d)
+        local function plate(x,y,z,width,height,depth,color)
+            f:box(x,y,z-25,width,height,depth,color)
+        end
+        if n==0 then Stairs.slab(plate,0,-0.52,25+inset/2,36.16,1.04,50-inset,deck)
+        else
+            local rim = n==2 and 4 or 0
+            Stairs.slab(plate,0,-0.125,25,2*(w+rim)+0.16,0.25,2*(d+rim)+0.16,deck)
+        end
+        local trim = n==6 and cut or 0
+        Stairs.slab(plate,0,4.34,25-trim/2,w*2+0.67,0.18,d*2+0.67-trim,navy)
+        Stairs.slab(plate,0,4.25,25-trim/2,w*2+0.72,0.049,d*2+0.72-trim,0xded7c7)
+        face(f:at(0,0,-d+inset,180),-w,w,(n==0 or n==2) and 0,n==0 and 3.2 or 2.4)
+        local rear = f:at(0,0,d-trim)
+        if n==6 then
+            face(rear,-w,0,-7,2)
+            face(rear,0,w,7,2)
+        else face(rear,-w,w,n==2 and 0,2.4,n==0) end
+        face(f:at(w,0,0,90),-d+trim,d,n==0 and -5,2.4)
+        face(f:at(-w,0,0,-90),-d,d-trim)
         if k.detail<=1 then
-            for i=-w+2,w-1,2 do f:box(i,0.001,inset/2,0.013,0.002,2*d-inset,0x666762) end
-            for i=-d+2,d-1,2 do f:box(0,0.001,i,2*w,0.002,0.013,0x666762) end
+            for i=-w+2,w-1,2 do
+                if math.abs(i)>2 then f:box(i,0.001,inset/2,0.013,0.002,2*d-inset,0x666762) end
+            end
+            for i=-d+2,d-1,2 do
+                if i+25<Site.start or i+25>Site.back then f:box(0,0.001,i,2*w,0.002,0.013,0x666762) end
+            end
         end
     end
     Steps.draw(k)
+    require("games.linden.klint.kcpd.facade")(k)
     entrance(k:at(0,Site.heights[0],0))
-    k:box(0,Site.heights[3]-0.125,25,28.22,0.25,42.22,0x484f50)
-    local roof = k:at(0,Site.heights[3],35)
-    roof:post(0,0,0,9.87,0.035,0x354849,nil,64)
+    Stairs.slab(function(...) k:box(...) end,0,Site.heights[3]-0.125,25-cut/2,28.22,0.25,42.22-cut,0x484f50)
+    local roof = k:at(0,Site.heights[3],11.95)
+    roof:post(0,0,0,7.32,0.035,0x354849,nil,64)
     for j=0,63 do
         local angle = j*360/64
         local p = roof:at(0,0,0,angle)
-        p:box(0,0.044,8.48,0.867,0.018,0.32,0xf2bc59)
-        if j%4==0 then p:post(0,0.035,9.45,0.11,0.075,0x018affe1) end
+        p:box(0,0.044,6.37,0.646,0.018,0.32,0xf2bc59)
+        if j%4==0 then p:post(0,0.035,7.05,0.11,0.075,0x018affe1) end
     end
     for s=-1,1,2 do roof:box(2*s,0.05,0,0.95,0.026,7.34,0xeeeee5) end
     roof:box(0,0.05,0,3.1,0.026,1.05,0xeeeee5)

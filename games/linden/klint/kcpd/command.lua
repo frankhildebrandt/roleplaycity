@@ -2,15 +2,14 @@ local M = require("games.linden.scenery.materials")
 local oak,navy,brass = M.planks+0x774632,0x243945,0xb79a69
 
 -- Set the desk broadside to the windows with a clear view towards the corridor.
-local function desk(b,side,z,chief)
+local function desk(b,side,z,visitors)
     local x,yaw = side*10.56,side*90
     b:prop("polizei_schreibtisch",x,z,yaw)
     b:prop("polizei_drehstuhl",x+side*1.03,z,-yaw)
     b:prop("kcpd_laptop",x,z,yaw,0.761)
     b:prop("kcpd_files",x,z+side*0.57,yaw+6,0.761)
     b:prop("polizei_schreibtischlampe",x-side*0.244,z-side*0.73,yaw+39,0.761)
-    if chief then
-        b:prop("kcpd_chief",x+0.36,z-0.02,90,0.761)
+    if visitors then
         for s=-1,1,2 do b:prop("polizei_stuhl",x+1.4,z+s*0.53,-90) end
     else
         b:prop("polizei_stuhl",x-side*1.12,z,yaw)
@@ -40,7 +39,7 @@ local function suite(b,side,z,rear,display)
     b:prop("krankenhaus_gruenpflanze",side*12.98,rear-1,0)
 end
 
-local function chief(b)
+local function investigations(b)
     desk(b,-1,8.35,true)
     b:box(-10.25,0.014,8.35,5.15,0.018,3.84,navy)
     b:box(-10.25,0.025,8.35,4.94,0.01,3.65,0x3e5861)
@@ -94,7 +93,7 @@ local function lounge(b)
 end
 
 return function(b)
-    chief(b)
+    investigations(b)
     suite(b,-1,20,24,"kcpd_map")
     suite(b,-1,28,32,"kcpd_notices")
     suite(b,1,28,32,"kcpd_map")

@@ -1,4 +1,5 @@
 local F = require("games.linden.klint.kcpd.lobby.fittings")
+local press = require("games.linden.klint.kcpd.lobby.press")
 
 -- Three service positions share a ribbed oak counter with a low writing shelf.
 local function desk(b)
@@ -48,17 +49,14 @@ local function medallion(b)
 end
 
 local function waiting(b)
-    for _, x in ipairs({-14.4, -10.8, -7.2}) do
-        for _, z in ipairs({3.66, 5.86, 8.06}) do
-            b:prop("polizei_wartebank", x, z, 90)
-        end
-    end
-    b:prop("krankenhaus_wasserspender", -17.32, 8.74, 90)
+    for _, z in ipairs({3.04, 7.54}) do b:prop("polizei_wartebank", -6.18, z, 90) end
+    for _, x in ipairs({5.95, 8.12, 10.29}) do b:prop("polizei_wartebank", x, 2.46, 0) end
+    b:prop("krankenhaus_wasserspender", -17.32, 9.84, 90)
     b:prop("kcpd_notices", -12.02, 10.89, 180, 1.26)
     b:prop("kcpd_map", -6.89, 12.82, 90, 1.26)
-    for _, x in ipairs({-16.87, -5.15}) do F.plant(b, x, 2.84) end
-    F.lamp(b, -13.1, 5.8)
-    F.lamp(b, -6.92, 5.8)
+    F.plant(b, 12.26, 2.84)
+    F.lamp(b, -12.09, 9.84)
+    F.lamp(b, -4.13, 5.25)
     F.lamp(b, 0, 4.2)
     F.lamp(b, 0, 13.45)
     F.lamp(b, 15.5, 5.8)
@@ -72,4 +70,5 @@ return function(b)
     medallion(b)
     desk(b)
     waiting(b)
+    press(b)
 end

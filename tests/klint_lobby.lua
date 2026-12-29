@@ -1,6 +1,5 @@
 local Game = require("games.linden")
 local Site = require("games.linden.klint.kcpd.site")
-local Lift = require("games.linden.klint.kcpd.lift")
 
 -- A van must clear both moving leaves, fit below the canopy and dismount in the bay.
 local function delivery()
@@ -49,6 +48,39 @@ return function(world)
         walk(x + dx, z + dz)
         assert(use("close") == door)
     end
+    local function sit(id)
+        local verb, seat = Game.interaction(world, p, players)
+        assert(verb == "sit" and seat.object.shape.id == id, "KCPD seat expected: " .. id)
+        assert(Game.action(world, p, players, "use") and p.state.sitting)
+        assert(Game.action(world, p, players, "use") and not p.state.sitting)
+        return seat.object
+    end
+    -- Reach the public press room and the speaker's side of the lectern without a staff key.
+    local function press()
+        walk(0, 5.25)
+        walk(-5.22, 5.25)
+        cross(-6.8, 5.25, -0.8, 0)
+        for _, x in ipairs({-10.34, -11.72, -13.1}) do
+            local aisle = x - 0.69
+            walk(aisle, 5.25)
+            for _, z in ipairs({3.28, 4.14, 6.36, 7.22}) do
+                walk(aisle, z)
+                local chair = sit("polizei_stuhl")
+                assert(math.abs(chair.x - Site.x - x) < 0.01 and math.abs(chair.z - Site.z - z) < 0.2)
+            end
+            walk(aisle, 5.25)
+        end
+        walk(-14.53, 5.25)
+        walk(-14.53, 4.1)
+        walk(-16.42, 4.1)
+        walk(-16.42, 5.25)
+        assert(world:blocked(Site.x - 15.58, Site.z + 5.25, Game.radius))
+        walk(-16.42, 6.4)
+        walk(-14.53, 6.4)
+        walk(-14.53, 5.25)
+        cross(-6.8, 5.25, 0.8, 0)
+        walk(0, 5.25)
+    end
     local function washroom(x, a, b)
         walk(x, 9.84)
         cross(x, 11, 0, 0.8)
@@ -57,10 +89,7 @@ return function(world)
             walk(u, 14.36)
             cross(u, 15.9, 0, 0.8)
             walk(u, 17.45)
-            local verb, seat = Game.interaction(world, p, players)
-            assert(verb == "sit" and seat.object.shape.id == "polizei_wc")
-            assert(Game.action(world, p, players, "use") and p.state.sitting)
-            assert(Game.action(world, p, players, "use") and not p.state.sitting)
+            sit("polizei_wc")
             cross(u, 15.9, 0, -0.8)
             walk(u, 14.36)
         end
@@ -75,37 +104,103 @@ return function(world)
     p.move = nil
     walk(0, 5.84)
     walk(9, 5.84)
+    walk(9, 3.48)
+    for _, x in ipairs({10.29, 8.12, 5.95}) do
+        walk(x, 3.48)
+        sit("polizei_wartebank")
+    end
     walk(0, 5.84)
-    walk(0, 9.84)
+    press()
+    walk(-5.23, 5.25)
+    for _, z in ipairs({3.04, 7.54}) do
+        walk(-5.23, z)
+        sit("polizei_wartebank")
+    end
+    walk(-5.23, 9.84)
     washroom(-15, -16.5, -13.5)
     washroom(-9, -10.75, -8.25)
     walk(0, 9.84)
-    walk(0, 22)
-    assert(Lift.inside(p))
-    walk(0, 16)
-    cross(4, 16, 0.8, 0)
-    cross(4, 16, -0.8, 0)
-    walk(-4, 16)
-    for _, z in ipairs({24, 31, 37}) do
+    cross(0, 12, 0, 0.8)
+    walk(0, 18.5)
+
+    walk(0, 13.2)
+    for _, x in ipairs({6.1, 13.1}) do
+        walk(x, 13.2)
+        cross(x, 14.4, 0, 0.8)
+        walk(x, 17.28)
+        sit("polizei_stuhl")
+        cross(x, 14.4, 0, -0.8)
+        walk(x, 13.2)
+    end
+    assert(world:blocked(Site.x + 11, Site.z + 17.28, Game.radius))
+    walk(-4, 13.2)
+    for _, z in ipairs({22, 37}) do
         walk(-4, z)
-        cross(-7, z, -0.8, 0)
-        cross(-7, z, 0.8, 0)
+        cross(-9, z, -0.8, 0)
+        walk(-11.4, z)
+        sit("polizei_stuhl")
+        cross(-9, z, 0.8, 0)
         walk(-4, z)
     end
+    local mirrors = {}
+    for _, pane in ipairs(world.objects.worldMirrors) do mirrors[pane.key] = pane end
+    for z, direction in pairs({[25] = -1, [34] = 1}) do
+        local pane = mirrors["kcpd:" .. z]
+        assert(pane and pane.nz == direction, "KCPD mirror should face the interview table")
+        assert(world:blocked(Site.x - 13.35, Site.z + z, Game.radius), "KCPD observation window")
+    end
+
+    local function observerSeat(aisle, seat)
+        walk(-10.95, aisle)
+        for _, x in ipairs({-12.41, -14.29}) do
+            walk(x, aisle)
+            walk(x, seat)
+            sit("polizei_drehstuhl")
+            walk(x, aisle)
+        end
+        walk(-10.95, aisle)
+    end
+    walk(-4, 27.25)
+    cross(-9, 27.25, -0.8, 0)
+    walk(-10.95, 27.25)
+    observerSeat(28.36, 27.6)
+    cross(-10.95, 29.5, 0, 0.8)
+    observerSeat(30.64, 31.4)
+    walk(-10.95, 31.75)
+    cross(-9, 31.75, 0.8, 0)
+    walk(-4, 31.75)
     walk(-4, 30)
     cross(4, 30, 0.8, 0)
     cross(18, 30, 0.8, 0)
     walk(24, 30)
     cross(18, 30, -0.8, 0)
-    walk(11, 30)
-    cross(11, 40, 0, 0.8)
-    walk(11, 42)
+    for _,x in ipairs({6.11,12.65}) do
+        walk(x,30)
+        cross(x,27.76,0,-0.8)
+        walk(x,22)
+        cross(x,27.76,0,0.8)
+        walk(x,30)
+    end
+    walk(16,30)
+    cross(16,32,0,0.8)
+    walk(16,40.6)
+    for _,x in ipairs({10.16,5.16}) do
+        walk(x,40.6)
+        cross(x,39,0,-0.8)
+        walk(x,35.5)
+        cross(x,32,0,-0.8)
+        cross(x,32,0,0.8)
+        walk(x,35.5)
+        cross(x,39,0,0.8)
+        walk(x,40.6)
+    end
+    walk(5.16,43)
     for x = -15, 15, 5 do
-        walk(x, 42)
+        walk(x, 43)
         cross(x, 44, 0, 0.8)
         walk(x, 47)
         cross(x, 44, 0, -0.8)
-        walk(x, 42)
+        walk(x, 43)
     end
     delivery()
 end

@@ -108,8 +108,9 @@ function World:openDoorsNear(point, radius, visit)
     if not next(self.open) then return end
     self.grid:visit(point.x - radius, point.z - radius, point.x + radius, point.z + radius, function(cell)
         for _, door in ipairs(cell.doors) do
-            if self.open[door.id] and (door.x - point.x)^2 + (door.z - point.z)^2 < radius^2 then
-                visit(door.id)
+            if (self.open[door.id] or self.open[door.lockId]) and (door.x - point.x)^2 + (door.z - point.z)^2 < radius^2 then
+                if self.open[door.id] then visit(door.id) end
+                if self.open[door.lockId] then visit(door.lockId) end
             end
         end
     end)

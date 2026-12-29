@@ -63,7 +63,7 @@ Levels.advance(world,walker)
 assert(walker.state.floor==0 and not Route.onDeck(walker.x,0,walker.z))
 local cellar = Levels.view(world,Route.lower)
 walker.x,walker.z,walker.state.floor = 673,12039,Route.lower
-for _,p in ipairs({{x=633,z=12039},{x=633,z=12004},{x=629,z=12004},{x=629,z=12009}}) do
+for _,p in ipairs({{x=633,z=12039},{x=633,z=12004},{x=629,z=12004},{x=629,z=12006.2}}) do
     cellar:move(walker,p.x-walker.x,p.z-walker.z,Game.radius)
     Levels.advance(world,walker)
     assert(walker.state.floor==Route.lower and cellar:height(walker.x,walker.z)==Ramp.base)
