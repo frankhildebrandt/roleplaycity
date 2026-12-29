@@ -1,11 +1,11 @@
-# Schaufenster und Plakatwände
+# Lua-Werkstatt für Lindenholm
 
-**Zu Fuß durch die Ladenstraßen**
-• In den Schaufenstern erkennst du jetzt den Beruf. Bei Kaimetrik stehen Brillen, bei Fleetleder Schuhe, bei Tiedje Kaffeedosen. Die Buchhandlung Wellenbrecher behält ihre Bücher.
-• Die Geschäfte tragen ihren Namen einmal über dem Eingang. An ausgewählten Häusern hängt ein emailliertes Bildzeichen in den Farben der Firma. An der Seestraße findest du so auch aus der Seitenstraße zu Friedas Eis.
+**Angebote vor Ort**
+• Wenn ein Betrieb eine eigene Karte anbietet, öffnest du sie vor Ort mit E oder unterwegs über die App auf dem Handy. Der Knopf unten zeigt den Standort auf der Inselkarte.
+• Bei aktiven Ortsbefehlen öffnet Eingabe die Suche. Tippe den Anfang und wähle den passenden Betrieb aus. Eine geänderte Karte kommt direkt im laufenden Spiel an.
 
-**Reklame auf der Insel**
-• Acht Plakatmotive verteilen sich auf die sieben Fjordfunke-Werkstätten und die Wartehäuschen am Werfttor und an Kai 2. Die Schilder an den Zapfsäulen zeigen dir weiter, wo du tanken, laden oder dein Fahrzeug reparieren kannst.
-• An den Stränden, im Hafen und auf den Plätzen verschwinden viele erklärende Tafeln, doppelte Schriftzüge und ihre Halterungen. Wegweiser an Abzweigungen bleiben. Auf den Grundstücken reicht die Platznummer.
+**Für die Serverleitung**
+• F5 und der Reiter Lua öffnen die Werkstatt. Mit M erlaubst du dem lokalen Spiel-MCP, diese Sitzung für Vorschauen zu nutzen. Nur du siehst die Probe.
+• Gehe zum Standort, prüfe die Änderung und wähle Freigeben. Erst die zweite Bestätigung schaltet die getestete Fassung für alle frei. Mit R verwirfst du eine Vorschau.
 
-Die neuen Ladenfronten sind Kulissen. Die begehbaren Geschäfte, Sitzplätze und Interaktionen bleiben erhalten.
+Das Café Tiedje am Silbersee ist ein Beispiel im Quellprojekt. Die Serverleitung entscheidet, ob und wann es öffnet.

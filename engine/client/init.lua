@@ -203,6 +203,7 @@ function Client:render(time, capture)
             local source = inbox and id == inbox.speaker and 0 or id
             actor.level = self.voice:level(id ~= player.id and source or nil)
         end
+        if self.style.packages then self.style.packages(self, self.session.players[player.id]) end
         local defer = window.backend ~= nil
         afterSubmit = self.scene:update(player, self.actors.visible, time, capture ~= nil, defer)
         local anchor
@@ -211,6 +212,11 @@ function Client:render(time, capture)
         end
         self.camera:place(self.world, anchor or player)
         self.scene:render(player, self.actors.visible, self.camera, time)
+        local packs = self.session.packages
+        if packs and packs.preview and not self.hud.device and not paused and not self.session.closed then
+            local a = (packs.preview.target or packs.preview.removed).anchor
+            if (player.x-a.x)^2 + (player.z-a.z)^2 < 32^2 then packs.preview.displayed = true end
+        end
     else
         window.begin()
     end

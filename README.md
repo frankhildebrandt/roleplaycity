@@ -62,6 +62,8 @@ Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Li
 
 [Bauanleitung mit Lua-Beispiel und Blender-Export](docs/bauen.md) · [Café Linde mit 28 Einzelmodellen](docs/cafe-linde.md) · [Blender-Vorlagen](examples/blender/) · [Add-on](scripts/objects/roleplaycity_blender.py)
 
+**[Lua-Werkstatt](docs/lua-pakete.md)** lässt dich am Beispiel eines Cafés Deko, Öffnungszeiten und ein Handymenü ausprobieren. Die Serverleitung kann einen lokal geprüften Stand im laufenden Spiel für alle freigeben.
+
 ## Deine Figur gestalten
 
 Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von 16 Vorlagen wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.

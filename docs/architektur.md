@@ -94,6 +94,10 @@ Mit `--game name` laden alle Prozesse lokal `games/name/init.lua`. Paket-ID und 
 - [client.lua](../games/linden/client.lua) wählt Eingaben, Szenerie, Avatar, Kameraanpassung und HUD. Ein einfaches erstes Experiment ist eine Änderung von `Voice.modes` in [voice.lua](../games/linden/voice.lua). Dieselbe Tabelle speist die serverseitige Hörweite und die Anzeige im Client.
 - Optional implementiert das Paket einen [Charaktereditor](charaktere.md). `editor.new(config, fonts)` liefert ein Objekt mit `open(player)`, `control(dt)`, `sync(session)`, `render(renderer, time)` und dem Schalter `active`. Während der Vorschau laufen Netzwerk und Sprachwiedergabe weiter. Der Server erhält die Auswahl als gewöhnliche Spielaktion.
 
+## Austauschbare Inhalte
+
+Die [Lua-Werkstatt](lua-pakete.md) übersetzt ein lokales Paket in einen begrenzten Satz von Einträgen. Der [Server](../engine/packages/server.lua) veröffentlicht eine Revision für die gesamte Insel. Befehle, Apps, Interaktionen und zeitgesteuerte Angebote gehören zur jeweiligen [Registrierung](../engine/packages/library.lua). Ein vollständiger Wechsel gibt die alte Registrierung frei. Die Simulation läuft mit denselben Spielern und Fahrzeugen weiter.
+
 ## HUD und CEF
 
 [view.lua](../games/linden/view.lua) stellt dem [Lua-HUD](../games/linden/hud.lua) den aktuellen Spieler, Kontakte und Sprachstatus bereit. Der Client erzeugt es mit `hud.new(fonts, dispatch)`. Das HUD kann über `screens` und `launch` eigene Ansichten anbieten. `control(view, dt)` gibt zurück, ob die Eingabe verbraucht wurde und ob gesprochen werden darf. `present(view, time)` zeichnet nach der 3D-Szene. Im normalen Spiel bleiben Türen und Sitzplätze ohne Hinweis bedienbar. [Beispiel für eine weitere App](geraete.md).

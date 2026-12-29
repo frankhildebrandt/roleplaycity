@@ -1,6 +1,7 @@
 local Text = require("games.linden.social.text")
 local Thread = require("games.linden.devices.thread")
 local Apps = require("games.linden.devices.apps")
+local Package = require("games.linden.packages.menu")
 local Actions = require("games.linden.devices.alerts")
 
 function Actions:send(message)
@@ -17,6 +18,7 @@ local function text(self, contact)
 end
 
 function Actions:press(keyName, view)
+    if Package.press(self, view, keyName) then return end
     if keyName:sub(1, 1) == "@" then
         local screen = Apps.screens[self.app]
         if screen and screen.press then screen.press(keyName:sub(2), view, self) end
@@ -73,7 +75,7 @@ end
 
 local function shortcut(self)
     if input.pressed(key.escape) then return "close" end
-    local typing = self.app == "thread"
+    local typing = self.app == "thread" or self.app == "commands"
     local function pressed(letter) return not typing and input.pressed(string.byte(letter)) end
     if input.pressed(key.f2) or pressed("P") then return self.device == "phone" and "close" or "phone" end
     if input.pressed(key.f4) or pressed("T") then return self.device == "tablet" and "close" or "tablet" end
@@ -104,10 +106,12 @@ function Actions:control(view, dt)
     self:sync(view)
     if not window.focused() then return true end
     if not self.device then
+        if Package.open(self, view) then return true end
         if not self:clicked() then return false end
         self:launch("phone", view)
         return true
     end
+    if self.app == "commands" and Package.type(self, view) then return true end
     if self.app == "call" and input.pressed(string.byte("B")) then
         self.dispatch("microphone")
         return true

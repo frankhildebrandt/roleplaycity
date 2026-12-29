@@ -37,7 +37,12 @@ if mode == "client" or mode == "pair" or mode == "check3d" then
     require("jit.opt").start("maxtrace=16384", "maxmcode=16384", "hotloop=200", "hotexit=64", "maxside=40")
 end
 
-if mode == "test" then
+if mode == "checkpack" then
+    local services = require("games.linden.packages.services")
+    local spec, err = require("engine.packages.source").compile(arg[2], services)
+    if not spec then error(err, 0) end
+    io.write(spec.code)
+elseif mode == "test" then
     require("tests.run")
 elseif mode == "check3d" then
     require("tests.graphics")
@@ -57,6 +62,7 @@ else
     print("roleplaycity [play|check] [--lan LOCAL_IP] [--port 27180] [--game linden]")
     print("roleplaycity server [--host 127.0.0.1] [--port 27180] [--game linden]")
     print("roleplaycity client [--name Alex] [--slot 0|1|2] [--host 127.0.0.1] [--port 27180] [--game linden]")
-    print("roleplaycity workshop | test | check3d [portraits|workshop|devices|weather|station|benchmark]")
+    print("roleplaycity checkpack <id> | workshop [id]")
+    print("roleplaycity test | check3d [portraits|workshop|devices|weather|station|benchmark]")
     if mode ~= "--help" then error("Unknown mode " .. mode) end
 end

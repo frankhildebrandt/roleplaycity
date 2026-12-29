@@ -29,7 +29,9 @@ Die lokale Bauansicht arbeitet auf demselben Gelände wie das Spiel. Du kannst e
 | G / F3 | 50-cm-Raster umschalten, Kollisionskörper anzeigen |
 | Z / Y | Änderung zurücknehmen oder wiederholen |
 | Tab / H | Inselkarte oder Hilfe öffnen |
-| F5 | Modelle, Katalog und Platzierungsmodule neu einlesen |
+| F5 | Aktives [Lua-Paket](lua-pakete.md) neu laden, sonst Modelle, Katalog und Platzierungsmodule neu einlesen |
+| M | Die lokale MCP-Verbindung für die Bauansicht ein- oder ausschalten |
+| Eingabe / X | Angebotskarte des Pakets prüfen / Vorschau entfernen |
 | Strg oder Cmd + S / C | Lua-Datei speichern oder vollständigen Bauplan in die Zwischenablage kopieren |
 | Esc | Dialog schließen oder Bauansicht beenden. Bei ungesicherten Änderungen zum Verwerfen erneut drücken |
 

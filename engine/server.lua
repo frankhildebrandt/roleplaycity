@@ -16,10 +16,13 @@ function Server.new(game, config)
             host:send(id, Protocol.events, true, "app " .. message)
         end)
     end
+    local admin = admissions and config.characters and game.admin
+    local packages = admin and game.packages and config.profiles and config.profiles.directory
+        and require("engine.packages.server").new(game.packages, config.profiles.directory)
     return setmetatable({
         host = host, sim = sim, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
-        admin = admissions and config.characters and game.admin,
+        admin = admin, packages = packages,
     }, Server)
 end
 
@@ -70,6 +73,7 @@ function Server:receive(id, channel, data)
             end
             if sim.service then sim.service:join(sim.players[id]) end
             if self.admin then self.admin.sync(self, joined) end
+            if self.packages then self.packages:join(self.host, id) end
         else
             self.host:send(id, Protocol.events, true, "rejected")
         end
@@ -83,7 +87,11 @@ function Server:receive(id, channel, data)
             return self:character(id, data)
         end
         if player.managed and not player.created then return end
-        if data:sub(1, 10) == "app admin " then
+        if self.packages and data:sub(1, 7) == "deploy " then
+            if #data <= require("engine.packages.recipe").limit + 24 and self.admin.authorize(self, player) then
+                self.packages:receive(self, player, data:sub(8))
+            end
+        elseif data:sub(1, 10) == "app admin " then
             if self.admin and #data <= 66 then self.admin.receive(self, player, data:sub(11)) end
         elseif sim.service and #data <= 420 and data:sub(1, 4) == "app " then
             sim.service:receive(player, data:sub(5))

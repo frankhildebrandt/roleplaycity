@@ -1,4 +1,5 @@
 local People = require("games.linden.devices.people")
+local Package = require("games.linden.packages.menu")
 local Settings = require("games.linden.devices.settings")
 
 -- The order on each device is independent. Extra apps create another page automatically.
@@ -13,5 +14,7 @@ return {
         editor = {title = "Charakter", color = 0x4768a9},
         help = {title = "Handbuch", color = 0x976748, draw = Settings.help},
         near = {title = "In deiner Nähe", draw = People.draw},
+        package = {title = "Vor Ort", draw = Package.draw},
+        commands = {title = "Kurzbefehle", draw = Package.commands},
     },
 }

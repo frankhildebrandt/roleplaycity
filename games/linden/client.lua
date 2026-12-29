@@ -120,6 +120,7 @@ return {
     settings = require("games.linden.settings"),
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),
+    packages = require("games.linden.packages.runtime"),
     look = WaterView.look,
     vision = require("games.linden.influence.vision"),
     scenery = require("games.linden.scenery"),

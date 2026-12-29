@@ -35,6 +35,7 @@ local Game = {
     environment = require("games.linden.environment"),
     service = require("games.linden.social.exchange"),
     admin = require("games.linden.admin.service"),
+    packages = require("games.linden.packages.services"),
     inbox = require("games.linden.social.inbox"),
     state = require("games.linden.state"),
 }

@@ -31,7 +31,21 @@ function Tools:changed()
     self.confirmExit = nil
 end
 
+function Tools:loadPackage()
+    local packs = self.packages
+    local id = packs.preview and packs.preview.id or self.packID
+    self.packID = id
+    local spec, err = require("engine.packages.source").compile(id, packs.live.services)
+    if not spec then return self:notice(err, true) end
+    if not packs:stage("put\n" .. spec.code) then return self:notice(packs.note, true) end
+    self:notice(id .. " v" .. spec.version .. "  ·  Eingabe für Menü  ·  X für Stopp")
+    return true
+end
+
 function Tools:reload()
+    if self.packages and (self.packID or self.packages.preview) then
+        return self:loadPackage()
+    end
     local ok, new = pcall(Project.load, self.project.layout, self.project)
     if not ok then
         print("Reload failed", new)

@@ -2,6 +2,7 @@ local Catalog = require("games.linden.admin.catalog")
 local Draw = require("games.linden.admin.draw")
 local Panel = require("games.linden.ui.panel")
 local Bank = require("games.linden.economy.ui.bank")
+local Packages = require("games.linden.packages.panel")
 local Menu = {}
 Menu.__index = Menu
 
@@ -19,7 +20,7 @@ local messages = {
 }
 
 function Menu.new(hud, view)
-    local self = setmetatable({hud = hud, tab = 1, index = 1, amount = ""}, Menu)
+    local self = setmetatable({hud = hud, packs = view.packages, tab = 1, index = 1, amount = ""}, Menu)
     self:send(view, "view")
     return self
 end
@@ -46,6 +47,7 @@ function Menu:sync(a)
 end
 
 function Menu:select(tab)
+    if self.packs then self.packs.confirm = nil end
     self.tab, self.index, self.note = (tab-1) % #Catalog.tabs + 1, 1, nil
     if self.tab == 3 then self.index = 0 end
 end
@@ -89,10 +91,14 @@ function Menu:control(view)
     local a = view.inbox.admin
     self:sync(a)
     if not window.focused() then return end
-    if input.pressed(key.escape) or input.pressed(key.f5) then return true end
+    if input.pressed(key.escape) or input.pressed(key.f5) then
+        if self.packs then self.packs.confirm = nil end
+        return true
+    end
     if self.pending then return input.clicked(0) and Panel.hit(Draw.layout(self, a).back, input.position()) end
     if input.pressed(key.tab) or input.pressed(key.right) then return self:select(self.tab+1) end
     if input.pressed(key.left) then return self:select(self.tab-1) end
+    if self.tab == 5 then return Packages.control(self, Draw.layout(self, a)) end
     if self.tab == 3 then Bank.type(self) end
     local wheel = input.wheel()
     if input.pressed(key.up) or wheel > 0 then return self:move(-1) end
@@ -103,6 +109,7 @@ end
 
 function Menu:draw(view)
     self:sync(view.inbox.admin)
+    if self.tab == 5 then return Packages.draw(self, Draw.layout(self, view.inbox.admin), Catalog.tabs) end
     Draw.menu(self, view.inbox.admin)
 end
 
