@@ -15,6 +15,7 @@ end
 -- Station floor colliders have gaps at the seams. The tower has solid treads and open shafts.
 local function supported(view, x, z)
     if not view.level then return true end
+    if Levels.supports(view.objects, view.level, x, z) then return true end
     local site, u, v = Walkways.locate(x, z)
     if site then
         return view.level == Walkways.level and Walkways.supports(site, u, v)

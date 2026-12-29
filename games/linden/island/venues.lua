@@ -22,7 +22,7 @@ local venues = {
     venue("krankenhaus", "Klinik Lindenholm", "Stadtring West · Tattooentfernung am Empfang", -140, -122, 6.5),
     venue("autohaus", "Autohaus", "Schauraum am Osttor", 252, -4, 10.6),
     venue("kneipe", "Kuttermond", "Westhafen · Kneipe und Geldautomat", -3551, -711, 5.5),
-    venue("motel", "Motel Strandläufer", "Oststrand · Motel und Geldautomat", 3116, -2118, 10),
+    venue("motel", "Motel Strandläufer", "Oststrand · Motel und Geldautomat", 3116, -2118, 17),
     venue("stadt", "Stadtwache", "Polizei in der Altstadt Ost", 143, -59, 11.6, 0, 0, -0.225),
     venue("land", "Landwache", "Polizei in Mühlgrund", 657, -1480, 8, 90, -1.45),
     venue("posten", "Hafenposten", "Polizei am Südhafen", 438, 3553, 8, -90, -1.55),

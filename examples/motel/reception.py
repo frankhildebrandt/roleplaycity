@@ -2,10 +2,11 @@
 
 from math import cos, sin
 
+import greenware as gw
 from PIL import Image, ImageDraw
 
 import art
-from examples.cladding import open_box
+import paint
 from palette import (BRASS, BRONZE, BULB, CEDAR, CORAL, GOLD, HONEY, INK, LIT, NAVY, OAK, PETROL,
                      RUST, SHELL, WALNUT, WHITE)
 from signs import badge
@@ -36,18 +37,19 @@ def desk(m):
 
 
 def keys(m):
-    m.box(WALNUT, (0, 0, 0), (1.668, .094, .969), .025)
-    m.put(PETROL, open_box((1.57, .03, .883), at=(0, -.048, 0), window=(1.533, .84)), last=1)
-    m.box(PETROL, (0, -.048, 0), (1.57, .03, .883), first=2)
-    m.print(art.labels, (0, -.063, 0), 1.533, .84, last=1)
+    """Two rows per storey, in the same left-to-right order as the courtyard."""
+    m.box(WALNUT, (0, 0, 0), (2.286, .094, 1.559), .025)
+    board = gw.box(2.16, .03, 1.44, at=(0, -.048, 0))
+    paint.faces(m, board, PETROL, art.labels)
     for s in (-1, 1):
-        m.box(HONEY, (s*.821, -.069, 0), (.088, .128, .98), .013, 1)
-        m.box(OAK, (0, -.069, s*.462), (1.766, .168, .083), .015, 1)
-        m.box(BRASS, (0, -.162, s*.462), (1.693, .019, .021), last=0)
-    for n in range(6):
-        x, z = (n%3-1)*.512, .253-(n//3)*.417
-        m.disk(BRASS, (x, -.105, z), .018, .091, "y", 8, 1)
-        m.disk(GOLD, (x, -.156, z), .027, .032, "y", 8, 0)
+        m.box(HONEY, (s*1.133, -.069, 0), (.088, .128, 1.564), .013, 1)
+        m.box(OAK, (0, -.069, s*.758), (2.4, .168, .083), .015, 1)
+        m.box(BRASS, (0, -.162, s*.758), (2.318, .019, .021), last=0)
+    m.box(BRASS, (0, -.078, 0), (2.18, .023, .013), last=1)
+    for n in range(20):
+        x, z = (n%5-2)*.432, .579-(n//5)*.36
+        m.disk(BRASS, (x, -.105, z), .017, .091, "y", 8, 1)
+        m.disk(GOLD, (x, -.156, z), .024, .032, "y", 8, 0)
 
 
 def key(m):

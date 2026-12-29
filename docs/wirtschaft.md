@@ -40,7 +40,7 @@ Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 �
 
 ### Geldautomaten der Inselbank
 
-Wähle das Ziel auf der Inselkarte mit **Tab**. Wenn du auf den Eingang schaust, steht der Automat am **Café Linde** am Lindenkai, am **Motel Strandläufer** und bei **Baudi** links. Beim **Kuttermond** und bei **Fundstück** steht er rechts. Du erkennst ihn am türkisfarbenen Gehäuse mit dem Leuchtturm. Der Spielserver prüft für jede Buchung, ob du vor dem Automaten stehst und ihn ohne Hindernisse erreichst.
+Wähle das Ziel auf der Inselkarte mit **Tab**. Wenn du auf den Eingang schaust, steht der Automat am **Café Linde** am Lindenkai und bei **Baudi** links. Beim **Kuttermond** und bei **Fundstück** steht er rechts. Im **Motel Strandläufer** findest du ihn im Hof rechts vor der Rezeption, neben der ersten Außentreppe. Du erkennst ihn am türkisfarbenen Gehäuse mit dem Leuchtturm. Der Spielserver prüft für jede Buchung, ob du vor dem Automaten stehst und ihn ohne Hindernisse erreichst.
 
 ## Bedürfnisse und Wirkung
 

@@ -15,7 +15,7 @@ end
 
 add("kai", -2.1)
 add("kneipe", 1.94)
-add("motel", -4.25)
+add("motel", 1.94)
 add("fundstueck", 2.12)
 add("baudi", -6.64)
 

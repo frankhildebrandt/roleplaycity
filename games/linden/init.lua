@@ -160,15 +160,15 @@ function Game.location(world, player)
         if floor == 2 then return "Adlerhöhe · Ausguck" end
         return "Adlerhöhe · Treppe"
     end
-    if floor > 2 then return "Stadtwache · Treppe" end
-    if floor > 0 then return "Stadtwache · " .. floor .. ". OG" end
-    local room = Layout.room(world, player)
+    local room = floor == 0 and Layout.room(world, player)
     if room then return room.title end
     local cell = world.grid:at(player.x, player.z)
     if cell and cell.venues then
         for _, site in ipairs(cell.venues) do
             local inside = math.abs(player.x - site.x) <= site.rx and math.abs(player.z - site.z) <= site.rz
             if inside or (player.x - site.target.x)^2 + (player.z - site.target.z)^2 < 9 then
+                if floor > 2 then return site.target.name .. " · Treppe" end
+                if floor > 0 then return site.target.name .. " · " .. floor .. ". OG" end
                 return site.target.name
             end
         end

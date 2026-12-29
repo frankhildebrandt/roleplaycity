@@ -68,12 +68,14 @@ function Motion.display(world, time)
     if not time then
         Motion.preview(world, world.objects.slidingDoors)
         Motion.preview(world, world.objects.polizeiDoors)
+        Motion.preview(world, world.objects.motelDoors)
         return
     end
     if dt and dt < 0 then dt = nil end
     for _, door in pairs(world.objects.entrances or {}) do Motion.advance(world, door, dt) end
     for _, door in ipairs(world.objects.slidingDoors or {}) do Motion.advance(world, door, dt) end
     for _, door in ipairs(world.objects.polizeiDoors or {}) do Motion.advance(world, door, dt) end
+    for _, door in ipairs(world.objects.motelDoors or {}) do Motion.advance(world, door, dt) end
 end
 
 return Motion

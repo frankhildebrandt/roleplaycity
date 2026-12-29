@@ -4,6 +4,8 @@ local Beds = require("games.linden.rest.beds")
 local Pose = require("games.linden.rest.pose")
 local Motion = require("games.linden.character.motion")
 local sole = require("games.linden.character.animation.soles")
+local Levels = require("games.linden.levels")
+local access = require("tests.rest_access")
 local world = require("engine.world").new(Game.layout)
 
 -- Measure the skinned skeleton relative to the cover, in the furniture's own axes.
@@ -18,16 +20,19 @@ local function point(bed, motion, bone, height, depth)
 end
 
 local function animate(player, motion, rest, time)
-    motion:apply(rest:actor(player), time, nil, world)
-    motion.ground = world:height(motion.x, motion.z)
-    rest:apply(player, time, motion, world)
+    local layer = Levels.view(world, player.state.floor)
+    motion:apply(rest:actor(player), time, nil, layer)
+    motion.ground = layer:height(motion.x, motion.z)
+    rest:apply(player, time, motion, layer)
 end
 
 -- Joining late must give a settled pose, even for the tallest and shortest characters.
 local function settled(rig, body, height, bed, side, cut)
     local player = Game.spawn(body, "Anne")
-    player.x, player.z = bed:point(0.12 * side, bed.halfLength + 0.45)
-    assert(Rest.use(world, player, {player}))
+    local floor, edge = access(world, bed)
+    player.state.floor = floor
+    player.x, player.z = bed:point(edge(0.12 * side))
+    assert(Rest.use(world, player, {player}) and player.state.bed == bed.id)
     local motion = Motion.new(rig:pose(), body, height, nil, sole(body, cut))
     animate(player, motion, Pose.new(), 0)
     local hx, hy, hz = point(bed, motion, "head")
@@ -54,6 +59,7 @@ end
 -- Follow the head through a full round trip and an interrupted entry at 60 Hz.
 local function transition(rig, body, bed, u, v, cut)
     local player = Game.spawn(body, "Anne")
+    player.state.floor = access(world, bed)
     local motion, rest = Motion.new(rig:pose(), body, 5, nil, sole(body, cut)), Pose.new()
     player.x, player.z = bed:point(u, v)
     player.yaw = math.atan2(player.x - bed.x, player.z - bed.z)
@@ -126,6 +132,8 @@ for body, name in ipairs({"male", "female"}) do
     transition(rig, body, Rest.get(world, 1), 0.75, 0)
     transition(rig, body, Rest.get(world, 2), 0, 1.56)
     transition(rig, body, Rest.get(world, 2), 0, 1.56, 46)
-    transition(rig, body, Rest.get(world, 4), -1.25, 0.25)
+    transition(rig, body, Rest.get(world, 4), -0.12, 1.52)
+    transition(rig, body, Rest.get(world, 5), -0.12, 1.52)
+    transition(rig, body, Rest.get(world, 5), -0.12, 1.52, 46)
     sprint(rig, body)
 end

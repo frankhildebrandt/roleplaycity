@@ -1,4 +1,5 @@
 local Floors = require("games.linden.placements.polizei.etagen")
+local Levels = require("games.linden.levels")
 local models = require("games.linden.props.catalog.models")
 local Catalog = {}
 local abs = math.abs
@@ -9,6 +10,7 @@ local function storey(objects, item)
     local floor = math.floor(lift / Floors.pitch + 0.5)
     if abs(lift - floor * Floors.pitch) > 0.04 then return end
     if floor == 0 then return 0 end
+    if floor == 1 and Levels.supports(objects, floor, item.x, item.z) then return floor end
     if objects.polizeiFloors and objects.polizeiFloors[floor] and Floors.locate(objects, item.x, item.z) then
         return floor
     end

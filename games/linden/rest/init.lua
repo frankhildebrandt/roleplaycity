@@ -1,4 +1,5 @@
 local Beds = require("games.linden.rest.beds")
+local Levels = require("games.linden.levels")
 local Rest = {}
 local radius, reach = 0.32, 0.85
 
@@ -19,7 +20,8 @@ end
 function Rest.nearest(world, player, players)
     local state = player.state
     if state.bed or state.sitting or state.car or state.device or state.ragdoll or state.carry or state.activity
-        or (state.wave or 0) > 0 or (state.floor or 0) ~= 0 or (state.lift or 0) ~= 0 then return end
+        or (state.wave or 0) > 0 or (state.floor or 0) > 2 or (state.lift or 0) ~= 0 then return end
+    world = Levels.view(world, state.floor)
     local nearest, best = nil, reach^2
     for _, bed in ipairs(Beds.list(world)) do
         local u, v = bed:localPoint(player)
@@ -43,11 +45,11 @@ end
 
 -- Check live bodies and vehicles as well as reserved return positions.
 local function vacant(world, players, player, x, z)
-    if world.vehicles and world.vehicles:blocked(x, z, radius) then return false end
+    if not world.level and world.vehicles and world.vehicles:blocked(x, z, radius) then return false end
     local crowd = world.occupants
     if crowd and crowd:occupied(player, x, z, world:height(x, z), radius) then return false end
     for _, other in pairs(players) do
-        if other ~= player and (other.state.floor or 0) == 0
+        if other ~= player and Levels.same(player, other)
             and (close(other.standing, x, z) or (not crowd and close(other, x, z))) then return false end
     end
     return true
@@ -74,6 +76,8 @@ local function exit(world, bed, player, players)
         try(edge, bed.halfLength * 0.65)
         try(edge, -bed.halfLength * 0.65)
         try(side * bed.halfWidth * 0.7, bed.halfLength + radius + 0.08)
+        try(edge, bed.halfLength * 0.85)
+        try(side * bed.halfWidth, bed.halfLength + 2 * radius)
     end
     try(0, bed.halfLength + radius + 0.08)
     return spot
@@ -84,7 +88,7 @@ function Rest.use(world, player, players)
     local state = player.state
     if state.bed then
         local bed = Rest.get(world, state.bed)
-        local spot = bed and exit(world, bed, player, players)
+        local spot = bed and exit(Levels.view(world, state.floor), bed, player, players)
         if not spot then return false end
         player.x, player.z, player.yaw = spot.x, spot.z, spot.yaw
         state.bed, player.standing = nil, nil

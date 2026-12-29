@@ -2,17 +2,28 @@
 
 from functools import partial
 
+import arcade
 import bath
 import bedroom
 import building
 import coast
+import directions
+import kitchen
 import porch
 import reception
 import signs
+import stairs
 import travel
+import wardrobe
 from palette import CORAL, GOLD, MINT, PETROL
 
 RECIPES = {
+    "motel_wegweiser_west": partial(directions.wing, west=True),
+    "motel_wegweiser_ost": partial(directions.wing, west=False),
+    "motel_treppenschild": directions.upstairs,
+    "motel_kuechenschild": directions.kitchen,
+    "motel_blumenkasten": coast.flowerbox,
+    "motel_schale": kitchen.bowl,
     "motel_kuebel": coast.tub,
     "motel_strandrose": coast.rose,
     "motel_rettungsring": coast.ring,
@@ -25,6 +36,15 @@ RECIPES = {
     "motel_glocke": reception.bell,
     "motel_gaestebuch": reception.book,
     "motel_pendelleuchte": reception.pendant,
+    "motel_kleiderschrank": wardrobe.wardrobe,
+    "motel_kleiderbuegel": wardrobe.hanger,
+    "motel_waeschestapel": wardrobe.linen,
+    "motel_spuele": kitchen.basin,
+    "motel_kochfeld": kitchen.stove,
+    "motel_kuehlschrank": kitchen.fridge,
+    "motel_haengeschrank": kitchen.cupboard,
+    "motel_becher": kitchen.mug,
+    "motel_wasserkessel": kitchen.kettle,
     "motel_kofferablage": travel.rack,
     "motel_koffer": travel.case,
     "motel_vorhaenge": travel.curtains,
@@ -49,6 +69,18 @@ RECIPES = {
     "motel_fussmatte": porch.mat,
     "motel_wandleuchte": porch.lantern,
     "motel_bank": porch.bench,
+    "motel_zimmermodul": building.module,
+    "motel_zimmerdach": arcade.eaves,
+    "motel_halle": partial(building.lobby, gable=False),
+    "motel_turm": arcade.tower,
+    "motel_gesims": arcade.cornice,
+    "motel_hallengesims": partial(arcade.cornice, width=6),
+    "motel_laubengang": arcade.walk,
+    "motel_vorhalle": partial(arcade.walk, width=6),
+    "motel_pfeiler": arcade.post,
+    "motel_gelaender": arcade.rail,
+    "motel_bruestung": partial(arcade.rail, width=3.375),
+    "motel_freitreppe": stairs.flight,
     "motel_zimmer": building.room,
     "motel_rezeption": building.lobby,
     "motel_leuchtschild": signs.road_sign,
@@ -56,5 +88,5 @@ RECIPES = {
     "motel_rezeptionsschild": signs.entrance,
     "motel_kuestenbild": signs.coast_print,
 }
-for i in range(1, 7):
+for i in range(1, 21):
     RECIPES[f"motel_nummer_{i:02}"] = partial(signs.room_number, index=i)

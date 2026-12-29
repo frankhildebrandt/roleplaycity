@@ -6,7 +6,7 @@ import greenware as gw
 from greenware.geom import profile_circle
 
 import art
-from examples.cladding import open_box
+import paint
 from palette import (BRASS, BRONZE, CORAL, FOAM, GOLD, HONEY, LEAF, LIME, MINT, PEACH, PETROL,
                      PINE, SEA, SUN, WALNUT, WHITE)
 
@@ -71,9 +71,8 @@ def ring(m):
 
 
 def nameplate(m):
-    m.box(BRASS, (0, 0, 0), (2.561, .079, .544), .023)
-    m.put(PETROL, open_box((2.519, .042, .511), at=(0, -.042, 0), window=(2.482, .489)), last=1)
-    m.print(art.wordmark, (0, -.063, 0), 2.482, .489)
+    paint.panel(m, art.wordmark, BRASS, (0, -.012, 0), (2.561, .13, .544), .04,
+                ((5, PETROL), (10, BRASS)))
 
 
 def pitcher(m):
@@ -97,3 +96,14 @@ def bouquet(m):
         m.oval(LEAF, (.066*c, .066*s, z-.041), (.062, .019, .01), 0, (0, -34, i*137), 8)
     m.put(LEAF, gw.ellipsoid(.077, .072, .077, at=(0, 0, .074), rings=3, segments=6), first=2)
     m.put(GOLD, gw.ellipsoid(.077, .072, .049, at=(0, 0, .154), rings=3, segments=6), first=2)
+
+
+def flowerbox(m):
+    """Rail-mounted timber planter. Soil surface at 25 cm takes separate rose bushes."""
+    m.box(PETROL, (0, 0, .121), (1.614, .307, .242), .013)
+    m.box(WALNUT, (0, 0, .231), (1.543, .298, .038), last=1)
+    for sign in (-1, 1):
+        m.box(HONEY, (0, .159*sign, .222), (1.684, .042, .076), .006, 1)
+        m.box(SEA, (0, .152*sign, .069), (1.617, .027, .088), last=0)
+        m.box(BRONZE, (.584*sign, .184, .097), (.073, .208, .263), last=1)
+        m.box(BRASS, (.584*sign, -.165, .124), (.047, .039, .222), last=0)

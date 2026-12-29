@@ -101,7 +101,8 @@ end
 
 -- Grade buildings and forecourts together without changing the existing road profiles.
 local motel = Atlas.targets.motel.origin
-platform(motel.x + 10, motel.z, 46, 24, natural(motel.x + 10, motel.z), 16)
+local motelHeight = natural(motel.x + 10, motel.z)
+platform(motel.x + 10, motel.z, 46, 24, motelHeight, 16)
 local station = Atlas.targets.land.origin
 platform(station.x - 2, station.z, 20, 20, natural(station.x - 2, station.z), 15)
 local atelier = Atlas.targets.havn.origin
@@ -148,7 +149,15 @@ local function roadbed(x, z)
     return y, distance
 end
 
-local land = require("games.linden.island.rows.foundations")(roadbed, fade)
+local graded = require("games.linden.island.rows.foundations")(roadbed, fade)
+
+-- Taper the neighbouring hillside foundations outside both motel wings, including grid vertices.
+local function land(x, z)
+    local y, distance = graded(x, z)
+    local gap = max(abs(x - motel.x - 10) - 22, abs(z - motel.z) - 12)
+    if gap < 2 then y = motelHeight + (y - motelHeight) * fade(gap / 2) end
+    return y, distance
+end
 
 -- Follow the graded surface right up to the road instead of floating paving over a slope.
 local showroom = Atlas.targets.autohaus.origin
@@ -159,7 +168,7 @@ local function forecourt(x, z)
     if abs(x - atelier.x) <= 10 and z < atelier.z and z > atelier.z - 18 then return true end
     if abs(x - showroom.x - 2) <= 26 and z >= showroom.z and z <= showroom.z + 16 then return true end
     if abs(z - station.z) <= 6 and x >= station.x and x <= station.x + 23 then return true end
-    if abs(x - motel.x - 12) <= 16 and z >= motel.z and z <= motel.z + 11 then return true end
+    if abs(x - motel.x - 12) <= 16 and z >= motel.z - 4 and z <= motel.z + 12 then return true end
     return (abs(x - motel.x) <= 3 or abs(x - motel.x - 17) <= 2.4)
         and z >= motel.z + 11 and z <= motel.z + 28
 end

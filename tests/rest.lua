@@ -1,8 +1,10 @@
 local World = require("engine.world")
 local Objects = require("engine.world.objects")
 local Game = require("games.linden")
+local Levels = require("games.linden.levels")
 local Beds = require("games.linden.rest.beds")
 local Rest = require("games.linden.rest")
+local access = require("tests.rest_access")
 local world = World.new(Game.layout)
 local player, guest = Game.spawn(1, "Nora"), Game.spawn(2, "Emil")
 local players = {player, guest}
@@ -18,21 +20,29 @@ end
 
 -- Check the actual island furniture, including the rotated couch and both pillows of a double.
 local expected = {
-    krankenhaus_liege = 1, krankenhaus_bett = 2, motel_doppelbett = 10, motel_einzelbett = 9,
+    krankenhaus_liege = 1, krankenhaus_bett = 2, motel_doppelbett = 20, motel_einzelbett = 21,
     eigenheim_kojenbett = 2, eigenheim_sprossenbett = 2, eigenheim_polsterbett = 1,
 }
+local sideEntries = 0
 for id, bed in ipairs(Beds.list(world)) do
     local model = bed.item.shape.id
+    local floor, edge, beside = access(world, bed)
+    player.state.floor, guest.state.floor = floor, floor
+    local layer = Levels.view(world, floor)
+    if beside then
+        assert(model == "motel_einzelbett")
+        sideEntries = sideEntries + 1
+    end
     expected[model] = expected[model] - 1
     if model:match("^eigenheim_") then
         assert(close(bed.y - bed.item.y, 0.55) and close(bed.halfLength, 1.07))
         assert(bed.pillow == (model == "eigenheim_kojenbett" and 0 or 0.43))
     end
     assert(id == bed.id and Rest.get(world, id) == bed)
-    assert(world:blocked(bed.x, bed.z, Game.radius))
+    assert(layer:blocked(bed.x, bed.z, Game.radius))
     for side = -1, 1, 2 do
-        approach(bed, side * 0.12, bed.halfLength + 0.45)
-        if model:match("^eigenheim_") then
+        approach(bed, edge(side * 0.12))
+        if model:match("^eigenheim_") or Levels.supports(world.objects, 1, bed.x, bed.z) then
             local action, selected = Game.interaction(world, player, players)
             assert(action == "rest" and selected == bed, model)
         end
@@ -47,30 +57,35 @@ for id, bed in ipairs(Beds.list(world)) do
         assert(close(math.cos(player.yaw - bed.item.yaw), -1))
         assert(player.speed == 0 and not player.move and player.state.look == look)
         assert(player.standing.x == x and player.standing.z == z and player.standing.yaw == yaw)
-        guest.x, guest.z = bed:point(-side * 0.12, bed.halfLength + 0.45)
+        guest.x, guest.z = bed:point(edge(-side * 0.12))
         assert(not Rest.use(world, guest, players), "Claimed the same bed twice")
         guest.x, guest.z = 0, 0
         local record = assert(Game.profile.encode(player))
         local returning = Game.spawn(3, "Nora")
         assert(Game.profile.restore(world, returning, {}, record, Game.radius))
         assert(not returning.state.bed and not returning.state.sitting and not returning.standing)
+        assert(returning.state.floor == floor)
         assert(returning.x == x and returning.z == z and returning.yaw == yaw)
         guest.x, guest.z = x, z
         assert(Game.profile.restore(world, returning, {guest}, record, Game.radius))
         assert((returning.x - x)^2 + (returning.z - z)^2 >= (2 * Game.radius)^2)
-        assert(not world:blocked(returning.x, returning.z, Game.radius))
+        assert(returning.state.floor == floor and not layer:blocked(returning.x, returning.z, Game.radius))
         guest.x, guest.z = 0, 0
         assert(Rest.use(world, player, players) and not player.state.bed and not player.standing)
         assert(player.x == x and player.z == z and player.yaw == yaw, "Lost approach position")
     end
-    approach(bed, 0, bed.halfLength + 0.45)
-    guest.x, guest.z = player.x, player.z
-    assert(Rest.use(world, player, players))
-    assert(Rest.use(world, player, players), "No alternative exit")
-    assert(not world:blocked(player.x, player.z, Game.radius))
-    assert((player.x - guest.x)^2 + (player.z - guest.z)^2 >= (2 * Game.radius)^2)
-    guest.x, guest.z = 0, 0
+    for side = -1, 1 do
+        approach(bed, edge(side * 0.12))
+        guest.x, guest.z = player.x, player.z
+        assert(Rest.use(world, player, players))
+        assert(Rest.use(world, player, players), "No alternative exit " .. id)
+        assert(not layer:blocked(player.x, player.z, Game.radius))
+        assert((player.x - guest.x)^2 + (player.z - guest.z)^2 >= (2 * Game.radius)^2)
+        guest.x, guest.z = 0, 0
+    end
 end
+assert(sideEntries == 8)
+player.state.floor, guest.state.floor = 0, 0
 for _, count in pairs(expected) do assert(count == 0) end
 
 local bed = Rest.get(world, 1)

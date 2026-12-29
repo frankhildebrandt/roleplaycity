@@ -107,9 +107,15 @@ def wordmark():
     return image
 
 
-def vacancy():
-    image = Image.new("RGB", (640, 112), CORAL)
-    lettering(ImageDraw.Draw(image), (320, 54), "Z I M M E R   F R E I", 63, WHITE, width=600)
+def vacancy(reverse=False):
+    image = Image.new("RGB", (850, 250), GOLD)
+    d = ImageDraw.Draw(image)
+    d.polygon([(9, 60), (658, 60), (658, 16), (832, 125), (658, 234), (658, 190),
+               (9, 190)], fill=CORAL)
+    if reverse:
+        image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    lettering(ImageDraw.Draw(image), (514 if reverse else 336, 121), "Z I M M E R   F R E I",
+              69, WHITE, width=590)
     return image
 
 
@@ -131,12 +137,12 @@ def number(index):
 
 
 def labels():
-    image = Image.new("RGB", (768, 424), PETROL)
+    image = Image.new("RGB", (900, 600), PETROL)
     d = ImageDraw.Draw(image)
-    for n in range(6):
-        x, y = 128 + (n % 3) * 256, 38 + (n // 3) * 212
-        d.rounded_rectangle((x-41, y-24, x+41, y+24), radius=6, fill=GOLD)
-        lettering(d, (x, y-2), f"{n+1:02}", 42, INK)
+    for n in range(20):
+        x, y = 90 + (n % 5) * 180, 25 + (n // 5) * 150
+        d.rounded_rectangle((x-32, y-19, x+32, y+19), radius=6, fill=GOLD)
+        lettering(d, (x, y-2), f"{n+1:02}", 34, INK)
     return image
 
 

@@ -19,7 +19,7 @@ counter("shop", 3.94, -1.886, "Kasse rechts · Bankservice", {"water", "apple", 
 counter("restaurant", -2.52, -2.04, "Empfang links", {"stew", "water", "coffee"})
 counter("kneipe", -.75, -6.66, "Zapfhahn am Tresen", {"beer", "spirit", "water"})
 counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide"})
-counter("motel", 0, -4.675, "Rezeption · Schließfach", {"locker"})
+counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
 Places.shop.bank = true
 
 for _, box in ipairs(Terminals) do

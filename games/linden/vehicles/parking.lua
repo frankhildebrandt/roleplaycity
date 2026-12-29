@@ -7,7 +7,7 @@ return {
     {x = -231.875, z = -19.25, yaw = 180, model = 2, name = "Baudi 09", marked = true},
     {x = -254.125, z = -6.75, yaw = 0, model = 1, name = "Baudi 16", marked = true},
     {x = -153, z = -116.75, yaw = 180, model = 4, name = "Klinik"},
-    {x = 3133, z = -2111.65, yaw = 180, model = 3, name = "Motel"},
+    {x = 3133, z = -2108.65, yaw = 180, model = 3, name = "Motel"},
     {x = -3543, z = -706.45, yaw = 180, model = 1, name = "Westhafen"},
     {x = 427.5, z = 3562, yaw = 90, model = 2, name = "Südhafen"},
     {x = 229.75, z = -0.75, yaw = 180, kind = 9},

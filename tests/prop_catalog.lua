@@ -5,6 +5,7 @@ local Collision = require("engine.world.collision")
 local Grid = require("engine.world.grid")
 local Objects = require("engine.world.objects")
 local Floors = require("games.linden.placements.polizei.etagen")
+local Levels = require("games.linden.levels")
 local Furniture = require("games.linden.placements.polizei.moebel")
 local objects = require("games.linden.placements")({})
 local layout = require("games.linden.layout").withObjects(objects)
@@ -73,7 +74,12 @@ for i, def in ipairs(defs) do
     assert(i == def.id and i == other.id and other.item == item and original[item] and not used[item])
     assert(shape.levels and def.mass > 0 and def.mass < 60 and box ~= other.box)
     checkBody(item, box)
-    local layer = def.floor == 0 and objects or assert(objects.polizeiFloors[def.floor])
+    local layer = objects
+    if Levels.supports(objects, def.floor, item.x, item.z) then
+        layer = objects.upperFloor
+    elseif def.floor > 0 then
+        layer = assert(objects.polizeiFloors[def.floor])
+    end
     assert(math.abs(layer.height(item.x, item.z) - item.y) <= 0.04, id)
     if seats[id] then checkSeat(item, layer, seats[id]) else assert(not shape.seats, id) end
     assert(#def.children == (parts[id] or 0) and #other.children == #def.children, id)
@@ -102,7 +108,7 @@ for item, saved in pairs(original) do
 end
 for id in pairs(seats) do assert(counts[id], id) end
 assert(counts.bugholzstuhl == 10 and counts.stuhl == 3 and counts.pflanzkuebel == 16)
-assert(floors[1] == 5 and floors[2] == 21)
+assert(floors[1] == 5 + 10 + 8 and floors[2] == 21)
 assert(not counts.friseur_stuhl and not counts.polizei_wc and not counts.baudi_hof_blumenampel)
 assert(not counts.kneipe_dartscheibe and not counts.polizei_waffenschrank and not counts.baudi_hof_erde)
 
