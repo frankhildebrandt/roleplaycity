@@ -20,6 +20,7 @@ function Doors.place(site, model, offset, travel)
     local box = objects:door(leaf, first + #doors + 1, reachable)
     Leaf.slider(box, travel)
     doors[#doors + 1] = box
+    return box
 end
 
 function Doors.display(world)

@@ -1,6 +1,7 @@
 local Life = {}
 local apps = {
     business = "Unternehmen",
+    housing = "Wohnen",
     photos = "Inselgram",
 }
 

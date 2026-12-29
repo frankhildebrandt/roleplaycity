@@ -48,7 +48,9 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 24 | [Zwillingshaus](lotsenreihe.md) | Stadtring Ost | 45 |
 | 25 | [Gängeviertel](gaengeviertel.md) | Stadtring Ost | 29 |
 
-Die sechs neuen Ziele sind für alle offen. Im **Möwenhof** führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Die Einrichtung gehört zum Haus. Preisangaben dienen dem Rollenspiel. Die Häuser lassen sich weder mieten noch kaufen.
+Im [Möwenhof](moewenhof.md) führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Über die Tablet-App **Wohnen** könnt ihr sie mieten, einrichten, Schlüssel vergeben und Besuch einlassen. Die Gemeinschaftsbereiche bleiben für alle offen.
+
+Die übrigen fünf Ziele sind frei zugänglich. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Diese fünf Ziele lassen sich weder mieten noch kaufen.
 
 Auf den [Hafenstegen](stege.md) am West- und Südhafen kannst du die Treppe hinaufgehen und auf der anderen Seite die Leiter nehmen. Greife sie mit **E**, klettere mit **W** aufwärts oder mit **S** abwärts. Wenn du loslässt, hält sich die Figur an der Leiter fest.
 

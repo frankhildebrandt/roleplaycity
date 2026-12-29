@@ -28,7 +28,8 @@ function Rest.nearest(world, player, players)
         local dx = math.max(0, math.abs(u) - bed.halfWidth)
         local dz = math.max(0, math.abs(v) - bed.halfLength)
         local distance = dx*dx + dz*dz
-        if distance < best and reachable(world, bed, player.x, player.z) then
+        if distance < best and not (world.restricted and world.restricted(player, bed.x, bed.z))
+            and reachable(world, bed, player.x, player.z) then
             nearest, best = bed, distance
         end
     end

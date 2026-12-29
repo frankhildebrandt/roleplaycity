@@ -28,6 +28,15 @@ function shapes.photos(c)
     arc(0, 1, 5.5, 2.5, 0, 360, c)
 end
 
+function shapes.housing(c)
+    line(-13, -1, 0, -12, 3.2, c)
+    line(0, -12, 13, -1, 3.2, c)
+    rect(-9.5, -1.5, 6.5, 13.5, 1, c)
+    rect(3, -1.5, 6.5, 13.5, 1, c)
+    rect(-9.5, -1.5, 19, 5, 1, c)
+    tri(-8, -1, 0, -8, 8, -1, c)
+end
+
 function shapes.map(c)
     for i = 0, 2 do
         local x, y = -13 + i * 9, i % 2 == 0 and -8 or -12

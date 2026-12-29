@@ -140,7 +140,7 @@ function Objects:poses(dynamic, avatars)
     if not dynamic then return end
     for _, item in ipairs(dynamic.moved) do
         local body = dynamic.list[dynamic.ids[item.object]]
-        local avatar = body.held and avatars[body.held]
+        local avatar = body and body.held and avatars[body.held]
         if avatar and avatar.grip then
             item.dx, item.dy, item.dz = avatar:grip(body)
         else

@@ -72,6 +72,8 @@ local function held(door, state, players)
 end
 
 function Doors.toggle(world, player, players, door, radius)
+    local housing = world.exchange and world.exchange.housing
+    if door.home and housing and not housing:useDoor(player, door) then return false end
     if door.leaves and occupied(door, players, radius) then return false end
     if not world:toggle(door, players, radius) then return false end
     if door.automatic then

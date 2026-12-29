@@ -36,6 +36,7 @@ end
 function World:blocked(x, z, radius, player)
     if math.max(math.abs(x), math.abs(z)) + radius > self.grid.edge then return true end
     if self.terrain and self.terrain.blocked(x, z, radius) then return true end
+    if player and self.restricted and self.restricted(player, x, z) then return true end
     local floor
     return self:solids(x - radius, z - radius, x + radius, z + radius, function(box)
         if not Collision.overlaps(box, x, z, radius) then return end

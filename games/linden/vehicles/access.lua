@@ -12,6 +12,12 @@ local function clear(world, car, door, x, z)
     return world:trace(from, to, 0.1) == 1
 end
 
+function Access.available(world, car, index, player)
+    if car.riders[index] then return false end
+    local seat = car.spec.seats[index]
+    return seat and (not world.restricted or not world.restricted(player, Chassis.point(car, seat.x, seat.z)))
+end
+
 -- Pick the door before checking availability. A race at a full door cannot claim its neighbour.
 function Access.nearest(fleet, player)
     local state = player.state
@@ -34,7 +40,7 @@ function Access.nearest(fleet, player)
     end
     if not nearest or nearest.speed ~= 0 or not clear(fleet.world, nearest, entrance, player.x, player.z) then return end
     for _, index in ipairs(entrance) do
-        if not nearest.riders[index] then return nearest, index end
+        if Access.available(fleet.world, nearest, index, player) then return nearest, index end
     end
 end
 
@@ -56,7 +62,7 @@ local function outside(fleet, car, door, player, players)
     local side = door.side*(car.spec.halfWidth+0.445)
     for _, offset in ipairs(offsets) do
         local x, z = Chassis.point(car, side, door.z+offset)
-        if not fleet:blocked(x, z, radius) and not fleet.world:blocked(x, z, radius)
+        if not fleet:blocked(x, z, radius) and not fleet.world:blocked(x, z, radius, player)
             and not occupied(fleet.world, players, player, x, z)
             and clear(fleet.world, car, door, x, z) then return x, z end
     end

@@ -37,6 +37,12 @@ function Objects.volume(instance, box)
     }
 end
 
+function Objects.seat(item, seat)
+    local x, z = transform(item, seat.x or 0, seat.z or 0)
+    local yaw = (item.yaw + math.rad(seat.yaw or 180) + math.pi) % (2 * math.pi) - math.pi
+    return {x = x, z = z, yaw = yaw, object = item}
+end
+
 local function measure(item)
     local shape = item.shape
     local bounds = Objects.volume(item, shape.bounds)
@@ -60,9 +66,8 @@ function Objects:index(item, bounds)
         self.solids:add(b, x - b.rx, z - b.rz, x + b.rx, z + b.rz)
     end
     for _, seat in ipairs(shape.seats or {}) do
-        local x, z = transform(item, seat.x or 0, seat.z or 0)
-        local yaw = (item.yaw + math.rad(seat.yaw or 180) + math.pi) % (2 * math.pi) - math.pi
-        self.seats:add({x = x, z = z, yaw = yaw, object = item}, x + half, z + half, x + half, z + half)
+        local spot = Objects.seat(item, seat)
+        self.seats:add(spot, spot.x + half, spot.z + half, spot.x + half, spot.z + half)
     end
 end
 

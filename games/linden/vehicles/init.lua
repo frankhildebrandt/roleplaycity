@@ -67,10 +67,10 @@ function Fleet:change(player, index)
     if not index then
         for offset = 1, #seats-1 do
             local nextSeat = (current-1+offset) % #seats + 1
-            if not car.riders[nextSeat] then index = nextSeat break end
+            if Access.available(self.world, car, nextSeat, player) then index = nextSeat break end
         end
     end
-    if not seats[index] or car.riders[index] then return false end
+    if not Access.available(self.world, car, index, player) then return false end
     release(car, current)
     board(car, player, index)
     return true
@@ -112,7 +112,9 @@ local function remember(fleet, car)
             stops[door] = {x = x, z = z}
         end
         local spot, stop = rider.standing, stops[door]
-        if stop.x then spot.x, spot.z, spot.yaw = stop.x, stop.z, car.yaw end
+        if stop.x and not (fleet.world.restricted and fleet.world.restricted(rider, stop.x, stop.z)) then
+            spot.x, spot.z, spot.yaw = stop.x, stop.z, car.yaw
+        end
     end
 end
 

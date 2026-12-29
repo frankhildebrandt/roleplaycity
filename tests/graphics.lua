@@ -12,6 +12,7 @@ if arg[2] == "traces" then return require("tests.traces_graphics") end
 if arg[2] == "traces_cost" then return require("tests.traces_cost") end
 if arg[2] == "coastline" then return require("tests.coastline_graphics") end
 if arg[2] == "moewenhof" then return require("tests.moewenhof_graphics") end
+if arg[2] == "housing" then return require("tests.housing.graphics") end
 if arg[2] == "gaengeviertel" then return require("tests.gaengeviertel_graphics") end
 if arg[2] == "lotsenreihe" then return require("tests.lotsenreihe_graphics") end
 if arg[2] == "eigenheim" then return require("tests.eigenheim_graphics") end
