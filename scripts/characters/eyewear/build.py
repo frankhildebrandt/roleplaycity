@@ -1,6 +1,7 @@
 """Bake the shared Lindenholm eyewear rig from the two shipped adult skeletons."""
 
 import argparse
+from itertools import chain
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -11,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dresses.pack import compact
 from eyewear import finishes
+from eyewear.editions import editions
 from eyewear.front import Front
 from eyewear.profiles import CLEAR, SUN
 from eyewear.temples import temples
@@ -61,8 +63,9 @@ def bake(directory):
     rig.document["asset"]["copyright"] = "RoleplayCity, rig CC0 MakeHuman"
     directory.mkdir(parents=True, exist_ok=True)
     finishes.bake(directory / TEXTURE)
-    for index, cut in enumerate(CLEAR + SUN, 2):
-        front = Front(index, cut)
+    original = (Front(index, cut) for index, cut in enumerate(CLEAR + SUN, 2))
+    for front in chain(original, editions()):
+        index = front.number
         front.build()
         temples(front)
         emit(rig, joints, f"eyewearFrame{index}", front.frame)

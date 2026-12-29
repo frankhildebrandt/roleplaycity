@@ -1,10 +1,11 @@
 # Brillen aus Lindenholm
 
-Beide erwachsenen Figuren tragen dieselben 32 neuen Modelle. Bei fehlendem
+Beide erwachsenen Figuren tragen dieselben 36 Katalogmodelle. Bei fehlendem
 `look.eyewear` oder dem Wert 1 bleibt die bisherige Auswahl aus
-`look.glasses` (1 bis 4) aktiv. Die Nummern 2 bis 17 haben klare Gläser,
-18 bis 33 getönte. `look.frameColor` wählt die Farbe der Fassung und der
-Bügel aus `Fabrics.palette`. Gläser, Scharniere und Einlagen behalten ihre Farbe.
+`look.glasses` (1 bis 4) aktiv. Die Nummern 2 bis 17, 34 und 35 haben klare
+Gläser, die Nummern 18 bis 33, 36 und 37 getönte. `look.frameColor` wählt
+die Farbe der Fassung und der Bügel aus `Fabrics.palette`. Gläser,
+Scharniere und Einlagen behalten ihre Farbe.
 
 ## Werkstätten und Modelle
 
@@ -16,17 +17,18 @@ groß. Aus der Modellnummer liefert `Eyewear.brand` die stabile Marken-ID und
 
 | Zeichen | Werkstatt und ID | Klare Gläser | Sonnenbrillen |
 | --- | --- | --- | --- |
-| <img src="../assets/brands/kaimetrik.png" width="72" alt="Sextant"> | Kaimetrik · `kaimetrik` | 2 Lot, 3 Wabe, 4 Feder, 5 Peilung | 18 Lotse, 19 Pegel, 20 Echolot, 21 Zenit |
-| <img src="../assets/brands/bogenkoje.png" width="72" alt="Doppelbogen"> | Bogenkoje · `bogenkoje` | 6 Kontor, 7 Luke, 8 Lesedeck, 9 Klinker | 22 Dampfer, 23 Kutter, 24 Bernstein, 25 Promenade |
-| <img src="../assets/brands/flutlauf.png" width="72" alt="Welle"> | Flutlauf · `flutlauf` | 10 Aufwind, 11 Kehrwasser, 12 Strömung, 13 Durchzug | 26 Sprint, 27 Brecher, 28 Riff, 29 Leuchtspur |
-| <img src="../assets/brands/faltlicht.png" width="72" alt="Schmetterling"> | Faltlicht · `faltlicht` | 14 Fächer, 15 Prisma, 16 Silhouette, 17 Theater | 30 Bass, 31 Diva, 32 Loge XL, 33 Zugabe |
+| <img src="../assets/brands/kaimetrik.png" width="72" alt="Sextant"> | Kaimetrik · `kaimetrik` | 2 Lot, 3 Wabe, 4 Feder, 5 Peilung | 18 Lotse, 19 Pegel, 20 Echolot, 21 Zenit, 36 Spätkurs |
+| <img src="../assets/brands/bogenkoje.png" width="72" alt="Doppelbogen"> | Bogenkoje · `bogenkoje` | 6 Kontor, 7 Luke, 8 Lesedeck, 9 Klinker, 34 Flicksteg | 22 Dampfer, 23 Kutter, 24 Bernstein, 25 Promenade |
+| <img src="../assets/brands/flutlauf.png" width="72" alt="Welle"> | Flutlauf · `flutlauf` | 10 Aufwind, 11 Kehrwasser, 12 Strömung, 13 Durchzug, 35 Spanflug | 26 Sprint, 27 Brecher, 28 Riff, 29 Leuchtspur |
+| <img src="../assets/brands/faltlicht.png" width="72" alt="Schmetterling"> | Faltlicht · `faltlicht` | 14 Fächer, 15 Prisma, 16 Silhouette, 17 Theater | 30 Bass, 31 Diva, 32 Loge XL, 33 Zugabe, 37 Rang Eins |
 
 Kaimetrik baut schmale Drahtfassungen und verschraubte, randlose Gläser.
 Bei Bogenkoje sitzen Doppelnieten in kräftigen Bügeln. Die Brauen von
 Kontor und Kutter laufen unten in einen dünnen Metallrand aus. Flutlauf
-verwendet griffige Bügelenden und gebogene Sportgläser. Sprint, Brecher und
-Leuchtspur haben eine durchgehende Scheibe mit Nasenausschnitt. Faltlicht
-kombiniert Flügel, Facetten und Herzbögen mit einem kleinen Stern am Bügel.
+verwendet griffige Bügelenden und gebogene Sportgläser. Sprint, Brecher,
+Leuchtspur und Spanflug haben eine durchgehende Scheibe mit Nasenausschnitt.
+Faltlicht kombiniert Flügel, Facetten und Herzbögen mit einem kleinen Stern
+am Bügel.
 
 ## Passform und Zeichenreihenfolge
 
@@ -40,8 +42,8 @@ Die gemeinsame Bibliothek lädt erst bei der ersten neuen Brille. Zwei Teile
 pro Modell trennen die färbbare Fassung von Glas und Beschlägen. Beide
 nutzen Oberfläche 9 und denselben Texturatlas. Für klare Gläser aktiviert
 `variant = 1` die winkelabhängige Transparenz im rechten unteren Quadranten.
-Die obere Hälfte enthält 16 getrennte Tönungen. Ein Farbwechsel benötigt
-keine neue Geometrie.
+Die obere Hälfte enthält 16 getrennte Tönungen. Spätkurs nutzt die
+Tönung von Echolot, Rang Eins die von Pegel. Ein Farbwechsel benötigt keine neue Geometrie.
 
 Fünf Formziele passen Höhe und Tiefe des Kopfes, Profil, Breite, Nasensteg
 und Ohrhöhe an. Die Bügelenden bleiben beim Verschieben des Nasenstegs an
@@ -74,5 +76,10 @@ Der [Grafiktest](../tests/eyewear_graphics.lua) wird mit dem Renderer des Studio
 als `require("tests.eyewear_graphics")(renderer)` aufgerufen. Er schreibt
 `build/brillen-klar.png` und `build/brillen-sonne.png` mit Namen und Nummern.
 `build/brillen-sitz-klar.png` und `build/brillen-sitz-sonne.png` zeigen jedes
-Modell auf dem jeweils anderen Kopf mit starken Gesichtsvarianten, Masken,
-Kopfbedeckungen und Profilansichten.
+der ursprünglichen 32 Modelle auf dem jeweils anderen Kopf mit starken
+Gesichtsvarianten, Masken, Kopfbedeckungen und Profilansichten.
+
+Die [vier Ergänzungen](../scripts/characters/eyewear/editions.py) für Werkstatt
+und Nachtleben zeigt `build/roleplaycity check3d jewellery brillen`. Mit
+`brillensitz` am Ende erscheinen sie zusätzlich mit Cap und Maske.
+[Hier stehen die Kombinationen und Fotoreferenzen](rollenmode-schmuck.md).

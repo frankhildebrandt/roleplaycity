@@ -7,10 +7,11 @@ from eyewear.mesh import Part, outline, stitch
 
 
 class Front:
-    def __init__(self, number, cut):
+    def __init__(self, number, cut, *, maker=None, tint=None):
         self.number, self.cut = number, cut
+        self.tint = tint or number
         self.frame, self.lens = Part(), Part()
-        self.maker = (number - 2) % 16 // 4
+        self.maker = (number - 2) % 16 // 4 if maker is None else maker
         self.metal = ("steel", "gold", "enamel", "rose")[self.maker]
         if number in (2, 5, 18, 33):
             self.metal = "gold"
@@ -48,7 +49,7 @@ class Front:
         faces = np.vstack([fan, *(stitch(a, b) for a, b in zip(rows, rows[1:]))])
         points = self.bend(np.vstack((centre, *layers)))
         x, y, _ = points.T
-        uv = glass(self.number, .5 + .5*x/shape[:, 0].max(), (shape[:, 1].max()-y)/np.ptp(shape[:, 1]))
+        uv = glass(self.tint, .5 + .5*x/shape[:, 0].max(), (shape[:, 1].max()-y)/np.ptp(shape[:, 1]))
         self.lens.append(points, faces, uv)
 
     def wire(self):
@@ -63,7 +64,7 @@ class Front:
                 self.frame.sweep(path, width, cut.gauge*.76 + 1, cut.finish,
                                  loop=True, flat=cut.gauge > 3, sides=10)
         else:
-            finish = "edge" if self.number < 18 else "steel"
+            finish = "edge" if self.tint < 18 else "steel"
             self.lens.sweep(path, .82, 1.75, finish, loop=not cut.shield, sides=6)
         if cut.rim in ("upper", "brow", "lower"):
             line = self.bend(self.lower if cut.rim == "lower" else self.upper)

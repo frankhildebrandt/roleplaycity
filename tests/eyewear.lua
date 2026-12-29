@@ -44,15 +44,16 @@ local function fitted(look)
     assert(#parts == 2 and frame.rig == lens.rig and frame.shape == lens.shape)
     assert(frame.name == "eyewearFrame" .. look.eyewear and lens.name == "eyewearLens" .. look.eyewear)
     assert(frame.color == Fabrics.palette[look.frameColor] and not lens.color)
-    assert(lens.variant == (look.eyewear < 18 and 1 or 0))
+    local clear = look.eyewear < 18 or look.eyewear == 34 or look.eyewear == 35
+    assert(lens.variant == (clear and 1 or 0))
     return frame
 end
 
-for _, look in ipairs({{}, {eyewear = 1}, {eyewear = 0}, {eyewear = 34}}) do
+for _, look in ipairs({{}, {eyewear = 1}, {eyewear = 0}, {eyewear = 38}}) do
     Eyewear.fit(look, error, {}, {}, {})
     assert(Eyewear.rim(look) == 0)
 end
-assert(rigs == 0 and #Eyewear.names == 33 and #brands == 4)
+assert(rigs == 0 and #Eyewear.names == 37 and #brands == 4)
 
 for cut = 2, #Eyewear.names do
     local id, name = Eyewear.brand[cut], Eyewear.names[cut]
@@ -78,6 +79,6 @@ for cut = 2, #Eyewear.names do
         assert(broad.shape ~= high.shape)
     end
 end
-for _, count in pairs(makers) do assert(count == 8) end
+for _, count in pairs(makers) do assert(count == 9) end
 assert(rigs == 1)
-print(("PASS eyewear | four makers, one rig, %d model and dye combinations"):format(64 * #Fabrics.palette))
+print(("PASS eyewear | four makers, one rig, %d model and dye combinations"):format(72 * #Fabrics.palette))

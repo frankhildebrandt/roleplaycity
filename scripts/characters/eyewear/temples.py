@@ -37,10 +37,12 @@ def temples(front):
     z = front.depth(x)
     reach = max(74, x + 3.2)
     height = (3.8, 8.2, 10.1, 6.4)[front.maker]
-    if front.number in (4, 16, 20, 21, 30):
+    if front.number in (4, 16, 20, 21, 30, 36):
         height = 3.2
     if front.number in (9, 22, 24, 27, 32):
         height = 11
+    if front.number == 37:
+        height = 15
     width = max(2, min(4.4, height*.47))
     if cut.rim == "bare":
         front.mount(x, y, -1)

@@ -50,7 +50,7 @@ behalten ihre Farben.
 [Hats](../games/linden/character/accessories/hats.lua) passt das Modell an
 Körper, Kopfprofil, Kopfform und die zurückgelegten Haare an. Ein rasierter
 Kopf bekommt eine engere Passform. Die Geometrie hängt am Kopfgelenk und
-folgt der Figur beim Drehen und Nicken. Bei `look.eyewear` von 2 bis 33
+folgt der Figur beim Drehen und Nicken. Bei einer Katalogbrille (`look.eyewear > 1`)
 kippt der Hut je nach Schnitt leicht nach hinten, damit der Schirm über
 der Fassung bleibt. Beim Brillenwechsel bleibt dasselbe Modell im Einsatz.
 
