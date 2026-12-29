@@ -96,7 +96,7 @@ local function difference(a, b, i)
     return count
 end
 
-local items, sides = {}, {}
+local items, covered = {}, {}
 local folds = {[54] = true, [61] = true, [71] = true, [78] = true, [79] = true}
 
 -- Test the cowl and bow blouses as well as a flat shirt under each kind of fastening.
@@ -115,8 +115,17 @@ local function sample(body, slot, cut, shape)
             items[#items + 1] = {look = layered, center = center, label = label .. " top " .. top}
         end
     end
-    if cut == 61 or cut == 71 or cut == 78 then
-        sides[#sides + 1] = {look = look, center = shoulder - 0.225, label = label, yaw = 1.255, offset = -0.016}
+    if not shape and (cut == 5 or cut == 54 or cut == 79) then
+        local blouse = outfit(body, slot, cut, shape)
+        blouse.top = 31
+        local lateral = body == 1 and 0.071 or 0.060
+        for _, offset in ipairs({-lateral, lateral}) do
+            covered[#covered + 1] = {look = blouse, center = shoulder + 0.083,
+                label = label .. " shoulder " .. offset, offset = offset}
+        end
+    elseif cut == 61 or cut == 71 or cut == 78 then
+        covered[#covered + 1] = {look = look, center = shoulder - 0.225,
+            label = label .. " side seam", yaw = 1.255, offset = -0.016}
     elseif cut == 96 then
         local layered = outfit(body, slot, cut, shape)
         layered.top = 44
@@ -144,12 +153,13 @@ for first = 1, #items, page do
     end
 end
 
--- A wide opening on a cropped front must not pull the side seam into the shirt.
+-- The blouse stays underneath both shoulders and the side seams, even with the front open.
+assert(#covered <= page)
 for choice = 1, 2 do
-    local a, b = capture(sides, 1, choice, 8), capture(sides, 1, choice, 12)
-    for i, item in ipairs(sides) do
-        assert(difference(a, b, i) == 0, item.label .. " side seam")
+    local a, b = capture(covered, 1, choice, 8), capture(covered, 1, choice, 12)
+    for i, item in ipairs(covered) do
+        assert(difference(a, b, i) == 0, item.label)
     end
 end
 assert(not window.visible() and #items > 0)
-print(("PASS closure | %d fronts, %d side seams and hand motions on both rigs"):format(#items, #sides))
+print(("PASS closure | %d fronts, %d side and shoulder probes, hand motions on both rigs"):format(#items, #covered))
