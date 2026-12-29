@@ -41,7 +41,7 @@ visit("restaurant", "buy stew cash", {0, -1}, {-1.25, -1})
 visit("kneipe", "buy beer bank", {0, -4.15}, {-.75, -5.14})
 visit("gaengeviertel", "buy haze cash", {0, 2}, {0, -8.67}, {-5.42, -8.67}, {-5.42, -18.52},
     {-14.5, -18.52}, {-14.5, -19.75}, {-14.5, -23.76})
-visit("motel", "buy locker bank", {0, -3.72})
+visit("motel", "buy locker bank", {0, -8.1})
 f:action(p, "move pocket locker bread", "moved")
 assert(p.economy.locker.bread == 1)
 

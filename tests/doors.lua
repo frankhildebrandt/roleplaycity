@@ -71,7 +71,7 @@ local cafe = world.grid:at(0, 0).shops[2].door
 world.grid:at(-48, 0)
 ticks(1)
 local seen, automatic, manual = {}, 0, 0
-for _, list in ipairs({world.objects.entrances, world.objects.slidingDoors, world.objects.polizeiDoors}) do
+for _, list in ipairs({world.objects.entrances, world.objects.slidingDoors, world.objects.polizeiDoors, world.objects.motelDoors}) do
     for _, door in pairs(list) do
         if type(door) == "table" then
             assert(not seen[door.id], "Duplicated door ID")
@@ -85,7 +85,7 @@ for _, list in ipairs({world.objects.entrances, world.objects.slidingDoors, worl
         end
     end
 end
-assert(automatic >= 50 and manual >= 112)
+assert(automatic >= 50 and manual >= 128)
 
 -- Passing, standing and aiming at the frame leave a shop shut. A cell never responds to approach.
 stand(cafe, -1, 1)

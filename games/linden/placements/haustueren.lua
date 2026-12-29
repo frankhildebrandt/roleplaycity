@@ -5,8 +5,8 @@ local first = 9 * (2 * extent + 1)^2
 local Doors = {}
 
 -- Leave enough space to pull a door without standing in its arc. Keep nearby seats reachable.
-local function reachable(door, player)
-    if player.state and (player.state.floor or 0) ~= 0 then return false end
+function Doors.reachable(door, player)
+    if (player.state and player.state.floor or 0) ~= (door.floor or 0) then return false end
     local x, z = player.x - door.x, player.z - door.z
     local u, v = door.cos*x - door.sin*z, door.sin*x + door.cos*z
     local reach = v * door.swing > 0 and door.depth + 1.1 or 1.76
@@ -18,7 +18,7 @@ local function entrance(id, x, y, z, yaw, width, height, style, swing)
         id = id, x = x, y = y, z = z, yaw = yaw, cos = math.cos(yaw), sin = math.sin(yaw),
         w = width, h = height, d = 0.14, style = style, swing = swing, automatic = true,
         depth = swing == 0 and 0 or width/2,
-        reachable = reachable, leaves = {},
+        reachable = Doors.reachable, leaves = {},
     }
 end
 

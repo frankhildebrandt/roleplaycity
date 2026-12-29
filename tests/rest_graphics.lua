@@ -50,7 +50,7 @@ for _, bed in ipairs(require("games.linden.rest.beds").list(world)) do
 end
 capture(rooms.krankenhaus_liege, 3, 0.75, 0, 1.56, 1.90, 1.21)
 capture(rooms.krankenhaus_bett, 2, 0, 1.55, -1.45, 1.90, 1.57)
-capture(rooms.motel_doppelbett, 5, -1.25, 0.25, -1.58, 1.82, 1.77)
+capture(rooms.motel_doppelbett, 5, -0.12, 1.52, -0.75, 1.82, 2.45)
 capture(rooms.motel_einzelbett, 6, 0.98, 0.12, 1.85, 1.57, 1.23)
 capture(rooms.eigenheim_sprossenbett, 2, -0.12, 1.52, -1.58, 1.86, 1.77)
 capture(rooms.eigenheim_kojenbett, 3, 0, 1.52, -1.60, 1.86, 1.30)

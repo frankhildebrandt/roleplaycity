@@ -1,8 +1,9 @@
 # Hinlegen in Lindenholm
 
 Geh in der [Klinik](krankenhaus.md) an ein Patientenbett oder die Untersuchungsliege.
-Im [Motel](motel.md) funktionieren die Einzel- und Doppelbetten. Stell dich seitlich
-oder ans Fußende und drück **E**. Deine Figur stützt sich ab, schwingt die Beine auf
+Im [Motel](motel.md) kannst du auf beiden Etagen alle 28 Einzel- und Doppelbetten benutzen.
+Stell dich seitlich oder ans Fußende und drück **E**. Das hintere Einzelbett erreichst du
+vom Gang zwischen den Betten aus. Deine Figur stützt sich ab, schwingt die Beine auf
 die Matratze und legt den Kopf ab. Die Kleidung bleibt unverändert.
 
 Am Doppelbett bestimmt die Seite, von der du kommst, das Kopfkissen. Das ganze Bett
@@ -20,7 +21,7 @@ der Nähe nach einem freien Punkt.
 
 ## Wie die Bewegung entsteht
 
-Die neun Plätze folgen der Reihenfolge der Möbel im Bauplan. Die [Auflagepunkte](../games/linden/rest/beds.lua)
+Die Betten erhalten ihre IDs in der Reihenfolge der Möbel im Bauplan. Die [Auflagepunkte](../games/linden/rest/beds.lua)
 geben die Höhe über dem Modellursprung und den Abstand von der Bettmitte bis zur
 Kopfauflage an. Die Untersuchungsliege trägt den Oberkörper auf ihrer geneigten
 Lehne. Bei den Motelbetten erhöhen die Kissen den Rücken und der Bettläufer die

@@ -23,7 +23,7 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 3 | [Klinik Lindenholm](krankenhaus.md) | Stadtring West | 17 |
 | 4 | [Autohaus](autohaus.md) | Osttor | 7 |
 | 5 | [Kuttermond](kneipe.md) | Westhafen | 11 |
-| 6 | [Motel Strandläufer](motel.md) | Seestraße am Oststrand | 14 |
+| 6 | [Motel Strandläufer](motel.md) | Seestraße am Oststrand | 62 |
 | 7 | [Stadtwache](polizei.md) | Östliche Altstadt | 42 |
 | 8 | [Landwache](polizei.md) | Mühlgrund | 5 |
 | 9 | [Hafenposten](polizei.md) | Südhafen | 3 |
@@ -53,6 +53,8 @@ Auf den [Hafenstegen](stege.md) am West- und Südhafen kannst du die Treppe hina
 Baudi hat vor dem Eingang 24 Parkplätze, einen Bäcker an der Kasse, eine seitliche Gartenabteilung und eine durchgehende Lkw-Zufahrt zum offenen Lagertor. Die neun Reklametafeln sind [separat platziert](../games/linden/placements/baudi/reklame.lua). Auf den Parkplätzen 09 und 16 stehen zwei [fahrbare Wagen](autos.md). Die ausgestellten Modelle bleiben Kulisse. Die vier Modeläden unterscheiden sich in Preislage, Architektur und Einrichtung. Die Preisschilder dienen der Atmosphäre. Eine Abbuchung gibt es noch nicht.
 
 Drei abgelegene Treffpunkte bieten Raum für eigene Geschichten. Der gelbe Kran markiert den Netzhof 7 am Südhafen, der alte Schornstein das Schöpfwerk II westlich der Salzmarsch und der Funkmast den Küstenfunk N4 nordöstlich des Nordkaps. Am Ausguck Adlerhöhe führt die Treppe zur Plattform.
+
+Im Motel liegen 32 Sitzplätze im Erdgeschoss und 30 im ersten Obergeschoss. Die Küchenzimmer 01, 10, 11 und 20 erkennst du am Tassenschild unter der Zimmernummer.
 
 Der Server ist für 128 Plätze konfiguriert. In der [Stadtwache](polizei.md#rundgang-durch-die-stadtwache) liegen 15 Plätze im Erdgeschoss, zehn auf der Personaletage und 17 in Besprechungsraum und Leitungsbüro. Die Treppe beginnt links vom Empfang.
 

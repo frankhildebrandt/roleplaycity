@@ -31,6 +31,8 @@ local entrances = {
         rear = {x = 5.45, z = -13.86, yaw = 180, w = 1.99, h = 2.51, style = "oak", swing = 1}},
 }
 
+entrances.motel_halle = entrances.motel_rezeption
+
 for _, group in ipairs({
     require("games.linden.placements.eigenheim.doors").entrances,
     require("games.linden.placements.lotsenreihe.doors").entrances,

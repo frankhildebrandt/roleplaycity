@@ -124,6 +124,7 @@ function Doors.step(world, players, dt, radius)
     for _, door in pairs(objects.entrances or {}) do update(world, door, players, dt, radius) end
     for _, door in ipairs(objects.slidingDoors or {}) do update(world, door, players, dt, radius) end
     for _, door in ipairs(objects.polizeiDoors or {}) do update(world, door, players, dt, radius) end
+    for _, door in ipairs(objects.motelDoors or {}) do update(world, door, players, dt, radius) end
 end
 
 return Doors

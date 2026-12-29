@@ -1,9 +1,60 @@
 -- Return stairs use layers 3 and 4. Each harbour walk stays on layer 3 from the first tread.
+local Buckets = require("engine.world.buckets")
 local Grid = require("engine.world.grid")
 local Floors = require("games.linden.placements.polizei.etagen")
 local Lookout = require("games.linden.island.lookout")
 local Walkways = require("games.linden.walkways.plan")
 local Levels = {}
+
+-- A common height and seat index for buildings with a straight flight to the first floor.
+function Levels.upper(objects)
+    if not objects.upperFloor then
+        local layer = {floor = 1, seats = Buckets.new(objects.size), decks = {}}
+        function layer.height(x, z) return objects.height(x, z) + Floors.pitch end
+        objects.upperFloor = setmetatable(layer, {__index = objects})
+    end
+    return objects.upperFloor
+end
+
+-- The floor spans rooms and walks but never the open courtyard between them.
+function Levels.deck(group, left, right, back, front)
+    local decks = group.world.decks
+    decks[#decks+1] = {group = group, left = left, right = right, back = back, front = front}
+end
+
+-- The model pivot is at the top. Local +Z points down the stairs.
+function Levels.flight(objects, item, halfWidth, landing, run)
+    objects.flights = objects.flights or {}
+    table.insert(objects.flights, {item = item, halfWidth = halfWidth, landing = landing, run = run})
+end
+
+local function progress(objects, x, z)
+    if not objects or not objects.flights then return end
+    for _, flight in ipairs(objects.flights) do
+        local item = flight.item
+        local dx, dz = x - item.x, z - item.z
+        local width = (dx*item.c - dz*item.s) / item.scale^2
+        local down = (dx*item.s + dz*item.c) / item.scale^2 - flight.landing
+        if math.abs(width) < flight.halfWidth and down > -1 and down < flight.run + 1 then
+            return math.max(0, math.min(1, 1 - down/flight.run))
+        end
+    end
+end
+
+-- Validate upper-floor props and saved positions against the same rotated layout.
+function Levels.supports(objects, level, x, z)
+    if not objects or not objects.upperFloor then return false end
+    local rise = progress(objects, x, z)
+    if rise then return (level == 3 and rise > 0 and rise < 1) or (level == 1 and rise == 1) end
+    if level ~= 1 then return false end
+    for _, deck in ipairs(objects.upperFloor.decks) do
+        local origin = deck.group
+        local dx, dz = x - origin.x, z - origin.z
+        local u, v = dx*origin.c - dz*origin.s, dx*origin.s + dz*origin.c
+        if u >= deck.left and u <= deck.right and v >= deck.back and v <= deck.front then return true end
+    end
+    return false
+end
 
 function Levels.same(a, b)
     return (a.state.floor or 0) == (b.state.floor or 0)
@@ -32,6 +83,10 @@ function Levels.rise(objects, level, x, z)
         local site, _, v = Walkways.locate(x, z)
         if site then return Walkways.rise(site, v) end
     end
+    if level == 3 then
+        local rise = progress(objects, x, z)
+        if rise then return rise * Floors.pitch end
+    end
     local pitch, left, t = stairs(objects, x, z)
     if level <= 2 then return level * pitch end
     if not t then return (level - 3) * pitch end
@@ -46,12 +101,19 @@ function Levels.view(world, level)
     world = world.base or world
     world.views = world.views or {}
     if world.views[level] then return world.views[level] end
-    local layer = world.objects.polizeiFloors and world.objects.polizeiFloors[level]
+    local station = world.objects.polizeiFloors and world.objects.polizeiFloors[level]
+    local upper = level == 1 and world.objects.upperFloor
+    local layer = station or upper
     local view = setmetatable({base = world, level = level}, {__index = world})
     if layer then
         view.grid = Grid.new(world.grid.size, world.grid.extent, function(cell)
             cell.seats, cell.shops = {}, {}
             layer:populate(cell)
+            if station and upper then
+                for _, seat in ipairs(upper.seats:at(cell.x, cell.z) or {}) do
+                    cell.seats[#cell.seats + 1] = seat
+                end
+            end
             Lookout.populate(cell)
         end)
     end
@@ -62,10 +124,19 @@ function Levels.view(world, level)
     return view
 end
 
--- At either end of the ramp the next storey depends on the side of the central rail.
+-- Straight flights use landing height. Return stairs use the side of the central rail.
 function Levels.advance(world, player)
     local site, u, v = Walkways.locate(player.x, player.z)
     if site then return Walkways.advance(player, site, u, v) end
+    local rise = progress(world.objects, player.x, player.z)
+    if rise then
+        if rise > 0 and rise < 1 then
+            player.state.floor = 3
+        elseif player.state.floor == 3 then
+            player.state.floor = rise
+        end
+        return
+    end
     local _, left, _, entering = stairs(world.objects, player.x, player.z)
     if entering == nil then return end
     local level = player.state.floor or 0
