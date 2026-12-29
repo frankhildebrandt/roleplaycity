@@ -231,6 +231,10 @@ Die vier nächsten Kegel zeichnen in jedem Bild ihre Umgebung in ein Tiefenbild 
 
 Ein einzelnes Auto ändert die Bildzeit nicht messbar. Gemessen im Stand bei 1.280 × 800 Bildpunkten auf einem M5 Pro mit Metal. Fahrende Autos sparen dagegen Rechenzeit: Früher ordnete jede Bewegung alle Lampen neu, bei 400 Laternen 3,5 ms pro Bild. Jetzt kommen nur die bewegten dazu, für zehn Autos 0,6 ms.
 
+### Blaue Stunde und Mondlicht
+
+Nach Sonnenuntergang leuchtet der Himmel noch gut eine Stunde blau und gibt dieses Licht an Straßen, Wiesen und Figuren weiter. Danach übernimmt der Mond. Er steht der Sonne gegenüber und ist bei klarem Himmel hell genug, dass Häuser, Bäume und Personen Schatten werfen. Unter Wolken bleibt es dunkel, und Laternen und Fenster sind immer heller als der Mond. Die Kurven stehen in `twilight` und `sunColor` in [light.glsl](../shaders/light.glsl). Sie kosten keine Bildzeit, der Tag ändert sich nicht.
+
 ### Lichter in der Ferne
 
 Mit **O → Licht → Lichter in der Ferne** leuchten nachts auch die Laternen, deren Straßen noch nicht geladen sind. Über dichten Vierteln steht ein warmer Schein, der bei Wolken und Nebel stärker wird. Tagsüber ändert sich nichts.
@@ -372,6 +376,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
+- `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.
 - `iris` prüft, dass ein dunkler Raum am Tag nach und nach heller wird, die Straße danach kurz blendet, Nächte dunkel bleiben und weder eine Lampe am Bildrand noch das Studio etwas ändert.
 - `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
 - `steam` prüft, dass Schwaden mit dem Wind ziehen, das Licht einer Lampe annehmen, an Wänden und Boden weich auslaufen, langsam erscheinen und mit TAA keine Spur hinterlassen.
