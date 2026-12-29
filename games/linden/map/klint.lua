@@ -5,6 +5,7 @@ local Belt = require("games.linden.klint.expressway.belt")
 local Feeds = require("games.linden.klint.expressway.feeds")
 local Clover = require("games.linden.klint.expressway.clover")
 local Shipyard = require("games.linden.klint.shipyard")
+local Access = require("games.linden.klint.transit.access")
 local Style = require("games.linden.map.style")
 local inlets = require("games.linden.map.inlets")
 local road = 0xe7d9bb
@@ -112,6 +113,17 @@ local function airport(l)
     for _,x in ipairs({-312,158}) do area(x,13192,14,48,0xa9a498) end
     area(-340,13240,540,30,0x41494b)
     for x=-324,185,32 do area(x,13253,16,4,0xd3cdbf) end
+    area(-354,13060,246,105,0x969892)
+    area(-301,13066,64,32,0x604843)
+    area(-227,13068,56,32,0x48494a)
+    area(-157,13067,40,24,0x48494a)
+    area(-354,13129,246,10,0x55595a)
+    area(155,13060,67,44,0x969892)
+    area(167,13065,40,20,0x554240)
+    area(61.5,13020,45,16,0x55595a)
+    for _,r in ipairs(Access) do
+        overlay.line(l.ox+r[1]*s,l.oy+r[2]*s,l.ox+r[3]*s,l.oy+r[4]*s,math.max(1.7,10*s),road)
+    end
     area(48,13056,72,48,0x384854)
     area(-76,13066,58,38,0x384854)
     area(-8,13074,22,30,0x384854)
@@ -121,6 +133,14 @@ return function(l)
     inlets(l)
     airport(l)
     streets(l)
+    local function pad(x,z,w,d,color)
+        overlay.rect(l.ox+x*l.scale,l.oy+z*l.scale,w*l.scale,d*l.scale,0,color)
+    end
+    pad(226,11986,76,76,0x55595a)
+    for x=248,280,16 do pad(x-4,12005,8,38,0xc1aa72) end
+    pad(994,12082,76,76,0x55595a)
+    pad(996,12096,23,48,0x783c30)
+    pad(1051,12094,15,23,0x918672)
     roofs(l,Oldtown.houses)
     roofs(l,Infill.houses)
     for _, lot in ipairs(Shipyard.lots) do

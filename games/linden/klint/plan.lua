@@ -55,6 +55,9 @@ stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
 stop("klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
 
+stop("klintcentral", "Klint Central", "ZOB am Ravenmere Park", 264, 12049)
+stop("klintdepot", "Eastbank Depot", "Busbetriebshof in Spindle Yard", 1032, 12088, math.pi)
+
 for _, site in ipairs(require("games.linden.klint.stores")) do
     Plan.stops[#Plan.stops+1] = site
 end

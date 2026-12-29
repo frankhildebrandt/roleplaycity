@@ -45,7 +45,8 @@ return function(world, target, player, players, radius)
         local x = target.x + c * offset[1] - s * offset[2]
         local z = target.z + s * offset[1] + c * offset[2]
         local outside = not target.fixed or target.distance + step * offset[2] > 0
-        if outside and free(players, player, x, z, radius) and not world:blocked(x, z, radius)
+        local close = not target.limit or (x-target.x)^2 + (z-target.z)^2 <= target.limit^2
+        if close and outside and free(players, player, x, z, radius) and not world:blocked(x, z, radius)
             and not (world.vehicles and world.vehicles:blocked(x, z, radius))
             and not (world.occupants and world.occupants:occupied(player, x, z, world:height(x, z), radius))
             and safe(target, x, z, radius) then return x, z end

@@ -1,9 +1,11 @@
 local Retail = require("games.linden.klint.houses.retail")
+local patches = require("games.linden.klint.houses.patches")
 local ends = require("games.linden.klint.houses.ends")
 local M = require("games.linden.scenery.materials")
 local Shops = require("games.linden.klint.houses.shops")
 local iron, bronze = M.iron+0x383c3c, 0xb99660
 local stone = M.exterior(M.concrete)+0x877b6b
+local shutters = M.palette(M.iron,{0x67665a,0x505350,0x43504f,0x634438,0x797265})
 local glass = M.glass+0x33444b
 
 -- Goods doors face the kerb, with hit-and-miss ventilation and a salvaged lintel.
@@ -68,6 +70,7 @@ end
 return function(k, b)
     local z = b.d/2
     ends(k, b)
+    patches(k,b)
     local rough = b.style == "tenement" or b.style == "estate"
     local loading = b.style == "mill" or b.style == "loft" or b.style == "quay"
     local gap = 2
@@ -81,7 +84,7 @@ return function(k, b)
         portico(k, b, z)
         gap = b.style == "finance" and 4.5 or 3.4
     elseif loading then
-        shutter(k, 0, z, 5.6, M.iron+0x67665a)
+        shutter(k, 0, z, 5.6, shutters[b.seed%#shutters+1])
         gap = 3.25
     else
         residential(k, z, rough)
