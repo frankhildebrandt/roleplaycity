@@ -47,12 +47,13 @@ local function clear(props, player, target, heading, rate)
 end
 
 -- Keep the direction of travel under direct control. A new restriction always takes effect on the first tick.
-function Steering.step(player, move, props, dt)
+function Steering.step(player, move, props, dt, pace)
     local limit = player.economy and Needs.speed(player.economy) or 7.6
+    if pace then limit = min(limit, pace) end
     if player.state.carry then limit = min(limit, 1.55) end
     local size = sqrt(move.x^2 + move.z^2)
     if size == 0 then player.turnRate = nil return 0, 0, 0 end
-    local desired = min(requested(move), limit)
+    local desired = min(pace or requested(move), limit)
     local target = math.atan2(-move.x, -move.z)
     local yaw, rate, gap = rotate(player.yaw, target, player.turnRate or 0, 4.25 + 0.22 * desired, dt)
     yaw, player.turnRate = clear(props, player, target, yaw, rate)

@@ -41,7 +41,7 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
-foreach(suite protocol network capacity profiles economy rigid synchrony sync.resume tattoos admin influence)
+foreach(suite protocol network capacity profiles economy rigid synchrony sync.resume tattoos admin influence diving)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -131,7 +131,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               avenue_crowns sea gardens alleys influence summer
               neighbours collection footwear
               outfit_layers separates wardrobe_fit workwear
-              stege swimwear
+              stege swimwear diving
               mascots skirts belts armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel

@@ -1,5 +1,6 @@
 local Layout = require("games.linden.layout")
 local Levels = require("games.linden.levels")
+local Shore = require("games.linden.diving.shore")
 local Voice = {}
 
 Voice.modes = {
@@ -12,8 +13,13 @@ function Voice.range(speaker)
     return Voice.modes[speaker.state.mode].range
 end
 
+local function height(world, p)
+    if p.state and p.state.depth then return Shore.base(p, p.x, p.z) end
+    return world:height(p.x, p.z)
+end
+
 local function distance(world, a, b)
-    local rise = world:height(a.x, a.z) - world:height(b.x, b.z)
+    local rise = height(world, a) - height(world, b)
     return math.sqrt((a.x - b.x)^2 + (a.z - b.z)^2 + rise^2)
 end
 

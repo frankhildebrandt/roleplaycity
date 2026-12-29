@@ -17,6 +17,9 @@ local Gravity = require("games.linden.gravity")
 local Duty = require("games.linden.duty")
 local Rest = require("games.linden.rest")
 local locomotion = require("games.linden.locomotion")
+local Stations = require("games.linden.diving.stations")
+local Breath = require("games.linden.diving.breath")
+local Shore = require("games.linden.diving.shore")
 
 local Game = {
     prepare = Runtime.prepare, arrive = Runtime.arrive, depart = Runtime.depart,
@@ -81,6 +84,13 @@ end
 
 function Game.interaction(world, player, players)
     local state = player.state
+    if state.depth then
+        local partner = Breath.partner(world, player, players)
+        if partner then return "air", partner end
+        return
+    end
+    local rack = Stations.rental(player)
+    if rack then return "divekit", rack end
     local site = Ladder.near(player)
     if site then return "ladder", site end
     if state.ragdoll or state.lift or state.carry or state.activity == 4 then return end
@@ -106,6 +116,8 @@ function Game.action(world, player, players, action)
     if player.economy and player.economy.rest > 0 then return false end
     local travel = action:match("^travel:(%w+)$")
     local state = player.state
+    if state.depth and action ~= "voice" and action ~= "use" and not (travel and state.depth == 0) then return false end
+    if player.wading and (action == "fall" or action == "take") then return false end
     if state.climb and action ~= "use" and action ~= "voice" and not travel then return false end
     if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
     if state.ragdoll then return false end
@@ -121,7 +133,9 @@ function Game.action(world, player, players, action)
             if not require("games.linden.island.atlas").targets[travel] then return false end
             world.vehicles:leave(player)
         end
-        return Island.travel(world, player, travel, Game.radius, players)
+        if not Island.travel(world, player, travel, Game.radius, players) then return false end
+        Shore.clear(player)
+        return true
     end
     local look = action:match("^ch:([%w_%-]+)$")
     if Look.valid(look) then
@@ -132,6 +146,11 @@ function Game.action(world, player, players, action)
     elseif action == "use" then
         local verb, target = Game.interaction(world, player, players)
         if not verb then return false end
+        if verb == "air" then return Breath.share(player, target) end
+        if verb == "divekit" then
+            state.tank = not state.tank and 1 or nil
+            return true
+        end
         if verb == "ladder" then return Ladder.use(world, player, players, target, Game.radius) end
         if verb == "car" then return world.vehicles:use(player, players) end
         if verb == "rest" then return Rest.use(world, player, players) end
@@ -157,6 +176,11 @@ end
 
 function Game.location(world, player)
     local floor = player.state and player.state.floor or 0
+    if player.state and player.state.depth then
+        local site = Stations.mooring(player, 24)
+        if site then return site.name end
+        return require("games.linden.island.water").inland(player.x, player.z) and "Silbersee" or "Küstengewässer"
+    end
     local site = Walkways.locate(player.x, player.z)
     if site and player.state and (floor == Walkways.level or player.state.climb) then return site.name end
     if floor > 0 and Lookout.locate(player.x, player.z) then
