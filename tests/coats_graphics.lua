@@ -11,6 +11,7 @@ assert(not window.visible())
 window.limit(0)
 window.resize(1900, 1640)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
+if arg[3] == "fit" then return require("tests.coat_silhouettes")(renderer) end
 -- Let the hidden window settle on its final display scale before the first clipped sheet.
 for _ = 1, 3 do
     window.begin()

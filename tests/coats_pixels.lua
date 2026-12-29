@@ -9,16 +9,23 @@ return function(sheet, pages)
         sheet(body, name, function(p, look)
             local top = type(pose) == "number" and pose or tops[pose]
             look.outfit, look.top, look.topColor = 8, top or 20, color
+            if pose == "uncovered" or pose == "bolero" then
+                look.top = 2
+                if pose == "uncovered" then look.coat = 1 end
+            end
             if pose == "crop" or pose == "bikini" then
                 look.swimTop, look.swimTopColor = 2, pose == "bikini" and color or 8
             end
             p.yaw = top and 0 or math.pi
+            if pose == "bib" or pose == "bibWide" then
+                p.yaw, look.outfit, look.top, look.shirtColor = 0, 1, 1, color + 1
+            end
             if pose == "walk" then p.lead, p.speed = 33, 2.75 end
             if pose == "seat" then p.state.sitting = true end
-            if pose == "broad" or pose == "slim" then
+            if pose == "broad" or pose == "slim" or pose == "bibWide" then
                 for _, key in ipairs({"build", "fitness", "fullness", "belly", "hipWidth", "glutes",
                                       "thighSize", "armSize", "chest", "bust", "neckline"}) do
-                    look[key] = pose == "broad" and Look.limits[key] or 1
+                    look[key] = pose == "slim" and 1 or Look.limits[key]
                 end
             end
         end, page)
@@ -34,12 +41,16 @@ return function(sheet, pages)
     local chest = {0, 0.086, 0.32, 0.48}
     local panels = {0.065, 0.098, 0.492, 0.588}
     local sleeves = {0.148, 0.228, 0.31, 0.54}
-    local cuffs = {0.150, 0.202, 0.625, 0.675}
-    local function difference(a, b, page, cut, region)
+    -- On the shorter rig the blouse is already visible at y = 0.539 under the rolled blazer.
+    local rolled = {0.148, 0.228, 0.305, 0.535}
+    local cuffs = {0.150, 0.202, 0.605, 0.655}
+    local function frame(page, cut)
         local width, height = w / page.columns, h / page.rows
         local tile = cut - page.first
-        local cx = (tile % page.columns + 0.5) * width
-        local top = math.floor(tile / page.columns) * height
+        return (tile % page.columns + 0.5) * width, math.floor(tile / page.columns) * height, height
+    end
+    local function difference(a, b, page, cut, region)
+        local cx, top, height = frame(page, cut)
         local inner, outer, first, last = unpack(region)
         local count, half = 0, outer * height
         for y = math.floor(top + height * first), math.floor(top + height * last) do
@@ -56,6 +67,38 @@ return function(sheet, pages)
         return count
     end
 
+    -- Check the body of the bib separately from the visible shirt between the straps.
+    local function bib(body, page, cut)
+        for _, pose in ipairs({"bib", "bibWide"}) do
+            local red, blue = capture(body, page, pose, 8), capture(body, page, pose, 12)
+            local label = ("Rig %d bib %d %s"):format(body, cut, pose)
+            assert(difference(red, blue, page, cut, {0, 0.045, 0.32, 0.39}) > 50, label .. " hidden shirt")
+            local through = difference(red, blue, page, cut, {0, 0.085, 0.50, 0.625})
+            assert(through == 0, label .. " shirt through bib " .. through)
+        end
+    end
+
+    -- Check both edges of the corset where it is visible under the wing bolero.
+    local function waist(body, page)
+        local bare = capture(body, page, "uncovered", 8)
+        local covered = capture(body, page, "bolero", 8)
+        local cx, top, height = frame(page, 37)
+        local function edge(image, y, side)
+            for dx = 0, math.floor(0.17 * height) do
+                local offset = (w * y + math.floor(cx) + side * dx) * 4 + 1
+                local r, g, b = image:byte(offset, offset + 2)
+                if r > 248 and g < 8 and b > 248 then return dx end
+            end
+            error("Missing gap between the corset and arm")
+        end
+        for y = math.ceil(top + 0.535 * height), math.floor(top + 0.565 * height) do
+            for _, side in ipairs({-1, 1}) do
+                local change = edge(covered, y, side) - edge(bare, y, side)
+                assert(math.abs(change) < 0.01 * height, "Exposed corset pulled in under the bolero")
+            end
+        end
+    end
+
     -- The blouse shows below the short blazer cuffs, never across its sleeves or pocket welts.
     local tailored = {24, 25, 30, 36}
     local function fitted(body, page, top)
@@ -64,7 +107,8 @@ return function(sheet, pages)
             local label = ("Rig %d coat %d over top %d"):format(body, cut, top)
             assert(difference(red, blue, page, cut, chest) > 500, label .. " closed front")
             assert(difference(red, blue, page, cut, panels) == 0, label .. " waist")
-            assert(difference(red, blue, page, cut, sleeves) == 0, label .. " sleeves")
+            local sleeve = body == 2 and cut == 25 and rolled or sleeves
+            assert(difference(red, blue, page, cut, sleeve) == 0, label .. " sleeves")
             if cut == 25 and (top == 23 or top == 31) then
                 assert(difference(red, blue, page, cut, cuffs) > 500, label .. " missing cuffs")
             end
@@ -73,6 +117,9 @@ return function(sheet, pages)
 
     local visible, opaque, fittedCount = 0, 0, 0
     for body = 1, 2 do
+        bib(body, pages[1], 14)
+        bib(body, pages[2], 22)
+        waist(body, pages[2])
         for _, top in ipairs({23, 31, 36, 41, 44}) do
             if top <= Look.limits.top then
                 fitted(body, pages[2], top)
