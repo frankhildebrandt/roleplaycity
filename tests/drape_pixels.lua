@@ -1,0 +1,111 @@
+local Look = require("games.linden.character.look")
+local Wardrobe = require("games.linden.character.wardrobe")
+local Studio = require("tests.studio")
+local columns, rows = 12, 5
+local garments = {{"swim", 11}, {"skirt", 13}, {"skirt", 17}, {"skirt", 18}, {"skirt", 19}, {"skirt", 21}}
+for cut = 2, 55 do garments[#garments + 1] = {"dress", cut} end
+
+-- The legs show between the hanging fringes by design.
+local fringes = 45
+
+-- Materials of the skin and shoes: leather, soles and metal.
+local below = {[1] = true, [9] = true, [14] = true, [18] = true}
+
+local poses = {
+    stand = {},
+    sprint = {speed = 7.6, lead = 92, look = {shoeCut = 29}},
+    recover = {speed = 7.6, lead = 84, look = {shoeCut = 29}},
+    seat = {sitting = true, yaw = math.pi - 0.75, look = {
+        build = 9, belly = 9, fullness = 9, hipWidth = 9, glutes = 9, thighSize = 9, calfSize = 9, armSize = 9,
+    }},
+}
+
+-- Whiten the outfit and blacken one layer: the hanging cloth, or everything it has to cover.
+local function dyed(layer)
+    local fit = Wardrobe.fit
+    return function(look, ink)
+        local pose, parts = fit(look, ink)
+        for i, part in ipairs(parts) do
+            local cloth = i == parts.skirt or i == parts.border
+            local legs = parts.skirt + (look.skirt > 1 and 2 or 3)
+            local under = not cloth and (i == parts.skirt + 1 or i == legs or i > legs and below[part.kind])
+            if cloth or under then part.color = (cloth and "cloth" or "under") == layer and 0 or 0xffffff end
+        end
+        return pose, parts
+    end
+end
+
+local function capture(renderer, body, pose, layer)
+    local fit, name = Wardrobe.fit, "drape-layers.raw"
+    Wardrobe.fit = dyed(layer)
+    Studio.sheet(renderer, name, columns, rows, function(p, i)
+        local look = Look.neutral()
+        look.body = body
+        look[garments[i][1]] = garments[i][2]
+        for key, value in pairs(pose.look or {}) do look[key] = value end
+        p.id, p.yaw, p.speed, p.lead = 1, pose.yaw or math.pi, pose.speed or 0, pose.lead
+        p.state.look, p.state.walk, p.state.sitting = Look.encode(look), 1, pose.sitting
+        local scale = body == 1 and 1.11 or 1
+        return 9 * scale, (pose.sitting and 0.45 or 0.62) * scale, 3
+    end)
+    Wardrobe.fit = fit
+    local path = "build/" .. name
+    local file = assert(io.open(path, "rb"))
+    local data = file:read("*a")
+    file:close()
+    assert(os.remove(path))
+    return data
+end
+
+-- Compare two captures inside one tile. The lit outside of the cloth differs far more than its dark inside.
+local function mask(plain, dark, least, width, left, top, w, h)
+    local result = {}
+    for y = 0, h - 1 do
+        for x = 0, w - 1 do
+            local offset = ((top + y) * width + left + x) * 4 + 2
+            result[y * w + x] = plain:byte(offset) - dark:byte(offset) > least
+        end
+    end
+    return result
+end
+
+-- Count covered pixels that shine through: cloth lies close by in all four directions.
+local function holes(cloth, under, w, h)
+    local count, reach = 0, 9
+    for y = reach, h - 1 - reach do
+        for x = reach, w - 1 - reach do
+            local i = y * w + x
+            if under[i] then
+                local left, right, up, down
+                for step = 1, reach do
+                    left, right = left or cloth[i - step], right or cloth[i + step]
+                    up, down = up or cloth[i - step * w], down or cloth[i + step * w]
+                end
+                if left and right and up and down then count = count + 1 end
+            end
+        end
+    end
+    return count
+end
+
+return function(renderer)
+    window.resize(1980, 1400)
+    local width, height = window.renderSize()
+    local w, h = math.floor(width / columns), math.floor(height / rows)
+    for body = 1, 2 do
+        for name, pose in pairs(poses) do
+            local plain = capture(renderer, body, pose)
+            local cloth, under = capture(renderer, body, pose, "cloth"), capture(renderer, body, pose, "under")
+            assert(#plain == width * height * 4)
+            for i, garment in ipairs(garments) do
+                local left, top = (i - 1) % columns * w, math.floor((i - 1) / columns) * h
+                local outer = mask(plain, cloth, 110, width, left, top, w, h)
+                local inner = mask(plain, under, 24, width, left, top, w, h)
+                local count = holes(outer, inner, w, h)
+                local label = ("Rig %d %s %d %s"):format(body, garment[1], garment[2], name)
+                assert(count <= 4 or garment[2] == fringes, label .. " shows the legs through the cloth: " .. count)
+            end
+        end
+    end
+    print(("PASS drape | %d garments standing, sprinting in heels and seated"):format(#garments))
+end

@@ -78,6 +78,7 @@ if arg[2] == "eyewear" then return require("tests.eyewear_graphics")(client.scen
 if arg[2] == "tops_night" then return require("tests.tops_night_graphics")(client.scene.renderer) end
 if arg[2] == "tops_mode" then return require("tests.tops_mode_graphics")(client.scene.renderer) end
 if arg[2] == "dresses" then return require("tests.dresses_graphics")(client.scene.renderer) end
+if arg[2] == "drape" then return require("tests.drape_pixels")(client.scene.renderer) end
 if arg[2] == "clothing" then return require("tests.layers")(client.scene.renderer) end
 if arg[2] == "characters" then return require("tests.character_graphics")(client, Game) end
 if arg[2] == "hair_picker" then return require("tests.hair_picker_graphics")(client, Game) end
