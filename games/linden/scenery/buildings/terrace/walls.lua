@@ -86,7 +86,8 @@ function Walls.draw(k, p)
     end
     if k.detail > 1 then return end
     k:box(0, -0.07, 0, p.w+0.09, 0.79, p.d+0.14, plinth)
-    k:box(0, p.eave-0.09, 0, p.w+0.33, 0.22, p.d+0.46, p.stone)
+    -- Drop the stone lip below the gable soffit at eave minus 20 cm.
+    k:box(0, p.eave-0.102, 0, p.w+0.33, 0.22, p.d+0.46, p.stone)
     if k.b.floors > 1 then k:box(0, 3.98, 0, p.w+0.24, 0.16, p.d+0.31, p.stone) end
     for s = -1, 1, 2 do
         k:box(s*(p.w/2-0.08), p.eave/2, p.d/2, 0.24, p.eave-0.06, 0.32, p.stone)

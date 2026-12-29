@@ -28,16 +28,24 @@ local function crossingShadow(pixels, width, height)
     assert(sun - shade > 40, "Missing or misplaced tree shadow at the crossing")
 end
 
+-- Weathered paint has gaps. Require a majority of 21 samples down each stripe.
+local function painted(pixels, width, height, x)
+    local white = 0
+    for row = 40, 60 do
+        local i = (math.floor(height*row/100)*width + x)*4 + 1
+        local r, g, blue = pixels:byte(i, i + 2)
+        if math.min(r, g, blue) > 168 and r - blue < 46 then white = white + 1 end
+    end
+    return white >= 11
+end
+
 -- The overhead view looks through the open centre, with six stripes west and three east.
 local function crossing(pixels, width, height)
     crossingShadow(pixels, width, height)
-    local row = math.floor(height / 2) * width
     local function stripes(a, b)
         local span, count = 0, 0
         for x = math.floor(width*a), math.floor(width*b) do
-            local i = (row + x) * 4 + 1
-            local r, g, blue = pixels:byte(i, i + 2)
-            if math.min(r, g, blue) > 168 and r - blue < 46 then
+            if painted(pixels, width, height, x) then
                 span = span + 1
                 if span == math.floor(width * 0.013) then count = count + 1 end
             else
