@@ -3,6 +3,7 @@ local Interior = require("games.linden.vehicles.interior")
 local Lights = require("games.linden.vehicles.lights")
 local Wheels = require("games.linden.vehicles.wheels")
 local body = require("games.linden.vehicles.body")
+local glazing = require("games.linden.vehicles.glazing")
 local parking = require("games.linden.vehicles.parking")
 local plates = require("games.linden.vehicles.plates")
 local slope = require("games.linden.vehicles.slope")
@@ -114,6 +115,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
     cache.steering = cache.steering or build(Interior.steering)
     local x, y, z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY+0.955, spec.seatZ-0.45)
     renderer:draw(cache.steering, x, y, z, car.yaw, pitch + Chassis.rake, roll - car.steer * 0.85)
+    if not shadow then glazing(renderer, cache, car, pitch, roll) end
 end
 
 -- Only the main view owns the previous level. Mirrors and previews cannot switch it.

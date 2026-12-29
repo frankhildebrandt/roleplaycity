@@ -1,36 +1,60 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local hands = require("games.linden.vehicles.hands")
+local eyes = require("games.linden.vehicles.eyes")
 local slope = require("games.linden.vehicles.slope")
 
--- Fit the arm to the rim in each rig's bind space, mirroring yaw and roll on the right.
-local function grip(motion, side, sign, steer)
-    local p, short = motion.pose, motion.body == 2
-    local h, lift = (motion.scale - 1) * 10, -sign * steer
-    local reach = (short and 0.67 - 0.28*h or 0.39 - 0.245*h) + 0.4*lift
-    local shoulder = (short and 0.09 or 0.25) + 0.115*h + 0.04*lift
-    local inward = 0.45 + (short and -0.028 or 0.028)*h + 0.03*h*h + 0.12*lift + 0.13*lift*lift
-    local elbow = short and 0.47 + 0.285*h - 0.015*lift or 0.55 + 0.21*h + 0.03*lift
-    local forearm = (short and 0.40 - 0.17*lift or 0.57 - 0.115*lift) + 0.08*h
-    p:rotate("upperarm_" .. side, reach, sign*inward, -sign*shoulder)
-    p:rotate("lowerarm_" .. side, elbow, sign*forearm, sign*(short and 0.02 or 0.30))
-    p:rotate("hand_" .. side, -0.09 - 0.3*lift, sign*0.08, sign*(0.34 + 0.15*h))
+-- Bend the knees under the dashboard or behind the preceding row. Preserve device and phone grips.
+local function passenger(motion, spec, seat)
+    local gait, scale, t = motion.gait, motion.scale, motion.seated
+    local floor = spec.saloon and 0.028 or spec.floorOffset or 0.205
+    local reach = seat.z == spec.seatZ and 0.55 or spec.saloon and 0.357 or 0.402
+    for i, foot in ipairs(gait.feet) do
+        local ankle, leg = foot.ankle, gait.legs[i]
+        local target = leg.hz + leg.depth - (reach + 0.016*foot.sign)/scale
+        ankle.x = ankle.x + (leg.hx + leg.span - 0.032*foot.sign - ankle.x)*t
+        ankle.knee, ankle.yaw = 0.054*foot.sign*t, 0.018*foot.sign*t
+        ankle.y = ankle.y + (foot.height + floor/scale - ankle.y)*t
+        ankle.z = ankle.z + (target-ankle.z)*t
+    end
+    gait:solve()
 end
 
--- Keep the seat and hands fixed. Raised heels use a steeper pedal angle to avoid overextending the ankle.
-return function(fleet, car, motion)
+-- Raised heels use a steeper pedal angle to avoid overextending the ankle.
+local function pedals(motion)
+    local weight = motion.seated
+    local pedal = -0.55 + 0.8*motion.gait.arch
+    for _, leg in ipairs(motion.gait.legs) do
+        motion.pose:turn(leg.thigh, 0.195*weight, 0, 0)
+        motion.pose:turn(leg.calf, 0.55*weight, 0, 0)
+        motion.pose:turn(leg.foot, pedal*weight, 0, 0)
+    end
+end
+
+-- Turn the entire rig around its hip joint so the hands stay on the rim on a banked road.
+local function mount(motion, car, seat, pitch, roll)
+    local pose, k, t = motion.pose, motion.scale, motion.seated
+    local _, py, pz = pose:pivot("pelvis")
+    local lift = motion.offset + py*k
+    local x, y, z = Chassis.mount(car, pitch, roll, seat.x, seat.y + lift, seat.z + pz*k)
+    x, z = x - math.sin(car.yaw)*pz*k, z - math.cos(car.yaw)*pz*k
+    if t < 1 then
+        local a = motion.standing
+        motion.x, motion.z = a.x+(x-a.x)*t, a.z+(z-a.z)*t
+    else
+        motion.x, motion.z, motion.yaw = x, z, car.yaw
+    end
+    motion.ground = (motion.ground or car.y)*(1-t) + (y-lift)*t
+    pose:turn("pelvis", pitch*t, 0, roll*t)
+    eyes(motion)
+end
+
+return function(fleet, car, motion, index)
     local spec = car.spec or Chassis
     motion.vehicle = car
     local pitch, roll = slope(fleet, car)
     if spec.cycle then return require("games.linden.vehicles.rider")(fleet, car, motion, spec, pitch, roll) end
-    if motion.seated < 0.95 then return end
-    motion.x, motion.ground, motion.z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY, spec.seatZ)
-    motion.yaw = car.yaw
-    motion.pose:turn("spine_01", pitch, 0, roll)
-    local pedal = -0.55 + 0.8*motion.gait.arch
-    for _, side in ipairs({"l", "r"}) do
-        motion.pose:turn("thigh_" .. side, 0.195, 0, 0)
-        motion.pose:turn("calf_" .. side, 0.55, 0, 0)
-        motion.pose:turn("foot_" .. side, pedal, 0, 0)
-    end
-    if motion.hold.tablet < 0.1 then grip(motion, "l", -1, car.steer) end
-    if motion.hold.amount < 0.1 then grip(motion, "r", 1, car.steer) end
+    local seat = spec.seats[index]
+    if index == 1 then pedals(motion) else passenger(motion, spec, seat) end
+    hands(motion, index == 1 and car.steer)
+    mount(motion, car, seat, pitch, roll)
 end

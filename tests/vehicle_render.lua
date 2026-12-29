@@ -56,15 +56,22 @@ local function run()
     end
     assert(draw(95) == 0 and draw(-12) == 0 and uploads == 0)
     local near = draw(16)
-    assert(#slots == 6 and uploads == 3)
+    assert(#slots == 10 and uploads == 7)
     assert(slots[1].pitch > 0 and slots[1].roll > 0)
     assert(slots[2].mesh == slots[5].mesh and slots[2].roll == -1.1 and slots[4].roll == 1.1)
     local left, right = slots[3].yaw - slots[2].yaw, slots[5].yaw - slots[4].yaw
     assert(left > 0 and right > left, "Inside wheel must steer more")
     local count = samples
     car.wheel, car.steer = 1.8, 0
-    assert(draw(16) == near and uploads == 3 and samples == count)
+    assert(draw(16) == near and uploads == 7 and samples == count)
     assert(slots[2].roll == -1.8 and slots[2].yaw == slots[3].yaw)
+    local window, neighbor = slots[8], slots[9]
+    car.panes = {0, 0.5, 0, 0}
+    assert(draw(16) == near and slots[8].mesh == window.mesh and slots[8].y < window.y-0.24)
+    assert(slots[9].y == neighbor.y and slots[9].mesh == neighbor.mesh)
+    car.panes, car.windows = nil, 2
+    assert(draw(16) == near-window.mesh.faces and #slots == 9 and slots[8].mesh == neighbor.mesh)
+    car.windows = 0
     local medium = draw(30)
     assert(#slots == 1 and medium < near/2 and draw(6, true) == medium)
     assert(renderer.contacts == 4 and not renderer.lights)
@@ -79,15 +86,15 @@ local function run()
     assert(draw(85, nil, 2) == 0, "LOD distance must not extend vehicle visibility")
     second.model, second.x, second.y, second.z, second.yaw = car.model, 704, 0.2, 0, 1
     fleet.list[2] = second
-    assert(draw(16) == near*2 and uploads == 5, "Duplicated paint or wheel meshes")
-    assert(draw(6) > near*2 and uploads == 7, "Missing individual plates")
+    assert(draw(16) == near*2 and uploads == 9, "Duplicated paint, glass or wheel meshes")
+    assert(draw(6) > near*2 and uploads == 11, "Missing individual plates")
     fleet.world.environment = {lamps = 1, stamp = 3600}
-    assert(draw(2) > near*2 and uploads == 9, "Missing instruments")
+    assert(draw(2) > near*2 and uploads == 13, "Missing instruments")
     local speedometer = slots[3].roll
     assert(math.abs(slots[4].roll - slots[5].roll - math.pi/6) < 1e-5, "Dashboard clock out of sync")
     car.speed = 20
     draw(2)
-    assert(slots[3].roll < speedometer - math.pi and uploads == 9, "Speedometer did not advance")
+    assert(slots[3].roll < speedometer - math.pi and uploads == 13, "Speedometer did not advance")
     car.driver, second.driver = 1, 2
     function fleet.world:trace() return 1 end
     draw(6, true)

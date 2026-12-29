@@ -49,28 +49,31 @@ local function viewpoint(camera, player, avatar)
     end
     camera.lastX, camera.lastZ = player.x, player.z
     if player.state.car then
-        if camera.car ~= player.state.car or camera.lastFirst ~= camera.first then
-            camera.yaw, camera.pitch = -motion.yaw, camera.first and 0.035 or 0.22
+        local car = motion.vehicle
+        if camera.car ~= player.state.car or camera.placeIndex ~= player.state.seat or camera.lastFirst ~= camera.first then
+            camera.yaw, camera.pitch = -motion.yaw, camera.first and 0.16 or 0.22
+            local seat = car and car.spec.seats[player.state.seat or 1]
+            if camera.first and seat and seat.z > car.spec.seatZ then
+                local angle = math.abs(seat.x) > 0.7 and 0.55 or -0.55
+                camera.yaw = camera.yaw + (seat.x < 0 and -angle or seat.x > 0 and angle or 0)
+            end
             camera.approach = nil
         else
             camera.yaw = (camera.yaw + camera.driverYaw - motion.yaw) % (2 * math.pi)
         end
-        camera.driverYaw, camera.car = motion.yaw, player.state.car
-        local car = motion.vehicle
+        camera.driverYaw, camera.car, camera.placeIndex = motion.yaw, player.state.car, player.state.seat
         camera.lastFirst, camera.seated = camera.first, nil
-        camera.extra, camera.rise = 2.8, 1.95
-        camera.height = 1.28
-        if car and car.spec.cycle then
-            camera.height, camera.extra = motion.eyeY, 1.1
-            if camera.first and motion.eyeX then
-                return {x = motion.eyeX, ground = motion.ground, z = motion.eyeZ}
-            end
-        elseif car and not camera.first then
+        camera.extra, camera.rise = car and car.spec.cycle and 1.1 or 2.8, 1.95
+        camera.height = motion.eyeY
+        if camera.first and motion.eyeX then
+            return {x = motion.eyeX, ground = motion.ground, z = motion.eyeZ}
+        elseif car and not car.spec.cycle and not camera.first then
             local spec = car.spec
             camera.height = math.max(1.28, spec.height*0.88)
             camera.extra = 2.8 + math.max(0, spec.halfLength-2)*1.7
             camera.rise = math.max(1.95, spec.height + 0.3)
-            return {x = car.x, z = car.z, ground = car.y}
+            return {x = car.x, z = car.z, ground = car.y, chaseLimit = spec.halfLength+0.35,
+                    insideEye = {x = motion.eyeX, y = motion.ground+motion.eyeY, z = motion.eyeZ}}
         end
         return motion
     end
@@ -97,7 +100,7 @@ return {
     preview = require("games.linden.environment").preview(17),
     snap = function(previous, current)
         return previous.sitting ~= current.sitting or previous.bed ~= current.bed or previous.car ~= current.car
-            or previous.climb ~= current.climb
+            or previous.seat ~= current.seat or previous.climb ~= current.climb
     end,
     gestures = require("games.linden.gestures"),
     locker = function(me) return require("games.linden.duty.rooms").at(me) end,

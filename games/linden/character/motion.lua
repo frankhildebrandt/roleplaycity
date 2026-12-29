@@ -47,12 +47,14 @@ function Motion:place(player, dt)
     local seated = player.state.sitting
     local current = seated and self.sitting or self.standing
     current.x, current.z, current.yaw = player.x, player.z, player.yaw
+    current.car = player.state.car
+    local a, b = self.standing, self.sitting
+    if b.car and a.x and (b.x-a.x)^2 + (b.z-a.z)^2 > 2.25^2 then dt = 1 end
     local target = seated and 1 or 0
     self.seat = min(1, max(0, (self.seat or target) + (2 * target - 1) * dt / 0.41))
     local blend = ease(self.seat)
     self.seated = blend
     self.eyeY = self.height + (self.gait.gain * (1 - blend) - self.drop * blend) * self.scale
-    local a, b = self.standing, self.sitting
     if blend == target then
         self.x, self.z, self.yaw = player.x, player.z, player.yaw
     else
