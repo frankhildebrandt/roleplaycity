@@ -1,16 +1,15 @@
-# Brandung und Hinterhöfe
+# Feine Stoffe und eine ruhigere Spielansicht
 
-**An der Küste**
-• Bei Wind laufen Wellen weiter auf den Strand, fließen ab und hinterlassen nassen Sand. Auf dem Wasser seht ihr bei stärkerem Wetter Schaumkronen und Gischt.
-• Das Motel Strandläufer an der Seestraße hat eine Rezeption und 20 eingerichtete Zimmer auf zwei Etagen. Die Zimmer 01, 10, 11 und 20 haben eine Küche. Auf der Karte findet ihr das Motel unter Gebäude.
+**Anprobe**
+• Die fünf Neckholder laufen jetzt im Nacken zu einem Knoten zusammen. Träger, Bänder, Bündchen und Knöpfe sind feiner ausgearbeitet.
+• Bei der Knotenbluse fällt der Rücken über den Bund. Für die Slip-Vorschau wird das Oberteil kurz ausgeblendet. Beim Zurückgehen ist es wieder da.
+• Leichte Hosen, Wäsche und Jacken haben dünnere Kanten. Bei Röcken und Kleidern legt sich der Stoff beim Hinsetzen über die Oberschenkel und fällt zwischen den Knien tiefer.
+• Am Übergang von Wäsche zu Haut und an den Rändern von Tattoos sind sichtbare Kanten geglättet.
 
-**Durch die Viertel**
-• Von der Straße führen schmale Pflasterwege zu Hauseingängen und durch die Höfe. An den Hängen verbinden Stufen die unterschiedlichen Höhen.
-• In den Gassen stehen neue Bäume, Hecken, Mauern und offene Gartentore. An 29 Garagenstandorten gibt es 40 Stellplätze.
+**Körper**
+• Brustumfang und Brustgröße lassen sich bis über das bisherige Maximum hinaus einstellen. Für beide stehen jeweils 129 Positionen zur Verfügung. Auch Höhe, Seiten und Ausschnitt lassen sich feiner verändern.
+• Gespeicherte Figuren behalten ihre bisherigen Einstellungen. Die Kleidung passt sich den neuen Formen an.
 
-**Weichere Detailwechsel**
-• Mit O → Grafik → Detaildistanz (LOD) bestimmt ihr, wie lange feinere Modelle sichtbar bleiben. Zur Auswahl stehen 75 bis 200 Prozent. Höhere Werte beanspruchen mehr Grafikleistung.
-• Unter O → Effekte → LOD-Übergang wählt ihr zwischen Sofort, Kurz, Weich und Langsam. Die Voreinstellung Weich blendet Gelände und feste Objekte beim Wechsel ineinander.
-
-**Garderobe**
-• Hüte, Caps und Tierköpfe teilen sich jetzt den Platz Kopf. Ihr könnt weiterhin einen Tierkopf einzeln tragen oder ihn vom Kostüm abnehmen.
+**Unterwegs**
+• Hunger und Durst erscheinen erst, wenn es Zeit zum Essen oder Trinken wird. Bei starkem Hunger und Durst wechseln die Hinweise auf Rot.
+• Aktive Rauschzustände zeigen euch die verbleibende Zeit. Sobald alles abgeklungen ist, verschwinden die Hinweise wieder.
