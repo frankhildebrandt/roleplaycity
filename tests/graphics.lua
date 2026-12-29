@@ -47,6 +47,7 @@ if arg[2] == "lamps" then return require("tests.render_lamps") end
 if arg[2] == "gait" then return require("tests.gait_graphics") end
 if arg[2] == "idle" then return require("tests.idle_graphics") end
 if arg[2] == "gestures" then return require("tests.gestures_graphics") end
+if arg[2] == "partners" then return require("tests.partners.graphics") end
 if arg[2] == "sound" then return require("tests.sound_graphics") end
 if arg[2] == "devices" then return require("tests.devices_graphics") end
 if arg[2] == "convertibles" then return require("tests.convertibles_graphics") end

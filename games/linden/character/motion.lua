@@ -103,7 +103,7 @@ function Motion:apply(player, time, actors, world)
     self.time, self.distance = time, distance
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
-    local busy = state.carry or (state.remaining or 0) > 0
+    local busy = state.carry or state.partner or (state.remaining or 0) > 0
     Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt,
                  gait.arch)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))

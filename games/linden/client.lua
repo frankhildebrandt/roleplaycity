@@ -117,6 +117,7 @@ return {
     look = require("games.linden.environment.look").at,
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),
+    arrange = require("games.linden.partners.pose"),
     controls = require("games.linden.controls"),
     shadowSize = 2048,
     fov = 58, sky = 0x6ab2de, horizon = 0xf6e8d0, sun = {-0.68, 1, 0.76}, farPlane = 7000,

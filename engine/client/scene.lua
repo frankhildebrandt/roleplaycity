@@ -72,6 +72,7 @@ function Scene:update(player, actors, time, warmup, defer)
         self.avatars[id] = avatar
         if avatar.animate then avatar:animate(actor, time, actors, self.world) end
     end
+    if self.style.arrange then self.style.arrange(self.avatars, actors, self.world) end
     if self.objects then self.objects:poses(self.world.dynamic, self.avatars) end
     if defer then
         return function() self:stream(player) end
@@ -108,6 +109,7 @@ function Scene:draw(player, actors, camera, time, shadow)
     self:scenery(player, camera, shadow)
     if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod) end
     for id, avatar in pairs(self.avatars) do
+        if avatar.held then avatar.held:draw(renderer) end
         if shadow or id ~= player.id or not camera.inside then
             local actor = actors[id]
             local distance = math.sqrt((actor.x - camera.eye.x)^2 + (actor.z - camera.eye.z)^2)

@@ -15,21 +15,27 @@ function Access.ready(player)
         and not (move and (move.x ~= 0 or move.z ~= 0)) and player.speed == 0 and Access.free(player.state)
 end
 
--- Check the whole space between the two standing figures, including low rails and moving door leaves.
-function Access.distance(world, a, b)
-    if not b or a == b or a.id == b.id or not Levels.same(a, b) then return end
-    local d2 = (b.x-a.x)^2 + (b.z-a.z)^2
-    if d2 < 0.60^2 or d2 > Catalog.reach^2 then return end
+-- The collision check also runs on the displayed geometry. A door can arrive before the cancellation.
+function Access.clear(world, a, b)
+    if not Levels.same(a, b) then return end
     local layer = Levels.view(world, a.state.floor)
     local ay, by = layer:height(a.x, a.z), layer:height(b.x, b.z)
     local x, z = (a.x+b.x)/2, (a.z+b.z)/2
     if math.abs(ay-by) > 0.12 or math.abs(layer:height(x, z)-(ay+by)/2) > 0.08 then return end
+    if layer:blocked(x, z, 0.30) then return end
     if not layer.level and world.vehicles and world.vehicles:blocked(x, z, 0.32) then return end
     local from, to = {x = a.x, z = a.z}, {x = b.x, z = b.z}
     for _, height in ipairs(heights) do
         from.y, to.y = ay + height, by + height
         if layer:trace(from, to, 0.29) ~= 1 then return end
     end
+    return true
+end
+
+function Access.distance(world, a, b)
+    if not b or a == b or a.id == b.id then return end
+    local d2 = (b.x-a.x)^2 + (b.z-a.z)^2
+    if d2 < 0.60^2 or d2 > Catalog.reach^2 or not Access.clear(world, a, b) then return end
     return math.sqrt(d2)
 end
 
