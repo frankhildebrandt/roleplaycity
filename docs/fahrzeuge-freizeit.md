@@ -8,7 +8,7 @@ Alle drei Wagen verwenden die [gemeinsame Fahrzeugsteuerung](autos.md). Die Karo
 | [Riffwerft Kapp](../games/linden/vehicles/utility/pickup.lua) | Pick-up | Kurze Zweierkabine, Ansaugschnorchel, Trittbretter und offene Ladefläche mit Schutzbügel, Zurrösen und Radhausabdeckungen |
 | [Sielwerk Tide](../games/linden/vehicles/utility/minivan.lua) | Minivan | Kurze, geneigte Front, langes Fensterband, zwei Schiebetürfugen mit Führungsschienen und drei Sitzreihen |
 
-Die Spielfigur sitzt links vorn. Die übrigen Sitze, die Schiebetüren und die Ladefläche gehören zur festen Ausstattung. Die Modelle selbst verwalten weder Mitfahrer noch Fracht.
+Der Skar hat fünf Plätze, der Kapp zwei und der Tide sieben. Der Fahrersitz zählt jeweils mit. Mit **E** steigst du an der gewünschten Tür ein. Die Schiebetüren des Tide führen zu den beiden hinteren Sitzreihen. Auf der Ladefläche des Kapp gibt es keine Sitzplätze. [Sitzwechsel und Fenster](autos.md#zusammen-fahren) funktionieren wie im Stadtwagen.
 
 ## Geometrie und Lackierung
 
