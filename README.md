@@ -28,7 +28,7 @@ In [config.lua](games/linden/environment/config.lua) wählst du den Tageszyklus,
 
 ## Ein Treffen verabreden
 
-Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste. **P** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
+Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hunger und Durst melden sich ab 75 %, ab 95 % wird die Warnung rot. Ein aktiver Rausch zeigt seine Restzeit. **P** öffnet das Smartphone, **T** das Tablet. Eine Anfrage, Nachricht oder ein Anruf lässt das Telefon kurz unten rechts erscheinen. Unter **Ton → Telefon einblenden** oder mit `notifications = false` in [config.lua](games/linden/devices/config.lua) lässt sich das abschalten.
 
 1. Geht auf ungefähr drei Meter mit freier Sicht zueinander. Wähle **P → Kontakte → Nummer anbieten** und die passende Richtung. Die andere Person nimmt mit **P → Annehmen** an.
 2. Öffne den Kontakt und schreibe mit **Eingabe** eine Nachricht. Die Stecknadel sendet deine aktuelle Position. Ein Klick auf die Nachricht öffnet den Treffpunkt auf dem Tablet.
@@ -42,13 +42,19 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [die begehbaren Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
 
+Unter **[RP-Orte](docs/rp-orte.md)** findet ihr 45 Treffpunkte in neun Gruppen. **Q/E** wechselt die Gruppe, **↑ ↓** den Ort. Für eine erste Szene reist gemeinsam zu **Radio Nullwelle** im Westhafen. Ein Gast will nur hinter verschlossener Tür sprechen. Was hat er den Leuten im Studio zu erzählen?
+
+In den [Tauchrevieren](docs/tauchen.md) leiht ihr mit **E** am Kielgrund-Stand ein Tauchset aus. Schwimmt zur rot-weißen Boje. Haltet **Strg** zum Abtauchen oder die **Leertaste** zum Auftauchen. Unter Wasser zeigt die Anzeige Tiefe und Luftvorrat. Mit **E** könnt ihr in der Nähe eines anderen Tauchers Luft teilen.
+
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Am **Autohaus** könnt ihr alle 15 [Fahrzeugmodelle](docs/autos.md) ausprobieren. **E** steigt ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit derselben Taste hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
+Am **Autohaus** könnt ihr alle 15 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
+
+Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 
-Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Linde und den Silbersee mit Seehaus. Unter **Bauflächen** bleiben alle acht Grundstücke für eigene Projekte frei. Die Hauptstraße vom Nordkap zum Südhafen ist 12,96 km lang. Für künftige Fahrzeuge sind etwa 14 Minuten Fahrzeit geplant.
+Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Linde und den Silbersee mit Seehaus. Unter **Bauflächen** bleiben alle acht Grundstücke für eigene Projekte frei. Die Hauptstraße vom Nordkap zum Südhafen ist 12,96 km lang.
 
 ![Bauansicht am Seehaus mit den fünf Einträgen des Modellkatalogs](docs/bauansicht.png)
 
@@ -78,9 +84,11 @@ Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** bl
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Umgebungsgeräusche und Mikrofon pausieren.
 
-Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **Mitnehmen** übernimmt deine Auswahl kostenlos. **I** öffnet die eigene [Garderobe mit 16 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz oder öffne mit **F** die Galerie. Das Kreuz legt ein Teil ab. Die Pfeile wechseln Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
+Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **G** öffnet in der Anprobe die Galerie mit 31 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md) und [Reviere](docs/reviermode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Mitnehmen** übernimmt deine Auswahl kostenlos.
 
-Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
+**I** öffnet die eigene [Garderobe mit 17 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz oder öffne mit **F** die Galerie. Das Kreuz legt ein Teil ab. Die Pfeile wechseln Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
+
+Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
 
 [Spielstand und einmaliger Neuanfang](docs/charaktere.md#lokale-profile) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
 
@@ -109,12 +117,16 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 | C, Mausrad | Perspektive wechseln, zoomen |
 | P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
 | Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
+| Strg, Leertaste im Wasser | Abtauchen, auftauchen |
+| I, dann B | Taschen, Geld und Schlüssel öffnen |
+| 1 bis 8 | Belegten Schnellplatz benutzen |
 | I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
 | O oder F3 | Grafik, Effekte, Licht, Maus, Sprache und [Ton](docs/klang.md) |
 | L | Maus für freie Sicht einfangen oder freigeben |
 | B | Mikrofon stummschalten oder freigeben |
 | E | Tür, Sitz, Bett oder Auto benutzen |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
+| F im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
 | J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
@@ -189,4 +201,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Zehn [Autos](docs/autos.md) lassen sich fahren. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Für Probefahrten stehen 24 [Fahrzeuge](docs/autos.md) bereit. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
