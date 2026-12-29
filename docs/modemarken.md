@@ -18,6 +18,7 @@ Die Farben sind in sRGB angegeben. Der erste Ton eignet sich für den Grund.
 | Prielsprung | `track` | Sneaker | 98–115 | Nimm den langen Deich. |
 | Fleetleder | `salon` | Halbschuhe | 116–131 | Vom Kontor aufs Parkett. |
 | Prielklee | `breeze` | Sandalen | 132–147 | Der Sommer fängt am Steg an. |
+| Klinkertritt | `quarter` | Viertel | 149–154 | Die Schicht endet an der Clubtür. |
 
 **Kaimarsch** · `#243958` `#FFCD09` `#EFE9DC`
 
@@ -46,6 +47,11 @@ Ein bordeauxroter „Takt“ tritt über eine Messingschwelle vom Klinker auf da
 **Prielklee** · `#06444F` `#A8F2ED` `#FF8177` `#E3D3AD`
 
 Zwei „Wattzopf“ stehen neben einem Handtuch auf dem Steg. Durch die offenen Riemen fällt die Sonne als Kleeblatt auf die Bohlen. Kleine Formate am Strandzugang.
+
+**Klinkertritt** · `#0D1D2E` `#FF9730` `#EFE9DC`
+
+Die [Rollenmode im Viertel](rollenmode-zubehoer.md) verbindet das Plakatpaar für
+„Netzholer“ und „Séparée“ mit den Gürteln von Sielschloss und den Armstulpen von Stichlot.
 
 ## Jacken
 

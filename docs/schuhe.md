@@ -1,16 +1,17 @@
 # Schuhe
 
 Mit **K** öffnest du in einem der vier Läden die Anprobe. Unter **Beine → Schuhe → Schuhmodell**
-stehen für beide erwachsenen Grundkörper 151 Möglichkeiten zur Wahl. Den Anfang machen
+stehen für beide erwachsenen Grundkörper 157 Möglichkeiten zur Wahl. Den Anfang machen
 „Ohne Schuhe“, „Klassisch“, „Weiß“ und „Braun“. Es folgen die 46 bisherigen Modelle aus der Tabelle
-und 101 neue Paare aus sieben [Kollektionen](modemarken.md). Du kannst Schaftstiefel,
+und 107 Paare aus acht [Kollektionen](modemarken.md). Du kannst Schaftstiefel,
 Overknees, Pumps, Plateaus, Sneaker, Halbschuhe und Sandalen direkt anwählen.
+Unter **Viertel** findest du die sechs [Klinkertritt-Modelle](rollenmode-zubehoer.md#klinkertritt).
 Mit **I** öffnest du dein Inventar. Dort kannst du die Schuhe ausziehen oder zwischen
 deinen eigenen Paaren wechseln. Mit den Pfeiltasten **↑/↓** springst du zwischen Schuhmodell,
 Socken und Farben. Die Vorschau folgt der Zeile. Der Knopf unter der Figur wechselt
 zwischen **Nahansicht** und **Ganzkörper**.
 
-Bei den 147 färbbaren Paaren wählst du **Hauptfarbe** und **Akzentfarbe** unabhängig aus jeweils
+Bei den 153 färbbaren Paaren wählst du **Hauptfarbe** und **Akzentfarbe** unabhängig aus jeweils
 128 [Stofffarben](../games/linden/character/fabrics.lua). Je nach Modell färbt der Akzent
 etwa die Schnürung, einen Riemen oder die Flügelkappe. Socken liegen über den
 [Strümpfen oder Strumpfhosen](struempfe.md). Für nackte Füße wählst du „Ohne Schuhe“
@@ -74,7 +75,7 @@ Es zieht auch den Fächer und die hohe Schnürung unter eng anliegende Hosenbein
 
 Das gemeinsame Feld `shoePair` im [Editor](../games/linden/editor/dressing.lua) ordnet
 die Auswahl den vorhandenen Inventarplätzen zu. Bei `shoeCut = 1` bestimmt `shoes`
-das klassische Paar oder die bloßen Füße. Die Modelle mit `shoeCut` 2 bis 148 stehen
+das klassische Paar oder die bloßen Füße. Die Modelle mit `shoeCut` 2 bis 154 stehen
 in der Auswahl jeweils drei Plätze weiter hinten. Die bisherigen Nummern bleiben
 erhalten. Die Farben stehen in `shoeColor` und `shoeAccent`. Im Dienst hat die Uniform Vorrang.
 
@@ -91,7 +92,7 @@ Zum Erzeugen der Bibliotheken werden die [lokalen Quelldaten der Figuren](../ass
 benötigt. Ohne Schalter erzeugt der Generator die Modelle 2 bis 31, mit `--extra` nur
 die Modelle 32 bis 47. Für beide Grundkörper liegen die Dateien getrennt in
 `assets/characters` als `footwear-<Körper>.glb` und `footwear-extra-<Körper>.glb`.
-Die sieben weiteren Bibliotheken entstehen jeweils mit `--pack <Paket>`.
+Die acht weiteren Bibliotheken entstehen jeweils mit `--pack <Paket>`.
 Die Kimmnaht-Overknees tragen die Nummern 58 bis 67 und 148. Ihr Schaft ist zusätzlich
 an den Oberschenkel gebunden. Die Anprobe zeigt den gesamten Schaft, auch in der Kachel.
 Das Spiel lädt die jeweils benötigte Bibliothek beim ersten Anziehen. Nach Änderungen
@@ -103,7 +104,7 @@ Die beiden Varianten entstehen zusammen mit den [Grundkörpern](../assets/charac
 ```sh
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py --extra
-for pack in harbour overknees elegance platforms track salon breeze; do
+for pack in harbour overknees elegance platforms track salon breeze quarter; do
     build/characters/venv/bin/python -B scripts/characters/footwear/build.py --pack "$pack"
 done
 build/characters/venv/bin/python -B scripts/characters/footwear/build.py --profiles games/linden/character/animation/lasts.lua
@@ -136,24 +137,24 @@ animierten Augengelenken.
 Der [Schritttest](../tests/footwear_steps.py) liest die Gelenkbewegungen aus
 dem Spiel und wendet sie auf die ausgelieferten Schuhe an. Er vergleicht Absatz,
 Spitze und Wölbung mit den [Sohlenprofilen](../games/linden/character/animation/soles.lua)
-und prüft beide Füße aller 147 Paare sowie die beiden Varianten des klassischen
+und prüft beide Füße aller 153 Paare sowie die beiden Varianten des klassischen
 Schuhs auf ebenem Grund. Für beide Grundkörper in
 drei Größen, mit sechs Gehstilen, vier Geschwindigkeiten und 96 Bildern je Kombination
-ergeben sich 4 119 552 Fußstellungen. Beim Abrollen darf kein Sohlenpunkt mehr als 1,5 mm einsinken.
+ergeben sich 4 285 440 Fußstellungen. Beim Abrollen darf kein Sohlenpunkt mehr als 1,5 mm einsinken.
 In der Standphase darf der tiefste Punkt höchstens 5,5 mm über dem Boden liegen.
 
 Der [Geometrietest](../tests/footwear_fit.py) prüft pro Grundkörper 63 Körperformen,
-130 Beinanschlüsse, 260 Fersenkontakte sowie die Dreiecksrichtung beim Beugen von
+136 Beinanschlüsse, 260 Fersenkontakte sowie die Dreiecksrichtung beim Beugen von
 Knöchel und Ballen. [Querschnitte](../tests/footwear_clearance.py) prüfen bei allen
 63 Körperformen, ob der Sockenbund im Stiefel und der eingezogene Schaft unter der
-Laufleggings bleiben. Die beiden zusätzlichen Bibliotheken dürfen zusammen höchstens
-16 MiB belegen. Der [Lua-Test](../tests/footwear.lua) prüft 4.816.896 Kombinationen aus
-zwei Grundkörpern, 147 Modellen und je 128 Haupt- und Akzentfarben sowie Inventar, Dienstkleidung und alte Profile.
+Laufleggings bleiben. Die beiden Bibliotheken für die Modelle 32 bis 47 dürfen zusammen höchstens
+16 MiB belegen. Der [Lua-Test](../tests/footwear.lua) prüft 5.013.504 Kombinationen aus
+zwei Grundkörpern, 153 Modellen und je 128 Haupt- und Akzentfarben sowie Inventar, Dienstkleidung und alte Profile.
 
-Der [Grafiktest](../tests/footwear_graphics.lua) schreibt pro Grundkörper drei
+Der [Grafiktest](../tests/footwear_graphics.lua) schreibt pro Grundkörper acht
 beschriftete Übersichten nach `build/schuhregal-<Körper>-<Startnummer>.png`.
-Für den Körper steht 1 oder 2, für die Startnummer 2, 17, 32, 48, 68, 83 oder 98.
-`absaetze-<Körper>.png` zeigt die letzten sechs Paare aus der Nähe.
+Für den Körper steht 1 oder 2, für die Startnummer 2, 17, 32, 48, 68, 83, 98 oder 149.
+`absaetze-<Körper>.png` zeigt die Paare 42 bis 47 aus der Nähe.
 `schuhschritte-<Körper>.png` zeigt die 16 zusätzlichen Paare mit Strümpfen in Bewegung.
 `schuhsaum-<Körper>.png` vergleicht Laufleggings, Baggy-Jeans und Schlaghose mit
 gemusterten Socken über fünf unterschiedlich hohen Schuhen. Die Bilder

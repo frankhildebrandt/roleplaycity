@@ -1,5 +1,6 @@
 if arg[3] == "overknees" then return require("tests.overknees_graphics") end
 if arg[3] == "heels" then return require("tests.heel_graphics") end
+if arg[3] == "quarter" then return require("tests.quarter_graphics") end
 
 local Look = require("games.linden.character.look")
 local Fabrics = require("games.linden.character.fabrics")

@@ -1,6 +1,7 @@
 # Gürtel
 
-Beide Figuren können dieselben 20 Gürtel tragen. Platz 1 ist „Ohne Gürtel“.
+Beide Figuren können dieselben 25 Gürtel tragen. Platz 1 ist „Ohne Gürtel“.
+Unter **Viertel** stehen die fünf Modelle von [Sielschloss](rollenmode-zubehoer.md#sielschloss).
 Riemen und Schließe lassen sich unabhängig mit den Farben aus dem
 [Stoffkatalog](stoffe.md) färben. Ein kurzes Top lässt den ganzen Gürtel sehen.
 Unter einem langen Saum können zum Beispiel die Quasten oder die Tasche hervorschauen.
@@ -31,6 +32,11 @@ können darüber hinausragen.
 | 19 | Art déco | 24–44 | Facettierte Raute zwischen gestuften Metallstreben |
 | 20 | Schnürmieder | 46–70 | Über Kreuz geschnürtes Vorderteil mit acht Ösen |
 | 21 | Mond und Sterne | 18 | Geschwungener Halbmond mit Sternen und zwei Kettchen |
+| 22 | Hammerbügel | 44 | Abgesetzter Lederträger mit offenem Stahlbügel |
+| 23 | Kesselring | 32 | Drei Metallringe, zwei hängende Riemen und Nieten |
+| 24 | Stoßnaht | 31–41 | Vernähte Gurtstücke, gekreuzte Schnüre und loses Ende |
+| 25 | Doppelfach | 29 | Reißverschluss, vorgesetzte Tasche und seitlicher Clip |
+| 26 | Onyxspange | 23 | Ovaler Stein zwischen zwei offenen Rahmen |
 
 ## Einbindung und Passform
 
@@ -65,6 +71,7 @@ Schalter `--output` wählt ein anderes Zielverzeichnis.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/belts/build.py --output build/guertel
+build/characters/venv/bin/python -B scripts/characters/belts/build.py --quarter --output build/guertel
 cmp assets/characters/belts-male.glb build/guertel/belts-male.glb
 cmp assets/characters/belts-female.glb build/guertel/belts-female.glb
 luajit tests/belts.lua
@@ -72,10 +79,11 @@ build/characters/venv/bin/python -B tests/belts_fit.py
 ./build-gpu/roleplaycity check3d belts
 ```
 
-Der [Geometrietest](../tests/belts_fit.py) prüft beide GLBs zusammen auf die
-Grenze von 8 MiB. Er kontrolliert die geschlossenen Bänder, die Materialflächen
+Der [Geometrietest](../tests/belts_fit.py) prüft die ursprünglichen GLBs zusammen auf
+8 MiB und beide Zusatzdateien für die Nummern 22 bis 26 zusammen auf 3 MiB.
+Er kontrolliert die geschlossenen Bänder, die Materialflächen
 und die Dreiecksrichtung bei 63 Körperformen pro Figur im Stand und mit um
-82 Grad gebeugten Oberschenkeln. Beim Kernleder misst er zusätzlich den Abstand
+82 Grad gebeugten Oberschenkeln. Beim Kernleder und allen fünf Sielschloss-Modellen misst er den Abstand
 der Bandaußenseite zu allen sieben klassischen und 23 modernen Hosen.
 Der [Grafiktest](../tests/belts_graphics.lua) schreibt acht Tafeln nach
 `build/belts-*.png`. Sie zeigen alle Schnitte von vorn, beim Gehen, im Sitzen

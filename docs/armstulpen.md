@@ -1,12 +1,13 @@
 # Armstulpen
 
-Beide erwachsenen Figuren verwenden dieselben 16 Schnitte. Handabschluss und Seite
+Beide erwachsenen Figuren verwenden dieselben 21 Schnitte. Handabschluss und Seite
 sind unabhängig vom Schnitt. In der Vorschau zeigen ein ärmelloses Oberteil und
-eine seitliche Ansicht die volle Länge.
+eine seitliche Ansicht die volle Länge. Die fünf Schnitte von
+[Stichlot](rollenmode-zubehoer.md#stichlot) stehen unter **Viertel**.
 
 | Feld im Look | Auswahl |
 | --- | --- |
-| `armwear` | 1 aus, 2–17 in der Reihenfolge von `Armwear.names` |
+| `armwear` | 1 aus, 2–22 in der Reihenfolge von `Armwear.names` |
 | `armEnd` | 1 Hand frei, 2 fingerlos, 3 Vollhandschuh |
 | `armSide` | 1 beide, 2 links, 3 rechts, jeweils aus Sicht der Figur |
 | `armColor` und `armPrint` | je 1–128 aus der gemeinsamen Palette und Stoffbibliothek |
@@ -47,12 +48,13 @@ Stoffe aus `2e3cbae`.
 
 ```sh
 python -B scripts/characters/armwear/build.py
+python -B scripts/characters/armwear/build.py --quarter
 python -B tests/armwear_fit.py
 build/roleplaycity test armwear
 build/roleplaycity check3d armwear
 ```
 
-Der Geometrietest prüft beide Bibliotheken mit jeweils 63 Körperformen.
+Der Geometrietest prüft 92 Teile aus vier Bibliotheken mit jeweils 63 Körperformen.
 Der verdeckte Grafiktest schreibt die Schnittübersichten, Stoffe, Handabschlüsse,
 Bewegungen, Körperextreme und Schichten nach `build/armwear-*.png`. Er vergleicht
 zusätzlich die Bildpunkte bei freier und bedeckter Haut, Hemd, Jacke und
