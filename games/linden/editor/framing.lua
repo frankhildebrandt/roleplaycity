@@ -1,4 +1,6 @@
 local Stature = require("games.linden.character.stature")
+local Armwear = require("games.linden.character.armwear")
+local Headwear = require("games.linden.character.accessories.headwear")
 local Masks = require("games.linden.character.accessories.mask_layers")
 local Framing = {}
 
@@ -48,7 +50,7 @@ longBriefs[37], longBriefs[41] = longBriefs[21], longBriefs[33]
 
 -- Leave room for long hems and shafts in both the thumbnails and the fitting mirror.
 local function fitting(view, look)
-    if view == views.mask and look.mask == Masks.veil then return views.head end
+    if view == views.mask and (look.mask == Masks.veil or look.mask == Masks.snorkel) then return views.head end
     if view == views.waist then return longBriefs[look.briefs] or view end
     if view ~= views.feet then return view end
     local cut = look.shoeCut or 1
@@ -126,14 +128,30 @@ local details = {
 }
 local veil = {down = 0.02, height = 0.46, width = 0.44, depth = 0.06}
 local leaves = {down = 0, height = 0.26, width = 0.285, depth = 0.135}
+local guard = {down = 0.035, height = 0.37, width = 0.34, depth = 0.13}
+local snorkel = {down = -0.045, height = 0.43, width = 0.39, depth = 0.10}
+local tied = {down = -0.022, height = 0.40, width = 0.35}
+local cuffs = {
+    galaL = {bone = "hand_l", offset = 0, height = 0.45, width = 0.32},
+    galaR = {bone = "hand_r", offset = 0, height = 0.45, width = 0.32},
+}
 
 -- Fit an already posed mannequin into a small clipped viewport without a separate shadow pass.
 function Framing.tile(preview, renderer, rect)
     local avatar, player = preview.avatar, preview.player
     local look = avatar.look
     local view = details[preview.view] or fitting(views[preview.view], look)
-    if view == details.mask and look.mask == Masks.veil then view = veil end
-    if view == details.mask and look.mask == Masks.theatre then view = leaves end
+    if cuffs[preview.view] then
+        local glove = Armwear.gloves[look.armwear]
+        if glove and glove.pack == "kaizeug" then view = cuffs[preview.view] end
+    elseif view == details.head and (look.headwear == Headwear.skate or look.headwear == Headwear.polo) then
+        view = tied
+    elseif view == details.mask then
+        if look.mask == Masks.veil then view = veil
+        elseif Masks.eyesOnly(look) then view = leaves
+        elseif look.mask == Masks.snorkel then view = snorkel
+        elseif Masks.harness(look) then view = guard end
+    end
     local scale = Stature.scale(look.body, look.height)
     local motion = avatar.motion
     local x, y = 0, view.down and motion.eyeY - view.down * scale

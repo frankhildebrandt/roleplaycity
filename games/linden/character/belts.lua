@@ -14,11 +14,12 @@ Belts.names = {
     "Hammerbügel", "Kesselring", "Stoßnaht", "Doppelfach", "Onyxspange",
     "Knopfkette", "Zehn nach Zehn · Taschenuhr",
     "Sendeschluss · Funkgurt", "Seilschaft · Karabinergurt",
+    "Zugabe · Kummerbund", "Kontur · Barbiergurt",
 }
 
 -- Surface 18 shares the two dyes, leather gloss, brushed metal and woven grain of the footwear.
 local function finish(cut)
-    if cut >= 12 and cut <= 18 or cut == 24 or cut == 25 or cut == 29 or cut == 30 then return 2 end
+    if cut >= 12 and cut <= 18 or cut == 24 or cut == 25 or cut >= 29 and cut <= 31 then return 2 end
     if cut == 6 or cut == 7 then return 7 end
     return 9
 end
@@ -32,7 +33,13 @@ local function tucked(look)
     return look.outfit ~= 8 or (look.bra or 1) == 1 and (look.swimTop or 1) == 1 and (look.vest or 1) == 1
 end
 
--- The new overshorts share the high waist of cycling shorts (7). Legacy pairs keep their own rise.
+-- Clear built-in fasteners without changing the saved rise of earlier belts.
+local fasteners = {
+    [33] = "overSash", [54] = "lowLoops", [55] = "lowLoops",
+    [56] = "overDrape", [58] = "overSash", [59] = "overChain",
+}
+
+-- Overshorts take priority over the waistband of the trousers beneath them.
 local function waist(look)
     local cut = look.bottom
     if (look.shorts or 1) > 1 and Pieces.shorts[look.shorts] then
@@ -43,31 +50,44 @@ local function waist(look)
     local modern = cut ~= 1 and Bottoms.names[cut]
     if not modern and (trousers < 1 or trousers > 7) then return end
     if tucked(look) then return "belt", "underShirt" end
+    if modern and look.belt >= 31 then
+        if look.shorts == 9 and cut == 7 then return "belt", "overBoxers" end
+        if cut >= 25 and cut <= 60 or cut >= 65 and cut <= 70 then return "belt", fasteners[cut] or "overLoops" end
+    end
     if modern then return "belt", low[cut] and "lowRise" or high[cut] and "highRise" or nil end
     local name = Underwear.waist({trousers = trousers})
     return "beltClassic", name ~= "waistDenim" and name or nil
 end
 
--- The wardrobe owns the mesh cache. Only a different waist or body needs another fit.
+-- Leave the buckle visible inside an open jacket and tuck the raised tool pouch behind the lapel.
+local function cover(look, key)
+    if key == "underShirt" then return end
+    local clear = look.top == 66 or look.top == 67 or Pieces.midriff(look.top or 1)
+    if not clear or (look.vest or 1) > 1 then return "underTop" end
+    if look.belt == 32 and ((look.coat or 1) > 1 or (look.jacket or 1) > 1) then return "stowTools" end
+end
+
+-- The wardrobe owns the mesh cache. Only a different waist, layer or body needs another fit.
 function Belts.fit(look, add, parts, targets, animated)
     local cut = look.belt
     if cut == 1 or not Belts.names[cut] then return end
     local prefix, key = waist(look)
     if not prefix then return end
     local body = bodies[look.body]
-    local pack = cut >= 29 and "hakenort-" or cut >= 27 and "vintage-" or cut >= 22 and "quarter-" or ""
+    local pack = cut >= 31 and "kaizeug-" or cut >= 29 and "hakenort-" or cut >= 27 and "vintage-"
+        or cut >= 22 and "quarter-" or ""
     pack = pack .. body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/belts-" .. pack .. ".glb")
-    local clear = look.top == 66 or look.top == 67 or Pieces.midriff(look.top or 1)
-    local covered = key ~= "underShirt" and (not clear or (look.vest or 1) > 1)
-    local shape = look.build .. look.fitness .. (key or "") .. (covered and "underTop" or "")
-    local before, top = targets[key], targets.underTop
+    local layer = cover(look, key)
+    local shape = look.build .. look.fitness .. (key or "") .. (layer or "")
+    local before, top, tools = targets[key], targets.underTop, targets.stowTools
     if key then targets[key] = 1 end
-    targets.underTop = covered and 1 or 0
+    targets.underTop = layer == "underTop" and 1 or 0
+    if layer == "stowTools" then targets.stowTools = 1 end
     local color = Fabrics.palette[look.beltColor] or Fabrics.palette[6]
     local belt = add(prefix .. cut, Fabrics.texture, 18, color, shape, rigs[pack])
     if key then targets[key] = before end
-    targets.underTop = top
+    targets.underTop, targets.stowTools = top, tools
     belt.accent, belt.variant = Fabrics.palette[look.buckleColor] or Fabrics.palette[2], finish(cut)
 end
 

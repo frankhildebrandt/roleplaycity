@@ -15,6 +15,8 @@ from belts.waist import Clothing, MORPHS, Waist, share_morphs
 from bottoms.sewing import under_shirt
 from dresses.pack import compact
 from gltf import Wardrobe, normals
+from kaizeug import belts as kaizeug
+from kaizeug.waists import fittings
 from source import OUTPUT
 
 CUTS = (
@@ -47,13 +49,15 @@ def mount(pattern, local, rows, adjustments):
         for values in (rows[:, 3:15], *adjustments.values()):
             values[span] = values[span].mean(axis=0)
         if recess:
-            for key in ("underTop", "underShirt"):
+            for key in ("underTop", "underShirt", "stowTools"):
                 if key in adjustments:
                     adjustments[key][span] -= rotation[2] * (recess / 1000)
 
 
 def export(library, name, pattern, local, rows, adjustments):
     """Use one opaque draw per belt, with separate strap and buckle dyes on surface 18."""
+    if name in ("belt32", "beltClassic32"):
+        adjustments["stowTools"] = np.zeros_like(local)
     mount(pattern, local, rows, adjustments)
     faces, roles = [], []
     start = 0
@@ -74,6 +78,7 @@ def export(library, name, pattern, local, rows, adjustments):
 PACKS = {
     "belts": (2, CUTS), "belts-quarter": (22, quarter.CUTS),
     "belts-vintage": (27, vintage.CUTS), "belts-hakenort": (29, hakenort.CUTS),
+    "belts-kaizeug": (31, kaizeug.CUTS),
 }
 
 
@@ -97,6 +102,7 @@ def bake(body, output, prefix="belts"):
     cycle = Waist(hip, block)
     modern.ease_fasteners(cycle)
     baggy.ease_fasteners(cycle)
+    waists = fittings(body, hip, block, cycle) if prefix == "belts-kaizeug" else {}
     for number, design in enumerate(cuts, first):
         pattern = Belt()
         design(pattern)
@@ -107,10 +113,13 @@ def bake(body, output, prefix="belts"):
         if prefix != "belts" and body == "male":
             raised += 0.0007 * cycle.radial(local[:, 0])
         tuck = under_shirt(np.vstack((hem, rows[:, :3])), [0], hip)[1:]
-        export(library, f"belt{number}", pattern, local, rows, {
+        adjustments = {
             "lowRise": low - rows[:, :3], "highRise": raised - rows[:, :3], "underShirt": tuck,
             "underTop": modern.under_top(local),
-        })
+        }
+        for key, (waist, rise) in waists.items():
+            adjustments[key] = waist.fit(local, rise, pattern.edges)[:, :3] - rows[:, :3]
+        export(library, f"belt{number}", pattern, local, rows, adjustments)
         rows = classic["waistDenim"].fit(local, 19, pattern.edges)
         widths = {name: waist.fit(local, 19, pattern.edges)[:, :3] - rows[:, :3]
                   for name, waist in classic.items() if name != "waistDenim"}
@@ -134,6 +143,8 @@ if __name__ == "__main__":
                       help="Bake the button chains and pocket watch, cuts 27–28.")
     pack.add_argument("--hakenort", dest="pack", action="store_const", const="belts-hakenort",
                       help="Bake the radio and climbing belts, cuts 29–30.")
+    pack.add_argument("--kaizeug", dest="pack", action="store_const", const="belts-kaizeug",
+                      help="Bake the cummerbund and barber's holster, cuts 31–32.")
     parser.set_defaults(pack="belts")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,7 @@
 local bill = require("games.linden.character.accessories.hat_bill")
 local loft = require("games.linden.character.accessories.hat_loft")
 local Headwear = require("games.linden.character.accessories.headwear")
+local Masks = require("games.linden.character.accessories.mask_layers")
 local Mesh = require("games.linden.character.accessories.mesh")
 local sin, cos, pi = math.sin, math.cos, math.pi
 local navy, seam, lining = 0x234556, 0x436978, 0x142935
@@ -95,14 +96,14 @@ end)
 
 return function(renderer, pose, look, far)
     local cut = look.headwear or 1
-    local strap = cut == Headwear.rescue or cut == Headwear.summit
+    local strap = cut == Headwear.rescue or cut == Headwear.summit or cut == Headwear.skate or cut == Headwear.polo
     local key = string.char(look.body, cut, cut == 1 and look.hat or (look.hatColor or 1),
                             far and 1 or 0, look.profile or 1, look.shape or 5, look.hair == 9 and 1 or 0,
                             strap and (look.chinHeight or 4) or 0)
     local model = hat(look, key, far)
     local male = look.body == 1
     local tilt = 0
-    if (look.eyewear or 1) > 1 then
+    if (look.eyewear or 1) > 1 or look.mask == Masks.domino then
         tilt = cut == 1 and (look.hat == 2 and 0.18 or 0.115) or Headwear.tilt[cut]
     end
     renderer:attach(model, pose, "head", 0, male and 1.700 or 1.588, male and -0.054 or -0.046, 0, tilt, 0)

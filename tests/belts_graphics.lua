@@ -12,7 +12,7 @@ assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
-local dyes = {6, 9, 6, 6, 6, 11, 3, 3, 4, 5, 14, 12, 16, 6, 8, 9, 15, 3, 11, 1, 39, 3, 1, 14, 49, 43, 42, 30, 45}
+local dyes = {6, 9, 6, 6, 6, 11, 3, 3, 4, 5, 14, 12, 16, 6, 8, 9, 15, 3, 11, 1, 39, 3, 1, 14, 49, 43, 42, 30, 45, 48, 39}
 assert(#dyes == #Belts.names - 1)
 
 local function outfit(body, cut)
@@ -143,4 +143,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS belts | two rigs, 29 designs, separate dyes, mesh cache, walking, sitting and outerwear")
+print("PASS belts | two rigs, 31 designs, separate dyes, mesh cache, walking, sitting and outerwear")

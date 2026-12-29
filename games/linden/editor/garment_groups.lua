@@ -133,6 +133,7 @@ local groups = {
         {name = "Betriebe", brand = "Flohgold", ids = {27, 28}},
         {name = "Viertel", brand = "Sielschloss", ids = {22, 23, 24, 25, 26}},
         {name = "Revier", brand = "Hakenort", ids = {29, 30}},
+        {name = "Kaizeug", brand = "Faltmaß", ids = {31, 32}},
     },
     armwear = {
         group("Sport", 1, 2, 3, 4, 5), group("Club", 6, 7, 8, 9, 15, 16),
@@ -141,6 +142,7 @@ local groups = {
         {name = "Betriebe", brand = "Seifenlot", ids = {32}},
         {name = "Viertel", brand = "Stichlot", ids = {18, 19, 20, 21, 22}},
         {name = "Revier", brand = "Faustwerk", ids = {33, 34}},
+        {name = "Kaizeug", brand = "Griffbogen", ids = {35, 36, 37, 38, 39, 40}},
     },
 }
 

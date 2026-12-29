@@ -19,7 +19,8 @@ local caps = {1, 94, 47, 14, 54, 4, 39, 128}
 local everyday = {4, 71, 14, 39}
 local shops = {2, 14, 42}
 local revier = {53, 87, 60, 30, 79}
-assert(#Headwear.names == #dyes+#caps+#everyday+#shops+#revier+1)
+local kaizeug = {3, 4, 36, 48, 23, 89, 96, 54, 60, 2, 92, 70}
+assert(#Headwear.names == #dyes+#caps+#everyday+#shops+#revier+#kaizeug+1)
 
 local function hair(look)
     local _, parts = Wardrobe.fit(look)
@@ -140,7 +141,8 @@ for view, angle in ipairs({0, 1.52}) do
 end
 assert(not window.visible())
 for body = 1, 2 do
-    for i, dye in ipairs(revier) do
+    for i = 1, #revier+#kaizeug do
+        local dye = revier[i] or kaizeug[i-#revier]
         local look = Look.neutral()
         look.body, look.headwear, look.hair, look.hatColor = body, i+32, 8, dye
         check(look)
@@ -148,4 +150,4 @@ for body = 1, 2 do
         check(look)
     end
 end
-print("PASS headwear | 36 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")
+print("PASS headwear | 48 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")
