@@ -29,6 +29,9 @@ local function fitting(picker, id)
     preview:frame(cat.view, look)
     preview.zoom = 1
     preview.player.state.look = preview:selection(look)
+    if cat.field == "briefs" and (id == 14 or id == 15 or id >= 22 and id <= 29) then
+        preview.view, preview.player.yaw = "briefsBack", math.pi
+    end
     preview.avatar:animate(preview.player, 0)
     return preview
 end

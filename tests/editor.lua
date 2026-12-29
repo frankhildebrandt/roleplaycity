@@ -286,6 +286,14 @@ local function closeups()
     before = Look.encode(editor.draft)
     assert(inspect(1, 1).coat == 1 and inspect(8, 1).coat == 1)
     assert(inspect(14, 2).stockings == 9 and editor.draft.stockings == 23)
+    editor.draft.outfit, editor.draft.top, editor.draft.briefs = 4, 53, 14
+    before = Look.encode(editor.draft)
+    local briefs = inspect(13, 1)
+    assert(briefs.briefs == 14 and briefs.stockings == 1 and briefs.trousers == 8)
+    assert(briefs.outfit == 8 and briefs.top == 1 and briefs.coat == 1 and briefs.bra == 3)
+    editor.draft.bra = 6
+    before = Look.encode(editor.draft)
+    assert(inspect(13, 2).bra == 6 and inspect(18, 1).top == 53)
     click(Layout.new(5).cancel)
     assert(not editor.active and not next(stored) and #sent == 0 and me.state.look == original)
 end

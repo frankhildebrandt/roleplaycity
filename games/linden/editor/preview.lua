@@ -43,6 +43,7 @@ local closeups = {
     ringsL = bareHands, ringsR = bareHands,
     earL = ears, earR = ears,
 }
+closeups.briefs = setmetatable({outfit = 8, top = 1, vest = 1, swimBottom = 1}, {__index = closeups.waist})
 
 -- A closed pullover masks the shirt. Tights have no cuff to display.
 local function closeup(view, look)
@@ -87,6 +88,7 @@ function Preview:selection(look, facial)
         self.notice = self.notice or "Vorschau ohne Kostüm"
     end
     if self.view == "vest" and Pieces.suit(look.swim) then copy.swim = look.swim end
+    if self.view == "briefs" and copy.bra == 1 and copy.swimTop == 1 then copy.bra = 3 end
     if (self.view == "foundation" or self.view == "vest" or self.view == "suit") and copy.bra == 1 and copy.swimTop == 1 then
         copy.bra = 17
     end

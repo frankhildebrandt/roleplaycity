@@ -93,7 +93,7 @@ return {
     garment("bottom", "Hosen", "legs", "Hosenschnitt"),
     garment("dress", "Kleider", "full", "Kleiderschnitt"),
     garment("bra", "BHs", "foundation", "BH oder Bustier"),
-    garment("briefs", "Slips", "waist", "Slip oder Shorts"),
+    garment("briefs", "Slips", "briefs", "Slip oder Shorts"),
     garment("stockings", "Strümpfe", "hosiery", "Strümpfe"),
     garment("swim", "Einteiler", "suit"),
     garment("costume", "Kostüme", "full", "Kostüm"),

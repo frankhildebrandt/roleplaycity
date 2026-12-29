@@ -29,7 +29,7 @@ local views = {
     ringsR = {bone = "middle_01_r", offset = 0.01, height = 0.24, width = 0.19, yaw = 1.30},
 }
 views.jacket, views.foundation, views.vest = views.torso, views.torso, views.torso
-views.shirt, views.cuff = views.torso, views.hosiery
+views.shirt, views.cuff, views.briefs = views.torso, views.hosiery, views.waist
 views.full = {y = 0.9, height = 2.15, width = 0.95, lift = 0.5}
 
 local boots = {y = 0.283, height = 0.765, width = 0.61, lift = 0}
@@ -102,6 +102,7 @@ end
 -- Centre thumbnails on the item. The main view still shows the surrounding outfit.
 local details = {
     portrait = {down = 0.006, height = 0.22, width = 0.235},
+    briefsBack = {down = 0.74, height = 0.43, width = 0.51},
     belt = {y = 0.97, height = 0.32, width = 0.55},
     head = {down = -0.080, height = 0.46, width = 0.41},
     mascot = {down = -0.055, height = 0.88, width = 0.61},
