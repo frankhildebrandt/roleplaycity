@@ -52,6 +52,11 @@ for direction=1,-1,-2 do
                 for _,room in ipairs({2.45,-1.1,-4.45}) do
                     walk(room,1.68)
                     use()
+                    if room==-1.1 then
+                        walk(room,-0.36)
+                        walk(-2.24,-0.36)
+                        walk(room,-0.36)
+                    end
                     walk(room,-2.16)
                     walk(room,1.68)
                     use()

@@ -88,6 +88,9 @@ return function(box,wall,door)
         wall((span[1]+span[2])/2,y,0.25,span[2]-span[1],height,0.14,linen)
     end
     for _,x in ipairs({-4.45,-1.1,2.45}) do doorway(1,x,0.25,1.16,2.32,"privacy",1.24) end
+    -- Continue the low splash guard in glass, leaving the gallery side open for entry.
+    wall(-2.31,Site.pitch+1.50,-0.881,0.81,1.05,0.028,glass)
+    box(-1.905,Site.pitch+1.50,-0.881,0.026,1.05,0.032,metal)
     wall(-1.1,y,-6.29,3.5,height,0.1,linen)
     wall(-5.6,y,-6.28,5.44,height,0.1,linen)
     wall(Site.centre-Site.width,y,-0.41,0.085,height,1.33,linen)

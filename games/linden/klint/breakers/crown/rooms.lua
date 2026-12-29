@@ -64,7 +64,7 @@ local function bedrooms(place)
     place("eigenheim_deckenlicht",2.5,-3.21,0,ceiling)
 
     place("eigenheim_wanne",-1.1,-5.53)
-    place("eigenheim_dusche",-2.14,-1.34,180)
+    place("eigenheim_dusche",-2.24,-0.37,90,0,0.9)
     place("polizei_wc",0.09,-3.94,-90)
     place("eigenheim_waschtisch",-2.39,-3.04,90)
     place("motel_handtuchhalter",0.54,-2.01,-90,1.41)
