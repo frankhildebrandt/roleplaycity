@@ -11,7 +11,8 @@ local classic = {}
 local function fit(look)
     local targets, parts = {}, {}
     local function add(name, texture, kind, color, shape, rig)
-        assert(not parts[name] and rig == "assets/characters/armwear-" .. bodies[look.body] .. ".glb")
+        local pack = name:match("^armwear") and look.armwear >= 18 and "quarter-" or ""
+        assert(not parts[name] and rig == "assets/characters/armwear-" .. pack .. bodies[look.body] .. ".glb")
         local part = {texture = texture, kind = kind, color = color, cuff = targets.outerSleeve, shape = shape}
         parts[name] = part
         targets.outerSleeve = nil
@@ -23,7 +24,7 @@ local function fit(look)
 end
 
 -- A disabled selection must leave classic gloves and the old rig cache completely alone.
-assert(#Armwear.names == 17 and #Armwear.sides == 3 and #Armwear.ends == 3)
+assert(#Armwear.names == 22 and #Armwear.sides == 3 and #Armwear.ends == 3)
 for _, look in ipairs({{}, {armwear = 1}, {armwear = 10, duty = true}, {armwear = 7, studio = true}}) do
     look.armEnd = 3
     assert(not Armwear.replaces(look) and not next(fit(look)) and not next(files))
@@ -78,10 +79,10 @@ end
 
 -- A long sleeve hides only its own side. A shorter one changes the cache key for that side.
 local function cuffs(look, left, right)
-    look.body, look.build, look.fitness, look.armwear, look.armEnd = 1, 9, 7, 10, 3
+    look.body, look.build, look.fitness, look.armwear, look.armEnd = 1, 9, 7, look.armwear or 10, 3
     local parts = fit(look)
     local function side(suffix, expected)
-        local arm = parts["armwear10" .. suffix]
+        local arm = parts["armwear" .. look.armwear .. suffix]
         assert((arm and arm.cuff) == expected)
         if arm then assert(arm.shape == "97:" .. expected) end
         assert(parts["armGlove" .. suffix] and not parts["armGlove" .. suffix].cuff)
@@ -112,4 +113,9 @@ cuffs({outfit = 8, swimTop = 11})
 cuffs({outfit = 8, vest = 2, swimTop = 11})
 cuffs({outfit = 8, top = 2, swimTop = 11})
 cuffs({outfit = 8, top = 5, swim = 21, swimTop = 11}, 0.53, 0.53)
+for cut = 18, 22 do
+    cuffs({outfit = 8, top = 34, armwear = cut}, nil, 0)
+    cuffs({outfit = 8, jacket = 3, armwear = cut})
+    cuffs({outfit = 8, top = 6, armwear = cut}, 1.65, 1.65)
+end
 print("PASS armwear | " .. count .. " cut, side, hand and classic glove combinations on both rigs")

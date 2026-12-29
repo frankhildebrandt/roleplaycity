@@ -90,10 +90,12 @@ local groups = {
     belt = {
         group("Leder", 1, 2, 3, 4, 5, 6, 7), group("Metall", 8, 9, 10, 11),
         group("Funktion", 12, 13, 14, 15, 16), group("Schmuck", 17, 18, 19, 20, 21),
+        {name = "Viertel", brand = "Sielschloss", ids = {22, 23, 24, 25, 26}},
     },
     armwear = {
         group("Sport", 1, 2, 3, 4, 5), group("Club", 6, 7, 8, 9, 15, 16),
         group("Abend", 10, 11, 12, 13, 14, 17),
+        {name = "Viertel", brand = "Stichlot", ids = {18, 19, 20, 21, 22}},
     },
 }
 

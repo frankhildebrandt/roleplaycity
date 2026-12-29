@@ -66,22 +66,26 @@ def check(library, name, sign, side):
 
 def rig(body):
     library, original = Library("armwear-" + body), Library("layers-" + body)
-    assert library.joints == original.joints and np.array_equal(library.bind, original.bind)
-    assert len(library.meshes) == 36
+    quarter = Library("armwear-quarter-" + body)
+    for parts in (library, quarter):
+        assert parts.joints == original.joints and np.array_equal(parts.bind, original.bind)
+    assert len(library.meshes) == 36 and len(quarter.meshes) == 10
     for side, sign in (("L", -1), ("R", 1)):
         full_glove(library, original, side, sign)
         check(library, "armGlove" + side, sign, side.lower())
         check(library, "armOpen" + side, sign, side.lower())
         cuts = [check(library, f"armwear{i}{side}", sign, side.lower()) for i in range(2, 18)]
+        cuts.extend(check(quarter, f"armwear{i}{side}", sign, side.lower()) for i in range(18, 23))
         spans = [np.ptp(piece.points[:, 1]) for piece in cuts]
         assert min(spans) < 0.11 and max(spans) > 0.30
-        assert len({piece.points.tobytes() for piece in cuts}) == 16
+        assert len({piece.points.tobytes() for piece in cuts}) == 21
 
 
 if __name__ == "__main__":
-    size = 0
+    size = extra = 0
     for body in ("male", "female"):
         rig(body)
         size += (ASSETS / f"armwear-{body}.glb").stat().st_size
-    assert size < 10 * 2**20
-    print(f"PASS armwear | 72 parts x 63 shapes, 60 phalanges, 4 open hands, {size / 2**20:.2f} MiB")
+        extra += (ASSETS / f"armwear-quarter-{body}.glb").stat().st_size
+    assert size < 10 * 2**20 and extra < 4 * 2**20
+    print(f"PASS armwear | 92 parts x 63 shapes, 60 phalanges, 4 open hands, {(size + extra) / 2**20:.2f} MiB")

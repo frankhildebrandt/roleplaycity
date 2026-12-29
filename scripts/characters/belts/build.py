@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from belts import atelier, hardware, leather, webbing
+from belts import atelier, hardware, leather, quarter, webbing
 from belts.pattern import Belt
 from belts.waist import Clothing, MORPHS, Waist, share_morphs
 from bottoms.sewing import under_shirt
@@ -43,7 +43,9 @@ def export(library, name, pattern, local, rows, adjustments):
     library.document["materials"][-1]["alphaMode"] = "OPAQUE"
 
 
-def bake(body, output):
+def bake(body, output, quarter_only=False):
+    """Keep the original waist library independently reproducible."""
+    first, cuts, prefix = (22, quarter.CUTS, "belts-quarter") if quarter_only else (2, CUTS, "belts")
     base = Clothing(body)
     skin = Clothing("underwear-" + body)
     hip = base.joints["pelvis"][1][1]
@@ -61,7 +63,7 @@ def bake(body, output):
     cycle = Waist(hip, block)
     modern.ease_fasteners(cycle)
     baggy.ease_fasteners(cycle)
-    for number, design in enumerate(CUTS, 2):
+    for number, design in enumerate(cuts, first):
         pattern = Belt()
         design(pattern)
         local = np.vstack([patch[1] for patch in pattern.patches])
@@ -80,16 +82,17 @@ def bake(body, output):
         export(library, f"beltClassic{number}", pattern, local, rows, widths)
         print(f"{body} {number:2}  {design.__name__:16} {len(local):4} vertices")
     compact(library)
-    path = output / f"belts-{body}.glb"
+    path = output / f"{prefix}-{body}.glb"
     library.save(path)
-    print(f"{path}  {len(CUTS)} cuts, {path.stat().st_size / 2**20:.2f} MiB")
+    print(f"{path}  {len(cuts)} cuts, {path.stat().st_size / 2**20:.2f} MiB")
     return path.stat().st_size
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    directory = parser.parse_args().output
-    directory.mkdir(parents=True, exist_ok=True)
-    total = sum(bake(body, directory) for body in ("male", "female"))
+    parser.add_argument("--quarter", action="store_true", help="Bake only the separate library for cuts 22–26.")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    total = sum(bake(body, args.output, args.quarter) for body in ("male", "female"))
     assert total < 8 * 2**20, total

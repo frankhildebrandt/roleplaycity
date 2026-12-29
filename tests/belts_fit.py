@@ -1,5 +1,6 @@
 """Verify the shipped belt libraries, including seated shapes and contact with the actual trousers."""
 
+from functools import cache
 from itertools import product
 
 import numpy as np
@@ -69,48 +70,59 @@ def shapes(lib, name, part, bands, fits):
                 assert width[:, :, 1].min() > 0 and np.linalg.norm(width, axis=2).min() > 0.008
 
 
-def clearance(belts, body, origin):
-    """Measure the plain 33 mm strap, excluding its keeper and buckle, on 180 rays at mid-height."""
+def clearance(belts, quarter, body, origin):
+    """Measure the original plain strap and each new band on 180 rays, excluding buckles and trim."""
     base, skin, modern = (Library(prefix + body) for prefix in ("", "underwear-", "bottoms-"))
     gaps = []
 
-    def measure(name, fit, level, *panels):
-        points, faces, offsets = belts.garment(name)
-        columns = straps(Part(belts, name), 1).shape[-1]
-        strap = points + offsets.get(fit, 0), faces[faces.max(axis=1) < 4 * columns], offsets
+    def radii(level, *panels):
+        samples = []
         for shape in SHAPES:
-            def triangles(item):
-                return morph(item, origin, *shape)[item[1]]
+            cloth = np.vstack([morph(panel, origin, *shape)[panel[1]] for panel in panels])
+            samples.append(outside(section(cloth, level)))
+        return np.array(samples)
 
-            cloth = np.vstack([triangles(panel) for panel in panels])
-            gaps.append(outside(section(triangles(strap), level)) - outside(section(cloth, level)))
+    @cache
+    def bands(prefix, fit, level):
+        samples = []
+        for cut in (2, 22, 23, 24, 25, 26):
+            lib = belts if cut == 2 else quarter
+            name = prefix + str(cut)
+            points, faces, offsets = lib.garment(name)
+            columns = straps(Part(lib, name), 1).shape[-1]
+            strap = points + offsets.get(fit, 0), faces[faces.max(axis=1) < 4 * columns], offsets
+            samples.append(radii(level, strap))
+        return np.array(samples)
 
     for i, waist in enumerate(WAISTS[:7], 1):
-        measure("beltClassic2", waist, 0.015, base.garment(f"trousers{i}"), fitted(skin, waist, "backEase"))
+        cloth = radii(0.015, base.garment(f"trousers{i}"), fitted(skin, waist, "backEase"))
+        gaps.append(bands("beltClassic", waist, 0.015) - cloth)
     for i in range(2, 25):
         fit, level = None, 0.033
         if i in (12, 13, 16, 17):
             fit, level = "lowRise", 0.020
         if i in (5, 6, 7, 20, 21, 23, 24):
             fit, level = "highRise", 0.045
-        measure("belt2", fit, level, fitted(modern, f"bottom{i}", "backEase"))
+        cloth = radii(level, fitted(modern, f"bottom{i}", "backEase"))
+        gaps.append(bands("belt", fit, level) - cloth)
     yard = Library("bottoms-yard-" + body)
     for i in range(61, 65):
-        measure("belt2", None, 0.033, fitted(yard, f"bottom{i}", "backEase"))
+        cloth = radii(0.033, fitted(yard, f"bottom{i}", "backEase"))
+        gaps.append(bands("belt", None, 0.033) - cloth)
     for i in range(4, 7):
-        measure("belt2", "highRise", 0.045, fitted(yard, f"overShorts{i}", "backEase"))
-    mm = np.concatenate(gaps) * 1000
-    assert 1 < mm.min() and mm.max() < 21 and 4 < np.median(mm) < 9
+        cloth = radii(0.045, fitted(yard, f"overShorts{i}", "backEase"))
+        gaps.append(bands("belt", "highRise", 0.045) - cloth)
+    mm = np.concatenate(gaps, axis=1) * 1000
+    for band in mm:
+        assert 1 < band.min() and band.max() < 21 and 4 < np.median(band) < 9
     return np.percentile(mm, [0, 50, 100])
 
 
-def check(body):
-    base, belts = Library(body), Library("belts-" + body)
+def designs(base, belts, cuts):
+    """Compare the two waistband variants of each cut against the same flat pattern."""
     assert belts.joints == base.joints and np.array_equal(belts.bind, base.bind)
-    origin = np.array([0, -base.bind[base.joints.index("pelvis"), 13], -0.026])
-    assert set(belts.meshes) == {prefix + str(i) for prefix in FITS for i in range(2, 22)}
-    designs = []
-    for i in range(2, 22):
+    assert set(belts.meshes) == {prefix + str(i) for prefix in FITS for i in cuts}
+    for i in cuts:
         profiles = []
         for prefix, fits in FITS.items():
             name = prefix + str(i)
@@ -120,16 +132,26 @@ def check(body):
             shapes(belts, name, part, bands, fits)
             profiles.append((part.faces.tobytes(), part.uv.tobytes()))
         assert profiles[0] == profiles[1]
-        designs.append(profiles[0])
-    assert len(set(designs)) == 20
-    low, middle, high = clearance(belts, body, origin)
-    print(f"PASS {body} | 20 belts, 63 shapes, standing and seated, 37 lower garments, "
+        yield profiles[0]
+
+
+def check(body):
+    base, belts = Library(body), Library("belts-" + body)
+    quarter = Library("belts-quarter-" + body)
+    origin = np.array([0, -base.bind[base.joints.index("pelvis"), 13], -0.026])
+    patterns = list(designs(base, belts, range(2, 22)))
+    patterns.extend(designs(base, quarter, range(22, 27)))
+    assert len(set(patterns)) == 25
+    low, middle, high = clearance(belts, quarter, body, origin)
+    print(f"PASS {body} | 25 belts, 63 shapes, standing and seated, 37 lower garments, "
           f"outer surface min/median/max {low:.1f}/{middle:.1f}/{high:.1f} mm")
-    return designs
+    return patterns
 
 
 if __name__ == "__main__":
     size = sum((ASSETS / f"belts-{body}.glb").stat().st_size for body in ("male", "female"))
     assert size < 8 * 2**20, size
+    extra = sum((ASSETS / f"belts-quarter-{body}.glb").stat().st_size for body in ("male", "female"))
+    assert extra < 3 * 2**20, extra
     assert check("male") == check("female")
-    print(f"PASS belts | {size} bytes")
+    print(f"PASS belts | {size + extra} bytes")

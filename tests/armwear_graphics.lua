@@ -13,6 +13,30 @@ for body = 1, 2 do
     end)
 end
 
+local function quarter(look, view, i)
+    local j = (i - 1) % 5 + 1
+    look.body, view.left = i <= 5 and 1 or 2, i > 5
+    look.armwear, look.armSide, look.armEnd = 17 + j, view.left and 2 or 3, ({3, 2, 2, 1, 1})[j]
+    look.armColor, look.armPrint = ({6, 3, 1, 24, 2})[j], j == 3 and 73 or 1
+    view.distance, view.angle = look.body == 1 and 3.28 or 2.97, 1.23
+    return Armwear.names[look.armwear]
+end
+Studio.sheet("viertel", 5, 2, quarter)
+Studio.sheet("viertel-bewegung", 5, 2, function(look, view, i)
+    local name = quarter(look, view, i)
+    local large = i % 2 == 0
+    look.build, look.fitness, look.armSize = large and 9 or 1, large and 7 or 1, large and 9 or 1
+    view.distance, view.angle = 3.92, 0.81
+    if look.armwear == 21 then
+        look.hair = 12
+        view.frames, view.distance, view.angle = 42, 3.16, 1.12
+    else
+        view.emote = view.left and 1 or 4
+        if view.left then view.angle = 0.29 end
+    end
+    return name
+end)
+
 Studio.sheet("fabrics", 16, 8, function(look, view, i)
     look.body = i <= 64 and 1 or 2
     look.armColor, look.armPrint, look.armEnd = i, i, 3
@@ -57,4 +81,4 @@ Studio.sheet("motion", 4, 2, function(look, view, i)
 end)
 
 require("tests.armwear_pixels")
-print("PASS armwear | 16 cuts, both rigs, full fingers, gestures and extreme figures")
+print("PASS armwear | 21 cuts, both rigs, full fingers, gestures and extreme figures")

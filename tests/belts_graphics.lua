@@ -12,7 +12,7 @@ assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
-local dyes = {6, 9, 6, 6, 6, 11, 3, 3, 4, 5, 14, 12, 16, 6, 8, 9, 15, 3, 11, 1}
+local dyes = {6, 9, 6, 6, 6, 11, 3, 3, 4, 5, 14, 12, 16, 6, 8, 9, 15, 3, 11, 1, 39, 3, 1, 14, 49}
 assert(#dyes == #Belts.names - 1)
 
 local function outfit(body, cut)
@@ -89,7 +89,7 @@ local function caption(i, x, y, w, h)
 end
 
 local function sheet(body, mode, pose)
-    Studio.sheet(renderer, "belts-" .. mode .. "-" .. body, 5, 4, function(p, i)
+    Studio.sheet(renderer, "belts-" .. mode .. "-" .. body, 5, 5, function(p, i)
         local look = outfit(body, i + 1)
         p.yaw, p.id = 0.04, 1
         pose(p, look, i)
@@ -122,4 +122,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS belts | two rigs, 20 designs, separate dyes, mesh cache, walking, sitting and outerwear")
+print("PASS belts | two rigs, 25 designs, separate dyes, mesh cache, walking, sitting and outerwear")

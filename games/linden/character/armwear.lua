@@ -11,6 +11,7 @@ Armwear.names = {
     "Sattel · Lederstulpe", "Blitz · Schlitze", "Raute · Netz", "Rabe · Schnürung",
     "Kathedrale · Gothic", "Loge · Oper", "Jasmin · Spitze", "Woge · Gerafft",
     "Lilie · Glockensaum", "Wolke · Ballon", "Riegel · Riemen", "Kreuz · Wickelbänder", "Fächer · Volants",
+    "Esse · Schweißer", "Stachel · Nieten", "Flicken · Stopfnaht", "Block · Polster", "Portier · Umschlag",
 }
 Armwear.ends = {"Hand frei", "Fingerlos", "Vollhandschuh"}
 Armwear.sides = {"Beide", "Links", "Rechts"}
@@ -33,9 +34,9 @@ function Armwear.covered(look, sign)
     return (look.gloves or 1) > 1 or Armwear.replaces(look) and selected(look, sign)
 end
 
-local function library(body)
-    rigs[body] = rigs[body] or Rig.new("assets/characters/armwear-" .. body .. ".glb")
-    return rigs[body]
+local function library(pack)
+    rigs[pack] = rigs[pack] or Rig.new("assets/characters/armwear-" .. pack .. ".glb")
+    return rigs[pack]
 end
 
 local function classic(look, add, name, texture, shape, body)
@@ -54,6 +55,7 @@ end
 function Armwear.fit(look, add, parts, targets)
     if not active(look) then return end
     local body = bodies[look.body]
+    local pack = look.armwear >= 18 and "quarter-" .. body or body
     local dye = Fabrics.palette[look.armColor or 1]
     local pattern = look.armPrint or 1
     local shape = look.build .. look.fitness
@@ -66,7 +68,7 @@ function Armwear.fit(look, add, parts, targets)
                 local previous = targets.outerSleeve
                 targets.outerSleeve = cuff
                 local name = "armwear" .. look.armwear .. side
-                add(name, Fabrics.texture, 15, dye, shape .. ":" .. cuff, library(body)).variant = pattern
+                add(name, Fabrics.texture, 15, dye, shape .. ":" .. cuff, library(pack)).variant = pattern
                 targets.outerSleeve = previous
             end
             if replace then

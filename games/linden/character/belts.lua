@@ -11,11 +11,12 @@ Belts.names = {
     "Rollschnalle", "Ösenband", "Pyramidennieten", "Doppelriemen", "Gliederkette",
     "Segeltuch", "Sprintclip", "Koppel", "Werkzeuggurt", "Laufgurt",
     "Wickelschärpe", "Quastenkordel", "Art déco", "Schnürmieder", "Mond und Sterne",
+    "Hammerbügel", "Kesselring", "Stoßnaht", "Doppelfach", "Onyxspange",
 }
 
 -- Surface 18 shares the two dyes, leather gloss, brushed metal and woven grain of the footwear.
 local function finish(cut)
-    if cut >= 12 and cut <= 18 then return 2 end
+    if cut >= 12 and cut <= 18 or cut == 24 or cut == 25 then return 2 end
     if cut == 6 or cut == 7 then return 7 end
     return 9
 end
@@ -52,14 +53,15 @@ function Belts.fit(look, add, parts, targets, animated)
     local prefix, key = waist(look)
     if not prefix then return end
     local body = bodies[look.body]
-    rigs[body] = rigs[body] or Rig.new("assets/characters/belts-" .. body .. ".glb")
+    local pack = cut >= 22 and "quarter-" .. body or body
+    rigs[pack] = rigs[pack] or Rig.new("assets/characters/belts-" .. pack .. ".glb")
     local covered = key ~= "underShirt" and (not Pieces.midriff(look.top or 1) or (look.vest or 1) > 1)
     local shape = look.build .. look.fitness .. (key or "") .. (covered and "underTop" or "")
     local before, top = targets[key], targets.underTop
     if key then targets[key] = 1 end
     targets.underTop = covered and 1 or 0
     local color = Fabrics.palette[look.beltColor] or Fabrics.palette[6]
-    local belt = add(prefix .. cut, Fabrics.texture, 18, color, shape, rigs[body])
+    local belt = add(prefix .. cut, Fabrics.texture, 18, color, shape, rigs[pack])
     if key then targets[key] = before end
     targets.underTop = top
     belt.accent, belt.variant = Fabrics.palette[look.buckleColor] or Fabrics.palette[2], finish(cut)
