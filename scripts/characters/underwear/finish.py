@@ -96,16 +96,20 @@ def garment(piece, model, name):
     deltas = {key: lined(data) for key, data in targets(piece, model).items() if np.any(abs(data[faces]) > 1e-7)}
     smooth = unit(lined(v["normal"]))
     lace = lined(v.get("lace", np.zeros(len(piece.points))))
-    export(model, name, shell, roles, positions, weights, deltas, smooth, lace)
+    fabric_uv = lined(v["fabric_uv"]) if "fabric_uv" in v else None
+    export(model, name, shell, roles, positions, weights, deltas, smooth, lace, fabric_uv=fabric_uv)
 
 
-def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, pivots=None):
-    """Keep the role constant across a triangle. Lace gets a continuous edge-to-join gradient."""
+def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, pivots=None, fabric_uv=None):
+    """Keep each role constant per triangle and accept a cut's own grain coordinates in metres."""
     pairs = np.column_stack((faces.ravel(), np.repeat(roles, 3)))
     unique, corners = np.unique(pairs, axis=0, return_inverse=True)
     vertex, role = unique.T
-    x, y, z = points[vertex].T
-    uv = np.column_stack((0.13 * np.arctan2(x, -z - 0.035), -y))
+    if fabric_uv is None:
+        x, y, z = points[vertex].T
+        uv = np.column_stack((0.13 * np.arctan2(x, -z - 0.035), -y))
+    else:
+        uv = fabric_uv[vertex]
     if pivots is not None:
         uv[role != 6] = pivots
     secondary = np.column_stack((role, np.where(role == LACE, lace[vertex], 0)))

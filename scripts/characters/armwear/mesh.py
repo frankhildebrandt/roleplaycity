@@ -53,21 +53,21 @@ class Sleeve:
         length = np.linspace(*np.broadcast_arrays(start, end, angle)[:2], rows)
         self.panel(length, angle, ease(length) + rise, role, lace=np.linspace(0, 1, rows)[:, None])
 
-    def stud(self, length, angle, radius=5, height=5):
+    def stud(self, length, angle, radius=5, height=5, *, base=ease):
         """Bevel a small clasp around its own centre on the fabric."""
         phi = ring(8)
         size = np.array([[1], [0.83], [0.34]]) * radius
         h = length + size * np.sin(phi) / 250
         a = angle + size * np.cos(phi) / 41
         lift = np.array([[-1], [height * 0.72], [height]])
-        rim = self.panel(h, a, ease(h) + lift, BUTTON)[-1]
+        rim = self.panel(h, a, base(h) + lift, BUTTON)[-1]
         if self.arm.sign < 0:
             rim = rim[::-1]
         cap = np.column_stack((rim[2:], rim[1:-1], np.full(len(rim) - 2, rim[0])))
         self.faces.append(cap)
         self.roles.append(np.full(len(cap), BUTTON))
 
-    def save(self, name):
+    def save(self, name, *, grain=None):
         """Close fitted edges against the skin. Free hems and tapes keep a narrow turned edge."""
         length, angle, height, lace, inside = np.vstack(self.patterns).T
         p, n, weights, deltas = self.arm.sample(length, angle)
@@ -85,5 +85,6 @@ class Sleeve:
         points = np.vstack((outer, p[ids] + 0.001 * inside[ids, None] * n[ids]))
         smooth = normals(outer, faces)
         smooth = np.vstack((smooth, normals(points, shell)[len(p):]))
+        uv = extend(grain(length, angle)) if grain else None
         export(self.arm.model, name, shell, trim, points, extend(weights),
-               {k: extend(v) for k, v in deltas.items()}, smooth, extend(lace))
+               {k: extend(v) for k, v in deltas.items()}, smooth, extend(lace), fabric_uv=uv)

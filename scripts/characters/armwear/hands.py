@@ -28,21 +28,27 @@ def glove(arm):
     return faces
 
 
-def fingerless(arm, faces):
+def open_fingers(piece, joints):
     """Cut through the proximal phalanges. The thumb starts one joint further into the palm."""
-    model = arm.model
-    source = model.gloves
-    reach = np.zeros(len(model.joints))
-    for i, joint in enumerate(model.joints):
+    reach = np.zeros(len(joints))
+    for i, joint in enumerate(joints):
         if joint.startswith(("thumb", "index", "middle", "ring", "pinky")):
             reach[i] = int(joint.split("_")[1]) - joint.startswith("thumb")
-    values = dict(points=source.points, normal=source.normals, weights=source.weights, **source.deltas)
-    piece = Panels(faces, source.uv[faces], values)
     v = piece.values
     v["end"] = (1.14 - v["weights"] @ reach) * 32
     piece.cut(v["end"], SKIN)
     piece.binding(v["end"], 3.8, BAND)
     assert len(list(loops(piece.faces[piece.material >= 0]))) == 6
+
+
+def fingerless(arm, faces):
+    """Keep the original turned wrist and close each opening onto the hand."""
+    model = arm.model
+    source = model.gloves
+    values = dict(points=source.points, normal=source.normals, weights=source.weights, **source.deltas)
+    piece = Panels(faces, source.uv[faces], values)
+    open_fingers(piece, model.joints)
+    v = piece.values
     v["outer"] = piece.points.copy()
     piece.points[:] -= 0.004 * unit(v["normal"])
     garment(piece, SimpleNamespace(library=model.library, deltas=source.deltas), "armOpen" + arm.side)

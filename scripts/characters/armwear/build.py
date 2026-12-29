@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from armwear import evening, openwork, quarter, sport
+from armwear import evening, gala, openwork, quarter, sport
 from armwear.hands import fingerless, glove
 from armwear.mesh import Sleeve
 from armwear.rig import Arm, Layers
@@ -22,18 +22,23 @@ CUTS = (
 )
 
 
-def bake(body, output, quarter_only=False):
-    """Keep the common hand finishes in the original library."""
-    first, cuts, prefix = (18, quarter.CUTS, "armwear-quarter") if quarter_only else (2, CUTS, "armwear")
+PACKS = {"armwear": (2, CUTS), "armwear-quarter": (18, quarter.CUTS), "armwear-gala": (23, gala.CUTS)}
+
+
+def bake(body, output, prefix="armwear"):
+    """Keep the original hand finishes and the slimmer formal gloves in their own libraries."""
+    first, cuts = PACKS[prefix]
     model = Layers(body)
     for sign in (-1, 1):
         arm = Arm(model, sign)
-        if not quarter_only:
+        if prefix == "armwear":
             fingerless(arm, glove(arm))
+        elif prefix == "armwear-gala":
+            gala.hands(arm)
         for index, pattern in enumerate(cuts, first):
             sleeve = Sleeve(arm)
             pattern(sleeve)
-            sleeve.save(f"armwear{index}{arm.side}")
+            sleeve.save(f"armwear{index}{arm.side}", grain=gala.grain if prefix == "armwear-gala" else None)
     compact(model.library)
     path = output / f"{prefix}-{body}.glb"
     model.library.save(path)
@@ -43,8 +48,13 @@ def bake(body, output, quarter_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    parser.add_argument("--quarter", action="store_true", help="Bake only the separate library for cuts 18–22.")
+    pack = parser.add_mutually_exclusive_group()
+    pack.add_argument("--quarter", dest="pack", action="store_const", const="armwear-quarter",
+                      help="Bake only the separate library for cuts 18–22.")
+    pack.add_argument("--gala", dest="pack", action="store_const", const="armwear-gala",
+                      help="Bake only the formal gloves and cuts 23–31.")
+    parser.set_defaults(pack="armwear")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     for gender in ("male", "female"):
-        bake(gender, args.output, args.quarter)
+        bake(gender, args.output, args.pack)
