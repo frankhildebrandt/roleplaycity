@@ -1,6 +1,6 @@
 # Uhrzeit und Wetter auf Lindenholm
 
-Der Server bestimmt Uhrzeit und Wetter für die gesamte Insel. Das gilt auch für später beitretende Spieler. **P** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Neue Nachrichten erhalten beim Empfang diese Zeit. Es gibt keine zusätzliche Uhr im HUD.
+Der Server bestimmt Uhrzeit und Wetter für die gesamte Insel. Das gilt auch für später beitretende Spieler. **P** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Der Server hält bei SMS und Gruppenbeiträgen die Spielzeit beim Versand fest. So stimmen die Uhrzeiten auch bei späterer Zustellung. Es gibt keine zusätzliche Uhr im HUD.
 
 Der Marktturm, die Wachen, das Café, die Klinik und das Autohaus zeigen dieselbe Zeit. Die [Zeiger](../games/linden/scenery/clocks.lua) entstehen im Spiel aus der gemeinsamen Uhrzeit. Die Zifferblätter in den Quelldateien bleiben dafür ohne Zeiger. Für ein eigenes Uhrenmodell trägst du in `dials` die Höhe und den Wandabstand des Drehpunkts sowie den Radius des Zifferblatts in Metern ein. Die Platzierung in Lua legt Drehung und Maßstab fest.
 

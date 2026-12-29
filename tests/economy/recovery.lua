@@ -8,8 +8,7 @@ local sim = f.sim
 local p, inbox = f:join(1, "Nora")
 local peer, other = f:join(2, "Emil")
 p.x, p.z, peer.x, peer.z = 0, 5, 1, 5
-f:send(p, "offer 2")
-f:send(peer, "agree " .. p.number)
+f:exchange(p, peer)
 f:send(p, "call " .. peer.number)
 f:send(peer, "pick " .. other.call.key)
 assert(inbox.line and other.line and p.state.device == 3)

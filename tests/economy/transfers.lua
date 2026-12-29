@@ -1,11 +1,8 @@
 local Game = require("games.linden")
 local Money = require("games.linden.economy.money")
 local Fixture = require("tests.economy.fixture")
-local Profiles = require("engine.profiles")
-local directory = os.tmpname()
-os.remove(directory)
-assert(os.ensureDirectory(directory))
-local f = Fixture.new(Profiles.new(directory))
+local disk = require("tests.smartphone.storage").new()
+local f = Fixture.new(disk:open())
 local a, one = f:join(1, "Mira")
 local b, two = f:join(2, "Emil")
 local other, third = f:join(3, "Nora")
@@ -14,8 +11,7 @@ local give = "give " .. b.number .. " 105"
 local wire = "wire " .. b.number .. " 200"
 f:action(a, give, "contact")
 f:action(a, "give " .. a.number .. " 1", "contact")
-f:send(a, "offer 2")
-f:send(b, "agree " .. a.number)
+f:exchange(a, b)
 assert(one.contacts[b.number] and two.contacts[a.number])
 f:action(a, wire, "far")
 a.z, b.z = -1.35, 1.35
@@ -50,7 +46,7 @@ assert(a.economy.bank == Money.bank - 200 and b.economy.bank == Money.bank + 200
 assert(two.credit.kind == "bank" and two.credit.amount == 200 and not third.credit)
 
 -- Read both committed profiles without an orderly flush. Neither payment may replay after reconnecting.
-local reboot = Fixture.new(Profiles.new(directory))
+local reboot = Fixture.new(disk:open())
 local left = reboot:join(1, a.name)
 local right = reboot:join(2, b.name)
 assert(left.economy.bank == a.economy.bank and right.economy.bank == b.economy.bank)
@@ -65,5 +61,4 @@ f:action(a, wire, "contact")
 assert(replacement.economy.cash == Money.cash and replacement.economy.bank == Money.bank)
 assert(Game.profile.encode(other) == save)
 assert(f.sim:flush())
-for _, name in ipairs({a.name, b.name, other.name, replacement.name}) do assert(os.remove(f.store:path(name))) end
-os.remove(directory)
+disk:close({a.name, b.name, other.name, replacement.name})

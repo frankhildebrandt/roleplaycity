@@ -30,7 +30,7 @@ Das Teilen übermittelt einmalig die auf Meter gerundete Position des Absenders.
 
 ![Geteilter Standort auf der Tablet-Karte](treffpunkt.png)
 
-Der Server vergibt Nummern für die laufende Verbindung. Nur gegenseitig bestätigte Kontakte können sich schreiben oder anrufen. Ein getrennter Kontakt wird als unerreichbar angezeigt. Ein neuer Teilnehmer auf demselben Spielerplatz bekommt eine eigene Nummer. Der Client hält bis zu 32 Kontakte mit je 64 Einträgen im Speicher. Mit der eigenen Verbindung enden auch das Adressbuch und der Verlauf. Der persönliche Spielstand bleibt auf dem Server.
+Mit Profilverzeichnis bleiben deine Nummer, bestätigte Kontakte und Nachrichten auch nach einem Serverneustart erhalten. Unter **Nachrichten** kannst du SMS an abgemeldete Kontakte schreiben oder eine Gruppe gründen. [Rufnummern, SMS und Gruppen](smartphone.md) erklärt Einladungen, Sperren, die Grenzen des Verlaufs und den Unterschied zur vorübergehenden LAN-Runde.
 
 Das Spiel ist für ein vertrautes LAN ausgelegt. Der Server verteilt Gespräche gezielt, aber der Transport ist unverschlüsselt. Verwende Testdaten und ein Headset, wenn du beide Clients auf demselben Rechner hörst.
 
@@ -53,7 +53,7 @@ Auch bei ausgeschalteter Vorschau kommen Nachrichten und Anrufe an. **P** öffne
 
 ## Eine eigene Lua-App einbauen
 
-Öffne [apps.lua](../games/linden/devices/apps.lua). Die Listen `phone` und `tablet` bestimmen die Reihenfolge der Apps. Füge bei einem oder beiden Geräten den Eintrag `"treff"` hinzu. Ab der fünften App auf dem Handy und der siebten App auf dem Tablet erscheint eine weitere Seite. Klicke zum Blättern auf die Punkte über dem unteren Balken.
+Öffne [apps.lua](../games/linden/devices/apps.lua). Die Listen `phone` und `tablet` bestimmen die Reihenfolge der Apps. Füge bei einem oder beiden Geräten den Eintrag `"treff"` hinzu. Auf eine Seite passen zwei Reihen mit insgesamt acht Apps auf dem Telefon oder zwölf auf dem Tablet. Weitere Apps erzeugen eine neue Seite. Klicke zum Blättern auf die Punkte über dem unteren Balken.
 
 Unter `screens` erhält die App einen Eintrag. Dieses Beispiel zeigt den Ort der Figur an und lässt sie mit der vorhandenen Spielaktion winken.
 

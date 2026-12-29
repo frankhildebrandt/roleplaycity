@@ -29,6 +29,10 @@ function Text.length(value)
     return #value:gsub("[\128-\191]", "")
 end
 
+function Text.initial(value)
+    return (value:match("^" .. glyph) or ""):upper()
+end
+
 function Text.append(value, code)
     local letter = encode(code)
     if not letter or Text.length(value) >= Text.limit then return value, false end

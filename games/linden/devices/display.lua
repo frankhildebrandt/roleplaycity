@@ -10,9 +10,17 @@ local function header(ui, hud, view)
     Icons.round(ui, "back", "back", 32, 57, 17, 0xdfeae7, teal)
     Icons.round(ui, "close", "close", ui.w-32, 57, 17, 0xe7eeed, ink)
     if hud.app == "thread" then
-        local contact = view.inbox.contacts[hud.number]
-        ui:text(contact.name, 62, 48, 20, ink, ui.w-165, nil, "bold")
-        ui:text(contact.number, 62, 69, 15, soft)
+        local contact = view.inbox:thread(hud.number)
+        local space = ui.w - (contact.saved and contact.slot and 204 or 165)
+        local note = contact.number .. (not contact.slot and contact.saved and "  ·  Offline" or "")
+        if contact.group then
+            note = contact.memberLabel
+            Icons.round(ui, "members", "groups", ui.w-78, 57, 18, teal)
+        elseif contact.saved then
+            Icons.round(ui, "block", "more", ui.w-(contact.slot and 122 or 78), 57, 17, 0xdfeae7, teal)
+        end
+        ui:text(contact.name, 60, 48, 20, ink, space, nil, "bold")
+        ui:text(note, 60, 69, 15, soft, space)
         if contact.slot then Icons.round(ui, "dial", "call", ui.w-78, 57, 18, teal) end
     else
         ui:text(Apps.screens[hud.app].title, 62, 57, 23, ink, ui.w-121, nil, "bold")
@@ -59,7 +67,7 @@ return function(hud, view, time)
     else
         header(ui, hud, view)
         if hud.app == "thread" then
-            Thread.draw(ui, view.inbox.contacts[hud.number], hud, time)
+            Thread.draw(ui, view.inbox:thread(hud.number), hud, time)
         else
             Apps.screens[hud.app].draw(ui, view, hud, time)
         end
