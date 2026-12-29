@@ -50,5 +50,7 @@ class Waist:
         back_panel = fade(0, 0.060, points[:, 2])
         height = points[:, 1] - self.hip
         tuck[:, 2] -= 0.016 * back_panel * fade(-0.027, 0.055, height)
-        tuck[:, 2] *= 1 - 0.88 * back_panel * fade(0.078, -0.003, height)
+        seat = back_panel * fade(0.048, 0.0, height)
+        tuck[:, 2] *= 1 - seat
+        tuck[:, 1:] += (seat * fade(-0.085, -0.026, height))[:, None] * [0.016, 0.010]
         shell.export(self.model, name, draped=True, backEase=back, underShirt=tuck)

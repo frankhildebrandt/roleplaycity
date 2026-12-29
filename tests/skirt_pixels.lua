@@ -2,6 +2,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Studio = require("tests.studio")
+local tucked = {tucked = true, tuckedHeels = true}
 
 -- The shorts normally share the outer dye. Give only the lining a contrasting test color.
 local function lining(fit, color)
@@ -16,7 +17,7 @@ end
 local function capture(renderer, body, pose, color)
     local name = "skirts-layers.raw"
     local original = Wardrobe.fit
-    if pose == "tucked" then Wardrobe.fit = lining(original, color) end
+    if tucked[pose] then Wardrobe.fit = lining(original, color) end
     Studio.sheet(renderer, name, 5, 4, function(p, i)
         local look = Look.neutral()
         look.body, look.top, look.outfit, look.trousers = body, 30, 8, 8
@@ -38,12 +39,12 @@ local function capture(renderer, body, pose, color)
         if pose == "walk" then p.lead, p.speed, p.yaw = 76, 1.55, 2.95 end
         if pose == "sprint" then p.lead, p.speed, p.yaw = 90, 7.6, 0.65 end
         if pose == "seat" then p.state.sitting, p.tilt = true, math.rad(-24) end
+        if pose == "knees" or pose == "tuckedHeels" then look.height, look.shoeCut = 9, 46 end
         if pose == "knees" then
-            look.height, look.shoeCut, look.fitness = 9, 46, 1
-            look.belly, look.armSize, look.thighGap = 9, 9, 9
+            look.fitness, look.belly, look.armSize, look.thighGap = 1, 9, 9, 9
             p.state.sitting, p.yaw, p.tilt = true, 0.12, math.rad(-46)
         end
-        if pose == "tucked" then
+        if tucked[pose] then
             look.top, look.outfit, look.trousers, look.stockingsColor = 1, 4, 4, 3
             p.state.sitting, p.yaw = true, math.pi
         end
@@ -102,8 +103,9 @@ end
 
 return function(renderer)
     local w, h = window.renderSize()
+    local poses = {"slim", "broad", "mixed", "walk", "sprint", "seat", "knees", "tucked", "tuckedHeels"}
     for body = 1, 2 do
-        for _, pose in ipairs({"slim", "broad", "mixed", "walk", "sprint", "seat", "knees", "tucked"}) do
+        for _, pose in ipairs(poses) do
             local a, b = capture(renderer, body, pose, 8), capture(renderer, body, pose, 12)
             assert(#a == w * h * 4 and #a == #b)
             for cut = 2, 21 do
@@ -112,7 +114,7 @@ return function(renderer)
                 if pose == "slim" then
                     assert(first < 0.28 and count > 0.08 * w * h / 20, label .. " missing cloth")
                     standing(widths, h / 4, cut, label)
-                elseif pose == "tucked" then
+                elseif tucked[pose] then
                     assert(count == 0, label .. " lining visible below shirt")
                 else
                     assert(first > (pose == "seat" and 0.32 or 0.50), label .. " exposed thigh")
@@ -124,5 +126,5 @@ return function(renderer)
             end
         end
     end
-    print("PASS skirts | 320 rendered silhouettes, linings and hosiery layers")
+    print(("PASS skirts | %d rendered silhouettes, linings and hosiery layers"):format(40 * #poses))
 end
