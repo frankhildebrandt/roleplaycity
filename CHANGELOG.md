@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.50 · Spiegel im Salon, Licht auf der Straße](cmd/lindenbote/history/2026.12.50.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587553491725848627) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/3fd356ba74742b23fbcb6457cc8cc9fed8046392)
+
 - **[2026.12.49 · Am Steuer durch Klint](cmd/lindenbote/history/2026.12.49.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587539524576215082) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/1cef23f78dbb057c6b7d0e954f8e67d748776818)
 
 - **[2026.12.48 · Wenn am Ravenmere Park die Lichter angehen](cmd/lindenbote/history/2026.12.48.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587530716118392985) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/2c6401be147e7640c2347cdbbb0b6910890c4e3a)
