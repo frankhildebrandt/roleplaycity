@@ -4,7 +4,7 @@
 #include <raymath.h>
 
 namespace rpc::tattoos {
-constexpr int designs = 296;
+constexpr int designs = 308;
 constexpr int layerBytes = 14;
 
 // IDs in the catalogue start at one. Only these designs have a prepared horizontal join.

@@ -21,6 +21,17 @@ local function slider(self, l, index, x)
     if self:edit(field,value,self.slid) then self.slid = true end
 end
 
+-- Stay in the same column when wrapping past the last, partly filled row.
+local function styleRow(page, direction)
+    local columns = Layout.styleColumns
+    local first = (page-1)%columns+1
+    local last = #Catalog.groups-(#Catalog.groups-first)%columns
+    local target = page+direction*columns
+    if target < first then return last end
+    if target > last then return first end
+    return target
+end
+
 local function browse(self, l, click, x, y)
     local pressed = input.pressed
     if pressed(key.escape) or pressed(string.byte("F")) or click and UI.hit(l.close,x,y) then
@@ -29,8 +40,13 @@ local function browse(self, l, click, x, y)
     if pressed(key.enter) then return self:browse(self.catalogue) end
     local wheel = input.wheel()
     local step = (pressed(key.left) or wheel > 0) and -1 or (pressed(key.right) or wheel < 0) and 1
-        or pressed(key.up) and -4 or pressed(key.down) and 4 or 0
-    self.catalogue = (self.catalogue-1+step)%#Catalog.groups+1
+    if step then
+        self.catalogue = (self.catalogue-1+step)%#Catalog.groups+1
+    elseif pressed(key.up) then
+        self.catalogue = styleRow(self.catalogue, -1)
+    elseif pressed(key.down) then
+        self.catalogue = styleRow(self.catalogue, 1)
+    end
     if not click then return end
     for i, area in ipairs(l.groups) do
         if UI.hit(area,x,y) then return self:browse(i) end

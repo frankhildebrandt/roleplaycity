@@ -82,6 +82,8 @@ inline void strength(int body) {
     levels(
         [&](int percent) { return code(165, body, face, 275, 18, body == 1 ? 9 : 10, 1365, 1365, percent); });
     levels([&](int percent) { return probe.place(body, 236, 155, 54, body == 1 ? 9 : 4, percent); });
+    for (int id = 297; id <= 308; ++id)
+        levels([&](int percent) { return code(id, body, face, 150, 19, 9, 1365, 1365, percent); });
 
     // One half-strength stroke should stay half-strength across the seam.
     // Two separate half-strength layers leave one quarter of the base skin visible.

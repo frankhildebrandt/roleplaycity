@@ -3,6 +3,7 @@ local Camera = require("games.linden.tattoos.camera")
 local Layer = require("games.linden.tattoos.layer")
 local Rack = require("games.linden.tattoos.rack")
 local Layout = {tabs = {"Kopf", "Rumpf", "Arme", "Hände", "Beine", "Füße"}, starts = {1, 11, 25, 33, 37, 45}}
+Layout.styleColumns = 4
 
 local function rect(x, y, w, h)
     return {x = x, y = y, w = w, h = h, cx = x+w/2, cy = y+h/2}
@@ -33,9 +34,10 @@ function Layout.new(studio)
     Rack.layout(layout, studio and Camera.close(studio.editor.preview))
     if studio and studio.catalogue then
         layout.groups, layout.bands = {}, {}
-        local step = 512 / math.ceil(#Catalog.groups/4)
+        local columns = Layout.styleColumns
+        local step = 512 / math.ceil(#Catalog.groups/columns)
         for i = 1, #Catalog.groups do
-            layout.groups[i] = row(66+math.floor((i-1)/4)*step, step-5, 1+(i-1)%4, 4)
+            layout.groups[i] = row(66+math.floor((i-1)/columns)*step, step-5, 1+(i-1)%columns, columns)
         end
         for i = 1, #Catalog.bands do
             layout.bands[i] = row(i <= 8 and 619 or 671, 47, 1+(i-1)%8, 8, 3)

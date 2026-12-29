@@ -2,18 +2,24 @@ local symbols = require("games.linden.symbols")
 local Layer = require("games.linden.tattoos.layer")
 local Catalog = require("games.linden.tattoos.catalog")
 
-assert(#Catalog.groups == 32 and #Catalog.names == 296 and #Catalog.bands == 16)
+local sheets = {
+    atelier = {offset=64, count=100, perPage=10},
+    abgrund = {offset=164, count=100, perPage=10},
+    schicht = {offset=264, count=32, perPage=8},
+    betrieb = {offset=296, count=12, perPage=4},
+}
+assert(#Catalog.groups == 35 and #Catalog.names == 308 and #Catalog.bands == 16)
 local index, wraps = 0, 0
 for page, group in ipairs(Catalog.groups) do
-    assert(#group.ids == ((page <= 8 or page > 28) and 8 or 10))
+    local sheet = group.sheet
+    local expected = sheet and sheets[sheet.name]
+    assert(#group.ids == (expected and expected.perPage or 8))
     for _, id in ipairs(group.ids) do
         index = index + 1
         assert(id == index and Catalog.pages[id] == page and #Catalog.names[id] > 0)
         if id > 64 then
-            local sheet = group.sheet
-            assert(sheet.name == (id <= 164 and "atelier" or id <= 264 and "abgrund" or "schicht"))
-            assert(sheet.count == (id <= 264 and 100 or 32))
-            assert(sheet.offset == (id <= 164 and 64 or id <= 264 and 164 or 264))
+            assert(expected and sheet.count == expected.count and sheet.offset == expected.offset)
+            assert(id > expected.offset and id <= expected.offset+expected.count)
         end
         if Layer.canWrap(id) then
             wraps = wraps + 1
@@ -41,9 +47,10 @@ end
 assert(index == Layer.count and wraps == 16)
 assert(Catalog.names[264] == "Keine Reue" and Catalog.names[265] == "Last am Haken")
 assert(Catalog.names[296] == "Kaiserpfau")
+assert(Catalog.names[297] == "Klammerherz" and Catalog.names[308] == "Fingerhutstrauß")
 local data = {motif=33, face=41051, u=274, v=3203, body=1, size=105, dye=9, angle=0}
 assert(Layer.encode(data) == "W91f001A1R4Io3")
-for field, bad in pairs({strength=0, dye=11, size=351, angle=360, wrap=true, motif=297}) do
+for field, bad in pairs({strength=0, dye=11, size=351, angle=360, wrap=true, motif=309}) do
     local prev = data[field]
     data[field] = bad
     assert(not Layer.valid(Layer.encode(data)))
@@ -51,4 +58,4 @@ for field, bad in pairs({strength=0, dye=11, size=351, angle=360, wrap=true, mot
 end
 data.motif, data.size, data.wrap = 244, 1001, true
 assert(not Layer.valid(Layer.encode(data)))
-print("PASS tattoo catalog | 296 designs, 16 bands, 10 inks and 20 strengths for both rigs")
+print("PASS tattoo catalog | 308 designs, 16 bands, 10 inks and 20 strengths for both rigs")

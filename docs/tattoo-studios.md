@@ -11,7 +11,7 @@ Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herant
 
 ## Ein Motiv platzieren
 
-Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 296 Motive in 32 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md) sowie 32 aus [Schichtwechsel](rollenmode-ink.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
+Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 308 Motive in 35 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md), 32 aus [Schichtwechsel](rollenmode-ink.md) und zwölf [Fundstücke](betriebsmode-tinte.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
 - Mit einem kurzen **Linksklick** setzt du ein Motiv auf die Haut. Ein weiterer Klick versetzt den Entwurf. Das funktioniert auch mit Kleidung. Klickst du auf einen Ärmel oder Träger, sitzt die Tinte auf der Haut darunter. Die blickdichte Grundschicht am Unterkörper bleibt ausgespart.
 - Ziehe mit der **linken oder mittleren Maustaste**, um die Ansicht zu verschieben. Mit **Umschalt + Linksziehen** oder der **rechten Maustaste** drehst und neigst du die Kamera.
@@ -19,7 +19,7 @@ Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 296 Motiv
 - **Q** und **E** wechseln zwischen 48 Kameraansichten. **Tab** springt zur nächsten Körpergruppe.
 - Mit **F** öffnest du **Alle Stile**. Wähle eine Kategorie oder direkt eines der 16 [Rundumbänder](tattoo-umlauf.md). Mit den Pfeiltasten und **Enter** gelangst du zu den Motiven der gewählten Kategorie. **Esc** schließt zunächst die Übersicht.
 - **Tintenstärke** regelt die Deckkraft des Entwurfs in Fünferschritten von 5 bis 100 Prozent. Schon gestochene Schichten bleiben unverändert. **Rundum** wiederholt geeignete Motive nahtlos auf der ausgewählten Gliedmaße. Die Drehung verschiebt den Anfang um den Umfang. Auf ungeeigneten Flächen bleibt das Einzelmotiv sichtbar.
-- Stelle Größe (12 bis 350 mm, bei Motiven aus Abgrund und Schichtwechsel bis zu 1.000 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
+- Stelle Größe (12 bis 350 mm, ab Motiv 165 bis zu 1.000 mm) und Drehung (0 bis 359 Grad) mit den Reglern ein. **↑** und **↓** ändern die Größe millimeterweise. **←** und **→** wechseln das Motiv.
 - Mit **V** wechselst du zwischen der stilisierten Studioansicht und deiner Kleidung. So kannst du die Position auch unter einem Kleidungsstück prüfen. Kamera, Pose und Entwurf bleiben erhalten.
 - Klicke auf einen der 20 Kleidungsplätze neben der Figur, um das Teil in der Vorschau auszublenden. Ein zweiter Klick zeigt es wieder. Beim Wechsel mit **V** bleibt die Auswahl erhalten. Sie endet mit dem Studiobesuch und verändert deine Garderobe nicht.
 - Wenn du **Wäsche oben** ausblendest, erscheint das blickdichte Studiocover. Bei **Wäsche unten** bleibt die Grundschicht sichtbar. Ein Badeanzug belegt beide Wäscheplätze und lässt sich über jeden der beiden umschalten. Separat angelegte Badeteile kannst du einzeln ein- und ausblenden.
@@ -48,7 +48,7 @@ Der Client prüft Reihenfolge und Prüfsummen. Eine [Hintergrundaufgabe](../nati
 
 Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs bisherigen Grundflächen und die Motivnummern bleiben erhalten. Eine siebte Fläche ergänzt die bislang abgeschnittene Kante am Bund. Sie dient nur der Zuordnung und wird nie gezeichnet. Die [Abwicklung](../native/graphics/ink_patch.hpp) folgt den verbundenen Dreiecken um Rundungen und über Texturgrenzen hinweg. Der [Renderer](../native/graphics/ink_canvas.cpp) berechnet die Schichten in kleinen Kacheln vor und verwendet die vorhandenen Hauttexturen. Nur der aktive Entwurf wird beim Verschieben neu aufgebaut.
 
-Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die Motive 33–64, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow. Die [Bauanleitung für Schichtwechsel](rollenmode-ink.md#reproduzieren-und-prüfen) beschreibt die Motive 265–296 und die Aufnahmen auf beiden Modellen.
+Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die Motive 33–64, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow. Die Bauanleitungen für [Schichtwechsel](rollenmode-ink.md#reproduzieren-und-prüfen) und [Fundstücke](betriebsmode-tinte.md#bauen-und-prüfen) beschreiben die Motive 265–296 und 297–308 sowie die Aufnahmen auf beiden Modellen.
 
 ## Modelle neu bauen
 

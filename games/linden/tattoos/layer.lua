@@ -1,5 +1,5 @@
 local symbols = require("games.linden.symbols")
-local Layer = {bytes = 14, batch = 24, initial = 1, count = 296}
+local Layer = {bytes = 14, batch = 24, initial = 1, count = 308}
 local triangles = {52882, 53416}
 local bands = {[65]=true, [69]=true, [122]=true, [127]=true, [131]=true, [132]=true}
 for i = 235, 244 do bands[i] = true end

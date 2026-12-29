@@ -74,15 +74,16 @@ def pigments(small):
     yield Image.merge("RGBA", (grey, grey, grey, alpha))
 
 
-def swatches(art):
+def swatches(art, count=len(MOTIFS)):
     """Pack every dye consecutively, allowing a new dye to begin mid-row."""
-    result = Image.new("RGBA", (32*SMALL, 32*SMALL))
-    small = art.resize((8*SMALL, 13*SMALL), Image.Resampling.LANCZOS)
+    rows = (10*count+31)//32
+    result = Image.new("RGBA", (32*SMALL, rows*SMALL))
+    small = art.resize((8*SMALL, art.height//CELL*SMALL), Image.Resampling.LANCZOS)
     for dye, sheet in enumerate(pigments(small)):
-        for i in range(len(MOTIFS)):
+        for i in range(count):
             x, y = i%8*SMALL, i//8*SMALL
             tile = sheet.crop((x, y, x+SMALL, y+SMALL))
-            index = dye*len(MOTIFS) + i
+            index = dye*count + i
             result.paste(tile, (index%32*SMALL, index//32*SMALL))
     return result
 
