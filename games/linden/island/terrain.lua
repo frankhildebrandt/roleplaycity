@@ -1,6 +1,7 @@
 local Atlas = require("games.linden.island.atlas")
 local Buckets = require("engine.world.buckets")
 local shore = require("games.linden.island.shore")
+local Water = require("games.linden.island.water")
 local Lanes = require("games.linden.island.lanes")
 local Surface = require("games.linden.island.streets.surface")
 local Asphalt = require("games.linden.places.asphalt.floors")
@@ -11,7 +12,7 @@ local Forecourts = require("games.linden.island.forecourts")
 
 local Summer = require("games.linden.places.summer.grounds")
 local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
-local Terrain = {step = 2, sea = -3, bed = require("games.linden.island.cellar").bed}
+local Terrain = {step = 2, sea = Water.sea, level = Water.level, bed = require("games.linden.island.cellar").bed}
 
 local function fade(t)
     t = min(1, max(0, t))
@@ -49,6 +50,7 @@ local function elevation(x, z, distance)
     if distance >= 220 then return height end
     local coast = fade((distance - 8) / 212)
     local shelf = Terrain.sea + distance * (0.055 + 0.015 * sin(x / 210 + z / 230))
+    if distance < 30 then shelf = shelf + (Water.level(x, z) - Terrain.sea) * (1 - fade(distance/30)) end
     return shelf + (height - shelf) * coast
 end
 
@@ -68,7 +70,7 @@ platform(1303, -2413, 35, 40, 0.5, 10)
 
 local function natural(x, z)
     local distance = shore(x, z)
-    if distance < 0 then return Terrain.sea + max(-9, distance * 0.07), distance end
+    if distance < 0 then return Water.bed(x, z, distance), distance end
     local y = elevation(x, z, distance)
     local list = pads:at(x, z)
     if list then
@@ -81,7 +83,7 @@ local function natural(x, z)
             end
         end
     end
-    if distance < 30 then y = min(y, Terrain.sea + distance * 0.2) end
+    if distance < 30 then y = min(y, Water.level(x, z) + distance * 0.2) end
     return y, distance
 end
 
@@ -269,7 +271,7 @@ function Terrain.sampler(bare)
 end
 
 function Terrain.blocked(x, z)
-    return interpolate(x, z, contact) < Terrain.sea + 0.18
+    return interpolate(x, z, contact) < Water.level(x, z) + 0.18
 end
 
 return Terrain

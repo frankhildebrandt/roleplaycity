@@ -3,7 +3,7 @@ local inlet = require("games.linden.places.marsh.inlet")
 local Buckets = require("engine.world.buckets")
 local floor, min, max = math.floor, math.min, math.max
 local band, radius = 96, 220
-local coasts, scan = Buckets.new(band), {}
+local coasts, scan, empty = Buckets.new(band), {}, {}
 
 local function outline(points)
     local a = points[#points]
@@ -25,8 +25,9 @@ for _, lake in ipairs(Atlas.lakes) do outline(lake) end
 
 -- Even/odd crossing also cuts inlets and lake shores out of the land mass.
 return function(x, z)
-    local lines = scan[floor(z / band)]
-    if not lines or x < Atlas.bounds.left or x > Atlas.bounds.right then return -radius end
+    -- Even beyond the last crossing band, nearby edges still shape the seabed and waves.
+    local lines = scan[floor(z / band)] or empty
+    if x < Atlas.bounds.left or x > Atlas.bounds.right then return -radius end
     local land = false
     for i = 1, #lines do
         local l = lines[i]

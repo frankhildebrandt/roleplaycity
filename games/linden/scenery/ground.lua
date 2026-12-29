@@ -98,7 +98,7 @@ function Ground.patch(p)
             end
         end
     end
-    if dry then
+    if dry or p.near then
         if p.near then alleys(g, p, samples, n) end
         g:grid(p.x, p.z, step, n, samples, true)
     end

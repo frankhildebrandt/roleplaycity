@@ -9,7 +9,7 @@ local function ground(actor, outside, moisture)
     if not outside then return "inside" end
     local x, z = actor.x, actor.z
     local height, biome = Terrain.sample(x, z)
-    if height < Terrain.sea + 0.22 then return "wet" end
+    if height < Terrain.level(x, z) + 0.22 then return "wet" end
     local gap = Lanes.nearest(x, z)
     if gap <= 0 or biome == "town" then return moisture > 0.66 and "wet" or "stone" end
     if gap < 1 or biome == "rock" then return "gravel" end

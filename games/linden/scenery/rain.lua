@@ -9,7 +9,7 @@ end
 
 -- A column ends on the highest solid. Older quay interiors have walls but no roof collider.
 function Rain.surface(world, x, z, sample)
-    local y = math.max(Terrain.sea, sample and sample(x, z) or world:height(x, z))
+    local y = math.max(Terrain.level(x, z), sample and sample(x, z) or world:height(x, z))
     local cell = world.grid:at(x, z)
     if not cell then return y end
     for _, shop in ipairs(cell.shops) do
