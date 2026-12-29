@@ -7,7 +7,7 @@ namespace rpc::gpu {
 void Film::setup() {
     scene.reset();
     w = h = 0;
-    print = ScreenPass("film.fs", displayFormat);
+    print(displayFormat);
     bloom.setup();
     shafts.setup();
     occlusion.setup();
@@ -16,6 +16,10 @@ void Film::setup() {
     iris.setup();
     linear = clampSampler(SDL_GPU_FILTER_LINEAR);
     nearest = clampSampler(SDL_GPU_FILTER_NEAREST);
+}
+
+void Film::print(SDL_GPUTextureFormat format) {
+    press = ScreenPass("film.fs", format);
 }
 
 // The textures depend on the chosen effects, so the next frame creates them again.
@@ -81,7 +85,7 @@ void Film::develop(SDL_GPUTexture* output, const PostCamera& camera, const Sight
                                                 {near ? seen.albedo : scene.get(), nearest.get()},
                                                 {pupil ? pupil : scene.get(), nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
-    print.draw(output, inputs, uniforms);
+    press.draw(output, inputs, uniforms);
     memory.record(camera, scene.get(), seen);
 }
 } // namespace rpc::gpu

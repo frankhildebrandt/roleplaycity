@@ -1,6 +1,7 @@
 local Tiles = require("engine.client.tiles")
 local Objects = require("engine.client.objects")
 local Lens = require("engine.client.lens")
+local Lawns = require("engine.client.lawns")
 local Mirrors = require("engine.client.mirrors")
 local Shadows = require("engine.client.shadows")
 local shader = require("engine.client.shader")
@@ -17,7 +18,10 @@ function Scene.new(world, style, fonts)
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
+        marks = style.scenery.marks and style.scenery.marks.new(),
+        wake = style.scenery.wake and style.scenery.wake.new(),
         shadows = Shadows.new(style.shadowSize),
+        lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn),
         mirrors = world.objects and style.scenery.mirrors and Mirrors.new(style.scenery.mirrors),
     }, Scene)
 end
@@ -37,6 +41,7 @@ function Scene:configure(graphics)
         self.renderer:shadowSize(size)
         self.shadows = Shadows.new(size)
     end
+    self.renderer:showLawn(graphics.grass or false)
     self.renderer:lampShadows(self.detail > 1)
     self.renderer:grain(graphics.grain or ({256, 512, 1024, 2048})[self.detail])
 end
@@ -48,6 +53,7 @@ function Scene:replace(world, reload)
     self.tiles = Tiles.new(world.grid, self.style.scenery)
     self.objects:replace(world.objects, reload)
     self.world = world
+    if self.lawns then self.lawns:forget() end
 end
 
 -- Rebuild the draw list here so the next frame can start drawing as soon as the camera moves.
@@ -212,6 +218,14 @@ function Scene:lights(climate)
     end
 end
 
+-- Distant plants are pictures of the near ones. Take them once, ahead of the first frame that shows a horizon.
+function Scene:portray()
+    local portraits = self.style.scenery.portraits
+    if not portraits or self.portrayed then return end
+    self.portrayed = true
+    self.renderer:portraits(portraits())
+end
+
 -- Chimneys and drains only change with the loaded tiles.
 function Scene:steam()
     local plumes, tiles = self.style.scenery.plumes, self.tiles
@@ -228,6 +242,7 @@ function Scene:render(player, actors, camera, time, guides)
     if climate then
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
+        if style.lightning then renderer:lightning(style.lightning(climate, player.x, player.z, self.graphics and self.graphics.dim)) end
     end
     local distance = camera.sight or (self.horizon and self.horizon:visibility(self.tiles.now)) or self.sight or 3140
     if distance ~= self.appliedSight then
@@ -237,6 +252,14 @@ function Scene:render(player, actors, camera, time, guides)
     if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
     self:lights(climate)
     self:steam()
+    self:portray()
+    if self.marks and self.graphics and self.graphics.film.tracks then
+        self.marks:update(renderer, self.world, actors, self.avatars, camera.eye, time)
+    end
+    if self.wake and self.graphics and self.graphics.film.steam then
+        self.wake:update(renderer, self.world, camera.eye, time)
+    end
+    if self.lawns and self.graphics and self.graphics.grass then self.lawns:update(renderer, self.world.grid, camera.eye) end
     if self.horizon and self.skyline ~= self.horizon.lamps then
         self.skyline = self.horizon.lamps
         renderer:skyline(self.skyline)

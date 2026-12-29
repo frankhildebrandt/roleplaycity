@@ -13,14 +13,14 @@
 namespace rpc::gpu {
 namespace {
 // Must match the number in shaders/steam.vs.
-constexpr Uint32 puffs = 24;
+constexpr Uint32 puffsPerPlume = 24;
 
 // A source reaches its full power within about a second.
 constexpr float pace = 0.01f;
 
 // The alpha of collected light holds the share that came from the surroundings. Steam keeps it.
-SDL_GPUGraphicsPipeline* createPipeline() {
-    const ShaderHandle vertex(loadShader("steam.vs")), fragment(loadShader("steam.fs"));
+SDL_GPUGraphicsPipeline* createPipeline(const char* name) {
+    const ShaderHandle vertex(loadShader(name)), fragment(loadShader("steam.fs"));
     SDL_GPUColorTargetDescription output{};
     output.format = lightFormat;
     output.blend_state.enable_blend = true;
@@ -43,7 +43,9 @@ SDL_GPUGraphicsPipeline* createPipeline() {
 }
 } // namespace
 
-Steam::Steam() : pipeline(createPipeline()), nearest(clampSampler(SDL_GPU_FILTER_NEAREST)) {}
+Steam::Steam()
+    : plumePipeline(createPipeline("steam.vs")), puffPipeline(createPipeline("puffs.vs")),
+      nearest(clampSampler(SDL_GPU_FILTER_NEAREST)), buffer(Uint32(Puffs::limit * sizeof(Puff))) {}
 
 int Steam::select(Vector3 eye, std::array<Plume, limit>& selected) const {
     const auto far = [&](const Plume& plume) { return Vector3Distance(plume.position, eye); };
@@ -59,12 +61,27 @@ int Steam::select(Vector3 eye, std::array<Plume, limit>& selected) const {
     return int(ranked.size());
 }
 
+// Return how many puffs there are to draw.
+Uint32 Steam::publishPuffs(const Frame& frame) {
+    const auto visible = puffs.visible(frame.eye, frame.time);
+    if (visible.empty()) return 0;
+    const auto bytes = std::as_bytes(visible);
+    buffer.stage(bytes);
+    auto* pass = SDL_BeginGPUCopyPass(commands());
+    if (!pass) return 0;
+    buffer.copy(pass, Uint32(bytes.size()));
+    SDL_EndGPUCopyPass(pass);
+    return Uint32(visible.size());
+}
+
 void Steam::draw(SDL_GPUTexture* light, const Haze& haze) {
     approach(plumes, wanted, pace);
     const bool submerged = haze.frame.fogDistance < 0;
-    if (!shown || plumes.empty() || submerged || !haze.depth) return;
+    if (!shown || submerged || !haze.depth) return;
+    const auto drifting = publishPuffs(haze.frame);
     Draw draw{haze.lamps.count(), {}};
-    const int count = select(haze.frame.eye, draw.plumes);
+    const auto rising = Uint32(select(haze.frame.eye, draw.plumes)) * puffsPerPlume;
+    if (rising + drifting == 0) return;
 
     SDL_GPUColorTargetInfo target{};
     target.texture = light;
@@ -75,16 +92,21 @@ void Steam::draw(SDL_GPUTexture* light, const Haze& haze) {
         SDL_LogWarn(SDL_LOG_CATEGORY_GPU, "Begin steam pass: %s", SDL_GetError());
         return;
     }
-    auto* entries = haze.lamps.entries();
+    const std::array storage{haze.lamps.entries(), buffer.get()};
     const SDL_GPUTextureSamplerBinding inputs[]{{haze.depth, nearest.get()}, haze.daylight[2]};
     const std::array scale{haze.depthScale.x, haze.depthScale.y, 0.0f, 0.0f};
-    SDL_BindGPUGraphicsPipeline(pass.get(), pipeline.get());
-    SDL_BindGPUVertexSamplers(pass.get(), 0, haze.daylight.data(), Uint32(haze.daylight.size()));
-    SDL_BindGPUVertexStorageBuffers(pass.get(), 0, &entries, 1);
-    SDL_BindGPUFragmentSamplers(pass.get(), 0, inputs, Uint32(std::size(inputs)));
     SDL_PushGPUVertexUniformData(commands(), 0, &haze.frame, sizeof(haze.frame));
     SDL_PushGPUVertexUniformData(commands(), 1, &draw, sizeof(draw));
     SDL_PushGPUFragmentUniformData(commands(), 0, &scale, sizeof(scale));
-    SDL_DrawGPUPrimitives(pass.get(), 4, Uint32(count) * puffs, 0, 0);
+    const auto paint = [&](const PipelineHandle& pipeline, Uint32 buffers, Uint32 count) {
+        if (count == 0) return;
+        SDL_BindGPUGraphicsPipeline(pass.get(), pipeline.get());
+        SDL_BindGPUVertexSamplers(pass.get(), 0, haze.daylight.data(), Uint32(haze.daylight.size()));
+        SDL_BindGPUVertexStorageBuffers(pass.get(), 0, storage.data(), buffers);
+        SDL_BindGPUFragmentSamplers(pass.get(), 0, inputs, Uint32(std::size(inputs)));
+        SDL_DrawGPUPrimitives(pass.get(), 4, count, 0, 0);
+    };
+    paint(plumePipeline, 1, rising);
+    paint(puffPipeline, 2, drifting);
 }
 } // namespace rpc::gpu

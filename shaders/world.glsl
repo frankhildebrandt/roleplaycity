@@ -36,18 +36,28 @@ vec3 position;
 #include "water.glsl"
 #include "sea_waves.glsl"
 #include "swash.glsl"
+#include "wind.glsl"
 #include "weather.glsl"
 #include "spray.glsl"
 #include "surroundings.glsl"
 #include "sheen.glsl"
 #include "lamps.glsl"
 #include "objects.glsl"
+#include "cards.glsl"
+#include "portrait.glsl"
+
+const int BLADE = 0x30;   // grass of the lawn, which only shaders/grass.vs draws
+
 
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
-// Only the two foliage tags are submitted to the dedicated cutout pipeline, and only clear panes to their own.
+// Only the two foliage tags are submitted to the dedicated cutout pipeline, and clear panes, cards and grass to their own.
 #if defined(RPC_PANE)
     return 0x3e;
+#elif defined(RPC_CARD)
+    return CARD;
+#elif defined(RPC_GRASS)
+    return BLADE;
 #elif defined(RPC_GPU) && defined(RPC_CUTOUT) && !defined(RPC_FADE)
     return tint.a < (float(0x20 + NEEDLES) - 0.5) / 255.0 ? 0x20 + LEAVES : 0x20 + NEEDLES;
 #else
@@ -111,6 +121,7 @@ vec3 roomLight() {
 #include "sea.glsl"
 #include "panes.glsl"
 #include "immersion.glsl"
+#include "fountain.glsl"
 
 void main() {
 #if defined(RPC_FADE) || !defined(RPC_GPU)
@@ -133,7 +144,7 @@ void main() {
         return;
     }
     if (surface == 13) {
-        finalColor = secondary.y < 2.0 ? rainColor() : sprayColor();
+        finalColor = secondary.y < 0.0 ? fountainColor() : secondary.y < 2.0 ? rainColor() : sprayColor();
         return;
     }
     float dist = length(offset);
@@ -164,11 +175,15 @@ void main() {
     float paving = 0.0, metal = 0.0;
     int layer = tag() - 0x20;
     bool pavingStone = tagged(0x17) || tagged(0x1e);
-    bool leaf = layer == LEAVES || layer == NEEDLES;
+    bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD) || tagged(BLADE);
     Finish finish = Finish(n, 0.0, 1.0);
     if (tagged(0x10)) landscape(dist, base, finish, paving);
     else if (tagged(0x11)) distantGround(base, n);
     else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
+#ifdef RPC_GRASS
+    else if (tagged(BLADE)) blade(dist, base, finish);
+#endif
+    else if (tagged(CARD)) portrait(normal, uv, v, base, finish);
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
@@ -195,11 +210,12 @@ void main() {
         wear(dist, traffic, edge, sealed, base, finish);
     }
     n = finish.normal;
+    vec3 facet = tagged(CARD) ? n : normalize(normal);
     base = linear(max(base, 0.0));
 
-    vec2 around = surroundings(normalize(normal));
+    vec2 around = surroundings(facet);
     float open = around.x, hollow = finish.open * gorge(around, dist);
-    float visible = sunlight(normalize(normal));
+    float visible = sunlight(facet);
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
     if (!submerged() && ground && weather.w > 0.005 && n.y > 0.72) {
@@ -243,8 +259,8 @@ void main() {
     if (tagged(0x01)) rgb = linear(tint.rgb) * 1.9;
     if (tagged(0x18)) rgb = mix(rgb * vec3(0.36, 0.47, 0.72), linear(tint.rgb) * 5.0, skySun.w);
     if (tagged(0x3f)) rgb += linear(tint.rgb) * (0.12 * skySun.w);
-    if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
-    if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
+    if (tagged(0x03)) rgb = waterColor(v, dist, visible, POOL, 0.55 * waves());
+    if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), waves());
     if (surface == 12) rgb += linear(texel) * glow * (emission * skySun.w);
     diffuse = withoutGlow(diffuse, dark, rgb);
     if (surface == 12 && onGlass()) {

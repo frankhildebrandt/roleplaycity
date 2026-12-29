@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1616 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1648 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
@@ -14,13 +14,17 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | world.vs | world.fs | Frame, Draw 2192 | Frame, Draw 48 | Szene oder Spiegelbild |
 | world.vs | transition.fs | Frame, Draw 2192 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
 | world.vs | canopy.fs | Frame, Draw 2192 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
+| world.vs | card.fs | Frame, Draw 2192 | Frame, Draw 48 | Bilder ferner Bäume, dazu als 15. Textur alle Ansichten aus `Portraits` |
+| grass.vs | grass.fs | Frame, Kacheln 160 | Frame, Draw 48 | Halme ohne Vertexdaten. Vertextexturen: Boden aus `Lawn` und das Höhenbild von oben |
 | world.vs | pane.fs | Frame, Draw 2192 | Frame, Draw 48 | Klares Glas über der fertigen Szene, schreibt weder Tiefe noch Bewegung oder Eigenfarbe |
 | caster.vs | cover.fs | Frame, Draw 2192 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2192 | keine | Tiefe |
 | person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
 | person.vs | depth.fs | Frame, Placement 160, Former 3600, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
+| tracks.vs | tracks.fs | Frame | Frame, 16 | Fußabdrücke und Reifenspuren als Faktor auf dem fertigen Licht der Szene. Vertex-Speicher: `Marks`, Vertextextur: Rauschen |
 | steam.vs | steam.fs | Frame, Draw 1040 | Draw 16 | RGBA16_FLOAT der Szene, Dreiecksstreifen |
+| puffs.vs | steam.fs | Frame, Draw 16 | Draw 16 | dasselbe Ziel wie steam.vs. Vertex-Speicher: Lampen und `Puffs` |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
 | screen.vs | shafts.fs | keine | Frame, Draw 1200 | RGBA16_FLOAT in halber Größe |
@@ -35,11 +39,12 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | meter.fs | keine | keine | RGBA16_FLOAT, 16 × 9, Helligkeit als Zweierlogarithmus |
 | screen.vs | iris.fs | keine | Frame, Draw 16 | RGBA16_FLOAT, ein Punkt, gewohnte Helligkeit und Belichtung |
 | screen.vs | billows.fs | keine | Frame, Draw 16 | RGBA16_FLOAT, 1536 × 48, ein Streifen der Wolkenkuppel |
-| screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, danach post.fs |
+| screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, für ein HDR-Display RGBA16_FLOAT, danach post.fs |
 | screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
-| screen.vs | smaa_blend.fs | keine | Draw 16 | RGBA8_UNORM, danach post.fs |
+| screen.vs | smaa_blend.fs | keine | Draw 16 | dasselbe Format wie film.fs, danach post.fs |
 | screen.vs | temporal.fs | keine | Draw 16 | RGBA16_FLOAT in Fenstergröße, danach post.fs, nur mit TAA |
-| screen.vs | post.fs | keine | Draw 224 | SDR |
+| screen.vs | post.fs | keine | Draw 224 | RGBA8_UNORM, Alpha unter 1 steht für Licht über Weiß |
+| screen.vs | present.fs | keine | Draw 16 | Fenster als RGBA16_FLOAT, linear, nur auf einem HDR-Display |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | Draw 16 | HUD oder Schilder |
 
@@ -170,6 +175,9 @@ Wolke nimmt, und wirkt in beiden Renderern.
 Bild in `w`. Sind beide Anteile 0, zeichnet `sky.glsl` die flache Decke. `dome.glsl` verteilt den Himmel flächentreu auf
 einen Kreis. `gl_FragCoord` zählt dabei ab der ersten gespeicherten Zeile, das Nachschlagen dreht Y nicht um.
 
+`storm` nennt in `xy` den Ort des Blitzes, in `z` sein Licht im Moment und in `w` die Stärke des Gewitters. Der
+Wolkenkuppel fehlt `z`, `sky.glsl` legt das Licht des Blitzes beim Nachschlagen darüber.
+
 Beim Sammeln von Licht enthält der Alphakanal der Szene den Anteil, der aus der Umgebung kommt. Figuren
 mischen nach ihrer Deckkraft, deshalb setzt der Renderer ihren Anteil fest über die Blendkonstante
 (`softLight`). Lichthöfe und Regen lassen den Wert stehen.
@@ -205,7 +213,8 @@ auch Storage-Flags ausgeschlossen. Bei MSAA-Farbe braucht der Postprozess separa
 Versatz der Augenpositionen, vorige Rotation und vorige Projektion zum vorigen Clipraum.
 `lens` bei 128 enthält Verschlussanteil, Unschärfe und Fokusdistanz. `lightDirection` bei 144
 ist die Lichtrichtung im Blickraum, `int rayCount` bei 156 die Kontaktqualität und
-`int antialias` bei 160 die Kantenbehandlung: 0 keine, 1 FXAA, 2 Nachschärfen nach TAA. Der Shader rechnet mit nach oben wachsendem Y
+`int antialias` bei 160 die Kantenbehandlung: 0 keine, 1 FXAA, 2 Nachschärfen nach TAA. `bool glowing` bei 172 schaltet den
+Anteil über Weiß im Alphakanal ein. Der Shader rechnet mit nach oben wachsendem Y
 und berücksichtigt für die Kontaktnormalen die umgekehrte Bildschirmableitung.
 
 ## Bewegung und gesammelte Bilder

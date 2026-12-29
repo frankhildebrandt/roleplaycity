@@ -18,7 +18,7 @@ function Settings:open(page)
     self.failure = nil
 end
 
--- The light controls stay in one keyboard list, even when the window needs two sections.
+-- A long page stays one keyboard list, even when the window needs two sections.
 function Settings:layout()
     local count = #Options.pages[self.page]
     local l = Panel.layout(#Options.tabs, count)
@@ -75,6 +75,8 @@ end
 
 local function change(self, row, by)
     local key, _, names = unpack(Options.pages[self.page][row])
+    self.row = row
+    if Options.blocked(key) then return end
     if key == "profile" then
         local current = Presets.index(self.draft)
         if current == #names then current = by == 1 and 0 or 1 end
@@ -82,7 +84,7 @@ local function change(self, row, by)
     else
         self.draft[key] = (self.draft[key] - 1 + by) % #names + 1
     end
-    self.row, self.graphics, self.failure = row, nil, nil
+    self.graphics, self.failure = nil, nil
 end
 
 local function tab(self, step)

@@ -9,7 +9,7 @@ local Atlas = require("games.linden.island.atlas")
 
 local function close(a, b) assert(math.abs(a - b) < 0.0001, ("%f ~= %f"):format(a, b)) end
 local function equal(a, b)
-    for i = 1, 4 do close(a[i], b[i]) end
+    for i = 1, 5 do close(a[i], b[i]) end
 end
 
 local midnight = 1735689600
@@ -67,9 +67,38 @@ assert(not pcall(weather.set, weather, "invalid", 0, 1))
 local environment = Environment.new()
 local previous = assert(Environment.decode(environment:packet(), nil, 1))
 close(previous:at(2).stamp - previous:at(1).stamp, previous.rate)
-for _, invalid in ipairs({"", "1 2 3", "0 0 1 1 1 1 1 1", "1 2 1 -1 0 0 0", "0 1 2 3 4 5 6", "nan"}) do
+for _, invalid in ipairs({"", "1 2 3", "0 0 1 1 1 1 1 1 1", "0 0 1 1 1 1 1 2", "1 2 1 -1 0 0 0", "0 1 2 3 4 5 6", "nan"}) do
     assert(not Environment.decode(invalid, previous, 1))
 end
+
+-- A thunderstorm travels as one more number, and only while there is one.
+assert(select(2, environment:packet():gsub("%S+", "")) == 7)
+environment:setWeather("storm", 0)
+local stormy = environment:packet()
+assert(select(2, stormy:gsub("%S+", "")) == 8 and #stormy <= 110)
+equal(assert(Environment.decode(stormy, nil, 1)):at(1).weather, environment.weather:read(1))
+environment:setWeather("rain", 0)
+-- The server lets some rains grow into a storm, others per seed, and never breaks a transition.
+local rule = {sequence = {{"sun", 60}, {"rain", 60, 0.3}}, fadeSeconds = 20}
+local storms, differ = 0, false
+local one, two = Weather.new(rule, 1767000000), Weather.new(rule, 1767000001)
+for run = 0, 1999 do
+    local first, second = one:read(run * 120 + 90)[5], two:read(run * 120 + 90)[5]
+    assert(first == 0 or first == 1)
+    storms, differ = storms + first, differ or first ~= second
+end
+assert(storms > 500 and storms < 700 and differ, storms .. " storms in 2000 rains")
+for t = 0, 6000, 0.5 do
+    local before, after = one:read(t), one:read(t + 0.5)
+    for i = 1, 5 do assert(math.abs(after[i] - before[i]) < 0.05, "The weather jumps") end
+end
+assert(not pcall(Weather.new, {sequence = {{"sun", 60, 0.3}}, fadeSeconds = 20}), "Sunshine cannot thunder")
+local front = Weather.new({sequence = {{"rain", 60}, {"storm", 60}}, fadeSeconds = 20})
+for second = 0, 119, 0.5 do
+    local before, after = front:read(second), front:read(second + 0.5)
+    for i = 1, 5 do assert(math.abs(after[i] - before[i]) < 0.05, "The storm breaks in at once") end
+end
+require("tests.lightning")
 
 local world = World.new(Game.layout)
 local sample = world.terrain.sampler()

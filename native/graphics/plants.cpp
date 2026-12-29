@@ -99,6 +99,21 @@ bool Geometry::plant(Vector3 base, float height, float flexibility, int key, flo
     return true;
 }
 
+// A picture of a plant on two triangles. The shader turns them around the root, so they carry the shape instead of a
+// normal: height, heading and the layer of the picture.
+void Geometry::card(Vector3 root, float height, float yaw, int layer) {
+    if (!(height > 0) || layer < 0) throw std::invalid_argument("Invalid card");
+    uv.resize(vertices.size());
+    for (Vector2 corner : {Vector2{0, 0}, {1, 0}, {1, 1}, {0, 0}, {1, 1}, {0, 1}}) {
+        vertices.push_back({root.x, root.y + corner.y * height, root.z});
+        normals.push_back({height, yaw, float(layer)});
+        colors.push_back({255, 255, 255, 0x2f});
+        uv.push_back(corner);
+    }
+    secondary.resize(vertices.size());
+    sway = std::max(sway, 0.4f * height);
+}
+
 // The root and maximum horizontal displacement are static. Only the shader samples time.
 void Geometry::still() {
     if (!root.height) throw std::logic_error("Missing plant root");

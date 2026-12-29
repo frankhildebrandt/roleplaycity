@@ -9,6 +9,8 @@ class Smaa {
     Smaa() = default;
     // Throws std::runtime_error if a shader or texture is not available.
     void setup();
+    // The format of the smooth picture. Throws std::runtime_error if the driver refuses it.
+    void print(SDL_GPUTextureFormat format);
     // A size of zero releases the textures.
     void resize(Uint32 width, Uint32 height);
     // Return the smooth picture, or the given one when a pass fails.
@@ -18,6 +20,7 @@ class Smaa {
     ScreenPass find, weigh, blend;
     SamplerHandle linear;
     TextureHandle area, search, edges, weights, smooth;
+    SDL_GPUTextureFormat tones{};
     Uint32 w{}, h{};
 };
 } // namespace rpc::gpu

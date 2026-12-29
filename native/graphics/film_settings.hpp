@@ -18,6 +18,11 @@ struct FilmSettings {
     bool steam = false;        // clouds above chimneys and drains, needs hdr
     bool iris = false;         // the exposure follows the brightness of the picture with a delay, needs hdr
     bool billows = false;      // clouds have height and light inside, needs hdr
+    bool sunrays = false;      // the sun shines through moist air between shadows, needs hdr
+    bool relief = false;       // stones and joints have depth close to the camera
+    bool tracks = false;       // footprints and tyre marks stay on the ground for a while, needs hdr
+
+    bool highlights = false;   // lamps and glints go beyond white on a display that can show it, needs hdr
 
     bool fineBloom = false;    // start the bloom at half the size of the scene
     bool fineShafts = false;   // light cones at the full size of the scene
@@ -26,7 +31,7 @@ struct FilmSettings {
     FilmSettings resolved() const {
         return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds,
                 scatter, hdr && bounce, hdr && mirrors, hdr && skyline, hdr && steam, hdr && iris, hdr && billows,
-                hdr && bloom && fineBloom, hdr && shafts && fineShafts};
+                hdr && sunrays, relief, hdr && tracks, hdr && highlights, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
     }
     // Share of the sun that a thick cloud takes away.
     float cloudShade() const { return clouds ? 0.74f : 0.0f; }

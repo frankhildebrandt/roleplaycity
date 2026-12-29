@@ -5,6 +5,7 @@ local Fixtures = require("games.linden.scenery.city.fixtures")
 local Seats = require("games.linden.seats")
 local Paths = require("games.linden.klint.park.paths")
 local Basins = require("games.linden.klint.park.basins")
+local Fountain = require("games.linden.klint.park.fountain")
 local Court = require("games.linden.klint.park.court")
 local Park = {}
 local abs = math.abs
@@ -71,11 +72,12 @@ function Park.populate(cell)
         return
     end
     if abs(cz) < 48 then
-        Basins.populate(cell,origin.x,origin.z,5.35)
+        Basins.populate(cell,origin.x,origin.z,Fountain.radius)
         cell.solids[#cell.solids+1] = {x=origin.x,z=origin.z,w=1.94,d=1.94,h=8}
         fixture(cell,"chess",side*10,cz/2)
         fixture(cell,"lantern",side*12,cz/3,-90*side)
     end
+    if cx == 24 and cz == 24 then cell.fountains = {{x=origin.x,z=origin.z,water=Fountain.water}} end
     if cx == 24 and cz == 120 then
         Court.populate(cell,origin.x+28,origin.z+120)
         for z = 115, 125, 5 do fixture(cell,"bench",39,z,90) end
@@ -112,7 +114,7 @@ function Park.draw(g, cell, detail)
     local k = Frame.new(g,base,origin,detail)
     Paths.draw(k,cx,cz)
     if abs(cx) < 48 and abs(cz+96) < 48 then Basins.reservoir(k:at(0,0,-96),cx,cz) end
-    if cx == 24 and cz == 24 then Basins.fountain(k) end
+    if cx == 24 and cz == 24 then Fountain.draw(k) end
     if cx == 24 and cz == 120 then Court.draw(k:at(28,0,120)) end
     if detail == 3 then return canopy(g,cell) end
     Nature.draw(g,cell,detail)
@@ -121,6 +123,7 @@ end
 
 function Park.lights(renderer, cell, power)
     if power <= 0 then return end
+    if cell.fountains then Fountain.lights(renderer,origin.x,origin.z,power) end
     for _, item in ipairs(cell.garden) do
         local bulb = item.model.light
         if bulb then

@@ -152,6 +152,17 @@ car.driver, car.damage = nil, 0
 step(0.1)
 last("car")
 for i=4,6 do assert(mixer.levels[i].gain == 0) end
+-- Thunder follows the flash once, later from farther away.
+local climate = world.environment
+local calm = climate.weather
+climate.weather = {1, 1, 0.36, 1, 1}
+local claps, first = #mixer.events, climate.seconds
+for _ = 1, 600 do step(0.1) end
+local heard = 0
+require("games.linden.environment.lightning").thunder(first, climate.seconds, me.x, me.z, function() heard = heard + 1 end)
+assert(heard >= 8 and #mixer.events - claps == heard, #mixer.events - claps .. " claps, expected " .. heard)
+assert(mixer.events[#mixer.events].name == "thunder" or mixer.events[#mixer.events].name == "crack")
+climate.weather = calm
 client.editor.active, client.editor.inventory = true, {}
 step(0.1)
 last("bag")

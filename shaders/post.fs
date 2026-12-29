@@ -17,6 +17,7 @@ uniform int rayCount;
 uniform int antialias; // 0 keeps the picture, 1 smooths its edges, 2 sharpens what several frames blurred
 uniform bool lightBlur; // the film collected light, so blur it as light too
 uniform bool entranced; // the player is intoxicated, the next three describe how
+uniform bool glowing;   // the display can show light beyond white, so alpha tells how far a pixel goes there
 uniform vec4 drift;     // roll in radians, distance to a second image, depth and phase of the ripple
 uniform vec4 veil;      // colour fringe, dark rim, mist, added saturation
 uniform vec4 tone;      // share of red, green and blue to add, zoom that hides the bent rim
@@ -57,11 +58,21 @@ vec3 colorAt(vec2 uv) {
 #include "post_lens.glsl"
 #include "post_trance.glsl"
 
+// The film pressed strong light into the last steps below white. Undo its curve to tell a lamp from paper. A white wall
+// in the midday sun reaches 3 and goes only a little beyond.
+float beyondWhite(vec3 color) {
+    float top = max(color.r, max(color.g, color.b));
+    float peak = -log(max(1.0 - top * top, 0.001));
+    float share = clamp((peak - 2.2) / 2.8, 0.0, 1.0);
+    return share * share;
+}
+
 void main() {
     vec2 size = vec2(textureSize(texture0, 0));
     vec2 uv = entranced ? tranceUV(fragTexCoord, size.x / size.y) : fragTexCoord;
     vec3 position = viewPosition(uv);
     float shade = rayCount > 0 ? contactShadow(position) : 0.0;
     vec3 color = lensColor(uv, position, size) * (1.0 - shade);
-    finalColor = vec4(entranced ? tranceColor(uv, color, size) : color, 1.0);
+    if (entranced) color = tranceColor(uv, color, size);
+    finalColor = vec4(color, glowing ? 1.0 - beyondWhite(color) : 1.0);
 }

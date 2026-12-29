@@ -3,6 +3,7 @@
 #include "projection.glsl"
 #include "tone.glsl"
 #include "view_depth.glsl"
+#include "enlarged.glsl"
 in vec2 fragTexCoord;
 out vec4 finalColor;
 uniform sampler2D scene;
@@ -36,26 +37,6 @@ vec3 graded(vec3 color) {
     return mix(color, color * color * (3.0 - 2.0 * color), contrast);
 }
 
-// Enlarge a picture of half the size that keeps its depth in one channel. Neighbours at another depth belong
-// to another surface.
-vec4 enlarged(sampler2D map, int channel, float depth) {
-    ivec2 size = textureSize(map, 0);
-    vec2 place = renderUV(fragTexCoord) * vec2(size) - 0.5;
-    ivec2 base = ivec2(floor(place));
-    vec2 part = place - vec2(base);
-    vec4 sum = vec4(0.0);
-    float weights = 0.0;
-    for (int i = 0; i < 4; ++i) {
-        ivec2 corner = ivec2(i & 1, i >> 1);
-        vec4 texel = texelFetch(map, clamp(base + corner, ivec2(0), size - 1), 0);
-        vec2 share = mix(1.0 - part, part, vec2(corner));
-        float weight = (share.x * share.y + 0.001) / (0.02 + abs(texel[channel] - depth) / depth);
-        sum += texel * weight;
-        weights += weight;
-    }
-    return sum / weights;
-}
-
 // Light that bounces between the walls of a corner brightens it again. The cubic fit from Jimenez et al. 2016
 // guesses it from the colour of the surface itself. Where the picture shows what is around, the light found there
 // replaces the guess. Alpha holds the share of light that came from the surroundings, and the contact shadow takes
@@ -75,11 +56,11 @@ void main() {
     float depth = hasShafts || hasOcclusion || hasBounce
         ? viewDepth(textureLod(depthMap, renderUV(fragTexCoord), 0.0).r, depthScale.x, depthScale.y) : 1.0;
     vec3 reflected = hasBounce ? texelFetch(albedoMap, ivec2(gl_FragCoord.xy), 0).rgb : vec3(0.0);
-    vec3 found = hasBounce ? reflected * reflected * enlarged(bounce, 3, depth).rgb : vec3(0.0);
-    vec4 corner = hasOcclusion ? enlarged(occlusion, 1, depth) : vec4(1.0, 0.0, 0.0, 0.0);
+    vec3 found = hasBounce ? reflected * reflected * enlarged(bounce, 3, depth, fragTexCoord).rgb : vec3(0.0);
+    vec4 corner = hasOcclusion ? enlarged(occlusion, 1, depth, fragTexCoord) : vec4(1.0, 0.0, 0.0, 0.0);
     vec3 light = occluded(collected, corner.r, corner.b, found);
     if (bloomStrength > 0.0) light += bloomStrength * textureLod(bloom, renderUV(fragTexCoord), 0.0).rgb;
-    if (hasShafts) light += enlarged(shafts, 3, depth).rgb;
+    if (hasShafts) light += enlarged(shafts, 3, depth, fragTexCoord).rgb;
     if (adapts) light *= texelFetch(pupil, ivec2(0), 0).g;
     finalColor = vec4(graded(display(light * (1.0 + exposureShift))), 1.0);
 }

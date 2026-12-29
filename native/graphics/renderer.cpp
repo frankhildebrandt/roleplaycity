@@ -116,6 +116,7 @@ class Renderer {
     void film(const rpc::FilmSettings& settings) {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.relief = settings.relief;
         frame.skinDepth = settings.scatter;
         frame.cloudShade = settings.cloudShade();
     }
@@ -126,6 +127,11 @@ class Renderer {
     void beam(const rpc::Beam&) {}
     void skyline(const std::vector<rpc::DistantLamp>&) {}
     void steam(const std::vector<rpc::Plume>&) {}
+    void mark(const rpc::Mark&) {}
+    void puff(const rpc::Puff&) {}
+    void portraits(const std::vector<const rpc::Geometry*>&) {}
+    void showLawn(bool) {}
+    void lawn(float, float, std::span<const Vector4>) {}
     void trance(const rpc::Trance& seen) { post.trance(seen); }
     void sight(float meters) { frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
@@ -133,10 +139,13 @@ class Renderer {
     }
     void endEffects() { post.finish(); }
 
-    void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog, float wetness) {
+    void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog, float wetness,
+                    sol::optional<float> storm) {
         frame.skySun = {x, y, z, lampsOn};
         frame.weather = {clouds, rain, fog, wetness};
+        frame.storm = {0, 0, 0, storm.value_or(0)};
     }
+    void lightning(float x, float z, float light) { frame.storm = {x, z, light, frame.storm.w}; }
 
     // Lamps in the open carry farther and show a halo.
     void light(float x, float y, float z, float radius, uint32_t rgb, float intensity, sol::optional<bool> open) {

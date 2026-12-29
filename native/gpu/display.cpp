@@ -196,6 +196,8 @@ void rpc::bindWindow(sol::state& lua) {
     });
     window.set_function("finish", &finish);
     window.set_function("screenshot", &gpu::screenshot);
+    window.set_function("headroom", [] { return gpu::highRange().brightest(); });
+    window.set_function("pretendHeadroom", [](float brightest) { gpu::highRange().pretend(brightest); });
     photo::bind(lua);
     window.set_function("photoTarget", [](int w) {
         if (gpu::commands() || (w != 0 && w != 1920 && w != 2560 && w != 3840)) return false;

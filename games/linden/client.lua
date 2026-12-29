@@ -122,7 +122,7 @@ return {
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),
     packages = require("games.linden.packages.runtime"),
-    look = WaterView.look,
+    look = WaterView.look, lightning = require("games.linden.environment.lightning").at,
     vision = require("games.linden.influence.vision"),
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),

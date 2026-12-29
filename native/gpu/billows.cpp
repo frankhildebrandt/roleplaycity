@@ -17,6 +17,14 @@ void Billows::show(bool wanted) {
         sky.texture = wanted ? screenTexture(size, size, lightFormat) : nullptr;
 }
 
+namespace {
+// A flash is over long before the picture is complete. The shader adds it when it looks the clouds up.
+Frame withoutFlash(Frame frame) {
+    frame.storm.z = 0;
+    return frame;
+}
+} // namespace
+
 // The strips of one picture belong together, so all of them see the same moment.
 void Billows::drawStrip(const SDL_GPUTextureSamplerBinding& noise) {
     const Uint32 height = size / strips, top = drawn * height;
@@ -36,7 +44,7 @@ void Billows::turn(const Frame& next) {
     ++first;
     finished = std::min(finished + 1, 2);
     drawn = 0;
-    sky(2).frame = next;
+    sky(2).frame = withoutFlash(next);
 }
 
 // Nothing in the sky changes this much from one frame to the next, unless somebody sets the clock or travels.
@@ -55,7 +63,7 @@ void Billows::advance(const Frame& frame, const SDL_GPUTextureSamplerBinding& no
     if (!finished || leapt) {
         finished = 0;
         drawn = 0;
-        sky(2).frame = frame;
+        sky(2).frame = withoutFlash(frame);
         for (Uint32 i = 1; i < strips; ++i)
             drawStrip(noise);
     }

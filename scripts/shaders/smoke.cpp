@@ -156,6 +156,10 @@ int main(int argc, char** argv) {
             link("screen.vs", "depth.fs");
             link("world.vs", "world.fs");
             link("world.vs", "canopy.fs");
+            link("world.vs", "card.fs");
+            link("grass.vs", "grass.fs");
+            link("tracks.vs", "tracks.fs");
+            link("puffs.vs", "steam.fs");
             link("world.vs", "transition.fs");
             link("caster.vs", "depth.fs");
             link("caster.vs", "cover.fs");
@@ -166,6 +170,7 @@ int main(int argc, char** argv) {
             link("ink.vs", "ink.fs");
             link("screen.vs", "post.fs");
             link("screen.vs", "film.fs");
+            link("screen.vs", "present.fs");
             link("screen.vs", "shafts.fs");
             link("screen.vs", "occlusion.fs");
             link("screen.vs", "occlusion_blur.fs");

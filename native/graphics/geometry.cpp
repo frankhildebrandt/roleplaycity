@@ -214,6 +214,15 @@ void Geometry::particle(float x, float y, float z, float phase, float seed) {
     }
 }
 
+// The normal carries the speed at the nozzle and the colour the look of the drop.
+void Geometry::drop(Vector3 place, Vector3 speed, float phase, float life, Color look) {
+    for (Vector2 corner : {Vector2{-1, 0}, Vector2{1, 0}, Vector2{0, 1}}) {
+        vertex(place, speed, look);
+        uv.push_back(corner);
+        secondary.push_back({phase, -life});
+    }
+}
+
 #ifdef RPC_GPU
 // Move the triangles that start with a chosen vertex to the back and return how many vertices they have.
 // All ranges share a vertex buffer and one depth draw.
@@ -244,6 +253,11 @@ static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<
         const auto tag = colors[vertex].a;
         return (tag == 0x2c || tag == 0x2d) && data[vertex].y == -4.0f;
     });
+}
+
+// Pictures of distant trees read another set of textures.
+static uint32_t partitionCards(std::vector<uint32_t>& order, const std::vector<Color>& colors) {
+    return sendBack(order, colors.size(), [&](uint32_t vertex) { return colors[vertex].a == 0x2f; });
 }
 
 // Clear panes blend over everything else. Most meshes have none and keep their order.
@@ -280,9 +294,11 @@ void Geometry::upload() {
 #ifdef RPC_GPU
     auto order = gridIndices.finish(vertices.size());
     const auto leaves = sway > 0 ? partitionLeaves(order, colors, secondary) : 0;
+    const auto cards = sway > 0 ? partitionCards(order, colors) : 0;
     const auto panes = partitionPanes(order, colors);
     buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
     buffer.foliage = leaves;
+    buffer.cards = cards;
     buffer.panes = panes;
 #else
     UploadMesh(&gpu, false);
@@ -299,6 +315,11 @@ void Geometry::upload() {
     std::vector<Vector2>().swap(secondary);
 }
 
+// Shares between zero and one, packed the way shaders/drops.glsl reads them.
+static Color look(float size, float spread, float ring, float cover) {
+    return ColorFromNormalized({std::clamp(size, 0.0f, 1.0f), std::clamp(spread, 0.0f, 1.0f), ring, cover});
+}
+
 void bindGeometry(sol::state& lua) {
     auto shape = lua.new_usertype<Geometry>("Geometry", sol::constructors<Geometry()>());
     Geometry::clearPlants();
@@ -307,6 +328,9 @@ void bindGeometry(sol::state& lua) {
         return g.plant({x, y, z}, height, flex, key.value_or(0), yaw.value_or(0));
     });
     shape.set_function("still", &Geometry::still);
+    shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer) {
+        g.card({x, y, z}, height, yaw, layer);
+    });
     shape.set_function("grass", &Geometry::grass);
     shape.set_function("fern", &Geometry::fern);
     shape.set_function("clearPlants", &Geometry::clearPlants);
@@ -317,6 +341,16 @@ void bindGeometry(sol::state& lua) {
         g.smooth(degrees, first.value_or(0));
     });
     shape.set_function("particle", &Geometry::particle);
+    // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover.
+    shape.set_function("drop", [](Geometry& g, float x, float y, float z, float dx, float dy, float dz, float phase,
+                                  float life, float width, float spread, float cover) {
+        g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, 0, cover));
+    });
+    // A wave on level water that grows to this radius within its life.
+    shape.set_function("ripple", [](Geometry& g, float x, float y, float z, float phase, float life, float radius,
+                                    float cover) {
+        g.drop({x, y, z}, {0, 1, 0}, phase, life, look(radius / 2, 0, 1, cover));
+    });
     shape.set_function(
         "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values,
                    sol::optional<bool> skirt) {

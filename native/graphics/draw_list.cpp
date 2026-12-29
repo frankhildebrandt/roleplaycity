@@ -134,10 +134,14 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
         }
     }
     if (program.recorder.shading()) {
-        for (const auto& item : items) {
-            if (item.mesh && item.mesh->foliage && (filtered || view.contains(item.bounds)))
-                program.recorder.geometry(*item.mesh, models[item.first], gpu::Layer::foliage);
-        }
+        const auto cutouts = [&](uint32_t SceneryMesh::* size, gpu::Layer layer) {
+            for (const auto& item : items) {
+                if (item.mesh && item.mesh->*size && (filtered || view.contains(item.bounds)))
+                    program.recorder.geometry(*item.mesh, models[item.first], layer);
+            }
+        };
+        cutouts(&SceneryMesh::foliage, gpu::Layer::foliage);
+        cutouts(&SceneryMesh::cards, gpu::Layer::cards);
     }
 #else
     glUseProgram(program.shader().id);

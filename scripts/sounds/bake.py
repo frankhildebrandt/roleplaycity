@@ -95,9 +95,50 @@ def electric():
     return 0.38 * rotor + np.fft.irfft(air)
 
 
+def thunder(seconds, spread, dull, seed):
+    """Add up the shocks of a jagged bolt, whose parts arrive one after the other, and the echo of the land.
+
+    The spread is the time between the nearest and the farthest part. Air takes the high tones on a long way,
+    dull is the cutoff in hertz.
+    """
+    random = np.random.default_rng(seed)
+    count = round(seconds * RATE)
+    shocks = np.zeros(count)
+    arrivals = np.sort(spread * random.random(260) ** 1.7)
+    for claps in (0.0, 0.31 * spread, 0.62 * spread):
+        arrivals = np.concatenate([arrivals, claps + 0.05 * random.random(30)])
+    for start in arrivals:
+        width = round(RATE * random.uniform(0.004, 0.016))
+        at = round(start * RATE)
+        wave_ = np.linspace(1, -1, width) * random.uniform(0.2, 1) * np.exp(-1.6 * start / spread)
+        shocks[at:at + width] += wave_[:max(0, count - at)]
+    moments = np.arange(count) / RATE
+    bins = np.fft.rfftfreq(2 * count, 1 / RATE)
+    echo = random.standard_normal(count) * np.exp(-moments * 5 / seconds) * np.minimum(moments / 0.02, 1)
+    rolling = np.fft.irfft(np.fft.rfft(shocks, 2 * count) * np.fft.rfft(echo, 2 * count))[:count]
+    tone = 1 / (1 + (bins / dull) ** 2) * np.minimum(bins / 30, 1)
+    direct = np.fft.irfft(np.fft.rfft(shocks, 2 * count) * tone)[:count]
+    rolling = np.fft.irfft(np.fft.rfft(rolling, 2 * count) * tone / (1 + bins / 90))[:count]
+    clip = direct / np.max(np.abs(direct)) + 1.3 * rolling / np.max(np.abs(rolling))
+    return clip * np.minimum((seconds - moments) / (0.4 * seconds), 1) ** 2
+
+
+# Effects that need no recording.
+CALCULATED = {
+    "electric": electric,
+    "crack": lambda: thunder(4.5, 0.9, 1800, 7),
+    "thunder": lambda: thunder(8.0, 3.4, 420, 11),
+}
+
+
+def calculate(folder, names=CALCULATED):
+    for name in names:
+        render(folder, name, CALCULATED[name]())
+
+
 def bake(files, folder):
     folder.mkdir(exist_ok=True, parents=True)
-    render(folder, "electric", electric())
+    calculate(folder)
     source = {key: read(path) for key, path in files.items()}
     for material, (key, cues) in STEPS.items():
         for i, t in enumerate(cues, 1):

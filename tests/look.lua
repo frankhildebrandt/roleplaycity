@@ -23,7 +23,7 @@ local function climate(hour, sky)
 end
 
 -- Walking, driving and waiting must never show a step. Two minutes are one second of the shortest usual day.
-for _, sky in ipairs({"sun", "clouds", "rain", "fog"}) do
+for _, sky in ipairs({"sun", "clouds", "rain", "fog", "storm"}) do
     local last = Look.at(climate(0, sky), 0, 0)
     for minute = 2, 1440, 2 do
         local look = Look.at(climate(minute / 60, sky), 0, 0)
@@ -48,7 +48,7 @@ local town = Look.at(noon, 0, 0)
 assert(distance(town, Look.at(climate(17.5, "sun"), 0, 0)) > 0.02)
 assert(distance(town, Look.at(climate(12, "fog"), 0, 0)) > 0.05)
 assert(distance(town, Look.at(noon, 3233, -2084)) > 0.01 and distance(town, Look.at(noon, -941, -6582)) > 0.01)
-for _, sky in ipairs({"sun", "clouds", "rain", "fog"}) do
+for _, sky in ipairs({"sun", "clouds", "rain", "fog", "storm"}) do
     for hour = 21, 28 do
         local night = Look.at(climate(hour % 24, sky), 0, 0)
         assert(night.exposure >= 0.09 and night.contrast <= 0.1, "Dark streets need their light")

@@ -47,6 +47,8 @@ class PostProcess {
     void surfaces(const Surfaces& seen) {
         if (active) scenery = seen;
     }
+    // The camera of this frame, or nothing in menus and studios.
+    std::optional<PostCamera> lens() const { return hasCamera ? current : std::nullopt; }
     void camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projection);
     // The shutter must not blur from a camera that something else has replaced. Collected frames are not affected.
     void resetShutter() { previous.reset(); }
@@ -74,10 +76,12 @@ class PostProcess {
         alignas(16) Vector3 lightDirection;
         Sint32 rayCount;
         Edges edges = Edges::keep;
-        Uint32 lightBlur = 0, entranced = 0;
+        Uint32 lightBlur = 0, entranced = 0, glowing = 0;
         alignas(16) Trance trance;
     };
 
+    // Light beyond white needs finer steps just below it than eight bits have.
+    void print(SDL_GPUTextureFormat format);
     bool resize(Extent wanted);
     // Return the finished picture without jagged edges.
     SDL_GPUTexture* smoothed(const Surfaces& seen);
@@ -90,6 +94,7 @@ class PostProcess {
     Temporal temporal;
     Antialias edges = Antialias::fxaa;
     TextureHandle color;
+    SDL_GPUTextureFormat tones{};
     Extent size{};
     float scale = 1;
     Surfaces scenery;

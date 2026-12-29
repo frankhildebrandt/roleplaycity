@@ -4,6 +4,7 @@ return {
     weather = {
         fadeSeconds = 45,
         -- Each duration includes the transition to the next type.
-        sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 150}, {"fog", 120}, {"clouds", 90}},
+        -- The third number of rain is the share of times that the server lets it grow into a thunderstorm.
+        sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 150, 0.3}, {"fog", 120}, {"clouds", 90}},
     },
 }

@@ -20,6 +20,8 @@ Look.weather = {
      glow = 0.03},
     {shadows = {0.004, 0.006, 0.008}, lights = {-0.008, 0, 0.006}, saturation = -0.14, contrast = -0.10,
      glow = 0.09, threshold = -0.15},
+    {},
+    {shadows = {-0.004, 0.002, 0.010}, lights = {-0.006, 0.002, 0.004}, saturation = -0.03, contrast = 0.05},
 }
 -- Reach in metres. The mood of a place fades in over its outer half.
 Look.places = {
@@ -64,7 +66,7 @@ function Look.at(climate, x, z)
     shift(look, Look.times.night, night)
     shift(look, Look.times.day, day)
     shift(look, Look.times.low, (1 - night - day) * (1 - 0.8 * clouds))
-    for i, change in ipairs(Look.weather) do shift(look, change, climate.weather[i]) end
+    for i, change in ipairs(Look.weather) do shift(look, change, climate.weather[i] or 0) end
     for _, place in ipairs(Look.places) do
         local distance = math.sqrt((x - place.x)^2 + (z - place.z)^2)
         shift(look, place, 1 - smooth(0.5 * place.reach, place.reach, distance))

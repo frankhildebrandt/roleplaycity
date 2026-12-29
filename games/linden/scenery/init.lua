@@ -9,6 +9,8 @@ local Stations = require("games.linden.scenery.stations")
 local store = require("games.linden.scenery.shop")
 local park = require("games.linden.scenery.park")
 local Nature = require("games.linden.scenery.nature")
+local Lawn = require("games.linden.scenery.nature.lawn")
+local Ground = require("games.linden.scenery.ground")
 local Buildings = require("games.linden.scenery.buildings")
 local Lamps = require("games.linden.scenery.buildings.terrace.lamps")
 local Plots = require("games.linden.scenery.plots")
@@ -33,8 +35,11 @@ local Scenery = {
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.fixtures"),
     plumes = require("games.linden.scenery.plumes"),
+    marks = require("games.linden.scenery.marks"),
+    wake = require("games.linden.scenery.wake"),
     precipitation = require("games.linden.scenery.particles"),
     mirrors = require("games.linden.scenery.mirrors"),
+    portraits = require("games.linden.scenery.nature.portraits").all,
 }
 
 function Scenery.beacon(renderer, player, climate)
@@ -57,6 +62,11 @@ function Scenery.reflection(world, player, climate)
         if math.abs(world:height(x, z + step) - y) > 0.12 then return end
     end
     return y
+end
+
+-- Streets and squares of the quay and of Klint have no ground of their own to grow grass on.
+function Scenery.lawn(cell)
+    return cell.nature and cell.nature.terrain and Lawn.new(cell, Ground.color)
 end
 
 function Scenery.labelDetail(cell)

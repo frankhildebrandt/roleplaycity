@@ -1,11 +1,18 @@
-# Klint · Polizeizentrale, Mietwagen und neue Straßenbilder
+# Gewitter über Lindenholm und ein neuer Treffpunkt im Ravenmere Park
 
-In Gilt Terrace führt die breite Freitreppe zum Empfang des Klint City Police Department. Über das Treppenhaus oder mit **E** im Aufzug erreichst du alle sieben Ebenen von der Tiefgarage bis zum Helipad. Die Anlieferung rechts führt zum Gewahrsam. Zum Testen sind alle Bereiche für alle offen. Mit **F** kannst du die beiden Garagenzugänge auf- und abschließen.
+**Wenn ein Gewitter aufzieht**
+• Aus einem Regenschauer kann jetzt ein Gewitter werden. Wer in deiner Nähe steht, sieht denselben Blitz. Je weiter der Einschlag entfernt ist, desto später hörst du den Donner.
+• Wenn du es ruhiger magst, wähle unter O → Effekte → Blitzlicht die Einstellung „Gedämpft“. Dann glimmt der Himmel nur leicht auf.
 
-Im Erdgeschoss gibt es einen Presseraum, einzelne Räume für Aussagen und zwei Verhörräume mit verbundenen Zuhörräumen. Beim Booking liegen die Zellen und zwei Anwaltszimmer. Im ersten Stock liegen Großraumbüro, Aufenthaltsraum mit Küche, Waffenkammer, Spinde und Fitnessbereich mit zwei Unisex-Bädern. Im zweiten Stock sitzen die Abteilungsleitungen. Im dritten findest du Forensik, Fotolabor, Asservatenkammer und Briefing. Chief und Deputy haben im vierten Stock eine eigene Dachterrasse. Hinter der Zentrale liegt ein kleiner Park mit dem Denkmal „The Watch“.
+**Zu Fuß und am Steuer**
+• Am Strand hinterlässt du Fußspuren im Sand. Die Brandung wäscht sie wieder weg. Wer aus dem Wasser steigt, hinterlässt noch ein paar nasse Schritte auf trockenem Boden.
+• Auf nassen Straßen spritzt Wasser hinter den Reifen auf. Auf Kies wirbelst du Staub auf. Eine Vollbremsung kann dunkle Streifen auf dem Asphalt hinterlassen.
+• Von der Aussichtsplattform erkennst du in der Ferne die Umrisse der Baumkronen. Im Wald wächst dichtes Gras. Aus der Nähe bekommen Pflaster und Kies mehr Tiefe.
 
-**Conway Car Rental** vermietet an der Vorfahrt von Ironhook Field drei Fahrzeugklassen. Sprich Avery Cole mit **E** an. Je nach Modell zahlst du 100 bis 200 € Kaution, 25 bis 50 € je angefangene 24 Stunden und 0,30 bis 0,50 € pro Kilometer. Die Mietzeit läuft auch offline weiter. Tanken und Laden sind inklusive.
+**Abends auf Klint**
+• Im Ravenmere Park steht jetzt ein Brunnen. Aus zwei Schalen fällt Wasser ins Becken, zwischen den Fontänen breiten sich kleine Wellen aus.
+• Nach Sonnenuntergang bleibt der Himmel eine Weile blau. In klaren Nächten werfen Bäume und Häuser Schatten im Mondlicht.
 
-Für die Rückgabe parkst du in der goldenen Markierung und steigst aus. Geh am Flughafen zu Avery oder drücke **F** an einem Conway-Automaten in Mist Wharf, Klint Central, Crown Point, Slate Row, Ashbank oder Spindle Yard. Mit **Enter** bestätigst du die Abrechnung. Auf der Karte erkennst du die Stationen am goldenen Schlüssel.
-
-Auf The Breakers stehen Villen und Apartments am Hang. Rund um Crown Point wurden die Brückenzufahrten überarbeitet. Am Park schließen die Wege an die Fußgängerüberwege an. Der Asphalt ist matter, und an den Straßen wechseln sich Wohnhäuser, Hotels, Ateliers und Hafenbetriebe mit neuen Fassaden ab. Die Fassaden sind von außen zu sehen. Bei Morrow’s kannst du die größere Küche, die Nebenräume und die neuen Toiletten betreten.
+**Zum Einstellen**
+• Unter O → Welt kannst du Sonnenstrahlen und Spuren am Boden einzeln einstellen. Dichtes Gras findest du unter O → Grafik.
+• Auf HDR-Bildschirmen kannst du unter O → Licht den Bildaufbau „HDR“ wählen und „Lichter heller als Weiß“ einschalten. Lampen, Sonne und Glanzlichter leuchten dann heller, während die Menüs gleich bleiben. Die Option ist anfangs aus.
