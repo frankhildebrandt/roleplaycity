@@ -220,7 +220,7 @@ function Terrain.sample(x, z)
 end
 
 -- Barycentric interpolation uses the same diagonal as the rendered grid on every machine.
-local function interpolate(x, z, sample)
+function Terrain.interpolate(x, z, sample)
     local step = Terrain.step
     local a, b = math.floor(x / step) * step, math.floor(z / step) * step
     local u, v = (x - a) / step, (z - b) / step
@@ -251,7 +251,7 @@ local function lift(x, z)
 end
 
 function Terrain.height(x, z)
-    return interpolate(x, z, contact) + lift(x, z)
+    return Terrain.interpolate(x, z, contact) + lift(x, z)
 end
 
 -- A dense local query such as rain only needs to evaluate each shared vertex once.
@@ -266,12 +266,12 @@ function Terrain.sampler(bare)
         if not row[x] then row[x] = land(x, z) end
         return row[x]
     end
-    if bare then return function(x, z) return interpolate(x, z, vertex) end end
-    return function(x, z) return interpolate(x, z, vertex) + lift(x, z) end
+    if bare then return function(x, z) return Terrain.interpolate(x, z, vertex) end end
+    return function(x, z) return Terrain.interpolate(x, z, vertex) + lift(x, z) end
 end
 
 function Terrain.blocked(x, z)
-    return interpolate(x, z, contact) < Water.level(x, z) + 0.18
+    return Terrain.interpolate(x, z, contact) < Water.level(x, z) + 0.18
 end
 
 return Terrain
