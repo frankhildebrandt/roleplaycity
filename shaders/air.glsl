@@ -1,5 +1,16 @@
+// The signed sight range selects the medium without changing the layout of the shared frame.
+bool submerged() {
+    return fogDistance < 0.0;
+}
+
 // Haze glows toward the sun. The sky uses the same colour at the horizon, so hills dissolve into it.
 vec3 airColor(vec3 ray) {
+    if (submerged()) {
+        float sky = smoothstep(-0.75, 0.95, ray.y);
+        float light = mix(0.095, 1.0, daylight()) * (1.0 - 0.36 * weather.y);
+        float depth = max(0.0, -eye.y - 3.0);
+        return mix(vec3(0.008, 0.068, 0.11), vec3(0.033, 0.32, 0.35), sky) * light * exp(-0.078 * depth);
+    }
     float toward = max(dot(ray, skySun.xyz), 0.0);
     float glow = 0.055 * pow(toward, 5.0) + 0.13 * pow(toward, 40.0);
     return airLight + sunLight * glow * daylight();
@@ -7,6 +18,11 @@ vec3 airColor(vec3 ray) {
 
 // Share of the view that the air covers. Blue scatters first, fog hides all colours alike.
 vec3 hazeAt(float distanceToEye) {
+    if (submerged()) {
+        float d = distanceToEye / -fogDistance;
+        vec3 transmission = exp(-vec3(3.9, 1.5, 1.18) * d);
+        return 1.0 - transmission * (1.0 - smoothstep(0.38, 1.0, d));
+    }
     float fog = weather.z;
     float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
     float density = 0.00036 * (3140.0 / reach) + 0.00155 * weather.y + 0.021 * fog * fog * fog;
