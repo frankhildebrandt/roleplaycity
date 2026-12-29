@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.43 · Deine Bilder aus Lindenholm](cmd/lindenbote/history/2026.12.43.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587491331947892899) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/ca7a8f86b96410bf1dfb8e9167eaac054e76f775)
+
 - **[2026.12.42 · Ankunft in Ironhook Field](cmd/lindenbote/history/2026.12.42.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587485228446912523) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/577b1b1605a904fc7b1f20c0b1051196a4752d63)
 
 - **[2026.12.41 · Regen, Licht und ruhigere Kanten](cmd/lindenbote/history/2026.12.41.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587479062425763952) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/91c1a8bae20175180da7bcec85b1089b34cfd609)
