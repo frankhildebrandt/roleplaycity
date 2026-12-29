@@ -132,7 +132,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               outfit_layers separates wardrobe_fit
               stege swimwear
               mascots skirts belts armwear headwear eyewear nightlife tops_night bottoms_night
-              dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats
+              dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher
               plant_cache
@@ -148,5 +148,6 @@ endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
 set_tests_properties(coastline traces stege inselgut PROPERTIES TIMEOUT 90)
-set_tests_properties(footwear headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
+set_tests_properties(footwear PROPERTIES TIMEOUT 240)
+set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

@@ -12,6 +12,25 @@ Streetwear (79–91) sowie Arbeits- und Wetterjacken (92–103). Alle bisherigen
 Modellnummern bleiben erhalten. Die [Passform](jackenpassform.md) berücksichtigt
 Schultern, Taillen und den Platz für die Schicht darunter.
 
+## Öffnen und schließen
+
+Bei 80 Jacken (39 bisherige, 41 neue) erscheint in der Anprobe oder der Garderobe
+eine Schaltfläche an der Figur. Drücke sie oder **V**, um die Jacke zu öffnen
+oder zu schließen. Im Spiel bleibt **V** die Sprechtaste. In der Anprobe lässt
+sich der Wechsel wie ein Kleidungswechsel rückgängig machen. Im eigenen
+Kleiderschrank wird er direkt übernommen. Der Verschluss kostet nichts.
+
+Die [Verschlüsse](../games/linden/character/fastenings.lua) geben pro Schnitt
+den Weg der Hand und die Höhe des ersten und letzten Verschlusspunkts vor.
+Während die Vorderteile zusammenziehen, glättet sich der Stoff darunter Stück
+für Stück. Rückwärts öffnet sich die Jacke mit derselben Bewegung. Schnitte
+ohne passenden Verschluss behalten ihre Form. Die Animation kann jederzeit
+die Richtung wechseln. Der Test `roleplaycity test coat_closure` prüft Auswahl,
+Speichern und Richtungswechsel. `roleplaycity check3d closure` vergleicht die
+Vorderteile, Seitennähte und Handbewegungen an beiden Grundkörpern.
+
+## Bisherige Modelle
+
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
 | --- | --- | --- | --- |
 | 2 | Brandung · Collegejacke | Kontrastärmel und brechende Welle mit Sonne | Bordeaux, Uni |

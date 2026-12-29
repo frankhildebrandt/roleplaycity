@@ -65,6 +65,10 @@ inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit) {
             const float fan = fade(-.035f, .022f, p.y - arm.shoulder.y) * fade(.09f, .126f, p.x);
             p = p + (arm.shoulder - p) * (.93f * fan);
         }
+        if (fit.shirt) {
+            const float ridge = fade(.067f, .103f, p.x) * fade(.028f, .076f, p.y - arm.shoulder.y);
+            p.y -= .008f * ridge;
+        }
         if (sleeve > 0 && p.x > arm.shoulder.x - .03f) {
             auto segment = [&](Offset a, Offset b) {
                 const Offset axis = b - a;
