@@ -1,0 +1,136 @@
+local Kit = require("games.linden.scenery.buildings.kit")
+local M = require("games.linden.scenery.materials")
+local rail = M.pane+0x9dbecc
+local brass = M.iron+0xac895a
+
+-- Glass and the opaque spandrels share one plane, even in the horizon mesh.
+local function elevation(k,b,width,z,height,seed)
+    local p = b.palette
+    local bays = math.max(2,math.floor(width/(k.detail<2 and 2.25 or 4.5)))
+    local step = width/bays
+    k.b,k.panel = b,Kit.panel
+    for i=1,bays do
+        local x = (i-(bays+1)/2)*step
+        local id = (seed+i*17)%19
+        local frame = id==0 and 0.48 or 0.095
+        local color = id<4 and p.lit or id==8 and p.wood or p.glass
+        k:panel(x-frame/2,height/2,z,step-frame,height,color)
+        k:panel(x+(step-frame)/2,height/2,z,frame,height,id==0 and p.stone or p.metal)
+    end
+end
+
+local function lobby(k,p,w,z)
+    k:box(0,1.56,z-0.18,w,3.12,0.36,p.stone)
+    k:box(0,1.49,z+0.026,w*0.68,2.95,0.07,p.wood)
+    k:box(0,1.42,z+0.091,3.05,2.8,0.12,p.metal)
+    k:bevel(0,2.83,z+0.26,4.6,0.15,0.94,p.trim,0.04)
+    for s=-1,1,2 do
+        k:box(s*0.71,1.39,z+0.17,1.35,2.57,0.045,p.glass)
+        k:box(s*0.16,1.24,z+0.25,0.047,1.25,0.095,brass)
+        k:box(s*1.88,1.65,z+0.088,0.105,1.46,0.095,0xffdfa1)
+        if k.detail==0 then
+            for i=1,5 do
+                k:box(s*(2.2+i*0.19),1.52,z+0.11,0.083,2.92,0.14,p.metal)
+            end
+        end
+    end
+end
+
+-- Wrap the balustrade back to the glazing at the open ends of each terrace.
+local function balcony(k,p,x,width,z,depth)
+    k:box(x,0.51,z,width,0.98,0.027,rail)
+    k:box(x,1.02,z,width+0.04,0.047,0.056,p.metal)
+    for s=-1,1,2 do
+        local u = x+s*width/2
+        k:box(u,0.51,z-depth/2,0.03,0.98,depth,rail)
+        k:box(u,1.02,z-depth/2,0.055,0.047,depth,p.metal)
+    end
+    if k.detail>0 then return end
+    k:box(x,0.048,z,width,0.096,0.086,p.trim)
+    local panels = math.ceil(width/1.94)
+    for i=0,panels do
+        k:box(x+width*(i/panels-0.5),0.51,z,0.027,1.02,0.046,p.metal)
+    end
+end
+
+local function terrace(k,b,i,width,front)
+    local p,z = b.palette,b.d/2-0.18
+    local x,span = 0,width-0.32
+    if b.variant==2 and i<b.floors then
+        local side = (i+b.seed)%2==0 and 1 or -1
+        local wing,depth = width*0.41,z-front+0.08
+        local center = side*(width-wing)/2
+        k:box(center,1.55,front+depth/2,wing,3.12,depth,p.wood)
+        k:box(center,1.61,front+depth+0.04,wing-0.62,2.37,0.09,p.metal)
+        if k.detail<2 then
+            for s=-1,1,2 do
+                k:box(center+s*(wing-0.73)/4,1.61,front+depth+0.1,wing/2-0.43,2.21,0.042,p.glass)
+            end
+        end
+        x,span = -side*wing/2,span-wing
+    end
+    if k.detail<2 then balcony(k,p,x,span,z,z-front) end
+    if k.detail==0 and (i==b.floors or (i+b.seed)%3==0) then
+        local side = (i+b.seed)%2==0 and 1 or -1
+        local u = x+side*(span/2-1.6)
+        k:bevel(u,0.22,z-0.42,2.1,0.44,0.5,p.trim,0.035)
+        for j=-1,1 do
+            k:oval(u+0.65*j,0.56,z-0.42,0.43,j==0 and 0.42 or 0.29,0.31,6,M.leaves+0x42573a)
+        end
+    end
+end
+
+-- A recessed roof pavilion leaves a deeper private terrace under an open pergola.
+local function pavilion(k,b)
+    local p = b.palette
+    local width = b.w*0.44
+    local x = (b.seed%2-0.5)*(b.w-width-1)
+    local z = b.d/2-1.6
+    for s=-1,1,2 do
+        k:box(x+s*(width-0.14)/2,1.5,z+0.93,0.14,3,0.14,p.metal)
+        k:box(x+s*(width-0.14)/2,2.96,z,0.14,0.17,2.8,p.metal)
+    end
+    for j=-3,3 do k:box(x,3.03,z+j*0.37,width,0.13,0.13,p.wood) end
+end
+
+return function(k,b)
+    local p = b.palette
+    local pitch = b.h/b.floors
+    local edge = b.variant==1 and p.stone or p.trim
+    k:box(0,-0.23,0,b.w,0.68,b.d,p.trim)
+    for i=1,b.floors do
+        local roof = i==b.floors
+        local w = b.w-(roof and 2.8 or 0.62)
+        local front = b.d/2-(roof and 3.4 or i==1 and 0.59 or 1.94)
+        local back = -b.d/2+(roof and 1.6 or 0.31)
+        local d = front-back
+        local y = (i-1)*pitch
+        local floor = k:at(0,y,0)
+        local deck = roof and front+0.85 or b.d/2
+        local rear = roof and back-0.65 or -b.d/2
+        local width = roof and w+1.1 or b.w
+        k:bevel(0,y+pitch-0.15,(deck+rear)/2,width,0.3,deck-rear,edge,b.variant==1 and 0.29 or 0.025,0.03)
+        if k.detail==3 then
+            floor:box(0,1.52,(front+back)/2,w,3.07,d,p.glass)
+        else
+            local frame = floor:at(0,0,(front+back)/2)
+            for side=0,3 do
+                local seed = b.seed+i*31+side*7
+                local along = side%2==1
+                if i==1 and side==0 and k.detail<2 then
+                    lobby(floor,p,w,front)
+                else
+                    elevation(frame:at(0,0,0,side*90),b,along and d or w,(along and w or d)/2,pitch-0.3,seed)
+                end
+            end
+        end
+        if i>1 then terrace(floor,b,i,w,front) end
+        if roof and k.detail<2 then pavilion(floor,b) end
+    end
+    if b.variant==3 then
+        local h = b.h-pitch
+        for _,offset in ipairs({-0.47,-0.21,0.21,0.47}) do
+            k:box(offset*b.w,h/2,b.d/2-0.86,0.32,h,2,p.stone)
+        end
+    end
+end

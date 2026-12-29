@@ -4,7 +4,13 @@ local Old = require("games.linden.klint.oldtown")
 local Plan = require("games.linden.klint.plan")
 local Infill = {houses = {}, plots = Parcels.index()}
 local bins = Buckets.new(48)
-for _, b in ipairs(Old.houses) do Parcels.reserve(Infill.plots,b) end
+for _, b in ipairs(Old.houses) do
+    Parcels.reserve(Infill.plots,b)
+    if b.path then
+        b.path.y = b.y
+        Parcels.reserve(Infill.plots,b.path)
+    end
+end
 
 local function register(b)
     Parcels.reserve(Infill.plots,b)

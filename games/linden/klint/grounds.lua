@@ -1,6 +1,7 @@
 local Plan = require("games.linden.klint.plan")
 local plots = require("games.linden.klint.infill").plots
 local Collision = require("engine.world.collision")
+local Grade = require("games.linden.klint.breakers.grade")
 local Grounds = {sea = -3}
 local abs, min, max = math.abs, math.min, math.max
 
@@ -31,13 +32,14 @@ function Grounds.sample(x,z)
     if d < 0 then return max(-12,-3.4+d*0.32),"sea",d end
     if x < 300 and z >= 13056 then return 0,"grass",d end
     if x >= 320 and x <= 496 and z >= 11792 and z <= 12160 then return 0,"grass",d end
-    if Plan.block(x,z) or not Grounds.clear(x,z,0.6) then return 0,"town",d end
-    local breakers = z > 12500 and x > 408
-    if d < 6 then return 0,"rock",d end
-    if breakers then
+    if z>12500 and x>408 then
+        local h = Grade.sample(x,z,d,plots,bank(x,z,d))
+        if d<6 then return h,"rock",d end
         local cover = math.sin(x/21+z/39)+math.cos(z/26-x/43)
-        return bank(x,z,d),cover > 0.6 and "forest" or "grass",d
+        return h,cover > 0.6 and "forest" or "grass",d
     end
+    if Plan.block(x,z) or not Grounds.clear(x,z,0.6) then return 0,"town",d end
+    if d < 6 then return 0,"rock",d end
     if d < 11 or Grounds.clear(x,z,4) then return 0,"grass",d end
     return 0,"town",d
 end

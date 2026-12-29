@@ -1,6 +1,7 @@
 local Plan = require("games.linden.klint.plan")
 local Buckets = require("engine.world.buckets")
 local Grounds = require("games.linden.klint.grounds")
+local Grade = require("games.linden.klint.breakers.grade")
 local Nature = require("games.linden.scenery.nature")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
@@ -31,11 +32,15 @@ for _, coast in ipairs(Plan.coasts) do
     end
 end
 
+local function clear(x,z,r)
+    return Grounds.clear(x,z,r) and Grade.clear(x,z,r)
+end
+
 function Waterfront.populate(cell)
     cell.walls = walls:at(cell.x,cell.z)
     if Plan.shore(cell.x,cell.z) < -35 then return end
     cell.i,cell.j = cell.x/48,cell.z/48
-    Nature.populate(cell,Grounds,Grounds.clear)
+    Nature.populate(cell,Grounds,clear)
 end
 
 local function edge(k,p)

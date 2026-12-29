@@ -100,23 +100,23 @@ street("Anchor Street","quay",true,{
 street("Ropewalk","tenement",false,{
     -239,12630, -282,12576, -345,12612, -346,12690, -394,12757, -336,12800, -266,12745,
 })
-street("South Mill Road","loft",false,{
+street("South Mill Road","loft",true,{
     -123,12719, -103,12797, -141,12866, -90,12960, -9,12906, 78,12936, 144,12840,
 })
 street("Dry Dock Lane","quay",false,{
     120,12648, 88,12698, 37,12767, -9,12906,
 })
-street("Belmont Drive","luxury",true,{
+street("Belmont Drive","residential",false,{
     696,12648, 762,12640, 835,12598, 892,12628, 901,12712, 833,12763,
     767,12716, 665,12707, 631,12763, 662,12840,
 })
-street("Breaker Street","loft",true,{
+street("Breaker Street","residential",false,{
     662,12840, 724,12829, 791,12858, 924,12827, 988,12768, 1095,12740, 1157,12777,
 })
-street("Tideway","quay",false,{
+street("Tideway","residential",false,{
     901,12712, 936,12763, 988,12768,
 })
-street("South Reach","luxury",false,{
+street("South Reach","residential",false,{
     833,12763, 811,12821, 791,12858, 859,12956, 918,12925, 924,12827,
 })
 
@@ -129,14 +129,14 @@ street("Smelter Lane","tenement",false,{
 street("North Basin","quay",false,{
     55,12660, 106,12612, 157,12638, 146,12699, 88,12698,
 })
-street("Beacon Point","luxury",false,{
+street("Beacon Point","residential",false,{
     835,12598, 879,12565, 918,12584, 919,12637, 892,12628,
 })
-street("Net Loft Road","quay",false,{
+street("Net Loft Road","residential",false,{
     1095,12740, 1112,12700, 1158,12704, 1195,12757, 1157,12777,
 })
 
-street("Canal Avenue","estate",false,{
+street("Canal Avenue","estate",true,{
     -346,12690, -259,12678, -199,12676, -103,12657, -30,12665, 88,12698,
 })
 street("Chandler Street","loft",false,{

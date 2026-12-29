@@ -94,7 +94,12 @@ function Street.draw(g, cell, detail)
     local walk = Walk.at(cell.x,cell.z)
     local arcade = origin.z == 12168 and (math.abs(cell.x-216)<96 or math.abs(cell.x-600)<96)
     local apron = walk and walk.apron and (cell.grit and M.pavers+0x615951 or M.flags+0x66645e)
-    if walk then Walk.corner(k,-s,-t) end
+    if walk and walk.gate then
+        if walk.row then Walk.gate(k,-s,-t,walk.gate)
+        else Walk.gate(k:at(0,0,0,90),t,-s,walk.gate) end
+    elseif walk then
+        Walk.corner(k,-s,-t)
+    end
     if cell.eastWest then lane(k,-s,-t,seed,arcade,walk and walk.row,apron) end
     if cell.northSouth then lane(k:at(0,0,0,90),t,-s,seed+7,false,walk and walk.column,apron) end
     if not cell.lamp or detail >= 3 then return end

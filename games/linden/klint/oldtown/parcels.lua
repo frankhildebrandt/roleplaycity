@@ -66,7 +66,7 @@ function Parcels.index()
     end
     Parcels.reserve(index,Parcels.box(408,11558,21,80,1,0))
     for _, stop in ipairs(Plan.stops) do
-        Parcels.reserve(index,Parcels.box(stop.x,stop.z,5,5,1,0))
+        if stop.id~="klintcrownwalk" then Parcels.reserve(index,Parcels.box(stop.x,stop.z,5,5,1,0)) end
     end
     return index
 end

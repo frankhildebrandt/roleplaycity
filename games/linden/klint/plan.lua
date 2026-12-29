@@ -49,8 +49,9 @@ stop("klintschlacke", "Ashbank", "Wohnblöcke am Ostbecken", 984, 11880, math.pi
 stop("klintband", "Spindle Yard", "Werkstätten und Künstlerhöfe", 984, 12168, math.pi / 2)
 
 stop("klintironhook", "Ironhook", "Alte Werften und Hafengassen", -131, 12710)
-stop("klintbreakers", "The Breakers", "Klippenstraße und Villen am Sund", 833, 12763)
+stop("klintbreakers", "The Breakers", "Villen und Apartments am Sund", 833, 12763)
 
+stop("klintcrownwalk", "Crown Walk", "Aussichtsweg über dem Sund", 735, 12583, 0.98)
 stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
 stop("klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
@@ -66,7 +67,7 @@ function Plan.district(x, z)
     if x < 300 and z >= 13032 then return "Ironhook Field", "quay" end
     if z > 12500 then
         if x < 408 then return "Ironhook", "quay" end
-        return "The Breakers", "luxury"
+        return "The Breakers", "residential"
     elseif x < 24 then
         if z < 11880 then return "Slate Row", "tenement" end
         return "Cinder Works", "mill"

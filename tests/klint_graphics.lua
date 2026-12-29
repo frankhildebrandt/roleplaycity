@@ -11,12 +11,12 @@ local scene = Scene.new(world, style, require("engine.client.fonts").new())
 scene:configure(require("tests.film")())
 local time = 0
 
-local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
+local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather)
     if arg[4] and arg[4]~="transit" and not (","..arg[4]..","):find(","..name..",",1,true) then return end
     local camera = {eye={x=x,y=y,z=z}, target={x=tx,y=ty,z=tz}, yaw=math.atan2(tx-x,z-tz), overview=true}
     local focus = {id=0, x=x, z=z}
     time, style.fov = time+1, fov
-    world.environment = Game.environment.preview(hour, 0, {0.64,0,0.07,0.56})
+    world.environment = Game.environment.preview(hour, 0, weather or {0.64,0,0.07,0.56})
     scene:update(focus, {}, time, true)
     -- Store windows sample the last frame. Let them reflect this street, not the previous viewpoint.
     if window.backend then
@@ -32,6 +32,16 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
     print(name)
 end
 
+view("asphaltdry",390,2.18,11782.2,370,0.06,11788.2,63,16.5,nil,{0.17,0,0.035,0})
+view("asphaltrain",390,2.18,11782.2,370,0.06,11788.2,63,16.5,nil,{1,1,0.44,1})
+view("aggregate",390,1.31,11782.2,386.6,0,11784.7,64,16.5,nil,{0.17,0,0.035,0})
+view("morrowbar",379,1.72,11769.83,379,1.53,11760,70,16.5)
+view("kitchen",382.93,1.62,11761.54,377.2,1.39,11760.55,77,16.5)
+view("service",387.5,1.62,11758.07,380.4,1.46,11756.55,82,16.5)
+view("wc",371.65,1.62,11755.55,371.66,1.16,11751.6,76,16.5)
+view("morrowoffice",386.1,1.62,11755.55,386.2,1.21,11751.6,76,16.5)
+view("locker",382.3,1.62,11755.55,382.3,1.22,11751.6,76,16.5)
+view("cooler",378.5,1.62,11755.55,378.5,1.35,11751.6,76,16.5)
 view("fivepoints",63.262,1.76,12781.095,40,1.4,12773.75,67,16)
 view("fiveair",40,52,12774,40,0,12773.75,64,16)
 view("fiveside",42,14,12811,39,2,12769,65,16)
@@ -123,6 +133,17 @@ view("narrowsair",496,42,12473,504,0,12456,60,16.5)
 view("narrowswalk",493,1.66,12463.8,518,1.45,12466,74,16.5)
 view("narrowsback",525,3.42,12473,504,1,12455,68,16.5)
 view("foundryturn",328,3.15,12454,309,1.2,12460,69,16.5)
+view("parknorth",415.971,1.82,11792.568,405,0.12,11796.3,69,16.5)
+view("parkcross",414,21,11777,408,0,11794,62,16.5)
+view("skyline",735,11.86,12584,402,30,12365,66,17.1)
+view("walkreverse",754,11.83,12581,723,12.4,12585,65,17.0)
+view("belmontbend",888.749,1.75,12630.819,903,3.1,12636,72,16.5)
+view("belmonthomes",724,2.3,12646,739,3.46,12624,64,16.5)
+view("reach",832,2.2,12754,843,6.5,12728,68,16.4)
+view("crest",729,11.74,12583,409,34,12361,65,16.8)
+view("cliff",735,13.2,12563,733,13,12595,71,16.1)
+view("shorehomes",659,29,12547,738,8,12592,59,17)
+view("walk",706,9.85,12583,740,12.1,12586,67,16.2)
 view("breakersbank",680,3.4,12635,699,1.2,12649,69,16.5)
 view("keydrop",306.5,2.4,11639,297,1.3,11641,60,16.5)
 view("keyreader",299.6,1.62,11640.85,297,1.32,11642.65,46,16.5)

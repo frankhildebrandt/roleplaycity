@@ -98,7 +98,13 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
     for _, b in ipairs(cell.houses) do
         if b.store then shopfronts = shopfronts+1 end
         houses = houses+1
-        assert(world:blocked(b.x,b.z,Game.radius))
+        -- Morrow's kitchen aisle now passes straight through the centre of its lot.
+        if b.store and b.store.mark=="fork" then
+            assert(b.d>23 and b.w>18 and not world:blocked(b.x,b.z,Game.radius))
+            assert(world:blocked(b.x,b.store.origin.z-23.1,Game.radius))
+        else
+            assert(world:blocked(b.x,b.z,Game.radius))
+        end
         if b.shop then
             assert(not shops[b.shop.name],b.shop.name)
             shops[b.shop.name] = true
@@ -123,3 +129,4 @@ require("tests.klint_stores")
 require("tests.klint_transit")
 require("tests.klint_rental")
 require("tests.klint_landings")(world)
+require("tests.klint_breakers")(world)

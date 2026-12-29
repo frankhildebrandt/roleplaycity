@@ -6,12 +6,13 @@ local Feeds = require("games.linden.klint.expressway.feeds")
 local Clover = require("games.linden.klint.expressway.clover")
 local Shipyard = require("games.linden.klint.shipyard")
 local Access = require("games.linden.klint.transit.access")
+local walk = require("games.linden.klint.breakers.grade").path
 local Style = require("games.linden.map.style")
 local inlets = require("games.linden.map.inlets")
 local road = 0xe7d9bb
 local fill = {
     quay = 0x7d8f93, loft = 0x9e7664, tenement = 0x836459, mill = 0x5d6c70,
-    estate = 0x787777, finance = 0x526576, luxury = 0x968d78,
+    estate = 0x787777, finance = 0x526576, luxury = 0x968d78, residential = 0xb5ab93,
 }
 
 local function streets(l)
@@ -150,6 +151,11 @@ return function(l)
     end
     if l.zoom >= 2 then lanes(l, 10*l.scale+2, 0x675e51) end
     lanes(l, math.max(1.7, 10*l.scale), road)
+    for i=2,#walk do
+        local x,y = l:point(walk[i-1])
+        local u,v = l:point(walk[i])
+        overlay.line(x,y,u,v,math.max(1,3.4*l.scale),road)
+    end
     park(l)
     local width = math.max(3, 12*l.scale)
     for _, bridge in ipairs(Plan.bridges) do

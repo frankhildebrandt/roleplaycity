@@ -57,7 +57,8 @@ across(11688, 120, 696)
 across(11592, 216, 600)
 for x = 216, 600, 96 do
     along(x, x == 408 and 11530 or 11592, 11784)
-    along(x, 12072, 12264)
+    -- The centre avenue terminates at the south entrance. Its continuation is a park path.
+    along(x, x == 408 and 12168 or 12072, 12264)
 end
 for _, x in ipairs({120, 696}) do along(x, 11688, 12264) end
 for _, bridge in ipairs(Plan.bridges) do across(bridge.z, bridge.x-96, bridge.x+96) end
@@ -88,6 +89,31 @@ print(("Klint · %d street lanes, %.2f km at ground level"):format(lanes, metres
 
 -- The sampled foot height must agree with the curb, including its driveway openings.
 local height, sample = world.terrain.height, world.terrain.sampler()
+
+-- Cross both tile seams at every entrance. The two dropped kerbs must flank a continuous walk.
+local function parkGate(x,z,sx,sz)
+    local function at(u,v)
+        return x+sz*u+sx*v,z-sx*u+sz*v
+    end
+    for i=-44,44 do
+        local u = i/4
+        local a,b = at(u,8.2)
+        assert(height(a,b)==0.15 and sample(a,b)==height(a,b) and not world:blocked(a,b,Game.radius))
+        assert(height(at(u,5.4))==0.03)
+        if math.abs(u)<7.2 then assert(height(at(u,6.12))>0.15) end
+    end
+    for s=-1,1,2 do assert(height(at(s*8.7,6.35))<0.05) end
+    for i=0,8 do
+        local a,b = at(0,9+i/4)
+        local expected = 0.15+((sx==0 and 0.022 or 0.018)-0.15)*i/8
+        assert(math.abs(height(a,b)-expected)<1e-6 and not world:blocked(a,b,Game.radius))
+    end
+end
+for s=-1,1,2 do
+    parkGate(408,11976-s*192,0,s)
+    for z=11880,12072,96 do parkGate(408-s*96,z,s,0) end
+end
+
 for _,p in ipairs({{88.709,12804.503,0.049},{71.043,12784.806,0.172},{354,11784,0.03},
                    {88.75,13097.872,0.026},{84,13053,0.043},{248,12024,0.11},{-250,13031,0.049}}) do
     assert(math.abs(height(p[1],p[2])-p[3])<1e-6 and sample(p[1],p[2])==height(p[1],p[2]),p[1])

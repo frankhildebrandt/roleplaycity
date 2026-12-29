@@ -129,8 +129,8 @@ Warengruppe. Auch diese Läden sind reine Fassaden.
 | Kiln Road | Dean Market | Marktwaage | #5a352c | #e1c7a2 | Grotesk |
 | Rivet Street | Riley Hardware | Sechskantmutter | #3c4538 | #e9b870 | Grotesk |
 | Anchor Street | Weston Fish Co. | Rückenflosse | #273b4c | #d6d2be | Antiqua |
-| Belmont Drive | Marlow Books | Buchrücken | #493436 | #e8c5a1 | Antiqua |
-| Breaker Street | Nash Opticians | Rundbrille | #263e40 | #d6c6ab | Grotesk |
+| South Mill Road | Marlow Books | Buchrücken | #493436 | #e8c5a1 | Antiqua |
+| Canal Avenue | Nash Opticians | Rundbrille | #263e40 | #d6c6ab | Grotesk |
 
 Die [Läden unter dem Crosscut Expressway](../games/linden/klint/arcade.lua)
 liegen paarweise zwischen den Querstraßen. Je eine offene Ausgabetheke und

@@ -46,6 +46,12 @@ for _,block in ipairs(Plan.blocks) do
             local _,vertical = Plan.district(x+48*sx,z)
             if style~="park" or horizontal~="park" then cell.row=spans(cell,true) end
             if style~="park" or vertical~="park" then cell.column=spans(cell,false) end
+            -- A side street ends across the avenue from each park path. Keep the park curb straight.
+            if cell.row and not cell.column then
+                cell.gate = {width=5.5, border=1.25, top=0.022, trim=M.pavers+0x635a51}
+            elseif cell.column and not cell.row then
+                cell.gate = {width=z+24*sz==11976 and 3.5 or 2.5, border=0.22, top=0.018, trim=M.concrete+0x635f55}
+            end
             cells[x+z*2048]=cell
             if style~="park" then
                 local function mark(u,v,axis)
@@ -97,6 +103,12 @@ function Walk.lift(x,z)
     if (u<6 and edges.column) or (v<6 and edges.row) or (u<6 and v<6) then return Walk.road end
     local cell = Walk.at(cx,cz)
     if not cell then return 0 end
+    if cell.gate and (cell.column and v<=7.2 or cell.row and u<=7.2) then
+        if cell.column then u,v=v,u end
+        if v<=9 then return 0.15+0.031*math.max(0,1-(v-6)/0.32) end
+        if v<=11 and u<=cell.gate.width then return 0.15+(cell.gate.top-0.15)*(v-9)/2 end
+        return 0
+    end
     if u<=7.2 and v<=7.2 then return (7.2-u)^2+(7.2-v)^2<=1.44 and 0.15 or Walk.road end
     return math.max(surface(u,v,cell.row,cell.apron),surface(v,u,cell.column,cell.apron))
 end
@@ -127,6 +139,23 @@ local function stone(k,a,b,s,t,seed,radius)
             strip(k,a,dirt,s,t,0.04,0.184,0.32,0.154,joints)
         end
     end
+end
+
+-- Each half meets its neighbour on the park axis. Ease down to the existing paving behind the sidewalk.
+function Walk.gate(k,s,t,gate)
+    k:box(4.5*s,0.06,8.1*t,9,0.18,1.8,slabs[1])
+    local function point(x,z)
+        return {x=x,z=z,dx=0,dz=1,drop=0}
+    end
+    for i=0,5 do stone(k,point(i*1.2,6),point((i+1)*1.2,6),s,t,i) end
+    local inner = gate.width-gate.border
+    strip(k,point(0,9),point(inner,9),s,t,0,0.15,2,gate.top,M.flags+0xa39a8b)
+    strip(k,point(inner,9),point(gate.width,9),s,t,0,0.15,2,gate.top,gate.trim)
+    local x,lo,hi = gate.width*s,9*t,11*t
+    local a,b = 0.15,gate.top
+    if s~=t then lo,hi,a,b=hi,lo,b,a end
+    k:tri(x,a,lo,x,0,hi,x,0,lo,face)
+    k:tri(x,a,lo,x,b,hi,x,0,hi,face)
 end
 
 function Walk.corner(k,s,t)

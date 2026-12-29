@@ -58,23 +58,25 @@ local function sideboard(site,x)
 end
 
 local function kitchen(site)
-    local units = {"kuehlschrank","spuelmaschine","spuele","arbeitstisch","herd",
-                   "herd","arbeitstisch","arbeitstisch","ofen","kuehlschrank"}
+    local units = {"spuelmaschine","spuele","arbeitstisch","herd","herd","arbeitstisch","arbeitstisch","ofen"}
+    local prep = site.world:group({x=site.x,z=site.z-2.28})
     for i, unit in ipairs(units) do
-        site:place("restaurant_"..unit, {x=(i-5.5)*1.2, z=-11.49, lift=floor})
+        prep:place("restaurant_"..unit, {x=(i-4.5)*1.2, z=-11.49, lift=floor})
     end
-    site:place("restaurant_abzug", {z=-11.397, lift=2.153, scale=0.8})
-    site:place("restaurant_topf", {x=-0.87, z=-11.64, lift=floor+0.961})
-    site:place("restaurant_deckel", {x=-0.87, z=-11.64, lift=floor+1.156})
-    site:place("restaurant_pfanne", {x=0.31, z=-11.24, yaw=22, lift=floor+0.961})
-    site:place("restaurant_brett", {x=1.77, z=-11.36, lift=floor+0.92})
-    site:place("restaurant_kochmesser", {x=1.81, z=-11.26, yaw=-5, lift=floor+0.963})
-    site:row("restaurant_zitrone", {x=1.58, z=-11.43, lift=floor+0.963, count=3, dx=0.13})
+    prep:place("restaurant_abzug", {z=-11.397, lift=2.153, scale=0.8})
+    prep:place("restaurant_topf", {x=-0.87, z=-11.64, lift=floor+0.961})
+    prep:place("restaurant_deckel", {x=-0.87, z=-11.64, lift=floor+1.156})
+    prep:place("restaurant_pfanne", {x=0.31, z=-11.24, yaw=22, lift=floor+0.961})
+    prep:place("restaurant_brett", {x=1.77, z=-11.36, lift=floor+0.92})
+    prep:place("restaurant_kochmesser", {x=1.81, z=-11.26, yaw=-5, lift=floor+0.963})
+    prep:row("restaurant_zitrone", {x=1.58, z=-11.43, lift=floor+0.963, count=3, dx=0.13})
     for s=-1,1,2 do
-        site:place("restaurant_bord", {x=s*2.52, z=-11.71, lift=1.56})
-        site:row("restaurant_vorrat", {x=s*2.52-0.81, z=-11.71, lift=1.8985, count=7, dx=0.263})
-        sideboard(site,5.68*s)
+        prep:place("restaurant_bord", {x=s*2.52, z=-11.71, lift=1.56})
+        prep:row("restaurant_vorrat", {x=s*2.52-0.81, z=-11.71, lift=1.8985, count=7, dx=0.263})
     end
+    sideboard(site,5.68)
+    site:place("restaurant_kuehlschrank",{x=8.43,z=-12.1,yaw=-90,lift=floor})
+    site:place("restaurant_kuehlschrank",{x=8.43,z=-13.3,yaw=-90,lift=floor})
     for x=-2,2,2 do
         site:place("restaurant_passmodul", {x=x, z=-9.83, lift=floor})
         site:place("restaurant_bruecke", {x=x, z=-9.83, lift=floor+1.08})
@@ -98,4 +100,10 @@ return function(objects, origin)
     end
     dining(site,2.47,-2.18)
     kitchen(site)
+    local rooms = require("games.linden.klint.houses.morrow")
+    local doors = require("games.linden.placements.schiebetueren")
+    for _,r in ipairs(rooms.rooms) do
+        doors.place(site,"restaurant_schiebetuer",{x=r.entry,z=rooms.doors+0.16,lift=floor},-1.24)
+    end
+    require("games.linden.placements.morrow_rooms")(site)
 end

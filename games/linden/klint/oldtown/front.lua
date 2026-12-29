@@ -1,3 +1,4 @@
+local residence = require("games.linden.klint.breakers.residence")
 local Details = require("games.linden.klint.oldtown.details")
 local design = require("games.linden.klint.oldtown.design")
 local windows = require("games.linden.klint.oldtown.windows")
@@ -6,6 +7,7 @@ local M = require("games.linden.scenery.materials")
 
 -- Rotate the working frame, not the footprint. Every elevation faces local +Z.
 return function(k,b)
+    if b.home then return residence(k,b) end
     if b.shed then return Details.shed(k,b) end
     local color,p = design(b)
     for i=0,3 do

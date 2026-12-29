@@ -238,6 +238,7 @@ function Game.location(world, player)
             end
         end
     end
+    if cell and cell.klint and require("games.linden.klint.breakers.grade").onWalk(player.x,player.z) then return "Crown Walk" end
     return cell and cell.name or "Stadtrand"
 end
 

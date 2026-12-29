@@ -60,6 +60,10 @@ function Roads.build()
         for z=b.top,b.bottom,96 do add(roads,b.left-6,z,b.right+6,z,6) end
     end
     for _,bridge in ipairs(Plan.bridges) do add(roads,bridge.x-96,bridge.z,bridge.x+96,bridge.z,6) end
+    for _,p in ipairs(require("games.linden.klint.breakers.entries")) do
+        local u,v = p.sin*p.d/2,p.cos*p.d/2
+        add(roads,p.x-u,p.z-v,p.x+u,p.z+v,p.w/2,false)
+    end
     forecourt(roads)
     return roads
 end

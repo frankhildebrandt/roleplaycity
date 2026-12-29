@@ -13,7 +13,7 @@ end
 
 -- The old wharves follow the edge of the basin. Their freight doors face inland.
 local function berth(index,houses,x,z,c,s,seed,address)
-    if x>408 and z>12500 and seed%3 ~= 0 then return end
+    if Plan.district(x,z)=="The Breakers" then return end
     if not workingHarbour(x,z) then return end
     local w,d = 10+seed%5, 10+math.floor(seed/5)%8
     for _, gap in ipairs({1.07,1.96,2.7}) do

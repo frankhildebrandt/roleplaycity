@@ -3,7 +3,10 @@ local houses = require("games.linden.klint.oldtown").houses
 local street, byAddress = {}, {}
 
 for _, b in ipairs(houses) do
-    if not b.shed then
+    if b.home then
+        assert(not byAddress[b.address],b.address)
+        byAddress[b.address] = {profile=b,wall=b.palette.stone}
+    elseif not b.shed then
         local wall,p = design(b)
         assert(p.pitch>0 and p.width>0 and p.width<1 and p.height<3.1,b.address)
         assert(not byAddress[b.address],b.address)
@@ -17,7 +20,7 @@ for address,designAt in pairs(byAddress) do
     local nextLot = number and byAddress[(tonumber(number)+2).." "..road]
     if nextLot then
         local a,b = designAt.profile,nextLot.profile
-        assert(a.entrance~=b.entrance or a.roof~=b.roof or a.pitch~=b.pitch or designAt.wall~=nextLot.wall,address)
+        assert(a.home~=b.home or a.variant~=b.variant or a.entrance~=b.entrance or a.roof~=b.roof or a.pitch~=b.pitch or designAt.wall~=nextLot.wall,address)
     end
 end
 

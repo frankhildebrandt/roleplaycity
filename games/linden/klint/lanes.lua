@@ -6,11 +6,17 @@ local Surface = require("games.linden.klint.lanes.surface")
 local Height = require("games.linden.klint.lanes.height")
 local Curb = require("games.linden.klint.lanes.curb")
 local Stop = require("games.linden.klint.lanes.stop")
+local Entries = require("games.linden.klint.breakers.entries")
+local Walk = require("games.linden.klint.breakers.walk")
 local Star = require("games.linden.klint.lanes.star")
 local Landing = require("games.linden.klint.lanes.landing")
 local Span = require("games.linden.klint.lanes.span")
 local Lanes = {lift=Height.lift}
 local abs = math.abs
+for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
+    local p = b.path
+    if p then Height.deck({x=p.x,z=p.z,c=p.cos,s=p.sin},p.w,p.d,p.top) end
+end
 local horizon = {x=0,z=0}
 local meshes, solids = Buckets.new(48),Buckets.new(48)
 
@@ -22,7 +28,7 @@ local function own(p)
         Height.deck(p,p.apron,7.36,Surface.apronTop)
     elseif p.edge then
         Curb.top(Height,p.a,p.b)
-    elseif not p.star and not p.stop and not p.curves then
+    elseif not p.walk and not p.star and not p.stop and not p.curves then
         Height.corner(p.x,p.z)
     end
     meshes:add(p,p.x+24,p.z+24,p.x+24,p.z+24)
@@ -32,7 +38,7 @@ end
 local function solid(p, dx, dz, w, d, h)
     local x,z = p.x+dx*p.c+dz*p.s,p.z+dz*p.c-dx*p.s
     local rx,rz = (w*abs(p.c)+d*abs(p.s))/2,(w*abs(p.s)+d*abs(p.c))/2
-    local box = {x=x,z=z,w=w,d=d,h=h,cos=p.c,sin=p.s}
+    local box = {x=x,y=p.y or 0,z=z,w=w,d=d,h=h,cos=p.c,sin=p.s}
     solids:add(box,x-rx+24,z-rz+24,x+rx+24,z+rz+24)
 end
 
@@ -92,7 +98,7 @@ local function section(a,b,street,bridge,index)
             if not bridge then
                 local x,z = p.x+p.lamp*p.s*4.74,p.z+p.lamp*p.c*4.74
                 local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
-                if (dx<6 or dz<6) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7)) then
+                if not Entries.clear(x,z) or ((dx<6 or dz<6) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7))) then
                     p.lamp = nil
                 else
                     solid(p,0,p.lamp*4.74,0.36,0.36,5.75)
@@ -135,6 +141,7 @@ end
 
 require("games.linden.klint.lanes.outline")(own)
 Star.install(Height,own,solid)
+Walk.install(Height,own,solid)
 own(require("games.linden.klint.lanes.points"))
 own({x=58.75,y=0,z=13028,yaw=0,apron=5.5})
 own({x=110.25,y=0,z=13028,yaw=0,apron=7.5})
@@ -153,7 +160,9 @@ function Lanes.draw(g,cell,detail)
     if not cell.lanes then return end
     for _, p in ipairs(cell.lanes) do
         local k = Frame.new(g,detail == 3 and horizon or cell,p,detail)
-        if p.curves then
+        if p.walk then
+            Walk.draw(k,p)
+        elseif p.curves then
             Landing.draw(k,p)
         elseif p.stop then
             Stop.draw(k)
