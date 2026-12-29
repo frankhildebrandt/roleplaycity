@@ -13,6 +13,12 @@ function shapes.messages(c)
     tri(-8, 5, 2, 6, -9, 13, c)
 end
 
+function shapes.photos(c)
+    arc(0, 0, 13, 2.5, 0, 360, c)
+    arc(0, 0, 7, 2.6, 0, 360, c)
+    circle(9, -9, 2.5, c)
+end
+
 function shapes.map(c)
     for i = 0, 2 do
         local x, y = -13 + i * 9, i % 2 == 0 and -8 or -12

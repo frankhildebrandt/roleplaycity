@@ -25,7 +25,11 @@ end
 function Inbox:load(hud, id)
     local item = self:find(id)
     if not item or not item.photo then return end
-    if self.picture and self.picture.id == id or self.loading and self.loading.id == id then return end
+    if self.picture and self.picture.id == id then
+        self.loading = nil
+        return
+    end
+    if self.loading and self.loading.id == id then return end
     self.loading = {id = id, at = clock.now()}
     hud:send("photos image " .. id)
 end
