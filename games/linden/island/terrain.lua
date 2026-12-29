@@ -5,6 +5,7 @@ local Lanes = require("games.linden.island.lanes")
 local Surface = require("games.linden.island.streets.surface")
 local Asphalt = require("games.linden.places.asphalt.floors")
 local grade = require("games.linden.island.grade")
+local Woodland = require("games.linden.places.woodland.grounds")
 local buildings = require("games.linden.island.buildings")
 local Forecourts = require("games.linden.island.forecourts")
 
@@ -123,6 +124,7 @@ end
 require("games.linden.places.fishery.shore").grade(platform, natural)
 
 Summer.grade(platform, natural)
+Woodland.grade(platform, natural)
 local market = Atlas.targets.baudi.origin
 local function yard(x, z)
     return abs(x - market.x) <= 48 and z >= market.z - 53 and z <= market.z + 33
@@ -168,6 +170,7 @@ graded = marsh.grade(graded, fade, Terrain.sea)
 -- Taper the neighbouring hillside foundations outside both motel wings, including grid vertices.
 local function coastal(x, z)
     local y, distance = graded(x, z)
+    y = Woodland.ranks(x, z, y)
     local gap = max(abs(x - motel.x - 10) - 22, abs(z - motel.z) - 12)
     if gap < 2 then y = motelHeight + (y - motelHeight) * fade(gap / 2) end
     return y, distance
@@ -193,7 +196,7 @@ local function biome(x, z, y, distance)
     if distance < 0 then return "sea" end
     if x > 3000 and Summer.sand(x, z) then return "sand" end
     if forecourt(x, z) or paved(x, z) or Forecourts.paved(x, z, 0) then return "town" end
-    local surface = block(x, z) or marsh.surface(x, z)
+    local surface = Woodland.surface(x, z) or block(x, z) or marsh.surface(x, z)
     if surface then return surface end
     if distance < 42 + 14 * sin(x / 52 - z / 49) then return "sand" end
     local edge = 0.67 * sin(x / 145 + z / 93) + sin(z / 282) * cos(x / 291) + 0.2 * sin(z / 30 - x / 43)
