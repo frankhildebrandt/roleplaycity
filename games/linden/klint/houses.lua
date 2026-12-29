@@ -1,0 +1,72 @@
+local Kit = require("games.linden.scenery.buildings.kit")
+local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Wall = require("games.linden.scenery.buildings.wall")
+local M = require("games.linden.scenery.materials")
+local Shops = require("games.linden.klint.houses.shops")
+local windows = require("games.linden.klint.houses.windows")
+local tower = require("games.linden.klint.houses.towers")
+local roof = require("games.linden.klint.houses.roofs")
+local street = require("games.linden.klint.houses.street")
+local Houses = {shops = Shops.list, label = Shops.label}
+
+local stone, brick, granite = M.exterior(M.concrete), M.exterior(M.brick), M.concrete
+local finishes = {
+    finance = {granite+0x9b9586, granite+0x51575a, granite+0xb6ab95, granite+0x42494d, granite+0x717777},
+    luxury = {granite+0xc1b499, brick+0x745246, granite+0xada592, granite+0x796f63},
+    tenement = {brick+0x743c2e, brick+0x8e5840, brick+0x543b32, brick+0x785442, brick+0x7d463a},
+    estate = {stone+0x7c7465, stone+0x787c77, M.exterior(M.plaster)+0x9f907c},
+    loft = {brick+0x884735, brick+0x573f39, brick+0x925c45, brick+0x815b42},
+    mill = {M.salt+0x673c32, stone+0x695f51, M.salt+0x773b2d, M.iron+0x645d50},
+    quay = {M.salt+0x733e34, brick+0x775142, stone+0x786f62, M.salt+0x9b6343},
+}
+local trim, slate = stone+0x8b8172, M.iron+0x303638
+
+-- Windows and shutters remain in the wall at distance, without overlapping trim.
+local function ground(face, b)
+    face.bottom = -0.5
+    if face.kit.detail >= 2 then
+        local w = face.half*2
+        local count = math.max(3, math.floor(w/5))
+        local glass = b.shop and M.lit+0x3e4e53 or M.glass+0x354047
+        face:row(1.97, 2.26, count, w/count, w/count*0.72, glass)
+    end
+    face:fill(4.12)
+end
+
+-- Keep the same setbacks and parapets in the horizon mesh as on the street.
+local function tier(k, b, scale, low, high, color)
+    local w, d = (b.w-0.24)*scale, (b.d-0.24)*scale
+    local cap = 0.39
+    for s = -1, 1, 2 do
+        local front = Wall.new(k, w, s*d/2, color)
+        local side = Wall.new(Frame.turn(k), d, s*w/2, color)
+        front.bottom, side.bottom = low, low
+        if low == 0 then
+            ground(front, b)
+            ground(side, b)
+        end
+        windows(front, b, low == 0 and 4.12 or low, high-cap)
+        windows(side, b, low == 0 and 4.12 or low, high-cap, true)
+    end
+    k:box(0, high-cap/2, 0, w+0.22, cap, d+0.22, slate)
+end
+
+function Houses.draw(g, b, detail)
+    local k = Kit.new(g, b, detail)
+    local first = g:vertexCount()
+    local palette = finishes[b.style]
+    local color = palette[b.seed%#palette+1]
+    if b.style == "finance" then
+        tower(k, b, color, tier)
+    else
+        tier(k, b, 1, 0, b.h, color)
+        roof(k, b, color)
+    end
+    if detail < 2 then
+        k:box(0, 4.02, 0, b.w, 0.26, b.d, trim)
+        street(k, b)
+        g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
+    end
+end
+
+return Houses

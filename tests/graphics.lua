@@ -1,3 +1,5 @@
+if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
+if arg[2] == "klint" then return require("tests.klint_graphics") end
 if arg[2] == "display" then return require("tests.gpu_display") end
 if arg[2] == "depth" then return require("tests.depth") end
 if arg[2] == "readback" then return require("tests.readback") end

@@ -3,8 +3,10 @@ local Places = require("games.linden.places")
 local Layout = {groups = Atlas.groups}
 Layout.__index = Layout
 
-local bounds = Atlas.bounds
-local width, depth = bounds.right - bounds.left, bounds.bottom - bounds.top
+function Layout.bounds(group)
+    return Layout.groups[group] == Atlas.klint.stops and Atlas.klint.bounds or Atlas.bounds
+end
+
 local function clamp(value, lo, hi) return math.max(lo, math.min(hi, value)) end
 local function box(x, y, w, h)
     return {x = x, y = y, w = w, h = h, cx = x + w / 2, cy = y + h / 2}
@@ -18,6 +20,12 @@ function Layout:point(p)
     return self.ox + p.x * self.scale, self.oy + p.z * self.scale
 end
 
+-- Keep the compass and zoom controls clear as the city moves underneath.
+local function guide(layout, x, y, half)
+    if not layout.klint or layout.zoom == 1 or y > 52 then return false end
+    return x-half < 128 or x+half > layout.stage - (layout.stage > 520 and 270 or 170)
+end
+
 function Layout:label(x, y, width, height)
     local function overlaps(px, py, w, h)
         return math.abs(px - x) < (w + width) / 2 + 3 and math.abs(py - y) < (h + height) / 2 + 3
@@ -25,7 +33,7 @@ function Layout:label(x, y, width, height)
     if x < width / 2 or x > self.stage - width / 2 or y < height / 2 or y > self.bottom - height / 2 then
         return false
     end
-    if overlaps(self.px, self.py, 22, 22) then return false end
+    if guide(self, x, y, width/2) or overlaps(self.px, self.py, 22, 22) then return false end
     for _, pin in ipairs(self.pins) do
         if overlaps(pin.x, pin.y, pin.radius * 2, pin.radius * 2) then return false end
     end
@@ -38,6 +46,7 @@ end
 
 local function free(layout, x, y, radius)
     if x < radius or x > layout.stage - radius or y < radius or y > layout.bottom - radius then return false end
+    if guide(layout, x, y, radius) then return false end
     if (layout.px - x)^2 + (layout.py - y)^2 < (12 + radius)^2 then return false end
     for _, pin in ipairs(layout.pins) do
         if (pin.x - x)^2 + (pin.y - y)^2 < (pin.radius + radius + 3)^2 then return false end
@@ -83,6 +92,8 @@ end
 
 -- Keep the cursor's ground point stationary on zoom and restore the whole island at 1x.
 function Layout:move(map, zoom, x, y, dx, dy)
+    local bounds = self.bounds
+    local width, depth = bounds.right - bounds.left, bounds.bottom - bounds.top
     map.zoom = clamp(zoom, 1, map.pin and 24 or 6)
     local factor = 0.5 / map.zoom
     local shift = (1 - self.zoom / map.zoom) / self.scale
@@ -136,10 +147,13 @@ function Layout.new(map, player)
     local rowsY = top + tabH + (small and 4 or 10)
     local footer = h - (small and 96 or 152)
     local targets = Layout.groups[map.group]
+    local bounds = Layout.bounds(map.group)
+    local width, depth = bounds.right - bounds.left, bounds.bottom - bounds.top
     local buttonH, closeW = small and 32 or 46, small and 39 or 54
     local scale = map.zoom * math.min((stage - 2 * pad) / width, (h - 5 * pad) / depth)
     local cy = h / 2 - pad / 2
     local self = setmetatable({
+        bounds = bounds, klint = targets == Atlas.klint.stops,
         w = w, h = h, stage = stage, pad = pad, x = x, size = size, small = small,
         radius = small and 8 or 10, targets = targets, rows = {}, pins = {}, labels = {}, footer = footer,
         bottom = h - (small and 29 or 42),
@@ -159,7 +173,9 @@ function Layout.new(map, player)
     else
         pins(self, map.group, true)
         for group, items in ipairs(Layout.groups) do
-            if group ~= map.group and items ~= Atlas.places then pins(self, group, false) end
+            if group ~= map.group and items ~= Atlas.places and Layout.bounds(group) == bounds then
+                pins(self, group, false)
+            end
         end
     end
     return self

@@ -1,3 +1,4 @@
+local Klint = require("games.linden.klint.city")
 local Canopy = require("games.linden.scenery.nature.canopy")
 local roads = require("games.linden.scenery.distant_roads")
 local surface = require("games.linden.scenery.patch_height")
@@ -24,6 +25,7 @@ local palette = {
 local styles = {main = 1, ["local"] = 0, street = -1, trail = -2}
 
 local function color(x, z, biome)
+    if z > 10000 and biome == "town" then return 0x696761 end
     if biome ~= "field" then return palette[biome] end
     local field = math.floor(Hedge(x, z) / 138 - z * 0.19 / 138 + 0.5) + math.floor(z / 260)
     if field % 5 == 0 then return 0x859e4a end
@@ -97,7 +99,9 @@ function Ground.patch(p, objects)
         g:grid(p.x, p.z, step, n, samples, true)
     end
     Sea.patch(g, p, step, n, beds, shores)
-    if not p.near then
+    if not p.near and p.z > 10000 then
+        Klint.horizon(g, p)
+    elseif not p.near then
         if not detailed and dry then roads(g, p, height, step) end
         if edge then
             Canopy.edge(g, p, objects, height)

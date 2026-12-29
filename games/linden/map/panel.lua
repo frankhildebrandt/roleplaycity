@@ -2,7 +2,7 @@ local Atlas = require("games.linden.island.atlas")
 local Layout = require("games.linden.map.layout")
 local Style = require("games.linden.map.style")
 local Panel = {}
-local title = {"Orte", "Bauflächen", "RP-Orte", "Gebäude"}
+local title = {"Orte", "Bauflächen", "RP-Orte", "Gebäude", "Klint"}
 local route = ("Nord-Süd   %s  ·  ca. %.0f Min."):format(
     Style.distance(Atlas.journey.meters), Atlas.journey.minutes)
 
@@ -12,10 +12,11 @@ end
 
 local function heading(map, l, over)
     local fonts, close = map.fonts, l.close
-    Style.fit(fonts.serif, Atlas.name, l.x, close.cy, l.small and 27 or 40, Style.paper, close.x - l.x - 8)
+    Style.fit(fonts.serif, l.klint and "Klint" or Atlas.name, l.x, close.cy, l.small and 27 or 40, Style.paper, close.x - l.x - 8)
     button(close, over(close) and Style.border or Style.track)
     Style.center(fonts.bold, "Esc", close.cx, close.cy, l.small and 14 or 17, Style.paper)
-    Style.fit(fonts.body, route, l.x, l.tabs[1].y - (l.small and 11 or 18), l.small and 14 or 17, Style.gold, l.size)
+    local line = l.klint and ("Fähre ab " .. Atlas.targets.klint.name .. " zum " .. Atlas.targets.sued.name) or route
+    Style.fit(fonts.body, line, l.x, l.tabs[1].y - (l.small and 11 or 18), l.small and 14 or 17, Style.gold, l.size)
     for group, tab in ipairs(l.tabs) do
         local selected = group == map.group
         local color = Style.accent(group)

@@ -196,7 +196,7 @@ local function traffic()
     return bytes
 end
 
--- All 267 objects have moved before the first join. No per-observer retransmission at rest.
+-- All objects have moved before the first join. No per-observer retransmission at rest.
 local function join()
     local server, client, players = island(), island(), clients(128)
     local sender = Replication.sender(server)
@@ -212,7 +212,9 @@ local function join()
         total = total + 1
         if id == 128 then parts[#parts + 1] = data end
     end)
-    assert(#parts > 1 and #parts < 10 and total == 128 * #parts)
+    local rows = #server.vehicles.list + #server.dynamic.list
+    local perPacket = math.floor((1024 - #"obj 999999999990 I99\n") / 24)
+    assert(#parts == math.ceil(rows / perPacket) and total == 128 * #parts)
     for i = #parts, 1, -1 do assert(receiver:receive(parts[i])) end
     for i, car in ipairs(server.vehicles.list) do near(client.vehicles.list[i].x, car.x) end
     for i, p in ipairs(server.dynamic.list) do near(client.dynamic.list[i].x, p.x) end

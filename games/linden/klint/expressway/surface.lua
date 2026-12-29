@@ -1,0 +1,87 @@
+local M = require("games.linden.scenery.materials")
+local Repairs = require("games.linden.scenery.traces.models.repairs")
+local Spills = require("games.linden.scenery.traces.models.spills")
+local iron, concrete = M.iron+0x3e4444, M.concrete+0x79776d
+local road, stripe, yellow = M.asphalt+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
+
+-- Extrude a trapezoid between vertical end faces. All ramp joints meet on the same station.
+local function cast(k,height,a,b,z,base,top,w,d,color,wall)
+    local ya,yb = height(a),height(b)
+    local p,q = ya+base,yb+base
+    if wall then p,q = -0.4,-0.4 end
+    local u,v = ya+top,yb+top
+    local l,r = z-w/2,z+w/2
+    local m,n = z-d/2,z+d/2
+    local function face(y1,z1,y2,z2,y3,y4)
+        k:tri(a,y1,z1, a,y2,z2, b,y3,z2, color)
+        k:tri(a,y1,z1, b,y3,z2, b,y4,z1, color)
+    end
+    face(p,l,u,m,v,q)
+    face(u,m,u,n,v,v)
+    face(u,n,p,r,q,v)
+    if not wall then face(p,r,p,l,q,q) end
+    k:tri(a,p,l, a,u,n, a,u,m, color)
+    k:tri(a,p,l, a,p,r, a,u,n, color)
+    k:tri(b,q,l, b,v,m, b,v,n, color)
+    k:tri(b,q,l, b,v,n, b,q,r, color)
+end
+
+local function mark(k,height,a,b,z,d,color)
+    local p,q = height(a)+0.061,height(b)+0.061
+    local l,r = z-d/2,z+d/2
+    k:tri(a,p,l, a,p,r, b,q,r, color)
+    k:tri(a,p,l, b,q,r, b,q,l, color)
+end
+
+local function barrier(k,height,a,b,z)
+    if k.detail > 1 then
+        cast(k,height,a,b,z,0,1.08,0.5,0.28,concrete)
+        return
+    end
+    cast(k,height,a,b,z,0,0.43,0.5,0.29,concrete)
+    cast(k,height,a,b,z,0.43,1.08,0.29,0.22,concrete)
+    if k.detail == 0 then
+        for x = a+3,b-1,6 do
+            local y = height(x)
+            k:box(x,y+0.74,z,0.025,0.64,0.297,0x444643)
+            k:box(x,y+0.93,z,0.19,0.081,0.3,z==0 and 0x18e8a649 or 0x18e3d8b5)
+        end
+    end
+end
+
+local function lane(k,height,a,b,s)
+    mark(k,height,a,b,s*0.49,0.125,yellow)
+    mark(k,height,a,b,s*7.09,0.138,stripe)
+    for x = math.floor(a/12)*12,b-1,12 do
+        if x+5 > a then mark(k,height,math.max(x+1,a),math.min(x+5,b),s*3.79,0.147,stripe) end
+    end
+    if k.detail > 0 or height(a) ~= height(b) then return end
+    local x = (a+b)/2
+    local y = height(x)+0.054
+    if x%5 < 3 then
+        Repairs.nahtverguss(k:at(x+2*s,y,s*2.35,x%29))
+    else
+        Spills.oelhaut(k:at(x-2*s,y,s*6.11,x%52))
+    end
+    k:box(x-4,y,s*7.12,0.93,0.007,0.32,iron)
+    for i = -3,3 do k:box(x-4+i*0.117,y+0.006,s*7.12,0.052,0.006,0.26,0x191b1d) end
+end
+
+-- The through divider is continuous, even beside accelerating traffic.
+return function(k,a,b,height,junction)
+    local ramp = height(a) ~= height(b)
+    cast(k,height,a,b,0,-0.55,-0.049,15.58,15.58,concrete,ramp)
+    cast(k,height,a,b,0,-0.05,0.049,15.6,15.6,road)
+    barrier(k,height,a,b,0)
+    for s = -1,1,2 do
+        if not junction then barrier(k,height,a,b,s*7.55) end
+        if k.detail < 3 then lane(k,height,a,b,s) end
+        if ramp and k.detail < 2 then
+            for x = a+2,b-1,4 do
+                local y = height(x)
+                k:box(x,y/2-0.09,s*7.79,0.048,y,0.028,0x434847)
+                k:box(x+0.28,y*0.64,s*7.79,0.077,y*0.44,0.02,0x5c5b51)
+            end
+        end
+    end
+end

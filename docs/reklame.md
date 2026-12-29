@@ -91,3 +91,72 @@ Glasfarben von `#3f5e60` bis `#3f5e71` geben die Warengruppe an
 braucht einen dazu passenden Eintrag. Neue Auslagen an den Ecken und von
 der anderen Straßenseite prüfen. Die [Bildprobe](../tests/reklame_graphics.lua)
 zeigt 17 Standorte und Blickwinkel.
+
+## Klint
+
+Die 16 [Ladenfronten](../games/linden/klint/houses/shops.lua) auf Klint haben
+je eine feste [Adresse](../games/linden/klint/city.lua). Auf der Blende über
+den Schaufenstern sitzt links ein [Metallzeichen](../games/linden/klint/houses/marks.lua).
+In der Mitte steht einmal der Name. Schaufenster und Eingang sind Kulisse.
+
+| Viertel | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Mist Wharf | Mercer Marine | Ruder | #193143 | #f0cd91 | Antiqua |
+| Mist Wharf | Pier Coffee | Tasse | #254244 | #f4cec0 | Grotesk |
+| Slate Row | Union Grocery | Sonnenaufgang | #682f29 | #d9bf8c | Grotesk |
+| Slate Row | Vega Cycle Repair | Speichenrad | #26373e | #cba365 | Grotesk |
+| Slate Row | Bennett Bakery | Brotlaib | #533832 | #e7b175 | Antiqua |
+| Cinder Works | Holt Structural Steel | Doppel-T-Träger | #303c40 | #e0b56d | Grotesk |
+| Cinder Works | Kent Foundry | Schmelzofen | #60352c | #f4c59a | Grotesk |
+| Gilt Terrace | Keene Footwear | Absatz | #332323 | #e4c3a0 | Antiqua |
+| Gilt Terrace | Sterling Florist | Blüte | #28413b | #f2d5a5 | Antiqua |
+| Press Lane | Benton Press | Druckpresse | #212531 | #d89677 | Grotesk |
+| Press Lane | Signal Records | Pegelanzeige | #312f3d | #c4d2ba | Grotesk |
+| Spindle Yard | Dyer Gallery | Bilderrahmen | #403934 | #ffe6c6 | Antiqua |
+| Crown Point | Langford Trust | Stufengiebel | #18272b | #d7b67f | Antiqua |
+| Crown Point | Ledger News | Zeitung | #462e32 | #e7d8b8 | Grotesk |
+| Ashbank | Malik Foods | Obstkiste | #29433a | #eed3a0 | Grotesk |
+| Ashbank | Ninth St. Diner | Suppenschale | #884431 | #fae8bd | Grotesk |
+
+Die sechs [Geschäfte der Hafenstraßen](../games/linden/klint/oldtown/shops.lua)
+folgen der jeweiligen Straßenkurve. Ihre Signets bestehen aus aufgesetzten
+Metallstäben und lackierten Blechen. Das Schaufenster zeigt die jeweilige
+Warengruppe. Auch diese Läden sind reine Fassaden.
+
+| Straße | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Shipwright Street | Atlas Rigging | Rollenblock | #323d42 | #e0b673 | Grotesk |
+| Kiln Road | Dean Market | Marktwaage | #5a352c | #e1c7a2 | Grotesk |
+| Rivet Street | Riley Hardware | Sechskantmutter | #3c4538 | #e9b870 | Grotesk |
+| Anchor Street | Weston Fish Co. | Rückenflosse | #273b4c | #d6d2be | Antiqua |
+| Belmont Drive | Marlow Books | Buchrücken | #493436 | #e8c5a1 | Antiqua |
+| Breaker Street | Nash Opticians | Rundbrille | #263e40 | #d6c6ab | Grotesk |
+
+Die [Läden unter dem Crosscut Expressway](../games/linden/klint/arcade.lua)
+liegen paarweise zwischen den Querstraßen. Je eine offene Ausgabetheke und
+eine verschlossene Werkstatt teilen sich eine Wand. Die Schrift steht nur
+auf der Blende über der Theke.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| Hale News | Satzspiegel | #4a3027 | #ecc88c | Grotesk |
+| Grant Tire | Reifenquerschnitt | #293b40 | #e6ac5a | Grotesk |
+| Ellis Keys | Bartschlüssel | #3e4032 | #e0c478 | Grotesk |
+| West Cut Deli | Sandwich | #63302c | #e6d6aa | Grotesk |
+| Fordham Radio | Funkimpuls | #343745 | #d5c8ae | Grotesk |
+| Cutler Coffee | Kaffeebohne | #543829 | #e6ceaa | Grotesk |
+| Bates Tool Co. | Schlosserhammer | #343b3c | #e5ae63 | Grotesk |
+| Novak Watch | Zifferblatt | #213a39 | #d9c38b | Grotesk |
+
+[**Ruby Alley**](../games/linden/klint/nightlife.lua) in Slate Row hat vier
+Eingänge zur Straße mit beidseitigen Auslegern. Der fünfte Betrieb liegt
+im Hinterhof. Die roten Leuchtröhren und die Eingangslichter schalten bei Dämmerung
+ein. Die Türen sind Kulissen.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| Lowell Bar | Stielglas | #32322a | #e6b77c | Antiqua |
+| Ruby Rooms | Geschliffener Rubin | #471920 | #ff9a86 | Antiqua |
+| The Revue | Fächer | #27232a | #e9bf91 | Grotesk |
+| Brass Pole Club | Stange im Ring | #33262b | #dfad66 | Grotesk |
+| Harlan Peep Show | Auge | #382629 | #ea8f79 | Grotesk |
