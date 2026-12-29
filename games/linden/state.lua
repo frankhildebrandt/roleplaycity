@@ -2,6 +2,7 @@ local Voice = require("games.linden.voice")
 local Look = require("games.linden.character.look")
 local symbols = require("games.linden.symbols")
 local Posture = require("games.linden.posture")
+local Partners = require("games.linden.partners.state")
 local State = {}
 
 -- Pack five floors, three voice modes, eight flags and 0..2000 ms into three symbols.
@@ -13,7 +14,7 @@ function State.encode(state)
     local ms = math.floor(state.wave * 1000 + 0.5)
     local value = ((ms * floors + (state.floor or 0)) * modes + state.mode - 1) * 8 + flags
     return symbols[math.floor(value / 4096)] .. symbols[math.floor(value / 64) % 64]
-        .. symbols[value % 64] .. state.look .. Posture.encode(state)
+        .. symbols[value % 64] .. state.look .. (Partners.encode(state) or Posture.encode(state))
 end
 
 function State.decode(data)
@@ -33,6 +34,7 @@ function State.decode(data)
     if ms > 2000 or not Look.valid(look) then return end
     local state = {floor = value % floors, mode = mode, wave = ms / 1000, sitting = sitting,
             look = look, device = device > 0 and device or nil}
+    if extra and extra:sub(1, 1) == ":" then return Partners.read(state, extra) end
     if extra then return Posture.read(state, extra) end
     return state
 end

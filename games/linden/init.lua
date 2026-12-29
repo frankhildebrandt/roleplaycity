@@ -10,6 +10,7 @@ local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Economy = require("games.linden.economy.record")
 local Service = require("games.linden.economy.service")
+local PartnerAccess = require("games.linden.partners.access")
 
 local Acts = require("games.linden.activities")
 local Runtime = require("games.linden.runtime")
@@ -51,6 +52,7 @@ function Game.spawn(id, name)
 end
 
 function Game.step(world, player, move, dt)
+    if player.partnership and not PartnerAccess.ready(player) then world.exchange.partners:interrupt(player) end
     if world.exchange and player.created then
         local transition = Service.step(world.exchange, player)
         if player.economy.rest > 0 or transition then

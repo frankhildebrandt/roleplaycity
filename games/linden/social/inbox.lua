@@ -1,6 +1,7 @@
 local Text = require("games.linden.social.text")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
+local Partners = require("games.linden.partners.inbox")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -13,7 +14,7 @@ local notices = {
 }
 
 function Inbox.new()
-    return setmetatable({contacts = {}, order = {}, ink = {}, streams = {}}, Inbox)
+    return setmetatable({contacts = {}, order = {}, ink = {}, streams = {}, partners = Partners.new()}, Inbox)
 end
 
 function Inbox:notify(title, detail, app, number)
@@ -99,6 +100,7 @@ local function ended(self, data)
 end
 
 function Inbox:receive(data, environment)
+    if data:sub(1, 9) == "partners " then return self.partners:receive(data:sub(10)) end
     if data:sub(1, 5) == "econ " then return economy(self, data:sub(6)) end
     if Ink.receive(self, data) then return end
     self.stamp = environment and environment:at(clock.now()).stamp
