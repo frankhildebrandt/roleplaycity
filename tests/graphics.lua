@@ -50,6 +50,7 @@ if arg[2] == "postprocess" then return require("tests.postprocess") end
 if arg[2] == "polish" then return require("tests.polish") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
 if arg[2] == "stege" then return require("tests.stege_graphics") end
+if arg[2] == "docks" then return require("tests.docks_graphics") end
 if arg[2] == "lichtflut" then return require("tests.lichtflut_graphics") end
 if arg[2] == "speicher" then return require("tests.speicher_graphics") end
 if arg[2] == "waescherei" then return require("tests.waescherei_graphics") end

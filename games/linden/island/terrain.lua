@@ -125,6 +125,7 @@ require("games.linden.places.fishery.shore").grade(platform, natural)
 
 Summer.grade(platform, natural)
 Woodland.grade(platform, natural)
+require("games.linden.places.docks.ground").grade(platform, natural)
 local market = Atlas.targets.baudi.origin
 local function yard(x, z)
     return abs(x - market.x) <= 48 and z >= market.z - 53 and z <= market.z + 33

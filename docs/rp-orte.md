@@ -87,3 +87,15 @@ Im [Westwald](woodland.md) gibt es 86 benutzbare Sitzplätze. Zur Bühne führen
 | 33 | **Imkerei Wabengold** | Beim Honigverkauf taucht ein Glas mit dem alten Etikett auf. Wer hat noch den Schlüssel zum Schleuderraum? |
 | 34 | **Waldtheater Farnbogen** | Nach dem Schlussapplaus bleibt eine Person im Publikum sitzen und bittet um eine Zugabe unter vier Augen. |
 | 35 | **Kurklinik Blassquell** | Die Kurklinik steht seit Jahren leer. Warum vereinbart ausgerechnet hier jemand Termine für morgen? |
+
+## Südhafen
+
+Auf dem [Gelände am Südhafen](suedhafen.md) gibt es 38 nutzbare Sitzplätze. Am Zoll führt die Lkw-Spur von der Einfahrt durch die Halle und auf die Straße zurück. In der Sauna könnt ihr ins flache Kühlbecken steigen. Frachtkontrollen, Reparaturen und Kartenspiele spielt ihr selbst aus.
+
+| Nr. | Treffpunkt | Eine Szene zum Einstieg |
+|---|---|---|
+| 36 | **Zolltor Bernstein** | Am Schalter liegt ein Frachtbrief für Container 08. Der Fahrer besteht darauf, dass er eine Probe für 03 bringt. |
+| 37 | **Werft Helling & Sohn** | Unter dem Rumpf zeichnet sich ein Riss ab. Bis zur Flut bleiben der Werft und dem Eigner zwei Stunden. |
+| 38 | **Kolben & Kanne** | Im Diner wartet jemand mit zwei Tassen Kaffee. Die Fahrerin des zweiten Lasters ist seit gestern überfällig. |
+| 39 | **Sauna Glutkaje** | Die Nachtschicht trifft sich zum Aufguss. In der Umkleide hängt eine fremde Jacke mit einem Werftausweis. |
+| 40 | **Güterbahnhof Nachlauf** | Beim Skat im alten Waggon fällt ein Schlüssel aus dem Kartenpäckchen. Er trägt die Nummer eines stillgelegten Gleises. |

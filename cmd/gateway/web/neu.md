@@ -1,11 +1,11 @@
-# Zwischen den Bäumen
+# An der Wasserkante im Süden
 
-**Sägespäne, Bienen und Theater unter freiem Himmel**
-• Sägewerk Balkenbruch – Am Hallentor streiten zwei Fuhrleute um denselben Stapel. Auf beiden Lieferscheinen steht die gleiche Unterschrift.
-• Waldkiosk Letzte Runde – Im letzten Bus liegt ein Rucksack. Am Kiosk erzählt jeder eine andere Geschichte darüber, wem er gehört.
-• Imkerei Wabengold – Beim Honigverkauf taucht ein Glas mit dem alten Etikett auf. Wer hat noch den Schlüssel zum Schleuderraum?
-• Waldtheater Farnbogen – Nach dem Schlussapplaus bleibt eine Person im Publikum sitzen und bittet um eine Zugabe unter vier Augen.
-• Kurklinik Blassquell – Die Kurklinik steht seit Jahren leer. Warum vereinbart ausgerechnet hier jemand Termine für morgen?
+**Fünf Szenen für die Hafenrunde**
+• Zolltor Bernstein – Am Schalter liegt ein Frachtbrief für Container 08. Der Fahrer besteht darauf, dass er eine Probe für 03 bringt.
+• Werft Helling & Sohn – Unter dem Rumpf zeichnet sich ein Riss ab. Bis zur Flut bleiben der Werft und dem Eigner zwei Stunden.
+• Kolben & Kanne – Im Diner wartet jemand mit zwei Tassen Kaffee. Die Fahrerin des zweiten Lasters ist seit gestern überfällig.
+• Sauna Glutkaje – Die Nachtschicht trifft sich zum Aufguss. In der Umkleide hängt eine fremde Jacke mit einem Werftausweis.
+• Güterbahnhof Nachlauf – Beim Skat im alten Waggon fällt ein Schlüssel aus dem Kartenpäckchen. Er trägt die Nummer eines stillgelegten Gleises.
 
 **Auf der Inselkarte**
-• Unter Tab → RP-Orte kommst du mit Q oder E zum Westwald. Wähle einen der Punkte 31 bis 35 und bestätige mit Eingabe.
+• Öffne mit Tab die RP-Orte. Wechsle mit Q oder E zum Südhafen, wähle einen der Punkte 36 bis 40 und bestätige mit Eingabe.
