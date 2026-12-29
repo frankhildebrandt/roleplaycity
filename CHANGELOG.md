@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.20 · Schichtwechsel in Lindenholm](cmd/lindenbote/history/2026.12.20.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587332699650007161) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/c65026b8ab3db8bc5766c3b2b22b623bafdb10b8)
+
 - **[2026.12.19 · Auf Tour mit der Testflotte](cmd/lindenbote/history/2026.12.19.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587328547666665543) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/597069be7f9952ae11759906bf66c9ffd2f25c76)
 
 - **[2026.12.18 · Feine Stoffe und eine ruhigere Spielansicht](cmd/lindenbote/history/2026.12.18.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587313448029782017) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/67f15f5b2334c209093058a3a3b95e7517e2b4cb)
