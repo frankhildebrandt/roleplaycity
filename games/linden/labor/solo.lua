@@ -11,8 +11,14 @@ local Options = require("games.linden.settings.options")
 local Panel = require("games.linden.ui.panel")
 local Game = require("games.linden")
 local Style = require("games.linden.client")
+local shader = require("engine.client.shader")
 local Solo = {}
 Solo.__index = Solo
+
+-- A map reload rebuilds the renderer, but the running binary still writes the original GPU buffers.
+local function graphicsLayout()
+    return shader("frame.glsl") .. shader("lamp_block.glsl")
+end
 
 -- One in-process simulation. No sockets, account, persistent profiles, microphones or publish endpoint.
 function Solo.new(id, hidden)
@@ -28,7 +34,14 @@ function Solo.new(id, hidden)
         session={players=sim.players, id=1, inbox={}}, settings={values=Options.read()}, photos=Style.photos.new(fonts),
     }, Solo)
     self.scene:configure(Options.graphics(self.settings.values))
-    packs.reloadMap = function() return require("games.linden.labor.map")(self) end
+    local layout = graphicsLayout()
+    packs.reloadMap = function()
+        local ok, current = pcall(graphicsLayout)
+        if not ok or current ~= layout then
+            return nil, "Grafikdaten geändert. Bitte das Lua-Labor mit dem passenden Client neu starten."
+        end
+        return require("games.linden.labor.map")(self)
+    end
     self.dispatch = function(action)
         if action == "camera" then camera.first = not camera.first
         elseif action == "capture" then camera.locked = not camera.locked

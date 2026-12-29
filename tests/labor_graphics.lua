@@ -32,6 +32,15 @@ end
 -- A failed map import must restore both the active scene and the require cache.
 local layout = require("games.linden.layout")
 local previous = ui.scene
+-- Refuse incompatible light buffers before rebuilding the renderer or clearing the map cache.
+local open = io.open
+io.open = function(path, ...)
+    if path == "shaders/lamp_block.glsl" then return open("shaders/frame.glsl", ...) end
+    return open(path, ...)
+end
+local loaded, reason = ui.packs.reloadMap()
+io.open = open
+assert(not loaded and reason:find("neu starten") and ui.scene == previous)
 local places = require("games.linden.economy.places")
 package.preload["games.linden.layout"] = function() error("broken layout") end
 local ok, err = ui.packs.reloadMap()
