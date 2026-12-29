@@ -90,6 +90,8 @@ add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
     native/storage.cpp
+    native/photo/album.cpp
+    native/photo/encode.cpp
     native/audio/device.cpp
     native/audio/effects.cpp
     native/graphics/geometry.cpp

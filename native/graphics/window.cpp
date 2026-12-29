@@ -1,4 +1,5 @@
 #include "modules.hpp"
+#include "photo/photo.hpp"
 #include "window_format.hpp"
 #include "../app-icons/icon.hpp"
 
@@ -53,10 +54,12 @@ bool screenshot(const std::string& path) {
 } // namespace
 
 void rpc::closeWindow() {
+    photo::close();
     if (IsWindowReady()) CloseWindow();
 }
 
 void rpc::bindWindow(sol::state& lua) {
+    photo::bind(lua);
     auto window = lua.create_named_table("window");
     window.set_function("open", &openWindow);
     window.set_function("closing", &WindowShouldClose);
@@ -115,5 +118,39 @@ void rpc::bindWindow(sol::state& lua) {
     lua.create_named_table("key", "left", KEY_LEFT, "right", KEY_RIGHT, "up", KEY_UP, "down", KEY_DOWN,
                            "ctrl", KEY_LEFT_CONTROL, "shift", KEY_LEFT_SHIFT, "tab", KEY_TAB, "f1", KEY_F1, "enter", KEY_ENTER, "space",
                            KEY_SPACE, "escape", KEY_ESCAPE, "delete", KEY_DELETE, "backspace", KEY_BACKSPACE,
-                           "f2", KEY_F2, "f3", KEY_F3, "f4", KEY_F4, "f5", KEY_F5);
+                           "f2", KEY_F2, "f3", KEY_F3, "f4", KEY_F4, "f5", KEY_F5, "f6", KEY_F6,
+                           "f12", KEY_F12);
 }
+
+namespace rpc::photo {
+namespace {
+Texture2D preview{};
+}
+
+Frame read() {
+    rlDrawRenderBatchActive();
+    auto image = LoadImageFromScreen();
+    if (!IsImageValid(image)) return {};
+    ImageFormat(&image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+    const auto* bytes = static_cast<const uint8_t*>(image.data);
+    Frame frame{image.width, image.height, {bytes, bytes + size_t(image.width) * image.height * 4}};
+    UnloadImage(image);
+    return frame;
+}
+
+bool prepare(const unsigned char* pixels, int width, int height) {
+    preview = LoadTextureFromImage({const_cast<unsigned char*>(pixels), width, height, 1,
+                                    PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+    if (IsTextureValid(preview)) SetTextureFilter(preview, TEXTURE_FILTER_BILINEAR);
+    return IsTextureValid(preview);
+}
+
+void draw(float x, float y, float w, float h) {
+    DrawTexturePro(preview, {0, 0, float(preview.width), float(preview.height)}, {x, y, w, h}, {}, 0, WHITE);
+}
+
+void clear() {
+    if (IsTextureValid(preview)) UnloadTexture(preview);
+    preview = {};
+}
+} // namespace rpc::photo

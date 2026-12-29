@@ -4,6 +4,7 @@
 #include "swapchain.hpp"
 #include "app-icons/icon.hpp"
 #include "modules.hpp"
+#include "photo/photo.hpp"
 
 #include <SDL3/SDL.h>
 #include <raylib.h>
@@ -32,6 +33,7 @@ struct Display {
     SDL_GPUDevice* device{};
     bool initialized{}, hidden{}, closing{};
     int limit{}, fps{}, frames{};
+    uint32_t photoWidth{};
     Uint64 deadline{}, sample{};
 } display;
 
@@ -110,7 +112,7 @@ void openWindow(int w, int h, const std::string& title, bool hidden) {
 
 // Stream on the main thread while the GPU renders, before waiting for the frame limiter.
 void finish(sol::optional<sol::protected_function> afterSubmit) {
-    finishDrawing(display.screen.visible());
+    finishDrawing(!display.photoWidth && display.screen.visible());
     if (afterSubmit) {
         auto result = (*afterSubmit)();
         if (!result.valid()) throw result.get<sol::error>();
@@ -132,11 +134,11 @@ SDL_GPUDevice* device() {
 }
 
 uint32_t width() {
-    return display.screen.pixelsWide;
+    return display.photoWidth ? display.photoWidth : display.screen.pixelsWide;
 }
 
 uint32_t height() {
-    return display.screen.pixelsHigh;
+    return display.photoWidth ? display.photoWidth * 9 / 16 : display.screen.pixelsHigh;
 }
 
 int logicalWidth() {
@@ -150,6 +152,7 @@ int logicalHeight() {
 
 void rpc::closeWindow() {
     if (!display.initialized) return;
+    photo::close();
     gpu::resetInput(nullptr);
     if (display.device) {
         gpu::releaseTargets();
@@ -183,5 +186,11 @@ void rpc::bindWindow(sol::state& lua) {
     });
     window.set_function("finish", &finish);
     window.set_function("screenshot", &gpu::screenshot);
+    photo::bind(lua);
+    window.set_function("photoTarget", [](int w) {
+        if (gpu::commands() || (w != 0 && w != 1920 && w != 2560 && w != 3840)) return false;
+        display.photoWidth = static_cast<uint32_t>(w);
+        return true;
+    });
     gpu::bindInput(lua);
 }
