@@ -2,6 +2,7 @@ local Beards = require("games.linden.character.beard_catalog")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
+local Outfit = require("games.linden.character.outfit")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
 local Dressing = {}
@@ -66,6 +67,7 @@ end
 -- Only cuts sharing a physical layer replace each other. Removing a layer reveals the rest.
 local function wear(look, key, value)
     Pieces.unpack(look)
+    if key == "coat" or key == "jacket" then look.coatClosure = 1 end
     if value ~= (empty[key] or 1) and not (key == "bra" and value == 17) then
         if key == "jacket" or key == "coat" and not Coats.closed[value] then
             look.costume = 1
@@ -82,6 +84,9 @@ local function wear(look, key, value)
         end
     end
     look[key] = value
+    if complete[key] and look.coatClosure == 2 and not Outfit.fastening(look) then
+        look.coatClosure = 1
+    end
     if look.outfit == 8 and look.top == 1 and look.bra == 1 and look.swimTop == 1 and look.vest == 1 then
         look.bra = 17
     end
@@ -89,6 +94,7 @@ end
 
 function Dressing.set(look, key, value)
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
+    if key == "coatClosure" then look.coatClosure = value return end
     key, value = Dressing.slot(key, value)
     if complete[key] or same[key] or key == "shorts" or key == "vest" then return wear(look, key, value) end
     if key:match("^swim") or key:match("^jacket") or key:match("^top") or key:match("^coat")

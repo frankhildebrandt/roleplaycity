@@ -131,6 +131,11 @@ local function pose(self, arm, now, frame, act, hold)
     local carry = act.load * free
     swing(self, arm, now, frame)
     frame.idle:reach(arm, mix)
+    local coat = self.fastening
+    if coat then
+        local goal = middle(coat.goals[arm.name], coat.amount, coat.amount)
+        mix(shown, goal, Hands.grip, coat.reach * free * (1 - act.load))
+    end
     if carry > 0 then mix(shown, embrace(self, act.width), Hands.grip, carry) end
     local base = shown.raise
     Path.apply(self.keys, arm, act, frame, free)

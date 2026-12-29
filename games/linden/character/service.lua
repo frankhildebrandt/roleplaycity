@@ -1,4 +1,5 @@
 local Look = require("games.linden.character.look")
+local Outfit = require("games.linden.character.outfit")
 local Ownership = require("games.linden.character.ownership")
 local Registration = require("games.linden.character.registration")
 local venue = require("games.linden.character.venues")
@@ -30,15 +31,21 @@ function Characters.join(player)
     player.wardrobe = player.wardrobe or Ownership.initial(player.state.look)
 end
 
+-- Validate the actual outer layer, including classic suits expanded by the wardrobe.
+local function fastened(look, owned)
+    if look.coatClosure ~= 2 then return true end
+    local pattern, slot, cut = Outfit.fastening(look)
+    return pattern ~= nil and (not owned or Ownership.has(owned, slot, cut))
+end
+
 function Characters.equip(player, code)
     if player.state.duty or not player.created or not Look.valid(code) then return false end
     local site = venue(player)
     local current, nextLook = Look.decode(player.state.look), Look.decode(code)
-    if not Ownership.accept(player.wardrobe, current, nextLook, site == "salon", site == "shop") then
-        return false
-    end
-    if site == "shop" then player.wardrobe = Ownership.add(player.wardrobe, nextLook) end
-    player.state.look = code
+    if not Ownership.accept(player.wardrobe, current, nextLook, site == "salon", site == "shop") then return false end
+    local owned = site == "shop" and Ownership.add(player.wardrobe, nextLook) or player.wardrobe
+    if not fastened(nextLook, owned) then return false end
+    player.wardrobe, player.state.look = owned, code
     return true
 end
 
@@ -50,7 +57,7 @@ local function create(sim, player, action, age, look, name)
     elseif action ~= "start" or player.created then
         return "denied"
     end
-    if not Registration.valid(name, age) or not Look.valid(look) then return "invalid" end
+    if not Registration.valid(name, age) or not Look.valid(look) or not fastened(Look.decode(look)) then return "invalid" end
     local fresh = sim.game.spawn(player.id, player.name)
     fresh.economy = Economy.new(player.economy)
     fresh.created, fresh.characterAge, fresh.characterName = true, age, name

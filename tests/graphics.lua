@@ -25,6 +25,7 @@ if arg[2] == "footwear" then return require("tests.footwear_graphics") end
 if arg[2] == "tops" then return require("tests.tops_graphics") end
 if arg[2] == "bottoms" then return require("tests.bottoms_graphics") end
 if arg[2] == "stockings" then return require("tests.stockings_graphics") end
+if arg[2] == "closure" then return require("tests.coat_closure_graphics") end
 if arg[2] == "coats" then return require("tests.coats_graphics") end
 if arg[2] == "swimwear" then return require("tests.swimwear_graphics") end
 if arg[2] == "costumes" then return require("tests.costumes_graphics") end

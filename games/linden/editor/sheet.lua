@@ -1,3 +1,4 @@
+local Closure = require("games.linden.editor.coat_closure")
 local Dressing = require("games.linden.editor.dressing")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
@@ -144,6 +145,7 @@ function Sheet:control()
     if pressed(string.byte("F")) then return self:browse() end
     if pressed(string.byte("R")) then return self:wear(Ownership.empty(pages[self.page][self.row])) end
     local layout, x, y = self:layout(), input.position()
+    if layout.closure and input.pressed(string.byte("V")) then return Closure.toggle(editor) end
     if input.clicked(1) and GearSlots.click(editor, layout, x, y, true) then return end
     if input.clicked(0) and GearSlots.click(editor, layout, x, y) then return end
     if Panel.hit(layout.zoom, x, y) and input.clicked(0) then

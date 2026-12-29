@@ -1,3 +1,4 @@
+local Closure = require("games.linden.editor.coat_closure")
 local Dressing = require("games.linden.editor.dressing")
 local Icons = require("games.linden.editor.gear_icons")
 local Ownership = require("games.linden.character.ownership")
@@ -50,10 +51,35 @@ local function worn(look, slot)
     return slot[3]
 end
 
+-- Share the footer with the zoom control, stacking the two buttons on narrow screens.
+local function closure(editor, l, small)
+    local view = editor.preview.view
+    if editor.preview.zoom >= 0.5 and view ~= "jacket" and view ~= "full" and view ~= "torso" and view ~= "shirt" then return end
+    local label = Closure.label(editor.draft)
+    if not label then return end
+    local zoom = l.zoom
+    local footer = zoom.w > 0 and zoom or l.back
+    local w, h = math.min(l.stage - 24, small and 154 or 195), footer.h
+    local x, y = (l.stage - w) / 2, footer.y
+    if zoom.w > 0 then
+        local left = (l.stage - w - zoom.w - 8) / 2
+        if left >= 12 then
+            x, zoom.x = left, left + w + 8
+            zoom.cx = zoom.x + zoom.w / 2
+        else
+            w = math.min(w, l.stage * 0.58)
+            x, y = (l.stage - w) / 2, y - h - 5
+        end
+    end
+    l.previewBottom = y
+    l.closure = {x = x, y = y, w = w, h = h, cx = x+w/2, cy = y+h/2, label = label}
+end
+
 -- Anchor to the permanent footer so the slots stay put when the inventory hides the zoom switch.
 function Slots.layout(editor, l)
     local look = Pieces.view(editor.draft)
     local small = l.compact or l.small
+    closure(editor, l, small)
     local pad, top = small and 8 or 24, small and 55 or 98
     local span = (l.back or l.zoom).y - top - (small and 16 or 28)
     local rows = #slots / 2
@@ -99,6 +125,10 @@ end
 
 function Slots.click(editor, l, x, y, remove)
     if not l.gear then return end
+    if not remove and l.closure and UI.hit(l.closure, x, y) then
+        Closure.toggle(editor)
+        return true
+    end
     for _, r in ipairs(l.gear) do
         if UI.hit(r, x, y) then
             local field = r.field
@@ -118,6 +148,9 @@ local mint, soft, ink = 0x91e2c6, 0x9ab4bb, 0x10232b
 
 function Slots.draw(l, fonts)
     if not l.gear then return end
+    if l.closure then
+        UI.button(fonts.bold, l.closure, "V   " .. l.closure.label, false, l.small or l.compact)
+    end
     local mx, my = input.position()
     local tip
     for _, r in ipairs(l.gear) do
@@ -146,7 +179,7 @@ function Slots.draw(l, fonts)
         end
     end
     if tip then
-        local width, cy = math.min(l.stage - 16, 280), l.zoom.y - 16
+        local width, cy = math.min(l.stage - 16, 280), (l.previewBottom or l.zoom.y) - 16
         overlay.rect((l.stage-width)/2, cy-12, width, 24, 6, ink)
         UI.label(fonts.bold, tip, l.stage/2, cy, 14, mint, width-12, "center")
     end

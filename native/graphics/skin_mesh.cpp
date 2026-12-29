@@ -2,6 +2,7 @@
 
 #include "figure_shape.hpp"
 #include "glb.hpp"
+#include "jacket_fit.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
 #include "torso_detail.hpp"
@@ -65,6 +66,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         *std::max_element(indices.begin(), indices.end()) >= base->count)
         throw std::runtime_error("Invalid triangle indices");
     tuckShirt(positions, shape.body, fit);
+    if (fit.sleeve != 0) jacketLining(positions, mask, shape.body);
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
 
@@ -98,6 +100,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     fitTorso(positions, normals, shape);
     if (shape.body == 1 || shape.body == 2) {
         const FigureField field(shape.body, figure);
+        if (fit.jacket) JacketFront(positions, indices).bind(positions, uv, field);
         if (uv[0] < -0.75f && uv[1] < 0)
             fitField(positions, normals, SkirtField(field, -uv[0]));
         else

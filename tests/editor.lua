@@ -181,6 +181,23 @@ local function wardrobe()
                     assert(editor.row == i and Dressing.value(editor.draft, row.id) == (value + n - 1) % row.count + 1)
                 end
             end
+            if row.id == "coat" then
+                editor.draft = Look.neutral()
+                editor:set("coat", 54)
+                local l = editor:layout()
+                local button, zoom = l.closure, l.zoom
+                assert(button and button.label == "Jacke schließen" and button.x > 0)
+                assert(button.x + button.w < zoom.x or button.y + button.h < zoom.y)
+                click(button)
+                assert(editor:layout().closure.label == "Jacke öffnen" and editor.draft.coatClosure == 2)
+                press(string.byte("V"))
+                assert(editor.draft.coatClosure == 1)
+                press(string.byte("Z"))
+                assert(editor.draft.coatClosure == 2)
+                editor:set("coat", 60)
+                assert(not editor:layout().closure and editor.draft.coatClosure == 1)
+                seen.coatClosure = true
+            end
             if section >= 3 and section <= 7 then assert(Look.encode(editor.draft) == originalDraft, row.id)
             else editor.draft = Look.decode(originalDraft) end
         end
@@ -330,9 +347,20 @@ local function fitting()
     assert(preview.view == "full" and sheet:layout().zoom.w == 0)
     press(string.byte("I"))
     assert(not editor.active and #sent == 0 and me.state.look == original)
+    local jacket = Look.neutral()
+    jacket.coat, jacket.top, jacket.outfit = 79, 23, 8
+    editor.profile.code = Look.encode(jacket)
+    editor.profile.owned = require("games.linden.character.ownership").initial(editor.profile.code)
+    press(string.byte("I"))
+    assert(editor.sheet and editor.sheet:layout().closure.label == "Jacke schließen")
+    press(string.byte("V"))
+    assert(editor.draft.coatClosure == 2 and editor.draft.top == 23)
+    click(editor.sheet:layout().closure)
+    assert(Look.encode(editor.draft) == editor.profile.code)
+    press(string.byte("I"))
     me.state.duty = 1
     press(string.byte("I"))
-    assert(editor.sheet and not editor.sheet:layout().gear)
+    assert(editor.sheet and not editor.sheet:layout().gear and not editor.sheet:layout().closure)
     press(string.byte("F"))
     assert(not editor.picker)
     press(string.byte("I"))

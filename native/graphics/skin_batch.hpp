@@ -39,7 +39,7 @@ class SkinBatch {
                          skinDetail(accent, variant), transparent, nearOnly});
     }
 
-    // A skirt has a print but no accent dye. Update its three free channels once for all passes.
+    // Skirts and jackets reserve the three accent channels for cloth motion across all passes.
     void drape(std::size_t index, float side, float trail, float twist) {
         auto& detail = parts.at(index - 1).detail;
         detail = {side, trail, twist, detail.w};

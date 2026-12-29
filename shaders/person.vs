@@ -39,6 +39,7 @@ out vec3 fiber;
 out vec3 rest;
 
 #include "drape.glsl"
+#include "jacket.glsl"
 
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
@@ -60,6 +61,7 @@ void main() {
         ivec4 bone = ivec4(vertexBoneIndices);
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
                   + joints[bone.z] * vertexBoneWeights.z + joints[bone.w] * vertexBoneWeights.w;
+        if (surface == 15 && abs(detail.y) > 1.0) fastenJacket(point, n, pose, bone);
         vec4 original = point;
         point = pose * point;
         n = mat3(pose) * n;

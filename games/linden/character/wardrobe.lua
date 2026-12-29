@@ -190,6 +190,10 @@ function Wardrobe.fit(look, ink)
         if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top%d")
             or name:match("^bra%d") or name:match("^vest%d") or name:match("^swimTop") or name:match("^dress%d")) then
             targets.outerSleeve = sleeve
+            if kind == 15 then
+                parts.underCoat = parts.underCoat or {}
+                table.insert(parts.underCoat, #parts + 1)
+            end
             key = key .. ":" .. sleeve
         end
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)

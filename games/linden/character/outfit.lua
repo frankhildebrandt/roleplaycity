@@ -1,3 +1,4 @@
+local fastening = require("games.linden.character.fastenings")
 local Belts = require("games.linden.character.belts")
 local Skirts = require("games.linden.character.skirts")
 local Bottoms = require("games.linden.character.bottoms")
@@ -55,6 +56,14 @@ local function outer(look, full)
     elseif look.jacket and look.jacket > 1 then
         return "jacket"
     end
+end
+
+-- Resolve the same outer layer for the editor, character service and worn mesh.
+function Outfit.fastening(look)
+    if look.studio or look.duty then return end
+    if (look.swim or 1) == 1 then look = Pieces.view(look) end
+    local slot = outer(look, suit(look))
+    if slot then return fastening(slot, look[slot]), slot, look[slot] end
 end
 
 -- Fit hair, cuffs and necklaces to the outermost garment.
@@ -130,6 +139,7 @@ function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     end
     if layer == "coat" then Coats.fit(look, add, parts, targets, animated, lowerSkin) end
     if layer == "jacket" then Tailoring.outer(look, add, layer) end
+    if layer and fastening(layer, look[layer]) then parts.coat = #parts end
     return upper, lower, legs
 end
 

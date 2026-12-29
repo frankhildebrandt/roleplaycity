@@ -1,3 +1,4 @@
+local Closure = require("games.linden.editor.coat_closure")
 local Layout = require("games.linden.editor.layout")
 local Dressing = require("games.linden.editor.dressing")
 local GearSlots = require("games.linden.editor.gear_slots")
@@ -111,6 +112,7 @@ return function(editor, dt)
     if input.pressed(string.byte("Z")) then return history(editor, true) end
     if input.pressed(string.byte("Y")) then return history(editor, false) end
     local preview, layout = editor.preview, editor:layout()
+    if layout.closure and input.pressed(string.byte("V")) then return Closure.toggle(editor) end
     if not editor.picker and input.pressed(key.tab) then
         editor.keyboard = true
         local by = input.down(key.shift) and -1 or 1

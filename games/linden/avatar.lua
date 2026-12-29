@@ -2,6 +2,7 @@ local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Motion = require("games.linden.character.motion")
 local Hair = require("games.linden.character.hair_motion")
+local Coat = require("games.linden.character.coat_motion")
 local Hem = require("games.linden.character.skirt_motion")
 local Levels = require("games.linden.levels")
 local Accessories = require("games.linden.character.accessories")
@@ -16,31 +17,50 @@ function Avatar.new()
     return setmetatable({}, Avatar)
 end
 
+-- A fastening changes neither the fitted meshes nor the current step, grip or seat.
+local function closureOnly(before, after)
+    if before.coatClosure == after.coatClosure then return false end
+    for _, key in ipairs(Look.fields) do
+        if key ~= "coatClosure" and before[key] ~= after[key] then return false end
+    end
+    return true
+end
+
+local function dress(self, player, look)
+    self.duty = player.state.duty
+    if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
+    self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
+    look.picking = player.region ~= nil
+    self.pose, self.parts = Wardrobe.fit(look, self.ink)
+    self.batch = SkinBatch.new()
+    for _, part in ipairs(self.parts) do
+        self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
+                       part.variant or 0, part.transparent, part.near or false)
+    end
+    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
+    self.motion.flex = Hair.flex(look)
+    self.hem = self.parts.skirt and Hem.new(self.parts.skirt, look.skirt)
+    if self.hem then self.motion.skirtRest = Hem.armRest(look, self.motion) end
+    self.interactions = Interactions.new(self.pose, look)
+    self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
+    return look
+end
+
 function Avatar:animate(player, time, actors, world)
     local code = player.state.look
-    if self.code ~= code or self.duty ~= player.state.duty or self.ink ~= player.ink or self.studio ~= player.studio then
+    local replace = self.duty ~= player.state.duty or self.ink ~= player.ink or self.studio ~= player.studio
+    if self.code ~= code or replace then
         local look = Look.decode(code)
-        self.duty = player.state.duty
-        if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
-        self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
-        look.picking = player.region ~= nil
-        self.pose, self.parts = Wardrobe.fit(look, self.ink)
-        self.batch = SkinBatch.new()
-        for _, part in ipairs(self.parts) do
-            self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
-                           part.variant or 0, part.transparent, part.near or false)
+        if replace or not self.coat or not closureOnly(self.look, look) then
+            look = dress(self, player, look)
         end
-        self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
-        self.motion.flex = Hair.flex(look)
-        self.hem = self.parts.skirt and Hem.new(self.parts.skirt, look.skirt)
-        if self.hem then self.motion.skirtRest = Hem.armRest(look, self.motion) end
-        self.interactions = Interactions.new(self.pose, look)
-        self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
+        self.coat = Coat.new(self.parts, look, self.coat, time)
         self.look, self.code = look, code
     end
     local layer = world and Levels.view(world, player.state.floor)
     Hair.forces(self.motion, player, world, time)
     local motion = self.motion
+    if self.coat then self.coat:update(self.batch, motion, time, player.state) end
     self.interactions:prepare(player, time, motion)
     motion:apply(self.rest:actor(player), time, actors, layer)
     if self.hem then self.hem:update(self.batch, motion, player.speed) end
