@@ -29,6 +29,7 @@ local function garden(k,b)
 end
 
 return function(k,b)
-    if b.home=="villa" then villa(k,b) else apartments(k,b) end
+    if b.interior and k.detail<2 then b.interior.draw(k)
+    elseif b.home=="villa" then villa(k,b) else apartments(k,b) end
     if k.detail<2 then garden(k,b) end
 end

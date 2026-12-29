@@ -86,7 +86,7 @@ world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell
     end
     for _, b in ipairs(cell.oldtown or {}) do
         houses = houses+1
-        assert(world:blocked(b.x,b.z,Game.radius))
+        assert(world:blocked(b.x,b.z,Game.radius)==(not b.interior))
         assert(Plan.shore(b.x,b.z) > 0)
         if b.shop then
             assert(not shops[b.shop.name],b.shop.name)
@@ -134,3 +134,4 @@ require("tests.klint_breakers")(world)
 require("tests.klint_garage")
 require("tests.klint_lobby")(world)
 require("tests.klint_kcpd")
+require("tests.klint_crown")

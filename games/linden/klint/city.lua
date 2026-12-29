@@ -25,6 +25,9 @@ local City = {}
 
 function City.lights(renderer, cell, power)
     KCPD.lights(renderer,cell)
+    for _,b in ipairs(cell.oldtown or {}) do
+        if b.interior then b.interior.lights(renderer) end
+    end
     Transit.lights(renderer,cell,power)
     Retail.lights(renderer,cell)
     Terminal.lights(renderer,cell,power)

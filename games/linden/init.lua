@@ -3,6 +3,7 @@ local Layout = require("games.linden.layout")
 local Island = require("games.linden.island")
 local Seats = require("games.linden.seats")
 local Doors = require("games.linden.doors")
+local Crown = require("games.linden.klint.breakers.crown.site")
 local Levels = require("games.linden.levels")
 local Lookout = require("games.linden.island.lookout")
 local Ladder = require("games.linden.walkways.ladder")
@@ -104,7 +105,8 @@ function Game.interaction(world, player, players)
     local destination = Ferry.destination(player)
     if destination then return "ferry", destination end
     if world.vehicles and world.vehicles:nearest(player) then return "car" end
-    if (player.state.floor or 0) > 2 and not require("games.linden.klint.kcpd.site").inside(player.x,player.z) then return end
+    if (player.state.floor or 0) > 2 and not Crown.inside(player.x,player.z)
+        and not require("games.linden.klint.kcpd.site").inside(player.x,player.z) then return end
     world = Levels.view(world, player.state.floor)
     local door = world:nearDoor(player, Game.reach)
     if door then return world.open[door.id] and "close" or "open", door end
@@ -211,6 +213,9 @@ function Game.location(world, player)
     if floor == 0 and player.state then
         local rack = Stations.near(player, 11)
         if rack then return rack.site.name end
+    end
+    if Crown.inside(player.x,player.z) then
+        return "6 Crown Walk · "..(floor==3 and "Dachterrasse" or floor==0 and "EG" or floor..". OG")
     end
     if player.z>=11982 and player.z<=12052 and player.x>=611 and player.x<=677 then
         if floor==4 then return "KCPD · Tiefgarage" end

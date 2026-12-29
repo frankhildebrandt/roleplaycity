@@ -257,10 +257,11 @@ local function contact(x, z)
 end
 
 -- Klint paving stores absolute elevations, including Crown Walk on the bluff.
+local Crown = require("games.linden.klint.breakers.crown.site")
 local Station = require("games.linden.klint.kcpd.site")
 local function surface(x,z,y)
     if z>10000 then
-        local ground = Station.ground(x,z)
+        local ground = Crown.height(0,x,z) or Station.ground(x,z)
         if ground then return ground end
         local paving = max(Walk.lift(x,z),Backstreets.lift(x,z))
         return paving>0 and max(y,paving) or y

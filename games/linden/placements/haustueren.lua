@@ -91,6 +91,9 @@ function Doors.register(objects)
             end
         end
     end
+    require("games.linden.klint.breakers.crown").doors(function(origin,spec,number)
+        return place(objects,origin,spec,first + 10200 + number)
+    end)
     for index, site in ipairs(require("games.linden.klint.stores")) do
         local origin = site.origin
         local item = {x=origin.x, y=0, z=origin.z, yaw=0, c=1, s=0}

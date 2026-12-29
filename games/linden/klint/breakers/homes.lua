@@ -1,6 +1,7 @@
 local Entries = require("games.linden.klint.breakers.entries")
 local Parcels = require("games.linden.klint.oldtown.parcels")
 local M = require("games.linden.scenery.materials")
+local Crown = require("games.linden.klint.breakers.crown.site")
 local Homes = {}
 
 local function finish(stone,trim,wood,metal,glass)
@@ -54,7 +55,8 @@ function Homes.ridge(index,houses)
     end
     villa(2,686,12597,6.27,17,14,0.06,2,flint,6.1)
     villa(4,710,12597,8.33,19,15,0,1,chalk,5.4)
-    villa(6,734,12597,9.95,18,14,0.04,3,copper,5.3)
+    villa(6,Crown.x,Crown.z,Crown.base,18,14,Crown.angle,3,copper,5.3)
+    houses[#houses].interior = require("games.linden.klint.breakers.crown")
     villa(8,758,12595,10,18,15,0.18,4,pearl,5.1)
     villa(10,782,12588,8.44,19,14,0.4,1,sand,4.9)
     villa(12,806,12578,6.45,18,14,0.4,2,chalk,5.1)

@@ -2,6 +2,12 @@ local Alleys = require("games.linden.island.alleys")
 local Lanes = require("games.linden.island.lanes")
 local Surface = require("games.linden.island.streets.surface")
 local Terrain = require("games.linden.island.terrain")
+local Grade = require("games.linden.klint.breakers.grade")
+local Collision = require("engine.world.collision")
+local paths = {}
+for _,house in ipairs(require("games.linden.klint.oldtown").houses) do
+    if house.interior then paths[#paths+1] = house.path end
+end
 local floor = math.floor
 
 -- Floors already present in the models. Each rectangle stops at the last board or paver.
@@ -23,6 +29,11 @@ for _, z in ipairs({157,161.8}) do decks[#decks+1] = {217.23,z-0.92,219,z+0.92} 
 local function paved(x, z, model)
     if Alleys.near(x, z) then return true end
     if model then
+        if z>10000 then
+            for _,p in ipairs(paths) do
+                if Collision.overlaps(p,x,z,0.001) then return true end
+            end
+        end
         for _, p in ipairs(decks) do
             if x >= p[1] and x <= p[3] and z >= p[2] and z <= p[4] then return true end
         end
@@ -54,7 +65,7 @@ return function(world, radius, model)
         local street = Surface.lift(x,z) > 0 or Lanes.nearest(x,z) <= 0.35
         if z > 10000 then
             local cell = world.grid:at(x,z)
-            street = cell.eastWest and math.abs(z-cell.z-cell.sz*24) <= 6
+            street = Grade.onWalk(x,z) or cell.eastWest and math.abs(z-cell.z-cell.sz*24) <= 6
                 or cell.northSouth and math.abs(x-cell.x-cell.sx*24) <= 6
         end
         local pass = (street or paved(x,z,model)) and not world:blocked(x,z,radius)

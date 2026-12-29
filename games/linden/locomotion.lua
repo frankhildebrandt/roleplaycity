@@ -36,7 +36,7 @@ return function(world, player, move, dt, radius)
             player.pushSpeed = nil
         end
         player.speed = math.sqrt((player.x - x)^2 + (player.z - z)^2) / dt
-        if player.speed > 0 then Levels.advance(world, player, z) end
+        if player.speed > 0 then Levels.advance(world, player, z, x) end
     end
     if player.wading and Dive.enter(world, player, world:height(player.x, player.z)) then return end
     Gravity.step(world, player, floor, dt)
