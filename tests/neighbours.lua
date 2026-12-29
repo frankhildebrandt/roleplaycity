@@ -1,5 +1,7 @@
 local Game = require("games.linden")
 local Objects = require("engine.world.objects")
+local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Store = require("games.linden.scenery.buildings.coastline.store")
 local houses = require("games.linden.island.neighbours")
 local lanes = require("games.linden.island.lanes")
 local sim = require("engine.simulation").new(Game)
@@ -33,6 +35,15 @@ for i, house in ipairs(houses) do
             local h = terrain.height(x, z)
             assert(math.abs(terrain.height(x+0.5*u, z+0.5*v) - h) < 0.125, house.name or house.street)
             assert(math.abs(terrain.height(x+0.5*v, z-0.5*u) - h) < 0.125, house.name or house.street)
+        end
+    end
+    if house.name then
+        local entry = Store.entrance(house, Frame.size(house))
+        for side = -1, 1 do
+            local x, z = house.x + (entry+0.55*side)*v, house.z - (entry+0.55*side)*u
+            for step = 5.35, 7.6, 0.25 do
+                assert(not world:blocked(x + step*u, z + step*v, Game.radius), house.name)
+            end
         end
     end
     for _, distance in ipairs({5.35, 6.75, 7.6}) do

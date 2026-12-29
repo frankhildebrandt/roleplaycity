@@ -1,4 +1,6 @@
 local houses = require("games.linden.island.neighbours")
+local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Store = require("games.linden.scenery.buildings.coastline.store")
 local stalls = {
     Apfelkiste = "marktstand", ["Blütenreich"] = "blumenstand", Frischemarkt = "marktstand",
     Rosenrot = "blumenstand", Hafenbrot = "marktstand", ["Inselkräuter"] = "blumenstand",
@@ -25,7 +27,8 @@ end
 
 local function shop(group, house)
     local seed, name = house.seed, house.name
-    local x = seed % 2 == 0 and 3.1 or -3.1
+    local entry = Store.entrance(house, Frame.size(house))
+    local x = (entry < 0 or entry == 0 and seed % 2 == 0) and 3.1 or -3.1
     if stalls[name] then
         place(group, stalls[name], x, 6.25)
     elseif maps[name] then
@@ -42,10 +45,11 @@ local function shop(group, house)
         place(group, "wegweiser", side * 3.7, 6.52)
         x = side * 3.1
     end
+    local other = x > 0 and -3.5 or 3.5
     if seed % 7 == 0 then
-        place(group, "briefkasten", -x, 5.63)
+        place(group, "briefkasten", other, 5.63)
     elseif seed % 4 == 1 then
-        place(group, "bank_weiss", -x, 5.75)
+        place(group, "bank_weiss", other, 5.75)
     end
 end
 
