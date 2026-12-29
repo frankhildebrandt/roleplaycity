@@ -21,13 +21,13 @@ def fit_back(piece, block):
     piece.values["backEase"] = np.column_stack((np.zeros((len(y), 2)), back_ease(y, z, block.hip)))
 
 
-def prepare(piece, block, ease=0, lower=False):
-    """Add ease in the bind pose before cutting so the lining shares every interpolated edge."""
+def prepare(piece, block, ease=0, lower=False, *, thickness=0.0013):
+    """Apply thickness in metres before cutting so the lining shares every interpolated edge."""
     v = piece.values
     fit_back(piece, block)
     x, y, z = piece.points.T
     height = y - block.hip
-    thickness = 0.0013 + 0.001 * ease * fade(0, -0.19, height) * fade(0.024, 0.089, abs(x))
+    thickness = thickness + 0.001 * ease * fade(0, -0.19, height) * fade(0.024, 0.089, abs(x))
     if lower:
         inside = fade(0.025, 0, abs(x)) * fade(0.025, 0.009, abs(height + 0.101))
         thickness *= 1 - inside
