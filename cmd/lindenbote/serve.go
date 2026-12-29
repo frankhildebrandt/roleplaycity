@@ -55,6 +55,11 @@ func (b *bot) serve() error {
 		return errors.New("Gateway-Verbindung fehlgeschlagen")
 	}
 	defer b.Close()
+	closePictures, err := b.listenPictures()
+	if err != nil {
+		return err
+	}
+	defer closePictures()
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGTERM, os.Interrupt)
 	if os.Getenv("RPC_RELEASE_ACTIVE") == "1" {

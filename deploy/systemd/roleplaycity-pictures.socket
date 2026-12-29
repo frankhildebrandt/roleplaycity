@@ -1,0 +1,11 @@
+[Unit]
+Description=Local photo handoff from the Lindenholm game service
+
+[Socket]
+ListenStream=/run/roleplaycity-pictures.sock
+SocketUser=rpcity-play
+SocketMode=0600
+FileDescriptorName=pictures
+Service=roleplaycity-lindenbote.service
+Backlog=2
+RemoveOnStop=yes
