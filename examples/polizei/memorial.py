@@ -3,87 +3,139 @@ from math import cos, sin, tau
 
 import numpy as np
 
-from finishes import PAINT
-
-PAINT.update(patina="#456057", foundry="#364b43", rubbed="#977a48",
-             oxide="#283a34", highlight="#667564", cast="#756446")
+from bronze import cast, finish, glove, legs, portrait, unit
 
 
-def casting(m, finish, rows):
-    """Loft horizontal oval sections with area-weighted normals."""
-    n = (20, 12, 7)[m.lod]
+def loft(m, alloy, rows, sleeve=False):
+    """Sweep shaped rings along a sleeve, or loft horizontal sections for the tunic."""
+    n = (28, 14, 8)[m.lod]
     points, faces = [], []
-    for x, y, z, w, d in rows:
-        first = len(points)
+    rows = np.array(rows)
+    centres = rows[:, :3]
+    for i, (centre, row) in enumerate(zip(centres, rows)):
+        w, d = row[3:]
+        if sleeve:
+            tangent = unit(centres[min(i+1, len(rows)-1)] - centres[max(i-1, 0)])
+            across = unit(np.cross((0, 1, 0), tangent))
+            depth = np.cross(tangent, across)
+        else:
+            across, depth = np.eye(3)[:2]
         for j in range(n):
             angle = tau*j/n
-            points.append((x+w*cos(angle), y+d*sin(angle), z))
-            if first:
-                a, b = first+j, first+(j+1)%n
+            radius = w*cos(angle)*across + d*sin(angle)*depth
+            if alloy == "cloth":
+                radius *= 1+.024*sin(6*angle+centre[2]*9)+.017*sin(11*angle+centre[0]*12)
+            points.append(centre+radius)
+            if i:
+                a, b = i*n+j, i*n+(j+1)%n
                 faces.extend(((a-n, b-n, a), (a, b-n, b)))
-    end = len(points)-n
+    start = len(points)
+    end = start+n
+    points.extend(points[:n]+points[-n:])
     for j in range(1, n-1):
-        faces.extend(((0, j+1, j), (end, end+j, end+j+1)))
-    vertices = np.array(points)
-    normals = np.zeros_like(vertices)
-    indices = np.array(faces)
-    a, b, c = vertices[indices].transpose(1, 0, 2)
-    cross = np.cross(b-a, c-a)
-    for i in indices.T:
-        np.add.at(normals, i, cross)
-    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
-    m.parts.append((finish, (vertices, normals, np.zeros((len(points), 2)), indices)))
+        faces.extend(((start, start+j+1, start+j), (end, end+j, end+j+1)))
+    cast(m, alloy, np.array(points), np.array(faces))
+
+
+def sleeves(m):
+    salute = (-.38, -.17, 2.416)
+    rest = (.435, -.07, 1.43)
+    glove(m, salute, (.85, .02, .56), (.15, -1, -.15), True)
+    glove(m, rest, (.15, -.13, -1), (.1, 1, -.22))
+    loft(m, "cloth", [
+        (-.265, 0, 2.122, .11, .13), (-.362, -.003, 2.10, .145, .15),
+        (-.466, -.019, 2.066, .128, .123), (-.515, -.029, 2.05, .113, .13),
+        (-.568, -.044, 2.03, .122, .122), (-.638, -.065, 2.012, .104, .111),
+        (-.691, -.082, 2.00, .105, .107), (-.735, -.094, 1.995, .062, .069)], True)
+    loft(m, "cloth", [
+        (-.77, -.083, 1.95, .046, .058), (-.743, -.095, 1.981, .096, .095),
+        (-.692, -.101, 2.043, .115, .108), (-.664, -.11, 2.074, .1, .104),
+        (-.623, -.119, 2.126, .116, .117), (-.562, -.132, 2.201, .102, .107),
+        (-.447, -.157, 2.343, .081, .085), (*salute, .074, .078)], True)
+    loft(m, "cloth", [
+        (.304, 0, 2.194, .04, .081), (.343, 0, 2.153, .108, .131),
+        (.357, 0, 2.092, .139, .144), (.389, .004, 1.99, .126, .128),
+        (.411, .009, 1.901, .12, .126), (.416, .01, 1.824, .103, .109),
+        (.421, .015, 1.793, .115, .125), (.426, .01, 1.752, .102, .123),
+        (.429, -.012, 1.659, .113, .111), (.432, -.053, 1.51, .082, .084),
+        (*rest, .074, .078)], True)
+    for wrist, direction in [(salute, (.65, -.11, .755)), (rest, (.04, -.23, -.973))]:
+        for alloy, start, end, radius in [
+                ("dark", -.084, .014, .087), ("rim", -.076, -.066, .089),
+                ("rim", -.01, -.004, .089), ("skin", .01, .045, .065)]:
+            loft(m, alloy, [(*(wrist + np.array(direction)*t), radius, radius)
+                            for t in (start, end)], True)
+
+
+def shield(m, x, y, z, size):
+    m.oval("gold", (x, y, z), (size*.83, .013, size), sides=16)
+    if m.lod:
+        return
+    m.oval("dark", (x, y-.009, z), (size*.66, .006, size*.78), sides=14)
+    star = [(x, y-.023, z)]
+    faces = []
+    for i in range(10):
+        r = size*(.33 if i%2 else .67)
+        star.append((x-r*sin(i*tau/10), y-.015, z+r*cos(i*tau/10)))
+        faces.append((0, i+1, (i+1)%10+1))
+    cast(m, "gold", np.array(star), np.array(faces))
+
+
+def cap(m):
+    loft(m, "dark", [(0, 0, 2.563, .14, .191), (0, 0, 2.576, .153, .2),
+                     (0, 0, 2.657, .161, .21)])
+    loft(m, "cloth", [(0, 0, 2.631, .162, .205), (0, -.017, 2.681, .198, .222),
+                      (0, -.027, 2.716, .209, .231), (0, -.03, 2.739, .198, .226),
+                      (0, -.034, 2.765, .142, .15), (0, -.042, 2.775, .036, .043)])
+    m.oval("dark", (0, -.164, 2.57), (.156, .158, .016), (9, 0, 0), 32)
+    if m.lod < 2:
+        for z, w, d, y, alloy in [(2.6, .157, .206, 0, "gold"), (2.722, .207, .233, -.03, "rim")]:
+            loft(m, alloy, [(0, y, z, w, d), (0, y, z+.01, w, d)])
+        shield(m, 0, -.252, 2.683, .047)
+
+
+def tunic(m):
+    loft(m, "cloth", [(0, 0, 1.36, .34, .238), (0, 0, 1.388, .345, .24),
+                      (0, 0, 1.56, .303, .20), (0, 0, 1.639, .307, .194),
+                      (0, -.007, 1.669, .33, .208), (0, 0, 1.711, .315, .20),
+                      (0, 0, 1.79, .319, .211), (0, -.01, 1.93, .362, .237),
+                      (0, -.014, 2.026, .378, .243), (0, -.008, 2.119, .39, .219),
+                      (0, 0, 2.19, .37, .168), (0, 0, 2.243, .193, .145),
+                      (0, 0, 2.265, .13, .127)])
+    loft(m, "dark", [(0, 0, 1.549, .33, .218), (0, 0, 1.642, .327, .22)])
+    loft(m, "dark", [(0, 0, 2.196, .162, .163), (0, 0, 2.299, .134, .137)])
+    m.box("gold", (0, -.22, 1.595), (.125, .021, .073), .009)
+    if m.lod == 2:
+        return
+    loft(m, "dark", [(0, -.255, 2.026, .009, .009), (0, -.254, 2.058, .042, .016),
+                     (0, -.224, 2.126, .027, .016), (0, -.174, 2.198, .021, .02)])
+    loft(m, "rim", [(0, -.19, 2.16, .018, .021), (0, -.17, 2.207, .042, .031),
+                    (0, -.154, 2.227, .039, .017)])
+    for s in (-1, 1):
+        with m.frame((s*.169, -.221, 1.965), 19*s):
+            m.box("cloth", (0, 0, 0), (.145, .038, .141), .009)
+            m.box("rim", (0, -.016, .047), (.151, .023, .041), .008)
+            m.disc("gold", (0, -.03, .043), .01, .011, "-y", 10)
+            m.box("dark", (0, -.019, -.023), (.012, .007, .09), .002)
+        loft(m, "dark", [(s*.041, -.252, 2.059, .008, .012),
+                         (s*.09, -.216, 2.148, .048, .038),
+                         (s*.13, -.15, 2.219, .065, .049),
+                         (s*.109, -.083, 2.259, .036, .053)])
+        m.box("rim", (s*.26, -.006, 2.227), (.219, .103, .023), .008, (0, 15*s, 0))
+        m.disc("gold", (s*.19, -.006, 2.257), .013, .011, sides=10)
+        m.box("dark", (s*.288, -.103, 1.578), (.105, .13, .162), .021, (0, 0, 48*s))
+        m.box("rim", (s*.142, -.197, 1.596), (.025, .02, .115), .005, (0, 0, 17*s))
+    shield(m, .167, -.233, 2.086, .054)
+    m.box("gold", (-.17, -.225, 2.071), (.104, .016, .023), .004, (0, 0, -20))
+    for i, y in enumerate((-.215, -.214, -.228, -.251, -.256)):
+        m.disc("gold", (0, y, 1.7+.084*i), .013, .018, "-y", 12)
 
 
 def officer(m):
-    m.disc("oxide", (0, 0, .04), .68, .08, sides=48)
-    for s in (-1, 1):
-        x, y = s*.199, s*.104
-        m.oval("oxide", (x, y-.09, .162), (.118, .249, .093), sides=16)
-        m.box("foundry", (x, y-.075, .113), (.215, .415, .069), .03)
-        casting(m, "foundry", [(x, y, .17, .124, .148), (x, y, .28, .127, .138),
-                (x*.93, y, .54, .12, .128), (x*.88, y-.034, .79, .138, .149),
-                (x*.83, y-.058, .88, .143, .143), (x*.8, y*.44, 1.18, .16, .19),
-                (x*.69, 0, 1.54, .157, .2)])
-    casting(m, "patina", [(0, 0, 1.28, .347, .24), (0, 0, 1.55, .316, .195),
-            (0, 0, 1.7, .31, .196), (0, -.01, 2.013, .383, .222),
-            (0, .004, 2.185, .404, .19), (0, 0, 2.263, .17, .145)])
-    casting(m, "oxide", [(0, 0, 1.55, .335, .22), (0, 0, 1.645, .332, .216)])
-    m.box("rubbed", (0, -.22, 1.6), (.129, .028, .079), .009)
-    m.disc("foundry", (0, 0, 2.28), .134, .253)
-    casting(m, "highlight", [(0, -.106, 2.315, .064, .074), (0, -.06, 2.37, .135, .148),
-            (0, -.023, 2.488, .161, .188), (0, -.004, 2.587, .17, .191),
-            (0, 0, 2.72, .154, .169)])
-    m.oval("patina", (0, -.207, 2.488), (.035, .043, .063), (23, 0, 0))
-    m.oval("oxide", (0, -.193, 2.409), (.057, .013, .01))
-    for s in (-1, 1):
-        m.oval("patina", (s*.161, -.006, 2.475), (.029, .042, .064))
-        m.oval("oxide", (s*.072, -.189, 2.526), (.044, .017, .015))
-        m.oval("foundry", (s*.075, -.186, 2.557), (.073, .027, .019), (0, s*9, 0))
-    m.lathe("foundry", (0, 0, 2.61), [(.18, 0), (.19, .085), (.247, .135),
-            (.236, .165), (.125, .183), (.002, .19)], 32)
-    m.oval("oxide", (0, -.163, 2.615), (.196, .164, .027), (7, 0, 0), 22)
-    m.disc("cast", (0, 0, 2.661), .193, .023, sides=32)
-    m.oval("rubbed", (0, -.213, 2.709), (.038, .022, .051))
-    m.pipe("patina", [(-.32, 0, 2.117), (-.711, -.06, 1.982)], .108, sides=12)
-    m.oval("patina", (-.711, -.06, 1.982), (.108, .108, .108))
-    m.pipe("patina", [(-.711, -.06, 1.982), (-.324, -.246, 2.496)], .096, sides=12)
-    m.pipe("highlight", [(-.36, -.239, 2.455), (-.172, -.22, 2.61)], .065, sides=10)
-    m.oval("patina", (-.331, 0, 2.115), (.135, .136, .126))
-    m.pipe("patina", [(.328, 0, 2.143), (.445, .024, 1.748), (.415, -.103, 1.39)], .103, .23, 12)
-    m.oval("patina", (.329, 0, 2.121), (.131, .131, .117))
-    m.oval("highlight", (.41, -.109, 1.295), (.067, .09, .159))
-    if m.lod == 2:
-        return
-    m.box("oxide", (0, -.234, 2.07), (.062, .021, .264), .008)
-    for s in (-1, 1):
-        m.box("foundry", (.167*s, -.212, 1.979), (.155, .04, .127), .008)
-        m.box("highlight", (.167*s, -.231, 2.03), (.163, .031, .054), .008)
-        m.box("cast", (.116*s, -.208, 2.139), (.091, .037, .269), .011, (0, s*31, 0))
-        m.box("rubbed", (.263*s, 0, 2.222), (.217, .111, .028), .009, (0, s*18, 0))
-        m.box("oxide", (.293*s, -.104, 1.59), (.132, .141, .181), .021)
-        m.pipe("cast", [(.19*s, .099*s, .24), (.16*s, .052*s-.166, .81),
-                        (.13*s, -.184, 1.3)], .008)
-    m.oval("rubbed", (.192, -.214, 2.123), (.053, .023, .063))
-    for i in range(4):
-        m.disc("rubbed", (0, -.236, 1.704+.091*i), .014, .022, "-y", 10)
+    m.lathe("dark", (0, 0, 0), [(.68, 0), (.68, .047), (.664, .061), (.65, .08), (.001, .08)], 56)
+    legs(m)
+    tunic(m)
+    sleeves(m)
+    portrait(m)
+    cap(m)
+    finish(m)
