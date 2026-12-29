@@ -9,6 +9,7 @@ end
 
 function Fonts.new()
     return {
+        sheets = {},
         body = load({
             "/System/Library/Fonts/Supplemental/Arial.ttf",
             "C:/Windows/Fonts/segoeui.ttf",

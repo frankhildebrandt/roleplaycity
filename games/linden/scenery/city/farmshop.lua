@@ -37,11 +37,9 @@ return function(k, item)
     end
     k:box(0,0.876,0, 2.062,0.126,0.892,C.wood)
     k:box(0,0.624,0.333, 1.957,0.324,0.125,paint)
-    k:box(0,1.963,0.335, 2.093,0.32,0.137,paint)
     k:box(0,2.184,0.294, 2.209,0.119,0.432,C.oak)
     if k.detail > 1 then return end
     for s = -1, 1, 2 do
-        k:box(s*0.911,1.964,0.412, 0.053,0.052,0.048,C.ochre)
         k:box(0,0.624+s*0.114,0.392, 1.848,0.021,0.019,C.cream)
     end
     if item.kind == "loaves" or item.kind == "orchard" then

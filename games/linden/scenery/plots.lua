@@ -27,26 +27,21 @@ function Plots.draw(g, cell, plot, detail)
             marker(g, cell, x + plot.w / 2 * sign, y, z + plot.d * (i / nz - 0.5), false, detail)
         end
         local edge = z + sign * plot.d / 2
-        if contains(cell, x, edge) then
+        if sign > 0 and contains(cell, x, edge) then
             local u, v = x - cell.x, edge - cell.z
-            for _, dx in ipairs({-2, 2}) do g:box(u + dx, y + 1.45, v, 0.16, 2.9, 0.14, pine) end
-            g:box(u, y + 2.16, v, 5.5, 1.88, 0.18, pine)
-            g:box(u, y + 3.08, v, 5.5, 0.1, 0.22, amber)
+            for _, dx in ipairs({-1.06, 1.06}) do g:box(u + dx, y + 0.946, v, 0.088, 1.891, 0.092, pine) end
+            g:box(u, y + 1.68, v, 2.58, 0.62, 0.132, pine)
+            g:box(u, y + 1.97, v, 2.58, 0.048, 0.161, amber)
         end
     end
 end
 
 function Plots.label(fonts, cell, plot)
-    for _, side in ipairs({-1, 1}) do
-        local x, y, z = plot.x, plot.y, plot.z + side * plot.d / 2
-        if contains(cell, x, z) then
-            for _, face in ipairs({-1, 1}) do
-                local yaw, at = face == 1 and 0 or math.pi, z + 0.102 * face
-                fonts.bold:sign(plot.id .. "  ·  BAUFLÄCHE", x, y + 2.68, at, 0.355, yaw, amber, 0.04)
-                fonts.serif:sign(plot.name, x, y + 2.15, at, 0.52, yaw, 0xfff7e0, 0)
-                fonts.body:sign(plot.w .. " m  ×  " .. plot.d .. " m", x, y + 1.62, at, 0.32, yaw, 0xfff7e0, 0)
-            end
-        end
+    local x, y, z = plot.x, plot.y, plot.z + plot.d / 2
+    if not contains(cell, x, z) then return end
+    for _, face in ipairs({-1, 1}) do
+        local yaw = face == 1 and 0 or math.pi
+        fonts.bold:sign(plot.id, x, y + 1.66, z + 0.101 * face, 0.452, yaw, 0xfff7e0, 0.073)
     end
 end
 

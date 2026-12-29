@@ -96,6 +96,7 @@ require("games.linden.scenery.city.plan")(function(kind, x, z, degrees, title)
 end)
 
 local probe = {}
+function probe:width(text,size,spacing) return #text*(size*0.68+spacing) end
 function probe:sign(text, x, y, z, size)
     assert(#text > 0 and size > 0 and y > world:height(x,z))
     labels = labels+1
@@ -105,11 +106,11 @@ function probe:light(x, y, z, radius, color, power)
     lights = lights+1
 end
 for cell in pairs(cells) do
-    City.label({bold = probe}, cell)
+    City.label({bold = probe, serif = probe}, cell)
     City.glow(probe, cell, 0)
 end
 assert(lights == 0)
 for cell in pairs(cells) do City.glow(probe, cell, 1) end
 assert(lights == sources and labels == signs)
-assert(lights > 60 and labels > 45 and count >= 500 and seats >= 200)
+assert(lights > 60 and labels == 35 and count >= 500 and seats >= 200)
 print(("Squares and streets: %d fixtures, %d seats, %d lights, %d signs"):format(count,seats,lights,labels))

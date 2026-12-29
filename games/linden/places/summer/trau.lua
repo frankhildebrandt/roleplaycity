@@ -135,22 +135,8 @@ local function aisle(k)
     end
 end
 
-local function welcome(k)
-    k:box(0,1.321,0, 2.273,0.784,0.135,jade)
-    for s = -1, 1, 2 do
-        k:box(s*0.993,0.489,0, 0.091,1.051,0.13,white)
-        k:box(s*0.993,0.067,0, 0.188,0.151,0.442,white)
-        if k.detail < 2 then
-            k:box(0,1.321+s*0.342,0.072, 2.207,0.024,0.023,gilt)
-            k:loop(s*0.07,1.497,0.104+s*0.014, 0.104,0.104,0.013,gilt,true,10)
-            if k.detail == 0 then bloom(k,s*1.013,1.631,0.118,2) end
-        end
-    end
-end
-
 return {
     models = {
-        summer_welcome = {2.28,0.45,1.73, draw = welcome, sign = {1.211,0.098,0.178}},
         summer_pavilion = {parts = posts, draw = pavilion, light = {2.7,0,7.7}},
         summer_registry = {1.57,0.7,0.97, draw = registry},
         summer_pew = {2.32,0.72,0.98, seat = 0.55, draw = pew},
@@ -160,7 +146,6 @@ return {
         put("summer_pavilion",0,-13)
         put("summer_registry",0,-14.5)
         put("summer_aisle",0,-6.8)
-        put("summer_welcome",-3.49,-1,0,"DÜNENVERSPRECHEN")
         for s = -1, 1, 2 do
             for i = 0, 2 do put("summer_pew",s*2.39,-3.05-i*2.4) end
             put("box",s*4.74,-5.45,90)

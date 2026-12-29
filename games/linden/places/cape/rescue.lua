@@ -38,7 +38,7 @@ local function facade(k)
     for i = -1, 1 do
         k:box(-8.069,2.19,-0.761+1.904*i, 0.41,1.338,1.776,M.lit+0x4e7586)
     end
-    Fixtures.board(k,0,3.877,3.964, 6.69,0.793,ink,white)
+    Fixtures.board(k,0,3.877,3.964, 3.85,0.694,ink,white)
     k:box(-5.09,1.975,3.864, 4.99,1.834,0.174,ink)
     for i = -1, 1 do k:box(-5.09+i*1.602,1.98,3.981, 1.51,1.645,0.074,M.lit+0x4e7586) end
     k:box(-5.09,1.042,3.993, 5.211,0.141,0.31,white)
@@ -91,8 +91,7 @@ return function(site)
     site:box(2.222,1.179,-4.58, 4.259,2.38,0.925)
     site:box(-4.57,0.414,0, 2.56,0.838,1.057)
     Pad.install(site)
-    site:sign("BERGWACHT   GRATWIND",0,3.89,4.08,0.454,white)
-    site:sign("SUCHGEBIET  NORD",-4.24,2.69,-4.929,0.226,white)
+    site:sign("BERGWACHT",0,3.89,4.08,0.454,white)
     site:light(0.15,4.414,5.436, 8.67,0xffe6c6,1.53,true)
     site:light(-4.57,3.34,-0.2, 6.77,0xffd89e,1.13)
     site:light(2.04,3.34,-0.2, 6.6,0xe4f6ff,0.95)

@@ -46,7 +46,7 @@ local function at(plot, face, distance, occluded)
         local cx, cy = x - distance * 0.24 * face + shift, plot.y + 1.75 + shift
         local cz = z + distance * face + shift
         window.begin()
-        renderer:begin(cx, cy, cz, x + shift, plot.y + 2.16 + shift, z + shift,
+        renderer:begin(cx, cy, cz, x + shift, plot.y + 1.66 + shift, z + shift,
                        math.deg(2 * math.atan(2.4 / distance)), 0x001122, 0x112233, 0, 7000)
         renderer:draw(g, cell.x, 0, cell.z, 0, 0, 0)
         if renderer.submit then renderer:submit() end

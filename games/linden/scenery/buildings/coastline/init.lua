@@ -1,3 +1,4 @@
+local stores = require("games.linden.brands.stores")
 local Materials = require("games.linden.scenery.materials")
 local patina = require("games.linden.scenery.buildings.patina")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
@@ -38,7 +39,7 @@ local function plan(b, types)
     local aged, roof = patina(b, wall, style.roof)
     return {
         w = w, d = d, h = b.h, form = style.form, wall = aged, roof = roof,
-        paint = paint[seed % #paint + 1], reed = style.roof == reed,
+        paint = stores[b.name] and stores[b.name].paint or paint[seed % #paint + 1], reed = style.roof == reed,
         gable = style.form == "gable" or style.form == "steps" or style.form == "hip",
     }
 end

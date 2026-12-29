@@ -33,7 +33,7 @@ Von der Straße aus bekommt das linke Haus `joinRight = true` und das rechte Hau
 
 An der gemeinsamen Seite schließt eine Wand die 31 cm bis zur Grundstücksgrenze. Seitenfenster, Gauben und Fallrohre entfallen dort. An einem Durchgang bleiben beide einander zugewandten Seiten frei. Die [Teststraße](../tests/coastline_scene.lua) zeigt zwei Paare mit 2,10 m Durchgang und zwei gegenüberliegende geschlossene Viererreihen.
 
-Vorne und hinten bleiben je 48 cm für Laibungen, Stufen und Blumenkästen. Nur Markisen und Schilder samt Konsolen ragen vorn über die Grundfläche hinaus. Ihre Unterkante liegt mindestens 2,59 m über `b.y`. Der äußerste Beschlag reicht 1,771 m vor die Grundstücksgrenze. Beim Setzen von Bäumen und Laternen diesen Raum freihalten.
+Vorne und hinten bleiben je 48 cm für Laibungen, Stufen und Blumenkästen. Nur Markisen und Schilder samt Konsolen ragen vorn über die Grundfläche hinaus. Ihre Unterkante liegt mindestens 2,55 m über `b.y`. Der äußerste Beschlag reicht 1,774 m vor die Grundstücksgrenze. Beim Setzen von Bäumen und Laternen diesen Raum freihalten.
 
 ## Formen und Namen
 
@@ -46,7 +46,7 @@ Der ganzzahlige `b.seed` wählt die Form sowie Farben, Fensterlicht und die Lage
 | 2 | Mansarddach, Schleppgaube und französischer Balkon | Backsteinlanghaus mit Reet und vorgezogenem Eingangsgiebel |
 | 3 | Backstein mit Treppengiebel und hellen Abdeckungen | Holzhaus im Cape-Cod-Stil mit rotem Dach und Dreiecksportal |
 
-Für Reet nutzt das Dach die vorhandene, braun abgetönte Grasstruktur mit modellierten Traufen und First. Die Ladenfront verwendet `b.name` auf dem Fries und beiden Seiten des Auslegers. Kurze Namen bleiben auf dem kleinen Schild besser lesbar. Die Schriftgröße folgt der gemessenen Breite von `fonts.serif`. Ohne Namen greift einer von vier Ersatznamen. Wohnhäuser bleiben unbeschriftet.
+Für Reet nutzt das Dach die vorhandene, braun abgetönte Grasstruktur mit modellierten Traufen und First. Die Ladenfront verwendet `b.name` einmal auf dem Fries. Die [Firmenfarbe und das Bildzeichen](reklame.md) bestimmen die Gestaltung des optionalen Auslegers. Je nach Firma misst `fonts.serif` oder `fonts.bold` den Namen für den Fries aus. Unbenannte Geschäfte und Wohnhäuser bleiben unbeschriftet.
 
 ## Lokale Prüfung
 
@@ -82,9 +82,9 @@ Der [Kostentest](../tests/coastline_cost.lua) misst den Aufbau von jeweils vier 
 
 | Testgruppe | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
 | --- | ---: | ---: | ---: | ---: |
-| Zwei Ladenpaare, Dreiecke | 9.936 | 2.438 | 752 | 216 |
-| Aufbau in ms | 0,694 | 0,171 | 0,106 | 0,030 |
-| Vier Kapitänshäuser, Dreiecke | 7.627 | 1.496 | 568 | 144 |
-| Aufbau in ms | 0,486 | 0,130 | 0,085 | 0,027 |
+| Zwei Ladenpaare, Dreiecke | 9.336 | 2.198 | 752 | 216 |
+| Aufbau in ms | 0,558 | 0,163 | 0,105 | 0,027 |
+| Vier Kapitänshäuser, Dreiecke | 7.603 | 1.496 | 568 | 144 |
+| Aufbau in ms | 0,422 | 0,120 | 0,090 | 0,026 |
 
 LOD 0 enthält die Auslagen, Beschläge und Pflanzen. LOD 1 behält Gauben, Markisen und Schilder. In LOD 2 teilen sich Fenster und Wand eine Fläche. LOD 3 reduziert die Häuser auf Dachform und eine vereinfachte Straßenfront. Der Testaufbau prüft die Architektur isoliert. Geländeverlauf, freie Wege und Standortkollisionen sind im Weltplan zu prüfen.

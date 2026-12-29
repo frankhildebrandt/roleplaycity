@@ -1,3 +1,4 @@
+local stores = require("games.linden.brands.stores")
 local C = require("games.linden.scenery.traces.palette")
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
@@ -85,7 +86,10 @@ end
 
 -- A low copper hip roof and an enamel fascia make the kiosk legible at distance.
 return function(k, item)
-    local paint = colors[item.seed%#colors+1]
+    local brand = stores[item.title]
+    local paint = brand and brand.paint or colors[item.seed%#colors+1]
+    local edge = brand and brand.paint or edge
+    local gold = brand and brand.accent or gold
     k:box(0,0.47,0, 3.61,1.1,2.01,paint)
     k:box(0,1.68,-0.944, 3.61,1.35,0.143,C.oak)
     for s = -1, 1, 2 do

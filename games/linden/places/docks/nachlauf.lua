@@ -27,7 +27,6 @@ function Station.build(site)
     site:bench(-4.42,0,0.45)
     site:box(4.76,0.56,2.05, 2.36,1.12,0.73)
     site:label("NACHLAUF",0,4.44,7.703, 0.91,C.cream)
-    site:label("STÜCKGUT   04",-3.22,2.66,-1.403, 0.406,C.cream)
     site:light(-3.55,3.12,1.01, 6.72,0xffbe7f,1.04)
     site:light(9.03,6.59,10.39, 5.18,0xed6039,0.81,true)
 end
@@ -98,7 +97,6 @@ local function canopy(k)
     end
     k:box(2.07,1.876,-1.462, 4.22,3.752,0.153,C.oak)
     for i = -1, 1 do Paint.face(k,2.07,1.83+i*0.79,-1.363, 4.29,0.25,C.wood,15*i+3) end
-    k:box(-3.22,2.66,-1.492, 4.32,0.68,0.094,iron)
     k:rod(-3.55,4.12,1.01, -3.55,3.21,1.01, 0.036,iron)
     k:post(-3.55,3.17,1.01, 0.389,0.204,C.rust,0.087)
     k:post(-3.55,3.075,1.01, 0.132,0.114,0x18ffe7ac)

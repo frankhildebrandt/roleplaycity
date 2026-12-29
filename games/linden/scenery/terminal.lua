@@ -49,7 +49,6 @@ end
 
 function Terminal.label(fonts, t)
     fonts.bold:sign("INSELBANK", t.x, t.y + 1.82, t.z + .31, .128, 0, 0xffebc7, .015)
-    fonts.body:sign("I > B", t.x + .265, t.y + 1.535, t.z + .292, .062, 0, 0xffebc7, .01)
 end
 
 return Terminal

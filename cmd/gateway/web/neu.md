@@ -1,12 +1,11 @@
-# Bis zur anderen Küste
+# Schaufenster und Plakatwände
 
-**Ultra für Lindenholm**
-• Öffne mit O die Grafik und wähle unter Grafikprofil die Stufe Ultra. Am besten siehst du den Unterschied oben am Ausguck. Bei klarer Luft kannst du den Straßen durch die Felder und Wälder bis zur Küste folgen.
-• Du kannst die Sichtweite auch einzeln auf 7 oder 12 km stellen. Das ist praktisch, wenn du weiter sehen und den Grafikspeicher schonen willst. Regen, dichter Nebel und die Sicht unter Wasser bleiben wetter- und ortsabhängig.
-• Der Autofokus lässt den Horizont scharf, wenn du über das Geländer ins Freie schaust. Sobald du auf eine Person oder einen Gegenstand zielst, wandert der Fokus wieder in die Nähe.
+**Zu Fuß durch die Ladenstraßen**
+• In den Schaufenstern erkennst du jetzt den Beruf. Bei Kaimetrik stehen Brillen, bei Fleetleder Schuhe, bei Tiedje Kaffeedosen. Die Buchhandlung Wellenbrecher behält ihre Bücher.
+• Die Geschäfte tragen ihren Namen einmal über dem Eingang. An ausgewählten Häusern hängt ein emailliertes Bildzeichen in den Farben der Firma. An der Seestraße findest du so auch aus der Seitenstraße zu Friedas Eis.
 
-**Deine Einstellungen**
-• Das Grafikprofil steuert auch Spiegelungen, Kontaktschatten, Lichtschein, Lichtkegel und die Auflösung von Materialien und Sonnenschatten. Ultra braucht deutlich mehr Grafikspeicher. Beim ersten Wechsel kann der Aufbau der Landschaft ein paar Sekunden dauern.
-• Du kannst die Detaildistanz bis auf 275 % erhöhen und unter Effekte einen sehr weichen Übergang wählen. Beim Wechsel auf eine größere Sichtweite öffnet sich die Aussicht, sobald die Landschaft geladen ist.
-• Das Sichtfeld reicht bis 88°. Die neuen Bildratengrenzen liegen bei 144, 165, 180 und 240 Bildern pro Sekunde. Unbegrenzt bleibt verfügbar.
-• Deine bisherigen Einstellungen bleiben gespeichert. Das Profil lässt Sichtfeld, Bildrate, Unschärfe, Rauschwirkung, Maus und Ton so, wie du sie eingestellt hast.
+**Reklame auf der Insel**
+• Acht Plakatmotive verteilen sich auf die sieben Fjordfunke-Werkstätten und die Wartehäuschen am Werfttor und an Kai 2. Die Schilder an den Zapfsäulen zeigen dir weiter, wo du tanken, laden oder dein Fahrzeug reparieren kannst.
+• An den Stränden, im Hafen und auf den Plätzen verschwinden viele erklärende Tafeln, doppelte Schriftzüge und ihre Halterungen. Wegweiser an Abzweigungen bleiben. Auf den Grundstücken reicht die Platznummer.
+
+Die neuen Ladenfronten sind Kulissen. Die begehbaren Geschäfte, Sitzplätze und Interaktionen bleiben erhalten.

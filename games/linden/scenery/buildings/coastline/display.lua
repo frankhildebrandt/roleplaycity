@@ -1,4 +1,7 @@
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
+local stock = require("games.linden.scenery.buildings.coastline.stock")
+local goods = require("games.linden.scenery.buildings.coastline.goods")
+local stores = require("games.linden.brands.stores")
 local cream, stone = Joinery.white, Joinery.stone
 local covers = {0xba6550, 0x658882, 0xe7b361, 0x9ca9a2, 0xbc8654, 0x365660}
 
@@ -43,15 +46,19 @@ return function(k, p, x, z, width, count, left)
     local w = math.min(1.04, bay-0.205)
     local center = x + (left and 1 or -1)*(width-bay)/2
     k:box(x, 0.678, z+0.102, width-0.117, 0.068, 0.144, 0x936444)
-    if pick == 0 then
-        cutter(k, center, z+0.125, w, p.paint)
-    elseif pick == 1 then
+    local brand, kind = stores[k.b.name], stock[k.b.name]
+    local item = goods[kind]
+    if item then
+        item(k, center, z+0.121, w, brand and brand.accent or stone)
+    elseif kind == 10 then
         books(k, center, z+0.121, w)
+    elseif kind == 14 or (not kind and pick == 0) then
+        cutter(k, center, z+0.125, w, p.paint)
     else
         local color = covers[(k.b.seed+1)%#covers+1]
         parcel(k, center-w*0.179, 0.713, z+0.109, w*0.57, color)
         parcel(k, center+w*0.264, 0.713, z+0.148, w*0.414, 0x9a6344)
     end
     lamp(k, 2*x-center, z+0.123, pick%2 == 0 and 0xdba858 or 0xd6c6a9)
-    if count > 2 then books(k, 2*x-center, z+0.121, w*0.79) end
+    if kind == 10 and count > 2 then books(k, 2*x-center, z+0.121, w*0.79) end
 end

@@ -26,6 +26,7 @@ vec3 position;
 #include "sky.glsl"
 #include "reflections.glsl"
 #include "furnishings.glsl"
+#include "showroom.glsl"
 #include "rooms.glsl"
 #include "glass.glsl"
 #include "water.glsl"

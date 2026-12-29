@@ -45,10 +45,8 @@ return function(k, item)
         end
     end
     if k.detail == 2 then return end
-    k:box(0,2.241,0.07, 2.233,0.498,0.086,C.navy)
     k:box(0,0.479,0.469, 3.514,0.614,0.043,paint)
     for s = -1, 1, 2 do
-        k:rod(s*0.917,2.396,0.074, s*0.917,2.894,0.074, 0.019,C.coal)
         k:box(0,0.483+s*0.263,0.494, 3.361,0.039,0.014,C.cream)
     end
     trays(k,item.seed)

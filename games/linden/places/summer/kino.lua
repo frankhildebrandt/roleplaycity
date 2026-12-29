@@ -80,15 +80,14 @@ end
 
 return {
     models = {
-        summer_screen = {12.28,0.94,8.54, draw = require("games.linden.places.summer.leinwand"),
-            sign = {8.059,0.233,0.639}, light = {4,2.65,8.2}},
+        summer_screen = {12.28,0.94,7.79, draw = require("games.linden.places.summer.leinwand"), light = {4,2.65,8.2}},
         summer_tickets = {parts = Hatch.parts, draw = tickets, sign = {2.82,1.537,0.44}, light = {2.246,1,5.9}},
         summer_pair = {2.065,0.68,1.13, draw = pair, seat = 0.502},
         summer_projector = {0.931,1.39,2.09, draw = projector},
     },
     place = function(put)
-        put("summer_screen",0,-18,0,"LICHTBUCHT")
-        put("summer_tickets",-4.94,-3.3,0,"KASSE")
+        put("summer_screen",0,-18)
+        put("summer_tickets",-4.94,-3.3,0,"Lichtbucht")
         put("summer_projector",3.9,-3.16)
         put("chalk",-2.57,-3.08,0,"20 UHR")
         for s = -1, 1, 2 do

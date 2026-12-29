@@ -66,10 +66,9 @@ end
 function Rack.label(fonts, rack)
     local x,z = rack.x+rack.sin*0.385, rack.z+rack.cos*0.385
     local depth = ("%.1f"):format(rack.site.dive.depth):gsub("%.", ",")
-    local where = ("%02d   %s   ·   %s m"):format(rack.number, rack.site.name, depth)
-    fonts.bold:sign("KIELGRUND", x, rack.y+2.48, z, 0.24, rack.yaw, white, 0.028)
+    local where = depth .. " m"
+    fonts.bold:sign("Kielgrund Sielwerk", x, rack.y+2.475, z, 0.195, rack.yaw, white, 0.028)
     fonts.body:sign(where, x, rack.y+2.22, z, 0.137, rack.yaw, yellow, 0.003)
-    fonts.bold:sign("SIELWERK", x+rack.sin*0.123, rack.y+0.327, z+rack.cos*0.123, 0.104, rack.yaw, navy, 0.009)
 end
 
 return Rack
