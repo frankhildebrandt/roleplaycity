@@ -55,6 +55,7 @@ end
 
 return function(client, game)
     Scenes.resize(1280,720)
+    require("tests.diving.gear")
     local player = Scenes.start(client, game)
     client.scene:configure(film())
     local count, folder = 0, arg[4] or "build"

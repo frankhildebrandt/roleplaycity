@@ -2,8 +2,9 @@ local mask = require("games.linden.diving.gear.mask")
 local tank = require("games.linden.diving.gear.tank")
 local fins = require("games.linden.diving.gear.fins")
 local Gear = {}
+local feet = {"foot_l", "foot_r"}
 
--- Refit only when the rental is put on or stowed. Gauge updates must not rebuild any clothing.
+-- Stow the rented set during poses which cannot accommodate the backplate.
 function Gear.worn(state)
     return state.tank ~= nil and not (state.car or state.sitting or state.climb or state.bed or state.ragdoll)
 end
@@ -20,7 +21,7 @@ function Gear.draw(renderer, pose, look, distance, swimming)
     renderer:attach(tank(look, key, far), pose, "spine_03", 0, male and 1.30 or 1.22, 0, 0, 0, 0)
     if not swimming then return end
     local pair = fins(look, key, far)
-    for _, name in ipairs({"foot_l","foot_r"}) do
+    for _, name in ipairs(feet) do
         local x,y,z = pose:pivot(name)
         renderer:attach(pair, pose, name, x,y,z, 0,0,0)
     end

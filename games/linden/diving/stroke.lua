@@ -1,7 +1,7 @@
 local Rotation = require("games.linden.character.animation.rotation")
 local Hands = require("games.linden.character.animation.hands")
 local sin, cos, pi = math.sin, math.cos, math.pi
-local min, max = math.min, math.max
+local min = math.min
 local Stroke = {}
 
 local function mix(a, b, t)
@@ -59,13 +59,16 @@ end
 local function leg(pose, side, sign, phase, swim, fins, weight)
     local tread = sin(phase)*sign
     local load = (0.5 + 0.5*cos(phase-3.49))^2
-    local kick = sign*sin(phase*2)
-    local thigh = mix(0.73 + 0.37*tread, mix(0.05+0.54*load, 0.10+0.24*kick, fins), swim)
-    local knee = mix(-1.04-0.44*tread, mix(-0.10-1.08*load, -0.28+0.21*sign*sin(phase*2-0.76), fins), swim)
-    local spread = mix(0.24+0.1*tread, mix(0.035+0.34*load, 0.06, fins), swim)
+    local thigh = mix(0.73+0.37*tread, 0.05+0.54*load, swim)
+    local knee = mix(-1.04-0.44*tread, -0.10-1.08*load, swim)
+    local spread = mix(0.24+0.1*tread, 0.035+0.34*load, swim)
+    local amplitude = 0.04+0.155*swim
+    thigh = mix(thigh, 0.10+amplitude*sign*sin(phase*2), fins)
+    knee = mix(knee, -0.28+amplitude*sign*sin(phase*2-0.76), fins)
+    spread = mix(spread, -0.04, fins)
     blend(pose, "thigh_"..side, thigh, -sign*spread*0.54, sign*spread, weight)
     blend(pose, "calf_"..side, knee, 0, 0, weight)
-    blend(pose, "foot_"..side, -0.72-0.23*fins+0.25*load*(1-fins), -sign*spread, 0, weight)
+    blend(pose, "foot_"..side, mix(-0.72+0.25*load,-1.02,fins), -sign*spread, 0, weight)
     blend(pose, "ball_"..side, -0.12, 0, 0, weight)
 end
 
@@ -76,7 +79,7 @@ function Stroke.apply(motion, cycle, weight)
     local lean = mix(0.32, 1.24 + 0.08*cos(phase), swim)
     lean = mix(lean, 1.48 + 0.43*cycle.stroke, dive)
     local roll = 0.08*sin(phase)*swim + 0.15*motion.torso.lead
-    local head = min(1.02, lean*0.86)*(1-0.26*dive)
+    local head = min(1.02, lean*0.86)*(1-0.18*dive)
     blend(pose, "pelvis", -lean, roll, 0, weight)
     blend(pose, "spine_01", 0.055*swim, -roll*0.3, 0, weight)
     blend(pose, "spine_02", 0.045*swim, -roll*0.2, 0, weight)

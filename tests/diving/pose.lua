@@ -46,6 +46,14 @@ for body = 1, 2 do
         down, up = min(down,left-right), max(up,left-right)
     end
     assert(down < -0.24 and up > 0.24)
+    p.speed = 0
+    step(40)
+    for i = 1, 60 do
+        step(1)
+        local left, y = f:near("foot_l")
+        local right, v = f:near("foot_r")
+        assert(right-left > 0.22 and right-left < 0.38 and math.abs(y-v) < 0.34)
+    end
     p.state.stroke = 1
     step(30)
     local _, head = f:at("eye_l")

@@ -36,10 +36,6 @@ local function heelLift(parts, index)
 end
 
 local function dress(self, player, look)
-    self.duty = player.state.duty
-    if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
-    self.gear = player.state.tank ~= nil
-    if self.gear then Gear.fit(look) end
     self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
     look.picking = player.region ~= nil
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
@@ -55,19 +51,18 @@ local function dress(self, player, look)
     if self.hem then self.motion.skirtRest = Hem.armRest(look, self.motion) end
     self.interactions = Interactions.new(self.pose, look)
     self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
-    return look
 end
 
 function Avatar:animate(player, time, actors, world)
-    local code = player.state.look
-    local replace = self.duty ~= player.state.duty or self.ink ~= player.ink or self.studio ~= player.studio
-    if self.code ~= code or replace or self.gear ~= (player.state.tank ~= nil) then
+    local code, duty, gear = player.state.look, player.state.duty, player.state.tank ~= nil
+    local replace = self.duty ~= duty or self.gear ~= gear or self.ink ~= player.ink or self.studio ~= player.studio
+    if self.code ~= code or replace then
         local look = Look.decode(code)
-        if replace or self.gear or player.state.tank or not self.coat or not closureOnly(self.look, look) then
-            look = dress(self, player, look)
-        end
+        if duty then look = require("games.linden.duty.appearance").dress(look, duty) end
+        if gear then Gear.fit(look) end
+        if replace or not self.coat or not closureOnly(self.look, look) then dress(self, player, look) end
         self.coat = Coat.new(self.parts, look, self.coat, time)
-        self.look, self.code = look, code
+        self.look, self.code, self.duty, self.gear = look, code, duty, gear
     end
     Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)
