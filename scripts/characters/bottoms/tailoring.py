@@ -6,7 +6,7 @@ from underwear.panels import STITCH
 
 from . import fasteners, sport
 from .applique import panel
-from .hardware import Mount
+from .hardware import FlushMount
 
 
 def welts(back, style):
@@ -28,13 +28,13 @@ def belt(front, line, style):
     if style == "paperbag":
         fasteners.bow(front, line)
     else:
-        Mount(front, [0, line], 0.014).buckle()
+        FlushMount(front, [0, line], 0.014).buckle()
 
 
 def decorate(shell, pattern, cut):
     style = cut.style
     line = pattern.hip + (cut.rise - cut.band) * pattern.scale
-    with panel(shell, pattern) as front:
+    with panel(shell, pattern, fitted=True) as front:
         if style == "sailor":
             fasteners.bib(front, line)
         elif style == "linen":
@@ -47,6 +47,6 @@ def decorate(shell, pattern, cut):
         if style not in ("palazzo", "sailor", "laced"):
             sport.openings(front, pattern.hip, STITCH, 0.007)
     if style not in ("paperbag", "palazzo", "laced"):
-        with panel(shell, pattern, 180) as back:
+        with panel(shell, pattern, 180, fitted=True) as back:
             welts(back, style)
     fasteners.sides(shell, pattern, style)

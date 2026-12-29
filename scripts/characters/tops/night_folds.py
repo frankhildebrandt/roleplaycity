@@ -10,13 +10,7 @@ from dresses.details import line
 from dresses.shell import unit
 from underwear.panels import BAND, BUTTON, CLOTH, STITCH
 
-
-def support(shell, piece, back=False):
-    """Interpolate the same joint weights across open areas at the back, shoulder or waist."""
-    guide = SimpleNamespace(rows=[shell.rows[0]], faces=[piece.faces])
-    surface = Surface(guide, back)
-    surface.shell = shell
-    return surface
+from .facings import knot, ribbon, support
 
 
 def chain(surface, path):
@@ -49,22 +43,42 @@ def chains(shell, piece, y, scale):
         back.button(side * width, y - 0.010, 0.009, 0.009)
 
 
-def shoulder(shell, piece, pivot, x, swing, width, lift):
-    """Project a strap around the shoulder from front to back without a break at the top."""
+def shoulder(shell, piece, pivot, x, swing, width, thickness, steps=40):
+    """Follow both sides of the shoulder, smoothing the two edges with their rig weights."""
     rows = []
-    for angle in np.linspace(0, np.pi, 19):
+    for angle in np.linspace(0, np.pi, 2 * steps + 1):
         c, s = np.cos(angle), np.sin(angle)
         rotation = np.array([[c, -s], [s, c]])
         local = shell.rows[0].copy()
         local[:, 1:3] = (local[:, 1:3] - pivot) @ rotation
         surface = Surface(SimpleNamespace(rows=[local], faces=[piece.faces]))
         centre = x + s * swing
-        row = surface.pin([[centre - width, 0], [centre + width, 0]], lift(s))
+        row = surface.pin([[centre - width, 0], [centre, 0], [centre + width, 0]], 0)
         row[:, 1:3] = row[:, 1:3] @ rotation.T + pivot
-        inner = shifted(row.mean(axis=0, keepdims=True), [0, -0.005 * s, 0.005 * c])
-        rows.append(np.vstack((row, inner)))
-    left, right, lining = np.array(rows).transpose(1, 0, 2)
-    shell.facing([left, right], [BAND], lining, closed=False)
+        rows.append(row)
+    anchors = np.array(rows)
+    edges = anchors[::2, ::2].copy()
+    for _ in range(2):
+        edges[1:-1] = (edges[:-2] + 2 * edges[1:-1] + edges[2:]) / 4
+    clear_span(edges, anchors[:, :, :15], thickness)
+    ribbon(shell, edges[:, 0], edges[:, 1], thickness)
+
+
+def clear_span(edges, anchors, thickness):
+    """Clear the middle of the strip in the rest pose and in each of the four body offsets."""
+    guide = np.empty_like(anchors)
+    guide[::2, ::2] = edges[:, :, :15]
+    guide[::2, 1] = edges[:, :, :15].mean(axis=1)
+    guide[1::2] = (guide[:-2:2] + guide[2::2]) / 2
+    along = np.gradient(guide[:, 1, :3], axis=0)
+    normal = unit(np.cross(along, guide[:, -1, :3] - guide[:, 0, :3]))
+    delta = (anchors - guide).reshape(len(guide), 3, 5, 3)
+    inset = np.sum(delta * normal[:, None, None], axis=3).max(axis=1)
+    lift = np.maximum(0, inset[::2])
+    lift[:-1] = np.maximum(lift[:-1], inset[1::2])
+    lift[1:] = np.maximum(lift[1:], inset[1::2])
+    lift[:, 0] += thickness + 0.0004
+    edges[:, :, :15] += (lift[:, :, None] * normal[::2, None]).reshape(len(edges), 1, 15)
 
 
 def fold(front, high, low, lift, trim=BAND):
@@ -96,17 +110,20 @@ def cape(front, y, scale):
     front.button(0.107 * scale, y - 0.032, 0.016, 0.021)
 
 
-def knot(shell, piece, y):
+def blouse(shell, piece, y):
     """Gather the short blouse into a folded knot with two flyaway ends over the midriff."""
     guide = support(shell, piece)
-    t = np.linspace(0, 1, 13)
+    t = np.linspace(0, 1, 17)
     for side in (-1, 1):
-        path = line([side * 0.113, y - 0.206], [0.026, y - 0.221], 12)
-        path[:, 1] -= 0.012 * np.sin(np.linspace(0, np.pi, len(path)))
-        guide.tape(path, 0.020, BAND, 0.008)
+        path = line([side * 0.113, y - 0.206], [0.026, y - 0.221], len(t))
+        path[:, 1] -= 0.012 * np.sin(np.pi * t)
+        normal = unit(np.gradient(path, axis=0))[:, ::-1] * [-0.010, 0.010]
+        guide.patch(path - normal, path + normal, BAND, 0.0021)
         edge = np.column_stack((0.026 + side * (0.043 * t + 0.009 * np.sin(6 * t)),
                                 y - 0.222 - (0.113 - 0.022 * side) * t))
         width = np.column_stack((side * (0.014 + 0.026 * np.sin(np.pi * t)), 0.027 * t))
-        guide.patch(edge, edge + width, CLOTH, 0.014)
-        guide.tape(edge + width, 0.005, STITCH, 0.017)
-    guide.tape(line([0.021, y - 0.201], [0.031, y - 0.247], 6), 0.038, BAND, 0.024)
+        lift = 0.004 + 0.0015 * np.sin(7 * t + side)
+        tail = [guide.pin(edge, lift), guide.pin(edge + width, lift)]
+        ribbon(shell, *tail[::-side], 0.001, CLOTH, ridge=0.0008)
+        guide.tape(edge + width, 0.005, STITCH, lift + 0.0008)
+    knot(guide, [0.026, y - 0.222], 1.36, 0.002)

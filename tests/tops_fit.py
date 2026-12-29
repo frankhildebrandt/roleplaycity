@@ -4,6 +4,7 @@ import numpy as np
 
 from tattoo_layers import Part, at_origin, joined
 from tops_mode_fit import fashion
+from tops_relief import ties
 from underwear_assets import SHAPES, WAISTS, border
 from underwear_waist import closed, overlap
 from wardrobe_assets import ASSETS, Library, morph
@@ -127,6 +128,8 @@ def check(body, library, cuts):
     profiles, necks = set(), {}
     for cut in cuts:
         cloth = Part(lib, f"top{cut}")
+        if cut in (27, 28, 29, 30):
+            ties(cloth, shoulder)
         assert cloth.texture == "fabrics.png"
         material(lib, f"top{cut}", cloth, cut)
         cloth.check_shapes()

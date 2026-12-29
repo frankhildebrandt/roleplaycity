@@ -9,6 +9,22 @@ from wardrobe_assets import Library, morph
 from layers_mesh import boundary
 
 
+def fasteners(part, role, count):
+    """Measure each low-leg fastener along its own axis relative to the cloth below."""
+    fabric = part.points[part.faces[role[part.faces[:, 0]] == 0]]
+    buttons = part.keys[(role == 4) & (part.points[:, 1] < part.points[:, 1].max() - 0.30)]
+    anchors, groups = np.unique(buttons[:, 3:], axis=0, return_inverse=True)
+    assert len(anchors) == count
+    for group in range(count):
+        points = buttons[groups == group, :3]
+        centre = points.mean(axis=0)
+        _, _, axes = np.linalg.svd(points - centre, full_matrices=False)
+        hit, weights = at_origin((fabric - centre) @ axes[:2].T)
+        depth = (((fabric[hit] - centre) @ axes[2]) * weights).sum(axis=1)
+        height = (points - centre) @ axes[2] - depth[np.abs(depth).argmin()]
+        assert height.min() < 0 < height.max() and 0.003 < np.abs(height).max() < 0.005
+
+
 def silhouettes(body, hip, lib):
     """Measure actual leg sections so a pocket or different dye cannot stand in for a new fit."""
     knee = -lib.bind[lib.joints.index("calf_r"), 13]

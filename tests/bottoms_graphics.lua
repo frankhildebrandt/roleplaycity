@@ -14,7 +14,8 @@ local dyes = {
     4, 8, 14, 11, 3, 9, 12, 1, 14, 3, 4, 1, 12, 16, 5, 1, 3, 1, 2, 6, 9, 11, 7, 14,
     13, 1, 3, 12, 1, 4, 5, 9, 15, 14, 16, 5, 4, 2, 12, 11, 15, 1, 7, 1, 6, 12, 8, 13, 3, 1,
 }
-assert(#Bottoms.names == #dyes)
+-- The separate evening test covers the cuts after the first two libraries.
+assert(#dyes == 50 and #Bottoms.names >= #dyes)
 
 -- A matching legacy suit must split when the trousers are replaced.
 local function outfit(body, cut)
@@ -46,7 +47,7 @@ end
 -- Check cache reuse across dye changes, both waist fits and two different sources of upper skin.
 local function check(body)
     local cropped = 0
-    for cut = 2, #Bottoms.names do
+    for cut = 2, #dyes do
         local look = outfit(body, cut)
         local tucked = fitted(look)
         look.bottomColor, look.bottomPrint, look.trousers = 8, 11, 8

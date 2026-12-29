@@ -4,6 +4,7 @@ import numpy as np
 
 from dresses.applique import Surface
 from dresses.details import bow, line, placket, pocket
+from layers_trim import Facing
 from underwear.panels import BAND, CLOTH, STITCH
 
 from . import fashion, halters, shirts, sport
@@ -72,8 +73,8 @@ def hoodie(front, y):
 
 def decorate(shell, block, cut, piece):
     """Use the same measurements for both rigs and project them onto their own cloth."""
-    front = Surface(shell)
     style, y = cut.style, block.shoulder
+    front = Surface(shell) if style == "hood" else Facing(shell)
     if style == "laceup":
         lacing(front, y)
     elif style == "bodice":
@@ -120,7 +121,7 @@ def decorate(shell, block, cut, piece):
     elif style in ("scoop", "heart", "surplice", "shirt", "lapel"):
         shirts.decorate(front, y, style)
     elif style.startswith("halter_"):
-        halters.decorate(front, y, style)
+        halters.decorate(front, y, style, piece)
     else:
         fashion.decorate(front, y, style, piece)
     if style in ("fisher", "hood", "bell", "track"):

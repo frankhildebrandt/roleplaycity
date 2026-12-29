@@ -1,13 +1,13 @@
-"""Neck straps, open backs and folded fronts for the four halter patterns."""
+"""Neck straps, open backs and folded fronts for the halter patterns."""
 
 import numpy as np
 
 from complexion import fade
-from dresses.applique import Surface
 from dresses.details import line
 from underwear.bras import scoop
 from underwear.panels import BAND, CLOTH, STITCH
 
+from .facings import knot, ribbon, support
 from .hardware import eyelet
 
 
@@ -33,7 +33,8 @@ def halter(cut, x, y, back):
         band += 0.29 * side
     if cut.style == "halter_wrap":
         band += 0.14 * x
-    strap = np.minimum(outer - side, y - 22 - 0.0016 * x**2)
+    gather = 18 * fade(63, 0, side)
+    strap = np.minimum(outer - side, y - 22 - 0.0016 * x**2 - gather)
     band = np.minimum(179 - side, band)
     return front + back * (rear - front), arm + back * (np.maximum(band, strap) - arm)
 
@@ -52,10 +53,26 @@ def wrap(front, y):
     eyelet(front, *path[-1], 0.019, 0.014)
 
 
-def decorate(front, y, style):
-    """Fasten the nape, then bind or gather each neckline at the front."""
-    back = Surface(front.shell, back=True)
-    back.button(0, y + 0.039, 0.008)
+def nape(shell, piece, y):
+    """Wrap two crossed turns around the gathered band and let the ends follow the bare back."""
+    skin = support(shell, piece, back=True, skin=True)
+    h = y + 0.048
+    t = np.linspace(0, 1, 16)
+    for side in (-1, 1):
+        x = side * (0.004 + 0.011 * t + 0.015 * np.sin(3.0 * t)) + 0.008 * t**2
+        drop = (0.108 + side * 0.014) * t
+        path = np.column_stack((x, h - drop))
+        width = np.column_stack((0.004 + 0.005 * np.sin(2.4 * t), side * 0.005 * t**4))
+        height = 0.006 + 0.0015 * np.cos(7 * t + side) + 0.002 * fade(0.22, 0, t)
+        curl = 0.0015 * np.sin(8 * t + side)
+        left, right = skin.pin(path - width, height - curl), skin.pin(path + width, height + curl)
+        ribbon(shell, left, right, 0.0009, ridge=0.0006)
+    knot(skin, [0, h], 1, 0.005)
+
+
+def decorate(front, y, style, piece):
+    """Tie the nape, then bind or gather each neckline at the front."""
+    nape(front.shell, piece, y)
     if style == "halter_high":
         for side in (-1, 1):
             for width in (0.025, 0.064):

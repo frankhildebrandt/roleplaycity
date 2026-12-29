@@ -56,7 +56,7 @@ def sides(shell, pattern, style):
     if style not in ("laced", "riding", "pedal", "culotte"):
         return
     for side in (-1, 1):
-        with panel(shell, pattern, side * 49) as view:
+        with panel(shell, pattern, side * 49, fitted=True) as view:
             if style == "laced":
                 lace(view, side)
             elif style == "culotte":

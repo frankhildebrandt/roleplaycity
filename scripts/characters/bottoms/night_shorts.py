@@ -7,7 +7,7 @@ from underwear.panels import BAND, BUTTON, STITCH
 
 from . import denim
 from .applique import panel
-from .hardware import Mount
+from .hardware import FlushMount
 from .night_trim import chain, sample
 
 
@@ -42,7 +42,7 @@ def fringe(shell, root, axis, i):
 def frayed(shell, pattern, cut):
     """Unpick the raw hems in staggered groups of long and short hanging threads."""
     denim.decorate(shell, pattern, cut)
-    with panel(shell, pattern) as front:
+    with panel(shell, pattern, fitted=True) as front:
         distress(front, -1, 113, 52)
         distress(front, -1, 149, 33)
         distress(front, 1, 135, 47)
@@ -61,25 +61,25 @@ def corset(shell, pattern, cut):
     """Shape the wide waist with curving stays and a pair of opposed buckle straps."""
     t = np.linspace(0, 1, 15)
     for angle in (0, 180):
-        with panel(shell, pattern, angle) as view:
+        with panel(shell, pattern, angle, fitted=True) as view:
             for side in (-1, 1):
                 for x in (0.068, 0.120):
                     stays = side * (x + 0.017 * t**2 - 0.009 * np.sin(np.pi * t))
                     height = pattern.hip + pattern.scale * (86 - 174 * t)
                     view.tape(np.column_stack((stays, height)), 0.009, STITCH)
                     view.button(stays[-1], height[-1], 0.005)
-    with panel(shell, pattern) as front:
+    with panel(shell, pattern, fitted=True) as front:
         for i, depth in enumerate((67, 19)):
             y = pattern.hip + depth * pattern.scale
             x = 0.118 if i else -0.118
             front.tape(np.linspace([-x, y], [x, y], 19), 0.026, BAND, 0.010)
-            Mount(front, [x * 0.15, y], 0.016).buckle(22, 14)
+            FlushMount(front, [x * 0.15, y], 0.016).buckle(22, 14)
             for u in (0.48, 0.65, 0.82):
                 front.button(u * x, y, 0.004, 0.014)
         for side in (-1, 1):
             front.pad([side * 0.114, pattern.hip + 43 * pattern.scale], 0.017, 0.081, 0.016)
     for side in (-1, 1):
-        with panel(shell, pattern, side * 52) as view:
+        with panel(shell, pattern, side * 52, fitted=True) as view:
             view.zipper(view.leg(side, np.linspace(12, 149, 13), side * 9).T)
 
 

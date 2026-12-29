@@ -160,6 +160,8 @@ def hemline(cut, x, y, back):
         distance += 0.20 * x
     elif cut.style == "halter_crop":
         distance += 33 * np.maximum(0, 1 - abs(x) / 108) * (1 - back)
+    elif cut.style == "fringe":
+        distance += 6 * fade(64, 0, abs(x)) * (1 - back)
     elif cut.style in ("crochet", "candy"):
         wave = 10 if cut.style == "crochet" else 7
         distance += wave * np.cos(x * 0.084)

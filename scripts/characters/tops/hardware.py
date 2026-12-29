@@ -3,6 +3,7 @@
 import numpy as np
 
 from dresses.details import line
+from layers_trim import Facing
 from underwear.panels import BAND, BUTTON, STITCH
 
 
@@ -11,11 +12,18 @@ def eyelet(front, x, y, radius=0.005, lift=0.007):
     origin = front.pin([[x, y]], lift)
     angle = np.linspace(0, 2 * np.pi, 12, endpoint=False)
     direction = np.column_stack((np.cos(angle), np.sin(angle), np.zeros_like(angle)))
+    wire, inward = 0.002, np.array([0, 0, 1])
+    if isinstance(front, Facing):
+        origin = front.pin([[x, y]], 0)
+        along, across, normal = front.axes_at(origin)
+        origin[:, :3] += (0.001 + lift * front.relief) * normal
+        direction = direction[:, :2] @ np.array([along, across])
+        wire, inward = min(0.0017, radius * 0.2), -normal
     rows = []
     for roll in np.linspace(0, 2 * np.pi, 6, endpoint=False):
         ring = np.repeat(origin, len(angle), axis=0)
-        ring[:, :3] += (radius + 0.002 * np.cos(roll)) * direction
-        ring[:, 2] += 0.002 * np.sin(roll)
+        ring[:, :3] += (radius + wire * np.cos(roll)) * direction
+        ring[:, :3] += wire * np.sin(roll) * inward
         rows.append(front.shell.add(ring))
     for start, end in zip(rows, rows[1:] + rows[:1]):
         front.shell.band(start, end, BUTTON)

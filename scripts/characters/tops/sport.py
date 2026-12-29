@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from dresses.applique import Surface
 from dresses.details import line
+from layers_trim import Facing
 from underwear.panels import BAND, BUTTON, STITCH
 
 from .hardware import eyelet, sail
@@ -31,7 +31,7 @@ def inserts(piece, style):
 
 def number(shell, shoulder):
     """Project the number onto the outward-facing triangles of the back panel."""
-    back = Surface(shell, back=True)
+    back = Facing(shell, back=True)
     for a, b in (((-77, 149), (-41, 118)), ((-42, 110), (-42, 263)),
                  ((-69, 261), (-13, 261)), ((3, 119), (86, 119)), ((76, 115), (19, 266))):
         x, y = line(a, b, 13).T

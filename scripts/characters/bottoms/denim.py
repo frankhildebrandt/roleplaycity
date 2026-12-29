@@ -41,7 +41,7 @@ def carpenter(shell, pattern):
 
 def decorate(shell, pattern, cut):
     style = cut.style
-    with panel(shell, pattern) as front:
+    with panel(shell, pattern, fitted=style == "cutoffs") as front:
         pockets(front, pattern.hip + pattern.scale * (cut.rise - cut.band), style)
     with panel(shell, pattern, 180) as back:
         for sign in (-1, 1):

@@ -32,7 +32,7 @@ Nummer 1 lässt das klassische Shirt sichtbar.
 | 24 | Offenes Hemd | Bis zur Brust geöffneter Spitzkragen, Knopfleiste, Brusttasche und gerundeter Saum | Eisblau, Nadelstreifen |
 | 25 | Reversbluse | Gekerbtes Revers, zwei Knopfreihen und seitlich versetzte Vordernaht | Pflaume, Fischgrat |
 | 26 | Arbeitsshirt | Brusttasche und eigenständiger Schnitt ohne Latz | Marine, Uni |
-| 27 | Hoher Neckholder | Hoher Rundhals, vier Falten und ein Knopf im Nacken | Petrol, Paisley |
+| 27 | Hoher Neckholder | Hoher Rundhals, vier Falten und ein Knoten im Nacken | Petrol, Paisley |
 | 28 | V-Neckholder | Tiefes V mit Öse, schmale Nackenträger und gerundeter Saum | Bordeaux, Mondphasen |
 | 29 | Wickel-Neckholder | Versetzter Ausschnitt, breite Wickelbahn und seitlicher Ring mit zwei Bandenden | Pflaume, Wildrosen |
 | 30 | Neckholder-Crop | Tropfenförmige Öffnung mit Knopf und vorn spitze Saumkante | Kornblume, Sternenspitze |
@@ -49,7 +49,8 @@ Nummer 1 lässt das klassische Shirt sichtbar.
 | 41 | Häkel-Top | Breite Träger, flaches V und ein locker fallender Wellensaum mit Spitze | Elfenbein, Flechtwerk |
 | 42 | Bonbon-Kurzshirt | Kurze Wellenärmel, seitliche Schleife und ein gewellter Saum | Altrosa, Schmetterling |
 
-Die Neckholder 27 bis 30 lassen den oberen Rücken unter dem Nackenband frei. Die Schluppenbluse,
+Die Neckholder 27 bis 30 und 46 sind im Nacken geknotet. Zwei unterschiedlich lange
+Bandenden fallen über den freien oberen Rücken. Die Schluppenbluse,
 das Baseballshirt und das Häkel-Top fallen an der Taille locker in Falten. Bei neutraler Statur
 geben sie dort auf jeder Seite mehr als zwei Zentimeter zusätzlichen Platz gegenüber Ringershirt
 und Henley. Umschläge verbinden die Stoffaußenseite mit der Innenseite an den Schnittkanten.
@@ -63,7 +64,7 @@ Leuchtfeuer, Startnummer 08 und Schmetterling sind austauschbare Aufdrucke.
 | 43 | Kettenrücken-Top | Tiefer Rückenausschnitt mit zwei unterschiedlich langen Gliederketten | Petrol, Paisley |
 | 44 | Wasserfalltop | Drei weiche Falten am Ausschnitt und ein schräg fallender, weiter Saum | Pflaume, Mondphasen |
 | 45 | Smokingtop | Tiefes V mit gekerbtem Revers, zwei Knopfreihen und zwei Saumspitzen | Schwarz, Nadelstreifen |
-| 46 | Ring-Neckholder | Schmale Nackenschlaufe mit Knopf, Ring und zwei genieteten Schrägbändern | Mohnrot, Sternbilder |
+| 46 | Ring-Neckholder | Geknotetes Nackenband, Ring und zwei genietete Schrägbänder | Mohnrot, Sternbilder |
 | 47 | Spitzkorsage | Trägerlos mit spitzem Saum, sechs gewölbten Stäbchen und fünf Haken | Bordeaux, Blütenranken |
 | 48 | Gurt-Top | Schultergurte mit Nieten, vorn durch einen Ring geführt und hinten zum Taillenband gekreuzt | Schiefer, Fischgrat |
 | 49 | Tresenmieder | Eckiger Ausschnitt mit Spitze, Kreuzschnürung und kontrastierende Puffärmel | Tanne, Fensterkaro |
@@ -146,6 +147,8 @@ luajit tests/tops_night.lua
 build/characters/venv/bin/python -B tests/tops_fit.py
 build/characters/venv/bin/python -B tests/tops_night_fit.py
 ./build-public/roleplaycity check3d tops
+./build-public/roleplaycity check3d tops_night
+./build-public/roleplaycity check3d tops profile after
 ```
 
 Der Lua-Test wechselt Farbe und Druck bei jedem Schnitt und jeder Statur. Er prüft auch den Wechsel
@@ -161,6 +164,13 @@ den einseitigen Cape-Ärmel und die beiden großen Druckflächen. Für die Knote
 beide Hüftgelenke um 82 Grad und prüft auf neun Höhen, ob der Stoff den unteren Rücken bedeckt.
 
 Der versteckte Grafiktest schreibt die Übersichtstafeln nach `build/tops-*.png`.
+Mit `tops profile before` und `tops profile after` entstehen vor und nach einem
+Generatorlauf identisch eingerichtete Nahaufnahmen unter `build/fit/before/` und
+`build/fit/after/`. Ein optionaler Tafelname wie `schulter`, `knoten` oder `bluse`
+beschränkt die Ausgabe auf diese Ansicht beider Körper. Der [Geometrietest](../tests/tops_relief.py)
+misst an den fertigen Modellen unter anderem die 0,9 mm dünnen Bindebänder sowie
+die 1 mm starken Träger des Riss-Tops und die Manschetten der Knotenbluse.
+
 Die Nummern 2 bis 25 laufen von links nach rechts in vier Reihen, beginnend mit der Schnürkorsage.
 Die Nahaufnahmen `build/tops-ausschnitte-1.png` und `build/tops-ausschnitte-2.png` zeigen oben
 die Nummern 20 bis 22 und darunter 23 bis 25 in einfarbigem Stoff.

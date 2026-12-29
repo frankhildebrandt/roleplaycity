@@ -5,6 +5,7 @@ import numpy as np
 from tattoo_layers import Part, joined
 from tops_fit import TROUSERS, material
 from tops_mode_fit import clasp, print_area
+from tops_relief import cuffs, harness, straps, ties
 from underwear_assets import SHAPES, border
 from underwear_waist import closed, overlap, section
 from wardrobe_assets import ASSETS, Library, morph, seated, section as covered
@@ -108,6 +109,12 @@ def check(body):
     blouse(lib, body, base, layers, pelvis)
     for cut in CUTS:
         cloth = Part(lib, f"top{cut}")
+        if cut == 46:
+            ties(cloth, shoulder)
+        elif cut == 48:
+            harness(cloth, shoulder)
+        elif cut == 50:
+            cuffs(cloth, shoulder)
         cloth.check_shapes()
         fabric(lib, cut, cloth)
         assert (clasp(lib.garment(f"top{cut}"), shoulder) + 0.001 < bow).all(), (body, cut)
@@ -115,6 +122,8 @@ def check(body):
         for waist in ((None, *TROUSERS) if cut == 50 else (None,)):
             name = f"topTrim{cut}" + (f"_{waist}" if waist else "")
             trim = Part(lib, name)
+            if cut == 52:
+                straps(cloth, trim, shoulder)
             assert trim.texture == f"layers-{body}11.jpg"
             material(lib, name, trim, cut)
             trim.check_shapes()

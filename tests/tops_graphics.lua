@@ -10,6 +10,7 @@ window.open(1980, 1260, "Oberteile", true)
 assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
+if arg[3] == "profile" then return require("tests.tops_profile")(renderer) end
 local dyes = {9, 16, 3, 1, 14, 11, 8, 12, 4, 7, 1, 14, 10, 9, 3, 8, 13, 16, 1, 14, 9, 16, 13, 11}
 local prints = {1, 11, 13, 6, 7, 14, 12, 16, 3, 5, 2, 9, 10, 8, 15, 4, 3, 5, 6, 7, 12, 11, 2, 3}
 dyes[25], prints[25] = 7, 17

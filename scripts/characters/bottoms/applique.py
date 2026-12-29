@@ -6,6 +6,7 @@ import numpy as np
 
 from dresses.applique import Surface
 from dresses.shell import Shell
+from layers_trim import Facing
 from underwear.panels import BAND, BUTTON, CLOTH, STITCH
 
 
@@ -74,9 +75,26 @@ class Panel(Surface):
         self.tape(np.linspace(path[0], path[0] + [0.006, -0.025], 4), 0.008, BUTTON, lift + 0.009)
 
 
+class FittedPanel(Panel, Facing):
+    """Allow a little more relief for doubled trouser cloth than for a light top."""
+
+    relief = 0.35
+
+    def patch(self, left, right, trim, lift=0.004, columns=3):
+        """Subdivide broad or long spans before pinning so the thigh cannot cut through a tape."""
+        left, right = np.asarray(left), np.asarray(right)
+        width = np.linalg.norm(right - left, axis=1).max()
+        columns = max(columns, 1 + int(np.ceil(width / 0.013)))
+        spans = np.linalg.norm(np.diff([left, right], axis=1), axis=2).max(axis=0)
+        knots = np.r_[0, np.cumsum(np.maximum(1, np.ceil(spans / 0.012)))]
+        t = np.arange(knots[-1] + 1)
+        rows = [np.column_stack([np.interp(t, knots, coord) for coord in edge.T]) for edge in (left, right)]
+        super().patch(*rows, trim, lift, columns)
+
+
 @contextmanager
-def panel(shell, pattern, angle=0):
+def panel(shell, pattern, angle=0, *, fitted=False):
     """Project a group of details onto one side without reusing earlier details as anchors."""
-    view = Panel(shell, pattern, angle)
+    view = (FittedPanel if fitted else Panel)(shell, pattern, angle)
     yield view
     view.attach(shell)

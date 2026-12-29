@@ -57,3 +57,16 @@ class Mount:
             self.bar((-width, sign * height, 0), (width, sign * height, 0), 3, depth=2)
             self.bar((sign * width, -height, 0), (sign * width, height, 0), 3, depth=2)
         self.bar((-width, 0, 0), (4, 0, -3), 2)
+
+
+class FlushMount(Mount):
+    """Lay an eyelet or buckle flat against the slope of a fitted trouser panel."""
+
+    def __init__(self, view, xy, lift):
+        super().__init__(view, xy, 0)
+        along, across, normal = view.axes_at(self.origin)
+        self.axes = np.array([along, across, -0.55 * normal])
+        self.origin[:, :3] += view.relief * lift * normal
+
+    def vertices(self, offsets):
+        return super().vertices(np.asarray(offsets) @ self.axes)

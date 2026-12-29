@@ -8,30 +8,30 @@ from underwear.panels import BAND, BUTTON, STITCH
 from . import street
 from .applique import panel
 from .drapery import lined
-from .hardware import Mount
+from .hardware import FlushMount, Mount
 from .night_trim import Clasp, soften
 
 
 def rocker(shell, pattern, cut):
     """Thread a flat lace through paired eyelets from the high hip down to the knee."""
-    with panel(shell, pattern) as front:
+    with panel(shell, pattern, fitted=True) as front:
         street.fasten(front, pattern.hip + 0.023)
         for side in (-1, 1):
             t = np.linspace(0, 1, 11)
             front.zipper(front.leg(side, 45 + 60 * t, side * (44 - 88 * t)).T)
-    with panel(shell, pattern, 180) as back:
+    with panel(shell, pattern, 180, fitted=True) as back:
         for sign in (-1, 1):
             y = pattern.hip - np.linspace(0.081, 0.040, 12)
             back.zipper(np.column_stack((sign * np.linspace(0.042, 0.136, 12), y)))
     for side in (-1, 1):
-        with panel(shell, pattern, side * 56) as view:
+        with panel(shell, pattern, side * 56, fitted=True) as view:
             levels = np.linspace(36, 406, 9)
             span = np.linspace(39, 23, len(levels))
             for sign in (-1, 1):
                 edge = view.leg(side, levels, sign * span).T
                 view.tape(edge, 0.023, BAND, 0.005)
                 for xy in edge:
-                    Mount(view, xy, 0.011).ring((1, 0), 7, 7, 2.4)
+                    FlushMount(view, xy, 0.011).ring((1, 0), 7, 7, 2.4)
                 for a, b in zip(edge, view.leg(side, levels[1:], -sign * span[1:]).T):
                     view.tape(np.linspace(a, b, 6), 0.010, STITCH, 0.012 + sign * 0.002)
             for d in (573, 634, 695):
@@ -40,12 +40,12 @@ def rocker(shell, pattern, cut):
 
 def cutout(shell, pattern, cut):
     """Draw the edges of two backed hip windows together with three staggered fabric bridges."""
-    with panel(shell, pattern) as front:
+    with panel(shell, pattern, fitted=True) as front:
         y = pattern.hip + 0.022
         front.tape(np.linspace([-0.135, y], [0.135, y], 19), 0.019, BAND, 0.008)
-        Mount(front, [0, y], 0.018).ring((1, 0), 25, 16, 4)
+        FlushMount(front, [0, y], 0.018).ring((1, 0), 25, 16, 4)
     for side in (-1, 1):
-        with panel(shell, pattern, side * 63) as view:
+        with panel(shell, pattern, side * 63, fitted=True) as view:
             for d, width in ((18, 83), (85, 68), (148, 48)):
                 t = np.linspace(-1, 1, 17)
                 path = view.leg(side, d - 16 * t + 5 * (1 - t**2), side * (width * t - 12)).T

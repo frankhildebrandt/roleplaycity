@@ -32,9 +32,9 @@ def bake(body, height, output, library="tops"):
     cuts = LIBRARIES[library]
     for index, cut in cuts.items():
         piece = tailor(block, cut, free_hem=library == "tops-mode")
-        shell = sew(piece, model)
+        shell = sew(piece, model, cut)
         decorate(shell, block, cut, piece)
-        garment(model, f"top{index}", shell, piece)
+        garment(model, f"top{index}", shell, piece, flat_trim=True)
         skin(piece, model, f"topTrim{index}")
         if cut.drop < 400:
             variants(piece, block, pattern, index)

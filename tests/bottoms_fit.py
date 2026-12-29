@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from bottoms_legs import lining, silhouettes
+from bottoms_legs import fasteners, lining, silhouettes
 from tattoo_layers import Part, at_origin, joined
 from underwear_assets import SHAPES, border, shapes
 from underwear_waist import closed
@@ -30,6 +30,8 @@ def material(lib, name, part, body):
     assert {0, 1, 2} <= set(role) <= {0, 1, 2, 4}
     assert (np.ptp(role[part.faces], axis=1) == 0).all()
     index = int(name.removeprefix("bottom"))
+    if index in (47, 49):
+        fasteners(part, role, 6 if index == 47 else 32)
     if index in (12, 18, 19, 20) or index >= 25:
         assert (4 in role) == (index != 33), name
 

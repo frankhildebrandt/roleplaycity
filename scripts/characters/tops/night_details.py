@@ -4,9 +4,12 @@ import numpy as np
 
 from dresses.applique import Surface
 from dresses.details import line, placket
+from dresses.shell import unit
+from layers_trim import Facing
 from underwear.panels import BAND, BUTTON, STITCH
 
 from . import night_folds as folds
+from .halters import nape
 from .hardware import eyelet
 
 
@@ -39,10 +42,10 @@ def busk(front, y, scale):
 
 def harness(front, piece, y, scale):
     """Thread four stitched straps through a central ring on the closed tee."""
-    back = Surface(front.shell, back=True)
+    back = Facing(front.shell, back=True)
     for side in (-1, 1):
         x = side * scale
-        folds.shoulder(front.shell, piece, [y - 0.046, -0.025], 0.092 * x, 0.029 * x, 0.014, lambda s: 0.006)
+        folds.shoulder(front.shell, piece, [y - 0.046, -0.025], 0.092 * x, 0.029 * x, 0.014, 0.0017, 24)
         back.tape(line([0.092 * x, y - 0.045], [-0.111 * x, y - 0.291], 18),
                   0.027, BAND, 0.006 + 0.002 * side)
         for panel in (front, back):
@@ -62,7 +65,7 @@ def tavern(front, y):
     levels = y - np.linspace(0.135, 0.348, 6)
     x = np.linspace(0.048, 0.024, len(levels))
     for side in (-1, 1):
-        front.tape(np.column_stack((side * x, levels)), 0.017, BAND)
+        front.tape(line([side * x[0], levels[0]], [side * x[-1], levels[-1]], 16), 0.017, BAND)
         for i, h in enumerate(levels):
             front.button(side * x[i], h, 0.005, 0.013)
             if i:
@@ -82,10 +85,9 @@ def net(front, y, scale):
 
 def slash(shell, piece, front, y, scale):
     """Leave a shoulder open between uneven bands and turn the ripped edges over intact cloth."""
-    back = Surface(shell, back=True)
+    back = Facing(shell, back=True)
     for start, run, half in ((0.039, 0.064, 0.008), (0.117, 0.024, 0.005)):
-        folds.shoulder(shell, piece, [y - 0.121, -0.025], start * scale, run * scale, half,
-                       lambda s: 0.005 - 0.010 * s)
+        folds.shoulder(shell, piece, [y - 0.121, -0.025], start * scale, run * scale, half, 0.001)
         for panel in (front, back):
             panel.button(start * scale, y - 0.121, half, 0.009)
     t = np.linspace(-1, 1, 13)
@@ -93,12 +95,24 @@ def slash(shell, piece, front, y, scale):
         upper = np.column_stack((t * (0.117 - i * 0.016), y - 0.193 - 0.043 * i + t * 0.034))
         lower = upper.copy()
         lower[:, 1] -= 0.003 + (1 - t*t) * (0.017 + 0.006 * np.sin(23 * t + i))
-        front.patch(upper, lower, BAND, 0.005, 2)
-        front.tape(lower, 0.004, STITCH, 0.008)
+        torn(front, upper, lower)
+
+
+def torn(front, upper, lower):
+    """Bind the jagged edge to the same strip so the stitching cannot float off the tear."""
+    t = np.linspace(0, len(upper) - 1, 2 * len(upper) - 1)
+    upper, lower = (np.column_stack([np.interp(t, np.arange(len(row)), c) for c in row.T])
+                    for row in (upper, lower))
+    edge = 0.002 * unit(np.gradient(lower, axis=0))[:, ::-1] * [1, -1]
+    middle = (upper + lower - edge) / 2
+    rows = [front.pin(upper, 0.004), front.pin(middle, 0.004), front.pin(lower - edge, 0.004),
+            front.pin(lower + edge, 0.005)]
+    front.shell.facing(rows, [BAND, BAND, STITCH], front.pin(middle, -0.002), closed=False)
 
 
 def decorate(shell, block, style, piece):
-    front, y, scale = Surface(shell), block.shoulder, block.width / 0.175
+    front = Surface(shell) if style in ("cape", "cowl") else Facing(shell)
+    y, scale = block.shoulder, block.width / 0.175
     if style == "chains":
         folds.chains(shell, piece, y, scale)
     elif style == "cowl":
@@ -111,7 +125,7 @@ def decorate(shell, block, style, piece):
             path = line([side * 0.019, y - 0.111], [side * 0.119 * scale, y - 0.180], 12)
             front.tape(path, 0.014, BAND, 0.007)
             front.button(*path[-1], 0.008, 0.010)
-        Surface(shell, back=True).button(0, y + 0.039, 0.008)
+        nape(shell, piece, y)
     elif style == "busk":
         busk(front, y, scale)
     elif style == "harness":
@@ -120,7 +134,7 @@ def decorate(shell, block, style, piece):
         tavern(front, y)
     elif style == "knot":
         placket(front, y - 0.118, y - 0.202, 2)
-        folds.knot(shell, piece, y)
+        folds.blouse(shell, piece, y)
     elif style == "net":
         net(front, y, scale)
     elif style == "slash":
