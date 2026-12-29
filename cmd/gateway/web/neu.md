@@ -1,11 +1,11 @@
-# Auf Höfen und Weiden
+# Nach Feierabend im Osten
 
-**Ein Fest, ein Hof und die Nachtwache am Siel**
-• Hof Windhuf – Schon vor der ersten Reitstunde fehlt ein Sattel. Auf dem Haken hängt der Schlüssel zu einem fremden Stall.
-• Goldrenette – Im Hofladen liegt ein Korb mit einer alten Apfelsorte. Die letzte Ernte davon soll vor zwanzig Jahren gewesen sein.
-• Farbenrain – Alle Sträuße sind bezahlt. In der Hofkasse steckt trotzdem nur ein einziger, viel zu großer Schein.
-• Lüttentanz – Die Band ist unterwegs, die Tanzdiele voll. Wer überbrückt die Zeit auf der Bühne, bis der Bus wieder fährt?
-• Klinkensiel – Um Mitternacht löst ihr die Wache ab. Der Pegel steht höher, als der letzte Eintrag im Logbuch vermuten lässt.
+**Ring, Rampen und die Bühne im alten Trafohaus**
+• Gleishaken – Die rote Ecke wartet auf ihren Gegner. Die blaue kommt vollzählig, hat aber einen anderen Kampf auf dem Zettel.
+• Betonbucht – Vor dem letzten Lauf verschwindet das Brett des Favoriten. Die Leute oben auf der Tribüne haben alles gesehen.
+• Tiefgang 12 – Zwei Autos, eine freie Bucht. An der Fotowand soll heute das Titelbild für die nächste Ausgabe entstehen.
+• Sprühwerft – Auf der Wand ist über Nacht ein Detail dazugekommen. Die Crew sucht beim offenen Sprühtag nach der neuen Signatur.
+• Reststrom – Die Vorband hat abgesagt. Am Tresen behauptet jemand, die halbe Ersatzband sitzt schon im Backstage.
 
 **Auf der Inselkarte**
-• Auf der Karte unter RP-Orte kommst du mit Q oder E zum Marschland. Wähle eine Nummer von 21 bis 25. Eingabe bringt dich zum Weg vor dem Ziel.
+• Öffne mit Tab die RP-Orte. Blättere mit Q oder E zu Stadtviertel und wähle einen der Punkte 26 bis 30. Eingabe startet die Schnellreise.
