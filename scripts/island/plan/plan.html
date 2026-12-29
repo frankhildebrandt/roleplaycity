@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lindenholm · 22 Standortvorschläge</title>
+<style>{{css}}</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <nav aria-label="Kartenausschnitt">
+      <button data-view="city">Altstadt</button>
+      <button data-view="port">Südhafen</button>
+      <button data-view="island">Insel</button>
+    </nav>
+    <div class="finder">
+      <select aria-label="Alle 22 Orte" id="place">{{options}}</select>
+      <button id="prev" aria-label="Voriger Ort">‹</button>
+      <button id="next" aria-label="Nächster Ort">›</button>
+    </div>
+  </div>
+  <div id="map">
+    <svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Straßen und vorgeschlagene Gebäude auf Lindenholm">
+      <defs>
+        <pattern id="reserve" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="10" height="10" fill="#ebe1bf"/><path d="M0 0v10" stroke="#bea569" stroke-width="3"/>
+        </pattern>
+      </defs>
+      <g id="land">
+        <path class="shore" d="{{shore}}" fill-rule="evenodd"/>
+        <g class="roads"><g class="street">{{street}}</g><g class="trail">{{trail}}</g>
+          <g class="local">{{local}}</g><g class="main">{{main}}</g></g>
+        <path class="blocks" d="{{blocks}}"/>
+        <g class="plots">{{plots}}</g>
+        <g id="boxes"></g>
+      </g>
+      <g id="labels"></g><g id="leaders"></g>
+    </svg>
+    <div id="markers"></div>
+    <div class="north" aria-hidden="true">N<br>▲</div>
+    <div id="scale"></div>
+  </div>
+  <div class="legend">
+    <span><i></i>Stadtleben</span><span><i class="rare"></i>Ungewöhnliche Orte</span>
+    <span><i class="plot"></i>Spielerfläche</span>
+  </div>
+  <section aria-live="polite">
+    <div class="line"><strong id="name"></strong><a id="issue" target="_blank" rel="noopener"></a></div>
+    <p id="type"></p><p id="scene"></p>
+    <dl><div><dt>Schwelle X / Z</dt><dd id="coords"></dd></div><div><dt>Front</dt><dd id="angle"></dd></div>
+      <div><dt>Maße</dt><dd id="size"></dd></div><div><dt>Höhenversatz</dt><dd id="rise"></dd></div></dl>
+  </section>
+  <footer>Planungsstand · Nur die Vorplätze sind geprüft. Die 22 Vorschläge belegen keine Bauflächen im Spiel.</footer>
+</main>
+<script>{{script}}</script>
+</body></html>

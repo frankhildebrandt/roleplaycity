@@ -1,0 +1,57 @@
+* {box-sizing:border-box}
+body {margin:0;color:var(--foreground,#193c40);font:14px/1.45 var(--font-sans,system-ui,sans-serif)}
+main {--town:#206961;--rare:#a5482d;--rule:var(--border,#cbd8d4);--dim:var(--muted-foreground,#52695e);max-width:1000px;margin:auto}
+button,select {font:inherit;color:inherit;cursor:pointer;background:var(--background,#fff);border:1px solid var(--rule);border-radius:8px;min-height:34px}
+button:focus-visible,select:focus-visible,a:focus-visible {outline:3px solid var(--ring,#3c8b87);outline-offset:2px}
+.bar,.finder,nav,.line,.legend {display:flex;align-items:center;gap:6px}
+.bar,.line {justify-content:space-between}
+.bar {margin-bottom:10px;flex-wrap:wrap}
+nav button {padding:4px 13px;font-size:13px;font-weight:600}
+nav [aria-pressed=true] {color:var(--primary-foreground,#fff);background:var(--primary,#143e3a);border-color:transparent}
+.finder {flex:1;max-width:360px;min-width:230px}
+.finder button {min-width:34px;font-size:22px;line-height:1}
+select {width:100%;min-width:0;text-overflow:ellipsis;padding:0 6px;font-size:13px}
+#map {position:relative;overflow:hidden;height:354px;background:#b8d6dd;border-radius:var(--radius,14px);isolation:isolate}
+svg {width:100%;height:100%;display:block}
+.shore {fill:#e2ebdb;stroke:#82afa9;stroke-width:3}
+.roads {fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:#fffdf7}
+.street {stroke-width:5}.trail {stroke-width:2;stroke-dasharray:3 2}
+.local {stroke-width:7}.main {stroke:#edc580;stroke-width:9}
+.blocks {fill:#b5caba;stroke:#91aea1;stroke-width:.35}
+.plots {fill:url(#reserve);stroke:#9b7c3e;stroke-width:1}
+#map[data-view=island] {height:404px}
+#labels {font:600 10px var(--font-sans,system-ui);letter-spacing:.3px;fill:#425853;text-anchor:middle;
+  dominant-baseline:middle;stroke:#f3f5e9;stroke-width:3;paint-order:stroke}
+#map[data-view=island] .roads path {vector-effect:non-scaling-stroke;stroke-width:1}
+#map[data-view=island] .main path {stroke-width:2.4}
+#map[data-view=island] .plots {fill:#cfb173}
+#map[data-view=island] .blocks {display:none}
+#leaders {stroke:#536f6d;stroke-width:1.2}
+#markers button {position:absolute;transform:translate(-50%,-50%);white-space:nowrap;min-height:24px;padding:3px 6px;border-radius:6px;
+  color:var(--town);border:1px solid currentColor;background:#fffefa;font:bold 11px/1.2 var(--font-mono,monospace);box-shadow:0 1px 3px #1f463626}
+#markers button.rare {color:var(--rare)}
+#markers button[aria-pressed=true],#markers button:hover {background:var(--town);border-color:#fffefa;color:white;z-index:2;box-shadow:0 0 0 2px var(--town)}
+#markers button.rare[aria-pressed=true],#markers button.rare:hover {background:var(--rare);box-shadow:0 0 0 2px var(--rare)}
+#markers button.cluster {font:600 12px var(--font-sans,system-ui);background:#143e3a;color:white;padding:6px 9px}
+.north,#scale {position:absolute;color:#1c4545;font:600 10px/1.15 var(--font-mono,monospace);text-align:center;pointer-events:none}
+.north {right:10px;top:10px;font-size:12px}
+#scale {left:12px;bottom:12px;background:#ffffffe0;padding:2px;white-space:nowrap;border:solid #345b54;border-width:0 1.5px 2px}
+.legend {padding:10px 0;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.legend i {display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;background:var(--town);vertical-align:-1px}
+.legend i.rare {background:var(--rare)}
+.legend i.plot {background:repeating-linear-gradient(45deg,#ebe1bf,#ebe1bf 2px,#bd9f60 2px,#bd9f60 4px)}
+section {border-top:1px solid var(--rule);padding:11px 0}
+strong {font-size:17px;letter-spacing:-.3px}
+a {font-size:13px;white-space:nowrap;color:var(--foreground,#0d6258);text-underline-offset:3px}
+p {margin:6px 0 0}
+#type,dt,footer {color:var(--dim);font-size:12px}
+#type {margin:2px 0}
+dl {display:grid;grid-template-columns:1.25fr .6fr 1fr 1fr;gap:6px;margin:12px 0 0}
+dd {margin:2px 0;font:500 13px var(--font-mono,monospace)}
+footer {border-top:1px solid var(--rule);padding:8px 0 0}
+@media (max-width:550px) {
+  .finder {max-width:none;flex-basis:100%} nav {width:100%} nav button {flex:1}
+  #map {height:278px} .legend {gap:4px 10px;font-size:11px} .legend i {width:9px;height:9px}
+  dl {grid-template-columns:1fr 1fr} #markers button {font-size:10px;padding:2px 4px;min-height:22px}
+  strong {font-size:15px}
+}
