@@ -11,7 +11,7 @@ Geh vom Ankunftspunkt gerade auf die Doppeltür zu. Sie öffnet sich beim Herant
 
 ## Ein Motiv platzieren
 
-Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 308 Motive in 35 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md), 32 aus [Schichtwechsel](rollenmode-ink.md) und zwölf [Fundstücke](betriebsmode-tinte.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
+Stell dich im Verkaufsraum hin und drücke **K**. Beide Studios bieten 320 Motive in 38 Kategorien an. Zu den ersten 64 Zeichnungen kommen je 100 aus [Atelier](tattoo-atelier.md) und [Abgrund](tattoo-abgrund.md), 32 aus [Schichtwechsel](rollenmode-ink.md) sowie je zwölf aus den Kollektionen [Fundstücke](betriebsmode-tinte.md) und [Revierwechsel](reviermode-tinte.md). Die Vorschau zeigt acht Tinten, Mehrfarbig und Schwarzweiß. Du kannst dieselbe Stelle beliebig oft tätowieren. Neue Motive liegen über den bisherigen.
 
 - Mit einem kurzen **Linksklick** setzt du ein Motiv auf die Haut. Ein weiterer Klick versetzt den Entwurf. Das funktioniert auch mit Kleidung. Klickst du auf einen Ärmel oder Träger, sitzt die Tinte auf der Haut darunter. Die blickdichte Grundschicht am Unterkörper bleibt ausgespart.
 - Ziehe mit der **linken oder mittleren Maustaste**, um die Ansicht zu verschieben. Mit **Umschalt + Linksziehen** oder der **rechten Maustaste** drehst und neigst du die Kamera.
@@ -48,7 +48,7 @@ Der Client prüft Reihenfolge und Prüfsummen. Eine [Hintergrundaufgabe](../nati
 
 Die [Dreiecksreihenfolge](../native/graphics/ink_mesh.cpp) der sechs bisherigen Grundflächen und die Motivnummern bleiben erhalten. Eine siebte Fläche ergänzt die bislang abgeschnittene Kante am Bund. Sie dient nur der Zuordnung und wird nie gezeichnet. Die [Abwicklung](../native/graphics/ink_patch.hpp) folgt den verbundenen Dreiecken um Rundungen und über Texturgrenzen hinweg. Der [Renderer](../native/graphics/ink_canvas.cpp) berechnet die Schichten in kleinen Kacheln vor und verwendet die vorhandenen Hauttexturen. Nur der aktive Entwurf wird beim Verschieben neu aufgebaut.
 
-Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die Motive 33–64, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow. Die Bauanleitungen für [Schichtwechsel](rollenmode-ink.md#reproduzieren-und-prüfen) und [Fundstücke](betriebsmode-tinte.md#bauen-und-prüfen) beschreiben die Motive 265–296 und 297–308 sowie die Aufnahmen auf beiden Modellen.
+Mit `python3 scripts/characters/ink/nocturne.py` erzeugst du die Motive 33–64, den Farbkatalog und die Lua-Namen aus den lokalen Zeichnungen. Dafür brauchst du Pillow. Die Bauanleitungen für [Schichtwechsel](rollenmode-ink.md#reproduzieren-und-prüfen), [Fundstücke](betriebsmode-tinte.md#bauen-und-prüfen) und [Revierwechsel](reviermode-tinte.md#bauen-und-prüfen) beschreiben die Motive 265–296, 297–308 und 309–320 sowie die Aufnahmen auf beiden Modellen.
 
 ## Modelle neu bauen
 

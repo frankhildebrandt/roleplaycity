@@ -9,7 +9,7 @@ Der [native Decoder](../native/graphics/ink_layer.hpp) liest weiterhin 14 Zeiche
 | Stelle | Bedeutung |
 | --- | --- |
 | 0–1 | Katalognummer `1 + n[0] + 64 * (n[1] / 12)`, Tinte `n[1] % 12` von 1 bis 10 |
-| 2–3 | Seitenlänge in Millimetern von 12 bis 350 für die Nummern 1–164 und von 12 bis 1.000 für 165–308 |
+| 2–3 | Seitenlänge in Millimetern von 12 bis 350 für die Nummern 1–164 und von 12 bis 1.000 für 165–320 |
 | 4–5 | 0–359° als Einzelmotiv oder `512 + Winkel` für ein umlaufendes Band |
 | 6 | `Körper + 3 * ((100 - Stärke) / 5)` mit Körper 1 oder 2 und Stärke von 5 bis 100 Prozent in Fünferschritten |
 | 7–9 | Bisherige Dreiecksnummer mit der höchstwertigen Stelle zuerst |

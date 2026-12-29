@@ -71,8 +71,9 @@ Kamera auf demselben Wellengitter. Beim Abstieg bleiben 94 cm Abstand zum
 Grund. Das Profil speichert die letzte sichere Stelle am Ufer. Leihset und
 Atemvorrat gelten für die laufende Sitzung.
 
-Client und Server benötigen **Protokoll 26**. Der gewöhnliche Zustand an
-Land bleibt bytegleich. Eine Ausleihe oder Erholung an Land ergänzt vier
+Das Tauchsystem kam mit **Protokoll 26** ins Spiel. Client und Server
+brauchen dieselbe [Protokollversion](../engine/protocol.lua). Der gewöhnliche
+Zustand an Land belegt durch das Tauchen keine zusätzlichen Zeichen. Eine Ausleihe oder Erholung an Land ergänzt vier
 Zeichen. Im Wasser ersetzen acht Zeichen die optionale Körperhaltung.
 Der Gang und der aktive Rausch teilen sich dabei ein Zeichen. Das Limit
 bleibt bei 152 Zeichen. Die beiden bisherigen
