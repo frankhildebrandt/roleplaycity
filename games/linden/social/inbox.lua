@@ -1,6 +1,7 @@
 local Text = require("games.linden.social.text")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
+local conversations = require("games.linden.social.conversations")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -10,10 +11,27 @@ local notices = {
     offline = "Kontakt nicht erreichbar", wait = "Bitte kurz warten", invalid = "Nachricht ungültig",
     timeout = "Anfrage abgelaufen", cancelled = "Anfrage zurückgezogen", declined = "Anfrage abgelehnt",
     ended = "Anruf beendet", missed = "Keine Antwort", rejected = "Anruf abgelehnt",
+    storage = "Telefonspeicher nicht verfügbar", full = "Kein freier Platz", member = "Gruppe nicht verfügbar",
 }
 
 function Inbox.new()
-    return setmetatable({contacts = {}, order = {}, ink = {}, streams = {}}, Inbox)
+    return setmetatable({contacts = {}, order = {}, groups = {}, rooms = {}, blocked = {}, ink = {}, streams = {}}, Inbox)
+end
+
+function Inbox:thread(id)
+    local thread = self.contacts[id] or self.groups[id]
+    if thread and not thread.inviter then return thread end
+end
+
+local function number(self, detail)
+    if detail and not detail:match("^%d+$") then return end
+    if self.number and self.number ~= detail then
+        self.contacts, self.order, self.groups, self.rooms, self.blocked = {}, {}, {}, {}, {}
+        self.ownerName, self.invite, self.offered, self.alert = nil, nil, nil, nil
+        self.call, self.line, self.speaker, self.groupDraft, self.openRoom = nil, nil, nil, nil, nil
+    end
+    self.number = detail
+    if not detail then self:notify("Telefon", notices.storage, "contacts") end
 end
 
 function Inbox:notify(title, detail, app, number)
@@ -21,13 +39,13 @@ function Inbox:notify(title, detail, app, number)
 end
 
 -- Keep recent offline threads without letting repeated reconnects grow the inbox forever.
-local function recent(self, contact)
-    local list = self.order
+function Inbox:recent(contact)
+    local list = contact.group and self.rooms or self.order
     for i, item in ipairs(list) do
         if item == contact then table.remove(list, i) break end
     end
     table.insert(list, 1, contact)
-    if #list > 32 then
+    if not contact.group and #list > 32 then
         for i = #list, 1, -1 do
             if not list[i].slot then
                 self.contacts[table.remove(list, i).number] = nil
@@ -38,11 +56,11 @@ local function recent(self, contact)
 end
 
 function Inbox:post(contact, entry)
-    entry.time = self.stamp and os.date("!%H:%M", math.floor(self.stamp)) or os.date("%H:%M")
+    entry.time = entry.time or (self.stamp and os.date("!%H:%M", math.floor(self.stamp)) or os.date("%H:%M"))
     local history = contact.history
     if #history == 64 then table.remove(history, 1) end
     history[#history + 1] = entry
-    recent(self, contact)
+    self:recent(contact)
     if not entry.me then
         contact.unread = math.min(64, contact.unread + 1)
         local hint = entry.x and "Standort geteilt" or entry.status or "Neue Nachricht"
@@ -53,6 +71,7 @@ end
 function Inbox:unread()
     local n = 0
     for _, contact in ipairs(self.order) do n = n + contact.unread end
+    for _, room in ipairs(self.rooms) do n = n + room.unread end
     return n
 end
 
@@ -109,7 +128,9 @@ function Inbox:receive(data, environment)
         elseif detail == "0" then self:notify("Dienst beendet", "Zivilkleidung angezogen")
         else self:notify("Umkleide", "Kein Wechsel möglich. Prüfe Fraktion und Standort.") end
     elseif action == "number" then
-        self.number = detail:match("^%d+$")
+        number(self, detail)
+    elseif action == "unavailable" then
+        number(self)
     elseif action == "offered" then
         self.offered = true
     elseif action == "invite" then
@@ -121,13 +142,14 @@ function Inbox:receive(data, environment)
         local number, id, name = detail:match("^(%d+) (%d+) (.+)$")
         if not name or #name > 64 or not Text.valid(name) or self.contacts[number] then return end
         self.invite, self.offered = nil, nil
-        local contact = {number = number, name = name, slot = tonumber(id), history = {}, unread = 0}
+        local contact = {number = number, name = name, slot = tonumber(id), history = {}, unread = 0,
+            saved = self.ownerName ~= nil}
         self.contacts[number] = contact
-        recent(self, contact)
+        self:recent(contact)
         self:notify(name, "Kontakt gespeichert", "thread", number)
     elseif action == "failed" then
-        local number, reason = detail:match("^(%d+) (%a+)$")
-        local contact = self.contacts[number]
+        local number, reason = detail:match("^(g?%d+) (%a+)$")
+        local contact = self:thread(number)
         if contact then contact.pending = nil end
         self:notify("Nicht gesendet", notices[reason] or "Nicht verfügbar", "thread", number)
         self.alert.failed = true
@@ -143,6 +165,8 @@ function Inbox:receive(data, environment)
         call(self, detail)
     elseif action == "ended" then
         ended(self, detail)
+    else
+        conversations(self, action, detail)
     end
 end
 

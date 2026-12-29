@@ -1,13 +1,10 @@
 local Game = require("games.linden")
 local Money = require("games.linden.economy.money")
 local Places = require("games.linden.economy.places")
-local Profiles = require("engine.profiles")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
-local directory = os.tmpname()
-os.remove(directory)
-assert(os.ensureDirectory(directory))
-local store = Profiles.new(directory)
+local disk = require("tests.smartphone.storage").new()
+local store = disk:open()
 local address, active = "127.0.0.1", {}
 local server = Server.new(Game, {host = address, port = 0, characters = true, profiles = store})
 
@@ -45,13 +42,19 @@ local function ask(client, action, status)
     return answer.state
 end
 
-local function connectNumbers(a, b)
+local function connectNumbers(a, b, first)
     local left, right = server.sim.players[a.id], server.sim.players[b.id]
     left.x, left.z, right.x, right.z = 0, 5, 1, 5
-    a:action("app offer " .. b.id)
-    await(function() return b.inbox.invite end)
-    b:action("app agree " .. a.inbox.number)
-    await(function() return a.inbox.contacts[b.inbox.number] and b.inbox.contacts[a.inbox.number] end)
+    if first then
+        a:action("app offer " .. b.id)
+        await(function() return b.inbox.invite end)
+        b:action("app agree " .. b.inbox.invite.number)
+    end
+    await(function()
+        local to, from = a.inbox.contacts[b.inbox.number], b.inbox.contacts[a.inbox.number]
+        return to and to.slot == b.id and from and from.slot == a.id
+    end)
+    assert(left.contacts[right.number] == right and right.contacts[left.number] == left)
 end
 
 local function drop(client)
@@ -63,7 +66,7 @@ end
 
 -- Losing the target before submission must not pay whoever takes their network slot.
 local a, b = connect("Mira"), connect("Emil")
-connectNumbers(a, b)
+connectNumbers(a, b, true)
 local start = ask(a, "view", "ready")
 assert(not b.inbox.economy and not b.players[a.id].economy)
 local old = start.revision .. " give " .. b.inbox.number .. " 135"
@@ -125,5 +128,4 @@ drop(a)
 drop(b)
 drop(stranger)
 assert(server.sim:flush())
-for _, name in ipairs({"Mira", "Emil", "Lea"}) do assert(os.remove(store:path(name))) end
-os.remove(directory)
+disk:close({"Mira", "Emil", "Lea"})
