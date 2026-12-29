@@ -4,6 +4,7 @@ local Ownership = require("games.linden.character.ownership")
 local Registration = require("games.linden.character.registration")
 local venue = require("games.linden.character.venues")
 local Economy = require("games.linden.economy.record")
+local Arrivals = require("games.linden.klint.airport.arrivals")
 local Characters = {}
 
 -- Names, precise age, unlocks and reset permission only travel on the owner's reliable channel.
@@ -59,6 +60,7 @@ local function create(sim, player, action, age, look, name)
     end
     if not Registration.valid(name, age) or not Look.valid(look) or not fastened(Look.decode(look)) then return "invalid" end
     local fresh = sim.game.spawn(player.id, player.name)
+    if not Arrivals.assign(sim, player, fresh) then return "busy" end
     fresh.economy = Economy.new(player.economy)
     fresh.created, fresh.characterAge, fresh.characterName = true, age, name
     fresh.state.look, fresh.resetUsed = look, reset or player.resetUsed

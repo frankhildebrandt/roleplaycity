@@ -120,6 +120,7 @@ function Hud:present(view, time)
         if shortcut or admin and admin.debug then edge = 0 end
         Diving.draw(self.fonts, view, edge)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
+        require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
     if view.active and view.automatic then

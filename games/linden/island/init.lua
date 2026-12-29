@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Airfield = require("games.linden.klint.airport.airfield")
 local Alleys = require("games.linden.island.alleys")
 local Corners = require("games.linden.island.corners")
 local Cape = require("games.linden.places.cape.world")
@@ -160,6 +161,7 @@ local arrival = require("games.linden.island.arrival")
 
 -- Travel is a prototype convenience. The client can name a listed destination only.
 function Island.travel(world, player, id, radius, players)
+    if Airfield.contains(player.x, player.z) then return false end
     local target = Atlas.targets[id]
     if not target or player.state.sitting then return false end
     local x, z = arrival(world, target, player, players, radius)

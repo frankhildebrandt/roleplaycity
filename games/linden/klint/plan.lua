@@ -1,6 +1,6 @@
 local Harbour = require("games.linden.klint.harbour")
 local Plan = {
-    bounds = {left = -540, right = 1356, top = 11390, bottom = 13146},
+    bounds = {left = -540, right = 1356, top = 11390, bottom = 13420},
     blocks = {}, bridges = {}, stops = {},
     expressways = {
         {name="Crosscut Expressway", x=402,z=12168},
@@ -53,7 +53,10 @@ stop("klintbreakers", "The Breakers", "Klippenstraße und Villen am Sund", 833, 
 
 stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
+stop("klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
+
 function Plan.district(x, z)
+    if x < 300 and z >= 13032 then return "Ironhook Field", "quay" end
     if z > 12500 then
         if x < 408 then return "Ironhook", "quay" end
         return "The Breakers", "luxury"
