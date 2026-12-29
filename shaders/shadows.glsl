@@ -1,5 +1,6 @@
 uniform sampler2DArrayShadow shadowMap;
 uniform sampler2DArray shadowDepth;
+#include "clouds.glsl"
 
 // Nine bilinear comparisons add up to a smooth 5x5 tent without noise or visible texels.
 float tent(vec3 q, float layer, float texel) {
@@ -21,7 +22,7 @@ float tent(vec3 q, float layer, float texel) {
     return sum / 144.0;
 }
 
-// Share of the sun that reaches a point. Use the finest layer and blend into the next at its border.
+// Share of the sun that reaches a point below the clouds. Use the finest layer and blend into the next at its border.
 // Moving the lookup along the normal keeps lit slopes free of their own shadow.
 float sunlight(vec3 n) {
     float light = 0.0, open = 1.0;
@@ -37,5 +38,5 @@ float sunlight(vec3 n) {
         light += share * tent(q, float(i), scale.y);
         open -= share;
     }
-    return light + open;
+    return (light + open) * cloudLight();
 }

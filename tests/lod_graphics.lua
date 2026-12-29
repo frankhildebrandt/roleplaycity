@@ -142,5 +142,5 @@ for _ = 1, 3 do
     overlay.clear(0x243b42)
     window.finish()
 end
-panel(2, 4, "uebergang")
+panel(2, 5, "uebergang")
 panel(1, 3, "detaildistanz-klein")

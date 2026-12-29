@@ -6,21 +6,11 @@ float stars(vec3 ray) {
     return spot * smoothstep(0.977, 1.0, grain(cell + 39.2));
 }
 
-// Density of a flat cloud layer. Broad banks carry round billows, whose edges fray into wisps.
-float cloudAt(vec2 p) {
-    float bank = texture(noiseMap, p * 0.047).r;
-    vec2 drift = p + 0.55 * (bank - 0.5);
-    float heap = texture(noiseMap, drift * 0.102 + 0.31).r;
-    float billow = abs(2.0 * texture(noiseMap, drift * 0.094 - 0.17).a - 1.0);
-    float wisp = texture(noiseMap, drift * 0.39 + 0.63).a;
-    return 0.50 * bank + 0.34 * heap + 0.17 * billow + 0.10 * wisp;
-}
-
 // A second sample toward the sun tells how much cloud the light has to cross.
 vec4 cloudColor(vec3 ray, float toward) {
-    vec2 p = ray.xz * (1.55 / (ray.y + 0.10)) + eye.xz * 0.0012 + vec2(0.006, 0.002) * time;
+    vec2 p = cloudsAlong(ray, eye.xz);
     float density = cloudAt(p);
-    float threshold = mix(0.555, 0.30, weather.x);
+    float threshold = cloudEdge();
     float cover = smoothstep(threshold - 0.01, threshold + 0.13, density);
     cover = mix(cover, 1.0, smoothstep(0.55, 1.0, weather.x));
     vec2 lit = normalize(skySun.xz + 0.0001) * 0.34;

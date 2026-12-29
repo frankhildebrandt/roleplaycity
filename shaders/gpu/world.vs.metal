@@ -78,7 +78,7 @@ struct Frame
     packed_float3 eye;
     float fogDistance;
     packed_float3 sun;
-    float shadowDetail;
+    float cloudShade;
     float4 skySun;
     float4 weather;
     float2 reflectionPlane;

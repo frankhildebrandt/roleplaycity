@@ -11,7 +11,9 @@ local variants = {
     {"effizient"}, {"hdr", "hdr"}, {"flaechen", "emission"}, {"glanz", "polish"},
     {"hdr+flaechen", "hdr", "emission"}, {"hdr+flaechen+schein", "hdr", "emission", "bloom"},
     {"hdr+stimmung", "hdr", "grading"}, {"hdr+kegel", "hdr", "shafts"},
-    {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
+    {"wolken", "clouds"}, {"hdr+umgebung", "hdr", "occlusion"},
+    {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
+    {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds"},
 }
 
 local function configure(client, values, variant)

@@ -65,6 +65,7 @@ class PostProcess {
     SDL_GPUTexture* depthMap{};
     std::optional<PostCamera> previous, current;
     Draw draw{};
+    Contacts contacts;
     std::optional<Trance> altered;
     float dt{};
     bool active{}, hasCamera{};

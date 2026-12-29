@@ -55,7 +55,8 @@ bool PostProcess::begin(float motion, float blur, float focus, int quality, floa
     if (!resize(w, h)) return false;
     draw = {};
     draw.lens = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
-    draw.rayCount = std::clamp(quality, 0, 2);
+    contacts.quality = std::clamp(quality, 0, 2);
+    draw.rayCount = film.drawsContacts() ? 0 : contacts.quality;
     draw.lightBlur = film.light() != nullptr;
     draw.entranced = altered.has_value();
     draw.trance = std::exchange(altered, {}).value_or(Trance{});
@@ -68,7 +69,7 @@ void PostProcess::camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projectio
     if (!active) return;
     current = PostCamera(eye, view, projection);
     draw.cameraProjection = MatrixToFloatV(current->projection);
-    draw.lightDirection = Vector3Transform(sun, current->rotation);
+    draw.lightDirection = contacts.light = Vector3Transform(sun, current->rotation);
     hasCamera = true;
     if (draw.lens.x <= 0) {
         resetHistory();
@@ -102,7 +103,7 @@ void PostProcess::develop(const Frame& frame, Beams& beams, SDL_GPUTexture* dept
     const auto clip = MatrixMultiply(camera.rotation, camera.projection);
     const float moisture = std::min(1.0f, frame.weather.z + 0.45f * frame.weather.y);
     sight.count = beams.select(camera.eye, Frustum(clip, DepthRange::reversed), moisture, sight.beams);
-    film.develop(color.get(), sight);
+    film.develop(color.get(), camera, sight, contacts);
 }
 
 // Keep the world and its signs visible if the post pass cannot run. The HUD follows on the canvas.

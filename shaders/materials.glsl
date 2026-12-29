@@ -1,4 +1,3 @@
-uniform sampler2D noiseMap;
 uniform sampler2DArray materialMap;     // colour, height
 uniform sampler2DArray reliefMap;       // slope, roughness, light that reaches the hollows
 

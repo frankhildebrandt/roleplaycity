@@ -38,6 +38,9 @@ struct Costume {
     Vector4 blend;
 };
 static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64);
+
+// Figures blend with their cover, so all of them share one estimate of the light from their surroundings.
+constexpr float softLight = 0.65f;
 } // namespace
 
 // Pipeline creation can compile driver code. Keep it out of the first frame in a new neighbourhood.
@@ -74,6 +77,7 @@ void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const
     target = format;
     this->mode = mode;
     this->frame = frame;
+    SDL_SetGPUBlendConstants(pass, {softLight, softLight, softLight, softLight});
     vertex(0, frame);
     fragment(0, frame);
 }

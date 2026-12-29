@@ -14,6 +14,7 @@ Options.pages = {
         {"limit", "Bildrate", {"30", "60", "90", "120", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
     }, {
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein"}, 2, "Feine Schatten an Kanten und Füßen"},
+        {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen, braucht den Bildaufbau HDR"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
@@ -23,7 +24,8 @@ Options.pages = {
         {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
         {"grading", "Farbstimmung", switch, 2, "Nach Tageszeit, Wetter und Ort"},
         {"shafts", "Lichtkegel", switch, 2, "Laternen, Scheinwerfer und Leuchtturm"},
-        {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien"},
+        {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
+        {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
         {"capture", "Maus einfangen", switch, 1, "Mit L umschalten, mit Esc freigeben"},
         {"sensitivity", "Empfindlichkeit", {"50 %", "75 %", "100 %", "125 %", "150 %"}, 3, "Tempo beim Umsehen"},
@@ -46,8 +48,9 @@ local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision",
+    "occlusion", "clouds",
 }
-local legacy = {[13] = true, [18] = true, [23] = true, [25] = true}
+local legacy = {[13] = true, [18] = true, [23] = true, [25] = true, [26] = true}
 local fields = {}
 for _, page in ipairs(Options.pages) do
     for _, row in ipairs(page) do fields[row[1]] = row end
@@ -87,7 +90,8 @@ function Options.graphics(values)
         motion = ({0, 0.35, 0.60, 0.92})[values.motion], focus = ({0, 0.33, 0.56, 0.87})[values.focus],
         rays = values.rays - 1, calm = values.vision == 1,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow == 3,
-                grading = values.grading == 2, shafts = values.shafts == 2, polish = values.polish == 2},
+                grading = values.grading == 2, shafts = values.shafts == 2, polish = values.polish == 2,
+                occlusion = values.occlusion == 2, clouds = values.clouds == 2},
     }
 end
 

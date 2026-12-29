@@ -8,7 +8,7 @@ layout(std140) uniform Frame {
     vec3 eye;
     float fogDistance;
     vec3 sun;               // direction to the brighter of sun and moon
-    float shadowDetail;
+    float cloudShade;       // share of the sun that a cloud in the sky takes away
     vec4 skySun;            // direction to the sun, lamps
     vec4 weather;           // clouds, rain, fog, wetness
     vec2 reflectionPlane;   // height, -1 while drawing the mirror image, 1 when it holds display values, 2 for light

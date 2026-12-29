@@ -3,17 +3,21 @@
 namespace rpc {
 // The player's choice of light effects. With everything off, surfaces write display values straight away.
 struct FilmSettings {
-    bool hdr = false;      // collect light in the scene and develop the picture once at the end
-    bool bloom = false;    // spread very bright light, needs hdr
-    bool grading = false;  // tint the finished picture with the mood of time, weather and place, needs hdr
-    bool shafts = false;   // light cones in moist air, needs hdr
-    bool emission = false; // signs, displays and lamp shades glow at dusk
-    bool polish = false;   // highlights on dry surfaces
+    bool hdr = false;          // collect light in the scene and develop the picture once at the end
+    bool bloom = false;        // spread very bright light, needs hdr
+    bool grading = false;      // tint the finished picture with the mood of time, weather and place, needs hdr
+    bool shafts = false;       // light cones in moist air, needs hdr
+    bool emission = false;     // signs, displays and lamp shades glow at dusk
+    bool polish = false;       // highlights on dry surfaces
+    bool occlusion = false;    // less light from the surroundings in corners and folds, needs hdr
+    bool clouds = false;       // the clouds in the sky cast shadows
 
-    // The three effects of the film have nothing to work on without the light of the scene.
+    // The effects of the film have nothing to work on without the light of the scene.
     FilmSettings resolved() const {
-        return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish};
+        return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds};
     }
+    // Share of the sun that a thick cloud takes away.
+    float cloudShade() const { return clouds ? 0.74f : 0.0f; }
     bool operator==(const FilmSettings&) const = default;
 };
 } // namespace rpc

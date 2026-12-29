@@ -24,7 +24,9 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | shafts.fs | keine | Frame, Draw 816 | RGBA16_FLOAT in halber Größe |
 | screen.vs | bloom_down.fs | keine | Draw 16 | RGBA16_FLOAT, fünf Stufen ab Viertelgröße |
 | screen.vs | bloom_up.fs | keine | Draw 16 | dieselben Stufen, additiv |
-| screen.vs | film.fs | keine | Draw 48 | RGBA8_UNORM, danach post.fs |
+| screen.vs | occlusion.fs | keine | Draw 48 | RGBA16_FLOAT in halber Größe |
+| screen.vs | occlusion_blur.fs | keine | keine | RGBA16_FLOAT in halber Größe |
+| screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, danach post.fs |
 | screen.vs | post.fs | keine | Draw 176 | SDR |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | keine | HUD oder Schilder |
@@ -86,14 +88,15 @@ Backen der Materialien zählt `gl_FragCoord.xy` direkt ab der ersten gespeichert
 | 0 | 0 | texture0 | 2D RGBA8_UNORM, Objekt- oder Personenbild, trilinear, repeat |
 | 1 | 1 | shadowMap | Tiefenarray mit 3 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
 | 2 | 2 | shadowDepth | gleiches Array, nearest ohne Vergleich, clamp |
-| 3 | – | noiseMap | 2D RGBA8_UNORM, trilinear, repeat |
+| 3 | 3 | noiseMap | 2D RGBA8_UNORM, trilinear, repeat |
 | 4 | – | materialMap | 2D-Array RGBA8_UNORM_SRGB, 14 Lagen, trilinear, repeat |
 | 5 | – | reliefMap | 2D-Array RGBA8_UNORM, 14 Lagen, trilinear, repeat |
 | 6 | – | reflectionMap | 2D RGBA8_UNORM, linear, clamp |
-| 7 | 3 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
-| 8 | 4 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
+| 7 | 4 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
+| 8 | 5 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
 | 9 | – | normalMap | 2D RGBA8_UNORM, trilinear, repeat, ohne Karte weiß |
 | 10 | – | finishMap | 2D RGBA8_UNORM mit Verschattung, Rauheit, Metall, ohne Karte weiß |
+| – | 6 | fabricSheet | 2D RGBA8_UNORM, Stoffmuster |
 
 Für die Tiefenarrays D32_FLOAT auf Unterstützung für `DEPTH_STENCIL_TARGET | SAMPLER` prüfen.
 D16_UNORM eignet sich auch für die Kaskaden. Für trilineare Sampler die ganze Mipmap-Kette
@@ -139,12 +142,21 @@ Vergleich ALWAYS die Kachel auf 1 setzen, dann die Schattenwerfer zeichnen.
 Spiegelbild und der Hintergrund schreiben dann nach RGBA16_FLOAT. `reflectionPlane.y` hat beim Lesen den
 Wert 2 für ein Spiegelbild mit Lichtwerten und 1 für Anzeigewerte. `emission` und `polish` schalten
 leuchtende Flächen und trockene Glanzlichter. `haloFade` nimmt den Lichthöfen den Anteil, den der
-Lichtschein übernimmt. Alle vier Werte sind im effizienten Renderer 0.
+Lichtschein übernimmt. Alle vier Werte sind im effizienten Renderer 0. `cloudShade` ist der Anteil der Sonne, den eine
+Wolke nimmt, und wirkt in beiden Renderern.
 
-`film.fs` liest Szene und Lichtschein linear, Kegel und Tiefe nearest, alle mit clamp. Ein fehlender
+Beim Sammeln von Licht enthält der Alphakanal der Szene den Anteil, der aus der Umgebung kommt. Figuren
+mischen nach ihrer Deckkraft, deshalb setzt der Renderer ihren Anteil fest über die Blendkonstante
+(`softLight`). Lichthöfe und Regen lassen den Wert stehen.
+
+`occlusion.fs` liest die Tiefe nearest und schreibt offenen Anteil, Entfernung und Kontaktschatten nach RGB.
+`occlusion_blur.fs` mittelt 4 × 4 Texel ähnlicher Entfernung. Beide laufen vor `film.fs`. Trägt dieser Durchgang
+den Kontaktschatten, erhält `post.fs` als `rayCount` den Wert 0.
+
+`film.fs` liest Szene und Lichtschein linear, Kegel, Tiefe und Verdeckung nearest, alle mit clamp. Ein fehlender
 Effekt bindet stattdessen die Szene und hat die Stärke 0. `bloomStrength` liegt bei 36, `depthScale` bei
-40, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
-legt die Entfernung in Alpha ab. `film.fs` vergrößert das Ergebnis damit entlang der Objektkanten.
+40, die Schalter für Kegel und Verdeckung bei 48 und 52, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
+legt die Entfernung in Alpha ab. `film.fs` vergrößert Kegel und Verdeckung damit entlang der Objektkanten.
 
 ## Postprozess
 

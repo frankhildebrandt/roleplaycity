@@ -78,7 +78,7 @@ Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es besc
 
 Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Asphalt glänzt im flachen Gegenlicht, Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
 
-Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. In Räumen steht dafür das Umgebungslicht, einzelne Gegenstände erscheinen nicht im Spiegelbild. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren behalten ihre eigene Schattierung.
+Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. In Räumen steht dafür das Umgebungslicht, einzelne Gegenstände erscheinen nicht im Spiegelbild. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren haben ihre [eigene Schattierung](#haut-stoff-und-augen).
 
 ## Schein, Stimmung und Lichtkegel
 
@@ -92,11 +92,13 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Farbstimmung | Look nach Tageszeit, Wetter und Ort | im Messrauschen |
 | Lichtkegel | Kegel in feuchter Luft in halber Auflösung | bis +0,4 ms |
 | Oberflächenglanz | Glanzlichter und Materialkarten | +0,12 ms |
-| Alles zusammen | 3,63 → 4,19 ms | +0,56 ms |
+| Alle bisherigen zusammen | 3,63 → 4,19 ms | +0,56 ms |
+| Umgebungsschatten | Weniger Umgebungslicht in Ecken, Falten und Nischen | +0,7 bis +1,0 ms |
+| Wolkenschatten | Die Wolken am Himmel ziehen als Schatten über die Insel | etwa +0,1 ms |
 
-Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar.
+Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar. Umgebungs- und Wolkenschatten kamen später dazu und wurden genauso in `stadt`, `cafe`, `personen-nacht` und `nebel` gemessen.
 
-**Bildaufbau: Effizient** schaltet Lichtschein, Farbstimmung und Lichtkegel ab und gibt deren Texturen frei. Sind zusätzlich **Leuchten** und **Oberflächenglanz** aus, entsteht das bisherige Bild. In 34 festen Szenen wichen 2 von 54,4 Millionen Bildpunkten um mehr als 2 von 255 Stufen ab. HDR allein verändert 0,9 Prozent der Bildpunkte, vor allem Lichthöfe vor hellem Hintergrund, Regenfäden, nasse Spiegelungen und die weichen Kanten von Schriftzügen.
+**Bildaufbau: Effizient** schaltet Lichtschein, Farbstimmung, Lichtkegel und Umgebungsschatten ab und gibt deren Texturen frei. Sind zusätzlich **Leuchten**, **Oberflächenglanz** und **Wolkenschatten** aus, entsteht das bisherige Bild. In 34 festen Szenen wichen 2 von 54,4 Millionen Bildpunkten um mehr als 2 von 255 Stufen ab. HDR allein verändert 0,9 Prozent der Bildpunkte, vor allem Lichthöfe vor hellem Hintergrund, Regenfäden, nasse Spiegelungen und die weichen Kanten von Schriftzügen.
 
 - **Leuchtende Flächen** kommen aus dem Modell. Die [Bausätze](../examples/glow.py) markieren sie mit `lamp`, `sign` oder `screen`. `climate.lamps` blendet sie mit den Laternen ein.
 - **Farbstimmungen** stehen in [look.lua](../games/linden/environment/look.lua). Ein Eintrag verschiebt Schatten, Lichter, Sättigung, Kontrast und Belichtung gegenüber neutral. Mit `glow` und `threshold` bestimmt er auch, wie stark helles Licht streut und ab welcher Helligkeit. Bei Nebel und Regen und am Nordkap streuen Lampen dadurch weiter. Dichter Nebel schluckt ferne Lampen allerdings, bevor sie die Schwelle erreichen. Das wirkt auch bei abgeschalteter Farbstimmung. Übergänge laufen weich. Die Anprobe bleibt neutral, damit Stofffarben stimmen.
@@ -109,6 +111,20 @@ Die [Sicht unter Rausch](rausch.md) läuft im selben Nachbearbeitungsschritt und
 Die Sonne wirft Schatten in drei Lagen von 40, 150 und 620 m Breite. Die nahe Lage entsteht in jedem Bild neu und enthält auch Figuren und Türblätter. Die beiden weiten zeigen nur die Umgebung. Pro Bild erneuert der Client höchstens eine davon.
 
 Wie viel Himmel ein Punkt sieht, schätzt der Renderer aus einer Höhenkarte rund um die Figur. Innenräume werden dadurch von selbst dunkler und unter Vordächern wird es schattig. Ein Gebäude braucht dafür ein geschlossenes Dach.
+
+### Umgebungsschatten
+
+In Ecken, unter Tischen und in Kleiderfalten kommt weniger Licht aus der Umgebung an. [occlusion.fs](../shaders/occlusion.fs) schätzt das aus der Tiefe des Bilds nach [GTAO](https://www.activision.com/cdn/research/Practical_Real_Time_Strategies_for_Accurate_Indirect_Occlusion_NEW%20VERSION_COLOR.pdf), in halber Auflösung und bis 90 m Entfernung. [occlusion_blur.fs](../shaders/occlusion_blur.fs) glättet das Muster entlang der Objektkanten.
+
+Die Szene merkt sich im Alphakanal, welcher Anteil des Lichts aus der Umgebung stammt. Nur dieser Anteil wird dunkler. Ein Platz in der Sonne bleibt also hell. Derselbe Durchgang verfolgt die Strahlen für den **Kontaktschatten**, der nur das direkte Licht dämpft. Er ist weicher als die Fassung in `post.fs` und beseitigt deren Kanten am Hals der Figuren. Im Motel fiel die Zahl flimmernder Bildpunkte damit von 262 auf 0. Ohne HDR oder mit **O → Effekte → Umgebungsschatten: Aus** gilt weiter die Fassung in `post.fs`.
+
+### Wolkenschatten
+
+[clouds.glsl](../shaders/clouds.glsl) beschreibt die Wolkendecke für Himmel und Boden. Steht eine Wolke zwischen Sonne und Straße, wird es dort dunkler. Die Decke zieht mit etwa 10 m/s. Bei Sonnenwetter liegt ein Ort rund 30 Prozent der Zeit im Schatten, und das Licht wechselt etwa alle 90 Sekunden. Eine geschlossene Decke wirft keine einzelnen Schatten, sie dämpft die Sonne schon insgesamt.
+
+## Haut, Stoff und Augen
+
+Mit **O → Licht → Oberflächenglanz** bekommen Figuren Poren und Gewebe als feines Relief. Haut spiegelt an flachen Kanten etwas Himmel, Stoff fängt dort Licht in seinen Fasern. Der Glanzpunkt im Auge folgt der Helligkeit der Umgebung und leuchtet im Dunkeln nicht mehr. Die Formeln stehen in [person_gloss.glsl](../shaders/person_gloss.glsl).
 
 ## Flächen dicht übereinander
 
@@ -157,16 +173,18 @@ Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Sch
 ./build/roleplaycity check3d timing klein 2
 ./build/roleplaycity check3d effekte gross 3
 ./build/roleplaycity check3d polish
+./build/roleplaycity check3d surroundings
 RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 ```
 
 - [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand in beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
 - [`flicker`](../tests/render_flicker.lua) bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker all` prüft 35 Standorte um 14 Uhr, darunter beide Tattoo- und Musikstudios, die neuen Wohnungen, Häuser und Hinterhöfe. `flicker all 22` wiederholt die Messung nachts. Für den Bewegungsnachweis zählt auch ein kleiner Farbunterschied. Das ist zum Beispiel auf dem dunklen Tannenpass wichtig. Ein einzelner Name wie `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen zum Nachmessen.
 - In den ursprünglichen 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
-- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts` und `polish`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
+- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion` und `clouds`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
 - `effekte` misst jeden Lichteffekt mit und ohne in denselben Szenen. Den Test allein laufen lassen.
+- `surroundings` prüft, dass eine Ecke dunkler wird und offener Boden nicht, dass Wolkenschatten wandern und dass beides ohne Schalter verschwindet.
 - `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.
-- `flicker all` ergab mit allen Lichteffekten um 14 Uhr 181 statt 133 auffällige Bildpunkte über alle Standorte, um 22 Uhr 50 statt 39. Der höchste Wert eines Standorts lag bei 23, erlaubt sind 160.
+- `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
 - `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.

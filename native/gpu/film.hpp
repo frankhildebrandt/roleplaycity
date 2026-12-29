@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu/bloom.hpp"
+#include "gpu/occlusion.hpp"
 #include "gpu/shafts.hpp"
 #include "graphics/film_settings.hpp"
 #include "graphics/grade.hpp"
@@ -18,13 +19,17 @@ class Film {
     void resize(Uint32 width, Uint32 height);
     // The scene draws here instead of on display values. Without hdr there is no such target.
     SDL_GPUTexture* light() const { return settings.hdr ? scene.get() : nullptr; }
-    void develop(SDL_GPUTexture* output, const Sight& sight) const;
+    // With occlusion the film also draws the contact shadows, otherwise the lens does.
+    bool drawsContacts() const { return settings.occlusion && scene; }
+    void develop(SDL_GPUTexture* output, const PostCamera& camera, const Sight& sight,
+                 const Contacts& contacts) const;
 
   private:
     struct alignas(16) Draw {
         Grade grade;
         float bloom = 0;
         Vector2 depth{};
+        Uint32 cones = 0, occlusion = 0;
     };
 
     FilmSettings settings;
@@ -32,6 +37,7 @@ class Film {
     ScreenPass print;
     Bloom bloom;
     Shafts shafts;
+    Occlusion occlusion;
     SamplerHandle linear, nearest;
     TextureHandle scene;
     Uint32 w{}, h{};

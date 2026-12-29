@@ -23,7 +23,7 @@ struct Frame {
     Vector3 eye;
     float fogDistance;
     Vector3 sun;
-    float shadowDetail;
+    float cloudShade;
     Vector4 skySun, weather;
     Vector2 reflectionPlane;
     int contactCount, pass;

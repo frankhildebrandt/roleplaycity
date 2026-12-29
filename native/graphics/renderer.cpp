@@ -110,6 +110,7 @@ class Renderer {
     void film(const rpc::FilmSettings& settings) {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.cloudShade = settings.cloudShade();
     }
     void grade(const rpc::Look&) {}
     void beam(const rpc::Beam&) {}

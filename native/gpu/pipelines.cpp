@@ -70,6 +70,13 @@ SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat ta
     if (glow && target == lightFormat) blend.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
     blend.src_alpha_blendfactor = blend.src_color_blendfactor;
     blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    // The alpha of collected light holds the share that came from the surroundings. Halos, rain and spray keep it,
+    // a figure takes the constant that Recorder::begin sets.
+    if (target == lightFormat) {
+        const bool figure = program == Program::person;
+        blend.src_alpha_blendfactor = figure ? SDL_GPU_BLENDFACTOR_CONSTANT_COLOR : SDL_GPU_BLENDFACTOR_ZERO;
+        blend.dst_alpha_blendfactor = figure ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
+    }
     blend.color_blend_op = blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     return blend;
 }

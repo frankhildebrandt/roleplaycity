@@ -19,7 +19,8 @@
 namespace rpc {
 inline FilmSettings readFilm(const sol::table& values) {
     const auto on = [&](const char* name) { return values.get_or(name, false); };
-    return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish")};
+    return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish"),
+            on("occlusion"), on("clouds")};
 }
 
 inline Vector3 readTone(const sol::table& values) {
