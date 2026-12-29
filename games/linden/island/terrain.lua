@@ -101,6 +101,7 @@ for _, site in ipairs(buildings) do
 end
 
 -- Grade buildings and forecourts together without changing the existing road profiles.
+require("games.linden.places.cape.plan").grade(platform, natural, Lanes)
 local motel = Atlas.targets.motel.origin
 local motelHeight = natural(motel.x + 10, motel.z)
 platform(motel.x + 10, motel.z, 46, 24, motelHeight, 16)

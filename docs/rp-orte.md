@@ -27,3 +27,15 @@ Die Ränge der Auktionshalle, der Bereitschaftsraum und die Plätze am Wrackstra
 | 8 | **Kielrauch** | Zum Räucherfest fehlt die letzte Kiste Hering. Der Lieferant schwört, sie am Hintereingang abgestellt zu haben. |
 | 9 | **Radio Nullwelle** | Das Piratenradio sendet aus der alten Küstenbatterie. Der nächste Gast möchte nur hinter geschlossener Tür sprechen. |
 | 10 | **Kielbruch** | Im Unterstand zwischen den Wracks liegt ein nasser Mantel. Vom Besitzer fehlt jede Spur. |
+
+## Nordkap
+
+Vom Sternstieg bis zum stillgelegten Bruch sind alle fünf Zugänge begehbar. Auf dem Nordkap gibt es 22 Sitzplätze. Fernrohr, Richtantenne und Fördertechnik sind Requisiten.
+
+| Nr. | Treffpunkt | Eine Szene zum Einstieg |
+|---|---|---|
+| 11 | **Sternwarte Siebenglas** | Unter der offenen Kuppel soll ein neuer Stern vorgestellt werden. Die Fotografin erkennt auf dem Bild aber ihr eigenes Blinklicht. |
+| 12 | **Seefunk Drosselkliff** | Die alte Funkstation empfängt nachts ein Rufzeichen, das längst niemand mehr benutzt. Eine ehemalige Funkerin kommt zum Mithören. |
+| 13 | **Bergwacht Gratwind** | Der Landeplatz muss frei bleiben. Genau dort haben zwei Wanderer ihre letzte Nachricht in den Kies geschrieben. |
+| 14 | **Kapelle Letzte Wiek** | Auf dem Seefahrerfriedhof treffen sich zwei Familien am selben Grab. Sie kennen den Vermissten unter verschiedenen Namen. |
+| 15 | **Schieferbruch Blaue Kante** | Am Fördergerüst hängt noch das Schild »Stillgelegt«. Wer hat über Nacht einen Wagen mit frischem Schiefer abgestellt? |
