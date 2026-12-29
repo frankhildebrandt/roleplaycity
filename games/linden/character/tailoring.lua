@@ -3,13 +3,11 @@ local Pieces = require("games.linden.character.separates")
 local Tailoring = {}
 local rigs = {}
 
--- Each body has one additional library. All parts go through the wardrobe's normal fit cache.
-function Tailoring.rig(body)
-    if not rigs[body] then
-        local name = body == 1 and "male" or "female"
-        rigs[body] = Rig.new("assets/characters/separates-" .. name .. ".glb")
-    end
-    return rigs[body]
+-- Cache by library and body so a shirt and undershirt can share the same bind pose.
+function Tailoring.rig(body, library)
+    local name = (library or "separates") .. (body == 1 and "-male" or "-female")
+    rigs[name] = rigs[name] or Rig.new("assets/characters/" .. name .. ".glb")
+    return rigs[name]
 end
 
 -- Pack seven pattern bits, six motif bits and two panel bits below the body and crop flags.
@@ -31,7 +29,8 @@ end
 
 -- Only the outermost shirt contributes the exposed neck and arms.
 function Tailoring.vest(look, add, targets, skin, tone)
-    local index, rig = look.vest, Tailoring.rig(look.body)
+    local index = look.vest
+    local rig = Tailoring.rig(look.body, index >= 8 and "tops-shift" or nil)
     local before, back = targets.underShirt, targets.backEase
     targets.underShirt = skin and 0 or 1
     targets.backEase = Pieces.midriff(look.top) and 1 or 0

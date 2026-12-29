@@ -42,4 +42,13 @@ return {
             "Herzmuschel · Kurzjacke", "Dalben · Kurzarmkittel", "Salzwiese · Wachsjacke",
         },
     },
+    {
+        name = "Tidenbruch", category = "Rollen", pack = "shift", first = 104,
+        colors = {0x11223a, 0xf6b335, 0x872741, 0xe9e5d7}, slogan = "Schichtwechsel am Hafen.",
+        models = {
+            "Sperrwerk · Ölzeug", "Tonstörung · Nietenweste", "Erbstück · Flickjacke",
+            "Umschlag · Nylonblouson", "Sielkrähen · Teamjacke", "Hausrecht · Samtsakko",
+            "Zugabe · Tanzspencer",
+        },
+    },
 }

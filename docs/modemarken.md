@@ -1,6 +1,6 @@
 # Modehäuser und Plakatmotive in Lindenholm
 
-Alle elf Marken sind für Lindenholm erfunden. Die Warenhäuser zeigen den Namen der
+Alle Marken sind für Lindenholm erfunden. Die Warenhäuser zeigen den Namen der
 ausgewählten Kollektion über dem Modellraster. Die Spielkataloge für
 [Schuhe](../games/linden/brands/footwear.lua) und [Jacken](../games/linden/brands/jackets.lua)
 enthalten die vollständigen Modelllisten, Farben und Werbezeilen. Die Kennung unter
@@ -55,6 +55,7 @@ Zwei „Wattzopf“ stehen neben einem Handtuch auf dem Steg. Durch die offenen 
 | Kaikerbe | `rider` | Leder | 67–78 | Vom Kai bis zum letzten Bass. |
 | Kaitakt | `metro` | Streetwear | 79–91 | Letzte Fähre. Erste Runde. |
 | Sturmspule | `baltic` | Küste | 92–103 | Gegenwind steht dir. |
+| [Tidenbruch](rollenmode-oberteile.md#plakatideen) | `shift` | Rollen | 104–110 | Schichtwechsel am Hafen. |
 
 **Priel & Paspel** · `#0D1D2E` `#EFE9DC` `#B18A20`
 

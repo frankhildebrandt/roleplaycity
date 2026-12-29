@@ -7,6 +7,7 @@ local tops = {
     [19] = 1.85, [20] = 0.47, [21] = 0.89, [22] = 0.33, [23] = 1.83, [24] = 1.47, [25] = 1.78,
     [26] = 0.68, [31] = 1.83, [32] = 0.88, [33] = 0.29, [35] = 0.56, [36] = 1.39, [38] = 1.14,
     [39] = 0.71, [40] = 1.86, [42] = 0.40,
+    [55] = 1.84, [56] = 0.74, [58] = 1.73, [59] = 1.25, [60] = 0.88, [61] = 1.83,
 }
 local dresses = {
     [2] = 0.49, [4] = 1.48, [6] = 0.83, [8] = 0.72, [10] = 1.78, [11] = 0.58, [14] = 1.36,
@@ -27,7 +28,7 @@ local function inner(look, sign)
     if closed[look.coat] then return closed[look.coat] end
     if (look.top or 1) == 1 and look.outfit ~= 8 then return shirts[look.outfit] or 0 end
     local top = look.top == 34 and sign < 0 and 1.78 or tops[look.top] or 0
-    local vest = look.vest == 7 and 0.37 or 0
+    local vest = look.vest == 7 and 0.37 or look.vest == 9 and 0.83 or 0
     local under = not Pieces.suit(look.swim) and swim[Pieces.pairs[look.swimTop]] or 0
     return math.max(top, vest, under)
 end

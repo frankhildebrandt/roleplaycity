@@ -8,7 +8,8 @@ local Pieces = {
     suits = {1, 21, 22, 23, 11, 16, 17},
     pairs = {1, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 18, 19, 20},
     shirts = {8, 1, 4, 5, 6},
-    vests = {"Ohne Unterhemd", "Klassisch", "Feinripp", "Doppelripp", "Racerback", "V-Unterhemd", "Kurzarm"},
+    vests = {"Ohne Unterhemd", "Klassisch", "Feinripp", "Doppelripp", "Racerback", "V-Unterhemd", "Kurzarm",
+        "Karree-Hemd", "Thermo-Raglan", "Seidenträger"},
     shorts = {"Ohne Überziehshorts", "Laufshorts", "Streetshorts"},
     over = {1, 4, 17},
     swimTop = {

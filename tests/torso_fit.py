@@ -31,7 +31,7 @@ WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
         "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
 FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
             "duty-", "bottoms-", "bottoms-extra-", "bottoms-night-", "coats-open-",
-            "tops-mode-", "tops-night-", "bridal-", "nightlife-",
+            "tops-mode-", "tops-night-", "tops-shift-", "coats-shift-", "bridal-", "nightlife-",
             "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-")
 
 
@@ -200,7 +200,7 @@ def seams(fit, body, rig, base, shoulder):
     independent(fit, body, rig, Mesh(Library("dresses-" + rig), "dress21"), "dress21")
 
 
-def garments(fit, body, rig, shoulder, pool):
+def garments(fit, body, rig, shoulder, pool, families=FAMILIES):
     """Check all cuts, linings, trims and uniform accessories against their morphed input."""
     def check(job):
         library, name, extra = job
@@ -212,7 +212,7 @@ def garments(fit, body, rig, shoulder, pool):
         return len(part.faces) > 0
 
     jobs = []
-    for family in FAMILIES:
+    for family in families:
         library = Library(family + rig)
         for name, mesh in library.meshes.items():
             if not family and not name.startswith(("male_", "upper", "trim", "trousers", "denim")):
@@ -276,7 +276,7 @@ def necklines(fit, seams, body, rig, shoulder, pool):
     jobs = []
     for family, (cloth, *_) in WORN.items():
         depths, seen = openings(family), set()
-        for pack in (("tops", "tops-mode", "tops-night") if family == "tops" else (family,)):
+        for pack in (("tops", "tops-mode", "tops-night", "tops-shift") if family == "tops" else (family,)):
             library = Library(f"{pack}-{rig}")
             cuts = {int(name[len(cloth):]) for name in library.meshes if re.fullmatch(cloth + r"\d+", name)}
             assert seen.isdisjoint(cuts), (pack, seen & cuts)

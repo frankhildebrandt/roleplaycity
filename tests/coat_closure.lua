@@ -8,7 +8,7 @@ local Outfit = require("games.linden.character.outfit")
 local Ownership = require("games.linden.character.ownership")
 
 local open = {[60] = true, [62] = true, [64] = true, [69] = true, [70] = true, [74] = true,
-              [85] = true, [90] = true, [101] = true}
+              [85] = true, [90] = true, [101] = true, [105] = true}
 
 local function owner(look, id)
     local player = Game.spawn(id or 1, "Test")
@@ -32,7 +32,7 @@ local function fitting(slot, cut)
     assert(Look.encode(saved) == code and Characters.equip(actor, code))
 end
 
-for cut = 54, 103 do
+for cut = 54, Look.limits.coat do
     local look = Look.neutral()
     look.coat = cut
     if open[cut] then
@@ -129,5 +129,5 @@ local function transition(body, cut)
 end
 
 for body = 1, 2 do
-    for _, cut in ipairs({54, 67, 79}) do transition(body, cut) end
+    for _, cut in ipairs({54, 67, 79, 104, 106, 107, 108, 109, 110}) do transition(body, cut) end
 end

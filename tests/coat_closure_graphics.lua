@@ -97,7 +97,8 @@ local function difference(a, b, i)
 end
 
 local items, covered = {}, {}
-local folds = {[54] = true, [61] = true, [71] = true, [78] = true, [79] = true}
+local folds = {[54] = true, [61] = true, [71] = true, [78] = true, [79] = true,
+               [104] = true, [106] = true, [107] = true, [108] = true, [109] = true, [110] = true}
 
 -- Test the cowl and bow blouses as well as a flat shirt under each kind of fastening.
 local function sample(body, slot, cut, shape)
@@ -109,7 +110,7 @@ local function sample(body, slot, cut, shape)
     local label = ("Rig %d %s %d %s"):format(body, slot, cut, shape or "neutral")
     items[#items + 1] = {look = look, center = center, label = label}
     if folds[cut] then
-        for _, top in ipairs({31, 44}) do
+        for _, top in ipairs(cut >= 104 and {31, 44, 58, 60, 62} or {31, 44}) do
             local layered = outfit(body, slot, cut, shape)
             layered.top = top
             items[#items + 1] = {look = layered, center = center, label = label .. " top " .. top}
@@ -135,7 +136,7 @@ end
 
 for body = 1, 2 do
     for _, shape in ipairs({false, "slim", "broad"}) do
-        for _, id in ipairs({54, 67, 79}) do gesture(body, id, shape) end
+        for _, id in ipairs({54, 67, 79, 104, 106, 107, 108, 109, 110}) do gesture(body, id, shape) end
         for _, slot in ipairs({"jacket", "coat"}) do
             for cut = 2, Look.limits[slot] do sample(body, slot, cut, shape) end
         end

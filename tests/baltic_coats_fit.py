@@ -19,7 +19,7 @@ SLEEVES = {95: 1.32, 99: -1, 101: 0.82, 102: 0.68}
 SHORT = {94, 97, 99, 101}
 
 
-def openings(part, arm, index):
+def openings(part, arm, index, sleeves=SLEEVES):
     """Measure the two sleeve ends independently of the continuous front and hem."""
     border(part)
     keys, weld = np.unique(part.keys, axis=0, return_inverse=True)
@@ -27,7 +27,7 @@ def openings(part, arm, index):
     cuffs = np.array([keys[ring, :3].mean(axis=0) for ring in (left, right)])
     assert cuffs[0, 0] * cuffs[1, 0] < 0
     cuffs[:, 0] = abs(cuffs[:, 0])
-    length = max(0, SLEEVES.get(index, 1.86))
+    length = max(0, sleeves.get(index, 1.86))
     segment = int(length > 1)
     axis = arm[segment + 1] - arm[segment]
     along = segment + (cuffs - arm[segment]) @ axis / (axis @ axis)

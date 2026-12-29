@@ -1,20 +1,21 @@
 # Jacken
 
-**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 103
+**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 110
 stehen beiden erwachsenen Grundkörpern in jeder Statur offen. Bei den offenen
 Schnitten wählst du die [Schichten darunter](schichten.md) selbst.
 Alle Schnitte lassen sich mit den 128 Farben und 128 Mustern aus dem
 [Stoffkatalog](stoffe.md) kombinieren.
 
-Die 50 neuen Modelle ergänzen die Tabelle. Die [vier Modehäuser](modemarken.md#jacken)
+Die [fünf Modehäuser](modemarken.md#jacken) ergänzen die Tabelle um 57 Modelle. Sie
 bieten formelle Blazer und Boleros (54–66), Motorrad- und Clubjacken (67–78),
-Streetwear (79–91) sowie Arbeits- und Wetterjacken (92–103). Alle bisherigen
+Streetwear (79–91), Arbeits- und Wetterjacken (92–103) sowie
+[Rollenmode von Tidenbruch](rollenmode-oberteile.md) (104–110). Alle bisherigen
 Modellnummern bleiben erhalten. Die [Passform](jackenpassform.md) berücksichtigt
 Schultern, Taillen und den Platz für die Schicht darunter.
 
 ## Öffnen und schließen
 
-Bei 80 Jacken (39 bisherige, 41 neue) erscheint in der Anprobe oder der Garderobe
+Bei 86 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
 eine Schaltfläche an der Figur. Drücke sie oder **V**, um die Jacke zu öffnen
 oder zu schließen. Im Spiel bleibt **V** die Sprechtaste. In der Anprobe lässt
 sich der Wechsel wie ein Kleidungswechsel rückgängig machen. Im eigenen
@@ -120,7 +121,7 @@ Saumhöhe die zusätzliche Schulterdrehung beim Laufen. Bei älteren Schnitten,
 im Dienst und im Studio bleibt der Zuschlag null.
 
 Die Stofffläche nutzt Material 15. `TEXCOORD_1.x` trennt Druck, Kontrastbänder,
-Nähte, Spitzenborten, Knöpfe und Pailletten. `TEXCOORD_1.y` führt die Spitze von
+Nähte, Spitzenborten, Knöpfe, Pailletten und dunkle Besätze. `TEXCOORD_1.y` führt die Spitze von
 der freien Kante zur Naht. Die sichtbaren Umschläge offener Jacken messen je nach Stoff 1 bis 8 mm.
 Die Weite für die Kleidung darunter wird am Schnitt unabhängig davon berechnet. Der Filzmantel folgt unterhalb der Hüfte beiden
 Oberschenkeln. Bei den offenen Jacken ab Platz 23 lässt der Schnitt am Hals
@@ -149,12 +150,12 @@ Kombinationen aus Statur und Muskulatur je Grundkörper. Sie prüft auch den
 Überlappungsbereich der sieben Hosen und der Shorts. Bei den Erweiterungen
 misst sie die Öffnung vorn, die Weite an der Taille und die Position beider
 Ärmelenden oder Armlöcher sowie die elf Rückenbilder der Einsatzweste und der
-Kutten. Der Lua-Test variiert alle 1.024 Farb- und Musterpaare je Schnitt und
+Kutten. Der Lua-Test variiert alle 16.384 Farb- und Musterpaare je Schnitt und
 liest einen gespeicherten Arbeitslatz wieder ein. Er prüft für jeden Platz
 den Einzelkauf und die Rückkehr zum vorherigen Outfit nach dem Ablegen.
 
 `./build-public/roleplaycity check3d coats` erzeugt im verborgenen Fenster
-84 Tafeln in `build/`. Jede Serie zeigt die Ansichten `front`, `back`, `prints`,
+96 Tafeln in `build/`. Jede Serie zeigt die Ansichten `front`, `back`, `prints`,
 `wave`, `seat` und `run` für die Körpermodelle 1 und 2.
 
 | Dateiname | Inhalt |
@@ -162,9 +163,14 @@ den Einzelkauf und die Rückkehr zum vorherigen Outfit nach dem Ablegen.
 | `coats-<Ansicht>-<Körper>.png` | Plätze 2–21 |
 | `coats-open-<Ansicht>-<Körper>.png` | Plätze 22–39 |
 | `coats-ride-<Ansicht>-<Körper>.png` | Plätze 40–53 und die frühere Bikerkutte 3 zum Vergleich |
+| `coats-atelier-<Ansicht>-<Körper>.png` | Plätze 54–66 |
+| `coats-rider-<Ansicht>-<Körper>.png` | Plätze 67–78 |
+| `coats-metro-<Ansicht>-<Körper>.png` | Plätze 79–91 |
+| `coats-baltic-<Ansicht>-<Körper>.png` | Plätze 92–103 |
+| `coats-shift-<Ansicht>-<Körper>.png` | Plätze 104–110 und die Bikerkutte 3 zum Vergleich |
 
-`check3d coats new` rendert die vier zusätzlichen Serien. Der Generator erzeugt
-sie mit `--pack atelier`, `--pack rider`, `--pack metro` und `--pack baltic`.
+`check3d coats new` rendert die fünf zusätzlichen Serien. Der Generator erzeugt
+sie mit `--pack atelier`, `--pack rider`, `--pack metro`, `--pack baltic` und `--pack shift`.
 `check3d coats open` erzeugt die Serien für die Plätze 22 bis 53, `check3d coats ride`
 nur die dritte. `check3d coats pixels` färbt Shirt, Korsage, Crop oder Bikini
 um und misst die Farbänderung vorn sowie die Blickdichte am mittleren Rücken

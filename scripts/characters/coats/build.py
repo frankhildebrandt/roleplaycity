@@ -19,7 +19,7 @@ from underwear.block import Block
 from underwear.finish import skin
 
 
-PACKS = ("atelier", "rider", "metro", "baltic")
+PACKS = ("atelier", "rider", "metro", "baltic", "shift")
 
 
 def original(block):

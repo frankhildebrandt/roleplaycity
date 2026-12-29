@@ -32,8 +32,8 @@ Coats.names = {
 }
 
 for cut, model in pairs(models) do Coats.names[cut] = model.label end
-for _, cut in ipairs({56, 63, 65, 68, 72, 75, 77, 79, 85, 87, 89, 92, 93, 94, 98, 99, 101}) do raised[cut] = true end
-for _, cut in ipairs({91, 96, 100}) do hoods[cut] = true end
+for _, cut in ipairs({56, 63, 65, 68, 72, 75, 77, 79, 85, 87, 89, 92, 93, 94, 98, 99, 101, 107}) do raised[cut] = true end
+for _, cut in ipairs({91, 96, 100, 104}) do hoods[cut] = true end
 
 -- Called only for long hairstyles. Each rig has its own pivot above the folded hood.
 function Coats.collar(look)
@@ -63,6 +63,7 @@ local sleeves = {
     [69] = 1.32, [70] = -1, [71] = 0.68, [74] = 0.82, [75] = 1.32, [76] = -1,
     [81] = 0.68, [82] = 1.32, [83] = 0.82, [85] = 1.32, [87] = 1.32, [88] = 0.82,
     [95] = 1.32, [99] = -1, [101] = 0.82, [102] = 0.68,
+    [105] = -1, [106] = 1.32, [110] = 0.82,
 }
 function Coats.sleeve(look)
     if look.duty or look.studio or (look.costume or 1) > 1 then return end
@@ -76,7 +77,7 @@ end
 -- Extra shoulder roll before the running arm swing. The two rigs sweep different arcs at hip height.
 local short = {[23] = true, [25] = true, [27] = true, [35] = true, [36] = true, [37] = true,
                [41] = true, [43] = true, [47] = true}
-for _, cut in ipairs({54, 55, 56, 60, 61, 62, 63, 67, 69, 70, 71, 74, 78, 81, 85, 90, 94, 97, 99, 101}) do
+for _, cut in ipairs({54, 55, 56, 60, 61, 62, 63, 67, 69, 70, 71, 74, 78, 81, 85, 90, 94, 97, 99, 101, 105, 110}) do
     short[cut] = true
 end
 function Coats.runRoom(look)

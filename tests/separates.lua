@@ -280,6 +280,7 @@ released()
 legacy()
 previews()
 local shops = shopping()
+require("tests.shift_shop")()
 local total = require("tests.wardrobe_catalogue")()
 local look = Look.neutral()
 for _, field in ipairs(Look.fields) do look[field] = Look.limits[field] end

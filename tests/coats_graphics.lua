@@ -9,7 +9,7 @@ assert(os.ensureDirectory("build"))
 window.open(1200, 820, "Jacken", true)
 assert(not window.visible())
 window.limit(0)
-window.resize(1900, 1640)
+if arg[3] == "shift" then window.resize(2192, 1352) else window.resize(1900, 1640) end
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 if arg[3] == "fit" then return require("tests.coat_silhouettes")(renderer) end
 -- Let the hidden window settle on its final display scale before the first clipped sheet.
@@ -18,6 +18,7 @@ for _ = 1, 3 do
     overlay.clear(0x243b42)
     window.finish()
 end
+if arg[3] == "shift" then return require("tests.shift_graphics")(renderer) end
 local dyes = {
     9, 3, 14, 16, 1, 8, 6, 12, 15, 4, 7, 7, 6, 5, 3, 11, 13, 9, 14, 10,
     2, 12, 3, 9, 5, 14, 5, 16, 3, 13, 6, 8, 15, 1, 9, 11, 4, 1,
@@ -26,6 +27,7 @@ local dyes = {
     23, 47, 2, 3, 87, 30, 47, 62, 16, 28, 12, 14,
     48, 30, 87, 16, 6, 7, 12, 9, 14, 1, 3, 4, 15,
     30, 62, 2, 7, 14, 13, 5, 14, 9, 123, 16, 8,
+    7, 1, 16, 9, 3, 14, 11,
 }
 local prints = {
     1, 13, 3, 5, 4, 2, 9, 6, 8, 7, 1, 1, 3, 11, 4, 15, 10, 12, 16, 14,
@@ -35,6 +37,7 @@ local prints = {
     1, 3, 1, 1, 1, 1, 1, 24, 1, 1, 29, 1,
     1, 1, 1, 1, 4, 1, 1, 14, 16, 1, 1, 1, 4,
     1, 1, 1, 1, 1, 4, 1, 1, 1, 24, 1, 29,
+    1, 1, 74, 1, 1, 1, 1,
 }
 assert(#Coats.names == #dyes + 1 and #prints == #dyes)
 
@@ -95,6 +98,7 @@ local pages = {
     {first = 67, last = 78, columns = 4, rows = 3, prefix = "coats-rider-"},
     {first = 79, last = 91, columns = 5, rows = 3, prefix = "coats-metro-"},
     {first = 92, last = 103, columns = 4, rows = 3, prefix = "coats-baltic-"},
+    {first = 104, last = 110, columns = 4, rows = 2, prefix = "coats-shift-"},
 }
 local function sheet(body, name, setup, page)
     local legacy = page == pages[1]
@@ -119,7 +123,7 @@ local function sheet(body, name, setup, page)
             return (legacy and 11.10 or 10.9) * scale, (target + 0.095) * scale, 0
         end
         local distance = (name == "front" or name == "back") and 10.44 or 8.58
-        return (legacy and distance or 7.9) * scale, target * scale, 0
+        return (legacy and distance or 7.9 * page.rows / 3) * scale, target * scale, 0
     end)
 end
 
@@ -166,4 +170,4 @@ for body = 1, 2 do
     end
 end
 assert(not window.visible())
-print("PASS coats | 102 cuts on both rigs, trousers, dyes and prints")
+print("PASS coats | 109 cuts on both rigs, trousers, dyes and prints")

@@ -24,21 +24,25 @@ TIGHTS = {
 }
 
 
+def vest(block, index, piece):
+    """Tuck the same undershirt under a top or release its lower back when worn alone."""
+    model, v = block.model, piece.values
+    inset = v["outer"] - v["untucked"]
+    inset[:, 2] -= finish.back_ease(v["untucked"][:, 1], v["untucked"][:, 2], block.hip)
+    length = np.maximum(0.0001, np.linalg.norm(inset, axis=1))
+    v["underShirt"] = inset * (0.0026 / length - 1)[:, None]
+    waist = fade(0.185, 0.095, piece.points[:, 1] - block.hip)
+    v["backEase"] = inset * (0.012 * waist / length)[:, None]
+    garment(model, f"vest{index}", sew(piece, model), piece)
+    del v["backEase"]
+    finish.skin(piece, model, f"vestTrim{index}")
+
+
 def bake(block):
     """A reinforced opaque seat meets the stocking surface along a single weighted loop."""
     model = block.model
     for index, cut in VESTS.items():
-        piece = tailor(block, cut)
-        v = piece.values
-        inset = v["outer"] - v["untucked"]
-        inset[:, 2] -= finish.back_ease(v["untucked"][:, 1], v["untucked"][:, 2], block.hip)
-        length = np.maximum(0.0001, np.linalg.norm(inset, axis=1))
-        v["underShirt"] = inset * (0.0026 / length - 1)[:, None]
-        waist = fade(0.185, 0.095, piece.points[:, 1] - block.hip)
-        v["backEase"] = inset * (0.012 * waist / length)[:, None]
-        garment(model, f"vest{index}", sew(piece, model), piece)
-        del v["backEase"]
-        finish.skin(piece, model, f"vestTrim{index}")
+        vest(block, index, tailor(block, cut))
     for index, cut in TIGHTS.items():
         piece = block.piece(block.legs)
         weights.stride(piece, block)

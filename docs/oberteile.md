@@ -1,9 +1,12 @@
 # Oberteile
 
-Beide erwachsenen Figuren können alle 53 Oberteile einzeln tragen. Du kannst einen BH oder ein
+Beide erwachsenen Figuren können alle 61 Oberteile einzeln tragen. Du kannst einen BH oder ein
 Bikinioberteil darunter und eine [offene Jacke](schichten.md) darüber anziehen. Alle
 [Farben, Muster und Aufdrucke](stoffe.md) stehen bei jedem Schnitt zur Wahl.
 Nummer 1 lässt das klassische Shirt sichtbar.
+
+Die [Rollenmode von Tidenbruch](rollenmode-oberteile.md) ergänzt die folgende Tabelle um die
+Nummern 55 bis 62, drei Unterhemden und sieben passende Jacken.
 
 | Nr. | Schnitt | Erkennbares Detail | Stoffvorschlag |
 | --- | --- | --- | --- |
@@ -100,7 +103,7 @@ Produktbilder und fremde Schnittmuster sind nicht Bestandteil der Modelle.
 
 [`Tops.fit(look, add, parts, targets, animated, lowerSkin)`](../games/linden/character/tops.lua) liest
 `look.top`, `look.topColor`, `look.topPrint` und `look.topMotif`. Bei Nummer 1 oder unbekanntem Schnitt fügt der Aufruf
-nichts hinzu. Bei 2 bis 54 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
+nichts hinzu. Bei 2 bis 62 ersetzt das Oberteil das klassische Shirt. Wäsche und Unterhemd bleiben darunter erhalten.
 Die Garderobe entscheidet, ob ein Kleid, Kostüm, eine geschlossene Jacke oder Dienstkleidung Vorrang hat.
 Die Trainingsjacke auf Platz 19 ist ein eigener Oberteilschnitt.
 
@@ -133,9 +136,13 @@ lässt sich nur diese Erweiterung erzeugen, mit `--output` ein anderes Ziel als 
 Der [Nachtleben-Generator](../scripts/characters/tops/night.py) schreibt ausschließlich
 `tops-night-male.glb` und `tops-night-female.glb` für die Nummern 43 bis 54. Beide Dateien
 zusammen bleiben unter 14 MiB. Auch hier wählt `--output` ein separates Ziel zum Vergleichen.
+Der [Tidenbruch-Generator](../scripts/characters/tops/shift.py) bündelt die Nummern 55 bis 62 und
+die Unterhemden 8 bis 10 in `tops-shift-male.glb` und `tops-shift-female.glb`.
+Die [Prüfung der Rollenmode](rollenmode-oberteile.md#einbindung-und-prüfung) misst unter anderem
+die fertigen Träger und die unterschiedlichen Taillenweiten beider Figuren.
 
 `TEXCOORD_0` enthält Umfang und Höhe. Für den Druck nutzt der gemeinsame Stoffshader die Ruhepose.
-`TEXCOORD_1.x` trennt Grundstoff (0), Kontrastband (1), Naht (2), Spitze (3) und Beschläge (4).
+`TEXCOORD_1.x` trennt Grundstoff (0), Kontrastband (1), Naht (2), Spitze (3), Beschläge (4) und Pailletten (5).
 `TEXCOORD_1.y` verläuft bei Spitze von der freien Kante bis zur Naht. Auch unter den Schnürungen und
 an den Strickeinsätzen bleibt der Stoff geschlossen. Alle Materialien sind blickdicht.
 

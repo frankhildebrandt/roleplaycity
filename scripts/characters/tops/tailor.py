@@ -145,7 +145,7 @@ def bands(piece, cut):
         piece.seam(v["arm"] - cuff - 7, 5)
 
 
-def tailor(block, cut, *, free_hem=False):
+def draft(block, cut, *, free_hem=False):
     """Keep the collar and both wrists on the exact loops of the shared character mesh."""
     above = block.values["points"][block.faces, 1].mean(axis=1) > block.hip - 0.115
     piece = block.piece(above)
@@ -177,5 +177,11 @@ def tailor(block, cut, *, free_hem=False):
         waist(piece, block.hip, SKIN)
     if cut.style == "gothic":
         release_tip(piece, block.hip)
+    return piece
+
+
+def tailor(block, cut, *, free_hem=False):
+    """Finish the original patterns with their own bands and inset panels."""
+    piece = draft(block, cut, free_hem=free_hem)
     bands(piece, cut)
     return piece
