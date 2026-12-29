@@ -16,6 +16,8 @@ struct Ink {
 
 using Atlas = uint32_t;
 Atlas makeAtlas(int width, int height, const unsigned char* rgba);
+Atlas makeViewfinder(int side);
+SDL_GPUTexture* atlasTexture(Atlas atlas);
 void freeAtlas(Atlas atlas);
 void paint(std::span<const Ink> triangles, Atlas atlas, bool world, bool depth);
 void scissor(int x, int y, int width, int height);

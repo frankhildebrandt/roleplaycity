@@ -1,5 +1,6 @@
 #include "swapchain.hpp"
 #include "display.hpp"
+#include "graphics/photo_codec.hpp"
 
 #include <SDL3/SDL.h>
 #include <raylib.h>
@@ -76,9 +77,8 @@ void presentCanvas() {
 }
 
 // Read the actual SDR bytes, including HUD elements drawn before window.finish().
-void download(SDL_GPUTransferBuffer* transfer) {
+void download(SDL_GPUTransferBuffer* transfer, const SDL_GPUTextureRegion& source) {
     endFrame();
-    const SDL_GPUTextureRegion source{target, 0, 0, 0, 0, 0, targetWidth, targetHeight, 1};
     const SDL_GPUTextureTransferInfo destination{transfer, 0, 0, 0};
     auto* pass = SDL_BeginGPUCopyPass(buffer);
     if (!pass) displayError("begin screenshot copy");
@@ -147,21 +147,37 @@ void finishDrawing(bool present) {
     if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit frame");
 }
 
-bool screenshot(const std::string& path) {
+template <typename Visitor>
+static bool readPixels(SDL_GPUTexture* texture, Uint32 w, Uint32 h, Visitor visit) {
     if (!buffer) return false;
-    const uint64_t bytes = uint64_t{targetWidth} * targetHeight * 4;
+    const uint64_t bytes = uint64_t{w} * h * 4;
     if (bytes > std::numeric_limits<Uint32>::max()) return false;
     const SDL_GPUTransferBufferCreateInfo info{SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, Uint32(bytes), 0};
     const auto release = [](SDL_GPUTransferBuffer* value) { SDL_ReleaseGPUTransferBuffer(device(), value); };
     std::unique_ptr<SDL_GPUTransferBuffer, decltype(release)> transfer(
         SDL_CreateGPUTransferBuffer(device(), &info), release);
     if (!transfer) displayError("allocate screenshot buffer");
-    download(transfer.get());
+    download(transfer.get(), {texture, 0, 0, 0, 0, 0, w, h, 1});
     auto* pixels = SDL_MapGPUTransferBuffer(device(), transfer.get(), false);
     if (!pixels) displayError("map screenshot buffer");
-    const bool written = save(path, pixels, info.size);
+    const bool written = visit(pixels, info.size);
     SDL_UnmapGPUTransferBuffer(device(), transfer.get());
     return written;
+}
+
+bool screenshot(const std::string& path) {
+    return readPixels(target, targetWidth, targetHeight, [&](void* pixels, Uint32 size) {
+        return save(path, pixels, size);
+    });
+}
+
+std::string readPhoto(SDL_GPUTexture* texture, Uint32 side) {
+    std::string bytes;
+    readPixels(texture, side, side, [&](void* pixels, Uint32) {
+        bytes = photo::encode(static_cast<const Color*>(pixels), int(side), false);
+        return !bytes.empty();
+    });
+    return bytes;
 }
 
 void releaseTargets() {

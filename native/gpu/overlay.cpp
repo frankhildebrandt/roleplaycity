@@ -1,4 +1,5 @@
 #include "graphics/color.hpp"
+#include "graphics/photo.hpp"
 #include "graphics/tiles.hpp"
 #include "modules.hpp"
 #include "paint.hpp"
@@ -12,6 +13,7 @@ void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
     bindTiles(overlay);
     const auto painter = std::make_shared<gpu::Painter>();
+    bindPhoto(overlay, painter);
     overlay.set_function("clear", [](uint32_t rgb) { gpu::clear(color(rgb)); });
     overlay.set_function("clip", &gpu::scissor);
     overlay.set_function("unclip", &gpu::unclip);

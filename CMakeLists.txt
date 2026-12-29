@@ -86,6 +86,12 @@ target_include_directories(projection-test PRIVATE native)
 target_link_libraries(projection-test PRIVATE raylib)
 add_test(NAME projection COMMAND projection-test)
 
+add_executable(photo-codec-test tests/photos/codec.cpp native/graphics/photo_codec.cpp)
+target_compile_features(photo-codec-test PRIVATE cxx_std_20)
+target_include_directories(photo-codec-test PRIVATE native)
+target_link_libraries(photo-codec-test PRIVATE raylib)
+add_test(NAME photo-codec COMMAND photo-codec-test)
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
@@ -93,6 +99,8 @@ add_executable(roleplaycity
     native/audio/device.cpp
     native/audio/effects.cpp
     native/graphics/geometry.cpp
+    native/graphics/photo_codec.cpp
+    native/graphics/photo.cpp
     native/graphics/plants.cpp
     native/graphics/objects.cpp
     native/graphics/draw_list.cpp

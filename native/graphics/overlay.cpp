@@ -1,4 +1,5 @@
 #include "color.hpp"
+#include "photo.hpp"
 #include "tiles.hpp"
 #include "modules.hpp"
 
@@ -98,6 +99,7 @@ class Typeface {
 void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
     bindTiles(overlay);
+    bindPhoto(overlay);
     overlay.set_function("clear", [](uint32_t rgb) { ClearBackground(color(rgb)); });
     overlay.set_function("clip", &clip);
     overlay.set_function("unclip", &EndScissorMode);
