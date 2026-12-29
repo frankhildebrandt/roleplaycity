@@ -118,6 +118,7 @@ return {
             and not Game.interaction(world, me, session.players)
     end,
     settings = require("games.linden.settings"),
+    photos = require("games.linden.photos"),
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),
     packages = require("games.linden.packages.runtime"),

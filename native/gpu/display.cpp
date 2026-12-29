@@ -142,11 +142,11 @@ uint32_t height() {
 }
 
 int logicalWidth() {
-    return display.screen.width;
+    return display.photoWidth ? static_cast<int>(display.photoWidth) : display.screen.width;
 }
 
 int logicalHeight() {
-    return display.screen.height;
+    return display.photoWidth ? static_cast<int>(display.photoWidth * 9 / 16) : display.screen.height;
 }
 } // namespace rpc::gpu
 

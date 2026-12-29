@@ -36,6 +36,7 @@ function Client.new(game, config, devices)
         self.settings = style.settings.new(config, fonts)
         self.settings:apply(self)
     end
+    if style.photos then self.photos = style.photos.new(fonts) end
     if style.gestures then self.gestures = style.gestures.new(fonts, self.dispatch) end
     if style.editor then self.editor = style.editor.new(config, fonts) end
     return self
@@ -135,6 +136,7 @@ end
 function Client:control(dt)
     local editing = self.editor and self.editor.active
     local settings = self.settings
+    if self.photos then self.photos:update(self) end
     if self.session.closed then
         if settings and settings.active then settings:cancel() settings:apply(self) end
         if self.camera then self.camera:capture(false) end
@@ -158,6 +160,8 @@ function Client:control(dt)
         self.editor:control(dt)
         if self.editor.leave then self.quit = true end
         self.editor:sync(self.session)
+    elseif self.photos and self.photos:control(self, dt) then
+        automatic = false
     else
         local consumed
         if self.hud and self.hud.control then
@@ -179,7 +183,7 @@ function Client:control(dt)
     end
     self.session:move(x, z, run, control)
     local modal = (settings and settings.active) or (self.editor and self.editor.active)
-    modal = modal or (self.gestures and self.gestures.active)
+    modal = modal or (self.gestures and self.gestures.active) or (self.photos and self.photos.mode)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
     local device = self.hud and self.hud.device
     if self.camera then self.camera:capture(ready and not device and not paused) end
@@ -205,15 +209,17 @@ function Client:render(time, capture)
         end
         if self.style.packages then self.style.packages(self, self.session.players[player.id]) end
         local defer = window.backend ~= nil
-        afterSubmit = self.scene:update(player, self.actors.visible, time, capture ~= nil, defer)
+        local warmup = self.photos and self.photos:prepare(self, player)
+        afterSubmit = self.scene:update(player, self.actors.visible, time, warmup or capture ~= nil, defer)
         local anchor
         if self.style.viewpoint then
             anchor = self.style.viewpoint(self.camera, self.session.players[player.id], self.scene.avatars[player.id])
         end
         self.camera:place(self.world, anchor or player)
         self.scene:render(player, self.actors.visible, self.camera, time)
+        if self.photos then self.photos:expose() end
         local packs = self.session.packages
-        if packs and packs.preview and not self.hud.device and not paused and not self.session.closed then
+        if packs and packs.preview and not (self.photos and self.photos.mode) and not self.hud.device and not paused and not self.session.closed then
             local a = (packs.preview.target or packs.preview.removed).anchor
             if (player.x-a.x)^2 + (player.z-a.z)^2 < 32^2 then packs.preview.displayed = true end
         end
@@ -224,16 +230,23 @@ function Client:render(time, capture)
         local listening = player and not paused and not self.session.closed and window.focused()
         self.sound:update(self, listening and player or nil, time)
     end
-    if not paused and self.settings and self.settings.active and player then
+    local photo = self.photos and self.photos.mode
+    if photo and player and not paused then
+        self.photos:render(self.session)
+    elseif not paused and self.settings and self.settings.active and player then
         self.settings:render(self.scene.lens ~= nil)
     elseif not paused and self.gestures and self.gestures.active and player then
         self.gestures:render()
     elseif not paused and not editing then
         self.hud:present(self.style.view(self), time)
     end
-    if player and self.hud and self.hud.notice then self.hud:notice(inbox, editing and self.editor, player) end
+    if player and not photo and self.hud and self.hud.notice then
+        self.hud:notice(inbox, editing and self.editor, player)
+        if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end
+    end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish(afterSubmit)
+    if self.photos then self.photos:finish(self) end
 end
 
 function Client:close()

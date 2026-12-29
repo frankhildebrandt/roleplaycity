@@ -29,6 +29,18 @@ function Camera:look(turn, tilt, zoom)
     self.zoom = math.max(2, math.min(5.5, self.zoom - zoom * 0.35))
 end
 
+-- Use the same orbit and zoom when a modal view owns the other actions.
+function Camera:orbit(dt)
+    local drag, speed = self:drag(), self.sensitivity or 0.004
+    local dx, dy = input.delta()
+    local function axis(positive, negative)
+        return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
+    end
+    self:look(axis(key.right, key.left) * dt * 2.2 + (drag and dx * speed or 0),
+              axis(key.down, key.up) * dt * 1.2 + (drag and dy * speed * (self.inverted and -1 or 1) or 0),
+              input.wheel())
+end
+
 function Camera:place(world, player)
     local dx, dz = math.sin(self.yaw), -math.cos(self.yaw)
     local ground = player.ground or world:height(player.x, player.z)
