@@ -35,7 +35,7 @@ Neue und bestehende Profile bekommen einmalig **500 € Bargeld** und **5.000 �
 - **Bar kaufen** nutzt die Geldbörse, **Mit Karte kaufen** das Bankkonto. Kleidung bleibt kostenlos.
 - **Einzahlen** und **Abheben** verschieben Geld zwischen Geldbörse und Bankkonto. Stell dich vor einen Automaten der Inselbank oder geh bei Korn & Koje an die Kasse. Öffne **I → B → Geld**. Außerhalb der Reichweite zeigt dir die Auswahl **Standorte** den Weg.
 - Für eine Zahlung an eine andere Figur tauscht ihr zuerst über **P → Kontakte** eure Telefonnummern aus. Für **Bargeld geben** braucht ihr Sichtkontakt auf derselben Ebene und höchstens 3,25 Meter Abstand. **Überweisen** geht am Automaten und an der Kasse von Korn & Koje auch an entfernte Kontakte. Der Empfänger muss online sein.
-- Wähle die Person, gib zum Beispiel `12,50` ein und drücke **Prüfen**. Kontrolliere Name, Telefonnummer und Betrag. Erst **Bestätigen** sendet die Zahlung. Bei einem Verbindungsabbruch prüfe nach dem Wiederbeitritt zuerst deinen Bestand. Telefonnummern gelten für die aktuelle Verbindung.
+- Wähle die Person, gib zum Beispiel `12,50` ein und drücke **Prüfen**. Kontrolliere Name, Telefonnummer und Betrag. Erst **Bestätigen** sendet die Zahlung. Bei einem Verbindungsabbruch prüfe nach dem Wiederbeitritt zuerst deinen Bestand. Die [Rufnummer](smartphone.md) bleibt bei der Figur. Nach einem Neuanfang müsst ihr erneut Nummern tauschen.
 - Jede Geldbörse und jedes Konto kann bis zu 999.999,99 € enthalten. Passt das Grundgehalt nicht vollständig aufs Konto, bleibt es fällig. Schaffe Platz, zum Beispiel durch eine Abhebung. Der Server holt die Gutschrift automatisch nach.
 
 ### Geldautomaten der Inselbank
