@@ -83,4 +83,5 @@ for key, list in pairs(Alleys.tiles) do
     end
 end
 print(("Checked %d walkway centres with the parked fleet"):format(samples))
+require("tests.alley_steps")
 require("tests.alley_mesh")

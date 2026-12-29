@@ -76,7 +76,8 @@ function Joinery.door(k, x, z, paint, shop, fan)
         k:panel(u, 0.49, z+s*0.197, w*0.365, 0.52, k.iron)
         k:panel(u, 0.49, z+s*0.213, w*0.307, 0.44, paint)
     end
-    k:box(x, 0.052, z+s*0.258, w+0.42, 0.19, 0.38, stone)
+    -- Keep the tread at 14.7 cm and embed the downhill edge in the sloping apron.
+    k:box(x, -0.023, z+s*0.258, w+0.42, 0.34, 0.38, stone)
     k:box(x+s*(w/2-0.082), 1.101, z+s*0.222, 0.078, 0.281, 0.108, Joinery.brass)
     if fan then
         k:panel(x, 0.978, z+0.21, 0.38, 0.086, Joinery.brass)

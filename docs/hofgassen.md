@@ -21,6 +21,11 @@ Die [Anschlüsse bespielbarer Gebäude](../games/linden/island/alleys/venues.lua
 beginnen an der letzten Diele oder Pflasterreihe des Modells. Das betrifft auch
 Gartentore, Hinterausgänge und den Seiteneingang der Klinik.
 
+An Reihenhäusern bekommen auch die rückwärtigen Türen einen Rahmen und eine
+Steinstufe. Die Trittfläche sitzt 14,7 cm über dem Gebäudeniveau. Am Hang reicht
+die Unterseite der Stufe bis in das Pflaster hinein. In der Ferne bleibt die
+Tür als farbiges Feld in der Fassade sichtbar.
+
 Für neue Bepflanzung und Ausstattung prüft
 `require("games.linden.island.alleys").near(x, z, radius)` eine Kreisscheibe
 in Weltmetern gegen Wege, Absätze und Einfassungen. Ohne Radius genügt ein
@@ -60,6 +65,8 @@ im Weg stehen und ob der Pflanzplan die Laufwege freihält.
 
 Der [Geometrietest](../tests/alley_mesh.lua) prüft die vollständige Abdeckung
 aller Wegstücke, ihre Schnittkanten, Höhe und Neigung sowie die Fahrbahnränder.
+Der [Stufentest](../tests/alley_steps.lua) gleicht 1.439 modellierte Türstufen
+mit ihren Absätzen und der Höhe des Pflasters ab.
 Der [verdeckte Grafiktest](../tests/alleys_graphics.lua) speichert 19 Ansichten,
 misst den Kontrast zwischen Klinker und Rasen im Kapitänshof und prüft fünf
 Blickrichtungen in je acht leicht versetzten Bildern auf Flimmern.

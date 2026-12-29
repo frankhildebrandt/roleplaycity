@@ -12,11 +12,11 @@ local function windows(face, p, y, width, n, h, door)
     local k, z = face.kit, face.offset
     local spacing = width/n
     local w = math.min(spacing * (p.business and 0.71 or 0.56), 2.24)
-    if door then
+    if door and k.detail > 1 then
         face:row(0.55, 1, n, spacing, w, function(_, col) return col == 0 and p.paint or p.wall end)
     end
     face:row(y, h, n, spacing, w, function(x, col)
-        if door and col == 0 then return p.paint end
+        if door and col == 0 then return k.detail > 1 and p.paint or p.wall end
         return Joinery.glass(k, x, y, z)
     end)
     if k.detail > 1 then return end
@@ -24,7 +24,7 @@ local function windows(face, p, y, width, n, h, door)
     for i = 1, n do
         local x = (i - (n+1)/2) * spacing
         if x == 0 and door then
-            if s > 0 then Joinery.door(k, 0, z, p.paint, false) end
+            Joinery.door(k, 0, z, p.paint, false)
         else
             local frame = p.business and p.paint or Joinery.white
             k:panel(x, y, z + s*0.056, 0.072, h, frame)
