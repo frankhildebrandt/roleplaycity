@@ -1,5 +1,4 @@
 local M = require("games.linden.scenery.materials")
-local Paint = require("games.linden.scenery.traces.paint")
 local Spill = require("games.linden.scenery.traces.models.spills")
 local iron, zinc = M.iron+0x323838, M.iron+0x7d827e
 local safety = M.iron+0xc39335
@@ -29,7 +28,6 @@ local function island(k)
         if k.detail < 2 then
             k:rod(s*4.87,3.51,-0.52,s*4.87,4.77,1.76,0.094,iron)
             k:post(s*7.42,0.88,0.62,0.15,0.19,iron)
-            Paint.sheet(k,s*3.38,0.042,3.9,5.94,0.16,M.chalk+0xbd9448)
         end
         if k.detail == 0 then Spill.oelhaut(k:at(s*3.71,0.036,2.86,41*s)) end
     end

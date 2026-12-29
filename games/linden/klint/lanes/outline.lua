@@ -20,8 +20,10 @@ local function span(edges,r,side,nearby)
     local bx,bz,following = endpoint(r,r.path[r.index+1],side)
     local function point(x,z,nx,nz)
         x,z = x+nx*3.5,z+nz*3.5
-        local h,w = Roads.clearance(nearby,x,z,previous,following)
-        return {x=x,z=z,nx=nx*w,nz=nz*w,h=h,quay=r.path.quay}
+        local h,w,depth = Roads.clearance(nearby,x,z,previous,following)
+        local urban = not r.path.quay and r.path[2] and z<13014 and (x<408 or z<12500)
+        return {x=x,z=z,nx=nx*w,nz=nz*w,h=h,quay=r.path.quay,
+                depth=urban and math.max(1.5,depth or 0) or 1.5}
     end
     local function emit(a,b)
         if a.h+b.h==0 then return end
@@ -34,7 +36,7 @@ local function span(edges,r,side,nearby)
     for i=1,n do
         local t = i/n
         local b = point(r.x+(r.u-r.x)*t,r.z+(r.v-r.z)*t,ax+(bx-ax)*t,az+(bz-az)*t)
-        if i>1 and (b.h~=last.h or last.h~=a.h or abs(last.x-a.x)+abs(last.z-a.z)>21) then
+        if i>1 and (b.depth~=last.depth or last.depth~=a.depth or b.h~=last.h or last.h~=a.h or abs(last.x-a.x)+abs(last.z-a.z)>21) then
             emit(a,last)
             a=last
         end

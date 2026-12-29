@@ -187,3 +187,7 @@ Die [sechs Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marke
 In den Wartehallen und am ZOB hängen Hochformate von Signal, Morrow’s, Langford
 und Vega. Mercer Marine und Cutler & Pike nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
+
+In der Ladenpassage von Ironhook Field zeigen die [runden Litfaßsäulen](../examples/klint_ads/README.md#runde-litfaßsäulen) je drei Motive. Das Neon-M des Marsh Motel und die Liniengrafik von Klint Transit führen die Marken der Vorfahrt in die Halle.
+
+Der [Conway-Schalter](../games/linden/klint/transit/conway.lua) hat eine offene Durchreiche, eine Schlüsselwand und eine ockerfarbene Blende. Den hellen Schlüssel tragen auch die Ausleger über den [Rückgabebuchten](../games/linden/klint/rental/returns.lua). Die goldene Umrandung zeigt die Parkposition. Auf der Karte kennzeichnet derselbe Schlüssel alle sieben Stellen.

@@ -15,4 +15,6 @@ return function(objects)
             mount(faces[i%4+1],p.x+1.996*c-0.765*s,0.59,p.z-1.996*s-0.765*c,p.degrees)
         end
     end
+    objects:place("klint_column_city",{x=88.65,z=13094.2,yaw=-90})
+    objects:place("klint_column_travel",{x=89.48,z=13087.25,yaw=-62})
 end

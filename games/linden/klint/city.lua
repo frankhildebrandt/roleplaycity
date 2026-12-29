@@ -182,6 +182,7 @@ function City.label(fonts, cell)
     Guide.label(fonts,cell)
     Nightlife.label(fonts,cell)
     Arcade.label(fonts,cell)
+    Lanes.label(fonts,cell)
     Old.label(fonts,cell)
     for _, b in ipairs(cell.houses) do
         if b.store then Retail.label(fonts,b.store) end

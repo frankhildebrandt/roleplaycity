@@ -56,3 +56,19 @@ Die Tabelle zählt nur die Dreiecke aus `build`. In der Nähe bestehen die Radl�
 ## Prüfung
 
 `luajit tests/touring.lua` prüft die [Geometrie](../tests/touring_mesh.lua) aller drei Stufen auf gültige Dreiecke, Kollisionsmaße, Radfreiraum und Lackfarben. In der Nahstufe tastet der Test die Hüllkurve des gelenkten Reifens mit 1 cm Reserve ab. Weitere Prüfungen gelten den Rundungen, den Montageflächen, der Trennwand zum Motorraum und den Sichtlinien am Fahrersitz.
+
+## Conway Car Rental auf Klint
+
+An der öffentlichen Vorfahrt von Ironhook Field öffnest du mit **E** bei Avery Cole die Fahrzeugauswahl. Wechsle die Klasse mit den Pfeiltasten und bestätige mit **Enter**. Das Spiel bucht die Kaution und den ersten Miettag vom Bankkonto ab, sobald eine freie Bucht feststeht. Der Beleg nennt die Nummer der Bucht. Nur du kannst deinen Mietwagen mit **E** übernehmen.
+
+| Modell | Kaution | Je angefangene 24 Stunden | Je Kilometer |
+| --- | ---: | ---: | ---: |
+| Reetwerft Luv S | 100 € | 25 € | 0,30 € |
+| Sielwerk Vesper | 150 € | 40 € | 0,40 € |
+| Sielwerk Förde | 200 € | 50 € | 0,50 € |
+
+Die [Mietzeit](../games/linden/klint/rental/tariff.lua) beginnt mit der Übergabe und läuft auch offline. Nach einem Verbindungsabbruch kannst du bei Avery ohne erneute Anzahlung einen Ersatzwagen der gleichen Klasse abholen oder an jeder Station abrechnen. Der Vertrag behält die bisherige Strecke und den Mietbeginn.
+
+Zum Zurückgeben parkst du in der goldenen Markierung und steigst mit **E** aus. Am Flughafen nutzt du eine der drei Buchten und sprichst Avery mit **E** an. An den Automaten in Mist Wharf, Klint Central, Crown Point, Slate Row, Ashbank und Spindle Yard öffnest du mit **F** die Abrechnung. Auf der Karte findest du sie am goldenen Schlüssel. Bestätige die Rückgabe mit **Enter**.
+
+Conway zieht weitere Miettage und die gefahrenen Kilometer von der Kaution ab. Der Kilometerbetrag wird erst für die Gesamtstrecke auf Cent gerundet. Du erhältst den Rest auf dein Bankkonto oder zahlst die Differenz. Bei einem Kleinwagen kosten 12,84 Kilometer am ersten Tag 3,85 € zusätzlich zu den 25 € Tagesmiete. Von 100 € Kaution erhältst du dann 96,15 € zurück.

@@ -20,6 +20,10 @@ for _, coast in ipairs(Plan.coasts) do
             local x,z = a.x+t*dx,a.z+t*dz
             if z < 12500 or (x < 408 and z < 12920) or not Grounds.clear(x,z,5) then
                 local wall = {x=x,y=0,z=z,w=length/n,yaw=math.atan2(-dz,dx)}
+                -- Keep the cap below the deck where an angled approach crosses the quay.
+                for j=-2,2 do
+                    if Plan.deck(x+j*dx/(4*n),z+j*dz/(4*n)) then wall.y=-0.16 break end
+                end
                 walls:add(wall,x+24,z+24,x+24,z+24)
             end
         end

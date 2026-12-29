@@ -137,3 +137,84 @@ local destination = bus.options[bus.row]
 bus:ride()
 assert(not ui.admin.menu and routes.near(ui.me).id == destination)
 print("PASS Ironhook local bus ride")
+
+-- Tab must work after hot reload, even while the local tester is inside arrivals.
+ui.me.x,ui.me.z = 85.65,13093.91
+run(12)
+local pressed,focused = input.pressed,window.focused
+local function press(code)
+    window.focused = function() return true end
+    input.pressed = function(k) return k==code end
+    assert(ui.admin:control())
+    input.pressed,window.focused = pressed,focused
+end
+press(key.tab)
+assert(ui.admin.menu.map.active)
+press(key.tab)
+assert(not ui.admin.menu)
+press(key.tab)
+press(key.down)
+local map = ui.admin.menu.map
+local target = require("games.linden.map.layout").groups[map.group][map.index]
+assert(target.id=="klintcentral")
+run(2,"klint-map")
+press(key.enter)
+assert(not ui.admin.menu and (ui.me.x-target.x)^2+(ui.me.z-target.z)^2<16)
+run(2,"klint-arrival")
+print("PASS Ironhook local Tab and fast travel")
+
+-- Exercise the ordinary cashier in the hot-reloaded lab, from the airport to a remote return.
+local locations = require("games.linden.klint.rental.locations")
+ui.me.x,ui.me.z,ui.me.yaw = 131.235,13036.683,math.pi
+ui.camera.yaw,ui.camera.pitch = -math.pi,0.12
+run(15,"conway-local")
+local bank = ui.me.economy.bank
+press(string.byte("E"))
+press(key.right)
+press(key.left)
+run(2,"conway-offer")
+press(key.enter)
+local rental = assert(ui.me.rental,ui.admin.menu.note)
+assert(ui.me.economy.bank==bank-12500 and ui.session.inbox.rental==rental.id)
+run(2,"conway-pickup")
+press(key.enter)
+assert(not ui.admin.menu)
+ui.me.x,ui.me.z = rental.x-1.49,rental.z
+run(12,"conway-car")
+assert(ui.sim:action(ui.me,"use"))
+rental.speed = 3
+assert(not ui.packs.reloadMap() and ui.me.rental==rental)
+rental.speed = 0
+ui.me.economy.lease.meters = 430.5
+assert(ui.packs.reloadMap())
+assert(ui.me.rental~=rental and ui.me.rental.x==rental.x and ui.me.rental.z==rental.z)
+rental = ui.me.rental
+assert(ui.me.economy.bank==bank-12500 and ui.me.economy.lease.meters==430.5)
+assert(ui.me.state.car==rental.id and rental.driver==ui.me.id and ui.session.inbox.rental==rental.id)
+local pump = require("games.linden.island.stations").ironhook
+rental.x,rental.z,rental.yaw,rental.energy = pump.x,pump.z,pump.yaw,0.6
+rental.y = ui.world:height(pump.x,pump.z)
+ui.camera.yaw = -pump.yaw
+run(12)
+press(string.byte("F"))
+press(0)
+run(2,"conway-card")
+assert(ui.admin.menu.offer.card and ui.admin.menu.offer.price==0)
+press(key.enter)
+assert(rental.energy==1 and ui.me.economy.bank==bank-12500)
+press(key.enter)
+assert(not ui.admin.menu and ui.sim:action(ui.me,"use"))
+local s = locations.stations[1]
+rental.x,rental.z,rental.yaw,rental.y = s.x,s.z,s.yaw,ui.world:height(s.x,s.z)
+ui.me.economy.lease.meters = 12840
+ui.me.x,ui.me.z,ui.me.yaw = s.terminalX+1.3,s.terminalZ,math.pi/2
+ui.camera.yaw,ui.camera.pitch = -math.pi/2,0.17
+run(12)
+press(string.byte("F"))
+run(2,"conway-bill")
+press(key.enter)
+assert(not ui.me.rental and not ui.session.inbox.rental and ui.me.economy.bank==bank-2885)
+run(2,"conway-returned")
+press(key.enter)
+assert(not ui.admin.menu)
+print("PASS Conway local rental and Mist Wharf refund")

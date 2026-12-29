@@ -1,3 +1,4 @@
+local Surface = require("games.linden.klint.lanes.surface")
 local Buckets = require("engine.world.buckets")
 local patches = Buckets.new(4)
 local min,max = math.min,math.max
@@ -10,6 +11,24 @@ function Height:tri(x,y,z,u,v,w,p,q,r)
     if math.abs(det)<1e-8 then return end
     local face = {x,z,y,bz/det,-bx/det,-az/det,ax/det,v-y,q-y}
     patches:add(face,min(x,u,p),min(z,w,r),max(x,u,p),max(z,w,r))
+end
+
+-- Store the same rotated footprints as the renderer, independent of tile streaming.
+function Height.deck(p,length,width,y)
+    local x,z = p.x,p.z
+    local c,s = p.c or 1,p.s or 0
+    local u,v = length*c/2,-length*s/2
+    local a,b = width*s/2,width*c/2
+    Height:tri(x-u-a,y,z-v-b,x-u+a,y,z-v+b,x+u+a,y,z+v+b)
+    Height:tri(x-u-a,y,z-v-b,x+u+a,y,z+v+b,x+u-a,y,z+v-b)
+end
+
+function Height.corner(x,z)
+    local y = Surface.bend
+    for i=1,16 do
+        local a,b = (i-1)*math.pi/8,i*math.pi/8
+        Height:tri(x,y,z,x+3.5*math.cos(a),y,z+3.5*math.sin(a),x+3.5*math.cos(b),y,z+3.5*math.sin(b))
+    end
 end
 
 function Height.lift(x,z)

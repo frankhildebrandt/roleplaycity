@@ -98,12 +98,23 @@ end
 local fittings={}
 for _,item in ipairs(world.objects.all) do
     local id=item.shape.id
-    if id:match("^ironhook_") then
+    if id:match("^klint_column_") then
+        assert(item.y==0.026 and #item.shape.colliders==6)
+        for i=0,11 do
+            local a = i*math.pi/6
+            local c,s = math.cos(a),math.sin(a)
+            assert(world:blocked(item.x+c,item.z+s,Game.radius))
+            assert(not world:blocked(item.x+1.23*c,item.z+1.23*s,Game.radius))
+        end
+    end
+    if id:match("^ironhook_") or id:match("^klint_column_") then
         assert(item.fixed and #item.shape.levels==3,id)
         fittings[id]=(fittings[id] or 0)+1
         if id=="ironhook_seat_teal" then checkPad(item) end
     end
 end
+assert(fittings.klint_column_city==1 and fittings.klint_column_travel==1)
+
 -- The imported aircraft keeps the old wheel, wing and rotor clearances at its yaw.
 assert(fittings.ironhook_twin==1 and #world.objects.library.ironhook_twin.colliders==11)
 local c,s=math.cos(math.rad(-117)),math.sin(math.rad(-117))

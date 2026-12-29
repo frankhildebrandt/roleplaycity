@@ -89,7 +89,8 @@ local street, deck = fleet.list[25], fleet.list[26]
 local function parkOn(car, y)
     car.x, car.y, car.z, car.yaw = 340, y, 12170.3, -math.pi/2
 end
-parkOn(street, 0)
+local asphalt = require("games.linden.klint.sidewalk").road
+parkOn(street, asphalt)
 parkOn(deck, 9)
 local below, above = approach(street), approach(deck, 2)
 local pair = {below, above}
@@ -99,7 +100,8 @@ assert(Game.action(world, below, pair, "use") and below.state.car == street.id)
 for _ = 1, 240 do
     for _, driver in ipairs(pair) do assert(fleet:step(driver, forward, 1/60)) end
 end
-assert(street.speed == 14 and deck.speed > 14 and street.y == 0 and deck.y == 9)
+assert(street.speed == 14 and deck.speed > 14 and street.y == asphalt and deck.y == 9)
+assert(street.y == world:height(street.x, street.z))
 assert(below.state.floor == 0 and above.state.floor == 3)
 
 -- A reconnect uses the last safe door position on the driver's own carriageway.

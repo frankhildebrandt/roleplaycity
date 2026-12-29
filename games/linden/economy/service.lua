@@ -72,7 +72,7 @@ local function transfer(exchange, player, draft, here, verb, number, amount)
 end
 
 local function request(exchange, player, here, data)
-    if data == "view" then return "ready" end
+    if data == "view" or data == "conway" then return "ready" end
     local revision, action = data:match("^(%d+) (.+)$")
     if not revision or #data > 72 then return "invalid" end
     if revision ~= tostring(player.economy.revision) then return "changed" end
@@ -80,6 +80,9 @@ local function request(exchange, player, here, data)
     if action:sub(1, 8) == "service " then return Assistance.buy(exchange.sim, player, action, draft, commit) end
     if action:sub(1, 5) == "tune " then return Garage(exchange.sim, player, action, draft, commit) end
     if Actions.busy(player) then return "busy" end
+    if action:sub(1,5) == "rent " then
+        return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
+    end
     if action:match("^quick ") and Actions.handsBusy(player) then return "busy" end
     local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
     if verb == "give" or verb == "wire" then
@@ -107,6 +110,9 @@ function Service.receive(exchange, player, data)
     player.tradeCredits, player.tradeTick = credits - 1, sim.tick
     local here = Places.at(sim.world, player)
     local status = request(exchange, player, here, data)
+    if data == "conway" or data:match("^%d+ rent ") then
+        exchange.send(player.id, ("conway %d %d"):format(player.rental and player.rental.id or 0, clock.unix()))
+    end
     exchange.send(player.id, prefix .. ("state %s %s %s"):format(status, here or "-", Record.encode(player.economy)))
 end
 

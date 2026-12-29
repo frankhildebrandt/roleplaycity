@@ -18,12 +18,12 @@ local function drive(x, z, yaw, length)
     assert(fleet:use(driver, {driver}) and driver.state.car == car.id)
     while (car.x-x)^2 + (car.z-z)^2 < length^2 do
         assert(fleet:step(driver, forward, 1/60))
-        if car.speed <= 0 or car.y ~= 0 or driver.state.floor ~= 0 then
+        if car.speed <= 0 or car.y < 0 or car.y > 0.06 or driver.state.floor ~= 0 then
             error(("Blocked street in %s at %.2f / %.2f, height %.2f")
                 :format(Plan.district(car.x, car.z), car.x, car.z, car.y))
         end
     end
-    assert(car.speed == 14 and car.damage == 0)
+    assert(car.speed == 14 and car.damage == 0,car.speed)
     lanes, metres = lanes+1, metres+length
 end
 
@@ -61,10 +61,46 @@ for x = 216, 600, 96 do
 end
 for _, x in ipairs({120, 696}) do along(x, 11688, 12264) end
 for _, bridge in ipairs(Plan.bridges) do across(bridge.z, bridge.x-96, bridge.x+96) end
+-- Drive out of Five Points on each right-hand lane and walk back over its crossing.
+local centre = require("games.linden.klint.lanes.points")
+local arms = require("games.linden.klint.lanes.roads").arms
+assert(#arms==5)
+for _,a in ipairs(arms) do
+    local c,s = math.cos(a),math.sin(a)
+    local function at(d,r)
+        return centre.x+c*d-s*r,centre.z+s*d+c*r
+    end
+    local x,z = at(-6,1.7)
+    drive(x,z,-math.pi/2-a,32)
+    local walker = Game.spawn(1,"Gast")
+    walker.x,walker.z = at(14,-4.6)
+    world:move(walker,-9.2*s,9.2*c,Game.radius)
+    local u,v = at(14,4.6)
+    assert(math.abs(walker.x-u)<0.001 and math.abs(walker.z-v)<0.001)
+    for side=-1,1,2 do
+        for d=0,21 do assert(world:height(at(d,side*1.7))==0.049) end
+        assert(world:height(at(14,side*3.65))<0.07)
+        assert(world:height(at(16,side*3.65))>0.15)
+        assert(world:height(at(18.1,side*5.35))>0.15)
+    end
+end
 print(("Klint · %d street lanes, %.2f km at ground level"):format(lanes, metres/1000))
 
 -- The sampled foot height must agree with the curb, including its driveway openings.
 local height, sample = world.terrain.height, world.terrain.sampler()
+for _,p in ipairs({{88.709,12804.503,0.049},{71.043,12784.806,0.172},{354,11784,0.03},
+                   {88.75,13097.872,0.026},{84,13053,0.043},{248,12024,0.11},{-250,13031,0.049}}) do
+    assert(math.abs(height(p[1],p[2])-p[3])<1e-6 and sample(p[1],p[2])==height(p[1],p[2]),p[1])
+end
+for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
+    if b.number then
+        for _,offset in ipairs({0.38,0.8,1.3,1.7}) do
+            local d = b.d/2+offset
+            local h = height(b.x+b.sin*d,b.z+b.cos*d)
+            assert(h>=0.171 and h<=0.191,b.address)
+        end
+    end
+end
 for _,point in ipairs({{118,13024},{355,11776.5},{333,11777.75},{-220,11791.5},{408+7.5,12318}}) do
     local x,z=point[1],point[2]
     local h=height(x,z)
@@ -76,7 +112,7 @@ for _,path in ipairs(require("games.linden.klint.expressway.feeds").paths) do
     local p=path[1].y==0 and path[1] or path[#path]
     local q=path[1].y==0 and path[2] or path[#path-1]
     local x,z=p.x+(p.x-q.x)*2.1,p.z+(p.z-q.z)*2.1
-    assert(height(x,z)==0,("Curb across a ramp at %g, %g"):format(x,z))
+    assert(height(x,z)<=0.052,("Curb across a ramp at %g, %g"):format(x,z))
 end
 
 require("tests.klint_bevel")

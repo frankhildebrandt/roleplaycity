@@ -1,7 +1,9 @@
 local Plan = require("games.linden.klint.plan")
 local access = require("games.linden.klint.transit.access")
 -- The ferry approach continues the avenue beyond the last regular block.
-local Roads = {lanes={unpack(Plan.lanes)}}
+local Landing = require("games.linden.klint.lanes.landing")
+local Roads = {entries={Landing.entry(Plan.links[1]),Landing.entry(Plan.links[2])}}
+Roads.lanes,Roads.arms = require("games.linden.klint.lanes.points").split(Plan.lanes)
 Roads.lanes[#Roads.lanes+1] = {
     name="Ferry Approach",style="quay",points={{x=408,z=11530},{x=408,z=11592}},
 }
@@ -28,8 +30,9 @@ local function forecourt(roads)
     dropped(104,13028,114,13028,3.69)
     dropped(-124.5,13021,-124.5,13039,3.65)
     dropped(41,13027.5,41,13039,3.65)
-    dropped(125,13031,125,13039,3.65)
+    dropped(124.1,13031,124.1,13039,5.2)
     dropped(156,13031,156,13023,3)
+    for _,x in ipairs({167,187}) do dropped(x,13031,x,13039,3.8) end
 end
 
 -- Keep the quay roads in their original order so their shared vertices form a single bend.
@@ -42,8 +45,9 @@ function Roads.build()
             add(roads,a.x,a.z,b.x,b.z,3.5,path,i-1)
         end
     end
-    for _,link in ipairs(Plan.links) do
-        add(roads,link.a.x,link.a.z,link.b.x,link.b.z,3.5,{},1)
+    for i,link in ipairs(Plan.links) do
+        local a = Roads.entries[i] or link.a
+        add(roads,a.x,a.z,link.b.x,link.b.z,3.5,{},1)
     end
     local path = {quay=true}
     for _,span in ipairs(access) do
@@ -75,7 +79,7 @@ function Roads.near(roads,road)
 end
 
 function Roads.clearance(nearby,x,z,previous,following)
-    local gap,ramp = 1.58,1.58
+    local gap,ramp = 3.8,1.58
     for _,r in ipairs(nearby) do
         if r~=previous and r~=following then
             local dx,dz = x-r.x,z-r.z
@@ -94,7 +98,7 @@ function Roads.clearance(nearby,x,z,previous,following)
             end
         end
     end
-    return min(gap,ramp)/1.58,gap/1.58
+    return min(gap,ramp)/1.58,min(1,gap/1.58),min(3.66,gap*0.96)
 end
 
 return Roads

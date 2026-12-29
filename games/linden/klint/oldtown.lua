@@ -2,6 +2,7 @@ local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local Kit = require("games.linden.scenery.buildings.kit")
 local Shops = require("games.linden.klint.oldtown.shops")
+local Stoop = require("games.linden.klint.oldtown.stoop")
 local draw = require("games.linden.klint.oldtown.front")
 local Old = {houses = require("games.linden.klint.oldtown.rows")()}
 local horizon = {x=0,z=0}
@@ -32,6 +33,7 @@ function Old.draw(g,cell,detail)
         k.b, k.panel = b, Kit.panel
         local first = g:vertexCount()
         draw(k,b)
+        if b.plaque and detail<2 then Stoop.draw(k,b) end
         if detail < 2 then g:wallUV(first,k.x,k.y,k.z,b.w,b.d) end
     end
 end
@@ -39,6 +41,7 @@ end
 function Old.label(fonts,cell)
     if not cell.oldtown then return end
     for _, b in ipairs(cell.oldtown) do
+        if b.plaque then Stoop.label(fonts,b) end
         if b.shop then Shops.label(fonts,b) end
     end
 end

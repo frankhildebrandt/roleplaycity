@@ -38,6 +38,8 @@ end
 
 function Parcels.index()
     local index = Buckets.new(48)
+    local star = require("games.linden.klint.lanes.points")
+    Parcels.reserve(index,Parcels.box(star.x,star.z,25,25,1,0))
     Parcels.reserve(index,Parcels.box(-70,13189,654,350,1,0))
     for _, p in ipairs(require("games.linden.klint.shipyard").lots) do
         Parcels.reserve(index,Parcels.box(p.x,p.z,p.w,p.d,1,0))

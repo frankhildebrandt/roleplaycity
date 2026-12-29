@@ -75,6 +75,11 @@ local function advance(fleet, car, right, gas, brake, dt)
     end
     car.x, car.y, car.z, car.yaw, car.speed = x, y, z, yaw, nextSpeed
     Ride.update(fleet.world, car, dt, last, side)
+    local renter = car.keeper
+    if renter and renter.rental == car then
+        local lease = renter.economy.lease
+        lease.meters = lease.meters + math.abs(distance)
+    end
     car.wheel = Chassis.angle(car.wheel - distance / spec.radius)
     if spec.crank then car.crank = Chassis.angle(car.crank - distance / (2.5 * spec.radius)) end
 end

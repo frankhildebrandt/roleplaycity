@@ -1,3 +1,4 @@
+local anchor = require("games.linden.klint.oldtown.anchor")
 local berths = require("games.linden.klint.oldtown.berths")
 local Plan = require("games.linden.klint.plan")
 local Parcels = require("games.linden.klint.oldtown.parcels")
@@ -62,7 +63,7 @@ local function frontage(index,lane,sign,houses)
     local length, sample = path(lane.points)
     local a = lane.points[1]
     local seed = floor(a.x*47+a.z*113+sign*199)%65521
-    local at = 2+seed%5
+    local at,number = 2+seed%5,sign==1 and 1 or 2
     while at+9 <= length do
         seed = (seed*173+1879)%65521
         local w = math.min(length-at,9.4+seed%13*0.61)
@@ -72,10 +73,13 @@ local function frontage(index,lane,sign,houses)
         local span = math.sqrt(dx*dx+dz*dz)
         if span >= w*0.93 then
             local b = parcel(index,lane,seed,(x+u)/2,(z+v)/2,w,sign*dx/span,-sign*dz/span)
-            if b then houses[#houses+1] = b end
+            if b then
+                b.address = number.." "..lane.name
+                houses[#houses+1] = b
+            end
         end
         local gap = breakers(x,z) and 9+seed%11 or (seed%9 == 0 and 3.8 or 0.53)
-        at = at+w+gap
+        at,number = at+w+gap,number+2
     end
 end
 
@@ -95,12 +99,16 @@ local function courtyard(index,b)
         rear = try(5.8,4.2)
         if rear then rear.h, rear.seed, rear.shed = 3.4,b.seed,true end
     end
-    if rear then Parcels.reserve(index,rear) end
+    if rear then
+        rear.address = b.address.." Rear"
+        Parcels.reserve(index,rear)
+    end
     return rear
 end
 
 return function()
     local houses, index = {}, Parcels.index()
+    anchor(index,houses)
     local shop = 1
     for _, lane in ipairs(Plan.lanes) do
         local first = #houses+1

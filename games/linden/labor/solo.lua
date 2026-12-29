@@ -125,15 +125,16 @@ end
 
 function Solo:badge(lab)
     require("games.linden.labor.badge")(lab, self.fonts, self.me)
+    if self.admin and require("games.linden.klint.rental.prompt")(self.admin:view(),self.fonts) then return end
     if self.admin and require("games.linden.klint.transit.routes").near(self.me) then
         return require("games.linden.klint.transit.menu").prompt(self, self.fonts)
     end
     local w, h = window.size()
-    local keys = self.admin and "I   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
+    local keys = self.admin and "Tab   Karte      I   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
     local note = self.note or (keys.."      R   Zum Start      M   MCP " ..
         (self.packs.bridge and "trennen" or "verbinden") .. "      F6   Foto      Esc   Ende")
-    overlay.rect(w/2-math.min(336,w/2-12), h-56, math.min(672,w-24), 34, 12, 0xdf11232a)
-    Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(640,w-48), "center")
+    overlay.rect(w/2-math.min(382,w/2-12), h-56, math.min(764,w-24), 34, 12, 0xdf11232a)
+    Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(732,w-48), "center")
 end
 
 function Solo.run(id)

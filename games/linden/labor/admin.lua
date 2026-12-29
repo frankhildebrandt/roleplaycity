@@ -7,7 +7,10 @@ Admin.__index = Admin
 -- A private, in-process menu. No gateway session or network transport exists in this laboratory.
 function Admin.new(ui)
     local self = setmetatable({ui=ui, fonts=ui.fonts}, Admin)
-    ui.sim.soloLab, ui.me.created = true, true
+    assert(not ui.sim.profiles)
+    ui.session.inbox = ui.sim.game.inbox.new()
+    if ui.me.rental then ui.session.inbox.rental = ui.me.rental.id end
+    ui.sim.soloLab, ui.me.soloLab, ui.me.created = true, true, true
     ui.me.teamRoles, ui.me.admin = {team=true, leadership=true}, {}
     self:send("admin view")
     return self
@@ -37,12 +40,41 @@ function Admin:bus(stop)
     self.menu = require("games.linden.klint.transit.menu").open(hud, stop)
 end
 
+-- Both the service counter and Conway use the normal economy protocol, in memory.
+function Admin:cashier()
+    local ui = self.ui
+    local inbox = ui.session.inbox
+    local exchange = {sim=ui.sim,send=function(_,message) inbox:receive(message) end}
+    return {
+        fonts=self.fonts,
+        dismiss=function() self.menu=nil end,
+        launch=function() self.menu=require("games.linden.labor.travel").new(ui) end,
+        send=function(_,data)
+            require("games.linden.economy.service").receive(exchange,ui.me,assert(data:match("^econ (.+)$")))
+        end,
+    }
+end
+
 function Admin:control()
     if self.menu then
         if self.menu:control(self:view()) then self.menu=nil end
         return true
     end
     if not window.focused() then return end
+    local station = require("games.linden.klint.rental.locations").pressed(self.ui.me)
+    if station then
+        self.menu = require("games.linden.klint.rental.menu").open(self:cashier(),self:view(),station)
+        return true
+    end
+    local car = self.ui.world.vehicles.list[self.ui.me.state.car]
+    if car and car.speed==0 and input.pressed(string.byte("F")) then
+        self.menu = require("games.linden.vehicles.counter").open(self:cashier(),self.ui.session.inbox,car)
+        return true
+    end
+    if input.pressed(key.tab) then
+        self.menu = require("games.linden.labor.travel").new(self.ui)
+        return true
+    end
     if input.pressed(string.byte("N")) then
         local stop = require("games.linden.klint.transit.routes").near(self.ui.me)
         if stop then self:bus(stop) return true end

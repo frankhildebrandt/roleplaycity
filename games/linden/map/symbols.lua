@@ -31,8 +31,8 @@ local function label(font, l, pin, accent)
 end
 
 -- Fuel pumps are landmarks. Keep the existing travel pins and their click targets free.
-local function pumps(font, l)
-    for _, site in ipairs(Atlas.stations) do
+local function pumps(font, l, stations)
+    for _, site in ipairs(stations or Atlas.stations) do
         local x, y = l:point(site)
         if y > 52 and l:label(x, y, 20, 20) then
             overlay.rect(x-10, y-10, 20, 20, 5, ink)
@@ -82,6 +82,31 @@ end
 
 -- A transfer stop can share a corner with a map pin. Keep the route numbers beside it.
 local offsets = {{0,0},{0,26},{0,-26},{26,0},{-26,0}}
+local function rentals(font,l)
+    local locations = require("games.linden.klint.rental.locations")
+    for i=0,#locations.stations do
+        local site = locations.stations[i] or locations.desk
+        local x,y = l:point(site)
+        if y>52 and y<l.bottom and x>0 and x<l.stage then
+            for _,offset in ipairs(offsets) do
+                local u,v = x+offset[1],y+offset[2]
+                if l:label(u,v,22,22) then
+                    overlay.rect(u-11,v-11,22,22,5,ink)
+                    overlay.circle(u-4,v,4.6,gold)
+                    overlay.circle(u-4,v,2.4,ink)
+                    overlay.line(u,v,u+8,v,2.4,gold)
+                    overlay.line(u+6,v,u+6,v+4,2.4,gold)
+                    if l.zoom>=3 then
+                        local name = i==0 and site.name or "Conway · "..site.name
+                        label(font,l,{site={name=name},x=u,y=v,radius=11})
+                    end
+                    break
+                end
+            end
+        end
+    end
+end
+
 local function busStops(font,l)
     if l.zoom < 2 then return end
     for _,p in ipairs(require("games.linden.klint.transit.routes").points) do
@@ -171,6 +196,8 @@ end
 function Symbols.draw(map, layout, player, time)
     markers(map, layout)
     if layout.klint then
+        rentals(map.fonts.bold,layout)
+        pumps(map.fonts.bold,layout,require("games.linden.island.stations").klint)
         busStops(map.fonts.bold,layout)
         streetNames(map.fonts.bold, layout)
     else

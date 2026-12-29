@@ -15,20 +15,15 @@ local junk = {bulk.matratze,bulk.waschmaschine,bulk.schublade,bulk.roehrenfernse
 local litter = {wrappers.faltkarton,wrappers.schmutzbeutel,wrappers.folienrest,wrappers.pizzaschachtel}
 
 -- Each tile owns one quadrant of a junction, including the waterfront halves without buildings.
-local function edge(x, z)
-    local _, style = Plan.district(x,z)
-    return Plan.block(x,z) and style ~= "park"
-end
-
 function Street.populate(cell)
     local x, z = cell.x, cell.z
     local sx, sz = Plan.quadrant(x,z)
     cell.sx, cell.sz = sx, sz
     local a, b = x+24*sx, z+24*sz
-    local here = edge(x,z)
-    cell.eastWest = here or edge(x,2*b-z)
-    cell.northSouth = here or edge(2*a-x,z)
-    if not here then return end
+    local lanes = Walk.lanes(x,z)
+    if not lanes then return end
+    cell.junction,cell.eastWest,cell.northSouth = true,lanes.row,lanes.column
+    if not Plan.block(x,z) or cell.style=="park" then return end
     cell.grit = cell.style == "estate" or cell.style == "tenement" or cell.style == "mill"
     cell.variant = math.floor(math.abs(math.sin(x*0.73 + z*0.41))*99991)
     local function post(u,v,w,d,h)
@@ -67,7 +62,7 @@ end
 
 -- Local u runs from the crossing to the middle of the block, v from the centreline to the curb.
 local function lane(k, s, t, seed, arcade, cuts, apron)
-    k:box(27*s,-0.06,3*t,42,0.18,6,asphalt)
+    k:box(27*s,Walk.road-0.09,3*t,42,0.18,6,asphalt)
     if cuts then Walk.draw(k,s,t,seed,cuts,apron) end
     if k.detail == 3 or arcade then return end
     k:box(30*s,0.034,0.156*t,36,0.007,0.105,M.chalk+0xbf913b)
@@ -90,12 +85,12 @@ local function lane(k, s, t, seed, arcade, cuts, apron)
 end
 
 function Street.draw(g, cell, detail)
-    if not cell.eastWest and not cell.northSouth then return end
+    if not cell.junction then return end
     local s, t = cell.sx, cell.sz
     local origin = {x=cell.x+24*s,y=0,z=cell.z+24*t,yaw=0}
     local k = Frame.new(g,detail == 3 and horizon or cell,origin,detail)
     local seed = cell.variant or 0
-    k:box(-3*s,-0.06,-3*t,6,0.18,6,asphalt)
+    k:box(-3*s,Walk.road-0.09,-3*t,6,0.18,6,asphalt)
     local walk = Walk.at(cell.x,cell.z)
     local arcade = origin.z == 12168 and (math.abs(cell.x-216)<96 or math.abs(cell.x-600)<96)
     local apron = walk and walk.apron and (cell.grit and M.pavers+0x615951 or M.flags+0x66645e)

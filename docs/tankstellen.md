@@ -123,3 +123,7 @@ einschließlich der Anfahrt aus der Stadt, der Nachtbeleuchtung, dreier
 Plakatflächen und des Südhafens mit gleichzeitig belegten Spuren. Acht leicht
 versetzte Kamerapositionen pro 3D-Ansicht prüfen auf Flimmern. Die Ansicht
 `karte` zeigt die beiden Stationen am Stadtrand.
+
+## Klint und die Conway-Tankkarte
+
+An der Vorfahrt von Ironhook Field und am Eastbank Depot gibt es je eine Tank- und eine Ladespur. Für den [Conway-Mietwagen](fahrzeuge-touren.md#conway-car-rental-auf-klint) gilt die Tankkarte automatisch an allen passenden Säulen. Stelle den Wagen in die Spur, halte an und drücke **F**. Prüfe den Preis von 0,00 € und bestätige mit **Enter**. Der Luv S tankt Benzin, der Förde Diesel und der Vesper lädt Strom. Reparaturen und Pannenhilfe kosten den regulären Preis.

@@ -29,3 +29,21 @@ Der zweite Lauf aktualisiert die sechs Katalogeinträge.
 python examples/klint_ads/build.py --output assets/objects
 python ~/.codex/skills/roleplaycity-assets/scripts/check.py build/klint_ads/*.glb --output assets/objects
 ```
+
+## Runde Litfaßsäulen
+
+In der Ladenpassage von Ironhook Field stehen zwei beleuchtete Säulen mit einem Durchmesser von 1,74 m und einer Höhe von 2,95 m. Die erste Anzeige zeigt in Modellrichtung +Z. Jede Rolle trägt drei Motive, die sich jeweils über 120 Grad erstrecken. Die Mantelfläche hat im Nahbereich 96 Segmente und durchgehende Normalen an der Texturnaht. Sechs schmale, gedrehte Kollisionsboxen halten den Fußweg an der Rundung frei.
+
+| ID | Motive | Position X / Z | Drehung |
+| --- | --- | --- | --- |
+| `klint_column_city` | Langford Trust, Morrow’s, Vega Cycle Repair | 88,65 / 13094,20 | −90° |
+| `klint_column_travel` | Klint Transit, Marsh Motel, Signal Records | 89,48 / 13087,25 | −62° |
+
+Mit derselben Python-Umgebung lassen sich die Rollen und ihre drei Detailstufen erzeugen und prüfen.
+
+```sh
+python examples/klint_ads/columns.py --output assets/objects
+python ~/.codex/skills/roleplaycity-assets/scripts/check.py build/klint_columns/*.glb --output assets/objects
+./build/roleplaycity test klint_airport
+./build/roleplaycity check3d klint build/klint-transit drumcity,drumtravel,posters,dutyangle
+```

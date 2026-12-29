@@ -135,6 +135,7 @@ function Hud:present(view, time)
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
+    require("games.linden.klint.rental.prompt")(view,self.fonts)
     if view.active and view.automatic then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30

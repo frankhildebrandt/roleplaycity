@@ -7,16 +7,20 @@ local panes = {0x334447,0x405257,0x4e5757,0x293639,0x354549,0x41494b}
 
 local function sash(k,x,y,z,w,h,p,seed)
     local top = y+h/2
-    Paint.face(k,x,y+0.38,z+0.069,w,0.091,p.frame)
-    if w>2.32 then
+    Paint.face(k,x,y+(p.sash=="double" and 0 or 0.38),z+0.069,w,0.091,p.frame)
+    if p.sash=="factory" then
         for s=-1,1,2 do Paint.face(k,x+s*w/6,y,z+0.064,0.084,h,p.frame) end
-    elseif seed%4~=3 then
+    elseif p.sash=="cross" then
         Paint.face(k,x,y,z+0.064,0.082,h,p.frame)
     end
     if k.detail==1 then return end
     Paint.face(k,x,top+0.064,z+0.071,w+0.23,0.154,p.trim)
-    if w>2.32 then Paint.face(k,x,y-0.31,z+0.069,w,0.071,p.frame) end
-    if seed%17==0 then
+    if p.sash=="factory" then Paint.face(k,x,y-0.31,z+0.069,w,0.071,p.frame) end
+    if p.sash=="double" and seed%7==0 then
+        local wood = M.exterior(M.planks)+0x645344
+        Paint.face(k,x,y-0.37,z+0.09,w+0.18,0.19,wood,11)
+        Paint.face(k,x,y-0.63,z+0.098,w+0.19,0.21,wood,-6)
+    elseif seed%17==0 then
         k:box(x,y-h/2+0.21,z+0.21,0.94,0.47,0.49,M.iron+0x9a9381)
         for i=-1,1 do Paint.face(k,x,y-h/2+0.19+i*0.095,z+0.463,0.78,0.048,iron) end
     elseif seed%13==0 then
@@ -57,7 +61,7 @@ return function(k,b,color,p,span,z,front)
         end
     end
     wall:fill(b.h)
-    if not near then return end
+    if not near or p.sash=="double" then return end
     local h = b.h-4
     for j=0,n do
         local edge = j==0 or j==n

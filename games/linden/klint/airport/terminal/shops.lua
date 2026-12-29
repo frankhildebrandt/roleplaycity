@@ -36,7 +36,7 @@ local function storefront(k,b)
 end
 
 return function(site)
-    F.sign(site,"DUTY FREE",91.2,3.54,39.7,0,4.8)
+    F.sign(site,"DUTY FREE",90.35,4.34,39.84,0,4.24)
     for _,b in ipairs(shops) do
         local o=b.origin
         site.part(storefront,o.x,o.z-13056,o.yaw,b)

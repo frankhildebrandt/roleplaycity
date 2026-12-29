@@ -60,7 +60,6 @@ frontage(-45,13028,19,23,27,"tenement")
 frontage(-10,13030,28,20,16,"quay")
 frontage(19,13035,22,16,14,"estate")
 frontage(146,13037,22,14,10,"quay")
-frontage(178,13038,24,12,15,"loft")
 frontage(211,13037,24,14,9,"mill")
 
 function Infill.populate(cell)

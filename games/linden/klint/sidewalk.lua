@@ -2,7 +2,8 @@ local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
 local feeds = require("games.linden.klint.expressway.feeds")
 local Plan = require("games.linden.klint.plan")
-local Walk = {}
+local stations = require("games.linden.klint.rental.stations")
+local Walk = {road=0.03}
 local joints, face, lip = 0x41413e, M.concrete+0x9b9587, M.concrete+0xd3cabb
 local gutter = M.asphalt+0x26292a
 local granite = M.palette(M.concrete,{0xb7ae9c,0xa9a89f,0xc1baad,0xaea797})
@@ -21,11 +22,19 @@ local function spans(cell,across)
         if not across then u,v=v,u end
         if u==15 and v==12 then return ramp end
     end
+    if not across then
+        for _,p in ipairs(stations) do
+            if x==p.streetX and (x-p.x)*cell.sx>0 then
+                local cut = (z-p.z)*cell.sz-p.apron.d/2
+                if cut>10.2 and cut<48 then return {{7.2,cut}} end
+            end
+        end
+    end
     return full
 end
 
 -- Collision queries may come from the server before a render tile exists.
-local cells = {}
+local cells,lanes = {},{}
 for _,block in ipairs(Plan.blocks) do
     for x=block.left+24,block.right,48 do
         for z=block.top+24,block.bottom,48 do
@@ -38,8 +47,25 @@ for _,block in ipairs(Plan.blocks) do
             if style~="park" or horizontal~="park" then cell.row=spans(cell,true) end
             if style~="park" or vertical~="park" then cell.column=spans(cell,false) end
             cells[x+z*2048]=cell
+            if style~="park" then
+                local function mark(u,v,axis)
+                    local key = u+v*2048
+                    local edges = lanes[key] or {}
+                    edges[axis] = true
+                    lanes[key] = edges
+                end
+                mark(x,z,"row")
+                mark(x,z,"column")
+                mark(x,z+48*sz,"row")
+                mark(x+48*sx,z,"column")
+                mark(x+48*sx,z+48*sz,"junction")
+            end
         end
     end
+end
+
+function Walk.lanes(x,z)
+    return lanes[x+z*2048]
 end
 
 function Walk.at(x,z)
@@ -63,11 +89,15 @@ local function surface(u,v,sections,apron)
 end
 
 function Walk.lift(x,z)
-    local cell = Walk.at(48*math.floor(x/48+0.5),48*math.floor(z/48+0.5))
-    if not cell or not (cell.row or cell.column) then return 0 end
-    local u,v = 24+(cell.x-x)*cell.sx,24+(cell.z-z)*cell.sz
-    if u<6 or v<6 then return 0 end
-    if u<=7.2 and v<=7.2 then return (7.2-u)^2+(7.2-v)^2<=1.44 and 0.15 or 0 end
+    local cx,cz = 48*math.floor(x/48+0.5),48*math.floor(z/48+0.5)
+    local edges = lanes[cx+cz*2048]
+    if not edges then return 0 end
+    local sx,sz = Plan.quadrant(cx,cz)
+    local u,v = 24+(cx-x)*sx,24+(cz-z)*sz
+    if (u<6 and edges.column) or (v<6 and edges.row) or (u<6 and v<6) then return Walk.road end
+    local cell = Walk.at(cx,cz)
+    if not cell then return 0 end
+    if u<=7.2 and v<=7.2 then return (7.2-u)^2+(7.2-v)^2<=1.44 and 0.15 or Walk.road end
     return math.max(surface(u,v,cell.row,cell.apron),surface(v,u,cell.column,cell.apron))
 end
 

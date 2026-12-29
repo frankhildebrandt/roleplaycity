@@ -13,7 +13,7 @@ local notes = {
 
 function Counter.open(hud, inbox, car)
     local self = setmetatable({hud = hud, car = car, payment = "bank",
-        offer = Assistance.offer(car), waiting = true}, Counter)
+        offer = Assistance.offer(car, inbox.rental), waiting = true}, Counter)
     inbox.economy = nil
     hud:send("econ view")
     return self
@@ -24,20 +24,24 @@ function Counter:sync(inbox)
     if not reply or reply == self.reply then return end
     self.reply, self.waiting = reply, false
     self.account, self.note = reply.state, notes[reply.status]
-    if reply.status == "serviced" then self.done = true
-    elseif reply.status == "changed" then self.offer = Assistance.offer(self.car) end
+    if reply.status == "serviced" then
+        self.done = true
+        if self.offer.card then self.note = "Mit Tankkarte abgerechnet · Gute Fahrt!" end
+    elseif reply.status == "changed" or reply.status == "ready" then
+        self.offer = Assistance.offer(self.car, inbox.rental)
+    end
 end
 
 function Counter:press(id, inbox)
     if id == "close" then return self.hud:dismiss() end
     if self.waiting or self.done or not self.account or not self.offer.action then return end
-    if id == "bank" or id == "cash" then
+    if not self.offer.card and (id == "bank" or id == "cash") then
         self.payment, self.note = id, nil
     elseif id == "buy" then
         if self.account[self.payment] < self.offer.price then self.note = notes.funds return end
         self.waiting, self.note, inbox.economy = true, nil, nil
         self.hud:send(("econ %d service %d %s %d %s"):format(self.account.revision,
-            self.car.id, self.offer.action, self.offer.price, self.payment))
+            self.car.id, self.offer.action, self.offer.price, self.offer.card and "card" or self.payment))
     end
 end
 
@@ -87,15 +91,19 @@ function Counter:draw()
         overlay.rect(x, y, w, h, 7, selected and mint or over and 0x46656b or 0x22393f)
         label(fonts.bold, text, x+w/2, y+h/2, 16, selected and ink or paper, w-20, "center")
     end
-    if self.account and offer.action then
+    if offer.card then
+        overlay.rect(22, 176, 376, 41, 7, 0x22393f)
+        label(fonts.bold, offer.title .. " in der Miete enthalten", 210, 196, 16, mint, 356, "center")
+    elseif self.account and offer.action then
         button("cash", 22, 176, 183, 41, "Bar · " .. Money.format(self.account.cash), self.payment == "cash")
         button("bank", 215, 176, 183, 41, "Konto · " .. Money.format(self.account.bank), self.payment == "bank")
     end
-    local hint = self.note or (self.waiting and "Verbindung zur Kasse …" or "")
+    local hint = self.note or (self.waiting and "Verbinde mit Kasse" or "")
     label(fonts.body, hint, 22, 240, 16, self.done and mint or 0xffcd86, 376)
     if offer.action and not self.done and self.account then
         button("close", 22, 267, 142, 41, "Schließen")
-        button("buy", 174, 267, 224, 41, self.waiting and "Bitte warten" or "Bezahlen", not self.waiting)
+        local title = offer.card and offer.title or "Bezahlen"
+        button("buy", 174, 267, 224, 41, self.waiting and "Bitte warten" or title, not self.waiting)
     else
         button("close", 22, 267, 376, 41, "Schließen", true)
     end

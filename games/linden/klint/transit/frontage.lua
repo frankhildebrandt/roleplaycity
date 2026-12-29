@@ -80,30 +80,6 @@ local function parking(site,x,z,angle)
     end
 end
 
-local function key(k)
-    k:loop(-0.15,0,0,0.109,0.109,0.023,0xffedcb,true,10)
-    k:rod(-0.05,0,0,0.25,0,0,0.027,0xffedcb)
-    for i=1,2 do k:box(0.116*i,-0.047,0,0.043,0.091,0.042,0xffedcb) end
-end
-
-local function booth(k)
-    k:box(0,0.54,0,4.52,1.05,2.54,iron)
-    k:box(0,1.86,0,4.42,1.62,2.43,M.glass+0x33474b)
-    k:box(0,2.81,0,4.96,0.38,3.17,M.iron+0x9d672f)
-    k:box(0,1.06,1.39,4.58,0.082,0.58,stone)
-    for i=-2,2 do k:box(i*1.11,1.82,1.22,0.084,1.68,0.094,iron) end
-    if k.detail>1 then return end
-    key(k:at(-1.91,2.81,1.623))
-    k:box(0,2.59,1.44,2.45,0.083,0.18,0x18ffda95)
-    k:box(-1.64,1.77,1.26,0.83,1.14,0.11,iron)
-    for i=-2,2 do
-        for j=-1,1 do
-            k:box(-1.64+j*0.24,1.77+i*0.208,1.33,0.218,0.18,0.045,stone)
-            k:box(-1.59+j*0.24,1.77+i*0.208,1.36,0.031,0.072,0.012,iron)
-        end
-    end
-end
-
 local function motel(k)
     k:box(0,3.54,1.64,9.12,0.29,3.55,iron)
     k:box(0,3.52,3.39,9.14,0.44,0.19,red)
@@ -140,11 +116,8 @@ return function(site)
     require("games.linden.klint.transit.courtyard")(site,parking)
     parking(site,-124.5,13047)
     parking(site,41,13047)
-    parking(site,127,13047)
-    site.part(booth,131,13040,180)
-    site.solid(131,13040,4.52,2.54,3)
-    site.light(131,2.43,13038.3,6,0xffcb89,1.17)
-    site.sign("CONWAY CAR RENTAL",130.74,2.81,13038.39,180,0.22,0xffedcb)
+    require("games.linden.klint.rental.pickup")(site)
+    require("games.linden.klint.transit.conway")(site)
     site.part(motel,19,13035,180)
     site.solid(19,13033.36,9.12,3.55,0.29,3.39)
     for s=-1,1,2 do site.solid(19+s*4.29,13031.92,0.34,0.34,3.54) end

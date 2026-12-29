@@ -99,6 +99,14 @@ local function ended(self, data)
 end
 
 function Inbox:receive(data, environment)
+    if data:sub(1,7) == "conway " then
+        local id,stamp = data:match("^conway (%d+) (%d+)$")
+        if id then
+            self.rental = id~="0" and tonumber(id) or nil
+            self.rentalTime = tonumber(stamp)
+        end
+        return
+    end
     if data:sub(1, 8) == "arrival " then
         self.arrival = {text=data:sub(9), untilTime=clock.now()+5}
         return

@@ -135,4 +135,5 @@ end
 forecourt()
 roadside()
 battery()
+require("tests.rental_fuel")
 print("PASS maintenance | pump, service, flat battery, field rescue, re-entry, stale prices and rollback")

@@ -4,11 +4,13 @@ local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 local Slots = require("games.linden.economy.slots")
 local Tuning = require("games.linden.vehicles.tuning")
+local Tariff = require("games.linden.klint.rental.tariff")
 local Record = {}
 
 -- Replacing a character preserves balances and accrued online time without a second welcome payment.
 function Record.new(previous)
     return {
+        lease = previous and previous.lease,
         cash = previous and previous.cash or Money.cash, bank = previous and previous.bank or Money.bank,
         pocket = {water = 1, bread = 1}, order = {}, quick = {}, hunger = 0, thirst = 0,
         remaining = 0, risk = 0, rest = 0,
@@ -58,10 +60,11 @@ function Record.encode(e)
     local garage = Tuning.save(e.garage)
     if not pocket or not pack or not locker or not garage then return end
     local positions = Slots.save(e)
-    if not positions then return end
+    local lease = Tariff.save(e.lease)
+    if not positions or not lease then return end
     return ("%d:%d:%d:%d:%d:%s:%d:%d:%d:%d:%d:%s:%s:%s"):format(e.revision, e.cash, e.bank,
         e.hunger, e.thirst, e.effect or "-", e.remaining, e.risk, e.rest, e.online, e.ticks, pocket, pack, locker)
-        .. positions .. garage
+        .. positions .. garage .. lease
 end
 
 local function decodeBag(code)
@@ -77,13 +80,15 @@ end
 
 -- A malformed balance or stack must fail the whole record, never overwrite it with starter money.
 function Record.decode(data)
-    if type(data) ~= "string" or #data > 304 + Slots.bytes then return end
-    local body, rows = data:match("^(.*):G([%w_%-]+)$")
-    local main, positions = (body or data):match("^(.*):S([0A-Z]+)$")
+    if type(data) ~= "string" or #data > 336 + Slots.bytes then return end
+    local base, rental = data:match("^(.*):R([%d,]+)$")
+    local body, rows = (base or data):match("^(.*):G([%w_%-]+)$")
+    local main, positions = (body or base or data):match("^(.*):S([0A-Z]+)$")
     local revision, cash, bank, hunger, thirst, effect, remaining, risk, rest, online, ticks, pocket, pack, locker =
-        (main or body or data):match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
+        (main or body or base or data):match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
     if not cash then return end
     local e = {
+        lease = rental and Tariff.read(rental),
         garage = rows and Tuning.read(rows),
         revision = tonumber(revision), cash = tonumber(cash), bank = tonumber(bank),
         hunger = tonumber(hunger), thirst = tonumber(thirst),

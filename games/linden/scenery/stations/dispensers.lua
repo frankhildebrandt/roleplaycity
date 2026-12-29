@@ -65,7 +65,7 @@ local function cable(k)
 end
 
 -- Twin arches frame the dark charging sockets. The heavy cable hangs from the crown.
-local function charger(k)
+function Dispensers.charger(k)
     k:box(0,0.141,0, 1.187,0.282,0.802,B.deep)
     k:box(0,0.912,0, 1.062,1.374,0.643,B.ice)
     k:box(0,1.418,0, 0.889,0.878,0.68,B.ink)
@@ -86,7 +86,7 @@ local function charger(k)
 end
 
 function Dispensers.electric(k)
-    for s = -1, 1, 2 do charger(k:at(0,0,s*0.951,90)) end
+    for s = -1, 1, 2 do Dispensers.charger(k:at(0,0,s*0.951,90)) end
 end
 
 function Dispensers.label(sign)

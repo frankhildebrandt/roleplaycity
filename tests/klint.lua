@@ -25,7 +25,9 @@ for _, bridge in ipairs(Plan.bridges) do
         assert(math.abs(walker.x-x-96)<0.001,bridge.name.." "..walker.x.." "..walker.z)
         for u = x-96, x+96 do
             local lane = z+side*2.7
-            assert(terrain.height(u,lane) == 0 and sample(u,lane) == 0,bridge.name)
+            local y = terrain.height(u,lane)
+            assert(y>=0.03 and y<=0.052 and sample(u,lane)==y,bridge.name)
+            if math.abs(u-x)<80 then assert(terrain.height(u,z+side*7)==0.11,bridge.name) end
             assert(not Collision.blocked(fleet,{},u,0,lane,side*math.pi/2),bridge.name)
         end
     end
@@ -56,7 +58,7 @@ for _, link in ipairs(Plan.links) do
     local x,z = (a.x+b.x)/2,(a.z+b.z)/2
     local yaw = math.atan2(b.x-a.x,b.z-a.z)
     local bed, cover = terrain.sample(x,z)
-    assert(cover == "sea" and bed < terrain.sea and sample(x,z) == 0,link.name)
+    assert(cover == "sea" and bed < terrain.sea and sample(x,z) == 0.049,link.name)
     for side = -1,1,2 do
         assert(world:blocked(x+side*5.79*math.cos(yaw),z-side*5.79*math.sin(yaw),Game.radius),link.name)
     end
@@ -113,7 +115,11 @@ assert(shopfronts == 3 and chimneys > 0 and grates > 0, "Storefronts, chimneys a
 assert(park == 32 and seats >= 40 and yards == 8)
 assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game.radius))
 print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))
+require("tests.klint_junctions")
+require("tests.klint_facades")
 require("tests.klint_expressway")
 require("tests.klint_local")
 require("tests.klint_stores")
 require("tests.klint_transit")
+require("tests.klint_rental")
+require("tests.klint_landings")(world)
