@@ -187,6 +187,10 @@ function Game.location(world, player)
         if site then return site.name end
         return require("games.linden.island.water").inland(player.x, player.z) and "Silbersee" or "Küstengewässer"
     end
+    if floor == 0 and player.state then
+        local rack = Stations.near(player, 11)
+        if rack then return rack.site.name end
+    end
     local site = Walkways.locate(player.x, player.z)
     if site and player.state and (floor == Walkways.level or player.state.climb) then return site.name end
     if floor > 0 and Lookout.locate(player.x, player.z) then

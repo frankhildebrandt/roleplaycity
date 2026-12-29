@@ -43,9 +43,11 @@ return function(inbox, fonts)
     local small = w < 850 or h < 570
     local size, pad, row = small and 14 or 17, small and 10 or 21, small and 29 or 36
     local right, y = w - pad, pad + row/2
+    local edge = w
     local function badge(icon, title, tint, time)
         local width = math.ceil(fonts.bold:width(title, size, 0)) + 47 + (time and size*3.2 or 0)
         local x = right - width
+        edge = math.min(edge, x)
         overlay.rect(x, y-row/2, width, row, row/2, 0xeb11232a)
         overlay.push(x+18, y, size/17)
         icon(tint)
@@ -59,9 +61,10 @@ return function(inbox, fonts)
     local good = Goods[c.effect]
     if good then
         local seconds = c.frozen or math.ceil(c.expires - clock.now())
-        if seconds <= 0 then return end
+        if seconds <= 0 then return edge end
         local drink = good.kind == "Alkohol"
         local time = ("%d:%02d"):format(math.floor(seconds / 60), seconds % 60)
         badge(drink and glass or haze, drink and "Betrunken" or good.name, mint, time)
     end
+    return edge
 end

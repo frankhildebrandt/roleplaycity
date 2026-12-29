@@ -19,6 +19,7 @@ local views = {
     {name = "luftteilen", site = 2, depth = 3.15, tank = 0.56, buddy = true, side = -0.75, angle = 0.34},
     {name = "rettung", rack = true, side = 3.65, air = 0.21, rescue = true, pitch = 0.46, angle = 0.62},
     {name = "seeufer", site = 5, distance = 90, pitch = 0.32, angle = 0.94, sky = "rain", body = 2},
+    {name = "atemnot", site = 2, depth = 3.2, tank = 0, air = 0.19, compact = true},
     {name = "waten", distance = 49, pitch = 0.18, angle = 1.94, tank = 1, speed = 1.55},
 }
 for i, site in ipairs(sites) do
@@ -42,6 +43,7 @@ local function enter(client, game, player, view)
     player.yaw, player.speed = -site.yaw, view.speed or 0
     local session = client.session
     session.players[2], session.count = nil, 1
+    session.inbox.conditions = view.compact and {hunger = 2, thirst = 1, effect = 7, frozen = 47} or nil
     if view.buddy then
         local buddy = game.spawn(2,"Nora")
         look.body,look.hair,look.swimColor = 2,66,8
@@ -69,12 +71,14 @@ return function(client, game)
             count = count+1
         elseif not arg[3] or arg[3] == "alle" or view.name == arg[3] then
             enter(client, game, player, view)
+            if view.compact then Scenes.resize(560,420) end
             local file = folder.."/"..view.name..".png"
             local frames = view.rescue and 60 or 7
             for j=1,frames do
                 client.world.environment.seconds = 12+(j-1)/60
                 client:render(i*10+j/60, j == frames and file or nil)
             end
+            if view.compact then Scenes.resize(1280,720) end
             print(file)
             count = count+1
         end

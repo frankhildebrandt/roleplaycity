@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Breath = require("games.linden.diving.breath")
+local Flight = require("games.linden.admin.flight")
 local Shore = require("games.linden.diving.shore")
 local site = require("games.linden.places.dives")[5]
 local sim = Simulation.new(Game)
@@ -21,6 +22,14 @@ p.x, p.z = site.dive.x, site.dive.z
 advance(90, down)
 local depth, air = p.state.depth, p.state.air
 assert(depth > 1.8 and air < 1)
+assert(Flight.set(sim, p, "fly") == "busy" and not p.flight)
+local protected = {admin = {immortal = true}, blackout = 2,
+    state = {depth = depth, air = 0, tank = 0.4}, speed = 0}
+assert(not Breath.step(protected, 1))
+assert(protected.state.air == 1 and protected.state.tank == 0.4 and not protected.blackout)
+protected.admin = nil
+Breath.step(protected, 1)
+assert(protected.state.tank < 0.4 and protected.state.air == 1)
 advance(60)
 assert(p.state.depth > depth and p.state.depth < depth+0.4 and p.state.air < air)
 depth = p.state.depth

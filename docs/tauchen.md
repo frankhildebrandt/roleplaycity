@@ -43,6 +43,9 @@ dort vier Sekunden lang.
 
 ## Fünf Tauchorte
 
+Öffne **Tab → RP-Orte**, blättere mit **Q / E** zu den Revieren 41 bis 45
+und bestätige mit **Eingabe**. Du startest am Ufer nahe dem Verleih.
+
 Die [Ortsliste](../games/linden/places/dives.lua) enthält die trockenen
 Anreisepunkte mit Blickrichtung und jeweils unter `dive` die freie
 Abstiegsposition mit der Tiefe bis zum Grund. Die Leine liegt von Land aus
@@ -56,6 +59,10 @@ Abstiegsposition mit der Tiefe bis zum Grund. Die Leine liegt von Land aus
 | Seekabel Südfaden | Südhafen | 305 / 3631 | 305 / 3778 | 8,8 m |
 | Steinbruch Sieben | Silbersee | 1331 / −2358 | 1440 / −2358 | 10,8 m |
 
+Wer als Serverleitung den Schutz im F5-Menü einschaltet, verbraucht auch
+unter Wasser keine Luft. Nach dem Ausschalten zählt wieder die verbleibende
+Flaschenfüllung. Flug und Noclip lassen sich an Land aktivieren.
+
 ## Server und Darstellung
 
 Die Tiefe bezieht sich auf den örtlichen Ruhewasserspiegel bei −3 m im Meer
@@ -64,10 +71,11 @@ Kamera auf demselben Wellengitter. Beim Abstieg bleiben 94 cm Abstand zum
 Grund. Das Profil speichert die letzte sichere Stelle am Ufer. Leihset und
 Atemvorrat gelten für die laufende Sitzung.
 
-Client und Server benötigen **Protokoll 18**. Der gewöhnliche Zustand an
+Client und Server benötigen **Protokoll 26**. Der gewöhnliche Zustand an
 Land bleibt bytegleich. Eine Ausleihe oder Erholung an Land ergänzt vier
 Zeichen. Im Wasser ersetzen acht Zeichen die optionale Körperhaltung.
-Die Grenze von 140 Zeichen bleibt bestehen. Die beiden bisherigen
+Der Gang und der aktive Rausch teilen sich dabei ein Zeichen. Das Limit
+bleibt bei 152 Zeichen. Die beiden bisherigen
 Bewegungsmodifikatoren übertragen Tempo, Ab- und Aufstieg.
 
 ## Lokal prüfen

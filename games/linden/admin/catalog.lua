@@ -35,7 +35,7 @@ end
 function Catalog.session(a)
     local fly, noclip = a.mode == "fly", a.mode == "noclip"
     return {
-        toggle("Unsterblichkeit", "Bedarf pausieren und Stürze abfangen", a.immortal,
+        toggle("Unsterblichkeit", "Bedarf und Atem pausieren, Stürze abfangen", a.immortal,
             a.immortal and "immortal 0" or "immortal 1"),
         toggle("Fliegen", "Hindernisse bleiben fest", fly, fly and "flight off" or "flight fly"),
         toggle("Noclip", "Frei durch Wände fliegen", noclip, noclip and "flight off" or "flight noclip"),

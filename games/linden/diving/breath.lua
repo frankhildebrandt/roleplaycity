@@ -12,6 +12,10 @@ end
 -- Spend bottle air before breath. Keep the fractional last tick when a cylinder runs out.
 function Breath.step(player, dt)
     local state = player.state
+    if player.admin and player.admin.immortal then
+        player.blackout, state.air = nil, 1
+        return
+    end
     if state.depth == 0 then
         player.blackout = nil
         return Breath.recover(state, dt)

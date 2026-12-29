@@ -24,25 +24,27 @@ local function direction(view, spot)
     return offset < 0 and "links" or "rechts"
 end
 
-local function heading(fonts, title, caption)
+local function heading(fonts, edge, title, caption)
     local w = window.size()
-    local span = min(w-30, math.max(fonts.bold:width(title,18,0), fonts.body:width(caption,15,0))+40)
-    overlay.rect((w-span)/2, 18, span, 62, 12, 0xd60d2932)
-    Panel.label(fonts.bold, title, w/2, 38, 18, paper, span-22, "center")
-    Panel.label(fonts.body, caption, w/2, 61, 15, mint, span-22, "center")
+    edge = edge or w
+    local span = min(edge-30, math.max(fonts.bold:width(title,18,0), fonts.body:width(caption,15,0))+40)
+    local center = min(w/2, edge-span/2-15)
+    overlay.rect(center-span/2, 18, span, 62, 12, 0xd60d2932)
+    Panel.label(fonts.bold, title, center, 38, 18, paper, span-22, "center")
+    Panel.label(fonts.body, caption, center, 61, 15, mint, span-22, "center")
 end
 
-local function discover(fonts, view)
+local function discover(fonts, view, edge)
     local me, state = view.me, view.me.state
     if state.depth then
         local site,d = Stations.mooring(me, 170)
         if not site then return end
         local p, label = site.dive, site.name
         if d < 11 and state.depth > p.depth - 3 then
-            return heading(fonts, label, observations[site.id])
+            return heading(fonts, edge, label, observations[site.id])
         end
         local bearing = d < 3 and "an der Boje" or ("Boje %d m %s"):format(floor(d+0.5), direction(view,p))
-        return heading(fonts, label, bearing.."  ·  Grund bei "..meters(p.depth))
+        return heading(fonts, edge, label, bearing.."  ·  Grund bei "..meters(p.depth))
     end
     if state.ragdoll or state.car then return end
     local rack = Stations.near(me, 10)
@@ -51,7 +53,7 @@ local function discover(fonts, view)
     if Stations.rental(me) then
         hint = state.tank and "E  ·  Set zurückgeben" or "E  ·  Tauchset kostenlos leihen"
     end
-    heading(fonts, "Kielgrund  ·  "..rack.site.name, hint)
+    heading(fonts, edge, "Kielgrund  ·  "..rack.site.name, hint)
 end
 
 local function gauge(fonts, x, y, width, name, fill, color)
@@ -63,11 +65,11 @@ local function gauge(fonts, x, y, width, name, fill, color)
 end
 
 -- Keep the two supplies separate even with an empty cylinder. A nearby buddy takes priority over hints.
-function Hud.draw(fonts, view)
+function Hud.draw(fonts, view, edge)
     local me = view.me
     if not me or not me.state then return end
     local state = me.state
-    discover(fonts, view)
+    if edge ~= 0 then discover(fonts, view, edge) end
     if not state.depth then return end
     local w,h = window.size()
     local width, height = min(320,w-32), state.tank and 124 or 98
@@ -101,8 +103,9 @@ function Hud.warning(fonts, player)
     if not message then return end
     local w,h = window.size()
     local span = min(w-32, fonts.bold:width(message,19,0)+44)
-    overlay.rect((w-span)/2, h*0.28-22, span, 44, 12, 0xf24f2424)
-    Panel.label(fonts.bold, message, w/2, h*0.28, 19, paper, span-26, "center")
+    local y = math.max(144, h*0.28)
+    overlay.rect((w-span)/2, y-22, span, 44, 12, 0xf24f2424)
+    Panel.label(fonts.bold, message, w/2, y, 19, paper, span-26, "center")
 end
 
 return Hud

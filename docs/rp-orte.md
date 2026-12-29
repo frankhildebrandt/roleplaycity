@@ -99,3 +99,15 @@ Auf dem [Gelände am Südhafen](suedhafen.md) gibt es 38 nutzbare Sitzplätze. A
 | 38 | **Kolben & Kanne** | Im Diner wartet jemand mit zwei Tassen Kaffee. Die Fahrerin des zweiten Lasters ist seit gestern überfällig. |
 | 39 | **Sauna Glutkaje** | Die Nachtschicht trifft sich zum Aufguss. In der Umkleide hängt eine fremde Jacke mit einem Werftausweis. |
 | 40 | **Güterbahnhof Nachlauf** | Beim Skat im alten Waggon fällt ein Schlüssel aus dem Kartenpäckchen. Er trägt die Nummer eines stillgelegten Gleises. |
+
+## Tauchreviere
+
+Die [Tauchreviere](tauchen.md) haben einen trockenen Einstieg, einen kostenlosen Verleih und eine Boje über dem Abstieg. Mit E holt ihr die Ausrüstung oder teilt bei Atemnot Luft. Gesprächsanlässe und Aufträge in dieser Liste spielt ihr selbst aus.
+
+| Nr. | Treffpunkt | Eine Szene zum Einstieg |
+|---|---|---|
+| 41 | **Tangwald am Rotriff** | Die Tauchschule sucht eine ruhige Strecke für den ersten Kurs. Zwei Gäste zeigen auf ganz verschiedene Lücken im Tang. |
+| 42 | **Glocke der Nordwacht** | Die Nordwacht will ihre Glocke zurück. Die letzte Leuchtturmwärterin bittet euch, sie unten zu lassen. |
+| 43 | **Viehkahn Wiesenfähre** | Eine Familie erkennt den Kahn auf einem alten Foto. Wo stand der Fotograf, als die Fähre noch fuhr? |
+| 44 | **Seekabel Südfaden** | Während der Nachtschicht bricht die Verbindung zum Hafen ab. Ein Team sucht die Stelle am Grund, das andere wartet an der Boje. |
+| 45 | **Steinbruch Sieben** | Die letzte Lore im Silbersee gehört angeblich einem verschwundenen Schichtleiter. Seine Tochter steht am Verleih. |

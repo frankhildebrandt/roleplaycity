@@ -109,17 +109,18 @@ function Hud:present(view, time)
         self.metrics = nil
     end
     self:peek()
-    require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
+    local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
+    local shortcut = require("games.linden.economy.ui.hotbar").present(view, self.fonts, edge)
     if view.me and view.me.state and view.me.state.car then
         local cars = view.world and view.world.vehicles
         local car = cars and cars.list[view.me.state.car]
         view.vehicleService = view.vehicleService or car and require("games.linden.vehicles.assistance").prompt(car)
         require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
     else
-        Diving.draw(self.fonts, view)
+        if shortcut or admin and admin.debug then edge = 0 end
+        Diving.draw(self.fonts, view, edge)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
-    require("games.linden.economy.ui.hotbar").present(view, self.fonts)
     if view.active and view.automatic then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30
