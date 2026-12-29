@@ -82,4 +82,5 @@ function Plan.contains(road, x, z)
     return t >= r.a and t <= r.b
 end
 
+require("games.linden.island.gardens.garages").lower(Plan.roads)
 return Plan
