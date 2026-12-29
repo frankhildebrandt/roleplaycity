@@ -32,6 +32,7 @@ Options.pages = {
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
         {"billows", "Wolken mit Volumen", switch, 2, "Türmen sich auf und leuchten am Rand, braucht den Bildaufbau HDR"},
+        {"sunrays", "Sonnenstrahlen", switch, 2, "Zwischen Bäumen, Häusern und Wolken, braucht den Bildaufbau HDR"},
         {"bounce", "Farbiges Abpralllicht", switch, 2, "Eine rote Wand färbt den Boden daneben, braucht den Bildaufbau HDR"},
         {"mirrors", "Spiegelungen auf Glas und Lack", switch, 2, "Zeigen, was im Bild zu sehen ist, braucht den Bildaufbau HDR"},
         {"skyline", "Lichter in der Ferne", switch, 2, "Laternen und Lichtschein ferner Orte, braucht den Bildaufbau HDR"},
@@ -62,7 +63,7 @@ local saved = {
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "mirrors", "skyline",
-    "steam", "iris", "billows",
+    "steam", "iris", "billows", "sunrays",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -135,7 +136,7 @@ function Options.graphics(values)
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,
                 scatter = values.skin == 2, bounce = values.bounce == 2, mirrors = values.mirrors == 2,
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
-                billows = values.billows == 2,
+                billows = values.billows == 2, sunrays = values.sunrays == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

@@ -9,7 +9,7 @@ namespace rpc::gpu {
 void Bloom::setup() {
     chain = {};
     down = ScreenPass("bloom_down.fs", lightFormat);
-    up = ScreenPass("bloom_up.fs", lightFormat, true);
+    up = ScreenPass("bloom_up.fs", lightFormat, Blend::add);
     linear = clampSampler(SDL_GPU_FILTER_LINEAR);
 }
 

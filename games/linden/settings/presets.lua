@@ -16,6 +16,7 @@ local levels = {
     steam       = {1, 2, 2, 2},
     iris        = {1, 2, 2, 2},
     billows     = {1, 2, 2, 2},
+    sunrays     = {1, 2, 2, 2},
     textures    = {1, 1, 1, 1},
     shadow      = {1, 2, 3, 4},
     hdr         = {1, 2, 2, 2},

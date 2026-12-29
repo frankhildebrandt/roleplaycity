@@ -64,6 +64,7 @@ if arg[2] == "skyline" then return require("tests.skyline") end
 if arg[2] == "steam" then return require("tests.steam") end
 if arg[2] == "iris" then return require("tests.iris") end
 if arg[2] == "twilight" then return require("tests.twilight") end
+if arg[2] == "sunrays" then return require("tests.sunrays") end
 if arg[2] == "billows" then return require("tests.billows") end
 if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end

@@ -16,6 +16,12 @@ vec3 airColor(vec3 ray) {
     return airLight + sunLight * glow * daylight();
 }
 
+// Share of light that a metre of air close to the ground scatters.
+float airDensity() {
+    float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
+    return 0.00036 * (3140.0 / reach) + 0.00155 * weather.y + 0.021 * weather.z * weather.z * weather.z;
+}
+
 // Share of the view that the air covers. Blue scatters first, fog hides all colours alike.
 vec3 hazeAt(float distanceToEye) {
     if (submerged()) {
@@ -25,7 +31,7 @@ vec3 hazeAt(float distanceToEye) {
     }
     float fog = weather.z;
     float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
-    float density = 0.00036 * (3140.0 / reach) + 0.00155 * weather.y + 0.021 * fog * fog * fog;
+    float density = airDensity();
     // Estimate the path through the low mist, including rays descending from a lookout.
     vec2 ends = max(vec2(position.y, eye.y), vec2(0.0));
     vec2 low = exp(-0.006 * ends);

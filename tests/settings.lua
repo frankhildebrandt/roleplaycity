@@ -220,6 +220,11 @@ local beforeBillows = Options.read(Options.pack(beforeIris):sub(1, 39))
 assert(beforeBillows.iris == 1 and beforeBillows.billows == 2)
 beforeBillows.billows = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeBillows))).film.billows)
+-- And for the rays of the sun.
+local beforeRays = Options.read(Options.pack(beforeBillows):sub(1, 40))
+assert(beforeRays.billows == 1 and beforeRays.sunrays == 2)
+beforeRays.sunrays = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeRays))).film.sunrays)
 step(key.escape)
 step("L")
 step(key.escape)

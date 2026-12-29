@@ -4,6 +4,7 @@
 #include "recorder.hpp"
 #include "skyline.hpp"
 #include "steam.hpp"
+#include "sunrays.hpp"
 #include "swapchain.hpp"
 #include "graphics/camera.hpp"
 #include "graphics/color.hpp"
@@ -42,6 +43,7 @@ struct Scene {
     Skyline skyline;
     Steam steam;
     Billows billows;
+    Sunrays sunrays;
     Recorder recorder;
     PostProcess post;
     Targets targets;
@@ -134,6 +136,7 @@ class Renderer {
         scene().steam.show(settings.steam);
         scene().billows.show(settings.billows);
         scene().billows.publish(frame);
+        scene().sunrays.show(settings.sunrays);
         scene().post.configure(settings);
         scene().targets.collectLight(settings.hdr);
         scene().targets.recordAlbedo(settings.bounce);
@@ -157,7 +160,7 @@ class Renderer {
     void endEffects() {
         scene().post.surfaces(scene().targets.surfaces());
         if (scene().post.target()) submitPasses();
-        if (scene().post.collectsLight()) steamUp();
+        if (scene().post.collectsLight()) fillAir();
         scene().post.finish(scene().frame, scene().beams, scene().skyline);
     }
 
@@ -370,10 +373,15 @@ class Renderer {
     }
 
   private:
-    void steamUp() {
+    // Steam, then the rays of the sun between everything.
+    void fillAir() {
         auto& world = scene();
-        world.steam.draw(world.post.target(), {world.frame, world.lamps, world.recorder.samplers.daylight(),
-                                               world.targets.surfaces().depth, depthScale});
+        auto* light = world.post.target();
+        auto* depth = world.targets.surfaces().depth;
+        const auto daylight = world.recorder.samplers.daylight();
+        world.steam.draw(light, {world.frame, world.lamps, daylight, depth, depthScale});
+        if (const auto camera = world.post.lens())
+            world.sunrays.draw(light, world.post.extent(), {world.frame, ViewRays(*camera), daylight, depth});
     }
 
     void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,
