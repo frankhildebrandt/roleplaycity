@@ -7,10 +7,10 @@ unter **I** kannst du deine erworbenen Teile neu kombinieren.
 
 | Einstellung | Auswahl |
 | --- | --- |
-| Länge | 20 Höhen von Sneaker über Knöchel, Wade und Knie bis zum oberen Oberschenkel, zwei Strumpfhosen und „Keine Strümpfe“ |
+| Länge | 20 klassische Höhen, zwei Strumpfhosen, drei blickdichte Schäfte der [Rollenmode 01](rollenmode-waesche.md) und „Keine Strümpfe“ |
 | Abschluss | 16 verschiedene Ränder, Bänder und Halter |
-| Stofffarbe | 16 [Farben](stoffe.md) von Marine bis Tanne |
-| Muster | 64 [Stoffe](stoffe.md), darunter acht Varianten von Spitze |
+| Stofffarbe | 128 [Farben](stoffe.md) |
+| Muster | 128 [Stoffe](stoffe.md) |
 | Gewebe | Blickdicht, Feinstrumpf, Hauchzart, Feinnetz, Grobnetz und Grobstrick |
 
 Die Vorschau blendet lange Hosen und Schuhe vorübergehend aus, damit du den Rand
@@ -22,7 +22,7 @@ Die Socken liegen außen auf dem Strumpf. Unter einer langen Hose oder einem
 
 ![Zwanzig Schafthöhen mit demselben Sportbund, aufsteigend von links nach rechts](strumpflaengen.png)
 
-Jede der 20 Schafthöhen lässt sich mit jedem Abschluss tragen. Beim Wechsel der Länge bleibt der
+Jede der 23 Schafthöhen lässt sich mit jedem Abschluss tragen. Beim Wechsel der Länge bleibt der
 Abschluss erhalten und umgekehrt. Bei kurzen Strümpfen wird ein breites Bündchen
 schmaler, damit sein Muster auf den Schaft passt. Halter enden bei niedrigen
 Schnitten an einem zweiten Band am Bein. Ab dem kurzen Overknee reichen sie
@@ -49,12 +49,12 @@ an den Beinen.
 Hautflächen von Bein und Fuß. Textur, Tattoos, Hautfarbe, Gelenkgewichte und
 Körperform bleiben erhalten. Auf den sichtbaren Teilen setzt die Funktion
 `kind = 16`, die Stofffarbe in `accent` und einen gemeinsamen Wert in `variant`.
-Damit brauchen die 320 Paare aus Länge und Abschluss weder eigene 3D-Modelle
+Damit brauchen die 368 Paare aus Länge und Abschluss weder eigene 3D-Modelle
 noch weitere Zeichenaufrufe.
 
 Im [Shader](../shaders/stockings.glsl) enthält `detail.w` den Wert `-64 * fields`.
 In `fields` belegen Länge, Muster, Körperform, Gewebe und Abschluss ab dem
-niedrigsten Bit 5, 4, 1, 3 und 4 Bits. Zwei weitere Bits ab Position 17
+niedrigsten Bit 5, 4, 1, 3 und 4 Bits. Drei weitere Bits ab Position 17
 enthalten die oberen Bits der Musternummer ab null. Die sechs unteren Bits des Betrags von
 `detail.w` bleiben für Gesichtsdetails frei. Der [Bund](../shaders/stocking_cuffs.glsl)
 verwendet Höhe und Umfang in der verformten Ruhepose. So bewegen sich Muster
@@ -64,7 +64,7 @@ Der Schaft eines ungemusterten Feinstrumpfs lässt 57 Prozent des Kontrasts
 einer Tätowierung durch, Hauchzart 79 Prozent. Bei Netzgewebe bestimmt das
 Fadenmuster, wie viel Haut sichtbar bleibt. Zehen, Ferse, Halter und Stoffbänder
 sind blickdicht. Die ersten 16 Muster berechnet der Shader direkt. Für die weiteren
-48 Muster bindet er den gemeinsamen Stoffatlas neben der Hauttextur. Die
+112 Muster bindet er den gemeinsamen Stoffatlas neben der Hauttextur. Die
 Anzahl der Wiederholungen rund ums Bein ist ganzzahlig, damit die seitliche
 Naht keine Motive trennt.
 

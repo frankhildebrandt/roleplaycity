@@ -1,7 +1,8 @@
 # Wäsche für erwachsene Figuren
 
-Die beiden Grundformen teilen sich die Schnittnummern. Die 21 Stoffoberteile
-und die stilisierte Studioform passen jeweils zu allen 17 Unterteilen.
+Die beiden Grundformen teilen sich die Schnittnummern. Die Grundkollektion
+umfasst 21 Stoffoberteile, die stilisierte Studioform und 17 Unterteile.
+Die [Rollenmode 01](rollenmode-waesche.md) ergänzt drei Oberteile und drei Unterteile.
 Gewicht und Fitness bleiben unabhängig einstellbar. Die erste Position
 behält die bisherige Grundschicht mit ihren eigenen Farben.
 
@@ -25,11 +26,14 @@ behält die bisherige Grundschicht mit ihren eigenen Farben.
 | 16 | Herzform | Brasilslip |
 | 17 | Ohne BH · Stilisiert | Doppelbund |
 | 18 | Klebe-BH · Unsichtbar | Taillenpanty |
-| 19 | Kreuz vorn | – |
-| 20 | Kreuz hinten | – |
-| 21 | Neckholder · V | – |
+| 19 | Kreuz vorn | Deichfaden · Thermohose |
+| 20 | Kreuz hinten | Krachgarn · Rippboxer |
+| 21 | Neckholder · V | Taktstrom · Sprint |
 | 22 | Einträger-BH | – |
 | 23 | Schlüsselloch-BH | – |
+| 24 | Deichfaden · Knopfleiste | – |
+| 25 | Krachgarn · Karree | – |
+| 26 | Taktstrom · Blitz | – |
 
 Für den Alltag lassen sich etwa Bustier und Hipster kombinieren. Unter
 Businesskleidung passen ein schlichtes Trägerhemd und ein Taillenslip zusammen.
@@ -154,14 +158,15 @@ Generator auch ein separates Zielverzeichnis.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/underwear/build.py
+build/characters/venv/bin/python -B scripts/characters/underwear/build.py --shifts
 luajit tests/underwear.lua
 build/characters/venv/bin/python -B tests/underwear_assets.py
 build/characters/venv/bin/python -B tests/underwear_waist.py
 ./build/roleplaycity check3d underwear
 ```
 
-Die Tests prüfen beide Bibliotheken in `assets/characters`, alle 357
-Stoffpaarungen und die 17 Kombinationen der Studioform, die 9 × 7 Körperformen,
+Die Tests prüfen die Bibliotheken in `assets/characters`, alle Stoffpaarungen
+und Kombinationen der Studioform, die 9 × 7 Körperformen,
 die Materialrollen und die Übergänge zu den bisherigen Hemden und Hosen.
 Sie prüfen außerdem die [Schnittformen](../tests/underwear_cuts.py) und
 die Sichtbarkeit aller 48 Tattoo-Anker. Die [Studioform](../tests/underwear_mannequin.py)
