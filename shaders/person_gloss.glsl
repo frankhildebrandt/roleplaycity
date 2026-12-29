@@ -1,4 +1,5 @@
-// Bend the normal along the slope of a fine relief in metres. Derivatives replace stored tangents.
+// Bend the normal along the slope of a fine relief in metres. Derivatives replace stored tangents. Hair has gaps
+// cut by discard, where they are undefined, so it must stay out.
 vec3 dented(vec3 n, float height) {
     vec3 x = dFdx(offset), y = dFdy(offset);
     vec3 across = cross(y, n), along = cross(n, x);
@@ -12,9 +13,10 @@ bool cloth() {
 }
 
 // Loose fibres stand off the cloth and catch light that skims over it, so its outline never ends flat.
+// Water glues them down.
 vec3 fuzz(vec3 base, vec3 n, vec3 v) {
     float edge = 1.0 - clamp(dot(n, v), 0.0, 1.0);
-    return 0.55 * edge * edge * edge * mix(vec3(luma(base)), base, 0.6);
+    return 0.55 * (1.0 - wetness) * edge * edge * edge * mix(vec3(luma(base)), base, 0.6);
 }
 
 // The sky, the ground and the room show on a figure. A film of oil mirrors them, most of all near the outline.

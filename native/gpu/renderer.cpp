@@ -219,7 +219,7 @@ class Renderer {
     }
 
     void pose(rpc::Pose& pose, double x, double y, double z, float yaw, float first, float second, float third,
-              float fourth, sol::optional<float> scale) {
+              float fourth, sol::optional<float> scale, sol::optional<float> wetness) {
         submit();
         const auto size = scale.value_or(1.0f);
         transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
@@ -227,7 +227,7 @@ class Renderer {
         transform.m12 = offset.x;
         transform.m13 = offset.y;
         transform.m14 = offset.z;
-        scene().recorder.pose(pose, {first, second, third, fourth});
+        scene().recorder.pose(pose, {first, second, third, fourth}, wetness.value_or(0.0f));
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,

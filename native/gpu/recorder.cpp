@@ -34,10 +34,11 @@ static_assert(sizeof(Part) == 96 && sizeof(Palette) == 3600);
 
 struct Costume {
     Vector4 tint, detail;
-    SurfaceId surface;
-    Vector4 blend;
+    int surface;
+    float soak;
+    alignas(16) Vector4 blend;
 };
-static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64);
+static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64 && offsetof(Costume, soak) == 36);
 
 // Figures blend with their cover, so all of them share one estimate of the light from their surroundings.
 constexpr float softLight = 0.65f;
@@ -141,8 +142,9 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
     }
 }
 
-void Recorder::pose(Pose& pose, Vector4 weights) {
+void Recorder::pose(Pose& pose, Vector4 weights, float wetness) {
     blend = weights;
+    soak = wetness;
     vertex(2, Palette{weights, pose.palette()});
 }
 
@@ -155,7 +157,7 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     bind(shader, kind != 0, translucent);
     world.surface = -1;
     vertex(1, Part{{kind}, detail, MatrixToFloatV(transform)});
-    fragment(1, Costume{tint, detail, {kind}, blend});
+    fragment(1, Costume{tint, detail, kind, soak, blend});
     samplers.diffuse(pass, texture);
     if (patterns && !depth) samplers.patterns(pass, patterns);
     mesh.draw(pass);

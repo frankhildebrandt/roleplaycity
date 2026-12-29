@@ -11,6 +11,7 @@ local Interactions = require("games.linden.character.interactions")
 local Ragdoll = require("games.linden.character.ragdoll")
 local Rest = require("games.linden.rest.pose")
 local Influence = require("games.linden.influence")
+local Wetness = require("games.linden.character.wetness")
 local Swim = require("games.linden.diving.pose")
 local Gear = require("games.linden.diving.gear")
 local Avatar = {}
@@ -67,6 +68,7 @@ function Avatar:animate(player, time, actors, world)
     Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)
     Hair.forces(self.motion, player, world, time)
+    Wetness.advance(player, self.motion, world, time)
     local motion = self.motion
     if self.coat then self.coat:update(self.batch, motion, time, player.state) end
     self.interactions:prepare(player, time, motion)
@@ -107,7 +109,8 @@ function Avatar:draw(renderer, player, time, distance)
     if distance and not self.ragdoll.rig
         and not renderer:visible(motion.x, height + 0.9, motion.z, 3.0 * motion.scale) then return end
     renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
-                  motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale)
+                  motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale,
+                  player.wetness and player.wetness.amount or 0)
     self.batch:draw(renderer, not distance or distance < 7)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end

@@ -84,6 +84,12 @@ Der [Haarshader](../shaders/hair.glsl) richtet den Glanz an der jeweiligen Strä
 
 Für offenes langes Haar legt [Wardrobe.collar](../games/linden/character/wardrobe.lua) den Fallwinkel je Outfit und Statur fest. Die beiden Haargelenke reagieren auf Lauftempo und Blickrichtung. Bei neuen Jacken den Winkel in `collarAngles` ergänzen und mit `check3d` die Rückansichten in `build/haarfall.png` prüfen. Bei einzelnen Posen können sich Stoff und Haarspitzen noch überschneiden. Kollisionen einzelner Strähnen werden nicht simuliert.
 
+### Nasse Figuren
+
+Regen durchnässt eine Figur im Freien in 45 Sekunden, wer schwimmt, ist sofort nass. Unter einem Dach oder bei trockenem Wetter dauert das Trocknen drei Minuten. [wetness.lua](../games/linden/character/wetness.lua) führt den Wert je Figur auf jedem Client selbst, es fallen keine Netzwerkdaten an. Wer eine Figur im Regen erst erblickt, sieht sie deshalb gleich nass. Im Auto wird niemand nass. Die Dachprüfung teilt sich der Wert mit dem [Wind im Haar](../games/linden/environment/wind.lua).
+
+[person_wet.glsl](../shaders/person_wet.glsl) macht nassen Stoff dunkler und legt einen Wasserfilm auf Haut, Haare und Schuhe. Schultern und Haare werden zuerst nass. Aus der Nähe stehen Tropfen auf der Haut. In der Anprobe bleibt alles trocken, damit Stofffarben stimmen. Bei sieben Figuren im Bild lag der Unterschied zwischen trocken und nass mit 0,07 ms im Messrauschen (1.600 × 1.000 Pixel, M5 Pro, Metal).
+
 ### Animation in Lua
 
 Mit **J** wählst du eine Geste oder den Gehstil **Natürlich**, **Lässig**, **Zielstrebig**, **Elegant**, **Federnd** oder **Wuchtig**. Der Stil ist beim Gehen und beim Warten sichtbar und tritt beim Sprinten zurück. Bei Interaktionen und mit einer Last in der Hand gilt eine ruhigere neutrale Bewegung. Die [Alltagsbewegungen](alltag.md) ergänzen das Greifen, Drehen und Absetzen.
@@ -110,6 +116,7 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 - [Identität](../tests/identity.lua) prüft jedes Feld, die Vorlagen und 1.000 aufeinanderfolgende Spielernamen. Er vergleicht zwölf Gesichtsmerkmale getrennt von Körper, Haar und Kleidung. Der Test misst die Vielfalt der Kombinationen. Ob ein Mensch zwei Figuren wiedererkennt, lässt sich daraus allein nicht ableiten.
 - [Editor](../tests/editor.lua) prüft Maus, Tastatur, ungültige Auswahlen, Abbruch, Speicherfehler, Profilwechsel und Fokusverlust.
 - [Bewegung](../tests/motion.lua) misst für beide Körper und beide Beine bei vier Geschwindigkeiten je 240 Posen pro Schrittzyklus. Der Test prüft Bodenkontakt, Rutschen und Kniesprünge sowie Blickrichtung, Mimik, Winken, Kamera und das Ausschwingen der Haare. Der [Vergleich mit Messwerten](../tests/animation_human.lua) prüft Größe und Zeitpunkt der Bewegungen beim Gehen und Joggen.
+- [Nässe](../tests/wetness.lua) prüft Regen, Nieseln, Dach, Auto und Wasser sowie die Dauer von Durchnässen und Trocknen.
 - [Warten](../tests/idle.lua) misst eine Minute lang Bodenkontakt und Rutschen für alle Stile, beide Körper und drei Größen. Geprüft werden auch die Unterschiede zwischen den Stilen und zwischen Nachbarn, der Abstand der Hände für vier Taillenmaße, der Übergang in zwölf andere Tätigkeiten und die ruhige Kamera.
 - [Netzwerk](../tests/network.lua) prüft die Änderung im Sitzen und den späteren Beitritt. [Zwei 3D-Clients](../tests/pair.lua) prüfen gemeinsam Entwürfe, Speichern, Mundbewegung beim Sprechen, Stille hinter der geschlossenen Tür, Reichweite und Sitzplätze.
 - `check3d` erzeugt unter `build/` die fünf Reiter und Gesichtsbereiche und [Vergleichsansichten](../tests/wardrobe.lua) für Gesichtsformen, Mimik, Frisuren, Kleidung, Schritte und Gesten. In `scheitel.png` lässt sich der Glanz am Mittelscheitel kontrollieren. `gespraech.png` und `gegenueber.png` zeigen das Licht an beiden Sitzplätzen im Café.

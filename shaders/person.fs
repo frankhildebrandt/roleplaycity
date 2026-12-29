@@ -14,8 +14,10 @@ uniform sampler2D texture0;
 uniform vec4 colDiffuse;
 uniform vec4 detail;
 uniform int surface;
+uniform float soak;     // how wet the whole figure is
 out vec4 finalColor;
 vec3 position;
+float wetness = 0.0;     // share of water on this point, set by soakSurface()
 
 #include "shadows.glsl"
 #include "cosmetics.glsl"
@@ -32,6 +34,7 @@ vec3 position;
 uniform sampler2D fabricSheet;
 #include "stockings.glsl"
 #include "person_gloss.glsl"
+#include "person_wet.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
@@ -174,7 +177,7 @@ vec3 mannequin(vec3 canvas, vec3 n, vec3 view) {
 
 void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 total, inout vec3 rgb) {
     total += ray.energy * (0.18 + 0.82 * received(n, ray.direction));
-    rgb += (0.18 * base + 0.82 * lit(base, n, v, ray.direction, pore)) * ray.energy;
+    rgb += (0.18 * base + 0.82 * (lit(base, n, v, ray.direction, pore) + wetSheen(n, v, ray.direction))) * ray.energy;
 }
 
 void main() {
@@ -201,13 +204,14 @@ void main() {
         finalColor = vec4(color, opacity);
         return;
     }
+    soakSurface(base, n);
     float open = surroundings(vec3(0.0)).x;
     vec3 key = sunLight * sunlight(n);
     float grain = skinSurface() || cloth() ? pores() : 0.0, pore = skinSurface() ? grain : 0.0;
-    if (polish > 0.0) n = dented(n, 0.00009 * grain);
+    if (!hair() && max(polish, wetness) > 0.0) n = dented(n, 0.00009 * polish * grain + 0.00035 * beads());
     vec3 dome = ambientLight(n, open);
     vec3 total = dome + key * received(n, sun);
-    vec3 rgb = base * dome + lit(base, n, v, sun, pore) * key;
+    vec3 rgb = base * dome + (lit(base, n, v, sun, pore) + wetSheen(n, v, sun)) * key + wetMirror(n, v, open);
     if (polish > 0.0) rgb += surroundingGloss(base, n, v, open);
     uvec4 nearby = lampsNearby();
     for (int i = 0; i < 16; i += 2) {

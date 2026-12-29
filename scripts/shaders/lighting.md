@@ -45,8 +45,8 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   auf 0 zurück. Alte und neue Stufe teilen sich komplementäre Pixel im Hauptbild.
 - `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16 und `matModel` bei 32.
   Slot 2 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16.
-  In `person.fs` liegen `colDiffuse`, `detail`, `surface` und `blend`
-  bei 0, 16, 32 und 48. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
+  In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak` und `blend`
+  bei 0, 16, 32, 36 und 48. `soak` ist die Nässe der ganzen Figur. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
   gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
   Textur desselben Typs verwenden.
 - `bake.fs` erhält `int layer` bei 0 und `float side` bei 4, `skylight.fs` die erste Höhe als `float slice` bei 0.
