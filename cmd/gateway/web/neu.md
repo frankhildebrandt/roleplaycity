@@ -1,5 +1,8 @@
 # Gewitter über Lindenholm und ein neuer Treffpunkt im Ravenmere Park
 
+**Gespräche und Telefon**
+• Unter O → Ton kannst du den Sprachchat in der Nähe und das Telefon getrennt regeln. Wenn die Straße zu laut ist, stell die Stimmen um dich herum leiser. Das Telefon und dein Mikrofon bleiben dabei gleich laut.
+
 **Wenn ein Gewitter aufzieht**
 • Aus einem Regenschauer kann jetzt ein Gewitter werden. Wer in deiner Nähe steht, sieht denselben Blitz. Je weiter der Einschlag entfernt ist, desto später hörst du den Donner.
 • Wenn du es ruhiger magst, wähle unter O → Effekte → Blitzlicht die Einstellung „Gedämpft“. Dann glimmt der Himmel nur leicht auf.
