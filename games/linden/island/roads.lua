@@ -86,4 +86,5 @@ for _, lane in ipairs(require("games.linden.island.streets.bends")) do
     roads[#roads].bank = lane.bank or 3.5
 end
 require("games.linden.places.fishery.shore").trails(add)
+require("games.linden.places.woodland.grounds").paths(add)
 return {all = roads, journey = journey}

@@ -1,11 +1,11 @@
-# Nach Feierabend im Osten
+# Zwischen den Bäumen
 
-**Ring, Rampen und die Bühne im alten Trafohaus**
-• Gleishaken – Die rote Ecke wartet auf ihren Gegner. Die blaue kommt vollzählig, hat aber einen anderen Kampf auf dem Zettel.
-• Betonbucht – Vor dem letzten Lauf verschwindet das Brett des Favoriten. Die Leute oben auf der Tribüne haben alles gesehen.
-• Tiefgang 12 – Zwei Autos, eine freie Bucht. An der Fotowand soll heute das Titelbild für die nächste Ausgabe entstehen.
-• Sprühwerft – Auf der Wand ist über Nacht ein Detail dazugekommen. Die Crew sucht beim offenen Sprühtag nach der neuen Signatur.
-• Reststrom – Die Vorband hat abgesagt. Am Tresen behauptet jemand, die halbe Ersatzband sitzt schon im Backstage.
+**Sägespäne, Bienen und Theater unter freiem Himmel**
+• Sägewerk Balkenbruch – Am Hallentor streiten zwei Fuhrleute um denselben Stapel. Auf beiden Lieferscheinen steht die gleiche Unterschrift.
+• Waldkiosk Letzte Runde – Im letzten Bus liegt ein Rucksack. Am Kiosk erzählt jeder eine andere Geschichte darüber, wem er gehört.
+• Imkerei Wabengold – Beim Honigverkauf taucht ein Glas mit dem alten Etikett auf. Wer hat noch den Schlüssel zum Schleuderraum?
+• Waldtheater Farnbogen – Nach dem Schlussapplaus bleibt eine Person im Publikum sitzen und bittet um eine Zugabe unter vier Augen.
+• Kurklinik Blassquell – Die Kurklinik steht seit Jahren leer. Warum vereinbart ausgerechnet hier jemand Termine für morgen?
 
 **Auf der Inselkarte**
-• Öffne mit Tab die RP-Orte. Blättere mit Q oder E zu Stadtviertel und wähle einen der Punkte 26 bis 30. Eingabe startet die Schnellreise.
+• Unter Tab → RP-Orte kommst du mit Q oder E zum Westwald. Wähle einen der Punkte 31 bis 35 und bestätige mit Eingabe.
