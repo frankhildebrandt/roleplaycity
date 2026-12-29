@@ -7,7 +7,7 @@ function History.add(chat, number, name)
 end
 
 function History.new(number, name, title)
-    local chat = {count = 0, members = {}, posts = {}, title = title, invited = title and {}}
+    local chat = {count = 0, updated = clock.unix(), members = {}, posts = {}, title = title, invited = title and {}}
     History.add(chat, number, name)
     return chat
 end
@@ -57,12 +57,12 @@ local function dialog(batch, number, id)
     if Rules.group(id) then
         if own.groups[id] ~= true then return nil, "member" end
     else
-        if not own.contacts[id] then return nil, "offline" end
+        if not own.contacts[id] or own.blocked[id] then return nil, "offline" end
         local peer = batch:book(id)
-        if not peer or not peer.contacts[number] then return nil, "storage" end
+        if not peer or not peer.contacts[number] or peer.blocked[number] then return nil, "storage" end
     end
     local chat = batch:chat(number, id, true)
-    if not chat or not chat.members[number] then return nil, "storage" end
+    if not chat or not chat.members[number] or chat.members[number].name ~= own.name then return nil, "storage" end
     return chat
 end
 
@@ -83,7 +83,7 @@ function History.send(batch, player, id, text)
     local post = {from = number, name = player.characterName, text = text, time = time(phone.sim)}
     local posts = chat.posts
     if #posts == Rules.history then table.remove(posts, 1) end
-    chat.count, posts[#posts+1] = chat.count+1, post
+    chat.count, chat.updated, posts[#posts+1] = chat.count+1, clock.unix(), post
     if batch:commit() then return "storage" end
     for recipient in pairs(chat.members) do
         local peer = phone:active(recipient)

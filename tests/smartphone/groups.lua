@@ -38,6 +38,8 @@ assert(three.groups[id].inviter == a.characterName and three:unread() == 1)
 assert(#two.groups[id].history == 1 and two.groups[id].history[1].me)
 f:send(c, "accept " .. id)
 assert(#three.groups[id].history == 0 and #two.groups[id].members == 3)
+local names = two.groups[id].members
+assert(names[1] == b.characterName and names[2] == a.characterName and names[3] == c.characterName)
 assert(two.groups[id].known[a.number] and not two.groups[id].known[c.number])
 f.sent = {}
 f:send(b, "text " .. id .. " Grüße aus dem Süden")

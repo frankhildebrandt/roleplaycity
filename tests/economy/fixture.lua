@@ -2,7 +2,7 @@ local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Profiles = require("engine.profiles")
 local Places = require("games.linden.economy.places")
-local Fixture = {}
+local Fixture = {exchange = require("tests.smartphone.handshake")}
 Fixture.__index = Fixture
 
 function Fixture.new(store)

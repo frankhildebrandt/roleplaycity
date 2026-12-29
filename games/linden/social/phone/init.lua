@@ -40,16 +40,29 @@ local function load(batch, number, book)
     for id in pairs(book.contacts) do
         local peer, chat = batch:book(id), batch:chat(number, id)
         if not peer or not peer.contacts[number] or not chat or id == number
-            or book.blocked[id] or peer.blocked[number] or chat.members[id].name ~= peer.name then return end
+            or book.blocked[id] or peer.blocked[number] or chat.members[id].name ~= peer.name
+            or chat.members[number].name ~= book.name then return end
         chats[id] = chat
     end
     for id, state in pairs(book.groups) do
         local chat = batch:chat(number, id)
-        if not chat or (state == true and not chat.members[number])
+        if not chat or (state == true and (not chat.members[number] or chat.members[number].name ~= book.name))
             or state ~= true and (chat.invited[number] ~= state or not book.contacts[state]) then return end
         chats[id] = chat
     end
     return chats
+end
+
+-- Device lists prepend new rows. Deliver oldest first, keeping pending invitations at the top.
+local function ordered(index, chats)
+    local ids = {}
+    for id in pairs(index) do ids[#ids+1] = id end
+    table.sort(ids, function(a, b)
+        if (index[a] == true) ~= (index[b] == true) then return index[a] == true end
+        if chats[a].updated == chats[b].updated then return a < b end
+        return chats[a].updated < chats[b].updated
+    end)
+    return ids
 end
 
 function Phone:join(player)
@@ -63,8 +76,8 @@ function Phone:join(player)
     self.send(player.id, "number " .. number)
     self.send(player.id, "owner " .. book.name)
     for id, name in pairs(book.blocked) do self.send(player.id, "blocked " .. id .. " " .. name) end
-    for id in pairs(book.contacts) do Contacts.restore(self, player, id, chats[id]) end
-    for id in pairs(book.groups) do Groups.restore(self, player, id, chats[id], book) end
+    for _, id in ipairs(ordered(book.contacts, chats)) do Contacts.restore(self, player, id, chats[id]) end
+    for _, id in ipairs(ordered(book.groups, chats)) do Groups.restore(self, player, id, chats[id], book) end
     History.step(self, player, Rules.history)
 end
 

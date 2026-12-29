@@ -11,8 +11,7 @@ local give = "give " .. b.number .. " 105"
 local wire = "wire " .. b.number .. " 200"
 f:action(a, give, "contact")
 f:action(a, "give " .. a.number .. " 1", "contact")
-f:send(a, "offer 2")
-f:send(b, "agree " .. a.number)
+f:exchange(a, b)
 assert(one.contacts[b.number] and two.contacts[a.number])
 f:action(a, wire, "far")
 a.z, b.z = -1.35, 1.35

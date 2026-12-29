@@ -15,7 +15,12 @@ function Contacts.exchange(batch, a, b, consent)
     History.add(chat, b, right.name)
     if not batch:start(a, b, chat) then return "storage" end
     left.contacts[b], right.contacts[a] = true, true
-    return batch:commit()
+    if batch:commit() then return "storage" end
+    local shared = {}
+    for id, state in pairs(left.groups) do
+        if state == true and right.groups[id] == true then shared[#shared+1] = id end
+    end
+    return nil, shared
 end
 
 function Contacts.restore(phone, player, number, chat)

@@ -40,7 +40,7 @@ function Rules.book(book)
 end
 
 function Rules.chat(chat, group)
-    if type(chat) ~= "table" or not integer(chat.count, Rules.last) then return false end
+    if type(chat) ~= "table" or not integer(chat.count, Rules.last) or type(chat.updated) ~= "number" then return false end
     local function member(n, info)
         return Rules.number(n) and type(info) == "table" and Rules.name(info.name)
             and integer(info.seen, chat.count) and integer(info.since, info.seen)
@@ -52,7 +52,7 @@ function Rules.chat(chat, group)
         end
         local size = Rules.count(chat.members)
         if size == 0 or not Rules.name(chat.title) or not map(chat.invited, Rules.members-size, pending) then return false end
-    elseif chat.title or Rules.count(chat.members) ~= 2 then
+    elseif chat.title or chat.invited or Rules.count(chat.members) ~= 2 then
         return false
     end
     local length = math.min(chat.count, Rules.history)
@@ -60,6 +60,7 @@ function Rules.chat(chat, group)
     for i = 1, length do
         local post = chat.posts[i]
         if type(post) ~= "table" or not Rules.number(post.from) or not Rules.name(post.name)
+            or not group and (not chat.members[post.from] or chat.members[post.from].name ~= post.name)
             or type(post.time) ~= "string" or not post.time:match("^%d%d:%d%d$")
             or type(post.text) ~= "string" or not Text.valid(post.text) then return false end
     end

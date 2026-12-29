@@ -42,6 +42,7 @@ for _, n in ipairs({b.number, c.number}) do
 end
 f.sim:leave(1)
 a, one = f:join(1, "A")
+assert(one.order[1].number == c.number and one.order[2].number == b.number)
 local delayed = assert(next(a.backlog))
 assert(one.contacts[delayed].history[#one.contacts[delayed].history].text == tostring(Rules.history))
 local peer = a.contacts[delayed]
@@ -51,3 +52,14 @@ f:send(a, "block " .. delayed)
 assert(not a.backlog[delayed] and not one.contacts[delayed])
 for _ = 1, 10 do f.sim.service:update() end
 assert(not next(a.backlog) and not one.contacts[delayed])
+
+-- Reset a full book with live and offline contacts, shared rooms and pending invitations.
+local old = a.number
+f.sim:leave(4)
+a = f:reset(a, "Jule Ost")
+assert(a.number ~= old and not next(a.contacts) and not next(one.groups) and not next(one.blocked))
+for _, inbox in pairs(f.inbox) do
+    if inbox ~= f.inbox[4] then assert(not inbox.contacts[old] and not (inbox.groups[id] or {}).inviter) end
+end
+local guest, restored = f:join(4, "4")
+assert(not guest.contacts[old] and not restored.contacts[old] and not restored.groups[id])

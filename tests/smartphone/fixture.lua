@@ -1,7 +1,7 @@
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Profiles = require("engine.profiles")
-local Fixture = {}
+local Fixture = {exchange = require("tests.smartphone.handshake")}
 Fixture.__index = Fixture
 
 -- Restart with fresh runtime state. Reuse only the profile store and its in-memory phone archive.
@@ -53,14 +53,6 @@ function Fixture:send(player, message, instant)
     assert(#message+4 <= 420)
     if not instant then self.sim.tick = self.sim.tick + 30 end
     self.sim.service:receive(player, message)
-end
-
-function Fixture:exchange(a, b)
-    self:send(a, "offer " .. b.id)
-    local invite = assert(self.inbox[b.id].invite)
-    assert(invite.number ~= a.number and invite.name == a.characterName)
-    self:send(b, "agree " .. invite.number)
-    assert(a.contacts[b.number] == b and b.contacts[a.number] == a)
 end
 
 function Fixture:reset(player, name)

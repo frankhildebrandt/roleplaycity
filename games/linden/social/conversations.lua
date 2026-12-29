@@ -11,11 +11,12 @@ function Messages.buddy(self, detail)
     if not Rules.number(number) or not Rules.name(name) or tonumber(slot) > 128 then return end
     local contact = self.contacts[number]
     if not contact then
+        if #self.order >= Rules.contacts then return end
         contact = {number = number, name = name, history = {}, unread = 0, saved = true}
         self.contacts[number] = contact
         self:recent(contact)
     end
-    contact.slot = slot ~= "0" and tonumber(slot) or nil
+    contact.slot = tonumber(slot) > 0 and tonumber(slot) or nil
 end
 
 local function remove(list, item)
@@ -27,12 +28,17 @@ end
 function Messages.drop(self, number)
     remove(self.order, self.contacts[number])
     self.contacts[number] = nil
+    for _, room in ipairs(self.rooms) do
+        if room.known then room.known[number], room.outgoing[number] = nil, nil end
+    end
     if self.alert and self.alert.number == number then self.alert = nil end
 end
 
 function Messages.blocked(self, detail)
     local number, name = detail:match("^(%d+) (.+)$")
-    if Rules.number(number) and Rules.name(name) then self.blocked[number] = name end
+    if Rules.number(number) and Rules.name(name) and Rules.count(self.blocked) < Rules.contacts then
+        self.blocked[number] = name
+    end
 end
 
 function Messages.unblocked(self, number)
@@ -41,7 +47,8 @@ end
 
 function Messages.invitation(self, detail)
     local id, event, title, sender = detail:match("^(g%d+) (%a+) ([^\n]+)\n(.+)$")
-    if not Rules.group(id) or self.groups[id] or not Rules.name(title) or not Rules.name(sender) then return end
+    if not Rules.group(id) or self.groups[id] or #self.rooms >= Rules.groups then return end
+    if not Rules.name(title) or not Rules.name(sender) then return end
     local room = {group = true, number = id, name = title, inviter = sender, unread = 1}
     self.groups[id] = room
     self:recent(room)
@@ -51,7 +58,7 @@ end
 -- A roster change must preserve the open conversation, draft and unread count.
 function Messages.room(self, detail)
     local id, event, title, names = detail:match("^(g%d+) (%a+) ([^\n]+)\n(.+)$")
-    if not Rules.group(id) or not Rules.name(title) then return end
+    if not Rules.group(id) or not Rules.name(title) or not self.groups[id] and #self.rooms >= Rules.groups then return end
     local members = {}
     for name in (names .. "\n"):gmatch("([^\n]*)\n") do
         if not Rules.name(name) or #members == Rules.members then return end

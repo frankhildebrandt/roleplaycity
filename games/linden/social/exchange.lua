@@ -1,4 +1,4 @@
-local nearby = require("games.linden.social.nearby")
+local Offers = require("games.linden.social.offers")
 local Text = require("games.linden.social.text")
 local Rules = require("games.linden.social.phone.rules")
 local Calls = require("games.linden.social.calls")
@@ -8,7 +8,8 @@ local Exchange = {}
 Exchange.__index = Exchange
 
 function Exchange.new(sim, send)
-    local self = setmetatable({sim = sim, send = send, calls = Calls.new(send), serial = 4100, ticket = 0}, Exchange)
+    local self = setmetatable({sim = sim, send = send, calls = Calls.new(send), serial = 4100,
+        ticket = 0, sessions = {}}, Exchange)
     if sim.game.id == "linden" then sim.world.exchange = self end
     if sim.profiles then self.phone = require("games.linden.social.phone").new(self) end
     return self
@@ -17,7 +18,8 @@ end
 -- Only a completed profile gets a subscription. Unmanaged sessions keep connection-local numbers.
 function Exchange:join(player)
     if self.sim.players[player.id] ~= player then return end
-    if player.readers and player.number then return player.number end
+    if self.sessions[player.id] == player then return player.number end
+    self.sessions[player.id] = player
     player.number, player.contacts = nil, {}
     player.credits, player.refill = 6, self.sim.tick
     if self.phone then
@@ -32,20 +34,14 @@ function Exchange:join(player)
     return player.number
 end
 
-local function withdraw(self, sender, recipient, reason)
-    sender.offer, recipient.invite, recipient.ticket = nil, nil, nil
-    if self.sim.players[sender.id] == sender then self.send(sender.id, "withdraw " .. reason) end
-    if self.sim.players[recipient.id] == recipient then self.send(recipient.id, "withdraw " .. reason) end
-end
-
 function Exchange:interrupt(player)
     self.calls:finish(player, "offline")
-    if player.offer then withdraw(self, player, player.offer, "offline") end
-    if player.invite then withdraw(self, player.invite, player, "offline") end
+    Offers.withdraw(self, player.invite or player, "offline")
 end
 
 function Exchange:leave(player)
-    if self.sim.players[player.id] ~= player then return end
+    if self.sim.players[player.id] ~= player or self.sessions[player.id] ~= player then return end
+    self.sessions[player.id] = nil
     Ink.leave(self, player)
     self:interrupt(player)
     if self.phone then self.phone:leave(player) end
@@ -56,49 +52,6 @@ function Exchange:leave(player)
         end
     end
     player.contacts = {}
-end
-
-function Exchange:offer(player, id)
-    local peer = self.sim.players[tonumber(id)]
-    if not nearby(self.sim.world, player, peer) then return self.send(player.id, "error far") end
-    if not peer.number then return self.send(player.id, "error offline") end
-    if peer.economy and peer.economy.rest > 0 then return self.send(player.id, "error busy") end
-    if player.invite or player.offer or peer.invite or peer.offer or player.contacts[peer.number] then
-        return self.send(player.id, "error pending")
-    end
-    if self.phone then
-        local err = self.phone:exchange(player, peer, false)
-        if err then return self.send(player.id, "error " .. err) end
-    end
-    self.ticket = self.ticket + 1
-    peer.ticket = self.phone and "0" .. self.ticket or player.number
-    player.offer, player.expires, peer.invite = peer, self.sim.tick + 30 * 60, player
-    self.send(player.id, "offered")
-    self.send(peer.id, "invite " .. peer.ticket .. " " .. (player.characterName or player.name))
-end
-
-local function invited(player, number)
-    local sender = player.invite
-    return sender and sender.offer == player and (player.ticket == number or sender.number == number)
-end
-
-function Exchange:agree(player, number)
-    local sender = player.invite
-    if not invited(player, number) then return end
-    if self.sim.players[sender.id] ~= sender then return withdraw(self, sender, player, "offline") end
-    if self.sim.tick >= sender.expires then return withdraw(self, sender, player, "timeout") end
-    if not nearby(self.sim.world, player, sender) then return withdraw(self, sender, player, "far") end
-    if self.phone then
-        local err = self.phone:exchange(player, sender, true)
-        if err then return withdraw(self, sender, player, err) end
-    end
-    sender.offer, player.invite, player.ticket = nil, nil, nil
-    local function connect(a, b)
-        a.contacts[b.number] = b
-        self.send(a.id, ("contact %s %d %s"):format(b.number, b.id, b.characterName or b.name))
-    end
-    connect(player, sender)
-    connect(sender, player)
 end
 
 -- Send only to the two participants, including an authoritative echo to the author.
@@ -115,7 +68,7 @@ function Exchange:result(player, action, accepted)
 end
 
 function Exchange:receive(player, data)
-    if self.sim.players[player.id] ~= player or not player.readers then return end
+    if self.sim.players[player.id] ~= player or self.sessions[player.id] ~= player then return end
     if data:sub(1, 4) == "ink " then return Ink.change(self, player, data:sub(5)) end
     if player.economy and player.economy.rest > 0 then return end
     if data:sub(1, 5) == "econ " and self.sim.game.id == "linden" then
@@ -134,11 +87,10 @@ function Exchange:receive(player, data)
     local action, number = data:match("^(%a+) (%d+)$")
     if action == "hang" then return self.calls:hang(player, number) end
     if action == "pick" then return self.calls:accept(player, number) end
-    if action == "decline" and invited(player, number) then
-        return withdraw(self, player.invite, player, "declined")
+    if action == "agree" or action == "decline" then
+        return Offers.reply(self, player, number, action == "agree")
     end
-    if data == "cancel" and player.offer then return withdraw(self, player, player.offer, "cancelled") end
-    if action == "agree" then return self:agree(player, number) end
+    if data == "cancel" then return Offers.withdraw(self, player, "cancelled") end
 
     local dest, text = data:match("^text (g?%d+) (.*)$")
     local function reject(reason)
@@ -152,7 +104,7 @@ function Exchange:receive(player, data)
     player.refill = tick
     if player.credits < cost then return reject("wait") end
     player.credits = player.credits - cost
-    if action == "offer" then return self:offer(player, number) end
+    if action == "offer" then return Offers.send(self, player, number) end
     if dest and self.phone then
         if not (Rules.number(dest) or Rules.group(dest)) or not Text.valid(text) then return reject("invalid") end
         local err = self.phone:text(player, dest, Text.trim(text))
@@ -182,14 +134,16 @@ function Exchange:receive(player, data)
 end
 
 function Exchange:line(player)
-    return Calls.line(player)
+    local key, id = Calls.line(player)
+    local peer = self.sim.players[id]
+    if key and peer and peer.call == player.call and self.sim.players[player.id] == player then return key, id end
 end
 
 function Exchange:update()
     for _, player in pairs(self.sim.players) do
         Ink.update(self, player)
         if self.phone then self.phone:update(player) end
-        if player.offer and self.sim.tick >= player.expires then withdraw(self, player, player.offer, "timeout") end
+        if player.offer and self.sim.tick >= player.expires then Offers.withdraw(self, player, "timeout") end
         local call = player.call
         if call and call.expires and self.sim.tick >= call.expires then self.calls:finish(player, "missed") end
     end

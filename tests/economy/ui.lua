@@ -11,8 +11,7 @@ local f = Fixture.new()
 local me, inbox = f:join(1, "Nora")
 local peer = f:join(2, "Emil")
 me.x, me.z, peer.x, peer.z = 0, 5, 1, 5
-f:send(me, "offer 2")
-f:send(peer, "agree " .. me.number)
+f:exchange(me, peer)
 local inputBefore, graphics, size, focus = input, overlay, window.size, window.focused
 local event, width, height, labels = {}, 560, 420, {}
 window.size = function() return width, height end

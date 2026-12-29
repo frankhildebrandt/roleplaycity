@@ -1,4 +1,5 @@
 local Text = require("games.linden.social.text")
+local Rules = require("games.linden.social.phone.rules")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
 local conversations = require("games.linden.social.conversations")
@@ -25,7 +26,7 @@ function Inbox:thread(id)
 end
 
 local function number(self, detail)
-    if detail and not detail:match("^%d+$") then return end
+    if detail and not Rules.number(detail) then return end
     if self.number and self.number ~= detail then
         self.contacts, self.order, self.groups, self.rooms, self.blocked = {}, {}, {}, {}, {}
         self.ownerName, self.invite, self.offered, self.alert = nil, nil, nil, nil
@@ -47,7 +48,7 @@ function Inbox:recent(contact)
         if item == contact then table.remove(list, i) break end
     end
     table.insert(list, 1, contact)
-    if not contact.group and #list > 32 then
+    if not contact.group and #list > Rules.contacts then
         for i = #list, 1, -1 do
             if not list[i].slot then
                 self.contacts[table.remove(list, i).number] = nil
@@ -60,11 +61,11 @@ end
 function Inbox:post(contact, entry)
     entry.time = entry.time or (self.stamp and os.date("!%H:%M", math.floor(self.stamp)) or os.date("%H:%M"))
     local history = contact.history
-    if #history == 64 then table.remove(history, 1) end
+    if #history == Rules.history then table.remove(history, 1) end
     history[#history + 1] = entry
     self:recent(contact)
     if not entry.me then
-        contact.unread = math.min(64, contact.unread + 1)
+        contact.unread = math.min(Rules.history, contact.unread + 1)
         local hint = entry.x and "Standort geteilt" or entry.status or "Neue Nachricht"
         self:notify(contact.name, hint, "thread", contact.number)
     end
@@ -142,7 +143,8 @@ function Inbox:receive(data, environment)
         self:notify(name, "Möchte Nummern tauschen", "contacts")
     elseif action == "contact" then
         local number, id, name = detail:match("^(%d+) (%d+) (.+)$")
-        if not name or #name > 64 or not Text.valid(name) or self.contacts[number] then return end
+        if not Rules.number(number) or not Rules.name(name) or self.contacts[number] then return end
+        if tonumber(id) < 1 or tonumber(id) > 128 or self.ownerName and #self.order >= Rules.contacts then return end
         self.invite, self.offered = nil, nil
         local contact = {number = number, name = name, slot = tonumber(id), history = {}, unread = 0,
             saved = self.ownerName ~= nil}

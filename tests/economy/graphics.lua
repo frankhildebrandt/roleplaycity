@@ -8,8 +8,7 @@ return function(client, game)
     local me, inbox = f:join(1, "Nora")
     local peer = f:join(2, "Emil")
     me.x, me.z, peer.x, peer.z = 0, 5, 1, 5
-    f:send(me, "offer 2")
-    f:send(peer, "agree " .. me.number)
+    f:exchange(me, peer)
     f:visit(me, "shop")
     me.economy.hunger, me.economy.thirst = 1560, 3200
     me.economy.effect, me.economy.remaining = "beer", 85

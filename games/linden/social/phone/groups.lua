@@ -4,10 +4,13 @@ local Groups = {}
 
 -- Names are visible to members only. Only the inviter sees which of their own contacts are pending.
 local function roster(phone, player, id, chat, event, book)
-    local names = {chat.title, chat.members[player.number].name}
+    local names = {}
     for number, member in pairs(chat.members) do
         if number ~= player.number then names[#names+1] = member.name end
     end
+    table.sort(names)
+    table.insert(names, 1, chat.members[player.number].name)
+    table.insert(names, 1, chat.title)
     phone.send(player.id, ("room %s %s %s"):format(id, event, table.concat(names, "\n")))
     if not book then return end
     for number in pairs(book.contacts) do
@@ -57,9 +60,10 @@ function Groups.invite(batch, player, id, number)
     local sender = player.number
     local own = batch:book(sender)
     if not own then return "storage" end
-    if own.groups[id] ~= true or not own.contacts[number] then return "member" end
+    if own.groups[id] ~= true or not own.contacts[number] or own.blocked[number] then return "member" end
     local target, chat = batch:book(number, true), batch:chat(sender, id, true)
-    if not target or not target.contacts[sender] or not chat or not chat.members[sender] then return "storage" end
+    if not target or not target.contacts[sender] or target.blocked[sender]
+        or not chat or not chat.members[sender] then return "storage" end
     if chat.members[number] then
         batch.phone.send(player.id, "inroom " .. id .. " " .. number)
         return "already"
@@ -80,7 +84,9 @@ function Groups.accept(batch, player, id)
     local book = batch:book(number, true)
     if not book then return "storage" end
     local sender = book.groups[id]
-    if not sender or sender == true or not book.contacts[sender] then return "member" end
+    if not sender or sender == true or not book.contacts[sender] or book.blocked[sender] then return "member" end
+    local peer = batch:book(sender)
+    if not peer or not peer.contacts[number] or peer.blocked[number] or peer.groups[id] ~= true then return "storage" end
     local chat = batch:chat(number, id, true)
     if not chat or chat.invited[number] ~= sender then return "storage" end
     book.groups[id], chat.invited[number] = true, nil
