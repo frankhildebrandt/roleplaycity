@@ -7,9 +7,10 @@ function Views.rows(sim, extra)
     local lines = not poses and {}
     for id, p in pairs(sim.players) do
         local state, x, z, yaw, speed = extra(p, sim.game)
-        local full = ("P %d %s %d %d %d %d %s"):format(id, p.name, x, z, yaw, speed, state)
+        local name = p.publicName or p.name
+        local full = ("P %d %s %d %d %d %d %s"):format(id, name, x, z, yaw, speed, state)
         if poses then
-            poses:add(id, p.x, p.z, x, z, yaw, speed, p.name, state, full)
+            poses:add(id, p.x, p.z, x, z, yaw, speed, name, state, full)
         else
             lines[id] = full
         end

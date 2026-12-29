@@ -26,7 +26,12 @@ function Characters.parse(data)
         age = age, name = name, created = name ~= nil}
 end
 
+local visitor = 0
+
+-- A nearby observer can distinguish sessions without learning an account or a character name.
 function Characters.join(player)
+    visitor = (visitor + 1) % 1000000000
+    player.publicName = "Gast_" .. visitor
     player.managed = true
     player.wardrobe = player.wardrobe or Ownership.initial(player.state.look)
 end

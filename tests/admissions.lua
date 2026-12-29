@@ -47,6 +47,8 @@ local function connect(name, record, accepted)
         assert(client.id and server.host:loopbackPort(client.id) == port)
         assert(server.sim.players[client.id].name == name)
         await(client, function() return client.profile and client.players[client.id] end)
+        assert(client.players[client.id].name ~= name)
+        assert(client.players[client.id].name == server.sim.players[client.id].publicName)
         return client, path
     end
     assert(client.closed and not client.id)
