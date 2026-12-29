@@ -203,13 +203,20 @@ function Client:render(time, capture)
             actor.level = self.voice:level(id ~= player.id and source or nil)
         end
         local defer = window.backend ~= nil
+        local finder = not paused and self.hud and self.hud.app and self.hud.viewfinder and self.hud:viewfinder(inbox)
+        if finder then player.viewfinder = finder end
         afterSubmit = self.scene:update(player, self.actors.visible, time, capture ~= nil, defer)
         local anchor
         if self.style.viewpoint then
             anchor = self.style.viewpoint(self.camera, self.session.players[player.id], self.scene.avatars[player.id])
         end
         self.camera:place(self.world, anchor or player)
-        self.scene:render(player, self.actors.visible, self.camera, time)
+        local camera = finder and finder:place(self.world, self.camera, self.scene.avatars[player.id])
+        self.scene:render(player, self.actors.visible, camera or self.camera, time)
+        if finder then
+            player.viewfinder = nil
+            finder:expose()
+        end
     else
         window.begin()
     end

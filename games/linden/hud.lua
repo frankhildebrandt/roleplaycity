@@ -1,9 +1,9 @@
 local Hud = require("games.linden.devices.actions")
 local Config = require("games.linden.devices.config")
-local Apps = require("games.linden.devices.apps")
 local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
+local Apps = require("games.linden.devices.apps")
 Hud.__index = Hud
 Hud.screens = {garage = true, phone = true, tablet = true, map = true, help = true}
 
@@ -16,6 +16,12 @@ end
 function Hud:reset()
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
+end
+
+-- Only an active app can borrow the scene camera for a frame, before any device or notice is drawn.
+function Hud:viewfinder(inbox)
+    local screen = Apps.screens[self.app]
+    if screen and screen.viewfinder then return screen.viewfinder(inbox) end
 end
 
 function Hud:dismiss(disconnected)

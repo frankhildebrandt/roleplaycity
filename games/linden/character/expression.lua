@@ -61,7 +61,10 @@ end
 
 -- The current gesture sets the mood. While it moves the head, the eyes stay on their target.
 function Expression:apply(pose, player, time, dt, act, actors, world)
-    if not self.refresh or time >= self.refresh or dt >= 0.25 or self.device ~= player.state.device then
+    local finder = player.viewfinder
+    if finder and finder.selfie then
+        self.goal, self.elevation, self.refresh = -finder.turn, finder.tilt, nil
+    elseif not self.refresh or time >= self.refresh or dt >= 0.25 or self.device ~= player.state.device then
         self.device = player.state.device
         self.goal, self.elevation = focus(player, actors, world)
         self.refresh = time + 0.13

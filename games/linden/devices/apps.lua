@@ -3,9 +3,10 @@ local Settings = require("games.linden.devices.settings")
 
 -- The order on each device is independent. Extra apps create another page automatically.
 return {
-    phone = {"contacts", "messages", "map", "audio"},
-    tablet = {"map", "messages", "contacts", "business", "editor", "help", "audio"},
+    phone = {"contacts", "messages", "photos", "map", "audio"},
+    tablet = {"map", "messages", "contacts", "business", "photos", "editor", "help", "audio"},
     screens = {
+        photos = require("games.linden.photos.app"),
         contacts = {title = "Kontakte", color = 0x207c76, draw = People.draw},
         messages = {title = "Nachrichten", color = 0x24649b, draw = People.draw},
         map = {title = "Karte", color = 0xc76843},
