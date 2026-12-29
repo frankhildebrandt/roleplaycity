@@ -3,7 +3,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Surface = {road=0.049, base=0.038, bend=0.052, apronTop=0.046}
 local iron, brass = M.iron+0x353933, M.iron+0x996c39
-local road, stone = M.asphalt+0x383939, M.flags+0x73706a
+local road, stone = M.road+0x383939, M.flags+0x73706a
 local faded, white = M.chalk+0xbd8943, M.chalk+0xb7b4a4
 
 -- The exposed base remains below the carriageway where the raised pavement drops away.

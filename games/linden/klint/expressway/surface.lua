@@ -2,7 +2,7 @@ local M = require("games.linden.scenery.materials")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local Spills = require("games.linden.scenery.traces.models.spills")
 local iron, concrete = M.iron+0x3e4444, M.concrete+0x79776d
-local road, stripe, yellow = M.asphalt+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
+local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
 
 -- Extrude a trapezoid between vertical end faces. All ramp joints meet on the same station.
 local function cast(k,height,a,b,z,base,top,w,d,color,wall)

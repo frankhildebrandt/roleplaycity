@@ -71,7 +71,7 @@ function Curb.draw(k,p)
     k.ox,k.oz = p.x,p.z
     if p.corner then
         local x,z = p.corner.x-p.x,p.corner.z-p.z
-        k:tri(x,0.051,z,a.x-p.x,0.051,a.z-p.z,b.x-p.x,0.051,b.z-p.z,M.asphalt+0x383939)
+        k:tri(x,0.051,z,a.x-p.x,0.051,a.z-p.z,b.x-p.x,0.051,b.z-p.z,M.road+0x383939)
     end
     strip(k,a,b,0,0,0,0.116,face)
     Curb.top(k,a,b)

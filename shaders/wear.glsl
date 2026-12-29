@@ -1,6 +1,6 @@
 // The same world-space relief cuts across asphalt, its paint and the pavement at the kerb.
 // Long waves keep patches of intact road between groups of potholes.
-void wear(float dist, float traffic, float edge, inout vec3 color, inout Finish finish) {
+void wear(float dist, float traffic, float edge, bool sealed, inout vec3 color, inout Finish finish) {
     if (dist >= 73.0) return;
     float near = 1.0 - smoothstep(22.0, 73.0, dist);
     vec4 site = noiseOn(level, 0.0061);
@@ -14,10 +14,11 @@ void wear(float dist, float traffic, float edge, inout vec3 color, inout Finish 
     vec3 mask = textureGrad(materialMap, at, dx, dy).rgb;
     vec4 depth = textureGrad(reliefMap, at, dx, dy);
     float exposed = near * amount;
+    if (sealed) exposed *= 0.17 + 0.54 * smoothstep(0.39, 0.75, dirt.g);
     float hole = exposed * mask.b * (0.50 + 0.45 * traffic);
     vec3 aggregate = mix(vec3(0.18, 0.15, 0.12), vec3(0.58, 0.54, 0.46), depth.z);
     float runoff = smoothstep(0.51, 0.73, dirt.a + 0.22 * (dirt.g - 0.5));
-    color = mix(color, aggregate, hole * 0.90);
+    color = mix(color, aggregate, hole * (sealed ? 0.44 : 0.90));
     color *= 1.0 - exposed * (0.53 * mask.r + 0.23 * mask.g);
     color *= 1.0 - near * (edge * 0.14 + runoff * (0.073 + 0.18 * age)) * vec3(0.84, 0.90, 1.0);
     color = mix(color, vec3(0.27, 0.29, 0.16), near * edge * runoff * (1.0 - traffic) * 0.33);

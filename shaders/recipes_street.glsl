@@ -1,12 +1,17 @@
-// Fine stone chips in dark binder, worn flat by the traffic.
+// Chips stand proud of a rough binder. A few have come loose, leaving dark, recessed pits.
+// Bake both scales once so distance filtering also averages the slopes and the roughness.
 Sample asphalt(vec2 uv) {
-    float dust = fbm(uv, 13, 3, 5, 0.6), speck = noise(uv, 230, 5);
-    Cell chip = cells(uv, ivec2(150), 1);
-    float stone = smoothstep(0.02, 0.26, chip.boundary);
-    float tone = 0.36 + stone * (0.07 + 0.20 * chip.id * chip.id) + 0.24 * (dust - 0.5) + 0.08 * (speck - 0.5);
-    tone += 0.14 * step(0.985, chip.id) * stone;
-    return Sample(mix(vec3(0.17, 0.17, 0.18), vec3(0.86, 0.85, 0.82), clamp(tone, 0.0, 1.0)),
-                  0.45 + 0.35 * stone + 0.2 * dust, 0.88 - 0.12 * stone, 0.80 + 0.20 * stone, 0.0022);
+    float fines = fbm(uv, 17, 3, 4, 0.63), grit = noise(uv, 230, 5);
+    Cell chip = cells(warp(uv, 173, 47, 0.0026), ivec2(108), 1);
+    float face = smoothstep(0.01, 0.26, chip.boundary);
+    float pit = face * (1.0 - smoothstep(0.025, 0.085, chip.id));
+    float stone = face * smoothstep(0.045, 0.19, chip.id);
+    float tone = 0.30 + stone * (0.08 + 0.27 * chip.id * chip.id) - 0.17 * pit;
+    tone += 0.38 * (fines - 0.5) + 0.15 * (grit - 0.5);
+    float height = 0.18 + 0.32 * fines + stone * (0.22 + 0.19 * chip.id) + 0.13 * grit - 0.27 * pit;
+    float rough = 0.956 - 0.085 * stone * chip.id + 0.055 * (0.5 - fines);
+    vec3 color = mix(vec3(0.16, 0.16, 0.17), vec3(0.87, 0.86, 0.83), clamp(tone, 0.0, 1.0));
+    return Sample(color, height, rough, 0.78 + 0.22 * stone - 0.30 * pit, 0.0039);
 }
 
 // Cast concrete with faint clouds, sand in the skin and a few open pores.

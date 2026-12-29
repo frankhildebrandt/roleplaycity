@@ -4,7 +4,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local concrete, base = M.concrete+0x79776d, M.concrete+0x555753
 local iron, rust, zinc = M.iron+0x323d40, M.iron+0x794435, M.iron+0x5c6360
-local road, stripe, yellow = M.asphalt+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
+local road, stripe, yellow = M.road+0x333536, M.chalk+0xc9c4b4, M.chalk+0xc08d41
 
 -- Intersect each edge of the section with both mitre planes, including the rail caps.
 local function ends(p,z)

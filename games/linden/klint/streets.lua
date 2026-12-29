@@ -8,7 +8,7 @@ local yard = require("games.linden.scenery.traces.models.yard")
 local wrappers = require("games.linden.scenery.traces.models.wrappers")
 local Walk = require("games.linden.klint.sidewalk")
 local Street = {}
-local iron, asphalt = M.iron+0x343936, M.asphalt+0x38393a
+local iron, asphalt = M.iron+0x343936, M.road+0x38393a
 local chalk = M.chalk+0xbfb9a6
 local horizon = {x=0,z=0}
 local junk = {bulk.matratze,bulk.waschmaschine,bulk.schublade,bulk.roehrenfernseher,bulk.stuhlbruch}
@@ -78,7 +78,7 @@ local function lane(k, s, t, seed, arcade, cuts, apron)
     if k.detail > 0 then return end
     k:post(u*s,0.04,3.4*t,0.34,0.006,0x50504a,nil,12)
     for i = -2, 2 do k:box(u*s,0.048,3.4*t+i*0.09,0.49,0.003,0.023,iron) end
-    repairs.teerflicken(k:at((20+seed%16)*s,0.032,1.7*t,seed%20))
+    if seed%5==1 then repairs.teerflicken(k:at((20+seed%16)*s,0.032,1.7*t,seed%20)) end
     spills.oelhaut(k:at((26+seed%18)*s,0.031,5.05*t,seed))
     k:box(16*s,0.036,5.77*t,1.04,0.01,0.38,iron)
     for i = -4, 4 do k:box(16*s+i*0.11,0.043,5.77*t,0.05,0.01,0.34,0x181b1c) end
