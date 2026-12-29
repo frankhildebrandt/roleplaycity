@@ -101,18 +101,24 @@ local function location(x, z, biome)
     return names[biome]
 end
 
+local function venues(cell, list)
+    if not list then return end
+    for _, site in ipairs(list) do
+        if abs(cell.x - site.x) < site.rx + 54 and abs(cell.z - site.z) < site.rz + 54 then
+            cell.venues = cell.venues or {}
+            cell.venues[#cell.venues + 1] = site
+        end
+    end
+end
+
 function Island.populate(cell, objects)
     local x, z = cell.x, cell.z
     local _, biome = Terrain.sample(x, z)
     cell.name, cell.buildings, cell.plots = location(x, z, biome), {}, {}
     local stories = objects.storyCells and objects.storyCells:at(x, z)
     if stories then cell.venues = {unpack(stories)} end
-    for _, site in ipairs(objects.venues or {}) do
-        if math.abs(x - site.x) < site.rx + 54 and math.abs(z - site.z) < site.rz + 54 then
-            cell.venues = cell.venues or {}
-            cell.venues[#cell.venues + 1] = site
-        end
-    end
+    venues(cell, objects.venues)
+    venues(cell, objects.places)
     for _, site in ipairs(sites:at(x, z) or {}) do
         if site.kind and touches(site, x, z, 24) then
             if site.kind ~= "lookout" then cell.solids[#cell.solids + 1] = site end

@@ -1,0 +1,21 @@
+-- Keep destination numbers stable as new groups appear on the map.
+local Places = {list = {}, sections = {}, size = 5}
+
+local function section(name, points)
+    assert(#points == Places.size, name)
+    Places.sections[#Places.sections + 1] = name
+    for _, point in ipairs(points) do Places.list[#Places.list + 1] = point end
+end
+
+section("Inselleben", require("games.linden.places.stories"))
+section("Westhafen", require("games.linden.places.fishery"))
+
+function Places.page(index)
+    return math.floor((index - 1) / Places.size) + 1
+end
+
+function Places.first(page)
+    return (page - 1) % #Places.sections * Places.size + 1
+end
+
+return Places

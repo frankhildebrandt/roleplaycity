@@ -1,11 +1,11 @@
-# Fünf Verabredungen auf Lindenholm
+# Am Wasser arbeiten und Geschichten tauschen
 
-**Am Ostkamm, am Silbersee und am Rand der Stadt**
-• Himmelsbogen – Am Gipfelbuch fehlt eine Seite. Wer hat vom Panoramasteg aus die letzte Gruppe am Ostkamm gesehen?
-• Zeltplatz Glutbucht – Am Silbersee ist noch ein Platz am Feuer frei. Nur steht vor dem leeren Zelt schon ein Paar Stiefel.
-• Kommune Wurzelwerk – Zwischen Bauwagen und Gemüsebeeten berät die Kommune, ob sie den Fremden mit der Gitarre aufnimmt.
-• Alte Färberei – Im hinteren Teil der stillgelegten Werkhalle leuchtet das Labor Nachtfalter. Beim Schichtwechsel bleibt ein fremder Koffer zurück.
-• Müllhalde Schrottklippe – Ein Lkw rollt über die Waage am Südhafen. Die Ladung passt nicht zum Lieferschein. Wer unterschreibt die Annahme?
+**Fünf Treffpunkte zwischen Auktionshalle und Wrackstrand**
+• Losflut – Bei der Fischauktion wird Los 07 gleich zweimal verkauft. Beide Käufer haben eine Quittung.
+• Wache Westgrund – Auf der Sliprampe steht das Übungsboot bereit. Eine Leuchtrakete über dem Wrackstrand unterbricht die Einweisung.
+• Kielrauch – Zum Räucherfest fehlt die letzte Kiste Hering. Der Lieferant schwört, sie am Hintereingang abgestellt zu haben.
+• Radio Nullwelle – Das Piratenradio sendet aus der alten Küstenbatterie. Der nächste Gast möchte nur hinter geschlossener Tür sprechen.
+• Kielbruch – Im Unterstand zwischen den Wracks liegt ein nasser Mantel. Vom Besitzer fehlt jede Spur.
 
 **Auf der Inselkarte**
-• Öffne mit Tab die Karte, wähle RP-Orte und klicke auf eine der fünf Nummern. Eingabe bringt dich zum Weg vor dem Ziel. Vor Ort gibt es insgesamt 46 Sitzplätze. Die Anzeige an der Waage und das Labor sind Kulissen.
+• Unter Tab → RP-Orte bringt dich E von Inselleben zum Westhafen. Mit Q geht es zurück. Du kannst beide Tasten auf der Karte anklicken. Die Karte zeigt die fünf Ziele des gewählten Gebiets.

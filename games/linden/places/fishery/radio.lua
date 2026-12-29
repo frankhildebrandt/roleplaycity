@@ -1,0 +1,25 @@
+return function(put, light)
+    put("fishery_batterie")
+    put("fishery_geschuetz", -9.59, -5.08)
+    put("fishery_sendemast", 3.19, -5.4, 0, 4.502)
+    put("fishery_nullwelle", 0, .912, 0, 3.89)
+    put("speicher_teppich", 0, -6.68, 0, .0195)
+    put("ton_regie", 0, -7.14, 0, .0295)
+    put("polizei_drehstuhl", 0, -6.02, 180, .0295)
+    put("ton_mikro", -1.61, -6.68, 126, .0195)
+    put("ton_rack", 1.98, -7.48, -12, .0195)
+    put("ton_rack", 2.71, -7.29, -12, .0195)
+    put("ton_gitarre", -3.32, -7.79, 19, .0195)
+    put("lichtflut_flightcase", -3.69, -6.51, 84, .0195)
+    put("ton_amp", -3.72, -6.45, 80, .788)
+    put("speicher_platten", 4.523, -3.39, -90, 1.397)
+    put("lichtflut_sofa", 3.83, -3.39, -90, .0195)
+    put("kneipe_polsterbank", -3.95, -3.24, 90, .0195)
+    for side = -1, 1, 2 do
+        put("speicher_absorber", side * 2.23, -8.605, 0, .96)
+        light(put("kneipe_wandlaterne", side * 2.13, .02, 0, 1.95), .05, .58, 4.3, 0xff984d, .72)
+        light(put("kneipe_haengelampe", side * 2.34, -4.74, 0, 3.118), -.92, 0, 5.2, 0xffc493, .94)
+    end
+    light(put("fishery_sendelicht", 0, -8.61, 0, 2.44), .01, .28, 3.94, 0xff4b2e, .82)
+    return 28, 9.79
+end

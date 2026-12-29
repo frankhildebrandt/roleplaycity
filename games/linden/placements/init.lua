@@ -10,6 +10,7 @@ return function(plan, library)
     adverts(objects)
     neighbours(objects)
     stories(objects)
+    require("games.linden.places.fishery.build")(objects)
     objects.editable = {}
     for i, point in ipairs(plan) do
         local item = objects:place(point.id, point)
