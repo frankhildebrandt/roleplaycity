@@ -24,10 +24,16 @@ local function free(players, player, x, z, radius)
     return true
 end
 
+-- Gathering points can be on footpaths. Keep people clear of through traffic.
+local function safe(target, x, z, radius)
+    if target.gathering then return Lanes.nearest(x, z, true) > radius end
+    return not target.origin or Lanes.nearest(x, z) > radius
+end
+
 -- Keep the door, pavement and player spacing valid after a rotation or a change to the map.
 -- On narrow pavements a large group's outer rings may reach behind a fixed facade.
 return function(world, target, player, players, radius)
-    local step = target.origin and 0.76 or 0.95
+    local step = target.gathering and 0.70 or target.origin and 0.76 or 0.95
     local c, s = step, 0
     if target.origin then c, s = math.cos(target.yaw) * step, math.sin(target.yaw) * step end
     local start = player.id <= 16 and player.id or 1
@@ -42,6 +48,6 @@ return function(world, target, player, players, radius)
         if outside and free(players, player, x, z, radius) and not world:blocked(x, z, radius)
             and not (world.vehicles and world.vehicles:blocked(x, z, radius))
             and not (world.occupants and world.occupants:occupied(player, x, z, world:height(x, z), radius))
-            and (not target.origin or Lanes.nearest(x, z) > radius) then return x, z end
+            and safe(target, x, z, radius) then return x, z end
     end
 end

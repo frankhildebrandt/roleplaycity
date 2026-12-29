@@ -80,6 +80,7 @@ Atlas.targets = {}
 for _, list in ipairs(Atlas.groups) do
     for _, target in ipairs(list) do
         assert(not Atlas.targets[target.id])
+        if list == Atlas.places then target.gathering = true end
         Atlas.targets[target.id] = target
     end
 end

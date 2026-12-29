@@ -9,5 +9,5 @@ return {
     {id = "faerberei", name = "Alte Färberei", description = "Stillgelegte Werkhalle an der Marschchaussee",
      x = -42, z = 666, yaw = -math.pi/2},
     {id = "schrott", name = "Müllhalde Schrottklippe", description = "Waage und Sortierhof am Südhafen",
-     x = 274, z = 3428, yaw = -math.pi/2},
+     x = 275, z = 3436, yaw = -math.pi/4},
 }
