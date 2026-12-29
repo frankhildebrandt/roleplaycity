@@ -124,6 +124,10 @@ local function checkFit(body)
                 look.gloves = 2
                 local gloved = check(look, 1)
                 assert(gloved.width > ring.width and gloved.height == ring.height, key)
+                look.armwear, look.armEnd = 25, 3
+                local gala = check(look, 1)
+                assert(gala.width > ring.width and gala.width < gloved.width and gala.height == ring.height, key)
+                look.armwear, look.armEnd = 1, 1
             end
             look[key] = 1
         end

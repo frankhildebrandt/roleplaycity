@@ -1,5 +1,6 @@
 local Atlas = require("games.linden.island.atlas")
 local Catalog = require("games.linden.editor.catalog")
+local Dressing = require("games.linden.editor.dressing")
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
@@ -17,8 +18,8 @@ local function browse(code, section, brand, owned)
     local rows = Catalog.rows(5, section)
     local picker = Picker.new(Look.decode(code), rows[1], rows.view, owned)
     for i, group in ipairs(picker.groups) do
-        if group.brand == brand then
-            assert(group.name == "Viertel")
+        if group.brand == brand or group.name == brand then
+            assert(group.name == (brand == "Abendmode" and brand or "Viertel"))
             picker:filter(i)
             return picker
         end
@@ -37,11 +38,12 @@ local function fitting(p, section, brand, field, first, count)
     for i = 1, count do
         local cut, owned = first + i - 1, p.wardrobe
         assert(not Ownership.has(owned, field, cut))
+        local before = picker.draft[field]
         picker:choose(i)
         local trial = Look.encode(picker.draft)
         assert(picker.draft[field] == cut and picker:chosen() == picker.ids[i])
         picker.history:step(picker, true)
-        assert(picker.draft[field] == cut - 1)
+        assert(picker.draft[field] == before)
         picker.history:step(picker, false)
         assert(Look.encode(picker.draft) == trial and p.state.look == code)
         assert(not Game.characters.equip(p, trial))
@@ -73,13 +75,17 @@ return function(world)
         fitting(p, 4, "Klinkertritt", "shoeCut", 149, 6)
         fitting(p, 25, "Sielschloss", "belt", 22, 5)
         fitting(p, 26, "Stichlot", "armwear", 18, 5)
+        fitting(p, 26, "Abendmode", "armwear", 23, 9)
         local look = Look.decode(p.state.look)
-        look.shoeCut, look.belt, look.armwear = 154, 26, 22
-        assert(Game.characters.equip(p, Look.encode(look)))
-        local nextPlayer = Game.spawn(2, "Local")
-        assert(Game.profile.restore(world, nextPlayer, {}, assert(Game.profile.encode(p)), Game.radius))
-        assert(nextPlayer.wardrobe == p.wardrobe and nextPlayer.state.look == p.state.look)
-        assert(Game.characters.equip(nextPlayer, Look.encode(saved)))
+        look.shoeCut, look.belt = 154, 26
+        for _, cut in ipairs({22, 31}) do
+            Dressing.set(look, "armwear", cut)
+            assert(Game.characters.equip(p, Look.encode(look)))
+            local nextPlayer = Game.spawn(2, "Local")
+            assert(Game.profile.restore(world, nextPlayer, {}, assert(Game.profile.encode(p)), Game.radius))
+            assert(nextPlayer.wardrobe == p.wardrobe and nextPlayer.state.look == p.state.look)
+            assert(Game.characters.equip(nextPlayer, Look.encode(saved)))
+        end
     end
-    print("PASS quarter | both rigs, 16 free fittings, rollback, released inventory and profile restore")
+    print("PASS quarter and gala | both rigs, 25 free fittings, rollback, released inventory and profile restore")
 end

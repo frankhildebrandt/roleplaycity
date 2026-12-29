@@ -1,3 +1,4 @@
+local Armwear = require("games.linden.character.armwear")
 local Collection = require("games.linden.character.collection")
 local Costumes = require("games.linden.character.costumes")
 local bit = require("bit")
@@ -80,6 +81,12 @@ function Ownership.has(owned, key, value)
     if key == "mascotHead" then
         local suit = Costumes.suits[value]
         return suit ~= nil and unlocked(owned, "costume", suit)
+    end
+    -- A formal pair includes its closed fingers even when bought with an open finish.
+    if key == "armEnd" and value == 3 then
+        for cut in pairs(Armwear.gala) do
+            if unlocked(owned, "armwear", cut) then return true end
+        end
     end
     local old, id, pair, cuts = Pieces.previous(key, value)
     if not old or not id or not unlocked(owned, old, id) then return false end

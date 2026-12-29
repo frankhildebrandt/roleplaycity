@@ -107,6 +107,8 @@ end
 
 -- Centre thumbnails on the item. The main view still shows the surrounding outfit.
 local details = {
+    galaL = {bone = "lowerarm_l", to = "hand_l", offset = -0.02, height = 0.84, width = 0.44},
+    galaR = {bone = "lowerarm_r", to = "hand_r", offset = -0.02, height = 0.84, width = 0.44},
     portrait = {down = 0.006, height = 0.22, width = 0.235},
     briefsBack = {down = 0.74, height = 0.43, width = 0.51},
     mask = {down = 0.083, height = 0.28, width = 0.26, depth = 0.125},

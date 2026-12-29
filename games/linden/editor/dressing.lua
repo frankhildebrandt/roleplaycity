@@ -1,3 +1,4 @@
+local Armwear = require("games.linden.character.armwear")
 local Beards = require("games.linden.character.beard_catalog")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
@@ -120,7 +121,9 @@ function Dressing.set(look, key, value)
         end
     end
     look[key] = value
-    if key == "glasses" and value > 1 then
+    if key == "armwear" and Armwear.gala[value] then
+        look.armEnd = 3
+    elseif key == "glasses" and value > 1 then
         look.eyewear = 1
     elseif key == "eyewear" and value > 1 then
         look.glasses = 1

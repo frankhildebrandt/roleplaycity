@@ -70,7 +70,11 @@ function Studio.sheet(name, columns, rows, setup)
         renderer:studio(distance, target, 26, x, y, true)
         draw(renderer)
         renderer:finish()
-        if label then Panel.label(Studio.font, label, x, y + height/2 - 18, 15, 0xfff9ee, width - 8, "center") end
+        if label then
+            local cy = y + height/2 - 18
+            overlay.rect(x - width/2 + 5, cy - 13, width - 10, 26, 6, 0xc410232b)
+            Panel.label(Studio.font, label, x, cy, 15, 0xfff9ee, width - 16, "center")
+        end
         overlay.unclip()
     end
     local path = "build/armwear-" .. name .. (name:match("%.raw$") and "" or ".png")

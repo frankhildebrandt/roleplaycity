@@ -74,6 +74,8 @@ vec3 fabricDye(int id, vec3 dye, vec3 ink) {
     return (mix(dye, thread, ink.r) + ink.g * (accent - dye)) * (0.50 + ink.b);
 }
 
+#include "fabric_finishes.glsl"
+
 // Overlapping sequin rows are fixed to the rest pose. Average them beyond pixel resolution.
 vec3 sequins(vec3 base, vec2 panel, float gradient) {
     vec2 grid = panel * vec2(65.0, 76.0);
@@ -155,7 +157,8 @@ vec3 fabricColor() {
     }
     vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, fabricMask(texture0, tile, at, du, dv)), 0.0, 1.0);
     if (role >= 9 && role <= 13) return shiftPanel(role, fabric, along);
-    if (panel == 1 && variant >= 131072) return knitSock(variant >> 17, fabric, (variant & 32768) != 0);
+    int sock = (variant >> 17) & 3;
+    if (panel == 1 && sock != 0) return knitSock(sock, fabric, (variant & 32768) != 0);
     int decal = (variant >> 7) & 63;
     if (role == 0 && decal > 0 && decal <= 32) {
         return shirtPrint(fabric, decal - 1, (variant & 32768) != 0, (variant & 65536) != 0);
@@ -177,5 +180,7 @@ vec3 fabricColor() {
         return mix(0.77 * fabric, vec3(0.87, 0.92, 1.0), glint + rim + 0.27 * edge * edge);
     }
     if (role == 5) return sequins(fabric, vec2(along, -rest.y), secondary.y);
+    int finish = (variant >> 19) & 3;
+    if (finish != 0) return fabricFinish(finish, role, id, fabric);
     return fabric;
 }

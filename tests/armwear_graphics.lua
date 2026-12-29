@@ -3,6 +3,7 @@ local Figure = require("games.linden.character.figure")
 local Studio = require("tests.armwear_studio")
 
 Studio.open()
+if arg[3] == "gala" then return require("tests.gala_graphics") end
 local colors = {24, 1, 47, 6, 95, 3, 49, 11, 2, 10, 9, 83, 27, 6, 9, 14}
 local ends = {1, 2, 2, 1, 3, 2, 1, 3, 3, 2, 1, 1, 2, 3, 2, 1}
 for body = 1, 2 do
@@ -81,4 +82,5 @@ Studio.sheet("motion", 4, 2, function(look, view, i)
 end)
 
 require("tests.armwear_pixels")
-print("PASS armwear | 21 cuts, both rigs, full fingers, gestures and extreme figures")
+require("tests.gala_graphics")
+print("PASS armwear | 30 cuts, both rigs, full fingers, gestures and extreme figures")

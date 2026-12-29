@@ -53,7 +53,7 @@ return function(renderer, pose, look)
         if style and style > 1 then
             local x, y, z, yaw, pitch, roll, radius = unpack(hand[slot[3]])
             local sign = slot[4]
-            local allowance = Armwear.covered(look, sign) and 3 or 0
+            local allowance = Armwear.clearance(look, sign)
             local key = radius * 100 + allowance * 10 + style
             local model = ring(look, key, radius, style, allowance)
             renderer:attach(model, pose, slot[2], sign*x/1000, y/1000, z/1000, sign*yaw, pitch, sign*roll)
