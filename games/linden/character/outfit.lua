@@ -48,6 +48,11 @@ local function mantleCollar(look)
     return look.body == 1 and 1.32 or 1.45
 end
 
+-- The skater's shallow hood needs less clearance than a cape under loose hair and braids.
+local function skaterCollar(look)
+    return look.body == 1 and 0.67 or 0.93
+end
+
 local function outer(look, full)
     if full == "costume" then return end
     if full == "swim" and (Pieces.isPair(look.swim) or look.swim <= 4
@@ -76,6 +81,7 @@ function Outfit.cut(look)
     local layer = outer(look, full)
     if layer == "coat" then return 2, Coats.collar end
     if layer == "jacket" then return look.jacket == 4 and 9 or look.jacket end
+    if full == "costume" and look.costume == 35 then return 2, skaterCollar end
     if full == "costume" and mantles[look.costume] then return 2, mantleCollar end
     if not full and look.top == 13 then return 2, mantleCollar end
     if full or selected(look.top, Tops.names) or look.outfit == 8 then return 4 end

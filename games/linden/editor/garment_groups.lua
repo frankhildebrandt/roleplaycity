@@ -75,6 +75,7 @@ local groups = {
         {name = "Overalls", brand = "Werksiel", ids = {20, 21, 22, 23}},
         trade(24),
         revier(25),
+        {name = "Backbord", brand = "Dockfalte", ids = {26, 27, 28, 29, 30, 31, 32, 33, 34, 35}},
     },
     foundation = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),
@@ -88,6 +89,7 @@ local groups = {
         group("Shorts", 2, 3, 9, 11, 13),
         group("Rollenmode", 19, 20, 21),
         {name = "Betriebe", brand = "Fadengang", ids = {33}},
+        {name = "Backbord", brand = "Luvkern", ids = {34, 35, 36, 37, 38, 39, 40, 41}},
     },
     swimTop = {
         group("Bikinis", 1, 2, 3, 4, 5, 6, 12, 13, 14), group("Schwimmshirts", 7, 8, 9, 10, 11),
@@ -102,6 +104,7 @@ local groups = {
         group("Overknees", 13, 14, 15, 16, 17, 18, 19, 20, 21), group("Strumpfhosen", 22, 23),
         group("Rollenmode", 24, 25, 26),
         {name = "Betriebe", brand = "Fadengang", ids = {27}},
+        {name = "Backbord", brand = "Peilrippe", ids = {28, 29, 30, 31, 32, 33, 34, 35}},
     },
     socks = {
         group("Klassisch", 1, 2, 3, 4), group("Rollenmode", 5, 6, 7, 8),
