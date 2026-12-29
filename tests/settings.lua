@@ -198,6 +198,28 @@ local beforeBounce = Options.read(Options.pack(beforeSkin):sub(1, 34))
 assert(beforeBounce.skin == 1 and beforeBounce.bounce == 2)
 beforeBounce.bounce = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeBounce))).film.bounce)
+-- And for what glass and paint mirror, and for the lights of distant towns.
+local beforeMirrors = Options.read(Options.pack(beforeBounce):sub(1, 35))
+assert(beforeMirrors.bounce == 1 and beforeMirrors.mirrors == 2)
+beforeMirrors.mirrors = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeMirrors))).film.mirrors)
+local beforeSkyline = Options.read(Options.pack(beforeMirrors):sub(1, 36))
+assert(beforeSkyline.mirrors == 1 and beforeSkyline.skyline == 2)
+-- And for the smoke above the roofs and for the exposure of an eye.
+beforeSkyline.skyline = 1
+local beforeSteam = Options.read(Options.pack(beforeSkyline):sub(1, 37))
+assert(beforeSteam.skyline == 1 and beforeSteam.steam == 2)
+beforeSteam.steam = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeSteam))).film.steam)
+local beforeIris = Options.read(Options.pack(beforeSteam):sub(1, 38))
+assert(beforeIris.steam == 1 and beforeIris.iris == 2)
+beforeIris.iris = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeIris))).film.iris)
+-- And for the height of the clouds.
+local beforeBillows = Options.read(Options.pack(beforeIris):sub(1, 39))
+assert(beforeBillows.iris == 1 and beforeBillows.billows == 2)
+beforeBillows.billows = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeBillows))).film.billows)
 step(key.escape)
 step("L")
 step(key.escape)

@@ -172,11 +172,14 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     mesh.draw(pass);
 }
 
-void Recorder::halos(Lamps& lamps) {
-    if (!lamps.count()) return;
-    bind(Program::glow);
-    auto* entries = lamps.entries();
-    SDL_BindGPUVertexStorageBuffers(pass, 0, &entries, 1);
-    SDL_DrawGPUPrimitives(pass, 4, lamps.count(), 0, 0);
+void Recorder::halos(const Lamps& lamps, const Skyline& skyline) {
+    const auto draw = [&](SDL_GPUBuffer* entries, int count) {
+        if (!count) return;
+        bind(Program::glow);
+        SDL_BindGPUVertexStorageBuffers(pass, 0, &entries, 1);
+        SDL_DrawGPUPrimitives(pass, 4, Uint32(count), 0, 0);
+    };
+    draw(lamps.entries(), lamps.count());
+    if (frame.skySun.w > 0) draw(skyline.entries(), skyline.count());
 }
 } // namespace rpc::gpu

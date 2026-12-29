@@ -13,6 +13,11 @@ struct FilmSettings {
     bool clouds = false;       // the clouds in the sky cast shadows
     bool scatter = false;      // light spreads inside skin
     bool bounce = false;       // coloured surfaces light their neighbours, needs hdr
+    bool mirrors = false;      // smooth surfaces mirror what the last frame showed, needs hdr
+    bool skyline = false;      // lamps of distant towns and the glow above them, needs hdr
+    bool steam = false;        // clouds above chimneys and drains, needs hdr
+    bool iris = false;         // the exposure follows the brightness of the picture with a delay, needs hdr
+    bool billows = false;      // clouds have height and light inside, needs hdr
 
     bool fineBloom = false;    // start the bloom at half the size of the scene
     bool fineShafts = false;   // light cones at the full size of the scene
@@ -20,7 +25,8 @@ struct FilmSettings {
     // The effects of the film have nothing to work on without the light of the scene.
     FilmSettings resolved() const {
         return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds,
-                scatter, hdr && bounce, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
+                scatter, hdr && bounce, hdr && mirrors, hdr && skyline, hdr && steam, hdr && iris, hdr && billows,
+                hdr && bloom && fineBloom, hdr && shafts && fineShafts};
     }
     // Share of the sun that a thick cloud takes away.
     float cloudShade() const { return clouds ? 0.74f : 0.0f; }

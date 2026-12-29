@@ -205,11 +205,12 @@ void main() {
         return;
     }
     soakSurface(base, n);
-    float open = surroundings(vec3(0.0)).x;
+    vec2 around = surroundings(vec3(0.0));
+    float open = around.x;
     vec3 key = sunLight * besideShade(sunlight(n)), glow = sunLight * sunThrough(n);
     float grain = skinSurface() || cloth() ? pores() : 0.0, pore = skinSurface() ? grain : 0.0;
     if (!hair() && max(polish, wetness) > 0.0) n = dented(n, 0.00009 * polish * grain + 0.00035 * beads());
-    vec3 dome = ambientLight(n, open);
+    vec3 dome = ambientLight(n, open) * gorge(around, length(offset));
     vec3 total = dome + key * received(n, sun) + glow;
     vec3 rgb = base * (dome + glow) + (lit(base, n, v, sun, pore) + wetSheen(n, v, sun)) * key + wetMirror(n, v, open);
     if (polish > 0.0) rgb += surroundingGloss(base, n, v, open);

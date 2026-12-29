@@ -1,3 +1,4 @@
+local Glimmer = require("games.linden.scenery.glimmer")
 local Game = require("games.linden")
 local Atlas = require("games.linden.island.atlas")
 local Stations = require("games.linden.island.stations")
@@ -76,7 +77,7 @@ local function render(cell, site)
     end
     for detail = 0, 3 do
         count, top = 0, -math.huge
-        if detail == 3 then Scenery.horizon(g,{x=cell.x-24,z=cell.z-24,size=48})
+        if detail == 3 then Scenery.horizon(g,{x=cell.x-24,z=cell.z-24,size=48,lamps=Glimmer.new()})
         else Scenery.tile(g,cell,detail) end
         assert(top-site.y > 7 and count > 0 and count < previous and count < 9000, site.id)
         previous = count

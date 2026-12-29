@@ -1,3 +1,4 @@
+local Glimmer = require("games.linden.scenery.glimmer")
 local Cape = require("games.linden.places.cape.world")
 local Scenery = require("games.linden.scenery")
 
@@ -20,7 +21,7 @@ local function measure(site, detail)
     if detail < 3 then
         site:draw(g,detail,site.x,site.z)
     else
-        Cape.horizon(g,{x=site.x-24, z=site.z-24, size=48})
+        Cape.horizon(g,{x=site.x-24, z=site.z-24, size=48, lamps=Glimmer.new()})
     end
     return count, peak-site.y
 end

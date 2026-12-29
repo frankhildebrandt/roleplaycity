@@ -31,6 +31,8 @@ class PostProcess {
     Vector2 jitter() { return temporal.advance(size.w, size.h); }
     bool wantsBeams() const { return film.wantsBeams(); }
     void grade(const Look& look) { film.grade(look); }
+    // The picture of the last frame for smooth surfaces, or nothing after a cut.
+    SDL_GPUTexture* echo() { return active ? film.echo().recall() : nullptr; }
     void trance(const Trance& seen) { altered = seen; }
     bool begin(float motion, float blur, float focus, int quality, float seconds);
     SDL_GPUTexture* target() const {
@@ -51,9 +53,10 @@ class PostProcess {
     void resetHistory() {
         resetShutter();
         temporal.reset();
+        film.forget();
     }
     // The film needs the time of day, the weather and the light cones of the frame.
-    void finish(const Frame& frame, Beams& beams);
+    void finish(const Frame& frame, Beams& beams, const Skyline& skyline);
 
   private:
     // What the lens itself does to edges. The other filters run before it.
@@ -78,7 +81,7 @@ class PostProcess {
     bool resize(Extent wanted);
     // Return the finished picture without jagged edges.
     SDL_GPUTexture* smoothed(const Surfaces& seen);
-    void develop(const Frame& frame, Beams& beams, const Surfaces& seen);
+    void develop(const Frame& frame, Beams& beams, const Skyline& skyline, const Surfaces& seen);
     bool render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GPUTexture* depth) const;
 
     Program program;

@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1552 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1584 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
@@ -19,9 +19,10 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
 | person.vs | depth.fs | Frame, Placement 160, Former 3600, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
+| steam.vs | steam.fs | Frame, Draw 1040 | Draw 16 | RGBA16_FLOAT der Szene, Dreiecksstreifen |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
-| screen.vs | shafts.fs | keine | Frame, Draw 816 | RGBA16_FLOAT in halber Größe |
+| screen.vs | shafts.fs | keine | Frame, Draw 1200 | RGBA16_FLOAT in halber Größe |
 | screen.vs | bloom_down.fs | keine | Draw 16 | RGBA16_FLOAT, fünf Stufen ab Viertelgröße |
 | screen.vs | bloom_up.fs | keine | Draw 16 | dieselben Stufen, additiv |
 | screen.vs | occlusion.fs | keine | Draw 48 | RGBA16_FLOAT in halber Größe |
@@ -29,6 +30,10 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | bounce_shape.fs | keine | Draw 32 | RGBA16_FLOAT in Viertelgröße, Richtung und Entfernung der Flächen |
 | screen.vs | bounce_light.fs, bounce_blur.fs | keine | keine | RGBA16_FLOAT in Viertelgröße |
 | screen.vs | bounce.fs | keine | Draw 32 | RGBA16_FLOAT in Viertelgröße, ankommendes Licht und Entfernung |
+| screen.vs | echo.fs | keine | keine | RGBA16_FLOAT in halber Größe, Licht und Entfernung für das nächste Bild |
+| screen.vs | meter.fs | keine | keine | RGBA16_FLOAT, 16 × 9, Helligkeit als Zweierlogarithmus |
+| screen.vs | iris.fs | keine | Frame, Draw 16 | RGBA16_FLOAT, ein Punkt, gewohnte Helligkeit und Belichtung |
+| screen.vs | billows.fs | keine | Frame, Draw 16 | RGBA16_FLOAT, 1536 × 48, ein Streifen der Wolkenkuppel |
 | screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, danach post.fs |
 | screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
 | screen.vs | smaa_blend.fs | keine | Draw 16 | RGBA8_UNORM, danach post.fs |
@@ -85,7 +90,7 @@ Bilder um, einschließlich Verzerrung, Studiolicht und Postprozess. Geladene UVs
 
 Die Abdeckung blickt mit `x_ndc = 2*x/144 - 1`, `y_ndc = 1 - 2*z/144` nach unten. Sie speichert
 Höhe über der Blockunterkante und Deckung in RG, Löschwert (−1000, 0). Das RGBA8_UNORM-Volumen
-hat 96 × 96 × 20 Zellen zu 1,5 m in der Reihenfolge X, Z, Y. Beim Füllen des Volumens und
+hat 96 × 96 × 36 Zellen in der Reihenfolge X, Z, Y. Die Höhe der Lagen steht in `skylight_grid.glsl`. Beim Füllen des Volumens und
 Backen der Materialien zählt `gl_FragCoord.xy` direkt ab der ersten gespeicherten Zeile.
 
 ## Sampler und Farbraum
@@ -98,11 +103,13 @@ Backen der Materialien zählt `gl_FragCoord.xy` direkt ab der ersten gespeichert
 | 3 | 3 | noiseMap | 2D RGBA8_UNORM, trilinear, repeat |
 | 4 | – | materialMap | 2D-Array RGBA8_UNORM_SRGB, 14 Lagen, trilinear, repeat |
 | 5 | – | reliefMap | 2D-Array RGBA8_UNORM, 14 Lagen, trilinear, repeat |
-| 6 | – | reflectionMap | 2D RGBA8_UNORM, linear, clamp |
-| 7 | 4 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
-| 8 | 5 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
-| 9 | – | normalMap | 2D RGBA8_UNORM, trilinear, repeat, ohne Karte weiß |
-| 10 | – | finishMap | 2D RGBA8_UNORM mit Verschattung, Rauheit, Metall, ohne Karte weiß |
+| 6, 7 | – | billowOld, billowNew | 2D RGBA16_FLOAT, 1536 × 1536, linear, clamp, Wolken mit Volumen |
+| 8 | – | echoMap | 2D RGBA16_FLOAT in halber Größe mit 5 Stufen, trilinear, clamp, voriges Bild |
+| 9 | – | reflectionMap | 2D RGBA8_UNORM, linear, clamp |
+| 10 | 4 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
+| 11 | 5 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
+| 12 | – | normalMap | 2D RGBA8_UNORM, trilinear, repeat, ohne Karte weiß |
+| 13 | – | finishMap | 2D RGBA8_UNORM mit Verschattung, Rauheit, Metall, ohne Karte weiß |
 | – | 6 | fabricSheet | 2D RGBA8_UNORM, Stoffmuster |
 
 Für die Tiefenarrays D32_FLOAT auf Unterstützung für `DEPTH_STENCIL_TARGET | SAMPLER` prüfen.
@@ -131,7 +138,7 @@ geradem Alpha.
 | 0 | Lamps | 12 272 Byte | Zwei `vec4` für Gitterecke und Zellgröße, dann 255 Lampen à 48 Byte |
 | 1 | Cells | 2 097 152 Byte | 131 072 Einträge à `uvec4` mit 16 Lampen-IDs |
 
-In einer Lampe liegen `position`, `core`, `light`, `edge`, `place`, `shade`, `halo`, `spare`
+In einer Lampe liegen `position`, `core`, `light`, `edge`, `place`, `shade`, `halo`, `distant`
 bei 0, 12, 16, 28, 32, 36, 40 und 44. Die Zelle hat den Index
 `x + 64 * (z + 64 * (y + 16 * level))`. Das feine Gitter hat Level 0, das grobe Level 1.
 Jedes Wort beginnt mit dem niederwertigsten Byte. 255 beendet die Liste.
@@ -152,6 +159,10 @@ leuchtende Flächen und trockene Glanzlichter. `haloFade` nimmt den Lichthöfen 
 Lichtschein übernimmt. Alle vier Werte sind im effizienten Renderer 0. `cloudShade` ist der Anteil der Sonne, den eine
 Wolke nimmt, und wirkt in beiden Renderern.
 
+`billowView` beschreibt die ältere und die neuere Wolkenkuppel mit Standort in `xy`, Uhrzeit in `z` und ihrem Anteil am
+Bild in `w`. Sind beide Anteile 0, zeichnet `sky.glsl` die flache Decke. `dome.glsl` verteilt den Himmel flächentreu auf
+einen Kreis. `gl_FragCoord` zählt dabei ab der ersten gespeicherten Zeile, das Nachschlagen dreht Y nicht um.
+
 Beim Sammeln von Licht enthält der Alphakanal der Szene den Anteil, der aus der Umgebung kommt. Figuren
 mischen nach ihrer Deckkraft, deshalb setzt der Renderer ihren Anteil fest über die Blendkonstante
 (`softLight`). Lichthöfe und Regen lassen den Wert stehen.
@@ -166,9 +177,9 @@ an. Leuchtende Flächen und Himmel schreiben 0. `bounce_shape.fs`, `bounce_light
 laufen nacheinander vor `film.fs`. Alle außer `bounce_light.fs` legen die Entfernung in Alpha ab. `lens` bei 0,
 `depthScale` bei 16 und `focal` bei 24 führen in `view_points.glsl` von der Tiefe zu Punkten vor dem Auge.
 
-`film.fs` liest Szene und Lichtschein linear, Kegel, Tiefe, Verdeckung, Abpralllicht und Eigenfarbe nearest, alle mit clamp. Ein fehlender
+`film.fs` liest Szene und Lichtschein linear, Kegel, Tiefe, Verdeckung, Abpralllicht, Eigenfarbe und die gewohnte Helligkeit nearest, alle mit clamp. Ein fehlender
 Effekt bindet stattdessen die Szene und hat die Stärke 0. `bloomStrength` liegt bei 36, `depthScale` bei
-40, die Schalter für Kegel, Verdeckung und Abpralllicht bei 48, 52 und 56, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
+40, die Schalter für Kegel, Verdeckung und Abpralllicht bei 48, 52 und 56, der für die Augenanpassung bei 60, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
 legt die Entfernung in Alpha ab. `film.fs` vergrößert Kegel, Verdeckung und Abpralllicht damit entlang der Objektkanten.
 
 ## Postprozess
@@ -196,7 +207,7 @@ Schreibmaske stehen, Schilder haben kein zweites Ziel. Das Spiegelbild und das S
 
 `previousView` bei 432 in `Frame` führt von Positionen relativ zum aktuellen `origin` zum vorigen Clipraum. `jitter`
 bei 496 ist der Versatz des Bilds im Clipraum, `previousTime` bei 504 die vorige Zeit für Wind und `tracking` bei 508
-der Schalter. `skinDepth` bei 512 schaltet die Lichtstreuung in der Haut. `viewProjection` enthält den Versatz, `previousView` nicht. `offset` bleibt in Ruhelage, deshalb enthält
+der Schalter. `skinDepth` bei 512 schaltet die Lichtstreuung in der Haut, `mirrors` bei 516 die Suche im vorigen Bild. Ohne ein voriges Bild bleibt `mirrors` 0. `viewProjection` enthält den Versatz, `previousView` nicht. `offset` bleibt in Ruhelage, deshalb enthält
 `former` bei Pflanzen nur den Unterschied zwischen beiden Windständen.
 
 `temporal.fs` liest Bild, Bewegung und Tiefe nearest und den Verlauf linear. `shift` bei 0 ist der Versatz als Anteil

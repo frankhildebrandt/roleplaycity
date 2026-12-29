@@ -26,6 +26,7 @@ vec3 position;
 #include "landscape.glsl"
 #include "air.glsl"
 #include "sky.glsl"
+#include "echoes.glsl"
 #include "reflections.glsl"
 #include "furnishings.glsl"
 #include "showroom.glsl"
@@ -173,6 +174,7 @@ void main() {
         base = mix(vec3(0.34), base, 1.0 - close * (1.0 - intact));
         paving = 1.0;
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
+    else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
     bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
@@ -184,7 +186,7 @@ void main() {
     base = linear(max(base, 0.0));
 
     vec2 around = surroundings(normalize(normal));
-    float open = around.x, hollow = finish.open;
+    float open = around.x, hollow = finish.open * gorge(around, dist);
     float visible = sunlight(normalize(normal));
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
@@ -198,7 +200,8 @@ void main() {
     if (!submerged() && tagged(0x10) && uv.x > 8.0 && secondary.y < -2.0 && position.y < secondary.y + 0.8)
         washBeach(dist, secondary.x * smoothstep(8.0, 10.0, uv.x), base, n, film, gloss, sheen);
     vec3 polished = vec3(0.0), diffuse = base * (1.0 - metal);
-    if (surface == 12 && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
+    bool mirroring = surface == 12 || tagged(0x3d);
+    if (mirroring && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);
     if (leaf) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0) + 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
     vec3 soft = polished + diffuse * ambientLight(n, open) * hollow;

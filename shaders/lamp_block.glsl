@@ -7,7 +7,7 @@ struct Lamp {
     float place;    // in the atlas of depth cubes
     float shade;    // strength of that shadow
     float halo;
-    float spare;
+    float distant;  // one for the lamps of a skyline, which burn whenever the street lamps do
 };
 #ifdef RPC_GPU
 layout(std140) readonly buffer Lamps {
@@ -15,5 +15,9 @@ layout(std140) readonly buffer Lamps {
 layout(std140) uniform Lamps {
 #endif
     vec4 lampGrid[2];   // corner and cell size per grid, first size zero when no lights reach the view
+#ifdef RPC_GPU
+    Lamp lamp[];
+#else
     Lamp lamp[255];
+#endif
 };

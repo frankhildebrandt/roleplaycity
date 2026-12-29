@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu/samplers.hpp"
+#include "gpu/skyline.hpp"
 #include "gpu/trails.hpp"
 #include "graphics/objects.hpp"
 #include "graphics/rig.hpp"
@@ -23,7 +24,7 @@ class Recorder {
     void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr);
-    void halos(Lamps& lamps);
+    void halos(const Lamps& lamps, const Skyline& skyline);
 
   private:
     // The pass also writes how far everything moved since the last frame.
@@ -40,7 +41,7 @@ class Recorder {
     Vector4 blend{};
     float soak{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, former) == 80 && offsetof(World, placements) == 144);
-    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 1552);
+    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 1584);
     Pipelines pipelines;
     Trails trails;
     Matrix former{};

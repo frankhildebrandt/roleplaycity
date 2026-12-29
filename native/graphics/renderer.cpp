@@ -119,6 +119,8 @@ class Renderer {
     void resolution(float) {}
     void grade(const rpc::Look&) {}
     void beam(const rpc::Beam&) {}
+    void skyline(const std::vector<rpc::DistantLamp>&) {}
+    void steam(const std::vector<rpc::Plume>&) {}
     void trance(const rpc::Trance& seen) { post.trance(seen); }
     void sight(float meters) { frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {

@@ -2,7 +2,7 @@ local Body = require("games.linden.vehicles.transit.bodywork")
 local shell = require("games.linden.vehicles.surfaces").shell
 local sign = require("games.linden.vehicles.transit.signs")
 local Distant = {}
-local face, glass, dark = Body.face, 0x38596b, 0x1d3039
+local face, glass, dark = Body.face, 0x1538596b, 0x1d3039
 
 local function lamps(g, t, s)
     face(g, s*t.lightX,t.lightY,t.lightZ, 0.254,0.12,0xe9efe3)

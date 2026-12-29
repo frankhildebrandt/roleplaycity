@@ -11,17 +11,17 @@
 #include <string>
 
 namespace rpc {
-// Keep in step with shaders/surroundings.glsl and shaders/skylight.fs. Axes are X, Z, Y.
+// Keep in step with shaders/skylight_grid.glsl. Axes are X, Z, Y.
 class SkylightGrid {
   public:
-    static constexpr int side = 96, height = 20, texels = 576, slicesPerFrame = 4;
+    static constexpr int side = 96, height = 36, texels = 576, slicesPerFrame = 4;
     static_assert(height % slicesPerFrame == 0);
 
-    // Look straight down. Move in whole voxels so unchanged places keep exactly the same values.
+    // Look straight down. Move in whole layers so unchanged places keep exactly the same values.
     Matrix locate(Vector3 focus) {
         constexpr float voxel = 1.5f, span = side * voxel, stride = 12;
         const auto snap = [](float value) { return std::floor(value / stride + 0.5f) * stride; };
-        pending = {snap(focus.x) - span / 2, std::floor(focus.y / 3) * 3 - 6, snap(focus.z) - span / 2};
+        pending = {snap(focus.x) - span / 2, std::floor(focus.y / 6) * 6 - 6, snap(focus.z) - span / 2};
         Matrix clip{};
         clip.m0 = 2 / span;
         clip.m9 = -2 / span;

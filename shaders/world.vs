@@ -8,6 +8,7 @@ in vec2 vertexTexCoord2;
 #include "frame.glsl"
 #include "placement.glsl"
 #include "sea_waves.glsl"
+#include "wind.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -48,7 +49,7 @@ vec4 spray() {
     vec2 lateral = eye.xz - point.xz;
     vec2 right = vec2(lateral.y, -lateral.x) / max(length(lateral), 0.05);
     float size = 0.07 + (0.16 + 0.22 * seed) * age;
-    point.xz += right * vertexTexCoord.x * size + vec2(-0.96, 0.28) * age * power;
+    point.xz += right * vertexTexCoord.x * size + downwind * age * power;
     point.y += (vertexTexCoord.y - 0.36) * size;
     return vec4(point - origin, (0.80 - 0.60 * seed) * power * smoothstep(0.0, 0.15, age) * (1.0 - age));
 }
@@ -57,11 +58,10 @@ vec4 spray() {
 // place of a plant differs from it only by what the wind changed.
 vec2 wind(vec3 point, float seconds) {
     vec2 root = vertexTexCoord + model[3].xz + origin.xz;
-    float phase = dot(root, vec2(0.044, -0.013)) + 1.49 * seconds;
-    float gust = 0.65 + 0.22 * sin(phase) + 0.13 * sin(1.73 * phase - 0.8 * seconds);
-    float speed = gust * (0.32 + 0.25 * weather.x + 0.43 * weather.y);
+    float phase = gustPhase(root, seconds);
+    float speed = gust(phase, seconds) * breeze();
     float ripple = sin(dot(point - model[3].xyz, vec3(2.7, 1.31, 4.4)) + phase + 3.3 * seconds);
-    return vertexTexCoord2.x * speed * vec2(-0.96 + 0.03 * ripple, 0.28 + 0.09 * ripple);
+    return vertexTexCoord2.x * speed * (downwind + vec2(0.03, 0.09) * ripple);
 }
 
 void main() {

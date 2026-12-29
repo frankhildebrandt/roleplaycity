@@ -162,6 +162,14 @@ function Scene:lights(climate)
     end
 end
 
+-- Chimneys and drains only change with the loaded tiles.
+function Scene:steam()
+    local plumes, tiles = self.style.scenery.plumes, self.tiles
+    if not plumes or not tiles.synchronized or self.steamTiles == tiles.loaded then return end
+    self.steamTiles = tiles.loaded
+    self.renderer:steam(plumes(tiles.loaded))
+end
+
 function Scene:render(player, actors, camera, time, guides)
     local renderer, style = self.renderer, self.style
     local climate = self.world.environment or style.preview
@@ -178,6 +186,11 @@ function Scene:render(player, actors, camera, time, guides)
     end
     if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
     self:lights(climate)
+    self:steam()
+    if self.horizon and self.skyline ~= self.horizon.lamps then
+        self.skyline = self.horizon.lamps
+        renderer:skyline(self.skyline)
+    end
     if self.world.vehicles then self.world.vehicles:lights(renderer) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
     renderer:illuminate(player.x, camera.eye.y, player.z)

@@ -69,7 +69,7 @@ end
 
 function Horizon.new()
     return setmetatable({
-        patches = {}, rows = {}, batch = TerrainBatch.new(), water = Sea.horizon(4800), sky = sky(4600,1800),
+        patches = {}, rows = {}, known = {}, batch = TerrainBatch.new(), water = Sea.horizon(4800), sky = sky(4600,1800),
         range = 2, detail = 2,
     }, Horizon)
 end
@@ -132,9 +132,10 @@ end
 local function publish(self, cache)
     release(self.patches, self.required, nil, cache)
     self.patches, self.required, self.rows = self.required, nil, {}
-    self.batch = TerrainBatch.new()
-    for _, patch in pairs(self.patches) do
+    self.batch, self.lamps = TerrainBatch.new(), {}
+    for key, patch in pairs(self.patches) do
         self.batch:add(patch.mesh, patch.x, patch.z, patch.size, patch.near)
+        for _, value in ipairs(self.known[key] or {}) do self.lamps[#self.lamps + 1] = value end
     end
     for origin = -48, 0, 48 do
         local dx, dz = self.cx - origin, self.cz
@@ -156,6 +157,7 @@ function Horizon:update(player, warmup, tiles, deadline, objects)
         while #self.queue > 0 do
             local patch = table.remove(self.queue)
             patch.mesh = cache and cache:take(patch) or Ground.patch(patch, objects)
+            self.known[patch.key] = patch.lamps or self.known[patch.key]
             if #self.queue > 0 and clock.now() >= deadline then return end
         end
         if tiles and #tiles.queue > 0 then return end

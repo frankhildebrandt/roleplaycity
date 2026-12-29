@@ -19,10 +19,15 @@ else()
     target_sources(roleplaycity PRIVATE
         native/gpu/canvas.cpp
         native/gpu/display.cpp
+        native/gpu/billows.cpp
         native/gpu/bloom.cpp
         native/gpu/bounce.cpp
+        native/gpu/echo.cpp
         native/gpu/film.cpp
+        native/gpu/iris.cpp
         native/gpu/shafts.cpp
+        native/gpu/skyline.cpp
+        native/gpu/steam.cpp
         native/gpu/occlusion.cpp
         native/graphics/noise.cpp
         native/gpu/input.cpp
