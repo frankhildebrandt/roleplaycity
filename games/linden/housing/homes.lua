@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Money = require("games.linden.economy.money")
 local Homes = {byId = {}, duration = 30*24*60*60, keyLimit = 8}
 local buildings = {require("games.linden.housing.moewenhof")}
 
@@ -9,6 +10,8 @@ for _, site in ipairs(buildings) do
     site.c, site.s = math.cos(yaw), math.sin(yaw)
     for _, flat in ipairs(site) do
         assert(not Homes.byId[flat.id], "Duplicate home " .. flat.id)
+        assert(Money.valid(flat.rent) and flat.rent > 0, "Invalid rent for " .. flat.id)
+        assert(flat.price == nil or Money.valid(flat.price) and flat.price > 0, "Invalid price for " .. flat.id)
         flat.site = site
         Homes[#Homes+1], Homes.byId[flat.id] = flat, flat
     end

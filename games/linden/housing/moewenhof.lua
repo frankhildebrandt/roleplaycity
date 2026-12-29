@@ -3,7 +3,7 @@ local function room(id, title, size, rent, color, edge, rear, window, bedroom)
     local side = edge < 0 and -1 or 1
     local x, z = side*2.05, rear and -17.55 or -3.05
     return {
-        id = id, title = title, size = size, rent = rent, color = color,
+        id = id, title = title, size = size, rent = rent, price = 10*rent, color = color,
         direction = (rear and "Gartenhaus" or "Vorderhaus") .. (side < 0 and " links" or " rechts"),
         door = {x = x, z = z, yaw = 90},
         exit = {x = side*.88, z = z},

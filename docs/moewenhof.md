@@ -4,32 +4,36 @@ Hinter dem weißen Lattenzaun mit Strandrosen liegt das Vorderhaus mit der Numme
 
 Jede Wohnung hat ein Wohnzimmer mit Küchenzeile, ein eigenes Schlafzimmer und ein separates Bad mit Dusche, Waschtisch und WC. Freie Wohnungen kannst du besichtigen. Eingang, Hausflur, Laubengang, Hof und Garten bleiben auch bei voller Belegung für alle offen.
 
-| Wohnung | Vom Eingang aus | Fläche | Miete für 30 Tage | Grundausstattung |
-| --- | --- | ---: | ---: | --- |
-| 01 Backbord | vorne links | 53 m² | 465 € | Blaue Kajüte mit Einzelbett, Rettungsring und Frühstücksecke |
-| 02 Bernstein | vorne rechts | 60 m² | 645 € | Apricot, rotes Sofa, Bücherregal und Tee am Fenster |
-| 03 Schilf | hinten links | 78 m² | 940 € | Salbeigrüne Musikecke mit Gitarre, Platten und Lesesessel |
-| 04 Weitblick | hinten rechts | 89 m² | 1.380 € | Vier gedeckte Plätze, Sitzecke und Schreibtisch mit Seekarte und Kompass |
+| Wohnung | Vom Eingang aus | Fläche | Miete für 30 Tage | Kaufpreis | Grundausstattung |
+| --- | --- | ---: | ---: | ---: | --- |
+| 01 Backbord | vorne links | 53 m² | 465 € | 4.650 € | Blaue Kajüte mit Einzelbett, Rettungsring und Frühstücksecke |
+| 02 Bernstein | vorne rechts | 60 m² | 645 € | 6.450 € | Apricot, rotes Sofa, Bücherregal und Tee am Fenster |
+| 03 Schilf | hinten links | 78 m² | 940 € | 9.400 € | Salbeigrüne Musikecke mit Gitarre, Platten und Lesesessel |
+| 04 Weitblick | hinten rechts | 89 m² | 1.380 € | 13.800 € | Vier gedeckte Plätze, Sitzecke und Schreibtisch mit Seekarte und Kompass |
 
-## Mieten und ausziehen
+## Mieten, kaufen und ausziehen
 
-1. Öffne mit **T** oder **F4** das Tablet. Über die Punkte unten wechselst du die Seite. **Wohnen** zeigt freie und vermietete Wohnungen, deine Schlüssel und die Grundrisse. **Anreisen** bringt dich zum Eingang.
-2. Wähle eine freie Wohnung. **Für 30 Tage mieten** erscheint am Aushang im Eingangsbereich, im Flur vor der gewählten Tür und in der Wohnung selbst. Prüfe den Preis und bestätige. Du kannst einen eigenen Mietvertrag und zusätzlich Schlüssel für andere Wohnungen haben.
+1. Öffne mit **T** oder **F4** das Tablet. **Wohnen** zeigt freie und vergebene Wohnungen, deine Schlüssel und die Grundrisse. **Anreisen** bringt dich zum Eingang.
+2. Wähle eine freie Wohnung. Am Aushang, vor ihrer Tür oder in der Wohnung kannst du **Für 30 Tage mieten** oder **Kaufen** auswählen. Prüfe den Preis und bestätige. Du kannst genau eine Wohnung selbst mieten oder besitzen und zusätzlich Schlüssel für andere Wohnungen haben.
 3. Die Miete geht sofort vom Bankkonto ab. Die 30 Tage laufen in Echtzeit weiter, auch wenn du offline bist. Unter **Vertrag** siehst du das Ende in deiner Ortszeit. **30 Tage verlängern** hängt die Zeit an das bisherige Mietende an. Es gibt keine automatische Abbuchung.
 4. **Ausziehen** beendet den Vertrag nach Bestätigung sofort. Resttage werden nicht erstattet. Bei Auszug und Ablauf entfallen alle Schlüssel, Besuche und zusätzlich aufgestellten Möbel. Wer sich noch in der Wohnung befindet, kommt auf einen freien Platz im Flur oder vor dem Haus. Bei der nächsten Anmeldung prüft der Server auch gespeicherte Sitz- und Schlafpositionen.
 
+**Eigentum** gilt unbefristet. Unter **Vertrag → Zum Kaufpreis zurückgeben** erhältst du nach Bestätigung den ursprünglich gezahlten Betrag auf dein Bankkonto. Auch bei einer späteren Preisänderung bleibt dieser Betrag gleich. Würde die Erstattung das Kontolimit überschreiten, behältst du die Wohnung. Die Rückgabe beendet Besuche und entfernt Schlüssel und zusätzliche Möbel wie beim Auszug.
+
+Beim [Neuanfang](charaktere.md#einmaliger-neuanfang) behältst du eine gekaufte Wohnung samt Einrichtung. Deine bisherige Miete endet. Ausgegebene und erhaltene Schlüssel verfallen in beiden Fällen.
+
 ## Schlüssel und Besuch
 
-Mit **E** öffnest und schließt du die Schiebetüren, setzt dich oder legst dich hin. Noch einmal **E** lässt dich aufstehen. Eine vermietete Wohnung darfst du nur als Mieter, mit Schlüssel oder nach Einlass betreten. Die Wohnungstür schließt nach etwa fünf Sekunden, sobald die Öffnung frei ist.
+Mit **E** öffnest und schließt du die Schiebetüren, setzt dich oder legst dich hin. Noch einmal **E** lässt dich aufstehen. Eine vergebene Wohnung kannst du mit eigenem Vertrag, mit Schlüssel oder nach Einlass betreten. Die Wohnungstür schließt nach etwa fünf Sekunden, sobald die Öffnung frei ist.
 
-- **Schlüssel geben** – Tauscht in der Kontakte-App eure Nummern. Wähle unter **Wohnen → Schlüssel → Online-Kontakte** einen bestätigten Kontakt aus und bestätige **Übergeben**. Bis zu acht Personen können je einen Schlüssel haben. Damit ist der Zutritt auch bei abwesendem Mieter möglich.
-- **Schlüssel entziehen** – Unter **Schlüssel → Vergeben** steht jeder Schlüssel mit eigener Nummer. **Entziehen** funktioniert auch offline. Wer den Zugang verliert, kommt gegebenenfalls aus der Wohnung in den Flur. Eine neu erstellte Ersatzfigur übernimmt keine Verträge oder Schlüssel.
-- **Klingeln** – Stell dich im Hausflur vor die Wohnungstür und drücke **E** oder wähle **Klingeln** in der App. Bleib vor der Tür. Der Mieter bekommt bei aktivierten Hinweisen eine kurze Handy-Vorschau. Die Anfrage steht auch direkt unter **Wohnen → Klingel**. Nur der Mieter kann innerhalb von 45 Sekunden **Einlassen** oder **Ablehnen** wählen.
+- **Schlüssel geben** – Tauscht in der Kontakte-App eure Nummern. Wähle unter **Wohnen → Schlüssel → Online-Kontakte** einen bestätigten Kontakt aus und bestätige **Übergeben**. Bis zu acht Personen können je einen Schlüssel haben. Die Schlüssel gelten auch in deiner Abwesenheit.
+- **Schlüssel entziehen** – Unter **Schlüssel → Vergeben** steht jeder Schlüssel mit eigener Nummer. **Entziehen** funktioniert auch offline. Wer den Zugang verliert, kommt gegebenenfalls aus der Wohnung in den Flur.
+- **Klingeln** – Stell dich im Hausflur vor die Wohnungstür und drücke **E** oder wähle **Klingeln** in der App. Bleib vor der Tür. Wer dort wohnt, bekommt bei aktivierten Hinweisen eine kurze Handy-Vorschau. Die Anfrage steht auch direkt unter **Wohnen → Klingel**. Wer die Wohnung gemietet oder gekauft hat, kann innerhalb von 45 Sekunden **Einlassen** oder **Ablehnen** wählen.
 - **Eintreten** – Beim Einlass öffnet sich die Tür. Du hast 45 Sekunden zum Eintreten. Fällt die Tür vorher zu, öffne sie mit **E**. Dein Besuch endet, sobald du die Wohnung verlässt oder die Verbindung trennst.
 
 ## Einrichten
 
-Geh in deine Wohnung und öffne **Wohnen → Einrichten**. Wähle im Grundriss oder in der Liste **Küche**, **Wohnfenster** oder **Schlafzimmer** und dann ein Möbelstück. Die Auswahl ist im Mietpreis enthalten. **Entfernen** räumt nur den gewählten Platz. Zur Auswahl stehen Lesesessel, Polsterhocker, Blumentisch, Plattenspieler, Zimmerpflanze, Gitarre und Stehlampe.
+Geh in deine Wohnung und öffne **Wohnen → Einrichten**. Wähle im Grundriss oder in der Liste **Küche**, **Wohnfenster** oder **Schlafzimmer** und dann ein Möbelstück. Die Auswahl kostet nichts extra. **Entfernen** räumt nur den gewählten Platz. Zur Auswahl stehen Lesesessel, Polsterhocker, Blumentisch, Plattenspieler, Zimmerpflanze, Gitarre und Stehlampe.
 
 Die Ergänzungen sind für alle sichtbar und haben Kollisionen. Sessel und Hocker bieten weitere Sitzplätze mit **E**. Steht jemand im Weg, sitzt auf dem Möbelstück oder braucht die Stelle zum Aufstehen, bleibt die bisherige Auswahl erhalten. Die Grundausstattung bleibt fest. Von 33 festen Sitzplätzen liegen sechs auf den Bänken in Hof und Flur. Die vier WC-Sitze zählen mit. Fahrräder, Gitarre und Plattenspieler sind Dekoration. Zusätzliche Stehlampen ändern die Raumbeleuchtung nicht.
 
@@ -39,7 +43,7 @@ Verwende [moewenhof.lua](../games/linden/housing/moewenhof.lua) als Vorlage und 
 
 Markiere nur das äußere Türblatt jeder Wohnung wie in [doors.lua](../games/linden/placements/moewenhof/doors.lua) mit `home = flat.id`. Die [Grundrissansicht](../games/linden/housing/plan.lua) zeichnet die Zimmerteilung des Möwenhofs anhand der Tür- und Wandachsen. Für einen abweichenden Grundriss braucht die Zeichnung eine passende Variante. Neue Möbel stehen in [furniture.lua](../games/linden/housing/furniture.lua). Prüfe jede Modellgröße an allen vorgesehenen Plätzen, einschließlich der Sitz- und Aufstehpositionen.
 
-Der Server speichert die Verträge, Schlüssel und Modell-IDs gemeinsam im Archiv `housing/homes`. Bei Mietzahlungen schreibt er das belastete Profil in derselben Transaktion. Bei einem Lesefehler bleiben die Wohnungen gesperrt und die Daten unverändert. Klingelanfragen und einmalige Besuche gelten nur für die aktuelle Verbindung.
+Der Server speichert die Verträge, Schlüssel und Modell-IDs gemeinsam im Archiv `housing/homes`. Bei Miete, Kauf und Rückgabe speichert er den neuen Kontostand in derselben Transaktion. In Lua sind `rent` und `price` in Cent angegeben. Ohne `price` steht eine Wohnung ausschließlich zur Miete. Bei einem Lesefehler bleiben die Wohnungen gesperrt und die Daten unverändert. Klingelanfragen und einmalige Besuche gelten nur für die aktuelle Verbindung.
 
 ## Einbau und Maße
 

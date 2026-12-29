@@ -91,11 +91,11 @@ function Register:draw(l)
     Panel.draw(l, fonts, title, "Lindenholm", {step}, 1)
     if self.confirm then
         info(l, fonts, l.rows[1].cy, {
-            "Du kannst deine Figur einmalig ersetzen.",
-            "Name, Kleidung, Taschen, Schlüssel,",
-            "Kontakte und Standort gehen verloren.",
-            "Geld und Gehaltszeit bleiben erhalten.",
-            "Bis zum Speichern kannst du abbrechen.",
+            "Name, Kleidung, Taschen, Standort,",
+            "Schlüssel und Kontakte gehen verloren.",
+            "Miete und Arbeitsverträge enden.",
+            "Geld, Gehaltszeit und Eigentum bleiben.",
+            "Beiträge bleiben öffentlich sichtbar.",
         })
     else
         for i, field in ipairs({"RP-Name", "Alter in Jahren"}) do

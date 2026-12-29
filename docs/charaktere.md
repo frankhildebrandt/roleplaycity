@@ -66,7 +66,7 @@ Bei einer lokalen Runde auf dem Loopback-Interface verwendet der Server den gew�
 
 ### Einmaliger Neuanfang
 
-Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielbetrieb) `characterzurücksetzung` einen einmaligen Neuanfang freigeben. **I → N → Neu erstellen** öffnet den Editor. **Figur ersetzen** übernimmt Bargeld, Bankguthaben und bisherige Gehaltszeit. Die neue Figur beginnt mit der Erstausstattung. Kleidung, Gegenstände, Taschen, Schlüssel, Fachinhalt und Standort der bisherigen Figur gehen verloren. Kontakte und Gespräche enden. Ein Abbruch oder ein Schreibfehler lässt die Figur und die Freigabe bestehen. Nach dem Speichern ist auch bei erneuter Rollenzuweisung kein zweiter Neuanfang möglich.
+Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielbetrieb) `characterzurücksetzung` einen einmaligen Neuanfang freigeben. **I → N → Neu erstellen** öffnet den Editor. **Figur ersetzen** übernimmt Bargeld, Bankguthaben und bisherige Gehaltszeit. Die neue Figur beginnt mit der Erstausstattung. Kleidung, Gegenstände, Taschen, Schlüssel, Fachinhalt und Standort der bisherigen Figur gehen verloren. Miete und Arbeitsverträge enden. Eine gekaufte [Wohnung](moewenhof.md) und die eigene [Firma](unternehmen.md) bleiben erhalten. Die Ersatzfigur bekommt eine neue Nummer und ein leeres Adressbuch. Öffentliche [Inselgram-Beiträge](inselgram.md) bleiben sichtbar. Ziehe sie gegebenenfalls vor dem Wechsel zurück. Ein Abbruch oder ein Schreibfehler lässt die Figur und die Freigabe bestehen. Nach dem Speichern ist auch bei erneuter Rollenzuweisung kein zweiter Neuanfang möglich.
 
 ## Darstellung und Bewegung
 

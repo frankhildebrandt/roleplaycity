@@ -42,7 +42,7 @@ end
 function App.draw(ui, view, hud)
     local box = view.inbox.housing
     if box.unavailable then
-        ui:text("Die Mietverwaltung ist gerade nicht erreichbar.", ui.w/2, ui.h/2, 20, ink, ui.w-50, "center")
+        ui:text("Die Hausverwaltung ist gerade nicht erreichbar.", ui.w/2, ui.h/2, 20, ink, ui.w-50, "center")
         return
     end
     local page = box.page or choose(box, initial(box, view.me))
@@ -62,7 +62,7 @@ function App.draw(ui, view, hud)
         Listing.contract(ui, flat, home, view.me, x, y, w, h)
     elseif page.tab == "furnish" then
         Tenant.furnish(ui, flat, home, page, x, y, w, h)
-        hint = Homes.at(view.me.x, view.me.z) == flat and "Platz und Möbelstück wählen · Im Mietpreis enthalten"
+        hint = Homes.at(view.me.x, view.me.z) == flat and "Platz und Möbelstück wählen · Ohne Aufpreis"
             or "Zum Einrichten geh in deine Wohnung."
     else
         Tenant.people(ui, home, page, view.inbox, hud, x, y, w, h)
@@ -88,8 +88,8 @@ local function ask(inbox, home, action)
             if key.ticket == ticket then name = key.name .. "   ·   Nr. " .. ticket end
         end
         if not name then return end
-    elseif action ~= "rent" and action ~= "extend" and action ~= "quit" then return end
-    return {action = action, revision = home.revision, name = name}
+    elseif not Listing.labels[action] or action == "grant" or action == "revoke" then return end
+    return {action = action, revision = home.revision, name = name, paid = home.paid}
 end
 
 -- Only confirm the version that was on screen. New grants and changed leases invalidate the prompt.

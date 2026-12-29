@@ -3,15 +3,15 @@ local Furniture = require("games.linden.housing.furniture")
 local Homes = require("games.linden.housing.homes")
 local Sync = {}
 
--- Only the tenant receives the contract end date and the grant list. No identity goes on the wire.
+-- Only the holder receives the expiry or paid price and the grant list. No identity goes on the wire.
 function Sync.state(service, player, flat)
     if not service.leases then return service:send(player, "unavailable") end
     local lease = service.leases.records[flat.id]
     local role = Access.role(service, player, flat)
     local items = {}
     for i in ipairs(flat.slots) do items[i] = lease.items[i] or "-" end
-    service:send(player, ("state %s %d %s %d %s"):format(flat.id, lease.revision, role,
-        role == "owner" and lease.expires or 0, table.concat(items, ",")))
+    local term = role == "owner" and (lease.expires or "p" .. lease.paid) or 0
+    service:send(player, ("state %s %d %s %s %s"):format(flat.id, lease.revision, role, term, table.concat(items, ",")))
     if role == "owner" then
         for _, key in pairs(lease.keys) do
             service:send(player, ("key %s %d %s"):format(flat.id, key.ticket, key.name))

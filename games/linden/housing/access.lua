@@ -33,6 +33,7 @@ function Access.role(service, player, flat)
     if not service.leases then return "locked" end
     local lease = service.leases.records[flat.id]
     if not lease.tenant then return "free" end
+    if service.retired[lease.tenant] then return "occupied" end
     if player.created then
         local who = service.identity(player)
         if lease.tenant == who then return "owner" end

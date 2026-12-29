@@ -42,21 +42,30 @@ end
 return function(service, player, flat, lease, action, now)
     local who = service.identity(player)
     local draft = Leases.draft(lease)
-    if action == "rent" then
+    if action == "rent" or action == "buy" then
         if lease.tenant then return "taken" end
         if not Homes.canSign(flat, player) then return "far" end
         for _, other in pairs(service.leases.records) do
             if other.tenant == who then return "single" end
         end
-        draft.tenant, draft.expires = who, now + Homes.duration
-        return "rented", draft, player
+        draft.tenant = who
+        if action == "buy" then
+            if not flat.price then return "invalid" end
+            draft.paid = flat.price
+            return "bought", draft, -flat.price
+        end
+        draft.expires = now + Homes.duration
+        return "rented", draft, -flat.rent
     end
     if lease.tenant ~= who then return "denied" end
-    if action == "extend" then
-        draft.expires = lease.expires + Homes.duration
-        return "extended", draft, player
+    if action == "sell" and lease.paid then
+        return "sold", Leases.vacant(draft.revision), lease.paid
     end
-    if action == "quit" then return "released", Leases.vacant(draft.revision) end
+    if action == "extend" and lease.expires then
+        draft.expires = lease.expires + Homes.duration
+        return "extended", draft, -flat.rent
+    end
+    if action == "quit" and lease.expires then return "released", Leases.vacant(draft.revision) end
     local number = action:match("^grant (%d+)$")
     if number then return grant(service, player, draft, number) end
     local ticket = action:match("^revoke (%d+)$")

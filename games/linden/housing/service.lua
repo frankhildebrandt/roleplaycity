@@ -43,15 +43,21 @@ function Service:expire(now)
     end
 end
 
--- An account's one-time replacement character inherits neither the lease nor another tenant's key.
-function Service:retire(who)
+-- Only purchased property survives replacement. All keys and temporary contracts expire.
+function Service:retire(who, successor)
     for _, flat in ipairs(Homes) do
         local old = self.leases.records[flat.id]
         if old.tenant == who or old.keys[who] then
-            local draft = old.tenant == who and Leases.vacant(old.revision+1) or Leases.draft(old)
-            draft.keys[who] = nil
+            local draft = Leases.draft(old)
+            if old.tenant ~= who then
+                draft.keys[who] = nil
+            elseif old.paid then
+                draft.tenant, draft.keys = successor, {}
+            else
+                draft = Leases.vacant(draft.revision)
+            end
             if self.leases:save(flat, draft) then
-                self.retired[who] = true
+                self.retired[who] = successor
                 return
             end
             Sync.changed(self, flat, old)
@@ -64,7 +70,7 @@ function Service:join(player)
     if not player.created then return end
     if self.leases then
         self:expire(math.floor(clock.unix()))
-        if player.resetUsed then self:retire(self.identity({name = player.name})) end
+        if player.resetUsed then self:retire(self.identity({name = player.name}), self.identity(player)) end
     end
     self.online[self.identity(player)] = player
     local flat = Homes.at(player.x, player.z)
@@ -112,9 +118,10 @@ local function request(self, player, flat, revision, action)
         if lease.tenant ~= self.identity(player) then return "denied" end
         return self.bell:answer(player, flat, ticket, verb == "admit")
     end
-    local status, draft, payer = contract(self, player, flat, lease, action, now)
+    if player.resetUsed and self.retired[self.identity({name = player.name})] then return "error" end
+    local status, draft, delta = contract(self, player, flat, lease, action, now)
     if not draft then return status end
-    local failure = self.leases:save(flat, draft, payer)
+    local failure = self.leases:save(flat, draft, player, delta)
     if failure then return failure end
     Sync.changed(self, flat, lease)
     return status

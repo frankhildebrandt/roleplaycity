@@ -1,5 +1,6 @@
 local Homes = require("games.linden.housing.homes")
 local Furniture = require("games.linden.housing.furniture")
+local Money = require("games.linden.economy.money")
 local Record = require("games.linden.economy.record")
 local Text = require("games.linden.social.text")
 local Leases = {}
@@ -18,9 +19,14 @@ local function valid(flat, lease)
     if not flat or type(lease) ~= "table" or not number(lease.revision)
         or type(lease.keys) ~= "table" or type(lease.items) ~= "table" then return false end
     if lease.tenant == nil then
-        return lease.expires == nil and not next(lease.keys) and not next(lease.items)
+        return lease.expires == nil and lease.paid == nil and not next(lease.keys) and not next(lease.items)
     end
-    if not person(lease.tenant) or not number(lease.expires) or lease.expires == 0 then return false end
+    if not person(lease.tenant) then return false end
+    if lease.paid ~= nil then
+        if not Money.valid(lease.paid) or lease.paid == 0 or lease.expires ~= nil then return false end
+    elseif not number(lease.expires) or lease.expires == 0 then
+        return false
+    end
     local seen, count = {}, 0
     for who, key in pairs(lease.keys) do
         count = count+1
@@ -47,7 +53,7 @@ end
 
 function Leases.draft(lease)
     return {
-        tenant = lease.tenant, expires = lease.expires, revision = lease.revision+1,
+        tenant = lease.tenant, expires = lease.expires, paid = lease.paid, revision = lease.revision+1,
         keys = copy(lease.keys), items = copy(lease.items),
     }
 end
@@ -66,18 +72,19 @@ function Leases.new(sim)
     return setmetatable({archive = archive, records = records}, Leases)
 end
 
--- Publish the staged contract only after its bank debit and profile revision have committed together.
-function Leases:save(flat, draft, payer)
+-- Publish the staged contract only after its bank change and profile revision have committed together.
+function Leases:save(flat, draft, player, delta)
     local records = copy(self.records)
     records[flat.id] = draft
     local e, bank, revision
-    if payer then
-        e = payer.economy
-        if e.bank < flat.rent then return "funds" end
+    if delta then
+        e = player.economy
+        if e.bank + delta < 0 then return "funds" end
+        if not Money.valid(e.bank + delta) then return "ceiling" end
         bank, revision = e.bank, e.revision
-        e.bank, e.revision = bank-flat.rent, Record.next(e)
+        e.bank, e.revision = bank+delta, Record.next(e)
     end
-    if not self.archive:write({homes = records}, payer and {payer}) then
+    if not self.archive:write({homes = records}, delta and {player}) then
         if e then e.bank, e.revision = bank, revision end
         return "error"
     end

@@ -1,10 +1,12 @@
 local Furniture = require("games.linden.housing.furniture")
+local Money = require("games.linden.economy.money")
 local Homes = require("games.linden.housing.homes")
 local notices = require("games.linden.housing.notices")
 local Text = require("games.linden.social.text")
 local Inbox = {}
 Inbox.__index = Inbox
 local roles = {free = true, occupied = true, owner = true, key = true, guest = true}
+local payments = {rented = true, extended = true, bought = true, sold = true}
 local alerts = {rang = true, admitted = true, refused = true, silent = true, expired = true,
     ended = true, received = true, lost = true}
 
@@ -18,11 +20,13 @@ end
 
 -- A state replaces the entire public snapshot. The following private key list is for the tenant only.
 local function receiveState(self, flat, payload)
-    local rev, role, time, code = payload:match("^(%d+) (%a+) (%d+) ([%a,%-]+)$")
-    local revision, expires = number(rev), number(time)
+    local rev, role, term, code = payload:match("^(%d+) (%a+) (p?%d+) ([%a,%-]+)$")
+    if not rev then return end
+    local paid = Money.read(term:match("^p(%d+)$"))
+    local revision, expires = number(rev), paid and 0 or number(term)
     local old = self.homes[flat.id]
     if not revision or not roles[role] or not expires or old and old.revision > revision
-        or (role == "owner") ~= (expires > 0) then return end
+        or (role == "owner") ~= (expires > 0 or paid ~= nil) then return end
     local items, count = {}, 0
     for piece in (code .. ","):gmatch("([^,]*),") do
         count = count+1
@@ -33,7 +37,7 @@ local function receiveState(self, flat, payload)
     end
     if count ~= #flat.slots then return end
     self.homes[flat.id] = {
-        role = role, revision = revision, expires = expires, items = items, keys = {},
+        role = role, revision = revision, expires = expires, paid = paid, items = items, keys = {},
         rings = old and role == "owner" and old.rings or {},
     }
     self.dirty = true
@@ -55,7 +59,10 @@ function Inbox:receive(data)
     if not flat or self.unavailable then return end
     if verb == "state" then return receiveState(self, flat, payload) end
     if not home then return end
-    if verb == "note" and notices[payload] then return notice(self, flat, notices[payload], alerts[payload]) end
+    if verb == "note" and notices[payload] then
+        if payments[payload] then self.payment = true end
+        return notice(self, flat, notices[payload], alerts[payload])
+    end
     if home.role ~= "owner" then return end
     if verb == "gone" then
         for i, ring in ipairs(home.rings) do
@@ -75,6 +82,9 @@ end
 
 -- Reconnecting reuses the scene. Clear the previous world's choices even on a failed archive read.
 function Inbox:sync(world, inbox, app)
+    if self.payment then
+        inbox.credit, self.payment = {kind = "housing"}, nil
+    end
     if app ~= "housing" then self.page = nil end
     if world and world.dynamic and (self.dirty or self.applied ~= world.dynamic) then
         for _, flat in ipairs(Homes) do
