@@ -99,6 +99,7 @@ local function ended(self, data)
 end
 
 function Inbox:receive(data, environment)
+    if data:sub(1, 6) == "admin " then return require("games.linden.admin.inbox")(self, data:sub(7)) end
     if data:sub(1, 5) == "econ " then return economy(self, data:sub(6)) end
     if Ink.receive(self, data) then return end
     self.stamp = environment and environment:at(clock.now()).stamp

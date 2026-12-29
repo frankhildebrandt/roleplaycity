@@ -7,6 +7,7 @@ local empty = {}
 
 local function present(player)
     return not (player.managed and not player.created) and not player.state.car
+        and not (player.flight and player.flight.mode == "noclip")
 end
 
 function Occupants.new(radius)

@@ -13,13 +13,14 @@ function Hud.new(fonts, dispatch)
 end
 
 function Hud:reset()
+    self.metrics = nil
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
     self:dismiss(true)
 end
 
 function Hud:dismiss(disconnected)
-    if self.device and not self.preview and not self.counter and not disconnected then self:send("device 0") end
-    self.preview, self.counter = nil, nil
+    if self.device and not self.preview and not self.admin and not self.counter and not disconnected then self:send("device 0") end
+    self.preview, self.counter, self.admin = nil, nil, nil
     self.map:cancel()
     self.device, self.app, self.number, self.frame, self.peekBox = nil, nil, nil, nil, nil
     self.banner, self.alert, self.sent, self.scrollAnchor = nil, nil, nil, nil
@@ -91,10 +92,21 @@ end
 
 function Hud:present(view, time)
     if view.status then return connecting(self.fonts, view) end
+    if self.admin then
+        self.metrics = nil
+        if view.inbox.admin then return self.admin:draw(view) end
+        self:dismiss(true)
+    end
     if self.preview then return self.preview:draw() end
     if self.counter then return self.counter:draw() end
     self:sync(view)
     if self.device then return display(self, view, time) end
+    local admin = view.inbox and view.inbox.admin
+    if admin and admin.debug then
+        require("games.linden.admin.overlay")(self, view, time)
+    else
+        self.metrics = nil
+    end
     self:peek()
     require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
     if view.me and view.me.state and view.me.state.car then

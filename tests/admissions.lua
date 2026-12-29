@@ -60,6 +60,7 @@ for _, bad in ipairs({
     "", "Anna\n", "Anna\0", "A nna", string.rep("a", 17), "Ben", "Anna\nreset!", "Anna\nreset\n",
     "Anna\nreset\nreset", "Anna\nteam\nreset", "Anna\nsupport\nsupport", "Anna\nteam\nunknown",
     "Anna\nTEAM", "Anna\nteam\n", "Anna\n\nsupport", "Anna\nleadership\0", "Anna\n444",
+    "Anna\nadmin", "Anna\nLeadership", "Anna\nleadership\nleadership",
 }) do
     connect("Anna", bad)
 end
@@ -80,6 +81,7 @@ member:action("start 24 " .. code .. " Nova Ludwig")
 await(member, function() return member.profile.created end)
 assert(not member.profile.reset and member.profile.name == "Nova Ludwig")
 assert(roles().leadership and not roles().team and not roles().support)
+require("tests.admin.admissions")(server, member, name, path, write, await)
 
 local function restart(status)
     await(member, function() return server.sim.tick >= (server.sim.players[member.id].nextEdit or 0) end)
@@ -89,7 +91,7 @@ local function restart(status)
 end
 restart("denied")
 
--- A role-only change replaces the set without notifying the client or touching the profile.
+-- Replacing the role set may dismiss the private menu but never changes the profile.
 local profile = member.profile
 server.admissions.nextCheck = 0
 write(path, name .. "\nmoderation\ndevelopment")
@@ -111,6 +113,8 @@ await(member, function() return member.profile.reset end)
 server.admissions.nextCheck = math.huge
 restart("reset")
 assert(member.profile.name == "Mika Vogt" and not member.profile.reset)
+await(member, function() return member.inbox.admin end)
+assert(not member.inbox.admin.immortal and member.inbox.admin.mode == "off")
 assert(roles().team and roles().support and roles().moderation and roles().development and roles().leadership)
 
 -- The same character must serialize identically with or without team roles.
@@ -132,6 +136,7 @@ write(path, nil)
 member, path = connect(name, name .. "\nreset", true)
 assert(member.profile.created and member.profile.name == "Mika Vogt" and not member.profile.reset)
 assert(not next(roles()))
+assert(not member.inbox.admin)
 restart("denied")
 write(path, nil)
 await(member, function() return member.closed and server.sim.count == 0 end)

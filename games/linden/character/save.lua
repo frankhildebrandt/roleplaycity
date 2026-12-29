@@ -53,7 +53,8 @@ function Save.encode(player)
     if player.economy.rest > 0 and (not player.created or not state.ragdoll
         or state.sitting or state.climb or state.bed) then return end
     local header = ("linden5 %s %s %d %d"):format(economy, ink ~= "" and ink or "-", walk, rank)
-    local temporary = state.car or state.bed or state.climb
+    local temporary = state.car or state.bed or state.climb or player.flight
+    if player.flight then standing, floor = player.flight, player.flight.floor end
     if state.climb then standing, floor = Ladder.exit(state) end
     if temporary and not validPose(standing) then return end
     return ("%s %d %s %s %d %d\n%s\n%s\n%s\n"):format(header, player.resetUsed and 1 or 0,

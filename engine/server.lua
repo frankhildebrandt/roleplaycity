@@ -19,6 +19,7 @@ function Server.new(game, config)
     return setmetatable({
         host = host, sim = sim, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
+        admin = admissions and config.characters and game.admin,
     }, Server)
 end
 
@@ -36,6 +37,7 @@ function Server:character(id, data)
         player.resetGranted, player.teamRoles = reset, roles
     end
     self:profile(id, self.characters.request(self.sim, player, data))
+    if self.admin then self.admin.sync(self, self.sim.players[id]) end
 end
 
 function Server:receive(id, channel, data)
@@ -67,6 +69,7 @@ function Server:receive(id, channel, data)
                 self.host:send(id, Protocol.events, true, "env " .. sim.environment:packet())
             end
             if sim.service then sim.service:join(sim.players[id]) end
+            if self.admin then self.admin.sync(self, joined) end
         else
             self.host:send(id, Protocol.events, true, "rejected")
         end
@@ -80,7 +83,9 @@ function Server:receive(id, channel, data)
             return self:character(id, data)
         end
         if player.managed and not player.created then return end
-        if sim.service and #data <= 420 and data:sub(1, 4) == "app " then
+        if data:sub(1, 10) == "app admin " then
+            if self.admin and #data <= 66 then self.admin.receive(self, player, data:sub(11)) end
+        elseif sim.service and #data <= 420 and data:sub(1, 4) == "app " then
             sim.service:receive(player, data:sub(5))
         elseif #data <= Protocol.stateLimit then
             local accepted = sim:action(player, data)

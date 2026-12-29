@@ -2,6 +2,7 @@ local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Ride = require("games.linden.vehicles.ride")
 local Garage = require("games.linden.replication.garage")
+local temporary = require("games.linden.admin.replication")
 local Receiver = {}
 Receiver.__index = Receiver
 
@@ -13,6 +14,7 @@ end
 
 -- A reconnect can reuse the client world. Undo only the poses touched by its last session.
 function Receiver.new(world)
+    temporary.reset(world.vehicles)
     local cars, bodies = index(world.vehicles.list), index(world.dynamic.list)
     for object, original in pairs(world.replicationOrigins or {}) do
         if (object.yaw and cars or bodies)[object.id] == object then
@@ -29,13 +31,18 @@ end
 
 -- Joining and teleporting must never animate an object across the island.
 local function accept(self, p, target, initial)
-    local original = self.world.replicationOrigins[p]
-    if not original then
-        original = Pose.copy(p)
-        original.row = Packet.row(p)
-        self.world.replicationOrigins[p] = original
+    if type(p) == "number" then
+        p = temporary.receive(self, p, target)
+        if not p then return end
+    else
+        local original = self.world.replicationOrigins[p]
+        if not original then
+            original = Pose.copy(p)
+            original.row = Packet.row(p)
+            self.world.replicationOrigins[p] = original
+        end
+        if target.row == original.row then target, initial = original, true end
     end
-    if target.row == original.row then target, initial = original, true end
     if initial or Pose.jump(target, p) or (target.asleep and not target.held) or (p.driver and not target.driver) then
         self.pending[p] = nil
         if p.yaw then p.suspension, p.previousSpeed = nil, nil end

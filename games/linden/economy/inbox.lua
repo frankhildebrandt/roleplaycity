@@ -49,6 +49,7 @@ return function(inbox, data)
     end
     local seconds = tonumber(data:match("^sleep (%d+)$"))
     if seconds and seconds > 0 and seconds <= Needs.recovery then
+        if inbox.admin then inbox.admin.mode = "off" end
         inbox.paused, inbox.warning = clock.now() + seconds, nil
         inbox.economy, inbox.conditions, inbox.keyRevision, inbox.shortcut = nil, nil, nil, nil
         return

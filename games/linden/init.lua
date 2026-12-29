@@ -30,6 +30,7 @@ local Game = {
     voice = require("games.linden.voice"),
     environment = require("games.linden.environment"),
     service = require("games.linden.social.exchange"),
+    admin = require("games.linden.admin.service"),
     inbox = require("games.linden.social.inbox"),
     state = require("games.linden.state"),
 }
@@ -58,6 +59,7 @@ function Game.step(world, player, move, dt)
             return
         end
     end
+    if player.flight then return require("games.linden.admin.flight").step(world, player, move, dt, Game.radius) end
     return locomotion(world, player, move, dt, Game.radius)
 end
 
@@ -100,6 +102,7 @@ end
 
 function Game.action(world, player, players, action)
     if player.managed and not player.created then return false end
+    if player.flight and action ~= "voice" then return false end
     if player.economy and player.economy.rest > 0 then return false end
     local travel = action:match("^travel:(%w+)$")
     local state = player.state

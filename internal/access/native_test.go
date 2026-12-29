@@ -60,10 +60,10 @@ func TestNative(t *testing.T) {
 	if err = os.Symlink(binary, clients); err != nil {
 		t.Fatal(err)
 	}
-	// Exercise extended and legacy admissions together on the same game server.
-	x.roles.Store([]string{"444", "555"})
+	// Only the first session has the explicitly configured leadership role.
+	x.roles.Store([]string{"888"})
 	err = a.play(ctx, x.edge.URL, func(ctx context.Context, first int) error {
-		x.roles.Store([]string{"111"})
+		x.roles.Store([]string{"333", "444", "555", "666", "777"})
 		return b.play(ctx, x.edge.URL, func(ctx context.Context, second int) error {
 			cmd := exec.CommandContext(ctx, clients, root, strconv.Itoa(first), a.Name, strconv.Itoa(second), b.Name)
 			out, err := cmd.CombinedOutput()

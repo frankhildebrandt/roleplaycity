@@ -77,7 +77,9 @@ func TestTeamRolesAtLoginAndDuringPlay(t *testing.T) {
 		}
 		x.roles.Store([]string{"888", "444"})
 		awaitAdmission(t, path, session.Name+"\nteam\nleadership")
-		x.roles.Store([]string{"111", "support"})
+		x.roles.Store([]string{"888"})
+		awaitAdmission(t, path, session.Name+"\nleadership")
+		x.roles.Store([]string{"111", "support", "leadership", "admin"})
 		awaitAdmission(t, path, session.Name)
 		x.roles.Store([]string{"333", "666"})
 		awaitAdmission(t, path, session.Name+"\nreset\nmoderation")

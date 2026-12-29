@@ -37,7 +37,7 @@ end
 -- Include the standing spot of a seated player, who may get up at any time.
 local function occupied(door, players, radius)
     for _, player in pairs(players) do
-        if (player.state.floor or 0) == (door.floor or 0) then
+        if not player.flight and (player.state.floor or 0) == (door.floor or 0) then
             if inSweep(door, player.x, player.z, radius) then return true end
             local spot = player.standing
             if spot and inSweep(door, spot.x, spot.z, radius) then return true end
@@ -48,7 +48,7 @@ end
 -- Project actual movement onto the opening. Walking along the facade must not trigger it.
 local function approaching(door, player, radius)
     local move = player.move
-    if not move or player.state.sitting or player.state.ragdoll or (player.state.floor or 0) ~= 0 then return false end
+    if not move or player.flight or player.state.sitting or player.state.ragdoll or (player.state.floor or 0) ~= 0 then return false end
     local u, v = localPoint(door, player.x, player.z)
     if math.abs(v) > 4 or math.abs(u) > door.w / 2 + 0.65 then return false end
     local du = door.cos * move.x - door.sin * move.z
@@ -66,7 +66,7 @@ local function held(door, state, players)
     local player = state.holder
     if not player then return false end
     local u, v = localPoint(door, player.x, player.z)
-    if players[player.id] == player and (player.state.floor or 0) == 0
+    if players[player.id] == player and not player.flight and (player.state.floor or 0) == 0
         and u*u + v*v < 2.5^2 and v * state.side > 0 then return true end
     state.holder = nil
 end

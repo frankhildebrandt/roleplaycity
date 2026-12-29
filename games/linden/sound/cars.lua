@@ -43,7 +43,7 @@ end
 return function(bus, vehicles)
     -- Keep eleven three-loop voices, even when every demonstration bay is occupied.
     local audible = {}
-    for _, car in ipairs(vehicles.list) do
+    for _, car in pairs(vehicles.list) do
         local id, speed = car.id, abs(car.speed)
         local gain, pan = bus:locate(car, 58)
         local track = bus.cars[id]

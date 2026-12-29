@@ -3,6 +3,7 @@ local Packet = require("games.linden.replication.packet")
 local Pose = require("games.linden.replication.pose")
 local Garage = require("games.linden.replication.garage")
 local Receiver = require("games.linden.replication.receiver")
+local temporary = require("games.linden.admin.replication")
 local Replication = {receiver = Receiver.new}
 local Sender = {}
 Sender.__index = Sender
@@ -13,6 +14,7 @@ function Replication.sender(world)
     local records = {}
     for _, list in ipairs({world.vehicles.list, world.dynamic.list}) do
         for _, p in ipairs(list) do
+            if p.temporary then break end
             local row = Packet.row(p)
             records[#records + 1] = {object = p, last = Pose.copy(p), row = row, original = row}
         end
@@ -79,6 +81,7 @@ function Sender:step(tick, players, send)
     local distant = math.floor(frame / 20) ~= math.floor(self.frame / 20)
     self.frame = frame
     local events, motion, nearby = {}, {}, Buckets.new(100)
+    if self.fleet.changed then temporary.sync(self, events) end
     for _, record in ipairs(self.records) do
         local kind = sample(record, tick)
         if kind == "event" then
@@ -104,8 +107,8 @@ function Sender:step(tick, players, send)
             if fittings then send(id, fittings, true) end
             self.joined[id] = true
         else
-            if changes then send(id, changes, true) end
             emit(id, tick, events, send, true)
+            if changes then send(id, changes, true) end
             emit(id, tick, distant and motion or nearby:at(player.x, player.z), send, false)
         end
     end

@@ -130,13 +130,17 @@ function Service.step(exchange, player)
     e.ticks = e.ticks + 1
     if e.ticks < 60 then return end
     e.ticks, e.online = 0, math.min(2147483647, e.online + 1)
-    local transition = Needs.second(e, function(note)
-        exchange.send(player.id, "econ note " .. note)
-    end)
+    local transition
+    if not (player.admin and player.admin.immortal) then
+        transition = Needs.second(e, function(note)
+            exchange.send(player.id, "econ note " .. note)
+        end)
+    end
     if transition then Recovery[transition](exchange, player) end
     if transition == "awake" then keys(exchange, player) end
     if e.online >= Money.interval then salary(exchange, player) end
     return transition
 end
 
+Service.commit = commit
 return Service

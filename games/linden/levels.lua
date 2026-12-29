@@ -152,7 +152,7 @@ end
 function Levels.peers(player, players)
     local result = {}
     for id, other in pairs(players) do
-        if Levels.same(player, other) then result[id] = other end
+        if Levels.same(player, other) and not other.flight then result[id] = other end
     end
     return result
 end

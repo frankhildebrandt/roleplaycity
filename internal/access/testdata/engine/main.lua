@@ -9,6 +9,9 @@ local function client(port, name)
 end
 
 local a, b = client(arg[2], arg[3]), client(arg[4], arg[5])
+local world = require("engine.world").new(Game.layout)
+Game.prepare(world)
+b.replication = Game.replication.receiver(world)
 local sentA = opus.Encoder.new():encode(Signal.frame(18))
 local sentB = opus.Encoder.new():encode(Signal.frame(71))
 local heardA, heardB = false, false
@@ -53,6 +56,36 @@ await(function()
     waved = waved or b.players[a.id].state.wave > 0
     return heardA and heardB and waved
 end)
+
+
+await(function() return a.inbox.admin end)
+local before = a.inbox.admin
+local credit = "app admin cash " .. before.revision .. " 125"
+a:action(credit)
+b:action(credit)
+b:action("app econ view")
+await(function() return a.inbox.admin ~= before and b.inbox.economy end)
+assert(a.inbox.admin.status == "paid" and a.inbox.admin.cash == before.cash+125)
+assert(not b.inbox.admin and b.inbox.economy.state.cash == before.cash)
+
+local function temporary()
+    local found
+    for _, car in pairs(world.vehicles.list) do
+        if car.temporary then
+            assert(not found)
+            found = car
+        end
+    end
+    return found
+end
+a:action("app admin vehicle 10")
+b:action("app admin vehicle 10")
+await(function() return a.inbox.admin.status == "parked" and temporary() end)
+assert(temporary().kind == 10 and not b.inbox.admin)
+local nextAction = a.tick + 9
+await(function() return a.tick >= nextAction end)
+a:action("use")
+await(function() return temporary().driver == a.id and b.players[a.id].state.car == temporary().id end)
 a:close()
 b:close()
-print("Two WSS sessions, ENet snapshots, wave and two-way Opus passed")
+print("Two WSS sessions, exclusive leadership grant, vehicle, ENet snapshots, wave and two-way Opus passed")

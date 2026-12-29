@@ -36,7 +36,8 @@ local function read(camera, dt, dispatch, me, inbox)
     if pressed("Q") then dispatch("rotate") end
     if pressed("U") then dispatch("watch") end
     if pressed("X") then dispatch("fall") end
-    if input.pressed(key.space) then dispatch("jump") end
+    local flying = inbox and inbox.admin and inbox.admin.mode ~= "off"
+    if not flying and input.pressed(key.space) then dispatch("jump") end
     if pressed("G") then dispatch("wave") end
     if pressed("R") then dispatch("voice") end
     if pressed("M") then dispatch("mute") end
@@ -54,8 +55,13 @@ local function read(camera, dt, dispatch, me, inbox)
     Shortcuts.control(me, inbox, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
+    local run = input.down(key.shift)
+    if flying then
+        if not run then length = length * 2.5 end
+        run = input.down(key.space)
+    end
     return (forward * s + right * c) / length, (-forward * c + right * s) / length,
-           input.down(key.shift), input.down(string.byte("V")), input.down(key.ctrl)
+           run, input.down(string.byte("V")), input.down(key.ctrl)
 end
 
 return read

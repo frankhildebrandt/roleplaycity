@@ -140,7 +140,7 @@ return function(fleet, renderer, camera, shadow, lod)
     local eye = camera.eye
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
     if not fleet.studio and not shadow and not camera.reflected then bays(fleet, renderer, eye, fleet.meshes) end
-    for _, car in ipairs(fleet.list) do
+    for _, car in pairs(fleet.list) do
         local dx, dz = car.x - eye.x, car.z - eye.z
         local d2 = dx*dx + dz*dz + (Chassis.bodyY(car) - eye.y)^2
         if (shadow or camera.reflected) and d2 < 12^2 then

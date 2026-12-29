@@ -19,6 +19,7 @@ end
 
 local function release(sim, player)
     local world, state = sim.world, player.state
+    if player.flight then require("games.linden.admin.flight").land(sim, player, true) end
     if world.props then world.props:leave(player) end
     if state.car then
         world.vehicles:leave(player)

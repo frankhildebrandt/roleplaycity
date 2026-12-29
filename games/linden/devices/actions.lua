@@ -88,6 +88,15 @@ function Actions:control(view, dt)
         self.counter:control(view)
         return true
     end
+    if self.admin then
+        if not view.inbox.admin or self.admin:control(view) then self:dismiss(true) end
+        return true
+    end
+    if view.inbox.admin and not self.device and window.focused() and input.pressed(key.f5) then
+        self.device, self.app = "admin", "admin"
+        self.admin = require("games.linden.admin.menu").new(self, view)
+        return true
+    end
     if self.preview then
         self.preview:control(view, dt)
         return true

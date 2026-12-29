@@ -5,11 +5,13 @@ return function(client)
     if not me then
         return {status = session.status, retry = session.closed or false, address = client.config.host}
     end
+    local admin = session.inbox and session.inbox.admin
     return {
         me = me, inbox = session.inbox, world = client.world, players = session.players,
         stamp = client.world.environment and client.world.environment.stamp,
         profileError = client.editor and client.editor.failure,
-        location = client.hud.device and game.location(client.world, me), yaw = client.camera.yaw,
+        location = (client.hud.device or admin and admin.debug) and game.location(client.world, me),
+        yaw = client.camera.yaw, camera = client.camera,
         mode = game.voice and game.voice.modes[me.state.mode],
         muted = voice.muted, issue = voice.issue, active = voice:transmitting(),
         automatic = voice.threshold ~= nil, silenced = client.silenced or client.microphoneOff or false,

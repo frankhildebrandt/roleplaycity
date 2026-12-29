@@ -1,0 +1,67 @@
+local Permissions = require("engine.permissions")
+local Grants = require("games.linden.admin.grants")
+local Flight = require("games.linden.admin.flight")
+local Vehicles = require("games.linden.admin.vehicles")
+local Admin = {}
+
+local function reply(server, player, status)
+    local a, e = player.admin, player.economy
+    server.sim.service.send(player.id, ("admin %s %d %s %d %d %d %s"):format(status,
+        a.immortal and 1 or 0, player.flight and player.flight.mode or "off", a.debug and 1 or 0,
+        e.revision, e.cash, server.version))
+end
+
+-- Only a server with gateway admissions installs this service. A reset creates a new player object.
+function Admin.sync(server, player)
+    local sim = server.sim
+    local allowed = server.admissions and sim.game.id == "linden" and player.managed and player.created
+        and Permissions.allows(player, "adminMenu")
+    if allowed and not player.admin then
+        server.version = server.version or require("games.linden.admin.version")()
+        player.admin = {}
+        reply(server, player, "ready")
+    elseif not allowed and player.admin then
+        Flight.land(sim, player, true)
+        Vehicles.release(sim.world, player)
+        sim.world.occupants:update(player)
+        sim.interest:update(player)
+        player.admin = nil
+        sim.service.send(player.id, "admin off")
+    end
+end
+
+local function request(sim, player, data)
+    if player.economy.rest > 0 then return "busy" end
+    if data == "view" then return "ready" end
+    if data == "copy" then return "copy" end
+    local toggle, value = data:match("^(%a+) ([01])$")
+    if toggle == "immortal" or toggle == "debug" then
+        player.admin[toggle] = value == "1"
+        return "updated"
+    end
+    local mode = data:match("^flight (%a+)$")
+    if mode then return Flight.set(sim, player, mode) end
+    local model = data:match("^vehicle ([1-9]%d?)$")
+    if model then return Vehicles.spawn(sim, player, tonumber(model)) end
+    return Grants.apply(sim, player, data)
+end
+
+-- Re-read the live, port-bound admission before executing any request, even between refreshes.
+function Admin.receive(server, player, data)
+    local sim, a = server.sim, player.admin
+    if not a or not server.admissions or sim.players[player.id] ~= player then return end
+    local credits = math.min(5, (a.credits or 5) + (sim.tick - (a.tick or sim.tick)) / 12)
+    if credits < 1 and sim.tick < (a.notice or 0) then return end
+    local name, _, roles = server.admissions:name(server.host, player.id)
+    player.teamRoles = name == player.name and roles or nil
+    Admin.sync(server, player)
+    if not player.admin then return end
+    if credits < 1 then
+        a.notice = sim.tick + 30
+        return reply(server, player, "busy")
+    end
+    a.credits, a.tick = credits - 1, sim.tick
+    reply(server, player, request(sim, player, data))
+end
+
+return Admin

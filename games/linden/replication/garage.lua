@@ -34,11 +34,12 @@ end
 
 function Garage.diff(sender, tick, joining)
     local changes, initial
-    for _, car in ipairs(sender.fleet.list) do
+    for _, car in pairs(sender.fleet.list) do
         if car.code then
             local prior = sender.garage[car]
             local condition = Condition.sample(car)
             local dirty = prior and (prior.code ~= car.code or prior.open ~= car.open or prior.condition ~= condition)
+                or not prior and car.temporary
             if not prior then
                 prior = {}
                 sender.garage[car] = prior

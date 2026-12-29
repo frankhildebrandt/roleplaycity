@@ -41,7 +41,7 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
-foreach(suite protocol network capacity profiles economy rigid synchrony sync.resume tattoos)
+foreach(suite protocol network capacity profiles economy rigid synchrony sync.resume tattoos admin)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -139,7 +139,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               tattoo_studios
               tattoos
               duty
-              movable duty_rooms duty_looks permissions
+              movable duty_rooms duty_looks permissions admin.ui
               touring utility transit convertibles cycles rider rider_transition custom_wheels garage
               vehicle_power suspension vehicle_damage instruments stations
               maintenance

@@ -56,6 +56,7 @@ function Admissions:refresh(server, now)
             server.sim:leave(id)
         else
             player.teamRoles = roles
+            if server.admin then server.admin.sync(server, player) end
             if server.characters and player.resetGranted ~= reset then
                 player.resetGranted = reset
                 server:profile(id, "permission")

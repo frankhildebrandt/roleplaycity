@@ -1,0 +1,5 @@
+require("tests.admin.grants")
+require("tests.admin.flight")
+require("tests.admin.vehicles")
+require("tests.admin.diagnostics")
+require("tests.admin.local")

@@ -1,0 +1,109 @@
+local Catalog = require("games.linden.admin.catalog")
+local Draw = require("games.linden.admin.draw")
+local Panel = require("games.linden.ui.panel")
+local Bank = require("games.linden.economy.ui.bank")
+local Menu = {}
+Menu.__index = Menu
+
+local messages = {
+    parked = "Fahrzeug steht bereit. Mit E einsteigen.",
+    space = "Kein freier Platz. Versuche es auf offener Fläche.",
+    unavailable = "Alle Exemplare dieses Modells sind im Einsatz.",
+    busy = "Gerade nicht möglich. Warte kurz oder steige aus.",
+    invalid = "Ungültige Auswahl.", copy = "Position und Kamera kopiert.",
+    landed = "Sicher gelandet.", returned = "Zum sicheren Startpunkt zurückgekehrt.",
+    added = "Ins Inventar aufgenommen.", paid = "Bargeld gutgeschrieben.",
+    owned = "Schon vorhanden.", limit = "Die Geldbörse ist voll.",
+    changed = "Bestand aktualisiert. Bitte erneut prüfen.",
+    full = "Zu wenig Platz in deinen Taschen.", error = "Speichern fehlgeschlagen.",
+}
+
+function Menu.new(hud, view)
+    local self = setmetatable({hud = hud, tab = 1, index = 1, amount = ""}, Menu)
+    self:send(view, "view")
+    return self
+end
+
+function Menu:send(view, command)
+    if not command or self.pending then return end
+    if command == "copy" then self.clipboard = require("games.linden.admin.diagnostics").copy(view) end
+    self.pending, self.started = view.inbox.admin, clock.now()
+    self.note = nil
+    self.hud:send("admin " .. command)
+end
+
+-- Don't retry a grant on timeout. A fresh view fetches the committed balance and revision.
+function Menu:sync(a)
+    if self.pending and self.pending ~= a then
+        self.note = messages[a.status]
+        if a.status == "paid" then self.amount = "" end
+        if a.status == "copy" and self.clipboard then window.copy(self.clipboard) end
+        self.pending, self.clipboard = nil, nil
+    end
+    if self.pending and clock.now() - self.started > 4 then self.note = "Keine Antwort. Menü erneut öffnen." end
+    self.list = self.tab == 1 and Catalog.session(a) or self.tab == 2 and Catalog.goods
+        or self.tab == 3 and Catalog.presets or Catalog.cars
+end
+
+function Menu:select(tab)
+    self.tab, self.index, self.note = (tab-1) % #Catalog.tabs + 1, 1, nil
+    if self.tab == 3 then self.index = 0 end
+end
+
+function Menu:move(delta)
+    if self.index == 0 and delta < 0 then self.index = 1 end
+    self.index, self.note = (self.index-1+delta) % #self.list + 1, nil
+    if self.tab == 3 then self.amount = self.list[self.index] end
+end
+
+local function click(self, view, layout)
+    local x, y = input.position()
+    local function hit(area) return Panel.hit(area, x, y) end
+    if hit(layout.back) then return true end
+    if hit(layout.next) then return self:send(view, layout.command) end
+    if self.tab == 3 and hit(layout.rows[2]) then
+        self.amount, self.index, self.note = "", 0, nil
+        return
+    end
+    for i, area in ipairs(layout.tabs) do
+        if hit(area) then return self:select(i) end
+    end
+    if layout.previous and (hit(layout.previous) or hit(layout.more)) then
+        local delta = hit(layout.previous) and -1 or 1
+        self.index, self.note = (layout.page-1+delta) % layout.pages * 5 + 1, nil
+        return
+    end
+    for i = 1, 5 do
+        local n = layout.first + i - 1
+        if self.tab == 3 then n = i-2 end
+        if hit(layout.rows[i]) and self.list[n] then
+            self.index, self.note = n, nil
+            if self.tab == 1 then self:send(view, self.list[n].command) end
+            if self.tab == 3 then self.amount = self.list[n] end
+            return
+        end
+    end
+end
+
+function Menu:control(view)
+    local a = view.inbox.admin
+    self:sync(a)
+    if not window.focused() then return end
+    if input.pressed(key.escape) or input.pressed(key.f5) then return true end
+    if self.pending then return input.clicked(0) and Panel.hit(Draw.layout(self, a).back, input.position()) end
+    if input.pressed(key.tab) or input.pressed(key.right) then return self:select(self.tab+1) end
+    if input.pressed(key.left) then return self:select(self.tab-1) end
+    if self.tab == 3 then Bank.type(self) end
+    local wheel = input.wheel()
+    if input.pressed(key.up) or wheel > 0 then return self:move(-1) end
+    if input.pressed(key.down) or wheel < 0 then return self:move(1) end
+    if input.pressed(key.enter) then self:send(view, Draw.layout(self, a).command) end
+    if input.clicked(0) then return click(self, view, Draw.layout(self, a)) end
+end
+
+function Menu:draw(view)
+    self:sync(view.inbox.admin)
+    Draw.menu(self, view.inbox.admin)
+end
+
+return Menu

@@ -48,6 +48,26 @@ function Cart.plan(e, stock, cart)
     return fit(1)
 end
 
+-- Commit a full placement plan only after all articles fit.
+local function add(e, stock, cart)
+    local plan = Cart.plan(e, stock, cart)
+    if not plan then return false end
+    e.pocket, e.pack = plan.pocket, plan.pack
+    if plan.left then Bags.arrange(e, "pocket", plan.left) end
+    if plan.right then Bags.arrange(e, "pack", plan.right) end
+    if cart.locker then e.locker = {} end
+    return true
+end
+
+function Cart.grant(e, id)
+    if id == "pack" or id == "locker" then
+        if e[id] then return "owned" end
+    elseif not Goods[id] then
+        return "invalid"
+    end
+    return add(e, {id}, {[id] = 1}) and "added" or "full"
+end
+
 local function purchase(e, site, cart, payment)
     if payment ~= "cash" and (payment ~= "bank" or site.id == "gaengeviertel") then return "invalid" end
     for id, count in pairs(cart) do
@@ -58,12 +78,7 @@ local function purchase(e, site, cart, payment)
     end
     local total = Cart.total(cart)
     if e[payment] < total then return "funds" end
-    local plan = Cart.plan(e, site.stock, cart)
-    if not plan then return "full" end
-    e.pocket, e.pack = plan.pocket, plan.pack
-    if plan.left then Bags.arrange(e, "pocket", plan.left) end
-    if plan.right then Bags.arrange(e, "pack", plan.right) end
-    if cart.locker then e.locker = {} end
+    if not add(e, site.stock, cart) then return "full" end
     e[payment] = e[payment] - total
     return "bought"
 end

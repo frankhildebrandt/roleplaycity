@@ -47,14 +47,14 @@ function Fleet:nearest(player)
     if state.car or state.sitting or state.bed or state.ragdoll or state.carry or state.activity
         or (state.floor or 0) ~= 0 then return end
     local nearest, best = nil, reach^2
-    for _, car in ipairs(self.list) do
+    for _, car in pairs(self.list) do
         if car.driver == player.id then return end
         local distance = door(car, player)
         if distance < best and visible(self.world, car, player.x, player.z) then
             nearest, best = car, distance
         end
     end
-    if nearest and not nearest.driver then return nearest end
+    if nearest and not nearest.driver and (not nearest.keeper or nearest.keeper == player) then return nearest end
 end
 
 local function occupied(world, players, player, x, z)
@@ -148,7 +148,7 @@ end
 -- Submit the headlights of all occupied cars once per frame, before any pass is drawn.
 function Fleet:lights(renderer)
     local Lights = require("games.linden.vehicles.lights")
-    for _, car in ipairs(self.list) do
+    for _, car in pairs(self.list) do
         if car.driver then Lights.road(renderer, self.world, car) end
     end
 end

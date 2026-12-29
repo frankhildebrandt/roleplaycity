@@ -15,7 +15,7 @@ end
 
 local function occupied(door, pose, players, radius)
     for _, player in pairs(players) do
-        if (player.state.floor or 0) == (door.floor or 0)
+        if not player.flight and (player.state.floor or 0) == (door.floor or 0)
             and Collision.overlaps(pose, player.x, player.z, radius) then return true end
     end
 end

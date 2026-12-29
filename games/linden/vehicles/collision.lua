@@ -21,12 +21,19 @@ local function contact(dx, dz, c, s, w, d, u, v, width, depth)
     return {nx = nx, nz = nz}
 end
 
-function Collision.pedestrian(cars, x, z, reach)
-    for _, car in ipairs(cars) do
+local function clearance(car, spec, fit)
+    if spec.cycle and car.driver then return 2.1 end
+    if spec.roofY and fit and fit.service > 0 then return max(spec.height, spec.roofY + 0.25) end
+    return spec.height
+end
+
+function Collision.pedestrian(cars, x, z, reach, feet)
+    for _, car in pairs(cars) do
         local dx, dz = x - car.x, z - car.z
         local spec = car.spec or Chassis
         local width, depth, radius = spec.halfWidth, spec.halfLength, spec.extent
-        if abs(dx) < radius + reach and abs(dz) < radius + reach then
+        if abs(dx) < radius + reach and abs(dz) < radius + reach
+            and (not feet or feet < car.y + clearance(car, spec, car.fit)) then
             local c, s = cos(car.yaw), sin(car.yaw)
             local u = max(0, abs(dx*c - dz*s) - width)
             local v = max(0, abs(dx*s + dz*c) - depth)
@@ -49,15 +56,13 @@ end
 function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
     local c, s = cos(yaw), sin(yaw)
     local spec, fit = car.spec or Chassis, proposal or car.fit
-    local width, depth, height = spec.halfWidth, spec.halfLength, spec.height
-    if spec.cycle and car.driver then height = 2.1 end
-    if spec.roofY and fit and fit.service > 0 then height = max(height, spec.roofY + 0.25) end
+    local width, depth, height = spec.halfWidth, spec.halfLength, clearance(car, spec, fit)
     local rx = abs(c)*width + abs(s)*depth
     local rz = abs(s)*width + abs(c)*depth
     local world = fleet.world
     if max(abs(x) + rx, abs(z) + rz) > world.grid.edge then return true end
     if world.terrain and submerged(world.terrain, x, z, c, s, width, depth) then return true end
-    for _, other in ipairs(fleet.list) do
+    for _, other in pairs(fleet.list) do
         if other ~= car then
             local dx, dz = x - other.x, z - other.z
             local otherSpec = other.spec or Chassis
@@ -80,7 +85,8 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
                 local r = state.ragdoll and 0.85 or 0.32
                 local u = max(0, abs(dx*c - dz*s) - width)
                 local v = max(0, abs(dx*s + dz*c) - depth)
-                if u*u + v*v < r*r then return true end
+                if u*u + v*v < r*r and (not player.flight or player.flight.mode ~= "noclip"
+                    and world.groundHeight(player, player.x, player.z) < y + height) then return true end
             end
         end
     end

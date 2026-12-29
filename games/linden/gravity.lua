@@ -48,7 +48,7 @@ function Gravity.step(world, player, lastY, dt)
     local height = (state.lift or 0) + delta + (speed + 0.5 * acceleration * dt) * dt
     if height <= 0 then
         state.lift, player.vertical = nil, nil
-        if speed <= -hard then
+        if speed <= -hard and not (player.admin and player.admin.immortal) then
             if state.carry then world.props:leave(player) end
             fall(player, -speed)
         end

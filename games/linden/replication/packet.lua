@@ -1,5 +1,6 @@
 local Power = require("games.linden.vehicles.power")
 local Packet = {}
+local Fleet = require("games.linden.admin.fleet")
 local floor, abs, char = math.floor, math.abs, string.char
 local angle = 32767 / math.pi
 local width, limit = 24, 1024
@@ -61,11 +62,22 @@ local function metres(data, i)
     return ((number(data, i) - 32768) * 65536 + number(data, i + 2)) / 1000
 end
 
+function Packet.remove(id)
+    return "D" .. word(id) .. string.rep("\0", width-3)
+end
+
 local function read(data, i, receiver)
     local kind, id, owner = data:sub(i, i), number(data, i + 1), data:byte(i + 3)
+    if kind == "D" then
+        if Fleet.extra(id) and data:sub(i, i+width-1) == Packet.remove(id) then
+            return id, {removed = true}
+        end
+        return
+    end
     if owner > 128 or (kind ~= "C" and kind ~= "A" and kind ~= "S") then return end
     if kind == "C" then id = data:byte(i + 2) end
     local object = (kind == "C" and receiver.cars or receiver.bodies)[id]
+    if kind == "C" and Fleet.extra(id) then object = id end
     if not object then return end
     local x, z = metres(data, i + 4), metres(data, i + 12)
     local y = kind == "C" and ((data:byte(i+8)-128) * 65536 + number(data, i+9)) / 1000 or metres(data, i+8)
