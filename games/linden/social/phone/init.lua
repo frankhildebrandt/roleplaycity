@@ -17,8 +17,9 @@ function Phone.new(exchange)
 end
 
 function Phone:active(number)
-    local player = self.online[number]
-    if player and player.number == number and self.sim.players[player.id] == player then return player end
+    local line = self.online[number]
+    local player = line and line.player
+    if player and player.number == number and self.sim.players[player.id] == player then return player, line.book end
 end
 
 local function subscribe(batch, player)
@@ -72,7 +73,8 @@ function Phone:join(player)
     local number, book = subscribe(batch, player)
     local chats = number and load(batch, number, book)
     if not chats or self:active(number) then return self.send(player.id, "unavailable") end
-    player.number, player.backlog, self.online[number] = number, {}, player
+    player.number, player.backlog = number, {}
+    self.online[number] = {player = player, book = book}
     self.send(player.id, "number " .. number)
     self.send(player.id, "owner " .. book.name)
     for id, name in pairs(book.blocked) do self.send(player.id, "blocked " .. id .. " " .. name) end
@@ -82,7 +84,7 @@ function Phone:join(player)
 end
 
 function Phone:leave(player)
-    if self.online[player.number] == player then self.online[player.number] = nil end
+    if self:active(player.number) == player then self.online[player.number] = nil end
     player.backlog = nil
 end
 

@@ -12,7 +12,6 @@ local function roster(phone, player, id, chat, event, book)
     table.insert(names, 1, chat.members[player.number].name)
     table.insert(names, 1, chat.title)
     phone.send(player.id, ("room %s %s %s"):format(id, event, table.concat(names, "\n")))
-    if not book then return end
     for number in pairs(book.contacts) do
         if chat.members[number] then phone.send(player.id, "inroom " .. id .. " " .. number) end
         if chat.invited[number] == player.number then phone.send(player.id, "outgoing " .. id .. " " .. number) end
@@ -22,10 +21,10 @@ end
 local function refresh(batch, id, chat, joined)
     batch:after(function()
         for number in pairs(chat.members) do
-            local player = batch.phone:active(number)
+            local player, book = batch.phone:active(number)
             if player then
                 local event = number == joined and "joined" or "update"
-                roster(batch.phone, player, id, chat, event, batch:book(number))
+                roster(batch.phone, player, id, chat, event, book)
             end
         end
     end)

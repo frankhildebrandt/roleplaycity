@@ -33,6 +33,25 @@ f:send(b, "decline " .. id)
 assert(two.groups[id].inviter and room.outgoing[second])
 f.writeError = false
 f:send(b, "accept " .. id)
+
+-- A well-formed but inconsistent member list must never deliver text to somebody else's session.
+local stranger = f:join(6, "C", "Clara Süd")
+local damaged = f.archive:get(id)
+damaged.members[stranger.number] = {name = stranger.characterName, since = 0, seen = 0}
+assert(f.archive:write({[id] = damaged}))
+f.sent, writes = {}, f.writes
+f:send(a, "text " .. id .. " Nur für Mitglieder")
+for _, event in ipairs(f.sent) do assert(event[1] ~= stranger.id, "Message escaped membership") end
+assert(one.alert.failed and f.writes == writes)
+damaged.members[stranger.number] = nil
+assert(f.archive:write({[id] = damaged}))
+local key = "phone-" .. first
+local own = f.archive:get(key)
+assert(f.archive:write({[key] = f.archive:get("phone-" .. stranger.number)}))
+f:send(a, "group Falsche Zuordnung")
+assert(f.writes == writes and #one.rooms == 1 and one.alert.detail == "Telefonspeicher nicht verfügbar")
+assert(f.archive:write({[key] = own}))
+
 f.writeError = true
 f:send(b, "leave " .. id)
 f:send(a, "text " .. id .. " Mannschaft")

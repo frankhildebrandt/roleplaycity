@@ -13,6 +13,11 @@ end
 
 function Batch:commit()
     if next(self.changes) and not self.archive:write(self.changes) then return "storage" end
+    for key, record in pairs(self.changes) do
+        local number = key:match("^phone%-(%d+)$")
+        local line = number and self.phone.online[number]
+        if line then line.book = record end
+    end
     for _, publish in ipairs(self.events) do publish() end
 end
 
@@ -21,6 +26,8 @@ function Batch:book(number, edit)
     if self.changes[key] then return self.changes[key] end
     local book = self.archive:get(key)
     if not Rules.book(book) then return end
+    local _, current = self.phone:active(number)
+    if current and (current.owner ~= book.owner or current.name ~= book.name) then return end
     if edit then self.changes[key] = book end
     return book
 end
@@ -31,12 +38,26 @@ local function conversation(a, b)
     return "pair-" .. a .. "-" .. b
 end
 
+-- Check live recipients against their last committed address books before publishing a room or post.
+local function subscribed(phone, id, members)
+    for number, member in pairs(members) do
+        local player, book = phone:active(number)
+        if player and (book.groups[id] ~= true or book.name ~= member.name) then return false end
+    end
+    return true
+end
+
 function Batch:chat(number, id, edit)
     local key = conversation(number, id)
     if self.changes[key] then return self.changes[key] end
     local chat = self.archive:get(key)
-    if not Rules.chat(chat, Rules.group(id)) then return end
-    if not Rules.group(id) and (not chat.members[number] or not chat.members[id]) then return end
+    local group = Rules.group(id)
+    if not Rules.chat(chat, group) then return end
+    if group then
+        if not subscribed(self.phone, id, chat.members) then return end
+    elseif not chat.members[number] or not chat.members[id] then
+        return
+    end
     if edit then self.changes[key] = chat end
     return chat
 end
