@@ -71,7 +71,7 @@ g:box(0, 1.2, 0.16, 1.4, 1.1, 0.02, Materials.glass + 0x23394d)
 local wood = Materials.palette(Materials.planks, {frame = 0x6b4630, boards = {0x92563d, 0x875038}})
 ```
 
-`glass` spiegelt Himmel und Umgebung. `lit` zeigt nach Einbruch der Dunkelheit ein warm beleuchtetes Zimmer. `lacquer` ist Autolack. GLB-Modelle behalten ihre eigenen Texturen.
+`glass` spiegelt Himmel und Umgebung. `lit` zeigt nach Einbruch der Dunkelheit ein warm beleuchtetes Zimmer. `lacquer` ist Autolack. `backlit` ist für Zifferblätter und Tasten mit einer kleinen Lampe dahinter: bei Tag normale Farbe, bei Nacht ein schwacher Schein. GLB-Modelle behalten ihre eigenen Texturen.
 
 ### Durchsichtige Scheiben
 
@@ -90,7 +90,7 @@ g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
 
 **Fahrzeuge** haben getönte Scheiben aus [glass.lua](../games/linden/vehicles/glass.lua). Jede Fläche zeigt nur nach außen, am Steuer liegt deshalb nichts vor dem Blick auf die Straße. Ab der dritten Detailstufe ist das Glas deckend. Zwanzig geparkte Autos kosteten mit Scheiben bis zu 0,15 ms mehr.
 
-**Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und die Fenster aller Häuser mit Eingang haben klares Glas. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
+**Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und die Fenster aller Häuser mit Eingang haben klares Glas. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Dort stehen auch Obergeschosse ohne eigenen Eingang. Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
 
 ### Leuchtende Schriftzüge
 

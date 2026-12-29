@@ -6,6 +6,8 @@ from shell import run
 WEST, EAST, END = .43, 5.60, 4.15
 HALL = 1.12
 OFFICE, WC = 1.69, 3.65
+# The office looks east and north. Centre along the wall and clear width.
+LOOKOUTS = {EAST: (3.06, 1.04), END: (2.93, 2.684)}
 
 
 def outer_walls(m):
@@ -13,12 +15,13 @@ def outer_walls(m):
     for side, x in ((3, WEST), (1, EAST)):
         for s in (-1, 1):
             run(m, f"Side{side}_{s}", (x, s * (END + HALL - .14) / 2), END - .14 - HALL,
-                side, jambs=(s > 0, s < 0))
+                side, jambs=(s > 0, s < 0), windows=[LOOKOUTS[x]] if s > 0 and x == EAST else ())
         run(m, f"SideLintel{side}", (x, 0), 2 * HALL, side, base=2.56)
         portal(Wall(m, x, 0, side), HALL, 2.56, "petrol", glass=side == 1)
     start, stop = WEST - .14, EAST + .14
     for s in (-1, 1):
-        run(m, f"End{s}", ((start + stop) / 2, s * END), stop - start, s + 1)
+        run(m, f"End{s}", ((start + stop) / 2, s * END), stop - start, s + 1,
+            windows=[LOOKOUTS[END]] if s > 0 else ())
     if m.lod == 2:
         return
     for s in (-1, 1):
@@ -58,10 +61,12 @@ def rooms(m):
 
 def windows(m):
     """Keep the office sill clear of the retracted exit door and its rail."""
-    window(Wall(m, EAST + .14, 3.06, 1), 1.04)
-    window(Wall(m, EAST - .16, 3.06, 3), 1.04, True)
-    window(Wall(m, 2.93, END + .14, 2), 2.684)
-    window(Wall(m, 2.93, END - .16), 2.684, True)
+    y, width = LOOKOUTS[EAST]
+    window(Wall(m, EAST + .14, y, 1), width)
+    window(Wall(m, EAST - .16, y, 3), width, True)
+    x, width = LOOKOUTS[END]
+    window(Wall(m, x, END + .14, 2), width)
+    window(Wall(m, x, END - .16), width, True)
     for x in (1.84, 4.173):
         for y, side in ((-END - .14, 0), (-END + .16, 2)):
             frame = Wall(m, x, y, side)

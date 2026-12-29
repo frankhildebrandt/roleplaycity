@@ -1,28 +1,31 @@
 """Recessed windows, folding doors, shutters and flower boxes."""
 
+from house_openings import FLANK, FRONT, HEIGHT, MIDDLE, place, ring
 from house_palette import GLASS, GOLD, IVORY, LEAF, OAK, ROOF
 
 
-def window(model, lod, center, wall, normal, width, side=False):
+def window(model, lod, center, wall, normal, width, side=False, inside=False):
+    """Up close a frame and bars for the pane of the game, farther away a painted pane. The bars sit outside."""
     def layer(color, u, z, w, h, offset, depth):
-        x, y = center + u, wall + normal * offset
-        if side:
-            model.box(color, y, x, z, depth, w, h)
-        else:
-            model.box(color, x, y, z, w, depth, h)
+        place(model, color, center + u, wall + normal * offset, z, w, depth, h, side)
 
     if lod == 2:
-        layer(GLASS, 0, 2.15, width, 1.99, 0.044, 0.09)
+        layer(GLASS, 0, MIDDLE, width, HEIGHT, 0.044, 0.09)
         return
-    layer(IVORY, 0, 2.15, width + 0.21, 2.20, 0.025, 0.07)
-    layer(GLASS, 0, 2.15, width, 1.99, 0.07, 0.06)
-    layer(IVORY, 0, 2.15, 0.077, 2.00, 0.121, 0.058)
-    if lod == 0:
-        layer(IVORY, 0, 2.61, width - 0.02, 0.067, 0.121, 0.058)
+    if lod == 1:
+        layer(IVORY, 0, MIDDLE, width + 0.21, 2.20, 0.025, 0.07)
+        layer(GLASS, 0, MIDDLE, width, HEIGHT, 0.07, 0.06)
+    else:
+        ring(model, IVORY, center, wall - normal * 0.045, width, 0.21, side)
         layer(OAK, 0, 1.04, width + 0.33, 0.12, 0.132, 0.28)
         layer(OAK, 0, 3.28, width + 0.32, 0.11, 0.09, 0.20)
+    if inside:
+        return
+    layer(IVORY, 0, MIDDLE, 0.077, 2.00, 0.121, 0.058)
+    if lod == 0:
+        layer(IVORY, 0, 2.61, width - 0.02, 0.067, 0.121, 0.058)
         for s in (-1, 1):
-            layer(IVORY, s * width / 4, 2.15, 0.046, 2, 0.114, 0.05)
+            layer(IVORY, s * width / 4, MIDDLE, 0.046, 2, 0.114, 0.05)
 
 
 def flower_box(model, x):
@@ -58,16 +61,16 @@ def entrance(model, s, lod):
 def trim(model, lod):
     for s in (-1, 1):
         for t in (-1, 1):
-            window(model, lod, s * 4.61, t * 4.40, t, 2.66)
-            window(model, lod, t * 2.09, s * 6.97, s, 2.61, side=True)
+            window(model, lod, s * FRONT[0], t * 4.40, t, FRONT[1])
+            window(model, lod, t * FLANK[0], s * 6.97, s, FLANK[1], side=True)
             if lod == 0:
-                window(model, lod, s * 4.61, t * 4.10, -t, 2.66)
-                window(model, lod, t * 2.09, s * 6.67, -s, 2.61, side=True)
-                x = s * 4.61 + t * 1.62
+                window(model, lod, s * FRONT[0], t * 4.10, -t, FRONT[1], inside=True)
+                window(model, lod, t * FLANK[0], s * 6.67, -s, FLANK[1], side=True, inside=True)
+                x = s * FRONT[0] + t * 1.62
                 model.box(ROOF, x, -4.47, 2.15, 0.31, 0.14, 2.19)
                 for i in range(-3, 4):
                     model.box(OAK, x, -4.548, 2.15 + i * 0.29, 0.317, 0.041, 0.036)
         if lod < 2:
             entrance(model, s, lod)
         if lod == 0:
-            flower_box(model, s * 4.61)
+            flower_box(model, s * FRONT[0])

@@ -75,7 +75,10 @@ class BuildingSurfaces(unittest.TestCase):
 
     def test_clinic_finishes(self):
         self.single("krankenhaus_ostfluegel", "-x", (.57, .074, -.998), levels=(0,))
-        self.single("krankenhaus_haus", "+z", (4.37, 2.143, .218), .01)
+        self.single("krankenhaus_haus", "+z", (4.37, 2.143, .218), .01, levels=(1, 2))
+        self.single("krankenhaus_haus", "+z", (6.63, 1.41, .192), levels=(0,))
+        self.assertEqual(layers("krankenhaus_haus", 0, "+z", (4.37, 1.41, 0), .3), 0)
+        self.assertEqual(layers("seehaus", 0, "+z", (4.37, 2.143, 4.3), .3), 0)
         self.single("krankenhaus_aufnahmemappe", "+y", (.08, .032, .15))
         self.single("krankenhaus_wartestuhl", "+z", (.071, .451, .2825), levels=(0,))
         self.single("krankenhaus_zeitschrift", "+y", (-.108, .012, .05), levels=(0, 1))

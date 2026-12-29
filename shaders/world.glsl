@@ -240,6 +240,7 @@ void main() {
     }
     if (tagged(0x01)) rgb = linear(tint.rgb) * 1.9;
     if (tagged(0x18)) rgb = mix(rgb * vec3(0.36, 0.47, 0.72), linear(tint.rgb) * 5.0, skySun.w);
+    if (tagged(0x3f)) rgb += linear(tint.rgb) * (0.12 * skySun.w);
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
     if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
     if (surface == 12) rgb += linear(texel) * glow * (emission * skySun.w);

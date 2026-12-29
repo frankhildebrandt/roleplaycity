@@ -33,9 +33,12 @@ for _, quarter in ipairs({false, true}) do
     assert(close(quarter and pane.z or pane.x, quarter and 1.75 or -1.75), "The pane hangs beside its window")
 end
 
--- No pane may block a doorway or leave the house.
+-- No pane may block a doorway or leave the house. Upper storeys have no entrance.
 local glazed, total = 0, 0
-for id, door in pairs(houses) do
+local storeys = {}
+for id in pairs(require("games.linden.scenery.panes_by_hand")) do storeys[id] = false end
+for id, door in pairs(houses) do storeys[id] = door end
+for id, door in pairs(storeys) do
     local shape = require("assets.objects." .. id .. ".manifest")
     local b = shape.bounds
     local panes = Windows.panes({id = id, colliders = shape.colliders})
@@ -43,13 +46,13 @@ for id, door in pairs(houses) do
         assert(math.abs(pane.x - b.x) < b.w / 2 and math.abs(pane.z - b.z) < b.d / 2 and pane.y + pane.h / 2 < b.h,
                id .. " has a pane outside")
         local along = pane.turned and 0 or pane.w / 2
-        local blocks = not door.yaw and not pane.turned and math.abs(pane.z - (door.z or 0)) < 0.4
+        local blocks = door and not door.yaw and not pane.turned and math.abs(pane.z - (door.z or 0)) < 0.4
             and math.abs(pane.x - (door.x or 0)) < along + door.w / 2 - 0.05 and pane.y - pane.h / 2 < door.h - 0.05
         assert(not blocks, id .. " has a pane in its doorway")
     end
     glazed, total = glazed + (#panes > 0 and 1 or 0), total + #panes
 end
-assert(glazed >= 35 and total > 250, ("Only %d houses with %d panes"):format(glazed, total))
+assert(glazed >= 40 and total > 290, ("Only %d houses with %d panes"):format(glazed, total))
 
 -- Collect the clear faces of a body. Their normals point away from the cabin.
 local function glass(spec, level)
