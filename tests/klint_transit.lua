@@ -107,3 +107,11 @@ for _,r in ipairs(require("games.linden.klint.transit.access")) do
         end
     end
 end
+
+-- The middle airport stop uses the canopy fascia. Never plant a pole in front of it.
+local bay = Routes.shelter
+assert(bay.platform==2 and table.concat(bay.lines,",")=="1,4")
+assert(not world:blocked(bay.x+1.42,bay.z,Game.radius))
+for _,x in ipairs({99.41,103,106.59}) do
+    assert(Routes.near({x=x,z=13047.1,state={}})==bay)
+end

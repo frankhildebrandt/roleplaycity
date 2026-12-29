@@ -23,6 +23,8 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
     print(name)
 end
 
+view("bay2",105.1,2.37,13037.62,103.1,2.06,13047.9,51,16.5)
+view("bay2close",103,1.63,13042.8,103,2.24,13048.9,62,18.9)
 view("belmont",829,1.91,12753.1,834,1.5,12744.3,54,17.2)
 view("concourse",264,2,12051,264,3.2,12022,67,17.2)
 view("station",290,2,12040,265,2.5,12025,61,17.8)
