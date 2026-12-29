@@ -6,6 +6,8 @@ from gltf import normals
 
 from .shell import unit
 
+CUFF, FLAT = 0.19, 0.03
+
 
 def shifted(row, offset):
     values = row.copy()
@@ -13,12 +15,13 @@ def shifted(row, offset):
     return values
 
 
-def binding(shell, edge, normal, width, trim, double=False):
-    """Sweep a folded strip along the cut, keeping the nearest seam's morphs and weights."""
+def binding(shell, edge, normal, width, trim, double=False, loft=CUFF):
+    """Sweep a folded strip along the cut, keeping the nearest seam's morphs and weights.
+    Loft is the share of the width by which the strip stands off the cloth."""
     points = edge[:, :3]
     tangent = unit(np.roll(points, -1, axis=0) - np.roll(points, 1, axis=0))
     inward = unit(np.cross(normal, tangent))
-    high = 0.002 + 0.19 * width
+    high = 0.002 + loft * width
     first = shifted(edge, high * normal - inward * 0.002)
     end = shifted(first, width * inward)
     inside = shifted((first + end) / 2, -(high + 0.005) * normal)
@@ -53,10 +56,11 @@ def finish(model, shell, edges, cut):
     else:
         wide = style in ("tennis", "sailor", "kaftan", "ball", "heart", "cabana", "ruche")
         edge = 0.008 if style == "heart" else (0.013 if wide else 0.006)
-        binding(shell, values[neck], smooth[neck], edge, 1 if wide else 2)
+        binding(shell, values[neck], smooth[neck], edge, 1 if wide else 2, loft=FLAT)
     width = {"polo": 0.027, "sailor": 0.03, "shirt": 0.032, "kaftan": 0.036,
              "tiered": 0.018, "knit": 0.035, "wrap": 0.015, "gothic": 0.025,
              "dirndl": 0.019, "cabana": 0.020, "revers": 0.027}.get(style, 0.009)
     for edge in (left, right):
         color = 1 if cut.sleeve or style in ("tennis", "ball") else 2
-        binding(shell, values[edge], smooth[edge], width, color, style in ("polo", "sailor", "kaftan", "gothic"))
+        binding(shell, values[edge], smooth[edge], width, color, style in ("polo", "sailor", "kaftan", "gothic"),
+                CUFF if cut.sleeve else FLAT)

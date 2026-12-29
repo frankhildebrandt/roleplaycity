@@ -93,10 +93,13 @@ def drape(model, cut, points, flex):
 
 
 def weights(model, points, cut, lined=False):
-    """Spread each stride across the front and back while the side panels follow the nearer leg."""
+    """Spread each stride across the front and back while the side panels follow the nearer leg.
+
+    The seat of a lined skirt turns with the pelvis as far down as the shorts beneath it."""
     x, y, z = points.T
     hip, knee = model.joints["thigh_r"], model.joints["calf_r"]
-    flex = np.clip(0.5 + (hip[1] - y) / 0.34, 0, 1)
+    seat = 0.11 * fade(-0.08, 0.05, z) if lined else 0
+    flex = np.clip(0.5 + (hip[1] - y - seat) / 0.34, 0, 1)
     flex = lap_flex(model, cut, y, z, flex, lined)
     if lined and cut.hem < 0.60:
         return drape(model, cut, points, flex)

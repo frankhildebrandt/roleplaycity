@@ -18,7 +18,7 @@ def material(library, name, gown, hip, knee):
     attrs = mesh["primitives"][0]["attributes"]
     normals = library.read(attrs["NORMAL"]).reshape(-1, 3)
     assert np.isfinite(gown.keys).all() and np.allclose(np.linalg.norm(normals, axis=1), 1)
-    assert np.allclose(gown.uv, [-hip, knee]) and gown.texture == "fabrics.png"
+    assert np.allclose(gown.uv, [-hip, -knee]) and gown.texture == "fabrics.png"
     role, across = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
     assert {0, 7} <= set(role) <= {0, 1, 2, 3, 4, 7}
     assert not np.ptp(role[gown.faces], axis=1).any()

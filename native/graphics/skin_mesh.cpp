@@ -101,7 +101,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     if (shape.body == 1 || shape.body == 2) {
         const FigureField field(shape.body, figure);
         if (fit.jacket) JacketFront(positions, indices).bind(positions, uv, field);
-        if (uv[0] < -0.75f && uv[1] < 0)
+        if (uv[0] < -0.75f)
             fitField(positions, normals, SkirtField(field, -uv[0]));
         else
             fitField(positions, normals, field);

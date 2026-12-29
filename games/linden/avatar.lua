@@ -26,6 +26,12 @@ local function closureOnly(before, after)
     return true
 end
 
+-- The fabric shader reads the whole number as the print. The hem finds the shoe's heel, in metres, behind the point.
+local function heelLift(parts, index)
+    local hanging = index == parts.skirt or index == parts.border
+    return hanging and parts.sole and parts.sole.rise or 0
+end
+
 local function dress(self, player, look)
     self.duty = player.state.duty
     if self.duty then look = require("games.linden.duty.appearance").dress(look, self.duty) end
@@ -33,13 +39,14 @@ local function dress(self, player, look)
     look.picking = player.region ~= nil
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
     self.batch = SkinBatch.new()
-    for _, part in ipairs(self.parts) do
+    for i, part in ipairs(self.parts) do
         self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
-                       part.variant or 0, part.transparent, part.near or false)
+                       (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
     end
     self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look)
     self.motion.flex = Hair.flex(look)
-    self.hem = self.parts.skirt and Hem.new(self.parts.skirt, look.skirt)
+    local slot = self.parts.skirt and self.motion.skirt
+    self.hem = slot and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border)
     if self.hem then self.motion.skirtRest = Hem.armRest(look, self.motion) end
     self.interactions = Interactions.new(self.pose, look)
     self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()

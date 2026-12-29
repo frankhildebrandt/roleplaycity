@@ -4,7 +4,7 @@ import numpy as np
 
 from bottoms.hardware import Mount
 from bottoms.street import chain
-from dresses.couture import lacing
+from dresses.couture import eyelet, lacing
 from underwear.panels import BAND, BUTTON, STITCH
 
 
@@ -55,5 +55,5 @@ def corset(front, hip):
     lacing(front, hip - 0.030, end, 0.046, 6)
     for sign in (-1, 1):
         tip = np.linspace([0.034 * sign, end], [0, end - 0.041], 5)
-        front.tape(tip, 0.015, BAND, 0.006)
-    front.button(0, end - 0.041, 0.008, 0.012)
+        front.tape(tip, 0.015, BAND, 0.002)
+    eyelet(front, 0, end - 0.041, 0.008)

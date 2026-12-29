@@ -42,12 +42,12 @@ def packed(points, deltas, weights):
 
 
 def drape_pivots(model):
-    """The vertex shader follows thighs, shins and heels. Store the two bind heights in UV0."""
+    """Store the negated hip and knee heights in UV0. The pose shader hangs every skirt from them."""
     joints = list(model.joints)
     assert joints[0] == "pelvis"
     for first, side in ((10, "l"), (18, "r")):
         assert joints[first:first + 3] == [f"{bone}_{side}" for bone in ("thigh", "calf", "foot")]
-    return -model.joints["thigh_r"][1], model.joints["calf_r"][1]
+    return -model.joints["thigh_r"][1], -model.joints["calf_r"][1]
 
 
 class Shell:
@@ -105,8 +105,6 @@ class Shell:
         anchors = np.zeros_like(detail, dtype=float)
         if draped:
             anchors[:] = drape_pivots(model)
-            if name.startswith("skirt"):
-                anchors[:, 1] *= -1
         smoothing = np.vstack(self.faces + 3 * self.outside)
         mesh = SimpleNamespace(triangles=corners, uv=anchors, uv_detail=detail,
                                normals=normals(positions, smoothing))

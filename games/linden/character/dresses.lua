@@ -57,6 +57,7 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     targets.opening = Dresses.openings[cut]
     local fabric = add("dress" .. cut, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)
     fabric.variant = look.dressPrint
+    parts.skirt = #parts
     return Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
         skin(body, rig, "dressTrim" .. cut, shape, parts, targets, animated, lowerSkin)
     end)

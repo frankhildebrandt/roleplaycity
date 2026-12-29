@@ -62,7 +62,7 @@ local function fit(look)
         return parts[#parts]
     end
     local legs = Dresses.fit(look, add, parts, targets, animated, function() return texture end)
-    assert(#parts == 5 and legs == parts[5] and parts[3].variant == 1 and parts[2].variant == look.dressPrint)
+    assert(#parts == 5 and parts.skirt == 2 and legs == parts[5] and parts[3].variant == 1 and parts[2].variant == look.dressPrint)
     for i, name in ipairs({"dressTrim" .. look.dress, "dressLegs"}) do
         local skin = parts[i + 3]
         assert(skin.kind == 1 and skin.color == parts[1].color and not skin.transparent)

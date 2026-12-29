@@ -1,6 +1,15 @@
+// Keep the panel behind the line from the hip to the raised heel, and behind the toes of the lifted foot
+// below it. A steep arch turns the toes further back. A hem above the heel stays clear of the shoe.
+float skirtSole(vec2 shift, vec2 tip, float drop, float depth) {
+    float above = shift.x - tip.x;
+    float share = clamp((drop - shift.x) / max(0.04, drop - tip.x), 0.0, 1.0);
+    float room = (0.062 + 0.65 * fract(detail.w)) * (1.0 - smoothstep(0.0, 0.10, above));
+    return smoothstep(-0.50, -0.30, above) * max(0.0, share * share * tip.y + room - shift.y - depth);
+}
+
 // Let the raised shoe catch the back panel only as the hem reaches it.
 vec2 skirtHeel(vec2 shift, DrapePose pose, vec2 offset, float back, float drop) {
-    if (back <= 0.0 || pose.heel.y <= 0.18) return shift;
+    if (back <= 0.0) return shift;
     vec2 heel = pose.heel;
     vec2 path = vec2(heel.x - drop, max(0.035, heel.y - 0.043 - max(0.0, offset.y - 0.13) * 0.65));
     float lengthToHeel = max(0.04, length(path));
@@ -13,7 +22,10 @@ vec2 skirtHeel(vec2 shift, DrapePose pose, vec2 offset, float back, float drop) 
     float loose = smoothstep(0.17, 0.46, hinge) * (1.0 - smoothstep(-0.31, -0.085, heel.x));
     float kick = smoothstep(0.18, 0.42, heel.y) * smoothstep(0.02, 0.44, drop) * (1.0 - 0.63 * loose);
     float side = mix(-offset.x, offset.x, pose.heelSide);
-    return mix(shift, arc, kick * smoothstep(0.0, 0.78, back) * smoothstep(-0.31, 0.03, side));
+    float reach = smoothstep(0.0, 0.78, back) * smoothstep(-0.31, 0.03, side);
+    shift = mix(shift, arc, kick * reach);
+    shift.y += reach * skirtSole(shift, pose.tip, drop, offset.y);
+    return shift;
 }
 
 // Follow the supporting thigh locally. Loose panels hang vertically until the stride takes up their slack.
@@ -80,7 +92,7 @@ vec3 skirtCrease(vec4 rest, vec3 point, float hip, float seat) {
     float belly = smoothstep(0.135, 0.26, width);
     float front = smoothstep(-0.02, 0.18, -rest.z) * (1.0 - smoothstep(0.058, 0.115, hip - rest.y));
     float centre = smoothstep(0.09, 0.21, max(-point.z, 0.275 - abs(rest.x)));
-    float lift = max(0.0, hip + 0.125 + 0.056 * belly + skirtKneeLift(0.0) * centre - point.y);
+    float lift = max(0.0, hip + 0.119 + 0.054 * belly + skirtKneeLift(0.0) * centre - point.y);
     point.y += seat * front * lift * 0.88;
     point.y -= seat * 0.012 * smoothstep(0.0, 0.05, rest.z) * smoothstep(0.0, 0.04, hip - rest.y);
     return point;
@@ -93,7 +105,7 @@ vec3 skirtLap(vec4 rest, vec3 point, float hip, float knee, float seat, inout ve
     float side = clamp(rest.x / 0.17, -1.0, 1.0);
     float loose = smoothstep(0.21, 0.38, abs(rest.x));
     float lap = smoothstep(0.0, 0.16, drop) * smoothstep(-0.15, 0.12, rest.y - knee);
-    point.x += side * (bend * (0.049 - 0.070 * loose) - 0.049 * loose * lap);
+    point.x += side * (bend * (0.049 - 0.070 * loose) - 0.049 * loose * lap * smoothstep(0.10, 0.24, drop));
     float back = smoothstep(-0.01, 0.12, rest.z);
     float under = hip - 0.119 - 0.24 * rest.z - 0.091 * drop - max(0.0, knee - rest.y - 0.06) * 0.88;
     point.y = mix(point.y, under, 0.88 * back * smoothstep(0.0, 0.10, drop));

@@ -103,14 +103,6 @@ def godets(angle, t):
     return angle + np.where(abs(step) == 1, step * spread * fade(0.48, 0.62, t), 0)
 
 
-def long_sweep(cut, gender, hip, height, flare, fall, z):
-    """Leave room for the swinging ankle, turning the front in slightly below the widest row."""
-    front = fade(-0.50, 0.87, z)
-    rear = (0.240 + 0.15 * cut.width) * (0.85 * flare + 0.15 * fall)
-    reach = max(0, (hip - height) / (hip - 0.285))
-    swing = reach**2.45 * (2.95 - 1.95 * reach)
-    release = 0.382 if gender == "male" else 0.320
-    if cut.style == "gothic":
-        release -= 0.062
-    forward = release * (0.15 * flare + 0.85 * swing)
-    return rear * (1 - front) + forward * front
+def roundness(cut):
+    """Share of the side sweep that opens to the front and back. Full ball skirts stand in a circle."""
+    return 0.67 + 0.30 * fade(0.38, 0.49, cut.width)

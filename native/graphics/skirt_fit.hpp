@@ -14,7 +14,7 @@ class SkirtField {
     SkirtField(const FigureField& figure, float hip) : figure(figure), hip(hip) {
         const auto seat = section(hip - .08f);
         const auto thigh = section(hip - .20f);
-        top = {std::max({-.007f, .85f * seat.width, std::lerp(seat.width, thigh.width, 1.45f)}),
+        top = {std::max({-.007f, seat.width, std::lerp(seat.width, thigh.width, 1.45f)}),
                std::min({.006f, seat.front, std::lerp(seat.front, thigh.front, 1.45f)}),
                std::max({-.010f, seat.back, std::lerp(seat.back, thigh.back, 1.45f)})};
         const auto calf = section(hip * .47f);

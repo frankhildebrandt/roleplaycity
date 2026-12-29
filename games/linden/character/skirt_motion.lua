@@ -5,7 +5,11 @@ local damping, frequency = 6, 10
 local stiffness = damping^2 + frequency^2
 
 -- Fitted cuts, denim and loaded pockets carry less free cloth.
-local flex = {[2] = 0.38, [4] = 0.42, [6] = 0.48, [9] = 0.64, [10] = 0.35, [12] = 0.61, [17] = 0.76, [19] = 0.72}
+local flex = {
+    skirt = {[2] = 0.38, [4] = 0.42, [6] = 0.48, [9] = 0.64, [10] = 0.35, [12] = 0.61, [17] = 0.76, [19] = 0.72},
+    dress = {[3] = 0.40, [10] = 0.46, [16] = 0.52, [25] = 0.55, [27] = 0.45, [37] = 0.38, [38] = 0.38, [41] = 0.38},
+    swim = {},
+}
 
 -- Shoulder pitch above a plain panel, in radians. A short hem ends before the fingertips.
 local folds = {[2] = -0.045, [3] = 0.029, [4] = -0.02, [7] = 0.036, [10] = -0.01,
@@ -16,19 +20,21 @@ local folds = {[2] = -0.045, [3] = 0.029, [4] = -0.02, [7] = 0.036, [10] = -0.01
 function Hem.armRest(look, motion)
     local leg, foot = motion.gait.legs[1], motion.gait.feet[1]
     local slope = (foot.height + leg.lower - (leg.height + leg.hy - motion.drop)) / leg.upper
-    local lap, fold = motion.frame.lap or 0, folds[look.skirt] or 0
-    local tip = look.body == 1 and 0.072 + fold + slope - 0.65 * lap or 0.042 + 2 * fold + 0.87 * (slope - lap)
-    local wrist = 0.073 + 0.3 * max(0, fold) + 0.4 * (slope - lap)
-    local width = max((look.fullness - 5) / 4, 12 * motion.track)
+    local lap, fold = motion.frame.lap or 0, motion.skirt == "skirt" and folds[look.skirt] or 0
+    local tip = look.body == 1 and 0.044 + fold + slope - 0.65 * lap or 0.016 + 2 * fold + 0.87 * (slope - lap)
+    local wrist = 0.046 + 0.3 * max(0, fold) + 0.4 * (slope - lap)
+    local round = max(0, look.fullness - 5) / 4
+    local width = max(round, 12 * motion.track)
     local outside = wrist > tip and width or min(1, max(0, 8 * motion.clearance - 1))
-    local fit = 0.003 * (look.build - 5) + 0.3 * motion.belly + 2.1 * motion.track - 0.75 * motion.clearance
+    local fit = 0.003 * (look.build - 5) - 0.12 * round + 2.1 * motion.track - 0.75 * motion.clearance
     local ridge = max(0, slope) * min(0.55, 2.5 * motion.clearance)
     return {pitch = tip + (wrist - tip) * outside + fit + ridge}
 end
 
-function Hem.new(index, cut)
+-- A separate border shares every motion of the panels it is sewn to.
+function Hem.new(index, slot, cut, border)
     return setmetatable({
-        index = index, flex = flex[cut] or 1, side = 0, trail = 0, twist = 0, dx = 0, dz = 0, spin = 0,
+        index = index, border = border, flex = flex[slot][cut] or 1, side = 0, trail = 0, twist = 0, dx = 0, dz = 0, spin = 0,
     }, Hem)
 end
 
@@ -36,6 +42,11 @@ end
 local function spring(x, v, target, c, s)
     local offset = x - target
     return target + (c + damping*s) * offset + s*v, (c - damping*s) * v - stiffness*s * offset
+end
+
+local function hang(self, batch, side, trail, twist)
+    batch:drape(self.index, side, trail, twist)
+    if self.border then batch:drape(self.border, side, trail, twist) end
 end
 
 -- Advance only on a new pose. An abrupt stop carries the fabric forward, a turn leaves it behind.
@@ -52,7 +63,7 @@ function Hem:update(batch, motion, speed)
     if snap or time >= self.endTime then
         self.endTime = nil
         self.side, self.trail, self.twist, self.dx, self.dz, self.spin = 0, 0, 0, 0, 0, 0
-        batch:drape(self.index, 0, 0, 0)
+        hang(self, batch, 0, 0, 0)
         return
     end
     local rate = max(-4, min(4, turn / dt))
@@ -65,7 +76,7 @@ function Hem:update(batch, motion, speed)
     self.trail, self.dz = spring(self.trail, self.dz + impulse, 0.005 * speed, c, s)
     self.twist, self.spin = spring(self.twist, self.spin, 0.12 * step - 0.093 * rate, c, s)
     local amount = self.flex * (1 - motion.seated)
-    batch:drape(self.index, self.side * amount, self.trail * amount, self.twist * amount)
+    hang(self, batch, self.side * amount, self.trail * amount, self.twist * amount)
 end
 
 return Hem

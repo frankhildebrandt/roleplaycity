@@ -2,10 +2,15 @@ local Hem = require("games.linden.character.skirt_motion")
 local abs = math.abs
 
 -- Compare the same walk, pivot and sudden stop at different update rates.
-local function cycle(cut, hz)
+local function cycle(slot, cut, hz, border)
     local pose = {root = {shift = {}}, frame = {}, gait = {}, seated = 0}
-    local hem, batch = Hem.new(7, cut), {writes = 0}
+    local hem, batch = Hem.new(7, slot, cut, border), {writes = 0}
     function batch:drape(index, side, trail, twist)
+        if index == border then
+            assert(self.side == side and self.trail == trail and self.twist == twist)
+            self.border = (self.border or 0) + 1
+            return
+        end
         assert(index == 7 and abs(side) < 0.15 and abs(trail) < 0.15 and abs(twist) < 0.6)
         self.side, self.trail, self.twist, self.writes = side, trail, twist, self.writes + 1
     end
@@ -44,12 +49,18 @@ local function cycle(cut, hz)
     pose.seated = 1
     step(1, 0, 0)
     assert(batch.side == 0 and batch.trail == 0 and batch.twist == 0)
+    assert(batch.border == (border and batch.writes))
     return {walk, twist, stop}
 end
 
-for cut = 2, 21 do
-    local slow, fast = cycle(cut, 30), cycle(cut, 120)
-    for i = 1, #slow do assert(abs(slow[i] - fast[i]) < 0.009) end
+-- Skirts, dresses and the swim dress with its separate border share the same springs.
+for slot, range in pairs({skirt = {2, 21}, dress = {2, 55}, swim = {11, 11}}) do
+    for cut = range[1], range[2] do
+        local border = slot == "swim" and 8 or nil
+        local slow, fast = cycle(slot, cut, 30, border), cycle(slot, cut, 120, border)
+        for i = 1, #slow do assert(abs(slow[i] - fast[i]) < 0.009) end
+    end
 end
-assert(abs(cycle(7, 60)[1]) > abs(cycle(12, 60)[1]))
-assert(abs(cycle(12, 60)[1]) > abs(cycle(10, 60)[1]))
+local function sway(slot, cut) return abs(cycle(slot, cut, 60)[1]) end
+assert(sway("skirt", 7) > sway("skirt", 12) and sway("skirt", 12) > sway("skirt", 10))
+assert(sway("dress", 15) > sway("dress", 3) and sway("dress", 15) == sway("skirt", 7))

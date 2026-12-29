@@ -43,7 +43,7 @@ def details(library, number, part):
     role, across = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
     assert 0 in role and 7 in role and set(role) <= {0, 1, 2, 3, 4, 7}
     assert (np.ptp(role[part.faces], axis=1) == 0).all()
-    assert np.all(part.uv[:, 0] < -0.75) and np.all(part.uv[:, 1] > 0.4)
+    assert np.all(part.uv[:, 0] < -0.75) and np.all(part.uv[:, 1] < -0.4)
     turn = part.points[part.faces[role[part.faces[:, 0]] == 7]]
     assert np.ptp(turn[:, :, 0], axis=1).max() < 0.11, "Hem spans the legs"
     assert set(across) <= {0, 1} and not across[role != 3].any()

@@ -6,7 +6,7 @@ from complexion import fade
 
 from .shell import strip
 from .stride import weights
-from .sweep import gather, godets, hemline, long_sweep, press_sides
+from .sweep import gather, godets, hemline, press_sides, roundness
 
 
 def sample(row, angle):
@@ -62,14 +62,7 @@ class Skirt:
         sweep = (cut.width - seat) * flare
         width = self.size[0] + (seat - self.size[0]) * ease + sweep
         depth = self.size[1] + (0.113 + 0.25 * cut.ease - self.size[1]) * ease
-        depth += 0.024 * fade(self.hip, self.hip - 0.20, height)
-        if cut.hem > 0.60:
-            extra = 0.015 if cut.style == "tennis" else 0.008
-            depth += extra * fade(self.hip - 0.12, self.hip - 0.22, height)
-        if cut.hem < 0.30:
-            depth += long_sweep(cut, model.gender, self.hip, height, flare, fall, z)
-        else:
-            depth += sweep * (0.075 + 0.52 * fade(knee + 0.165, 0.17, height))
+        depth += 0.024 * fade(self.hip, self.hip - 0.20, height) + roundness(cut) * sweep
         centre = self.waist_depth + (-0.013 - self.waist_depth) * ease
         centre += (model.joints["calf_r"][2] + 0.013) * fade(self.hip, knee, height)
         centre += 0.030 * fade(knee + 0.04, knee - 0.17, height)

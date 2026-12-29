@@ -28,10 +28,11 @@ local function suit(look)
     if selected(look.dress, Dresses.names) then return "dress" end
 end
 
+-- Name the slot whose garment hangs freely around the legs.
 function Outfit.skirt(look)
     local cut = suit(look)
-    return cut == "dress" or cut == "swim" and look.swim == 11
-        or not cut and not look.studio and not look.duty and selected(look.skirt, Skirts.names)
+    if cut then return (cut == "dress" or cut == "swim" and look.swim == 11) and cut end
+    return not look.studio and not look.duty and selected(look.skirt, Skirts.names) and "skirt"
 end
 
 function Outfit.masked(look)

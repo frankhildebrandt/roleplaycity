@@ -13,11 +13,11 @@ CUTS = (25, *range(38, 48))
 
 
 def fabric(library, cut, dress, hip, knee):
-    """Keep the two signed pivots exact, and reserve the hem role for the narrow return."""
+    """Keep the two negated pivots exact, and reserve the hem role for the narrow return."""
     mesh = library.meshes[f"dress{cut}"]
     attrs = mesh["primitives"][0]["attributes"]
     assert set(mesh["extras"]["targetNames"]) == set(SHAPES)
-    assert dress.texture == "fabrics.png" and np.all(dress.uv == [-hip, knee])
+    assert dress.texture == "fabrics.png" and np.all(dress.uv == [-hip, -knee])
     normal = library.read(attrs["NORMAL"]).reshape(-1, 3)
     assert np.allclose(np.linalg.norm(normal, axis=1), 1)
     role, shade = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T

@@ -5,18 +5,31 @@ import numpy as np
 from .bindings import shifted
 
 
+def eyelet(front, x, y, radius=0.0065):
+    """Press a rounded closed metal ring onto the stay. Every point follows the slope of the cloth."""
+    angle = np.linspace(0, 2 * np.pi, 10, endpoint=False)
+    circle = np.column_stack((np.cos(angle), np.sin(angle))) * [-front.outward, 1]
+    profile = ((1, 0.0015), (0.74, 0.0034), (0.42, 0.0015))
+    rows = [front.shell.add(front.pin([x, y] + radius * size * circle, lift)) for size, lift in profile]
+    for outer, inner in zip(rows, rows[1:] + rows[:1]):
+        front.shell.band(inner, outer, 4)
+
+
 def lacing(front, top, end, width, count):
     """Alternate the depth at each crossover and set the eyelets on two shaped stays."""
-    heights = np.linspace(top, end, count)
-    span = width * (1 - 0.30 * np.sin(np.linspace(0, 0.8 * np.pi, count)))
+    def stay(sign, points):
+        heights = np.linspace(top, end, points)
+        span = width * (1 - 0.30 * np.sin(np.linspace(0, 0.8 * np.pi, points)))
+        return np.column_stack((sign * span, heights))
+
     for sign in (-1, 1):
-        stays = np.column_stack((sign * span, heights))
-        front.tape(stays, 0.016, 1, 0.006)
-        for x, y in stays:
-            front.button(x, y, 0.006, 0.011)
-        for i, (start, stop) in enumerate(zip(stays, stays[1:])):
+        front.tape(stay(sign, 3 * count - 2), 0.016, 1, 0.002)
+        holes = stay(sign, count)
+        for x, y in holes:
+            eyelet(front, x, y)
+        for i, (start, stop) in enumerate(zip(holes, holes[1:])):
             path = np.linspace(start, stop * [-1, 1], 6)
-            front.tape(path, 0.005, 1, 0.008 + sign * (-1)**i * 0.0015)
+            front.tape(path, 0.005, 1, 0.0036 + sign * (-1)**i * 0.0008)
 
 
 def gothic(front, shoulder, waist):

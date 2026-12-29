@@ -3,6 +3,7 @@
 import numpy as np
 
 from complexion import fade
+from dresses.contour import contour
 from dresses.movement import settle
 from dresses.shell import strip
 from dresses.skirt import Skirt
@@ -53,23 +54,11 @@ class Gown(Skirt):
         elif cut.style == "wings":
             x += 0.094 * np.sin(a) * np.cos(4 * a) * t
             z += 0.186 * rear * t
-        self.ease(row)
         return row
 
-    def ease(self, row):
-        """Round the side panels over the outer thigh, then release the back over the raised heel."""
-        x, y, z = row[:, :3].T
-        drop = self.hip - y
-        male = self.model.gender == "male"
-        leg = (0.244 if male else 0.226) + 0.024 * fade(0.28, 0.54, drop)
-        side = np.sin(self.angle)
-        room = fade(-0.039, 0.193, drop) * fade(0.78, 0.60, drop)
-        x += np.sign(side) * np.maximum(0, leg * abs(side)**0.86 - abs(x)) * room
-        reach = fade(0.127, 0.295, drop) * fade(0.63, 0.43, drop)
-        z += 0.086 * reach * fade(0.012, 0.184, z)
-
     def finish(self, row, t):
-        """Flatten the side folds under the swinging fingers and taper the contrasting inserts."""
+        """Flatten the side folds under the swinging fingers and taper the contrasting inserts.
+        The legs come last, so that neither cut nor hands press the cloth into them."""
         x, y, z = row[:, :3].T
         drop = self.hip - y
         male = self.model.gender == "male"
@@ -81,6 +70,7 @@ class Gown(Skirt):
             dart = pinch * (row[3::5] - row[2::5])
             row[2::5] += dart
             row[3::5] -= dart
+        contour(self.model).clear(row[:, :3])
 
     def sew(self, shell, waist):
         """Sample curved and slanted hems along the fitted surface instead of lifting a flat ring."""

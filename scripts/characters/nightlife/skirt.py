@@ -10,26 +10,8 @@ from dresses.skirt import Skirt
 from underwear.panels import BAND, BUTTON, CLOTH, STITCH
 
 
-def clearance(skirt, row):
-    """Keep the side seams outside the shared thigh sections as the shorts taper away."""
-    x, y, z = row[:, :3].T
-    drop = skirt.hip - y
-    narrow = skirt.model.gender == "female"
-    width = np.interp(drop, [0.02, 0.11, 0.18, 0.26, 0.36, 0.49],
-                      [0.15, 0.167, 0.193, 0.230, 0.236, 0.249])
-    if narrow:
-        width -= 0.018 * fade(0.125, 0.205, drop)
-        z -= 0.019 * fade(0.085, 0.18, drop) * fade(0.36, 0.25, drop) * fade(-0.068, -0.125, z)
-    if skirt.cut.style == "concert":
-        width = np.maximum(0.183 if narrow else 0.198, width)
-    side = np.sin(skirt.angle)
-    minimum = width * abs(side) * (1 + 0.24 * (1 - side**2))
-    spread = np.maximum(0, minimum - abs(x))
-    x += np.sign(side) * spread * fade(-0.09, 0.05, drop) * fade(0.66, 0.49, drop)
-
-
 def silhouette(skirt, row, t):
-    """Shape the tails, flutes and asymmetric hems before the final clearance pass."""
+    """Shape the tails, flutes and asymmetric hems."""
     angle, style = skirt.angle, skirt.cut.style
     x, y, z = row[:, :3].T
     side, front = np.sin(angle), np.cos(angle)
@@ -58,7 +40,6 @@ def silhouette(skirt, row, t):
         y -= fall * 0.055 * np.cos(10 * angle)
         x += fall * 0.031 * side * np.cos(10 * angle)
     settle(skirt.model, skirt.cut, row)
-    clearance(skirt, row)
 
 
 def stations(skirt):

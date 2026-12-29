@@ -59,6 +59,7 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
         shape = shape .. targets.underShirt
     end
     add(prefix .. cut, Fabrics.texture, 15, dye, shape, cloth).variant = pattern
+    if cut == 11 then parts.skirt, parts.border = #parts, #parts + 1 end
     local neoprene = cut == 16 or cut == 17
     local contrast = Fabrics.palette[light[look.swimColor] and 1 or neoprene and 13 or 2]
     add(prefix .. "Edge" .. cut, Fabrics.texture, 15, contrast, shape, cloth).variant = 1

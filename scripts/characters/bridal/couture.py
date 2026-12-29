@@ -57,7 +57,7 @@ def weave(front, back, shoulder, waist):
             path = line([-0.102 * sign, high], [0.102 * sign, high - 0.123], 23)
             sides = np.array([0.0045 * sign, 0.008])
             t = np.linspace(0, 1, len(path))
-            height = 0.010 + sign * 0.006 * np.cos((t - 0.5) * 5.59 * np.pi)
+            height = 0.006 + sign * 0.003 * np.cos((t - 0.5) * 5.59 * np.pi)
             left, right = [front.pin(path + side * sides, 0) for side in (-1, 1)]
             for row in (left, right):
                 row[:, 2] -= height
@@ -65,7 +65,7 @@ def weave(front, back, shoulder, waist):
             rows = [left[::-sign], right[::-sign]]
             front.shell.facing(rows, [1 if sign == 1 else 2], inside[::-sign], closed=False)
         for y in np.linspace(shoulder - 0.124, waist - 0.011, 5):
-            front.button(0.108 * sign, y, 0.007, 0.014)
+            front.button(0.108 * sign, y, 0.007, 0.006)
     lacing(back, shoulder - 0.220, waist - 0.024, 0.049, 4)
 
 
