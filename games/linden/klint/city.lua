@@ -19,9 +19,11 @@ local Guide = require("games.linden.klint.expressway.guide")
 local Terminal = require("games.linden.klint.airport.terminal")
 local Airfield = require("games.linden.klint.airport.airfield")
 local Transit = require("games.linden.klint.transit")
+local KCPD = require("games.linden.klint.kcpd")
 local City = {}
 
 function City.lights(renderer, cell, power)
+    KCPD.lights(renderer,cell)
     Transit.lights(renderer,cell,power)
     Retail.lights(renderer,cell)
     Terminal.lights(renderer,cell,power)
@@ -79,6 +81,7 @@ local function district(cell)
         cell.style = nil
         return
     end
+    if KCPD.lot(x,z) then return end
     if Transit.lot(cell) then return end
     if cell.style == "park" then return Park.populate(cell) end
     if Plan.freightLot(x,z) then return Freight.populate(cell) end
@@ -138,6 +141,7 @@ function City.populate(cell)
 end
 
 function City.draw(g, cell, detail)
+    KCPD.draw(g,cell,detail)
     Transit.draw(g,cell,detail)
     Terminal.draw(g,cell,detail)
     Airfield.draw(g,cell,detail)
@@ -177,6 +181,7 @@ function City.horizon(g, patch)
 end
 
 function City.label(fonts, cell)
+    KCPD.label(fonts,cell)
     Transit.label(fonts,cell)
     Terminal.label(fonts,cell)
     Guide.label(fonts,cell)

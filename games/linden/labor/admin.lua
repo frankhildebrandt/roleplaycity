@@ -61,6 +61,12 @@ function Admin:control()
         return true
     end
     if not window.focused() then return end
+    if input.pressed(string.byte("E")) and require("games.linden.klint.kcpd.lift").inside(self.ui.me) then
+        local hud = self:cashier()
+        hud.dispatch = function(action) self.ui.sim:action(self.ui.me,action) end
+        self.menu = require("games.linden.klint.kcpd.menu").open(hud,self.ui.me)
+        return true
+    end
     local station = require("games.linden.klint.rental.locations").pressed(self.ui.me)
     if station then
         self.menu = require("games.linden.klint.rental.menu").open(self:cashier(),self:view(),station)

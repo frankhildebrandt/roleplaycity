@@ -2,6 +2,7 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
 local Lanes = require("games.linden.island.lanes")
 local Klint = require("games.linden.klint.plan").bounds
+local Garage = require("games.linden.klint.kcpd.ramp")
 local Route = require("games.linden.klint.expressway.route")
 local Power = require("games.linden.vehicles.power")
 local Damage = require("games.linden.vehicles.damage")
@@ -29,6 +30,7 @@ end
 local function limit(car)
     local x, z = car.x, car.z
     if z >= Klint.top and z <= Klint.bottom and x >= Klint.left and x <= Klint.right then
+        if Garage.layer(x, car.y, z) then return 6 end
         return Route.onDeck(x, car.y, z) and limits.main or limits.street
     end
     local verge, lane = Lanes.nearest(x, z)

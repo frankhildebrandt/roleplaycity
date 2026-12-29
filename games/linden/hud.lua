@@ -5,7 +5,7 @@ local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
 local Diving = require("games.linden.diving.hud")
 Hud.__index = Hud
-Hud.screens = {bus = true, garage = true, service = true, phone = true, tablet = true, map = true, help = true}
+Hud.screens = {elevator = true, bus = true, garage = true, service = true, phone = true, tablet = true, map = true, help = true}
 
 function Hud.new(fonts, dispatch)
     return setmetatable({
@@ -53,6 +53,11 @@ end
 function Hud:launch(action, view)
     local inbox = view.inbox
     if not inbox then return end
+    if action == "elevator" then
+        self.device, self.app = action, action
+        self.counter = require("games.linden.klint.kcpd.menu").open(self, view.me)
+        return
+    end
     if action == "bus" then
         local stop = require("games.linden.klint.transit.routes").near(view.me)
         if stop then
@@ -131,6 +136,7 @@ function Hud:present(view, time)
         if shortcut or admin and admin.debug then edge = 0 end
         Diving.draw(self.fonts, view, edge)
         require("games.linden.klint.transit.menu").prompt(view, self.fonts)
+        require("games.linden.klint.kcpd.menu").prompt(view.me, self.fonts)
         require("games.linden.klint.ferry").prompt(view, self.fonts)
         require("games.linden.klint.airport.prompt")(view, self.fonts)
         require("games.linden.tattoos.prompt")(view, self.fonts)

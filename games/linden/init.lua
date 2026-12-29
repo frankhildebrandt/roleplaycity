@@ -104,7 +104,7 @@ function Game.interaction(world, player, players)
     local destination = Ferry.destination(player)
     if destination then return "ferry", destination end
     if world.vehicles and world.vehicles:nearest(player) then return "car" end
-    if (player.state.floor or 0) > 2 then return end
+    if (player.state.floor or 0) > 2 and not require("games.linden.klint.kcpd.site").inside(player.x,player.z) then return end
     world = Levels.view(world, player.state.floor)
     local door = world:nearDoor(player, Game.reach)
     if door then return world.open[door.id] and "close" or "open", door end
@@ -139,6 +139,8 @@ function Game.action(world, player, players, action)
         if action == "rotate" then return world.props:rotate(player) end
         return world.props:use(player)
     end
+    local lift = action:match("^lift:([0-4])$")
+    if lift then return require("games.linden.klint.kcpd.lift").ride(world,player,players,tonumber(lift),Game.radius) end
     if action:sub(1,4) == "bus:" then
         local stop = require("games.linden.klint.transit.routes").destination(player,action)
         return Island.arrive(world, player, stop and stop.arrival, Game.radius, players)
@@ -208,6 +210,11 @@ function Game.location(world, player)
     if floor == 0 and player.state then
         local rack = Stations.near(player, 11)
         if rack then return rack.site.name end
+    end
+    if player.z>=11982 and player.z<=12052 and player.x>=611 and player.x<=677 then
+        if floor==4 then return "KCPD · Tiefgarage" end
+        if floor==3 then return "KCPD · Helipad" end
+        return "KCPD"
     end
     if (floor == 3 or floor == 4) and player.z > 10000 then
         if Belt.height(player.x,player.z) then

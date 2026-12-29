@@ -143,6 +143,18 @@ end
 function Doors.step(world, players, dt, radius)
     local objects = world.objects
     world.opening = world.opening or {}
+    for _, door in ipairs(objects.kcpdDoors or {}) do
+        if door.style=="gate" and world.vehicles then
+            for _,car in pairs(world.vehicles.list) do
+                if math.abs(car.x-door.x)<door.w/2 and math.abs(car.z-door.z)<7 and car.y>-1 then
+                    world.open[door.id] = true
+                    Motion.state(world,door).remaining = delay
+                    break
+                end
+            end
+        end
+        update(world, door, players, dt, radius)
+    end
     for _, door in pairs(objects.entrances or {}) do update(world, door, players, dt, radius) end
     for _, door in ipairs(objects.slidingDoors or {}) do update(world, door, players, dt, radius) end
     for _, door in ipairs(objects.polizeiDoors or {}) do update(world, door, players, dt, radius) end

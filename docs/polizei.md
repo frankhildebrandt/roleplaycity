@@ -100,3 +100,27 @@ python3 examples/polizei/build.py polizei_leitungsetage
 ```
 
 Der [Asset-Test](../tests/polizei_assets.py) vergleicht Geometrie, Materialien und Manifeste. Ohne ID erneuert der letzte Befehl alle Modelle. Mit `--output build/polizei/probe` bleiben die ausgelieferten Dateien unverändert. Die Schilder nutzen eine lokale Schrift, bevorzugt DIN Alternate Bold. Das Schriftbild kann beim Neubau abweichen.
+
+## Klint City Police Department
+
+In Gilt Terrace führt eine breite Freitreppe in die KCPD-Zentrale. Die umzäunte Zufahrt rechts führt direkt zum Gewahrsam. Über die Rampe erreichst du die Tiefgarage mit dem Auto. Alle Bereiche sind zum Testen auch für Bürger zugänglich.
+
+Im Aufzug öffnest du mit **E** die Etagenwahl. Wähle mit den Pfeiltasten und bestätige mit **Enter** oder klicke auf die Etage. Der Aufzug wechselt die Ebene direkt.
+
+| Etage | Ziele |
+| --- | --- |
+| R | Dach mit Hubschrauberlandeplatz |
+| 2 | Chief, Abteilungsleitungen, Besprechung, Aufenthaltsraum und umlaufende Terrasse |
+| 1 | Asservatenkammer, Forensik, Waffenkammer und Besprechung |
+| G | Empfang, Bürger-WCs, Verhörräume, Gewahrsam und Anlieferung |
+| B | Tiefgarage und Schießbahn |
+
+Die [Klint-Varianten](../examples/polizei/kcpd.py) verwenden eigene Drucke und Wappen. Ihre IDs sind
+`kcpd_mat`, `kcpd_clock`, `kcpd_counter`, `kcpd_safe`, `kcpd_board`, `kcpd_chief`, `kcpd_map`, `kcpd_notices`, `kcpd_radio`, `kcpd_laptop`, `kcpd_files` und `kcpd_report`.
+Der Neubau braucht zusätzlich LuaJIT für die Lagekarte. Die Modelle auf Lindenholm bleiben dabei unverändert.
+
+```sh
+python3 examples/polizei/build.py --kcpd
+./build/local/roleplaycity test klint
+./build/local/roleplaycity check3d klint build/klint-transit kfront,kmat,kmap,kchiefdesk,krange,kgarage,kterrace,kroof
+```

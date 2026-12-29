@@ -13,6 +13,8 @@ local central, depot = {{7.2,24},{28,36},{44,48}}, {{7.2,42}}
 
 -- Both ends of the high-speed network open onto ordinary streets at grade.
 local function spans(cell,across)
+    -- Booking yard and basement ramp on the north side of the KCPD block.
+    if across and cell.x==672 and cell.z==12000 then return {{7.2,19},{28,37},{45,48}} end
     if across and cell.lot=="station" then return central end
     if across and cell.lot=="depot" and cell.sz==-1 then return depot end
     local x,z = cell.x+24*cell.sx,cell.z+24*cell.sz
@@ -109,6 +111,7 @@ function Walk.lift(x,z)
         if v<=11 and u<=cell.gate.width then return 0.15+(cell.gate.top-0.15)*(v-9)/2 end
         return 0
     end
+    if cx==672 and cz==12000 and v<=11 and (u>19 and u<28 or u>37 and u<45) then return Walk.road end
     if u<=7.2 and v<=7.2 then return (7.2-u)^2+(7.2-v)^2<=1.44 and 0.15 or Walk.road end
     return math.max(surface(u,v,cell.row,cell.apron),surface(v,u,cell.column,cell.apron))
 end

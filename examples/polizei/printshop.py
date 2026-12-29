@@ -70,7 +70,7 @@ def plaque(words, code):
 
 
 @lru_cache
-def dial():
+def dial(city="LINDENHOLM"):
     image = Image.new("RGB", (512, 512), SNOW)
     d = ImageDraw.Draw(image)
     d.ellipse((4, 4, 508, 508), outline=NAVY, width=9)
@@ -81,7 +81,7 @@ def dial():
                fill=NAVY, width=5 if i % 5 else 15)
     for i, t in enumerate(("3", "6", "9", "12")):
         label(d, (256+165*cos(i*tau/4), 256+165*sin(i*tau/4)), t, 52, NAVY)
-    label(d, (256, 350), "LINDENHOLM", 22, SEA)
+    label(d, (256, 350), city, 22, SEA)
     d.ellipse((240, 240, 272, 272), GOLD, outline=INK, width=4)
     return image
 

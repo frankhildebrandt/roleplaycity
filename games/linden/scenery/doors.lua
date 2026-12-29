@@ -11,6 +11,9 @@ local palettes = {
     clinic = {0x163f4b, 0x497380, 0xc2ded5},
 }
 
+palettes.entry = {0x172b3b,0x1d3947,0xc9a86b}
+palettes.gate, palettes.bars = palettes.steel, palettes.steel
+
 local function handle(g, x, side, brass)
     local z = side * 0.146
     for _, y in ipairs({1.02, 1.36}) do
@@ -44,6 +47,14 @@ local function panel(door, leaf)
     local edge = -leaf.side * (w / 2 - 0.072)
     local shop = door.quay and leaf.side < 0
     local bottom = door.swing == 0 and 0.22 or 0.72
+    if door.style=="gate" or door.style=="bars" then
+        local count = math.ceil(w/0.125)
+        for i=0,count do g:box((i/count-0.5)*(w-0.044),h/2,0,0.041,h,0.064,rail) end
+        for _,y in ipairs({0.07,1.04,h-0.07}) do g:box(0,y,0,w,0.115,0.088,rail) end
+        if door.style=="gate" then band(g,w,1.14,0.075,0.096,0xe8b354) end
+        g:upload()
+        return g
+    end
     glazing(g, w, bottom, h, rail, opaque and paint or clear)
     if door.style == "clinic" then
         band(g, w - 0.18, 1.266, 0.2, 0.024, metal)

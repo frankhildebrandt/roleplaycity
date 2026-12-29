@@ -43,11 +43,11 @@ def empfang(m):
     m.box("brass", (0, -.041, .014), (.90, .154, .028), .01)
 
 
-def wanduhr(m):
+def wanduhr(m, artwork=dial):
     m.disc("ink", (0, -.062, .385), .385, .124, "+y", 48)
     if m.lod < 2:
         m.disc("brass", (0, -.12, .385), .364, .042, "+y", 48)
-    m.panel(dial(), (0, -.143, .385), .687, .687, sides=48)
+    m.panel(artwork(), (0, -.143, .385), .687, .687, sides=48)
     if not m.lod:
         m.disc("gold", (0, -.155, .385), .019, .025, "+y", 10)
 

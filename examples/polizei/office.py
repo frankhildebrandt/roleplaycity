@@ -6,7 +6,7 @@ from examples.glow import screen
 import paper
 
 
-def revierkarte(m):
+def revierkarte(m, artwork=paper.chart):
     m.box("oak", (0, -.047, .707), (2.18, .094, 1.414), .024)
     if m.lod < 2:
         m.box("lime", (0, -.093, .707), (2.086, .027, 1.314))
@@ -14,10 +14,10 @@ def revierkarte(m):
             for x in (-1.05, 1.05):
                 for z in (.054, 1.36):
                     m.disc("brass", (x, -.092, z), .017, .021, "+y", 8)
-    m.panel(paper.chart(), (0, -.11, .707), 2, 1.25)
+    m.panel(artwork(), (0, -.11, .707), 2, 1.25)
 
 
-def funkgeraet(m):
+def funkgeraet(m, artwork=paper.channel):
     """Desktop radio with a captive handset, spiral lead and separate aerial rings."""
     m.box("coal", (0, .002, .088), (.318, .212, .148), .021)
     if m.lod == 2:
@@ -25,7 +25,7 @@ def funkgeraet(m):
         return
     m.box("carbon", (0, -.109, .09), (.296, .031, .126), .009)
     m.box("ink", (-.023, -.128, .099), (.135, .016, .067))
-    m.panel(paper.channel(), (-.023, -.137, .099), .115, .052)
+    m.panel(artwork(), (-.023, -.137, .099), .115, .052)
     m.disc("coal", (-.122, .06, .315), .008, .333, sides=8)
     m.disc("slate", (-.122, .06, .183), .024, .053, sides=8)
     m.box("slate", (.166, -.018, .073), (.104, .103, .126), .014)
@@ -54,12 +54,12 @@ def funkgeraet(m):
             m.box("ink", (x, 0, .011), (.042, .191, .022))
 
 
-def notebook(m):
+def notebook(m, artwork=paper.screen):
     m.box("carbon", (0, 0, .013), (.416, .288, .026), .01)
     m.box("slate", (0, .165, .143), (.416, .024, .257), .009, (-14, 0, 0))
     if m.lod == 2:
         return
-    m.panel(screen(paper.screen()), (0, .151, .146), .384, .225, turn=(-14, 0, 0))
+    m.panel(screen(artwork()), (0, .151, .146), .384, .225, turn=(-14, 0, 0))
     if not m.lod:
         m.panel(paper.keys(), (0, .034, .0265), .383, .133, (-90, 0, 0))
         m.box("steel", (0, -.082, .026), (.126, .07, .002))
@@ -68,7 +68,7 @@ def notebook(m):
         m.disc("mint", (.171, -.146, .013), .004, .004, "+y", 8)
 
 
-def akten(m):
+def akten(m, artwork=paper.report):
     if m.lod == 2:
         m.box("oak", (0, 0, .055), (.281, .372, .11))
         return
@@ -79,15 +79,15 @@ def akten(m):
                 m.box("paper", (.008, -.003, .019), (.255, .36, .025))
                 m.box(colour, (-.067+i*.065, .182, .031), (.076, .031, .005))
                 m.box("silver", (-.105, 0, .038), (.019, .096, .004))
-    m.panel(paper.report(), (.012, -.003, .1115), .184, .272, turn=(-90, 0, -3))
+    m.panel(artwork(), (.012, -.003, .1115), .184, .272, turn=(-90, 0, -3))
 
 
-def formular(m):
+def formular(m, artwork=paper.report):
     m.box("nut", (0, 0, .006), (.27, .366, .012), .005)
     if m.lod == 2:
         return
     m.box("paper", (0, 0, .014), (.229, .33, .007))
-    m.panel(paper.report(), (0, 0, .018), .22, .304, (-90, 0, 0))
+    m.panel(artwork(), (0, 0, .018), .22, .304, (-90, 0, 0))
     if not m.lod:
         m.box("steel", (0, .157, .023), (.12, .039, .015), .004)
         m.disc("blue", (.123, -.033, .02), .007, .149, "+y", 8)
@@ -110,7 +110,7 @@ def becher(m):
         m.disc("gold", (0, 0, .046), .0515, .006, sides=20)
 
 
-def pinnwand(m):
+def pinnwand(m, artwork=paper.notices):
     m.box("oak", (0, -.045, .611), (2, .09, 1.222), .017)
     if m.lod < 2:
         m.box("nut", (0, -.09, .611), (1.946, .018, 1.164))
@@ -118,4 +118,4 @@ def pinnwand(m):
             m.box("maple", (0, -.125, .065), (2.037, .103, .068), .012)
             for x in (-.936, .936):
                 m.disc("brass", (x, -.092, 1.182), .017, .015, "+y", 8)
-    m.panel(paper.notices(), (0, -.106, .625), 1.846, 1.101)
+    m.panel(artwork(), (0, -.106, .625), 1.846, 1.101)

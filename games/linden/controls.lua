@@ -17,6 +17,7 @@ local function read(camera, dt, dispatch, me, inbox)
     elseif input.pressed(key.f1) or pressed("H") then screen = "help"
     elseif input.pressed(key.f3) or pressed("O") then screen = "settings"
     elseif pressed("F") and me and me.state and me.state.car then screen = "service"
+    elseif pressed("E") and require("games.linden.klint.kcpd.lift").inside(me) then screen = "elevator"
     elseif pressed("N") and require("games.linden.klint.transit.routes").near(me) then screen = "bus"
     elseif pressed("J") then screen = "gestures"
     elseif pressed("I") then screen = "sheet"
