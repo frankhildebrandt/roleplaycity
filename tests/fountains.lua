@@ -16,19 +16,31 @@ Geometry = {new = function()
 end}
 local renderer = {particles = function() drawn = drawn + 1 end}
 local fountains = Fountains.new()
-fountains:draw(renderer, world, {x = 0, z = 0})
+
+-- Drops start and land inside the basin and never fall below its water.
+local function contained(x, z, source, pool, level)
+    for _, drop in ipairs(drops) do
+        local from, to = math.sqrt((drop.x-x)^2 + (drop.z-z)^2), math.sqrt((drop.x1-x)^2 + (drop.z1-z)^2)
+        assert(from < source and to < pool, "Water leaves the pool")
+        assert(drop.y1 > level and drop.life < 1.2 and drop.width <= 0.1 and drop.spread <= 1 and drop.cover <= 1)
+    end
+end
+
+fountains:draw(renderer, world, {x = 300, z = 0})
 assert(made == 0 and drawn == 0, "Water without a fountain")
 for i = 0, 3 do fountains:draw(renderer, world, {x = 408 + i, z = 11990}) end
 fountains:draw(renderer, world, {x = 440, z = 11990})
 assert(made == 1 and live == 1 and drawn == 5, "One mesh has to do")
-for _, drop in ipairs(drops) do
-    local from, to = math.sqrt((drop.x-408)^2 + (drop.z-11976)^2), math.sqrt((drop.x1-408)^2 + (drop.z1-11976)^2)
-    assert(from < 4.6 and to < 4.8, "Water leaves the pool")
-    assert(drop.y1 > 0.45 and drop.life < 1.2 and drop.width <= 0.1 and drop.spread <= 1 and drop.cover <= 1)
-end
+contained(408, 11976, 4.6, 4.8, 0.45)
 assert(#drops > 3000 and #drops < 12000, "Unexpected number of drops: " .. #drops)
 fountains:draw(renderer, world, {x = 600, z = 12100})
 assert(live == 0 and drawn == 5, "The water stays loaded")
+
+drops = {}
+fountains:draw(renderer, world, {x = -9, z = -60})
+assert(live == 1 and #drops > 1000 and #drops < 2000, "Water on Alter Markt: " .. #drops)
+contained(-9.1, -75.7, 1.95, 2.19, 0.53)
+assert(world:height(-9.1, -75.7) == 0, "The water starts at sea level")
 Geometry = original
 
 local radius = require("games.linden.klint.park.fountain").radius

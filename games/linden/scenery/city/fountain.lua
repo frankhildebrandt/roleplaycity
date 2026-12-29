@@ -1,8 +1,11 @@
+-- The ship fountain on Alter Markt: a bronze sail above a round pool, with four jets from the foot of the mast.
 local M = require("games.linden.scenery.materials")
-local C = require("games.linden.scenery.traces.palette")
+local Water = require("games.linden.scenery.fountains.water")
+local Fountain = {}
 local bronze, verdigris, gold = 0x315e5c, 0x569689, 0xda9d46
 local stone, rim = M.concrete+0x9f846e, M.concrete+0xd3c0a3
 local water = 0x03468189
+local pool, spout, reach = 0.545, 1.66, 0.29
 
 local function basin(k)
     k:post(0,-0.091,0, 2.441,0.313,stone,2.38,16)
@@ -60,24 +63,26 @@ local function ship(k)
     for i = -3, 3 do k:rod(i*0.319,2.539,-0.38, i*0.319,2.539,0.38, 0.066,gold,6) end
 end
 
--- Four jets share a parabolic trajectory from the spouts to the pool.
-local function spray(k)
-    local x, y = 0.29, 1.66
-    k:rod(0,1.66,0, x,1.66,0, 0.098,gold,7)
-    for i = 1, 7 do
-        local t = i/7
-        local u, v = 0.29+t*1.374, 1.66+0.58*t-1.715*t*t
-        k:rod(x,y,0, u,v,0, 0.038-i*0.0016,0x9ac4be,4)
-        x, y = u, v
-    end
-    k:loop(x,0.555,0, 0.158,0.24,0.011,0xa0c7be)
-    k:loop(x,0.557,0, 0.092,0.131,0.018,0xefecd6)
+-- The spouts at the foot of the mast stay with the ship, the water runs on its own.
+local function spouts(k)
+    for i = 0, 3 do k:at(0,0,0,i*90):rod(0,spout,0, reach,spout,0, 0.098,gold,7) end
 end
 
-return function(k)
+function Fountain.draw(k)
     basin(k)
     ship(k)
-    if k.detail == 0 then
-        for i = 0, 3 do spray(k:at(0,0,0,i*90)) end
-    end
+    if k.detail == 0 then spouts(k) end
 end
+
+-- Four jets arch from the spouts into the pool.
+function Fountain.water(x, z)
+    local w = Water.new(x,z)
+    for i = 0, 3 do
+        local s, c = math.sin(i*math.pi/2), math.cos(i*math.pi/2)
+        local u, v = w:jet(reach*s,spout,reach*c, 2.32*s,0.98,2.32*c, pool,{count = 260, width = 0.013, spread = 0.02, cover = 0.9})
+        w:splash(u,pool,v,1.1,0.55)
+    end
+    return w:finish()
+end
+
+return Fountain

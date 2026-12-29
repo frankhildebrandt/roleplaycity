@@ -321,7 +321,7 @@ cell.fountains = {{x = x, z = z, water = function(x, z)
 end}}
 ```
 
-`jet` nimmt Düse, Geschwindigkeit in m/s und die Höhe des Wasserspiegels und gibt die Stelle zurück, an der der Strahl landet. Das Ergebnis ist ein unbewegtes Netz, [drops.glsl](../shaders/drops.glsl) bewegt es allein aus der Uhrzeit, [fountain.glsl](../shaders/fountain.glsl) malt es. Es ist nur im Umkreis von 85 m geladen. Der Brunnen im Ravenmere Park steht in [fountain.lua](../games/linden/klint/park/fountain.lua), dort laufen auch zwei Schalen über. Sein Wasser kostete bei 2.560 × 1.600 Pixeln aus der Nähe tags 1,2 ms und nachts 0,6 ms, gemessen auf einem Rechner, der nebenbei ausgelastet war. Der Test [`fountain`](../tests/fountain.lua) prüft das Bild, `test fountains` Bahnen und Nachladen.
+`jet` nimmt Düse, Geschwindigkeit in m/s und die Höhe des Wasserspiegels und gibt die Stelle zurück, an der der Strahl landet. Das Ergebnis ist ein unbewegtes Netz, [drops.glsl](../shaders/drops.glsl) bewegt es allein aus der Uhrzeit, [fountain.glsl](../shaders/fountain.glsl) malt es. Es ist nur im Umkreis von 85 m geladen. Auf dem Alten Markt speisen vier Strahlen das Becken unter dem [Bronzeschiff](../games/linden/scenery/city/fountain.lua). Der Brunnen im Ravenmere Park steht in [fountain.lua](../games/linden/klint/park/fountain.lua), dort laufen auch zwei Schalen über. Dessen Wasser kostete bei 2.560 × 1.600 Pixeln aus der Nähe tags 1,2 ms und nachts 0,6 ms, gemessen auf einem Rechner, der nebenbei ausgelastet war. Der Test [`fountain`](../tests/fountain.lua) prüft das Bild, `test fountains` Bahnen und Nachladen.
 
 ### Spuren am Boden
 

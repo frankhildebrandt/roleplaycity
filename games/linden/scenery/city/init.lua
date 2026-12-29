@@ -72,6 +72,12 @@ function City.populate(cell)
         end
     end
     cell.city = displays:at(cell.x, cell.z)
+    for _, item in ipairs(cell.city or {}) do
+        if item.model and item.model.water then
+            cell.fountains = cell.fountains or {}
+            table.insert(cell.fountains, {x = item.x, z = item.z, water = item.model.water})
+        end
+    end
 end
 
 function City.draw(g, cell, detail)
