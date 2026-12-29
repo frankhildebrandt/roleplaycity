@@ -53,6 +53,7 @@ pave(3179, -2034, 3222, -2028)
 
 -- Keep a short paved walk from every arrival to its threshold, including offset doors.
 require("games.linden.places.cape.plan").pave(pave)
+require("games.linden.places.asphalt.plan").pave(pave)
 for _, v in ipairs(Atlas.venues) do
     local x, z = v.origin.x, v.origin.z
     pave(min(x, v.x)-2, min(z, v.z)-2, max(x, v.x)+2, max(z, v.z)+2)
