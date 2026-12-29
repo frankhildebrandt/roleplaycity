@@ -16,15 +16,16 @@ local slots = {
     {"Wäsche unten", "briefs", "swimBottom", "briefs", "lower"},
     {"Strümpfe", "hosiery", "stockings"}, {"Socken", "socks", "socks"},
     {"Schuhe", "shoes", "shoeCut", "shoes"},
-    {"Gürtel", "belt", "belt"}, {"Tierkopf", "mascotHead", "mascotHead"},
-    {"Stulpen", "armwear", "armwear"}, {"Rock", "skirt", "skirt"},
+    {"Gürtel", "belt", "belt"}, {"Stulpen", "armwear", "armwear"}, {"Rock", "skirt", "skirt"},
 }
+
+Fitting.count = #slots
 
 local function worn(look, slot)
     local key = slot[2]
-    if key == "mascotHead" then
+    if key == "hat" then
         local cut = Costumes.head(look)
-        return key, cut and Clothing.labels.costume[cut]
+        if cut then return key, Clothing.labels.costume[cut] end
     end
     if (key == "foundation" or key == "briefs") and look.swim > 1 then
         return "suit", Clothing.labels.swim[look.swim]
@@ -61,6 +62,7 @@ function Fitting:selection()
             end
         end
     end
+    if self.hidden.hat then view.mascotHead = 2 end
     if self.hidden.dress and view.mascotHead == 1 then
         local cut = Costumes.head(self.look)
         if cut then

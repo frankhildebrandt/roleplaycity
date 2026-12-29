@@ -9,7 +9,7 @@ local Slots = {}
 
 -- One physical slot may draw from several catalogues, including the original clothing IDs.
 local slots = {
-    {"Kopf", "hat", "hat", "headwear"},
+    {"Kopf", "hat", "hat", "headwear", "mascotHead"},
     {"Hals", "neck", "neck"},
     {"Jacke", "jacket", "jacket", "coat"},
     {"Oberteil", "top", "top", "shirt"},
@@ -26,7 +26,6 @@ local slots = {
     {"Socken", "socks", "socks"},
     {"Schuhe", "shoes", "shoePair"},
     {"Gürtel", "belt", "belt"},
-    {"Tierkopf", "mascotHead", "mascotHead"},
 }
 local labels = {glasses = "Klassisch", hat = "Klassisch", suit = "Badeanzug", swimTop = "Bikinitop", swimBottom = "Badehose", lower = "Boxer",
     foundation = "BH", briefs = "Slips", jacket = "Sakkos", coat = "Jacken", trousers = "Jeans",
@@ -39,14 +38,14 @@ for section, rows in ipairs(Style) do
 end
 
 local function worn(look, slot)
-    if slot[2] == "mascotHead" then
+    if slot[2] == "hat" then
         local cut = require("games.linden.character.costumes").head(look)
-        return "mascotHead", cut and entries.costume.labels[cut]
+        if cut then return "mascotHead", entries.costume.labels[cut] end
     end
     for i = 3, #slot do
         local field = slot[i]
         local value = Dressing.value(look, field)
-        if value ~= Ownership.empty(field) then return field, entries[field].labels[value] end
+        if field ~= "mascotHead" and value ~= Ownership.empty(field) then return field, entries[field].labels[value] end
     end
     return slot[3]
 end
@@ -82,7 +81,7 @@ function Slots.layout(editor, l)
     closure(editor, l, small)
     local pad, top = small and 8 or 24, small and 55 or 98
     local span = (l.back or l.zoom).y - top - (small and 16 or 28)
-    local rows = #slots / 2
+    local rows = math.ceil(#slots / 2)
     local step = math.min(100, span / rows)
     local size = math.floor(math.min(67, step - 8, l.stage * 0.145))
     local w = l.stage >= 685 and size >= 44 and math.min(224, l.stage * 0.238) or size
@@ -159,7 +158,7 @@ function Slots.draw(l, fonts)
         local tint = r.title and mint or soft
         overlay.rect(x, y, w, h, 10, hot and 0xffc399 or r.title and 0xcd77c8b3 or 0x8759757d)
         overlay.rect(x+1.5, y+1.5, w-3, h-3, 9, hot and 0xfe304c52 or 0xfa152b33)
-        Icons(r.slot[2], x + h * 0.46, r.cy, h * 0.55, tint)
+        Icons(r.field == "mascotHead" and r.field or r.slot[2], x + h * 0.46, r.cy, h * 0.55, tint)
         if w > h then
             local size = math.min(16, h*0.26)
             UI.label(fonts.bold, r.slot[1], x+h-4, r.cy-h*0.16, size, tint, w-h-16)

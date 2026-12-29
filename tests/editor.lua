@@ -294,7 +294,8 @@ end
 local function equipment()
     if not editor.sheet then editor:select(5) end
     local slots = (editor.sheet or editor):layout().gear
-    assert(#slots == 18)
+    assert(#slots == 17 and slots[1].slot[1] == "Kopf" and slots[1].slot[5] == "mascotHead")
+    assert(slots[9].x == slots[1].x and slots[10].x > slots[1].x and slots[10].y == slots[1].y)
     local code = Look.encode(editor.draft)
     for _, slot in ipairs(slots) do
         click(slot)
@@ -311,6 +312,32 @@ local function equipment()
     end
 end
 
+-- Old outfits may contain a hat under the animal head. Replacing it leaves the suit intact.
+local function sharedHead()
+    local Dressing = require("games.linden.editor.dressing")
+    local Costumes = require("games.linden.character.costumes")
+    for _, field in ipairs({"hat", "headwear"}) do
+        for suit = 17, 19 do
+            local old = Look.neutral()
+            old.costume, old[field] = suit, 2
+            local code = Look.encode(old)
+            local look = Look.decode(code)
+            assert(Costumes.head(look) == suit and Dressing.value(look, field) == 1)
+            assert(Look.encode(look) == code)
+            Dressing.set(look, field, 2)
+            assert(not Costumes.head(look) and look[field] == 2 and look.costume == suit)
+            Dressing.set(look, "mascotHead", 1)
+            assert(Costumes.head(look) == suit and look[field] == 1)
+            Dressing.set(look, "mascotHead", 4)
+            Dressing.set(look, "costume", 1)
+            assert(Costumes.head(look) == 18 and look[field] == 1)
+            Dressing.set(look, field, 2)
+            assert(not Costumes.head(look) and look[field] == 2)
+        end
+    end
+end
+sharedHead()
+
 -- Drive the inventory through input events, including the full outfit under the preview.
 local function fitting()
     local look = Look.neutral()
@@ -322,6 +349,12 @@ local function fitting()
     local sheet, preview = editor.sheet, editor.preview
     assert(sheet:layout().zoom.w == 0)
     equipment()
+    local head = sheet:layout().gear[1]
+    assert(head.field == "mascotHead" and head.title == Clothing.labels.costume[17])
+    step({x = head.x + 5, y = head.cy, right = true})
+    assert(editor.draft.costume == 17 and editor.draft.mascotHead == 2 and not sheet:layout().gear[1].title)
+    sheet:wear(1, "mascotHead")
+    assert(Look.encode(editor.draft) == saved)
     chooseType(2, sheet)
     assert(preview.view == "head" and Look.decode(preview:selection(editor.draft, false)).costume == 1)
     press(key.up)
@@ -392,7 +425,7 @@ local function gallery()
     click(editor:layout().save)
     assert(editor.draft.top == 2 and editor.draft.swimTop == 5)
     local gear = editor:layout().gear
-    assert(#gear == 18 and gear[3].field == "jacket" and gear[6].field == "swimTop")
+    assert(#gear == 17 and gear[3].field == "jacket" and gear[6].field == "swimTop")
     local first = gear[3]
     click(first)
     assert(editor.section == 19 and editor.picker.current == 1)

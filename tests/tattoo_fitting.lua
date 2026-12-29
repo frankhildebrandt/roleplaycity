@@ -17,7 +17,7 @@ for body = 1, 2 do
     saved.briefs, saved.briefsColor, saved.briefsPrint = 7, 6, 3
     saved.wristL, saved.wristR, saved.stockings = 2, 3, 4
     local fitting = Fitting.new(saved)
-    assert(#fitting.slots == 20 and not fitting:toggle(9))
+    assert(#fitting.slots == 19 and not fitting:toggle(9))
     assert(toggle(fitting,3).jacket == 1)
     local top = toggle(fitting,4)
     assert(top.outfit == 8 and top.bra == 4 and top.braPrint == 11 and top.trousers == 1)
@@ -36,15 +36,16 @@ for body = 1, 2 do
     local layered = Look.neutral()
     layered.body, layered.belt, layered.skirt, layered.armwear = body, 21, 21, 16
     fitting = Fitting.new(layered)
-    assert(toggle(fitting,17).belt == 1 and toggle(fitting,19).armwear == 1)
-    assert(toggle(fitting,20).skirt == 1 and layered.skirt == 21)
+    assert(toggle(fitting,17).belt == 1 and toggle(fitting,18).armwear == 1)
+    assert(toggle(fitting,19).skirt == 1 and layered.skirt == 21)
     for suit = 17, 19 do
         local dressed = Look.neutral()
-        dressed.body, dressed.costume = body, suit
+        dressed.body, dressed.costume, dressed.hat = body, suit, 2
         fitting = Fitting.new(dressed)
-        assert(toggle(fitting,18).mascotHead == 2 and fitting:selection().costume == suit)
+        assert(fitting.slots[1].name == "Kopf" and fitting.slots[1].title == require("games.linden.character.costumes").names[suit])
+        assert(toggle(fitting,1).mascotHead == 2 and fitting:selection().costume == suit and fitting:selection().hat == 1)
         assert(toggle(fitting,10).mascotHead == 2)
-        assert(toggle(fitting,18).mascotHead == suit-14 and fitting:selection().costume == 1)
+        assert(toggle(fitting,1).mascotHead == suit-14 and fitting:selection().costume == 1)
         assert(toggle(fitting,10).costume == suit and fitting:selection() == dressed)
     end
 

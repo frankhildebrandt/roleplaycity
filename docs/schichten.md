@@ -1,7 +1,7 @@
 # Kleidung in Schichten
 
 Im Editor und in der Anprobe findest du die Garderobe unter **Stil**. Mit **I**
-öffnest du deine eigenen Sachen. Klicke einen der 18 Plätze neben deiner Figur an.
+öffnest du deine eigenen Sachen. Klicke einen der 17 Plätze neben deiner Figur an.
 Ein Plus markiert einen freien Platz. Das Kreuz oder ein Rechtsklick legt das Teil ab.
 Mit **F** auf einer Zeile öffnest du dieselbe Galerie. Rechts kannst du erst die
 Art und dann den Schnitt wählen.
@@ -16,7 +16,7 @@ Art und dann den Schnitt wählen.
   **B** wechselt dort zwischen der Garderobe und den Taschen.
 
 Unter **Einteiler → Kleider → Abendmode** stehen die 20 Brautkleider. Alle
-lassen sich einfärben. **Tierköpfe → Automatisch** kombiniert Bär, Giraffe
+lassen sich einfärben. **Kopf → Tierköpfe → Automatisch** kombiniert Bär, Giraffe
 und Einhorn wie bisher. **Ohne Tierkopf** lässt die Figur im Anzug ihr Gesicht
 zeigen. Du kannst einen vorhandenen Kopf mit einem anderen Anzug oder
 Alltagskleidung tragen. Ein früherer Kauf des Anzugs umfasst auch den Kopf.

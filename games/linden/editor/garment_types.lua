@@ -5,10 +5,10 @@ local categories = {
     {"Oberteile", "shirt", "top", "vest"},
     {"Jacken", "jacket", "coat"},
     {"Unterteile", "trousers", "trouserCut", "shorts", "skirt", "belt"},
-    {"Einteiler", "dress", "costume", "mascotHead"},
+    {"Einteiler", "dress", "costume"},
     {"Wäsche", "foundation", "briefs", "lower", "swimTop", "swimBottom", "suit"},
     {"Beine", "stockingLength", "socks", "shoePair"},
-    {"Kopf", "hat", "headwear", "eyewear", "neck"},
+    {"Kopf", "hat", "headwear", "mascotHead", "eyewear", "neck"},
     {"Hände", "gloves", "armwear", "ringL1", "ringR1"},
 }
 

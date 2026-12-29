@@ -2,6 +2,7 @@ local Beards = require("games.linden.character.beard_catalog")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
+local Costumes = require("games.linden.character.costumes")
 local Outfit = require("games.linden.character.outfit")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
@@ -44,6 +45,7 @@ Dressing.bras = picker("foundation", "bra", {17, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
 function Dressing.value(look, key)
     look = Pieces.view(look)
     local list = pickers[key]
+    if (key == "hat" or key == "headwear") and Costumes.head(look) then return 1 end
     if key == "shirt" and look.top > 1 then return 1 end
     if key == "trousers" and (look.bottom > 1 or look.shorts > 1 or look.skirt > 1) then return 8 end
     if key == "jacket" and look.coat > 1 then return 1 end
@@ -84,6 +86,7 @@ local function wear(look, key, value)
         end
     end
     look[key] = value
+    if key == "costume" and Costumes.head(look) then look.hat, look.headwear = 1, 1 end
     if complete[key] and look.coatClosure == 2 and not Outfit.fastening(look) then
         look.coatClosure = 1
     end
@@ -101,12 +104,19 @@ function Dressing.set(look, key, value)
         or key:match("^shorts") or key:match("^bottom") or key:match("^vest") then
         Pieces.unpack(look)
     end
+    if key == "hat" or key == "headwear" then
+        if value > 1 then
+            if Costumes.head(look) then look.mascotHead = 2 end
+            look.hat, look.headwear = 1, 1
+        end
+    elseif key == "mascotHead" then
+        -- Older saves can have a hidden hat underneath an automatic or explicit animal head.
+        if Costumes.head(look) or value > 2 or (value == 1 and Costumes.mascot(look)) then
+            look.hat, look.headwear = 1, 1
+        end
+    end
     look[key] = value
-    if key == "hat" and value > 1 then
-        look.headwear = 1
-    elseif key == "headwear" and value > 1 then
-        look.hat = 1
-    elseif key == "glasses" and value > 1 then
+    if key == "glasses" and value > 1 then
         look.eyewear = 1
     elseif key == "eyewear" and value > 1 then
         look.glasses = 1

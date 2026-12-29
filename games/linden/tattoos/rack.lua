@@ -1,10 +1,11 @@
 local UI = require("games.linden.ui.panel")
 local Icons = require("games.linden.character.clothing").labels.swimTop and require("games.linden.editor.gear_icons")
+local count = require("games.linden.tattoos.fitting").count
 local Rack = {}
 
 -- Keep the edge controls clear of the camera controls.
 function Rack.layout(l, compact)
-    local rows, margin = 10, 8
+    local rows, margin = math.ceil(count/2), 8
     local step = math.min(76, (l.previewBottom-64)/rows)
     local height = math.min(step-4, 52)
     local width = math.min(154, l.stage*0.215)
@@ -13,7 +14,7 @@ function Rack.layout(l, compact)
     end
     local top = 56 + (l.previewBottom-56-step*rows)/2
     l.rack = {}
-    for i = 1, rows*2 do
+    for i = 1, count do
         local x = i <= rows and margin or l.stage-margin-width
         local y = top + (i-1)%rows*step
         l.rack[i] = {x=x, y=y, w=width, h=height, cx=x+width/2, cy=y+height/2}

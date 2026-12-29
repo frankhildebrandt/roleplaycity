@@ -35,6 +35,10 @@ wirken die Farben pastellig.
 
 ## Tierköpfe einzeln tragen
 
+Unter **Kopf** teilen sich klassische Hüte, Caps und Tierköpfe einen Platz.
+Wenn du vom Tierkopf zu einer Cap wechselst, bleibt der Anzug an.
+Im Tattoostudio blendet der gleiche Platz die Kopfbedeckung vorübergehend aus.
+
 Wähle **Ohne Tierkopf**, um den Bären-, Giraffen- oder Einhornanzug mit der
 eigenen Frisur und Brille zu tragen. Tatzen oder Hufe und der Schwanz bleiben
 am Anzug. Mit **Kein Kostüm** und einem der drei Tierköpfe trägst du ihn zur
