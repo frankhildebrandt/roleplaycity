@@ -44,7 +44,7 @@ local function check(look)
     end
     local function fabric(name)
         local finish = math.max(0, math.ceil((look.armwear - 22) / 3))
-        take(name, Fabrics.palette[look.armColor], Fabrics.texture, 15, look.armPrint + finish * 2^19)
+        take(name, Fabrics.palette[look.armColor], Fabrics.texture, 15, look.armPrint + finish * 2^20)
     end
     assert(Armwear.replaces(look) == (look.armEnd > 1))
     for sign = -1, 1, 2 do

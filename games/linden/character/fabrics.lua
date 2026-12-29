@@ -3,8 +3,8 @@ local Palette = require("games.linden.palette")
 
 return {
     texture = "fabrics.png",
-    -- Surface 15 stores the finish in bits 19–20, above print, decal, panel and sock choices.
-    finish = {satin = 2^19, lace = 2 * 2^19, velvet = 3 * 2^19},
+    -- Surface 15 stores the finish in bits 20–21, above print, decal, panel and sock choices.
+    finish = {satin = 2^20, lace = 2 * 2^20, velvet = 3 * 2^20},
     palette = Palette.palette,
     custom = {false, unpack(Palette.palette)},
     colors = Palette.colors,

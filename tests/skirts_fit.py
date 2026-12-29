@@ -134,7 +134,7 @@ def check(body):
         shapes(lib, name, part)
         if i == 12:
             tulip(part, -lib.bind[18, 13])
-        tuck, back = part.fits
+        tuck, back = part.fits[:2]
         assert tuck[:, 1].max() > 0.020 and not back[part.points[:, 1] < hip[1] - 0.03].any()
         band = np.column_stack((part.keys, back))[part.points[:, 1] > hip[1]]
         assert cargo <= set(map(tuple, band)), (body, i, "cargo waist")

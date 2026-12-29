@@ -157,7 +157,7 @@ vec3 fabricColor() {
     }
     vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, fabricMask(texture0, tile, at, du, dv)), 0.0, 1.0);
     if (role >= 9 && role <= 13) return shiftPanel(role, fabric, along);
-    int sock = (variant >> 17) & 3;
+    int sock = (variant >> 17) & 7;
     if (panel == 1 && sock != 0) return knitSock(sock, fabric, (variant & 32768) != 0);
     int decal = (variant >> 7) & 63;
     if (role == 0 && decal > 0 && decal <= 32) {
@@ -180,7 +180,7 @@ vec3 fabricColor() {
         return mix(0.77 * fabric, vec3(0.87, 0.92, 1.0), glint + rim + 0.27 * edge * edge);
     }
     if (role == 5) return sequins(fabric, vec2(along, -rest.y), secondary.y);
-    int finish = (variant >> 19) & 3;
+    int finish = (variant >> 20) & 3;
     if (finish != 0) return fabricFinish(finish, role, id, fabric);
     return fabric;
 }

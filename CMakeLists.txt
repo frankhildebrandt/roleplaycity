@@ -144,13 +144,14 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               vehicle_power suspension vehicle_damage instruments stations
               maintenance
               drivetrain
+              roles
               rest vehicles interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
-set_tests_properties(coastline traces stege inselgut gardens alleys PROPERTIES TIMEOUT 90)
+set_tests_properties(coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
 set_tests_properties(footwear PROPERTIES TIMEOUT 240)
 set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

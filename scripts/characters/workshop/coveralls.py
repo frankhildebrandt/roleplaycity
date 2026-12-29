@@ -134,7 +134,7 @@ def bake(model):
         shell.panel(piece.faces[keep], piece.material[keep, None])
         for edge in openings(piece.points, shell.faces[0])[3:]:
             facing = rows[edge].copy()
-            inside = turned(shell, edge, facing, False)
+            inside = turned(shell, edge, facing, "utility")
             facing += 0.27 * (facing.mean(axis=0) - facing)
             facing[:, 1] += 0.032
             close(shell, inside, facing)

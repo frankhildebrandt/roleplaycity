@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
+local Details = require("games.linden.character.details")
 local Identity = require("games.linden.character.identity")
 local Templates = require("games.linden.editor.templates")
 local Catalog = require("games.linden.editor.catalog")
@@ -50,7 +51,7 @@ for i, field in ipairs(Look.fields) do
         assert(body == draft.body and height == draft.height)
         local expected = draft.hair <= 11 and 32 or 33
         if i > released and v ~= neutral[field] then expected = expected + i - released end
-        if require("games.linden.character.details").base[field] and v > 4 then
+        if Details.base[field] and v > Details.base[field] then
             assert(#code >= 122 and #code <= 125 and code:sub(30, 30) == "_", field)
         elseif (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
             assert(#code + 3 == expected, field)
@@ -61,6 +62,19 @@ for i, field in ipairs(Look.fields) do
         draft[field] = invalid
         assert(not pcall(Look.encode, draft), field)
     end
+end
+
+-- Keep every high clothing field distinct, even when precise measurements widen the code.
+local layered = Look.neutral()
+for _, field in ipairs(Look.fields) do layered[field] = Look.limits[field] end
+for _, bust in ipairs({9, 8.0625}) do
+    layered.bust = bust
+    local code = Look.encode(layered)
+    local restored = Look.decode(code)
+    for field, value in pairs(layered) do assert(restored[field] == value, field) end
+    assert(#code <= 136 and Look.valid(code) and Look.encode(restored) == code)
+    assert(Game.action(nil, me, nil, "ch:" .. code) and me.state.look == code)
+    assert(#Game.state.encode(me.state) <= require("engine.protocol").stateLimit)
 end
 
 me.state.look = original

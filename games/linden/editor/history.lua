@@ -4,7 +4,7 @@ History.__index = History
 
 local function snapshot(editor)
     return {
-        code = Look.encode(editor.draft), template = editor.template,
+        code = Look.encode(editor.draft), template = editor.template, role = editor.role,
         custom = editor.custom and Look.encode(editor.custom),
         page = editor.page, section = editor.section, row = editor.row,
         yaw = editor.preview.player.yaw, zoom = editor.preview.zoom,
@@ -12,7 +12,7 @@ local function snapshot(editor)
 end
 
 local function restore(editor, entry)
-    editor.draft, editor.template = Look.decode(entry.code), entry.template
+    editor.draft, editor.template, editor.role = Look.decode(entry.code), entry.template, entry.role
     editor.custom = entry.custom and Look.decode(entry.custom)
     local changed = editor.page ~= entry.page or editor.section ~= entry.section
     local view = editor.preview.view

@@ -64,8 +64,8 @@ def separates(body, base, lib):
         legs = Part(lib, name)
         material(lib, name, legs, body)
         legs.check_shapes()
-        assert not {"backEase", "underShirt"} & lib.garment(name)[2].keys()
-        legs.fits = [np.zeros_like(legs.points)] * 2
+        assert not {"underShirt", "backEase", "underPoint"} & lib.garment(name)[2].keys()
+        legs.fits = [np.zeros_like(legs.points)] * len(cloth.fits)
         assert len(border(cloth, legs, fitted=True)) == 40
         assert all(joined(legs, foot) == 42 for foot in feet)
         lengths[i] = hip[1] - legs.points[:, 1].max()

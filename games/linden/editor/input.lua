@@ -1,3 +1,4 @@
+local Roles = require("games.linden.editor.roles")
 local Closure = require("games.linden.editor.coat_closure")
 local Layout = require("games.linden.editor.layout")
 local Dressing = require("games.linden.editor.dressing")
@@ -57,6 +58,9 @@ local function click(editor, layout, x, y)
     elseif editor.picker then
         return editor.picker:click(layout, x, y)
     else
+        if layout.roles and hit(layout.roles) then
+            return Roles.move(editor, x < layout.roles.x + layout.roles.h and -1 or 1)
+        end
         if hit(layout.random) then return editor:randomize() end
         for i, tab in ipairs(layout.tabs) do
             if hit(tab) then return editor:select(i) end
@@ -115,6 +119,9 @@ return function(editor, dt)
     if input.pressed(string.byte("Z")) then return history(editor, true) end
     if input.pressed(string.byte("Y")) then return history(editor, false) end
     local preview, layout = editor.preview, editor:layout()
+    if layout.roles and input.pressed(string.byte("T")) then
+        return Roles.move(editor, input.down(key.shift) and -1 or 1)
+    end
     if layout.closure and input.pressed(string.byte("V")) then return Closure.toggle(editor) end
     if not editor.picker and input.pressed(key.tab) then
         editor.keyboard = true

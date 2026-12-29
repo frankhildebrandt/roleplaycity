@@ -65,7 +65,7 @@ Hand. Die fingerlose Form bekommt fünf einzeln eingefasste Öffnungen.
 Material 15 nutzt den vorhandenen Stoffatlas samt Borten, Nähten, Spitze und Knöpfen.
 Die separaten Bibliotheken `armwear-gala-{male,female}.glb` haben eine schlankere
 Hand ohne Sportbund und eigene Stoffkoordinaten in Metern. Die wiederverwendbaren
-Oberflächen aus `Fabrics.finish` verwenden Bits 19–20 der Materialvariante.
+Oberflächen aus `Fabrics.finish` verwenden Bits 20–21 der Materialvariante.
 Sie belegen keinen Platz im gespeicherten Look. Nach Shaderänderungen das
 GPU-Paket vor dem Rendern mit `python3 scripts/shaders/compile.py` aktualisieren.
 

@@ -1,13 +1,13 @@
-# Auf Tour mit der Testflotte
+# Schichtwechsel in Lindenholm
 
-**Fahren**
-• Bei der Probefahrt zahlst du weiterhin nichts fürs Fahrzeug. Die Modelle unterscheiden sich jetzt bei Gewicht, Federung und Antrieb. Bei Seitenwind merkst du den Unterschied zwischen einem Kleinwagen und einem Bus.
-• Benziner und Diesel schalten automatisch. Beim Elektroauto gewinnst du beim Bremsen Energie zurück. Das neue Instrument zeigt Tempo, Gang, Drehzahl, Fahrzeugzustand und Tank oder Akku.
+**Zehn komplette Looks**
+• In der Anprobe im Modehaus blätterst du mit T, Umschalt+T oder den Pfeilen durch die Vorschläge. Von Kaischicht und Schweißerei über Kellerpunk und Sielkrähen bis zum Maskenball ist alles dabei.
+• Deine Figur, Wäsche und Tattoos bleiben erhalten. Nach der letzten Rolle siehst du deinen eigenen Entwurf wieder. Du kannst jedes Teil ändern und die Auswahl mit „Mitnehmen“ kostenlos behalten.
 
-**Fjordfunke**
-• Sieben Stationen sind auf der Karte mit einer Zapfsäule markiert. Fahr vollständig in die passende Spur und drücke im Stand F. Orange steht für Tanken, Türkis für Laden und Koralle für Reparaturen.
-• Du siehst vorab den Preis in Spielgeld. Wähle Bar oder Konto und bestätige mit einem Klick oder der Eingabetaste. Abseits der Station zeigt dir F, wo die nächste liegt.
+**110 neue Teile**
+• Masken haben einen eigenen Platz. Kombiniere sie mit einer Mütze und einer Brille. Dazu gibt es neue Jacken, Tops, Arbeitskleidung, Schuhe, Schmuck und Gürtel.
+• Zum Abendkleid findest du unter Hände neun Paar Handschuhe. Wähle Satin, florale Spitze oder Samt, jeweils bis zum Handgelenk, zum Ellenbogen oder über den Ellenbogen.
+• Bei den Slips gibt es eigene Gruppen mit vier Tangas und vier Stringtangas. Die Rückansicht zeigt die Unterschiede bei Bund und Steg.
 
-**Nach einem Unfall**
-• Kleine Parkrempler bleiben folgenlos. Bei einem stärkeren Treffer siehst du den Schaden an der betroffenen Seite und verlierst Leistung.
-• Bei einem Totalschaden bleibt das Fahrzeug stehen. Mit F holst du die Pannenhilfe. Sie hilft auch bei leerem Tank oder Akku. Ein Fahrerwechsel setzt Schäden und Füllstand nicht zurück.
+**32 neue Tattoos**
+• Das Studio hat neue Motive wie „Last am Haken“, „Saitenriss“ und „Kaiserpfau“. Du bestimmst selbst, welches Motiv du zu deiner Rolle trägst und wie kräftig es wirkt.

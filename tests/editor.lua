@@ -77,6 +77,30 @@ local function click(area, ratio)
     step({x = area.x + area.w * (ratio or 0.5), y = area.cy, click = true})
 end
 
+-- Use the actual shop strip and shortcut. The salon and item grid keep their own controls.
+do
+    local actual = Look.encode(Look.neutral())
+    editor:prepare(actual)
+    editor.mode = "shop"
+    editor:select(5)
+    local bar = assert(editor:layout().roles)
+    click(bar, 0.96)
+    assert(editor.role == 1 and editor.draft.headwear == 26 and editor.preview.zoom == 0)
+    press(string.byte("T"))
+    assert(editor.role == 2 and editor.draft.armwear == 18)
+    step({key = string.byte("T"), shift = true})
+    assert(editor.role == 1)
+    click(bar, 0.03)
+    assert(not editor.role and Look.encode(editor.draft) == actual)
+    editor:browse(1)
+    assert(not editor:layout().roles)
+    press(string.byte("T"))
+    assert(not editor.role and editor.picker)
+    editor:cancel()
+    editor:cancel()
+    assert(not editor.active)
+end
+
 local function swatch(row, index)
     step({x = row.x + row.radius + 3 + row.gap * (index - 1), y = row.cy, click = true})
 end

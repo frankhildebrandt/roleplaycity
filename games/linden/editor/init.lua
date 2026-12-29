@@ -123,7 +123,13 @@ end
 
 function Editor:layout()
     local l = Layout.new(self.picker and self.picker.wardrobe and 5 or self.page, self.section, self.picker)
-    if self.page == 5 and not self.picker then return GearSlots.layout(self, l) end
+    if self.page == 5 and not self.picker then
+        if self.mode == "shop" then
+            local tab = l.tabs[1]
+            l.roles, l.tabs = Layout.rect(l.x, tab.y, l.size, tab.h), {}
+        end
+        return GearSlots.layout(self, l)
+    end
     return l
 end
 
@@ -146,14 +152,14 @@ function Editor:set(field, value)
         self:replace(value == 1 and self.custom or Look.decode(Templates.codes[value]))
         self.template = value
     else
-        self.template, self.custom = 1, nil
+        self.template, self.custom, self.role = 1, nil, nil
         Dressing.set(self.draft, field, value)
     end
 end
 
 function Editor:randomize()
     self.history:record(self)
-    self.template, self.custom = 1, nil
+    self.template, self.custom, self.role = 1, nil, nil
     if self.page == 1 then
         self:replace(Identity.generate(math.random))
         return
@@ -211,7 +217,7 @@ function Editor:finish()
     self.sheet, self.form, self.registration, self.picker = nil, nil, nil, nil
     self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil
     self.active, self.draft, self.drag = false, nil, nil
-    self.preview, self.custom, self.history = nil, nil, nil
+    self.preview, self.custom, self.history, self.role = nil, nil, nil, nil
 end
 
 function Editor:save()

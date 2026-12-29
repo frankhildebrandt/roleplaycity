@@ -11,6 +11,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "vehicle_power", "suspension", "vehicle_damage", "instruments", "stations",
                 "maintenance",
                 "drivetrain",
+                "roles",
                 "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",

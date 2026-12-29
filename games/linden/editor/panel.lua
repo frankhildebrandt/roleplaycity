@@ -1,3 +1,4 @@
+local Roles = require("games.linden.editor.roles")
 local Layout = require("games.linden.editor.layout")
 local Dressing = require("games.linden.editor.dressing")
 local HairPanel = require("games.linden.editor.hair_panel")
@@ -121,6 +122,21 @@ local function stage(editor, layout, over)
     end
 end
 
+local function roles(editor, bar, over)
+    button(bar, over(bar) and border or track, 8)
+    chevron(bar.x + 19, bar.cy, -1, mint)
+    chevron(bar.x + bar.w - 19, bar.cy, 1, mint)
+    local title = editor.role and Roles[editor.role][1] or "Rollenlooks"
+    local font, size = editor.fonts.bold, bar.h < 42 and 14 or 17
+    local hint = editor.role and ("%d/%d"):format(editor.role, #Roles) or "T"
+    local badge = math.ceil(font:width(hint, size - 2, 0) + 14)
+    local width = math.min(bar.w - badge - 76, font:width(title, size, 0))
+    local x = bar.cx + (width - badge + 10) / 2
+    UI.label(font, title, x - 10 - width / 2, bar.cy, size, paper, width, "center")
+    rect(x, bar.cy - size/2 - 3, badge, size + 6, 5, 0x11232a)
+    centered(font, hint, x + badge/2, bar.cy, size - 2, mint)
+end
+
 local function header(editor, layout, over)
     local fonts, small = editor.fonts, layout.compact
     local diceButton = layout.random
@@ -135,9 +151,10 @@ local function header(editor, layout, over)
     local label = editor.page == 1 and (editor.mode == "salon" and "Aussehen" or "Alles würfeln")
         or "Nur " .. Layout.tabs[editor.page]
     centered(fonts.bold, label, diceButton.cx + 12, diceButton.cy, small and 14 or 17, paper)
+    if layout.roles then roles(editor, layout.roles, over) end
     for i, tab in ipairs(layout.tabs) do
         local selected = i == editor.page
-        local locked = editor.mode == "shop" and i ~= 5 or editor.mode == "salon" and i == 5
+        local locked = editor.mode == "salon" and i == 5
         if not locked and over(tab) then button(tab, track, 6) end
         local color = locked and 0x647880 or selected and mint or soft
         centered(fonts.bold, Layout.tabs[i], tab.cx, tab.cy - 2, small and 13 or 18, color)

@@ -7,6 +7,9 @@ enthalten die vollständigen Modelllisten, Farben und Werbezeilen. Die Kennung u
 „Paket“ ist auch der stabile Schlüssel für die Motivauswahl auf einer Werbefläche.
 Die Farben sind in sRGB angegeben. Der erste Ton eignet sich für den Grund.
 
+Die [Rollenmode 01 · Schichtwechsel](rollenmode.md) bündelt zehn Looks und verlinkt
+alle zugehörigen Marken, Werbezeilen und Motivkataloge.
+
 ## Schuhe
 
 | Marke | Paket | Kategorie | Modellnummern | Werbezeile |

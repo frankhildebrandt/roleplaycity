@@ -67,7 +67,7 @@ def check(body):
         material(lib, name, cloth, body)
         shapes(lib, name, cloth)
         coverage(lib, name, hip, trim)
-        tuck, back = cloth.fits
+        tuck, back = cloth.fits[:2]
         assert tuck[:, 1].max() > 0.020 and not back[:, :2].any()
         assert 0.005 < back[:, 2].max() <= 0.023001 and back.min() >= 0
         assert not back[cloth.points[:, 1] < hip[1] - 0.03].any()
@@ -80,8 +80,8 @@ def check(body):
         material(lib, name, legs, body)
         legs.check_shapes()
         assert legs.points[:, 1].max() < hip[1] - 0.14
-        assert not {"underShirt", "backEase"} & lib.garment(name)[2].keys()
-        legs.fits = [np.zeros_like(legs.points)] * 2
+        assert not {"underShirt", "backEase", "underPoint"} & lib.garment(name)[2].keys()
+        legs.fits = [np.zeros_like(legs.points)] * len(cloth.fits)
         assert len(border(cloth, legs, fitted=True)) == 40
         assert all(joined(legs, foot) == 42 for foot in feet)
     silhouettes(body, hip[1], lib)

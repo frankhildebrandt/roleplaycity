@@ -105,7 +105,8 @@ def club(shell, pattern, block):
             width = np.interp(y[0] - y, [0, 0.064, 0.078, 0.091, 0.325], [0.027, 0.041, 0.023, 0.062, 0.017])
             outer = inner + np.column_stack((sign * width, 0.013 * np.sin(np.pi * t)))
             front.patch(inner, outer, ACCENT, lift, 9)
-            front.tape(outer, 0.004, STITCH, lift + 0.001)
+            piping = np.array([0.002, 0])
+            front.patch(outer - piping, outer + piping, STITCH, lift + 0.001, 2)
             for h in (0.085, 0.032):
                 front.button(sign * 0.049, block.waist + h, 0.008, 0.007)
             welt = np.linspace([0.094 * sign, block.waist - 0.047], [0.136 * sign, pattern.hip - 0.033], 12)

@@ -70,6 +70,8 @@ def bake(body, output, quarter_only=False):
         rows = modern.fit(local, 36, pattern.edges)
         low = baggy.fit(local, 23, pattern.edges)[:, :3]
         raised = cycle.fit(local, 49, pattern.edges)[:, :3]
+        if quarter_only and body == "male":
+            raised += 0.0007 * cycle.radial(local[:, 0])
         tuck = under_shirt(np.vstack((hem, rows[:, :3])), [0], hip)[1:]
         export(library, f"belt{number}", pattern, local, rows, {
             "lowRise": low - rows[:, :3], "highRise": raised - rows[:, :3], "underShirt": tuck,
