@@ -1,3 +1,4 @@
+local destinations = require("games.linden.klint.airport.destinations")
 local Routes = {points={},lines={},stops={}}
 
 -- Define boarding positions once for the street furniture, menu and server.
@@ -33,9 +34,9 @@ point("depot","Eastbank Depot",1050,12079.5,180)
 point("yard","Spindle Yard",951,12175.5,180)
 point("pilot","Pilot Bridge",665,12256.5,0)
 
-local function line(name,...)
+local function line(...)
     local n = #Routes.lines+1
-    local route = {name=name,path={...},bay=n%3+1,stops={}}
+    local route = {name=destinations[n],path={...},bay=n%3+1,stops={}}
     Routes.lines[n] = route
     for _,id in ipairs(route.path) do
         for _,p in ipairs(Routes.points) do
@@ -49,12 +50,12 @@ local function line(name,...)
     end
 end
 
-line("Ironhook","field","hook","bank","central")
-line("Crown Point","field","hook","crown","bank","central")
-line("Slate Row","field","hook","central","press","works","slate")
-line("Spindle Yard","field","hook","bank","central","pilot","depot","yard")
-line("Mist Wharf","field","hook","central","press","park","market","pier")
-line("Ashbank","field","hook","central","park","gilt","east","ash")
+line("field","hook","bank","central")
+line("field","hook","crown","bank","central")
+line("field","hook","central","press","works","slate")
+line("field","hook","bank","central","pilot","depot","yard")
+line("field","hook","central","press","park","market","pier")
+line("field","hook","central","park","gilt","east","ash")
 
 function Routes.near(player)
     local s = player and player.state

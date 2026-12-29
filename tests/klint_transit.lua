@@ -47,3 +47,30 @@ end
 rider.x,rider.z = 84,13059
 assert(not Game.action(world,rider,party,"bus:3:central"))
 print(("Klint Transit · %d directed trips"):format(count))
+
+-- Travellers may change lines at Central, but cannot select another bay remotely.
+for n,line in ipairs(Routes.lines) do
+    assert(line.stops.field.platform == n%3+1 and line.stops.central.platform == n)
+    assert(line.stops.field and line.stops.central and line.stops.hook)
+    local p = line.stops.central
+    rider.x,rider.z = p.x,p.z
+    assert(not Game.action(world,rider,party,"bus:"..(n%6+1)..":field"))
+    assert(Game.action(world,rider,party,"bus:"..n..":field"))
+    assert(rider.z<13051)
+end
+
+-- A full curb must not spill onto the airfield or into a different boarding area.
+local first = Routes.lines[1].stops.field
+local filled = 0
+for id=1,30 do
+    local passenger = Game.spawn(id,"Rider"..id)
+    passenger.x,passenger.z = 267,12028
+    party[id] = passenger
+    if not Game.action(world,passenger,party,"bus:1:field") then
+        assert(passenger.x==267 and passenger.z==12028)
+        break
+    end
+    assert(Routes.near(passenger)==first)
+    filled = filled+1
+end
+assert(filled>1 and filled<30)
