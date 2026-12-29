@@ -1,5 +1,6 @@
 local Bridal = require("games.linden.character.bridal")
 local Coats = require("games.linden.character.coats")
+local Dresses = require("games.linden.character.dresses")
 local Figure = require("games.linden.character.figure")
 local Gait = require("games.linden.character.gait")
 local Gesture = require("games.linden.character.gesture")
@@ -31,15 +32,18 @@ end
 function Motion.new(pose, body, height, collar, sole, look)
     local scale = Stature.scale(body, height)
     local gait, drop = Gait.new(pose, sole), Stature.seatDrop(body, scale)
+    local skirt = look and Outfit.skirt(look)
+    local runRoom, hemRoom = Coats.runRoom(look)
+    local folds = skirt == "dress" and Dresses.hemRoom[look.dress] or 0
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = drop, frame = {lap = gait:lap(drop)},
-        skirt = look and Outfit.skirt(look),
+        skirt = skirt,
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body), arms = Gesture.new(pose, body), act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
         stagger = Stagger.new(),
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
-        runRoom = look and Coats.runRoom(look) or 0, belly = look and Figure.belly(look) or 0,
+        runRoom = runRoom, hemRoom = max(hemRoom or 0, folds), belly = look and Figure.belly(look) or 0,
         roll = 0, rollSpeed = 0, tip = 0, tipSpeed = 0, lift = 0, liftSpeed = 0,
     }, Motion)
 end
@@ -71,7 +75,7 @@ local function describe(self, time, player, seated)
     local idle, pant = self.idle, beat * 1.76 * self.idle.rate
     frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
-    frame.clearance = self.clearance + self.runRoom * min(1, max(0, self.now.elbow)) * frame.body
+    frame.clearance = self.clearance + max(self.hemRoom, self.runRoom * min(1, self.now.elbow)) * frame.body
     frame.belly, frame.skirt = self.belly, self.skirt
     frame.skirtRest = seated > 0 and not player.state.car and not player.state.activity and self.skirtRest
     frame.air, frame.sink = self.leap.air, self.leap.sink

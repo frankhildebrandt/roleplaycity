@@ -7,6 +7,10 @@ local function trade(...)
     return {name = "Betriebe", brand = "Faltensteg", ids = {...}}
 end
 
+local function revier(...)
+    return {name = "Revier", brand = "Kaimasche", ids = {...}}
+end
+
 local groups = {
     top = {
         group("Korsagen", 1, 2, 3, 4), group("Crops", 5, 6, 7, 8, 9),
@@ -15,6 +19,7 @@ local groups = {
         group("Sommer", 34, 37, 41), group("Nachtleben", 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54),
         group("Tidenbruch", 55, 56, 57, 58, 59, 60, 61, 62),
         trade(63, 64),
+        revier(65, 66, 67),
     },
     vest = {
         group("Klassisch", 1, 2, 3, 4, 5, 6, 7), group("Tidenbruch", 8, 9, 10),
@@ -48,12 +53,14 @@ local groups = {
             48, 49, 50, 51, 52, 53, 54, 55),
         group("Thema", 11, 14, 17, 19, 20), group("Nachtleben", 38, 39, 40, 41, 42, 43, 44, 45, 46, 47),
         trade(56),
+        revier(57, 58),
     },
     costume = {
         group("Fest", 1, 2, 3, 4, 5, 6, 7, 8), group("Fantasie", 9, 10, 11, 12, 13, 14, 15, 16),
         group("Tiere", 17, 18, 19),
         {name = "Overalls", brand = "Werksiel", ids = {20, 21, 22, 23}},
         trade(24),
+        revier(25),
     },
     foundation = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),

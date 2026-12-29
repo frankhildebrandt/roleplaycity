@@ -17,7 +17,7 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 113 and Look.limits.coat == #Coats.names)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 119 and Look.limits.coat == #Coats.names)
 local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
 local legacy = Look.decode(saved)
 assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
@@ -74,13 +74,14 @@ local function fit(look)
     end
     Coats.fit(look, add, parts, targets, animated, function() return skin end)
     local cloth, trim = parts[2], parts[3]
-    assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint)
+    local finish = look.coat == 116 and Fabrics.finish.satin or 0
+    assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint + finish)
     if not Coats.closed[look.coat] then
         local cut = look.coat
         local family = cut <= 22 and "separates-" or cut <= 53 and "coats-open-" or
                        cut <= 66 and "coats-atelier-" or cut <= 78 and "coats-rider-" or
                        cut <= 91 and "coats-metro-" or cut <= 103 and "coats-baltic-" or
-                       cut <= 110 and "coats-shift-" or "coats-trade-"
+                       cut <= 110 and "coats-shift-" or cut <= 113 and "coats-trade-" or "coats-revier-"
         assert(#parts == 2 and cloth.mesh.path == "assets/characters/" .. family .. bodies[look.body] .. ".glb")
         assert(cloth.mesh.build == look.build and cloth.mesh.fitness == look.fitness)
         return
@@ -102,16 +103,19 @@ local sleeves = {[25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, 
     [81] = 0.68, [82] = 1.32, [83] = 0.82, [85] = 1.32, [87] = 1.32, [88] = 0.82,
     [95] = 1.32, [99] = -1, [101] = 0.82, [102] = 0.68,
     [105] = -1, [106] = 1.32, [110] = 0.82, [113] = -1,
+    [116] = 1.32, [117] = -1,
 }
 for cut = 40, 49 do sleeves[cut] = -1 end
 for body = 1, 2 do
-    for _, top in ipairs({1, 2, 6, 7, 20, 22, 63, 64}) do choose(body, top) end
+    for _, top in ipairs({1, 2, 6, 7, 20, 22, 63, 64, 65, 66, 67}) do choose(body, top) end
     local path = "assets/characters/coats-open-" .. bodies[body] .. ".glb"
     for cut = 2, #Coats.names do
         local look = {body = body, coat = cut, build = 5, fitness = 4}
         if cut <= 23 then assert(not loads[path]) end
         local open = cut >= 23 and cut ~= 111 and cut ~= 112
-        assert((Coats.runRoom(look) > 0) == open)
+        local running, standing = Coats.runRoom(look)
+        assert((running > 0) == open)
+        assert(((standing or 0) > 0) == (cut == 116))
         if cut == 111 or cut == 112 then
             assert(Coats.closed[cut] and not Coats.sleeve(look))
         elseif open then
@@ -145,4 +149,4 @@ for body = 1, 2 do
     end
     assert(loads[path])
 end
-print("PASS coats | both rigs, 112 cuts, 63 shapes and all colour/print pairs per cut")
+print("PASS coats | both rigs, 118 cuts, 63 shapes and all colour/print pairs per cut")

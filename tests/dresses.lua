@@ -38,7 +38,7 @@ local Dresses = load("dresses")
 for _, look in ipairs({{}, {dress = 1}, {dress = 0}, {dress = #Dresses.names + 1}}) do
     assert(Dresses.fit(look) == nil)
 end
-assert(loads == 0 and #Dresses.names == 56 and Dresses.names[1] == "Kein Kleid")
+assert(loads == 0 and #Dresses.names == 58 and Dresses.names[1] == "Kein Kleid")
 local names = {}
 for _, label in ipairs(Dresses.names) do
     assert(label:find("%S") and not names[label])
@@ -55,8 +55,8 @@ local function fit(look)
         assert(name == (#parts == 1 and "dress" .. look.dress or "danceShorts") and shape == targets.shape)
         local body = look.body == 1 and "male" or "female"
         local cut = name ~= "danceShorts" and look.dress
-        local library = cut == 56 and "dresses-trade" or series.bridal.names[cut] and "bridal" or
-                        series.nightlife.names[cut] and "nightlife" or "dresses"
+        local library = cut and cut >= 57 and "dresses-revier" or cut == 56 and "dresses-trade" or
+                        series.bridal.names[cut] and "bridal" or series.nightlife.names[cut] and "nightlife" or "dresses"
         assert(rig.path == "assets/characters/" .. library .. "-" .. body .. ".glb", name)
         assert(file == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.dressColor])
         parts[#parts + 1] = {mesh = rig:part(name, targets, animated), color = color}
@@ -124,5 +124,5 @@ for body = 1, 2 do
         contours(look)
     end
 end
-assert(loads == 8)
+assert(loads == 10)
 print("PASS dresses | " .. count .. " dye and print combinations, 63 shapes, torso controls, separate stockings")

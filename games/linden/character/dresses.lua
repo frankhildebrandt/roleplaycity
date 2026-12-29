@@ -15,6 +15,7 @@ Dresses.names = {
     "Gothic-Schnürkleid", "Punk-Mini", "Trachtenkleid", "Fächerrobe",
     "Herzrobe", "Karree-Mini", "Raffkleid", "Reverskleid",
     [56] = "Steinofen · Latzschürze",
+    [57] = "Laubspiel · Bühnenkleid", [58] = "Jawort · Sommerkleid",
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
@@ -26,6 +27,11 @@ for _, series in ipairs({Nightlife, Bridal}) do
         Dresses.names[cut], Dresses.openings[cut] = name, series.openings[cut]
     end
 end
+
+local packs = {[56] = "dresses-trade", [57] = "dresses-revier", [58] = "dresses-revier"}
+
+-- Shoulder roll in radians leaves the fingertips outside the loose folds while standing.
+Dresses.hemRoom = {[57] = 0.10, [58] = 0.05}
 
 local function base(body, family)
     local key = (family or "dresses") .. "-" .. body
@@ -54,7 +60,7 @@ end
 function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.dress
     if cut == 1 or not Dresses.names[cut] then return end
-    local rig = Bridal.rig(body, cut) or Nightlife.rig(body, cut) or base(body, cut == 56 and "dresses-trade" or nil)
+    local rig = Bridal.rig(body, cut) or Nightlife.rig(body, cut) or base(body, packs[cut])
     local shape = look.build .. look.fitness
     targets.opening = Dresses.openings[cut]
     local fabric = add("dress" .. cut, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)

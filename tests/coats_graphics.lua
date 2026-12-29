@@ -32,6 +32,7 @@ local dyes = {
     30, 62, 2, 7, 14, 13, 5, 14, 9, 123, 16, 8,
     7, 1, 16, 9, 3, 14, 11,
     25, 2, 40,
+    60, 46, 48, 7, 3, 85,
 }
 local prints = {
     1, 13, 3, 5, 4, 2, 9, 6, 8, 7, 1, 1, 3, 11, 4, 15, 10, 12, 16, 14,
@@ -43,6 +44,7 @@ local prints = {
     1, 1, 1, 1, 1, 4, 1, 1, 1, 24, 1, 29,
     1, 1, 74, 1, 1, 1, 1,
     82, 1, 87,
+    1, 1, 1, 82, 1, 1,
 }
 assert(#Coats.names == #dyes + 1 and #prints == #dyes)
 
@@ -60,7 +62,8 @@ local function fitted(look)
     local cloth, trousers, shirts
     for i, part in ipairs(parts) do
         if part.kind == 15 then
-            assert(not cloth and not part.transparent and part.variant == look.coatPrint)
+            local finish = look.coat == 116 and Fabrics.finish.satin or 0
+            assert(not cloth and not part.transparent and part.variant == look.coatPrint + finish)
             assert(part.mesh and part.texture and part.color == Fabrics.palette[look.coatColor])
             if Coats.closed[look.coat] then
                 local trim = parts[i + 1]
@@ -105,6 +108,7 @@ local pages = {
     {first = 92, last = 103, columns = 4, rows = 3, prefix = "coats-baltic-"},
     {first = 104, last = 110, columns = 4, rows = 2, prefix = "coats-shift-"},
     {first = 111, last = 113, columns = 3, rows = 1, prefix = "coats-trade-"},
+    {first = 114, last = 119, columns = 3, rows = 2, prefix = "coats-revier-"},
 }
 local function sheet(body, name, setup, page)
     local legacy = page == pages[1]
@@ -176,4 +180,4 @@ for body = 1, 2 do
     end
 end
 assert(not window.visible())
-print("PASS coats | 112 cuts on both rigs, trousers, dyes and prints")
+print("PASS coats | 118 cuts on both rigs, trousers, dyes and prints")

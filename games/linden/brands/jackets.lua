@@ -58,4 +58,12 @@ return {
             "Mangelgang · Arbeitskittel", "Feuermehl · Pizzabäckerjacke", "Uhrmacher · Vintage-Weste",
         },
     },
+    {
+        name = "Kaimasche", category = "Revier", pack = "revier", first = 114,
+        colors = {0x06444f, 0xffcd09, 0x941b25, 0xefe9dc}, slogan = "Am Webstuhl beginnt dein Revier.",
+        models = {
+            "Außenriff · Wetterjacke", "Gratweg · Einsatzjacke", "Auftakt · Ringmantel",
+            "Düsenfach · Arbeitsweste", "Fehlpol · Punkjacke", "Kanal Null · Kontrolljacke",
+        },
+    },
 }

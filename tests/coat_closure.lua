@@ -8,7 +8,7 @@ local Outfit = require("games.linden.character.outfit")
 local Ownership = require("games.linden.character.ownership")
 
 local fixed = {[60] = true, [62] = true, [64] = true, [69] = true, [70] = true, [74] = true,
-              [85] = true, [90] = true, [101] = true, [105] = true, [111] = true, [112] = true}
+              [85] = true, [90] = true, [101] = true, [105] = true, [111] = true, [112] = true, [116] = true}
 
 local function owner(look, id)
     local player = Game.spawn(id or 1, "Test")
@@ -129,5 +129,7 @@ local function transition(body, cut)
 end
 
 for body = 1, 2 do
-    for _, cut in ipairs({54, 67, 79, 104, 106, 107, 108, 109, 110, 113}) do transition(body, cut) end
+    for _, cut in ipairs({54, 67, 79, 104, 106, 107, 108, 109, 110, 113, 114, 115, 117, 118, 119}) do
+        transition(body, cut)
+    end
 end

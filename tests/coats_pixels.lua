@@ -136,7 +136,7 @@ return function(sheet, pages)
                 fittedCount = fittedCount + #tailored
             end
         end
-        for _, page in ipairs({pages[2], pages[3], pages[8], pages[9]}) do
+        for _, page in ipairs({pages[2], pages[3], pages[8], pages[9], pages[10]}) do
             for _, pose in ipairs({"front", "corset", "crop", "bikini", "back", "walk", "seat", "broad", "slim"}) do
                 local red, blue = capture(body, page, pose, 8), capture(body, page, pose, 12)
                 for cut = math.max(23, page.first), page.last do

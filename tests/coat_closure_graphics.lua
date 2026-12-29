@@ -99,6 +99,8 @@ end
 local items, covered = {}, {}
 local folds = {[54] = true, [61] = true, [71] = true, [78] = true, [79] = true,
                [104] = true, [106] = true, [107] = true, [108] = true, [109] = true, [110] = true, [113] = true}
+local revier = {114, 115, 117, 118, 119}
+for _, cut in ipairs(revier) do folds[cut] = true end
 
 -- Test the cowl and bow blouses as well as a flat shirt under each kind of fastening.
 local function sample(body, slot, cut, shape)
@@ -110,7 +112,8 @@ local function sample(body, slot, cut, shape)
     local label = ("Rig %d %s %d %s"):format(body, slot, cut, shape or "neutral")
     items[#items + 1] = {look = look, center = center, label = label}
     if folds[cut] then
-        local shirts = cut == 113 and {31, 44, 63, 64} or cut >= 104 and {31, 44, 58, 60, 62} or {31, 44}
+        local shirts = cut >= 114 and {31, 44, 57, 63, 64, 65, 66, 67} or cut == 113 and {31, 44, 63, 64} or
+                       cut >= 104 and {31, 44, 58, 60, 62} or {31, 44}
         for _, top in ipairs(shirts) do
             local layered = outfit(body, slot, cut, shape)
             layered.top = top
@@ -138,6 +141,7 @@ end
 for body = 1, 2 do
     for _, shape in ipairs({false, "slim", "broad"}) do
         for _, id in ipairs({54, 67, 79, 104, 106, 107, 108, 109, 110, 113}) do gesture(body, id, shape) end
+        for _, id in ipairs(revier) do gesture(body, id, shape) end
         for _, slot in ipairs({"jacket", "coat"}) do
             for cut = 2, Look.limits[slot] do sample(body, slot, cut, shape) end
         end

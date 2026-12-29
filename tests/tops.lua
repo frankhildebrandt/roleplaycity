@@ -17,7 +17,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 64 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 67 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -119,8 +119,8 @@ for body, name in ipairs({"male", "female"}) do
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
-        local library = cut == 26 and "separates" or cut > 62 and "tops-trade" or cut > 54 and "tops-shift" or
-                        cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"
+        local library = cut == 26 and "separates" or cut > 64 and "tops-revier" or cut > 62 and "tops-trade" or
+                        cut > 54 and "tops-shift" or cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"
         local path = "assets/characters/" .. library .. "-" .. name .. ".glb"
         local saved = Look.neutral()
         saved.body, saved.top, saved.topMotif = body, cut, #Fabrics.motifs
@@ -136,4 +136,4 @@ for body, name in ipairs({"male", "female"}) do
         end
     end
 end
-print("PASS tops | " .. count .. " fits, 63 cuts, cached waistbands, asymmetric fits and skin maps")
+print("PASS tops | " .. count .. " fits, 66 cuts, cached waistbands, asymmetric fits and skin maps")
