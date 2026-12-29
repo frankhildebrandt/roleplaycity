@@ -18,7 +18,7 @@ return function(plan)
     -- The stage yard and the two rows on the southern bend.
     plan:lane(1.62, -3592,-674.1, -3512,-674.1, -3512,-694.3)
     lane(-3539,-654, -3516.5,-654, -3509,-654, -3509,-637.1)
-    lane(-3546,-628.5, -3546,-610.5, -3507,-610.5, -3507,-625)
+    lane(-3546,-628.42, -3546,-610.5, -3507,-610.5, -3507,-625)
 
     -- Garden paths alongside the workers' cottages.
     lane(-3448,-722.5, -3395,-722.5)

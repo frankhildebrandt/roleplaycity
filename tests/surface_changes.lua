@@ -21,11 +21,14 @@ function Changes:sample(pixels)
     self.peak = peak
 end
 
--- Count each unstable pixel once, optionally restricted to the bottom rows.
-function Changes:count(row)
+-- Count each unstable pixel once, optionally within a foreground rectangle.
+function Changes:count(row, left, right)
     local start, total = 4*self.width*(row or 0), 0
     for i, n in pairs(self.jumps) do
-        if i > start and n >= 3 then total = total + 1 end
+        if i > start and n >= 3 then
+            local x = ((i-1)/4) % self.width
+            if not left or x >= left and x < right then total = total + 1 end
+        end
     end
     return total
 end

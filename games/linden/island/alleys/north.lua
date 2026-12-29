@@ -2,7 +2,7 @@ return function(plan)
     local function lane(...) plan:lane(1.86, ...) end
 
     -- Customs row. Cut through the gaps between party walls into Kontorbogen.
-    lane(-194,-158, -210.5,-158, -210.5,-198)
+    lane(-194.05,-158, -210.5,-158, -210.5,-198)
     lane(-179,-207, -133,-207)
     lane(-141,-192, -141,-207)
     lane(-97,-205, -84,-205, -84,-209.65)
