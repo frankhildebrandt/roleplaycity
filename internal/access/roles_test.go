@@ -99,15 +99,20 @@ func awaitAdmission(t *testing.T, path, want string) {
 	t.Helper()
 	deadline := time.Now().Add(1500 * time.Millisecond)
 	for {
-		record, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if string(record) == want {
-			return
+		// Opening the old record while it is being replaced can block the rename on Windows.
+		info, err := os.Stat(path)
+		var record []byte
+		if err == nil && info.Size() == int64(len(want)) {
+			record, err = os.ReadFile(path)
+			if err == nil && string(record) == want {
+				return
+			}
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("admission %q, want %q", record, want)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Fatalf("admission %q (%d bytes), want %q", record, info.Size(), want)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
