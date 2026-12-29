@@ -56,10 +56,10 @@ def lens(rig, number):
     x = points[glass, 0]
     assert x.min() < -.05 and x.max() > .05
     assert (x == 0).any() == (number in (26, 27, 29, 35))
-    if number < 18 or number in (34, 35):
+    if number < 18 or number in (34, 35, 38, 39):
         assert (uv[glass] > .5).all()
     else:
-        tint = {36: 20, 37: 19}.get(number, number)
+        tint = {36: 20, 37: 19, 40: 24, 41: 18}.get(number, number)
         row, col = divmod(tint-18, 4)
         assert (np.floor(uv[glass] * [4, 8]) == [col, row]).all()
     return points[glass].tobytes()
@@ -69,18 +69,18 @@ def check():
     size = (ASSETS / "eyewear-catalog.glb").stat().st_size
     assert size < 8 * 2**20
     rig = Library("eyewear-catalog")
-    assert len(rig.meshes) == 72
+    assert len(rig.meshes) == 80
     for body in ("male", "female"):
         assert rig.joints == Library(body).joints
     atlas = np.asarray(Image.open(ASSETS / "eyewear-finishes.png"))
     assert atlas.shape == (768, 768, 4)
     assert ((atlas[:384, :, 3] > 0) & (atlas[:384, :, 3] < 255)).all()
     shapes = set()
-    for number in range(2, 38):
+    for number in range(2, 42):
         frame(rig, number)
         shapes.add(lens(rig, number))
-    assert len(shapes) == 36
-    print(f"PASS eyewear | 36 distinct fronts, temples, head weights, UVs and tints, {size/2**20:.2f} MiB")
+    assert len(shapes) == 40
+    print(f"PASS eyewear | 40 distinct fronts, temples, head weights, UVs and tints, {size/2**20:.2f} MiB")
 
 
 if __name__ == "__main__":

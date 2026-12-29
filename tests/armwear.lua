@@ -13,8 +13,9 @@ local function fit(look)
     local function add(name, texture, kind, color, shape, rig)
         local pack = ""
         if name:match("^gala") then pack = "gala-" end
+        if name:match("^wash") then pack = "wash-" end
         if name:match("^armwear") and look.armwear >= 18 then
-            pack = look.armwear >= 23 and "gala-" or "quarter-"
+            pack = look.armwear == 32 and "wash-" or look.armwear >= 23 and "gala-" or "quarter-"
         end
         assert(not parts[name] and rig == "assets/characters/armwear-" .. pack .. bodies[look.body] .. ".glb")
         local part = {texture = texture, kind = kind, color = color, cuff = targets.outerSleeve, shape = shape}
@@ -28,12 +29,16 @@ local function fit(look)
 end
 
 -- A disabled selection must leave classic gloves and the old rig cache completely alone.
-assert(#Armwear.names == 31 and #Armwear.sides == 3 and #Armwear.ends == 3)
+assert(#Armwear.names == 32 and #Armwear.sides == 3 and #Armwear.ends == 3)
 for _, look in ipairs({{}, {armwear = 1}, {armwear = 10, duty = true}, {armwear = 7, studio = true}}) do
     look.armEnd = 3
     assert(not Armwear.replaces(look) and not next(fit(look)) and not next(files))
 end
 assert(not next(fit({body = 2, build = 5, fitness = 4, outfit = 1, armwear = 4})) and not next(files))
+
+local function hands(cut)
+    return cut == 32 and "wash" or cut >= 23 and "gala" or "arm"
+end
 
 local function check(look)
     local parts = fit(look)
@@ -43,7 +48,7 @@ local function check(look)
         parts[name] = nil
     end
     local function fabric(name)
-        local finish = math.max(0, math.ceil((look.armwear - 22) / 3))
+        local finish = hands(look.armwear) == "gala" and math.ceil((look.armwear - 22) / 3) or 0
         take(name, Fabrics.palette[look.armColor], Fabrics.texture, 15, look.armPrint + finish * 2^20)
     end
     assert(Armwear.replaces(look) == (look.armEnd > 1))
@@ -52,12 +57,12 @@ local function check(look)
         local chosen = look.armSide == 1 or look.armSide == (sign < 0 and 2 or 3)
         assert(Armwear.covered(look, sign) == (look.gloves > 1 or chosen and look.armEnd > 1))
         local allowance = look.gloves > 1 and 3 or 0
-        if chosen and look.armEnd > 1 then allowance = look.armwear >= 23 and 2 or 3 end
+        if chosen and look.armEnd > 1 then allowance = hands(look.armwear) == "gala" and 2 or 3 end
         assert(Armwear.clearance(look, sign) == allowance)
         if chosen then
             fabric("armwear" .. look.armwear .. side)
             if look.armEnd > 1 then
-                local hand = look.armwear >= 23 and "gala" or "arm"
+                local hand = hands(look.armwear)
                 fabric(hand .. (look.armEnd == 2 and "Open" or "Glove") .. side)
             end
         elseif look.armEnd > 1 and look.gloves > 1 then
@@ -96,7 +101,7 @@ local function cuffs(look, left, right)
         local arm = parts["armwear" .. look.armwear .. suffix]
         assert((arm and arm.cuff) == expected)
         if arm then assert(arm.shape == "97:" .. expected) end
-        local hand = parts[(look.armwear >= 23 and "galaGlove" or "armGlove") .. suffix]
+        local hand = parts[hands(look.armwear) .. "Glove" .. suffix]
         assert(hand and not hand.cuff)
     end
     side("L", left)

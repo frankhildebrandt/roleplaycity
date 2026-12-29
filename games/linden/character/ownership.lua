@@ -28,10 +28,10 @@ local function reserve(key, room)
 end
 
 local extensions = {coat = 128, shoeCut = 192}
-local function extend(entry, room)
+local function extend(key, room)
+    local entry = index[key]
     neutral = neutral .. string.rep("0", (room - entry.room) / 4)
-    entry.base, entry.extension = entry.room, #neutral + entry.room / 4
-    entry.room = room
+    index[key] = {room = room, last = #neutral + entry.room / 4, previous = entry}
 end
 
 -- Keep the original bit positions. The extra palette choices follow the entire released block.
@@ -42,18 +42,19 @@ for _, key in ipairs(keys) do
     local entry = index[key]
     if key == "coatClosure" then
         -- Freeze the end of the published accessory block before any new slots are assigned.
-        extend(index.coat, extensions.coat)
-        extend(index.shoeCut, extensions.shoeCut)
+        extend("coat", extensions.coat)
+        extend("shoeCut", extensions.shoeCut)
     end
     if not entry then
         reserve(key, Look.limits[key] > 128 and 132 or Look.limits[key] > 64 and 128 or 64)
     elseif entry.room == 64 and Look.limits[key] > 64 and not extensions[key] then
-        extend(entry, 128)
+        extend(key, 128)
     end
 end
 
--- The original mask byte stays between the hat and the left wrist. Append choices 9 through 16.
-extend(index.mask, 16)
+-- Each block counts backwards from its own end. Keep both published mask bytes in place.
+extend("mask", 16)
+extend("mask", 32)
 
 function Ownership.slot(key)
     return index[key] ~= nil
@@ -62,8 +63,8 @@ end
 -- A record leaves out its neutral rest, so later slots read as empty in every older one.
 local function read(owned, key, value)
     local slot = index[key]
-    local last = slot.base and value > slot.base and slot.extension or slot.last
-    local at = last - math.floor((value - 1) / 4)
+    while slot.previous and value <= slot.previous.room do slot = slot.previous end
+    local at = slot.last - math.floor((value - 1) / 4)
     local digit = tonumber((at > #owned and neutral or owned):sub(at, at), 16)
     return at, digit, 2 ^ ((value - 1) % 4)
 end
@@ -82,9 +83,9 @@ function Ownership.has(owned, key, value)
         local suit = Costumes.suits[value]
         return suit ~= nil and unlocked(owned, "costume", suit)
     end
-    -- A formal pair includes its closed fingers even when bought with an open finish.
+    -- A pair of gloves includes its closed fingers even when bought with an open finish.
     if key == "armEnd" and value == 3 then
-        for cut in pairs(Armwear.gala) do
+        for cut in pairs(Armwear.gloves) do
             if unlocked(owned, "armwear", cut) then return true end
         end
     end

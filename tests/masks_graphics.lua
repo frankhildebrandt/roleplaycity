@@ -39,8 +39,8 @@ local function measure(key, id)
     assert(near:bytes() < 1024^2 and far:bytes() < 256*1024)
     print(("%02d %-18s %7d / %7d bytes"):format(id, Clothing.labels[key][id], near:bytes(), far:bytes()))
 end
-for id = 5, 16 do measure("mask", id) end
-for id = 26, 29 do measure("headwear", id) end
+for id = 5, Look.limits.mask do measure("mask", id) end
+for id = 26, Look.limits.headwear do measure("headwear", id) end
 
 -- Verify both attachment submission and the skinned lens layer, including the hood-off case.
 local function layers(body)

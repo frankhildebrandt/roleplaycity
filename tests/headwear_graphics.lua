@@ -17,7 +17,8 @@ local font = require("engine.client.fonts").new().bold
 local dyes = {7, 1, 15, 8, 9, 6, 5, 12, 14, 10, 8, 11, 1, 6, 3, 13}
 local caps = {1, 94, 47, 14, 54, 4, 39, 128}
 local everyday = {4, 71, 14, 39}
-assert(#Headwear.names == #dyes+#caps+#everyday+1)
+local shops = {2, 14, 42}
+assert(#Headwear.names == #dyes+#caps+#everyday+#shops+1)
 
 local function hair(look)
     local _, parts = Wardrobe.fit(look)
@@ -118,6 +119,16 @@ for view, angle in ipairs({0.52, -1.51, 2.67}) do
 end
 
 window.resize(1260, 1000)
+for view, angle in ipairs({0.39, 1.32, 2.71}) do
+    Studio.sheet(renderer, "betriebsmode-kopf-"..view, 3, 2, function(p, i)
+        local look, cut = Look.neutral(), (i-1)%3+1
+        look.body, look.headwear, look.hatColor = i > 3 and 2 or 1, cut+29, shops[cut]
+        look.hair, look.skin, look.color = view == 3 and 9 or 8, (i+1)%6+1, 3
+        look.profile, look.shape, look.height = (view+i)%3+1, (view-1)*4+1, i+1
+        if view == 2 then look.eyewear, look.frameColor = 32, 3 end
+        return close(p, look, angle)
+    end, function(i, ...) label(Headwear.names[(i-1)%3+30], ...) end)
+end
 for view, angle in ipairs({0, 1.52}) do
     Studio.sheet(renderer, "hats-"..view, 3, 2, function(p, i)
         local look = Look.neutral()
@@ -127,4 +138,4 @@ for view, angle in ipairs({0, 1.52}) do
     end, function(i, ...) label(Clothing.labels.hat[(i-1)%3+2], ...) end)
 end
 assert(not window.visible())
-print("PASS headwear | 28 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")
+print("PASS headwear | 31 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")

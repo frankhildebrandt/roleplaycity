@@ -15,6 +15,7 @@ from eyewear import finishes
 from eyewear.editions import editions
 from eyewear.front import Front
 from eyewear.profiles import CLEAR, SUN
+from eyewear.shops import collection
 from eyewear.temples import temples
 from garments import Library
 from gltf import Wardrobe, normals
@@ -64,7 +65,7 @@ def bake(directory):
     directory.mkdir(parents=True, exist_ok=True)
     finishes.bake(directory / TEXTURE)
     original = (Front(index, cut) for index, cut in enumerate(CLEAR + SUN, 2))
-    for front in chain(original, editions()):
+    for front in chain(original, editions(), collection()):
         index = front.number
         front.build()
         temples(front)

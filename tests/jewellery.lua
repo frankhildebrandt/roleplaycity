@@ -52,7 +52,8 @@ local function trial(key, cut)
     local bought = player.wardrobe
     assert(Ownership.valid(bought) and player.economy.cash == 46 and player.economy.bank == 130)
     if key == "eyewear" then
-        assert(picker.groups[picker.group].name == (cut < 36 and "Klarglas" or "Sonnenbrillen"))
+        local clear = cut == 34 or cut == 35 or cut == 38 or cut == 39
+        assert(picker.groups[picker.group].name == (clear and "Klarglas" or "Sonnenbrillen"))
     else
         assert(#bought == #inventory)
         for _, other in ipairs(slots) do assert(Ownership.has(bought, other, cut) == (key == other)) end
@@ -69,5 +70,5 @@ end
 for _, key in ipairs(slots) do
     for cut = 5, 8 do trial(key, cut) end
 end
-for cut = 34, 37 do trial("eyewear", cut) end
-print("PASS jewellery | legacy codes and inventory, 8192 combinations per layout, 56 separate shop trials and grants")
+for cut = 34, 41 do trial("eyewear", cut) end
+print("PASS jewellery | legacy codes and inventory, 8192 combinations per layout, 60 separate shop trials and grants")

@@ -14,12 +14,24 @@ local record, checksum = Ownership.initial(previous), 0
 for i = 1, #record do checksum = (checksum*131 + record:byte(i)) % 2147483647 end
 assert(#record == 2072 and checksum == 759626982 and Ownership.valid(record))
 
+-- A fingerless purchase also grants Flutgriff's default finish, even without any formal gloves.
+local open = Look.decode(previous)
+open.armwear, open.armEnd = 32, 2
+local bought = Ownership.add(record, open)
+assert(not Ownership.has(record, "armEnd", 3) and Ownership.has(bought, "armEnd", 3))
+Dressing.set(open, "armwear", 32)
+assert(open.armEnd == 2)
+local worn = Look.decode(previous)
+Dressing.set(worn, "armwear", 32)
+assert(worn.armEnd == 3 and Ownership.accept(bought, saved, worn, false, false))
+
 local function browse(code, section, brand, owned)
     local rows = Catalog.rows(5, section)
     local picker = Picker.new(Look.decode(code), rows[1], rows.view, owned)
     for i, group in ipairs(picker.groups) do
         if group.brand == brand or group.name == brand then
-            assert(group.name == (brand == "Abendmode" and brand or "Viertel"))
+            local shops = brand == "Seifenlot" or brand == "Flohgold"
+            assert(group.name == (shops and "Betriebe" or brand == "Abendmode" and brand or "Viertel"))
             picker:filter(i)
             return picker
         end
@@ -42,6 +54,7 @@ local function fitting(p, section, brand, field, first, count)
         picker:choose(i)
         local trial = Look.encode(picker.draft)
         assert(picker.draft[field] == cut and picker:chosen() == picker.ids[i])
+        if field == "armwear" and cut >= 23 then assert(picker.draft.armEnd == 3) end
         picker.history:step(picker, true)
         assert(picker.draft[field] == before)
         picker.history:step(picker, false)
@@ -76,9 +89,12 @@ return function(world)
         fitting(p, 25, "Sielschloss", "belt", 22, 5)
         fitting(p, 26, "Stichlot", "armwear", 18, 5)
         fitting(p, 26, "Abendmode", "armwear", 23, 9)
+        fitting(p, 25, "Flohgold", "belt", 27, 2)
+        fitting(p, 26, "Seifenlot", "armwear", 32, 1)
         local look = Look.decode(p.state.look)
         look.shoeCut, look.belt = 154, 26
-        for _, cut in ipairs({22, 31}) do
+        for _, cut in ipairs({22, 31, 32}) do
+            if cut == 32 then look.belt = 28 end
             Dressing.set(look, "armwear", cut)
             assert(Game.characters.equip(p, Look.encode(look)))
             local nextPlayer = Game.spawn(2, "Local")
@@ -87,5 +103,5 @@ return function(world)
             assert(Game.characters.equip(nextPlayer, Look.encode(saved)))
         end
     end
-    print("PASS quarter and gala | both rigs, 25 free fittings, rollback, released inventory and profile restore")
+    print("PASS quarter, gala and shops | both rigs, 28 free fittings, rollback, released inventory and profile restore")
 end

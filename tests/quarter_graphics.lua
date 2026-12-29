@@ -56,9 +56,9 @@ Studio.sheet(renderer, "viertel-guertel", 5, 2, function(p, i)
     return body == 1 and 2.10 or 1.99, body == 1 and 0.992 or 0.900, 0
 end, function(i, ...) label(Belts.names[22 + (i - 1) % 5], ...) end)
 
--- Browse the last family through the actual editor. Cancelling leaves the original outfit intact.
+-- Browse brand groups through the actual editor. Cancelling leaves the original outfit intact.
 local editor = Editor.new({name = "Mika", hidden = true}, fonts)
-local function gallery(section, index, name)
+local function gallery(section, index, name, brand)
     local original = outfit(2, 3)
     original.shoeCut, original.belt, original.armwear = 148, 21, 17
     local code = Look.encode(original)
@@ -67,8 +67,15 @@ local function gallery(section, index, name)
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker
-    picker:filter(#picker.groups)
-    assert(picker.groups[picker.group].name == "Viertel")
+    if brand then
+        for i, group in ipairs(picker.groups) do
+            if group.brand == brand then picker:filter(i) end
+        end
+        assert(picker.groups[picker.group].brand == brand and picker.groups[picker.group].name == "Betriebe")
+    else
+        picker:filter(#picker.groups)
+        assert(picker.groups[picker.group].name == "Viertel")
+    end
     picker:choose(index)
     assert(Look.encode(picker.draft) ~= code and picker.index == index)
     editor:render(renderer, 0)
@@ -81,6 +88,9 @@ end
 gallery(4, 3, "schuhe")
 gallery(25, 4, "guertel")
 gallery(26, 2, "stulpen")
+gallery(23, 3, "huete", "Schichtkopf")
+gallery(25, 2, "uhr", "Flohgold")
+gallery(26, 1, "waschgang", "Seifenlot")
 local function resize(width, height)
     window.resize(width, height)
     for _ = 1, 3 do
@@ -93,4 +103,7 @@ resize(640, 420)
 lineup("rollen")
 resize(560, 420)
 gallery(4, 6, "kompakt")
-print("PASS quarter | six outfits on both rigs, belt details and three shop galleries")
+gallery(23, 2, "haarband-kompakt", "Schichtkopf")
+gallery(25, 1, "kette-kompakt", "Flohgold")
+gallery(26, 1, "waschgang-kompakt", "Seifenlot")
+print("PASS quarter | six outfits on both rigs, belt details and six shop galleries")

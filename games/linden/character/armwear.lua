@@ -17,16 +17,18 @@ Armwear.ends = {"Hand frei", "Fingerlos", "Vollhandschuh"}
 Armwear.sides = {"Beide", "Links", "Rechts"}
 
 -- Formal gloves share the same three lengths in each fabric, matching armwear/gala.py.
-Armwear.gala = {}
+Armwear.gloves = {}
 local fabrics = {{"Satin", Fabrics.finish.satin}, {"Spitze", Fabrics.finish.lace}, {"Samt", Fabrics.finish.velvet}}
 local hems = {{"Kurz", 1.73}, {"Ellbogen", 1.105}, {"Oper", 0.43}}
 for _, fabric in ipairs(fabrics) do
     for _, hem in ipairs(hems) do
         local cut = #Armwear.names + 1
         Armwear.names[cut] = fabric[1] .. " · " .. hem[1]
-        Armwear.gala[cut] = {finish = fabric[2], hem = hem[2]}
+        Armwear.gloves[cut] = {pack = "gala", finish = fabric[2], hem = hem[2], clearance = 2}
     end
 end
+Armwear.names[32] = "Flutgriff · Waschhandschuh"
+Armwear.gloves[32] = {pack = "wash", finish = 0, hem = 1.325, clearance = 3}
 
 local function active(look)
     return not look.duty and not look.studio and look.armwear ~= 1 and Armwear.names[look.armwear] ~= nil
@@ -38,7 +40,7 @@ end
 
 -- Keep the gown in the fitting mirror if every selected glove clears its sleeves and tuck zone.
 function Armwear.showsDress(look)
-    local cut = Armwear.gala[look.armwear]
+    local cut = Armwear.gloves[look.armwear]
     if not cut or (look.dress or 1) == 1 then return false end
     for sign = -1, 1, 2 do
         if selected(look, sign) and length(look, sign) + 0.15 > cut.hem then return false end
@@ -54,7 +56,8 @@ end
 -- Match the thinner formal shell in millimetres. A classic glove may remain on the opposite side.
 function Armwear.clearance(look, sign)
     if Armwear.replaces(look) and selected(look, sign) then
-        return Armwear.gala[look.armwear] and 2 or 3
+        local glove = Armwear.gloves[look.armwear]
+        return glove and glove.clearance or 3
     end
     return (look.gloves or 1) > 1 and 3 or 0
 end
@@ -84,10 +87,10 @@ end
 function Armwear.fit(look, add, parts, targets)
     if not active(look) then return end
     local body = bodies[look.body]
-    local gala = Armwear.gala[look.armwear]
-    local pack = gala and "gala-" .. body or look.armwear >= 18 and "quarter-" .. body or body
+    local glove = Armwear.gloves[look.armwear]
+    local pack = glove and glove.pack .. "-" .. body or look.armwear >= 18 and "quarter-" .. body or body
     local dye = Fabrics.palette[look.armColor or 1]
-    local pattern = (gala and gala.finish or 0) + (look.armPrint or 1)
+    local pattern = (glove and glove.finish or 0) + (look.armPrint or 1)
     local shape = look.build .. look.fitness
     local replace = Armwear.replaces(look)
     for sign = -1, 1, 2 do
@@ -102,8 +105,8 @@ function Armwear.fit(look, add, parts, targets)
                 targets.outerSleeve = previous
             end
             if replace then
-                local name = (gala and "gala" or "arm") .. (look.armEnd == 2 and "Open" or "Glove") .. side
-                add(name, Fabrics.texture, 15, dye, shape, library(gala and pack or body)).variant = pattern
+                local name = (glove and glove.pack or "arm") .. (look.armEnd == 2 and "Open" or "Glove") .. side
+                add(name, Fabrics.texture, 15, dye, shape, library(glove and pack or body)).variant = pattern
             end
         elseif replace then
             classic(look, add, "armGlove" .. side, parts[1].texture, shape, body)

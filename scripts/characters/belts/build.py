@@ -1,4 +1,4 @@
-"""Bake the two belt libraries from the shipped character, trouser and waist meshes."""
+"""Bake belt libraries from the shipped character, trouser and waist meshes."""
 
 import argparse
 from pathlib import Path
@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from belts import atelier, hardware, leather, quarter, webbing
+from belts import atelier, hardware, leather, quarter, vintage, webbing
 from belts.pattern import Belt
 from belts.waist import Clothing, MORPHS, Waist, share_morphs
 from bottoms.sewing import under_shirt
@@ -25,8 +25,31 @@ CUTS = (
 )
 
 
+def mount(pattern, local, rows, adjustments):
+    """Keep the dimensions of each link and dial and follow the lower strap edge as the legs bend."""
+    if not pattern.hardware:
+        return
+    bounds = np.cumsum([0] + [len(patch) for _, patch, _ in pattern.patches])
+    arc = pattern.edges[0]
+    strap = rows[len(arc):2 * len(arc), 15:]
+    for first, last in pattern.hardware:
+        span = slice(bounds[first], bounds[last])
+        points = rows[span, :3]
+        center = points.mean(axis=0)
+        offset = (local[span] - local[span].mean(axis=0)) / 1000
+        u, _, vt = np.linalg.svd(offset.T @ (points - center))
+        points[:] = center + offset @ (u @ vt)
+        x = local[span, 0].mean()
+        i = arc.searchsorted(x)
+        t = (x - arc[i - 1]) / (arc[i] - arc[i - 1])
+        rows[span, 15:] = strap[i - 1] + t * (strap[i] - strap[i - 1])
+        for values in (rows[:, 3:15], *adjustments.values()):
+            values[span] = values[span].mean(axis=0)
+
+
 def export(library, name, pattern, local, rows, adjustments):
     """Use one opaque draw per belt, with separate strap and buckle dyes on surface 18."""
+    mount(pattern, local, rows, adjustments)
     faces, roles = [], []
     start = 0
     for role, patch, indices in pattern.patches:
@@ -43,9 +66,12 @@ def export(library, name, pattern, local, rows, adjustments):
     library.document["materials"][-1]["alphaMode"] = "OPAQUE"
 
 
-def bake(body, output, quarter_only=False):
+PACKS = {"belts": (2, CUTS), "belts-quarter": (22, quarter.CUTS), "belts-vintage": (27, vintage.CUTS)}
+
+
+def bake(body, output, prefix="belts"):
     """Keep the original waist library independently reproducible."""
-    first, cuts, prefix = (22, quarter.CUTS, "belts-quarter") if quarter_only else (2, CUTS, "belts")
+    first, cuts = PACKS[prefix]
     base = Clothing(body)
     skin = Clothing("underwear-" + body)
     hip = base.joints["pelvis"][1][1]
@@ -70,7 +96,7 @@ def bake(body, output, quarter_only=False):
         rows = modern.fit(local, 36, pattern.edges)
         low = baggy.fit(local, 23, pattern.edges)[:, :3]
         raised = cycle.fit(local, 49, pattern.edges)[:, :3]
-        if quarter_only and body == "male":
+        if prefix != "belts" and body == "male":
             raised += 0.0007 * cycle.radial(local[:, 0])
         tuck = under_shirt(np.vstack((hem, rows[:, :3])), [0], hip)[1:]
         export(library, f"belt{number}", pattern, local, rows, {
@@ -93,8 +119,13 @@ def bake(body, output, quarter_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    parser.add_argument("--quarter", action="store_true", help="Bake only the separate library for cuts 22–26.")
+    pack = parser.add_mutually_exclusive_group()
+    pack.add_argument("--quarter", dest="pack", action="store_const", const="belts-quarter",
+                      help="Bake only the separate library for cuts 22–26.")
+    pack.add_argument("--vintage", dest="pack", action="store_const", const="belts-vintage",
+                      help="Bake the button chains and pocket watch, cuts 27–28.")
+    parser.set_defaults(pack="belts")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    total = sum(bake(body, args.output, args.quarter) for body in ("male", "female"))
+    total = sum(bake(body, args.output, args.pack) for body in ("male", "female"))
     assert total < 8 * 2**20, total

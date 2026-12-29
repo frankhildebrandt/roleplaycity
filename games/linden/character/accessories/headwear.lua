@@ -5,6 +5,8 @@ local Winter = require("games.linden.character.accessories.hat_winter")
 local Festival = require("games.linden.character.accessories.hat_festival")
 local Baseball = require("games.linden.character.accessories.hat_baseball")
 local Everyday = require("games.linden.character.accessories.hat_everyday")
+local Shops = require("games.linden.character.accessories.hat_shops")
+local knot = require("games.linden.character.accessories.hat_knot")
 local Headwear = {names = {"Standard"}, tilt = {}}
 local cuts = {}
 
@@ -44,6 +46,9 @@ add(models[26].label, Everyday.docker)
 add(models[27].label, Everyday.patrol, 0.080)
 add(models[28].label, Everyday.slouch)
 add(models[29].label, Everyday.porkpie, 0.045)
+add(models[30].label, Shops.chef)
+add(models[31].label, knot)
+add(models[32].label, Shops.bowler, 0.035)
 
 function Headwear.worn(look)
     return (look.headwear or 1) > 1 or (look.hat or 1) > 1

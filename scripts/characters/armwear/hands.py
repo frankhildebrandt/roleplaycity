@@ -9,6 +9,17 @@ from underwear.finish import garment
 from underwear.panels import BAND, Panels, SKIN
 
 
+def fitted(arm):
+    """Remove the sports cuff where a separately cut sleeve will overlap the wrist."""
+    model = arm.model
+    source = model.gloves
+    keep = (source.points[:, 0] * arm.sign > 0) & (source.uv[:, 1] >= -0.0301)
+    faces = source.faces[keep[source.faces].all(axis=1)]
+    values = dict(points=source.points, weights=source.weights, fabric_uv=source.uv, **source.deltas)
+    block = SimpleNamespace(library=model.library, deltas=source.deltas)
+    return Panels(faces, source.uv[faces], values), block
+
+
 def glove(arm):
     """Reuse the split glove for the full fabric hand and the untouched opposite classic glove."""
     model = arm.model

@@ -27,6 +27,11 @@ def material(lib, name, part):
     assert not secondary.any() and (np.ptp(roles[part.faces], axis=1) == 0).all()
     assert 1 in roles and set(roles) & {0, 8} and set(roles) <= {0, 1, 2, 3, 4, 6, 8}
     assert part.faces.max() < len(part.points) < 65536
+    if name.endswith("28"):
+        face = part.points[roles == 6]
+        radii = np.linalg.norm(face - face.mean(axis=0), axis=1)
+        assert len(face) == 41 and np.isclose(radii, 0.0215, atol=1e-6).sum() == 40
+        assert not np.ptp(part.keys[roles == 6, 3:], axis=0).any()
 
 
 def straps(part, count):
@@ -70,7 +75,7 @@ def shapes(lib, name, part, bands, fits):
                 assert width[:, :, 1].min() > 0 and np.linalg.norm(width, axis=2).min() > 0.008
 
 
-def clearance(belts, quarter, body, origin):
+def clearance(belts, quarter, vintage, body, origin):
     """Measure the original plain strap and each new band on 180 rays, excluding buckles and trim."""
     base, skin, modern = (Library(prefix + body) for prefix in ("", "underwear-", "bottoms-"))
     gaps = []
@@ -85,8 +90,8 @@ def clearance(belts, quarter, body, origin):
     @cache
     def bands(prefix, fit, level):
         samples = []
-        for cut in (2, 22, 23, 24, 25, 26):
-            lib = belts if cut == 2 else quarter
+        for cut in (2, 22, 23, 24, 25, 26, 27, 28):
+            lib = belts if cut == 2 else quarter if cut < 27 else vintage
             name = prefix + str(cut)
             points, faces, offsets = lib.garment(name)
             columns = straps(Part(lib, name), 1).shape[-1]
@@ -138,12 +143,14 @@ def designs(base, belts, cuts):
 def check(body):
     base, belts = Library(body), Library("belts-" + body)
     quarter = Library("belts-quarter-" + body)
+    vintage = Library("belts-vintage-" + body)
     origin = np.array([0, -base.bind[base.joints.index("pelvis"), 13], -0.026])
     patterns = list(designs(base, belts, range(2, 22)))
     patterns.extend(designs(base, quarter, range(22, 27)))
-    assert len(set(patterns)) == 25
-    low, middle, high = clearance(belts, quarter, body, origin)
-    print(f"PASS {body} | 25 belts, 63 shapes, standing and seated, 37 lower garments, "
+    patterns.extend(designs(base, vintage, range(27, 29)))
+    assert len(set(patterns)) == 27
+    low, middle, high = clearance(belts, quarter, vintage, body, origin)
+    print(f"PASS {body} | 27 belts, 63 shapes, standing and seated, 37 lower garments, "
           f"outer surface min/median/max {low:.1f}/{middle:.1f}/{high:.1f} mm")
     return patterns
 
@@ -153,5 +160,7 @@ if __name__ == "__main__":
     assert size < 8 * 2**20, size
     extra = sum((ASSETS / f"belts-quarter-{body}.glb").stat().st_size for body in ("male", "female"))
     assert extra < 3 * 2**20, extra
+    vintage = sum((ASSETS / f"belts-vintage-{body}.glb").stat().st_size for body in ("male", "female"))
+    assert vintage < 4 * 2**20, vintage
     assert check("male") == check("female")
-    print(f"PASS belts | {size + extra} bytes")
+    print(f"PASS belts | {size + extra + vintage} bytes")

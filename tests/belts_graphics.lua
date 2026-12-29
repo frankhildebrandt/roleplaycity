@@ -12,7 +12,7 @@ assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
-local dyes = {6, 9, 6, 6, 6, 11, 3, 3, 4, 5, 14, 12, 16, 6, 8, 9, 15, 3, 11, 1, 39, 3, 1, 14, 49}
+local dyes = {6, 9, 6, 6, 6, 11, 3, 3, 4, 5, 14, 12, 16, 6, 8, 9, 15, 3, 11, 1, 39, 3, 1, 14, 49, 43, 42}
 assert(#dyes == #Belts.names - 1)
 
 local function outfit(body, cut)
@@ -102,6 +102,27 @@ local function sheet(body, mode, pose)
 end
 
 for body = 1, 2 do
+    Studio.sheet(renderer, "belts-flohgold-" .. body, 3, 2, function(p, i)
+        local column = (i - 1) % 3 + 1
+        local look = outfit(body, i <= 3 and 27 or 28)
+        look.buckleColor = 62
+        local height = body == 1 and 0.974 or 0.883
+        p.yaw, p.id = 0.04, 1
+        if column == 2 then
+            look.bottom, look.trousers, p.yaw = 1, 2, 0.37
+            look.build, look.fitness = body == 1 and 9 or 1, body == 1 and 7 or 1
+            p.speed, p.distance, height = 1.55, 0.35, height - 0.024
+        elseif column == 3 then
+            p.state.sitting, p.yaw, p.tilt = true, 0.18, math.rad(-34)
+            height = height - Stature.seatDrop(body, 1) - 0.05
+        end
+        p.state.look = Look.encode(look)
+        return column == 2 and 1.23 or 1.65, height, 0
+    end)
+end
+if arg[3] == "vintage" then return end
+
+for body = 1, 2 do
     for cut = 2, #Belts.names do check(body, cut) end
     sheet(body, "front", function() end)
     sheet(body, "classic", function(p, look, i)
@@ -122,4 +143,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS belts | two rigs, 25 designs, separate dyes, mesh cache, walking, sitting and outerwear")
+print("PASS belts | two rigs, 27 designs, separate dyes, mesh cache, walking, sitting and outerwear")

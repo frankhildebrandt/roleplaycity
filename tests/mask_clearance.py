@@ -61,7 +61,8 @@ def check(nose):
         total += len(values)
         hits += np.isfinite(gap).sum()
     per_cut = 64 * 17 * 9 if nose else 5 * 29 * 21
-    assert total == 2 * 3 * 2 * 12 * 2 * per_cut and hits > total * .85
+    combinations = 2 * 14 + 4 * 2
+    assert total == 2 * 3 * combinations * 2 * per_cut and hits > total * .85
     print(f"PASS mask panels | {total} samples, {hits} skin hits, {closest:.2f} mm minimum clearance")
 
 

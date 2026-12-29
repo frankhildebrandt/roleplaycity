@@ -4,6 +4,19 @@ local Studio = require("tests.armwear_studio")
 
 Studio.open()
 if arg[3] == "gala" then return require("tests.gala_graphics") end
+Studio.sheet("waschgang", 4, 2, function(look, view, i)
+    local j = (i - 1) % 4 + 1
+    look.body = i <= 4 and 1 or 2
+    look.armwear, look.armEnd, look.armColor = 32, 3, 60
+    view.hand, view.left = j == 2 or j == 3, j == 3
+    if j == 3 then view.emote, view.angle = 1, 0.25 end
+    if j == 4 then
+        look.armSize, look.fitness, look.build = 9, 7, 9
+        view.frames, view.angle = 42, 0.87
+    end
+    return ({"Flutgriff", "Fingerkuppen", "Winken", "Laufen"})[j]
+end)
+if arg[3] == "wash" then return end
 local colors = {24, 1, 47, 6, 95, 3, 49, 11, 2, 10, 9, 83, 27, 6, 9, 14}
 local ends = {1, 2, 2, 1, 3, 2, 1, 3, 3, 2, 1, 1, 2, 3, 2, 1}
 for body = 1, 2 do
@@ -83,4 +96,4 @@ end)
 
 require("tests.armwear_pixels")
 require("tests.gala_graphics")
-print("PASS armwear | 30 cuts, both rigs, full fingers, gestures and extreme figures")
+print("PASS armwear | 31 cuts, both rigs, full fingers, gestures and extreme figures")

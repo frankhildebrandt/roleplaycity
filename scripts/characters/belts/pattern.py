@@ -1,5 +1,7 @@
 """Cut rolled straps and small hardware in unwrapped millimetres. Positive Z faces out."""
 
+from contextlib import contextmanager
+
 import numpy as np
 
 from footwear.geometry import Geometry, strips
@@ -24,6 +26,17 @@ def rounded(x, y, width, height, radius, steps=3):
 
 class Belt(Geometry):
     edges = None
+
+    def __init__(self):
+        super().__init__()
+        self.hardware = []
+
+    @contextmanager
+    def rigid(self):
+        """Bind the patches of one metal object to a single point on the moving belt."""
+        start = len(self.patches)
+        yield
+        self.hardware.append((start, len(self.patches)))
 
     def strap(self, width, role=MAIN, y=0, z=6, shape=None, count=48):
         """Close the cross-section through the trousers so the edges sit flush."""

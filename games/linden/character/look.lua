@@ -92,12 +92,13 @@ local codec = Details.new(details, Look.limits, neutral)
 local function radix(key)
     return Details.base[key] or Look.limits[key]
 end
-local combinations = {}
+local combinations, maskGroup, maskStride = {}
 for i, group in ipairs(groups) do
     local n = 1
     for _, key in ipairs(group) do n = n * (key == "hair" and extended or radix(key)) end
     assert(n <= 64, group[1])
     combinations[i] = n
+    if group[1] == "mask" then maskGroup, maskStride = i, n / radix("mask") end
 end
 
 -- Return an escaped cut and the position of its last symbol.
@@ -122,7 +123,9 @@ local function validate(code, look)
         hair, base = readHair(code)
         if not hair or hair > Look.limits.hair then return end
     end
-    if codec.read(code, base, look) then return base, hair end
+    -- Include the two low bits when validating a partially filled block of mask IDs.
+    local mask = math.floor(symbols.index[code:byte(maskGroup)] / maskStride)
+    if codec.read(code, base, look, mask) then return base, hair end
 end
 
 function Look.valid(code)

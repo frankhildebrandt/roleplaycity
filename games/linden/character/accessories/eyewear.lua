@@ -29,6 +29,10 @@ series("bogenkoje", 34, {{"Flicksteg", 30}})
 series("flutlauf", 35, {{"Spanflug", 30}})
 series("kaimetrik", 36, {{"Spätkurs", 18}})
 series("faltlicht", 37, {{"Rang Eins", 32}})
+series("kaimetrik", 38, {{"Kleindruck", 26}})
+series("flutlauf", 39, {{"Gischtfang", 32}})
+series("bogenkoje", 40, {{"Ofenexpress", 32}})
+series("faltlicht", 41, {{"Samstagsball", 28}})
 
 function Eyewear.rim(look)
     local drop = rims[look.eyewear] or 0
@@ -58,7 +62,7 @@ function Eyewear.fit(look, add, parts, targets, animated)
     local texture = "eyewear-finishes.png"
     local shape = fitHead(look, targets)
     add("eyewearFrame" .. cut, texture, 9, Fabrics.palette[look.frameColor] or Fabrics.palette[1], shape, rig)
-    local clear = cut < 18 or cut == 34 or cut == 35
+    local clear = cut < 18 or cut == 34 or cut == 35 or cut == 38 or cut == 39
     add("eyewearLens" .. cut, texture, 9, nil, shape, rig).variant = clear and 1 or 0
     targets.eyewearShort, targets.eyewearInset, targets.eyewearWide = nil, nil, nil
     targets.eyewearReach, targets.eyewearEar = nil, nil

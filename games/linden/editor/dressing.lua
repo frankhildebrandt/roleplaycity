@@ -121,7 +121,7 @@ function Dressing.set(look, key, value)
         end
     end
     look[key] = value
-    if key == "armwear" and Armwear.gala[value] then
+    if key == "armwear" and Armwear.gloves[value] then
         look.armEnd = 3
     elseif key == "glasses" and value > 1 then
         look.eyewear = 1

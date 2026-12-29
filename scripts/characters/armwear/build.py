@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from armwear import evening, gala, openwork, quarter, sport
+from armwear import evening, gala, openwork, quarter, sport, wash
 from armwear.hands import fingerless, glove
 from armwear.mesh import Sleeve
 from armwear.rig import Arm, Layers
@@ -22,11 +22,14 @@ CUTS = (
 )
 
 
-PACKS = {"armwear": (2, CUTS), "armwear-quarter": (18, quarter.CUTS), "armwear-gala": (23, gala.CUTS)}
+PACKS = {
+    "armwear": (2, CUTS), "armwear-quarter": (18, quarter.CUTS),
+    "armwear-gala": (23, gala.CUTS), "armwear-wash": (32, (wash.gauntlet,)),
+}
 
 
 def bake(body, output, prefix="armwear"):
-    """Keep the original hand finishes and the slimmer formal gloves in their own libraries."""
+    """Keep the original, evening and laundry hand finishes in their own libraries."""
     first, cuts = PACKS[prefix]
     model = Layers(body)
     for sign in (-1, 1):
@@ -35,6 +38,8 @@ def bake(body, output, prefix="armwear"):
             fingerless(arm, glove(arm))
         elif prefix == "armwear-gala":
             gala.hands(arm)
+        elif prefix == "armwear-wash":
+            wash.hands(arm)
         for index, pattern in enumerate(cuts, first):
             sleeve = Sleeve(arm)
             pattern(sleeve)
@@ -53,6 +58,8 @@ if __name__ == "__main__":
                       help="Bake only the separate library for cuts 18–22.")
     pack.add_argument("--gala", dest="pack", action="store_const", const="armwear-gala",
                       help="Bake only the formal gloves and cuts 23–31.")
+    pack.add_argument("--wash", dest="pack", action="store_const", const="armwear-wash",
+                      help="Bake the laundry gloves and cuff 32.")
     parser.set_defaults(pack="armwear")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

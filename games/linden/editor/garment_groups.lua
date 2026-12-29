@@ -85,18 +85,20 @@ local groups = {
         group("Fest", 11, 12, 16, 17),
     },
     eyewear = {
-        group("Klarglas", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 34, 35),
-        group("Sonnenbrillen", 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 36, 37),
+        group("Klarglas", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 34, 35, 38, 39),
+        group("Sonnenbrillen", 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 36, 37, 40, 41),
     },
     belt = {
         group("Leder", 1, 2, 3, 4, 5, 6, 7), group("Metall", 8, 9, 10, 11),
         group("Funktion", 12, 13, 14, 15, 16), group("Schmuck", 17, 18, 19, 20, 21),
+        {name = "Betriebe", brand = "Flohgold", ids = {27, 28}},
         {name = "Viertel", brand = "Sielschloss", ids = {22, 23, 24, 25, 26}},
     },
     armwear = {
         group("Sport", 1, 2, 3, 4, 5), group("Club", 6, 7, 8, 9, 15, 16),
         group("Zierstulpen", 10, 11, 12, 13, 14, 17),
         group("Abendmode", 23, 24, 25, 26, 27, 28, 29, 30, 31),
+        {name = "Betriebe", brand = "Seifenlot", ids = {32}},
         {name = "Viertel", brand = "Stichlot", ids = {18, 19, 20, 21, 22}},
     },
 }

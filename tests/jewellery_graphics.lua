@@ -86,7 +86,9 @@ local function sheet(name, setup, distance)
             look.hair, look.skin = body == 1 and 3 or 6, ({2, 4, 5, 3})[i]
             local key, cut, yaw, span, joint, down, front = setup(look, i, body)
             local preview = trial(look, key, cut)
-            if key ~= "eyewear" then measure(preview.avatar, Clothing.labels[key][cut]) end
+            if key ~= "eyewear" and key ~= "armwear" and key ~= "belt" then
+                measure(preview.avatar, Clothing.labels[key][cut])
+            end
             overlay.clip(x, y, 420, 428)
             draw(preview, x+210, y+195, yaw, span, joint, down, front, distance)
             overlay.rect(x, y+390, 420, 38, 0, 0x10232b)
@@ -114,6 +116,42 @@ sheet("brillensitz", function(look, i, body)
     look.hat, look.mask, look.ears = 2, 2 + i%3, body == 1 and 1 or 7
     look.nose, look.depth, look.bridge, look.noseLength = 9, 7, 7, 1
     return "eyewear", i+33, body == 1 and 1.18 or -.33, .28, nil, 0, .11
+end)
+
+sheet("betriebe", function(look, i, body)
+    look.frameColor = ({62, 14, 6, 9})[i]
+    look.headwear, look.hatColor = ({32, 31, 30, 32})[i], ({43, 14, 2, 42})[i]
+    look.mask = ({18, 17, 1, 18})[i]
+    look.profile, look.shape, look.ears = (i+body)%3+1, body == 1 and 1 or 9, 7
+    look.nose, look.depth, look.bridge, look.noseLength = 9, 7, 7, 1
+    return "eyewear", i+37, body == 1 and .18 or -.76, .39, nil, 0, .085
+end)
+
+sheet("ladenbrillen", function(look, i, body)
+    look.frameColor = ({19, 82, 39, 3})[i]
+    return "eyewear", i+37, body == 1 and -.14 or 1.16, .225, nil, 0, .124
+end)
+
+-- Reproduce the catalogue using actual fittings, with a matching detail below each portrait.
+sheet("betriebsmode", function(look, i, row)
+    look.body = i%2+1
+    look.hair, look.color = ({8, 3, 5, 6})[i], ({3, 2, 1, 7})[i]
+    look.frameColor, look.skin = ({14, 6, 9, 62})[i], ({3, 4, 2, 5})[i]
+    local frame = ({39, 40, 41, 38})[i]
+    if row == 1 then
+        look.headwear, look.hatColor = ({31, 30, 32, 1})[i], ({14, 2, 42, 1})[i]
+        look.mask = ({17, 1, 18, 1})[i]
+        return "eyewear", frame, ({-.48, .26, .35, -.25})[i], i == 4 and .32 or .40, nil, 0, .085
+    end
+    look.eyewear = frame
+    if i == 1 then
+        look.armColor = 60
+        return "armwear", 32, 1.25, .42, "hand_r", .008
+    elseif i == 4 then
+        return "mask", 18, .56, .26, nil, .038, .121
+    end
+    look.trousers, look.beltColor, look.buckleColor = 2, i == 2 and 42 or 43, 62
+    return "belt", i == 2 and 28 or 27, i == 2 and .35 or -.08, .39, nil, .732, .087
 end)
 
 sheet("hals", function(look, i, body)

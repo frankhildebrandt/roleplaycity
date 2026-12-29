@@ -55,9 +55,9 @@ local function sweep(body, profile, face)
         end
     end
     io.write("\n")
-    for _, frame in ipairs({1, 32}) do
+    for _, frame in ipairs({1, 32, 38, 39, 40, 41}) do
         look.eyewear = frame
-        for id = 5, 16 do
+        for id = frame >= 38 and 17 or 5, Look.limits.mask do
             look.mask = id
             sample(look, false)
             sample(look, true)

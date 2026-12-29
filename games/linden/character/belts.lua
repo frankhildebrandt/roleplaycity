@@ -12,6 +12,7 @@ Belts.names = {
     "Segeltuch", "Sprintclip", "Koppel", "Werkzeuggurt", "Laufgurt",
     "Wickelschärpe", "Quastenkordel", "Art déco", "Schnürmieder", "Mond und Sterne",
     "Hammerbügel", "Kesselring", "Stoßnaht", "Doppelfach", "Onyxspange",
+    "Knopfkette", "Zehn nach Zehn · Taschenuhr",
 }
 
 -- Surface 18 shares the two dyes, leather gloss, brushed metal and woven grain of the footwear.
@@ -53,7 +54,7 @@ function Belts.fit(look, add, parts, targets, animated)
     local prefix, key = waist(look)
     if not prefix then return end
     local body = bodies[look.body]
-    local pack = cut >= 22 and "quarter-" .. body or body
+    local pack = cut >= 27 and "vintage-" .. body or cut >= 22 and "quarter-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/belts-" .. pack .. ".glb")
     local covered = key ~= "underShirt" and (not Pieces.midriff(look.top or 1) or (look.vest or 1) > 1)
     local shape = look.build .. look.fitness .. (key or "") .. (covered and "underTop" or "")

@@ -32,7 +32,7 @@ local function fitting(picker, id)
     preview.player.state.look = preview:selection(look)
     if cat.field == "briefs" and (id == 14 or id == 15 or id >= 22 and id <= 29) then
         preview.view, preview.player.yaw = "briefsBack", math.pi
-    elseif (cat.field == "armwear" or cat.field == "armEnd") and Armwear.gala[look.armwear] then
+    elseif (cat.field == "armwear" or cat.field == "armEnd") and Armwear.gloves[look.armwear] then
         local left = look.armSide == 2
         preview.view, preview.player.yaw = left and "galaL" or "galaR", left and -1.2 or 1.2
     end

@@ -41,21 +41,25 @@ local function layout(keys, limits, defaults, extended, fine)
         bits = bits + count
     end
     assert(fine or bits == 549, "Released outfit layout changed")
-    for _, key in ipairs(high) do
-        local count = key == "mask" and 2 or 1
-        local base = Details.base[key]
+    local function append(key, base, count)
         local limit = 2^count
-        assert(limits[key] == base * limit, key)
         slots[#slots+1] = {key = key, bits = count, mask = limit - 1, scale = 1, base = base, default = 0, limit = limit}
         bits = bits + count
     end
+    for _, key in ipairs(high) do
+        if key ~= "mask" then assert(limits[key] == 8, key) end
+        append(key, Details.base[key], key == "mask" and 2 or 1)
+    end
+    -- Leave both published mask bits before the jewellery. Bit five follows the socks.
+    assert(limits.mask <= 32)
+    append("mask", 16, 1)
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= 136, "Character exceeds state budget")
     return slots, maxSize
 end
 
 local function stored(value, slot)
-    return slot.base and math.ceil(value / slot.base) or value
+    return slot.base and math.floor((value - 1) / slot.base) % slot.limit + 1 or value
 end
 
 function Details.new(keys, limits, defaults)
@@ -102,7 +106,7 @@ function Details.new(keys, limits, defaults)
     end
 
     -- Missing high bits have value zero, which restores the neutral value of each omitted field.
-    function codec.read(code, base, look)
+    function codec.read(code, base, look, mask)
         local size = #code - base
         local prefix = code:sub(base + 1, base + 1)
         local slots, maxSize = classic, classicSize
@@ -138,6 +142,11 @@ function Details.new(keys, limits, defaults)
             if n >= larger[i].limit or n % 1 ~= 0 then fine = true end
             if n >= 64 and extra[slot.key] then extended = true end
             if n >= 64 or i > released and n * slot.scale ~= slot.default then needed = true end
+            if slot.key == "mask" then
+                mask = mask + n * slot.base
+                if mask >= limits.mask then return false end
+                n = math.floor(mask / Details.base.mask)
+            end
             if look then look[slot.key] = n + 1 end
             count, buffer = count - slot.bits, bit.rshift(buffer, slot.bits)
         end

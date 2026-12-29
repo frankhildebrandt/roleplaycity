@@ -25,12 +25,12 @@ local function change(status)
 end
 
 -- Failed purchases cannot grant an item. Every confirmed cut is independently wearable at home.
-for mask = 5, 16 do
+for mask = 5, Look.limits.mask do
     local before, owned = player.state.look, player.wardrobe
     Dressing.set(look, "mask", mask)
     assert(not Ownership.has(owned, "mask", mask))
     change("denied")
-    look.eyewear, look.headwear, look.hatColor = mask+2, 26+mask%4, 97+mask
+    look.eyewear, look.headwear, look.hatColor = 38+mask%4, 26+mask%7, 97+mask
     local origin = Atlas.targets.wind.origin
     local angle = math.rad(origin.yaw)
     player.x, player.z = origin.x - math.sin(angle)*3, origin.z - math.cos(angle)*3
@@ -59,8 +59,9 @@ assert(#record <= require("engine.profiles").limit)
 local restored = Game.spawn(2, "Mika")
 assert(Game.profile.restore(sim.world, restored, {}, record, Game.radius))
 assert(restored.wardrobe == player.wardrobe and restored.state.look == player.state.look)
-for id = 5, 16 do assert(Ownership.has(restored.wardrobe, "mask", id)) end
-for id = 26, 29 do assert(Ownership.has(restored.wardrobe, "headwear", id)) end
+for id = 5, Look.limits.mask do assert(Ownership.has(restored.wardrobe, "mask", id)) end
+for id = 26, 32 do assert(Ownership.has(restored.wardrobe, "headwear", id)) end
+for id = 38, 41 do assert(Ownership.has(restored.wardrobe, "eyewear", id)) end
 
 -- Face closeups lift a costume temporarily. Full-body mode keeps its head in place.
 local preview = setmetatable({zoom = 1}, Preview)
@@ -75,4 +76,4 @@ for _, pair in ipairs({{12, 1}, {17, 1}, {18, 1}, {19, 1}, {1, 3}, {1, 4}, {1, 5
     preview.view = "full"
     assert(preview:selection(look) == saved and Look.encode(look) == saved)
 end
-print(("%d masks, four everyday hats, %d-byte profile, unchanged balance"):format(Look.limits.mask-4, #record))
+print(("%d masks, seven hats, four frames, %d-byte profile, unchanged balance"):format(Look.limits.mask-4, #record))

@@ -16,12 +16,22 @@ return {
             colors = {0x251633, 0x72f4d8, 0xde628f}, slogan = "Erst die Niete. Dann der Bass.",
             models = {"Nietenleder", "Schrägzip", "Lichtpuls", "Kettenschleier"},
         },
+        {
+            name = "Nahtpause", pack = "nahtpause", category = "Betriebe", first = 17,
+            colors = {0x114952, 0x77ded0, 0xffe6c1}, slogan = "Ein Lächeln erkennt man auch an den Augen.",
+            models = {"Spülgang", "Restmuster"},
+        },
     },
     hats = {
         {
             name = "Deichfalte", pack = "deichfalte", category = "Alltag", first = 26,
             colors = {0x334346, 0xb66843, 0xe1caaa}, slogan = "Vom ersten Kutter bis zur letzten Bahn.",
             models = {"Dockermütze", "Feldkappe", "Langbeanie", "Porkpie"},
+        },
+        {
+            name = "Schichtkopf", pack = "schichtkopf", category = "Betriebe", first = 30,
+            colors = {0x392336, 0xe9553b, 0xffd796}, slogan = "Der Ofen ist heiß. Der Kopf bleibt kühl.",
+            models = {"Ofenmütze", "Schaumschleife", "Fundfilz"},
         },
     },
 }

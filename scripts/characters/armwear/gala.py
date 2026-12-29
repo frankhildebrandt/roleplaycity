@@ -1,35 +1,28 @@
 """Fit three lengths of satin, floral lace and velvet on the two adult arm blocks."""
 
 from functools import partial
-from types import SimpleNamespace
 
 import numpy as np
 
-from armwear.hands import open_fingers
+from armwear.hands import fitted, open_fingers
 from armwear.mesh import WRIST, ring
 from complexion import fade
 from dresses.shell import unit
 from gltf import normals
 from layers_mesh import relax
 from underwear.finish import garment
-from underwear.panels import BAND, CLOTH, Panels, STITCH
+from underwear.panels import BAND, CLOTH, STITCH
 
 
 def hands(arm):
     """Remove the sports cuff and slim its shell while retaining all fifteen finger joints."""
-    model = arm.model
-    source = model.gloves
-    keep = (source.points[:, 0] * arm.sign > 0) & (source.uv[:, 1] >= -0.0301)
-    faces = source.faces[keep[source.faces].all(axis=1)]
-    values = dict(points=source.points, weights=source.weights, fabric_uv=source.uv, **source.deltas)
-    block = SimpleNamespace(library=model.library, deltas=source.deltas)
-    piece = Panels(faces, source.uv[faces], values)
+    piece, block = fitted(arm)
     outward = unit(relax(normals(piece.points, piece.faces), piece.faces, 3))
     piece.values["outer"] = piece.points - 0.00125 * outward
     piece.values["normal"] = normals(piece.values["outer"], piece.faces)
     piece.points[:] -= 0.0038 * outward
     garment(piece, block, "galaGlove" + arm.side)
-    open_fingers(piece, model.joints)
+    open_fingers(piece, arm.model.joints)
     garment(piece, block, "galaOpen" + arm.side)
 
 
