@@ -128,7 +128,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               cape
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion prop_catalog gestures
-              avenue_crowns sea gardens alleys influence
+              avenue_crowns sea gardens alleys influence summer
               neighbours collection footwear
               outfit_layers separates wardrobe_fit workwear
               stege swimwear

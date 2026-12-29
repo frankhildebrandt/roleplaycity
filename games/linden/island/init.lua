@@ -16,6 +16,7 @@ local walkways = require("games.linden.walkways.solids")
 local Nature = require("games.linden.scenery.nature")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
+local Summer = require("games.linden.places.summer.grounds")
 local Island = {}
 local abs = math.abs
 
@@ -65,6 +66,7 @@ local function touches(site, x, z, pad)
 end
 
 local function clear(x, z, radius)
+    if x > 3000 and Summer.at(x, z, radius) then return false end
     if not Cape.clear(x, z, radius) then return false end
     if not Corners.clear(x, z, radius) or Forecourts.paved(x, z, radius + 1.5) then return false end
     if not Gardens.clear(x, z, radius) then return false end
@@ -89,6 +91,8 @@ local names = {
 }
 
 local function location(x, z, biome)
+    local beach = Summer.at(x, z, 24)
+    if beach then return beach.name end
     for _, plot in ipairs(Atlas.plots) do
         if touches(plot, x, z, 2) then return plot.id .. " · " .. plot.name end
     end

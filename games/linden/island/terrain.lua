@@ -6,6 +6,8 @@ local Surface = require("games.linden.island.streets.surface")
 local grade = require("games.linden.island.grade")
 local buildings = require("games.linden.island.buildings")
 local Forecourts = require("games.linden.island.forecourts")
+
+local Summer = require("games.linden.places.summer.grounds")
 local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
 local Terrain = {step = 2, sea = -3, bed = require("games.linden.island.cellar").bed}
 
@@ -117,6 +119,8 @@ for _, site in pairs(require("games.linden.places.stories.sites")) do
     platform(site.x, site.z, 2*site.rx, 2*site.rz, site.y or natural(site.x, site.z), site.blend)
 end
 require("games.linden.places.fishery.shore").grade(platform, natural)
+
+Summer.grade(platform, natural)
 local market = Atlas.targets.baudi.origin
 local function yard(x, z)
     return abs(x - market.x) <= 48 and z >= market.z - 53 and z <= market.z + 33
@@ -183,6 +187,7 @@ end
 local block = require("games.linden.island.blocks")
 local function biome(x, z, y, distance)
     if distance < 0 then return "sea" end
+    if x > 3000 and Summer.sand(x, z) then return "sand" end
     if forecourt(x, z) or paved(x, z) or Forecourts.paved(x, z, 0) then return "town" end
     local surface = block(x, z)
     if surface then return surface end

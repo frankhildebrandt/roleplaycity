@@ -12,19 +12,34 @@ local a, b = client(arg[2], arg[3]), client(arg[4], arg[5])
 local world = require("engine.world").new(Game.layout)
 Game.prepare(world)
 b.replication = Game.replication.receiver(world)
-local sentA = opus.Encoder.new():encode(Signal.frame(18))
-local sentB = opus.Encoder.new():encode(Signal.frame(71))
-local heardA, heardB = false, false
+-- Verify each direction separately using actual packets from a short synthetic burst.
+local function probe(offset)
+    local encoder, pending = opus.Encoder.new(), {}
+    local probe = {heard = 0}
+    function probe.send(client, i)
+        local payload = encoder:encode(Signal.frame(offset + i))
+        pending[payload] = true
+        client:voice(payload)
+    end
+    function probe.receive(payload)
+        assert(pending[payload], "Unexpected or duplicate voice packet")
+        pending[payload] = nil
+        probe.heard = probe.heard + 1
+    end
+    return probe
+end
+
+local fromA, fromB = probe(17), probe(70)
 local function await(condition)
     local deadline = clock.now() + 5
     repeat
         a:poll(function(id, gain, bytes)
-            assert(id == b.id and gain > 0 and bytes == sentB)
-            heardA = true
+            assert(id == b.id and gain > 0)
+            fromB.receive(bytes)
         end)
         b:poll(function(id, gain, bytes)
-            assert(id == a.id and gain > 0 and bytes == sentA)
-            heardB = true
+            assert(id == a.id and gain > 0)
+            fromA.receive(bytes)
         end)
         assert(not a.closed, a.status)
         assert(not b.closed, b.status)
@@ -33,7 +48,7 @@ local function await(condition)
     until clock.now() > deadline
     local other = b.players[a.id]
     error(("ENet round-trip timeout: ticks %s/%s, heard %s/%s, wave %s"):format(
-        tostring(a.tick), tostring(b.tick), tostring(heardA), tostring(heardB),
+        tostring(a.tick), tostring(b.tick), tostring(fromB.heard), tostring(fromA.heard),
         tostring(other and other.state.wave)))
 end
 
@@ -44,19 +59,20 @@ b:action("start 43 " .. b.profile.code .. " Luca Weiß")
 await(function() return a.profile.created and b.profile.created end)
 assert(a.profile.name == "Anna Meier" and b.profile.name == "Luca Weiß")
 assert(a.players[b.id].name == arg[5] and b.players[a.id].name == arg[3])
--- Voice uses unreliable datagrams. Send a short burst and test the reliable emote independently.
+-- Allow unreliable voice frames to be lost during sign-in. Require distinct
+-- frames in both directions and the emote in the other player's snapshot.
 a:action("wave")
-local nextFrame, remaining, waved = clock.now(), 5, false
+local nextFrame, sent, waved = clock.now(), 0, false
 await(function()
-    if remaining > 0 and clock.now() >= nextFrame then
-        if not heardB then a:voice(sentA) end
-        if not heardA then b:voice(sentB) end
-        nextFrame, remaining = clock.now() + 0.02, remaining - 1
+    if sent < 25 and clock.now() >= nextFrame then
+        sent = sent + 1
+        if fromA.heard < 3 then fromA.send(a, sent) end
+        if fromB.heard < 3 then fromB.send(b, sent) end
+        nextFrame = clock.now() + 0.02
     end
     waved = waved or b.players[a.id].state.wave > 0
-    return heardA and heardB and waved
+    return fromA.heard >= 3 and fromB.heard >= 3 and waved
 end)
-
 
 await(function() return a.inbox.admin end)
 local before = a.inbox.admin
