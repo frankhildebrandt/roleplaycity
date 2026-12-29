@@ -71,9 +71,8 @@ function Actions:press(keyName, view)
     end
 end
 
-local function shortcut(self)
+local function shortcut(self, typing)
     if input.pressed(key.escape) then return "close" end
-    local typing = self.app == "thread"
     local function pressed(letter) return not typing and input.pressed(string.byte(letter)) end
     if input.pressed(key.f2) or pressed("P") then return self.device == "phone" and "close" or "phone" end
     if input.pressed(key.f4) or pressed("T") then return self.device == "tablet" and "close" or "tablet" end
@@ -99,7 +98,9 @@ function Actions:control(view, dt)
         self.dispatch("microphone")
         return true
     end
-    local action = shortcut(self)
+    local screen = Apps.screens[self.app]
+    local typing = self.app == "thread" or screen and screen.control and screen.control(view, self, dt)
+    local action = shortcut(self, typing)
     if action then
         if self.screens[action] then self:launch(action, view) else self:press(action, view) end
         return true

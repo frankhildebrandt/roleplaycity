@@ -13,6 +13,21 @@ function shapes.messages(c)
     tri(-8, 5, 2, 6, -9, 13, c)
 end
 
+function shapes.business(c)
+    rect(-6, -13, 12, 3, 1, c)
+    for x = -6, 3, 9 do rect(x, -12, 3, 6, 1, c) end
+    rect(-14, -8, 28, 8, 2, c)
+    rect(-14, 2, 28, 10, 2, c)
+    rect(-2, -2, 4, 6, 1, c)
+end
+
+function shapes.photos(c)
+    rect(-6, -13, 12, 5, 2, c)
+    for _, x in ipairs({-14, 11}) do rect(x, -9, 3, 20, 1.5, c) end
+    for _, y in ipairs({-9, 8}) do rect(-13, y, 26, 3, 1.5, c) end
+    arc(0, 1, 5.5, 2.5, 0, 360, c)
+end
+
 function shapes.map(c)
     for i = 0, 2 do
         local x, y = -13 + i * 9, i % 2 == 0 and -8 or -12

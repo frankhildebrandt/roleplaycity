@@ -141,6 +141,10 @@ press(key.escape)
 local apps = require("games.linden.devices.apps")
 apps.screens.test = {
     title = "Treff", icon = "contacts", color = 0x236b79,
+    control = function(view, ui, dt)
+        assert(view.me == me and ui == hud and dt >= 0)
+        return true
+    end,
     draw = function(ui, view)
         ui:button("@hello", "Grüße aus " .. view.location, 28, 107, ui.w - 56, 48)
     end,
@@ -153,9 +157,12 @@ apps.screens.test = {
 for _, device in ipairs({"phone", "tablet"}) do
     table.insert(apps[device], "test")
     press(device == "phone" and p or t)
-    click("page 2")
+    click("page " .. math.ceil(#apps[device] / (device == "phone" and 4 or 6)))
     click("test")
-    assert(hud.app == "test")
+    for _, letter in ipairs({"P", "T", "H", "V"}) do
+        step({key = string.byte(letter), hold = v})
+        assert(hud.app == "test" and not voice.mic)
+    end
     me.state.wave = 0
     click("@hello")
     assert(not hud.device and me.state.wave == 2)
