@@ -7,7 +7,7 @@ Environment.__index = Environment
 
 function Environment.new(options)
     options = options or defaults
-    local self = setmetatable({origin = clock.now(), weather = Weather.new(options.weather)}, Environment)
+    local self = setmetatable({origin = clock.now(), weather = Weather.new(options.weather, clock.unix())}, Environment)
     self:setClock(options.time)
     return self
 end

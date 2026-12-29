@@ -35,7 +35,7 @@ Die Reihenfolge steht unter `weather` in derselben Datei. Jeder Eintrag enthält
 ```lua
 weather = {
     fadeSeconds = 45,
-    sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 150}, {"fog", 120}, {"clouds", 90}},
+    sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 150, 0.3}, {"fog", 120}, {"clouds", 90}},
 },
 ```
 
@@ -43,7 +43,9 @@ In dieser Voreinstellung ziehen nach 2 Minuten und 45 Sekunden Wolken auf. Nach 
 
 ### Gewitter
 
-Als Wetterart gibt es auch `storm`. In der Voreinstellung kommt es nicht vor. Trag es zwischen zwei Regenphasen ein, dann baut es sich weich auf und zieht wieder ab:
+Aus Regen kann ein Gewitter werden. Das entscheidet der Server bei jeder Regenphase neu, nach jedem Start in anderer Folge. Die dritte Zahl im Eintrag ist der Anteil: Mit `{"rain", 150, 0.3}` gewittert es im Schnitt etwa alle 40 Minuten. `0` oder keine Zahl schaltet Gewitter ab.
+
+Mit der Wetterart `storm` legst du ein Gewitter fest auf einen Zeitpunkt. Zwischen zwei Regenphasen baut es sich weich auf und zieht wieder ab:
 
 ```lua
 sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 90}, {"storm", 150}, {"rain", 60}, {"fog", 120}, {"clouds", 90}},

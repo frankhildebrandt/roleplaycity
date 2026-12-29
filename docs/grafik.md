@@ -208,9 +208,9 @@ Das Verfahren kennt nur, was im Bild ist. Dreht sich eine Wand aus dem Bild, nim
 
 ### Bedienung bei wenig Platz
 
-**O → Licht** zeigt alle 15 Einstellungen, wenn die Fensterhöhe dafür reicht. In kleinen Fenstern teilt sich die Liste in **Bild & Himmel** und **Lichtdetails**. Die Volumenwolken stehen im ersten Bereich. Im zweiten findest du unter anderem Glas, ferne Lichter, Dampf und Belichtung. Mit den Pfeiltasten kannst du die Grenze zwischen beiden Bereichen in beiden Richtungen überqueren. Der Hinweis unten beschreibt die ausgewählte Einstellung.
+Die Schalter für Licht und Natur stehen auf den Seiten **O → Licht** und **O → Welt**. In kleinen Fenstern teilt sich eine lange Liste in **Erster Teil** und **Zweiter Teil**. Mit den Pfeiltasten kannst du die Grenze zwischen beiden Teilen in beiden Richtungen überqueren. Der Hinweis unten beschreibt die ausgewählte Einstellung.
 
-Die fünf neuen Schalter folgen in gespeicherten Profilen auf die Einstellung für räumliche Stimmen. Beim Laden eines älteren Profils bleiben Mikrofon und Kopfhörerwahl erhalten. Im Profil **Niedrig** sind die fünf Effekte aus. Der Fotomodus kann sie für ein einziges Bild mit **U** einschalten.
+Die fünf neuen Schalter folgen in gespeicherten Profilen auf die Einstellung für räumliche Stimmen. Beim Laden eines älteren Profils bleiben Mikrofon und Kopfhörerwahl erhalten. Im Profil **Niedrig** sind die fünf Effekte aus, ebenso alle später ergänzten. Der Fotomodus kann sie für ein einziges Bild mit **U** einschalten.
 
 ### Tiefenunschärfe
 
