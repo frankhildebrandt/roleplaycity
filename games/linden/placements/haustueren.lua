@@ -90,6 +90,12 @@ function Doors.register(objects)
             end
         end
     end
+    for index, site in ipairs(require("games.linden.klint.stores")) do
+        local origin = site.origin
+        local item = {x=origin.x, y=0, z=origin.z, yaw=0, c=1, s=0}
+        local spec = {w=2.4, h=2.78, style="steel", swing=0, z=0.16}
+        place(objects, item, spec, first + 10000 + index)
+    end
 end
 
 return Doors

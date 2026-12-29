@@ -55,6 +55,10 @@ stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
 stop("klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
 
+for _, site in ipairs(require("games.linden.klint.stores")) do
+    Plan.stops[#Plan.stops+1] = site
+end
+
 function Plan.district(x, z)
     if x < 300 and z >= 13032 then return "Ironhook Field", "quay" end
     if z > 12500 then

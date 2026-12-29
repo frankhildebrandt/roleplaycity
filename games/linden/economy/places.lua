@@ -21,6 +21,8 @@ counter("pizzeria", 1.29, -7.30, "Pizza zum Mitnehmen", {"moewenrot", "sturmflut
 counter("kneipe", -.75, -6.66, "Zapfhahn am Tresen", {"beer", "spirit", "water"})
 counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "spark", "tide"})
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
+counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack"})
+counter("klintmorrow", -3, -3, "Empfang links", {"stew", "water", "coffee", "beer"})
 Places.shop.bank = true
 
 for _, box in ipairs(Terminals) do

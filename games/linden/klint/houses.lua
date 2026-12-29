@@ -1,3 +1,4 @@
+local Retail = require("games.linden.klint.houses.retail")
 local Kit = require("games.linden.scenery.buildings.kit")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Wall = require("games.linden.scenery.buildings.wall")
@@ -42,7 +43,7 @@ local function tier(k, b, scale, low, high, color)
         local side = Wall.new(Frame.turn(k), d, s*w/2, color)
         front.bottom, side.bottom = low, low
         if low == 0 then
-            ground(front, b)
+            if b.store and s == 1 and k.detail < 2 then Retail.opening(front) else ground(front, b) end
             ground(side, b)
         end
         windows(front, b, low == 0 and 4.12 or low, high-cap)
