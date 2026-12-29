@@ -131,8 +131,18 @@ Die [Testszene](../tests/bench_objects.lua) stellt zehn Seehäuser und 100 bzw. 
 
 ## Weitere Inseln
 
-Westhafen und Südhafen tragen bereits geplante Fährziele. Für **Sandö** ist ein Gebiet um X −11.520 / Z −700 reserviert, für **Klint** um X 420 / Z 12.000. Die [Reservierungen](../games/linden/island/atlas.lua) liegen im gemeinsamen Koordinatenraum des Servers. Beide Gebiete sind vorerst Wasser.
+Vom Südhafen auf Lindenholm führt eine [Fußgängerfähre](../games/linden/klint/ferry.lua) nach Mist Wharf. Am landseitigen Rand der Schranke mit **E** übersetzen. Die Aktion versetzt die Figur serverseitig direkt an den gegenüberliegenden Anleger. Fahrzeuge bleiben zurück. Für Sandö ist westlich von Lindenholm weiterhin ein Gebiet um X −11.520 / Z −700 [reserviert](../games/linden/island/atlas.lua).
 
-Für den Ausbau zuerst je Insel eine eigene Küste, Straßen, Höhen und stabile, eindeutige Orts-IDs ergänzen. Die Höhenabfrage und die Kartenansicht müssen dann die neue Küste und deren Grenzen berücksichtigen. Danach an beiden Häfen Ankunftsflächen prüfen, die Fährverbindung als serverseitige Aktion freischalten und die Reise in beide Richtungen mit zwei Clients testen. Gebäude im Bestand behalten ihre Koordinaten.
+### Klint
+
+Die [Karte](../games/linden/map/klint.lua) zeigt fünf Inseln mit zwölf Schnellreisezielen. Die älteren Straßen folgen den Buchten und Kaimauern. Nur die jüngeren Quartiere sind im 96-Meter-Raster gebaut. Der [Stadtplan](../games/linden/klint/plan.lua) enthält die Ziele und die Brücken. [Hafenumrisse und Straßen](../games/linden/klint/harbour.lua) bestimmen auch die Grundstücke.
+
+- Auf der Hauptinsel liegen der Fähranleger Mist Wharf, die Ateliers der Press Lane, Gilt Terrace, Ravenmere Park und das Finanzviertel Crown Point.
+- Im Westen liegen Slate Row mit dem Rotlichtbezirk Ruby Alley und die Industrieanlagen von Cinder Works. Ashbank und Spindle Yard liegen am Ostufer.
+- Die Werftinsel Ironhook ist über Foundry Crossing mit Crown Point und über die South Channel Bridge mit Cinder Works verbunden. Die Villeninsel The Breakers hat nur eine Zufahrt über die Narrows Bridge nach Crown Point.
+
+Drei Hochstraßen bilden den 3,11 km langen [Klint Beltway](../games/linden/klint/expressway/belt.lua) mit zwei getrennten Spuren je Richtung und 92 m Kurvenradius. Vier Rampen am Ironhook Interchange verbinden beide Richtungen mit dem südlichen Zubringer. Die nördlich davon gelegene Blackwater Arch bleibt unabhängig. Der Crosscut Expressway verläuft am südlichen Parkrand zwischen Cinder Works und Spindle Yard. Der Foundry Expressway führt über Slate Row zum Fährhafen, der Eastbank Expressway nach Ashbank. Die Auffahrten liegen neben den [vier Fahrzeugen](../games/linden/vehicles/parking.lua). Unter der neun Meter hohen Fahrbahn bleiben die Querstraßen und die Ladengassen zugänglich. Die [Betriebe](reklame.md) und sechs Baustellen haben keine begehbaren Innenräume.
+
+Mit `./build/roleplaycity test klint` Straßen, Brücken, Hochstraßen und Gebäude prüfen. `test klint_ferry` prüft die Hin- und Rückfahrt mit zwei lokalen Clients. `check3d klint` und `check3d klint_map` speichern Spielansichten und Karte unter `build/klint`.
 
 Für eine eigenständige, zoombare Planungskarte aus den aktuellen Daten im Projektordner `luajit scripts/island/export.lua build/Inselkarte.html` ausführen. Die HTML-Datei läuft offline. Sie ist eine Planungshilfe, Änderungen an der Welt erfolgen in Lua oder in der Bauansicht.

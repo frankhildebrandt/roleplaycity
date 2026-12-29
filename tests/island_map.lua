@@ -17,9 +17,10 @@ input = {
 
 local function noop() end
 overlay = {rect = noop, triangle = noop, line = noop, circle = noop, clip = noop, unclip = noop}
-local font = {}
+local font, captions = {}, {}
 function font:width(text, size) return #text:gsub("[\128-\191]", "") * size * 0.52 end
 function font:draw(text, x, y, size)
+    captions[text] = true
     assert(x >= -1 and x + self:width(text, size) <= width + 1 and y >= -1 and y + size <= height + 1, text)
 end
 local map = Map.new({body = font, bold = font, serif = font})
@@ -30,6 +31,14 @@ local function step(keys)
     map:control(1 / 60, player, function(action) sent[#sent + 1] = action end)
 end
 local function click(area) step({button = 0, x = area.cx, y = area.cy}) end
+
+local function checkBridge(bridge, x, z)
+    map:open(Atlas.targets.klint)
+    map.cx, map.cz, map.zoom = x, z, 4
+    captions = {}
+    map:render(player, 0)
+    assert(captions[bridge.name], "Missing bridge label " .. bridge.name)
+end
 
 for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     width, height = unpack(size)
@@ -111,6 +120,8 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     end
     map:open(player)
     step({key = key.left})
+    assert(Layout.groups[map.group] == Atlas.klint.stops and map.zoom == 1)
+    step({key = key.left})
     assert(Layout.groups[map.group] == Atlas.venues)
     step({key = key.up})
     local buildings = Layout.new(map, player)
@@ -155,6 +166,27 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
         assert(Layout.groups[map.group] == Atlas.places and map.index == index)
         map:cancel()
     end
+    for index, target in ipairs(Atlas.klint.stops) do
+        map:open(target)
+        local city = Layout.new(map, target)
+        assert(city.klint and map.index == index and city.bounds == Atlas.klint.bounds)
+        assert(#city.pins == #Atlas.klint.stops)
+        for _, pin in ipairs(city.pins) do assert(pin.group == map.group) end
+        assert(math.abs(city.px - city.stage / 2) < city.stage / 2 and city.py > 0 and city.py < city.bottom)
+        map:cancel()
+    end
+    for _, bridge in ipairs(Atlas.klint.bridges) do checkBridge(bridge, bridge.x, bridge.z) end
+    for _, link in ipairs(Atlas.klint.links) do
+        checkBridge(link, (link.a.x+link.b.x)/2, (link.a.z+link.b.z)/2)
+    end
+    map:locate(Atlas.targets.klint, player)
+    assert(map.pin and map.zoom == 3)
+    map:render(player, 0)
+    step({key = key.right})
+    assert(not map.pin and map.group == 1 and map.zoom == 1 and map.cx == 0)
+    step({key = key.left})
+    step({key = key.enter})
+    assert(not map.active and sent[5] == "travel:klint")
     sent = {}
 end
 input, overlay, window.size, window.focused = oldInput, oldOverlay, oldSize, oldFocused

@@ -1,0 +1,92 @@
+local M = require("games.linden.scenery.materials")
+local Span = {}
+local iron, concrete = M.iron+0x343b3c, M.concrete+0x68675f
+local cable, beacon = 0x383c3b, 0x01ff4d31
+local ribs = M.palette(M.iron, {0x947960,0x844732,0x4c6164})
+local radius = {[0]=0.105,0.12,0.157,0.202}
+
+-- Divide the structure at the same stations as its deck to avoid distant pop-in.
+local function bow(k, p, color)
+    local half = p.span/2
+    local rise = math.min(29,p.span*0.13)
+    local function y(x)
+        return 0.8 + rise*(1-((x+p.mid)/half)^2)
+    end
+    for side = -1, 1, 2 do
+        local z = side*6.37
+        for i = 0, 3 do
+            local x, u = (i-2)*p.length/4,(i-1)*p.length/4
+            k:rod(x,y(x),z, u,y(u),z, 0.58,color,6)
+            k:rod(x,y(x)+1.4,z, u,y(u)+1.4,z, 0.24,color,5)
+            k:rod(x,y(x),z, u,y(u)+1.4,z, 0.137,color,4)
+            if i%2 == 0 then k:rod(x,0,z, x,y(x),z,radius[k.detail],iron) end
+        end
+    end
+    if y(0) > 8 then
+        k:box(0,y(0),0, 0.43,0.54,12.76,color)
+    end
+end
+
+-- A pair of raked steel legs carries a fan of stays on each side of the road.
+local function mast(k, x, h, lean, color)
+    for side = -1, 1, 2 do
+        local z = side*6.57
+        k:box(x,-5.7,z, 5.86,12.6,3.8,concrete)
+        k:tube(x,0,z, x+lean,h,z, 1.44,0.74,4,color)
+        k:box(x+lean,h,z, 1.8,0.79,1.9,iron)
+        k:post(x+lean,h+0.38,z, 0.18,0.54,beacon)
+    end
+    k:box(x,-1.7,0, 5.4,1.63,13.4,concrete)
+    for _, t in ipairs({0.52,0.96}) do
+        k:box(x+lean*t,h*t,0, 1.16,1.27,13.3,color)
+    end
+end
+
+local function stays(k, p, color)
+    local half = p.span/2
+    local twin = p.bridge == 3
+    local h = math.min(twin and 43 or 57,half*(twin and 0.36 or 0.52))
+    local foot = twin and half*0.53 or -half*0.21
+    local lean = twin and h*0.19 or -h*0.29
+    if twin and p.mid < 0 then foot,lean = -foot,-lean end
+    local x = foot-p.mid
+    if x >= -p.length/2 and x < p.length/2 then mast(k,x,h,lean,color) end
+    local count = twin and 1 or 2
+    for i = 1,count do
+        local anchor = ((i-0.5)/count-0.5)*p.length
+        local reach = math.abs(x-anchor)
+        local extent = anchor < x and half+foot or half-foot
+        if twin then extent = math.min(extent,math.abs(foot)) end
+        if reach > 5 then
+            local t = 0.58+0.39*math.min(1,reach/extent)
+            for s = -1, 1, 2 do
+                k:rod(anchor,0.3,s*6.05, x+lean*t,h*t,s*6.57,radius[k.detail],cable,5)
+                k:box(anchor,0,s*6.05, 0.84,1.54,0.7,color)
+            end
+        end
+    end
+end
+
+function Span.draw(k,p)
+    local color = ribs[p.bridge]
+    k:box(0,-0.75,0,p.length,1.44,12,iron)
+    k:box(0,-1.03,0,0.56,1.67,13.2,color)
+    if p.bridge == 2 then bow(k,p,color) else stays(k,p,color) end
+    for side = -1, 1, 2 do
+        local z = side*5.79
+        k:box(0,-0.54,side*6.01,p.length,1.14,0.74,color)
+        k:box(0,0.21,z,p.length,0.48,0.42,concrete)
+        k:box(0,1.27,z,p.length,0.11,0.12,iron)
+        if k.detail < 3 then
+            k:box(0,0.77,z,p.length,0.076,0.085,iron)
+            local n = math.ceil(p.length/2.5)
+            for i = 0,n-1 do
+                local x = p.length*(i/n-0.5)
+                k:box(x,0.85,z,0.105,0.87,0.1,iron)
+            end
+            k:box(0,0.27,z-side*0.216,0.31,0.085,0.034,0x18f2ab53)
+        end
+    end
+end
+
+return Span

@@ -1,4 +1,6 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local Route = require("games.linden.klint.expressway.route")
+local Levels = require("games.linden.levels")
 local abs, max, cos, sin = math.abs, math.max, math.cos, math.sin
 local Collision = {}
 
@@ -33,7 +35,7 @@ function Collision.pedestrian(cars, x, z, reach, feet)
         local spec = car.spec or Chassis
         local width, depth, radius = spec.halfWidth, spec.halfLength, spec.extent
         if abs(dx) < radius + reach and abs(dz) < radius + reach
-            and (not feet or feet < car.y + clearance(car, spec, car.fit)) then
+            and (not feet or feet + 1.8 > car.y and feet < car.y + clearance(car, spec, car.fit)) then
             local c, s = cos(car.yaw), sin(car.yaw)
             local u = max(0, abs(dx*c - dz*s) - width)
             local v = max(0, abs(dx*s + dz*c) - depth)
@@ -41,6 +43,16 @@ function Collision.pedestrian(cars, x, z, reach, feet)
         end
     end
     return false
+end
+
+local function overlapsPlayer(world, player, y, height)
+    if player.flight and player.flight.mode == "noclip" then return false end
+    local floor = player.state.floor or 0
+    local deck = Levels.road(floor, player.x, player.z)
+    if floor ~= 0 and not deck then return false end
+    local feet = world.groundHeight and world.groundHeight(player, player.x, player.z)
+        or deck or world:height(player.x, player.z)
+    return feet < y + height and feet + 1.8 > y
 end
 
 local function submerged(terrain, x, z, c, s, width, depth)
@@ -61,13 +73,16 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
     local rz = abs(s)*width + abs(c)*depth
     local world = fleet.world
     if max(abs(x) + rx, abs(z) + rz) > world.grid.edge then return true end
-    if world.terrain and submerged(world.terrain, x, z, c, s, width, depth) then return true end
+    if world.terrain and not Route.onDeck(x, y, z) and submerged(world.terrain, x, z, c, s, width, depth) then
+        return true
+    end
     for _, other in pairs(fleet.list) do
         if other ~= car then
             local dx, dz = x - other.x, z - other.z
             local otherSpec = other.spec or Chassis
             local radius = otherSpec.extent
-            if abs(dx) < rx + radius and abs(dz) < rz + radius then
+            if abs(dx) < rx + radius and abs(dz) < rz + radius
+                and other.y < y + height and y < other.y + clearance(other, otherSpec, other.fit) then
                 local hit = contact(dx, dz, c, s, otherSpec.halfWidth, otherSpec.halfLength,
                                     cos(other.yaw), sin(other.yaw), width, depth)
                 if hit then
@@ -79,14 +94,13 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
     end
     for _, player in pairs(world.players or {}) do
         local state = player.state
-        if not state.car and (not player.managed or player.created) and (state.floor or 0) == 0 then
+        if not state.car and (not player.managed or player.created) then
             local dx, dz = player.x - x, player.z - z
             if abs(dx) <= rx + 1 and abs(dz) <= rz + 1 then
                 local r = state.ragdoll and 0.85 or 0.32
                 local u = max(0, abs(dx*c - dz*s) - width)
                 local v = max(0, abs(dx*s + dz*c) - depth)
-                if u*u + v*v < r*r and (not player.flight or player.flight.mode ~= "noclip"
-                    and world.groundHeight(player, player.x, player.z) < y + height) then return true end
+                if u*u + v*v < r*r and overlapsPlayer(world, player, y, height) then return true end
             end
         end
     end

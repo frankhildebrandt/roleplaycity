@@ -7,7 +7,7 @@ local Map = {}
 Map.__index = Map
 
 local function overview(map)
-    local bounds = Atlas.bounds
+    local bounds = Layout.bounds(map.group)
     map.cx, map.cz = (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2
     map.zoom, map.drag = 1, nil
 end
@@ -18,7 +18,6 @@ end
 
 function Map:open(player)
     self.active, self.first = true, 1
-    overview(self)
     local best = math.huge
     for group, items in ipairs(Layout.groups) do
         for i, item in ipairs(items) do
@@ -26,6 +25,7 @@ function Map:open(player)
             if distance < best then self.group, self.index, best = group, i, distance end
         end
     end
+    overview(self)
 end
 
 function Map:cancel()
@@ -62,6 +62,10 @@ local function travel(map, player, dispatch)
 end
 
 local function selectTarget(map, layout, group, index)
+    if layout.bounds ~= Layout.bounds(group) then
+        map.group, map.index, map.first, map.pin = group, index, 1, nil
+        return overview(map)
+    end
     if map.pin and map.zoom > 6 then
         layout:move(map, 6, layout.stage / 2, layout.cy, 0, 0)
         layout = Layout.new(map, map.pin)

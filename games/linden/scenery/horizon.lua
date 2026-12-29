@@ -1,7 +1,7 @@
 local Ground = require("games.linden.scenery.ground")
 local Sea = require("games.linden.scenery.sea")
 local Water = require("games.linden.island.water")
-local bounds = require("games.linden.island.atlas").bounds
+local Atlas = require("games.linden.island.atlas")
 local facade = require("games.linden.scenery.facade")
 local release = require("engine.client.release_meshes")
 local Horizon = {}
@@ -13,6 +13,7 @@ local split = {0.55, 0.92, 1.25, 2.25}
 
 -- Divide patches only near the player. All leaf edges coincide with the 48 m scene grid.
 local function divide(self, required, queue, x, z, size)
+    local bounds = z > 10000 and Atlas.klint.bounds or Atlas.bounds
     if x > bounds.right or x + size < bounds.left or z > bounds.bottom or z + size < bounds.top then return end
     local half = size / 2
     local dx, dz = abs(x + half - self.cx), abs(z + half - self.cz)

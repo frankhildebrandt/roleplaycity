@@ -1,0 +1,143 @@
+local Buckets = require("engine.world.buckets")
+local Frame = require("games.linden.scenery.city.frame")
+local Plan = require("games.linden.klint.plan")
+local Surface = require("games.linden.klint.lanes.surface")
+local Span = require("games.linden.klint.lanes.span")
+local Lanes = {}
+local abs = math.abs
+local horizon = {x=0,z=0}
+local meshes, solids = Buckets.new(48),Buckets.new(48)
+
+local function own(p)
+    meshes:add(p,p.x+24,p.z+24,p.x+24,p.z+24)
+end
+
+-- Grid buckets start at the upper-left corner. Include every cell touched by a rotated railing.
+local function solid(p, dx, dz, w, d, h)
+    local x,z = p.x+dx*p.c+dz*p.s,p.z+dz*p.c-dx*p.s
+    local rx,rz = (w*abs(p.c)+d*abs(p.s))/2,(w*abs(p.s)+d*abs(p.c))/2
+    local box = {x=x,z=z,w=w,d=d,h=h,cos=p.c,sin=p.s}
+    solids:add(box,x-rx+24,z-rz+24,x+rx+24,z+rz+24)
+end
+
+-- Reserve actual crossings even where a side street joins between two waypoints.
+local function close(x,z,a,b,radius)
+    local dx,dz = b.x-a.x,b.z-a.z
+    local u,v = x-a.x,z-a.z
+    local l2 = dx*dx+dz*dz
+    local t = l2 > 0 and math.max(0,math.min(1,(u*dx+v*dz)/l2)) or 0
+    return (u-t*dx)^2+(v-t*dz)^2 < radius*radius
+end
+
+local function clear(p, street)
+    local gap = 5+p.length/2
+    for _, lane in ipairs(Plan.lanes) do
+        if lane ~= street then
+            for i = 2,#lane.points do
+                if close(p.x,p.z,lane.points[i-1],lane.points[i],gap) then return false end
+            end
+        end
+    end
+    for _, link in ipairs(Plan.links) do
+        if link ~= street and close(p.x,p.z,link.a,link.b,gap+1) then return false end
+    end
+    return true
+end
+
+local function section(a,b,street,bridge,index)
+    local dx,dz = b.x-a.x,b.z-a.z
+    local length = math.sqrt(dx*dx+dz*dz)
+    if length == 0 then return end
+    local count = bridge and 2*math.ceil(length/32) or math.ceil(length/22)
+    local style = street and street.style
+    for i = 1,count do
+        local t = (i-0.5)/count
+        local p = {
+            x=a.x+dx*t, y=0, z=a.z+dz*t, c=dx/length, s=-dz/length, yaw=math.atan2(-dz,dx),
+            length=length/count, index=index+i, bridge=bridge, span=length, mid=length*(t-0.5),
+            worn=style == "tenement" or style == "estate" or style == "quay",
+        }
+        if bridge then
+            for side = -1, 1, 2 do solid(p,0,side*5.79,p.length,0.42,1.33) end
+            p.clear = i > 1 and i < count
+        else
+            p.clear = length > 8 and clear(p,street)
+        end
+        local interior = bridge or (street.points and index > 3 and index < #street.points-1)
+        if interior and p.clear and p.index%2 == 0 then
+            p.lamp = p.index%4 == 0 and 1 or -1
+            p.shift = bridge == 3 and p.length/4 or 0
+            if not bridge then
+                local x,z = p.x+p.lamp*p.s*4.74,p.z+p.lamp*p.c*4.74
+                local dx,dz = abs((x-408+48)%96-48),abs((z-11784+48)%96-48)
+                if (dx<6 or dz<6) and (Plan.block(x,z) or Plan.block(x,z+7) or Plan.block(x,z-7)) then
+                    p.lamp = nil
+                else
+                    solid(p,0,p.lamp*4.74,0.36,0.36,5.75)
+                end
+            end
+        end
+        own(p)
+    end
+end
+
+for _, lane in ipairs(Plan.lanes) do
+    for i, point in ipairs(lane.points) do
+        own({x=point.x,y=0,z=point.z,yaw=0})
+        if i > 1 then section(lane.points[i-1],point,lane,nil,i) end
+    end
+end
+
+-- Keep the abutments near the actual shoreline so cross streets on land remain open.
+local function landing(a,b)
+    local dx,dz = b.x-a.x,b.z-a.z
+    local length = math.sqrt(dx*dx+dz*dz)
+    local c,s = dx/length,dz/length
+    for i = 6,length/2,2 do
+        local x,z = a.x+c*i,a.z+s*i
+        if math.min(Plan.shore(x-6*s,z+6*c),Plan.shore(x+6*s,z-6*c)) <= 9 then
+            return {x=x,z=z}
+        end
+    end
+    return a
+end
+
+for i, link in ipairs(Plan.links) do
+    local a,b = landing(link.a,link.b),landing(link.b,link.a)
+    section(link.a,a,link,nil,0)
+    section(a,b,nil,i,0)
+    section(b,link.b,link,nil,0)
+end
+
+function Lanes.populate(cell)
+    cell.lanes = meshes:at(cell.x,cell.z)
+    local list = solids:at(cell.x,cell.z)
+    if list then
+        for _, box in ipairs(list) do cell.solids[#cell.solids+1] = box end
+    end
+end
+
+function Lanes.draw(g,cell,detail)
+    if not cell.lanes then return end
+    for _, p in ipairs(cell.lanes) do
+        local k = Frame.new(g,detail == 3 and horizon or cell,p,detail)
+        if p.length then
+            Surface.draw(k,p)
+            if p.bridge then Span.draw(k,p) end
+        else
+            Surface.corner(k)
+        end
+    end
+end
+
+function Lanes.lights(renderer,cell,power)
+    if not cell.lanes or power <= 0 then return end
+    for _, p in ipairs(cell.lanes) do
+        if p.lamp then
+            local z = p.lamp*2.35
+            renderer:light(p.x+z*p.s+p.shift*p.c,5.62,p.z+z*p.c-p.shift*p.s,10.6,0xffbc73,power*1.35,true)
+        end
+    end
+end
+
+return Lanes

@@ -1,3 +1,5 @@
+local Grounds = require("games.linden.klint.grounds")
+local Klint = require("games.linden.klint.plan")
 local Atlas = require("games.linden.island.atlas")
 local Buckets = require("engine.world.buckets")
 local shore = require("games.linden.island.shore")
@@ -215,6 +217,7 @@ end
 
 -- Height, ground cover and the signed distance to the shore, negative at sea.
 function Terrain.sample(x, z)
+    if z > 10000 then return Grounds.sample(x, z) end
     local y, distance = land(x, z)
     return y + Asphalt.excavation(x, z), biome(x, z, y, distance), distance
 end
@@ -234,6 +237,11 @@ end
 
 -- The chassis and its four corners repeatedly hit the same immutable grid vertices.
 -- Reuse an 8 by 8 window without retaining terrain as the vehicle travels across the island.
+local function floorHeight(x, z)
+    if z <= 10000 then return land(x, z) end
+    if Klint.deck(x, z) then return 0 end
+    return Grounds.height(x, z)
+end
 local nearby = {}
 local function contact(x, z)
     local key = (x / Terrain.step) % 8 + 8 * ((z / Terrain.step) % 8)
@@ -242,7 +250,7 @@ local function contact(x, z)
         v = {}
         nearby[key] = v
     end
-    if v.x ~= x or v.z ~= z then v.x, v.z, v.y = x, z, land(x, z) end
+    if v.x ~= x or v.z ~= z then v.x, v.z, v.y = x, z, floorHeight(x, z) end
     return v.y
 end
 
@@ -263,7 +271,7 @@ function Terrain.sampler(bare)
             row = {}
             rows[z] = row
         end
-        if not row[x] then row[x] = land(x, z) end
+        if not row[x] then row[x] = floorHeight(x, z) end
         return row[x]
     end
     if bare then return function(x, z) return Terrain.interpolate(x, z, vertex) end end

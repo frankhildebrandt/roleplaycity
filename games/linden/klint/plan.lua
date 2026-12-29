@@ -1,0 +1,91 @@
+local Harbour = require("games.linden.klint.harbour")
+local Plan = {
+    bounds = {left = -540, right = 1356, top = 11390, bottom = 13146},
+    blocks = {}, bridges = {}, stops = {},
+    expressways = {
+        {name="Crosscut Expressway", x=402,z=12168},
+        {name="Foundry Expressway", x=103,z=11688},
+        {name="Eastbank Expressway", x=984,z=12026},
+    },
+    coasts = Harbour.coasts, lanes = Harbour.lanes, links = Harbour.links,
+    shore = require("games.linden.island.outline")(Harbour.coasts),
+}
+
+-- Only the later developments use the regular street grid.
+local function strip(left, top, right, bottom)
+    Plan.blocks[#Plan.blocks+1] = {left=left, top=top, right=right, bottom=bottom}
+end
+
+strip(216, 11592, 600, 11688)
+strip(120, 11688, 696, 12264)
+strip(216, 12264, 600, 12360)
+strip(312, 12360, 504, 12456)
+strip(-264, 11688, -72, 11880)
+strip(-360, 11880, -72, 12168)
+strip(888, 11784, 1080, 11976)
+strip(888, 11976, 1080, 12264)
+
+local function bridge(name, x, z, kind)
+    Plan.bridges[#Plan.bridges + 1] = {name = name, x = x, z = z, kind = kind}
+end
+bridge("Chain Street Bridge", 24, 11784, "cable")
+bridge("Blackwater Arch", 24, 12072, "arch")
+bridge("East Cut Bridge", 792, 11880, "truss")
+bridge("Pilot Bridge", 792, 12264, "cable")
+
+local function stop(id, name, description, x, z, yaw)
+    Plan.stops[#Plan.stops + 1] = {
+        id = id, name = name, description = description, x = x, z = z, yaw = yaw or 0,
+    }
+end
+stop("klint", "Mist Wharf", "Fähre zum Südhafen", 408, 11530, math.pi)
+stop("klintschiefer", "Slate Row", "Mietskasernen am Westarm", -192, 11793, math.pi / 2)
+stop("klintwalze", "Cinder Works", "Stahlwerk und Verladekräne", -168, 12072, -math.pi / 2)
+stop("klintrabe", "Ravenmere Park", "Reservoir, Allee und Ballplatz", 408, 12004)
+stop("klintseide", "Gilt Terrace", "Stadthäuser am Park", 512, 11948)
+stop("klintdruck", "Press Lane", "Ateliers und alte Setzereien", 240, 11889, math.pi)
+stop("klintzinne", "Crown Point", "Börse und Bankentürme", 408, 12360, 0)
+stop("klintschlacke", "Ashbank", "Wohnblöcke am Ostbecken", 984, 11880, math.pi)
+stop("klintband", "Spindle Yard", "Werkstätten und Künstlerhöfe", 984, 12168, math.pi / 2)
+
+stop("klintironhook", "Ironhook", "Alte Werften und Hafengassen", -131, 12710)
+stop("klintbreakers", "The Breakers", "Klippenstraße und Villen am Sund", 833, 12763)
+
+stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
+
+function Plan.district(x, z)
+    if z > 12500 then
+        if x < 408 then return "Ironhook", "quay" end
+        return "The Breakers", "luxury"
+    elseif x < 24 then
+        if z < 11880 then return "Slate Row", "tenement" end
+        return "Cinder Works", "mill"
+    elseif x > 792 then
+        if z < 11976 then return "Ashbank", "estate" end
+        return "Spindle Yard", "loft"
+    elseif z < 11688 then return "Mist Wharf", "quay"
+    elseif z > 12168 then return "Crown Point", "finance"
+    elseif x < 312 then return "Press Lane", "loft"
+    elseif x > 504 or z < 11784 then return "Gilt Terrace", "luxury" end
+    return "Ravenmere Park", "park"
+end
+
+function Plan.block(x, z)
+    for _, b in ipairs(Plan.blocks) do
+        if x > b.left and x < b.right and z > b.top and z < b.bottom then return b end
+    end
+end
+
+function Plan.deck(x, z)
+    for _, link in ipairs(Plan.links) do
+        local a, b = link.a, link.b
+        local dx, dz = b.x-a.x, b.z-a.z
+        local t = math.max(0,math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)))
+        if (x-a.x-t*dx)^2+(z-a.z-t*dz)^2 <= 7.5^2 then return link end
+    end
+    for _, bridge in ipairs(Plan.bridges) do
+        if math.abs(x-bridge.x) <= 82 and math.abs(z-bridge.z) <= 8 then return bridge end
+    end
+end
+
+return Plan

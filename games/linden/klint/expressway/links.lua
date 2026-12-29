@@ -1,0 +1,74 @@
+local Route = require("games.linden.klint.expressway.route")
+local Frame = require("games.linden.scenery.city.frame")
+local Mesh = require("games.linden.klint.expressway.mesh")
+local Buckets = require("engine.world.buckets")
+local Links = {}
+-- Close the unused inner lane before each pair of single-lane connectors.
+local noses = {{x=24,z=12148.4,h=2,dir=1}}
+local function taper(emit)
+    for _,p in ipairs(noses) do
+        for sign=-1,1,2 do
+            local dx,dz = 3.55*sign,18*p.dir
+            emit(p.x+dx/2,p.z+dz/2,p.h,math.atan2(-dz,dx))
+        end
+    end
+end
+local sections,bins = {},Buckets.new(48)
+local function segment(x,a,b,height,open)
+    while a<b do
+        local z = math.floor((a+24)/48)*48
+        local top = math.min(z+24,b)
+        local p = {x=x,y=0,z=0,yaw=-math.pi/2,a=a,b=top,height=height,open=open}
+        if z>=a and z<top and math.abs(z-12168)>12 then
+            p.lamp = z
+            if z>=12288 then p.pier = z end
+        end
+        sections[#sections+1] = p
+        bins:add(p,x+24,z+24,x+24,z+24)
+        a = top
+    end
+end
+
+local cuts = {-19.6,70.15,100,184,336,408}
+for i=2,#cuts do
+    segment(24,12168+cuts[i-1],12168+cuts[i],Route.spur,i==3)
+end
+
+function Links.draw(g,cell,detail)
+    local origin = detail==3 and {x=0,z=0} or cell
+    taper(function(x,z,y,yaw)
+        if math.abs(cell.x-x)<=24 and math.abs(cell.z-z)<24 then
+            local k = Frame.new(g,origin,{x=x,z=z,y=y,yaw=yaw},detail)
+            k:box(0,0.54,0,18.42,1.08,0.39,0x78766f)
+            if detail<2 then
+                for u=-8,8,2 do k:box(u,0.87,0,0.2,0.11,0.41,0x18e8a649) end
+            end
+        end
+    end)
+    local list = bins:at(cell.x,cell.z)
+    if not list then return end
+    for _,p in ipairs(list) do
+        local k = Frame.new(g,origin,p,detail)
+        Mesh.span(k,p.a,p.b,p.height,p.open,true)
+        if p.lamp then Mesh.lamp(k,p.lamp,p.height(p.lamp)) end
+        if p.pier then Mesh.marine(k:at(0,p.height(p.pier)-9,0),p.pier) end
+    end
+end
+
+function Links.colliders(box)
+    taper(function(x,z,y,yaw) box(x,z,18.42,0.39,y,1.08,yaw) end)
+    for _,p in ipairs(sections) do
+        local n = math.ceil((p.b-p.a)/2)
+        for i=1,n do
+            local a,b = p.a+(p.b-p.a)*(i-1)/n,p.a+(p.b-p.a)*i/n
+            local low,high = math.min(p.height(a),p.height(b)),math.max(p.height(a),p.height(b))
+            local z = (a+b)/2
+            box(p.x,z,15.6,b-a,low-1.08,0.72)
+            for s=-1,1 do
+                if s==0 or not p.open then box(p.x+s*7.55,z,0.5,b-a,low,high-low+1.08) end
+            end
+        end
+        if p.pier then box(p.x,p.pier,13.68,4.52,-12,p.height(p.pier)+11) end
+    end
+end
+return Links

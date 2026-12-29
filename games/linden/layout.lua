@@ -1,3 +1,5 @@
+local Port = require("games.linden.klint.ferry_port")
+local Klint = require("games.linden.klint.city")
 local district = require("games.linden.districts")
 local Seats = require("games.linden.seats")
 local Doors = require("games.linden.placements.haustueren")
@@ -74,6 +76,8 @@ local function generate(cell, placements)
     cell.seed = (cell.i * 13 + cell.j * 17) % 31
     cell.shops, cell.benches, cell.seats = {}, {}, {}
     placements:populate(cell)
+    Port.populate(cell)
+    if cell.z > 10000 then return Klint.populate(cell) end
     Streets.populate(cell)
     Terminals.populate(cell)
     local row = district(cell.i, cell.j)
