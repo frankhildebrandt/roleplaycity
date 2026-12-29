@@ -136,9 +136,10 @@ local arrival = require("games.linden.island.arrival")
 -- Travel is a prototype convenience. The client can name a listed destination only.
 function Island.travel(world, player, id, radius, players)
     local target = Atlas.targets[id]
-    if not target or player.state.sitting then return false end
+    if not target or player.state.sitting and not player.state.car then return false end
     local x, z = arrival(world, target, player, players, radius)
     if not x then return false end
+    if player.state.car and not world.vehicles:leave(player) then return false end
     player.x, player.z, player.yaw = x, z, -target.yaw
     if player.state.climb then Ladder.clear(player) end
     player.state.floor = 0

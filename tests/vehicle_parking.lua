@@ -73,7 +73,12 @@ return function(world)
         assert(not Collision.blocked(fleet, car, car.x, car.y, car.z, car.yaw), "Obstructed bay " .. id)
         assert(fleet:blocked(car.x, car.z, Game.radius))
         local p = walk(world, car, target)
-        assert(fleet:use(p, {p}) and car.driver == p.id and p.state.sitting and p.state.car == id and p.speed == 0)
+        local _, seat = fleet:nearest(p)
+        assert(fleet:use(p, {p}) and p.state.seat == seat and p.state.sitting and p.state.car == id and p.speed == 0)
+        if seat == 2 then
+            assert(not car.driver and fleet:change(p, 1), "Could not reach the wheel from the kerb")
+        end
+        assert(car.driver == p.id)
         assert(Game.profile.encode(p) and fleet:use(p, {p}) and not p.state.car and not p.state.sitting)
         assert(not world:blocked(p.x, p.z, Game.radius) and not fleet:blocked(p.x, p.z, Game.radius))
         assert(fleet:use(p, {p}))

@@ -89,6 +89,11 @@ local function windows(g, s, paint, near)
     if s < 0 then
         g:box(-1.122,1.711,-3.897, 0.091,1.30,0.041,trim)
         panes(g, s, -3.8765,3.616, {-2.833, -1.642, -0.035, 1.546, 2.73}, near)
+        if near then
+            Body.face(g, -1.18,0.683,-3.852, 0.013,0.76,trim,s)
+            Body.face(g, -1.18,0.683,-2.837, 0.013,0.76,trim,s)
+            Body.face(g, -1.18,0.892,-3.001, 0.19,0.045,trim,s)
+        end
     else
         panes(g, s, -2.6965,0.1355, {-1.642}, near)
         panes(g, s, 1.6525,3.616, {2.73}, near)

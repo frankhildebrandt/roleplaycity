@@ -11,7 +11,7 @@ local car = {
     name = "Sielwerk Tide", category = "Minivan", paint = 0x329789, accent = 0xf2e5c4,
     halfWidth = 1.12, halfLength = 2.51, height = 1.86,
     axle = 1.54, track = 0.83, radius = 0.355,
-    seatX = -0.43, seatY = 0.13, seatZ = -0.62,
+    seatX = -0.43, seatY = 0.13, seatZ = -0.62, middleZ = 0.32, benchZ = 1.278,
     frontZ = -2.48, rearZ = 2.48, plateY = 0.374,
     lightX = 0.607, lightY = 0.701, lightZ = -2.425,
     tailX = 0.68, tailY = 0.735, tailZ = 2.425,
@@ -68,8 +68,8 @@ function car.build(g, level, paint, accent)
     if level == 2 then return end
     Seats.lining(g, car, level, -1.87,2.273,0.817,1.047, 0xb48e6c)
     Seats.pair(g, car, level, car.seatZ, slate,0xc0ad90)
-    Seats.pair(g, car, level, 0.32, slate,0xc0ad90)
-    Seats.bench(g, car, level, 1.278, slate,0xc0ad90)
+    Seats.pair(g, car, level, car.middleZ, slate,0xc0ad90)
+    Seats.bench(g, car, level, car.benchZ, slate,0xc0ad90)
     g:box(0,0.932,2.03, 1.64,0.236,0.492, slate)
     cockpit(g, car, level, accent, -1.865,1.698,-0.994)
     doors(g, level, accent)

@@ -11,7 +11,7 @@ local car = {
     name = "Kliffwerk Skar", category = "SUV", paint = 0x246893, accent = 0xe7b369,
     halfWidth = 1.12, halfLength = 2.36, height = 1.86,
     axle = 1.43, track = 0.84, radius = 0.386,
-    seatX = -0.43, seatY = 0.17, seatZ = -0.2,
+    seatX = -0.43, seatY = 0.17, seatZ = -0.2, benchZ = 0.768,
     frontZ = -2.33, rearZ = 2.33, plateY = 0.455,
     lightX = 0.653, lightY = 0.779, lightZ = -2.281,
     tailX = 0.641, tailY = 0.795, tailZ = 2.281,
@@ -80,7 +80,7 @@ function car.build(g, level, paint, accent)
     if level == 2 then return end
     Seats.lining(g, car, level, -1.17,2.022,0.821,1.126, accent)
     Seats.pair(g, car, level, car.seatZ, graphite, 0x9a6249)
-    Seats.bench(g, car, level, 0.768, graphite, 0x9a6249)
+    Seats.bench(g, car, level, car.benchZ, graphite, 0x9a6249)
     g:box(0,1.061,1.553, 1.764,0.1,1.026, roof)
     cockpit(g, car, level, accent, -1.17,1.664,-0.529)
     if level == 0 then details(g, accent) end

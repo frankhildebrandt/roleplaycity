@@ -9,6 +9,8 @@ local rows = {
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
     {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
+    {"F im Auto", "Eigenes Fenster auf / zu"}, {"Q im Stand", "Nächster freier Platz"},
+    {"1 im Stand", "Ans Steuer wechseln"}, {"2 bis 9 im Stand", "Freien Sitz wählen"},
 
     {"I / dann B", "Kleidung / Taschen und Geld"}, {"K", "Laden, Studio, Umkleide"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},

@@ -8,7 +8,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "characters", "settings", "hair", "hair_picker", "beards",
                 "hair_motion", "prop_catalog", "gestures",
                 "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage",
-                "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
+                "rest", "vehicles", "passengers", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",
                 "tattoos",

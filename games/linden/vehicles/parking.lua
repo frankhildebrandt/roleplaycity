@@ -1,6 +1,6 @@
 -- Ordered by network ID. Leave the arrival paths and accessible bays clear.
 return {
-    {x = -10.7, z = 16, yaw = -90, model = 1, name = "Lindenkai"},
+    {x = -10.7, z = 15.15, yaw = -90, model = 1, name = "Lindenkai"},
     {x = 14, z = 6.7, yaw = 180, model = 2, name = "Buchladen"},
     {x = -12, z = -48.3, yaw = 180, model = 3, name = "Alter Markt"},
     {x = 259, z = 1, yaw = 180, model = 4, name = "Autohaus"},

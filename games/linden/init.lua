@@ -114,11 +114,13 @@ function Game.action(world, player, players, action)
     end
     if travel then
         if state.carry or (state.lift and not state.climb) or state.bed or state.activity == 4 then return false end
-        if state.car then
-            if not require("games.linden.island.atlas").targets[travel] then return false end
-            world.vehicles:leave(player)
-        end
         return Island.travel(world, player, travel, Game.radius, players)
+    end
+    if state.car then
+        if action == "window" then return world.vehicles:window(player) end
+        if action == "seat" then return world.vehicles:change(player) end
+        local seat = action:match("^seat:([1-9]%d?)$")
+        if seat then return world.vehicles:change(player, tonumber(seat)) end
     end
     local look = action:match("^ch:([%w_%-]+)$")
     if Look.valid(look) then

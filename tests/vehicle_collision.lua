@@ -20,7 +20,7 @@ local wall = {x = -1.12, z = 0, w = 0.02, d = 8, h = 2}
 cell.solids = {wall}
 assert(not fleet:use(p, {p}))
 p.x = 1.5
-assert(fleet:use(p, {p}) and fleet:use(p, {p}) and p.x > 0)
+assert(fleet:use(p, {p}) and p.state.seat == 2 and fleet:use(p, {p}) and p.x > 0)
 assert(fleet:use(p, {p}))
 cell.solids = {wall, {x = 1.12, z = 0, w = 0.02, d = 8, h = 2},
                 {x = 0, z = 2.19, w = 4, d = 0.05, h = 2}, {x = 0, z = -2.19, w = 4, d = 0.05, h = 2}}
@@ -42,7 +42,7 @@ assert(blocked(0, 0))
 
 -- Stop at a centimetre-wide diagonal obstacle even during a long frame. Reverse out again.
 cell.solids = {{x = 0, z = -7, w = 14, d = 0.01, h = 1, cos = math.cos(0.43), sin = math.sin(0.43)}}
-assert(fleet:use(p, {p}))
+assert(fleet:use(p, {p}) and fleet:change(p, 1))
 car.speed = 20
 fleet:step(p, forward, 1)
 assert(car.speed == 0 and car.z < -4 and car.z > -5 and not blocked(car.x, car.z))
@@ -67,8 +67,9 @@ fleet:step(p, forward, 2)
 assert(car.speed == 0 and car.z < -10.8 and car.z >= -14 + Chassis.halfLength + Chassis.halfWidth)
 assert(not blocked(car.x, car.z) and blocked(0, -11.01))
 
--- A driver cannot claim a second seat. E at the occupied door must not claim its neighbour.
+-- A rider cannot claim a second seat. E at the occupied door must not claim its neighbour.
 other.x, other.z, other.yaw = car.x + 3.4, car.z, 0
+assert(fleet:change(p, 2))
 local visitor = {id = 2, state = {}, x = car.x + 1.45, z = car.z}
 assert(not fleet:use(visitor, {p, visitor}) and not other.driver)
 visitor.x, visitor.id = car.x + 1.95, p.id

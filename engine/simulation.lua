@@ -59,10 +59,11 @@ function Simulation:step()
         if player.lastInput and self.tick - player.lastInput > 15 then player.move = nil end
         player.voiceBudget = math.min(6, player.voiceBudget + 50 * self.dt)
         self.game.step(self.world, player, player.move, self.dt)
-        self.interest:update(player)
         if self.world.occupants then self.world.occupants:update(player) end
     end
     if self.game.afterStep then self.game.afterStep(self.world, self.players, self.dt) end
+    -- A driver may have moved an earlier passenger across a cell boundary.
+    for _, player in pairs(self.players) do self.interest:update(player) end
     if self.profiles then self.profiles:step(self) end
     if self.service and self.tick % 6 == 0 then self.service:update() end
     if self.tick % 120 == 0 then self.world.grid:prune(self.players, 2) end

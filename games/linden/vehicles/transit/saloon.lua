@@ -1,4 +1,5 @@
 local Cab = require("games.linden.vehicles.transit.cab")
+local places = require("games.linden.vehicles.transit.places")
 local quad = require("games.linden.vehicles.surfaces").quad
 local rail, trim, floor = 0xffb526, 0x223238, 0x526265
 local fabric, shellColor = 0x236182, 0x163b50
@@ -57,25 +58,18 @@ end
 
 -- Four pairs on the left leave space opposite for a second doorway.
 local function passengers(g, near)
+    if near then
+        for _, p in ipairs(places) do seat(g, p.x, p.floor, p.z) end
+        return
+    end
     for i = 0, 3 do
         local z = -1.12+i*0.777
-        if near then
-            seat(g, -0.864, 0.399, z)
-            seat(g, -0.428, 0.399, z)
-            if i < 2 then seat(g, 0.857, 0.399, z) end
-        else
-            g:box(-0.644,1.072,z+0.163, 0.822,0.55,0.094,fabric)
-            if i < 2 then g:box(0.857,1.072,z+0.163, 0.399,0.55,0.094,fabric) end
-        end
+        g:box(-0.644,1.072,z+0.163, 0.822,0.55,0.094,fabric)
+        if i < 2 then g:box(0.857,1.072,z+0.163, 0.399,0.55,0.094,fabric) end
     end
     for s = -1, 1, 2 do
-        if near then
-            for i = 0, 2 do seat(g, s*0.826, 0.945, 2.179+i*0.734) end
-            seat(g, s*0.277, 0.945, 3.647)
-        else
-            g:box(s*0.826,1.61,2.34, 0.4,0.55,0.089,fabric)
-            g:box(s*0.557,1.61,3.795, 1.014,0.55,0.089,fabric)
-        end
+        g:box(s*0.826,1.61,2.34, 0.4,0.55,0.089,fabric)
+        g:box(s*0.557,1.61,3.795, 1.014,0.55,0.089,fabric)
     end
 end
 

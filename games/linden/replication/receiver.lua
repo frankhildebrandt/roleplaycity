@@ -21,7 +21,7 @@ function Receiver.new(world)
     Garage.reset(cars)
     world.replicationOrigins = {}
     return setmetatable({
-        world = world, cars = cars, bodies = bodies, ticks = {}, pending = {}, fittings = {}, roofs = {},
+        world = world, cars = cars, bodies = bodies, ticks = {}, pending = {}, fittings = {}, roofs = {}, panes = {},
         edge = world.grid and world.grid.edge or 24600,
     }, Receiver)
 end
