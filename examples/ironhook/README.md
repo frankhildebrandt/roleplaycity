@@ -1,6 +1,6 @@
 # Ironhook Field
 
-Die achtzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
+Die neunzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
 
 | ID | Verwendung |
 | --- | --- |
@@ -16,6 +16,7 @@ Die achtzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen i
 | `ironhook_terrazzo` | Bodeneinlage mit Messingrand, 6 × 3 m, ohne Kollision |
 | `ironhook_twin` | Zweimotorige Turbopropmaschine mit Fahrwerk, Bremsklötzen und elf Kollisionskörpern |
 | `ironhook_gate_leaf` | Beidseitig gebürsteter Schiebeflügel mit Sichtfenster und Bügelgriffen |
+| `ironhook_security_leaf` | Schmaler Türflügel der Sicherheitskontrolle mit Drahtglas, Edelstahlgriff und Trittblech |
 | `ironhook_gate_frame` | Edelstahlrahmen mit Lichtleisten und Statusanzeige |
 | `ironhook_guard_steel` | Verzinkte Vorfeldabsperrung mit Warnmanschetten und verschraubten Fußplatten |
 | `ironhook_seat_teal` | Sitz- und Lehnenpolster aus grünblauem Kunstleder für einen Flughafenplatz |

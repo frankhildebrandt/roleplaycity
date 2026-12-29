@@ -115,14 +115,18 @@ end
 assert(fittings.ironhook_guard_steel==2 and fittings.ironhook_gate_frame==1)
 assert(fittings.ironhook_seat_teal==100 and forecourt==10)
 assert(not fittings.ironhook_seat_blue)
-local apron
+local panels = {apron="ironhook_gate_leaf", security="ironhook_security_leaf"}
 for _,door in ipairs(world.objects.airportGates) do
-    if door.access=="apron" then apron=door end
+    local expected=panels[door.access]
+    if expected then
+        assert(door.automatic and door.panel==expected and #door.leaves==2)
+        local panel=require("assets.objects."..expected..".manifest")
+        assert(math.abs(panel.bounds.w-door.w/2)<0.012 and math.abs(panel.bounds.h-door.h)<0.001)
+        assert(#panel.colliders==0 and #panel.levels==3)
+        panels[door.access]=nil
+    end
 end
-assert(apron and apron.automatic and apron.panel=="ironhook_gate_leaf" and #apron.leaves==2)
-local panel=require("assets.objects.ironhook_gate_leaf.manifest")
-assert(math.abs(panel.bounds.w-apron.w/2)<0.012 and math.abs(panel.bounds.h-apron.h)<0.001)
-assert(#panel.colliders==0 and #panel.levels==3)
+assert(not next(panels))
 for _,x in ipairs({78.61,89.39}) do assert(world:blocked(x,13108.26,Game.radius)) end
 stand(84,52.26)
 assert(not fittings.ironhook_armchair_blue and not fittings.ironhook_armchair_chestnut)

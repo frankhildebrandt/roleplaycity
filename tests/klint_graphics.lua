@@ -32,6 +32,12 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
     print(name)
 end
 
+view("case",61.61,1.58,13079.62,62.7,1.22,13078.17,52,16.5)
+view("sliding",59.12,1.55,13076,59.86,1.48,13073,60,16.5)
+view("underpass",60.57,1.41,13079.18,59.39,1.73,13075.5,64,16.5)
+view("badge",66.9,1.51,13078.27,66.88,0.875,13076.81,54,16.5)
+view("documents",65.31,1.36,13078.11,66.17,0.876,13076.84,52,16.5)
+view("mark",65.81,1.64,13079.98,66.5,0.44,13077.91,59,16.5)
 view("security",60.811,1.77,13082.667,60.57,1.68,13075.5,60,16.5)
 view("inspection",59.02,1.63,13081.22,62.2,1.4,13076,62,16.5)
 view("bagscreen",61.75,1.44,13080.94,62.64,1.33,13077,50,16.5)
@@ -268,4 +274,11 @@ if arg[4]=="gateopen" then
         if door.access=="apron" then world.open[door.id]=true end
     end
     view("gateopen",85.7,1.58,13110.4,84.67,1.33,13104,51,16.5)
+end
+
+if arg[4]=="securityopen" then
+    for _,door in ipairs(world.objects.airportGates) do
+        if door.checkpoint then world.open[door.id]=true end
+    end
+    view("securityopen",59.12,1.55,13076,59.86,1.48,13073,60,16.5)
 end

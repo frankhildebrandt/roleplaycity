@@ -1,15 +1,13 @@
-# Wenn am Ravenmere Park die Lichter angehen
+# Am Steuer durch Klint
 
-**Drei Schaufenster auf Klint**
-• Am Rook Market leuchten abends der Name und das 24/7-Zeichen. Weiter hinten in der Ruby Alley strahlt die Reklame über der Straße.
-• Geh an Morrow's oder Cutler & Pike vorbei. Von vorn siehst du die Tische und Kleider hinter Glas. Aus dem Augenwinkel spiegelt sich die Straße darin.
-• Ab Ironhook Field bringt dich die Linie 5 Richtung Mist Wharf zu den Läden. Steig an Bussteig 3 ein und wähle Rook Market. Auf der Klint-Karte findest du die drei Läden unter 16, 17 und 18.
+**15 Linienbusse zum Selberfahren**
+• An der Vorfahrt von Ironhook Field stehen drei Busse, an den Inselsteigen von Klint Central fünf und im Eastbank Depot sieben. Ist der Fahrersitz frei, steigst du an der vorderen Tür mit E ein.
+• Vorn und an der Türseite liest du Linie und Ziel, am Heck die Nummer. Im Betriebshof findest du die 04 in beiden Richtungen nach Spindle Yard und Ironhook Field.
+• Für die direkte Fahrt zu einer Haltestelle öffnest du dort mit N die Linienauswahl. Das geht auch, wenn jemand mit dem Bus unterwegs ist.
 
-**Vom Gipfel bis in die Gassen**
-• Nachts erkennst du ferne Orte an den Laternen und am Lichtschein darüber. Tagsüber bekommen die Wolken helle Ränder und dunkle Unterseiten.
-• Zwischen hohen Häusern fällt weniger Himmelslicht auf die Straße. Aus Gullys steigt Dampf auf, über den Dächern ziehen Rauchschwaden.
-• Beim Gang von der hellen Straße ins Café dauert es einen Moment, bis sich deine Augen an den Raum gewöhnt haben.
+**An der Sicherheitskontrolle**
+• Auf dem Rollenband liegt ein Reisekoffer mit Messingverschlüssen. Hinter dem Metalldetektor führt eine Schiebetür mit Drahtglas in die Halle. Die Freigabe erteilt weiterhin das Team am Schalter.
+• Auf dem Vorfeld steht eine neu modellierte Propellermaschine. In der Halle und vor dem Terminal haben alle 100 Sitzplätze grünblaue Kunstlederpolster.
 
-**Deine Einstellungen**
-• Unter O → Licht kannst du bei aktivem HDR die fünf neuen Effekte einzeln schalten. In kleinen Fenstern findest du sie unter Bild & Himmel und Lichtdetails. Das Profil Niedrig lässt sie aus.
-• Für ein Foto mit allen Effekten öffnest du mit F6 den Fotomodus und wählst mit U Ultra. Deine normalen Spieleinstellungen bleiben erhalten.
+**Über die Inseln**
+• Schau in den Seitenstraßen von Ironhook und Slate Row nach den Feuerleitern, Werkstatttoren und Vordächern. An den Kreuzungen folgen die neuen Bordsteine den Kurven. Die Zufahrten bleiben frei.

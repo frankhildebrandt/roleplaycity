@@ -4,6 +4,7 @@ local Paint = require("games.linden.scenery.traces.paint")
 local C = require("games.linden.klint.airport.clearance")
 local iron, amber, white = M.iron+0x293d41, 0xe7a342, 0xe8e3cc
 local teal = 0x226a62
+local worn = M.plaster
 
 -- Leave a clear sight line between the two bands of smoked safety glass.
 local function screen(k,w)
@@ -25,34 +26,44 @@ local function screen(k,w)
 end
 
 local function guide(k,color)
-    Paint.sheet(k,0,0.052,0.18,0.18,1.05,color)
-    Paint.sheet(k,-0.165,0.054,-0.26,0.57,0.17,color,45)
-    Paint.sheet(k,0.165,0.054,-0.26,0.57,0.17,color,-45)
+    Paint.sheet(k,0,0.052,0.191,0.163,0.993,worn+color)
+    for s=-1,1,2 do
+        Paint.sheet(k,s*0.163,0.054,-0.279,0.513,0.153,worn+color,-45*s)
+    end
 end
 
 local function paths(k)
     if k.detail > 1 then return end
     for _,x in ipairs({-1.23,1.23}) do
-        Paint.sheet(k,x,0.043,9.7,0.085,20.6,teal)
-        Paint.sheet(k,x*1.1,0.043,9.7,0.04,20.6,white)
+        Paint.sheet(k,x,0.043,9.7,0.085,20.6,worn+teal)
+        Paint.sheet(k,x*1.1,0.043,9.7,0.04,20.6,worn+white)
     end
     for z=3,18,4 do guide(k:at(0,0,z),teal) end
-    Paint.stroke(k,0.047,0.13,amber,{0,-0.9,-1.2,-2.1,-23,-2.1,-23,6.65})
+    Paint.stroke(k,0.047,0.13,worn+amber,{0,-0.9,-1.2,-2.1,-23,-2.1,-23,6.65})
     for _,x in ipairs({-4,-10,-16,-21}) do guide(k:at(x,0,-2.1,90),amber) end
     for _,z in ipairs({1,5.7}) do guide(k:at(-23,0,z,180),amber) end
     for _,z in ipairs({-2.1,3.5}) do
-        Paint.sheet(k,-24.27,0.047,z,2.54,0.13,amber)
+        Paint.sheet(k,-24.27,0.047,z,2.54,0.13,worn+amber)
         guide(k:at(-25.5,0,z,90),amber)
     end
     guide(k:at(C.lane-84,0,-5),teal)
 end
 
 local function pad(k)
-    Paint.sheet(k,0,0.044,0,1.59,1.37,white)
-    Paint.sheet(k,0,0.048,0,1.5,1.28,teal)
+    Paint.sheet(k,0,0.042,0,1.638,1.428,0x293b39)
+    Paint.sheet(k,0,0.044,0,1.59,1.37,worn+white)
+    Paint.sheet(k,0,0.048,0,1.5,1.28,worn+teal)
     for s=-1,1,2 do
-        Paint.sheet(k,0.16*s,0.053,-0.07,0.135,0.27,white,-9*s)
-        Paint.sheet(k,0.135*s,0.053,0.14,0.12,0.095,white,-9*s)
+        local shoe=k:at(0.135*s,0,0,-9*s)
+        Paint.spot(shoe,0,0.053,-0.079,0.079,0.137,worn+white,{1,0.96,0.92,0.84,0.85,1,1.04,1.01,1,1})
+        Paint.spot(shoe,0,0.053,0.129,0.059,0.055,worn+white,{1,1,1,1,1,1,1,1})
+        for i=-1,1 do
+            Paint.sheet(shoe,0,0.055,-0.091+i*0.044,0.163,0.009,teal,7*s)
+        end
+        for t=-1,1,2 do
+            Paint.sheet(k,s*0.61,0.052,t*0.51,0.16,0.023,worn+white)
+            Paint.sheet(k,s*0.68,0.052,t*0.45,0.023,0.14,worn+white)
+        end
     end
 end
 

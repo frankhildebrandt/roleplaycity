@@ -23,6 +23,14 @@ FINISHES = {brushed: Finish(.34, .82, depth=.15), LINER: Finish(.4, .72),
             WINDOW: Finish(.18, .18), SILL: Finish(.47, .77)}
 
 
+def grip(m, x, side):
+    m.box(CAST, (x, side*.067, 1.188), (.081, .016, .597), .006)
+    for h in (.972, 1.404):
+        m.disc(CHROME, (x, side*.081, h), .032, .019, "+y", 16)
+    m.rail(CHROME, [(x, side*y, z) for y, z in
+                    ((.083, .972), (.152, .972), (.152, 1.404), (.083, 1.404))], .022, .045, 16)
+
+
 def leaf(m):
     """The grip is at +X. The opposite leaf is the same model turned by 180 degrees."""
     m.box(LINER, (0, 0, 1.41), (1.59, .086, 2.82), .009)
@@ -36,11 +44,7 @@ def leaf(m):
         if not m.near:
             continue
         m.box(CHROME, (0, side*.061, 2.047), (1.348, .011, .021), .003)
-        m.box(CAST, (.614, side*.067, 1.188), (.081, .016, .597), .006)
-        for h in (.972, 1.404):
-            m.disc(CHROME, (.614, side*.081, h), .032, .019, "+y", 16)
-        m.rail(CHROME, [(.614, side*y, z) for y, z in
-                        ((.083, .972), (.152, .972), (.152, 1.404), (.083, 1.404))], .022, .045, 16)
+        grip(m, .614, side)
         if m.fine:
             for x in (-.627, 0, .627):
                 for h in (.054, .16):
@@ -72,3 +76,30 @@ def portal(m):
         for x in (-1.92, -1.7, 1.7, 1.92):
             for z in (3.06, 3.24):
                 m.disc(BOLT, (x, -.58, z), .012, .012, "+y", 8)
+
+def security(m):
+    """Narrow sliding panel with a brushed kick plate and wired inspection glazing."""
+    m.box(LINER, (0, 0, 1.41), (1.29, .084, 2.82), .009)
+    for x in (-.583, .583):
+        m.box(SILL, (x, 0, 1.41), (.12, .13, 2.816), .009)
+    for side in (-1, 1):
+        m.box(brushed, (0, side*.05, .527), (1.047, .026, .996), .006)
+        m.box(RUBBER, (0, side*.046, 1.866), (1.04, .022, 1.62), .006)
+        m.box(WINDOW, (0, side*.054, 1.866), (.986, .018, 1.56), .005)
+        m.box(CAST, (0, side*.05, 2.75), (1.049, .026, .13), .007)
+        m.box(SILL, (0, side*.065, .19), (1.053, .014, .293), .005)
+        if not m.near:
+            continue
+        grip(m, .567, side)
+        for h in (.336, 1.015, 2.676):
+            m.box(CHROME, (0, side*.065, h), (1.051, .009, .013))
+        for i in range(-4, 5):
+            m.box(BOLT, (i*.112, side*.065, 1.438), (.069, .004, .047))
+        if m.fine:
+            for i in range(-4, 5):
+                m.box(LINER, (i*.106, side*.064, 1.866), (.006, .001, 1.553))
+            for i in range(-6, 7):
+                m.box(LINER, (0, side*.064, 1.866+i*.116), (.982, .001, .006))
+            for x in (-.47, 0, .47):
+                for h in (.088, .292, 2.751):
+                    m.disc(BOLT, (x, side*.072, h), .01, .008, "+y", 8)

@@ -74,6 +74,7 @@ local function section(site,z,openings)
         local door=site.door(number,x,z,0,width,z==17 and "steel" or "blue",0)
         door.automatic,door.teamOnly,door.access=true,false,access
         door.checkpoint=access=="security"
+        if door.checkpoint then door.panel="ironhook_security_leaf" end
         if access=="apron" then
             door.style,door.panel="steel","ironhook_gate_leaf"
         end
@@ -127,6 +128,7 @@ return function(site)
     local lane=require("games.linden.klint.airport.clearance").lane
     section(site,0,{{1,84,3.2,"street"}})
     section(site,48,{{2,84,3.2,"apron"}})
+    site.part(require("games.linden.klint.airport.terminal.checkpoint"),lane,17,0)
     section(site,17,{{3,lane,2.6,"security"},{22,97,2.2,"staff"},{23,103,2.2,"staff"},{32,107.82,1.8,"escort"}})
     for _, x in ipairs({48,120}) do masonry(site,x,24,48,true,M.plaster+0xa19a87) end
     masonry(site,72,37.5,21,true,buff)

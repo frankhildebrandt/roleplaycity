@@ -43,10 +43,24 @@ end
 
 local function placard(k,w,y,support)
     if k.detail > 1 then return end
-    k:box(0,y,0,w,0.87,0.17,navy)
-    k:box(0,y-0.39,0,w,0.061,0.2,amber)
+    k:bevel(0,y,0,w,0.87,0.17,iron,0.037,0.031)
+    k:box(0,y,0.084,w-0.058,0.799,0.022,navy)
+    k:box(0,y-0.344,0.095,w-0.071,0.046,0.012,amber)
     for s = -1,1,2 do
-        k:box(s*w*0.42,(support+y)/2,0,0.04,support-y,0.04,iron)
+        local x = s*w*0.42
+        k:rod(x,y+0.415,0,x,support,0,0.021,iron,8)
+        if k.detail == 0 then
+            k:post(x,y+0.43,0,0.046,0.091,aluminum)
+            k:post(x,y+0.517,0,0.034,0.043,iron)
+            k:box(x,support-0.057,0,0.172,0.049,0.135,iron)
+            for t = -1,1,2 do
+                Paint.face(k,s*(w/2-0.069),y+t*0.29,0.098,0.024,0.024,aluminum,45)
+            end
+        end
+    end
+    if k.detail == 0 then
+        k:box(0,y+0.38,0.096,w-0.094,0.018,0.023,aluminum)
+        k:box(0,y-0.402,0.065,w-0.089,0.024,0.053,0x0f1d23)
     end
 end
 

@@ -4,10 +4,23 @@ local steel,brass,enamel = M.iron+0x293838,0xbd965b,0x24514d
 
 local function sconce(k)
     if k.detail>1 then return end
-    k:box(0,2.52,0,0.22,0.9,0.09,steel)
-    k:post(0,2.22,0.114,0.086,0.6,0x01ffdda3,nil,10)
-    for _,y in ipairs({2.18,2.77}) do k:post(0,y,0.114,0.107,0.09,brass,nil,10) end
-    for s=-1,1,2 do k:post(s*0.058,2.23,0.191,0.009,0.59,steel) end
+    k:bevel(0,2.52,0,0.245,0.9,0.113,steel,0.026)
+    k:post(0,2.22,0.131,0.086,0.6,0x01ffdda3,nil,16)
+    for s=-1,1,2 do
+        local y=2.515+s*0.303
+        k:post(0,y-0.049,0.131,0.11,0.098,steel,nil,16)
+        k:post(0,y-0.021,0.131,0.113,0.038,brass,nil,16)
+        if k.detail==0 then
+            k:rod(s*0.064,2.21,0.211,s*0.064,2.82,0.211,0.009,steel,6)
+            k:rod(0,y+0.078*s,0.05,0,y+0.078*s,0.07,0.014,brass,8)
+            for _,x in ipairs({-0.088,0.088}) do
+                k:rod(x,2.515+s*0.392,0.051,x,2.515+s*0.392,0.061,0.011,brass,6)
+            end
+        end
+    end
+    if k.detail==0 then
+        for i=-1,1 do k:post(0,2.51+i*0.143,0.131,0.105,0.013,steel,nil,16) end
+    end
 end
 
 -- A pendant and a matching tiled floor join each pair of seats to the café table.

@@ -18,6 +18,7 @@ from examples.restaurant.model import Model
 
 RECIPES = {
     "ironhook_twin": aircraft.plane,
+    "ironhook_security_leaf": gate.security,
     "ironhook_gate_leaf": gate.leaf,
     "ironhook_gate_frame": gate.portal,
     "ironhook_guard_steel": guard.guard,

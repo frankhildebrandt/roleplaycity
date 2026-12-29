@@ -4,25 +4,10 @@ local C = require("games.linden.klint.airport.clearance")
 local iron,wood,brass=M.iron+0x26373e,M.planks+0x845d43,0xc0a67e
 local Desks={}
 
-local function clearance(k)
-    k:box(0,0.736,0,3.54,0.106,1.04,wood)
-    k:box(1.34,0.736,-1.34,0.86,0.106,1.64,wood)
-    k:box(0,0.413,0.409,3.34,0.54,0.073,iron)
-    k:box(1.66,0.413,-0.83,0.073,0.54,2.45,iron)
-    for _,p in ipairs({{-1.36,0},{1.31,-1.78}}) do
-        local x,z=unpack(p)
-        k:box(x,0.36,z,0.66,0.65,0.71,iron)
-        for i=0,2 do
-            k:box(x,0.173+i*0.2,z-0.372,0.6,0.178,0.034,wood)
-            k:box(x,0.209+i*0.2,z-0.407,0.23,0.021,0.045,brass)
-        end
-    end
-    k:box(1.48,0.38,0.23,0.11,0.68,0.12,iron)
-end
-
 function Desks.clearance(site)
     local x,z=C.x,C.desk-13056
-    site.part(clearance,x,z,0)
+    site.part(require("games.linden.klint.airport.terminal.workstation"),x,z,0)
+    site.light(x-1.166,1.10,z+0.08,1.18,0xffdb9f,0.88)
     site.solid(x,z,3.54,1.04,0.79)
     site.solid(x+1.34,z-1.34,0.86,1.64,0.79)
 end
