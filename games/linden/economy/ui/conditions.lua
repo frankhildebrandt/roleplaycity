@@ -58,7 +58,7 @@ return function(inbox, fonts)
     if c.thirst then badge(drop, c.thirst == 2 and "Starker Durst" or "Durst", c.thirst == 2 and red or amber) end
     local good = Goods[c.effect]
     if good then
-        local seconds = math.ceil(c.expires - clock.now())
+        local seconds = c.frozen or math.ceil(c.expires - clock.now())
         if seconds <= 0 then return end
         local drink = good.kind == "Alkohol"
         local time = ("%d:%02d"):format(math.floor(seconds / 60), seconds % 60)

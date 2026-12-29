@@ -61,11 +61,13 @@ local before, online = Game.profile.encode(p), e.online
 f:admin(p, "immortal 1", "updated")
 assert(before == Game.profile.encode(p))
 f:advance(8)
+assert(inbox.conditions.frozen == 4 and inbox.conditions.effect == "beer")
 assert(e.online == online+8 and e.hunger == 11 and e.thirst == Needs.thirst-1 and e.risk == 1 and e.rest == 0)
 p.state.lift, p.vertical = 0.01, -8
 Gravity.step(world, p, world:height(p.x,p.z), 1/60)
 assert(not p.state.ragdoll and not p.state.lift)
 f:admin(p, "immortal 0", "updated")
+assert(not inbox.conditions.frozen and math.ceil(inbox.conditions.expires - clock.now()) == 4)
 f:admin(p, "flight fly", "updated")
 f:advance(1)
 assert(e.rest == Needs.recovery and p.state.ragdoll and not p.flight and inbox.admin.mode == "off")

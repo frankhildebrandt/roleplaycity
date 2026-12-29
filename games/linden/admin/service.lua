@@ -1,4 +1,5 @@
 local Permissions = require("engine.permissions")
+local Conditions = require("games.linden.economy.conditions")
 local Grants = require("games.linden.admin.grants")
 local Flight = require("games.linden.admin.flight")
 local Vehicles = require("games.linden.admin.vehicles")
@@ -25,8 +26,10 @@ function Admin.sync(server, player)
         Vehicles.release(sim.world, player)
         sim.world.occupants:update(player)
         sim.interest:update(player)
+        local frozen = player.admin.immortal and player.economy.effect
         player.admin = nil
         sim.service.send(player.id, "admin off")
+        if frozen then Conditions.resume(sim.service, player) end
     end
 end
 
@@ -61,7 +64,9 @@ function Admin.receive(server, player, data)
         return reply(server, player, "busy")
     end
     a.credits, a.tick = credits - 1, sim.tick
+    local wasProtected = a.immortal
     reply(server, player, request(sim, player, data))
+    if wasProtected ~= a.immortal and player.economy.effect then Conditions.resume(sim.service, player) end
 end
 
 return Admin

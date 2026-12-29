@@ -72,10 +72,16 @@ p.economy.cash = Money.limit
 request("cash", "1", "limit")
 assert(p.economy.cash == Money.limit)
 
+-- Losing leadership resumes the private timer even when the character stays connected.
+p.economy.effect, p.economy.remaining = "beer", 17
+f:admin(p, "immortal 1", "updated")
+assert(inbox.conditions.frozen == 17)
+
 -- The current slot and the account in its admission both have to match.
 server.admissions.records[p.id].name = peer.name
 f:admin(p, "immortal 1", "off")
 assert(not p.admin and not inbox.admin)
+assert(not inbox.conditions.frozen and math.ceil(inbox.conditions.expires - clock.now()) == 17)
 local stale = p
 f.sim:leave(p.id)
 p = f:join(1, "Guest")

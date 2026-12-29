@@ -16,7 +16,8 @@ function Conditions.sync(inbox, e)
         return
     end
     inbox.conditions = {hunger = hunger, thirst = thirst, effect = e.effect,
-        expires = e.effect and clock.now() + e.remaining}
+        expires = e.effect and clock.now() + e.remaining,
+        frozen = e.effect and inbox.admin and inbox.admin.immortal and e.remaining or nil}
 end
 
 -- A reconnect may land between two threshold events. Send a private snapshot only when needed.
@@ -49,7 +50,7 @@ function Conditions.note(inbox, key)
     elseif key == "criticalhunger" or key == "criticalthirst" then
         c[key:sub(9)] = 2
     elseif key == "sober" then
-        c.effect, c.expires = nil, nil
+        c.effect, c.expires, c.frozen = nil, nil, nil
     else
         return
     end
