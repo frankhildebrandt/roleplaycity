@@ -1,3 +1,4 @@
+local clear = require("games.linden.vehicles.glass").clear
 local Mesh = {}
 Mesh.__index = Mesh
 local abs, min, max = math.abs, math.min, math.max
@@ -13,7 +14,9 @@ function Mesh:point(x, y, z)
     return {x,y,z}
 end
 
+-- Clear glass blocks no view.
 function Mesh:triangle(x,y,z, u,v,w, a,b,c, color)
+    if color == clear then return end
     local i, j, k = u-x,v-y,w-z
     local l, m, n = a-x,b-y,c-z
     assert((j*n-k*m)^2+(k*l-i*n)^2+(i*m-j*l)^2 > 1e-14, "Degenerate triangle")

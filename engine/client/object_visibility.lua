@@ -81,7 +81,7 @@ function Visibility.level(self, item, camera, sx, sz, shadow)
     end
     if not shadow and not camera.overview and dx*sx + dz*sz < -radius then return end
     if camera.reflected then
-        if distance > (min(60, radius * 28) + radius)^2 then return end
+        if distance > (max(8, min(60, radius * 28)) + radius)^2 then return end
         if distance < 8^2 then return 0 end
         return distance < 36^2 and 1 or 2
     end

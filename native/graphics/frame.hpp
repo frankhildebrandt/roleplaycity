@@ -33,6 +33,7 @@ struct Frame {
     Vector2 jitter;
     float previousTime, tracking;
     float skinDepth, mirrors;
+    alignas(sizeof(Vector4)) std::array<Vector4, 2> glass;
     alignas(sizeof(Vector4)) std::array<Vector4, 2> billowView;
     std::array<Vector4, 2 * contactLimit> contact;
 };

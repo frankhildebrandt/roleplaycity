@@ -32,6 +32,7 @@ struct Frame
     float tracking;
     float skinDepth;
     float mirrors;
+    float4 glass[2];
     float4 billowView[2];
     float4 contact[64];
 };
@@ -72,15 +73,15 @@ float3 undisplay(thread const float3& color)
     return fast::max(x, float3(0.0)) / float3(1.08000004291534423828125);
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _190 [[buffer(0)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _191 [[buffer(0)]])
 {
     rpc_main_out out = {};
     float r = dot(in.corner, in.corner);
     float ring = fast::max(0.0, 1.0 - r);
     float light = (0.89999997615814208984375 * exp((-mix(70.0, 320.0, in.spread)) * r)) + (((mix(0.026000000536441802978515625, 0.02199999988079071044921875, in.spread) * ring) * ring) / (0.0500000007450580596923828125 + (2.0 * r)));
-    float3 param = (in.glow * light) * (1.0 - _190.haloFade);
+    float3 param = (in.glow * light) * (1.0 - _191.haloFade);
     float3 shown = display(param);
-    if (_190.linearTarget > 0.0)
+    if (_191.linearTarget > 0.0)
     {
         float3 param_1 = shown + ((float3(1.0) - shown) * 0.119999997317790985107421875);
         float3 param_2 = float3(0.119999997317790985107421875);

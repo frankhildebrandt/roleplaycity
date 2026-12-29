@@ -144,6 +144,7 @@ class ObjectGroups {
     }
 
     // The main camera owns the LOD hysteresis. Mirrors and shadow maps only consult it.
+    // An image shows everything in the same room and distant objects by their size.
     static int visible(Item& item, const View& view) {
         const double dx = item.x - view.x, dz = item.z - view.z;
         const double distance = dx * dx + dz * dz;
@@ -158,7 +159,7 @@ class ObjectGroups {
         }
         if (!shadows && dx * view.sx + dz * view.sz < -item.radius) return -1;
         if (view.reflected) {
-            const double mirror = std::min(60.0, item.radius * 28) + item.radius;
+            const double mirror = std::clamp(item.radius * 28, 8.0, 60.0) + item.radius;
             if (distance > mirror * mirror) return -1;
             return distance < 8 * 8 ? 0 : distance < 36 * 36 ? 1 : 2;
         }

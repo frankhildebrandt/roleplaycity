@@ -100,6 +100,11 @@ class Renderer {
     void bakeSky() { sky.advance(); }
 
     bool beginReflection(float height, int width) { return reflection.begin(height, width); }
+    // The reference keeps the painted surface of mirrors.
+    bool beginGlass(const rpc::LookingGlass&, double, double, double, double, double, double, float, int, float,
+                    sol::optional<float>) {
+        return false;
+    }
     void endReflection() {
         submit();
         glDisable(GL_CLIP_DISTANCE0);
@@ -142,6 +147,13 @@ class Renderer {
     void movingLight(float x, float y, float z, float radius, uint32_t rgb, float intensity) {
         shine({x, y, z}, radius, rgb, intensity, rpc::Mount::moving);
     }
+
+    void spotLight(Vector3 position, float range, const rpc::Cone& cone, uint32_t rgb, float intensity) {
+        shine(position, range, rgb, intensity, rpc::Mount::moving, cone);
+    }
+    // The reference ends their light at the first wall instead of drawing shadows.
+    std::tuple<float, float, float, float, float> beginSpot(int) { return {}; }
+    int endSpot() { return 0; }
 
     // Choose among the submitted lamps for a player at this point. All passes of the frame share them.
     void illuminate(float x, float y, float z) { lamps.publish({x, y, z}); }
@@ -233,7 +245,7 @@ class Renderer {
     }
 
     void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second, float third,
-              float fourth, sol::optional<float> scale, sol::optional<float> wetness) {
+              float fourth, sol::optional<float> scale, sol::optional<float> wetness, sol::optional<bool> owner) {
         submit();
         const auto size = scale.value_or(1.0f);
         transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
@@ -246,6 +258,11 @@ class Renderer {
         const auto wet = wetness.value_or(0.0f);
         rlSetUniform(soak, &wet, SHADER_UNIFORM_FLOAT, 1);
         pose.upload(joints);
+        // Keep ordinary colour blending. Only the visible owner clears alpha for the lens.
+        if (owner.value_or(false) && post.defocus()) {
+            glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE_MINUS_SRC_ALPHA);
+            markingOwner = true;
+        }
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
@@ -313,7 +330,13 @@ class Renderer {
     }
 
     // Draw the collected scenery now, for example before text that blends over it.
-    void submit() { list.submit(*scenery); }
+    void submit() {
+        if (markingOwner) {
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            markingOwner = false;
+        }
+        list.submit(*scenery);
+    }
 
     void finish() {
         submit();
@@ -330,9 +353,10 @@ class Renderer {
     }
 
   private:
-    void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount) {
+    void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,
+               std::optional<rpc::Cone> cone = {}) {
         if (radius <= 0 || intensity <= 0) return;
-        lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount});
+        lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount, cone});
     }
 
     void cast(int layer) {
@@ -380,6 +404,7 @@ class Renderer {
     rpc::Reflection reflection;
     Material skin;
     int joints, blend, soak, surface, detail, currentSurface = 0;
+    bool markingOwner = false;
     int segments = 0;
     std::optional<int> cube;
     std::vector<rpc::Placement> placements;

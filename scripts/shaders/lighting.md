@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1584 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1616 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
@@ -58,8 +58,9 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 - `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16, `matModel` bei 32
   und `formerModel` bei 96. Slot 3 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16,
   Slot 2 dieselben Werte aus dem vorigen Bild. Ohne TAA liest sie niemand, dann genügen dort 16 Byte.
-  In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak` und `blend`
-  bei 0, 16, 32, 36 und 48. `soak` ist die Nässe der ganzen Figur. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
+  In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak`, `cameraOwner` und `blend`
+  bei 0, 16, 32, 36, 40 und 48. `soak` ist die Nässe der ganzen Figur. `cameraOwner` markiert die
+  eigene Figur im Hauptbild. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
   gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
   Textur desselben Typs verwenden.
 - `bake.fs` erhält `int layer` bei 0 und `float side` bei 4, `skylight.fs` die erste Höhe als `float slice` bei 0.
@@ -136,7 +137,7 @@ geradem Alpha.
 
 | SDL-Slot | Block | Größe | Reihenfolge |
 |---|---|---|---|
-| 0 | Lamps | 12 272 Byte | Zwei `vec4` für Gitterecke und Zellgröße, dann 255 Lampen à 48 Byte |
+| 0 | Lamps | 13 424 Byte | Zwei `vec4` für Gitterecke und Zellgröße, 24 Kegel à 48 Byte, dann 255 Lampen à 48 Byte |
 | 1 | Cells | 2 097 152 Byte | 131 072 Einträge à `uvec4` mit 16 Lampen-IDs |
 
 In einer Lampe liegen `position`, `core`, `light`, `edge`, `place`, `shade`, `halo`, `distant`
@@ -150,6 +151,11 @@ Scissor oben links bei `(128 * (place % 12), 128 * (place / 12))` mit ganzzahlig
 Der Shader dreht Y nur innerhalb der 128 × 128 großen Kachel um. Die Lage mit LOAD und STORE
 öffnen, `cycle = false`, mit `screen.vs` und `depth.fs` bei aktiviertem Tiefenschreiben und
 Vergleich ALWAYS die Kachel auf 1 setzen, dann die Schattenwerfer zeichnen.
+
+Lage 6 gehört den Kegeln, etwa den Scheinwerfern. Sie hat vier Kacheln von 768 × 768 Texeln, die
+in jedem Bild neu entstehen. `Spots::clip` behält nah 0,3, fern liegt die Reichweite. Eine Lampe mit
+`place` unter -1,5 verweist mit `-2 - place` auf ihren Kegel. Der Shader bildet mit `axis` und `right`
+dieselben Achsen wie die Matrix.
 
 ## HDR und Entwicklung
 
@@ -185,8 +191,11 @@ legt die Entfernung in Alpha ab. `film.fs` vergrößert Kegel, Verdeckung und Ab
 
 ## Postprozess
 
-`post.fs` liest zwei einfach abgetastete 2D-Texturen mit clamp, in Slot 0 RGBA8_UNORM linear
-und in Slot 1 D32_FLOAT nearest ohne Vergleich. Vor der Erzeugung die Unterstützung für
+`post.fs` liest in Slot 0 die Farbe linear und in Slot 1 die Tiefe mit nearest ohne Vergleich.
+Auf der GPU liegt in Slot 2 die Maske der eigenen Figur mit nearest. Bleibt die Tiefenunschärfe
+abgeschaltet, darf dort stattdessen die Farbe gebunden sein. Alle Sampler verwenden clamp.
+Die OpenGL-Referenz kennzeichnet die sichtbare Figur im Alphakanal des Farbbilds mit 0.
+Vor der Erzeugung die Unterstützung für
 `DEPTH_STENCIL_TARGET | SAMPLER` prüfen, D16_UNORM ist eine Alternative. SDL 3.4.22 unterstützt
 weder einen Depth-Resolve noch das Binden von MSAA-Texturen an Fragment-Sampler. Für Tiefe sind
 auch Storage-Flags ausgeschlossen. Bei MSAA-Farbe braucht der Postprozess separate 1×-Tiefe.
@@ -201,7 +210,12 @@ und berücksichtigt für die Kontaktnormalen die umgekehrte Bildschirmableitung.
 
 ## Bewegung und gesammelte Bilder
 
-Mit TAA hat die Szene ein zweites Farbziel in RG16_FLOAT. `recordMotion` aus `motion.glsl` schreibt dort, um welchen
+Mit TAA hat die Szene ein zweites Farbziel in RG16_FLOAT. Mit zusätzlicher Tiefenunschärfe
+wird daraus RGBA16_FLOAT, mit der Maske der eigenen Figur in B. Ohne TAA genügt für die
+Maske ein R8_UNORM-Ziel. Der Tiefentest lässt nur sichtbare Teile der Figur durch.
+Die Maske setzt ausschließlich den Radius der Tiefenunschärfe auf null.
+
+`recordMotion` aus `motion.glsl` schreibt dort, um welchen
 Anteil des Bilds sich eine Fläche seit dem letzten Bild bewegt hat, nach rechts und nach oben. Der Löschwert ist 0.
 Regen und Gischt schreiben einen Wert außerhalb des Bilds. Himmelsgrund und Lichthöfe lassen das Ziel per
 Schreibmaske stehen, Schilder haben kein zweites Ziel. Das Spiegelbild und das Studio zeichnen ohne Bewegung.

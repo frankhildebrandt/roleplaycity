@@ -7,16 +7,23 @@ from facade import Wall, portal, window
 HEIGHT = 3.64
 FRONT, REAR, HALF = 0, 12.2, 8.66
 ROOMS = 6.10
+# Centre along the wall, clear width and frosted film of each window.
+FACADE = (-6.99, 1.83, False), (-4.57, 1.83, False), (4.57, 1.83, False), (6.99, 1.83, True)
+BACK = (-6.63, 1.81, True), (-2.04, 1.81, True), (4.43, 1.81, True)
+WEST, EAST = ((3.10, 2.36, False), (9.18, 2.83, True)), ((9.18, 2.83, True),)
 
 
-def run(m, name, centre, length, side=0, inner=False, base=0, jambs=(0, 0)):
+def run(m, name, centre, length, side=0, inner=False, base=0, jambs=(0, 0), windows=()):
     """Drive visible masonry, impact rails and its upright collision from one span."""
     depth = .20 if inner else .28
     w, d = (length, depth) if side % 2 == 0 else (depth, length)
     x, y = centre
     h = HEIGHT - base
     point = (x, y, base + h / 2)
-    m.box("wall" if inner else ("klinker" if m.lod == 0 else "brick"), point, (w, d, h))
+    if m.lod or not windows:
+        m.box("wall" if inner else ("klinker" if m.lod == 0 else "brick"), point, (w, d, h))
+    else:
+        Wall(m, x, y, side).pierced("klinker", length, base, HEIGHT, -depth / 2, depth / 2, windows)
     # Each jamb projects 79.5 mm into its opening. Include it without extra solids.
     left, right = jambs
     along = length + .08 * (left + right)
@@ -44,22 +51,23 @@ def run(m, name, centre, length, side=0, inner=False, base=0, jambs=(0, 0)):
         inside = Wall(m, x, y, (face + 2) % 4)
         start = off if inner else off + .016
         if not inner:
-            inside.band("wall", length, base, HEIGHT, off, start)
+            inside.pierced("wall", length, base, HEIGHT, off, start, windows)
         if not base:
             inside.band("petrol", length, 0, .171, start, off + .055)
             inside.band("haze", length, .171, .893, start, off + .032)
-            inside.band("birch", length, .893, .98, start, off + .07)
-            inside.band("foam", length, .988, 1.023, start, off + .047)
+            inside.pierced("birch", length, .893, .98, start, off + .07, windows)
+            inside.pierced("foam", length, .988, 1.023, start, off + .047, windows)
 
 
 def envelope(m):
     for s in (-1, 1):
-        run(m, f"Front{s}", (s * 5.11, FRONT), 7.38, jambs=(s > 0, s < 0))
+        run(m, f"Front{s}", (s * 5.11, FRONT), 7.38, jambs=(s > 0, s < 0),
+            windows=[row for row in FACADE if s * row[0] > 0])
     run(m, "Lintel", (0, FRONT), 2.84, base=2.76)
-    run(m, "North", (0, REAR), 17.6, 2)
-    run(m, "West", (-HALF, 6.1), 11.92, 3)
+    run(m, "North", (0, REAR), 17.6, 2, windows=BACK)
+    run(m, "West", (-HALF, 6.1), 11.92, 3, windows=WEST)
     run(m, "EastA", (HALF, 1.07), 1.86, 1, jambs=(0, 1))
-    run(m, "EastB", (HALF, 8.15), 7.82, 1, jambs=(1, 0))
+    run(m, "EastB", (HALF, 8.15), 7.82, 1, jambs=(1, 0), windows=EAST)
     run(m, "EastLintel", (HALF, 3.12), 2.24, 1, base=2.56)
     portal(Wall(m, 0, 0), 1.42, 2.76, "petrol", glass=True)
     portal(Wall(m, HALF, 3.12, 1), 1.12, 2.56, "petrol", glass=True)
@@ -77,20 +85,21 @@ def envelope(m):
 
 
 def glazing(m):
-    def pair(x, y, side, w):
+    def pair(x, y, side, w, film):
         outside = Wall(m, x, y, side)
         ox, oy, _ = outside.position(0, 0, .14)
         ix, iy, _ = outside.position(0, 0, -.16)
-        window(Wall(m, ox, oy, side), w)
+        window(Wall(m, ox, oy, side), w, film=film)
         window(Wall(m, ix, iy, (side + 2) % 4), w, True)
 
-    for s in (-1, 1):
-        for x in (4.57, 6.99):
-            pair(s * x, FRONT, 0, 1.83)
-        pair(s * HALF, 9.18, s % 4, 2.83)
-    for x in (-6.63, -2.04, 4.43):
-        pair(x, REAR, 2, 1.81)
-    pair(-HALF, 3.10, 3, 2.36)
+    for x, w, film in FACADE:
+        pair(x, FRONT, 0, w, film)
+    for x, w, film in BACK:
+        pair(x, REAR, 2, w, film)
+    for y, w, film in WEST:
+        pair(-HALF, y, 3, w, film)
+    for y, w, film in EAST:
+        pair(HALF, y, 1, w, film)
 
 
 def partitions(m):

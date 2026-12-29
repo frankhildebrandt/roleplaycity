@@ -14,8 +14,10 @@ for i, name in ipairs(names) do Materials[name] = (0x1f + i) * 0x1000000 end
 Materials.iron, Materials.salt = 0x3b000000, 0x3c000000
 -- Clear lacquer over coloured paint, as on cars.
 Materials.lacquer = 0x3d000000
--- Clear glass for thin boxes. It shows what is behind it, and its colour tints the faint mirror image.
+-- Clear glass for thin boxes with a faint mirror image. White lets all light through, a darker grey tints the pane.
 Materials.pane = 0x3e000000
+-- Dials and keys with a small lamp behind them. They stay readable at night without lighting the room.
+Materials.backlit = 0x3f000000
 
 -- Exterior walls use the same material recipe, plus runoff. Interior walls stay dry.
 function Materials.exterior(color)

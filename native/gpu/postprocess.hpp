@@ -82,7 +82,7 @@ class PostProcess {
     // Return the finished picture without jagged edges.
     SDL_GPUTexture* smoothed(const Surfaces& seen);
     void develop(const Frame& frame, Beams& beams, const Skyline& skyline, const Surfaces& seen);
-    bool render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GPUTexture* depth) const;
+    bool render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const Surfaces& seen) const;
 
     Program program;
     Film film;

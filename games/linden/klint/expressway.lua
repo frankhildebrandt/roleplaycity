@@ -22,12 +22,16 @@ function Expressway.draw(g,cell,detail)
     end
 end
 
+-- One lamp below each head, so that the arms cast no shadow on the road.
 function Expressway.lights(renderer,cell,power)
     if power<=0 then return end
-    local spans = Belt.at(cell)
-    if not spans then return end
-    for _,p in ipairs(spans) do
-        if p.lamp then renderer:light(p.x,16.1,p.z,14,0xffbd78,power*1.35,true) end
+    local function lamps(x,deck,z,yaw)
+        local dx,dz = 3.2*math.sin(yaw),3.2*math.cos(yaw)
+        for s=-1,1,2 do renderer:light(x+s*dx,deck+6.96,z+s*dz,12,0xffbd78,power,true) end
+    end
+    Links.lights(cell,lamps)
+    for _,p in ipairs(Belt.at(cell) or {}) do
+        if p.lamp then lamps(p.x,9,p.z,p.yaw) end
     end
 end
 

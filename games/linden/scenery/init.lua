@@ -34,6 +34,7 @@ local Scenery = {
     fixtures = require("games.linden.scenery.fixtures"),
     plumes = require("games.linden.scenery.plumes"),
     precipitation = require("games.linden.scenery.particles"),
+    mirrors = require("games.linden.scenery.mirrors"),
 }
 
 function Scenery.beacon(renderer, player, climate)

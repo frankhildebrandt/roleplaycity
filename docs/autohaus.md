@@ -89,4 +89,4 @@ Der [Assettest](../examples/autohaus/test_assets.py) prüft Import, Manifeste, D
 
 ## Grenzen
 
-Die beiden Außenzugänge bleiben offen. Die Innentüren bieten Sichtschutz. Sie sind von beiden Seiten bedienbar, ohne Verriegelung oder eigene Raumakustik. Das WC hat einen Sitzpunkt. Spiegel, Wasserhahn, Spülung, Übergabeplan und Fahrzeuge sind statisch. Kaufabwicklung und Fahrbetrieb sind nicht enthalten.
+Die beiden Außenzugänge bleiben offen. Die Innentüren bieten Sichtschutz. Sie sind von beiden Seiten bedienbar, ohne Verriegelung oder eigene Raumakustik. Das WC hat einen Sitzpunkt. Wasserhahn, Spülung, Übergabeplan und Fahrzeuge sind statisch. Kaufabwicklung und Fahrbetrieb sind nicht enthalten.

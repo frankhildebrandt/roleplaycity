@@ -24,7 +24,7 @@ class Recorder {
     bool shading() const { return mode == Program::world; }
     void geometry(const MeshBuffer& mesh, Matrix model, Layer layer = Layer::solid);
     void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements, bool fading);
-    void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness);
+    void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr);
     void halos(const Lamps& lamps, const Skyline& skyline);
@@ -43,8 +43,9 @@ class Recorder {
     } world{};
     Vector4 blend{};
     float soak{};
+    bool cameraOwner{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, former) == 80 && offsetof(World, placements) == 144);
-    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 1584);
+    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 1616);
     Pipelines pipelines;
     Trails trails;
     Matrix former{};

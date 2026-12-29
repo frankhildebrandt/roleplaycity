@@ -9,7 +9,7 @@ function Lens.new(renderer)
     return setmetatable({renderer = renderer}, Lens)
 end
 
--- Keep the camera owner out of the focus ray, including when their back crosses the view.
+-- Focus on the subject behind the camera owner. Their own visible pixels stay sharp in the lens pass.
 function Lens.focus(world, camera, avatars, id)
     local eye, at = camera.eye, camera.target
     local x, y, z = at.x - eye.x, at.y - eye.y, at.z - eye.z

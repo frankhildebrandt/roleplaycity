@@ -51,6 +51,8 @@ float lampOpen(int i, vec3 n) {
     return texture(lampShadow, vec4((place + renderUV(uv)) / 12.0, face, compare));
 }
 
+#include "spots.glsl"
+
 struct LampRay {
     vec3 direction;
     vec3 energy;
@@ -75,6 +77,8 @@ void lampPair(int a, int b, vec3 n, out LampRay first, out LampRay second) {
     vec2 energy = falloff * falloff / (1.0 + d2 * vec2(lamp[a].core, lamp[b].core));
     energy *= mix(vec2(1.0), vec2(left, right), shade);
     energy = mix(vec2(0.0), 2.0 * energy, valid);
+    if (energy.x > 0.0 && lamp[a].place < -1.5) energy.x *= spotShare(int(-1.5 - lamp[a].place), lamp[a].position - position, n);
+    if (energy.y > 0.0 && lamp[b].place < -1.5) energy.y *= spotShare(int(-1.5 - lamp[b].place), lamp[b].position - position, n);
     first = LampRay(u, energy.x * lamp[a].light);
     second = LampRay(w, energy.y * lamp[b].light);
 }

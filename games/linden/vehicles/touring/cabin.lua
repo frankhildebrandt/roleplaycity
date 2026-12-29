@@ -1,3 +1,4 @@
+local Glass = require("games.linden.vehicles.glass")
 local seal, lining = 0x182329, 0x42494b
 
 -- Vary the crown and taper down to the front and rear headers. Leave a flat pad at the summit.
@@ -64,6 +65,14 @@ local function door(p, z)
     return {{x,y-0.004,z}, {x+0.003,y+0.021,z}, {x-0.058,y+0.022,z}, {x-0.063,2*s.radius+0.048,z}}
 end
 
+-- Follow the pillars along the side. The rear ends of the panes lie behind the next pillar.
+local function glaze(p, pillars)
+    for i = 2, #pillars do
+        local a, b = pillars[i-1], pillars[i]
+        for sign = -1, 1, 2 do Glass.side(p.g, sign, a[1], a[2], b[2], b[1]) end
+    end
+end
+
 local function rack(p)
     local y = p.spec.roofY
     local function section(z, h)
@@ -97,6 +106,7 @@ return function(p)
     local b = {w,s.sill+0.006,s.cowl+0.123}
     post(p, {w,s.sill-0.005,s.cowl}, front, a, b, p.paint)
     local y = p:waist(s.pillar)
+    local pillars = {{b, a}, {{w-0.01,y,s.pillar}, {x-0.025,s.roofY-0.047,s.pillar+0.045}}}
     post(p, {w,y,s.pillar-0.053}, {x-0.015,s.roofY-0.047,s.pillar},
          {x-0.015,s.roofY-0.047,s.pillar+0.091}, {w,y,s.pillar+0.053}, seal)
     local rearTop = s.hatch-(s.estate and 0.183 or 0.309)
@@ -106,16 +116,19 @@ return function(p)
     if s.estate then
         post(p, {w,p:waist(1.212),1.212}, {x-0.02,s.roofY-0.061,1.156},
              {x-0.02,s.roofY-0.061,1.236}, {w,p:waist(1.301),1.301}, seal)
+        pillars[3] = {{w-0.01,p:waist(1.257),1.257}, {x-0.03,s.roofY-0.061,1.196}}
         rack(p)
     elseif s.sport then
         spoiler(p, rear)
     end
+    pillars[#pillars+1] = {c, d}
+    glaze(p, pillars)
+    Glass.across(p.g, true, {w-0.02,s.sill-0.005,s.cowl}, {front[1]-0.02,front[2],s.header})
+    Glass.across(p.g, false, {w-0.02,s.waist,s.screen}, {rear[1]-0.02,rear[2],s.hatch})
     p.g:box(0,s.sill+0.012,s.cowl+0.01, 2*w-0.018,0.039,0.085,seal)
     p.g:box(0,s.waist+0.012,s.screen-0.03, 2*w-0.018,0.039,0.093,seal)
     if not p.near then return end
     p:quad(b,a,{a[1],a[2],a[3]+0.034},{w,b[2],b[3]+0.032},seal)
-    local pane = s.sport and 0.303 or 0.207
-    p:quad({w,p:waist(s.quarter-pane)+0.02,s.quarter-pane}, {d[1],d[2]-0.021,d[3]-0.062}, d,c,0x154e6370)
     p.g:box(0,front[2]+0.012,s.header, 2*front[1],0.069,0.029,0x354953,0,0.705)
     p.g:box(0,rear[2]+0.016,s.hatch, 2*rear[1],0.068,0.047,0x354953,0,-0.61)
 end

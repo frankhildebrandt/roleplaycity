@@ -15,6 +15,7 @@ uniform vec4 colDiffuse;
 uniform vec4 detail;
 uniform int surface;
 uniform float soak;     // how wet the whole figure is
+uniform bool cameraOwner;
 out vec4 finalColor;
 #include "motion.glsl"
 vec3 position;
@@ -178,7 +179,7 @@ void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 tota
 }
 
 void main() {
-    recordMotion(true);
+    recordMotion(true, cameraOwner);
     recordAlbedo(vec3(0.0), 1.0);
     setDaylight();
     position = offset + origin;

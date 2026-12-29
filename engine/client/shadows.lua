@@ -67,8 +67,21 @@ function Shadows:lamp(scene)
     scene.renderer:endLamp()
 end
 
+-- Moving lamps look at scenery, vehicles and people anew in every frame.
+function Shadows:spots(scene, player, actors, now)
+    local renderer, place = scene.renderer, 0
+    while true do
+        local x, y, z, range, yaw = renderer:beginSpot(place)
+        if range == 0 then return end
+        local lamp = {x = x, y = y, z = z}
+        scene:draw(lamp, actors, {eye = lamp, yaw = yaw, lamp = true}, now, range)
+        place = renderer:endSpot()
+    end
+end
+
 -- The near layer also shows people and moving doors. Place it ahead of the camera.
 function Shadows:draw(scene, player, actors, camera, sun, now)
+    self:spots(scene, player, actors, now)
     local focus = {x = player.x, y = camera.floor or scene.world:height(player.x, player.z), z = player.z}
     self:sky(scene, focus, camera, now)
     self:lamp(scene)

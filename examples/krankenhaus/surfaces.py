@@ -72,30 +72,6 @@ def terrazzo():
     return image
 
 
-def glass(outside):
-    image = Image.new("RGB", (256, 256))
-    draw = ImageDraw.Draw(image)
-    top, bottom = ((44, 92, 116), (133, 188, 192)) if outside else ((142, 197, 211), (240, 249, 239))
-    for y in range(256):
-        rgb = tuple(round(a + (b - a) * y / 255) for a, b in zip(top, bottom))
-        draw.line((0, y, 255, y), rgb)
-    for x, w in [(14, 14), (39, 45), (202, 9)]:
-        draw.polygon([(x, 250), (x + 135, 0), (x + 135 + w, 0), (x + w, 250)],
-                     "#79aeb9" if outside else "#d2e8e9")
-    if outside:
-        draw.polygon([(0, 185), (46, 163), (46, 178), (98, 182), (164, 147), (256, 160),
-                      (256, 256), (0, 256)], "#517d88")
-        draw.rectangle((0, 217, 255, 255), "#446775")
-    else:
-        draw.polygon([(0, 182), (45, 193), (118, 188), (190, 177), (256, 189), (256, 255),
-                      (0, 255)], "#93bdaf")
-        draw.rectangle((0, 201, 255, 255), "#9fc9cc")
-        for x in range(0, 256, 41):
-            y = 211 + x * 7 % 33
-            draw.line((x, y, x + 28, y), "#e2f1e7", width=2)
-    return image
-
-
 def tiles():
     image = Image.new("RGB", (256, 256), "#afc8c3")
     d = ImageDraw.Draw(image)
@@ -112,7 +88,6 @@ def tiles():
 def generate(folder):
     for name, sheet in {
         "lack": swatches(), "klinker": masonry(), "pflaster": masonry(True), "esche": wood(),
-        "dielen": wood(True), "terrazzo": terrazzo(), "glas": glass(True), "licht": glass(False),
-        "fliesen": tiles(),
+        "dielen": wood(True), "terrazzo": terrazzo(), "fliesen": tiles(),
     }.items():
         sheet.save(folder / (name + ".png"))

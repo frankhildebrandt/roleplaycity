@@ -1,3 +1,4 @@
+local clear = require("games.linden.vehicles.glass").clear
 local Mesh = {}
 Mesh.__index = Mesh
 
@@ -20,7 +21,9 @@ function Mesh:add(count, color)
     self.faces, self.colors[color] = self.faces+count, true
 end
 
+-- Clear glass blocks no view.
 function Mesh:triangle(x,y,z, a,b,c, u,v,w, color)
+    if color == clear then return end
     local dx, dy, dz = a-x, b-y, c-z
     local nx, ny, nz = dy*(w-z)-dz*(v-y), dz*(u-x)-dx*(w-z), dx*(v-y)-dy*(u-x)
     local length = math.sqrt(nx*nx+ny*ny+nz*nz)

@@ -1,5 +1,6 @@
 local quad = require("games.linden.vehicles.surfaces").quad
 local Frames = require("games.linden.vehicles.transit.frames")
+local Glass = require("games.linden.vehicles.glass")
 local Curves = {}
 
 -- Trace one end from side to side. The two quarter ellipses meet the flat panel tangentially.
@@ -40,6 +41,8 @@ local function glazing(g, lower, upper, bottom, top, join, width, steps)
     band(g, b, a, top[4], ends/2)
     band(g, a, inside(bottom, 0.344), top[4])
     cap(g, lower, top[4], true)
+    local low, high = lower[#lower-ends], upper[#upper-ends]
+    Glass.across(g, join < 0, {math.abs(low[1]),low[2],low[3]+inset/2}, {math.abs(high[1]),high[2],high[3]+inset/2})
     Frames.window(g, lower[ends+1], upper[ends+1], a[ends/2+1], top[4], top[5], math.min(steps, 6))
 end
 

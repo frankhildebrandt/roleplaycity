@@ -11,7 +11,7 @@ Options.pages = {
         {"detail", "Geometriedetails", {"Niedrig", "Mittel", "Hoch", "Ultra"}, 2, "Modelle, Materialien, Lampenschatten"},
         {"lod", "Detaildistanz (LOD)", {"75 %", "100 %", "125 %", "150 %", "175 %", "200 %", "225 %", "250 %", "275 %"}, 2,
          "Höher hält feine Modelle länger sichtbar und braucht mehr Leistung"},
-        {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Spiegelbilder auf nassen Straßen mit bis zu 1920 Pixeln Breite"},
+        {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Wandspiegel und nasse Straßen mit bis zu 1920 Pixeln Breite"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°", "78°", "83°", "88°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
         {"scale", "Renderauflösung", {"67 %", "77 %", "100 %", "150 %"}, 3, "Weniger ist schneller, am besten mit TAA"},
@@ -20,7 +20,7 @@ Options.pages = {
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
         {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen, braucht den Bildaufbau HDR"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
-        {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
+        {"focus", "Tiefenunschärfe", strength, 1, "Deine Figur bleibt in der Außenansicht scharf"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
         {"vision", "Rauschwirkung", {"Reduziert", "Voll"}, 2, "Reduziert zeigt nur Farben ohne Bewegung"},
     }, {

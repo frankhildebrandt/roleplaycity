@@ -29,8 +29,8 @@ vec3 skyMirror(vec3 ray, float town) {
 }
 
 // Close enough for a blurred image that was stored in display values.
-vec3 mirrorLight(vec3 color) {
-    return reflectionPlane.y > 1.5 ? color : -log(1.0 - min(color * color, 0.99)) / exposure;
+vec3 storedLight(vec3 color, bool light) {
+    return light ? color : -log(1.0 - min(color * color, 0.99)) / exposure;
 }
 
 // The mirrored view already reverses vertical NDC. Convert the final tap, including distortion.
@@ -52,5 +52,5 @@ vec3 mirror(vec3 ray, vec2 shift, float blur, float dist) {
     vec3 image = 0.4 * reflectionAt(st);
     image += 0.2 * (reflectionAt(st - spread) + reflectionAt(st + spread));
     image += 0.1 * (reflectionAt(st - 2.2 * spread) + reflectionAt(st + 2.2 * spread));
-    return mix(sky, mirrorLight(image), level * range);
+    return mix(sky, storedLight(image, reflectionPlane.y > 1.5), level * range);
 }

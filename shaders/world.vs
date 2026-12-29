@@ -110,5 +110,5 @@ void main() {
         secondary = corner == 0 ? vec2(key, 1.0) : vec2(0.0);
     }
     gl_Position = clipPosition(viewProjection * vec4(point, 1.0));
-    gl_ClipDistance[0] = mirrorDistance(point.y + origin.y - 0.025);
+    gl_ClipDistance[0] = mirrorDistance(point);
 }

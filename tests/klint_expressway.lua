@@ -70,5 +70,12 @@ end
 for _,v in ipairs({-5.4,-2,2,5.4}) do
     for z=math.abs(v)>4 and 12149 or 12168,12576 do clear(24+v,z,0,Route.spur(z)) end
 end
+-- Every luminaire over the lower deck lights both carriageways below its own heads.
+local lamps = 0
+require("games.linden.klint.expressway").lights({light=function(_,x,y,z)
+    assert(math.abs(math.abs(x-24)-3.2) < 0.01 and math.abs(y-Route.spur(z)-6.96) < 0.01, "Lamp beside its luminaire")
+    lamps = lamps+1
+end},{x=48,z=12240},1)
+assert(lamps == 2, "Dark luminaire above the spur")
 print(("Klint Beltway · %.2f km on four lanes"):format(Belt.length/1000))
 require("tests.klint_speed")

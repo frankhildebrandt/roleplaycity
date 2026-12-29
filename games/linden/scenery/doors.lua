@@ -1,13 +1,14 @@
 local Leaf = require("games.linden.doors.leaf")
 local Materials = require("games.linden.scenery.materials")
+local clear = Materials.pane + 0xf2f6f4
 local Doors = {}
 local palettes = {
-    privacy = {0x253c3c, 0x345551, 0x557670, 0xb9b6a8},
-    quay = {0x173e39, 0x296556, 0x54737a, 0xe9b86c},
-    oak = {0x553229, 0x8c5340, 0x597786, 0xe4b263},
-    blue = {0x21384e, 0x345672, 0x617f91, 0xe9b86c},
-    steel = {0x344c55, 0x697f82, 0x799aa4, 0xd1d8d5},
-    clinic = {0x163f4b, 0x497380, 0x709aa5, 0xc2ded5},
+    privacy = {0x253c3c, 0x345551, 0xb9b6a8},
+    quay = {0x173e39, 0x296556, 0xe9b86c},
+    oak = {0x553229, 0x8c5340, 0xe4b263},
+    blue = {0x21384e, 0x345672, 0xe9b86c},
+    steel = {0x344c55, 0x697f82, 0xd1d8d5},
+    clinic = {0x163f4b, 0x497380, 0xc2ded5},
 }
 
 local function handle(g, x, side, brass)
@@ -21,26 +22,40 @@ local function handle(g, x, side, brass)
     g:box(x, 0.867, side * 0.096, 0.022, 0.005, 0.006, 0x212424)
 end
 
+-- Use the same frame for clear panes and opaque washroom panels.
+local function glazing(g, w, bottom, h, rail, infill)
+    local top, half = h - 0.112, w/2 - 0.046
+    g:box(0, bottom/2, 0, w, bottom, 0.108, rail)
+    g:box(0, h - 0.056, 0, w, 0.112, 0.108, rail)
+    for _, side in ipairs({-1, 1}) do g:box(side * half, (bottom + top)/2, 0, 0.092, top - bottom, 0.108, rail) end
+    g:box(0, (bottom + top)/2, 0, w - 0.184, top - bottom, 0.012, infill)
+end
+
+local function band(g, w, y, height, depth, color)
+    g:box(0, y, 0, w, height, depth, color)
+end
+
 -- Keep both faces finished. The right panel uses the same joinery reflected about the doorway.
 local function panel(door, leaf)
     local g = Geometry.new()
-    local rail, paint, glass, metal = unpack(palettes[door.style])
-    local w, h = leaf.box.w - 0.012, leaf.box.h
+    local rail, paint, metal = unpack(palettes[door.style])
+    local opaque = door.style == "privacy"
+    local w, h = leaf.box.w - (opaque and 0 or 0.012), leaf.box.h
     local edge = -leaf.side * (w / 2 - 0.072)
     local shop = door.quay and leaf.side < 0
-    g:box(0, h/2, 0, w, h, 0.108, rail)
+    local bottom = door.swing == 0 and 0.22 or 0.72
+    glazing(g, w, bottom, h, rail, opaque and paint or clear)
+    if door.style == "clinic" then
+        band(g, w - 0.18, 1.266, 0.2, 0.024, metal)
+        for _, y in ipairs({1.101, 1.426}) do band(g, w - 0.18, y, 0.024, 0.024, 0xf3e7d2) end
+    else
+        band(g, w - 0.18, h - 0.59, 0.046, 0.096, rail)
+    end
+    if shop then
+        band(g, 0.688, 1.81, 0.274, 0.175, metal)
+        band(g, 0.659, 1.81, 0.246, 0.192, 0x233d39)
+    end
     for _, side in ipairs({-1, 1}) do
-        local bottom = door.swing == 0 and 0.22 or 0.72
-        local height = h - bottom - 0.112
-        g:box(0, bottom + height/2, side * 0.055, w - 0.184, height, 0.016, door.cubicle and paint or Materials.glass + glass)
-        if door.style == "clinic" then
-            g:box(0, 1.266, side * 0.066, w - 0.18, 0.2, 0.012, metal)
-            for _, y in ipairs({1.101, 1.426}) do
-                g:box(0, y, side * 0.066, w - 0.18, 0.024, 0.012, 0xf3e7d2)
-            end
-        else
-            g:box(0, h - 0.59, side * 0.066, w - 0.153, 0.046, 0.019, rail)
-        end
         g:box(0, bottom - 0.035, side * 0.061, w - 0.16, 0.031, 0.026, paint)
         if bottom > 0.3 then
             g:box(0, 0.405, side * 0.055, w - 0.181, 0.43, 0.018, paint)
@@ -49,10 +64,6 @@ local function panel(door, leaf)
         end
         g:box(0, 0.075, side * 0.058, w - 0.04, 0.081, 0.016, metal)
         handle(g, edge, side, door.style == "clinic" and 0xe9b86c or metal)
-        if shop then
-            g:box(0, 1.81, side * 0.072, 0.688, 0.274, 0.031, metal)
-            g:box(0, 1.81, side * 0.089, 0.659, 0.246, 0.014, 0x233d39)
-        end
     end
     if door.swing ~= 0 then
         local x = leaf.side * leaf.box.w/2

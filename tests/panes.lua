@@ -35,6 +35,7 @@ local function bush(g)
     g:still()
 end
 local function pane(g) g:box(0, 1.5, 0, 6, 3, 0.02, glass) end
+local function tinted(g) g:box(0, 1.5, 0, 6, 3, 0.02, Materials.pane + 0x808080) end
 
 local function shot(list, eye, target)
     renderer:atmosphere(0.2, 0.7, -0.7, 0, 0, 0, 0, 0)
@@ -74,8 +75,13 @@ assert(outside > 0.5 and inside > 0.5, "The pane mirrors nothing")
 assert(flat > 2 * outside, "The mirror image does not grow at a flat angle")
 assert(ground < 1, "The pane casts a shadow")
 
--- Neither the order of the calls nor a shared mesh with leaves changes the picture.
 local eye, target = {0, 1.5, 4}, {0.4, 1.2, -6}
+local plain = Picture.tone(shot(closed, eye, target), 0.5, 0.5)[1]
+local dark = Picture.tone(shot({open[1], open[2], mesh(tinted)}, eye, target), 0.5, 0.5)[1]
+print(("panes in grey dim the wall from %.1f to %.1f"):format(plain, dark))
+assert(dark < 0.8 * plain and dark > 0.1 * plain, "A tint does not dim what stands behind the pane")
+
+-- Neither the order of the calls nor a shared mesh with leaves changes the picture.
 local one = mesh(function(g) pane(g) bush(g) walls(g) end)
 local wanted = shot(closed, eye, target)
 for name, list in pairs({order = {closed[3], closed[2], closed[1]}, mesh = {one}}) do

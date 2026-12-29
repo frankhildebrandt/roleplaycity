@@ -29,10 +29,14 @@ inline Matrix cameraClip(Matrix clip, Vector3 eyeOffset) {
 
 // Put the near plane at one and the far plane at zero. Form the small depth coefficients
 // directly, before rounding to float, so a millimetre of relief survives across the street.
-inline Matrix reversedPerspective(double fovy, double aspect, double nearPlane, double farPlane) {
-    auto projection = MatrixPerspective(fovy, aspect, nearPlane, farPlane);
+inline void reverseDepth(Matrix& projection, double nearPlane, double farPlane) {
     projection.m10 = static_cast<float>(nearPlane / (farPlane - nearPlane));
     projection.m14 = static_cast<float>(nearPlane * farPlane / (farPlane - nearPlane));
+}
+
+inline Matrix reversedPerspective(double fovy, double aspect, double nearPlane, double farPlane) {
+    auto projection = MatrixPerspective(fovy, aspect, nearPlane, farPlane);
+    reverseDepth(projection, nearPlane, farPlane);
     return projection;
 }
 

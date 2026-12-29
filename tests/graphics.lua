@@ -51,11 +51,14 @@ if arg[2] == "neighbours" or arg[2] == "streets" then return require("tests.stre
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
 if arg[2] == "antialias" then return require("tests.antialias") end
 if arg[2] == "postprocess" then return require("tests.postprocess") end
+if arg[2] == "focus" then return require("tests.focus") end
 if arg[2] == "surroundings" then return require("tests.surroundings") end
 if arg[2] == "polish" then return require("tests.polish") end
 if arg[2] == "bounce" then return require("tests.bounce") end
 if arg[2] == "mirrors" then return require("tests.mirrors") end
 if arg[2] == "panes" then return require("tests.panes") end
+if arg[2] == "looking_glass" then return require("tests.looking_glass") end
+if arg[2] == "spots" then return require("tests.spots") end
 if arg[2] == "lit_signs" then return require("tests.lit_signs") end
 if arg[2] == "gorge" then return require("tests.gorge") end
 if arg[2] == "skyline" then return require("tests.skyline") end
