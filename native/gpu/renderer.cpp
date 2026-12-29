@@ -106,6 +106,8 @@ class Renderer {
         scene().warmScene();
     }
     void grade(const Look& look) { scene().post.grade(look); }
+    // Applies to the next frame with effects only.
+    void trance(const Trance& seen) { scene().post.trance(seen); }
     void sight(float meters) { scene().frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return scene().post.begin(motion, blur, focus, rays, dt);

@@ -57,6 +57,8 @@ bool PostProcess::begin(float motion, float blur, float focus, int quality, floa
     draw.lens = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
     draw.rayCount = std::clamp(quality, 0, 2);
     draw.lightBlur = film.light() != nullptr;
+    draw.entranced = altered.has_value();
+    draw.trance = std::exchange(altered, {}).value_or(Trance{});
     dt = seconds;
     active = true;
     return true;
@@ -82,10 +84,11 @@ void PostProcess::camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projectio
 }
 
 bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* depth) const {
-    static_assert(sizeof(Draw) == 176 && offsetof(Draw, cameraProjection) == 0 &&
+    static_assert(sizeof(Draw) == 224 && offsetof(Draw, cameraProjection) == 0 &&
                   offsetof(Draw, previousClip) == 64 && offsetof(Draw, lens) == 128 &&
                   offsetof(Draw, lightDirection) == 144 && offsetof(Draw, rayCount) == 156 &&
-                  offsetof(Draw, antialias) == 160 && offsetof(Draw, lightBlur) == 164);
+                  offsetof(Draw, antialias) == 160 && offsetof(Draw, lightBlur) == 164 &&
+                  offsetof(Draw, entranced) == 168 && offsetof(Draw, trance) == 176);
     const SDL_GPUTextureSamplerBinding inputs[]{{color.get(), program.linear.get()},
                                                 {depth, program.nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};

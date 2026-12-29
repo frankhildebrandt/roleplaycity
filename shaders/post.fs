@@ -13,6 +13,10 @@ uniform vec3 lightDirection;
 uniform int rayCount;
 uniform bool antialias;
 uniform bool lightBlur; // the film collected light, so blur it as light too
+uniform bool entranced; // the player is intoxicated, the next three describe how
+uniform vec4 drift;     // roll in radians, distance to a second image, depth and phase of the ripple
+uniform vec4 veil;      // colour fringe, dark rim, mist, added saturation
+uniform vec4 tone;      // share of red, green and blue to add, zoom that hides the bent rim
 
 float nearDistance() {
 #ifdef RPC_GPU
@@ -48,11 +52,13 @@ vec3 colorAt(vec2 uv) {
 
 #include "post_contacts.glsl"
 #include "post_lens.glsl"
+#include "post_trance.glsl"
 
 void main() {
     vec2 size = vec2(textureSize(texture0, 0));
-    vec3 position = viewPosition(fragTexCoord);
+    vec2 uv = entranced ? tranceUV(fragTexCoord, size.x / size.y) : fragTexCoord;
+    vec3 position = viewPosition(uv);
     float shade = rayCount > 0 ? contactShadow(position) : 0.0;
-    vec3 color = lensColor(fragTexCoord, position, size);
-    finalColor = vec4(color * (1.0 - shade), 1.0);
+    vec3 color = lensColor(uv, position, size) * (1.0 - shade);
+    finalColor = vec4(entranced ? tranceColor(uv, color, size) : color, 1.0);
 }

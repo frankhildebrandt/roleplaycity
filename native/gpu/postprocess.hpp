@@ -4,6 +4,7 @@
 
 #include "gpu/film.hpp"
 #include "graphics/post_camera.hpp"
+#include "graphics/trance.hpp"
 
 #include <optional>
 #include <string>
@@ -19,6 +20,7 @@ class PostProcess {
     void configure(const FilmSettings& settings) { film.configure(settings); }
     bool wantsBeams() const { return film.wantsBeams(); }
     void grade(const Look& look) { film.grade(look); }
+    void trance(const Trance& seen) { altered = seen; }
     // A single-sample world always needs FXAA, even with motion, focus blur and contacts off.
     bool begin(float motion, float blur, float focus, int quality, float seconds);
     SDL_GPUTexture* target() const {
@@ -48,7 +50,8 @@ class PostProcess {
         Vector3 lens;
         alignas(16) Vector3 lightDirection;
         Sint32 rayCount;
-        Uint32 antialias = 1, lightBlur = 0;
+        Uint32 antialias = 1, lightBlur = 0, entranced = 0;
+        alignas(16) Trance trance;
     };
 
     bool resize(Uint32 w, Uint32 h);
@@ -62,6 +65,7 @@ class PostProcess {
     SDL_GPUTexture* depthMap{};
     std::optional<PostCamera> previous, current;
     Draw draw{};
+    std::optional<Trance> altered;
     float dt{};
     bool active{}, hasCamera{};
 };

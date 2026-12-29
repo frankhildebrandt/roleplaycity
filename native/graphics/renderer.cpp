@@ -113,6 +113,7 @@ class Renderer {
     }
     void grade(const rpc::Look&) {}
     void beam(const rpc::Beam&) {}
+    void trance(const rpc::Trance& seen) { post.trance(seen); }
     void sight(float meters) { frame.fogDistance = meters; }
     bool beginEffects(float motion, float blur, float focus, int rays, float dt) {
         return post.begin(motion, blur, focus, rays, dt);

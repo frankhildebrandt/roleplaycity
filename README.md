@@ -80,7 +80,7 @@ Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** bl
 
 Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **Mitnehmen** übernimmt deine Auswahl kostenlos. **I** öffnet die eigene [Garderobe mit 16 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz oder öffne mit **F** die Galerie. Das Kreuz legt ein Teil ab. Die Pfeile wechseln Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
-Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern.
+Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
 
 [Spielstand und einmaliger Neuanfang](docs/charaktere.md#lokale-profile) · [MakeHuman-Quellen und Lizenzen](assets/characters/README.md)
 

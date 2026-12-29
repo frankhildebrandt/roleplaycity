@@ -102,6 +102,8 @@ Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Sze
 - **Farbstimmungen** stehen in [look.lua](../games/linden/environment/look.lua). Ein Eintrag verschiebt Schatten, Lichter, Sättigung, Kontrast und Belichtung gegenüber neutral. Mit `glow` und `threshold` bestimmt er auch, wie stark helles Licht streut und ab welcher Helligkeit. Bei Nebel und Regen und am Nordkap streuen Lampen dadurch weiter. Dichter Nebel schluckt ferne Lampen allerdings, bevor sie die Schwelle erreichen. Das wirkt auch bei abgeschalteter Farbstimmung. Übergänge laufen weich. Die Anprobe bleibt neutral, damit Stofffarben stimmen.
 - **Lichtkegel** entstehen für die nächsten Lampen im Freien bei Regen oder Nebel. Für alles andere gibt es `renderer:beam(x, y, z, dx, dy, dz, range, edge, rgb, power, haze)`, einmal pro Bild im Lichthaken aufgerufen. `edge` ist der Kosinus des halben Öffnungswinkels. `haze` ist die Feuchte, die der Kegel auch bei klarer Luft annimmt. Damit bleibt das [Leuchtfeuer am Nordkap](../games/linden/scenery/beacon.lua) jede Nacht sichtbar. Höchstens 16 Kegel im Bild werden gezeichnet. Gegenstände im Kegel werfen darin keinen Schatten.
 
+Die [Sicht unter Rausch](rausch.md) läuft im selben Nachbearbeitungsschritt und gilt nur für die eigene Figur.
+
 ## Schatten und Himmelslicht
 
 Die Sonne wirft Schatten in drei Lagen von 40, 150 und 620 m Breite. Die nahe Lage entsteht in jedem Bild neu und enthält auch Figuren und Türblätter. Die beiden weiten zeigen nur die Umgebung. Pro Bild erneuert der Client höchstens eine davon.

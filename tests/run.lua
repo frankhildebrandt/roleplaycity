@@ -26,8 +26,8 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "stege", "swimwear",
                 "outfit_layers", "separates", "wardrobe_fit", "workwear",
                 "neighbours", "collection", "footwear",
-                "avenue_crowns", "sea", "gardens", "alleys"}
-if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos"} end
+                "avenue_crowns", "sea", "gardens", "alleys", "influence"}
+if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "influence"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

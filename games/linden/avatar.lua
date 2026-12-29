@@ -10,6 +10,7 @@ local prop = require("games.linden.devices.prop")
 local Interactions = require("games.linden.character.interactions")
 local Ragdoll = require("games.linden.character.ragdoll")
 local Rest = require("games.linden.rest.pose")
+local Influence = require("games.linden.influence")
 local Avatar = {}
 Avatar.__index = Avatar
 
@@ -64,6 +65,7 @@ function Avatar:animate(player, time, actors, world)
         self.coat = Coat.new(self.parts, look, self.coat, time)
         self.look, self.code = look, code
     end
+    Influence.advance(player, time)
     local layer = world and Levels.view(world, player.state.floor)
     Hair.forces(self.motion, player, world, time)
     local motion = self.motion

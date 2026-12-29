@@ -81,8 +81,9 @@ for i, walk in ipairs(Walks) do styles[i] = fold(walk) end
 -- A pitched arch uses some of the toe's flexion at rest. Shorten the step and land closer to level.
 local shorten = {stride = 0.18, heel = 1.10, toe = 0.77}
 
--- Blend changes in speed and style. With a loose hem, lower only the returning heel at running speed.
-function Tempo.update(now, speed, style, dt, clearance, skirt, pitch)
+-- Blend changes in speed and style. An intoxication bends the chosen style by its weight. With a loose hem, lower
+-- only the returning heel at running speed.
+function Tempo.update(now, speed, style, dt, clearance, skirt, pitch, altered, weight)
     local shape = styles[style] or styles[1]
     local k = 1
     while k < #speeds - 1 and speed > speeds[k + 1] do k = k + 1 end
@@ -92,6 +93,9 @@ function Tempo.update(now, speed, style, dt, clearance, skirt, pitch)
         local name = names[i]
         local row = shape[name]
         local goal = row[k] + (row[k + 1] - row[k]) * t
+        if altered then
+            goal = goal * (1 + ((altered.times[name] or 1) - 1) * weight) + (altered.plus[name] or 0) * weight
+        end
         if pitch and shorten[name] then goal = goal * (1 - shorten[name] * pitch) end
         if name == "track" then goal = goal + (clearance or 0) end
         if skirt and name == "lift" then goal = goal - 0.54 * max(0, goal - 0.20) end

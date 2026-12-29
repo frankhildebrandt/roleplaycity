@@ -168,6 +168,22 @@ renderer:film({hdr = true})
 assert(change(direct, frame(0), 0, 0.99, 0, 0.99) < 0.01, "A scene without the lens must reach the canvas as display values")
 renderer:film({})
 assert(frame(0, 0, 0, 2, 0) == base, "The efficient renderer did not return to its own picture")
+-- An intoxication alters a single frame. Without strength it leaves the picture alone, and the HUD never moves.
+local seen = {roll = 0, double = 0, ripple = 0, phase = 0, fringe = 0, rim = 0, mist = 0, saturation = 0,
+              red = 0, green = 0, blue = 0, zoom = 1}
+local function altered(changes)
+    local values = setmetatable(changes, {__index = seen})
+    local picture = {}
+    for name in pairs(seen) do picture[name] = values[name] end
+    renderer:trance(picture)
+    return frame(0, 0, 0, 2, 0)
+end
+assert(change(base, altered({}), 0, 0.99, 0, 0.99) < 0.6, "A trance without strength changed the picture")
+for name, value in pairs({roll = 0.03, double = 0.012, ripple = 0.012, fringe = 0.03, rim = 0.4, mist = 0.15,
+                          saturation = -0.8, red = 0.1, zoom = 0.9}) do
+    assert(change(base, altered({[name] = value}), 0, 0.99, 0, 0.99) > 0.1, "Nothing to see of " .. name)
+end
+assert(frame(0, 0, 0, 2, 0) == base, "The trance outlived its frame")
 renderer:film({hdr = true})
 local before = width
 window.resize(746, 510)

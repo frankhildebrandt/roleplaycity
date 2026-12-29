@@ -33,11 +33,13 @@ local function approach(camera, motion)
     if t >= 1 then camera.approach = nil end
 end
 
--- Stay above the feet while a waiting figure moves its hips from one leg to the other.
+-- Stay above the feet while a waiting figure moves its hips from one leg to the other, and on the straight path while
+-- a drunk one strays from it.
 local function steady(motion)
-    local sway = motion.sway or 0
-    if sway == 0 then return motion end
-    return {x = motion.x - math.cos(motion.yaw) * sway, z = motion.z + math.sin(motion.yaw) * sway, ground = motion.ground}
+    local sway, x, z = motion.sway or 0, motion.strayX or 0, motion.strayZ or 0
+    if sway == 0 and x == 0 and z == 0 then return motion end
+    return {x = motion.x - math.cos(motion.yaw) * sway - x, z = motion.z + math.sin(motion.yaw) * sway - z,
+            ground = motion.ground}
 end
 
 -- Move with the seated avatar. Apply the turn incrementally so mouse input stays responsive.
@@ -116,6 +118,7 @@ return {
     sound = require("games.linden.sound"),
     view = require("games.linden.view"),
     look = require("games.linden.environment.look").at,
+    vision = require("games.linden.influence.vision"),
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),
     controls = require("games.linden.controls"),

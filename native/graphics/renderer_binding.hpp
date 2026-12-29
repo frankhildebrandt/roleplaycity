@@ -9,6 +9,7 @@
 #include "object_groups.hpp"
 #include "skin_batch.hpp"
 #include "terrain_batch.hpp"
+#include "trance.hpp"
 
 #include <sol/sol.hpp>
 
@@ -32,6 +33,13 @@ inline Look readLook(const sol::table& values) {
              values["exposure"]},
             {std::max(values["glow"].get_or(usual.strength), 0.0f),
              std::max(values["threshold"].get_or(usual.threshold), 0.1f)}};
+}
+
+inline Trance readTrance(const sol::table& values) {
+    const auto at = [&](const char* name) { return values.get<float>(name); };
+    return {{at("roll"), at("double"), at("ripple"), at("phase")},
+            {at("fringe"), at("rim"), at("mist"), at("saturation")},
+            {at("red"), at("green"), at("blue"), at("zoom")}};
 }
 
 template <class Renderer> void registerRenderer(sol::state& lua) {
@@ -64,6 +72,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("effects", &Renderer::effects);
     renderer.set_function("film", [](Renderer& renderer, sol::table values) { renderer.film(readFilm(values)); });
     renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readLook(values)); });
+    renderer.set_function("trance", [](Renderer& renderer, sol::table values) { renderer.trance(readTrance(values)); });
     renderer.set_function("sight", &Renderer::sight);
     renderer.set_function("beginEffects", &Renderer::beginEffects);
     renderer.set_function("endEffects", &Renderer::endEffects);

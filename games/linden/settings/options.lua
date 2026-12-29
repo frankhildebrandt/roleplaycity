@@ -17,6 +17,7 @@ Options.pages = {
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
+        {"vision", "Rauschwirkung", {"Reduziert", "Voll"}, 2, "Reduziert zeigt nur Farben ohne Bewegung"},
     }, {
         {"hdr", "Bildaufbau", {"Effizient", "HDR"}, 2, "Effizient schaltet Schein, Stimmung und Kegel ab"},
         {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
@@ -44,9 +45,9 @@ Options.pages = {
 local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
-    "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition",
+    "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision",
 }
-local legacy = {[13] = true, [18] = true, [23] = true}
+local legacy = {[13] = true, [18] = true, [23] = true, [25] = true}
 local fields = {}
 for _, page in ipairs(Options.pages) do
     for _, row in ipairs(page) do fields[row[1]] = row end
@@ -84,7 +85,7 @@ function Options.graphics(values)
         lod = 0.5 + values.lod * 0.25, transition = ({0, 0.16, 0.32, 0.55})[values.transition],
         fov = 43 + values.fov * 5, limit = ({30, 60, 90, 120, 0})[values.limit],
         motion = ({0, 0.35, 0.60, 0.92})[values.motion], focus = ({0, 0.33, 0.56, 0.87})[values.focus],
-        rays = values.rays - 1,
+        rays = values.rays - 1, calm = values.vision == 1,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow == 3,
                 grading = values.grading == 2, shafts = values.shafts == 2, polish = values.polish == 2},
     }

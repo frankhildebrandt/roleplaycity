@@ -2,10 +2,12 @@
 
 #include "post_camera.hpp"
 #include "post_target.hpp"
+#include "trance.hpp"
 
 #include <algorithm>
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace rpc {
 class PostProcess {
@@ -31,8 +33,12 @@ class PostProcess {
             light = GetShaderLocation(shader, "lightDirection");
             rays = GetShaderLocation(shader, "rayCount");
             antialias = GetShaderLocation(shader, "antialias");
+            entranced = GetShaderLocation(shader, "entranced");
+            drift = GetShaderLocation(shader, "drift");
+            veil = GetShaderLocation(shader, "veil");
+            tone = GetShaderLocation(shader, "tone");
             if (std::min({depthMap, projection, reprojection, lens, light, rays, antialias,
-                          shader.locs[SHADER_LOC_MAP_DIFFUSE]}) >= 0)
+                          entranced, drift, veil, tone, shader.locs[SHADER_LOC_MAP_DIFFUSE]}) >= 0)
                 return true;
         }
         TraceLog(LOG_WARNING, "Postprocess: incompatible shader, rendering directly");
@@ -41,11 +47,14 @@ class PostProcess {
         return false;
     }
 
+    void trance(const Trance& seen) { altered = seen; }
+
     bool begin(float motion, float blur, float focus, int quality, float seconds) {
         settings = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
         rayCount = std::clamp(quality, 0, 2);
         dt = seconds;
-        if (!shader.id || (settings.x == 0 && settings.y == 0 && !rayCount)) {
+        shown = std::exchange(altered, {});
+        if (!shader.id || (settings.x == 0 && settings.y == 0 && !rayCount && !shown)) {
             previous.reset();
             target.release();
             return false;
@@ -82,18 +91,25 @@ class PostProcess {
         if (!active) return;
         active = false;
         const int aa = target.needsAA();
-        if (!aa && settings.x == 0 && settings.y == 0 && !rayCount) return;
+        if (!aa && settings.x == 0 && settings.y == 0 && !rayCount && !shown) return;
         if (!target.finish()) return;
         SetShaderValue(shader, lens, &settings, SHADER_UNIFORM_VEC3);
         SetShaderValue(shader, rays, &rayCount, SHADER_UNIFORM_INT);
         SetShaderValue(shader, antialias, &aa, SHADER_UNIFORM_INT);
+        const int seen = shown.has_value();
+        const auto view = shown.value_or(Trance{});
+        SetShaderValue(shader, entranced, &seen, SHADER_UNIFORM_INT);
+        SetShaderValue(shader, drift, &view.drift, SHADER_UNIFORM_VEC4);
+        SetShaderValue(shader, veil, &view.veil, SHADER_UNIFORM_VEC4);
+        SetShaderValue(shader, tone, &view.tone, SHADER_UNIFORM_VEC4);
         target.draw(shader, depthMap);
     }
 
   private:
     PostTarget target;
     Shader shader{};
-    int depthMap, projection, reprojection, lens, light, rays, antialias;
+    int depthMap, projection, reprojection, lens, light, rays, antialias, entranced, drift, veil, tone;
+    std::optional<Trance> altered, shown;
     std::optional<PostCamera> previous;
     Vector3 settings{};
     int rayCount = 0;

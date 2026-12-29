@@ -1,5 +1,6 @@
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
+local Influence = require("games.linden.influence.catalog")
 local Posture = {}
 local floor, min = math.floor, math.min
 
@@ -18,7 +19,7 @@ local function pair(x)
     return symbols[floor(x / 64)] .. symbols[x % 64]
 end
 
--- Keep the common on-foot representation unchanged and omit inactive gestures.
+-- Keep the common on-foot representation unchanged and omit inactive gestures. An intoxication appends one symbol.
 function Posture.encode(state)
     local hand = (state.activity or 0) + 6 * math.ceil((state.remaining or 0) * 50)
     local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
@@ -28,19 +29,23 @@ function Posture.encode(state)
     local object = slot(state)
     local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
-    if gesture + object + lift + fall == 0 and not state.duty then return "" end
+    if gesture + object + lift + fall == 0 and not state.duty and not state.influence then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
         .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[state.duty or 0]
+        .. (state.influence and symbols[state.influence] or "")
 end
 
 function Posture.read(state, data)
+    if #data ~= 9 and #data ~= 10 then return end
     local n = {}
-    for i = 1, 9 do
+    for i = 1, #data do
         n[i] = symbols.index[data:byte(i)]
         if not n[i] then return end
     end
     if n[9] > 10 then return end
     if n[9] > 0 then state.duty = n[9] end
+    if n[10] and not Influence[n[10]] then return end
+    state.influence = n[10]
     local gesture = n[1] * 4096 + n[2] * 64 + n[3]
     if gesture >= stride then
         state.climb = floor(gesture / stride)

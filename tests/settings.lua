@@ -107,18 +107,18 @@ assert(Options.read(stored[settings.key] .. "1").voice == 1 and Options.read("ba
 -- A profile saved before the light effects keeps every choice, including a muted microphone.
 local old = Options.read("3125121312135")
 assert(old.range == 3 and old.limit == 1 and old.capture == 1 and old.sensitivity == 2 and old.voice == 3)
-assert(old.threshold == 5 and old.hdr == 2 and old.glow == 3 and #Options.pack(old) == 25)
+assert(old.threshold == 5 and old.hdr == 2 and old.glow == 3 and #Options.pack(old) == 26)
 assert(Options.read(Options.pack(old)).voice == 3 and Options.read("31251213121351").voice == 1)
 assert(Options.read("3125121392135").voice == 1, "A damaged old profile must not change the microphone")
 local previous = Options.pack(old):sub(1, 23)
 local restored = Options.read(previous)
-assert(Options.pack(restored) == previous .. "23" and restored.voice == 3)
+assert(Options.pack(restored) == previous .. "232" and restored.voice == 3)
 assert(Options.graphics(restored).lod == 1 and Options.graphics(restored).transition == 0.32)
 for distance = 1, 6 do
     for fade = 1, 4 do
         local code = previous .. distance .. fade
         local profile = Options.read(code)
-        assert(profile.voice == old.voice and Options.pack(profile) == code)
+        assert(profile.voice == old.voice and Options.pack(profile) == code .. "2")
         local graphics = Options.graphics(profile)
         assert(graphics.lod == (distance + 2)/4 and (graphics.transition > 0) == (fade > 1))
     end
@@ -129,6 +129,9 @@ assert(beforeSound.voice == old.voice and beforeSound.volume == 7 and beforeSoun
 assert(Options.read(Options.pack(old):sub(1, 22)).voice == 1)
 local mix = Options.read(Options.pack(old):sub(1, 18) .. "19328")
 assert(mix.volume == 1 and mix.ambience == 9 and mix.footsteps == 3 and mix.traffic == 2 and mix.interaction == 8)
+assert(mix.vision == 2 and mix.voice == old.voice and not Options.graphics(mix).calm)
+mix.vision = 1
+assert(Options.pack(mix):sub(-8) == "19328231" and Options.graphics(Options.read(Options.pack(mix))).calm)
 step(key.escape)
 step("L")
 step(key.escape)

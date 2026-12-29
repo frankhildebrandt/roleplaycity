@@ -178,7 +178,10 @@ function Scene:render(player, actors, camera, time, guides)
     for _, avatar in pairs(self.avatars) do
         if avatar.contacts then avatar:contacts(renderer, camera.eye) end
     end
-    if self.lens then self.lens:begin(self, camera, player.id, time) end
+    if self.lens then
+        if style.vision then style.vision(renderer, player, time, self.graphics) end
+        self.lens:begin(self, camera, player.id, time)
+    end
     self:colorPass(player, actors, camera, time, climate)
     if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate) end
     if style.scenery.labels then

@@ -27,9 +27,8 @@ function State.decode(data)
     value = math.floor(value / modes)
     local ms, look = math.floor(value / floors), data:sub(4)
     local extra
-    if look:sub(-10, -10) == ":" then
-        look, extra = look:sub(1, -11), look:sub(-9)
-    end
+    local mark = look:find(":", 1, true)
+    if mark then look, extra = look:sub(1, mark - 1), look:sub(mark + 1) end
     if ms > 2000 or not Look.valid(look) then return end
     local state = {floor = value % floors, mode = mode, wave = ms / 1000, sitting = sitting,
             look = look, device = device > 0 and device or nil}

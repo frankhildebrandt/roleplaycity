@@ -41,7 +41,7 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
-foreach(suite protocol network capacity profiles economy rigid synchrony sync.resume tattoos admin)
+foreach(suite protocol network capacity profiles economy rigid synchrony sync.resume tattoos admin influence)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -127,7 +127,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               look lookout activation corners nature materials facades visibility accessories cosmetics doors profiles economy
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion prop_catalog gestures
-              avenue_crowns sea gardens alleys
+              avenue_crowns sea gardens alleys influence
               neighbours collection footwear
               outfit_layers separates wardrobe_fit workwear
               stege swimwear

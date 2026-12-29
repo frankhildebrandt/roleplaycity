@@ -1,6 +1,7 @@
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
+local Influence = require("games.linden.influence")
 local Garage = require("games.linden.vehicles.purchase")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
@@ -138,6 +139,7 @@ function Service.step(exchange, player)
     end
     if transition then Recovery[transition](exchange, player) end
     if transition == "awake" then keys(exchange, player) end
+    player.state.influence = Influence.visible(e)
     if e.online >= Money.interval then salary(exchange, player) end
     return transition
 end
