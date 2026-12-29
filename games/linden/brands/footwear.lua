@@ -70,4 +70,13 @@ return {
         colors = {0x06444f, 0xefe9dc, 0xb40a32}, slogan = "Vom Fliesenboden aufs Tanzparkett.",
         models = {"Ofentritt · Küchenclog", "Waschgang · Schlupfschuh", "Tanzring · Stiefelette"},
     },
+    {
+        name = "Rostblüte", category = "Revierwechsel", pack = "kaje", first = 158,
+        colors = {0x472a1f, 0xd99364, 0xefe9dc}, slogan = "Ein Abdruck bleibt.",
+        models = {
+            "Nietenschlag · Werftstiefel", "Lukensprung · Bordstiefel", "Seilecke · Boxstiefel",
+            "Geröllgrat · Bergstiefel", "Jasmin · Schleifenpumps", "Phasenversatz · Plateauboot",
+            "Souffleuse · Bühnenschuh",
+        },
+    },
 }

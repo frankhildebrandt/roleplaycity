@@ -34,11 +34,13 @@ local groups = {
         group("Cargo", 33, 34, 35), group("Mode", 42, 43, 45, 47),
         group("Nachtleben", 49, 50, 51, 52, 53, 54, 55, 56, 57, 58),
         {name = "Kiez", brand = "Gassenlot", ids = {59, 60, 61, 62}},
+        {name = "Revierwechsel", brand = "Kantwasser", ids = {63, 64, 65, 66, 67, 68}},
     },
     shorts = {
         group("Sport", 1, 2, 3),
         {name = "Überzieher", brand = "Halbflut", ids = {4, 5, 6}},
         {name = "Betriebe", brand = "Saumsprung", ids = {7, 8}},
+        {name = "Revierwechsel", brand = "Kantwasser", ids = {9}},
     },
     dress = {
         group("Alltag", 1, 2, 3, 4, 5, 6, 10, 13, 25), group("Kurz", 7, 16, 18, 22),
@@ -71,6 +73,7 @@ local groups = {
     },
     swimBottom = {
         group("Slips", 1, 2, 4, 7, 8, 12, 13, 14), group("Shorts", 3, 5, 6, 9, 10, 11),
+        {name = "Revierwechsel", brand = "Kantwasser", ids = {15}},
     },
     stockingLength = {
         group("Kurz", 1, 2, 3, 4, 5, 6, 7, 8, 9), group("Knielang", 10, 11, 12),
@@ -90,6 +93,7 @@ local groups = {
         group("Mini", 1, 2, 3, 4, 5, 6), group("Kurz", 7, 8, 9, 10, 11),
         group("Midi", 12, 13, 14, 15, 16), group("Maxi", 17, 18, 19, 20, 21),
         {name = "Betriebe", brand = "Saumsprung", ids = {22, 23}},
+        {name = "Revierwechsel", brand = "Kantwasser", ids = {24}},
     },
     mask = {group("Klassisch", 1, 2, 3, 4)},
     headwear = {

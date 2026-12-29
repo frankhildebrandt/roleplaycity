@@ -23,6 +23,8 @@ Bottoms.names = {
     "Fransen-Hotpants", "Korsettshorts", "Rocker-Schnürhose", "Cutout-Hüfthose", "Rave-Baggy",
     "Fächer-Palazzo", "Bikerhose", "Smokinghose", "Ketten-Shorts", "Volant-Schlaghose",
     "Fundbüro · Flickjeans", "Drahtbruch · Punkröhre", "Hinterhof · Crew-Baggy", "Nebenweg · Zip-Cargo",
+    "Nassfang · Ölhose", "Sturmboje · Rettungshose", "Drahtfunk · Bundfalte",
+    "Gratweg · Gamaschenhose", "Sprühfach · Malerhose", "Zollsiegel · Einsatzcargo",
 }
 
 local cropped = {
@@ -39,7 +41,8 @@ local function library(look, body, slot)
         return Tailoring.rig(look.body), slot, Pieces.over[cut]
     end
     local name = body
-    if slot == "shorts" and cut >= 7 then name = "service-" .. body
+    if cut >= 65 or slot == "shorts" and cut >= 9 then name = "kaje-" .. body
+    elseif slot == "shorts" and cut >= 7 then name = "service-" .. body
     elseif slot == "shorts" or cut >= 61 then name = "yard-" .. body
     elseif cut >= 51 then name = "night-" .. body
     elseif cut >= 25 then name = "extra-" .. body end
@@ -66,6 +69,7 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     local cloth = add(prefix .. cut, Fabrics.texture, 15, color, shape .. targets.backEase, rig)
     targets.backEase, targets.underShirt = back, shirt
     cloth.variant = look[slot .. "Print"] or 1
+    if over and cut == 9 then cloth.variant = cloth.variant + Fabrics.finish.satin end
     if covered or not over and not cropped[cut] then return end
 
     local name = prefix .. "Legs" .. cut

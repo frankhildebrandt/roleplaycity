@@ -48,7 +48,7 @@ def tulip(part, pivot):
 
 def folds(hem, index):
     """Measure the actual flutes around the unprinted rim, independent of the two rig sizes."""
-    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 17: 8, 19: 9, 20: 14, 21: 8, 22: 12}
+    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 17: 8, 19: 9, 20: 14, 21: 8, 22: 12, 24: 18}
     if index not in counts:
         return
     plane = hem[:, [0, 2]]
@@ -69,7 +69,8 @@ def edge(lib, part, index, hip):
     """Keep the hem and waistband open through any vents, including their tips."""
     role = roles(lib, f"skirt{index}")
     fabric = 8 if index == 4 else 0
-    assert {fabric, 2, 7} <= set(role) <= {fabric, 1, 2, 3, 4, 7}
+    trim = {8} if index == 24 else set()
+    assert {fabric, 2, 7} | trim <= set(role) <= {fabric, 1, 2, 3, 4, 7} | trim
     assert (np.ptp(role[part.faces], axis=1) == 0).all()
     assert not (role[part.points[:, 1] > hip[1]] == 4).any()
     rim = np.array(list(border(part, fitted=True)))[:, :, :3]

@@ -59,21 +59,26 @@ def overshort_room(piece, style, body):
     v["outer"] += ease[:, None] * v["normal"]
     tuck = 0.0076 * waist - 0.0037 * fade(-62, -85, v["d"])
     v["backEase"] -= tuck[:, None] * v["normal"]
-    if style in ("galley", "deck"):
+    if style in ("galley", "deck", "ring"):
         front = fade(-0.09, -0.13, v["points"][:, 2])
         start = -15 if body == "male" else -43
         v["backEase"][:, 2] -= 0.003 * fade(start, -86, v["d"]) * front
 
 
-def bake(model, cuts=None):
+def shape(pattern, piece, cut):
+    """Split the colour panels before adding the wearing ease."""
+    inlays(piece, cut)
+    drape(pattern, piece, cut)
+
+
+def bake(model, cuts=None, *, fit=shape):
     """Close each leg to the shoe or the exact skin ring of its own opening."""
     if cuts is None:
         cuts = TROUSERS | SHORTS
     pattern = Pattern(Block(model))
     for index, (cut, details) in cuts.items():
         piece = pattern.cut(cut)
-        inlays(piece, cut)
-        drape(pattern, piece, cut)
+        fit(pattern, piece, cut)
         if cut.cropped:
             overshort_room(piece, cut.style, model.gender)
         else:

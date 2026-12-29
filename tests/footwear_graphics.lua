@@ -146,4 +146,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS footwear | 156 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")
+print("PASS footwear | 163 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")

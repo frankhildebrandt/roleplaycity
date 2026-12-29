@@ -27,11 +27,13 @@ Swimwear.openings = {
 local light = {[2] = true, [5] = true, [7] = true, [10] = true, [13] = true, [15] = true}
 
 -- Bind the top and bottom independently, with one continuous surface at the waistband.
+-- Mesh 15 belongs to the old rashguard pair. The separate neoprene shorts have no matching top.
 function Swimwear.half(look, add, slot, fit, texture, tone, suit)
-    local cut = suit or Pieces.pairs[look[slot]]
+    local neoprene = not suit and slot == "swimBottom" and look.swimBottom == 15
+    local cut = suit or neoprene and 21 or Pieces.pairs[look[slot]]
     local source = suit and "swim" or slot
     local color = look[source .. "Color"] or 1
-    local rig = Tailoring.rig(look.body)
+    local rig = Tailoring.rig(look.body, neoprene and "swimwear-kaje" or nil)
     local cloth = add(slot .. cut, Fabrics.texture, 15, Fabrics.palette[color], fit, rig)
     cloth.variant = look[source .. "Print"] or 1
     local contrast = Fabrics.palette[light[color] and 1 or 2]

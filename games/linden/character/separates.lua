@@ -14,6 +14,7 @@ local Pieces = {
         "Ohne Überziehshorts", "Laufshorts", "Streetshorts",
         "Schraubfach · Werkshorts", "Freiplatz · Teamshorts", "Türliste · Bundshorts",
         "Teigbank · Kochshorts", "Doppeldeck · Matrosenshorts",
+        "Rundengong · Boxshorts",
     },
     -- Only these two shorts were once sold as part of a complete pair of trousers.
     over = {1, 4, 17},
@@ -26,6 +27,7 @@ local Pieces = {
         "Ohne Badehose", "Triangel-Slip", "Bandeau-Shorts", "Taillenslip", "Sportshorts",
         "Retro-Shorts", "Tankini-Slip", "Badehose", "Badeboxer", "Boardshorts",
         "Surfshorts", "Schnürslip", "Bindeslip · Knapp", "Bikinislip · Knapp",
+        "Wellenkeil · Neoprenshorts",
     },
 }
 

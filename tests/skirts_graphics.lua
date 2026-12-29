@@ -16,6 +16,7 @@ local font = fonts.bold
 
 if arg[3] == "fitting" then return require("tests.skirt_fitting")(renderer, fonts) end
 if arg[3] == "crowd" then return require("tests.skirt_crowd")(renderer) end
+window.resize(1280, 1280)
 -- Reserve the last two tiles for the work skirts in a second fit and pose.
 local cuts = {}
 for cut = 2, #Skirts.names do cuts[#cuts + 1] = cut end
@@ -23,8 +24,8 @@ cuts[#cuts + 1], cuts[#cuts + 2] = 22, 23
 if arg[3] == "pixels" then return require("tests.skirt_pixels")(renderer, cuts) end
 require("tests.skirt_lap")
 
-local dyes = {9, 8, 3, 14, 12, 8, 11, 16, 1, 2, 10, 5, 14, 7, 13, 9, 3, 8, 16, 11, 47, 85}
-local prints = {1, 9, 1, 60, 1, 7, 13, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 37, 45, 7, 82}
+local dyes = {9, 8, 3, 14, 12, 8, 11, 16, 1, 2, 10, 5, 14, 7, 13, 9, 3, 8, 16, 11, 47, 85, 47}
+local prints = {1, 9, 1, 60, 1, 7, 13, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 37, 45, 7, 82, 9}
 assert(#Skirts.names == #dyes + 1 and #prints == #dyes)
 
 local function outfit(body, cut)
@@ -74,7 +75,7 @@ end
 
 -- Keep the camera level with each hem and advance a full step before the exposure.
 local function sheet(body, name, setup)
-    Studio.sheet(renderer, "skirts-" .. name .. "-" .. body, 6, 4, function(p, i)
+    Studio.sheet(renderer, "skirts-" .. name .. "-" .. body, 5, 5, function(p, i)
         local look = outfit(body, cuts[i])
         p.yaw, p.id, p.state.walk = 0.18, 1, 1
         setup(p, look, i)
@@ -84,10 +85,11 @@ local function sheet(body, name, setup)
         end
         local scale = Stature.scale(body, look.height) * (body == 1 and 1.075 or 1)
         p.state.look = Look.encode(look)
-        if p.state.sitting then return 9.5 * scale, 0.52, 3 end
-        if p.speed > 0 then return 11.6 * scale, 0.52 * scale, 3 end
+        local zoom = 1.25 * scale
+        if p.state.sitting then return 9.5 * zoom, 0.52, 3 end
+        if p.speed > 0 then return 11.6 * zoom, 0.52 * scale, 3 end
         local distance = i <= 5 and 5.7 or i <= 10 and 6.9 or i <= 15 and 8.3 or i <= 20 and 10.2 or 7.8
-        return distance * scale, (1.10 - distance * 0.055) * scale, 3
+        return distance * zoom, (1.10 - distance * 0.055) * scale, 3
     end, caption)
 end
 
@@ -121,4 +123,4 @@ for body = 1, 2 do
         look.top, look.topColor, look.stockings, look.stockingsColor = 6, 2, 10, 3
     end)
 end
-print("PASS skirts | 22 cuts, two rigs, both waist fits, legwear, walking, sprint and seat")
+print("PASS skirts | 23 cuts, two rigs, both waist fits, legwear, walking, sprint and seat")

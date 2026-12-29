@@ -150,7 +150,7 @@ def check_pack(lib, cuts, base, layers, body):
                 assert abs(rear - thickness - span * np.sin(pitch)) < 0.001
                 if cut == 22:
                     assert abs(rear - front) < 0.003
-                if cut in (27, 28, 29, 30, 31, 34) or 42 <= cut <= 47:
+                if cut in (27, 28, 29, 30, 31, 34, 162, 164) or 42 <= cut <= 47:
                     assert rear > front + (0.070 if cut in (29, 42, 43) else 0.026), (name, rear, front)
     clearance(lib, body, pairs)
     return shapes_seen, len(skin_names)

@@ -2,7 +2,8 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Studio = require("tests.studio")
-local columns, rows = 6, 4
+local columns, rows = 5, 5
+local variants = 2
 local tucked = {tucked = true, tuckedHeels = true}
 
 -- The shorts normally share the outer dye. Give only the lining a contrasting test color.
@@ -49,7 +50,7 @@ local function capture(renderer, cuts, body, pose, color)
             look.top, look.outfit, look.trousers, look.stockingsColor = 1, 4, 4, 3
             p.state.sitting, p.yaw = true, math.pi
         end
-        if i > 22 then
+        if i > #cuts - variants then
             look.fitness, look.shoeCut = 7, look.skirt == 22 and 157 or 156
             if pose == "seat" then
                 look.top, look.fullness, look.glutes, look.calfSize = 11, 5, 5, 5
@@ -58,9 +59,9 @@ local function capture(renderer, cuts, body, pose, color)
         end
         p.state.look = Look.encode(look)
         local scale = body == 1 and 1.11 or 1
-        if pose == "seat" and i > 22 then return 7.6 * scale, 0.560 * scale, 0 end
-        if pose == "knees" then return 6.6 * scale, 0.45 * scale, 3 end
-        return 7.6 * scale, (p.state.sitting and 0.36 or 0.72) * scale, 3
+        if pose == "seat" and i > #cuts - variants then return 9.5 * scale, 0.560 * scale, 0 end
+        if pose == "knees" then return 8.25 * scale, 0.45 * scale, 3 end
+        return 9.5 * scale, (p.state.sitting and 0.36 or 0.72) * scale, 3
     end)
     Wardrobe.fit = original
     local path = "build/" .. name
@@ -128,7 +129,7 @@ return function(renderer, cuts)
                 elseif tucked[pose] then
                     assert(count == 0, label .. " lining visible below shirt")
                 else
-                    local level = pose == "seat" and i <= 22 and 0.32 or 0.50
+                    local level = pose == "seat" and i <= #cuts - variants and 0.32 or 0.50
                     assert(first > level, label .. " exposed thigh")
                     if cut <= (pose == "knees" and 4 or 12) then
                         assert(count > 100, label .. " missing stockings")

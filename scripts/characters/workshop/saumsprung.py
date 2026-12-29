@@ -52,16 +52,19 @@ def swing(shell, waist):
             view.button(*path[-2], 0.007, 0.005)
 
 
-def skirts(model):
+SKIRTS = (
+    (22, Skirt("swing", 0.425, 0.265, 12, 0.026), swing),
+    (23, Skirt("counter", 0.504, 0.202, 5, 0.004, 0.007), counter),
+)
+
+
+def skirts(model, cuts=SKIRTS):
     """Use the cargo waist and shared lap pivots, including on the returned vent edges."""
     waist = Waist(model)
     _, y, z = waist.rows[:, :3].T
     front = fade(-0.02, -0.10, z) * fade(0, 0.034, y - waist.hip)
     waist.back[:, 2] -= 0.005 * front
-    for index, cut, finish in (
-        (22, Skirt("swing", 0.425, 0.265, 12, 0.026), swing),
-        (23, Skirt("counter", 0.504, 0.202, 5, 0.004, 0.007), counter),
-    ):
+    for index, cut, finish in cuts:
         shell = panels(waist, cut)
         shell.rows = [np.vstack(shell.rows)]
         shell.faces = [np.vstack(shell.faces)]

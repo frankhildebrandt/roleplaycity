@@ -82,6 +82,8 @@ def opening(style, side, rear):
         return 12 * np.exp(-(side / 29)**2) - 10 * rear
     if style == "deck":
         return 16 * np.exp(-(side / 70)**2) + 6 * (1 - rear)
+    if style == "ring":
+        return 36 * np.exp(-(side / 28)**2) + 6 * (1 - rear)
     if style == "fan":
         return 51 * np.cos(side / 75) + 18 * rear
     if style == "cutoffs":

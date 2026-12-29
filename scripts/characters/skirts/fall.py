@@ -18,6 +18,10 @@ def folds(cut, angle, t, fall):
     if style in ("heart", "evening", "tiered", "tennis", "fan"):
         return flare, fold
     phase = angle * cut.folds
+    if style == "voltage":
+        apron = fade(0.52, 0.80, np.cos(angle - 0.12))
+        pleat = np.cos(phase) + 0.44 * np.sin(2 * phase)
+        return fall**1.25, cut.ripple * pleat * (1 - apron) * fade(0.15, 0.73, t)
     if style == "swing":
         bias = 0.65 * np.sin(angle * 2 - t) + 1.04 * t
         wave = np.cos(phase + bias) - 0.14 * np.cos(2 * (phase + bias))

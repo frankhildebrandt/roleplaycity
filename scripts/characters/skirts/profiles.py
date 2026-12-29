@@ -40,6 +40,10 @@ def shape(skirt, row, t):
         row[:, 2] -= 0.008 * np.maximum(0, np.cos(a)) * edge
     elif style == "circle":
         row[:, 1] += 0.015 * np.cos(5 * a + 0.4) * edge
+    elif style == "voltage":
+        apron = fade(0.52, 0.80, np.cos(a - 0.12))
+        row[:, 1] -= 0.028 * apron * (1 + np.sin(a)) * edge
+        row[:, 2] -= 0.018 * apron * fade(0.06, 0.49, t)
     elif style in ("counter", "swing"):
         drop = skirt.hip - row[:, 1]
         front = fade(-0.02, -0.13, row[:, 2])

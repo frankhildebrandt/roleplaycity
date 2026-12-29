@@ -14,9 +14,10 @@ PACKS = {
     "footwear-elegance": range(68, 83), "footwear-platforms": range(83, 98),
     "footwear-track": range(98, 116), "footwear-salon": range(116, 132), "footwear-breeze": range(132, 148),
     "footwear-quarter": range(149, 155), "footwear-service": range(155, 158),
+    "footwear-kaje": range(158, 165),
 }
 OPEN = {*range(21, 33), 34, *range(42, 48), *range(68, 83), 89, 90, 91, 92, 94, 95, 97,
-        120, *range(122, 128), 130, *range(132, 148), 155}
+        120, *range(122, 128), 130, *range(132, 148), 155, 162, 164}
 
 
 def profiles(body):

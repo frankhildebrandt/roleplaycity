@@ -38,6 +38,7 @@ HEMS = {
     "points": [(55, BAND), (24, CLOTH), (15, BAND)],
     "swing": [(103, BAND), (85, STITCH), (80, CLOTH), (43, BAND), (34, CLOTH), (12, STITCH), (8, CLOTH)],
     "counter": [(23, STITCH), (20, CLOTH), (8, STITCH), (5, CLOTH)],
+    "voltage": [(33, BAND), (26, CLOTH), (10, STITCH), (6, BAND)],
 }
 
 
