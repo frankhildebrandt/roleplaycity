@@ -89,6 +89,20 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _34 [[
     float4 param = _34.viewProjection * float4(out.offset, 1.0);
     float4 _159 = clipPosition(param, _34);
     out.gl_Position = _159;
+    bool _163 = _79.surface == 0;
+    bool _175;
+    if (_163)
+    {
+        _175 = int((in.vertexColor.w * 255.0) + 0.5) == 7;
+    }
+    else
+    {
+        _175 = _163;
+    }
+    if (_175)
+    {
+        out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
+    }
     out.gl_ClipDistance[0] = 1.0;
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];
     return out;
