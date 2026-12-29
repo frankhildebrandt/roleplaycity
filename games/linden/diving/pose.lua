@@ -55,6 +55,7 @@ function Pose.apply(m, player, time, world)
     local effort = max(pace, state.stroke and 0.92 or 0, cycle.dive*0.48)
     cycle.swim = mix(cycle.swim or effort, effort, follow)
     cycle.fins = state.tank and 1 or 0
+    cycle.breathing = (state.tank or 0) > 0
     cycle.stroke = mix(cycle.stroke or 0, state.stroke or 0, follow)
     if not snap then cycle.t = (cycle.t + dt*(0.47 + 0.20*player.speed + 0.21*math.abs(cycle.stroke)))%1 end
     Stroke.apply(m, cycle, weight)

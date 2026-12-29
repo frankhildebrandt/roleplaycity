@@ -133,7 +133,7 @@ function Scene:colorPass(player, actors, camera, time, climate)
     renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, fov, style.sky, style.horizon,
                    self.world.environment and climate.seconds or time, style.farPlane, camera.centerX)
     self:draw(player, actors, camera, time, false)
-    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate) end
+    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars) end
     renderer:halos()
 end
 

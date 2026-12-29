@@ -1,4 +1,5 @@
 require("tests.diving.sites")
+require("tests.diving.scenery")
 require("tests.diving.codec")
 require("tests.diving.movement")
 require("tests.diving.breath")

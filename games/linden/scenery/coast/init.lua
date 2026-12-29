@@ -6,6 +6,7 @@ local Quay = require("games.linden.scenery.coast.quay")
 local Beach = require("games.linden.scenery.coast.beach")
 local Pier = require("games.linden.scenery.coast.pier")
 local boat = require("games.linden.scenery.coast.boat")
+local Dives = require("games.linden.scenery.dives")
 local Coast = {}
 local cells = Buckets.new(48)
 local east, north, west = math.pi / 2, math.pi, -math.pi / 2
@@ -67,6 +68,7 @@ for _, spot in ipairs({
 end
 
 function Coast.populate(cell)
+    Dives.populate(cell)
     local list = cells:at(cell.x, cell.z)
     if not list then return end
     for _, site in ipairs(list) do
@@ -80,11 +82,13 @@ function Coast.populate(cell)
 end
 
 function Coast.draw(g, cell, detail)
+    Dives.draw(g, cell, detail)
     if not cell.coast then return end
     for _, site in ipairs(cell.coast) do site.draw(Frame.new(g, cell, site, detail), site) end
 end
 
 function Coast.label(fonts, cell)
+    Dives.label(fonts, cell)
     if not cell.coast then return end
     for _, site in ipairs(cell.coast) do
         if site.title then Quay.label(fonts, site) end
