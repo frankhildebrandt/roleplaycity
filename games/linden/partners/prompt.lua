@@ -14,11 +14,11 @@ end
 -- A click or Return is valid only for the invitation already shown on screen. Never capture movement.
 function Prompt.control(hud, inbox)
     local p = inbox and inbox.current
-    if not p then return end
+    if not p then return hud.prompt and input.pressed(key.escape) end
     local invite = p.incoming and not p.running
     local _, _, back, yes = layout()
-    local visible = hud.shownPartner == p and not p.running
-    local click = visible and input.clicked(0)
+    local visible = hud.prompt == p and not p.running
+    local click = visible and not (input.captured and input.captured()) and input.clicked(0)
     local action
     if input.pressed(key.escape) or click and Panel.hit(back, input.position()) then
         action = invite and "decline" or "cancel"
@@ -43,12 +43,12 @@ local function request(hud, p)
     Panel.label(fonts.bold, (item and "1 × " or "") .. label, x-178, y-13, 19, 0xfff9ee, 356)
     Panel.button(fonts.bold, back, p.incoming and "Esc   Ablehnen" or "Esc   Zurückziehen", false, true)
     if p.incoming then Panel.button(fonts.bold, yes, "Enter   Annehmen", true, true) end
-    hud.shownPartner = p
+    hud.prompt = p
 end
 
 -- Keep the world clear outside a pending invitation, a short cancellation hint or a receipt.
 function Prompt.draw(hud, inbox)
-    hud.shownPartner = nil
+    hud.prompt = nil
     if not inbox then return end
     local p, notice, now = inbox.current, inbox.notice, clock.now()
     if p and not p.running then

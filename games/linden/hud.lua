@@ -15,7 +15,7 @@ end
 
 function Hud:reset()
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
-    self.shownPartner = nil
+    self.prompt = nil
     self:dismiss(true)
 end
 

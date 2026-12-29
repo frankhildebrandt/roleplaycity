@@ -180,8 +180,8 @@ function Client:control(dt)
     local modal = (settings and settings.active) or (self.editor and self.editor.active)
     modal = modal or (self.gestures and self.gestures.active)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
-    local device = self.hud and self.hud.device
-    if self.camera then self.camera:capture(ready and not device and not paused) end
+    local pointer = self.hud and (self.hud.device or self.hud.prompt)
+    if self.camera then self.camera:capture(ready and not pointer and not paused) end
     self:transmit(ready and talk or false, ready and automatic and (not device or self.hud.app == "call"))
     self.session.host:flush()
 end

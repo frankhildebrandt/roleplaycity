@@ -13,6 +13,7 @@ window.focused = function() return not event.blur end
 input = {
     pressed = function(code) return code == event.key end, repeated = function() return false end,
     clicked = function(button) return button == 0 and event.x ~= nil end,
+    captured = function() return event.captured end,
     position = function() return event.x or 0, event.y or 0 end,
     wheel = function() return 0 end,
 }
@@ -62,11 +63,18 @@ for i, action in ipairs(Catalog.gestures) do
     event.blur = true
     assert(hud:control(view, 0) and not a.state.partner)
     event.blur = false
-    if i == 2 then event = {x = width/2+93, y = height-66} end
+    if i == 2 then
+        event = {x = width/2+93, y = height-66, captured = true}
+        assert(not hud:control(view, 0) and not a.state.partner)
+        event.captured = false
+    end
     assert(hud:control(view, 0) and a.state.partner.action == action)
     event = {key = key.escape}
     assert(hud:control(view, 0))
     f:done()
+    assert(hud:control(view, 0))
+    Prompt.draw(hud, two)
+    assert(not hud:control(view, 0))
     f:update(180)
     width, height = 1280, 800
 end
