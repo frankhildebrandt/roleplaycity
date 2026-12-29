@@ -77,7 +77,7 @@ local function describe(self, time, player, seated)
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
     frame.clearance = self.clearance + max(self.hemRoom, self.runRoom * min(1, self.now.elbow)) * frame.body
     frame.belly, frame.skirt = self.belly, self.skirt
-    frame.skirtRest = seated > 0 and not player.state.car and not player.state.activity and self.skirtRest
+    frame.lapRest = seated > 0 and not player.state.car and not player.state.activity and self.lapRest
     frame.air, frame.sink = self.leap.air, self.leap.sink
     frame.lead = self.torso.lead * frame.body * free * (1 - self.hold.ear) * (1 - 0.65 * self.act.load)
     frame.brace = min(1, math.abs(frame.lead) * 3.2) * min(1, self.torso.approach / 5.8)

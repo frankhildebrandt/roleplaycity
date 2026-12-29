@@ -101,6 +101,7 @@ done
 build/characters/venv/bin/python -B tests/revier_fit.py --torso
 build/roleplaycity test coat_closure
 build/roleplaycity test outfit_layers
+build/roleplaycity check3d revier
 build/roleplaycity check3d coats pixels
 build/roleplaycity check3d closure
 ```

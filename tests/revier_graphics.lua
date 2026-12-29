@@ -116,12 +116,12 @@ return function(renderer)
             end
         end
     end
-    Studio.sheet(renderer, "revier-robe-seat", 3, 2, function(p, i)
-        local body, cut = i <= 3 and 1 or 2, ({12, 34, 63})[(i - 1) % 3 + 1]
+    Studio.sheet(renderer, "revier-robe-seat", 4, 2, function(p, i)
+        local body, cut = i <= 4 and 1 or 2, ({12, 34, 55, 63})[(i - 1) % 4 + 1]
         local outfit = {coat = 116, coatColor = 48, vest = 5, vestColor = 2, bottom = cut, bottomColor = 85}
         local _, target = wear(p, body, outfit, "seat")
-        p.yaw = 1.17
-        return 3.2, target - 0.135, 0
+        p.yaw, p.center = 0.9, -0.140
+        return 2.45, target - 0.135, 0
     end)
     for body = 1, 2 do
         freeHands(body)

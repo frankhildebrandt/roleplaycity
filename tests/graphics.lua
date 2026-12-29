@@ -96,6 +96,7 @@ if arg[2] == "mascots" then return require("tests.mascots_graphics")(client.scen
 if arg[2] == "bridal" then return require("tests.bridal_graphics")(client.scene.renderer) end
 if arg[2] == "nightlife" then return require("tests.nightlife_graphics")(client.scene.renderer) end
 if arg[2] == "eyewear" then return require("tests.eyewear_graphics")(client.scene.renderer) end
+if arg[2] == "revier" then return require("tests.revier_graphics")(client.scene.renderer) end
 if arg[2] == "tops_night" then return require("tests.tops_night_graphics")(client.scene.renderer) end
 if arg[2] == "tops_mode" then return require("tests.tops_mode_graphics")(client.scene.renderer) end
 if arg[2] == "dresses" then return require("tests.dresses_graphics")(client.scene.renderer) end

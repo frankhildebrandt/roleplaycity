@@ -73,7 +73,7 @@ local function swing(self, arm, now, frame)
     local follow = 0.5 - 0.5 * arm.sign * cos(phase - 2 * pi * now.pumped)
     local function base(i, k)
         local target = second[i][k]
-        if k == 1 and frame.skirtRest then target = target + frame.skirtRest[i] end
+        if k == 1 and frame.lapRest then target = target + frame.lapRest[i] end
         return first[i][k] + (target - first[i][k]) * seated
     end
     local brace = frame.brace
@@ -151,7 +151,7 @@ end
 
 -- Counter the slouch before blending gestures and let the fingers hang beyond raised knees.
 function Gesture:apply(now, frame, act, hold)
-    local support = frame.skirtRest
+    local support = frame.lapRest
     if support then
         local lift = max(0, support.pitch + 0.42 * now.slouch - 0.038 * frame.breath)
         local bend = max(0, lift + (frame.lap or 0) - 0.24)

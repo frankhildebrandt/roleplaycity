@@ -27,6 +27,9 @@ Bottoms.names = {
     "Gratweg · Gamaschenhose", "Sprühfach · Malerhose", "Zollsiegel · Einsatzcargo",
 }
 
+-- Match the resting hands to the gathered denim and the crossed knee straps.
+local lapPitch = {[12] = 0.090, [55] = 0.058, [63] = 0.112}
+
 local cropped = {
     [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true,
     [13] = true, [16] = true, [19] = true, [24] = true,
@@ -90,6 +93,8 @@ function Bottoms.fit(look, add, parts, targets, animated, lowerSkin)
         if not lined then return legs end
     end
     if look.bottom ~= 1 and Bottoms.names[look.bottom] then
+        local pitch = lapPitch[look.bottom]
+        if pitch then parts.lapRest = {pitch = pitch} end
         return fit(look, add, parts, targets, animated, lowerSkin)
     end
 end

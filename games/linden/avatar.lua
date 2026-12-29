@@ -48,7 +48,7 @@ local function dress(self, player, look)
     self.motion.flex = Hair.flex(look)
     local slot = self.parts.skirt and self.motion.skirt
     self.hem = slot and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border)
-    if self.hem then self.motion.skirtRest = Hem.armRest(look, self.motion) end
+    self.motion.lapRest = self.hem and Hem.armRest(look, self.motion) or self.parts.lapRest
     self.interactions = Interactions.new(self.pose, look)
     self.ragdoll, self.rest = Ragdoll.new(self.pose, look), Rest.new()
 end
