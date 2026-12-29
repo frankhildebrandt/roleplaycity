@@ -8,7 +8,22 @@ function Client.new(services)
 end
 
 function Client:reset()
+    if self.labor then self.labor:reset() end
     self.active, self.preview, self.confirm, self.pending = self.live, nil, nil, nil
+end
+
+-- The pending screenshot belongs to this connection and only to its next rendered frame.
+function Client:capture()
+    local b = self.bridge
+    if not b or not b.capture then return end
+    local take = b.capture
+    b.capture = nil
+    take()
+end
+
+function Client:disconnect()
+    self:reset()
+    self.bridge, self.labor = nil, nil
 end
 
 -- Keep local edits isolated. Never rebase an approved preview silently over another admin's edit.
@@ -26,6 +41,7 @@ end
 
 function Client:stage(request)
     if self.pending then return nil, "Freigabe läuft" end
+    if self.labor then return nil, "Lua-Labor zuerst mit L schließen" end
     self.confirm = nil
     local next, err, id = self.live:prepare(request)
     if not next then self.note = err return nil, err end
@@ -38,7 +54,7 @@ end
 
 function Client:canPublish()
     local preview = self.preview
-    return self.connected and preview and preview.displayed and preview.base == self.live.revision
+    return not self.labor and self.connected and preview and preview.displayed and preview.base == self.live.revision
         and not self.pending and
         (not preview.target or not self.live.byID[preview.id] or
             self.live.byID[preview.id].code ~= preview.target.code)

@@ -2,6 +2,8 @@
 
 Bei [Tiedje am See](../packages/tiedje/main.lua) kannst du im laufenden Spiel den Preis für ein Franzbrötchen ändern oder einen Tisch versetzen. Die Karte dient dem Rollenspiel. Die Zahlen auf ihr lösen keine Käufe aus.
 
+Für gemeinsame Arbeit an Karte, Lua-Verhalten und GLB-Modellen gibt es das [lokale Lua-Labor](lua-labor.md).
+
 ## Am Silbersee ausprobieren
 
 1. Starte im Projektordner `./build-gpu/roleplaycity workshop tiedje`. Ersetze bei einem anderen Build `build-gpu` durch deinen Build-Ordner. Die Bauansicht springt zum Tisch neben dem Weg ans Seehaus.
@@ -18,6 +20,7 @@ Auf dem Server ist der Reiter **F5 → Lua** der Discord-Rolle **Serverleitung**
 | Werkzeug | Beispiel | Wirkung |
 | --- | --- | --- |
 | `linden_status` | `{}` | Standort, Blickziel, Spielzeit, Serverrevision und Vorschau |
+| `linden_screenshot` | `{}` | Aktuelles Spielbild samt HUD als PNG |
 | `linden_list` | `{}` | Verfügbare Projektordner |
 | `linden_check` | `{"id":"tiedje"}` | Standortdatei und übersetzte Einträge lesen |
 | `linden_preview` | `{"id":"tiedje","at":"ahead"}` | Tisch 1,8 m vor die Figur stellen. Weitere Orte sind `feet`, `aim` für das Kameraziel und `file` für den gespeicherten Ort |

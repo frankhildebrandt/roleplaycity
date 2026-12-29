@@ -156,6 +156,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               reklame
               spatial
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
+              labor
               rest vehicles interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")

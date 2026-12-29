@@ -116,3 +116,4 @@ print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.
 require("tests.klint_expressway")
 require("tests.klint_local")
 require("tests.klint_stores")
+require("tests.klint_transit")

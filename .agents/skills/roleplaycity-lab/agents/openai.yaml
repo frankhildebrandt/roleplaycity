@@ -1,0 +1,4 @@
+interface:
+  display_name: "RoleplayCity · Lab Mode"
+  short_description: "Lokales Lua-Labor mit Linden-MCP starten"
+  default_prompt: "Starte mit $roleplaycity-lab das lokale Labor in Ironhook Field und prüfe die MCP-Verbindung."

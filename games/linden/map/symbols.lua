@@ -73,6 +73,35 @@ local function markers(map, l)
     end
 end
 
+local function busIcon(x,y)
+    overlay.rect(x-9,y-9,18,18,4,ink)
+    overlay.rect(x-6,y-6,12,10,2,gold)
+    overlay.rect(x-4,y-4,8,4,1,ink)
+    for s=-1,1,2 do overlay.circle(x+4*s,y+5,1.5,gold) end
+end
+
+-- A transfer stop can share a corner with a map pin. Keep the route numbers beside it.
+local offsets = {{0,0},{0,26},{0,-26},{26,0},{-26,0}}
+local function busStops(font,l)
+    if l.zoom < 2 then return end
+    for _,p in ipairs(require("games.linden.klint.transit.routes").points) do
+        local x,y = l:point(p)
+        if (not p.platform or p.platform==1) and y>52 and y<l.bottom and x>0 and x<l.stage then
+            for _,offset in ipairs(offsets) do
+                local u,v = x+offset[1],y+offset[2]
+                if l:label(u,v,19,19) then
+                    busIcon(u,v)
+                    if l.zoom>=3 then
+                        local lines = (p.platform or #p.lines==6) and "01 - 06" or "0"..table.concat(p.lines,"  0")
+                        label(font,l,{site={name=lines},x=u,y=v,radius=10})
+                    end
+                    break
+                end
+            end
+        end
+    end
+end
+
 local function streetNames(font, l)
     if l.zoom < 2 then return end
     local function caption(name, color, x, y, slope)
@@ -119,6 +148,11 @@ local function guide(font, l)
     x = x + width * 0.33
     for i = 0, 2 do overlay.line(x + i * 7, y, x + i * 7 + 4, y, 2, Style.blue) end
     font:draw("Fähre", x + 22, y - size / 2, size, paper, 0)
+    if l.klint and l.stage>=395 then
+        x = x+width*0.244
+        busIcon(x,y)
+        font:draw("Bus · N",x+13,y-size/2,size,paper,0)
+    end
     Style.center(font, "N", 24, 17, size, paper)
     overlay.triangle(24, 27, 18, 42, 30, 42, paper)
     local meters = l.scale > 5 and 5 or l.scale > 1 and 20 or l.scale > 0.5 and 50
@@ -136,7 +170,12 @@ end
 
 function Symbols.draw(map, layout, player, time)
     markers(map, layout)
-    if layout.klint then streetNames(map.fonts.bold, layout) else pumps(map.fonts.bold, layout) end
+    if layout.klint then
+        busStops(map.fonts.bold,layout)
+        streetNames(map.fonts.bold, layout)
+    else
+        pumps(map.fonts.bold, layout)
+    end
     position(layout, player.yaw, time)
     guide(map.fonts.bold, layout)
     if map.pin then

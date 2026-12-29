@@ -33,7 +33,7 @@ function Admin.sync(server, player)
     end
 end
 
-local function request(sim, player, data)
+function Admin.execute(sim, player, data)
     if player.economy.rest > 0 then return "busy" end
     if data == "view" then return "ready" end
     if data == "copy" then return "copy" end
@@ -72,7 +72,7 @@ function Admin.receive(server, player, data)
     if not Admin.authorize(server, player) then return end
     local sim, a = server.sim, player.admin
     local wasProtected = a.immortal
-    reply(server, player, request(sim, player, data))
+    reply(server, player, Admin.execute(sim, player, data))
     if wasProtected ~= a.immortal and player.economy.effect then Conditions.resume(sim.service, player) end
 end
 

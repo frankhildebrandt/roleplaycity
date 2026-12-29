@@ -33,7 +33,7 @@ end
 local mode = arg[1] or "play"
 
 -- Leave room for both city streaming and outfit animation. Short-lived setup loops need no traces.
-if mode == "client" or mode == "pair" or mode == "check3d" then
+if mode == "client" or mode == "pair" or mode == "check3d" or mode == "labor" then
     require("jit.opt").start("maxtrace=16384", "maxmcode=16384", "hotloop=200", "hotexit=64", "maxside=40")
 end
 
@@ -46,6 +46,8 @@ elseif mode == "test" then
     require("tests.run")
 elseif mode == "check3d" then
     require("tests.graphics")
+elseif mode == "labor" then
+    require("games.linden.labor.solo").run(arg[2] or "lotse")
 elseif mode == "workshop" then
     require("games.linden.workshop").run()
 elseif mode == "play" or mode == "check" or mode == "server" or mode == "client" or mode == "pair" then
@@ -62,7 +64,7 @@ else
     print("roleplaycity [play|check] [--lan LOCAL_IP] [--port 27180] [--game linden]")
     print("roleplaycity server [--host 127.0.0.1] [--port 27180] [--game linden]")
     print("roleplaycity client [--name Alex] [--slot 0|1|2] [--host 127.0.0.1] [--port 27180] [--game linden]")
-    print("roleplaycity checkpack <id> | workshop [id]")
+    print("roleplaycity checkpack <id> | workshop [id] | labor [id]")
     print("roleplaycity test | check3d [portraits|workshop|devices|weather|station|benchmark]")
     if mode ~= "--help" then error("Unknown mode " .. mode) end
 end

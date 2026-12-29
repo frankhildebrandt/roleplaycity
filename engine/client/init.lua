@@ -246,6 +246,7 @@ function Client:render(time, capture)
         self.hud:notice(inbox, editing and self.editor, player)
         if self.photos and not self.hud.device and not editing and not paused then self.photos:notice() end
     end
+    if self.session.packages then self.session.packages:capture() end
     if capture then assert(window.screenshot(capture), "Could not write " .. capture) end
     window.finish(afterSubmit)
     if self.photos then self.photos:finish(self) end
