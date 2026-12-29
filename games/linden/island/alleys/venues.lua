@@ -1,0 +1,39 @@
+-- Continue the modelled porches, timber decks and garden paving up to the public walks.
+-- Coordinates are the outer edges of the existing aprons. Do not pave over the GLB floors.
+return function(plan)
+    local function walk(x, z, u, v)
+        plan:add("path", x, z, u, v)
+    end
+
+    -- Clinic wing, service doors, lake house and the four guest rooms beside reception.
+    walk(-126, -126.05, -124.5, -124.19)
+    walk(-3564, -722.2, -3556.95, -720.88)
+    walk(1302.04, -2409.65, 1303.96, -2400)
+    plan:add("step", 1301.35, -2409.65, 1304.65, -2407.9)
+    for i = 0, 3 do
+        local x = 3120.474 + i*6
+        walk(x-0.7, -2117.8, x+0.7, -2109)
+    end
+
+    -- Three entrances to the paved lanes inside Seilerhof and Zinkhof.
+    for _, z in ipairs({-157, -145, -134.6}) do walk(213.4, z-1.08, 217.68, z+1.08) end
+
+    -- The villa's sun deck has stepping stones along the northern wall.
+    walk(-970.3, -6564.9, -967, -6563.1)
+    walk(-970.3, -6576.95, -967, -6575.47)
+    walk(350.53, 3384.1, 354.95, 3385.9)
+    walk(350.62, 3376.4, 354.95, 3377.93)
+
+    -- The front stoops face the quay. At the back go between the washing line and rose beds.
+    for _, x in ipairs({382.72, 389, 395.75}) do walk(x-0.78, 3460.76, x+0.78, 3464.94) end
+    walk(374.5, 3444.5, 377.4, 3445.78)
+    walk(389.28, 3437.5, 390.55, 3443.4)
+    walk(397.45, 3437.5, 398.95, 3441.8)
+    plan:lane(1.7, 374.5,3444.95, 374.5,3437.5, 407,3437.5, 407,3426)
+
+    -- Paired homes. Both gardens have a gate in the outer fence.
+    for _, z in ipairs({157, 161.8}) do walk(213.4, z-0.84, 217.24, z+0.84) end
+    walk(237.6, 154.1, 244, 155.7)
+    walk(238.6, 166.65, 244, 167.95)
+    plan:lane(1.7, 213.95,139.5, 244,139.5, 244,175.65, 213.95,175.65)
+end

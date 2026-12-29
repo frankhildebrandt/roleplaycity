@@ -43,7 +43,7 @@ return function(place)
     garden(26, -117, -1)
     garden(-24, 53, 1)
     garden(92, 136, -1)
-    garden(-144, 149, 1)
+    garden(-144, 152, 1)
     garden(144, -117, 1)
 
     for _, z in ipairs({-163, -124, -78, -21, 33, 85, 156, 185}) do

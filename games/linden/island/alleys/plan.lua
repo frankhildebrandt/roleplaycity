@@ -47,14 +47,14 @@ function Plan:join(door, limit)
                     local c, d = p.z1-z, p.z2-z
                     local along = (dx*(a+b) + dz*(c+d))/2
                     local span = dx == 0 and math.min(-a,b) or math.min(-c,d)
-                    if span >= 0.64 and along >= 0 and along <= limit then
+                    if span >= 0.55 and along >= 0 and along <= limit then
                         best = min(best or along, along)
                     end
                 end
             end
         end
     end
-    if best then self:branch(door, best) end
+    if best and best > 1 then self:branch(door, best) end
     return best
 end
 
