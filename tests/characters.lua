@@ -175,7 +175,7 @@ store.failed = false
 apply("reset")
 assert(not editor.active and not session.profile.reset and player.resetUsed)
 assert(player.characterName == "Ida Fischer" and player.characterAge == 46)
-assert(player.wardrobe == Ownership.initial(first) and player.x == Game.spawn(1, "Test").x)
+assert(player.wardrobe == Ownership.initial(first) and player.x == 74.25 and player.z == 13086)
 assert(not Ownership.has(player.wardrobe, "ringR5", 3))
 sim:leave(1)
 login()

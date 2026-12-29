@@ -1,0 +1,117 @@
+local Game = require("games.linden")
+local Simulation = require("engine.simulation")
+local Permissions = require("engine.permissions")
+local Arrivals = require("games.linden.klint.airport.arrivals")
+
+local store = {records={}}
+function store:read(name) return self.records[name] end
+function store:write(name,data)
+    self.records[name] = data
+    return true
+end
+
+local function create(sim,id,name)
+    local p = assert(sim:join(id,name))
+    Game.characters.join(p)
+    local line = "start 28 "..p.state.look.." Marlene Holt"
+    assert(Game.characters.request(sim,p,line) == "saved")
+    return sim.players[id]
+end
+
+local function move(sim,p,x,z)
+    p.x,p.z = x,z
+    sim.world.occupants:update(p)
+end
+
+-- Full capacity uses every reserved spot once, keeping the route and the gate clear.
+local sim = Simulation.new(Game,store)
+for i = 1,128 do
+    local p = create(sim,i,"Guest"..i)
+    assert(p.x == 74.25+1.3*((i-1)%16) and p.z == 13086+1.8*math.floor((i-1)/16))
+    assert(not sim.world:blocked(p.x,p.z,Game.radius))
+end
+local occupied = sim.players[1]
+sim:leave(2)
+move(sim,occupied,75.55,13086)
+local replacement = create(sim,2,"Replacement")
+assert(replacement.x == 74.25 and replacement.z == 13086)
+
+-- A saved location wins over the network slot, including after a complete restart.
+move(sim,replacement,92.03,13092.47)
+replacement.yaw = 0.41
+sim:leave(2)
+sim = Simulation.new(Game,store)
+local p = assert(sim:join(11,"Replacement"))
+assert(p.restored and p.x == 92.03 and p.z == 13092.47 and p.yaw == 0.41)
+assert(not Game.action(sim.world,p,sim.players,"travel:kai"))
+
+-- Neither rank nor access to the admin menu implies control of security doors.
+local function door(x,z,dx,dz)
+    move(sim,p,x+dx,z+dz)
+    local d = assert(sim.world:nearDoor(p,Game.reach))
+    assert(d.teamOnly and not d.automatic and d.x == x and d.z == z)
+    for _,role in ipairs({"leadership","support","admin","moderation","development","unknown"}) do
+        p.teamRoles = {[role]=true}
+        assert(not Permissions.allows(p,"airportDoors"))
+        assert(not Game.action(sim.world,p,sim.players,"use") and not sim.world.open[d.id])
+    end
+    p.teamRoles = {team=true}
+    assert(Permissions.allows(p,"airportDoors") and not Permissions.allows(p,"adminMenu"))
+    assert(Game.action(sim.world,p,sim.players,"use") and sim.world.open[d.id])
+    Game.updateDoors(sim.world,sim.players,1,Game.radius)
+    assert(not sim.world:blocked(x,z,Game.radius))
+    p.teamRoles = nil
+    assert(not Game.action(sim.world,p,sim.players,"use") and sim.world.open[d.id])
+    p.teamRoles = {team=true}
+    assert(Game.action(sim.world,p,sim.players,"use"))
+    Game.updateDoors(sim.world,sim.players,1,Game.radius)
+    assert(sim.world:blocked(x,z,Game.radius))
+    assert(not Game.action(sim.world,p,sim.players,"travel:kai"))
+end
+
+door(84,13056,0,1.1)
+door(84,13104,0,-1.1)
+door(84,13073,0,1.1)
+door(68,13077.5,1.1,0)
+door(68,13086.5,1.1,0)
+door(68,13097.5,1.1,0)
+door(100,13078,-1.1,0)
+for i = 0,4 do door(111,13076+i*6,-1.1,0) end
+
+-- Displacement cannot cross the cell bars, the checkpoint or the perimeter.
+local function displaced(x,z)
+    move(sim,p,x,z)
+    local record = assert(Game.profile.encode(p))
+    local copy = Game.spawn(12,"Copy")
+    assert(Game.profile.restore(sim.world,copy,sim.players,record,Game.radius))
+    assert((copy.x-x)^2+(copy.z-z)^2 >= (2*Game.radius)^2)
+    assert(Arrivals.zone(x,z) and Arrivals.zone(copy.x,copy.z) == Arrivals.zone(x,z))
+end
+for i = 0,4 do displaced(111.48,13076+i*6) end
+displaced(84,13073.6)
+displaced(84,13056.6)
+displaced(67.5,13077.5)
+
+-- A completely obstructed cell must not return a valid pose in the hall or at the normal spawn.
+move(sim,p,115,13076)
+local noRoom = setmetatable({}, {__index=sim.world})
+function noRoom:blocked(x,z,radius)
+    return Arrivals.zone(x,z) == 1 or sim.world:blocked(x,z,radius)
+end
+assert(not Game.profile.restore(noRoom,Game.spawn(12,"Copy"),sim.players,Game.profile.encode(p),Game.radius))
+
+-- Returning players outside the airport stay there until an authorized reset.
+move(sim,p,0,6)
+sim:leave(p.id)
+sim = Simulation.new(Game,store)
+p = assert(sim:join(1,"Replacement"))
+assert(p.x == 0 and p.z == 6 and p.created)
+p.resetGranted,p.teamRoles = true,{team=true}
+local action = "reset 32 "..p.state.look.." Ava Reed"
+assert(Game.characters.request(sim,p,action) == "reset")
+p = sim.players[1]
+assert(p.x == 74.25 and p.z == 13086 and p.resetUsed and p.teamRoles.team)
+sim:leave(1)
+p = assert(sim:join(3,"Replacement"))
+assert(p.x == 74.25 and p.z == 13086 and p.resetUsed)
+require("tests.klint_clearance")

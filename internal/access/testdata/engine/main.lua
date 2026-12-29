@@ -94,6 +94,7 @@ local function temporary()
     end
     return found
 end
+dofile("engine/arrival.lua")(a, b, await)
 a:action("app admin vehicle 10")
 b:action("app admin vehicle 10")
 await(function() return a.inbox.admin.status == "parked" and temporary() end)
@@ -104,4 +105,4 @@ a:action("use")
 await(function() return temporary().driver == a.id and b.players[a.id].state.car == temporary().id end)
 a:close()
 b:close()
-print("Two WSS sessions, exclusive leadership grant, vehicle, ENet snapshots, wave and two-way Opus passed")
+print("Two WSS sessions, escorted arrival, exclusive leadership grant, vehicle, ENet snapshots, wave and two-way Opus passed")

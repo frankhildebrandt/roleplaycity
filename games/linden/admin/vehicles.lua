@@ -1,3 +1,4 @@
+local Airfield = require("games.linden.klint.airport.airfield")
 local Actions = require("games.linden.economy.actions")
 local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
@@ -73,6 +74,7 @@ end
 
 function Vehicles.spawn(sim, player, kind)
     if not models[kind] then return "invalid" end
+    if Airfield.contains(player.x, player.z) then return "busy" end
     if player.state.floor ~= 0 or player.state.sitting or Actions.busy(player) then return "busy" end
     local world, fleet = sim.world, sim.world.vehicles
     local id = Fleet.available(fleet, player, kind)

@@ -1,4 +1,5 @@
 local Port = require("games.linden.klint.ferry_port")
+local Terminal = require("games.linden.klint.airport.terminal")
 local Klint = require("games.linden.klint.city")
 local district = require("games.linden.districts")
 local Seats = require("games.linden.seats")
@@ -8,6 +9,7 @@ local Streets = require("games.linden.island.streets")
 local Terminals = require("games.linden.island.terminals")
 local objects = require("games.linden.placements")(require("games.linden.placements.bauplan"))
 Doors.register(objects)
+Terminal.register(objects)
 local Layout = {
     size = objects.size, extent = require("games.linden.island.atlas").extent,
     terrain = require("games.linden.island.terrain"),
@@ -102,6 +104,7 @@ end
 -- Share the island definition while keeping the local workshop's object index independent.
 function Layout.withObjects(placements)
     Doors.register(placements)
+    Terminal.register(placements)
     return {
         size = Layout.size, extent = Layout.extent, terrain = Layout.terrain, clearance = Layout.clearance,
         objects = placements, generate = function(cell) generate(cell, placements) end,

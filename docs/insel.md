@@ -135,7 +135,7 @@ Vom Südhafen auf Lindenholm führt eine [Fußgängerfähre](../games/linden/kli
 
 ### Klint
 
-Die [Karte](../games/linden/map/klint.lua) zeigt fünf Inseln mit zwölf Schnellreisezielen. Die älteren Straßen folgen den Buchten und Kaimauern. Nur die jüngeren Quartiere sind im 96-Meter-Raster gebaut. Der [Stadtplan](../games/linden/klint/plan.lua) enthält die Ziele und die Brücken. [Hafenumrisse und Straßen](../games/linden/klint/harbour.lua) bestimmen auch die Grundstücke.
+Die [Karte](../games/linden/map/klint.lua) zeigt fünf Inseln mit dreizehn Schnellreisezielen. Die älteren Straßen folgen den Buchten und Kaimauern. Nur die jüngeren Quartiere sind im 96-Meter-Raster gebaut. Der [Stadtplan](../games/linden/klint/plan.lua) enthält die Ziele und die Brücken. [Hafenumrisse und Straßen](../games/linden/klint/harbour.lua) bestimmen auch die Grundstücke.
 
 - Auf der Hauptinsel liegen der Fähranleger Mist Wharf, die Ateliers der Press Lane, Gilt Terrace, Ravenmere Park und das Finanzviertel Crown Point.
 - Im Westen liegen Slate Row mit dem Rotlichtbezirk Ruby Alley und die Industrieanlagen von Cinder Works. Ashbank und Spindle Yard liegen am Ostufer.
@@ -143,6 +143,8 @@ Die [Karte](../games/linden/map/klint.lua) zeigt fünf Inseln mit zwölf Schnell
 
 Drei Hochstraßen bilden den 3,11 km langen [Klint Beltway](../games/linden/klint/expressway/belt.lua) mit zwei getrennten Spuren je Richtung und 92 m Kurvenradius. Vier Rampen am Ironhook Interchange verbinden beide Richtungen mit dem südlichen Zubringer. Die nördlich davon gelegene Blackwater Arch bleibt unabhängig. Der Crosscut Expressway verläuft am südlichen Parkrand zwischen Cinder Works und Spindle Yard. Der Foundry Expressway führt über Slate Row zum Fährhafen, der Eastbank Expressway nach Ashbank. Die Auffahrten liegen neben den [vier Fahrzeugen](../games/linden/vehicles/parking.lua). Unter der neun Meter hohen Fahrbahn bleiben die Querstraßen und die Ladengassen zugänglich. Die [Betriebe](reklame.md) und sechs Baustellen haben keine begehbaren Innenräume.
 
-Mit `./build/roleplaycity test klint` Straßen, Brücken, Hochstraßen und Gebäude prüfen. `test klint_ferry` prüft die Hin- und Rückfahrt mit zwei lokalen Clients. `check3d klint` und `check3d klint_map` speichern Spielansichten und Karte unter `build/klint`.
+Auf der südlichen Aufschüttung von Ironhook liegt [Ironhook Field](../games/linden/klint/airport/airfield.lua) mit einer 540 m langen Startbahn, Rollwegen, Hangar und Vorfeld. Das Flugzeug und die Gepäckwagen sind Kulissen. Der öffentliche Kartenpunkt 13 endet vor dem [Terminal](../games/linden/klint/airport/terminal.lua). Nach der Erstellung und nach einem Reset beginnt die Figur in der Ankunftshalle hinter der Kontrolle. Im Westen liegen zwei Gesprächsbüros und die Gruppenabfertigung, im Osten der gesicherte Trakt mit fünf Zellen. Durch Security und anschließend durch den Hauptausgang führt der Weg nach Ironhook. Die Tür zum Vorfeld bleibt innerhalb der Einzäunung. Für die Abfertigung wird die [Teamrolle](teamrechte.md#einreise-in-ironhook-field) benötigt.
+
+Mit `./build/roleplaycity test klint` Straßen, Brücken, Hochstraßen und Gebäude prüfen. `test klint_ferry` prüft die Hin- und Rückfahrt mit zwei lokalen Clients. `test klint_airport` prüft die Ankunft bei Vollbelegung, alle zwölf Türen, die Einzäunung und die begleitete Einreise. `check3d klint` und `check3d klint_map` speichern Spielansichten und Karte unter `build/klint`.
 
 Für eine eigenständige, zoombare Planungskarte aus den aktuellen Daten im Projektordner `luajit scripts/island/export.lua build/Inselkarte.html` ausführen. Die HTML-Datei läuft offline. Sie ist eine Planungshilfe, Änderungen an der Welt erfolgen in Lua oder in der Bauansicht.

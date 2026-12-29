@@ -1,4 +1,5 @@
 local Motion = require("games.linden.doors.motion")
+local Permissions = require("engine.permissions")
 local Acts = require("games.linden.activities")
 local Doors = {}
 local delay = 1.8
@@ -72,6 +73,7 @@ local function held(door, state, players)
 end
 
 function Doors.toggle(world, player, players, door, radius)
+    if door.teamOnly and not Permissions.allows(player, "airportDoors") then return false end
     if door.leaves and occupied(door, players, radius) then return false end
     if not world:toggle(door, players, radius) then return false end
     if door.automatic then
@@ -109,7 +111,18 @@ local function automatic(world, door, players, radius, dt)
     end
 end
 
+-- An unattended checkpoint relocks as soon as the last passenger clears its panels.
+local function attended(door, players)
+    for _, player in pairs(players) do
+        if Permissions.allows(player, "airportDoors") and not player.flight
+            and (player.x-door.x)^2 + (player.z-door.z)^2 < 6^2 then return true end
+    end
+    return false
+end
+
 local function update(world, door, players, dt, radius)
+    if door.teamOnly and world.open[door.id] and not attended(door, players)
+        and not occupied(door, players, radius) then world.open[door.id] = nil end
     if door.automatic then automatic(world, door, players, radius, dt) end
     if not Motion.advance(world, door, dt, players, radius) then
         world.open[door.id] = true

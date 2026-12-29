@@ -29,6 +29,7 @@ end
 function Grounds.sample(x,z)
     local d = Plan.shore(x,z)
     if d < 0 then return max(-12,-3.4+d*0.32),"sea",d end
+    if x < 300 and z >= 13056 then return 0,"grass",d end
     if x >= 320 and x <= 496 and z >= 11792 and z <= 12160 then return 0,"grass",d end
     if Plan.block(x,z) or not Grounds.clear(x,z,0.6) then return 0,"town",d end
     local breakers = z > 12500 and x > 408

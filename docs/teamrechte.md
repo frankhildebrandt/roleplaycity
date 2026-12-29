@@ -26,6 +26,18 @@ Die interne Datei zum lokalen UDP-Port enthält die Spielerkennung, optional die
 
 Die Rollen liegen nur am serverseitigen Spielerobjekt unter `player.teamRoles`. Sie gelangen weder ins gespeicherte Profil noch in Clientpakete. Vor jeder Menüaktion liest der Server die aktuelle Zuordnung und prüft [`Permissions.allows(player, "adminMenu")`](../engine/permissions.lua). Nur `leadership` ist dafür eingetragen. Der eigene Client erhält den Menüzustand über seinen privaten Kanal. Ohne ausdrückliche Zuordnung liefert die Funktion immer `false`.
 
+## Einreise in Ironhook Field
+
+Nur der Schlüssel `team` gibt die [Flughafentüren](../games/linden/doors/init.lua) frei. Das betrifft Haupt- und Vorfeldtür, Kontrolle, Gesprächsräume und Zellentrakt. Auch die Serverleitung braucht dafür ausdrücklich Team. Die Berechtigung gilt mit der serverseitig bestätigten Rollenzuordnung.
+
+Auf der Karte unter **Klint → Ironhook Field** zum Vorplatz reisen. Mit **E** am Hauptausgang und an der Kontrolle öffnen oder schließen. Personen können gemeinsam durch eine geöffnete Tür gehen. Für Einzelabfertigung die Kontrolle hinter dem Gast schließen, bevor der Hauptausgang geöffnet wird. Ist kein Teammitglied mehr im Umkreis von sechs Metern, schließt die Tür, sobald der Durchgang frei ist.
+
+Hinter dem Zaun sind Schnellreise, Start des Adminflugs und Bereitstellen von Fahrzeugen gesperrt. Der Flug von außen kann im gesicherten Bereich nicht beendet werden, ohne an den Ausgangsort zurückzukehren. Die gespeicherte Position bleibt bei der Anmeldung im selben Bereich, auch wenn ein Platz belegt ist.
+
+## Bilder teilen
+
+Alle Spieler können mit **F12** lokal speichern und mit **F6** den [Fotomodus](fotomodus.md) öffnen. Für die Aktion `postPhoto` braucht die Figur die Discord-Rolle **Serverleitung**. Der Spielserver prüft diese Rolle vor dem Empfang und unmittelbar vor der Übergabe an den Lindenboten. Die Rolle **Team** allein schaltet den Versand nicht frei.
+
 ## Lokal prüfen
 
 Die Tests verwenden eine simulierte Discord-API, lokale Testverbindungen und künstliche Profile. Der Admission-Test setzt einen gebauten Spielserver voraus.

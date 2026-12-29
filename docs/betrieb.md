@@ -28,6 +28,8 @@ Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCit
 
 Das [Adminmenü für die eigene Figur](admin.md) verwendet die [Teamrolle Serverleitung](teamrechte.md). Ohne `RPC_DISCORD_LEADERSHIP_ROLE` im Gateway bleibt das Menü für alle gesperrt.
 
+**Einreise in Ironhook Field** erfordert eine konfigurierte `RPC_DISCORD_TEAM_ROLE` und ein anwesendes Mitglied mit dieser Rolle. Neue und zurückgesetzte Figuren warten sonst bis zur nächsten [betreuten Einreise](teamrechte.md#einreise-in-ironhook-field) im Terminal. Bestehende Figuren behalten ihren gespeicherten Standort. Ein direkt gestarteter Server ohne Rollenzuordnung kann die Türen nicht freigeben.
+
 Die [systemd-Unit für den Spielserver](../deploy/systemd/roleplaycity-game.service) verwendet `StateDirectory=roleplaycity-game` mit Modus 0700 und `RPC_PROFILES=/var/lib/roleplaycity-game`. Dieses Verzeichnis überlebt die Freigabe und den Rollback eines Builds. Das Gateway benötigt keinen Lesezugriff auf Profile. Vor dem Umzug sowohl den Bestand als auch den separaten Identitätsschlüssel erhalten. Geht der Schlüssel verloren, lässt sich die Discord-ID nicht mehr derselben Figur zuordnen.
 
 Für eine Sicherung den Spielserver sauber beenden und das vollständige Profilverzeichnis zusammen sichern. Zu einer Figur kann eine gleichnamige Datei mit dem Zusatz `.ink` gehören. Darin liegen die neuen [Tattoo-Schichten](tattoo-studios.md). Im Profil stehen Länge und Prüfsumme. Beim Wiederherstellen müssen beide Dateien aus demselben Stand stammen. Der Server lehnt die Anmeldung bei fehlenden oder beschädigten Schichten ab. Ältere Builds, die den Profilverweis noch nicht lesen können, benötigen eine passende Sicherung.

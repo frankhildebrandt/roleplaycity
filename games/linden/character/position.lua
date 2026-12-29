@@ -4,6 +4,7 @@ local Lookout = require("games.linden.island.lookout")
 local houses = require("games.linden.island.neighbours")
 local Walkways = require("games.linden.walkways.plan")
 local Seats = require("games.linden.seats")
+local Arrivals = require("games.linden.klint.airport.arrivals")
 
 -- From the middle floor both the ascending and descending stair lanes are active.
 local function onStairs(view, x, z)
@@ -63,7 +64,9 @@ local function place(world, player, players, point, floor, radius)
     local view = Levels.view(world, floor)
     player.state.floor = floor
     local peers = Levels.peers(player, players)
+    local zone = Arrivals.zone(point.x, point.z)
     local function stand(x, z)
+        if Arrivals.zone(x, z) ~= zone then return end
         if floor == 0 and view.vehicles and view.vehicles:blocked(x, z, radius) then return end
         if view.occupants and view.occupants:occupied(player, x, z, view:height(x, z), radius) then return end
         if view:blocked(x, z, radius) or not supported(view, x, z) or not vacant(peers, x, z, radius) then return end
@@ -76,7 +79,7 @@ local function place(world, player, players, point, floor, radius)
         x, z = pavement(x, z)
         if (x ~= point.x or z ~= point.z) and stand(x, z) then return view, peers end
     end
-    for ring = 1, 10 do
+    for ring = 1, zone and 48 or 10 do
         local distance, count = ring * radius, ring * 8
         for i = 0, count - 1 do
             local angle = i * 2 * math.pi / count
@@ -87,17 +90,19 @@ local function place(world, player, players, point, floor, radius)
     end
 end
 
--- Restore only the original seat, with a safe exit. Fall back to the ground or the normal spawn.
+-- Restore only the original seat, with a safe exit. A full secure area must not fall back to town.
 return function(world, player, players, floor, pose, standing, radius)
     local point = standing or pose
     local view, peers = place(world, player, players, point, floor, radius)
     if not view then
         if floor > 0 and place(world, player, players, point, 0, radius) then return true end
+        if Arrivals.zone(point.x, point.z) then return false end
         return place(world, player, players, player, 0, radius) ~= nil
     end
     if standing and floor <= 2 then
         local seat = Seats.nearest(view, player, peers)
-        if near(seat, pose.x, pose.z, 0.01) and vacant(peers, seat.x, seat.z, radius) then
+        if near(seat, pose.x, pose.z, 0.01) and vacant(peers, seat.x, seat.z, radius)
+            and Arrivals.zone(seat.x, seat.z) == Arrivals.zone(point.x, point.z) then
             Seats.sit(player, seat)
         end
     end

@@ -15,9 +15,13 @@ local Nightlife = require("games.linden.klint.nightlife")
 local Shipyard = require("games.linden.klint.shipyard")
 local Construction = require("games.linden.klint.construction")
 local Guide = require("games.linden.klint.expressway.guide")
+local Terminal = require("games.linden.klint.airport.terminal")
+local Airfield = require("games.linden.klint.airport.airfield")
 local City = {}
 
 function City.lights(renderer, cell, power)
+    Terminal.lights(renderer,cell,power)
+    Airfield.lights(renderer,cell,power)
     Nightlife.lights(renderer,cell,power)
     Highway.lights(renderer,cell,power)
     Arcade.lights(renderer,cell,power)
@@ -117,6 +121,8 @@ end
 
 function City.populate(cell)
     district(cell)
+    Terminal.populate(cell)
+    Airfield.populate(cell)
     Shipyard.populate(cell)
     Nightlife.populate(cell)
     if cell.nightlife then cell.name = "Ruby Alley" end
@@ -126,6 +132,8 @@ function City.populate(cell)
 end
 
 function City.draw(g, cell, detail)
+    Terminal.draw(g,cell,detail)
+    Airfield.draw(g,cell,detail)
     Shipyard.draw(g,cell,detail)
     Nightlife.draw(g,cell,detail)
     Highway.draw(g,cell,detail)
@@ -162,6 +170,7 @@ function City.horizon(g, patch)
 end
 
 function City.label(fonts, cell)
+    Terminal.label(fonts,cell)
     Guide.label(fonts,cell)
     Nightlife.label(fonts,cell)
     Arcade.label(fonts,cell)

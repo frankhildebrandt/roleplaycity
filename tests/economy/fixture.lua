@@ -30,6 +30,11 @@ function Fixture:join(id, name, draft)
     if not draft and not p.created then
         assert(Game.characters.request(self.sim, p, "start 29 " .. p.state.look .. " " .. name .. " West") == "saved")
         p = self.sim.players[id]
+        -- Public-world scenarios begin after admission, at the original Lindenkai meeting point.
+        local start = Game.spawn(id, name)
+        p.x, p.z, p.yaw = start.x, start.z, start.yaw
+        self.sim.interest:update(p)
+        self.sim.world.occupants:update(p)
     end
     return p, self.inbox[id]
 end
