@@ -32,11 +32,11 @@ class Belt(Geometry):
         self.hardware = []
 
     @contextmanager
-    def rigid(self):
-        """Bind the patches of one metal object to a single point on the moving belt."""
+    def rigid(self, *, recess=0):
+        """Bind one rigid assembly, allowing extra tuck beneath a shirt in millimetres."""
         start = len(self.patches)
         yield
-        self.hardware.append((start, len(self.patches)))
+        self.hardware.append((start, len(self.patches), recess))
 
     def strap(self, width, role=MAIN, y=0, z=6, shape=None, count=48):
         """Close the cross-section through the trousers so the edges sit flush."""

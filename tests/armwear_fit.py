@@ -47,14 +47,18 @@ def check(library, name, sign, side):
     piece.check_shapes()
     keys, weld = np.unique(piece.keys, axis=0, return_inverse=True)
     rims = list(loops(weld.ravel()[piece.faces]))
-    if name.startswith(("armOpen", "galaOpen", "washOpen")):
+    if name.startswith(("armOpen", "galaOpen", "washOpen", "faustwerkOpen")):
         expected = {"lowerarm", *FINGERS}
         at = {library.joints[int(keys[ring[0], 3])].split("_")[0] for ring in rims}
         assert len(rims) == 6 and at == expected
-    elif name.startswith(("armGlove", "galaGlove", "washGlove")):
+    elif name.startswith(("armGlove", "galaGlove", "washGlove", "faustwerkGlove")):
         assert len(rims) == 1
         assert all(library.joints[int(keys[i, 3])] == "lowerarm_" + side for i in rims[0])
         fingers(library, piece, side)
+    elif name.startswith("boxGlove"):
+        assert not rims and piece.uv[:, 0].min() > -0.75
+        bones = {library.joints[int(i)] for i in piece.keys[:, 3:7][piece.keys[:, 7:11] > 0]}
+        assert bones == {"hand_" + side, "lowerarm_" + side}
     else:
         assert len(rims) >= 2
     if not name.startswith("armGlove"):
@@ -62,13 +66,19 @@ def check(library, name, sign, side):
         attrs = library.meshes[name]["primitives"][0]["attributes"]
         role, lace = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
         expected = set(range(5))
-        if name.startswith("washGlove"):
+        if name.startswith(("washGlove", "faustwerkGlove")):
             expected.add(13)
             tips = {library.joints[int(i)] for i in piece.keys[role == 13, 3]}
             assert {f"{finger}_03_{side}" for finger in FINGERS} <= tips
         if name.startswith("armwear32"):
             assert {12, 13} <= set(role)
             expected.update((12, 13))
+        if name.startswith("armwear33"):
+            assert 13 in role
+            expected.add(13)
+        if name.startswith(("boxGlove", "armwear34")):
+            assert {0, 4, 6} <= set(role)
+            expected.add(6)
         assert set(role) <= expected and np.all((0 <= lace) & (lace <= 1))
         assert np.all(np.ptp(role[piece.faces], axis=1) == 0)
     return piece
@@ -92,6 +102,9 @@ def gloves(library, prefix, ids, side, sign):
         assert glove_start + 0.010 < forearm.max() < -0.010
         if prefix == "wash":
             assert -0.190 < forearm.min() < -0.120
+        elif prefix == "faustwerk":
+            length = (0.565, 0.38)[i] * np.linalg.norm(wrist - elbow)
+            assert abs(forearm.min() + length) < 0.002
         elif i % 3 == 0:
             assert -0.090 < forearm.min() < -0.060
         elif i % 3 == 1:
@@ -106,10 +119,11 @@ def rig(body):
     quarter = Library("armwear-quarter-" + body)
     gala = Library("armwear-gala-" + body)
     wash = Library("armwear-wash-" + body)
-    for parts in (library, quarter, gala, wash):
+    deck = Library("armwear-faustwerk-" + body)
+    for parts in (library, quarter, gala, wash, deck):
         assert parts.joints == original.joints and np.array_equal(parts.bind, original.bind)
     assert len(library.meshes) == 36 and len(quarter.meshes) == 10 and len(gala.meshes) == 22
-    assert len(wash.meshes) == 6
+    assert len(wash.meshes) == 6 and len(deck.meshes) == 10
     for side, sign in (("L", -1), ("R", 1)):
         full_glove(library, original, side, sign)
         check(library, "armGlove" + side, sign, side.lower())
@@ -118,20 +132,23 @@ def rig(body):
         cuts.extend(check(quarter, f"armwear{i}{side}", sign, side.lower()) for i in range(18, 23))
         cuts.extend(gloves(gala, "gala", range(23, 32), side, sign))
         cuts.extend(gloves(wash, "wash", (32,), side, sign))
+        cuts.extend(gloves(deck, "faustwerk", (33, 34), side, sign))
+        check(deck, "boxGlove" + side, sign, side.lower())
         spans = [np.ptp(piece.points[:, 1]) for piece in cuts]
         assert min(spans) < 0.11 and max(spans) > 0.30
-        assert len({piece.points.tobytes() for piece in cuts}) == 31
+        assert len({piece.points.tobytes() for piece in cuts}) == 33
 
 
 if __name__ == "__main__":
-    size = extra = gala_size = wash_size = 0
+    size = extra = gala_size = wash_size = deck_size = 0
     for body in ("male", "female"):
         rig(body)
         size += (ASSETS / f"armwear-{body}.glb").stat().st_size
         extra += (ASSETS / f"armwear-quarter-{body}.glb").stat().st_size
         gala_size += (ASSETS / f"armwear-gala-{body}.glb").stat().st_size
         wash_size += (ASSETS / f"armwear-wash-{body}.glb").stat().st_size
+        deck_size += (ASSETS / f"armwear-faustwerk-{body}.glb").stat().st_size
     assert size < 10 * 2**20 and extra < 4 * 2**20 and gala_size < 6 * 2**20
-    assert wash_size < 2 * 2**20
-    total = size + extra + gala_size + wash_size
-    print(f"PASS armwear | 148 parts x 63 shapes, 180 phalanges, 12 open hands, {total / 2**20:.2f} MiB")
+    assert wash_size < 2 * 2**20 and deck_size < 3 * 2**20
+    total = size + extra + gala_size + wash_size + deck_size
+    print(f"PASS armwear | 168 parts x 63 shapes, 240 phalanges, 16 open hands, {total / 2**20:.2f} MiB")

@@ -17,6 +17,7 @@ local function fit(look)
         if name:match("^armwear") and look.armwear >= 18 then
             pack = look.armwear == 32 and "wash-" or look.armwear >= 23 and "gala-" or "quarter-"
         end
+        if look.armwear >= 33 and not name:match("^armGlove") then pack = "faustwerk-" end
         assert(not parts[name] and rig == "assets/characters/armwear-" .. pack .. bodies[look.body] .. ".glb")
         local part = {texture = texture, kind = kind, color = color, cuff = targets.outerSleeve, shape = shape}
         parts[name] = part
@@ -29,14 +30,16 @@ local function fit(look)
 end
 
 -- A disabled selection must leave classic gloves and the old rig cache completely alone.
-assert(#Armwear.names == 32 and #Armwear.sides == 3 and #Armwear.ends == 3)
+assert(#Armwear.names == 34 and #Armwear.sides == 3 and #Armwear.ends == 3)
 for _, look in ipairs({{}, {armwear = 1}, {armwear = 10, duty = true}, {armwear = 7, studio = true}}) do
     look.armEnd = 3
     assert(not Armwear.replaces(look) and not next(fit(look)) and not next(files))
 end
 assert(not next(fit({body = 2, build = 5, fitness = 4, outfit = 1, armwear = 4})) and not next(files))
 
-local function hands(cut)
+local function hands(cut, ending)
+    if cut == 34 and ending == 3 then return "box" end
+    if cut >= 33 then return "faustwerk" end
     return cut == 32 and "wash" or cut >= 23 and "gala" or "arm"
 end
 
@@ -49,12 +52,14 @@ local function check(look)
     end
     local function fabric(name)
         local finish = hands(look.armwear) == "gala" and math.ceil((look.armwear - 22) / 3) or 0
+        if look.armwear == 34 then finish = 1 end
         take(name, Fabrics.palette[look.armColor], Fabrics.texture, 15, look.armPrint + finish * 2^20)
     end
     assert(Armwear.replaces(look) == (look.armEnd > 1))
     for sign = -1, 1, 2 do
         local side = sign < 0 and "L" or "R"
         local chosen = look.armSide == 1 or look.armSide == (sign < 0 and 2 or 3)
+        assert(Armwear.boxing(look, sign) == (chosen and look.armwear == 34 and look.armEnd == 3))
         assert(Armwear.covered(look, sign) == (look.gloves > 1 or chosen and look.armEnd > 1))
         local allowance = look.gloves > 1 and 3 or 0
         if chosen and look.armEnd > 1 then allowance = hands(look.armwear) == "gala" and 2 or 3 end
@@ -62,7 +67,7 @@ local function check(look)
         if chosen then
             fabric("armwear" .. look.armwear .. side)
             if look.armEnd > 1 then
-                local hand = hands(look.armwear)
+                local hand = hands(look.armwear, look.armEnd)
                 fabric(hand .. (look.armEnd == 2 and "Open" or "Glove") .. side)
             end
         elseif look.armEnd > 1 and look.gloves > 1 then
@@ -101,7 +106,7 @@ local function cuffs(look, left, right)
         local arm = parts["armwear" .. look.armwear .. suffix]
         assert((arm and arm.cuff) == expected)
         if arm then assert(arm.shape == "97:" .. expected) end
-        local hand = parts[hands(look.armwear) .. "Glove" .. suffix]
+        local hand = parts[hands(look.armwear, 3) .. "Glove" .. suffix]
         assert(hand and not hand.cuff)
     end
     side("L", left)
@@ -120,11 +125,17 @@ cuffs({outfit = 8, top = 59, coat = 105}, 1.25, 1.25)
 cuffs({outfit = 8, top = 62, coat = 110}, 0.82, 0.82)
 cuffs({outfit = 8, top = 63, vest = 12}, 0.65, 0.65)
 cuffs({outfit = 8, top = 64, coat = 113})
+cuffs({outfit = 8, top = 65})
+cuffs({outfit = 8, top = 65, armwear = 33}, 1.62, 1.62)
+cuffs({outfit = 8, top = 66}, 0.72, 0.72)
+cuffs({outfit = 8, top = 67})
 cuffs({outfit = 8, vest = 11, coat = 113}, 0, 0)
 cuffs({outfit = 8, vest = 12}, 0.32, 0.32)
 cuffs({outfit = 8, top = 64, coat = 111}, 0.62, 0.62)
 cuffs({outfit = 8, top = 64, coat = 112}, 0.84, 0.84)
 cuffs({dress = 56, top = 64}, 0.53, 0.53)
+cuffs({dress = 57, top = 65}, 0.44, 0.44)
+cuffs({dress = 58, top = 65}, 0, 0)
 cuffs({dress = 18, top = 6}, 0, 0.53)
 cuffs({dress = 37, top = 6}, 0)
 cuffs({costume = 3, coat = 2}, 1.48, 1.48)
@@ -133,19 +144,22 @@ cuffs({costume = 21, coat = 2}, 0.71, 0.71)
 cuffs({costume = 22, coat = 2}, 0.46, 0.46)
 cuffs({costume = 23, coat = 2}, 0, 0)
 cuffs({costume = 24, coat = 2}, 1.23, 1.23)
+cuffs({costume = 25, armwear = 33}, 1.62, 1.62)
+cuffs({costume = 25})
 cuffs({swim = 17})
 cuffs({outfit = 8, swimTop = 11})
 cuffs({outfit = 8, vest = 2, swimTop = 11})
 cuffs({outfit = 8, top = 2, swimTop = 11})
 cuffs({outfit = 8, top = 5, swim = 21, swimTop = 11}, 0.53, 0.53)
 for cut = 18, #Armwear.names do
-    cuffs({outfit = 8, top = 34, armwear = cut}, nil, 0)
-    cuffs({outfit = 8, jacket = 3, armwear = cut})
+    local storm = cut == 33 and 1.62 or nil
+    cuffs({outfit = 8, top = 34, armwear = cut}, storm, 0)
+    cuffs({outfit = 8, jacket = 3, armwear = cut}, storm, storm)
     cuffs({outfit = 8, top = 6, armwear = cut}, 1.65, 1.65)
     cuffs({dress = 9, armwear = cut}, 0, 0)
-    cuffs({dress = 28, armwear = cut})
+    cuffs({dress = 28, armwear = cut}, storm, storm)
     cuffs({dress = 29, armwear = cut}, 0, 1.28)
-    cuffs({dress = 37, armwear = cut}, 0)
+    cuffs({dress = 37, armwear = cut}, 0, storm)
 end
 require("tests.gala_wardrobe")
 print("PASS armwear | " .. count .. " cut, side, hand and classic glove combinations on both rigs")

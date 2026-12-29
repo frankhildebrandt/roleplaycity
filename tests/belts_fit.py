@@ -75,7 +75,7 @@ def shapes(lib, name, part, bands, fits):
                 assert width[:, :, 1].min() > 0 and np.linalg.norm(width, axis=2).min() > 0.008
 
 
-def clearance(belts, quarter, vintage, body, origin):
+def clearance(libraries, body, origin):
     """Measure the original plain strap and each new band on 180 rays, excluding buckles and trim."""
     base, skin, modern = (Library(prefix + body) for prefix in ("", "underwear-", "bottoms-"))
     gaps = []
@@ -90,8 +90,7 @@ def clearance(belts, quarter, vintage, body, origin):
     @cache
     def bands(prefix, fit, level):
         samples = []
-        for cut in (2, 22, 23, 24, 25, 26, 27, 28):
-            lib = belts if cut == 2 else quarter if cut < 27 else vintage
+        for cut, lib in libraries.items():
             name = prefix + str(cut)
             points, faces, offsets = lib.garment(name)
             columns = straps(Part(lib, name), 1).shape[-1]
@@ -134,7 +133,7 @@ def designs(base, belts, cuts):
             name = prefix + str(i)
             part = Part(belts, name)
             material(belts, name, part)
-            bands = straps(part, 2 if i == 10 else 1)
+            bands = straps(part, 2 if i in (10, 30) else 1)
             shapes(belts, name, part, bands, fits)
             profiles.append((part.faces.tobytes(), part.uv.tobytes()))
         assert profiles[0] == profiles[1]
@@ -143,15 +142,16 @@ def designs(base, belts, cuts):
 
 def check(body):
     base, belts = Library(body), Library("belts-" + body)
-    quarter = Library("belts-quarter-" + body)
-    vintage = Library("belts-vintage-" + body)
     origin = np.array([0, -base.bind[base.joints.index("pelvis"), 13], -0.026])
     patterns = list(designs(base, belts, range(2, 22)))
-    patterns.extend(designs(base, quarter, range(22, 27)))
-    patterns.extend(designs(base, vintage, range(27, 29)))
-    assert len(set(patterns)) == 27
-    low, middle, high = clearance(belts, quarter, vintage, body, origin)
-    print(f"PASS {body} | 27 belts, 63 shapes, standing and seated, 39 lower garments, "
+    libraries = {2: belts}
+    for pack, cuts in (("quarter", range(22, 27)), ("vintage", range(27, 29)), ("hakenort", range(29, 31))):
+        extra = Library(f"belts-{pack}-{body}")
+        patterns.extend(designs(base, extra, cuts))
+        libraries.update(dict.fromkeys(cuts, extra))
+    assert len(set(patterns)) == 29
+    low, middle, high = clearance(libraries, body, origin)
+    print(f"PASS {body} | 29 belts, 63 shapes, standing and seated, 39 lower garments, "
           f"outer surface min/median/max {low:.1f}/{middle:.1f}/{high:.1f} mm")
     return patterns
 
@@ -163,5 +163,7 @@ if __name__ == "__main__":
     assert extra < 3 * 2**20, extra
     vintage = sum((ASSETS / f"belts-vintage-{body}.glb").stat().st_size for body in ("male", "female"))
     assert vintage < 4 * 2**20, vintage
+    hakenort = sum((ASSETS / f"belts-hakenort-{body}.glb").stat().st_size for body in ("male", "female"))
+    assert hakenort < 2 * 2**20, hakenort
     assert check("male") == check("female")
-    print(f"PASS belts | {size + extra + vintage} bytes")
+    print(f"PASS belts | {size + extra + vintage + hakenort} bytes")

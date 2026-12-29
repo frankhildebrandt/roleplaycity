@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from armwear import evening, gala, openwork, quarter, sport, wash
+from armwear import boxing, evening, faustwerk, gala, openwork, quarter, sport, wash
 from armwear.hands import fingerless, glove
 from armwear.mesh import Sleeve
 from armwear.rig import Arm, Layers
@@ -25,11 +25,12 @@ CUTS = (
 PACKS = {
     "armwear": (2, CUTS), "armwear-quarter": (18, quarter.CUTS),
     "armwear-gala": (23, gala.CUTS), "armwear-wash": (32, (wash.gauntlet,)),
+    "armwear-faustwerk": (33, (faustwerk.gauntlet, boxing.cuff)),
 }
 
 
 def bake(body, output, prefix="armwear"):
-    """Keep the original, evening and laundry hand finishes in their own libraries."""
+    """Keep each collection's hand finishes with its cuffs."""
     first, cuts = PACKS[prefix]
     model = Layers(body)
     for sign in (-1, 1):
@@ -40,6 +41,9 @@ def bake(body, output, prefix="armwear"):
             gala.hands(arm)
         elif prefix == "armwear-wash":
             wash.hands(arm)
+        elif prefix == "armwear-faustwerk":
+            faustwerk.hands(arm)
+            boxing.mitten(arm)
         for index, pattern in enumerate(cuts, first):
             sleeve = Sleeve(arm)
             pattern(sleeve)
@@ -60,6 +64,8 @@ if __name__ == "__main__":
                       help="Bake only the formal gloves and cuts 23–31.")
     pack.add_argument("--wash", dest="pack", action="store_const", const="armwear-wash",
                       help="Bake the laundry gloves and cuff 32.")
+    pack.add_argument("--faustwerk", dest="pack", action="store_const", const="armwear-faustwerk",
+                      help="Bake the deck and boxing gloves, cuts 33–34.")
     parser.set_defaults(pack="armwear")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

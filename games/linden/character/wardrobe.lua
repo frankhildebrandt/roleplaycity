@@ -1,6 +1,7 @@
 local Armwear = require("games.linden.character.armwear")
 local Eyewear = require("games.linden.character.accessories.eyewear")
 local Headwear = require("games.linden.character.accessories.headwear")
+local Masks = require("games.linden.character.accessories.mask_layers")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Cosmetics = require("games.linden.character.cosmetics")
@@ -56,7 +57,7 @@ end
 
 -- Use the short tucked cut under hats and restore the chosen style on removal.
 local function haircut(look)
-    if Headwear.worn(look) and look.hair ~= 9 then return 3 end
+    if Headwear.tucksHair(look) and look.hair ~= 9 then return 3 end
     return look.hair
 end
 
@@ -258,7 +259,7 @@ function Wardrobe.fit(look, ink)
     local brow = brows[look.brows]
     add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt)
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
-    local masked = Outfit.masked(look)
+    local masked = Outfit.masked(look) or look.mask == Masks.theatre
     if beard.pack and (look.mask == 1 or masked) then drawn("beards", beard[4], beard.pack, beardColor, face) end
     local frame = not masked and (look.eyewear or 1) == 1 and glasses[look.glasses - 1]
     if frame then

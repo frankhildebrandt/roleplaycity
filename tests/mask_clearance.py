@@ -43,7 +43,7 @@ def check(nose):
     if nose:
         command.append("--nose")
     samples = subprocess.check_output(command, cwd=Path(__file__).resolve().parents[1], text=True)
-    total, hits, closest = 0, 0, np.inf
+    total, hits, leaves, closest = 0, 0, 0, np.inf
     for block in samples.split("#")[1:]:
         description, rows = block.split("\n", 1)
         body, *targets = description.split()
@@ -54,6 +54,11 @@ def check(nose):
         triangles = vertices[faces] * 1000 - [0, 1700 if body == "1" else 1588, 0]
         triangles = triangles[triangles[:, :, 1].max(axis=1) > -215]
         values = np.fromstring(rows, sep=" ").reshape(-1, 6)
+        leaf = values[:, 0] == 20
+        rims = np.unique(values[leaf], axis=0)
+        assert set(rims[:, 2]) == {0, 1}
+        leaves += len(rims)
+        values = np.vstack((values[~leaf], rims))
         gap = gaps(values[:, 3:], triangles)
         worst = gap.argmin()
         assert gap[worst] > 1, (description, values[worst], gap[worst])
@@ -61,9 +66,10 @@ def check(nose):
         total += len(values)
         hits += np.isfinite(gap).sum()
     per_cut = 64 * 17 * 9 if nose else 5 * 29 * 21
-    combinations = 2 * 14 + 4 * 2
-    assert total == 2 * 3 * combinations * 2 * per_cut and hits > total * .85
-    print(f"PASS mask panels | {total} samples, {hits} skin hits, {closest:.2f} mm minimum clearance")
+    combinations = 2 * 15 + 4 * 3
+    assert total - leaves == 2 * 3 * combinations * 2 * per_cut and hits > total * .85
+    print(f"PASS mask panels | {total} samples including {leaves} leaf points, "
+          f"{hits} skin hits, {closest:.2f} mm minimum clearance")
 
 
 if __name__ == "__main__":

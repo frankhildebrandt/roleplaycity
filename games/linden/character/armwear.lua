@@ -1,3 +1,4 @@
+local Costumes = require("games.linden.character.costumes")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local length = require("games.linden.character.armwear.length")
@@ -29,6 +30,10 @@ for _, fabric in ipairs(fabrics) do
 end
 Armwear.names[32] = "Flutgriff · Waschhandschuh"
 Armwear.gloves[32] = {pack = "wash", finish = 0, hem = 1.325, clearance = 3}
+Armwear.names[33] = "Fischhaut · Nassgriff"
+Armwear.names[34] = "Rundenpause · Boxhandschuh"
+Armwear.gloves[33] = {pack = "faustwerk", finish = 0, hem = 1.435, clearance = 3, storm = true}
+Armwear.gloves[34] = {pack = "faustwerk", finish = Fabrics.finish.satin, hem = 1.62, clearance = 3, mitten = "box"}
 
 local function active(look)
     return not look.duty and not look.studio and look.armwear ~= 1 and Armwear.names[look.armwear] ~= nil
@@ -36,6 +41,13 @@ end
 
 local function selected(look, sign)
     return (look.armSide or 1) == 1 or look.armSide == (sign < 0 and 2 or 3)
+end
+
+-- Only the padded mitten holds a fist. The opposite hand and fingerless ends keep gesturing.
+function Armwear.boxing(look, sign)
+    local glove = Armwear.gloves[look.armwear]
+    return glove ~= nil and glove.mitten ~= nil and look.armEnd == 3 and active(look) and selected(look, sign)
+        and not Costumes.mascot(look)
 end
 
 -- Keep the gown in the fitting mirror if every selected glove clears its sleeves and tuck zone.
@@ -97,6 +109,8 @@ function Armwear.fit(look, add, parts, targets)
         local side = sign < 0 and "L" or "R"
         if selected(look, sign) then
             local cuff = length(look, sign)
+            -- Roll the storm cuff over the end of long oilskin sleeves.
+            if glove and glove.storm and cuff >= 1.70 and cuff < 1.90 then cuff = 1.62 end
             if cuff < 1.70 then
                 local previous = targets.outerSleeve
                 targets.outerSleeve = cuff
@@ -105,7 +119,9 @@ function Armwear.fit(look, add, parts, targets)
                 targets.outerSleeve = previous
             end
             if replace then
-                local name = (glove and glove.pack or "arm") .. (look.armEnd == 2 and "Open" or "Glove") .. side
+                local prefix = glove and glove.pack or "arm"
+                if glove and glove.mitten and look.armEnd == 3 then prefix = glove.mitten end
+                local name = prefix .. (look.armEnd == 2 and "Open" or "Glove") .. side
                 add(name, Fabrics.texture, 15, dye, shape, library(glove and pack or body)).variant = pattern
             end
         elseif replace then

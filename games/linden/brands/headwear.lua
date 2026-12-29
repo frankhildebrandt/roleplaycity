@@ -21,6 +21,11 @@ return {
             colors = {0x114952, 0x77ded0, 0xffe6c1}, slogan = "Ein Lächeln erkennt man auch an den Augen.",
             models = {"Spülgang", "Restmuster"},
         },
+        {
+            name = "Hainfalter", pack = "hainfalter", category = "Revier", first = 19,
+            colors = {0x113d39, 0xf6b850, 0xf3e9cf}, slogan = "Wer steckt hinter den Blättern?",
+            models = {"Wabenhut · Imkerschleier", "Erlenruf · Blattmaske", "Sprühnebel · Filtermaske"},
+        },
     },
     hats = {
         {
@@ -32,6 +37,12 @@ return {
             name = "Schichtkopf", pack = "schichtkopf", category = "Betriebe", first = 30,
             colors = {0x392336, 0xe9553b, 0xffd796}, slogan = "Der Ofen ist heiß. Der Kopf bleibt kühl.",
             models = {"Ofenmütze", "Schaumschleife", "Fundfilz"},
+        },
+        {
+            name = "Flutwarte", pack = "flutwarte", category = "Revier", first = 33,
+            colors = {0x11283a, 0xff8138, 0x7ce1d2}, slogan = "Vom ersten Funkspruch bis zum letzten Track.",
+            models = {"Kielwasser · Rettungshelm", "Gegenwelle · Kopfhörer", "Gratlicht · Berghelm",
+                      "Schlagbaum · Kontrollmütze", "Schaumsaum · Surfvisier"},
         },
     },
 }

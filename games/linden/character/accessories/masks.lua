@@ -3,6 +3,9 @@ local Straps = require("games.linden.character.accessories.mask_straps")
 local Panel = require("games.linden.character.accessories.mask_panel")
 local cuts = require("games.linden.character.accessories.mask_patterns")
 local Mesh = require("games.linden.character.accessories.mesh")
+local Masks = require("games.linden.character.accessories.mask_layers")
+local veil = require("games.linden.character.accessories.mask_veil")
+local leaves = require("games.linden.character.accessories.mask_leaves")
 local abs = math.abs
 
 local colors = {
@@ -23,6 +26,11 @@ end
 
 local mask = Mesh.cached(function(mesh, look, far)
     local style = look.mask
+    if Masks.coversHat(look) then
+        if style == Masks.veil then veil(mesh, look, far) else leaves(mesh, look, far) end
+        if mesh.geometry.smooth then mesh.geometry:smooth(45) end
+        return
+    end
     local rows, shape = fit(look)
     if cuts[style] then
         local panel = Panel.new(mesh, rows, shape, far)
@@ -58,13 +66,22 @@ local mask = Mesh.cached(function(mesh, look, far)
     end
 end)
 
+-- Cache the crown by head profile. Only the carved leaf mask also follows the nasal bridge.
+local function key(look, far)
+    if Masks.coversHat(look) then
+        local stage = look.mask == Masks.theatre
+        return string.char(look.body, look.mask, far and 1 or 0, look.profile, look.shape,
+                           stage and look.depth or 0, stage and look.bridge or 0)
+    end
+    return string.char(look.body, look.mask, far and 1 or 0, look.profile or 1, look.shape or 5,
+                       look.cheeks or 5, look.bones or 4, look.jaw or 4, look.depth or 4,
+                       look.bridge or 4, look.tip or 4, look.chin or 5, look.chinHeight or 4,
+                       look.age or 1, look.lips or 5, look.glasses or 1, look.eyewear or 1,
+                       look.nose or 5, look.noseLength or 4, look.ears or 4)
+end
+
 return function(renderer, pose, look, far)
     local female = look.body == 2
-    local key = string.char(look.body, look.mask, far and 1 or 0, look.profile or 1, look.shape or 5,
-                            look.cheeks or 5, look.bones or 4, look.jaw or 4, look.depth or 4,
-                            look.bridge or 4, look.tip or 4, look.chin or 5, look.chinHeight or 4,
-                            look.age or 1, look.lips or 5, look.glasses or 1, look.eyewear or 1,
-                            look.nose or 5, look.noseLength or 4, look.ears or 4)
-    local model = mask(look, key, far)
+    local model = mask(look, key(look, far), far)
     renderer:attach(model, pose, "head", 0, female and 1.588 or 1.7, 0, 0, 0, 0)
 end

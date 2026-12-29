@@ -26,7 +26,7 @@ local function lastBit(code, weight, checksum)
     local look = Look.decode(code)
     assert(look.mask == 16 and look.socks == 8 and look.ringR5 == 8 and Look.encode(look) == code)
     local owned = inventory(code, 2109, checksum)
-    for unused = 19, 32 do
+    for unused = Look.limits.mask+1, 32 do
         local reserved = ("%04x"):format(2^(unused - 17))
         assert(not Ownership.valid(owned .. "0" .. reserved))
     end
@@ -34,15 +34,16 @@ local function lastBit(code, weight, checksum)
         look.mask = low
         local old = Look.encode(look)
         local new = old:sub(1, -2) .. symbols[symbols.index[old:byte(-1)] + weight]
-        assert(Look.valid(new) == (low <= 2))
-        if low <= 2 then
+        assert(Look.valid(new) == (16+low <= Look.limits.mask))
+        if 16+low <= Look.limits.mask then
             look.mask = 16 + low
             local copy = Look.decode(new)
             for key, value in pairs(look) do assert(copy[key] == value, key) end
             assert(Look.encode(look) == new and not Ownership.has(owned, "mask", look.mask))
             local added = Ownership.add(owned, look)
-            assert(added == owned .. "0000" .. low and Ownership.valid(added))
-            for id = 1, 18 do
+            local bits = ("0%04x"):format(2^(low-1)):gsub("0+$", "")
+            assert(added == owned .. bits and Ownership.valid(added))
+            for id = 1, Look.limits.mask do
                 assert(Ownership.has(added, "mask", id) == (id == 1 or id == 16 or id == look.mask))
             end
         end

@@ -3,6 +3,7 @@ local Armwear = require("games.linden.character.armwear")
 local Coats = require("games.linden.character.coats")
 local Outfit = require("games.linden.character.outfit")
 local Look = require("games.linden.character.look")
+local Masks = require("games.linden.character.accessories.mask_layers")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
 local Framing = require("games.linden.editor.framing")
@@ -48,6 +49,9 @@ closeups.briefs = setmetatable({outfit = 8, top = 1, vest = 1, swimBottom = 1}, 
 
 -- A closed pullover masks the shirt. Tights have no cuff to display.
 local function closeup(view, look)
+    if view == "head" and Masks.coversHat(look) or view == "portrait" and look.mask == Masks.theatre then
+        return closeups.beard
+    end
     if view == "arms" and Armwear.showsDress(look) then return end
     if (view == "torso" or view == "shirt") and Coats.closed[look.coat] then return shirt end
     if view == "cuff" and look.stockings ~= 1 and not Stockings.tights(look) then return closeups.hosiery end

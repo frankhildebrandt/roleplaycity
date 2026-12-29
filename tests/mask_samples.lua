@@ -5,6 +5,7 @@ local faces = require("tests.mask_faces")
 local Panel = require("games.linden.character.accessories.mask_panel")
 local fit = require("games.linden.character.accessories.mask_fit")
 local cuts = require("games.linden.character.accessories.mask_patterns")
+local leaves = require("games.linden.character.accessories.mask_leaves")
 local function skip() end
 local mesh = {tube = skip, oval = skip, strip = skip, loft = skip}
 local nose = arg[1] == "--nose"
@@ -39,6 +40,23 @@ local function sample(look, far)
     end
 end
 
+-- This rigid eye mask has no sewn panel. Sample the carved rims and the bend over the nose.
+local function eyeMask(look, far)
+    local probe = {tube = skip, oval = skip}
+    local function point(p)
+        if math.abs(p[1]) < (nose and 16 or 68) and p[3] < -95 then
+            io.write(("20 1 %d %.4f %.4f %.4f\n"):format(far and 1 or 0, unpack(p)))
+        end
+    end
+    function probe:strip(a, b)
+        for i, p in ipairs(a) do
+            point(p)
+            point(b[i])
+        end
+    end
+    leaves(probe, look, far)
+end
+
 -- Pass the corresponding GLB targets along with each group of sample coordinates.
 local function sweep(body, profile, face)
     local look = Look.neutral()
@@ -55,12 +73,16 @@ local function sweep(body, profile, face)
         end
     end
     io.write("\n")
+    eyeMask(look, false)
+    eyeMask(look, true)
     for _, frame in ipairs({1, 32, 38, 39, 40, 41}) do
         look.eyewear = frame
         for id = frame >= 38 and 17 or 5, Look.limits.mask do
-            look.mask = id
-            sample(look, false)
-            sample(look, true)
+            if cuts[id] then
+                look.mask = id
+                sample(look, false)
+                sample(look, true)
+            end
         end
     end
 end

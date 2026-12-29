@@ -16,6 +16,13 @@ local function measure(points, colorIndex)
         for i = 1, points*3, 3 do
             local x, y, z = select(i, ...)
             assert(math.abs(x) < 0.25 and math.abs(y) < 0.27 and math.abs(z) < 0.25)
+            if Geometry.front and math.abs(x) <= 0.085 then
+                local depth = Geometry.front - z*Geometry.cos - y*Geometry.sin
+                local rise = y*Geometry.cos - z*Geometry.sin
+                if depth >= 0.120 and depth <= 0.181 and rise >= -0.040 then
+                    assert(rise > 0.031, "Brim intersects the tall frame")
+                end
+            end
             model.width = math.max(model.width, math.abs(x))
             model.height = math.max(model.height, y)
             model.depth = math.max(model.depth, math.abs(z))
@@ -86,6 +93,13 @@ local function draw(look, distance)
     local id = look.headwear or 1
     Geometry.sample = look.body == 1 and (id == 1 or look.hatColor == 1)
     Geometry.bill = id >= 18 and (id == 25 and 0.145 or -0.145)
+    if id >= 33 and look.hatColor == 1 then
+        local tilt = Headwear.tilt[id]
+        Geometry.front = look.body == 1 and 0.054 or 0.046
+        Geometry.sin, Geometry.cos = math.sin(tilt), math.cos(tilt)
+    else
+        Geometry.front = nil
+    end
     renderer.piece = nil
     Accessories.draw(renderer, look, look, distance)
     return renderer.piece
@@ -141,10 +155,11 @@ local function fit(look)
     end
 end
 
--- The flower crown and the knotted band leave the top open.
+-- The open visor, garlands and split headphone bow leave the very centre of the crown bare.
 local function clearance(piece, id)
     assert(piece.temple > 0.029 and piece.frame > 0.022, "Hat crosses the glasses")
-    assert((piece.top > 0.120) == (id ~= 11 and id ~= 31), Headwear.names[id])
+    local open = id == 11 or id == 31 or id == Headwear.headphones or id == Headwear.visor
+    assert((piece.top > 0.120) ~= open, Headwear.names[id])
     if id >= 18 and id <= 25 or id == 27 then
         assert((piece.front < -0.170) == (id ~= 25))
         assert((piece.back > 0.170) == (id == 25))
@@ -154,7 +169,7 @@ local function clearance(piece, id)
     end
 end
 
-assert(Headwear.names[1] == "Standard" and #Headwear.names == 32)
+assert(Headwear.names[1] == "Standard" and #Headwear.names == 37)
 for body = 1, 2 do
     classics(body)
     local silhouettes = {}
@@ -183,6 +198,7 @@ for body = 1, 2 do
             assert(piece.colors[color] and piece.width == near.width)
             assert((piece == near) == (dye == 1))
         end
+        look.hatColor = 1
         fit(look)
         look.costume = 17
         assert(not draw(look))

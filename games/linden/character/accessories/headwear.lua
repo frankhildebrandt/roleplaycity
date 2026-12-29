@@ -1,4 +1,5 @@
 local Fabrics = require("games.linden.character.fabrics")
+local Masks = require("games.linden.character.accessories.mask_layers")
 local Brims = require("games.linden.character.accessories.hat_brims")
 local Caps = require("games.linden.character.accessories.hat_caps")
 local Winter = require("games.linden.character.accessories.hat_winter")
@@ -6,6 +7,9 @@ local Festival = require("games.linden.character.accessories.hat_festival")
 local Baseball = require("games.linden.character.accessories.hat_baseball")
 local Everyday = require("games.linden.character.accessories.hat_everyday")
 local Shops = require("games.linden.character.accessories.hat_shops")
+local Helmets = require("games.linden.character.accessories.hat_helmets")
+local headphones = require("games.linden.character.accessories.hat_headphones")
+local Peaks = require("games.linden.character.accessories.hat_peaks")
 local knot = require("games.linden.character.accessories.hat_knot")
 local Headwear = {names = {"Standard"}, tilt = {}}
 local cuts = {}
@@ -49,9 +53,19 @@ add(models[29].label, Everyday.porkpie, 0.045)
 add(models[30].label, Shops.chef)
 add(models[31].label, knot)
 add(models[32].label, Shops.bowler, 0.035)
+Headwear.rescue = add(models[33].label, Helmets.rescue)
+Headwear.headphones = add(models[34].label, headphones)
+Headwear.summit = add(models[35].label, Helmets.summit)
+add(models[36].label, Peaks.control, 0.042)
+Headwear.visor = add(models[37].label, Peaks.surf, 0.045)
 
 function Headwear.worn(look)
-    return (look.headwear or 1) > 1 or (look.hat or 1) > 1
+    return ((look.headwear or 1) > 1 or (look.hat or 1) > 1) and not Masks.visibleCrown(look)
+end
+
+function Headwear.tucksHair(look)
+    if Masks.visibleCrown(look) then return look.mask == Masks.veil end
+    return Headwear.worn(look)
 end
 
 -- Darken the lining. Use the same thread on very pale cloth so the stitching stays visible.
@@ -62,7 +76,7 @@ function Headwear.build(mesh, look, far)
     local pale = bit.band(dye, 0xc0c0c0) == 0xc0c0c0
     if pale then piping = lining end
     local contrast = pale and Fabrics.palette[8] or 0xffe6c1
-    cuts[look.headwear](mesh, far, dye, lining, piping, contrast)
+    cuts[look.headwear](mesh, far, dye, lining, piping, contrast, look)
 end
 
 return Headwear

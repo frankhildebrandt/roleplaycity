@@ -1,4 +1,5 @@
 local Arm = require("games.linden.character.animation.arm")
+local Armwear = require("games.linden.character.armwear")
 local Emotes = require("games.linden.character.animation.emotes")
 local Path = require("games.linden.character.animation.emote_path")
 local Hands = require("games.linden.character.animation.hands")
@@ -51,15 +52,17 @@ local function blank()
     return {Rotation.new(), Rotation.new(), Rotation.new(), shape = {}, forward = 0, raise = 0}
 end
 
-local function side(name, sign)
+local function side(name, sign, look)
     return {
         name = name, sign = sign, clavicle = "clavicle_" .. name, shown = blank(), past = blank(),
+        fist = look and Armwear.boxing(look, sign),
         joints = {"upperarm_" .. name, "lowerarm_" .. name, "hand_" .. name},
     }
 end
 
-function Gesture.new(pose, body)
-    return setmetatable({pose = pose, body = body, keys = keys(pose, body), left = side("l", -1), right = side("r", 1)}, Gesture)
+function Gesture.new(pose, body, look)
+    return setmetatable({pose = pose, body = body, keys = keys(pose, body),
+                         left = side("l", -1, look), right = side("r", 1, look)}, Gesture)
 end
 
 local turn = Rotation.new()
@@ -78,6 +81,7 @@ local function swing(self, arm, now, frame)
     end
     local brace = frame.brace
     local room = (frame.clearance or 0) * (1 - 0.07 * seated)
+    if arm.fist then room = room + 0.065 * (1 - seated) end
     local pump = min(1, max(0, now.elbow)) * body
     room = room + pump * (0.067 + 0.53 * room)
     local shown, h, air = arm.shown, self.keys.arm.hinge, frame.air * body
@@ -146,7 +150,7 @@ local function pose(self, arm, now, frame, act, hold)
         rig:rotate(arm.joints[i], hold:arm(sign, i, pitch, sign * yaw, sign * roll))
     end
     hold:shape(sign, shown.shape, frame.breath)
-    Hands.apply(rig, arm.name, sign, shown.shape)
+    Hands.apply(rig, arm.name, sign, arm.fist and Hands.fist or shown.shape)
 end
 
 -- Counter the slouch before blending gestures and let the fingers hang beyond raised knees.

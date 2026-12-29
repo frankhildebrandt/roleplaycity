@@ -95,8 +95,10 @@ end)
 
 return function(renderer, pose, look, far)
     local cut = look.headwear or 1
+    local strap = cut == Headwear.rescue or cut == Headwear.summit
     local key = string.char(look.body, cut, cut == 1 and look.hat or (look.hatColor or 1),
-                            far and 1 or 0, look.profile or 1, look.shape or 5, look.hair == 9 and 1 or 0)
+                            far and 1 or 0, look.profile or 1, look.shape or 5, look.hair == 9 and 1 or 0,
+                            strap and (look.chinHeight or 4) or 0)
     local model = hat(look, key, far)
     local male = look.body == 1
     local tilt = 0

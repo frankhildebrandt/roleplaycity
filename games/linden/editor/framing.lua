@@ -1,4 +1,5 @@
 local Stature = require("games.linden.character.stature")
+local Masks = require("games.linden.character.accessories.mask_layers")
 local Framing = {}
 
 -- Spans are in metres at the rig's original height. Head and torso anchors follow eye height.
@@ -44,6 +45,7 @@ local longBriefs = {
 
 -- Leave room for long hems and shafts in both the thumbnails and the fitting mirror.
 local function fitting(view, look)
+    if view == views.mask and look.mask == Masks.veil then return views.head end
     if view == views.waist then return longBriefs[look.briefs] or view end
     if view ~= views.feet then return view end
     local cut = look.shoeCut or 1
@@ -119,12 +121,16 @@ local details = {
     head = {down = -0.080, height = 0.46, width = 0.41},
     mascot = {down = -0.055, height = 0.88, width = 0.61},
 }
+local veil = {down = 0.02, height = 0.46, width = 0.44, depth = 0.06}
+local leaves = {down = 0, height = 0.26, width = 0.285, depth = 0.135}
 
 -- Fit an already posed mannequin into a small clipped viewport without a separate shadow pass.
 function Framing.tile(preview, renderer, rect)
     local avatar, player = preview.avatar, preview.player
     local look = avatar.look
     local view = details[preview.view] or fitting(views[preview.view], look)
+    if view == details.mask and look.mask == Masks.veil then view = veil end
+    if view == details.mask and look.mask == Masks.theatre then view = leaves end
     local scale = Stature.scale(look.body, look.height)
     local motion = avatar.motion
     local x, y = 0, view.down and motion.eyeY - view.down * scale

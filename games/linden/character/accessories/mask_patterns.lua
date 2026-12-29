@@ -9,4 +9,5 @@ return {
     [9] = work.cup, [10] = work.filters, [11] = work.fold, [12] = work.grid,
     [13] = scene.studs, [14] = scene.zip, [15] = scene.pulse, [16] = scene.chains,
     [17] = shops.wash, [18] = shops.denim,
+    [21] = require("games.linden.character.accessories.mask_spray"),
 }

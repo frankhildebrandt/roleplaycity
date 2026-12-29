@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from belts import atelier, hardware, leather, quarter, vintage, webbing
+from belts import atelier, hakenort, hardware, leather, quarter, vintage, webbing
 from belts.pattern import Belt
 from belts.waist import Clothing, MORPHS, Waist, share_morphs
 from bottoms.sewing import under_shirt
@@ -32,19 +32,24 @@ def mount(pattern, local, rows, adjustments):
     bounds = np.cumsum([0] + [len(patch) for _, patch, _ in pattern.patches])
     arc = pattern.edges[0]
     strap = rows[len(arc):2 * len(arc), 15:]
-    for first, last in pattern.hardware:
+    for first, last, recess in pattern.hardware:
         span = slice(bounds[first], bounds[last])
         points = rows[span, :3]
         center = points.mean(axis=0)
         offset = (local[span] - local[span].mean(axis=0)) / 1000
         u, _, vt = np.linalg.svd(offset.T @ (points - center))
-        points[:] = center + offset @ (u @ vt)
+        rotation = u @ vt
+        points[:] = center + offset @ rotation
         x = local[span, 0].mean()
         i = arc.searchsorted(x)
         t = (x - arc[i - 1]) / (arc[i] - arc[i - 1])
         rows[span, 15:] = strap[i - 1] + t * (strap[i] - strap[i - 1])
         for values in (rows[:, 3:15], *adjustments.values()):
             values[span] = values[span].mean(axis=0)
+        if recess:
+            for key in ("underTop", "underShirt"):
+                if key in adjustments:
+                    adjustments[key][span] -= rotation[2] * (recess / 1000)
 
 
 def export(library, name, pattern, local, rows, adjustments):
@@ -66,7 +71,10 @@ def export(library, name, pattern, local, rows, adjustments):
     library.document["materials"][-1]["alphaMode"] = "OPAQUE"
 
 
-PACKS = {"belts": (2, CUTS), "belts-quarter": (22, quarter.CUTS), "belts-vintage": (27, vintage.CUTS)}
+PACKS = {
+    "belts": (2, CUTS), "belts-quarter": (22, quarter.CUTS),
+    "belts-vintage": (27, vintage.CUTS), "belts-hakenort": (29, hakenort.CUTS),
+}
 
 
 def bake(body, output, prefix="belts"):
@@ -124,6 +132,8 @@ if __name__ == "__main__":
                       help="Bake only the separate library for cuts 22–26.")
     pack.add_argument("--vintage", dest="pack", action="store_const", const="belts-vintage",
                       help="Bake the button chains and pocket watch, cuts 27–28.")
+    pack.add_argument("--hakenort", dest="pack", action="store_const", const="belts-hakenort",
+                      help="Bake the radio and climbing belts, cuts 29–30.")
     parser.set_defaults(pack="belts")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

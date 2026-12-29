@@ -67,8 +67,16 @@ return function(renderer, fonts)
     assert(editor.draft.mask == 18)
     button(true)
     assert(Look.encode(editor.draft) == source)
+    button()
+    editor.picker:filter(6)
+    assert(editor.picker.groups[6].brand == "Hainfalter" and #editor.picker.ids == 3)
+    editor.picker:choose(1)
+    assert(editor.picker.draft.mask == 19 and editor.picker.draft.headwear == 27)
+    image("revier")
+    editor:cancel()
+    assert(Look.encode(editor.draft) == source)
     local owned
-    for _, id in ipairs({5, 6, 8, 10, 13, 14, 15, 16, 17}) do
+    for _, id in ipairs({5, 6, 8, 10, 13, 14, 15, 16, 17, 19, 20}) do
         look.mask = id
         owned = Ownership.add(owned, look)
     end
@@ -98,6 +106,10 @@ return function(renderer, fonts)
     editor.picker:choose(1)
     assert(editor.picker.draft.mask == 17 and editor.draft.mask == 15)
     image("betriebe-klein")
+    editor.picker:filter(6)
+    assert(#editor.picker.ids == 2 and editor.picker.ids[2] == 20)
+    editor.picker:choose(1)
+    image("revier-klein")
     editor.picker:filter(2)
     editor.picker:choose(3)
     assert(editor.picker:chosen() == 8 and editor.draft.mask == 15)

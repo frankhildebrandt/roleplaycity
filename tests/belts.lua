@@ -10,7 +10,7 @@ end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Belts = setfenv(assert(loadfile("games/linden/character/belts.lua")), env)()
-assert(Belts.names[1] == "Ohne Gürtel" and #Belts.names == 28)
+assert(Belts.names[1] == "Ohne Gürtel" and #Belts.names == 30)
 local names = {}
 for _, label in ipairs(Belts.names) do
     assert(label:find("%S") and not names[label])
@@ -18,7 +18,7 @@ for _, label in ipairs(Belts.names) do
 end
 
 -- A saved belt stays dormant until there is a waistband to support it.
-for _, look in ipairs({{}, {belt = 0}, {belt = 1}, {belt = 29}, {belt = 2, trousers = 8, briefs = 3},
+for _, look in ipairs({{}, {belt = 0}, {belt = 1}, {belt = 31}, {belt = 2, trousers = 8, briefs = 3},
                        {belt = 2, trousers = 8, bottom = 1, shorts = 1, skirt = 1, stockings = 6}}) do
     assert(Belts.fit(look) == nil)
 end
@@ -27,7 +27,8 @@ assert(next(rigs) == nil)
 -- Capture the transient shape at the instant the wardrobe requests a mesh.
 local count = 0
 local function check(look, prefix, key, covered)
-    local pack = look.belt >= 27 and "belts-vintage-" or look.belt >= 22 and "belts-quarter-" or "belts-"
+    local pack = look.belt >= 29 and "belts-hakenort-" or look.belt >= 27 and "belts-vintage-"
+        or look.belt >= 22 and "belts-quarter-" or "belts-"
     local path = "assets/characters/" .. pack .. bodies[look.body] .. ".glb"
     local parts, targets = {}, {backEase = 0.6, underTop = 0.4}
     if key then targets[key] = 0.25 end
@@ -78,6 +79,13 @@ for body = 1, 2 do
         check(look, "beltClassic", "waistSuit", true)
         look.bottom, look.trousers = 12, 8
         check(look, "belt", "lowRise", true)
+        for top = 66, 67 do
+            look.top, look.vest = top, 1
+            check(look, "belt", "lowRise")
+            look.vest = 2
+            check(look, "belt", "lowRise", true)
+        end
+        look.vest = 1
         look.top = 1
         look.bra = 3
         check(look, "belt", "lowRise")
@@ -94,4 +102,4 @@ for body = 1, 2 do
         end
     end
 end
-print("PASS belts | " .. count .. " fits, 27 designs, two rigs, separate dyes, trousers, shorts and skirt")
+print("PASS belts | " .. count .. " fits, 29 designs, two rigs, separate dyes, trousers, shorts and skirt")
