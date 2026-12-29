@@ -1,13 +1,16 @@
-# Am Steuer durch Klint
+# Spiegel im Salon, Licht auf der Straße
 
-**15 Linienbusse zum Selberfahren**
-• An der Vorfahrt von Ironhook Field stehen drei Busse, an den Inselsteigen von Klint Central fünf und im Eastbank Depot sieben. Ist der Fahrersitz frei, steigst du an der vorderen Tür mit E ein.
-• Vorn und an der Türseite liest du Linie und Ziel, am Heck die Nummer. Im Betriebshof findest du die 04 in beiden Richtungen nach Spindle Yard und Ironhook Field.
-• Für die direkte Fahrt zu einer Haltestelle öffnest du dort mit N die Linienauswahl. Das geht auch, wenn jemand mit dem Bus unterwegs ist.
+**Bei der Anprobe**
+• Im Salon, in Umkleiden und im Bad siehst du im Spiegel deine Figur und den Raum hinter dir. Auch in der Ego-Ansicht kannst du so deine neue Frisur von vorn betrachten.
+• Unter O → Grafik → Spiegelungen stellst du die Auflösung ein. Mit „Aus“ bleibt die gemalte Spiegelfläche.
 
-**An der Sicherheitskontrolle**
-• Auf dem Rollenband liegt ein Reisekoffer mit Messingverschlüssen. Hinter dem Metalldetektor führt eine Schiebetür mit Drahtglas in die Halle. Die Freigabe erteilt weiterhin das Team am Schalter.
-• Auf dem Vorfeld steht eine neu modellierte Propellermaschine. In der Halle und vor dem Terminal haben alle 100 Sitzplätze grünblaue Kunstlederpolster.
+**Mit der Kamera unterwegs**
+• In der Außenansicht bleibt deine Figur scharf, auch wenn du auf den Horizont schaust. Die Tiefenunschärfe für deine Umgebung regelst du unter O → Effekte.
 
-**Über die Inseln**
-• Schau in den Seitenstraßen von Ironhook und Slate Row nach den Feuerleitern, Werkstatttoren und Vordächern. An den Kreuzungen folgen die neuen Bordsteine den Kurven. Die Zufahrten bleiben frei.
+**Nach Einbruch der Dunkelheit**
+• Autos leuchten die Fahrbahn mit Abblendlicht aus. Menschen und Bäume werfen im Lichtkegel Schatten. Ein Frontschaden kann einen Scheinwerfer ausfallen lassen.
+• Auf dem Fahrrad folgt der Lichtkegel dem Lenker. Am Abzweig von der Hochstraße zum Flughafen leuchten jetzt die Laternen.
+
+**Ein Blick durchs Fenster**
+• Durch die getönten Autoscheiben erkennst du, wer am Steuer sitzt. Tacho und Uhr leuchten nachts dezenter.
+• Im Autohaus, im Seehaus, in der Klinik und auf der Stadtwache fällt Licht durch die Scheiben. In der Klinik schützt Milchglas die Umkleide und die Patientenzimmer. Die Waschraumtüren am Flughafen bleiben blickdicht.
