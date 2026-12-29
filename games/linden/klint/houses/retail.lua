@@ -106,6 +106,7 @@ function Retail.draw(k,b)
         k:box(s*4.1,0.19,z,5.8,0.38,0.24,site.color)
         k:box(s*4.1,0.39,z,5.8,0.062,0.29,iron)
         k:box(s*4.1,2.5,z,5.8,0.066,0.12,iron)
+        if M.pane then k:box(s*4.1,1.69,z,5.7,2.56,0.012,M.pane+0xffffff) end
         for i = 0,3 do
             k:box(s*(1.25+i*1.9),1.5,z,i==0 and 0.1 or 0.063,3,0.13,iron)
         end
@@ -120,9 +121,9 @@ function Retail.label(fonts,site)
     local x,z = site.origin.x,site.origin.z
     local market = site.mark=="rook"
     local font = market and fonts.bold or fonts.serif
-    font:sign(site.name,x,3.53,z+0.397,0.62,0,site.ink,0.055)
+    font:sign(site.name,x,3.53,z+0.397,0.62,0,site.ink,0.055,market and 2 or 0)
     if market then
-        fonts.bold:sign("24/7",x+5.5,2.19,z+0.23,0.48,0,0xff9834,0.025)
+        fonts.bold:sign("24/7",x+5.5,2.19,z+0.23,0.48,0,0xff9834,0.025,4)
         fonts.bold:sign("FRESH BREAD",x-3.65,2.41,z-10.97,0.16,0,site.ink,0.02)
     end
 end
