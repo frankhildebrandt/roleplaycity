@@ -35,7 +35,7 @@ for page in ipairs(Catalog.tabs) do
     end
 end
 
--- Sweep every choice individually. A slider must never change its neighbor, only later features lengthen a code.
+-- Sweep every choice individually. A slider must never change its neighbor.
 local neutral, released = Look.neutral(), 68
 for i, field in ipairs(Look.fields) do
     assert(installed[field], field)

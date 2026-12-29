@@ -1,6 +1,7 @@
 local Fit = require("games.linden.character.accessories.fit")
 local Armwear = require("games.linden.character.armwear")
 local Mesh = require("games.linden.character.accessories.mesh")
+local bands = require("games.linden.character.accessories.wrist_bands")
 local sin, cos, pi = math.sin, math.cos, math.pi
 
 -- Sixteen millimetres up the forearm, with local Z pointing out of the back of the hand.
@@ -108,7 +109,11 @@ local bracelet = Mesh.cached(function(mesh, look, sleeve, style, sign)
         local offset = a + (b - a) * (pos - i) - r
         return {x + offset * sin(angle), y, z - offset * cos(angle)}
     end
-    if style == 2 then
+    if bands[style] then
+        bands[style](mesh, r, fit, function(a, y, offset)
+            return fit((r+offset)*sin(a), y, -(r+offset)*cos(a), a)
+        end)
+    elseif style == 2 then
         mesh:loft({
             {-11, r-5, r-5}, {-11, r, r, 0x151b21}, {-9, r, r, 0x67696a},
             {9, r, r, 0x262e36}, {11, r, r, 0x67696a}, {11, r-5, r-5, 0x151b21},
@@ -137,8 +142,14 @@ local bracelet = Mesh.cached(function(mesh, look, sleeve, style, sign)
     end
 end)
 
+-- Separate jackets stop above the mount. Fit new bands to the exposed shirt cuff or bare wrist.
+local cuffs = {[1] = 1, [5] = 5, [6] = 6}
 local function wrist(renderer, pose, look, sleeve, sign, style)
     local x, y, z, yaw, pitch, roll = unpack(mounts[look.body])
+    if bands[style] and (sleeve == 2 or sleeve == 3) then
+        local shirt = look.top == 1 and look.dress == 1 and look.costume == 1 and look.swim == 1
+        sleeve = shirt and cuffs[look.outfit] or 4
+    end
     if sleeve == 4 and Armwear.covered(look, sign) then sleeve = 0 end
     local left = sign < 0
     local key = look.body * 1000 + (left and 100 or 0) + sleeve * 10 + style

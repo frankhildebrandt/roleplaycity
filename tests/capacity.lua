@@ -38,12 +38,12 @@ local function sample(steps)
     return view, bytes, parts
 end
 
--- Use the longest legal state on every row in the offline model, including extended hair, a late beard and posture.
+-- Use the longest legal state on every row in the offline model, including the last jewellery bit and posture.
 local Look = require("games.linden.character.look")
 local Collection = require("games.linden.character.collection")
 for _, p in pairs(sim.players) do
     local look = Look.decode(p.state.look)
-    look.hair, look.beardCut = Look.limits.hair, Look.limits.beardCut
+    look.hair, look.beardCut, look.ringR5 = Look.limits.hair, Look.limits.beardCut, Look.limits.ringR5
     for _, key in ipairs(Collection.fields) do look[key] = Look.limits[key] end
     p.state.look, p.state.walk = Look.encode(look), 6
     local packed = Game.state.encode(p.state)

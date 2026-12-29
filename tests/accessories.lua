@@ -78,7 +78,7 @@ local function checkFit(body)
     local look = Look.neutral()
     look.body = body
     for _, slot in ipairs({"neck", "wristL", "wristR"}) do
-        for style = 2, 4 do
+        for style = 2, Look.limits[slot] do
             look[slot], look.build, look.fitness = style, 1, 7
             local slim = check(look, 1)
             look.build, look.fitness = 9, 1
@@ -86,6 +86,21 @@ local function checkFit(body)
             assert(broad.depth > slim.depth or broad.width > slim.width, slot)
             look[slot] = 1
         end
+    end
+    for style = 5, Look.limits.neck do
+        look.neck, look.fullness, look.outfit = style, 1, 4
+        local slim = check(look, 1)
+        look.fullness = 9
+        local broad = check(look, 1)
+        assert(broad.depth > slim.depth and broad.width > slim.width, "Necklace must follow fullness")
+        local far = check(look, 1, 4)
+        assert(far ~= broad and check(look, 1, 9.99) == far and check(look, 1, 3.99) == broad)
+        look.outfit = 8
+        local open = check(look, 1)
+        assert(open.depth < broad.depth, "Pendant must sit closer to an open neckline")
+        look.jacket = 2
+        assert(check(look, 1) == open)
+        look.jacket, look.neck, look.fullness = 1, 1, 5
     end
     for style = 2, 4 do
         look.hat, look.shape = style, 5
@@ -103,11 +118,13 @@ local function checkFit(body)
     end
     for key in pairs(slots) do
         if key:match("^ring") then
-            look[key], look.gloves = 2, 1
-            local ring = check(look, 1)
-            look.gloves = 2
-            local gloved = check(look, 1)
-            assert(gloved.width > ring.width and gloved.height == ring.height, key)
+            for style = 2, Look.limits[key] do
+                look[key], look.gloves = style, 1
+                local ring = check(look, 1)
+                look.gloves = 2
+                local gloved = check(look, 1)
+                assert(gloved.width > ring.width and gloved.height == ring.height, key)
+            end
             look[key] = 1
         end
     end
@@ -139,8 +156,7 @@ for body, name in ipairs({"male", "female"}) do
     check(look, 0)
     for field, joint in pairs(slots) do
         local seen = {}
-        local limit = field == "mask" and Look.limits.mask or 4
-        for choice = 2, limit do
+        for choice = 2, Look.limits[field] do
             look[field] = choice
             local decoded = Look.decode(Look.encode(look))
             assert(decoded[field] == choice, field)
@@ -149,7 +165,7 @@ for body, name in ipairs({"male", "female"}) do
             if field:find("L") then assert(renderer.x < 0, field) end
             if field:find("R") then assert(renderer.x > 0, field) end
             seen[model] = true
-            look.height = (choice-1)%Look.limits.height+1
+            look.height = (choice - 1) % Look.limits.height + 1
             if Rig then renderer.pose:rotate(joint, 0.25, -0.15, 0.1) end
             assert(check(look, 1) == model, "Mesh rebuilt for an unchanged accessory")
         end
@@ -186,11 +202,16 @@ for body, name in ipairs({"male", "female"}) do
     check(look, 5, 8)
     check(look, 4, 10)
     check(look, 2, 12)
+    for style = 5, Look.limits.neck do
+        look.neck = style
+        check(look, 5, 9.99)
+        check(look, 4, 10)
+    end
     look.neck = 4
     check(look, 3, 30)
     for upper = 1, Look.limits.outfit do
         look.outfit = upper
-        for style = 2, 4 do
+        for style = 2, Look.limits.neck do
             look.wristL, look.wristR, look.neck = style, style, style
             check(look, 17)
         end
@@ -209,4 +230,5 @@ for body, name in ipairs({"male", "female"}) do
 end
 print("PASS accessories | both bodies, all slots, joint sides, mesh reuse and distance")
 Geometry = previous
+require("tests.jewellery")
 require("tests.wardrobe_fit")

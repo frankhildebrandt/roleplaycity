@@ -25,8 +25,9 @@ function Accessories.draw(renderer, pose, look, distance)
     if Outfit.mascot(look) then return end
     local upper = Wardrobe.upper(look) or 1
     upper = cuts[upper] or upper
-    if not animal and (look.neck or 1) > 1 and (look.neck ~= 2 or distance < 10) then
-        neck(renderer, pose, look, upper)
+    local neckwear = look.neck or 1
+    if not animal and neckwear > 1 and (distance < 10 or neckwear == 3 or neckwear == 4) then
+        neck(renderer, pose, look, upper, distance >= 4)
     end
     if not far then wrists(renderer, pose, look, upper) end
     if distance < 4 then rings(renderer, pose, look) end

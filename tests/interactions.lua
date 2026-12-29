@@ -39,11 +39,11 @@ local function alignment(self, eye, target, bone, x, y, z)
 end
 
 -- Run the same layers as Avatar:animate with independently timed snapshots.
-local function actor(body, height, id, wrist, cut)
+local function actor(body, height, id, wrist, cut, watchCut)
     local look = Look.neutral()
     look.body, look.height = body, height
     if cut then look.shoeCut, look.shoes = cut, 4 end
-    if wrist then look[wrist] = 2 end
+    if wrist then look[wrist] = watchCut or 2 end
     local state = {mode = 2, look = Look.encode(look), activity = id}
     local figure = Figure.new(body, state, nil, height, sole(body, cut))
     local animator = Interactions.new(figure.pose, look)
@@ -59,8 +59,8 @@ local function actor(body, height, id, wrist, cut)
 end
 
 -- Measure the view direction and the outer side of the cuff on the rendered skeleton.
-local function watch(body, wrist)
-    local f = actor(body, 5, 5, wrist)
+local function watch(body, wrist, cut)
+    local f = actor(body, 5, 5, wrist, nil, cut)
     local right = wrist == "wristR"
     local side, sign = right and "r" or "l", right and 1 or -1
     local forearm, eye, hand = "lowerarm_" .. side, "eye_" .. side, "hand_" .. side
@@ -134,4 +134,6 @@ for body = 1, 2 do
     watch(body)
     watch(body, "wristL")
     watch(body, "wristR")
+    watch(body, "wristL", 7)
+    watch(body, "wristR", 7)
 end

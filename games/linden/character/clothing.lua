@@ -2,9 +2,9 @@ local Collection = require("games.linden.character.collection")
 local Clothing = {}
 
 -- Indices are shared by the editor, rendering and saved characters. Append new choices deliberately.
-local wrist = {"Frei", "Armbanduhr", "Lederband", "Armreif"}
+local wrist = {"Frei", "Armbanduhr", "Lederband", "Armreif", "Doppelniete", "Festmacher", "Spätschicht", "Séparée"}
 local ear = {"Frei", "Stecker", "Creole", "Anhänger"}
-local ring = {"Frei", "Silber", "Gold", "Schwarz"}
+local ring = {"Frei", "Silber", "Gold", "Schwarz", "Sechskant", "Drahtrest", "Lichtpunkt", "Türsiegel"}
 Clothing.labels = {
     outfit = {"Hemd", "Steppjacke", "Sakko", "T-Shirt", "Sweatshirt", "Streifenhemd", "Latz & Shirt", "Unterhemd"},
     trousers = {"Jeans", "Denim", "Anzughose", "Freizeithose", "Chino", "Stoffhose", "Arbeitshose", "Ohne Hose"},
@@ -13,7 +13,7 @@ Clothing.labels = {
     gloves = {"Keine", "Schwarzes Leder", "Braunes Leder", "Strick"},
     shoes = {"Klassisch", "Weiß", "Braun", "Ohne Schuhe"},
     socks = {"Anthrazit", "Weiß", "Marine gestreift", "Ohne Socken"},
-    neck = {"Frei", "Kette", "Halstuch", "Schal"},
+    neck = {"Frei", "Kette", "Halstuch", "Schal", "Nadelbruch", "Lotsenknoten", "Lichttreppe", "Türgold"},
     hat = {"Keine", "Cap", "Mütze", "Hut"},
     glasses = {"Keine", "Schwarz", "Lesebrille", "Rund"},
     mask = {"Keine", "Stoffmaske", "Medizinisch", "Bandana"},

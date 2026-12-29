@@ -1,9 +1,13 @@
 local Fit = require("games.linden.character.accessories.fit")
 local Mesh = require("games.linden.character.accessories.mesh")
+local Coats = require("games.linden.character.coats")
+local Tops = require("games.linden.character.tops")
+local chains = require("games.linden.character.accessories.neck_chains")
 local gold, bright = 0xe7a444, 0xffdf8d
 
 -- Front depths in millimetres for each cut. The first nine points trace the chain to its pendant.
--- The last two place the kerchief knot and the lower end of the scarf.
+-- Only the seven original cuts include the kerchief knot and the lower end of the scarf.
+-- The extra rows follow exposed skin, the folded hood and the raised stage collar respectively.
 local depths = {
     {
         {66, 78, 77, 78, 85, 99, 104, 108, 129, 132, 167},
@@ -13,6 +17,9 @@ local depths = {
         {34, 66, 84, 89, 98, 107, 114, 117, 127, 130, 169},
         {48, 102, 101, 101, 110, 120, 127, 128, 143, 138, 180},
         {34, 79, 87, 99, 110, 114, 117, 118, 130, 130, 176},
+        {39, 55, 62, 70, 80, 93, 98, 102, 111},
+        {39, 55, 62, 70, 85, 102, 119, 130, 144},
+        {39, 55, 62, 70, 94, 121, 127, 136, 137},
     },
     {
         {34, 89, 92, 105, 109, 113, 122, 123, 130, 132, 177},
@@ -22,6 +29,9 @@ local depths = {
         {34, 60, 68, 80, 97, 112, 118, 120, 130, 126, 180},
         {34, 90, 93, 95, 112, 125, 134, 137, 150, 137, 181},
         {34, 71, 75, 91, 100, 111, 120, 122, 135, 134, 180},
+        {32, 42, 48, 56, 76, 91, 101, 105, 115},
+        {32, 42, 48, 56, 84, 105, 121, 133, 149},
+        {32, 42, 48, 56, 95, 124, 129, 139, 141},
     },
 }
 local offsets = {
@@ -128,15 +138,31 @@ local function scarf(mesh, _, upper, depth)
                 {-55, -385, z-1, 40, stripe}, {-55, -407, z-2, 40, wool}, {-55, -413, z-2, 40, dark}})
 end
 
+-- Open jackets expose the shirt. Bare necklines need the shallower contour of the chest.
+local function neckline(look, upper)
+    if look.studio or look.duty then return upper end
+    if Coats.closed[look.coat] then return look.coat <= 10 and 9 or 10 end
+    if (look.dress or 1) > 1 or (look.costume or 1) > 1 or (look.swim or 1) > 1 then return upper end
+    if (look.top or 1) > 1 then return Tops.openings[look.top] and 8 or 4 end
+    if look.outfit == 2 or look.outfit == 3 or look.outfit == 8 then return 8 end
+    return look.outfit or upper
+end
+
 local styles = {[2] = chain, [3] = kerchief, [4] = scarf}
-local necklace = Mesh.cached(function(mesh, look, upper)
+local necklace = Mesh.cached(function(mesh, look, upper, far)
     local body = look.body
     local depth = Fit.section(look, depths[body][upper], offsets[body])
+    if look.neck >= 5 then return chains(mesh, look, depth, far) end
     styles[look.neck](mesh, body, upper, depth)
 end)
 
-return function(renderer, pose, look, upper)
-    local key = look.body * 100 + upper * 10 + look.neck
-    local model = necklace(look, Fit.key(look, key), upper)
+return function(renderer, pose, look, upper, far)
+    if look.neck >= 5 then upper = neckline(look, upper) end
+    local key = look.body * 1000 + upper * 10 + look.neck
+    if look.neck >= 5 then
+        key = key * 10 + (look.fullness or 5)
+        if far then key = -key end
+    end
+    local model = necklace(look, Fit.key(look, key), upper, far)
     renderer:attach(model, pose, "spine_03", 0, look.body == 1 and 1.700 or 1.602, 0, 0, 0, 0)
 end

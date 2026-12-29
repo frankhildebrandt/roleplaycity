@@ -1,7 +1,6 @@
 local Torso = require("games.linden.character.torso")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
-local Details = require("games.linden.character.details")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
 local symbols = require("games.linden.symbols")
@@ -88,11 +87,11 @@ for _, key in ipairs(details) do
     Look.fields[#Look.fields + 1] = key
 end
 
+local Details = require("games.linden.character.details")
 local codec = Details.new(details, Look.limits, neutral)
 local function radix(key)
     return Details.base[key] or Look.limits[key]
 end
-
 local combinations = {}
 for i, group in ipairs(groups) do
     local n = 1

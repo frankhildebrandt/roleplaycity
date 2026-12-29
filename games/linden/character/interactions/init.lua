@@ -4,10 +4,11 @@ local watch = require("games.linden.character.interactions.watch")
 local Interactions = {duration = {0.90, 0.90, 1.50, 1.50, 1.85}, handle = Door.handle}
 Interactions.__index = Interactions
 local tick = 1 / 50
+local watches = {[2] = true, [7] = true}
 
 -- Prefer the left wrist unless only the right one has a watch.
 function Interactions.new(pose, look)
-    local wrist = look.wristR == 2 and look.wristL ~= 2 and 1 or -1
+    local wrist = watches[look.wristR] and not watches[look.wristL] and 1 or -1
     return setmetatable({pose = pose, wrist = wrist}, Interactions)
 end
 

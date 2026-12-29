@@ -1,5 +1,6 @@
 local Armwear = require("games.linden.character.armwear")
 local Mesh = require("games.linden.character.accessories.mesh")
+local settings = require("games.linden.character.accessories.ring_settings")
 local fingers = {"thumb_02", "index_01", "middle_01", "ring_01", "pinky_01"}
 
 -- Centres along each proximal phalanx, clear of the webbing when the fingers curl.
@@ -29,8 +30,9 @@ local finishes = {
 }
 
 local ring = Mesh.cached(function(mesh, _, radius, style, allowance)
-    local metal, edge, inside = unpack(finishes[style])
     local r, h = radius + allowance + 1.9, math.min(3, radius * 0.3)
+    if settings[style] then return settings[style](mesh, r, h) end
+    local metal, edge, inside = unpack(finishes[style])
     mesh:loft({
         {-h, r-2.6, r-2.6}, {-h, r-0.2, r-0.2, inside}, {0.7-h, r, r, edge},
         {h-0.7, r, r, metal}, {h, r-0.2, r-0.2, edge}, {h, r-2.6, r-2.6, metal},
