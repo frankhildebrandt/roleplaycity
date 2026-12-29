@@ -51,9 +51,9 @@ local function pavement(values, i, x, z, biome)
     values[i], values[i + 1], values[i + 2], values[i + 3] = edge, offset, station, style
 end
 
--- The station of a road means nothing far from its verge. On the beach the slot holds the reach of the waves.
+-- On bare shore, the two road attributes carry wave exposure and the local still level.
 local function surf(values, i, x, z)
-    if values[i] > 6 then values[i + 2] = exposure(x, z) end
+    if values[i] > 6 then values[i + 2], values[i + 3] = exposure(x, z), Terrain.level(x, z) end
 end
 
 local function crown(g, x, y, z, seed, step)

@@ -35,15 +35,15 @@ for swell, wind in heights:gmatch("vec2%(([%d.]+), ([%d.]+)%)") do crest = crest
 assert(crest > 1 and crest < 2.4, "Troughs must stay above the distant plane")
 local surf = tonumber(waves:match("mix%([%d.]+, ([%d.]+), swell%) %* exposure"))
 assert((1.35 * crest + 1.35 * surf) * 0.2 < 0.89, "Harbour waves reach the pier")
-local limit = tonumber(world:match("position%.y < SEA %+ ([%d.]+)"))
+local limit = tonumber(world:match("position%.y < secondary%.y %+ ([%d.]+)"))
 assert(limit and limit <= 0.8 and swash:find("mix(0.10, 0.58, swell) * exposure", 1, true))
 
 -- Only bare terrain below this limit can get wet. No house, plot or arrival may stand there.
-local floor = Terrain.sea + limit
 local function dry(name, x, z, w, d)
     for _, u in ipairs({-0.5, 0, 0.5}) do
         for _, v in ipairs({-0.5, 0, 0.5}) do
-            assert(Terrain.height(x + u * w, z + v * d) > floor, "Swash below " .. name)
+            local px, pz = x + u * w, z + v * d
+            assert(Terrain.height(px, pz) > Terrain.level(px, pz) + limit, "Swash below " .. name)
         end
     end
 end
@@ -90,6 +90,24 @@ assert(wet > 50 and sand > 50, "The sheet must overlap the beach")
 assert(not patch(0, 72, 48, true), "Water below the town")
 assert(not patch(-864, -2328, 768, false), "Water below the hills")
 assert(patch(4000, -2136, 48, true) and not patch(3864, -3096, 192, false), "Only near patches leave the coast")
+
+-- Record both layers at the water's edge. The wet sand needs the same level as the adjacent waves.
+local function edge(x, z)
+    local original, sand, water = Geometry
+    local function grid(_, _, _, _, _, samples, land)
+        if land then sand = samples else water = samples end
+    end
+    Geometry = {new = function() return {grid=grid, upload=function() end} end}
+    require("games.linden.scenery.ground").patch({x=x,z=z,size=8,near=true})
+    Geometry = original
+    local level = Terrain.level(x,z)
+    assert(sand and water and #sand == #water)
+    for k=1,#sand,6 do
+        assert(water[k] == level and sand[k+5] == level)
+    end
+    return level
+end
+assert(edge(3298,-2122) == Terrain.sea and edge(1346,-2360) ~= Terrain.sea)
 
 -- Spray needs wind and an open coast. Its mesh leaves with the player.
 local original, made, freed, count = Geometry, 0, 0, 0

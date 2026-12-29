@@ -183,7 +183,7 @@ void main() {
         gloss = mix(mix(0.45, gloss, polish), 0.86, film);
         sheen *= 1.0 - film;
     }
-    if (!submerged() && tagged(0x10) && position.y < SEA + 0.8 && uv.x > 8.0)
+    if (!submerged() && tagged(0x10) && uv.x > 8.0 && secondary.y < -2.0 && position.y < secondary.y + 0.8)
         washBeach(dist, secondary.x * smoothstep(8.0, 10.0, uv.x), base, n, film, gloss, sheen);
     vec3 polished = vec3(0.0), diffuse = base * (1.0 - metal);
     if (surface == 12 && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;

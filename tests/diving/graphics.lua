@@ -18,6 +18,8 @@ local views = {
     {name = "nacht", site = 3, depth = 5.3, tank = 0.42, hour = 23, first = true},
     {name = "luftteilen", site = 2, depth = 3.15, tank = 0.56, buddy = true, side = -0.75, angle = 0.34},
     {name = "rettung", rack = true, side = 3.65, air = 0.21, rescue = true, pitch = 0.46, angle = 0.62},
+    {name = "seeufer", site = 5, distance = 90, pitch = 0.32, angle = 0.94, sky = "rain", body = 2},
+    {name = "waten", distance = 49, pitch = 0.18, angle = 1.94, tank = 1, speed = 1.55},
 }
 for i, site in ipairs(sites) do
     views[#views+1] = {name = site.id, site = i, speed = 1.4, depth = site.dive.depth - (i == 5 and 2.64 or 1.79),
