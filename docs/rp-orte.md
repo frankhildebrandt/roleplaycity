@@ -39,3 +39,15 @@ Vom Sternstieg bis zum stillgelegten Bruch sind alle fünf Zugänge begehbar. Au
 | 13 | **Bergwacht Gratwind** | Der Landeplatz muss frei bleiben. Genau dort haben zwei Wanderer ihre letzte Nachricht in den Kies geschrieben. |
 | 14 | **Kapelle Letzte Wiek** | Auf dem Seefahrerfriedhof treffen sich zwei Familien am selben Grab. Sie kennen den Vermissten unter verschiedenen Namen. |
 | 15 | **Schieferbruch Blaue Kante** | Am Fördergerüst hängt noch das Schild »Stillgelegt«. Wer hat über Nacht einen Wagen mit frischem Schiefer abgestellt? |
+
+## Oststrand
+
+Fünf Wege führen von der Küstenstraße zum Strand. An den fünf Treffpunkten könnt ihr euch auf insgesamt 42 Plätze setzen. Die Leinwand zeigt ein festes Motiv. Filmvorführung, Brettverleih und Minigolfturnier spielt ihr selbst aus.
+
+| Nr. | Treffpunkt | Eine Szene zum Einstieg |
+|---|---|---|
+| 16 | **Dünenversprechen** | Zwei Paare treffen unter dem Blumenbogen ein. Beide haben den Pavillon für denselben Abend gebucht. |
+| 17 | **Lichtbucht** | Zur Premiere ist nur eine Person gekommen. Sie behauptet, die Geschichte auf der Leinwand handelt von ihr. |
+| 18 | **Kammwind** | Zum Saisonende fehlt ein Brett. Eine Mitarbeiterin hat es im Prospekt der Konkurrenz wiedererkannt. |
+| 19 | **Buntes Lee** | Jeden Freitag zahlt ein Gast für zwei und lässt den zweiten Hocker frei. Heute setzt sich jemand dazu. |
+| 20 | **Bojenbogen** | Ein Streit um den Bahnrekord spaltet die Familie. Im Kiosk taucht die alte Liste mit den Ergebnissen auf. |

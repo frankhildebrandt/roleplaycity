@@ -63,6 +63,7 @@ add("trail", "Gipfelpfad", {-920,-4030, -1250,-3850, -1550,-3900, -1750,-3730,
 add("trail", "Seeweg", {440,-2850, 830,-2580, 1000,-2370, 1300,-2390})
 require("games.linden.places.stories.paths")(add)
 require("games.linden.places.cape.plan").trails(add)
+require("games.linden.places.summer.trails")(add)
 for _, z in ipairs({-186, -110, -42, 12, 61, 128}) do
     add("street", "Altstadt", {-192,z, 208,z})
 end

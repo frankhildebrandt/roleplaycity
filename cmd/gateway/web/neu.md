@@ -1,11 +1,11 @@
-# Über und unter den Wolken
+# Ein Abend am Oststrand
 
-**Fünf Geschichten vom Nordkap**
-• Sternwarte Siebenglas – Unter der offenen Kuppel soll ein neuer Stern vorgestellt werden. Die Fotografin erkennt auf dem Bild aber ihr eigenes Blinklicht.
-• Seefunk Drosselkliff – Die alte Funkstation empfängt nachts ein Rufzeichen, das längst niemand mehr benutzt. Eine ehemalige Funkerin kommt zum Mithören.
-• Bergwacht Gratwind – Der Landeplatz muss frei bleiben. Genau dort haben zwei Wanderer ihre letzte Nachricht in den Kies geschrieben.
-• Kapelle Letzte Wiek – Auf dem Seefahrerfriedhof treffen sich zwei Familien am selben Grab. Sie kennen den Vermissten unter verschiedenen Namen.
-• Schieferbruch Blaue Kante – Am Fördergerüst hängt noch das Schild »Stillgelegt«. Wer hat über Nacht einen Wagen mit frischem Schiefer abgestellt?
+**Fünf Treffpunkte zwischen Dünen und Meer**
+• Dünenversprechen – Zwei Paare treffen unter dem Blumenbogen ein. Beide haben den Pavillon für denselben Abend gebucht.
+• Lichtbucht – Zur Premiere ist nur eine Person gekommen. Sie behauptet, die Geschichte auf der Leinwand handelt von ihr.
+• Kammwind – Zum Saisonende fehlt ein Brett. Eine Mitarbeiterin hat es im Prospekt der Konkurrenz wiedererkannt.
+• Buntes Lee – Jeden Freitag zahlt ein Gast für zwei und lässt den zweiten Hocker frei. Heute setzt sich jemand dazu.
+• Bojenbogen – Ein Streit um den Bahnrekord spaltet die Familie. Im Kiosk taucht die alte Liste mit den Ergebnissen auf.
 
 **Auf der Inselkarte**
-• Öffne mit Tab die RP-Orte. Blättere mit Q oder E zum Nordkap. Du findest die fünf neuen Treffpunkte unter den Nummern 11 bis 15. Eingabe bringt dich zum Weg vor dem Ziel.
+• Tab öffnet die Karte. Unter RP-Orte kommst du mit Q oder E zum Oststrand. Wähle einen der Punkte 16 bis 20 und drücke Eingabe für die Schnellreise.

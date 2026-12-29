@@ -12,7 +12,7 @@ local kiosk = {3.71, 2.48, 3.48, draw = require("games.linden.scenery.city.kiosk
     sign = {2.837, 1.344, 0.391}, light = {2.217, 1.192, 5.4}}
 
 -- Each footprint is given in its local frame. Festoon cables remain walkable underneath.
-return {
+local fixtures = {
     loaves = farmshop, honey = farmshop, pottery = farmshop, orchard = farmshop,
     bench = {2.65, 0.84, 0.95, draw = Terrace.bench, seat = 0.56},
     cafe = {2.38, 1.19, 1.08, draw = Terrace.cafe, seat = Seats.chairOffset, table = true},
@@ -47,3 +47,5 @@ return {
         sign = {2.241, 0.129, 0.217}},
     kiosk = kiosk, fishbar = kiosk, popcorn = kiosk,
 }
+require("games.linden.places.summer.plan").define(fixtures)
+return fixtures
