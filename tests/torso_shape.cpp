@@ -199,8 +199,8 @@ int main() {
         unchanged({body, 0, 0, 0, 0, -1, 0, 1}, {-0.08f, shoulder(body) - 0.13f, -0.15f});
         unchanged({body, 0, 0, 0, 1, -1, 1, -1}, {0, shoulder(body) - 0.13f, -0.15f});
         unchanged({body, 0, 0, 0, 0, 0, 0, 0, 1}, {0.03f, shoulder(body) - 0.11f, -0.15f});
-        for (float chest : {-1.0f, 0.0f, 0.5f, 1.0f}) {
-            for (float bust : {-1.0f, -0.25f, 0.0f, 1.0f}) {
+        for (float chest : {-1.0f, 0.0f, 0.5f, 1.0f, 5.0f / 3.0f}) {
+            for (float bust : {-1.0f, -0.25f, 0.0f, 1.0f, 5.0f / 3.0f}) {
                 for (float neckline : {0.0f, 0.25f, 0.5f, 0.75f, 1.0f}) {
                     const rpc::TorsoShape symmetric{body, chest, bust, neckline};
                     if (bust > 0) fold(symmetric);

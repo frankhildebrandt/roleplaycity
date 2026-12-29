@@ -83,6 +83,23 @@ local function check(look)
     assert(fabric(look) == original)
 end
 
+-- Compare the old maximum and intermediate sizes across four layers at the same camera distance.
+local function extended(body)
+    local sizes, clothes = {4, 6.5, 7, 7.5, 8.25, 9}, {{"top", 20}, {"bra", 15}, {"dress", 21}, {"coat", 51}}
+    Studio.sheet(renderer, "brustumfang-" .. body, #sizes, #clothes, function(p, i)
+        local look = fitting(body)
+        local row = math.ceil(i / #sizes)
+        local slot, cut = unpack(clothes[row])
+        look[slot], look[slot .. "Color"], look[slot .. "Print"] = cut, 9, 1
+        look.chest, look.bust = sizes[(i - 1) % #sizes + 1], sizes[(i - 1) % #sizes + 1]
+        look.neckline, look.cleavage = 2.5, 3.125
+        if slot == "coat" then look.top = 20 end
+        p.id, p.yaw, p.state.look = 1, row == 3 and 0.6 or -1.32, Look.encode(look)
+        local scale = Stature.scale(body, look.height)
+        return 4.8 * scale, (body == 1 and 1.28 or 1.19) * scale, 0
+    end)
+end
+
 -- Show all five steps of the fold on a top, a dress, a bra and a bikini.
 local function folds(body)
     local garments = {{"top", 22}, {"dress", 23}, {"bra", 15}, {"swim", 5}}
@@ -101,6 +118,7 @@ clipTest()
 local angles = {0, 0.35, -1.32, 2.77}
 for body = 1, 2 do
     folds(body)
+    extended(body)
     Studio.sheet(renderer, "passform-" .. body, 4, 3, function(p, i)
         local look = fitting(body)
         local column = (i - 1) % 4 + 1

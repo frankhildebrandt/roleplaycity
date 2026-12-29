@@ -1,4 +1,5 @@
 local Catalog = require("games.linden.editor.catalog")
+local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Types = require("games.linden.editor.garment_types")
@@ -101,6 +102,9 @@ function Layout.new(page, section, picker)
         row.top = row.y - labelH
         row.count = Look.limits[row.id] or #row.options
         row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
+        row.precision = Torso.scale[row.id]
+        row.inset = row.precision and 7 or 0
+        if Torso.legacy[row.id] then row.reset = Torso.neutral end
         if page == 5 then
             row.reset = Ownership.empty(row.id)
             if row.open then

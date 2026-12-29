@@ -7,7 +7,8 @@
 #include <vector>
 
 namespace rpc {
-// Sliders from -1 to 1. The opening is the depth of a visible neckline in metres, or zero under closed cloth.
+// The original range is -1 to 1. Circumference and volume now extend two more thirds above that.
+// The opening is the depth of a visible neckline in metres, or zero under closed cloth.
 // Only that opening shows the cleavage.
 struct TorsoShape {
     int body{};
@@ -27,8 +28,9 @@ struct TorsoShape {
 class TorsoField {
   public:
     explicit TorsoField(const TorsoShape& shape)
-        : frame(shape.body == 2 ? female : male), opening(shape.opening), chest(0.10f * unit(shape.chest)),
-          bust(unit(shape.bust)), neckline(std::clamp(shape.neckline, 0.0f, 1.0f)), cleavage(unit(shape.cleavage)),
+        : frame(shape.body == 2 ? female : male), opening(shape.opening), chest(range(shape.chest)),
+          bust(unit(shape.bust)), extra(frame.more * std::max(0.0f, range(shape.bust) - 1)),
+          neckline(std::clamp(shape.neckline, 0.0f, 1.0f)), cleavage(unit(shape.cleavage)),
           left{unit(shape.bustL), unit(shape.liftL)}, right{unit(shape.bustR), unit(shape.liftR)} {}
 
     bool open() const { return opening > 0 && !still(); }
@@ -45,6 +47,7 @@ class TorsoField {
         Offset move = ribs(p.x, h, p.z);
         if (cover > 0) move = move + plain(p.x, h, p.z) * cover;
         if (cover < 1) move = move + natural(p.x, h, p.z) * (1 - cover);
+        if (extra > 0) move.z -= projection(p.x, h, p.z);
         return move;
     }
 
@@ -70,13 +73,14 @@ class TorsoField {
         float shoulder, centre, width;
         float travel, growth, reach, limit;
         float apex, level, outer, above, below;
-        float rest, less, more;
+        float rest, less, more, plateau;
     };
     static constexpr Frame male{1.45419f, -0.036f, 0.210f, 0.015f, 0.006f, 0.008f, 0.040f, 0.080f,
-                                0.118f,   0.085f,  0.095f, 0.070f, 0,      0.009f, 0.016f};
+                                0.118f,   0.085f,  0.095f, 0.070f, 0,      0.009f, 0.016f, 0.080f};
     static constexpr Frame female{1.35414f, -0.058f, 0.190f, 0.024f, 0.011f, 0.010f, 0.060f, 0.086f,
-                                  0.116f,   0.080f,  0.105f, 0.070f, 0.020f, 0.013f, 0.026f};
+                                  0.116f,   0.080f,  0.105f, 0.070f, 0.020f, 0.013f, 0.026f, 0.103f};
 
+    static float range(float value) { return std::clamp(value, -1.0f, 5.0f / 3.0f); }
     static float unit(float value) { return std::clamp(value, -1.0f, 1.0f); }
 
     // Cubic falloff, including reversed intervals.
@@ -90,8 +94,18 @@ class TorsoField {
         const float level = h < 0.120f ? fade(0.045f, 0.120f, h) : fade(0.295f, 0.17f, h);
         const float taper = std::max(0.0f, 0.150f - h);
         const float flank = fade(frame.width, frame.width - 0.075f, std::abs(x) + 4.5f * taper * taper);
-        const float scale = chest * level * flank;
+        const float allowance = 0.036f * std::max(0.0f, chest - 1) * fade(0.075f, 0.145f, h);
+        const float scale = (0.10f * unit(chest) + allowance) * level * flank;
         return {x * scale, 0, 0.16f * (fade(frame.centre - 0.12f, frame.centre + 0.12f, z) - 0.5f) * scale};
+    }
+
+    // Add volume across the whole front without deepening a fold that already reaches its full depth.
+    float projection(float x, float h, float z) const {
+        const float taper = std::max(0.0f, 0.15f - h);
+        const float width = fade(frame.width, frame.plateau, std::abs(x) + 4.5f * taper * taper);
+        const float peak = std::lerp(0.068f, frame.level, fade(0.030f, frame.apex, std::abs(x)));
+        const float height = fade(0, peak, h) * fade(0.295f, 0.150f, h);
+        return extra * width * height * fade(-0.030f, -0.145f, z);
     }
 
     // One continuous front. The adjustment of a single side vanishes at the centre.
@@ -133,7 +147,7 @@ class TorsoField {
     }
 
     Frame frame;
-    float opening, chest, bust, neckline, cleavage;
+    float opening, chest, bust, extra, neckline, cleavage;
     Side left, right;
 };
 

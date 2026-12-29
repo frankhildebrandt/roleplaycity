@@ -1,6 +1,8 @@
 local bit = require("bit")
 local symbols = require("games.linden.symbols")
+local Torso = require("games.linden.character.torso")
 local Details = {}
+local precise = symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
 local extra = {shoeCut = 8, coat = 7}
 
@@ -19,37 +21,45 @@ local function width(key)
     return 6
 end
 
--- Each escape selects a fixed layout. Neither can occur as the first chest value.
-local function layout(keys, limits, defaults, extended)
+-- Each reserved prefix selects a fixed layout. The first two keep all integer profiles byte-compatible.
+local function layout(keys, limits, defaults, extended, fine)
     local slots, bits = {}, 0
     for i, key in ipairs(keys) do
         local count = extended and extra[key] or width(key)
-        if extended then assert(limits[key] <= 2^count, key) end
-        slots[i] = {key = key, bits = count, mask = 2^count - 1, default = defaults[key] - 1, limit = limits[key]}
+        local scale = fine and Torso.scale[key] or 1
+        local limit = fine and limits[key] or Torso.legacy[key] or limits[key]
+        if scale > 1 then count = Torso.legacy[key] and 8 or 7 end
+        if extended then assert((limit - 1) * scale < 2^count, key) end
+        slots[i] = {key = key, bits = count, mask = 2^count - 1, scale = scale,
+            default = (defaults[key] - 1) * scale, limit = limit}
         bits = bits + count
     end
     local maxSize = math.ceil(bits / 6)
-    assert(31 + 1 + maxSize <= 127, "Character exceeds state budget")
+    assert(31 + 1 + maxSize <= 136, "Character exceeds state budget")
     return slots, maxSize
 end
 
 function Details.new(keys, limits, defaults)
     local classic, classicSize = layout(keys, limits, defaults, false)
     local larger, largerSize = layout(keys, limits, defaults, true)
+    local refined, refinedSize = layout(keys, limits, defaults, true, true)
     local codec = {}
 
     function codec.write(code, look)
         local base, last, wide = #code, 0, false
-        local slots, prefix = classic, compact
+        local slots, prefix, fine = classic, compact, false
         for i, slot in ipairs(larger) do
             local value = look[slot.key]
-            assert(value and value >= 1 and value <= slot.limit and value % 1 == 0, slot.key)
+            local scale = refined[i].scale
+            assert(value and value >= 1 and value <= limits[slot.key] and value * scale % 1 == 0, slot.key)
+            if value > slot.limit or value % 1 ~= 0 then fine = true end
             if value - 1 ~= slot.default then last = i end
             if value > 64 then
                 wide = true
                 if extra[slot.key] then slots, prefix = larger, expanded end
             end
         end
+        if fine then slots, prefix, wide = refined, precise, true end
         if not wide and last <= released then
             for i = 1, last do code[base + i] = symbols[look[slots[i].key] - 1] end
             return table.concat(code)
@@ -58,7 +68,7 @@ function Details.new(keys, limits, defaults)
         local count, buffer = 0, 0
         for i = 1, last do
             local slot = slots[i]
-            local n = bit.bxor(look[slot.key] - 1, slot.default)
+            local n = bit.bxor((look[slot.key] - 1) * slot.scale, slot.default)
             buffer = buffer + bit.lshift(n, count)
             count = count + slot.bits
             while count >= 6 do
@@ -76,7 +86,9 @@ function Details.new(keys, limits, defaults)
         local size = #code - base
         local prefix = code:sub(base + 1, base + 1)
         local slots, maxSize = classic, classicSize
-        if prefix == expanded then
+        if prefix == precise then
+            slots, maxSize = refined, refinedSize
+        elseif prefix == expanded then
             slots, maxSize = larger, largerSize
         elseif prefix ~= compact then
             if size > released then return false end
@@ -90,7 +102,7 @@ function Details.new(keys, limits, defaults)
         end
         if size < 2 or size > maxSize + 1 or code:sub(-1) == symbols[0] then return false end
         local at, buffer, count, needed = base + 2, 0, 0, false
-        local extended = false
+        local extended, fine = false, false
         for i, slot in ipairs(slots) do
             while count < slot.bits do
                 if at <= #code then
@@ -101,13 +113,15 @@ function Details.new(keys, limits, defaults)
                 end
                 count = count + 6
             end
-            local n = bit.bxor(bit.band(buffer, slot.mask), slot.default)
-            if n >= slot.limit then return false end
+            local n = bit.bxor(bit.band(buffer, slot.mask), slot.default) / slot.scale
+            if n > slot.limit - 1 then return false end
+            if n >= larger[i].limit or n % 1 ~= 0 then fine = true end
             if n >= 64 and extra[slot.key] then extended = true end
-            if n >= 64 or i > released and n ~= slot.default then needed = true end
+            if n >= 64 or i > released and n * slot.scale ~= slot.default then needed = true end
             if look then look[slot.key] = n + 1 end
             count, buffer = count - slot.bits, bit.rshift(buffer, slot.bits)
         end
+        if fine or prefix == precise then return fine and prefix == precise and buffer == 0 end
         return needed and buffer == 0 and extended == (prefix == expanded)
     end
 

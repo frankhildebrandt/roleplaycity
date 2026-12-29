@@ -2,9 +2,13 @@ local Figure = require("games.linden.character.figure")
 
 -- Cups follow each side, so their neckline never ends. The third fold step is the natural one.
 local Torso = {
-    steps = 7, neutral = 4, contours = 5, folds = 5, natural = 3, cups = 1,
+    steps = 9, neutral = 4, contours = 5, folds = 5, natural = 3, cups = 1,
     sides = {"bustL", "bustR", "liftL", "liftR"},
 }
+
+-- Old integer selections stay at the same physical position between finer stops.
+Torso.scale = {}
+Torso.legacy = {chest = 7, bust = 7}
 
 -- Every feature has a number of steps and a neutral one.
 Torso.fields = {
@@ -12,6 +16,8 @@ Torso.fields = {
 }
 for _, key in ipairs(Torso.sides) do Torso.fields[#Torso.fields + 1] = {key, 5, 3} end
 Torso.fields[#Torso.fields + 1] = {"cleavage", Torso.folds, Torso.natural}
+
+for _, field in ipairs(Torso.fields) do Torso.scale[field[1]] = 16 end
 
 for _, key in ipairs(Figure.fields) do
     Torso.fields[#Torso.fields + 1] = {key, Figure.steps, Figure.neutral}
@@ -23,9 +29,9 @@ function Torso.bind(targets, look)
     for i, field in ipairs(Torso.fields) do
         local key, steps, neutral = unpack(field)
         local value = look[key] or neutral
-        targets[key], chosen[i] = (value - neutral) / (steps - neutral), value
+        targets[key], chosen[i] = (value - neutral) / ((Torso.legacy[key] or steps) - neutral), value
     end
-    targets.body, targets.fitKey = look.body, table.concat(chosen)
+    targets.body, targets.fitKey = look.body, table.concat(chosen, ",")
 end
 
 function Torso.key(body, name, shape, targets)

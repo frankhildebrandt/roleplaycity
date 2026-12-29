@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
+local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Collection = require("games.linden.character.collection")
 local Ownership = require("games.linden.character.ownership")
@@ -23,7 +24,7 @@ for i = 1, 70 do
     local key = details[i]
     for n = 0, 63 do
         local code = rest .. symbols[n]
-        local chosen = n < Look.limits[key] and n + 1 ~= plain[key]
+        local chosen = n < (Torso.legacy[key] or Look.limits[key]) and n + 1 ~= plain[key]
         assert(Look.valid(code) == chosen, key)
         if chosen then
             local look = Look.decode(code)
@@ -37,6 +38,19 @@ for i = 1, 70 do
     assert(#rest == 29 + i)
 end
 assert(not Look.valid(rest .. symbols[1]))
+
+-- Fine controls survive restarts and use their own encoding only between or beyond the old stops.
+for key, scale in pairs(Torso.scale) do
+    local draft = Look.neutral()
+    for step = 0, (Look.limits[key] - 1) * scale do
+        draft[key] = 1 + step / scale
+        local code = Look.encode(draft)
+        local fine = step % scale ~= 0 or draft[key] > (Torso.legacy[key] or 5)
+        assert((code:sub(30, 30) == symbols[61]) == fine, key)
+        assert(Look.valid(code) and Look.decode(code)[key] == draft[key], key)
+        assert(Look.encode(Look.decode(code)) == code)
+    end
+end
 
 -- This fully dressed profile and its inventory were captured before expanding the two cut fields.
 local previous = "LMvUNfnFWgxDN5MkEcB3avEJavEevp_pCOocF5VWO3KGg6wRODpO3x_qbmLuD-p5LnTizqAHOLbzE2Hxess0c0A5Vb7WPLP74omWqy7Y4GUS7mTwV6u4e2Ks1G"
@@ -66,7 +80,7 @@ for _ = 1, 400 do
     local copy = Look.decode(code)
     for _, key in ipairs(Look.fields) do assert(copy[key] == look[key], key) end
     local base = look.hair < 12 and 29 or 30
-    assert(#code <= 127 and Look.encode(copy) == code)
+    assert(#code + 13 <= Protocol.stateLimit and Look.encode(copy) == code)
     for size = base, #code do
         local short = code:sub(1, size)
         if Look.valid(short) then assert(Look.encode(Look.decode(short)) == short) end

@@ -1,9 +1,9 @@
 local Delta = require("engine.delta")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 17, interval = 2}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 18, interval = 2}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
-Protocol.stateLimit, Protocol.requestLimit = 140, 262
+Protocol.stateLimit, Protocol.requestLimit = 152, 262
 
 -- A line tag travels with each frame, independently of reliable call events.
 function Protocol.audio(packet, line)

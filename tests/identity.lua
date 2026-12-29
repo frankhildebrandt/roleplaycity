@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Templates = require("games.linden.editor.templates")
@@ -49,10 +50,12 @@ for i, field in ipairs(Look.fields) do
         assert(body == draft.body and height == draft.height)
         local expected = draft.hair <= 11 and 32 or 33
         if i > released and v ~= neutral[field] then expected = expected + i - released end
-        if (i <= 138 or v == neutral[field]) and v <= 64 then assert(#code + 3 == expected, field) end
+        if (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
+            assert(#code + 3 == expected, field)
+        end
         assert(#Game.state.encode(me.state) == #code + 3 and #code <= 127, field)
     end
-    for _, invalid in ipairs({0, 1.5, Look.limits[field] + 1}) do
+    for _, invalid in ipairs({0, 1 + 0.5 / (Torso.scale[field] or 1), Look.limits[field] + 1}) do
         draft[field] = invalid
         assert(not pcall(Look.encode, draft), field)
     end

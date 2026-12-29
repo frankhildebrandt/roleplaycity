@@ -19,16 +19,20 @@ COMMON = tuple(product((-1, 0, 1), (-1, 0, 1), np.linspace(0, 1, 5)))
 OPPOSITE = tuple((c, b, n, v, -v, h, -h)
                  for c, b, n, v, h in product((-1, 1), (-1, 0, 1), (0, 1), (-1, 1), (-1, 1)))
 SINGLE = tuple((0, 0, 0, *row) for row in np.vstack((np.eye(4), -np.eye(4))))
-SETTINGS = COMMON + OPPOSITE + SINGLE
+EXTENDED = tuple(product((-1, 0, 5/3), (1.25, 5/3), (0, 1))) + ((5/3, -1, 0), (5/3, -1, 1))
+ASYMMETRIC = tuple((5/3, 5/3, n, v, -v, h, -h)
+                   for n, v, h in product((0.5, 1), (-1, 1), (-1, 1)))
+SETTINGS = COMMON + OPPOSITE + SINGLE + EXTENDED + ASYMMETRIC
 # Necklines refine the mesh for every figure. Keep the outermost builds and add both ends of the fold slider.
 CORNERS = SHAPES[np.isin(SHAPES, (-1, 0, 1)).all(axis=1)]
-FOLDS = tuple((*row, fold) for row in OPPOSITE + tuple((*row, 0, 0, 0, 0) for row in COMMON) for fold in (-1, 1))
+FOLDS = tuple((*row, fold) for row in OPPOSITE + ASYMMETRIC + tuple((*row, 0, 0, 0, 0) for row in COMMON + EXTENDED) for fold in (-1, 1))
 WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
         "nightlife": ("dress", "dressTrim"), "bridal": ("dress", "dressTrim"),
         "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
 FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
             "duty-", "bottoms-", "bottoms-extra-", "bottoms-night-", "coats-open-",
-            "tops-mode-", "tops-night-", "bridal-", "nightlife-")
+            "tops-mode-", "tops-night-", "bridal-", "nightlife-",
+            "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-")
 
 
 def build():
@@ -126,7 +130,7 @@ def measurements(fit, body, rig, shoulder, form, top):
             assert np.array_equal(points[back], form.points[back])
         return [section(p, form.faces, shoulder - 0.135) for p in points]
 
-    steps = np.linspace(-1, 1, 7)
+    steps = np.r_[np.linspace(-1, 1, 7), 4/3, 5/3]
     chest = np.array([measure(value, 0) for value in steps])
     bust = np.array([measure(0, value) for value in steps])
     assert (np.diff(chest, axis=0) > 0).all()
@@ -144,8 +148,9 @@ def measurements(fit, body, rig, shoulder, form, top):
     lifts = np.array(lifts) * 100
     assert (np.diff(lifts, axis=0) > 0).all()
     assert (lifts[-1, 0] > 1.2).all() and (lifts[-1, 1] > 0.6).all()
-    circumference = chest[::3, NEUTRAL, 0].round(2)
-    projection = (bust[::3, NEUTRAL, 2] - bust[3, NEUTRAL, 2]).round(2)
+    assert (bust[-1, :, 2] - bust[6, :, 2] > 0.5).all()
+    circumference = chest[[0, 3, 6, 8], NEUTRAL, 0].round(2)
+    projection = (bust[[0, 3, 6, 8], NEUTRAL, 2] - bust[3, NEUTRAL, 2]).round(2)
     print(f"PASS {rig} (cm) | chest {circumference}, front delta {projection}, "
           f"shirt lift {lifts[-1, 0, NEUTRAL]:.2f}, inward {lifts[-1, 1, NEUTRAL]:.2f}")
 

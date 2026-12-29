@@ -188,11 +188,17 @@ local function controls(row, value, font, size, active)
         end
     else
         local y = row.cy - (row.tight and 0 or row.h * 0.17)
-        local step = row.w / (row.count - 1)
-        local x = row.x + (value - 1) * step
-        rect(row.x, y - 2, row.w, 4, 2, border)
-        rect(row.x, y - 2, x - row.x, 4, 2, mint)
-        for i = 0, row.count - 1 do circle(row.x + i * step, y, 2.7, i < value and mint or 0x738a8d) end
+        local start, width = row.x + row.inset, row.w - 2 * row.inset
+        local step = width / (row.count - 1)
+        local x = start + (value - 1) * step
+        rect(start, y - 2, width, 4, 2, border)
+        rect(start, y - 2, x - start, 4, 2, mint)
+        if row.precision then
+            local neutral = start + (row.reset - 1) * step
+            rect(neutral - 1, y - 5, 2, 10, 1, paper)
+        else
+            for i = 0, row.count - 1 do circle(row.x + i * step, y, 2.7, i < value and mint or 0x738a8d) end
+        end
         circle(x, y, active and 8 or 7, mint)
         circle(x, y, 3, ink)
         if row.tight then return end
@@ -210,8 +216,10 @@ local function description(row, value, look)
         return value == 1 and total .. " Vorlagen" or (value - 1) .. " / " .. total
     end
     if row.kind == "stepper" then return value .. " / " .. row.count end
-    if row.id == "neckline" then
-        return value == 1 and "Natürlich" or "Angehoben " .. (value - 1)
+    if row.precision then
+        if value == row.reset then return row.id == "neckline" and "Natürlich" or "Neutral" end
+        local amount = (value - row.reset) / (value < row.reset and row.reset - 1 or row.count - row.reset)
+        return ("%+.0f %%"):format(amount * 100)
     end
     if row.kind == "slider" then
         local delta = value - (row.count + 1) / 2

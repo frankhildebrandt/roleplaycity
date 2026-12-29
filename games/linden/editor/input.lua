@@ -8,7 +8,7 @@ local clamp = function(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 local function step(editor, row, by)
     if by == 0 then return end
     local n, limit = Dressing.value(editor.draft, row.id) or editor.template, row.count
-    local value = row.kind == "slider" and clamp(n + by, 1, limit) or (n + by - 1) % limit + 1
+    local value = row.kind == "slider" and clamp(n + by / (row.precision or 1), 1, limit) or (n + by - 1) % limit + 1
     editor:set(row.id, value)
 end
 
@@ -25,8 +25,11 @@ local function mouseRow(editor, row, x)
         end
     else
         editor.drag = editor.drag or {}
-        local value = math.floor((x - row.x) / row.w * (row.count - 1) + 1.5)
-        editor:set(row.id, clamp(value, 1, row.count))
+        local scale = row.precision or 1
+        local pad = row.inset
+        local t = clamp((x - row.x - pad) / (row.w - 2 * pad), 0, 1)
+        local range = (row.count - 1) * scale
+        editor:set(row.id, 1 + math.floor(t * range + 0.5) / scale)
     end
 end
 
