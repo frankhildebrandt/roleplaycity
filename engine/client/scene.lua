@@ -211,6 +211,14 @@ function Scene:lights(climate)
     end
 end
 
+-- Distant plants are pictures of the near ones. Take them once, ahead of the first frame that shows a horizon.
+function Scene:portray()
+    local portraits = self.style.scenery.portraits
+    if not portraits or self.portrayed then return end
+    self.portrayed = true
+    self.renderer:portraits(portraits())
+end
+
 -- Chimneys and drains only change with the loaded tiles.
 function Scene:steam()
     local plumes, tiles = self.style.scenery.plumes, self.tiles
@@ -237,6 +245,7 @@ function Scene:render(player, actors, camera, time, guides)
     if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
     self:lights(climate)
     self:steam()
+    self:portray()
     if self.horizon and self.skyline ~= self.horizon.lamps then
         self.skyline = self.horizon.lamps
         renderer:skyline(self.skyline)

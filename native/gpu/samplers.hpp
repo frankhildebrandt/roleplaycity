@@ -23,6 +23,8 @@ class Samplers {
     // Show these two pictures of clouds until the next scene(). Without pictures the shaders do not look them up.
     void overcast(const std::array<SDL_GPUTexture*, 2>& billows);
     const SDL_GPUTextureSamplerBinding& noise() const { return world[3]; }
+    // The pictures of distant trees stay until the next call.
+    void portray(SDL_GPUTexture* pictures) { portraits = pictures; }
     void bind(SDL_GPURenderPass* pass, bool skin);
     void diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
     void patterns(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
@@ -31,10 +33,11 @@ class Samplers {
   private:
     SamplerHandle tiled, clamp, raw, compare;
     TextureHandle white, empty;
-    SDL_GPUTextureSamplerBinding world[14]{}, person[7]{};
+    SDL_GPUTextureSamplerBinding world[15]{}, person[7]{};
     SDL_GPUBuffer* grids[2]{};
     SDL_GPUTexture* current{};
     SDL_GPUTexture* sheet{};
+    SDL_GPUTexture* portraits{};
     std::array<SDL_GPUTexture*, 2> details{}; // normal and finish map of the current object
 };
 } // namespace rpc::gpu

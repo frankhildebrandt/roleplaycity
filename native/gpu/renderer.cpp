@@ -1,5 +1,6 @@
 #include "billows.hpp"
 #include "canvas.hpp"
+#include "portraits.hpp"
 #include "postprocess.hpp"
 #include "recorder.hpp"
 #include "skyline.hpp"
@@ -45,6 +46,7 @@ struct Scene {
     Billows billows;
     Sunrays sunrays;
     Recorder recorder;
+    Portraits portraits;
     PostProcess post;
     Targets targets;
 };
@@ -205,6 +207,16 @@ class Renderer {
     void skyline(std::vector<DistantLamp> lamps) { scene().skyline.light(std::move(lamps)); }
     // Everything around that gives off steam or smoke. It stays until the next call.
     void steam(const std::vector<Plume>& sources) { scene().steam.rise(sources); }
+    // Take a picture of each of these plants from all sides for Geometry:card(). It stays until the next call.
+    void portraits(const std::vector<const rpc::Geometry*>& plants) {
+        auto& world = scene();
+        world.recorder.samplers.scene(world.materials, world.sky, world.shadows, world.targets, world.lamps, true);
+        Frame plain{};
+        plain.sun = {0, 1, 0};
+        plain.fogDistance = 1e6f;
+        world.portraits.bake(world.recorder, plants, world.targets.format(true).depth, plain);
+        world.recorder.samplers.portray(world.portraits.texture());
+    }
     void saveFixtures() { scene().lamps.saveFixtures(); }
     void useFixtures() { scene().lamps.useFixtures(); }
     void shadowSize(int size) { scene().shadows.resize(size); }

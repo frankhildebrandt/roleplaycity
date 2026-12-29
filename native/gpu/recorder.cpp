@@ -37,12 +37,22 @@ struct Costume {
 static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64 && offsetof(Costume, soak) == 36);
 
 Program program(Layer layer, Program solid) {
-    return layer == Layer::foliage ? Program::canopy : layer == Layer::panes ? Program::pane : solid;
+    switch (layer) {
+    case Layer::foliage: return Program::canopy;
+    case Layer::cards: return Program::card;
+    case Layer::panes: return Program::pane;
+    default: return solid;
+    }
 }
 
 MeshBuffer::Range range(Layer layer) {
     using Range = MeshBuffer::Range;
-    return layer == Layer::foliage ? Range::foliage : layer == Layer::panes ? Range::panes : Range::opaque;
+    switch (layer) {
+    case Layer::foliage: return Range::foliage;
+    case Layer::cards: return Range::cards;
+    case Layer::panes: return Range::panes;
+    default: return Range::opaque;
+    }
 }
 
 // Figures blend with their cover, so all of them share one estimate of the light from their surroundings.
@@ -54,6 +64,7 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
     pipelines.get(Program::world, color, true, true);
     pipelines.get(Program::canopy, color);
+    pipelines.get(Program::card, color);
     pipelines.get(Program::pane, color, false, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
@@ -99,7 +110,7 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
     const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition ||
-                         shader == Program::pane;
+                         shader == Program::card || shader == Program::pane;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
         samplers.bind(pass, !scenery);

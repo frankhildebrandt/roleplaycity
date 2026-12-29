@@ -141,6 +141,11 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
             return Plume{{at(0), at(1), at(2)}, at(5), linear(color(rgb)), at(4)};
         }));
     });
+    renderer.set_function("portraits", [](Renderer& renderer, sol::table values) {
+        std::vector<const Geometry*> plants;
+        for (std::size_t i = 1; i <= values.size(); ++i) plants.push_back(&values.get<Geometry&>(i));
+        renderer.portraits(plants);
+    });
     renderer.set_function("illuminate", &Renderer::illuminate);
     renderer.set_function("shadowSize", &Renderer::shadowSize);
     renderer.set_function("lampShadows", &Renderer::lampShadows);

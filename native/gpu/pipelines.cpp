@@ -39,6 +39,8 @@ Stages stages(Program program) {
         return {"world.vs", "transition.fs", MeshBuffer::input(false)};
     case Program::canopy:
         return {"world.vs", "canopy.fs", MeshBuffer::input(false)};
+    case Program::card:
+        return {"world.vs", "card.fs", MeshBuffer::input(false)};
     case Program::pane:
         return {"world.vs", "pane.fs", MeshBuffer::input(false)};
     case Program::depth:

@@ -9,6 +9,7 @@ in vec2 vertexTexCoord2;
 #include "placement.glsl"
 #include "sea_waves.glsl"
 #include "wind.glsl"
+#include "cards.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -81,6 +82,13 @@ void main() {
         point.y += seaHeight(point.xz + origin.xz, max(-vertexTexCoord.x, 0.0), vertexColor.b, away);
         // The sea follows the camera, but its waves stay in place.
         former = point;
+    }
+    Card card;
+    bool pictured = surface == 0 && int(vertexColor.a * 255.0 + 0.5) == CARD;
+    if (pictured) {
+        card = cardFacing(point, vertexNormal, vertexTexCoord.y, eye - origin - point);
+        former = point = cardCorner(card, vertexTexCoord);
+        normal = card.view;
     }
     tint = vertexColor;
     if (surface == 13 && vertexTexCoord2.y >= 2.0) {

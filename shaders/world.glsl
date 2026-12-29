@@ -43,12 +43,16 @@ vec3 position;
 #include "sheen.glsl"
 #include "lamps.glsl"
 #include "objects.glsl"
+#include "cards.glsl"
+#include "portrait.glsl"
 
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
-// Only the two foliage tags are submitted to the dedicated cutout pipeline, and only clear panes to their own.
+// Only the two foliage tags are submitted to the dedicated cutout pipeline, and only clear panes and cards to their own.
 #if defined(RPC_PANE)
     return 0x3e;
+#elif defined(RPC_CARD)
+    return CARD;
 #elif defined(RPC_GPU) && defined(RPC_CUTOUT) && !defined(RPC_FADE)
     return tint.a < (float(0x20 + NEEDLES) - 0.5) / 255.0 ? 0x20 + LEAVES : 0x20 + NEEDLES;
 #else
@@ -165,11 +169,12 @@ void main() {
     float paving = 0.0, metal = 0.0;
     int layer = tag() - 0x20;
     bool pavingStone = tagged(0x17) || tagged(0x1e);
-    bool leaf = layer == LEAVES || layer == NEEDLES;
+    bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD);
     Finish finish = Finish(n, 0.0, 1.0);
     if (tagged(0x10)) landscape(dist, base, finish, paving);
     else if (tagged(0x11)) distantGround(base, n);
     else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
+    else if (tagged(CARD)) portrait(normal, uv, v, base, finish);
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
@@ -194,11 +199,12 @@ void main() {
         wear(dist, traffic, edge, base, finish);
     }
     n = finish.normal;
+    vec3 facet = tagged(CARD) ? n : normalize(normal);
     base = linear(max(base, 0.0));
 
-    vec2 around = surroundings(normalize(normal));
+    vec2 around = surroundings(facet);
     float open = around.x, hollow = finish.open * gorge(around, dist);
-    float visible = sunlight(normalize(normal));
+    float visible = sunlight(facet);
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
     if (!submerged() && ground && weather.w > 0.005 && n.y > 0.72) {

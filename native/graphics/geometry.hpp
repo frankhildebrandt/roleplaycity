@@ -42,6 +42,7 @@ class Geometry {
     void fern(double x, double y, double z, double seed, double height,
               uint32_t first, uint32_t second, uint32_t third, uint32_t fourth);
     void still();
+    void card(Vector3 root, float height, float yaw, int layer);
     static void clearPlants();
     std::size_t triangles() const { return gridIndices.triangles(vertices.size()); }
     void upload();

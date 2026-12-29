@@ -246,6 +246,11 @@ static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<
     });
 }
 
+// Pictures of distant trees read another set of textures.
+static uint32_t partitionCards(std::vector<uint32_t>& order, const std::vector<Color>& colors) {
+    return sendBack(order, colors.size(), [&](uint32_t vertex) { return colors[vertex].a == 0x2f; });
+}
+
 // Clear panes blend over everything else. Most meshes have none and keep their order.
 static uint32_t partitionPanes(std::vector<uint32_t>& order, const std::vector<Color>& colors) {
     const auto clear = [](Color color) { return color.a == 0x3e; };
@@ -280,9 +285,11 @@ void Geometry::upload() {
 #ifdef RPC_GPU
     auto order = gridIndices.finish(vertices.size());
     const auto leaves = sway > 0 ? partitionLeaves(order, colors, secondary) : 0;
+    const auto cards = sway > 0 ? partitionCards(order, colors) : 0;
     const auto panes = partitionPanes(order, colors);
     buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
     buffer.foliage = leaves;
+    buffer.cards = cards;
     buffer.panes = panes;
 #else
     UploadMesh(&gpu, false);
@@ -307,6 +314,9 @@ void bindGeometry(sol::state& lua) {
         return g.plant({x, y, z}, height, flex, key.value_or(0), yaw.value_or(0));
     });
     shape.set_function("still", &Geometry::still);
+    shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer) {
+        g.card({x, y, z}, height, yaw, layer);
+    });
     shape.set_function("grass", &Geometry::grass);
     shape.set_function("fern", &Geometry::fern);
     shape.set_function("clearPlants", &Geometry::clearPlants);

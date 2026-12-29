@@ -108,11 +108,11 @@ function Ground.patch(p, objects)
         if edge then
             Canopy.edge(g, p, objects, height)
         else
-            local gap = math.max(12, math.min(step, p.full and 24 or 48))
+            local gap = math.max(12, math.min(step, p.full and 16 or 24))
             for x = 0, p.size - gap, gap do
                 for z = 0, p.size - gap, gap do
                     local biome = cover[math.floor(z / step)*n + math.floor(x / step) + 1]
-                    Canopy.stand(g, p.x+x, p.z+z, biome, gap, height, p.full)
+                    Canopy.stand(g, p.x+x, p.z+z, biome, gap, height)
                 end
             end
         end
