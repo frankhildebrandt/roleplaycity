@@ -28,6 +28,7 @@ def ease(t):
 class Shoe(Geometry):
     open = False
     shaft = False
+    overknee = False
 
     def sole(self, height=16, heel=0, width=1, toe=0, role=SOLE, rim=LIGHT, style="flat"):
         """Set the last and make the outsole, midsole and heel in a single pass."""

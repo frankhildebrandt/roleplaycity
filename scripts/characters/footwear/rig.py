@@ -52,14 +52,14 @@ def tucked(fit, points, exposed=False):
     return result
 
 
-def calf_shapes(fit, points):
-    """Interpolate the calf morphs at the shaft, including its stitches and clasps."""
+def calf_shapes(fit, points, limit=0.480):
+    """Interpolate leg morphs up to the shaft's sampling limit, including its trim."""
     model = fit.model
     high = points[:, 1] > 0.130
     deltas = {}
     if high.any():
         ids = np.unique(model.faces)
-        ids = ids[(model.points[ids, 0] > 0) & (model.points[ids, 1] > 0.105) & (model.points[ids, 1] < 0.480)]
+        ids = ids[(model.points[ids, 0] > 0) & (model.points[ids, 1] > 0.105) & (model.points[ids, 1] < limit)]
         sample = points[high].copy()
         sample[:, 0] = abs(sample[:, 0])
         distance = np.sum((sample[:, None] - model.points[ids]) ** 2, axis=2)

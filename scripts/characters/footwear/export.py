@@ -6,6 +6,7 @@ import numpy as np
 
 from gltf import normals
 
+from .overknees_parts.fitting import inside_trousers
 from .rig import calf_shapes, tucked
 
 
@@ -32,8 +33,12 @@ def pair(posture, cut):
     detail = np.c_[np.concatenate(roles), np.ones(start)]
     mesh = SimpleNamespace(triangles=triangles, normals=normals(points, faces),
                            uv=np.tile(metric, (2, 1)), secondary=np.tile(detail, (2, 1)))
-    targets = calf_shapes(fit, points)
-    tuck = tucked(fit, points, shoe.open and not shoe.shaft)
+    if shoe.overknee:
+        targets = calf_shapes(fit, points, limit=0.85)
+        tuck = inside_trousers(fit, points)
+    else:
+        targets = calf_shapes(fit, points)
+        tuck = tucked(fit, points, shoe.open and not shoe.shaft)
     if np.any(abs(tuck) > 1e-7):
         targets["tucked"] = tuck
     library = fit.model.library

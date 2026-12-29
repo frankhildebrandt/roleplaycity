@@ -5,6 +5,7 @@ import numpy as np
 from complexion import fade
 
 from .arch import Arch
+from .overknees_parts.fitting import fit_leg, instep_roll
 from .rig import weights
 
 
@@ -27,6 +28,8 @@ class Posture(Arch):
         target[:, 1] -= self.rise * follow
         instep = 0.135 - 1.5 * self.shortening * fade(80, 148, depth)
         leg = fade(instep, bed * self.fit.scale[1] - self.rise + 0.004, target[:, 1])
+        if self.shoe.overknee:
+            leg = instep_roll(self.shoe, height, depth, bed, leg)
         target[:, 2] += leg * (self.retreat + fade(68, BALL, depth) * self.shortening)
         return target
 
@@ -37,4 +40,6 @@ class Posture(Arch):
         result = self.unpose(target, influence)
         high = points[:, 1] > 0.175
         result[high] = points[high]
+        if self.shoe.overknee and skin is None:
+            fit_leg(self.fit, result, influence)
         return result, influence
