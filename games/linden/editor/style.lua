@@ -68,7 +68,7 @@ return {
         title = "Kopf", view = "head",
         item("hat", "Kopfbedeckung"),
         item("glasses", "Brille", "portrait"),
-        item("mask", "Maske", "portrait"),
+        item("mask", "Maske", "mask"),
         item("earL", "Ohrring links", "earL"),
         item("earR", "Ohrring rechts", "earR"),
     },

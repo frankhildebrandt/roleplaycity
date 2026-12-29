@@ -61,6 +61,7 @@ local groups = {
         group("Mini", 1, 2, 3, 4, 5, 6), group("Kurz", 7, 8, 9, 10, 11),
         group("Midi", 12, 13, 14, 15, 16), group("Maxi", 17, 18, 19, 20, 21),
     },
+    mask = {group("Klassisch", 1, 2, 3, 4)},
     headwear = {
         group("Caps", 1, 18, 19, 20, 21, 22, 23, 24, 25),
         group("Hüte", 2, 4, 5, 8, 13, 14), group("Mützen", 3, 6, 7, 9, 10, 15),
@@ -81,6 +82,12 @@ local groups = {
 }
 
 local collections = require("games.linden.brands.collections")
+for _, family in ipairs(collections.masks.groups) do
+    groups.mask[#groups.mask + 1] = family
+end
+for _, family in ipairs(collections.hats.groups) do
+    groups.headwear[#groups.headwear + 1] = family
+end
 for _, family in ipairs(collections.coats.groups) do
     groups.coat[#groups.coat + 1] = family
 end

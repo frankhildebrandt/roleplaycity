@@ -302,7 +302,8 @@ end
 local function equipment()
     if not editor.sheet then editor:select(5) end
     local slots = (editor.sheet or editor):layout().gear
-    assert(#slots == 17 and slots[1].slot[1] == "Kopf" and slots[1].slot[5] == "mascotHead")
+    assert(#slots == 18 and slots[1].slot[1] == "Kopf" and slots[1].slot[5] == "mascotHead")
+    assert(slots[18].field == "mask" and slots[18].x == slots[10].x and slots[18].y == slots[9].y)
     assert(slots[9].x == slots[1].x and slots[10].x > slots[1].x and slots[10].y == slots[1].y)
     local code = Look.encode(editor.draft)
     for _, slot in ipairs(slots) do
@@ -433,7 +434,7 @@ local function gallery()
     click(editor:layout().save)
     assert(editor.draft.top == 2 and editor.draft.swimTop == 5)
     local gear = editor:layout().gear
-    assert(#gear == 17 and gear[3].field == "jacket" and gear[6].field == "swimTop")
+    assert(#gear == 18 and gear[3].field == "jacket" and gear[6].field == "swimTop")
     local first = gear[3]
     click(first)
     assert(editor.section == 19 and editor.picker.current == 1)

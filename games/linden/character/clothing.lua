@@ -19,6 +19,9 @@ Clothing.labels = {
     mask = {"Keine", "Stoffmaske", "Medizinisch", "Bandana"},
     wristL = wrist, wristR = wrist, earL = ear, earR = ear,
 }
+for cut, model in pairs(require("games.linden.brands.collections").masks.models) do
+    Clothing.labels.mask[cut] = model.label
+end
 for _, side in ipairs({"L", "R"}) do
     for i = 1, 5 do Clothing.labels["ring" .. side .. i] = ring end
 end

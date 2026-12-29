@@ -50,7 +50,9 @@ for i, field in ipairs(Look.fields) do
         assert(body == draft.body and height == draft.height)
         local expected = draft.hair <= 11 and 32 or 33
         if i > released and v ~= neutral[field] then expected = expected + i - released end
-        if (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
+        if require("games.linden.character.details").base[field] and v > 4 then
+            assert(#code >= 122 and #code <= 125 and code:sub(30, 30) == "_", field)
+        elseif (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
             assert(#code + 3 == expected, field)
         end
         assert(#Game.state.encode(me.state) == #code + 3 and #code <= 127, field)

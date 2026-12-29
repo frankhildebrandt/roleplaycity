@@ -1,6 +1,6 @@
 # Kopfbedeckungen auf Lindenholm
 
-Beide Figuren können jeden der 24 färbbaren Schnitte tragen. Die Farbe stammt aus der
+Beide Figuren können jeden der 28 färbbaren Schnitte tragen. Die Farbe stammt aus der
 [Stoffpalette](../games/linden/character/fabrics.lua). Am Strohhut färbst du
 Band, Schleife und Einfassung, am Blütenkranz die großen Blüten und am
 Papierboot den Rumpf. Messing, Glas und Stroh behalten ihre Materialfarben.
@@ -31,13 +31,19 @@ Papierboot den Rumpf. Messing, Glas und Stroh behalten ihre Materialfarben.
 | 23 | Fünf-Panel-Cap | Breite Stirnbahn mit gebogener Quernaht und kurzem Schirm |
 | 24 | Cordcap | Gerippte Krone und leicht gewölbter Schirm mit zwei Steppnähten |
 | 25 | Cap rückwärts | Schirm im Nacken, halbrunde Öffnung und Verschluss über der Stirn |
+| 26 | Dockermütze | Enger Sitz über den Ohren, doppelter Umschlag und genietete Lederlasche |
+| 27 | Feldkappe | Flacher Deckel, seitliche Ösen und kurzer gebogener Schirm |
+| 28 | Langbeanie | Weicher, nach hinten gefalteter Rippstrick mit breitem Bund |
+| 29 | Porkpie | Eingedrückte Krone, schmale hochgebogene Krempe und Schleife am Hutband |
+
+Die [Rollenmode](rollenmode-masken.md) zeigt die vier Alltagsschnitte zusammen mit Masken und Brillen.
 
 ## Auswahl und Passform
 
 Der [Katalog](../games/linden/character/accessories/headwear.lua) ordnet
 jedem Schnitt seine gespeicherte ID zu. Bei `look.headwear = 1` („Standard“)
 oder fehlendem Feld entscheidet wie bisher `look.hat` zwischen keiner
-Kopfbedeckung, Cap, Mütze und Hut. Die IDs 2 bis 25 haben Vorrang vor
+Kopfbedeckung, Cap, Mütze und Hut. Die IDs 2 bis 29 haben Vorrang vor
 `look.hat` und verwenden `look.hatColor` von 1 bis 128. Die alten Modelle
 behalten ihre Farben.
 
@@ -79,3 +85,4 @@ Ansichten in `build/`.
 | `headwear-<Körper>-<Ansicht>.png` | IDs 2 bis 17 schräg von vorne, im Profil mit Brille und von hinten |
 | `caps-<Körper>-<Ansicht>.png` | IDs 18 bis 25 von vorne, im Profil mit hoher Fassung, schräg mit klassischer Brille und von hinten |
 | `hats-<Ansicht>.png` | Die drei ursprünglichen Modelle auf beiden Figuren von vorne und im Profil mit hoher Fassung |
+| `alltag-<Ansicht>.png` | IDs 26 bis 29 auf beiden Figuren von schräg vorne, im Profil und von hinten |

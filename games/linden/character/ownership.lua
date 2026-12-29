@@ -28,8 +28,9 @@ end
 
 local extensions = {coat = 128, shoeCut = 192}
 local function extend(entry, room)
-    neutral = neutral .. string.rep("0", (room - 64) / 4)
-    entry.room, entry.extension = room, #neutral
+    neutral = neutral .. string.rep("0", (room - entry.room) / 4)
+    entry.base, entry.extension = entry.room, #neutral + entry.room / 4
+    entry.room = room
 end
 
 -- Keep the original bit positions. The extra palette choices follow the entire released block.
@@ -50,6 +51,9 @@ for _, key in ipairs(keys) do
     end
 end
 
+-- The original mask byte stays between the hat and the left wrist. Append choices 9 through 16.
+extend(index.mask, 16)
+
 function Ownership.slot(key)
     return index[key] ~= nil
 end
@@ -57,7 +61,7 @@ end
 -- A record leaves out its neutral rest, so later slots read as empty in every older one.
 local function read(owned, key, value)
     local slot = index[key]
-    local last = value > 64 and slot.extension and slot.extension + 16 or slot.last
+    local last = slot.base and value > slot.base and slot.extension or slot.last
     local at = last - math.floor((value - 1) / 4)
     local digit = tonumber((at > #owned and neutral or owned):sub(at, at), 16)
     return at, digit, 2 ^ ((value - 1) % 4)

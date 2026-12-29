@@ -5,6 +5,7 @@ local Framing = {}
 local views = {
     face = {down = 0.040, height = 0.395, width = 0.31},
     portrait = {down = 0.089, height = 0.54, width = 0.43},
+    mask = {down = 0.056, height = 0.47, width = 0.36, yaw = 0.29},
     hair = {down = 0.062, height = 0.69, width = 0.49},
     beard = {down = 0.135, height = 0.54, width = 0.42, yaw = 0.5},
     head = {down = 0.024, height = 0.62, width = 0.45},
@@ -103,6 +104,7 @@ end
 local details = {
     portrait = {down = 0.006, height = 0.22, width = 0.235},
     briefsBack = {down = 0.74, height = 0.43, width = 0.51},
+    mask = {down = 0.083, height = 0.28, width = 0.26, depth = 0.125},
     belt = {y = 0.97, height = 0.32, width = 0.55},
     head = {down = -0.080, height = 0.46, width = 0.41},
     mascot = {down = -0.055, height = 0.88, width = 0.61},
@@ -116,6 +118,7 @@ function Framing.tile(preview, renderer, rect)
     local scale = Stature.scale(look.body, look.height)
     local motion = avatar.motion
     local x, y = 0, view.down and motion.eyeY - view.down * scale
+    if view.depth then x = -math.sin(player.yaw) * view.depth * scale end
     if view.y then y = (view.y + (view.lift or 1) * motion.gait.gain) * scale end
     if view.bone then x, y = anchor(avatar, view, scale) end
     local ratio = math.max(view.height / rect.h, view.width / rect.w) * scale

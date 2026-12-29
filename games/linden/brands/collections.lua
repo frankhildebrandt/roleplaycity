@@ -14,7 +14,10 @@ local function index(lines)
     return {models = models, groups = groups}
 end
 
+local headwear = require("games.linden.brands.headwear")
 return {
+    masks = index(headwear.masks),
+    hats = index(headwear.hats),
     shoes = index(require("games.linden.brands.footwear")),
     coats = index(require("games.linden.brands.jackets")),
 }

@@ -145,7 +145,7 @@ end
 local function clearance(piece, id)
     assert(piece.temple > 0.029 and piece.frame > 0.022, "Hat crosses the glasses")
     assert((piece.top > 0.120) == (id ~= 11), Headwear.names[id])
-    if id >= 18 then
+    if id >= 18 and id <= 25 or id == 27 then
         assert((piece.front < -0.170) == (id ~= 25))
         assert((piece.back > 0.170) == (id == 25))
         local curve = piece.center - piece.side
@@ -154,7 +154,7 @@ local function clearance(piece, id)
     end
 end
 
-assert(Headwear.names[1] == "Standard" and #Headwear.names == 25)
+assert(Headwear.names[1] == "Standard" and #Headwear.names == 29)
 for body = 1, 2 do
     classics(body)
     local silhouettes = {}
@@ -189,5 +189,5 @@ for body = 1, 2 do
     end
 end
 Geometry = originalGeometry
-print(("PASS headwear | 24 cuts, %d dyes, 32 frames, three profiles per rig, legacy hats and distance")
-      :format(#Fabrics.palette))
+print(("PASS headwear | %d cuts, %d dyes, 32 frames, three profiles per rig, legacy hats and distance")
+      :format(#Headwear.names-1, #Fabrics.palette))

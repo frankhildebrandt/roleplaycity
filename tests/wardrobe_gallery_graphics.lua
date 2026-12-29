@@ -29,7 +29,7 @@ return function(renderer, fitting)
     editor:set("mascotHead", 4)
     editor.preview.zoom = 0
     local l = editor:layout()
-    assert(l.gear[1].field == "mascotHead" and #l.gear == 17)
+    assert(l.gear[1].field == "mascotHead" and l.gear[18].field == "mask")
     image("kopf")
     Slots.click(editor, l, l.gear[1].x + 5, l.gear[1].cy)
     assert(editor.picker.current == 3 and #editor.picker.related == 3)

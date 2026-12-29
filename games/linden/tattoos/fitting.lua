@@ -17,6 +17,7 @@ local slots = {
     {"Strümpfe", "hosiery", "stockings"}, {"Socken", "socks", "socks"},
     {"Schuhe", "shoes", "shoeCut", "shoes"},
     {"Gürtel", "belt", "belt"}, {"Stulpen", "armwear", "armwear"}, {"Rock", "skirt", "skirt"},
+    {"Maske", "mask", "mask"},
 }
 
 Fitting.count = #slots

@@ -1,0 +1,69 @@
+local Look = require("games.linden.character.look")
+local Ownership = require("games.linden.character.ownership")
+local symbols = require("games.linden.symbols")
+
+-- Captured before adding the high mask bits, with both wrists changed independently.
+local classic = {
+    {"C002070VVVVVVOOOOOJ0003000000", "810101018111010109090101010109010101010101010101010101"},
+    {"C002070VVVVVVOOOOOJ000M000000", "810101018111010109090101030305010101010101010101010101"},
+    {"C002070VVVVVVOOOOOJ000f000000", "810101018111010109090101050503010101010101010101010101"},
+    {"C002070VVVVVVOOOOOJ000y000000", "810101018111010109090101090901010101010101010101010101"},
+}
+
+-- Both published bit layouts include an escaped haircut, high dye, cap, glasses and closed coat.
+local compact = "C0t2070VVVVVVOOOOOJ000y000000x_0000000000000000000000000000000000m700000000000000000000000000000000000mo_0300000000000000m"
+local expanded = "C0t2070VVVVVVOOOOOJ000y000000x-0000000000000000000000000000000000ma000000000000000000000000000000000000M-7O0000000000000006"
+
+local function previous(code, shoes, length, checksum)
+    local look = Look.decode(code)
+    assert(look.mask == 4 and look.wristL == 4 and look.wristR == 1 and look.shoeCut == shoes)
+    assert(look.hatColor == 115 and look.headwear == 25 and look.eyewear == 32 and look.frameColor == 97)
+    assert(look.glovesColor == 129 and look.coatClosure == 2 and Look.encode(look) == code)
+    local owned, hash = Ownership.initial(code), 0
+    for i = 1, #owned do hash = (hash * 131 + owned:byte(i)) % 2147483647 end
+    assert(#owned == length and hash == checksum and Ownership.valid(owned))
+    for mask = 5, 16 do assert(not Ownership.has(owned, "mask", mask)) end
+    for left = 1, 4 do
+        for right = 1, 4 do
+            look.wristL, look.wristR = left, right
+            for mask = 1, 16 do
+                look.mask = mask
+                local encoded = Look.encode(look)
+                local copy = Look.decode(encoded)
+                assert(copy.mask == mask and copy.wristL == left and copy.wristR == right)
+                assert(copy.coatClosure == 2 and copy.shoeCut == shoes and Look.encode(copy) == encoded)
+                if mask > 4 then
+                    -- Bits 550 and 551 begin at offset three in the last six-bit symbol.
+                    local high = math.floor((mask-1)/4)
+                    assert(math.floor(symbols.index[encoded:byte(-1)] / 8) == high)
+                    if shoes == 63 then assert(not Look.valid(encoded:sub(1, -2) .. symbols[8*high+1])) end
+                end
+            end
+        end
+    end
+end
+
+return function(Game, world)
+    previous(compact, 63, 2012, 642668232)
+    previous(expanded, 148, 2072, 1708447034)
+    for mask, item in ipairs(classic) do
+        local code, owned = unpack(item)
+        local record = ("linden1 %s %s 1 0\n0 6 0\n-\n30 Mika Sturm\n"):format(code, owned)
+        local player = Game.spawn(mask, "Lokal")
+        assert(Game.profile.restore(world, player, {}, record, Game.radius))
+        assert(player.state.look == code and player.wardrobe == owned and Ownership.initial(code) == owned)
+        local look = Look.decode(code)
+        assert(look.mask == mask and look.wristL == mask and look.wristR == 5-mask and Look.encode(look) == code)
+        for id = 5, 16 do
+            look.mask = id
+            local added = Ownership.add(owned, look)
+            assert(Ownership.valid(added) and Ownership.has(added, "mask", mask))
+            for other = 5, 16 do assert(Ownership.has(added, "mask", other) == (other == id)) end
+            for _, key in ipairs({"wristL", "wristR", "headwear", "shoeCut", "coat", "coatClosure"}) do
+                for cut = 1, Look.limits[key] do
+                    assert(Ownership.has(owned, key, cut) == Ownership.has(added, key, cut), key)
+                end
+            end
+        end
+    end
+end

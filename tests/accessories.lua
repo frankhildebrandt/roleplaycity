@@ -139,7 +139,8 @@ for body, name in ipairs({"male", "female"}) do
     check(look, 0)
     for field, joint in pairs(slots) do
         local seen = {}
-        for choice = 2, 4 do
+        local limit = field == "mask" and Look.limits.mask or 4
+        for choice = 2, limit do
             look[field] = choice
             local decoded = Look.decode(Look.encode(look))
             assert(decoded[field] == choice, field)
@@ -148,7 +149,7 @@ for body, name in ipairs({"male", "female"}) do
             if field:find("L") then assert(renderer.x < 0, field) end
             if field:find("R") then assert(renderer.x > 0, field) end
             seen[model] = true
-            look.height = choice
+            look.height = (choice-1)%Look.limits.height+1
             if Rig then renderer.pose:rotate(joint, 0.25, -0.15, 0.1) end
             assert(check(look, 1) == model, "Mesh rebuilt for an unchanged accessory")
         end

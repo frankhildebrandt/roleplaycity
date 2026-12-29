@@ -19,6 +19,7 @@ if arg[2] == "combinations" then return require("tests.combinations_graphics") e
 if arg[2] == "armwear" then return require("tests.armwear_graphics") end
 if arg[2] == "belts" then return require("tests.belts_graphics") end
 if arg[2] == "headwear" then return require("tests.headwear_graphics") end
+if arg[2] == "masks" then return require("tests.masks_graphics") end
 if arg[2] == "skirts" then return require("tests.skirts_graphics") end
 if arg[2] == "bottoms_night" then return require("tests.bottoms_night_graphics") end
 if arg[2] == "fabrics" then return require("tests.fabric_graphics") end

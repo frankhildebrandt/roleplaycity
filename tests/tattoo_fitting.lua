@@ -17,7 +17,7 @@ for body = 1, 2 do
     saved.briefs, saved.briefsColor, saved.briefsPrint = 7, 6, 3
     saved.wristL, saved.wristR, saved.stockings = 2, 3, 4
     local fitting = Fitting.new(saved)
-    assert(#fitting.slots == 19 and not fitting:toggle(9))
+    assert(#fitting.slots == 20 and not fitting:toggle(9))
     assert(toggle(fitting,3).jacket == 1)
     local top = toggle(fitting,4)
     assert(top.outfit == 8 and top.bra == 4 and top.braPrint == 11 and top.trousers == 1)
@@ -35,7 +35,10 @@ for body = 1, 2 do
 
     local layered = Look.neutral()
     layered.body, layered.belt, layered.skirt, layered.armwear = body, 21, 21, 16
+    layered.mask, layered.headwear, layered.eyewear = 16, 29, 33
     fitting = Fitting.new(layered)
+    local face = toggle(fitting,20)
+    assert(face.mask == 1 and face.headwear == 29 and face.eyewear == 33 and toggle(fitting,20).mask == 16)
     assert(toggle(fitting,17).belt == 1 and toggle(fitting,18).armwear == 1)
     assert(toggle(fitting,19).skirt == 1 and layered.skirt == 21)
     for suit = 17, 19 do

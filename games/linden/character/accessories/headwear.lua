@@ -4,6 +4,7 @@ local Caps = require("games.linden.character.accessories.hat_caps")
 local Winter = require("games.linden.character.accessories.hat_winter")
 local Festival = require("games.linden.character.accessories.hat_festival")
 local Baseball = require("games.linden.character.accessories.hat_baseball")
+local Everyday = require("games.linden.character.accessories.hat_everyday")
 local Headwear = {names = {"Standard"}, tilt = {}}
 local cuts = {}
 
@@ -38,6 +39,11 @@ add("Sportcap", Baseball.sport, 0.100)
 add("Fünf-Panel-Cap", Baseball.camp, 0.025)
 add("Cordcap", Baseball.cord, 0.070)
 add("Cap rückwärts", Baseball.reverse)
+local models = require("games.linden.brands.collections").hats.models
+add(models[26].label, Everyday.docker)
+add(models[27].label, Everyday.patrol, 0.080)
+add(models[28].label, Everyday.slouch)
+add(models[29].label, Everyday.porkpie, 0.045)
 
 function Headwear.worn(look)
     return (look.headwear or 1) > 1 or (look.hat or 1) > 1

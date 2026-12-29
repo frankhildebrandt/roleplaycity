@@ -16,7 +16,8 @@ local renderer = Renderer.new(1024, require("engine.client.shader"))
 local font = require("engine.client.fonts").new().bold
 local dyes = {7, 1, 15, 8, 9, 6, 5, 12, 14, 10, 8, 11, 1, 6, 3, 13}
 local caps = {1, 94, 47, 14, 54, 4, 39, 128}
-assert(#Headwear.names == #dyes+#caps+1)
+local everyday = {4, 71, 14, 39}
+assert(#Headwear.names == #dyes+#caps+#everyday+1)
 
 local function hair(look)
     local _, parts = Wardrobe.fit(look)
@@ -79,7 +80,9 @@ local function close(p, look, angle)
     check(look)
     p.id, p.yaw, p.state.look = 1, angle, Look.encode(look)
     local distance, target = Studio.portrait(p, look, 2)
-    p.center = p.center*(look.headwear == 25 and 0.4 or 1.65)
+    local offset = look.headwear == 25 and 0.4 or 1.65
+    if look.headwear >= 26 and look.headwear ~= 27 then offset = 1 end
+    p.center = p.center*offset
     return distance*0.91, target + 0.086*Stature.scale(look.body, look.height), 0
 end
 
@@ -102,6 +105,18 @@ for body = 1, 2 do
     end
 end
 
+for view, angle in ipairs({0.52, -1.51, 2.67}) do
+    Studio.sheet(renderer, "alltag-"..view, 4, 2, function(p, i)
+        local look = Look.neutral()
+        local cut = (i-1)%4+1
+        look.body, look.headwear, look.hatColor = i > 4 and 2 or 1, cut+25, everyday[cut]
+        look.hair, look.skin, look.color = view == 2 and 9 or 8, (i+1)%6+1, 3
+        look.profile, look.shape, look.height = (view+i)%3+1, (view-1)*4+1, i+1
+        if view == 2 then look.eyewear, look.frameColor = 32, 3 end
+        return close(p, look, angle)
+    end, function(i, ...) label(Headwear.names[(i-1)%4+26], ...) end)
+end
+
 window.resize(1260, 1000)
 for view, angle in ipairs({0, 1.52}) do
     Studio.sheet(renderer, "hats-"..view, 3, 2, function(p, i)
@@ -112,4 +127,4 @@ for view, angle in ipairs({0, 1.52}) do
     end, function(i, ...) label(Clothing.labels.hat[(i-1)%3+2], ...) end)
 end
 assert(not window.visible())
-print("PASS headwear | 24 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")
+print("PASS headwear | 28 cuts, original hats, both rigs, tucked hair, shaved heads, glasses and two detail levels")

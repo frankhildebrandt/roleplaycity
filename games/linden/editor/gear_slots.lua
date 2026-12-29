@@ -26,6 +26,7 @@ local slots = {
     {"Socken", "socks", "socks"},
     {"Schuhe", "shoes", "shoePair"},
     {"Gürtel", "belt", "belt"},
+    {"Maske", "mask", "mask"},
 }
 local labels = {glasses = "Klassisch", hat = "Klassisch", suit = "Badeanzug", swimTop = "Bikinitop", swimBottom = "Badehose", lower = "Boxer",
     foundation = "BH", briefs = "Slips", jacket = "Sakkos", coat = "Jacken", trousers = "Jeans",

@@ -1,6 +1,7 @@
 local Torso = require("games.linden.character.torso")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
+local Details = require("games.linden.character.details")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
 local symbols = require("games.linden.symbols")
@@ -87,11 +88,15 @@ for _, key in ipairs(details) do
     Look.fields[#Look.fields + 1] = key
 end
 
-local codec = require("games.linden.character.details").new(details, Look.limits, neutral)
+local codec = Details.new(details, Look.limits, neutral)
+local function radix(key)
+    return Details.base[key] or Look.limits[key]
+end
+
 local combinations = {}
 for i, group in ipairs(groups) do
     local n = 1
-    for _, key in ipairs(group) do n = n * (key == "hair" and extended or Look.limits[key]) end
+    for _, key in ipairs(group) do n = n * (key == "hair" and extended or radix(key)) end
     assert(n <= 64, group[1])
     combinations[i] = n
 end
@@ -139,8 +144,10 @@ function Look.decode(code)
         local value = symbols.index[code:byte(i)]
         for j = #group, 1, -1 do
             local key = group[j]
-            look[key] = value % Look.limits[key] + 1
-            value = math.floor(value / Look.limits[key])
+            local base = radix(key)
+            local high = Details.base[key] and (look[key] - 1) * base or 0
+            look[key] = high + value % base + 1
+            value = math.floor(value / base)
         end
     end
     look.hair = hair or look.hair
@@ -164,7 +171,8 @@ function Look.encode(look)
                 code[#groups + 1] = rest < again and symbols[rest] or symbols[again] .. symbols[rest - again]
                 n = extended
             end
-            value = value * Look.limits[key] + n - 1
+            local base = radix(key)
+            value = value * base + (n - 1) % base
         end
         code[i] = symbols[value]
     end
