@@ -27,6 +27,23 @@ local fonts = {body = font, bold = font, serif = font}
 overlay = {rect = function() end}
 local function click(area) event = {x = area.cx, y = area.cy} end
 
+-- A request needs a free cursor. Opening a phone in this frame must still pause voice activation.
+local Client = require("engine.client")
+local client = {
+    session = {players = {{}}, id = 1, inbox = {}, host = {flush = function() end}, move = function() end},
+    hud = {prompt = {}}, style = {controls = function() return 0, 0, false, false end},
+    camera = {capture = function(self, active) self.active = active end},
+    transmit = function(self, _, automatic) self.automatic = automatic end,
+}
+Client.control(client, 1/60)
+assert(not client.camera.active and client.automatic)
+client.hud.prompt = nil
+Client.control(client, 1/60)
+assert(client.camera.active and client.automatic)
+client.hud.device = "phone"
+Client.control(client, 1/60)
+assert(not client.camera.active and not client.automatic)
+
 local f, a, b, _, two = fixture()
 local c = f:join(2, "Lea")
 c.x, c.z, a.yaw = 0, 4.25, 0
