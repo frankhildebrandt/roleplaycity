@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from underwear_assets import BRIEFS, SHAPES, WAISTS
+from underwear_assets import BRIEFS, SHAPES, SHIFT_BRIEFS, WAISTS
 from wardrobe_assets import Library, morph
 
 
@@ -66,7 +66,11 @@ def check(body):
     trousers = {f"trousers{i}": base.garment(f"trousers{i}") for i in range(1, 8)}
     trousers["shorts"] = layers.garment("shorts")
     waists = {name: library.garment(name) for name in set(WAISTS)}
-    cuts = {i: [library.garment(name + str(i)) for name in ("briefs", "legs", "waist")] for i in BRIEFS}
+    cuts = {i: [pack.garment(name + str(i)) for name in ("briefs", "legs", "waist")]
+            for pack, ids in ((library, BRIEFS), (Library("underwear-shifts-" + body), SHIFT_BRIEFS)) for i in ids}
+    if body == "female":
+        calf, _, offsets = cuts[19][1]
+        offsets.setdefault("fitness-decr", np.zeros_like(calf))
     lower = np.linspace(-0.025, 0.125, 31)
     upper = np.linspace(0.115, 0.190, 16)
 
@@ -92,7 +96,7 @@ def check(body):
         for i, pieces in cuts.items():
             for fit in ("underShirt", "backEase"):
                 seal((i, fit), np.vstack([band(item, fit) for item in pieces]), lower)
-    print(f"PASS {body} | 63 shapes, 9 original tops, 8 trousers/shorts, {len(BRIEFS)} briefs with both waist fits")
+    print(f"PASS {body} | 63 shapes, 9 original tops, 8 trousers/shorts, {len(cuts)} briefs with both waist fits")
 
 
 if __name__ == "__main__":

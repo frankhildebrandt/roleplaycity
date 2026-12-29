@@ -66,7 +66,11 @@ local function check(look, hidden)
     for i = 2, #parts do
         local part = parts[i]
         local mesh = part.mesh
-        assert(not part.transparent and not worn[mesh.name] and mesh.path == path)
+        local slot, id = mesh.name:match("^(%a+)(%d+)$")
+        local first = (slot == "bra" or slot == "torso") and 24 or 19
+        local added = id and tonumber(id) >= first and tonumber(id) <= first + 2
+        local expected = added and "assets/characters/underwear-shifts-" .. bodies[look.body] .. ".glb" or path
+        assert(not part.transparent and not worn[mesh.name] and mesh.path == expected, mesh.name)
         assert(mesh.build == look.build and mesh.fitness == look.fitness)
         if mannequin and (mesh.name == "torso17" or mesh.name == "arms" or mesh.name:match("^waist")) then
             assert(part.kind == 17 and part.texture == mask and part.color == tone and part.variant == 0)
@@ -111,8 +115,8 @@ local function missingMask(mask)
     assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
-catalogue(Underwear.bras, 23)
-catalogue(Underwear.briefs, 18)
+catalogue(Underwear.bras, 26)
+catalogue(Underwear.briefs, 21)
 assert(Underwear.bras[14] == "Studiocover" and Underwear.bras[15] == "Plunge" and Underwear.bras[16] == "Herzform")
 assert(Underwear.bras[17] == "Ohne BH · Stilisiert" and Underwear.bras[18] == "Klebe-BH · Unsichtbar")
 assert(Underwear.briefs[14] == "Tanga" and Underwear.briefs[15] == "String-Tanga")

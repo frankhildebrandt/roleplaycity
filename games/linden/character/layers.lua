@@ -12,7 +12,8 @@ local rigs = {}
 local meshes = setmetatable({}, {__mode = "v"})
 
 -- Surface 14 uses variants 1–5 for shorts, 6–8 for socks, 9–11 for gloves and 12–14 for shoes.
-local colors = require("games.linden.character.separates").colors
+local Pieces = require("games.linden.character.separates")
+local colors = Pieces.colors
 local shorts, socks, gloves = colors.lower, colors.socks, colors.gloves
 local shoes = {0xffffff, 0xe9e5db, 0x894527}
 
@@ -85,13 +86,15 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
         legs = wear("legs")
     end
     local stockings = not look.duty and look.stockings ~= 1 and Stockings.names[look.stockings] ~= nil
-    local feet
+    local feet, knit
+    look, knit = Pieces.sockView(look)
     if not look.duty and look.shoeCut ~= 1 and Footwear.names[look.shoeCut] then
         feet = Footwear.fit(look, add, parts, targets, animated, lowerSkin, not legs)
     else
         if shoes[look.shoes] then parts.sole = sole(look.body, 1) end
         feet = footwear(look, add, mesh, wear, not legs, targets, stockings)
     end
+    if knit then feet.variant = feet.variant + knit end
     if stockings then Stockings.fit(look, legs, feet) end
     if gloves[look.gloves] and not Armwear.replaces(look) then wear("gloves", gloves[look.gloves], 7 + look.gloves) end
 end

@@ -37,6 +37,7 @@ local function fitting(picker, id)
 end
 
 local function dye(look, slot)
+    if slot == "socks" then look = Pieces.sockView(look) end
     if slot == "shirt" then return Fabrics.custom[look.shirtColor] or Wardrobe.dye[look.dye] end
     if slot == "trousers" then return Wardrobe.trouserColor(look) end
     if Pieces.colors[slot] then return Fabrics.custom[look[slot .. "Color"]] or Pieces.colors[slot][look[slot]] or Fabrics.palette[1] end

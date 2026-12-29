@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dresses.pack import compact
 from layers_mesh import Model
 from source import OUTPUT
-from underwear import bras, briefs, finish, mannequin, notions, waist, weights
+from underwear import bras, briefs, finish, mannequin, notions, shifts, waist, weights
 from underwear.block import Block
 from underwear.panels import CLOTH, LEGS
 
@@ -30,24 +30,30 @@ def pack(library):
         view["byteLength"] = length
 
 
-def bake(gender, height, output):
+def bake(gender, height, output, collection=False):
+    """Keep the original shared arms and waist bridges in the first library only."""
     model = Model(gender, height)
     model.library.document["asset"]["copyright"] = "RoleplayCity, rig and fitting helper CC0 MakeHuman"
     block = Block(model)
-    finish.skin(block.piece(block.arms), model, "arms", CLOTH)
-    finish.waist(block)
-    for index, cut in bras.CUTS.items():
+    if not collection:
+        finish.skin(block.piece(block.arms), model, "arms", CLOTH)
+        finish.waist(block)
+    for index, cut in (shifts.TOPS if collection else bras.CUTS).items():
         piece = block.piece(block.torso)
         finish.prepare(piece, block)
         bras.tailor(piece, block, cut)
+        if collection:
+            shifts.detail(piece, block, cut)
         finish.skin(piece, model, f"torso{index}")
         notions.attach(piece, cut.style)
         finish.garment(piece, model, f"bra{index}")
-    for index, cut in briefs.CUTS.items():
+    for index, cut in (shifts.BOTTOMS if collection else briefs.CUTS).items():
         piece = block.piece(block.legs)
         weights.stride(piece, block)
         finish.prepare(piece, block, cut.ease, lower=True)
         briefs.tailor(piece, block, cut)
+        if collection:
+            shifts.detail(piece, block, cut)
         finish.skin(piece, model, f"waist{index}")
         finish.skin(piece, model, f"legs{index}", LEGS)
         if index == 5:
@@ -55,9 +61,11 @@ def bake(gender, height, output):
             finish.skin(piece, model, "inkLining", lining=True)
         notions.attach(piece, cut.style)
         finish.garment(piece, model, f"briefs{index}")
-    mannequin.export(block)
-    waist.export(block)
-    path = output / f"underwear-{gender}.glb"
+    if not collection:
+        mannequin.export(block)
+        waist.export(block)
+    prefix = "underwear-shifts" if collection else "underwear"
+    path = output / f"{prefix}-{gender}.glb"
     pack(model.library)
     model.library.save(path)
     print(f"{path}  {path.stat().st_size / 2**20:.2f} MiB")
@@ -66,7 +74,8 @@ def bake(gender, height, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--shifts", action="store_true", help="Build just the work, punk and club collection")
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     for body, height in (("male", 1.81), ("female", 1.70)):
-        bake(body, height, options.output)
+        bake(body, height, options.output, options.shifts)

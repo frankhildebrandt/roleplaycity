@@ -1,3 +1,5 @@
+if arg[3] == "shifts" then return require("tests.shifts_graphics") end
+
 local Fabrics = require("games.linden.character.fabrics")
 local Ink = require("games.linden.tattoos.codec")
 local Look = require("games.linden.character.look")
@@ -14,7 +16,7 @@ if window.renderSize() > 1700 then window.resize(780, 525) end
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {1, 8, 9, 14, 11, 12, 4, 2, 6, 16, 3, 10}
-assert(#Underwear.bras == 23 and #Underwear.briefs == 18)
+assert(#Underwear.bras == 26 and #Underwear.briefs == 21)
 
 local designs = {}
 for i = 11, 24 do

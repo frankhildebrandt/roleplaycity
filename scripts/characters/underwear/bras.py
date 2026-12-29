@@ -75,7 +75,10 @@ def straps(cut, x, y, back):
         neckline = scoop(x, y, inner, arch - cut.front, 29)
     elif style in ("balconette", "camisole"):
         neckline = scoop(x, y, inner, -cut.front + 0.07 * x, 14)
-    elif style == "racer":
+    elif style == "square":
+        neckline = scoop(x, y, inner, -cut.front, 7)
+        reverse = scoop(x, y, inner, -cut.back, 10)
+    elif style in ("racer", "pulse"):
         reverse = scoop(x, y, inner * fade(-26, 58, y), -cut.back, 25)
         outer = outer - back * 87 * fade(47, -38, y)
 
@@ -159,6 +162,8 @@ def tailor(piece, block, cut):
         hem = hem - 17 * np.exp(-(x / 34)**2)
     elif cut.style == "plunge":
         hem -= 10 * np.exp(-(x / 37)**2) * (1 - back)
+    elif cut.style == "pulse":
+        hem += 0.13 * x
     v = piece.values
     v.update(x=x, y=y, back=back, hem=hem, neck=neck, arm=arm)
     piece.cut(v["arm"], SKIN)

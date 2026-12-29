@@ -33,6 +33,17 @@ for i = 2, #Pieces.pairs do pairsByCut[Pieces.pairs[i]] = i end
 local layered = {[21] = 2, [22] = 3, [23] = 4}
 local original = {[2] = 21, [3] = 22, [4] = 23}
 
+local sockDyes = {[5] = 21, [6] = 3, [7] = 14, [8] = 30}
+
+-- Reuse the fitted fabric sock. The first 17 material bits already hold print, motif, panel and fit.
+function Pieces.sockView(look)
+    local dye = sockDyes[look.socks]
+    if not dye then return look end
+    local color = (look.socksColor or 1) > 1 and look.socksColor or dye + 1
+    local knit = (look.socks - 4) * 131072 + (look.body == 2 and 32768 or 0)
+    return setmetatable({socks = 1, socksColor = color}, {__index = look}), knit
+end
+
 -- Original one-piece codes cover the whole outfit. New selections sit beneath outerwear.
 function Pieces.suit(cut)
     return layered[cut]

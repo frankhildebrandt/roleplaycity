@@ -26,12 +26,21 @@ Underwear.bras = {
     "Racerback", "Trägerhemd", "Wickel-BH", "Neckholder", "Balconette", "Sporttop",
     "Studiocover", "Plunge", "Herzform", "Ohne BH · Stilisiert",
     "Klebe-BH · Unsichtbar", "Kreuz vorn", "Kreuz hinten", "Neckholder · V", "Einträger-BH", "Schlüsselloch-BH",
+    "Deichfaden · Knopfleiste", "Krachgarn · Karree", "Taktstrom · Blitz",
 }
 Underwear.briefs = {
     "Grundschicht", "Boxer", "Shorts", "Hipster", "Klassikslip", "Hoher Beinausschnitt", "Taillenslip",
     "String-Optik", "Radler", "Spitzenslip", "Retroshorts", "V-Bund", "Laufshorts",
     "Tanga", "String-Tanga", "Brasilslip", "Doppelbund", "Taillenpanty",
+    "Deichfaden · Thermohose", "Krachgarn · Rippboxer", "Taktstrom · Sprint",
 }
+
+-- A separate library carries the new panels. Shared arms and waist bridges stay on the original rig.
+local function library(body, shifts)
+    local pack = shifts and "shifts-" .. body or body
+    rigs[pack] = rigs[pack] or Rig.new("assets/characters/underwear-" .. pack .. ".glb")
+    return rigs[pack]
+end
 
 -- Metres from the shoulder down to the end of each neckline. Sports cuts and the bare torso stay plain.
 local cups = Torso.cups
@@ -51,12 +60,11 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     local mask = mannequin and assert(studioMask and studioMask(), "The stylised torso needs a tattoo mask")
     local skin = (bottom or top and not mannequin) and lowerSkin()
     local body = bodies[look.body]
-    rigs[body] = rigs[body] or Rig.new("assets/characters/underwear-" .. body .. ".glb")
-    local rig, shape = rigs[body], look.build .. look.fitness
+    local shape = look.build .. look.fitness
 
-    local function exposed(name, fit, stencil)
+    local function exposed(name, fit, stencil, shifts)
         local key = Torso.key(body, name, fit, targets)
-        local mesh = meshes[key] or rig:part(name, targets, animated)
+        local mesh = meshes[key] or library(body, shifts):part(name, targets, animated)
         meshes[key] = mesh
         local part = {mesh = mesh, texture = stencil or skin, kind = stencil and 17 or 1,
                       color = parts[1].color, variant = 0, transparent = false}
@@ -64,9 +72,9 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         return part
     end
 
-    local function wear(slot, fit)
+    local function wear(slot, fit, shifts)
         local dye = Fabrics.palette[look[slot .. "Color"] or 1]
-        local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, rig)
+        local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, library(body, shifts))
         cloth.variant = look[slot .. "Print"] or 1
     end
 
@@ -81,10 +89,11 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             Swimwear.half(look, add, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
             targets.underShirt = 0
         else
+            local shifts = look.bra >= 24 and look.bra <= 26
             if top then targets.opening = Underwear.openings[look.bra] end
-            if not mannequin then wear("bra", fit) end
+            if not mannequin then wear("bra", fit, shifts) end
             if top then
-                exposed("torso" .. look.bra, fit, mask)
+                exposed("torso" .. look.bra, fit, mask, shifts)
                 exposed("arms", shape, mask)
             end
         end
@@ -100,9 +109,10 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     elseif bottom and (look.swimBottom or 1) > 1 then
         legs = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
-        exposed("waist" .. look.briefs, fit, mask)
-        wear("briefs", fit)
-        legs = exposed("legs" .. look.briefs, fit)
+        local shifts = look.briefs >= 19 and look.briefs <= 21
+        exposed("waist" .. look.briefs, fit, mask, shifts)
+        wear("briefs", fit, shifts)
+        legs = exposed("legs" .. look.briefs, fit, nil, shifts)
     end
     targets.underShirt, targets.backEase = shirt, back
     return legs

@@ -40,7 +40,11 @@ Dressing.lengths = picker("stockingLength", "stockings", Stockings.order)
 Dressing.suits = picker("suit", "swim", Pieces.suits, "Ohne Einteiler")
 Dressing.shirts = picker("shirt", "outfit", Pieces.shirts, "Ohne Shirt")
 Dressing.bottoms = picker("trouserCut", "bottom", Pieces.individualBottoms(#Clothing.labels.bottom))
-Dressing.bras = picker("foundation", "bra", {17, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23}, "Ohne BH")
+local bras = {17}
+for i = 2, #Clothing.labels.bra do
+    if i ~= 17 then bras[#bras + 1] = i end
+end
+Dressing.bras = picker("foundation", "bra", bras, "Ohne BH")
 
 function Dressing.value(look, key)
     look = Pieces.view(look)

@@ -20,13 +20,13 @@ local function checkPart(part, name, look)
 end
 
 -- A saved look with no stocking fields must be indistinguishable from an explicit opt-out.
-for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 24}}) do
+for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 27}}) do
     local part = skin("legs")
     Stockings.fit(look, part, nil)
     assert(part.kind == 1 and part.accent == nil and part.variant == 0)
 end
 
-assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 23 and #Stockings.cuffs == 16)
+assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 26 and #Stockings.cuffs == 16)
 assert(#Stockings.weaves == 6 and #Fabrics.colors == 128 and #Fabrics.palette == 128 and #Fabrics.prints == 128)
 
 local function checkWeaves(look, name)

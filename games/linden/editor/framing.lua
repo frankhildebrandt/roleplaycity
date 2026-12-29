@@ -35,9 +35,14 @@ views.full = {y = 0.9, height = 2.15, width = 0.95, lift = 0.5}
 
 local boots = {y = 0.283, height = 0.765, width = 0.61, lift = 0}
 local overknees = {y = 0.425, height = 1.115, width = 0.64, lift = 0}
+local longBriefs = {
+    [19] = {down = 0.94, height = 1.03, width = 0.69},
+    [21] = {down = 0.82, height = 0.80, width = 0.69},
+}
 
--- A tall shaft needs the same headroom in a thumbnail as in the main fitting mirror.
+-- Leave room for long hems and shafts in both the thumbnails and the fitting mirror.
 local function fitting(view, look)
+    if view == views.waist then return longBriefs[look.briefs] or view end
     if view ~= views.feet then return view end
     local cut = look.shoeCut or 1
     if cut == 148 or cut >= 58 and cut <= 67 then return overknees end

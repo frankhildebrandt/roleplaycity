@@ -169,6 +169,7 @@ float stockingKnit(vec2 at, vec2 pixel) {
 }
 
 #include "stocking_cuffs.glsl"
+#include "stocking_knits.glsl"
 
 // Follow the bent shin and thigh axes in the morphed bind pose. Both ankle parts share this frame.
 vec2 stockingRadial(vec3 p, bool second) {
@@ -200,14 +201,15 @@ vec3 stockingColor(vec3 skin) {
     int pattern = ((fields >> 5) & 15) + ((fields >> 17) & 7) * 16 + 1;
     bool second = (fields & 512) != 0;
     int weave = ((fields >> 10) & 7) + 1;
-    int finish = cut >= 22 ? 16 : ((fields >> 13) & 15) + 1;
+    int finish = (cut == 22 || cut == 23) ? 16 : ((fields >> 13) & 15) + 1;
+    if (cut >= 24 && weave != 6) weave = 1;
     bool straps = finish == 8 || finish == 15;
     vec3 p = vec3(abs(rest.x), rest.yz) / (second ? 0.903 : 1.0);
     vec2 radial = stockingRadial(p, second);
     float u = atan(radial.x, radial.y) * 0.15915494;
     vec2 pixel = max(vec2(0.00001), vec2(length(fwidth(normalize(radial))) * 0.15915494, fwidth(p.y)));
-    float top = cut >= 22 ? 1.08 : stockingTops[cut - 2];
-    float width = stockingWidth(top, finish);
+    float top = stockingTops[cut - 2];
+    float width = cut >= 24 && finish == 1 ? 0.010 : stockingWidth(top, finish);
     float depth = top - p.y;
     if (cut == 2) depth -= 0.17 * radial.y;
     vec2 scallop = stockingScallop(finish, u);
@@ -247,7 +249,10 @@ vec3 stockingColor(vec3 skin) {
     } else {
         cloth = stockingPrint(pattern, dye, yarn, at, pixel);
     }
-    if (weave == 6) cloth *= stockingKnit(at, pixel);
+    if (cut == 24) cloth = shinPanel(cloth, yarn, at, pixel);
+    if (cut == 25) cloth = punkKnit(cloth, at, pixel);
+    if (cut == 26) cloth = clubKnit(cloth, at, pixel);
+    if (weave == 6 || cut == 25) cloth *= stockingKnit(at, pixel);
     float rib = stockingStripe(64.0 * u, 0.22, 64.0 * pixel.x) - 0.44;
     float cuff = 0.0;
     if (width > 0.0) {

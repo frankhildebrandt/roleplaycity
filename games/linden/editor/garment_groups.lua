@@ -47,10 +47,12 @@ local groups = {
     foundation = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),
         group("Rückenfrei & Träger", 17, 18, 19, 20, 21, 22),
+        group("Rollenmode", 23, 24, 25),
     },
     briefs = {
         group("Slips", 1, 4, 5, 6, 7, 8, 10, 12), group("Shorts", 2, 3, 9, 11, 13),
         group("Tanga & Co.", 14, 15, 16, 17, 18),
+        group("Rollenmode", 19, 20, 21),
     },
     swimTop = {
         group("Bikinis", 1, 2, 3, 4, 5, 6, 12, 13, 14), group("Schwimmshirts", 7, 8, 9, 10, 11),
@@ -61,6 +63,10 @@ local groups = {
     stockingLength = {
         group("Kurz", 1, 2, 3, 4, 5, 6, 7, 8, 9), group("Knielang", 10, 11, 12),
         group("Overknees", 13, 14, 15, 16, 17, 18, 19, 20, 21), group("Strumpfhosen", 22, 23),
+        group("Rollenmode", 24, 25, 26),
+    },
+    socks = {
+        group("Klassisch", 1, 2, 3, 4), group("Rollenmode", 5, 6, 7, 8),
     },
     shoePair = {
         group("Klassisch", 1, 2, 3, 4, 10, 11, 12, 13, 14, 35, 36, 37, 38), group("Sport", 5, 6, 7, 8, 9, 39, 40, 41, 42),

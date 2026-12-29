@@ -10,7 +10,7 @@ from wardrobe_assets import ASSETS, Library, section
 
 
 def welts():
-    """Sample both edges of all 320 bands in the order used in the fitting room."""
+    """Keep the original height order and sample the edges of every selectable band."""
     root = Path(__file__).resolve().parents[1]
     source = (root / "shaders/stocking_cuffs.glsl").read_text()
     catalogue = (root / "games/linden/character/stockings.lua").read_text()
@@ -22,13 +22,16 @@ def welts():
     tops, widths = table("stockingTops"), table("stockingWidths")
     order = catalogue.split("Stockings.order = {", 1)[1].split("}", 1)[0]
     slots = [int(x) for x in order.split(",")]
-    assert len(tops) == 20 and len(widths) == 16 and sorted(slots) == list(range(1, 24))
-    assert slots[0] == 1 and (np.diff(tops[np.array(slots[1:-2]) - 2]) >= 0.02).all()
-    assert slots[-2:] == [22, 23]
+    assert len(tops) == 25 and len(widths) == 16 and sorted(slots) == list(range(1, 27))
+    assert slots[0] == 1 and (np.diff(tops[np.array(slots[1:21]) - 2]) >= 0.02).all()
+    assert slots[21:] == [22, 23, 24, 25, 26] and (tops[20:22] == 1.080).all()
     hosiery = (root / "shaders/stockings.glsl").read_text()
-    assert "cut >= 22 ? 16" in hosiery and "cut >= 22 ? 1.08" in hosiery
+    assert "(cut == 22 || cut == 23) ? 16" in hosiery
+    tops = np.delete(tops, [20, 21])
+    assert np.unique(tops).size == 23 and tops.max() <= 0.790
     assert np.count_nonzero(widths > 0) == 15 and widths[-1] == 0
     depth = np.minimum(widths, 0.028 + np.maximum(tops[:, None] - 0.142, 0) * 0.55)
+    depth[20:, 0] = 0.010
     lower = tops[:, None] - depth
     lower[0] -= 0.012
     return np.unique(np.concatenate((lower.ravel(), tops)))
@@ -105,6 +108,7 @@ def check(body, scale):
     underwear = Library("underwear-" + body)
     high = underwear.garment("legs6")
     total = alternate_legs(library, underwear, "legs")
+    total += alternate_legs(library, Library("underwear-shifts-" + body), "legs")
     total += alternate_legs(library, Library("separates-" + body), "tightsLegs")
     if (ASSETS / f"dresses-{body}.glb").is_file():
         total += alternate_legs(library, Library("dresses-" + body), "dressLegs")
@@ -118,7 +122,7 @@ def check(body, scale):
             lower = shape(foot, build, fitness)
             assert np.array_equal(points[a], lower[b]), (body, build, fitness)
             circles(np.vstack((lower[foot[1]], points[legs[1]])), heights[heights < 0.24 * scale])
-    print(f"PASS {body} | 63 shapes, 320 lengths and finishes, both foot meshes and {total} alternate leg meshes")
+    print(f"PASS {body} | 63 shapes, 368 lengths and finishes, both foot meshes and {total} alternate leg meshes")
 
 
 if __name__ == "__main__":

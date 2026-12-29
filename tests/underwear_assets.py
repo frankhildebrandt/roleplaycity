@@ -1,4 +1,4 @@
-"""Check the two baked libraries, including all cut combinations, with NumPy and no window."""
+"""Check both baked collections, including all cut combinations, with NumPy and no window."""
 
 from itertools import product
 
@@ -13,6 +13,13 @@ from layers_mesh import boundary
 
 BRAS = (*range(2, 17), *range(18, 24))
 BRIEFS = range(2, 19)
+SHIFT_BRAS = range(24, 27)
+SHIFT_BRIEFS = range(19, 22)
+PANELS = {
+    "bra24": {1, 2, 4, 9, 10}, "briefs19": {1, 2, 9, 10},
+    "bra25": {1, 2, 11, 13}, "briefs20": {1, 2, 11, 13},
+    "bra26": {0, 1, 2, 12, 13}, "briefs21": {0, 1, 2, 12, 13},
+}
 WAISTS = ("waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDenim", "waistDenim", "waistWork", "waistShorts")
 BRIDGES = sorted({"waist", *WAISTS})
 SHAPES = tuple(product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)))
@@ -41,7 +48,7 @@ def border(*parts, fitted=False):
     return {(tuple(keys[a]), tuple(keys[b])) for a, b in edges}
 
 
-def shapes(library, name, part):
+def shapes(library, name, part, omitted=()):
     """Check all morphs against the original winding, including the fit under an existing shirt."""
     def normals(points):
         a, b, c = points[part.faces].transpose(1, 0, 2).astype(float)
@@ -50,7 +57,8 @@ def shapes(library, name, part):
     rest = normals(part.points)
     assert np.linalg.norm(rest, axis=1).min() > 1e-10, name
     _, _, targets = library.garment(name)
-    assert {"build-decr", "build-incr", "fitness-decr", "fitness-incr"} <= targets.keys()
+    required = {"build-decr", "build-incr", "fitness-decr", "fitness-incr"}
+    assert required - targets.keys() == set(omitted), name
     part.fits = [targets.get(key, np.zeros_like(part.points)) for key in ("underShirt", "backEase")]
     for mode in (None, "underShirt", "backEase"):
         if mode and mode not in targets:
@@ -76,7 +84,10 @@ def material(library, name, part, body):
     assert part.texture == "fabrics.png"
     roles, across = secondary.T
     assert (np.ptp(roles[part.faces], axis=1) == 0).all()
-    assert {0, 2} <= set(roles) <= set(range(5))
+    if name in PANELS:
+        assert set(roles) == PANELS[name], name
+    else:
+        assert {0, 2} <= set(roles) <= set(range(5))
     assert np.all((across >= 0) & (across <= 1)) and not across[roles != 3].any()
     if 3 in roles:
         lace = across[roles == 3]
@@ -126,6 +137,16 @@ def check(body, stream):
         shapes(library, name, part)
     assert roles == set(range(5))
 
+    shifts = Library("underwear-shifts-" + body)
+    assert base.joints == shifts.joints and np.array_equal(base.bind, shifts.bind)
+    assert len(shifts.meshes) == 2 * len(SHIFT_BRAS) + 3 * len(SHIFT_BRIEFS)
+    for name in shifts.meshes:
+        assert name not in parts
+        parts[name] = part = Part(shifts, name)
+        material(shifts, name, part, body)
+        lower_calf = body == "female" and name == "legs19"
+        shapes(shifts, name, part, ("fitness-decr",) if lower_calf else ())
+    bras, briefs = (*BRAS, *SHIFT_BRAS), (*BRIEFS, *SHIFT_BRIEFS)
     head = set(map(tuple, Part(base, "skin").keys))
     feet = [Part(layers, name) for name in ("feet", "ankles")]
     hip = -library.bind[library.joints.index("pelvis"), 13]
@@ -133,19 +154,20 @@ def check(body, stream):
     form = parts["torso17"] = Mannequin(library)
     shapes(library, "torso17", form)
     bridges = [parts[name] for name in BRIDGES]
-    form.atlas(parts["arms"], bridges + [parts[f"waist{i}"] for i in BRIEFS])
+    form.atlas(parts["arms"], bridges + [parts[f"waist{i}"] for i in briefs])
     form.profile(shoulder)
     studio(stream, base, layers, parts, shoulder)
     necklines(parts, shoulder)
     underwear_cuts.bras(parts, shoulder)
     underwear_cuts.briefs(parts, hip)
+    underwear_cuts.shifts(parts, shoulder, hip)
     outline = border(form, parts["arms"])
     tops = [{(b, a) for a, b in outline if a not in head}]
     bottoms = []
     fitted_waists = [{(b, a) for a, b in border(part, fitted=True)} for part in bridges]
     fitted_form = border(form, parts["arms"], fitted=True)
     assert len(fitted_form) == 140 and all(len(fitted_form & waist) == 58 for waist in fitted_waists)
-    for i in BRAS:
+    for i in bras:
         torso = parts[f"torso{i}"]
         upper = border(parts[f"bra{i}"], torso, parts["arms"])
         if i == 14:
@@ -158,7 +180,7 @@ def check(body, stream):
         x, y, z = torso.points.T
         depth = np.maximum(0.113, 0.141 - abs(x)) if i == 15 else 0.113
         assert not ((abs(x) < 0.10) & (z < -0.075) & (y < shoulder - depth) & (y > shoulder - 0.170)).any()
-    for i in BRIEFS:
+    for i in briefs:
         legs, waist = parts[f"legs{i}"], parts[f"waist{i}"]
         lower = border(parts[f"briefs{i}"], legs, waist)
         assert len(border(parts[f"briefs{i}"], legs, waist, fitted=True)) == len(lower) == 98
@@ -171,7 +193,7 @@ def check(body, stream):
     for top, bottom in product(tops, bottoms):
         assert len(top) == 58 and top == bottom
     assert all(tops[0] <= border(part) for part in bridges)
-    print(f"PASS {body} | {len(BRAS) * len(BRIEFS)} fabric + {len(BRIEFS)} mannequin pairs, "
+    print(f"PASS {body} | {len(bras) * len(briefs)} fabric + {len(briefs)} mannequin pairs, "
           "63 shapes, 48 studio anchors, matching seams")
 
 

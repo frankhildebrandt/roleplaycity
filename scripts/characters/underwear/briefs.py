@@ -81,7 +81,7 @@ def tailor(piece, block, cut):
         side = fade(22, 166, x)
         blend = side + back * (side**2.5 - side)
     opening = cut.inside + blend * (cut.outside - cut.inside)
-    if cut.style == "cycle":
+    if cut.style in ("cycle", "thermal"):
         opening *= (block.hip - block.model.joints["calf_r"][1]) / 0.440
     piece.values.update(x=x, y=y, back=back, hem=y - opening, rise=rise - y)
     v = piece.values

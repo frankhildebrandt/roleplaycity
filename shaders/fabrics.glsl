@@ -113,6 +113,8 @@ vec3 shirtPrint(vec3 fabric, int index, bool second, bool crop) {
     return fabric * (1.0 - min(cover, 1.0) * fade) + paint * (fade / max(1.0, cover));
 }
 
+#include "knitwear.glsl"
+
 // Wrap the front and back panels towards the side seams in the bind pose.
 vec3 fabricColor() {
     if (pass == 1) return vec3(1.0);
@@ -152,6 +154,8 @@ vec3 fabricColor() {
 #endif
     }
     vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, fabricMask(texture0, tile, at, du, dv)), 0.0, 1.0);
+    if (role >= 9 && role <= 13) return shiftPanel(role, fabric, along);
+    if (panel == 1 && variant >= 131072) return knitSock(variant >> 17, fabric, (variant & 32768) != 0);
     int decal = (variant >> 7) & 63;
     if (role == 0 && decal > 0 && decal <= 32) {
         return shirtPrint(fabric, decal - 1, (variant & 32768) != 0, (variant & 65536) != 0);

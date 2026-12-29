@@ -6,16 +6,22 @@ local Studio = require("tests.studio")
 local function check(look)
     local skin = {texture = {}, color = 0xe9c5af}
     local parts = {skin}
-    local function add(name, file, kind, color)
-        assert(name == "shoes03" and file == "shoes03.jpg")
+    local function add(name, file, kind, color, shape, library)
         local part = {kind = kind, color = color}
+        if kind == 15 then
+            assert(name == (look.shoes == 4 and "feetSock" or "anklesSock"))
+            assert(file == "fabrics.png" and shape and library)
+            part.mesh = library:part(name, {tucked = look.trousers == 8 and 0 or 1}, {})
+        else
+            assert(name == "shoes03" and file == "shoes03.jpg")
+        end
         parts[#parts + 1] = part
         return part
     end
     local lower = {}
     Layers.fit(look, add, parts, {}, {}, function() return lower end)
     assert((parts.sole ~= nil) == (look.shoes < 4))
-    local variants, exposed, classic = {}, 0, false
+    local variants, exposed, classic, knitted = {}, 0, false, false
     for i = 2, #parts do
         local part = parts[i]
         assert(not part.transparent)
@@ -25,6 +31,10 @@ local function check(look)
             exposed = exposed + 1
         elseif part.kind == 4 then
             classic = true
+        elseif part.kind == 15 then
+            assert(look.socks > 4 and part.color)
+            assert(part.variant == 8193 + (look.body - 1) * 32768 + (look.socks - 4) * 131072)
+            knitted = true
         else
             assert(part.kind == 14 and part.color and not variants[part.variant])
             variants[part.variant] = true
@@ -38,6 +48,7 @@ local function check(look)
     if shorts then assert(variants[look.lower or 5], "Missing opaque shorts") end
     if not classic and look.shoes < 4 then assert(variants[11 + look.shoes]) end
     if not classic and look.socks < 4 then assert(variants[5 + look.socks]) end
+    assert(knitted == (look.socks > 4))
     if look.gloves > 1 then assert(variants[7 + look.gloves]) end
 end
 
