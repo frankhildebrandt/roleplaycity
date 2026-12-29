@@ -31,14 +31,22 @@ local player = server.sim.players[id]
 local warm = clock.now() + 2.5
 repeat step(false) until clock.now() >= warm
 
-actor:move(0, -1, false)
-actor.host:flush()
+-- Start the pause only once an unreliable movement has reached the simulation.
+local moving = clock.now() + 2
+repeat
+    actor:move(0, -1, false)
+    actor.host:flush()
+    step(false)
+    assert(clock.now() < moving, "Movement did not reach the server")
+until player.move and player.speed > 0
+local lastInput = player.lastInput
 local pause = clock.now() + 5.2
 repeat
     step(true)
     assert(server.sim.players[id] == player and witness.count == 2, "Lost actor during scene load")
 until clock.now() >= pause
-assert(player.lastInput and not player.move and player.speed == 0, "Held a stale movement")
+assert(player.lastInput >= lastInput and server.sim.tick - player.lastInput > 15, "Input still arriving during pause")
+assert(not player.move and player.speed == 0, "Held a stale movement")
 
 local resume = clock.now() + 2
 repeat
