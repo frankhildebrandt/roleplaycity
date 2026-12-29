@@ -22,8 +22,13 @@ end
 
 -- Cross the actual geometry in both directions. A sprint may briefly wait for an oncoming leaf.
 local function cross(door, side)
+    walker.teamRoles = door.teamOnly and {team=true} or nil
     local range = door.travel and 0.73 or 1.65
     if door.automatic then range = math.max(2, door.depth + Game.radius + door.d / 2 + 0.1) end
+    local finish = range
+    if door.teamOnly and door.single then
+        if side == door.swing then range = 2.1 else finish = 2.1 end
+    end
     stand(door, 0, side * range)
     local layer = Levels.view(world, walker.state.floor)
     local function clear()
@@ -46,14 +51,14 @@ local function cross(door, side)
     end
     local move = {x = -side * door.sin, z = -side * door.cos, run = side < 0}
     local v, crossed = nil, 0
-    for _ = 1, Pace.ticks(2*range, 0, move.run) do
+    for _ = 1, Pace.ticks(range+finish, 0, move.run) do
         ticks(1, move)
         clear()
         v = (walker.x - door.x)*door.sin + (walker.z - door.z)*door.cos
         if side*v <= 0 then crossed = crossed + 1 end
-        if -side*v >= range - 0.06 then break end
+        if -side*v >= finish - 0.06 then break end
     end
-    assert(-side*v >= range - 0.06 and world.open[door.id], "Blocked passage " .. door.id)
+    assert(-side*v >= finish - 0.06 and world.open[door.id], "Blocked passage " .. door.id)
     -- Measure from crossing the threshold. Walking to the end of the approach takes longer than jogging.
     ticks(math.max(0, 96 - crossed))
     assert(world.open[door.id], "Door closed too early " .. door.id)

@@ -48,10 +48,13 @@ end
 local function connectNumbers(a, b)
     local left, right = server.sim.players[a.id], server.sim.players[b.id]
     left.x, left.z, right.x, right.z = 0, 5, 1, 5
+    server.sim.interest:update(left)
+    server.sim.interest:update(right)
     a:action("app offer " .. b.id)
     await(function() return b.inbox.invite end)
     b:action("app agree " .. a.inbox.number)
-    await(function() return a.inbox.contacts[b.inbox.number] and b.inbox.contacts[a.inbox.number] end)
+    await(function() return a.inbox.contacts[b.inbox.number] and b.inbox.contacts[a.inbox.number]
+        and a.players[b.id] and b.players[a.id] end)
 end
 
 local function drop(client)

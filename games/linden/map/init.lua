@@ -1,3 +1,4 @@
+local Airfield = require("games.linden.klint.airport.airfield")
 local Atlas = require("games.linden.island.atlas")
 local Places = require("games.linden.places")
 local Layout = require("games.linden.map.layout")
@@ -55,7 +56,7 @@ function Map:locate(pin, player)
 end
 
 local function travel(map, player, dispatch)
-    if player.state.sitting then return end
+    if player.state.sitting or Airfield.contains(player.x, player.z) then return end
     local target = Layout.groups[map.group][map.index]
     map:cancel()
     dispatch("travel:" .. target.id)

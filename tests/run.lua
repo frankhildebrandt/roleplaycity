@@ -1,5 +1,5 @@
 local found = false
-local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages",
+local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages",
                 "venues", "environment", "station", "autohaus", "kneipe", "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
                 "protocol", "rigid", "controls", "identity", "editor", "motion", "steering", "animation_turns", "idle", "playback", "audio", "sound", "network", "contacts", "phone", "capacity",

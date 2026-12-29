@@ -1,3 +1,4 @@
+local Airfield = require("games.linden.klint.airport.airfield")
 local Atlas = require("games.linden.island.atlas")
 local Layout = require("games.linden.map.layout")
 local Style = require("games.linden.map.style")
@@ -64,7 +65,9 @@ local function listing(map, l, player, accent)
     end
 end
 
-local function details(map, l, seated, over, accent)
+local function details(map, l, player, over, accent)
+    local restricted = Airfield.contains(player.x, player.z)
+    local disabled = restricted or player.state.sitting
     local fonts, go, target = map.fonts, l.go, l.targets[map.index]
     local name = target.name
     local description = target.description
@@ -78,9 +81,9 @@ local function details(map, l, seated, over, accent)
     Style.fit(fonts.bold, name, l.x, l.footer + (l.small and 14 or 25), l.small and 16 or 22, accent, l.size)
     Style.fit(fonts.body, description, l.x, l.footer + (l.small and 33 or 53),
         l.small and 14 or 17, Style.soft, l.size)
-    button(go, seated and Style.track or (over(go) and 0xb5f4dd or Style.mint))
-    local text = seated and "Zum Reisen erst aufstehen" or "Schnellreise   ·   Enter"
-    Style.center(fonts.bold, text, go.cx, go.cy, l.small and 15 or 19, seated and Style.soft or Style.ink)
+    button(go, disabled and Style.track or (over(go) and 0xb5f4dd or Style.mint))
+    local text = restricted and "Erst zum Hauptausgang" or disabled and "Zum Reisen erst aufstehen" or "Schnellreise   ·   Enter"
+    Style.center(fonts.bold, text, go.cx, go.cy, l.small and 15 or 19, disabled and Style.soft or Style.ink)
 end
 
 function Panel.draw(map, layout, player)
@@ -92,7 +95,7 @@ function Panel.draw(map, layout, player)
     heading(map, layout, over)
     if layout.page then sections(map.fonts.bold, layout, over, accent) end
     listing(map, layout, player, accent)
-    details(map, layout, player.state.sitting, over, accent)
+    details(map, layout, player, over, accent)
 end
 
 return Panel

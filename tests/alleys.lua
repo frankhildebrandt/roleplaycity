@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Airfield = require("games.linden.klint.airport.airfield")
 local Alleys = require("games.linden.island.alleys")
 local Plan = require("games.linden.island.alleys.plan")
 local Stations = require("games.linden.island.stations")
@@ -48,8 +49,15 @@ assert(front >= 880 and rear >= 739)
 for _, x in ipairs({-48, 0, 48}) do world.grid:at(x,0) end
 path = walk(world, Game.radius, true)
 for _, door in pairs(world.objects.entrances) do
-    check(door.x, door.z, door.sin, door.cos, 0.52)
-    playable = playable + 1
+    if Airfield.contains(door.x, door.z) then
+        -- Secure thresholds have a clear landing on both sides, but no public path to the street.
+        for side = -1, 1, 2 do
+            assert(not world:blocked(door.x + side*door.sin, door.z + side*door.cos, Game.radius))
+        end
+    else
+        check(door.x, door.z, door.sin, door.cos, 0.52)
+        playable = playable + 1
+    end
 end
 -- Room doors are indexed by floor. The motel walk test continues upstairs from both landings.
 assert(playable >= 51 and #world.objects.motelDoors == 20)

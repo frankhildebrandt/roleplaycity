@@ -101,8 +101,25 @@ local function elevated(l)
     end
 end
 
+local function airport(l)
+    local s = l.scale
+    local function area(x,z,w,d,color)
+        overlay.rect(l.ox+x*s,l.oy+z*s,w*s,d*s,0,color)
+    end
+    area(-370,13056,602,264,0x6a765f)
+    area(-108,13104,304,74,0x969892)
+    area(-312,13178,484,14,0xa9a498)
+    for _,x in ipairs({-312,158}) do area(x,13192,14,48,0xa9a498) end
+    area(-340,13240,540,30,0x41494b)
+    for x=-324,185,32 do area(x,13253,16,4,0xd3cdbf) end
+    area(48,13056,72,48,0x384854)
+    area(-76,13066,58,38,0x384854)
+    area(-8,13074,22,30,0x384854)
+end
+
 return function(l)
     inlets(l)
+    airport(l)
     streets(l)
     roofs(l,Oldtown.houses)
     roofs(l,Infill.houses)

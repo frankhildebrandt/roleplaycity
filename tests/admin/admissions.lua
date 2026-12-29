@@ -1,6 +1,11 @@
 -- Exercise the actual ENet owner channel against a local gateway record, including live withdrawal.
 return function(server, client, name, path, write, await)
     local p, inbox = server.sim.players[client.id], client.inbox
+    -- The admin flight and car tests need an outdoor plaza after admission.
+    assert(require("games.linden.klint.airport.airfield").contains(p.x, p.z))
+    p.x, p.z, p.yaw = -0.5, 6.35, -0.15
+    server.sim.world.occupants:update(p)
+    server.sim.interest:update(p)
     local function send(action, condition)
         client:action("app admin " .. action)
         await(client, condition)
