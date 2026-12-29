@@ -107,6 +107,7 @@ end
 local function streaming()
     local grid = Grid.new(48, 512, function() end)
     local tiles = Tiles.new(grid, {tile = function() return mesh("tile") end})
+    assert(tiles.now == 0, "A stationary scene needs a valid fade time before streaming")
     local horizon, point = Horizon.new(), {x = 0, y = 2, z = 0}
     local function step(x, warmup, shared)
         point.x = x

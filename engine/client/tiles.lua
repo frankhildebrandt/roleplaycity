@@ -11,7 +11,7 @@ function Tiles.new(grid, scenery)
     return setmetatable({
         cache = scenery.cacheBytes and Cache.new(scenery.cacheBytes),
         grid = grid, scenery = scenery, loaded = {}, queue = {}, range = 2, detail = 2, lod = 1,
-        fades = {}, transition = 0,
+        fades = {}, transition = 0, now = 0,
     }, Tiles)
 end
 
