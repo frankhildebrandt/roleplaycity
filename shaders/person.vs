@@ -105,5 +105,5 @@ void main() {
     uv = vertexTexCoord;
     secondary = vertexTexCoord2;
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
-    gl_ClipDistance[0] = mirrorDistance(offset.y + origin.y - 0.025);
+    gl_ClipDistance[0] = mirrorDistance(offset);
 }

@@ -150,7 +150,7 @@ return function(fleet, renderer, camera, shadow, lod)
     for _, car in pairs(fleet.list) do
         local dx, dz = car.x - eye.x, car.z - eye.z
         local d2 = dx*dx + dz*dz + (Chassis.bodyY(car) - eye.y)^2
-        if (shadow or camera.reflected) and d2 < 12^2 then
+        if (shadow or camera.reflected) and not camera.lamp and d2 < 12^2 then
             Lights.contacts(renderer, car, slope(fleet, car))
         end
         if fleet.studio then

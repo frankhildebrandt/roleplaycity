@@ -28,5 +28,5 @@ void main() {
     vec2 focal = vec2(length(vec3(viewProjection[0][0], viewProjection[1][0], viewProjection[2][0])),
                       length(vec3(viewProjection[0][1], viewProjection[1][1], viewProjection[2][1])));
     gl_Position = center + vec4(corner * size * focal, 0.0, 0.0);
-    gl_ClipDistance[0] = mirrorDistance(position.y);
+    gl_ClipDistance[0] = mirrorDistance(position - origin);
 }

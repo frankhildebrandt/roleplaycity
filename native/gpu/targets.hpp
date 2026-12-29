@@ -21,8 +21,10 @@ class Targets {
     // Also record the colour of every surface, so light can bounce to its neighbours.
     void recordAlbedo(bool enabled) { formats.albedo = enabled; }
     Surfaces surfaces() const { return {screen.depth.get(), screen.motion.get(), screen.albedo.get()}; }
-    bool reflect(float elevation, Uint32 maxWidth);
-    Vector2 reflectionPlane();
+    // Draw the next scene into a mirror image of this size. The scene after it can show the image once.
+    bool reflect(Extent size);
+    // What the current scene knows about the image: -1 while drawing it, 1 for display values, 2 for light.
+    float reflected();
     SDL_GPUTexture* reflection() const { return drawing || !valid ? nullptr : mirror.color.get(); }
     // The next begin() writes this format. The mirror image follows its own setting.
     Target format(bool collectsLight) const;
@@ -43,7 +45,6 @@ class Targets {
     void resize(Pair& pair, Uint32 width, Uint32 height, bool withColor, Uint32 layers);
     Pair screen, direct, mirror;
     Target formats;
-    float height{};
     bool drawing{}, valid{}, ready{};
     PassHandle pass;
 };

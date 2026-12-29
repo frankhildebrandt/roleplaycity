@@ -56,6 +56,8 @@ if arg[2] == "polish" then return require("tests.polish") end
 if arg[2] == "bounce" then return require("tests.bounce") end
 if arg[2] == "mirrors" then return require("tests.mirrors") end
 if arg[2] == "panes" then return require("tests.panes") end
+if arg[2] == "looking_glass" then return require("tests.looking_glass") end
+if arg[2] == "spots" then return require("tests.spots") end
 if arg[2] == "lit_signs" then return require("tests.lit_signs") end
 if arg[2] == "gorge" then return require("tests.gorge") end
 if arg[2] == "skyline" then return require("tests.skyline") end

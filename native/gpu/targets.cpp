@@ -50,19 +50,17 @@ void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor, Uint32 laye
     pair = std::move(resized);
 }
 
-bool Targets::reflect(float elevation, Uint32 maxWidth) {
-    const auto w = std::min(width(), maxWidth);
-    if (!w) return false;
-    resize(mirror, w, std::max(1u, w * gpu::height() / width()), true, 1);
-    height = elevation;
+bool Targets::reflect(Extent size) {
+    if (!size.w || !size.h) return false;
+    resize(mirror, size.w, size.h, true, 1);
     drawing = true;
     return true;
 }
 
-Vector2 Targets::reflectionPlane() {
+float Targets::reflected() {
     valid = std::exchange(ready, false);
     const float content = mirror.format == lightFormat ? 2.0f : 1.0f;
-    return {height, drawing ? -1.0f : valid ? content : 0.0f};
+    return drawing ? -1.0f : valid ? content : 0.0f;
 }
 
 Target Targets::format(bool collectsLight) const {

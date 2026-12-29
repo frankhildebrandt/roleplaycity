@@ -1,6 +1,7 @@
 local Tiles = require("engine.client.tiles")
 local Objects = require("engine.client.objects")
 local Lens = require("engine.client.lens")
+local Mirrors = require("engine.client.mirrors")
 local Shadows = require("engine.client.shadows")
 local shader = require("engine.client.shader")
 local sight = require("engine.client.sight")
@@ -17,6 +18,7 @@ function Scene.new(world, style, fonts)
         renderer = Renderer.new(style.shadowSize, shader),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         shadows = Shadows.new(style.shadowSize),
+        mirrors = world.objects and style.scenery.mirrors and Mirrors.new(style.scenery.mirrors),
     }, Scene)
 end
 
@@ -134,12 +136,59 @@ local function mirrored(camera, plane)
             centerX = camera.centerX, reflected = true}
 end
 
+-- The camera behind the wall that looks through the glass. Its image is mirrored left to right.
+local function behind(glass, camera)
+    local nx, nz = glass.nx, glass.nz
+    local function reflect(point, distance)
+        return {x = point.x - 2 * distance * nx, y = point.y, z = point.z - 2 * distance * nz}
+    end
+    local eye, target = camera.eye, camera.target
+    local ahead = (target.x - eye.x) * nx + (target.z - eye.z) * nz
+    local result = {eye = reflect(eye, glass.depth), target = reflect(target, glass.depth + ahead), reflected = true}
+    result.yaw = math.atan2(result.target.x - result.eye.x, result.eye.z - result.target.z)
+    return result
+end
+
+function Scene:fov()
+    return self.graphics and self.graphics.fov or self.style.fov
+end
+
+-- Only a mirror nearby costs a pass. It takes the place of the wet street for that frame.
+function Scene:mirror(player, actors, camera, time, climate, widest)
+    if not self.mirrors or camera.overview or camera.centerX then return false end
+    local width, height = window.size()
+    local glass = self.mirrors:update(self.world, self.objects.nearby, camera, self:fov(), width / height, time)
+    if not glass then return false end
+    local view = behind(glass, camera)
+    if not self.renderer:beginGlass(glass, view, self:fov(), widest, climate and climate.seconds or time,
+                                    self.horizon and self.horizon.farPlane or self.style.farPlane) then return false end
+    self:contents(player, actors, view, time, climate)
+    self.renderer:endReflection()
+    return true
+end
+
+function Scene:reflections(player, actors, camera, time, climate)
+    if self.graphics and not self.graphics.reflections then return end
+    local widest = self.graphics and self.graphics.mirror or 640
+    if self:mirror(player, actors, camera, time, climate, widest) then return end
+    local water = self.style.scenery.reflection
+    local plane = water and water(self.world, player, climate)
+    if plane and self.renderer:beginReflection(plane, widest) then
+        self:colorPass(player, actors, mirrored(camera, plane), time, climate)
+        self.renderer:endReflection()
+    end
+end
+
 function Scene:colorPass(player, actors, camera, time, climate)
     local renderer, style = self.renderer, self.style
     local eye, target = camera.eye, camera.target
-    local fov = self.graphics and self.graphics.fov or style.fov
-    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, fov, style.sky, style.horizon,
+    renderer:begin(eye.x, eye.y, eye.z, target.x, target.y, target.z, self:fov(), style.sky, style.horizon,
                    self.world.environment and climate.seconds or time, self.horizon and self.horizon.farPlane or style.farPlane, camera.centerX)
+    self:contents(player, actors, camera, time, climate)
+end
+
+function Scene:contents(player, actors, camera, time, climate)
+    local renderer = self.renderer
     self:draw(player, actors, camera, time, false)
     if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars) end
     renderer:halos()
@@ -195,13 +244,7 @@ function Scene:render(player, actors, camera, time, guides)
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
     renderer:illuminate(player.x, camera.eye.y, player.z)
     self.shadows:draw(self, player, actors, camera, sun, time)
-
-    local reflections = not self.graphics or self.graphics.reflections
-    local plane = reflections and style.scenery.reflection and style.scenery.reflection(self.world, player, climate)
-    if plane and renderer:beginReflection(plane, self.graphics and self.graphics.mirror or 640) then
-        self:colorPass(player, actors, mirrored(camera, plane), time, climate)
-        renderer:endReflection()
-    end
+    self:reflections(player, actors, camera, time, climate)
     for _, avatar in pairs(self.avatars) do
         if avatar.contacts then avatar:contacts(renderer, camera.eye) end
     end

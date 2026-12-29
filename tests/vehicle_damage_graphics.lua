@@ -66,8 +66,8 @@ end
 
 -- Each row shows both participants in a single perpendicular collision at 72 km/h.
 local function collision(samples, first, second, mass, otherMass)
-    local a = {x = 0, z = 0, yaw = 0, speed = 20, spec = models[first]}
-    local b = {x = 0, z = -a.spec.halfLength-models[second].halfWidth, yaw = math.pi/2,
+    local a = {x = 0, y = 0, z = 0, yaw = 0, speed = 20, spec = models[first]}
+    local b = {x = 0, y = 0, z = -a.spec.halfLength-models[second].halfWidth, yaw = math.pi/2,
                speed = 0, spec = models[second]}
     local fleet = {list = {a, b}, world = {grid = {edge = 64}}}
     local blocked, hit = Collision.blocked(fleet, a, 0, 0, -0.01, 0)

@@ -7,6 +7,8 @@
 #include "program.hpp"
 #endif
 
+#include "spots.hpp"
+
 #include <array>
 #include <optional>
 #include <vector>
@@ -17,6 +19,7 @@ namespace rpc {
 class LampShadows {
   public:
     static constexpr int faces = 6;
+    static_assert(faces == Spots::layer);
 
     // A place in the atlas. The shadow and the wider reach of the light fade in once it has been drawn.
     struct Place {
@@ -44,6 +47,8 @@ class LampShadows {
 #ifdef RPC_GPU
     // The caller ends each face's pass before starting the next one.
     SDL_GPURenderPass* begin(int place, int face) const;
+    // Cones share one more layer behind the faces of the cubes.
+    SDL_GPURenderPass* beginSpot(int place) const;
     SDL_GPUTexture* texture() const { return atlas.texture(); }
     static constexpr SDL_GPUTextureFormat format() { return gpu::LampAtlas::format; }
 #else

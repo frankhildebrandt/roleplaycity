@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1584 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1616 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
@@ -136,7 +136,7 @@ geradem Alpha.
 
 | SDL-Slot | Block | Größe | Reihenfolge |
 |---|---|---|---|
-| 0 | Lamps | 12 272 Byte | Zwei `vec4` für Gitterecke und Zellgröße, dann 255 Lampen à 48 Byte |
+| 0 | Lamps | 13 424 Byte | Zwei `vec4` für Gitterecke und Zellgröße, 24 Kegel à 48 Byte, dann 255 Lampen à 48 Byte |
 | 1 | Cells | 2 097 152 Byte | 131 072 Einträge à `uvec4` mit 16 Lampen-IDs |
 
 In einer Lampe liegen `position`, `core`, `light`, `edge`, `place`, `shade`, `halo`, `distant`
@@ -150,6 +150,11 @@ Scissor oben links bei `(128 * (place % 12), 128 * (place / 12))` mit ganzzahlig
 Der Shader dreht Y nur innerhalb der 128 × 128 großen Kachel um. Die Lage mit LOAD und STORE
 öffnen, `cycle = false`, mit `screen.vs` und `depth.fs` bei aktiviertem Tiefenschreiben und
 Vergleich ALWAYS die Kachel auf 1 setzen, dann die Schattenwerfer zeichnen.
+
+Lage 6 gehört den Kegeln, etwa den Scheinwerfern. Sie hat vier Kacheln von 768 × 768 Texeln, die
+in jedem Bild neu entstehen. `Spots::clip` behält nah 0,3, fern liegt die Reichweite. Eine Lampe mit
+`place` unter -1,5 verweist mit `-2 - place` auf ihren Kegel. Der Shader bildet mit `axis` und `right`
+dieselben Achsen wie die Matrix.
 
 ## HDR und Entwicklung
 

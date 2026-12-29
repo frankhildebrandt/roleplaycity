@@ -1,4 +1,5 @@
 -- Collect the mesh without a window. Curved primitives use conservative bounds.
+local clear = require("games.linden.vehicles.glass").clear
 local Mesh = {}
 Mesh.__index = Mesh
 
@@ -50,7 +51,9 @@ function Mesh:oval(x, y, z, a, b, c, n, color)
     self:part({x-a,y-b,z-c}, {x+a,y+b,z+c}, color, n*(math.floor(n/2)-1)*2)
 end
 
+-- Clear glass blocks no view.
 function Mesh:triangle(x, y, z, u, v, w, p, q, r, color)
+    if color == clear then return end
     local lo = {math.min(x,u,p), math.min(y,v,q), math.min(z,w,r)}
     local hi = {math.max(x,u,p), math.max(y,v,q), math.max(z,w,r)}
     local a, b, c = u-x, v-y, w-z

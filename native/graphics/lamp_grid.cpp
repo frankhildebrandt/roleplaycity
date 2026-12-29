@@ -26,6 +26,14 @@ float strength(const rpc::LampSphere& lamp, Vector3 point) {
 } // namespace
 
 namespace rpc {
+// Compare the sphere around a cell with the cone.
+bool LampSphere::Beam::lights(Vector3 center, float size) const {
+    const auto ray = center - apex;
+    const float along = Vector3DotProduct(ray, cone.axis), around = 0.87f * size;
+    const float aside = std::sqrt(std::max(0.0f, Vector3LengthSqr(ray) - along * along)) - cone.twin;
+    return along > -around && aside - cone.slope * along < around * std::sqrt(1 + cone.slope * cone.slope);
+}
+
 LampGrid::LampGrid() : cells(sizes.size() * layers * side * side) {
 #ifndef RPC_GPU
     glGenTextures(1, &texture);
@@ -39,18 +47,46 @@ LampGrid::LampGrid() : cells(sizes.size() * layers * side * side) {
     glActiveTexture(GL_TEXTURE0);
 #endif
     rebuild({}, {});
+    publish();
 }
 
-void LampGrid::rebuild(Vector3 viewer, const std::vector<LampSphere>& lamps) {
+void LampGrid::rebuild(Vector3 viewer, std::vector<LampSphere> fixed) {
+    lamps = std::move(fixed);
+    fixedCount = lamps.size();
+    touched.clear();
     for (auto& list : cells)
         list.fill(none);
     for (int level = 0; level < static_cast<int>(sizes.size()); ++level) {
         const float size = sizes[level];
         const auto corner = [&](float value, int count) { return (std::round(value / size) - count / 2) * size; };
         places[level] = {corner(viewer.x, side), corner(viewer.y, layers), corner(viewer.z, side), size};
-        for (size_t i = 0; i < lamps.size(); ++i)
-            insert(level, static_cast<uint8_t>(i), lamps);
+        for (size_t i = 0; i < lamps.size(); ++i) {
+            const auto index = static_cast<uint8_t>(i);
+            insert(level, index, [&](size_t cell, Vector3 center) { put(cells[cell], index, center); });
+        }
     }
+}
+
+bool LampGrid::move(const std::vector<LampSphere>& moving) {
+    const bool cleared = !touched.empty();
+    for (auto it = touched.rbegin(); it != touched.rend(); ++it)
+        cells[it->first] = it->second;
+    touched.clear();
+    lamps.resize(fixedCount);
+    lamps.insert(lamps.end(), moving.begin(), moving.end());
+    for (int level = 0; level < static_cast<int>(sizes.size()); ++level) {
+        for (size_t i = fixedCount; i < lamps.size(); ++i) {
+            const auto index = static_cast<uint8_t>(i);
+            insert(level, index, [&](size_t cell, Vector3 center) {
+                touched.emplace_back(cell, cells[cell]);
+                put(cells[cell], index, center);
+            });
+        }
+    }
+    return cleared || !touched.empty();
+}
+
+void LampGrid::publish() const {
 #ifndef RPC_GPU
     glActiveTexture(GL_TEXTURE0 + lampCellUnit);
     glBindTexture(GL_TEXTURE_3D, texture);
@@ -60,7 +96,8 @@ void LampGrid::rebuild(Vector3 viewer, const std::vector<LampSphere>& lamps) {
 #endif
 }
 
-void LampGrid::insert(int level, uint8_t index, const std::vector<LampSphere>& lamps) {
+// Visit every cell that the light reaches.
+template <class Visit> void LampGrid::insert(int level, uint8_t index, Visit visit) {
     const auto& lamp = lamps[index];
     const auto& grid = places[level];
     const float size = grid.w, reach = lamp.reach;
@@ -76,14 +113,15 @@ void LampGrid::insert(int level, uint8_t index, const std::vector<LampSphere>& l
                 if (dy + dz + gap(at.x, static_cast<float>(x), 1) > r * r) continue;
                 const Vector3 center{grid.x + (x + 0.5f) * size, grid.y + (y + 0.5f) * size,
                                      grid.z + (z + 0.5f) * size};
-                put(cells[((level * layers + y) * side + z) * side + x], index, center, lamps);
+                if (lamp.beam && !lamp.beam->lights(center, size)) continue;
+                visit(((level * layers + y) * side + z) * side + x, center);
             }
         }
     }
 }
 
 // A full list drops the lamp that adds the least light to its cell.
-void LampGrid::put(List& list, uint8_t index, Vector3 center, const std::vector<LampSphere>& lamps) {
+void LampGrid::put(List& list, uint8_t index, Vector3 center) const {
     if (const auto free = std::find(list.begin(), list.end(), none); free != list.end()) {
         *free = index;
         return;

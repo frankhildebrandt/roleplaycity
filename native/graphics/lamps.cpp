@@ -1,14 +1,13 @@
 #include "lamps.hpp"
 
 #include <algorithm>
-#include <numeric>
 
 namespace {
 // Rooms fade out where their walls have long hidden the light. Street lamps stay visible for miles.
 constexpr float roomFade = 85, roomLimit = 110;
 
 // Multiples of the radius that the game assigns to a lamp.
-constexpr float closed = 1.0f, furnished = 1.9f, outside = 2.7f, core = 0.35f;
+constexpr float closed = 1.0f, furnished = 1.9f, outside = 2.7f, core = 0.35f, thrown = 0.3f;
 
 // The visible cone below a street lamp ends about where it meets the pavement.
 constexpr float coneReach = 0.5f, coneEdge = 0.77f;
@@ -34,6 +33,17 @@ float distanceTo(const rpc::Lamp& lamp, Vector3 viewer) {
     return Vector3Distance(lamp.position, viewer);
 }
 
+rpc::Spots::Caster caster(const rpc::Lamp& lamp) {
+    return {lamp.position, lamp.radius, *lamp.cone};
+}
+
+rpc::LampSphere sphere(const rpc::Lamp& lamp) {
+    const float power = Vector3Length(lamp.light);
+    if (!lamp.cone) return {lamp.position, reachOf(lamp, 1), power};
+    const float middle = lamp.cone->middle(lamp.radius);
+    return {lamp.position + lamp.cone->axis * middle, middle, power, rpc::LampSphere::Beam{lamp.position, *lamp.cone}};
+}
+
 bool sameFixture(const rpc::Lamp& a, const rpc::Lamp& b) {
     return a.radius == b.radius && a.mount == b.mount && Vector3DistanceSqr(a.position, b.position) < 0.0001f;
 }
@@ -53,23 +63,31 @@ Lamps::Lamps() {
 
 void Lamps::publish(Vector3 viewer) {
     if (submitted.empty() && known.empty()) return;
+    const auto first = std::stable_partition(submitted.begin(), submitted.end(),
+                                             [](const Lamp& lamp) { return lamp.mount != Mount::moving; });
+    still = size_t(first - submitted.begin());
     const bool changed = rearranged(viewer);
     if (changed) arrange(viewer);
+    order.resize(assigned.size());
+    const bool moved = grid.move(choose(still, submitted.size(), mobile, viewer));
     cubes.advance();
     block.grid = grid.corners();
     if (order.empty()) block.grid[0].w = 0;
     for (size_t i = 0; i < order.size(); ++i)
-        block.lamps[i] = entry(submitted[order[i]], assigned[i], viewer);
+        block.lamps[i] = entry(submitted[order[i]], i < assigned.size() ? assigned[i] : -1, viewer);
+    aim(viewer);
     const auto size = offsetof(Block, lamps) + order.size() * sizeof(Entry);
+    const bool uploadGrid = changed || moved;
 #ifdef RPC_GPU
-    const bool uploadGrid = changed && !order.empty();
     buffers.publish(blockBytes().first(size), uploadGrid ? grid.lists() : std::span<const std::byte>{});
 #else
+    if (uploadGrid) grid.publish();
     glBindBuffer(GL_UNIFORM_BUFFER, buffer);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, static_cast<GLsizeiptr>(size), &block);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 #endif
     known.swap(submitted);
+    knownStill = still;
     submitted.clear();
 }
 
@@ -94,41 +112,62 @@ float Lamps::reach(int place) const {
 
 // Brightness changes every frame at dusk. Only other fixtures or some steps need a new selection.
 bool Lamps::rearranged(Vector3 viewer) const {
-    return Vector3DistanceSqr(viewer, anchor) > 64 || submitted.size() != known.size() ||
-           !std::equal(submitted.begin(), submitted.end(), known.begin(), sameFixture);
+    return Vector3DistanceSqr(viewer, anchor) > 64 || still != knownStill ||
+           !std::equal(submitted.begin(), submitted.begin() + still, known.begin(), sameFixture);
+}
+
+// Append the nearest lamps of a range to the order.
+std::vector<LampSphere> Lamps::choose(size_t from, size_t to, size_t count, Vector3 viewer) {
+    std::vector<size_t> found;
+    for (size_t i = from; i < to; ++i)
+        if (open(submitted[i]) || distanceTo(submitted[i], viewer) <= roomLimit + 8) found.push_back(i);
+    std::stable_sort(found.begin(), found.end(), [&](size_t a, size_t b) {
+        return distanceTo(submitted[a], viewer) < distanceTo(submitted[b], viewer);
+    });
+    if (found.size() > count) found.resize(count);
+    std::vector<LampSphere> spheres;
+    for (const auto i : found) spheres.push_back(sphere(submitted[i]));
+    order.insert(order.end(), found.begin(), found.end());
+    return spheres;
 }
 
 void Lamps::arrange(Vector3 viewer) {
     anchor = viewer;
-    order.resize(submitted.size());
-    std::iota(order.begin(), order.end(), 0);
-    std::erase_if(order, [&](size_t i) {
-        return !open(submitted[i]) && distanceTo(submitted[i], viewer) > roomLimit + 8;
-    });
-    std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
-        return distanceTo(submitted[a], viewer) < distanceTo(submitted[b], viewer);
-    });
-    if (order.size() > limit) order.resize(limit);
-
+    order.clear();
+    grid.rebuild(viewer, choose(0, still, limit - mobile, viewer));
     std::vector<Vector3> fixed;
-    std::vector<LampSphere> spheres;
-    for (const auto i : order) {
-        const auto& lamp = submitted[i];
-        if (lamp.mount != Mount::moving) fixed.push_back(lamp.position);
-        spheres.push_back({lamp.position, reachOf(lamp, 1), Vector3Length(lamp.light)});
-    }
+    for (const auto i : order) fixed.push_back(submitted[i].position);
     cubes.assign(fixed);
-    if (!spheres.empty()) grid.rebuild(viewer, spheres);
     assigned.clear();
     for (const auto i : order)
         assigned.push_back(cubes.find(submitted[i].position).value_or(-1));
+}
+
+// Cones follow the order of their lamps. A lamp names its cone below the number for none.
+void Lamps::aim(Vector3 viewer) {
+    std::vector<size_t> aimed;
+    for (size_t i = 0; i < order.size(); ++i)
+        if (submitted[order[i]].cone) aimed.push_back(i);
+    const auto away = [&](size_t i) { return Spots::distance(caster(submitted[order[i]]), viewer); };
+    std::stable_sort(aimed.begin(), aimed.end(), [&](size_t a, size_t b) { return away(a) < away(b); });
+    cones.clear();
+    const float next = aimed.size() > Spots::pictures ? away(aimed[Spots::pictures]) : INFINITY;
+    for (const auto i : aimed) {
+        if (cones.full()) {
+            block.lamps[i].light = {};
+            continue;
+        }
+        const int index = cones.count();
+        block.spots[index] = cones.add(caster(submitted[order[i]]), viewer, next);
+        block.lamps[i].place = float(-2 - index);
+    }
 }
 
 Lamps::Entry Lamps::entry(const Lamp& lamp, int place, Vector3 viewer) const {
     const float shade = place < 0 ? 0 : cubes.place(place).strength;
     const float visible = open(lamp) ? 1 : 1 - smoothstep(roomFade, roomLimit, distanceTo(lamp, viewer));
     const float gain = lamp.mount == Mount::room ? bounce : 1;
-    const float reach = reachOf(lamp, shade), half = core * lamp.radius;
+    const float reach = reachOf(lamp, shade), half = (lamp.cone ? thrown : core) * lamp.radius;
     return {lamp.position,
             1 / (half * half),
             lamp.light * visible * gain,

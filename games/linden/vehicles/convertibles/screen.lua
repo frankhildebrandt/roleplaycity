@@ -1,10 +1,12 @@
 local Panels = require("games.linden.vehicles.convertibles.panels")
+local Glass = require("games.linden.vehicles.glass")
 local profiles = require("games.linden.vehicles.convertibles.profiles")
 local seal, mirror, nickel = 0x18272f, 0x99b9c3, 0xd5d9cd
 
 local function glass(g, model, level, paint)
     local y, z, top, endZ = model.screenY, model.screenZ, model.spec.height-0.09, model.header
     local frame = model.sport and paint or nickel
+    Glass.across(g, true, {0.768,y,z}, {0.675,top,endZ})
     for sign = -1, 1, 2 do
         local x, upper = sign*0.768, sign*0.675
         g:tube(x,y,z, upper,top+0.013,endZ, 0.049,0.038,level == 0 and 10 or 5,frame)

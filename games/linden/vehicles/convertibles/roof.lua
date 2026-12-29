@@ -1,10 +1,11 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Panels = require("games.linden.vehicles.convertibles.panels")
+local Glass = require("games.linden.vehicles.glass")
 local canopy = require("games.linden.vehicles.convertibles.canopy")
 local sin, cos, atan2 = math.sin, math.cos, math.atan2
 local seal = 0x222c34
 
--- The two tapered pillars leave a full opening between the upper and lower bows.
+-- The rear window hangs between two tapered pillars and folds with them.
 local function bow(g, h, z, level, accent)
     local lower = {{0.559,-0.032,0}, {0.737,-0.035,-0.025}, {0.726,0,0.04}, {0.56,0,0.04}}
     local upper = {{0.495,h,z}, {0.694,h,z-0.012}, {0.643,h+0.052,z+0.046}, {0.501,h+0.056,z+0.052}}
@@ -25,6 +26,7 @@ local function bow(g, h, z, level, accent)
     if level == 0 then Panels.header(g, 0.602,h+0.038,z+0.018, 0.032,0.029,accent)
     else g:box(0,h+0.03,z+0.018, 1.28,0.067,0.056,accent) end
     if level == 2 then return end
+    Glass.across(g, false, {0.56,0,0.02}, {0.497,h+0.02,z+0.02})
     g:box(0,-0.015,0, 1.418,0.05,0.024,accent)
     if level == 0 then
         g:tube(-0.608,h,z, 0.608,h,z, 0.038,0.038,12,seal)

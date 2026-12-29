@@ -3,6 +3,7 @@
 #include "beams.hpp"
 #include "lamp_grid.hpp"
 #include "lamp_shadows.hpp"
+#include "spots.hpp"
 
 #ifdef RPC_GPU
 #include <SDL3/SDL_timer.h>
@@ -17,18 +18,22 @@ namespace rpc {
 // Lamps in the open carry farther and show a halo. Lamps on the move, like those of cars, cast no shadow.
 enum class Mount { room, open, moving };
 
-// A point light in linear colour.
+// A lamp in linear colour. Without a cone it shines in all directions.
 struct Lamp {
     Vector3 position;
     float radius;
     Vector3 light;
     Mount mount;
+    std::optional<Cone> cone{};
 };
 
 // Collects the lamps of a frame and hands the nearest ones to every program.
 class Lamps {
   public:
-    static constexpr int limit = 255;
+    // The moving lamps have places of their own, so a passing car leaves the lists of all others alone.
+    static constexpr int limit = 255, mobile = 32;
+    // Bytes before the first lamp in shaders/lamp_block.glsl.
+    static constexpr size_t head = 2 * sizeof(Vector4) + Spots::limit * sizeof(Spots::Entry);
 
     Lamps();
     Lamps(const Lamps&) = delete;
@@ -60,6 +65,7 @@ class Lamps {
 #endif
     float reach(int place) const;
     LampShadows& shadows() { return cubes; }
+    Spots& spots() { return cones; }
 
   private:
     // Mirrors the structure in shaders/lamp_block.glsl.
@@ -72,19 +78,24 @@ class Lamps {
     };
     struct Block {
         std::array<Vector4, 2> grid;
+        std::array<Spots::Entry, Spots::limit> spots;
         std::array<Entry, limit> lamps;
     };
-    static_assert(sizeof(Block) == 32 + limit * 48);
+    static_assert(sizeof(Entry) == 48 && offsetof(Block, lamps) == head);
     static_assert(offsetof(Entry, light) == 16 && offsetof(Entry, place) == 32);
 
     bool rearranged(Vector3 viewer) const;
     void arrange(Vector3 viewer);
+    std::vector<LampSphere> choose(size_t from, size_t to, size_t count, Vector3 viewer);
+    void aim(Vector3 viewer);
     Entry entry(const Lamp& lamp, int place, Vector3 viewer) const;
 
     LampGrid grid;
     LampShadows cubes;
+    Spots cones;
     Block block{};
     std::vector<Lamp> submitted, known, fixtures;
+    size_t still = 0, knownStill = 0; // lamps before the first moving one
     std::vector<size_t> order;
     std::vector<int> assigned;
     Vector3 anchor{};

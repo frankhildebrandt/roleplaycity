@@ -54,10 +54,11 @@ end
 
 Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argument kennzeichnet Lampen im Freien. Sie reichen weiter, bleiben auf große Entfernung sichtbar und haben einen Lichthof, der bei Regen und Nebel wächst.
 
-- Gleichzeitig leuchten bis zu 255 Lampen, die nächsten zuerst. In jeder Zelle von 4 m Kantenlänge, weiter außen von 16 m, wirken bis zu 16 davon. Das Zellraster steht fest in der Welt. Drehen und Gehen verändern die Auswahl nicht sprunghaft.
+- Gleichzeitig leuchten bis zu 223 feste und 32 bewegte Lampen, die nächsten zuerst. In jeder Zelle von 4 m Kantenlänge, weiter außen von 16 m, wirken bis zu 16 davon. Das Zellraster steht fest in der Welt. Drehen und Gehen verändern die Auswahl nicht sprunghaft.
 - Die 144 nächsten Lampen haben ab Detailstufe 2 einen Tiefenwürfel ihrer Umgebung. Ihr Licht endet an Wänden und erreicht dafür fast den doppelten Radius. Pro Bild entsteht höchstens ein Würfel, nach acht Sekunden wird er erneuert.
 - Ohne Tiefenwürfel endet das Licht am angegebenen Radius. Wähle ihn deshalb nicht größer als den Raum.
-- Für Licht, das sich bewegt, etwa an einem Auto, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
+- Für Licht, das sich bewegt, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
+- Licht in eine Richtung gibt `renderer:spotLight(x, y, z, dx, dy, dz, range, slope, rgb, power, shape)`, etwa für Scheinwerfer und Taucherlampen. `slope` ist die halbe Breite in 1 m Entfernung. In `shape` steht optional mit `lift` die Steigung der Linie, über der es dunkel bleibt, mit `twin` der halbe Abstand zweier Scheinwerfer und mit `stop` die Strecke bis zur ersten Wand.
 
 ## Materialien
 
@@ -80,12 +81,16 @@ local wood = Materials.palette(Materials.planks, {frame = 0x6b4630, boards = {0x
 g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
 ```
 
-- Von vorn bedeckt das Spiegelbild gut drei Prozent, bei flachem Blick bis zu 60. Draußen zeigt es Himmel und Straße, drinnen den beleuchteten Raum. Die Farbe tönt nur das Spiegelbild, eine dunkle schwächt es ab.
+- Von vorn bedeckt das Spiegelbild gut drei Prozent, bei flachem Blick bis zu 60. Draußen zeigt es Himmel und Straße, drinnen den beleuchteten Raum. Weiß ist klares Glas. Je dunkler die Farbe, desto weniger Licht kommt durch. Den Farbton selbst zeigt das Glas nicht.
 - Die Scheibe wirft keinen Schatten und hält weder Licht noch Regen auf. Ein Glasdach braucht deshalb eigene Sprossen oder ein zweites, deckendes Bauteil.
 - Der Renderer zeichnet alle Scheiben nach der Umgebung und den Figuren, die fernste zuerst. Er sortiert ganze Meshes. Stehen in einem Mesh mehrere Scheiben hintereinander, zählt die Reihenfolge der Aufrufe, der Unterschied ist kaum zu sehen.
 - Begehbar wird ein Durchgang dadurch nicht. Kollision kommt wie bei jeder Wand aus dem Weltmodell.
 - An Gegenständen in der Hand und in GLB-Modellen gibt es das Material nicht. Die OpenGL-Referenz lässt Scheiben weg.
 - Drei Schaufenster in Klint kosteten bei 2.560 × 1.600 Pixeln 0,2 bis 0,4 ms, am meisten formatfüllend aus einem Laden mit Lampen.
+
+**Fahrzeuge** haben getönte Scheiben aus [glass.lua](../games/linden/vehicles/glass.lua). Jede Fläche zeigt nur nach außen, am Steuer liegt deshalb nichts vor dem Blick auf die Straße. Ab der dritten Detailstufe ist das Glas deckend. Zwanzig geparkte Autos kosteten mit Scheiben bis zu 0,15 ms mehr.
+
+**Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und die Fenster aller Häuser mit Eingang haben klares Glas. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
 
 ### Leuchtende Schriftzüge
 
@@ -189,6 +194,42 @@ Mit **O → Licht → Spiegelungen auf Glas und Lack** zeigt ein Autodach nachts
 Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
 
 Autolack hat das Material `lacquer` mit der Kennung `0x3d`. Der Klarlack und die Metallflocken wirken mit **Oberflächenglanz**, die Umgebung darin kommt mit den Spiegelungen dazu. Ohne HDR sind sie abgeschaltet.
+
+### Spiegel an der Wand
+
+In Salon, Umkleiden, Bädern und Garderobe siehst du dich im Spiegel, dazu den Raum hinter dir und alle anderen Personen. Das gehört zu **O → Grafik → Spiegelungen** und kommt ohne HDR aus. Auf **Niedrig** bleibt die gemalte Spiegelfläche.
+
+Eine zweite Kamera steht spiegelbildlich hinter der Wand und schaut durch das Glas zurück. Sie zeichnet nur den Ausschnitt, den der Spiegel im Bild einnimmt. Damit ist das Spiegelbild so fein wie die übrige Szene, auch bei flachem Blick entlang der Wand. [looking_glass.hpp](../native/graphics/looking_glass.hpp) berechnet Projektion und Bildgröße, [looking_glass.glsl](../shaders/looking_glass.glsl) setzt das Bild auf das Glas.
+
+[mirrors.lua](../engine/client/mirrors.lua) zeichnet pro Frame höchstens ein Spiegelbild. Es gewinnt der Spiegel, der im Bild am größten ist. Nebeneinander hängende Spiegel an derselben Wand teilen sich ein Bild. Stehen zwei Wände zur Wahl, blendet das alte Bild in 0,2 Sekunden aus und das neue ein. Ab 10 m Entfernung wird es schwächer, bei 12 m endet es. Verdeckte Spiegel und Spiegel auf anderen Stockwerken kosten nichts.
+
+Ein neues Modell mit Spiegel braucht eine Zeile in [scenery/mirrors.lua](../games/linden/scenery/mirrors.lua) mit der Tiefe des Glases und seinen Kanten. Das Glas muss senkrecht stehen und eben sein. Gemalte Glanzstreifen bis 1 cm davor verschwinden unter dem Bild.
+
+Im Spiegel fehlen Umgebungsschatten, Abpralllicht und die Buchstaben, die erst nach der Szene über Schilder gezeichnet werden. Ein Spiegel im Spiegel zeigt seine gemalte Fläche. Solange ein Spiegelbild zu sehen ist, spiegeln nasse Straßen nur den Himmel.
+
+| Szene | ohne | mit |
+| --- | ---: | ---: |
+| Salon, dicht vor dem Spiegel | 1,93 ms | 2,71 ms |
+| Salon, drei Spiegel und zwei Gäste | 2,79 ms | 3,82 ms |
+| Salon, flach entlang der Wand | 2,16 ms | 2,55 ms |
+| Bad im Motel | 1,67 ms | 2,34 ms |
+| Garderobe im Fotostudio | 1,91 ms | 2,85 ms |
+
+Gemessen bei 1.280 × 800 Bildpunkten auf einem M5 Pro mit Metal, je 144 Bilder im Wechsel mit und ohne Spiegel. Ohne Spiegel in der Nähe entsteht kein Aufwand auf der Grafikkarte.
+
+### Scheinwerfer
+
+Ab der Dämmerung leuchten besetzte Autos und Räder die Straße mit Abblendlicht aus. Es endet an einer Hell-Dunkel-Grenze, die nach rechts ansteigt. Personen, Bäume und andere Autos werfen Schatten, die mit dem Auto wandern. Nach einem mittleren Frontschaden fällt die linke Lampe aus, nach einem schweren leuchtet die rechte nur noch schwach. [lights.lua](../games/linden/vehicles/lights.lua) legt Richtung und Stärke fest, [spots.glsl](../shaders/spots.glsl) die Verteilung des Lichts.
+
+Die vier nächsten Kegel zeichnen in jedem Bild ihre Umgebung in ein Tiefenbild mit 768 × 768 Bildpunkten. Ab 56 m Entfernung wird der Schatten schwächer. Weitere Kegel und die Geometriestufe **Niedrig** kommen ohne Schatten aus, ihr Licht endet an der ersten Wand. Bis zu 24 Kegel leuchten gleichzeitig.
+
+| Zehn Autos und sechs Personen auf einer Straße | Bildzeit |
+| --- | ---: |
+| frühere Kugellampe vor dem Kühler | 4,0 ms |
+| Kegel ohne Schatten | 4,7 ms |
+| Kegel mit vier Schatten | 5,8 ms |
+
+Ein einzelnes Auto ändert die Bildzeit nicht messbar. Gemessen im Stand bei 1.280 × 800 Bildpunkten auf einem M5 Pro mit Metal. Fahrende Autos sparen dagegen Rechenzeit: Früher ordnete jede Bewegung alle Lampen neu, bei 400 Laternen 3,5 ms pro Bild. Jetzt kommen nur die bewegten dazu, für zehn Autos 0,6 ms.
 
 ### Lichter in der Ferne
 
@@ -328,6 +369,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
 - `bounce` prüft, dass eine rote Wand den Schatten neben sich färbt und eine graue nicht, dass offener Boden gleich bleibt und dass die Farbe beim Drehen der Kamera nicht springt.
 - `mirrors` prüft, dass Lack eine rote Wand spiegelt und matter Boden nicht, und dass das Spiegelbild weich verschwindet, wenn die Wand das Bild verlässt.
+- `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
 - `iris` prüft, dass ein dunkler Raum am Tag nach und nach heller wird, die Straße danach kurz blendet, Nächte dunkel bleiben und weder eine Lampe am Bildrand noch das Studio etwas ändert.
@@ -336,6 +378,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.
 - `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
+- `spots` prüft, dass Scheinwerfer die Straße erhellen, über ihrer Linie und hinter der Lampe nichts, dass eine Person einen Schatten wirft und dass höchstens vier Kegel ein Tiefenbild bekommen.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
 - `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.
 - `timing` misst neun Szenen im Stehen und Gehen. Es nennt die Zeit bis zum fertigen Bild und den Anteil der CPU. `klein` steht für 1280 × 800, `gross` für 2560 × 1600 Pixel, die Zahl für die Grafikstufe. Mit `RPC_PROFILE=1` kommt der Anteil von Lua dazu. Der Profiler von LuaJIT ist nicht ganz zuverlässig, ein solcher Lauf kann hängen bleiben.

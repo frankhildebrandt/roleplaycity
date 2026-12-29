@@ -25,6 +25,8 @@ layout(std140) uniform Frame {
     float tracking;         // one when the pass records how far everything moved
     float skinDepth;        // one when light spreads inside skin
     float mirrors;          // one when smooth surfaces mirror the picture of the last frame
+    vec4 glass[2];          // mirror on a wall: level direction into the room, its plane along it, share of the image,
+                            // below zero for display values; center and half the size of the image on the screen
     vec4 billowView[2];     // the pictures of clouds with height: place on the map, time, share of the picture
     vec4 contact[64];
 };
@@ -38,6 +40,9 @@ vec4 clipPosition(vec4 p) {
 }
 
 // SDL enables clip distances for every draw, including depth and cover passes.
-float mirrorDistance(float height) {
-    return pass == 0 && reflectionPlane.y < 0.0 ? height - reflectionPlane.x : 1.0;
+// The image of water starts slightly below its level, the one of a mirror on a wall right before the glass.
+float mirrorDistance(vec3 point) {
+    if (pass != 0 || reflectionPlane.y >= 0.0) return 1.0;
+    if (glass[0].xy != vec2(0.0)) return dot(point.xz, glass[0].xy) - glass[0].z - 0.004;
+    return point.y + origin.y - 0.025 - reflectionPlane.x;
 }

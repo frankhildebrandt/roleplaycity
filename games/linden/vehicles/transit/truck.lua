@@ -2,6 +2,7 @@ local Curves = require("games.linden.vehicles.transit.curves")
 local Body = require("games.linden.vehicles.transit.bodywork")
 local Cab = require("games.linden.vehicles.transit.cab")
 local Freight = require("games.linden.vehicles.transit.freight")
+local Glass = require("games.linden.vehicles.glass")
 local distant = require("games.linden.vehicles.transit.distant")
 local truck = {
     name = "Boddengut 72", category = "Lkw", smooth = 40,
@@ -15,7 +16,7 @@ local truck = {
     roofY = 2.65, roofZ = -2.835,
     stripeX = 1.12, stripeY = 1.36, stripeZ = 1.08, stripeLength = 4.28,
 }
-local rubber, bright, glass = 0x1e2d33, 0xbed0cf, 0x15466775
+local rubber, bright = 0x1e2d33, 0xbed0cf
 
 local function nose(g, paint, accent, level)
     Curves.endPanel(g, -3.088, 1.067, {
@@ -82,9 +83,9 @@ local function cabSide(g, s, paint, accent, level)
     g:tube(s*0.94,1.612,-3.35, s*0.902,2.512,-3.129, 0.085,0.076,level == 0 and 14 or 8,paint)
     Body.mirror(g, s, 1.235, 2.071, -3.057, 0.93, -3.286, paint, level == 0)
     Body.face(g, s*1.071,1.5395,-2.219, 1.738,0.107,accent,s)
+    Glass.side(g, s, {0.94,1.612,-3.35}, {0.902,2.512,-3.129}, {0.99,2.48,-1.773}, {0.99,1.627,-1.773})
     if level ~= 0 then return end
     g:tube(s*0.897,1.653,-3.334, s*0.864,2.48,-3.127, 0.062,0.049,6,rubber)
-    g:box(s*1.017,2.388,-2.393, 0.054,0.17,1.218,glass)
     g:box(s*1.068,1.305,-1.756, 0.012,0.566,0.014,rubber)
     g:box(s*1.071,1.445,-1.919, 0.025,0.099,0.202,rubber)
     g:box(s*1.085,1.456,-1.919, 0.019,0.028,0.155,bright)
@@ -101,6 +102,7 @@ function truck.build(g, level, paint, accent)
     Freight.frame(g, truck, level)
     Freight.box(g, paint, accent, level)
     canopy(g, paint, accent, level)
+    Glass.across(g, true, {0.94,1.612,-3.35}, {0.902,2.512,-3.129})
     nose(g, paint, accent, level)
     g:box(0,1.73,-1.409, 2.042,1.538,0.116,rubber)
     g:box(0,0.995,-2.291, 2.021,0.088,1.795,rubber)
@@ -116,7 +118,6 @@ function truck.build(g, level, paint, accent)
         g:box(0,1.224,-2.378, 0.429,0.375,1.744,rubber)
         g:box(0,1.719,-3.183, 1.958,0.112,0.284,0x354347)
         g:box(0.535,1.652,-2.962, 0.804,0.062,0.056,paint)
-        g:box(0,2.449,-3.135, 1.79,0.099,0.024,glass, 0,0.23)
         g:tube(-0.109,1.385,-2.639, -0.148,1.546,-2.534, 0.025,0.026,7,bright)
         g:oval(-0.148,1.55,-2.528, 0.048,0.057,0.049,8,rubber)
     end

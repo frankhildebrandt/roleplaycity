@@ -87,4 +87,4 @@ blender -b --factory-startup --python-exit-code 1 --python examples/shop/studio.
 
 An der Kasse rechts vom Eingang öffnet [**I → B**](wirtschaft.md) den Verkauf von Lebensmitteln, Wasser und Rucksäcken. Über **Bankservice** kannst du Geld einzahlen, abheben und an Kontakte überweisen.
 
-**Grenzen.** Die Außeneingänge bleiben offen. Die Innentüren sind beidseitig bedienbar und haben keine Verriegelung. Stimmen folgen der normalen Hörweite. Die Fenster im Anbau und der Spiegel sind deckende Motive. Bildschirm, Dienstplan und Lieferschein zeigen feste Inhalte. Waschen, Spülen und Warenaufnahme sind keine Spielaktionen.
+**Grenzen.** Die Außeneingänge bleiben offen. Die Innentüren sind beidseitig bedienbar und haben keine Verriegelung. Stimmen folgen der normalen Hörweite. Die Fenster im Anbau sind deckende Motive. Bildschirm, Dienstplan und Lieferschein zeigen feste Inhalte. Waschen, Spülen und Warenaufnahme sind keine Spielaktionen.
