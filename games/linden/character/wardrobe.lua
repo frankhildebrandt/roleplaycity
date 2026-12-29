@@ -186,6 +186,7 @@ function Wardrobe.fit(look, ink)
     targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve = Coats.sleeve(look)
+    local inside, insideKey, allowance
     local function add(name, file, kind, color, shape, library)
         local key = Torso.key(body, name, shape, targets)
         if sleeve and kind ~= 1 and (name:match("^upper%d") or name:match("^top%d")
@@ -196,9 +197,17 @@ function Wardrobe.fit(look, ink)
                 table.insert(parts.underCoat, #parts + 1)
             end
             key = key .. ":" .. sleeve
+        elseif sleeve and (name:match("^openCoat%d") or name:match("^jacket%d")) then
+            targets.jacketInside, targets.jacketAllowance = inside, allowance or 0.006
+            key = key .. ":" .. (insideKey or "base")
         end
         local mesh = meshes[key] or (library or rig):part(name, targets, animated)
-        targets.outerSleeve = nil
+        if targets.outerSleeve and not inside then
+            inside, insideKey = mesh, key
+            local light = name:match("^bra") or name:match("^swimTop")
+            allowance = light and 0.022 or name:match("^vest") and 0.015 or 0.010
+        end
+        targets.outerSleeve, targets.jacketInside, targets.jacketAllowance = nil, nil, nil
         meshes[key] = mesh
         local texture = type(file) == "string" and surface(file, look.body, kind == 1 and ink, look.studio and 1) or file
         parts[#parts + 1] = {mesh = mesh, texture = texture, kind = kind, color = color or 0xffffff,
@@ -237,9 +246,10 @@ function Wardrobe.fit(look, ink)
     add(suit and "skinHead" or animal and "skinHands" or "skin", skin, 1, tone[2], animal and bodyShape or face)
     local beard, beardColor = Beards.cuts[Beards.chosen(look)], Wardrobe.hair[look.beardColor - 1] or color
     parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
-    local upper, lower, legs = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
+    local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not suit then
         if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
+        if layer then Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin) end
         Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
         Armwear.fit(look, add, parts, targets)
         if (look.stockingsPrint or 1) > 16 then

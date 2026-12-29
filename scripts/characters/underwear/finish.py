@@ -101,7 +101,7 @@ def garment(piece, model, name):
     export(model, name, shell, roles, positions, weights, deltas, smooth, lace, fabric_uv=fabric_uv)
 
 
-def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, pivots=None, fabric_uv=None):
+def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, pivots=None, fabric_uv=None, fringe=()):
     """Keep each role constant per triangle and accept a cut's own grain coordinates in metres."""
     pairs = np.column_stack((faces.ravel(), np.repeat(roles, 3)))
     unique, corners = np.unique(pairs, axis=0, return_inverse=True)
@@ -118,3 +118,10 @@ def export(model, name, faces, roles, points, weights, deltas, smooth, lace, *, 
                            uv_detail=secondary, normals=smooth)
     model.library.part(name, mesh, points, weights, "fabrics.png", targets=deltas, visible=False)
     model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"
+    if fringe:
+        strands = np.zeros((len(points), 2))
+        for index, (first, outward, profile) in enumerate(fringe, start=1):
+            strands[first:first + len(profile), 0] = index * outward
+            strands[first:first + len(profile), 1] = profile
+        part, = model.library.document["meshes"][-1]["primitives"]
+        part["attributes"]["_FRINGE"] = model.library.accessor(strands[vertex], sparse=True)

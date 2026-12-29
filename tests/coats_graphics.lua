@@ -13,6 +13,7 @@ if arg[3] == "trade" then window.resize(1350, 1032)
 elseif arg[3] == "shift" then window.resize(2192, 1352)
 else window.resize(1900, 1640) end
 local renderer = Renderer.new(1024, require("engine.client.shader"))
+if arg[3] == "fall" then return require("tests.coat_fall")(renderer) end
 if arg[3] == "fit" then return require("tests.coat_silhouettes")(renderer) end
 -- Let the hidden window settle on its final display scale before the first clipped sheet.
 for _ = 1, 3 do

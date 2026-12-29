@@ -40,6 +40,21 @@ eine Korsage unter einem Bolero breit genug, und auf der offenen Seite des
 einseitigen Crop-Tops bleibt der Bikiniträger sichtbar. Die Unterlage behält
 ihre eigene Farbe und ihren Aufdruck.
 
+### Vorderkanten und Fransen
+
+Beim Anziehen bestimmt die sichtbare Schicht unter der Jacke, wie viel Stoff an der
+Vorderkante übrig ist. [JacketPanel](../native/graphics/jacket_panel.hpp) misst
+Innen- und Außenfläche in einem Zentimeterraster. Auch ein Knopf in der
+Nachbarzelle begrenzt den Zug. Die Schultern und der Saum behalten ihre Form.
+Die Korrektur an der offenen Jacke läuft beim Schließen aus. Bei einem Wechsel des
+Oberteils wird die passende Form aus dem Zwischenspeicher geholt oder neu berechnet.
+
+Die 30 Stoffstreifen der Westernjacke tragen im GLB eine gemeinsame Kennung
+je Streifen und die Tiefe der Querfalte. [Die Fransen](../native/graphics/jacket_fringe.hpp)
+folgen der Passe bis zum letzten Kontakt. Darunter hängen sie mit ihrem eigenen
+Querprofil senkrecht. Die Passe sitzt über dem ersten Knopf. Deshalb bleiben die
+Fransen beim Schließen frei. Beim Laufen folgen sie der Skelettanimation.
+
 ## Nachmessen
 
 Für den Neubau werden die [lokalen Charakterquellen](../assets/characters/README.md)
@@ -52,10 +67,22 @@ python3 -B scripts/characters/separates/build.py
 python3 -B tests/coats_fit.py
 python3 -B tests/separates_fit.py
 python3 -B tests/coat_clearance.py
+python3 -B tests/coat_front_fit.py
+./build-gpu/roleplaycity check3d coats fall
 ./build-gpu/roleplaycity check3d coats fit
 ./build-gpu/roleplaycity check3d coats pixels
 ./build-gpu/roleplaycity check3d combinations pixels
 ```
+
+[`coat_front_fit.py`](../tests/coat_front_fit.py) vergleicht die offene Jacke
+über dem Balconette mit und ohne Anpassung. Auf beiden Grundkörpern
+werden in vier Brustgrößen je 64 Strahlen auf die Vorderseite geschossen.
+Nur Strahlen mit Treffern auf beiden Lagen gehen in die Messung ein.
+Im Stand mit 115 offenen Schnitten sank der Median der Abstände am ersten
+Grundkörper von 28,69 auf 14,52 mm und am zweiten von 25,11 auf 18,08 mm.
+Die engste gemessene Stelle lag bei 1,69 mm. [Die Anprobe](../tests/coat_fall.lua)
+zeigt zusätzlich die Westernjacke über vier Schichten, jeweils einzeln getragen,
+sowie in der Seitenansicht bei drei Brustgrößen.
 
 [`coat_clearance.py`](../tests/coat_clearance.py) misst in der Bindepose je
 Richtung den ersten Treffer auf der Jacke und zieht den Abstand zur Grundschicht

@@ -47,4 +47,5 @@ def garment(model, name, shell, piece, *, flat_trim=False):
     lace = np.zeros(len(rows))
     lace[:size] = piece.values.get("lace", 0)
     weights = rows[:, 3 * (len(deltas) + 1):]
-    export(model, name, faces, roles, points, weights, deltas, smooth, lace)
+    export(model, name, faces, roles, points, weights, deltas, smooth, lace,
+           fringe=getattr(shell, "fringe", ()))

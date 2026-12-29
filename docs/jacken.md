@@ -1,6 +1,6 @@
 # Jacken
 
-**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 110
+**Ohne Jacke** lässt die bisherige Kleidung sichtbar. Die Plätze 2 bis 119
 stehen beiden erwachsenen Grundkörpern in jeder Statur offen. Bei den offenen
 Schnitten wählst du die [Schichten darunter](schichten.md) selbst.
 Alle Schnitte lassen sich mit den 128 Farben und 128 Mustern aus dem
@@ -9,13 +9,14 @@ Alle Schnitte lassen sich mit den 128 Farben und 128 Mustern aus dem
 Die [fünf Modehäuser](modemarken.md#jacken) ergänzen die Tabelle um 57 Modelle. Sie
 bieten formelle Blazer und Boleros (54–66), Motorrad- und Clubjacken (67–78),
 Streetwear (79–91), Arbeits- und Wetterjacken (92–103) sowie
-[Rollenmode von Tidenbruch](rollenmode-oberteile.md) (104–110). Alle bisherigen
-Modellnummern bleiben erhalten. Die [Passform](jackenpassform.md) berücksichtigt
+[Rollenmode von Tidenbruch](rollenmode-oberteile.md) (104–110). Dazu kommen die drei
+[Jacken der Betriebe](betriebsmode-schnitte.md) (111–113) und sechs Schnitte
+von [Kaimasche](reviermode-schnitte.md) (114–119). Die [Passform](jackenpassform.md) berücksichtigt
 Schultern, Taillen und den Platz für die Schicht darunter.
 
 ## Öffnen und schließen
 
-Bei 86 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
+Bei 92 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
 eine Schaltfläche an der Figur. Drücke sie oder **V**, um die Jacke zu öffnen
 oder zu schließen. Im Spiel bleibt **V** die Sprechtaste. In der Anprobe lässt
 sich der Wechsel wie ein Kleidungswechsel rückgängig machen. Im eigenen

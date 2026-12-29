@@ -56,9 +56,13 @@ class Rig {
                 weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
                 weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
                 weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
+            const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
                                     name.starts_with("upper") || name.starts_with("top"),
-                                    name.starts_with("openCoat") || name.starts_with("jacket")};
+                                    name.starts_with("openCoat") || name.starts_with("jacket"),
+                                    name.starts_with("bra") || name.starts_with("swimTop"),
+                                    inside && *inside ? (*inside)->front() : nullptr,
+                                    weights.get_or("jacketAllowance", 0.0f)};
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(primitive, targets, data->skins[0].joints_count,
                                                    channels, shape, fit, figure, pick);

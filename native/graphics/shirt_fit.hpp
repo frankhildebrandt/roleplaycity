@@ -3,11 +3,15 @@
 #include "torso_shape.hpp"
 
 namespace rpc {
+class JacketPanel;
 struct ShirtFit {
     float sleeve{};
     bool dress{};
     bool shirt{};
     bool jacket{};
+    bool fitted{};
+    const JacketPanel* under{};
+    float allowance{};
 };
 
 namespace shirt {
@@ -47,7 +51,8 @@ inline void waist(Offset& p, float down, float blend, bool female, bool dress) {
 // the shirt then receive the same body morphs and skeletal pose, including at the elbow.
 inline void tuckShirt(std::vector<float>& positions, int body, ShirtFit fit) {
     const float sleeve = fit.sleeve;
-    if (sleeve == 0) return;
+    // Swim tops and bras share a cut edge with exposed skin. Moving that edge opens a hole.
+    if (sleeve == 0 || fit.fitted) return;
     struct Arm {
         Offset shoulder, elbow, wrist;
         float hip;

@@ -57,17 +57,32 @@ def hoodie(front, back):
 
 
 def fringe(panel, left, right, base):
-    """Taper each strand to a free point below the sloping yoke."""
-    for x in range(left, right, 14):
+    """Sew slim folded strips along the yoke. Their tips are free to hang at fitting time."""
+    shell, surface = panel.shell, panel.surface
+    for x in range(left + 6, right, 14):
         y = base - 0.32 * abs(x)
-        tip = y + 65 + 19 * np.cos(x * 0.073)
-        fold(panel, 1, [(y, x - 5, x + 5), (y + 27, x - 5, x + 6),
-                        (tip, x + 1, x + 3)], BAND, 9)
-    panel.tape([(left - 3, base - 0.32 * abs(left)), (right, base - 0.32 * abs(right))], 13, STITCH, 14)
+        length = 65 + 19 * np.cos(abs(x) * 0.073)
+        t = np.linspace(0, 1, 6)
+        center = np.tile(panel.xy([x, y]), (len(t), 1))
+        center[:, 1] -= t * length * 0.001
+        center[:, 0] += 0.0014 * t * np.sin(x)
+        half = 0.0040 - 0.0032 * t**4
+        sides = []
+        for side in (-1, 0, 1):
+            line = center.copy()
+            line[:, 0] += surface.outward * side * half
+            sides.append(surface.pin(line, 0.0065 + (1 - abs(side)) * 0.0007))
+        inside = surface.raise_by(sides[1], -0.0018)
+        first = shell.count
+        shell.facing(sides, [BAND, BAND], inside, closed=False)
+        profile = np.repeat([0, 0.0007, 0, -0.0011], len(t))
+        shell.fringe.append((first, surface.outward, profile))
+    panel.tape([(left - 3, base - 0.32 * abs(left)), (right, base - 0.32 * abs(right))], 12, STITCH, 10)
 
 
 def western(front, back):
     """Continue the fringed chevron around the back and add pearl snaps at the front."""
+    front.shell.fringe = []
     for side in (-1, 1):
         points(front, side, True)
         fringe(front, *sorted((side * 89, side * 154)), 157)

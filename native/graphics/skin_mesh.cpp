@@ -3,6 +3,8 @@
 #include "figure_shape.hpp"
 #include "glb.hpp"
 #include "jacket_fit.hpp"
+#include "jacket_fringe.hpp"
+#include "jacket_panel.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
 #include "torso_detail.hpp"
@@ -50,12 +52,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     std::vector<float> secondary;
     if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
         secondary = unpack(data, base->count, cgltf_type_vec2);
-    std::vector<float> mask;
+    std::vector<float> mask, fringe;
     for (size_t a = 0; a < part.attributes_count; ++a) {
         const auto& attribute = part.attributes[a];
-        if (!attribute.name || std::string_view(attribute.name) != "_DETAIL") continue;
-        mask = unpack(attribute.data, base->count, cgltf_type_vec3);
-        break;
+        if (!attribute.name) continue;
+        const std::string_view name(attribute.name);
+        if (name == "_DETAIL") mask = unpack(attribute.data, base->count, cgltf_type_vec3);
+        if (fit.jacket && name == "_FRINGE") fringe = unpack(attribute.data, base->count, cgltf_type_vec2);
     }
     auto weights = read(cgltf_attribute_type_weights, cgltf_type_vec4);
     auto joints = read(cgltf_attribute_type_joints, cgltf_type_vec4);
@@ -92,6 +95,7 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         detail.extend(uv, 2);
         detail.extend(secondary, 2);
         detail.extend(mask, 3);
+        detail.extend(fringe, 2);
         for (auto& delta : deltas)
             detail.extend(delta, 3);
         detail.rig(joints, weights);
@@ -106,6 +110,19 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
         else
             fitField(positions, normals, field);
     }
+    if (fit.sleeve != 0)
+        panel = std::make_unique<JacketPanel>(shape.body, positions, indices);
+    if (fit.jacket && fit.allowance > 0) {
+        JacketPanel drape(shape.body, positions, indices, true);
+        drape.settle(fit.under, fit.allowance);
+        // Keep the original zipped endpoint. Closing the jacket gradually spends the extra room.
+        for (size_t i = 0; i < positions.size() / 3; ++i) {
+            const float* p = &positions[3 * i];
+            uv[2 * i + 1] -= drape.at({p[0], p[1], p[2]}).z;
+        }
+        fitField(positions, normals, drape);
+    }
+    if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
     std::vector<Color> colors;
     colors.reserve(mask.size() / 3);
@@ -156,7 +173,9 @@ rpc::SkinMesh::SkinMesh(const cgltf_primitive& part, const std::vector<float>& t
     }
 }
 
-#ifndef RPC_GPU
+#ifdef RPC_GPU
+rpc::SkinMesh::~SkinMesh() = default;
+#else
 rpc::SkinMesh::~SkinMesh() {
     for (auto buffer : buffers)
         if (buffer) rlUnloadVertexBuffer(buffer);

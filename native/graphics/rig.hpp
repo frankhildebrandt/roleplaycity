@@ -10,7 +10,6 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
-#include <memory>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -26,6 +25,7 @@ struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
 
+class JacketPanel;
 class Pose;
 class SkinMesh {
     struct Picking {
@@ -34,13 +34,16 @@ class SkinMesh {
         std::vector<unsigned short> indices;
     };
     std::unique_ptr<Picking> pickData;
+    std::unique_ptr<JacketPanel> panel;
 
   public:
     SkinMesh(const cgltf_primitive& part, const std::vector<float>& targets, int jointCount,
              const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
+    const JacketPanel* front() const { return panel.get(); }
     SkinMesh(const SkinMesh&) = delete;
+    ~SkinMesh();
     SkinMesh& operator=(const SkinMesh&) = delete;
 #ifdef RPC_GPU
     const gpu::MeshBuffer& mesh() const { return buffer; }
@@ -48,7 +51,6 @@ class SkinMesh {
   private:
     gpu::MeshBuffer buffer;
 #else
-    ~SkinMesh();
     const Mesh& mesh() const { return gpu; }
 
   private:

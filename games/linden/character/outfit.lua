@@ -138,10 +138,14 @@ function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
         if lower == "bottom" then legs = Bottoms.fit(look, add, parts, targets, animated, lowerSkin) end
         Belts.fit(look, add, parts, targets, animated)
     end
+    return upper, lower, legs, layer
+end
+
+-- Classic shirts also need to be fitted before the jacket samples the layer underneath.
+function Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin)
     if layer == "coat" then Coats.fit(look, add, parts, targets, animated, lowerSkin) end
     if layer == "jacket" then Tailoring.outer(look, add, layer) end
     if layer and fastening(layer, look[layer]) then parts.coat = #parts end
-    return upper, lower, legs
 end
 
 return Outfit

@@ -13,12 +13,16 @@ from tattoo_layers import at_origin
 from wardrobe_assets import ASSETS, Library
 
 
-def build(directory):
+def bridge(directory):
     """Load the game's shape fields without a graphics context or the modelling inputs."""
     path = Path(directory) / "coat-fit.so"
     subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-O2", "-shared", "-fPIC", "-Inative",
                     "tests/shirt_fit.cpp", "-o", path], check=True, cwd=ASSETS.parents[1])
-    fit = ctypes.CDLL(str(path)).broadFit
+    return ctypes.CDLL(str(path))
+
+
+def build(directory):
+    fit = bridge(directory).broadFit
     data = np.ctypeslib.ndpointer(np.float32, flags="C_CONTIGUOUS")
     fit.argtypes, fit.restype = [ctypes.c_int, data, ctypes.c_int], None
     return fit

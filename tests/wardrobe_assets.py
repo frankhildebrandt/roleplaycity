@@ -37,11 +37,12 @@ class Library:
         item = self.doc["accessors"][index]
         if "bufferView" in item:
             return self.view(item["bufferView"], {5121: "u1", 5123: "<u2", 5126: "<f4"}[item["componentType"]])
-        points = np.zeros((item["count"], 3), dtype=np.float32)
+        width = {"VEC2": 2, "VEC3": 3}[item["type"]]
+        points = np.zeros((item["count"], width), dtype=np.float32)
         if "sparse" in item:
             sparse = item["sparse"]
             indices = self.view(sparse["indices"]["bufferView"], "<u2")
-            points[indices] = self.view(sparse["values"]["bufferView"], "<f4").reshape(-1, 3)
+            points[indices] = self.view(sparse["values"]["bufferView"], "<f4").reshape(-1, width)
         return points
 
     def garment(self, name):
