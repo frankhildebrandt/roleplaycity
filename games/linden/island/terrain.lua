@@ -3,6 +3,7 @@ local Buckets = require("engine.world.buckets")
 local shore = require("games.linden.island.shore")
 local Lanes = require("games.linden.island.lanes")
 local Surface = require("games.linden.island.streets.surface")
+local Asphalt = require("games.linden.places.asphalt.floors")
 local grade = require("games.linden.island.grade")
 local buildings = require("games.linden.island.buildings")
 local Forecourts = require("games.linden.island.forecourts")
@@ -104,6 +105,7 @@ end
 
 -- Grade buildings and forecourts together without changing the existing road profiles.
 require("games.linden.places.cape.plan").grade(platform, natural, Lanes)
+require("games.linden.places.asphalt.plan").level(platform, natural)
 local motel = Atlas.targets.motel.origin
 local motelHeight = natural(motel.x + 10, motel.z)
 platform(motel.x + 10, motel.z, 46, 24, motelHeight, 16)
@@ -208,7 +210,7 @@ end
 -- Height, ground cover and the signed distance to the shore, negative at sea.
 function Terrain.sample(x, z)
     local y, distance = land(x, z)
-    return y, biome(x, z, y, distance), distance
+    return y + Asphalt.excavation(x, z), biome(x, z, y, distance), distance
 end
 
 -- Barycentric interpolation uses the same diagonal as the rendered grid on every machine.
@@ -238,8 +240,12 @@ local function contact(x, z)
     return v.y
 end
 
+local function lift(x, z)
+    return Surface.lift(x, z) + Asphalt.rise(x, z)
+end
+
 function Terrain.height(x, z)
-    return interpolate(x, z, contact) + Surface.lift(x, z)
+    return interpolate(x, z, contact) + lift(x, z)
 end
 
 -- A dense local query such as rain only needs to evaluate each shared vertex once.
@@ -255,7 +261,7 @@ function Terrain.sampler(bare)
         return row[x]
     end
     if bare then return function(x, z) return interpolate(x, z, vertex) end end
-    return function(x, z) return interpolate(x, z, vertex) + Surface.lift(x, z) end
+    return function(x, z) return interpolate(x, z, vertex) + lift(x, z) end
 end
 
 function Terrain.blocked(x, z)

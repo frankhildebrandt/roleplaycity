@@ -12,6 +12,7 @@ section("Westhafen", require("games.linden.places.fishery"))
 section("Nordkap", require("games.linden.places.cape"))
 section("Oststrand", require("games.linden.places.summer"))
 section("Marschland", require("games.linden.places.marsh"))
+section("Stadtviertel", require("games.linden.places.asphalt"))
 
 function Places.page(index)
     return math.floor((index - 1) / Places.size) + 1

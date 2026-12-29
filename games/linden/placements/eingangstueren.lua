@@ -5,6 +5,7 @@ local entrances = {
     marsch_stall = {x = -1.88, z = -11.2, yaw = 90, w = 1.57, h = 2.424, style = "oak", swing = -1, manual = true},
     marsch_kelterei = {x = 5.3, z = -.15, w = 1.87, h = 2.514, style = "oak", swing = -1},
     marsch_pumpenhaus = {z = -.15, w = 2.54, h = 2.924, style = "steel", swing = -1},
+    asphalt_trafohaus = {z = -.15, w = 2.4, h = 2.6, style = "steel", swing = -1},
     moewenhof_haus = require("games.linden.placements.moewenhof.doors").entrance,
     speicher_haus = require("games.linden.placements.speicher.doors").entrance,
     lichtflut_haus = require("games.linden.placements.lichtflut.doors").entrance,
