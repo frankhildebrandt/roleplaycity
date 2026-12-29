@@ -48,8 +48,8 @@ void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor) {
     pair = std::move(resized);
 }
 
-bool Targets::reflect(float elevation) {
-    const auto w = std::min(width(), 640u);
+bool Targets::reflect(float elevation, Uint32 maxWidth) {
+    const auto w = std::min(width(), maxWidth);
     if (!w) return false;
     resize(mirror, w, std::max(1u, w * gpu::height() / width()), true);
     height = elevation;

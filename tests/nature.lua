@@ -80,3 +80,4 @@ end
 
 require("tests.nature_prototypes")
 require("tests.nature_biomes")
+require("tests.panorama_ground")

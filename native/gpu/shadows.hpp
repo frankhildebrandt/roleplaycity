@@ -11,6 +11,7 @@ class Shadows {
     Shadows(const Shadows&) = delete;
     Shadows& operator=(const Shadows&) = delete;
 
+    void resize(int resolution);
     void begin(int index, Vector3 focus, Vector3 direction, float span, float nearClip, float farClip);
     // The caller disables depth clipping in the pipeline for these sun cascades.
     void follow(int index, Vector3 focus, Vector3 direction, float span, float range);

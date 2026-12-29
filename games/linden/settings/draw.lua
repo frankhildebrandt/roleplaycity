@@ -1,4 +1,5 @@
 local Panel = require("games.linden.ui.panel")
+local Presets = require("games.linden.settings.presets")
 local Options = require("games.linden.settings.options")
 local label = Panel.label
 local paper, mint, soft = 0xfff9ee, 0x91e2c6, 0xaac0c2
@@ -24,7 +25,12 @@ return function(self, effects)
         local cx = r.x + r.w*0.75
         arrow(r.cx+13, y, -1)
         arrow(r.x+r.w-14, y, 1)
-        label(fonts.bold, choices[self.draft[field]], cx, y, size, mint, r.w*0.5-42, "center")
+        local value = field == "profile" and Presets.index(self.draft) or self.draft[field]
+        local text = choices[value]
+        if field == "textures" and value == 1 then
+            text = ("Auto · %d px"):format(Options.textureSize(self.draft))
+        end
+        label(fonts.bold, text, cx, y, size, mint, r.w*0.5-42, "center")
     end
     if Options.tabs[page] == "Sprache" then
         local y = l.rows[2].cy + l.rows[2].h/2 + 23
@@ -36,7 +42,9 @@ return function(self, effects)
         end
     end
     local note = small and rows[self.row][5] or "Q / E   Seite wechseln      ·      Pfeile   Einstellen"
-    if (page == 2 or page == 3) and rows[self.row][1] ~= "transition" and not effects then
+    local field = rows[self.row][1]
+    if not effects and (page == 2 and field ~= "transition"
+        or page == 3 and field ~= "textures" and field ~= "shadow") then
         note = "Bildfilter auf diesem Gerät nicht verfügbar"
     end
     if self.failure then note = "Speichern fehlgeschlagen" end

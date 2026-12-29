@@ -10,9 +10,13 @@ struct FilmSettings {
     bool emission = false; // signs, displays and lamp shades glow at dusk
     bool polish = false;   // highlights on dry surfaces
 
+    bool fineBloom = false;
+    bool fineShafts = false;
+
     // The three effects of the film have nothing to work on without the light of the scene.
     FilmSettings resolved() const {
-        return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish};
+        return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish,
+                hdr && bloom && fineBloom, hdr && shafts && fineShafts};
     }
     bool operator==(const FilmSettings&) const = default;
 };

@@ -145,6 +145,7 @@ void main() {
     bool leaf = layer == LEAVES || layer == NEEDLES;
     Finish finish = Finish(n, 0.0, 1.0);
     if (tagged(0x10)) landscape(dist, base, finish, paving);
+    else if (tagged(0x11)) distantGround(base, n);
     else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);

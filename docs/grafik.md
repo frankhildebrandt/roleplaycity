@@ -130,24 +130,50 @@ Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https:
 
 ## Grafikstufen
 
-| Detailstufe | Materialien | Lampen |
-| --- | --- | --- |
-| 1 | 256 Pixel, rund 10 MB | ohne Schatten |
-| 2 | 512 Pixel, rund 40 MB | mit Schatten |
-| 3 | 1024 Pixel, rund 155 MB | mit Schatten |
+Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Werten zeigt das Menü **Individuell**. Sichtfeld, Bildratenlimit, Bewegungs- und Tiefenunschärfe sowie Bedienung, Ton und Rauschwirkung bleiben unabhängig. Alte Profile behalten auch die frühere Einstellung für unbegrenzte Bildrate.
 
-Sichtweite und Kontaktstrahlen stellst du unter **O → Grafik und Effekte** getrennt ein.
+| Profil | Sichtweite | Detaildistanz | Materialkante | Sonnenschatten | Spiegelbreite |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Niedrig | 2,2 km | 75 % | 256 px | 1024 px | aus |
+| Mittel | 3,3 km | 100 % | 512 px | 2048 px | 640 px |
+| Hoch | 4,3 km | 175 % | 1024 px | 3072 px | 1280 px |
+| Ultra | 12 km | 275 % | 2048 px | 4096 px | 1920 px |
 
-Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 200 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
+**O → Grafik → Sichtweite** bietet zusätzlich 7 km an. Wer vor allem vom Ausguck weit sehen möchte, kann dort 12 km mit mittleren Geometriedetails kombinieren. Die Angabe bezeichnet die Obergrenze für die Landschaft bei freier Sicht. Wetter, Gelände und Wasser begrenzen die Sicht weiterhin. Wenn eine ältere Landschaft noch im Bild ist, steigt die Sichtweite erst mit dem vollständigen neuen Satz Kacheln.
 
-**O → Effekte → LOD-Übergang** bestimmt, wie lange sich Geländekacheln und feste Objektmodelle beim Wechsel dieselben Bildpunkte teilen. **Weich** dauert 320 ms, **Kurz** 160 ms, **Langsam** 550 ms. **Sofort** gibt die alte Stufe direkt frei. Ein Richtungswechsel kehrt die laufende Überblendung um. Bei Sprüngen auf der Karte, im Spiegelbild und beim Schattenwurf wird nur eine Detailstufe gezeichnet. Fahrzeuge verwenden versetzte Entfernungsgrenzen für Annäherung und Rückweg.
+Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt fassen einfachere Kronen Baumgruppen zusammen. Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/post_lens.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
+
+**O → Licht** erlaubt die getrennte Wahl der Materialauflösung und der drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Für Kontaktschatten verfolgt Ultra drei Richtungen im Tiefenbild.
+
+Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
+
+**O → Effekte → LOD-Übergang** bestimmt, wie lange sich Geländekacheln und feste Objektmodelle beim Wechsel dieselben Bildpunkte teilen. **Weich** dauert 320 ms, **Kurz** 160 ms, **Langsam** 550 ms und **Sehr weich** 850 ms. **Sofort** gibt die alte Stufe direkt frei. Ein Richtungswechsel kehrt die laufende Überblendung um. Bei Sprüngen auf der Karte, im Spiegelbild und beim Schattenwurf wird nur eine Detailstufe gezeichnet. Fahrzeuge verwenden versetzte Entfernungsgrenzen für Annäherung und Rückweg.
+
+### Messung am 29. Dezember 2026
+
+Auf dem Mac mit M5 Pro lief [`timing gross`](../tests/render_timing.lua) mit 2560 × 1600 Pixeln und Metal. Die neun Szenen umfassen jeweils 90 Bilder im Stand und 90 in Bewegung. Der Test wartet nach jedem Bild auf die GPU. Der Spitzenverbrauch umfasst den ganzen Prozess einschließlich Grafikspeicher.
+
+| Einstellung | Mittel über 1620 Bilder | 95. Perzentil | Spitzenspeicher |
+| --- | ---: | ---: | ---: |
+| Bisherige Stufe 2 | 4,57 ms | 10,54 ms | 1,84 GB |
+| Mittel | 4,62 ms | 10,13 ms | 1,87 GB |
+| Ultra | 7,92 ms | 15,21 ms | 4,00 GB |
+
+Im Fahrtest mit Ultra dauerten 19 von 6600 Bildern länger als 16,7 ms. Das langsamste Bild dauerte 18,53 ms. Die Messung beginnt nach dem Laden. Beim Wechsel von Mittel auf Ultra am regennassen Kai benötigte das erste Bild rund 0,24 s und der vollständige Wechsel rund 2 s. Die Werte hängen von Szene, Wetter und Hardware ab.
 
 ## Prüfen
 
+- [`panorama`](../tests/panorama.lua) zeigt Aussichtsturm, Himmelsbogen, Wald und Hafen bei festem Wetter. Die letzte Zahl wählt das Profil. Mit `turm focus` folgt eine zusätzliche Aufnahme bei maximaler Tiefenunschärfe.
+- [`profiles`](../tests/graphics_profiles.lua) wechselt sechsmal die Einstellungen auf regennasser Straße und prüft den Neuaufbau der Schatten, Spiegelungen und Landschaft.
 - [`lod`](../tests/lod_graphics.lua) hält die Kamera fest, prüft den Verlauf an Kacheln und instanzierten Bäumen, kehrt die Bewegung auf halbem Weg um und zeigt beide Einstellungen auch bei 560 × 420 Punkten.
 
 ```sh
+./build/roleplaycity test nature
+./build/roleplaycity test visibility
 ./build/roleplaycity test plant_cache
+./build/roleplaycity check3d panorama build/fernsicht 4
+./build/roleplaycity check3d panorama build/fernfokus 4 turm focus
+./build/roleplaycity check3d profiles
 ./build/roleplaycity check3d bewegung
 ./build/roleplaycity check3d signs
 ./build/roleplaycity check3d flicker
@@ -155,6 +181,8 @@ Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Sch
 ./build/roleplaycity check3d lamps
 ./build/roleplaycity check3d scenes strasse
 ./build/roleplaycity check3d timing klein 2
+./build/roleplaycity check3d timing gross 4
+./build/roleplaycity check3d stream alle 4 gross
 ./build/roleplaycity check3d effekte gross 3
 ./build/roleplaycity check3d polish
 RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai

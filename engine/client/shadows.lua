@@ -2,11 +2,11 @@ local Shadows = {}
 Shadows.__index = Shadows
 local near = {span = 40, lead = 11}
 local wide = {{span = 150, step = 7}, {span = 620, step = 28}}
-local resolution, tallest, maxAge = 2048, 15, 3
+local tallest, maxAge = 15, 3
 local skyStep, skyAge = 9, 6
 
-function Shadows.new()
-    return setmetatable({layers = {{}, {}}}, Shadows)
+function Shadows.new(resolution)
+    return setmetatable({layers = {{}, {}}, resolution = resolution or 2048}, Shadows)
 end
 
 -- Low light throws shadows from houses far outside the layer. The renderer culls the rest.
@@ -16,7 +16,7 @@ local function reach(span, sun)
 end
 
 -- Redraw before the edge of a tall building's shadow has moved by half a texel.
-local function stale(layer, plan, focus, sun, now)
+local function stale(layer, plan, focus, sun, now, resolution)
     local last = layer.sun
     if not last or now < layer.time or now - layer.time > maxAge then return true end
     if (focus.x - layer.x)^2 + (focus.z - layer.z)^2 > plan.step^2 then return true end
@@ -37,7 +37,7 @@ function Shadows:wide(scene, focus, camera, sun, now)
     local oldest
     for i, plan in ipairs(wide) do
         local layer = self.layers[i]
-        if stale(layer, plan, focus, sun, now) then
+        if stale(layer, plan, focus, sun, now, self.resolution) then
             if not layer.sun then refresh(scene, i, layer, plan, focus, camera, sun, now)
             elseif not oldest or layer.time < self.layers[oldest].time then oldest = i end
         end

@@ -55,7 +55,7 @@ bool PostProcess::begin(float motion, float blur, float focus, int quality, floa
     if (!resize(w, h)) return false;
     draw = {};
     draw.lens = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
-    draw.rayCount = std::clamp(quality, 0, 2);
+    draw.rayCount = std::clamp(quality, 0, 3);
     draw.lightBlur = film.light() != nullptr;
     draw.entranced = altered.has_value();
     draw.trance = std::exchange(altered, {}).value_or(Trance{});

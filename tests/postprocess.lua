@@ -115,7 +115,7 @@ assert(near(frame(0, 1, 0, 2, 0)) < 0.05, "Closing the studio reused an old came
 local close, distant = frame(0, 0, 1, 2, 0), frame(0, 0, 1, 8, 0)
 assert(near(close) < 0.05 and far(close) > 1, "Near focus did not preserve the front chart")
 assert(far(distant) < 0.05 and near(distant) > 1, "Far focus did not preserve the rear chart")
-for quality = 1, 2 do
+for quality = 1, 3 do
     local shaded = frame(0, 0, 0, 2, quality)
     assert(change(still, shaded, 0.34, 0.46, 0.7, 0.86) > 0.1, "Missing contact shadow")
     assert(near(shaded) < 0.05 and far(shaded) < 0.05, "Flat surfaces shadowed themselves")

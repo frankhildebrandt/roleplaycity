@@ -96,8 +96,10 @@ float3 hazeAt(thread const float& distanceToEye, constant Frame& _33, thread flo
     }
     float reach = _105;
     float density = ((0.0003600000054575502872467041015625 * (3140.0 / reach)) + (0.001550000044517219066619873046875 * _33.weather.y)) + (((0.02099999971687793731689453125 * fog) * fog) * fog);
-    float low = exp((-0.006000000052154064178466796875) * fast::max(0.0, fast::min(position.y, _33.eye[1u])));
-    density *= mix(1.0, fast::max(0.4199999868869781494140625, low), fog);
+    float2 ends = fast::max(float2(position.y, _33.eye[1u]), float2(0.0));
+    float2 low = exp(ends * (-0.006000000052154064178466796875));
+    float layer = ((low.x + low.y) + (4.0 * sqrt(low.x * low.y))) / 6.0;
+    density *= mix(1.0, fast::max(0.4199999868869781494140625, layer), fog);
     float3 scatter = mix(float3(0.7200000286102294921875, 1.0, 1.41999995708465576171875), float3(1.0), float3(fast::clamp(fog + _33.weather.y, 0.0, 1.0)));
     float3 fade = float3(1.0) - exp(scatter * ((-fast::max(0.0, distanceToEye - 3.0)) * density));
     return mix(fade, float3(1.0), float3(smoothstep(0.4600000083446502685546875 * reach, reach, distanceToEye)));
@@ -128,18 +130,18 @@ float mirrorDistance(thread const float& height, constant Frame& _33)
     return _50;
 }
 
-vertex rpc_main_out rpc_main(constant Frame& _33 [[buffer(0)]], const device Lamps& _197 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
+vertex rpc_main_out rpc_main(constant Frame& _33 [[buffer(0)]], const device Lamps& _218 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]], uint gl_VertexIndex [[vertex_id]])
 {
     rpc_main_out out = {};
     Lamp source;
-    source.position = float3(_197.lamp[int(gl_InstanceIndex)].position);
-    source.core = _197.lamp[int(gl_InstanceIndex)].core;
-    source.light = float3(_197.lamp[int(gl_InstanceIndex)].light);
-    source.edge = _197.lamp[int(gl_InstanceIndex)].edge;
-    source.place = _197.lamp[int(gl_InstanceIndex)].place;
-    source.shade = _197.lamp[int(gl_InstanceIndex)].shade;
-    source.halo = _197.lamp[int(gl_InstanceIndex)].halo;
-    source.spare = _197.lamp[int(gl_InstanceIndex)].spare;
+    source.position = float3(_218.lamp[int(gl_InstanceIndex)].position);
+    source.core = _218.lamp[int(gl_InstanceIndex)].core;
+    source.light = float3(_218.lamp[int(gl_InstanceIndex)].light);
+    source.edge = _218.lamp[int(gl_InstanceIndex)].edge;
+    source.place = _218.lamp[int(gl_InstanceIndex)].place;
+    source.shade = _218.lamp[int(gl_InstanceIndex)].shade;
+    source.halo = _218.lamp[int(gl_InstanceIndex)].halo;
+    source.spare = _218.lamp[int(gl_InstanceIndex)].spare;
     out.corner = (float2(float(int(gl_VertexIndex) & 1), float(int(gl_VertexIndex) >> 1)) * 2.0) - float2(1.0);
     float3 position = source.position;
     float3 ray = position - float3(_33.eye);

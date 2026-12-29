@@ -19,7 +19,8 @@
 namespace rpc {
 inline FilmSettings readFilm(const sol::table& values) {
     const auto on = [&](const char* name) { return values.get_or(name, false); };
-    return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish")};
+    return {on("hdr"), on("bloom"), on("grading"), on("shafts"), on("emission"), on("polish"),
+            on("fineBloom"), on("fineShafts")};
 }
 
 inline Vector3 readTone(const sol::table& values) {
@@ -93,6 +94,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         renderer.beam({{x, y, z}, range, Vector3Normalize({dx, dy, dz}), edge, adapted(linear(color(rgb))) * power, haze});
     });
     renderer.set_function("illuminate", &Renderer::illuminate);
+    renderer.set_function("shadowSize", &Renderer::shadowSize);
     renderer.set_function("lampShadows", &Renderer::lampShadows);
     renderer.set_function("grain", &Renderer::grain);
     renderer.set_function("beginLamp", &Renderer::beginLamp);
@@ -100,7 +102,9 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("halos", &Renderer::halos);
     renderer.set_function("contact", &Renderer::contact);
     renderer.set_function("atmosphere", &Renderer::atmosphere);
-    renderer.set_function("beginReflection", &Renderer::beginReflection);
+    renderer.set_function("beginReflection", [](Renderer& renderer, float height, sol::optional<int> width) {
+        return renderer.beginReflection(height, std::clamp(width.value_or(640), 640, 1920));
+    });
     renderer.set_function("endReflection", &Renderer::endReflection);
     renderer.set_function("particles", &Renderer::particles);
     renderer.set_function("draw", &Renderer::draw);

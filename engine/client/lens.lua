@@ -9,7 +9,7 @@ function Lens.new(renderer)
     return setmetatable({renderer = renderer}, Lens)
 end
 
--- Cast the centre ray against open-world colliders and the posed height of nearby people.
+-- Keep the camera owner out of the focus ray, including when their back crosses the view.
 function Lens.focus(world, camera, avatars, id)
     local eye, at = camera.eye, camera.target
     local x, y, z = at.x - eye.x, at.y - eye.y, at.z - eye.z
@@ -19,7 +19,7 @@ function Lens.focus(world, camera, avatars, id)
     local t = world:trace(eye, far)
     for actor, avatar in pairs(avatars) do
         local motion = avatar.motion
-        if motion and (actor ~= id or not camera.inside) then
+        if motion and actor ~= id then
             local body = {x = motion.x, y = motion.ground, z = motion.z,
                           w = 0.53, d = 0.44, h = motion.eyeY + 0.16}
             t = math.min(t, Collision.trace(body, eye, far, 0))

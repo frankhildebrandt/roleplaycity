@@ -31,8 +31,8 @@ void Film::resize(Uint32 width, Uint32 height) {
     w = h = 0;
     if (!width) return;
     scene = screenTexture(width, height, lightFormat);
-    if (settings.bloom) bloom.resize(width, height);
-    if (settings.shafts) shafts.resize(width, height);
+    if (settings.bloom) bloom.resize(width, height, settings.fineBloom);
+    if (settings.shafts) shafts.resize(width, height, settings.fineShafts);
     w = width;
     h = height;
 }

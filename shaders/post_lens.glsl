@@ -36,17 +36,21 @@ vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
     vec3 center = colorAt(uv);
     vec2 motion = motionPixels(uv, position, size);
     float depth = -position.z;
-    float defocus = smoothstep(0.08, 0.95, abs(1.0 - max(lens.z, nearDistance()) / depth));
+    // At the trace limit focus approaches infinity. A distant coast should stay as sharp as the horizon.
+    float focus = max(lens.z, nearDistance());
+    float power = (1.0 - smoothstep(24.0, 32.0, focus)) / focus;
+    float defocus = smoothstep(0.08, 0.95, min(focus, 6.0) * abs(power - 1.0 / depth));
     float radius = lens.y * min(5.0, size.y * 0.004) * defocus;
     if (radius < 0.35 && dot(motion, motion) < 0.49)
         return antialias ? smoothEdge(uv, 1.0 / size, center) : center;
 
-    const vec2 disc[4] = vec2[4](vec2(0.21, 0.42), vec2(-0.91, 0.32),
-                                vec2(0.63, -0.25), vec2(-0.25, -0.81));
+    const vec2 disc[6] = vec2[6](vec2(0.21, 0.42), vec2(-0.91, 0.32), vec2(0.63, -0.25),
+                                vec2(-0.25, -0.81), vec2(0.32, -0.54), vec2(0.76, 0.53));
+    int taps = max(lens.x, lens.y) > 0.95 ? 6 : 4;
     vec3 sum = blurTap(uv);
     float weight = 1.0;
-    for (int i = 0; i < 4; ++i) {
-        vec2 offset = (radius * disc[i] + motion * (float(i) + 1.0) * 0.125) / size;
+    for (int i = 0; i < taps; ++i) {
+        vec2 offset = (radius * disc[i] + motion * (float(i) + 1.0) / float(2 * taps)) / size;
         for (int side = -1; side <= 1; side += 2) {
             vec2 tap = uv + float(side) * offset;
             float gap = abs(depthAt(tap) - depth) / depth;

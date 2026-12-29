@@ -118,6 +118,12 @@ local function venues(cell, list)
     end
 end
 
+function Island.vegetation(cell, terrain, objects)
+    Nature.populate(cell, terrain, function(px, pz, radius)
+        return objects:clear(px, pz, radius + 1.6) and clear(px, pz, radius)
+    end)
+end
+
 function Island.populate(cell, objects)
     local x, z = cell.x, cell.z
     local _, biome = Terrain.sample(x, z)
@@ -144,9 +150,7 @@ function Island.populate(cell, objects)
     Cape.populate(cell)
     Gardens.populate(cell)
     StationParts.populate(cell)
-    Nature.populate(cell, Terrain, function(px, pz, radius)
-        return objects:clear(px, pz, radius + 1.6) and clear(px, pz, radius)
-    end)
+    Island.vegetation(cell, Terrain, objects)
     City.populate(cell)
     Coast.populate(cell)
     Dockyards.populate(cell)

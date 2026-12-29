@@ -1,3 +1,4 @@
+local Presets = require("games.linden.settings.presets")
 local Options = require("games.linden.settings.options")
 local Panel = require("games.linden.ui.panel")
 local Settings = {render = require("games.linden.settings.draw")}
@@ -56,7 +57,13 @@ end
 
 local function change(self, row, by)
     local key, _, names = unpack(Options.pages[self.page][row])
-    self.draft[key] = (self.draft[key] - 1 + by) % #names + 1
+    if key == "profile" then
+        local current = Presets.index(self.draft)
+        if current == #names then current = by == 1 and 0 or 1 end
+        Presets.apply(self.draft, (current - 1 + by) % (#names - 1) + 1)
+    else
+        self.draft[key] = (self.draft[key] - 1 + by) % #names + 1
+    end
     self.row, self.graphics, self.failure = row, nil, nil
 end
 

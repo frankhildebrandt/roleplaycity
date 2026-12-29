@@ -10,7 +10,7 @@ class Targets {
     Targets();
     // Record the scene as light or as display values. The mirror image follows with its next frame.
     void collectLight(bool enabled) { formats.color = enabled ? lightFormat : displayFormat; }
-    bool reflect(float elevation);
+    bool reflect(float elevation, Uint32 maxWidth);
     Vector2 reflectionPlane();
     SDL_GPUTexture* reflection() const { return drawing || !valid ? nullptr : mirror.color.get(); }
     SDL_GPUTexture* depth() const { return screen.depth.get(); }

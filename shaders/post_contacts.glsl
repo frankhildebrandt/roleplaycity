@@ -34,7 +34,8 @@ float traceContact(vec3 origin, vec3 direction, int steps) {
                  && max(b.x, b.y) < -0.949 * last.z;
     float shadow = traceThree(origin, direction, vec3(0.5, 1.5, 2.5) / float(steps), 0.0, interior);
     if (shadow < 0.99) shadow = traceThree(origin, direction, vec3(3.5, 4.5, 5.5) / float(steps), shadow, interior);
-    if (steps == 9 && shadow < 0.99) shadow = traceThree(origin, direction, vec3(6.5, 7.5, 8.5) / 9.0, shadow, interior);
+    if (steps >= 9 && shadow < 0.99) shadow = traceThree(origin, direction, vec3(6.5, 7.5, 8.5) / float(steps), shadow, interior);
+    if (steps == 12 && shadow < 0.99) shadow = traceThree(origin, direction, vec3(9.5, 10.5, 11.5) / 12.0, shadow, interior);
     return shadow;
 }
 
@@ -52,15 +53,18 @@ float contactShadow(vec3 position) {
     vec3 normal = contactNormal(position);
     float facing = dot(normal, lightDirection);
     float depth = -position.z;
-    if (depth > 26.0 || facing <= 0.05) return 0.0;
+    float reach = rayCount > 2 ? 36.0 : 26.0;
+    if (depth > reach || facing <= 0.05) return 0.0;
     vec3 origin = position + normal * (0.007 + 0.0015 * depth);
     float shadow;
     if (rayCount == 1) {
         shadow = traceContact(origin, lightDirection, 6);
     } else {
         vec3 spread = cross(normal, lightDirection) * 0.055;
-        shadow = 0.5 * (traceContact(origin, lightDirection - spread, 9)
-                      + traceContact(origin, lightDirection + spread, 9));
+        int steps = rayCount > 2 ? 12 : 9;
+        shadow = 0.5 * (traceContact(origin, lightDirection - spread, steps)
+                      + traceContact(origin, lightDirection + spread, steps));
+        if (rayCount > 2) shadow = mix(shadow, traceContact(origin, lightDirection, 12), 0.4);
     }
-    return 0.24 * shadow * smoothstep(0.05, 0.35, facing) * (1.0 - smoothstep(14.0, 26.0, depth));
+    return 0.24 * shadow * smoothstep(0.05, 0.35, facing) * (1.0 - smoothstep(reach - 12.0, reach, depth));
 }

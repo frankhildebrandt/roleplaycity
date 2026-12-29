@@ -150,15 +150,19 @@ local function measure(client, game, route, previous)
     return rows
 end
 
--- check3d stream [alle|stadt|forst] [1..3] [klein|gross]. RPC_STREAM_CSV optionally records each frame.
+-- check3d stream [alle|stadt|forst] [1..4] [klein|gross]. RPC_STREAM_CSV optionally records each frame.
 return function(client, game)
     local pick, level = arg[3] or "alle", tonumber(arg[4] or 2)
     assert(pick == "alle" or pick == "stadt" or pick == "forst", "Unknown route")
-    assert(level == 1 or level == 2 or level == 3, "Unknown quality")
+    assert(level == 1 or level == 2 or level == 3 or level == 4, "Unknown quality")
     local size = assert(sizes[arg[5] or "klein"], "Unknown size")
     Scenes.resize(unpack(size))
     local options = Options.read()
-    options.range, options.detail, options.rays = level, level, level
+    if level == 4 then
+        require("games.linden.settings.presets").apply(options, level)
+    else
+        options.range, options.detail, options.rays = level, level, level
+    end
     client.scene:configure(require("tests.film")(options))
     assert(not window.visible() and window.syncGPU(), "Requires a hidden window and GPU synchronization")
     local width, height = window.renderSize()

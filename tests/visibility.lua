@@ -66,7 +66,7 @@ end
 
 -- Every 48 m cell has one ground provider and one owner for its building silhouettes.
 local function coverage(tiles, horizon, x, z, range)
-    local ground, reach = {}, ({2200, 3300, 4300})[range]
+    local ground, reach = {}, ({2200, 3300, 4300, 7250, 12300})[range]
     for _, p in pairs(horizon.patches) do
         assert(live[p.mesh])
         for u = p.x + 24, p.x + p.size - 24, 48 do
@@ -147,12 +147,13 @@ local function streaming()
     step(35)
     assert(tiles.loaded[origin].detail == 1)
     coverage(tiles, horizon, 48, 0, 2)
-    for range = 1, 3 do
-        for detail = 1, 3 do
+    for range = 1, 5 do
+        for detail = 1, 4 do
             quality(range, detail)
             step(-240, true)
             coverage(tiles, horizon, -240, 0, range)
-            assert(#horizon.rows == (range == 3 and 1 or 2))
+            assert(#horizon.rows == ({2, 2, 1, 0, 0})[range])
+            assert((horizon.farPlane or 7000) > (range > 3 and 18350 or 6750))
             assert(submissions(horizon, point) == count(horizon.patches) + #horizon.rows + 2)
             local nearby = 0
             for _, p in pairs(horizon.patches) do if p.near then nearby = nearby + 1 end end
@@ -161,6 +162,25 @@ local function streaming()
             assert(count(live) == count(tiles.loaded) + count(horizon.patches) + 3)
         end
     end
+    quality(1, 1)
+    step(-240, true)
+    assert(horizon:visibility(time) == 2080)
+    tiles.transition = 0.55
+    quality(5, 4)
+    step(-240)
+    assert(horizon.required and horizon:visibility(time) == 2080)
+    while horizon.required do
+        tiles:update(point, 10)
+        horizon:update(point, false, tiles, time + 10)
+    end
+    local start = tiles.now
+    assert(horizon:visibility(start) == 2080)
+    assert(math.abs(horizon:visibility(start + 0.275) - 7040) < 0.001)
+    assert(horizon:visibility(start + 0.56) == 12000)
+    quality(3, 3)
+    assert(horizon:visibility(time) == 4090)
+    step(-240, true)
+    assert(not horizon.farPlane)
     step(-192)
     tiles:update(point, 10)
     assert(tiles.pending and count(tiles.pending) == 81)

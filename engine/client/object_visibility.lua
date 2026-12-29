@@ -1,7 +1,8 @@
 local Visibility = {}
 local floor, max, min = math.floor, math.max, math.min
-local scale = {0.75, 1, 1.3}
-local padding, extension = 24, 160
+local sight = require("engine.client.sight")
+local scale = {0.75, 1, 1.3, 1.6}
+local padding = 24
 
 -- Keep the standard door and furniture range even at the lowest setting.
 local function reach(item, range)
@@ -9,7 +10,8 @@ local function reach(item, range)
         if item.range >= 90 then return max(90, item.range * 0.8) end
         return item.range * 0.8
     end
-    if range == 3 then return item.range + min(extension, item.range * 0.35) end
+    local level = sight[range]
+    if level.extension then return item.range + min(level.extension, item.range * level.scale) end
     return item.range
 end
 
@@ -41,7 +43,7 @@ end
 function Visibility.collect(index, point, range, previous)
     local x, z, size = point.x, point.z, index.size
     if not size then return index:at(x, z) or {} end
-    local offset = padding + (range == 3 and extension or 0)
+    local offset = padding + (sight[range].extension or 0)
     local left, right = floor((x - offset) / size), floor((x + offset) / size)
     local top, bottom = floor((z - offset) / size), floor((z + offset) / size)
     if not previous or previous.index ~= index or previous.left ~= left or previous.right ~= right

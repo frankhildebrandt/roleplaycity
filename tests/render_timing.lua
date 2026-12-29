@@ -56,14 +56,18 @@ local function measure(client, game, scene, walk)
     return cpu, total
 end
 
--- check3d timing [klein|gross] [graphics level 1 to 3] [scene]
+-- check3d timing [klein|gross] [graphics level 1 to 4] [scene]
 return function(client, game)
     local width, height = unpack(sizes[arg[3] or "klein"])
     local level = tonumber(arg[4] or 2)
     Scenes.resize(width, height)
     Scenes.start(client, game)
     local values = Options.read()
-    values.range, values.detail, values.rays = level, level, level
+    if level == 4 then
+        require("games.linden.settings.presets").apply(values, level)
+    else
+        values.range, values.detail, values.rays = level, level, level
+    end
     client.scene:configure(film(values))
     assert(window.syncGPU(), "Timing requires GPU synchronization")
     if os.getenv("RPC_PROFILE") then profile.start("i1", sample) end
