@@ -150,6 +150,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("halos", &Renderer::halos);
     renderer.set_function("contact", &Renderer::contact);
     renderer.set_function("atmosphere", &Renderer::atmosphere);
+    renderer.set_function("lightning", &Renderer::lightning);
     renderer.set_function("beginReflection", [](Renderer& renderer, float height, sol::optional<int> width) {
         return renderer.beginReflection(height, std::clamp(width.value_or(640), 640, 1920));
     });

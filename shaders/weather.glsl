@@ -3,6 +3,7 @@ vec4 rainColor() {
     float fade = smoothstep(0.8, 2.4, dist) * (1.0 - smoothstep(7.0, 14.0, dist));
     float density = smoothstep(secondary.y * 0.74, secondary.y * 0.74 + 0.26, weather.y);
     float alpha = (1.0 - uv.y * 0.84) * fade * density * (0.18 + secondary.x * 0.24);
+    alpha *= 1.0 + storm.w * (1.7 * gust(gustPhase(position.xz, time), time) - 0.6);
     return developed(display(1.5 * domeLight + 0.02), alpha, airLight);
 }
 

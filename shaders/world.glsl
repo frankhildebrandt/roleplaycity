@@ -36,6 +36,7 @@ vec3 position;
 #include "water.glsl"
 #include "sea_waves.glsl"
 #include "swash.glsl"
+#include "wind.glsl"
 #include "weather.glsl"
 #include "spray.glsl"
 #include "surroundings.glsl"

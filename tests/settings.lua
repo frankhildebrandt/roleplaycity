@@ -225,6 +225,11 @@ local beforeRays = Options.read(Options.pack(beforeBillows):sub(1, 40))
 assert(beforeRays.billows == 1 and beforeRays.sunrays == 2)
 beforeRays.sunrays = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeRays))).film.sunrays)
+-- And for flashes, which stay calm once somebody asked for it.
+local beforeFlashes = Options.read(Options.pack(beforeRays):sub(1, 41))
+assert(beforeFlashes.sunrays == 1 and not Options.graphics(beforeFlashes).dim)
+beforeFlashes.flashes = 1
+assert(Options.graphics(Options.read(Options.pack(beforeFlashes))).dim)
 step(key.escape)
 step("L")
 step(key.escape)

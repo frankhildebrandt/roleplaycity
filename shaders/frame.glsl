@@ -28,6 +28,7 @@ layout(std140) uniform Frame {
     vec4 glass[2];          // mirror on a wall: level direction into the room, its plane along it, share of the image,
                             // below zero for display values; center and half the size of the image on the screen
     vec4 billowView[2];     // the pictures of clouds with height: place on the map, time, share of the picture
+    vec4 storm;             // place of the lightning, its light at the moment, strength of the thunderstorm
     vec4 contact[64];
 };
 

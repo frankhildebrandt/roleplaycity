@@ -41,6 +41,20 @@ weather = {
 
 In dieser Voreinstellung ziehen nach 2 Minuten und 45 Sekunden Wolken auf. Nach 4 Minuten und 45 Sekunden setzt der Regen allmählich ein. Die Straße bleibt im anschließenden Nebel feucht. Nach 11 Minuten und 30 Sekunden beginnt die Folge von vorn. Für dauerhaft sonniges Wetter reicht ein einzelner Eintrag `sequence = {{"sun", 120}}`. Jede Phase muss mindestens so lang wie der positive Übergang sein.
 
+### Gewitter
+
+Als Wetterart gibt es auch `storm`. In der Voreinstellung kommt es nicht vor. Trag es zwischen zwei Regenphasen ein, dann baut es sich weich auf und zieht wieder ab:
+
+```lua
+sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 90}, {"storm", 150}, {"rain", 60}, {"fog", 120}, {"clouds", 90}},
+```
+
+Es wird dunkler, die Bäume biegen sich stärker, und der Regen fällt in Böen schräg. Alle sechs Sekunden entlädt sich ein Blitz. Er erhellt Wolken, Häuser und nasse Straßen, und bei etwa jedem zweiten ist der Blitz selbst am Himmel zu sehen. Der Donner folgt mit Schallgeschwindigkeit: aus der Nähe als Krachen, aus der Ferne als Grollen.
+
+Zeit und Ort jedes Blitzes berechnet [lightning.lua](../games/linden/environment/lightning.lua) aus der gemeinsamen Uhr. Alle in der Gegend sehen deshalb denselben Blitz, ohne dass der Server ihn überträgt. In keiner Sekunde blitzt es mehr als dreimal. Mit **O → Effekte → Blitzlicht: Gedämpft** wird daraus ein ruhiges Glimmen.
+
+Während eines Gewitters enthält das Wetterpaket eine Zahl mehr. Ältere Clients behalten so lange das letzte Wetter, bis es abzieht.
+
 ## Im laufenden Spiel per Lua umstellen
 
 Serverseitiger Spielcode hat über die Simulation `sim` Zugriff auf `sim.environment`. Liegt dir die Serverinstanz vor, ist es `server.sim.environment`. Die folgenden Aufrufe sind einzelne Beispiele für verschiedene Situationen.
@@ -74,7 +88,7 @@ Der Seegang folgt dem Wetter. Bei Sonne läuft eine flache Dünung ein, Wolken u
 | --- | --- |
 | ![Brandung und nasser Sand bei Sonne](wetter/brandung.png) | ![Hoher Seegang mit Schaum bei Regen](wetter/brandung-regen.png) |
 
-Alle Wellen berechnet der Shader aus der gemeinsamen Uhr, dem Ort und den vier Wetterwerten. Alle Spieler sehen dieselbe Welle, ohne dass der Server etwas zusätzlich überträgt. Die Wellenformen stehen in [sea_waves.glsl](../shaders/sea_waves.glsl), das Auflaufen auf den Sand in [swash.glsl](../shaders/swash.glsl) und die Wasserfarbe in [sea.glsl](../shaders/sea.glsl).
+Alle Wellen berechnet der Shader aus der gemeinsamen Uhr, dem Ort und den ersten vier Wetterwerten. Alle Spieler sehen dieselbe Welle, ohne dass der Server etwas zusätzlich überträgt. Die Wellenformen stehen in [sea_waves.glsl](../shaders/sea_waves.glsl), das Auflaufen auf den Sand in [swash.glsl](../shaders/swash.glsl) und die Wasserfarbe in [sea.glsl](../shaders/sea.glsl).
 
 [exposure.lua](../games/linden/island/exposure.lua) legt fest, wie viel Seegang eine Stelle erreicht. An der offenen Küste ist der Wert 1, in den beiden Häfen und am Silbersee höchstens 0,2. Buchten liegen dazwischen. [sea.lua](../games/linden/scenery/sea.lua) legt das Wasser auf dasselbe Raster wie das Gelände. Nur unbebauter Boden bis 80 cm über dem Meer kann nass werden. Der Test `sea` prüft, dass dort kein Haus und kein Ankunftspunkt steht.
 

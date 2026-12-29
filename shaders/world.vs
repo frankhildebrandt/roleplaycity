@@ -21,18 +21,20 @@ out vec3 former;
 vec3 former;
 #endif
 
-// Drops fall along a fixed column. Expand each one to a narrow triangle facing the camera.
+// Drops fall along a fixed column, which the gusts of a thunderstorm tilt and stretch. Expand each one to a narrow triangle facing
+// the camera.
 vec3 raindrop() {
     vec3 point = vertexPosition;
     vec2 lateral = eye.xz - point.xz;
     float distanceXZ = max(length(lateral), 0.05);
     float seed = vertexTexCoord2.y;
     float height = fract(vertexTexCoord2.x - time * (0.67 + 0.18 * seed)) * 11.0;
-    height += vertexTexCoord.y * (0.14 + 0.13 * seed);
+    height += vertexTexCoord.y * (0.14 + 0.13 * seed) * (1.0 + 1.1 * storm.w);
     point.y += height;
-    point.xz += vec2(-0.085, 0.024) * height;
+    float tilt = 0.0885 + 0.30 * storm.w * gust(gustPhase(point.xz, time), time);
+    point.xz += tilt * downwind * height;
     vec2 right = vec2(lateral.y, -lateral.x) / distanceXZ;
-    point.xz += right * vertexTexCoord.x * (0.002 + 0.0007 * distanceXZ);
+    point.xz += right * vertexTexCoord.x * (0.002 + 0.0007 * distanceXZ) * (1.0 + 0.6 * storm.w);
     return point - origin;
 }
 

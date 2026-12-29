@@ -35,6 +35,7 @@ struct Frame {
     float skinDepth, mirrors;
     alignas(sizeof(Vector4)) std::array<Vector4, 2> glass;
     alignas(sizeof(Vector4)) std::array<Vector4, 2> billowView;
+    Vector4 storm;
     std::array<Vector4, 2 * contactLimit> contact;
 };
 static_assert(offsetof(Frame, contact) % sizeof(Vector4) == 0 && sizeof(Frame) % sizeof(Vector4) == 0);

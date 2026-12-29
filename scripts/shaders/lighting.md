@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1616 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1632 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
@@ -168,6 +168,9 @@ Wolke nimmt, und wirkt in beiden Renderern.
 `billowView` beschreibt die ältere und die neuere Wolkenkuppel mit Standort in `xy`, Uhrzeit in `z` und ihrem Anteil am
 Bild in `w`. Sind beide Anteile 0, zeichnet `sky.glsl` die flache Decke. `dome.glsl` verteilt den Himmel flächentreu auf
 einen Kreis. `gl_FragCoord` zählt dabei ab der ersten gespeicherten Zeile, das Nachschlagen dreht Y nicht um.
+
+`storm` nennt in `xy` den Ort des Blitzes, in `z` sein Licht im Moment und in `w` die Stärke des Gewitters. Der
+Wolkenkuppel fehlt `z`, `sky.glsl` legt das Licht des Blitzes beim Nachschlagen darüber.
 
 Beim Sammeln von Licht enthält der Alphakanal der Szene den Anteil, der aus der Umgebung kommt. Figuren
 mischen nach ihrer Deckkraft, deshalb setzt der Renderer ihren Anteil fest über die Blendkonstante

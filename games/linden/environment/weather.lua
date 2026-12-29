@@ -1,18 +1,19 @@
 local Weather = {}
 Weather.__index = Weather
 
--- Cloud coverage, rainfall, fog and surface moisture. Roads dry later than the sky clears.
+-- Cloud coverage, rainfall, fog, surface moisture and thunder. Roads dry later than the sky clears.
 local types = {
-    sun = {0.17, 0, 0.035, 0},
-    clouds = {0.76, 0, 0.13, 0.08},
-    rain = {1, 1, 0.44, 1},
-    fog = {0.72, 0, 1, 0.64},
+    sun = {0.17, 0, 0.035, 0, 0},
+    clouds = {0.76, 0, 0.13, 0.08, 0},
+    rain = {1, 1, 0.44, 1, 0},
+    fog = {0.72, 0, 1, 0.64, 0},
+    storm = {1, 1, 0.36, 1, 1},
 }
 
 function Weather.mix(a, b, t)
     t = math.max(0, math.min(1, t))
     local result = {}
-    for i = 1, 4 do result[i] = a[i] + (b[i] - a[i]) * t end
+    for i = 1, 5 do result[i] = a[i] + (b[i] - a[i]) * t end
     return result
 end
 

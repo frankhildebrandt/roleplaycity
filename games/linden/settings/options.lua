@@ -22,6 +22,7 @@ Options.pages = {
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
+        {"flashes", "Blitzlicht", {"Gedämpft", "Voll"}, 2, "Gedämpft zeigt bei Gewitter ein ruhiges Glimmen statt Blitzen"},
         {"vision", "Rauschwirkung", {"Reduziert", "Voll"}, 2, "Reduziert zeigt nur Farben ohne Bewegung"},
     }, {
         {"hdr", "Bildaufbau", {"Effizient", "HDR"}, 2, "Effizient schaltet Schein, Stimmung und Kegel ab"},
@@ -63,7 +64,7 @@ local saved = {
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "mirrors", "skyline",
-    "steam", "iris", "billows", "sunrays",
+    "steam", "iris", "billows", "sunrays", "flashes",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -130,7 +131,7 @@ function Options.graphics(values)
         fov = 43 + values.fov * 5, limit = ({30,60,90,120,144,165,180,240,0})[values.limit],
         motion = ({0, 0.35, 0.60, 0.92, 1})[values.motion], focus = ({0, 0.33, 0.56, 0.87, 1})[values.focus],
         rays = values.rays - 1, antialias = values.antialias - 1,
-        scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1,
+        scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1, dim = values.flashes == 1,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,

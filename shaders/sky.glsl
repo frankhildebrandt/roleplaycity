@@ -24,6 +24,39 @@ vec4 cloudColor(vec3 ray, float toward) {
 
 #include "billows.glsl"
 
+// A jagged line of straight pieces, between minus and plus one half.
+float zigzag(float height, float seed) {
+    float piece = floor(height);
+    return mix(grain(vec2(piece, seed)), grain(vec2(piece + 1.0, seed)), height - piece) - 0.5;
+}
+
+// Every other bolt leaves the clouds. It stands on an upright plane that faces the viewer.
+vec3 bolt(vec3 ray) {
+    float seed = floor(storm.x) + 0.37 * floor(storm.y);
+    vec2 way = storm.xy - eye.xz;
+    float far = length(way), ahead = dot(ray.xz, way) / far;
+    if (far < 300.0 || ahead < 0.05 || grain(vec2(seed, 3.0)) > 0.5) return vec3(0.0);
+    vec2 place = vec2(dot(ray.xz, vec2(-way.y, way.x)) / far, ray.y) * far / ahead + vec2(0.0, eye.y);
+    float height = place.y / 620.0;
+    if (height < 0.0 || height > 1.0) return vec3(0.0);
+    float path = 260.0 * zigzag(4.0 * height, seed) + 80.0 * zigzag(15.0 * height, seed + 1.0) +
+                 24.0 * zigzag(47.0 * height, seed + 2.0);
+    float split = 0.62 - height;
+    float branch = path + (seed - 2.0 * floor(0.5 * seed) > 1.0 ? 260.0 : -260.0) * split +
+                   70.0 * zigzag(17.0 * height, seed + 5.0) * smoothstep(0.0, 0.1, split);
+    float width = 0.0011 * far;
+    vec2 off = abs(place.x - vec2(path, branch)) / width;
+    vec2 shine = exp(-off * off) + 0.05 / (1.0 + 0.02 * off * off);
+    float light = shine.x + (split > 0.0 ? 0.35 * shine.y * smoothstep(0.55, 0.30, split) : 0.0);
+    return vec3(5.0, 5.6, 7.5) * light * sqrt(storm.z) * exp(-far / 2600.0);
+}
+
+// Lightning shows the folds of the clouds around it.
+vec3 flashSky(vec3 ray) {
+    float folds = cloudAt(cloudsAlong(ray, eye.xz));
+    return flashGlow(ray) * (0.35 + 1.3 * folds) + bolt(ray);
+}
+
 // The sky behind clouds, whose light is already weighted by their cover.
 vec3 skyBehind(vec3 ray, vec4 cloud) {
     vec3 air = airColor(ray);
@@ -38,7 +71,8 @@ vec3 skyBehind(vec3 ray, vec4 cloud) {
     sky += vec3(0.62, 0.72, 0.86) * (0.05 * pow(lunar, 90.0) + smoothstep(0.99972, 0.99984, lunar));
     cloud *= smoothstep(0.005, 0.11, ray.y);
     sky = sky * (1.0 - cloud.a) + cloud.rgb;
-    return mix(sky, air, max(weather.z * 0.85, exp(-32.0 * ray.y)));
+    sky = mix(sky, air, max(weather.z * 0.85, exp(-32.0 * ray.y)));
+    return storm.z > 0.0 ? sky + flashSky(ray) : sky;
 }
 
 vec3 skyColor(vec3 ray) {

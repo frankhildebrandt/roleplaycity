@@ -11,7 +11,7 @@ float gust(float phase, float seconds) {
 
 // Bad weather brings more of it.
 float breeze() {
-    return 0.32 + 0.25 * weather.x + 0.43 * weather.y;
+    return 0.32 + 0.25 * weather.x + 0.43 * weather.y + 0.55 * storm.w;
 }
 
 // The gusts at a place added up over the last seconds, which is how far they carried something light.
