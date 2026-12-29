@@ -63,7 +63,8 @@ local homes = {
     {"deichhaus", 13}, {"kuestenvilla", 23}, {"moewenhof", 33},
     {"lotsenreihe", 31}, {"zwillingshaus", 45}, {"gaengeviertel", 29},
 }
-assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 19 + #homes)
+assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 19 + #homes + 1)
+assert(Atlas.venues[26] == Atlas.targets.waescherei)
 for i, home in ipairs(homes) do
     local id, seats = unpack(home)
     local site = objects.venues[19 + i]

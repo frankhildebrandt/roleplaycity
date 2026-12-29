@@ -110,7 +110,7 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     local buildings = Layout.new(map, player)
     click(buildings.rows[#buildings.rows])
     click(buildings.go)
-    assert(not map.active and #sent == 3 and sent[3] == "travel:gaengeviertel")
+    assert(not map.active and #sent == 3 and sent[3] == "travel:" .. Atlas.venues[#Atlas.venues].id)
     sent = {}
 end
 input, overlay, window.size, window.focused = oldInput, oldOverlay, oldSize, oldFocused

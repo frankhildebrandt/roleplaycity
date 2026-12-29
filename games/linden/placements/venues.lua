@@ -33,6 +33,7 @@ local builders = {
     kneipe = require("games.linden.placements.kneipe"),
     motel = require("games.linden.placements.motel"),
     restaurant = require("games.linden.placements.restaurant"),
+    waescherei = require("games.linden.placements.waescherei"),
     stadt = police("stadt"), land = police("land"), posten = police("posten"),
 }
 

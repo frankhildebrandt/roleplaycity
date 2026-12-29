@@ -40,7 +40,7 @@ Im Spiel gibt es keine Namensschilder, Türhinweise oder dauerhafte Statusleiste
 
 ## Die Insel erkunden und bebauen
 
-Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [25 begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
+Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [26 begehbare Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 

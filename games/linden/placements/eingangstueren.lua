@@ -15,6 +15,7 @@ local entrances = {
     seehaus = {z = 4.35, w = 2.67, h = 2.66, style = "oak", swing = -1},
     shop_laden = {z = -0.31, w = 2.19, h = 2.67, style = "steel", swing = 0},
     shop_anbau = {z = -4.85, yaw = 180, w = 1.83, h = 2.28, style = "steel", swing = 0},
+    waescherei_haus = {z = -0.17, w = 2.32, h = 2.56, style = "quay", swing = -1},
     autohaus_halle = {z = 0.34, w = 3.34, h = 2.91, style = "steel", swing = 0},
     krankenhaus_haus = {z = -0.31, w = 2.85, h = 2.73, style = "clinic", swing = 0},
     krankenhaus_ostfluegel = {x = 5.33, yaw = 90, w = 2.24, h = 2.53, style = "clinic", swing = 0},

@@ -20,6 +20,7 @@ local parents = {
     zitrusbaum = "pflanzkuebel", motel_strandrose = "motel_kuebel", kneipe_strandhafer = "kneipe_pflanzfass",
     autohaus_strandhafer = "autohaus_kuebel", polizei_gruenlilie = "polizei_topf", polizei_hortensie = "polizei_topf",
     friseur_tuecher = "friseur_rollwagen", friseur_farbschale = "friseur_rollwagen",
+    waescherei_ladung = "waescherei_wagen",
     krankenhaus_monitor = "krankenhaus_rollwagen", krankenhaus_schale = "krankenhaus_rollwagen",
 }
 local parts = {}

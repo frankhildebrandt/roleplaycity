@@ -31,5 +31,6 @@ return {
     shop_abfalleimer = {mass = 2},
     baudi_markt_baguettekorb = {mass = 8},
     friseur_rollwagen = {mass = 9, parts = {friseur_tuecher = 0.212, friseur_farbschale = 0.868}},
+    waescherei_wagen = {mass = 14, parts = {waescherei_ladung = 0.239}},
     krankenhaus_rollwagen = {mass = 16, parts = {krankenhaus_monitor = 0.9415, krankenhaus_schale = 0.9415}},
 }

@@ -62,4 +62,6 @@ home("lotsenreihe", "Lotsenreihe", "Preiswerte Reihenhäuser am Kaiweg", 389, 34
 home("zwillingshaus", "Zwillingshaus", "Zwei Haushälften am Stadtring · gehoben", 219, 157, -90)
 home("gaengeviertel", "Gängeviertel", "Gangtreffs im Seilerhof und Zinkhof", 219, -145, -90)
 
+venues[#venues + 1] = venue("waescherei", "Wäscherei Wattfein", "Osttor · Annahme und Ausgabe", 244, 23, 6.1, 180, 0, -.18)
+
 return venues

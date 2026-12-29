@@ -24,6 +24,10 @@ return function(plan)
     -- Three entrances to the paved lanes inside Seilerhof and Zinkhof.
     for _, z in ipairs({-157, -145, -134.6}) do walk(213.4, z-1.08, 217.68, z+1.08) end
 
+    -- Meet the lowered kerb at Osttor and continue along both laundry windows.
+    walk(242.55, 17.1, 245.45, 23)
+    plan:add("step", 236.2, 20.25, 251.8, 22.87)
+
     -- The villa's sun deck has stepping stones along the northern wall.
     walk(-970.3, -6564.9, -967, -6563.1)
     walk(-970.3, -6576.95, -967, -6575.47)
