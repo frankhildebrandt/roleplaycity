@@ -70,6 +70,9 @@ local function check(look, hidden)
         local first = (slot == "bra" or slot == "torso") and 24 or 19
         local added = id and tonumber(id) >= first and tonumber(id) <= first + 2
         local expected = added and "assets/characters/underwear-shifts-" .. bodies[look.body] .. ".glb" or path
+        if first == 19 and id and tonumber(id) >= 22 then
+            expected = "assets/characters/underwear-briefs-" .. bodies[look.body] .. ".glb"
+        end
         assert(not part.transparent and not worn[mesh.name] and mesh.path == expected, mesh.name)
         assert(mesh.build == look.build and mesh.fitness == look.fitness)
         if mannequin and (mesh.name == "torso17" or mesh.name == "arms" or mesh.name:match("^waist")) then
@@ -116,7 +119,7 @@ local function missingMask(mask)
 end
 
 catalogue(Underwear.bras, 26)
-catalogue(Underwear.briefs, 21)
+catalogue(Underwear.briefs, 32)
 assert(Underwear.bras[14] == "Studiocover" and Underwear.bras[15] == "Plunge" and Underwear.bras[16] == "Herzform")
 assert(Underwear.bras[17] == "Ohne BH · Stilisiert" and Underwear.bras[18] == "Klebe-BH · Unsichtbar")
 assert(Underwear.briefs[14] == "Tanga" and Underwear.briefs[15] == "String-Tanga")

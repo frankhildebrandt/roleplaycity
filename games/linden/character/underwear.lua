@@ -35,9 +35,14 @@ Underwear.briefs = {
     "Deichfaden · Thermohose", "Krachgarn · Rippboxer", "Taktstrom · Sprint",
 }
 
--- A separate library carries the new panels. Shared arms and waist bridges stay on the original rig.
-local function library(body, shifts)
-    local pack = shifts and "shifts-" .. body or body
+local briefPacks = {[19] = "shifts", [20] = "shifts", [21] = "shifts"}
+for id, name in pairs(require("games.linden.character.briefs")) do
+    Underwear.briefs[id], briefPacks[id] = name, "briefs"
+end
+
+-- Only load the selected collection. Arms and waist bridges stay on the original rig.
+local function library(body, family)
+    local pack = family and family .. "-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/underwear-" .. pack .. ".glb")
     return rigs[pack]
 end
@@ -62,9 +67,9 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     local body = bodies[look.body]
     local shape = look.build .. look.fitness
 
-    local function exposed(name, fit, stencil, shifts)
+    local function exposed(name, fit, stencil, family)
         local key = Torso.key(body, name, fit, targets)
-        local mesh = meshes[key] or library(body, shifts):part(name, targets, animated)
+        local mesh = meshes[key] or library(body, family):part(name, targets, animated)
         meshes[key] = mesh
         local part = {mesh = mesh, texture = stencil or skin, kind = stencil and 17 or 1,
                       color = parts[1].color, variant = 0, transparent = false}
@@ -72,9 +77,9 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         return part
     end
 
-    local function wear(slot, fit, shifts)
+    local function wear(slot, fit, family)
         local dye = Fabrics.palette[look[slot .. "Color"] or 1]
-        local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, library(body, shifts))
+        local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, library(body, family))
         cloth.variant = look[slot .. "Print"] or 1
     end
 
@@ -89,11 +94,11 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             Swimwear.half(look, add, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
             targets.underShirt = 0
         else
-            local shifts = look.bra >= 24 and look.bra <= 26
+            local family = look.bra >= 24 and look.bra <= 26 and "shifts"
             if top then targets.opening = Underwear.openings[look.bra] end
-            if not mannequin then wear("bra", fit, shifts) end
+            if not mannequin then wear("bra", fit, family) end
             if top then
-                exposed("torso" .. look.bra, fit, mask, shifts)
+                exposed("torso" .. look.bra, fit, mask, family)
                 exposed("arms", shape, mask)
             end
         end
@@ -109,10 +114,10 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     elseif bottom and (look.swimBottom or 1) > 1 then
         legs = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
-        local shifts = look.briefs >= 19 and look.briefs <= 21
-        exposed("waist" .. look.briefs, fit, mask, shifts)
-        wear("briefs", fit, shifts)
-        legs = exposed("legs" .. look.briefs, fit, nil, shifts)
+        local family = briefPacks[look.briefs]
+        exposed("waist" .. look.briefs, fit, mask, family)
+        wear("briefs", fit, family)
+        legs = exposed("legs" .. look.briefs, fit, nil, family)
     end
     targets.underShirt, targets.backEase = shirt, back
     return legs

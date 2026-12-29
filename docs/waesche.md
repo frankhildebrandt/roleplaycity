@@ -44,6 +44,10 @@ Auch die Spitze bleibt blickdicht.
 
 ## Schnitte und Träger
 
+Die [elf zusätzlichen Slips](slips.md) belegen die Unterteil-IDs 22 bis 32.
+Im Kleiderladen haben Tangas und Stringtangas eigene Gruppen. Die Kacheln
+zeigen das Rückenteil, damit sich die verschiedenen Stege vergleichen lassen.
+
 Beim Tanga laufen die Seitenteile in etwa drei Zentimeter breite Bänder
 aus. Der String-Tanga hat schmalere Bänder und einen kurzen Steg am Rücken.
 Die Mitte bleibt bei beiden Schnitten blickdicht. Der Brasilslip sitzt

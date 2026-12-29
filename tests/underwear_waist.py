@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from briefs_assets import CUTS
 from underwear_assets import BRIEFS, SHAPES, SHIFT_BRIEFS, WAISTS
 from wardrobe_assets import Library, morph
 
@@ -66,8 +67,10 @@ def check(body):
     trousers = {f"trousers{i}": base.garment(f"trousers{i}") for i in range(1, 8)}
     trousers["shorts"] = layers.garment("shorts")
     waists = {name: library.garment(name) for name in set(WAISTS)}
+    packs = ((library, BRIEFS), (Library("underwear-shifts-" + body), SHIFT_BRIEFS),
+             (Library("underwear-briefs-" + body), CUTS))
     cuts = {i: [pack.garment(name + str(i)) for name in ("briefs", "legs", "waist")]
-            for pack, ids in ((library, BRIEFS), (Library("underwear-shifts-" + body), SHIFT_BRIEFS)) for i in ids}
+            for pack, ids in packs for i in ids}
     if body == "female":
         calf, _, offsets = cuts[19][1]
         offsets.setdefault("fitness-decr", np.zeros_like(calf))

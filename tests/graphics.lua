@@ -36,6 +36,7 @@ if arg[2] == "coats" then return require("tests.coats_graphics") end
 if arg[2] == "swimwear" then return require("tests.swimwear_graphics") end
 if arg[2] == "costumes" then return require("tests.costumes_graphics") end
 if arg[2] == "underwear" then return require("tests.underwear_graphics") end
+if arg[2] == "briefs" then return require("tests.briefs_graphics") end
 if arg[2] == "shadows" then return require("tests.shadow_origin") end
 if arg[2] == "neighbours" or arg[2] == "streets" then return require("tests.street_graphics") end
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end

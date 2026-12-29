@@ -50,8 +50,9 @@ local groups = {
         group("Rollenmode", 23, 24, 25),
     },
     briefs = {
-        group("Slips", 1, 4, 5, 6, 7, 8, 10, 12), group("Shorts", 2, 3, 9, 11, 13),
-        group("Tanga & Co.", 14, 15, 16, 17, 18),
+        group("Slips", 1, 4, 5, 30, 31, 32, 6, 7, 8, 10, 12, 16, 17, 18),
+        group("Tangas", 22, 23, 24, 25, 14), group("Stringtangas", 26, 27, 28, 29, 15),
+        group("Shorts", 2, 3, 9, 11, 13),
         group("Rollenmode", 19, 20, 21),
     },
     swimTop = {
