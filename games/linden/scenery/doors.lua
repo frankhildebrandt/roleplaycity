@@ -39,11 +39,12 @@ end
 local function panel(door, leaf)
     local g = Geometry.new()
     local rail, paint, metal = unpack(palettes[door.style])
-    local w, h = leaf.box.w - 0.012, leaf.box.h
+    local opaque = door.style == "privacy"
+    local w, h = leaf.box.w - (opaque and 0 or 0.012), leaf.box.h
     local edge = -leaf.side * (w / 2 - 0.072)
     local shop = door.quay and leaf.side < 0
     local bottom = door.swing == 0 and 0.22 or 0.72
-    glazing(g, w, bottom, h, rail, door.style == "privacy" and paint or clear)
+    glazing(g, w, bottom, h, rail, opaque and paint or clear)
     if door.style == "clinic" then
         band(g, w - 0.18, 1.266, 0.2, 0.024, metal)
         for _, y in ipairs({1.101, 1.426}) do band(g, w - 0.18, y, 0.024, 0.024, 0xf3e7d2) end

@@ -140,6 +140,8 @@ Die Füße folgen dem Gelände. Ein Fußboden als große Kollisionsbox würde de
 
 Bei der [Stadtwache](polizei.md) beschreibt [etagen.lua](../games/linden/placements/polizei/etagen.lua) zusätzlich die Höhe der Geschosse, den Treppenverlauf und je Geschoss einen eigenen Sitzplan. [levels.lua](../games/linden/levels.lua) führt die Spielfigur zwischen den Etagen. Ein importiertes Treppenmodell allein erzeugt noch keinen begehbaren Aufstieg. Für eigene mehrstöckige Gebäude muss der Weg im Lua-Bausatz festgelegt werden.
 
+Für einen bytegenauen Vergleich des Seehauses und der [Klinikgebäude](krankenhaus.md#quellen-und-export) mit den eingecheckten Spielmodellen verwende Blender 5.2.4 LTS und das Projekt-Add-on.
+
 | Objekt | LOD0 | LOD1 | LOD2 | Kollisionsboxen |
 | --- | ---: | ---: | ---: | ---: |
 | Seehaus | 6.156 | 1.492 | 268 | 16 |
