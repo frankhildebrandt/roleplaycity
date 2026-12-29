@@ -81,10 +81,20 @@ SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat ta
     return blend;
 }
 
-// The background and the halos do not move by themselves and have no output for it.
-SDL_GPUColorTargetBlendState motionState(Program program) {
+// The background and the halos are no surfaces and have no output for motion and colour.
+SDL_GPUColorTargetBlendState surfaceState(Program program) {
     SDL_GPUColorTargetBlendState state{};
     state.enable_color_write_mask = program == Program::background || program == Program::glow;
+    return state;
+}
+
+// Strands of hair, glasses and drops leave their share of what is behind them.
+SDL_GPUColorTargetBlendState albedoState(Program program, bool translucent) {
+    auto state = surfaceState(program);
+    state.enable_blend = program == Program::person || translucent;
+    state.src_color_blendfactor = state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    state.dst_color_blendfactor = state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    state.color_blend_op = state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     return state;
 }
 } // namespace
@@ -123,10 +133,11 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, b
     info.target_info.has_depth_stencil_target = depth;
     info.target_info.depth_stencil_format = target.depth;
     const SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color, translucent)},
-                                                  {motionFormat, motionState(program)}};
+                                                  {motionFormat, surfaceState(program)},
+                                                  {albedoFormat, albedoState(program, translucent)}};
     if (color) {
         info.target_info.color_target_descriptions = outputs;
-        info.target_info.num_color_targets = target.motion ? 2 : 1;
+        info.target_info.num_color_targets = target.layers();
     }
 
     pipeline.reset(SDL_CreateGPUGraphicsPipeline(device(), &info));

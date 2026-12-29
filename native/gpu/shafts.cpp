@@ -17,10 +17,10 @@ void Shafts::resize(Uint32 width, Uint32 height, bool fine) {
 }
 
 SDL_GPUTexture* Shafts::draw(const Sight& sight) const {
-    if (!air || !sight.count || !sight.depth) return nullptr;
+    if (!air || !sight.count || !sight.surfaces.depth) return nullptr;
     const auto& rays = sight.rays;
     const Draw draw{rays.right, sight.count, rays.up, rays.depth.x, rays.forward, rays.depth.y, sight.beams};
-    const SDL_GPUTextureSamplerBinding inputs[]{{sight.depth, nearest.get()}};
+    const SDL_GPUTextureSamplerBinding inputs[]{{sight.surfaces.depth, nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(sight.frame), uniform(draw)};
     return program.draw(air.get(), inputs, uniforms) ? air.get() : nullptr;
 }

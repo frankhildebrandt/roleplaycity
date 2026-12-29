@@ -26,6 +26,9 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | bloom_up.fs | keine | Draw 16 | dieselben Stufen, additiv |
 | screen.vs | occlusion.fs | keine | Draw 48 | RGBA16_FLOAT in halber Größe |
 | screen.vs | occlusion_blur.fs | keine | keine | RGBA16_FLOAT in halber Größe |
+| screen.vs | bounce_shape.fs | keine | Draw 32 | RGBA16_FLOAT in Viertelgröße, Richtung und Entfernung der Flächen |
+| screen.vs | bounce_light.fs, bounce_blur.fs | keine | keine | RGBA16_FLOAT in Viertelgröße |
+| screen.vs | bounce.fs | keine | Draw 32 | RGBA16_FLOAT in Viertelgröße, ankommendes Licht und Entfernung |
 | screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, danach post.fs |
 | screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
 | screen.vs | smaa_blend.fs | keine | Draw 16 | RGBA8_UNORM, danach post.fs |
@@ -157,10 +160,16 @@ mischen nach ihrer Deckkraft, deshalb setzt der Renderer ihren Anteil fest über
 `occlusion_blur.fs` mittelt 4 × 4 Texel ähnlicher Entfernung. Beide laufen vor `film.fs`. Trägt dieser Durchgang
 den Kontaktschatten, erhält `post.fs` als `rayCount` den Wert 0.
 
-`film.fs` liest Szene und Lichtschein linear, Kegel, Tiefe und Verdeckung nearest, alle mit clamp. Ein fehlender
+Mit Abpralllicht bekommt die Szene ein drittes Farbziel in RGBA8_UNORM. `recordAlbedo` aus `albedo.glsl` schreibt dort
+die Wurzel der Eigenfarbe ohne Licht und in Alpha die Deckung. Das zweite Ziel für die Bewegung liegt dann auch ohne TAA
+an. Leuchtende Flächen und Himmel schreiben 0. `bounce_shape.fs`, `bounce_light.fs`, `bounce.fs` und `bounce_blur.fs`
+laufen nacheinander vor `film.fs`. Alle außer `bounce_light.fs` legen die Entfernung in Alpha ab. `lens` bei 0,
+`depthScale` bei 16 und `focal` bei 24 führen in `view_points.glsl` von der Tiefe zu Punkten vor dem Auge.
+
+`film.fs` liest Szene und Lichtschein linear, Kegel, Tiefe, Verdeckung, Abpralllicht und Eigenfarbe nearest, alle mit clamp. Ein fehlender
 Effekt bindet stattdessen die Szene und hat die Stärke 0. `bloomStrength` liegt bei 36, `depthScale` bei
-40, die Schalter für Kegel und Verdeckung bei 48 und 52, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
-legt die Entfernung in Alpha ab. `film.fs` vergrößert Kegel und Verdeckung damit entlang der Objektkanten.
+40, die Schalter für Kegel, Verdeckung und Abpralllicht bei 48, 52 und 56, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
+legt die Entfernung in Alpha ab. `film.fs` vergrößert Kegel, Verdeckung und Abpralllicht damit entlang der Objektkanten.
 
 ## Postprozess
 

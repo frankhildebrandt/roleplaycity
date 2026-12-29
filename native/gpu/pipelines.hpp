@@ -14,6 +14,7 @@ inline constexpr auto displayFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 inline constexpr auto lightFormat = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
 
 inline constexpr auto motionFormat = SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT;
+inline constexpr auto albedoFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 
 struct Target {
     SDL_GPUTextureFormat color = displayFormat;
@@ -21,7 +22,10 @@ struct Target {
     SDL_GPUSampleCount samples = SDL_GPU_SAMPLECOUNT_1;
     bool clamp = false;
     bool motion = false; // a second target takes how far every surface moved
+    bool albedo = false; // a third one takes the colour of every surface without its light
 
+    // The third target needs the second one in between.
+    Uint32 layers() const { return albedo ? 3 : motion ? 2 : 1; }
     auto operator<=>(const Target&) const = default;
 };
 

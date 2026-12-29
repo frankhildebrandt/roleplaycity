@@ -2,37 +2,13 @@
 
 #include "projection.glsl"
 #include "view_depth.glsl"
+#include "view_points.glsl"
 out vec4 finalColor;
-uniform sampler2D depthMap;
-uniform vec4 lens;          // width and height of the picture one metre away, then the shift of its centre
-uniform vec2 depthScale;
-uniform float focal;        // rows that one metre covers one metre away
 uniform int probes;         // steps towards the sun, zero without contact shadows
 uniform vec3 lightDirection;
 
 const float HALF_PI = 1.570796, reach = 1.2, farthest = 90.0;
 const int slices = 2, steps = 4;
-
-// Return the point behind a texel of the full picture, seen from the eye.
-vec3 pointAt(ivec2 texel) {
-    ivec2 size = textureSize(depthMap, 0);
-    texel = clamp(texel, ivec2(0), size - 1);
-    vec2 screen = renderUV((vec2(texel) + 0.5) / vec2(size)) * 2.0 - 1.0;
-    return vec3(screen * lens.xy + lens.zw, -1.0) * viewDepth(texelFetch(depthMap, texel, 0).r, depthScale.x, depthScale.y);
-}
-
-// The shorter step stays on the same surface when the other one crosses an edge.
-vec3 shorter(vec3 before, vec3 center, vec3 after) {
-    vec3 a = center - before, b = after - center;
-    return abs(a.z) < abs(b.z) ? a : b;
-}
-
-vec3 normalAt(ivec2 texel, vec3 center) {
-    vec3 x = shorter(pointAt(texel - ivec2(1, 0)), center, pointAt(texel + ivec2(1, 0)));
-    vec3 y = shorter(pointAt(texel - ivec2(0, 1)), center, pointAt(texel + ivec2(0, 1)));
-    vec3 n = normalize(cross(x, y));
-    return dot(n, center) > 0.0 ? -n : n;
-}
 
 // Raise the horizon to a point nearby. Its influence fades out before the reach ends, so nothing pops.
 float raised(float horizon, float low, ivec2 texel, vec3 center, vec3 view) {
@@ -80,7 +56,7 @@ float contact(vec3 center, vec3 normal, float shift) {
     for (int i = 0; i < probes; ++i) {
         float t = (float(i) + shift) / float(probes), travel = 0.5 * t * (0.35 + 0.65 * t);
         vec3 point = from + lightDirection * travel;
-        vec2 uv = (point.xy / -point.z - lens.zw) / lens.xy * 0.5 + 0.5;
+        vec2 uv = placeOf(point);
         if (point.z > -0.05 || any(greaterThan(abs(uv - 0.5), vec2(0.5)))) break;
         float behind = pointAt(ivec2(renderUV(uv) * size)).z - point.z;
         float hit = smoothstep(0.002, 0.012, behind) * (1.0 - smoothstep(0.04, 0.07 + 0.18 * travel, behind));

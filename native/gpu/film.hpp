@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu/bloom.hpp"
+#include "gpu/bounce.hpp"
 #include "gpu/occlusion.hpp"
 #include "gpu/shafts.hpp"
 #include "graphics/film_settings.hpp"
@@ -29,7 +30,7 @@ class Film {
         Grade grade;
         float bloom = 0;
         Vector2 depth{};
-        Uint32 cones = 0, occlusion = 0;
+        Uint32 cones = 0, occlusion = 0, bounce = 0;
     };
 
     FilmSettings settings;
@@ -38,6 +39,7 @@ class Film {
     Bloom bloom;
     Shafts shafts;
     Occlusion occlusion;
+    Bounce bounce;
     SamplerHandle linear, nearest;
     TextureHandle scene;
     Uint32 w{}, h{};

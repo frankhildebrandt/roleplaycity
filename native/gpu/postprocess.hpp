@@ -5,6 +5,7 @@
 #include "gpu/display.hpp"
 #include "gpu/film.hpp"
 #include "gpu/smaa.hpp"
+#include "gpu/targets.hpp"
 #include "gpu/temporal.hpp"
 #include "graphics/antialias.hpp"
 #include "graphics/post_camera.hpp"
@@ -40,11 +41,9 @@ class PostProcess {
     Extent extent() const { return active ? size : Extent{width(), height()}; }
     // The scene has to use the pipelines of this format.
     bool collectsLight() const { return active && film.light(); }
-    // Borrow the world's stored, sampleable depth only until finish().
-    void depth(SDL_GPUTexture* texture, SDL_GPUTexture* motion) {
-        if (!active) return;
-        depthMap = texture;
-        motionMap = motion;
+    // Borrow the world's stored, sampleable textures only until finish().
+    void surfaces(const Surfaces& seen) {
+        if (active) scenery = seen;
     }
     void camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projection);
     // The shutter must not blur from a camera that something else has replaced. Collected frames are not affected.
@@ -78,8 +77,8 @@ class PostProcess {
 
     bool resize(Extent wanted);
     // Return the finished picture without jagged edges.
-    SDL_GPUTexture* smoothed(SDL_GPUTexture* depth);
-    void develop(const Frame& frame, Beams& beams, SDL_GPUTexture* depth);
+    SDL_GPUTexture* smoothed(const Surfaces& seen);
+    void develop(const Frame& frame, Beams& beams, const Surfaces& seen);
     bool render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GPUTexture* depth) const;
 
     Program program;
@@ -90,7 +89,7 @@ class PostProcess {
     TextureHandle color;
     Extent size{};
     float scale = 1;
-    SDL_GPUTexture *depthMap{}, *motionMap{};
+    Surfaces scenery;
     std::optional<PostCamera> previous, current;
     Draw draw{};
     Contacts contacts;

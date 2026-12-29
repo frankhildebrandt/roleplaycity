@@ -105,6 +105,7 @@ class Renderer {
         frame.haloFade = settings.bloom ? 0.45f : 0.0f;
         scene().post.configure(settings);
         scene().targets.collectLight(settings.hdr);
+        scene().targets.recordAlbedo(settings.bounce);
         scene().warmScene();
     }
     void antialias(int level) {
@@ -123,7 +124,7 @@ class Renderer {
         return scene().post.begin(motion, blur, focus, rays, dt);
     }
     void endEffects() {
-        scene().post.depth(scene().targets.depth(), scene().targets.motion());
+        scene().post.surfaces(scene().targets.surfaces());
         if (scene().post.target()) submitPasses();
         scene().post.finish(scene().frame, scene().beams);
     }
@@ -321,6 +322,7 @@ class Renderer {
         const auto rotation = MatrixLookAt({}, view.target - view.position, view.up);
         auto format = scene().targets.format(scene().post.collectsLight());
         format.motion = format.motion && pass == 0 && scene().post.collectsFrames();
+        format.albedo = format.albedo && pass == 0 && scene().post.collectsLight();
         scene().frame.linearTarget = format.color == lightFormat;
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
         scene().frame.eye = view.position;

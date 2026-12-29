@@ -20,6 +20,7 @@ else()
         native/gpu/canvas.cpp
         native/gpu/display.cpp
         native/gpu/bloom.cpp
+        native/gpu/bounce.cpp
         native/gpu/film.cpp
         native/gpu/shafts.cpp
         native/gpu/occlusion.cpp

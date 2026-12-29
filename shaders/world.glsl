@@ -16,6 +16,7 @@ vec3 position;
 
 #include "motion.glsl"
 #include "light.glsl"
+#include "albedo.glsl"
 #include "daylight.glsl"
 #include "shadows.glsl"
 #include "material_list.glsl"
@@ -115,6 +116,7 @@ void main() {
     }
 #endif
     recordMotion(surface != 13);
+    recordAlbedo(vec3(0.0), surface == 13 ? 0.0 : 1.0);
     position = offset + origin;
     setDaylight();
     if (submerged() && (tagged(0x08) || tagged(0x07))) {
@@ -215,6 +217,7 @@ void main() {
         rgb += lamps;
         soft += 0.7 * lamps;
     }
+    vec3 dark = rgb;
     if (tagged(0x15) || tagged(0x16) || furnished) {
         bool lit = tagged(0x16) || tagged(0x1a);
         float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y);
@@ -227,11 +230,13 @@ void main() {
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
     if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
     if (surface == 12) rgb += linear(texel) * glow * (emission * skySun.w);
+    diffuse = withoutGlow(diffuse, dark, rgb);
     if (dist < 11.0 && n.y > 0.65) {
         float planted = contactShade(dist);
         rgb *= planted;
         soft *= planted;
     }
     vec3 haze = hazeAt(dist);
+    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0);
     finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }

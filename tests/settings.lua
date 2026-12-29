@@ -193,6 +193,11 @@ local beforeSkin = Options.read(Options.pack(beforeEdges):sub(1, 33))
 assert(beforeSkin.antialias == 4 and beforeSkin.skin == 2)
 beforeSkin.skin = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeSkin))).film.scatter)
+-- The same holds for coloured light from nearby surfaces.
+local beforeBounce = Options.read(Options.pack(beforeSkin):sub(1, 34))
+assert(beforeBounce.skin == 1 and beforeBounce.bounce == 2)
+beforeBounce.bounce = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeBounce))).film.bounce)
 step(key.escape)
 step("L")
 step(key.escape)

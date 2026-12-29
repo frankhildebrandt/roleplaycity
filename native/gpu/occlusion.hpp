@@ -3,7 +3,7 @@
 #include <raylib.h>
 
 #include "gpu/screen_pass.hpp"
-#include "graphics/post_camera.hpp"
+#include "gpu/view_points.hpp"
 
 namespace rpc::gpu {
 // Shadows of fine objects that the shadow map cannot resolve. A quality of zero turns them off.
@@ -25,9 +25,7 @@ class Occlusion {
 
   private:
     struct alignas(16) Draw {
-        Vector4 lens;
-        Vector2 depth;
-        float focal;
+        ViewPoints points;
         int probes;
         Vector3 light;
     };

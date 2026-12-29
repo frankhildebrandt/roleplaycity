@@ -20,7 +20,7 @@ Uint32 scaled(Uint32 pixels, float scale) {
 // Lua still supplies GLSL. SDL loads the matching offline pair through the asset loader.
 bool PostProcess::setup(const std::string&) {
     active = false;
-    depthMap = nullptr;
+    scenery = {};
     resetHistory();
     color.reset();
     try {
@@ -59,7 +59,7 @@ bool PostProcess::resize(Extent wanted) {
 
 bool PostProcess::begin(float motion, float blur, float focus, int quality, float seconds) {
     active = hasCamera = false;
-    depthMap = nullptr;
+    scenery = {};
     const Extent wanted{scaled(width(), scale), scaled(height(), scale)};
     if (!program.lens || !device() || !commands() || !canvas() || !width() || !height()) {
         resetHistory();
@@ -111,15 +111,15 @@ bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GP
     return program.lens.draw(output, inputs, uniforms);
 }
 
-SDL_GPUTexture* PostProcess::smoothed(SDL_GPUTexture* depth) {
-    if (edges == Antialias::taa && hasCamera) return temporal.draw({color.get(), motionMap, depth});
+SDL_GPUTexture* PostProcess::smoothed(const Surfaces& seen) {
+    if (edges == Antialias::taa && hasCamera) return temporal.draw({color.get(), seen.motion, seen.depth});
     return smaa.draw(color.get());
 }
 
 // Without a camera there are no light cones, but the picture still has to become display values.
-void PostProcess::develop(const Frame& frame, Beams& beams, SDL_GPUTexture* depth) {
+void PostProcess::develop(const Frame& frame, Beams& beams, const Surfaces& seen) {
     const auto camera = current.value_or(PostCamera({}, MatrixIdentity(), MatrixIdentity()));
-    Sight sight{frame, ViewRays(camera), depth, {}, 0};
+    Sight sight{frame, ViewRays(camera), seen, {}, 0};
     const auto clip = MatrixMultiply(camera.rotation, camera.projection);
     const float moisture = std::min(1.0f, frame.weather.z + 0.45f * frame.weather.y);
     sight.count = beams.select(camera.eye, Frustum(clip, DepthRange::reversed), moisture, sight.beams);
@@ -130,16 +130,16 @@ void PostProcess::develop(const Frame& frame, Beams& beams, SDL_GPUTexture* dept
 void PostProcess::finish(const Frame& frame, Beams& beams) {
     if (!active) return;
     active = false;
-    auto* depth = std::exchange(depthMap, nullptr);
+    const auto seen = std::exchange(scenery, {});
     auto* command = commands();
     auto* output = canvas();
     if (!command || !output) {
         resetHistory();
         return;
     }
-    if (film.light()) develop(frame, beams, hasCamera ? depth : nullptr);
-    auto* picture = smoothed(depth);
-    if (hasCamera && depth && render(output, picture, depth)) return;
+    if (film.light()) develop(frame, beams, hasCamera ? seen : Surfaces{});
+    auto* picture = smoothed(seen);
+    if (hasCamera && seen.depth && render(output, picture, seen.depth)) return;
     resetHistory();
     SDL_GPUBlitInfo copy{};
     const auto [w, h] = picture == color.get() ? size : Extent{width(), height()};

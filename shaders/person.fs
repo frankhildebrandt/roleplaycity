@@ -30,6 +30,7 @@ bool skinSurface();
 #include "footwear.glsl"
 #include "hair.glsl"
 #include "light.glsl"
+#include "albedo.glsl"
 #include "daylight.glsl"
 #include "air.glsl"
 #include "surroundings.glsl"
@@ -178,6 +179,7 @@ void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 tota
 
 void main() {
     recordMotion(true);
+    recordAlbedo(vec3(0.0), 1.0);
     setDaylight();
     position = offset + origin;
     float opacity;
@@ -226,5 +228,7 @@ void main() {
     if (unlit()) rgb = tint.rgb;
     if (skinSurface() || hair()) rgb = softHighlights(rgb);
     if (surface == 3) rgb = eyeLight(rgb, base, mix(vec3(1.0), min(tone(1.6 * total), vec3(1.0)), polish));
-    finalColor = developed(mix(rgb, display(airColor(-v)), hazeAt(length(offset))), opacity, airLight);
+    vec3 haze = hazeAt(length(offset));
+    if (!unlit()) recordAlbedo(0.8 * base * base * (1.0 - haze), opacity);
+    finalColor = developed(mix(rgb, display(airColor(-v)), haze), opacity, airLight);
 }

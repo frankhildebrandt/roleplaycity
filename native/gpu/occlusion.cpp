@@ -27,12 +27,7 @@ void Occlusion::resize(Uint32 width, Uint32 height) {
 
 SDL_GPUTexture* Occlusion::draw(const PostCamera& camera, SDL_GPUTexture* depth, const Contacts& contacts) const {
     if (!open || !depth) return nullptr;
-    const auto& lens = camera.projection;
-    const Draw draw{{1 / lens.m0, 1 / lens.m5, lens.m8 / lens.m0, lens.m9 / lens.m5},
-                    {lens.m14, lens.m10},
-                    0.5f * lens.m5 * float(rows),
-                    6 * contacts.quality,
-                    contacts.light};
+    const Draw draw{{camera, rows}, 6 * contacts.quality, contacts.light};
     static_assert(offsetof(Draw, probes) == 28 && offsetof(Draw, light) == 32 && sizeof(Draw) == 48);
     const SDL_GPUTextureSamplerBinding scene[]{{depth, nearest.get()}}, found[]{{raw.get(), nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
