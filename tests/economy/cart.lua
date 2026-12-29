@@ -67,3 +67,21 @@ f:visit(p, "motel")
 f:action(p, "cart motel cash 1500 1", "bought")
 reject("cart motel cash 1500 1", "owned")
 assert(p.economy.locker and not next(p.economy.locker))
+
+-- The four prices match the board in the dining room. All four boxes fit in an empty pocket.
+p.economy = Record.new()
+p.economy.hunger, p.economy.pocket = 6000, {}
+local pizzas = {moewenrot = 1, sturmflut = 1, deichgruen = 1, leuchtfeuer = 1}
+local takeout = Cart.order("pizzeria", pizzas, "cash")
+assert(takeout == "cart pizzeria cash 4600 1111")
+reject(takeout, "far")
+f:visit(p, "pizzeria")
+reject("cart pizzeria cash 950 0001", "price")
+e = f:action(p, takeout, "bought")
+assert(e.cash == Money.cash-4600 and Bags.load(e.pocket) == 1885)
+for id in pairs(pizzas) do assert(e.pocket[id] == 1) end
+reject("cart pizzeria cash 950 1000", "full")
+e = f:action(p, "use pocket leuchtfeuer", "used")
+assert(e.hunger == 2400 and not e.pocket.leuchtfeuer and e.pocket.moewenrot == 1)
+local restored = assert(Record.decode(Record.encode(e)))
+assert(restored.pocket.sturmflut == 1 and restored.pocket.deichgruen == 1)

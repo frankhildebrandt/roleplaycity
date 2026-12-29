@@ -63,7 +63,11 @@ end
 -- Stand on the public side, clear of the counter, stools and neighbouring walls.
 function Fixture:visit(p, id)
     local site = Places[id]
-    p.x, p.z = site.x, site.z + (id == "shop" and 1 or 1.52)
+    if id == "pizzeria" then
+        p.x, p.z = site.x - 1.52, site.z
+    else
+        p.x, p.z = site.x, site.z + (id == "shop" and 1 or 1.52)
+    end
     assert(not self.sim.world:blocked(p.x, p.z, Game.radius), id)
     assert(Places.at(self.sim.world, p) == id, id)
 end

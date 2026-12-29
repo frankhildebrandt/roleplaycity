@@ -37,14 +37,19 @@ local function valid(e)
         and e.risk <= e.remaining and e.rest == 0
 end
 
--- One digit per article. An empty bag is distinct from a missing bag or locker key.
+-- Keep the original eleven digits byte-for-byte. Extend each bag only up to its last new article.
+local baseArticles = 11
 local function encodeBag(e, kind)
     local bag = e[kind]
     if bag == nil and kind ~= "pocket" then return "-" end
     if not Bags.valid(bag, kind) then return end
     local counts = {}
-    for i, good in ipairs(Goods) do counts[i] = bag[good.id] or 0 end
-    return table.concat(counts)
+    local last = baseArticles
+    for i, good in ipairs(Goods) do
+        counts[i] = bag[good.id] or 0
+        if i > last and counts[i] > 0 then last = i end
+    end
+    return table.concat(counts, "", 1, last)
 end
 
 function Record.encode(e)
@@ -61,11 +66,11 @@ end
 
 local function decodeBag(code)
     if code == "-" then return end
-    if #code ~= #Goods or code:find("%D") then return false end
+    if #code < baseArticles or #code > #Goods or code:find("%D") then return false end
     local bag = {}
-    for i, good in ipairs(Goods) do
+    for i = 1, #code do
         local count = code:byte(i) - 48
-        if count > 0 then bag[good.id] = count end
+        if count > 0 then bag[Goods[i].id] = count end
     end
     return bag
 end

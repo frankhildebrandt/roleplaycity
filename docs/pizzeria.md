@@ -15,7 +15,22 @@ Zwischen WC und Küche führen 15 Stufen hinunter in den Weinkeller. Unten
 geht es nach rechts um den Pfeiler zur Fassprobe. Vier Gäste haben am
 Tisch zwischen den Flaschenregalen Platz. Zusammen mit den beiden Plätzen
 auf der Umkleidebank, dem Bürostuhl und dem WC gibt es 28 Sitzplätze.
-Speisen, Getränke, Schürzen und die Preise auf der Tafel dienen dem Rollenspiel.
+
+## Pizza mitnehmen
+
+Stell dich im Gastraum vor die Holztheke mit den Pizzen. Öffne mit **I** die Garderobe
+und mit **B** die Taschen. Ziehe die Pizza in den Warenkorb und bestätige den Einkauf.
+Du kannst bar oder vom Konto zahlen. Ein Karton belegt zwei Felder nebeneinander.
+Mit Rechtsklick im Inventar kannst du die Pizza essen oder auf eine Schnelltaste legen.
+
+| Pizza | Belag | Preis |
+|---|---|---:|
+| Möwenrot | Tomate, Mozzarella, Basilikum | 9,50 € |
+| Sturmflut | Scharfe Salami, Chili, Oliven | 12,50 € |
+| Deichgrün | Zucchini, Pesto, Rucola | 11,00 € |
+| Leuchtfeuer | Paprika, Salsiccia, Knoblauch | 13,00 € |
+
+Die Uhrzeit auf der Tafel ist für das Rollenspiel gedacht. Die Kasse bleibt den ganzen Tag offen.
 
 ## Lage und Ebenen
 

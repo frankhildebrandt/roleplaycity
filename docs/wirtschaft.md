@@ -1,6 +1,6 @@
 # Geld und Inventar in Lindenholm
 
-Öffne mit **I** die Garderobe und wähle **B · Taschen & Geld**. Außerhalb der Garderobe bleibt **B** die Mikrofontaste. Der Wechsel zurück zur Garderobe erhält deine Anprobe. Mit **I** schließt du die Ansicht. Abgeschlossene Käufe und Zahlungen bleiben dabei bestehen.
+Öffne mit **I** die Garderobe und wähle **B · Taschen & Geld**. Im Spiel schaltest du mit **B** das Mikrofon um und hältst **V** zum Sprechen gedrückt. Der Wechsel zurück zur Garderobe erhält deine Anprobe. Mit **I** schließt du die Ansicht. Abgeschlossene Käufe und Zahlungen bleiben dabei bestehen.
 
 **Q** und **E** wechseln die Reiter, **Tab** geht einen Reiter weiter. Du kannst klicken oder mit Pfeilen und Mausrad auswählen. **Eingabe** und **Leertaste** öffnen die Aktionen zum Artikel oder führen die Auswahl aus. **Esc** bricht zuerst eine laufende Aktion ab und führt sonst eine Ebene zurück.
 
@@ -23,6 +23,7 @@
 | Café Linde | Kasse am Lindenkai | Croissant, Cappuccino und Wasser |
 | Korn & Koje | Nach dem Eingang rechts an die Kasse | Wasser, Apfel, Käsebrot, Rucksack und Bankservice |
 | Kutter & Klee | Links am Empfang | Küsteneintopf, Wasser und Cappuccino |
+| [Glutmöwe](pizzeria.md) | Theke vor dem Holzofen | Vier Pizzen zum Mitnehmen |
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
 | Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
 | Motel Strandläufer | Geradeaus bis zur Rezeption | Fachschlüssel und persönliches Schließfach |

@@ -79,6 +79,12 @@ return function(client, game)
         end
         view()
         draw("store")
+        f:visit(me, "pizzeria")
+        view()
+        ui.cart = {sturmflut = 1, moewenrot = 1}
+        draw("pizzeria")
+        f:visit(me, "shop")
+        view()
         ui.cart = {apple = 3, water = 1, bread = 2}
         local l = ui:layout()
         drag(l.stock[4], l.basket, "basket-drag")

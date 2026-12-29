@@ -1,4 +1,4 @@
--- Stack positions are part of the save format. A catalogue change needs a profile migration.
+-- Append only. Existing indices identify bag contents, grid positions and shortcuts in saved profiles.
 local Goods = {
     {id = "water", name = "Mineralwasser", price = 125, grams = 520, h = 2, drink = 42},
     {id = "apple", name = "Apfel", price = 85, grams = 160, food = 12, drink = 5},
@@ -16,6 +16,10 @@ local Goods = {
      kind = "RP-Pulver", seconds = 210, speed = 4.2},
     {id = "tide", name = "Mondflut", price = 1800, grams = 40, stack = true,
      kind = "RP-Pille", seconds = 180, speed = 1.55},
+    {id = "moewenrot", name = "Pizza Möwenrot", price = 950, grams = 420, w = 2, food = 48},
+    {id = "sturmflut", name = "Pizza Sturmflut", price = 1250, grams = 490, w = 2, food = 57},
+    {id = "deichgruen", name = "Pizza Deichgrün", price = 1100, grams = 455, w = 2, food = 53},
+    {id = "leuchtfeuer", name = "Pizza Leuchtfeuer", price = 1300, grams = 520, w = 2, food = 60},
 }
 
 for index, good in ipairs(Goods) do

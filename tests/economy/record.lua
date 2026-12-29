@@ -5,6 +5,7 @@ local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Ink = require("games.linden.tattoos.codec")
 local Record = require("games.linden.economy.record")
+local Goods = require("games.linden.economy.goods")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 
@@ -123,7 +124,7 @@ assert(Record.decode(plain .. ":S" .. positions))
 for _, bad in ipairs({positions:sub(1, -2), positions .. "A", "A" .. positions:sub(2),
     "CA00" .. positions:sub(5), "A00C" .. positions:sub(5), "C000A000" .. positions:sub(9),
     "0" .. positions:sub(2), positions:sub(1, 4) .. "B" .. positions:sub(6), positions:sub(1, -2) .. "A",
-    positions:sub(1, -2) .. "L", positions .. ":S" .. positions, ("0"):rep(44)}) do
+    positions:sub(1, -2) .. string.char(65 + #Goods), positions .. ":S" .. positions, ("0"):rep(44)}) do
     assert(not Record.decode(plain .. ":S" .. bad), bad)
 end
 for _, bad in ipairs({{[0] = "bread"}, {[9] = "apple"}, {"water", "water"}, {"pack"}, {false}, {3}}) do

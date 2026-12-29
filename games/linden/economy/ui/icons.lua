@@ -75,6 +75,29 @@ function art.coffee()
     end
 end
 
+local function pizza(sauce, topping, herb)
+    return function()
+        overlay.circle(0, 1, 21, 0x9a4826)
+        overlay.circle(0, -1, 21, 0xe59a50)
+        overlay.circle(0, -1, 17.5, sauce)
+        overlay.circle(0, -1, 15, lemon)
+        for i = 0, 4 do
+            local angle = i * 2 * math.pi / 5
+            local x, y = math.sin(angle), math.cos(angle)
+            overlay.circle(x*10, y*10-1, 4, topping)
+            overlay.line(y*10, x*8-1, y*14, x*12-1, 2.8, herb)
+        end
+        overlay.circle(0, -1, 3.5, topping)
+        overlay.line(-1, -1, 13, -16, 1.1, 0x964823)
+        overlay.line(-1, -1, 19, 3, 1.1, 0x964823)
+    end
+end
+
+art.moewenrot = pizza(0xeb4535, 0xed4132, 0x35904d)
+art.sturmflut = pizza(0xbe3828, 0xa82d26, 0x473b30)
+art.deichgruen = pizza(0x57883b, 0x76ad41, 0x287547)
+art.leuchtfeuer = pizza(0xf55c33, 0xc36a2d, 0xeb3126)
+
 function art.stew()
     overlay.line(4, -2, 16, -17, 3, 0xc1dae0)
     overlay.rect(-22, -4, 44, 6, 3, amber)
