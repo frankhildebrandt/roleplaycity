@@ -90,6 +90,10 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         end
         if top and not bottom then exposed(Underwear.waist(look), fit, mask) end
     end
+    if bottom and separate and look.top == 50 then
+        targets.backEase = 0
+        fit = shape .. targets.underShirt .. targets.backEase
+    end
     local legs
     if bottom and Stockings.tights(look) then
         legs = Stockings.waist(look, add, fit, skin, parts[1].color)

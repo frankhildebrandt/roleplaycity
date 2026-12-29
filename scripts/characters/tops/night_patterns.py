@@ -121,11 +121,23 @@ def tailor(block, cut):
         piece.cut(v[edge], SKIN)
     waist(piece, block.hip, SKIN)
     finish(piece, cut)
+    if cut.style == "knot":
+        tuck_front(piece, block.hip)
     return piece
 
 
+def tuck_front(piece, hip):
+    """Recess the exposed waist under high briefs without moving the knot or its turned edge."""
+    v = piece.values
+    x, y, z = piece.points.T
+    inset = 0.014 * fade(0.157, 0.088, y - hip) * fade(-10, -22, v["hem"]) * (1 - v["back"])
+    angle = np.arctan2(x, z + 0.035)
+    x -= inset * np.sin(angle)
+    z -= inset * np.cos(angle)
+
+
 def fullness(piece, style):
-    """Separate the full concert sleeves, gathered cuffs and fluted cape from the fitted bodices."""
+    """Give the blouse tail room over the hips and shape the sleeves, cuffs and cape."""
     v = piece.values
     side = abs(v["x"])
     if style in ("concert", "cowl"):
@@ -141,7 +153,12 @@ def fullness(piece, style):
         puff = np.exp(-((v["arm"] - 78) / 51)**2) * fade(188, 240, side)
         v["outer"] += (0.030 * puff)[:, None] * relax(v["normal"], piece.faces, 5)
     if style == "knot":
-        v["outer"][:, 1] -= 0.086 * fade(-238, -400, v["y"]) * v["back"]
+        x, _, z = piece.points.T
+        angle = np.arctan2(x, z + 0.035)
+        tail = fade(-238, -400, v["y"]) * v["back"]
+        v["outer"][:, 0] += 0.024 * tail * np.sin(angle)
+        v["outer"][:, 1] -= 0.086 * tail
+        v["outer"][:, 2] += 0.024 * tail * np.cos(angle)
     if style in ("concert", "cape"):
         spread = 0.042 if style == "cape" else 0.027
         radius = spread * fade(197, 0, v["arm"]) * fade(189, 261, side)

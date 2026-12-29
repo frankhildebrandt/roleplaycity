@@ -1,5 +1,6 @@
 local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
+local Figure = require("games.linden.character.figure")
 local Look = require("games.linden.character.look")
 local Stature = require("games.linden.character.stature")
 local Studio = require("tests.studio")
@@ -53,8 +54,31 @@ local function sheet(renderer, body, label, setup)
     end)
 end
 
+-- The blouse is short in front but has a long back over the briefs, including at a full stride.
+local function blouse(renderer, body)
+    local cuts = {5, 7, 18}
+    Studio.sheet(renderer, "tops-night-bluse-" .. body, 4, 3, function(p, i)
+        local look = Look.neutral()
+        local pose = (i - 1) % 4 + 1
+        look.body, look.hair, look.outfit, look.trousers, look.bra = body, 9, 8, 8, 3
+        look.top, look.topColor, look.briefs, look.briefsColor = 50, 3, cuts[math.ceil(i/4)], 46
+        local size = pose == 1 and 1 or 9
+        look.build, look.fitness = size, size == 1 and 7 or 1
+        for _, key in ipairs(Figure.fields) do look[key] = size end
+        if pose < 3 then
+            p.state.sitting, p.yaw, p.tilt = true, pose == 1 and math.pi or 2.77, math.rad(-14)
+        else
+            p.speed, p.lead, p.yaw = 5.8, 45, pose == 3 and 2.45 or 0
+        end
+        p.state.look = fitted(look)
+        local hip = body == 1 and 1.01 or 0.92
+        return 5.2, p.state.sitting and hip - 0.47 or hip, 2
+    end)
+end
+
 return function(renderer)
     for body = 1, 2 do
+        blouse(renderer, body)
         sheet(renderer, body, "front", function() end)
         sheet(renderer, body, "back", function(p, look)
             p.yaw, look.build, look.fitness = math.pi + 0.07, 9, 1

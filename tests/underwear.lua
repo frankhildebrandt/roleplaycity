@@ -94,9 +94,10 @@ local function check(look, hidden)
     end
     if bottom then
         assert(legs.kind == 1 and legs == worn["legs" .. look.briefs])
+        local back = separate and look.top ~= 50 and 1 or 0
         for _, name in ipairs({"briefs", "waist", "legs"}) do
             local mesh = worn[name .. look.briefs].mesh
-            assert(mesh.tuck == ((top or separate) and 0 or 1) and mesh.back == (separate and 1 or 0))
+            assert(mesh.tuck == ((top or separate) and 0 or 1) and mesh.back == back)
         end
     end
     local upper = mannequin and 2 or top and 3 or under and 1 or 0
@@ -158,6 +159,9 @@ for body = 1, 2 do
                     if bra == 1 and briefs > 1 then
                         look.top, look.jacket = 2, 1
                         check(look)
+                        look.top = 50
+                        check(look)
+                        look.top = 2
                         look.jacket = 3
                         check(look)
                     end
