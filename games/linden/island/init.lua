@@ -17,6 +17,7 @@ local Nature = require("games.linden.scenery.nature")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Summer = require("games.linden.places.summer.grounds")
+local Dockyards = require("games.linden.places.docks.yards")
 local Island = {}
 local abs = math.abs
 
@@ -147,6 +148,7 @@ function Island.populate(cell, objects)
     end)
     City.populate(cell)
     Coast.populate(cell)
+    Dockyards.populate(cell)
 end
 
 local arrival = require("games.linden.island.arrival")

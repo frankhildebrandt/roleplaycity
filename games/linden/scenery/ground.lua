@@ -7,6 +7,7 @@ local Streets = require("games.linden.island.streets.plan")
 local Buildings = require("games.linden.scenery.buildings")
 local Cape = require("games.linden.places.cape.world")
 local skyline = require("games.linden.island.buildings")
+local Dockyards = require("games.linden.places.docks.scenery")
 local Sea = require("games.linden.scenery.sea")
 local exposure = require("games.linden.island.exposure")
 local stations = require("games.linden.island.stations").list
@@ -109,6 +110,7 @@ function Ground.patch(p)
             end
         end
         Cape.horizon(g, p)
+        Dockyards.horizon(g, p)
         for _, b in ipairs(skyline) do
             if b.x >= p.x and b.x < p.x + p.size and b.z >= p.z and b.z < p.z + p.size then
                 Buildings.draw(g, b, 3)

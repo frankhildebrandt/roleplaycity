@@ -45,6 +45,7 @@ pave(393, 3472, 399, 3497)
 pave(316, 3563, 349, 3584)
 pave(381, 3574, 407, 3598)
 pave(411, 3581, 466, 3598)
+require("games.linden.places.docks.ground").pave(pave)
 
 -- Small gathering places at the mill, marsh, sawmill and beach.
 pave(636, -1548, 669, -1543)
