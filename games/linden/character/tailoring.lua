@@ -30,17 +30,23 @@ end
 -- Only the outermost shirt contributes the exposed neck and arms.
 function Tailoring.vest(look, add, targets, skin, tone)
     local index = look.vest
-    local rig = Tailoring.rig(look.body, index >= 11 and "tops-trade" or index >= 8 and "tops-shift" or nil)
-    local before, back = targets.underShirt, targets.backEase
+    local family = index >= 13 and "tops-hansekontor" or index >= 11 and "tops-trade" or
+                   index >= 8 and "tops-shift" or nil
+    local rig = Tailoring.rig(look.body, family)
+    local before, back, point = targets.underShirt, targets.backEase, targets.underPoint
     targets.underShirt = skin and 0 or 1
-    targets.backEase = Pieces.midriff(look.top) and 1 or 0
+    targets.backEase = (index < 13 or not skin) and Pieces.midriff(look.top) and 1 or 0
     local fit = look.build .. look.fitness .. targets.underShirt .. targets.backEase
+    local bareArms = look.top == 75 or look.top == 89 or look.top == 90
+    if index >= 16 and not skin and not bareArms and ((look.coat or 1) > 1 or (look.jacket or 1) > 1) then
+        targets.underPoint, fit = 1, fit .. "coat"
+    end
     local dye = Fabrics.palette[look.vestColor]
     local vest = add("vest" .. index, Fabrics.texture, 15, dye, fit, rig)
     local rib = index == 3 and 16384 or index == 4 and 24576 or 0
     vest.variant = rib + look.vestPrint
     if skin then add("vestTrim" .. index, skin, 1, tone, fit, rig) end
-    targets.underShirt, targets.backEase = before, back
+    targets.underShirt, targets.backEase, targets.underPoint = before, back, point
 end
 
 return Tailoring

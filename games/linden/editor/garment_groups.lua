@@ -20,10 +20,14 @@ local groups = {
         group("Tidenbruch", 55, 56, 57, 58, 59, 60, 61, 62),
         trade(63, 64),
         revier(65, 66, 67),
+        {name = "Dienst & Werft", brand = "Schottmaß", ids = {68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79}},
+        {name = "Bar & Büro", brand = "Federkai", ids = {80, 81, 82, 83, 84, 85, 86, 87}},
+        {name = "Livemusik", brand = "Bruchlicht", ids = {88, 89, 90, 91, 92, 93, 94, 95, 96, 97}},
     },
     vest = {
         group("Klassisch", 1, 2, 3, 4, 5, 6, 7), group("Tidenbruch", 8, 9, 10),
         trade(11, 12),
+        {name = "Kielripp", brand = "Kielripp", ids = {13, 14, 15, 16, 17, 18}},
     },
     coat = {
         group("Freizeit", 1, 2, 5, 6, 7, 8, 23, 24, 26, 27, 32, 33, 52, 53), group("Westen", 3, 9, 15, 28, 39),

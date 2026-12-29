@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Underwear = require("games.linden.character.underwear")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
+local Coats = require("games.linden.character.coats")
 local Tops = {}
 local bodies = {"male", "female"}
 local meshes = setmetatable({}, {__mode = "v"})
@@ -27,6 +28,14 @@ Tops.names = {
     "Umweg · Zipshirt", "Sielkrähen · Boxshirt", "Roulette · Biesenhemd", "Lichtregen · Paillettentop",
     "Ofenpost · Bowlinghemd", "Zackenstich · Westernhemd",
     "Frühgebot · Fischerkittel", "Mittelwelle · Retrohemd", "Lee · Rashguard",
+    "Stadtlinie · Diensthemd", "Wachbuch · Funkhemd", "Pflegegang · Kasack", "Sperrfeld · Warnpolo",
+    "Zündfolge · Boxenhemd", "Nietbank · Schlosserhemd", "Kreidestrich · Kittelhemd", "Anriss · Muskelshirt",
+    "Takelzug · Rollkragen", "Fährwacht · Kieler Hemd", "Stückgut · Stauerkittel", "Pegelstrich · Deckshirt",
+    "Zapfhahn · Riegelhemd", "Eiswürfel · Fliegenhemd", "Absacker · Kubakragen", "Bitterglas · Wickelhemd",
+    "Kontobuch · Krawattenhemd", "Vollmacht · Haifischkragen", "Buchbinder · Oxfordhemd", "Stammgast · Klubkragen",
+    "Kabelbrand · Riemenshirt", "Sägezahn · Risspulli", "Nadelzug · Kettenhemd",
+    "Schlussakt · Rüschenhemd", "Rampe · Fanfarenhemd", "Spiegelball · Discohemd", "Fadenspiel · Drapiershirt",
+    "Kellerlicht · Netztrikot", "Sommerdeck · Frotteepolo", "Nebelschnitt · Clubshirt",
 }
 
 -- Metres from the shoulder down to the end of each low neckline.
@@ -38,11 +47,23 @@ Tops.openings = {
     [44] = 0.109, [45] = 0.129, [46] = 0.063, [47] = 0.103, [49] = 0.085, [50] = 0.106,
     [56] = 0.075, [57] = 0.055, [61] = 0.115, [62] = 0.097, [63] = 0.100, [64] = 0.0835,
     [66] = 0.094,
+    [70] = 0.076, [71] = 0.070, [74] = 0.089, [77] = 0.110, [78] = 0.0875,
+    [82] = 0.103, [83] = 0.083, [89] = 0.064, [90] = 0.109, [93] = 0.118, [96] = 0.115,
 }
+
+local tails = {[68] = true, [69] = true, [80] = true, [81] = true, [84] = true,
+               [85] = true, [86] = true, [87] = true, [91] = true, [93] = true}
+
+-- Only Hansekontor shirt tails can be let out over a full-length legacy undershirt.
+function Tops.tucked(look)
+    local vest = look.vest or 1
+    return tails[look.top] and (vest == 1 or vest >= 13) or false
+end
 
 -- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
 local function library(body, cut)
     if cut == 26 then return Tailoring.rig(body) end
+    if cut >= 68 then return Tailoring.rig(body, "tops-hansekontor") end
     if cut >= 65 then return Tailoring.rig(body, "tops-revier") end
     if cut >= 63 then return Tailoring.rig(body, "tops-trade") end
     local family = cut >= 55 and "tops-shift" or cut >= 43 and "tops-night" or cut >= 27 and "tops-mode" or "tops"
@@ -66,13 +87,23 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 1 or not Tops.names[cut] then return end
     local rig = library(look.body, cut)
     local shape = look.build .. look.fitness
+    local previous = targets.underShirt
+    if tails[cut] and not Tops.tucked(look) then
+        targets.underShirt, shape = 1, shape .. "loose"
+    end
     targets.opening = Tops.openings[cut]
     local cloth = add("top" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)
     cloth.variant = Tailoring.print(look, "top")
     local name = trimName(look)
     local key = Torso.key(body, name, shape, targets)
+    local sleeve = cut >= 68 and (look.vest or 1) >= 16 and Coats.sleeve(look)
+    local outer, back = targets.outerSleeve, targets.backEase
+    if sleeve == -1 then
+        key, targets.outerSleeve, targets.backEase = key .. ":coat", sleeve, 1
+    end
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh
+    targets.underShirt, targets.outerSleeve, targets.backEase = previous, outer, back
     parts[#parts + 1] = {
         mesh = mesh, texture = lowerSkin(), kind = 1, color = parts[1].color, variant = 0, transparent = false,
     }

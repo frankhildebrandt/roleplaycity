@@ -10,14 +10,15 @@ local function rig(path)
     assert(not rigs[path])
     local function part(_, name, targets, animation)
         assert(animation == animated)
-        return {name = name, shape = targets.shape, path = path}
+        return {name = name, shape = targets.shape, path = path, loose = targets.underShirt,
+                coat = targets.outerSleeve, fold = targets.backEase}
     end
     rigs[path] = {part = part}
     return rigs[path]
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 67 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 97 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -75,6 +76,7 @@ local function waistbands(body)
             return parts[2]
         end
         Tops.fit(look, add, parts, targets, animated, function() return true end)
+        assert(not targets.underShirt and not targets.outerSleeve and not targets.backEase)
         local trim = parts[3].mesh
         assert(#parts == 3 and trim.name == "topTrim" .. look.top .. (waist or ""))
         return trim
@@ -97,6 +99,22 @@ local function waistbands(body)
     end
     look.top = 20
     assert(fit(2) == fit(3))
+    look.top = 84
+    assert(Tops.tucked(look))
+    local tucked = fit(2)
+    look.vest = 9
+    assert(not Tops.tucked(look))
+    local loose = fit(2)
+    assert(loose ~= tucked and loose.loose == 1 and not tucked.loose)
+    look.vest = 13
+    assert(Tops.tucked(look) and fit(2) == tucked)
+    look.top, look.vest = 88, 17
+    local sleeve = fit(2)
+    look.coat = 117
+    local folded = fit(2)
+    assert(folded ~= sleeve and folded.fold == 1 and folded.coat == -1)
+    look.vest = 13
+    assert(fit(2) == sleeve)
 end
 
 -- Selecting or removing a top in the editor must leave the other two layers intact.
@@ -119,7 +137,8 @@ for body, name in ipairs({"male", "female"}) do
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
-        local library = cut == 26 and "separates" or cut > 64 and "tops-revier" or cut > 62 and "tops-trade" or
+        local library = cut == 26 and "separates" or cut > 67 and "tops-hansekontor" or cut > 64 and "tops-revier" or
+                        cut > 62 and "tops-trade" or
                         cut > 54 and "tops-shift" or cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"
         local path = "assets/characters/" .. library .. "-" .. name .. ".glb"
         local saved = Look.neutral()
@@ -136,4 +155,4 @@ for body, name in ipairs({"male", "female"}) do
         end
     end
 end
-print("PASS tops | " .. count .. " fits, 66 cuts, cached waistbands, asymmetric fits and skin maps")
+print("PASS tops | " .. count .. " fits, 96 cuts, cached waistbands, asymmetric fits and skin maps")
