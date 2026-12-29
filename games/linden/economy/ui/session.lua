@@ -36,10 +36,12 @@ end
 -- A lost answer may trigger a fresh read, never another payment. Only one request can be pending.
 function Session:sync(session)
     local inbox = session.inbox
-    self.inbox = inbox
+    self.inbox, self.session = inbox, session
+    local receipt = inbox.partners and inbox.partners.receipt
     if self.request then
         self.reading = self.request == "view"
         self.pending, self.reply, self.credit = clock.now(), inbox.economy, inbox.credit
+        self.receipt = receipt
         session:action("app econ " .. self.request)
         self.request = nil
     end
@@ -54,7 +56,7 @@ function Session:sync(session)
             self.note = "Keine Antwort. Bestand neu laden."
         end
     end
-    if not self.pending and inbox.credit ~= self.credit then
+    if not self.pending and (inbox.credit ~= self.credit or receipt ~= self.receipt) then
         self:select(self.tab)
         self.request = "view"
     end

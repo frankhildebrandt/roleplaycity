@@ -18,6 +18,7 @@ local function show(self, actor, state, dt, tick)
     local jump = jumped(self, actor, state, tick)
     if jump then actor.since = tick end
     actor.knownX, actor.knownZ, actor.tick, actor.state = state.x, state.z, tick, state.state
+    actor.sampleTick = tick and self.playback.clock
     local x, z, yaw, speed, lift = state.x, state.z, state.yaw, state.speed, state.state and state.state.lift or 0
     if tick then
         x, z, yaw, speed, lift = self.playback:sample(actor.id, actor.since)

@@ -95,6 +95,8 @@ Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fen
 
 [So sieht das Gespräch am Cafétisch aus.](docs/cafe.png)
 
+Steht für eine [gemeinsame Geste](docs/emotes.md#zu-zweit) wieder auf und stellt euch etwa einen Meter auseinander. Wähle bei Frank **J → Z → Händedruck**. Mira kann mit **Eingabe** annehmen oder mit **Esc** ablehnen. Über **I → B → Taschen → Hosentaschen → Mineralwasser → Übergeben** kann Frank ihr auch eine Flasche aus seinem Vorrat anbieten.
+
 Unter **O → Ton** kannst du die [Spielgeräusche](docs/klang.md) getrennt vom Sprachchat regeln. Die Änderung ist sofort hörbar. **Esc** stellt die bisherige Mischung wieder her.
 
 Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
@@ -116,6 +118,7 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 | E | Tür, Sitz, Bett oder Auto benutzen |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
 | J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
+| J, dann Z | Händedruck, Umarmung oder Paartanz anfragen |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |

@@ -40,7 +40,7 @@ local function free(player, turn, gait)
     local s = player.state
     return player.speed < 0.05 and math.abs(turn) < 0.4 and not gait.feet[1].tread and (s.wave or 0) == 0 and (s.remaining or 0) <= 0
            and (player.lift or s.lift or 0) < 0.03
-           and not (s.sitting or s.device or s.carry or s.climb or s.bed or s.car or s.ragdoll)
+           and not (s.sitting or s.device or s.carry or s.climb or s.bed or s.car or s.ragdoll or s.partner)
 end
 
 -- Take over slowly, let go at once. Another style waits until the last one has faded.

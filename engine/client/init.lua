@@ -61,7 +61,7 @@ function Client:action(action)
     elseif action == "editor" and me and me.state and me.state.duty then
         if self.session.inbox then self.session.inbox:notify("Im Dienst", "K in deiner Umkleide für Zivilkleidung") end
     elseif action == "gestures" and self.gestures and me then
-        self.gestures:open(me)
+        self.gestures:open(me, self.session)
     elseif action == "settings" and self.settings then
         if self.hud and self.hud.dismiss then self.hud:dismiss() end
         self.settings:open()
@@ -181,7 +181,8 @@ function Client:control(dt)
     modal = modal or (self.gestures and self.gestures.active)
     local ready = self.session.players[self.session.id] and window.focused() and not modal and not self.quit
     local device = self.hud and self.hud.device
-    if self.camera then self.camera:capture(ready and not device and not paused) end
+    local pointer = device or self.hud and self.hud.prompt
+    if self.camera then self.camera:capture(ready and not pointer and not paused) end
     self:transmit(ready and talk or false, ready and automatic and (not device or self.hud.app == "call"))
     self.session.host:flush()
 end

@@ -4,6 +4,7 @@ local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
 local Apps = require("games.linden.devices.apps")
+local Partners = require("games.linden.partners.prompt")
 Hud.__index = Hud
 Hud.screens = {garage = true, phone = true, tablet = true, map = true, help = true}
 
@@ -15,6 +16,7 @@ end
 
 function Hud:reset()
     self.last, self.lastCall, self.meeting, self.audio = nil, nil, nil, nil
+    self.prompt = nil
     self:dismiss(true)
 end
 
@@ -96,8 +98,12 @@ function Hud:present(view, time)
     if self.preview then return self.preview:draw() end
     self:sync(view)
     if self.device then return display(self, view, time) end
-    self:peek()
-    require("games.linden.tattoos.prompt")(view, self.fonts)
+    if Partners.draw(self, view.inbox and view.inbox.partners) then
+        self.peekBox = nil
+    else
+        self:peek()
+        require("games.linden.tattoos.prompt")(view, self.fonts)
+    end
     if view.active and view.automatic then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30

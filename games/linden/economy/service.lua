@@ -21,7 +21,7 @@ function Service.join(exchange, player)
     end
 end
 
--- Both characters stay on the old revision if the store cannot commit the proposed balances.
+-- Money and handovers share a single journal entry. Neither inventory advances on a failed write.
 local function commit(sim, player, draft, peer, credit)
     local old, other = player.economy, peer and peer.economy
     draft.revision, player.economy = Record.next(draft), draft
@@ -29,7 +29,8 @@ local function commit(sim, player, draft, peer, credit)
     local profiles = sim.profiles
     if not profiles then return true end
     if peer then
-        if profiles:savePair(player, peer) then return true end
+        local ok, written = pcall(profiles.savePair, profiles, player, peer)
+        if ok and written then return true end
         peer.economy = other
     elseif profiles:save(player) then
         return true
@@ -37,6 +38,8 @@ local function commit(sim, player, draft, peer, credit)
     player.economy = old
     return false
 end
+
+Service.commit = commit
 
 -- A phone number belongs to this connection. Never resolve a payment by a reusable network slot.
 local function transfer(exchange, player, draft, here, verb, number, amount)

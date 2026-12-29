@@ -2,6 +2,7 @@ local Catalog = require("games.linden.gestures.catalog")
 local Layout = require("games.linden.gestures.layout")
 local UI = require("games.linden.ui.panel")
 local draw = require("games.linden.gestures.draw")
+local Partners = require("games.linden.partners.menu")
 local Gestures = {}
 Gestures.__index = Gestures
 
@@ -9,15 +10,16 @@ function Gestures.new(fonts, dispatch)
     return setmetatable({active = false, fonts = fonts, dispatch = dispatch}, Gestures)
 end
 
-function Gestures:open(me)
+function Gestures:open(me, session)
     local walk = me.state and me.state.walk
     self.walk = Catalog.walk[walk] and walk or 1
     self.active, self.index = true, 1
+    self.session, self.pair = session and session.inbox and session.inbox.partners and session, nil
     self.mx, self.my = nil, nil
 end
 
 function Gestures:close()
-    self.active = false
+    self.active, self.session, self.pair = false, nil, nil
 end
 
 local function choose(self, index)
@@ -43,6 +45,7 @@ local function pointer(self)
     local layout = Layout.new()
     local index = Layout.itemAt(layout, x, y)
     if click then
+        if self.session and UI.hit(layout.pair, x, y) then return Partners.open(self) end
         if index then return choose(self, index) end
         if UI.hit(layout.close, x, y) or not UI.hit(layout.panel, x, y) then return self:close() end
     end
@@ -51,11 +54,13 @@ end
 
 function Gestures:input()
     if not self.active or not window.focused() then return end
+    if self.pair then return Partners.input(self) end
     local pressed = input.pressed
+    if self.session and pressed(string.byte("Z")) then return Partners.open(self) end
     if pressed(key.escape) or pressed(string.byte("J")) or input.clicked(1) then return self:close() end
     if pressed(string.byte("G")) then return choose(self, 1) end
     pointer(self)
-    if not self.active then return end
+    if not self.active or self.pair then return end
     if pressed(key.enter) or pressed(key.space) then return choose(self, self.index) end
     if pressed(key.tab) then
         self.index = self.index <= #Catalog.emote and #Catalog.emote + self.walk or 1
@@ -70,6 +75,7 @@ function Gestures:input()
 end
 
 function Gestures:render()
+    if self.pair then return Partners.draw(self) end
     if self.active then draw(self, Layout.new()) end
 end
 

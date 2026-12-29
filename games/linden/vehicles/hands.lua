@@ -1,5 +1,5 @@
 local Chassis = require("games.linden.vehicles.chassis")
-local Grasp = require("games.linden.vehicles.grasp")
+local grasp = require("games.linden.vehicles.grasp")
 local Rotation = require("games.linden.character.animation.rotation")
 local sin, cos = math.sin, math.cos
 local axisY, axisZ = cos(Chassis.rake), sin(Chassis.rake)
@@ -18,45 +18,34 @@ local function chest(pose)
     return pose:point("spine_03", pose:pivot("spine_03"))
 end
 
-local function localPoint(sign, x, y, z)
-    x, y, z = Rotation.apply(inverse, x, y, z)
-    return sign*x, y, -z
-end
-
 -- Wrap the fingers behind the tilted rim, with the thumbs on the near side.
-local function wheel(motion, arm, steer, x, y, z)
-    local rig, sign = motion.arms.keys.arm, arm.sign
+local function wheel(motion, arm, steer, x, y, z, weight)
+    local sign = arm.sign
     local angle = 0.19-sign*steer*0.85
     local rx, ry, rz = sign*cos(angle), sin(angle)*axisY, sin(angle)*axisZ
-    local size = 0.53/((rig.upper + rig.lower)*motion.scale)
     local dx = 0.189*rx - x
     local dy = 0.955 + 0.189*ry + 0.021*axisZ - y
     local dz = -0.45 + 0.189*rz - 0.021*axisY - z
-    local out, up, front = localPoint(sign, dx*size, dy*size, dz*size)
-    return rig:reach({
-        "spine_03", out, up, front, along = Grasp.knuckle(rig),
-        fingers = {localPoint(sign, -0.13*rx, axisZ-0.13*ry, -axisY-0.13*rz)},
-        palm = {localPoint(sign, -rx, -ry, -rz)}, elbow = {0.45, -1, -0.35},
-    })
+    grasp(motion, arm, inverse, dx, dy, dz, {
+        fingers = {-0.13*rx, axisZ-0.13*ry, -axisY-0.13*rz},
+        palm = {-rx, -ry, -rz}, elbow = {0.45, -1, -0.35},
+    }, weight)
 end
 
 -- Support each relaxed hand on the clothed thigh, following shoe lift and the height of the footwell.
-local function lap(motion, arm, leg, x, y, z)
-    local rig, sign, pose = motion.arms.keys.arm, arm.sign, motion.pose
+local function lap(motion, arm, leg, x, y, z, weight)
+    local sign, pose = arm.sign, motion.pose
     local a, b, c = pose:point(leg.thigh, pose:pivot(leg.thigh))
     local d, e, f = pose:point(leg.calf, pose:pivot(leg.calf))
     local lift, reach = (e-b)/leg.upper, (c-f)/leg.upper
     local space = motion.skirt and 0.145 or 0.109
-    local size = 0.53/(rig.upper + rig.lower)
+    local k = motion.scale
     local dx = a + 0.78*(d-a) - x
     local dy = b + 0.78*(e-b) + space*reach - y
     local dz = c + 0.78*(f-c) + space*lift - z
-    local out, up, front = localPoint(sign, dx*size, dy*size, dz*size)
-    return rig:reach({
-        "spine_03", out, up, front, along = Grasp.knuckle(rig),
-        fingers = {localPoint(sign, -0.07*sign, lift, -reach)},
-        palm = {localPoint(sign, 0, -reach, -lift)}, elbow = {0.01, -1, -0.45},
-    })
+    grasp(motion, arm, inverse, dx*k, dy*k, dz*k, {
+        fingers = {-0.07*sign, lift, -reach}, palm = {0, -reach, -lift}, elbow = {0.01, -1, -0.45},
+    }, weight, true)
 end
 
 local function poseArm(motion, arm, leg, steer, x, y, z)
@@ -64,11 +53,9 @@ local function poseArm(motion, arm, leg, steer, x, y, z)
     if weight <= 0 then return end
     if steer then
         local k = motion.scale
-        local goal = wheel(motion, arm, steer, x*k, y*k + motion.offset, z*k)
-        Grasp.apply(motion, arm, goal, weight)
+        wheel(motion, arm, steer, x*k, y*k + motion.offset, z*k, weight)
     else
-        local goal = lap(motion, arm, leg, x, y, z)
-        Grasp.apply(motion, arm, goal, weight, true)
+        lap(motion, arm, leg, x, y, z, weight)
     end
 end
 

@@ -52,7 +52,7 @@ function Arm.new(pose)
     local _, _, _, fingers = unit(tx - mx, ty - my, tz - mz)
     return setmetatable({
         pose = pose, clavicle = {pose:pivot("clavicle_r")}, shoulder = {sx, sy, sz},
-        upper = upper, lower = lower, hand = palm + 1.4 * fingers,
+        upper = upper, lower = lower, hand = palm + 1.4 * fingers, knuckle = palm / (palm + 1.4 * fingers),
         humerus = {ux, uy, uz}, forearm = {fx, fy, fz}, hinge = {unit(cross(ux, uy, uz, fx, fy, fz))},
         fingers = {hx, hy, hz}, palm = {nx, ny, nz}, rest = acos(dot(ux, uy, uz, fx, fy, fz)),
     }, Arm)
