@@ -115,6 +115,7 @@ platform(warehouse.x, warehouse.z + 11, 34, 32, natural(warehouse.x, warehouse.z
 for _, site in pairs(require("games.linden.places.stories.sites")) do
     platform(site.x, site.z, 2*site.rx, 2*site.rz, site.y or natural(site.x, site.z), site.blend)
 end
+require("games.linden.places.fishery.shore").grade(platform, natural)
 local market = Atlas.targets.baudi.origin
 local function yard(x, z)
     return abs(x - market.x) <= 48 and z >= market.z - 53 and z <= market.z + 33

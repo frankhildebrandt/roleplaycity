@@ -99,7 +99,8 @@ end
 
 -- A venue can cross several tiles. The one at its centre submits the lamps.
 local function owns(cell, site)
-    return math.abs(site.x - cell.x) <= 24 and math.abs(site.z - cell.z) <= 24
+    local dx, dz = site.x - cell.x, site.z - cell.z
+    return dx >= -24 and dx < 24 and dz >= -24 and dz < 24
 end
 
 -- Fixed fixtures depend only on the visible cells and the street lighting level.
