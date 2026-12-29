@@ -17,6 +17,8 @@ local Pieces = {
         "Schraubfach · Werkshorts", "Freiplatz · Teamshorts", "Türliste · Bundshorts",
         "Teigbank · Kochshorts", "Doppeldeck · Matrosenshorts",
         "Rundengong · Boxshorts",
+        "Stadtpark · Bundfaltenbermudas", "Betonwelle · Skate-Jorts", "Stegtritt · Werftshorts",
+        "Kreuzgrat · Bouldershorts", "Startfeld · Splitshorts", "Einlass · Festivalshorts",
     },
     -- Only these two shorts were once sold as part of a complete pair of trousers.
     over = {1, 4, 17},
@@ -30,6 +32,8 @@ local Pieces = {
         "Retro-Shorts", "Tankini-Slip", "Badehose", "Badeboxer", "Boardshorts",
         "Surfshorts", "Schnürslip", "Bindeslip · Knapp", "Bikinislip · Knapp",
         "Wellenkeil · Neoprenshorts",
+        "Abstoß · Rennslip", "Sprungturm · Retrotrunk", "Kraulzug · Aquashorts", "Wende · Jammer",
+        "Seebad · Badeshorts", "Riffbogen · Surfshorts", "Strömung · Boardshorts", "Ausleger · Segelshorts",
     },
 }
 

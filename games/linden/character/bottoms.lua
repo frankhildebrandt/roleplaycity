@@ -25,10 +25,30 @@ Bottoms.names = {
     "Fundbüro · Flickjeans", "Drahtbruch · Punkröhre", "Hinterhof · Crew-Baggy", "Nebenweg · Zip-Cargo",
     "Nassfang · Ölhose", "Sturmboje · Rettungshose", "Drahtfunk · Bundfalte",
     "Gratweg · Gamaschenhose", "Sprühfach · Malerhose", "Zollsiegel · Einsatzcargo",
+    "Kontobuch · Anzughose", "Doppelsatz · Bundfaltenhose", "Schlusskurs · Gurkhahose",
+    "Logenplatz · Galonhose", "Bleisatz · Fischschwanzbund", "Fernbrief · Reisechino",
+    "Krachprobe · Schnallenröhre", "Abstand · Bikerjeans", "Fehldruck · Flickenschlag",
+    "Sicherung · Riemencargo", "Unterführung · Skatejeans", "Kurbelsatz · Fahrradjeans",
+    "Poolrand · Doppelknie", "Freifall · Ballonhose",
+    "Vorschot · Deckhose", "Landgang · Klapphose", "Spundwand · Schweißerhose",
+    "Maßwerk · Zimmermannshose", "Lackspur · Mechanikerhose", "Schleusentor · Regenhose",
+    "Chaussee · Umschlagchino", "Strandhafer · Leinenhose", "Überhang · Kletterhose",
+    "Spitzkehre · Jogger", "Seitenwind · Windhose", "Sattelholz · Westernjeans",
 }
 
--- Match the resting hands to the gathered denim and the crossed knee straps.
-local lapPitch = {[12] = 0.090, [55] = 0.058, [63] = 0.112}
+-- Shoulder pitch in radians at the seated contact between the hand and the visible thigh.
+local lapPitch = {
+    [12] = 0.090, [55] = 0.058, [63] = 0.112,
+    [71] = 0.060, [72] = 0.120, [73] = 0.090, [74] = 0.075, [75] = 0.135, [76] = 0.055,
+    [77] = 0.015, [78] = 0.045, [79] = 0.030, [80] = 0.035, [81] = 0.030, [82] = 0.075,
+    [83] = 0.030, [84] = 0.030, [85] = 0.075, [86] = 0.060, [87] = 0.030, [88] = 0.045,
+    [89] = 0.080, [90] = 0.125, [91] = 0.065, [92] = 0.030, [93] = 0.105, [94] = 0.115,
+    [95] = 0.100, [96] = 0.030,
+}
+local shortsPitch = {
+    male = {[10] = 0.130, [11] = 0.030, [12] = 0.030, [13] = 0.025, [14] = 0.005, [15] = 0.015},
+    female = {[10] = 0.090, [11] = -0.010, [12] = -0.010, [13] = -0.015, [14] = -0.015, [15] = 0.050},
+}
 
 local cropped = {
     [2] = true, [3] = true, [4] = true, [6] = true, [7] = true, [8] = true,
@@ -44,7 +64,8 @@ local function library(look, body, slot)
         return Tailoring.rig(look.body), slot, Pieces.over[cut]
     end
     local name = body
-    if cut >= 65 or slot == "shorts" and cut >= 9 then name = "kaje-" .. body
+    if cut >= 71 or slot == "shorts" and cut >= 10 then name = "sielkante-" .. body
+    elseif cut >= 65 or slot == "shorts" and cut >= 9 then name = "kaje-" .. body
     elseif slot == "shorts" and cut >= 7 then name = "service-" .. body
     elseif slot == "shorts" or cut >= 61 then name = "yard-" .. body
     elseif cut >= 51 then name = "night-" .. body
@@ -53,9 +74,10 @@ local function library(look, body, slot)
     return rigs[name], slot == "shorts" and "overShorts" or slot, cut
 end
 
--- A separate top or a visible bra uses the curved back of the shared waist.
+-- Recess the two waist layers equally under the close running jersey and keep cropped tops tucked.
 function Bottoms.backEase(look)
     local top = look.top or 1
+    if top == 18 and (look.shorts or 1) >= 10 then return 0.5 end
     if top > 1 or look.outfit == 8 and ((look.bra or 1) > 1 or (look.swimTop or 1) > 1 or (look.vest or 1) > 1) then return 1 end
     return 0
 end
@@ -65,6 +87,11 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     local slot = over and "shorts" or "bottom"
     local body, shape = bodies[look.body], look.build .. look.fitness
     local rig, prefix, cut = library(look, body, slot)
+    local pitch = (over and shortsPitch[body] or lapPitch)[look[slot]]
+    if pitch then
+        if look.body == 2 and cut >= 71 then pitch = pitch - 0.040 end
+        parts.lapRest = {pitch = pitch}
+    end
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase
@@ -87,14 +114,12 @@ end
 -- The longer shorts fully cover the cycling cut, so its mesh can be omitted until they come off.
 function Bottoms.fit(look, add, parts, targets, animated, lowerSkin)
     if (look.shorts or 1) > 1 and Pieces.shorts[look.shorts] then
-        local long = look.shorts == 3 or look.shorts == 5
+        local long = look.shorts == 3 or look.shorts == 5 or look.shorts == 11
         local lined = Pieces.fitted(look.bottom) and not (long and look.bottom == 7)
         local legs = fit(look, add, parts, targets, animated, lowerSkin, true, lined)
         if not lined then return legs end
     end
     if look.bottom ~= 1 and Bottoms.names[look.bottom] then
-        local pitch = lapPitch[look.bottom]
-        if pitch then parts.lapRest = {pitch = pitch} end
         return fit(look, add, parts, targets, animated, lowerSkin)
     end
 end

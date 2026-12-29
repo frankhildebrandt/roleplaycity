@@ -131,7 +131,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     if bottom and Stockings.tights(look) then
         legs = Stockings.waist(look, add, fit, skin, parts[1].color)
     elseif bottom and (look.swimBottom or 1) > 1 then
-        legs = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
+        legs, parts.lapRest = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
         local family = briefPacks[look.briefs]
         local point = targets.underPoint

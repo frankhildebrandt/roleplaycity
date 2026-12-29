@@ -44,12 +44,22 @@ local groups = {
         group("Nachtleben", 49, 50, 51, 52, 53, 54, 55, 56, 57, 58),
         {name = "Kiez", brand = "Gassenlot", ids = {59, 60, 61, 62}},
         {name = "Revierwechsel", brand = "Kantwasser", ids = {63, 64, 65, 66, 67, 68}},
+        {name = "Kontor", brand = "Satzkontor", ids = {69, 70, 71, 72, 73, 74}},
+        {name = "Punk", brand = "Gegenlitze", ids = {75, 76, 77, 78}},
+        {name = "Skate & Street", brand = "Rollensturz", ids = {79, 80, 81, 82}},
+        {name = "Hafen & Werkstatt", brand = "Kranlasche", ids = {83, 84, 85, 86, 87, 88}},
+        {name = "Feierabend", brand = "Bogenhain", ids = {89, 90, 91, 92, 93, 94}},
     },
     shorts = {
         group("Sport", 1, 2, 3),
         {name = "Überzieher", brand = "Halbflut", ids = {4, 5, 6}},
         {name = "Betriebe", brand = "Saumsprung", ids = {7, 8}},
         {name = "Revierwechsel", brand = "Kantwasser", ids = {9}},
+        {name = "Kontor", brand = "Satzkontor", ids = {10}},
+        {name = "Skate & Street", brand = "Rollensturz", ids = {11}},
+        {name = "Hafen & Werkstatt", brand = "Kranlasche", ids = {12}},
+        {name = "Feierabend", brand = "Bogenhain", ids = {13, 14}},
+        {name = "Punk", brand = "Gegenlitze", ids = {15}},
     },
     dress = {
         group("Alltag", 1, 2, 3, 4, 5, 6, 10, 13, 25), group("Kurz", 7, 16, 18, 22),
@@ -85,6 +95,7 @@ local groups = {
     swimBottom = {
         group("Slips", 1, 2, 4, 7, 8, 12, 13, 14), group("Shorts", 3, 5, 6, 9, 10, 11),
         {name = "Revierwechsel", brand = "Kantwasser", ids = {15}},
+        {name = "Wassersport", brand = "Pegelzug", ids = {16, 17, 18, 19, 20, 21, 22, 23}},
     },
     stockingLength = {
         group("Kurz", 1, 2, 3, 4, 5, 6, 7, 8, 9), group("Knielang", 10, 11, 12),
