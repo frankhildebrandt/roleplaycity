@@ -1,6 +1,6 @@
 # Ironhook Field
 
-Die sechzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
+Die siebzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
 
 | ID | Verwendung |
 | --- | --- |
@@ -14,12 +14,15 @@ Die sechzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen i
 | `ironhook_phone` | Wandtelefon mit Hörer und Münzschlitz |
 | `ironhook_news` | Zeitungskasten mit einer Ausgabe der Ledger News |
 | `ironhook_terrazzo` | Bodeneinlage mit Messingrand, 6 × 3 m, ohne Kollision |
+| `ironhook_twin` | Zweimotorige Turbopropmaschine mit Fahrwerk, Bremsklötzen und elf Kollisionskörpern |
 | `ironhook_gate_leaf` | Beidseitig gebürsteter Schiebeflügel mit Sichtfenster und Bügelgriffen |
 | `ironhook_gate_frame` | Edelstahlrahmen mit Lichtleisten und Statusanzeige |
 | `ironhook_guard_steel` | Verzinkte Vorfeldabsperrung mit Warnmanschetten und verschraubten Fußplatten |
 | `ironhook_seat_blue` | Sitz- und Lehnenpolster aus blauem Kunstleder für einen Platz auf der Wartebank |
 | `ironhook_armchair_blue` | Clubsessel mit marineblauem Kunstleder und Messingfüßen, nur im Katalog |
 | `ironhook_armchair_chestnut` | Gleiche Form mit etwas matterem, kastanienbraunem Leder, nur im Katalog |
+
+Die [Vorfeldmaschine](aircraft.py) steht bei X = 103 und Z = 13140 mit einer Drehung von −117°. Die Nase zeigt im Modell nach +Z. [Rumpf](fuselage.py), [Triebwerke](nacelles.py), [Tragflächen](airfoils.py) und [Fahrwerk](landing.py) teilen sich die [Lackierung](livery.py). Die Maschine ist ein abgestelltes Objekt. **twin**, **prop**, **fin** und **wing** zeigen die Konturen aus vier Richtungen.
 
 Für das [Vorfeldtor](gate.py) wird derselbe Flügel zweimal an der vorhandenen Schiebetür gezeichnet. Der rechte Flügel ist um 180° gedreht. Beide Flügel folgen der Bewegung ihrer Kollisionskörper. Die Ansichten `gatefront`, `gateopen`, `guardsteel` und `hidestitch` lassen sich einzeln über das vierte Argument von `check3d klint` aufrufen.
 
@@ -43,7 +46,7 @@ python examples/ironhook/build.py
 python ~/.codex/skills/roleplaycity-assets/scripts/check.py build/ironhook-assets/*.glb --output build/ironhook-assets/objects
 ```
 
-Der folgende Lauf aktualisiert die sechzehn Katalogobjekte. Für einzelne Modelle die gewünschten IDs angeben, zum Beispiel `python examples/ironhook/build.py ironhook_seat_blue --output assets/objects`. Der Vergleich benötigt das Prüfskript aus dem Skill roleplaycity-assets.
+Der folgende Lauf aktualisiert die siebzehn Katalogobjekte. Für einzelne Modelle die gewünschten IDs angeben, zum Beispiel `python examples/ironhook/build.py ironhook_seat_blue --output assets/objects`. Der Vergleich benötigt das Prüfskript aus dem Skill roleplaycity-assets.
 
 ```sh
 python examples/ironhook/build.py --output assets/objects

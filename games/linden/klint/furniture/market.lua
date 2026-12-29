@@ -22,7 +22,7 @@ local function canvas(k,width,tint)
     for s = -1,1,2 do
         local x = s*(width/2-0.18)
         k:box(x,1.19,0,0.055,2.38,0.055,iron)
-        k:box(x,0.07,0,0.24,0.14,0.93,iron)
+        k:bevel(x,0.07,0,0.24,0.14,0.93,iron,0.023)
         if k.detail < 2 then
             for t = -1,1,2 do k:rod(x,1.89,0,x,2.13,t*0.52,0.021,zinc) end
         end
@@ -51,7 +51,7 @@ local function clothing(k,item)
     k:rod(-1.83,1.865,0,1.83,1.865,0,0.032,zinc)
     for i = -2,2 do coat(k:at(i*0.612,0,0,7*(i%3)-6),item.seed+i) end
     if k.detail > 0 then return end
-    k:box(0,0.144,0,3.46,0.104,0.653,oak)
+    k:bevel(0,0.144,0,3.46,0.104,0.653,oak,0.013)
     for i = -2,2 do
         for j = 1,2+i%2 do
             k:box(i*0.61,0.161+0.067*j,0,0.489,0.066,0.418,fabrics[(item.seed+i+j)%7+1],i*3+j)
@@ -60,8 +60,8 @@ local function clothing(k,item)
 end
 
 local function chair(k,color)
-    k:box(0,0.397,0,0.487,0.065,0.442,color)
-    k:box(0,0.719,0.225,0.464,0.236,0.044,color)
+    k:bevel(0,0.397,0,0.487,0.065,0.442,color,0.016)
+    k:bevel(0,0.719,0.225,0.464,0.236,0.044,color,0.012)
     for s = -1,1,2 do
         local x = s*0.214
         k:rod(x,0.016,0.242,x,0.383,-0.208,0.022,iron)

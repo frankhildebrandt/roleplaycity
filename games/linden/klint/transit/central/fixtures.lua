@@ -16,11 +16,11 @@ end
 
 local function board(k,main)
     if main then
-        k:box(0,5.91,0.18,10.06,1.36,0.39,green)
+        k:bevel(0,5.91,0.18,10.06,1.36,0.39,green,0.042)
         k:box(0,6.58,0.21,10.46,0.13,0.51,zinc)
         k:box(0,5.27,0.35,10.16,0.094,0.104,amber)
     end
-    k:box(0,3.98,0,7.63,1.47,0.31,iron)
+    k:bevel(0,3.98,0,7.63,1.47,0.31,iron,0.038)
     k:box(0,4.35,0.16,7.52,0.61,0.089,amber)
     if k.detail < 2 then airport(k:at(3.05,3.98,-0.175,180)) end
     for s = -1,1,2 do
@@ -35,12 +35,12 @@ end
 
 local function cabinet(k)
     if k.detail > 1 then return end
-    k:box(0,1.46,0,1.35,1.97,0.2,iron)
-    k:box(0,2.47,0,1.44,0.096,0.43,zinc)
+    k:bevel(0,1.46,0,1.35,1.97,0.2,iron,0.027)
+    k:bevel(0,2.47,0,1.44,0.096,0.43,zinc,0.021)
     k:box(0,2.409,0.156,1.2,0.048,0.071,lamp)
     for s = -1,1,2 do
         k:box(s*0.49,0.32,0,0.11,0.58,0.12,zinc)
-        k:box(s*0.49,0.16,0,0.28,0.118,0.43,iron)
+        k:bevel(s*0.49,0.16,0,0.28,0.118,0.43,iron,0.018)
     end
     local back = k:at(0,0,-0.1,180)
     Paint.face(back,0,1.45,0.013,1.12,1.71,M.flags+0xbfb8a4)
@@ -55,14 +55,14 @@ end
 
 local function validator(k)
     if k.detail > 1 then return end
-    k:box(0,1.13,0,1.32,2.26,0.75,green)
-    k:box(0,0.26,0,1.35,0.31,0.77,iron)
-    k:box(0,2.17,0,1.37,0.19,0.81,amber)
+    k:bevel(0,1.13,0,1.32,2.26,0.75,green,0.041,nil,true)
+    k:bevel(0,0.26,0,1.35,0.31,0.77,iron,0.038,nil,true)
+    k:bevel(0,2.17,0,1.37,0.19,0.81,amber,0.037,nil,true)
     for s = -1,1,2 do
         local front = k:at(0,0,0.38*s,s==1 and 0 or 180)
-        front:box(0,1.62,0,1.21,0.68,0.092,iron)
+        front:bevel(0,1.62,0,1.21,0.68,0.092,iron,0.016)
         front:box(-0.177,1.62,0.05,0.712,0.51,0.054,0x01648682)
-        front:box(0,0.84,0,0.82,0.32,0.14,zinc)
+        front:bevel(0,0.84,0,0.82,0.32,0.14,zinc,0.018)
         front:box(0,0.86,0.057,0.69,0.187,0.079,iron)
         front:box(0.39,1.57,0.079,0.25,0.21,0.14,zinc)
         front:box(0.39,1.57,0.147,0.182,0.041,0.046,iron)

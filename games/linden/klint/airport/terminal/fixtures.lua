@@ -57,7 +57,7 @@ end
 
 local function lamp(k)
     if k.detail >= 2 then return end
-    k:box(0,5.77,0,3.8,0.17,0.67,iron)
+    k:bevel(0,5.77,0,3.8,0.17,0.67,iron,0.027)
     for s = -1,1,2 do
         k:box(s*1.63,6.02,0,0.055,0.54,0.055,aluminum)
         k:box(0,5.66,0.145*s,3.57,0.061,0.168,white)
@@ -72,10 +72,10 @@ end
 local function desk(k,w)
     if k.detail > 1 then return end
     k:box(0,0.5,0,w-0.17,0.94,1.09,M.planks+0x654738)
-    k:box(0,1.02,0,w,0.13,1.24,0x998874)
+    k:bevel(0,1.02,0,w,0.13,1.24,0x998874,0.022)
     k:box(0,0.14,0,w-0.13,0.22,1.11,iron)
     k:box(-0.49,1.15,0,0.46,0.15,0.38,iron)
-    k:box(-0.49,1.424,0,0.62,0.46,0.52,0xa69b85)
+    k:bevel(-0.49,1.424,0,0.62,0.46,0.52,0xa69b85,0.028)
     if k.detail > 0 then return end
     Paint.face(k:at(-0.49,1.43,-0.27,180),0,0,0,0.53,0.36,0x152624)
     for i = 1,4 do Paint.face(k,-0.49,1.3+i*0.046,0.27,0.34,0.022,iron) end

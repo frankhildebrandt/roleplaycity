@@ -53,6 +53,7 @@ local function holding(site)
 end
 
 return function(objects)
+    objects:place("ironhook_twin",{x=103,z=13140,yaw=-117})
     local site=objects:group({x=0,z=13056})
     require("games.linden.placements.ironhook_hall")(site)
     office(site)

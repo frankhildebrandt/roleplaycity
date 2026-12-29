@@ -32,7 +32,6 @@ end
 require("games.linden.klint.airport.airfield.perimeter")(site)
 require("games.linden.klint.airport.airfield.pavement")(site)
 require("games.linden.klint.airport.airfield.buildings")(site)
-require("games.linden.klint.airport.airfield.aircraft")(site)
 require("games.linden.klint.airport.airfield.handling")(site)
 require("games.linden.klint.airport.airfield.cargo")(site)
 

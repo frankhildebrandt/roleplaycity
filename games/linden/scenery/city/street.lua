@@ -52,9 +52,9 @@ end
 -- Pavement menus advertise a special and two smaller items on a painted slate.
 function Street.chalk(k, item)
     local timber = item.seed%2 == 1 and C.oak or C.wood
-    k:box(0,0.719,0.143, 0.791,1.085,0.091,timber)
+    k:bevel(0,0.719,0.143, 0.791,1.085,0.091,timber,0.019)
     for s = -1, 1, 2 do
-        k:box(s*0.365,0.615,0.164, 0.079,1.398,0.098,timber)
+        k:bevel(s*0.365,0.615,0.164, 0.079,1.398,0.098,timber,0.011)
         k:rod(s*0.334,1.232,0.101, s*0.334,-0.039,-0.293, 0.054,timber)
     end
     k:box(0,0.727,0.192, 0.677,0.976,0.033,0x243b35)
@@ -72,7 +72,7 @@ end
 function Street.guide(k)
     k:post(0,-0.089,0, 0.142,0.424,iron,0.117,7)
     k:post(0,0.294,0, 0.076,2.978,iron,0.054,6)
-    k:box(0,2.78,0, 2.267,0.534,0.152,iron)
+    k:bevel(0,2.78,0, 2.267,0.534,0.152,iron,0.028)
     if k.detail > 1 then return end
     k:ball(0,3.326,0, 0.124,stripe)
     for s = -1, 1, 2 do

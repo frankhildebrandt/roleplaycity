@@ -26,8 +26,8 @@ function Terrace.cafe(k, item)
     k:post(0,0,0, 0.098,0.8,C.coal)
     k:post(0,0.78,0, 0.54,0.074,C.wood,0.54,7)
     for s = -1, 1, 2 do
-        k:box(s*0.86,0.44,0, 0.54,0.14,0.54,paint)
-        k:box(s*1.06,0.47,0, 0.072,0.94,0.51,paint)
+        k:bevel(s*0.86,0.44,0, 0.54,0.14,0.54,paint,0.021)
+        k:bevel(s*1.06,0.47,0, 0.072,0.94,0.51,paint,0.019)
     end
 end
 

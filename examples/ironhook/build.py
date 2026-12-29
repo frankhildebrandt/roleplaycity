@@ -11,11 +11,13 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from objects.import_asset import import_asset
 
 from examples.finish import Finish
+from examples.ironhook import aircraft, livery
 from examples.ironhook import armchair, cigarettes, directory, fixtures, floor, gate, guard, prints, seat
 from examples.restaurant.export import source
 from examples.restaurant.model import Model
 
 RECIPES = {
+    "ironhook_twin": aircraft.plane,
     "ironhook_gate_leaf": gate.leaf,
     "ironhook_gate_frame": gate.portal,
     "ironhook_guard_steel": guard.guard,
@@ -32,7 +34,7 @@ RECIPES = {
     **{"ironhook_" + art.__name__: partial(fixtures.case, print_image=art)
        for art in (prints.signal, prints.pier, prints.sterling)},
 }
-FINISHES = {**armchair.FINISHES, **guard.FINISHES, **gate.FINISHES, cigarettes.WINE: Finish(0.42, 0.21),
+FINISHES = {**livery.FINISHES, **armchair.FINISHES, **guard.FINISHES, **gate.FINISHES, cigarettes.WINE: Finish(0.42, 0.21),
             floor.terrazzo: Finish(0.52, depth=0.36), fixtures.STEEL: Finish(0.35, 0.75), fixtures.BRASS: Finish(0.42, 0.67),
             fixtures.BLUE: Finish(0.46, 0.18), fixtures.BLACK: Finish(0.59, 0.27)}
 

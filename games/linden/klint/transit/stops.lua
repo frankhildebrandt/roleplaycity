@@ -7,10 +7,10 @@ local function pole(k)
     if k.detail > 2 then return end
     k:post(0,0,0,0.062,3.35,iron)
     k:post(0,0,0,0.134,0.22,steel)
-    k:box(0,2.88,0,1.14,0.79,0.14,navy)
-    k:box(0,3.32,0,1.14,0.111,0.155,amber)
+    k:bevel(0,2.88,0,1.14,0.79,0.14,navy,0.027,nil,true)
+    k:bevel(0,3.32,0,1.14,0.111,0.155,amber,0.021,nil,true)
     if k.detail > 1 then return end
-    k:box(0,1.59,0,0.41,0.68,0.14,steel)
+    k:bevel(0,1.59,0,0.41,0.68,0.14,steel,0.016)
     k:box(0,1.59,0.078,0.36,0.63,0.02,0xcac5b9)
     for i=0,5 do k:box(0,1.812-0.085*i,0.095,0.295,0.023,0.009,i==0 and amber or navy) end
 end
@@ -20,7 +20,7 @@ local function landing(k)
     if k.detail > 1 then return end
     for i=-3,3 do k:box(i*1.065,0.096,0.14,0.025,0.006,3.54,iron) end
     for s=-1,1,2 do
-        k:box(s*3.39,0.36,-1.16,1.14,0.57,0.81,M.concrete+0x756e63)
+        k:bevel(s*3.39,0.36,-1.16,1.14,0.57,0.81,M.concrete+0x756e63,0.045)
         k:box(s*3.39,0.644,-1.16,0.99,0.028,0.68,M.soil+0x372c23)
         for i=-1,1 do
             k:oval(s*3.39+i*0.28,0.79,-1.16,0.295,0.24,0.3,6,M.leaves+0x354932)
@@ -30,7 +30,7 @@ end
 
 local function shelter(k,raised)
     if k.detail == 3 then return end
-    k:box(0,2.93,0,5.83,0.18,2.28,navy)
+    k:bevel(0,2.93,0,5.83,0.18,2.28,navy,0.033)
     k:box(0,2.83,1.118,5.83,0.069,0.067,amber)
     for i=-2,2 do k:box(i*1.35,1.51,-0.97,0.087,2.86,0.118,iron) end
     if k.detail > 1 then return end
@@ -39,12 +39,12 @@ local function shelter(k,raised)
         k:box(x,1.49,-0.99,1.282,2.38,0.04,M.glass+0x536064)
         k:box(x,1.03,-0.942,1.3,0.058,0.036,steel)
     end
-    k:box(1.996,1.45,-0.876,1.25,1.84,0.13,iron)
+    k:bevel(1.996,1.45,-0.876,1.25,1.84,0.13,iron,0.023)
     k:box(0,2.826,0.19,3.63,0.044,0.26,0x18fff0cd)
     for x=-2,2,4 do k:rod(x,2.29,-0.96,x,2.83,0.66,0.044,steel) end
     for i=0,4 do
-        k:box(-0.56,0.541,-0.64+i*0.114,3.19,0.066,0.097,M.planks+0x624935)
-        k:box(-0.56,0.703+i*0.104,-0.727,3.19,0.082,0.076,M.planks+0x71523a)
+        k:bevel(-0.56,0.541,-0.64+i*0.114,3.19,0.066,0.097,M.planks+0x624935,0.012)
+        k:bevel(-0.56,0.703+i*0.104,-0.727,3.19,0.082,0.076,M.planks+0x71523a,0.012)
     end
     for i=-2,2 do
         local x = -0.56+0.76*i

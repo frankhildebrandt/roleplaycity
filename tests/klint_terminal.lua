@@ -81,6 +81,14 @@ for _,item in ipairs(world.objects.all) do
         fittings[id]=(fittings[id] or 0)+1
     end
 end
+-- The imported aircraft keeps the old wheel, wing and rotor clearances at its yaw.
+assert(fittings.ironhook_twin==1 and #world.objects.library.ironhook_twin.colliders==11)
+local c,s=math.cos(math.rad(-117)),math.sin(math.rad(-117))
+for _,point in ipairs({{0,4.77},{-3.48,2.69},{3.48,2.69},{8,0},{-8,0}}) do
+    local x,z=unpack(point)
+    assert(world:blocked(103+x*c+z*s,13140+z*c-x*s,Game.radius))
+end
+
 assert(fittings.ironhook_guard_steel==2 and fittings.ironhook_gate_frame==1)
 assert(fittings.ironhook_seat_blue==8)
 local apron

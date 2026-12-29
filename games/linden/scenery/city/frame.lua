@@ -1,6 +1,7 @@
 local Kit = require("games.linden.scenery.traces.kit")
 local Frame = setmetatable({}, {__index = Kit})
 Frame.__index = Frame
+Frame.bevel = require("games.linden.scenery.city.bevel")
 
 function Frame.new(g, cell, site, detail)
     local k = Kit.new(g, cell, site)

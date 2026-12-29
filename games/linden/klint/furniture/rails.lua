@@ -27,8 +27,8 @@ end
 
 local function planter(k,item)
     local shell = item.seed%2==0 and M.iron+0x544235 or M.concrete+0x807967
-    k:box(0,0.323,0,3.54,0.636,0.864,shell)
-    k:box(0,0.635,0,3.61,0.111,0.934,iron)
+    k:bevel(0,0.323,0,3.54,0.636,0.864,shell,0.048)
+    k:bevel(0,0.635,0,3.61,0.111,0.934,iron,0.032)
     k:box(0,0.69,0,3.44,0.027,0.81,M.soil+0x3c3028)
     for i = -3,3 do
         local seed = item.seed+i

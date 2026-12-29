@@ -51,18 +51,18 @@ local function carts(k)
 end
 
 local function shelter(k)
-    k:box(0,3.16,0,10.1,0.26,3.25,navy)
-    k:box(0,3.23,-1.62,10.12,0.067,0.061,amber)
+    k:bevel(0,3.16,0,10.1,0.26,3.25,navy,0.057)
+    k:bevel(0,3.23,-1.62,10.12,0.067,0.061,amber,0.014)
     if k.detail > 2 then return end
     for i=-2,2 do k:box(i*2.41,1.54,1.18,0.143,3.12,0.14,zinc) end
     k:box(0,1.59,1.19,9.56,2.38,0.078,M.glass+0x34454a)
     k:box(0,1.29,1.12,9.69,0.096,0.06,amber)
     -- Keep all three legends on the same fascia, below the roof and ahead of the supports.
-    k:box(0,2.69,-1.331,9.42,0.71,0.13,navy)
+    k:bevel(0,2.69,-1.331,9.42,0.71,0.13,navy,0.032)
     for s=-1,1,2 do k:box(s*2.59,2.69,-1.402,0.034,0.46,0.012,amber) end
     for s = -1,1,2 do
         k:box(s*3.37,3.02,0,1.78,0.035,0.23,0x01ffdda1)
-        k:box(s*4.82,1.56,-1.16,0.143,3.12,0.14,zinc)
+        k:bevel(s*4.82,1.56,-1.16,0.143,3.12,0.14,zinc,0.022)
     end
 end
 

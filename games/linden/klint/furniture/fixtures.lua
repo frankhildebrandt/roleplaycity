@@ -26,11 +26,11 @@ end
 
 local function mailbox(k)
     for side = -1, 1, 2 do k:box(side*0.28,0.24,0,0.088,0.48,0.44,iron) end
-    k:box(0,0.795,0, 0.69,0.83,0.54,slate)
+    k:bevel(0,0.795,0, 0.69,0.83,0.54,slate,0.029,nil,true)
     k:rod(-0.343,1.19,0, 0.343,1.19,0, 0.269,slate,12)
     k:box(0,1.16,0.275, 0.56,0.089,0.045,0x151f28)
     if k.detail ~= 0 then return end
-    k:box(0,1.235,0.304, 0.584,0.046,0.103,iron)
+    k:bevel(0,1.235,0.304, 0.584,0.046,0.103,iron,0.011)
     Paint.face(k,0,0.862,0.272, 0.356,0.178,0xc0b89f)
     for i = 1, 3 do Paint.face(k,0,0.93-0.034*i,0.274,0.26,0.012,iron) end
     Rust.rostnaht(k:at(-0.269,0.38,0.27))
@@ -38,10 +38,10 @@ end
 
 local function dumpster(k, item)
     local color = item.seed%3 == 0 and M.iron+0x754130 or green
-    k:box(0,0.68,0, 2.26,1.09,1.12,color)
-    k:box(0,1.24,0, 2.38,0.12,1.21,iron)
+    k:bevel(0,0.68,0, 2.26,1.09,1.12,color,0.043,nil,true)
+    k:bevel(0,1.24,0, 2.38,0.12,1.21,iron,0.025)
     for side = -1, 1, 2 do
-        k:box(side*0.58,1.34,0, 1.12,0.094,1.17,0x2d302e)
+        k:bevel(side*0.58,1.34,0, 1.12,0.094,1.17,0x2d302e,0.021)
         for t = -1, 1, 2 do
             k:rod(side*0.94,0.108,t*0.42, side*1.03,0.108,t*0.42,0.106,iron,6)
         end
@@ -76,7 +76,7 @@ end
 
 local function fence(k)
     local rust = M.iron+0x6a4834
-    k:box(0,0.136,0, 4.3,0.27,0.29,M.concrete+0x686460)
+    k:bevel(0,0.136,0, 4.3,0.27,0.29,M.concrete+0x686460,0.026)
     for i = -1, 1 do k:box(i*2.08,0.88,0,0.128,1.76,0.136,rust) end
     for i = 0, 1 do k:box(0,0.39+i*1.12,0,4.24,0.081,0.112,iron) end
     if k.detail == 2 then return end

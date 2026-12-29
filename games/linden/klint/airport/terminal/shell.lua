@@ -91,12 +91,12 @@ local function section(site,z,openings)
 end
 
 local function canopy(k)
-    k:box(0,4.17,2.54,23.2,0.51,5.37,concrete)
-    k:box(0,4.12,5.23,23.26,0.62,0.14,navy)
-    k:box(0,4.44,5.23,23.27,0.075,0.14,ochre)
+    k:bevel(0,4.17,2.54,23.2,0.51,5.37,concrete,0.081)
+    k:bevel(0,4.12,5.23,23.26,0.62,0.14,navy,0.046)
+    k:bevel(0,4.44,5.23,23.27,0.075,0.14,ochre,0.046,0.012)
     for s = -1,1,2 do
-        k:box(s*9.38,2,4.17,0.51,4,0.51,slate)
-        k:box(s*9.38,0.36,4.17,0.64,0.71,0.64,concrete)
+        k:bevel(s*9.38,2,4.17,0.51,4,0.51,slate,0.052)
+        k:bevel(s*9.38,0.36,4.17,0.64,0.71,0.64,concrete,0.067)
     end
 end
 
@@ -113,8 +113,8 @@ local function roof(k,w,d)
 end
 
 local function plant(k)
-    k:box(0,7.88,0,6.3,1.91,3.6,slate)
-    k:box(0,8.85,0,6.44,0.16,3.74,iron)
+    k:bevel(0,7.88,0,6.3,1.91,3.6,slate,0.042)
+    k:bevel(0,8.85,0,6.44,0.16,3.74,iron,0.035)
     if k.detail > 2 then return end
     for s = -1,1,2 do
         k:post(s*1.52,8.92,0,1.17,0.18,iron,nil,12)

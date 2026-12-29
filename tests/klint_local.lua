@@ -78,3 +78,5 @@ for _,path in ipairs(require("games.linden.klint.expressway.feeds").paths) do
     local x,z=p.x+(p.x-q.x)*2.1,p.z+(p.z-q.z)*2.1
     assert(height(x,z)==0,("Curb across a ramp at %g, %g"):format(x,z))
 end
+
+require("tests.klint_bevel")

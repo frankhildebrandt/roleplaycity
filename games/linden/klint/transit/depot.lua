@@ -33,7 +33,7 @@ end
 
 local function parking(k,n)
     Paint.sheet(k,0,0.04,0,15,4.7,M.concrete+(n%2==0 and 0x5c5b55 or 0x5e5e58))
-    k:box(6.48,0.131,0,0.26,0.21,3.12,stone)
+    k:bevel(6.48,0.131,0,0.26,0.21,3.12,stone,0.027)
     if k.detail == 3 then return end
     Paint.sheet(k,0,0.049,-2.31,15,0.14,white)
     Paint.sheet(k,-7.41,0.047,0,0.16,4.39,yellow)
@@ -46,13 +46,13 @@ local function parking(k,n)
 end
 
 local function canopy(k)
-    k:box(0,5.08,0,15.2,0.34,23.5,M.roof+0x394244)
+    k:bevel(0,5.08,0,15.2,0.34,23.5,M.roof+0x394244,0.041)
     k:box(-7.59,5.04,0,0.23,0.57,23.5,M.iron+0x925439)
     for i = -1,1 do
         local z = i*9.4-2.35
-        k:box(4.21,2.47,z,0.37,5.06,0.34,iron)
-        k:box(4.21,0.51,z,0.62,1.02,0.61,stone)
-        k:box(0,4.82,z,15.08,0.3,0.32,iron)
+        k:bevel(4.21,2.47,z,0.37,5.06,0.34,iron,0.023)
+        k:bevel(4.21,0.51,z,0.62,1.02,0.61,stone,0.049)
+        k:bevel(0,4.82,z,15.08,0.3,0.32,iron,0.018)
         if k.detail < 2 then
             k:rod(4.21,2.88,z,-1,4.79,z,0.12,iron)
             k:rod(4.21,3.08,z,7.24,4.79,z,0.1,iron)
@@ -74,7 +74,7 @@ local function mast(k)
 end
 
 local function wall(k,width)
-    k:box(0,0.61,0,width,1.24,0.39,stone)
+    k:bevel(0,0.61,0,width,1.24,0.39,stone,0.05)
     k:box(0,2.18,0,width,0.081,0.1,iron)
     if k.detail > 1 then return end
     local n = math.ceil(width/3.8)

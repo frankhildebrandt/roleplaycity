@@ -23,10 +23,10 @@ end
 
 local function dispenser(k,n)
     local color = cases[n]
-    k:box(0,0.062,0,0.62,0.124,0.55,iron)
-    k:box(0,0.37,0,0.296,0.6,0.35,color)
-    k:box(0,1.04,0,0.697,0.877,0.53,color)
-    k:box(0,1.5,0,0.726,0.069,0.611,iron)
+    k:bevel(0,0.062,0,0.62,0.124,0.55,iron,0.016)
+    k:bevel(0,0.37,0,0.296,0.6,0.35,color,0.018)
+    k:bevel(0,1.04,0,0.697,0.877,0.53,color,0.026,nil,true)
+    k:bevel(0,1.5,0,0.726,0.069,0.611,iron,0.014)
     k:box(-0.049,1.08,0.273,0.547,0.686,0.08,M.glass+0x303a39)
     edition(k:at(-0.049,1.12,0.316),n)
     if k.detail > 0 then return end
@@ -67,16 +67,16 @@ local function bills(k)
 end
 
 local function phone(k)
-    k:box(0,0.082,0,1.24,0.164,1,iron)
+    k:bevel(0,0.082,0,1.24,0.164,1,iron,0.029)
     k:box(0,1.26,-0.431,1.18,2.38,0.109,zinc)
-    k:box(0,2.45,0,1.31,0.29,1.08,M.iron+0x425760)
+    k:bevel(0,2.45,0,1.31,0.29,1.08,M.iron+0x425760,0.033,nil,true)
     k:box(0,2.31,0.404,1.085,0.08,0.179,0xbdb6a4)
     for s = -1,1,2 do
         k:box(s*0.563,1.24,0.019,0.08,2.32,0.879,iron)
         k:box(s*0.558,1.49,0.012,0.103,1.456,0.71,M.glass+0x445354)
     end
     bills(k:at(0,0,-0.489,180))
-    k:box(0,1.43,-0.211,0.61,0.978,0.37,iron)
+    k:bevel(0,1.43,-0.211,0.61,0.978,0.37,iron,0.021,nil,true)
     k:box(0.094,1.49,-0.009,0.344,0.69,0.073,zinc)
     k:box(0,0.884,-0.069,1.08,0.079,0.656,zinc)
     if k.detail > 1 then return end

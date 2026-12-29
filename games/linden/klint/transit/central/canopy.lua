@@ -28,13 +28,13 @@ local function roof(k)
 end
 
 local function support(k,z)
-    k:box(1.68,0.51,z,0.66,1.02,0.66,M.concrete+0x747163)
-    k:box(1.68,2.98,z,0.31,4.14,0.32,green)
+    k:bevel(1.68,0.51,z,0.66,1.02,0.66,M.concrete+0x747163,0.056)
+    k:bevel(1.68,2.98,z,0.31,4.14,0.32,green,0.021)
     if k.detail > 1 then return end
-    k:box(1.68,1.05,z,0.49,0.16,0.48,iron)
-    k:box(1.68,4.91,z,0.57,0.34,0.44,iron)
+    k:bevel(1.68,1.05,z,0.49,0.16,0.48,iron,0.023)
+    k:bevel(1.68,4.91,z,0.57,0.34,0.44,iron,0.023)
     k:rod(1.68,3.54,z,4.49,5.11,z,0.14,green)
-    k:box(1.68,1.49,z,0.36,0.22,0.36,ochre)
+    k:bevel(1.68,1.49,z,0.36,0.22,0.36,ochre,0.025)
     if k.detail > 0 then return end
     for s = -1,1,2 do
         k:box(1.68+s*0.153,2.94,z,0.064,3.61,0.41,iron)

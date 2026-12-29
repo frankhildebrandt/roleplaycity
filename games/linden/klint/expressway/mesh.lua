@@ -23,18 +23,18 @@ end
 
 -- Keep all crossheads above the clearance envelope of the street below.
 function Mesh.pier(k,x)
-    k:box(x,7.58,0,2.4,0.93,15.46,concrete)
+    k:bevel(x,7.58,0,2.4,0.93,15.46,concrete,0.089)
     for s = -1,1,2 do
         local z = s*6.5
-        k:box(x,3.54,z,1.25,7.57,1.25,concrete)
+        k:bevel(x,3.54,z,1.25,7.57,1.25,concrete,0.094)
         if k.detail < 3 then
-            k:box(x,0.62,z,1.269,1.34,1.269,base)
-            k:box(x,6.94,z,1.62,0.38,1.62,base)
-            k:box(x,7.24,z,1.88,0.25,1.98,iron)
+            k:bevel(x,0.62,z,1.269,1.34,1.269,base,0.095)
+            k:bevel(x,6.94,z,1.62,0.38,1.62,base,0.078)
+            k:bevel(x,7.24,z,1.88,0.25,1.98,iron,0.041)
         end
         if k.detail == 0 then
             for i = 1,4 do
-                k:box(x,1.41*i,z,1.263,0.026,1.263,0x494941)
+                k:bevel(x,1.41*i,z,1.263,0.026,1.263,0x494941,0.101,0.004)
                 k:box(x-0.42+i*0.165,6.55-i*0.37,z+s*0.627,0.041*i,i*0.68,0.015,0x56574d)
             end
         end
@@ -42,9 +42,9 @@ function Mesh.pier(k,x)
 end
 
 function Mesh.marine(k,x)
-    k:box(x,-5.69,0,6.6,7.3,17.42,base)
-    k:box(x,2.51,0,4.52,9.52,13.68,concrete)
-    k:box(x,7.59,0,5.33,0.94,15.55,base)
+    k:bevel(x,-5.69,0,6.6,7.3,17.42,base,0.14)
+    k:bevel(x,2.51,0,4.52,9.52,13.68,concrete,0.13)
+    k:bevel(x,7.59,0,5.33,0.94,15.55,base,0.11)
     if k.detail > 1 then return end
     k:box(x,-1.92,0,5.55,0.58,15.81,iron)
     for s = -1,1,2 do
