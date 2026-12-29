@@ -10,7 +10,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage",
                 "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
-                "duty",
+                "duty", "housing",
                 "tattoos",
                 "tattoo_studios",
                 "plant_cache",
@@ -23,7 +23,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "outfit_layers", "separates", "wardrobe_fit",
                 "neighbours", "collection", "footwear",
                 "avenue_crowns", "sea", "gardens", "alleys"}
-if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos"} end
+if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "housing"} end
 if not dedicated and arg[2] == "economy.ui" then suites = {arg[2]} end
 if arg[2] == "admissions" or arg[2] == "synchrony" or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then
     suites = {arg[2]}

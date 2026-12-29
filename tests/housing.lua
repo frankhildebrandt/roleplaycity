@@ -1,0 +1,1 @@
+require("tests.housing.floor")
