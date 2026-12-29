@@ -1,4 +1,5 @@
 local Materials = require("games.linden.scenery.materials")
+local alleys = require("games.linden.scenery.alleys")
 local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
 local Streets = require("games.linden.island.streets.plan")
@@ -86,6 +87,7 @@ function Ground.patch(p)
         end
     end
     if dry then
+        if p.near then alleys(g, p, samples, n) end
         g:grid(p.x, p.z, step, n, samples, true)
     end
     Sea.patch(g, p, step, n, beds, shores)

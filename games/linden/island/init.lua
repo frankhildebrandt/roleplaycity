@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Alleys = require("games.linden.island.alleys")
 local Corners = require("games.linden.island.corners")
 local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
@@ -73,7 +74,7 @@ local function clear(x, z, radius)
             if touches(site, x, z, radius + 2.5) then return false end
         end
     end
-    return true
+    return not Alleys.near(x, z, radius)
 end
 
 local names = {
