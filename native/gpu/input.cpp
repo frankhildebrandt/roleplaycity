@@ -37,6 +37,8 @@ constexpr Key special[] = {
     {"f3", KEY_F3, SDL_SCANCODE_F3},
     {"f4", KEY_F4, SDL_SCANCODE_F4},
     {"f5", KEY_F5, SDL_SCANCODE_F5},
+    {"f6", KEY_F6, SDL_SCANCODE_F6},
+    {"f12", KEY_F12, SDL_SCANCODE_F12},
 };
 
 int scancode(int code) {

@@ -1,0 +1,72 @@
+local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local M = require("games.linden.scenery.materials")
+local iron, zinc = M.iron+0x32383a, M.iron+0x626260
+local print = M.exterior(M.plaster)
+
+-- Three-colour block prints on the blank ends of former printing halls.
+local function mural(k, x, z, seed)
+    local s = z > 0 and 1 or -1
+    local ink = print + (seed%2 == 0 and 0x343a3d or 0x334343)
+    local oxide = print + (seed%3 == 0 and 0xa57b45 or 0x9b4935)
+    local paper = print + 0xb5ab94
+    k:panel(x, 2.08, z, 9.16, 3.14, ink)
+    local u, v = x + s*(1.85+seed%5*0.19), z+s*0.014
+    for i = 1, 24 do
+        local a, b = (i-1)*math.pi/12, i*math.pi/12
+        k:tri(u,2.1,v, u+s*1.25*math.cos(a),2.1+1.25*math.sin(a),v,
+              u+s*1.25*math.cos(b),2.1+1.25*math.sin(b),v, oxide)
+    end
+    for i = 0, 17 do
+        local h = 0.28 + ((seed+i*i*7)%23)*0.073
+        k:panel(x+s*(i-8.5)*0.467, 0.82+h/2, z+s*0.03, 0.42,h, paper)
+    end
+    for i = 0, 5 do
+        local a, b = x+s*(0.62-i*0.76), x+s*(0.32-i*0.76)
+        local d = z+s*0.049
+        k:tri(a,1.52,d, a+s*0.34,3.37,d, b-s*1.07,1.63,d, oxide)
+    end
+end
+
+local function grille(k, x, z, width, grand)
+    local s = z > 0 and 1 or -1
+    local h = grand and 2.9 or 1.65
+    k:panel(x, 1.97, z, width, h, iron)
+    k:panel(x, 1.97, z+s*0.024, width-0.18, h-0.21, M.glass+0x39464d)
+    k:panel(x, 1.97, z+s*0.046, 0.085, h, iron)
+    k:panel(x, 2.35, z+s*0.052, width, 0.078, iron)
+    if k.detail > 0 then return end
+    k:box(x, 1.93-h/2, z, width+0.22, 0.14, 0.28, zinc)
+    if not grand then
+        for i = -3, 3 do k:panel(x+i*width/7, 1.97, z+s*0.08, 0.039, h, iron) end
+    end
+end
+
+local function service(k, x, z)
+    local s = z > 0 and 1 or -1
+    k:panel(x,1.36,z, 1.76,2.72, iron)
+    k:panel(x,1.29,z+s*0.023, 1.56,2.58, zinc)
+    k:box(x,2.83,z, 2.05,0.17,0.47, iron)
+    if k.detail > 0 then return end
+    for i = 1, 5 do k:panel(x,1.75+i*0.094,z+s*0.038, 0.95,0.058, iron) end
+    k:box(x+s*0.56,1.09,z+s*0.095, 0.22,0.044,0.085, iron)
+end
+
+return function(k, b)
+    local side = Frame.turn(k)
+    local grand = b.style == "luxury" or b.style == "finance"
+    local count = math.floor(b.d/3.2)
+    local step = b.d/count
+    for s = -1, 1, 2 do
+        local z = s*(b.w/2-0.063)
+        local art = b.style == "loft" and (b.seed+s)%3 ~= 0
+        if art then mural(side, 0, z, b.seed) end
+        for i = 1, count do
+            local x = (i-(count+1)/2)*step
+            if i == 2 and not grand then
+                service(side, x, z)
+            elseif (not art or math.abs(x)>6.3) and (grand or (i+b.seed)%5 ~= 0) then
+                grille(side, x, z, step*(grand and 0.82 or 0.64), grand)
+            end
+        end
+    end
+end

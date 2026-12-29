@@ -1,4 +1,5 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local Route = require("games.linden.klint.expressway.route")
 local setup = require("games.linden.vehicles.suspension.setup")
 local advance = require("games.linden.vehicles.suspension.dynamics")
 local Suspension = {}
@@ -28,7 +29,7 @@ end
 local function road(world, car, s, reset)
     local level, nose, bank = 0, 0, 0
     for _, w in ipairs(s.wheels) do
-        local height = world:height(Chassis.point(car, w.x, w.z))
+        local height = Route.surface(world, car, Chassis.point(car, w.x, w.z))
         w.start, w.ground = w.ground or height, height
         if reset then
             w.y = height
@@ -45,8 +46,8 @@ end
 -- Single-track vehicles bank into a turn. Keep crossfall separate from the
 -- two struts, which have no lateral separation and therefore no roll moment.
 local function lean(world, car, s, dt, sideways)
-    local left = world:height(Chassis.point(car, -0.16, 0))
-    local right = world:height(Chassis.point(car, 0.16, 0))
+    local left = Route.surface(world, car, Chassis.point(car, -0.16, 0))
+    local right = Route.surface(world, car, Chassis.point(car, 0.16, 0))
     local crossfall = math.max(-0.25, math.min(0.25, math.atan((right-left)/0.32)))
     local target = crossfall - 0.49*math.tanh(sideways*s.spec.axle/8)
     return target + ((s.roll or crossfall)-target)*math.exp(-dt*12)

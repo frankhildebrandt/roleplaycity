@@ -31,6 +31,7 @@ function Save.encode(player)
     local state, standing = player.state, player.standing
     if not Look.valid(state.look) or not Voice.modes[state.mode] then return end
     local floor = state.floor
+    if state.car and standing and standing.floor then floor = standing.floor end
     if type(floor) ~= "number" or floor % 1 ~= 0 or floor < 0 or floor > 4 then return end
     if not validPose(player) or (state.sitting and not validPose(standing)) then return end
     local walk = state.walk or 1

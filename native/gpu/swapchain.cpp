@@ -1,4 +1,6 @@
 #include "swapchain.hpp"
+#include "canvas.hpp"
+#include "photo/photo.hpp"
 #include "display.hpp"
 
 #include <SDL3/SDL.h>
@@ -147,7 +149,7 @@ void finishDrawing(bool present) {
     if (!SDL_SubmitGPUCommandBuffer(std::exchange(buffer, nullptr))) displayError("submit frame");
 }
 
-bool screenshot(const std::string& path) {
+static bool readPixels(const auto& consume) {
     if (!buffer) return false;
     const uint64_t bytes = uint64_t{targetWidth} * targetHeight * 4;
     if (bytes > std::numeric_limits<Uint32>::max()) return false;
@@ -159,9 +161,24 @@ bool screenshot(const std::string& path) {
     download(transfer.get());
     auto* pixels = SDL_MapGPUTransferBuffer(device(), transfer.get(), false);
     if (!pixels) displayError("map screenshot buffer");
-    const bool written = save(path, pixels, info.size);
+    const bool written = consume(static_cast<uint8_t*>(pixels), info.size);
     SDL_UnmapGPUTransferBuffer(device(), transfer.get());
     return written;
+}
+
+bool screenshot(const std::string& path) {
+    return readPixels([&](void* pixels, Uint32 bytes) { return save(path, pixels, bytes); });
+}
+
+static photo::Frame copyFrame() {
+    if (uint64_t{targetWidth} * targetHeight > 40'000'000) return {};
+    photo::Frame frame{static_cast<int>(targetWidth), static_cast<int>(targetHeight), {}};
+    frame.pixels.resize(size_t(targetWidth) * targetHeight * 4);
+    if (!readPixels([&](const uint8_t* pixels, Uint32 bytes) {
+            SDL_memcpy(frame.pixels.data(), pixels, bytes);
+            return true;
+        })) return {};
+    return frame;
 }
 
 void releaseTargets() {
@@ -176,3 +193,29 @@ void releaseTargets() {
     if (claimed) SDL_ReleaseWindowFromGPUDevice(device(), std::exchange(claimed, nullptr));
 }
 } // namespace rpc::gpu
+
+namespace rpc::photo {
+namespace {
+gpu::Atlas preview{};
+}
+
+Frame read() {
+    return gpu::copyFrame();
+}
+
+bool prepare(const unsigned char* pixels, int width, int height) {
+    preview = gpu::makeAtlas(width, height, pixels);
+    return preview != 0;
+}
+
+void draw(float x, float y, float w, float h) {
+    const gpu::Ink a{{x, y, 0}, {0, 0}, WHITE}, b{{x + w, y, 0}, {1, 0}, WHITE},
+        c{{x + w, y + h, 0}, {1, 1}, WHITE}, d{{x, y + h, 0}, {0, 1}, WHITE};
+    const gpu::Ink triangles[]{a, b, c, a, c, d};
+    gpu::paint(triangles, preview, false, false);
+}
+
+void clear() {
+    gpu::freeAtlas(std::exchange(preview, 0));
+}
+} // namespace rpc::photo

@@ -1,6 +1,6 @@
 local Layout = require("games.linden.map.layout")
 local Style = require("games.linden.map.style")
-local stations = require("games.linden.island.atlas").stations
+local Atlas = require("games.linden.island.atlas")
 local Symbols = {}
 local mint, gold, paper, ink = Style.mint, Style.gold, Style.paper, Style.ink
 
@@ -32,7 +32,7 @@ end
 
 -- Fuel pumps are landmarks. Keep the existing travel pins and their click targets free.
 local function pumps(font, l)
-    for _, site in ipairs(stations) do
+    for _, site in ipairs(Atlas.stations) do
         local x, y = l:point(site)
         if y > 52 and l:label(x, y, 20, 20) then
             overlay.rect(x-10, y-10, 20, 20, 5, ink)
@@ -73,6 +73,38 @@ local function markers(map, l)
     end
 end
 
+local function streetNames(font, l)
+    if l.zoom < 2 then return end
+    local function caption(name, color, x, y, slope)
+        local width = font:width(name, 14, 0) + 10
+        local offset = slope and width/4 or 0
+        for side = -1, 1, 2 do
+            local cx = x - side*(slope or 0)*offset
+            local cy = y + side*(16+8*l.scale+offset)
+            if l:label(cx, cy, width, 20) then
+                overlay.rect(cx-width/2, cy-10, width, 20, 4, 0xe811232a)
+                Style.center(font, name, cx, cy, 14, color)
+                return
+            end
+        end
+    end
+    caption("Klint Beltway",0xffaf73,l:point({x=586,z=11688}))
+    caption("Ironhook Spur",0xffaf73,l:point({x=24,z=12480}))
+    for _, road in ipairs(Atlas.klint.expressways) do caption(road.name,0xffaf73,l:point(road)) end
+    for _, bridge in ipairs(Atlas.klint.bridges) do caption(bridge.name, gold, l:point(bridge)) end
+    for _, link in ipairs(Atlas.klint.links) do
+        local x, y = l:point(link.a)
+        local u, v = l:point(link.b)
+        local slope = v ~= y and (u-x)/(v-y) or nil
+        caption(link.name, gold, (x+u)/2, (y+v)/2, slope)
+    end
+    if l.zoom < 3 then return end
+    for _, lane in ipairs(Atlas.klint.lanes) do
+        local middle = lane.points[math.ceil(#lane.points/2)]
+        caption(lane.name, paper, l:point(middle))
+    end
+end
+
 local function guide(font, l)
     local size, height = l.small and 14 or 17, l.h - l.bottom
     local y = l.h - height / 2
@@ -83,13 +115,14 @@ local function guide(font, l)
     font:draw("Du", x + 11, y - size / 2, size, paper, 0)
     x = x + width * 0.17
     overlay.line(x, y, x + 16, y, 3, gold)
-    font:draw("Nord-Süd", x + 22, y - size / 2, size, paper, 0)
+    font:draw(l.klint and "Brücken" or "Nord-Süd", x + 22, y - size / 2, size, paper, 0)
     x = x + width * 0.33
     for i = 0, 2 do overlay.line(x + i * 7, y, x + i * 7 + 4, y, 2, Style.blue) end
-    font:draw("Fähre geplant", x + 22, y - size / 2, size, paper, 0)
+    font:draw("Fähre", x + 22, y - size / 2, size, paper, 0)
     Style.center(font, "N", 24, 17, size, paper)
     overlay.triangle(24, 27, 18, 42, 30, 42, paper)
-    local meters = l.scale > 0.5 and 50 or l.scale > 0.25 and 100 or l.scale > 0.1 and 500 or 1000
+    local meters = l.scale > 5 and 5 or l.scale > 1 and 20 or l.scale > 0.5 and 50
+        or l.scale > 0.25 and 100 or l.scale > 0.1 and 500 or 1000
     local length = meters * l.scale
     Style.center(font, Style.distance(meters), 46 + length / 2, 22, size, paper)
     overlay.rect(46, 34, length, 2, 0, paper)
@@ -103,7 +136,7 @@ end
 
 function Symbols.draw(map, layout, player, time)
     markers(map, layout)
-    pumps(map.fonts.bold, layout)
+    if layout.klint then streetNames(map.fonts.bold, layout) else pumps(map.fonts.bold, layout) end
     position(layout, player.yaw, time)
     guide(map.fonts.bold, layout)
     if map.pin then

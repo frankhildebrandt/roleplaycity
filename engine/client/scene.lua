@@ -117,7 +117,7 @@ function Scene:draw(player, actors, camera, time, shadow)
     self:scenery(player, camera, shadow)
     if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod) end
     for id, avatar in pairs(self.avatars) do
-        if shadow or id ~= player.id or not camera.inside then
+        if id ~= self.hidden and (shadow or id ~= player.id or not camera.inside) then
             local actor = actors[id]
             local distance = math.sqrt((actor.x - camera.eye.x)^2 + (actor.z - camera.eye.z)^2)
             avatar:draw(renderer, actor, time, distance / (self.lod or 1))

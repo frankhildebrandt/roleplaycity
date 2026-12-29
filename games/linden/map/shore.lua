@@ -18,7 +18,7 @@ local function outline(points, lake)
     return ring
 end
 
-local coast, lakes = outline(Atlas.coast, false), {}
+local mainland, lakes, coasts = {Atlas.coast}, {}, {}
 for i, lake in ipairs(Atlas.lakes) do lakes[i] = outline(lake, true) end
 
 local function strip(layout, ring, lo, hi, color)
@@ -39,9 +39,14 @@ end
 return function(layout, cell)
     local bank = cell * layout.scale * 0.75
     local shelf = math.max(4.5, bank * 0.6)
-    strip(layout, coast, shelf, math.max(9, bank), 0x204956)
-    strip(layout, coast, 0, shelf, 0x306272)
-    strip(layout, coast, -bank, 0, 0xc8bc91)
+    for _, points in ipairs(layout.klint and Atlas.klint.coasts or mainland) do
+        local coast = coasts[points] or outline(points, false)
+        coasts[points] = coast
+        strip(layout, coast, shelf, math.max(9, bank), 0x204956)
+        strip(layout, coast, 0, shelf, 0x306272)
+        strip(layout, coast, -bank, 0, layout.klint and 0xb5ab89 or 0xc8bc91)
+    end
+    if layout.klint then return end
     for _, lake in ipairs(lakes) do
         strip(layout, lake, 0, bank, 0x265666)
         strip(layout, lake, -bank, 0, 0xa2b799)

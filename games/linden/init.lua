@@ -20,6 +20,8 @@ local locomotion = require("games.linden.locomotion")
 local Stations = require("games.linden.diving.stations")
 local Breath = require("games.linden.diving.breath")
 local Shore = require("games.linden.diving.shore")
+local Belt = require("games.linden.klint.expressway.belt")
+local Ferry = require("games.linden.klint.ferry")
 
 local Game = {
     prepare = Runtime.prepare, arrive = Runtime.arrive, depart = Runtime.depart,
@@ -98,6 +100,8 @@ function Game.interaction(world, player, players)
     if state.car then return "car" end
     if state.bed then return "rest" end
     if state.sitting then return "stand" end
+    local destination = Ferry.destination(player)
+    if destination then return "ferry", destination end
     if world.vehicles and world.vehicles:nearest(player) then return "car" end
     if (player.state.floor or 0) > 2 then return end
     world = Levels.view(world, player.state.floor)
@@ -134,6 +138,11 @@ function Game.action(world, player, players, action)
         if action == "rotate" then return world.props:rotate(player) end
         return world.props:use(player)
     end
+    local verb, target
+    if action == "use" then
+        verb, target = Game.interaction(world, player, players)
+        if verb == "ferry" then travel = target end
+    end
     if travel then
         if state.carry or (state.lift and not state.climb) or state.bed or state.activity == 4 then return false end
         if state.car then
@@ -151,7 +160,6 @@ function Game.action(world, player, players, action)
         player.state.look = look
         return true
     elseif action == "use" then
-        local verb, target = Game.interaction(world, player, players)
         if not verb then return false end
         if verb == "air" then return Breath.share(player, target) end
         if verb == "divekit" then
@@ -191,6 +199,14 @@ function Game.location(world, player)
     if floor == 0 and player.state then
         local rack = Stations.near(player, 11)
         if rack then return rack.site.name end
+    end
+    if (floor == 3 or floor == 4) and player.z > 10000 then
+        if Belt.height(player.x,player.z) then
+            return floor == 4 and "Ironhook Spur" or Belt.name
+        end
+        if player.z > 11976 and math.abs(player.x-24) < 100 then return "Ironhook Spur" end
+        local key = player.z > 12156 and 1 or (player.x > 792 and 3 or 2)
+        return require("games.linden.klint.plan").expressways[key].name
     end
     local site = Walkways.locate(player.x, player.z)
     if site and player.state and (floor == Walkways.level or player.state.climb) then return site.name end

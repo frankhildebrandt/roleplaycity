@@ -1,3 +1,4 @@
+local Klint = require("games.linden.klint.plan")
 local Paths = require("games.linden.island.paths")
 local Roads = require("games.linden.island.roads")
 local Atlas = {
@@ -65,17 +66,16 @@ Atlas.plots = {
     plot("B08", "Werftstraße", "Hafenwirtschaft", 568,3392, 114,100),
 }
 
--- Neighbour origins are reserved in global coordinates. No crossing exists until both ends ship.
+Atlas.klint = Klint
 Atlas.ports = {
     {x = -3590, z = -700, name = "Westhafen", target = "Sandö", dx = -1, dz = 0},
     {x = 420, z = 3590, name = "Südhafen", target = "Klint", dx = 0, dz = 1},
 }
 Atlas.reservations = {
     {id = "sando", name = "Sandö", x = -11520, z = -700, w = 8600, d = 9500},
-    {id = "klint", name = "Klint", x = 420, z = 12000, w = 9200, d = 8200},
 }
 
-Atlas.groups = {Atlas.stops, Atlas.plots, Atlas.places, Atlas.venues}
+Atlas.groups = {Atlas.stops, Atlas.plots, Atlas.places, Atlas.venues, Klint.stops}
 Atlas.targets = {}
 for _, list in ipairs(Atlas.groups) do
     for _, target in ipairs(list) do

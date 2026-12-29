@@ -1,7 +1,7 @@
 local Permissions = {}
 
 -- Each permission must explicitly list its allowed roles. No role inherits access.
-local grants = {adminMenu = {"leadership"}}
+local grants = {adminMenu = {"leadership"}, postPhoto = {"leadership"}}
 
 function Permissions.allows(player, permission)
     local allowed = grants[permission]
