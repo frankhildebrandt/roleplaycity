@@ -1,3 +1,4 @@
+local Klint = require("games.linden.klint.plan")
 local Atlas = require("games.linden.island.atlas")
 local inlet = require("games.linden.places.marsh.inlet")
 local Buckets = require("engine.world.buckets")
@@ -25,6 +26,7 @@ for _, lake in ipairs(Atlas.lakes) do outline(lake) end
 
 -- Even/odd crossing also cuts inlets and lake shores out of the land mass.
 return function(x, z)
+    if z > 10000 then return Klint.shore(x, z) end
     -- Even beyond the last crossing band, nearby edges still shape the seabed and waves.
     local lines = scan[floor(z / band)] or empty
     if x < Atlas.bounds.left or x > Atlas.bounds.right then return -radius end

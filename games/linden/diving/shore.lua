@@ -4,9 +4,9 @@ local Terrain = require("games.linden.island.terrain")
 local arrival = require("games.linden.island.arrival")
 local Collision = require("engine.world.collision")
 local Shore = {enter = 1.24, leave = 1.05, clearance = 0.94}
-local bounds = Atlas.bounds
 
 local function boundary(x, z, radius)
+    local bounds = z > 10000 and Atlas.klint.bounds or Atlas.bounds
     return x-radius < bounds.left or x+radius > bounds.right or z-radius < bounds.top or z+radius > bounds.bottom
 end
 

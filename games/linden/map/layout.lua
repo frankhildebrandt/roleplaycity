@@ -3,8 +3,10 @@ local Places = require("games.linden.places")
 local Layout = {groups = Atlas.groups}
 Layout.__index = Layout
 
-local bounds = Atlas.bounds
-local width, depth = bounds.right - bounds.left, bounds.bottom - bounds.top
+function Layout.bounds(group)
+    return Layout.groups[group] == Atlas.klint.stops and Atlas.klint.bounds or Atlas.bounds
+end
+
 local function clamp(value, lo, hi) return math.max(lo, math.min(hi, value)) end
 local function box(x, y, w, h)
     return {x = x, y = y, w = w, h = h, cx = x + w / 2, cy = y + h / 2}
@@ -83,6 +85,8 @@ end
 
 -- Keep the cursor's ground point stationary on zoom and restore the whole island at 1x.
 function Layout:move(map, zoom, x, y, dx, dy)
+    local bounds = self.bounds
+    local width, depth = bounds.right - bounds.left, bounds.bottom - bounds.top
     map.zoom = clamp(zoom, 1, map.pin and 24 or 6)
     local factor = 0.5 / map.zoom
     local shift = (1 - self.zoom / map.zoom) / self.scale
@@ -136,10 +140,13 @@ function Layout.new(map, player)
     local rowsY = top + tabH + (small and 4 or 10)
     local footer = h - (small and 96 or 152)
     local targets = Layout.groups[map.group]
+    local bounds = Layout.bounds(map.group)
+    local width, depth = bounds.right - bounds.left, bounds.bottom - bounds.top
     local buttonH, closeW = small and 32 or 46, small and 39 or 54
     local scale = map.zoom * math.min((stage - 2 * pad) / width, (h - 5 * pad) / depth)
     local cy = h / 2 - pad / 2
     local self = setmetatable({
+        bounds = bounds, klint = targets == Atlas.klint.stops,
         w = w, h = h, stage = stage, pad = pad, x = x, size = size, small = small,
         radius = small and 8 or 10, targets = targets, rows = {}, pins = {}, labels = {}, footer = footer,
         bottom = h - (small and 29 or 42),
@@ -159,7 +166,9 @@ function Layout.new(map, player)
     else
         pins(self, map.group, true)
         for group, items in ipairs(Layout.groups) do
-            if group ~= map.group and items ~= Atlas.places then pins(self, group, false) end
+            if group ~= map.group and items ~= Atlas.places and Layout.bounds(group) == bounds then
+                pins(self, group, false)
+            end
         end
     end
     return self

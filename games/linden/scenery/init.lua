@@ -1,3 +1,6 @@
+local Park = require("games.linden.klint.park")
+local Port = require("games.linden.klint.ferry_port")
+local Klint = require("games.linden.klint.city")
 local street = require("games.linden.scenery.street")
 local Streets = require("games.linden.scenery.streets")
 local facade = require("games.linden.scenery.facade")
@@ -59,9 +62,12 @@ end
 
 function Scenery.tile(cell, detail)
     local g = Geometry.new()
+    Port.draw(g, cell, detail)
     if cell.terminal then Terminal.draw(g, cell, detail) end
     if cell.station then Stations.draw(g, cell, cell.station, detail) end
-    if cell.quay then
+    if cell.klint then
+        Klint.draw(g, cell, detail)
+    elseif cell.quay then
         street(g, cell, detail)
     else
         Nature.draw(g, cell, detail)
@@ -120,6 +126,8 @@ function Scenery.lights(renderer, tiles, climate)
     if power > 0 then City.lights(function(x, z) streetLamp(renderer, x, z, power) end) end
     for _, tile in pairs(tiles) do
         local cell = tile.cell
+        if cell.klint then Klint.lights(renderer,cell,power) end
+        if cell.style == "park" then Park.lights(renderer, cell, power) end
         if cell.quay then
             for _, side in ipairs({-1, 1}) do streetLamp(renderer, cell.x + side * 4.8, cell.z + 8.6, power) end
         end
@@ -139,6 +147,8 @@ function Scenery.lights(renderer, tiles, climate)
 end
 
 function Scenery.labels(fonts, cell, open, world)
+    Port.label(fonts, cell)
+    if cell.klint then return Klint.label(fonts, cell) end
     if cell.terminal then Terminal.label(fonts, cell.terminal) end
     if cell.station then Stations.label(fonts, cell.station) end
     if not cell.quay then

@@ -91,3 +91,29 @@ Glasfarben von `#3f5e60` bis `#3f5e71` geben die Warengruppe an
 braucht einen dazu passenden Eintrag. Neue Auslagen an den Ecken und von
 der anderen Straßenseite prüfen. Die [Bildprobe](../tests/reklame_graphics.lua)
 zeigt 17 Standorte und Blickwinkel.
+
+## Klint
+
+Die 16 [Ladenfronten](../games/linden/klint/houses/shops.lua) auf Klint haben
+je eine feste [Adresse](../games/linden/klint/city.lua). Auf der Blende über
+den Schaufenstern sitzt links ein [Metallzeichen](../games/linden/klint/houses/marks.lua).
+In der Mitte steht einmal der Name. Schaufenster und Eingang sind Kulisse.
+
+| Viertel | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Mist Wharf | Mercer Marine | Ruder | #193143 | #f0cd91 | Antiqua |
+| Mist Wharf | Pier Coffee | Tasse | #254244 | #f4cec0 | Grotesk |
+| Slate Row | Union Grocery | Sonnenaufgang | #682f29 | #d9bf8c | Grotesk |
+| Slate Row | Vega Cycle Repair | Speichenrad | #26373e | #cba365 | Grotesk |
+| Slate Row | Bennett Bakery | Brotlaib | #533832 | #e7b175 | Antiqua |
+| Cinder Works | Holt Structural Steel | Doppel-T-Träger | #303c40 | #e0b56d | Grotesk |
+| Cinder Works | Kent Foundry | Schmelzofen | #60352c | #f4c59a | Grotesk |
+| Gilt Terrace | Keene Footwear | Absatz | #332323 | #e4c3a0 | Antiqua |
+| Gilt Terrace | Sterling Florist | Blüte | #28413b | #f2d5a5 | Antiqua |
+| Press Lane | Benton Press | Druckpresse | #212531 | #d89677 | Grotesk |
+| Press Lane | Signal Records | Pegelanzeige | #312f3d | #c4d2ba | Grotesk |
+| Spindle Yard | Dyer Gallery | Bilderrahmen | #403934 | #ffe6c6 | Antiqua |
+| Crown Point | Langford Trust | Stufengiebel | #18272b | #d7b67f | Antiqua |
+| Crown Point | Ledger News | Zeitung | #462e32 | #e7d8b8 | Grotesk |
+| Ashbank | Malik Foods | Obstkiste | #29433a | #eed3a0 | Grotesk |
+| Ashbank | Ninth St. Diner | Suppenschale | #884431 | #fae8bd | Grotesk |

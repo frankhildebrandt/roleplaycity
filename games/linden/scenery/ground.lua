@@ -1,3 +1,4 @@
+local Klint = require("games.linden.klint.city")
 local Canopy = require("games.linden.scenery.nature.canopy")
 local roads = require("games.linden.scenery.distant_roads")
 local surface = require("games.linden.scenery.patch_height")
@@ -97,7 +98,9 @@ function Ground.patch(p, objects)
         g:grid(p.x, p.z, step, n, samples, true)
     end
     Sea.patch(g, p, step, n, beds, shores)
-    if not p.near then
+    if not p.near and p.z > 10000 then
+        Klint.horizon(g, p)
+    elseif not p.near then
         if not detailed and dry then roads(g, p, height, step) end
         if edge then
             Canopy.edge(g, p, objects, height)
