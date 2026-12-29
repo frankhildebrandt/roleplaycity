@@ -57,7 +57,30 @@ for _,site in ipairs(require("games.linden.klint.stores")) do
         walk(0,-2)
         walk(0,-9)
         if site.id=="klintmorrow" then
-            local function visit(x)
+            local function useDoor(verb)
+                local action,door = Game.interaction(world,player,players)
+                assert(action==verb and door.style=="privacy" and door.single and not door.automatic)
+                assert(Game.action(world,player,players,"use"))
+                Game.updateDoors(world,players,0.8,Game.radius)
+                assert(world:blocked(door.x,door.z,Game.radius)==(verb=="close"))
+                return door
+            end
+            local function stall(x)
+                walk(x,-19.55)
+                local door = useDoor("open")
+                walk(x,-21.32)
+                assert(useDoor("close")==door)
+                walk(x,-21.64)
+                local verb,seat = Game.interaction(world,player,players)
+                assert(verb=="sit" and seat.object.shape.id=="polizei_wc")
+                assert(Game.action(world,player,players,"use") and player.state.sitting)
+                assert(Game.action(world,player,players,"use") and not player.state.sitting)
+                walk(x,-21.32)
+                assert(useDoor("open")==door)
+                walk(x,-19.55)
+                assert(useDoor("close")==door)
+            end
+            local function visit(x,stalls)
                 walk(x,-15.5)
                 walk(x,-15.84)
                 local verb,door = Game.interaction(world,player,players)
@@ -65,7 +88,11 @@ for _,site in ipairs(require("games.linden.klint.stores")) do
                 assert(Game.action(world,player,players,"use") and world.open[door.id])
                 walk(x,-17.24)
                 assert(Game.action(world,player,players,"use") and not world.open[door.id])
-                walk(x,-20.4)
+                if stalls then
+                    walk(x,-19.55)
+                    for _,u in ipairs(stalls) do stall(u) end
+                    walk(x,-19.55)
+                else walk(x,-20.4) end
                 assert(Game.location(world,player)==site.name)
                 walk(x,-17.24)
                 assert(Game.action(world,player,players,"use") and world.open[door.id])
@@ -75,8 +102,8 @@ for _,site in ipairs(require("games.linden.klint.stores")) do
             end
             walk(-6,-9)
             walk(-6,-15.5)
-            visit(-7.03)
-            visit(-3.73)
+            visit(-7.03,{-8.135,-6.565})
+            visit(-3.73,{-5.10,-4.05,-3.00})
             walk(-6,-15.5)
             walk(-6,-9)
             walk(3.76,-9)

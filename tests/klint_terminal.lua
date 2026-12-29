@@ -40,7 +40,10 @@ end
 for z=1,12,0.25 do stand(60,z) end
 for z=36,47,0.25 do stand(71,z) end
 local count=0
-for _,door in pairs(world.objects.entrances) do
+local terminal = {entrances={}}
+require("games.linden.klint.airport.terminal").register(terminal)
+for id,door in pairs(terminal.entrances) do
+    assert(world.objects.entrances[id]==door)
     if door.style=="privacy" then
         assert(door.automatic and not door.teamOnly)
         count=count+1

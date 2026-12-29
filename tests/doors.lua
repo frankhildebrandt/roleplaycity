@@ -28,6 +28,11 @@ local function cross(door, side)
     if door.automatic then range = math.max(2, door.depth + Game.radius + door.d / 2 + 0.1) end
     if door.cubicle then range = 0.91 end
     local finish = range
+    -- A manual stall needs room for the door to swing outside and for the seat inside.
+    if door.cubicle and door.single then
+        range, finish = 0.5, 1.32
+        if side == door.swing then range, finish = finish, range end
+    end
     if door.teamOnly and door.single then
         if side == door.swing then range = 2.1 else finish = 2.1 end
     end
@@ -43,7 +48,7 @@ local function cross(door, side)
     assert(layer:blocked(door.x, door.z, Game.radius), "Missing closed leaf " .. door.id)
     assert(layer:trace(sight(0.5), sight(-0.5)) < 1, "Closed seam leaked " .. door.id)
     if not door.automatic then
-        if door.single and side == door.swing then
+        if door.single and not door.cubicle and side == door.swing then
             stand(door, 0, side * 2.1)
             assert(select(2, Game.interaction(world, walker, sim.players)) == door)
             stand(door, 0, side * range)

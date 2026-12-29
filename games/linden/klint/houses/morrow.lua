@@ -1,3 +1,4 @@
+local Washrooms = require("games.linden.klint.houses.washrooms")
 local M = require("games.linden.scenery.materials")
 local brick,oak = M.brick+0x895244,M.planks+0x704734
 local ivory,steel,teal = M.plaster+0xd6cbb7,M.iron+0x313a39,M.plaster+0x265050
@@ -5,12 +6,13 @@ local brass = M.iron+0xbe9250
 local Morrow = {front=10.6,back=22.9,doors=-16.7}
 local walls,lights = {},{}
 
--- The two guest cubicles have their own route around the left end of the service counter.
+-- The guest washrooms have their own route around the left end of the service counter.
 local rooms = {
     {-9,-5.7,"WC",ivory,0xffe6c6}, {-5.7,-2.4,"WC",ivory,0xffe6c6},
     {-2.4,1.4,"Cold Room",0xabb9b8,0xc0eaff},
     {1.4,5.2,"Changing Room",ivory,0xffe5c4}, {5.2,9,"Office",oak,0xffcf95},
 }
+rooms[1].sign,rooms[2].sign = "Men","Women"
 Morrow.rooms = rooms
 
 local function wall(x,z,w,d,color,y)
@@ -41,6 +43,7 @@ for _,x in ipairs({-6.57,-1.61,2.16,6.55}) do lamp(x,-12.02,0xffddaa) end
 for _,x in ipairs({-5.22,1.09,6.83}) do lamp(x,-15.52,0xffe6c6) end
 
 function Morrow.fit(solid)
+    Washrooms.fit(solid)
     for _,p in ipairs(walls) do solid(p.x,p.z,p.w,p.d,p.h,p.y) end
 end
 
@@ -56,6 +59,7 @@ function Morrow.draw(k,z)
     end
     for _,p in ipairs(walls) do k:box(p.x,p.y+p.h/2,z+p.z,p.w,p.h,p.d,p.color) end
     if k.detail>0 then return end
+    Washrooms.draw(k,z)
     local grout = 0x595949
     for i=-14,14 do k:box(i*0.6,0.012,center,0.012,0.004,depth,grout) end
     for i=1,20 do k:box(0,0.012,z-Morrow.front-i*0.6,18,0.004,0.012,grout) end
@@ -84,7 +88,7 @@ end
 function Morrow.label(fonts,x,z)
     fonts.bold:sign("Restrooms",x-5.96,2.8,z-9.49,0.208,0,0xffe4ad,0.02)
     for _,r in ipairs(rooms) do
-        fonts.bold:sign(r[3],x+r.entry,2.83,z+Morrow.doors+0.18,0.176,0,0xffe4ad,0.02)
+        fonts.bold:sign(r.sign or r[3],x+r.entry,2.83,z+Morrow.doors+0.18,0.176,0,0xffe4ad,0.02)
     end
 end
 

@@ -1,20 +1,22 @@
 local floor = 0.01
 
--- Mirror the washrooms so both sinks share the central plumbing wall.
-local function washroom(site, center, side, art)
-    local outer = center + side * 1.565
-    local inner = center - side * 1.565
-    site:place("polizei_wc", {x = center + side * 0.94, z = -22.42, lift = floor})
-    site:place("polizei_papierhalter", {x = outer, z = -21.91, yaw = -90 * side, lift = 0.65})
-    site:place("krankenhaus_haltegriff", {x = outer, z = -22.23, yaw = -90 * side, lift = 0.88})
-    site:place("polizei_waschbecken", {x = inner + side * 0.27, z = -19.54, yaw = 90 * side, lift = floor})
-    site:place("polizei_spiegel", {x = inner, z = -19.54, yaw = 90 * side, lift = 1.16})
-    site:place("krankenhaus_spender", {x = inner, z = -20.18, yaw = 90 * side, lift = 1.29})
-    site:place("motel_handtuchhalter", {x = inner, z = -18.64, yaw = 90 * side, lift = 1.38})
-    site:place(art, {x = outer - side * 0.06, z = -19.54, yaw = -90 * side, lift = 1.18})
-    local corner = center - side * 1.03
-    site:place("pflanzkuebel", {x = corner, z = -22.22, lift = floor})
-    site:place("zitrusbaum", {x = corner, z = -22.22, lift = floor + 0.54, scale = 0.83})
+-- Face the sliding doors and keep the cross aisle clear of fittings.
+local function washroom(site, side, stalls)
+    for _, x in ipairs(stalls) do
+        site:place("polizei_wc", {x = x, z = -22.43, lift = floor})
+        site:place("polizei_papierhalter", {x = x + 0.365, z = -22.867, lift = 0.65})
+        site:place("krankenhaus_haltegriff", {x = x, z = -22.867, lift = 1.06})
+    end
+    local wall, yaw = -5.7 + side * 0.085, side * 90
+    for _, z in ipairs({-17.87, -18.68}) do
+        site:place("polizei_waschbecken", {x = wall + side * 0.27, z = z, yaw = yaw, lift = floor})
+        site:place("polizei_spiegel", {x = wall, z = z, yaw = yaw, lift = 1.16})
+        site:place("kneipe_seifenspender", {x = wall + side * 0.15, z = z - side * 0.276,
+                                           yaw = yaw, lift = floor + 0.894})
+    end
+    site:place("krankenhaus_spender", {x = wall, z = -19.22, yaw = yaw, lift = 1.29})
+    site:place("motel_handtuchhalter", {x = wall, z = -17.15, yaw = yaw, lift = 1.38})
+    site:place("autohaus_treteimer", {x = wall + side * 0.23, z = -17.15, yaw = yaw, lift = floor})
 end
 
 local function cooler(site)
@@ -55,8 +57,10 @@ local function office(site)
 end
 
 return function(site)
-    washroom(site, -7.35, -1, "restaurant_bild")
-    washroom(site, -4.05, 1, "restaurant_panorama")
+    local stalls = require("games.linden.klint.houses.washrooms")
+    washroom(site, -1, stalls.left)
+    washroom(site, 1, stalls.right)
+    site:place("restaurant_bild", {x = -2.525, z = -18.27, yaw = -90, lift = 1.18})
     cooler(site)
     changingRoom(site)
     office(site)

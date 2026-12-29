@@ -51,7 +51,7 @@ stop("klintband", "Spindle Yard", "Werkstätten und Künstlerhöfe", 984, 12168,
 stop("klintironhook", "Ironhook", "Alte Werften und Hafengassen", -131, 12710)
 stop("klintbreakers", "The Breakers", "Villen und Apartments am Sund", 833, 12763)
 
-stop("klintcrownwalk", "Crown Walk", "Aussichtsweg über dem Sund", 735, 12583, 0.98)
+stop("klintcrownwalk", "Crown Walk", "Aussichtsweg über dem Sund", 735, 12584.3, 0.98)
 stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
 stop("klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
