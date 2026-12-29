@@ -5,6 +5,10 @@ local max, min, sqrt = math.max, math.min, math.sqrt
 
 -- The coast is a diffuse source, louder under cloud and rain and quiet at lakes and harbours. Its local gradient points inland, so pan toward the opposite side.
 local function coast(bus, x, z, cover)
+    if (bus.listener.state.depth or 0) > 0 then
+        local breath = bus.listener.state.tank and math.sin(bus.now*1.6) or 0
+        return bus.bank:loop(3, "nature", "surf", 0.29 + breath*0.045, 0, 0.53)
+    end
     local distance = shore(x, z)
     local water = max(0, min(1, (90 - distance) / 78))
     local pan, swell = 0, 0
@@ -46,7 +50,8 @@ end
 return function(bus, world)
     local player = bus.listener
     local x, z = player.x, player.z
-    local cover = player.state.car and 0.26 or bus.outside and 1 or 0.13
+    local cover = player.state.car and 0.26 or (player.state.depth or bus.outside) and 1 or 0.13
+    if (player.state.depth or 0) > 0 then cover = 0.03 end
     local gust = Wind.speed(x, z, world.environment and world.environment.seconds or bus.now, bus.weather)
     bus.bank:loop(1, "nature", "wind", cover * (0.069 + 0.23 * gust), 0.10 * math.sin(bus.now * 0.4), 0.94 + 0.14 * gust)
     bus.bank:loop(2, "nature", "rain", cover * bus.weather[2] * 0.42)

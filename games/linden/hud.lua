@@ -3,6 +3,7 @@ local Config = require("games.linden.devices.config")
 local display = require("games.linden.devices.display")
 local Map = require("games.linden.map")
 local Icons = require("games.linden.devices.icons")
+local Diving = require("games.linden.diving.hud")
 Hud.__index = Hud
 Hud.screens = {garage = true, service = true, phone = true, tablet = true, map = true, help = true}
 
@@ -115,6 +116,7 @@ function Hud:present(view, time)
         view.vehicleService = view.vehicleService or car and require("games.linden.vehicles.assistance").prompt(car)
         require("games.linden.vehicles.instruments")(view, self.fonts, self.peekBox)
     else
+        Diving.draw(self.fonts, view)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
     require("games.linden.economy.ui.hotbar").present(view, self.fonts)
@@ -127,7 +129,8 @@ function Hud:present(view, time)
 end
 
 -- Critical gameplay messages stay readable over menus even when phone banners are disabled.
-function Hud:notice(inbox, editor)
+function Hud:notice(inbox, editor, player)
+    if player and not (inbox and inbox.paused) then Diving.warning(self.fonts, player) end
     if not inbox or not inbox.paused and not inbox.warning then return end
     local now, message = clock.now()
     if inbox.paused then

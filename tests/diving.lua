@@ -6,5 +6,6 @@ if not dedicated then
     require("tests.diving.controls")
     require("tests.diving.pose")
     require("tests.diving.view")
+    require("tests.diving.feedback")
 end
 require("tests.diving.network")

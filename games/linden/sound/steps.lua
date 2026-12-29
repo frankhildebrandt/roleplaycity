@@ -40,6 +40,17 @@ end
 -- Use each rendered foot's contact edge, including turning steps. A new pose is a baseline.
 local function contact(bus, actor, avatar, track, gain, pan)
     local motion, state = avatar.motion, actor.state
+    if state.depth then
+        local phase = motion.swimming and motion.swimming.t or 0
+        if track.pose == motion and track.free then
+            bus.bank:play("steps", "wet", gain*0.84, pan, 0.63)
+        elseif state.depth == 0 and actor.speed > 0.15 and track.phase and phase < track.phase then
+            bus.bank:play("steps", "wet", gain*0.42, pan, 0.73)
+        end
+        track.pose, track.free, track.phase = motion, false, phase
+        return
+    end
+    track.phase = nil
     local feet = motion.gait.feet
     local left, right = feet[1].planted, feet[2].planted
     local airborne = motion.leap.height > 0.03
