@@ -18,6 +18,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "revier_details",
                 "reklame",
                 "spatial",
+                "herrenkontor", "nordsteg", "sielkante", "docklauf", "backbord", "kaizeug", "salzgold", "herren",
                 "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",

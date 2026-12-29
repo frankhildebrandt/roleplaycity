@@ -84,6 +84,11 @@ if arg[2] == "stations" then return require("tests.stations_graphics") end
 if arg[2] == "roles" then return require("tests.roles_graphics") end
 if arg[2] == "kaje" then return require("tests.kaje_graphics") end
 if arg[2] == "revier_details" then return require("tests.revier_details_graphics") end
+if arg[2] == "herrenkontor" then return require("tests.herrenkontor_graphics") end
+if arg[2] == "sielkante" then return require("tests.sielkante_graphics") end
+if arg[2] == "docklauf" then return require("tests.docklauf_graphics") end
+if arg[2] == "backbord" then return require("tests.backbord_graphics") end
+if arg[2] == "kaizeug" then return require("tests.kaizeug_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
 if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end
@@ -108,6 +113,7 @@ if arg[2] == "bridal" then return require("tests.bridal_graphics")(client.scene.
 if arg[2] == "nightlife" then return require("tests.nightlife_graphics")(client.scene.renderer) end
 if arg[2] == "eyewear" then return require("tests.eyewear_graphics")(client.scene.renderer) end
 if arg[2] == "revier" then return require("tests.revier_graphics")(client.scene.renderer) end
+if arg[2] == "nordsteg" then return require("tests.nordsteg_graphics")(client.scene.renderer) end
 if arg[2] == "tops_night" then return require("tests.tops_night_graphics")(client.scene.renderer) end
 if arg[2] == "tops_mode" then return require("tests.tops_mode_graphics")(client.scene.renderer) end
 if arg[2] == "dresses" then return require("tests.dresses_graphics")(client.scene.renderer) end

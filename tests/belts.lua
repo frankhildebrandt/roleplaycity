@@ -100,6 +100,14 @@ for body = 1, 2 do
             look.vest = 2
             check(look, "belt", "lowRise", true)
         end
+        for _, top in ipairs({68, 69, 80, 81, 84, 85, 86, 87, 91, 93}) do
+            look.top, look.vest = top, 1
+            check(look, "belt", "lowRise")
+            look.vest = 13
+            check(look, "belt", "lowRise")
+            look.vest = 12
+            check(look, "belt", "lowRise", true)
+        end
         look.vest = 1
         look.top = 1
         look.bra = 3

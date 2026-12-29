@@ -1,6 +1,7 @@
 local Bottoms = require("games.linden.character.bottoms")
 local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
+local Tops = require("games.linden.character.tops")
 local Underwear = require("games.linden.character.underwear")
 local Belts = {}
 local bodies, rigs = {"male", "female"}, {}
@@ -63,7 +64,7 @@ end
 local function cover(look, key)
     if key == "underShirt" then return end
     local clear = look.top == 66 or look.top == 67 or Pieces.midriff(look.top or 1)
-    if not clear or (look.vest or 1) > 1 then return "underTop" end
+    if not Tops.tucked(look) and (not clear or (look.vest or 1) > 1) then return "underTop" end
     if look.belt == 32 and ((look.coat or 1) > 1 or (look.jacket or 1) > 1) then return "stowTools" end
 end
 

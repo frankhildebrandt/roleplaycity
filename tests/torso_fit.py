@@ -36,7 +36,7 @@ FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costum
             "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-",
             "tops-trade-", "coats-trade-", "dresses-trade-", "coveralls-trade-",
             "tops-revier-", "coats-revier-", "dresses-revier-", "coveralls-revier-",
-            "tops-hansekontor-",
+            "tops-hansekontor-", "coats-nordsteg-", "coveralls-backbord-",
             "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-")
 
 
