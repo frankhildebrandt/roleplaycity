@@ -60,4 +60,9 @@ return {
             "Dünenknoten", "Gischt", "Strandkorb", "Möwenschlag", "Sonnentau", "Jollensteg", "Spülsaum", "Seeglas",
         },
     },
+    {
+        name = "Klinkertritt", category = "Viertel", pack = "quarter", first = 149,
+        colors = {0x0d1d2e, 0xff9730, 0xefe9dc}, slogan = "Die Schicht endet an der Clubtür.",
+        models = {"Netzholer", "Funkenflug", "Krachsohle", "Reststück", "Blockrunde", "Séparée"},
+    },
 }

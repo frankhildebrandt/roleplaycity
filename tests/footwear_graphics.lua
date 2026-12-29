@@ -19,9 +19,11 @@ local font = require("engine.client.fonts").new().bold
 local palette = {
     12, 14, 8, 3, 2, 6, 5, 9, 3, 6, 7, 5, 15, 3, 6, 3, 16, 9, 2, 6, 8, 14, 5, 11, 1, 2, 9, 8, 13, 3,
     9, 6, 14, 10, 7, 12, 13, 8, 3, 1, 9, 3, 14, 11, 3, 8,
+    [148] = 85, [149] = 6, [150] = 3, [151] = 1, [152] = 30, [153] = 49,
 }
 local accents = {[32] = 3, [33] = 5, [34] = 6, [36] = 12, [37] = 8, [38] = 11, [40] = 6,
-                 [42] = 10, [43] = 8, [45] = 10, [46] = 9, [47] = 2}
+                 [42] = 10, [43] = 8, [45] = 10, [46] = 9, [47] = 2,
+                 [149] = 52, [150] = 39, [151] = 47, [152] = 26, [153] = 81, [154] = 9}
 
 local function outfit(body, cut)
     local look = Look.neutral()
@@ -118,6 +120,7 @@ for body = 1, 2 do
     catalog(body, 67, 5, 3)
     catalog(body, 82, 5, 3)
     catalog(body, 97, 6, 3)
+    catalog(body, 148, 3, 2)
     local cuts = {2, 12, 17, 22, 29}
     Studio.sheet(renderer, "schritte-" .. body, 5, 3, function(p, i)
         local look = outfit(body, cuts[(i-1)%5+1])
@@ -140,4 +143,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS footwear | 147 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")
+print("PASS footwear | 153 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")

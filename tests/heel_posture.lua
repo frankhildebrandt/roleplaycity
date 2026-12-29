@@ -1,6 +1,7 @@
 local Camera = require("engine.client.camera")
 local Emotes = require("games.linden.character.animation.emotes")
 local Figure = require("tests.animation_figure")
+local Footwear = require("games.linden.character.footwear")
 local last = require("games.linden.character.animation.soles")
 local Style = require("games.linden.client")
 local abs = math.abs
@@ -37,7 +38,7 @@ local function standing(body, height)
     local base = Figure.new(body, {}, nil, height)
     base:apply(1)
     local scale = base.motion.scale
-    for cut = 1, 47 do
+    for cut = 1, #Footwear.names do
         local sole = assert(last(body, cut))
         local f = Figure.new(body, {}, nil, height, sole)
         f:apply(1)
@@ -152,11 +153,12 @@ for body = 1, 2 do
     for _, cut in ipairs({19, 29, 30, 42, 46}) do
         for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do move(body, cut, speed) end
     end
-    for _, cut in ipairs({29, 46}) do
+    for _, cut in ipairs({29, 46, 149, 150, 151, 152, 153, 154}) do
         for _, height in ipairs({1, 5, 9}) do chair(body, height, cut) end
         for _, grade in ipairs({-0.3, -0.15, 0.15, 0.3}) do
             for _, speed in ipairs({1.55, 3.25}) do slope(body, cut, grade, speed) end
         end
     end
 end
-print("PASS heels | 846 standing and seated fits, hands, head, knees, stride, slopes, gestures and camera")
+local fits = 2 * 9 * #Footwear.names
+print("PASS heels | " .. fits .. " standing and seated fits, hands, head, knees, stride, slopes, gestures and camera")
