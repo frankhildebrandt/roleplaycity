@@ -3,8 +3,13 @@ return {
     time = {mode = "cycle", startHour = 17, startMinute = 0, dayMinutes = 120, offsetMinutes = 0},
     weather = {
         fadeSeconds = 45,
-        -- Each duration includes the transition to the next type.
-        -- The third number of rain is the share of times that the server lets it grow into a thunderstorm.
-        sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 150, 0.3}, {"fog", 120}, {"clouds", 90}},
+        -- The sky above all islands. Each duration includes the transition to the next type.
+        sequence = {{"sun", 420}, {"clouds", 180}},
+    },
+    -- Showers, thunderstorms and fog banks that cross the islands, in seconds, metres and metres per second.
+    -- A cell turns away from the wind by up to "turn" radians and passes its region at up to "stray" metres.
+    fronts = {
+        every = 90, life = {420, 720}, speed = {5, 10}, radius = {600, 1200}, power = {0.65, 1},
+        turn = 0.35, stray = 500, regions = require("games.linden.environment.regions"),
     },
 }

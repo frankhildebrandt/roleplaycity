@@ -72,7 +72,7 @@ Bremsen Energie zurück. Das Fahrrad fährt mit Muskelkraft.
 
 Die [Federung](federung.md) erfasst Bodenhöhe und Steigung am Rad.
 [Wind](../games/linden/vehicles/air.lua) und Fahrtwind wirken zusammen.
-Die Böen folgen derselben Wetterfront wie die Bäume. Der seitliche Versatz
+Die Böen folgen dem Wetter am Ort des Autos, im Gewitter sind sie am stärksten. Der seitliche Versatz
 hängt von Seitenfläche, Masse und Geschwindigkeit ab. Reifenhaftung begrenzt
 ihn beim Fahren und hält parkende Autos fest. [Unfallschäden](unfallschaeden.md)
 werden an vier Seiten sichtbar und verringern den Vortrieb.

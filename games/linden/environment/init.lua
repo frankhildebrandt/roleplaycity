@@ -1,5 +1,7 @@
 local Calendar = require("games.linden.environment.calendar")
 local Weather = require("games.linden.environment.weather")
+local Cells = require("games.linden.environment.cells")
+local Fronts = require("games.linden.environment.fronts")
 local defaults = require("games.linden.environment.config")
 local clear = Weather.new(defaults.weather):read(0)
 local Environment = {}
@@ -7,7 +9,8 @@ Environment.__index = Environment
 
 function Environment.new(options)
     options = options or defaults
-    local self = setmetatable({origin = clock.now(), weather = Weather.new(options.weather, clock.unix())}, Environment)
+    local self = setmetatable({origin = clock.now(), weather = Weather.new(options.weather),
+                               fronts = Fronts.new(options.fronts, clock.unix())}, Environment)
     self:setClock(options.time)
     return self
 end
@@ -20,58 +23,78 @@ function Environment:setWeather(name, fadeSeconds)
     self.weather:set(name, fadeSeconds, clock.now() - self.origin)
 end
 
--- Physics reads the same moving weather front as the clients, in island seconds.
+-- Physics reads the same sky and the same weather cells as the clients, in island seconds.
 function Environment:conditions()
     local seconds = clock.now() - self.origin
-    return {seconds = seconds, weather = self.weather:read(seconds)}
+    local base = self.weather:read(seconds)
+    return {seconds = seconds, weather = base, base = base,
+            cells = self.fronts:read(seconds, self.weather:share(seconds))}
 end
 
--- Only the server reads the system clock and chooses the next weather front. A thunderstorm adds an eighth number, so
--- clients that do not know it keep every other weather.
+-- Only the server reads the system clock and chooses the weather. All clients receive the same numbers.
 function Environment:packet()
-    local seconds = clock.now() - self.origin
-    local stamp = self.calendar:read(seconds, clock.unix())
-    local weather = self.weather:read(seconds)
-    local packet = ("%.3f %.3f %.6f %.4f %.4f %.4f %.4f"):format(seconds, stamp, self.calendar.rate, unpack(weather))
-    return weather[5] > 0 and ("%s %.4f"):format(packet, weather[5]) or packet
+    local now = self:conditions()
+    local stamp = self.calendar:read(now.seconds, clock.unix())
+    local sky = "%.3f %.3f %.6f %.4f %.4f %.4f %.4f %.4f"
+    local parts = {sky:format(now.seconds, stamp, self.calendar.rate, unpack(now.base))}
+    for i, cell in ipairs(now.cells) do parts[i + 1] = Cells.encode(cell) end
+    return table.concat(parts, " ")
 end
 
-local function frame(seconds, stamp, conditions)
+-- Add the light of the hour to the weather of a place.
+local function frame(climate, stamp, conditions)
     local sun = Calendar.sun(stamp)
     local sign = sun[2] >= 0 and 1 or -1
-    local light = {sun[1] * sign, math.max(0.08, math.abs(sun[2])), sun[3] * sign}
-    local lamps = math.min(1, math.max(0, (0.14 - sun[2]) * 6 + conditions[2] * 0.65))
-    return {seconds = seconds, stamp = stamp, weather = conditions, sun = sun, light = light, lamps = lamps}
+    climate.stamp, climate.weather, climate.sun = stamp, conditions, sun
+    climate.light = {sun[1] * sign, math.max(0.08, math.abs(sun[2])), sun[3] * sign}
+    climate.lamps = math.min(1, math.max(0, (0.14 - sun[2]) * 6 + conditions[2] * 0.65))
+    return climate
 end
 
 -- Offline editors and render tests use a fixed clock, independent of the workstation.
 function Environment.preview(hour, seconds, conditions)
-    return frame(seconds or 0, hour * 3600, conditions or clear)
+    return frame({seconds = seconds or 0}, hour * 3600, conditions or clear)
 end
 
 local Sample = {}
 Sample.__index = Sample
 
-function Sample:at(now)
-    local age = math.max(0, now - self.received)
-    local conditions = Weather.mix(self.from, self.weather, age / 0.5)
-    return frame(self.seconds + age, self.stamp + age * self.rate, conditions)
+function Sample:sky(now)
+    return Weather.mix(self.from, self.weather, (now - self.received) / 0.5)
 end
 
-function Environment.decode(data, previous, now)
-    if #data > 110 or data:find("[^0-9. ]") then return end
+-- The climate at this moment, with the weather above the viewer.
+function Sample:at(now, viewer)
+    local age, sky = math.max(0, now - self.received), self:sky(now)
+    local climate = {seconds = self.seconds + age, weather = sky, base = sky, cells = self.cells}
+    return frame(climate, self.stamp + age * self.rate, viewer and Cells.at(climate, viewer.x, viewer.z) or sky)
+end
+
+local function numbers(data)
+    if #data > 1024 or data:find("[^0-9. -]") then return {} end
     local fields = {}
     for token in data:gmatch("%S+") do
         local n = tonumber(token)
-        if not n or n < 0 or n > 1e11 then return end
+        if not n or math.abs(n) > 1e11 then return {} end
         fields[#fields + 1] = n
     end
-    if #fields < 7 or #fields > 8 or fields[3] > 1440 or fields[3] <= 0 then return end
-    local weather = {fields[4], fields[5], fields[6], fields[7], fields[8] or 0}
-    for _, intensity in ipairs(weather) do if intensity > 1 then return end end
-    return setmetatable({
+    return fields
+end
+
+local function sky(fields)
+    if #fields < 8 or fields[1] < 0 or fields[2] < 0 or fields[3] <= 0 or fields[3] > 1440 then return end
+    local weather = {unpack(fields, 4, 8)}
+    for _, intensity in ipairs(weather) do if intensity < 0 or intensity > 1 then return end end
+    return weather
+end
+
+function Environment.decode(data, previous, now)
+    local fields = numbers(data)
+    local weather = sky(fields)
+    local cells = weather and Cells.list(fields, 9)
+    return cells and setmetatable({
         seconds = fields[1], stamp = fields[2], rate = fields[3], received = now,
-        from = previous and previous:at(now).weather or weather, weather = weather,
+        from = previous and previous:sky(now) or weather, weather = weather, cells = cells,
     }, Sample)
 end
 

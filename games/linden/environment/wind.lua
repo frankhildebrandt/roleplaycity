@@ -1,5 +1,7 @@
 local Rain = require("games.linden.scenery.rain")
-local Wind = {}
+local Cells = require("games.linden.environment.cells")
+-- The direction in which the wind, the swell and the weather move.
+local Wind = {x = -0.96, z = 0.28}
 
 -- The canopy shader samples the same travelling front in island metres and weather seconds.
 function Wind.speed(x, z, t, weather)
@@ -25,7 +27,7 @@ end
 function Wind.exposure(motion, world, player, time)
     local climate = world and world.environment
     if not climate or not climate.weather or not Wind.reaches(motion, world, player, time) then return 0 end
-    return Wind.speed(player.x, player.z, climate.seconds or time, climate.weather)
+    return Wind.speed(player.x, player.z, climate.seconds or time, Cells.at(climate, player.x, player.z))
 end
 
 return Wind

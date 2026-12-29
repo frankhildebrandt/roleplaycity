@@ -1,6 +1,6 @@
 # Uhrzeit und Wetter auf Lindenholm
 
-Der Server bestimmt Uhrzeit und Wetter für die gesamte Insel. Das gilt auch für später beitretende Spieler. **P** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Neue Nachrichten erhalten beim Empfang diese Zeit. Es gibt keine zusätzliche Uhr im HUD.
+Der Server bestimmt Uhrzeit und Wetter für alle Inseln. Schauer, Gewitter und Nebelbänke ziehen darüber hinweg, deshalb kann es am Hafen regnen, während am Strand die Sonne scheint. Alle Spieler am selben Ort haben dasselbe Wetter, auch wer später beitritt. **P** öffnet das Smartphone, **T** das Tablet. Beide zeigen die Uhrzeit der Spielwelt. Neue Nachrichten erhalten beim Empfang diese Zeit. Es gibt keine zusätzliche Uhr im HUD.
 
 Der Marktturm, die Wachen, das Café, die Klinik und das Autohaus zeigen dieselbe Zeit. Die [Zeiger](../games/linden/scenery/clocks.lua) entstehen im Spiel aus der gemeinsamen Uhrzeit. Die Zifferblätter in den Quelldateien bleiben dafür ohne Zeiger. Für ein eigenes Uhrenmodell trägst du in `dials` die Höhe und den Wandabstand des Drehpunkts sowie den Radius des Zifferblatts in Metern ein. Die Platzierung in Lua legt Drehung und Maßstab fest.
 
@@ -30,32 +30,50 @@ Ersetze in [config.lua](../games/linden/environment/config.lua) die Zeile `time 
 
 ## Wetter einstellen
 
+![Ein Gewitter zieht über eine Straße in Lindenholm: Wolken, erste Tropfen, Gewitter, abziehende Wolken und Sonne auf nassem Asphalt](wetter/schauer.jpg)
+
+### Himmel über allen Inseln
+
 Die Reihenfolge steht unter `weather` in derselben Datei. Jeder Eintrag enthält die Wetterart und ihre Dauer in **echten Sekunden**. Die letzten `fadeSeconds` jeder Phase gehören bereits zum Übergang. Der Zeitfaktor der Spieluhr verändert diese Dauer nicht.
 
 ```lua
 weather = {
     fadeSeconds = 45,
-    sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 150, 0.3}, {"fog", 120}, {"clouds", 90}},
+    sequence = {{"sun", 420}, {"clouds", 180}},
 },
 ```
 
-In dieser Voreinstellung ziehen nach 2 Minuten und 45 Sekunden Wolken auf. Nach 4 Minuten und 45 Sekunden setzt der Regen allmählich ein. Die Straße bleibt im anschließenden Nebel feucht. Nach 11 Minuten und 30 Sekunden beginnt die Folge von vorn. Für dauerhaft sonniges Wetter reicht ein einzelner Eintrag `sequence = {{"sun", 120}}`. Jede Phase muss mindestens so lang wie der positive Übergang sein.
+Möglich sind `sun`, `clouds`, `rain`, `fog` und `storm`. Sie gelten überall zugleich. Jede Phase muss mindestens so lang wie der positive Übergang sein.
+
+### Ziehende Schauer, Gewitter und Nebelbänke
+
+Unter `fronts` stehen die Wetterzellen, die mit dem Wind über die Inseln ziehen:
+
+| Wert | Bedeutung |
+| --- | --- |
+| `every` | Sekunden zwischen zwei neuen Zellen. Weniger Sekunden machen das Wetter wechselhafter. |
+| `life` | Kürzeste und längste Lebensdauer in Sekunden. In den ersten und letzten 90 Sekunden baut sich die Zelle auf und ab. |
+| `speed` | Zuggeschwindigkeit in Metern pro Sekunde |
+| `radius` | Radius in Metern. Die Wolken reichen 60 % weiter und kündigen den Regen an. |
+| `power` | Stärke von 0 bis 1 |
+| `turn` | Größte Abweichung von der Windrichtung im Bogenmaß |
+| `stray` | Größter Abstand in Metern, in dem die Zelle an der Mitte ihrer Gegend vorbeizieht, je Achse |
+
+[regions.lua](../games/linden/environment/regions.lua) legt fest, welche Gegend wie oft ein Ziel ist. Am Tannenpass liegt häufiger Nebel, am Nordkap gewittert es öfter. Eine leere Liste schaltet die Zellen ab. Es gibt keine Bezirksgrenzen: Eine Zelle trifft alles, was auf ihrem Weg liegt.
+
+Mit der Voreinstellung regnet es in Lindenholm in etwa einem Viertel der Zeit und zieht viermal pro Stunde ein Schauer durch. Die übrigen Gegenden liegen darunter, Klint etwas darüber. Der Test `fronts` gibt die Anteile für jede Gegend aus. Nach jedem Serverstart ist die Folge anders.
+
+Hinter einem Schauer bleibt die Straße nass und trocknet in vier Minuten. Wer ihm im Auto entkommt, fährt aus dem Regen auf nassen und dann auf trockenen Asphalt. Nasse Kleidung, Wind und Seitenwind richten sich nach dem Ort der Figur oder des Autos.
+
+Der Himmel, die Ferne und das Meer zeigen bisher überall das Wetter am eigenen Standort. Ein heranziehender Schauer ist deshalb erst zu sehen, wenn seine Wolken ankommen.
+
+**Gleichlauf.** Der Server sendet zweimal pro Sekunde alle Zellen mit Ort, Zugrichtung, Größe, Stärke und Lebensdauer. Diese Zahlen ändern sich nicht, solange die Zelle lebt. [cells.lua](../games/linden/environment/cells.lua) berechnet daraus und aus der gemeinsamen Uhr das Wetter an jedem Ort, auf dem Server und auf allen Clients mit demselben Code. Dafür verlangt der Server ab Protokoll 31 einen passenden Client.
 
 ### Gewitter
 
-Aus Regen kann ein Gewitter werden. Das entscheidet der Server bei jeder Regenphase neu, nach jedem Start in anderer Folge. Die dritte Zahl im Eintrag ist der Anteil: Mit `{"rain", 150, 0.3}` gewittert es im Schnitt etwa alle 40 Minuten. `0` oder keine Zahl schaltet Gewitter ab.
-
-Mit der Wetterart `storm` legst du ein Gewitter fest auf einen Zeitpunkt. Zwischen zwei Regenphasen baut es sich weich auf und zieht wieder ab:
-
-```lua
-sequence = {{"sun", 210}, {"clouds", 120}, {"rain", 90}, {"storm", 150}, {"rain", 60}, {"fog", 120}, {"clouds", 90}},
-```
-
 Es wird dunkler, die Bäume biegen sich stärker, und der Regen fällt in Böen schräg. Alle sechs Sekunden entlädt sich ein Blitz. Er erhellt Wolken, Häuser und nasse Straßen, und bei etwa jedem zweiten ist der Blitz selbst am Himmel zu sehen. Der Donner folgt mit Schallgeschwindigkeit: aus der Nähe als Krachen, aus der Ferne als Grollen.
 
-Zeit und Ort jedes Blitzes berechnet [lightning.lua](../games/linden/environment/lightning.lua) aus der gemeinsamen Uhr. Alle in der Gegend sehen deshalb denselben Blitz, ohne dass der Server ihn überträgt. In keiner Sekunde blitzt es mehr als dreimal. Mit **O → Effekte → Blitzlicht: Gedämpft** wird daraus ein ruhiges Glimmen.
-
-Während eines Gewitters enthält das Wetterpaket eine Zahl mehr. Ältere Clients behalten so lange das letzte Wetter, bis es abzieht.
+Zeit und Ort jedes Blitzes berechnet [lightning.lua](../games/linden/environment/lightning.lua) aus der gemeinsamen Uhr und den Wetterzellen. Die Blitze schlagen im Kern der Gewitterzelle ein. Aus der Ferne sieht man sie schwächer und hört den Donner später. Alle sehen denselben Blitz, ohne dass der Server ihn einzeln überträgt. In keiner Sekunde blitzt es mehr als dreimal. Mit **O → Effekte → Blitzlicht: Gedämpft** wird daraus ein ruhiges Glimmen.
 
 ## Im laufenden Spiel per Lua umstellen
 
@@ -73,14 +91,14 @@ env:setClock({mode = "realtime", offsetMinutes = -120})
 -- Use UTC+05:45 throughout the year.
 env:setClock({mode = "utc", offsetMinutes = 345})
 
--- Bring in rain over 20 seconds.
+-- Bring in rain everywhere over 20 seconds.
 env:setWeather("rain", 20)
 
--- Rejoin the running schedule over the next minute.
+-- Return to the schedule and the drifting showers over the next minute.
 env:setWeather("auto", 60)
 ```
 
-`setClock` setzt den gewählten Modus neu. `setWeather` wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
+`setClock` setzt den gewählten Modus neu. `setWeather` legt ein einziges Wetter für alle Inseln fest und löst die ziehenden Zellen auf. Es wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
 
 ## Wellen und Strand
 
@@ -100,12 +118,13 @@ Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am U
 
 Regen macht auch [die Figuren nass](charaktere.md#nasse-figuren).
 
-Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Die Nacht zeigt Mond und Sterne. Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge.
+Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Die Nacht zeigt Mond und Sterne. Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge und den ziehenden Zellen.
 
 Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfenstandort die höchste feste Kollisionsfläche. Bei eigenen Blender-Gebäuden braucht ein dichtes Dach dafür einen passenden flachen Kollisionskörper über dem Innenraum. Ein rein sichtbares Dach genügt dafür nicht. Auf ebenen Straßen wird die Umgebung über eine gespiegelte Kamera bis 640 Pixel Breite gerendert. Auf Gefällen kommt der Glanz aus Himmel und Lichtquellen.
 
 ```sh
 ./build/roleplaycity test environment
+./build/roleplaycity test fronts
 ./build/roleplaycity test network
 ./build/roleplaycity check3d weather
 ./build/roleplaycity test sea
