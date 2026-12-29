@@ -98,6 +98,17 @@ vec3 skirtCrease(vec4 rest, vec3 point, float hip, float seat) {
     return point;
 }
 
+// Excess front depth turns upward when the skirt panel rotates with the thighs. Let that surplus
+// fall around the lap, retaining the ridge over each thigh and the support of the lower abdomen.
+float skirtSlack(vec3 rest, float drop, float hip) {
+    float loose = smoothstep(0.137, 0.237, -rest.z - 0.024 + 0.20 * abs(rest.x));
+    float thigh = smoothstep(0.125, 0.25, drop) * (1.0 - smoothstep(0.29, 0.405, drop));
+    float side = smoothstep(0.160, 0.254, abs(rest.x));
+    float middle = 1.0 - smoothstep(0.0, 0.115, abs(rest.x));
+    float ridge = smoothstep(0.895, 0.98, hip);
+    return loose * thigh * (0.014 + 0.023 * middle + 0.027 * side - ridge * 0.018);
+}
+
 // Turn narrow seams around the outside of the knees. Fold the back under the thigh before the calf.
 vec3 skirtLap(vec4 rest, vec3 point, float hip, float knee, float seat, inout vec3 normal) {
     float drop = hip - rest.y;
@@ -116,6 +127,7 @@ vec3 skirtLap(vec4 rest, vec3 point, float hip, float knee, float seat, inout ve
     float peak = clamp((abs(point.x) - 0.117) / 0.13, -1.0, 1.0);
     float ridge = smoothstep(0.155, 0.195, -rest.z - 0.26 * abs(rest.x));
     point.y += top * (0.007 - 0.018 * peak * peak + skirtKneeLift(drop) * ridge);
+    point.y -= skirtSlack(rest.xyz, drop, hip);
     normal.x += top * 0.26 * peak * side * normal.y;
     return point;
 }

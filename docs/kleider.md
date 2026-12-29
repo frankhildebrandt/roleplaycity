@@ -190,8 +190,10 @@ bleiben die Gelenkgewichte erhalten. Der Saum folgt erst, wenn der Stoff
 nicht mehr locker fällt. Beim Rennen hebt die Figur den zurückschwingenden
 Fuß weniger weit an. Das verändert weder die abgesetzten Schritte noch das Tempo.
 Die Vorderbahn folgt dem führenden Knie, der Saum hinten der angehobenen Ferse.
-Im Sitzen liegt die Vorderbahn über den Knien
-und gibt unter den Handflächen nach. Das Badekleid nutzt dieselbe Bewegung.
+Im Sitzen liegt die Vorderbahn auf den Oberschenkeln. Zwischen den
+Knien und an den Außenseiten fällt überschüssiger Stoff nach unten.
+Mit `check3d drape seat` zeigt die Anprobe kurze und lange Säume
+im Profil und schräg von vorn. Das Badekleid nutzt dieselbe Bewegung.
 Die Innenseite bleibt eine dunklere, unbedruckte Fläche.
 
 Diese Näherung benötigt weder ein eigenes Physiknetz noch eine

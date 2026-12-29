@@ -88,7 +88,31 @@ local function holes(cloth, under, w, h)
     return count
 end
 
+local cuts = {{"skirt", 13}, {"dress", 5}, {"dress", 8}, {"dress", 20}, {"dress", 38}, {"dress", 37}}
+
+-- Inspect the front crease in profile across the shortest cuts and a longer control.
+local function seated(renderer)
+    window.resize(1920, 1152)
+    for body = 1, 2 do
+        Studio.sheet(renderer, "sitzprobe-" .. body, #cuts, 3, function(p, i)
+            local look = Look.neutral()
+            local garment = cuts[(i - 1) % #cuts + 1]
+            look.body, look[garment[1]] = body, garment[2]
+            if i > #cuts then
+                for key, value in pairs(poses.seat.look) do look[key] = value end
+            end
+            p.yaw = i > 2 * #cuts and 0.53 or math.pi / 2
+            p.center = -0.052 * math.sin(p.yaw)
+            p.state.look, p.state.sitting = Look.encode(look), true
+            return 7.30, body == 1 and 0.56 or 0.51, 3
+        end)
+    end
+    print("PASS drape | seated profile sheets")
+end
+
 return function(renderer)
+    if arg[3] == "seat" then return seated(renderer) end
+    poses.lap = {sitting = true, yaw = 0.53, look = poses.seat.look}
     window.resize(1980, 1400)
     local width, height = window.renderSize()
     local w, h = math.floor(width / columns), math.floor(height / rows)
@@ -103,7 +127,11 @@ return function(renderer)
                 local inner = mask(plain, under, 24, width, left, top, w, h)
                 local count = holes(outer, inner, w, h)
                 local label = ("Rig %d %s %d %s"):format(body, garment[1], garment[2], name)
-                assert(count <= 4 or garment[2] == fringes, label .. " shows the legs through the cloth: " .. count)
+                -- At the front, intentional gaps between the bridal petals reveal the legs.
+                local petals = name == "lap" and (garment[2] == 48 or garment[2] == 50)
+                if not petals and garment[2] ~= fringes then
+                    assert(count <= 4, label .. " shows the legs through the cloth: " .. count)
+                end
             end
         end
     end
