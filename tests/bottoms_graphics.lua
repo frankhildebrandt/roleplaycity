@@ -14,8 +14,8 @@ local dyes = {
     4, 8, 14, 11, 3, 9, 12, 1, 14, 3, 4, 1, 12, 16, 5, 1, 3, 1, 2, 6, 9, 11, 7, 14,
     13, 1, 3, 12, 1, 4, 5, 9, 15, 14, 16, 5, 4, 2, 12, 11, 15, 1, 7, 1, 6, 12, 8, 13, 3, 1,
 }
--- The separate evening test covers the cuts after the first two libraries.
-assert(#dyes == 50 and #Bottoms.names >= #dyes)
+-- The original sheets end at cut 50. Nightwear and workwear have separate catalogues.
+assert(#dyes == 50 and Bottoms.names[#dyes] == "Puddle-Jeans")
 
 -- A matching legacy suit must split when the trousers are replaced.
 local function outfit(body, cut)

@@ -25,7 +25,7 @@ end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 60)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 64)
 assert(Bottoms.names[24] == "Fächer-Culotte" and Bottoms.names[25] == "Mom-Jeans")
 assert(Bottoms.names[50] == "Puddle-Jeans" and Look.limits.bottom == #Bottoms.names)
 -- These two released codes select the layered running shorts and the last original cut.
@@ -51,7 +51,8 @@ assert(next(rigs) == nil)
 local count = 0
 local function check(look)
     local cut, shape = look.bottom, look.build .. look.fitness
-    local prefix = cut < 25 and "bottoms-" or cut >= 51 and "bottoms-night-" or "bottoms-extra-"
+    local prefix = cut >= 61 and "bottoms-yard-" or cut >= 51 and "bottoms-night-"
+        or cut >= 25 and "bottoms-extra-" or "bottoms-"
     local path = "assets/characters/" .. prefix .. bodies[look.body] .. ".glb"
     local targets = {shape = shape, underShirt = 0.3, backEase = 0.6}
     local parts, texture, legMesh
@@ -123,4 +124,4 @@ for body = 1, 2 do
         if cut == 24 then assert(not rigs["assets/characters/bottoms-extra-" .. bodies[body] .. ".glb"]) end
     end
 end
-print("PASS bottoms | " .. count .. " fits, 59 cuts, both rigs, waist selection and cached legs")
+print("PASS bottoms | " .. count .. " fits, 63 cuts, both rigs, waist selection and cached legs")

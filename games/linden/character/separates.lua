@@ -10,7 +10,11 @@ local Pieces = {
     shirts = {8, 1, 4, 5, 6},
     vests = {"Ohne Unterhemd", "Klassisch", "Feinripp", "Doppelripp", "Racerback", "V-Unterhemd", "Kurzarm",
         "Karree-Hemd", "Thermo-Raglan", "Seidenträger"},
-    shorts = {"Ohne Überziehshorts", "Laufshorts", "Streetshorts"},
+    shorts = {
+        "Ohne Überziehshorts", "Laufshorts", "Streetshorts",
+        "Schraubfach · Werkshorts", "Freiplatz · Teamshorts", "Türliste · Bundshorts",
+    },
+    -- Only these two shorts were once sold as part of a complete pair of trousers.
     over = {1, 4, 17},
     swimTop = {
         "Ohne Badetop", "Triangel-Top", "Bandeau-Top", "Karree-Top", "Sport-Bikinitop",

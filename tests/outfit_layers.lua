@@ -52,6 +52,7 @@ local function fit(look, expected)
         elseif kind == 15 then
             local slot = name:match("^(%a+)%d+$")
             if slot == "openCoat" then slot = "coat" end
+            if slot == "overShorts" then slot = "shorts" end
             assert(part.texture.path == "assets/characters/" .. Fabrics.texture and not part.texture.ink)
             if look.studio then
                 assert(part.variant == 1 and part.color == Fabrics.palette[1])
@@ -306,7 +307,34 @@ local function shoes(body)
     end
 end
 
+-- A fitted liner supplies the skin below the shorts unless its own hem is completely hidden.
+local function workwear(body)
+    local look = Look.neutral()
+    look.body, look.outfit, look.trousers, look.top = body, 8, 8, 5
+    look.socks, look.shoes, look.gloves = 4, 2, 2
+    look.bottomColor, look.bottomPrint = 12, 8
+    look.shortsColor, look.shortsPrint = 128, 128
+    for short = 4, 6 do
+        look.shorts = short
+        for _, lining in ipairs({1, 5, 6, 7}) do
+            look.bottom = lining
+            local bare = lining == 1 or (short == 5 and lining == 7)
+            local legs = bare and "overShortsLegs" .. short or "bottom" .. lining
+            if not bare and lining ~= 5 then legs = legs .. " bottomLegs" .. lining end
+            local worn = fit(look, "top5 topTrim5 overShorts" .. short .. " " .. legs .. " footwear ankles gloves")
+            assert(worn.ankles.mesh.ankle == (lining == 5 and 1 or 0))
+        end
+    end
+    look.costumeColor, look.costumePrint = 128, 128
+    for cut = 20, 23 do
+        look.costume = cut
+        local expected = ("costume%d costumeAccent%d costumeTrim%d footwear ankles gloves"):format(cut, cut, cut)
+        assert(fit(look, expected).ankles.mesh.ankle == 1)
+    end
+end
+
 for body = 1, 2 do
+    workwear(body)
     shoes(body)
     defaults(body)
     necklines(body)

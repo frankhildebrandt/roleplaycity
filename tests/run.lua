@@ -23,7 +23,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "dresses", "stockings", "stockings_wardrobe", "fabrics", "underwear", "tops", "costumes", "bottoms", "coats",
                 "coat_closure",
                 "stege", "swimwear",
-                "outfit_layers", "separates", "wardrobe_fit",
+                "outfit_layers", "separates", "wardrobe_fit", "workwear",
                 "neighbours", "collection", "footwear",
                 "avenue_crowns", "sea", "gardens", "alleys"}
 if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos"} end

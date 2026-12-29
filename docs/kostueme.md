@@ -1,6 +1,6 @@
 # Kostüme für Lindenholm
 
-Alle 18 Schnitte passen beiden erwachsenen Grundkörpern. Kombiniere die
+Alle 22 Schnitte passen beiden erwachsenen Grundkörpern. Kombiniere die
 [Stofffarben und Muster](stoffe.md). Das zweite Stoffteil bleibt einfarbig.
 Ist seine Farbe dem Hauptstoff zu ähnlich, wechselt es zur zweiten Akzentfarbe des
 Schnitts. Bei dunklen Stoffen, die beiden Farben ähneln, hebt sich Elfenbein ab.
@@ -26,6 +26,10 @@ Schnitts. Bei dunklen Stoffen, die beiden Farben ähneln, hebt sich Elfenbein ab
 | 17 | Bär | Runde Plüschohren, helle Schnauze, Baucheinsatz, Schal, Tatzen und Stummelschwanz |
 | 18 | Giraffe | Langer gefleckter Hals, zwei Hörnchen, kleine Mähne, Hufe und Quastenschwanz |
 | 19 | Pailletten-Einhorn | Spiralhorn, Sternwangen, schillernde Hufe, Regenbogenmähne und fünfteiliger Schweif |
+| 20 | Deckwache · Bordoverall | Signalbänder und Reedereiwimpel am Rücken |
+| 21 | Hubkolben · Werkoverall | Kurze Ärmel, Kniebesätze und Maulschlüssel |
+| 22 | Zimmerklar · Serviceoverall | Geschwungene Knopfleiste und gefaltetes Tuch |
+| 23 | Logenplatz · Smokingoverall | Überlappendes Revers und weites Bein |
 
 Beim Einhorn sitzen die Pailletten in versetzten Reihen auf dem ganzen Anzug,
 dem Tierkopf samt Ohren, am Hals und auf den goldenen Hufen. Der Verlauf reicht
@@ -77,6 +81,10 @@ Bei den Schnitten 2 bis 16 nutzen Hals, Arme und Beine die vorhandene
 Hauttextur mit den ursprünglichen UV-Inseln für Tätowierungen. Die sichtbaren
 Beine gehen als Rückgabewert an `Stockings.fit`. Fußteile schließen mit
 `tucked = 0` an. Handschuhe und Schuhe bleiben separat wählbar.
+
+Die [Overalls 20 bis 23](rollenmode-werkstatt.md) schließen am Knöchel.
+Sie nutzen `tucked = 1` für die Fußteile und bringen eigene Hautanschlüsse
+für Hals und Arme mit. Ihr Generator und ihre Passformtests stehen bei der Rollenmode.
 
 Beim Eulenball folgt die Maske dem Kopfgelenk. Ein Tierkopf verdeckt sie,
 bis du ihn abnimmst. `Costumes.masked(look)` signalisiert bei beiden Varianten,

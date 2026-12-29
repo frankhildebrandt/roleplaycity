@@ -23,6 +23,7 @@ if arg[2] == "headwear" then return require("tests.headwear_graphics") end
 if arg[2] == "masks" then return require("tests.masks_graphics") end
 if arg[2] == "skirts" then return require("tests.skirts_graphics") end
 if arg[2] == "bottoms_night" then return require("tests.bottoms_night_graphics") end
+if arg[2] == "workwear" then return require("tests.workwear_graphics") end
 if arg[2] == "fabrics" then return require("tests.fabric_graphics") end
 if arg[2] == "breeze_shoes" then return require("tests.breeze_shoes_graphics") end
 if arg[2] == "salon_shoes" then return require("tests.salon_shoes_graphics") end

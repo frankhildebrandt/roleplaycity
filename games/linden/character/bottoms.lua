@@ -22,6 +22,7 @@ Bottoms.names = {
     "Reithose", "Barrel-Jeans", "Caprihose", "Patchwork-Jeans", "Schnürhose", "Puddle-Jeans",
     "Fransen-Hotpants", "Korsettshorts", "Rocker-Schnürhose", "Cutout-Hüfthose", "Rave-Baggy",
     "Fächer-Palazzo", "Bikerhose", "Smokinghose", "Ketten-Shorts", "Volant-Schlaghose",
+    "Fundbüro · Flickjeans", "Drahtbruch · Punkröhre", "Hinterhof · Crew-Baggy", "Nebenweg · Zip-Cargo",
 }
 
 local cropped = {
@@ -31,13 +32,18 @@ local cropped = {
     [51] = true, [52] = true, [59] = true,
 }
 
--- A saved outfit only loads the library containing the selected cut.
-local function trousers(body, cut)
+-- The original shorts share their mesh numbers with two saved two-layer trousers.
+local function library(look, body, slot)
+    local cut = look[slot]
+    if slot == "shorts" and Pieces.over[cut] then
+        return Tailoring.rig(look.body), slot, Pieces.over[cut]
+    end
     local name = body
-    if cut >= 51 then name = "night-" .. body
+    if slot == "shorts" or cut >= 61 then name = "yard-" .. body
+    elseif cut >= 51 then name = "night-" .. body
     elseif cut >= 25 then name = "extra-" .. body end
     if not rigs[name] then rigs[name] = Rig.new("assets/characters/bottoms-" .. name .. ".glb") end
-    return rigs[name]
+    return rigs[name], slot == "shorts" and "overShorts" or slot, cut
 end
 
 -- A separate top or a visible bra uses the curved back of the shared waist.
@@ -47,22 +53,21 @@ function Bottoms.backEase(look)
     return 0
 end
 
--- Match the exposed skin to the actual hem. Fitted tights can continue below either pair of shorts.
+-- Match the exposed skin to the actual hem. Fitted tights can continue below outer shorts.
 local function fit(look, add, parts, targets, animated, lowerSkin, over, covered)
-    local cut = over and Pieces.over[look.shorts] or look.bottom
     local slot = over and "shorts" or "bottom"
     local body, shape = bodies[look.body], look.build .. look.fitness
-    local rig = over and Tailoring.rig(look.body) or trousers(body, cut)
+    local rig, prefix, cut = library(look, body, slot)
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase
     local color = Fabrics.palette[look[slot .. "Color"] or 1]
-    local cloth = add(slot .. cut, Fabrics.texture, 15, color, shape .. targets.backEase, rig)
+    local cloth = add(prefix .. cut, Fabrics.texture, 15, color, shape .. targets.backEase, rig)
     targets.backEase, targets.underShirt = back, shirt
     cloth.variant = look[slot .. "Print"] or 1
     if covered or not over and not cropped[cut] then return end
 
-    local name = slot .. "Legs" .. cut
+    local name = prefix .. "Legs" .. cut
     local key = Torso.key(body, name, shape, targets)
     local mesh = meshes[key] or rig:part(name, targets, animated)
     meshes[key] = mesh
@@ -73,8 +78,9 @@ end
 
 -- The longer shorts fully cover the cycling cut, so its mesh can be omitted until they come off.
 function Bottoms.fit(look, add, parts, targets, animated, lowerSkin)
-    if (look.shorts or 1) > 1 then
-        local lined = Pieces.fitted(look.bottom) and not (look.shorts == 3 and look.bottom == 7)
+    if (look.shorts or 1) > 1 and Pieces.shorts[look.shorts] then
+        local long = look.shorts == 3 or look.shorts == 5
+        local lined = Pieces.fitted(look.bottom) and not (long and look.bottom == 7)
         local legs = fit(look, add, parts, targets, animated, lowerSkin, true, lined)
         if not lined then return legs end
     end

@@ -29,9 +29,12 @@ local function tucked(look)
     return look.outfit ~= 8 or (look.bra or 1) == 1 and (look.swimTop or 1) == 1 and (look.vest or 1) == 1
 end
 
--- Use the outer shorts or skirt first. Underwear by itself has no belt anchor.
+-- The new overshorts share the high waist of cycling shorts (7). Legacy pairs keep their own rise.
 local function waist(look)
-    local cut = (look.shorts or 1) > 1 and Pieces.over[look.shorts] or look.bottom
+    local cut = look.bottom
+    if (look.shorts or 1) > 1 and Pieces.shorts[look.shorts] then
+        cut = Pieces.over[look.shorts] or 7
+    end
     if (look.skirt or 1) > 1 then cut = 14 end
     local trousers = look.trousers or look.outfit or 8
     local modern = cut ~= 1 and Bottoms.names[cut]

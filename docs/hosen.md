@@ -3,8 +3,9 @@
 Beide Grundkörper haben dieselben Schnitte und nutzen die Farben und Muster aus dem
 [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
 Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
-Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 60 sind
-einzeln tragbare Hosen. Alle bisherigen Nummern behalten ihre Bedeutung.
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 64 sind
+einzeln tragbare Hosen. Die [Rollenmode](rollenmode-werkstatt.md) zeigt die vier
+neuen Kiez-Schnitte und die Überziehshorts 4 bis 6. Alle bisherigen Nummern behalten ihre Bedeutung.
 
 | Nr. | Schnitt | Erkennbares Detail |
 | --- | --- | --- |
@@ -67,6 +68,10 @@ einzeln tragbare Hosen. Alle bisherigen Nummern behalten ihre Bedeutung.
 | 58 | Smokinghose | Hoher Kummerbund mit drei Falten, schmale Bügelfalte und seitlicher Galon |
 | 59 | Ketten-Shorts | Locker ausgestelltes Bein, schräger Wickelverschluss und zwei unterschiedlich tief hängende Gliederketten |
 | 60 | Volant-Schlaghose | Körpernahes Knie, V-förmiger Gürtel mit Ring und je drei gewellte, überlappende Volants |
+| 61 | Fundbüro · Flickjeans | Versetzte Flicken mit Vorstichen und gekrempelte Beine |
+| 62 | Drahtbruch · Punkröhre | Kreuzriemen, Ring und Reißverschluss am Schienbein |
+| 63 | Hinterhof · Crew-Baggy | Geschwungene Seitenbahnen und zwei Winkel |
+| 64 | Nebenweg · Zip-Cargo | Schmale Bündchen und seitliche Doppeltasche |
 
 ## Einbindung
 

@@ -15,18 +15,18 @@ end
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Costumes = setfenv(assert(loadfile("games/linden/character/costumes.lua")), env)()
 local names = {}
-assert(#Costumes.names == 19 and Costumes.names[1] == "Kein Kostüm")
+assert(#Costumes.names == 23 and Costumes.names[1] == "Kein Kostüm")
 for i, name in ipairs(Costumes.names) do
     assert(#name > 0 and not names[name])
     names[name] = i
 end
 assert(names.Matrosenanzug == 2 and names.Eulenball == 12 and names.Drachenflug == 16)
 assert(names["Bär"] == 17 and names.Giraffe == 18 and names["Pailletten-Einhorn"] == 19)
-for _, look in ipairs({{}, {costume = 1}, {costume = 0}, {costume = 20}}) do
+for _, look in ipairs({{}, {costume = 1}, {costume = 0}, {costume = #Costumes.names + 1}}) do
     assert(Costumes.fit(look) == nil and not Costumes.masked(look) and not Costumes.mascot(look))
 end
 assert(not next(libraries))
-for _, cut in ipairs({12, 17, 18, 19}) do
+for _, cut in ipairs({12, 17, 18, 19, 20, 21, 22, 23}) do
     for _, look in ipairs({{costume = cut, studio = true}, {costume = cut, duty = 1}}) do
         assert(not Costumes.masked(look) and not Costumes.mascot(look) and not Costumes.fit(look))
     end
@@ -59,44 +59,48 @@ local function fit(look, torso)
     local shape = look.build .. look.fitness
     local texture, tone = {}, 0xd3aa8c
     local parts, cut = {}, look.costume
+    local mascot = cut >= 17 and cut <= 19
+    local prefix = cut >= 20 and "coveralls-" or "costumes-"
     local function add(name, file, kind, color, size, library)
-        assert(library.path == "assets/characters/costumes-" .. bodies[look.body] .. ".glb")
+        assert(library.path == "assets/characters/" .. prefix .. bodies[look.body] .. ".glb")
         assert(file == Fabrics.texture and kind == 15 and size == shape)
         local part = {name = name, color = color}
         parts[#parts + 1] = part
         return part
     end
     local function skin()
-        assert(cut < 17)
+        assert(not mascot)
         return texture
     end
     local targets = {shape = shape, fitKey = torso}
-    assert(Costumes.masked(look) == (cut == 12 or cut >= 17))
-    assert(Costumes.mascot(look) == (cut >= 17))
-    if cut < 17 then parts[1] = {kind = 1, color = tone} end
+    assert(Costumes.masked(look) == (cut == 12 or mascot))
+    assert(Costumes.mascot(look) == mascot)
+    if not mascot then parts[1] = {kind = 1, color = tone} end
     local legs
-    if cut >= 17 then
+    if mascot then
         Costumes.fitMascot(look, add)
     else
         legs = Costumes.fit(look, add, parts, targets, animated, skin)
     end
-    local at = cut < 17 and 2 or 1
+    local at = mascot and 1 or 2
     local cloth, lining = parts[at], parts[at + 1]
     assert(cloth.name == "costume" .. cut and cloth.color == (Fabrics.palette[look.costumeColor] or Fabrics.palette[1]))
     assert(cloth.variant == (look.costumePrint or 1))
     assert(lining.name == "costumeAccent" .. cut and lining.variant == 1)
     assert(contrast(lining.color, cloth.color) >= 64)
-    if cut >= 17 then
+    if mascot then
         assert(not legs)
         return animal(parts, cut)
     end
-    assert(#parts == 5 and legs == parts[5])
-    for i, key in ipairs({"Trim", "Legs"}) do
+    local tags = cut >= 20 and {"Trim"} or {"Trim", "Legs"}
+    assert(#parts == 3 + #tags and legs == parts[5])
+    for i, key in ipairs(tags) do
         local part = parts[i + 3]
         assert(part.kind == 1 and part.color == tone and part.texture == texture and part.transparent == false)
         assert(part.mesh.name == "costume" .. key .. cut and part.mesh.animated == animated)
         assert(part.mesh.shape == shape and part.mesh.torso == torso)
     end
+    if cut >= 20 then return parts[4].mesh end
     Stockings.fit(look, legs)
     assert(parts[4].kind == 1 and legs.kind == 16 and legs.texture == texture)
     return parts[4].mesh, legs.mesh
@@ -108,9 +112,9 @@ for body = 1, 2 do
         local look = Look.neutral()
         look.body, look.costume, look.stockings, look.glasses, look.mask = body, cut, 11, 2, 2
         local trim, legs = fit(look)
-        if cut < 17 then
+        if trim then
             local upper, lower = fit(look, "9")
-            assert(upper ~= trim and lower ~= legs)
+            assert(upper ~= trim and (not legs or lower ~= legs))
         end
         for color = 1, #Fabrics.palette do
             for pattern = 1, #Fabrics.prints do
@@ -154,4 +158,4 @@ for _, cut in ipairs({12, 17, 18, 19}) do
 end
 assert(count == 2 * (#Costumes.names - 1) * #Fabrics.palette * #Fabrics.prints)
 require("tests.mascots")(Costumes)
-print("PASS costumes | " .. count .. " fabric combinations, 2268 fits, owl mask, stockings and closed mascots")
+print("PASS costumes | " .. count .. " fabric combinations, 2772 fits, stockings, mascots and coveralls")

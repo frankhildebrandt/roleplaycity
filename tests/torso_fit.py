@@ -31,7 +31,7 @@ WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
         "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
 FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
             "duty-", "bottoms-", "bottoms-extra-", "bottoms-night-", "coats-open-",
-            "tops-mode-", "tops-night-", "tops-shift-", "coats-shift-", "bridal-", "nightlife-",
+            "tops-mode-", "tops-night-", "tops-shift-", "coats-shift-", "bridal-", "nightlife-", "bottoms-yard-", "coveralls-",
             "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-")
 
 

@@ -13,7 +13,8 @@ window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {1, 1, 9, 8, 7, 6, 16, 3, 16, 14, 1, 1, 9, 11, 11, 3, 6, 7, 2}
 local prints = {1, 6, 2, 7, 3, 4, 9, 15, 11, 8, 16, 5, 10, 12, 13, 14, 7, 8, 9}
-assert(#dyes == #Costumes.names and #prints == #Costumes.names)
+-- The original sheets end with the unicorn. Coveralls have their own workwear catalogue.
+assert(#dyes == 19 and #prints == #dyes and Costumes.names[#dyes] == "Pailletten-Einhorn")
 
 local function outfit(body, cut)
     local look = Look.neutral()
@@ -31,7 +32,7 @@ local function fitted(look)
     assert(saved.costume == look.costume and saved.costumeColor == look.costumeColor)
     assert(saved.costumePrint == look.costumePrint)
     local _, parts = Wardrobe.fit(saved)
-    if look.costume >= 17 then
+    if Costumes.mascot(look) then
         assert(Outfit.mascot(saved) and not Wardrobe.collar(saved))
         assert(#parts == (look.costume == 19 and 9 or 7))
         for i, part in ipairs(parts) do

@@ -129,7 +129,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               hair_motion prop_catalog gestures
               avenue_crowns sea gardens alleys
               neighbours collection footwear
-              outfit_layers separates wardrobe_fit
+              outfit_layers separates wardrobe_fit workwear
               stege swimwear
               mascots skirts belts armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure

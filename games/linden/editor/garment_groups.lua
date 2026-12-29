@@ -27,6 +27,11 @@ local groups = {
         group("Jeans", 23, 24, 25, 26, 27, 44, 46, 48), group("Stoff", 28, 29, 30, 31, 32, 36),
         group("Cargo", 33, 34, 35), group("Mode", 42, 43, 45, 47),
         group("Nachtleben", 49, 50, 51, 52, 53, 54, 55, 56, 57, 58),
+        {name = "Kiez", brand = "Gassenlot", ids = {59, 60, 61, 62}},
+    },
+    shorts = {
+        group("Sport", 1, 2, 3),
+        {name = "Überzieher", brand = "Halbflut", ids = {4, 5, 6}},
     },
     dress = {
         group("Alltag", 1, 2, 3, 4, 5, 6, 10, 13, 25), group("Kurz", 7, 16, 18, 22),
@@ -37,6 +42,7 @@ local groups = {
     costume = {
         group("Fest", 1, 2, 3, 4, 5, 6, 7, 8), group("Fantasie", 9, 10, 11, 12, 13, 14, 15, 16),
         group("Tiere", 17, 18, 19),
+        {name = "Overalls", brand = "Werksiel", ids = {20, 21, 22, 23}},
     },
     foundation = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),

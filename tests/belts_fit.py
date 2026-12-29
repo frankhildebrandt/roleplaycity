@@ -94,6 +94,11 @@ def clearance(belts, body, origin):
         if i in (5, 6, 7, 20, 21, 23, 24):
             fit, level = "highRise", 0.045
         measure("belt2", fit, level, fitted(modern, f"bottom{i}", "backEase"))
+    yard = Library("bottoms-yard-" + body)
+    for i in range(61, 65):
+        measure("belt2", None, 0.033, fitted(yard, f"bottom{i}", "backEase"))
+    for i in range(4, 7):
+        measure("belt2", "highRise", 0.045, fitted(yard, f"overShorts{i}", "backEase"))
     mm = np.concatenate(gaps) * 1000
     assert 1 < mm.min() and mm.max() < 21 and 4 < np.median(mm) < 9
     return np.percentile(mm, [0, 50, 100])
@@ -118,7 +123,7 @@ def check(body):
         designs.append(profiles[0])
     assert len(set(designs)) == 20
     low, middle, high = clearance(belts, body, origin)
-    print(f"PASS {body} | 20 belts, 63 shapes, standing and seated, 30 trousers, "
+    print(f"PASS {body} | 20 belts, 63 shapes, standing and seated, 37 lower garments, "
           f"outer surface min/median/max {low:.1f}/{middle:.1f}/{high:.1f} mm")
     return designs
 

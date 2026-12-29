@@ -6,11 +6,12 @@ local bodies = {"male", "female"}
 local rigs = {}
 local meshes = setmetatable({}, {__mode = "v"})
 
--- Keep these saved indices in the same order as the two costume libraries.
+-- Both rigs use the same saved numbers across the costume and coverall libraries.
 Costumes.names = {
     "Kein Kostüm", "Matrosenanzug", "Freibeuter", "Harlekin", "Kürbisfest", "Uhrwerk",
     "Fjordfest", "Rabenfrack", "Waldgeist", "Korallenriff", "Sternwarte", "Eulenball",
     "Blütentanz", "Nordlicht", "Nachtfalter", "Drachenflug", "Bär", "Giraffe", "Pailletten-Einhorn",
+    "Deckwache · Bordoverall", "Hubkolben · Werkoverall", "Zimmerklar · Serviceoverall", "Logenplatz · Smokingoverall",
 }
 
 Costumes.heads = {"Automatisch", "Ohne Tierkopf", Costumes.names[17], Costumes.names[18], Costumes.names[19]}
@@ -22,6 +23,7 @@ local natural = {[17] = 6, [18] = 7, [19] = 2}
 local accents = {
     false, {2, 1}, {5, 6}, {3, 2}, {16, 7}, {7, 6}, {2, 6}, {9, 3}, {15, 16}, {10, 14},
     {7, 1}, {7, 6}, {10, 16}, {13, 14}, {7, 3}, {8, 3}, {2, 6}, {6, 7}, {13, 14},
+    {24, 30}, {53, 30}, {2, 85}, {62, 23},
 }
 
 -- The extended palette also has shades close to both accents. Use ivory on those dark fabrics.
@@ -62,10 +64,12 @@ function Costumes.masked(look)
     return Costumes.head(look) ~= nil or (look.costume == 12 and visible(look))
 end
 
-local function library(look)
+-- A separate animal head always lives in the original library, even over a coverall.
+local function library(look, coverall)
     local body = bodies[look.body]
-    rigs[body] = rigs[body] or Rig.new("assets/characters/costumes-" .. body .. ".glb")
-    return rigs[body], look.build .. look.fitness, body
+    local key = (coverall and "coveralls-" or "costumes-") .. body
+    rigs[key] = rigs[key] or Rig.new("assets/characters/" .. key .. ".glb")
+    return rigs[key], look.build .. look.fitness, body
 end
 
 -- Keep the face free of prints. Embroidery, glints and mane colours stay legible on every dye.
@@ -134,7 +138,8 @@ function Costumes.fit(look, add, parts, targets, animated, lowerSkin)
         local fold = cut == 19 and not Costumes.head(look)
         return animal(look, add, "Body", cut, dye, fold and targets)
     end
-    local rig, shape, body = library(look)
+    local coverall = cut >= 20
+    local rig, shape, body = library(look, coverall)
     local pattern = Fabrics.prints[look.costumePrint] and look.costumePrint or 1
     local prefix = cut == 12 and Costumes.head(look) and "costumeBody" or "costume"
     add(prefix .. cut, Fabrics.texture, 15, dye, shape, rig).variant = pattern
@@ -151,7 +156,7 @@ function Costumes.fit(look, add, parts, targets, animated, lowerSkin)
         return part
     end
     skin("costumeTrim" .. cut)
-    return skin("costumeLegs" .. cut)
+    if not coverall then return skin("costumeLegs" .. cut) end
 end
 
 return Costumes

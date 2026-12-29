@@ -21,7 +21,7 @@ def material(lib, name, part, body):
     assert part.faces.max() < len(part.points) < 65536
     role, across = lib.read(attrs["TEXCOORD_1"]).reshape(-1, 2).T
     assert not across.any()
-    if name.startswith("bottomLegs"):
+    if name.startswith(("bottomLegs", "overShortsLegs")):
         assert part.texture == f"layers-{body}11.jpg"
         assert not role.any() and not lib.read(attrs["_DETAIL"]).any()
         part.check_atlas()
@@ -29,6 +29,9 @@ def material(lib, name, part, body):
     assert part.texture == "fabrics.png" and (np.ptp(part.uv, axis=0) > 0.1).all()
     assert {0, 1, 2} <= set(role) <= {0, 1, 2, 4}
     assert (np.ptp(role[part.faces], axis=1) == 0).all()
+    if name.startswith("overShorts"):
+        assert 4 in role
+        return
     index = int(name.removeprefix("bottom"))
     if index in (47, 49):
         fasteners(part, role, 6 if index == 47 else 32)

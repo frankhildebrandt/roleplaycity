@@ -61,6 +61,10 @@ for body = 1, 2 do
         check(look, "belt", "lowRise")
         look.shorts = 2
         check(look, "belt")
+        for shorts = 4, 6 do
+            look.shorts = shorts
+            check(look, "belt", "highRise")
+        end
         look.shorts, look.bottom, look.skirt = 1, 1, 2
         check(look, "belt")
         look.skirt, look.top, look.outfit, look.bottom = 1, 1, 4, 12
