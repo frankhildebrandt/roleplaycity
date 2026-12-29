@@ -1,4 +1,5 @@
 local symbols = require("games.linden.symbols")
+local Influence = require("games.linden.influence.catalog")
 local floor = math.floor
 local Codec = {}
 
@@ -19,10 +20,11 @@ function Codec.encode(state)
     local value = ((state.stroke or 0) + 1)*128*128 + tank*128 + air
     local meters = ":" .. symbols[floor(value/4096)] .. pair(value%4096)
     if not state.depth then return meters end
-    return meters .. pair(floor(state.depth*100 + 0.5)) .. symbols[state.walk or 1] .. symbols[state.duty or 0]
+    local pose = (state.walk or 1) + 8*(state.influence or 0)
+    return meters .. pair(floor(state.depth*100 + 0.5)) .. symbols[pose] .. symbols[state.duty or 0]
 end
 
--- Consume a water suffix before decoding the optional nine-symbol land posture.
+-- Consume a water suffix before decoding the optional land posture.
 function Codec.read(state, data)
     local wet = data:byte(-8) == 58
     if not wet and data:byte(-4) ~= 58 then return data end
@@ -39,8 +41,11 @@ function Codec.read(state, data)
     if wet then
         local depth = (n[4]*64 + n[5])/100
         if state.floor ~= 0 or state.sitting or state.wave ~= 0 or depth > 12 then return end
-        if n[6] < 1 or n[6] > 6 or n[7] > 10 then return end
-        state.depth, state.walk, state.air = depth, n[6], air/100
+        local walk, effect = n[6]%8, floor(n[6]/8)
+        if walk < 1 or walk > 6 or n[7] > 10 then return end
+        if effect > 0 and not Influence[effect] then return end
+        state.depth, state.walk, state.air = depth, walk, air/100
+        if effect > 0 then state.influence = effect end
         if stroke ~= 0 then state.stroke = stroke end
         if n[7] > 0 then state.duty = n[7] end
     elseif stroke ~= 0 then
