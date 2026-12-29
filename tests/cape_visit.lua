@@ -1,18 +1,13 @@
 local Game = require("games.linden")
 local Atlas = require("games.linden.island.atlas")
-local arrival = require("games.linden.island.arrival")
 local Visit = {}
 
--- Use the travel action when the atlas contains the pack. Also run the pack in isolation.
+-- Exercise the public arrival with the same stairs and occupants as the live world.
 function Visit.arrive(world, site, players, id)
     local player = Game.spawn(id, "Gast " .. id)
     local target = site.target
-    if Atlas.targets[target.id] then
-        assert(Game.action(world, player, players, "travel:" .. target.id))
-    else
-        player.x, player.z = arrival(world, target, player, players, Game.radius)
-        player.yaw = -target.yaw
-    end
+    assert(Atlas.targets[target.id] == target)
+    assert(Game.action(world, player, players, "travel:" .. target.id))
     assert(player.x and not world:blocked(player.x, player.z, Game.radius))
     assert(world:height(player.x, player.z) > Game.layout.terrain.sea)
     assert(Game.location(world, player) == target.name and player.yaw == -target.yaw)

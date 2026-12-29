@@ -1,11 +1,11 @@
-# Am Wasser arbeiten und Geschichten tauschen
+# Über und unter den Wolken
 
-**Fünf Treffpunkte zwischen Auktionshalle und Wrackstrand**
-• Losflut – Bei der Fischauktion wird Los 07 gleich zweimal verkauft. Beide Käufer haben eine Quittung.
-• Wache Westgrund – Auf der Sliprampe steht das Übungsboot bereit. Eine Leuchtrakete über dem Wrackstrand unterbricht die Einweisung.
-• Kielrauch – Zum Räucherfest fehlt die letzte Kiste Hering. Der Lieferant schwört, sie am Hintereingang abgestellt zu haben.
-• Radio Nullwelle – Das Piratenradio sendet aus der alten Küstenbatterie. Der nächste Gast möchte nur hinter geschlossener Tür sprechen.
-• Kielbruch – Im Unterstand zwischen den Wracks liegt ein nasser Mantel. Vom Besitzer fehlt jede Spur.
+**Fünf Geschichten vom Nordkap**
+• Sternwarte Siebenglas – Unter der offenen Kuppel soll ein neuer Stern vorgestellt werden. Die Fotografin erkennt auf dem Bild aber ihr eigenes Blinklicht.
+• Seefunk Drosselkliff – Die alte Funkstation empfängt nachts ein Rufzeichen, das längst niemand mehr benutzt. Eine ehemalige Funkerin kommt zum Mithören.
+• Bergwacht Gratwind – Der Landeplatz muss frei bleiben. Genau dort haben zwei Wanderer ihre letzte Nachricht in den Kies geschrieben.
+• Kapelle Letzte Wiek – Auf dem Seefahrerfriedhof treffen sich zwei Familien am selben Grab. Sie kennen den Vermissten unter verschiedenen Namen.
+• Schieferbruch Blaue Kante – Am Fördergerüst hängt noch das Schild »Stillgelegt«. Wer hat über Nacht einen Wagen mit frischem Schiefer abgestellt?
 
 **Auf der Inselkarte**
-• Unter Tab → RP-Orte bringt dich E von Inselleben zum Westhafen. Mit Q geht es zurück. Du kannst beide Tasten auf der Karte anklicken. Die Karte zeigt die fünf Ziele des gewählten Gebiets.
+• Öffne mit Tab die RP-Orte. Blättere mit Q oder E zum Nordkap. Du findest die fünf neuen Treffpunkte unter den Nummern 11 bis 15. Eingabe bringt dich zum Weg vor dem Ziel.
