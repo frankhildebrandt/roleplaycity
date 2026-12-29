@@ -62,6 +62,7 @@ end
 local homes = {
     {"deichhaus", 13}, {"kuestenvilla", 23}, {"moewenhof", 33},
     {"lotsenreihe", 31}, {"zwillingshaus", 45}, {"gaengeviertel", 29},
+    {"pizzeria", 28},
 }
 assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 19 + #homes + 1)
 assert(Atlas.venues[26] == Atlas.targets.waescherei)

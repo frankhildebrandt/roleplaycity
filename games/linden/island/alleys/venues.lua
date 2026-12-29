@@ -21,6 +21,9 @@ return function(plan)
     plan:add("path", 3125.67,-2119.755, 3127.33,-2104)
     plan:lane(1.66, 3116.25,-2104, 3126.5,-2104)
 
+    -- From the bend of Färbergasse to the brass threshold of Glutmöwe.
+    walk(32.81, 186.9, 40.8, 189.1)
+
     -- Three entrances to the paved lanes inside Seilerhof and Zinkhof.
     for _, z in ipairs({-157, -145, -134.6}) do walk(213.4, z-1.08, 217.68, z+1.08) end
 

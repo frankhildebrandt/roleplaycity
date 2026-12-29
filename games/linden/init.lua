@@ -171,6 +171,7 @@ function Game.location(world, player)
             local inside = math.abs(player.x - site.x) <= site.rx and math.abs(player.z - site.z) <= site.rz
             if inside or (player.x - site.target.x)^2 + (player.z - site.target.z)^2 < 9 then
                 if floor > 2 then return site.target.name .. " · Treppe" end
+                if floor == 1 and site.target.floorName then return site.target.name .. " · " .. site.target.floorName end
                 if floor > 0 then return site.target.name .. " · " .. floor .. ". OG" end
                 return site.target.name
             end

@@ -95,7 +95,7 @@ end
 return function(objects, origin, variants)
     objects.motelDoors = objects.motelDoors or {}
     local base = objects:group(origin)
-    local upper = Levels.upper(objects):group(origin)
+    local upper = Levels.storey(objects):group(origin)
     Levels.deck(upper, west, east, back-7.2, back+span)
     Levels.deck(upper, west-7.2, west+span, back, front)
     Levels.deck(upper, east-span, east+7.2, back, front)

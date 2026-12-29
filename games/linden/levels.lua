@@ -6,26 +6,45 @@ local Lookout = require("games.linden.island.lookout")
 local Walkways = require("games.linden.walkways.plan")
 local Levels = {}
 
--- A common height and seat index for buildings with a straight flight to the first floor.
-function Levels.upper(objects)
+-- Straight flights share a seat layer. The signed rise belongs to the individual deck.
+local function deckAt(objects, x, z)
+    if not objects or not objects.upperFloor then return end
+    for _, deck in ipairs(objects.upperFloor.decks) do
+        local origin = deck.group
+        local dx, dz = x - origin.x, z - origin.z
+        local u, v = dx*origin.c - dz*origin.s, dx*origin.s + dz*origin.c
+        if u >= deck.left and u <= deck.right and v >= deck.back and v <= deck.front then return deck end
+    end
+end
+
+local function deckPitch(objects, x, z)
+    local deck = deckAt(objects, x, z)
+    return deck and deck.pitch or Floors.pitch
+end
+
+function Levels.storey(objects)
     if not objects.upperFloor then
         local layer = {floor = 1, seats = Buckets.new(objects.size), decks = {}}
-        function layer.height(x, z) return objects.height(x, z) + Floors.pitch end
+        function layer.height(x, z)
+            return objects.height(x, z) + deckPitch(objects, x, z)
+        end
         objects.upperFloor = setmetatable(layer, {__index = objects})
     end
     return objects.upperFloor
 end
 
 -- The floor spans rooms and walks but never the open courtyard between them.
-function Levels.deck(group, left, right, back, front)
+function Levels.deck(group, left, right, back, front, pitch)
     local decks = group.world.decks
-    decks[#decks+1] = {group = group, left = left, right = right, back = back, front = front}
+    decks[#decks+1] = {group = group, left = left, right = right, back = back, front = front,
+                      pitch = pitch or Floors.pitch}
 end
 
--- The model pivot is at the top. Local +Z points down the stairs.
+-- The pivot is on the other storey. Local +Z points back to the ground floor.
 function Levels.flight(objects, item, halfWidth, landing, run)
     objects.flights = objects.flights or {}
-    table.insert(objects.flights, {item = item, halfWidth = halfWidth, landing = landing, run = run})
+    table.insert(objects.flights, {item = item, halfWidth = halfWidth, landing = landing, run = run,
+                                   pitch = deckPitch(objects, item.x, item.z)})
 end
 
 local function progress(objects, x, z)
@@ -36,24 +55,17 @@ local function progress(objects, x, z)
         local width = (dx*item.c - dz*item.s) / item.scale^2
         local down = (dx*item.s + dz*item.c) / item.scale^2 - flight.landing
         if math.abs(width) < flight.halfWidth and down > -1 and down < flight.run + 1 then
-            return math.max(0, math.min(1, 1 - down/flight.run))
+            return math.max(0, math.min(1, 1 - down/flight.run)), flight.pitch
         end
     end
 end
 
--- Validate upper-floor props and saved positions against the same rotated layout.
+-- Validate props and saved positions against the same rotated layout.
 function Levels.supports(objects, level, x, z)
     if not objects or not objects.upperFloor then return false end
     local rise = progress(objects, x, z)
     if rise then return (level == 3 and rise > 0 and rise < 1) or (level == 1 and rise == 1) end
-    if level ~= 1 then return false end
-    for _, deck in ipairs(objects.upperFloor.decks) do
-        local origin = deck.group
-        local dx, dz = x - origin.x, z - origin.z
-        local u, v = dx*origin.c - dz*origin.s, dx*origin.s + dz*origin.c
-        if u >= deck.left and u <= deck.right and v >= deck.back and v <= deck.front then return true end
-    end
-    return false
+    return level == 1 and deckAt(objects, x, z) ~= nil
 end
 
 function Levels.same(a, b)
@@ -83,9 +95,12 @@ function Levels.rise(objects, level, x, z)
         local site, _, v = Walkways.locate(x, z)
         if site then return Walkways.rise(site, v) end
     end
-    if level == 3 then
-        local rise = progress(objects, x, z)
-        if rise then return rise * Floors.pitch end
+    if level == 1 then
+        local deck = deckAt(objects, x, z)
+        if deck then return deck.pitch end
+    elseif level == 3 then
+        local rise, pitch = progress(objects, x, z)
+        if rise then return rise * pitch end
     end
     local pitch, left, t = stairs(objects, x, z)
     if level <= 2 then return level * pitch end

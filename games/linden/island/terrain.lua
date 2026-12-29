@@ -7,7 +7,7 @@ local grade = require("games.linden.island.grade")
 local buildings = require("games.linden.island.buildings")
 local Forecourts = require("games.linden.island.forecourts")
 local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
-local Terrain = {step = 2, sea = -3}
+local Terrain = {step = 2, sea = -3, bed = require("games.linden.island.cellar").bed}
 
 local function fade(t)
     t = min(1, max(0, t))

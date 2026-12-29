@@ -78,7 +78,10 @@ function World:trace(from, to, padding, ignore)
         local steps = math.ceil(math.sqrt(dx*dx + dz*dz) * 2)
         for i = 1, math.floor(steps * first) do
             local t = i / steps
-            if from.y + t * dy < self:height(from.x + t * dx, from.z + t * dz) + padding then
+            local x, z = from.x + t * dx, from.z + t * dz
+            local height = self:height(x, z)
+            if self.terrain.bed then height = self.terrain.bed(x, z, height) end
+            if from.y + t * dy < height + padding then
                 return (i - 1) / steps
             end
         end

@@ -48,6 +48,7 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 24 | [Zwillingshaus](lotsenreihe.md) | Stadtring Ost | 45 |
 | 25 | [Gängeviertel](gaengeviertel.md) | Stadtring Ost | 29 |
 | 26 | [Wäscherei Wattfein](waescherei.md) | Osttor | 5 |
+| 27 | [Pizzeria Glutmöwe](pizzeria.md) | Färbergasse | 28 |
 
 In der **Wäscherei Wattfein** gegenüber dem Autohaus könnt ihr an der Theke Wäsche annehmen und ausgeben. Die Wagen lassen sich samt Ladung durch die Schiebetür zwischen Waschraum und Trockenraum tragen.
 

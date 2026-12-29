@@ -64,4 +64,9 @@ home("gaengeviertel", "Gängeviertel", "Gangtreffs im Seilerhof und Zinkhof", 21
 
 venues[#venues + 1] = venue("waescherei", "Wäscherei Wattfein", "Osttor · Annahme und Ausgabe", 244, 23, 6.1, 180, 0, -.18)
 
+local pizzeria = venue("pizzeria", "Pizzeria Glutmöwe", "Färbergasse · Holzofen und Weinkeller",
+                       41, 188, 6.8, -90, 0, -0.14)
+pizzeria.fixed, pizzeria.floorName = true, "Weinkeller"
+venues[#venues + 1] = pizzeria
+
 return venues

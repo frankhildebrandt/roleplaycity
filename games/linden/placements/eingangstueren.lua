@@ -1,5 +1,6 @@
 -- Thresholds in the shell's local frame. A positive swing opens towards local +Z, zero slides.
 local entrances = {
+    pizzeria_haus = {w = 2.36, h = 2.634, style = "oak", swing = -1},
     moewenhof_haus = require("games.linden.placements.moewenhof.doors").entrance,
     speicher_haus = require("games.linden.placements.speicher.doors").entrance,
     lichtflut_haus = require("games.linden.placements.lichtflut.doors").entrance,

@@ -77,6 +77,7 @@ function Ground.patch(p)
             local y, biome, distance = Terrain.sample(x, z)
             count = count + 1
             beds[count], shores[count] = y, distance
+            if p.near then y = Terrain.bed(x, z, y) end
             local rgb = color(x, z, biome)
             if biome ~= "sea" then dry = true end
             if detailed then
