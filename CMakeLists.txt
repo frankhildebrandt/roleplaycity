@@ -127,7 +127,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               look lookout activation corners nature materials facades visibility accessories cosmetics doors profiles economy
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion prop_catalog gestures
-              avenue_crowns sea gardens
+              avenue_crowns sea gardens alleys
               neighbours collection footwear
               outfit_layers separates wardrobe_fit
               stege swimwear
@@ -147,7 +147,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
 endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
-set_tests_properties(coastline traces stege inselgut PROPERTIES TIMEOUT 90)
+set_tests_properties(coastline traces stege inselgut gardens alleys PROPERTIES TIMEOUT 90)
 set_tests_properties(footwear PROPERTIES TIMEOUT 240)
 set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
