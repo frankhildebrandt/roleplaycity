@@ -72,6 +72,25 @@ local wood = Materials.palette(Materials.planks, {frame = 0x6b4630, boards = {0x
 
 `glass` spiegelt Himmel und Umgebung. `lit` zeigt nach Einbruch der Dunkelheit ein warm beleuchtetes Zimmer. `lacquer` ist Autolack. GLB-Modelle behalten ihre eigenen Texturen.
 
+### Durchsichtige Scheiben
+
+`pane` ist klares Glas für Schaufenster, Vitrinen und Türen. Eine Scheibe ist ein dünner Kasten in einer gewöhnlichen `Geometry` und braucht keinen eigenen Aufruf:
+
+```lua
+g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
+```
+
+- Von vorn bedeckt das Spiegelbild gut drei Prozent, bei flachem Blick bis zu 60. Draußen zeigt es Himmel und Straße, drinnen den beleuchteten Raum. Die Farbe tönt nur das Spiegelbild, eine dunkle schwächt es ab.
+- Die Scheibe wirft keinen Schatten und hält weder Licht noch Regen auf. Ein Glasdach braucht deshalb eigene Sprossen oder ein zweites, deckendes Bauteil.
+- Der Renderer zeichnet alle Scheiben nach der Umgebung und den Figuren, die fernste zuerst. Er sortiert ganze Meshes. Stehen in einem Mesh mehrere Scheiben hintereinander, zählt die Reihenfolge der Aufrufe, der Unterschied ist kaum zu sehen.
+- Begehbar wird ein Durchgang dadurch nicht. Kollision kommt wie bei jeder Wand aus dem Weltmodell.
+- An Gegenständen in der Hand und in GLB-Modellen gibt es das Material nicht. Die OpenGL-Referenz lässt Scheiben weg.
+- Drei Schaufenster in Klint kosteten bei 2.560 × 1.600 Pixeln 0,2 bis 0,4 ms, am meisten formatfüllend aus einem Laden mit Lampen.
+
+### Leuchtende Schriftzüge
+
+`font:sign(text, x, y, z, size, yaw, rgb, tracking, glow)` schreibt einen Schriftzug in die Welt. Mit `glow` leuchten die Buchstaben, sobald die Laternen angehen: 2 bis 4 passt zu Neonröhren und Leuchtbuchstaben, ohne Angabe bleibt die Schrift angemalt. Den Hof darum erzeugt der [Lichtschein](#schein-stimmung-und-lichtkegel). Ohne HDR ändert sich nichts. Die Wand darunter beleuchtet die Schrift nicht, dafür gehört eine schwache [Lampe](#lampen) davor.
+
 Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es beschreibt Farbe, Höhe, Rauheit und Verschattung eines Punkts mit den [Grundmustern](../shaders/patterns.glsl). Die Kanten müssen sich nahtlos wiederholen. Trage es in [bake.fs](../shaders/bake.fs) und am Ende der beiden oben verlinkten Listen ein und erhöhe die Anzahl der Lagen in [materials.cpp](../native/graphics/materials.cpp). `test materials` vergleicht die Listen, `check3d materials` zeigt jedes Material auf Boden, Wand, Pfeiler und Kugel.
 
 ## Glanz und Materialkarten

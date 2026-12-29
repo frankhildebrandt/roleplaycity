@@ -14,6 +14,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | world.vs | world.fs | Frame, Draw 2192 | Frame, Draw 48 | Szene oder Spiegelbild |
 | world.vs | transition.fs | Frame, Draw 2192 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
 | world.vs | canopy.fs | Frame, Draw 2192 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
+| world.vs | pane.fs | Frame, Draw 2192 | Frame, Draw 48 | Klares Glas über der fertigen Szene, schreibt weder Tiefe noch Bewegung oder Eigenfarbe |
 | caster.vs | cover.fs | Frame, Draw 2192 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2192 | keine | Tiefe |
 | person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
@@ -40,7 +41,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | temporal.fs | keine | Draw 16 | RGBA16_FLOAT in Fenstergröße, danach post.fs, nur mit TAA |
 | screen.vs | post.fs | keine | Draw 224 | SDR |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
-| ink.vs | ink.fs | Draw 64 | keine | HUD oder Schilder |
+| ink.vs | ink.fs | Draw 64 | Draw 16 | HUD oder Schilder |
 
 - Für `Frame` bleibt die Feldfolge aus `frame.glsl`. `pass` ist 0 für die Welt samt Spiegelbild,
   1 für Schatten und Abdeckung, 2 für das Studio und 3 für das Studio mit Schatten.

@@ -108,17 +108,17 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _39 [[
     float4 param = _39.viewProjection * float4(out.offset, 1.0);
     float4 _177 = clipPosition(param, _39);
     out.gl_Position = _177;
-    bool _181 = _84.surface == 0;
-    bool _193;
-    if (_181)
+    int _184;
+    if (_84.surface == 0)
     {
-        _193 = int((in.vertexColor.w * 255.0) + 0.5) == 7;
+        _184 = int((in.vertexColor.w * 255.0) + 0.5);
     }
     else
     {
-        _193 = _181;
+        _184 = 0;
     }
-    if (_193)
+    int tag = _184;
+    if ((tag == 7) || (tag == 62))
     {
         out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
     }

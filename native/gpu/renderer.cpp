@@ -207,8 +207,10 @@ class Renderer {
         cube.reset();
     }
 
+    // Panes cover the finished scenery and figures. Light in the air lies in front of both.
     void halos() {
         submit();
+        list.glaze({scene().recorder});
         scene().recorder.halos(scene().lamps, scene().skyline);
     }
 
@@ -287,7 +289,7 @@ class Renderer {
     void particles(const Geometry& geometry) {
         if (!geometry.mesh()) return;
         submit();
-        scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), true);
+        scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), Layer::weather);
     }
 
     void group(rpc::StaticModel& asset, const rpc::ObjectGroups::Batch& batch) {
@@ -302,6 +304,7 @@ class Renderer {
     void submit() { list.submit({scene().recorder}); }
     void finish() {
         submit();
+        list.glaze({scene().recorder});
         scene().targets.finish();
     }
 

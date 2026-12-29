@@ -212,7 +212,7 @@ function Scene:render(player, actors, camera, time, guides)
     self:colorPass(player, actors, camera, time, climate)
     if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate, camera) end
     if style.scenery.labels then
-        overlay.beginSigns(camera.eye.x, camera.eye.y, camera.eye.z)
+        overlay.beginSigns(camera.eye.x, camera.eye.y, camera.eye.z, climate and climate.lamps)
         for _, cell in ipairs(self.tiles:view().labels) do
             style.scenery.labels(self.fonts, cell, self.world.open, self.world)
         end

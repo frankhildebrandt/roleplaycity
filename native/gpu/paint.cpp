@@ -41,7 +41,9 @@ void Painter::screen(std::span<Ink> vertices, Atlas atlas) const {
 }
 
 // Subtract the eye before adding glyph offsets. All letters share a single physical sign plane.
-void Painter::sign(std::span<Ink> vertices, Atlas atlas, Vector3 center, float scale, float yaw) const {
+// Glow is the light that lit letters add after dusk, as a multiple of their colour.
+void Painter::sign(std::span<Ink> vertices, Atlas atlas, Vector3 center, float scale, float yaw,
+                   float glow) const {
     if (vertices.empty()) return;
     const auto origin = center - (signEye ? *signEye : eye());
     const float dx = scale * std::cos(yaw), dz = -scale * std::sin(yaw);
@@ -49,7 +51,7 @@ void Painter::sign(std::span<Ink> vertices, Atlas atlas, Vector3 center, float s
         auto& p = vertex.position;
         p = {origin.x + p.x * dx, origin.y - p.y * scale, origin.z + p.x * dz};
     }
-    paint(vertices, atlas, true, testDepth);
+    paint(vertices, atlas, true, testDepth, 1 + glow * dusk);
 }
 
 void Painter::line3d(float x, float y, float z, float bx, float by, float bz, uint32_t rgb) const {

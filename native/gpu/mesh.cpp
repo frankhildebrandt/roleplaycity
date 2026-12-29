@@ -156,8 +156,9 @@ MeshBuffer::MeshBuffer(const Mesh& mesh, std::span<const float> joints,
 }
 
 void MeshBuffer::draw(SDL_GPURenderPass* pass, uint32_t instances, Range range) const {
-    const auto first = range == Range::foliage ? count - foliage : 0;
-    const auto end = range == Range::opaque ? count - foliage : count;
+    const auto leaves = count - panes - foliage, glass = count - panes;
+    const auto first = range == Range::foliage ? leaves : range == Range::panes ? glass : 0;
+    const auto end = range == Range::opaque ? leaves : range == Range::foliage ? glass : count;
     if (first == end) return;
     const SDL_GPUBufferBinding vertex{vertices.get(), 0};
     if (!vertex.buffer || !instances) return;

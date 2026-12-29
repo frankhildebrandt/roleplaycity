@@ -44,8 +44,10 @@ vec3 position;
 
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
-// Only the two foliage tags are submitted to the dedicated cutout pipeline.
-#if defined(RPC_GPU) && defined(RPC_CUTOUT) && !defined(RPC_FADE)
+// Only the two foliage tags are submitted to the dedicated cutout pipeline, and only clear panes to their own.
+#if defined(RPC_PANE)
+    return 0x3e;
+#elif defined(RPC_GPU) && defined(RPC_CUTOUT) && !defined(RPC_FADE)
     return tint.a < (float(0x20 + NEEDLES) - 0.5) / 255.0 ? 0x20 + LEAVES : 0x20 + NEEDLES;
 #else
     return surface == 0 ? int(tint.a * 255.0 + 0.5) : -1;
@@ -106,6 +108,7 @@ vec3 roomLight() {
 }
 
 #include "sea.glsl"
+#include "panes.glsl"
 #include "immersion.glsl"
 
 void main() {
@@ -138,6 +141,12 @@ void main() {
         finalColor = vec4(exposed(airColor(-v)), 1.0);
         return;
     }
+#ifdef RPC_PANE
+    finalColor = clearPane(normalize(normal), v, dist);
+    return;
+#elif !defined(RPC_GPU)
+    if (tagged(0x3e)) discard;
+#endif
     stepX = dFdx(offset);
     stepY = dFdy(offset);
     if (tagged(0x07)) {

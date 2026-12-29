@@ -4,6 +4,7 @@
 
 #include <array>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -20,7 +21,7 @@ class Typeface {
     float width(const std::string& text, float size, float spacing) const;
     void draw(const std::string& text, float x, float y, float size, uint32_t rgb, float spacing);
     void sign(const std::string& text, float x, float y, float z, float size, float yaw, uint32_t rgb,
-              float tracking);
+              float tracking, std::optional<float> glow);
 
   private:
     void layout(const std::string& text, Vector2 start, float size, Color tint, float spacing);
