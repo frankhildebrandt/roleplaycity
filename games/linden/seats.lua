@@ -66,6 +66,7 @@ end
 
 -- Reserve other players' return spots even when their seated bodies are elsewhere.
 local function vacant(world, player, players, x, z, radius)
+    if world.restricted and world.restricted(player, x, z) then return false end
     if world:blocked(x, z, radius) then return false end
     local floor = world.level or 0
     if floor == 0 and world.vehicles and world.vehicles:blocked(x, z, radius) then return false end

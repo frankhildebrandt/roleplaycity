@@ -45,6 +45,8 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
     local rx = abs(c)*width + abs(s)*depth
     local rz = abs(s)*width + abs(c)*depth
     local world = fleet.world
+    local driver = world.restricted and world.players[car.driver]
+    if driver and world.restricted(driver, x+c*spec.seatX+s*spec.seatZ, z-s*spec.seatX+c*spec.seatZ) then return true end
     if max(abs(x) + rx, abs(z) + rz) > world.grid.edge then return true end
     if world.terrain and submerged(world.terrain, x, z, c, s, width, depth) then return true end
     for _, other in ipairs(fleet.list) do

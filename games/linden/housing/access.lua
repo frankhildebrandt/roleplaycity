@@ -55,7 +55,11 @@ function Access.bind(service)
     end
     world.restricted = function(player, x, z)
         local flat = Homes.at(x, z)
-        return flat and Homes.at(player.x, player.z) ~= flat and Access.restricted(service, player, flat)
+        local visit = service.bell.visits[player]
+        if not flat and not visit then return false end
+        local current = Homes.at(player.x, player.z)
+        if visit and visit.accepted and current == visit.flat then visit.inside = true end
+        return flat and current ~= flat and Access.restricted(service, player, flat)
     end
     return doors
 end

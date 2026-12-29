@@ -77,8 +77,14 @@ reboot:leave(key)
 key = reboot:join(2, other.name, true)
 assert(Access.role(reboot.service, key, flat) == "occupied" and not next(reboot:lease(flat).keys))
 reboot:leave(tenant)
+local publish = reboot.store.writeGroup
+reboot.store.writeGroup = function() return false end
 tenant = reboot:join(3, owner.name, true)
+assert(Access.role(reboot.service, tenant, flat) == "occupied" and reboot.service.retired[identity(owner)])
+reboot.store.writeGroup = publish
+reboot:advance(60)
 assert(Access.role(reboot.service, tenant, flat) == "free" and #reboot.world.dynamic.moved == 0)
+assert(not next(reboot.service.retired) and not Fixture.new(reboot.store):lease(flat).tenant)
 
 -- Simultaneous leases use the four exact posted prices, including the more expensive rear house.
 local names = {"Nora", "Emil", "Mira", "Paul"}

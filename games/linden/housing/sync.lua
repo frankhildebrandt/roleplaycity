@@ -22,7 +22,8 @@ end
 local function close(service, flat)
     local door = service.doors[flat.id]
     local sim = service.sim
-    if sim.world.open[door.id] and not sim.world:toggle(door, sim.players, sim.game.radius) then
+    if sim.world.open[door.id] then
+        sim.world:toggle(door, sim.players, sim.game.radius)
         service:closeSoon(door)
     end
 end

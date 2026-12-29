@@ -53,7 +53,10 @@ function Fleet:nearest(player)
             nearest, best = car, distance
         end
     end
-    if nearest and not nearest.driver then return nearest end
+    if not nearest or nearest.driver then return end
+    local spec = nearest.spec
+    if self.world.restricted and self.world.restricted(player, Chassis.point(nearest, spec.seatX, spec.seatZ)) then return end
+    return nearest
 end
 
 local function occupied(world, players, player, x, z)
@@ -76,7 +79,8 @@ local function exit(fleet, car, player, players)
         local u = point[1] * (spec.halfWidth + 0.445)
         local v = u == 0 and point[2]*(spec.halfLength+0.46) or spec.seatZ + point[2]
         local x, z = Chassis.point(car, u, v)
-        if not fleet:blocked(x, z, radius) and not fleet.world:blocked(x, z, radius)
+        if not (fleet.world.restricted and fleet.world.restricted(player, x, z))
+            and not fleet:blocked(x, z, radius) and not fleet.world:blocked(x, z, radius)
             and not occupied(fleet.world, players, player, x, z) and visible(fleet.world, car, x, z) then return x, z end
     end
 end

@@ -58,6 +58,7 @@ function Furniture.clear(sim, flat, index, piece)
         end
     end
     if not box then return true end
+    if world.vehicles:blocked(box.x, box.z, math.sqrt(box.rx^2+box.rz^2)) then return false end
     return not world.dynamic:visit(box.x-box.rx, box.z-box.rz, box.x+box.rx, box.z+box.rz, function(other)
         return other.object.slot ~= slot and other.y < box.y+box.h and other.y+other.h > box.y
     end)

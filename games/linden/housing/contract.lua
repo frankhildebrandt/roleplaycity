@@ -31,9 +31,11 @@ local function furnish(service, player, flat, draft, slot, id)
     if (player.state.floor or 0) ~= 0 or Homes.at(player.x, player.z) ~= flat then return "inside" end
     local index, piece = tonumber(slot), Furniture.byId[id]
     if not flat.slots[index] or tostring(index) ~= slot or not piece and id ~= "empty" then return "invalid" end
+    local status = piece and "placed" or "removed"
+    if draft.items[index] == (piece and piece.id) then return status end
     if not Furniture.clear(service.sim, flat, index, piece) then return "blocked" end
     draft.items[index] = piece and piece.id
-    return piece and "placed" or "removed", draft
+    return status, draft
 end
 
 -- Only the server chooses the price, the duration, the tenant and the model's actual placement.

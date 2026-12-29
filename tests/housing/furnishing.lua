@@ -37,6 +37,10 @@ for _, action in ipairs({"set 0 chair", "set 1 unknown", "set 4 stool", "set 01 
     f:send(owner, flat, action, "invalid")
 end
 f:send(owner, flat, "set 1 chair", "placed")
+local placed = f:lease(flat)
+f:send(owner, flat, "set 1 chair", "placed")
+f:send(owner, flat, "set 2 empty", "removed")
+assert(f:lease(flat) == placed)
 use(peer, "sit")
 local chair = peer.seatObject
 assert(chair.shape.id == "motel_sessel")

@@ -150,9 +150,14 @@ function Service:update(tick)
         local flat = Homes.at(player.x, player.z)
         if flat and Access.restricted(self, player, flat) then Access.exit(self.sim, player, flat) end
     end
+    local world = self.sim.world
     for door, deadline in pairs(self.closers) do
-        if not self.sim.world.open[door.id] or tick >= deadline
-            and self.sim.world:toggle(door, self.sim.players, self.sim.game.radius) then self.closers[door] = nil end
+        local state = world.doorState and world.doorState[door.id]
+        if world.open[door.id] then
+            if tick >= deadline then world:toggle(door, self.sim.players, self.sim.game.radius) end
+        elseif not state or state.phase == 0 then
+            self.closers[door] = nil
+        end
     end
 end
 
