@@ -1,5 +1,6 @@
 local controls = require("games.linden.controls")
 local Input = require("tests.admin.input")
+require("tests.packages.panel")(Input.new())
 local ui = Input.new()
 local f, me, inbox = ui.f, ui.me, ui.inbox
 

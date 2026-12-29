@@ -68,7 +68,7 @@ return function(world, camera, ownCar)
     end
     world:solids(math.min(eye.x, finish.x), math.min(eye.z, finish.z),
         math.max(eye.x, finish.x), math.max(eye.z, finish.z), test)
-    for _, car in pairs(world.vehicles.list) do
+    for _, car in pairs(world.vehicles and world.vehicles.list or {}) do
         if car.id ~= ownCar then
             test({x=car.x, y=car.y, z=car.z, w=2*car.spec.halfWidth, d=2*car.spec.halfLength,
                 h=car.spec.height, cos=math.cos(car.yaw), sin=math.sin(car.yaw), car=car})

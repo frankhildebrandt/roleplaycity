@@ -9,7 +9,9 @@ local directory = assert(arg[3])
 assert(directory:match("/test%-admissions$") and directory == os.getenv("RPC_ADMISSIONS"))
 assert(not pcall(Server.new, Game, {host = "0.0.0.0", port = 0}))
 local address = "127.0.0.1"
-local memory = {profiles = {}}
+local memory = {profiles = {}, directory = directory}
+local liveFile = directory .. "/live-packages.txt"
+os.remove(liveFile)
 function memory:write(name, data) self.profiles[name] = data return true end
 function memory:read(name) return self.profiles[name] end
 local server = Server.new(Game, {host = address, port = 0, characters = true, profiles = memory})
@@ -82,6 +84,8 @@ await(member, function() return member.profile.created end)
 assert(not member.profile.reset and member.profile.name == "Nova Ludwig")
 assert(roles().leadership and not roles().team and not roles().support)
 require("tests.admin.admissions")(server, member, name, path, write, await)
+require("tests.packages.admissions")(server, member, name, path, write, await, connect)
+os.remove(liveFile)
 
 local function restart(status)
     await(member, function() return server.sim.tick >= (server.sim.players[member.id].nextEdit or 0) end)

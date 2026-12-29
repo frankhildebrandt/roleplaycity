@@ -7,7 +7,7 @@ return function(client)
     end
     local admin = session.inbox and session.inbox.admin
     return {
-        me = me, inbox = session.inbox, world = client.world, players = session.players,
+        me = me, inbox = session.inbox, packages = session.packages, world = client.world, players = session.players,
         stamp = client.world.environment and client.world.environment.stamp,
         profileError = client.editor and client.editor.failure,
         location = (client.hud.device or admin and admin.debug) and game.location(client.world, me),
