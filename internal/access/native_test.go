@@ -31,7 +31,7 @@ func TestNative(t *testing.T) {
 	x.game.Close()
 
 	// Two clients now walk through both checkpoints at the server’s fixed movement speed.
-	ctx, cancel := context.WithTimeout(t.Context(), 35*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), 55*time.Second)
 	defer cancel()
 	server := exec.CommandContext(ctx, binary, "--port", strconv.Itoa(gamePort))
 	server.Dir = root

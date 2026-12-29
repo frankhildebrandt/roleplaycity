@@ -7,6 +7,7 @@ local furnish = {
 
 return function(objects)
     local first = #objects.all + 1
+    require("games.linden.placements.ironhook")(objects)
     for _, site in ipairs(stores) do furnish[site.id](objects, site.origin) end
     for i = first, #objects.all do objects.all[i].fixed = true end
 end

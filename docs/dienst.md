@@ -3,6 +3,7 @@
 Mit **K** wechselst du in der Umkleide deiner Fraktion zwischen Uniform und deinem letzten privaten Outfit. Der Spielserver prüft Position, Etage, Zugehörigkeit und Rang. Der Wechsel ist nur im Stehen und mit freien Händen möglich. Die Geschäfte führen keine Uniformen. Während des Diensts zeigt **I** das private Outfit als Liste, die Vorschau zeigt die Uniform.
 
 - In der **Stadtwache** geht es am Haupteingang links über den Treppenabsatz in den ersten Stock zur Umkleide mit 15 Spinden und zwei Bänken.
+- In **Ironhook Field** führt der Eingang **Staff Only** am Polizeischalter zum **Locker Room**. Eingereiste Figuren mit Polizeizuweisung können dort auch in Zivil hinein. Der Zugang zur Waffenkammer setzt den aktiven Dienst oder die Teamrolle voraus. Die Schränke sind Kulisse.
 - Im **Krankenhaus** biegst du vor dem Empfang rechts in den Ostflügel ab. Links hinter dem Pflanzkübel liegt Raum **05 Umkleide** mit drei Spinden und Spiegel.
 
 ## Ränge auf Lindenholm

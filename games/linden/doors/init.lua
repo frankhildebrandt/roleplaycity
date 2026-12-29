@@ -1,3 +1,4 @@
+local Clearance = require("games.linden.klint.airport.clearance")
 local Motion = require("games.linden.doors.motion")
 local Permissions = require("engine.permissions")
 local Acts = require("games.linden.activities")
@@ -24,6 +25,7 @@ end
 
 -- A runner must let an oncoming panel clear the approach or sliding pocket first.
 function Doors.waiting(world, player, dx, dz, radius)
+    if Clearance.blocked(world, player, dx, dz, radius) then return true end
     if not world.opening then return false end
     for door in pairs(world.opening) do
         local u, v = localPoint(door, player.x, player.z)
@@ -63,17 +65,20 @@ local function approaching(door, player, radius)
 end
 
 -- A manual opening lasts while its operator waits on the original side of the door.
-local function held(door, state, players)
+local function held(world, door, state, players)
     local player = state.holder
     if not player then return false end
     local u, v = localPoint(door, player.x, player.z)
-    if players[player.id] == player and not player.flight and (player.state.floor or 0) == 0
+    if players[player.id] == player and (not door.access or Clearance.allowed(world,player,door))
+        and not player.flight and (player.state.floor or 0) == 0
         and u*u + v*v < 2.5^2 and v * state.side > 0 then return true end
+    if door.access and not Clearance.allowed(world,player,door) then state.remaining = 0 end
     state.holder = nil
 end
 
 function Doors.toggle(world, player, players, door, radius)
-    if door.teamOnly and not Permissions.allows(player, "airportDoors") then return false end
+    if door.access and not Clearance.allowed(world,player,door) then return false end
+    if door.teamOnly and not Permissions.allows(player,"airportDoors") and not (door.custody and Clearance.staff(player)) then return false end
     if door.leaves and occupied(door, players, radius) then return false end
     if not world:toggle(door, players, radius) then return false end
     if door.automatic then
@@ -94,12 +99,16 @@ local function automatic(world, door, players, radius, dt)
     if state.ignore and (players[state.ignore.id] ~= state.ignore
         or not approaching(door, state.ignore, radius)) then state.ignore = nil end
     for _, player in pairs(players) do
-        if player ~= state.ignore and approaching(door, player, radius) then approachingDoor = player break end
+        if player ~= state.ignore and approaching(door, player, radius)
+            and (not door.access or Clearance.allowed(world,player,door)) then
+            approachingDoor = player
+            break
+        end
     end
     if not approachingDoor and not world.open[door.id] and state.phase == 0 then return end
     local busy = occupied(door, players, radius)
     if world.open[door.id] then
-        if approachingDoor or busy or held(door, state, players) then
+        if approachingDoor or busy or held(world, door, state, players) then
             state.remaining = delay
         else
             state.remaining = (state.remaining or delay) - dt
@@ -114,7 +123,7 @@ end
 -- An unattended checkpoint relocks as soon as the last passenger clears its panels.
 local function attended(door, players)
     for _, player in pairs(players) do
-        if Permissions.allows(player, "airportDoors") and not player.flight
+        if (Permissions.allows(player,"airportDoors") or door.custody and Clearance.staff(player)) and not player.flight
             and (player.x-door.x)^2 + (player.z-door.z)^2 < 6^2 then return true end
     end
     return false

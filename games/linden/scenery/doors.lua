@@ -2,6 +2,7 @@ local Leaf = require("games.linden.doors.leaf")
 local Materials = require("games.linden.scenery.materials")
 local Doors = {}
 local palettes = {
+    privacy = {0x253c3c, 0x345551, 0x557670, 0xb9b6a8},
     quay = {0x173e39, 0x296556, 0x54737a, 0xe9b86c},
     oak = {0x553229, 0x8c5340, 0x597786, 0xe4b263},
     blue = {0x21384e, 0x345672, 0x617f91, 0xe9b86c},
@@ -31,7 +32,7 @@ local function panel(door, leaf)
     for _, side in ipairs({-1, 1}) do
         local bottom = door.swing == 0 and 0.22 or 0.72
         local height = h - bottom - 0.112
-        g:box(0, bottom + height/2, side * 0.055, w - 0.184, height, 0.016, Materials.glass + glass)
+        g:box(0, bottom + height/2, side * 0.055, w - 0.184, height, 0.016, door.cubicle and paint or Materials.glass + glass)
         if door.style == "clinic" then
             g:box(0, 1.266, side * 0.066, w - 0.18, 0.2, 0.012, metal)
             for _, y in ipairs({1.101, 1.426}) do

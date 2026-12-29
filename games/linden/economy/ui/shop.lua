@@ -84,7 +84,7 @@ function Shop.layout(ui, l)
     l.basket = Layout.box(s.x, s.y, s.w, s.h-l.bar-2*g)
     l.totalY = s.y+s.h-l.bar-2*g-(l.small and 17 or 31)
     local top = s.y + (l.small and 39 or 64)
-    local step = math.min(l.small and 60 or 84, (l.totalY-top-(l.small and 22 or 42))/4)
+    local step = math.min(l.small and 60 or 84, (l.totalY-top-(l.small and 22 or 42))/math.max(4, #site.stock))
     l.lines = {}
     for _, id in ipairs(site.stock) do
         local count = ui.cart[id]

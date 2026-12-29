@@ -167,6 +167,18 @@ function art.tide()
     overlay.circle(6, -6, 2, lemon)
 end
 
+for _, pack in ipairs(require("games.linden.economy.cigarettes")) do
+    local color = pack.color
+    art[pack.id] = function()
+        overlay.rect(-13, -20, 26, 40, 2, 0xe5d6b2)
+        overlay.rect(-13, -20, 26, 6, 1, color)
+        quad(-13, -13, 0, -6, 0, 3, -13, -4, color)
+        quad(13, -13, 0, -6, 0, 3, 13, -4, color)
+        overlay.circle(0, -2, 3, 0xd9a650)
+        overlay.rect(-11, 12, 22, 5, 1, color)
+    end
+end
+
 function art.pack()
     overlay.arc(0, -12, 8, 3, 180, 360, 0xe3b272)
     overlay.rect(-19, 1, 38, 15, 4, 0x997345)

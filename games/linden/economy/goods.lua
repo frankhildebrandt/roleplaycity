@@ -22,6 +22,10 @@ local Goods = {
     {id = "leuchtfeuer", name = "Pizza Leuchtfeuer", price = 1300, grams = 520, w = 2, food = 60},
 }
 
+for _, pack in ipairs(require("games.linden.economy.cigarettes")) do
+    Goods[#Goods+1] = pack
+end
+
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     Goods[good.id] = good
