@@ -18,7 +18,7 @@ for _, id in ipairs({"pack", "locker"}) do
     Catalog.goods[#Catalog.goods+1] = {
         id = id, title = id == "pack" and bag.name or "Fachschlüssel",
         detail = id == "pack" and "Zusätzlicher Stauraum" or "Schließfach am Motel",
-        value = bag.slots .. " Plätze",
+        value = (bag.columns * 2) .. " Felder",
     }
 end
 for i, spec in ipairs(vehicles) do

@@ -1,4 +1,4 @@
-local Power = require("games.linden.vehicles.power")
+local profiles = require("games.linden.vehicles.power.profiles")
 local Packet = {}
 local Fleet = require("games.linden.admin.fleet")
 local floor, abs, char = math.floor, math.abs, string.char
@@ -90,7 +90,8 @@ local function read(data, i, receiver)
         if abs(a) > 32767 or abs(d) > 32767 or speed < -5 or speed > 20 or abs(steer) > 0.62 then return end
         local engine = data:byte(i+1) * 256 + data:byte(i+11)
         local gear, rpm = floor(engine / 4096) - 1, (engine % 4096) * 5
-        local spec = Power.spec(object)
+        local model = Fleet.extra(id) and Fleet.kind(id) or object.kind
+        local spec = profiles[model or 1]
         if gear > spec.gears or rpm > spec.redline + 2.5 then return end
         return object, {x = x, y = y, z = z, driver = owner, gear = gear, rpm = rpm,
             yaw = a / angle, speed = speed, steer = steer, wheel = d / angle}

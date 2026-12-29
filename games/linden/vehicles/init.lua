@@ -8,18 +8,25 @@ local Fleet = {drawDamage = require("games.linden.vehicles.damage").draw}
 Fleet.__index = Fleet
 local radius, reach = 0.32, 2.5
 
+-- Parked and temporary cars start with the same powertrain and undamaged chassis.
+function Fleet:add(id, kind, pose, yaw)
+    local car = {
+        id = id, kind = kind, model = pose.model or 1, spec = models[kind],
+        x = pose.x, z = pose.z, y = pose.y or self.world:height(pose.x, pose.z),
+        yaw = yaw, speed = 0, steer = 0, wheel = 0, roof = 0, crank = 0,
+        energy = 1, damage = 0, dents = 0, gear = 0, rpm = 0,
+    }
+    Tuning.apply(car, Tuning.stock)
+    self.list[id] = car
+    return car
+end
+
 function Fleet.new(world)
-    local list = {}
+    local fleet = setmetatable({world = world, list = {}}, Fleet)
     for id, spot in ipairs(parking) do
-        list[id] = {
-            id = id, model = spot.model or 1, kind = spot.kind or 1, spec = models[spot.kind or 1],
-            x = spot.x, z = spot.z, y = world:height(spot.x, spot.z), roof = 0, crank = 0,
-            energy = 1, damage = 0, dents = 0, gear = 0, rpm = 0,
-            yaw = math.rad(spot.yaw), speed = 0, steer = 0, wheel = 0,
-        }
-        Tuning.apply(list[id], Tuning.stock)
+        fleet:add(id, spot.kind or 1, spot, math.rad(spot.yaw))
     end
-    return setmetatable({world = world, list = list}, Fleet)
+    return fleet
 end
 
 function Fleet:blocked(x, z, radius)

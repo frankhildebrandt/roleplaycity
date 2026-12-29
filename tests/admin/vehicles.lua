@@ -42,6 +42,8 @@ for kind, spec in ipairs(Catalog) do
     assert(not fleet:blocked(p.x, p.z, Game.radius))
     sync()
     local copy = receivers[1].world.vehicles.list[car.id]
+    assert(car.energy == 1 and car.damage == 0 and car.gear == 0 and car.rpm == 0)
+    assert(copy.energy == 1 and copy.damage == 0 and copy.dents == 0)
     assert(copy.spec == car.spec and math.abs(copy.x-car.x) < 0.001 and math.abs(copy.z-car.z) < 0.001)
     assert(#sender.records == count + 1 and packets[#packets].reliable)
     if old then
@@ -58,9 +60,14 @@ local guest = f:join(2, "West")
 guest.x, guest.z = p.x, p.z
 assert(not fleet:nearest(guest))
 guest.x, guest.z = 8, 10
+old.energy, old.damage, old.dents = 0.63, 0.24, 0x3210
 users[2], receivers[2] = guest, observer()
 sync()
 assert(receivers[2].cars[old.id].spec == old.spec)
+for _, receiver in ipairs(receivers) do
+    local copy = receiver.cars[old.id]
+    assert(copy.energy == old.energy and copy.damage == old.damage and copy.dents == old.dents)
+end
 assert(fleet:use(p, sim.players))
 f:admin(p, "vehicle 5", "busy")
 f:admin(p, "flight noclip", "busy")
@@ -70,7 +77,10 @@ for _ = 1, 24 do fleet:step(p, {x=0, z=-1}, 1/60) end
 assert(old.speed > 0)
 sync()
 local late = packets[#packets].data
-assert(receivers[1].cars[old.id].speed > 0)
+for _, receiver in ipairs(receivers) do
+    local copy = receiver.cars[old.id]
+    assert(copy.speed > 0 and copy.gear == old.gear and math.abs(copy.rpm - old.rpm) <= 2.5)
+end
 
 f:roles(p, {})
 sync()

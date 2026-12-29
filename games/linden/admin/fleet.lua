@@ -1,6 +1,5 @@
 local models = require("games.linden.vehicles.catalog")
 local parking = require("games.linden.vehicles.parking")
-local Tuning = require("games.linden.vehicles.tuning")
 local Fleet = {}
 
 -- Posture encodes car IDs in 1..63. An extra ID identifies the same catalogue entry on every peer.
@@ -15,16 +14,14 @@ function Fleet.available(fleet, player, kind)
     end
 end
 
+function Fleet.kind(id)
+    return (id - #parking - 1) % #models + 1
+end
+
 -- Construct a car only after the server found a safe spot or the client received its first pose.
 function Fleet.add(fleet, id, pose)
-    local kind = (id - #parking - 1) % #models + 1
-    local car = {
-        id = id, kind = kind, spec = models[kind], model = 1, temporary = true,
-        x = pose.x, y = pose.y, z = pose.z, yaw = pose.yaw,
-        speed = 0, steer = 0, wheel = 0, crank = 0, roof = 0,
-    }
-    Tuning.apply(car, Tuning.stock)
-    fleet.list[id] = car
+    local car = fleet:add(id, Fleet.kind(id), pose, pose.yaw)
+    car.temporary = true
     return car
 end
 
