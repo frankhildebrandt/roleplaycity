@@ -24,9 +24,9 @@ OPEN = {
 OPTIONS = {index: {"fit": "fitted"} for index in OPEN}
 for index in (54, 56, 59, 61, 64, 65, 66):
     OPTIONS[index]["paneling"] = hemline
-OPTIONS[60]["thickness"] = 3
-OPTIONS[61]["thickness"] = 4
-OPTIONS[66]["thickness"] = 7
+OPTIONS[60]["thickness"] = 1.5
+OPTIONS[61]["thickness"] = 2
+OPTIONS[66]["thickness"] = 3.5
 
 FINISH = {
     "atelier_quay": city.quay, "atelier_sluice": city.sluice, "atelier_spencer": short.spencer,

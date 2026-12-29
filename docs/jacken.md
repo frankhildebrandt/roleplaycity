@@ -121,8 +121,8 @@ im Dienst und im Studio bleibt der Zuschlag null.
 
 Die Stofffläche nutzt Material 15. `TEXCOORD_1.x` trennt Druck, Kontrastbänder,
 Nähte, Spitzenborten, Knöpfe und Pailletten. `TEXCOORD_1.y` führt die Spitze von
-der freien Kante zur Naht. Die umgeschlagenen Kanten der neuen Schnitte messen
-je nach Stoff 3 bis 14 mm. Der Filzmantel folgt unterhalb der Hüfte beiden
+der freien Kante zur Naht. Die sichtbaren Umschläge offener Jacken messen je nach Stoff 1 bis 8 mm.
+Die Weite für die Kleidung darunter wird am Schnitt unabhängig davon berechnet. Der Filzmantel folgt unterhalb der Hüfte beiden
 Oberschenkeln. Bei den offenen Jacken ab Platz 23 lässt der Schnitt am Hals
 und hinter den Vorderkanten Platz für Blusenkragen und locker fallende Oberteile.
 Die Seiten bleiben bei den taillierten Modellen eingezogen. Unter den

@@ -11,12 +11,13 @@ def quilt(piece):
     v = piece.values
     sleeve = fade(0.1, 0.8, v["arm"])
     v["channel"] = v["y"] + sleeve * (v["along"] - v["y"])
-    for level in range(93, 450, 86):
+    first, pitch = 101, 86
+    for level in range(first, 450, pitch):
         piece.seam(v["channel"] - level, 5, STITCH)
     along = v["channel"]
     loft = fade(44, 87, along) * fade(475, 433, along)
     loft *= fade(16, 68, v["gap"]) * fade(49, 98, v["wrist"])
-    loft *= np.cos((along - 50) * (2 * np.pi / 86))
+    loft *= -np.cos((along - first) * (2 * np.pi / pitch))
     v["outer"] += 0.007 * loft[:, None] * v["clothNormal"]
 
 

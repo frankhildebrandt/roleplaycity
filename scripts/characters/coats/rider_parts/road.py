@@ -60,7 +60,7 @@ def taillight(front, back):
         front.tape(edge, 6, BAND, 13)
         front.stud(side * 109, 64, 8, 15)
         back.tape([(side * 151, 42), (side * 106, 98), (side * 83, 139)], 19, STITCH)
-    front.zip((-139, 121), (-111, 178))
+    front.zip((-142, 121), (-119, 178))
     back.tape([(-132, 119), (-89, 143), (89, 143), (132, 119)], 39, BAND, 9)
     for x in (-56, 0, 56):
         ring(back, x, 143, 17, 8, 14)

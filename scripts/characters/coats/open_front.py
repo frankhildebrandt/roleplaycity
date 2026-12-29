@@ -52,6 +52,8 @@ def drape(piece, block, cut):
     down = block.shoulder - y
     body = fade(0.35, 0.06, v["arm"])
     waist = fade(0.125, 0.288, down) * fade(0.472, 0.316, down) * body
+    if cut.style == "trucker":
+        x *= 1 + 0.006 * waist
     if cut.chest < 20:
         x *= 1 - 0.029 * waist
     elif cut.chest >= 30:
@@ -131,8 +133,8 @@ def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=No
         paneling(piece, cut)
     v = piece.values
     if thickness is None:
-        thickness = {"watch": 10, "knit": 8, "parka": 8, "fleece": 9, "wings": 3, "kimono": 3,
-                     "felt": 9, "puffer": 14, "flight": 10, "wheel": 7, "raven": 7}.get(cut.style, 5)
+        thickness = {"watch": 6, "knit": 4, "parka": 4, "fleece": 5, "wings": 1, "kimono": 1,
+                     "felt": 5, "puffer": 8, "flight": 5, "wheel": 3, "raven": 3}.get(cut.style, 2)
     piece.points[:] = v["outer"] - thickness * 0.001 * v["clothNormal"]
     shell = sew(piece, block.model)
     finish = finish or FINISH[cut.style]

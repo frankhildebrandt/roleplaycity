@@ -20,15 +20,15 @@ OPEN = {
 }
 
 OPTIONS = {
-    67: {"thickness": 6},
+    67: {"thickness": 3},
     68: {"paneling": panels.hairpin},
     69: {"paneling": panels.taillight},
     70: {"armhole": (153, 193), "paneling": panels.dock},
     71: {"paneling": panels.rotunda},
-    72: {"thickness": 7, "paneling": panels.flank},
-    73: {"fit": "regular", "thickness": 8, "paneling": panels.bass},
-    74: {"thickness": 3, "paneling": panels.crescent},
-    76: {"armhole": (170, 172), "thickness": 6},
+    72: {"thickness": 3.5, "paneling": panels.flank},
+    73: {"fit": "regular", "thickness": 4, "paneling": panels.bass},
+    74: {"thickness": 1.5, "paneling": panels.crescent},
+    76: {"armhole": (170, 172), "thickness": 3},
     77: {"paneling": panels.wake},
     78: {"paneling": panels.blade},
 }
