@@ -125,3 +125,15 @@ inventory:select(1)
 run(2,"purchase")
 ui.admin.menu = nil
 print("PASS Ironhook local sales and inventory")
+
+-- Use the same boarding point and route action as the multiplayer client.
+local routes = require("games.linden.klint.transit.routes")
+ui.me.x,ui.me.z = 94,13047.7
+run(2)
+ui.admin:bus(assert(routes.near(ui.me)))
+run(2,"transit")
+local bus = ui.admin.menu
+local destination = bus.options[bus.row]
+bus:ride()
+assert(not ui.admin.menu and routes.near(ui.me).id == destination)
+print("PASS Ironhook local bus ride")

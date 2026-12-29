@@ -1,12 +1,14 @@
 # Lokales Lua-Labor
 
-Starte `./Lua-Labor.command` für Ironhook Field oder `./Lua-Labor.command lotse` für die Poller am Seehaus. Beide starten eine eigene Simulation ohne Anmeldung, Serververbindung oder gespeichertes Spielerprofil. Der Starter aktiviert den MCP automatisch. Unten steht „MCP trennen“. Mit **M** kannst du ihn aus- und wieder einschalten. Nur ein Laborfenster pro Profil öffnen.
+Auf dem Mac startet der Codex-Skill [`$roleplaycity-lab`](../.agents/skills/roleplaycity-lab/SKILL.md) die lokale Spielprobe und prüft die MCP-Verbindung. Er verwendet ein bereits geöffnetes Labor weiter. Der direkte Aufruf aus dem Projektordner ist `python3 .agents/skills/roleplaycity-lab/scripts/start.py`. Für den ersten Build brauchst du die [Build-Werkzeuge](../README.md), Python 3 und Go.
+
+Mit bereits gebautem Client und Linden-MCP verwende `./Lua-Labor.command` für Ironhook Field oder `./Lua-Labor.command lotse` für die Poller am Seehaus. Beide starten eine eigene Simulation ohne Anmeldung, Serververbindung oder gespeichertes Spielerprofil. Der Starter aktiviert den MCP automatisch. Unten steht „MCP trennen“. Mit **M** kannst du ihn aus- und wieder einschalten. Nur ein Laborfenster pro Profil öffnen.
 
 Der lokale Starter und der Python-Client verwenden beide `build/solo` als Profil. Das hält sie von der [Lua-Werkstatt](lua-pakete.md) des normalen Spiels getrennt. Der Client startet das MCP über stdio. Die Spielverbindung bekommt für jede Anfrage eine eigene Kennung und tauscht nur vorübergehend Dateien im lokalen Profil aus.
 
 ## Am Flughafen arbeiten
 
-In Ironhook Field öffnet und schließt **F5** das Adminmenü. **U** lädt das Lua-Skript der Probe neu. Die lokale Figur hat Teamrechte und kann den Adminflug im Terminal nutzen. Diese Rechte gelten nur in der lokalen Simulation. Die Einreise mit mehreren Personen und Profilen lässt sich im Servertest prüfen.
+In Ironhook Field öffnet und schließt **F5** das Adminmenü. **U** lädt das Lua-Skript der Probe neu. **I** öffnet das lokale Inventar und an Verkaufsstellen direkt die Kasse. **N** öffnet an einer Haltestelle das Linienmenü. Die Probe behält Einkäufe nur bis zum Kartenwechsel oder zum Schließen des Labors. Die lokale Figur hat Teamrechte und kann den Adminflug im Terminal nutzen. Diese Rechte gelten nur in der lokalen Simulation. Die Einreise mit mehreren Personen und Profilen lässt sich im Servertest prüfen.
 
 Alle Befehle laufen im Stammordner der Labor-Kopie.
 

@@ -28,16 +28,30 @@ function Admin:view()
     return {me=ui.me, camera=ui.camera, world=ui.world, inbox=ui.session.inbox}
 end
 
+function Admin:bus(stop)
+    local hud = {
+        fonts = self.fonts,
+        dismiss = function() self.menu = nil end,
+        dispatch = function(action) self.ui.sim:action(self.ui.me, action) end,
+    }
+    self.menu = require("games.linden.klint.transit.menu").open(hud, stop)
+end
+
 function Admin:control()
     if self.menu then
         if self.menu:control(self:view()) then self.menu=nil end
         return true
     end
-    if window.focused() and input.pressed(string.byte("I")) then
+    if not window.focused() then return end
+    if input.pressed(string.byte("N")) then
+        local stop = require("games.linden.klint.transit.routes").near(self.ui.me)
+        if stop then self:bus(stop) return true end
+    end
+    if input.pressed(string.byte("I")) then
         self.menu = require("games.linden.labor.inventory").new(self.ui)
         return true
     end
-    if window.focused() and input.pressed(key.f5) then
+    if input.pressed(key.f5) then
         self.menu = Menu.new(self,self:view())
         return true
     end

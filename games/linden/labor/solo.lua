@@ -125,6 +125,9 @@ end
 
 function Solo:badge(lab)
     require("games.linden.labor.badge")(lab, self.fonts, self.me)
+    if self.admin and require("games.linden.klint.transit.routes").near(self.me) then
+        return require("games.linden.klint.transit.menu").prompt(self, self.fonts)
+    end
     local w, h = window.size()
     local keys = self.admin and "I   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
     local note = self.note or (keys.."      R   Zum Start      M   MCP " ..
