@@ -1,3 +1,6 @@
+local Harbour = require("games.linden.scenery.city.harbour")
+local stores = require("games.linden.brands.stores")
+local Prints = require("games.linden.scenery.prints")
 local Buckets = require("engine.world.buckets")
 local Seats = require("games.linden.seats")
 local Terrain = require("games.linden.island.terrain")
@@ -87,10 +90,19 @@ end
 function City.label(fonts, cell)
     if not cell.city then return end
     for _, item in ipairs(cell.city) do
+        if item.kind == "shelter" then Harbour.poster(fonts,item) end
         if item.title then
             local y, z, size = unpack(item.model.sign)
-            fonts.bold:sign(item.title, item.x + z*math.sin(item.yaw), item.y + y,
-                item.z + z*math.cos(item.yaw), size, item.yaw + (z < 0 and math.pi or 0), 0xffe6ac, 0.018)
+            local brand = stores[item.title]
+            local font = brand and fonts[brand.face] or fonts.bold
+            local s, c = math.sin(item.yaw), math.cos(item.yaw)
+            local x, at = item.x + z*s, item.z + z*c
+            if brand then
+                Prints.mark(fonts, brand.tile, x-1.566*c, item.y+y, at+1.566*s, 0.438, item.yaw)
+                size = math.min(size, 2.45/font:width(item.title,1,0.018))
+            end
+            font:sign(item.title, x, item.y + y, at, size, item.yaw + (z < 0 and math.pi or 0),
+                brand and 0xfff0cf or 0xffe6ac, 0.018)
         end
     end
 end

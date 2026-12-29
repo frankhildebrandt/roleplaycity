@@ -43,7 +43,8 @@ local function lighting(cell)
     Scenery.lights(renderer,tiles,{lamps=1})
     assert(lights == #site.lamps and lights >= 2 and lights <= 7)
     Scenery.labels({bold=renderer,body=renderer,serif=renderer},cell)
-    assert(labels == #site.signs and labels >= 1)
+    local expected = {stern=0, seefunk=3, bergwacht=1, kapelle=2, schiefer=1}
+    assert(labels == #site.signs and labels == expected[site.target.id], site.target.id)
 end
 
 return function(cell)

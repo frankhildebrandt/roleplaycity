@@ -30,7 +30,6 @@ function Yard.build(site)
     site:bench(11.65,0,9.3,-90)
     site:label("HELLING & SOHN",0,10.92,6.33, 1.04,C.cream)
     site:label("DOCK 2",0,0.44,-15.932, 0.58,C.cream)
-    site:label("SPANT 8",0,2.35,-12.584, 0.39,C.cream,180)
     site:light(-11.72,2.81,-5.03, 6.4,0xffbe78,1.26)
     site:light(5.36,0.35,-8, 7.2,0xffd69a,1.36,true)
 end

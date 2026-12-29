@@ -55,7 +55,6 @@ local function draw(k)
         end
     end
     if k.detail >= 2 then return end
-    Fixtures.board(k,0,3.456,5.62, 4.72,0.79,navy)
     k:box(0,2.874,5.73, 4.84,0.176,1.36,navy)
     k:box(0,2.868,6.422, 4.9,0.106,0.063,gold)
     k:box(0,-0.066,7.1, 3.14,0.172,3.6, M.flags+0xb0a694)
@@ -93,6 +92,5 @@ return function(site)
     end
     site:light(0,2.14,-3.39, 5.45,0xff6549,0.81)
     site:light(0,3.25,1.9, 6.7,0xf98b62,0.72)
-    site:sign("STERNWARTE  SIEBENGLAS",0,3.46,5.735,0.288,0xffe6a8,"serif")
     return draw
 end

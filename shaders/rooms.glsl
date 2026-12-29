@@ -8,14 +8,15 @@ vec3 roomBody(vec2 p, vec2 ray, vec2 size, float high, float seed, vec3 wood, in
     vec2 q = p + ray * t;
     vec3 wall = mix(linen, vec3(0.43, 0.61, 0.57), fract(seed * 3.43));
     if (t == depth) {
-        if (style == 0) {
+        if (shop) {
+            wall = showroom(q, wall, wood, shopStock());
+        } else if (style == 0) {
             wall = printFrame(q - vec2(-0.12, 1.77), wall);
         } else if (style == 1) {
             wall = kitchenette(q, wall, wood);
         } else {
             vec2 shelves = q;
             if (style == 2) shelves.x -= 2.42;
-            if (shop) shelves.x = mod(q.x + 2.0, 4.0) - 2.0;
             wall = library(shelves, wall);
         }
         wall *= 0.69 + 0.31 * smoothstep(0.0, 1.65, q.y);

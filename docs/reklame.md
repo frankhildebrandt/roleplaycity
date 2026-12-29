@@ -1,0 +1,93 @@
+# Firmen und Reklame in Lindenholm
+
+Wer in der Seestraße ein Buch sucht, sieht zuerst das offene Buch am Ausleger,
+dann die Auslage und beim Näherkommen den Namen Wellenbrecher. Der Laden
+braucht keine weitere Tafel. Auf einer freien Werkstattwand dagegen darf ein
+einziges großes Plakat für einen Betrieb aus der Nachbarschaft hängen.
+
+## Beim Bauen
+
+- Zeige den Zweck über Architektur, Licht, Ware und Arbeitsgerät. Prüfe vor jedem
+  Schild, wem der Hinweis an genau dieser Stelle hilft. Wegweiser gehören an
+  Entscheidungen, Preise an die Kasse, Bedientasten ins HUD.
+- Wähle zuerst eine vorhandene Firma. Gib einem neuen Betrieb einen Namen,
+  ein Zeichen, zwei Hausfarben und eine Schrift. Halte die Gestaltung über
+  Fassade, Verpackung, Fahrzeug und Plakat hinweg erkennbar. Trage die Firma
+  hier ein und ergänze den [Katalog](../games/linden/brands/stores.lua).
+- An den 237 benannten Fassaden der [Nachbarn](../games/linden/island/neighbours.lua)
+  und [Häuserzeilen](../games/linden/island/rows) steht der Name jeweils einmal.
+  21 Häuser haben zusätzlich ein beidseitiges Bildzeichen ohne wiederholten Namen.
+  Fünf Verkaufsstände tragen ein kleines Zeichen direkt neben dem Namen.
+  Unbenannte Häuser bleiben frei. Die Schilder machen keinen Laden begehbar.
+- Lass die Reklame in die Szene passen. Ein klares Motiv und wenige Worte
+  reichen. Die Vorderseite der Wartehäuschen bleibt für die Fahrgäste frei.
+  Auf dem Rückweg ist die Reklame von der Straße aus sichtbar.
+
+## Ladenfarben und Zeichen
+
+Die Nummer ist der feste Platz auf dem [Emaillebogen](../assets/brands/emblems.png).
+Die Fassade nutzt den ersten Farbwert als Grundton, den zweiten als Akzent
+und ein warmes Weiß für den Schriftzug. Die vier Brillenmarken kommen aus
+[Optik](../games/linden/brands/optics.lua), Fleetleder aus dem
+[Schuhkatalog](../games/linden/brands/footwear.lua).
+
+| Nr. | Betrieb | Bildzeichen oder Handwerk | Grundton | Akzent | Schrift |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | Kaimetrik | Optik am Werftlauf | #183a50 | #e58938 | Grotesk |
+| 2 | Bogenkoje | Optik im Seilerhof | #7d293b | #efab61 | Grotesk |
+| 3 | Flutlauf | Sportbrillen | #073f55 | #00bca3 | Grotesk |
+| 4 | Faltlicht | Bühnenbrillen | #421f54 | #e44c86 | Grotesk |
+| 5 | Fleetleder | Geflügeltes F | #762d47 | #b18a20 | Antiqua |
+| 6 | Tiedje | Tasse mit Dampf | #183747 | #bd5328 | Antiqua |
+| 7 | Friedas Eis | Eistüte | #04706e | #d54c5e | Antiqua |
+| 8 | Hafenbrot | Ofenbrot | #592b22 | #db8429 | Grotesk |
+| 9 | Velten | Fahrrad | #103e46 | #e65625 | Grotesk |
+| 10 | Wellenbrecher | Offenes Buch | #183849 | #008985 | Antiqua |
+| 11 | Fisch Kühl | Fisch | #16394a | #db4726 | Grotesk |
+| 12 | Wollstube Tilly | Garnspule | #852f3c | #204e45 | Antiqua |
+| 13 | Hof Reese | Apfel | #315339 | #bd3f2a | Antiqua |
+| 14 | Anker & Lot | Anker | #1c3e55 | #bf7f29 | Antiqua |
+| 15 | Blumen Voss | Blüte | #592a47 | #d9555e | Antiqua |
+| 16 | Flimmerkorn | Kinostand | #832839 | #df972b | Grotesk |
+
+## Aushang
+
+Die [acht Plakate](../assets/brands/posters.png) haben das Seitenverhältnis
+3 zu 2. Die Nummern laufen getrennt vom Emaillebogen. Die [Werkstätten](../games/linden/scenery/stations/posters.lua)
+und die [Wartehäuschen](../games/linden/scenery/city/harbour.lua) haben jeweils
+nur die aufgeführten Flächen.
+
+| Nr. | Firma | Motiv oder Zeile | Standort |
+| ---: | --- | --- | --- |
+| 1 | Fleetleder | Vom Kontor aufs Parkett. | Nordwall |
+| 2 | Tiedje | Morgens um fünf. | Westbogen |
+| 3 | Friedas Eis | Drei Kugeln! | Silbersee |
+| 4 | Hafenbrot | Aus dem Steinofen | Tannengrund und Werfttor |
+| 5 | Kaimetrik | Die Kimm im Blick. | Südhafen |
+| 6 | Velten | Rennrad 68 | Kammstraße |
+| 7 | Flutlauf | Gegen die Gischt. | Oststrand |
+| 8 | Fisch Kühl | Westhafen / Südhafen | Kai 2 |
+
+## Bauen und prüfen
+
+Die Originalzeichnungen liegen unter [scripts/brands](../scripts/brands).
+Die beiden PNGs sind eingecheckt. Zur Neuberechnung auf dem Mac braucht man
+Pillow und die Systemschriften Georgia Bold und Bold Italic, Arial Bold,
+Arial Black sowie DIN Condensed Bold. Das Spiel lädt nur die fertigen
+Bildbögen. Es werden keine Schriften daraus installiert.
+
+```sh
+python3 scripts/brands/bake.py
+./build/roleplaycity test reklame
+./build/roleplaycity test stations
+./build/roleplaycity test coastline
+./build/roleplaycity check3d reklame build/reklame
+```
+
+Der [Auslagentyp](../games/linden/scenery/buildings/coastline/stock.lua)
+steuert die Waren am Fenster und die Einrichtung in der Tiefe. Die reservierten
+Glasfarben von `#3f5e60` bis `#3f5e71` geben die Warengruppe an
+[showroom.glsl](../shaders/showroom.glsl) weiter. Ein anderes Sortiment
+braucht einen dazu passenden Eintrag. Neue Auslagen an den Ecken und von
+der anderen Straßenseite prüfen. Die [Bildprobe](../tests/reklame_graphics.lua)
+zeigt 17 Standorte und Blickwinkel.

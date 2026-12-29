@@ -7,7 +7,7 @@ local abs = math.abs
 
 -- Test labels on a separate world origin, as the tile renderer does.
 local function checkSigns(b, g)
-    local count = 0
+    local count, marks = 0, 0
     local title = b.name
     if title == "" then title = nil end
     local font = {}
@@ -15,7 +15,6 @@ local function checkSigns(b, g)
         return #text*size*0.81 + (#text-1)*spacing
     end
     function font:sign(text, x, y, z, size, yaw, _, tracking)
-        title = title or text
         assert(text == title and #title > 0 and size > 0)
         x, z = x-3216, z+2112
         local dx, dz = math.sin(yaw), math.cos(yaw)
@@ -30,8 +29,25 @@ local function checkSigns(b, g)
         assert(boards == 1, "Lettering must fit one outward board")
         count = count+1
     end
-    Coastline.label({serif=font}, b, b.x+3216, b.z-2112)
-    assert(count == (b.kind == "frontage" and 3 or 0))
+    local brand = require("games.linden.brands.stores")[title]
+    local badge = {}
+    function badge:sign(id, x, y, z, width, height, yaw)
+        assert(id == brand.tile and height == width)
+        local dx, dz = math.sin(yaw), math.cos(yaw)
+        for _, box in ipairs(g.boxes) do
+            local u, v = x-3216-box.x, z+2112-box.z
+            local gap = u*dx+v*dz-abs(dx)*box.dx-abs(dz)*box.dz
+            if gap > 0.01 and gap < 0.02 and abs(y-box.y)+height/2 < box.dy
+                and abs(u*dz-v*dx)+width/2 < abs(dz)*box.dx+abs(dx)*box.dz then
+                marks = marks+1
+                return
+            end
+        end
+        error("Unsupported enamel sign")
+    end
+    Coastline.label({serif=font,bold=font,sheets={emblems=badge}}, b, b.x+3216, b.z-2112)
+    assert(count == (b.kind == "frontage" and title and 1 or 0))
+    assert(marks == (b.kind == "frontage" and brand and 2 or 0))
 end
 
 local function sample(b, detail, inspect, shared)
@@ -57,7 +73,10 @@ local function sample(b, detail, inspect, shared)
     end
     if detail < 2 then
         checkSigns(b, g)
-        if b.kind == "frontage" then assert(g.overhang > 1.2) end
+        if b.kind == "frontage" then
+            local branded = require("games.linden.brands.stores")[b.name] ~= nil
+            assert((g.overhang > 1.2) == branded, "A projecting sign needs a shop mark")
+        end
     end
     return g.count
 end
@@ -67,6 +86,7 @@ local peak = {[0] = 0, 0, 0, 0}
 local limit = {[0] = 4400, 1000, 450, 80}
 local function check(kind, seed, w, d, h, left, right)
     local b = {kind=kind, x=-21.375, y=12.25, z=17.875, seed=seed, h=h, name="Bücher & Seemannsgarn"}
+    if seed%3 == 2 then b.name = "Wellenbrecher" end
     if seed == 6 then b.name = nil end
     if seed == 7 then b.name = "" end
     b.joinLeft, b.joinRight = left, right

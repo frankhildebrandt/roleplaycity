@@ -71,7 +71,6 @@ end
 local function lockers(k)
     k:box(0,1.042,0, 3.11,2.111,0.63,deep)
     k:box(0,2.126,0, 3.225,0.106,0.768,foam)
-    k:box(0,2.425,0, 2.03,0.495,0.176,deep)
     for i = 1, 5 do
         local x = (i-3)*0.61
         k:box(x,1.057,0.318, 0.574,1.918,0.059,i%2 == 1 and aqua or C.blue)
@@ -115,16 +114,15 @@ return {
         },
         summer_boards = {3.27,0.66,2.93, draw = require("games.linden.places.summer.bretter"),
             light = {0.48,0.855,4.23}},
-        summer_lockers = {3.11,0.775,2.67, draw = lockers, sign = {2.425,0.12,0.27}},
+        summer_lockers = {3.11,0.775,2.18, draw = lockers},
         summer_vane = {0.57,0.57,6.94, draw = vane},
     },
     place = function(put)
         put("summer_school",0,-9.6,0,"KAMMWIND")
         put("summer_boards",-5.86,-6.8)
         put("summer_vane",-4.42,-9.97)
-        put("summer_lockers",5.86,-8,0,"SPINDE")
+        put("summer_lockers",5.86,-8)
         put("bench",5.91,-4.71)
-        put("chalk",-2.84,-4.04,0,"KURSE")
         put("lantern",8.13,-6.48)
     end,
 }

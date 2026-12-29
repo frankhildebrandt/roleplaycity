@@ -75,13 +75,13 @@ function Canopy.post(k, p)
 end
 
 function Canopy.label(sign)
-    sign("FJORDFUNKE", -4.24, 5.34, 0.73, 1.244, -90, B.ice)
+    sign("FJORDFUNKE", -4.24, 5.34, 0.73, 0.876, -90, B.ice)
     for s = -1, 1, 2 do
         for i, kind in ipairs(Stations.lanes) do
             sign(tostring(i), (i-1)*Stations.spacing-s*1.69, 5.11, s*6.837,
                 0.644, s == 1 and 0 or 180, B.ink)
             sign(titles[kind], (i-1)*Stations.spacing+s*0.368, 5.1, s*6.837,
-                0.584, s == 1 and 0 or 180, B.ice)
+                0.437, s == 1 and 0 or 180, B.ice)
         end
     end
 end

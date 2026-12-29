@@ -6,14 +6,14 @@ function Quay.board(k)
         k:box(sign * 1.62, 1.24, 0, 0.16, 2.69, 0.22, k.timber)
         k:box(sign * 1.62, 0.23, 0, 0.2, 0.58, 0.26, k.iron)
     end
-    k:box(0, 1.9, 0, 3.9, 1.53, 0.23, navy)
-    k:box(0, 2.66, 0, 3.98, 0.12, 0.28, k.cream)
-    k:box(0, 1.17, 0, 3.9, 0.08, 0.24, brass)
+    k:box(0, 1.9, 0, 3.9, 0.81, 0.23, navy)
+    k:box(0, 2.31, 0, 3.98, 0.12, 0.28, k.cream)
+    k:box(0, 1.505, 0, 3.9, 0.08, 0.24, brass)
     if k.detail > 1 then return end
     k:box(0, 0.65, 0, 3.22, 0.13, 0.14, k.timber)
     k:lifeRing(0, 0.65, 0.14)
     for side = -1, 1, 2 do
-        k:box(side * 1.82, 1.9, 0, 0.055, 1.38, 0.24, k.cream)
+        k:box(side * 1.82, 1.9, 0, 0.055, 0.741, 0.24, k.cream)
     end
 end
 
@@ -21,8 +21,7 @@ function Quay.label(fonts, site)
     for face = -1, 1, 2 do
         local a = site.yaw + (face == 1 and 0 or math.pi)
         local x, z = site.x + math.sin(a) * 0.13, site.z + math.cos(a) * 0.13
-        fonts.serif:sign(site.title, x, site.y + 2.22, z, 0.54, a, 0xffefd0, 0.03)
-        fonts.bold:sign("Fähre " .. site.route .. "  ·  geplant", x, site.y + 1.58, z, 0.29, a, brass, 0.015)
+        fonts.serif:sign(site.title, x, site.y + 1.91, z, 0.408, a, 0xffefd0, 0.03)
     end
 end
 

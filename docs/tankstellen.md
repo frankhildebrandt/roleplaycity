@@ -66,22 +66,17 @@ Von der Fahrbahn aus liegt Spur 1 vorn, Spur 3 am weitesten hinten.
 
 Fjordfunke ist eine fiktive Marke für Lindenholm. Zwei türkisfarbene
 Landspitzen umschließen einen bernsteinfarbenen Blitz. Das Zeichen sitzt am
-gefalteten Dach, an den Geräten, am Preismast und auf den Plakaten. Der
+gefalteten Dach, an den Geräten, und am Preismast. Der
 8,60 m hohe Mast zeigt auf beiden Seiten die drei Preise als Leuchtziffern.
 Abends beleuchten sechs Deckenleuchten die Spuren und zwei weitere Leuchten
 die Pflanzkästen am Mast.
 
-Auf beiden Stirnseiten jeder Werkstatt hängt ein eigenes
+An jeder Werkstatt hängt an einer der beiden Stirnseiten ein einzelnes
 [Plakat](../games/linden/scenery/stations/posters.lua) unter dem Standortnamen.
-Logo, Schriftanordnung und Motive entstehen aus Spielgeometrie und den
-vorhandenen Schriften. Die Gestaltung verwendet keine fremden Marken oder
-Bilddateien.
-
-| Standorte | Motiv | Text |
-| --- | --- | --- |
-| Nordwall, Westbogen | Beleuchtete Giebelhäuser vor der Abendsonne | Noch eine Runde? |
-| Kammstraße, Tannengrund | Tannen und Bergkämme | Kraft fürs Kap. |
-| Südhafen, Silbersee, Oststrand | Leuchtturm mit Lichtkegel | Leise an die See. |
+Die gegenüberliegende Wand bleibt bis auf den Stationsnamen frei. Die
+[Übersicht der Inselmarken](reklame.md#aushang) zeigt alle Motive,
+Standorte und Farben. Die eigene Zeichnung jedes Plakats wird als Teil des
+Spiels ausgeliefert.
 
 ## Anschluss an die Spielregeln
 
@@ -124,7 +119,7 @@ Anhalten, Aussteigen, Wiedereinsteigen und Weiterfahrt. Der
 Geländehöhen, Fahrbahn, Parkplätze und Kollisionen an Kachelgrenzen.
 
 Der [Bildtest](../tests/stations_graphics.lua) rendert echte Spielkacheln
-einschließlich der Anfahrt aus der Stadt, der Nachtbeleuchtung, aller drei
-Plakate und des Südhafens mit gleichzeitig belegten Spuren. Acht leicht
+einschließlich der Anfahrt aus der Stadt, der Nachtbeleuchtung, dreier
+Plakatflächen und des Südhafens mit gleichzeitig belegten Spuren. Acht leicht
 versetzte Kamerapositionen pro 3D-Ansicht prüfen auf Flimmern. Die Ansicht
 `karte` zeigt die beiden Stationen am Stadtrand.

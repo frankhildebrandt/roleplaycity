@@ -20,7 +20,6 @@ local function display(k)
         Paint.face(k, -1.38, y, 0.342, 0.059, 0.73, rate.color)
         B.digits(k, Stations.prices[rate.key], 0.68, y, 0.35, 0.617, rate.color)
     end
-    Paint.face(k, 0, 2.49, 0.334, 2.91, 0.85, B.teal)
 end
 
 -- Two raised beds sit on the same shallow footing as the sign, above the camber.
@@ -67,7 +66,6 @@ function Mast.label(sign)
             line(rate.name, -0.702, y+0.14, 0.263, B.ice)
             line(rate.unit, -0.702, y-0.177, 0.201, 0xa2c3c4)
         end
-        line("24 h  ·  SERVICE", 0, 2.49, 0.347, B.ice)
     end
 end
 

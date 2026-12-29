@@ -18,7 +18,7 @@ function Bath.build(site)
     site:box(8,1.09,-7.21, 6.42,2.18,0.16,C.oak,2)
     site:box(11.04,1.095,-3.94, 0.15,2.19,6.41,C.wood,2)
     site:light(8,0.28,-2.49, 5.9,0x68d6e5,1.23)
-    site:label("TAUCHBAD  ·  12 °C",8,1.69,-6.93, 0.33,C.cream)
+    site:label("12 °C",8,1.69,-6.93, 0.33,C.cream)
 end
 
 -- A perforated stone cage, a wood scoop and the sand timer mark the hot end of the room.
@@ -60,7 +60,7 @@ function Bath.pool(k)
         k:cord(0.048,C.tin,{s*0.68,0.03,4.63, s*0.68,0.84,4.63, s*0.68,0.99,4.4,
             s*0.68,0.99,3.54, s*0.68,0.83,3.28, s*0.68,-0.44,3.28})
     end
-    k:box(0,1.69,-5.01, 4.2,0.57,0.091,slate)
+    k:box(0,1.69,-5.01, 1.33,0.52,0.091,slate)
     if k.detail > 0 then return end
     for i = 0, 17 do
         local x = -1.65 + 3.28*((i*0.569)%1)

@@ -1,3 +1,4 @@
+local Prints = require("games.linden.scenery.prints")
 local C = require("games.linden.scenery.traces.palette")
 local Terrace = require("games.linden.scenery.city.terrace")
 local Signs = require("games.linden.scenery.traces.models.posters")
@@ -54,7 +55,6 @@ function Harbour.anchor(k)
     k:box(0,0.069,0, 3.68,0.364,1.92,C.stone)
     k:box(0,0.513,0, 3.34,0.547,1.65,M.concrete + 0x70695e)
     k:box(0,0.826,0, 3.5,0.128,1.74,C.stone)
-    k:box(0,0.53,0.857, 2.36,0.377,0.08,iron)
     k:post(0,0.859,0, 0.225,3.643,iron,0.166)
     k:rod(-1.194,3.753,0, 1.194,3.753,0, 0.117,bronze,7)
     k:loop(0,4.809,0, 0.386,0.386,0.102,iron,true,12)
@@ -76,7 +76,18 @@ function Harbour.anchor(k)
 end
 
 -- Keep the windbreak behind the seat backs. There is no sill or front post to step over.
-function Harbour.shelter(k)
+-- The old rail stops rent their outside wall. Waterside shelters carry the life ring.
+local bookings = {WERFTTOR = 4, ["KAI 2"] = 8}
+
+function Harbour.poster(fonts, item)
+    local print = bookings[item.title]
+    if not print then return end
+    local yaw = item.yaw
+    Prints.poster(fonts, print, item.x+0.524*math.sin(yaw), item.y+1.516,
+                  item.z+0.524*math.cos(yaw), 2.612, yaw)
+end
+
+function Harbour.shelter(k, item)
     Terrace.bench(k)
     for s = -1, 1, 2 do
         k:box(s*1.66,1.324,0.28, 0.146,2.861,0.182,iron)
@@ -92,12 +103,13 @@ function Harbour.shelter(k)
         k:box(0,2.454+s*0.189,-0.188, 3.317,0.024,0.023,C.ochre)
         k:box(s*1.379,0.631,0.495, 0.487,1.238,0.043,C.wood)
     end
+    if bookings[item.title] then k:box(0,1.516,0.484, 2.742,1.873,0.048,iron) end
     if k.detail ~= 0 then return end
     Signs.fahrplanrest(k:at(-1.13,1.301,0.374,180))
     Signs.regattaplakat(k:at(-0.496,1.226,0.374,180))
     Signs.klebezettel(k:at(0.935,1.477,0.374,180))
     k.cream, k.red = C.cream, C.red
-    Quay.lifeRing(k,0,1.353,0.646)
+    if not bookings[item.title] then Quay.lifeRing(k,0,1.353,0.646) end
 end
 
 return Harbour

@@ -97,7 +97,16 @@ class Typeface {
 
 void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
-    bindTiles(overlay);
+    auto tiles = bindTiles(overlay);
+    tiles.set_function("sign", [](const Tiles& sheet, int index, float x, float y, float z,
+                                  float w, float h, float yaw, uint32_t rgb) {
+        rlPushMatrix();
+        rlTranslatef(x - signs.eye.x, y - signs.eye.y, z - signs.eye.z);
+        rlRotatef(yaw * RAD2DEG, 0, 1, 0);
+        rlScalef(1, -1, 0);
+        sheet.draw(index, -w/2, -h/2, w, h, rgb);
+        rlPopMatrix();
+    });
     overlay.set_function("clear", [](uint32_t rgb) { ClearBackground(color(rgb)); });
     overlay.set_function("clip", &clip);
     overlay.set_function("unclip", &EndScissorMode);

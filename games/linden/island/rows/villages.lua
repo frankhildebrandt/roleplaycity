@@ -22,7 +22,7 @@ return function(row)
     row("coast", "E", -922, -6441, -6405)
 
     -- Farmers’ rows on the dry side of the dikes.
-    row("village", "S", 1537, 804, 842, {"Am Siel", "Töpferei"})
+    row("village", "S", 1537, 804, 842, {"Am Siel", "Tonwerk Kleve"})
     row("village", "N", 1615, 790, 826)
     row("gable", "W", 878, 1614, 1658, {"Wiesenkorb", "Obstler", "Zwei Höfe"})
     row("village", "E", 862, 1640, 1671)

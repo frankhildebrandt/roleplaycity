@@ -80,7 +80,6 @@ local function draw(k)
     end
     k:box(0,2.801,4.89, 2.99,0.246,0.43,oak,-0.036)
     k:box(0,3.542,4.84, 7.841,0.209,0.276,oak)
-    Fixtures.board(k,0,3.174,4.972, 3.577,0.514,0x39615b,oak)
 end
 
 return function(site)
@@ -98,7 +97,6 @@ return function(site)
     end
     site:box(0,0.43,-4.17, 2.405,0.897,0.821,oak)
     site:box(0,3.892,-0.46, 7.799,0.64,10.743)
-    site:sign("SEEMANNSKAPELLE",0,3.174,5.086,0.251,0xffe6bb,"serif")
     site:light(0,1.699,-3.775, 5.25,0xffa750,1.19)
     site:light(1.08,9.359,3.241, 4.31,0xffb451,1.03,true)
     return draw

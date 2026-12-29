@@ -1,3 +1,4 @@
+local stores = require("games.linden.brands.stores")
 local Materials = require("games.linden.scenery.materials")
 local patina = require("games.linden.scenery.buildings.patina")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
@@ -30,7 +31,7 @@ local function design(b)
         w = w, d = d, h = b.h, eave = 4.2 + (b.floors-1)*3.05,
         wall = wall, roof = roof, form = form, gable = gable,
         stone = style == "timber" and 0x59372a or (business and 0xd2b188 or 0xf2e4c9),
-        paint = paint[math.floor(seed / 3)%#paint + 1], business = business,
+        paint = stores[b.name] and stores[b.name].paint or paint[math.floor(seed / 3)%#paint + 1], business = business,
         freight = style == "warehouse",
     }
 end

@@ -24,8 +24,8 @@ function Diner.build(site)
     site:box(0,0.51,-2.23, 10.77,1.02,0.86,0x277875,1)
     site:box(0,0.49,-4.47, 14.7,0.98,0.71,chrome,1)
     site:box(-6.52,1.17,-4.1, 1.54,2.34,0.84,cherry,1)
-    site:label("SCHICHTFRÜHSTÜCK",0,2.27,-4.683, 0.28,C.cream)
-    site:label("Spiegelei  ·  Bratkartoffeln  ·  Kaffee",0,1.84,-4.683, 0.18,C.yellow)
+    site:label("Strammer Max",0,2.27,-4.683, 0.28,C.cream)
+    site:label("mit Kaffee     6,50",0,1.84,-4.683, 0.18,C.yellow)
     site:light(0,2.82,-2.28, 8.3,0xffd690,1.34)
 end
 

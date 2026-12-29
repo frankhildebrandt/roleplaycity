@@ -34,7 +34,7 @@ function Stops.label(fonts, site)
     Canopy.label(sign)
     Dispensers.label(sign)
     Workshop.label(sign)
-    Posters.label(sign, site)
+    Posters.label(fonts, sign, site)
 end
 
 function Stops.lights(renderer, site, power)

@@ -55,6 +55,7 @@ local function solids(site)
 end
 
 -- Count triangles in the three street meshes and in the distant terrain patch.
+local signs = {zolltor=3, altewerft=2, kolben=8, glutkaje=2, nachlauf=2}
 local function render(cell, site)
     local g, count, previous, top, labels, lights = {}, 0, math.huge, 0, 0, 0
     function g:box(x,y,z,w,h,d,color)
@@ -87,7 +88,7 @@ local function render(cell, site)
     end
     Scenery.label({bold=g},cell)
     require("games.linden.scenery").lights(g, {{cell = cell}}, {lamps = 1})
-    assert(labels >= 2 and lights >= 2)
+    assert(labels == signs[site.id] and lights >= 2, site.id)
 end
 
 local seen = {}

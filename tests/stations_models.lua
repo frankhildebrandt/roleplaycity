@@ -15,8 +15,9 @@ local function geometry(site)
     end
 end
 
+local bookings = {}
 local function signs(site)
-    local labels = {}
+    local labels, poster = {}, {}
     local function sign(_, text, x, y, z, size, angle)
         assert(size > 0 and y > site.y)
         local u, v = Stations.localPoint(site,x,z)
@@ -26,7 +27,16 @@ local function signs(site)
             labels[text][v > 0 and 1 or -1] = true
         end
     end
-    Scenery.label({bold = {sign = sign}}, site)
+    function poster:sign(index, x, y, z, width, height, yaw)
+        assert(not self.seen and not bookings[index] and index >= 1 and index <= 8)
+        local u, v = Stations.localPoint(site,x,z)
+        assert(math.abs(u-17.4) < 0.001 and math.abs(math.abs(v)-6.267) < 0.001)
+        assert(math.cos(yaw-site.yaw)*v > 0 and math.abs(y-site.y-1.87) < 0.001)
+        assert(width == 3.9 and math.abs(height-2.6) < 0.001)
+        self.seen, bookings[index] = true, true
+    end
+    Scenery.label({bold = {sign = sign}, sheets = {posters = poster}}, site)
+    assert(poster.seen)
     for _, text in ipairs({site.name, "TANKEN", "LADEN", "SERVICE", "BENZIN", "DIESEL", "STROM"}) do
         assert(labels[text] and labels[text][-1] and labels[text][1], site.name .. " " .. text)
     end

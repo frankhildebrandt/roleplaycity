@@ -82,16 +82,13 @@ function Workshop.workshop(frame, p)
     for i = 0, 8 do k:box(-5.914+i*0.272,1.747,2.402, 0.193,3.32,0.091,B.wood) end
     for sign = -1, 1, 2 do
         k:box(sign*6.124,1.714,2.365, 0.159,3.446,0.229,B.teal)
-        k:box(sign*1.426,3.958,2.44, 0.09,0.664,0.063,B.service)
     end
 end
 
 function Workshop.label(sign)
     sign("LUFT", 9.39, 2.077, 0.97, 0.204, 90, B.ice)
     sign("WASSER", 9.39, 2.077, -0.97, 0.19, 90, B.ice)
-    sign("REIFEN", 14.932, 3.946, -3.706, 0.526, -90, B.ice)
-    sign("24 / 7", 14.932, 3.946, 0, 0.55, -90, B.fuel)
-    sign("WERKSTATT", 14.932, 3.946, 3.751, 0.516, -90, B.ice)
+    sign("WERKSTATT", 14.932, 3.946, 0, 0.48, -90, B.ice)
 end
 
 return Workshop

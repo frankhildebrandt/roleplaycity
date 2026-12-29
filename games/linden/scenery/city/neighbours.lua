@@ -22,7 +22,7 @@ function Neighbours.books(k)
     k:box(0,0.15,0, 1.331,0.569,0.58,C.stone)
     k:box(0,1.279,-0.16, 1.224,1.782,0.162,C.oak)
     for s = -1, 1, 2 do k:box(s*0.611,1.27,0, 0.087,1.81,0.533,0x38625b) end
-    k:box(0,2.108,0, 1.372,0.269,0.593,0x274946)
+    k:box(0,2.195,0, 1.372,0.117,0.593,0x274946)
     k:box(0,2.254,0, 1.536,0.071,0.73,C.copper)
     if k.detail > 1 then return end
     for row = 1, 4 do

@@ -19,12 +19,11 @@ function Yard.install(site)
         site:box(1.874*s,0.869,7.63, 0.148,1.731,1.526)
         site:light(1.95*s,2.622,8.857, 5.3,0xffcb71,1.09,true)
     end
-    site:box(0,2.976,8.52, 3.78,0.66,0.201)
+    site:box(0,2.904,8.52, 4.01,0.098,0.131)
     site:box(-4.063,0.265,8.52, 3.581,0.63,0.465,stone)
     site:box(6.83,0.265,8.52, 9.16,0.63,0.465,stone)
     site:box(11.21,0.31,0.906, 0.41,0.696,15.07,stone)
     site:box(7.43,0.31,-6.49, 7.356,0.696,0.438,stone)
-    site:sign("LETZTE  WIEK",0,2.967,8.654,0.4,pale,"serif")
     site:sign("ELSE  ·  1897",9.09,0.83,3.321,0.124,pale,"serif")
     site:sign("JAN  ·  1904",6.07,0.83,-0.229,0.124,pale,"serif")
 end
@@ -44,8 +43,12 @@ local function gate(k)
             for _, h in ipairs({0.422,1.339}) do k:box(1.874*s,h,7.63, 0.085,0.072,1.56,iron) end
         end
     end
-    Fixtures.board(k,0,2.96,8.54, 4.066,0.713,iron,pale)
-    k:box(0,3.357,8.543, 4.27,0.105,0.282,iron)
+    k:box(0,2.904,8.52, 4.01,0.098,0.131,iron)
+    if k.detail > 1 then return end
+    for i = -4, 4 do
+        local h = 0.464-0.017*i*i
+        k:box(i*0.369,2.927+h/2,8.52, 0.053,h,0.053,iron)
+    end
 end
 
 local function memorial(k, grave)

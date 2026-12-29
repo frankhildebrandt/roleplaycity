@@ -10,8 +10,12 @@
 
 void rpc::bindOverlay(sol::state& lua) {
     auto overlay = lua.create_named_table("overlay");
-    bindTiles(overlay);
     const auto painter = std::make_shared<gpu::Painter>();
+    auto tiles = bindTiles(overlay);
+    tiles.set_function("sign", [painter](const Tiles& sheet, int index, float x, float y, float z,
+                                         float w, float h, float yaw, uint32_t rgb) {
+        sheet.sign(*painter, index, {x,y,z}, w, h, yaw, rgb);
+    });
     overlay.set_function("clear", [](uint32_t rgb) { gpu::clear(color(rgb)); });
     overlay.set_function("clip", &gpu::scissor);
     overlay.set_function("unclip", &gpu::unclip);

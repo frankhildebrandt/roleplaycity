@@ -5,19 +5,20 @@ local awning = require("games.linden.scenery.buildings.coastline.awning")
 local displayGoods = require("games.linden.scenery.buildings.coastline.display")
 local flowers = require("games.linden.scenery.buildings.coastline.flowers")
 local cream, stone = Joinery.white, Joinery.stone
-local blue, light = Materials.glass + 0x426273, Materials.lit + 0x385865
+local stock = require("games.linden.scenery.buildings.coastline.stock")
 local sill, header = 0.6, 3.048
 local center, height = (sill+header)/2, header-sill
 local Store = {}
 
 local function display(k, p, left, right, first)
     local w, x, z = right-left, (left+right)/2, p.d/2
+    local glass = (first and Materials.lit or Materials.glass) + 0x3f5e60 + (stock[k.b.name] or 0)
     local n = math.max(2, math.floor(w/1.14+0.5))
     if k.detail < 2 then
         awning(k, x, z, w+0.083, p.paint, p.form == "dormers" or p.form == "steps")
     end
     if k.detail > 0 then
-        k:panel(x, center, z, w, height, first and light or blue)
+        k:panel(x, center, z, w, height, glass)
         if k.detail >= 2 then return end
         k:panel(x, 0.594, z+0.105, w, 0.096, stone)
         k:panel(x, 2.403, z+0.124, w, 0.083, cream)
@@ -26,7 +27,7 @@ local function display(k, p, left, right, first)
         end
         return
     end
-    k:panel(x, 1.828, z+0.086, w, 2.466, first and light or blue)
+    k:panel(x, 1.828, z+0.086, w, 2.466, glass)
     k:box(x, 0.266, z+0.134, w, 0.604, 0.129, p.paint)
     k:box(x, 0.594, z+0.158, w+0.017, 0.096, 0.269, stone)
     k:box(x, 2.403, z+0.125, w, 0.083, 0.14, cream)
@@ -85,7 +86,7 @@ function Store.draw(face, p)
             post(k, entry+s*0.809, z, p.paint)
         end
     end
-    k:panel(entry, 2.978, z+0.124, 1.376, 0.299, light)
+    k:panel(entry, 2.978, z+0.124, 1.376, 0.299, Materials.lit + 0x385865)
     Signs.draw(k, p)
 end
 

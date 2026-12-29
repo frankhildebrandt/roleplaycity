@@ -10,8 +10,7 @@ return function(put)
     put("bin", -144.31, 206.92)
 
     -- The baker sells the first loaves through a little counter outside.
-    put("loaves", -86.63, 202.01, 0, "KRUSTE")
-    put("chalk", -84.68, 202.13, 0, "FRISCH")
+    put("loaves", -86.63, 202.01, 0)
     put("box", -77.51, 201.87)
     put("lantern", -71.41, 202.56)
     put("cafe", -81.66, 205.61)
