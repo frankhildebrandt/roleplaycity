@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.51 · Windows · Startfehler beim Öffnen des Spielfensters behoben](cmd/lindenbote/history/2026.12.51.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587566325885177897) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f03ed554f7f8e473f54125e712d8d48c62bbfadf)
+
 - **[2026.12.50 · Spiegel im Salon, Licht auf der Straße](cmd/lindenbote/history/2026.12.50.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587553491725848627) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/3fd356ba74742b23fbcb6457cc8cc9fed8046392)
 
 - **[2026.12.49 · Am Steuer durch Klint](cmd/lindenbote/history/2026.12.49.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587539524576215082) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/1cef23f78dbb057c6b7d0e954f8e67d748776818)

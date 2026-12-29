@@ -28,10 +28,11 @@ class ReleaseTest(unittest.TestCase):
         self.status.parent.mkdir(parents=True)
         self.versions()
 
-    def versions(self, opus="1.6", reverse=False):
+    def versions(self, opus="1.6", reverse=False, vulkan=True):
         packages = {"luajit": "2.1", "opus": opus, "sdl3": "3.4"}
         rows = [f"Package: {name}\nVersion: {version}" for name, version in packages.items()]
-        rows.append("Package: sdl3\nFeature: vulkan")
+        if vulkan:
+            rows.append("Package: sdl3\nFeature: vulkan")
         tail = "\nArchitecture: x64-windows-static\nStatus: install ok installed\n\n"
         self.status.write_text("".join(row + tail for row in sorted(rows, reverse=reverse)))
 
@@ -102,6 +103,18 @@ class ReleaseTest(unittest.TestCase):
                         "a\\b", "test.", "x" * 201, "assets/turm.glb", "Assets/tree.glb", "assets"):
                 with self.subTest(path=bad), self.assertRaises(ValueError):
                     archive.add(bad, b"bad")
+
+    def test_windows_requires_vulkan_in_the_target_triplet(self):
+        self.prepare(WIN)
+        self.versions(vulkan=False)
+        with self.assertRaisesRegex(ValueError, r"sdl3\[vulkan\]"):
+            self.pack(WIN)
+        with self.status.open("a", encoding="utf-8") as status:
+            status.write("Package: sdl3\nFeature: vulkan\nArchitecture: x64-windows\n"
+                         "Status: install ok installed\n\n")
+        with self.assertRaisesRegex(ValueError, r"sdl3\[vulkan\]"):
+            self.pack(WIN)
+        self.assertEqual(list(self.dist.iterdir()), [self.dist / "launcher.zip"])
 
     def test_fingerprint_ignores_revision_but_tracks_native_inputs(self):
         with patch("release_sources.git", return_value=b"stable") as git:
