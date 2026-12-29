@@ -11,9 +11,15 @@ return function(plan)
     walk(1302.04, -2409.65, 1303.96, -2400)
     plan:add("step", 1301.35, -2409.65, 1304.65, -2407.9)
 
-    -- The motel gallery already serves every room. Follow its oak edge past the car.
-    plan:lane(1.34, 3116,-2109, 3116,-2114.7)
-    plan:add("lane", 3115.33, -2115.57, 3139.2, -2114.03)
+    -- Continue from the Seestraße around the west gable, keeping the parking bay clear.
+    plan:add("lane", 3115.625,-2119.755, 3116.94,-2104)
+    plan:add("path", 3116.94,-2116.78, 3118.53,-2115.47)
+    plan:lane(1.52, 3116.25,-2111.83, 3133.4375,-2111.83)
+    for _, x in ipairs({3120.3125,3133.4375}) do
+        plan:add("path", x-0.85,-2113.375, x+0.85,-2111.83)
+    end
+    plan:add("path", 3125.67,-2119.755, 3127.33,-2104)
+    plan:lane(1.66, 3116.25,-2104, 3126.5,-2104)
 
     -- Three entrances to the paved lanes inside Seilerhof and Zinkhof.
     for _, z in ipairs({-157, -145, -134.6}) do walk(213.4, z-1.08, 217.68, z+1.08) end

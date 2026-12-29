@@ -56,7 +56,10 @@ Abfrage gespeichert. Die Simulation und die Darstellung nutzen dieselbe Höhe.
 ```
 
 Der [Gehtest](../tests/alleys.lua) kontrolliert 881 Fronten und Tore, 739
-Rückseiten und 54 interaktive Außentüren. Von jeder Schwelle sucht er auf einem
+Rückseiten und 60 interaktive Außentüren im Erdgeschoss. Am Motel schließt der
+Weg beide Treppen und die Rezeption ein. Die [Motelprobe](../tests/motel_walk.lua)
+führt über die Laubengänge zu allen 20 Zimmern auf beiden Etagen.
+Von jeder Außenschwelle sucht der Gehtest auf einem
 25-cm-Raster eine gepflasterte Verbindung zum Gehsteig oder Straßenrand und
 geht sie mit dem Kollisionsradius der Spielfigur ab. Die geparkten Fahrzeuge
 bleiben stehen. Bei geschlossenen Kulissen endet der Zugang an der Fassade.
@@ -67,6 +70,6 @@ Der [Geometrietest](../tests/alley_mesh.lua) prüft die vollständige Abdeckung
 aller Wegstücke, ihre Schnittkanten, Höhe und Neigung sowie die Fahrbahnränder.
 Der [Stufentest](../tests/alley_steps.lua) gleicht 1.439 modellierte Türstufen
 mit ihren Absätzen und der Höhe des Pflasters ab.
-Der [verdeckte Grafiktest](../tests/alleys_graphics.lua) speichert 19 Ansichten,
+Der [verdeckte Grafiktest](../tests/alleys_graphics.lua) speichert 21 Ansichten,
 misst den Kontrast zwischen Klinker und Rasen im Kapitänshof und prüft fünf
 Blickrichtungen in je acht leicht versetzten Bildern auf Flimmern.

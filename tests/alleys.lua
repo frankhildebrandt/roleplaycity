@@ -50,7 +50,21 @@ for _, door in pairs(world.objects.entrances) do
     check(door.x, door.z, door.sin, door.cos, 0.52)
     playable = playable + 1
 end
-assert(playable >= 54)
+-- Room doors are indexed by floor. The motel walk test continues upstairs from both landings.
+assert(playable >= 50 and #world.objects.motelDoors == 20)
+local rooms = 0
+for _, door in ipairs(world.objects.motelDoors) do
+    if door.floor == 0 then
+        check(door.x, door.z, door.sin, door.cos, 0.52)
+        rooms = rooms + 1
+    end
+end
+assert(rooms == 10)
+playable = playable + rooms
+for _, x in ipairs({3120.3125, 3133.4375}) do
+    assert(Alleys.near(x,-2113.32))
+    check(x,-2113.32, 0,1, 0.55)
+end
 print(("Walked %d frontages and gates, %d rear doors, %d interactive doors"):format(front, rear, playable))
 
 -- A second exit in the same courtyard must not hide an obstructed branch or a parked car.
