@@ -27,7 +27,7 @@ def prepare(piece, block, ease=0, lower=False):
     fit_back(piece, block)
     x, y, z = piece.points.T
     height = y - block.hip
-    thickness = 0.0025 + 0.001 * ease * fade(0, -0.19, height) * fade(0.024, 0.089, abs(x))
+    thickness = 0.0013 + 0.001 * ease * fade(0, -0.19, height) * fade(0.024, 0.089, abs(x))
     if lower:
         inside = fade(0.025, 0, abs(x)) * fade(0.025, 0.009, abs(height + 0.101))
         thickness *= 1 - inside

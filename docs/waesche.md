@@ -78,6 +78,11 @@ geglätteten Schneiderform. Das Mesh hat eine einfarbige, blickdichte
 Grundfläche ohne Fototextur. Der Unterkörper bleibt mit einem Slip, Shorts
 oder einer Hose bedeckt.
 
+Bei Wäsche und Badetops beträgt der Abstand zur Haut an der Kante jetzt
+1,3 mm. Der Texturcompiler blendet im Bereich der Grundschicht die letzten
+48 Pixel der freigegebenen Flächen zur Farbe der Schulter aus. Alle
+abgedeckten Bereiche behalten den einfarbigen Füllwert.
+
 Die Garderobe entscheidet, wann diese Variante sichtbar ist. Nur bei
 `top = true` und `bra = 17` braucht `fit` als neuntes Argument die Funktion
 `studioMask()`. Sie liefert eine reine Tattoo-Maske, bei fehlenden Motiven

@@ -93,8 +93,8 @@ Der [Generator](../scripts/characters/bottoms/build.py) nutzt die lokalen
 [CC0-Quelldaten der Figuren](../assets/characters/README.md) und die gemeinsamen Schnittwerkzeuge
 für Unterwäsche und Kleider. Alle Hosen sind blickdicht. Die Taschen, Falten, Glieder und Werkzeuge
 folgen über die Gewichte dem Skelett der Figur. Sie haben keine eigene Physiksimulation.
-Die Verschlüsse sind rein optisch. Die neuen Säume haben eine vier Millimeter starke,
-nach innen gefaltete Stoffkante. Bei kurzen Hosen schließt das Futter direkt an die Haut an.
+Die Verschlüsse sind rein optisch. Die nach innen gefaltete Stoffkante misst bei leichten Hosen 1,5 mm,
+bei normalen Hosen 2 mm und bei besonders festen Stoffen 3 mm. Bei kurzen Hosen schließt das Futter direkt an die Haut an.
 
 Pro Schnitt enthält `bottomN` ein Stoffmesh mit Oberfläche 15. `TEXCOORD_0` speichert Umfang
 und Höhe, `TEXCOORD_1.x` markiert Grundstoff (0), Kontrastband (1), Naht (2) und Beschläge (4).

@@ -17,16 +17,22 @@ def close(shell, edge, inside):
     shell.panel(np.column_stack((np.roll(ids, -1), ids, np.full_like(ids, hub[0]))), STITCH)
 
 
-def turned(shell, edge, rim, cropped):
-    """Fold a 4 mm cloth edge back up the inside, leaving the skin join in its original pose."""
+def turned(shell, edge, rim, cut):
+    """Turn a folded cuff back inside, retaining the attachment to the leg."""
+    if cut.style in ("palazzo", "linen", "marlene", "culotte", "flounce", "paperbag"):
+        thickness = 0.0015
+    elif cut.style in ("carpenter", "cutoffs", "field", "biker", "rocker", "utility", "patchwork"):
+        thickness = 0.003
+    else:
+        thickness = 0.002
     lip = rim.copy()
     inward = unit((lip[:, :3].mean(axis=0) - lip[:, :3]) * [1, 0, 1])
-    lip[:, :3] += 0.004 * inward
+    lip[:, :3] += thickness * inward
     inner = shell.add(lip)
     shell.band(inner, edge, STITCH)
-    if cropped:
+    if cut.cropped:
         lining = lip.copy()
-        lining[:, :3] += 0.006 * inward
+        lining[:, :3] += (0.010 - thickness) * inward
         lining[:, 1] += 0.012
         upper = shell.add(lining)
         shell.band(upper, inner, STITCH)
@@ -51,7 +57,7 @@ def sew(piece, model, cut, *, folded=False):
     close(shell, waist, inside)
     for edge in (left, right):
         facing = rows[edge].copy()
-        seam = turned(shell, edge, facing, cut.cropped) if folded else edge
+        seam = turned(shell, edge, facing, cut) if folded else edge
         if cut.cropped:
             facing[:, :3] = piece.points[edge]
             shell.band(shell.add(facing), seam, STITCH)

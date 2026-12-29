@@ -14,7 +14,30 @@
 #include <vector>
 
 namespace {
-// Keep only texels referenced by the exposed head, neck, arms and hands, with room for mip filtering.
+// Feather towards the lining strictly inside the allowed texture islands.
+void feather(unsigned char* rgb, int width, int height, const std::vector<bool>& used,
+             const std::array<unsigned char, 3>& tint) {
+    constexpr int radius = 48;
+    std::vector<int> distance(used.size(), radius);
+    for (int i = 0; i < width * height; ++i) {
+        if (!used[i]) distance[i] = 0;
+        if (i % width) distance[i] = std::min(distance[i], distance[i - 1] + 1);
+        if (i >= width) distance[i] = std::min(distance[i], distance[i - width] + 1);
+    }
+    for (int i = width * height - 1; i >= 0; --i) {
+        if (i % width < width - 1) distance[i] = std::min(distance[i], distance[i + 1] + 1);
+        if (i < width * (height - 1)) distance[i] = std::min(distance[i], distance[i + width] + 1);
+        if (distance[i] == 0 || distance[i] == radius) continue;
+        const float u = float(distance[i]) / radius;
+        const float mix = u * u * (3 - 2 * u);
+        for (int c = 0; c < 3; ++c) {
+            auto& channel = rgb[3 * i + c];
+            channel = static_cast<unsigned char>(tint[c] + mix * (channel - tint[c]) + 0.5f);
+        }
+    }
+}
+
+// Keep only texels referenced by the exposed skin with room for mip filtering.
 bool trim(unsigned char* rgb, int width, int height, const char* path, int sample) {
     std::ifstream stream(path, std::ios::binary);
     if (!stream) return false;
@@ -39,6 +62,7 @@ bool trim(unsigned char* rgb, int width, int height, const char* path, int sampl
     }
     for (int i = 0; i < width * height; ++i)
         if (!used[i]) std::copy(fill.begin(), fill.end(), rgb + 3 * i);
+    if (sample >= 0) feather(rgb, width, height, used, fill);
     return stream.eof();
 }
 } // namespace
