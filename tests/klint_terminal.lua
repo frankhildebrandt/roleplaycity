@@ -78,9 +78,22 @@ for _,item in ipairs(world.objects.all) do
     local id=item.shape.id
     if id:match("^ironhook_") then
         assert(item.fixed and #item.shape.levels==3,id)
-        fittings[id]=true
+        fittings[id]=(fittings[id] or 0)+1
     end
 end
+assert(fittings.ironhook_guard_steel==2 and fittings.ironhook_gate_frame==1)
+assert(fittings.ironhook_seat_blue==8)
+local apron
+for _,door in ipairs(world.objects.airportGates) do
+    if door.access=="apron" then apron=door end
+end
+assert(apron and apron.automatic and apron.panel=="ironhook_gate_leaf" and #apron.leaves==2)
+local panel=require("assets.objects.ironhook_gate_leaf.manifest")
+assert(math.abs(panel.bounds.w-apron.w/2)<0.012 and math.abs(panel.bounds.h-apron.h)<0.001)
+assert(#panel.colliders==0 and #panel.levels==3)
+for _,x in ipairs({78.61,89.39}) do assert(world:blocked(x,13108.26,Game.radius)) end
+stand(84,52.26)
+assert(not fittings.ironhook_armchair_blue and not fittings.ironhook_armchair_chestnut)
 for _,name in ipairs({"cigarettes","phone","bin","news","terrazzo","harbor","directory","signal","pier","sterling"}) do
     assert(fittings["ironhook_"..name],name)
 end
@@ -104,3 +117,23 @@ end
 -- The officer must be able to round the L-shaped desk from the main aisle.
 for x=65.54,70,0.1 do stand(x,17.9) end
 for z=17.9,24,0.1 do stand(70,z) end
+
+-- Both groups can fill up at once. Each guest leaves on the open side of their own chair.
+local lounge={}
+for _,centre in ipairs({55.97,65}) do
+    for s=-1,1,2 do
+        for t=-1,1,2 do
+            local x,z=centre+s*1.35,13061.8+t*0.395
+            local p=Game.spawn(#lounge+1,"Guest")
+            p.x,p.z=x,z+t*0.79
+            assert(world:blocked(x,z,Game.radius) and not world:blocked(p.x,p.z,Game.radius))
+            lounge[#lounge+1]=p
+            assert(Game.action(world,p,lounge,"use") and p.state.sitting)
+            assert(math.abs(p.x-x)<0.001 and math.abs(p.z-z)<0.001 and p.yaw==s*math.pi/2)
+        end
+    end
+end
+for _,p in ipairs(lounge) do
+    local x,z=p.standing.x,p.standing.z
+    assert(Game.action(world,p,lounge,"use") and not p.state.sitting and p.x==x and p.z==z)
+end

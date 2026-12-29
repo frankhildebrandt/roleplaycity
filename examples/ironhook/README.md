@@ -1,6 +1,6 @@
 # Ironhook Field
 
-Die zehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
+Die sechzehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Terminal stehen in [ironhook_hall.lua](../../games/linden/placements/ironhook_hall.lua). Die Z-Koordinaten der Gruppe beginnen bei 13056. Für Wandobjekte liegt der Ursprung unten an der Rückwand, die Vorderseite zeigt nach +Z.
 
 | ID | Verwendung |
 | --- | --- |
@@ -14,6 +14,20 @@ Die zehn Katalogobjekte lassen sich einzeln platzieren. Die festen Gruppen im Te
 | `ironhook_phone` | Wandtelefon mit Hörer und Münzschlitz |
 | `ironhook_news` | Zeitungskasten mit einer Ausgabe der Ledger News |
 | `ironhook_terrazzo` | Bodeneinlage mit Messingrand, 6 × 3 m, ohne Kollision |
+| `ironhook_gate_leaf` | Beidseitig gebürsteter Schiebeflügel mit Sichtfenster und Bügelgriffen |
+| `ironhook_gate_frame` | Edelstahlrahmen mit Lichtleisten und Statusanzeige |
+| `ironhook_guard_steel` | Verzinkte Vorfeldabsperrung mit Warnmanschetten und verschraubten Fußplatten |
+| `ironhook_seat_blue` | Sitz- und Lehnenpolster aus blauem Kunstleder für einen Platz auf der Wartebank |
+| `ironhook_armchair_blue` | Clubsessel mit marineblauem Kunstleder und Messingfüßen, nur im Katalog |
+| `ironhook_armchair_chestnut` | Gleiche Form mit etwas matterem, kastanienbraunem Leder, nur im Katalog |
+
+Für das [Vorfeldtor](gate.py) wird derselbe Flügel zweimal an der vorhandenen Schiebetür gezeichnet. Der rechte Flügel ist um 180° gedreht. Beide Flügel folgen der Bewegung ihrer Kollisionskörper. Die Ansichten `gatefront`, `gateopen`, `guardsteel` und `hidestitch` lassen sich einzeln über das vierte Argument von `check3d klint` aufrufen.
+
+Die [Absperrung](guard.py) steht mit den Fußplatten auf Y = 0,033 m. Die Pfosten liegen bei X = −2,35 m, 0 m und +2,35 m. Die Kollision gehört zum [Terminaleingang](../../games/linden/klint/airport/terminal/entrance.lua).
+
+Ein [Polsterpaar](seat.py) sitzt mittig über einem Platz der Wartebank. Das Modell übernimmt die Standfläche des Gestells als Ursprung. Die Sitzfläche endet bei Y = 0,5085 m, die Lehne liegt bei Z = 0,29 m. Das Metallgestell, die Kollision und der Sitzpunkt gehören zur [Wartebank](../../games/linden/klint/airport/terminal/fixtures.lua).
+
+Die [Sessel](armchair.py) stehen mit den Füßen auf Y = 0. Bei 0° liegt die Lehne in Richtung +Z, der Gast schaut nach −Z. Der lokale Sitzpunkt liegt bei (0, 0.430, 0). [upholstery.py](upholstery.py) glättet die Polster vor der UV-Aufteilung. Aus der Narbung des Bezugs entstehen über [finish.py](../finish.py) die Normalen- und Rauheitskarten.
 
 An den drei Zigarettenautomaten öffnet **I**, dann **B** das Sortiment. Eine Packung mit 20 Zigaretten kostet 8,00 EUR. Bar- und Kartenzahlung nutzen die normale Ladenkasse. Telefone und Zeitungskästen sind statische Kulissen. Die Leuchtplakate haben dieselbe Bildfläche von 1,4 × 2,1 m. Für einen Motivwechsel genügt es, die ID in der Platzierung zu ändern. Eigene Drucke kommen in [prints.py](prints.py), der Zigarettenautomat in [cigarettes.py](cigarettes.py), die Rahmen und übrigen Requisiten in [fixtures.py](fixtures.py). Die Druckvorlage des Stadtplans verwendet über [plan.lua](plan.lua) die Küsten, Brücken, Straßen und Haltepunkte der Spielwelt sowie [die Reihenfolge der Tafel](../../games/linden/klint/airport/destinations.lua). Nach Änderungen daran die Modelle neu bauen.
 
@@ -29,7 +43,7 @@ python examples/ironhook/build.py
 python ~/.codex/skills/roleplaycity-assets/scripts/check.py build/ironhook-assets/*.glb --output build/ironhook-assets/objects
 ```
 
-Der folgende Lauf aktualisiert ausschließlich die zehn Katalogobjekte. Der Vergleich benötigt das Prüfskript aus dem Skill roleplaycity-assets.
+Der folgende Lauf aktualisiert die sechzehn Katalogobjekte. Für einzelne Modelle die gewünschten IDs angeben, zum Beispiel `python examples/ironhook/build.py ironhook_seat_blue --output assets/objects`. Der Vergleich benötigt das Prüfskript aus dem Skill roleplaycity-assets.
 
 ```sh
 python examples/ironhook/build.py --output assets/objects

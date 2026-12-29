@@ -15,7 +15,7 @@ local function pier(k)
     for i=-2,2 do k:box(0,3.08+i*0.281,0.502,0.282,0.028,0.043,brass) end
 end
 
-local function soffit(k)
+local function soffit(k,apron)
     if k.detail>1 then return end
     k:box(0,3.9,2.52,23.12,0.061,5.08,iron)
     for i=-14,14 do k:box(i*0.79,3.839,2.55,0.089,0.11,4.97,stone) end
@@ -24,28 +24,20 @@ local function soffit(k)
         k:box(s*4.4,3.72,3.6,2.29,0.044,0.31,0x01ffe3b1)
         k:box(s*9.38,1.84,4.17,0.542,2.21,0.542,iron)
         for i=0,2 do k:box(s*9.38,0.94+i*0.21,4.17,0.552,0.093,0.552,brass) end
-        k:box(s*1.78,1.56,0.25,0.28,3.12,0.48,iron)
-        k:box(s*1.78,1.78,0.5,0.089,2.31,0.037,0x01fff3cd)
+        if not apron then
+            k:box(s*1.78,1.56,0.25,0.28,3.12,0.48,iron)
+            k:box(s*1.78,1.78,0.5,0.089,2.31,0.037,0x01fff3cd)
+        end
     end
+    if apron then return end
     k:box(0,3.15,0.28,4.01,0.34,0.56,iron)
     k:box(0,3.12,0.58,0.34,0.07,0.05,0x019ccd89)
-end
-
-local function guard(k)
-    if k.detail>1 then return end
-    for i=-1,1 do
-        k:post(i*2.35,0.033,0,0.167,0.105,iron)
-        k:post(i*2.35,0.133,0,0.069,0.815,brass)
-        k:post(i*2.35,0.66,0,0.073,0.13,iron)
-    end
-    k:rod(-2.35,0.91,0,2.35,0.91,0,0.053,brass,8)
-    k:rod(-2.35,0.43,0,2.35,0.43,0,0.041,iron,8)
 end
 
 return function(site)
     for _,v in ipairs({{48,0,1},{0,180,-1}}) do
         local z,yaw,s=unpack(v)
-        site.part(soffit,84,z,yaw)
+        site.part(soffit,84,z,yaw,z==48)
         for _,x in ipairs({51,62,72.04,95.96,106,117}) do
             site.part(pier,x,z+s*0.239,yaw)
             site.solid(x,z+s*0.239,1.18,0.67,6.48)
@@ -53,7 +45,6 @@ return function(site)
         for _,x in ipairs({82.22,85.78}) do site.solid(x,z+s*0.25,0.28,0.48,3.12) end
     end
     for _,x in ipairs({78.61,89.39}) do
-        site.part(guard,x,52.26,0)
         site.solid(x,52.26,4.86,0.18,0.96)
     end
 end

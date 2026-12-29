@@ -91,7 +91,24 @@ local function position(world, leaf)
     return pose or Leaf.pose(leaf, world.open[leaf.box.id] and 1 or 0, {})
 end
 
+-- The jamb owns the collision and animation. Draw both faces from the same paired poses.
+local function slidingPanels(renderer, meshes, door, world)
+    local pair = meshes[door.panel]
+    if not pair then
+        pair = {model = StaticModel.new("assets/objects/" .. door.panel .. "/model.glb"), stream = {}}
+        meshes[door.panel] = pair
+    end
+    local stream = pair.stream
+    for i, leaf in ipairs(door.leaves) do
+        local p, at = position(world, leaf), (i-1)*5
+        stream[at+1], stream[at+2], stream[at+3] = p.x, leaf.box.y, p.z
+        stream[at+4], stream[at+5] = p.yaw + (leaf.side == 1 and math.pi or 0), 1
+    end
+    renderer:objects(pair.model, 0, stream)
+end
+
 function Doors.draw(renderer, meshes, door, world)
+    if door.panel then return slidingPanels(renderer, meshes, door, world) end
     local key = door.style .. door.w .. "/" .. door.h
     local pair = meshes[key] or {}
     meshes[key] = pair

@@ -11,6 +11,9 @@ local function campaigns(site)
 end
 
 local function concourse(site)
+    for _,pad in ipairs(require("games.linden.klint.airport.terminal").pads) do
+        site:place("ironhook_seat_blue",pad)
+    end
     for _, machine in ipairs(require("games.linden.klint.airport.vending")) do
         site:place("ironhook_cigarettes", machine.cabinet)
     end
@@ -79,6 +82,8 @@ local function police(site)
 end
 
 return function(site)
+    site:place("ironhook_gate_frame",{x=84,z=48})
+    for _,x in ipairs({78.61,89.39}) do site:place("ironhook_guard_steel",{x=x,z=52.26}) end
     campaigns(site)
     concourse(site)
     interview(site)

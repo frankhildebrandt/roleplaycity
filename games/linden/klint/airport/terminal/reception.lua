@@ -38,6 +38,6 @@ return function(site)
     for _,x in ipairs({55.97,65}) do
         site.part(tableTop,x,5.8,0)
         site.solid(x,5.8,1.32,1.32,0.83)
-        for s=-1,1,2 do F.seats(site,x+s*1.35,5.8,s*90,2) end
+        for s=-1,1,2 do F.seats(site,x+s*1.35,5.8,s*90,2,site.pads) end
     end
 end

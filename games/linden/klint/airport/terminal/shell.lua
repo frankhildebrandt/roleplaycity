@@ -74,6 +74,9 @@ local function section(site,z,openings)
         local door=site.door(number,x,z,0,width,z==17 and "steel" or "blue",0)
         door.automatic,door.teamOnly,door.access=true,false,access
         door.checkpoint=access=="security"
+        if access=="apron" then
+            door.style,door.panel="steel","ironhook_gate_leaf"
+        end
         if access=="escort" then
             door.automatic,door.teamOnly,door.custody,door.access=false,true,true,nil
         end

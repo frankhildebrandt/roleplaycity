@@ -4,10 +4,10 @@ local Leaf = require("games.linden.doors.leaf")
 local Entrances = require("games.linden.placements.haustueren")
 local extent = require("games.linden.island.atlas").extent
 local first = 15 * (2 * extent + 1)^2
-local Terminal = {}
+local Terminal = {pads={}}
 local base, horizon = 13056, {x=0,z=0}
 local bins, solids, doors = {}, Buckets.new(48), {}
-local site = {interview1=24.9}
+local site = {interview1=24.9,pads=Terminal.pads}
 
 -- Draw each part once. A wall or a moving leaf may block several adjacent grid cells.
 local function bucket(x,z)

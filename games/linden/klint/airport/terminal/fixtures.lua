@@ -4,7 +4,7 @@ local F = {}
 local iron, aluminum, vinyl = M.iron+0x353838, 0x929896, 0x394946
 local navy,amber,white = 0x122933,0xd3983d,0x01fff0c9
 
-local function chairs(k,n)
+local function chairs(k,n,upholstered)
     if k.detail > 1 then return end
     k:box(0,0.32,0,n*0.79,0.11,0.17,iron)
     for s = -1,1,2 do
@@ -14,8 +14,10 @@ local function chairs(k,n)
     end
     for i = 1,n do
         local x = (i-(n+1)/2)*0.79
-        k:box(x,0.444,0,0.703,0.129,0.64,vinyl)
-        k:box(x,0.732,0.29,0.703,0.51,0.14,vinyl)
+        if not upholstered then
+            k:box(x,0.444,0,0.703,0.129,0.64,vinyl)
+            k:box(x,0.732,0.29,0.703,0.51,0.14,vinyl)
+        end
         if k.detail == 0 then
             k:box(x-0.381,0.595,0,0.047,0.24,0.1,aluminum)
             k:box(x-0.381,0.741,0,0.068,0.063,0.53,iron)
@@ -24,8 +26,9 @@ local function chairs(k,n)
     end
 end
 
-function F.seats(site,x,z,dir,count)
-    site.part(chairs,x,z,dir,count)
+-- Imported cushions use the exact same anchors as the original seat interactions.
+function F.seats(site,x,z,dir,count,pads)
+    site.part(chairs,x,z,dir,count,pads~=nil)
     local yaw = math.rad(dir)
     local c,s = math.cos(yaw),math.sin(yaw)
     local w = count*0.79
@@ -33,6 +36,7 @@ function F.seats(site,x,z,dir,count)
     for i = 1,count do
         local u = (i-(count+1)/2)*0.79
         site.seat(x+c*u,z-s*u,dir)
+        if pads then pads[#pads+1]={x=x+c*u,z=z-s*u,yaw=dir} end
     end
 end
 

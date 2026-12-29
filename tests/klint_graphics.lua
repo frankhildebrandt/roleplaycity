@@ -7,6 +7,7 @@ assert(os.ensureDirectory(output))
 window.open(1536, 864, "Klint", true)
 window.limit(0)
 local scene = Scene.new(world, style, require("engine.client.fonts").new())
+scene.renderer:film({polish=true, hdr=true, occlusion=true, emission=true, bloom=true, grading=true})
 local time = 0
 
 local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
@@ -37,8 +38,15 @@ view("sliproad",989,1.7,11783,999,1.4,11799,64,16.75)
 view("yardgate",153,1.83,13031.7,142,3.4,13012,62,18.55)
 view("sharedcourt",129,2.1,13019.34,144,3.67,13009,68,17.4)
 view("yardplan",146,43,13031,146,0,13016,74,16.3)
+view("gateangle",85.7,1.85,13109.27,85.88,1.26,13104,58,16.5)
+view("gateclose",84.99,1.47,13106.32,84,1.23,13104,43,16.5)
+view("gatefront",85.7,1.58,13110.4,84.67,1.33,13104,51,16.5)
+view("guardsteel",87.24,1.26,13110.05,89.07,0.68,13108.26,54,16.5)
+view("gatewide",84.76,1.65,13112,84,1.59,13104,57,17.4)
 view("hide",64.79,1.71,13064.44,65,0.65,13061.78,54,16.5)
 view("hidestitch",65.07,1.32,13063.52,66.32,0.66,13061.89,45,16.5)
+view("piping",65.62,0.94,13062.91,66.48,0.706,13062.28,38,16.5)
+view("latenight",65.07,1.32,13063.52,66.32,0.66,13061.89,45,21.5)
 view("hideset",61.72,1.53,13065.43,64.63,0.88,13061.84,52,16.5)
 view("hidewest",59.03,1.56,13064.98,56.21,0.79,13061.69,57,17.4)
 view("wharfturn",427,22,11574,408,0,11552,67,16.3)
@@ -221,3 +229,10 @@ view("rampnight",83.64,1.67,13116,84,2.3,13104,81,22)
 view("cigarettes",68.36,1.51,13063.69,67.18,1.02,13065.48,62,16.9)
 view("dutyvend",91.55,1.58,13094.71,91.98,1.17,13097.54,73,16.9)
 view("taxivend",92.36,1.57,13052.58,94.64,1.05,13055.45,68,20.2)
+
+if arg[4]=="gateopen" then
+    for _,door in ipairs(world.objects.airportGates) do
+        if door.access=="apron" then world.open[door.id]=true end
+    end
+    view("gateopen",85.7,1.58,13110.4,84.67,1.33,13104,51,16.5)
+end
