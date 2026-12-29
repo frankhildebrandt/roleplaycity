@@ -57,7 +57,7 @@ local function wall(k, width, color, index)
     k:box(-width/2+0.174,0.322,0, 0.32,0.96,0.32,color)
     k:box(-width/2+0.174,0.822,0, 0.36,0.095,0.36,coping)
     if k.detail == 0 then
-        k:box(0,0.01,0, width,0.24,0.273,C.stone)
+        k:box(0,0.01,0, width-0.024,0.24,0.273,C.stone)
         if index%3 == 1 then
             Paint.face(k,width*0.14,0.283,0.127, 0.234,0.059,0x793f35)
             k:tri(0.081,0.53,0.128, 0.218,0.52,0.128, 0.136,0.321,0.128,0x87513d)
