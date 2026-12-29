@@ -266,6 +266,21 @@ cell.plumes = {{x = 12, y = 0.05, z = -4, color = 0xf1f3f4, power = 0.4, width =
 
 [steam.vs](../shaders/steam.vs) berechnet jeden Schwaden allein aus der Uhrzeit. Er treibt mit derselben Bö, die Pflanzen und Haare biegt, siehe [wind.glsl](../shaders/wind.glsl). Sonne, Schatten, Himmel und alle Lampen im Freien beleuchten ihn. Der Renderer zeichnet die 32 auffälligsten Quellen in das fertige Licht der Szene und lässt sie vor Flächen und vor der Kamera weich auslaufen. Dafür braucht er HDR. Das Wasser und die Spiegelungen auf Glas zeigen den Dampf nur, soweit sie ihn dem vorigen Bild entnehmen.
 
+### Gischt, Staub und Auspuff
+
+Derselbe Schalter gilt für die Wolken hinter Fahrzeugen. Auf nasser Straße steht hinter den Rädern Gischt, die mit dem Tempo wächst und in Pfützen dichter wird. Trockener Sand, Erde und Kies stauben. Verbrenner rauchen im Leerlauf dünn, sobald die Luft kühl oder feucht ist, also nachts, früh am Morgen, bei Nebel und Regen. Unter einem Dach bleibt die Straße trocken.
+
+[wake](../games/linden/scenery/wake/init.lua) findet die Fahrzeuge im Umkreis von 75 m und meldet jede Wolke einzeln. Woraus sie besteht, steht in [kinds.lua](../games/linden/scenery/wake/kinds.lua):
+
+```lua
+renderer:puff{x = x, y = y, z = z, dx = 0, dy = 0.5, dz = 4, life = 1.3, color = 0xdfe5e8, cover = 0.6,
+              size = 0.2, growth = 1.0, rise = -0.1, grit = 0.7, puddle = 1}
+```
+
+Die Luft bremst die Wolke, danach treibt sie mit dem Wind. `grit` macht aus einem weichen Schwaden Tropfen oder Körner, `puddle` sagt, wie viel von einer Pfütze abhängt. `glow` und `shine` sind das Licht einer Lampe am Entstehungsort, damit färben die Rücklichter die Gischt. Scheinwerfer leuchten in Gischt und Dampf hinein. [puffs.vs](../shaders/puffs.vs) berechnet Ort und Licht, der Renderer hält höchstens 1.024 Wolken und zeichnet sie von hinten nach vorn. Kurz vor der Kamera lösen sie sich auf, damit die Sicht aufs eigene Steuer frei bleibt.
+
+Zehn Autos mit 54 km/h im Regen kosteten bei 2.560 × 1.600 Pixeln 0,55 ms (16,53 zu 17,08 ms im Wechsel gemessen), die Suche in Lua 0,02 ms. Der Test [`puffs`](../tests/puffs.lua) prüft das Bild, `test wake` die Auslöser.
+
 ### Spuren am Boden
 
 Mit **O → Licht → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
@@ -425,6 +440,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
 - `relief` prüft, dass Fugen und Steine nah an der Kamera Tiefe haben, in der Ferne nicht, dass nichts flimmert und dass Putz, Holz und Beton glatt bleiben.
 - `portraits` prüft, dass Bilder ferner Bäume morgens, mittags, abends und im Nebel Farbe und Größe der echten Bäume treffen.
+- `puffs` prüft, dass Wolken hinter Fahrzeugen vergehen, mit dem Wind ziehen, in Pfützen dichter sind, das Licht von Laternen, Scheinwerfern und Rücklichtern annehmen, die Kamera nicht blenden und mit TAA keine Spur hinterlassen.
 - `tracks` prüft, dass Abdrücke auf Boden und Stufen liegen, nicht auf Wänden und Pfosten, dass Mulden Licht und Schatten haben, nasse Tritte trocknen und Brandung und Regen sie löschen.
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.
 - `sunrays` prüft, dass die Sonne neben einem Turm durch den Nebel scheint und nicht durch ihn hindurch, dass ein Raum ohne Fenster klar bleibt und dass nichts kriecht.

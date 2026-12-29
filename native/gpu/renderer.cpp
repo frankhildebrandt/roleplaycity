@@ -212,6 +212,11 @@ class Renderer {
     void skyline(std::vector<DistantLamp> lamps) { scene().skyline.light(std::move(lamps)); }
     // Everything around that gives off steam or smoke. It stays until the next call.
     void steam(const std::vector<Plume>& sources) { scene().steam.rise(sources); }
+    // Leave a cloud of spray, dust or exhaust behind. It counts its age from the frame before.
+    void puff(Puff puff) {
+        puff.born = scene().frame.time;
+        scene().steam.puff(puff);
+    }
     // Leave a footprint or a tyre mark. It counts its age from the frame before.
     void mark(Mark mark) {
         mark.born = scene().frame.time;

@@ -128,6 +128,7 @@ class Renderer {
     void skyline(const std::vector<rpc::DistantLamp>&) {}
     void steam(const std::vector<rpc::Plume>&) {}
     void mark(const rpc::Mark&) {}
+    void puff(const rpc::Puff&) {}
     void portraits(const std::vector<const rpc::Geometry*>&) {}
     void showLawn(bool) {}
     void lawn(float, float, std::span<const Vector4>) {}

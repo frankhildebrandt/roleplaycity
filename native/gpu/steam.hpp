@@ -1,9 +1,11 @@
 #pragma once
 
 #include "gpu/handle.hpp"
+#include "gpu/lamp.hpp"
 #include "graphics/frame.hpp"
 #include "graphics/lamps.hpp"
 #include "graphics/plumes.hpp"
+#include "graphics/puffs.hpp"
 
 #include <array>
 #include <span>
@@ -19,7 +21,7 @@ struct Haze {
     Vector2 depthScale; // the two terms that turn stored depth into metres, see ViewRays
 };
 
-// Soft clouds above chimneys and drains. They blend over the finished light of the scene and fade where a surface
+// Soft clouds above chimneys and drains and behind vehicles. They blend over the finished light of the scene and fade where a surface
 // would cut them, so they need its depth as a texture.
 class Steam {
   public:
@@ -29,6 +31,7 @@ class Steam {
     void show(bool wanted) { shown = wanted; }
     // Replace all sources. They fade in and out over the next frames.
     void rise(const std::vector<Plume>& sources) { wanted = plumesAt(sources); }
+    void puff(const Puff& cloud) { puffs.add(cloud); }
     void draw(SDL_GPUTexture* light, const Haze& haze);
 
   private:
@@ -41,9 +44,13 @@ class Steam {
     // The nearest and largest plumes from far to near. Return how many there are.
     int select(Vector3 eye, std::array<Plume, limit>& selected) const;
 
-    PipelineHandle pipeline;
+    Uint32 publishPuffs(const Frame& frame);
+
+    PipelineHandle plumePipeline, puffPipeline;
     SamplerHandle nearest;
     Plumes wanted, plumes;
+    Puffs puffs;
+    StorageBuffer buffer;
     bool shown = false;
 };
 } // namespace rpc::gpu

@@ -53,9 +53,9 @@ struct rpc_main_in
 {
     float2 spot [[user(locn0)]];
     float3 ray [[user(locn1)]];
-    float away [[user(locn2)]];
-    float4 form [[user(locn3), flat]];
-    float4 lie [[user(locn4), flat]];
+    float4 form [[user(locn2), flat]];
+    float4 lie [[user(locn3), flat]];
+    float away [[user(locn4)]];
     float2 middle [[user(locn5), flat]];
     float amount [[user(locn6), flat]];
 };

@@ -9,6 +9,7 @@
 #include "spots.hpp"
 #include "objects.hpp"
 #include "marks.hpp"
+#include "puffs.hpp"
 #include "plumes.hpp"
 #include "object_groups.hpp"
 #include "quarters.hpp"
@@ -152,6 +153,13 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         renderer.mark({{number("x"), number("y"), number("z")}, number("yaw"), number("length"), number("width"),
                        number("shape"), number("matter"), number("rise"), number("strength"), number("life"), 0,
                        number("above"), number("exposure"), number("open"), 0});
+    });
+    renderer.set_function("puff", [](Renderer& renderer, const sol::table& values) {
+        const auto number = [&](const char* name) { return values.get_or(name, 0.0f); };
+        const auto light = [&](const char* name) { return linear(color(values.get_or(name, uint32_t{0}))); };
+        renderer.puff({{number("x"), number("y"), number("z")}, 0, {number("dx"), number("dy"), number("dz")},
+                       number("life"), light("color"), number("cover"), light("glow") * number("shine"), number("grit"),
+                       number("size"), number("growth"), number("rise"), number("puddle")});
     });
     renderer.set_function("showLawn", &Renderer::showLawn);
     // Four numbers per vertex of the tile: height, cover, colour and length of the blades.

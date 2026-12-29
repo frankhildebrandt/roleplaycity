@@ -24,6 +24,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | tracks.vs | tracks.fs | Frame | Frame, 16 | Fußabdrücke und Reifenspuren als Faktor auf dem fertigen Licht der Szene. Vertex-Speicher: `Marks`, Vertextextur: Rauschen |
 | steam.vs | steam.fs | Frame, Draw 1040 | Draw 16 | RGBA16_FLOAT der Szene, Dreiecksstreifen |
+| puffs.vs | steam.fs | Frame, Draw 16 | Draw 16 | dasselbe Ziel wie steam.vs. Vertex-Speicher: Lampen und `Puffs` |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
 | screen.vs | shafts.fs | keine | Frame, Draw 1200 | RGBA16_FLOAT in halber Größe |
