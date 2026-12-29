@@ -1,17 +1,12 @@
-# Unter der Wasseroberfläche
+# Revierwechsel auf Lindenholm
 
-**Schwimmen und Tauchen**
-• Geh vom Strand ins tiefe Wasser. Mit WASD schwimmst du, mit Umschalt wirst du schneller. Halte Strg zum Abtauchen oder die Leertaste zum Auftauchen. Lass beide los, um die Tiefe zu halten.
-• Am Kielgrund-Stand leihst du mit E kostenlos Maske, Flasche und Flossen. Die Ausrüstung gibst du an jedem der fünf Stände zurück. Du kannst auch ohne Flasche tauchen.
-• Behalte beim Abstieg Atem und Flasche im Blick. Je tiefer und schneller du schwimmst, desto früher musst du hoch. Neben jemandem mit wenig Atem kannst du mit E Luft aus deiner Flasche spenden.
-• Ist der Atem aufgebraucht, beginnt der Notaufstieg. Wer es nicht rechtzeitig schafft, wird ans Ufer gerettet.
+**Ein doppeltes Los und ein offenes Mikrofon**
+• In der Fischauktion wurde Los 07 zweimal verkauft. Beide Käufer haben eine Quittung. Zieh den Fischerkittel über oder hör dich mit dem Team von Radio Nullwelle am Hafen um.
+• Zwölf neue Looks begleiten dich vom Ausruf in der Halle bis zur Zollspur. Darunter sind die Seenotwache, die Honigernte, der Ringeinlauf, die Waldpremiere und die Dünentrauung.
+• Im Tattoostudio bringt Lene Luv zwölf eigene Motive mit. Was verbindet den Wachsschlüssel mit der Blindfracht?
 
-**Fünf Reviere unter Wasser**
-• Tangwald am Rotriff – Die Tauchschule sucht eine ruhige Strecke für den ersten Kurs. Zwei Gäste zeigen auf ganz verschiedene Lücken im Tang.
-• Glocke der Nordwacht – Die Nordwacht will ihre Glocke zurück. Die letzte Leuchtturmwärterin bittet euch, sie unten zu lassen.
-• Viehkahn Wiesenfähre – Eine Familie erkennt den Kahn auf einem alten Foto. Wo stand der Fotograf, als die Fähre noch fuhr?
-• Seekabel Südfaden – Während der Nachtschicht bricht die Verbindung zum Hafen ab. Ein Team sucht die Stelle am Grund, das andere wartet an der Boje.
-• Steinbruch Sieben – Die letzte Lore im Silbersee gehört angeblich einem verschwundenen Schichtleiter. Seine Tochter steht am Verleih.
-
-**Auf der Inselkarte**
-• Über Tab → RP-Orte kommst du mit Q oder E zu den Tauchrevieren 41 bis 45. Mit Eingabe landest du am Ufer.
+**31 Looks in der Anprobe**
+• Öffne im Modehaus oder bei Zweitfaden die Anprobe mit K. Mit G oder einem Klick auf den Rollennamen siehst du die Galerie. Q und E wechseln zwischen Szene, Betriebe und Reviere.
+• Du kannst alle 56 neuen Teile einzeln kombinieren. Die Boxhandschuhe schließen die Faust, der Imkerschleier passt über den Stehkragen, der Ringmantel bleibt offen.
+• R holt in der Galerie deinen eigenen Entwurf zurück. Mit Übernehmen probierst du weiter, mit Mitnehmen speicherst du deine Wahl kostenlos. Deine Tattoos bleiben erhalten.
+• Bei drei weiten Hosen liegen die Hände im Sitzen jetzt höher auf dem Stoff.
