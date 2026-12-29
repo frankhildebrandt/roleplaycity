@@ -117,3 +117,17 @@ In der Mitte steht einmal der Name. Schaufenster und Eingang sind Kulisse.
 | Crown Point | Ledger News | Zeitung | #462e32 | #e7d8b8 | Grotesk |
 | Ashbank | Malik Foods | Obstkiste | #29433a | #eed3a0 | Grotesk |
 | Ashbank | Ninth St. Diner | Suppenschale | #884431 | #fae8bd | Grotesk |
+
+Die sechs [Geschäfte der Hafenstraßen](../games/linden/klint/oldtown/shops.lua)
+folgen der jeweiligen Straßenkurve. Ihre Signets bestehen aus aufgesetzten
+Metallstäben und lackierten Blechen. Das Schaufenster zeigt die jeweilige
+Warengruppe. Auch diese Läden sind reine Fassaden.
+
+| Straße | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Shipwright Street | Atlas Rigging | Rollenblock | #323d42 | #e0b673 | Grotesk |
+| Kiln Road | Dean Market | Marktwaage | #5a352c | #e1c7a2 | Grotesk |
+| Rivet Street | Riley Hardware | Sechskantmutter | #3c4538 | #e9b870 | Grotesk |
+| Anchor Street | Weston Fish Co. | Rückenflosse | #273b4c | #d6d2be | Antiqua |
+| Belmont Drive | Marlow Books | Buchrücken | #493436 | #e8c5a1 | Antiqua |
+| Breaker Street | Nash Opticians | Rundbrille | #263e40 | #d6c6ab | Grotesk |

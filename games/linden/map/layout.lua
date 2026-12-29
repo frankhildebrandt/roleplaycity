@@ -20,6 +20,12 @@ function Layout:point(p)
     return self.ox + p.x * self.scale, self.oy + p.z * self.scale
 end
 
+-- Keep the compass and zoom controls clear as the city moves underneath.
+local function guide(layout, x, y, half)
+    if not layout.klint or layout.zoom == 1 or y > 52 then return false end
+    return x-half < 128 or x+half > layout.stage - (layout.stage > 520 and 270 or 170)
+end
+
 function Layout:label(x, y, width, height)
     local function overlaps(px, py, w, h)
         return math.abs(px - x) < (w + width) / 2 + 3 and math.abs(py - y) < (h + height) / 2 + 3
@@ -27,7 +33,7 @@ function Layout:label(x, y, width, height)
     if x < width / 2 or x > self.stage - width / 2 or y < height / 2 or y > self.bottom - height / 2 then
         return false
     end
-    if overlaps(self.px, self.py, 22, 22) then return false end
+    if guide(self, x, y, width/2) or overlaps(self.px, self.py, 22, 22) then return false end
     for _, pin in ipairs(self.pins) do
         if overlaps(pin.x, pin.y, pin.radius * 2, pin.radius * 2) then return false end
     end
@@ -40,6 +46,7 @@ end
 
 local function free(layout, x, y, radius)
     if x < radius or x > layout.stage - radius or y < radius or y > layout.bottom - radius then return false end
+    if guide(layout, x, y, radius) then return false end
     if (layout.px - x)^2 + (layout.py - y)^2 < (12 + radius)^2 then return false end
     for _, pin in ipairs(layout.pins) do
         if (pin.x - x)^2 + (pin.y - y)^2 < (pin.radius + radius + 3)^2 then return false end

@@ -31,13 +31,64 @@ for _, bridge in ipairs(Plan.bridges) do
     end
 end
 
+-- Exercise both traffic directions and sidewalks all the way through each landing.
+local function traverse(a,b,name)
+    local dx,dz = b.x-a.x,b.z-a.z
+    local length = math.sqrt(dx*dx+dz*dz)
+    if length == 0 then return end
+    local u,v = dx/length,dz/length
+    local n = math.ceil(length)
+    for side = -1,1,2 do
+        local yaw = math.atan2(side*u,side*v)
+        for i = 0,n do
+            local x,z = a.x+dx*i/n,a.z+dz*i/n
+            local wx,wz = x+side*v*4.05,z-side*u*4.05
+            local cx,cz = x+side*v*1.7,z-side*u*1.7
+            assert(not world:blocked(wx,wz,Game.radius),name.." pedestrian "..wx..","..wz)
+            assert(not Collision.blocked(fleet,{},cx,0,cz,yaw),name.." car "..cx..","..cz)
+        end
+    end
+end
+
+local routes = {}
+for _, link in ipairs(Plan.links) do
+    local a,b = link.a,link.b
+    local x,z = (a.x+b.x)/2,(a.z+b.z)/2
+    local yaw = math.atan2(b.x-a.x,b.z-a.z)
+    local bed, cover = terrain.sample(x,z)
+    assert(cover == "sea" and bed < terrain.sea and sample(x,z) == 0,link.name)
+    for side = -1,1,2 do
+        assert(world:blocked(x+side*5.79*math.cos(yaw),z-side*5.79*math.sin(yaw),Game.radius),link.name)
+    end
+    local route = Plan.district(a.x,a.z).." to "..Plan.district(b.x,b.z)
+    routes[route] = true
+    traverse(a,b,link.name)
+end
+assert(#Plan.links == 3 and routes["Crown Point to Ironhook"] and routes["Crown Point to The Breakers"])
+assert(routes["Cinder Works to Ironhook"] and terrain.blocked(408,12840))
+for _, lane in ipairs(Plan.lanes) do
+    for i = 2,#lane.points do traverse(lane.points[i-1],lane.points[i],lane.name) end
+end
+
 local shops, seats, park, yards, houses = {},0,0,0,0
-world.grid:visit(-384,11520,1200,12480,function(cell)
+local bounds = Plan.bounds
+world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
     if cell.style == "park" then
         park = park+1
         seats = seats+#cell.seats
     end
     if cell.freight then yards = yards+1 end
+    for _, b in ipairs(cell.oldtown or {}) do
+        houses = houses+1
+        assert(world:blocked(b.x,b.z,Game.radius))
+        assert(Plan.shore(b.x,b.z) > 0)
+        if b.shop then
+            assert(not shops[b.shop.name],b.shop.name)
+            shops[b.shop.name] = true
+            local d = b.d/2+1.6
+            assert(not world:blocked(b.x+b.sin*d,b.z+b.cos*d,Game.radius),b.shop.name)
+        end
+    end
     for _, b in ipairs(cell.houses) do
         houses = houses+1
         assert(world:blocked(b.x,b.z,Game.radius))
@@ -51,6 +102,8 @@ end)
 for _, list in pairs(Houses.shops) do
     for _, shop in ipairs(list) do assert(shops[shop.name],shop.name) end
 end
+for _, shop in ipairs(require("games.linden.klint.oldtown.shops")) do assert(shops[shop.name],shop.name) end
+assert(houses > 1400)
 assert(park == 32 and seats >= 40 and yards == 8)
 assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game.radius))
-print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges))
+print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))

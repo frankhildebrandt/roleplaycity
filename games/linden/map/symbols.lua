@@ -73,16 +73,32 @@ local function markers(map, l)
     end
 end
 
-local function bridges(font, l)
+local function streetNames(font, l)
     if l.zoom < 2 then return end
-    for _, bridge in ipairs(Atlas.klint.bridges) do
-        local x, y = l:point(bridge)
-        local width = font:width(bridge.name, 14, 0) + 10
-        local cy = y - 16 - 8*l.scale
-        if l:label(x, cy, width, 20) then
-            overlay.rect(x-width/2, cy-10, width, 20, 4, 0xda11232a)
-            Style.center(font, bridge.name, x, cy, 14, gold)
+    local function caption(name, color, x, y, slope)
+        local width = font:width(name, 14, 0) + 10
+        local offset = slope and width/4 or 0
+        for side = -1, 1, 2 do
+            local cx = x - side*(slope or 0)*offset
+            local cy = y + side*(16+8*l.scale+offset)
+            if l:label(cx, cy, width, 20) then
+                overlay.rect(cx-width/2, cy-10, width, 20, 4, 0xe811232a)
+                Style.center(font, name, cx, cy, 14, color)
+                return
+            end
         end
+    end
+    for _, bridge in ipairs(Atlas.klint.bridges) do caption(bridge.name, gold, l:point(bridge)) end
+    for _, link in ipairs(Atlas.klint.links) do
+        local x, y = l:point(link.a)
+        local u, v = l:point(link.b)
+        local slope = v ~= y and (u-x)/(v-y) or nil
+        caption(link.name, gold, (x+u)/2, (y+v)/2, slope)
+    end
+    if l.zoom < 3 then return end
+    for _, lane in ipairs(Atlas.klint.lanes) do
+        local middle = lane.points[math.ceil(#lane.points/2)]
+        caption(lane.name, paper, l:point(middle))
     end
 end
 
@@ -117,7 +133,7 @@ end
 
 function Symbols.draw(map, layout, player, time)
     markers(map, layout)
-    if layout.klint then bridges(map.fonts.bold, layout) else pumps(map.fonts.bold, layout) end
+    if layout.klint then streetNames(map.fonts.bold, layout) else pumps(map.fonts.bold, layout) end
     position(layout, player.yaw, time)
     guide(map.fonts.bold, layout)
     if map.pin then

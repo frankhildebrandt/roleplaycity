@@ -1,23 +1,19 @@
 local Plan = require("games.linden.island.atlas").klint
+local Oldtown = require("games.linden.klint.oldtown")
+local Infill = require("games.linden.klint.infill")
 local Style = require("games.linden.map.style")
+local inlets = require("games.linden.map.inlets")
+local road = 0xe7d9bb
 local fill = {
     quay = 0x7d8f93, loft = 0x9e7664, tenement = 0x836459, mill = 0x5d6c70,
     estate = 0x787777, finance = 0x526576, luxury = 0x968d78,
 }
 
--- Fill the quays first so adjacent strips have one continuous waterfront.
-local function quays(l, margin, color)
-    local s = l.scale
-    for _, block in ipairs(Plan.blocks) do
-        local x, y = l.ox + block.x1*s, l.oy + block.z1*s
-        local w, h = (block.x2-block.x1)*s, (block.z2-block.z1)*s
-        overlay.rect(x-margin, y-margin, w+2*margin, h+2*margin, margin, color)
-    end
-end
-
 local function streets(l)
     local s = l.scale
     for _, block in ipairs(Plan.blocks) do
+        overlay.rect(l.ox+(block.left-7)*s, l.oy+(block.top-7)*s,
+            (block.right-block.left+14)*s, (block.bottom-block.top+14)*s, 2*s, road)
         for x = block.left, block.right-96, 96 do
             for z = block.top, block.bottom-96, 96 do
                 local _, style = Plan.district(x+48, z+48)
@@ -34,6 +30,32 @@ local function streets(l)
     end
 end
 
+-- A line of the right thickness is the rotated footprint of a roof.
+local function roofs(l,houses)
+    for _, b in ipairs(houses) do
+        local x, y = l:point(b)
+        local span = (b.rx+b.rz)*l.scale
+        if x+span > 0 and x-span < l.stage and y+span > 0 and y-span < l.bottom then
+            local w, d = b.w*l.scale/2, b.d*l.scale
+            local u, v = w*b.cos, -w*b.sin
+            if l.zoom >= 2 then overlay.line(x-u+1, y-v+1, x+u+1, y+v+1, d, 0x65333834) end
+            overlay.line(x-u, y-v, x+u, y+v, d, fill[b.style] or 0x756f61)
+        end
+    end
+end
+
+local function lanes(l, width, color)
+    for _, lane in ipairs(Plan.lanes) do
+        local x, y = l:point(lane.points[1])
+        for i = 2, #lane.points do
+            local u, v = l:point(lane.points[i])
+            overlay.line(x, y, u, v, width, color)
+            if i < #lane.points then overlay.circle(u, v, width/2, color) end
+            x, y = u, v
+        end
+    end
+end
+
 local function park(l)
     local x, y, s = l.ox + 408*l.scale, l.oy + 11976*l.scale, l.scale
     overlay.rect(x-88*s, y-184*s, 176*s, 368*s, 5*s, 0x447355)
@@ -46,16 +68,27 @@ local function park(l)
     overlay.circle(x, y-96*s, 38*s, 0x2a5b6d)
 end
 
+local function span(x, y, u, v, width)
+    overlay.line(x, y, u, v, width+2, Style.ink)
+    overlay.line(x, y, u, v, width, Style.gold)
+end
+
 return function(l)
-    quays(l, 8, 0x204956)
-    quays(l, 4, 0x306272)
-    quays(l, 0, 0xddd2bb)
+    inlets(l)
     streets(l)
+    roofs(l,Oldtown.houses)
+    roofs(l,Infill.houses)
+    if l.zoom >= 2 then lanes(l, 10*l.scale+2, 0x675e51) end
+    lanes(l, math.max(1.7, 10*l.scale), road)
     park(l)
+    local width = math.max(3, 12*l.scale)
     for _, bridge in ipairs(Plan.bridges) do
         local x, y = l:point(bridge)
-        local span, width = 96*l.scale, math.max(3, 12*l.scale)
-        overlay.line(x-span, y, x+span, y, width+2, Style.ink)
-        overlay.line(x-span, y, x+span, y, width, Style.gold)
+        span(x-96*l.scale, y, x+96*l.scale, y, width)
+    end
+    for _, link in ipairs(Plan.links) do
+        local x, y = l:point(link.a)
+        local u, v = l:point(link.b)
+        span(x, y, u, v, width)
     end
 end

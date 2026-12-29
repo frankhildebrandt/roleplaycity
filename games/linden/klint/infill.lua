@@ -1,0 +1,49 @@
+local Buckets = require("engine.world.buckets")
+local Parcels = require("games.linden.klint.oldtown.parcels")
+local Old = require("games.linden.klint.oldtown")
+local Plan = require("games.linden.klint.plan")
+local Infill = {houses = {}, plots = Parcels.index()}
+local bins = Buckets.new(48)
+for _, b in ipairs(Old.houses) do Parcels.reserve(Infill.plots,b) end
+
+-- Fit full apartment slabs first, then narrower infill on the older back lots.
+local function add(x,z,size)
+    local seed = (x*89 + z*71 + x*z*3)%7919
+    local b = Parcels.box(x,z,size,size-2,1,0)
+    if not Parcels.clear(Infill.plots,b) then return end
+    local _, style = Plan.district(x,z)
+    if z > 12500 then style = seed%3 == 0 and "loft" or "estate" end
+    if b.wharf and style ~= "mill" then style = "quay" end
+    local high = size >= 20 and style ~= "mill" and not b.wharf
+    if high and seed%5 == 0 then style = "finance" end
+    b.kind, b.seed, b.style = "block", seed, style
+    b.facing = seed%2 == 0 and 1 or -1
+    b.h = high and 36+seed%42 or 14+seed%15
+    if style == "finance" then b.h = 54+seed%46 end
+    Parcels.reserve(Infill.plots,b)
+    Infill.houses[#Infill.houses+1] = b
+    bins:add(b, x+24-b.rx, z+24-b.rz, x+24+b.rx, z+24+b.rz)
+end
+
+for _, size in ipairs({24,17,13}) do
+    local step = size+3
+    for z = 11520,13032,step do
+        for x = -456,z > 12500 and 213 or 1250,step do
+            if not Plan.block(x,z) and Plan.shore(x,z) > size/2 then add(x,z,size) end
+        end
+    end
+end
+
+function Infill.populate(cell)
+    local list = bins:at(cell.x, cell.z)
+    if not list then return end
+    for _, b in ipairs(list) do
+        cell.solids[#cell.solids+1] = b
+        local x,z = b.x-cell.x,b.z-cell.z
+        if x >= -24 and x < 24 and z >= -24 and z < 24 then
+            cell.houses[#cell.houses+1] = b
+        end
+    end
+end
+
+return Infill

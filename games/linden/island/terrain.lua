@@ -1,3 +1,4 @@
+local Grounds = require("games.linden.klint.grounds")
 local Klint = require("games.linden.klint.plan")
 local Atlas = require("games.linden.island.atlas")
 local Buckets = require("engine.world.buckets")
@@ -216,7 +217,7 @@ end
 
 -- Height, ground cover and the signed distance to the shore, negative at sea.
 function Terrain.sample(x, z)
-    if z > 10000 then return Klint.sample(x, z) end
+    if z > 10000 then return Grounds.sample(x, z) end
     local y, distance = land(x, z)
     return y + Asphalt.excavation(x, z), biome(x, z, y, distance), distance
 end
@@ -239,7 +240,7 @@ end
 local function floorHeight(x, z)
     if z <= 10000 then return land(x, z) end
     if Klint.deck(x, z) then return 0 end
-    return Klint.sample(x, z)
+    return Grounds.height(x, z)
 end
 local nearby = {}
 local function contact(x, z)

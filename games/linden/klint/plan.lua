@@ -1,25 +1,24 @@
+local Harbour = require("games.linden.klint.harbour")
 local Plan = {
-    bounds = {left = -510, right = 1326, top = 11390, bottom = 12610},
+    bounds = {left = -540, right = 1356, top = 11390, bottom = 13146},
     blocks = {}, bridges = {}, stops = {},
+    coasts = Harbour.coasts, lanes = Harbour.lanes, links = Harbour.links,
+    shore = require("games.linden.island.outline")(Harbour.coasts),
 }
 
--- A street centreline bounds each 96 m block. The extra apron carries the quay wall.
-local function strip(left, top, right, bottom, north)
-    Plan.blocks[#Plan.blocks + 1] = {
-        left = left, top = top, right = right, bottom = bottom,
-        x1 = left - 16, z1 = north or top - 16, x2 = right + 16, z2 = bottom + 16,
-    }
+-- Only the later developments use the regular street grid.
+local function strip(left, top, right, bottom)
+    Plan.blocks[#Plan.blocks+1] = {left=left, top=top, right=right, bottom=bottom}
 end
 
-strip(216, 11592, 600, 11688, 11520)
+strip(216, 11592, 600, 11688)
 strip(120, 11688, 696, 12264)
 strip(216, 12264, 600, 12360)
 strip(312, 12360, 504, 12456)
 strip(-264, 11688, -72, 11880)
 strip(-360, 11880, -72, 12168)
-strip(-264, 12168, -72, 12264)
 strip(888, 11784, 1080, 11976)
-strip(888, 11976, 1176, 12360)
+strip(888, 11976, 1080, 12264)
 
 local function bridge(name, x, z, kind)
     Plan.bridges[#Plan.bridges + 1] = {name = name, x = x, z = z, kind = kind}
@@ -44,8 +43,14 @@ stop("klintzinne", "Crown Point", "Börse und Bankentürme", 408, 12360, 0)
 stop("klintschlacke", "Ashbank", "Wohnblöcke am Ostbecken", 984, 11880, math.pi)
 stop("klintband", "Spindle Yard", "Werkstätten und Künstlerhöfe", 984, 12168, math.pi / 2)
 
+stop("klintironhook", "Ironhook", "Alte Werften und Hafengassen", -131, 12710)
+stop("klintbreakers", "The Breakers", "Klippenstraße und Villen am Sund", 833, 12763)
+
 function Plan.district(x, z)
-    if x < 24 then
+    if z > 12500 then
+        if x < 408 then return "Ironhook", "quay" end
+        return "The Breakers", "luxury"
+    elseif x < 24 then
         if z < 11880 then return "Slate Row", "tenement" end
         return "Cinder Works", "mill"
     elseif x > 792 then
@@ -64,25 +69,16 @@ function Plan.block(x, z)
     end
 end
 
-function Plan.shore(x, z)
-    local d = -220
-    for _, b in ipairs(Plan.blocks) do
-        d = math.max(d, math.min(x-b.x1, b.x2-x, z-b.z1, b.z2-z))
-    end
-    return d
-end
-
 function Plan.deck(x, z)
+    for _, link in ipairs(Plan.links) do
+        local a, b = link.a, link.b
+        local dx, dz = b.x-a.x, b.z-a.z
+        local t = math.max(0,math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)))
+        if (x-a.x-t*dx)^2+(z-a.z-t*dz)^2 <= 7.5^2 then return link end
+    end
     for _, bridge in ipairs(Plan.bridges) do
         if math.abs(x-bridge.x) <= 82 and math.abs(z-bridge.z) <= 8 then return bridge end
     end
-end
-
-function Plan.sample(x, z)
-    local d = Plan.shore(x, z)
-    if d < 0 then return math.max(-12, -3.4 + d * 0.32), "sea", d end
-    local green = x >= 320 and x <= 496 and z >= 11792 and z <= 12160
-    return 0, green and "grass" or "town", d
 end
 
 return Plan
