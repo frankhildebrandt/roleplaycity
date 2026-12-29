@@ -36,17 +36,17 @@ function F.seats(site,x,z,dir,count)
     end
 end
 
-local function placard(k,w,y)
+local function placard(k,w,y,support)
     if k.detail > 1 then return end
     k:box(0,y,0,w,0.87,0.17,navy)
     k:box(0,y-0.39,0,w,0.061,0.2,amber)
     for s = -1,1,2 do
-        k:box(s*w*0.42,(6.3+y)/2,0,0.04,6.3-y,0.04,iron)
+        k:box(s*w*0.42,(support+y)/2,0,0.04,support-y,0.04,iron)
     end
 end
 
-function F.sign(site,text,x,y,z,dir,w)
-    site.part(placard,x,z,dir,w,y)
+function F.sign(site,text,x,y,z,dir,w,support)
+    site.part(placard,x,z,dir,w,y,support or 6.3)
     site.sign(text,x+math.sin(math.rad(dir))*0.107,y,z+math.cos(math.rad(dir))*0.107,dir,
         math.min(0.52,1.42*(w-0.34)/#text))
 end

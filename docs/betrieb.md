@@ -28,7 +28,7 @@ Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCit
 
 Das [Adminmenü für die eigene Figur](admin.md) verwendet die [Teamrolle Serverleitung](teamrechte.md). Ohne `RPC_DISCORD_LEADERSHIP_ROLE` im Gateway bleibt das Menü für alle gesperrt.
 
-**Einreise in Ironhook Field** erfordert eine konfigurierte `RPC_DISCORD_TEAM_ROLE` und ein anwesendes Mitglied mit dieser Rolle. Neue und zurückgesetzte Figuren warten sonst bis zur nächsten [betreuten Einreise](teamrechte.md#einreise-in-ironhook-field) im Terminal. Bestehende Figuren behalten ihren gespeicherten Standort. Ein direkt gestarteter Server ohne Rollenzuordnung kann die Türen nicht freigeben.
+**Einreise in Ironhook Field** erfordert eine konfigurierte `RPC_DISCORD_TEAM_ROLE` und ein anwesendes Mitglied mit dieser Rolle. Neue und zurückgesetzte Figuren warten sonst bis zur nächsten [betreuten Einreise](teamrechte.md#einreise-in-ironhook-field) im Terminal. Bestehende Figuren behalten ihren gespeicherten Standort. Ein Server ohne Teamzuordnung kann keine neuen Einreisefreigaben erteilen. Die Anmeldung lädt vorhandene Freigaben aus dem jeweiligen Figurenprofil.
 
 Die [systemd-Unit für den Spielserver](../deploy/systemd/roleplaycity-game.service) verwendet `StateDirectory=roleplaycity-game` mit Modus 0700 und `RPC_PROFILES=/var/lib/roleplaycity-game`. Dieses Verzeichnis überlebt die Freigabe und den Rollback eines Builds. Das Gateway benötigt keinen Lesezugriff auf Profile. Vor dem Umzug sowohl den Bestand als auch den separaten Identitätsschlüssel erhalten. Geht der Schlüssel verloren, lässt sich die Discord-ID nicht mehr derselben Figur zuordnen.
 

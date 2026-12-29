@@ -9,9 +9,12 @@ local rooms = {
      x = 6.82, z = -1.16, yaw = -math.pi / 2},
 }
 
--- Both buildings face south. Compare absolute coordinates so points on a wall stay outside.
+-- Compare absolute coordinates so points on a wall stay outside.
 function Rooms.at(player)
     local floor = (player.state or player).floor or 0
+    if floor==0 and player.x>112.92 and player.x<119.86 and player.z>13056.2 and player.z<13062.38 then
+        return 1
+    end
     for id, room in ipairs(rooms) do
         local origin = room.origin
         if floor == room.floor and player.x > origin.x + room.left and player.x < origin.x + room.right

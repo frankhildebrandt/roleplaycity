@@ -19,18 +19,31 @@ return function(guest, escort, await)
             return ahead and behind
         end)
     end
-    local function gate(z)
-        walk(84, z+1.2)
-        escort:action("use")
-        local tick = escort.tick
-        await(function() return escort.tick >= tick+26 and next(escort.open) and next(guest.open) end)
+    local function pair(x,z,u,v)
+        await(function()
+            local a,b = step(escort,x,z),step(guest,u,v)
+            return a and b
+        end)
     end
-    -- Clear the shared spawn row before walking sideways into the queue.
-    local start = guest.players[guest.id]
-    await(function() return step(guest, start.x, 13089) end)
-    walk(84, 13086)
-    gate(13073)
-    gate(13056)
-    walk(84, 13044)
+    walk(103,13128)
+    walk(84,13118)
+    walk(84,13102)
+    walk(84,13086)
+    pair(84,13076,84,13080.9)
+    pair(70,13073.9,66.5,13080.9)
+    pair(65.54,13073.9,66.5,13080.9)
+    pair(65.54,13075.3,66.5,13078.15)
+    escort:action("use")
+    await(function() return guest.inbox.arrival and escort.inbox.arrival end)
+    assert(guest.inbox.arrival.text:find("Einreise erlaubt"))
+    pair(65.54,13073.9,66.5,13080.9)
+    pair(70,13073.9,66.5,13080.9)
+    pair(70,13079.8,66.5,13080.9)
+    pair(70,13081.5,59.85,13080.9)
+    pair(59.85,13081.5,59.85,13070)
+    pair(59.85,13070,59.85,13059)
+    pair(59.85,13059,84,13059)
+    pair(84,13060,84,13052)
+    pair(84,13047,84,13044)
     assert(not escort.inbox.admin)
 end

@@ -1,6 +1,10 @@
 local venues = {unpack(require("games.linden.island.venues"))}
 for _, site in ipairs(require("games.linden.klint.stores")) do venues[#venues+1] = site end
 
+for _, site in ipairs(require("games.linden.klint.airport.concessions")) do
+    if site.service then venues[#venues+1] = site end
+end
+
 -- Test the sales floor in the same local coordinates used for model placement.
 return function(player)
     if (player.state.floor or 0) ~= 0 then return end

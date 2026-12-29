@@ -116,10 +116,7 @@ local function stand(k)
     end
 end
 
-local function walkway(k)
-    for s=-1,1,2 do Paint.sheet(k,1.5*s,0.035,9.5,0.14,19,white) end
-    for i=1,9 do Paint.sheet(k,0,0.035,i*0.72+6,2.62,0.39,white) end
-end
+local walkway = require("games.linden.klint.airport.airfield.walkway")
 
 return function(site)
     for i=1,18 do site.part(runway,-355+30*i,13255,0,i) end

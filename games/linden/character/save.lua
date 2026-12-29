@@ -53,7 +53,8 @@ function Save.encode(player)
     if not economy or not Ink.valid(ink) then return end
     if player.economy.rest > 0 and (not player.created or not state.ragdoll
         or state.sitting or state.climb or state.bed) then return end
-    local header = ("linden5 %s %s %d %d"):format(economy, ink ~= "" and ink or "-", walk, rank)
+    local version = player.created and player.cleared and "linden6 1" or "linden5"
+    local header = ("%s %s %s %d %d"):format(version, economy, ink ~= "" and ink or "-", walk, rank)
     local temporary = state.car or state.bed or state.climb or player.flight or player.shore
     if player.flight then standing, floor = player.flight, player.flight.floor end
     if player.shore then standing, floor = player.shore, 0 end
@@ -68,6 +69,8 @@ end
 function Save.restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end
     local record = data:gsub("^linden1 ", "linden2 0 ", 1)
+    local cleared = record:match("^linden6 ([01]) ") == "1"
+    record = record:gsub("^linden6 [01] ", "linden5 ", 1)
     local economy
     if record:sub(1, 8) == "linden5 " then
         local code, tattoos, rest = record:match("^linden5 (%S+) (%S+) (.+)$")
@@ -95,11 +98,13 @@ function Save.restore(world, player, players, data, radius)
     local age, name = registration:match("^(%d+) (.+)$")
     age = tonumber(age)
     if registration ~= "-" and not Registration.valid(name, age) then return false end
+    if cleared and registration == "-" then return false end
     if economy and economy.rest > 0 and (standing or registration == "-") then return false end
     if not place(world, player, players, floor, point, standing, radius) then return false end
     player.state.look, player.state.mode, player.state.walk = look, mode, walk or 1
     player.wardrobe, player.created, player.resetUsed = wardrobe, registration ~= "-", reset == "1"
     player.characterName, player.characterAge, player.ink = name, age, ink
+    player.cleared = cleared or nil
     player.economy = economy or Economy.new()
     if player.economy.rest > 0 then player.state.ragdoll = true end
     if rank and rank > 0 and world.roster then

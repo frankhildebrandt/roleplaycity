@@ -109,7 +109,7 @@ press("B")
 -- The wallet gives directions away from a bank. A terminal offers no merchandise.
 tab(2)
 row(2)
-assert(editor.inventory.page.kind == "locations" and #editor.inventory.rows == 6)
+assert(editor.inventory.page.kind == "locations" and #editor.inventory.rows == 7)
 row(2)
 assert(labels["Orte · Lindenkai"])
 press("I")
@@ -233,6 +233,24 @@ press("B")
 assert(not editor.inventory and editor.sheet)
 press("I")
 assert(not editor.active)
+
+-- All six choices and the receipt must fit a small window, even with a full basket.
+width, height = 560, 420
+me.x, me.z = 67.22, 13064.6
+press("I")
+press("B")
+assert(editor.inventory.here == "smokehall" and #layout().stock == 6)
+for i = 1, 6 do click(layout().stock[i]) end
+local receipt = layout()
+assert(#receipt.lines == 6 and receipt.lines[6].y + receipt.lines[6].h < receipt.totalY)
+click(receipt.clear)
+local cash = me.economy.cash
+click(layout().stock[6])
+click(layout().review)
+click(layout().cash)
+assert(me.economy.cash == cash - 800 and me.economy.pocket.smokespindle == 1)
+f:action(me, "use pocket smokespindle", "used")
+press("I")
 
 -- A second intoxicant warns and defaults to cancelling. After recovery the wardrobe draft still exists.
 width, height = 560, 420

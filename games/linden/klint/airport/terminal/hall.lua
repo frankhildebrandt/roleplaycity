@@ -37,55 +37,48 @@ local function conveyor(k)
     k:box(0,1.36,1.95,0.32,0.079,0.075,iron)
 end
 
-local function queue(k)
-    if k.detail > 1 then return end
-    for i = -1,1 do
-        k:post(0,0,i*2.35,0.24,0.09,iron)
-        k:post(0,0.09,i*2.35,0.046,0.95,steel)
-        k:post(0,0.88,i*2.35,0.078,0.19,navy)
-    end
-    k:box(0,0.94,0,0.028,0.091,4.7,navy)
-end
+local boardZ = 3
+local lines = require("games.linden.klint.airport.destinations")
 
 local function board(k)
     if k.detail > 1 then return end
-    k:box(0,2.75,0,8.65,3.13,0.24,iron)
-    k:box(0,4.12,0.13,8.56,0.29,0.063,amber)
-    for i = 0,5 do
-        k:box(0,1.55+i*0.41,0.128,8.51,0.38,0.053,0x191c1e)
+    for s=-1,1,2 do
+        k:box(s*3.48,5.83,0,0.076,0.64,0.076,iron)
+        k:box(s*3.48,5.96,0,0.34,0.07,0.23,steel)
+        k:box(s*3.48,5.56,0,0.28,0.11,0.19,steel)
+    end
+    k:box(0,4.2,0,8.65,2.7,0.24,iron)
+    k:box(0,5.32,0.13,8.56,0.33,0.063,amber)
+    for i=1,#lines do
+        k:box(0,5.27-i*0.36,0.128,8.51,0.33,0.053,0x191c1e)
     end
 end
 
 local function timetable(site)
-    site.part(board,60,0.39,0)
-    site.sign("GROUND TRANSPORT",60,4.13,0.57,0,0.25,navy)
-    local lines = {"Ironhook","Crown Point","Slate Row","Spindle Yard","Mist Wharf","Ashbank"}
+    site.part(board,60,boardZ,0)
+    site.solid(60,boardZ,8.65,0.32,2.7,2.85)
+    local z = boardZ+0.18
+    site.sign("GROUND TRANSPORT",60,5.32,z,0,0.25,navy)
     for i,destination in ipairs(lines) do
-        local y = 4.01-i*0.41
-        site.sign("0"..i,56.44,y,0.58,0,0.28,0xffb550)
-        site.sign(destination,59.42,y,0.58,0,0.29)
-        site.sign("Bay "..(i%3+1),63.09,y,0.58,0,0.26,0xffb550)
+        local y = 5.27-i*0.36
+        site.sign("0"..i,56.44,y,z,0,0.26,0xffb550)
+        site.sign(destination,59.42,y,z,0,0.27)
+        site.sign("Bay "..(i%3+1),63.09,y,z,0,0.25,0xffb550)
     end
 end
 
 return function(site)
     for x = 54,114,10 do F.lamp(site,x,8) end
     for x = 74,94,10 do for z = 22,46,11 do F.lamp(site,x,z) end end
-    F.sign(site,"SECURITY",84,3.84,23,0,6.8)
+    local lane = require("games.linden.klint.airport.clearance").lane
+    F.sign(site,"SECURITY",lane,3.54,18.43,0,3.66)
     F.sign(site,"CITY EXIT",84,3.54,2.34,0,6.7)
     F.sign(site,"ARRIVALS",84,3.68,44,180,6.31)
-    site.part(scanner,84,21,0)
+    site.part(scanner,lane,19.65,0)
     for s = -1,1,2 do
-        site.solid(84+s*1.14,21,0.35,1.01,2.68)
-        site.part(queue,84+s*1.53,26,0)
-        site.solid(84+s*1.53,26,0.37,5.08,1.07)
-        F.seats(site,84+s*13.53,35,-s*90,5)
-        for _, z in ipairs({6,12}) do F.seats(site,84+s*12,z,0,6) end
+        site.solid(lane+s*1.14,19.65,0.35,1.01,2.68)
     end
-    site.part(conveyor,80.93,21.2,0)
-    site.solid(80.93,21.2,1.94,5.28,2.23)
-    F.desk(site,88.18,21.15,3.53)
-    F.desk(site,110,12,4.6)
-    F.sign(site,"INFORMATION",110,3.29,11.8,0,4.83)
+    site.part(conveyor,lane+2.85,20.29,0)
+    site.solid(lane+2.85,20.29,1.94,5.28,2.23)
     timetable(site)
 end
