@@ -39,7 +39,7 @@ freie Haut `dressTrimN`. Die [Kleiderbibliothek](kleider.md) stellt für
 alle Schnitte einmal je Körper die Beine `dressLegs` und die blickdichten,
 einfarbigen `danceShorts` bereit. Der Saum bleibt offen und ist schmal
 nach innen umgeschlagen. Die Hüft- und Kniehöhen für die Drapierung teilen
-sich im GLB denselben Datenblock. Beide Brautbibliotheken belegen 25,66 MiB.
+sich im GLB denselben Datenblock. Beide Brautbibliotheken belegen 25,88 MiB.
 
 Mit vorbereiteten Charakterdaten und der Python-Umgebung aus dem
 [Kleiderbau](kleider.md) lassen sich die Modelle neu erzeugen und prüfen.
@@ -47,6 +47,7 @@ Mit vorbereiteten Charakterdaten und der Python-Umgebung aus dem
 ```sh
 build/characters/venv/bin/python -B scripts/characters/bridal/build.py
 build/characters/venv/bin/python -B tests/bridal.py
+build/characters/venv/bin/python -B tests/drape_fit.py
 build-gl/roleplaycity check3d bridal
 build-gpu/roleplaycity check3d bridal
 ```
@@ -55,7 +56,8 @@ Der Generator schreibt nur die beiden Brautbibliotheken. Mit `--output`
 kann die Ausgabe in ein separates Verzeichnis gehen. Der Python-Test
 prüft unter anderem die Hautnähte, die unterschiedlichen Saumkonturen
 und die Abdeckung von Becken und Rumpf an 63 Körperformen im Stand und
-bei gebeugter Hüfte.
+bei gebeugter Hüfte. `drape_fit.py` prüft den [Stofffall](kleider.md#lokaler-bau-und-prüfung)
+aller Kleider und Röcke.
 
 Der Grafiktest prüft die gespeicherten Looks und die Materialwahl aller
 40.960 Kombinationen aus Körper, Schnitt, Farbe und Muster. Er rendert

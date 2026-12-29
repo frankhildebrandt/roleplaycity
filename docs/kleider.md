@@ -7,10 +7,8 @@ gehören zusammen. Farbe und Stoffmuster sind unabhängig vom Schnitt wählbar.
 
 Die Saumhöhe bezeichnet den Abstand vom Schuhboden in Prozent der Höhe des
 Hüftgelenks. Das Gelenk liegt in der Grundgröße bei rund 98 cm für Körper 1
-und 88 cm für Körper 2. Die Tabelle gibt die Grundlinie vor Falten, schrägen
-Säumen und den Zugaben für die Bewegung an. Bei langen Röcken steigt der
-vordere Saum um bis zu 24 mm, die Schleppe um bis zu 62 mm an. Kürzere
-Röcke erhalten je nach Schnitt zusätzliche Weite oder Rundung am Knie.
+und 88 cm für Körper 2. Die Tabelle gibt die Grundlinie vor Falten und
+schrägen Säumen an.
 
 | Nr. | Schnitt | Saumhöhe | Ausführung |
 | ---: | --- | ---: | --- |
@@ -57,8 +55,17 @@ angrenzenden Dreiecke beider Stoff- und Hautkanten in allen 63 Kombinationen
 aus Statur und Muskulatur je Körper. Am Raffkleid laufen die Stoffbänder
 flach zur Knopfleiste und zur Seite aus.
 
-Bei den kurzen Schnitten verteilt sich die Zugabe an den Knien über die
-Vorderbahn und die Seiten. Jeder Rock ist unten offen. Die Kante schlägt
+Der Stoff folgt im Stand dem Körper. Die [Kontur](../scripts/characters/dresses/contour.py)
+misst je Höhe die weiteste Stelle der darüberliegenden Hüften und Beine.
+Nur was dichter als 9 mm daran liegt, rückt nach außen. Den Raum für den
+Schritt schafft erst die [Bewegung](roecke.md#passform-und-bewegung). Ballröcke
+stehen als Kreis, schmalere Schnitte bleiben vorn und hinten flacher.
+
+Halsausschnitt und ärmellose Armausschnitte haben eine flache Einfassung,
+die höchstens 3 mm aufträgt. Bündchen an Ärmeln behalten ihre Höhe.
+Ösen und Schnüre liegen auf dem Stoff.
+
+Jeder Rock ist unten offen. Die Kante schlägt
 nur die letzten Millimeter nach innen um. Unter dem Rock liegen die Beine
 und eine eigene blickdichte Shorts in der Grundfarbe des Kleids.
 
@@ -116,14 +123,16 @@ Größen skalieren die Figur in 4-cm-Schritten. Vier Formziele bilden die neun
 Stufen für Körperbau und sieben für Fitness ab. Jeder Punkt verwendet bis zu
 vier der 56 Gelenke. Identische Datenblöcke teilen sich den Speicherplatz
 im GLB, die Attribute behalten eigene Buffer-Views. Die beiden Bibliotheken
-belegen zusammen 22,43 MiB.
+belegen zusammen 22,53 MiB.
 
 ```sh
 build/characters/venv/bin/python -B scripts/characters/dresses/build.py
 luajit tests/dresses.lua
 build/characters/venv/bin/python -B tests/dresses.py
+build/characters/venv/bin/python -B tests/drape_fit.py
 build-gpu/roleplaycity check3d dresses
 build-gpu/roleplaycity check3d hems
+build-gpu/roleplaycity check3d drape
 ```
 
 Der erste Befehl erzeugt ausschließlich `dresses-male.glb` und
@@ -136,6 +145,13 @@ UV-Ecken, Gelenkgewichte, offenen Kanten, Ausschnittformen, Spitzenborten
 und den vorderen Tennismini-Saum. Er prüft rund um Becken und Rumpf auch,
 ob der Stoff im Stand und bei um 82 Grad gebeugter Hüfte geschlossen bleibt.
 Zusammen dürfen die GLBs höchstens 25 MiB belegen.
+
+[tests/drape_fit.py](../tests/drape_fit.py) prüft Grund-, Abend- und Brautkleider
+gemeinsam mit den Röcken: Die Beine liegen im Stoff, Säume unter dem Knie
+stehen höchstens um ein Zehntel tiefer als breit, Einfassungen und Ösen
+bleiben flach. `check3d drape` färbt Stoff, Haut und Shorts um und sucht
+bei 60 Schnitten an beiden Körpern nach durchstoßenden Beinen und Schuhen,
+im Stand, im Sprint, beim Auslaufen auf hohen Absätzen und im Sitzen.
 
 Der Grafiktest `require("tests.dresses_graphics")(renderer)` prüft die
 Anbindung an gespeicherte Looks und die Garderobe. Er schreibt 23 Bildtafeln

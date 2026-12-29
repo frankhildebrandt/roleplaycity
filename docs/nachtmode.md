@@ -38,7 +38,7 @@ Hals, Armausschnitte, Ärmel und Rockweite. `Nightlife.openings` gibt die
 Tiefe des vorderen Ausschnitts ab der Schulter in Metern an. Bei 25, 40
 und 47 bleibt das Brustteil geschlossen. Die vier Formziele und die
 Gelenkgewichte laufen bis in die Verzierungen. `Shell.export` legt mit
-`draped=True` die Gelenkhöhen für Hüfte und Knie in `TEXCOORD_0` ab.
+`draped=True` die negativen Gelenkhöhen für Hüfte und Knie in `TEXCOORD_0` ab.
 Die Pailletten verwenden Rolle 5 und einen Farbverlauf in `TEXCOORD_1`.
 Ketten und Fransen folgen dem Kleid über ihre Befestigungspunkte.
 
@@ -54,6 +54,7 @@ ein separates Zielverzeichnis angeben.
 build/characters/venv/bin/python -B scripts/characters/nightlife/build.py
 luajit tests/nightlife.lua
 build/characters/venv/bin/python -B tests/nightlife.py
+build/characters/venv/bin/python -B tests/drape_fit.py
 build-gpu/roleplaycity check3d nightlife
 ```
 

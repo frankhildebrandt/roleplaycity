@@ -61,9 +61,9 @@ speichert das angepasste Netz samt Normalen wie bei anderen Kleidungsstücken.
 Jeder Rock ist unten offen. Die letzten Millimeter des Saums und die Kanten
 der drei Schlitze schlagen nach innen um. Der gemeinsame
 [Kleiderexport](../scripts/characters/dresses/shell.py) schreibt in
-`TEXCOORD_0` die negative Hüfthöhe und die Kniehöhe. Nur bei separaten
-Röcken ist auch die Kniehöhe negativ. An diesem Vorzeichen erkennen
-Passform und [Bewegungsshader](../shaders/drape.glsl) den Rock. In
+`TEXCOORD_0` die negative Hüfthöhe und die negative Kniehöhe. Daran
+erkennen Passform und [Bewegungsshader](../shaders/drape.glsl) alle
+hängenden Stoffe, also Röcke, Kleider und das Badekleid. In
 `TEXCOORD_1.x` steht 7 für die eingeschlagene Kante und 8 für den
 Lackglanz an Schnitt 4.
 
@@ -71,7 +71,10 @@ Die [Saumbewegung](../games/linden/character/skirt_motion.lua) rechnet
 pro Figur mit drei gedämpften Federn für Seitenbewegung, Nachlauf und
 Verdrehung. Schrittphase, Tempoänderung und Drehung regen sie an. Im Sitzen
 und nach dem Ausschwingen ruhen sie. Die drei Werte stehen in den freien
-Farbkanälen des Rocks, die Musternummer bleibt im vierten Kanal.
+Farbkanälen des Rocks. Kleider und das Badekleid samt Borte schwingen auf
+dieselbe Weise. Im vierten Kanal steht vor dem Komma die Musternummer,
+dahinter die Absatzhöhe des Schuhs in Metern. Der Absatz hält die hintere
+Bahn vom angehobenen Schuh frei und einen langen Saum über dem Boden.
 Der [Rockshader](../shaders/skirt.glsl) lässt die Bewegung erst unterhalb
 der Hüfte einsetzen. Er berücksichtigt die Beinstellung und die gehobene
 Ferse und legt den Stoff im Sitzen über die Knie. Bei hohen Knien steigt
