@@ -12,7 +12,7 @@ struct Extent {
 // The game owns one window. Hidden and visible windows render to the same SDR target.
 SDL_GPUDevice* device();
 SDL_GPUCommandBuffer* commands();
-SDL_GPUTexture* canvas(); // R8G8B8A8_UNORM, sample count 1
+SDL_GPUTexture* canvas(); // R8G8B8A8_UNORM, sample count 1, alpha below 1 marks light beyond white
 uint32_t width();         // drawable pixels
 uint32_t height();
 int logicalWidth();       // Lua and HUD coordinates

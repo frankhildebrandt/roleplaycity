@@ -9,7 +9,7 @@ local originalInput, originalWindow, originalStorage = input, window, storage
 local event, changes, stored, failed = {}, {}, {}
 window = {
     focused = function() return not event.blur end, limit = function() end,
-    size = function() return 560, 420 end,
+    size = function() return 560, 420 end, headroom = function() return event.headroom or 1 end,
 }
 storage = {
     read = function(k) return stored[k] end,
@@ -68,13 +68,11 @@ assert(Presets.index(settings.draft) == 4)
 step(key.escape)
 assert(not settings.active and client.scene.applied.range == 2 and not client.quit)
 step(key.f3)
-step(key.tab)
-step(key.tab)
-step(key.tab)
+for _ = 1, 4 do step(key.tab) end
 step(key.right)
 step(key.tab)
 step(key.right)
-assert(settings.page == 5 and settings.draft.voice == 2)
+assert(settings.page == 6 and settings.draft.voice == 2)
 assert(not voice.threshold and not voice.mic and not camera.captured)
 failed = true
 step(key.enter)
@@ -245,6 +243,16 @@ local beforeTracks = Options.read(Options.pack(beforeRelief):sub(1, 44))
 assert(beforeTracks.relief == 1 and beforeTracks.tracks == 2)
 beforeTracks.tracks = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeTracks))).film.tracks)
+-- Light beyond white stays off until somebody asks for it on a display that can show it.
+local beforeHighlights = Options.read(Options.pack(beforeTracks):sub(1, 45))
+assert(beforeHighlights.tracks == 1 and not Options.graphics(beforeHighlights).film.highlights)
+beforeHighlights.highlights = 2
+assert(Options.graphics(Options.read(Options.pack(beforeHighlights))).film.highlights)
+settings.page, settings.row = 3, 2
+step(key.right)
+assert(settings.draft.highlights == 1 and settings.row == 2, "An ordinary display cannot switch it on")
+step(key.right, {headroom = 4})
+assert(settings.draft.highlights == 2 and client.scene.applied.film.highlights)
 step(key.escape)
 step("L")
 step(key.escape)

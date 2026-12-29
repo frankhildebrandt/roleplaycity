@@ -28,7 +28,7 @@ function Panel.layout(count, rows, zoom)
     local pad = small and 14 or 28
     local x, size = w - side + pad, side - 2*pad
     local top, tab = small and 55 or 94, small and 31 or 43
-    local perLine = count == 6 and size >= 444 and 6 or 5
+    local perLine = count <= 7 and size >= 69 * count and count or 5
     local lines = math.max(1, math.ceil(count / perLine))
     local columns = math.ceil(count / lines)
     local footer = h - (small and 78 or 121)
@@ -36,10 +36,11 @@ function Panel.layout(count, rows, zoom)
     local first = top + lines * tab + (small and 8 or 18)
     local gap = small and 4 or 8
     local height = math.min((footer - first) / rows, small and 58 or 78)
+    local dense = small or height - gap < 44
     local btn = small and 34 or 47
     local buttons = h - pad - btn
     local layout = {
-        w = w, h = h, stage = w - side, side = side, x = x, size = size, pad = pad, small = small,
+        w = w, h = h, stage = w - side, side = side, x = x, size = size, pad = pad, small = small, dense = dense,
         titleY = top * 0.53, tabs = {}, rows = {}, angles = {}, note = buttons - (small and 15 or 24),
         zoom = rect(0, h - 10, 0, 0),
         back = rect(x, buttons, size * 0.44, btn),

@@ -170,6 +170,7 @@ int main(int argc, char** argv) {
             link("ink.vs", "ink.fs");
             link("screen.vs", "post.fs");
             link("screen.vs", "film.fs");
+            link("screen.vs", "present.fs");
             link("screen.vs", "shafts.fs");
             link("screen.vs", "occlusion.fs");
             link("screen.vs", "occlusion_blur.fs");

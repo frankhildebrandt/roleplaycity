@@ -144,6 +144,16 @@ Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Sze
 
 Die [Sicht unter Rausch](rausch.md) läuft im selben Nachbearbeitungsschritt und gilt nur für die eigene Figur.
 
+### Lichter heller als Weiß
+
+Mit **O → Licht → Lichter heller als Weiß** strahlen Lampen, Sonne und Glanzlichter auf einem HDR-Display bis zu viermal so hell wie das Weiß der Menüs. Eine weiße Wand in der Mittagssonne geht nur wenig darüber hinaus. HUD, Texte und Menüs bleiben unverändert. Am Anfang ist die Option aus. Auf einem gewöhnlichen Bildschirm steht dort „Kein HDR-Display“, und das Bild ist Punkt für Punkt dasselbe wie ohne sie. Eine gespeicherte Wahl bleibt erhalten.
+
+[high_range.cpp](../native/gpu/high_range.cpp) fragt den Bildschirm vor jedem Bild, wie hell er kann. Zieht das Fenster auf einen anderen Monitor, wechselt die Ausgabe ohne Neustart. Auf dem Mac antwortet [mac_headroom.mm](../native/gpu/mac_headroom.mm), weil SDL 3.4 dort den Wert des ersten Bildschirms behält.
+
+Das fertige Bild bleibt ein gewöhnliches Bild mit 8 Bit. [post.fs](../shaders/post.fs) rechnet aus der Helligkeit zurück, wie stark das Licht vor der Entwicklung war, und legt den Anteil über Weiß in den Alphakanal. Was das HUD deckend übermalt, verliert ihn wieder. Erst [present.fs](../shaders/present.fs) macht daraus lineares Licht für das Display. Bildschirmfotos und Fotomodus lassen den Anteil weg. Der Aufwand liegt bei 0,1 ms.
+
+Geprüft ist die Ausgabe auf einem MacBook mit drei Monitoren, mit Metal und mit Vulkan über MoltenVK. Unter Windows nutzt sie denselben Weg über Vulkan, dort fehlt noch ein Test auf echter Hardware.
+
 ## Kanten und Renderauflösung
 
 **O → Effekte → Kantenglättung** bietet vier Stufen. Den Fehler misst [`antialias`](../tests/antialias.lua) an schrägen Streifen gegen ein Bild mit neun Proben pro Pixel. 0 wäre exakt. Unruhige Pixel zählt `flicker all` an 35 Orten.
@@ -256,7 +266,7 @@ Der Client meldet alle Listen zusammen mit `renderer:skyline(lamps)` an, je Lamp
 
 ### Dampf und Rauch
 
-Mit **O → Licht → Dampf und Rauch** steigen Schwaden aus Gullydeckeln, aus etwa jedem vierten Schornstein und aus den Schloten der Räucherei. [plumes.lua](../games/linden/scenery/plumes.lua) sammelt die Quellen der geladenen Kacheln. Eine Zelle oder ein Ort bringt eigene in `plumes` mit:
+Mit **O → Welt → Dampf und Rauch** steigen Schwaden aus Gullydeckeln, aus etwa jedem vierten Schornstein und aus den Schloten der Räucherei. [plumes.lua](../games/linden/scenery/plumes.lua) sammelt die Quellen der geladenen Kacheln. Eine Zelle oder ein Ort bringt eigene in `plumes` mit:
 
 ```lua
 cell.plumes = {{x = 12, y = 0.05, z = -4, color = 0xf1f3f4, power = 0.4, width = 0.7}}
@@ -300,7 +310,7 @@ end}}
 
 ### Spuren am Boden
 
-Mit **O → Licht → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
+Mit **O → Welt → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
 
 Jeder Client findet die Spuren im Umkreis von 26 m selbst, aus dem Moment, in dem ein Fuß aufsetzt, und dem Weg der Hinterräder. Über das Netz geht nichts. [feet.lua](../games/linden/scenery/marks/feet.lua) und [tyres.lua](../games/linden/scenery/marks/tyres.lua) melden sie:
 
@@ -315,7 +325,7 @@ renderer:mark({x = x, y = y, z = z, yaw = yaw, length = 0.28, width = 0.10, rise
 
 ### Sonnenstrahlen
 
-Mit **O → Licht → Sonnenstrahlen** bleibt die Luft im Schatten von Bäumen, Häusern und Wolken dunkler, und zwischen ihnen scheint die Sonne hindurch. Am deutlichsten ist das im Nebel und mit Blick zur Sonne, an klaren Tagen kaum. Nachts tut der Mond dasselbe.
+Mit **O → Welt → Sonnenstrahlen** bleibt die Luft im Schatten von Bäumen, Häusern und Wolken dunkler, und zwischen ihnen scheint die Sonne hindurch. Am deutlichsten ist das im Nebel und mit Blick zur Sonne, an klaren Tagen kaum. Nachts tut der Mond dasselbe.
 
 [sunrays.fs](../shaders/sunrays.fs) geht in halber Auflösung mit 14 Schritten den Blick entlang, höchstens 260 m weit, und schlägt jeden Punkt in den drei Schattenkarten der Sonne nach. 16 Nachbarn beginnen an verschiedenen Stellen und werden danach gemittelt. Das Muster hängt nicht an der Zeit, deshalb flimmert es auch ohne TAA nicht. [sunrays_blend.fs](../shaders/sunrays_blend.fs) legt das Ergebnis über das Licht der Szene: Besonnte Luft fügt Licht hinzu, beschattete nimmt etwas Dunst weg. Über alle Blickrichtungen bleibt ein Nebelwald dabei gleich hell. Räume ohne Fenster bleiben klar, unter Wasser und bei geschlossener Wolkendecke entfällt der Durchgang.
 
@@ -327,7 +337,7 @@ Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wett
 
 ### Wolken mit Volumen
 
-Mit **O → Licht → Wolken mit Volumen** türmen sich dichte Stellen der Wolkendecke auf. [billows.fs](../shaders/billows.fs) geht dafür in 64 Schritten durch eine etwa 500 m dicke Schicht. Zwei Proben zur Sonne geben den Wolken eine helle Seite, einen dunklen Kern und einen leuchtenden Rand im Gegenlicht. Die Verteilung kommt aus derselben Karte wie die [Wolkenschatten](#wolkenschatten), deshalb passen Himmel und Boden zusammen.
+Mit **O → Welt → Wolken mit Volumen** türmen sich dichte Stellen der Wolkendecke auf. [billows.fs](../shaders/billows.fs) geht dafür in 64 Schritten durch eine etwa 500 m dicke Schicht. Zwei Proben zur Sonne geben den Wolken eine helle Seite, einen dunklen Kern und einen leuchtenden Rand im Gegenlicht. Die Verteilung kommt aus derselben Karte wie die [Wolkenschatten](#wolkenschatten), deshalb passen Himmel und Boden zusammen.
 
 Der ganze Himmel liegt in einem Bild von 1536 × 1536 Pixeln. Jeder Frame rechnet einen von 32 Streifen neu, und zwei fertige Bilder blenden ineinander über. [billows.glsl](../shaders/billows.glsl) gleicht beim Nachschlagen aus, wie weit die Wolken und der Betrachter seitdem gekommen sind. Fenster, Lack und Wasser spiegeln dieselben Wolken. Stellt jemand die Uhr oder das Wetter schlagartig um, entsteht der Himmel in einem einzigen Frame neu. Die Bilder belegen etwa 57 MB. Ohne den Schalter oder ohne HDR bleibt die flache Decke.
 
@@ -337,9 +347,9 @@ Der ganze Himmel liegt in einem Bild von 1536 × 1536 Pixeln. Jeder Frame rechne
 
 ## Haut, Stoff und Augen
 
-Mit **O → Licht → Oberflächenglanz** bekommen Figuren Poren und Gewebe als feines Relief. Haut spiegelt an flachen Kanten etwas Himmel, Stoff fängt dort Licht in seinen Fasern. Der Glanzpunkt im Auge folgt der Helligkeit der Umgebung und leuchtet im Dunkeln nicht mehr. Die Formeln stehen in [person_gloss.glsl](../shaders/person_gloss.glsl).
+Mit **O → Welt → Oberflächenglanz** bekommen Figuren Poren und Gewebe als feines Relief. Haut spiegelt an flachen Kanten etwas Himmel, Stoff fängt dort Licht in seinen Fasern. Der Glanzpunkt im Auge folgt der Helligkeit der Umgebung und leuchtet im Dunkeln nicht mehr. Die Formeln stehen in [person_gloss.glsl](../shaders/person_gloss.glsl).
 
-In Haut wandert Licht ein paar Millimeter weit, bevor es wieder austritt, Rot am weitesten. Mit **O → Licht → Hautlicht** richtet sich der weiche, rötliche Schattenrand deshalb nach der Wölbung: An Nase und Fingern ist er breit, an Wange und Stirn schmal. Steht die Sonne hinter einem Ohr, scheint sie rot hindurch. Dafür sucht der Shader ein Stück hinter der Fläche noch einmal in der Schattenkarte, ein ganzer Kopf bleibt also dunkel. [scatter.glsl](../shaders/scatter.glsl) rechnet das je Bildpunkt beim Zeichnen der Figur. Bart, Sommersprossen und Tattoos bleiben scharf, Kleidung und Haare unverändert. Es wirkt auch in der Anprobe und ohne HDR. Ohne den Schalter gilt überall derselbe Schattenrand, der nachts rote Flecken auf den Wangen hinterlässt.
+In Haut wandert Licht ein paar Millimeter weit, bevor es wieder austritt, Rot am weitesten. Mit **O → Welt → Hautlicht** richtet sich der weiche, rötliche Schattenrand deshalb nach der Wölbung: An Nase und Fingern ist er breit, an Wange und Stirn schmal. Steht die Sonne hinter einem Ohr, scheint sie rot hindurch. Dafür sucht der Shader ein Stück hinter der Fläche noch einmal in der Schattenkarte, ein ganzer Kopf bleibt also dunkel. [scatter.glsl](../shaders/scatter.glsl) rechnet das je Bildpunkt beim Zeichnen der Figur. Bart, Sommersprossen und Tattoos bleiben scharf, Kleidung und Haare unverändert. Es wirkt auch in der Anprobe und ohne HDR. Ohne den Schalter gilt überall derselbe Schattenrand, der nachts rote Flecken auf den Wangen hinterlässt.
 
 ## Flächen dicht übereinander
 
@@ -379,7 +389,7 @@ Die Bilder belegen 32 MiB und entstehen vor dem ersten Bild in 25 ms auf Metal u
 
 ## Grafikstufen
 
-Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Werten zeigt das Menü **Individuell**. Sichtfeld, Bildratenlimit, Bewegungs- und Tiefenunschärfe sowie Bedienung, Ton und Rauschwirkung bleiben unabhängig. Alte Profile behalten auch die frühere Einstellung für unbegrenzte Bildrate.
+Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Werten zeigt das Menü **Individuell**. Sichtfeld, Bildratenlimit, Bewegungs- und Tiefenunschärfe, Lichter heller als Weiß sowie Bedienung, Ton und Rauschwirkung bleiben unabhängig. Alte Profile behalten auch die frühere Einstellung für unbegrenzte Bildrate.
 
 | Profil | Sichtweite | Detaildistanz | Materialkante | Sonnenschatten | Spiegelbreite |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -392,7 +402,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/post_lens.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Licht** erlaubt die getrennte Wahl der Materialauflösung und der drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies und Spuren am Boden aus.
+**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies und Spuren am Boden aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -463,6 +473,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.
 - `sunrays` prüft, dass die Sonne neben einem Turm durch den Nebel scheint und nicht durch ihn hindurch, dass ein Raum ohne Fenster klar bleibt und dass nichts kriecht.
 - `storm` prüft, dass ein Blitz Boden und Dunst für einen Moment erhellt und das Auge danach nicht dunkler sieht.
+- `highlights` prüft mit einem gedachten HDR-Display, dass eine Lampe über Weiß hinausgeht und ein Menü davor nicht, dass gespeicherte Bilder gewöhnlich bleiben und dass sich ohne ein solches Display nichts ändert.
 - `iris` prüft, dass ein dunkler Raum am Tag nach und nach heller wird, die Straße danach kurz blendet, Nächte dunkel bleiben und weder eine Lampe am Bildrand noch das Studio etwas ändert.
 - `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
 - `steam` prüft, dass Schwaden mit dem Wind ziehen, das Licht einer Lampe annehmen, an Wänden und Boden weich auslaufen, langsam erscheinen und mit TAA keine Spur hinterlassen.

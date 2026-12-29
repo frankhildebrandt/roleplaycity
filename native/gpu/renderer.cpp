@@ -145,6 +145,7 @@ class Renderer {
         scene().billows.publish(frame);
         scene().sunrays.show(settings.sunrays);
         scene().post.configure(settings);
+        highRange().want(settings.highlights);
         scene().targets.collectLight(settings.hdr);
         scene().targets.recordAlbedo(settings.bounce);
         scene().warmScene();

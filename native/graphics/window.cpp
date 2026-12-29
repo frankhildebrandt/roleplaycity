@@ -93,6 +93,7 @@ void rpc::bindWindow(sol::state& lua) {
     window.set_function("begin", &BeginDrawing);
     window.set_function("finish", &EndDrawing);
     window.set_function("screenshot", &screenshot);
+    window.set_function("headroom", [] { return 1.0f; });
 
     auto input = lua.create_named_table("input");
     input.set_function("down", &IsKeyDown);

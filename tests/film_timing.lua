@@ -20,6 +20,7 @@ local variants = {
     {"hdr+tiefe", "hdr", "relief"},
     {"hdr+spuren", "hdr", "tracks"},
     {"hdr+gras", "hdr", grass = true},
+    {"hdr+heller", "hdr", "highlights"},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
     {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce",
      "mirrors", "skyline", "steam", "iris", "billows", "sunrays", "relief", "tracks", grass = true},
@@ -89,6 +90,7 @@ return function(client, game)
     values.range, values.detail, values.rays = level, level, level
     configure(client, values, variants[1])
     assert(window.syncGPU(), "Timing requires GPU synchronization")
+    window.pretendHeadroom(4)
     local sums = {}
     for i = 1, #variants do sums[i] = 0 end
     local count = 0

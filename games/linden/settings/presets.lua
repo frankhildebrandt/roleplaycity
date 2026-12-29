@@ -1,4 +1,4 @@
--- Leave the camera, frame limiter, blur, accessibility and audio choices to the player.
+-- Leave the camera, frame limiter, blur, brighter lights, accessibility and audio choices to the player.
 local Presets = {names = {"Niedrig", "Mittel", "Hoch", "Ultra", "Individuell"}}
 local levels = {
     range       = {1, 2, 3, 5},

@@ -1,5 +1,5 @@
 local Presets = require("games.linden.settings.presets")
-local Options = {tabs = {"Grafik", "Effekte", "Licht", "Maus", "Sprache", "Ton"}}
+local Options = {tabs = {"Grafik", "Effekte", "Licht", "Welt", "Maus", "Sprache", "Ton"}}
 local strength = {"Aus", "Dezent", "Mittel", "Stark", "Maximal"}
 local switch = {"Aus", "Ein"}
 local volume = {"Aus", "12,5 %", "25 %", "37,5 %", "50 %", "62,5 %", "75 %", "87,5 %", "100 %"}
@@ -28,20 +28,22 @@ Options.pages = {
         {"vision", "Rauschwirkung", {"Reduziert", "Voll"}, 2, "Reduziert zeigt nur Farben ohne Bewegung"},
     }, {
         {"hdr", "Bildaufbau", {"Effizient", "HDR"}, 2, "Effizient schaltet Schein, Stimmung und Kegel ab"},
+        {"highlights", "Lichter heller als Weiß", switch, 1, "Lampen, Sonne und Glanz auf HDR-Displays, braucht den Bildaufbau HDR"},
         {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein", "Ultra"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
         {"grading", "Farbstimmung", switch, 2, "Nach Tageszeit, Wetter und Ort"},
         {"shafts", "Lichtkegel", {"Aus", "Ein", "Ultra"}, 2, "Laternen, Scheinwerfer und Leuchtturm"},
-        {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
-        {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
-        {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
-        {"billows", "Wolken mit Volumen", switch, 2, "Türmen sich auf und leuchten am Rand, braucht den Bildaufbau HDR"},
-        {"sunrays", "Sonnenstrahlen", switch, 2, "Zwischen Bäumen, Häusern und Wolken, braucht den Bildaufbau HDR"},
+        {"iris", "Augen gewöhnen sich ans Licht", switch, 2, "Räume hellen nach und nach auf, braucht den Bildaufbau HDR"},
         {"bounce", "Farbiges Abpralllicht", switch, 2, "Eine rote Wand färbt den Boden daneben, braucht den Bildaufbau HDR"},
         {"mirrors", "Spiegelungen auf Glas und Lack", switch, 2, "Zeigen, was im Bild zu sehen ist, braucht den Bildaufbau HDR"},
         {"skyline", "Lichter in der Ferne", switch, 2, "Laternen und Lichtschein ferner Orte, braucht den Bildaufbau HDR"},
+        {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
+    }, {
+        {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
+        {"billows", "Wolken mit Volumen", switch, 2, "Türmen sich auf und leuchten am Rand, braucht den Bildaufbau HDR"},
+        {"sunrays", "Sonnenstrahlen", switch, 2, "Zwischen Bäumen, Häusern und Wolken, braucht den Bildaufbau HDR"},
         {"steam", "Dampf und Rauch", switch, 2, "Über Schornsteinen und Gullys, braucht den Bildaufbau HDR"},
         {"tracks", "Spuren am Boden", switch, 2, "Fußabdrücke, nasse Schritte und Reifen, braucht den Bildaufbau HDR"},
-        {"iris", "Augen gewöhnen sich ans Licht", switch, 2, "Räume hellen nach und nach auf, braucht den Bildaufbau HDR"},
+        {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
         {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
@@ -67,7 +69,7 @@ local saved = {
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "mirrors", "skyline",
-    "steam", "iris", "billows", "sunrays", "flashes", "grass", "relief", "tracks",
+    "steam", "iris", "billows", "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -119,6 +121,11 @@ function Options.read(code)
     return values
 end
 
+-- Say why this display cannot use an option. A saved choice stays for the next display.
+function Options.blocked(key)
+    return key == "highlights" and window.headroom() <= 1 and "Kein HDR-Display" or nil
+end
+
 function Options.textureSize(values)
     local level = values.textures == 1 and values.detail or values.textures - 1
     return ({256, 512, 1024, 2048})[level]
@@ -141,7 +148,7 @@ function Options.graphics(values)
                 scatter = values.skin == 2, bounce = values.bounce == 2, mirrors = values.mirrors == 2,
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
-                tracks = values.tracks == 2,
+                tracks = values.tracks == 2, highlights = values.highlights == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

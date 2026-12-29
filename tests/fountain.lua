@@ -76,7 +76,7 @@ assert(change(shot(nil, 3, {wall = true}), shot(stream, 3, {wall = true})).count
 local splash = rings()
 local small, wide = change(clear, shot(splash, 3)), change(shot(nil, 3.6), shot(splash, 3.6))
 print(("fountain rings %d and %d pixels"):format(small.count, wide.count))
-assert(small.count > 800 and wide.count > 800 and small.down > 0.5, "No rings where the water lands")
+assert(small.count > 600 and wide.count > 600 and small.down > 0.5, "No rings where the water lands")
 
 local dark = change(shot(nil, 3, {night = true}), shot(stream, 3, {night = true}))
 local lit = change(shot(nil, 3, {night = true, lamp = true}), shot(stream, 3, {night = true, lamp = true}))

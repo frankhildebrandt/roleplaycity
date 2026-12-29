@@ -1,6 +1,7 @@
 #include "postprocess.hpp"
 #include "display.hpp"
 #include "pipelines.hpp"
+#include "swapchain.hpp"
 
 #include <SDL3/SDL_log.h>
 
@@ -29,6 +30,7 @@ bool PostProcess::setup(const std::string&) {
         film.setup();
         smaa.setup();
         temporal.setup();
+        tones = displayFormat;
         return true;
     } catch (const std::runtime_error& error) {
         program = {};
@@ -37,17 +39,27 @@ bool PostProcess::setup(const std::string&) {
     }
 }
 
+void PostProcess::print(SDL_GPUTextureFormat format) {
+    if (tones == format) return;
+    color.reset();
+    film.print(format);
+    smaa.print(format);
+    tones = format;
+}
+
 // The film and the edge filter work at the size of the scene. Only collected frames already have the one of the canvas.
 bool PostProcess::resize(Extent wanted) {
-    const bool sized = color && size == wanted;
+    const auto format = highRange().active() ? lightFormat : displayFormat;
+    const bool sized = color && size == wanted && tones == format;
     if (!sized) resetHistory();
     try {
+        print(format);
         const auto [w, h] = wanted;
         film.resize(w, h);
         const bool shaped = edges == Antialias::smaa, collects = edges == Antialias::taa;
         smaa.resize(shaped ? w : 0, shaped ? h : 0);
         temporal.resize(collects ? width() : 0, collects ? height() : 0);
-        if (!sized) color = screenTexture(w, h, displayFormat);
+        if (!sized) color = screenTexture(w, h, tones);
     } catch (const std::runtime_error& error) {
         color.reset();
         SDL_LogWarn(SDL_LOG_CATEGORY_GPU, "Postprocess: %s", error.what());
@@ -73,6 +85,7 @@ bool PostProcess::begin(float motion, float blur, float focus, int quality, floa
     if (edges == Antialias::fxaa) draw.edges = Edges::filter;
     if (edges == Antialias::taa) draw.edges = Edges::sharpen;
     draw.lightBlur = film.light() != nullptr;
+    draw.glowing = tones == lightFormat;
     draw.entranced = altered.has_value();
     draw.trance = std::exchange(altered, {}).value_or(Trance{});
     dt = seconds;
@@ -104,7 +117,7 @@ bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GP
                   offsetof(Draw, previousClip) == 64 && offsetof(Draw, lens) == 128 &&
                   offsetof(Draw, lightDirection) == 144 && offsetof(Draw, rayCount) == 156 &&
                   offsetof(Draw, edges) == 160 && offsetof(Draw, lightBlur) == 164 &&
-                  offsetof(Draw, entranced) == 168 && offsetof(Draw, trance) == 176);
+                  offsetof(Draw, entranced) == 168 && offsetof(Draw, glowing) == 172 && offsetof(Draw, trance) == 176);
     const SDL_GPUTextureSamplerBinding inputs[]{{picture, program.linear.get()},
                                                 {depth, program.nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
@@ -140,7 +153,10 @@ void PostProcess::finish(const Frame& frame, Beams& beams, const Skyline& skylin
     }
     if (film.light()) develop(frame, beams, skyline, hasCamera ? seen : Surfaces{});
     auto* picture = smoothed(seen);
-    if (hasCamera && seen.depth && render(output, picture, seen.depth)) return;
+    if (hasCamera && seen.depth && render(output, picture, seen.depth)) {
+        highRange().mark(draw.glowing);
+        return;
+    }
     resetHistory();
     SDL_GPUBlitInfo copy{};
     const auto [w, h] = picture == color.get() ? size : Extent{width(), height()};
