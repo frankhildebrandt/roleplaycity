@@ -66,7 +66,11 @@ return function(client, game)
         end
         require("tests.tattoo_gallery")(editor, render, body)
         if arg[3] == "schicht" then require("tests.tattoo_schicht_graphics")(editor, render, body) end
-        if arg[3] == "betrieb" then require("tests.tattoo_betrieb_graphics")(editor, render, body) end
+        local book
+        if arg[3] == "betrieb" or arg[3] == "revier" then
+            book = require("tests.tattoo_" .. arg[3] .. "_graphics")
+            require("tests.tattoo_folio_graphics")(editor, render, body, book)
+        end
         require("tests.tattoo_edges")(editor, render, body)
         local function torso(x,y)
             Mouse.click(studio,x,y)
@@ -167,8 +171,8 @@ return function(client, game)
         if arg[3] == "schicht" then
             studio:edit("motif", body == 1 and 265 or 296)
             expected = studio.layer
-        elseif arg[3] == "betrieb" then
-            studio:edit("motif", body == 1 and 297 or 308)
+        elseif book then
+            studio:edit("motif", body == 1 and book.first or book.first+11)
             expected = studio.layer
         end
         Mouse.press(studio, studio:layout().next)

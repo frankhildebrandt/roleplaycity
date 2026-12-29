@@ -5,6 +5,7 @@
 #include <cstring>
 
 namespace fixture {
+// Exercise all five full banks and each of the four reserved values in the second digit.
 inline void validateCodec() {
     Layer layer;
     for (int id = 1; id <= designs; ++id) {
@@ -26,8 +27,9 @@ inline void validateCodec() {
                       "Wrong rotation");
         }
     }
-    for (int id : {309, 310, 311, 312, 320, 321, 384})
-        check(!layer.decode(code(id, 1, 0, 150, 0, 1)), "Reserved motif");
+    for (int id = 321; id <= 384; ++id)
+        for (int dye = 0; dye <= 3; ++dye)
+            check(!layer.decode(code(id, 1, 0, 150, 0, dye)), "Reserved motif");
     for (int body : {1, 2}) {
         const int count = triangleCount(body);
         check(layer.decode(code(designs, body, count - 1, 1000, 0, 10, 4094, 1)), "Last face");
@@ -88,7 +90,8 @@ inline void catalogue() {
         int first, count;
     };
     for (Sheet sheet : {Sheet{"flash", 1, 32}, {"nocturne", 33, 32}, {"atelier", 65, 100},
-                        {"abgrund", 165, 100}, {"schicht", 265, 32}, {"betrieb", 297, 12}}) {
+                        {"abgrund", 165, 100}, {"schicht", 265, 32}, {"betrieb", 297, 12},
+                        {"revier", 309, 12}}) {
         const auto file = std::string("assets/characters/ink/") + sheet.name + ".png";
         rpc::MeshImage source(LoadImage(file.c_str()));
         const auto& image = source.image;

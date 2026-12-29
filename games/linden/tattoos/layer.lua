@@ -1,5 +1,5 @@
 local symbols = require("games.linden.symbols")
-local Layer = {bytes = 14, batch = 24, initial = 1, count = 308}
+local Layer = {bytes = 14, batch = 24, initial = 1, count = 320}
 local triangles = {52882, 53416}
 local bands = {[65]=true, [69]=true, [122]=true, [127]=true, [131]=true, [132]=true}
 for i = 235, 244 do bands[i] = true end
@@ -18,7 +18,7 @@ end
 
 -- Preserve the first bank and full-strength model codes byte for byte.
 function Layer.encode(d)
-    if not d or not d.face then return end
+    if not d or not d.face or d.motif < 1 or d.motif > Layer.count then return end
     local index = d.motif-1
     local dye = d.dye + 12*math.floor(index/64)
     local model = d.body + 3*((100-(d.strength or 100))/5)

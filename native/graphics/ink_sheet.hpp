@@ -55,8 +55,12 @@ class InkSheet {
             static const InkSheet schicht("assets/characters/ink/schicht.png", 264, 4);
             return schicht.tile(motif);
         }
-        static const InkSheet betrieb("assets/characters/ink/betrieb.png", 296, 2);
-        return betrieb.tile(motif);
+        if (motif < 308) {
+            static const InkSheet betrieb("assets/characters/ink/betrieb.png", 296, 2);
+            return betrieb.tile(motif);
+        }
+        static const InkSheet revier("assets/characters/ink/revier.png", 308, 2);
+        return revier.tile(motif);
     }
 };
 } // namespace rpc::tattoos
