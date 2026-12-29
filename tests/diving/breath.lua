@@ -42,11 +42,13 @@ advance(3)
 assert(p.state.air == 0 and p.state.stroke == -1)
 advance(170, down)
 assert(p.state.depth == 0 and p.state.air > 0 and p.state.air < Breath.warning)
-advance(600)
+advance(600, down)
 assert(p.state.air == 1 and p.state.depth == 0)
+advance(1, {x=0,z=0})
 
 -- A buddy must bring a working cylinder, approach in 3D and give up a measured share.
 advance(480, down)
+assert(p.state.depth > 6)
 p.state.air, p.move = 0.19, nil
 q.x, q.z, q.state.air, q.state.depth = p.x+1, p.z, 1, 0
 assert(not Game.action(world, q, sim.players, "use"))

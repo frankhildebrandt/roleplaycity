@@ -7,11 +7,16 @@ local Dive = {}
 local min, max = math.min, math.max
 
 -- Use the two existing move modifiers in water: cruise, fast, down or up. A stop holds depth.
-local function stroke(state, move)
-    if state.air == 0 then return -1 end
+local function stroke(player, move)
+    local state = player.state
+    if not move or not move.control or move.run then player.releaseDive = nil end
+    if state.air == 0 then
+        player.releaseDive = true
+        return -1
+    end
     if move and move.control then
         if move.run then return -1 end
-        if state.depth > 0 or state.air >= Breath.warning then return 1 end
+        if not player.releaseDive and (state.depth > 0 or state.air >= Breath.warning) then return 1 end
     end
     if state.depth > 0 and state.depth < 0.42 then return -1 end
     return 0
@@ -19,7 +24,7 @@ end
 
 local function buoyancy(world, player, move, dt, radius)
     local state = player.state
-    local previous, direction = state.depth, stroke(state, move)
+    local previous, direction = state.depth, stroke(player, move)
     local rate = state.air > 0 and state.tank and 1.8 or 1.35
     local depth = max(0, previous + direction*rate*dt)
     if depth > 0 then
@@ -47,7 +52,7 @@ function Dive.swim(world, player, move, dt, radius)
     end
     player.speed = math.sqrt((player.x-x)^2 + (player.z-z)^2)/dt
     if Water.level(player.x, player.z) - world:height(player.x, player.z) < Shore.leave then
-        state.depth, state.stroke, player.blackout = nil, nil, nil
+        state.depth, state.stroke, player.blackout, player.releaseDive = nil, nil, nil, nil
         return
     end
     buoyancy(world, player, move, dt, radius)

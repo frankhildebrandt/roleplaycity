@@ -42,6 +42,14 @@ await(function(p, q) return not p.state.stroke and not q.state.stroke and p.spee
     {0, 0, false, false})
 assert(math.abs(diver.state.depth - b.players[a.id].state.depth) <= 0.006)
 assert(diver.state.tank < 1 and a.players[a.id].state.look == b.players[a.id].state.look)
+buddy.x, buddy.z = diver.x, diver.z+1.36
+buddy.state.depth, buddy.state.air = diver.state.depth, 0.18
+await(function() return (a.players[b.id].state.air or 1) <= 0.2 end)
+a:action("use")
+await(function(p, q)
+    return p.state.tank <= 0.9 and q.state.tank == p.state.tank
+        and a.players[b.id].state.air > 0.6 and b.players[b.id].state.air > 0.6
+end)
 await(function(p, q) return p.state.stroke == -1 and q.state.stroke == -1 end, {0, 0, true, true})
 await(function(p, q) return p.state.depth == 0 and q.state.depth == 0 end, {0, 0, true, true})
 assert(diver.state.tank < 1 and diver.state.air == 1)

@@ -50,6 +50,9 @@ for i = 0, 101 do
     assert(#wire <= Protocol.stateLimit)
     state.lift = nil
 end
+state.tank, state.air = 0.0999, 0.2501
+local borderline = decode(encode(state))
+assert(borderline.tank == 0.09 and borderline.air == 0.26)
 state.tank, state.air = nil, nil
 assert(encode(state) == ordinary)
 for _, suffix in ipairs({":___", ":________", ":0000000", ":ZZZ__10", ":ZZZ0000", ":ZZZ001_", ":ZZ!0010"}) do

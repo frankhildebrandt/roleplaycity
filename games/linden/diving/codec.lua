@@ -7,15 +7,18 @@ local function pair(n)
     return symbols[floor(n/64)] .. symbols[n%64]
 end
 
-local function percent(n)
-    return n > 0 and math.max(1, math.ceil(n*100 - 1e-8)) or 0
+-- Round donor air down and the recipient's breath up. Neither HUD can offer help a tick too early.
+local function percent(n, bottle)
+    if n == 0 then return 0 end
+    local value = bottle and floor(n*100 + 1e-8) or math.ceil(n*100 - 1e-8)
+    return math.max(1, value)
 end
 
 -- Two percentage gauges, a missing bottle and three vertical stroke states fit in three symbols.
 -- A swimmer replaces the ordinary pose. Dry gear and recovering breath can accompany any pose.
 function Codec.encode(state)
     if not (state.depth or state.tank or state.air) then return "" end
-    local tank = state.tank and percent(state.tank) or 101
+    local tank = state.tank and percent(state.tank, true) or 101
     local air = percent(state.air or 1)
     local value = ((state.stroke or 0) + 1)*128*128 + tank*128 + air
     local meters = ":" .. symbols[floor(value/4096)] .. pair(value%4096)

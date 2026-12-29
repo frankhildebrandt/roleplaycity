@@ -52,7 +52,8 @@ end
 
 function Shore.clear(player)
     local state = player.state
-    state.depth, state.stroke, player.blackout, player.wading, player.shore = nil, nil, nil, nil, nil
+    state.depth, state.stroke, player.blackout, player.releaseDive = nil, nil, nil, nil
+    player.wading, player.shore = nil, nil
 end
 
 -- Search from the last dry footprint. A crowded or obstructed beach falls back to the bathing station.
