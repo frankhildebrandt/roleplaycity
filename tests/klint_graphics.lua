@@ -9,17 +9,44 @@ window.limit(0)
 local scene = Scene.new(world, style, require("engine.client.fonts").new())
 local time = 0
 
-local function view(name,x,y,z,tx,ty,tz,fov,hour)
+local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay)
     local camera = {eye={x=x,y=y,z=z}, target={x=tx,y=ty,z=tz}, yaw=math.atan2(tx-x,z-tz), overview=true}
     local focus = {id=0, x=x, z=z}
     time, style.fov = time+1, fov
     world.environment = Game.environment.preview(hour, 0, {0.64,0,0.07,0.56})
     scene:update(focus, {}, time, true)
     scene:render(focus, {}, camera, time)
+    if overlay then overlay(scene.fonts) end
     assert(window.screenshot(output.."/"..name..".png"))
     window.finish()
     print(name)
 end
+
+view("concourse",264,2,12051,264,3.2,12022,67,17.2)
+view("station",290,2,12040,265,2.5,12025,61,17.8)
+view("platform",264,1.76,12036,267,1.85,12026,65,18.3)
+view("shelter",359,1.8,11787,355,1.62,11776.5,51,17.7)
+view("central",299,48,12078,261,1,12023,53,16.9)
+view("depotyard",1024,10,12099,1057,2,12122,65,17.4)
+view("nightshift",1045,3.8,12126,1009,2.4,12116,63,19.1)
+view("loop",74,22,13006,88,2,13044,61,17.1)
+view("rental",119,1.87,13032,132,2.54,13040,58,18.3)
+view("busmenu",103,1.78,13047.7,100,2.1,13032,70,17.9,function(fonts)
+    local routes = require("games.linden.klint.transit.routes")
+    local stop = assert(routes.near({x=103,z=13047.7,state={}}))
+    require("games.linden.klint.transit.menu").open({fonts=fonts},stop):draw()
+end)
+view("depot",1048,6,12093,1016,3.5,12118,66,17.4)
+view("servicebay",1024,1.8,12117,1007,1.7,12114,61,18.55)
+view("dispatch",1027,2.1,12067,1015,5,12084,59,17.95)
+view("motorrow",51,3.8,13029,12,5.7,13036,63,18.55)
+view("docks",-299,3.1,13029,-243,6,13040,61,17.4)
+view("airstrip",-270,50,12950,-170,6,13050,62,17.1)
+view("bays",85,2.1,13043,103,2.15,13049,59,17.6)
+view("westcargo", -83,44,13195, -231,5,13106,55,17.4)
+view("loading",-225,2.1,13115,-201,2.9,13099,64,18.5)
+view("rescue",169,2.38,13103,184,2.82,13090,59,17.6)
+if arg[4] == "transit" then return end
 
 view("crown", 825,104,12634, 385,56,12266, 43,16.7)
 view("westarm", -42,45,11624, 131,18,11942, 59,16)

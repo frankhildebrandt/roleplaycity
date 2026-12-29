@@ -1,0 +1,83 @@
+local Routes = {points={},lines={},stops={}}
+
+-- Define boarding positions once for the street furniture, menu and server.
+local function point(id,name,x,z,degrees,kind,platform)
+    local p = {id=id,name=name,x=x,z=z,yaw=math.rad(degrees),degrees=degrees,lines={},kind=kind,platform=platform}
+    local offset = kind and 0 or 0.79
+    p.arrival = {x=x+offset*math.sin(p.yaw),z=z+offset*math.cos(p.yaw),yaw=p.yaw,limit=1.65}
+    Routes.points[#Routes.points+1] = p
+    if not Routes.stops[id] then Routes.stops[id] = p end
+    return p
+end
+
+for bay=1,3 do
+    point("field","Ironhook Field",94+(bay-1)*9,13047.7,180,"bay",bay)
+end
+for n,x in ipairs({267,283,251,261,277,245}) do
+    point("central","Klint Central",x,n<=3 and 12028 or 12020,n<=3 and 90 or -90,"island",n)
+end
+
+point("hook","Ironhook",-136,12707,90,"pole")
+point("pier","Mist Wharf",401,11548.9,0,"pole")
+point("slate","Slate Row",-208,11791.5,180)
+point("works","Cinder Works",-202,12064.5,0)
+point("press","Press Lane",246,11887.5,180)
+point("park","Ravenmere Park",319.5,11946,-90)
+point("market","Rook Market",355,11776.5,0)
+point("crown","Crown Point",439,12352.5,0)
+point("bank","Exchange Street",283,12271.5,180)
+point("gilt","Gilt Terrace",565,11887.5,180)
+point("east","East Cut",661,11872.5,0)
+point("ash","Ashbank",1015,11887.5,180)
+point("depot","Eastbank Depot",1050,12079.5,180)
+point("yard","Spindle Yard",951,12175.5,180)
+point("pilot","Pilot Bridge",665,12256.5,0)
+
+local function line(name,...)
+    local n = #Routes.lines+1
+    local route = {name=name,path={...},bay=n%3+1,stops={}}
+    Routes.lines[n] = route
+    for _,id in ipairs(route.path) do
+        for _,p in ipairs(Routes.points) do
+            local platform = p.kind=="bay" and route.bay or n
+            if p.id == id and (not p.platform or p.platform == platform) then
+                p.lines[#p.lines+1] = n
+                route.stops[id] = p
+            end
+        end
+        assert(route.stops[id],id)
+    end
+end
+
+line("Ironhook","field","hook","bank","central")
+line("Crown Point","field","hook","crown","bank","central")
+line("Slate Row","field","hook","central","press","works","slate")
+line("Spindle Yard","field","hook","bank","central","pilot","depot","yard")
+line("Mist Wharf","field","hook","central","press","park","market","pier")
+line("Ashbank","field","hook","central","park","gilt","east","ash")
+
+function Routes.near(player)
+    local s = player and player.state
+    if not s or player.z < 11540 or player.z > 13051 or s.car or s.bed or s.sitting or s.depth
+        or s.carry or s.lift or s.ragdoll or s.climb or s.activity == 4 or (s.floor or 0) ~= 0 or player.flight then return end
+    for _,p in ipairs(Routes.points) do
+        local x,z = player.x-p.arrival.x,player.z-p.arrival.z
+        local reach = p.kind and 2.45 or 3.65
+        if x*x+z*z <= reach*reach and (p.kind or math.abs(x*math.sin(p.yaw)+z*math.cos(p.yaw)) < 1.7) then
+            return p
+        end
+    end
+end
+
+-- Accept only an advertised stop on a line served at this specific bay.
+function Routes.destination(player,action)
+    local n,id = action:match("^bus:([1-6]):(%l+)$")
+    if not n then return end
+    local from = Routes.near(player)
+    n = tonumber(n)
+    local route = Routes.lines[n]
+    if not from or route.stops[from.id] ~= from or from.id == id then return end
+    return route.stops[id]
+end
+
+return Routes

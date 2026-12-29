@@ -112,6 +112,10 @@ local function airport(l)
     for _,x in ipairs({-312,158}) do area(x,13192,14,48,0xa9a498) end
     area(-340,13240,540,30,0x41494b)
     for x=-324,185,32 do area(x,13253,16,4,0xd3cdbf) end
+    area(-365,13064,250,101,0x969892)
+    area(-345,13069,182,34,0x48494a)
+    area(155,13061,50,43,0x969892)
+    area(168,13065,38,20,0x554240)
     area(48,13056,72,48,0x384854)
     area(-76,13066,58,38,0x384854)
     area(-8,13074,22,30,0x384854)
@@ -121,6 +125,14 @@ return function(l)
     inlets(l)
     airport(l)
     streets(l)
+    local function pad(x,z,w,d,color)
+        overlay.rect(l.ox+x*l.scale,l.oy+z*l.scale,w*l.scale,d*l.scale,0,color)
+    end
+    pad(226,11986,76,76,0x55595a)
+    for x=248,280,16 do pad(x-4,12005,8,38,0xc1aa72) end
+    pad(994,12082,76,76,0x55595a)
+    pad(996,12096,23,48,0x783c30)
+    pad(1051,12094,15,23,0x918672)
     roofs(l,Oldtown.houses)
     roofs(l,Infill.houses)
     for _, lot in ipairs(Shipyard.lots) do

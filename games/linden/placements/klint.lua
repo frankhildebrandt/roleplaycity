@@ -8,5 +8,6 @@ local furnish = {
 return function(objects)
     local first = #objects.all + 1
     for _, site in ipairs(stores) do furnish[site.id](objects, site.origin) end
+    require("games.linden.placements.klint_ads")(objects)
     for i = first, #objects.all do objects.all[i].fixed = true end
 end

@@ -73,6 +73,20 @@ local function markers(map, l)
     end
 end
 
+local function busStops(font,l)
+    if l.zoom < 2 then return end
+    for _,p in ipairs(require("games.linden.klint.transit.routes").points) do
+        local x,y = l:point(p)
+        if not p.platform and y>52 and l:label(x,y,19,19) then
+            overlay.rect(x-9,y-9,18,18,4,ink)
+            overlay.rect(x-6,y-6,12,10,2,gold)
+            overlay.rect(x-4,y-4,8,4,1,ink)
+            for s=-1,1,2 do overlay.circle(x+4*s,y+5,1.5,gold) end
+            if l.zoom >= 3 then label(font,l,{site=p,x=x,y=y,radius=10}) end
+        end
+    end
+end
+
 local function streetNames(font, l)
     if l.zoom < 2 then return end
     local function caption(name, color, x, y, slope)
@@ -136,7 +150,12 @@ end
 
 function Symbols.draw(map, layout, player, time)
     markers(map, layout)
-    if layout.klint then streetNames(map.fonts.bold, layout) else pumps(map.fonts.bold, layout) end
+    if layout.klint then
+        busStops(map.fonts.bold,layout)
+        streetNames(map.fonts.bold, layout)
+    else
+        pumps(map.fonts.bold, layout)
+    end
     position(layout, player.yaw, time)
     guide(map.fonts.bold, layout)
     if map.pin then
