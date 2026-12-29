@@ -14,13 +14,31 @@ import (
 
 // Publish one complete request, without overwriting an in-flight call from a second editor.
 func (w workshop) send(ctx context.Context, payload string) (string, error) {
+	return w.exchange(ctx, payload, nil)
+}
+
+func (w workshop) exchange(ctx context.Context, payload string, snapshot func(string) error) (string, error) {
 	if len(payload) > 4140 {
 		return "", errors.New("Anfrage zu groß")
 	}
 	if err := os.MkdirAll(w.dir, 0700); err != nil {
 		return "", err
 	}
-	id := fmt.Sprintf("%x", randomID())
+	id := randomID()
+	if snapshot != nil {
+		dir := filepath.Join(w.dir, "probe-"+id)
+		if err := os.Mkdir(dir, 0700); err != nil {
+			return "", err
+		}
+		defer os.RemoveAll(dir)
+		if err := snapshot(dir); err != nil {
+			return "", err
+		}
+	}
+	return w.request(ctx, id, payload)
+}
+
+func (w workshop) request(ctx context.Context, id, payload string) (string, error) {
 	temporary := filepath.Join(w.dir, "edit-"+id)
 	path := filepath.Join(w.dir, "request")
 	reply := filepath.Join(w.dir, "reply-"+id)
@@ -44,7 +62,7 @@ func (w workshop) send(ctx context.Context, payload string) (string, error) {
 	for {
 		select {
 		case <-ctx.Done():
-			return "", errors.New("Keine Antwort. F5 → Lua → MCP verbinden oder die lokale Bauansicht öffnen")
+			return "", errors.New("Keine Antwort. M im Solo-Labor, in der Bauansicht oder unter F5 → Lua drücken")
 		case <-ticker.C:
 			f, err := os.Open(reply)
 			if errors.Is(err, os.ErrNotExist) {
@@ -70,8 +88,8 @@ func (w workshop) send(ctx context.Context, payload string) (string, error) {
 	}
 }
 
-func randomID() [16]byte {
+func randomID() string {
 	var id [16]byte
 	rand.Read(id[:])
-	return id
+	return fmt.Sprintf("%x", id)
 }

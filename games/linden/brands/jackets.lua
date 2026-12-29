@@ -66,4 +66,44 @@ return {
             "Düsenfach · Arbeitsweste", "Fehlpol · Punkjacke", "Kanal Null · Kontrolljacke",
         },
     },
+    {
+        name = "Spillholz", category = "Werkhof", pack = "nordsteg", first = 120,
+        colors = {0x0d1d2e, 0x9fc4b7, 0xe3d3ad, 0xb4753a}, slogan = "Die Ärmel schon oben.",
+        models = {
+            "Blaupause · Leichte Hemdjacke", "Holzspan · Arbeitskittel", "Werkbank · Bundjacke",
+            "Weichensteller · Bahnjacke", "Mittagshitze · Kurzarmblouson",
+        },
+    },
+    {
+        name = "Pechdraht", category = "Leder & Punk", pack = "nordsteg", first = 125,
+        colors = {0x0b0c0e, 0x530e1d, 0xb5b6be, 0xb95624}, slogan = "Durch die Nacht genietet.",
+        models = {
+            "Gerber · Wildlederblouson", "Zweitakt · Rennleder", "Kernbruch · Nietenjacke",
+            "Rissprobe · Punkjacke", "Langstrecke · Ledermantel",
+        },
+    },
+    {
+        name = "Klangbeton", category = "Rap & Club", pack = "nordsteg", first = 130,
+        colors = {0x24232b, 0x8340ff, 0x39e3fc, 0xffcd09}, slogan = "Der Block hört mit.",
+        models = {
+            "Blockparty · Rap-Blouson", "Umdrehung · Satinjacke", "Tiefbass · Steppparka",
+            "Gegenlicht · Clubjacke", "Endstufe · Türsteherjacke",
+        },
+    },
+    {
+        name = "Kreidehaus", category = "Herrensaal", pack = "nordsteg", first = 135,
+        colors = {0x16174c, 0xefe9dc, 0x762d47, 0xb18a20}, slogan = "Dein Auftritt ab acht.",
+        models = {
+            "Bilanz · Zweiknopfsakko", "Senat · Zweireiher", "Laubengang · Leinensakko",
+            "Nachtsitzung · Schalsmoking", "Ehrenloge · Abendfrack", "Saallicht · Festrock",
+        },
+    },
+    {
+        name = "Steinkamm", category = "Draußen", pack = "nordsteg", first = 141,
+        colors = {0x323d1c, 0xc3ad87, 0xdf440e, 0xcff0f4}, slogan = "Noch ein Grat bis morgen.",
+        models = {
+            "Wolkenband · Trenchcoat", "Frühnebel · Raglanmantel", "Baumgrenze · Feldjacke",
+            "Quergang · Kletterjacke", "Kältekante · Lammfelljacke",
+        },
+    },
 }

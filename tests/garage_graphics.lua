@@ -73,7 +73,7 @@ local function showroom(car)
 end
 
 showroom(fleet.list[1])
-for i = 11, #fleet.list do showroom(fleet.list[i]) end
+for i = 11, 24 do showroom(fleet.list[i]) end
 resize(560,420)
 showroom(fleet.list[16])
 print("PASS workshop | 15 models, factory and live previews, palette, checkout and compact window")

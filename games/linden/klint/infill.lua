@@ -6,6 +6,12 @@ local Infill = {houses = {}, plots = Parcels.index()}
 local bins = Buckets.new(48)
 for _, b in ipairs(Old.houses) do Parcels.reserve(Infill.plots,b) end
 
+local function register(b)
+    Parcels.reserve(Infill.plots,b)
+    Infill.houses[#Infill.houses+1] = b
+    bins:add(b, b.x+24-b.rx, b.z+24-b.rz, b.x+24+b.rx, b.z+24+b.rz)
+end
+
 -- Fit full apartment slabs first, then narrower infill on the older back lots.
 local function add(x,z,size)
     local seed = (x*89 + z*71 + x*z*3)%7919
@@ -18,11 +24,9 @@ local function add(x,z,size)
     if high and seed%5 == 0 then style = "finance" end
     b.kind, b.seed, b.style = "block", seed, style
     b.facing = seed%2 == 0 and 1 or -1
-    b.h = high and 36+seed%42 or 14+seed%15
+    b.h = high and 36+seed%42 or 14+math.floor(seed/19)%15
     if style == "finance" then b.h = 54+seed%46 end
-    Parcels.reserve(Infill.plots,b)
-    Infill.houses[#Infill.houses+1] = b
-    bins:add(b, x+24-b.rx, z+24-b.rz, x+24+b.rx, z+24+b.rz)
+    register(b)
 end
 
 for _, size in ipairs({24,17,13}) do
@@ -33,6 +37,31 @@ for _, size in ipairs({24,17,13}) do
         end
     end
 end
+
+-- The airport reservation excludes procedural lots. Its public edge faces the two
+-- waterfront access roads and leaves a five-metre patrol path along the fence.
+local function frontage(x,front,w,d,h,style)
+    local b = Parcels.box(x,front+d/2,w,d,1,0)
+    b.kind, b.seed, b.style = "block", (x*89+front*71)%7919, style
+    b.facing, b.h = -1,h
+    register(b)
+end
+
+frontage(-346,13037,32,14,12,"mill")
+frontage(-314,13039,23,11,9,"quay")
+frontage(-281,13037,25,14,17,"loft")
+frontage(-240,13038,29,13,11,"mill")
+frontage(-205,13037,23,12,16,"quay")
+frontage(-173,13037,22,14,10,"loft")
+frontage(-143,13030,22,21,24,"tenement")
+frontage(-101,13028,32,22,19,"loft")
+frontage(-70,13032,22,18,10,"mill")
+frontage(-45,13028,19,23,27,"tenement")
+frontage(-10,13030,28,20,16,"quay")
+frontage(19,13035,22,16,14,"estate")
+frontage(146,13037,22,14,10,"quay")
+frontage(178,13038,24,12,15,"loft")
+frontage(211,13037,24,14,9,"mill")
 
 function Infill.populate(cell)
     local list = bins:at(cell.x, cell.z)

@@ -148,12 +148,14 @@ local function slope(body, cut, grade, speed)
     end
 end
 
+local checks = {29, 46}
+for cut = 149, #Footwear.names do checks[#checks + 1] = cut end
 for body = 1, 2 do
     for height = 1, 9 do standing(body, height) end
-    for _, cut in ipairs({19, 29, 30, 42, 46, 162, 164}) do
+    for _, cut in ipairs({19, 29, 30, 42, 46, 162, 164, 170, 174, 182}) do
         for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do move(body, cut, speed) end
     end
-    for _, cut in ipairs({29, 46, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164}) do
+    for _, cut in ipairs(checks) do
         for _, height in ipairs({1, 5, 9}) do chair(body, height, cut) end
         for _, grade in ipairs({-0.3, -0.15, 0.15, 0.3}) do
             for _, speed in ipairs({1.55, 3.25}) do slope(body, cut, grade, speed) end

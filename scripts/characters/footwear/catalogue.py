@@ -2,7 +2,8 @@
 
 from importlib import import_module
 
-PACKS = ("harbour", "overknees", "elegance", "platforms", "track", "salon", "breeze", "quarter", "service", "kaje")
+PACKS = ("harbour", "overknees", "elegance", "platforms", "track", "salon", "breeze",
+         "quarter", "service", "kaje", "docklauf")
 
 
 def load(pack):

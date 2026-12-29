@@ -1,5 +1,6 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local bay = require("games.linden.klint.transit.routes").shelter
 local F = require("games.linden.klint.airport.terminal.fixtures")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
 local iron, zinc = M.iron+0x373936, M.iron+0x878a85
@@ -50,16 +51,18 @@ local function carts(k)
 end
 
 local function shelter(k)
-    k:box(0,3.16,0,10.1,0.26,3.25,navy)
-    k:box(0,3.23,-1.62,10.12,0.067,0.061,amber)
+    k:bevel(0,3.16,0,10.1,0.26,3.25,navy,0.057)
+    k:bevel(0,3.23,-1.62,10.12,0.067,0.061,amber,0.014)
     if k.detail > 2 then return end
     for i=-2,2 do k:box(i*2.41,1.54,1.18,0.143,3.12,0.14,zinc) end
     k:box(0,1.59,1.19,9.56,2.38,0.078,M.glass+0x34454a)
     k:box(0,1.29,1.12,9.69,0.096,0.06,amber)
-    k:box(0,2.69,-1.331,4.52,0.71,0.13,navy)
+    -- Keep all three legends on the same fascia, below the roof and ahead of the supports.
+    k:bevel(0,2.69,-1.331,9.42,0.71,0.13,navy,0.032)
+    for s=-1,1,2 do k:box(s*2.59,2.69,-1.402,0.034,0.46,0.012,amber) end
     for s = -1,1,2 do
         k:box(s*3.37,3.02,0,1.78,0.035,0.23,0x01ffdda1)
-        k:box(s*4.82,1.56,-1.16,0.143,3.12,0.14,zinc)
+        k:bevel(s*4.82,1.56,-1.16,0.143,3.12,0.14,zinc,0.022)
     end
 end
 
@@ -76,7 +79,9 @@ return function(site)
     end
     for _,x in ipairs({80,88}) do site.light(x,3.72,-3.4,6.8,0xffdba8,1.36) end
     site.part(shelter,103,-6.76,0)
+    site.sign("BAY "..bay.platform,106.59,2.69,-8.17,180,0.351,0xffbb4e)
     site.sign("GROUND TRANSPORT",103,2.69,-8.17,180,0.31)
+    site.sign("0"..table.concat(bay.lines,"   0"),99.41,2.69,-8.17,180,0.351,0xffbb4e)
     site.solid(103,-5.58,9.8,0.16,3.12)
     for s=-1,1,2 do
         site.solid(103+s*4.82,-7.92,0.15,0.15,3.12)

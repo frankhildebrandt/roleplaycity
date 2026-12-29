@@ -26,21 +26,32 @@ Swimwear.openings = {
 -- Use navy on light fabrics. Cooler piping distinguishes the two neoprene suits.
 local light = {[2] = true, [5] = true, [7] = true, [10] = true, [13] = true, [15] = true}
 
+-- A zero pitch still compensates for the slouch over bare knees. Longer hems lift the fingers.
+local lapPitch = {[16] = 0, [17] = 0, [18] = 0, [19] = 0.005, [20] = 0, [21] = 0.010, [22] = 0.030, [23] = 0.010}
+
 -- Bind the top and bottom independently, with one continuous surface at the waistband.
--- Mesh 15 belongs to the old rashguard pair. The separate neoprene shorts have no matching top.
+-- Meshes 1–20 belong to released sets. Standalone bottoms start at slot 15 and mesh 21.
 function Swimwear.half(look, add, slot, fit, texture, tone, suit)
-    local neoprene = not suit and slot == "swimBottom" and look.swimBottom == 15
-    local cut = suit or neoprene and 21 or Pieces.pairs[look[slot]]
+    local index = look[slot]
+    local cut, pack = suit or Pieces.pairs[index]
+    if not suit and slot == "swimBottom" and index >= 15 then
+        cut = index + 6
+        pack = index == 15 and "swimwear-kaje" or "swimwear-sielkante"
+    end
     local source = suit and "swim" or slot
     local color = look[source .. "Color"] or 1
-    local rig = Tailoring.rig(look.body, neoprene and "swimwear-kaje" or nil)
+    local rig = Tailoring.rig(look.body, pack)
     local cloth = add(slot .. cut, Fabrics.texture, 15, Fabrics.palette[color], fit, rig)
     cloth.variant = look[source .. "Print"] or 1
     local contrast = Fabrics.palette[light[color] and 1 or 2]
     add(slot .. "Edge" .. cut, Fabrics.texture, 15, contrast, fit, rig).variant = 1
     if not texture then return end
     add(slot .. "Trim" .. cut, texture, 1, tone, fit, rig)
-    if slot == "swimBottom" then return add(slot .. "Legs" .. cut, texture, 1, tone, fit, rig) end
+    if slot == "swimBottom" then
+        local pitch = not suit and lapPitch[index]
+        local rest = pitch and {pitch = pitch - (look.body == 2 and 0.017 or 0)}
+        return add(slot .. "Legs" .. cut, texture, 1, tone, fit, rig), rest
+    end
 end
 
 -- Only the legs can receive stockings. Keep the rest of the exposed skin on the same tattoo atlas.

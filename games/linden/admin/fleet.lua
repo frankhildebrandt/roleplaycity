@@ -1,14 +1,15 @@
 local models = require("games.linden.vehicles.catalog")
 local parking = require("games.linden.vehicles.parking")
+local limit = require("games.linden.posture").maxCar
 local Fleet = {}
 
--- Posture encodes car IDs in 1..63. An extra ID identifies the same catalogue entry on every peer.
+-- An extra ID identifies the same catalogue entry on every peer.
 function Fleet.extra(id)
-    return id > #parking and id <= 63
+    return id > #parking and id <= limit
 end
 
 function Fleet.available(fleet, player, kind)
-    for id = #parking + kind, 63, #models do
+    for id = #parking + kind, limit, #models do
         local car = fleet.list[id]
         if not car or car.keeper == player then return id end
     end

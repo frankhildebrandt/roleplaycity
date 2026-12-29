@@ -1,6 +1,6 @@
 local Body = require("games.linden.vehicles.transit.bodywork")
 local shell = require("games.linden.vehicles.surfaces").shell
-local sign = require("games.linden.vehicles.transit.signs")
+local destination = require("games.linden.vehicles.transit.destination")
 local Distant = {}
 local face, glass, dark = Body.face, 0x1538596b, 0x1d3039
 
@@ -40,7 +40,7 @@ function Distant.truck(g, t, paint, accent)
     end
 end
 
-function Distant.bus(g, t, paint, accent)
+function Distant.bus(g, t, paint, accent, display)
     g:box(0,0.649,0, 2.33,0.76,3.33,paint)
     g:box(0,0.645,-3.441, 2.33,0.769,1.492,paint)
     g:box(0,0.645,3.442, 2.33,0.769,1.494,paint)
@@ -50,8 +50,7 @@ function Distant.bus(g, t, paint, accent)
     face(g, 0,0.752,-4.213, 2.283,0.312,accent)
     face(g, 0,1.174,4.196, 2.07,0.268,accent)
     face(g, 0,0.741,4.204, 1.249,0.329,dark)
-    sign(g, "7", 0.789,2.491,-4.111, 0.223,0x01df9227)
-    face(g, -0.143,2.491,-4.111, 1.414,0.088,0x01a76b20)
+    destination(g, 2, display)
     for s = -1, 1, 2 do
         for a = -1, 1, 2 do Body.arch(g, t, s, a*t.axle, 1.165, 0.265, 1.03, paint, 2) end
         for _, z in ipairs({-2.774, -1.636, 0.138, 1.587, 2.717}) do

@@ -112,14 +112,15 @@ void PostProcess::camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projectio
     previous = current;
 }
 
-bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GPUTexture* depth) const {
+bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const Surfaces& seen) const {
     static_assert(sizeof(Draw) == 224 && offsetof(Draw, cameraProjection) == 0 &&
                   offsetof(Draw, previousClip) == 64 && offsetof(Draw, lens) == 128 &&
                   offsetof(Draw, lightDirection) == 144 && offsetof(Draw, rayCount) == 156 &&
                   offsetof(Draw, edges) == 160 && offsetof(Draw, lightBlur) == 164 &&
                   offsetof(Draw, entranced) == 168 && offsetof(Draw, glowing) == 172 && offsetof(Draw, trance) == 176);
     const SDL_GPUTextureSamplerBinding inputs[]{{picture, program.linear.get()},
-                                                {depth, program.nearest.get()}};
+                                                {seen.depth, program.nearest.get()},
+                                                {seen.motion ? seen.motion : picture, program.nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
     return program.lens.draw(output, inputs, uniforms);
 }
@@ -153,7 +154,7 @@ void PostProcess::finish(const Frame& frame, Beams& beams, const Skyline& skylin
     }
     if (film.light()) develop(frame, beams, skyline, hasCamera ? seen : Surfaces{});
     auto* picture = smoothed(seen);
-    if (hasCamera && seen.depth && render(output, picture, seen.depth)) {
+    if (hasCamera && seen.depth && render(output, picture, seen)) {
         highRange().mark(draw.glowing);
         return;
     }

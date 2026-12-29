@@ -2,6 +2,7 @@ local Armwear = require("games.linden.character.armwear")
 local Mesh = require("games.linden.character.accessories.mesh")
 local settings = require("games.linden.character.accessories.ring_settings")
 local lotfaden = require("games.linden.character.accessories.lotfaden.rings")
+local salzgold = require("games.linden.character.accessories.salzgold.rings")
 local fingers = {"thumb_02", "index_01", "middle_01", "ring_01", "pinky_01"}
 
 -- Centres along each proximal phalanx, clear of the webbing when the fingers curl.
@@ -32,8 +33,9 @@ local finishes = {
 
 local ring = Mesh.cached(function(mesh, _, radius, style, allowance)
     local r, h = radius + allowance + 1.9, math.min(3, radius * 0.3)
-    if lotfaden[style] then
-        lotfaden[style](mesh, r, h)
+    local model = lotfaden[style] or salzgold[style]
+    if model then
+        model(mesh, r, h)
         if mesh.geometry.smooth then mesh.geometry:smooth(38) end
         return
     end
@@ -56,7 +58,7 @@ return function(renderer, pose, look)
     local hand = mounts[look.body]
     for _, slot in ipairs(slots) do
         local style = look[slot[1]]
-        if style and style > 1 then
+        if style and style > 1 and not (salzgold[style] and Armwear.boxing(look, slot[4])) then
             local x, y, z, yaw, pitch, roll, radius = unpack(hand[slot[3]])
             local sign = slot[4]
             local allowance = Armwear.clearance(look, sign)

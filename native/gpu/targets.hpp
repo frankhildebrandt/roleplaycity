@@ -18,6 +18,7 @@ class Targets {
     void collectLight(bool enabled) { formats.color = enabled ? lightFormat : displayFormat; }
     // Also record how far everything moved since the last frame. The mirror image does without.
     void trackMotion(bool enabled) { formats.motion = enabled; }
+    void protectSubject(bool enabled) { formats.focus = enabled; }
     // Also record the colour of every surface, so light can bounce to its neighbours.
     void recordAlbedo(bool enabled) { formats.albedo = enabled; }
     Surfaces surfaces() const { return {screen.depth.get(), screen.motion.get(), screen.albedo.get()}; }
@@ -38,11 +39,11 @@ class Targets {
     struct Pair {
         TextureHandle color, depth, motion, albedo;
         Uint32 w{}, h{};
-        SDL_GPUTextureFormat format{};
+        SDL_GPUTextureFormat format{}, motionFormat{};
         Uint32 layers{};
     };
     // The canvas or the lens brings the first layer along. Only the mirror image keeps its own.
-    void resize(Pair& pair, Uint32 width, Uint32 height, bool withColor, Uint32 layers);
+    void resize(Pair& pair, Uint32 width, Uint32 height, bool withColor, const Target& written);
     Pair screen, direct, mirror;
     Target formats;
     bool drawing{}, valid{}, ready{};

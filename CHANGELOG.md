@@ -8,6 +8,26 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 29. Dezember 2026
 
+- **[2026.12.50 · Spiegel im Salon, Licht auf der Straße](cmd/lindenbote/history/2026.12.50.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587553491725848627) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/3fd356ba74742b23fbcb6457cc8cc9fed8046392)
+
+- **[2026.12.49 · Am Steuer durch Klint](cmd/lindenbote/history/2026.12.49.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587539524576215082) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/1cef23f78dbb057c6b7d0e954f8e67d748776818)
+
+- **[2026.12.48 · Wenn am Ravenmere Park die Lichter angehen](cmd/lindenbote/history/2026.12.48.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587530716118392985) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/2c6401be147e7640c2347cdbbb0b6910890c4e3a)
+
+- **[2026.12.47 · Mit sechs Buslinien durch Klint](cmd/lindenbote/history/2026.12.47.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587525053623312459) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/f54fcae63467c27e6b3f0c71757a7c6dc0843aed)
+
+- **[2026.12.46 · Vom Flugzeug durch die Einreisekontrolle](cmd/lindenbote/history/2026.12.46.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587519517356073113) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/936df183732a96a1ea196ef4c9186ae075f8f589)
+
+- **[2026.12.45 · Von der Werft zum Maskenball](cmd/lindenbote/history/2026.12.45.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587507689175650488) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/ea73dc5419c8ee458879be333b059b485c4083f4)
+
+- **[2026.12.44 · Wer spricht da?](cmd/lindenbote/history/2026.12.44.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587500643873063103) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/0d15906d3f7d228c02a8f3d4d8ae3ce34de14713)
+
+- **[2026.12.43 · Deine Bilder aus Lindenholm](cmd/lindenbote/history/2026.12.43.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587491331947892899) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/ca7a8f86b96410bf1dfb8e9167eaac054e76f775)
+
+- **[2026.12.42 · Ankunft in Ironhook Field](cmd/lindenbote/history/2026.12.42.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587485228446912523) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/577b1b1605a904fc7b1f20c0b1051196a4752d63)
+
+- **[2026.12.41 · Regen, Licht und ruhigere Kanten](cmd/lindenbote/history/2026.12.41.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587479062425763952) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/91c1a8bae20175180da7bcec85b1089b34cfd609)
+
 - **[2026.12.40 · Mit der Fähre nach Klint](cmd/lindenbote/history/2026.12.40.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587472644612296849) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/223e067582bca52d0bac232b28a78fbc6543995d)
 
 - **[2026.12.39 · Lua-Werkstatt für Lindenholm](cmd/lindenbote/history/2026.12.39.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587463459216429128) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/c7bbbac3f194b2341fcf8fe4d556489e6548666e)

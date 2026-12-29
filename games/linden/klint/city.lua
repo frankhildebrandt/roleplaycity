@@ -1,3 +1,4 @@
+local Retail = require("games.linden.klint.houses.retail")
 local Bridges = require("games.linden.klint.bridges")
 local Street = require("games.linden.klint.streets")
 local Freight = require("games.linden.klint.freight")
@@ -17,9 +18,12 @@ local Construction = require("games.linden.klint.construction")
 local Guide = require("games.linden.klint.expressway.guide")
 local Terminal = require("games.linden.klint.airport.terminal")
 local Airfield = require("games.linden.klint.airport.airfield")
+local Transit = require("games.linden.klint.transit")
 local City = {}
 
 function City.lights(renderer, cell, power)
+    Transit.lights(renderer,cell,power)
+    Retail.lights(renderer,cell)
     Terminal.lights(renderer,cell,power)
     Airfield.lights(renderer,cell,power)
     Nightlife.lights(renderer,cell,power)
@@ -53,7 +57,7 @@ local function build(cell, x, width, seed, shop)
     local b = {kind="block", x=x, y=0, z=z, w=width, d=d, h=h, seed=seed, style=style, facing=facing, shop=shop}
     Construction.assign(cell,b)
     cell.houses[#cell.houses+1] = b
-    cell.solids[#cell.solids+1] = b
+    if not Retail.fit(cell,b) then cell.solids[#cell.solids+1] = b end
     if style ~= "mill" or seed%3 == 0 then return end
     cell.plumes[#cell.plumes+1] = {x=x-facing*width/4, y=h+15.4+seed%17, z=z-facing*d/4, color=0xa9a8a6, power=0.62, width=2.4}
 end
@@ -75,8 +79,9 @@ local function district(cell)
         cell.style = nil
         return
     end
+    if Transit.lot(cell) then return end
     if cell.style == "park" then return Park.populate(cell) end
-    if x <= -288 and z >= 11904 and z <= 12048 then return Freight.populate(cell) end
+    if Plan.freightLot(x,z) then return Freight.populate(cell) end
     local row = cell.sz == -1 and addresses[z-24]
     local shop = row and row[x] and Houses.shops[cell.style][row[x]]
     local seed = cell.variant
@@ -121,6 +126,7 @@ end
 
 function City.populate(cell)
     district(cell)
+    Transit.populate(cell)
     Terminal.populate(cell)
     Airfield.populate(cell)
     Shipyard.populate(cell)
@@ -132,6 +138,7 @@ function City.populate(cell)
 end
 
 function City.draw(g, cell, detail)
+    Transit.draw(g,cell,detail)
     Terminal.draw(g,cell,detail)
     Airfield.draw(g,cell,detail)
     Shipyard.draw(g,cell,detail)
@@ -170,12 +177,14 @@ function City.horizon(g, patch)
 end
 
 function City.label(fonts, cell)
+    Transit.label(fonts,cell)
     Terminal.label(fonts,cell)
     Guide.label(fonts,cell)
     Nightlife.label(fonts,cell)
     Arcade.label(fonts,cell)
     Old.label(fonts,cell)
     for _, b in ipairs(cell.houses) do
+        if b.store then Retail.label(fonts,b.store) end
         if b.shop then Houses.label(fonts,b,b.x,b.z) end
     end
 end

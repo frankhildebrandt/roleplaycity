@@ -6,9 +6,10 @@ local spills = require("games.linden.scenery.traces.models.spills")
 local bulk = require("games.linden.scenery.traces.models.bulk")
 local yard = require("games.linden.scenery.traces.models.yard")
 local wrappers = require("games.linden.scenery.traces.models.wrappers")
+local Walk = require("games.linden.klint.sidewalk")
 local Street = {}
 local iron, asphalt = M.iron+0x343936, M.asphalt+0x38393a
-local concrete, chalk = M.concrete+0x76736b, M.chalk+0xbfb9a6
+local chalk = M.chalk+0xbfb9a6
 local horizon = {x=0,z=0}
 local junk = {bulk.matratze,bulk.waschmaschine,bulk.schublade,bulk.roehrenfernseher,bulk.stuhlbruch}
 local litter = {wrappers.faltkarton,wrappers.schmutzbeutel,wrappers.folienrest,wrappers.pizzaschachtel}
@@ -21,7 +22,7 @@ end
 
 function Street.populate(cell)
     local x, z = cell.x, cell.z
-    local sx, sz = (x-408)%96 == 24 and -1 or 1, (z-11784)%96 == 24 and -1 or 1
+    local sx, sz = Plan.quadrant(x,z)
     cell.sx, cell.sz = sx, sz
     local a, b = x+24*sx, z+24*sz
     local here = edge(x,z)
@@ -65,12 +66,9 @@ local function lamp(k, s, t)
 end
 
 -- Local u runs from the crossing to the middle of the block, v from the centreline to the curb.
-local function lane(k, s, t, sidewalk, seed, arcade)
+local function lane(k, s, t, seed, arcade, cuts, apron)
     k:box(27*s,-0.06,3*t,42,0.18,6,asphalt)
-    if sidewalk then
-        k:box(27*s,0,7.5*t,42,0.19,3,concrete)
-        k:box(27*s,0,6.12*t,42,0.22,0.24,M.concrete+0x99978c)
-    end
+    if cuts then Walk.draw(k,s,t,seed,cuts,apron) end
     if k.detail == 3 or arcade then return end
     k:box(30*s,0.034,0.156*t,36,0.007,0.105,M.chalk+0xbf913b)
     k:box(30*s,0.035,5.59*t,36,0.008,0.094,chalk)
@@ -79,8 +77,7 @@ local function lane(k, s, t, sidewalk, seed, arcade)
     for i = 1, 4 do
         k:box((i*8+9)*s,0.034,4.34*t,3.9,0.008,0.09,chalk)
     end
-    if not sidewalk then return end
-    for i = 1, 17 do k:box((6+2.35*i)*s,0.097,7.62*t,0.028,0.005,2.76,0x454541) end
+    if not cuts or #cuts>1 then return end
     local u = 16+seed%26
     k:post(u*s,0.03,3.4*t,0.42,0.012,iron,nil,12)
     if k.detail > 0 then return end
@@ -99,18 +96,20 @@ function Street.draw(g, cell, detail)
     local k = Frame.new(g,detail == 3 and horizon or cell,origin,detail)
     local seed = cell.variant or 0
     k:box(-3*s,-0.06,-3*t,6,0.18,6,asphalt)
-    local sidewalk = cell.lamp or cell.style == "park"
+    local walk = Walk.at(cell.x,cell.z)
     local arcade = origin.z == 12168 and (math.abs(cell.x-216)<96 or math.abs(cell.x-600)<96)
-    if cell.eastWest then lane(k,-s,-t,sidewalk,seed,arcade) end
-    if cell.northSouth then lane(k:at(0,0,0,90),t,-s,sidewalk,seed+7) end
+    local apron = walk and walk.apron and (cell.grit and M.pavers+0x615951 or M.flags+0x66645e)
+    if walk then Walk.corner(k,-s,-t) end
+    if cell.eastWest then lane(k,-s,-t,seed,arcade,walk and walk.row,apron) end
+    if cell.northSouth then lane(k:at(0,0,0,90),t,-s,seed+7,false,walk and walk.column,apron) end
     if not cell.lamp or detail >= 3 then return end
     lamp(k:at(-7*s,0,-7*t),s,t)
     if not cell.grit or detail > 1 then return end
-    yard.hoftonne(k:at(-38.5*s,0.095,-7.3*t,seed%32))
-    junk[seed%#junk+1](k:at(-37.45*s,0.095,-7.3*t,t==1 and 0 or 180))
+    yard.hoftonne(k:at(-38.5*s,0.15,-7.3*t,seed%32))
+    junk[seed%#junk+1](k:at(-37.45*s,0.15,-7.3*t,t==1 and 0 or 180))
     if detail == 0 then
         for i = 1, 5 do
-            litter[(seed+i)%#litter+1](k:at(-(13+(seed*i)%23)*s,0.096,-(6.7+i%3*0.55)*t,seed*i))
+            litter[(seed+i)%#litter+1](k:at(-(13+(seed*i)%23)*s,0.153,-(6.7+i%3*0.55)*t,seed*i))
         end
     end
 end

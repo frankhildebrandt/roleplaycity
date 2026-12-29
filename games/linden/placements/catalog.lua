@@ -9,6 +9,11 @@ return function(objects)
         },
     })
     objects:define("bugholzstuhl", {seats = {{}}})
+    -- Keep the terminal cushions visible with the frames across the full width of the hall.
+    objects:define("ironhook_seat_teal", {range = 90})
+    for _, id in ipairs({"ironhook_armchair_blue", "ironhook_armchair_chestnut"}) do
+        objects:define(id, {seats = {{yaw = 0}}})
+    end
     for _, id in ipairs({"cappuccino", "dessertteller", "beerentarte", "croissant", "kaffeedose",
                          "kaffeepaket", "blumenvase", "tulpen"}) do
         objects:define(id, {range = 32})

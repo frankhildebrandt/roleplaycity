@@ -134,4 +134,4 @@ cloverleaf()
 
 require("tests.vehicle_collision")
 require("tests.vehicle_render")
-print("PASS vehicles | 28 bays, spawn, seats, gears, steering, collision and mesh reuse")
+print("PASS vehicles | 43 bays, spawn, seats, gears, steering, collision and mesh reuse")

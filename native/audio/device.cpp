@@ -1,4 +1,4 @@
-#include "frame.hpp"
+#include "binaural.hpp"
 #include "modules.hpp"
 
 #include <SDL3/SDL.h>
@@ -57,6 +57,11 @@ class Stream {
         return SDL_GetAudioStreamQueued(stream.get()) / static_cast<int>(sizeof(rpc::Frame) * 2);
     }
 
+    bool writeStereo(std::string_view pcm) {
+        if (!stream || input || pcm.size() != 2 * sizeof(rpc::Frame)) return false;
+        return SDL_PutAudioStreamData(stream.get(), pcm.data(), static_cast<int>(pcm.size()));
+    }
+
     bool write(std::string_view pcm, float left, float right) {
         if (!stream || input) return false;
         const auto mono = rpc::readFrame(pcm);
@@ -81,8 +86,11 @@ void rpc::bindAudio(sol::state& lua) {
     auto audio = lua.create_named_table("audio", "error", &SDL_GetError, "driver", &SDL_GetCurrentAudioDriver,
                                         "permission", &microphonePermission);
     audio.new_usertype<Stream>("Stream", sol::no_constructor, "ready", &Stream::ready, "read", &Stream::read,
-                               "write", &Stream::write, "clear", &Stream::clear, "close", &Stream::close,
-                               "queued", &Stream::queued, "pause", &Stream::pause);
+                               "write", &Stream::write, "writeStereo", &Stream::writeStereo, "clear",
+                               &Stream::clear, "close", &Stream::close, "queued", &Stream::queued, "pause",
+                               &Stream::pause);
+    audio.new_usertype<Binaural>("Binaural", sol::no_constructor, "render", &Binaural::render);
+    audio.set_function("binaural", &Binaural::open);
     audio.set_function("microphone", [] { return std::make_unique<Stream>(true); });
     audio.set_function("speaker", [] { return std::make_unique<Stream>(false); });
 }

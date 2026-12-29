@@ -54,6 +54,42 @@ for id, door in pairs(storeys) do
 end
 assert(glazed >= 40 and total > 290, ("Only %d houses with %d panes"):format(glazed, total))
 
+-- Measure the opaque span at eye level across both leaves of each Ironhook doorway.
+local function doorPanels()
+    local Doors = require("games.linden.scenery.doors")
+    local terminal = {entrances = {}}
+    require("games.linden.klint.airport.terminal").register(terminal)
+    local function none() end
+    local probe = {draw = none, tube = none, upload = none}
+    function probe:box(x, y, z, w, h, d, color)
+        if z ~= 0 or math.abs(y - 1.6) >= h/2 then return end
+        if color - color % 0x1000000 == Materials.pane then
+            self.glazed = true
+        else
+            self.span = self.span + w
+        end
+    end
+
+    local api, seen = Geometry, {}
+    Geometry = {new = function() return probe end}
+    for _, door in pairs(terminal.entrances) do
+        if not door.panel then
+            probe.span, probe.glazed = 0, false
+            Doors.draw(probe, Doors.new(), door, {open = {}})
+            if door.style == "privacy" then
+                assert(not probe.glazed and probe.span >= door.w, "Gap in washroom door " .. door.id)
+                seen[door.cubicle and "stall" or "entrance"] = true
+            else
+                assert(probe.glazed, "Missing glazing on " .. door.style)
+                seen.clear = true
+            end
+        end
+    end
+    Geometry = api
+    assert(seen.stall and seen.entrance and seen.clear)
+end
+doorPanels()
+
 -- Collect the clear faces of a body. Their normals point away from the cabin.
 local function glass(spec, level)
     local faces, g = {}, {}

@@ -7,6 +7,7 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
 local Levels = require("games.linden.levels")
 local Route = require("games.linden.klint.expressway.route")
+local board = require("tests.klint_buses")
 local stops = {"kai", "kai", "markt", "autohaus", "baudi", "baudi", "krankenhaus", "motel", "kneipe", "posten"}
 local klint = {"klintwalze", "klintschlacke", "klintband", "klint"}
 
@@ -61,7 +62,12 @@ local function depart(fleet, car, player, ramp)
     elseif car.id == 5 or car.id == 6 then
         baudi(car, drive)
     end
-    if ramp then
+    if car.display then
+        local x, z = car.x, car.z
+        local length = car.spec.halfLength * 2
+        while (car.x-x)^2 + (car.z-z)^2 < length^2 do drive(0, true) end
+        assert(not fleet:blocked(x,z,Game.radius) and not fleet.world:blocked(x,z,Game.radius))
+    elseif ramp then
         local height = ramp == "klint" and 5.9 or 9
         while car.y < height do drive(0, true) end
         assert(player.state.floor == Route.level and car.speed > 14)
@@ -74,7 +80,8 @@ end
 return function(world)
     local replica = Fleet.new(world)
     local original = #stops + 14
-    assert(#replica.list == original + #klint)
+    local fixed = original + #klint
+    assert(#replica.list == fixed + 15)
     for id = 1, #replica.list do
         local ramp = klint[id-original]
         local target = stops[id] or ramp or "autohaus"
@@ -85,7 +92,8 @@ return function(world)
         assert(car.x == copy.x and car.z == copy.z and car.yaw == copy.yaw)
         assert(not Collision.blocked(fleet, car, car.x, car.y, car.z, car.yaw), "Obstructed bay " .. id)
         assert(fleet:blocked(car.x, car.z, Game.radius))
-        local p = walk(world, car, target)
+        assert(car.display == copy.display)
+        local p = id > fixed and board(world, car) or walk(world, car, target)
         assert(fleet:use(p, {p}) and car.driver == p.id and p.state.sitting and p.state.car == id and p.speed == 0)
         assert(Game.profile.encode(p) and fleet:use(p, {p}) and not p.state.car and not p.state.sitting)
         assert(not world:blocked(p.x, p.z, Game.radius) and not fleet:blocked(p.x, p.z, Game.radius))

@@ -1,6 +1,7 @@
 if arg[3] == "overknees" then return require("tests.overknees_graphics") end
 if arg[3] == "heels" then return require("tests.heel_graphics") end
 if arg[3] == "quarter" then return require("tests.quarter_graphics") end
+if arg[3] == "docklauf" then return require("tests.docklauf_graphics") end
 
 local Look = require("games.linden.character.look")
 local Fabrics = require("games.linden.character.fabrics")
@@ -146,4 +147,4 @@ for body = 1, 2 do
     end)
 end
 assert(not window.visible())
-print("PASS footwear | 163 pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")
+print("PASS footwear | " .. (#Footwear.names - 1) .. " pairs on both rigs, colour changes, bare ankles, socks, stockings and trousers")

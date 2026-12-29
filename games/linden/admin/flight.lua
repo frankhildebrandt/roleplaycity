@@ -17,7 +17,7 @@ function Flight.land(sim, player, returnHome)
     local function stand(point, floor)
         return place(sim.world, player, others, floor, point, nil, sim.game.radius)
     end
-    local landed = not returnHome and not Airfield.contains(player.x, player.z) and stand(player, 0)
+    local landed = not returnHome and (sim.soloLab or not Airfield.contains(player.x, player.z)) and stand(player, 0)
     if not landed and not stand(home, home.floor) then
         stand(sim.game.spawn(player.id, player.name), 0)
     end
@@ -39,7 +39,7 @@ end
 
 function Flight.set(sim, player, mode)
     if mode == "off" then return Flight.land(sim, player) end
-    if Airfield.contains(player.x, player.z) then return "busy" end
+    if not sim.soloLab and Airfield.contains(player.x, player.z) then return "busy" end
     if mode ~= "fly" and mode ~= "noclip" then return "invalid" end
     local world, state = sim.world, player.state
     if not player.flight then

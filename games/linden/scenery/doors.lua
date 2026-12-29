@@ -3,6 +3,7 @@ local Materials = require("games.linden.scenery.materials")
 local clear = Materials.pane + 0xf2f6f4
 local Doors = {}
 local palettes = {
+    privacy = {0x253c3c, 0x345551, 0xb9b6a8},
     quay = {0x173e39, 0x296556, 0xe9b86c},
     oak = {0x553229, 0x8c5340, 0xe4b263},
     blue = {0x21384e, 0x345672, 0xe9b86c},
@@ -21,13 +22,13 @@ local function handle(g, x, side, brass)
     g:box(x, 0.867, side * 0.096, 0.022, 0.005, 0.006, 0x212424)
 end
 
--- Set a clear pane between the stiles. Bars, bands and the plaque show through from the other side.
-local function glazing(g, w, bottom, h, rail)
+-- Use the same frame for clear panes and opaque washroom panels.
+local function glazing(g, w, bottom, h, rail, infill)
     local top, half = h - 0.112, w/2 - 0.046
     g:box(0, bottom/2, 0, w, bottom, 0.108, rail)
     g:box(0, h - 0.056, 0, w, 0.112, 0.108, rail)
     for _, side in ipairs({-1, 1}) do g:box(side * half, (bottom + top)/2, 0, 0.092, top - bottom, 0.108, rail) end
-    g:box(0, (bottom + top)/2, 0, w - 0.184, top - bottom, 0.012, clear)
+    g:box(0, (bottom + top)/2, 0, w - 0.184, top - bottom, 0.012, infill)
 end
 
 local function band(g, w, y, height, depth, color)
@@ -38,11 +39,12 @@ end
 local function panel(door, leaf)
     local g = Geometry.new()
     local rail, paint, metal = unpack(palettes[door.style])
-    local w, h = leaf.box.w - 0.012, leaf.box.h
+    local opaque = door.style == "privacy"
+    local w, h = leaf.box.w - (opaque and 0 or 0.012), leaf.box.h
     local edge = -leaf.side * (w / 2 - 0.072)
     local shop = door.quay and leaf.side < 0
     local bottom = door.swing == 0 and 0.22 or 0.72
-    glazing(g, w, bottom, h, rail)
+    glazing(g, w, bottom, h, rail, opaque and paint or clear)
     if door.style == "clinic" then
         band(g, w - 0.18, 1.266, 0.2, 0.024, metal)
         for _, y in ipairs({1.101, 1.426}) do band(g, w - 0.18, y, 0.024, 0.024, 0xf3e7d2) end
@@ -100,7 +102,24 @@ local function position(world, leaf)
     return pose or Leaf.pose(leaf, world.open[leaf.box.id] and 1 or 0, {})
 end
 
+-- The jamb owns the collision and animation. Draw both faces from the same paired poses.
+local function slidingPanels(renderer, meshes, door, world)
+    local pair = meshes[door.panel]
+    if not pair then
+        pair = {model = StaticModel.new("assets/objects/" .. door.panel .. "/model.glb"), stream = {}}
+        meshes[door.panel] = pair
+    end
+    local stream = pair.stream
+    for i, leaf in ipairs(door.leaves) do
+        local p, at = position(world, leaf), (i-1)*5
+        stream[at+1], stream[at+2], stream[at+3] = p.x, leaf.box.y, p.z
+        stream[at+4], stream[at+5] = p.yaw + (leaf.side == 1 and math.pi or 0), 1
+    end
+    renderer:objects(pair.model, 0, stream)
+end
+
 function Doors.draw(renderer, meshes, door, world)
+    if door.panel then return slidingPanels(renderer, meshes, door, world) end
     local key = door.style .. door.w .. "/" .. door.h
     local pair = meshes[key] or {}
     meshes[key] = pair

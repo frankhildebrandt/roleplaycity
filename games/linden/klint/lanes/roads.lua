@@ -1,0 +1,100 @@
+local Plan = require("games.linden.klint.plan")
+local access = require("games.linden.klint.transit.access")
+-- The ferry approach continues the avenue beyond the last regular block.
+local Roads = {lanes={unpack(Plan.lanes)}}
+Roads.lanes[#Roads.lanes+1] = {
+    name="Ferry Approach",style="quay",points={{x=408,z=11530},{x=408,z=11592}},
+}
+local min,max,sqrt = math.min,math.max,math.sqrt
+
+local function add(list,x,z,u,v,width,path,index)
+    local dx,dz = u-x,v-z
+    local length = sqrt(dx*dx+dz*dz)
+    if length < 0.001 then return end
+    local r = {x=x,z=z,u=u,v=v,dx=dx/length,dz=dz/length,length=length,
+               path=path,index=index,width=width,
+               left=min(x,u)-width,right=max(x,u)+width,top=min(z,v)-width,bottom=max(z,v)+width}
+    list[#list+1] = r
+    if path then path[index] = r end
+end
+
+-- Keep a low stone lip at driveways and the airport's pedestrian crossing.
+local function forecourt(roads)
+    local function dropped(x,z,u,v,width)
+        add(roads,x,z,u,v,width,false)
+    end
+    dropped(84,13035,84,13050,2.38)
+    dropped(56,13028,64,13028,3.69)
+    dropped(104,13028,114,13028,3.69)
+    dropped(-124.5,13021,-124.5,13039,3.65)
+    dropped(41,13027.5,41,13039,3.65)
+    dropped(125,13031,125,13039,3.65)
+    dropped(156,13031,156,13023,3)
+end
+
+-- Keep the quay roads in their original order so their shared vertices form a single bend.
+function Roads.build()
+    local roads = {}
+    for _,lane in ipairs(Roads.lanes) do
+        local path = {}
+        for i = 2,#lane.points do
+            local a,b = lane.points[i-1],lane.points[i]
+            add(roads,a.x,a.z,b.x,b.z,3.5,path,i-1)
+        end
+    end
+    for _,link in ipairs(Plan.links) do
+        add(roads,link.a.x,link.a.z,link.b.x,link.b.z,3.5,{},1)
+    end
+    local path = {quay=true}
+    for _,span in ipairs(access) do
+        local x,z,u,v = unpack(span)
+        if #path>0 and (path[#path].u~=x or path[#path].v~=z) then path={quay=true} end
+        add(roads,x,z,u,v,3.5,path,#path+1)
+    end
+    for _,b in ipairs(Plan.blocks) do
+        for x=b.left,b.right,96 do add(roads,x,b.top-6,x,b.bottom+6,6) end
+        for z=b.top,b.bottom,96 do add(roads,b.left-6,z,b.right+6,z,6) end
+    end
+    for _,bridge in ipairs(Plan.bridges) do add(roads,bridge.x-96,bridge.z,bridge.x+96,bridge.z,6) end
+    forecourt(roads)
+    return roads
+end
+
+-- Evaluate each crossing separately on each side, including roads ending at a T junction.
+function Roads.near(roads,road)
+    local nearby = {}
+    for _,r in ipairs(roads) do
+        local step = r.path==road.path and math.abs(r.index-road.index)
+        local bend = step and step>1 and step<=3 and r.dx*road.dx+r.dz*road.dz>0.32
+        if r~=road and not bend and r.left<road.right+4 and r.right>road.left-4
+            and r.top<road.bottom+4 and r.bottom>road.top-4 then
+            nearby[#nearby+1] = r
+        end
+    end
+    return nearby
+end
+
+function Roads.clearance(nearby,x,z,previous,following)
+    local gap,ramp = 1.58,1.58
+    for _,r in ipairs(nearby) do
+        if r~=previous and r~=following then
+            local dx,dz = x-r.x,z-r.z
+            local t = dx*r.dx+dz*r.dz
+            local d = max(-t,t-r.length,math.abs(dx*r.dz-dz*r.dx)-r.width)
+            if r.path and (t<0 and r.path[r.index-1] or t>r.length and r.path[r.index+1]) then
+                t = max(0,min(r.length,t))
+                d = sqrt((dx-t*r.dx)^2+(dz-t*r.dz)^2)-r.width
+            end
+            if r.path==false then
+                ramp = min(ramp,max(0.24,d))
+            elseif d<=0 then
+                return 0,0
+            else
+                gap = min(gap,d)
+            end
+        end
+    end
+    return min(gap,ramp)/1.58,gap/1.58
+end
+
+return Roads

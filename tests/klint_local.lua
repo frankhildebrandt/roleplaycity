@@ -62,3 +62,21 @@ end
 for _, x in ipairs({120, 696}) do along(x, 11688, 12264) end
 for _, bridge in ipairs(Plan.bridges) do across(bridge.z, bridge.x-96, bridge.x+96) end
 print(("Klint · %d street lanes, %.2f km at ground level"):format(lanes, metres/1000))
+
+-- The sampled foot height must agree with the curb, including its driveway openings.
+local height, sample = world.terrain.height, world.terrain.sampler()
+for _,point in ipairs({{118,13024},{355,11776.5},{333,11777.75},{-220,11791.5},{408+7.5,12318}}) do
+    local x,z=point[1],point[2]
+    local h=height(x,z)
+    assert(h>=0.145 and h<0.2 and sample(x,z)==h,("Missing sidewalk at %g, %g"):format(x,z))
+end
+assert(height(156,13027)<0.07 and height(149,13027)>0.15)
+assert(height(224.7,11873.75)<0.075 and height(227,11873.75)>0.145)
+for _,path in ipairs(require("games.linden.klint.expressway.feeds").paths) do
+    local p=path[1].y==0 and path[1] or path[#path]
+    local q=path[1].y==0 and path[2] or path[#path-1]
+    local x,z=p.x+(p.x-q.x)*2.1,p.z+(p.z-q.z)*2.1
+    assert(height(x,z)==0,("Curb across a ramp at %g, %g"):format(x,z))
+end
+
+require("tests.klint_bevel")

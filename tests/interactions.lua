@@ -132,7 +132,7 @@ for body = 1, 2 do
         end
     end
     watch(body)
-    for _, cut in ipairs({2, 7, 9}) do
+    for _, cut in ipairs({2, 7, 9, 13}) do
         watch(body, "wristL", cut)
         watch(body, "wristR", cut)
     end

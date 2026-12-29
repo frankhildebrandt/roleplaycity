@@ -9,12 +9,16 @@ local Pieces = {
     pairs = {1, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 18, 19, 20},
     shirts = {8, 1, 4, 5, 6},
     vests = {"Ohne Unterhemd", "Klassisch", "Feinripp", "Doppelripp", "Racerback", "V-Unterhemd", "Kurzarm",
-        "Karree-Hemd", "Thermo-Raglan", "Seidenträger", "Knopfsteg · Henleyhemd", "Breitwasser · U-Boot-Shirt"},
+        "Karree-Hemd", "Thermo-Raglan", "Seidenträger", "Knopfsteg · Henleyhemd", "Breitwasser · U-Boot-Shirt",
+        "Tiefgang · Tiefes V", "Bramsegel · Rudertop", "Tragwerk · Achselhemd",
+        "Waschtag · Unterziehshirt", "Froststeg · Waffelshirt", "Basslinie · Kompressionsshirt"},
     shorts = {
         "Ohne Überziehshorts", "Laufshorts", "Streetshorts",
         "Schraubfach · Werkshorts", "Freiplatz · Teamshorts", "Türliste · Bundshorts",
         "Teigbank · Kochshorts", "Doppeldeck · Matrosenshorts",
         "Rundengong · Boxshorts",
+        "Stadtpark · Bundfaltenbermudas", "Betonwelle · Skate-Jorts", "Stegtritt · Werftshorts",
+        "Kreuzgrat · Bouldershorts", "Startfeld · Splitshorts", "Einlass · Festivalshorts",
     },
     -- Only these two shorts were once sold as part of a complete pair of trousers.
     over = {1, 4, 17},
@@ -28,6 +32,8 @@ local Pieces = {
         "Retro-Shorts", "Tankini-Slip", "Badehose", "Badeboxer", "Boardshorts",
         "Surfshorts", "Schnürslip", "Bindeslip · Knapp", "Bikinislip · Knapp",
         "Wellenkeil · Neoprenshorts",
+        "Abstoß · Rennslip", "Sprungturm · Retrotrunk", "Kraulzug · Aquashorts", "Wende · Jammer",
+        "Seebad · Badeshorts", "Riffbogen · Surfshorts", "Strömung · Boardshorts", "Ausleger · Segelshorts",
     },
 }
 

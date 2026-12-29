@@ -42,7 +42,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
     if spec == Chassis then
         body(g, car.model, level, paint, accent, true)
     else
-        spec.build(g, level, paint, accent)
+        spec.build(g, level, paint, accent, car.display)
     end
     if g.smooth and level < 2 then g:smooth(spec.smooth or 32) end
     if spec.cycle then return end
@@ -54,7 +54,7 @@ end
 -- Keep factory paint meshes shared. Retain at most one set of preview meshes per test vehicle.
 local function meshes(cache, car, fit)
     if car.code == "000000" then
-        local key = car.kind * 4 + car.model
+        local key = car.display or car.kind * 4 + car.model
         cache.custom[car] = nil
         cache.stock[key] = cache.stock[key] or {}
         return cache.stock[key]
@@ -75,7 +75,8 @@ end
 local function draw(fleet, renderer, cache, car, level, shadow, distance2)
     local fit, spec = car.fit, car.spec
     local parts = meshes(cache, car, fit)
-    local paint, accent = lacquer(palette[fit.paint] or spec.paint), lacquer(palette[fit.accent] or spec.accent)
+    local stock = car.display or spec
+    local paint, accent = lacquer(palette[fit.paint] or stock.paint), lacquer(palette[fit.accent] or stock.accent)
     local trim = palette[fit.trim]
     local separate = level == 1 and not spec.cycle and car.suspension and distance2 <= near2
     local key = separate and "sprung" or level

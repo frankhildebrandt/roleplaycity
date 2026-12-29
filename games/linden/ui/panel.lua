@@ -6,6 +6,8 @@ local function rect(x, y, w, h)
     return {x = x, y = y, w = w, h = h, cx = x + w / 2, cy = y + h / 2}
 end
 
+Panel.rect = rect
+
 function Panel.hit(r, x, y)
     return x >= r.x and y >= r.y and x < r.x + r.w and y < r.y + r.h
 end
@@ -36,11 +38,10 @@ function Panel.layout(count, rows, zoom)
     local first = top + lines * tab + (small and 8 or 18)
     local gap = small and 4 or 8
     local height = math.min((footer - first) / rows, small and 58 or 78)
-    local dense = small or height - gap < 44
     local btn = small and 34 or 47
     local buttons = h - pad - btn
     local layout = {
-        w = w, h = h, stage = w - side, side = side, x = x, size = size, pad = pad, small = small, dense = dense,
+        w = w, h = h, stage = w - side, side = side, x = x, size = size, pad = pad, small = small,
         titleY = top * 0.53, tabs = {}, rows = {}, angles = {}, note = buttons - (small and 15 or 24),
         zoom = rect(0, h - 10, 0, 0),
         back = rect(x, buttons, size * 0.44, btn),

@@ -155,10 +155,10 @@ local function fit(look)
     end
 end
 
--- The open visor, garlands and split headphone bow leave the very centre of the crown bare.
+-- Open bands and the split headphone bow leave the very centre of the crown bare.
 local function clearance(piece, id)
     assert(piece.temple > 0.029 and piece.frame > 0.022, "Hat crosses the glasses")
-    local open = id == 11 or id == 31 or id == Headwear.headphones or id == Headwear.visor
+    local open = id == 11 or id == 31 or id == Headwear.headphones or id == Headwear.visor or id == Headwear.lamp
     assert((piece.top > 0.120) ~= open, Headwear.names[id])
     if id >= 18 and id <= 25 or id == 27 then
         assert((piece.front < -0.170) == (id ~= 25))
@@ -169,7 +169,7 @@ local function clearance(piece, id)
     end
 end
 
-assert(Headwear.names[1] == "Standard" and #Headwear.names == 37)
+assert(Headwear.names[1] == "Standard" and #Headwear.names == 49)
 for body = 1, 2 do
     classics(body)
     local silhouettes = {}

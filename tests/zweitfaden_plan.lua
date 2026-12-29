@@ -42,19 +42,22 @@ end
 
 local function models(objects, origin)
     local shapes, count = {}, 0
+    local tailor = require("games.linden.island.atlas").targets.klintcutler.origin
     local triangles = {0, 0, 0}
     for _, item in ipairs(objects.all) do
         if item.shape.id:match("^zweitfaden_") then
             assert(item.fixed and not item.index)
-            assert(math.abs(item.x-origin.x) < 10 and math.abs(item.z-origin.z) < 17)
+            local localShop = math.abs(item.x-origin.x) < 10 and math.abs(item.z-origin.z) < 17
+            local inKlint = math.abs(item.x-tailor.x) < 7 and item.z < tailor.z and item.z > tailor.z-12
+            assert(localShop or inKlint, item.shape.id)
             local levels = item.shape.levels
             assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                 and levels[2].triangles > levels[3].triangles and levels[3].triangles > 0)
             for i, level in ipairs(levels) do
                 assert(level.batches <= 3, item.shape.id)
-                triangles[i] = triangles[i]+level.triangles
+                if localShop then triangles[i] = triangles[i]+level.triangles end
             end
-            if not shapes[item.shape] then
+            if localShop and not shapes[item.shape] then
                 count, shapes[item.shape] = count+1, true
             end
         end

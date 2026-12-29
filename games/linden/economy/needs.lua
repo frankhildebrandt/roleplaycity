@@ -24,7 +24,7 @@ function Needs.consume(e, bag, id, confirmed, slot)
         if e.risk > 0 or e.effect and not confirmed then return "active" end
         if confirmed then e.risk = Needs.delay end
         e.effect, e.remaining = id, good.seconds
-    else
+    elseif good.food or good.drink then
         local hunger = math.max(0, e.hunger - (good.food or 0) * Needs.hunger / 100)
         local thirst = math.max(0, e.thirst - (good.drink or 0) * Needs.thirst / 100)
         if hunger == e.hunger and thirst == e.thirst then return "satisfied" end

@@ -14,17 +14,22 @@ end
 
 return function(self, effects)
     local l, fonts = self:layout(), self.fonts
-    local small, dense, page = l.small, l.dense, self.page
+    local small, page = l.small, self.page
     local size = small and 14 or 17
     local fps = ("%d FPS"):format(window.fps())
     Panel.draw(l, fonts, "Einstellungen", fps, Options.tabs, page)
     local rows = Options.pages[page]
-    for i, r in ipairs(l.rows) do
+    if l.sections then
+        Panel.button(fonts.bold, l.sections[1], "Erster Teil", l.offset == 0, true)
+        Panel.button(fonts.bold, l.sections[2], "Zweiter Teil", l.offset > 0, true)
+    end
+    for slot, r in ipairs(l.rows) do
+        local i = slot + l.offset
         Panel.row(r, i == self.row)
         local field, title, choices, _, hint = unpack(rows[i])
-        local y = r.cy - (dense and 0 or 10)
+        local y = r.cy - (l.compact and 0 or 10)
         label(fonts.bold, title, r.x+13, y, size, paper, r.w*0.52-20)
-        if not dense then label(fonts.body, hint, r.x+13, r.cy+14, 14, soft, r.w-26) end
+        if not l.compact then label(fonts.body, hint, r.x+13, r.cy+14, 14, soft, r.w-26) end
         local cx = r.x + r.w*0.75
         local blocked = Options.blocked(field)
         if not blocked then
@@ -47,7 +52,7 @@ return function(self, effects)
             label(fonts.body, text, l.x, y + i * (small and 20 or 26), size, soft, l.size)
         end
     end
-    local note = dense and rows[self.row][5] or "Q / E   Seite wechseln      ·      Pfeile   Einstellen"
+    local note = l.compact and rows[self.row][5] or "Q / E   Seite wechseln      ·      Pfeile   Einstellen"
     local field = rows[self.row][1]
     if not effects and page >= 2 and page <= 4 and not independent[field] then
         note = "Bildfilter auf diesem Gerät nicht verfügbar"

@@ -43,7 +43,8 @@ function Groups:refresh(objects)
     clear(self.active)
     self.items = objects.nearby
     for _, item in ipairs(self.items) do
-        if not item.shape.levels or item.door or (movable and movable[item]) then
+        if not item.shape.levels or item.door or (movable and movable[item]) or
+            (objects.labor and objects.labor.hidden[item]) then
             self.mobile[#self.mobile + 1] = item
         else
             local index = #self.fixed + 1

@@ -86,7 +86,7 @@ Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** bl
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Umgebungsgeräusche und Mikrofon pausieren.
 
-Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **G** öffnet in der Anprobe die Galerie mit 31 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md) und [Reviere](docs/reviermode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Mitnehmen** übernimmt deine Auswahl kostenlos.
+Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **G** öffnet in der Anprobe die Galerie mit 43 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md), [Reviere](docs/reviermode.md) und [Herren](docs/herrenmode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Mitnehmen** übernimmt deine Auswahl kostenlos.
 
 **I** öffnet die eigene [Garderobe mit 17 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz oder öffne mit **F** die Galerie. Das Kreuz legt ein Teil ab. Die Pfeile wechseln Varianten. **Eingabe** bestätigt. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
@@ -108,6 +108,8 @@ Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fen
 Unter **O → Ton** kannst du die [Spielgeräusche](docs/klang.md) getrennt vom Sprachchat regeln. Die Änderung ist sofort hörbar. **Esc** stellt die bisherige Mischung wieder her.
 
 Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
+
+Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und Lautsprechern. Die [räumliche Wiedergabe](docs/sprache.md) folgt der Blickrichtung und der Höhe der sprechenden Person. Anrufe bleiben mittig.
 
 | Taste | Aktion |
 | --- | --- |
@@ -167,7 +169,7 @@ cmake --build build --config Release --parallel
 
 ## Zwei Geräte im selben LAN
 
-Auf beiden Geräten denselben Stand mit Protokollversion 10 verwenden, einschließlich Bauplan und Objekten. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
+Installiere auf beiden Geräten dieselbe Spielversion einschließlich Bauplan und Objekten. Für die Verbindung muss die [Protokollversion](engine/protocol.lua) übereinstimmen. Ersetze in beiden Befehlen `192.168.1.20` durch die lokale IPv4-Adresse des ersten Geräts. Unter Windows den Programmpfad wie oben anpassen.
 
 ```sh
 # Gerät 1 startet Server und Frank

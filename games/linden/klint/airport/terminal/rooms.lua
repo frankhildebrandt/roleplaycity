@@ -52,9 +52,9 @@ end
 
 local function holding(site)
     F.sign(site,"HOLDING",99.64,3.52,22,-90,3.63)
+    require("games.linden.klint.airport.terminal.custody")(site)
     for i = 0,4 do
         local z = 20+i*6
-        site.sign("0"..(i+1),110.82,2.92,z,-90,0.36)
         for side = -1,1,2 do
             local w = side == 1 and i == 4 and 3.34 or 2.34
             local at = z+side*(0.66+w/2)
@@ -66,27 +66,29 @@ local function holding(site)
         site.seat(116.45,z-2.27,180)
         site.part(basin,119.23,z+1.23,0)
         site.solid(119.23,z+1.61,0.76,1.56,1.2)
-        F.lamp(site,115,z)
     end
-    F.desk(site,104,28,3.12)
+    F.sign(site,"INTAKE",105.05,3.38,26.29,90,3.5)
+    F.sign(site,"PROPERTY",101.14,3.22,34.29,90,3.9)
+    F.sign(site,"INTERROGATION",107.82,3.38,17.4,0,3.82)
     for _, z in ipairs({22,34,44}) do F.lamp(site,105,z) end
 end
 
 local function offices(site)
     for i,z in ipairs({21.5,30.5,41.5}) do
-        F.sign(site,i==3 and "GROUP PROCESSING" or "INTERVIEW 0"..i,68.43,3.31,z,90,4.21)
+        if i==3 then F.sign(site,"GROUP PROCESSING",61,3.48,34.69,180,5.7)
+        else F.sign(site,"INTERVIEW 0"..i,57.26,3.12,i==1 and site.interview1 or z,90,3.67) end
         site.part(files,48.73,z,90)
         site.solid(48.73,z,0.71,3.89,2.04)
         for _, x in ipairs({53,63}) do F.lamp(site,x,z) end
         if i == 3 then
-            for _, x in ipairs({54,62}) do
+            for _, x in ipairs({54,64.41}) do
                 F.desk(site,x,z-3.3,3.93)
                 for j = 0,2 do F.seats(site,x,z+j*1.91,0,6) end
             end
         else
-            F.desk(site,58,z-0.72,3.12)
-            F.seats(site,58,z+0.96,0,2)
-            F.seats(site,63,z+3.13,0,3)
+            F.desk(site,52.5,z-0.72,3.12)
+            F.seats(site,52.5,z+0.96,0,2)
+            F.seats(site,52.5,z+3.13,0,3)
         end
     end
 end

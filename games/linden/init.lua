@@ -1,3 +1,4 @@
+local Clearance = require("games.linden.klint.airport.clearance")
 local Layout = require("games.linden.layout")
 local Island = require("games.linden.island")
 local Seats = require("games.linden.seats")
@@ -138,8 +139,16 @@ function Game.action(world, player, players, action)
         if action == "rotate" then return world.props:rotate(player) end
         return world.props:use(player)
     end
+    if action:sub(1,4) == "bus:" then
+        local stop = require("games.linden.klint.transit.routes").destination(player,action)
+        return Island.arrive(world, player, stop and stop.arrival, Game.radius, players)
+    end
     local verb, target
     if action == "use" then
+        if Clearance.operator(player) and not state.car and not state.lift then
+            local granted = Clearance.grant(world, player, players)
+            if granted ~= nil then return granted end
+        end
         verb, target = Game.interaction(world, player, players)
         if verb == "ferry" then travel = target end
     end

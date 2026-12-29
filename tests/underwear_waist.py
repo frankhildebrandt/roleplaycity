@@ -68,12 +68,14 @@ def check(body):
     trousers["shorts"] = layers.garment("shorts")
     waists = {name: library.garment(name) for name in set(WAISTS)}
     packs = ((library, BRIEFS), (Library("underwear-shifts-" + body), SHIFT_BRIEFS),
-             (Library("underwear-briefs-" + body), CUTS), (Library("underwear-service-" + body), (33,)))
+             (Library("underwear-briefs-" + body), CUTS), (Library("underwear-service-" + body), (33,)),
+             (Library("underwear-backbord-" + body), range(34, 42)))
     cuts = {i: [pack.garment(name + str(i)) for name in ("briefs", "legs", "waist")]
             for pack, ids in packs for i in ids}
     if body == "female":
-        calf, _, offsets = cuts[19][1]
-        offsets.setdefault("fitness-decr", np.zeros_like(calf))
+        for i in (19, 39, 40):
+            calf, _, offsets = cuts[i][1]
+            offsets.setdefault("fitness-decr", np.zeros_like(calf))
     lower = np.linspace(-0.025, 0.125, 31)
     upper = np.linspace(0.115, 0.190, 16)
 
@@ -99,7 +101,7 @@ def check(body):
         for name, item in shirts.items():
             seal(name, band(item), upper)
         for i, pieces in cuts.items():
-            fits = ("underShirt", "backEase", "underPoint") if i in CUTS or i == 33 else ("underShirt", "backEase")
+            fits = ("underShirt", "backEase", "underPoint") if i in CUTS or i >= 33 else ("underShirt", "backEase")
             for fit in fits:
                 seal((i, fit), np.vstack([band(item, fit) for item in pieces]), lower)
     print(f"PASS {body} | 63 shapes, 9 original tops, 8 trousers/shorts, {len(cuts)} briefs with all waist fits")

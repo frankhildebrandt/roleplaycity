@@ -1,6 +1,7 @@
 local Presets = require("games.linden.settings.presets")
 local Options = require("games.linden.settings.options")
 local Panel = require("games.linden.ui.panel")
+local sectionSize = 8
 local Settings = {render = require("games.linden.settings.draw")}
 Settings.__index = Settings
 
@@ -17,8 +18,24 @@ function Settings:open(page)
     self.failure = nil
 end
 
+-- A long page stays one keyboard list, even when the window needs two sections.
 function Settings:layout()
-    return Panel.layout(#Options.tabs, #Options.pages[self.page])
+    local count = #Options.pages[self.page]
+    local l = Panel.layout(#Options.tabs, count)
+    l.offset = 0
+    if count > sectionSize and l.rows[1].h < 26 then
+        l = Panel.layout(#Options.tabs, sectionSize + 1)
+        l.offset = self.row > sectionSize and sectionSize or 0
+        local bar = table.remove(l.rows, 1)
+        local width = (bar.w - 6) / 2
+        l.sections = {
+            Panel.rect(bar.x, bar.y, width, bar.h),
+            Panel.rect(bar.x + width + 6, bar.y, width, bar.h),
+        }
+        while #l.rows + l.offset > count do table.remove(l.rows) end
+    end
+    l.compact = l.small or l.rows[1].h < 48
+    return l
 end
 
 function Settings:cancel()
@@ -44,6 +61,7 @@ function Settings:apply(client)
         if self.persist then window.limit(graphics.limit) end
         self.graphics = graphics
         if client.sound then client.sound:configure(preset) end
+        client.voice.headphones = preset.spatial == 1
     end
     if self.applied == self.values then return end
     self.applied = self.values
@@ -92,8 +110,12 @@ function Settings:control()
     for i, area in ipairs(layout.tabs) do
         if Panel.hit(area, x, y) then return tab(self, i - self.page) end
     end
+    if layout.sections then
+        if Panel.hit(layout.sections[1], x, y) then self.row = 1 return end
+        if Panel.hit(layout.sections[2], x, y) then self.row = sectionSize + 1 return end
+    end
     for i, r in ipairs(layout.rows) do
-        if Panel.hit(r, x, y) then return change(self, i, x < r.x + r.w * 0.69 and -1 or 1) end
+        if Panel.hit(r, x, y) then return change(self, i + layout.offset, x < r.x + r.w * 0.69 and -1 or 1) end
     end
 end
 

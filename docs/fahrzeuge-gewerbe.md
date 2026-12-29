@@ -6,6 +6,12 @@ Der **Dünensprung 86** fährt mit der Anzeige **7 WESTHAFEN**. Sie ist vorn und
 
 Beide Fahrzeuge nutzen den Fahrersitz der [gemeinsamen Fahrzeugsteuerung](autos.md). Beifahrer- und Fahrgastsitze, Kartenleser, Anzeigen und Türen gehören zur festen Ausstattung. Die Linie 7 hat keinen Fahrplan.
 
+## Klint Transit
+
+Die [Stellplätze](../games/linden/klint/transit/bus.lua) bestimmen Linie und Ziel für jeden Bus. Bei `park(74, 13031.94, -90, 3)` übernimmt die Anzeige **03 Slate Row** aus dem [Linienverzeichnis](../games/linden/klint/airport/destinations.lua). Mit `park(1059, 12096, 90, 4, "Ironhook Field")` fährt die 04 mit abweichender Zielanzeige. Ändere einen bestehenden Eintrag an Ort und Stelle, damit die Fahrzeugnummer erhalten bleibt.
+
+Nummer und Ziel sind vorn und rechts lesbar. Die Heckanzeige zeigt die Linie. Die Beschriftung unterstützt englische Buchstaben, Ziffern, Leerzeichen, Punkt und Bindestrich. Fahrten und Werkstattumbauten behalten die Anzeige bei. Die Fahrgäste reisen weiterhin über das Haltestellenmenü.
+
 ## Maße und Einbau
 
 Die [Karosserien](../games/linden/vehicles/transit/init.lua) entstehen in Lua aus `Geometry`. Eine Spieleinheit entspricht einem Meter. Der Ursprung liegt auf der Straße zwischen den Achsen. Die Front zeigt nach −Z, die Einstiegsseite des Busses nach +X.

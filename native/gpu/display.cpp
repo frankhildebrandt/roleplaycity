@@ -28,6 +28,15 @@ constexpr auto shaders = SDL_GPU_SHADERFORMAT_SPIRV;
 constexpr auto surface = SDL_WINDOW_VULKAN;
 #endif
 
+// Check the linked SDL build without opening a window or requiring a GPU on CI.
+const char* compiledBackend() {
+    const int count = SDL_GetNumGPUDrivers();
+    for (int i = 0; i < count; ++i) {
+        if (SDL_strcmp(SDL_GetGPUDriver(i), driver) == 0) return driver;
+    }
+    throw std::runtime_error(std::string("SDL3 was built without the required GPU driver: ") + driver);
+}
+
 struct Display {
     DisplayWindow screen;
     SDL_GPUDevice* device{};
@@ -165,6 +174,7 @@ void rpc::closeWindow() {
 void rpc::bindWindow(sol::state& lua) {
     auto window = lua.create_named_table("window");
     window.set_function("open", &openWindow);
+    window.set_function("compiledBackend", &compiledBackend);
     window.set_function("backend",
                         [] { return display.device ? SDL_GetGPUDeviceDriver(display.device) : ""; });
     window.set_function("closing", [] { return !display.screen.get() || display.closing; });

@@ -59,7 +59,7 @@ platz:place("krankenhaus_wartestuhl", {x = 1.4})
 
 Die [ID-Liste](../examples/krankenhaus/recipes.py) ordnet jedem Modell sein Rezept zu. Jede ID hat [eine gepackte Blender-Datei](../examples/krankenhaus/quellen/) und in `assets/objects/<id>/` eine `model.glb` und eine `manifest.lua`. Bei der [Liege](../examples/krankenhaus/quellen/krankenhaus_liege.blend) gehören etwa [GLB](../assets/objects/krankenhaus_liege/model.glb) und [Manifest](../assets/objects/krankenhaus_liege/manifest.lua) zusammen. LOD1, LOD2 und COL-Boxen sind im Outliner ausgeblendet. Manuelle Änderungen mit dem [RoleplayCity-Add-on](bauen.md#direkt-exportieren) exportieren. **F5** aktualisiert die Einzelmodelle im Baukatalog.
 
-Für den [Rezeptbau](../examples/krankenhaus/build.py) brauchst du Blender 4.5, Python und Pillow ab 10.1. Die Beispiele setzen `blender` im Suchpfad voraus. Der Rezeptbau akzeptiert auch `--blender PFAD`. Die Schrift kann je nach System variieren.
+Für den [Rezeptbau](../examples/krankenhaus/build.py) brauchst du Python, Pillow ab 10.1 und Blender. Mit **Blender 5.2.4 LTS** lassen sich alle 52 gepackten Quellen bytegenau exportieren. Blender 4.5.18 erzeugt bei der neuen Fassade des Haupthauses ein abweichendes Manifest. Die Beispiele setzen `blender` im Suchpfad voraus. Der Rezeptbau akzeptiert auch `--blender PFAD`. Die Schrift kann je nach System variieren.
 
 ```sh
 python3 examples/krankenhaus/build.py liege --output build/krankenhaus/probe

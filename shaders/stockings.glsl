@@ -170,6 +170,7 @@ float stockingKnit(vec2 at, vec2 pixel) {
 
 #include "stocking_cuffs.glsl"
 #include "stocking_knits.glsl"
+#include "stocking_backbord.glsl"
 
 // Follow the bent shin and thigh axes in the morphed bind pose. Both ankle parts share this frame.
 vec2 stockingRadial(vec3 p, bool second) {
@@ -197,7 +198,7 @@ float stockingFoot(float across, bool second) {
 // Measure all derivatives before the per-pixel decision to keep the original skin.
 vec3 stockingColor(vec3 skin) {
     int fields = int(-detail.w / 64.0);
-    int cut = (fields & 31) + 1;
+    int cut = (fields & 31) + ((fields >> 20) & 1) * 32 + 1;
     int pattern = ((fields >> 5) & 15) + ((fields >> 17) & 7) * 16 + 1;
     bool second = (fields & 512) != 0;
     int weave = ((fields >> 10) & 7) + 1;
@@ -209,6 +210,8 @@ vec3 stockingColor(vec3 skin) {
     float u = atan(radial.x, radial.y) * 0.15915494;
     vec2 pixel = max(vec2(0.00001), vec2(length(fwidth(normalize(radial))) * 0.15915494, fwidth(p.y)));
     float top = stockingTops[cut - 2];
+    if (cut == 28) top += 0.009 * cos(6.2831853 * u);
+    if (cut == 32) top -= 0.012 * sin(6.2831853 * u);
     float width = cut >= 24 && finish == 1 ? 0.010 : stockingWidth(top, finish);
     float depth = top - p.y;
     if (cut == 2) depth -= 0.17 * radial.y;
@@ -217,6 +220,9 @@ vec3 stockingColor(vec3 skin) {
     float hem = depth - scallop.x * fade;
     float edge = max(0.0001, 0.65 * mix(fwidth(depth), fwidth(depth - scallop.x), fade));
     stockingCover = smoothstep(-edge, edge, hem);
+    float opening = stockingOpening(cut, p, second, u);
+    float openingPixel = max(0.0001, fwidth(opening));
+    stockingCover *= smoothstep(-openingPixel, openingPixel, opening);
     float close = 1.0 - smoothstep(0.001, 0.004, length(fwidth(rest)));
     float knit = layerRib(p.y, 0.0024);
     float foot = stockingFoot(radial.x, second);
@@ -253,6 +259,7 @@ vec3 stockingColor(vec3 skin) {
     if (cut == 25) cloth = punkKnit(cloth, at, pixel);
     if (cut == 26) cloth = clubKnit(cloth, at, pixel);
     if (cut == 27) cloth = compressionKnit(cloth, yarn, at, pixel, depth);
+    if (cut >= 28) cloth = backbordKnit(cut, cloth, yarn, at, pixel, opening, openingPixel);
     if (weave == 6 || cut == 25) cloth *= stockingKnit(at, pixel);
     float rib = stockingStripe(64.0 * u, 0.22, 64.0 * pixel.x) - 0.44;
     float cuff = 0.0;

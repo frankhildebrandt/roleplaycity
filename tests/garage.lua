@@ -119,7 +119,8 @@ local function replication()
     local sender, receiver = Game.replication.sender(server), Game.replication.receiver(peer)
     local users, sent = {{x=0,z=0}}, {}
     local function send(id, data, reliable)
-        assert(reliable and data:sub(1,5) == "obj G" and #data < 256)
+        assert(reliable and data:sub(1,5) == "obj G" and #data <= 1024)
+        assert(#data == #("obj G" .. data:match("^obj G(%d+)") .. " ") + 8 * #server.vehicles.list)
         sent[#sent+1] = data
     end
     sender:step(0,users,error)

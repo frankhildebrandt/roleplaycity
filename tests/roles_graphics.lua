@@ -21,13 +21,34 @@ local function model(i, body)
     return p
 end
 
+-- Keep each fitting of the men's collection on one sheet. Hair and beards belong to the models.
+local function menswear(i, rig)
+    local p = model(i, rig)
+    if rig == 1 then
+        p.hair = ({21, 17, 15, 16, 12, 3, 18, 14, 24, 25, 27, 12})[i]
+        p.beard = ({4, 3, 2, 1, 1, 7, 5, 2, 6, 4, 2, 1})[i]
+    end
+    return p
+end
+
+local function stride(actor, wearer, i)
+    actor.speed, actor.lead, actor.yaw = 5.8, 39 + i, -0.91
+    wearer.build, wearer.fitness = 9, 7
+end
+
+local function seated(actor, wearer)
+    actor.state.sitting, actor.tilt, actor.yaw = true, math.rad(-11), 0.94
+    wearer.build, wearer.fitness = 9, 1
+end
+
 -- Photograph each collection independently, with both fittings for every look.
-local function collection(name, offset, columns, rows, rig)
+local function collection(name, offset, columns, rows, rig, cast, pose)
     Studio.sheet(renderer, name .. "-" .. rig, columns, rows, function(actor, i)
-        i = i + offset
-        local body = (i + rig) % 2 + 1
-        actor.state.look = Look.encode(Roles.fit(model(i, body), i))
-        actor.yaw = (i % 2 == 0 and -0.22 or 0.26) * (rig == 1 and 1 or -1)
+        local body = cast and rig or (i + offset + rig) % 2 + 1
+        local wearer = cast and cast(i, rig) or model(i + offset, body)
+        actor.yaw = ((i + offset) % 2 == 0 and -0.22 or 0.26) * (rig == 1 and 1 or -1)
+        if pose then pose(actor, wearer, i) end
+        actor.state.look = Look.encode(Roles.fit(wearer, i + offset))
         return (body == 1 and 10.1 or 9.73) * rows / 2, body == 1 and 0.89 or 0.81
     end, function(i, x, y, w, h)
         Panel.label(fonts.bold, Roles[i + offset][1], x, y + h/2 - 28, 22, 0xfff9ee, w - 24, "center")
@@ -41,6 +62,11 @@ Studio.resize(1080, 1800)
 for rig = 1, 2 do collection("betriebsmode", 10, 3, 3, rig) end
 Studio.resize(1440, 1800)
 for rig = 1, 2 do collection("reviermode", 19, 4, 3, rig) end
+for rig = 1, 2 do
+    collection("herrenmode", 31, 4, 3, rig, menswear)
+    collection("herrenlauf", 31, 4, 3, rig, menswear, stride)
+    collection("herrensitz", 31, 4, 3, rig, menswear, seated)
+end
 
 Studio.resize(1440, 960)
 require("tests.revier_roles_graphics")(renderer, model)

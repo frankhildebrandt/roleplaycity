@@ -160,3 +160,30 @@ ein. Die Türen sind Kulissen.
 | The Revue | Fächer | #27232a | #e9bf91 | Grotesk |
 | Brass Pole Club | Stange im Ring | #33262b | #dfad66 | Grotesk |
 | Harlan Peep Show | Auge | #382629 | #ea8f79 | Grotesk |
+
+Am Nordrand von Ravenmere Park liegen drei [begehbare Geschäfte](../games/linden/klint/stores.lua)
+in den Erdgeschossen von Gilt Terrace. Ihre Eingänge zeigen zum Park.
+Die Blende über jedem Eingang trägt links das Signet. Im Markt wiederholt
+sich der Turm am Kassentresen. Das 24/7-Schild im Schaufenster steht für
+die durchgehende Öffnung des Ladens.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| Rook Market | Schachturm | #16433e | #ffc15e | Grotesk |
+| Morrow's | Messer und Gabel | #52292a | #f2cc91 | Antiqua |
+| Cutler & Pike | Revers | #20262b | #d4b583 | Antiqua |
+
+Am Airport stehen zwei Straßenbetriebe an der öffentlichen Vorfahrt. Klint Transit
+verwendet dunkelblaue Haltestellenschilder mit einer ockerfarbenen Linie und
+denselben Streifen an den Bussen. Die Liniennummer steht immer vor dem Ziel.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| Marsh Motel | Neon-M | #803b2f | #ffdfa7 | Grotesk |
+| Conway Car Rental | Schlüssel | #9d672f | #ffedcb | Grotesk |
+| Klint Transit | Ockerstreifen | #193342 | #ffbb4e | Grotesk |
+
+Die [sechs Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
+In den Wartehallen und am ZOB hängen Hochformate von Signal, Morrow’s, Langford
+und Vega. Mercer Marine und Cutler & Pike nutzen Querformate auf beleuchteten
+[Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).

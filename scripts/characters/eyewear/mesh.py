@@ -10,12 +10,12 @@ def unit(vectors):
     return vectors / np.linalg.norm(vectors, axis=-1, keepdims=True)
 
 
-def outline(path):
-    """Preserve corners while discarding samples within a tenth of a millimetre of a chord."""
+def outline(path, tolerance):
+    """Preserve corners within the specified chord error in millimetres."""
     def sample(points):
         chord = points[-1] - points[0]
         error = abs(((points - points[0]) / chord).imag) * abs(chord)
-        if error.max() > .105:
+        if error.max() > tolerance:
             split = error.argmax()
             yield from sample(points[:split+1])
             yield from sample(points[split:])

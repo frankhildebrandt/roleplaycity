@@ -33,6 +33,9 @@ function Presets.apply(values, index)
     for key, choices in pairs(levels) do values[key] = assert(choices[index]) end
 end
 
+-- The low choice of an option, or nothing if presets leave it to the player.
+function Presets.lowest(key) return levels[key] and levels[key][1] end
+
 -- Derive the label from actual options so a manual change cannot leave a stale preset.
 function Presets.index(values)
     local level = values.detail

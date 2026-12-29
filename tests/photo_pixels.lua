@@ -12,16 +12,25 @@ for _, width in ipairs({0, 1920, 3840, 7680}) do
         assert(window.photoTarget(math.min(width, 3840)))
         assert(window.renderSize() == math.min(width, 3840))
     end
+    local targetW, targetH = window.size()
+    if window.photoTarget and width > 0 then
+        local limit = math.min(width, 3840)
+        assert(targetW == limit and targetH == limit*9/16)
+    else
+        assert(targetW == w and targetH == h)
+    end
     window.begin()
     overlay.clear(0x126e79)
-    overlay.rect(w/4, h/4, w/2, h/2, 0, 0xebb064)
-    overlay.rect(w/4, h/4, w/4, h/4, 0, 0x920d29)
+    overlay.rect(targetW/4, targetH/4, targetW/2, targetH/2, 0, 0xebb064)
+    overlay.rect(targetW/4, targetH/4, targetW/4, targetH/4, 0, 0x920d29)
     assert(pictures.save(width) and pictures.busy() and not pictures.save(width))
     overlay.clear(0xee22cc)
     window.finish()
     if window.photoTarget then assert(window.photoTarget(0)) end
     local resetW, resetH = window.renderSize()
     assert(resetW == pw and resetH == ph)
+    local restoredW, restoredH = window.size()
+    assert(restoredW == w and restoredH == h)
     local since = clock.now()
     local path, outW, outH, share
     repeat

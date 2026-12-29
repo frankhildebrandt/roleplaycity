@@ -4,10 +4,10 @@ local Leaf = require("games.linden.doors.leaf")
 local Entrances = require("games.linden.placements.haustueren")
 local extent = require("games.linden.island.atlas").extent
 local first = 15 * (2 * extent + 1)^2
-local Terminal = {}
+local Terminal = {pads={}}
 local base, horizon = 13056, {x=0,z=0}
 local bins, solids, doors = {}, Buckets.new(48), {}
-local site = {}
+local site = {interview1=24.9,pads=Terminal.pads}
 
 -- Draw each part once. A wall or a moving leaf may block several adjacent grid cells.
 local function bucket(x,z)
@@ -33,8 +33,8 @@ function site.light(x,y,z,r,color,power)
     add(bucket(x,z).lights,{x,y,z+base,r,color,power,true})
 end
 
-function site.sign(text,x,y,z,degrees,size,ink)
-    add(bucket(x,z).labels,{text,x,y,z+base,size,math.rad(degrees),ink or 0xf2deb3,0.042})
+function site.sign(text,x,y,z,degrees,size,ink,font)
+    add(bucket(x,z).labels,{font=font,text,x,y,z+base,size,math.rad(degrees),ink or 0xf2deb3,0.042})
 end
 
 function site.seat(x,z,degrees)
@@ -61,16 +61,37 @@ function site.door(number,x,z,degrees,w,style,swing)
     return door
 end
 
+function site.washroomDoor(number,x,z,degrees,width)
+    local door=site.door(number,x,z,degrees,width or 1.22,"privacy",0)
+    door.automatic,door.teamOnly=true,false
+    door.cubicle=not width
+    return door
+end
+
 require("games.linden.klint.airport.terminal.shell")(site)
 require("games.linden.klint.airport.terminal.forecourt")(site)
+require("games.linden.klint.airport.terminal.entrance")(site)
+require("games.linden.klint.airport.terminal.welcome")(site)
 require("games.linden.klint.airport.terminal.hall")(site)
 require("games.linden.klint.airport.terminal.rooms")(site)
+require("games.linden.klint.airport.terminal.processing")(site)
+require("games.linden.klint.airport.terminal.baggage").install(site)
+require("games.linden.klint.airport.terminal.washrooms")(site)
+
+require("games.linden.klint.airport.atm").install(site)
+require("games.linden.klint.airport.terminal.shops")(site)
+require("games.linden.klint.airport.terminal.posters")(site)
+require("games.linden.klint.airport.terminal.reception")(site)
+require("games.linden.klint.airport.terminal.fittings")(site)
+require("games.linden.klint.airport.terminal.police")(site)
 
 function Terminal.register(objects)
+    objects.airportGates = {}
     for id,door in pairs(doors) do
         local other = objects.entrances[id]
         assert(not other or other == door,"Airport entrance ID collision")
         objects.entrances[id] = door
+        if door.access then add(objects.airportGates,door) end
     end
 end
 
@@ -93,7 +114,7 @@ end
 
 function Terminal.label(fonts,cell)
     if not cell.airportHall then return end
-    for _, label in ipairs(cell.airportHall.labels) do fonts.bold:sign(unpack(label)) end
+    for _, label in ipairs(cell.airportHall.labels) do fonts[label.font or "bold"]:sign(unpack(label)) end
 end
 
 function Terminal.lights(renderer,cell)

@@ -254,7 +254,7 @@ class Renderer {
     }
 
     void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second, float third,
-              float fourth, sol::optional<float> scale, sol::optional<float> wetness) {
+              float fourth, sol::optional<float> scale, sol::optional<float> wetness, sol::optional<bool> owner) {
         submit();
         const auto size = scale.value_or(1.0f);
         transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
@@ -267,6 +267,11 @@ class Renderer {
         const auto wet = wetness.value_or(0.0f);
         rlSetUniform(soak, &wet, SHADER_UNIFORM_FLOAT, 1);
         pose.upload(joints);
+        // Keep ordinary colour blending. Only the visible owner clears alpha for the lens.
+        if (owner.value_or(false) && post.defocus()) {
+            glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE_MINUS_SRC_ALPHA);
+            markingOwner = true;
+        }
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
@@ -334,7 +339,13 @@ class Renderer {
     }
 
     // Draw the collected scenery now, for example before text that blends over it.
-    void submit() { list.submit(*scenery); }
+    void submit() {
+        if (markingOwner) {
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            markingOwner = false;
+        }
+        list.submit(*scenery);
+    }
 
     void finish() {
         submit();
@@ -402,6 +413,7 @@ class Renderer {
     rpc::Reflection reflection;
     Material skin;
     int joints, blend, soak, surface, detail, currentSurface = 0;
+    bool markingOwner = false;
     int segments = 0;
     std::optional<int> cube;
     std::vector<rpc::Placement> placements;

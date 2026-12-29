@@ -15,6 +15,7 @@ function Fleet:add(id, kind, pose, yaw)
     local car = {
         id = id, kind = kind, model = pose.model or 1, spec = models[kind],
         x = pose.x, z = pose.z, y = pose.y or self.world:height(pose.x, pose.z),
+        display = pose.display,
         yaw = yaw, speed = 0, steer = 0, wheel = 0, roof = 0, crank = 0,
         energy = 1, damage = 0, dents = 0, gear = 0, rpm = 0,
     }

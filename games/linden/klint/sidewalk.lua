@@ -1,0 +1,153 @@
+local M = require("games.linden.scenery.materials")
+local Paint = require("games.linden.scenery.traces.paint")
+local feeds = require("games.linden.klint.expressway.feeds")
+local Plan = require("games.linden.klint.plan")
+local Walk = {}
+local joints, face, lip = 0x41413e, M.concrete+0x9b9587, M.concrete+0xd3cabb
+local gutter = M.asphalt+0x26292a
+local granite = M.palette(M.concrete,{0xb7ae9c,0xa9a89f,0xc1baad,0xaea797})
+local slabs = M.palette(M.flags,{0x7d7a71,0x75746e,0x858074,0x7a776f})
+local full, ramp = {{7.2,48}}, {{7.2,12.2},{17.8,48}}
+local central, depot = {{7.2,24},{28,36},{44,48}}, {{7.2,42}}
+
+-- Both ends of the high-speed network open onto ordinary streets at grade.
+local function spans(cell,across)
+    if across and cell.lot=="station" then return central end
+    if across and cell.lot=="depot" and cell.sz==-1 then return depot end
+    local x,z = cell.x+24*cell.sx,cell.z+24*cell.sz
+    for _,path in ipairs(feeds.paths) do
+        local p = path[1].y==0 and path[1] or path[#path]
+        local u,v = (x-p.x)*cell.sx,(z-p.z)*cell.sz
+        if not across then u,v=v,u end
+        if u==15 and v==12 then return ramp end
+    end
+    return full
+end
+
+-- Collision queries may come from the server before a render tile exists.
+local cells = {}
+for _,block in ipairs(Plan.blocks) do
+    for x=block.left+24,block.right,48 do
+        for z=block.top+24,block.bottom,48 do
+            local sx,sz = Plan.quadrant(x,z)
+            local cell = {x=x,z=z,sx=sx,sz=sz,lot=Plan.transitLot(x,z)}
+            local _,style = Plan.district(x,z)
+            cell.apron = style~="park" and not Plan.freightLot(x,z) and not cell.lot
+            local _,horizontal = Plan.district(x,z+48*sz)
+            local _,vertical = Plan.district(x+48*sx,z)
+            if style~="park" or horizontal~="park" then cell.row=spans(cell,true) end
+            if style~="park" or vertical~="park" then cell.column=spans(cell,false) end
+            cells[x+z*2048]=cell
+        end
+    end
+end
+
+function Walk.at(x,z)
+    return cells[x+z*2048]
+end
+
+local function surface(u,v,sections,apron)
+    if v<6 or v>11 or not sections then return 0 end
+    for _,segment in ipairs(sections) do
+        if u>=segment[1] and u<=segment[2] then
+            if v>9 then
+                if not apron or u<10.2 then return 0 end
+                return 0.15-0.069*(v-9)
+            end
+            local dip = math.max(0,math.min(1,(1.5-math.abs(u-8.7))/0.66))
+            local height = 0.15-0.119*dip*math.max(0,math.min(1,(7.2-v)/0.88))
+            return height+0.031*math.max(0,1-(v-6)/0.32)
+        end
+    end
+    return 0
+end
+
+function Walk.lift(x,z)
+    local cell = Walk.at(48*math.floor(x/48+0.5),48*math.floor(z/48+0.5))
+    if not cell or not (cell.row or cell.column) then return 0 end
+    local u,v = 24+(cell.x-x)*cell.sx,24+(cell.z-z)*cell.sz
+    if u<6 or v<6 then return 0 end
+    if u<=7.2 and v<=7.2 then return (7.2-u)^2+(7.2-v)^2<=1.44 and 0.15 or 0 end
+    return math.max(surface(u,v,cell.row,cell.apron),surface(v,u,cell.column,cell.apron))
+end
+
+-- Sweep the same section along a straight, a corner or the dropped crossing.
+local function strip(k,a,b,s,t,u,y,v,h,color)
+    if s~=t then a,b=b,a end
+    local x,z = s*(a.x+a.dx*u),t*(a.z+a.dz*u)
+    local l,m = s*(a.x+a.dx*v),t*(a.z+a.dz*v)
+    local p,q = s*(b.x+b.dx*v),t*(b.z+b.dz*v)
+    local r,w = s*(b.x+b.dx*u),t*(b.z+b.dz*u)
+    local ay,by = y-a.drop,y-b.drop
+    local ah,bh = h-a.drop,h-b.drop
+    if v>=1.2 then ah,bh=h,h end
+    if math.abs(l-p)+math.abs(m-q)>0.00001 then k:tri(x,ay,z,l,ah,m,p,bh,q,color) end
+    k:tri(x,ay,z,p,bh,q,r,by,w,color)
+end
+
+local function stone(k,a,b,s,t,seed,radius)
+    strip(k,a,b,s,t,0,0.023,0,0.149,face)
+    strip(k,a,b,s,t,0,0.149,0.042,0.181,lip)
+    strip(k,a,b,s,t,0.042,0.181,0.32,0.15,granite[seed%4+1])
+    strip(k,a,b,s,t,0.32,0.15,1.2,0.15,slabs[seed%4+1])
+    if k.detail<2 then
+        strip(k,a,b,s,t,-0.175,0.035,0,0.035,gutter)
+        if not radius and a.drop==0 and b.drop==0 then
+            local dirt = {x=a.x+0.023,z=6,dx=0,dz=1,drop=0}
+            strip(k,a,dirt,s,t,0.04,0.184,0.32,0.154,joints)
+        end
+    end
+end
+
+function Walk.corner(k,s,t)
+    local a = {x=6,z=7.2,dx=1,dz=0,drop=0}
+    local n = k.detail>1 and 2 or 6
+    for i=1,n do
+        local angle = math.pi*i/(2*n)
+        local c,d = math.cos(angle),math.sin(angle)
+        local b = {x=7.2-1.2*c,z=7.2-1.2*d,dx=c,dz=d,drop=0}
+        stone(k,a,b,s,t,i,true)
+        a=b
+    end
+    k:box(8.1*s,0.06,8.1*t,1.8,0.18,1.8,slabs[1])
+end
+
+local function path(k,s,t,start,finish,seed)
+    local lo = math.max(9,start)
+    k:box((lo+finish)*s/2,0.06,8.1*t,finish-lo,0.18,1.8,slabs[seed%4+1])
+    local function point(x,drop)
+        return {x=x,z=6,dx=0,dz=1,drop=drop or 0}
+    end
+    if start==7.2 then
+        local a,b = point(7.86,0.119),point(9.54,0.119)
+        stone(k,point(start),a,s,t,seed)
+        stone(k,a,b,s,t,seed)
+        stone(k,b,point(10.2),s,t,seed)
+        if k.detail<2 then
+            for i=-3,3 do
+                Paint.sheet(k,(8.7+i*0.22)*s,0.153,7.44*t,0.19,0.45,M.pavers+0xc39553)
+            end
+        end
+        start=10.2
+    end
+    local count = k.detail>1 and 1 or math.ceil((finish-start)/1.32)
+    local step = (finish-start)/count
+    for i=1,count do
+        local x = start+step*(i-1)
+        stone(k,point(x),point(x+step),s,t,seed+i)
+        if k.detail<2 and i%2==1 then Paint.sheet(k,x*s,0.153,7.66*t,0.022,2.67,joints) end
+    end
+end
+
+function Walk.draw(k,s,t,seed,sections,apron)
+    for _,span in ipairs(sections) do
+        path(k,s,t,span[1],span[2],seed)
+        if apron and k.detail<3 then
+            local a={x=math.max(10.2,span[1]),z=9,dx=0,dz=1,drop=0}
+            local b={x=span[2],z=9,dx=0,dz=1,drop=0}
+            strip(k,a,b,s,t,0,0.15,2,0.012,apron)
+        end
+    end
+end
+
+return Walk

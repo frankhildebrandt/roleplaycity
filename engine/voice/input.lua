@@ -33,13 +33,19 @@ function Input:buffer(pcm)
     self.lead[#self.lead + 1] = pcm
 end
 
+-- A fresh encoder cannot carry speech from the other side of a call or a closed gate.
+function Input:emit(pcm, send)
+    if not self.encoder then self.encoder, self.sequence = opus.Encoder.new(), 0 end
+    send(self.encoder:encode(pcm), self.sequence)
+    self.sequence = self.sequence % 255 + 1
+end
+
 -- Encode the onset in chronological order and count it towards the server's burst limit.
 function Input:send(pcm, level, send)
-    self.encoder = self.encoder or opus.Encoder.new()
     local count = #self.lead + 1
-    for _, frame in ipairs(self.lead) do send(self.encoder:encode(frame)) end
+    for _, frame in ipairs(self.lead) do self:emit(frame, send) end
     if #self.lead > 0 then self.lead = {} end
-    send(self.encoder:encode(pcm))
+    self:emit(pcm, send)
     self.level, self.sentAt = level, clock.now()
     return count
 end

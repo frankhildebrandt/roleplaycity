@@ -47,15 +47,15 @@ void Portraits::bake(Recorder& recorder, std::span<const Geometry* const> trees,
     info.num_levels = levels;
     pictures.reset(checked(SDL_CreateGPUTexture(device(), &info), "create pictures"));
 
-    const auto light = screenTexture(info.width, info.height, lightFormat);
-    const auto motion = screenTexture(info.width, info.height, motionFormat);
+    const Target target{lightFormat, depth, SDL_GPU_SAMPLECOUNT_1, false, true, true};
+    const auto light = screenTexture(info.width, info.height, target.color);
+    const auto motion = screenTexture(info.width, info.height, target.motionFormat());
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = depth;
     info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
     info.layer_count_or_depth = info.num_levels = 1;
     const TextureHandle nearest(checked(SDL_CreateGPUTexture(device(), &info), "create depth"));
 
-    const Target target{lightFormat, depth, SDL_GPU_SAMPLECOUNT_1, false, true, true};
     const auto model = MatrixScale(size, size, size);
     for (Uint32 layer = 0; const auto* tree : trees) {
         SDL_GPUColorTargetInfo colors[3]{};

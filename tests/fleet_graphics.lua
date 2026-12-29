@@ -41,7 +41,7 @@ local y = world:height(p.x,p.z)
 shot("autohaus", 253,y+12,14, 253,y+0.9,1, 87)
 shot("west", 238,y+4,13, 238,y+1,1, 66)
 shot("east", 265,y+4,13, 265,y+1,1, 66)
-for i = 11, #fleet.list do
+for i = 11, 24 do
     local car = fleet.list[i]
     local spec = car.spec
     p.x, p.z = Chassis.point(car,-spec.halfWidth-0.47,spec.seatZ)

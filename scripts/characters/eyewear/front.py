@@ -7,6 +7,9 @@ from eyewear.mesh import Part, outline, stitch
 
 
 class Front:
+    tolerance = .105
+    temple_spread = 10
+
     def __init__(self, number, cut, *, maker=None, tint=None):
         self.number, self.cut = number, cut
         self.tint = tint or number
@@ -17,9 +20,9 @@ class Front:
             self.metal = "gold"
         elif number in (7, 20, 24):
             self.metal = "copper"
-        self.upper = outline(cut.upper)
+        self.upper = outline(cut.upper, self.tolerance)
         x, y = self.upper[-1]
-        self.lower = outline(f"M{x:g} {y:g} " + cut.lower)
+        self.lower = outline(f"M{x:g} {y:g} " + cut.lower, self.tolerance)
         self.rim = np.vstack((self.upper[:-1], self.lower))
         if cut.shield:
             assert self.upper[0, 0] == self.lower[-1, 0] == 0

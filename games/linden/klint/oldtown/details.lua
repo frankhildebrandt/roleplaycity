@@ -6,21 +6,70 @@ local stone, iron = M.exterior(M.concrete)+0x857a69, M.iron+0x303739
 local timber, slate = M.exterior(M.planks)+0x655245, M.roof+0x40464b
 local Details = {}
 
-function Details.roof(k,b,color)
+-- Louvre the two exposed ends of the roof, including roofs turned through ninety degrees.
+local function gable(k,b,p,side)
+    local half = (side and b.d or b.w)/2+0.14
+    local z = (side and b.w or b.d)/2+0.17
+    local run = math.sqrt(half^2+2.7^2)
+    local angle = math.deg(math.atan2(2.7,half))
+    for i=0,1 do
+        local face = k:at(0,b.h,0,i*180+(side and 90 or 0))
+        for s=-1,1,2 do
+            Paint.face(face,s*half/2,1.31,z,run,0.22,p.trim,-s*angle)
+        end
+        Paint.face(face,0,1.21,z,1.84,1.27,p.trim)
+        Paint.face(face,0,1.21,z+0.018,1.52,1.01,iron)
+        if k.detail==0 then
+            for j=-2,2 do Paint.face(face,0,1.21+j*0.18,z+0.046,1.51,0.072,0x64645b) end
+        end
+    end
+end
+
+function Details.roof(k,b,color,p)
     local w,h,d = b.w,b.h,b.d
     if b.style == "luxury" then
         Kit.spire(k,w+0.28,d+0.28,h,h+3.36,M.roof+0x465854)
         k:box(0,h-0.09,0,w+0.42,0.22,d+0.42,stone)
+    elseif b.style=="quay" and b.seed%3==2 then
+        Paint.sheet(k,0,h,0,w,d,slate)
+        if k.detail<2 then
+            k:box(0,h+0.21,0,w+0.52,0.47,d+0.52,p.trim)
+            k:box(0,h+0.88,d/2-0.18,w*0.65,0.89,0.62,color)
+            k:box(0,h+1.36,d/2-0.2,w*0.68,0.18,0.91,p.trim)
+            k:box(0,h+1.28,d/2-0.16,w*0.31,1.16,0.72,color)
+        end
     elseif b.style=="quay" or b.seed%4==0 then
-        Kit.gable(k,0,0,w+0.27,d+0.28,h,h+2.7,color,slate,b.seed%3==0)
+        local side = b.seed%3==0
+        Kit.gable(k,0,0,w+0.27,d+0.28,h,h+2.7,color,slate,side)
+        if k.detail<2 then gable(k,b,p,side) end
     else
         k:box(0,h,0,w+0.28,0.36,d+0.28,slate)
         if b.seed%3 == 1 then k:box(-w/5,h+0.87,0,w/3,1.74,d*0.52,color) end
     end
     k:box(w/4,h+0.96,-d/4,0.89,3.22,1.13,color)
     if k.detail > 1 then return end
-    k:box(0,h-0.32,0,w+0.31,0.19,d+0.31,stone)
+    k:box(0,h-0.15,0,w+0.69,0.32,d+0.69,p.trim)
     k:box(w/4,h+2.63,-d/4,1.07,0.19,1.32,iron)
+end
+
+-- Alternating stair flights face the open yard. Folded rails keep the ground passage clear.
+function Details.escape(k,b,z)
+    local depth = 0.94
+    local face = k:at(0,0,z+depth)
+    for i=2,b.floors do
+        local y = 4.24+(i-2)*3.1
+        local s = i%2==0 and 1 or -1
+        face:box(0,y,-depth/2,4.52,0.12,depth,iron)
+        Paint.face(face,0,y+1,0,4.5,0.091,iron)
+        for j=-4,4 do Paint.face(face,j*0.55,y+0.49,0,0.067,1,iron) end
+        if i<b.floors then
+            Paint.face(face,0,y+1.55,-0.21,4.49,0.18,iron,44*s)
+            Paint.face(face,0,y+2.48,-0.21,4.49,0.071,iron,44*s)
+            if k.detail==0 then
+                for j=-6,6 do Paint.face(face,s*j*0.24,y+1.55+j*0.233,-0.13,0.31,0.081,iron) end
+            end
+        end
+    end
 end
 
 -- Platforms over the front door leave the full pavement clear below them.
@@ -36,8 +85,10 @@ function Details.balcony(k,b)
             end
             if b.style == "estate" then
                 k:box(0,y+0.49,z+0.9,w,0.81,0.12,M.iron+0x5d645e)
-            else
+            elseif k.detail==0 then
                 for j = -6,6 do k:box(j*w/12,y+0.52,z+0.96,0.04,0.96,0.04,iron) end
+            else
+                for j=-3,3 do Paint.face(k,j*w/6,y+0.52,z+0.96,0.069,0.96,iron) end
             end
         end
     end
@@ -49,7 +100,7 @@ function Details.hoist(k,b)
     k:box(0,h-0.06,z+1.12,0.23,0.22,2.77,timber)
     k:rod(0,h-1.42,z,0,h-0.12,z+1.91,0.085,iron)
     k:rod(0,h-0.12,z+2.17,0,h-1.95,z+2.17,0.029,iron)
-    k:loop(0,h-2.04,z+2.17,0.099,0.16,0.023,iron,true)
+    if k.detail==0 then k:loop(0,h-2.04,z+2.17,0.099,0.16,0.023,iron,true) end
     for i = 2,b.floors do
         local y = 5.46+(i-2)*3.1
         k:box(0,y,z+0.19,2.23,2.62,0.21,timber)

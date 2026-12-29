@@ -55,6 +55,13 @@ stop("klintruby", "Ruby Alley", "Rotlichtbezirk von Slate Row", -233, 11872)
 
 stop("klintfield", "Ironhook Field", "Öffentlicher Vorplatz am Terminal", 84, 13045, math.pi)
 
+stop("klintcentral", "Klint Central", "ZOB am Ravenmere Park", 264, 12049)
+stop("klintdepot", "Eastbank Depot", "Busbetriebshof in Spindle Yard", 1032, 12088, math.pi)
+
+for _, site in ipairs(require("games.linden.klint.stores")) do
+    Plan.stops[#Plan.stops+1] = site
+end
+
 function Plan.district(x, z)
     if x < 300 and z >= 13032 then return "Ironhook Field", "quay" end
     if z > 12500 then
@@ -77,6 +84,19 @@ function Plan.block(x, z)
     for _, b in ipairs(Plan.blocks) do
         if x > b.left and x < b.right and z > b.top and z < b.bottom then return b end
     end
+end
+
+function Plan.quadrant(x,z)
+    return (x-408)%96==24 and -1 or 1, (z-11784)%96==24 and -1 or 1
+end
+
+function Plan.transitLot(x,z)
+    if math.abs(x-264)==24 and math.abs(z-12024)==24 then return "station" end
+    if math.abs(x-1032)==24 and math.abs(z-12120)==24 then return "depot" end
+end
+
+function Plan.freightLot(x,z)
+    return x<=-288 and z>=11904 and z<=12048
 end
 
 function Plan.deck(x, z)

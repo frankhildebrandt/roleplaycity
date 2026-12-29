@@ -4,9 +4,16 @@ local Panel = require("games.linden.character.accessories.mask_panel")
 local cuts = require("games.linden.character.accessories.mask_patterns")
 local Mesh = require("games.linden.character.accessories.mesh")
 local Masks = require("games.linden.character.accessories.mask_layers")
-local veil = require("games.linden.character.accessories.mask_veil")
-local leaves = require("games.linden.character.accessories.mask_leaves")
 local abs = math.abs
+
+local shells = {
+    [Masks.veil] = require("games.linden.character.accessories.mask_veil"),
+    [Masks.theatre] = require("games.linden.character.accessories.mask_leaves"),
+    [Masks.domino] = require("games.linden.character.accessories.kaizeug.domino"),
+    [Masks.cage] = require("games.linden.character.accessories.kaizeug.cage"),
+    [Masks.shield] = require("games.linden.character.accessories.kaizeug.shield"),
+    [Masks.snorkel] = require("games.linden.character.accessories.kaizeug.snorkel"),
+}
 
 local colors = {
     [2] = {0x283344, 0x141d2e, 0x3c495e},
@@ -26,8 +33,8 @@ end
 
 local mask = Mesh.cached(function(mesh, look, far)
     local style = look.mask
-    if Masks.coversHat(look) then
-        if style == Masks.veil then veil(mesh, look, far) else leaves(mesh, look, far) end
+    if shells[style] then
+        shells[style](mesh, look, far)
         if mesh.geometry.smooth then mesh.geometry:smooth(45) end
         return
     end
@@ -66,13 +73,15 @@ local mask = Mesh.cached(function(mesh, look, far)
     end
 end)
 
--- Fit the leaf mask to the bridge of the nose and the beekeeper's veil around the suit collar.
+-- Known shells ignore saved frames. Keep the nose, jaw and beekeeper's collar in their respective fits.
 local function key(look, far)
-    if Masks.coversHat(look) then
-        local stage = look.mask == Masks.theatre
+    if shells[look.mask] then
+        local nose = Masks.eyesOnly(look) or look.mask == Masks.snorkel
+        local strap = look.mask == Masks.domino or Masks.harness(look)
         return string.char(look.body, look.mask, far and 1 or 0, look.profile, look.shape,
-                           stage and look.depth or 0, stage and look.bridge or 0,
-                           Masks.highCollar(look) and 1 or 0)
+                           nose and look.depth or 0, nose and look.bridge or 0,
+                           look.mask == Masks.cage and look.chinHeight or 0, Masks.highCollar(look) and 1 or 0,
+                           strap and look.hair == 9 and 1 or 0)
     end
     return string.char(look.body, look.mask, far and 1 or 0, look.profile or 1, look.shape or 5,
                        look.cheeks or 5, look.bones or 4, look.jaw or 4, look.depth or 4,

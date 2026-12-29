@@ -16,6 +16,7 @@ end
 
 -- A moving leaf keeps its own collider even when its doorway is open.
 local function collider(world, box)
+    if world.labor and world.labor.hidden[box.object] then return end
     if world.dynamic and world.dynamic.hidden[box.object] then return end
     return (world.poses and world.poses[box]) or (not world.open[box.id] and box)
 end
@@ -29,6 +30,7 @@ function World:solids(left, back, right, front, visit)
         end
     end)
     if hit then return true end
+    if self.labor and self.labor:visit(left, back, right, front, visit) then return true end
     if self.dynamic and self.dynamic:visit(left, back, right, front, visit) then return true end
     return false
 end

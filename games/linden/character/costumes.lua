@@ -13,6 +13,10 @@ Costumes.names = {
     "Blütentanz", "Nordlicht", "Nachtfalter", "Drachenflug", "Bär", "Giraffe", "Pailletten-Einhorn",
     "Deckwache · Bordoverall", "Hubkolben · Werkoverall", "Zimmerklar · Serviceoverall", "Logenplatz · Smokingoverall",
     "Spülgang · Wasch-Overall", "Pollengold · Imkeranzug",
+    "Kielnaht · Schweißeroverall", "Richtschnur · Zimmermann", "Passhöhe · Kombüsenkoch",
+    "Stegruf · Rettungsdienst", "Auslaufrunde · Rennkombi", "Lichtfächer · Bühnenanzug",
+    "Eilfach · Kurieranzug", "Reusengang · Wathose", "Bodengriff · Ringertrikot",
+    "Betonwelle · Kapuzenoverall",
 }
 
 Costumes.heads = {"Automatisch", "Ohne Tierkopf", Costumes.names[17], Costumes.names[18], Costumes.names[19]}
@@ -25,6 +29,7 @@ local accents = {
     false, {2, 1}, {5, 6}, {3, 2}, {16, 7}, {7, 6}, {2, 6}, {9, 3}, {15, 16}, {10, 14},
     {7, 1}, {7, 6}, {10, 16}, {13, 14}, {7, 3}, {8, 3}, {2, 6}, {6, 7}, {13, 14},
     {24, 30}, {53, 30}, {2, 85}, {62, 23}, {24, 30}, {61, 30},
+    {39, 30}, {2, 30}, {30, 2}, {24, 30}, {66, 30}, {61, 30}, {60, 30}, {32, 30}, {2, 30}, {80, 30},
 }
 
 -- The extended palette also has shades close to both accents. Use ivory on those dark fabrics.
@@ -66,6 +71,7 @@ function Costumes.masked(look)
 end
 
 local coveralls = {[24] = "coveralls-trade-", [25] = "coveralls-revier-"}
+for cut = 26, 35 do coveralls[cut] = "coveralls-backbord-" end
 
 -- A separate animal head always lives in the original library, even over a coverall.
 local function library(look, coverall)
@@ -160,7 +166,7 @@ function Costumes.fit(look, add, parts, targets, animated, lowerSkin)
         return part
     end
     skin("costumeTrim" .. cut)
-    if not coverall then return skin("costumeLegs" .. cut) end
+    if not coverall or cut == 32 or cut == 34 then return skin("costumeLegs" .. cut) end
 end
 
 return Costumes

@@ -49,7 +49,7 @@ closeups.briefs = setmetatable({outfit = 8, top = 1, vest = 1, swimBottom = 1}, 
 
 -- A closed pullover masks the shirt. Tights have no cuff to display.
 local function closeup(view, look)
-    if view == "head" and Masks.coversHat(look) or view == "portrait" and look.mask == Masks.theatre then
+    if view == "head" and Masks.coversHat(look) or view == "portrait" and Masks.coversEyes(look) then
         return closeups.beard
     end
     if view == "arms" and Armwear.showsDress(look) then return end

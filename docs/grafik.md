@@ -6,6 +6,8 @@ Lua beschreibt, was leuchtet und woraus etwas besteht. Auswahl, Schatten und Zei
 
 Die Spielwelt nutzt [SDL GPU](https://wiki.libsdl.org/SDL3/CategoryGPU). Der Client fordert auf macOS **Metal** und auf Windows **Vulkan** an. Der [Launcher](betrieb.md) zeichnet sein eigenes Fenster mit AppKit auf macOS und GDI+ unter Windows. Er kann einen fehlgeschlagenen Spielstart auch ohne OpenGL oder ein funktionierendes 3D-Gerät melden. Der dedizierte Server braucht keine Grafikkarte.
 
+Unter Windows benötigt der Client das in [vcpkg.json](../vcpkg.json) aktivierte Feature `sdl3[vulkan]`. Der CTest `gpu-driver` führt `roleplaycity check3d driver` aus und prüft direkt im Client, ob SDL den vorgesehenen Grafiktreiber enthält. Das geht auch ohne Grafikkarte. Beim Packen muss das Feature für `x64-windows-static` installiert sein. Den tatsächlichen Fensterstart prüfst du auf dem Zielrechner mit `roleplaycity check3d display` aus dem Quellverzeichnis.
+
 Die [Lua-Schnittstelle](../native/graphics/renderer_binding.hpp) bleibt auf beiden Plattformen gleich. Materialien, Licht, Spiegelungen, Figuren, Schrift und die Bildfilter verwenden vorbereitete Shader. Mit `python3 scripts/shaders/compile.py` entstehen aus den GLSL-Quellen SPIR-V und Metal-Quelltext. Die [Bauanleitung](../scripts/shaders/README.md) erklärt Werkzeuge und Prüfsummen. Das signierte Weltpaket enthält beide Formate. Änderungen an der C++-Schnittstelle erfordern weiterhin einen neuen Client.
 
 Für einen direkten Vergleich mit der alten Darstellung in einem eigenen Build-Verzeichnis mit `-DRPC_OPENGL_REFERENCE=ON` konfigurieren. Der Schalter `-DRPC_TEST_VULKAN=ON` erlaubt auf macOS einen eigenen Vulkan-Testbuild mit installiertem Vulkan-Loader und MoltenVK. Damit lässt sich der SPIR-V-Pfad vorab prüfen. Tests auf echter Windows-Hardware bleiben erforderlich.
@@ -96,7 +98,7 @@ g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
 
 **Fahrzeuge** haben getönte Scheiben aus [glass.lua](../games/linden/vehicles/glass.lua). Jede Fläche zeigt nur nach außen, am Steuer liegt deshalb nichts vor dem Blick auf die Straße. Ab der dritten Detailstufe ist das Glas deckend. Zwanzig geparkte Autos kosteten mit Scheiben bis zu 0,15 ms mehr.
 
-**Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und die Fenster aller Häuser mit Eingang haben klares Glas. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Dort stehen auch Obergeschosse ohne eigenen Eingang. Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
+**Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und Fenster begehbarer Häuser können klares Glas haben. Die Waschräume und WC-Kabinen am Flughafen behalten durchgehende, undurchsichtige Türfüllungen. In der Klinik schützt Folie die Umkleide und die Patientenzimmer vor Einblicken. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Dort stehen auch Obergeschosse ohne eigenen Eingang. Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
 
 ### Leuchtende Schriftzüge
 
@@ -132,7 +134,7 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Wolken mit Volumen | Haufenwolken mit hellen Rändern und dunkler Unterseite | +0,1 bis +0,3 ms |
 | Sonnenstrahlen | Strahlen zwischen Bäumen, Häusern und Wolken | +0,6 bis +0,8 ms |
 | Dampf und Rauch | Schwaden über Schornsteinen und Gullys | bis +0,1 ms |
-| Augen gewöhnen sich ans Licht | Die Belichtung folgt der Helligkeit des Bilds | +0,1 ms |
+| Belichtung anpassen | Die Belichtung folgt der Helligkeit des Bilds | +0,1 ms |
 
 Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar. Umgebungs- und Wolkenschatten, Hautlicht und Abpralllicht kamen später dazu und wurden genauso in `stadt`, `cafe`, `personen-nacht` und `nebel` gemessen, die Spiegelungen in `cafe`, `stadt`, `kanal`, `ausstellung`, `salon-tag` und `nebel`, die Sonnenstrahlen in `nebel` und `stadt`, der Dampf in `gully-tag`, `gully-regen`, `raeucherei` und `stadt`, die Augenanpassung in `cafe`, `stadt` und `nebel`, die Wolken in `himmel-mittag`, `himmel-wolken`, `gipfel`, `stadt` und `baudi-aussen`.
 
@@ -204,9 +206,21 @@ Die Suche läuft in Viertelgröße mit vier Richtungen je Punkt. [bounce_blur.fs
 
 Das Verfahren kennt nur, was im Bild ist. Dreht sich eine Wand aus dem Bild, nimmt ihre Farbe über mehrere Grad ab. Licht von Flächen hinter der Kamera fehlt. Ab 42 m Entfernung blendet der Effekt aus und endet bei 70 m. Ohne HDR ist er abgeschaltet.
 
+### Bedienung bei wenig Platz
+
+**O → Licht** zeigt alle 15 Einstellungen, wenn die Fensterhöhe dafür reicht. In kleinen Fenstern teilt sich die Liste in **Bild & Himmel** und **Lichtdetails**. Die Volumenwolken stehen im ersten Bereich. Im zweiten findest du unter anderem Glas, ferne Lichter, Dampf und Belichtung. Mit den Pfeiltasten kannst du die Grenze zwischen beiden Bereichen in beiden Richtungen überqueren. Der Hinweis unten beschreibt die ausgewählte Einstellung.
+
+Die fünf neuen Schalter folgen in gespeicherten Profilen auf die Einstellung für räumliche Stimmen. Beim Laden eines älteren Profils bleiben Mikrofon und Kopfhörerwahl erhalten. Im Profil **Niedrig** sind die fünf Effekte aus. Der Fotomodus kann sie für ein einziges Bild mit **U** einschalten.
+
+### Tiefenunschärfe
+
+Unter **O → Effekte → Tiefenunschärfe** bestimmst du die Stärke. In der Außenansicht bleibt deine Figur auch auf **Maximal** scharf. Der Autofokus schaut an dir vorbei. Zwischen deinen Armen und dem Körper bleibt die Welt in der passenden Schärfe. In der Ego-Ansicht und im Spiegel gilt die normale Entfernung zum Motiv.
+
+[Die Kamera](../engine/client/scene.lua) kennzeichnet beim Zeichnen die eigene Figur. [Die Linse](../shaders/post_lens.glsl) nimmt nur ihre sichtbaren Pixel von der Tiefenunschärfe aus. Bewegungsunschärfe und Rauschwirkung bleiben unabhängig einstellbar.
+
 ### Spiegelungen auf Glas und Lack
 
-Mit **O → Licht → Spiegelungen auf Glas und Lack** zeigt ein Autodach nachts die erleuchteten Fenster gegenüber, und ein polierter Boden spiegelt Möbel und Lampen. [echoes.glsl](../shaders/echoes.glsl) verfolgt den gespiegelten Strahl durch das Bild des vorigen Frames. [echo.fs](../shaders/echo.fs) hebt dafür das Licht und die Entfernung in halber Größe auf. Raue Flächen lesen eine kleinere Stufe davon und spiegeln deshalb unscharf. Ab einer Rauheit von 0,55 entfällt die Suche.
+Mit **O → Licht → Glas und Lack spiegeln** zeigt ein Autodach nachts die erleuchteten Fenster gegenüber, und ein polierter Boden spiegelt Möbel und Lampen. [echoes.glsl](../shaders/echoes.glsl) verfolgt den gespiegelten Strahl durch das Bild des vorigen Frames. [echo.fs](../shaders/echo.fs) hebt dafür das Licht und die Entfernung in halber Größe auf. Raue Flächen lesen eine kleinere Stufe davon und spiegeln deshalb unscharf. Ab einer Rauheit von 0,55 entfällt die Suche.
 
 Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
 
@@ -214,7 +228,7 @@ Autolack hat das Material `lacquer` mit der Kennung `0x3d`. Der Klarlack und die
 
 ### Spiegel an der Wand
 
-In Salon, Umkleiden, Bädern und Garderobe siehst du dich im Spiegel, dazu den Raum hinter dir und alle anderen Personen. Das gehört zu **O → Grafik → Spiegelungen** und kommt ohne HDR aus. Auf **Niedrig** bleibt die gemalte Spiegelfläche.
+In Salon, Umkleiden, Bädern und Garderobe siehst du dich im Spiegel, dazu den Raum hinter dir und alle anderen Personen. Das gehört zu **O → Grafik → Spiegelungen** und kommt ohne HDR aus. Mit **Spiegelungen → Aus** bleibt die gemalte Spiegelfläche.
 
 Eine zweite Kamera steht spiegelbildlich hinter der Wand und schaut durch das Glas zurück. Sie zeichnet nur den Ausschnitt, den der Spiegel im Bild einnimmt. Damit ist das Spiegelbild so fein wie die übrige Szene, auch bei flachem Blick entlang der Wand. [looking_glass.hpp](../native/graphics/looking_glass.hpp) berechnet Projektion und Bildgröße, [looking_glass.glsl](../shaders/looking_glass.glsl) setzt das Bild auf das Glas.
 
@@ -331,7 +345,7 @@ Mit **O → Welt → Sonnenstrahlen** bleibt die Luft im Schatten von Bäumen, H
 
 ### Augen gewöhnen sich ans Licht
 
-Mit **O → Licht → Augen gewöhnen sich ans Licht** wird ein dunkler Raum nach dem Eintreten allmählich heller, und die Straße blendet beim Hinaustreten kurz. [meter.fs](../shaders/meter.fs) verkleinert das Licht der Szene auf 16 × 9 Punkte und mittelt die Helligkeit in Verdopplungen. Sehr helles Licht zählt dabei nicht mehr als eine sonnige Wand, sonst zöge eine einzelne Lampe das ganze Bild mit. [iris.fs](../shaders/iris.fs) nähert die Belichtung diesem Wert an, an Helles in etwa einer Sekunde, an Dunkles doppelt so langsam.
+Mit **O → Licht → Belichtung anpassen** wird ein dunkler Raum nach dem Eintreten allmählich heller, und die Straße blendet beim Hinaustreten kurz. [meter.fs](../shaders/meter.fs) verkleinert das Licht der Szene auf 16 × 9 Punkte und mittelt die Helligkeit in Verdopplungen. Sehr helles Licht zählt dabei nicht mehr als eine sonnige Wand, sonst zöge eine einzelne Lampe das ganze Bild mit. [iris.fs](../shaders/iris.fs) nähert die Belichtung diesem Wert an, an Helles in etwa einer Sekunde, an Dunkles doppelt so langsam.
 
 Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wetter. Deshalb bleibt das Bild draußen fast unverändert. Am Tag kann es um gut eine halbe Blende heller werden. Nachts wird es nie heller, nur ein hell erleuchteter Raum um eine Viertelblende dunkler. Nach einem Sprung auf der Karte gilt sofort der neue Wert. Messung und Ergebnis bleiben auf der Grafikkarte, der Prozessor wartet nicht darauf. Anprobe, Studio und Menüs haben keine Kamera in der Welt und behalten ihr Licht.
 
@@ -461,6 +475,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
 - `bounce` prüft, dass eine rote Wand den Schatten neben sich färbt und eine graue nicht, dass offener Boden gleich bleibt und dass die Farbe beim Drehen der Kamera nicht springt.
 - `mirrors` prüft, dass Lack eine rote Wand spiegelt und matter Boden nicht, und dass das Spiegelbild weich verschwindet, wenn die Wand das Bild verlässt.
+- [`focus`](../tests/focus.lua) vergleicht zwei gleich weit entfernte Figuren mit und ohne Tiefenunschärfe, tauscht die eigene Figur und wechselt in die Ego-Ansicht. Mit `check3d focus <Ordner> proof` speichert der Test die Vergleichsbilder in einem vorhandenen Ordner.
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.

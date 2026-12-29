@@ -86,7 +86,7 @@ function Avatar:animate(player, time, actors, world)
     motion.vehicle = nil
     if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
-    if actors then player.eyeY = motion.eyeY end
+    if actors then player.eyeY, player.earY = motion.eyeY, motion.ground + motion.eyeY end
     if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end
 end
 
@@ -102,7 +102,7 @@ function Avatar:grip(body)
     return limit(x-body.x, .13), limit(y+rise-body.y, .19+rise), limit(z-body.z, .13)
 end
 
-function Avatar:draw(renderer, player, time, distance)
+function Avatar:draw(renderer, player, time, distance, owner)
     local motion = self.motion
     local height = motion.ground + motion.offset
     -- Allow for outstretched limbs, long hair and held props even at the edge of a shadow cascade.
@@ -110,7 +110,7 @@ function Avatar:draw(renderer, player, time, distance)
         and not renderer:visible(motion.x, height + 0.9, motion.z, 3.0 * motion.scale) then return end
     renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale,
-                  player.wetness and player.wetness.amount or 0)
+                  player.wetness and player.wetness.amount or 0, owner)
     self.batch:draw(renderer, not distance or distance < 7)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end

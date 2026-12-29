@@ -101,6 +101,7 @@ local folds = {[54] = true, [61] = true, [71] = true, [78] = true, [79] = true,
                [104] = true, [106] = true, [107] = true, [108] = true, [109] = true, [110] = true, [113] = true}
 local revier = {114, 115, 117, 118, 119}
 for _, cut in ipairs(revier) do folds[cut] = true end
+for _, cut in ipairs({120, 125, 127, 130, 133, 135, 138, 141, 144}) do folds[cut] = true end
 
 -- Test the cowl and bow blouses as well as a flat shirt under each kind of fastening.
 local function sample(body, slot, cut, shape)
@@ -120,7 +121,7 @@ local function sample(body, slot, cut, shape)
             items[#items + 1] = {look = layered, center = center, label = label .. " top " .. top}
         end
     end
-    if not shape and (cut == 5 or cut == 54 or cut == 79) then
+    if not shape and (cut == 5 or cut == 54 or cut == 79 or cut == 120 or cut == 135 or cut == 138) then
         local blouse = outfit(body, slot, cut, shape)
         blouse.top = 31
         local lateral = body == 1 and 0.071 or 0.060
@@ -128,7 +129,7 @@ local function sample(body, slot, cut, shape)
             covered[#covered + 1] = {look = blouse, center = shoulder + 0.083,
                 label = label .. " shoulder " .. offset, offset = offset}
         end
-    elseif cut == 61 or cut == 71 or cut == 78 then
+    elseif cut == 61 or cut == 71 or cut == 78 or cut == 125 or cut == 133 or cut == 141 then
         covered[#covered + 1] = {look = look, center = shoulder - 0.225,
             label = label .. " side seam", yaw = 1.255, offset = -0.016}
     elseif cut == 96 then
@@ -142,30 +143,32 @@ for body = 1, 2 do
     for _, shape in ipairs({false, "slim", "broad"}) do
         for _, id in ipairs({54, 67, 79, 104, 106, 107, 108, 109, 110, 113}) do gesture(body, id, shape) end
         for _, id in ipairs(revier) do gesture(body, id, shape) end
+        for id = 120, 145 do
+            if id ~= 128 and id ~= 139 then gesture(body, id, shape) end
+        end
         for _, slot in ipairs({"jacket", "coat"}) do
             for cut = 2, Look.limits[slot] do sample(body, slot, cut, shape) end
         end
     end
 end
 
-for first = 1, #items, page do
-    for choice = 1, 2 do
-        local a, b = capture(items, first, choice, 8), capture(items, first, choice, 12)
-        for i = 1, math.min(page, #items - first + 1) do
-            local pixels = difference(a, b, i)
-            local visible = choice == 1 and pixels > 80 or choice == 2 and pixels == 0
-            assert(visible, ("%s closure %d changed %d pixels"):format(items[first+i-1].label, choice, pixels))
+-- Only an open placket exposes the shirt. Shoulders and side seams stay opaque in either position.
+local function check(probes, front)
+    for first = 1, #probes, page do
+        for choice = 1, 2 do
+            local a, b = capture(probes, first, choice, 8), capture(probes, first, choice, 12)
+            local exposed = front and choice == 1
+            for i = 1, math.min(page, #probes - first + 1) do
+                local pixels = difference(a, b, i)
+                local label = probes[first + i - 1].label
+                assert(exposed and pixels > 80 or not exposed and pixels == 0,
+                       ("%s closure %d changed %d pixels"):format(label, choice, pixels))
+            end
         end
     end
 end
 
--- The blouse stays underneath both shoulders and the side seams, even with the front open.
-assert(#covered <= page)
-for choice = 1, 2 do
-    local a, b = capture(covered, 1, choice, 8), capture(covered, 1, choice, 12)
-    for i, item in ipairs(covered) do
-        assert(difference(a, b, i) == 0, item.label)
-    end
-end
+check(items, true)
+check(covered, false)
 assert(not window.visible() and #items > 0)
 print(("PASS closure | %d fronts, %d side and shoulder probes, hand motions on both rigs"):format(#items, #covered))

@@ -3,10 +3,12 @@ local Clothing = {}
 
 -- Indices are shared by the editor, rendering and saved characters. Append new choices deliberately.
 local wrist = {"Frei", "Armbanduhr", "Lederband", "Armreif", "Doppelniete", "Festmacher", "Spätschicht", "Séparée",
-               "Nullzeit", "Nachtpass", "Apfelblüte", "Schaumsaum"}
+               "Nullzeit", "Nachtpass", "Apfelblüte", "Schaumsaum",
+               "Logenuhr", "Zugöse", "Schichtholz", "Querbolzen"}
 local ear = {"Frei", "Stecker", "Creole", "Anhänger"}
 local ring = {"Frei", "Silber", "Gold", "Schwarz", "Sechskant", "Drahtrest", "Lichtpunkt", "Türsiegel",
-              "Wellenritt", "Vollpegel", "Jawort", "Triebspitze"}
+              "Wellenritt", "Vollpegel", "Jawort", "Triebspitze",
+              "Blaue Stunde", "Kieferbruch", "Kugellauf", "Achtknoten"}
 Clothing.labels = {
     outfit = {"Hemd", "Steppjacke", "Sakko", "T-Shirt", "Sweatshirt", "Streifenhemd", "Latz & Shirt", "Unterhemd"},
     trousers = {"Jeans", "Denim", "Anzughose", "Freizeithose", "Chino", "Stoffhose", "Arbeitshose", "Ohne Hose"},
@@ -17,7 +19,8 @@ Clothing.labels = {
     socks = {"Anthrazit", "Weiß", "Marine gestreift", "Ohne Socken",
              "Deichfaden · Bootssocke", "Krachgarn · Ska", "Taktstrom · Puls", "Molenklub · Raute"},
     neck = {"Frei", "Kette", "Halstuch", "Schal", "Nadelbruch", "Lotsenknoten", "Lichttreppe", "Türgold",
-            "Strandfeuer", "B-Seite", "Wildbau", "Waldlicht"},
+            "Strandfeuer", "B-Seite", "Wildbau", "Waldlicht",
+            "Nachtkrawatte", "Hausverbot", "Kickflip", "Wurfanker"},
     hat = {"Keine", "Cap", "Mütze", "Hut"},
     glasses = {"Keine", "Schwarz", "Lesebrille", "Rund"},
     mask = {"Keine", "Stoffmaske", "Medizinisch", "Bandana"},

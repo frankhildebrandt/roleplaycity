@@ -43,11 +43,11 @@ return function(k,p)
     if p.clear then rail(1) end
     if p.pier then
         local column = k:at(x,0,z,yaw)
-        column:box(0,(y-17)/2,0,2.52,y+15,2.74,base)
-        column:box(0,y-1.27,0,2.82,0.76,4.27,stone)
+        column:bevel(0,(y-17)/2,0,2.52,y+15,2.74,base,0.112)
+        column:bevel(0,y-1.27,0,2.82,0.76,4.27,stone,0.092)
         if k.detail < 2 then
-            column:box(0,-2.78,0,2.63,1.6,2.86,iron)
-            column:box(0,y-1.68,0,2.66,0.18,3.54,oxide)
+            column:bevel(0,-2.78,0,2.63,1.6,2.86,iron,0.104)
+            column:bevel(0,y-1.68,0,2.66,0.18,3.54,oxide,0.04)
         end
     end
 end

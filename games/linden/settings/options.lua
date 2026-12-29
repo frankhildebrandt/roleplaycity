@@ -19,30 +19,30 @@ Options.pages = {
     }, {
         {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
-        {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen, braucht den Bildaufbau HDR"},
+        {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen. Braucht HDR."},
         {"relief", "Tiefe in Stein und Kies", switch, 2, "Fugen und Steine verdecken sich aus der Nähe gegenseitig"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
-        {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
+        {"focus", "Tiefenunschärfe", strength, 1, "Deine Figur bleibt in der Außenansicht scharf"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
         {"flashes", "Blitzlicht", {"Gedämpft", "Voll"}, 2, "Gedämpft zeigt bei Gewitter ein ruhiges Glimmen statt Blitzen"},
         {"vision", "Rauschwirkung", {"Reduziert", "Voll"}, 2, "Reduziert zeigt nur Farben ohne Bewegung"},
     }, {
         {"hdr", "Bildaufbau", {"Effizient", "HDR"}, 2, "Effizient schaltet Schein, Stimmung und Kegel ab"},
-        {"highlights", "Lichter heller als Weiß", switch, 1, "Lampen, Sonne und Glanz auf HDR-Displays, braucht den Bildaufbau HDR"},
+        {"highlights", "Lichter heller als Weiß", switch, 1, "Lampen, Sonne und Glanz auf HDR-Displays. Braucht Bildaufbau HDR."},
         {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein", "Ultra"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
         {"grading", "Farbstimmung", switch, 2, "Nach Tageszeit, Wetter und Ort"},
         {"shafts", "Lichtkegel", {"Aus", "Ein", "Ultra"}, 2, "Laternen, Scheinwerfer und Leuchtturm"},
-        {"iris", "Augen gewöhnen sich ans Licht", switch, 2, "Räume hellen nach und nach auf, braucht den Bildaufbau HDR"},
-        {"bounce", "Farbiges Abpralllicht", switch, 2, "Eine rote Wand färbt den Boden daneben, braucht den Bildaufbau HDR"},
-        {"mirrors", "Spiegelungen auf Glas und Lack", switch, 2, "Zeigen, was im Bild zu sehen ist, braucht den Bildaufbau HDR"},
-        {"skyline", "Lichter in der Ferne", switch, 2, "Laternen und Lichtschein ferner Orte, braucht den Bildaufbau HDR"},
+        {"iris", "Belichtung anpassen", switch, 2, "Die Augen gewöhnen sich an dunkle Räume. Braucht HDR."},
+        {"bounce", "Farbiges Abpralllicht", switch, 2, "Eine rote Wand färbt den Boden daneben. Braucht HDR."},
+        {"mirrors", "Glas und Lack spiegeln", switch, 2, "Spiegelt die sichtbare Umgebung auf glatten Flächen. Braucht HDR."},
+        {"skyline", "Lichter in der Ferne", switch, 2, "Zeigt nachts den Lichtschein ferner Orte. Braucht HDR."},
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
     }, {
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
-        {"billows", "Wolken mit Volumen", switch, 2, "Türmen sich auf und leuchten am Rand, braucht den Bildaufbau HDR"},
-        {"sunrays", "Sonnenstrahlen", switch, 2, "Zwischen Bäumen, Häusern und Wolken, braucht den Bildaufbau HDR"},
-        {"steam", "Dampf und Rauch", switch, 2, "Über Schornsteinen und Gullys, braucht den Bildaufbau HDR"},
-        {"tracks", "Spuren am Boden", switch, 2, "Fußabdrücke, nasse Schritte und Reifen, braucht den Bildaufbau HDR"},
+        {"billows", "Wolken mit Volumen", switch, 2, "Helle Ränder und dunkle Unterseiten. Braucht HDR."},
+        {"sunrays", "Sonnenstrahlen", switch, 2, "Zwischen Bäumen, Häusern und Wolken. Braucht HDR."},
+        {"steam", "Dampf und Rauch", switch, 2, "Steigt aus Schornsteinen und Gullys auf. Braucht HDR."},
+        {"tracks", "Spuren am Boden", switch, 2, "Fußabdrücke, nasse Schritte und Reifen. Braucht HDR."},
         {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
         {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
@@ -60,6 +60,8 @@ Options.pages = {
         {"footsteps", "Schritte", volume, 7, "Eigene Schritte, Landungen und Personen in der Nähe"},
         {"traffic", "Fahrzeuge", volume, 6, "Motoren, Fahrbahn, Bremsen und Autotüren"},
         {"interaction", "Aktionen", volume, 7, "Türen, Gegenstände und Inventar"},
+        {"spatial", "Stimmen im Raum", {"3D-Kopfhörer", "Lautsprecher"}, 1,
+         "3D gibt Richtung und Höhe wieder. Anrufe bleiben mittig."},
     },
 }
 
@@ -68,8 +70,9 @@ local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
-    "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "mirrors", "skyline",
-    "steam", "iris", "billows", "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
+    "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "spatial",
+    "mirrors", "skyline", "steam", "iris", "billows",
+    "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -103,6 +106,13 @@ local function defaults()
     return values
 end
 
+-- A low profile from before an effect must not start it. The effects since 2026.12.46 follow the digit for voices.
+local function keepLow(values, known)
+    for i = math.max(known, 35) + 1, #saved do
+        values[saved[i]] = Presets.lowest(saved[i]) or values[saved[i]]
+    end
+end
+
 function Options.read(code)
     local values = defaults()
     if type(code) ~= "string" then return values end
@@ -118,6 +128,7 @@ function Options.read(code)
         if not extended and key == "limit" and n == 5 then n = 9 end
         values[key] = n
     end
+    if extended and values.hdr == 1 and values.detail == 1 then keepLow(values, #code) end
     return values
 end
 

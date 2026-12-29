@@ -12,21 +12,21 @@ local function checkPart(part, name, look)
     assert(part.accent == Fabrics.palette[look.stockingsColor])
     assert(part.variant < 0 and part.variant % 64 == 0)
     local fields = -part.variant / 64
-    assert(fields % 32 + 1 == look.stockings)
-    assert(math.floor(fields / 32) % 16 + 16 * math.floor(fields / 131072) + 1 == look.stockingsPrint)
+    assert(fields % 32 + 32 * math.floor(fields / 1048576) + 1 == look.stockings)
+    assert(math.floor(fields / 32) % 16 + 16 * (math.floor(fields / 131072) % 8) + 1 == look.stockingsPrint)
     assert(math.floor(fields / 512) % 2 + 1 == look.body)
     assert(math.floor(fields / 1024) % 8 + 1 == (look.stockingsWeave or 1))
     assert(math.floor(fields / 8192) % 16 + 1 == (look.stockingsCuff or 1))
 end
 
 -- A saved look with no stocking fields must be indistinguishable from an explicit opt-out.
-for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 28}}) do
+for _, look in ipairs({{}, {stockings = 1}, {stockings = 0}, {stockings = 36}}) do
     local part = skin("legs")
     Stockings.fit(look, part, nil)
     assert(part.kind == 1 and part.accent == nil and part.variant == 0)
 end
 
-assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 27 and #Stockings.cuffs == 16)
+assert(Stockings.names[1] == "Keine Strümpfe" and #Stockings.names == 35 and #Stockings.cuffs == 16)
 assert(#Stockings.weaves == 6 and #Fabrics.colors == 128 and #Fabrics.palette == 128 and #Fabrics.prints == 128)
 
 local function checkWeaves(look, name)

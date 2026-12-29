@@ -269,8 +269,11 @@ function Wardrobe.fit(look, ink)
     local brow = brows[look.brows]
     add(brow, brow .. ".png", 5, color, eyes .. look.browHeight .. look.browTilt)
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
-    local masked = Outfit.masked(look) or look.mask == Masks.theatre
-    if beard.pack and (look.mask == 1 or masked) then drawn("beards", beard[4], beard.pack, beardColor, face) end
+    local covered = Outfit.masked(look)
+    local masked = covered or Masks.coversEyes(look)
+    if beard.pack and (look.mask == 1 or covered or Masks.eyesOnly(look)) then
+        drawn("beards", beard[4], beard.pack, beardColor, face)
+    end
     local frame = not masked and (look.eyewear or 1) == 1 and glasses[look.glasses - 1]
     if frame then
         local fit = head .. math.max(0, look.nose - 5) .. math.max(0, look.depth - 4)

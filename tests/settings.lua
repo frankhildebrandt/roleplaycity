@@ -7,9 +7,10 @@ local Settings = require("games.linden.settings")
 local controls = require("games.linden.controls")
 local originalInput, originalWindow, originalStorage = input, window, storage
 local event, changes, stored, failed = {}, {}, {}
+local width, height = 560, 420
 window = {
     focused = function() return not event.blur end, limit = function() end,
-    size = function() return 560, 420 end, headroom = function() return event.headroom or 1 end,
+    size = function() return width, height end, headroom = function() return event.headroom or 1 end,
 }
 storage = {
     read = function(k) return stored[k] end,
@@ -23,7 +24,7 @@ input = {
     end,
     pressed = function(k) return k == event.press end,
     down = function(k) return event.key == k end,
-    position = function() return 0, 0 end, clicked = function() return false end,
+    position = function() return event.x or 0, event.y or 0 end, clicked = function() return event.x ~= nil end,
     delta = function() return event.dx or 0, 0 end,
     wheel = function() return 0 end, mouse = function() return false end,
 }
@@ -67,8 +68,34 @@ step(key.left)
 assert(Presets.index(settings.draft) == 4)
 step(key.escape)
 assert(not settings.active and client.scene.applied.range == 2 and not client.quit)
+-- Both halves of a short light panel must address the same controls after resizing.
 step(key.f3)
-for _ = 1, 4 do step(key.tab) end
+step(key.tab)
+step(key.tab)
+local first = settings:layout()
+assert(first.offset == 0 and #first.rows == 8 and first.rows[1].h >= 20)
+local function click(area)
+    step(nil, {x = area.x + area.w - 8, y = area.cy})
+end
+click(first.sections[2])
+local second = settings:layout()
+assert(second.offset == 8 and #second.rows == 2 and settings.row == 9)
+click(second.rows[2])
+assert(settings.row == 10 and settings.draft.shadow == 3 and settings.draft.glow == 3)
+width, height = 1440, 900
+local full = settings:layout()
+assert(full.offset == 0 and #full.rows == 10 and not full.sections)
+click(full.rows[10])
+assert(settings.row == 10 and settings.draft.shadow == 4)
+width, height = 560, 420
+assert(settings:layout().offset == 8)
+click(settings:layout().sections[1])
+step(key.up)
+assert(settings.row == 10 and settings:layout().offset == 8)
+step(key.down)
+assert(settings.row == 1 and settings:layout().offset == 0)
+step(key.tab)
+step(key.tab)
 step(key.right)
 step(key.tab)
 step(key.right)
@@ -196,55 +223,61 @@ local beforeBounce = Options.read(Options.pack(beforeSkin):sub(1, 34))
 assert(beforeBounce.skin == 1 and beforeBounce.bounce == 2)
 beforeBounce.bounce = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeBounce))).film.bounce)
--- And for what glass and paint mirror, and for the lights of distant towns.
-local beforeMirrors = Options.read(Options.pack(beforeBounce):sub(1, 35))
-assert(beforeMirrors.bounce == 1 and beforeMirrors.mirrors == 2)
-beforeMirrors.mirrors = 1
-assert(not Options.graphics(Options.read(Options.pack(beforeMirrors))).film.mirrors)
-local beforeSkyline = Options.read(Options.pack(beforeMirrors):sub(1, 36))
-assert(beforeSkyline.mirrors == 1 and beforeSkyline.skyline == 2)
--- And for the smoke above the roofs and for the exposure of an eye.
-beforeSkyline.skyline = 1
-local beforeSteam = Options.read(Options.pack(beforeSkyline):sub(1, 37))
-assert(beforeSteam.skyline == 1 and beforeSteam.steam == 2)
-beforeSteam.steam = 1
-assert(not Options.graphics(Options.read(Options.pack(beforeSteam))).film.steam)
-local beforeIris = Options.read(Options.pack(beforeSteam):sub(1, 38))
-assert(beforeIris.steam == 1 and beforeIris.iris == 2)
-beforeIris.iris = 1
-assert(not Options.graphics(Options.read(Options.pack(beforeIris))).film.iris)
--- And for the height of the clouds.
-local beforeBillows = Options.read(Options.pack(beforeIris):sub(1, 39))
-assert(beforeBillows.iris == 1 and beforeBillows.billows == 2)
-beforeBillows.billows = 1
-assert(not Options.graphics(Options.read(Options.pack(beforeBillows))).film.billows)
+local beforeSpatial = Options.read(Options.pack(beforeBounce):sub(1, 35))
+assert(beforeSpatial.spatial == 1 and beforeSpatial.bounce == 1)
+beforeSpatial.spatial = 2
+local speakers = Options.read(Options.pack(beforeSpatial))
+assert(speakers.spatial == 2 and speakers.voice == beforeSpatial.voice and speakers.bounce == 1)
+-- Preserve the audio digit at the end of a real 2026.12.45 profile.
+local low45 = Options.read("U11132121131331211176767122111123112")
+assert(Presets.index(low45) == 1 and low45.voice == 3 and low45.spatial == 2)
+local photo = require("games.linden.photos.quality")({values = low45}, 16/9, true)
+assert(photo.film.mirrors and photo.film.skyline and photo.film.steam and photo.film.iris and photo.film.billows)
+assert(photo.scale == 1.5 and Presets.index(low45) == 1 and low45.spatial == 2)
+-- The same holds for effects that came after 2026.12.50.
+local low50 = Options.read("U1113212113133121117676712211112311211111")
+assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and low50.flashes == 2)
+local ultra45 = "U54432421131332423276767942142223222"
+local migrated = Options.read(ultra45)
+assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
+assert(Options.pack(migrated) == ultra45 .. "22222222221")
+local code = ultra45
+for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
+    local v = Options.read(code)
+    assert(v[effect] == 2 and Options.graphics(v).film[effect], effect)
+    code = code .. "1"
+    v = Options.read(code)
+    assert(v[effect] == 1 and not Options.graphics(v).film[effect], effect)
+    assert(v.spatial == 2 and v.voice == 3 and v.bounce == 2)
+end
+assert(Options.pack(Options.read(code)):sub(1, #code) == code)
 -- And for the rays of the sun.
-local beforeRays = Options.read(Options.pack(beforeBillows):sub(1, 40))
-assert(beforeRays.billows == 1 and beforeRays.sunrays == 2)
+local beforeRays = Options.read(code)
+assert(beforeRays.billows == 1 and beforeRays.spatial == 2 and beforeRays.sunrays == 2)
 beforeRays.sunrays = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeRays))).film.sunrays)
 -- And for flashes, which stay calm once somebody asked for it.
-local beforeFlashes = Options.read(Options.pack(beforeRays):sub(1, 41))
+local beforeFlashes = Options.read(Options.pack(beforeRays):sub(1, 42))
 assert(beforeFlashes.sunrays == 1 and not Options.graphics(beforeFlashes).dim)
 beforeFlashes.flashes = 1
 assert(Options.graphics(Options.read(Options.pack(beforeFlashes))).dim)
 -- And for the dense grass.
-local beforeGrass = Options.read(Options.pack(beforeFlashes):sub(1, 42))
+local beforeGrass = Options.read(Options.pack(beforeFlashes):sub(1, 43))
 assert(beforeGrass.flashes == 1 and Options.graphics(beforeGrass).grass)
 beforeGrass.grass = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeGrass))).grass)
 -- And for the depth of stones and joints.
-local beforeRelief = Options.read(Options.pack(beforeGrass):sub(1, 43))
+local beforeRelief = Options.read(Options.pack(beforeGrass):sub(1, 44))
 assert(beforeRelief.grass == 1 and beforeRelief.relief == 2)
 beforeRelief.relief = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeRelief))).film.relief)
 -- And for footprints.
-local beforeTracks = Options.read(Options.pack(beforeRelief):sub(1, 44))
+local beforeTracks = Options.read(Options.pack(beforeRelief):sub(1, 45))
 assert(beforeTracks.relief == 1 and beforeTracks.tracks == 2)
 beforeTracks.tracks = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeTracks))).film.tracks)
 -- Light beyond white stays off until somebody asks for it on a display that can show it.
-local beforeHighlights = Options.read(Options.pack(beforeTracks):sub(1, 45))
+local beforeHighlights = Options.read(Options.pack(beforeTracks):sub(1, 46))
 assert(beforeHighlights.tracks == 1 and not Options.graphics(beforeHighlights).film.highlights)
 beforeHighlights.highlights = 2
 assert(Options.graphics(Options.read(Options.pack(beforeHighlights))).film.highlights)

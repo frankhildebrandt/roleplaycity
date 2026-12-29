@@ -1,3 +1,4 @@
+local Retail = require("games.linden.klint.houses.retail")
 local Kit = require("games.linden.scenery.buildings.kit")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local Wall = require("games.linden.scenery.buildings.wall")
@@ -13,17 +14,19 @@ local stone, brick, granite = M.exterior(M.concrete), M.exterior(M.brick), M.con
 local finishes = {
     finance = {granite+0x9b9586, granite+0x51575a, granite+0xb6ab95, granite+0x42494d, granite+0x717777},
     luxury = {granite+0xc1b499, brick+0x745246, granite+0xada592, granite+0x796f63},
-    tenement = {brick+0x743c2e, brick+0x8e5840, brick+0x543b32, brick+0x785442, brick+0x7d463a},
-    estate = {stone+0x7c7465, stone+0x787c77, M.exterior(M.plaster)+0x9f907c},
-    loft = {brick+0x884735, brick+0x573f39, brick+0x925c45, brick+0x815b42},
-    mill = {M.salt+0x673c32, stone+0x695f51, M.salt+0x773b2d, M.iron+0x645d50},
+    tenement = {brick+0x743c2e, brick+0x8e5840, brick+0x543b32, brick+0x785442, brick+0x7d463a, M.salt+0x805a46, M.exterior(M.plaster)+0x826b58},
+    estate = {stone+0x7c7465, stone+0x787c77, M.exterior(M.plaster)+0x9f907c, M.salt+0x59433c, stone+0x565e59, brick+0x89553a, M.exterior(M.plaster)+0xb8a787, brick+0x864432},
+    loft = {brick+0x884735, brick+0x573f39, brick+0x925c45, brick+0x815b42, M.salt+0x7b5541, stone+0x6a6860, M.salt+0x553832},
+    mill = {M.salt+0x673c32, stone+0x695f51, M.salt+0x773b2d, M.iron+0x645d50, M.iron+0x444e51, brick+0x69402f},
     quay = {M.salt+0x733e34, brick+0x775142, stone+0x786f62, M.salt+0x9b6343},
 }
-local trim, slate = stone+0x8b8172, M.iron+0x303638
+local Masonry = require("games.linden.klint.houses.masonry")
+local slate = M.iron+0x303638
 
 -- Windows and shutters remain in the wall at distance, without overlapping trim.
 local function ground(face, b)
-    face.bottom = -0.5
+    local upper = face.color
+    face.bottom, face.color = -0.5, Masonry.scheme(b).base
     if face.kit.detail >= 2 then
         local w = face.half*2
         local count = math.max(3, math.floor(w/5))
@@ -31,6 +34,7 @@ local function ground(face, b)
         face:row(1.97, 2.26, count, w/count, w/count*0.72, glass)
     end
     face:fill(4.12)
+    face.color = upper
 end
 
 -- Keep the same setbacks and parapets in the horizon mesh as on the street.
@@ -42,7 +46,7 @@ local function tier(k, b, scale, low, high, color)
         local side = Wall.new(Frame.turn(k), d, s*w/2, color)
         front.bottom, side.bottom = low, low
         if low == 0 then
-            ground(front, b)
+            if b.store and s == 1 and k.detail < 2 then Retail.opening(front) else ground(front, b) end
             ground(side, b)
         end
         windows(front, b, low == 0 and 4.12 or low, high-cap)
@@ -55,7 +59,7 @@ function Houses.draw(g, b, detail)
     local k = Kit.new(g, b, detail)
     local first = g:vertexCount()
     local palette = finishes[b.style]
-    local color = palette[b.seed%#palette+1]
+    local color = palette[(b.seed+math.floor(b.seed/31))%#palette+1]
     if b.style == "finance" then
         tower(k, b, color, tier)
     else
@@ -63,7 +67,7 @@ function Houses.draw(g, b, detail)
         roof(k, b, color)
     end
     if detail < 2 then
-        k:box(0, 4.02, 0, b.w, 0.26, b.d, trim)
+        k:box(0, 4.02, 0, b.w, 0.26, b.d, Masonry.scheme(b).trim)
         street(k, b)
         g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end

@@ -21,14 +21,14 @@ def welts():
 
     tops, widths = table("stockingTops"), table("stockingWidths")
     order = catalogue.split("Stockings.order = {", 1)[1].split("}", 1)[0]
-    slots = [int(x) for x in order.split(",")]
-    assert len(tops) == 26 and len(widths) == 16 and sorted(slots) == list(range(1, 28))
+    slots = [int(x) for x in re.findall(r"\d+", order)]
+    assert len(tops) == 34 and len(widths) == 16 and sorted(slots) == list(range(1, 36))
     assert slots[0] == 1 and (np.diff(tops[np.array(slots[1:21]) - 2]) >= 0.02).all()
-    assert slots[21:] == [22, 23, 24, 25, 26, 27] and (tops[20:22] == 1.080).all()
+    assert slots[21:] == list(range(22, 36)) and (tops[20:22] == 1.080).all()
     hosiery = (root / "shaders/stockings.glsl").read_text()
     assert "(cut == 22 || cut == 23) ? 16" in hosiery
     tops = np.delete(tops, [20, 21])
-    assert np.unique(tops).size == 24 and tops.max() <= 0.790
+    assert np.unique(tops).size == 32 and tops.max() <= 0.790
     assert np.count_nonzero(widths > 0) == 15 and widths[-1] == 0
     depth = np.minimum(widths, 0.028 + np.maximum(tops[:, None] - 0.142, 0) * 0.55)
     depth[20:, 0] = 0.010
@@ -111,6 +111,8 @@ def check(body, scale):
     total += alternate_legs(library, Library("underwear-shifts-" + body), "legs")
     service = Library("underwear-service-" + body)
     total += alternate_legs(library, service, "legs")
+    total += alternate_legs(library, Library("underwear-backbord-" + body), "legs")
+    total += alternate_legs(library, Library("coveralls-backbord-" + body), "costumeLegs")
     total += alternate_legs(library, Library("bottoms-service-" + body), "overShortsLegs")
     total += alternate_legs(library, Library("separates-" + body), "tightsLegs")
     if (ASSETS / f"dresses-{body}.glb").is_file():
@@ -126,7 +128,7 @@ def check(body, scale):
             lower = shape(foot, build, fitness)
             assert np.array_equal(points[a], lower[b]), (body, build, fitness)
             circles(np.vstack((lower[foot[1]], points[legs[1]])), heights[heights < 0.24 * scale])
-    print(f"PASS {body} | 63 shapes, 384 lengths and finishes, three foot meshes and {total} alternate leg meshes")
+    print(f"PASS {body} | 63 shapes, 512 lengths and finishes, three foot meshes and {total} alternate leg meshes")
 
 
 if __name__ == "__main__":

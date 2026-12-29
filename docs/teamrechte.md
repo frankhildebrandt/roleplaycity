@@ -28,9 +28,15 @@ Die Rollen liegen nur am serverseitigen Spielerobjekt unter `player.teamRoles`. 
 
 ## Einreise in Ironhook Field
 
-Nur der Schlüssel `team` gibt die [Flughafentüren](../games/linden/doors/init.lua) frei. Das betrifft Haupt- und Vorfeldtür, Kontrolle, Gesprächsräume und Zellentrakt. Auch die Serverleitung braucht dafür ausdrücklich Team. Die Berechtigung gilt mit der serverseitig bestätigten Rollenzuordnung.
+Vom Flugzeug führt der markierte Weg durch die automatische Vorfeldtür in die Ankunftshalle. Durch **Immigration** geht es weiter zu den Gesprächsräumen. Das Team öffnet die beiden Einzelbüros und den Gruppenraum mit **E**.
 
-Auf der Karte unter **Klint → Ironhook Field** zum Vorplatz reisen. Mit **E** am Hauptausgang und an der Kontrolle öffnen oder schließen. Personen können gemeinsam durch eine geöffnete Tür gehen. Für Einzelabfertigung die Kontrolle hinter dem Gast schließen, bevor der Hauptausgang geöffnet wird. Ist kein Teammitglied mehr im Umkreis von sechs Metern, schließt die Tür, sobald der Durchgang frei ist.
+1. Genau eine Person stellt sich auf die grünen Fußabdrücke vor **Clearance**.
+2. Ein Teammitglied drückt hinter dem L-Schreibtisch **E**. Das funktioniert im Stehen und auf dem Drehstuhl. Ist das Feld frei oder die Person bereits freigegeben, dient **E** zum Hinsetzen und Aufstehen. Beide erhalten eine Rückmeldung. Nur die bestätigte Rolle `team` darf die Einreise erlauben.
+3. Mit der Freigabe öffnen sich **Security** und der Hauptausgang automatisch. Die Freigabe gehört zur Figur, bleibt nach einer Anmeldung erhalten und erlischt beim Zurücksetzen.
+
+Die [Zutrittsprüfung](../games/linden/klint/airport/clearance.lua) gilt für jede Person, auch wenn bereits eine Tür offen steht. Ohne Freigabe bleiben der Ausgang in die Stadt und der Rückweg aufs Vorfeld gesperrt. Die Vorfeldtür lässt neue Figuren vom Flugzeug herein.
+
+**Airport Police** hat einen Schalter in der öffentlichen Halle und eigene Dienstwege zur Abfertigung und zum Zellentrakt. Polizei im aktiven Dienst und Team können durch die Diensttüren, die Kontrolle und die Außentüren gehen. Beide bedienen mit **E** den Zugang zum Zellentrakt, die Verbindung zum Verhörzimmer und die fünf Zellentüren. Die kontrollierte Schranke am Polizeitresen öffnet für sie automatisch. Bereits eingereiste Angehörige der Polizei erreichen vor Dienstbeginn über **Staff Only** die [Umkleide](dienst.md). Der Polizeidienst allein erlaubt keine Einreisefreigaben.
 
 Hinter dem Zaun sind Schnellreise, Start des Adminflugs und Bereitstellen von Fahrzeugen gesperrt. Der Flug von außen kann im gesicherten Bereich nicht beendet werden, ohne an den Ausgangsort zurückzukehren. Die gespeicherte Position bleibt bei der Anmeldung im selben Bereich, auch wenn ein Platz belegt ist.
 

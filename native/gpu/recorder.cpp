@@ -32,9 +32,11 @@ struct Costume {
     Vector4 tint, detail;
     int surface;
     float soak;
+    Sint32 cameraOwner;
     alignas(16) Vector4 blend;
 };
-static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64 && offsetof(Costume, soak) == 36);
+static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64 && offsetof(Costume, soak) == 36 &&
+              offsetof(Costume, cameraOwner) == 40);
 
 Program program(Layer layer, Program solid) {
     switch (layer) {
@@ -168,7 +170,8 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
     }
 }
 
-void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness) {
+void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner) {
+    cameraOwner = owner;
     blend = weights;
     soak = wetness;
     const Palette palette{weights, pose.palette()};
@@ -189,7 +192,7 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
     world.surface = -1;
     const auto last = !tracks() ? transform : kind == 0 ? trails.follow(mesh, transform) : former;
     vertex(1, Part{{kind}, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
-    fragment(1, Costume{tint, detail, kind, soak, blend});
+    fragment(1, Costume{tint, detail, kind, soak, cameraOwner, blend});
     samplers.diffuse(pass, texture);
     if (patterns && !depth) samplers.patterns(pass, patterns);
     mesh.draw(pass);

@@ -18,6 +18,9 @@ if os.getenv("SDL_AUDIO_DRIVER") == "dummy" then
     output:pause(true)
     assert(output:write(decoded, 0.8, 0.5))
     assert(output:queued() == 1)
+    assert(not output:writeStereo(decoded))
+    assert(output:writeStereo(audio.binaural():render(decoded, 1, 0, 0)))
+    assert(output:queued() == 2)
     output:pause(false)
     local input = audio.microphone()
     assert(input:ready(), audio.error())
@@ -35,15 +38,25 @@ end
 
 local sim = Simulation.new(Game)
 local a, b = sim:join(1, "Anna"), sim:join(2, "Ben")
+local function checkEars()
+    local positions = {[a.id] = {earY = 4.5}, [b.id] = {earY = 3.25}}
+    local gain, rise = Game.voice.gain(sim.world, a, b, positions)
+    local reverse, fall = Game.voice.gain(sim.world, b, a, positions)
+    assert(rise == 1.25 and fall == -1.25)
+    assert(gain == reverse and gain == Game.voice.gain(sim.world, a, b))
+    local _, fallback = Game.voice.gain(sim.world, a, b, {})
+    assert(type(fallback) == "number")
+end
 local count = 0
 local function receive(id, data)
-    assert(id == b.id and data:byte(1) == a.id and data:byte(2) > 0 and data:sub(3) == encoded)
+    assert(id == b.id and data:byte(1) == a.id and data:byte(2) > 0 and data:byte(3) == 0 and data:sub(4) == encoded)
     count = count + 1
 end
 sim:voice(a, "", receive)
 assert(count == 0)
 sim:voice(a, encoded, receive)
 assert(count == 1)
+checkEars()
 b.x = 14
 sim:voice(a, encoded, receive)
 assert(count == 1, "Distant listener received audio")
@@ -70,7 +83,7 @@ local function checkDoorOrder()
     local function deliver(snapshot, expected)
         function session:poll(onVoice)
             self:receive(Protocol.movement, snapshot)
-            self:receive(Protocol.voice, string.char(a.id, 180) .. encoded, onVoice)
+            self:receive(Protocol.voice, string.char(a.id, 180, 0) .. encoded, onVoice)
         end
         client:poll(1 / 60)
         assert(devices.stats.received == expected, "Voice played out of sync with the visible door")
@@ -88,7 +101,7 @@ checkDoorOrder()
 local devices = require("tests.devices").new(55)
 local voice = Voice.new(devices)
 local function send(packet)
-    voice:receive({id = 2, x = 1, z = 0}, {x = 0, z = 0}, 0, 0.9, packet)
+    voice:receive({id = 2, x = 1, z = 0}, {x = 0, z = 0}, {yaw = 0}, 0.9, packet)
 end
 voice:capture(false, send)
 assert(devices.stats.opens == 0)

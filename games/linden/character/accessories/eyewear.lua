@@ -37,10 +37,17 @@ series("kaimetrik", 42, {{"Grenzlot", 25}})
 series("bogenkoje", 43, {{"Kurzwelle", 31}})
 series("flutlauf", 44, {{"Firnkante", 34}})
 series("faltlicht", 45, {{"Nachhall", 20}})
+series("kaimetrik", 46, {{"Prokura", 21}})
+series("bogenkoje", 47, {{"Setzkasten", 31}})
+series("flutlauf", 48, {{"Drahthaube", 29}})
+series("kaimetrik", 49, {{"Küstenflug", 35}})
+series("bogenkoje", 50, {{"Rollkante", 28}})
+series("faltlicht", 51, {{"Störfall", 19}})
 
 -- The catalogue and the lens shader must agree on which pairs use the clear quadrant.
 function Eyewear.clear(cut)
     return cut < 18 or cut == 34 or cut == 35 or cut == 38 or cut == 39 or cut == 42 or cut == 43
+        or cut >= 46 and cut <= 48
 end
 
 function Eyewear.rim(look)

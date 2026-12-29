@@ -10,9 +10,9 @@ local flowers = {0xd35246, 0xf6ad32, 0xffe6bc, 0xbd738e}
 -- A rusted rim, irregular runoff marks and clustered flowers spilling over the long edges.
 function Garden.box(k, item)
     local metal = item.seed%3 == 0 and 0x496b62 or 0x92513b
-    k:box(0,0.174,0, 2.16,0.662,0.77,metal)
+    k:bevel(0,0.174,0, 2.16,0.662,0.77,metal,0.038)
     if k.detail < 2 then
-        k:box(0,0.49,0, 2.21,0.065,0.82,0x604739)
+        k:bevel(0,0.49,0, 2.21,0.065,0.82,0x604739,0.023)
         k:box(0,0.52,0, 2.08,0.044,0.7,C.earth)
     end
     for i = -2, 2 do
@@ -35,7 +35,7 @@ end
 -- A low garden boundary. Clipped shrubs spill through the painted rails.
 function Garden.hedge(k, item)
     local rail = 0x325146
-    k:box(0,0.029,0, 4.3,0.282,1.06,C.stone)
+    k:bevel(0,0.029,0, 4.3,0.282,1.06,C.stone,0.056)
     if k.detail < 2 then
         k:box(0,0.144,0, 4.064,0.092,0.812,C.earth)
         for s = -1, 1, 2 do
@@ -54,9 +54,9 @@ end
 
 -- Courtyard limes grow out of clinker beds capped with a shallow stone coping.
 function Garden.lime(k, item)
-    k:box(0,0.146,0, 2.19,0.538,2.19,Materials.brick+0x90503d)
+    k:bevel(0,0.146,0, 2.19,0.538,2.19,Materials.brick+0x90503d,0.044)
     if k.detail < 2 then
-        k:box(0,0.424,0, 2.26,0.091,2.26,C.stone)
+        k:bevel(0,0.424,0, 2.26,0.091,2.26,C.stone,0.037)
         k:box(0,0.462,0, 1.91,0.049,1.91,C.earth)
     end
     local tree = {

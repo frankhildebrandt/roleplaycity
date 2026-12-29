@@ -24,12 +24,16 @@ func (w workshop) save(ctx context.Context, p saveInput) (string, error) {
 		return "", errors.New("Paket hat sich geändert. Erneut testen")
 	}
 	where := strings.ReplaceAll(strings.TrimPrefix(b[2], "anchor\t"), "\t", " ")
-	if !position.MatchString(where) {
-		return "", errors.New("Kein neuer MCP-Standort in der Vorschau")
-	}
 	dir, err := w.directory(p.ID)
 	if err != nil {
 		return "", err
+	}
+	return savePoint(dir, p, where)
+}
+
+func savePoint(dir string, p saveInput, where string) (string, error) {
+	if !position.MatchString(where) {
+		return "", errors.New("Kein neuer MCP-Standort in der Vorschau")
 	}
 	x := strings.Fields(where)
 	data := fmt.Sprintf("return {x = %s, z = %s, yaw = %s, lift = %s}\n", x[0], x[1], x[2], x[3])

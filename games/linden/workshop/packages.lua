@@ -10,7 +10,12 @@ function Packages.control(editor)
         editor:notice(p.note)
         return true
     end
-    if input.pressed(string.byte("X")) and p.preview then
+    if p.bridge and not p.preview and input.pressed(string.byte("L")) then
+        Bridge.toggleLab(p)
+        editor:notice(p.note)
+        return true
+    end
+    if input.pressed(string.byte("X")) and (p.preview or p.labor) then
         p:reset()
         editor:notice("Vorschau beendet")
         return true
@@ -29,6 +34,7 @@ end
 -- Keep workshop-only controls and the local sample clock out of the multiplayer HUD.
 function Packages.draw(editor, marker)
     local p = editor.packages
+    if p.labor then return require("games.linden.labor.badge")(p.labor, editor.fonts, marker) end
     local spec = p.preview and p.preview.target
     if not spec then editor.showMenu = nil return end
     local a = spec.anchor
