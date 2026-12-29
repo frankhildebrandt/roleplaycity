@@ -1,6 +1,7 @@
 local Armwear = require("games.linden.character.armwear")
 local Hair = require("games.linden.character.hair_motion")
 local Headwear = require("games.linden.character.accessories.headwear")
+local Figure = require("tests.animation_figure")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
 local Preview = require("games.linden.editor.preview")
@@ -62,7 +63,32 @@ local function occlusion(look)
     assert(Hair.flex(look) > 0)
 end
 
+-- Leave the unused glove in place, even when changing from the tablet to a call mid-motion.
+local function handover(body)
+    local look = Look.neutral()
+    look.body, look.armwear, look.armEnd = body, 34, 3
+    for side = 1, 3 do
+        look.armSide = side
+        local figure = Figure.new(body, {}, nil, 5, nil, look)
+        local state, arms = figure.player.state, figure.motion.arms
+        local function check(device, carry, left, right)
+            state.device, state.carry = device, carry
+            figure:run(0.85)
+            assert(arms.left.padded == (side ~= 3 and left))
+            assert(arms.right.padded == (side ~= 2 and right))
+        end
+        check(nil, nil, true, true)
+        check(1, nil, true, false)
+        check(2, nil, false, false)
+        check(3, nil, true, false)
+        check(nil, nil, true, true)
+        check(nil, 7, false, false)
+        check(nil, nil, true, true)
+    end
+end
+
 for body = 1, 2 do
+    handover(body)
     local look = Look.neutral()
     look.body = body
     fitting(look, "headwear", "Flutwarte", 33, 5)

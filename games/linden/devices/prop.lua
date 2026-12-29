@@ -20,7 +20,7 @@ local function model(mode)
 end
 
 return function(renderer, pose, grip)
-    if grip.amount < 0.16 then return end
+    if not grip:occupied(1) then return end
     local mode = grip.tablet > grip.amount / 2 and 2 or grip.ear > grip.amount / 2 and 3 or 1
     cache[mode] = cache[mode] or model(mode)
     renderer:attach(cache[mode], pose, "hand_r", unpack(grip.mount))

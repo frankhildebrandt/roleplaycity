@@ -27,6 +27,7 @@ class SkinBatch {
         std::uint32_t color;
         Vector4 detail;
         bool transparent, nearOnly;
+        bool visible = true;
     };
 
   public:
@@ -45,9 +46,12 @@ class SkinBatch {
         detail = {side, trail, twist, detail.w};
     }
 
+    // Keep indices stable when a hand prop temporarily replaces a padded glove.
+    void show(std::size_t index, bool visible) { parts.at(index - 1).visible = visible; }
+
     template <class Renderer> void draw(Renderer& renderer, bool detailed) const {
         for (const auto& part : parts) {
-            if (part.nearOnly && !detailed) continue;
+            if (!part.visible || (part.nearOnly && !detailed)) continue;
             renderer.part(*part.mesh, *part.texture, part.kind, part.color, part.detail, part.transparent);
         }
     }

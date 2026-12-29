@@ -71,6 +71,11 @@ function Avatar:animate(player, time, actors, world)
     if self.coat then self.coat:update(self.batch, motion, time, player.state) end
     self.interactions:prepare(player, time, motion)
     motion:apply(self.rest:actor(player), time, actors, layer)
+    if self.parts.mittens then
+        for side, index in pairs(self.parts.mittens) do
+            self.batch:show(index, motion.arms[side].padded)
+        end
+    end
     if self.hem then self.hem:update(self.batch, motion, player.speed) end
     motion.ground = (layer and layer:height(motion.x, motion.z) or 0) + (player.lift or player.state.lift or 0)
     self.interactions:apply(player, time, motion, layer)

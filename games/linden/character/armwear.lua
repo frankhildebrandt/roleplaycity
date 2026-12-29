@@ -120,7 +120,11 @@ function Armwear.fit(look, add, parts, targets)
             end
             if replace then
                 local prefix = glove and glove.pack or "arm"
-                if glove and glove.mitten and look.armEnd == 3 then prefix = glove.mitten end
+                if glove and glove.mitten and look.armEnd == 3 then
+                    prefix = glove.mitten
+                    parts.mittens = parts.mittens or {}
+                    parts.mittens[sign < 0 and "left" or "right"] = #parts + 1
+                end
                 local name = prefix .. (look.armEnd == 2 and "Open" or "Glove") .. side
                 add(name, Fabrics.texture, 15, dye, shape, library(glove and pack or body)).variant = pattern
             end

@@ -69,8 +69,10 @@ einzeln anprobieren.
 Die Handschuhe beginnen beidseitig und geschlossen mit `armSide=1`,
 `armEnd=3` und `armPrint=1`. Seite, Abschluss, Farbe und Muster lassen
 sich einzeln ändern. Der geschlossene Boxhandschuh hält die betreffende Hand
-auch bei Gesten zur Faust. Handgegenstände wie ein Telefon können dabei
-ins Polster ragen. Der andere Arm bleibt bei einseitiger Auswahl frei beweglich.
+auch bei Gesten zur Faust. Fürs Handy öffnet sich die rechte Hand, fürs
+Tablet und zum Tragen einer Last öffnen sich beide. Die Handgelenke bleiben
+bandagiert. Sobald du die Hände wieder frei hast, sitzen die Polster wieder
+an den gewählten Seiten.
 
 Die Gürtel brauchen einen sichtbaren Hosen- oder Rockbund. Bei eingezogenem
 Saum wie an den Oberteilen 66 und 67 liegen Funkgerät und Karabiner außen.

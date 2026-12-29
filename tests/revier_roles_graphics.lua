@@ -56,7 +56,20 @@ local function turn(renderer, model)
     end)
 end
 
+-- Check a one-handed screen, two-handed tablet and an active call on each rig.
+local function devices(renderer, model)
+    Studio.sheet(renderer, "revier-geraete", 3, 2, function(player, i)
+        local device, body = (i - 1) % 3 + 1, i <= 3 and 1 or 2
+        local look = fitting(model, player, 7, body, ({-0.90, 0.62, -1.29})[device])
+        local scale = Stature.scale(body, look.height)
+        player.lead, player.state.device = 30, device
+        player.center = -0.10 * math.sin(player.yaw)
+        return 4.26 * scale, (body == 1 and 1.37 or 1.26) * scale, 4
+    end)
+end
+
 return function(renderer, model)
+    devices(renderer, model)
     turn(renderer, model)
     portrait(renderer, model, "revier-schleier", {4, 4, 4}, {0.15, 1.22, 2.92})
     portrait(renderer, model, "revier-nacken", {4, 4, 4}, {1.67, -2.69, -1.03}, true)

@@ -1,5 +1,6 @@
 local Grip = {}
 Grip.__index = Grip
+local shown = 0.16
 
 -- Upper arm, forearm and wrist rotations fitted to the right palm of each rig.
 -- The tablet pose mirrors to the other hand. Angles are pitch, yaw and roll.
@@ -55,6 +56,11 @@ function Grip.new(body)
     return setmetatable({body = body, phone = 0, tablet = 0, ear = 0, amount = 0, mount = {}}, Grip)
 end
 
+-- A handset uses the right hand. Only the tablet needs both palms.
+function Grip:occupied(sign)
+    return (sign == 1 and self.amount or self.tablet) >= shown
+end
+
 function Grip:update(device, dt)
     if not device and self.amount == 0 then return end
     -- Stow the old device before lifting a different one. A call uses the same handset.
@@ -75,7 +81,7 @@ function Grip:update(device, dt)
     self.tablet = mix(self.fromTablet, 2)
     self.ear = mix(self.fromEar, 3)
     self.amount = self.phone + self.tablet + self.ear
-    if self.amount < 0.16 then return end
+    if not self:occupied(1) then return end
     local model = mounts[self.body]
     for i = 1, 6 do
         self.mount[i] = (self.phone * model[1][i] + self.tablet * model[2][i] + self.ear * model[3][i]) / self.amount

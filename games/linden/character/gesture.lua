@@ -81,7 +81,7 @@ local function swing(self, arm, now, frame)
     end
     local brace = frame.brace
     local room = (frame.clearance or 0) * (1 - 0.07 * seated)
-    if arm.fist then room = room + 0.065 * (1 - seated) end
+    if arm.padded then room = room + 0.065 * (1 - seated) end
     local pump = min(1, max(0, now.elbow)) * body
     room = room + pump * (0.067 + 0.53 * room)
     local shown, h, air = arm.shown, self.keys.arm.hinge, frame.air * body
@@ -133,6 +133,7 @@ local function pose(self, arm, now, frame, act, hold)
     local rig, sign, shown = self.pose, arm.sign, arm.shown
     local free = 1 - (sign == 1 and hold.amount or hold.tablet)
     local carry = act.load * free
+    arm.padded = arm.fist and act.load < 0.16 and not hold:occupied(sign)
     swing(self, arm, now, frame)
     frame.idle:reach(arm, mix)
     local coat = self.fastening
@@ -150,7 +151,7 @@ local function pose(self, arm, now, frame, act, hold)
         rig:rotate(arm.joints[i], hold:arm(sign, i, pitch, sign * yaw, sign * roll))
     end
     hold:shape(sign, shown.shape, frame.breath)
-    Hands.apply(rig, arm.name, sign, arm.fist and Hands.fist or shown.shape)
+    Hands.apply(rig, arm.name, sign, arm.padded and Hands.fist or shown.shape)
 end
 
 -- Counter the slouch before blending gestures and let the fingers hang beyond raised knees.

@@ -56,7 +56,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                     "drawTiles", &TerrainBatch::drawTiles<Renderer>);
     lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
                                 "add", &SkinBatch::add, "drape", &SkinBatch::drape,
-                                "draw", &SkinBatch::draw<Renderer>);
+                                "show", &SkinBatch::show, "draw", &SkinBatch::draw<Renderer>);
     auto renderer =
         lua.new_usertype<Renderer>("Renderer", sol::factories([](int size, sol::function source) {
                                        return std::make_unique<Renderer>(size, [&](const char* name) {
