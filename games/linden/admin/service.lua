@@ -50,7 +50,7 @@ local function request(sim, player, data)
 end
 
 -- Re-read the live, port-bound admission before executing any request, even between refreshes.
-function Admin.receive(server, player, data)
+function Admin.authorize(server, player)
     local sim, a = server.sim, player.admin
     if not a or not server.admissions or sim.players[player.id] ~= player then return end
     local credits = math.min(5, (a.credits or 5) + (sim.tick - (a.tick or sim.tick)) / 12)
@@ -61,9 +61,16 @@ function Admin.receive(server, player, data)
     if not player.admin then return end
     if credits < 1 then
         a.notice = sim.tick + 30
-        return reply(server, player, "busy")
+        reply(server, player, "busy")
+        return
     end
     a.credits, a.tick = credits - 1, sim.tick
+    return true
+end
+
+function Admin.receive(server, player, data)
+    if not Admin.authorize(server, player) then return end
+    local sim, a = server.sim, player.admin
     local wasProtected = a.immortal
     reply(server, player, request(sim, player, data))
     if wasProtected ~= a.immortal and player.economy.effect then Conditions.resume(sim.service, player) end

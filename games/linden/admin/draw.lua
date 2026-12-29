@@ -12,6 +12,7 @@ end
 
 function Draw.layout(ui, a)
     local l = Panel.layout(#Catalog.tabs, 6)
+    if ui.tab == 5 then return l end
     local item = ui.list[ui.index]
     l.first = 1
     if ui.tab == 1 then

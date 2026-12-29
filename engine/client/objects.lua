@@ -34,6 +34,7 @@ function Objects:replace(placements, reload)
     self.placements, self.nearby, self.overview, self.region = placements, {}, {}, nil
     self.x, self.levels, self.queue, self.retired = nil, {}, {}, {}
     self.hidden, self.preview, self.groups = nil, nil, nil
+    self.extras, self.scope = nil, nil
 end
 
 -- Keep a compact list for all passes and the original bucket for distant editor cameras.
@@ -149,6 +150,24 @@ function Objects:poses(dynamic, avatars)
     end
 end
 
+-- Local and replicated package props share the normal model cache and never enter the physics index.
+function Objects:decorate(scope)
+    if scope == self.scope then return end
+    for _, item in ipairs(self.extras or {}) do self.levels[item] = nil end
+    local extras = {}
+    local world = self.placements
+    for _, pack in ipairs(scope.list) do
+        local group = world:group(pack.anchor)
+        local height = world.height(group.x, group.z) + pack.anchor.lift
+        for _, p in ipairs(pack.objects) do
+            local item = group:preview(p.model, p)
+            item.y = height + p.lift
+            extras[#extras+1] = item
+        end
+    end
+    self.extras, self.scope = extras, scope
+end
+
 function Objects:draw(renderer, camera, shadow)
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
     local items = camera.overview and self.overview or self.nearby
@@ -158,8 +177,9 @@ function Objects:draw(renderer, camera, shadow)
         items = self.groups:draw(self, renderer, camera, sx, sz, shadow)
     end
     local n = #items
-    for i = 1, n + (moved and #moved or 0) + (self.preview and 1 or 0) do
-        local item = items[i] or (moved and moved[i-n]) or self.preview
+    local fixed = n + (moved and #moved or 0)
+    for i = 1, fixed + (self.extras and #self.extras or 0) + (self.preview and 1 or 0) do
+        local item = items[i] or (moved and moved[i-n]) or (self.extras and self.extras[i-fixed]) or self.preview
         local level = item ~= self.hidden and not (hidden and hidden[item]) and
             (item == self.preview and 0 or Visibility.level(self, item, camera, sx, sz, shadow))
         if level then

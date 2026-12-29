@@ -8,6 +8,7 @@ function Session.new(game, config)
     return setmetatable({
         host = net.connect(config.host, config.port), game = game, join = join, nextMove = 0,
         inbox = game.inbox and game.inbox.new(),
+        packages = game.packages and require("engine.packages.client").new(game.packages),
         deadline = clock.now() + 6, status = "Verbinde ...", tick = -1, count = 0, players = {}, open = {},
     }, Session)
 end
@@ -54,6 +55,10 @@ function Session:receive(channel, data, onVoice)
         elseif self.id and self.game.environment and data:sub(1, 4) == "env " then
             local sample = self.game.environment.decode(data:sub(5), self.environment, clock.now())
             if sample then self.environment = sample end
+        elseif self.id and self.packages and data:sub(1, 6) == "packs " then
+            self.packages:receive(data:sub(7))
+        elseif self.id and self.packages and data:sub(1, 10) == "packreply " then
+            self.packages:reply(data:sub(11))
         elseif self.id and self.inbox and data:sub(1, 4) == "app " then
             self.inbox:receive(data:sub(5), self.environment)
         end

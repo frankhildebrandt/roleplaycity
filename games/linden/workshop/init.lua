@@ -9,6 +9,7 @@ local UI = require("games.linden.workshop.ui")
 local Guides = require("games.linden.workshop.guides")
 local help = require("games.linden.workshop.help")
 local Workshop = require("games.linden.workshop.tools")
+local Packages = require("games.linden.workshop.packages")
 Workshop.__index = Workshop
 
 function Workshop.new(hidden, filename)
@@ -31,6 +32,7 @@ function Workshop.new(hidden, filename)
         self:notice(shape.id .. " konnte nicht geladen werden. Erneut exportieren und F5 drücken.", true)
     end
     self:choose("bank")
+    self.packages = require("engine.packages.client").new(require("games.linden.packages.services"))
     return self
 end
 
@@ -65,6 +67,7 @@ function Workshop:control(dt)
     if self.map.active then
         return self.map:control(dt, self:marker(), function(action) self:travel(action) end)
     end
+    if Packages.control(self) then return end
     local x, y = input.position()
     local button = self.ui:hit(v, x, y)
     local click, wheel = input.clicked(0), input.wheel()
@@ -87,6 +90,8 @@ function Workshop:frame(dt, capture)
     camera:place(self.project.world, self.ui:stageWidth())
     v.count, v.dirty, v.distance = #doc.rows, doc.dirty, camera.distance
     local marker = self:marker()
+    require("games.linden.packages.bridge").poll(self.packages, self.project.world, marker, camera)
+    self.scene.objects:decorate(self.packages.active)
     self.scene:update(marker, {}, self.time)
     local cell = self.project.world.grid:at(camera.x, camera.z)
     if cell and cell.name then v.location = cell.name end
@@ -97,12 +102,20 @@ function Workshop:frame(dt, capture)
         self.ui:draw(v)
         if self.help then help(self.fonts) end
     end
+    Packages.draw(self, marker)
     if capture then assert(window.screenshot(capture)) end
     window.finish()
 end
 
 function Workshop.run()
     local editor = Workshop.new()
+    if arg[2] then
+        editor.packID = arg[2]
+        if editor:loadPackage() then
+            editor.camera:travel(editor.packages.preview.target.anchor)
+            editor.camera.distance = 6
+        end
+    end
     local last = clock.now()
     while not editor.done do
         if window.closing() then editor:quit() end

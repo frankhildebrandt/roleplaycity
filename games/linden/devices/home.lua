@@ -16,8 +16,14 @@ local function pages(ui, hud, count)
     end
 end
 
-local function apps(ui, inbox, hud)
+local function apps(ui, inbox, hud, packs)
     local list = Apps[hud.device]
+    if packs and next(packs.active.apps) then
+        list = {unpack(list)}
+        for _, spec in ipairs(packs.active.list) do
+            if spec.app then list[#list+1] = spec end
+        end
+    end
     local capacity, step = ui.phone and 4 or 6, ui.phone and 76 or 108
     local size, middle = ui.phone and 50 or 64, ui.h - (ui.phone and 106 or 116)
     local first = (hud.page - 1) * capacity
@@ -25,6 +31,10 @@ local function apps(ui, inbox, hud)
     for index = 1, n do
         local name = list[first + index]
         local app = Apps.screens[name]
+        if type(name) == "table" then
+            app = {icon = "pin", label = name.app, color = 0x985032}
+            name = "package " .. name.id
+        end
         local x = ui.w/2 + (index - (n + 1)/2) * step
         local hot = ui:area(name, x - step/2, middle - size/2 - 7, step, size + 38)
         overlay.rect(x-size/2, middle-size/2, size, size, size*0.28, app.color)
@@ -53,7 +63,7 @@ function Home.draw(ui, view, hud)
     overlay.rect((ui.w-width)/2, top, width, 36, 18, inbox.call and 0x16785e or 0xc4081e2c)
     ui:text(label, ui.w/2, top+18, 17, 0xf6f8f6, width-18, "center", "bold")
     ui:area(inbox.call and "call" or "contacts", (ui.w-width)/2, top, width, 36)
-    apps(ui, inbox, hud)
+    apps(ui, inbox, hud, view.packages)
 end
 
 return Home
