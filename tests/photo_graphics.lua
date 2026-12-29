@@ -27,6 +27,13 @@ return function(client, game)
         local box = Layout.new()[name]
         act(assert(Layout.click(photo.mode,box.cx,box.cy)))
     end
+    local function confirm()
+        click("share")
+        photo.armed=0
+        click("post")
+        assert(#sent==1 and sent[1]:match("start ") and session.photos.data==pictures.attachment())
+        return session.photos.data
+    end
     local function press(code)
         local oldInput, focused = input, window.focused
         input = setmetatable({pressed=function(k) return k==code end, clicked=function() return false end},
@@ -95,6 +102,13 @@ return function(client, game)
     draw("klein-freigabe")
     click("back")
     assert(#sent==0 and photo.mode=="review")
+    local approved = confirm()
+    local copy = assert(io.open(directory .. "/bildkopie.jpg", "wb"))
+    assert(copy:write(approved))
+    assert(copy:close())
+    session.photos:finish("sent")
+    assert(not photo:shareable(session))
+    sent = {}
     click("redo")
     act("hide")
     click(1)
@@ -106,10 +120,7 @@ return function(client, game)
     expose(1920)
     assert(photo.last.h==1080 and #sent==0)
     draw()
-    click("share")
-    photo.armed=0
-    click("post")
-    assert(#sent==1 and sent[1]:match("start ") and session.photos.data==pictures.attachment())
+    assert(confirm()~=approved, "old picture sent after retake")
     session.photos:finish("sent")
     draw("gesendet")
     click("share")

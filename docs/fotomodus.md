@@ -41,7 +41,7 @@ python3 tests/photo_pipe.py build-gpu/roleplaycity-server
 go test -race -count=1 ./cmd/lindenbote
 ```
 
-Der Grafiktest spielt mit einer lokalen Figur und einer nachgebildeten Freigabe. Der Verbindungstest verwendet einen temporären Unix-Socket. Die Tests schreiben keine Nachricht auf Discord.
+Der Grafiktest speichert das 8K-Original und die bestätigte Full-HD-Kopie `bildkopie.jpg` im Prüfverzeichnis. Der Bildvergleich prüft den Ausschnitt im Sucher, in der Vorschau und im JPEG gegen das Original. Anschließend nimmt der Test ein anderes Motiv auf und prüft, dass die zweite Freigabe die neue Kopie verwendet. Der Verbindungstest verwendet einen temporären Unix-Socket. Die Tests schreiben keine Nachricht auf Discord.
 
 ## Betrieb
 

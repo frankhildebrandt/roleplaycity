@@ -28,6 +28,9 @@ def check(root):
     review = read(root / "vorschau.png", (1280, 800), (100, 72, 1180, 679))
     compare("Finder to PNG", finder, original)
     compare("Review to PNG", review, original)
+    attachment = root / "bildkopie.jpg"
+    assert attachment.stat().st_size <= 1536 * 1024
+    compare("Confirmed JPEG to PNG", read(attachment, (1920, 1080)), original)
 
 
 if __name__ == "__main__":
