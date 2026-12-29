@@ -96,6 +96,6 @@ end
 
 return function(site)
     for _,p in ipairs(Routes.points) do
-        if p.kind ~= "island" then build(site,p) end
+        if p.kind ~= "island" and p ~= Routes.shelter then build(site,p) end
     end
 end

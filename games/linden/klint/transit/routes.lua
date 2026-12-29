@@ -12,7 +12,8 @@ local function point(id,name,x,z,degrees,kind,platform)
 end
 
 for bay=1,3 do
-    point("field","Ironhook Field",94+(bay-1)*9,13047.7,180,"bay",bay)
+    local p = point("field","Ironhook Field",94+(bay-1)*9,13047.7,180,"bay",bay)
+    if bay == 2 then Routes.shelter = p end
 end
 for n,x in ipairs({267,283,251,261,277,245}) do
     point("central","Klint Central",x,n<=3 and 12028 or 12020,n<=3 and 90 or -90,"island",n)
@@ -64,6 +65,7 @@ function Routes.near(player)
         or s.carry or s.lift or s.ragdoll or s.climb or s.activity == 4 or (s.floor or 0) ~= 0 or player.flight then return end
     for _,p in ipairs(Routes.points) do
         local x,z = player.x-p.arrival.x,player.z-p.arrival.z
+        if p==Routes.shelter and math.abs(x)<4.48 and math.abs(z)<=2.45 then return p end
         local reach = p.kind and 2.45 or 3.65
         if x*x+z*z <= reach*reach and (p.kind or math.abs(x*math.sin(p.yaw)+z*math.cos(p.yaw)) < 1.7) then
             return p
