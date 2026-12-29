@@ -59,16 +59,20 @@ local function checkSite(site)
 end
 
 -- Shared models must stay attached to their own site, including seats outside the front wall.
-local homes = {
+local fixedSites = {
     {"deichhaus", 13}, {"kuestenvilla", 23}, {"moewenhof", 33},
     {"lotsenreihe", 31}, {"zwillingshaus", 45}, {"gaengeviertel", 29},
-    {"pizzeria", 28},
+    {"pizzeria", 28}, {"zweitfaden", 3},
 }
-assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 19 + #homes + 1)
-assert(Atlas.venues[26] == Atlas.targets.waescherei)
-for i, home in ipairs(homes) do
-    local id, seats = unpack(home)
-    local site = objects.venues[19 + i]
+assert(#Atlas.plots == 8 and #objects.venues == #Atlas.venues and #Atlas.venues == 28)
+local sites = {}
+for i, target in ipairs(Atlas.venues) do sites[target.id] = objects.venues[i] end
+for i, id in ipairs({"waescherei", "pizzeria", "zweitfaden"}) do
+    assert(Atlas.venues[25 + i] == Atlas.targets[id], id)
+end
+for _, entry in ipairs(fixedSites) do
+    local id, seats = unpack(entry)
+    local site = assert(sites[id])
     assert(site.target.id == id and site.target.fixed, id)
     for _, other in ipairs(objects.venues) do
         assert(site == other or math.abs(site.x - other.x) > site.rx + other.rx

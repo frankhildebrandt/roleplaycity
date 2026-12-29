@@ -25,6 +25,7 @@ local function free(players, player, x, z, radius)
 end
 
 -- Keep the door, pavement and player spacing valid after a rotation or a change to the map.
+-- On narrow pavements a large group's outer rings may reach behind a fixed facade.
 return function(world, target, player, players, radius)
     local step = target.origin and 0.76 or 0.95
     local c, s = step, 0
@@ -37,7 +38,8 @@ return function(world, target, player, players, radius)
         end
         local x = target.x + c * offset[1] - s * offset[2]
         local z = target.z + s * offset[1] + c * offset[2]
-        if free(players, player, x, z, radius) and not world:blocked(x, z, radius)
+        local outside = not target.fixed or target.distance + step * offset[2] > 0
+        if outside and free(players, player, x, z, radius) and not world:blocked(x, z, radius)
             and not (world.vehicles and world.vehicles:blocked(x, z, radius))
             and not (world.occupants and world.occupants:occupied(player, x, z, world:height(x, z), radius))
             and (not target.origin or Lanes.nearest(x, z) > radius) then return x, z end

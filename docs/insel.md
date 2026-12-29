@@ -49,6 +49,7 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 | 25 | [Gängeviertel](gaengeviertel.md) | Stadtring Ost | 29 |
 | 26 | [Wäscherei Wattfein](waescherei.md) | Osttor | 5 |
 | 27 | [Pizzeria Glutmöwe](pizzeria.md) | Färbergasse | 28 |
+| 28 | [Zweitfaden](zweitfaden.md) | Innenstadt, Kanalweg | 3 |
 
 In der **Wäscherei Wattfein** gegenüber dem Autohaus könnt ihr an der Theke Wäsche annehmen und ausgeben. Die Wagen lassen sich samt Ladung durch die Schiebetür zwischen Waschraum und Trockenraum tragen.
 
@@ -58,7 +59,7 @@ Auf den [Hafenstegen](stege.md) am West- und Südhafen kannst du die Treppe hina
 
 **Lichtflut** hat eine Tageslichtbühne, eine Maske und eine Hohlkehle für Filmaufnahmen. **Speicher 7** im alten Backsteinspeicher bietet eine Bühne und eine Lounge. In beiden Studios gibt es Empfang, Büros, Toiletten, Regie, Aufnahmeraum, Gesangskabine, Mixraum, Videoproduktion und Lager. Die [Studiotechnik](tontechnik.md) lässt sich auch im eigenen Bauplan verwenden. Instrumente, Kameras und Regler dienen als Requisiten. Die Studios nehmen nichts auf.
 
-Baudi hat vor dem Eingang 24 Parkplätze, einen Bäcker an der Kasse, eine seitliche Gartenabteilung und eine durchgehende Lkw-Zufahrt zum offenen Lagertor. Die neun Reklametafeln sind [separat platziert](../games/linden/placements/baudi/reklame.lua). Auf den Parkplätzen 09 und 16 stehen zwei [fahrbare Wagen](autos.md). Die ausgestellten Modelle bleiben Kulisse. Die vier Modeläden unterscheiden sich in Preislage, Architektur und Einrichtung. Die Preisschilder dienen der Atmosphäre. Eine Abbuchung gibt es noch nicht.
+Baudi hat vor dem Eingang 24 Parkplätze, einen Bäcker an der Kasse, eine seitliche Gartenabteilung und eine durchgehende Lkw-Zufahrt zum offenen Lagertor. Die neun Reklametafeln sind [separat platziert](../games/linden/placements/baudi/reklame.lua). Auf den Parkplätzen 09 und 16 stehen zwei [fahrbare Wagen](autos.md). Die ausgestellten Modelle bleiben Kulisse. Die Modeläden unterscheiden sich in Preislage, Architektur und Einrichtung. Bei **Zweitfaden** findest du geflickte Jeansjacken, Kleider und Strick auf der anderen Seite der Kanalbrücke. Die Preisschilder dienen der Atmosphäre. Eine Abbuchung gibt es noch nicht.
 
 Drei abgelegene Treffpunkte bieten Raum für eigene Geschichten. Der gelbe Kran markiert den Netzhof 7 am Südhafen, der alte Schornstein das Schöpfwerk II westlich der Salzmarsch und der Funkmast den Küstenfunk N4 nordöstlich des Nordkaps. Am Ausguck Adlerhöhe führt die Treppe zur Plattform.
 

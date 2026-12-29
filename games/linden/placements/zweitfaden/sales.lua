@@ -1,0 +1,42 @@
+local function window(place, side, left, right, cut)
+    local x = side*5.25
+    place("zweitfaden_podest", x, -1.08)
+    place("mode_salon_" .. left, x-.81, -1.11, 12, .456)
+    place("mode_salon_" .. right, x+.75, -1.12, -14, .456)
+    place("zweitfaden_stapel", x+side*1.72, -1.08, side*13, .456)
+    place("zweitfaden_truhe", x-side*1.713, -1.09, -side*5, .456, .84)
+    place("mode_salon_havn_bueste", x-side*1.72, -1.09, side*13, .884)
+    place("krankenhaus_gruenpflanze", side*8.15, -1.16)
+    place("zweitfaden_" .. cut, side*8.245, -3.825, -side*90)
+    place("zweitfaden_stoffbilder", side*8.895, -3.825, -side*90, 2.064)
+end
+
+local function counter(place)
+    local x, z, top = 4.81, -7.61, 1.034
+    place("zweitfaden_theke", x, z)
+    place("autohaus_terminal", x-.49, z+.04, 0, top)
+    place("mode_salon_kartenleser", x+.09, z+.196, -7, top)
+    place("restaurant_klingel", x-1.11, z+.13, 0, top)
+    place("zweitfaden_stapel", x+.762, z, -7, top)
+    place("restaurant_vase", x+1.328, z-.04, 0, top)
+    place("restaurant_strandflieder", x+1.328, z-.04, 0, top+.142, .75)
+    place("zweitfaden_schriftzug", x, -10.489, 0, 1.774, .81)
+    place("krankenhaus_gruenpflanze", 8.18, -9.74)
+end
+
+return function(place)
+    window(place, -1, "seide_puppe_links", "fundstueck_puppe_rechts", "strick")
+    window(place, 1, "fundstueck_puppe_links", "havn_puppe_rechts", "jeans")
+    place("zweitfaden_laeufer", 0, -4.18)
+    place("zweitfaden_kleider", -5.24, -4.16, 11)
+    place("zweitfaden_jeans", -2.42, -4.45, 70)
+    place("zweitfaden_strick", -3.52, -7.592, -11)
+    place("zweitfaden_jeans", -6.922, -7.517, 21)
+    place("zweitfaden_kleider", 8.245, -7.52, -90)
+    place("zweitfaden_tisch", 4.57, -4.09)
+    place("zweitfaden_stapel", 3.83, -4.12, -10, .84)
+    place("zweitfaden_stapel", 4.54, -3.877, 11, .84, .89)
+    place("mode_salon_havn_bueste", 5.23, -4.19, -20, .84)
+    place("mode_haus_spiegel", -8.887, -7.63, 90, .107)
+    counter(place)
+end

@@ -6,11 +6,15 @@ local sizes = {
     clock = {12,12,36}, depot = {26,18,11}, crane = {10,10,24}, terminal = {26,14,9},
 }
 
+local lot = 0
 local function add(kind, x, z, facing, height)
+    local seed = lot * 379 + 143
+    lot = lot + 1
+    if not x then return end
     local size = sizes[kind]
     plans[#plans + 1] = {
         x = x, z = z, kind = kind, w = size[1], d = size[2], h = height or size[3],
-        seed = #plans * 379 + 143, facing = facing or 1,
+        seed = seed, facing = facing or 1,
     }
 end
 
@@ -26,7 +30,8 @@ row("block", -88, 1, {-168,-143,-76,62,85,134,158}, {32,25,24,21,25,18,22})
 row("block", -62, -1, {-158,-77,74,175}, {29,18,21,19})
 row("block", -13, 1, {-160,-135,146,171}, {22,18,20,24})
 row("house", -8, 1, {-89,126,191})
-row("block", 43, -1, {-166,-142,-79,-54,67,92,139,166}, {32,26,19,20,21,22,20,18})
+-- Zweitfaden occupies the former block at -54. Reserve its seed for the rest of the island.
+row("block", 43, -1, {-166,-142,-79,false,67,92,139,166}, {32,26,19,20,21,22,20,18})
 row("house", 82, 1, {-154,-132,-73,-30,-7,14,64,87,135,156,182})
 row("block", 106, -1, {-167,-136,-80,-16,11,72,177}, {28,22,24,18,21,19,23})
 row("house", 155, 1, {-169,-130,-77,-22,14,53,78,132,161})

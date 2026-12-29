@@ -46,7 +46,7 @@ Zur Schnittführung dienten öffentlich gezeigte Nähmuster für [Rundhals](http
 
 1. Beim ersten Verbinden startet die [Registrierung](../games/linden/editor/register.lua). Wähle einen Rollenspielnamen mit 2 bis 32 Buchstaben und zulässigen Trennzeichen sowie ein Alter von 18 bis 99 Jahren. Auf **Basis** lässt sich das Erscheinungsalter separat einstellen. **Losspielen** legt den Charakter an.
 2. **K** im Salon **Küstenschnitt** öffnet die Reiter für Körper, Gesicht, Haare und Kosmetik. Dort lassen sich unter anderem Lippenstift, Lidschatten, Wimpern, Eyeliner und Rouge kombinieren. Der Rollenspielname und das bei der Erstellung angegebene Alter bleiben bestehen.
-3. **K** in einem der vier [Modehäuser](insel.md#gebäude-auf-lindenholm) öffnet die Anprobe. **Mitnehmen** ergänzt die Garderobe kostenlos um die ausgewählten Stücke und Farben. Die Preislagen sind Teil der Ausstattung.
+3. **K** im [Modeladen](insel.md#gebäude-auf-lindenholm) und in der [Zweitfaden-Umkleide](zweitfaden.md) öffnet die Anprobe. **Mitnehmen** ergänzt die Garderobe kostenlos um die ausgewählten Stücke und Farben. Die Preislagen sind Teil der Ausstattung.
 4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Klicke auf den Namen einer Zeile oder drücke die Leertaste, um etwas abzulegen oder erneut anzuziehen. Ein Klick auf den Wert öffnet die Galerie. Die Pfeile wechseln Varianten. Hände, Ohren und alle zehn Finger sind unabhängig.
 5. **Übernehmen** schließt die Galerie. Erst die Bestätigung des Entwurfs sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/character/ownership.lua) anhand seiner eigenen Daten. Andere sehen nur bestätigte Änderungen.
 

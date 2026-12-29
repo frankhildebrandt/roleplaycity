@@ -1,6 +1,6 @@
 # Schuhe
 
-Mit **K** öffnest du in einem der vier Läden die Anprobe. Unter **Beine → Schuhe → Schuhmodell**
+Mit **K** öffnest du im Modeladen die Anprobe. Unter **Beine → Schuhe → Schuhmodell**
 stehen für beide erwachsenen Grundkörper 157 Möglichkeiten zur Wahl. Den Anfang machen
 „Ohne Schuhe“, „Klassisch“, „Weiß“ und „Braun“. Es folgen die 46 bisherigen Modelle aus der Tabelle
 und 107 Paare aus acht [Kollektionen](modemarken.md). Du kannst Schaftstiefel,

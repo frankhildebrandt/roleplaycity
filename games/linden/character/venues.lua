@@ -11,7 +11,9 @@ return function(player)
             local x = dx * math.cos(angle) - dz * math.sin(angle)
             local z = dx * math.sin(angle) + dz * math.cos(angle)
             local salon = site.service == "salon"
-            if math.abs(x) < (salon and 6.7 or 9.7) and z < -0.35 and z > (salon and -12.7 or -17.7) then
+            if site.sales then
+                if site.sales(x, z) then return site.service, site end
+            elseif math.abs(x) < (salon and 6.7 or 9.7) and z < -0.35 and z > (salon and -12.7 or -17.7) then
                 return site.service, site
             end
         end

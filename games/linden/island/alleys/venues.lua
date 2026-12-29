@@ -5,6 +5,12 @@ return function(plan)
         plan:add("path", x, z, u, v)
     end
 
+    -- From the quay bridge, turn into the rear lane and walk past Zweitfaden to Kanalweg.
+    walk(-70.48, 24, -68.72, 31)
+    plan:lane(1.86, -66.5,31, -66.5,53.35, -63,53.35)
+    walk(-63.25, 51.5, -44.75, 55.2)
+    walk(-55.45, 55.2, -52.55, 55.6)
+
     -- Clinic wing, service door and lake house.
     walk(-126, -126.05, -124.5, -124.19)
     walk(-3564, -722.2, -3556.95, -720.88)

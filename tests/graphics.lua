@@ -48,6 +48,7 @@ if arg[2] == "lichtflut" then return require("tests.lichtflut_graphics") end
 if arg[2] == "speicher" then return require("tests.speicher_graphics") end
 if arg[2] == "waescherei" then return require("tests.waescherei_graphics") end
 if arg[2] == "pizzeria" then return require("tests.pizzeria_graphics") end
+if arg[2] == "zweitfaden" then return require("tests.zweitfaden_graphics") end
 if arg[2] == "signs" then return require("tests.signs") end
 if arg[2] == "lamps" then return require("tests.render_lamps") end
 if arg[2] == "gait" then return require("tests.gait_graphics") end

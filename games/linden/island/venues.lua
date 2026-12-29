@@ -69,4 +69,13 @@ local pizzeria = venue("pizzeria", "Pizzeria Glutmöwe", "Färbergasse · Holzof
 pizzeria.fixed, pizzeria.floorName = true, "Weinkeller"
 venues[#venues + 1] = pizzeria
 
+local thrift = venue("zweitfaden", "Zweitfaden", "Secondhandmode am Kanalweg", -54, 51.5, 4.7)
+thrift.service, thrift.fixed = "shop", true
+-- Only the sales floor and the changing room share the clothing editor.
+function thrift.sales(x, z)
+    return math.abs(x) < 8.9 and z < -0.5 and z > -10.65
+        or x > -5.15 and x < -1.05 and z <= -10.65 and z > -16.4
+end
+venues[#venues + 1] = thrift
+
 return venues
