@@ -1,6 +1,6 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local abs, max, cos, sin = math.abs, math.max, math.cos, math.sin
-local Collision = {}
+local Collision = {proneRadius = 0.85}
 
 -- Test the two axes of each rectangle, including rotated doors and very thin railings.
 local function overlaps(dx, dz, c, s, w, d, u, v, width, depth)
@@ -68,7 +68,7 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
         if not state.car and (not player.managed or player.created) and (state.floor or 0) == 0 then
             local dx, dz = player.x - x, player.z - z
             if abs(dx) <= rx + 1 and abs(dz) <= rz + 1 then
-                local r = state.ragdoll and 0.85 or 0.32
+                local r = state.ragdoll and Collision.proneRadius or 0.32
                 local u = max(0, abs(dx*c - dz*s) - width)
                 local v = max(0, abs(dx*s + dz*c) - depth)
                 if u*u + v*v < r*r then return true end

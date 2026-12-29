@@ -4,7 +4,7 @@ Der **Boddengut 72** ist ein zweiachsiger Frontlenker der Inselspedition Boddeng
 
 Der **Dünensprung 86** fährt mit der Anzeige **7 WESTHAFEN**. Sie ist vorn und auf der Einstiegsseite zu lesen, am Heck steht die Liniennummer. Der niedrige Mittelgang führt bis zur Hinterachse. Drei Stufen verbinden ihn mit dem erhöhten Heckbereich. Neben den beiden Doppeltüren bleibt Platz für 18 Fahrgastsitze, Haltestangen und Haltewunschtasten.
 
-Beide Fahrzeuge nutzen den Fahrersitz der [gemeinsamen Fahrzeugsteuerung](autos.md). Beifahrer- und Fahrgastsitze, Kartenleser, Anzeigen und Türen gehören zur festen Ausstattung. Die Linie 7 hat keinen Fahrplan.
+Drücke an der rechten Tür des Lkw **E**, um auf dem Beifahrersitz Platz zu nehmen. Im Bus führen die beiden Doppeltüren rechts zu den 18 [Fahrgastsitzen](../games/linden/vehicles/transit/places.lua). Beide Fahrzeuge steuerst du von links vorn. Im Stand wechselst du mit **Q** zum nächsten freien Platz und mit **1** auf den freien Fahrersitz. Die Linie 7 fährt ohne festen Fahrplan. Im Lkw hat jeder Platz einen Fensterschalter. Im Bus lässt sich nur [das Fahrerfenster](autos.md#fenster-und-gespräche) öffnen.
 
 ## Maße und Einbau
 
@@ -23,7 +23,7 @@ Die [Karosserien](../games/linden/vehicles/transit/init.lua) entstehen in Lua au
 
 `require("games.linden.vehicles.transit")` liefert `truck` und `bus`. Jeder Eintrag stellt `build(g, level, paint, accent)` bereit. Die beiden optionalen RGB-Farben ersetzen Hauptlack und Kontrastfarbe. Auf dem Lkw färbt der Akzent die Kofferwände, beim Bus unter anderem das Dach und die Dünen. Für einen zwölf Zentimeter hohen Streifen liegen die Montageflächen unter dem Frachter und zwischen den Bustüren. Auf dem Dach bleibt jeweils vor dem Windabweiser oder der Klimaanlage Platz für Aufbauten.
 
-Die Flotte ergänzt Räder, Kennzeichen, Lenkrad, Zifferblätter, Zeiger und aktive Lampen. Die Karosserie enthält die festen Leuchten und die Lenksäule. Die Fenster sind in den beiden näheren Stufen offen. Aus der Ferne schließen getönte Flächen die Kabine. Die Radkästen bleiben in allen drei Stufen ausgeschnitten.
+Die Flotte ergänzt Räder, Kennzeichen, Lenkrad, Zifferblätter, Zeiger und aktive Lampen. Die Karosserie enthält die festen Leuchten und die Lenksäule. Im Nahbereich bewegen sich die beiden Seitenscheiben des Lkw und die Fahrerscheibe des Busses einzeln. Die mittlere Stufe lässt die Öffnungen frei. Aus der Ferne schließen getönte Flächen die Kabine. Die Radkästen bleiben in allen drei Stufen ausgeschnitten.
 
 ## Rundungen
 
@@ -38,4 +38,4 @@ Die Radläufe haben im Nahbereich 24 Segmente und eine gewölbte Einfassung. In 
 | Modell | Nah | Mittel und Schatten | Fern |
 | --- | ---: | ---: | ---: |
 | Boddengut 72 | 5 486 | 1 898 | 348 |
-| Dünensprung 86 | 7 994 | 2 278 | 312 |
+| Dünensprung 86 | 8 000 | 2 278 | 312 |

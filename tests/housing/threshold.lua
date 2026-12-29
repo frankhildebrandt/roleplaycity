@@ -67,6 +67,7 @@ for _, car in ipairs(fleet.list) do
             f:at(rider, -1.59, -3.05)
             car.driver, car.riders[1], fleet.aboard[rider.id] = rider.id, rider, car
             rider.state.seat, rider.state.car, rider.state.sitting = 1, car.id, true
+            rider.standing = {x = rider.x, z = rider.z, door = car.spec.seats[1].door}
             assert(fleet:use(rider, players))
             assert((Homes.at(rider.x, rider.z) == flat) == (rider == owner))
             f:at(rider, rider == owner and -5.24 or -1.33, -3.05)
@@ -86,5 +87,6 @@ assert(not Access.available(world, car, 2, peer))
 assert(Access.available(world, car, 2, owner))
 car.driver, car.riders[1], fleet.aboard[peer.id] = peer.id, peer, car
 peer.state.car, peer.state.seat, peer.state.sitting = car.id, 1, true
+peer.standing = {x = peer.x, z = peer.z, door = car.spec.seats[1].door}
 assert(not fleet:change(peer, 2) and car.driver == peer.id and peer.state.seat == 1)
 print("PASS housing thresholds, interrupted closure, instant return and two-wheelers")

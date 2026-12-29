@@ -44,7 +44,7 @@ Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** find
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Am **Autohaus** könnt ihr alle 15 [Fahrzeugmodelle](docs/autos.md) ausprobieren. **E** steigt ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit derselben Taste hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
+Am **Autohaus** könnt ihr alle 15 [Fahrzeugmodelle](docs/autos.md) ausprobieren. An der gewünschten Tür steigt ihr mit **E** ein und aus. Im Inselbus können 18 Fahrgäste mitfahren. Wer am Steuer sitzt, öffnet im Stand mit **K** die Werkstatt und bewegt mit **N** das Cabrioverdeck. Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
 
 Die [Stadtwache](docs/polizei.md#rundgang-durch-die-stadtwache) hat drei begehbare Geschosse. Vom Empfang aus führt links die Treppe zur Personaletage und weiter zum Besprechungsraum mit 15 Plätzen und zum Leitungsbüro. Mit **C** wechselst du in engen Räumen in die Ich-Perspektive.
 
@@ -117,6 +117,7 @@ Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das 
 | B | Mikrofon stummschalten oder freigeben |
 | E | Tür, Sitz, Bett oder Auto benutzen |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
+| F, Q, 1 bis 9 im Fahrzeug | Eigenes Fenster bewegen, im Stand zum nächsten freien Platz wechseln oder einen Sitz direkt wählen. Mit 1 ans Steuer. |
 | J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
 | J, dann Z | Händedruck, Umarmung oder Paartanz anfragen |
 | G, U | Winken, auf die Uhr schauen |

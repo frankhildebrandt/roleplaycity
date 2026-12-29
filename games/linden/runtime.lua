@@ -53,6 +53,7 @@ function Runtime.beforeStep(world, players, tick)
 end
 
 function Runtime.afterStep(world, players, dt)
+    world.vehicles:updateWindows(dt)
     if world.props then world.props:step(dt) end
 end
 

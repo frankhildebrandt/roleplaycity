@@ -1,8 +1,11 @@
 local symbols = require("games.linden.symbols")
 local Tuning = require("games.linden.vehicles.tuning")
 local Windows = require("games.linden.vehicles.windows")
-local Garage = {}
-local travel = 3
+local Garage = {update = Windows.update}
+local travel = Windows.roofTravel
+local codeSize = #Tuning.stock
+local rowSize = codeSize + 3
+local maximum = #"obj GI " + 12 + 63*rowSize
 
 -- Only a stopped driver can operate the roof. Both ends animate from a single reliable event.
 function Garage.toggle(world, player, tick)
@@ -10,6 +13,7 @@ function Garage.toggle(world, player, tick)
     if not car or car.driver ~= player.id or not car.spec.roof or car.speed ~= 0 then return end
     if car.changedAt and tick - car.changedAt < 60 * travel then return end
     car.open, car.changedAt = not car.open, tick
+    world.vehicles.roofs[car] = true
 end
 
 local function row(car, tick)
@@ -62,14 +66,15 @@ function Garage.reset(cars)
 end
 
 function Garage.receive(receiver, data)
-    if #data > 586 then return false end
+    if #data > maximum then return false end
     local initial, tick, rows = data:match("^obj G(I?)(%d+) ([%w_%-]+)$")
-    if not tick or #tick > 12 or #rows % 9 ~= 0 then return false end
+    if not tick or #tick > 12 or #rows % rowSize ~= 0 then return false end
     local updates = {}
-    for i = 1, #rows, 9 do
+    for i = 1, #rows, rowSize do
         local car = receiver.cars[symbols.index[rows:byte(i)]]
-        local code, roof = rows:sub(i+1, i+6), symbols.index[rows:byte(i+7)]
-        local windows = symbols.index[rows:byte(i+8)]
+        local code = rows:sub(i+1, i+codeSize)
+        local roof = symbols.index[rows:byte(i+rowSize-2)]
+        local windows = symbols.index[rows:byte(i+rowSize-1)]
         if not car or updates[car] or not Tuning.decode(car.spec, code)
             or not roof or roof > 0 and not car.spec.roof
             or not windows or windows >= 2^car.spec.windows then return false end
@@ -81,20 +86,12 @@ function Garage.receive(receiver, data)
         if tick > (receiver.fittings[car] or -1) then
             receiver.fittings[car], applied = tick, true
             if car.code ~= state.code then Tuning.apply(car, state.code) end
-            Windows.receive(receiver, car, state.windows, initial == "I")
+            Windows.set(receiver, car, state.windows, initial == "I")
             car.open, car.roof = state.roof >= 32, (state.roof % 32) / 31
             if car.spec.roof then receiver.roofs[car] = true end
         end
     end
     return applied
-end
-
-function Garage.update(receiver, dt)
-    Windows.update(receiver, dt)
-    for car in pairs(receiver.roofs) do
-        car.roof = car.open and math.min(1, car.roof + dt/travel) or math.max(0, car.roof - dt/travel)
-        if car.roof == (car.open and 1 or 0) then receiver.roofs[car] = nil end
-    end
 end
 
 return Garage

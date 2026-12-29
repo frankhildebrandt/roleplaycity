@@ -3,6 +3,7 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Client = require("engine.client")
 local Devices = require("tests.devices")
 local Game = require("games.linden")
+local Look = require("games.linden.character.look")
 local Protocol = require("engine.protocol")
 local Session = require("engine.client.session")
 local Simulation = require("engine.simulation")
@@ -54,7 +55,7 @@ local function sync(observer, dt)
     end
     sender:step(sim.tick, {[observer] = sim.players[observer]}, function(_, ...) receive(...) end)
     Snapshots.new():encode(sim, sim.players[observer], Protocol.rows(sim), receive)
-    assert(session.tick == sim.tick and session.count == #car.spec.seats)
+    assert(session.tick == sim.tick and session.count == sim.count)
     assert(client:poll(dt) and remote.driver == car.driver and remote.windows == car.windows)
     client.world.environment = Game.environment.preview(14)
     time = time+dt
@@ -95,7 +96,7 @@ end
 
 fleet(1)
 interior("driver", 1)
-client.camera:look(0, 0.32, 0)
+client.camera:look(0, 0.18, 0)
 interior("wheel", 1)
 interior("front", 2)
 client.camera:look(-0.49, 0.56, 0)
@@ -112,6 +113,39 @@ exterior("half", 4.1, 1.47, -1.05, 0.92, 33)
 sync(4, 0.26)
 assert(Windows.drop(remote, 4) == 1 and Windows.drop(remote, 2) == 0)
 exterior("open", 4.1, 1.47, -1.05, 0.92, 33)
+
+-- Render the seats during vehicle interpolation, then hand the wheel to the rear passenger.
+local start = remote.x
+for _ = 1, 6 do
+    sim:input(sim.players[1], {x = 0, z = -1})
+    sim:input(sim.players[4], {x = 1, z = 1, run = true})
+    sync(4, 1/60)
+    client:render(time)
+    for id, avatar in pairs(client.scene.avatars) do
+        local seat = remote.spec.seats[id]
+        local x, z = Chassis.point(remote, seat.x, seat.z)
+        assert((avatar.motion.x-x)^2 + (avatar.motion.z-z)^2 < 0.01)
+    end
+end
+assert(remote.x > start+0.3 and remote.speed > 1 and remote.steer == 0)
+sim:leave(1)
+sync(4, 0.15)
+assert(not remote.driver and remote.speed == 0 and session.players[4].state.seat == 4)
+client:action("seat:1")
+interior("takeover", 4)
+assert(remote.driver == 4 and client.camera.placeIndex == 1 and not client.scene.avatars[1])
+client:action("window")
+sync(4, 0.52)
+assert(remote.windows == 9 and Windows.drop(remote, 1) == 1 and Windows.drop(remote, 4) == 1)
+
+-- A mask or a mascot hood must never cover the driver's first-person view.
+local suit = Look.neutral()
+for _, cut in ipairs({12, 17}) do
+    suit.costume = cut
+    sim.players[4].state.look = Look.encode(suit)
+    interior("costume-"..cut, 4)
+end
+
 fleet(11)
 interior("bus", 18)
 exterior("saloon", 10, 2.44, -3, 1.48, 37)

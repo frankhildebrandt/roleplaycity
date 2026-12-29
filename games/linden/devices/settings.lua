@@ -4,13 +4,13 @@ local ink, soft, teal = 0x112f39, 0x526975, 0x116c61
 local rows = {
     {"W A S D", "Gehen / Auto steuern"}, {"Strg / Shift", "Joggen / Rennen"},
     {"Strg + Shift", "Sprinten"}, {"Leertaste / X", "Springen / Fallen, aufstehen"},
-    {"E", "Tür, Sitz, Bett oder Auto"}, {"F / Q", "Heben, ablegen / Drehen"},
+    {"E", "Benutzen, ein- und aussteigen"}, {"F / Q", "Heben, ablegen / Drehen"},
     {"J / dann Z", "Gesten / Zu zweit"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
     {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
-    {"F im Auto", "Eigenes Fenster auf / zu"}, {"Q im Stand", "Nächster freier Platz"},
-    {"1 im Stand", "Ans Steuer wechseln"}, {"2 bis 9 im Stand", "Freien Sitz wählen"},
+    {"F im Auto", "Eigenes Fenster auf / zu"}, {"Q im Auto", "Im Stand Platz wechseln"},
+    {"1 im Auto", "Im Stand ans Steuer"}, {"2 bis 9 im Auto", "Im Stand Sitz wählen"},
 
     {"I / dann B", "Kleidung / Taschen und Geld"}, {"K", "Laden, Studio, Umkleide"},
     {"P / F2", "Telefon öffnen"}, {"T / F4", "Tablet öffnen"},
@@ -23,12 +23,13 @@ local rows = {
 function Settings.help(ui)
     local count = math.ceil(#rows / 2)
     local height = math.min(59, (ui.h - 151) / count)
+    local keyHeight = math.min(30, height-4)
     local width = (ui.w - 76)/2
     for i, row in ipairs(rows) do
         local x = i <= count and 28 or 48+width
         local y = 110 + ((i - 1) % count + 0.5)*height
         local space = width * 0.43
-        overlay.rect(x, y-15, space-9, 30, 8, 0xddeadf)
+        overlay.rect(x, y-keyHeight/2, space-9, keyHeight, 8, 0xddeadf)
         ui:text(row[1], x+(space-9)/2, y, 17, teal, space-19, "center", "bold")
         ui:text(row[2], x+space+6, y, 17, ink, width-space-6)
     end

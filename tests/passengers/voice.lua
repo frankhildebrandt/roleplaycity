@@ -29,6 +29,10 @@ local function gain(a, b)
     return Game.voice.gain(world, a, b)
 end
 
+local function advance(ticks)
+    for _ = 1, ticks do sim:step() end
+end
+
 -- Reverse the path as well, including a separate closed cabin and an open two-wheeler.
 local car = fleet.list[21]
 local nextCar = fleet.list[22]
@@ -44,14 +48,27 @@ assert(closed > 0.1 and closed < 0.13 and closed == gain(walker, driver) and gai
 f:send(rider, "roof")
 assert(not car.open)
 assert(fleet:window(rider))
+advance(32)
 local far = gain(driver, walker)
 assert(far > closed and far < 0.6)
 assert(fleet:window(driver))
+advance(16)
+local middle = gain(driver, walker)
+advance(16)
 local near = gain(driver, walker)
+assert(middle > far and middle < near)
 assert(near > 0.9 and near == gain(walker, driver) and gain(rider, driver) == 1)
 assert(fleet:window(driver) and fleet:window(rider))
+advance(32)
+assert(gain(driver, walker) == closed)
 f:send(driver, "roof")
-assert(car.open and gain(driver, walker) > near)
+advance(90)
+assert(car.open and gain(driver, walker) > closed and gain(driver, walker) < near)
+advance(91)
+assert(gain(driver, walker) > near)
+f:send(driver, "roof")
+advance(181)
+assert(not car.open and gain(driver, walker) == closed)
 assert(fleet:leave(driver) and fleet:leave(rider))
 board(fleet.list[17], driver, -1)
 beside(fleet.list[17], walker, -1)
@@ -94,8 +111,10 @@ local room = relay(driver)
 assert(room[rider.id]:byte(2) == 255 and listen(room[walker.id]) < 0.13)
 assert(relay(walker)[driver.id]:byte(2) == room[walker.id]:byte(2))
 assert(fleet:window(driver))
+advance(32)
 assert(listen(relay(driver)[walker.id]) > 0.9)
 assert(fleet:window(driver))
+advance(32)
 
 f:exchange(driver, walker)
 f:send(driver, "call "..walker.number)

@@ -22,7 +22,7 @@ Alle Maße stehen in Metern. Die Länge und Breite sind die vollen Kollisionsma�
 
 Die [Modellwerte](../games/linden/vehicles/touring/init.lua) legen die Radmitten bei `(±track, radius, ±axle)` fest. Die [Radläufe](../games/linden/vehicles/touring/arch.lua) haben nach innen gezogene Kanten und eine dunkle Verkleidung. Bei allen drei Modellen bleiben zwischen Sitzposition und Trennwand über 1,04 m für das linke Bein.
 
-Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersitze, Rückbank, Mittelkonsole, Armaturenbrett und Lenksäule. Die Fahrerposition liegt links vorn. `seatY` verschiebt die gesamte Sitzpose. Die beiden Instrumente sitzen relativ zu `(seatX, seatY, seatZ)` bei `(±0,087, +0,927, −0,612)`. Der gemeinsame Renderer ergänzt die Instrumente mit ihren Zeigern, Lenkrad, Räder, Kennzeichen und aktive Lichtflächen.
+Der [Innenraum](../games/linden/vehicles/touring/interior.lua) umfasst Vordersitze, Rückbank, Mittelkonsole, Armaturenbrett und Lenksäule. Alle drei Modelle haben [vier nutzbare Sitzplätze](autos.md#zusammen-fahren). Links vorn liegt der Fahrerplatz. Im Luv S teilt sich die Rückbank die Einstiege mit den Vordersitzen. `seatY` verschiebt die gesamte Sitzpose. Die beiden Instrumente sitzen relativ zu `(seatX, seatY, seatZ)` bei `(±0,087, +0,927, −0,612)`. Der gemeinsame Renderer ergänzt die Instrumente mit ihren Zeigern, Lenkrad, Räder, Kennzeichen und aktive Lichtflächen.
 
 | Bauteil | Auflage |
 | --- | --- |
@@ -45,11 +45,11 @@ car.decal(g, 0, 0x343b46)
 
 Die [Karosserieprofile](../games/linden/vehicles/touring/body.lua) führen die Rundungen von den Kotflügeln über die Front und das Heck. Die Fugen der Motorhaube und des Vesper-Kofferraumdeckels sind in die Fläche eingelassen. Die Glättung folgt direkt auf den Aufbau der Karosserie. Die kleinere Winkelgrenze beim Förde erhält die ausgeprägte Schulterkante.
 
-Die Tabelle zählt nur die Dreiecke aus `build`. In der Nähe bestehen die Radläufe aus 24 Bogenabschnitten. Die mittlere Stufe nutzt neun und dient auch dem Schattenwurf. Beide lassen die Fenster offen. In der Ferne bilden getönte Flächen die Fenster nach. Die schmale untere Hülle lässt die Radaußenseiten bis zur Reifenoberkante sichtbar.
+Die Tabelle zählt nur die Dreiecke aus `build`. In der Nähe bestehen die Radläufe aus 24 Bogenabschnitten. Die mittlere Stufe nutzt neun und dient auch dem Schattenwurf. Der Renderer ergänzt die beweglichen Seitenscheiben in der Nahstufe. In der Ferne bilden getönte Flächen die Fenster nach. Die schmale untere Hülle lässt die Radaußenseiten bis zur Reifenoberkante sichtbar.
 
 | Modell | Glättung | Nah (0) | Mittel (1) | Fern (2) |
 | --- | ---: | ---: | ---: | ---: |
-| Luv S | 34° | 4.548 | 1.136 | 144 |
+| Luv S | 34° | 4.560 | 1.148 | 144 |
 | Vesper | 38° | 4.512 | 1.096 | 132 |
 | Förde | 26° | 3.668 | 1.176 | 140 |
 

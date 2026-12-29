@@ -103,13 +103,15 @@ local function trace(file, route, pass, rows)
 end
 
 local function start(client, game, route)
-    local car = client.world.vehicles.list[1]
-    car.x, car.z, car.yaw, car.speed = route.x, route.z, route.yaw, route.speed
-    car.steer, car.wheel, car.driver, car.y = 0, 0, 1, client.world:height(car.x, car.z)
+    local fleet = client.world.vehicles
+    local car = fleet.list[1]
+    if car.riders[1] then assert(fleet:leave(car.riders[1])) end
+    car.x, car.z, car.yaw = route.x, route.z, route.yaw
+    car.wheel, car.y = 0, client.world:height(car.x, car.z)
     local me = Scenes.start(client, game)
-    me.state.car, me.state.sitting, me.standing = 1, true, {x = car.x, z = car.z}
-    me.x, me.z = Chassis.point(car, Chassis.seatX, Chassis.seatZ)
-    me.yaw, client.camera.car = car.yaw, nil
+    me.x, me.z = Chassis.point(car, -Chassis.halfWidth-0.445, Chassis.seatZ)
+    assert(fleet:use(me) and car.driver == me.id)
+    car.speed, client.camera.car = route.speed, nil
     client.world.environment = Scenes.climate(game, {sky = "sun", hour = 12})
     client.actors:update(client.session.players, 1)
     Scenes.settle(client)
