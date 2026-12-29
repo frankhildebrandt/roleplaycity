@@ -9,16 +9,17 @@ local settle = require("games.linden.business.settle")
 local snapshot = require("games.linden.business.snapshot")
 local Service = {}
 Service.__index = Service
+local serial = math.floor((clock and clock.unix and clock.unix() or os.time()) * 1000000)
 
 function Service.new(exchange)
     local sim = exchange.sim
     return setmetatable({
         sim = sim, send = exchange.send, archive = Archive.new(sim, "business"),
-        orders = Orders.new(sim), sessions = {}, serial = 0,
+        orders = Orders.new(sim), sessions = {},
     }, Service)
 end
 
--- Every private view authorises at most one action. A durable sequence survives lost replies and restarts.
+-- Bind the view to the process, journal and private balance, including past a lost reply.
 function Service:reply(book, player, status, event)
     local session = self.sessions[player]
     if not session or self.sim.players[player.id] ~= player then return end
@@ -26,9 +27,9 @@ function Service:reply(book, player, status, event)
         session.ticket = nil
         return self.send(player.id, "business unavailable")
     end
-    self.serial = self.serial + 1
+    serial = serial + 1
     session.revision = player.economy.revision
-    session.ticket = ("%d-%d-%d"):format(book.data.sequence, self.serial, session.revision)
+    session.ticket = ("%d-%.0f-%d"):format(book.data.sequence, serial, session.revision)
     self.send(player.id, "business " .. snapshot(book, self.orders, player, session.ticket, status, event))
 end
 
@@ -64,7 +65,7 @@ local function presence(self, book, player)
 end
 
 function Service:join(player)
-    if not player.created then return end
+    if not player.created or self.orders.online[identity(player)] then return end
     self.sessions[player] = {reset = player.resetUsed, credits = 6, tick = self.sim.tick}
     local book = self:open(player)
     presence(self, book, player)
@@ -104,7 +105,8 @@ end
 
 function Service:receive(player, data)
     local session, tick = self.sessions[player], self.sim.tick
-    if not session or self.sim.players[player.id] ~= player or not player.created or player.economy.rest > 0 then return end
+    if not session or not player.created or self.sim.players[player.id] ~= player then return end
+    if player.economy.rest > 0 or type(data) ~= "string" then return end
     session.credits = math.min(6, session.credits + (tick - session.tick) / 12)
     session.tick = tick
     if session.credits < 1 then

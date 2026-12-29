@@ -8,7 +8,7 @@ function Orders.new(sim)
 end
 
 function Orders:contact(player, number)
-    if not player.number or not player.contacts then return end
+    if self.sim.players[player.id] ~= player or not player.number or not player.contacts then return end
     local peer = player.contacts[number]
     if peer and peer ~= player and peer.number == number and peer.created and peer.name ~= player.name
         and peer.contacts and peer.contacts[player.number] == player and self.sim.players[peer.id] == peer
@@ -71,10 +71,11 @@ function Orders:remove(order, status)
 end
 
 -- Changing a contract invalidates only this person's assignments and proposed terms.
-function Orders:detach(owner, worker)
+function Orders:detach(owner, worker, renewed)
     if not worker then return end
     for _, order in pairs(self.list) do
-        if order.owner == owner and (order.worker == worker or order.kind == "hire" and order.peer == worker) then
+        local assigned = order.worker == worker or order.kind == "hire" and order.peer == worker
+        if order ~= renewed and order.owner == owner and assigned then
             self:remove(order, "cancelled")
         end
     end

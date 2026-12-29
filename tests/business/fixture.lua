@@ -55,7 +55,7 @@ function Fixture.new(previous)
     return self
 end
 
-function Fixture:join(id, name, reset)
+function Fixture:join(id, name, reset, expected)
     self.number = self.number + 1
     local p = {
         id = id, name = name, resetUsed = reset, created = true, characterName = name .. " West",
@@ -64,7 +64,7 @@ function Fixture:join(id, name, reset)
     }
     self.sim.players[id] = p
     self.service:join(p)
-    self:act(p, "view", "ready")
+    self:act(p, "view", expected or "ready")
     return p
 end
 

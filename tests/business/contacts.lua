@@ -85,3 +85,19 @@ assert(f.store.attempts == tries)
 f:act(owner, "withdraw 500", "paid")
 f:act(owner, "close", "closed")
 assert(not owner.mail.state.firm and owner.economy.bank == Money.bank)
+
+-- A new server can number a different invoice "1" without persisting an intervening operation.
+local function invoice(store, amount)
+    local round = Fixture.new(store)
+    local seller, buyer = round:join(1, "Nora"), round:join(2, "Emil")
+    round:connect(seller, buyer)
+    round:act(seller, "bill " .. buyer.number .. " " .. amount .. " Fahrt", "sent")
+    assert(buyer.mail.state.orders[1].id == "1")
+    return round, buyer
+end
+local setup = Fixture.new()
+setup:act(setup:join(1, "Nora"), "found Taxi", "founded")
+local _, previous = invoice(setup.store, 125)
+local restart, current = invoice(setup.store, 9000)
+restart:act(current, "accept 1", "changed", previous.mail.state.ticket)
+assert(current.economy.bank == Money.bank)

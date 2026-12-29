@@ -73,7 +73,7 @@ function Inbox:receive(data)
     if type(data) ~= "string" or #data > 8192 then return end
     local lines = data:gmatch("[^\n]+")
     local event, ticket, status, bank = (lines() or ""):match("^(%a+) (%d+%-%d+%-%d+) (%a+) (%d+)$")
-    if event ~= "reply" and event ~= "notice" or #ticket > 40 or not Money.valid(tonumber(bank))
+    if event ~= "reply" and event ~= "notice" or #ticket > 48 or not Money.valid(tonumber(bank))
         or status ~= "ready" and not notices[status] then return end
     local state = {ticket = ticket, bank = tonumber(bank), orders = {}}
     for line in lines do if not read(state, line) then return end end

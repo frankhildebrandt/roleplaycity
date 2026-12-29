@@ -50,7 +50,11 @@ f:act(runner, "accept 9", "signed")
 
 -- A replacement character keeps the owner's assets and drops the former relationships.
 f:leave(owner)
-local nextOwner = f:join(1, "Lea", true)
+f.store.fail = true
+local nextOwner = f:join(1, "Lea", true, "unavailable")
+assert(not nextOwner.mail.state and runner.mail.state.job)
+f.store.fail = false
+f:act(nextOwner, "view", "ready")
 local firm = nextOwner.mail.state.firm
 assert(firm.bank == 4650 and firm.stock.bread.count == 2 and not next(firm.staff))
 assert(not runner.mail.state.job and not next(nextOwner.contacts))

@@ -13,7 +13,7 @@ local function sign(book, orders, firm, offer)
     if not slot then return "team" end
     firm.staff[peer] = {slot = slot, role = offer.role, wage = offer.amount, name = offer.peer.characterName}
     if not book:save() then return "error" end
-    if job then orders:detach(offer.owner, offer.peer) end
+    if job then orders:detach(offer.owner, offer.peer, offer) end
     return orders:remove(offer, "signed")
 end
 
