@@ -45,7 +45,7 @@ vec3 flashLight() {
 
 // The towering clouds of a thunderstorm swallow half of the day.
 float gloom() {
-    return 1.0 - 0.45 * storm.w;
+    return 1.0 - 0.45 * thunder;
 }
 
 // Light of the whole sky on a level surface. A closed cloud cover glows evenly and takes the colour out.
@@ -57,13 +57,17 @@ vec3 domeColor() {
     return mix(clear, cover, max(weather.x, 0.7 * weather.z)) * (1.0 - 0.22 * weather.y) * gloom() + flashLight();
 }
 
+// Closed cloud or fog seen from the side.
+vec3 greyColor() {
+    return mix(vec3(0.0080, 0.0110, 0.0170), vec3(0.57, 0.63, 0.68), daylight());
+}
+
 // Distant terrain, water and the lower sky meet in one colour.
 vec3 horizonColor() {
     float day = daylight();
     vec3 clear = mix(vec3(0.0065, 0.0120, 0.0290), vec3(0.58, 0.92, 1.28), day) + vec3(0.42, 0.10, -0.16) * dusk() * day
                + vec3(0.095, 0.135, 0.235) * twilight();
-    vec3 cover = mix(vec3(0.0080, 0.0110, 0.0170), vec3(0.57, 0.63, 0.68), day);
-    return mix(clear, cover, clamp(weather.x * 0.85 + weather.z * 0.5, 0.0, 1.0)) * (1.0 - 0.25 * weather.y) * gloom();
+    return mix(clear, greyColor(), clamp(weather.x * 0.85 + weather.z * 0.5, 0.0, 1.0)) * (1.0 - 0.25 * weather.y) * gloom();
 }
 
 vec3 zenithColor() {

@@ -4,6 +4,7 @@
 #include "beams.hpp"
 #include "color.hpp"
 #include "film_settings.hpp"
+#include "frame.hpp"
 #include "grade.hpp"
 #include "looking_glass.hpp"
 #include "spots.hpp"
@@ -182,6 +183,13 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("contact", &Renderer::contact);
     renderer.set_function("atmosphere", &Renderer::atmosphere);
     renderer.set_function("lightning", &Renderer::lightning);
+    // The five values of the weather between the fronts, then twelve numbers per front, see frame.glsl.
+    renderer.set_function("fronts", [](Renderer& renderer, const sol::table& between, const sol::table& list) {
+        std::vector<float> numbers(std::min<std::size_t>(list.size(), 12 * rpc::frontLimit));
+        for (std::size_t i = 0; i < numbers.size(); ++i) numbers[i] = list.raw_get<float>(i + 1);
+        const auto at = [&](int i) { return between.get<float>(i); };
+        renderer.fronts({at(1), at(2), at(3), at(4)}, at(5), numbers);
+    });
     renderer.set_function("beginReflection", [](Renderer& renderer, float height, sol::optional<int> width) {
         return renderer.beginReflection(height, std::clamp(width.value_or(640), 640, 1920));
     });

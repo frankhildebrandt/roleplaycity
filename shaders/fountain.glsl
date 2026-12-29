@@ -22,5 +22,6 @@ vec4 fountainColor() {
     vec3 v = -offset / dist;
     vec4 water = tint.b > 0.5 ? rippleColor(v, dist, visible) : dropColor(v, visible);
     if (water.a < 0.004) discard;
-    return developed(display(mix(water.rgb, airColor(-v), hazeAt(dist))), water.a, airLight);
+    vec3 haze = hazeAt(dist);
+    return developed(display(mix(water.rgb, airColor(-v), haze)), water.a, airLight);
 }

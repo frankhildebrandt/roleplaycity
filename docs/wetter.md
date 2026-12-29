@@ -65,7 +65,9 @@ Mit der Voreinstellung regnet es in Lindenholm in etwa einem Viertel der Zeit un
 
 Hinter einem Schauer bleibt die Straße nass und trocknet in vier Minuten. Wer ihm im Auto entkommt, fährt aus dem Regen auf nassen und dann auf trockenen Asphalt. Nasse Kleidung, Wind und Seitenwind richten sich nach dem Ort der Figur oder des Autos.
 
-Der Himmel, die Ferne und das Meer zeigen bisher überall das Wetter am eigenen Standort. Ein heranziehender Schauer ist deshalb erst zu sehen, wenn seine Wolken ankommen.
+Einen Schauer siehst du kommen: Unter seiner dunklen Wolke hängt ein Regenvorhang, Nebelbänke liegen über dem Wasser, und nass ist die Straße nur dort, wo es geregnet hat. Mit **O → Welt → Wetter in der Ferne: Aus** gilt überall im Bild das Wetter am eigenen Standort. Wie das gezeichnet wird, steht unter [Grafik](grafik.md#wetter-in-der-ferne). Der Seegang richtet sich weiterhin nach dem Standort.
+
+![Links ein Schauer vor dem Oststrand, rechts der Rand eines Schauers über einer Straße, die weiter hinten trocken ist](wetter/ferne.jpg)
 
 **Gleichlauf.** Der Server sendet zweimal pro Sekunde alle Zellen mit Ort, Zugrichtung, Größe, Stärke und Lebensdauer. Diese Zahlen ändern sich nicht, solange die Zelle lebt. [cells.lua](../games/linden/environment/cells.lua) berechnet daraus und aus der gemeinsamen Uhr das Wetter an jedem Ort, auf dem Server und auf allen Clients mit demselben Code. Dafür verlangt der Server ab Protokoll 31 einen passenden Client.
 
@@ -127,6 +129,7 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ./build/roleplaycity test fronts
 ./build/roleplaycity test network
 ./build/roleplaycity check3d weather
+./build/roleplaycity check3d fronts
 ./build/roleplaycity test sea
 ./build/roleplaycity check3d sea
 ```

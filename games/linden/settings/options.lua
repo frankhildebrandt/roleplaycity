@@ -39,6 +39,7 @@ Options.pages = {
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
     }, {
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
+        {"fronts", "Wetter in der Ferne", switch, 2, "Zeigt Schauer, Nebelbänke und nasse Straßen dort, wo sie sind"},
         {"billows", "Wolken mit Volumen", switch, 2, "Helle Ränder und dunkle Unterseiten. Braucht HDR."},
         {"sunrays", "Sonnenstrahlen", switch, 2, "Zwischen Bäumen, Häusern und Wolken. Braucht HDR."},
         {"steam", "Dampf und Rauch", switch, 2, "Steigt aus Schornsteinen und Gullys auf. Braucht HDR."},
@@ -75,7 +76,7 @@ local saved = {
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "spatial",
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
-    "nearVolume", "callVolume",
+    "nearVolume", "callVolume", "fronts",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -156,6 +157,7 @@ function Options.graphics(values)
         motion = ({0, 0.35, 0.60, 0.92, 1})[values.motion], focus = ({0, 0.33, 0.56, 0.87, 1})[values.focus],
         rays = values.rays - 1, antialias = values.antialias - 1,
         scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1, dim = values.flashes == 1, grass = values.grass == 2,
+        fronts = values.fronts == 2,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,

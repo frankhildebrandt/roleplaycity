@@ -70,6 +70,7 @@ if arg[2] == "steam" then return require("tests.steam") end
 if arg[2] == "iris" then return require("tests.iris") end
 if arg[2] == "twilight" then return require("tests.twilight") end
 if arg[2] == "storm" then return require("tests.storm") end
+if arg[2] == "fronts" then return require("tests.fronts_graphics") end
 if arg[2] == "portraits" then return require("tests.portraits") end
 if arg[2] == "sunrays" then return require("tests.sunrays") end
 if arg[2] == "grass" then return require("tests.grass") end

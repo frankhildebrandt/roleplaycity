@@ -176,8 +176,11 @@ class Renderer {
     void atmosphere(float x, float y, float z, float lampsOn, float clouds, float rain, float fog,
                     float wetness, sol::optional<float> storm) {
         scene().frame.skySun = {x, y, z, lampsOn};
-        scene().frame.weather = {clouds, rain, fog, wetness};
-        scene().frame.storm = {0, 0, 0, storm.value_or(0)};
+        scene().frame.setWeather({clouds, rain, fog, wetness}, storm.value_or(0));
+    }
+    // Let the weather differ from place to place, once per frame after atmosphere().
+    void fronts(const Vector4& between, float thunder, std::span<const float> numbers) {
+        scene().frame.setFronts(between, thunder, numbers);
     }
     // The light of a flash above this place, once per frame after atmosphere().
     void lightning(float x, float z, float light) {

@@ -134,7 +134,7 @@ void main() {
     recordMotion(surface != 13, false);
     recordAlbedo(vec3(0.0), surface == 13 ? 0.0 : 1.0);
     position = offset + origin;
-    setDaylight();
+    setDaylight(position.xz);
     if (submerged() && (tagged(0x08) || tagged(0x07))) {
         finalColor = vec4(exposed(underside(normalize(offset), length(offset))), 1.0);
         return;
@@ -162,7 +162,8 @@ void main() {
     stepX = dFdx(offset);
     stepY = dFdy(offset);
     if (tagged(0x07)) {
-        finalColor = collected(mix(seaColor(v, dist), airColor(-v), hazeAt(dist)), vec3(0.0));
+        vec3 water = seaColor(v, dist), haze = hazeAt(dist);
+        finalColor = collected(mix(water, airColor(-v), haze), vec3(0.0));
         return;
     }
     vec2 panePixel = fwidth(uv);

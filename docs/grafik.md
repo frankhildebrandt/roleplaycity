@@ -132,11 +132,12 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Spiegelungen | Glas, Lack, Wasser und glatte Böden zeigen, was im Bild steht | bis +0,3 ms, viel Glas oder Wasser bis +1,3 ms |
 | Lichter in der Ferne | Laternen und Lichtschein ferner Orte | +0,2 ms bei Nacht |
 | Wolken mit Volumen | Haufenwolken mit hellen Rändern und dunkler Unterseite | +0,1 bis +0,3 ms |
+| Wetter in der Ferne | Regenvorhänge, Nebelbänke und nasse Straßen am richtigen Ort | bis +1,4 ms mit acht Wetterzellen |
 | Sonnenstrahlen | Strahlen zwischen Bäumen, Häusern und Wolken | +0,6 bis +0,8 ms |
 | Dampf und Rauch | Schwaden über Schornsteinen und Gullys | bis +0,1 ms |
 | Belichtung anpassen | Die Belichtung folgt der Helligkeit des Bilds | +0,1 ms |
 
-Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar. Umgebungs- und Wolkenschatten, Hautlicht und Abpralllicht kamen später dazu und wurden genauso in `stadt`, `cafe`, `personen-nacht` und `nebel` gemessen, die Spiegelungen in `cafe`, `stadt`, `kanal`, `ausstellung`, `salon-tag` und `nebel`, die Sonnenstrahlen in `nebel` und `stadt`, der Dampf in `gully-tag`, `gully-regen`, `raeucherei` und `stadt`, die Augenanpassung in `cafe`, `stadt` und `nebel`, die Wolken in `himmel-mittag`, `himmel-wolken`, `gipfel`, `stadt` und `baudi-aussen`.
+Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar. Umgebungs- und Wolkenschatten, Hautlicht und Abpralllicht kamen später dazu und wurden genauso in `stadt`, `cafe`, `personen-nacht` und `nebel` gemessen, die Spiegelungen in `cafe`, `stadt`, `kanal`, `ausstellung`, `salon-tag` und `nebel`, die Sonnenstrahlen in `nebel` und `stadt`, der Dampf in `gully-tag`, `gully-regen`, `raeucherei` und `stadt`, die Augenanpassung in `cafe`, `stadt` und `nebel`, die Wolken in `himmel-mittag`, `himmel-wolken`, `gipfel`, `stadt` und `baudi-aussen`. Das Wetter in der Ferne wurde in `kai-mittag`, `stadt`, `himmel-mittag`, `strand` und `forst` mit acht Zellen rund um die Kamera gemessen.
 
 **Bildaufbau: Effizient** schaltet Lichtschein, Farbstimmung, Lichtkegel, Umgebungsschatten, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung und das Volumen der Wolken ab und gibt deren Texturen frei. Sind zusätzlich **Leuchten**, **Oberflächenglanz** und **Wolkenschatten** aus, entsteht das bisherige Bild. In 34 festen Szenen wichen 2 von 54,4 Millionen Bildpunkten um mehr als 2 von 255 Stufen ab. HDR allein verändert 0,9 Prozent der Bildpunkte, vor allem Lichthöfe vor hellem Hintergrund, Regenfäden, nasse Spiegelungen und die weichen Kanten von Schriftzügen.
 
@@ -359,6 +360,16 @@ Der ganze Himmel liegt in einem Bild von 1536 × 1536 Pixeln. Jeder Frame rechne
 
 [clouds.glsl](../shaders/clouds.glsl) beschreibt die Wolkendecke für Himmel und Boden. Steht eine Wolke zwischen Sonne und Straße, wird es dort dunkler. Die Decke zieht mit etwa 10 m/s. Bei Sonnenwetter liegt ein Ort rund 30 Prozent der Zeit im Schatten, und das Licht wechselt etwa alle 90 Sekunden. Eine geschlossene Decke wirft keine einzelnen Schatten, sie dämpft die Sonne schon insgesamt.
 
+### Wetter in der Ferne
+
+Mit **O → Welt → Wetter in der Ferne** hat jede Stelle im Bild ihr eigenes [Wetter](wetter.md#ziehende-schauer-gewitter-und-nebelbänke). [view.lua](../games/linden/environment/view.lua) übergibt in jedem Bild die acht nächsten Wetterzellen. [fronts.glsl](../shaders/fronts.glsl) rechnet daraus mit denselben Formeln wie der Server Wolken, Regen, Nebel und Nässe eines Orts aus. Nach `visitWeather(place)` beschreiben `weather` und `thunder` diesen Ort, vorher den des Betrachters.
+
+- **Boden, Häuser und Figuren** nehmen Licht und Nässe ihres eigenen Orts an.
+- **Wolken** richten sich nach dem Ort unter ihnen. Rauschen franst den Rand einer Front aus.
+- **Regenvorhänge und Nebelbänke** entstehen aus der Strecke, die der Blick durch die Zelle zurücklegt. Diese Strecke lässt sich direkt berechnen, ohne schrittweise durch die Luft zu gehen. Sonne und Mond verschwimmen dahinter.
+
+Ohne Zellen oder ohne den Schalter bleibt das Bild wie zuvor. Seegang und Wind folgen dem Wetter am eigenen Standort.
+
 ## Haut, Stoff und Augen
 
 Mit **O → Welt → Oberflächenglanz** bekommen Figuren Poren und Gewebe als feines Relief. Haut spiegelt an flachen Kanten etwas Himmel, Stoff fängt dort Licht in seinen Fasern. Der Glanzpunkt im Auge folgt der Helligkeit der Umgebung und leuchtet im Dunkeln nicht mehr. Die Formeln stehen in [person_gloss.glsl](../shaders/person_gloss.glsl).
@@ -491,6 +502,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `highlights` prüft mit einem gedachten HDR-Display, dass eine Lampe über Weiß hinausgeht und ein Menü davor nicht, dass gespeicherte Bilder gewöhnlich bleiben und dass sich ohne ein solches Display nichts ändert.
 - `iris` prüft, dass ein dunkler Raum am Tag nach und nach heller wird, die Straße danach kurz blendet, Nächte dunkel bleiben und weder eine Lampe am Bildrand noch das Studio etwas ändert.
 - `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
+- `fronts` prüft, dass Shader und Lua an jedem Ort dasselbe Wetter berechnen, dass ein Schauer nur in seiner Richtung zu sehen ist und dass beim Durchziehen nichts springt.
 - `steam` prüft, dass Schwaden mit dem Wind ziehen, das Licht einer Lampe annehmen, an Wänden und Boden weich auslaufen, langsam erscheinen und mit TAA keine Spur hinterlassen.
 - `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.
 - `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160.

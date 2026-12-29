@@ -65,7 +65,7 @@ void main() {
         finalColor = vec4(0.0);
         return;
     }
-    setDaylight();
+    setDaylight(cloudsAbove(ray, eye.xz));
     float toward = dot(ray, sun);
     float glow = 0.55 + 1.6 * pow(max(toward, 0.0), 8.0);
     vec2 above = cloudDrift(eye.xz, time), reach = cloudsAlong(ray, eye.xz) - above;
