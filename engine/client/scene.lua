@@ -24,7 +24,8 @@ function Scene:configure(graphics)
     self.graphics = graphics
     self.range, self.detail = graphics.range, graphics.detail
     self.lod = graphics.lod or 1
-    self.renderer:sight(({2080, 3140, 4090})[self.range])
+    self.sight = ({2080, 3140, 4090})[self.range]
+    self.renderer:sight(self.sight)
     self.renderer:film(graphics.film or {})
     self.renderer:lampShadows(self.detail > 1)
     self.renderer:grain(({256, 512, 1024})[self.detail])
@@ -162,7 +163,11 @@ function Scene:render(player, actors, camera, time, guides)
         local solar = climate.sun
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
     end
-    if climate and style.look then renderer:grade(style.look(climate, player.x, player.z)) end
+    if camera.sight or self.override then
+        renderer:sight(camera.sight or self.sight or 3140)
+        self.override = camera.sight
+    end
+    if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
     self:lights(climate)
     if self.world.vehicles then self.world.vehicles:lights(renderer) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
@@ -183,7 +188,7 @@ function Scene:render(player, actors, camera, time, guides)
         self.lens:begin(self, camera, player.id, time)
     end
     self:colorPass(player, actors, camera, time, climate)
-    if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate) end
+    if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate, camera) end
     if style.scenery.labels then
         overlay.beginSigns(camera.eye.x, camera.eye.y, camera.eye.z)
         for _, cell in ipairs(self.tiles:view().labels) do

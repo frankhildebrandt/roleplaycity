@@ -19,7 +19,7 @@ end
 function Sea.patch(g, p, step, n, beds, shores)
     local nearest, lowest = -math.huge, math.huge
     for i = 1, n * n do nearest, lowest = max(nearest, shores[i]), min(lowest, shores[i]) end
-    if lowest > 0 or (nearest < -Sea.offshore and not p.near) then return end
+    if lowest > 0 or (nearest < -Sea.offshore and not p.near and Terrain.level(p.x,p.z) == Terrain.sea) then return end
     local values, k = {}, 1
     for row = 0, n - 1 do
         for col = 0, n - 1 do

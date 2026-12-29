@@ -5,5 +5,6 @@ require("tests.diving.breath")
 if not dedicated then
     require("tests.diving.controls")
     require("tests.diving.pose")
+    require("tests.diving.view")
 end
 require("tests.diving.network")
