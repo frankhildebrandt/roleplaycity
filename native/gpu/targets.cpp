@@ -8,6 +8,7 @@
 
 namespace rpc::gpu {
 namespace {
+constexpr auto colorUsage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
 constexpr auto depthUsage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
 
 TextureHandle attachment(Uint32 w, Uint32 h, SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage) {
@@ -34,24 +35,25 @@ Targets::Targets() {
     throw std::runtime_error("No sampleable depth format for the scene");
 }
 
-void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor) {
+void Targets::resize(Pair& pair, Uint32 w, Uint32 h, bool withColor, Uint32 layers) {
     const auto format = withColor ? formats.color : SDL_GPU_TEXTUREFORMAT_INVALID;
-    if (pair.w == w && pair.h == h && pair.format == format) return;
+    if (pair.w == w && pair.h == h && pair.format == format && pair.layers == layers) return;
     Pair resized{};
     resized.depth = attachment(w, h, formats.depth, depthUsage);
-    if (withColor)
-        resized.color =
-            attachment(w, h, format, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET);
+    if (withColor) resized.color = attachment(w, h, format, colorUsage);
+    if (layers > 1) resized.motion = attachment(w, h, motionFormat, colorUsage);
+    if (layers > 2) resized.albedo = attachment(w, h, albedoFormat, colorUsage);
     resized.w = w;
     resized.h = h;
     resized.format = format;
+    resized.layers = layers;
     pair = std::move(resized);
 }
 
 bool Targets::reflect(float elevation, Uint32 maxWidth) {
     const auto w = std::min(width(), maxWidth);
     if (!w) return false;
-    resize(mirror, w, std::max(1u, w * gpu::height() / width()), true);
+    resize(mirror, w, std::max(1u, w * gpu::height() / width()), true, 1);
     height = elevation;
     drawing = true;
     return true;
@@ -66,19 +68,24 @@ Vector2 Targets::reflectionPlane() {
 Target Targets::format(bool collectsLight) const {
     auto result = formats;
     if (!drawing) result.color = collectsLight ? lightFormat : displayFormat;
+    if (drawing) result.motion = result.albedo = false;
     return result;
 }
 
 // The studio composites a person onto an already drawn 2D background.
-SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* target, bool preserve,
-                                  SDL_GPUTextureFormat colorFormat) {
+SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* target, Extent size,
+                                  bool preserve, const Target& written) {
     if (!commands() || pass) throw std::logic_error("Scene needs window.begin and no active scene");
-    if (!drawing) resize(screen, width(), gpu::height(), false);
-    auto& pair = drawing ? mirror : screen;
-    SDL_GPUColorTargetInfo color{};
+    auto& pair = drawing ? mirror : target ? screen : direct;
+    if (!drawing) resize(pair, size.w, size.h, false, written.layers());
+    SDL_GPUColorTargetInfo colors[3]{};
+    auto &color = colors[0], &motion = colors[1], &albedo = colors[2];
     color.texture = drawing ? mirror.color.get() : target ? target : canvas();
     color.load_op = preserve ? SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_CLEAR;
-    color.store_op = SDL_GPU_STOREOP_STORE;
+    motion.texture = pair.motion.get();
+    albedo.texture = pair.albedo.get();
+    motion.load_op = albedo.load_op = SDL_GPU_LOADOP_CLEAR;
+    color.store_op = motion.store_op = albedo.store_op = SDL_GPU_STOREOP_STORE;
     SDL_GPUDepthStencilTargetInfo z{};
     z.texture = pair.depth.get();
     z.load_op = SDL_GPU_LOADOP_CLEAR;
@@ -86,8 +93,8 @@ SDL_GPURenderPass* Targets::begin(Vector3 eye, Matrix clip, SDL_GPUTexture* targ
     z.store_op = drawing ? SDL_GPU_STOREOP_DONT_CARE : SDL_GPU_STOREOP_STORE;
     z.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
     z.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
-    sceneInk(eye, clip, color.texture, z.texture, formats.samples, nullptr, formats.depth, colorFormat);
-    pass.reset(SDL_BeginGPURenderPass(commands(), &color, 1, &z));
+    sceneInk(eye, clip, color.texture, z.texture, formats.samples, nullptr, formats.depth, written.color);
+    pass.reset(SDL_BeginGPURenderPass(commands(), colors, written.layers(), &z));
     if (!pass) displayError("begin scene");
     return pass.get();
 }

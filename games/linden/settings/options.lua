@@ -14,8 +14,11 @@ Options.pages = {
         {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Spiegelbilder auf nassen Straßen mit bis zu 1920 Pixeln Breite"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°", "78°", "83°", "88°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
+        {"scale", "Renderauflösung", {"67 %", "77 %", "100 %", "150 %"}, 3, "Weniger ist schneller, am besten mit TAA"},
     }, {
+        {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
+        {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen, braucht den Bildaufbau HDR"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
@@ -27,7 +30,10 @@ Options.pages = {
         {"shafts", "Lichtkegel", {"Aus", "Ein", "Ultra"}, 2, "Laternen, Scheinwerfer und Leuchtturm"},
         {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
-        {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien"},
+        {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
+        {"bounce", "Farbiges Abpralllicht", switch, 2, "Eine rote Wand färbt den Boden daneben, braucht den Bildaufbau HDR"},
+        {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
+        {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
         {"capture", "Maus einfangen", switch, 1, "Mit L umschalten, mit Esc freigeben"},
         {"sensitivity", "Empfindlichkeit", {"50 %", "75 %", "100 %", "125 %", "150 %"}, 3, "Tempo beim Umsehen"},
@@ -50,6 +56,7 @@ local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
+    "occlusion", "clouds", "antialias", "scale", "skin", "bounce",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -90,7 +97,7 @@ function Options.read(code)
     if extended then
         code = code:sub(2)
         -- U originally had 27 digits. Any appended fields keep their defaults.
-        if #code ~= 27 and #code ~= #saved then return values end
+        if #code < 27 or #code > #saved then return values end
     elseif not lengths[#code] then return values end
     for i = 1, #code do
         local key, n = saved[i], tonumber(code:sub(i,i))
@@ -115,9 +122,12 @@ function Options.graphics(values)
         lod = 0.5 + values.lod * 0.25, transition = ({0, 0.16, 0.32, 0.55, 0.85})[values.transition],
         fov = 43 + values.fov * 5, limit = ({30,60,90,120,144,165,180,240,0})[values.limit],
         motion = ({0, 0.35, 0.60, 0.92, 1})[values.motion], focus = ({0, 0.33, 0.56, 0.87, 1})[values.focus],
-        rays = values.rays - 1, calm = values.vision == 1,
+        rays = values.rays - 1, antialias = values.antialias - 1,
+        scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
+                occlusion = values.occlusion == 2, clouds = values.clouds == 2,
+                scatter = values.skin == 2, bounce = values.bounce == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

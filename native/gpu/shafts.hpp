@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu/screen_pass.hpp"
+#include "gpu/targets.hpp"
 #include "graphics/beams.hpp"
 #include "graphics/frame.hpp"
 #include "graphics/view_rays.hpp"
@@ -10,7 +11,7 @@ namespace rpc::gpu {
 struct Sight {
     const Frame& frame;
     ViewRays rays;
-    SDL_GPUTexture* depth;
+    Surfaces surfaces;
     std::array<Beam, Beams::limit> beams;
     int count;
 };

@@ -43,13 +43,13 @@ void Samplers::scene(Materials& materials, Skylight& sky, Shadows& shadows, Targ
     world[0] = person[0] = {white.get(), tiled.get()};
     world[1] = person[1] = {sun, compare.get()};
     world[2] = person[2] = {sun, raw.get()};
-    world[3] = {materials.noise(), tiled.get()};
+    world[3] = person[3] = {materials.noise(), tiled.get()};
     world[4] = {materials.colors(), tiled.get()};
     world[5] = {materials.relief(), tiled.get()};
     world[6] = {mirror ? mirror : white.get(), clamp.get()};
-    world[7] = person[3] = {sky.texture(), clamp.get()};
-    world[8] = person[4] = {lamps.shadows().texture(), compare.get()};
-    person[5] = person[0];
+    world[7] = person[4] = {sky.texture(), clamp.get()};
+    world[8] = person[5] = {lamps.shadows().texture(), compare.get()};
+    person[6] = person[0];
     world[9] = world[10] = {white.get(), tiled.get()};
     grids[0] = lamps.entries();
     grids[1] = lamps.cells();
@@ -74,7 +74,7 @@ void Samplers::diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture) {
 void Samplers::patterns(SDL_GPURenderPass* pass, SDL_GPUTexture* texture) {
     if (sheet == texture) return;
     const SDL_GPUTextureSamplerBinding atlas{texture, tiled.get()};
-    SDL_BindGPUFragmentSamplers(pass, 5, &atlas, 1);
+    SDL_BindGPUFragmentSamplers(pass, 6, &atlas, 1);
     sheet = texture;
 }
 

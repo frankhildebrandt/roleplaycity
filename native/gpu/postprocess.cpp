@@ -5,21 +5,30 @@
 #include <SDL3/SDL_log.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <stdexcept>
 #include <utility>
 
 namespace rpc::gpu {
+namespace {
+Uint32 scaled(Uint32 pixels, float scale) {
+    return std::max(1u, Uint32(std::lround(float(pixels) * scale)));
+}
+} // namespace
+
 // Lua still supplies GLSL. SDL loads the matching offline pair through the asset loader.
 bool PostProcess::setup(const std::string&) {
     active = false;
-    depthMap = nullptr;
+    scenery = {};
     resetHistory();
     color.reset();
     try {
         program = {ScreenPass("post.fs", displayFormat), clampSampler(SDL_GPU_FILTER_LINEAR),
                    clampSampler(SDL_GPU_FILTER_NEAREST)};
         film.setup();
+        smaa.setup();
+        temporal.setup();
         return true;
     } catch (const std::runtime_error& error) {
         program = {};
@@ -28,34 +37,41 @@ bool PostProcess::setup(const std::string&) {
     }
 }
 
-bool PostProcess::resize(Uint32 w, Uint32 h) {
-    const bool sized = color && targetWidth == w && targetHeight == h;
+// The film and the edge filter work at the size of the scene. Only collected frames already have the one of the canvas.
+bool PostProcess::resize(Extent wanted) {
+    const bool sized = color && size == wanted;
     if (!sized) resetHistory();
     try {
+        const auto [w, h] = wanted;
         film.resize(w, h);
+        const bool shaped = edges == Antialias::smaa, collects = edges == Antialias::taa;
+        smaa.resize(shaped ? w : 0, shaped ? h : 0);
+        temporal.resize(collects ? width() : 0, collects ? height() : 0);
         if (!sized) color = screenTexture(w, h, displayFormat);
     } catch (const std::runtime_error& error) {
         color.reset();
         SDL_LogWarn(SDL_LOG_CATEGORY_GPU, "Postprocess: %s", error.what());
         return false;
     }
-    targetWidth = w;
-    targetHeight = h;
+    size = wanted;
     return true;
 }
 
 bool PostProcess::begin(float motion, float blur, float focus, int quality, float seconds) {
     active = hasCamera = false;
-    depthMap = nullptr;
-    const auto w = width(), h = height();
-    if (!program.lens || !device() || !commands() || !canvas() || !w || !h) {
+    scenery = {};
+    const Extent wanted{scaled(width(), scale), scaled(height(), scale)};
+    if (!program.lens || !device() || !commands() || !canvas() || !width() || !height()) {
         resetHistory();
         return false;
     }
-    if (!resize(w, h)) return false;
+    if (!resize(wanted)) return false;
     draw = {};
     draw.lens = {std::clamp(motion, 0.0f, 1.0f), std::clamp(blur, 0.0f, 1.0f), focus};
-    draw.rayCount = std::clamp(quality, 0, 3);
+    contacts.quality = std::clamp(quality, 0, 3);
+    draw.rayCount = film.drawsContacts() ? 0 : contacts.quality;
+    if (edges == Antialias::fxaa) draw.edges = Edges::filter;
+    if (edges == Antialias::taa) draw.edges = Edges::sharpen;
     draw.lightBlur = film.light() != nullptr;
     draw.entranced = altered.has_value();
     draw.trance = std::exchange(altered, {}).value_or(Trance{});
@@ -68,10 +84,10 @@ void PostProcess::camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projectio
     if (!active) return;
     current = PostCamera(eye, view, projection);
     draw.cameraProjection = MatrixToFloatV(current->projection);
-    draw.lightDirection = Vector3Transform(sun, current->rotation);
+    draw.lightDirection = contacts.light = Vector3Transform(sun, current->rotation);
     hasCamera = true;
     if (draw.lens.x <= 0) {
-        resetHistory();
+        resetShutter();
         return;
     }
     if (previous && current->hasMotion(*previous, dt)) {
@@ -83,47 +99,54 @@ void PostProcess::camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projectio
     previous = current;
 }
 
-bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* depth) const {
+bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GPUTexture* depth) const {
     static_assert(sizeof(Draw) == 224 && offsetof(Draw, cameraProjection) == 0 &&
                   offsetof(Draw, previousClip) == 64 && offsetof(Draw, lens) == 128 &&
                   offsetof(Draw, lightDirection) == 144 && offsetof(Draw, rayCount) == 156 &&
-                  offsetof(Draw, antialias) == 160 && offsetof(Draw, lightBlur) == 164 &&
+                  offsetof(Draw, edges) == 160 && offsetof(Draw, lightBlur) == 164 &&
                   offsetof(Draw, entranced) == 168 && offsetof(Draw, trance) == 176);
-    const SDL_GPUTextureSamplerBinding inputs[]{{color.get(), program.linear.get()},
+    const SDL_GPUTextureSamplerBinding inputs[]{{picture, program.linear.get()},
                                                 {depth, program.nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
     return program.lens.draw(output, inputs, uniforms);
 }
 
+SDL_GPUTexture* PostProcess::smoothed(const Surfaces& seen) {
+    if (edges == Antialias::taa && hasCamera) return temporal.draw({color.get(), seen.motion, seen.depth});
+    return smaa.draw(color.get());
+}
+
 // Without a camera there are no light cones, but the picture still has to become display values.
-void PostProcess::develop(const Frame& frame, Beams& beams, SDL_GPUTexture* depth) {
+void PostProcess::develop(const Frame& frame, Beams& beams, const Surfaces& seen) {
     const auto camera = current.value_or(PostCamera({}, MatrixIdentity(), MatrixIdentity()));
-    Sight sight{frame, ViewRays(camera), depth, {}, 0};
+    Sight sight{frame, ViewRays(camera), seen, {}, 0};
     const auto clip = MatrixMultiply(camera.rotation, camera.projection);
     const float moisture = std::min(1.0f, frame.weather.z + 0.45f * frame.weather.y);
     sight.count = beams.select(camera.eye, Frustum(clip, DepthRange::reversed), moisture, sight.beams);
-    film.develop(color.get(), sight);
+    film.develop(color.get(), camera, sight, contacts);
 }
 
 // Keep the world and its signs visible if the post pass cannot run. The HUD follows on the canvas.
 void PostProcess::finish(const Frame& frame, Beams& beams) {
     if (!active) return;
     active = false;
-    auto* depth = std::exchange(depthMap, nullptr);
+    const auto seen = std::exchange(scenery, {});
     auto* command = commands();
     auto* output = canvas();
     if (!command || !output) {
         resetHistory();
         return;
     }
-    if (film.light()) develop(frame, beams, hasCamera ? depth : nullptr);
-    if (hasCamera && depth && render(output, depth)) return;
+    if (film.light()) develop(frame, beams, hasCamera ? seen : Surfaces{});
+    auto* picture = smoothed(seen);
+    if (hasCamera && seen.depth && render(output, picture, seen.depth)) return;
     resetHistory();
     SDL_GPUBlitInfo copy{};
-    copy.source = {color.get(), 0, 0, 0, 0, targetWidth, targetHeight};
+    const auto [w, h] = picture == color.get() ? size : Extent{width(), height()};
+    copy.source = {picture, 0, 0, 0, 0, w, h};
     copy.destination = {output, 0, 0, 0, 0, width(), height()};
     copy.load_op = SDL_GPU_LOADOP_DONT_CARE;
-    copy.filter = SDL_GPU_FILTER_NEAREST;
+    copy.filter = SDL_GPU_FILTER_LINEAR;
     SDL_BlitGPUTexture(command, &copy);
 }
 } // namespace rpc::gpu

@@ -20,8 +20,10 @@ else()
         native/gpu/canvas.cpp
         native/gpu/display.cpp
         native/gpu/bloom.cpp
+        native/gpu/bounce.cpp
         native/gpu/film.cpp
         native/gpu/shafts.cpp
+        native/gpu/occlusion.cpp
         native/graphics/noise.cpp
         native/gpu/input.cpp
         native/gpu/lamp.cpp
@@ -40,6 +42,9 @@ else()
         native/gpu/targets.cpp
         native/gpu/recorder.cpp
         native/gpu/screen_pass.cpp
+        native/gpu/smaa.cpp
+        native/gpu/temporal.cpp
+        native/gpu/trails.cpp
         native/gpu/samplers.cpp
         native/gpu/renderer.cpp
     )

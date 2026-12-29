@@ -110,6 +110,8 @@ function Scenes.enter(client, game, scene)
     camera.yaw, camera.pitch, camera.approach = scene.yaw, scene.pitch, nil
     client.world.environment = Scenes.climate(game, scene)
     client.actors:update(client.session.players, 1)
+    -- The weather of the previous scene must not stay on the figures.
+    for _, actor in pairs(client.actors.visible) do actor.wetness = nil end
 end
 
 -- Lamps draw their surroundings one per frame. The previous renderer had nothing to wait for.

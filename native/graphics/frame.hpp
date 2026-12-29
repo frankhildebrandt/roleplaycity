@@ -23,13 +23,17 @@ struct Frame {
     Vector3 eye;
     float fogDistance;
     Vector3 sun;
-    float shadowDetail;
+    float cloudShade;
     Vector4 skySun, weather;
     Vector2 reflectionPlane;
     int contactCount, pass;
     Vector4 skylight;
     float linearTarget, emission, polish, haloFade;
-    std::array<Vector4, 2 * contactLimit> contact;
+    float16 previousView;
+    Vector2 jitter;
+    float previousTime, tracking;
+    float skinDepth;
+    alignas(sizeof(Vector4)) std::array<Vector4, 2 * contactLimit> contact;
 };
 static_assert(offsetof(Frame, contact) % sizeof(Vector4) == 0 && sizeof(Frame) % sizeof(Vector4) == 0);
 

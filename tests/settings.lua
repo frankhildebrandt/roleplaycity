@@ -135,6 +135,8 @@ end
 local high = Options.pack(values)
 assert(high:sub(1,1) == "U" and Options.read(high:sub(1,28)).voice == 3)
 assert(Options.read(high:sub(1,28)).shadow == 2 and Options.read(high).shadow == 4)
+local shaded = Options.read(high:sub(1,29))
+assert(shaded.shadow == 4 and shaded.occlusion == 2 and shaded.clouds == 2)
 assert(Options.read(high:sub(1,27)).voice == 1 and Options.read(high .. "0").voice == 1)
 assert(Options.read(high:sub(1,-2) .. "x").voice == 1)
 for _, page in ipairs(Options.pages) do
@@ -171,6 +173,31 @@ assert(mix.volume == 1 and mix.ambience == 9 and mix.footsteps == 3 and mix.traf
 assert(mix.vision == 2 and mix.voice == old.voice and not Options.graphics(mix).calm)
 mix.vision = 1
 assert(Options.pack(mix):sub(-8) == "19328231" and Options.graphics(Options.read(Options.pack(mix))).calm)
+-- A profile saved before the ambient shadows keeps its choices and starts with both new shadows.
+local beforeShade = Options.read(Options.pack(mix):sub(1, 26))
+assert(beforeShade.vision == 1 and beforeShade.voice == old.voice)
+assert(beforeShade.occlusion == 2 and beforeShade.clouds == 2)
+beforeShade.occlusion, beforeShade.clouds = 1, 1
+local bare = Options.graphics(Options.read(Options.pack(beforeShade))).film
+assert(not bare.occlusion and not bare.clouds and bare.hdr)
+-- A profile saved before the edge filters keeps FXAA and draws every pixel.
+local beforeEdges = Options.read(Options.pack(beforeShade):sub(1, 31))
+assert(beforeEdges.occlusion == 1 and beforeEdges.clouds == 1)
+local plain = Options.graphics(beforeEdges)
+assert(plain.antialias == 1 and plain.scale == 1)
+beforeEdges.antialias, beforeEdges.scale = 4, 1
+local upscaled = Options.graphics(Options.read(Options.pack(beforeEdges)))
+assert(upscaled.antialias == 3 and upscaled.scale == 0.67)
+-- A profile saved before the light in the skin starts with it and can turn it off.
+local beforeSkin = Options.read(Options.pack(beforeEdges):sub(1, 33))
+assert(beforeSkin.antialias == 4 and beforeSkin.skin == 2)
+beforeSkin.skin = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeSkin))).film.scatter)
+-- The same holds for coloured light from nearby surfaces.
+local beforeBounce = Options.read(Options.pack(beforeSkin):sub(1, 34))
+assert(beforeBounce.skin == 1 and beforeBounce.bounce == 2)
+beforeBounce.bounce = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeBounce))).film.bounce)
 step(key.escape)
 step("L")
 step(key.escape)

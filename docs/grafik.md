@@ -78,7 +78,7 @@ Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es besc
 
 Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Asphalt glänzt im flachen Gegenlicht, Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
 
-Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. In Räumen steht dafür das Umgebungslicht, einzelne Gegenstände erscheinen nicht im Spiegelbild. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren behalten ihre eigene Schattierung.
+Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. In Räumen steht dafür das Umgebungslicht, einzelne Gegenstände erscheinen nicht im Spiegelbild. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren haben ihre [eigene Schattierung](#haut-stoff-und-augen).
 
 ## Schein, Stimmung und Lichtkegel
 
@@ -92,11 +92,15 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Farbstimmung | Look nach Tageszeit, Wetter und Ort | im Messrauschen |
 | Lichtkegel | Kegel in feuchter Luft in halber Auflösung | bis +0,4 ms |
 | Oberflächenglanz | Glanzlichter und Materialkarten | +0,12 ms |
-| Alles zusammen | 3,63 → 4,19 ms | +0,56 ms |
+| Alle bisherigen zusammen | 3,63 → 4,19 ms | +0,56 ms |
+| Umgebungsschatten | Weniger Umgebungslicht in Ecken, Falten und Nischen | +0,7 bis +1,0 ms |
+| Wolkenschatten | Die Wolken am Himmel ziehen als Schatten über die Insel | etwa +0,1 ms |
+| Hautlicht | Licht streut in der Haut, Ohren leuchten im Gegenlicht | im Messrauschen |
+| Farbiges Abpralllicht | Farbige Flächen färben ihre Umgebung | +0,6 bis +1,0 ms |
 
-Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar.
+Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar. Umgebungs- und Wolkenschatten, Hautlicht und Abpralllicht kamen später dazu und wurden genauso in `stadt`, `cafe`, `personen-nacht` und `nebel` gemessen.
 
-**Bildaufbau: Effizient** schaltet Lichtschein, Farbstimmung und Lichtkegel ab und gibt deren Texturen frei. Sind zusätzlich **Leuchten** und **Oberflächenglanz** aus, entsteht das bisherige Bild. In 34 festen Szenen wichen 2 von 54,4 Millionen Bildpunkten um mehr als 2 von 255 Stufen ab. HDR allein verändert 0,9 Prozent der Bildpunkte, vor allem Lichthöfe vor hellem Hintergrund, Regenfäden, nasse Spiegelungen und die weichen Kanten von Schriftzügen.
+**Bildaufbau: Effizient** schaltet Lichtschein, Farbstimmung, Lichtkegel, Umgebungsschatten und Abpralllicht ab und gibt deren Texturen frei. Sind zusätzlich **Leuchten**, **Oberflächenglanz** und **Wolkenschatten** aus, entsteht das bisherige Bild. In 34 festen Szenen wichen 2 von 54,4 Millionen Bildpunkten um mehr als 2 von 255 Stufen ab. HDR allein verändert 0,9 Prozent der Bildpunkte, vor allem Lichthöfe vor hellem Hintergrund, Regenfäden, nasse Spiegelungen und die weichen Kanten von Schriftzügen.
 
 - **Leuchtende Flächen** kommen aus dem Modell. Die [Bausätze](../examples/glow.py) markieren sie mit `lamp`, `sign` oder `screen`. `climate.lamps` blendet sie mit den Laternen ein.
 - **Farbstimmungen** stehen in [look.lua](../games/linden/environment/look.lua). Ein Eintrag verschiebt Schatten, Lichter, Sättigung, Kontrast und Belichtung gegenüber neutral. Mit `glow` und `threshold` bestimmt er auch, wie stark helles Licht streut und ab welcher Helligkeit. Bei Nebel und Regen und am Nordkap streuen Lampen dadurch weiter. Dichter Nebel schluckt ferne Lampen allerdings, bevor sie die Schwelle erreichen. Das wirkt auch bei abgeschalteter Farbstimmung. Übergänge laufen weich. Die Anprobe bleibt neutral, damit Stofffarben stimmen.
@@ -104,11 +108,63 @@ Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Sze
 
 Die [Sicht unter Rausch](rausch.md) läuft im selben Nachbearbeitungsschritt und gilt nur für die eigene Figur.
 
+## Kanten und Renderauflösung
+
+**O → Effekte → Kantenglättung** bietet vier Stufen. Den Fehler misst [`antialias`](../tests/antialias.lua) an schrägen Streifen gegen ein Bild mit neun Proben pro Pixel. 0 wäre exakt. Unruhige Pixel zählt `flicker all` an 35 Orten.
+
+| Stufe | Wirkung | Fehler im Stand | Fehler beim Gehen | Unruhige Pixel | Mehraufwand zu FXAA |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Aus | Harte Kanten | 1,43 | 1,43 | – | keiner |
+| FXAA | Voreinstellung, macht feine Schrift etwas weicher | 1,12 | 1,12 | 173 | – |
+| SMAA | Erkennt Kantenformen und lässt Schrift scharf | 0,66 | 0,66 | 289 | +0,3 ms |
+| TAA | Sammelt mehrere leicht versetzte Bilder, auch Laub und Muster stehen ruhig | 0,79 | 1,33 | 1 | +0,7 bis +0,85 ms |
+
+[temporal.fs](../shaders/temporal.fs) sammelt im Stand bis zu zehn Bilder und in Bewegung drei. Jede Fläche meldet dafür, wo sie im letzten Bild war. Figuren, Fahrzeuge, Türen und Pflanzen im Wind ziehen deshalb nicht nach. Ein Lua-Skript muss dafür nichts tun, [trails.cpp](../native/gpu/trails.cpp) merkt sich die letzte Lage. Auf ruhendem Boden erscheint ein wandernder Schatten etwas verzögert, nach vier Bildern zu 86 Prozent. Wo eine Figur oder ein Auto gerade den Blick freigibt, gilt sofort das neue Bild. Regen und Gischt haben keinen festen Platz und werden kaum gesammelt.
+
+**O → Grafik → Renderauflösung** zeichnet die Szene mit 67, 77, 100 oder 150 Prozent der Pixel je Seite. Menüs und die Figur in der Anprobe behalten die volle Auflösung. TAA setzt das kleinere Bild in voller Größe zusammen: Bei 67 Prozent liegt der Fehler mit 1,14 fast so niedrig wie bei FXAA mit allen Pixeln (1,12). FXAA erreicht dort 1,96. Mit 150 Prozent werden die Kanten in jeder Stufe außer SMAA genauer.
+
+| Bildzeit bei 2.560 × 1.600 | `kai-mittag` | `personen-nacht` |
+| --- | ---: | ---: |
+| FXAA, 100 % | 4,14 ms | 6,13 ms |
+| SMAA, 100 % | 4,43 ms | 6,41 ms |
+| TAA, 100 % | 4,86 ms | 6,98 ms |
+| TAA, 77 % | 3,81 ms | 5,52 ms |
+| TAA, 67 % | 3,30 ms | 4,90 ms |
+| FXAA, 150 % | 7,80 ms | 11,05 ms |
+
+Gemessen mit `check3d effekte gross 2 <Szene>` und allen Effekten auf einem M5 Pro mit Metal. Die OpenGL-Referenz kennt nur ihre eigene Glättung und ignoriert beide Einstellungen.
+
+Apples MetalFX lief zum Vergleich mit denselben aufgenommenen Bildern aus sieben Szenen bei 67 und 77 Prozent. Es zeichnet Kanten bewegter Fahrzeuge und Räder sauberer, der mittlere Fehler ist drei bis vier Prozent kleiner. Dafür braucht es bei 2.560 × 1.600 etwa die zweieinhalb- bis dreifache GPU-Zeit und einen eigenen SDL-Umbau, der nur auf dem Mac wirkt. Deshalb bleibt es bei TAA. Mehr dazu steht in [#55](https://github.com/frankhildebrandt/roleplaycity/issues/55).
+
 ## Schatten und Himmelslicht
 
 Die Sonne wirft Schatten in drei Lagen von 40, 150 und 620 m Breite. Die nahe Lage entsteht in jedem Bild neu und enthält auch Figuren und Türblätter. Die beiden weiten zeigen nur die Umgebung. Pro Bild erneuert der Client höchstens eine davon.
 
 Wie viel Himmel ein Punkt sieht, schätzt der Renderer aus einer Höhenkarte rund um die Figur. Innenräume werden dadurch von selbst dunkler und unter Vordächern wird es schattig. Ein Gebäude braucht dafür ein geschlossenes Dach.
+
+### Umgebungsschatten
+
+In Ecken, unter Tischen und in Kleiderfalten kommt weniger Licht aus der Umgebung an. [occlusion.fs](../shaders/occlusion.fs) schätzt das aus der Tiefe des Bilds nach [GTAO](https://www.activision.com/cdn/research/Practical_Real_Time_Strategies_for_Accurate_Indirect_Occlusion_NEW%20VERSION_COLOR.pdf), in halber Auflösung und bis 90 m Entfernung. [occlusion_blur.fs](../shaders/occlusion_blur.fs) glättet das Muster entlang der Objektkanten.
+
+Die Szene merkt sich im Alphakanal, welcher Anteil des Lichts aus der Umgebung stammt. Nur dieser Anteil wird dunkler. Ein Platz in der Sonne bleibt also hell. Derselbe Durchgang verfolgt die Strahlen für den **Kontaktschatten**, der nur das direkte Licht dämpft. Er ist weicher als die Fassung in `post.fs` und beseitigt deren Kanten am Hals der Figuren. Im Motel fiel die Zahl flimmernder Bildpunkte damit von 262 auf 0. Ohne HDR oder mit **O → Effekte → Umgebungsschatten: Aus** gilt weiter die Fassung in `post.fs`.
+
+### Farbiges Abpralllicht
+
+Mit **O → Licht → Farbiges Abpralllicht** färbt eine rote Hauswand den Boden daneben, und auf einer Kaimauer liegt das Blau des Wassers. [bounce.fs](../shaders/bounce.fs) sucht dafür rund um jeden Punkt nach Flächen, die ihm zugewandt und höchstens 4 m entfernt sind. Es zählt das Licht der Szene, das von dort durch den sichtbaren Winkel ankommt. Die Szene schreibt zusätzlich die Eigenfarbe jeder Fläche mit. [film.fs](../shaders/film.fs) multipliziert beides, deshalb bleibt ein schwarzer Gegenstand schwarz. Lampen und leuchtende Schilder zählen nicht mit, sie werden schon als Lichtquellen berechnet.
+
+Die Suche läuft in Viertelgröße mit vier Richtungen je Punkt. [bounce_blur.fs](../shaders/bounce_blur.fs) mittelt 16 Nachbarn mit unterschiedlichen Richtungen. In Ecken ersetzt das gefundene Licht die Schätzung aus dem Umgebungsschatten, sobald es heller ist. In offenen Szenen ist der Unterschied klein, am meisten bringt er in Schatten neben besonnten farbigen Flächen.
+
+Das Verfahren kennt nur, was im Bild ist. Dreht sich eine Wand aus dem Bild, nimmt ihre Farbe über mehrere Grad ab. Licht von Flächen hinter der Kamera fehlt. Ab 42 m Entfernung blendet der Effekt aus und endet bei 70 m. Ohne HDR ist er abgeschaltet.
+
+### Wolkenschatten
+
+[clouds.glsl](../shaders/clouds.glsl) beschreibt die Wolkendecke für Himmel und Boden. Steht eine Wolke zwischen Sonne und Straße, wird es dort dunkler. Die Decke zieht mit etwa 10 m/s. Bei Sonnenwetter liegt ein Ort rund 30 Prozent der Zeit im Schatten, und das Licht wechselt etwa alle 90 Sekunden. Eine geschlossene Decke wirft keine einzelnen Schatten, sie dämpft die Sonne schon insgesamt.
+
+## Haut, Stoff und Augen
+
+Mit **O → Licht → Oberflächenglanz** bekommen Figuren Poren und Gewebe als feines Relief. Haut spiegelt an flachen Kanten etwas Himmel, Stoff fängt dort Licht in seinen Fasern. Der Glanzpunkt im Auge folgt der Helligkeit der Umgebung und leuchtet im Dunkeln nicht mehr. Die Formeln stehen in [person_gloss.glsl](../shaders/person_gloss.glsl).
+
+In Haut wandert Licht ein paar Millimeter weit, bevor es wieder austritt, Rot am weitesten. Mit **O → Licht → Hautlicht** richtet sich der weiche, rötliche Schattenrand deshalb nach der Wölbung: An Nase und Fingern ist er breit, an Wange und Stirn schmal. Steht die Sonne hinter einem Ohr, scheint sie rot hindurch. Dafür sucht der Shader ein Stück hinter der Fläche noch einmal in der Schattenkarte, ein ganzer Kopf bleibt also dunkel. [scatter.glsl](../shaders/scatter.glsl) rechnet das je Bildpunkt beim Zeichnen der Figur. Bart, Sommersprossen und Tattoos bleiben scharf, Kleidung und Haare unverändert. Es wirkt auch in der Anprobe und ohne HDR. Ohne den Schalter gilt überall derselbe Schattenrand, der nachts rote Flecken auf den Wangen hinterlässt.
 
 ## Flächen dicht übereinander
 
@@ -143,7 +199,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt fassen einfachere Kronen Baumgruppen zusammen. Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/post_lens.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Licht** erlaubt die getrennte Wahl der Materialauflösung und der drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Für Kontaktschatten verfolgt Ultra drei Richtungen im Tiefenbild.
+**O → Licht** erlaubt die getrennte Wahl der Materialauflösung und der drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht und Abpralllicht aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -158,6 +214,8 @@ Auf dem Mac mit M5 Pro lief [`timing gross`](../tests/render_timing.lua) mit 256
 | Bisherige Stufe 2 | 4,57 ms | 10,54 ms | 1,84 GB |
 | Mittel | 4,62 ms | 10,13 ms | 1,87 GB |
 | Ultra | 7,92 ms | 15,21 ms | 4,00 GB |
+
+Die Tabelle entstand vor den Umgebungs- und Wolkenschatten. Zusammen kosteten sie in denselben Szenen auf Mittel 0,6 ms (5,39 zu 6,01 ms) und auf Ultra 0,1 ms (8,81 zu 8,95 ms). Dort entfallen dafür die drei alten Kontaktstrahlen. Nebenher lief andere Arbeit auf dem Rechner, deshalb sind nur die Unterschiede vergleichbar.
 
 Im Fahrtest mit Ultra dauerten 19 von 6600 Bildern länger als 16,7 ms. Das langsamste Bild dauerte 18,53 ms. Die Messung beginnt nach dem Laden. Beim Wechsel von Mittel auf Ultra am regennassen Kai benötigte das erste Bild rund 0,24 s und der vollständige Wechsel rund 2 s. Die Werte hängen von Szene, Wetter und Hardware ab.
 
@@ -184,17 +242,23 @@ Im Fahrtest mit Ultra dauerten 19 von 6600 Bildern länger als 16,7 ms. Das lang
 ./build/roleplaycity check3d timing gross 4
 ./build/roleplaycity check3d stream alle 4 gross
 ./build/roleplaycity check3d effekte gross 3
+./build/roleplaycity check3d antialias
+RPC_EDGES=3 RPC_SCALE=0.67 ./build/roleplaycity check3d flicker all
 ./build/roleplaycity check3d polish
+./build/roleplaycity check3d surroundings
 RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 ```
 
 - [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand in beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
 - [`flicker`](../tests/render_flicker.lua) bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker all` prüft 35 Standorte um 14 Uhr, darunter beide Tattoo- und Musikstudios, die neuen Wohnungen, Häuser und Hinterhöfe. `flicker all 22` wiederholt die Messung nachts. Für den Bewegungsnachweis zählt auch ein kleiner Farbunterschied. Das ist zum Beispiel auf dem dunklen Tannenpass wichtig. Ein einzelner Name wie `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen zum Nachmessen.
 - In den ursprünglichen 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
-- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts` und `polish`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
+- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion`, `clouds`, `scatter` und `bounce`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
 - `effekte` misst jeden Lichteffekt mit und ohne in denselben Szenen. Den Test allein laufen lassen.
+- `surroundings` prüft, dass eine Ecke dunkler wird und offener Boden nicht, dass Wolkenschatten wandern und dass beides ohne Schalter verschwindet.
+- `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
+- `bounce` prüft, dass eine rote Wand den Schatten neben sich färbt und eine graue nicht, dass offener Boden gleich bleibt und dass die Farbe beim Drehen der Kamera nicht springt.
 - `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.
-- `flicker all` ergab mit allen Lichteffekten um 14 Uhr 181 statt 133 auffällige Bildpunkte über alle Standorte, um 22 Uhr 50 statt 39. Der höchste Wert eines Standorts lag bei 23, erlaubt sind 160.
+- `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
 - `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.

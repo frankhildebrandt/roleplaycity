@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu/samplers.hpp"
+#include "gpu/trails.hpp"
 #include "graphics/objects.hpp"
 #include "graphics/rig.hpp"
 
@@ -19,24 +20,30 @@ class Recorder {
     bool shading() const { return mode == Program::world; }
     void geometry(const MeshBuffer& mesh, Matrix model, bool rain = false, bool leaves = false);
     void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements, bool fading);
-    void pose(Pose& pose, Vector4 weights);
+    void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr);
     void halos(Lamps& lamps);
 
   private:
+    // The pass also writes how far everything moved since the last frame.
+    bool tracks() const { return frame.tracking > 0; }
     void bind(Program shader, bool twoSided = false, bool translucent = false);
     void paint(const StaticModel::Part& part);
 
     struct alignas(16) World {
         float16 model;
         int surface;
-        alignas(16) std::array<Vector4, 128> placements;
+        alignas(16) float16 former;
+        std::array<Vector4, 128> placements;
     } world{};
     Vector4 blend{};
-    static_assert(offsetof(World, surface) == 64 && offsetof(World, placements) == 80);
-    static_assert(sizeof(World) == 2128 && sizeof(Frame) == 1456);
+    float soak{};
+    static_assert(offsetof(World, surface) == 64 && offsetof(World, former) == 80 && offsetof(World, placements) == 144);
+    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 1552);
     Pipelines pipelines;
+    Trails trails;
+    Matrix former{};
     SDL_GPURenderPass* pass{};
     SDL_GPUGraphicsPipeline* active{};
     Program mode{};

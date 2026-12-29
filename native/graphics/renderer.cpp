@@ -43,6 +43,7 @@ class Renderer {
         skin.shader = person.shader();
         joints = person.uniform("joints[0]");
         blend = person.uniform("blend");
+        soak = person.uniform("soak");
         surface = person.uniform("surface");
         detail = person.uniform("detail");
         const auto white = rlGetTextureIdDefault();
@@ -110,7 +111,12 @@ class Renderer {
     void film(const rpc::FilmSettings& settings) {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.skinDepth = settings.scatter;
+        frame.cloudShade = settings.cloudShade();
     }
+    // The film and the choice of edges need the passes of SDL GPU. The reference always filters with FXAA.
+    void antialias(int) {}
+    void resolution(float) {}
     void grade(const rpc::Look&) {}
     void beam(const rpc::Beam&) {}
     void trance(const rpc::Trance& seen) { post.trance(seen); }
@@ -225,7 +231,7 @@ class Renderer {
     }
 
     void pose(rpc::Pose& pose, float x, float y, float z, float yaw, float first, float second, float third,
-              float fourth, sol::optional<float> scale) {
+              float fourth, sol::optional<float> scale, sol::optional<float> wetness) {
         submit();
         const auto size = scale.value_or(1.0f);
         transform = MatrixMultiply(MatrixScale(size, size, size), MatrixRotateY(yaw));
@@ -235,6 +241,8 @@ class Renderer {
         rlEnableShader(person.shader().id);
         const Vector4 weights{first, second, third, fourth};
         rlSetUniform(blend, &weights, SHADER_UNIFORM_VEC4, 1);
+        const auto wet = wetness.value_or(0.0f);
+        rlSetUniform(soak, &wet, SHADER_UNIFORM_FLOAT, 1);
         pose.upload(joints);
     }
 
@@ -369,7 +377,7 @@ class Renderer {
     rpc::PostProcess post;
     rpc::Reflection reflection;
     Material skin;
-    int joints, blend, surface, detail, currentSurface = 0;
+    int joints, blend, soak, surface, detail, currentSurface = 0;
     int segments = 0;
     std::optional<int> cube;
     std::vector<rpc::Placement> placements;

@@ -48,8 +48,12 @@ if arg[2] == "briefs" then return require("tests.briefs_graphics") end
 if arg[2] == "shadows" then return require("tests.shadow_origin") end
 if arg[2] == "neighbours" or arg[2] == "streets" then return require("tests.street_graphics") end
 if arg[2] == "workshop" then return require("tests.workshop_graphics") end
+if arg[2] == "antialias" then return require("tests.antialias") end
 if arg[2] == "postprocess" then return require("tests.postprocess") end
+if arg[2] == "surroundings" then return require("tests.surroundings") end
 if arg[2] == "polish" then return require("tests.polish") end
+if arg[2] == "bounce" then return require("tests.bounce") end
+if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
 if arg[2] == "stege" then return require("tests.stege_graphics") end
 if arg[2] == "docks" then return require("tests.docks_graphics") end

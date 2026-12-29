@@ -22,7 +22,7 @@ class Samplers {
   private:
     SamplerHandle tiled, clamp, raw, compare;
     TextureHandle white, empty;
-    SDL_GPUTextureSamplerBinding world[11]{}, person[6]{};
+    SDL_GPUTextureSamplerBinding world[11]{}, person[7]{};
     SDL_GPUBuffer* grids[2]{};
     SDL_GPUTexture* current{};
     SDL_GPUTexture* sheet{};

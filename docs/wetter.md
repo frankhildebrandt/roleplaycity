@@ -82,6 +82,8 @@ Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am U
 
 ## Darstellung und Prüfung
 
+Regen macht auch [die Figuren nass](charaktere.md#nasse-figuren).
+
 Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Die Nacht zeigt Mond und Sterne. Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge.
 
 Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfenstandort die höchste feste Kollisionsfläche. Bei eigenen Blender-Gebäuden braucht ein dichtes Dach dafür einen passenden flachen Kollisionskörper über dem Innenraum. Ein rein sichtbares Dach genügt dafür nicht. Auf ebenen Straßen wird die Umgebung über eine gespiegelte Kamera bis 640 Pixel Breite gerendert. Auf Gefällen kommt der Glanz aus Himmel und Lichtquellen.

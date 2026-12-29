@@ -8,7 +8,7 @@ layout(std140) uniform Frame {
     vec3 eye;
     float fogDistance;
     vec3 sun;               // direction to the brighter of sun and moon
-    float shadowDetail;
+    float cloudShade;       // share of the sun that a cloud in the sky takes away
     vec4 skySun;            // direction to the sun, lamps
     vec4 weather;           // clouds, rain, fog, wetness
     vec2 reflectionPlane;   // height, -1 while drawing the mirror image, 1 when it holds display values, 2 for light
@@ -19,6 +19,11 @@ layout(std140) uniform Frame {
     float emission;         // strength of parts that glow on their own
     float polish;           // strength of highlights on dry surfaces
     float haloFade;         // share of the halo around a lamp that the bloom replaces
+    mat4 previousView;      // the viewProjection of the last frame, for positions relative to the current origin
+    vec2 jitter;            // shift of this frame in clip space
+    float previousTime;
+    float tracking;         // one when the pass records how far everything moved
+    float skinDepth;        // one when light spreads inside skin
     vec4 contact[64];
 };
 

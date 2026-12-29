@@ -12,7 +12,7 @@ return function(client, game)
     client.scene:configure(film(opts))
     Scenes.start(client, game)
     for _, scene in ipairs(Scenes.list) do
-        if scene.name:find("^kai%-") and scene.name ~= "kai-nachtregen" then
+        if scene.name:find("^kai%-") and scene.name ~= "kai-nachtregen" and scene.name:find(arg[3] or "", 1, true) then
             local sample = {x = scene.x, z = scene.z, yaw = scene.yaw, pitch = 0.035,
                 hour = scene.hour, sky = scene.sky, first = true, guests = 1}
             for body = 1, 2 do

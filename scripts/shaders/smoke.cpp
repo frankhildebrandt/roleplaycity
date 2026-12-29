@@ -167,6 +167,8 @@ int main(int argc, char** argv) {
             link("screen.vs", "post.fs");
             link("screen.vs", "film.fs");
             link("screen.vs", "shafts.fs");
+            link("screen.vs", "occlusion.fs");
+            link("screen.vs", "occlusion_blur.fs");
             link("screen.vs", "bloom_down.fs");
             link("screen.vs", "bloom_up.fs");
         }

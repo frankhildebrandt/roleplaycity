@@ -70,8 +70,32 @@ SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat ta
     if (glow && target == lightFormat) blend.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
     blend.src_alpha_blendfactor = blend.src_color_blendfactor;
     blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    // The alpha of collected light holds the share that came from the surroundings. Halos, rain and spray keep it,
+    // a figure takes the constant that Recorder::begin sets.
+    if (target == lightFormat) {
+        const bool figure = program == Program::person;
+        blend.src_alpha_blendfactor = figure ? SDL_GPU_BLENDFACTOR_CONSTANT_COLOR : SDL_GPU_BLENDFACTOR_ZERO;
+        blend.dst_alpha_blendfactor = figure ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
+    }
     blend.color_blend_op = blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     return blend;
+}
+
+// The background and the halos are no surfaces and have no output for motion and colour.
+SDL_GPUColorTargetBlendState surfaceState(Program program) {
+    SDL_GPUColorTargetBlendState state{};
+    state.enable_color_write_mask = program == Program::background || program == Program::glow;
+    return state;
+}
+
+// Strands of hair, glasses and drops leave their share of what is behind them.
+SDL_GPUColorTargetBlendState albedoState(Program program, bool translucent) {
+    auto state = surfaceState(program);
+    state.enable_blend = program == Program::person || translucent;
+    state.src_color_blendfactor = state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    state.dst_color_blendfactor = state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    state.color_blend_op = state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    return state;
 }
 } // namespace
 
@@ -108,10 +132,12 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, b
         camera ? SDL_GPU_COMPAREOP_GREATER_OR_EQUAL : SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
     info.target_info.has_depth_stencil_target = depth;
     info.target_info.depth_stencil_format = target.depth;
-    const SDL_GPUColorTargetDescription output{target.color, blendState(program, target.color, translucent)};
+    const SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color, translucent)},
+                                                  {motionFormat, surfaceState(program)},
+                                                  {albedoFormat, albedoState(program, translucent)}};
     if (color) {
-        info.target_info.color_target_descriptions = &output;
-        info.target_info.num_color_targets = 1;
+        info.target_info.color_target_descriptions = outputs;
+        info.target_info.num_color_targets = target.layers();
     }
 
     pipeline.reset(SDL_CreateGPUGraphicsPipeline(device(), &info));

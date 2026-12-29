@@ -28,6 +28,8 @@ function Scene:configure(graphics)
     self.sight = sight[self.range].haze
     self.appliedSight = nil
     self.renderer:film(graphics.film or {})
+    self.renderer:antialias(graphics.antialias or 1)
+    self.renderer:resolution(graphics.scale or 1)
     local size = graphics.shadowSize or self.style.shadowSize
     if size and size ~= self.shadows.resolution then
         self.renderer:shadowSize(size)

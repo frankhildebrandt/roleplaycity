@@ -14,7 +14,9 @@ uniform int surface;
 out vec4 finalColor;
 vec3 position;
 
+#include "motion.glsl"
 #include "light.glsl"
+#include "albedo.glsl"
 #include "daylight.glsl"
 #include "shadows.glsl"
 #include "material_list.glsl"
@@ -51,6 +53,12 @@ int tag() {
 
 bool tagged(int value) {
     return tag() == value;
+}
+
+// The film dims only the share of light that came from the surroundings. Display values keep their cover.
+vec4 collected(vec3 light, vec3 soft) {
+    float share = clamp(luma(soft) / max(luma(light), 0.0001), 0.0, 1.0);
+    return vec4(exposed(light), linearTarget > 0.0 ? share : 1.0);
 }
 
 // Local ambient occlusion stays under planted feet even under roofs or in diffuse light.
@@ -107,6 +115,8 @@ void main() {
         if ((pixel < abs(lodStep) - 1.0) != (lodStep > 0.0)) discard;
     }
 #endif
+    recordMotion(surface != 13);
+    recordAlbedo(vec3(0.0), surface == 13 ? 0.0 : 1.0);
     position = offset + origin;
     setDaylight();
     if (submerged() && (tagged(0x08) || tagged(0x07))) {
@@ -130,7 +140,7 @@ void main() {
     stepX = dFdx(offset);
     stepY = dFdy(offset);
     if (tagged(0x07)) {
-        finalColor = vec4(exposed(mix(seaColor(v, dist), airColor(-v), hazeAt(dist))), 1.0);
+        finalColor = collected(mix(seaColor(v, dist), airColor(-v), hazeAt(dist)), vec3(0.0));
         return;
     }
     vec2 panePixel = fwidth(uv);
@@ -191,7 +201,8 @@ void main() {
     if (surface == 12 && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);
     if (leaf) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0) + 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
-    vec3 rgb = polished + diffuse * (ambientLight(n, open) * hollow + sunLight * visible * incidence);
+    vec3 soft = polished + diffuse * ambientLight(n, open) * hollow;
+    vec3 rgb = soft + diffuse * sunLight * visible * incidence;
     if (submerged()) rgb *= waterLight(n, visible);
     if (film > 0.0) {
         vec3 ray = reflect(-v, n);
@@ -201,7 +212,12 @@ void main() {
     if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
     bool furnished = tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
-    if (amount < 1.0) rgb += lampLight(base, n, v, sheen, film, gloss);
+    if (amount < 1.0) {
+        vec3 lamps = lampLight(base, n, v, sheen, film, gloss);
+        rgb += lamps;
+        soft += 0.7 * lamps;
+    }
+    vec3 dark = rgb;
     if (tagged(0x15) || tagged(0x16) || furnished) {
         bool lit = tagged(0x16) || tagged(0x1a);
         float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y);
@@ -214,6 +230,13 @@ void main() {
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, vec3(0.035, 0.125, 0.115), 0.55);
     if (tagged(0x06)) rgb = waterColor(v, dist, visible, vec3(0.012, 0.075, 0.095), 1.0);
     if (surface == 12) rgb += linear(texel) * glow * (emission * skySun.w);
-    if (dist < 11.0 && n.y > 0.65) rgb *= contactShade(dist);
-    finalColor = vec4(exposed(mix(rgb, airColor(-v), hazeAt(dist))), 1.0);
+    diffuse = withoutGlow(diffuse, dark, rgb);
+    if (dist < 11.0 && n.y > 0.65) {
+        float planted = contactShade(dist);
+        rgb *= planted;
+        soft *= planted;
+    }
+    vec3 haze = hazeAt(dist);
+    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0);
+    finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }

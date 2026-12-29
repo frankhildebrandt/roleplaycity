@@ -14,10 +14,15 @@ uniform sampler2D texture0;
 uniform vec4 colDiffuse;
 uniform vec4 detail;
 uniform int surface;
+uniform float soak;     // how wet the whole figure is
 out vec4 finalColor;
+#include "motion.glsl"
 vec3 position;
+float wetness = 0.0;     // share of water on this point, set by soakSurface()
 
 #include "shadows.glsl"
+bool skinSurface();
+#include "scatter.glsl"
 #include "cosmetics.glsl"
 #include "skin.glsl"
 #include "layers.glsl"
@@ -25,12 +30,15 @@ vec3 position;
 #include "footwear.glsl"
 #include "hair.glsl"
 #include "light.glsl"
+#include "albedo.glsl"
 #include "daylight.glsl"
 #include "air.glsl"
 #include "surroundings.glsl"
 #include "lamps.glsl"
 uniform sampler2D fabricSheet;
 #include "stockings.glsl"
+#include "person_gloss.glsl"
+#include "person_wet.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
@@ -97,8 +105,8 @@ vec3 hollow() {
     return mix(skinSurface() ? vec3(0.60, 0.46, 0.41) : vec3(0.68), vec3(1.0), tint.a);
 }
 
-// Two softbox reflections on the cornea of the paired iris atlas.
-vec3 eyeLight(vec3 rgb, vec3 base) {
+// Two softbox reflections on the cornea of the paired iris atlas, as bright as the light around the head.
+vec3 eyeLight(vec3 rgb, vec3 base, vec3 shine) {
     vec2 pupil = uv.x > 0.5 ? vec2(0.705, 0.297) : vec2(0.295, 0.702);
     vec2 iris = uv - pupil;
     float glint = 1.0 - smoothstep(0.005, 0.018, length(iris - vec2(-0.036, -0.037)));
@@ -107,13 +115,13 @@ vec3 eyeLight(vec3 rgb, vec3 base) {
     vec3 color = mix(rgb, base, 0.14) * (0.57 + 0.39 * smoothstep(-0.066, 0.009, iris.y));
     color *= 1.0 + 0.14 * (1.0 - smoothstep(0.06, 0.11, radius));
     color = mix(vec3(0.026, 0.020, 0.017), color, smoothstep(0.032, 0.047, radius));
-    return color + vec3(0.81, 0.86, 0.94) * glint;
+    return color + vec3(0.81, 0.86, 0.94) * glint * shine;
 }
 
 vec3 portrait(vec3 base, vec3 n, vec3 v) {
     vec3 key = normalize(vec3(0.65, 0.78, -0.75));
     vec3 rim = normalize(vec3(-0.74, 0.44, 0.65));
-    float visibility = 1.0 - (hair() ? 0.27 : 0.67) * studioShadow(n, key);
+    vec3 visibility = 1.0 - (hair() ? 0.27 : 0.67) * (1.0 - besideShade(1.0 - studioShadow(n, key)));
     float diffuse = max(0.0, (dot(n, key) + 0.13) / 1.13);
     float edge = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
     float back = max(0.0, dot(n, rim));
@@ -139,19 +147,13 @@ vec3 tone(vec3 light) {
     return display(0.214 * light) / 0.5;
 }
 
-// The part of a light that a surface takes up. In skin it spreads past the edge of the shade, red the farthest,
-// just as in skinLight().
-vec3 received(vec3 n, vec3 l) {
-    vec3 wrap = skinSurface() ? vec3(0.56, 0.33, 0.26) : vec3(0.0);
-    return max((dot(n, l) + wrap) / (1.0 + wrap), 0.0);
-}
-
 // Skin, hair and cloth each answer to a light in their own way.
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     if (skinSurface()) return skinLight(base, n, v, l, pore);
     vec3 color = base * max(dot(n, l), 0.0);
     if (surface == 18) return color + shoeGloss(n, v, l);
-    return hair() ? color + hairSheen(base, n, v, l) : color;
+    if (hair()) return color + hairSheen(base, n, v, l);
+    return cloth() ? color + polish * fuzz(base, n, v) * max(dot(n, l) + 0.25, 0.0) : color;
 }
 
 // Prop surfaces with this tag glow on their own, for example the display of a phone.
@@ -172,10 +174,12 @@ vec3 mannequin(vec3 canvas, vec3 n, vec3 view) {
 
 void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 total, inout vec3 rgb) {
     total += ray.energy * (0.18 + 0.82 * received(n, ray.direction));
-    rgb += (0.18 * base + 0.82 * lit(base, n, v, ray.direction, pore)) * ray.energy;
+    rgb += (0.18 * base + 0.82 * (lit(base, n, v, ray.direction, pore) + wetSheen(n, v, ray.direction))) * ray.energy;
 }
 
 void main() {
+    recordMotion(true);
+    recordAlbedo(vec3(0.0), 1.0);
     setDaylight();
     position = offset + origin;
     float opacity;
@@ -187,6 +191,7 @@ void main() {
     base *= hollow();
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
+    feelSkin(n);
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     if (surface == 17) {
@@ -195,15 +200,19 @@ void main() {
     }
     if (pass >= 2) {
         vec3 color = portrait(base, n, v);
-        if (surface == 3) color = eyeLight(color, base);
+        if (surface == 3) color = eyeLight(color, base, vec3(1.0));
         finalColor = vec4(color, opacity);
         return;
     }
-    vec3 dome = ambientLight(n, surroundings(vec3(0.0)).x);
-    vec3 key = sunLight * sunlight(n);
-    float pore = skinSurface() ? pores() : 0.0;
-    vec3 total = dome + key * received(n, sun);
-    vec3 rgb = base * dome + lit(base, n, v, sun, pore) * key;
+    soakSurface(base, n);
+    float open = surroundings(vec3(0.0)).x;
+    vec3 key = sunLight * besideShade(sunlight(n)), glow = sunLight * sunThrough(n);
+    float grain = skinSurface() || cloth() ? pores() : 0.0, pore = skinSurface() ? grain : 0.0;
+    if (!hair() && max(polish, wetness) > 0.0) n = dented(n, 0.00009 * polish * grain + 0.00035 * beads());
+    vec3 dome = ambientLight(n, open);
+    vec3 total = dome + key * received(n, sun) + glow;
+    vec3 rgb = base * (dome + glow) + (lit(base, n, v, sun, pore) + wetSheen(n, v, sun)) * key + wetMirror(n, v, open);
+    if (polish > 0.0) rgb += surroundingGloss(base, n, v, open);
     uvec4 nearby = lampsNearby();
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
@@ -218,6 +227,8 @@ void main() {
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;
     if (skinSurface() || hair()) rgb = softHighlights(rgb);
-    if (surface == 3) rgb = eyeLight(rgb, base);
-    finalColor = developed(mix(rgb, display(airColor(-v)), hazeAt(length(offset))), opacity, airLight);
+    if (surface == 3) rgb = eyeLight(rgb, base, mix(vec3(1.0), min(tone(1.6 * total), vec3(1.0)), polish));
+    vec3 haze = hazeAt(length(offset));
+    if (!unlit()) recordAlbedo(0.8 * base * base * (1.0 - haze), opacity);
+    finalColor = developed(mix(rgb, display(airColor(-v)), haze), opacity, airLight);
 }

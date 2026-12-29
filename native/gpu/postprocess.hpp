@@ -2,10 +2,16 @@
 
 #include <raylib.h>
 
+#include "gpu/display.hpp"
 #include "gpu/film.hpp"
+#include "gpu/smaa.hpp"
+#include "gpu/targets.hpp"
+#include "gpu/temporal.hpp"
+#include "graphics/antialias.hpp"
 #include "graphics/post_camera.hpp"
 #include "graphics/trance.hpp"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 
@@ -18,27 +24,41 @@ class PostProcess {
 
     bool setup(const std::string& fragment);
     void configure(const FilmSettings& settings) { film.configure(settings); }
+    void antialias(Antialias wanted) { edges = wanted; }
+    void resolution(float share) { scale = std::clamp(share, 0.5f, 2.0f); }
+    // The picture collects several frames, so the scene has to shift by this much and record its motion.
+    bool collectsFrames() const { return active && edges == Antialias::taa; }
+    Vector2 jitter() { return temporal.advance(size.w, size.h); }
     bool wantsBeams() const { return film.wantsBeams(); }
     void grade(const Look& look) { film.grade(look); }
     void trance(const Trance& seen) { altered = seen; }
-    // A single-sample world always needs FXAA, even with motion, focus blur and contacts off.
     bool begin(float motion, float blur, float focus, int quality, float seconds);
     SDL_GPUTexture* target() const {
         if (!active) return nullptr;
         return film.light() ? film.light() : color.get();
     }
+    // The size of target(), or of the canvas without one.
+    Extent extent() const { return active ? size : Extent{width(), height()}; }
     // The scene has to use the pipelines of this format.
     bool collectsLight() const { return active && film.light(); }
-    // Borrow the world's stored, sampleable depth only until finish().
-    void depth(SDL_GPUTexture* texture) {
-        if (active) depthMap = texture;
+    // Borrow the world's stored, sampleable textures only until finish().
+    void surfaces(const Surfaces& seen) {
+        if (active) scenery = seen;
     }
     void camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projection);
-    void resetHistory() { previous.reset(); }
+    // The shutter must not blur from a camera that something else has replaced. Collected frames are not affected.
+    void resetShutter() { previous.reset(); }
+    void resetHistory() {
+        resetShutter();
+        temporal.reset();
+    }
     // The film needs the time of day, the weather and the light cones of the frame.
     void finish(const Frame& frame, Beams& beams);
 
   private:
+    // What the lens itself does to edges. The other filters run before it.
+    enum class Edges : Uint32 { keep, filter, sharpen };
+
     struct Program {
         ScreenPass lens;
         SamplerHandle linear, nearest;
@@ -50,21 +70,29 @@ class PostProcess {
         Vector3 lens;
         alignas(16) Vector3 lightDirection;
         Sint32 rayCount;
-        Uint32 antialias = 1, lightBlur = 0, entranced = 0;
+        Edges edges = Edges::keep;
+        Uint32 lightBlur = 0, entranced = 0;
         alignas(16) Trance trance;
     };
 
-    bool resize(Uint32 w, Uint32 h);
-    void develop(const Frame& frame, Beams& beams, SDL_GPUTexture* depth);
-    bool render(SDL_GPUTexture* output, SDL_GPUTexture* depth) const;
+    bool resize(Extent wanted);
+    // Return the finished picture without jagged edges.
+    SDL_GPUTexture* smoothed(const Surfaces& seen);
+    void develop(const Frame& frame, Beams& beams, const Surfaces& seen);
+    bool render(SDL_GPUTexture* output, SDL_GPUTexture* picture, SDL_GPUTexture* depth) const;
 
     Program program;
     Film film;
+    Smaa smaa;
+    Temporal temporal;
+    Antialias edges = Antialias::fxaa;
     TextureHandle color;
-    Uint32 targetWidth{}, targetHeight{};
-    SDL_GPUTexture* depthMap{};
+    Extent size{};
+    float scale = 1;
+    Surfaces scenery;
     std::optional<PostCamera> previous, current;
     Draw draw{};
+    Contacts contacts;
     std::optional<Trance> altered;
     float dt{};
     bool active{}, hasCamera{};

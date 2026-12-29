@@ -9,7 +9,7 @@ namespace rpc::gpu {
 class ScreenPass {
   public:
     ScreenPass() = default;
-    // An additive pass keeps the picture below and brightens it.
+    // An additive pass keeps the picture below and brightens it. Any other pass leaves discarded pixels black.
     ScreenPass(const char* fragment, SDL_GPUTextureFormat output, bool additive = false);
     explicit operator bool() const { return pipeline != nullptr; }
 

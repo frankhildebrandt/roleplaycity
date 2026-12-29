@@ -93,13 +93,11 @@ float pores() {
     return close > 0.0 ? tissue(rest * 955.0) * close : 0.0;
 }
 
-// Wrap red light farther around the terminator. The two highlights have different roughness.
+// The two highlights have different roughness.
 vec3 skinLight(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     float nl = dot(n, l);
-    vec3 wrap = vec3(0.56, 0.33, 0.26);
-    vec3 diffuse = max(vec3(0.0), (nl + wrap) / (1.0 + wrap));
-    float tissueLight = tint.b * max(0.0, -nl) * (1.0 - max(0.0, dot(n, v)));
-    diffuse += vec3(0.55, 0.12, 0.08) * tissueLight;
+    vec3 diffuse = received(n, l);
+    if (skinDepth == 0.0) diffuse += vec3(0.55, 0.12, 0.08) * tint.b * max(0.0, -nl) * (1.0 - max(0.0, dot(n, v)));
     float nh = max(0.0, dot(n, normalize(v + l)));
     float wet = secondary.y;
     float oil = secondary.x;

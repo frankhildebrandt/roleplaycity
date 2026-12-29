@@ -15,7 +15,7 @@ struct Frame
     packed_float3 eye;
     float fogDistance;
     packed_float3 sun;
-    float shadowDetail;
+    float cloudShade;
     float4 skySun;
     float4 weather;
     float2 reflectionPlane;
@@ -26,6 +26,11 @@ struct Frame
     float emission;
     float polish;
     float haloFade;
+    float4x4 previousView;
+    float2 jitter;
+    float previousTime;
+    float tracking;
+    float skinDepth;
     float4 contact[64];
 };
 
@@ -33,6 +38,7 @@ struct Draw
 {
     float4x4 model;
     int surface;
+    float4x4 formerModel;
     float4 placement[128];
 };
 

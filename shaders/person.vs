@@ -22,7 +22,14 @@ layout(std140) uniform Placement {
     int surface;
     vec4 detail;
     mat4 matModel;
+    mat4 formerModel;
 };
+// The same palette as below, but of the last frame.
+layout(std140) uniform Former {
+    vec4 formerBlend;
+    mat4 formerJoints[56];
+};
+out vec3 former;
 #else
 uniform int surface;
 uniform vec4 detail;
@@ -41,12 +48,27 @@ out vec3 rest;
 #include "drape.glsl"
 #include "jacket.glsl"
 
+// The face and the joints explain nearly all of the motion. Folds that a skirt or a jacket added stay as they are.
+vec3 formerPosition(vec3 rested, vec3 folded, ivec4 bone) {
+#ifdef RPC_GPU
+    if (surface == 0) return vec3(formerModel * vec4(rested, 1.0));
+    vec4 shape = formerBlend - blend;
+    rested += deltaA.xyz * shape.x + deltaB.xyz * shape.y + deltaC.xyz * shape.z + deltaD.xyz * shape.w;
+    mat4 pose = formerJoints[bone.x] * vertexBoneWeights.x + formerJoints[bone.y] * vertexBoneWeights.y
+              + formerJoints[bone.z] * vertexBoneWeights.z + formerJoints[bone.w] * vertexBoneWeights.w;
+    return vec3(formerModel * vec4(vec3(pose * vec4(rested, 1.0)) + folded, 1.0));
+#else
+    return vec3(0.0);
+#endif
+}
+
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
     vec4 point = vec4(vertexPosition, 1.0);
     vec3 n = vertexNormal;
     fiber = vec3(0);
     tint = vertexColor;
+    vec3 rested = vertexPosition, folded = vec3(0.0);
     if (surface != 0) {
         point.xyz += deltaA.xyz * blend.x + deltaB.xyz * blend.y + deltaC.xyz * blend.z + deltaD.xyz * blend.w;
         n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
@@ -61,11 +83,14 @@ void main() {
         ivec4 bone = ivec4(vertexBoneIndices);
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
                   + joints[bone.z] * vertexBoneWeights.z + joints[bone.w] * vertexBoneWeights.w;
+        mat4 plain = pose;
         if (surface == 15 && abs(detail.y) > 1.0) fastenJacket(point, n, pose, bone);
         vec4 original = point;
+        rested = point.xyz;
         point = pose * point;
         n = mat3(pose) * n;
         if (surface == 15 && vertexTexCoord.x < -0.75) drape(original, point, n);
+        folded = point.xyz - vec3(plain * original);
         if (surface == 2 || surface == 8) {
             fiber = mat3(matModel) * mat3(pose) * (vertexColor.xyz * 2.0 - 1.0);
             tint.a = min(1.0, length(vertexColor.xyz * 2.0 - 1.0));
@@ -74,6 +99,9 @@ void main() {
     rest = vertexPosition;
     offset = vec3(matModel * point);
     normal = mat3(matModel) * n;
+#ifdef RPC_GPU
+    former = tracking > 0.0 ? formerPosition(rested, folded, ivec4(vertexBoneIndices)) : offset;
+#endif
     uv = vertexTexCoord;
     secondary = vertexTexCoord2;
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));

@@ -8,7 +8,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "cape",
                 "doors", "profiles", "economy", "baudi_haus", "baudi_hof", "baudi_markt", "mode_haus", "mode_salon", "friseur",
                 "characters", "settings", "hair", "hair_picker", "beards",
-                "hair_motion", "prop_catalog", "gestures",
+                "hair_motion", "wetness", "prop_catalog", "gestures",
                 "touring", "utility", "transit", "convertibles", "cycles", "rider", "rider_transition", "custom_wheels", "garage",
                 "vehicle_power", "suspension", "vehicle_damage", "instruments", "stations",
                 "maintenance",

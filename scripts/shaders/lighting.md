@@ -6,33 +6,41 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1456 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1552 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
 |---|---|---|---|---|
-| world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 48 | Szene oder Spiegelbild |
-| world.vs | transition.fs | Frame, Draw 2128 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
-| world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
-| caster.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
-| caster.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
-| person.vs | person.fs | Frame, Placement 96, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
-| person.vs | depth.fs | Frame, Placement 96, Draw 3600 | keine | Tiefe ohne Alphatest |
+| world.vs | world.fs | Frame, Draw 2192 | Frame, Draw 48 | Szene oder Spiegelbild |
+| world.vs | transition.fs | Frame, Draw 2192 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
+| world.vs | canopy.fs | Frame, Draw 2192 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
+| caster.vs | cover.fs | Frame, Draw 2192 | Draw 16 | RG16_FLOAT und Tiefe |
+| caster.vs | depth.fs | Frame, Draw 2192 | keine | Tiefe |
+| person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
+| person.vs | depth.fs | Frame, Placement 160, Former 3600, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
 | screen.vs | shafts.fs | keine | Frame, Draw 816 | RGBA16_FLOAT in halber Größe |
 | screen.vs | bloom_down.fs | keine | Draw 16 | RGBA16_FLOAT, fünf Stufen ab Viertelgröße |
 | screen.vs | bloom_up.fs | keine | Draw 16 | dieselben Stufen, additiv |
-| screen.vs | film.fs | keine | Draw 48 | RGBA8_UNORM, danach post.fs |
-| screen.vs | post.fs | keine | Draw 176 | SDR |
+| screen.vs | occlusion.fs | keine | Draw 48 | RGBA16_FLOAT in halber Größe |
+| screen.vs | occlusion_blur.fs | keine | keine | RGBA16_FLOAT in halber Größe |
+| screen.vs | bounce_shape.fs | keine | Draw 32 | RGBA16_FLOAT in Viertelgröße, Richtung und Entfernung der Flächen |
+| screen.vs | bounce_light.fs, bounce_blur.fs | keine | keine | RGBA16_FLOAT in Viertelgröße |
+| screen.vs | bounce.fs | keine | Draw 32 | RGBA16_FLOAT in Viertelgröße, ankommendes Licht und Entfernung |
+| screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, danach post.fs |
+| screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
+| screen.vs | smaa_blend.fs | keine | Draw 16 | RGBA8_UNORM, danach post.fs |
+| screen.vs | temporal.fs | keine | Draw 16 | RGBA16_FLOAT in Fenstergröße, danach post.fs, nur mit TAA |
+| screen.vs | post.fs | keine | Draw 224 | SDR |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | keine | HUD oder Schilder |
 
 - Für `Frame` bleibt die Feldfolge aus `frame.glsl`. `pass` ist 0 für die Welt samt Spiegelbild,
   1 für Schatten und Abdeckung, 2 für das Studio und 3 für das Studio mit Schatten.
-- `world.vs` und `caster.vs` erhalten `model` bei 0, `surface` bei 64 und `placement[128]` bei 80.
-  Der Renderer schreibt den 80-Byte-Kopf und nur für Oberfläche 12 die tatsächlich gezeichneten Instanzen.
+- `world.vs` und `caster.vs` erhalten `model` bei 0, `surface` bei 64, `formerModel` bei 80
+  und `placement[128]` bei 144. Der Renderer schreibt den 144-Byte-Kopf und nur für Oberfläche 12 die tatsächlich gezeichneten Instanzen.
   Jede Instanz erhält zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
   in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
   0, `glow` bei 16, `surface` bei 28 und `body` bei 32. `body` enthält Rauheit, Metall, Stärke der
@@ -41,10 +49,11 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   Statische Instanzen drehen sich nur um die Hochachse. In ihrem freien Quaternionfeld x
   codiert der Renderer die Maske mit Betrag 2 bis 3. Der Shader setzt x vor der Drehung
   auf 0 zurück. Alte und neue Stufe teilen sich komplementäre Pixel im Hauptbild.
-- `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16 und `matModel` bei 32.
-  Slot 2 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16.
-  In `person.fs` liegen `colDiffuse`, `detail`, `surface` und `blend`
-  bei 0, 16, 32 und 48. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
+- `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16, `matModel` bei 32
+  und `formerModel` bei 96. Slot 3 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16,
+  Slot 2 dieselben Werte aus dem vorigen Bild. Ohne TAA liest sie niemand, dann genügen dort 16 Byte.
+  In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak` und `blend`
+  bei 0, 16, 32, 36 und 48. `soak` ist die Nässe der ganzen Figur. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
   gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
   Textur desselben Typs verwenden.
 - `bake.fs` erhält `int layer` bei 0 und `float side` bei 4, `skylight.fs` die erste Höhe als `float slice` bei 0.
@@ -86,14 +95,15 @@ Backen der Materialien zählt `gl_FragCoord.xy` direkt ab der ersten gespeichert
 | 0 | 0 | texture0 | 2D RGBA8_UNORM, Objekt- oder Personenbild, trilinear, repeat |
 | 1 | 1 | shadowMap | Tiefenarray mit 3 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
 | 2 | 2 | shadowDepth | gleiches Array, nearest ohne Vergleich, clamp |
-| 3 | – | noiseMap | 2D RGBA8_UNORM, trilinear, repeat |
+| 3 | 3 | noiseMap | 2D RGBA8_UNORM, trilinear, repeat |
 | 4 | – | materialMap | 2D-Array RGBA8_UNORM_SRGB, 14 Lagen, trilinear, repeat |
 | 5 | – | reliefMap | 2D-Array RGBA8_UNORM, 14 Lagen, trilinear, repeat |
 | 6 | – | reflectionMap | 2D RGBA8_UNORM, linear, clamp |
-| 7 | 3 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
-| 8 | 4 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
+| 7 | 4 | skyVolume | 3D RGBA8_UNORM, linear, clamp |
+| 8 | 5 | lampShadow | D16_UNORM-Array mit 6 Lagen, linear, Vergleich LESS_OR_EQUAL, clamp |
 | 9 | – | normalMap | 2D RGBA8_UNORM, trilinear, repeat, ohne Karte weiß |
 | 10 | – | finishMap | 2D RGBA8_UNORM mit Verschattung, Rauheit, Metall, ohne Karte weiß |
+| – | 6 | fabricSheet | 2D RGBA8_UNORM, Stoffmuster |
 
 Für die Tiefenarrays D32_FLOAT auf Unterstützung für `DEPTH_STENCIL_TARGET | SAMPLER` prüfen.
 D16_UNORM eignet sich auch für die Kaskaden. Für trilineare Sampler die ganze Mipmap-Kette
@@ -139,12 +149,27 @@ Vergleich ALWAYS die Kachel auf 1 setzen, dann die Schattenwerfer zeichnen.
 Spiegelbild und der Hintergrund schreiben dann nach RGBA16_FLOAT. `reflectionPlane.y` hat beim Lesen den
 Wert 2 für ein Spiegelbild mit Lichtwerten und 1 für Anzeigewerte. `emission` und `polish` schalten
 leuchtende Flächen und trockene Glanzlichter. `haloFade` nimmt den Lichthöfen den Anteil, den der
-Lichtschein übernimmt. Alle vier Werte sind im effizienten Renderer 0.
+Lichtschein übernimmt. Alle vier Werte sind im effizienten Renderer 0. `cloudShade` ist der Anteil der Sonne, den eine
+Wolke nimmt, und wirkt in beiden Renderern.
 
-`film.fs` liest Szene und Lichtschein linear, Kegel und Tiefe nearest, alle mit clamp. Ein fehlender
+Beim Sammeln von Licht enthält der Alphakanal der Szene den Anteil, der aus der Umgebung kommt. Figuren
+mischen nach ihrer Deckkraft, deshalb setzt der Renderer ihren Anteil fest über die Blendkonstante
+(`softLight`). Lichthöfe und Regen lassen den Wert stehen.
+
+`occlusion.fs` liest die Tiefe nearest und schreibt offenen Anteil, Entfernung und Kontaktschatten nach RGB.
+`occlusion_blur.fs` mittelt 4 × 4 Texel ähnlicher Entfernung. Beide laufen vor `film.fs`. Trägt dieser Durchgang
+den Kontaktschatten, erhält `post.fs` als `rayCount` den Wert 0.
+
+Mit Abpralllicht bekommt die Szene ein drittes Farbziel in RGBA8_UNORM. `recordAlbedo` aus `albedo.glsl` schreibt dort
+die Wurzel der Eigenfarbe ohne Licht und in Alpha die Deckung. Das zweite Ziel für die Bewegung liegt dann auch ohne TAA
+an. Leuchtende Flächen und Himmel schreiben 0. `bounce_shape.fs`, `bounce_light.fs`, `bounce.fs` und `bounce_blur.fs`
+laufen nacheinander vor `film.fs`. Alle außer `bounce_light.fs` legen die Entfernung in Alpha ab. `lens` bei 0,
+`depthScale` bei 16 und `focal` bei 24 führen in `view_points.glsl` von der Tiefe zu Punkten vor dem Auge.
+
+`film.fs` liest Szene und Lichtschein linear, Kegel, Tiefe, Verdeckung, Abpralllicht und Eigenfarbe nearest, alle mit clamp. Ein fehlender
 Effekt bindet stattdessen die Szene und hat die Stärke 0. `bloomStrength` liegt bei 36, `depthScale` bei
-40, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
-legt die Entfernung in Alpha ab. `film.fs` vergrößert das Ergebnis damit entlang der Objektkanten.
+40, die Schalter für Kegel, Verdeckung und Abpralllicht bei 48, 52 und 56, davor stehen Farbstimmung und Belichtung. `shafts.fs` integriert bis zu 16 Kegel zu je 48 Byte und
+legt die Entfernung in Alpha ab. `film.fs` vergrößert Kegel, Verdeckung und Abpralllicht damit entlang der Objektkanten.
 
 ## Postprozess
 
@@ -159,5 +184,21 @@ auch Storage-Flags ausgeschlossen. Bei MSAA-Farbe braucht der Postprozess separa
 Versatz der Augenpositionen, vorige Rotation und vorige Projektion zum vorigen Clipraum.
 `lens` bei 128 enthält Verschlussanteil, Unschärfe und Fokusdistanz. `lightDirection` bei 144
 ist die Lichtrichtung im Blickraum, `int rayCount` bei 156 die Kontaktqualität und
-`uint32_t antialias` bei 160 der FXAA-Schalter. Der Shader rechnet mit nach oben wachsendem Y
+`int antialias` bei 160 die Kantenbehandlung: 0 keine, 1 FXAA, 2 Nachschärfen nach TAA. Der Shader rechnet mit nach oben wachsendem Y
 und berücksichtigt für die Kontaktnormalen die umgekehrte Bildschirmableitung.
+
+## Bewegung und gesammelte Bilder
+
+Mit TAA hat die Szene ein zweites Farbziel in RG16_FLOAT. `recordMotion` aus `motion.glsl` schreibt dort, um welchen
+Anteil des Bilds sich eine Fläche seit dem letzten Bild bewegt hat, nach rechts und nach oben. Der Löschwert ist 0.
+Regen und Gischt schreiben einen Wert außerhalb des Bilds. Himmelsgrund und Lichthöfe lassen das Ziel per
+Schreibmaske stehen, Schilder haben kein zweites Ziel. Das Spiegelbild und das Studio zeichnen ohne Bewegung.
+
+`previousView` bei 432 in `Frame` führt von Positionen relativ zum aktuellen `origin` zum vorigen Clipraum. `jitter`
+bei 496 ist der Versatz des Bilds im Clipraum, `previousTime` bei 504 die vorige Zeit für Wind und `tracking` bei 508
+der Schalter. `skinDepth` bei 512 schaltet die Lichtstreuung in der Haut. `viewProjection` enthält den Versatz, `previousView` nicht. `offset` bleibt in Ruhelage, deshalb enthält
+`former` bei Pflanzen nur den Unterschied zwischen beiden Windständen.
+
+`temporal.fs` liest Bild, Bewegung und Tiefe nearest und den Verlauf linear. `shift` bei 0 ist der Versatz als Anteil
+des Bilds, `patience` bei 8 die Höchstzahl gesammelter Bilder und `fresh` bei 12 verwirft den Verlauf. Alpha zählt die
+gesammelten Bilder. Der Verlauf hat immer Fenstergröße, Bild, Bewegung und Tiefe die der Szene.
