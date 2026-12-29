@@ -45,7 +45,7 @@ function Messages.invitation(self, detail)
     local room = {group = true, number = id, name = title, inviter = sender, unread = 1}
     self.groups[id] = room
     self:recent(room)
-    if event == "new" then self:notify(title, "Einladung von " .. sender, "groups", id) end
+    if event == "new" then self:notify(title, "Einladung von " .. sender, "invitation", id) end
 end
 
 -- A roster change must preserve the open conversation, draft and unread count.
@@ -64,9 +64,16 @@ function Messages.room(self, detail)
         self.groups[id] = room
         self:recent(room)
     end
-    room.members, room.outgoing = members, {}
-    if event == "created" then self.groupDraft = nil end
+    room.members, room.outgoing, room.known = members, {}, {}
+    room.memberLabel = #members == 1 and "1 Mitglied" or #members .. " Mitglieder"
+    if event == "created" then self.groupDraft, self.creating = nil, nil end
     if event == "created" or event == "joined" then self.openRoom = id end
+end
+
+function Messages.inroom(self, detail)
+    local id, number = detail:match("^(g%d+) (%d+)$")
+    local room = self.groups[id]
+    if room and room.known and self.contacts[number] then room.known[number] = true end
 end
 
 function Messages.outgoing(self, detail)

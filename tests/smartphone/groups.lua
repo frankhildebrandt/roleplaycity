@@ -38,6 +38,7 @@ assert(three.groups[id].inviter == a.characterName and three:unread() == 1)
 assert(#two.groups[id].history == 1 and two.groups[id].history[1].me)
 f:send(c, "accept " .. id)
 assert(#three.groups[id].history == 0 and #two.groups[id].members == 3)
+assert(two.groups[id].known[a.number] and not two.groups[id].known[c.number])
 f.sent = {}
 f:send(b, "text " .. id .. " Grüße aus dem Süden")
 assert(three.groups[id].history[1].author == b.characterName and not three.contacts[b.number])

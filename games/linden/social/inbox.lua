@@ -12,6 +12,7 @@ local notices = {
     timeout = "Anfrage abgelaufen", cancelled = "Anfrage zurückgezogen", declined = "Anfrage abgelehnt",
     ended = "Anruf beendet", missed = "Keine Antwort", rejected = "Anruf abgelehnt",
     storage = "Telefonspeicher nicht verfügbar", full = "Kein freier Platz", member = "Gruppe nicht verfügbar",
+    already = "Bereits Mitglied",
 }
 
 function Inbox.new()
@@ -28,7 +29,8 @@ local function number(self, detail)
     if self.number and self.number ~= detail then
         self.contacts, self.order, self.groups, self.rooms, self.blocked = {}, {}, {}, {}, {}
         self.ownerName, self.invite, self.offered, self.alert = nil, nil, nil, nil
-        self.call, self.line, self.speaker, self.groupDraft, self.openRoom = nil, nil, nil, nil, nil
+        self.call, self.line, self.speaker = nil, nil, nil
+        self.groupDraft, self.creating, self.openRoom = nil, nil, nil
     end
     self.number = detail
     if not detail then self:notify("Telefon", notices.storage, "contacts") end
@@ -155,6 +157,7 @@ function Inbox:receive(data, environment)
         self.alert.failed = true
     elseif action == "withdraw" or action == "error" then
         if action == "withdraw" then self.invite, self.offered = nil, nil end
+        if action == "error" then self.creating = nil end
         self:notify("Telefon", notices[detail] or "Nicht verfügbar", "contacts")
     elseif action == "gone" then
         local contact = self.contacts[detail]

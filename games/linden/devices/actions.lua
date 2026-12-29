@@ -1,5 +1,6 @@
 local Text = require("games.linden.social.text")
 local Thread = require("games.linden.devices.thread")
+local Groups = require("games.linden.devices.groups")
 local Apps = require("games.linden.devices.apps")
 local Actions = require("games.linden.devices.alerts")
 
@@ -9,7 +10,7 @@ end
 
 local function text(self, contact)
     local value = Text.trim(contact.draft or "")
-    if contact.slot and not contact.pending and Text.valid(value) then
+    if (contact.slot or contact.saved) and not contact.pending and Text.valid(value) then
         contact.pending, self.scroll = value, 0
         if self.banner and self.banner.failed then self.banner = nil end
         self:send("text " .. contact.number .. " " .. value)
@@ -25,13 +26,21 @@ function Actions:press(keyName, view)
     local page = tonumber(keyName:match("^page (%d+)$"))
     if page then self.page = page return end
     local inbox = view.inbox
-    local thread = keyName:match("^thread (%d+)$")
+    local thread = keyName:match("^thread (g?%d+)$")
+    local invitation = keyName:match("^invitation (g%d+)$")
     local mark = tonumber(keyName:match("^mark (%d+)$"))
-    local contact = inbox.contacts[self.number]
+    local contact = inbox:thread(self.number)
     if thread then return self:show("thread", view, thread) end
+    if invitation then return self:show("invitation", view, invitation) end
+    if keyName == "members" or keyName == "invitees" or keyName == "leavegroup" or keyName == "block" then
+        return self:show(keyName, view, self.number)
+    end
     if keyName == "close" or (keyName == "home" and self.app == "home") then return self:dismiss() end
     if keyName == "back" then
-        local back = {thread = "messages", near = "contacts"}
+        if self.app == "invitees" or self.app == "leavegroup" then return self:show("members", view, self.number) end
+        if self.app == "members" or self.app == "block" then return self:show("thread", view, self.number) end
+        local back = {thread = contact and contact.group and "groups" or "messages", near = "contacts",
+            newgroup = "groups", invitation = "groups", blocked = "contacts"}
         return self:show(back[self.app] or "home", view)
     end
     if keyName == "banner" then
@@ -47,18 +56,22 @@ function Actions:press(keyName, view)
     elseif keyName == "clear" then
         self.meeting = nil
         self:show("map", view)
-    elseif keyName == "send" and contact then
-        text(self, contact)
-    elseif keyName == "pin" and contact then
-        self.scroll = 0
-        self:send("pin " .. contact.number)
-    elseif keyName == "dial" and contact then
+    elseif keyName == "send" then
+        if contact then text(self, contact) end
+    elseif keyName == "pin" then
+        if contact and contact.slot then
+            self.scroll = 0
+            self:send("pin " .. contact.number)
+        end
+    elseif keyName == "dial" then
+        if not contact or not contact.slot then return end
         if inbox.call then self:show("call", view)
         else self:send("call " .. contact.number) end
     elseif mark and contact then
         local point = contact.history[mark]
         if point and point.x then
-            local pin = {x = point.x, z = point.z, name = point.me and view.me.name or contact.name}
+            local owner = point.me and (inbox.ownerName or view.me.name) or contact.name
+            local pin = {x = point.x, z = point.z, name = owner}
             self:show("map", view, nil, pin)
         end
     elseif keyName:match("^offer ") then
@@ -73,7 +86,7 @@ end
 
 local function shortcut(self)
     if input.pressed(key.escape) then return "close" end
-    local typing = self.app == "thread"
+    local typing = self.app == "thread" or self.app == "newgroup"
     local function pressed(letter) return not typing and input.pressed(string.byte(letter)) end
     if input.pressed(key.f2) or pressed("P") then return self.device == "phone" and "close" or "phone" end
     if input.pressed(key.f4) or pressed("T") then return self.device == "tablet" and "close" or "tablet" end
@@ -113,9 +126,11 @@ function Actions:control(view, dt)
         local direction = self.app == "thread" and 54 or -1
         if wheel ~= 0 then self.scroll = self.scroll + (wheel > 0 and direction or -direction) end
         if self.app == "thread" then
-            local contact = view.inbox.contacts[self.number]
+            local contact = view.inbox:thread(self.number)
             Thread.type(contact)
             if input.pressed(key.enter) then text(self, contact) end
+        elseif self.app == "newgroup" then
+            Groups.input(view, self)
         end
     end
     return true, self.app == "call" and view.inbox.line and input.down(string.byte("V"))

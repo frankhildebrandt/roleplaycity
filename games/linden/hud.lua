@@ -31,9 +31,9 @@ function Hud:show(app, view, number, pin)
     self.scrollAnchor = nil
     local inbox = view.inbox
     if app == "call" and not inbox.call then app = "messages" end
-    if app == "thread" and not inbox.contacts[number] then app = "messages" end
+    if app == "thread" and not inbox:thread(number) then app = "messages" end
     if app == "call" then number = inbox.call.contact.number end
-    if app == "thread" then inbox.contacts[number].unread = 0 end
+    if app == "thread" then self:read(inbox:thread(number)) end
     local device = self.device
     if app == "map" or app == "help" then device = "tablet" end
     if app == "call" then device = "phone" end

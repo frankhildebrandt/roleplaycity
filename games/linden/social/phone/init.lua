@@ -64,7 +64,7 @@ function Phone:join(player)
     self.send(player.id, "owner " .. book.name)
     for id, name in pairs(book.blocked) do self.send(player.id, "blocked " .. id .. " " .. name) end
     for id in pairs(book.contacts) do Contacts.restore(self, player, id, chats[id]) end
-    for id in pairs(book.groups) do Groups.restore(self, player, id, chats[id]) end
+    for id in pairs(book.groups) do Groups.restore(self, player, id, chats[id], book) end
     History.step(self, player, Rules.history)
 end
 

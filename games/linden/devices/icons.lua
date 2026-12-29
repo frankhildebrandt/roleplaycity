@@ -13,6 +13,18 @@ function shapes.messages(c)
     tri(-8, 5, 2, 6, -9, 13, c)
 end
 
+function shapes.groups(c)
+    for x = -6, 6, 12 do
+        circle(x, -6, 4.7, c)
+        arc(x, 8, 7.5, 6, 180, 360, c)
+        rect(x-7.5, 7, 15, 3, 1.5, c)
+    end
+end
+
+function shapes.more(c)
+    for x = -10, 10, 10 do circle(x, 0, 3, c) end
+end
+
 function shapes.map(c)
     for i = 0, 2 do
         local x, y = -13 + i * 9, i % 2 == 0 and -8 or -12

@@ -3,14 +3,16 @@ local History = require("games.linden.social.phone.history")
 local Groups = {}
 
 -- Names are visible to members only. Only the inviter sees which of their own contacts are pending.
-local function roster(phone, player, id, chat, event)
+local function roster(phone, player, id, chat, event, book)
     local names = {chat.title, chat.members[player.number].name}
     for number, member in pairs(chat.members) do
         if number ~= player.number then names[#names+1] = member.name end
     end
     phone.send(player.id, ("room %s %s %s"):format(id, event, table.concat(names, "\n")))
-    for number, sender in pairs(chat.invited) do
-        if sender == player.number then phone.send(player.id, "outgoing " .. id .. " " .. number) end
+    if not book then return end
+    for number in pairs(book.contacts) do
+        if chat.members[number] then phone.send(player.id, "inroom " .. id .. " " .. number) end
+        if chat.invited[number] == player.number then phone.send(player.id, "outgoing " .. id .. " " .. number) end
     end
 end
 
@@ -18,7 +20,10 @@ local function refresh(batch, id, chat, joined)
     batch:after(function()
         for number in pairs(chat.members) do
             local player = batch.phone:active(number)
-            if player then roster(batch.phone, player, id, chat, number == joined and "joined" or "update") end
+            if player then
+                local event = number == joined and "joined" or "update"
+                roster(batch.phone, player, id, chat, event, batch:book(number))
+            end
         end
     end)
 end
@@ -28,9 +33,9 @@ local function offer(phone, player, id, chat, event)
     phone.send(player.id, ("invitation %s %s %s\n%s"):format(id, event, chat.title, sender.name))
 end
 
-function Groups.restore(phone, player, id, chat)
+function Groups.restore(phone, player, id, chat, book)
     if chat.invited[player.number] then return offer(phone, player, id, chat, "saved") end
-    roster(phone, player, id, chat, "saved")
+    roster(phone, player, id, chat, "saved", book)
     History.restore(phone, player, id, chat)
 end
 
@@ -45,7 +50,7 @@ function Groups.create(batch, player, title)
     local chat = History.new(player.number, book.name, title)
     book.groups[id], batch.changes[id] = true, chat
     if batch:commit() then return "storage" end
-    roster(batch.phone, player, id, chat, "created")
+    roster(batch.phone, player, id, chat, "created", book)
 end
 
 function Groups.invite(batch, player, id, number)
@@ -55,7 +60,11 @@ function Groups.invite(batch, player, id, number)
     if own.groups[id] ~= true or not own.contacts[number] then return "member" end
     local target, chat = batch:book(number, true), batch:chat(sender, id, true)
     if not target or not target.contacts[sender] or not chat or not chat.members[sender] then return "storage" end
-    if target.groups[id] or chat.members[number] or chat.invited[number] then return "pending" end
+    if chat.members[number] then
+        batch.phone.send(player.id, "inroom " .. id .. " " .. number)
+        return "already"
+    end
+    if target.groups[id] or chat.invited[number] then return "pending" end
     if Rules.count(target.groups) >= Rules.groups
         or Rules.count(chat.members) + Rules.count(chat.invited) >= Rules.members then return "full" end
     target.groups[id], chat.invited[number] = sender, sender

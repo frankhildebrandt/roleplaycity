@@ -59,6 +59,36 @@ local function audioChange(self, view)
     end
 end
 
+function Alerts:read(thread)
+    if thread.unread == 0 then return end
+    thread.unread = 0
+    if thread.latest then self:send("seen " .. thread.number .. " " .. thread.latest) end
+end
+
+local function conversation(self, view)
+    local inbox = view.inbox
+    local id = inbox.openRoom
+    if id then
+        inbox.openRoom = nil
+        if inbox:thread(id) then
+            if self.app == "newgroup" then return self:show("members", view, id) end
+            if self.app == "invitation" and self.number == id then return self:show("thread", view, id) end
+        end
+    end
+    local app = self.app
+    if app == "invitation" then
+        local room = inbox.groups[self.number]
+        if not room or not room.inviter then self:show("groups", view) end
+    elseif app == "members" or app == "invitees" or app == "leavegroup" then
+        if not inbox:thread(self.number) then self:show("groups", view) end
+    elseif app == "block" then
+        if not inbox.contacts[self.number] then self:show("contacts", view) end
+    elseif app == "thread" then
+        local thread = inbox:thread(self.number)
+        if thread then self:read(thread) else self:show("messages", view) end
+    end
+end
+
 function Alerts:sync(view)
     local inbox = view.inbox
     if not inbox then return end
@@ -87,10 +117,7 @@ function Alerts:sync(view)
     if self.app == "call" and not inbox.call then
         self:show("thread", view, self.number)
     end
-    if self.app == "thread" then
-        local contact = inbox.contacts[self.number]
-        if contact then contact.unread = 0 else self:show("messages", view) end
-    end
+    conversation(self, view)
 end
 
 function Alerts:bannerView(ui)
