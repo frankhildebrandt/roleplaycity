@@ -38,6 +38,8 @@ end
 
 -- Sweep every choice individually. A slider must never change its neighbor.
 local neutral, released = Look.neutral(), 68
+local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
+for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
 for i, field in ipairs(Look.fields) do
     assert(installed[field], field)
     local draft = Look.neutral()
@@ -51,12 +53,15 @@ for i, field in ipairs(Look.fields) do
         assert(body == draft.body and height == draft.height)
         local expected = draft.hair <= 11 and 32 or 33
         if i > released and v ~= neutral[field] then expected = expected + i - released end
-        if Details.base[field] and v > Details.base[field] then
+        local latest = previous[field] and v > previous[field]
+        if latest then
+            assert(code:sub(30, 30) == require("games.linden.symbols")[60] and #code <= 134, field)
+        elseif Details.base[field] and v > Details.base[field] then
             assert(#code >= 122 and #code <= 125 and code:sub(30, 30) == "_", field)
         elseif (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
             assert(#code + 3 == expected, field)
         end
-        assert(#Game.state.encode(me.state) == #code + 3 and #code <= 127, field)
+        assert(#Game.state.encode(me.state) == #code + 3 and #code <= (latest and 134 or 127), field)
     end
     for _, invalid in ipairs({0, 1 + 0.5 / (Torso.scale[field] or 1), Look.limits[field] + 1}) do
         draft[field] = invalid
@@ -74,10 +79,10 @@ for _, bust in ipairs({9, 8.0625}) do
     for field, value in pairs(layered) do assert(restored[field] == value, field) end
     assert(#code <= 136 and Look.valid(code) and Look.encode(restored) == code)
     assert(Game.action(nil, me, nil, "ch:" .. code) and me.state.look == code)
-    local pose = Game.state.encode({mode = 1, look = code, sitting = true, car = 63, wave = 0, duty = 10, influence = 5})
+    local pose = Game.state.encode({mode = 1, look = code, sitting = true, car = 63, wave = 0, duty = 10, influence = 5, tank = 0.53})
     local remote = assert(Game.state.decode(pose))
     assert(#pose <= require("engine.protocol").stateLimit and remote.look == code)
-    assert(remote.influence == 5 and remote.car == 63 and remote.duty == 10)
+    assert(remote.influence == 5 and remote.car == 63 and remote.duty == 10 and remote.tank == 0.53)
 end
 
 me.state.look = original

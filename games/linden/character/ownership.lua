@@ -2,6 +2,7 @@ local Armwear = require("games.linden.character.armwear")
 local Collection = require("games.linden.character.collection")
 local Costumes = require("games.linden.character.costumes")
 local bit = require("bit")
+local Details = require("games.linden.character.details")
 local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
 local Pieces = require("games.linden.character.separates")
@@ -27,7 +28,7 @@ local function reserve(key, room)
     index[key] = {last = #neutral, room = room}
 end
 
-local extensions = {coat = 128, shoeCut = 192}
+local extensions = {coat = 128, shoeCut = 192, top = 128, bottom = 128}
 local function extend(key, room)
     local entry = index[key]
     neutral = neutral .. string.rep("0", (room - entry.room) / 4)
@@ -55,6 +56,9 @@ end
 -- Each block counts backwards from its own end. Keep both published mask bytes in place.
 extend("mask", 16)
 extend("mask", 32)
+extend("top", extensions.top)
+extend("bottom", extensions.bottom)
+for _, key in ipairs(Details.jewellery) do extend(key, 16) end
 
 function Ownership.slot(key)
     return index[key] ~= nil
