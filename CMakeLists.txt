@@ -135,6 +135,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden
+              stories
               plant_cache
               tattoo_studios
               tattoos
