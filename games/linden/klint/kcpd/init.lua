@@ -25,8 +25,7 @@ for _,n in ipairs(Site.order) do
     Lift.build(b)
     Stairs.build(b)
     if n==0 then require("games.linden.klint.kcpd.lobby")(b)
-    elseif n==5 then require("games.linden.klint.kcpd.fitness")(b)
-    elseif n<=2 or n==6 then require("games.linden.klint.kcpd.offices")(b,n)
+    elseif n==1 or n==2 or n==5 or n==6 then require("games.linden.klint.kcpd.offices")(b,n)
     elseif n==4 then
         Garage.fit(function(x,y,z,w,h,d) b:solid(x,y-b.y,z,w,h,d) end)
         Range.build(b)
@@ -61,7 +60,7 @@ function KCPD.draw(g,cell,detail)
         if detail<=1 then
             Range.draw(k:at(0,Site.heights[4],0))
             Stairs.draw(k)
-            require("games.linden.klint.kcpd.weights")(k:at(0,Site.heights[5],0))
+            require("games.linden.klint.kcpd.weights")(k:at(0,Site.heights[1],0))
         end
     end
     if detail>1 then return end

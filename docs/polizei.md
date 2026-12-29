@@ -111,9 +111,9 @@ Im Aufzug öffnest du mit **E** die Etagenwahl. Wähle mit den Pfeiltasten und b
 | --- | --- |
 | R | Dach mit Hubschrauberlandeplatz |
 | 4 | Chief of Police, Deputy Chief und Dachterrasse |
-| 3 | Fitnessraum, Umkleiden und Duschen |
+| 3 | Forensik, Fotolabor, Asservatenkammer, Briefing, Einsatzplanung und WCs |
 | 2 | Abteilungsleitungen, Besprechung, Aufenthaltsraum und umlaufende Terrasse |
-| 1 | Asservatenkammer, Forensik, Waffenkammer und Besprechung |
+| 1 | Großraumbüro, Aufenthaltsraum mit Küche, Waffenkammer, Spinde, Fitness und Boxen sowie zwei Unisex-Bereiche mit je einer WC- und Duschkabine |
 | G | Empfang, Bürger-WCs, Presse, Aussagen, Verhöre mit Zuhörräumen, Gewahrsam mit zwei Anwaltszimmern und Anlieferung |
 | B | Tiefgarage und Schießbahn |
 

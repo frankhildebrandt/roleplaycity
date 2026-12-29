@@ -1,4 +1,5 @@
 local Operations = require("games.linden.klint.kcpd.operations")
+local Patrol = require("games.linden.klint.kcpd.patrol")
 local Command = require("games.linden.klint.kcpd.command")
 local M = require("games.linden.scenery.materials")
 local stone, navy, steel = M.plaster+0xd6d2c4, 0x203646, 0x333e42
@@ -8,13 +9,17 @@ local height = 4.25
 -- Side rooms open on a continuous gallery that widens around the lift core.
 local wings = {
     {
-        {{0,9,"Forensic Lab"}, {17,22,"Locker Room",true}, {27,33,"Evidence",true}},
-        {{0,9,"Briefing Room"}, {17,19.5,"WC",true}, {22,24.5,"WC",true}, {27,33,"Armory",true}},
+        {{0,10,"Patrol Office"}, {18,21.5,"Locker Room",true,12.5}, {25,26.8,"WC  /  Shower",true,10}, {31,35,"Fitness"}},
+        {{0,10,"Staff Kitchen"}, {18,21.5,"Armory",true,12.5}, {25,26.8,"WC  /  Shower",true,10}, {31,35,"Boxing"}},
     },
     {
         {{4,10,"Investigations"}, {16,20,"Patrol"}, {24,28,"Detectives"}, {32,37,"Staff Lounge"}},
         {{4,10,"Conference"}, {16,18,"WC",true}, {20,22,"WC",true},
          {24,28,"Traffic"}, {32,35.5,"Special Ops"}, {39,42.5,"Standards"}},
+    },
+    [5] = {
+        {{4,13,"Forensic Lab"}, {22,28,"Photo Lab"}, {35,40,"Evidence",true}},
+        {{4,14,"Briefing Room"}, {25,27,"WC",true}, {29,31,"WC",true}, {33,38,"Planning"}},
     },
 }
 
@@ -38,7 +43,8 @@ end
 
 local function doorway(b,side,r,finish)
     local start,z,name,private = unpack(r)
-    local x, w = side*4.5, name=="WC" and 1.30 or 1.65
+    local wash = name:find("WC")
+    local x, w = side*4.5, wash and 1.30 or 1.65
     for s=-1,1,2 do
         local edge = z+s*w/2
         if s<0 then bay(b,x,start,edge,private) else bay(b,x,edge,finish,private) end
@@ -48,7 +54,7 @@ local function doorway(b,side,r,finish)
     b:box(x,2.79,z,0.28,0.64,w+1.15,navy)
     b:box(x,2.5,z,0.29,0.03,w+1.15,brass)
     b:sign(name,x-side*0.15,2.8,z,0.216,-side*90,0xffedc4)
-    b:door(x,z,w,-side*90,name=="WC" and "privacy" or "steel")
+    b:door(x,z,w,-side*90,wash and "privacy" or "steel")
 end
 
 local function washroom(b,z,depth)
@@ -73,21 +79,20 @@ local function wing(b,rows,side,level)
         local finish = rows[i+1] and rows[i+1][1] or level==1 and 50 or 46
         doorway(b,side,r,finish)
         if i>1 then
-            local short = level==1 and (a==22 or a==27) or level==2 and (a==16 or a==20)
-            local endpoint = side==1 and short and 8.5 or width
+            local endpoint = r[3]=="WC" and 8.5 or rows[i-1][5] or width
             b:wall(side*(4.5+endpoint)/2,height/2,a,endpoint-4.5,height,0.16,stone)
             b:box(side*(4.5+endpoint)/2,0.088,a,endpoint-4.5,0.176,0.189,steel)
         end
         if r[3]=="WC" then
             washroom(b,r[2],finish-a)
-        else
+        elseif level~=1 or a==18 then
             local count = math.ceil((finish-a)/8)
             for j=1,count do
                 local z = a+(j-0.5)*(finish-a)/count
-                local x = side*(4.5+width)/2
+                local x = side*(4.5+(r[5] or width))/2
                 b:box(x,4.12,z,4.8,0.15,0.45,steel)
                 b:box(x,4.03,z,4.64,0.045,0.36,0x01fff8e6)
-                b:light(x,3.68,z,8.5,level==1 and 0xeff8ff or 0xffe6c6,1.02)
+                b:light(x,3.68,z,8.5,level==5 and 0xeff8ff or 0xffe6c6,1.02)
             end
         end
     end
@@ -105,5 +110,5 @@ return function(b,level)
         b:prop("krankenhaus_gruenpflanze",side*3.65,48.72-start,0)
     end
     for _,z in ipairs({10,17,28,39}) do b:light(0,3.7,z,7.8,0xfff1de,0.85) end
-    if level==1 then Operations(b) else Command(b) end
+    if level==1 then Patrol(b) elseif level==2 then Command(b) else Operations(b) end
 end

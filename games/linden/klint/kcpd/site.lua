@@ -11,10 +11,11 @@ for i,n in ipairs(Site.order) do
 end
 
 -- Both flights belong to the lower floor until the return flight meets the upper landing.
+Site.flightWidth = 1.8
 Site.start, Site.turn, Site.back, Site.count = 32,37,39.3,15
 function Site.flight(n,x,z)
     local upper = Site.above[n]
-    if not upper or math.abs(x)>2 or z<Site.start or z>Site.back then return end
+    if not upper or math.abs(x)>Site.flightWidth or z<Site.start or z>Site.back then return end
     local depth = math.min(Site.count,(z-Site.start)*Site.count/(Site.turn-Site.start))
     local t = x<0 and 1-math.floor(depth)/(2*Site.count) or math.ceil(depth)/(2*Site.count)
     return Site.heights[n]*(1-t)+Site.heights[upper]*t
@@ -22,7 +23,7 @@ end
 
 function Site.advance(p,previousZ)
     local x,z = p.x-Site.x,p.z-Site.z
-    if not previousZ or x>=0 or x < -2 or z>Site.back then return end
+    if not previousZ or x>=0 or x < -Site.flightWidth or z>Site.back then return end
     local before = previousZ-Site.z
     local n = p.state.floor or 0
     if before<Site.start and z>=Site.start then p.state.floor = Site.below[n] or n

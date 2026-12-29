@@ -80,10 +80,12 @@ return function(k,b)
         if b then b:solid(x,0.6,z,w,1.2,d)
         else draw(k:at(x,0,z,yaw),variant) end
     end
-    for i=0,3 do place(treadmill,-12.1+1.91*i,7.36,0.96,2.11,0) end
-    for _,x in ipairs({-11.65,-7.42}) do
-        place(station,x,13.43,2.34,2.47,0,true)
-        place(station,x,21.92,2.34,2.47,180,false)
-        place(rack,x,29.03,3.43,0.78,180)
+    for i=0,3 do place(treadmill,-15.52+2.74*i,47.55,0.96,2.11,180) end
+    for _,x in ipairs({-14.34,-8.32}) do
+        place(station,x,34.62,2.34,2.47,0,true)
+        place(station,x,41.54,2.34,2.47,180,false)
+    end
+    for _,z in ipairs({20.51,25.4,30.1}) do
+        place(rack,-15.19,z,3.43,0.78,0)
     end
 end

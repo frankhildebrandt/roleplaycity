@@ -1,21 +1,41 @@
-local navy, steel, enamel = 0x203646,0x535f64,0xd3dad6
+local navy, steel = 0x203646,0x535f64
 
 local function briefing(b)
-    b:prop("kcpd_board",11.25,16.915,180,0.91)
-    b:prop("kcpd_clock",15.6,16.915,180,2.1)
-    b:prop("polizei_schreibtisch",11.25,14.01,0)
-    b:prop("kcpd_laptop",11.25,14.04,0,0.761)
-    for row=1,3 do
-        local z = 13.1-row*2.35
+    b:prop("kcpd_board",9.25,24.91,180,0.91)
+    b:prop("kcpd_clock",12.56,24.91,180,2.1)
+    b:prop("polizei_schreibtisch",9.25,22.18,0)
+    b:prop("kcpd_laptop",9.25,22.18,0,0.77)
+    for row=1,5 do
+        local z = 22-row*2.83
         for side=-1,1,2 do
-            local x = 11.25+side*2.8
+            local x = 9.25+side*2.14
             b:prop("polizei_besprechungstisch",x,z,90)
-            b:prop("kcpd_report",x+0.51,z,180,0.761)
+            b:prop("kcpd_report",x+0.51,z,180,0.765)
             for s=-1,1,2 do b:prop("polizei_stuhl",x+s*0.53,z-1.04,0) end
         end
     end
-    b:prop("krankenhaus_gruenpflanze",16.5,15.3,0)
-    b:prop("kcpd_notices",7.5,16.91,180,1.5)
+    b:prop("krankenhaus_gruenpflanze",12.98,23.71,0)
+    b:prop("krankenhaus_gruenpflanze",5.86,5.45,0)
+end
+
+-- Officers can work around the city map in the smaller planning room after roll call.
+local function planning(b)
+    b:prop("kcpd_map",9.25,33.09,0,1.32)
+    b:prop("kcpd_notices",12.08,33.09,0,1.4)
+    for i=-1,1 do
+        b:prop("polizei_besprechungstisch",9.25,39.14+i*2.12,0)
+        b:prop("kcpd_files",9.25,39.14+i*2.12,90*i,0.765)
+    end
+    for s=-1,1,2 do
+        for i=-2,2 do b:prop("polizei_stuhl",9.25+s*1.13,39.14+i*1.17,-s*90) end
+        b:prop("krankenhaus_gruenpflanze",9.25+s*3.48,44.76,0)
+    end
+    b:prop("kcpd_counter",11.21,25.57,0)
+    b:prop("kcpd_radio",11.6,25.57,0,1.04)
+    b:prop("kcpd_laptop",10.85,25.57,0,1.04)
+    b:prop("kcpd_board",11.21,32.91,180,1.08)
+    b:box(11.25,4.14,29,2.9,0.12,0.45,0x01fff4dd)
+    b:light(11.25,3.69,29,6,0xffefdd,0.92)
 end
 
 -- Shelf lips, matching paper seals and pull slots distinguish boxed exhibits from lockers.
@@ -39,41 +59,19 @@ local function rack(b,x,z)
     end
 end
 
-local function intake(b,x)
-    b:prop("kcpd_counter",x,34,90)
-    b:prop("kcpd_report",x,33.41,90,1.04)
-    b:prop("polizei_transportkoffer",x,34.38,86,1.04)
-    b:prop("kcpd_counter",x,31.96,90)
-    b:prop("kcpd_laptop",x,31.96,x<0 and -90 or 90,1.04)
+local function evidence(b)
+    for _,z in ipairs({36,39,42,45}) do rack(b,-11.28,z) end
+    b:prop("kcpd_counter",-7.52,41,90)
+    b:prop("kcpd_counter",-7.52,38.96,90)
+    b:prop("kcpd_laptop",-7.52,38.96,-90,1.04)
+    b:prop("kcpd_report",-7.52,40.46,90,1.04)
+    b:prop("polizei_transportkoffer",-7.52,41.38,86,1.04)
+    b:prop("kcpd_notices",-7.25,35.09,0,1.39)
 end
 
 return function(b)
     require("games.linden.klint.kcpd.forensics")(b)
     briefing(b)
-    for i=0,9 do
-        b:prop("polizei_schliessfach",-13.6+i*0.59,17.4,0)
-        b:prop("polizei_schliessfach",-13.6+i*0.59,26.6,180)
-    end
-    for _,z in ipairs({19.5,24.5}) do
-        b:prop("polizei_umkleidebank",-11,z,0)
-    end
-    intake(b,-9)
-    b:prop("kcpd_notices",-8,27.09,0,1.39)
-    for _,z in ipairs({30,35,39,43,47}) do rack(b,-14.5,z) end
-    for _,z in ipairs({39,43,47}) do rack(b,-8.5,z) end
-    intake(b,9)
-    for i=0,6 do
-        b:prop("kcpd_safe",16.78,30+i*1.04,-90)
-        b:prop("kcpd_safe",9+i*1.04,48.85,180)
-    end
-    for _,x in ipairs({8.58,13.3}) do
-        b:prop("polizei_besprechungstisch",x,41.55,0)
-        b:prop("polizei_transportkoffer",x,41.03,0,0.761)
-        b:prop("kcpd_radio",x,42.15,0,0.761)
-    end
-    for i=0,5 do b:prop("polizei_schliessfach",10.18+i*0.59,17.4,0) end
-    b:prop("kcpd_map",11.6,17.085,0,2.29)
-    b:prop("polizei_umkleidebank",11.68,20,180)
-    b:box(13.13,4.13,21.5,3.25,0.1,0.41,0x01fff4dd)
-    b:light(13.13,3.68,21.5,6.8,0xf5f8ff,0.96)
+    planning(b)
+    evidence(b)
 end

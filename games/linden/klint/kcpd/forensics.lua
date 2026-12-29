@@ -30,17 +30,17 @@ local function microscope(b,x,z)
 end
 
 local function laboratory(b)
-    for _,z in ipairs({5.2,12.6}) do
-        bench(b,-11.6,z)
-        microscope(b,-13.75,z+0.1)
-        b:prop("krankenhaus_bildschirm",-9.8,z-0.23,0,0.99)
-        b:prop("krankenhaus_tastatur",-9.8,z+0.18,0,0.99)
+    for _,z in ipairs({9.35,16.75}) do
+        bench(b,-9.6,z)
+        microscope(b,-11.75,z+0.1)
+        b:prop("krankenhaus_bildschirm",-7.8,z-0.23,0,0.99)
+        b:prop("krankenhaus_tastatur",-7.8,z+0.18,0,0.99)
     end
-    for i=-1,3 do b:prop("krankenhaus_schrank",-14.95+i*1.25,16.56,180) end
-    b:prop("krankenhaus_waschplatz",-8.45,16.56,180)
-    b:prop("krankenhaus_spender",-7.38,16.91,180,1.42)
-    b:prop("krankenhaus_untersuchungslicht",-15.7,5.12,90)
-    b:prop("krankenhaus_gruenpflanze",-6,1.5,0)
+    for i=0,3 do b:prop("krankenhaus_schrank",-12.8+i*1.25,21.56,180) end
+    b:prop("krankenhaus_waschplatz",-7.45,21.56,180)
+    b:prop("krankenhaus_spender",-6.38,21.91,180,1.42)
+    b:prop("krankenhaus_untersuchungslicht",-12.86,6.12,90)
+    b:prop("krankenhaus_gruenpflanze",-6,5.5,0)
 end
 
 local M = require("games.linden.scenery.materials")
@@ -48,7 +48,7 @@ local teal, cold = 0x285866, 0x01d7fbff
 
 -- A copy stand and two angled work lights frame the evidence photography station.
 local function photography(b)
-    local x,z = -11.6,8.85
+    local x,z = -9.55,28.5
     b:wall(x,0.43,z,3.8,0.86,1.56,navy)
     b:box(x,0.91,z,3.91,0.1,1.66,enamel)
     b:box(x,0.969,z,2.38,0.016,1.42,teal)
@@ -70,7 +70,7 @@ local function photography(b)
 end
 
 local function cabinet(b)
-    local x,z = -16.91,9
+    local x,z = -13.11,28.5
     b:wall(x,0.475,z,1.12,0.95,3.92,steel)
     b:box(x,1.63,z,1.11,1.36,3.86,M.pane+0xb0cfd2)
     b:box(x,1.63,z-1.94,1.11,1.36,0.08,enamel)
@@ -93,16 +93,23 @@ return function(b)
     laboratory(b)
     photography(b)
     cabinet(b)
-    for _,z in ipairs({5.2,12.6}) do
-        b:light(-11.6,2.72,z,5.1,0xe2fbff,0.92)
-        b:box(-12.27,1.07,z-0.29,1.09,0.15,0.35,teal)
+    b:prop("kcpd_board",-9.9,22.09,0,0.96)
+    b:prop("krankenhaus_rollwagen",-7.43,24.3,90)
+    b:prop("polizei_schreibtisch",-9.8,34.41,180)
+    b:prop("polizei_drehstuhl",-9.8,33.36,0)
+    b:prop("kcpd_laptop",-9.8,34.41,180,0.77)
+    b:prop("kcpd_files",-10.41,34.41,175,0.77)
+    b:prop("kcpd_clock",-6.53,34.91,180,2.1)
+    for _,z in ipairs({9.35,16.75}) do
+        b:light(-9.6,2.72,z,5.1,0xe2fbff,0.92)
+        b:box(-10.27,1.07,z-0.29,1.09,0.15,0.35,teal)
         for i=-4,4 do
-            local x = -12.27+0.114*i
+            local x = -10.27+0.114*i
             b:post(x,1.13,z-0.29,0.076,0.192,0xc6e5e9,nil,10)
             b:post(x,1.31,z-0.29,0.087,0.061,i<0 and 0xad4f41 or navy,nil,10)
         end
     end
-    b:box(-4.37,1.57,5.27,0.072,0.56,4.2,teal)
-    b:sign("FORENSIC SCIENCES",-4.317,1.57,5.27,0.25,90,0xeaffff)
-    b:box(-4.38,1.23,5.27,0.077,0.045,4.2,0xd3a362)
+    b:box(-4.37,1.57,8.27,0.072,0.56,4.2,teal)
+    b:sign("FORENSIC SCIENCES",-4.317,1.57,8.27,0.25,90,0xeaffff)
+    b:box(-4.38,1.23,8.27,0.077,0.045,4.2,0xd3a362)
 end

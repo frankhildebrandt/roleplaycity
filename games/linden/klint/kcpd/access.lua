@@ -18,7 +18,7 @@ function Access.near(p)
     local s = p and p.state
     if not s or s.floor~=4 or p.flight or s.car or s.sitting or s.carry or s.lift or s.ragdoll then return end
     local x,z = p.x-Site.x,p.z-Site.z
-    return math.abs(x)<1.17 and math.abs(z-20)<1.28 or math.abs(x-1)<1 and math.abs(z-31.38)<1.28
+    return math.abs(x)<0.98 and math.abs(z-20)<1.28 or math.abs(x-Site.flightWidth/2)<Site.flightWidth/2 and math.abs(z-(Site.start-0.62))<1.28
 end
 
 function Access.door(world,p)
