@@ -34,24 +34,15 @@ local function collection(name, offset, columns, rows, rig)
     end)
 end
 
-local function resize(width, height)
-    window.resize(width, height)
-    for _ = 1, 4 do
-        window.begin()
-        overlay.clear(0x243b42)
-        window.finish()
-    end
-end
-
 -- Create the OpenGL context at desktop size before switching to tall contact sheets.
-resize(1900, 1530)
+Studio.resize(1900, 1530)
 for rig = 1, 2 do collection("rollenmode", 0, 5, 2, rig) end
-resize(1080, 1800)
+Studio.resize(1080, 1800)
 for rig = 1, 2 do collection("betriebsmode", 10, 3, 3, rig) end
-resize(1440, 1800)
+Studio.resize(1440, 1800)
 for rig = 1, 2 do collection("reviermode", 19, 4, 3, rig) end
 
-resize(1440, 960)
+Studio.resize(1440, 960)
 require("tests.revier_roles_graphics")(renderer, model)
 
 -- Render the selector at both ends of the supported width range.
@@ -60,7 +51,7 @@ editor:prepare(Look.encode(model(1, 2)))
 editor.mode = "shop"
 editor:select(5)
 for _, width in ipairs({1280, 560}) do
-    resize(width, width == 560 and 420 or 800)
+    Studio.resize(width, width == 560 and 420 or 800)
     for _, delta in ipairs({0, 3, 4, 4, 3, 4, 2, 4, 3, 4, 1}) do
         if delta ~= 0 then Roles.move(editor, delta) end
         local l = editor:layout()

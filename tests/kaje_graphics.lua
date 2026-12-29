@@ -7,7 +7,7 @@ local Studio = require("tests.studio")
 local Wardrobe = require("games.linden.character.wardrobe")
 
 assert(os.ensureDirectory("build"))
-window.open(1600, 1600, "Revierwechsel · Kantwasser und Rostblüte", true)
+window.open(1280, 800, "Revierwechsel · Kantwasser und Rostblüte", true)
 assert(not window.visible())
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
@@ -132,6 +132,7 @@ local function sprint(p, look, i)
     return 1.55, 0.50
 end
 
+Studio.resize(1600, 1600)
 sheet("catalogue")
 for body = 1, 2 do
     fitting(body)
@@ -144,7 +145,7 @@ for body = 1, 2 do
 end
 
 -- Open a real shop thumbnail for each slot, then drop the preview without saving it.
-window.resize(1600, 1050)
+Studio.resize(1600, 1050)
 local editor = Editor.new({name = "Mika", hidden = true}, fonts)
 for _, item in ipairs({{6, 10, 6}, {7, 20, 1}, {8, 22, 1}, {9, 18, 1}, {14, 4, 5}}) do
     local i, section, index = unpack(item)

@@ -3,6 +3,16 @@ local Motion = require("games.linden.character.motion")
 local Stature = require("games.linden.character.stature")
 local Studio = {}
 
+-- Let the drawable catch up after resizing a hidden desktop window for tall contact sheets.
+function Studio.resize(width, height)
+    window.resize(width, height)
+    for _ = 1, 4 do
+        window.begin()
+        overlay.clear(0x243b42)
+        window.finish()
+    end
+end
+
 -- Place the face consistently within a tile, including when a profile is rotated.
 function Studio.portrait(p, look, rows)
     local scale = Stature.scale(look.body, look.height)
