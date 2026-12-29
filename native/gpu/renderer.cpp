@@ -132,6 +132,7 @@ class Renderer {
         auto& frame = scene().frame;
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.relief = settings.relief;
         frame.skinDepth = settings.scatter;
         frame.cloudShade = settings.cloudShade();
         frame.haloFade = settings.bloom ? 0.45f : 0.0f;

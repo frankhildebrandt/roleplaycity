@@ -29,6 +29,7 @@ layout(std140) uniform Frame {
                             // below zero for display values; center and half the size of the image on the screen
     vec4 billowView[2];     // the pictures of clouds with height: place on the map, time, share of the picture
     vec4 storm;             // place of the lightning, its light at the moment, strength of the thunderstorm
+    float relief;           // one when stones and joints have depth close to the camera
     vec4 contact[64];
 };
 

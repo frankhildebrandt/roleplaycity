@@ -20,6 +20,7 @@ Options.pages = {
         {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
         {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen, braucht den Bildaufbau HDR"},
+        {"relief", "Tiefe in Stein und Kies", switch, 2, "Fugen und Steine verdecken sich aus der Nähe gegenseitig"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
         {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam", "Sehr weich"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
@@ -65,7 +66,7 @@ local saved = {
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "mirrors", "skyline",
-    "steam", "iris", "billows", "sunrays", "flashes", "grass",
+    "steam", "iris", "billows", "sunrays", "flashes", "grass", "relief",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -138,7 +139,7 @@ function Options.graphics(values)
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,
                 scatter = values.skin == 2, bounce = values.bounce == 2, mirrors = values.mirrors == 2,
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
-                billows = values.billows == 2, sunrays = values.sunrays == 2,
+                billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

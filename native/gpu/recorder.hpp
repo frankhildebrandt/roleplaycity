@@ -47,7 +47,7 @@ class Recorder {
     Vector4 blend{};
     float soak{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, former) == 80 && offsetof(World, placements) == 144);
-    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 1632);
+    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 1648);
     Pipelines pipelines;
     Trails trails;
     Matrix former{};

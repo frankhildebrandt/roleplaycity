@@ -235,6 +235,11 @@ local beforeGrass = Options.read(Options.pack(beforeFlashes):sub(1, 42))
 assert(beforeGrass.flashes == 1 and Options.graphics(beforeGrass).grass)
 beforeGrass.grass = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeGrass))).grass)
+-- And for the depth of stones and joints.
+local beforeRelief = Options.read(Options.pack(beforeGrass):sub(1, 43))
+assert(beforeRelief.grass == 1 and beforeRelief.relief == 2)
+beforeRelief.relief = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeRelief))).film.relief)
 step(key.escape)
 step("L")
 step(key.escape)

@@ -116,6 +116,7 @@ class Renderer {
     void film(const rpc::FilmSettings& settings) {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.relief = settings.relief;
         frame.skinDepth = settings.scatter;
         frame.cloudShade = settings.cloudShade();
     }

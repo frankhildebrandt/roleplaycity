@@ -68,6 +68,7 @@ if arg[2] == "storm" then return require("tests.storm") end
 if arg[2] == "portraits" then return require("tests.portraits") end
 if arg[2] == "sunrays" then return require("tests.sunrays") end
 if arg[2] == "grass" then return require("tests.grass") end
+if arg[2] == "relief" then return require("tests.relief") end
 if arg[2] == "billows" then return require("tests.billows") end
 if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end

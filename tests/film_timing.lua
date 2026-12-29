@@ -17,10 +17,11 @@ local variants = {
     {"hdr+auge", "hdr", "iris"},
     {"hdr+wolken", "hdr", "billows"},
     {"hdr+strahlen", "hdr", "sunrays"},
+    {"hdr+tiefe", "hdr", "relief"},
     {"hdr+gras", "hdr", grass = true},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
     {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce",
-     "mirrors", "skyline", "steam", "iris", "billows", "sunrays", grass = true},
+     "mirrors", "skyline", "steam", "iris", "billows", "sunrays", "relief", grass = true},
 }
 local complete = variants[#variants]
 -- The edge filters and resolutions are measured with every effect, as they are played.
@@ -29,6 +30,17 @@ for _, step in ipairs({{"aus", 0, 1}, {"smaa", 2, 1}, {"taa", 3, 1}, {"taa 77 %"
     local variant = {grass = true, unpack(complete)}
     variant[1], variant.edges, variant.scale = "alles " .. step[1], step[2], step[3]
     table.insert(variants, variant)
+end
+
+-- RPC_VARIANTS names the ones to compare, for example "hdr,hdr+dampf". They are few, so they get more rounds.
+local chosen = os.getenv("RPC_VARIANTS")
+if chosen then
+    local wanted = {}
+    for name in chosen:gmatch("[^,]+") do wanted[name] = true end
+    for i = #variants, 1, -1 do
+        if not wanted[variants[i][1]] then table.remove(variants, i) end
+    end
+    rounds = 25
 end
 
 local function configure(client, values, variant)

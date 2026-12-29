@@ -9,6 +9,7 @@ local levels = {
     grass       = {1, 2, 2, 2},
     rays        = {1, 2, 3, 4},
     occlusion   = {1, 2, 2, 2},
+    relief      = {1, 2, 2, 2},
     clouds      = {1, 2, 2, 2},
     skin        = {1, 2, 2, 2},
     bounce      = {1, 2, 2, 2},
