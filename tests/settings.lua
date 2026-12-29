@@ -188,6 +188,11 @@ assert(plain.antialias == 1 and plain.scale == 1)
 beforeEdges.antialias, beforeEdges.scale = 4, 1
 local upscaled = Options.graphics(Options.read(Options.pack(beforeEdges)))
 assert(upscaled.antialias == 3 and upscaled.scale == 0.67)
+-- A profile saved before the light in the skin starts with it and can turn it off.
+local beforeSkin = Options.read(Options.pack(beforeEdges):sub(1, 33))
+assert(beforeSkin.antialias == 4 and beforeSkin.skin == 2)
+beforeSkin.skin = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeSkin))).film.scatter)
 step(key.escape)
 step("L")
 step(key.escape)

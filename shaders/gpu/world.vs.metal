@@ -93,6 +93,7 @@ struct Frame
     float2 jitter;
     float previousTime;
     float tracking;
+    float skinDepth;
     float4 contact[64];
 };
 

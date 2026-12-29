@@ -31,6 +31,7 @@ Options.pages = {
         {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
+        {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
     }, {
         {"capture", "Maus einfangen", switch, 1, "Mit L umschalten, mit Esc freigeben"},
@@ -54,7 +55,7 @@ local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
-    "occlusion", "clouds", "antialias", "scale",
+    "occlusion", "clouds", "antialias", "scale", "skin",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -125,6 +126,7 @@ function Options.graphics(values)
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,
+                scatter = values.skin == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1536 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1552 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
@@ -187,7 +187,7 @@ Schreibmaske stehen, Schilder haben kein zweites Ziel. Das Spiegelbild und das S
 
 `previousView` bei 432 in `Frame` führt von Positionen relativ zum aktuellen `origin` zum vorigen Clipraum. `jitter`
 bei 496 ist der Versatz des Bilds im Clipraum, `previousTime` bei 504 die vorige Zeit für Wind und `tracking` bei 508
-der Schalter. `viewProjection` enthält den Versatz, `previousView` nicht. `offset` bleibt in Ruhelage, deshalb enthält
+der Schalter. `skinDepth` bei 512 schaltet die Lichtstreuung in der Haut. `viewProjection` enthält den Versatz, `previousView` nicht. `offset` bleibt in Ruhelage, deshalb enthält
 `former` bei Pflanzen nur den Unterschied zwischen beiden Windständen.
 
 `temporal.fs` liest Bild, Bewegung und Tiefe nearest und den Verlauf linear. `shift` bei 0 ist der Versatz als Anteil

@@ -95,6 +95,7 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Alle bisherigen zusammen | 3,63 → 4,19 ms | +0,56 ms |
 | Umgebungsschatten | Weniger Umgebungslicht in Ecken, Falten und Nischen | +0,7 bis +1,0 ms |
 | Wolkenschatten | Die Wolken am Himmel ziehen als Schatten über die Insel | etwa +0,1 ms |
+| Hautlicht | Licht streut in der Haut, Ohren leuchten im Gegenlicht | im Messrauschen |
 
 Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Szenen bei 2.560 × 1.600 Pixeln, Grafikstufe 3, auf einem M5 Pro mit Metal. Auf dem Rechner liefen dabei andere Programme, Unterschiede unter 0,1 ms sind deshalb nicht belastbar. Umgebungs- und Wolkenschatten kamen später dazu und wurden genauso in `stadt`, `cafe`, `personen-nacht` und `nebel` gemessen.
 
@@ -153,6 +154,8 @@ Die Szene merkt sich im Alphakanal, welcher Anteil des Lichts aus der Umgebung s
 ## Haut, Stoff und Augen
 
 Mit **O → Licht → Oberflächenglanz** bekommen Figuren Poren und Gewebe als feines Relief. Haut spiegelt an flachen Kanten etwas Himmel, Stoff fängt dort Licht in seinen Fasern. Der Glanzpunkt im Auge folgt der Helligkeit der Umgebung und leuchtet im Dunkeln nicht mehr. Die Formeln stehen in [person_gloss.glsl](../shaders/person_gloss.glsl).
+
+In Haut wandert Licht ein paar Millimeter weit, bevor es wieder austritt, Rot am weitesten. Mit **O → Licht → Hautlicht** richtet sich der weiche, rötliche Schattenrand deshalb nach der Wölbung: An Nase und Fingern ist er breit, an Wange und Stirn schmal. Steht die Sonne hinter einem Ohr, scheint sie rot hindurch. Dafür sucht der Shader ein Stück hinter der Fläche noch einmal in der Schattenkarte, ein ganzer Kopf bleibt also dunkel. [scatter.glsl](../shaders/scatter.glsl) rechnet das je Bildpunkt beim Zeichnen der Figur. Bart, Sommersprossen und Tattoos bleiben scharf, Kleidung und Haare unverändert. Es wirkt auch in der Anprobe und ohne HDR. Ohne den Schalter gilt überall derselbe Schattenrand, der nachts rote Flecken auf den Wangen hinterlässt.
 
 ## Flächen dicht übereinander
 
@@ -240,9 +243,10 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand in beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
 - [`flicker`](../tests/render_flicker.lua) bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker all` prüft 35 Standorte um 14 Uhr, darunter beide Tattoo- und Musikstudios, die neuen Wohnungen, Häuser und Hinterhöfe. `flicker all 22` wiederholt die Messung nachts. Für den Bewegungsnachweis zählt auch ein kleiner Farbunterschied. Das ist zum Beispiel auf dem dunklen Tannenpass wichtig. Ein einzelner Name wie `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen zum Nachmessen.
 - In den ursprünglichen 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
-- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion` und `clouds`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
+- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion`, `clouds` und `scatter`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
 - `effekte` misst jeden Lichteffekt mit und ohne in denselben Szenen. Den Test allein laufen lassen.
 - `surroundings` prüft, dass eine Ecke dunkler wird und offener Boden nicht, dass Wolkenschatten wandern und dass beides ohne Schalter verschwindet.
+- `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
 - `polish` prüft Normalkarte, Glanz, Metall und Verschattung an [Prüftafeln](../tests/polish_models.py), die der echte Importer geschrieben hat.
 - `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.

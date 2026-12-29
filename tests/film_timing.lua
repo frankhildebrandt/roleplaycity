@@ -11,14 +11,15 @@ local variants = {
     {"effizient"}, {"hdr", "hdr"}, {"flaechen", "emission"}, {"glanz", "polish"},
     {"hdr+flaechen", "hdr", "emission"}, {"hdr+flaechen+schein", "hdr", "emission", "bloom"},
     {"hdr+stimmung", "hdr", "grading"}, {"hdr+kegel", "hdr", "shafts"},
-    {"wolken", "clouds"}, {"hdr+umgebung", "hdr", "occlusion"},
+    {"wolken", "clouds"}, {"haut", "scatter"}, {"hdr+umgebung", "hdr", "occlusion"},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
-    {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds"},
+    {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter"},
 }
+local complete = variants[#variants]
 -- The edge filters and resolutions are measured with every effect, as they are played.
 for _, step in ipairs({{"aus", 0, 1}, {"smaa", 2, 1}, {"taa", 3, 1}, {"taa 77 %", 3, 0.77}, {"taa 67 %", 3, 0.67},
                        {"fxaa 150 %", 1, 1.5}}) do
-    local variant = {unpack(variants[12])}
+    local variant = {unpack(complete)}
     variant[1], variant.edges, variant.scale = "alles " .. step[1], step[2], step[3]
     table.insert(variants, variant)
 end

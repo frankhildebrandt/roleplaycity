@@ -111,6 +111,7 @@ class Renderer {
     void film(const rpc::FilmSettings& settings) {
         frame.emission = settings.emission;
         frame.polish = settings.polish;
+        frame.skinDepth = settings.scatter;
         frame.cloudShade = settings.cloudShade();
     }
     // The film and the choice of edges need the passes of SDL GPU. The reference always filters with FXAA.

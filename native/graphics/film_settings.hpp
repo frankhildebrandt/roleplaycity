@@ -11,6 +11,7 @@ struct FilmSettings {
     bool polish = false;       // highlights on dry surfaces
     bool occlusion = false;    // less light from the surroundings in corners and folds, needs hdr
     bool clouds = false;       // the clouds in the sky cast shadows
+    bool scatter = false;      // light spreads inside skin
 
     bool fineBloom = false;    // start the bloom at half the size of the scene
     bool fineShafts = false;   // light cones at the full size of the scene
@@ -18,7 +19,7 @@ struct FilmSettings {
     // The effects of the film have nothing to work on without the light of the scene.
     FilmSettings resolved() const {
         return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds,
-                hdr && bloom && fineBloom, hdr && shafts && fineShafts};
+                scatter, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
     }
     // Share of the sun that a thick cloud takes away.
     float cloudShade() const { return clouds ? 0.74f : 0.0f; }

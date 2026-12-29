@@ -9,6 +9,7 @@ local levels = {
     rays        = {1, 2, 3, 4},
     occlusion   = {1, 2, 2, 2},
     clouds      = {1, 2, 2, 2},
+    skin        = {1, 2, 2, 2},
     textures    = {1, 1, 1, 1},
     shadow      = {1, 2, 3, 4},
     hdr         = {1, 2, 2, 2},

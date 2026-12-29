@@ -23,6 +23,7 @@ layout(std140) uniform Frame {
     vec2 jitter;            // shift of this frame in clip space
     float previousTime;
     float tracking;         // one when the pass records how far everything moved
+    float skinDepth;        // one when light spreads inside skin
     vec4 contact[64];
 };
 

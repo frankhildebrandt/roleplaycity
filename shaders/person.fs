@@ -21,6 +21,8 @@ vec3 position;
 float wetness = 0.0;     // share of water on this point, set by soakSurface()
 
 #include "shadows.glsl"
+bool skinSurface();
+#include "scatter.glsl"
 #include "cosmetics.glsl"
 #include "skin.glsl"
 #include "layers.glsl"
@@ -118,7 +120,7 @@ vec3 eyeLight(vec3 rgb, vec3 base, vec3 shine) {
 vec3 portrait(vec3 base, vec3 n, vec3 v) {
     vec3 key = normalize(vec3(0.65, 0.78, -0.75));
     vec3 rim = normalize(vec3(-0.74, 0.44, 0.65));
-    float visibility = 1.0 - (hair() ? 0.27 : 0.67) * studioShadow(n, key);
+    vec3 visibility = 1.0 - (hair() ? 0.27 : 0.67) * (1.0 - besideShade(1.0 - studioShadow(n, key)));
     float diffuse = max(0.0, (dot(n, key) + 0.13) / 1.13);
     float edge = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
     float back = max(0.0, dot(n, rim));
@@ -142,13 +144,6 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
 // Character materials work with display values. This factor brings a middle grey to the same tone as the scene.
 vec3 tone(vec3 light) {
     return display(0.214 * light) / 0.5;
-}
-
-// The part of a light that a surface takes up. In skin it spreads past the edge of the shade, red the farthest,
-// just as in skinLight().
-vec3 received(vec3 n, vec3 l) {
-    vec3 wrap = skinSurface() ? vec3(0.56, 0.33, 0.26) : vec3(0.0);
-    return max((dot(n, l) + wrap) / (1.0 + wrap), 0.0);
 }
 
 // Skin, hair and cloth each answer to a light in their own way.
@@ -194,6 +189,7 @@ void main() {
     base *= hollow();
     vec3 n = normalize(normal);
     if (surface != 0 && !gl_FrontFacing && !hair()) n = -n;
+    feelSkin(n);
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     if (surface == 17) {
@@ -208,12 +204,12 @@ void main() {
     }
     soakSurface(base, n);
     float open = surroundings(vec3(0.0)).x;
-    vec3 key = sunLight * sunlight(n);
+    vec3 key = sunLight * besideShade(sunlight(n)), glow = sunLight * sunThrough(n);
     float grain = skinSurface() || cloth() ? pores() : 0.0, pore = skinSurface() ? grain : 0.0;
     if (!hair() && max(polish, wetness) > 0.0) n = dented(n, 0.00009 * polish * grain + 0.00035 * beads());
     vec3 dome = ambientLight(n, open);
-    vec3 total = dome + key * received(n, sun);
-    vec3 rgb = base * dome + (lit(base, n, v, sun, pore) + wetSheen(n, v, sun)) * key + wetMirror(n, v, open);
+    vec3 total = dome + key * received(n, sun) + glow;
+    vec3 rgb = base * (dome + glow) + (lit(base, n, v, sun, pore) + wetSheen(n, v, sun)) * key + wetMirror(n, v, open);
     if (polish > 0.0) rgb += surroundingGloss(base, n, v, open);
     uvec4 nearby = lampsNearby();
     for (int i = 0; i < 16; i += 2) {

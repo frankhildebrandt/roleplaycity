@@ -50,6 +50,7 @@ if arg[2] == "antialias" then return require("tests.antialias") end
 if arg[2] == "postprocess" then return require("tests.postprocess") end
 if arg[2] == "surroundings" then return require("tests.surroundings") end
 if arg[2] == "polish" then return require("tests.polish") end
+if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
 if arg[2] == "stege" then return require("tests.stege_graphics") end
 if arg[2] == "docks" then return require("tests.docks_graphics") end
