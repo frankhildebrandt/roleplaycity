@@ -48,6 +48,8 @@ Options.pages = {
         {"footsteps", "Schritte", volume, 7, "Eigene Schritte, Landungen und Personen in der Nähe"},
         {"traffic", "Fahrzeuge", volume, 6, "Motoren, Fahrbahn, Bremsen und Autotüren"},
         {"interaction", "Aktionen", volume, 7, "Türen, Gegenstände und Inventar"},
+        {"spatial", "Stimmen im Raum", {"3D-Kopfhörer", "Lautsprecher"}, 1,
+         "3D gibt Richtung und Höhe wieder. Anrufe bleiben mittig."},
     },
 }
 
@@ -56,7 +58,7 @@ local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
-    "occlusion", "clouds", "antialias", "scale", "skin", "bounce",
+    "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "spatial",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so

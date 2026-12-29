@@ -1,20 +1,13 @@
-# Ankunft in Ironhook Field
+# Von der Werft zum Maskenball
 
-Wenn du eine Figur neu erstellst oder zurücksetzt, beginnst du in der Ankunftshalle auf Ironhook. Beim normalen Anmelden bleibst du an deinem gespeicherten Ort.
+**Zwölf neue Rollenlooks**
+• Öffne im Modegeschäft mit K die Anprobe. Drück G und wechsle mit Q/E zu Herren. Dort warten unter anderem der Werftschweißer, der Flugkurier und der DJ vom Plattenteller.
+• Unter dem Zylinder vom Maskenball steckt eine eigene Maske. Tausch sie gegen die Schweißmaske oder kombiniere die karierte Bühnenhose mit deinem Lieblingshemd.
+• Mit R kommst du zu deinem Entwurf zurück. Übernehmen bringt dich wieder in die Anprobe. Erst Mitnehmen legt deine Auswahl kostenlos in die Garderobe.
 
-**So kommst du in die Stadt**
-• Warte bei Security, bis dich ein Teammitglied durch die Kontrolle und anschließend durch den Hauptausgang begleitet. Ist gerade niemand vom Team da, bleibt der Ausgang geschlossen.
-• Draußen kannst du wieder über die Karte reisen. Unter Klint führt dich Ziel 13 zum öffentlichen Terminalvorplatz.
+**200 neue Teile für beide Körperformen**
+• 30 Oberteile, 6 Unterhemden und 26 Jacken und Mäntel. Bei 24 davon öffnet und schließt V die Knöpfe oder den Reißverschluss.
+• 26 lange Hosen, 6 Shorts, 8 Badehosen, 10 Einteiler, 8 Unterhosen, 8 Strumpfmodelle und 28 Paar Schuhe.
+• 12 Kopfbedeckungen, 6 Masken, 6 Handschuhmodelle, 2 Gürtel, 6 Brillen und 12 Schmuckstücke.
 
-**Für das Team**
-• Nur mit der Rolle Team lassen sich die Türen mit E öffnen und schließen. Das gilt auch für die Serverleitung. Eine unbeaufsichtigte Tür schließt, sobald der Durchgang frei ist.
-• Links und rechts der Ankunftshalle liegen zwei Gesprächsbüros, ein Raum für Gruppen und der gesicherte Trakt mit fünf Zellen.
-
-Der Flugplatz liegt auf aufgeschüttetem Land südlich der Werft. Die Maschine und die Gepäckwagen auf dem Vorfeld sind Kulissen.
-
-**Einkaufen am Ravenmere Park**
-
-Auf Klint liegen jetzt drei begehbare Geschäfte gegenüber dem Nordrand des Parks. Alle drei findest du auf der Karte.
-• Ziel 14 bringt dich zum Rook Market. An der rechten Kasse bekommst du rund um die Uhr Lebensmittel, Kaffee und einen Rucksack.
-• Ziel 15 führt zu Morrow's. Bestelle am Empfang links und nimm an einem der 30 Plätze vor der offenen Küche Platz.
-• Ziel 16 ist Cutler & Pike. Öffne im Mittelgang mit E die Kleiderauswahl. Die Anproben liegen hinten bei den Spiegeln.
+Deine bisherige Garderobe bleibt erhalten. Frisur, Bart, Tattoos und Körpermaße bleiben bei allen 43 Rollenlooks deine eigenen.

@@ -25,7 +25,7 @@ local function actions(ui, r, add)
     if kind ~= "locker" and r.count > 0 then
         local good = Goods[id]
         local use = good.food and "Essen" or (good.drink or good.kind == "Alkohol") and "Trinken" or "Konsumieren"
-        add(use .. " · 1 Stück", function() Items.use(ui, kind, id, r.kind ~= "quick" and r.slot) end)
+        add(good.kind == "Zigaretten" and "1 Packung verbrauchen" or use .. " · 1 Stück", function() Items.use(ui, kind, id, r.kind ~= "quick" and r.slot) end)
     end
     if r.kind ~= "quick" then
         for _, target in ipairs({"pocket", "pack", "locker"}) do

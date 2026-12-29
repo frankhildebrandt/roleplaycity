@@ -85,3 +85,32 @@ e = f:action(p, "use pocket leuchtfeuer", "used")
 assert(e.hunger == 2400 and not e.pocket.leuchtfeuer and e.pocket.moewenrot == 1)
 local restored = assert(Record.decode(Record.encode(e)))
 assert(restored.pocket.sturmflut == 1 and restored.pocket.deichgruen == 1)
+
+-- Every pull knob dispenses its own stack. Only a paid order at the selected cabinet persists.
+p.economy = Record.new()
+p.x, p.z = 91.4, 13096.5
+local brands = {smokeslate=1, smokeruby=1, smokemist=1, smokecrown=1, smokecut=1, smokespindle=1}
+local packs = Cart.order("smokeduty", brands, "bank")
+assert(packs == "cart smokeduty bank 4800 111111")
+reject(packs, "full")
+p.economy.pack = {}
+p.economy.bank = 4799
+reject(packs, "funds")
+p.economy.bank = Money.bank
+reject("cart smokeduty bank 1 111111", "price")
+reject("cart smokehall bank 4800 111111", "far")
+f.store.failed = true
+reject(packs, "error")
+f.store.failed = false
+local before = p.economy.revision
+e = f:action(p, packs, "bought")
+assert(e.bank == Money.bank - 4800 and e.cash == Money.cash)
+f:action(p, packs, "changed", before)
+f.sim:leave(p.id)
+p = f:join(4, "Mira")
+assert(p.economy.bank == Money.bank - 4800)
+for id in pairs(brands) do
+    assert((p.economy.pocket[id] or 0) + (p.economy.pack[id] or 0) == 1, id)
+end
+p.x, p.z = 92.4, 13096.5
+reject(packs, "far")

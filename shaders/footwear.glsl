@@ -15,7 +15,10 @@ vec3 shoeColor() {
     if (role == 8) return dye * 0.64;
     if (role == 9) return vec3(0.91, 0.68, 0.27);
     float grain = fabricMask(texture0, fabricTiles[0], weave, dx, dy).b - 0.5;
-    float textureStrength = detail.w <= 6.0 || detail.w == 26.0 || (detail.w >= 98.0 && detail.w <= 115.0) ? 1.15 : 0.42;
+    float cut = detail.w;
+    bool canvas = cut <= 6.0 || cut == 26.0 || (cut >= 98.0 && cut <= 115.0) ||
+        (cut >= 175.0 && cut <= 179.0) || cut == 186.0 || cut == 187.0 || cut == 192.0;
+    float textureStrength = canvas ? 1.15 : 0.42;
     return (role == 1 ? accent : dye) * (1.0 + grain * textureStrength);
 }
 
@@ -25,11 +28,13 @@ float shoeGloss(vec3 n, vec3 v, vec3 l) {
     bool metal = role == 4 || role == 9;
     float cut = detail.w;
     bool boot = cut == 59.0 || cut == 61.0 || cut == 64.0 || cut == 65.0 || cut == 67.0 || cut == 148.0;
-    bool dress = (cut >= 68.0 && cut <= 82.0) || (cut >= 116.0 && cut <= 121.0) || cut == 128.0;
+    bool dress = (cut >= 68.0 && cut <= 82.0) || (cut >= 116.0 && cut <= 121.0) || cut == 128.0 ||
+        (cut >= 165.0 && cut <= 172.0);
     bool polished = (role < 2 || role == 8) &&
         (boot || dress || (cut >= 9.0 && cut <= 12.0) || cut == 17.0 || (cut >= 27.0 && cut <= 29.0));
     if (!metal && !polished) return 0.0;
     float light = clamp(dot(n, l) * 4.0, 0.0, 1.0);
     float reflection = max(dot(n, normalize(l + v)), 0.0);
+    if (cut == 168.0 && role == 0) return light * 0.46 * pow(reflection, 65.0);
     return light * (metal ? 0.64 : 0.22) * pow(reflection, metal ? 76.0 : 38.0);
 }

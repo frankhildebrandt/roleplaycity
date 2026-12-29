@@ -19,6 +19,7 @@ local rows = {
     {"Tab", "Inselkarte und Reise"}, {"V halten", "Sprechen"},
     {"R", "Hörweite wechseln"}, {"B", "Mikrofon stummschalten"},
     {"M", "Wiedergabe umschalten"}, {"O / F3", "Bild, Maus, Sprache und Ton"},
+    {"F6", "Fotomodus bis 8K"}, {"F12", "Bild ohne Anzeigen speichern"},
     {"H / F1", "Handbuch"}, {"Esc", "Freigeben, schließen, beenden"},
 }
 

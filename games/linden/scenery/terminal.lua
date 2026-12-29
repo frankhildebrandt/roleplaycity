@@ -9,6 +9,10 @@ function Terminal.draw(g, cell, detail)
     local function box(u, v, w, width, height, depth, color)
         g:box(x + u, t.y + v, z + w, width, height, depth, color)
     end
+    Terminal.cabinet(box,detail)
+end
+
+function Terminal.cabinet(box,detail)
     box(0, .005, .04, 1.04, .072, .90, 0xb5b6ab)
     box(0, .10, 0, .96, .14, .72, dark)
     box(0, 1.10, -.05, .90, 1.86, .58, teal)

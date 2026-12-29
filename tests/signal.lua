@@ -11,14 +11,14 @@ function Signal.frame(seed)
     return table.concat(bytes)
 end
 
-function Signal.energy(pcm)
-    local sum = 0
-    for i = 1, #pcm, 2 do
+function Signal.energy(pcm, channel)
+    local width, sum = channel and 4 or 2, 0
+    for i = channel == 2 and 3 or 1, #pcm, width do
         local lo, hi = pcm:byte(i, i + 1)
         local sample = (lo + hi * 256 + 32768) % 65536 - 32768
         sum = sum + sample^2
     end
-    return math.sqrt(sum / (#pcm / 2))
+    return math.sqrt(sum / (#pcm / width))
 end
 
 return Signal

@@ -5,7 +5,13 @@ local faces = require("tests.mask_faces")
 local Panel = require("games.linden.character.accessories.mask_panel")
 local fit = require("games.linden.character.accessories.mask_fit")
 local cuts = require("games.linden.character.accessories.mask_patterns")
-local leaves = require("games.linden.character.accessories.mask_leaves")
+local rigid = {
+    [20] = require("games.linden.character.accessories.mask_leaves"),
+    [22] = require("games.linden.character.accessories.kaizeug.domino"),
+    [24] = require("games.linden.character.accessories.kaizeug.cage"),
+    [25] = require("games.linden.character.accessories.kaizeug.shield"),
+    [27] = require("games.linden.character.accessories.kaizeug.snorkel"),
+}
 local function skip() end
 local mesh = {tube = skip, oval = skip, strip = skip, loft = skip}
 local nose = arg[1] == "--nose"
@@ -40,21 +46,43 @@ local function sample(look, far)
     end
 end
 
--- This rigid eye mask has no sewn panel. Sample the carved rims and the bend over the nose.
-local function eyeMask(look, far)
-    local probe = {tube = skip, oval = skip}
+-- Sample the rims, steel bars, glass and outer nose pocket. The soft seals intentionally touch skin.
+local function shell(look, far, id, build)
+    local probe = {oval = skip, triangle = skip}
     local function point(p)
         if math.abs(p[1]) < (nose and 16 or 68) and p[3] < -95 then
-            io.write(("20 1 %d %.4f %.4f %.4f\n"):format(far and 1 or 0, unpack(p)))
+            io.write(("%d 1 %d %.4f %.4f %.4f\n"):format(id, far and 1 or 0, unpack(p)))
         end
     end
     function probe:strip(a, b)
+        if id ~= 20 and id ~= 22 then return end
         for i, p in ipairs(a) do
             point(p)
             point(b[i])
         end
     end
-    leaves(probe, look, far)
+    function probe:tube(a, b, radius)
+        if id ~= 24 or radius > 5 then return end
+        point({a[1], a[2], a[3]+radius})
+        point({b[1], b[2], b[3]+radius})
+    end
+    function probe:box(x, y, z, w, h, d)
+        if id ~= 25 or w < 100 then return end
+        for i = -4, 4 do
+            for j = -4, 4 do point({x+i*w/8, y+j*h/8, z+d/2}) end
+        end
+    end
+    function probe:loft(rows, n, shape)
+        assert(id == 27)
+        for _, row in ipairs(rows) do
+            local y, w, d = unpack(row)
+            for i = -math.floor(n/4), math.floor(n/4) do
+                local a = 2*math.pi*i/n
+                point(shape(w*math.sin(a), y, -d*math.cos(a), a))
+            end
+        end
+    end
+    build(probe, look, far)
 end
 
 -- Pass the corresponding GLB targets along with each group of sample coordinates.
@@ -73,8 +101,9 @@ local function sweep(body, profile, face)
         end
     end
     io.write("\n")
-    eyeMask(look, false)
-    eyeMask(look, true)
+    for _, far in ipairs({false, true}) do
+        for id, build in pairs(rigid) do shell(look, far, id, build) end
+    end
     for _, frame in ipairs({1, 32, 38, 39, 40, 41}) do
         look.eyewear = frame
         for id = frame >= 38 and 17 or 5, Look.limits.mask do

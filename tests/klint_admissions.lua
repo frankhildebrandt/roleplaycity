@@ -8,12 +8,12 @@ return function(server, client, name, path, write, await)
         await(client, function() return player.teamRoles.team == team end)
         server.admissions.nextCheck = math.huge
     end
-    assert(require("games.linden.klint.airport.arrivals").zone(player.x, player.z) == "arrivals")
-    player.x, player.z = 84, 13074.25
+    assert(require("games.linden.klint.airport.arrivals").zone(player.x, player.z) == "apron")
+    player.x, player.z = 59.85, 13074.25
     sim.world.occupants:update(player)
     sim.interest:update(player)
     local d = assert(sim.world:nearDoor(player, sim.game.reach))
-    assert(d.teamOnly and d.z == 13073)
+    assert(d.checkpoint and d.automatic and d.z == 13073)
     local tick = sim.tick
     client:action("use")
     await(client, function() return client.tick > tick + 9 end)

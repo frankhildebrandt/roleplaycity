@@ -39,7 +39,7 @@ local function product(fonts, l, r, selected)
 end
 
 local function line(fonts, l, r, hot)
-    local size = l.small and 13 or 17
+    local size = math.min(l.small and 13 or 17, r.h / 2.5)
     local px = math.min(r.h*.84, l.small and 30 or 54)
     local x = r.x + px + l.gap
     local right = r.x + r.w - (l.reviewing and l.gap or size*2.15)

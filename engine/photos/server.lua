@@ -1,0 +1,78 @@
+local Permissions = require("engine.permissions")
+local Protocol = require("engine.protocol")
+local Wire = require("engine.photos.wire")
+local Receiver = {}
+Receiver.__index = Receiver
+
+function Receiver.new(pipe)
+    return setmetatable({pipe = pipe, nextStart = 0}, Receiver)
+end
+
+local function reply(server, player, key, result)
+    if server.sim.players[player.id] == player then
+        server.host:send(player.id, Protocol.events, true, Wire.packet(key, result))
+    end
+end
+
+-- Validate the current port admission both before accepting bytes and before handoff.
+local function allowed(server, player)
+    return player.admin and server.admin.authorize(server, player) and Permissions.allows(player, "postPhoto")
+end
+
+function Receiver:finish(server, result)
+    local job = self.job
+    self.job = nil
+    if job.posting then self.pipe:reset() end
+    reply(server, job.player, job.key, result)
+end
+
+function Receiver:start(server, player, key, size, now)
+    if not allowed(server, player) then return end
+    if size < 4 or size > Wire.limit then return reply(server, player, key, "invalid") end
+    if not self.pipe then return reply(server, player, key, "offline") end
+    if self.job or now < self.nextStart then return reply(server, player, key, "busy") end
+    self.nextStart = now + 2
+    self.job = {player = player, admin = player.admin, key = key, size = size, received = 0,
+                chunks = {}, expires = now + 30}
+    reply(server, player, key, "ack 0")
+end
+
+function Receiver:receive(server, player, data, now)
+    if not player.admin or #data > Wire.chunk + 32 then return end
+    local key, body = Wire.header(data)
+    if not key then return end
+    local start = body:match("^start ([1-9]%d*)$")
+    if start and #start <= 7 then return self:start(server, player, key, tonumber(start), now) end
+    local job = self.job
+    if not job or job.player ~= player or job.key ~= key or job.posting then return end
+    if now >= job.expires or job.admin ~= player.admin then return self:finish(server, "refused") end
+    local offset, index = body:match("^(%d+) ()")
+    if tonumber(offset) ~= job.received or #body - index + 1 ~= math.min(Wire.chunk, job.size - job.received) then
+        return self:finish(server, "invalid")
+    end
+    local chunk = body:sub(index)
+    if job.received == 0 and chunk:sub(1, 2) ~= "\255\216" then return self:finish(server, "invalid") end
+    job.chunks[#job.chunks+1], job.received = chunk, job.received + #chunk
+    if job.received < job.size then return reply(server, player, key, "ack " .. job.received) end
+    if not allowed(server, player) or player.admin ~= job.admin then return self:finish(server, "refused") end
+    if not self.pipe:begin(table.concat(job.chunks)) then return self:finish(server, "offline") end
+    self.nextStart = now + 12
+    job.posting, job.expires, job.chunks = true, now + 22, nil
+    reply(server, player, key, "posting")
+end
+
+-- Never keep an image on disk or retry a delivery after a restart.
+function Receiver:update(server, now)
+    local job = self.job
+    if not job then return end
+    local player = job.player
+    if player.admin ~= job.admin or server.sim.players[player.id] ~= player or not Permissions.allows(player, "postPhoto") then
+        return self:finish(server, "refused")
+    end
+    if now >= job.expires then return self:finish(server, job.posting and "unknown" or "offline") end
+    if not job.posting then return end
+    local status = self.pipe:poll()
+    if status ~= "" then self:finish(server, Wire.results[status] and status or "unknown") end
+end
+
+return Receiver

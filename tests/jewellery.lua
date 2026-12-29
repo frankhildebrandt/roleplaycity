@@ -20,7 +20,7 @@ for _, code in ipairs({classic, packed}) do
     for i, key in ipairs(slots) do assert(look[key] == old[i] and Ownership.has(inventory, key, old[i])) end
 end
 
--- Toggle every high bit in turn, including mixtures of the second and third groups.
+-- Toggle every high bit in turn across all neighbouring groups.
 local function roundTrip(base, offset)
     local look = Look.decode(base)
     for flags = 0, 8191 do
@@ -36,6 +36,7 @@ end
 for _, base in ipairs({classic, packed}) do
     roundTrip(base, 0)
     roundTrip(base, 4)
+    roundTrip(base, 8)
 end
 
 -- Try on the actual shop rows and verify the inventory for each side and finger separately.
@@ -59,13 +60,19 @@ local function trial(key, cut)
     local group = picker.groups[picker.group]
     if key == "eyewear" then
         local clear = cut == 34 or cut == 35 or cut == 38 or cut == 39 or cut == 42 or cut == 43
+            or cut >= 46 and cut <= 48
         assert(group.name == (clear and "Klarglas" or "Sonnenbrillen"))
     else
         if cut <= 8 then
             assert(#bought == #inventory and group.brand == "Molenbruch")
         else
             assert(#bought > #inventory and bought:sub(1, #inventory) == inventory)
-            assert(group.name == "Revierwechsel" and group.brand == "Lotfaden" and #group.ids == 4)
+            assert(#group.ids == 4)
+            if cut <= 12 then
+                assert(group.name == "Revierwechsel" and group.brand == "Lotfaden")
+            else
+                assert(group.name == "Herren" and group.brand == "Salzgold")
+            end
         end
         for i, other in ipairs(slots) do
             assert(Ownership.has(bought, other, old[i]))
@@ -83,8 +90,8 @@ local function trial(key, cut)
 end
 
 for _, key in ipairs(slots) do
-    assert(Look.limits[key] == 12, key)
-    for cut = 5, 12 do trial(key, cut) end
+    assert(Look.limits[key] == 16, key)
+    for cut = 5, 16 do trial(key, cut) end
 end
-for cut = 34, 45 do trial("eyewear", cut) end
-print("PASS jewellery | legacy codes and inventory, 32768 round trips, 116 separate shop trials and grants")
+for cut = 34, 51 do trial("eyewear", cut) end
+print("PASS jewellery | legacy codes and inventory, 49152 round trips, 174 separate shop trials and grants")

@@ -23,6 +23,7 @@ function Server.new(game, config)
         host = host, sim = sim, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
         admin = admin, packages = packages,
+        photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
     }, Server)
 end
 
@@ -87,7 +88,9 @@ function Server:receive(id, channel, data)
             return self:character(id, data)
         end
         if player.managed and not player.created then return end
-        if self.packages and data:sub(1, 7) == "deploy " then
+        if self.photos and data:sub(1, 6) == "photo " then
+            self.photos:receive(self, player, data:sub(7), clock.now())
+        elseif self.packages and data:sub(1, 7) == "deploy " then
             if #data <= require("engine.packages.recipe").limit + 24 and self.admin.authorize(self, player) then
                 self.packages:receive(self, player, data:sub(8))
             end
@@ -101,11 +104,11 @@ function Server:receive(id, channel, data)
         end
     elseif channel == Protocol.voice then
         if player.managed and not player.created then return end
-        local packet, line = Protocol.readAudio(data)
+        local packet, line, sequence = Protocol.readAudio(data)
         if not packet then return end
         sim:voice(player, packet, function(listener, frame)
             self.host:send(listener, Protocol.voice, false, frame)
-        end, line)
+        end, line, sequence)
     end
 end
 
@@ -132,6 +135,7 @@ end
 function Server:update()
     local now = clock.now()
     if self.admissions then self.admissions:refresh(self, now) end
+    if self.photos then self.photos:update(self, now) end
     self.nextTick = math.max(self.nextTick, now - 0.1)
     local snapshot, objects = false, false
     while self.nextTick <= now do

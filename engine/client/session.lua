@@ -8,6 +8,7 @@ function Session.new(game, config)
     return setmetatable({
         host = net.connect(config.host, config.port), game = game, join = join, nextMove = 0,
         inbox = game.inbox and game.inbox.new(),
+        photos = game.admin and require("engine.photos.client").new(),
         packages = game.packages and require("engine.packages.client").new(game.packages),
         deadline = clock.now() + 6, status = "Verbinde ...", tick = -1, count = 0, players = {}, open = {},
     }, Session)
@@ -16,6 +17,7 @@ end
 function Session:close(reason)
     self.host:disconnect(1)
     self.id, self.closed, self.status = nil, true, reason
+    if self.photos then self.photos:update(self, clock.now()) end
 end
 
 function Session:receive(channel, data, onVoice)
@@ -55,6 +57,8 @@ function Session:receive(channel, data, onVoice)
         elseif self.id and self.game.environment and data:sub(1, 4) == "env " then
             local sample = self.game.environment.decode(data:sub(5), self.environment, clock.now())
             if sample then self.environment = sample end
+        elseif self.id and self.photos and data:sub(1, 6) == "photo " then
+            self.photos:receive(data:sub(7), clock.now())
         elseif self.id and self.packages and data:sub(1, 6) == "packs " then
             self.packages:receive(data:sub(7))
         elseif self.id and self.packages and data:sub(1, 10) == "packreply " then
@@ -62,13 +66,13 @@ function Session:receive(channel, data, onVoice)
         elseif self.id and self.inbox and data:sub(1, 4) == "app " then
             self.inbox:receive(data:sub(5), self.environment)
         end
-    elseif channel == Protocol.voice and onVoice and #data > 2 then
+    elseif channel == Protocol.voice and onVoice and #data > 3 then
         local id, volume = data:byte(1, 2)
         if id == 0 then
-            local packet, line = Protocol.readAudio(data)
-            if line and line == self:line() then onVoice(0, 1, packet, line) end
+            local packet, line, sequence = Protocol.readAudio(data)
+            if line and line == self:line() then onVoice(0, 1, packet, line, sequence) end
         elseif id ~= self.id and self.players[id] then
-            onVoice(id, volume / 255, data:sub(3))
+            onVoice(id, volume / 255, data:sub(4), nil, data:byte(3))
         end
     end
 end
@@ -95,6 +99,7 @@ function Session:poll(onVoice)
     end
     local now = clock.now()
     if self.inbox and self.inbox.flush then self.inbox:flush() end
+    if self.photos then self.photos:update(self, now) end
     if self.id and self.tick > previous then
         if previous < 0 then self.nextMove = 0 end
         self.ackDue = self.ackDue or now + 1 / 12
@@ -136,8 +141,8 @@ function Session:line()
     if self.id and self.inbox then return self.inbox.line end
 end
 
-function Session:voice(frame)
-    if self.id then self.host:send(1, Protocol.voice, false, Protocol.audio(frame, self:line())) end
+function Session:voice(frame, sequence)
+    if self.id then self.host:send(1, Protocol.voice, false, Protocol.audio(frame, self:line(), sequence)) end
 end
 
 return Session

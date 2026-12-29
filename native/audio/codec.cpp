@@ -19,9 +19,10 @@ double level(std::string_view pcm) {
 }
 
 bool valid(std::string_view frame) {
-    return !frame.empty() && frame.size() <= maxBytes &&
-           opus_packet_get_nb_samples(reinterpret_cast<const unsigned char*>(frame.data()),
-                                      static_cast<int>(frame.size()), rpc::sampleRate) == rpc::frameSamples;
+    const auto* data = reinterpret_cast<const unsigned char*>(frame.data());
+    return !frame.empty() && frame.size() <= maxBytes && opus_packet_get_nb_channels(data) == 1 &&
+           opus_packet_get_nb_samples(data, static_cast<int>(frame.size()), rpc::sampleRate) ==
+               rpc::frameSamples;
 }
 
 class Encoder {
@@ -30,7 +31,11 @@ class Encoder {
         int error;
         state.reset(opus_encoder_create(rpc::sampleRate, 1, OPUS_APPLICATION_VOIP, &error));
         if (!state) throw std::runtime_error(opus_strerror(error));
-        opus_encoder_ctl(state.get(), OPUS_SET_BITRATE(24000));
+        if (opus_encoder_ctl(state.get(), OPUS_SET_BITRATE(48000)) != OPUS_OK ||
+            opus_encoder_ctl(state.get(), OPUS_SET_VBR(1)) != OPUS_OK ||
+            opus_encoder_ctl(state.get(), OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE)) != OPUS_OK ||
+            opus_encoder_ctl(state.get(), OPUS_SET_COMPLEXITY(10)) != OPUS_OK)
+            throw std::runtime_error("Cannot configure the Opus voice encoder");
     }
 
     std::string encode(std::string_view pcm) {
@@ -56,14 +61,20 @@ class Decoder {
 
     std::optional<std::string> decode(std::string_view packet) {
         if (!valid(packet)) return std::nullopt;
+        return read(reinterpret_cast<const unsigned char*>(packet.data()), static_cast<int>(packet.size()));
+    }
+
+    // Synthesize a single missing 20 ms frame from this listener's own decoder history.
+    std::optional<std::string> conceal() { return read(nullptr, 0); }
+
+  private:
+    std::optional<std::string> read(const unsigned char* data, int length) {
         rpc::Frame pcm;
-        const int samples = opus_decode(state.get(), reinterpret_cast<const unsigned char*>(packet.data()),
-                                        static_cast<int>(packet.size()), pcm.data(), pcm.size(), 0);
-        if (samples != rpc::frameSamples) return std::nullopt;
+        if (opus_decode(state.get(), data, length, pcm.data(), rpc::frameSamples, 0) != rpc::frameSamples)
+            return std::nullopt;
         return std::string(reinterpret_cast<const char*>(pcm.data()), sizeof(pcm));
     }
 
-  private:
     std::unique_ptr<OpusDecoder, decltype(&opus_decoder_destroy)> state{nullptr, opus_decoder_destroy};
 };
 } // namespace
@@ -72,5 +83,6 @@ void rpc::bindCodec(sol::state& lua) {
     auto opus = lua.create_named_table("opus", "valid", &valid, "samples", frameSamples, "rate", sampleRate);
     opus.set_function("level", &level);
     opus.new_usertype<Encoder>("Encoder", sol::constructors<Encoder()>(), "encode", &Encoder::encode);
-    opus.new_usertype<Decoder>("Decoder", sol::constructors<Decoder()>(), "decode", &Decoder::decode);
+    opus.new_usertype<Decoder>("Decoder", sol::constructors<Decoder()>(), "decode", &Decoder::decode,
+                               "conceal", &Decoder::conceal);
 }

@@ -1,9 +1,10 @@
 local Input = require("engine.voice.input")
+local Track = require("engine.voice.track")
 local Voice = {}
 Voice.__index = Voice
 
 function Voice.new(devices)
-    return setmetatable({devices = devices or audio, listeners = {}, muted = false}, Voice)
+    return setmetatable({devices = devices or audio, listeners = {}, muted = false, headphones = true}, Voice)
 end
 
 function Voice:stop()
@@ -57,49 +58,42 @@ function Voice:transmitting()
     return self.input ~= nil and self.input.sentAt ~= nil and clock.now() - self.input.sentAt < 0.1
 end
 
-local function stereo(speaker, listener, yaw, gain)
-    local x, z = speaker.x - listener.x, speaker.z - listener.z
-    local offset = (x * math.cos(yaw) + z * math.sin(yaw)) / math.max(1, math.sqrt(x*x + z*z))
-    return gain * math.sqrt(0.65 - 0.35 * offset), gain * math.sqrt(0.65 + 0.35 * offset)
-end
-
-function Voice:receive(speaker, listener, yaw, gain, packet)
-    local left, right = stereo(speaker, listener, yaw, gain)
-    self:play(speaker.id, left, right, packet)
+-- Rotate the world vector into camera space. Positive pitch looks down, positive azimuth is right.
+function Voice:receive(speaker, listener, camera, gain, packet, sequence, rise)
+    local track = self:track(speaker.id, packet)
+    if not track then return end
+    local dx, dz = speaker.x - listener.x, speaker.z - listener.z
+    local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
+    local right, front = dx*c + dz*s, dx*s - dz*c
+    c, s = math.cos(camera.pitch or 0), math.sin(camera.pitch or 0)
+    local forward, up = front*c - (rise or 0)*s, front*s + (rise or 0)*c
+    local azimuth = math.atan2(right, forward)
+    local elevation = math.atan2(up, math.sqrt(right*right + forward*forward))
+    local spatial = self.headphones and self.devices.binaural
+    if not track:play(packet, sequence, gain, azimuth, elevation, spatial) then
+        self.issue = "Audioausgabe gestört"
+    end
 end
 
 -- A remote line has no world position and gets its own decoder and playback queue.
-function Voice:direct(line, packet)
-    self:play(0, 0.85, 0.85, packet, line)
+function Voice:direct(line, packet, sequence)
+    local track = self:track(0, packet, line)
+    if track and not track:play(packet, sequence, 0.85) then self.issue = "Audioausgabe gestört" end
 end
 
-function Voice:play(id, left, right, packet, line)
+function Voice:track(id, packet, line)
     if self.muted or not opus.valid(packet) then return end
     local track = self.listeners[id]
-    if track and track.line ~= line then
-        track.stream:close()
-        track, self.listeners[id] = nil, nil
+    if track and track.line == line then return track end
+    if track then track.stream:close() end
+    self.listeners[id] = nil
+    local stream = self.devices.speaker()
+    if not stream:ready() then
+        self.issue = "Keine Audioausgabe"
+        return
     end
-    if not track then
-        local stream = self.devices.speaker()
-        if not stream:ready() then
-            self.issue = "Keine Audioausgabe"
-            return
-        end
-        track = {stream = stream, last = -1, line = line}
-        self.listeners[id] = track
-    end
-    local now = clock.now()
-    if now - track.last > 0.25 then
-        track.decoder, track.startAt = opus.Decoder.new(), now + 0.04
-        track.stream:pause(true)
-    end
-    local pcm = track.decoder:decode(packet)
-    if not pcm then return end
-    if track.stream:queued() > 5 then track.stream:clear() end
-    if not track.stream:write(pcm, left, right) then self.issue = "Audioausgabe gestört" end
-    track.last = now
-    track.level = opus.level(pcm)
+    self.listeners[id] = Track.new(stream, line)
+    return self.listeners[id]
 end
 
 function Voice:level(id)

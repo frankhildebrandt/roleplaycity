@@ -1,5 +1,5 @@
 local found = false
-local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages",
+local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry", "klint_airport", "streets", "vehicle_route", "districts", "plazas", "island_map", "objects", "cafe", "workshop", "packages", "photos",
                 "venues", "environment", "station", "autohaus", "kneipe", "krankenhaus", "motel",
                 "polizei", "restaurant", "shop",
                 "protocol", "rigid", "controls", "identity", "editor", "motion", "steering", "animation_turns", "idle", "playback", "audio", "sound", "network", "contacts", "phone", "capacity",
@@ -17,6 +17,8 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "kaje",
                 "revier_details",
                 "reklame",
+                "spatial",
+                "herrenkontor", "nordsteg", "sielkante", "docklauf", "backbord", "kaizeug", "salzgold", "herren",
                 "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",
@@ -33,7 +35,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "outfit_layers", "separates", "wardrobe_fit", "workwear",
                 "neighbours", "collection", "footwear",
                 "avenue_crowns", "sea", "gardens", "alleys", "influence", "summer"}
-if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "influence", "diving", "packages"} end
+if dedicated then suites = {"protocol", "network", "capacity", "profiles", "economy", "rigid", "tattoos", "influence", "diving", "packages", "photos"} end
 if not dedicated and (arg[2] == "economy.ui" or arg[2] == "admin.ui") then suites = {arg[2]} end
 if arg[2] == "admin" or arg[2] == "admissions" or arg[2] == "synchrony"
     or arg[2] == "sync.fanout" or arg[2] == "sync.resume" then

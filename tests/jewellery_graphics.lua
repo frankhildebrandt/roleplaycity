@@ -73,7 +73,7 @@ local function draw(preview, x, y, yaw, span, joint, down, front, distance)
     renderer:finish()
 end
 
-local function sheet(name, setup, distance)
+local function sheet(name, setup, distance, animate)
     if arg[3] and arg[3] ~= name then return end
     window.begin()
     overlay.clear(0x243b42)
@@ -86,6 +86,7 @@ local function sheet(name, setup, distance)
             look.hair, look.skin = body == 1 and 3 or 6, ({2, 4, 5, 3})[i]
             local key, cut, yaw, span, joint, down, front = setup(look, i, body)
             local preview = trial(look, key, cut)
+            if animate then animate(preview, i, body) end
             if key ~= "eyewear" and key ~= "armwear" and key ~= "belt" then
                 measure(preview.avatar, Clothing.labels[key][cut])
             end
@@ -209,5 +210,6 @@ sheet("aermel", function(look, i, body)
 end)
 
 require("tests.lotfaden_graphics")(sheet)
+require("tests.salzgold_graphics")(sheet)
 for name, bytes in pairs(costs) do print(("%s  %.1f KiB"):format(name, bytes/1024)) end
 print("PASS jewellery | hidden studio, both adult rigs, shop selections and fitted close-ups")

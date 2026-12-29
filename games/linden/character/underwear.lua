@@ -42,6 +42,12 @@ for id, name in pairs(require("games.linden.character.briefs")) do
     Underwear.briefs[id], briefPacks[id] = name, "briefs"
 end
 Underwear.briefs[33] = "Fadengang · Lange Boxer"
+for i, name in ipairs({
+    "Freilauf · Webboxer", "Wasserlinie · Hüfttrunk", "Gabelung · Eingriffslip", "Zwischenzeit · Kompressionsshorts",
+    "Aschenbahn · Sprinter", "Firn · Dreiviertelhose", "Nachtschicht · Lange Unterhose", "Kettenblatt · Radliner",
+}) do
+    Underwear.briefs[33 + i], briefPacks[33 + i] = name, "backbord"
+end
 
 -- Only load the selected collection. Arms and waist bridges stay on the original rig.
 local function library(body, family)
@@ -50,7 +56,7 @@ local function library(body, family)
     return rigs[pack]
 end
 
--- A closed fabric toe replaces the individual toes when the compression knit is worn on its own.
+-- All closed knits share the original compression sock's toe box when worn without shoes.
 function Underwear.stockingFeet(look, add, skin, tone, tucked)
     local shape = look.build .. look.fitness .. tucked
     return add("stockingFeet27", skin, 1, tone, shape, library(bodies[look.body], "service"))
@@ -67,7 +73,7 @@ Underwear.openings = {
 local function fitBriefs(look, family, targets)
     if (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
         targets.underShirt, targets.backEase = 1, 0
-    elseif family == "briefs" or family == "service" then
+    elseif family == "briefs" or family == "service" or family == "backbord" then
         if look.top == 4 then targets.underPoint = 1 end
         if look.top == 50 then targets.underShirt = 0.25 end
     end
@@ -131,7 +137,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     if bottom and Stockings.tights(look) then
         legs = Stockings.waist(look, add, fit, skin, parts[1].color)
     elseif bottom and (look.swimBottom or 1) > 1 then
-        legs = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
+        legs, parts.lapRest = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
         local family = briefPacks[look.briefs]
         local point = targets.underPoint

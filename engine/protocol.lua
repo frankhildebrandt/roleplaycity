@@ -1,21 +1,25 @@
 local Delta = require("engine.delta")
 local Views = require("engine.views")
-local Protocol = {events = 0, movement = 1, voice = 2, version = 28, interval = 2}
+local Protocol = {events = 0, movement = 1, voice = 2, version = 30, interval = 2}
 
 -- Reserve room for later features of a figure, in its replicated state and in the request that creates it.
 Protocol.stateLimit, Protocol.requestLimit = 152, 262
 
--- A line tag travels with each frame, independently of reliable call events.
-function Protocol.audio(packet, line)
-    if line then return "\0" .. line .. " " .. packet end
-    return "\1" .. packet
+-- Each talk spurt starts at zero, then advances from 1 to 255 independently of the call tag.
+function Protocol.audio(packet, line, sequence)
+    local prefix = line and "\0" .. line .. " " or "\1"
+    return prefix .. string.char(sequence or 0) .. packet
 end
 
 function Protocol.readAudio(data)
-    if data:byte(1) == 1 then return data:sub(2) end
-    if data:byte(1) ~= 0 then return end
-    local line, start = data:match("^%z(%d+) ()")
-    if line and #line <= 12 then return data:sub(start), line end
+    local line, start = nil, 2
+    if data:byte(1) == 0 then
+        line, start = data:match("^%z(%d+) ()")
+        if not line or #line > 12 then return end
+    elseif data:byte(1) ~= 1 then
+        return
+    end
+    if start < #data then return data:sub(start + 1), line, data:byte(start) end
 end
 
 function Protocol.validName(name)

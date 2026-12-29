@@ -47,15 +47,16 @@ local function fitted(look)
     assert(frame.color == Fabrics.palette[look.frameColor] and not lens.color)
     local clear = look.eyewear < 18 or look.eyewear == 34 or look.eyewear == 35
         or look.eyewear == 38 or look.eyewear == 39 or look.eyewear == 42 or look.eyewear == 43
+        or look.eyewear >= 46 and look.eyewear <= 48
     assert(lens.variant == (clear and 1 or 0))
     return frame
 end
 
-for _, look in ipairs({{}, {eyewear = 1}, {eyewear = 0}, {eyewear = 46}}) do
+for _, look in ipairs({{}, {eyewear = 1}, {eyewear = 0}, {eyewear = 52}}) do
     Eyewear.fit(look, error, {}, {}, {})
     assert(Eyewear.rim(look) == 0)
 end
-assert(rigs == 0 and #Eyewear.names == 45 and #brands == 4)
+assert(rigs == 0 and #Eyewear.names == 51 and #brands == 4)
 
 for cut = 2, #Eyewear.names do
     local id, name = Eyewear.brand[cut], Eyewear.names[cut]
@@ -66,7 +67,7 @@ for cut = 2, #Eyewear.names do
         look.body, look.eyewear = body, cut
         assert(Eyewear.rim(look) >= 16 and Eyewear.rim(look) <= 45)
         if cut >= 42 then
-            local drop = ({25, 31, 34, 20})[cut-41]
+            local drop = ({25, 31, 34, 20, 21, 31, 29, 35, 28, 19})[cut-41]
             local rim = body == 1 and drop or math.ceil(drop/.95)
             for mask = 2, Look.limits.mask do
                 look.mask = mask
@@ -90,6 +91,7 @@ for cut = 2, #Eyewear.names do
         assert(broad.shape ~= high.shape)
     end
 end
-for _, count in pairs(makers) do assert(count == 11) end
+assert(makers.kaimetrik == 13 and makers.bogenkoje == 13 and makers.flutlauf == 12 and makers.faltlicht == 12)
 assert(rigs == 1)
-print(("PASS eyewear | four makers, one rig, %d model and dye combinations"):format(88 * #Fabrics.palette))
+local combinations = 2 * (#Eyewear.names - 1) * #Fabrics.palette
+print(("PASS eyewear | four makers, one rig, %d model and dye combinations"):format(combinations))

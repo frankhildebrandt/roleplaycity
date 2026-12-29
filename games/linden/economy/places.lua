@@ -23,6 +23,9 @@ counter("gaengeviertel", -16.619, -23.756, "Seilerei · am Tresen", {"haze", "sp
 counter("motel", 0, -9.055, "Rezeption · Schließfach", {"locker"})
 counter("klintrook", 3, -3, "Kasse rechts", {"water", "apple", "bread", "coffee", "pack"})
 counter("klintmorrow", -3, -3, "Empfang links", {"stew", "water", "coffee", "beer"})
+for _, site in ipairs(require("games.linden.klint.airport.concessions")) do
+    if site.stock then Places[#Places+1], Places[site.id] = site, site end
+end
 Places.shop.bank = true
 
 for _, box in ipairs(Terminals) do
@@ -36,6 +39,13 @@ for _, box in ipairs(Terminals) do
     Places[#Places+1], Places[place.id] = place, place
 end
 
+local atm = require("games.linden.klint.airport.atm")
+Places[#Places+1], Places[atm.id] = atm, atm
+
+for _, machine in ipairs(require("games.linden.klint.airport.vending")) do
+    Places[#Places+1], Places[machine.id] = machine, machine
+end
+
 function Places.bank(id)
     return type(Places[id]) == "table" and Places[id].bank
 end
@@ -43,14 +53,20 @@ end
 function Places.at(world, player)
     local state = player.state
     if (state.floor or 0) ~= 0 or state.car or state.climb or state.lift or state.bed or state.ragdoll then return end
+    local nearest, distance = nil, 2.4^2
     for _, site in ipairs(Places) do
         local dx, dz = site.x - player.x, site.z - player.z
-        if (not site.destination or dz < 0) and dx*dx + dz*dz <= 2.4^2 then
+        local d = dx*dx + dz*dz
+        local front = not site.cabinet or dz > 0 and math.abs(dx) <= 0.7 and dz <= 1.6
+        if d <= distance and front and (site ~= atm or dz > 0) and (not site.destination or dz < 0) then
             local eyes = world:height(player.x, player.z) + (state.sitting and 1.18 or 1.57)
             local target = {x = site.x, z = site.z, y = world:height(site.x, site.z) + 1.58}
-            if world:trace({x = player.x, z = player.z, y = eyes}, target) == 1 then return site.id end
+            if world:trace({x = player.x, z = player.z, y = eyes}, target) == 1 then
+                nearest, distance = site.id, d
+            end
         end
     end
+    return nearest
 end
 
 return Places

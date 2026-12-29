@@ -35,6 +35,18 @@ Armwear.names[34] = "Rundenpause · Boxhandschuh"
 Armwear.gloves[33] = {pack = "faustwerk", finish = 0, hem = 1.435, clearance = 3, storm = true}
 Armwear.gloves[34] = {pack = "faustwerk", finish = Fabrics.finish.satin, hem = 1.62, clearance = 3, mitten = "box"}
 
+-- Each Kaizeug cuff has its own articulated hand in both lengths.
+local function kaizeug(id, name, hand, hem, clearance, finish)
+    Armwear.names[id] = name
+    Armwear.gloves[id] = {pack = "kaizeug", hand = hand, hem = hem, clearance = clearance, finish = finish or 0}
+end
+kaizeug(35, "Kurvenfahrt · Autohandschuh", "driver", 1.768, 3)
+kaizeug(36, "Tafelglanz · Galahandschuh", "valet", 1.658, 2, Fabrics.finish.satin)
+kaizeug(37, "Zugring · Punkstulpe", "punk", 1.49, 3)
+kaizeug(38, "Bordstein · Handschoner", "guard", 1.41, 3)
+kaizeug(39, "Schraubstock · Montagehandschuh", "workshop", 1.597, 3)
+kaizeug(40, "Druckprobe · Tauchhandschuh", "diver", 1.32, 3)
+
 local function active(look)
     return not look.duty and not look.studio and look.armwear ~= 1 and Armwear.names[look.armwear] ~= nil
 end
@@ -119,7 +131,7 @@ function Armwear.fit(look, add, parts, targets)
                 targets.outerSleeve = previous
             end
             if replace then
-                local prefix = glove and glove.pack or "arm"
+                local prefix = glove and (glove.hand or glove.pack) or "arm"
                 if glove and glove.mitten and look.armEnd == 3 then
                     prefix = glove.mitten
                     parts.mittens = parts.mittens or {}

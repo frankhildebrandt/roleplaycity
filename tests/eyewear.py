@@ -16,9 +16,9 @@ def clearance(number, points, faces, targets):
         a, b, c = shape[faces].transpose(1, 0, 2)
         assert np.all(np.linalg.norm(np.cross(b-a, c-a), axis=1) > 1e-10), number
         x, y, z = (shape*1000 - [0, 1700-112*short, 0]).T
-        assert abs(x).max() < 88 and abs(x[z < -140]).max() < 85, number
+        assert abs(x).max() < (85 if number >= 46 else 88) and abs(x[z < -140]).max() < 85, number
         assert y.max() < 29 and z.min() > -180, number
-        rim = (25, 31, 34, 20)[number-42]
+        rim = (25, 31, 34, 20, 21, 31, 29, 35, 28, 19)[number-42]
         if short:
             rim = np.ceil(rim/.95)
         drop = rim - (rim-20)*np.maximum(0, 1-(x/27)**2)
@@ -79,10 +79,10 @@ def lens(rig, number):
     x = points[glass, 0]
     assert x.min() < -.05 and x.max() > .05
     assert (x == 0).any() == (number in (26, 27, 29, 35, 45))
-    if number < 18 or number in (34, 35, 38, 39, 42, 43):
+    if number < 18 or number in (34, 35, 38, 39, 42, 43, 46, 47, 48):
         assert (uv[glass] > .5).all()
     else:
-        tint = {36: 20, 37: 19, 40: 24, 41: 18, 44: 26, 45: 29}.get(number, number)
+        tint = {36: 20, 37: 19, 40: 24, 41: 18, 44: 26, 45: 29, 49: 18, 50: 22, 51: 31}.get(number, number)
         row, col = divmod(tint-18, 4)
         assert (np.floor(uv[glass] * [4, 8]) == [col, row]).all()
     return points[glass].tobytes()
@@ -92,18 +92,18 @@ def check():
     size = (ASSETS / "eyewear-catalog.glb").stat().st_size
     assert size < 8 * 2**20
     rig = Library("eyewear-catalog")
-    assert len(rig.meshes) == 88
+    assert len(rig.meshes) == 100
     for body in ("male", "female"):
         assert rig.joints == Library(body).joints
     atlas = np.asarray(Image.open(ASSETS / "eyewear-finishes.png"))
     assert atlas.shape == (768, 768, 4)
     assert ((atlas[:384, :, 3] > 0) & (atlas[:384, :, 3] < 255)).all()
     shapes = set()
-    for number in range(2, 46):
+    for number in range(2, 52):
         frame(rig, number)
         shapes.add(lens(rig, number))
-    assert len(shapes) == 44
-    print(f"PASS eyewear | 44 distinct fronts, temples, head weights, UVs and tints, {size/2**20:.2f} MiB")
+    assert len(shapes) == 50
+    print(f"PASS eyewear | {len(shapes)} distinct fronts, temples, head weights, UVs and tints, {size/2**20:.2f} MiB")
 
 
 if __name__ == "__main__":

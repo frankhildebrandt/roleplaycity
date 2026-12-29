@@ -20,10 +20,14 @@ local groups = {
         group("Tidenbruch", 55, 56, 57, 58, 59, 60, 61, 62),
         trade(63, 64),
         revier(65, 66, 67),
+        {name = "Dienst & Werft", brand = "Schottmaß", ids = {68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79}},
+        {name = "Bar & Büro", brand = "Federkai", ids = {80, 81, 82, 83, 84, 85, 86, 87}},
+        {name = "Livemusik", brand = "Bruchlicht", ids = {88, 89, 90, 91, 92, 93, 94, 95, 96, 97}},
     },
     vest = {
         group("Klassisch", 1, 2, 3, 4, 5, 6, 7), group("Tidenbruch", 8, 9, 10),
         trade(11, 12),
+        {name = "Kielripp", brand = "Kielripp", ids = {13, 14, 15, 16, 17, 18}},
     },
     coat = {
         group("Freizeit", 1, 2, 5, 6, 7, 8, 23, 24, 26, 27, 32, 33, 52, 53), group("Westen", 3, 9, 15, 28, 39),
@@ -40,12 +44,22 @@ local groups = {
         group("Nachtleben", 49, 50, 51, 52, 53, 54, 55, 56, 57, 58),
         {name = "Kiez", brand = "Gassenlot", ids = {59, 60, 61, 62}},
         {name = "Revierwechsel", brand = "Kantwasser", ids = {63, 64, 65, 66, 67, 68}},
+        {name = "Kontor", brand = "Satzkontor", ids = {69, 70, 71, 72, 73, 74}},
+        {name = "Punk", brand = "Gegenlitze", ids = {75, 76, 77, 78}},
+        {name = "Skate & Street", brand = "Rollensturz", ids = {79, 80, 81, 82}},
+        {name = "Hafen & Werkstatt", brand = "Kranlasche", ids = {83, 84, 85, 86, 87, 88}},
+        {name = "Feierabend", brand = "Bogenhain", ids = {89, 90, 91, 92, 93, 94}},
     },
     shorts = {
         group("Sport", 1, 2, 3),
         {name = "Überzieher", brand = "Halbflut", ids = {4, 5, 6}},
         {name = "Betriebe", brand = "Saumsprung", ids = {7, 8}},
         {name = "Revierwechsel", brand = "Kantwasser", ids = {9}},
+        {name = "Kontor", brand = "Satzkontor", ids = {10}},
+        {name = "Skate & Street", brand = "Rollensturz", ids = {11}},
+        {name = "Hafen & Werkstatt", brand = "Kranlasche", ids = {12}},
+        {name = "Feierabend", brand = "Bogenhain", ids = {13, 14}},
+        {name = "Punk", brand = "Gegenlitze", ids = {15}},
     },
     dress = {
         group("Alltag", 1, 2, 3, 4, 5, 6, 10, 13, 25), group("Kurz", 7, 16, 18, 22),
@@ -61,6 +75,7 @@ local groups = {
         {name = "Overalls", brand = "Werksiel", ids = {20, 21, 22, 23}},
         trade(24),
         revier(25),
+        {name = "Backbord", brand = "Dockfalte", ids = {26, 27, 28, 29, 30, 31, 32, 33, 34, 35}},
     },
     foundation = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),
@@ -74,6 +89,7 @@ local groups = {
         group("Shorts", 2, 3, 9, 11, 13),
         group("Rollenmode", 19, 20, 21),
         {name = "Betriebe", brand = "Fadengang", ids = {33}},
+        {name = "Backbord", brand = "Luvkern", ids = {34, 35, 36, 37, 38, 39, 40, 41}},
     },
     swimTop = {
         group("Bikinis", 1, 2, 3, 4, 5, 6, 12, 13, 14), group("Schwimmshirts", 7, 8, 9, 10, 11),
@@ -81,12 +97,14 @@ local groups = {
     swimBottom = {
         group("Slips", 1, 2, 4, 7, 8, 12, 13, 14), group("Shorts", 3, 5, 6, 9, 10, 11),
         {name = "Revierwechsel", brand = "Kantwasser", ids = {15}},
+        {name = "Wassersport", brand = "Pegelzug", ids = {16, 17, 18, 19, 20, 21, 22, 23}},
     },
     stockingLength = {
         group("Kurz", 1, 2, 3, 4, 5, 6, 7, 8, 9), group("Knielang", 10, 11, 12),
         group("Overknees", 13, 14, 15, 16, 17, 18, 19, 20, 21), group("Strumpfhosen", 22, 23),
         group("Rollenmode", 24, 25, 26),
         {name = "Betriebe", brand = "Fadengang", ids = {27}},
+        {name = "Backbord", brand = "Peilrippe", ids = {28, 29, 30, 31, 32, 33, 34, 35}},
     },
     socks = {
         group("Klassisch", 1, 2, 3, 4), group("Rollenmode", 5, 6, 7, 8),
@@ -115,6 +133,7 @@ local groups = {
         {name = "Betriebe", brand = "Flohgold", ids = {27, 28}},
         {name = "Viertel", brand = "Sielschloss", ids = {22, 23, 24, 25, 26}},
         {name = "Revier", brand = "Hakenort", ids = {29, 30}},
+        {name = "Kaizeug", brand = "Faltmaß", ids = {31, 32}},
     },
     armwear = {
         group("Sport", 1, 2, 3, 4, 5), group("Club", 6, 7, 8, 9, 15, 16),
@@ -123,6 +142,7 @@ local groups = {
         {name = "Betriebe", brand = "Seifenlot", ids = {32}},
         {name = "Viertel", brand = "Stichlot", ids = {18, 19, 20, 21, 22}},
         {name = "Revier", brand = "Faustwerk", ids = {33, 34}},
+        {name = "Kaizeug", brand = "Griffbogen", ids = {35, 36, 37, 38, 39, 40}},
     },
 }
 
@@ -135,6 +155,7 @@ local jewellery = {
     group("Klassisch", 1, 2, 3, 4),
     {name = "Schichtwechsel", brand = "Molenbruch", ids = {5, 6, 7, 8}},
     {name = "Revierwechsel", brand = "Lotfaden", ids = {9, 10, 11, 12}},
+    {name = "Herren", brand = "Salzgold", ids = {13, 14, 15, 16}},
 }
 for _, key in ipairs(require("games.linden.character.details").jewellery) do groups[key] = jewellery end
 

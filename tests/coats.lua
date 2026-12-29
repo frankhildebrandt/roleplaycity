@@ -17,7 +17,7 @@ local function rig(path)
 end
 
 local Coats = require("tests.tailoring_fixture")("coats", rig)
-assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 119 and Look.limits.coat == #Coats.names)
+assert(Coats.names[1] == "Ohne Jacke" and #Coats.names == 145 and Look.limits.coat == #Coats.names)
 local saved = "C002070VVVVVVOOOOOJ000000000033022222000000000000000000LBU"
 local legacy = Look.decode(saved)
 assert(legacy.coat == 22 and legacy.coatColor == 12 and legacy.coatPrint == 31)
@@ -60,6 +60,11 @@ local function choose(body, top)
     end
 end
 
+local finishes = {
+    [116] = Fabrics.finish.satin, [125] = Fabrics.finish.velvet, [131] = Fabrics.finish.satin,
+    [138] = Fabrics.finish.satin, [140] = Fabrics.finish.velvet,
+}
+
 -- Keep the trim alive across dye changes. A different tattoo still needs a fresh surface.
 local function fit(look)
     local targets = {build = look.build, fitness = look.fitness}
@@ -74,14 +79,15 @@ local function fit(look)
     end
     Coats.fit(look, add, parts, targets, animated, function() return skin end)
     local cloth, trim = parts[2], parts[3]
-    local finish = look.coat == 116 and Fabrics.finish.satin or 0
+    local finish = finishes[look.coat] or 0
     assert(cloth.color == Fabrics.palette[look.coatColor] and cloth.variant == look.coatPrint + finish)
     if not Coats.closed[look.coat] then
         local cut = look.coat
         local family = cut <= 22 and "separates-" or cut <= 53 and "coats-open-" or
                        cut <= 66 and "coats-atelier-" or cut <= 78 and "coats-rider-" or
                        cut <= 91 and "coats-metro-" or cut <= 103 and "coats-baltic-" or
-                       cut <= 110 and "coats-shift-" or cut <= 113 and "coats-trade-" or "coats-revier-"
+                       cut <= 110 and "coats-shift-" or cut <= 113 and "coats-trade-" or
+                       cut <= 119 and "coats-revier-" or "coats-nordsteg-"
         assert(#parts == 2 and cloth.mesh.path == "assets/characters/" .. family .. bodies[look.body] .. ".glb")
         assert(cloth.mesh.build == look.build and cloth.mesh.fitness == look.fitness)
         return
@@ -104,6 +110,7 @@ local sleeves = {[25] = 1.32, [28] = -1, [31] = 1.32, [35] = 0.68, [37] = 0.82, 
     [95] = 1.32, [99] = -1, [101] = 0.82, [102] = 0.68,
     [105] = -1, [106] = 1.32, [110] = 0.82, [113] = -1,
     [116] = 1.32, [117] = -1,
+    [120] = 1.32, [124] = 0.82, [128] = 0.68, [133] = 1.32, [137] = 1.32,
 }
 for cut = 40, 49 do sleeves[cut] = -1 end
 for body = 1, 2 do
@@ -149,4 +156,4 @@ for body = 1, 2 do
     end
     assert(loads[path])
 end
-print("PASS coats | both rigs, 118 cuts, 63 shapes and all colour/print pairs per cut")
+print("PASS coats | both rigs, 144 cuts, 63 shapes and all colour/print pairs per cut")

@@ -44,6 +44,7 @@ function Settings:apply(client)
         if self.persist then window.limit(graphics.limit) end
         self.graphics = graphics
         if client.sound then client.sound:configure(preset) end
+        client.voice.headphones = preset.spatial == 1
     end
     if self.applied == self.values then return end
     self.applied = self.values

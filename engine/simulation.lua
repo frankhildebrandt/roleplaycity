@@ -78,7 +78,7 @@ function Simulation:action(player, action)
 end
 
 -- Never route a stale direct frame to the room, or a room frame to a new line.
-function Simulation:voice(speaker, packet, deliver, line)
+function Simulation:voice(speaker, packet, deliver, line, sequence)
     local voice = self.game.voice
     if not voice or speaker.voiceBudget < 1 or not opus.valid(packet) then return end
     speaker.voiceBudget = speaker.voiceBudget - 1
@@ -86,7 +86,7 @@ function Simulation:voice(speaker, packet, deliver, line)
     if self.service then route, peer = self.service:line(speaker) end
     if line ~= route then return end
     if line then
-        deliver(peer, Protocol.audio(packet, line))
+        deliver(peer, Protocol.audio(packet, line, sequence))
         return
     end
     local range = voice.range(speaker)
@@ -94,7 +94,7 @@ function Simulation:voice(speaker, packet, deliver, line)
         if listener == speaker or (listener.managed and not listener.created) then return end
         local gain = math.floor(voice.gain(self.world, speaker, listener) * 255 + 0.5)
         if gain > 0 then
-            deliver(listener.id, string.char(speaker.id, math.min(255, gain)) .. packet)
+            deliver(listener.id, string.char(speaker.id, math.min(255, gain), sequence or 0) .. packet)
         end
     end)
 end

@@ -11,6 +11,9 @@ local Helmets = require("games.linden.character.accessories.hat_helmets")
 local headphones = require("games.linden.character.accessories.hat_headphones")
 local Peaks = require("games.linden.character.accessories.hat_peaks")
 local knot = require("games.linden.character.accessories.hat_knot")
+local Salon = require("games.linden.character.accessories.kaizeug.salon")
+local Street = require("games.linden.character.accessories.kaizeug.street")
+local Deck = require("games.linden.character.accessories.kaizeug.deck")
 local Headwear = {names = {"Standard"}, tilt = {}}
 local cuts = {}
 
@@ -58,13 +61,25 @@ Headwear.headphones = add(models[34].label, headphones)
 Headwear.summit = add(models[35].label, Helmets.summit)
 add(models[36].label, Peaks.control, 0.042)
 Headwear.visor = add(models[37].label, Peaks.surf, 0.045)
+add(models[38].label, Salon.top, 0.06)
+add(models[39].label, Salon.homburg, 0.06)
+add(models[40].label, Salon.newsboy, 0.07)
+add(models[41].label, Salon.page, 0.035)
+add(models[42].label, Street.spikes, 0.035)
+Headwear.skate = add(models[43].label, Street.skate)
+add(models[44].label, Street.durag, 0.03)
+Headwear.lamp = add(models[45].label, Street.lamp)
+add(models[46].label, Deck.hardhat, 0.065)
+add(models[47].label, Deck.sailor, 0.035)
+Headwear.polo = add(models[48].label, Deck.polo)
+add(models[49].label, Deck.bush, 0.073)
 
 function Headwear.worn(look)
     return ((look.headwear or 1) > 1 or (look.hat or 1) > 1) and not Masks.visibleCrown(look)
 end
 
 function Headwear.tucksHair(look)
-    if Masks.visibleCrown(look) then return look.mask == Masks.veil end
+    if Masks.visibleCrown(look) then return not Masks.eyesOnly(look) end
     return Headwear.worn(look)
 end
 

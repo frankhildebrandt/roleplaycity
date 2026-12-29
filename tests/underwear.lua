@@ -72,6 +72,8 @@ local function check(look, hidden)
         local expected = added and "assets/characters/underwear-shifts-" .. bodies[look.body] .. ".glb" or path
         if first == 24 and id == "27" or first == 19 and id == "33" then
             expected = "assets/characters/underwear-service-" .. bodies[look.body] .. ".glb"
+        elseif first == 19 and id and tonumber(id) >= 34 then
+            expected = "assets/characters/underwear-backbord-" .. bodies[look.body] .. ".glb"
         elseif first == 19 and id and tonumber(id) >= 22 then
             expected = "assets/characters/underwear-briefs-" .. bodies[look.body] .. ".glb"
         end
@@ -124,7 +126,7 @@ local function missingMask(mask)
 end
 
 catalogue(Underwear.bras, 27)
-catalogue(Underwear.briefs, 33)
+catalogue(Underwear.briefs, 41)
 assert(Underwear.bras[14] == "Studiocover" and Underwear.bras[15] == "Plunge" and Underwear.bras[16] == "Herzform")
 assert(Underwear.bras[17] == "Ohne BH · Stilisiert" and Underwear.bras[18] == "Klebe-BH · Unsichtbar")
 assert(Underwear.briefs[14] == "Tanga" and Underwear.briefs[15] == "String-Tanga")

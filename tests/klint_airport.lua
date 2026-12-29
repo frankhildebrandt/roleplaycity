@@ -14,7 +14,7 @@ local function create(sim,id,name)
     local p = assert(sim:join(id,name))
     Game.characters.join(p)
     local line = "start 28 "..p.state.look.." Marlene Holt"
-    assert(Game.characters.request(sim,p,line) == "saved")
+    assert(Game.characters.request(sim,p,line) == "saved",name)
     return sim.players[id]
 end
 
@@ -27,14 +27,20 @@ end
 local sim = Simulation.new(Game,store)
 for i = 1,128 do
     local p = create(sim,i,"Guest"..i)
-    assert(p.x == 74.25+1.3*((i-1)%16) and p.z == 13086+1.8*math.floor((i-1)/16))
+    if i == 1 then assert(p.x == 102.922 and p.z == 13132.060 and p.yaw == math.rad(2.1)) end
+    assert(Arrivals.zone(p.x,p.z) == "apron")
+    for j = 1,i-1 do
+        local other = sim.players[j]
+        assert((p.x-other.x)^2+(p.z-other.z)^2 >= (2*Game.radius)^2)
+    end
     assert(not sim.world:blocked(p.x,p.z,Game.radius))
 end
 local occupied = sim.players[1]
+local second = sim.players[2]
 sim:leave(2)
-move(sim,occupied,75.55,13086)
+move(sim,occupied,second.x,second.z)
 local replacement = create(sim,2,"Replacement")
-assert(replacement.x == 74.25 and replacement.z == 13086)
+assert(replacement.x == 102.922 and replacement.z == 13132.060)
 
 -- A saved location wins over the network slot, including after a complete restart.
 move(sim,replacement,92.03,13092.47)
@@ -69,12 +75,9 @@ local function door(x,z,dx,dz)
     assert(not Game.action(sim.world,p,sim.players,"travel:kai"))
 end
 
-door(84,13056,0,1.1)
-door(84,13104,0,-1.1)
-door(84,13073,0,1.1)
-door(68,13077.5,1.1,0)
-door(68,13086.5,1.1,0)
-door(68,13097.5,1.1,0)
+door(57,13080.9,1.1,0)
+door(57,13086.5,1.1,0)
+door(61,13091,0,-1.1)
 door(100,13078,-1.1,0)
 for i = 0,4 do door(111,13076+i*6,-1.1,0) end
 
@@ -88,9 +91,9 @@ local function displaced(x,z)
     assert(Arrivals.zone(x,z) and Arrivals.zone(copy.x,copy.z) == Arrivals.zone(x,z))
 end
 for i = 0,4 do displaced(111.48,13076+i*6) end
-displaced(84,13073.6)
+displaced(59.85,13073.6)
 displaced(84,13056.6)
-displaced(67.5,13077.5)
+displaced(56.5,13080.9)
 
 -- A completely obstructed cell must not return a valid pose in the hall or at the normal spawn.
 move(sim,p,115,13076)
@@ -106,12 +109,13 @@ sim:leave(p.id)
 sim = Simulation.new(Game,store)
 p = assert(sim:join(1,"Replacement"))
 assert(p.x == 0 and p.z == 6 and p.created)
-p.resetGranted,p.teamRoles = true,{team=true}
+p.resetGranted,p.teamRoles,p.cleared = true,{team=true},true
 local action = "reset 32 "..p.state.look.." Ava Reed"
 assert(Game.characters.request(sim,p,action) == "reset")
 p = sim.players[1]
-assert(p.x == 74.25 and p.z == 13086 and p.resetUsed and p.teamRoles.team)
+assert(p.x == 79.25 and p.z == 13086 and p.resetUsed and p.teamRoles.team and not p.cleared)
 sim:leave(1)
 p = assert(sim:join(3,"Replacement"))
-assert(p.x == 74.25 and p.z == 13086 and p.resetUsed)
+assert(p.x == 79.25 and p.z == 13086 and p.resetUsed)
 require("tests.klint_clearance")
+require("tests.klint_terminal")

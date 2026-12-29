@@ -173,7 +173,9 @@ function Pair:run()
                 deadline = now + 90
             end
             self:walk(me, other, now - self.since, self.stats.received - self.startFrames)
-            self.client.voice:capture(self.appearanceOK, function(packet) session:voice(packet) end)
+            self.client.voice:capture(self.appearanceOK, function(packet, sequence)
+                session:voice(packet, sequence)
+            end)
             if self.appearanceOK and other then
                 assert(me.state.look == selected[self.slot] and other.state.look == selected[3 - self.slot])
             end
@@ -199,8 +201,9 @@ function Pair:run()
     assert(self.stats.captured > 100 and self.stats.received > 60 and self.stats.peak > 100)
     assert(self.stats.opens == 1 and self.stats.closes == 1)
     assert(self.direct and self.direct >= 35)
-    print(("PASS pair %d | sent %d | decoded %d | phone %d | editor, voice, doors, seats, island, GLB, SMS, pin, call OK")
-        :format(self.slot, self.stats.captured, self.stats.received, self.direct))
+    assert(self.stats.spatial > 0 and self.stats.received - self.stats.spatial >= self.direct)
+    print(("PASS pair %d | sent %d | decoded %d | 3D %d | phone %d | editor, voice, doors, seats, island, GLB, SMS, pin, call OK")
+        :format(self.slot, self.stats.captured, self.stats.received, self.stats.spatial, self.direct))
 end
 
 -- Build the spawn scene before the network clock starts on a cold graphics runner.

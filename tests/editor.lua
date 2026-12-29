@@ -489,7 +489,13 @@ local function gallery()
     press(string.byte("Z"))
     assert(editor.draft.jacket == 3)
     click(gear[4])
-    assert(editor.picker.current == 1 and #editor:layout().groups == 13)
+    local tops = editor:layout().groups
+    assert(editor.picker.current == 1 and #tops == 16)
+    for i, cut in ipairs({68, 80, 88}) do
+        click(editor:layout().groups[13 + i])
+        click(editor:layout().rows[1])
+        assert(editor.picker.draft.top == cut and editor.picker.draft.swimTop == 5)
+    end
     click(editor:layout().groups[4])
     click(editor:layout().rows[1])
     assert(editor.picker.draft.top == 5 and editor.picker.draft.swimTop == 5)

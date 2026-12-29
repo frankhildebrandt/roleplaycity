@@ -26,6 +26,12 @@ return {
             colors = {0x113d39, 0xf6b850, 0xf3e9cf}, slogan = "Wer steckt hinter den Blättern?",
             models = {"Wabenhut · Imkerschleier", "Erlenruf · Blattmaske", "Sprühnebel · Filtermaske"},
         },
+        {
+            name = "Kipplicht", pack = "kaizeug", category = "Kaizeug", first = 22,
+            colors = {0x182338, 0x54ddcd, 0xff8051}, slogan = "Ein Blick. Sechs Rollen.",
+            models = {"Parkett · Domino", "Zinkbiss · Kiefermaske", "Heimspiel · Fangkorb",
+                      "Blauglas · Schweißschirm", "Fallwind · Neoprenmaske", "Flachriff · Schnorchel"},
+        },
     },
     hats = {
         {
@@ -43,6 +49,21 @@ return {
             colors = {0x11283a, 0xff8138, 0x7ce1d2}, slogan = "Vom ersten Funkspruch bis zum letzten Track.",
             models = {"Kielwasser · Rettungshelm", "Gegenwelle · Kopfhörer", "Gratlicht · Berghelm",
                       "Schlagbaum · Kontrollmütze", "Schaumsaum · Surfvisier"},
+        },
+        {
+            name = "Samtbug", pack = "kaizeug", category = "Gesellschaft", first = 38,
+            colors = {0x301c30, 0xe9bc70, 0xffedcd}, slogan = "Heute gehört dir die Loge.",
+            models = {"Premiere · Zylinder", "Kontorzeit · Homburg", "Spätausgabe · Achtteiler", "Etage · Pagenkappe"},
+        },
+        {
+            name = "Kantenlärm", pack = "kaizeug", category = "Straße", first = 42,
+            colors = {0x191925, 0xd8fc52, 0xff5264}, slogan = "Die letzte Bahn ist weg. Gut so.",
+            models = {"Nagelkamm · Punkmütze", "Halbrohr · Skatehelm", "Nachtwelle · Durag", "Restlicht · Stirnlampe"},
+        },
+        {
+            name = "Bordstich", pack = "kaizeug", category = "Am Kai", first = 46,
+            colors = {0x12354a, 0xff8137, 0xfff0d7}, slogan = "Vom Kran bis zur Kante.",
+            models = {"Kranbahn · Bauhelm", "Landgang · Matrosenhut", "Siebener · Wasserballkappe", "Schilfrand · Buschhut"},
         },
     },
 }

@@ -3,6 +3,7 @@ local Armwear = require("games.linden.character.armwear")
 local Mesh = require("games.linden.character.accessories.mesh")
 local bands = require("games.linden.character.accessories.wrist_bands")
 local lotfaden = require("games.linden.character.accessories.lotfaden.wrists")
+local salzgold = require("games.linden.character.accessories.salzgold.wrists")
 local sin, cos, pi = math.sin, math.cos, math.pi
 
 -- Sixteen millimetres up the forearm, with local Z pointing out of the back of the hand.
@@ -100,22 +101,22 @@ local function watch(mesh, depth)
 end
 
 -- The left mount mirrors the rotation. Reverse the sampled contour as well.
-local bracelet = Mesh.cached(function(mesh, look, sleeve, style, sign)
+local bracelet = Mesh.cached(function(mesh, look, sleeve, style, sign, padding)
     local size = contour(look, sleeve, sign)
-    local r = size[9]
+    local r = size[9] + padding
     local function fit(x, y, z, angle)
         local pos = (sign * angle * 8 / pi) % 16
         local i = math.floor(pos)
         local a, b = size[i + 1], size[(i + 1) % 16 + 1]
-        local offset = a + (b - a) * (pos - i) - r
+        local offset = a + (b - a) * (pos - i) - size[9]
         return {x + offset * sin(angle), y, z - offset * cos(angle)}
     end
-    local band = bands[style] or lotfaden[style]
+    local band = bands[style] or lotfaden[style] or salzgold[style]
     if band then
         band(mesh, r, fit, function(a, y, offset)
             return fit((r+offset)*sin(a), y, -(r+offset)*cos(a), a)
         end)
-        if lotfaden[style] and mesh.geometry.smooth then mesh.geometry:smooth(32) end
+        if not bands[style] and mesh.geometry.smooth then mesh.geometry:smooth(32) end
     elseif style == 2 then
         mesh:loft({
             {-11, r-5, r-5}, {-11, r, r, 0x151b21}, {-9, r, r, 0x67696a},
@@ -148,16 +149,18 @@ end)
 -- Separate jackets stop above the mount. Fit new bands to the exposed shirt cuff or bare wrist.
 local cuffs = {[1] = 1, [5] = 5, [6] = 6}
 local function wrist(renderer, pose, look, sleeve, sign, style)
+    if salzgold[style] and Armwear.boxing(look, sign) then return end
     local x, y, z, yaw, pitch, roll = unpack(mounts[look.body])
-    if (bands[style] or lotfaden[style]) and (sleeve == 2 or sleeve == 3) then
+    if style >= 5 and (sleeve == 2 or sleeve == 3) then
         local shirt = look.top == 1 and look.dress == 1 and look.costume == 1 and look.swim == 1
         sleeve = shirt and cuffs[look.outfit] or 4
     end
-    if sleeve == 4 and Armwear.covered(look, sign) then sleeve = 0 end
+    local padding = sleeve == 4 and salzgold[style] and salzgold.allowance(look, sign) or 0
+    if sleeve == 4 and (padding > 0 or Armwear.covered(look, sign)) then sleeve = 0 end
     local left = sign < 0
-    local key = Fit.key(look, left and 1 or 0, sleeve, style)
+    local key = Fit.key(look, left and 1 or 0, sleeve, style, padding)
     local joint = left and "lowerarm_l" or "lowerarm_r"
-    local model = bracelet(look, key, sleeve, style, sign)
+    local model = bracelet(look, key, sleeve, style, sign, padding)
     renderer:attach(model, pose, joint, sign*x, y, z, sign*yaw, pitch, sign*roll)
 end
 
