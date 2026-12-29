@@ -10,7 +10,8 @@ function Style.center(font, text, x, y, size, color)
 end
 
 function Style.accent(group)
-    if group == 3 then return Style.blue end
+    if group == 3 then return 0xffaa98 end
+    if group == 4 then return Style.blue end
     return group == 1 and Style.mint or Style.gold
 end
 

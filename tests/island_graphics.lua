@@ -4,7 +4,7 @@ return function(client, game, capture)
     local me = game.spawn(1, "Frank")
     client.session.players, client.session.id, client.session.count = {me}, 1, 1
     window.resize(1080, 720)
-    for _, group in ipairs({Atlas.stops, Atlas.venues, Atlas.plots}) do
+    for _, group in ipairs(Atlas.groups) do
         for _, target in ipairs(group) do
             assert(game.action(client.world, me, {me}, "travel:" .. target.id))
             capture("insel-" .. target.id)
@@ -23,11 +23,15 @@ return function(client, game, capture)
     client:action("map")
     capture("inselkarte")
     client.hud.map.group, client.hud.map.index = 3, 1
+    capture("rp-orte")
+    client.hud.map.group, client.hud.map.index = 4, 1
     capture("gebaeude")
     client.hud.map.index = #Atlas.venues
     capture("wohnviertel")
     window.resize(560, 420)
     client.hud.map.group, client.hud.map.index = 2, 8
     capture("inselkarte-klein")
+    client.hud.map.group, client.hud.map.index = 3, #Atlas.places
+    capture("rp-orte-klein")
     client.hud:dismiss()
 end

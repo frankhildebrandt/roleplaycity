@@ -2,7 +2,7 @@ local Atlas = require("games.linden.island.atlas")
 local Layout = require("games.linden.map.layout")
 local Style = require("games.linden.map.style")
 local Panel = {}
-local title = {"Orte", "Bauflächen", "Gebäude"}
+local title = {"Orte", "Bauflächen", "RP-Orte", "Gebäude"}
 local route = ("Nord-Süd   %s  ·  ca. %.0f Min."):format(
     Style.distance(Atlas.journey.meters), Atlas.journey.minutes)
 
@@ -19,7 +19,7 @@ local function heading(map, l, over)
     for group, tab in ipairs(l.tabs) do
         local selected = group == map.group
         local color = Style.accent(group)
-        local label = title[group]
+        local label = l.small and group == 2 and "Bauen" or title[group]
         local size = l.small and 14 or 17
         local width = fonts.bold:width(label, size, 0)
         if width > tab.w - 6 then size = size * (tab.w - 6) / width end

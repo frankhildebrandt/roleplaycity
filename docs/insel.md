@@ -1,6 +1,6 @@
 # Lindenholm erkunden und erweitern
 
-**Tab** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen **Orte**, **Bauflächen** und **Gebäude** wechseln. Mit **↑ ↓** wählst du einen Eintrag. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
+**Tab** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen **Orte**, **Bauflächen**, **[RP-Orte](rp-orte.md)** und **Gebäude** wechseln. Mit **↑ ↓** wählst du einen Eintrag. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
 
 Ein Standort aus einem Chat bleibt als rote Markierung erhalten. Die Karte nennt Entfernung und Himmelsrichtung. Die Schnellreise bringt dich zum nächstgelegenen Ankunftspunkt. Öffne mit **Tab** erneut die Karte, um die letzten Meter zu Fuß zurückzulegen. **Entfernen** oder eine andere Zielauswahl löscht die Markierung.
 

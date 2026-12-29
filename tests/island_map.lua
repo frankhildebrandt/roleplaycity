@@ -105,12 +105,26 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
         assert(not map.active and #sent == 2)
     end
     map:open(player)
-    click(layout.tabs[3])
+    step({key = key.left})
+    assert(Layout.groups[map.group] == Atlas.venues)
     step({key = key.up})
     local buildings = Layout.new(map, player)
     click(buildings.rows[#buildings.rows])
     click(buildings.go)
     assert(not map.active and #sent == 3 and sent[3] == "travel:" .. Atlas.venues[#Atlas.venues].id)
+    map:open(player)
+    click(layout.tabs[3])
+    local roleplay = Layout.new(map, player)
+    assert(roleplay.targets == Atlas.places)
+    for _, pin in ipairs(roleplay.pins) do assert(pin.group == map.group) end
+    click(roleplay.rows[1])
+    click(roleplay.go)
+    assert(not map.active and #sent == 4 and sent[4] == "travel:" .. Atlas.places[1].id)
+    for index, target in ipairs(Atlas.places) do
+        map:open(target)
+        assert(Layout.groups[map.group] == Atlas.places and map.index == index)
+        map:cancel()
+    end
     sent = {}
 end
 input, overlay, window.size, window.focused = oldInput, oldOverlay, oldSize, oldFocused

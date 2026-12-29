@@ -4,6 +4,7 @@ local Atlas = {
     extent = 512,
     name = "Lindenholm", bounds = {left = -4100, right = 4100, top = -7100, bottom = 4000},
     roads = Roads.all, journey = Roads.journey, venues = require("games.linden.island.venues"),
+    places = require("games.linden.places.stories"),
     stations = require("games.linden.island.stations").list,
 }
 
@@ -74,8 +75,9 @@ Atlas.reservations = {
     {id = "klint", name = "Klint", x = 420, z = 12000, w = 9200, d = 8200},
 }
 
+Atlas.groups = {Atlas.stops, Atlas.plots, Atlas.places, Atlas.venues}
 Atlas.targets = {}
-for _, list in ipairs({Atlas.stops, Atlas.plots, Atlas.venues}) do
+for _, list in ipairs(Atlas.groups) do
     for _, target in ipairs(list) do
         assert(not Atlas.targets[target.id])
         Atlas.targets[target.id] = target

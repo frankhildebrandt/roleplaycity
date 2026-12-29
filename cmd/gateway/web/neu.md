@@ -1,10 +1,11 @@
-# Fundstücke im Schaufenster
+# Fünf Verabredungen auf Lindenholm
 
-**Neun Looks für die neue Schicht**
-• Annahme mit Kittel und Lesebrille, Waschschicht in Overall und langen Handschuhen oder Wäschetour mit U-Boot-Shirt. Bei Wattfein kannst du direkt loslegen.
-• Am Holzofen der Glutmöwe passen Kochjacke und Ofenmütze. Für den Ofenexpress gibt es ein Bowlinghemd. In der Gaststube sitzt die Latzschürze über einem Jerseykleid.
-• Beim Zweitfaden kannst du zwischen Nähplatz, Tanzprobe und Fundstücke wechseln. Schau dir die Melone, die Knopfkette und die Taschenuhr an.
+**Am Ostkamm, am Silbersee und am Rand der Stadt**
+• Himmelsbogen – Am Gipfelbuch fehlt eine Seite. Wer hat vom Panoramasteg aus die letzte Gruppe am Ostkamm gesehen?
+• Zeltplatz Glutbucht – Am Silbersee ist noch ein Platz am Feuer frei. Nur steht vor dem leeren Zelt schon ein Paar Stiefel.
+• Kommune Wurzelwerk – Zwischen Bauwagen und Gemüsebeeten berät die Kommune, ob sie den Fremden mit der Gitarre aufnimmt.
+• Alte Färberei – Im hinteren Teil der stillgelegten Werkhalle leuchtet das Labor Nachtfalter. Beim Schichtwechsel bleibt ein fremder Koffer zurück.
+• Müllhalde Schrottklippe – Ein Lkw rollt über die Waage am Südhafen. Die Ladung passt nicht zum Lieferschein. Wer unterschreibt die Annahme?
 
-**Deine eigene Kombination**
-• Im Modehaus und im Zweitfaden öffnet K die Anprobe. Umschalt+T führt vom eigenen Entwurf zum letzten neuen Look. Mit T blätterst du vorwärts. Du kannst alle 31 neuen Teile auch einzeln auswählen.
-• Wäsche, Körper und vorhandene Tattoos bleiben beim Wechsel erhalten. Im Studio gibt es zwölf neue Motive, vom Klammerherz bis zur Tanzkarte.
+**Auf der Inselkarte**
+• Öffne mit Tab die Karte, wähle RP-Orte und klicke auf eine der fünf Nummern. Eingabe bringt dich zum Weg vor dem Ziel. Vor Ort gibt es insgesamt 46 Sitzplätze. Die Anzeige an der Waage und das Labor sind Kulissen.

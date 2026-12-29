@@ -24,7 +24,7 @@ return function(objects, origin, light)
         if road.name == "Bogensteig" then markers(objects, road.points) end
     end
     local site = objects:group(origin)
-    local deck = Levels.upper(objects):group(origin)
+    local deck = Levels.storey(objects):group(origin)
     local span = site:place("story_bogen", {})
     local stairs = site:place("motel_freitreppe", {yaw = 180})
     Levels.flight(objects, stairs, 2.625/2, .5, 6.38)

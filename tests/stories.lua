@@ -2,7 +2,6 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 
 local Game = require("games.linden")
 local Atlas = require("games.linden.island.atlas")
-local arrival = require("games.linden.island.arrival")
 local buildings = require("games.linden.island.buildings")
 local targets = require("games.linden.places.stories")
 local plans = require("games.linden.places.stories.sites")
@@ -11,18 +10,14 @@ local walk = require("tests.stories_walk")
 local objects = require("games.linden.placements")({})
 local world = require("engine.world").new(Game.layout.withObjects(objects))
 
--- Test the same arrival allocator even when running the five sites before their map release.
+-- Exercise the registered destinations through the real travel action.
 local function crowd(t)
     local players = {}
-    local registered = Atlas.targets[t.id]
+    assert(Atlas.targets[t.id] == t)
     for id = 1, Game.capacity do
         local p = Game.spawn(id, "Gast")
-        if registered then
-            assert(Game.action(world, p, players, "travel:" .. t.id), t.id)
-            assert(p.yaw == -t.yaw)
-        else
-            p.x, p.z = arrival(world, t, p, players, Game.radius)
-        end
+        assert(Game.action(world, p, players, "travel:" .. t.id), t.id)
+        assert(p.yaw == -t.yaw)
         assert(p.x and not world:blocked(p.x, p.z, Game.radius), t.name)
         assert(world:height(p.x, p.z) > world.terrain.sea+.18, t.id)
         assert(math.abs(p.x-t.x) < 11 and math.abs(p.z-t.z) < 11)

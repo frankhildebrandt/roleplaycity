@@ -1,5 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
-local Layout = {groups = {Atlas.stops, Atlas.plots, Atlas.venues}}
+local Layout = {groups = Atlas.groups}
 Layout.__index = Layout
 
 local bounds = Atlas.bounds
@@ -138,8 +138,10 @@ function Layout.new(map, player)
     rows(self, map, rowsY)
     self.px, self.py = self:point(player)
     pins(self, map.group, true)
-    for group = 1, #Layout.groups do
-        if group ~= map.group then pins(self, group, false) end
+    if targets ~= Atlas.places then
+        for group, items in ipairs(Layout.groups) do
+            if group ~= map.group and items ~= Atlas.places then pins(self, group, false) end
+        end
     end
     return self
 end
