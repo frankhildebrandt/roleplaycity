@@ -12,6 +12,7 @@ local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Corners = require("games.linden.scenery.corners")
+local Cape = require("games.linden.places.cape.world")
 local Gardens = require("games.linden.scenery.gardens")
 local Traces = require("games.linden.scenery.traces")
 local Walkways = require("games.linden.walkways.draw")
@@ -59,6 +60,7 @@ function Scenery.tile(cell, detail)
         City.draw(g, cell, detail)
         Coast.draw(g, cell, detail)
         Corners.draw(g, cell, detail)
+        if cell.cape then cell.cape:draw(g, detail, cell.x, cell.z) end
         Gardens.draw(g, cell, detail)
         Walkways.tile(g, cell, detail)
         for _, b in ipairs(cell.buildings) do
@@ -117,6 +119,7 @@ function Scenery.lights(renderer, tiles, climate)
         if cell.station then Stations.lights(renderer, cell.station, power) end
         City.glow(renderer, cell, power)
         Corners.lights(renderer, cell, power)
+        if cell.cape and power > 0 then Cape.lights(renderer, cell.cape, power) end
         Walkways.lights(renderer, cell, power)
         for _, site in ipairs(cell.venues or {}) do
             if owns(cell, site) then site.lights(renderer) end
@@ -131,6 +134,7 @@ function Scenery.labels(fonts, cell, open, world)
         City.label(fonts, cell)
         Coast.label(fonts, cell)
         Corners.label(fonts, cell)
+        if cell.cape then Cape.labels(fonts, cell.cape) end
         Walkways.label(fonts, cell)
         for _, b in ipairs(cell.buildings) do Buildings.label(fonts, b, cell.x + b.x, cell.z + b.z) end
         for _, plot in ipairs(cell.plots) do Plots.label(fonts, cell, plot) end

@@ -125,6 +125,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               venues environment station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity editor motion steering animation_turns idle playback audio sound network contacts phone capacity
               look lookout activation corners nature materials facades visibility accessories cosmetics doors profiles economy
+              cape
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion prop_catalog gestures
               avenue_crowns sea gardens alleys influence

@@ -1,6 +1,7 @@
 local Atlas = require("games.linden.island.atlas")
 local Alleys = require("games.linden.island.alleys")
 local Corners = require("games.linden.island.corners")
+local Cape = require("games.linden.places.cape.world")
 local Gardens = require("games.linden.island.gardens")
 local Forecourts = require("games.linden.island.forecourts")
 local Terrain = require("games.linden.island.terrain")
@@ -64,6 +65,7 @@ local function touches(site, x, z, pad)
 end
 
 local function clear(x, z, radius)
+    if not Cape.clear(x, z, radius) then return false end
     if not Corners.clear(x, z, radius) or Forecourts.paved(x, z, radius + 1.5) then return false end
     if not Gardens.clear(x, z, radius) then return false end
     if (x < -3598 and x > -3702 and z > -763 and z < -674)
@@ -133,6 +135,7 @@ function Island.populate(cell, objects)
     Lookout.populate(cell)
     walkways(cell)
     Corners.populate(cell)
+    Cape.populate(cell)
     Gardens.populate(cell)
     StationParts.populate(cell)
     Nature.populate(cell, Terrain, function(px, pz, radius)

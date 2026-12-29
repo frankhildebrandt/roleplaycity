@@ -5,6 +5,7 @@ local Forecourts = require("games.linden.island.forecourts")
 local Lanes = require("games.linden.island.lanes")
 local Streets = require("games.linden.island.streets.plan")
 local Buildings = require("games.linden.scenery.buildings")
+local Cape = require("games.linden.places.cape.world")
 local skyline = require("games.linden.island.buildings")
 local Sea = require("games.linden.scenery.sea")
 local exposure = require("games.linden.island.exposure")
@@ -59,6 +60,7 @@ local function crown(g, x, y, z, seed, step)
     if pick > 0.78 then return end
     local w, h = math.min(step * 0.73, 7.5), 10 + pick * 11
     local u, v = x + w * (pick - 0.5), z + w * ((pick * 3.37) % 1 - 0.5)
+    if not Cape.clear(u, v, w) then return end
     g:tube(u, y - 1.4, v, u, y + h, v, w, 0, 4, Materials.needles + (pick < 0.36 and 0x2d5945 or 0x406342))
 end
 
@@ -106,6 +108,7 @@ function Ground.patch(p)
                 Stations.draw(g, {x = 0, z = 0}, site, 3)
             end
         end
+        Cape.horizon(g, p)
         for _, b in ipairs(skyline) do
             if b.x >= p.x and b.x < p.x + p.size and b.z >= p.z and b.z < p.z + p.size then
                 Buildings.draw(g, b, 3)
