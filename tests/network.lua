@@ -10,11 +10,13 @@ local function connect(name)
     return Session.new(Game, {host = address, port = server.host:port(), name = name})
 end
 local a, b = connect("Anna"), connect("Ben")
-local sent = opus.Encoder.new():encode(Signal.frame(24))
-local received = 0
+local encoder = opus.Encoder.new()
+local pending, seed = {}, 24
 local function receive(id, gain, bytes)
-    assert(id == a.id and gain > 0.5 and bytes == sent)
-    received = received + 1
+    assert(id == a.id and gain > 0.5)
+    local burst = assert(pending[bytes], "Unexpected, duplicated or out-of-range voice frame")
+    pending[bytes] = nil
+    burst.count = burst.count + 1
 end
 
 local function await(condition)
@@ -30,13 +32,27 @@ local function await(condition)
     error("Network timeout")
 end
 
+-- Exercise a short stream at the real cadence. ENet may drop a datagram even on loopback.
+local function speak(audible)
+    local burst = {count = 0}
+    for _ = 1, 3 do
+        seed = seed + 1
+        local packet = encoder:encode(Signal.frame(seed))
+        if audible then pending[packet] = burst end
+        a:voice(packet)
+        local nextFrame = clock.now() + 0.020
+        await(function() return clock.now() >= nextFrame end)
+    end
+    if audible then await(function() return burst.count >= 2 end) end
+end
+
 await(function() return a.count == 2 and b.count == 2 end)
 assert(a.id ~= b.id and a.players[b.id].name == "Ben")
-a:voice(sent)
+speak(true)
 a:action("wave")
 a:move(0, -1, false)
 local before = a.players[a.id].z
-await(function() return received == 1 and b.players[a.id].state.wave > 0 and b.players[a.id].z < before end)
+await(function() return b.players[a.id].state.wave > 0 and b.players[a.id].z < before end)
 local first, second = server.sim.players[a.id], server.sim.players[b.id]
 first.x, first.z, second.x, second.z = -2.1, -2.6, -5.4, -2.6
 a:move(0, 0, false)
@@ -45,8 +61,7 @@ a:action("use")
 b:action("use")
 await(function() return a.players[b.id].state.sitting and b.players[a.id].state.sitting end)
 assert(first.yaw > 0 and second.yaw < 0 and first.state.sitting and second.state.sitting)
-a:voice(sent)
-await(function() return received == 2 end)
+speak(true)
 local editor
 if not dedicated then
     editor = require("games.linden.editor").new({name = "Anna", hidden = true}, {})
@@ -97,15 +112,13 @@ a:action("travel:kap")
 await(function()
     return a.players[a.id].z < -6500 and not a.players[b.id] and not b.players[a.id]
 end)
-a:voice(sent)
+speak(false)
 local silence = server.sim.tick
 await(function() return server.sim.tick > silence + 9 end)
-assert(received == 2, "Voice leaked across the island")
 b:action("travel:kap")
 await(function() return a.players[b.id] and b.players[a.id] end)
 assert(b.players[a.id].state.look == code and b.players[b.id].z < -6500)
-a:voice(sent)
-await(function() return received == 3 end)
+speak(true)
 
 -- After travelling together both clients can operate the same cell door from either side.
 local gate = server.sim.world.objects.polizeiDoors[2]
