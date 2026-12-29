@@ -41,8 +41,8 @@ return function(objects)
     end
     local bench = objects.library.wald_rangbank
     bench.seats = bench.seats or {{x = -.485, z = .062}, {x = .485, z = .062}}
-    objects.woodland = {}
+    objects.places = objects.places or {}
     for _, plot in ipairs(Grounds.sites) do
-        objects.woodland[#objects.woodland+1] = place(objects, plot)
+        objects.places[#objects.places+1] = place(objects, plot)
     end
 end

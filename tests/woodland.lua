@@ -1,6 +1,5 @@
 local Game = require("games.linden")
 local Atlas = require("games.linden.island.atlas")
-local arrival = require("games.linden.island.arrival")
 local Lanes = require("games.linden.island.lanes")
 local Stations = require("games.linden.island.stations")
 local Walk = require("tests.woodland_walk")
@@ -14,12 +13,8 @@ local function arrivals(t, reachable)
     local visitors = {}
     for id = 1, Game.capacity do
         local p = Game.spawn(id, "Guest")
-        if Atlas.targets[t.id] then
-            assert(Atlas.targets[t.id] == t and Game.action(world, p, visitors, "travel:" .. t.id), t.id)
-            assert(p.yaw == -t.yaw)
-        else
-            p.x, p.z = arrival(world, t, p, visitors, Game.radius)
-        end
+        assert(Atlas.targets[t.id] == t and Game.action(world, p, visitors, "travel:" .. t.id), t.id)
+        assert(p.yaw == -t.yaw)
         assert(p.x and not world:blocked(p.x, p.z, Game.radius) and world:height(p.x, p.z) > Terrain.sea)
         assert(Lanes.nearest(p.x, p.z) > Game.radius and not world.vehicles:blocked(p.x, p.z, Game.radius))
         for _, other in ipairs(visitors) do
@@ -112,9 +107,9 @@ local function check(site)
 end
 
 local ids = {}
-assert(#targets == 5 and #world.objects.woodland == #targets)
+assert(#targets == 5)
 Walk.trails(world)
-for i, site in ipairs(world.objects.woodland) do
+for i, site in ipairs(require("tests.place_sites")(world, targets)) do
     assert(targets[i] == site.target and not ids[site.target.id])
     ids[site.target.id] = true
     check(site)
