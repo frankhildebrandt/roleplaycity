@@ -37,6 +37,10 @@ struct Frame
     float emission;
     float polish;
     float haloFade;
+    float4x4 previousView;
+    float2 jitter;
+    float previousTime;
+    float tracking;
     float4 contact[64];
 };
 

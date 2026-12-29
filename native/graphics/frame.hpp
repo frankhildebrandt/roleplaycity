@@ -29,6 +29,9 @@ struct Frame {
     int contactCount, pass;
     Vector4 skylight;
     float linearTarget, emission, polish, haloFade;
+    float16 previousView;
+    Vector2 jitter;
+    float previousTime, tracking;
     std::array<Vector4, 2 * contactLimit> contact;
 };
 static_assert(offsetof(Frame, contact) % sizeof(Vector4) == 0 && sizeof(Frame) % sizeof(Vector4) == 0);

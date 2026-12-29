@@ -16,6 +16,7 @@ uniform vec4 detail;
 uniform int surface;
 uniform float soak;     // how wet the whole figure is
 out vec4 finalColor;
+#include "motion.glsl"
 vec3 position;
 float wetness = 0.0;     // share of water on this point, set by soakSurface()
 
@@ -181,6 +182,7 @@ void addLamp(LampRay ray, vec3 base, vec3 n, vec3 v, float pore, inout vec3 tota
 }
 
 void main() {
+    recordMotion(true);
     setDaylight();
     position = offset + origin;
     float opacity;

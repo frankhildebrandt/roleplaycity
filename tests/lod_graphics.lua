@@ -150,7 +150,7 @@ local function resize(width, height)
 end
 
 resize(560, 420)
-panel(2, 5, "uebergang")
+panel(2, 6, "uebergang")
 panel(1, 4, "detaildistanz-klein")
 panel(1, 1, "ultra-klein", 4)
 panel(3, 5, "material-klein", 4)

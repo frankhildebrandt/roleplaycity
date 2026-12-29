@@ -14,7 +14,9 @@ Options.pages = {
         {"reflections", "Spiegelungen", {"Aus", "Normal", "Hoch", "Ultra"}, 2, "Spiegelbilder auf nassen Straßen mit bis zu 1920 Pixeln Breite"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°", "78°", "83°", "88°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "144", "165", "180", "240", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
+        {"scale", "Renderauflösung", {"67 %", "77 %", "100 %", "150 %"}, 3, "Weniger ist schneller, am besten mit TAA"},
     }, {
+        {"antialias", "Kantenglättung", {"Aus", "FXAA", "SMAA", "TAA"}, 2, "SMAA hält Kanten am schärfsten, TAA steht am ruhigsten"},
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein", "Ultra"}, 2, "Feine Schatten an Kanten und Füßen"},
         {"occlusion", "Umgebungsschatten", switch, 2, "Tiefe in Ecken, Falten und Nischen, braucht den Bildaufbau HDR"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
@@ -52,7 +54,7 @@ local saved = {
     "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
     "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
     "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition", "vision", "textures", "shadow",
-    "occlusion", "clouds",
+    "occlusion", "clouds", "antialias", "scale",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -118,7 +120,8 @@ function Options.graphics(values)
         lod = 0.5 + values.lod * 0.25, transition = ({0, 0.16, 0.32, 0.55, 0.85})[values.transition],
         fov = 43 + values.fov * 5, limit = ({30,60,90,120,144,165,180,240,0})[values.limit],
         motion = ({0, 0.35, 0.60, 0.92, 1})[values.motion], focus = ({0, 0.33, 0.56, 0.87, 1})[values.focus],
-        rays = values.rays - 1, calm = values.vision == 1,
+        rays = values.rays - 1, antialias = values.antialias - 1,
+        scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,

@@ -13,11 +13,14 @@ enum class Program { background, world, canopy, transition, depth, cover, person
 inline constexpr auto displayFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 inline constexpr auto lightFormat = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
 
+inline constexpr auto motionFormat = SDL_GPU_TEXTUREFORMAT_R16G16_FLOAT;
+
 struct Target {
     SDL_GPUTextureFormat color = displayFormat;
     SDL_GPUTextureFormat depth = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
     SDL_GPUSampleCount samples = SDL_GPU_SAMPLECOUNT_1;
     bool clamp = false;
+    bool motion = false; // a second target takes how far every surface moved
 
     auto operator<=>(const Target&) const = default;
 };

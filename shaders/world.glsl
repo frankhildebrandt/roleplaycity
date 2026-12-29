@@ -14,6 +14,7 @@ uniform int surface;
 out vec4 finalColor;
 vec3 position;
 
+#include "motion.glsl"
 #include "light.glsl"
 #include "daylight.glsl"
 #include "shadows.glsl"
@@ -112,6 +113,7 @@ void main() {
         if ((pixel < abs(lodStep) - 1.0) != (lodStep > 0.0)) discard;
     }
 #endif
+    recordMotion(surface != 13);
     position = offset + origin;
     setDaylight();
     if (submerged() && (tagged(0x08) || tagged(0x07))) {

@@ -4,6 +4,11 @@
 #include <cstdint>
 
 namespace rpc::gpu {
+struct Extent {
+    uint32_t w, h;
+    bool operator==(const Extent&) const = default;
+};
+
 // The game owns one window. Hidden and visible windows render to the same SDR target.
 SDL_GPUDevice* device();
 SDL_GPUCommandBuffer* commands();

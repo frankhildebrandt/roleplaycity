@@ -15,6 +15,14 @@ vec3 smoothEdge(vec2 uv, vec2 pixel, vec3 center) {
     return luma(outer) < low || luma(outer) > high ? inner : outer;
 }
 
+// Give back the detail that an average of many frames loses. The neighbours bound it, so no bright rims appear.
+vec3 crisp(vec2 uv, vec2 pixel, vec3 center) {
+    vec3 n = colorAt(uv + vec2(0.0, pixel.y)), s = colorAt(uv - vec2(0.0, pixel.y));
+    vec3 e = colorAt(uv + vec2(pixel.x, 0.0)), w = colorAt(uv - vec2(pixel.x, 0.0));
+    vec3 low = min(center, min(min(n, s), min(e, w))), high = max(center, max(max(n, s), max(e, w)));
+    return clamp(center + 0.25 * (4.0 * center - n - s - e - w), low, high);
+}
+
 // Reproject the current surface into the previous camera. Bound the shutter trail in pixels.
 vec2 motionPixels(vec2 uv, vec3 position, vec2 size) {
     if (lens.x <= 0.0) return vec2(0.0);
@@ -42,7 +50,7 @@ vec3 lensColor(vec2 uv, vec3 position, vec2 size) {
     float defocus = smoothstep(0.08, 0.95, min(focus, 6.0) * abs(power - 1.0 / depth));
     float radius = lens.y * min(5.0, size.y * 0.004) * defocus;
     if (radius < 0.35 && dot(motion, motion) < 0.49)
-        return antialias ? smoothEdge(uv, 1.0 / size, center) : center;
+        return antialias == 0 ? center : antialias == 1 ? smoothEdge(uv, 1.0 / size, center) : crisp(uv, 1.0 / size, center);
 
     const vec2 disc[6] = vec2[6](vec2(0.21, 0.42), vec2(-0.91, 0.32), vec2(0.63, -0.25),
                                 vec2(-0.25, -0.81), vec2(0.32, -0.54), vec2(0.76, 0.53));

@@ -11,7 +11,7 @@ uniform mat4 previousClip;
 uniform vec3 lens; // shutter fraction, defocus strength, focal distance in metres
 uniform vec3 lightDirection;
 uniform int rayCount;
-uniform bool antialias;
+uniform int antialias; // 0 keeps the picture, 1 smooths its edges, 2 sharpens what several frames blurred
 uniform bool lightBlur; // the film collected light, so blur it as light too
 uniform bool entranced; // the player is intoxicated, the next three describe how
 uniform vec4 drift;     // roll in radians, distance to a second image, depth and phase of the ripple

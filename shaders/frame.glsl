@@ -19,6 +19,10 @@ layout(std140) uniform Frame {
     float emission;         // strength of parts that glow on their own
     float polish;           // strength of highlights on dry surfaces
     float haloFade;         // share of the halo around a lamp that the bloom replaces
+    mat4 previousView;      // the viewProjection of the last frame, for positions relative to the current origin
+    vec2 jitter;            // shift of this frame in clip space
+    float previousTime;
+    float tracking;         // one when the pass records how far everything moved
     vec4 contact[64];
 };
 

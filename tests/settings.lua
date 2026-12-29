@@ -180,6 +180,14 @@ assert(beforeShade.occlusion == 2 and beforeShade.clouds == 2)
 beforeShade.occlusion, beforeShade.clouds = 1, 1
 local bare = Options.graphics(Options.read(Options.pack(beforeShade))).film
 assert(not bare.occlusion and not bare.clouds and bare.hdr)
+-- A profile saved before the edge filters keeps FXAA and draws every pixel.
+local beforeEdges = Options.read(Options.pack(beforeShade):sub(1, 31))
+assert(beforeEdges.occlusion == 1 and beforeEdges.clouds == 1)
+local plain = Options.graphics(beforeEdges)
+assert(plain.antialias == 1 and plain.scale == 1)
+beforeEdges.antialias, beforeEdges.scale = 4, 1
+local upscaled = Options.graphics(Options.read(Options.pack(beforeEdges)))
+assert(upscaled.antialias == 3 and upscaled.scale == 0.67)
 step(key.escape)
 step("L")
 step(key.escape)

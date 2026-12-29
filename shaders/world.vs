@@ -14,6 +14,11 @@ out vec4 tint;
 out vec2 uv;
 out vec2 secondary;
 flat out float lodStep;
+#ifdef RPC_GPU
+out vec3 former;
+#else
+vec3 former;
+#endif
 
 // Drops fall along a fixed column. Expand each one to a narrow triangle facing the camera.
 vec3 raindrop() {
@@ -48,13 +53,14 @@ vec4 spray() {
     return vec4(point - origin, (0.80 - 0.60 * seed) * power * smoothstep(0.0, 0.15, age) * (1.0 - age));
 }
 
-// Rooted bending follows the same gust front as loose hair. Texture projection stays in rest space.
-vec2 wind(vec3 point) {
+// Rooted bending follows the same gust front as loose hair. Texture projection stays in rest space, so the former
+// place of a plant differs from it only by what the wind changed.
+vec2 wind(vec3 point, float seconds) {
     vec2 root = vertexTexCoord + model[3].xz + origin.xz;
-    float phase = dot(root, vec2(0.044, -0.013)) + 1.49 * time;
-    float gust = 0.65 + 0.22 * sin(phase) + 0.13 * sin(1.73 * phase - 0.8 * time);
+    float phase = dot(root, vec2(0.044, -0.013)) + 1.49 * seconds;
+    float gust = 0.65 + 0.22 * sin(phase) + 0.13 * sin(1.73 * phase - 0.8 * seconds);
     float speed = gust * (0.32 + 0.25 * weather.x + 0.43 * weather.y);
-    float ripple = sin(dot(point - model[3].xyz, vec3(2.7, 1.31, 4.4)) + phase + 3.3 * time);
+    float ripple = sin(dot(point - model[3].xyz, vec3(2.7, 1.31, 4.4)) + phase + 3.3 * seconds);
     return vertexTexCoord2.x * speed * vec2(-0.96 + 0.03 * ripple, 0.28 + 0.09 * ripple);
 }
 
@@ -65,11 +71,14 @@ void main() {
         if (abs(packedStep) >= 2.0) lodStep = packedStep - sign(packedStep);
     }
     vec3 point = surface == 13 ? raindrop() : placedPosition();
+    former = tracking > 0.0 && surface == 0 ? vec3(formerModel * vec4(vertexPosition, 1.0)) : point;
     normal = surface == 12 ? turn(vertexNormal, placedRotation())
                            : (surface == 13 ? vertexNormal : mat3(model) * vertexNormal);
     if (surface == 0 && pass == 0 && int(vertexColor.a * 255.0 + 0.5) == 0x07) {
         float away = length(point.xz + origin.xz - eye.xz);
         point.y += seaHeight(point.xz + origin.xz, max(-vertexTexCoord.x, 0.0), vertexColor.b, away);
+        // The sea follows the camera, but its waves stay in place.
+        former = point;
     }
     tint = vertexColor;
     if (surface == 13 && vertexTexCoord2.y >= 2.0) {
@@ -80,7 +89,9 @@ void main() {
     offset = point;
     uv = vertexTexCoord;
     if (surface == 0 && vertexTexCoord2.y == -4.0) {
-        if (pass == 0) point.xz += wind(point);
+        vec2 bend = pass == 0 ? wind(point, time) : vec2(0.0);
+        if (tracking > 0.0) former.xz += wind(point, previousTime) - bend;
+        point.xz += bend;
         // A plant's root is only needed for wind. Pass triangle coordinates on to the foliage mask.
         int corner = gl_VertexID % 3;
         uv = vec2(corner == 1, corner == 2);

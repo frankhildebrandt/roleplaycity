@@ -40,7 +40,7 @@ bool ScreenPass::draw(SDL_GPUTexture* output, std::span<const SDL_GPUTextureSamp
                       std::span<SDL_GPUBuffer* const> buffers) const {
     SDL_GPUColorTargetInfo target{};
     target.texture = output;
-    target.load_op = additive ? SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_DONT_CARE;
+    target.load_op = additive ? SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_CLEAR;
     target.store_op = SDL_GPU_STOREOP_STORE;
     auto* pass = SDL_BeginGPURenderPass(commands(), &target, 1, nullptr);
     if (!pass) {

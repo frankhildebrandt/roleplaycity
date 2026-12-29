@@ -106,6 +106,32 @@ Gemessen mit `check3d effekte gross 3` als Mittel der Medianwerte aus zwölf Sze
 
 Die [Sicht unter Rausch](rausch.md) läuft im selben Nachbearbeitungsschritt und gilt nur für die eigene Figur.
 
+## Kanten und Renderauflösung
+
+**O → Effekte → Kantenglättung** bietet vier Stufen. Den Fehler misst [`antialias`](../tests/antialias.lua) an schrägen Streifen gegen ein Bild mit neun Proben pro Pixel. 0 wäre exakt. Unruhige Pixel zählt `flicker all` an 35 Orten.
+
+| Stufe | Wirkung | Fehler im Stand | Fehler beim Gehen | Unruhige Pixel | Mehraufwand zu FXAA |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Aus | Harte Kanten | 1,43 | 1,43 | – | keiner |
+| FXAA | Voreinstellung, macht feine Schrift etwas weicher | 1,12 | 1,12 | 173 | – |
+| SMAA | Erkennt Kantenformen und lässt Schrift scharf | 0,66 | 0,66 | 289 | +0,3 ms |
+| TAA | Sammelt mehrere leicht versetzte Bilder, auch Laub und Muster stehen ruhig | 0,79 | 1,33 | 1 | +0,7 bis +0,85 ms |
+
+[temporal.fs](../shaders/temporal.fs) sammelt im Stand bis zu zehn Bilder und in Bewegung drei. Jede Fläche meldet dafür, wo sie im letzten Bild war. Figuren, Fahrzeuge, Türen und Pflanzen im Wind ziehen deshalb nicht nach. Ein Lua-Skript muss dafür nichts tun, [trails.cpp](../native/gpu/trails.cpp) merkt sich die letzte Lage. Auf ruhendem Boden erscheint ein wandernder Schatten etwas verzögert, nach vier Bildern zu 86 Prozent. Regen und Gischt haben keinen festen Platz und werden kaum gesammelt.
+
+**O → Grafik → Renderauflösung** zeichnet die Szene mit 67, 77, 100 oder 150 Prozent der Pixel je Seite. Menüs und die Figur in der Anprobe behalten die volle Auflösung. TAA setzt das kleinere Bild in voller Größe zusammen: Bei 67 Prozent liegt der Fehler mit 1,12 so niedrig wie bei FXAA mit allen Pixeln. FXAA erreicht dort 1,96. Mit 150 Prozent werden die Kanten in jeder Stufe außer SMAA genauer.
+
+| Bildzeit bei 2.560 × 1.600 | `kai-mittag` | `personen-nacht` |
+| --- | ---: | ---: |
+| FXAA, 100 % | 4,14 ms | 6,13 ms |
+| SMAA, 100 % | 4,43 ms | 6,41 ms |
+| TAA, 100 % | 4,86 ms | 6,98 ms |
+| TAA, 77 % | 3,81 ms | 5,52 ms |
+| TAA, 67 % | 3,30 ms | 4,90 ms |
+| FXAA, 150 % | 7,80 ms | 11,05 ms |
+
+Gemessen mit `check3d effekte gross 2 <Szene>` und allen Effekten auf einem M5 Pro mit Metal. Die OpenGL-Referenz kennt nur ihre eigene Glättung und ignoriert beide Einstellungen.
+
 ## Schatten und Himmelslicht
 
 Die Sonne wirft Schatten in drei Lagen von 40, 150 und 620 m Breite. Die nahe Lage entsteht in jedem Bild neu und enthält auch Figuren und Türblätter. Die beiden weiten zeigen nur die Umgebung. Pro Bild erneuert der Client höchstens eine davon.
@@ -202,6 +228,8 @@ Im Fahrtest mit Ultra dauerten 19 von 6600 Bildern länger als 16,7 ms. Das lang
 ./build/roleplaycity check3d timing gross 4
 ./build/roleplaycity check3d stream alle 4 gross
 ./build/roleplaycity check3d effekte gross 3
+./build/roleplaycity check3d antialias
+RPC_EDGES=3 RPC_SCALE=0.67 ./build/roleplaycity check3d flicker all
 ./build/roleplaycity check3d polish
 ./build/roleplaycity check3d surroundings
 RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai

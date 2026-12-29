@@ -15,11 +15,19 @@ local variants = {
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
     {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds"},
 }
+-- The edge filters and resolutions are measured with every effect, as they are played.
+for _, step in ipairs({{"aus", 0, 1}, {"smaa", 2, 1}, {"taa", 3, 1}, {"taa 77 %", 3, 0.77}, {"taa 67 %", 3, 0.67},
+                       {"fxaa 150 %", 1, 1.5}}) do
+    local variant = {unpack(variants[12])}
+    variant[1], variant.edges, variant.scale = "alles " .. step[1], step[2], step[3]
+    table.insert(variants, variant)
+end
 
 local function configure(client, values, variant)
     local graphics = Options.graphics(values)
     for name in pairs(graphics.film) do graphics.film[name] = false end
     for i = 2, #variant do graphics.film[variant[i]] = true end
+    graphics.antialias, graphics.scale = variant.edges or 1, variant.scale or 1
     client.scene:configure(graphics)
 end
 

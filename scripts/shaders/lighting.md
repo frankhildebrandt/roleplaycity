@@ -6,18 +6,18 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 1456 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 1536 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
 |---|---|---|---|---|
-| world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 48 | Szene oder Spiegelbild |
-| world.vs | transition.fs | Frame, Draw 2128 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
-| world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
-| caster.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
-| caster.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
-| person.vs | person.fs | Frame, Placement 96, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
-| person.vs | depth.fs | Frame, Placement 96, Draw 3600 | keine | Tiefe ohne Alphatest |
+| world.vs | world.fs | Frame, Draw 2192 | Frame, Draw 48 | Szene oder Spiegelbild |
+| world.vs | transition.fs | Frame, Draw 2192 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
+| world.vs | canopy.fs | Frame, Draw 2192 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
+| caster.vs | cover.fs | Frame, Draw 2192 | Draw 16 | RG16_FLOAT und Tiefe |
+| caster.vs | depth.fs | Frame, Draw 2192 | keine | Tiefe |
+| person.vs | person.fs | Frame, Placement 160, Former 3600, Draw 3600 | Frame, Draw 64 | Szene, Studio oder maskierter Schatten |
+| person.vs | depth.fs | Frame, Placement 160, Former 3600, Draw 3600 | keine | Tiefe ohne Alphatest |
 | glow.vs | glow.fs | Frame | Frame | Szene, Dreiecksstreifen |
 | screen.vs | bake.fs | keine | Draw 16 | Material und Relief |
 | screen.vs | skylight.fs | keine | Draw 16 | vier benachbarte Höhen pro Durchlauf |
@@ -27,14 +27,17 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | occlusion.fs | keine | Draw 48 | RGBA16_FLOAT in halber Größe |
 | screen.vs | occlusion_blur.fs | keine | keine | RGBA16_FLOAT in halber Größe |
 | screen.vs | film.fs | keine | Draw 64 | RGBA8_UNORM, danach post.fs |
-| screen.vs | post.fs | keine | Draw 176 | SDR |
+| screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
+| screen.vs | smaa_blend.fs | keine | Draw 16 | RGBA8_UNORM, danach post.fs |
+| screen.vs | temporal.fs | keine | Draw 16 | RGBA16_FLOAT in Fenstergröße, danach post.fs, nur mit TAA |
+| screen.vs | post.fs | keine | Draw 224 | SDR |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | keine | HUD oder Schilder |
 
 - Für `Frame` bleibt die Feldfolge aus `frame.glsl`. `pass` ist 0 für die Welt samt Spiegelbild,
   1 für Schatten und Abdeckung, 2 für das Studio und 3 für das Studio mit Schatten.
-- `world.vs` und `caster.vs` erhalten `model` bei 0, `surface` bei 64 und `placement[128]` bei 80.
-  Der Renderer schreibt den 80-Byte-Kopf und nur für Oberfläche 12 die tatsächlich gezeichneten Instanzen.
+- `world.vs` und `caster.vs` erhalten `model` bei 0, `surface` bei 64, `formerModel` bei 80
+  und `placement[128]` bei 144. Der Renderer schreibt den 144-Byte-Kopf und nur für Oberfläche 12 die tatsächlich gezeichneten Instanzen.
   Jede Instanz erhält zwei `vec4` mit Weltposition und Maßstab sowie normiertem Quaternion
   in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
   0, `glow` bei 16, `surface` bei 28 und `body` bei 32. `body` enthält Rauheit, Metall, Stärke der
@@ -43,8 +46,9 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   Statische Instanzen drehen sich nur um die Hochachse. In ihrem freien Quaternionfeld x
   codiert der Renderer die Maske mit Betrag 2 bis 3. Der Shader setzt x vor der Drehung
   auf 0 zurück. Alte und neue Stufe teilen sich komplementäre Pixel im Hauptbild.
-- `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16 und `matModel` bei 32.
-  Slot 2 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16.
+- `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16, `matModel` bei 32
+  und `formerModel` bei 96. Slot 3 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16,
+  Slot 2 dieselben Werte aus dem vorigen Bild. Ohne TAA liest sie niemand, dann genügen dort 16 Byte.
   In `person.fs` liegen `colDiffuse`, `detail`, `surface`, `soak` und `blend`
   bei 0, 16, 32, 36 und 48. `soak` ist die Nässe der ganzen Figur. Für maskierte Schatten mit `pass = 1` nur Tiefe schreiben. Auch dann
   gültige Ressourcen binden. Als Ersatz für ein gerade beschriebenes Ziel eine separate
@@ -171,5 +175,21 @@ auch Storage-Flags ausgeschlossen. Bei MSAA-Farbe braucht der Postprozess separa
 Versatz der Augenpositionen, vorige Rotation und vorige Projektion zum vorigen Clipraum.
 `lens` bei 128 enthält Verschlussanteil, Unschärfe und Fokusdistanz. `lightDirection` bei 144
 ist die Lichtrichtung im Blickraum, `int rayCount` bei 156 die Kontaktqualität und
-`uint32_t antialias` bei 160 der FXAA-Schalter. Der Shader rechnet mit nach oben wachsendem Y
+`int antialias` bei 160 die Kantenbehandlung: 0 keine, 1 FXAA, 2 Nachschärfen nach TAA. Der Shader rechnet mit nach oben wachsendem Y
 und berücksichtigt für die Kontaktnormalen die umgekehrte Bildschirmableitung.
+
+## Bewegung und gesammelte Bilder
+
+Mit TAA hat die Szene ein zweites Farbziel in RG16_FLOAT. `recordMotion` aus `motion.glsl` schreibt dort, um welchen
+Anteil des Bilds sich eine Fläche seit dem letzten Bild bewegt hat, nach rechts und nach oben. Der Löschwert ist 0.
+Regen und Gischt schreiben einen Wert außerhalb des Bilds. Himmelsgrund und Lichthöfe lassen das Ziel per
+Schreibmaske stehen, Schilder haben kein zweites Ziel. Das Spiegelbild und das Studio zeichnen ohne Bewegung.
+
+`previousView` bei 432 in `Frame` führt von Positionen relativ zum aktuellen `origin` zum vorigen Clipraum. `jitter`
+bei 496 ist der Versatz des Bilds im Clipraum, `previousTime` bei 504 die vorige Zeit für Wind und `tracking` bei 508
+der Schalter. `viewProjection` enthält den Versatz, `previousView` nicht. `offset` bleibt in Ruhelage, deshalb enthält
+`former` bei Pflanzen nur den Unterschied zwischen beiden Windständen.
+
+`temporal.fs` liest Bild, Bewegung und Tiefe nearest und den Verlauf linear. `shift` bei 0 ist der Versatz als Anteil
+des Bilds, `patience` bei 8 die Höchstzahl gesammelter Bilder und `fresh` bei 12 verwirft den Verlauf. Alpha zählt die
+gesammelten Bilder. Der Verlauf hat immer Fenstergröße, Bild, Bewegung und Tiefe die der Szene.

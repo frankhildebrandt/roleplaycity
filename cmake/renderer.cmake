@@ -41,6 +41,9 @@ else()
         native/gpu/targets.cpp
         native/gpu/recorder.cpp
         native/gpu/screen_pass.cpp
+        native/gpu/smaa.cpp
+        native/gpu/temporal.cpp
+        native/gpu/trails.cpp
         native/gpu/samplers.cpp
         native/gpu/renderer.cpp
     )

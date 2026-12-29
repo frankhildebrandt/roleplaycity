@@ -106,6 +106,14 @@ class Renderer {
         scene().targets.collectLight(settings.hdr);
         scene().warmScene();
     }
+    void antialias(int level) {
+        const auto wanted = readAntialias(level);
+        scene().post.antialias(wanted);
+        scene().targets.trackMotion(wanted == Antialias::taa);
+        scene().warmScene();
+    }
+    // Draw the scene with this share of the pixels of the canvas along each side. Menus stay as they are.
+    void resolution(float scale) { scene().post.resolution(scale); }
     void grade(const Look& look) { scene().post.grade(look); }
     // Applies to the next frame with effects only.
     void trance(const Trance& seen) { scene().post.trance(seen); }
@@ -114,7 +122,7 @@ class Renderer {
         return scene().post.begin(motion, blur, focus, rays, dt);
     }
     void endEffects() {
-        scene().post.depth(scene().targets.depth());
+        scene().post.depth(scene().targets.depth(), scene().targets.motion());
         if (scene().post.target()) submitPasses();
         scene().post.finish(scene().frame, scene().beams);
     }
@@ -206,7 +214,7 @@ class Renderer {
 
     void studio(float distance, float target, float fov, float centerX, float centerY,
                 sol::optional<bool> shadow, sol::optional<float> pitch) {
-        scene().post.resetHistory();
+        scene().post.resetShutter();
         const float tilt = pitch.value_or(0);
         view = {{0, target - distance * std::sin(tilt), -distance * std::cos(tilt)},
                 {0, target, 0},
@@ -228,7 +236,7 @@ class Renderer {
         transform.m12 = offset.x;
         transform.m13 = offset.y;
         transform.m14 = offset.z;
-        scene().recorder.pose(pose, {first, second, third, fourth}, wetness.value_or(0.0f));
+        scene().recorder.pose(pose, transform, {first, second, third, fourth}, wetness.value_or(0.0f));
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
@@ -310,7 +318,8 @@ class Renderer {
 
     void shoot(int pass, Matrix projection, Vector3 eyeOffset = {}) {
         const auto rotation = MatrixLookAt({}, view.target - view.position, view.up);
-        const auto format = scene().targets.format(scene().post.collectsLight());
+        auto format = scene().targets.format(scene().post.collectsLight());
+        format.motion = format.motion && pass == 0 && scene().post.collectsFrames();
         scene().frame.linearTarget = format.color == lightFormat;
         if (pass == 0) scene().post.camera(view.position, scene().frame.sun, rotation, projection);
         scene().frame.eye = view.position;
@@ -318,21 +327,49 @@ class Renderer {
         clip = MatrixMultiply(rotation, projection);
         if (pass == 0) clip = cameraClip(clip, eyeOffset);
         start(pass, clip, view.position);
+        const auto drawn = format.motion ? follow(clip, view.position) : clip;
         scene().shadows.publish(scene().frame);
         scene().sky.publish(scene().frame);
-        auto* renderPass = scene().targets.begin(view.position, clip, scene().post.target(), pass != 0, format.color);
+        auto* renderPass = scene().targets.begin(view.position, drawn, scene().post.target(), scene().post.extent(),
+                                                 pass != 0, format);
         if (pass == 2 || pass == 3) clipStudio(renderPass);
         scene().recorder.begin(renderPass, format, Program::world, scene().frame);
     }
 
+    // Shift the picture by a part of a pixel and tell every surface what the last frame saw. Return the shifted clip
+    // matrix, which only draws. The game still projects points with the resting one.
+    Matrix follow(const Matrix& clip, Vector3 origin) {
+        auto& frame = scene().frame;
+        const auto last = seen.value_or(View{clip, origin, frame.time});
+        const auto travel = origin - last.origin;
+        if (!seen || Vector3Length(travel) > cut) scene().post.resetHistory();
+        frame.previousView = MatrixToFloatV(MatrixMultiply(MatrixTranslate(travel.x, travel.y, travel.z), last.clip));
+        frame.previousTime = last.time;
+        frame.jitter = scene().post.jitter();
+        frame.tracking = 1;
+        seen = View{clip, origin, frame.time};
+        const auto drawn = MatrixMultiply(clip, MatrixTranslate(frame.jitter.x, frame.jitter.y, 0));
+        frame.viewProjection = MatrixToFloatV(drawn);
+        return drawn;
+    }
+
     void start(int pass, const Matrix& clip, Vector3 origin) {
         scene().frame.pass = pass;
+        scene().frame.tracking = 0;
         scene().frame.origin = origin;
         scene().frame.viewProjection = MatrixToFloatV(clip);
         scene().recorder.samplers.scene(scene().materials, scene().sky, scene().shadows, scene().targets,
                                         scene().lamps, pass == 1);
         list.begin(clip, origin, pass == 1 ? DepthRange::standard : DepthRange::reversed);
     }
+
+    struct View {
+        Matrix clip;
+        Vector3 origin;
+        float time;
+    };
+    // Nobody travels farther within one frame, so the camera was set to another place.
+    static constexpr float cut = 8.0f;
 
     static inline std::set<Renderer*> live;
     Scene& scene() { return resources.value(); }
@@ -344,6 +381,7 @@ class Renderer {
     std::vector<Placement> placements;
     Matrix transform{}, clip{};
     Camera3D view{};
+    std::optional<View> seen;
 };
 } // namespace
 

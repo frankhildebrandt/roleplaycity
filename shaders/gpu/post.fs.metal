@@ -51,7 +51,7 @@ struct Draw
     float3 lens;
     packed_float3 lightDirection;
     int rayCount;
-    uint antialias;
+    int antialias;
     uint lightBlur;
     uint entranced;
     float4 drift;
@@ -59,7 +59,7 @@ struct Draw
     float4 tone;
 };
 
-constant spvUnsafeArray<float2, 6> _1197 = spvUnsafeArray<float2, 6>({ float2(0.20999999344348907470703125, 0.4199999868869781494140625), float2(-0.910000026226043701171875, 0.319999992847442626953125), float2(0.62999999523162841796875, -0.25), float2(-0.25, -0.810000002384185791015625), float2(0.319999992847442626953125, -0.540000021457672119140625), float2(0.7599999904632568359375, 0.5299999713897705078125) });
+constant spvUnsafeArray<float2, 6> _1290 = spvUnsafeArray<float2, 6>({ float2(0.20999999344348907470703125, 0.4199999868869781494140625), float2(-0.910000026226043701171875, 0.319999992847442626953125), float2(0.62999999523162841796875, -0.25), float2(-0.25, -0.810000002384185791015625), float2(0.319999992847442626953125, -0.540000021457672119140625), float2(0.7599999904632568359375, 0.5299999713897705078125) });
 
 struct rpc_main_out
 {
@@ -72,20 +72,20 @@ struct rpc_main_in
 };
 
 static inline __attribute__((always_inline))
-float2 tranceUV(thread const float2& uv, thread const float& aspect, constant Draw& _233)
+float2 tranceUV(thread const float2& uv, thread const float& aspect, constant Draw& _238)
 {
-    float2 p = ((uv - float2(0.5)) * float2(aspect, 1.0)) * _233.tone.w;
-    float s = sin(_233.drift.x);
-    float c = cos(_233.drift.x);
+    float2 p = ((uv - float2(0.5)) * float2(aspect, 1.0)) * _238.tone.w;
+    float s = sin(_238.drift.x);
+    float c = cos(_238.drift.x);
     p = float2((c * p.x) - (s * p.y), (s * p.x) + (c * p.y));
-    p += (float2(sin((7.0 * p.y) + _233.drift.w), cos((5.0 * p.x) + _233.drift.w)) * _233.drift.z);
+    p += (float2(sin((7.0 * p.y) + _238.drift.w), cos((5.0 * p.x) + _238.drift.w)) * _238.drift.z);
     return (p / float2(aspect, 1.0)) + float2(0.5);
 }
 
 static inline __attribute__((always_inline))
-float2 focalScale(constant Draw& _233)
+float2 focalScale(constant Draw& _238)
 {
-    return float2(_233.cameraProjection[0].x, _233.cameraProjection[1].y);
+    return float2(_238.cameraProjection[0].x, _238.cameraProjection[1].y);
 }
 
 static inline __attribute__((always_inline))
@@ -96,20 +96,20 @@ float2 renderUV(thread float2& uv)
 }
 
 static inline __attribute__((always_inline))
-float depthAt(thread const float2& uv, constant Draw& _233, texture2d<float> depthMap, sampler depthMapSmplr)
+float depthAt(thread const float2& uv, constant Draw& _238, texture2d<float> depthMap, sampler depthMapSmplr)
 {
     float2 param = uv;
-    float2 _252 = renderUV(param);
-    float raw = depthMap.sample(depthMapSmplr, _252, level(0.0)).x;
-    return _233.cameraProjection[3].z / (raw + _233.cameraProjection[2].z);
+    float2 _257 = renderUV(param);
+    float raw = depthMap.sample(depthMapSmplr, _257, level(0.0)).x;
+    return _238.cameraProjection[3].z / (raw + _238.cameraProjection[2].z);
 }
 
 static inline __attribute__((always_inline))
-float3 viewPosition(thread const float2& uv, constant Draw& _233, texture2d<float> depthMap, sampler depthMapSmplr)
+float3 viewPosition(thread const float2& uv, constant Draw& _238, texture2d<float> depthMap, sampler depthMapSmplr)
 {
-    float2 ray = (((uv * 2.0) - float2(1.0)) + _233.cameraProjection[2].xy) / focalScale(_233);
+    float2 ray = (((uv * 2.0) - float2(1.0)) + _238.cameraProjection[2].xy) / focalScale(_238);
     float2 param = uv;
-    return float3(ray, -1.0) * depthAt(param, _233, depthMap, depthMapSmplr);
+    return float3(ray, -1.0) * depthAt(param, _238, depthMap, depthMapSmplr);
 }
 
 static inline __attribute__((always_inline))
@@ -121,33 +121,33 @@ float3 contactNormal(thread const float3& position)
 }
 
 static inline __attribute__((always_inline))
-float nearDistance(constant Draw& _233)
+float nearDistance(constant Draw& _238)
 {
-    return _233.cameraProjection[3].z / (_233.cameraProjection[2].z + 1.0);
+    return _238.cameraProjection[3].z / (_238.cameraProjection[2].z + 1.0);
 }
 
 static inline __attribute__((always_inline))
-float traceThree(thread const float3& origin, thread const float3& direction, thread const float3& t, thread float& shadow, thread const bool& interior, constant Draw& _233, texture2d<float> depthMap, sampler depthMapSmplr)
+float traceThree(thread const float3& origin, thread const float3& direction, thread const float3& t, thread float& shadow, thread const bool& interior, constant Draw& _238, texture2d<float> depthMap, sampler depthMapSmplr)
 {
     float3 travel = (t * 0.550000011920928955078125) * (float3(0.3499999940395355224609375) + (t * 0.64999997615814208984375));
     float3 d = -(float3(origin.z) + (travel * direction.z));
-    float2 scale = focalScale(_233);
-    float3 _329;
+    float2 scale = focalScale(_238);
+    float3 _334;
     if (interior)
     {
-        _329 = d;
+        _334 = d;
     }
     else
     {
-        _329 = fast::max(d, float3(nearDistance(_233)));
+        _334 = fast::max(d, float3(nearDistance(_238)));
     }
-    float3 divisor = _329;
-    float3 x = (((((float3(origin.x) + (travel * direction.x)) * scale.x) / divisor) - float3(_233.cameraProjection[2].x)) * 0.5) + float3(0.5);
-    float3 y = (((((float3(origin.y) + (travel * direction.y)) * scale.y) / divisor) - float3(_233.cameraProjection[2].y)) * 0.5) + float3(0.5);
+    float3 divisor = _334;
+    float3 x = (((((float3(origin.x) + (travel * direction.x)) * scale.x) / divisor) - float3(_238.cameraProjection[2].x)) * 0.5) + float3(0.5);
+    float3 y = (((((float3(origin.y) + (travel * direction.y)) * scale.y) / divisor) - float3(_238.cameraProjection[2].y)) * 0.5) + float3(0.5);
     float2 param = float2(x.x, y.x);
     float2 param_1 = float2(x.y, y.y);
     float2 param_2 = float2(x.z, y.z);
-    float3 behind = d - float3(depthAt(param, _233, depthMap, depthMapSmplr), depthAt(param_1, _233, depthMap, depthMapSmplr), depthAt(param_2, _233, depthMap, depthMapSmplr));
+    float3 behind = d - float3(depthAt(param, _238, depthMap, depthMapSmplr), depthAt(param_1, _238, depthMap, depthMapSmplr), depthAt(param_2, _238, depthMap, depthMapSmplr));
     if (fast::max(behind.x, fast::max(behind.y, behind.z)) <= 0.0030000000260770320892333984375)
     {
         return shadow;
@@ -158,67 +158,67 @@ float traceThree(thread const float3& origin, thread const float3& direction, th
     if (!interior)
     {
         float3 edge = fast::min(fast::min(x, float3(1.0) - x), fast::min(y, float3(1.0) - y));
-        fade *= (smoothstep(float3(0.0), float3(0.02500000037252902984619140625), edge) * float3(d > float3(nearDistance(_233))));
+        fade *= (smoothstep(float3(0.0), float3(0.02500000037252902984619140625), edge) * float3(d > float3(nearDistance(_238))));
     }
     float3 value = hit * fade;
     shadow = fast::max(shadow, value.x);
-    float _492;
+    float _497;
     if (shadow >= 0.9900000095367431640625)
     {
-        _492 = shadow;
+        _497 = shadow;
     }
     else
     {
-        _492 = fast::max(shadow, value.y);
+        _497 = fast::max(shadow, value.y);
     }
-    shadow = _492;
-    float _504;
+    shadow = _497;
+    float _509;
     if (shadow >= 0.9900000095367431640625)
     {
-        _504 = shadow;
+        _509 = shadow;
     }
     else
     {
-        _504 = fast::max(shadow, value.z);
+        _509 = fast::max(shadow, value.z);
     }
-    shadow = _504;
+    shadow = _509;
     return shadow;
 }
 
 static inline __attribute__((always_inline))
-float traceContact(thread const float3& origin, thread const float3& direction, thread const int& steps, constant Draw& _233, texture2d<float> depthMap, sampler depthMapSmplr)
+float traceContact(thread const float3& origin, thread const float3& direction, thread const int& steps, constant Draw& _238, texture2d<float> depthMap, sampler depthMapSmplr)
 {
     float3 last = origin + (direction * 0.550000011920928955078125);
-    float2 scale = focalScale(_233);
-    float2 a = abs((origin.xy * scale) + (_233.cameraProjection[2].xy * origin.z));
-    float2 b = abs((last.xy * scale) + (_233.cameraProjection[2].xy * last.z));
-    bool _558 = (-fast::max(origin.z, last.z)) > nearDistance(_233);
-    bool _571;
-    if (_558)
+    float2 scale = focalScale(_238);
+    float2 a = abs((origin.xy * scale) + (_238.cameraProjection[2].xy * origin.z));
+    float2 b = abs((last.xy * scale) + (_238.cameraProjection[2].xy * last.z));
+    bool _563 = (-fast::max(origin.z, last.z)) > nearDistance(_238);
+    bool _576;
+    if (_563)
     {
-        _571 = fast::max(a.x, a.y) < ((-0.94900000095367431640625) * origin.z);
+        _576 = fast::max(a.x, a.y) < ((-0.94900000095367431640625) * origin.z);
     }
     else
     {
-        _571 = _558;
+        _576 = _563;
     }
-    bool _583;
-    if (_571)
+    bool _588;
+    if (_576)
     {
-        _583 = fast::max(b.x, b.y) < ((-0.94900000095367431640625) * last.z);
+        _588 = fast::max(b.x, b.y) < ((-0.94900000095367431640625) * last.z);
     }
     else
     {
-        _583 = _571;
+        _588 = _576;
     }
-    bool interior = _583;
+    bool interior = _588;
     float3 param = origin;
     float3 param_1 = direction;
     float3 param_2 = float3(0.5, 1.5, 2.5) / float3(float(steps));
     float param_3 = 0.0;
     bool param_4 = interior;
-    float _600 = traceThree(param, param_1, param_2, param_3, param_4, _233, depthMap, depthMapSmplr);
-    float shadow = _600;
+    float _605 = traceThree(param, param_1, param_2, param_3, param_4, _238, depthMap, depthMapSmplr);
+    float shadow = _605;
     if (shadow < 0.9900000095367431640625)
     {
         float3 param_5 = origin;
@@ -226,8 +226,8 @@ float traceContact(thread const float3& origin, thread const float3& direction, 
         float3 param_7 = float3(3.5, 4.5, 5.5) / float3(float(steps));
         float param_8 = shadow;
         bool param_9 = interior;
-        float _622 = traceThree(param_5, param_6, param_7, param_8, param_9, _233, depthMap, depthMapSmplr);
-        shadow = _622;
+        float _627 = traceThree(param_5, param_6, param_7, param_8, param_9, _238, depthMap, depthMapSmplr);
+        shadow = _627;
     }
     if ((steps >= 9) && (shadow < 0.9900000095367431640625))
     {
@@ -236,8 +236,8 @@ float traceContact(thread const float3& origin, thread const float3& direction, 
         float3 param_12 = float3(6.5, 7.5, 8.5) / float3(float(steps));
         float param_13 = shadow;
         bool param_14 = interior;
-        float _648 = traceThree(param_10, param_11, param_12, param_13, param_14, _233, depthMap, depthMapSmplr);
-        shadow = _648;
+        float _653 = traceThree(param_10, param_11, param_12, param_13, param_14, _238, depthMap, depthMapSmplr);
+        shadow = _653;
     }
     if ((steps == 12) && (shadow < 0.9900000095367431640625))
     {
@@ -246,50 +246,50 @@ float traceContact(thread const float3& origin, thread const float3& direction, 
         float3 param_17 = float3(0.791666686534881591796875, 0.875, 0.958333313465118408203125);
         float param_18 = shadow;
         bool param_19 = interior;
-        float _670 = traceThree(param_15, param_16, param_17, param_18, param_19, _233, depthMap, depthMapSmplr);
-        shadow = _670;
+        float _675 = traceThree(param_15, param_16, param_17, param_18, param_19, _238, depthMap, depthMapSmplr);
+        shadow = _675;
     }
     return shadow;
 }
 
 static inline __attribute__((always_inline))
-float contactShadow(thread const float3& position, constant Draw& _233, texture2d<float> depthMap, sampler depthMapSmplr)
+float contactShadow(thread const float3& position, constant Draw& _238, texture2d<float> depthMap, sampler depthMapSmplr)
 {
     float3 param = position;
     float3 normal = contactNormal(param);
-    float facing = dot(normal, float3(_233.lightDirection));
+    float facing = dot(normal, float3(_238.lightDirection));
     float depth = -position.z;
-    float reach = (_233.rayCount > 2) ? 36.0 : 26.0;
+    float reach = (_238.rayCount > 2) ? 36.0 : 26.0;
     if ((depth > reach) || (facing <= 0.0500000007450580596923828125))
     {
         return 0.0;
     }
     float3 origin = position + (normal * (0.007000000216066837310791015625 + (0.00150000001303851604461669921875 * depth)));
     float shadow;
-    if (_233.rayCount == 1)
+    if (_238.rayCount == 1)
     {
         float3 param_1 = origin;
-        float3 param_2 = float3(_233.lightDirection);
+        float3 param_2 = float3(_238.lightDirection);
         int param_3 = 6;
-        shadow = traceContact(param_1, param_2, param_3, _233, depthMap, depthMapSmplr);
+        shadow = traceContact(param_1, param_2, param_3, _238, depthMap, depthMapSmplr);
     }
     else
     {
-        float3 spread = cross(normal, float3(_233.lightDirection)) * 0.054999999701976776123046875;
-        int steps = (_233.rayCount > 2) ? 12 : 9;
+        float3 spread = cross(normal, float3(_238.lightDirection)) * 0.054999999701976776123046875;
+        int steps = (_238.rayCount > 2) ? 12 : 9;
         float3 param_4 = origin;
-        float3 param_5 = float3(_233.lightDirection) - spread;
+        float3 param_5 = float3(_238.lightDirection) - spread;
         int param_6 = steps;
         float3 param_7 = origin;
-        float3 param_8 = float3(_233.lightDirection) + spread;
+        float3 param_8 = float3(_238.lightDirection) + spread;
         int param_9 = steps;
-        shadow = 0.5 * (traceContact(param_4, param_5, param_6, _233, depthMap, depthMapSmplr) + traceContact(param_7, param_8, param_9, _233, depthMap, depthMapSmplr));
-        if (_233.rayCount > 2)
+        shadow = 0.5 * (traceContact(param_4, param_5, param_6, _238, depthMap, depthMapSmplr) + traceContact(param_7, param_8, param_9, _238, depthMap, depthMapSmplr));
+        if (_238.rayCount > 2)
         {
             float3 param_10 = origin;
-            float3 param_11 = float3(_233.lightDirection);
+            float3 param_11 = float3(_238.lightDirection);
             int param_12 = 12;
-            shadow = mix(shadow, traceContact(param_10, param_11, param_12, _233, depthMap, depthMapSmplr), 0.4000000059604644775390625);
+            shadow = mix(shadow, traceContact(param_10, param_11, param_12, _238, depthMap, depthMapSmplr), 0.4000000059604644775390625);
         }
     }
     return ((0.23999999463558197021484375 * shadow) * smoothstep(0.0500000007450580596923828125, 0.3499999940395355224609375, facing)) * (1.0 - smoothstep(reach - 12.0, reach, depth));
@@ -299,23 +299,23 @@ static inline __attribute__((always_inline))
 float3 colorAt(thread const float2& uv, texture2d<float> texture0, sampler texture0Smplr)
 {
     float2 param = uv;
-    float2 _299 = renderUV(param);
-    return texture0.sample(texture0Smplr, _299, level(0.0)).xyz;
+    float2 _304 = renderUV(param);
+    return texture0.sample(texture0Smplr, _304, level(0.0)).xyz;
 }
 
 static inline __attribute__((always_inline))
-float2 motionPixels(thread const float2& uv, thread const float3& position, thread const float2& size, constant Draw& _233)
+float2 motionPixels(thread const float2& uv, thread const float3& position, thread const float2& size, constant Draw& _238)
 {
-    if (_233.lens.x <= 0.0)
+    if (_238.lens.x <= 0.0)
     {
         return float2(0.0);
     }
-    float4 old = _233.previousClip * float4(position, 1.0);
-    if (old.w < nearDistance(_233))
+    float4 old = _238.previousClip * float4(position, 1.0);
+    if (old.w < nearDistance(_238))
     {
         return float2(0.0);
     }
-    float2 velocity = (((((old.xy / float2(old.w)) * 0.5) + float2(0.5)) - uv) * size) * _233.lens.x;
+    float2 velocity = (((((old.xy / float2(old.w)) * 0.5) + float2(0.5)) - uv) * size) * _238.lens.x;
     float limit = fast::min(20.0, size.y * 0.014999999664723873138427734375);
     return velocity * fast::min(1.0, limit / fast::max(length(velocity), 0.001000000047497451305389404296875));
 }
@@ -359,18 +359,34 @@ float3 smoothEdge(thread const float2& uv, thread const float2& pixel, thread co
     float2 param_13 = uv + (edge * 0.5);
     float3 outer = (inner * 0.5) + ((colorAt(param_12, texture0, texture0Smplr) + colorAt(param_13, texture0, texture0Smplr)) * 0.25);
     float3 param_14 = outer;
-    bool _974 = luma(param_14) < low;
-    bool _983;
-    if (!_974)
+    bool _979 = luma(param_14) < low;
+    bool _988;
+    if (!_979)
     {
         float3 param_15 = outer;
-        _983 = luma(param_15) > high;
+        _988 = luma(param_15) > high;
     }
     else
     {
-        _983 = _974;
+        _988 = _979;
     }
-    return select(outer, inner, bool3(_983));
+    return select(outer, inner, bool3(_988));
+}
+
+static inline __attribute__((always_inline))
+float3 crisp(thread const float2& uv, thread const float2& pixel, thread const float3& center, texture2d<float> texture0, sampler texture0Smplr)
+{
+    float2 param = uv + float2(0.0, pixel.y);
+    float3 n = colorAt(param, texture0, texture0Smplr);
+    float2 param_1 = uv - float2(0.0, pixel.y);
+    float3 s = colorAt(param_1, texture0, texture0Smplr);
+    float2 param_2 = uv + float2(pixel.x, 0.0);
+    float3 e = colorAt(param_2, texture0, texture0Smplr);
+    float2 param_3 = uv - float2(pixel.x, 0.0);
+    float3 w = colorAt(param_3, texture0, texture0Smplr);
+    float3 low = fast::min(center, fast::min(fast::min(n, s), fast::min(e, w)));
+    float3 high = fast::max(center, fast::max(fast::max(n, s), fast::max(e, w)));
+    return fast::clamp(center + ((((((center * 4.0) - n) - s) - e) - w) * 0.25), low, high);
 }
 
 static inline __attribute__((always_inline))
@@ -390,21 +406,21 @@ float3 undisplay(thread const float3& color)
 }
 
 static inline __attribute__((always_inline))
-float3 blurTap(thread const float2& uv, constant Draw& _233, texture2d<float> texture0, sampler texture0Smplr)
+float3 blurTap(thread const float2& uv, constant Draw& _238, texture2d<float> texture0, sampler texture0Smplr)
 {
     float2 param = uv;
     float3 color = colorAt(param, texture0, texture0Smplr);
-    float3 _1059;
-    if (_233.lightBlur != 0u)
+    float3 _1135;
+    if (_238.lightBlur != 0u)
     {
         float3 param_1 = color;
-        _1059 = undisplay(param_1);
+        _1135 = undisplay(param_1);
     }
     else
     {
-        _1059 = color;
+        _1135 = color;
     }
-    return _1059;
+    return _1135;
 }
 
 static inline __attribute__((always_inline))
@@ -416,147 +432,159 @@ float3 display(thread const float3& light)
 }
 
 static inline __attribute__((always_inline))
-float3 lensColor(thread const float2& uv, thread const float3& position, thread const float2& size, constant Draw& _233, texture2d<float> depthMap, sampler depthMapSmplr, texture2d<float> texture0, sampler texture0Smplr)
+float3 lensColor(thread const float2& uv, thread const float3& position, thread const float2& size, constant Draw& _238, texture2d<float> depthMap, sampler depthMapSmplr, texture2d<float> texture0, sampler texture0Smplr)
 {
     float2 param = uv;
     float3 center = colorAt(param, texture0, texture0Smplr);
     float2 param_1 = uv;
     float3 param_2 = position;
     float2 param_3 = size;
-    float2 motion = motionPixels(param_1, param_2, param_3, _233);
+    float2 motion = motionPixels(param_1, param_2, param_3, _238);
     float depth = -position.z;
-    float focus = fast::max(_233.lens.z, nearDistance(_233));
+    float focus = fast::max(_238.lens.z, nearDistance(_238));
     float power = (1.0 - smoothstep(24.0, 32.0, focus)) / focus;
     float defocus = smoothstep(0.07999999821186065673828125, 0.949999988079071044921875, fast::min(focus, 6.0) * abs(power - (1.0 / depth)));
-    float radius = (_233.lens.y * fast::min(5.0, size.y * 0.0040000001899898052215576171875)) * defocus;
-    bool _1124 = radius < 0.3499999940395355224609375;
-    bool _1132;
-    if (_1124)
+    float radius = (_238.lens.y * fast::min(5.0, size.y * 0.0040000001899898052215576171875)) * defocus;
+    bool _1200 = radius < 0.3499999940395355224609375;
+    bool _1208;
+    if (_1200)
     {
-        _1132 = dot(motion, motion) < 0.4900000095367431640625;
+        _1208 = dot(motion, motion) < 0.4900000095367431640625;
     }
     else
     {
-        _1132 = _1124;
+        _1208 = _1200;
     }
-    if (_1132)
+    if (_1208)
     {
-        float3 _1139;
-        if (_233.antialias != 0u)
+        float3 _1215;
+        if (_238.antialias == 0)
         {
-            float2 param_4 = uv;
-            float2 param_5 = float2(1.0) / size;
-            float3 param_6 = center;
-            _1139 = smoothEdge(param_4, param_5, param_6, texture0, texture0Smplr);
+            _1215 = center;
         }
         else
         {
-            _1139 = center;
+            float3 _1223;
+            if (_238.antialias == 1)
+            {
+                float2 param_4 = uv;
+                float2 param_5 = float2(1.0) / size;
+                float3 param_6 = center;
+                _1223 = smoothEdge(param_4, param_5, param_6, texture0, texture0Smplr);
+            }
+            else
+            {
+                float2 param_7 = uv;
+                float2 param_8 = float2(1.0) / size;
+                float3 param_9 = center;
+                _1223 = crisp(param_7, param_8, param_9, texture0, texture0Smplr);
+            }
+            _1215 = _1223;
         }
-        return _1139;
+        return _1215;
     }
-    int taps = (fast::max(_233.lens.x, _233.lens.y) > 0.949999988079071044921875) ? 6 : 4;
-    float2 param_7 = uv;
-    float3 sum = blurTap(param_7, _233, texture0, texture0Smplr);
+    int taps = (fast::max(_238.lens.x, _238.lens.y) > 0.949999988079071044921875) ? 6 : 4;
+    float2 param_10 = uv;
+    float3 sum = blurTap(param_10, _238, texture0, texture0Smplr);
     float weight = 1.0;
     for (int i = 0; i < taps; i++)
     {
-        float2 offset = ((_1197[i] * radius) + ((motion * (float(i) + 1.0)) / float2(float(2 * taps)))) / size;
+        float2 offset = ((_1290[i] * radius) + ((motion * (float(i) + 1.0)) / float2(float(2 * taps)))) / size;
         for (int side = -1; side <= 1; side += 2)
         {
             float2 tap = uv + (offset * float(side));
-            float2 param_8 = tap;
-            float gap = abs(depthAt(param_8, _233, depthMap, depthMapSmplr) - depth) / depth;
+            float2 param_11 = tap;
+            float gap = abs(depthAt(param_11, _238, depthMap, depthMapSmplr) - depth) / depth;
             float w = 1.0 - smoothstep(0.0350000001490116119384765625, 0.14000000059604644775390625, gap);
-            float2 param_9 = tap;
-            sum += (blurTap(param_9, _233, texture0, texture0Smplr) * w);
+            float2 param_12 = tap;
+            sum += (blurTap(param_12, _238, texture0, texture0Smplr) * w);
             weight += w;
         }
     }
-    float3 _1265;
-    if (_233.lightBlur != 0u)
+    float3 _1358;
+    if (_238.lightBlur != 0u)
     {
-        float3 param_10 = sum / float3(weight);
-        _1265 = display(param_10);
+        float3 param_13 = sum / float3(weight);
+        _1358 = display(param_13);
     }
     else
     {
-        _1265 = sum / float3(weight);
+        _1358 = sum / float3(weight);
     }
-    return _1265;
+    return _1358;
 }
 
 static inline __attribute__((always_inline))
-float3 tranceColor(thread const float2& uv, thread float3& color, thread const float2& size, constant Draw& _233, texture2d<float> texture0, sampler texture0Smplr)
+float3 tranceColor(thread const float2& uv, thread float3& color, thread const float2& size, constant Draw& _238, texture2d<float> texture0, sampler texture0Smplr)
 {
     float2 height = float2(size.y / size.x, 1.0);
-    if (_233.drift.y > 0.0)
+    if (_238.drift.y > 0.0)
     {
-        float2 param = uv + ((float2(1.0, 0.2199999988079071044921875) * _233.drift.y) * height);
+        float2 param = uv + ((float2(1.0, 0.2199999988079071044921875) * _238.drift.y) * height);
         color = mix(color, colorAt(param, texture0, texture0Smplr), float3(0.4199999868869781494140625));
     }
     float2 middle = uv - float2(0.5);
-    if (_233.veil.x > 0.0)
+    if (_238.veil.x > 0.0)
     {
         float2 param_1 = uv;
         float3 center = colorAt(param_1, texture0, texture0Smplr);
-        float2 param_2 = uv - (middle * _233.veil.x);
+        float2 param_2 = uv - (middle * _238.veil.x);
         color.x += (0.800000011920928955078125 * (colorAt(param_2, texture0, texture0Smplr).x - center.x));
-        float2 param_3 = uv + (middle * _233.veil.x);
+        float2 param_3 = uv + (middle * _238.veil.x);
         color.z += (0.800000011920928955078125 * (colorAt(param_3, texture0, texture0Smplr).z - center.z));
     }
     float3 param_4 = color;
-    color = mix(float3(luma(param_4)), color, float3(1.0 + _233.veil.w)) * (float3(1.0) + _233.tone.xyz);
-    color = mix(color, float3(0.660000026226043701171875) + (_233.tone.xyz * 0.5), float3(_233.veil.z));
-    return fast::clamp(color * (1.0 - (_233.veil.y * smoothstep(0.2800000011920928955078125, 0.800000011920928955078125, length(middle)))), float3(0.0), float3(1.0));
+    color = mix(float3(luma(param_4)), color, float3(1.0 + _238.veil.w)) * (float3(1.0) + _238.tone.xyz);
+    color = mix(color, float3(0.660000026226043701171875) + (_238.tone.xyz * 0.5), float3(_238.veil.z));
+    return fast::clamp(color * (1.0 - (_238.veil.y * smoothstep(0.2800000011920928955078125, 0.800000011920928955078125, length(middle)))), float3(0.0), float3(1.0));
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _233 [[buffer(0)]], texture2d<float> texture0 [[texture(0)]], texture2d<float> depthMap [[texture(1)]], sampler texture0Smplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _238 [[buffer(0)]], texture2d<float> texture0 [[texture(0)]], texture2d<float> depthMap [[texture(1)]], sampler texture0Smplr [[sampler(0)]], sampler depthMapSmplr [[sampler(1)]])
 {
     rpc_main_out out = {};
     float2 size = float2(int2(texture0.get_width(), texture0.get_height()));
-    float2 _1478;
-    if (_233.entranced != 0u)
+    float2 _1571;
+    if (_238.entranced != 0u)
     {
         float2 param = in.fragTexCoord;
         float param_1 = size.x / size.y;
-        _1478 = tranceUV(param, param_1, _233);
+        _1571 = tranceUV(param, param_1, _238);
     }
     else
     {
-        _1478 = in.fragTexCoord;
+        _1571 = in.fragTexCoord;
     }
-    float2 uv = _1478;
+    float2 uv = _1571;
     float2 param_2 = uv;
-    float3 position = viewPosition(param_2, _233, depthMap, depthMapSmplr);
-    float _1503;
-    if (_233.rayCount > 0)
+    float3 position = viewPosition(param_2, _238, depthMap, depthMapSmplr);
+    float _1596;
+    if (_238.rayCount > 0)
     {
         float3 param_3 = position;
-        _1503 = contactShadow(param_3, _233, depthMap, depthMapSmplr);
+        _1596 = contactShadow(param_3, _238, depthMap, depthMapSmplr);
     }
     else
     {
-        _1503 = 0.0;
+        _1596 = 0.0;
     }
-    float shade = _1503;
+    float shade = _1596;
     float2 param_4 = uv;
     float3 param_5 = position;
     float2 param_6 = size;
-    float3 color = lensColor(param_4, param_5, param_6, _233, depthMap, depthMapSmplr, texture0, texture0Smplr) * (1.0 - shade);
-    float3 _1527;
-    if (_233.entranced != 0u)
+    float3 color = lensColor(param_4, param_5, param_6, _238, depthMap, depthMapSmplr, texture0, texture0Smplr) * (1.0 - shade);
+    float3 _1620;
+    if (_238.entranced != 0u)
     {
         float2 param_7 = uv;
         float3 param_8 = color;
         float2 param_9 = size;
-        float3 _1536 = tranceColor(param_7, param_8, param_9, _233, texture0, texture0Smplr);
-        _1527 = _1536;
+        float3 _1629 = tranceColor(param_7, param_8, param_9, _238, texture0, texture0Smplr);
+        _1620 = _1629;
     }
     else
     {
-        _1527 = color;
+        _1620 = color;
     }
-    out.finalColor = float4(_1527, 1.0);
+    out.finalColor = float4(_1620, 1.0);
     return out;
 }

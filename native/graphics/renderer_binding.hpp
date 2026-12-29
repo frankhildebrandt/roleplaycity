@@ -72,6 +72,8 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("bakeSky", &Renderer::bakeSky);
     renderer.set_function("effects", &Renderer::effects);
     renderer.set_function("film", [](Renderer& renderer, sol::table values) { renderer.film(readFilm(values)); });
+    renderer.set_function("antialias", &Renderer::antialias);
+    renderer.set_function("resolution", &Renderer::resolution);
     renderer.set_function("grade", [](Renderer& renderer, sol::table values) { renderer.grade(readLook(values)); });
     renderer.set_function("trance", [](Renderer& renderer, sol::table values) { renderer.trance(readTrance(values)); });
     renderer.set_function("sight", &Renderer::sight);

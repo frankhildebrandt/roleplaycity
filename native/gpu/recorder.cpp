@@ -24,13 +24,9 @@ struct Paint {
 struct Part {
     SurfaceId surface;
     Vector4 detail;
-    float16 model;
+    float16 model, former;
 };
-struct Palette {
-    Vector4 blend;
-    std::array<float16, jointLimit> bones;
-};
-static_assert(sizeof(Part) == 96 && sizeof(Palette) == 3600);
+static_assert(sizeof(Part) == 160 && sizeof(Palette) == 3600);
 
 struct Costume {
     Vector4 tint, detail;
@@ -81,6 +77,10 @@ void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const
     SDL_SetGPUBlendConstants(pass, {softLight, softLight, softLight, softLight});
     vertex(0, frame);
     fragment(0, frame);
+    if (tracks())
+        trails.advance(frame.origin);
+    else
+        vertex(2, Vector4{});
 }
 
 void Recorder::bind(Program shader, bool twoSided, bool translucent) {
@@ -116,9 +116,12 @@ void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool le
     const auto shader = shading() && model.m3 != 0 ? Program::transition : (leaves ? Program::canopy : mode);
     bind(shader, rain, rain);
     const auto placement = MatrixToFloatV(model);
+    const auto last = tracks() ? MatrixToFloatV(trails.follow(mesh, model)) : placement;
+    const auto differs = [](const float16& a, const float16& b) { return std::memcmp(&a, &b, sizeof(a)) != 0; };
     const bool changed = world.surface != (rain ? 13 : 0);
-    if (changed || std::memcmp(&world.model, &placement, sizeof(placement)) != 0) {
+    if (changed || differs(world.model, placement) || differs(world.former, last)) {
         world.model = placement;
+        world.former = last;
         world.surface = rain ? 13 : 0;
         SDL_PushGPUVertexUniformData(commands(), 1, &world, offsetof(World, placements));
     }
@@ -142,10 +145,15 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
     }
 }
 
-void Recorder::pose(Pose& pose, Vector4 weights, float wetness) {
+void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness) {
     blend = weights;
     soak = wetness;
-    vertex(2, Palette{weights, pose.palette()});
+    const Palette palette{weights, pose.palette()};
+    vertex(3, palette);
+    if (!tracks()) return;
+    const auto& last = trails.follow(pose, palette, model);
+    vertex(2, last.palette);
+    former = last.model;
 }
 
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
@@ -156,7 +164,8 @@ void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* te
                                   : (depth ? Program::personDepth : Program::person);
     bind(shader, kind != 0, translucent);
     world.surface = -1;
-    vertex(1, Part{{kind}, detail, MatrixToFloatV(transform)});
+    const auto last = !tracks() ? transform : kind == 0 ? trails.follow(mesh, transform) : former;
+    vertex(1, Part{{kind}, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
     fragment(1, Costume{tint, detail, kind, soak, blend});
     samplers.diffuse(pass, texture);
     if (patterns && !depth) samplers.patterns(pass, patterns);

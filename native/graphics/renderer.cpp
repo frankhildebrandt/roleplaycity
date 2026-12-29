@@ -113,6 +113,9 @@ class Renderer {
         frame.polish = settings.polish;
         frame.cloudShade = settings.cloudShade();
     }
+    // The film and the choice of edges need the passes of SDL GPU. The reference always filters with FXAA.
+    void antialias(int) {}
+    void resolution(float) {}
     void grade(const rpc::Look&) {}
     void beam(const rpc::Beam&) {}
     void trance(const rpc::Trance& seen) { post.trance(seen); }

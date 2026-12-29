@@ -80,6 +80,13 @@ SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat ta
     blend.color_blend_op = blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     return blend;
 }
+
+// The background and the halos do not move by themselves and have no output for it.
+SDL_GPUColorTargetBlendState motionState(Program program) {
+    SDL_GPUColorTargetBlendState state{};
+    state.enable_color_write_mask = program == Program::background || program == Program::glow;
+    return state;
+}
 } // namespace
 
 SDL_GPUShader* Pipelines::shader(const char* name) {
@@ -115,10 +122,11 @@ SDL_GPUGraphicsPipeline* Pipelines::get(Program program, const Target& target, b
         camera ? SDL_GPU_COMPAREOP_GREATER_OR_EQUAL : SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
     info.target_info.has_depth_stencil_target = depth;
     info.target_info.depth_stencil_format = target.depth;
-    const SDL_GPUColorTargetDescription output{target.color, blendState(program, target.color, translucent)};
+    const SDL_GPUColorTargetDescription outputs[]{{target.color, blendState(program, target.color, translucent)},
+                                                  {motionFormat, motionState(program)}};
     if (color) {
-        info.target_info.color_target_descriptions = &output;
-        info.target_info.num_color_targets = 1;
+        info.target_info.color_target_descriptions = outputs;
+        info.target_info.num_color_targets = target.motion ? 2 : 1;
     }
 
     pipeline.reset(SDL_CreateGPUGraphicsPipeline(device(), &info));
