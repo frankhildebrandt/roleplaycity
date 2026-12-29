@@ -32,7 +32,7 @@ class Waist:
         """Turn the waist into the torso, leaving the centre open."""
         shell = Shell()
         shell.add(self.rows)
-        shell.panel(self.faces, BAND if style in ("kilt", "tennis", "pleats") else CLOTH)
+        shell.panel(self.faces, BAND if style in ("kilt", "tennis", "pleats", "swing") else CLOTH)
         shell.outside.append(self.faces)
         inside = self.rows[self.upper].copy()
         inside[:, [0, 2]] *= 0.88

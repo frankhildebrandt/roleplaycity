@@ -2,6 +2,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Studio = require("tests.studio")
+local columns, rows = 6, 4
 local tucked = {tucked = true, tuckedHeels = true}
 
 -- The shorts normally share the outer dye. Give only the lining a contrasting test color.
@@ -14,14 +15,14 @@ local function lining(fit, color)
 end
 
 -- Change one dye at a time to isolate the visible cloth, lining or stockings in the framebuffer.
-local function capture(renderer, body, pose, color)
+local function capture(renderer, cuts, body, pose, color)
     local name = "skirts-layers.raw"
     local original = Wardrobe.fit
     if tucked[pose] then Wardrobe.fit = lining(original, color) end
-    Studio.sheet(renderer, name, 5, 4, function(p, i)
+    Studio.sheet(renderer, name, columns, rows, function(p, i)
         local look = Look.neutral()
         look.body, look.top, look.outfit, look.trousers = body, 30, 8, 8
-        look.build, look.skirt, look.stockings = pose == "slim" and 1 or 9, i + 1, 22
+        look.build, look.skirt, look.stockings = pose == "slim" and 1 or 9, cuts[i], 22
         look.skirtColor, look.stockingsColor = 3, 3
         if pose == "slim" then
             look.skirtColor = color
@@ -48,8 +49,16 @@ local function capture(renderer, body, pose, color)
             look.top, look.outfit, look.trousers, look.stockingsColor = 1, 4, 4, 3
             p.state.sitting, p.yaw = true, math.pi
         end
+        if i > 22 then
+            look.fitness, look.shoeCut = 7, look.skirt == 22 and 157 or 156
+            if pose == "seat" then
+                look.top, look.fullness, look.glutes, look.calfSize = 11, 5, 5, 5
+                p.yaw, p.tilt = 0.70, nil
+            end
+        end
         p.state.look = Look.encode(look)
         local scale = body == 1 and 1.11 or 1
+        if pose == "seat" and i > 22 then return 7.6 * scale, 0.560 * scale, 0 end
         if pose == "knees" then return 6.6 * scale, 0.45 * scale, 3 end
         return 7.6 * scale, (p.state.sitting and 0.36 or 0.72) * scale, 3
     end)
@@ -63,9 +72,9 @@ local function capture(renderer, body, pose, color)
 end
 
 -- Scan the continuous upper panel before measuring where the first stocking actually appears.
-local function scan(a, b, w, h, cut)
-    local width, height = w / 5, h / 4
-    local left, top = (cut - 2) % 5 * width, math.floor((cut - 2) / 5) * height
+local function scan(a, b, w, h, tile)
+    local width, height = w / columns, h / rows
+    local left, top = (tile - 1) % columns * width, math.floor((tile - 1) / columns) * height
     local widths, count, first = {}, 0, height
     for y = 0, height - 1 do
         local lo, hi = width, 0
@@ -101,23 +110,26 @@ local function standing(widths, height, cut, label)
     end
 end
 
-return function(renderer)
+return function(renderer, cuts)
+    assert(#cuts == columns * rows)
+    window.resize(256 * columns, 256 * rows)
     local w, h = window.renderSize()
     local poses = {"slim", "broad", "mixed", "walk", "sprint", "seat", "knees", "tucked", "tuckedHeels"}
     for body = 1, 2 do
         for _, pose in ipairs(poses) do
-            local a, b = capture(renderer, body, pose, 8), capture(renderer, body, pose, 12)
+            local a, b = capture(renderer, cuts, body, pose, 8), capture(renderer, cuts, body, pose, 12)
             assert(#a == w * h * 4 and #a == #b)
-            for cut = 2, 21 do
-                local first, count, widths = scan(a, b, w, h, cut)
+            for i, cut in ipairs(cuts) do
+                local first, count, widths = scan(a, b, w, h, i)
                 local label = ("Rig %d skirt %d %s"):format(body, cut, pose)
                 if pose == "slim" then
-                    assert(first < 0.28 and count > 0.08 * w * h / 20, label .. " missing cloth")
-                    standing(widths, h / 4, cut, label)
+                    assert(first < 0.28 and count > 0.08 * w * h / (columns * rows), label .. " missing cloth")
+                    standing(widths, h / rows, cut, label)
                 elseif tucked[pose] then
                     assert(count == 0, label .. " lining visible below shirt")
                 else
-                    assert(first > (pose == "seat" and 0.32 or 0.50), label .. " exposed thigh")
+                    local level = pose == "seat" and i <= 22 and 0.32 or 0.50
+                    assert(first > level, label .. " exposed thigh")
                     if cut <= (pose == "knees" and 4 or 12) then
                         assert(count > 100, label .. " missing stockings")
                     end
@@ -126,5 +138,5 @@ return function(renderer)
             end
         end
     end
-    print(("PASS skirts | %d rendered silhouettes, linings and hosiery layers"):format(40 * #poses))
+    print(("PASS skirts | %d rendered silhouettes, linings and hosiery layers"):format(2 * columns * rows * #poses))
 end

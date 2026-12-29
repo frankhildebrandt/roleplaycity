@@ -65,4 +65,9 @@ return {
         colors = {0x0d1d2e, 0xff9730, 0xefe9dc}, slogan = "Die Schicht endet an der Clubtür.",
         models = {"Netzholer", "Funkenflug", "Krachsohle", "Reststück", "Blockrunde", "Séparée"},
     },
+    {
+        name = "Rinnensteg", category = "Betriebe", pack = "service", first = 155,
+        colors = {0x06444f, 0xefe9dc, 0xb40a32}, slogan = "Vom Fliesenboden aufs Tanzparkett.",
+        models = {"Ofentritt · Küchenclog", "Waschgang · Schlupfschuh", "Tanzring · Stiefelette"},
+    },
 }

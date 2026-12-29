@@ -62,7 +62,7 @@ for body = 1, 2 do
         check(look, "belt", "lowRise")
         look.shorts = 2
         check(look, "belt")
-        for shorts = 4, 6 do
+        for shorts = 4, 8 do
             look.shorts = shorts
             check(look, "belt", "highRise")
         end

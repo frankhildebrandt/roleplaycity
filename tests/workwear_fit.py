@@ -1,4 +1,4 @@
-"""Verify the shipped streetwear and coveralls without a window or the modelling inputs."""
+"""Verify the shipped streetwear, service shorts and coveralls without the modelling inputs."""
 
 import numpy as np
 
@@ -20,35 +20,39 @@ def width(parts, height):
     return np.ptp(ring[ring[:, 0] > 0, 0])
 
 
-def clearances(body, lib, hip):
+def clearances(body, lib, hip, cuts):
     """Keep the leggings inside the shorts and the cropped racerback tucked in above the belt."""
     tights = Library("bottoms-" + body)
     racer = Library("tops-" + body).garment("top11")
     hem = 0.091 if body == "male" else 0.084
     for mode in ("backEase", "underShirt"):
         inside = [fitted(tights, f"bottom{i}", mode) for i in (5, 6, 7)]
-        outside_cuts = [fitted(lib, f"overShorts{i}", mode) for i in (4, 5, 6)]
+        outside_cuts = [fitted(lib, f"overShorts{i}", mode) for i in cuts]
         for build, fitness in SHAPES:
             def sample(item, heights=(-0.040, 0, 0.035, 0.055)):
                 cloth = morph(item, hip, build, fitness)[item[1]]
                 return np.array([outside(section(cloth, h)) for h in heights])
 
             lining = np.maximum.reduce([sample(item) for item in inside])
-            for cut, item in enumerate(outside_cuts, start=4):
+            for cut, item in zip(cuts, outside_cuts, strict=True):
                 assert (sample(item) - lining).min() > 0.001, (body, mode, cut, build, fitness)
                 if mode == "backEase":
                     assert (sample(item, [hem]) - sample(racer, [hem])).min() > 0.001, (body, cut, "racerback")
 
 
-def separates(body, base, lib):
-    """Check all seven waist transitions and the folded openings of the three different lengths."""
+def separates(body, base, yard):
+    """Check all waist transitions and the five different folded overshorts."""
     hip = -base.bind[base.joints.index("pelvis"), 12:15].astype(float)
     trim = Library("tops-" + body).garment("topTrim5")
     layers = Library("layers-" + body)
     feet = [Part(layers, name) for name in ("ankles", "feet")]
     widths, lengths = {}, {}
-    assert len(lib.meshes) == 10
-    for i in (*range(61, 65), 4, 5, 6):
+    service = Library("bottoms-service-" + body)
+    assert service.joints == base.joints and np.array_equal(service.bind, base.bind)
+    layouts(service)
+    assert len(yard.meshes) == 10 and len(service.meshes) == 4
+    for i in (*range(61, 65), *range(4, 9)):
+        lib = service if i in (7, 8) else yard
         name = f"bottom{i}" if i >= 61 else f"overShorts{i}"
         cloth = Part(lib, name)
         material(lib, name, cloth, body)
@@ -71,8 +75,10 @@ def separates(body, base, lib):
         lengths[i] = hip[1] - legs.points[:, 1].max()
     assert widths[62] < widths[64] < widths[61] < widths[63] - 0.070
     assert lengths[6] + 0.07 < lengths[4] < lengths[5] - 0.05
-    clearances(body, lib, hip)
-    waist(body, hip, base, lib, range(61, 65))
+    assert lengths[8] + 0.090 < lengths[7] < lengths[5] - 0.030
+    clearances(body, yard, hip, (4, 5, 6))
+    clearances(body, service, hip, (7, 8))
+    waist(body, hip, base, yard, range(61, 65))
 
 
 def coveralls(body, base, lib):
@@ -134,8 +140,9 @@ if __name__ == "__main__":
             layouts(lib)
             check(body, base, lib)
         ankles(body)
-        print(f"PASS {body} | 11 cuts, 63 shapes, skin joins, boots, folded hems, seated poses and silhouettes")
+        print(f"PASS {body} | 13 cuts, 63 shapes, skin joins, boots, folded hems, seated poses and silhouettes")
     total = sum((ASSETS / f"{prefix}-{body}.glb").stat().st_size
                 for prefix in ("bottoms-yard", "coveralls") for body in ("male", "female"))
-    assert total < 17 * 2**20
-    print(f"Four libraries, {total / 2**20:.2f} MiB")
+    service = sum((ASSETS / f"bottoms-service-{body}.glb").stat().st_size for body in ("male", "female"))
+    assert total < 17 * 2**20 and service < 3 * 2**20
+    print(f"Six libraries, {(total + service) / 2**20:.2f} MiB")

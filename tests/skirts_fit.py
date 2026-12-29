@@ -48,7 +48,7 @@ def tulip(part, pivot):
 
 def folds(hem, index):
     """Measure the actual flutes around the unprinted rim, independent of the two rig sizes."""
-    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 17: 8, 19: 9, 20: 14, 21: 8}
+    counts = {3: 14, 7: 10, 11: 16, 12: 7, 14: 22, 16: 12, 17: 8, 19: 9, 20: 14, 21: 8, 22: 12}
     if index not in counts:
         return
     plane = hem[:, [0, 2]]
@@ -79,8 +79,8 @@ def edge(lib, part, index, hip):
     assert len(hem) >= 48 and len(rim) - len(hem) >= 60
     assert hem[:, 1].max() < hip[1] - 0.175 and hem[:, 1].min() > 0.07
     assert np.hypot(hem[:, 0], hem[:, 2]).min() > 0.089
-    if index in (10, 13, 18):
-        assert np.ptp(hem[:, 1]) > 0.140 and len(hem) > 48
+    if index in (10, 13, 18, 23):
+        assert np.ptp(hem[:, 1]) > (0.130 if index == 23 else 0.140) and len(hem) > 48
     folded = part.points[part.faces[role[part.faces[:, 0]] == 7]]
     lengths = np.linalg.norm(np.roll(folded, 1, axis=1) - folded, axis=2)
     assert lengths.min(axis=1).max() < 0.009
@@ -88,7 +88,7 @@ def edge(lib, part, index, hip):
     return tuple(np.round(np.percentile(hem, [0, 50, 100], axis=0).ravel(), 3))
 
 
-def waist_fits(lib, body, hip):
+def waist_fits(lib, body, hip, name):
     """Check both fits and the shared opaque shorts when the open hem lifts onto the lap."""
     base, bras, tops = map(Library, (body, "underwear-" + body, "tops-" + body))
     jacket = seated(base, "upper3", base.garment("upper3"))
@@ -97,10 +97,10 @@ def waist_fits(lib, body, hip):
     dresses = Library("dresses-" + body)
     shorts = seated(dresses, "danceShorts", dresses.garment("danceShorts"))
     top = tops.garment("topTrim5")
-    tucked = fitted(lib, "skirt2", "underShirt")
-    exposed = fitted(lib, "skirt2", "backEase")
-    shirt = seated(lib, "skirt2", tucked)
-    bra = seated(lib, "skirt2", exposed)
+    tucked = fitted(lib, name, "underShirt")
+    exposed = fitted(lib, name, "backEase")
+    shirt = seated(lib, name, tucked)
+    bra = seated(lib, name, exposed)
     for build, fitness in SHAPES:
         def band(item):
             points = morph(item, hip, build, fitness)
@@ -118,15 +118,15 @@ def waist_fits(lib, body, hip):
             assert all(closed(joint, h) for h in levels), (body, build, fitness)
 
 
-def check(body):
-    base, lib = Library(body), Library("skirts-" + body)
+def check(body, prefix="skirts", cuts=CUTS):
+    base, lib = Library(body), Library(f"{prefix}-{body}")
     assert lib.joints == base.joints and np.array_equal(lib.bind, base.bind)
-    assert set(lib.meshes) == {f"skirt{i}" for i in CUTS}
+    assert set(lib.meshes) == {f"skirt{i}" for i in cuts}
     hip = -base.bind[base.joints.index("pelvis"), 12:15].astype(float)
     expected = [lib.bind[18, 13], lib.bind[19, 13]]
     cargo = waistband(body, hip)
     profiles = set()
-    for i in CUTS:
+    for i in cuts:
         name = f"skirt{i}"
         part = Part(lib, name)
         assert part.texture == "fabrics.png" and np.isfinite(part.keys).all()
@@ -137,14 +137,20 @@ def check(body):
         tuck, back = part.fits[:2]
         assert tuck[:, 1].max() > 0.020 and not back[part.points[:, 1] < hip[1] - 0.03].any()
         band = np.column_stack((part.keys, back))[part.points[:, 1] > hip[1]]
-        assert cargo <= set(map(tuple, band)), (body, i, "cargo waist")
+        if i >= 22:
+            assert {key[:-1] for key in cargo} <= set(map(tuple, band[:, :-1]))
+            assert -0.0051 < band[:, -1].min() < -0.0049
+        else:
+            assert cargo <= set(map(tuple, band)), (body, i, "cargo waist")
         profiles.add(edge(lib, part, i, hip))
-    assert len(profiles) == len(CUTS)
-    waist_fits(lib, body, hip)
-    return (ASSETS / f"skirts-{body}.glb").stat().st_size
+    assert len(profiles) == len(cuts)
+    waist_fits(lib, body, hip, f"skirt{cuts[0]}")
+    return (ASSETS / f"{prefix}-{body}.glb").stat().st_size
 
 
 if __name__ == "__main__":
     size = sum(check(body) for body in ("male", "female"))
     assert size <= 13 * 2**20
-    print(f"PASS skirts | 40 open hems, 63 builds per fit, cargo waist, {size / 2**20:.2f} MiB")
+    service = sum(check(body, "skirts-service", (22, 23)) for body in ("male", "female"))
+    assert service <= 2 * 2**20
+    print(f"PASS skirts | 44 open hems, 63 builds per fit, cargo waist, {(size + service) / 2**20:.2f} MiB")

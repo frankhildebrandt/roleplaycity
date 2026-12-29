@@ -14,7 +14,8 @@ from .profiles import flounce
 LACQUER = 8
 
 # For each vent, give the start of the split, the column at its tip and the half-gap in columns.
-VENTS = {"sheath": (0.68, 24, 0.85), "buttons": (0.70, 0, 1.05), "slit": (0.35, 5, 1.62)}
+VENTS = {"sheath": (0.68, 24, 0.85), "buttons": (0.70, 0, 1.05), "slit": (0.35, 5, 1.62),
+         "counter": (0.69, 24, 0.72)}
 
 # Distances from the free edge in mm, and the surface between here and the next seam.
 HEMS = {
@@ -35,6 +36,8 @@ HEMS = {
     "evening": [(64, LACE)],
     "tiered": [(104, BAND), (95, CLOTH), (72, BAND), (59, LACE)],
     "points": [(55, BAND), (24, CLOTH), (15, BAND)],
+    "swing": [(103, BAND), (85, STITCH), (80, CLOTH), (43, BAND), (34, CLOTH), (12, STITCH), (8, CLOTH)],
+    "counter": [(23, STITCH), (20, CLOTH), (8, STITCH), (5, CLOTH)],
 }
 
 

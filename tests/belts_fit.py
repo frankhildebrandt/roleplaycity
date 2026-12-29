@@ -114,8 +114,9 @@ def clearance(belts, quarter, vintage, body, origin):
     for i in range(61, 65):
         cloth = radii(0.033, fitted(yard, f"bottom{i}", "backEase"))
         gaps.append(bands("belt", None, 0.033) - cloth)
-    for i in range(4, 7):
-        cloth = radii(0.045, fitted(yard, f"overShorts{i}", "backEase"))
+    service = Library("bottoms-service-" + body)
+    for i in range(4, 9):
+        cloth = radii(0.045, fitted(yard if i <= 6 else service, f"overShorts{i}", "backEase"))
         gaps.append(bands("belt", "highRise", 0.045) - cloth)
     mm = np.concatenate(gaps, axis=1) * 1000
     for band in mm:
@@ -150,7 +151,7 @@ def check(body):
     patterns.extend(designs(base, vintage, range(27, 29)))
     assert len(set(patterns)) == 27
     low, middle, high = clearance(belts, quarter, vintage, body, origin)
-    print(f"PASS {body} | 27 belts, 63 shapes, standing and seated, 37 lower garments, "
+    print(f"PASS {body} | 27 belts, 63 shapes, standing and seated, 39 lower garments, "
           f"outer surface min/median/max {low:.1f}/{middle:.1f}/{high:.1f} mm")
     return patterns
 

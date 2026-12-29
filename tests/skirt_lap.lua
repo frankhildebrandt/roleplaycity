@@ -21,7 +21,7 @@ for body = 1, 2 do
         look.body, look.build, look.fitness = body, build, build == 9 and 1 or 4
         look.top, look.trousers, look.stockings = 30, 8, 22
         local plain = height(look, 10, {sitting = true})
-        for _, cut in ipairs({7, 16}) do
+        for _, cut in ipairs({7, 16, 22}) do
             local raised = height(look, cut, {sitting = true})
             assert(raised > 0.145 and raised < 0.215 and raised > plain + 0.008, "Resting hand missed the folds")
         end

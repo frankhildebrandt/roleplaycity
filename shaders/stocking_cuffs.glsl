@@ -1,9 +1,9 @@
 // Independent heights and finishes, in the save order from character/stockings.lua.
 // Metres on the taller rig, with one shared scale for the second body.
-const float stockingTops[25] = float[25](
+const float stockingTops[26] = float[26](
     0.142, 0.254, 0.362, 0.430, 0.501, 0.568, 0.614, 0.711, 0.662, 0.686,
     0.591, 0.790, 0.174, 0.212, 0.308, 0.397, 0.467, 0.537, 0.638, 0.747,
-    1.080, 1.080, 0.484, 0.604, 0.412
+    1.080, 1.080, 0.484, 0.604, 0.412, 0.493
 );
 const float stockingWidths[16] = float[16](
     0.018, 0.042, 0.028, 0.057, 0.062, 0.072, 0.074, 0.038,

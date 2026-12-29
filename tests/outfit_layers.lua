@@ -286,6 +286,14 @@ local function shoes(body)
     look.body, look.shoes, look.socks = body, 4, 4
     look.shoeColor, look.shoeAccent = 11, 6
     local standard = "trim1 male_casualsuit01 "
+    look.stockings = 27
+    local knit = fit(look, standard .. "stockingFeet27").stockingFeet27
+    assert(knit.kind == 16 and knit.mesh.ankle == 1)
+    look.bottom, look.top = 2, 2
+    knit = fit(look, "top2 topTrim2 bottom2 bottomLegs2 stockingFeet27").stockingFeet27
+    assert(knit.kind == 16 and knit.mesh.ankle == 0)
+    look.socks = 2
+    assert(fit(look, "top2 topTrim2 bottom2 bottomLegs2 feetSock").feetSock.kind == 14)
     for cut = 2, Look.limits.shoeCut do
         local pair = "shoe" .. cut
         local foot = cut >= 21 and "shoeFeet" .. cut or cut >= 12 and "shoeShins" or "shoeAnkles"
@@ -314,7 +322,7 @@ local function workwear(body)
     look.socks, look.shoes, look.gloves = 4, 2, 2
     look.bottomColor, look.bottomPrint = 12, 8
     look.shortsColor, look.shortsPrint = 128, 128
-    for short = 4, 6 do
+    for short = 4, 8 do
         look.shorts = short
         for _, lining in ipairs({1, 5, 6, 7}) do
             look.bottom = lining

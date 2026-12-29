@@ -10,6 +10,12 @@ local Venues = require("games.linden.island.venues")
 local groups = {
     {section = 10, slot = "bottom", first = 61, last = 64, brand = "Gassenlot"},
     {section = 20, slot = "shorts", first = 4, last = 6, brand = "Halbflut"},
+    {section = 20, slot = "shorts", first = 7, last = 8, brand = "Saumsprung"},
+    {section = 22, slot = "skirt", first = 22, last = 23, brand = "Saumsprung"},
+    {section = 12, slot = "bra", first = 27, last = 27, brand = "Fadengang"},
+    {section = 13, slot = "briefs", first = 33, last = 33, brand = "Fadengang"},
+    {section = 14, slot = "stockings", first = 27, last = 27, brand = "Fadengang"},
+    {section = 4, slot = "shoeCut", first = 155, last = 157, brand = "Rinnensteg"},
     {section = 16, slot = "costume", first = 20, last = 23, brand = "Werksiel"},
 }
 
@@ -19,7 +25,7 @@ for _, pair in ipairs({{4, 2}, {17, 3}}) do
     old.bottom = pair[1]
     local owned = Ownership.initial(Look.encode(old))
     assert(Ownership.has(owned, "shorts", pair[2]))
-    for cut = 4, 6 do assert(not Ownership.has(owned, "shorts", cut)) end
+    for cut = 4, 8 do assert(not Ownership.has(owned, "shorts", cut)) end
 end
 
 local function shop()
@@ -52,7 +58,7 @@ local function layers(body)
     Dressing.set(look, "shoeCut", 13)
     Dressing.set(look, "bottomColor", 71)
     Dressing.set(look, "shortsColor", 27)
-    for short = 4, 6 do
+    for short = 4, 8 do
         for inner = 5, 7 do
             Dressing.set(look, "bottom", inner)
             Dressing.set(look, "shorts", short)
@@ -97,8 +103,8 @@ local function verify(body)
             picker:choose(cut - group.first + 1)
             local draft = picker.draft
             assert(draft[slot] == cut and Look.encode(start) == code and p.state.look == code)
-            Dressing.set(draft, slot .. "Color", 128)
-            Dressing.set(draft, slot .. "Print", 128)
+            Dressing.set(draft, slot == "shoeCut" and "shoeColor" or slot .. "Color", 128)
+            Dressing.set(draft, slot == "shoeCut" and "shoeAccent" or slot .. "Print", 128)
             local change = Look.encode(draft)
             assert(Look.decode(change)[slot] == cut and Look.encode(Look.decode(change)) == change)
             local before = p.wardrobe
@@ -126,4 +132,4 @@ for body = 1, 2 do
     layers(body)
     verify(body)
 end
-print("PASS workwear | 11 cuts, both rigs, original pairs, preview, free shop, ownership and profile restore")
+print("PASS workwear | 21 cuts, both rigs, original pairs, preview, free shop, ownership and profile restore")

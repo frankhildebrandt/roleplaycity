@@ -38,6 +38,7 @@ local overknees = {y = 0.425, height = 1.115, width = 0.64, lift = 0}
 local longBriefs = {
     [19] = {down = 0.94, height = 1.03, width = 0.69},
     [21] = {down = 0.82, height = 0.80, width = 0.69},
+    [33] = {down = 0.83, height = 0.82, width = 0.69},
 }
 
 -- Leave room for long hems and shafts in both the thumbnails and the fitting mirror.

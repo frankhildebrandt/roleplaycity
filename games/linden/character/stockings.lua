@@ -11,8 +11,9 @@ Stockings.names = {
     "Unterm Knie", "Knielang", "Schenkel · tief", "Schenkel · hoch",
     "Strumpfhose", "Strumpfhose · Hoher Bund",
     "Deichfaden · Schienbein", "Krachgarn · Versatz", "Taktstrom · Laserspur",
+    "Fadengang · Kompressionsstrümpfe",
 }
-Stockings.order = {1, 2, 14, 15, 3, 16, 4, 17, 5, 18, 6, 19, 7, 12, 8, 20, 10, 11, 9, 21, 13, 22, 23, 24, 25, 26}
+Stockings.order = {1, 2, 14, 15, 3, 16, 4, 17, 5, 18, 6, 19, 7, 12, 8, 20, 10, 11, 9, 21, 13, 22, 23, 24, 25, 26, 27}
 Stockings.cuffs = {
     "Feiner Saum", "Rippbund", "Rollsaum", "Sportstreifen", "College", "Halterlos · breit",
     "Bogenspitze", "Mit Haltern", "Flechtband", "Mäusezähnchen", "Blütenspitze", "Rautenband",

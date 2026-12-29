@@ -82,7 +82,8 @@ def lining(lib, name, part):
         cut = int(name.removeprefix("bottom").removeprefix("overShorts"))
         light = {32, 33, 34, 38, 41, 56, 60}
         heavy = {35, 36, 39, 42, 48, 51, 53, 57, 64}
-        expected = 0.0015 if cut in light else 0.003 if cut in heavy or name == "overShorts4" else 0.002
+        thin = cut in light or name in ("overShorts7", "overShorts8")
+        expected = 0.0015 if thin else 0.003 if cut in heavy or name == "overShorts4" else 0.002
         assert (np.abs(thickness - expected).min(axis=1) < 1e-6).all(), name
         cloth = points[faces]
         cloth = cloth[cloth[:, :, 1].min(axis=1) <= facing[:, 1].max()]

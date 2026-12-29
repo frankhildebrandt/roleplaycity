@@ -35,7 +35,7 @@ def width(cut, v, angle):
     if cut.style in ("sweat", "track", "harem", "chute", "cargo", "drape", "utility"):
         tight = 9 if cut.style in ("track", "drape") else 15
         radius += (tight - radius) * fade(cut.hem + 41, cut.hem, hem)
-    if cut.style in ("scarf", "skate", "paint", "mom", "cutoffs", "city", "pleated", "culotte"):
+    if cut.style in ("scarf", "skate", "paint", "mom", "cutoffs", "city", "pleated", "culotte", "deck"):
         radius += 5 * fade(cut.hem + 2, cut.hem - 3, hem)
     return 3 + (radius - 3) * fade(-39, 156, d)
 
@@ -69,7 +69,7 @@ def drape(pattern, piece, cut):
     spread = 0.001 * radius[:, None] * direction
     spread[:, 0] *= fade(0.005, 0.096, abs(x))
     if cut.style in ("barrel", "palazzo", "culotte", "puddle", "marlene", "utility", "field",
-                     "zipoff", "carpenter", "visibility", "patchwork"):
+                     "zipoff", "carpenter", "visibility", "patchwork", "galley"):
         lap = fade(118, 246, d) * fade(613, 443, d) * fade(0.1, -0.47, radial[:, 2])
         spread[:, 2] -= 0.001 * np.maximum(0, radius - 11) * direction[:, 2] * lap
     if cut.style in ("palazzo", "flare", "puddle"):

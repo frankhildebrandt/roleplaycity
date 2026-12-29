@@ -13,6 +13,7 @@ local Pieces = {
     shorts = {
         "Ohne Überziehshorts", "Laufshorts", "Streetshorts",
         "Schraubfach · Werkshorts", "Freiplatz · Teamshorts", "Türliste · Bundshorts",
+        "Teigbank · Kochshorts", "Doppeldeck · Matrosenshorts",
     },
     -- Only these two shorts were once sold as part of a complete pair of trousers.
     over = {1, 4, 17},

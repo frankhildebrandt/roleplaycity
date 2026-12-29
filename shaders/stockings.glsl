@@ -252,6 +252,7 @@ vec3 stockingColor(vec3 skin) {
     if (cut == 24) cloth = shinPanel(cloth, yarn, at, pixel);
     if (cut == 25) cloth = punkKnit(cloth, at, pixel);
     if (cut == 26) cloth = clubKnit(cloth, at, pixel);
+    if (cut == 27) cloth = compressionKnit(cloth, yarn, at, pixel, depth);
     if (weave == 6 || cut == 25) cloth *= stockingKnit(at, pixel);
     float rib = stockingStripe(64.0 * u, 0.22, 64.0 * pixel.x) - 0.44;
     float cuff = 0.0;

@@ -39,7 +39,8 @@ local function library(look, body, slot)
         return Tailoring.rig(look.body), slot, Pieces.over[cut]
     end
     local name = body
-    if slot == "shorts" or cut >= 61 then name = "yard-" .. body
+    if slot == "shorts" and cut >= 7 then name = "service-" .. body
+    elseif slot == "shorts" or cut >= 61 then name = "yard-" .. body
     elseif cut >= 51 then name = "night-" .. body
     elseif cut >= 25 then name = "extra-" .. body end
     if not rigs[name] then rigs[name] = Rig.new("assets/characters/bottoms-" .. name .. ".glb") end

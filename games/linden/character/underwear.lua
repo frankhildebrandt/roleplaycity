@@ -27,6 +27,7 @@ Underwear.bras = {
     "Studiocover", "Plunge", "Herzform", "Ohne BH · Stilisiert",
     "Klebe-BH · Unsichtbar", "Kreuz vorn", "Kreuz hinten", "Neckholder · V", "Einträger-BH", "Schlüsselloch-BH",
     "Deichfaden · Knopfleiste", "Krachgarn · Karree", "Taktstrom · Blitz",
+    "Fadengang · Zip-Bustier",
 }
 Underwear.briefs = {
     "Grundschicht", "Boxer", "Shorts", "Hipster", "Klassikslip", "Hoher Beinausschnitt", "Taillenslip",
@@ -35,16 +36,24 @@ Underwear.briefs = {
     "Deichfaden · Thermohose", "Krachgarn · Rippboxer", "Taktstrom · Sprint",
 }
 
-local briefPacks = {[19] = "shifts", [20] = "shifts", [21] = "shifts"}
+local braPacks = {[24] = "shifts", [25] = "shifts", [26] = "shifts", [27] = "service"}
+local briefPacks = {[19] = "shifts", [20] = "shifts", [21] = "shifts", [33] = "service"}
 for id, name in pairs(require("games.linden.character.briefs")) do
     Underwear.briefs[id], briefPacks[id] = name, "briefs"
 end
+Underwear.briefs[33] = "Fadengang · Lange Boxer"
 
 -- Only load the selected collection. Arms and waist bridges stay on the original rig.
 local function library(body, family)
     local pack = family and family .. "-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/underwear-" .. pack .. ".glb")
     return rigs[pack]
+end
+
+-- A closed fabric toe replaces the individual toes when the compression knit is worn on its own.
+function Underwear.stockingFeet(look, add, skin, tone, tucked)
+    local shape = look.build .. look.fitness .. tucked
+    return add("stockingFeet27", skin, 1, tone, shape, library(bodies[look.body], "service"))
 end
 
 -- Metres from the shoulder down to the end of each neckline. Sports cuts and the bare torso stay plain.
@@ -58,10 +67,9 @@ Underwear.openings = {
 local function fitBriefs(look, family, targets)
     if (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
         targets.underShirt, targets.backEase = 1, 0
-    elseif family == "briefs" and look.top == 4 then
-        targets.underPoint = 1
-    elseif family == "briefs" and look.top == 50 then
-        targets.underShirt = 0.25
+    elseif family == "briefs" or family == "service" then
+        if look.top == 4 then targets.underPoint = 1 end
+        if look.top == 50 then targets.underShirt = 0.25 end
     end
 end
 
@@ -105,7 +113,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             Swimwear.half(look, add, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
             targets.underShirt = 0
         else
-            local family = look.bra >= 24 and look.bra <= 26 and "shifts"
+            local family = braPacks[look.bra]
             if top then targets.opening = Underwear.openings[look.bra] end
             if not mannequin then wear("bra", fit, family) end
             if top then

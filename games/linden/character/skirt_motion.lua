@@ -6,14 +6,16 @@ local stiffness = damping^2 + frequency^2
 
 -- Fitted cuts, denim and loaded pockets carry less free cloth.
 local flex = {
-    skirt = {[2] = 0.38, [4] = 0.42, [6] = 0.48, [9] = 0.64, [10] = 0.35, [12] = 0.61, [17] = 0.76, [19] = 0.72},
+    skirt = {[2] = 0.38, [4] = 0.42, [6] = 0.48, [9] = 0.64, [10] = 0.35, [12] = 0.61,
+             [17] = 0.76, [19] = 0.72, [23] = 0.44},
     dress = {[3] = 0.40, [10] = 0.46, [16] = 0.52, [25] = 0.55, [27] = 0.45, [37] = 0.38, [38] = 0.38, [41] = 0.38},
     swim = {},
 }
 
 -- Shoulder pitch above a plain panel, in radians. A short hem ends before the fingertips.
 local folds = {[2] = -0.045, [3] = 0.029, [4] = -0.02, [7] = 0.036, [10] = -0.01,
-               [11] = 0.010, [13] = 0.008, [14] = 0.012, [15] = 0.006, [16] = 0.044, [20] = 0.023, [21] = 0.012}
+               [11] = 0.010, [13] = 0.008, [14] = 0.012, [15] = 0.006, [16] = 0.044, [20] = 0.023, [21] = 0.012,
+               [22] = 0.034}
 
 -- Fit the resting arm once per outfit. Wider elbows shift support from the fingertips towards
 -- the wrist. Raised knees also lift the fold underneath the outer forearm.

@@ -59,19 +59,21 @@ def briefs(parts, hip):
 
 
 def shifts(parts, shoulder, hip):
-    """Distinguish three necklines and hem lengths while keeping the centre panels solid."""
-    for index in (24, 25, 26):
+    """Distinguish four necklines and hem lengths while keeping the centre panels solid."""
+    for index, brief in ((24, 19), (25, 20), (26, 21), (27, 33)):
         shirt = parts[f"bra{index}"]
-        pants = parts[f"briefs{index - 5}"]
+        pants = parts[f"briefs{brief}"]
         for x in (-0.065, 0, 0.065):
             for h in (0.105, 0.145, 0.180):
                 assert covers(shirt, x, shoulder - h), (index, x, h)
             for h in (-0.064, 0, 0.042):
                 for back in (False, True):
                     assert covers(pants, x, hip + h, back=back), (index, x, h, back)
-    for index, depth in ((24, 0.044), (25, 0.072), (26, 0.014)):
+    for index, depth in ((24, 0.044), (25, 0.072), (26, 0.014), (27, 0.047)):
         shirt = parts[f"bra{index}"]
         assert not covers(shirt, 0, shoulder - depth + 0.010)
         assert covers(shirt, 0, shoulder - depth - 0.010)
     thermal, rib, sprint = [parts[f"briefs{i}"].points[:, 1].min() for i in (19, 20, 21)]
+    work = parts["briefs33"].points[:, 1].min()
     assert thermal + 0.160 < sprint < rib - 0.075
+    assert thermal + 0.160 < work < sprint - 0.014

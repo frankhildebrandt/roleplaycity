@@ -32,3 +32,21 @@ vec3 clubKnit(vec3 cloth, vec2 at, vec2 pixel) {
     cloth = mix(cloth, dark, 1.0 - smoothstep(0.17 - w, 0.17 + w, h));
     return mix(cloth, vec3(0.29, 0.98, 0.81), max(rail, trim));
 }
+
+// Wrap a denser knit around the ankle and split the calf ribs under a wide soft welt.
+vec3 compressionKnit(vec3 cloth, vec3 yarn, vec2 at, vec2 pixel, float depth) {
+    float turn = cos(6.2831853 * at.x);
+    float ankle = at.y - 0.029 * turn;
+    float w = pixel.y + 0.183 * pixel.x;
+    float support = stockingLine(ankle - 0.126, 0.030, w);
+    float seam = stockingLine(abs(ankle - 0.126) - 0.026, 0.0016, w);
+    float panel = smoothstep(0.10, 0.25, at.y) * (1.0 - smoothstep(0.37, 0.44, at.y));
+    float welt = 1.0 - smoothstep(0.050 - pixel.y, 0.050 + pixel.y, depth);
+    float warp = 32.0 * at.x + 0.75 * panel * sin(12.56637 * at.x);
+    float rib = stockingStripe(warp, 0.19, 42.0 * pixel.x + 12.0 * pixel.y);
+    float weft = stockingStripe(118.0 * ankle, 0.21, 118.0 * w);
+    float stitches = mix(rib, weft, support);
+    float edge = stockingLine(depth - 0.048, 0.002, pixel.y);
+    cloth *= 0.88 + 0.22 * stitches - 0.13 * welt - 0.08 * support;
+    return mix(cloth, yarn, 0.28 * max(edge, seam) + 0.06 * panel * rib);
+}

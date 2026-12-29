@@ -90,6 +90,9 @@ function Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower,
     look, knit = Pieces.sockView(look)
     if not look.duty and look.shoeCut ~= 1 and Footwear.names[look.shoeCut] then
         feet = Footwear.fit(look, add, parts, targets, animated, lowerSkin, not legs)
+    elseif stockings and look.stockings == 27 and look.shoes == 4 and look.socks == 4 then
+        targets.tucked = legs and 0 or 1
+        feet = Underwear.stockingFeet(look, add, lowerSkin(), skin.color, targets.tucked)
     else
         if shoes[look.shoes] then parts.sole = sole(look.body, 1) end
         feet = footwear(look, add, mesh, wear, not legs, targets, stockings)

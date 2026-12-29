@@ -49,6 +49,30 @@ local function check(look, slot)
     assert(mesh(127, 127) ~= first)
 end
 
+-- Exercise the shop's real family filters, live thumbnails, preview and cancel path.
+local editor = Editor.new({name = "Mika", hidden = true}, fonts)
+local function preview(look, slot, section, selection, brand, cut)
+    local code = Look.encode(look)
+    editor:prepare(code)
+    editor.mode = "shop"
+    editor:select(5, section)
+    editor:browse(1)
+    local picker = editor.picker
+    for i, group in ipairs(picker.groups) do
+        if group.brand == brand then picker:filter(i) end
+    end
+    assert(picker.groups[picker.group].brand == brand)
+    picker:choose(selection)
+    assert(picker.draft[slot] == cut)
+    editor:render(renderer, 0)
+    assert(window.screenshot("build/workwear-shop-" .. slot .. ".png"))
+    window.finish()
+    editor:cancel()
+    assert(Look.encode(editor.draft) == code)
+end
+
+if arg[3] == "service" then return require("tests.service_graphics")(renderer, check, preview, fonts.bold) end
+
 local function sheet(slot, name, pose)
     local items = collections[slot]
     Studio.sheet(renderer, "workwear-" .. slot .. "-" .. name, #items, 2, function(p, i)
@@ -149,30 +173,12 @@ for inner = 5, 7 do
     end)
 end
 
--- Exercise the shop's real family filters, live thumbnails, preview and cancel path.
-local editor = Editor.new({name = "Mika", hidden = true}, fonts)
 local function shop(slot, section, selection, brand)
     local item = collections[slot][selection]
     local look = outfit(2, slot, item)
     look[slot] = 1
     if slot == "shorts" then look.bottom, look.bottomColor = 5, 1 end
-    local code = Look.encode(look)
-    editor:prepare(code)
-    editor.mode = "shop"
-    editor:select(5, section)
-    editor:browse(1)
-    local picker = editor.picker
-    for i, group in ipairs(picker.groups) do
-        if group.brand == brand then picker:filter(i) end
-    end
-    assert(picker.groups[picker.group].brand == brand)
-    picker:choose(selection)
-    assert(picker.draft[slot] == item[1])
-    editor:render(renderer, 0)
-    assert(window.screenshot("build/workwear-shop-" .. slot .. ".png"))
-    window.finish()
-    editor:cancel()
-    assert(Look.encode(editor.draft) == code)
+    preview(look, slot, section, selection, brand, item[1])
 end
 
 shop("bottom", 10, 2, "Gassenlot")

@@ -78,6 +78,10 @@ def opening(style, side, rear):
         return np.maximum(0, 44 - abs(side) * 1.5)
     if style == "trail":
         return 19 * np.exp(-(side / 59)**2) - 17 * rear
+    if style == "galley":
+        return 12 * np.exp(-(side / 29)**2) - 10 * rear
+    if style == "deck":
+        return 16 * np.exp(-(side / 70)**2) + 6 * (1 - rear)
     if style == "fan":
         return 51 * np.cos(side / 75) + 18 * rear
     if style == "cutoffs":
@@ -93,7 +97,7 @@ def borders(piece, cut):
     """Reserve solid bindings and stitched seams independently of the chosen fabric print."""
     v, style = piece.values, cut.style
     welt = BAND if style in ("sprint", "capri", "cycle", "court", "track", "fan", "harem",
-                             "utility", "riding", "city", "pleated", "sailor", "paperbag") else STITCH
+                             "utility", "riding", "city", "pleated", "sailor", "paperbag", "deck") else STITCH
     band = cut.band
     if style in ("baggy", "skate", "scarf", "cargo"):
         band += (cut.rise - cut.band) * (1 - v["rear"]) * fade(151, 92, v["x"])

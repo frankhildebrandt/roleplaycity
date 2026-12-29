@@ -54,7 +54,7 @@ local function cycle(slot, cut, hz, border)
 end
 
 -- Skirts, dresses and the swim dress with its separate border share the same springs.
-for slot, range in pairs({skirt = {2, 21}, dress = {2, 55}, swim = {11, 11}}) do
+for slot, range in pairs({skirt = {2, 23}, dress = {2, 55}, swim = {11, 11}}) do
     for cut = range[1], range[2] do
         local border = slot == "swim" and 8 or nil
         local slow, fast = cycle(slot, cut, 30, border), cycle(slot, cut, 120, border)
@@ -62,5 +62,6 @@ for slot, range in pairs({skirt = {2, 21}, dress = {2, 55}, swim = {11, 11}}) do
     end
 end
 local function sway(slot, cut) return abs(cycle(slot, cut, 60)[1]) end
+assert(sway("skirt", 22) > 2 * sway("skirt", 23))
 assert(sway("skirt", 7) > sway("skirt", 12) and sway("skirt", 12) > sway("skirt", 10))
 assert(sway("dress", 15) > sway("dress", 3) and sway("dress", 15) == sway("skirt", 7))

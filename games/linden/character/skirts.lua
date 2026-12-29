@@ -11,6 +11,7 @@ Skirts.names = {
     "Tellerrock", "Schnürrock", "Cargorock", "Bleistiftrock", "Tennisrock",
     "Tulpenrock", "Knopfrock", "Plissee-Midi", "Schrägsaum", "Chiffonstufen",
     "Godetrock", "Abendrock mit Schlitz", "Fischschwanzrock", "Boho-Maxi", "Zipfelrock",
+    "Drehtakt · Tellerrock", "Sortierfach · Arbeitsrock",
 }
 
 -- Fit the waistband only on the outer skirt. Hosiery belongs to the shared leg mesh.
@@ -18,13 +19,14 @@ function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     local cut = look.skirt
     if cut == 1 or not Skirts.names[cut] then return end
     local body = bodies[look.body]
-    rigs[body] = rigs[body] or Rig.new("assets/characters/skirts-" .. body .. ".glb")
+    local pack = cut >= 22 and "service-" .. body or body
+    rigs[pack] = rigs[pack] or Rig.new("assets/characters/skirts-" .. pack .. ".glb")
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase
     local shape = look.build .. look.fitness .. targets.backEase
     local color = Fabrics.palette[look.skirtColor or 1]
-    local cloth = add("skirt" .. cut, Fabrics.texture, 15, color, shape, rigs[body])
+    local cloth = add("skirt" .. cut, Fabrics.texture, 15, color, shape, rigs[pack])
     parts.skirt = #parts
     targets.backEase, targets.underShirt = back, shirt
     cloth.variant = look.skirtPrint or 1

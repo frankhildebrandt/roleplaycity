@@ -32,6 +32,7 @@ WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
 FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costumes-", "dresses-",
             "duty-", "bottoms-", "bottoms-extra-", "bottoms-night-", "coats-open-",
             "tops-mode-", "tops-night-", "tops-shift-", "coats-shift-", "bridal-", "nightlife-", "bottoms-yard-", "coveralls-",
+            "bottoms-service-", "skirts-service-", "underwear-service-",
             "coats-atelier-", "coats-rider-", "coats-metro-", "coats-baltic-")
 
 
@@ -274,9 +275,11 @@ def necklines(fit, seams, body, rig, shoulder, pool):
         return 1
 
     jobs = []
+    packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift"),
+             "underwear": ("underwear", "underwear-service")}
     for family, (cloth, *_) in WORN.items():
         depths, seen = openings(family), set()
-        for pack in (("tops", "tops-mode", "tops-night", "tops-shift") if family == "tops" else (family,)):
+        for pack in packs.get(family, (family,)):
             library = Library(f"{pack}-{rig}")
             cuts = {int(name[len(cloth):]) for name in library.meshes if re.fullmatch(cloth + r"\d+", name)}
             assert seen.isdisjoint(cuts), (pack, seen & cuts)

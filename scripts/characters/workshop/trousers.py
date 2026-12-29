@@ -1,4 +1,4 @@
-"""Gassenlot and Halbflut share the fitted waist, tailoring block and folded linings."""
+"""Shared tailoring block, waist fit and folded linings for shop trousers and overshorts."""
 
 import numpy as np
 
@@ -29,9 +29,10 @@ SHORTS = {
 }
 
 
-def inlays(piece, style):
-    """Cut the curved team colours and knee bands into the surface before shaping it."""
+def inlays(piece, cut):
+    """Cut the curved team colours, knee bands and cuff stitching before shaping."""
     v = piece.values
+    style = cut.style
     if style == "baggy":
         v["arc"] = v["side"] + 54 * np.sin((v["d"] - 150) / 135)
         inner = v["along"][piece.faces].mean(axis=1) < 0
@@ -46,9 +47,11 @@ def inlays(piece, style):
         piece.seam(v["d"] - 456 - v["along"] * 370, 9, STITCH)
     elif style == "field":
         piece.seam(v["hem"] - 36, 10, BAND)
+    elif style in ("galley", "deck"):
+        piece.seam(v["hem"] - cut.hem - 6, 3, STITCH if style == "deck" else BAND)
 
 
-def overshort_room(piece):
+def overshort_room(piece, style, body):
     """Keep the waistband above the tights and just beneath the high-rise belt."""
     v = piece.values
     waist = fade(128, 45, v["d"])
@@ -56,17 +59,23 @@ def overshort_room(piece):
     v["outer"] += ease[:, None] * v["normal"]
     tuck = 0.0076 * waist - 0.0037 * fade(-62, -85, v["d"])
     v["backEase"] -= tuck[:, None] * v["normal"]
+    if style in ("galley", "deck"):
+        front = fade(-0.09, -0.13, v["points"][:, 2])
+        start = -15 if body == "male" else -43
+        v["backEase"][:, 2] -= 0.003 * fade(start, -86, v["d"]) * front
 
 
-def bake(model):
+def bake(model, cuts=None):
     """Close each leg to the shoe or the exact skin ring of its own opening."""
+    if cuts is None:
+        cuts = TROUSERS | SHORTS
     pattern = Pattern(Block(model))
-    for index, (cut, details) in (TROUSERS | SHORTS).items():
+    for index, (cut, details) in cuts.items():
         piece = pattern.cut(cut)
-        inlays(piece, cut.style)
+        inlays(piece, cut)
         drape(pattern, piece, cut)
         if cut.cropped:
-            overshort_room(piece)
+            overshort_room(piece, cut.style, model.gender)
         else:
             hip_room(pattern, piece)
         shell = sew(piece, model, cut, folded=True)

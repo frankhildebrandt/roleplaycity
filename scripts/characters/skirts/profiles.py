@@ -40,6 +40,11 @@ def shape(skirt, row, t):
         row[:, 2] -= 0.008 * np.maximum(0, np.cos(a)) * edge
     elif style == "circle":
         row[:, 1] += 0.015 * np.cos(5 * a + 0.4) * edge
+    elif style in ("counter", "swing"):
+        drop = skirt.hip - row[:, 1]
+        front = fade(-0.02, -0.13, row[:, 2])
+        ridge = fade(0.0, 0.14, drop) * fade(0.44, 0.29, drop)
+        row[:, 2] -= (0.020 if style == "counter" else 0.012) * ridge * front
     elif style == "lace":
         row[:, 1] += (0.094 * np.cos(a) + 0.009 * np.cos(12 * a)) * edge
     elif style == "tulip":

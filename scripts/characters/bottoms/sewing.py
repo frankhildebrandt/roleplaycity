@@ -19,7 +19,7 @@ def close(shell, edge, inside):
 
 def fold_thickness(style):
     """Select the doubled edge thickness for the drape of the fabric."""
-    if style in ("palazzo", "linen", "marlene", "culotte", "flounce", "paperbag"):
+    if style in ("palazzo", "linen", "marlene", "culotte", "flounce", "paperbag", "galley", "deck"):
         return 0.0015
     if style in ("carpenter", "cutoffs", "field", "biker", "rocker", "utility", "patchwork"):
         return 0.003

@@ -172,6 +172,8 @@ def classic(base, layers, profile):
 def check(body, directory=ASSETS):
     base, layers = Library(body), Library("layers-" + body)
     classic(base, layers, profiles(body)[1])
+    knit, _, _ = read(Library("underwear-service-" + body), "stockingFeet27")
+    assert knit["POSITION"][:, 1].min() == 0
     seen, seams = set(), 0
     for pack, cuts in PACKS.items():
         lib = Library(directory.resolve() / f"{pack}-{body}")

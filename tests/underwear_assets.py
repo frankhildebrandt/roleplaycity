@@ -19,6 +19,7 @@ PANELS = {
     "bra24": {1, 2, 4, 9, 10}, "briefs19": {1, 2, 9, 10},
     "bra25": {1, 2, 11, 13}, "briefs20": {1, 2, 11, 13},
     "bra26": {0, 1, 2, 12, 13}, "briefs21": {0, 1, 2, 12, 13},
+    "bra27": {0, 1, 2, 4, 13}, "briefs33": {0, 1, 2, 13},
 }
 WAISTS = ("waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDenim", "waistDenim", "waistWork", "waistShorts")
 BRIDGES = sorted({"waist", *WAISTS})
@@ -141,15 +142,21 @@ def check(body, stream):
     assert roles == set(range(5))
 
     shifts = Library("underwear-shifts-" + body)
-    assert base.joints == shifts.joints and np.array_equal(base.bind, shifts.bind)
     assert len(shifts.meshes) == 2 * len(SHIFT_BRAS) + 3 * len(SHIFT_BRIEFS)
-    for name in shifts.meshes:
-        assert name not in parts
-        parts[name] = part = Part(shifts, name)
-        material(shifts, name, part, body)
-        lower_calf = body == "female" and name == "legs19"
-        shapes(shifts, name, part, ("fitness-decr",) if lower_calf else ())
-    bras, briefs = (*BRAS, *SHIFT_BRAS), (*BRIEFS, *SHIFT_BRIEFS)
+    service = Library("underwear-service-" + body)
+    assert set(service.meshes) == {"bra27", "torso27", "briefs33", "waist33", "legs33", "stockingFeet27"}
+    for lib in (shifts, service):
+        assert base.joints == lib.joints and np.array_equal(base.bind, lib.bind)
+        for name in lib.meshes:
+            assert name not in parts
+            parts[name] = part = Part(lib, name)
+            material(lib, name, part, body)
+            if name == "stockingFeet27":
+                part.check_shapes()
+            else:
+                lower_calf = body == "female" and name == "legs19"
+                shapes(lib, name, part, ("fitness-decr",) if lower_calf else ())
+    bras, briefs = (*BRAS, *SHIFT_BRAS, 27), (*BRIEFS, *SHIFT_BRIEFS, 33)
     head = set(map(tuple, Part(base, "skin").keys))
     feet = [Part(layers, name) for name in ("feet", "ankles")]
     hip = -library.bind[library.joints.index("pelvis"), 13]

@@ -153,7 +153,7 @@ for body = 1, 2 do
     for _, cut in ipairs({19, 29, 30, 42, 46}) do
         for _, speed in ipairs({1.55, 3.25, 5.8, 7.6}) do move(body, cut, speed) end
     end
-    for _, cut in ipairs({29, 46, 149, 150, 151, 152, 153, 154}) do
+    for _, cut in ipairs({29, 46, 149, 150, 151, 152, 153, 154, 155, 156, 157}) do
         for _, height in ipairs({1, 5, 9}) do chair(body, height, cut) end
         for _, grade in ipairs({-0.3, -0.15, 0.15, 0.3}) do
             for _, speed in ipairs({1.55, 3.25}) do slope(body, cut, grade, speed) end

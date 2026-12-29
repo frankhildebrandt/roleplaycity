@@ -22,13 +22,13 @@ def welts():
     tops, widths = table("stockingTops"), table("stockingWidths")
     order = catalogue.split("Stockings.order = {", 1)[1].split("}", 1)[0]
     slots = [int(x) for x in order.split(",")]
-    assert len(tops) == 25 and len(widths) == 16 and sorted(slots) == list(range(1, 27))
+    assert len(tops) == 26 and len(widths) == 16 and sorted(slots) == list(range(1, 28))
     assert slots[0] == 1 and (np.diff(tops[np.array(slots[1:21]) - 2]) >= 0.02).all()
-    assert slots[21:] == [22, 23, 24, 25, 26] and (tops[20:22] == 1.080).all()
+    assert slots[21:] == [22, 23, 24, 25, 26, 27] and (tops[20:22] == 1.080).all()
     hosiery = (root / "shaders/stockings.glsl").read_text()
     assert "(cut == 22 || cut == 23) ? 16" in hosiery
     tops = np.delete(tops, [20, 21])
-    assert np.unique(tops).size == 23 and tops.max() <= 0.790
+    assert np.unique(tops).size == 24 and tops.max() <= 0.790
     assert np.count_nonzero(widths > 0) == 15 and widths[-1] == 0
     depth = np.minimum(widths, 0.028 + np.maximum(tops[:, None] - 0.142, 0) * 0.55)
     depth[20:, 0] = 0.010
@@ -109,10 +109,14 @@ def check(body, scale):
     high = underwear.garment("legs6")
     total = alternate_legs(library, underwear, "legs")
     total += alternate_legs(library, Library("underwear-shifts-" + body), "legs")
+    service = Library("underwear-service-" + body)
+    total += alternate_legs(library, service, "legs")
+    total += alternate_legs(library, Library("bottoms-service-" + body), "overShortsLegs")
     total += alternate_legs(library, Library("separates-" + body), "tightsLegs")
     if (ASSETS / f"dresses-{body}.glb").is_file():
         total += alternate_legs(library, Library("dresses-" + body), "dressLegs")
     feet = [(library.garment(name), *seam(library, "legs", library, name)) for name in ("ankles", "feet")]
+    feet.append((service.garment("stockingFeet27"), *seam(library, "legs", service, "stockingFeet27")))
     for build, fitness in itertools.product(np.linspace(-1, 1, 9), np.linspace(-1, 1, 7)):
         points = shape(legs, build, fitness)
         assert points[:, 1].max() < heights[-1]
@@ -122,7 +126,7 @@ def check(body, scale):
             lower = shape(foot, build, fitness)
             assert np.array_equal(points[a], lower[b]), (body, build, fitness)
             circles(np.vstack((lower[foot[1]], points[legs[1]])), heights[heights < 0.24 * scale])
-    print(f"PASS {body} | 63 shapes, 368 lengths and finishes, both foot meshes and {total} alternate leg meshes")
+    print(f"PASS {body} | 63 shapes, 384 lengths and finishes, three foot meshes and {total} alternate leg meshes")
 
 
 if __name__ == "__main__":

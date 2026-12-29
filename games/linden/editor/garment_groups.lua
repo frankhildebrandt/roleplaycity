@@ -32,6 +32,7 @@ local groups = {
     shorts = {
         group("Sport", 1, 2, 3),
         {name = "Überzieher", brand = "Halbflut", ids = {4, 5, 6}},
+        {name = "Betriebe", brand = "Saumsprung", ids = {7, 8}},
     },
     dress = {
         group("Alltag", 1, 2, 3, 4, 5, 6, 10, 13, 25), group("Kurz", 7, 16, 18, 22),
@@ -48,12 +49,14 @@ local groups = {
         group("BHs", 1, 4, 5, 6, 10, 11, 12, 15, 16), group("Bustiers", 2, 7, 9, 14), group("Sport", 3, 8, 13),
         group("Rückenfrei & Träger", 17, 18, 19, 20, 21, 22),
         group("Rollenmode", 23, 24, 25),
+        {name = "Betriebe", brand = "Fadengang", ids = {26}},
     },
     briefs = {
         group("Slips", 1, 4, 5, 30, 31, 32, 6, 7, 8, 10, 12, 16, 17, 18),
         group("Tangas", 22, 23, 24, 25, 14), group("Stringtangas", 26, 27, 28, 29, 15),
         group("Shorts", 2, 3, 9, 11, 13),
         group("Rollenmode", 19, 20, 21),
+        {name = "Betriebe", brand = "Fadengang", ids = {33}},
     },
     swimTop = {
         group("Bikinis", 1, 2, 3, 4, 5, 6, 12, 13, 14), group("Schwimmshirts", 7, 8, 9, 10, 11),
@@ -65,6 +68,7 @@ local groups = {
         group("Kurz", 1, 2, 3, 4, 5, 6, 7, 8, 9), group("Knielang", 10, 11, 12),
         group("Overknees", 13, 14, 15, 16, 17, 18, 19, 20, 21), group("Strumpfhosen", 22, 23),
         group("Rollenmode", 24, 25, 26),
+        {name = "Betriebe", brand = "Fadengang", ids = {27}},
     },
     socks = {
         group("Klassisch", 1, 2, 3, 4), group("Rollenmode", 5, 6, 7, 8),
@@ -77,6 +81,7 @@ local groups = {
     skirt = {
         group("Mini", 1, 2, 3, 4, 5, 6), group("Kurz", 7, 8, 9, 10, 11),
         group("Midi", 12, 13, 14, 15, 16), group("Maxi", 17, 18, 19, 20, 21),
+        {name = "Betriebe", brand = "Saumsprung", ids = {22, 23}},
     },
     mask = {group("Klassisch", 1, 2, 3, 4)},
     headwear = {

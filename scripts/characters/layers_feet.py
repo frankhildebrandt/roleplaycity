@@ -15,7 +15,7 @@ def taper(points, pivot, amount):
 
 
 def toe_cap(piece, model):
-    """Replace the separate toes with one rounded fabric envelope on each foot."""
+    """Round the toe envelope and taper each fabric chart toward its centre."""
     start = len(piece.points)
     points = model.points[np.unique(model.faces)]
     tip = model.joints["ball_r"]
@@ -34,7 +34,7 @@ def toe_cap(piece, model):
             target[:, 0] -= np.sign(middle[0]) * (reach**2 * 0.017)
             target[:, 2] += reach * (toe - middle[2]) + (abs(curve[:, 0]) - abs(middle[0])) * 0.25 * reach
             target[:, 1] = np.maximum(0, target[:, 1])
-            yield target, uv
+            yield target, uv * (1 - 0.84 * reach)
 
     edges = boundary(piece.faces)
     for sign, side in ((-1, "l"), (1, "r")):
@@ -91,6 +91,18 @@ def feet(model, inside, foot, points, smooth):
     piece.export(model, name + "Sock")
 
 
+def barefoot(model, points):
+    """Lower both the bare foot and the knitted toe to the bind pose's contact plane."""
+    ankle = model.joints["foot_r"]
+    y = points[:, 1]
+    bare = points.copy()
+    bare[:, 1] -= y[np.unique(model.faces)].min() * fade(0.165, 0.069, y)
+    heel = fade(ankle[2] - 0.032, ankle[2] + 0.022, bare[:, 2]) * fade(0.042, 0.006, bare[:, 1])
+    bare[:, 2] += 0.010 * heel
+    bare[:, 1] = np.maximum(0, bare[:, 1] - 0.004 * heel)
+    return bare
+
+
 def legs(model, hem):
     """Stop the skin underneath the shorts. Do not retain any hidden torso or pelvic faces."""
     points, faces = model.points.copy(), model.faces
@@ -103,13 +115,8 @@ def legs(model, hem):
     points += taper(points, hip, 0.31 * fade(hem, hem + 0.045, y))
     model.skin("legs", lower & shins, points, normals(points, faces))
 
-    # The bind pose includes the shoe sole. Lower the exposed foot to the same contact plane.
     ankle = model.joints["foot_r"]
-    bare = points.copy()
-    bare[:, 1] -= y[np.unique(faces)].min() * fade(0.165, 0.069, y)
-    heel = fade(ankle[2] - 0.032, ankle[2] + 0.022, bare[:, 2]) * fade(0.042, 0.006, bare[:, 1])
-    bare[:, 2] += 0.010 * heel
-    bare[:, 1] = np.maximum(0, bare[:, 1] - 0.004 * heel)
+    bare = barefoot(model, points)
     feet(model, False, ~shins, bare, normals(bare, faces))
 
     points += taper(points, ankle, 0.35 * fade(0.123, 0.068, y))
