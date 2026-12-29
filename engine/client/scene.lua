@@ -23,6 +23,7 @@ function Scene:configure(graphics)
     if not self.graphics then self.lens = Lens.new(self.renderer) end
     self.graphics = graphics
     self.range, self.detail = graphics.range, graphics.detail
+    self.lod = graphics.lod or 1
     self.renderer:sight(({2080, 3140, 4090})[self.range])
     self.renderer:film(graphics.film or {})
     self.renderer:lampShadows(self.detail > 1)
@@ -40,7 +41,8 @@ end
 
 -- Rebuild the draw list here so the next frame can start drawing as soon as the camera moves.
 function Scene:stream(player, warmup)
-    local deadline = self.tiles:update(player, warmup and 10 or nil)
+    self.tiles.transition = self.graphics and self.graphics.transition or 0
+    local deadline = self.tiles:update(player, warmup and 10 or nil, warmup)
     if self.horizon then self.horizon:update(player, warmup, self.tiles, deadline) end
     if self.objects and not warmup then self.objects:prepare(deadline) end
     self.tiles:view()
@@ -51,13 +53,16 @@ end
 function Scene:update(player, actors, time, warmup, defer)
     if self.style.scenery.update then self.style.scenery.update(self.world, time) end
     local range, detail = self.range or 2, self.detail or 2
-    self.tiles:setQuality(range, detail)
+    self.tiles:setQuality(range, detail, self.lod)
     if self.horizon then self.horizon:setQuality(range, detail) end
-    if self.objects then self.objects:setQuality(range, detail) end
+    if self.objects then self.objects:setQuality(range, detail, self.lod) end
     local distance2 = self.tiles.x and (player.x - self.tiles.x)^2 + (player.z - self.tiles.z)^2
     warmup = warmup or not distance2 or distance2 > 144^2
     defer = defer and not warmup and distance2 <= 4^2
-    if self.objects then self.objects:update(player, not warmup) end
+    if self.objects then
+        self.objects.transition = not warmup and self.graphics and self.graphics.transition or 0
+        self.objects:update(player, not warmup)
+    end
     if not defer then self:stream(player, warmup) end
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
@@ -80,7 +85,8 @@ function Scene:scenery(player, camera, reach)
     local dx = camera.overview and 0 or math.sin(camera.yaw)
     local dz = camera.overview and 0 or math.cos(camera.yaw)
     while true do
-        i = batch.meshes:drawTiles(renderer, i, player.x, player.z, dx, dz, reach or -1, camera.reflected or false)
+        i = batch.meshes:drawTiles(renderer, i, player.x, player.z, dx, dz,
+                                   reach or -1, camera.reflected or false, self.tiles.now)
         if i == 0 then break end
         if self.door then
             local draw = self.style.scenery.drawDoor
@@ -100,12 +106,12 @@ end
 function Scene:draw(player, actors, camera, time, shadow)
     local renderer = self.renderer
     self:scenery(player, camera, shadow)
-    if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow) end
+    if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod) end
     for id, avatar in pairs(self.avatars) do
         if shadow or id ~= player.id or not camera.inside then
             local actor = actors[id]
             local distance = math.sqrt((actor.x - camera.eye.x)^2 + (actor.z - camera.eye.z)^2)
-            avatar:draw(renderer, actor, time, distance)
+            avatar:draw(renderer, actor, time, distance / (self.lod or 1))
         end
     end
 end

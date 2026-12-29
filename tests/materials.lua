@@ -2,7 +2,7 @@ local Materials = require("games.linden.scenery.materials")
 local shader = require("engine.client.shader")
 
 -- The reference renderer loads the same nested world modules as the offline compiler.
-for _, name in ipairs({"world.fs", "canopy.fs"}) do
+for _, name in ipairs({"world.fs", "canopy.fs", "transition.fs"}) do
     local source = shader(name)
     assert(not source:find("#include", 1, true) and source:find("void main", 1, true))
 end

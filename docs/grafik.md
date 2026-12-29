@@ -136,7 +136,13 @@ Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https:
 
 Sichtweite und Kontaktstrahlen stellst du unter **O → Grafik und Effekte** getrennt ein.
 
+Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 200 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
+
+**O → Effekte → LOD-Übergang** bestimmt, wie lange sich Geländekacheln und feste Objektmodelle beim Wechsel dieselben Bildpunkte teilen. **Weich** dauert 320 ms, **Kurz** 160 ms, **Langsam** 550 ms. **Sofort** gibt die alte Stufe direkt frei. Ein Richtungswechsel kehrt die laufende Überblendung um. Bei Sprüngen auf der Karte, im Spiegelbild und beim Schattenwurf wird nur eine Detailstufe gezeichnet. Fahrzeuge verwenden versetzte Entfernungsgrenzen für Annäherung und Rückweg.
+
 ## Prüfen
+
+- [`lod`](../tests/lod_graphics.lua) hält die Kamera fest, prüft den Verlauf an Kacheln und instanzierten Bäumen, kehrt die Bewegung auf halbem Weg um und zeigt beide Einstellungen auch bei 560 × 420 Punkten.
 
 ```sh
 ./build/roleplaycity test plant_cache

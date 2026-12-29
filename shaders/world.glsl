@@ -3,6 +3,7 @@ in vec3 normal;
 in vec4 tint;
 in vec2 uv;
 in vec2 secondary;
+flat in float lodStep;
 #include "frame.glsl"
 #include "projection.glsl"
 #include "lamp_block.glsl"
@@ -40,7 +41,7 @@ vec3 position;
 // The alpha of a vertex colour names the material of painted geometry. Generated ones start at 0x20.
 int tag() {
 // Only the two foliage tags are submitted to the dedicated cutout pipeline.
-#if defined(RPC_GPU) && defined(RPC_CUTOUT)
+#if defined(RPC_GPU) && defined(RPC_CUTOUT) && !defined(RPC_FADE)
     return tint.a < (float(0x20 + NEEDLES) - 0.5) / 255.0 ? 0x20 + LEAVES : 0x20 + NEEDLES;
 #else
     return surface == 0 ? int(tint.a * 255.0 + 0.5) : -1;
@@ -97,6 +98,13 @@ vec3 roomLight() {
 #include "sea.glsl"
 
 void main() {
+#if defined(RPC_FADE) || !defined(RPC_GPU)
+    // Each screen pixel belongs to exactly one LOD. Both sides still write opaque depth.
+    if (lodStep != 0.0) {
+        float pixel = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+        if ((pixel < abs(lodStep) - 1.0) != (lodStep > 0.0)) discard;
+    }
+#endif
     position = offset + origin;
     setDaylight();
     if (tagged(0x08)) {

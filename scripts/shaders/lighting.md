@@ -12,6 +12,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
 |---|---|---|---|---|
 | world.vs | world.fs | Frame, Draw 2128 | Frame, Draw 48 | Szene oder Spiegelbild |
+| world.vs | transition.fs | Frame, Draw 2128 | Frame, Draw 48 | Komplementäre Pixel beim Wechsel der Detailstufe |
 | world.vs | canopy.fs | Frame, Draw 2128 | Frame, Draw 48 | Kacheln mit windbewegten Pflanzen und Ausschnitten im Blattwerk |
 | caster.vs | cover.fs | Frame, Draw 2128 | Draw 16 | RG16_FLOAT und Tiefe |
 | caster.vs | depth.fs | Frame, Draw 2128 | keine | Tiefe |
@@ -36,6 +37,10 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
   in der Reihenfolge x, y, z, w. Bis zu 64 Instanzen pro Aufruf, `first_instance = 0`. `world.fs` erhält `colDiffuse` bei
   0, `glow` bei 16, `surface` bei 28 und `body` bei 32. `body` enthält Rauheit, Metall, Stärke der
   Normalkarte und Stärke der Verschattung. In `cover.fs` liegt `surface` bei 0.
+- Beim Detailwechsel belegt die vorzeichenbehaftete Pixelmaske für Gelände `model[0].w`.
+  Statische Instanzen drehen sich nur um die Hochachse. In ihrem freien Quaternionfeld x
+  codiert der Renderer die Maske mit Betrag 2 bis 3. Der Shader setzt x vor der Drehung
+  auf 0 zurück. Alte und neue Stufe teilen sich komplementäre Pixel im Hauptbild.
 - `person.vs` erhält in Slot 1 je Teil `surface` bei 0, `detail` bei 16 und `matModel` bei 32.
   Slot 2 enthält je Figur und Pass einmal `blend` bei 0 und `joints[56]` bei 16.
   In `person.fs` liegen `colDiffuse`, `detail`, `surface` und `blend`

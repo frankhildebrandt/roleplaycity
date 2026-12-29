@@ -7,7 +7,7 @@
 #include <string_view>
 
 namespace rpc::gpu {
-enum class Program { background, world, canopy, depth, cover, person, personDepth, glow, rigid, rigidDepth };
+enum class Program { background, world, canopy, transition, depth, cover, person, personDepth, glow, rigid, rigidDepth };
 
 // A scene holds either display values or, for the film, linear light far beyond white.
 inline constexpr auto displayFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;

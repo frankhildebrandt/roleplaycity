@@ -7,6 +7,8 @@ Options.pages = {
     {
         {"range", "Sichtweite", {"2,2 km", "3,3 km", "4,3 km"}, 2, "Gelände, Gebäude und Vegetation"},
         {"detail", "Geometriedetails", {"Niedrig", "Mittel", "Hoch"}, 2, "Modelle, Materialien, Lampenschatten"},
+        {"lod", "Detaildistanz (LOD)", {"75 %", "100 %", "125 %", "150 %", "175 %", "200 %"}, 2,
+         "Höher hält feine Modelle länger sichtbar und braucht mehr Leistung"},
         {"reflections", "Spiegelungen", switch, 2, "Spiegelbilder auf nassen Straßen"},
         {"fov", "Sichtfeld", {"48°", "53°", "58°", "63°", "68°", "73°"}, 3, "Vertikaler Öffnungswinkel der Kamera"},
         {"limit", "Bildrate", {"30", "60", "90", "120", "Unbegrenzt"}, 2, "Maximale Bilder pro Sekunde"},
@@ -14,6 +16,7 @@ Options.pages = {
         {"rays", "Kontaktschatten", {"Aus", "Normal", "Fein"}, 2, "Feine Schatten an Kanten und Füßen"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Autofokus auf Personen und Objekte"},
+        {"transition", "LOD-Übergang", {"Sofort", "Kurz", "Weich", "Langsam"}, 3, "Detailwechsel von Gelände, Häusern und Grün"},
     }, {
         {"hdr", "Bildaufbau", {"Effizient", "HDR"}, 2, "Effizient schaltet Schein, Stimmung und Kegel ab"},
         {"glow", "Leuchten", {"Aus", "Flächen", "Mit Lichtschein"}, 3, "Schilder, Displays und Lampen bei Dunkelheit"},
@@ -38,13 +41,19 @@ Options.pages = {
 }
 
 -- Saved digits keep their places forever. Append new pages here, wherever the menu shows them.
-local saved = {1, 2, 4, 5, 3, 6}
-local legacy = {[13] = true, [18] = true}
+local saved = {
+    "range", "detail", "reflections", "fov", "limit", "rays", "motion", "focus",
+    "capture", "sensitivity", "invert", "voice", "threshold", "hdr", "glow", "grading", "shafts", "polish",
+    "volume", "ambience", "footsteps", "traffic", "interaction", "lod", "transition",
+}
+local legacy = {[13] = true, [18] = true, [23] = true}
+local fields = {}
+for _, page in ipairs(Options.pages) do
+    for _, row in ipairs(page) do fields[row[1]] = row end
+end
 
 local function each(visit)
-    for _, page in ipairs(saved) do
-        for _, row in ipairs(Options.pages[page]) do visit(row) end
-    end
+    for _, key in ipairs(saved) do visit(fields[key]) end
 end
 
 function Options.pack(values)
@@ -54,7 +63,7 @@ function Options.pack(values)
 end
 
 -- Reject an entire corrupt profile so a shifted digit can never enable the microphone.
--- Known shorter profiles inherit only the appended light and sound defaults.
+-- Known shorter profiles inherit defaults only for the settings appended since then.
 function Options.read(code)
     local values, i, valid = {}, 0, true
     if type(code) ~= "string" then code = "" end
@@ -72,6 +81,7 @@ end
 function Options.graphics(values)
     return {
         range = values.range, detail = values.detail, reflections = values.reflections == 2,
+        lod = 0.5 + values.lod * 0.25, transition = ({0, 0.16, 0.32, 0.55})[values.transition],
         fov = 43 + values.fov * 5, limit = ({30, 60, 90, 120, 0})[values.limit],
         motion = ({0, 0.35, 0.60, 0.92})[values.motion], focus = ({0, 0.33, 0.56, 0.87})[values.focus],
         rays = values.rays - 1,

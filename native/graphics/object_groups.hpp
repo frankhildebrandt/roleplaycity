@@ -1,5 +1,6 @@
 #pragma once
 
+#include "lod_transition.hpp"
 #include "objects.hpp"
 
 #include <sol/sol.hpp>
@@ -18,6 +19,8 @@ class ObjectGroups {
         Placement pose;
         double x, z, radius, range, close, middle;
         int shape, maxLevel, previous;
+        int outgoing = -1;
+        double start = 0;
     };
     struct Asset {
         sol::object owner;
@@ -32,6 +35,12 @@ class ObjectGroups {
     struct Batch {
         int shape, level;
         std::vector<Placement> placements;
+        std::vector<float> masks{};
+
+        void clear() {
+            placements.clear();
+            masks.clear();
+        }
     };
 
     // An asset may have been retired outside the new view. Rebind only on its next draw.
@@ -40,7 +49,7 @@ class ObjectGroups {
         active.clear();
         used.clear();
         cursor = 0;
-        for (auto& batch : groups) batch.placements.clear();
+        for (auto& batch : groups) batch.clear();
         const auto count = slots.size();
         active.reserve(count);
         for (std::size_t i = 1; i <= count; ++i) {
@@ -90,24 +99,50 @@ class ObjectGroups {
         return 0;
     }
 
-    int collect(double x, double z, double sx, double sz, double shadow, bool reflected) {
+    int collect(double x, double z, double sx, double sz, double shadow, bool reflected,
+                sol::optional<double> time, sol::optional<double> transition) {
         cursor = 0;
-        for (auto i : used) groups[i].placements.clear();
+        for (auto i : used) groups[i].clear();
         used.clear();
         const View view{x, z, sx, sz, shadow, reflected};
+        const double now = time.value_or(0);
+        const double duration = transition.value_or(0);
+        const bool primary = shadow < 0 && !reflected;
         for (auto slot : active) {
             auto& item = items[slot];
-            const int level = visible(item, view);
+            const int previous = std::min(item.previous, item.maxLevel);
+            const int level = std::min(visible(item, view), item.maxLevel);
             if (level < 0) continue;
-            const std::size_t key = 3 * (item.shape - 1) + std::min(item.maxLevel, level);
-            auto& stream = groups[key].placements;
-            if (stream.empty()) used.push_back(key);
-            stream.push_back(item.pose);
+            if (primary && previous != level) {
+                const auto remaining = item.outgoing == level ? std::max(0.0, duration - (now - item.start)) : 0;
+                item.start = now - remaining;
+                item.outgoing = previous;
+            }
+            if (primary && item.outgoing >= 0 && duration > now - item.start && duration > 0) {
+                const float mask = lodMask(now - item.start, duration, level < item.outgoing);
+                append(item, item.outgoing, -mask);
+                append(item, level, mask);
+            } else {
+                if (primary) item.outgoing = -1;
+                append(item, level, 0);
+            }
         }
         return int(used.size());
     }
 
   private:
+    // Preserve instancing while a few objects in the group are changing levels.
+    void append(const Item& item, int level, float mask) {
+        const std::size_t key = 3 * (item.shape - 1) + level;
+        auto& batch = groups[key];
+        if (batch.placements.empty()) used.push_back(key);
+        if (mask != 0) {
+            batch.masks.resize(batch.placements.size());
+            batch.masks.push_back(mask);
+        }
+        batch.placements.push_back(item.pose);
+    }
+
     // The main camera owns the LOD hysteresis. Mirrors and shadow maps only consult it.
     static int visible(Item& item, const View& view) {
         const double dx = item.x - view.x, dz = item.z - view.z;

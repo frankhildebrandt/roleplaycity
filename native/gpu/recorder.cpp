@@ -49,6 +49,7 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::rigid, color);
     for (bool flag : {false, true}) {
         pipelines.get(Program::world, color, flag);
+        pipelines.get(Program::transition, color, flag);
         pipelines.get(Program::person, color, true, flag);
     }
 }
@@ -82,7 +83,7 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
     if (active == pipeline) return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
-    const bool scenery = shader == Program::world || shader == Program::canopy;
+    const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
         samplers.bind(pass, !scenery);
@@ -107,7 +108,8 @@ void Recorder::paint(const StaticModel::Part& part) {
 
 void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool leaves) {
     // Keep early depth rejection for opaque terrain, buildings and static props.
-    bind(leaves ? Program::canopy : mode, rain, rain);
+    const auto shader = shading() && model.m3 != 0 ? Program::transition : (leaves ? Program::canopy : mode);
+    bind(shader, rain, rain);
     const auto placement = MatrixToFloatV(model);
     const bool changed = world.surface != (rain ? 13 : 0);
     if (changed || std::memcmp(&world.model, &placement, sizeof(placement)) != 0) {
@@ -120,7 +122,8 @@ void Recorder::geometry(const MeshBuffer& mesh, Matrix model, bool rain, bool le
     mesh.draw(pass, 1, !shading() ? Range::all : leaves ? Range::foliage : Range::opaque);
 }
 
-void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements) {
+void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements,
+                         bool fading) {
     if (placements.size_bytes() > sizeof(world.placements)) throw std::out_of_range("Too many instances");
     std::memcpy(world.placements.data(), placements.data(), placements.size_bytes());
     world.surface = 12;
@@ -128,7 +131,7 @@ void Recorder::instances(const std::vector<StaticModel::Part>& parts, std::span<
     const auto bytes = offsetof(World, placements) + placements.size_bytes();
     SDL_PushGPUVertexUniformData(commands(), 1, &world, static_cast<Uint32>(bytes));
     for (const auto& part : parts) {
-        bind(mode, part.doubleSided);
+        bind(fading && shading() ? Program::transition : mode, part.doubleSided);
         paint(part);
         part.mesh.draw(pass, static_cast<Uint32>(placements.size()));
     }

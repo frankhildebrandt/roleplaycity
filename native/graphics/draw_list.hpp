@@ -6,6 +6,7 @@
 #include "program.hpp"
 #endif
 
+#include <span>
 #include <string>
 #include <vector>
 
@@ -42,7 +43,9 @@ class DrawList {
     void begin(const Matrix& clip, Vector3 origin, DepthRange depth = DepthRange::standard);
     bool visible(double x, double y, double z, float radius) const;
     void add(const Geometry& geometry, Matrix model);
-    void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true);
+    void transition(const Geometry& geometry, float x, float z, float mask);
+    void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true,
+             std::span<const float> masks = {});
     void submit(const SceneryProgram& program);
 
     // Draw one of several views of the same scenery without giving it up.
@@ -56,6 +59,7 @@ class DrawList {
         const SceneryMesh* mesh;
         const std::vector<StaticModel::Part>* parts;
         size_t first, count;
+        bool fading = false;
     };
 
     Frustum frustum;

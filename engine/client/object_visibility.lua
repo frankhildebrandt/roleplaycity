@@ -56,7 +56,7 @@ function Visibility.collect(index, point, range, previous)
 end
 
 function Visibility.limits(self, item)
-    local radius, factor = item.radius, scale[self.detail]
+    local radius, factor = item.radius, scale[self.detail] * (self.lod or 1)
     return reach(item, self.range), max(16, radius * 3.2) * factor, max(56, radius * 10) * factor
 end
 

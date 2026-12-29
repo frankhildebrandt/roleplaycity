@@ -8,12 +8,14 @@ Objects.__index = Objects
 function Objects.new(placements)
     return setmetatable({
         placements = placements, cache = {}, nearby = {}, overview = {}, active = {},
-        range = 2, detail = 2, levels = {}, queue = {}, retired = {},
+        range = 2, detail = 2, lod = 1, levels = {}, queue = {}, retired = {},
     }, Objects)
 end
 
-function Objects:setQuality(range, detail)
-    if self.range == range and self.detail == detail then return end
+function Objects:setQuality(range, detail, lod)
+    lod = lod or 1
+    if self.range == range and self.detail == detail and self.lod == lod then return end
+    self.lod = lod
     self.x, self.queue, self.retired = nil, {}, {}
     self.range, self.detail, self.levels = range, detail, {}
     self.groups = nil

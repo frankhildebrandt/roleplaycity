@@ -1,6 +1,7 @@
 #pragma once
 
 #include "geometry.hpp"
+#include "lod_transition.hpp"
 
 #include <sol/sol.hpp>
 
@@ -19,7 +20,9 @@ class TerrainBatch {
         sol::object owner;
         const Geometry* mesh;
         double x, z, size;
-        bool near, doors = false;
+        bool near, doors = false, reverse = false;
+        sol::object previous{};
+        double start = 0, duration = 0;
     };
 
   public:
@@ -50,10 +53,22 @@ class TerrainBatch {
         patches.back().doors = doors;
     }
 
+    // A tile and its predecessor share the same transform and complementary pixel masks.
+    void fade(sol::object previous, double start, double duration, bool reverse) {
+        if (patches.empty() || !previous.is<Geometry*>() || !(duration > 0)) {
+            throw std::invalid_argument("Invalid terrain transition");
+        }
+        auto& patch = patches.back();
+        patch.previous = std::move(previous);
+        patch.start = start;
+        patch.duration = duration;
+        patch.reverse = reverse;
+    }
+
     // Street tiles use local vertices. Stop only where Lua must insert a live door in draw order.
     template <class Renderer>
     std::size_t drawTiles(Renderer& renderer, std::size_t index, double x, double z, double dx, double dz,
-                          double shadow, bool reflection) const {
+                          double shadow, bool reflection, double now) const {
         while (index < patches.size()) {
             const auto& tile = patches[index++];
             const double u = tile.x - x, v = tile.z - z;
@@ -62,7 +77,14 @@ class TerrainBatch {
             } else if ((reflection && !tile.near) || u * dx - v * dz <= -55) {
                 continue;
             }
-            renderer.draw(*tile.mesh, static_cast<float>(tile.x), 0, static_cast<float>(tile.z), 0, 0, 0);
+            const auto tx = static_cast<float>(tile.x), tz = static_cast<float>(tile.z);
+            if (tile.duration > 0 && shadow < 0 && !reflection) {
+                const float mask = lodMask(now - tile.start, tile.duration, tile.reverse);
+                renderer.transition(*tile.previous.as<Geometry*>(), tx, tz, -mask);
+                renderer.transition(*tile.mesh, tx, tz, mask);
+            } else {
+                renderer.draw(*tile.mesh, tx, 0, tz, 0, 0, 0);
+            }
             if (tile.doors) return index;
         }
         return 0;

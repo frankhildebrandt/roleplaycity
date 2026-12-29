@@ -18,7 +18,7 @@ class Recorder {
     void background(Color sky, Color horizon);
     bool shading() const { return mode == Program::world; }
     void geometry(const MeshBuffer& mesh, Matrix model, bool rain = false, bool leaves = false);
-    void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements);
+    void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements, bool fading);
     void pose(Pose& pose, Vector4 weights);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
               Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr);

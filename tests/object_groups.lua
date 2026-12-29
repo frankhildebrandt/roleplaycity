@@ -2,9 +2,9 @@ local Groups = require("engine.client.object_groups")
 local Visibility = require("engine.client.object_visibility")
 
 -- Compare the native batcher with the editor's visible set and hysteresis along the same route.
-local function sweep(detail, range)
+local function sweep(detail, range, lod)
     local batches, eye = ObjectGroups.new(), {x = 0, z = 0}
-    local settings = {detail = detail, range = range, levels = {}}
+    local settings = {detail = detail, range = range, lod = lod, levels = {}}
     local items, slots = {}, {}
     for i = 1, 23 do
         local item = {cx = math.sin(i) * i * 0.53, cz = i * 2.8, radius = i * 0.41, range = 6 * i}
@@ -87,8 +87,27 @@ local function regions()
     assert(#items == 0)
 end
 
+-- Only the main view blends. A quick reversal returns to full detail in the time spent fading out.
+local function transitions()
+    local b = ObjectGroups.new()
+    b:select({b:add(1, 2, -1, 0, 0, 1, 100, 16, 56, 0, 0, 0, 0, 1)})
+    local function draw(z, time, duration)
+        return b:collect(0, z, 0, -1, -1, false, time, duration or 0.32)
+    end
+    assert(draw(12, 1) == 1 and draw(19, 1.05) == 2)
+    assert(b:collect(0, 19, 0, -1, 40, false, 1.10, 0.32) == 1)
+    assert(b:collect(0, 19, 0, -1, -1, true, 1.10, 0.32) == 1)
+    assert(draw(15, 1.15) == 2 and draw(15, 1.26) == 1)
+    assert(draw(60, 2) == 2 and draw(60, 2.33) == 1)
+    assert(draw(12, 3, 0) == 1 and draw(12, 3.1) == 1)
+    assert(draw(110, 4) == 0 and draw(15, 4.1) == 1)
+end
+
+transitions()
 regions()
 for quality = 1, 3 do
-    for range = 1, 3 do sweep(quality, range) end
+    for range = 1, 3 do
+        for _, lod in ipairs({0.75, 1, 1.5, 2}) do sweep(quality, range, lod) end
+    end
 end
 movable()

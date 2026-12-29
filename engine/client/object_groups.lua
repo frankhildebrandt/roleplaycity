@@ -57,7 +57,8 @@ end
 function Groups:draw(objects, renderer, camera, sx, sz, shadow)
     if self.items ~= objects.nearby then self:refresh(objects) end
     local batches, eye = self.batches, camera.eye
-    batches:collect(eye.x, eye.z, sx, sz, shadow or -1, camera.reflected or false)
+    batches:collect(eye.x, eye.z, sx, sz, shadow or -1, camera.reflected or false,
+                    clock.now(), objects.transition or 0)
     while true do
         local id = renderer:group(batches)
         if id == 0 then break end

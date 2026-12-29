@@ -10,16 +10,21 @@ local budgetSeconds = {0.001, 0.0015, 0.0015}
 function Tiles.new(grid, scenery)
     return setmetatable({
         cache = scenery.cacheBytes and Cache.new(scenery.cacheBytes),
-        grid = grid, scenery = scenery, loaded = {}, queue = {}, range = 2, detail = 2,
+        grid = grid, scenery = scenery, loaded = {}, queue = {}, range = 2, detail = 2, lod = 1,
+        fades = {}, transition = 0,
     }, Tiles)
 end
 
-function Tiles:setQuality(range, detail)
-    if self.range == range and self.detail == detail then return end
+function Tiles:setQuality(range, detail, lod)
+    lod = lod or 1
+    if self.range == range and self.detail == detail and self.lod == lod then return end
+    self.lod = lod
     self.range, self.detail, self.dirty = range, detail, true
 end
 
 function Tiles:release()
+    release(self.fades)
+    self.fades = {}
     release(self.pending, self.loaded)
     release(self.loaded)
     if self.cache then self.cache:clear() end
@@ -28,12 +33,27 @@ function Tiles:release()
     self.x, self.z, self.cx, self.cz, self.synchronized = nil, nil, nil, nil, nil
 end
 
+local function retire(self, tile)
+    if self.cache then self.cache:keep(tile) else tile.mesh:release() end
+end
+
+-- Keep only the previous visible mesh until its last blended frame or a change of footprint.
+local function expire(self, now)
+    for id, old in pairs(self.fades) do
+        if not self.loaded[id] or now - old.start >= old.duration then
+            self.fades[id], self.batch = nil, nil
+            retire(self, old)
+        end
+    end
+end
+
 -- A horizon publishes the new footprint together with its complementary distant scenery.
 function Tiles:publish()
     self.synchronized = true
     if not self.pending then return end
     release(self.loaded, self.pending, nil, self.cache)
     self.loaded, self.pending, self.batch = self.pending, nil, nil
+    expire(self, self.now)
 end
 
 -- Avoid rebuilding both sides of a grid boundary when walking back and forth.
@@ -69,9 +89,9 @@ local function selectCells(self, point)
 end
 
 -- Keep the finer mesh for another six metres on the way out.
-local function level(distance, detail, tile)
-    if distance < close[detail] + (tile and tile.detail == 0 and 6 or 0) then return 0 end
-    if distance < middle[detail] + (tile and tile.detail <= 1 and 6 or 0) then return 1 end
+local function level(distance, detail, tile, lod)
+    if distance < close[detail] * lod + (tile and tile.detail == 0 and 6 or 0) then return 0 end
+    if distance < middle[detail] * lod + (tile and tile.detail <= 1 and 6 or 0) then return 1 end
     return 2
 end
 
@@ -81,7 +101,7 @@ function Tiles:request(point)
     for _, cell in ipairs(self.cells) do
         local dx, dz = cell.x - point.x, cell.z - point.z
         local tile = target[cell.id]
-        local detail = level(max(abs(dx), abs(dz)), self.detail, not self.dirty and tile)
+        local detail = level(max(abs(dx), abs(dz)), self.detail, not self.dirty and tile, self.lod)
         if not tile or tile.detail ~= detail then
             queue[#queue + 1] = {cell = cell, detail = detail, distance = dx*dx + dz*dz}
         end
@@ -91,8 +111,11 @@ function Tiles:request(point)
 end
 
 -- Include cell generation in the budget shared with the horizon and upcoming object materials.
-function Tiles:update(point, budget)
-    local deadline = clock.now() + (budget or budgetSeconds[self.detail])
+function Tiles:update(point, budget, warmup)
+    self.now = clock.now()
+    local fade = not warmup and self.transition > 0
+    expire(self, fade and self.now or math.huge)
+    local deadline = self.now + (budget or budgetSeconds[self.detail])
     if self.dirty or not self.x or (point.x - self.x)^2 + (point.z - self.z)^2 > 4 then
         self:request(point)
     end
@@ -101,11 +124,25 @@ function Tiles:update(point, budget)
         local tile = table.remove(self.queue)
         local id = tile.cell.id
         local old = target[id]
-        tile.mesh = self.cache and self.cache:take(tile) or self.scenery.tile(tile.cell, tile.detail)
+        local previous = self.fades[id]
+        local start = self.now
+        self.fades[id] = nil
+        if previous and previous.detail == tile.detail then
+            tile.mesh = previous.mesh
+            local progress = (self.now - previous.start) / previous.duration
+            start = self.now - (1 - progress) * self.transition
+        else
+            if previous then retire(self, previous) end
+            tile.mesh = self.cache and self.cache:take(tile) or self.scenery.tile(tile.cell, tile.detail)
+        end
+        local visible = old and self.loaded[id] == old
         target[id], self.batch = tile, nil
-        if old and self.loaded[id] == old then self.loaded[id] = tile end
-        if old then
-            if self.cache then self.cache:keep(old) else old.mesh:release() end
+        if visible then self.loaded[id] = tile end
+        if visible and fade then
+            old.start, old.duration = start, self.transition
+            self.fades[id] = old
+        elseif old then
+            retire(self, old)
         end
         if clock.now() >= deadline then break end
     end
@@ -127,6 +164,8 @@ function Tiles:view()
             end
         end
         batch.meshes:tile(tile.mesh, cell.x, cell.z, tile.detail ~= 2, batch.doors[index] ~= nil)
+        local old = self.fades[cell.id]
+        if old then batch.meshes:fade(old.mesh, old.start, old.duration, tile.detail < old.detail) end
         if tile.detail <= (self.scenery.labelDetail and self.scenery.labelDetail(cell) or 0) then
             batch.labels[#batch.labels + 1] = cell
         end

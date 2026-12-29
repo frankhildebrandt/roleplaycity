@@ -47,3 +47,46 @@ for _, point in ipairs({{x = i, z = j}, {x = j, z = i}}) do
     assert(active == 16)
     assert(world:blocked(point.x, point.z + 4.8, Game.radius), "Offshore travel must stop at the coast")
 end
+
+-- One transition per cell even when the horizon and current view share its mesh.
+tiles:release()
+local original = clock.now
+local now = 1
+clock.now = function() return now end
+tiles.transition = 0.32
+tiles:update(origin, 5, true)
+tiles:publish()
+local neighbour = grid:get(1, 0).id
+local function step(x, expected, fading, warmup)
+    tiles:update({x = x, z = 1}, 5, warmup)
+    tiles:publish()
+    assert(tiles.loaded[neighbour].detail == expected)
+    assert((tiles.fades[neighbour] ~= nil) == fading)
+    assert(active == count(tiles.loaded) + count(tiles.fades))
+end
+step(0, 1, false)
+step(12, 0, true)
+now = 1.23
+step(7, 0, true)
+now = 1.34
+step(7, 0, false)
+local reusable = tiles.loaded[neighbour].mesh
+step(2, 1, true)
+now = 1.44
+step(12, 0, true)
+assert(tiles.loaded[neighbour].mesh == reusable)
+now = 1.55
+step(12, 0, false)
+step(2, 1, true)
+now = 1.69
+tiles:setQuality(2, 2, 1.5)
+step(2, 0, true)
+step(34, 0, true)
+step(34, 0, false, true)
+tiles:setQuality(2, 2, 0.75)
+step(0, 1, true)
+tiles.transition = 0
+step(0, 1, false)
+tiles:release()
+clock.now = original
+assert(active == 0)

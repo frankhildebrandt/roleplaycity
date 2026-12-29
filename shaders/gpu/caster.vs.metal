@@ -52,54 +52,65 @@ struct rpc_main_in
 };
 
 static inline __attribute__((always_inline))
+float4 placedRotation(constant Draw& _83, thread uint& gl_InstanceIndex)
+{
+    float4 q = _83.placement[(2 * int(gl_InstanceIndex)) + 1];
+    if (abs(q.x) >= 2.0)
+    {
+        q.x = 0.0;
+    }
+    return q;
+}
+
+static inline __attribute__((always_inline))
 float3 turn(thread const float3& point, thread const float4& q)
 {
     return point + (cross(q.xyz, cross(q.xyz, point) + (point * q.w)) * 2.0);
 }
 
 static inline __attribute__((always_inline))
-float3 placedPosition(constant Frame& _34, constant Draw& _79, thread float3& vertexPosition, thread uint& gl_InstanceIndex)
+float3 placedPosition(constant Frame& _37, constant Draw& _83, thread uint& gl_InstanceIndex, thread float3& vertexPosition)
 {
-    if (_79.surface != 12)
+    if (_83.surface != 12)
     {
-        return float3((_79.model * float4(vertexPosition, 1.0)).xyz);
+        return float3((_83.model * float4(vertexPosition, 1.0)).xyz);
     }
-    float4 place = _79.placement[2 * int(gl_InstanceIndex)];
-    float4 rotation = _79.placement[(2 * int(gl_InstanceIndex)) + 1];
+    float4 place = _83.placement[2 * int(gl_InstanceIndex)];
+    float4 rotation = placedRotation(_83, gl_InstanceIndex);
     float3 param = vertexPosition;
     float4 param_1 = rotation;
-    return (place.xyz - float3(_34.origin)) + (turn(param, param_1) * place.w);
+    return (place.xyz - float3(_37.origin)) + (turn(param, param_1) * place.w);
 }
 
 static inline __attribute__((always_inline))
-float4 clipPosition(thread float4& p, constant Frame& _34)
+float4 clipPosition(thread float4& p, constant Frame& _37)
 {
-    if (_34.pass == 1)
+    if (_37.pass == 1)
     {
         p.z = (p.z + p.w) * 0.5;
     }
     return p;
 }
 
-vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _34 [[buffer(0)]], constant Draw& _79 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]])
+vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _37 [[buffer(0)]], constant Draw& _83 [[buffer(1)]], uint gl_InstanceIndex [[instance_id]])
 {
     rpc_main_out out = {};
-    out.offset = placedPosition(_34, _79, in.vertexPosition, gl_InstanceIndex);
+    out.offset = placedPosition(_37, _83, gl_InstanceIndex, in.vertexPosition);
     out.tint = in.vertexColor;
-    float4 param = _34.viewProjection * float4(out.offset, 1.0);
-    float4 _159 = clipPosition(param, _34);
-    out.gl_Position = _159;
-    bool _163 = _79.surface == 0;
-    bool _175;
-    if (_163)
+    float4 param = _37.viewProjection * float4(out.offset, 1.0);
+    float4 _176 = clipPosition(param, _37);
+    out.gl_Position = _176;
+    bool _180 = _83.surface == 0;
+    bool _192;
+    if (_180)
     {
-        _175 = int((in.vertexColor.w * 255.0) + 0.5) == 7;
+        _192 = int((in.vertexColor.w * 255.0) + 0.5) == 7;
     }
     else
     {
-        _175 = _163;
+        _192 = _180;
     }
-    if (_175)
+    if (_192)
     {
         out.gl_Position = float4(2.0, 2.0, 2.0, 1.0);
     }

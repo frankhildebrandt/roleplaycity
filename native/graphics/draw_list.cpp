@@ -67,15 +67,29 @@ void DrawList::add(const Geometry& geometry, Matrix model) {
     models.push_back(model);
 }
 
-void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured) {
+// The affine transform uses only xyz. Its spare fourth row carries a signed LOD threshold.
+void DrawList::transition(const Geometry& geometry, float x, float z, float mask) {
+    auto model = MatrixTranslate(x, 0, z);
+    model.m3 = mask;
+    add(geometry, model);
+}
+
+void DrawList::add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured,
+                   std::span<const float> masks) {
     const auto& [parts, bounds] = model.level(level);
     Item item{{{}, INFINITY}, INFINITY, nullptr, &parts, placements.size(), 0};
-    for (const auto& object : objects) {
+    for (std::size_t index = 0; index < objects.size(); ++index) {
+        const auto& object = objects[index];
         const auto center = object.apply(bounds.center) - origin;
         const Sphere sphere{center, bounds.radius * object.scale};
         if (!frustum.contains(sphere)) continue;
         item.distance = std::min(item.distance, reach(sphere));
         placements.push_back(object);
+        // Static yaw has no x component. Pack only after culling, outside the range of unit quaternions.
+        if (index < masks.size() && masks[index] != 0) {
+            placements.back().rotation.x = masks[index] + (masks[index] > 0 ? 1 : -1);
+            item.fading = true;
+        }
         ++item.count;
     }
     if (!item.count) return;
@@ -103,7 +117,7 @@ void DrawList::draw(const SceneryProgram& program, const Frustum& view) const {
         }
         for (size_t i = 0; i < item.count; i += batch) {
             const size_t count = std::min(batch, item.count - i);
-            program.recorder.instances(*item.parts, {placements.data() + item.first + i, count});
+            program.recorder.instances(*item.parts, {placements.data() + item.first + i, count}, item.fading);
         }
     }
     if (program.recorder.shading()) {

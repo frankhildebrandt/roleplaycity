@@ -36,7 +36,9 @@ return function(self, effects)
         end
     end
     local note = small and rows[self.row][5] or "Q / E   Seite wechseln      ·      Pfeile   Einstellen"
-    if (page == 2 or page == 3) and not effects then note = "Bildfilter auf diesem Gerät nicht verfügbar" end
+    if (page == 2 or page == 3) and rows[self.row][1] ~= "transition" and not effects then
+        note = "Bildfilter auf diesem Gerät nicht verfügbar"
+    end
     if self.failure then note = "Speichern fehlgeschlagen" end
     label(fonts.body, note, l.x, l.note, small and 13 or 15, self.failure and 0xffb49b or soft, l.size)
     Panel.button(fonts.bold, l.back, "Abbrechen", false, small)

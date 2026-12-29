@@ -44,7 +44,8 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
                                      "bind", &ObjectGroups::bind, "collect", &ObjectGroups::collect);
     lua.new_usertype<TerrainBatch>("TerrainBatch", sol::constructors<TerrainBatch()>(),
                                     "add", &TerrainBatch::add, "draw", &TerrainBatch::draw<Renderer>,
-                                    "tile", &TerrainBatch::tile, "drawTiles", &TerrainBatch::drawTiles<Renderer>);
+                                    "tile", &TerrainBatch::tile, "fade", &TerrainBatch::fade,
+                                    "drawTiles", &TerrainBatch::drawTiles<Renderer>);
     lua.new_usertype<SkinBatch>("SkinBatch", sol::constructors<SkinBatch()>(),
                                 "add", &SkinBatch::add, "drape", &SkinBatch::drape,
                                 "draw", &SkinBatch::draw<Renderer>);

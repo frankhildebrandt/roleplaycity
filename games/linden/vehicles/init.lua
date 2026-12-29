@@ -139,8 +139,8 @@ function Fleet:pose(player, motion)
     if car and car.driver == player.id then require("games.linden.vehicles.pose")(self, car, motion) end
 end
 
-function Fleet:draw(renderer, camera, shadow)
-    require("games.linden.vehicles.render")(self, renderer, camera, shadow)
+function Fleet:draw(renderer, camera, shadow, lod)
+    require("games.linden.vehicles.render")(self, renderer, camera, shadow, lod)
 end
 
 -- Submit the headlights of all occupied cars once per frame, before any pass is drawn.

@@ -116,9 +116,21 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
     renderer:draw(cache.steering, x, y, z, car.yaw, pitch + Chassis.rake, roll - car.steer * 0.85)
 end
 
+-- Only the main view owns the previous level. Mirrors and previews cannot switch it.
+local function detail(meshes, car, camera, distance2)
+    if camera.reflected then return distance2 > 53^2 and 2 or 1 end
+    local previous = not camera.overview and meshes.levels[car.id]
+    local close = previous == 0 and 28 or 25
+    local middle = previous and previous <= 1 and 58 or 53
+    local level = distance2 > middle^2 and 2 or distance2 > close^2 and 1 or 0
+    if not camera.overview then meshes.levels[car.id] = level end
+    return level
+end
+
 -- Cull by the chassis extent so the long bus remains visible from the driver’s seat.
-return function(fleet, renderer, camera, shadow)
+return function(fleet, renderer, camera, shadow, lod)
     fleet.meshes = fleet.meshes or {stock = {}, custom = {}, lines = {}}
+    fleet.meshes.levels = fleet.meshes.levels or {}
     local eye = camera.eye
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
     if not fleet.studio and not shadow and not camera.reflected then bays(fleet, renderer, eye, fleet.meshes) end
@@ -133,8 +145,9 @@ return function(fleet, renderer, camera, shadow)
         elseif shadow then
             if d2 < 52^2 then draw(fleet, renderer, fleet.meshes, car, 1, true) end
         elseif d2 < 84^2 and (camera.overview or dx*sx + dz*sz > -car.spec.extent - 0.8) then
-            local level = d2 > 53^2 and 2 or (camera.reflected or d2 > 25^2) and 1 or 0
-            draw(fleet, renderer, fleet.meshes, car, level, false, d2)
+            local scaled = d2 / (lod or 1)^2
+            local level = detail(fleet.meshes, car, camera, scaled)
+            draw(fleet, renderer, fleet.meshes, car, level, false, scaled)
         end
     end
 end

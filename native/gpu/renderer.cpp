@@ -241,6 +241,10 @@ class Renderer {
         list.add(geometry, placement(x, y, z, yaw, pitch, roll));
     }
 
+    void transition(const rpc::Geometry& geometry, float x, float z, float mask) {
+        list.transition(geometry, x, z, mask);
+    }
+
     // Rigid props follow the same joint matrices and actor transform as the skinned mesh.
     void attach(const rpc::Geometry& geometry, rpc::Pose& pose, const std::string& joint, float x, float y,
                 float z, float yaw, float pitch, float roll) {
@@ -257,7 +261,7 @@ class Renderer {
     }
 
     void group(rpc::StaticModel& asset, const rpc::ObjectGroups::Batch& batch) {
-        list.add(asset, batch.level, batch.placements, scene().frame.pass != 1);
+        list.add(asset, batch.level, batch.placements, scene().frame.pass != 1, batch.masks);
     }
 
     void objects(rpc::StaticModel& asset, int level, sol::stack_table values, sol::optional<bool> tilted) {

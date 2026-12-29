@@ -47,9 +47,9 @@ local function run()
     car.x, car.y, car.z, car.yaw = 700, 0, 0, 0
     car.wheel, car.steer = 1.1, 0.42
     local camera = {eye = {x = 700, y = 1.3, z = 6}, yaw = 0}
-    local function draw(z, shadow)
+    local function draw(z, shadow, lod)
         slots, camera.eye.z = {}, z
-        fleet:draw(renderer, camera, shadow)
+        fleet:draw(renderer, camera, shadow, lod)
         local faces = 0
         for _, slot in ipairs(slots) do faces = faces + slot.mesh.faces end
         return faces
@@ -73,6 +73,10 @@ local function run()
     camera.reflected = nil
     local far = draw(70)
     assert(#slots == 1 and far < medium/2 and draw(70, true) == 0)
+    assert(draw(50) == medium and draw(55) == medium and draw(59) == far)
+    assert(draw(24) == near and draw(26) == near and draw(29) == medium)
+    assert(draw(40, nil, 2) == near and draw(40, nil, 0.75) == medium)
+    assert(draw(85, nil, 2) == 0, "LOD distance must not extend vehicle visibility")
     second.model, second.x, second.y, second.z, second.yaw = car.model, 704, 0.2, 0, 1
     fleet.list[2] = second
     assert(draw(16) == near*2 and uploads == 5, "Duplicated paint or wheel meshes")

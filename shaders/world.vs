@@ -13,6 +13,7 @@ out vec3 normal;
 out vec4 tint;
 out vec2 uv;
 out vec2 secondary;
+flat out float lodStep;
 
 // Drops fall along a fixed column. Expand each one to a narrow triangle facing the camera.
 vec3 raindrop() {
@@ -58,8 +59,13 @@ vec2 wind(vec3 point) {
 }
 
 void main() {
+    lodStep = surface == 0 ? model[0].w : 0.0;
+    if (surface == 12) {
+        float packedStep = placement[2 * gl_InstanceID + 1].x;
+        if (abs(packedStep) >= 2.0) lodStep = packedStep - sign(packedStep);
+    }
     vec3 point = surface == 13 ? raindrop() : placedPosition();
-    normal = surface == 12 ? turn(vertexNormal, placement[2 * gl_InstanceID + 1])
+    normal = surface == 12 ? turn(vertexNormal, placedRotation())
                            : (surface == 13 ? vertexNormal : mat3(model) * vertexNormal);
     if (surface == 0 && pass == 0 && int(vertexColor.a * 255.0 + 0.5) == 0x07) {
         float away = length(point.xz + origin.xz - eye.xz);
