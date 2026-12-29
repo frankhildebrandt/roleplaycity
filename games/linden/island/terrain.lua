@@ -160,6 +160,8 @@ local function roadbed(x, z)
 end
 
 local graded = require("games.linden.island.rows.foundations")(roadbed, fade)
+local marsh = require("games.linden.places.marsh.grounds")
+graded = marsh.grade(graded, fade, Terrain.sea)
 
 -- Taper the neighbouring hillside foundations outside both motel wings, including grid vertices.
 local function coastal(x, z)
@@ -189,7 +191,7 @@ local function biome(x, z, y, distance)
     if distance < 0 then return "sea" end
     if x > 3000 and Summer.sand(x, z) then return "sand" end
     if forecourt(x, z) or paved(x, z) or Forecourts.paved(x, z, 0) then return "town" end
-    local surface = block(x, z)
+    local surface = block(x, z) or marsh.surface(x, z)
     if surface then return surface end
     if distance < 42 + 14 * sin(x / 52 - z / 49) then return "sand" end
     local edge = 0.67 * sin(x / 145 + z / 93) + sin(z / 282) * cos(x / 291) + 0.2 * sin(z / 30 - x / 43)
