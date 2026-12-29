@@ -1,3 +1,4 @@
+local Places = require("games.linden.places")
 local Map = require("games.linden.map")
 local Layout = require("games.linden.map.layout")
 local Atlas = require("games.linden.island.atlas")
@@ -38,7 +39,7 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
         local layout = Layout.new(map, player)
         local rows = layout.rows
         assert(rows[1].index == 1 and rows[1].h >= 24 and rows[#rows].y + rows[#rows].h <= layout.footer)
-        assert((layout.scroll ~= nil) == (#rows < #items))
+        assert((layout.scroll ~= nil) == (not layout.page and #rows < #items))
         local count = 0
         for _, pin in ipairs(layout.pins) do
             if pin.group == group then
@@ -50,7 +51,7 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
                 count = count + 1
             end
         end
-        assert(count == #items)
+        assert(count == (layout.page and Places.size or #items))
         click(layout.tabs[group])
         click(rows[1])
         step({key = key.up})
@@ -65,7 +66,11 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
         assert(map.index == #items)
         step({key = key.down})
         assert(map.index == 1)
-        if #rows < #items then
+        if layout.page then
+            step({wheel = -1, x = rows[1].cx, y = rows[1].cy})
+            assert(Layout.new(map, player).rows[1].index == 1 and map.index == 2)
+            step({wheel = 1, x = rows[1].cx, y = rows[1].cy})
+        elseif #rows < #items then
             step({wheel = -1, x = rows[1].cx, y = rows[1].cy})
             assert(Layout.new(map, player).rows[1].index == 2 and map.index == 2 and map.zoom == 1)
             step({wheel = 1, x = rows[1].cx, y = rows[1].cy})
@@ -117,6 +122,31 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     local roleplay = Layout.new(map, player)
     assert(roleplay.targets == Atlas.places)
     for _, pin in ipairs(roleplay.pins) do assert(pin.group == map.group) end
+    for page = 1, #Places.sections do
+        local group = Layout.new(map, player)
+        assert(group.page and #group.rows == Places.size and #group.pins == Places.size)
+        local first = Places.first(page)
+        assert(map.index == first and group.rows[1].index == first)
+        assert(group.rows[Places.size].index == first + Places.size - 1)
+        for _, pin in ipairs(group.pins) do
+            step({button = 0, x = pin.x, y = pin.y})
+            assert(map.index == pin.index and Places.page(map.index) == page)
+            map:render(player, 0)
+        end
+        click(group.next)
+    end
+    assert(map.index == 1)
+    click(roleplay.prev)
+    assert(map.index == Places.first(#Places.sections))
+    step({key = string.byte("E")})
+    assert(map.index == 1)
+    step({key = string.byte("Q")})
+    assert(map.index == Places.first(#Places.sections))
+    step({key = key.up})
+    assert(map.index == Places.first(#Places.sections) - 1)
+    step({key = key.down})
+    click(roleplay.next)
+    assert(map.index == 1)
     click(roleplay.rows[1])
     click(roleplay.go)
     assert(not map.active and #sent == 4 and sent[4] == "travel:" .. Atlas.places[1].id)

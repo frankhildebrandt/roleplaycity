@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Places = require("games.linden.places")
 local Layout = {groups = Atlas.groups}
 Layout.__index = Layout
 
@@ -52,10 +53,11 @@ for i = -2, 2 do
         if math.max(math.abs(i), math.abs(j)) == 2 then offsets[#offsets + 1] = {i, j} end
     end
 end
-local function pins(layout, group, active)
+local function pins(layout, group, active, first, last)
     local radius = active and layout.radius or 4
     local gap = radius * 2 + 6
-    for index, item in ipairs(Layout.groups[group]) do
+    for index = first or 1, last or #Layout.groups[group] do
+        local item = Layout.groups[group][index]
         local px, py = layout:point(item)
         for _, offset in ipairs(offsets) do
             local x, y = px + offset[1] * gap, py + offset[2] * gap
@@ -90,19 +92,34 @@ function Layout:move(map, zoom, x, y, dx, dy)
     map.cz = clamp(cz, bounds.top + depth * factor, bounds.bottom - depth * factor)
 end
 
+-- Each location page has five numbered destinations. Map and list share that range.
+local function places(layout, map, top)
+    local height = layout.small and 26 or 36
+    local page = Places.page(map.index)
+    local first = Places.first(page)
+    layout.page = Places.sections[page] .. "  ·  " .. page .. "/" .. #Places.sections
+    layout.prev = box(layout.x, top, height + 4, height)
+    layout.next = box(layout.x + layout.size - height - 4, top, height + 4, height)
+    return top + height + 4, first, Places.size
+end
+
 -- Scroll just far enough to keep the selection visible, including after a resize.
 local function rows(layout, map, top)
+    local first, count
+    if layout.targets == Atlas.places then top, first, count = places(layout, map, top) end
     local space, total = layout.footer - top - 5, #layout.targets
-    local count = clamp(math.floor(space / (layout.small and 24 or 30)), 1, total)
+    if not first then
+        count = clamp(math.floor(space / (layout.small and 24 or 30)), 1, total)
+        first = clamp(map.first or 1, map.index - count + 1, map.index)
+        first = clamp(first, 1, total - count + 1)
+    end
     local height = math.min(layout.small and 33 or 52, space / count)
-    local first = clamp(map.first or 1, map.index - count + 1, map.index)
-    first = clamp(first, 1, total - count + 1)
     for i = 1, count do
         local row = box(layout.x, top + (i - 1) * height, layout.size, height)
         row.index = first + i - 1
         layout.rows[i] = row
     end
-    if count < total then
+    if not layout.page and count < total then
         local step = space / total
         layout.scroll = box(layout.x + layout.size + 4, top + (first - 1) * step, 3, count * step)
     end
@@ -137,8 +154,10 @@ function Layout.new(map, player)
     end
     rows(self, map, rowsY)
     self.px, self.py = self:point(player)
-    pins(self, map.group, true)
-    if targets ~= Atlas.places then
+    if self.page then
+        pins(self, map.group, true, self.rows[1].index, self.rows[#self.rows].index)
+    else
+        pins(self, map.group, true)
         for group, items in ipairs(Layout.groups) do
             if group ~= map.group and items ~= Atlas.places then pins(self, group, false) end
         end

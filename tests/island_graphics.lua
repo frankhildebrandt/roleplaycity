@@ -24,6 +24,10 @@ return function(client, game, capture)
     capture("inselkarte")
     client.hud.map.group, client.hud.map.index = 3, 1
     capture("rp-orte")
+    for index = 6, #Atlas.places, 5 do
+        client.hud.map.index = index
+        capture("rp-" .. Atlas.places[index].id)
+    end
     client.hud.map.group, client.hud.map.index = 4, 1
     capture("gebaeude")
     client.hud.map.index = #Atlas.venues

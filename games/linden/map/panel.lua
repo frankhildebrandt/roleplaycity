@@ -29,6 +29,18 @@ local function heading(map, l, over)
     end
 end
 
+local function sections(font, l, over, accent)
+    local left, right = l.prev, l.next
+    local size = l.small and 14 or 17
+    button(left, over(left) and Style.border or Style.track)
+    button(right, over(right) and Style.border or Style.track)
+    Style.center(font, "Q", left.cx, left.cy, size, accent)
+    Style.center(font, "E", right.cx, right.cy, size, accent)
+    local room = right.x - left.x - left.w - 8
+    local fitted = math.min(size, size * room / font:width(l.page, size, 0))
+    Style.center(font, l.page, l.x + l.size / 2, left.cy, fitted, accent)
+end
+
 local function listing(map, l, player, accent)
     local fonts, bar = map.fonts, l.scroll
     if bar then overlay.rect(bar.x, bar.y, bar.w, bar.h, 1, Style.soft) end
@@ -77,6 +89,7 @@ function Panel.draw(map, layout, player)
     overlay.rect(layout.stage, 0, layout.w - layout.stage, layout.h, 0, Style.ink)
     overlay.rect(layout.stage, 0, 1, layout.h, 0, Style.border)
     heading(map, layout, over)
+    if layout.page then sections(map.fonts.bold, layout, over, accent) end
     listing(map, layout, player, accent)
     details(map, layout, player.state.sitting, over, accent)
 end

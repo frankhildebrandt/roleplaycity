@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Places = require("games.linden.places")
 local Layout = require("games.linden.map.layout")
 local Chart = require("games.linden.map.chart")
 local Panel = require("games.linden.map.panel")
@@ -73,6 +74,10 @@ local function selectTarget(map, layout, group, index)
     end
 end
 
+local function changePage(map, layout, step)
+    selectTarget(map, layout, map.group, Places.first(Places.page(map.index) + step))
+end
+
 function Map:control(dt, player, dispatch)
     if not self.active or not window.focused() then self.drag = nil return end
     if input.pressed(key.escape) or input.pressed(key.tab) then return self:cancel() end
@@ -83,6 +88,10 @@ function Map:control(dt, player, dispatch)
     if input.pressed(key.left) or input.pressed(key.right) then
         local step = input.pressed(key.left) and -1 or 1
         return selectTarget(self, layout, (self.group - 1 + step) % #Layout.groups + 1, 1)
+    end
+    if layout.page then
+        if input.pressed(string.byte("Q")) then return changePage(self, layout, -1) end
+        if input.pressed(string.byte("E")) then return changePage(self, layout, 1) end
     end
     local step = (input.pressed(key.down) and 1 or 0) - (input.pressed(key.up) and 1 or 0)
     if step ~= 0 then
@@ -101,6 +110,10 @@ function Map:control(dt, player, dispatch)
     if input.clicked(0) then
         if Layout.contains(layout.close, x, y) then return self:cancel() end
         if Layout.contains(layout.go, x, y) then return travel(self, player, dispatch) end
+        if layout.page then
+            if Layout.contains(layout.prev, x, y) then return changePage(self, layout, -1) end
+            if Layout.contains(layout.next, x, y) then return changePage(self, layout, 1) end
+        end
         for i, tab in ipairs(layout.tabs) do
             if Layout.contains(tab, x, y) then return selectTarget(self, layout, i, 1) end
         end

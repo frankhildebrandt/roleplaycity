@@ -8,11 +8,9 @@ local paths = require("tests.fishery_paths")
 local world = require("engine.world").new(Game.layout)
 Game.prepare(world)
 
--- Run in isolation as well as with the combined island destination list.
+-- Exercise the destinations registered on the shared island map.
 local function arrivals(target)
-    local saved = Atlas.targets[target.id]
-    assert(not saved or saved == target, "Conflicting target " .. target.id)
-    Atlas.targets[target.id] = target
+    assert(Atlas.targets[target.id] == target, target.id)
     local party = {}
     for id = 1, Game.capacity do
         local p = Game.spawn(id, "Kalle")
@@ -36,7 +34,6 @@ local function arrivals(target)
         end
         party[id] = p
     end
-    Atlas.targets[target.id] = saved
 end
 
 local function assets()
