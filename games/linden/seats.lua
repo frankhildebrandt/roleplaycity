@@ -34,6 +34,7 @@ function Seats.nearest(world, player, players)
     local function consider(seat)
         local distance = (seat.x - x)^2 + (seat.z - z)^2
         if distance >= best then return end
+        if world.restricted and world.restricted(player, seat.x, seat.z) then return end
         local body = dynamic and dynamic.list[dynamic.ids[seat.object]]
         if body and not usable(world, body, seat) then return end
         if not occupied(seat, players, body) and visible(world, x, z, seat) then

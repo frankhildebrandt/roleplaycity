@@ -6,6 +6,7 @@ local function room(id, title, size, rent, color, edge, rear, window, bedroom)
         id = id, title = title, size = size, rent = rent, color = color,
         direction = (rear and "Gartenhaus" or "Vorderhaus") .. (side < 0 and " links" or " rechts"),
         door = {x = x, z = z, yaw = 90},
+        exit = {x = side*.88, z = z},
         left = math.min(edge, x), right = math.max(edge, x),
         front = rear and -14.2 or 0, back = rear and -23.8 or -8.4,
         slots = {
