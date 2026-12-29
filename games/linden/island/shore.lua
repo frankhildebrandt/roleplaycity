@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local inlet = require("games.linden.places.marsh.inlet")
 local Buckets = require("engine.world.buckets")
 local floor, min, max = math.floor, math.min, math.max
 local band, radius = 96, 220
@@ -44,5 +45,5 @@ return function(x, z)
             distance = min(distance, u * u + v * v)
         end
     end
-    return (land and 1 or -1) * math.sqrt(distance)
+    return inlet(x, z, (land and 1 or -1) * math.sqrt(distance))
 end

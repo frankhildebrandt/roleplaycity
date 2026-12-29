@@ -1,11 +1,11 @@
-# Ein Abend am Oststrand
+# Auf Höfen und Weiden
 
-**Fünf Treffpunkte zwischen Dünen und Meer**
-• Dünenversprechen – Zwei Paare treffen unter dem Blumenbogen ein. Beide haben den Pavillon für denselben Abend gebucht.
-• Lichtbucht – Zur Premiere ist nur eine Person gekommen. Sie behauptet, die Geschichte auf der Leinwand handelt von ihr.
-• Kammwind – Zum Saisonende fehlt ein Brett. Eine Mitarbeiterin hat es im Prospekt der Konkurrenz wiedererkannt.
-• Buntes Lee – Jeden Freitag zahlt ein Gast für zwei und lässt den zweiten Hocker frei. Heute setzt sich jemand dazu.
-• Bojenbogen – Ein Streit um den Bahnrekord spaltet die Familie. Im Kiosk taucht die alte Liste mit den Ergebnissen auf.
+**Ein Fest, ein Hof und die Nachtwache am Siel**
+• Hof Windhuf – Schon vor der ersten Reitstunde fehlt ein Sattel. Auf dem Haken hängt der Schlüssel zu einem fremden Stall.
+• Goldrenette – Im Hofladen liegt ein Korb mit einer alten Apfelsorte. Die letzte Ernte davon soll vor zwanzig Jahren gewesen sein.
+• Farbenrain – Alle Sträuße sind bezahlt. In der Hofkasse steckt trotzdem nur ein einziger, viel zu großer Schein.
+• Lüttentanz – Die Band ist unterwegs, die Tanzdiele voll. Wer überbrückt die Zeit auf der Bühne, bis der Bus wieder fährt?
+• Klinkensiel – Um Mitternacht löst ihr die Wache ab. Der Pegel steht höher, als der letzte Eintrag im Logbuch vermuten lässt.
 
 **Auf der Inselkarte**
-• Tab öffnet die Karte. Unter RP-Orte kommst du mit Q oder E zum Oststrand. Wähle einen der Punkte 16 bis 20 und drücke Eingabe für die Schnellreise.
+• Auf der Karte unter RP-Orte kommst du mit Q oder E zum Marschland. Wähle eine Nummer von 21 bis 25. Eingabe bringt dich zum Weg vor dem Ziel.
