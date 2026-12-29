@@ -89,6 +89,7 @@ function Hud:present(view, time)
     self:sync(view)
     if self.device then return display(self, view, time) end
     self:peek()
+    require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
     require("games.linden.tattoos.prompt")(view, self.fonts)
     if view.active and view.automatic then
         local w, h = window.size()

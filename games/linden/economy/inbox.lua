@@ -1,3 +1,4 @@
+local Conditions = require("games.linden.economy.conditions")
 local Money = require("games.linden.economy.money")
 local Needs = require("games.linden.economy.needs")
 local Places = require("games.linden.economy.places")
@@ -16,10 +17,12 @@ local warnings = {
 
 -- Accept only owner replies. A receipt invalidates the displayed balance without sending anyone else's bag.
 return function(inbox, data)
+    if data:sub(1, 11) == "conditions " then return Conditions.read(inbox, data) end
     local status, site, code = data:match("^state (%a+) ([%a%-]+) (%S+)$")
     if status then
         local state = Record.decode(code)
         if not state or site ~= "-" and type(Places[site]) ~= "table" then return end
+        Conditions.sync(inbox, state)
         inbox.economy = {status = status, here = site, state = state, at = clock.now()}
         if status == "used" and state.risk == 0 and Needs.percent(state, "hunger") < Needs.critical
             and Needs.percent(state, "thirst") < Needs.critical then inbox.warning = nil end
@@ -33,11 +36,11 @@ return function(inbox, data)
     local seconds = tonumber(data:match("^sleep (%d+)$"))
     if seconds and seconds > 0 and seconds <= Needs.recovery then
         inbox.paused, inbox.warning = clock.now() + seconds, nil
-        inbox.economy = nil
+        inbox.economy, inbox.conditions = nil, nil
         return
     end
     if data == "wake" then
-        inbox.paused = nil
+        inbox.paused, inbox.conditions = nil, nil
         inbox.warning = {text = "Du bist wieder bei Bewusstsein.", untilTime = clock.now() + 4}
         return
     end
@@ -47,6 +50,7 @@ return function(inbox, data)
         return inbox:notify("Grundgehalt", Money.format(pay) .. " aufs Konto", "home")
     end
     local key = data:match("^note (%a+)$")
+    if key then Conditions.note(inbox, key) end
     if warnings[key] then
         inbox.warning = {text = warnings[key], untilTime = clock.now() + Needs.delay}
         return

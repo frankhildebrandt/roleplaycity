@@ -1,3 +1,4 @@
+local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Garage = require("games.linden.vehicles.purchase")
 local Money = require("games.linden.economy.money")
@@ -15,6 +16,7 @@ function Service.join(exchange, player)
     if not player.created then return end
     local e = player.economy
     if e.rest > 0 then return exchange.send(player.id, "econ sleep " .. e.rest) end
+    Conditions.resume(exchange, player)
     if e.risk > 0 then return exchange.send(player.id, "econ note danger") end
     for _, key in ipairs({"thirst", "hunger"}) do
         if Needs.percent(e, key) >= Needs.critical then return exchange.send(player.id, "econ note critical" .. key) end

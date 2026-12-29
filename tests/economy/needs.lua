@@ -21,17 +21,21 @@ local state = Game.state.encode(p.state)
 f.sent = {}
 p.economy.thirst = Needs.thirst * Needs.warning / 100 - 2
 advance(1)
-assert(#f.sent == 0 and draft.economy.thirst == 0)
+assert(#f.sent == 0 and draft.economy.thirst == 0 and not inbox.conditions)
 run(7.6)
 advance(1)
 assert(#f.sent == 1 and f.sent[1][1] == p.id and f.sent[1][2] == "econ note thirst")
+assert(inbox.conditions.thirst == 1 and not inbox.conditions.hunger and not f.inbox[2].conditions)
 run(3.25)
 advance(Needs.thirst * (Needs.critical - Needs.warning) / 100)
 assert(#f.sent == 2 and inbox.warning and inbox.warning.text:find("Trink"))
+assert(inbox.conditions.thirst == 2)
 run(1.55)
 p.economy.hunger = Needs.hunger * Needs.critical / 100
 f:action(p, "use pocket water", "used")
+assert(inbox.conditions.hunger == 2 and not inbox.conditions.thirst)
 f:action(p, "use pocket bread", "used")
+assert(not inbox.conditions)
 run(7.6)
 assert(not next(p.economy.pocket))
 assert(Game.state.encode(p.state) == state)
@@ -41,6 +45,7 @@ for _, good in ipairs(Goods) do
         p.economy.pocket = {[id] = 2}
         p.economy.hunger, p.economy.thirst = 0, 0
         f:action(p, "use pocket " .. id, "used")
+        assert(inbox.conditions.effect == id and inbox.conditions.expires > clock.now())
         run(good.speed)
         f:action(p, "use pocket " .. id, "active")
         assert(p.economy.pocket[id] == 1 and p.economy.remaining == good.seconds)
@@ -50,11 +55,24 @@ for _, good in ipairs(Goods) do
         advance(good.seconds)
         p, inbox = f:join(1, "Nora")
         assert(p.economy.remaining == remaining and p.economy.effect == id)
+        assert(inbox.conditions.effect == id and math.abs(inbox.conditions.expires - clock.now() - remaining) < 1)
         advance(remaining)
+        assert(not inbox.conditions)
         assert(not p.economy.effect and p.economy.remaining == 0 and inbox.alert.title == "Wirkung abgeklungen")
         run(7.6)
     end
 end
+
+inbox:receive("econ conditions 4530 3810 - 0")
+assert(inbox.conditions.hunger == 1 and inbox.conditions.thirst == 2)
+for _, value in ipairs({"0 0 beer 999", "0 0 unknown 1", "0 0 water 3", "0 0 - 2", "99999 0 - 0"}) do
+    inbox:receive("econ conditions " .. value)
+    assert(inbox.conditions.hunger == 1 and inbox.conditions.thirst == 2)
+end
+inbox:receive("econ sleep 120")
+assert(not inbox.conditions)
+inbox:receive("econ wake")
+inbox.warning = nil
 
 -- Bounds must refuse a whole purchase rather than losing cash or a unit of inventory.
 f:visit(p, "shop")
