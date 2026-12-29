@@ -17,7 +17,7 @@ local function approach(avatar, p, time)
         local remaining = frame * p.speed / 60
         p.x, p.z = x + math.sin(p.yaw) * remaining, z + math.cos(p.yaw) * remaining
         p.distance = (p.lead - frame) * p.speed / 60
-        avatar:animate(p, time - frame / 60, nil, p.world)
+        avatar:animate(p, time - frame / 60, p.actors, p.world)
     end
     p.x, p.z, p.distance = x, z, p.lead * p.speed / 60
 end

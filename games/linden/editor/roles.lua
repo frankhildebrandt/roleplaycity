@@ -15,6 +15,7 @@ end
 
 collect("Szene", require("games.linden.editor.roles.harbour"))
 collect("Betriebe", require("games.linden.editor.roles.trade"))
+collect("Reviere", require("games.linden.editor.roles.revier"))
 
 local base = {lower = true, lowerColor = true, lowerPrint = true, bra = true, braColor = true, braPrint = true,
               briefs = true, briefsColor = true, briefsPrint = true}

@@ -48,6 +48,11 @@ resize(1900, 1530)
 for rig = 1, 2 do collection("rollenmode", 0, 5, 2, rig) end
 resize(1080, 1800)
 for rig = 1, 2 do collection("betriebsmode", 10, 3, 3, rig) end
+resize(1440, 1800)
+for rig = 1, 2 do collection("reviermode", 19, 4, 3, rig) end
+
+resize(1440, 960)
+require("tests.revier_roles_graphics")(renderer, model)
 
 -- Render the selector at both ends of the supported width range.
 local editor = Editor.new({name = "Mika West", hidden = true}, fonts)
@@ -56,7 +61,7 @@ editor.mode = "shop"
 editor:select(5)
 for _, width in ipairs({1280, 560}) do
     resize(width, width == 560 and 420 or 800)
-    for _, delta in ipairs({0, 3, 4, 4, 3, 4, 2}) do
+    for _, delta in ipairs({0, 3, 4, 4, 3, 4, 2, 4, 3, 4, 1}) do
         if delta ~= 0 then Roles.move(editor, delta) end
         local l = editor:layout()
         assert(l.roles and #l.tabs == 0 and l.roles.y + l.roles.h < l.sections[1].y)

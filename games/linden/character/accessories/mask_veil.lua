@@ -1,3 +1,4 @@
+local Masks = require("games.linden.character.accessories.mask_layers")
 local sin, cos, pi = math.sin, math.cos, math.pi
 local canvas, cotton, fold = 0xfff5dc, 0xeadbbc, 0xb69b72
 local meshwork, tape, honey = 0x4c4941, 0x513823, 0xe7a335
@@ -67,7 +68,7 @@ local function net(mesh, far, centre)
 end
 
 -- Gather the cotton skirt into the collar with wider folds towards the neck.
-local function bib(mesh, far, centre)
+local function bib(mesh, far, centre, overall)
     mesh:loft({
         {-189, 71, 79}, {-187, 88, 98, cotton}, {-182, 91, 101, tape}, {-179, 91, 101, honey},
         {-176, 89, 99, fold}, {-171, 97, 107, cotton}, {-164, 99, 112, canvas},
@@ -79,7 +80,11 @@ local function bib(mesh, far, centre)
         local gather = math.min(t*2.7, math.max(0.35, (1-t)*4))
         local pleat = (sin(13*a+2*t)+0.48*sin(7*a-2*t))*gather
         local drape = 1+0.052*pleat
-        return {x*drape, y+(1-cos(a))*10-5.8*pleat, centre+z*drape+15*t}
+        local rear = (1-cos(a)) * 0.5
+        local cuff = overall and math.min(1, t*2.35) or 0
+        local sweep = drape * (1 + cuff * (0.28 - 0.065*t))
+        local drop = t * (8+23*rear) * cuff
+        return {x*sweep, y+rear*20-drop-5.8*pleat, centre+z*sweep+15*t+(16+38*rear)*cuff}
     end)
 end
 
@@ -90,5 +95,5 @@ return function(mesh, look, far)
     local centre = female and -45 or -54
     hat(mesh, far, centre)
     net(mesh, far, centre)
-    bib(mesh, far, centre)
+    bib(mesh, far, centre, Masks.highCollar(look))
 end

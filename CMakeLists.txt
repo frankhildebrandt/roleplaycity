@@ -149,6 +149,7 @@ foreach(suite world seating streaming island streets vehicle_route districts pla
               drivetrain
               roles
               kaje
+              revier_details
               rest vehicles interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -66,12 +66,13 @@ local mask = Mesh.cached(function(mesh, look, far)
     end
 end)
 
--- Cache the crown by head profile. Only the carved leaf mask also follows the nasal bridge.
+-- Fit the leaf mask to the bridge of the nose and the beekeeper's veil around the suit collar.
 local function key(look, far)
     if Masks.coversHat(look) then
         local stage = look.mask == Masks.theatre
         return string.char(look.body, look.mask, far and 1 or 0, look.profile, look.shape,
-                           stage and look.depth or 0, stage and look.bridge or 0)
+                           stage and look.depth or 0, stage and look.bridge or 0,
+                           Masks.highCollar(look) and 1 or 0)
     end
     return string.char(look.body, look.mask, far and 1 or 0, look.profile or 1, look.shape or 5,
                        look.cheeks or 5, look.bones or 4, look.jaw or 4, look.depth or 4,

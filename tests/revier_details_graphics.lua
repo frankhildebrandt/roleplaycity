@@ -49,7 +49,18 @@ local function layers(body)
             look.eyewear = 32
         end
     end
-    look.mask, look.hair = 19, 9
+    look.mask = 19
+    for _, distance in ipairs({1, 120}) do
+        Accessories.draw(probe, nil, look, distance)
+        local looseVeil = probe[#probe]
+        look.costume = 25
+        Accessories.draw(probe, nil, look, distance)
+        assert(probe[#probe] ~= looseVeil)
+        look.costume = 1
+        Accessories.draw(probe, nil, look, distance)
+        assert(probe[#probe] == looseVeil)
+    end
+    look.hair = 9
     assert(not hairAndFrames(look))
 end
 

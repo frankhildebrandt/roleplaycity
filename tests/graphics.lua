@@ -75,6 +75,7 @@ if arg[2] == "instruments" then return require("tests.instruments_graphics") end
 if arg[2] == "stations" then return require("tests.stations_graphics") end
 if arg[2] == "roles" then return require("tests.roles_graphics") end
 if arg[2] == "kaje" then return require("tests.kaje_graphics") end
+if arg[2] == "revier_details" then return require("tests.revier_details_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
 if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end

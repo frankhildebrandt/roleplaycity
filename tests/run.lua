@@ -14,6 +14,7 @@ local suites = {"world", "seating", "streaming", "island", "streets", "vehicle_r
                 "drivetrain",
                 "roles",
                 "kaje",
+                "revier_details",
                 "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",

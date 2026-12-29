@@ -59,7 +59,8 @@ vergleichen. Die Trauung lässt Kopf und Hände für den Schmuck frei.
 | Traupavillon | Alle vier Felder frei | — |
 | Zollspur | `headwear=36` | `hatColor=30` |
 
-Den Imkerschleier trägt die Figur als ein Teil. Der Hut gehört zur Maske.
+Der Wabenhut gehört zur Maske. Den Schleier kannst du auch einzeln tragen.
+Über dem Stehkragen des Imkeranzugs legt sich der Saum in weiteren Falten um den Nacken.
 Darunter liegt langes Haar eng am Kopf an. Die Blattmaske lässt die Haare
 offen und verdeckt Hut und Brille. Legt man die Maske ab, erscheint die
 gespeicherte Auswahl wieder. In der Nahansicht lassen sich verdeckte Stücke

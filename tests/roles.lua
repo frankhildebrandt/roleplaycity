@@ -15,7 +15,7 @@ local function fitting(body)
     assert(not editor.role and Look.encode(editor.draft) == original)
     editor.mode = "shop"
     editor:select(5)
-    assert(#Roles == 19)
+    assert(#Roles == 31 and #Roles.groups == 3)
     local owned = Ownership.initial(original)
     local seen = {}
     for i, role in ipairs(Roles) do
@@ -36,8 +36,9 @@ local function fitting(body)
     assert(not editor.role and Look.encode(editor.draft) == original)
     Roles.move(editor, -1)
     assert(editor.role == #Roles)
-    editor:set("neck", 1)
-    assert(not editor.role)
+    local neckline = editor.draft.neck == 1 and 2 or 1
+    editor:set("neck", neckline)
+    assert(editor.draft.neck == neckline and not editor.role)
     local personal = Look.encode(editor.draft)
     Roles.move(editor, 1)
     editor.history:step(editor, true)
