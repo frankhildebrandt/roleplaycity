@@ -3,7 +3,7 @@
 **Drei Schaufenster auf Klint**
 • Am Rook Market leuchten abends der Name und das 24/7-Zeichen. Weiter hinten in der Ruby Alley strahlt die Reklame über der Straße.
 • Geh an Morrow's oder Cutler & Pike vorbei. Von vorn siehst du die Tische und Kleider hinter Glas. Aus dem Augenwinkel spiegelt sich die Straße darin.
-• Ab Ironhook Field fährt die Linie 5 Richtung Mist Wharf direkt zur Haltestelle Rook Market. Steig am Flughafen an Bussteig 3 ein. Auf der Karte findest du die drei Läden unter 14, 15 und 16.
+• Ab Ironhook Field bringt dich die Linie 5 Richtung Mist Wharf zu den Läden. Steig an Bussteig 3 ein und wähle Rook Market. Auf der Klint-Karte findest du die drei Läden unter 16, 17 und 18.
 
 **Vom Gipfel bis in die Gassen**
 • Nachts erkennst du ferne Orte an den Laternen und am Lichtschein darüber. Tagsüber bekommen die Wolken helle Ränder und dunkle Unterseiten.
