@@ -21,9 +21,13 @@ function Environment:setWeather(name, fadeSeconds)
 end
 
 -- Only the server reads the system clock and chooses the next weather front.
+function Environment:timestamp(seconds)
+    return self.calendar:read(seconds or clock.now() - self.origin, clock.unix())
+end
+
 function Environment:packet()
     local seconds = clock.now() - self.origin
-    local stamp = self.calendar:read(seconds, clock.unix())
+    local stamp = self:timestamp(seconds)
     return ("%.3f %.3f %.6f %.4f %.4f %.4f %.4f"):format(
         seconds, stamp, self.calendar.rate, unpack(self.weather:read(seconds)))
 end

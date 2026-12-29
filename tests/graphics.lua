@@ -1,6 +1,7 @@
 if arg[2] == "display" then return require("tests.gpu_display") end
 if arg[2] == "depth" then return require("tests.depth") end
 if arg[2] == "readback" then return require("tests.readback") end
+if arg[2] == "viewfinder" then return require("tests.photos.viewfinder") end
 if arg[2] == "windows" then return require("tests.window_graphics") end
 if arg[2] == "lod" then return require("tests.lod_graphics") end
 if arg[2] == "alleys" then return require("tests.alleys_graphics") end

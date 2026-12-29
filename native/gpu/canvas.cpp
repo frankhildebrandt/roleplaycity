@@ -46,8 +46,7 @@ void write(SDL_GPUTransferBuffer* transfer, const void* data, Uint32 bytes) {
     SDL_UnmapGPUTransferBuffer(device(), transfer);
 }
 
-// Fonts can load between frames. Upload and generate mipmaps without borrowing the display's command buffer.
-Texture uploadAtlas(Uint32 w, Uint32 h, const unsigned char* pixels) {
+Texture createAtlas(Uint32 w, Uint32 h, Uint32 levels) {
     SDL_GPUTextureCreateInfo info{};
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = rgba8;
@@ -55,9 +54,15 @@ Texture uploadAtlas(Uint32 w, Uint32 h, const unsigned char* pixels) {
     info.width = w;
     info.height = h;
     info.layer_count_or_depth = 1;
-    info.num_levels = Uint32(std::bit_width(std::max(w, h)));
-    Texture texture(checked(SDL_CreateGPUTexture(device(), &info), "create atlas"),
-                    Release<SDL_ReleaseGPUTexture>{});
+    info.num_levels = levels;
+    return Texture(checked(SDL_CreateGPUTexture(device(), &info), "create atlas"),
+                   Release<SDL_ReleaseGPUTexture>{});
+}
+
+// Fonts can load between frames. Upload and generate mipmaps without borrowing the display's command buffer.
+Texture uploadAtlas(Uint32 w, Uint32 h, const unsigned char* pixels) {
+    const auto levels = Uint32(std::bit_width(std::max(w, h)));
+    auto texture = createAtlas(w, h, levels);
     const auto bytes = w * h * 4;
     auto transfer = staging(bytes);
     write(transfer.get(), pixels, bytes);
@@ -71,7 +76,7 @@ Texture uploadAtlas(Uint32 w, Uint32 h, const unsigned char* pixels) {
     }
     SDL_UploadToGPUTexture(copy, &source, &target, false);
     SDL_EndGPUCopyPass(copy);
-    if (info.num_levels > 1) SDL_GenerateMipmapsForGPUTexture(command, texture.get());
+    if (levels > 1) SDL_GenerateMipmapsForGPUTexture(command, texture.get());
     checked(SDL_SubmitGPUCommandBuffer(command), "submit atlas upload");
     return texture;
 }
@@ -256,14 +261,26 @@ std::pair<int, int> clipAxis(int start, int span, int logical, Uint32 pixels) {
 }
 } // namespace
 
+static Atlas keep(Texture atlas) {
+    static Atlas next = 1;
+    const auto id = next++;
+    ink.atlases.emplace(id, std::move(atlas));
+    return id;
+}
+
 Atlas makeAtlas(int width, int height, const unsigned char* rgba) {
     if (!device() || !rgba || width <= 0 || height <= 0) return 0;
     const auto w = Uint32(width), h = Uint32(height);
     if (uint64_t{w} * h > UINT32_MAX / 4) return 0;
-    static Atlas next = 1;
-    const auto id = next++;
-    ink.atlases.emplace(id, uploadAtlas(w, h, rgba));
-    return id;
+    return keep(uploadAtlas(w, h, rgba));
+}
+
+Atlas makeViewfinder(int side) {
+    return keep(createAtlas(side, side, 1));
+}
+
+SDL_GPUTexture* atlasTexture(Atlas atlas) {
+    return texture(atlas).get();
 }
 
 void freeAtlas(Atlas atlas) {
