@@ -1,6 +1,7 @@
 local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Money = require("games.linden.economy.money")
+local choices = require("games.linden.partners.choices")
 local Items = {}
 
 function Items.describe(good)
@@ -36,7 +37,7 @@ function Items.bags(ui)
             ui:open("offer", "pack")
         end)
     end
-    ui.hint = "Öffne eine Tasche zum Benutzen oder Umpacken."
+    ui.hint = "Zum Benutzen, Umpacken oder Übergeben eine Tasche öffnen."
 end
 
 function Items.keys(ui)
@@ -93,6 +94,29 @@ function Items.item(ui, id)
                 ui:send("move " .. kind .. " " .. target .. " " .. id)
             end)
         end
+    end
+    if kind ~= "locker" and ui.inbox.partners then
+        ui:add("Übergeben", "Eine Person in deiner Nähe auswählen", "1 Stück", function()
+            ui:open("pass", id)
+            ui.page.people, ui.page.hint = choices(ui.session)
+        end)
+    end
+end
+
+function Items.pass(ui, id)
+    local page = ui.page
+    ui.title, ui.hint = Goods[id].name, "Die andere Person muss der Übergabe zustimmen."
+    if #page.people == 0 then
+        ui:add("Niemand in Reichweite", page.hint, "Neu suchen", function()
+            page.people, page.hint = choices(ui.session)
+        end)
+    end
+    for _, person in ipairs(page.people) do
+        ui:add(person.name, person.detail, "Anfragen", function()
+            local item = ("give %s %s %d"):format(page.parent.parent.value, id, ui.state.revision)
+            ui.session:action(person.offer .. item)
+            ui.editor:finish()
+        end)
     end
 end
 

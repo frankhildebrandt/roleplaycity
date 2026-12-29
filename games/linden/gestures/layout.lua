@@ -30,6 +30,7 @@ function Layout.new()
         w = w, h = h, panel = rect(x, y, width, height), pad = pad, gap = gap,
         title = y + header / 2, subtitle = mid + section / 2, footer = y + height - footer / 2,
         close = rect(x + width - pad - closeW, y + (header - closeH) / 2, closeW, closeH),
+        pair = rect(x + width - pad - closeW - gap - 125, y + (header - closeH) / 2, 125, closeH),
         titleSize = size(25, 10), text = size(14, 3), hint = size(13, 2),
         radius = size(8, 4), icon = size(29, 19), figure = size(24, 11),
         items = {},

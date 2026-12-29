@@ -2,6 +2,7 @@ local Text = require("games.linden.social.text")
 local Thread = require("games.linden.devices.thread")
 local Apps = require("games.linden.devices.apps")
 local Actions = require("games.linden.devices.alerts")
+local Partners = require("games.linden.partners.prompt")
 
 function Actions:send(message)
     self.dispatch("app " .. message)
@@ -91,6 +92,7 @@ function Actions:control(view, dt)
     self:sync(view)
     if not window.focused() then return true end
     if not self.device then
+        if Partners.control(self, view.inbox.partners) then return true end
         if not self:clicked() then return false end
         self:launch("phone", view)
         return true

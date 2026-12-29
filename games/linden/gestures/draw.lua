@@ -64,6 +64,7 @@ end
 return function(menu, l)
     local fonts = menu.fonts
     frame(fonts, l)
+    if menu.session then UI.button(fonts.bold, l.pair, "Z   Zu zweit", false, l.h < 610) end
     for i, area in ipairs(l.items) do
         if i <= #Catalog.emote then
             gesture(fonts.bold, l, area, i, menu.index == i)

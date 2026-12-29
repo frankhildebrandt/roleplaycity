@@ -5,7 +5,7 @@ local rows = {
     {"W A S D", "Gehen / Auto steuern"}, {"Strg / Shift", "Joggen / Rennen"},
     {"Strg + Shift", "Sprinten"}, {"Leertaste / X", "Springen / Fallen, aufstehen"},
     {"E", "Tür, Sitz, Bett oder Auto"}, {"F / Q", "Heben, ablegen / Drehen"},
-    {"J", "Gesten und Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
+    {"J / dann Z", "Gesten / Zu zweit"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
     {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},

@@ -61,7 +61,7 @@ function Client:action(action)
     elseif action == "editor" and me and me.state and me.state.duty then
         if self.session.inbox then self.session.inbox:notify("Im Dienst", "K in deiner Umkleide für Zivilkleidung") end
     elseif action == "gestures" and self.gestures and me then
-        self.gestures:open(me)
+        self.gestures:open(me, self.session)
     elseif action == "settings" and self.settings then
         if self.hud and self.hud.dismiss then self.hud:dismiss() end
         self.settings:open()
