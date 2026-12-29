@@ -35,13 +35,13 @@ return function(objects)
         local id = "marsch_" .. part
         if not objects.library[id] then objects:define(id, {range = part == "festmast" and 300 or 220}) end
     end
-    objects.marsh = {}
+    objects.places = objects.places or {}
     for _, target in ipairs(targets) do
         local pad = Grounds[target.id]
         local group = objects:group({x = target.x, z = target.z, yaw = -math.deg(target.yaw)})
         local site = setmetatable({group = group, lamps = {}}, Site)
         require("games.linden.places.marsh." .. target.id)(site)
-        objects.marsh[#objects.marsh + 1] = {
+        objects.places[#objects.places + 1] = {
             x = pad.x, z = pad.z, rx = pad.rx, rz = pad.rz,
             target = target, lights = Lamps.all(site.lamps),
         }

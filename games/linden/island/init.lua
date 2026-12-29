@@ -125,8 +125,7 @@ function Island.populate(cell, objects)
     if stories then cell.venues = {unpack(stories)} end
     venues(cell, objects.venues)
     venues(cell, objects.places)
-
-    venues(cell, objects.marsh)    for _, site in ipairs(sites:at(x, z) or {}) do
+    for _, site in ipairs(sites:at(x, z) or {}) do
         if site.kind and touches(site, x, z, 24) then
             if site.kind ~= "lookout" then cell.solids[#cell.solids + 1] = site end
             local dx, dz = site.x - x, site.z - z

@@ -108,5 +108,6 @@ local function capture(site, shot)
     end
 end
 
-for _, site in ipairs(world.objects.marsh) do capture(site, view(site)) end
+local sites = require("tests.place_sites")(world, require("games.linden.places.marsh"))
+for _, site in ipairs(sites) do capture(site, view(site)) end
 assert(count > 0, "Unknown marsh view")

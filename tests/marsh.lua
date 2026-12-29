@@ -4,7 +4,6 @@ local Terrain = require("games.linden.island.terrain")
 local Lanes = require("games.linden.island.lanes")
 local Objects = require("engine.world.objects")
 local Stations = require("games.linden.island.stations")
-local arrival = require("games.linden.island.arrival")
 local routes = require("tests.marsh_routes")
 local seats = require("tests.marsh_seats")
 local targets = require("games.linden.places.marsh")
@@ -15,12 +14,14 @@ local totalSeats, lights, models = 0, 0, 0
 Game.prepare(world)
 Game.updateDoors(world, {}, 0, Game.radius)
 
--- Exercise the regular group-arrival search independently of the atlas/menu integration.
+-- Travel through the public map before checking the local paths.
 local function visitors(target)
     local players = {}
     for id = 1, Game.capacity do
         local p = Game.spawn(id, "Mira")
-        p.x, p.z = arrival(world, target, p, players, Game.radius)
+        assert(Atlas.targets[target.id] == target)
+        assert(Game.action(world, p, players, "travel:" .. target.id))
+        assert(p.yaw == -target.yaw)
         assert(p.x and not world:blocked(p.x, p.z, Game.radius), target.name)
         local y, biome, shore = Terrain.sample(p.x, p.z)
         assert(y > Terrain.sea and shore > 0)
@@ -98,8 +99,8 @@ local function sluice()
     end
 end
 
-assert(#targets == 5 and #world.objects.marsh == 5)
-for index, site in ipairs(world.objects.marsh) do checkSite(site, targets[index]) end
+assert(#targets == 5)
+for index, site in ipairs(require("tests.place_sites")(world, targets)) do checkSite(site, targets[index]) end
 for id, shape in pairs(world.objects.library) do
     if id:match("^marsch_") then
         assert(placed[id], id)

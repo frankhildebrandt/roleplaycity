@@ -51,3 +51,15 @@ Fünf Wege führen von der Küstenstraße zum Strand. An den fünf Treffpunkten 
 | 18 | **Kammwind** | Zum Saisonende fehlt ein Brett. Eine Mitarbeiterin hat es im Prospekt der Konkurrenz wiedererkannt. |
 | 19 | **Buntes Lee** | Jeden Freitag zahlt ein Gast für zwei und lässt den zweiten Hocker frei. Heute setzt sich jemand dazu. |
 | 20 | **Bojenbogen** | Ein Streit um den Bahnrekord spaltet die Familie. Im Kiosk taucht die alte Liste mit den Ergebnissen auf. |
+
+## Marschland
+
+Auf den [Höfen und am Siel](weideland.md) gibt es 38 Sitzplätze. Mit E öffnet ihr die Sattelkammer. Die Außentüren der Mosterei und des Pumpenhauses reagieren auf eure Nähe. Die Pferde grasen auf der Weide und sind Kulisse. Die Maschinen stehen still.
+
+| Nr. | Treffpunkt | Eine Szene zum Einstieg |
+|---|---|---|
+| 21 | **Hof Windhuf** | Schon vor der ersten Reitstunde fehlt ein Sattel. Auf dem Haken hängt der Schlüssel zu einem fremden Stall. |
+| 22 | **Goldrenette** | Im Hofladen liegt ein Korb mit einer alten Apfelsorte. Die letzte Ernte davon soll vor zwanzig Jahren gewesen sein. |
+| 23 | **Farbenrain** | Alle Sträuße sind bezahlt. In der Hofkasse steckt trotzdem nur ein einziger, viel zu großer Schein. |
+| 24 | **Lüttentanz** | Die Band ist unterwegs, die Tanzdiele voll. Wer überbrückt die Zeit auf der Bühne, bis der Bus wieder fährt? |
+| 25 | **Klinkensiel** | Um Mitternacht löst ihr die Wache ab. Der Pegel steht höher, als der letzte Eintrag im Logbuch vermuten lässt. |
