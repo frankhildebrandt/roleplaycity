@@ -15,6 +15,10 @@ local function view(name,x,y,z,tx,ty,tz,fov,hour,overlay,weather)
     if arg[4] and arg[4]~="transit" and not (","..arg[4]..","):find(","..name..",",1,true) then return end
     local camera = {eye={x=x,y=y,z=z}, target={x=tx,y=ty,z=tz}, yaw=math.atan2(tx-x,z-tz), overview=name~="kinterview" and name~="kinterview2"}
     local focus = {id=0, x=x, z=z}
+    if name=="kpathwest" or name=="kpathnw" then
+        camera.overview = false
+        focus.x,focus.z = 612.70,12049.49
+    end
     time, style.fov = time+1, fov
     world.environment = Game.environment.preview(hour, 0, weather or {0.64,0,0.07,0.56})
     scene:update(focus, {}, time, true)
@@ -404,3 +408,13 @@ view("kgarden",605,2.15,12051.4,628,1.7,12048.8,64,15)
 view("ktint",642,9,11965,628,11,11990,66,15)
 view("kwestwalk",598,1.9,12052,616,1.1,12048,72,16.5)
 view("keastwalk",694,2.5,12043,678,1,12051,71,16.5)
+view("twinroll",-337,2.1,13020,-346,4.2,13037,71,16)
+view("frostpin",-319,2,13020,-314,4,13039,68,16)
+view("rookfold",-273,2.1,13020,-281,5.6,13037,69,16)
+view("ashvault",388,2.4,12364,379,6.1,12349,70,16)
+view("orwyn",542,2.25,11981,533,6,11965,73,16)
+view("kpathnw",614.09,2.91,12050.08,610.99,0,12048.74,63,16.5)
+view("kpathwest",614.21,2.89,12049.72,610.84,0,12049.19,63,16.5)
+view("kwatchlow",628.82,1.58,12053.1,629,3.83,12049,54,16.5,nil,{0.07,0,0.07,0})
+view("kwatchdetail",630.69,3.81,12051.27,628.94,4.12,12049,39,15.2,nil,{0.07,0,0.07,0})
+view("kwatchbronze",627.51,3.55,12051.42,628.98,3.58,12049,61,17.4,nil,{0.1,0,0.07,0})

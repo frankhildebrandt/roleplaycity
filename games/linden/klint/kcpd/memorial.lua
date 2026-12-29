@@ -52,12 +52,6 @@ local lime = require("games.linden.scenery.nature.species").lime
 local trees = {}
 function Memorial.build(b)
     trees = {}
-    local g = Site.garden
-    local x,z = (g.left+g.right)/2,(g.front+g.back)/2
-    local width,depth = g.right-g.left,g.back-g.front
-    b:box(x,0.005,z,width,0.048,depth,grass)
-    b:box(x,0.024,z,width,0.032,2.78,stone)
-    b:box(0,0.029,z,2.96,0.035,depth,stone)
     for s=-1,1,2 do
         for _,x in ipairs({-7.7,7.7,21.6,35.6,49.6}) do
             local z = 62+s*6.13
@@ -82,8 +76,19 @@ function Memorial.build(b)
     pedestal(b)
 end
 
+-- Each half belongs to its own 48 m tile. The opposite tile can be culled behind the camera.
 function Memorial.draw(g,cell,detail)
-    if detail>2 then return end
+    if detail>2 or cell.z~=12048 then return end
+    local lot = Site.garden
+    local left = math.max(cell.x-24,Site.x+lot.left)
+    local right = math.min(cell.x+24,Site.x+lot.right)
+    local x,z = (left+right)/2-cell.x,Site.z+(lot.front+lot.back)/2-cell.z
+    local width,depth = right-left,lot.back-lot.front
+    g:box(x,0.005,z,width,0.048,depth,grass)
+    g:box(x,0.024,z,width,0.032,2.78,stone)
+    if left<=Site.x and Site.x<right then
+        g:box(Site.x-cell.x,0.029,z,2.96,0.035,depth,stone)
+    end
     local model = require("games.linden.scenery.nature.trees")
     for _,tree in ipairs(trees) do
         local x,z = Site.x+tree.x-cell.x,Site.z+tree.z-cell.z

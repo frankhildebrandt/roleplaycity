@@ -1,5 +1,11 @@
-# Windows · Startfehler beim Öffnen des Spielfensters behoben
+# Klint · Polizeizentrale, Mietwagen und neue Straßenbilder
 
-Dem Windows-Client fehlte die Vulkan-Unterstützung. Deshalb konnte der Spielstart selbst mit einer geeigneten Grafikkarte abbrechen. Das Update behebt diesen Fehler.
+In Gilt Terrace führt die breite Freitreppe zum Empfang des Klint City Police Department. Über das Treppenhaus oder mit **E** im Aufzug erreichst du alle sieben Ebenen von der Tiefgarage bis zum Helipad. Die Anlieferung rechts führt zum Gewahrsam. Zum Testen sind alle Bereiche für alle offen. Mit **F** kannst du die beiden Garagenzugänge auf- und abschließen.
 
-Steht im Launcher noch „Das Vulkan-Spielfenster konnte nicht geöffnet werden“? Klicke auf „Erneut versuchen“. Sonst starte wie gewohnt über „Spielen“. Dein bisheriger Launcher lädt die Korrektur automatisch.
+Im Erdgeschoss gibt es einen Presseraum, einzelne Räume für Aussagen und zwei Verhörräume mit verbundenen Zuhörräumen. Beim Booking liegen die Zellen und zwei Anwaltszimmer. Oben findest du unter anderem Forensik, Asservatenkammer, Fitnessraum und die Büros von Chief und Deputy mit eigener Dachterrasse. Hinter der Zentrale liegt ein kleiner Park mit dem Denkmal „The Watch“.
+
+**Conway Car Rental** vermietet an der Vorfahrt von Ironhook Field drei Fahrzeugklassen. Sprich Avery Cole mit **E** an. Je nach Modell zahlst du 100 bis 200 € Kaution, 25 bis 50 € je angefangene 24 Stunden und 0,30 bis 0,50 € pro Kilometer. Die Mietzeit läuft auch offline weiter. Tanken und Laden sind inklusive.
+
+Für die Rückgabe parkst du in der goldenen Markierung und steigst aus. Geh am Flughafen zu Avery oder drücke **F** an einem Conway-Automaten in Mist Wharf, Klint Central, Crown Point, Slate Row, Ashbank oder Spindle Yard. Mit **Enter** bestätigst du die Abrechnung. Auf der Karte erkennst du die Stationen am goldenen Schlüssel.
+
+Auf The Breakers stehen Villen und Apartments am Hang. Rund um Crown Point wurden die Brückenzufahrten überarbeitet. Am Park schließen die Wege an die Fußgängerüberwege an. Der Asphalt ist matter, und an den Straßen wechseln sich Wohnhäuser, Hotels, Ateliers und Hafenbetriebe mit neuen Fassaden ab. Die Fassaden sind von außen zu sehen. Bei Morrow’s kannst du die größere Küche, die Nebenräume und die neuen Toiletten betreten.

@@ -8,6 +8,7 @@ local Infill = require("games.linden.klint.infill")
 local Waterfront = require("games.linden.klint.waterfront")
 local Plan = require("games.linden.klint.plan")
 local Park = require("games.linden.klint.park")
+local Addresses = require("games.linden.klint.houses.addresses")
 local Houses = require("games.linden.klint.houses")
 local Furniture = require("games.linden.klint.furniture")
 local Highway = require("games.linden.klint.expressway")
@@ -129,6 +130,7 @@ end
 
 function City.populate(cell)
     district(cell)
+    for _,b in ipairs(cell.houses) do Addresses.assign(b) end
     Transit.populate(cell)
     Terminal.populate(cell)
     Airfield.populate(cell)
@@ -190,6 +192,7 @@ function City.label(fonts, cell)
     Lanes.label(fonts,cell)
     Old.label(fonts,cell)
     for _, b in ipairs(cell.houses) do
+        if b.frontage then Addresses.label(fonts,b) end
         if b.store then Retail.label(fonts,b.store) end
         if b.shop then Houses.label(fonts,b,b.x,b.z) end
     end

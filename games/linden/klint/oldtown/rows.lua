@@ -1,3 +1,4 @@
+local address = require("games.linden.klint.oldtown.addresses")
 local anchor = require("games.linden.klint.oldtown.anchor")
 local berths = require("games.linden.klint.oldtown.berths")
 local Plan = require("games.linden.klint.plan")
@@ -125,5 +126,6 @@ return function()
         local rear = courtyard(index,houses[i])
         if rear then houses[#houses+1] = rear end
     end
+    for _,b in ipairs(houses) do address(b) end
     return houses
 end

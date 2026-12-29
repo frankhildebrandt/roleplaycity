@@ -250,3 +250,16 @@ local inmate,lawyer = listener(7,36.6),listener(7,34.4)
 assert(gain(world,inmate,lawyer)>0.8 and gain(world,lawyer,inmate)>0.8)
 assert(gain(world,inmate,listener(7,40))==0 and gain(world,listener(7,30),lawyer)==0)
 assert(gain(world,inmate,listener(12,36))==0)
+
+-- The west path disappeared when the player's heading culled the neighbouring east tile.
+for _,cx in ipairs({624,672}) do
+    local drawn = {surfaces=0}
+    function drawn:plant() return true end
+    function drawn:still() end
+    function drawn:box(x,y,z,w,h,d)
+        assert(math.abs(x)+w/2<=24 and math.abs(z)+d/2<=24)
+        if w>3 then self.surfaces = self.surfaces+1 end
+    end
+    require("games.linden.klint.kcpd.memorial").draw(drawn,{x=cx,z=12048},0)
+    assert(drawn.surfaces==2)
+end

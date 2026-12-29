@@ -123,6 +123,7 @@ assert(world:blocked(408,11880,Game.radius) and not world:blocked(408,11839,Game
 print(("Klint · %d buildings, %d seats, %d bridges"):format(houses,seats,#Plan.bridges+#Plan.links))
 require("tests.klint_junctions")
 require("tests.klint_facades")
+require("tests.klint_addresses")(world)
 require("tests.klint_expressway")
 require("tests.klint_local")
 require("tests.klint_stores")

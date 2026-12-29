@@ -1,3 +1,4 @@
+local dressing = require("games.linden.klint.oldtown.dressing")
 local residence = require("games.linden.klint.breakers.residence")
 local Details = require("games.linden.klint.oldtown.details")
 local design = require("games.linden.klint.oldtown.design")
@@ -21,6 +22,7 @@ return function(k,b)
     Details.roof(k,b,color,p)
     if b.wharf then Details.berth(k,b) end
     if k.detail > 1 then return end
+    if p.accent and k.detail==0 then dressing(k,b,p) end
     if p.fixture=="balcony" then Details.balcony(k,b)
     elseif p.fixture=="stairs" then Details.escape(k,b,b.d/2)
     elseif p.fixture=="hoist" and not b.shop then Details.hoist(k,b)

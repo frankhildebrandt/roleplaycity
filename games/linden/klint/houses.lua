@@ -1,3 +1,4 @@
+local Addresses = require("games.linden.klint.houses.addresses")
 local Retail = require("games.linden.klint.houses.retail")
 local Kit = require("games.linden.scenery.buildings.kit")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
@@ -59,7 +60,8 @@ function Houses.draw(g, b, detail)
     local k = Kit.new(g, b, detail)
     local first = g:vertexCount()
     local palette = finishes[b.style]
-    local color = palette[(b.seed+math.floor(b.seed/31))%#palette+1]
+    local finish = b.frontage and b.frontage.seed or b.seed+math.floor(b.seed/31)
+    local color = palette[finish%#palette+1]
     if b.style == "finance" then
         tower(k, b, color, tier)
     else
@@ -69,6 +71,7 @@ function Houses.draw(g, b, detail)
     if detail < 2 then
         k:box(0, 4.02, 0, b.w, 0.26, b.d, Masonry.scheme(b).trim)
         street(k, b)
+        if b.frontage then Addresses.draw(k,b) end
         g:wallUV(first, b.x, b.y, b.z, b.w, b.d)
     end
 end
