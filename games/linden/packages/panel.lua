@@ -14,7 +14,9 @@ function Packages.control(ui, l)
     end
     if hit(l.rows[1]) or input.pressed(string.byte("M")) then
         if p.bridge then Bridge.disable(p) else Bridge.enable(p) end
-    elseif (hit(l.rows[5]) or input.pressed(string.byte("R"))) and p.preview then
+    elseif p.bridge and not p.preview and (hit(l.rows[3]) or input.pressed(string.byte("L"))) then
+        Bridge.toggleLab(p)
+    elseif (hit(l.rows[5]) or input.pressed(string.byte("R"))) and (p.preview or p.labor) then
         p:reset()
         p.note = "Vorschau beendet"
     elseif p.confirm then
@@ -25,6 +27,7 @@ function Packages.control(ui, l)
 end
 
 local function message(p)
+    if p.labor then return p.labor.failure or "Nur lokale Änderungen. Live-Freigabe im Labor gesperrt." end
     if p.confirm then return "Bestätigen in der Zeile oben oder Strg + Eingabe" end
     if p.pending then return "Freigabe läuft" end
     if not p.connected then return "Live-Freigabe nicht verfügbar" end
@@ -64,12 +67,21 @@ function Packages.draw(ui, l, tabs)
             row(6, confirm .. "    ·    " .. preview.id, amber, true)
         end
     else
-        row(3, p.bridge and "MCP ist lokal verbunden" or "MCP ist ausgeschaltet", paper)
-        row(4, "Lade eine Vorschau aus dem Projekt.", soft)
-        row(5, "Nur deine Figur sieht die Vorschau.", soft)
+        local lab = p.labor
+        local label = lab and "L  ·  Lua-Labor schließen" or "L  ·  Lokales Lua-Labor erlauben"
+        row(3, p.bridge and label or "MCP ist ausgeschaltet", lab and amber or paper, p.bridge)
+        if lab then
+            row(4, lab.program and ("Probe  ·  " .. lab.program.id .. "   /   " .. lab.generation)
+                or "Bereit für Lua und Modelle aus deinem Projekt.", soft)
+            row(5, "R  ·  Probe verwerfen", soft, true)
+            row(6, "Y  ·  Vor Ort interagieren", mint)
+        else
+            row(4, "Lade eine Vorschau aus dem Projekt.", soft)
+            row(5, "Nur deine Figur sieht die Vorschau.", soft)
+        end
     end
     Panel.label(f.body, message(p), l.x, l.note, size, p.confirm and amber or mint, l.size)
-    Panel.button(f.bold, l.next, p.confirm and "Bestätigung oben" or "Freigeben",
+    Panel.button(f.bold, l.next, p.labor and "Nur lokal" or p.confirm and "Bestätigung oben" or "Freigeben",
         p:canPublish() and not p.confirm, l.small)
 end
 

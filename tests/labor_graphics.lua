@@ -1,0 +1,127 @@
+local Solo = require("games.linden.labor.solo")
+local Bridge = require("games.linden.packages.bridge")
+local ui = Solo.new("lotse", true)
+local lab = ui.packs.labor
+assert(lab.program, ui.note)
+local output = arg[3] or "build/labor"
+assert(os.ensureDirectory(output))
+local move = {x=0,z=0}
+local function run(count,path)
+    for i=1,count do
+        ui:update(1/60,move,false)
+        if i%10==0 or i==count then
+            ui:render(path and i==count and (output.."/"..path..".png") or nil)
+        end
+    end
+end
+run(2,"geschlossen")
+if arg[4] then
+    local path = arg[4]
+    assert(path:match("/test%-werkstatt/%.roleplaycity/linden/werkstatt$") and os.ensureDirectory(path))
+    Bridge.enable(ui.packs, path)
+    assert(require("engine.publish")(path .. "/ready", "ok"))
+    local deadline = clock.now()+70
+    repeat
+        ui:update(1/60,move,false)
+        ui:render()
+        assert(clock.now()<deadline,"MCP timeout")
+    until overlay.file(path .. "/done")
+    lab:reset()
+    return
+end
+-- A failed map import must restore both the active scene and the require cache.
+local layout = require("games.linden.layout")
+local previous = ui.scene
+local places = require("games.linden.economy.places")
+package.preload["games.linden.layout"] = function() error("broken layout") end
+local ok, err = ui.packs.reloadMap()
+package.preload["games.linden.layout"] = nil
+assert(not ok and err:find("broken layout") and ui.scene == previous)
+assert(require("games.linden.layout") == layout and ui.packs.reloadMap())
+assert(ui.scene ~= previous and lab.frame.world == ui.world)
+local counters = require("games.linden.economy.places")
+assert(counters ~= places and counters.klintrook and counters.klintmorrow)
+require("tests.klint_stores")
+move.z=-1
+run(172)
+assert(ui.me.z > -2403.6 and ui.me.z < -2403.45, "unexpected stop at " .. ui.me.z)
+move.z=0
+assert(lab:step(ui.world,ui.me,0,"use"))
+run(27)
+local h = lab.program.state.height
+assert(h > 0 and h < 1)
+ui:reload(false)
+assert(lab.program.state.height==h and lab.program.state.open)
+run(65,"offen")
+move.z=-1
+run(72)
+assert(ui.me.z < -2405, "cannot walk through open lane at " .. ui.me.z)
+move.z=0
+ui:reload(true)
+run(3)
+assert(lab:model("assets/objects/baudi_hof_poller","baudi_hof_poller",ui.world,ui.me))
+run(2,"modell")
+local asset = lab.models.baudi_hof_poller
+assert(not lab:model("assets/objects/fehlt","baudi_hof_poller",ui.world,ui.me))
+assert(lab.models.baudi_hof_poller==asset)
+assert(lab:step(ui.world,ui.me,0,"storm","on"))
+run(2,"regen")
+if os.getenv("RPC_PHOTO_DIRECTORY") then
+    local photo = ui.photos
+    photo:update(ui)
+    photo:act(ui, "finder")
+    photo:act(ui, 1)
+    photo:act(ui, "shutter")
+    local deadline = clock.now()+35
+    repeat
+        run(1)
+        photo:update(ui)
+        assert(clock.now()<deadline, "Solo photo timeout")
+    until not photo.shot and not photo.pending
+    assert(photo.last and photo.last.w == 1920 and photo.mode == "review", photo.toast)
+    run(1,"privat")
+    assert(photo.reviewed and not photo:shareable(ui.session))
+    photo:close(ui)
+    print("PASS private solo photo", photo.last.path)
+end
+lab:reset()
+run(1)
+assert(not ui.world.labor and not ui.scene.objects.labor)
+print("PASS Lua-Labor · Spielprobe, Durchfahrt, GLB, Wetter, Rücknahme")
+
+
+-- Exercise the isolated admin panel without a server or a real account.
+ui.id="ironhook"
+assert(ui.packs.reloadMap())
+assert(ui.admin and ui.me.teamRoles.team and ui.me.teamRoles.leadership)
+ui.me.x,ui.me.z=84,13094
+ui.admin:send("admin flight noclip")
+assert(ui.me.flight and ui.me.flight.mode=="noclip")
+ui.admin:send("admin flight off")
+assert(not ui.me.flight and ui.me.x==84 and ui.me.z==13094)
+ui.admin:send("admin debug 1")
+run(2,"admin-debug")
+ui.admin.menu=require("games.linden.admin.menu").new(ui.admin,ui.admin:view())
+run(2,"admin")
+ui.admin.menu=nil
+assert(ui.packs.reloadMap() and ui.admin and ui.me.teamRoles.team)
+print("PASS Ironhook local admin, flight, diagnostics, menu and reload")
+
+-- Exercise the ordinary cart and the in-process cashier in the same scene.
+ui.me.x,ui.me.z = 91.4,13096.5
+local menu = require("games.linden.labor.inventory").new(ui)
+ui.admin.menu = menu
+local shop = require("games.linden.economy.ui.shop")
+local inventory = menu.inventory
+assert(inventory.here == "smokeduty")
+local cash = inventory.state.cash
+shop.press(inventory, inventory:layout().stock[6])
+run(2,"vending")
+shop.press(inventory, inventory:layout().review)
+shop.press(inventory, inventory:layout().cash)
+inventory:sync(menu)
+assert(ui.me.economy.cash == cash - 800 and inventory.state.pocket.smokespindle == 1)
+inventory:select(1)
+run(2,"purchase")
+ui.admin.menu = nil
+print("PASS Ironhook local sales and inventory")

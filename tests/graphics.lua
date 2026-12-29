@@ -89,6 +89,7 @@ if arg[2] == "sielkante" then return require("tests.sielkante_graphics") end
 if arg[2] == "docklauf" then return require("tests.docklauf_graphics") end
 if arg[2] == "backbord" then return require("tests.backbord_graphics") end
 if arg[2] == "kaizeug" then return require("tests.kaizeug_graphics") end
+if arg[2] == "labor" then return require("tests.labor_graphics") end
 if arg[2] == "vehicles" then return require("tests.vehicle_graphics") end
 if arg[2] == "rest" then return require("tests.rest_graphics") end
 if arg[2] == "ragdoll" then return require("tests.ragdoll_graphics") end

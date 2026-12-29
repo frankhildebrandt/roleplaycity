@@ -14,8 +14,14 @@ return function(client, me)
     local env = client.world.environment
     packs:tick(env and env.stamp or 0)
     local objects = client.scene.objects
+    local hud, lab = client.hud, packs.labor
+    if lab then
+        local ready = not (hud.device or hud.admin or inbox.paused or client.settings and client.settings.active
+            or client.gestures and client.gestures.active or client.photos and client.photos.mode)
+        lab:advance(client.world, me, clock.now(), ready and window.focused() and input.pressed(string.byte("Y")))
+    end
+    if objects.probe then objects:probe(lab and lab.frame) end
     if objects.scope == packs.active then return end
-    local hud = client.hud
     local menu = packs.active.byID[hud.number]
     if hud.app == "package" and not (menu and menu.title) then
         local old = objects.scope and objects.scope.byID[hud.number]

@@ -103,6 +103,9 @@ function Hud:present(view, time)
     self:sync(view)
     if self.device then return display(self, view, time) end
     local admin = view.inbox and view.inbox.admin
+    if admin and view.packages and view.packages.labor then
+        require("games.linden.labor.badge")(view.packages.labor, self.fonts, view.me)
+    end
     if admin and admin.debug then
         require("games.linden.admin.overlay")(self, view, time)
     else

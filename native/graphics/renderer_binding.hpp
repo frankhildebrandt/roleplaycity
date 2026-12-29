@@ -45,7 +45,8 @@ inline Trance readTrance(const sol::table& values) {
 
 template <class Renderer> void registerRenderer(sol::state& lua) {
     lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
-                                  "release", &StaticModel::release, "prepare", &StaticModel::prepare);
+                                  "release", &StaticModel::release, "prepare", &StaticModel::prepare,
+                                  "matches", &StaticModel::matches);
     lua.new_usertype<ObjectGroups>("ObjectGroups", sol::constructors<ObjectGroups()>(),
                                      "select", &ObjectGroups::select, "add", &ObjectGroups::add,
                                      "history", &ObjectGroups::history,

@@ -165,6 +165,20 @@ const StaticModel::Level& StaticModel::level(int index) {
     return levels[index];
 }
 
+// A work-in-progress export may still be paired with the previous manifest.
+bool StaticModel::matches(int index, int count, int batches, int triangles) const {
+    if (!data || index < 0 || index >= count || data->meshes_count != size_t(count)) return false;
+    const auto& mesh = data->meshes[index];
+    if (mesh.primitives_count != size_t(batches)) return false;
+    size_t indices = 0;
+    for (size_t i = 0; i < mesh.primitives_count; ++i) {
+        const auto* stream = mesh.primitives[i].indices;
+        if (!stream) return false;
+        indices += stream->count;
+    }
+    return indices == size_t(triangles) * 3;
+}
+
 // Warm at most one new texture per step. A visible colour batch must finish the level immediately.
 bool StaticModel::prepare(int index, bool incremental) {
     level(index);

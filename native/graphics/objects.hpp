@@ -64,6 +64,7 @@ class StaticModel {
 
     const Level& level(int index);
     bool prepare(int index, bool incremental);
+    bool matches(int index, int count, int batches, int triangles) const;
     void release();
 
   private:

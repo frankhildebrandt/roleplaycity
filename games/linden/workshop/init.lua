@@ -91,6 +91,11 @@ function Workshop:frame(dt, capture)
     v.count, v.dirty, v.distance = #doc.rows, doc.dirty, camera.distance
     local marker = self:marker()
     require("games.linden.packages.bridge").poll(self.packages, self.project.world, marker, camera)
+    if self.packages.labor then
+        self.packages.labor:advance(self.project.world, marker, self.time,
+            window.focused() and not input.command() and input.pressed(string.byte("Y")))
+    end
+    self.scene.objects:probe(self.packages.labor and self.packages.labor.frame)
     self.scene.objects:decorate(self.packages.active)
     self.scene:update(marker, {}, self.time)
     local cell = self.project.world.grid:at(camera.x, camera.z)
@@ -103,6 +108,7 @@ function Workshop:frame(dt, capture)
         if self.help then help(self.fonts) end
     end
     Packages.draw(self, marker)
+    self.packages:capture()
     if capture then assert(window.screenshot(capture)) end
     window.finish()
 end

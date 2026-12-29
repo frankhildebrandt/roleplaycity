@@ -34,7 +34,7 @@ function Objects:replace(placements, reload)
     self.placements, self.nearby, self.overview, self.region = placements, {}, {}, nil
     self.x, self.levels, self.queue, self.retired = nil, {}, {}, {}
     self.hidden, self.preview, self.groups = nil, nil, nil
-    self.extras, self.scope = nil, nil
+    self.extras, self.scope, self.labor = nil, nil, nil
 end
 
 -- Keep a compact list for all passes and the original bucket for distant editor cameras.
@@ -168,6 +168,28 @@ function Objects:decorate(scope)
     self.extras, self.scope = extras, scope
 end
 
+-- Keep experimental geometry out of the committed cache, including on an undo or a failed edit.
+function Objects:probe(frame)
+    local old = self.labor
+    if old == frame then return end
+    if old then
+        for key, item in pairs(old.names) do
+            local fresh = frame and frame.names[key]
+            if fresh and fresh.shape == item.shape then self.levels[fresh] = self.levels[item] end
+            self.levels[item] = nil
+        end
+    end
+    self.labor = frame
+    if self.groups then
+        for item in pairs(old and old.hidden or {}) do
+            if not frame or not frame.hidden[item] then self.groups.items = nil break end
+        end
+        for item in pairs(frame and frame.hidden or {}) do
+            if not old or not old.hidden[item] then self.groups.items = nil break end
+        end
+    end
+end
+
 function Objects:draw(renderer, camera, shadow)
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)
     local items = camera.overview and self.overview or self.nearby
@@ -178,13 +200,16 @@ function Objects:draw(renderer, camera, shadow)
     end
     local n = #items
     local fixed = n + (moved and #moved or 0)
-    for i = 1, fixed + (self.extras and #self.extras or 0) + (self.preview and 1 or 0) do
-        local item = items[i] or (moved and moved[i-n]) or (self.extras and self.extras[i-fixed]) or self.preview
-        local level = item ~= self.hidden and not (hidden and hidden[item]) and
+    local frame = self.labor
+    local extras = fixed + (self.extras and #self.extras or 0)
+    for i = 1, extras + (frame and #frame.items or 0) + (self.preview and 1 or 0) do
+        local item = items[i] or (moved and moved[i-n]) or (self.extras and self.extras[i-fixed])
+            or (frame and frame.items[i-extras]) or self.preview
+        local level = item ~= self.hidden and not (hidden and hidden[item]) and not (frame and frame.hidden[item]) and
             (item == self.preview and 0 or Visibility.level(self, item, camera, sx, sz, shadow))
         if level then
             local shape = item.shape
-            local asset = self:asset(shape)
+            local asset = frame and frame.assets[shape] or self:asset(shape)
             if asset.model and not shape.broken then
                 append(self.active, asset, math.min(level, #shape.levels - 1), item)
             elseif shape.blocks then

@@ -19,7 +19,7 @@ end
 local function live(client)
     local s = client.session
     return not s.closed and s.players[s.id] and s.inbox and not s.inbox.paused
-        and not client.hud.device and not (client.editor and client.editor.active)
+        and not (client.hud and client.hud.device) and not (client.editor and client.editor.active)
         and not (client.gestures and client.gestures.active) and not client.settings.active
 end
 

@@ -15,6 +15,7 @@ function Session.new(game, config)
 end
 
 function Session:close(reason)
+    if self.packages then self.packages:disconnect() end
     self.host:disconnect(1)
     self.id, self.closed, self.status = nil, true, reason
     if self.photos then self.photos:update(self, clock.now()) end
@@ -46,6 +47,7 @@ function Session:receive(channel, data, onVoice)
             if not profile then return self:close("Ungültiges Charakterprofil") end
             self.profile = profile
             if profile.status == "reset" and self.inbox then
+                if self.packages then self.packages:disconnect() end
                 local previous = self.inbox
                 self.inbox = self.game.inbox.new()
                 self.inbox.number = previous.number
