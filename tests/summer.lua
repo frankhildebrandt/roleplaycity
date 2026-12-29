@@ -4,7 +4,7 @@ local Game = require("games.linden")
 local City = require("games.linden.scenery.city")
 local sites = require("games.linden.places.summer")
 local Grounds = require("games.linden.places.summer.grounds")
-local arrival = require("games.linden.island.arrival")
+local Atlas = require("games.linden.island.atlas")
 local Probe = require("tests.traces_probe")
 local world = require("engine.world").new(Game.layout.withObjects(require("games.linden.placements")({})))
 Game.prepare(world)
@@ -14,7 +14,8 @@ local function crowd(site)
     local players = {}
     for id = 1, Game.capacity do
         local p = Game.spawn(id,"Test")
-        p.x,p.z = arrival(world,site,p,players,Game.radius)
+        assert(Atlas.targets[site.id] == site)
+        assert(Game.action(world, p, players, "travel:" .. site.id))
         assert(p.x and world:height(p.x,p.z) > world.terrain.sea + 1 and not world:blocked(p.x,p.z,Game.radius), site.id)
         local limit = id <= 16 and 2 or 11
         assert(math.abs(p.x-site.x) < limit and math.abs(p.z-site.z) < limit, site.id)
