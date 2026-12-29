@@ -6,10 +6,17 @@ local iron, brass = M.iron+0x353933, M.iron+0x996c39
 local road, stone = M.asphalt+0x383939, M.flags+0x73706a
 local faded, white = M.chalk+0xbd8943, M.chalk+0xb7b4a4
 
--- The sidewalk sits just below the carriageway so side streets cut their own openings.
+-- The exposed base remains below the carriageway where the raised pavement drops away.
 function Surface.corner(k)
     k:post(0,-0.05,0,5,0.091,stone,5,16)
     k:post(0,0.04,0,3.5,0.012,road,3.5,16)
+end
+
+-- Flush concrete links the coach stands to the loop on both sides.
+function Surface.apron(k,w)
+    Paint.sheet(k,0,0.046,0,w,7.36,M.concrete+0x666762)
+    if k.detail>1 then return end
+    for i=-1,1 do Paint.sheet(k,0,0.048,1.83*i,w,0.026,0x353639) end
 end
 
 local function lantern(k, side, bridge)
@@ -40,13 +47,6 @@ function Surface.draw(k,p)
     for s = -1, 1, 2 do
         Paint.sheet(k,0,0.058,s*3.28,w,0.088,white)
         Paint.sheet(k,0,0.059,s*0.13,w,0.093,faded)
-        k:box(0,0.047,s*3.61,w,0.095,0.18,M.concrete+0x908b80)
-        if k.detail <= 1 then
-            local n = math.ceil(w/2.5)
-            for i = 1, n do
-                Paint.sheet(k,w*(i-0.5)/n-w/2,0.043,s*(half+3.7)/2,0.024,half-3.7,0x494a45)
-            end
-        end
     end
     if k.detail > 0 then return end
     if p.index%3 == 1 then drain(k,-1) end

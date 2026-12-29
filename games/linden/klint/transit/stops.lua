@@ -28,7 +28,7 @@ local function landing(k)
     end
 end
 
-local function shelter(k)
+local function shelter(k,raised)
     if k.detail == 3 then return end
     k:box(0,2.93,0,5.83,0.18,2.28,navy)
     k:box(0,2.83,1.118,5.83,0.069,0.067,amber)
@@ -52,10 +52,11 @@ local function shelter(k)
         k:rod(x,0.48,-0.19,x,0.767,-0.19,0.028,steel)
         k:rod(x,0.767,-0.19,x,0.767,-0.72,0.028,steel)
     end
-    k:box(0,0.112,1.24,5.71,0.02,0.207,M.chalk+0xbd8f3d)
+    local y = raised and 0.15 or 0.094
+    k:box(0,y+0.018,1.24,5.71,0.02,0.207,M.chalk+0xbd8f3d)
     if k.detail > 0 then return end
     for i=-4,4 do k:box(i*0.65,3.034,0,0.042,0.041,2.19,steel) end
-    for i=0,4 do k:box(-1.9+i*0.214,0.104,0.45,0.13,0.011,0.19,0xada58a,33*i) end
+    for i=0,4 do k:box(-1.9+i*0.214,y+0.01,0.45,0.13,0.011,0.19,0xada58a,33*i) end
 end
 
 local function build(site,p)
@@ -80,7 +81,7 @@ local function build(site,p)
             site.solid(x,z,1.14,0.81,0.92,0,p.degrees)
         end
     end
-    site.part(shelter,p.x,p.z,p.degrees)
+    site.part(shelter,p.x,p.z,p.degrees,p.id~="breakers")
     x,z = pos(0,-0.97)
     site.solid(x,z,5.5,0.14,2.94,0,p.degrees)
     x,z = pos(-0.56,-0.43)

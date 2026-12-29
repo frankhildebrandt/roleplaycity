@@ -1,4 +1,5 @@
 local Frame = require("games.linden.scenery.city.frame")
+local curb = require("games.linden.klint.furniture.curb")
 local City = require("games.linden.scenery.city.fixtures")
 local Local = require("games.linden.klint.furniture.fixtures")
 local Repairs = require("games.linden.scenery.traces.models.repairs")
@@ -45,7 +46,7 @@ local function add(cell, b, kind, u, rear)
         if abs(x-box.x) < (w+box.w)/2+0.06 and abs(z-box.z) < (d+box.d)/2+0.06 then return end
     end
     local item = {
-        x=x,y=0,z=z,w=w,d=d,h=h,kind=kind,model=model,seed=b.seed,
+        x=x,y=rear and 0 or 0.081,z=z,w=w,d=d,h=h,kind=kind,model=model,seed=b.seed,
         yaw=sign > 0 and 0 or math.pi,
     }
     cell.furniture[#cell.furniture+1] = item
@@ -79,6 +80,7 @@ function Furniture.populate(cell)
         if b.w > 24 then
             add(cell,b,b.seed%3 == 0 and "hydrant" or "bike",-sign*6.65)
         end
+        curb(cell,b,acrossShutter)
     end
 end
 
@@ -91,7 +93,7 @@ local function wear(k,cell)
         Spills.schlammfahne(k:at(18.5*s,0.032,-8*t,n%51))
         Spills.reifenbogen(k:at(s*21,0.034,5*t,n%22))
     elseif n%3 == 0 then
-        Repairs.plattentausch(k:at(16.33*s,0.096,z/4))
+        Repairs.plattentausch(k:at(16.33*s,0.151,z/4))
     end
 end
 

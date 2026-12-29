@@ -1,5 +1,6 @@
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
+local Plan = require("games.linden.klint.plan")
 local Transit = {}
 local site = {}
 local horizon, bins, solids = {x=0,z=0}, {}, Buckets.new(48)
@@ -49,11 +50,11 @@ require("games.linden.klint.transit.stops")(site)
 require("games.linden.klint.transit.central")(site)
 
 function Transit.lot(cell)
-    local x,z = cell.x,cell.z
-    if math.abs(x-264)==24 and math.abs(z-12024)==24 then
+    local lot = Plan.transitLot(cell.x,cell.z)
+    if lot=="station" then
         cell.name,cell.busStation = "Klint Central",true
         return true
-    elseif math.abs(x-1032)==24 and math.abs(z-12120)==24 then
+    elseif lot=="depot" then
         cell.name,cell.busDepot = "Eastbank Depot",true
         return true
     end

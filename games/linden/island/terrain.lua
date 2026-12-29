@@ -1,5 +1,7 @@
 local Grounds = require("games.linden.klint.grounds")
 local Klint = require("games.linden.klint.plan")
+local Walk = require("games.linden.klint.sidewalk")
+local Backstreets = require("games.linden.klint.lanes")
 local Atlas = require("games.linden.island.atlas")
 local Buckets = require("engine.world.buckets")
 local shore = require("games.linden.island.shore")
@@ -255,6 +257,7 @@ local function contact(x, z)
 end
 
 local function lift(x, z)
+    if z>10000 then return max(Walk.lift(x,z),Backstreets.lift(x,z)) end
     return Surface.lift(x, z) + Asphalt.rise(x, z)
 end
 

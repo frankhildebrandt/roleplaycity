@@ -24,7 +24,7 @@ local function add(x,z,size)
     if high and seed%5 == 0 then style = "finance" end
     b.kind, b.seed, b.style = "block", seed, style
     b.facing = seed%2 == 0 and 1 or -1
-    b.h = high and 36+seed%42 or 14+seed%15
+    b.h = high and 36+seed%42 or 14+math.floor(seed/19)%15
     if style == "finance" then b.h = 54+seed%46 end
     register(b)
 end

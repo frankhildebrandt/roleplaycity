@@ -1,0 +1,72 @@
+local M = require("games.linden.scenery.materials")
+local Wall = require("games.linden.scenery.buildings.wall")
+local Paint = require("games.linden.scenery.traces.paint")
+local Masonry = require("games.linden.klint.oldtown.masonry")
+local iron,shade = M.iron+0x2d3230,M.iron+0x353639
+local panes = {0x334447,0x405257,0x4e5757,0x293639,0x354549,0x41494b}
+
+local function sash(k,x,y,z,w,h,p,seed)
+    local top = y+h/2
+    Paint.face(k,x,y+0.38,z+0.069,w,0.091,p.frame)
+    if w>2.32 then
+        for s=-1,1,2 do Paint.face(k,x+s*w/6,y,z+0.064,0.084,h,p.frame) end
+    elseif seed%4~=3 then
+        Paint.face(k,x,y,z+0.064,0.082,h,p.frame)
+    end
+    if k.detail==1 then return end
+    Paint.face(k,x,top+0.064,z+0.071,w+0.23,0.154,p.trim)
+    if w>2.32 then Paint.face(k,x,y-0.31,z+0.069,w,0.071,p.frame) end
+    if seed%17==0 then
+        k:box(x,y-h/2+0.21,z+0.21,0.94,0.47,0.49,M.iron+0x9a9381)
+        for i=-1,1 do Paint.face(k,x,y-h/2+0.19+i*0.095,z+0.463,0.78,0.048,iron) end
+    elseif seed%13==0 then
+        Paint.face(k,x,top-h*0.2,z+0.021,w,h*0.4,M.iron+0x716756)
+    end
+end
+
+-- Deep full-height masonry piers separate the steel bays. Sills wrap the side streets too.
+return function(k,b,color,p,span,z,front)
+    local wall = Wall.new(k,span,z,color)
+    local near = k.detail < 2
+    local n = math.max(2,math.floor(span/(near and p.pitch or 4.7)))
+    local step = span/n
+    local w,h = step*p.width,p.height
+    local key = b.seed+math.floor(span*7)
+    if near then wall:fill(3.88,p.base) end
+    for i=near and 2 or 1,b.floors do
+        local y = i==1 and 1.97 or 5.52+(i-2)*3.1
+        wall:row(y,h,n,step,w,function(_,col)
+            local id = key+i*11+math.floor(col+n/2)*5
+            return (id%9<2 and M.lit or M.glass)+panes[id%#panes+1]
+        end)
+        if near then
+            local sill = y-h/2-0.087
+            if p.width>=0.7 then
+                Masonry.ledge(k,0,sill,z,span,0.17,0.148,p.trim)
+                Paint.face(k,0,y+h/2+0.132,z+0.042,span,0.265,shade)
+            else
+                Paint.face(k,0,sill,z+0.059,span,0.16,p.trim)
+            end
+            for j=1,n do
+                local x = (j-(n+1)/2)*step
+                sash(k,x,y,z,w,h,p,key+i*11+j*5)
+                if p.width<0.7 and k.detail==0 then
+                    Masonry.ledge(k,x,sill,z,w+0.39,0.18,0.21,p.trim)
+                end
+            end
+        end
+    end
+    wall:fill(b.h)
+    if not near then return end
+    local h = b.h-4
+    for j=0,n do
+        local edge = j==0 or j==n
+        local width = edge and 0.36 or math.min(0.52,step*(1-p.width)-0.17)
+        local x = (j-n/2)*(span-width*(edge and 1 or 0))/n
+        Masonry.pier(k,x,4+h/2,z,width,h,0.232,p.pier)
+        if k.detail==0 or front then
+            Paint.face(k,x,4.27,z+0.238,width,0.35,p.trim)
+            Paint.face(k,x,b.h-0.44,z+0.238,width,0.29,p.trim)
+        end
+    end
+end

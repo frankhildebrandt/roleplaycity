@@ -5,6 +5,7 @@ local Fixtures = require("games.linden.klint.furniture.fixtures")
 local Surface = require("games.linden.klint.lanes.surface")
 local car = require("games.linden.vehicles.body")
 local iron,stone = M.iron+0x353838,M.concrete+0x706d65
+local zinc = M.iron+0x9b9c9b
 local cream,red = M.chalk+0xbdb6a4,M.iron+0x803b2f
 
 -- Taper the service road inland where the original shoreline meets the reclaimed land.
@@ -57,8 +58,9 @@ local function bay(k,color,last)
     k:box(0,0.097,2.38,1.74,0.16,0.23,stone)
     if color then
         k.triangle = k.tri
-        car(k,1,2,color,color)
+        car(k,1,k.detail==0 and 1 or 2,color,color)
         if k.detail==0 then
+            for i=-1,1 do k:box(0,0.59+i*0.069,-1.967,0.83,0.021,0.02,zinc) end
             for s=-1,1,2 do
                 k:box(s*0.76,1.23,0.24,0.083,0.58,0.13,iron)
                 k:box(s*0.88,1.01,-0.73,0.24,0.12,0.17,color)
@@ -69,11 +71,11 @@ local function bay(k,color,last)
 end
 
 local coats = {0x39464d,0x867c6d,false,0x543935,0x939793}
-local function parking(site,x,z)
+local function parking(site,x,z,angle)
     for i=-2,2 do
         local u = x+i*2.7
         local color = coats[(i+math.floor(x))%5+1]
-        site.part(bay,u,z,0,color,i==2)
+        site.part(bay,u,z,angle or 0,color,i==(angle==180 and -2 or 2))
         if color then site.solid(u,z,1.84,3.94,1.62) end
     end
 end
@@ -135,6 +137,7 @@ return function(site)
     for x=-155,37,32 do site.part(yard,x,13038,0,32,26) end
     for x=131,211,20 do site.part(yard,x,13043,0,20,16) end
 
+    require("games.linden.klint.transit.courtyard")(site,parking)
     parking(site,-124.5,13047)
     parking(site,41,13047)
     parking(site,127,13047)

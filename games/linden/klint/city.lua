@@ -79,7 +79,7 @@ local function district(cell)
     end
     if Transit.lot(cell) then return end
     if cell.style == "park" then return Park.populate(cell) end
-    if x <= -288 and z >= 11904 and z <= 12048 then return Freight.populate(cell) end
+    if Plan.freightLot(x,z) then return Freight.populate(cell) end
     local row = cell.sz == -1 and addresses[z-24]
     local shop = row and row[x] and Houses.shops[cell.style][row[x]]
     local seed = cell.variant

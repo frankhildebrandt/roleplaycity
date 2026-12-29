@@ -1,0 +1,64 @@
+local Curb = {}
+local M = require("games.linden.scenery.materials")
+local face, bevel = M.concrete+0x9a9587, M.concrete+0xd7d0bc
+local walk, joint = M.flags+0x79776f, M.concrete+0x474640
+local gutter = M.asphalt+0x282b2c
+local granite = M.palette(M.concrete,{0xb7b2a1,0xc0baac,0xb1aa9b,0xbab5a8})
+
+-- The strip is wound from the gutter to the back of the pavement, facing the road and sky.
+local function strip(k,a,b,l,h,r,t,color)
+    local ax,az = a.x-k.ox,a.z-k.oz
+    local bx,bz = b.x-k.ox,b.z-k.oz
+    local u,v = ax+a.nx*l,az+a.nz*l
+    local x,z = bx+b.nx*l,bz+b.nz*l
+    local m,n = ax+a.nx*r,az+a.nz*r
+    local p,q = bx+b.nx*r,bz+b.nz*r
+    local left,right = 0.041+h*a.h,0.041+h*b.h
+    local top,endHeight = 0.041+t*a.h,0.041+t*b.h
+    k:tri(u,left,v, m,top,n, p,endHeight,q,color)
+    k:tri(u,left,v, p,endHeight,q, x,right,z,color)
+end
+
+local function along(a,b,t)
+    return {x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,
+        nx=a.nx+(b.nx-a.nx)*t,nz=a.nz+(b.nz-a.nz)*t,h=a.h+(b.h-a.h)*t}
+end
+
+local function stones(k,a,b)
+    local length = math.sqrt((b.x-a.x)^2+(b.z-a.z)^2)
+    local n = math.max(1,math.floor(length/1.26+0.5))
+    local start = a
+    for i=1,n do
+        local finish = i==n and b or along(a,b,i/n)
+        local tint = math.floor(start.x*1.7+start.z*3.1)
+        strip(k,start,finish,0.048,0.15,0.31,0.147,granite[tint%4+1])
+        if length>0.38 then
+            local edge = along(a,b,(i-1)/n+0.021/length)
+            strip(k,start,edge,-0.005,0.01,-0.005,0.13,joint)
+            strip(k,start,edge,0,0.154,i%2==1 and 1.49 or 0.32,i%2==1 and 0.138 or 0.153,joint)
+        end
+        start = finish
+    end
+end
+
+function Curb.top(k,a,b)
+    strip(k,a,b,0,0.116,0.048,0.15,bevel)
+    if k.detail==0 then stones(k,a,b) else strip(k,a,b,0.048,0.15,0.31,0.147,granite[1]) end
+    strip(k,a,b,0.31,0.147,1.5,0.131,walk)
+end
+
+function Curb.draw(k,p)
+    if k.detail==3 then return end
+    local a,b = p.a,p.b
+    k.ox,k.oz = p.x,p.z
+    if p.corner then
+        local x,z = p.corner.x-p.x,p.corner.z-p.z
+        k:tri(x,0.051,z,a.x-p.x,0.051,a.z-p.z,b.x-p.x,0.051,b.z-p.z,M.asphalt+0x383939)
+    end
+    strip(k,a,b,0,0,0,0.116,face)
+    Curb.top(k,a,b)
+    strip(k,a,b,1.5,0.131,1.5,-0.064,face)
+    if k.detail<2 then strip(k,a,b,-0.157,0.015,0,0.015,gutter) end
+end
+
+return Curb

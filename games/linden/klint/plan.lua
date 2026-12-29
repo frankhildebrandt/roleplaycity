@@ -86,6 +86,19 @@ function Plan.block(x, z)
     end
 end
 
+function Plan.quadrant(x,z)
+    return (x-408)%96==24 and -1 or 1, (z-11784)%96==24 and -1 or 1
+end
+
+function Plan.transitLot(x,z)
+    if math.abs(x-264)==24 and math.abs(z-12024)==24 then return "station" end
+    if math.abs(x-1032)==24 and math.abs(z-12120)==24 then return "depot" end
+end
+
+function Plan.freightLot(x,z)
+    return x<=-288 and z>=11904 and z<=12048
+end
+
 function Plan.deck(x, z)
     for _, link in ipairs(Plan.links) do
         local a, b = link.a, link.b

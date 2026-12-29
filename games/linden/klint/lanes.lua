@@ -1,9 +1,12 @@
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local Plan = require("games.linden.klint.plan")
+local Roads = require("games.linden.klint.lanes.roads")
 local Surface = require("games.linden.klint.lanes.surface")
+local Height = require("games.linden.klint.lanes.height")
+local Curb = require("games.linden.klint.lanes.curb")
 local Span = require("games.linden.klint.lanes.span")
-local Lanes = {}
+local Lanes = {lift=Height.lift}
 local abs = math.abs
 local horizon = {x=0,z=0}
 local meshes, solids = Buckets.new(48),Buckets.new(48)
@@ -31,7 +34,7 @@ end
 
 local function clear(p, street)
     local gap = 5+p.length/2
-    for _, lane in ipairs(Plan.lanes) do
+    for _, lane in ipairs(Roads.lanes) do
         if lane ~= street then
             for i = 2,#lane.points do
                 if close(p.x,p.z,lane.points[i-1],lane.points[i],gap) then return false end
@@ -81,7 +84,7 @@ local function section(a,b,street,bridge,index)
     end
 end
 
-for _, lane in ipairs(Plan.lanes) do
+for _, lane in ipairs(Roads.lanes) do
     for i, point in ipairs(lane.points) do
         own({x=point.x,y=0,z=point.z,yaw=0})
         if i > 1 then section(lane.points[i-1],point,lane,nil,i) end
@@ -109,6 +112,13 @@ for i, link in ipairs(Plan.links) do
     section(b,link.b,link,nil,0)
 end
 
+require("games.linden.klint.lanes.outline")(function(p)
+    Curb.top(Height,p.a,p.b)
+    own(p)
+end)
+own({x=58.75,y=0,z=13028,yaw=0,apron=5.5})
+own({x=110.25,y=0,z=13028,yaw=0,apron=7.5})
+
 function Lanes.populate(cell)
     cell.lanes = meshes:at(cell.x,cell.z)
     local list = solids:at(cell.x,cell.z)
@@ -121,7 +131,11 @@ function Lanes.draw(g,cell,detail)
     if not cell.lanes then return end
     for _, p in ipairs(cell.lanes) do
         local k = Frame.new(g,detail == 3 and horizon or cell,p,detail)
-        if p.length then
+        if p.apron then
+            Surface.apron(k,p.apron)
+        elseif p.edge then
+            Curb.draw(k,p)
+        elseif p.length then
             Surface.draw(k,p)
             if p.bridge then Span.draw(k,p) end
         else
