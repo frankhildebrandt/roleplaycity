@@ -198,6 +198,11 @@ local beforeBounce = Options.read(Options.pack(beforeSkin):sub(1, 34))
 assert(beforeBounce.skin == 1 and beforeBounce.bounce == 2)
 beforeBounce.bounce = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeBounce))).film.bounce)
+local beforeSpatial = Options.read(Options.pack(beforeBounce):sub(1, 35))
+assert(beforeSpatial.spatial == 1 and beforeSpatial.bounce == 1)
+beforeSpatial.spatial = 2
+local speakers = Options.read(Options.pack(beforeSpatial))
+assert(speakers.spatial == 2 and speakers.voice == beforeSpatial.voice and speakers.bounce == 1)
 step(key.escape)
 step("L")
 step(key.escape)

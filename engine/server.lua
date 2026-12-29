@@ -104,11 +104,11 @@ function Server:receive(id, channel, data)
         end
     elseif channel == Protocol.voice then
         if player.managed and not player.created then return end
-        local packet, line = Protocol.readAudio(data)
+        local packet, line, sequence = Protocol.readAudio(data)
         if not packet then return end
         sim:voice(player, packet, function(listener, frame)
             self.host:send(listener, Protocol.voice, false, frame)
-        end, line)
+        end, line, sequence)
     end
 end
 

@@ -93,6 +93,7 @@ add_executable(roleplaycity
     native/photo/album.cpp
     native/photo/encode.cpp
     native/audio/device.cpp
+    native/audio/binaural.cpp
     native/audio/effects.cpp
     native/graphics/geometry.cpp
     native/graphics/plants.cpp
@@ -153,6 +154,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               kaje
               revier_details
               reklame
+              spatial
               rest vehicles interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")

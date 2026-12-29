@@ -72,9 +72,9 @@ sample(3)
 local packet = opus.Encoder.new():encode(Signal.frame(34))
 local heard = 0
 sim:voice(last, packet, function(id, frame)
-    assert(id == 1 and frame:byte(1) == 128 and frame:byte(2) > 0 and frame:sub(3) == packet)
+    assert(id == 1 and frame:byte(1) == 128 and frame:byte(2) > 0 and frame:byte(3) == 45 and frame:sub(4) == packet)
     heard = heard + 1
-end)
+end, nil, 45)
 assert(heard == 1)
 last.x, last.z = 1400, 1400
 assert(not sample(3).players[128])

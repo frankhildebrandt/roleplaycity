@@ -66,13 +66,13 @@ function Session:receive(channel, data, onVoice)
         elseif self.id and self.inbox and data:sub(1, 4) == "app " then
             self.inbox:receive(data:sub(5), self.environment)
         end
-    elseif channel == Protocol.voice and onVoice and #data > 2 then
+    elseif channel == Protocol.voice and onVoice and #data > 3 then
         local id, volume = data:byte(1, 2)
         if id == 0 then
-            local packet, line = Protocol.readAudio(data)
-            if line and line == self:line() then onVoice(0, 1, packet, line) end
+            local packet, line, sequence = Protocol.readAudio(data)
+            if line and line == self:line() then onVoice(0, 1, packet, line, sequence) end
         elseif id ~= self.id and self.players[id] then
-            onVoice(id, volume / 255, data:sub(3))
+            onVoice(id, volume / 255, data:sub(4), nil, data:byte(3))
         end
     end
 end
@@ -141,8 +141,8 @@ function Session:line()
     if self.id and self.inbox then return self.inbox.line end
 end
 
-function Session:voice(frame)
-    if self.id then self.host:send(1, Protocol.voice, false, Protocol.audio(frame, self:line())) end
+function Session:voice(frame, sequence)
+    if self.id then self.host:send(1, Protocol.voice, false, Protocol.audio(frame, self:line(), sequence)) end
 end
 
 return Session

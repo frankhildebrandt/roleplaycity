@@ -89,13 +89,15 @@ end
 
 function Client:poll(dt)
     local session = self.session
-    session:poll(function(id, gain, packet, line)
-        if line then return self.voice:direct(line, packet) end
+    session:poll(function(id, gain, packet, line, sequence)
+        if line then return self.voice:direct(line, packet, sequence) end
         local speaker, listener = session.players[id], session.players[session.id]
         -- Voice and door snapshots travel on independent channels.
         self.world.open = session.open
-        if self.game.voice and listener and self.game.voice.gain(self.world, speaker, listener) > 0 then
-            self.voice:receive(speaker, listener, self.camera.yaw, gain, packet)
+        if not self.game.voice or not listener or not speaker then return end
+        local audible, rise = self.game.voice.gain(self.world, speaker, listener, self.actors.visible)
+        if audible > 0 then
+            self.voice:receive(speaker, listener, self.camera, gain, packet, sequence, rise)
         end
     end)
     self.world.open = session.open
@@ -130,7 +132,7 @@ function Client:transmit(talk, permitted)
     local active = self.game.voice and session.id and talk and not self.blocked
     local microphone = self.game.voice and session.id and not self.silenced and not self.microphoneOff
     local auto = microphone and permitted and not self.blocked and clock.now() >= (self.resumeAt or 0)
-    self.voice:capture(microphone and active, function(frame) session:voice(frame) end, auto, line)
+    self.voice:capture(microphone and active, function(frame, sequence) session:voice(frame, sequence) end, auto, line)
 end
 
 function Client:control(dt)

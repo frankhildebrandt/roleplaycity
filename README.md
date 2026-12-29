@@ -109,6 +109,8 @@ Unter **O → Ton** kannst du die [Spielgeräusche](docs/klang.md) getrennt vom 
 
 Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
 
+Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und Lautsprechern. Die [räumliche Wiedergabe](docs/sprache.md) folgt der Blickrichtung und der Höhe der sprechenden Person. Anrufe bleiben mittig.
+
 | Taste | Aktion |
 | --- | --- |
 | W A S D | Gehen, im Auto Gas geben, lenken und bremsen |

@@ -17,6 +17,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "kaje",
                 "revier_details",
                 "reklame",
+                "spatial",
                 "rest", "vehicles", "interactions", "occupants", "ragdoll", "dynamics", "replication",
                 "movable", "duty_rooms", "duty_looks", "permissions",
                 "duty",
