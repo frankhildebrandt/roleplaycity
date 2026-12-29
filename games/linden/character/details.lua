@@ -11,6 +11,10 @@ local Details = {
 for _, key in ipairs(Details.jewellery) do Details.base[key] = 4 end
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
+-- Reserve a second page of each seven-bit coat layout without adding a byte to long profiles.
+local coatPage = {[expanded] = symbols[59], [precise] = symbols[58], [collection] = symbols[57]}
+local basePrefix = {}
+for prefix, page in pairs(coatPage) do basePrefix[page] = prefix end
 local extra = {shoeCut = 8, coat = 7}
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
@@ -39,6 +43,7 @@ local function layout(keys, limits, defaults, extended, fine, current)
         if scale > 1 then count = Torso.legacy[key] and 8 or 7 end
         -- Compact profiles have three padding bits before the shared high fields.
         if key == "coatClosure" and not extended then count = count + 3 end
+        if key == "coat" then limit = math.min(limit, 128) end
         if sizes[key] and not current then limit = math.min(limit, 2^count) end
         if extended then assert((limit - 1) * scale < 2^count, key) end
         slots[i] = {key = key, bits = count, mask = 2^count - 1, scale = scale,
@@ -67,11 +72,14 @@ local function layout(keys, limits, defaults, extended, fine, current)
     return slots, maxSize
 end
 
+-- Reuse values 65..128 so every coat on the second page still selects a seven-bit layout.
 local function stored(value, slot)
+    if value > 128 and slot.key == "coat" then return value - 64 end
     return slot.base and math.floor((value - 1) / slot.base) % slot.limit + 1 or value
 end
 
 function Details.new(keys, limits, defaults)
+    assert(limits.coat <= 192, "coat")
     local classic, classicSize = layout(keys, limits, defaults, false)
     local larger, largerSize = layout(keys, limits, defaults, true)
     local refined, refinedSize = layout(keys, limits, defaults, true, true)
@@ -100,7 +108,7 @@ function Details.new(keys, limits, defaults)
             for i = 1, last do code[base + i] = symbols[look[slots[i].key] - 1] end
             return table.concat(code)
         end
-        code[base + 1] = prefix
+        code[base + 1] = look.coat > 128 and coatPage[prefix] or prefix
         local count, buffer = 0, 0
         for i = 1, last do
             local slot = slots[i]
@@ -121,6 +129,8 @@ function Details.new(keys, limits, defaults)
     function codec.read(code, base, look, mask)
         local size = #code - base
         local prefix = code:sub(base + 1, base + 1)
+        local highCoat = basePrefix[prefix]
+        prefix = highCoat or prefix
         local slots, maxSize = classic, classicSize
         if prefix == collection then
             slots, maxSize = latest, latestSize
@@ -157,7 +167,10 @@ function Details.new(keys, limits, defaults)
             if n >= larger[i].limit or n % 1 ~= 0 then fine = true end
             if n >= 64 and extra[slot.key] then extended = true end
             if n >= 64 or i > released and n * slot.scale ~= slot.default then needed = true end
-            if slot.key == "mask" then
+            if highCoat and slot.key == "coat" then
+                if n < 64 or n + 64 >= limits.coat then return false end
+                n = n + 64
+            elseif slot.key == "mask" then
                 mask = mask + n * slot.base
                 if mask >= limits.mask then return false end
                 n = math.floor(mask / Details.base.mask)

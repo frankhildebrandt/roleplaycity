@@ -59,6 +59,7 @@ extend("mask", 32)
 extend("top", extensions.top)
 extend("bottom", extensions.bottom)
 for _, key in ipairs(Details.jewellery) do extend(key, 16) end
+extend("coat", 192)
 
 function Ownership.slot(key)
     return index[key] ~= nil

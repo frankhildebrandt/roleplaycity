@@ -45,6 +45,8 @@ return function(sheet, pages)
     local chest = {0, 0.086, 0.32, 0.48}
     local panels = {0.065, 0.098, 0.492, 0.588}
     local sleeves = {0.148, 0.228, 0.31, 0.54}
+    local upper = {0.148, 0.228, 0.31, 0.385}
+    local cropped = {0.080, 0.098, 0.47, 0.52}
     -- On the shorter rig the blouse is already visible at y = 0.539 under the rolled blazer.
     local rolled = {0.148, 0.228, 0.305, 0.535}
     local cuffs = {0.150, 0.202, 0.605, 0.655}
@@ -103,20 +105,25 @@ return function(sheet, pages)
         end
     end
 
-    -- The blouse shows below the short blazer cuffs, never across its sleeves or pocket welts.
-    local tailored = {24, 25, 30, 36}
+    -- Check four released blazers and both Nordsteg pages. Sleeves may show below a short cuff.
+    local blazers = {24, 25, 30, 36}
     local function fitted(body, page, top)
         local red, blue = capture(body, page, top, 8), capture(body, page, top, 12)
-        for _, cut in ipairs(tailored) do
+        local count = page == pages[2] and #blazers or page.last - page.first + 1
+        for i = 1, count do
+            local cut = page == pages[2] and blazers[i] or page.first + i - 1
             local label = ("Rig %d coat %d over top %d"):format(body, cut, top)
             assert(difference(red, blue, page, cut, chest) > 500, label .. " closed front")
-            assert(difference(red, blue, page, cut, panels) == 0, label .. " waist")
-            local sleeve = body == 2 and cut == 25 and rolled or sleeves
+            local side = (cut == 128 or cut == 133) and cropped or panels
+            assert(difference(red, blue, page, cut, side) == 0, label .. " waist")
+            local length = Coats.sleeve({coat = cut})
+            local sleeve = length < 1 and upper or body == 2 and length == 1.32 and rolled or sleeves
             assert(difference(red, blue, page, cut, sleeve) == 0, label .. " sleeves")
-            if cut == 25 and (top == 23 or top == 31) then
+            if length < 1.86 and (top == 23 or top == 31 or top == 61) then
                 assert(difference(red, blue, page, cut, cuffs) > 500, label .. " missing cuffs")
             end
         end
+        return count
     end
 
     local visible, opaque, fittedCount = 0, 0, 0
@@ -130,13 +137,14 @@ return function(sheet, pages)
         bib(body, pages[1], 14)
         bib(body, pages[2], 22)
         waist(body, pages[2])
-        for _, top in ipairs({23, 31, 36, 41, 44}) do
+        for _, top in ipairs({23, 31, 36, 41, 44, 61}) do
             if top <= Look.limits.top then
-                fitted(body, pages[2], top)
-                fittedCount = fittedCount + #tailored
+                for _, group in ipairs({pages[2], pages[11], pages[12]}) do
+                    fittedCount = fittedCount + fitted(body, group, top)
+                end
             end
         end
-        for _, page in ipairs({pages[2], pages[3], pages[8], pages[9], pages[10]}) do
+        for _, page in ipairs({pages[2], pages[3], pages[8], pages[9], pages[10], pages[11], pages[12]}) do
             for _, pose in ipairs({"front", "corset", "crop", "bikini", "back", "walk", "seat", "broad", "slim"}) do
                 local red, blue = capture(body, page, pose, 8), capture(body, page, pose, 12)
                 for cut = math.max(23, page.first), page.last do

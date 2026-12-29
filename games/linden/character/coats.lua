@@ -32,10 +32,11 @@ Coats.names = {
 }
 
 for cut, model in pairs(models) do Coats.names[cut] = model.label end
-for _, cut in ipairs({56, 63, 65, 68, 72, 75, 77, 79, 85, 87, 89, 92, 93, 94, 98, 99, 101, 107, 112, 114, 119}) do
+for _, cut in ipairs({56, 63, 65, 68, 72, 75, 77, 79, 85, 87, 89, 92, 93, 94, 98, 99, 101, 107, 112, 114, 119,
+                      123, 125, 126, 127, 129, 133, 134, 140, 141, 142, 143, 145}) do
     raised[cut] = true
 end
-for _, cut in ipairs({91, 96, 100, 104, 115}) do hoods[cut] = true end
+for _, cut in ipairs({91, 96, 100, 104, 115, 132, 144}) do hoods[cut] = true end
 
 -- Called only for long hairstyles. Each rig has its own pivot above the folded hood.
 function Coats.collar(look)
@@ -67,6 +68,7 @@ local sleeves = {
     [95] = 1.32, [99] = -1, [101] = 0.82, [102] = 0.68,
     [105] = -1, [106] = 1.32, [110] = 0.82, [113] = -1,
     [116] = 1.32, [117] = -1,
+    [120] = 1.32, [124] = 0.82, [128] = 0.68, [133] = 1.32, [137] = 1.32,
 }
 function Coats.sleeve(look)
     if look.duty or look.studio or (look.costume or 1) > 1 then return end
@@ -81,7 +83,7 @@ end
 local short = {[23] = true, [25] = true, [27] = true, [35] = true, [36] = true, [37] = true,
                [41] = true, [43] = true, [47] = true}
 for _, cut in ipairs({54, 55, 56, 60, 61, 62, 63, 67, 69, 70, 71, 74, 78, 81, 85, 90, 94, 97, 99, 101,
-                      105, 110, 113, 114, 115, 118}) do
+                      105, 110, 113, 114, 115, 118, 122, 124, 125, 127, 131, 133, 134, 144, 145}) do
     short[cut] = true
 end
 -- The second angle keeps resting hands outside a flared skirt until the wearer sits down.
@@ -107,7 +109,8 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local piece = (closed and "coat" or "openCoat") .. cut
     local coat = add(piece, Fabrics.texture, 15, Fabrics.palette[look.coatColor or 1], shape, rig)
     coat.variant = look.coatPrint or 1
-    if cut == 116 then coat.variant = coat.variant + Fabrics.finish.satin end
+    if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
+    if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end
     if not closed then return end
     local name = "coatTrim" .. cut
     local key = Torso.key(body, name, shape, targets)
