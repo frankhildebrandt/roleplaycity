@@ -117,9 +117,9 @@ Die [Sicht unter Rausch](rausch.md) läuft im selben Nachbearbeitungsschritt und
 | SMAA | Erkennt Kantenformen und lässt Schrift scharf | 0,66 | 0,66 | 289 | +0,3 ms |
 | TAA | Sammelt mehrere leicht versetzte Bilder, auch Laub und Muster stehen ruhig | 0,79 | 1,33 | 1 | +0,7 bis +0,85 ms |
 
-[temporal.fs](../shaders/temporal.fs) sammelt im Stand bis zu zehn Bilder und in Bewegung drei. Jede Fläche meldet dafür, wo sie im letzten Bild war. Figuren, Fahrzeuge, Türen und Pflanzen im Wind ziehen deshalb nicht nach. Ein Lua-Skript muss dafür nichts tun, [trails.cpp](../native/gpu/trails.cpp) merkt sich die letzte Lage. Auf ruhendem Boden erscheint ein wandernder Schatten etwas verzögert, nach vier Bildern zu 86 Prozent. Regen und Gischt haben keinen festen Platz und werden kaum gesammelt.
+[temporal.fs](../shaders/temporal.fs) sammelt im Stand bis zu zehn Bilder und in Bewegung drei. Jede Fläche meldet dafür, wo sie im letzten Bild war. Figuren, Fahrzeuge, Türen und Pflanzen im Wind ziehen deshalb nicht nach. Ein Lua-Skript muss dafür nichts tun, [trails.cpp](../native/gpu/trails.cpp) merkt sich die letzte Lage. Auf ruhendem Boden erscheint ein wandernder Schatten etwas verzögert, nach vier Bildern zu 86 Prozent. Wo eine Figur oder ein Auto gerade den Blick freigibt, gilt sofort das neue Bild. Regen und Gischt haben keinen festen Platz und werden kaum gesammelt.
 
-**O → Grafik → Renderauflösung** zeichnet die Szene mit 67, 77, 100 oder 150 Prozent der Pixel je Seite. Menüs und die Figur in der Anprobe behalten die volle Auflösung. TAA setzt das kleinere Bild in voller Größe zusammen: Bei 67 Prozent liegt der Fehler mit 1,12 so niedrig wie bei FXAA mit allen Pixeln. FXAA erreicht dort 1,96. Mit 150 Prozent werden die Kanten in jeder Stufe außer SMAA genauer.
+**O → Grafik → Renderauflösung** zeichnet die Szene mit 67, 77, 100 oder 150 Prozent der Pixel je Seite. Menüs und die Figur in der Anprobe behalten die volle Auflösung. TAA setzt das kleinere Bild in voller Größe zusammen: Bei 67 Prozent liegt der Fehler mit 1,14 fast so niedrig wie bei FXAA mit allen Pixeln (1,12). FXAA erreicht dort 1,96. Mit 150 Prozent werden die Kanten in jeder Stufe außer SMAA genauer.
 
 | Bildzeit bei 2.560 × 1.600 | `kai-mittag` | `personen-nacht` |
 | --- | ---: | ---: |
@@ -131,6 +131,8 @@ Die [Sicht unter Rausch](rausch.md) läuft im selben Nachbearbeitungsschritt und
 | FXAA, 150 % | 7,80 ms | 11,05 ms |
 
 Gemessen mit `check3d effekte gross 2 <Szene>` und allen Effekten auf einem M5 Pro mit Metal. Die OpenGL-Referenz kennt nur ihre eigene Glättung und ignoriert beide Einstellungen.
+
+Apples MetalFX lief zum Vergleich mit denselben aufgenommenen Bildern aus sieben Szenen bei 67 und 77 Prozent. Es zeichnet Kanten bewegter Fahrzeuge und Räder sauberer, der mittlere Fehler ist drei bis vier Prozent kleiner. Dafür braucht es bei 2.560 × 1.600 etwa die zweieinhalb- bis dreifache GPU-Zeit und einen eigenen SDL-Umbau, der nur auf dem Mac wirkt. Deshalb bleibt es bei TAA. Mehr dazu steht in [#55](https://github.com/frankhildebrandt/roleplaycity/issues/55).
 
 ## Schatten und Himmelslicht
 

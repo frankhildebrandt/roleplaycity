@@ -16,6 +16,8 @@ const float brisk = 3.0;        // frames that a moving pixel collects, because 
 // Share of a contradiction that a resting pixel gives in to per frame. A shadow that stays shows after a few frames,
 // but a leaf that a single frame missed keeps its place.
 const float haste = 0.35;
+// A moving pixel never collects more than this. So a resting pixel with such a short past still shows what moved on.
+const float youth = brisk + 1.0;
 const float restless = 2.0;     // motion.glsl marks rain and spray with a larger value
 
 vec3 toTones(vec3 c) {
@@ -83,7 +85,8 @@ void main() {
     vec3 lower = max(low, mean - spread), upper = min(high, mean + spread), middle = 0.5 * (lower + upper);
     vec3 beyond = abs(before - middle) / max(0.5 * (upper - lower), 0.0005);
     vec3 inside = middle + (before - middle) / max(1.0, max(beyond.x, max(beyond.y, beyond.z)));
-    before = mix(before, inside, max(haste, travel));
+    float young = 1.0 - smoothstep(youth, youth + 2.0, old.a);
+    before = mix(before, inside, max(haste, max(travel, young)));
     float frames = min(old.a, limit), share = max(certain, 0.05) / (frames + max(certain, 0.05));
     finalColor = vec4(fromTones(mix(before, now, share)), frames + certain);
 }

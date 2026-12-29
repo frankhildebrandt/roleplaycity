@@ -156,7 +156,8 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Draw& _326 
     float3 middle = (lower + upper) * 0.5;
     float3 beyond = abs(before - middle) / fast::max((upper - lower) * 0.5, float3(0.0005000000237487256526947021484375));
     float3 inside_1 = middle + ((before - middle) / float3(fast::max(1.0, fast::max(beyond.x, fast::max(beyond.y, beyond.z)))));
-    before = mix(before, inside_1, float3(fast::max(0.3499999940395355224609375, travel)));
+    float young = 1.0 - smoothstep(4.0, 6.0, old.w);
+    before = mix(before, inside_1, float3(fast::max(0.3499999940395355224609375, fast::max(travel, young))));
     float frames = fast::min(old.w, limit);
     float share = fast::max(certain, 0.0500000007450580596923828125) / (frames + fast::max(certain, 0.0500000007450580596923828125));
     float3 param_5 = mix(before, now, float3(share));

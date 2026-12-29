@@ -127,6 +127,9 @@ for name, path in pairs(paths) do
     local moving = measure(name, path, 24)
     assert(moving.taa < moving.off, "Collected frames smear during " .. name)
 end
+-- A resting wall takes over at once where something quick moved on.
+local trail = measure("trail", function(i) return at(0, 0, 1.5 - 0.15 * i, 0) end, 24)
+assert(trail.taa < trail.fxaa, "A quick block leaves a trail")
 -- With fewer pixels a single frame loses detail that several frames together still find.
 renderer:resolution(0.67)
 local small = measure("67 %", function() return at(0, 0, 0, 0) end, 40)
