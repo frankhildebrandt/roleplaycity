@@ -136,7 +136,8 @@ void main() {
     else if (tagged(0x3b)) iron(bent, dist, base, finish);
     else if (tag() >= 0x36 && tag() <= 0x3c) patina(tag(), bent, dist, base, finish);
     else if (pavingStone) {
-        coat(tagged(0x17) ? CONCRETE : BRICK, false, base, finish);
+        // Keep the bond continuous across the different slopes of adjoining terrain triangles.
+        coat(tagged(0x17) ? CONCRETE : BRICK, n.y > 0.72, base, finish);
         paving = 1.0;
     } else if (tagged(0x1f)) {
         float intact = smoothstep(0.30, 0.52, noiseOn(level, 0.83).r);
