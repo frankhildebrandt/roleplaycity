@@ -31,7 +31,7 @@ Zu Fuß schwankt der Körper bis zu zehn Zentimeter um seinen Weg. Position, Kol
 - [stagger.lua](../games/linden/influence/stagger.lua) lässt den Körper schwanken. Die Schrittwerte mischt [tempo.lua](../games/linden/character/animation/tempo.lua) in den gewählten Gangstil.
 - [vision.lua](../games/linden/influence/vision.lua) übergibt die Sicht der eigenen Figur für ein Bild an `renderer:trance`. [post_trance.glsl](../shaders/post_trance.glsl) rechnet sie im vorhandenen Nachbearbeitungsschritt mit. Nüchtern entfällt der Aufruf.
 
-Der Server hängt an die [Haltung](../games/linden/posture.lua) ein Zeichen für die Art des Rauschs an. Pro Rausch ändert es sich zweimal. Restzeit, Bestand und Bedürfnisse bleiben privat. Protokoll 18 ist dafür auf beiden Seiten nötig.
+Der Server hängt an die [Haltung](../games/linden/posture.lua) ein Zeichen für die Art des Rauschs an. Pro Rausch ändert es sich zweimal. Restzeit, Bestand und Bedürfnisse bleiben privat. Die Erweiterung ist ab Protokoll 23 enthalten. Client und Server brauchen denselben Protokollstand.
 
 ## Prüfung
 

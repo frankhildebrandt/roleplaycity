@@ -74,7 +74,10 @@ for _, bust in ipairs({9, 8.0625}) do
     for field, value in pairs(layered) do assert(restored[field] == value, field) end
     assert(#code <= 136 and Look.valid(code) and Look.encode(restored) == code)
     assert(Game.action(nil, me, nil, "ch:" .. code) and me.state.look == code)
-    assert(#Game.state.encode(me.state) <= require("engine.protocol").stateLimit)
+    local pose = Game.state.encode({mode = 1, look = code, sitting = true, car = 63, wave = 0, duty = 10, influence = 5})
+    local remote = assert(Game.state.decode(pose))
+    assert(#pose <= require("engine.protocol").stateLimit and remote.look == code)
+    assert(remote.influence == 5 and remote.car == 63 and remote.duty == 10)
 end
 
 me.state.look = original
