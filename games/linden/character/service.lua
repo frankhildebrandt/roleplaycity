@@ -77,7 +77,10 @@ local function create(sim, player, action, age, look, name)
     sim.interest:remove(player)
     sim.players[player.id] = fresh
     sim.interest:update(fresh)
-    if sim.service then sim.service:join(fresh) end
+    if sim.service then
+        sim.service.send(fresh.id, "renew")
+        sim.service:join(fresh)
+    end
     return reset and "reset" or "saved"
 end
 

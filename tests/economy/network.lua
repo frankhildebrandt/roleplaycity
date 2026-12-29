@@ -28,10 +28,12 @@ local function connect(name)
     await(function() return client.profile and client.players[client.id] end)
     assert(not client.inbox.economy and not client.profile.economy)
     if not client.profile.created then
+        local draft = client.inbox
         client:action("app econ view")
         client:action("start 24 " .. client.profile.code .. " " .. name .. " West")
         await(function() return client.profile.created end)
-        assert(not client.inbox.economy)
+        assert(client.inbox ~= draft and not client.inbox.economy)
+        assert(client.inbox.number and client.inbox.number == server.sim.players[client.id].number)
     end
     return client
 end
@@ -110,8 +112,10 @@ assert(b.inbox.credit.amount == 205 and ask(b, "view", "ready").bank == Money.ba
 
 -- A gated character replacement clears the old inbox and contacts but cannot repeat a grant.
 sender.resetGranted = true
+local old = a.inbox
 a:action("reset 32 " .. a.profile.code .. " Lea Nord")
 await(function() return a.profile.status == "reset" end)
+assert(a.inbox ~= old and a.inbox.number and a.inbox.number == server.sim.players[a.id].number)
 assert(not a.inbox.economy and not next(a.inbox.contacts))
 local reset = ask(a, "view", "ready")
 assert(reset.cash == left.cash and reset.bank == Money.bank - 205)

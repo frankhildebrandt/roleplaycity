@@ -42,13 +42,8 @@ function Session:receive(channel, data, onVoice)
             local profile = self.game.characters.parse(data)
             if not profile then return self:close("Ungültiges Charakterprofil") end
             self.profile = profile
-            if profile.status == "reset" and self.inbox then
-                local previous = self.inbox
-                self.inbox = self.game.inbox.new()
-                self.inbox.number = previous.number
-                if previous.ink then self.inbox.ink[self.id] = previous.ink[self.id] end
-                if previous.streams then self.inbox.streams[self.id] = previous.streams[self.id] end
-            end
+        elseif self.managed and self.inbox and data == "app renew" then
+            self.inbox = self.game.inbox.new()
         elseif data == "rejected" then
             self:close("Spielpaket oder Version passt nicht")
         elseif self.id and self.game.environment and data:sub(1, 4) == "env " then
