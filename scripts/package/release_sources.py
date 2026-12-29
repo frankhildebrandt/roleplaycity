@@ -78,6 +78,8 @@ def vcpkg_versions(status: Path) -> list:
         versions.append(" ".join((name, version, item.get("Port-Version", "0"))))
     if not packages.issuperset(LIBRARIES):
         raise ValueError("Missing native library versions in vcpkg status")
+    if "sdl3[vulkan]" not in versions:
+        raise ValueError("Windows client requires sdl3[vulkan] for x64-windows-static")
     return versions
 
 
