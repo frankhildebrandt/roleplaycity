@@ -62,7 +62,7 @@ supplier.x, supplier.z = Places.cafe.x, Places.cafe.z + 1.52
 inventory(c)
 assert(inventory(c, "buy pastry bank").pocket.pastry == 1)
 supplier.x, supplier.z = 2, 5
-business(a, "found Miras Hafenladen", "founded")
+business(a, "found Miras Küstenkorb", "founded")
 business(a, "deposit 500", "paid")
 business(a, "hire " .. b.inbox.number .. " sell 150", "sent")
 await(function() return b.inbox.business.status == "offered" end)

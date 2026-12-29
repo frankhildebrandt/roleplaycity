@@ -1,4 +1,3 @@
-local Archive = require("engine.archive")
 local identity = require("games.linden.life.identity")
 local Record = require("games.linden.economy.record")
 local Service = require("games.linden.business.service")
@@ -48,10 +47,8 @@ function Fixture.new(previous)
         self.sent[#self.sent+1] = {to = id, data = data}
         p.notice = p.mail:receive(data:sub(10))
     end
-    local factory = Archive.new
-    Archive.new = function(s, name) assert(s == sim and name == "business") return self.store end
     self.service = Service.new({sim = sim, send = send})
-    Archive.new = factory
+    self.service.archive = self.store
     return self
 end
 
