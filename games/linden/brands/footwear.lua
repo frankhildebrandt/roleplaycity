@@ -79,4 +79,52 @@ return {
             "Souffleuse · Bühnenschuh",
         },
     },
+    {
+        name = "Kordt & Venn", category = "Herrensalon", pack = "docklauf", first = 165,
+        colors = {0x530e1d, 0xefe9dc, 0xb18a20}, slogan = "Der Abend beginnt im Kontor.",
+        models = {
+            "Wechsel · Wholecut", "Prokura · Einzelschnaller", "Patron · Knopfstiefel",
+            "Logenplatz · Opernslipper", "Ratskeller · Langflügel", "Kadenz · Beatboot",
+        },
+    },
+    {
+        name = "Risslaut", category = "Punk", pack = "docklauf", first = 171,
+        colors = {0x24232b, 0xff38aa, 0xb5b6be}, slogan = "Tritt den Takt kaputt.",
+        models = {
+            "Störspitze · Schnallenboot", "Dreiloch · Stahlkappe", "Zündschnur · Zipstiefel",
+            "Kettenhund · Sägeplateau",
+        },
+    },
+    {
+        name = "Kippbeton", category = "Skate & Street", pack = "docklauf", first = 175,
+        colors = {0x243958, 0xc8f128, 0xefe9dc}, slogan = "Die Stufe gehört dir.",
+        models = {
+            "Beule · Polsterskater", "Rampe · Skate-High", "Schleifer · Zip-Slip-on",
+            "Abseits · Langzunge", "Viadukt · Käfigrunner",
+        },
+    },
+    {
+        name = "Gusskai", category = "Hafen & Werkstatt", pack = "docklauf", first = 180,
+        colors = {0x2d393f, 0xfc6b13, 0xffcd09}, slogan = "An Deck vor sechs.",
+        models = {
+            "Hamen · Fischstiefel", "Amboss · Spannschutz", "Hochzug · Forststiefel",
+            "Balken · Keilstiefel", "Ratsche · Drehverschluss",
+        },
+    },
+    {
+        name = "Ulenruh", category = "Feierabend", pack = "docklauf", first = 185,
+        colors = {0x295344, 0xcebf9e, 0xb4753a}, slogan = "Jetzt ist Zeit für Umwege.",
+        models = {
+            "Kehre · Fahrmokassin", "Heide · Desertboot", "Ofenbank · Filzpantoffel",
+            "Beckenrand · Badeschieber",
+        },
+    },
+    {
+        name = "Kielfalte", category = "Wassersport", pack = "docklauf", first = 189,
+        colors = {0x06444f, 0x39e3fc, 0xff8177}, slogan = "Bleib auf dem Brett.",
+        models = {
+            "Riffbruch · Split-Toe", "Trapez · Jollenstiefel", "Kieselbank · Paddelsandale",
+            "Süllrand · Kajakschuh",
+        },
+    },
 }

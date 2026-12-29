@@ -1,9 +1,9 @@
 """Apply the engine's actual gait poses to the two exported soles of every shoe."""
 
+import argparse
 from io import BytesIO
 from pathlib import Path
 import subprocess
-import sys
 
 import numpy as np
 
@@ -45,20 +45,23 @@ def poses(game, cut):
     return profiles, rows
 
 
-def models():
+def models(pack=None):
     """Keep only one pair of libraries in use as we walk the catalogue."""
     bodies = ("male", "female")
-    yield 1, "shoes03", [Library(body) for body in bodies]
-    yield 1, "footwear", [Library("layers-" + body) for body in bodies]
-    for pack, cuts in PACKS.items():
-        rigs = [Library(f"{pack}-{body}") for body in bodies]
+    if not pack:
+        yield 1, "shoes03", [Library(body) for body in bodies]
+        yield 1, "footwear", [Library("layers-" + body) for body in bodies]
+    for name, cuts in PACKS.items():
+        if pack and name != pack:
+            continue
+        rigs = [Library(f"{name}-{body}") for body in bodies]
         for cut in cuts:
             yield cut, f"shoe{cut}", rigs
 
 
-def check(game):
+def check(game, pack=None):
     low, high, count = 0, 0, 0
-    for cut, name, rigs in models():
+    for cut, name, rigs in models(pack):
         profiles, rows = poses(game, cut)
         count += len(rows)
         for body, rig in enumerate(rigs, 1):
@@ -76,4 +79,8 @@ def check(game):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("game", type=Path)
+    parser.add_argument("--pack", choices=PACKS)
+    args = parser.parse_args()
+    check(args.game.resolve(), args.pack)
