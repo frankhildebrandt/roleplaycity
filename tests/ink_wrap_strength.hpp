@@ -44,8 +44,25 @@ template <class Place> void levels(Place place) {
     }
 }
 
+// A flat half-strength stamp crosses four UV islands at the spine between the shoulder blades.
+inline void backSeam(int body) {
+    const auto& map = surface(body);
+    const int face = closest(map, 1, map.pelvis + Vector3{0, 0.43f, 0.07f});
+    const auto origin = center(map, face);
+    const auto skin = render(code(57, body, face, 275, 0, 9, 1365, 1365, 50));
+    int samples = 0;
+    for (const auto& point : map.points) {
+        if (std::abs(point.position.x) > 1e-5f || Vector3Distance(point.position, origin) > 0.08f) continue;
+        const auto red = sample(skin, point.uv).x;
+        check(std::abs(red - 130) < 2, "Single stamp lost strength at a back seam");
+        ++samples;
+    }
+    check(samples >= 12, "Missing back seam samples");
+}
+
 inline void strength(int body) {
     coverage(body);
+    backSeam(body);
     Layer layer;
     for (int value = 5; value <= 100; value += 5) {
         check(layer.decode(code(264, body, 15, 1000, 0, 10, 200, 400, value)), "Rejected strength");

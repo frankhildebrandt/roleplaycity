@@ -65,6 +65,7 @@ return function(client, game)
             client:render(1, ("build/ink-%s-%d.png"):format(tag,body))
         end
         require("tests.tattoo_gallery")(editor, render, body)
+        if arg[3] == "schicht" then require("tests.tattoo_schicht_graphics")(editor, render, body) end
         require("tests.tattoo_edges")(editor, render, body)
         local function torso(x,y)
             Mouse.click(studio,x,y)
@@ -162,7 +163,11 @@ return function(client, game)
         assert(not studio.outfit)
         switch(studio)
         assert(studio.outfit)
-        studio:save()
+        if arg[3] == "schicht" then
+            studio:edit("motif", body == 1 and 265 or 296)
+            expected = studio.layer
+        end
+        Mouse.press(studio, studio:layout().next)
         editor:sync(session)
         assert(editor.pending and sent == "app ink " .. body .. " 0 " .. body .. " " .. expected)
         local sum = ("%08x"):format(Layer.check(Layer.initial, expected))

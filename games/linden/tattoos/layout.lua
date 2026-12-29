@@ -33,8 +33,9 @@ function Layout.new(studio)
     Rack.layout(layout, studio and Camera.close(studio.editor.preview))
     if studio and studio.catalogue then
         layout.groups, layout.bands = {}, {}
+        local step = 512 / math.ceil(#Catalog.groups/4)
         for i = 1, #Catalog.groups do
-            layout.groups[i] = row(66+math.floor((i-1)/4)*73, 68, 1+(i-1)%4, 4)
+            layout.groups[i] = row(66+math.floor((i-1)/4)*step, step-5, 1+(i-1)%4, 4)
         end
         for i = 1, #Catalog.bands do
             layout.bands[i] = row(i <= 8 and 619 or 671, 47, 1+(i-1)%8, 8, 3)

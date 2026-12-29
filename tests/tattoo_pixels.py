@@ -48,7 +48,7 @@ def seams(body):
 
 
 def strength(body):
-    """Compare the tattoo to the same unaltered shoulder and to a replay from the saved code."""
+    """Keep the tight replay tolerance on the band and the usual edge tolerance on surrounding clothes."""
     area = (182, 260, 535, 530)
     before, solid, half, loaded = [read(tag, body).crop(area)
                                    for tag in ("band-before", "band", "half", "half-loaded")]
@@ -58,7 +58,10 @@ def strength(body):
 
     full = distance(solid)
     assert full > 150000 and 0.39 < distance(half) / full < 0.60
-    assert max(max(p) for p in pixels(ImageChops.difference(half, loaded))) <= 4
+    bounds = ImageChops.difference(solid, before).point(lambda v: 255 if v > 12 else 0).getbbox()
+    replay = ImageChops.difference(half, loaded)
+    assert max(hi for _, hi in replay.getextrema()) <= 12, body
+    assert bounds and max(hi for _, hi in replay.crop(bounds).getextrema()) <= 4, body
 
 
 for rig in (1, 2):

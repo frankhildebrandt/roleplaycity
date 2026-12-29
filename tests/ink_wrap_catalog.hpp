@@ -7,7 +7,7 @@
 namespace fixture {
 inline void validateCodec() {
     Layer layer;
-    for (int id = 1; id <= 264; ++id) {
+    for (int id = 1; id <= 296; ++id) {
         const int limit = id < 165 ? 350 : 1000;
         const bool repeat = std::find(bands.begin(), bands.end(), id) != bands.end();
         for (int dye = 0; dye <= 11; ++dye) {
@@ -26,12 +26,12 @@ inline void validateCodec() {
                       "Wrong rotation");
         }
     }
-    for (int id : {265, 320, 321, 384})
+    for (int id : {297, 320, 321, 384})
         check(!layer.decode(code(id, 1, 0, 150, 0, 1)), "Reserved motif");
     for (int body : {1, 2}) {
         const int count = triangleCount(body);
-        check(layer.decode(code(264, body, count - 1, 1000, 0, 10, 4094, 1)), "Last face");
-        check(!layer.decode(code(264, body, count, 350, 0)), "Unknown face");
+        check(layer.decode(code(296, body, count - 1, 1000, 0, 10, 4094, 1)), "Last face");
+        check(!layer.decode(code(296, body, count, 350, 0)), "Unknown face");
         check(!layer.decode(code(69, body, 1, 250, 512, 9, 2048, 2048)), "Invalid barycentric position");
     }
     check(!layer.decode(code(69, 0, 1, 250, 512)) && !layer.decode(code(69, 3, 1, 250, 512)), "Unknown body");
@@ -87,8 +87,8 @@ inline void catalogue() {
         const char* name;
         int first, count;
     };
-    for (Sheet sheet :
-         {Sheet{"flash", 1, 32}, {"nocturne", 33, 32}, {"atelier", 65, 100}, {"abgrund", 165, 100}}) {
+    for (Sheet sheet : {Sheet{"flash", 1, 32}, {"nocturne", 33, 32}, {"atelier", 65, 100},
+                        {"abgrund", 165, 100}, {"schicht", 265, 32}}) {
         const auto file = std::string("assets/characters/ink/") + sheet.name + ".png";
         rpc::MeshImage source(LoadImage(file.c_str()));
         const auto& image = source.image;

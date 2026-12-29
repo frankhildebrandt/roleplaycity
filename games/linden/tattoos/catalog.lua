@@ -1,13 +1,11 @@
 local Layer = require("games.linden.tattoos.layer")
 local Ink = require("games.linden.tattoos.codec")
 local Nocturne = require("games.linden.tattoos.nocturne")
-local Atelier = require("games.linden.tattoos.atelier")
-local Abgrund = require("games.linden.tattoos.abgrund")
 local Catalog = {groups = {}, bands = {}, names = {}, pages = {}, sizes = {}}
 
 -- Keep the printed number of every released design, independent of the order of the buttons.
-local function add(name, names, sizes)
-    local group = {name = name, ids = {}}
+local function add(name, names, sizes, sheet)
+    local group = {name = name, ids = {}, sheet = sheet}
     local page = #Catalog.groups + 1
     Catalog.groups[page] = group
     for i, label in ipairs(names) do
@@ -24,8 +22,13 @@ for page, name in ipairs(classic) do
     local first = ((page-1)%4)*8+1
     add(name, {unpack(book, first, first+7)})
 end
-for _, book in ipairs({Atelier, Abgrund}) do
-    for _, group in ipairs(book) do add(group.name, group.motifs, group.sizes) end
+-- Each sheet packs ten consecutive runs of previews in catalogue order.
+for _, name in ipairs({"atelier", "abgrund", "schicht"}) do
+    local sheet = {name = name, offset = #Catalog.names}
+    for _, group in ipairs(require("games.linden.tattoos." .. name)) do
+        add(group.name, group.motifs, group.sizes, sheet)
+    end
+    sheet.count = #Catalog.names - sheet.offset
 end
 
 return Catalog

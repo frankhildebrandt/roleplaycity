@@ -6,10 +6,12 @@ local dark, paper, soft, tile, border = 0x10232b, 0xfff9eb, 0xaac6c8, 0x1e363e, 
 local Gallery = {}
 
 local function swatch(self, id, dye, x, y, size)
-    if id > 64 then
-        local book = id > 164 and "abgrund" or "atelier"
-        self[book] = self[book] or overlay.Tiles.new("assets/characters/ink/"..book.."-swatches.png",32,32)
-        local at = (dye-1)*100+(id-65)%100+1
+    local sheet = Catalog.groups[Catalog.pages[id]].sheet
+    if sheet then
+        local book = sheet.name
+        self[book] = self[book] or overlay.Tiles.new("assets/characters/ink/"..book.."-swatches.png",
+                                                    32, math.ceil(10*sheet.count/32))
+        local at = (dye-1)*sheet.count + id-sheet.offset
         return self[book]:draw(at,x,y,size,size,0xffffff)
     end
     if id <= 32 and dye ~= 9 then

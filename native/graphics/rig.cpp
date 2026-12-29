@@ -99,6 +99,7 @@ Surface::Surface(const std::string& path, int body, const std::string& code, con
     upload(pixels.image, body, "");
 }
 
+// The blank tattoo mask is a single white texel with no smaller mip level.
 void Surface::upload(Image image, int body, const std::string& code) {
     if (!code.empty()) applyTattoos(image, body, code);
 #ifdef RPC_GPU
@@ -107,6 +108,7 @@ void Surface::upload(Image image, int body, const std::string& code) {
     auto& texture = map->texture;
     texture = LoadTextureFromImage(image);
     if (!IsTextureValid(texture)) throw std::runtime_error("Could not upload character texture");
+    if (texture.width == 1 && texture.height == 1) return;
     GenTextureMipmaps(&texture);
     SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
 #endif

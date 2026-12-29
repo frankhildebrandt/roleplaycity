@@ -7,6 +7,7 @@ local Save = require("games.linden.character.save")
 local Inbox = require("games.linden.social.inbox")
 local Profiles = require("engine.profiles")
 local Layer = require("games.linden.tattoos.layer")
+local Catalog = require("games.linden.tattoos.catalog")
 local Look = require("games.linden.character.look")
 local Journal = require("games.linden.tattoos.journal")
 local ready = require("tests.ink_ready")
@@ -189,6 +190,35 @@ sim.tick, store.failed = sim.tick+8, false
 assert(Game.characters.request(sim, actor, reset) == "reset")
 assert(not sim.players[1].ink and clients[1].ink[1].count == 0 and not io.open(file))
 sim:leave(1)
+
+-- Save the new designs across two journal pages. Check the peer and the reloaded legacy profile.
+for body, name in ipairs({"Otto", "Jule"}) do
+    local original, look = Game.spawn(1, name), Look.neutral()
+    look.body = body
+    original.state.look, original.ink = Look.encode(look), all
+    original.created, original.characterAge, original.characterName = true, 28, name .. " West"
+    assert(store:write(name, Save.encode(original)))
+    local buyer, expected = join(1, name), {}
+    visit(buyer, body)
+    visit(peer, body)
+    peer.x = peer.x+1
+    for id = 265, 296 do
+        local layer = Layer.encode({body=body, face=body == 1 and 41051 or 41451, u=274, v=3203,
+            motif=id, size=Catalog.sizes[id], angle=id, dye=1+id%10, strength=5+5*(id%20)})
+        expected[#expected+1] = layer
+        local action = buyer.book.token .. " " .. buyer.book.count .. " " .. body .. " " .. layer
+        edit(buyer, action, "saved")
+        if id == 296 then edit(buyer, action, "stale") end
+    end
+    sim.service:update()
+    local visible = ready(clients[2], 1)
+    assert(visible.base == all and visible.count == 32 and clients[2].streams[1].check == buyer.book.sum)
+    sim:leave(1)
+    local restored = join(1, name).book
+    assert(restored.base == all and table.concat(restored.pages) == table.concat(expected))
+    sim:leave(1)
+    assert(os.remove(store:path(name) .. ".ink") and os.remove(store:path(name)))
+end
 sim:leave(2)
 local other = store:path("Emil") .. ".ink"
 for _, bad in ipairs({"", data:sub(1,-2), data:sub(1,-2).."Z", string.rep("!",#data)}) do

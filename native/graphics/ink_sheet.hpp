@@ -47,8 +47,12 @@ class InkSheet {
             static const InkSheet atelier("assets/characters/ink/atelier.png", 64, 13);
             return atelier.tile(motif);
         }
-        static const InkSheet abgrund("assets/characters/ink/abgrund.png", 164, 13);
-        return abgrund.tile(motif);
+        if (motif < 264) {
+            static const InkSheet abgrund("assets/characters/ink/abgrund.png", 164, 13);
+            return abgrund.tile(motif);
+        }
+        static const InkSheet schicht("assets/characters/ink/schicht.png", 264, 4);
+        return schicht.tile(motif);
     }
 };
 } // namespace rpc::tattoos
