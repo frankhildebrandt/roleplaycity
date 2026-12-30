@@ -155,6 +155,9 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
         cloth.variant = Fabrics.style(look.topPrint, style) + (cut == 229 and (look.body - 1)*32768 or 0)
     end
     parts.worn.top = cloth
+    if Corvane.cups(cut) then
+        add("topCups" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig).variant = cloth.variant
+    end
     if cut == 224 then
         add("streetLaceEyelets", Fabrics.texture, 15, 0xf3bd59, shape, rig).variant = 1
     end

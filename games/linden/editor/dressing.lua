@@ -1,6 +1,6 @@
+local BodyHair = require("games.linden.character.body_hair")
 local Armwear = require("games.linden.character.armwear")
 local Beards = require("games.linden.character.beard_catalog")
-local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local Clothing = require("games.linden.character.clothing")
 local Coats = require("games.linden.character.coats")
@@ -126,6 +126,8 @@ local function wear(look, key, value)
 end
 
 function Dressing.set(look, key, value)
+    local cloth = key:match("^(.*)Cloth$")
+    if cloth and Materials.original(cloth, look[cloth]) == value then value = 1 end
     if key ~= "dye" and key ~= "pants" and Dressing.value(look, key) == value then return end
     if key == "coatClosure" then look.coatClosure = value return end
     if BodyHair.labels[key] then return BodyHair.choose(look, key, value) end
@@ -145,6 +147,11 @@ function Dressing.set(look, key, value)
         Pieces.unpack(look)
         if zone == "main" and part == "cloth" and Kinds.byField[slot].fabric then
             local material, finish = ZoneFields.material(value)
+            if finish > 1 then
+                ZoneFields.set(look, key, finish)
+                Dressing.set(look, slot .. "Cloth", material)
+                return
+            end
             Dressing.set(look, slot .. "Cloth", material)
             value = finish
         end
@@ -168,7 +175,6 @@ function Dressing.set(look, key, value)
         end
     end
     assign(look, key, value)
-    local cloth = key:match("^(.*)Cloth$")
     if cloth and sheer[cloth .. "Sheer"] then
         look[cloth .. "Sheer"] = 1
         if Materials.stage(look, cloth) == 1 then

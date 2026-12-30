@@ -85,6 +85,15 @@ for _, piece in ipairs({cup, seat, bridge}) do
     assert(piece.cloth == 1 + 32 * 2 and piece.texture == "map")
 end
 
+-- Some cuts are sewn from an open or a solid cloth. A chosen cloth replaces it.
+look = Look.neutral()
+look.top = 278
+assert(Clothes.open(look, "top") and Clothes.altered(look, "top") and not Dressing.locked(look, "topSheer"))
+Dressing.set(look, "topCloth", leather)
+assert(not Clothes.open(look, "top"))
+look.top, look.topCloth = 279, 1
+assert(Dressing.locked(look, "topSheer"))
+
 -- The lining can only be chosen where it shows. Male figures have none on the chest.
 look = Look.neutral()
 look.body, look.bra, look.briefs, look.lower, look.dress = 2, 1, 1, Kinds.empty("lower"), 5

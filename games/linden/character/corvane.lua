@@ -5,7 +5,7 @@ local Torso = require("games.linden.character.torso")
 -- suspenders = true, hem = millimetres}. "suspenders" joins stockings with a suspender cuff to the clips.
 -- "hem" is the lowest point of a long leg on the taller rig.
 local series = {"bras", "soft", "slips", "shorts", "active", "bodies", "nightgowns", "lounge",
-                "lace", "garters", "corsages", "negligees", "underboob", "cutouts"}
+                "lace", "garters", "corsages", "negligees", "underboob", "cutouts", "crops"}
 local packs = 5
 local Corvane = {cuts = {bra = {}, briefs = {}, dress = {}, top = {}, bottom = {}, coat = {}}}
 
@@ -43,6 +43,18 @@ function Corvane.hem(look, slot)
     if slot == "briefs" and Corvane.body(look.bra) then slot = "bra" end
     local row = Corvane.cuts[slot] and Corvane.cuts[slot][look[slot]]
     return row and row.hem
+end
+
+-- A short top uses the matching trim for the waistband of the trousers below it.
+function Corvane.midriff(cut)
+    local row = Corvane.cuts.top[cut]
+    return row ~= nil and row.midriff == true
+end
+
+-- Some tops have a lining that stays opaque for every fabric.
+function Corvane.cups(cut)
+    local row = Corvane.cuts.top[cut]
+    return row ~= nil and row.cups == true
 end
 
 -- Copy one property of every cut into the table of its slot.

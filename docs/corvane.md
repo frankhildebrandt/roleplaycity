@@ -27,7 +27,20 @@ Ausschnitt in Metern, sobald die Vorderseite tiefer als 60 mm schließt.
 `hem` nennt den Saum langer Beine in Millimetern am größeren Körper. Danach
 richten sich Strumpfkanten und der Bildausschnitt im Editor.
 
+`midriff = true` kennzeichnet bauchfreie Oberteile. Sie bringen für jeden
+Hosenbund eine passende Haut mit. `cloth` nennt das Material aus
+[`materials.lua`](../games/linden/character/materials.lua), aus dem ein
+Schnitt ab Werk genäht ist, etwa 14 für feines Netz oder 22 für Lack.
+
 Eine Kategorie fasst höchstens 40 Artikel. Lege für mehr eine neue an.
+
+## Crop-Tops
+
+Die zehn Crop-Tops der Serie `crops` belegen die Schnittnummern 270 bis 279.
+Die Nummern 250 bis 269 bleiben den beiden ersten Serien vorbehalten.
+Bei Nadelöhr kostet die Maßanfertigung jedes Corvane-Modells das Dreifache
+des Ladenpreises. Ein geänderter Bereich kostet insgesamt 15 € zusätzlich,
+auch wenn sich dort Stoff, Blickdichte und Futter ändern.
 
 ## Underboob
 
@@ -69,6 +82,15 @@ Träger im Nacken enden immer in einer gebundenen Schleife mit zwei losen
 Enden. [`ties.py`](../scripts/characters/underwear/ties.py) führt sie zum
 Nacken und bindet sie.
 
+## Crop-Tops
+
+Die Serie `crops` umfasst zehn Schnitte. Die Brust bleibt bei allen bedeckt:
+Der Saum schließt unter ihr ab, offene Fronten sind mit Stoff hinterlegt. Ein
+Saum oberhalb von 300 mm ist an der Haut vernäht und rutscht auch mit
+erhobenen Armen nicht hoch. Beim Mesh-Neckholder sind die Körbchen ein eigenes
+Teil `topCups258`, angemeldet mit `cups = true`. Stoffwahl und Blickdichte ändern nur das Netz darum herum.
+`corvane_crops.py` misst diese Regeln auf 63 Figuren.
+
 ## Plätze
 
 - BHs, Bustiers und Hemdchen belegen `bra`, Slips und Shorts `briefs`.
@@ -76,6 +98,7 @@ Nacken und bindet sie.
   bringen ihr Unterteil mit und ersetzen den Slip. Unter einer Hose zeigt
   `corvane-waist` den Stoff bis in den Bund.
 - Nachthemden und Negligés belegen `dress`.
+- Crop-Tops belegen `top`.
 - Schlafanzüge bestehen aus `top` und `bottom`, Morgenmäntel aus `coat`.
 
 ## Backen
@@ -109,6 +132,7 @@ Dateigröße. Die Abweichung liegt unter 0,02 mm.
 $P -B tests/corvane_assets.py bras
 $P -B tests/corvane_gowns.py nightgowns
 $P -B tests/corvane_lounge.py
+$P -B tests/corvane_crops.py
 $P -B tests/torso_fit.py corvane-bras-1
 build/roleplaycity check3d corvane bras bra 113 120 2
 ```

@@ -19,7 +19,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 269 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 279 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -41,7 +41,7 @@ local function check(look, path)
     local function lowerSkin() return texture end
     local function add(name, file, kind, color, fit, library)
         local trim = name == "streetLaceEyelets"
-        assert((trim and look.top == 224 or name == "top" .. panel) and fit == shape and library == rigs[path])
+        assert((trim and look.top == 224 or name == "top" .. panel or look.top == 278 and name == "topCups278") and fit == shape and library == rigs[path])
         assert(file == Fabrics.texture and kind == 15 and color == (trim and 0xf3bd59 or Fabrics.palette[look.topColor]))
         parts[#parts + 1] = {mesh = library:part(name, targets, animated)}
         return parts[#parts]
@@ -59,7 +59,7 @@ local function check(look, path)
             local variant = pattern
             if style then variant = Fabrics.style(pattern, 33 + look.top - 223) end
             if look.top == 229 then variant = Fabrics.style(pattern, 46) + 32768*(look.body-1) end
-            assert(#parts == (look.top == 224 and 4 or 3) and cloth.variant == variant and not cloth.transparent)
+            assert(#parts == ((look.top == 224 or look.top == 278) and 4 or 3) and cloth.variant == variant and not cloth.transparent)
             if look.top == 224 then assert(parts[3].variant == 1 and parts[3].mesh.name == "streetLaceEyelets") end
             assert(trim.texture == texture and trim.kind == 1 and trim.color == parts[1].color)
             assert(trim.variant == 0 and trim.transparent == false)
@@ -81,14 +81,16 @@ local function waistbands(body)
         look.trousers, look.bottom = trousers, bottom or 1
         local parts, targets = {{}, worn = {}}, {}
         Torso.bind(targets, look)
-        local function add()
-            parts[2] = {}
-            return parts[2]
+        local function add(name)
+            local part = {name = name}
+            parts[#parts + 1] = part
+            return part
         end
         Tops.fit(look, add, parts, targets, animated, function() return true end)
         assert(not targets.underShirt and not targets.outerSleeve and not targets.backEase)
-        local trim = parts[3].mesh
-        assert(#parts == 3 and trim.name == "topTrim" .. look.top .. (waist or ""))
+        local trim = parts[#parts].mesh
+        if look.top == 278 then assert(parts[3].name == "topCups278") end
+        assert(#parts == (look.top == 278 and 4 or 3) and trim.name == "topTrim" .. look.top .. (waist or ""))
         return trim
     end
     local jeans, shorts = fit(1, "_waistJeans"), fit(8, "_waistShorts")
@@ -111,6 +113,18 @@ local function waistbands(body)
         look.top = cut
         assert(Tops.openings[cut] == Torso.cups and not Tops.overWaist(look))
         assert(fit(1, "_waistJeans") ~= fit(2, "_waistDenim"))
+    end
+    for cut = 270, 279 do
+        look.top = cut
+        assert(Tops.overWaist(look) == (cut == 277))
+        if cut == 277 then
+            assert(fit(1) == fit(2))
+        else
+            assert(fit(1, "_waistJeans") ~= fit(2, "_waistDenim"))
+            fit(3, "_waistSuit")
+            fit(7, "_waistWork")
+            fit(8, "_waistShorts")
+        end
     end
     look.top = 20
     assert(fit(2) == fit(3))

@@ -2,6 +2,7 @@ local Dressing = require("games.linden.editor.dressing")
 local Finish = require("games.linden.closet.finish")
 local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
+local Materials = require("games.linden.character.materials")
 local Pieces = require("games.linden.character.separates")
 local symbols = require("games.linden.symbols")
 
@@ -23,6 +24,9 @@ function Piece.encode(kind, fields, place)
     local code, last = {kind.symbol}, 1
     for i, field in ipairs(kind) do
         local value = fields[i == 1 and place or field] or 1
+        if value > 1 and field == kind.key .. "Cloth" and value == Materials.original(kind.key, fields[place or kind.key]) then
+            value = 1
+        end
         code[i + 1] = pack(value)
         if value > 1 then last = i + 1 end
     end

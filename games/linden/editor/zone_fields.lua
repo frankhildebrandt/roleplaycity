@@ -53,6 +53,9 @@ function Fields.value(look, id)
     if part == "color" then return choice and choice.color + 1 or 1 end
     if part == "cloth" then
         local material = look[slot .. "Cloth"] or 1
+        if zone == "main" and material == 1 and not (choice and choice.cloth > 1) then
+            material = Materials.original(slot, look[slot])
+        end
         if zone == "main" and material > 1 then return #Cloths.names + material - 1 end
         return choice and choice.cloth or zone == "main" and woven or 1
     end

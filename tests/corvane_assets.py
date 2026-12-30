@@ -127,6 +127,9 @@ def underboob(row, cloth, shoulder):
 
 def check(series, body, shared):
     """Return the outline of every cut in one series."""
+    if series == "crops":
+        from corvane_crops import CROPS, MESH, adapt
+        adapt()
     libraries, outlines, used = {}, {}, {}
     for row in rows(series):
         if row.slot not in SEWN:
@@ -151,9 +154,14 @@ def check(series, body, shared):
         assert count + sum(len(load(library, trim).points) for trim in trims) < VERTICES, (row.cut, count)
         if series in ("underboob", "cutouts"):
             underboob(row, parts[0], shared.shoulder)
+        if series == "crops" and row.cut == MESH:
+            lining = f"topCups{row.cut}"
+            steady(lining, load(library, lining))
+            used[name].add(lining)
         if row.slot == "top":
             check_join(library, *parts, shared.head, row.cut)
-            for waist in set(WAISTS):
+            short = series != "crops" or CROPS[row.cut].cut.drop < 400
+            for waist in (set(WAISTS) if short else ()):
                 variant = f"topTrim{row.cut}_{waist}"
                 check_join(library, parts[0], load(library, variant), shared.head, row.cut)
                 used[name].add(variant)
