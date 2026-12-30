@@ -2,6 +2,7 @@
 local Corvane = require("games.linden.character.corvane")
 local Look = require("games.linden.character.look")
 local Materials = require("games.linden.character.materials")
+local Openwork = require("games.linden.character.openwork")
 local Studio = require("tests.studio")
 local Swimwear = require("games.linden.character.swimwear")
 local columns, rows = 6, 4
@@ -11,7 +12,7 @@ window.open(1500, 1200, "Futter", true)
 window.limit(0)
 local renderer = Renderer.new(512, require("engine.client.shader"))
 
--- Find the bikini that is sewn like the smallest lining.
+-- Find the bikini that is sewn like the first selectable lining.
 local function bikini(slot, half)
     for index = 2, Look.limits[slot] do
         local cut, pack = Swimwear.source({[slot] = index}, slot)
@@ -24,7 +25,7 @@ local top, bottom = bikini("swimTop", "ChestCover"), bikini("swimBottom", "HipCo
 local function base(body, skin)
     local look = Look.neutral()
     look.body, look.skin, look.hair, look.outfit, look.trousers = body, skin, 9, 8, 8
-    look.bra, look.briefs = 1, 1
+    look.bra, look.briefs, look.lower = 1, 1, 5
     return look
 end
 
@@ -44,8 +45,19 @@ local function differing(light, dark, visit)
     end
 end
 
--- The dye of the bikini marks the area. Its edge is left out, because the cloth lies slightly in front of it.
-local function covered(body, back)
+-- Colour only the two minimum patches under a reference dress. Real outfits choose their own lining.
+local function minimum(body, back, dye)
+    local cover = Openwork.cover
+    Openwork.cover = function() return 7, dye end
+    local pixels = capture(body, 1, back, function(look)
+        look.dress, look.dressCloth, look.dressSheer = 6, net, thinnest
+    end)
+    Openwork.cover = cover
+    return pixels
+end
+
+-- A real bikini sits further from the body than the inset patches, so allow for its wider rim.
+local function covered(body, back, bare)
     local w, h = window.renderSize()
     local function dyed(color)
         return function(look)
@@ -55,9 +67,10 @@ local function covered(body, back)
         end
     end
     local dye, area = {}, {}
-    local red, blue = capture(body, 1, back, dyed(46)), capture(body, 1, back, dyed(12))
+    local red = bare and minimum(body, back, 0xff0000) or capture(body, 1, back, dyed(46))
+    local blue = bare and minimum(body, back, 0x0000ff) or capture(body, 1, back, dyed(12))
     differing(red, blue, function(pixel) dye[pixel] = true end)
-    local margin = math.floor(h / 150)
+    local margin = math.max(1, math.floor(h / (bare and 600 or 150)))
     for pixel in pairs(dye) do
         local inside = true
         for dy = -margin, margin, margin do
@@ -77,17 +90,22 @@ end
 
 -- Every tile wears one top or body and one brief.
 local bras, briefs = cuts("bra"), cuts("briefs")
-local gowns, chosen = cuts("dress"), {}
+local gowns, lined, plain = cuts("dress"), {}, {}
 for i = 1, math.max(#bras, #briefs) do
-    chosen[i] = {bra = bras[(i - 1) % #bras + 1], briefs = briefs[(i - 1) % #briefs + 1]}
+    lined[i] = {bra = bras[(i - 1) % #bras + 1], briefs = briefs[(i - 1) % #briefs + 1]}
 end
-for _, cut in ipairs(gowns) do chosen[#chosen + 1] = {dress = cut} end
+-- A dress inherits the covers from the underwear. Without it only the minimum patches apply.
+for _, cut in ipairs(gowns) do
+    lined[#lined + 1] = {dress = cut, bra = 2, briefs = 3}
+    plain[#plain + 1] = {dress = cut}
+end
 
 local failures, glimpses, solids = {}, 0, 0
-for body = 1, 2 do
-    for _, back in ipairs({false, true}) do
+local function check(chosen)
+    for _, view in ipairs({{1, false}, {1, true}, {2, false}, {2, true}}) do
+        local body, back = unpack(view)
         local w, h = window.renderSize()
-        local area, count = covered(body, back), 0
+        local area, count = covered(body, back, chosen == plain), 0
         for _ in pairs(area) do count = count + 1 end
         assert(count > 24 * 60, "Missing reference")
         for start = 1, #chosen, columns * rows do
@@ -122,7 +140,9 @@ for body = 1, 2 do
         end
     end
 end
+check(lined)
+check(plain)
 assert(#failures == 0, table.concat(failures, "\n"))
 -- The net has to show skin elsewhere, or the comparison would prove nothing.
 assert(glimpses > 1.1 * solids, "The open cloth shows nothing")
-print(("PASS lining | %d outfits in net on two rigs, front and back"):format(#chosen))
+print(("PASS lining | %d outfits in net on two rigs, front and back"):format(#lined + #plain))

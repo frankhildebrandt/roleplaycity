@@ -83,8 +83,9 @@ function Dresses.lower(look, add, parts, targets, animated, lowerSkin, color, tr
     local slot = parts.worn.dress and "dress" or parts.worn.skirt and "skirt"
     if not (slot and Materials.seeThrough(look, slot)) then
         add("danceShorts", Fabrics.texture, 15, color, shape, rig).variant = 1
+        -- Open cloth restores the whole torso and both arms with the selected lining.
+        if trim then trim() end
     end
-    if trim then trim() end
     return skin(body, rig, "dressLegs", shape, parts, targets, animated, lowerSkin)
 end
 

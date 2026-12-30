@@ -139,10 +139,8 @@ for bra = 7, 11 do
 end
 print(("PASS cloth | %d cloths, %.1f ms per new thin outfit, %.1f ms per opaque one"):format(#Materials.names, thin * 200, (clock.now() - start) * 200))
 
--- Show both new rows in the real wardrobe, in a large and in a small window.
+-- Show the fabric and lining choices at the tailor in both window sizes.
 local Editor = require("games.linden.editor")
-local Ownership = require("games.linden.character.ownership")
-local Slots = require("games.linden.editor.slots")
 look = Look.neutral()
 look.body, look.outfit, look.trousers, look.top, look.topColor = body, 8, 8, top, 17
 look.bra, look.braColor, look.bottom, look.bottomCloth, look.bottomColor = 5, 23, bottom, 21, 23
@@ -151,23 +149,26 @@ for _, size in ipairs({{1640, 1050}, {960, 600}}) do
     look = Look.decode(code)
     Studio.resize(unpack(size))
     local editor = Editor.new({name = "Mika", hidden = true}, require("engine.client.fonts").new())
-    editor.profile, editor.remember = {name = "Mika Albers", age = 31, code = code, owned = Ownership.initial(code)}, {}
-    editor:open({x = 0, z = 0, state = {look = code}}, true)
+    editor:prepare(code)
+    editor.mode = "tailor"
+    editor:select(5)
     -- The dress has no lining picker. Its underwear owns the selectable cover.
     for _, section in ipairs({8, 10, 11, 13}) do
         if section >= 11 then
             look.dress, look.dressCloth, look.dressColor, look.bra, look.lower = 5, 16, 9, 17, 5
             look.briefs, look.briefsCloth = 5, 16
             look.top, look.bottom = 1, 1
-            local worn = Look.encode(look)
-            editor.profile.owned, editor.draft = Ownership.initial(worn), Look.decode(worn)
+            editor.draft = Look.decode(Look.encode(look))
         end
         editor:focus(section)
         editor:render(renderer, 0)
         assert(window.screenshot(("build/stoffe-menue-%d-%d.png"):format(section, size[1])))
         window.finish()
         if section == 13 then
-            editor:browse(Slots.position(editor.draft, "briefsHipCover"))
+            for index, row in ipairs(editor:rows()) do
+                if row[1] == "briefsHipCover" then editor:browse(index) break end
+            end
+            assert(editor.picker, "Missing lining choice at the tailor")
             for _ = 1, 12 do
                 editor:render(renderer, 0.1)
                 window.finish()

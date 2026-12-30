@@ -14,6 +14,9 @@ return function(wardrobe)
         local skin, underwear
         assert(parts[parts.skirt] == parts.worn.dress)
         for i, piece in ipairs(parts) do
+            if parts.worn.dress.transparent then
+                assert(piece.mesh.name ~= "dressTrim5", "Duplicate skin above the lining")
+            end
             if piece.transparent and (piece == parts.worn.bra or piece == parts.worn.briefs) then
                 assert(skin and i < parts.skirt)
                 underwear = true
