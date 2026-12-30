@@ -144,7 +144,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 
 ## Aus dem Quellcode starten
 
-Die Befehle im Projektverzeichnis ausführen. Der erste Build braucht CMake ab 3.26 und Internetzugang für die in [CMake](cmake/dependencies.cmake) festgelegten Quellarchive. Der Spielclient nutzt [Metal auf macOS und Vulkan auf Windows](docs/grafik.md). Auf Windows braucht ihr zum Spielen einen Vulkan-fähigen Grafiktreiber. Das Startfenster verwendet GDI+ unter Windows und AppKit auf macOS und braucht kein OpenGL. Die vorbereiteten Shader liegen im Repository.
+Die Befehle im Projektverzeichnis ausführen. Der erste Build braucht CMake ab 3.26 und Internetzugang für die in [CMake](cmake/dependencies.cmake) festgelegten Quellarchive. Der Spielclient nutzt [Metal auf macOS und Vulkan auf Windows und Linux](docs/grafik.md). Auf Windows und Linux braucht ihr zum Spielen einen Vulkan-fähigen Grafiktreiber. Das Startfenster verwendet GDI+ unter Windows und AppKit auf macOS und braucht kein OpenGL. Die vorbereiteten Shader liegen im Repository.
 
 ### macOS auf Apple Silicon
 
@@ -166,6 +166,19 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_TOOLCHAIN_FILE=$e
 cmake --build build --config Release --parallel
 .\build\Release\roleplaycity.exe
 ```
+
+### Linux x64
+
+Der Client ist unter Arch Linux mit Wayland erprobt. Er braucht SDL ab 3.2 und einen Vulkan-Treiber für die Grafikkarte, zum Beispiel `vulkan-radeon` oder `vulkan-intel`.
+
+```sh
+sudo pacman -S --needed base-devel cmake sdl3 luajit opus vulkan-icd-loader mesa libx11 libxrandr libxinerama libxcursor libxi
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/roleplaycity play --lan 127.0.0.1
+```
+
+Der letzte Befehl startet einen lokalen Server und ein Fenster. Ohne Argumente öffnen sich zwei Fenster für Frank und Mira. Unter Wayland ordnet der Fenstermanager sie an. Einen Launcher für den betriebenen Server gibt es unter Linux noch nicht.
 
 ## Zwei Geräte im selben LAN
 
