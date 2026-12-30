@@ -72,7 +72,9 @@ local function check(look, hidden)
         local added = id and tonumber(id) >= first and tonumber(id) <= first + 2
         local expected = added and "assets/characters/underwear-shifts-" .. bodies[look.body] .. ".glb" or path
         local klint = first == 24 and 28 or 42
-        if id and tonumber(id) >= (first == 24 and 103 or 123) then
+        if id and first == 24 and tonumber(id) >= 113 then
+            expected = "assets/characters/underwear-underboob-" .. bodies[look.body] .. ".glb"
+        elseif id and tonumber(id) >= (first == 24 and 103 or 123) then
             expected = "assets/characters/underwear-atelier-" .. bodies[look.body] .. ".glb"
         elseif first == 19 and id and tonumber(id) >= 117 then
             expected = "assets/characters/underwear-briefs-" .. bodies[look.body] .. ".glb"
@@ -141,7 +143,7 @@ local function missingMask(mask)
     assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
 end
 
-catalogue(Underwear.bras, 112)
+catalogue(Underwear.bras, 120)
 catalogue(Underwear.briefs, 132)
 local klint = require("games.linden.character.klint.underwear")
 local counts = {Alltag = 0, Sport = 0, Schlicht = 0, Verspielt = 0, Extravagant = 0}

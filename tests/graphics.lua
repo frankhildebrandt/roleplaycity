@@ -1,3 +1,4 @@
+if arg[2] == "underboob" then return require("tests.underboob_graphics") end
 if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end

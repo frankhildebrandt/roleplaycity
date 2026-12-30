@@ -48,6 +48,21 @@ Tops.names = {
     [227] = "Picknick · Rüschentop",
     [228] = "Kolleg · Bluse mit Pullunder",
     [229] = "Vinyl · Ripp-Rollkragen",
+    [230] = "Langarm-Underboob",
+    [231] = "Offenes Underboob-Hemd",
+    [232] = "Bogen-Underboob-Tank",
+    [233] = "Fenster-Neckholder",
+    [234] = "Leiter-Cutout-Tank",
+    [235] = "Raglan-Underboob",
+    [236] = "U-Ausschnitt-Underboob",
+    [237] = "Racer-Underboob",
+    [238] = "Lockeres Underboob-Sweatshirt",
+    [239] = "Ring-Kragen-Underboob",
+    [240] = "Wickel-Underboob",
+    [241] = "Asymmetrisches Underboob",
+    [242] = "Carmen-Underboob",
+    [243] = "Schnür-Underboob",
+    [244] = "Doppelband-Underboob",
 }
 
 local klint = {
@@ -85,6 +100,9 @@ Tops.openings = {
     [208] = 0.0724, [210] = 0.0781, [211] = 0.103, [212] = 0.0872, [216] = 0.0849,
     [218] = 0.0898, [220] = 0.0809,
     [223] = 0.075, [224] = 0.1525, [225] = 0.096, [226] = 0.128, [227] = 0.205, [228] = 0.076,
+    [230] = Torso.cups, [231] = Torso.cups, [232] = Torso.cups, [233] = Torso.cups, [234] = Torso.cups,
+    [235] = Torso.cups, [236] = Torso.cups, [237] = Torso.cups, [238] = Torso.cups, [239] = Torso.cups,
+    [240] = Torso.cups, [241] = Torso.cups, [242] = Torso.cups, [243] = Torso.cups, [244] = Torso.cups,
 }
 
 local tails = {[68] = true, [69] = true, [80] = true, [81] = true, [84] = true,
@@ -106,6 +124,7 @@ end
 
 -- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
 local function library(body, cut)
+    if cut >= 230 then return Tailoring.rig(body, "tops-underboob") end
     if cut == 228 or cut == 229 then return Tailoring.rig(body, "street-college") end
     if street[cut] then return Tailoring.rig(body, "street-tops") end
     if cut == 26 then return Tailoring.rig(body) end

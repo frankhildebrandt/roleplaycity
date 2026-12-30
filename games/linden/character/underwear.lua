@@ -65,6 +65,13 @@ end
 for id, name in pairs(Atelier.bras) do Underwear.bras[id], braPacks[id] = name, "atelier" end
 for id, name in pairs(Atelier.briefs) do Underwear.briefs[id], briefPacks[id] = name, "atelier" end
 
+for i, name in ipairs({
+    "Schlüsselloch-Neckholder", "Underboob-Bralette", "Fenster-Bralette", "Underboob-Bandeau",
+    "Riemen-Underboob-BH", "Ring-Neckholder-BH", "Kreuz-Cutout-BH", "Herz-Fenster-BH",
+}) do
+    Underwear.bras[112 + i], braPacks[112 + i] = name, "underboob"
+end
+
 -- Only load the selected collection. Arms and waist bridges stay on the original rig.
 local function library(body, family)
     local pack = family and family .. "-" .. body or body
@@ -82,7 +89,7 @@ end
 local cups = Torso.cups
 Underwear.openings = {
     [2] = 0.072, [4] = cups, [5] = cups, [6] = cups, [7] = cups, [9] = 0.081, [10] = cups,
-    [12] = cups, [14] = cups, [15] = cups, [16] = cups, [18] = cups, [20] = cups, [21] = cups,
+    [12] = cups, [14] = cups, [15] = cups, [16] = cups, [17] = cups, [18] = cups, [20] = cups, [21] = cups,
     [28] = 0.061, [29] = cups, [30] = cups, [31] = cups, [32] = cups, [33] = 0.072, [34] = cups,
     [35] = 0.0616, [36] = cups, [37] = cups, [39] = cups, [41] = 0.083,
     [54] = 0.0616, [57] = 0.0656, [58] = 0.082, [60] = cups, [61] = cups, [62] = cups, [63] = cups, [65] = 0.091, [66] = cups,
@@ -91,6 +98,7 @@ Underwear.openings = {
     [80] = cups, [81] = cups, [84] = 0.078, [88] = cups, [89] = cups, [92] = cups, [93] = cups,
     [94] = cups, [95] = cups, [97] = cups, [98] = cups, [99] = 0.0736, [100] = cups, [101] = cups, [102] = 0.092,
     [103] = cups, [104] = cups, [105] = cups, [106] = cups, [107] = cups, [108] = 0.060, [112] = cups,
+    [113] = cups, [114] = cups, [115] = cups, [116] = cups, [117] = cups, [118] = cups, [119] = cups, [120] = cups,
 }
 
 -- A long hem covers the whole elastic. A short one sinks it only as far as its own edge needs.

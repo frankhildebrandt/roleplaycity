@@ -35,6 +35,7 @@ local collections = {
         line("Bar & Büro", "Federkai", 80, 87),
         line("Livemusik", "Bruchlicht", 88, 97),
         line("Streetwear", nil, 223, 229),
+        line("Underboob", nil, 230, 244),
     },
     vest = {
         line("Tidenbruch", "Tidenbruch", 8, 10), trade(11, 12),
@@ -77,6 +78,7 @@ local collections = {
     },
     foundation = {
         line("Rollenmode", nil, 24, 26), line("Betriebe", "Fadengang", 27),
+        line("Underboob", nil, 113, 120),
     },
     briefs = {
         line("Rollenmode", nil, 19, 21), line("Betriebe", "Fadengang", 33),

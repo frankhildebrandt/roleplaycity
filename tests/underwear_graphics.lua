@@ -16,7 +16,7 @@ if window.renderSize() > 1700 then window.resize(780, 525) end
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 local dyes = {1, 8, 9, 14, 11, 12, 4, 2, 6, 16, 3, 10}
-assert(#Underwear.bras == 112 and #Underwear.briefs == 132)
+assert(#Underwear.bras == 120 and #Underwear.briefs == 132)
 
 local designs = {}
 for i = 11, 24 do

@@ -87,7 +87,7 @@ function Pieces.fitted(cut)
 end
 
 function Pieces.cropped(cut)
-    return cut == 30 or cut == 37 or cut == 42 or cut == 50 or (cut >= 113 and cut <= 117)
+    return cut == 30 or cut == 37 or cut == 42 or cut == 50 or (cut >= 113 and cut <= 117) or (cut >= 230 and cut <= 244)
 end
 
 function Pieces.midriff(cut)
