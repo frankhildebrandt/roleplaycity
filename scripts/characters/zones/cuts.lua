@@ -12,11 +12,7 @@ local function stage(run)
     Rig = {new = function(path)
         local names
         local function has(_, name)
-            if not names then
-                local library = Library.open(path)
-                names = library.names
-                library.file:close()
-            end
+            names = names or Library.open(path).names
             return names[name] ~= nil
         end
         local function part(_, name)

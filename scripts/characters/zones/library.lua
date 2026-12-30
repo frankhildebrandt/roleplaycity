@@ -11,12 +11,33 @@ local function number(text)
 end
 
 function Library.open(path)
-    local file = assert(io.open(path, "rb"), path)
+    local file = assert(io.open(path, "rb"))
     file:seek("set", 12)
     local size = number(file:read(8))
-    local self = setmetatable({file = file, json = decode(file:read(size)), start = 28 + size, names = {}}, Library)
+    local header = file:read(size)
+    file:close()
+    local self = setmetatable({path = path, json = decode(header), start = 28 + size, names = {}}, Library)
     for _, mesh in ipairs(self.json.meshes) do self.names[mesh.name] = mesh end
     return self
+end
+
+-- Cache mesh metadata without keeping hundreds of GLB files open during a bake.
+function Library.cache()
+    local libraries = {}
+    return function(path)
+        libraries[path] = libraries[path] or Library.open(path)
+        return libraries[path]
+    end
+end
+
+local function stream(self, source, size)
+    local view = self.json.bufferViews[source.bufferView + 1]
+    local file = assert(io.open(self.path, "rb"))
+    file:seek("set", self.start + (view.byteOffset or 0) + (source.byteOffset or 0))
+    local data = file:read(size)
+    file:close()
+    assert(data and #data == size, "Incomplete stream in " .. self.path)
+    return data
 end
 
 -- Roles and lengths are plain numbers, so infinities and tiny fractions need no care.
@@ -30,8 +51,7 @@ end
 local function tally(self, source, amount, roles)
     local view = self.json.bufferViews[source.bufferView + 1]
     local stride = view.byteStride or 8
-    self.file:seek("set", self.start + (view.byteOffset or 0) + (source.byteOffset or 0))
-    local data = self.file:read(stride * (amount - 1) + 8)
+    local data = stream(self, source, stride * (amount - 1) + 8)
     local seen = {}
     for i = 1, stride * (amount - 1) + 1, stride do
         local raw = data:sub(i, i + 3)
@@ -65,9 +85,7 @@ end
 
 local function packed(self, index, width)
     local source = self.json.accessors[index + 1]
-    local view = self.json.bufferViews[source.bufferView + 1]
-    self.file:seek("set", self.start + (view.byteOffset or 0) + (source.byteOffset or 0))
-    return self.file:read(source.count * width), source.count
+    return stream(self, source, source.count * width), source.count
 end
 
 -- Return the corners as flat coordinates in metres and the triangles as corners counted from one.

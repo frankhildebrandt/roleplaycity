@@ -37,11 +37,7 @@ local function digit(meshes, open)
 end
 
 return function(cuts)
-    local libraries, lines = {}, {}
-    local function open(path)
-        libraries[path] = libraries[path] or Library.open(path)
-        return libraries[path]
-    end
+    local open, lines = Library.cache(), {}
     for _, slot in ipairs(Finish.slots) do
         local digits = {}
         for cut = 1, Look.limits[slot[1]] do digits[cut] = digit(cuts[slot[1]][cut], open) end
