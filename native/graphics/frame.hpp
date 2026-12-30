@@ -35,7 +35,7 @@ struct Frame {
     float16 previousView;
     Vector2 jitter;
     float previousTime, tracking;
-    float skinDepth, mirrors;
+    float skinDepth, mirrors, penumbra;
     alignas(sizeof(Vector4)) std::array<Vector4, 2> glass;
     alignas(sizeof(Vector4)) std::array<Vector4, 2> billowView;
     Vector4 storm;

@@ -23,6 +23,8 @@ struct FilmSettings {
     bool tracks = false;       // footprints and tyre marks stay on the ground for a while, needs hdr
     bool chipped = false;      // edges of stone are worn and chipped, needs hdr
 
+    bool penumbra = false;     // sun shadows get softer away from what casts them
+
     bool highlights = false;   // lamps and glints go beyond white on a display that can show it, needs hdr
 
     bool fineBloom = false;    // start the bloom at half the size of the scene
@@ -32,10 +34,12 @@ struct FilmSettings {
     FilmSettings resolved() const {
         return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds,
                 scatter, hdr && bounce, hdr && mirrors, hdr && skyline, hdr && steam, hdr && iris, hdr && billows,
-                hdr && sunrays, relief, hdr && tracks, hdr && chipped, hdr && highlights, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
+                hdr && sunrays, relief, hdr && tracks, hdr && chipped, penumbra, hdr && highlights, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
     }
     // Share of the sun that a thick cloud takes away.
     float cloudShade() const { return clouds ? 0.74f : 0.0f; }
+    // Seen from the ground the sun is about 0.0093 as wide as it is far. A little more shows as softness in the picture.
+    float sunWidth() const { return penumbra ? 0.020f : 0.0f; }
     bool operator==(const FilmSettings&) const = default;
 };
 } // namespace rpc

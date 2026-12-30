@@ -20,6 +20,7 @@ local levels = {
     iris        = {1, 2, 2, 2},
     fronts      = {1, 2, 2, 2},
     chipped     = {1, 2, 2, 2},
+    penumbra    = {1, 2, 2, 2},
     billows     = {1, 2, 2, 2},
     sunrays     = {1, 2, 2, 2},
     textures    = {1, 1, 1, 1},

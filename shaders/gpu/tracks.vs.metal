@@ -71,6 +71,7 @@ struct Frame
     float tracking;
     float skinDepth;
     float mirrors;
+    float penumbra;
     float4 glass[2];
     float4 billowView[2];
     float4 storm;

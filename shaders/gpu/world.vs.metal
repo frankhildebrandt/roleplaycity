@@ -111,6 +111,7 @@ struct Frame
     float tracking;
     float skinDepth;
     float mirrors;
+    float penumbra;
     float4 glass[2];
     float4 billowView[2];
     float4 storm;
@@ -815,17 +816,17 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _147 [
         }
     }
     int pane = int((in.vertexColor.w * 255.0) + 0.5) - 25;
-    bool _2104 = _254.surface == 0;
-    bool _2110;
-    if (_2104)
+    bool _2105 = _254.surface == 0;
+    bool _2111;
+    if (_2105)
     {
-        _2110 = _147.pass == 0;
+        _2111 = _147.pass == 0;
     }
     else
     {
-        _2110 = _2104;
+        _2111 = _2105;
     }
-    if ((_2110 && (pane >= 0)) && (pane < 4))
+    if ((_2111 && (pane >= 0)) && (pane < 4))
     {
         int corner_1 = spvSMod(int(gl_VertexIndex), 3);
         out.uv = float2(float(corner_1 > 0), float(corner_1 == 2));
@@ -836,20 +837,20 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _147 [
         out.tint.w = float(25 + (pane & 1)) / 255.0;
         float3 cornerCell = floor(in.vertexPosition + float3(0.37000000476837158203125)) + round(_254.model[3].xyz + float3(_147.origin));
         float key = mod(dot(cornerCell, float3(432.0, 137.0, 581.0)), 1021.0);
-        float2 _2171;
+        float2 _2172;
         if (corner_1 == 0)
         {
-            _2171 = float2(key, 1.0);
+            _2172 = float2(key, 1.0);
         }
         else
         {
-            _2171 = float2(0.0);
+            _2172 = float2(0.0);
         }
-        out.secondary = _2171;
+        out.secondary = _2172;
     }
     float4 param_19 = _147.viewProjection * float4(point, 1.0);
-    float4 _2191 = clipPosition(param_19, _147);
-    out.gl_Position = _2191;
+    float4 _2192 = clipPosition(param_19, _147);
+    out.gl_Position = _2192;
     float3 param_20 = point;
     out.gl_ClipDistance[0] = mirrorDistance(param_20, _147);
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];

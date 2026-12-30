@@ -156,6 +156,7 @@ class Renderer {
         frame.relief = settings.relief;
         frame.skinDepth = settings.scatter;
         frame.cloudShade = settings.cloudShade();
+        frame.penumbra = settings.sunWidth();
         frame.haloFade = settings.bloom ? 0.45f : 0.0f;
         scene().skyline.show(settings.skyline);
         scene().steam.show(settings.steam);
