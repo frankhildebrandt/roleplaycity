@@ -1,6 +1,6 @@
 # Klinter Außenwerbung
 
-Die sechs einseitigen Motive greifen die Hausfarben und Signets aus [Firmen und Reklame](../../docs/reklame.md) auf. Der Ursprung liegt unten mittig, die Vorderseite zeigt nach +Z. Bei Wandmontage eine halbe Rahmentiefe vor die Wand setzen. Die Rahmen haben keine Kollision.
+Die sieben einseitigen Motive greifen die Hausfarben und Signets aus [Firmen und Reklame](../../docs/reklame.md) auf. Der Ursprung liegt unten mittig, die Vorderseite zeigt nach +Z. Bei Wandmontage eine halbe Rahmentiefe vor die Wand setzen. Die Rahmen haben keine Kollision.
 
 | ID | Motiv | Breite × Höhe × Tiefe in Metern |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Die sechs einseitigen Motive greifen die Hausfarben und Signets aus [Firmen und 
 | `klint_ad_vega` | Vega Cycle Repair, Laufrad | 1,15 × 1,72 × 0,07 |
 | `klint_ad_mercer` | Mercer Marine, Schlepper im Hafen | 6 × 2,7 × 0,17 |
 | `klint_ad_cutler` | Cutler & Pike, Nadelstreifenanzug | 6 × 2,7 × 0,17 |
+| `klint_ad_thornvane` | Thornvane, Windpfeil vor der Abendsonne | 6 × 2,7 × 0,17 |
 
 ## Bauen und prüfen
 
@@ -23,7 +24,7 @@ python examples/klint_ads/build.py
 python ~/.codex/skills/roleplaycity-assets/scripts/check.py build/klint_ads/*.glb --output build/klint_ads/objects
 ```
 
-Der zweite Lauf aktualisiert die sechs Katalogeinträge.
+Der zweite Lauf aktualisiert die sieben Katalogeinträge.
 
 ```sh
 python examples/klint_ads/build.py --output assets/objects

@@ -38,4 +38,9 @@ branch("rookash", "Ashbank", "Frisches Obst und Küsteneintopf", 917,11869, -3,
 branch("rookspindle", "Spindle Yard", "Getränke und Abendbrot", 1013,12253, 3,
     {"water","beer","spirit","bread"})
 
+local outfitter = store("klintvane", "Thornvane", "Ausrüster · Werkzeug, Sport und Waffen", 283,11773,
+    0x5f4a1e, 0xf1e2b8, "vane", 0xffe2b4)
+outfitter.stock = {"knife","bat","crowbar","pistol","pack"}
+stores[#stores+1] = outfitter
+
 return stores

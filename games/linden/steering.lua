@@ -1,4 +1,5 @@
 -- Turn and change pace at the fixed simulation rate. The view and the requested heading stay independent.
+local Combat = require("games.linden.combat")
 local Needs = require("games.linden.economy.needs")
 local Steering = {}
 local abs, min, max, pi, sqrt = math.abs, math.min, math.max, math.pi, math.sqrt
@@ -32,6 +33,13 @@ local function stride(speed, desired, gap, dt)
     return min(pace, math.floor(corner * 20 + 0.5) / 20)
 end
 
+-- An aim holds the heading, so its owner walks sideways and backwards. Everybody else turns towards the way ahead.
+local function heading(player, move, desired, dt)
+    if player.facing then return player.yaw, player.yaw, 0, 0 end
+    local target = math.atan2(-move.x, -move.z)
+    return target, rotate(player.yaw, target, player.turnRate or 0, 4.25 + 0.22 * desired, dt)
+end
+
 local function requested(move)
     if move.run then return move.control and 7.6 or 5.8 end
     return move.control and 3.25 or 1.55
@@ -49,13 +57,13 @@ end
 -- Keep the direction of travel under direct control. A new restriction always takes effect on the first tick.
 function Steering.step(player, move, props, dt, pace)
     local limit = player.economy and Needs.speed(player.economy) or 7.6
+    limit = min(limit, Combat.pace(player))
     if pace then limit = min(limit, pace) end
     if player.state.carry then limit = min(limit, 1.55) end
     local size = sqrt(move.x^2 + move.z^2)
     if size == 0 then player.turnRate = nil return 0, 0, 0 end
     local desired = min(pace or requested(move), limit)
-    local target = math.atan2(-move.x, -move.z)
-    local yaw, rate, gap = rotate(player.yaw, target, player.turnRate or 0, 4.25 + 0.22 * desired, dt)
+    local target, yaw, rate, gap = heading(player, move, desired, dt)
     yaw, player.turnRate = clear(props, player, target, yaw, rate)
     if not yaw then return end
     player.yaw = yaw

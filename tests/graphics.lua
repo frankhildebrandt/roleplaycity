@@ -198,6 +198,7 @@ if arg[2] == "profiles" then return require("tests.graphics_profiles")(client, G
 if arg[2] == "panorama" then return require("tests.panorama")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
+if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end

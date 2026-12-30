@@ -13,6 +13,7 @@ local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Economy = require("games.linden.economy.record")
 local Service = require("games.linden.economy.service")
+local Combat = require("games.linden.combat")
 
 local Acts = require("games.linden.activities")
 local Runtime = require("games.linden.runtime")
@@ -67,6 +68,7 @@ function Game.step(world, player, move, dt)
             player.move, player.speed = nil, 0
             return
         end
+        Combat.step(world.exchange, player, dt)
     end
     if player.flight then return require("games.linden.admin.flight").step(world, player, move, dt, Game.radius) end
     return locomotion(world, player, move, dt, Game.radius)

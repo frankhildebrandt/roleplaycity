@@ -41,14 +41,22 @@ function Camera:orbit(dt)
               input.wheel())
 end
 
+-- Move the view aside as far as the next wall.
+local function aside(world, target, x, z)
+    local spot = {x = target.x + x, y = target.y, z = target.z + z}
+    local free = world:trace(target, spot, 0.19)
+    target.x, target.z = target.x + x * free, target.z + z * free
+end
+
 function Camera:place(world, player)
     local dx, dz = math.sin(self.yaw), -math.cos(self.yaw)
     local ground = player.ground or world:height(player.x, player.z)
     self.floor = ground
     local target = {x = player.x, y = ground + math.max(1.3, self.height - 0.22), z = player.z}
+    if self.side and not self.first then aside(world, target, math.cos(self.yaw) * self.side, math.sin(self.yaw) * self.side) end
     local zoom = self.car and self.zoom + (self.extra or 2.8) or self.zoom
     local distance = zoom * math.cos(self.pitch)
-    local eye = {x = player.x - dx * distance, z = player.z - dz * distance,
+    local eye = {x = target.x - dx * distance, z = target.z - dz * distance,
                  y = target.y + zoom * math.sin(self.pitch)}
     if player.orbit then player:orbit(world, target, eye) end
     local fraction = world:trace(target, eye, 0.19)

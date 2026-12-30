@@ -5,6 +5,7 @@ local furnish = {
     klintrook = require("games.linden.placements.klint_market"),
     klintmorrow = require("games.linden.placements.klint_diner"),
     klintcutler = require("games.linden.placements.klint_clothier"),
+    klintvane = require("games.linden.placements.klint_outfitter"),
 }
 
 return function(objects)

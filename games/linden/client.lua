@@ -6,6 +6,7 @@ local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
 local Game = require("games.linden")
 local Gamepad = require("games.linden.gamepad")
+local Combat = require("games.linden.combat.control")
 local WaterView = require("games.linden.diving.view")
 
 local function arrive(camera, player)
@@ -87,6 +88,7 @@ local function viewpoint(camera, player, avatar)
     end
     camera.lastX, camera.lastZ = player.x, player.z
     camera.submerged, camera.sight, camera.widen = nil, nil, nil
+    Combat.shoulder(camera, player.state, clock.now())
     if player.state.car then
         local yaw = heading(camera, motion)
         if camera.car ~= player.state.car or camera.lastFirst ~= camera.first then

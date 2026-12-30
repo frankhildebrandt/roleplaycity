@@ -118,12 +118,13 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | Leertaste, X | Springen, fallen lassen oder wieder aufstehen. Im Auto zieht die Leertaste die [Handbremse](docs/fahrphysik.md). |
 | E, dann W oder S | Eine [Hafenleiter](docs/stege.md) greifen und hinauf- oder hinunterklettern |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
+| Rechte Maustaste halten, linke Maustaste | Gezogene [Waffe](docs/waffen.md) heben, damit zuschlagen oder schießen |
 | C, Mausrad | Perspektive wechseln, zoomen |
 | P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
 | Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
 | Strg, Leertaste im Wasser | Abtauchen, auftauchen |
 | I, dann B | Taschen, Geld und Schlüssel öffnen |
-| 1 bis 8 | Belegten Schnellplatz benutzen |
+| 1 bis 8 | Belegten Schnellplatz benutzen, Waffe ziehen oder wegstecken |
 | 1, 2, 3 im Auto | Links blinken, rechts blinken, Warnblinker |
 | I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
 | O oder F3 | Grafik, Effekte, Licht, Steuerung, Sprache und [Ton](docs/klang.md) |

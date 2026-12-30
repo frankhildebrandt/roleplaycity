@@ -35,7 +35,7 @@ Sekunde. Das Verdeck und jede Wand einzeln werden akustisch nicht simuliert.
 
 Der [Mischer](../native/audio/mixer.hpp) spielt über SDL3 mit 48 kHz in Stereo.
 Er verarbeitet bis zu 24 einzelne Geräusche gleichzeitig und hält für Wind,
-Wellen, Regen und Fahrzeuge 49 Plätze für Schleifen frei. Die 65 Effekte
+Wellen, Regen und Fahrzeuge 49 Plätze für Schleifen frei. Die 68 Effekte
 liegen als Mono-WAV mit 24 kHz und 16 Bit im Spiel. Der Client lädt sie vor
 dem Start der Wiedergabe. Fehlende Dateien betreffen nur das jeweilige Geräusch.
 Bei fehlender Audioausgabe bleibt das Spiel bedienbar.
@@ -51,7 +51,7 @@ NOS sind im eigenen Wagen zu hören, NOS auch bei anderen. Der Lader bläst ab, 
 weggeht. Laute Auspuffanlagen knallen beim Hochschalten, ein Aufprall scheppert.
 Diese sechs Geräusche berechnet der Zuschnitt ohne Aufnahme.
 
-Auch Donner und Elektromotor berechnet der Zuschnitt ohne Aufnahme. Der Donner
+Auch Donner, Elektromotor, Schwung, Schlag und Schuss berechnet der Zuschnitt ohne Aufnahme. Der Donner
 addiert die Druckwellen eines gezackten Blitzes und das Echo der Landschaft.
 
 Die neun Ausgangsaufnahmen wurden für dieses Spiel mit OpenAI Sound erzeugt.

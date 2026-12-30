@@ -1,7 +1,7 @@
 local Bank = {}
 Bank.__index = Bank
 local singles = {
-    "open", "close", "car", "coins", "start", "brake", "bag", "zip", "take", "drop", "cap", "tap", "crack", "thunder",
+    "open", "close", "car", "coins", "start", "brake", "bag", "zip", "take", "drop", "cap", "tap", "crack", "thunder", "swing", "blow", "shot",
     "surf", "wind", "rain", "idle", "engine", "electric", "road",
     "squeal", "turbo", "nitro", "vent", "pop", "crash",
 }

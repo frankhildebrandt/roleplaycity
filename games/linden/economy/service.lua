@@ -1,3 +1,4 @@
+local Combat = require("games.linden.combat")
 local Conditions = require("games.linden.economy.conditions")
 local Actions = require("games.linden.economy.actions")
 local Assistance = require("games.linden.vehicles.assistance")
@@ -8,6 +9,7 @@ local Needs = require("games.linden.economy.needs")
 local Places = require("games.linden.economy.places")
 local Record = require("games.linden.economy.record")
 local Recovery = require("games.linden.economy.recovery")
+local Wounds = require("games.linden.combat.wounds")
 local nearby = require("games.linden.social.nearby")
 local Service = {}
 
@@ -71,6 +73,13 @@ local function transfer(exchange, player, draft, here, verb, number, amount)
     return status
 end
 
+-- A weapon is taken in the hand instead of being used up. Its place in the bag stays the same.
+local function weapon(player, action)
+    local key = action:match("^quick ([1-8])$")
+    local id = key and player.economy.quick[tonumber(key)] or action:match("^use %a+ (%a+)")
+    return id and Combat.toggle(player, id)
+end
+
 local function request(exchange, player, here, data)
     if data == "view" or data == "conway" then return "ready" end
     local revision, action = data:match("^(%d+) (.+)$")
@@ -84,6 +93,8 @@ local function request(exchange, player, here, data)
         return require("games.linden.klint.rental.service").request(exchange.sim, player, action, draft, commit)
     end
     if action:match("^quick ") and Actions.handsBusy(player) then return "busy" end
+    local drawn = weapon(player, action)
+    if drawn then return drawn end
     local verb, number, amount = action:match("^(%a+) (%d+) (%d+)$")
     if verb == "give" or verb == "wire" then
         return transfer(exchange, player, draft, here, verb, number, amount)
@@ -145,7 +156,8 @@ function Service.step(exchange, player)
     end
     if transition then Recovery[transition](exchange, player) end
     if transition == "awake" then keys(exchange, player) end
-    player.state.influence = Influence.visible(e)
+    Wounds.heal(player)
+    player.state.influence = Wounds.visible(player) or Influence.visible(e)
     if e.online >= Money.interval then salary(exchange, player) end
     return transition
 end

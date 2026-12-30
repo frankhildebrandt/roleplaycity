@@ -84,7 +84,7 @@ function Record.decode(data)
     local base, rental = data:match("^(.*):R([%d,]+)$")
     local front, tails = (base or data):match("^(.*):T([%w_%-]+)$")
     local body, rows = (front or base or data):match("^(.*):G([%w_%-]+)$")
-    local main, positions = (body or front or base or data):match("^(.*):S([0A-Z]+)$")
+    local main, positions = (body or front or base or data):match("^(.*):S([0A-Za-z]+)$")
     local revision, cash, bank, hunger, thirst, effect, remaining, risk, rest, online, ticks, pocket, pack, locker =
         (main or body or front or base or data):match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
     if not cash then return end

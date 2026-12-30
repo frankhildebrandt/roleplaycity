@@ -3,6 +3,7 @@ local Text = require("games.linden.social.text")
 local Calls = require("games.linden.social.calls")
 local Ink = require("games.linden.tattoos.service")
 local Economy = require("games.linden.economy.service")
+local Combat = require("games.linden.combat")
 local Exchange = {}
 Exchange.__index = Exchange
 
@@ -92,6 +93,7 @@ function Exchange:receive(player, data)
     if data:sub(1, 5) == "econ " and self.sim.game.id == "linden" then
         return Economy.receive(self, player, data:sub(6))
     end
+    if data:sub(1, 4) == "arm " and self.sim.game.id == "linden" then return Combat.receive(self, player, data:sub(5)) end
     if data == "roof" and self.sim.game.id == "linden" then
         return require("games.linden.replication.garage").toggle(self.sim.world, player, self.sim.tick)
     end

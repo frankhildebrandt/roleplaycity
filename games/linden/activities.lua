@@ -35,7 +35,8 @@ function Acts.play(player, action)
         state.walk = id
         return true
     end
-    if state.bed or state.ragdoll or state.car or state.carry or state.activity == 4 then return false end
+    if state.bed or state.ragdoll or state.car or state.carry or state.activity == 4
+        or (state.activity or 0) > 5 then return false end
     if action == "watch" and not state.activity and not state.lift and not state.sitting and not state.device and player.speed < 0.25 then
         Acts.begin(player, 5)
         return true

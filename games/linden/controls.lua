@@ -1,6 +1,7 @@
 local KCPD = require("games.linden.duty.kcpd")
 local Gamepad = require("games.linden.gamepad")
 local Shortcuts = require("games.linden.economy.shortcuts")
+local Combat = require("games.linden.combat.control")
 
 local function axis(positive, negative)
     return (input.down(positive) and 1 or 0) - (input.down(negative) and 1 or 0)
@@ -74,6 +75,7 @@ local function read(camera, dt, dispatch, me, inbox)
         return right, -forward, input.down(key.space), input.down(string.byte("V")), input.down(key.shift)
     end
     Shortcuts.control(me, inbox, dispatch)
+    Combat.update(camera, me, dispatch)
     local length = math.max(1, math.sqrt(forward^2 + right^2))
     local c, s = math.cos(camera.yaw), math.sin(camera.yaw)
     local run, control = input.down(key.shift), input.down(key.ctrl)

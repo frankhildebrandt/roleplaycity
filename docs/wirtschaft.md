@@ -26,6 +26,7 @@
 | [Glutmöwe](pizzeria.md) | Theke vor dem Holzofen | Vier Pizzen zum Mitnehmen |
 | Kuttermond | Zapfhahn am Tresen | Kaigold, Roter Priel und Wasser |
 | Gängeviertel | Hinter dem Torbogen links zur alten Seilerei, dann an den Tresen | Fiktive RP-Rauschmittel, nur Barzahlung |
+| [Thornvane](waffen.md), 17 Chain Street auf Klint | Nach dem Eingang rechts an die Kasse | Arbeitsmesser, Baseballschläger, Brechstange, Pistole und Rucksack |
 | Motel Strandläufer | Geradeaus bis zur Rezeption | Fachschlüssel und persönliches Schließfach |
 
 ## Packen und Tauschen
@@ -41,8 +42,8 @@ Ein **Apfel** braucht ein Feld. Eine **Flasche** braucht zwei Felder direkt übe
 | Größe | Artikel |
 | --- | --- |
 | 1 × 1 | Apfel, Croissant, Cappuccino |
-| 1 × 2 | Mineralwasser, Kaigold, Roter Priel |
-| 2 × 1 | Käsebrot, Küsteneintopf |
+| 1 × 2 | Mineralwasser, Kaigold, Roter Priel, Baseballschläger, Brechstange |
+| 2 × 1 | Käsebrot, Küsteneintopf, Arbeitsmesser, Pistole |
 | 1 × 1 pro Stapel | Hafennebel, Leuchtstaub, Mondflut |
 
 Halte die **linke Maustaste** auf einem Artikel und ziehe ihn auf freie Felder oder auf einen anderen Artikel zum Tauschen. Grün zeigt ein passendes Ziel, Rot eine blockierte Fläche. Bei einem Tausch müssen beide Artikel an ihren neuen Platz passen. Beim Ziehen eines Stapels wandert der ganze Stapel. Gleichartige Stapel aus zwei Behältern lassen sich durch Ablegen aufeinander zusammenfassen. Über **Rechtsklick** kannst du ein einzelnes Stück umpacken. **Esc**, Rechtsklick während des Ziehens und Loslassen außerhalb eines gültigen Ziels brechen ab.
@@ -58,7 +59,7 @@ den Entwurf. Außerhalb des Inventars bleibt **V** die Sprechtaste.
 
 Ziehe einen mitgeführten Artikel auf **1 bis 8** oder nutze den Rechtsklick für die nächste freie Taste. Ziehen innerhalb der Leiste verschiebt oder tauscht die Belegung. Mit **Rechtsklick → Taste lösen** entfernst du sie. Die Leiste verweist auf die Artikelart. Du behältst die Zuordnung beim Umpacken, nach dem letzten Verbrauch und beim nächsten Anmelden mit der Figur. Eine ausgegraute Null bedeutet, dass du den Artikel gerade nicht bei dir hast. Das Schließfach ist nur an der Rezeption zugänglich.
 
-Drücke im Spiel eine belegte Ziffer, um **ein Stück** aus den Hosentaschen oder dem Rucksack zu verwenden. Gedrückthalten wiederholt den Verbrauch nicht. Die Leiste zeigt kurz das Ergebnis. In Menüs, beim Schreiben, bei Telefonaten, Gesten und Fahrzeugfahrten sowie bei Bewusstlosigkeit bleiben die Ziffern für das Inventar gesperrt. Die Leiste kann keinen riskanten weiteren Konsum bestätigen.
+Drücke im Spiel eine belegte Ziffer, um **ein Stück** aus den Hosentaschen oder dem Rucksack zu verwenden. Gedrückthalten wiederholt den Verbrauch nicht. Die Leiste zeigt kurz das Ergebnis. Eine [Waffe](waffen.md) wird gezogen oder weggesteckt und nicht verbraucht. In Menüs, beim Schreiben, bei Telefonaten, Gesten und Fahrzeugfahrten sowie bei Bewusstlosigkeit bleiben die Ziffern für das Inventar gesperrt. Die Leiste kann keinen riskanten weiteren Konsum bestätigen.
 
 ## Geld und Zahlungen
 
