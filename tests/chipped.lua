@@ -108,4 +108,19 @@ local _, elsewhere = damage(level, {5, 0.9, 3, 0}, 5)
 local kept, other = common(from, beside, count), common(from, elsewhere, count)
 print(("chipped seen from beside %.2f alike, another block %.2f of %d"):format(kept, other, count))
 assert(count > 200 and kept > other + 0.25, "The damage does not stay at its place")
+
+-- A thin crack between slabs hardly turns towards the eye, so its edge seems to be far away. It must not leave holes.
+local slabs = solid(function(g)
+    for i = -20, 20 do g:box(0.1 * i, 0.1, 0, 0.097, 0.2 + 0.004 * (i % 3), 40, Materials.concrete + grey) end
+end)
+local holes = 0
+for step = 0, 5 do
+    local seen = shot(slabs, true, {-2.6 + 0.4 * step, 1.2 + 0.1 * step, 6, -0.3})
+    for i = 1, #seen.pixels, 4 do
+        local r, g, b = seen.pixels:byte(i, i + 2)
+        if r + g + b == 0 then holes = holes + 1 end
+    end
+end
+print(("chipped cracks leave %d holes"):format(holes))
+assert(holes == 0, "Black holes along the cracks")
 print("PASS chipped")

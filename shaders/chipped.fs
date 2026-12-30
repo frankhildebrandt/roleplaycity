@@ -116,7 +116,7 @@ float damage(vec3 place, float brittle) {
 vec3 broken(vec3 own, vec3 behind, bool open, float inside, vec3 place) {
     if (open) return behind;
     float pale = 0.98 + 0.34 * grainAt(place, 6.0).g;
-    return mix(own, behind, 0.5) * pale * (1.0 - 0.38 * exp(-inside / 0.004));
+    return mix(own, behind, 0.5) * pale * (1.0 - 0.38 * exp(-max(inside, 0.0) / 0.004));
 }
 
 void main() {

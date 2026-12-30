@@ -403,7 +403,7 @@ float3 broken(thread const float3& own, thread const float3& behind, thread cons
     float3 param = place;
     float param_1 = 6.0;
     float pale = 0.980000019073486328125 + (0.3400000035762786865234375 * grainAt(param, param_1, _133, noiseMap, noiseMapSmplr).y);
-    return (mix(own, behind, float3(0.5)) * pale) * (1.0 - (0.37999999523162841796875 * exp((-inside) / 0.0040000001899898052215576171875)));
+    return (mix(own, behind, float3(0.5)) * pale) * (1.0 - (0.37999999523162841796875 * exp((-fast::max(inside, 0.0)) / 0.0040000001899898052215576171875)));
 }
 
 fragment rpc_main_out rpc_main(constant Draw& _133 [[buffer(0)]], texture2d<float> depthMap [[texture(0)]], texture2d<float> scene [[texture(1)]], texture2d<float> albedoMap [[texture(2)]], texture2d<float> noiseMap [[texture(3)]], sampler depthMapSmplr [[sampler(0)]], sampler sceneSmplr [[sampler(1)]], sampler albedoMapSmplr [[sampler(2)]], sampler noiseMapSmplr [[sampler(3)]], float4 gl_FragCoord [[position]])
@@ -417,8 +417,8 @@ fragment rpc_main_out rpc_main(constant Draw& _133 [[buffer(0)]], texture2d<floa
         discard_fragment();
     }
     int2 param = texel;
-    float3 _840 = pointAt(param, _133, depthMap, depthMapSmplr);
-    float3 center = _840;
+    float3 _841 = pointAt(param, _133, depthMap, depthMapSmplr);
+    float3 center = _841;
     float depth = -center.z;
     float pixel = depth / _133.focal;
     float largest = (0.054999999701976776123046875 * brittle) / pixel;
@@ -455,16 +455,16 @@ fragment rpc_main_out rpc_main(constant Draw& _133 [[buffer(0)]], texture2d<floa
     float3 own = scene.read(uint2(texel), 0).xyz;
     int2 mirrored = texel + int2(round(edge.toward * (2.0 + (1.0 / length(edge.toward)))));
     float3 behind = scene.read(uint2(clamp(mirrored, int2(0), int2(scene.get_width(), scene.get_height()) - int2(1))), 0).xyz;
-    float _971;
+    float _972;
     if (bool(edge.open))
     {
-        _971 = 0.0;
+        _972 = 0.0;
     }
     else
     {
-        _971 = 1.0 - smoothstep(0.0, (0.00999999977648258209228515625 * brittle) + pixel, away);
+        _972 = 1.0 - smoothstep(0.0, (0.00999999977648258209228515625 * brittle) + pixel, away);
     }
-    float worn = _971;
+    float worn = _972;
     float3 rounded = mix(own, behind, float3(0.449999988079071044921875 * worn)) * (1.0 + ((0.119999997317790985107421875 * brittle) * worn));
     float3 param_14 = center;
     float3 param_15 = own;
