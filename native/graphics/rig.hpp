@@ -18,6 +18,9 @@ struct cgltf_skin;
 struct cgltf_mesh;
 
 namespace rpc {
+// Dye and material of the main cloth, the trim, the accents and the fittings. A material of zero keeps the cut.
+using SkinZones = std::array<Vector4, 4>;
+
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
 using MorphChannels = std::array<int, morphCount>;

@@ -16,6 +16,7 @@ uniform vec4 detail;
 uniform int surface;
 uniform float soak;     // how wet the whole figure is
 uniform bool cameraOwner;
+uniform vec4 zones[4];  // the tailor's dye and material per zone, see zones.glsl
 out vec4 finalColor;
 #include "motion.glsl"
 vec3 position;

@@ -117,6 +117,7 @@ vec3 shirtPrint(vec3 fabric, int index, bool second, bool crop) {
 
 #include "knitwear.glsl"
 #include "street_fabrics.glsl"
+#include "zones.glsl"
 
 // Wrap the front and back panels towards the side seams in the bind pose.
 vec3 fabricColor() {
@@ -156,11 +157,18 @@ vec3 fabricColor() {
         }
 #endif
     }
-    vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, fabricMask(texture0, tile, at, du, dv)), 0.0, 1.0);
+    vec3 relief = fabricMask(texture0, tile, at, du, dv);
+    vec4 zone = zones[zoneOf(role)];
+    if (zone.w > 0.0 && zoneOf(role) != 0) return zoneTrim(zone, role, relief, at / tile.w, du / tile.w, dv / tile.w);
+    vec3 fabric = clamp(fabricDye(id, colDiffuse.rgb, relief), 0.0, 1.0);
     if (role >= 9 && role <= 13) return shiftPanel(role, fabric, along);
     int sock = (variant >> 17) & 7;
     if (panel == 1 && sock != 0) return knitSock(sock, fabric, (variant & 32768) != 0);
     int decal = (variant >> 7) & 63;
+    if (zone.w > 1.0) {
+        fabric = zoneCloth(int(zone.w), fabric, at / tile.w, du / tile.w, dv / tile.w);
+        if (decal == 0 || decal > 32) return fabric;
+    }
     if (decal > 32) return streetFabric(decal, role, variant, fabric, along);
     if (role == 0 && decal > 0 && decal <= 32) {
         return shirtPrint(fabric, decal - 1, (variant & 32768) != 0, (variant & 65536) != 0);
