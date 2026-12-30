@@ -65,15 +65,16 @@ def bake(gender, height, output):
             finish(model, shell, edges, top)
             if cut.style in ("garden", "cloud"):
                 puffs(model, shell, edges[1:], cut.style == "cloud")
-            if cut.style == "wings":
-                wings(model, shell, edges[1:])
         else:
             waist = bodices.sew(block, shell, cut, number)
         skirt = Gown(model, cut, shell.rows[0][waist])
         hem = skirt.sew(shell, waist)
-        decorate(shell, model, cut)
+        ornament = wings(model, shell, edges[1:]) if cut.style == "wings" else None
+        ornament = decorate(shell, model, cut) or ornament
         hemline(shell, hem)
         shell.export(model, f"dress{number}", draped=True, sparse_detail=True)
+        if ornament:
+            ornament.export(model, f"dressOrnament{number}", draped=True, sparse_detail=True)
     path = output / f"bridal-{gender}.glb"
     share_pivots(model.library)
     model.library.save(path)

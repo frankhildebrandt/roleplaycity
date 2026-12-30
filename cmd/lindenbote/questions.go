@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"slices"
+	"strings"
 
 	d "github.com/bwmarrin/discordgo"
 )
@@ -12,7 +13,7 @@ import (
 const week = 7 * 24 * 60
 
 // Questions carry their author at the end because an AI agent writes them for the team.
-const signature = "\n\n-# Transparenzhinweis: Diese Frage hat Claude als KI-Agent im Auftrag der Serverleitung geschrieben."
+const signature = "\n\n-# Diese Frage haben Claude und Codex als KI-Agenten im Auftrag der Serverleitung verfasst."
 
 type question struct {
 	tag, title, body string
@@ -20,16 +21,16 @@ type question struct {
 
 var openQuestions = []question{
 	{"Grafik", "Leuchten Lampen auf deinem HDR-Bildschirm richtig?",
-		"Lampen, Sonne und Glanzlichter können auf HDR-Bildschirmen heller leuchten als das Weiß der Menüs. Ob das auf euren Bildschirmen gut aussieht, können wir nicht selbst beurteilen. Unter Windows ist es noch ganz ungetestet.\n\n" +
+		"Lampen, Sonne und Glanzlichter können auf HDR-Bildschirmen heller leuchten als das Weiß der Menüs. Ob das auf euren Bildschirmen gut aussieht, können wir nicht selbst beurteilen. Besonders interessieren uns Erfahrungen unter Windows.\n\n" +
 			"**So probierst du es aus**\n" +
-			"1. Unter Windows: Schalte in den Anzeigeeinstellungen HDR ein und starte das Spiel danach.\n" +
+			"1. Wenn du Windows nutzt, schalte in den Anzeigeeinstellungen HDR ein und starte das Spiel danach.\n" +
 			"2. Stelle unter **O → Licht** den **Bildaufbau** auf **HDR** und **Lichter heller als Weiß** auf **Ein**.\n" +
-			"3. Schau dir abends Laternen und Leuchtschilder an, tagsüber die Sonne auf dem Wasser. Schalte die Option dabei ein paarmal um.\n\n" +
+			"3. Schau dir abends Laternen und Leuchtschilder an, tagsüber die Sonne auf dem Wasser. Schalte **Lichter heller als Weiß** dabei ein paarmal um. Mit **Abbrechen** bleiben deine Einstellungen erhalten.\n\n" +
 			"**Das möchten wir wissen**\n" +
 			"• Leuchten Lampen heller, ohne zu blenden oder auszufransen?\n" +
 			"• Bleiben Menüs, Schrift und Hauswände so hell wie vorher?\n" +
 			"• Steht dort „Kein HDR-Display“, obwohl HDR eingeschaltet ist?\n\n" +
-			"Schreib bitte Betriebssystem, Bildschirm und Grafikkarte dazu. Bildschirmfotos zeigen den Unterschied nicht, eine kurze Beschreibung hilft mehr."},
+			"Schreib bitte Betriebssystem, Bildschirm und Grafikkarte dazu. Am besten beschreibst du kurz, was du siehst. Auf Bildschirmfotos ist der Unterschied oft schwer zu erkennen."},
 	{"Leistung", "Wie flüssig läuft Lindenholm auf deinem Windows-PC?",
 		"Wir messen die Grafik bisher auf einem Mac. Deshalb wissen wir nicht, ob die Grafikprofile auch zu euren Windows-PCs passen.\n\n" +
 			"**So misst du**\n" +
@@ -40,12 +41,45 @@ var openQuestions = []question{
 			"• Grafikkarte, Auflösung und die beiden FPS-Werte\n" +
 			"• Ruckelt es an bestimmten Orten oder bei bestimmtem Wetter?\n" +
 			"• Flackert etwas, oder fehlen Teile im Bild?\n\n" +
-			"Stell die Bildrate danach wieder auf deinen gewohnten Wert."},
+			"Wähle zum Schluss **Abbrechen**. So bleiben dein bisheriges Grafikprofil und deine Bildrate erhalten."},
+}
+
+// Reuse the existing category and roles. Only the feedback forum may be created or changed.
+func (b *bot) feedback(g *d.Guild, channels []*d.Channel) error {
+	parent := b.channels[plaza]
+	if parent == nil || parent.Type != d.ChannelTypeGuildCategory || parent.GuildID != b.guild {
+		return errors.New("Kategorie Inselgemeinschaft fehlt")
+	}
+	for _, ch := range channels {
+		if !strings.EqualFold(ch.Name, feedback) {
+			continue
+		}
+		if ch.Name != feedback || ch.GuildID != b.guild || ch.ParentID != parent.ID || ch.Type != feedbackForum.kind {
+			return errors.New("Name testfragen ist bereits anderweitig vergeben")
+		}
+	}
+	for _, name := range []string{leadership, dev, moderation} {
+		id, err := roleID(g.Roles, name)
+		if err != nil {
+			return err
+		}
+		if id == "" {
+			return fmt.Errorf("Rolle %s fehlt", name)
+		}
+		b.roles[name] = id
+	}
+	forum, err := b.room(channels, feedbackForum)
+	if err != nil {
+		return err
+	}
+	if forum.ParentID != parent.ID || forum.Type != feedbackForum.kind {
+		return errors.New("Forum nicht unter Inselgemeinschaft")
+	}
+	return b.askPlayers(forum)
 }
 
 // Post each open question once. Known titles stay untouched, so answers and links survive a retry.
-func (b *bot) askPlayers() error {
-	forum := b.channels[feedback]
+func (b *bot) askPlayers(forum *d.Channel) error {
 	asked, err := b.askedTitles(forum.ID)
 	if err != nil {
 		return err

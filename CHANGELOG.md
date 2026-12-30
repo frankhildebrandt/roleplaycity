@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 30. Dezember 2026
 
+- **[2026.12.57 · Stoff, der fällt, und ein aufgeräumter Kleiderschrank](cmd/lindenbote/history/2026.12.57.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587786778490839233) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/c8bc79814d38a79d83d29157775620a1604b0bce)
+
 - **[2026.12.56 · Wenn der Wind am Kai dreht](cmd/lindenbote/history/2026.12.56.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587773566320119971) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b87ff6b30d584f566629b6818b61b21880a24f6e)
 
 - **[2026.12.55 · Wenn der Regen über die Inseln zieht](cmd/lindenbote/history/2026.12.55.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587673406357246034) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/8e21a3056309f60930c14305b756d9fafc8ea918)

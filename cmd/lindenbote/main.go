@@ -76,16 +76,8 @@ func run(action string) error {
 	if g.ID != guild || g.RulesChannelID == "" || g.PublicUpdatesChannelID == "" {
 		return errors.New("Ziel ist kein eingerichteter Community-Server")
 	}
-	switch action {
-	case "setup":
-		return b.setup(g, nil)
-	case "support":
-		return b.setup(g, supportRoom)
-	case "feedback":
-		if err := b.setup(g, feedbackRoom); err != nil {
-			return err
-		}
-		return b.askPlayers()
+	if action == "setup" || action == "support" {
+		return b.setup(g, action == "support")
 	}
 	channels, err := s.GuildChannels(guild)
 	if err != nil {
@@ -98,6 +90,8 @@ func run(action string) error {
 		b.channels[ch.Name] = ch
 	}
 	switch action {
+	case "feedback":
+		return b.feedback(g, channels)
 	case "posts":
 		return b.postGuides()
 	case "changelog":

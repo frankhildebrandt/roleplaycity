@@ -41,12 +41,18 @@ func TestQuestionsAreAskedOnce(t *testing.T) {
 		var answer any
 		switch {
 		case r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/channels/7/threads"):
-			var post d.ThreadStart
+			var post struct {
+				d.ThreadStart
+				Message d.MessageSend
+			}
 			if err := json.NewDecoder(r.Body).Decode(&post); err != nil {
 				return nil, err
 			}
 			if len(post.AppliedTags) != 1 || post.AppliedTags[0] != "Leistung-1" {
 				t.Error("wrong topic", post.AppliedTags)
+			}
+			if post.Message.Content != openQuestions[1].body+signature || post.Message.AllowedMentions == nil || len(post.Message.AllowedMentions.Parse) != 0 {
+				t.Fatal("wrong question or mentions enabled")
 			}
 			sent = append(sent, post.Name)
 			thread := &d.Channel{ID: "70", Name: post.Name, ParentID: "7", OwnerID: "99"}
@@ -66,9 +72,10 @@ func TestQuestionsAreAskedOnce(t *testing.T) {
 	for i := range tags {
 		tags[i].ID = tags[i].Name + "-1"
 	}
-	b := bot{Session: s, app: "99", guild: "1", channels: map[string]*d.Channel{feedback: {ID: "7", AvailableTags: tags}}}
+	b := bot{Session: s, app: "99", guild: "1"}
+	forum := &d.Channel{ID: "7", AvailableTags: tags}
 	for range 2 {
-		if err := b.askPlayers(); err != nil {
+		if err := b.askPlayers(forum); err != nil {
 			t.Fatal(err)
 		}
 	}

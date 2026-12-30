@@ -117,6 +117,10 @@ Nach dem Einrichten mit einer normalen Mitgliedschaft und einem Supportkonto den
 
 ## Fragen an die Spieler
 
-`lindenbote feedback` legt unter **Inselgemeinschaft** das Forum `testfragen` an und stellt dort die Fragen aus [questions.go](../cmd/lindenbote/questions.go). Der Befehl braucht dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Andere Kanäle bleiben unverändert.
+Das Forum [testfragen](https://discord.com/channels/1586801568580243590/1587780563996119064) liegt unter **Inselgemeinschaft**. Alle Mitglieder können antworten. Serverleitung und Entwicklung dürfen neue Fragen stellen. Die Moderation kann Beiträge verwalten. Discord-Administratoren umgehen Kanalbeschränkungen.
 
-Alle Mitglieder können antworten. Neue Beiträge eröffnen nur Serverleitung und Entwicklung. Für eine weitere Frage einen Eintrag ergänzen, den Bot neu bauen und den Befehl noch einmal ausführen. Fragen mit bereits bekanntem Titel stellt er nicht erneut. Ein geänderter Text wirkt deshalb nur auf neue Fragen. Ist genug zusammengekommen, setzt das Team den Tag **Beantwortet**.
+Die ersten beiden Beiträge betreffen [HDR-Bildschirme](https://discord.com/channels/1586801568580243590/1587780570660868146) und [die Bildrate unter Windows](https://discord.com/channels/1586801568580243590/1587780574490267678). Wenn genug Antworten vorliegen, setzt das Team den Tag **Beantwortet**.
+
+Der Befehl `lindenbote feedback` richtet nur das Forum ein und stellt die vorbereiteten Fragen. Er braucht dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Die Kategorie sowie die Rollen Serverleitung, Entwicklung und Moderation müssen bereits eindeutig vorhanden sein. Er legt keine Rollen an und ändert keine anderen Kanäle.
+
+Für weitere Fragen [questions.go](../cmd/lindenbote/questions.go) ergänzen, den Hinweis zur Urheberschaft prüfen, den Bot neu bauen und den Befehl einmal ausführen. Der Lindenbote erkennt seine aktiven und archivierten Beiträge am Titel. Bei gleichem Titel bleiben der ursprüngliche Text, die Antworten und der Link erhalten. Bei mehr als 100 archivierten Beiträgen stoppt der Befehl vor dem Posten.

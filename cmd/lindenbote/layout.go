@@ -23,6 +23,12 @@ type room struct {
 	topic                  string
 }
 
+var feedbackForum = room{
+	name: feedback, parent: plaza, kind: d.ChannelTypeGuildForum,
+	topic: "Hier fragen wir euch nach euren Erfahrungen mit der Technik und der Spielwelt. Antworte direkt unter der passenden Frage. Ein kurzer Eindruck hilft schon.\n\n" +
+		"Serverleitung und Entwicklung stellen die Fragen. Eigene Vorschläge gehören zu den Ideen, Fehler in die Fehlerberichte. Dieses Forum ist öffentlich. Entferne persönliche Daten auch aus Bildern.",
+}
+
 func layout(g *d.Guild) []room {
 	const (
 		category = d.ChannelTypeGuildCategory
@@ -45,7 +51,7 @@ func layout(g *d.Guild) []room {
 		{"allgemein", plaza, g.SystemChannelID, chat, "Hier ist Platz für Gespräche außerhalb deiner Rolle. Was beschäftigt euch auf Lindenholm?"},
 		{"mitspielersuche", plaza, "", chat, "Wer sucht wen? Schreib kurz deine Idee für eine Szene, den Treffpunkt und eine passende Uhrzeit."},
 		{"ideen", plaza, "", forum, "Eine Idee pro Beitrag. Wähle ein Thema und gib deiner Idee einen konkreten Titel.\n\n**Welche Szene würdest du gerne spielen?**\n**Was fehlt dir dafür auf Lindenholm?**\n**Wer könnte mitmachen?**\n\nSchau zuerst nach ähnlichen Ideen. Ergänze sie dort und gib deinen Favoriten ein 👍. Das Team setzt die Status-Tags. Eine Diskussion ist noch keine Zusage."},
-		{feedback, plaza, "", forum, "Hier fragt das Team, was wir selbst nicht prüfen können, zum Beispiel auf anderen Bildschirmen oder Grafikkarten. Eine Frage pro Beitrag. Antworte direkt darunter, ein kurzer Eindruck reicht.\n\nNeue Fragen stellt das Team. Eigene Vorschläge gehören zu den Ideen, Fehler in die Fehlerberichte. Dieses Forum ist öffentlich. Entferne persönliche Daten auch aus Bildern."},
+		feedbackForum,
 		{"hilfe", support, "", chat, "Kurze Frage? Frag hier. Für ausführliche Hilfe nutze das Supportforum. Für ein Gespräch tritt dem Warteraum bei. Das Team holt dich in einen freien Raum. Bitte keine Kontodaten oder Codes posten."},
 		{questions, support, "", forum, "Wobei brauchst du Hilfe? Wähle ein Thema, beschreibe dein Ziel und was du bereits versucht hast. Ein Anliegen pro Beitrag. Bei technischen Fragen helfen Betriebssystem, Spielversion und der genaue Wortlaut der Meldung.\n\nDieses Forum ist öffentlich. Entferne persönliche Daten und Zugangscodes auch aus Bildern. Für vertrauliche Anliegen nutze den Sprachwarteraum. Reproduzierbare Spielfehler gehören in die Fehlerberichte."},
 		{"fehlerberichte", support, "", forum, "Ein Fehler pro Beitrag. Nenne Betriebssystem, Version, Ort auf der Insel und Schritte zum Nachstellen. Was hast du erwartet, was ist passiert? Persönliche Daten und Anmeldedaten bitte aus Bildern und Protokollen entfernen."},

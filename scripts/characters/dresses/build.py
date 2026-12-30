@@ -30,10 +30,12 @@ def bake(gender, height, output):
         waist, openings = bodice.sew(shell, cut, number)
         skirt = Skirt(model, cut, shell.rows[0][waist])
         rows = skirt.sew(shell, waist, settle)
-        decorate(shell, model, cut)
+        ornament = decorate(shell, model, cut)
         finish(model, shell, openings, cut)
         hemline(shell, rows[-1])
         shell.export(model, f"dress{number}", draped=True)
+        if ornament:
+            ornament.export(model, f"dressOrnament{number}", draped=True)
     path = output / f"dresses-{gender}.glb"
     compact(model.library)
     model.library.save(path)
