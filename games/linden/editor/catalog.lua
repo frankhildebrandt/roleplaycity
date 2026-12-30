@@ -1,6 +1,5 @@
 local Beards = require("games.linden.character.beard_catalog")
 local BodyHair = require("games.linden.character.body_hair")
-local Cosmetics = require("games.linden.character.cosmetics")
 local Dyes = require("games.linden.character.dyes")
 local Hair = require("games.linden.character.hair_catalog")
 local Templates = require("games.linden.editor.templates")
@@ -14,16 +13,6 @@ local function stepper(key, name, values)
     return {key, name, "stepper", values}
 end
 
-local function pigment(key, name, groups)
-    return {key, name, "swatches", Cosmetics.pigments[key], Cosmetics.labels[key], groups = groups}
-end
-
--- Longer palettes open as tiles, sorted into groups.
-local function makeup(classic)
-    return {{name = classic, ids = {1, 2, 3, 4, 5, 6, 7, 8}},
-            {name = "Auffällig", ids = {9, 10, 11, 12, 13, 14, 15, 16}}}
-end
-
 local function dye(key, name, view)
     return {key, name, "swatches", Dyes.colors, Dyes.labels[key], groups = Dyes.families, view = view}
 end
@@ -32,60 +21,6 @@ local colors = {"Schwarz", "Braun", "Kastanie", "Kupfer", "Blond", "Rosé", "Gra
 local beardColors = {"Wie Haarfarbe", unpack(colors)}
 
 Catalog.tabs = {"Basis", "Körper", "Gesicht", "Haare", "Stil"}
-
-local face = {
-    {
-        title = "Form",
-        slider("shape", "Kontur", "Rund", "Kantig"),
-        slider("cheeks", "Wangen", "Schmal", "Voll"),
-        slider("bones", "Wangenknochen", "Weich", "Markant"),
-        slider("jaw", "Kieferwinkel", "Hoch", "Tief"),
-        slider("chin", "Kinn", "Fein", "Markant"),
-    },
-    {
-        title = "Augen",
-        {"eyes", "Augenfarbe", "swatches", {0x80563c, 0x7d9168, 0x6995b4, 0xa2adb1,
-            0x559b92, 0xb28b56, 0x395687, 0xc3dae0},
-            {"Braun", "Grün", "Blau", "Grau", "Blaugrün", "Haselnuss", "Tiefblau", "Eisblau"}},
-        slider("eyeSize", "Augengröße", "Klein", "Groß"),
-        slider("spacing", "Augenabstand", "Eng", "Weit"),
-        slider("tilt", "Äußerer Augenwinkel", "Tief", "Hoch"),
-        slider("fold", "Lidfalte", "Tief", "Hoch"),
-    },
-    {
-        title = "Nase",
-        slider("nose", "Nasenbreite", "Schmal", "Breit"),
-        slider("noseLength", "Nasenlänge", "Kurz", "Lang"),
-        slider("depth", "Nasentiefe", "Flach", "Ausgeprägt"),
-        slider("bridge", "Nasenrücken", "Hohl", "Gewölbt"),
-        slider("tip", "Nasenspitze", "Tief", "Hoch"),
-    },
-    {
-        title = "Mund",
-        slider("lips", "Lippenfülle", "Schmal", "Voll"),
-        slider("width", "Mundbreite", "Schmal", "Breit"),
-        slider("mouthY", "Mundposition", "Tief", "Hoch"),
-        slider("corners", "Mundwinkel", "Tief", "Hoch"),
-        slider("chinHeight", "Kinnlänge", "Kurz", "Lang"),
-    },
-    {
-        title = "Details",
-        stepper("brows", "Augenbrauen", {"Gerade", "Geschwungen", "Fein", "Dicht", "Buschig"}),
-        slider("browHeight", "Brauenhöhe", "Tief", "Hoch"),
-        slider("browTilt", "Brauenwinkel", "Fallend", "Steigend"),
-        slider("ears", "Ohrengröße", "Klein", "Groß"),
-        stepper("freckles", "Sommersprossen", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}),
-    },
-    {
-        title = "Make-up", reset = 1,
-        pigment("lipstick", "Lippenstift", makeup("Klassisch")),
-        pigment("eyeshadow", "Lidschatten", makeup("Dezent")),
-        stepper("eyeStyle", "Augen-Make-up", Cosmetics.labels.eyeStyle),
-        pigment("blush", "Rouge"),
-        stepper("eyeliner", "Lidstrich", Cosmetics.labels.eyeliner),
-        stepper("lashes", "Wimpern", Cosmetics.labels.lashes),
-    },
-}
 
 -- Two parts of the body share a section. The figure turns towards the part of the selected row.
 local function bodyHair(title, ...)
@@ -138,7 +73,7 @@ local tabs = {
         slider("calfSize", "Waden", "Schmal", "Kräftig"),
         slider("armSize", "Oberarme", "Schmal", "Kräftig"),
     }},
-    face,
+    require("games.linden.editor.face_catalog"),
     {{
         title = "Haare", view = "hair",
         {"hair", "Frisur", "stepper", Hair.labels, catalogue = Hair},

@@ -1,4 +1,5 @@
 local Bottoms = require("games.linden.character.bottoms")
+local Tops = require("games.linden.character.tops")
 local Dresses = require("games.linden.character.dresses")
 local Fabrics = require("games.linden.character.fabrics")
 local Skirts = {}
@@ -30,11 +31,12 @@ function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase
-    local shape = look.build .. look.fitness .. targets.backEase
+    targets.snugWaist = Tops.snug(look)
+    local shape = look.build .. look.fitness .. targets.backEase .. (targets.snugWaist and "snug" or "")
     local color = Fabrics.palette[look.skirtColor or 1]
     local cloth = add("skirt" .. cut, Fabrics.texture, 15, color, shape, rigs[pack])
     parts.skirt, parts.worn.skirt = #parts, cloth
-    targets.backEase, targets.underShirt = back, shirt
+    targets.backEase, targets.underShirt, targets.snugWaist = back, shirt, nil
     cloth.variant = look.skirtPrint or 1
     if cut >= 49 then cloth.variant = Fabrics.style(cloth.variant, cut == 49 and 40 or 39) end
     return Dresses.lower(look, add, parts, targets, animated, lowerSkin, color)

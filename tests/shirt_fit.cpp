@@ -139,6 +139,14 @@ void waistband(int body, const rpc::shirt::Arm& arm) {
     check(folds[8] > -.140f && folds[8] < -.138f);
 }
 
+// A tucked turtleneck draws the band in by half a centimetre and leaves the thighs alone.
+void snug(int body, const rpc::shirt::Arm& arm) {
+    const rpc::SnugWaist waist(body);
+    const auto front = waist.at({0, arm.hip + .06f, -.15f}), side = waist.at({.15f, arm.hip + .06f, -.026f});
+    check(front.x == 0 && front.z > .005f && front.z < .006f && side.x < -.005f && side.z == 0);
+    check(waist.at({.1f, arm.hip - .10f, .05f}) == rpc::Offset{} && waist.at({0, arm.hip, -.026f}) == rpc::Offset{});
+}
+
 // A loose shirt ends above the hem of a jacket at the side. Its front keeps the cut length.
 void hem(int body, float hip) {
     const std::vector<float> shirt{.15f, hip + .02f, 0, -.15f, hip + .02f, 0, .02f, hip + .02f, -.12f};
@@ -376,6 +384,8 @@ int main() {
     armhole(2, rpc::shirt::female);
     waistband(1, rpc::shirt::male);
     waistband(2, rpc::shirt::female);
+    snug(1, rpc::shirt::male);
+    snug(2, rpc::shirt::female);
     hem(1, rpc::shirt::male.hip);
     hem(2, rpc::shirt::female.hip);
     vestSleeve(1, rpc::shirt::male);

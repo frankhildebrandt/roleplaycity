@@ -17,12 +17,12 @@ from hansekontor.collars import leaf
 from hansekontor.pattern import Shirt, fall
 from layers_mesh import Model
 from source import OUTPUT
+from street.rollneck import roll
 from street.shirts import blank, finish, openings_and_hem
 from tops.cuts import Cut, openings
 from tops.edges import fit
 from tops.sewing import sew
 from tops.tailor import cuff
-from tops.volume import collar as roll
 from underwear.block import Block
 from underwear.build import pack
 from underwear.panels import BAND, CLOTH, SKIN, STITCH
@@ -111,7 +111,7 @@ def college(block):
 def vinyl(block):
     """Tuck the rib knit inside the skirt and let the sleeves gather above the wrist bones."""
     drop = round(1000 * (block.shoulder - block.hip) - 25)
-    cut = Cut("knit", drop, -14, -25, 72, 0, 1.94, 7, 6, 33)
+    cut = Cut("knit", drop, -48, -62, 76, 0, 1.94, 7, 6, 33)
     piece = fitted(block, cut, free_hem=True)
     shirt = Shirt(cut, 32, 3, None, gather=3, tucked=True)
     fall(piece, shirt, block.hip)
@@ -122,10 +122,7 @@ def vinyl(block):
     piece.binding(v["hem"], cut.hem, STITCH)
     fit(piece, cut)
     shell = sew(piece, block.model)
-    start = len(shell.trim)
-    roll(shell, "bell", block.shoulder)
-    for i in range(start, len(shell.trim)):
-        shell.trim[i] = np.full_like(shell.trim[i], BAND)
+    roll(shell, block, piece)
     finish(block, "Vinyl", piece, shell)
 
 

@@ -15,6 +15,7 @@
 #include <vector>
 
 namespace rpc {
+class HeadField;
 // Marks the vertices of plants in the second texture coordinate. Up to one less may tell more about them.
 inline constexpr float foliage = -4;
 inline bool isFoliage(Vector2 secondary) {
@@ -46,6 +47,8 @@ class Geometry {
     void joint(Vector3 center, float width, float depth, float darkness, float yaw);
     void wallUV(std::size_t first, float x, float y, float z, float w, float d);
     void smooth(float degrees, std::size_t from);
+    // Bend a hat or a mask along with the changed head below it. The seat is its place and pitch on the head.
+    void follow(const HeadField& field, Vector3 seat, float pitch);
     // Dent the sheet metal inside an ellipsoid. Panels are cut into pieces small enough to fold.
     void crumple(Vector3 center, Vector3 radius, Vector3 push);
     // Move everything inside a shape to another geometry. Both sides of the seam get a rim down to the inner plane.

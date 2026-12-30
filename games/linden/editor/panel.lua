@@ -194,7 +194,7 @@ local function header(editor, layout, over)
         rect(tab.x, tab.y + tab.h - 3, tab.w, selected and 3 or 1, 0, selected and mint or border)
     end
     for i, item in ipairs(editor.page < 5 and layout.sections or {}) do
-        local selected = i == editor.section
+        local selected = item.selected
         button(item, selected and 0x3e6162 or (over(item) and border or track), 7)
         local size = small and 13 or 16
         while size > 10 and fonts.bold:width(item.label, size, 0) > item.w - 6 do size = size - 1 end

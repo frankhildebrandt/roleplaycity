@@ -1,7 +1,9 @@
 local Game = require("games.linden")
 local Beards = require("games.linden.character.beard_catalog")
+local Catalog = require("games.linden.editor.catalog")
 local Dressing = require("games.linden.editor.dressing")
 local Editor = require("games.linden.editor")
+local Fabrics = require("games.linden.character.fabrics")
 local Hair = require("games.linden.character.hair_catalog")
 local Look = require("games.linden.character.look")
 local Atlas = require("games.linden.island.atlas")
@@ -192,8 +194,8 @@ for _, bounds in ipairs({{560, 420}, {1240, 780}}) do
     tiles(4, 1, 4, "tipDye", 1, 9)
     tiles(4, 2, 3, "beardDye", 15, 3)
     tiles(4, 2, 4, "browDye", 4, 2)
-    tiles(3, 6, 1, "lipstick", 2, 7)
-    tiles(3, 6, 2, "eyeshadow", 2, 8)
+    tiles(3, Catalog.sectionCount(3), 1, "lipstick", 2, 7)
+    tiles(3, Catalog.sectionCount(3), 2, "eyeshadow", 2, 8)
 end
 
 -- A natural shade replaces the dye, otherwise the choice would stay invisible.
@@ -279,6 +281,29 @@ local function accept(section)
     press("Y")
     assert(Look.encode(editor.draft) == Look.encode(after))
     return Look.encode(after)
+end
+
+-- The dye opens every shade by family. It leaves the natural colour of brows and beard alone.
+local function dye(shade)
+    local before = Look.decode(Look.encode(editor.draft))
+    click(editor:layout().rows[3])
+    local picker, l = editor.picker, editor:layout()
+    assert(picker.palette == Fabrics.custom and #l.angles == 3 and #l.groups == #Fabrics.colorFamilies)
+    local shades = 0
+    for _, group in ipairs(picker.groups) do shades = shades + #group.ids end
+    assert(shades == Look.limits.hairDye)
+    for i, family in ipairs(Fabrics.colorFamilies) do
+        for at, id in ipairs(family.ids) do
+            if id + 1 == shade then
+                click(l.groups[i])
+                picker:choose(at)
+            end
+        end
+    end
+    assert(picker:chosen() == shade and editor.draft.hairDye == before.hairDye)
+    press(key.enter)
+    before.hairDye = shade
+    assert(not editor.picker and Look.encode(editor.draft) == Look.encode(before))
 end
 
 local look = Look.neutral()

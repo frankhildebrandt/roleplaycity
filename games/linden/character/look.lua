@@ -5,6 +5,8 @@ local Materials = require("games.linden.character.materials")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
+local Details = require("games.linden.character.details")
+local Face = require("games.linden.character.face")
 local Finish = require("games.linden.closet.finish")
 local Cosmetics = require("games.linden.character.cosmetics")
 local Dyes = require("games.linden.character.dyes")
@@ -79,8 +81,7 @@ local details = {
     "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize",
 }
 for i = Collection.released + 1, #Collection.fields - #Collection.fits do details[#details + 1] = Collection.fields[i] end
-for _, group in ipairs({BodyHair.fields, Collection.alterations, Collection.layers, Collection.fits, Torso.spacious,
-                        Dyes.fields, {"eyeStyle"}}) do
+for _, group in ipairs({BodyHair.fields, Collection.alterations, Collection.layers, Collection.fits, Details.late}) do
     for _, key in ipairs(group) do details[#details + 1] = key end
 end
 local neutral = {}
@@ -96,12 +97,12 @@ for _, key in ipairs(Collection.layers) do detail(key, #Collection.labels[key], 
 for _, key in ipairs(Dyes.fields) do detail(key, #Dyes.labels[key], 1) end
 detail("eyeStyle", #Cosmetics.labels.eyeStyle, 1)
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
+for _, key in ipairs(Face.fields) do detail(key, Face.limits[key], Face.neutral[key]) end
 for _, key in ipairs(details) do
     assert(neutral[key], key)
     Look.fields[#Look.fields + 1] = key
 end
 
-local Details = require("games.linden.character.details")
 local codec = Details.new(details, Look.limits, neutral)
 local function radix(key)
     return Details.base[key] or Look.limits[key]
@@ -124,8 +125,8 @@ local function readHair(code)
     return n and extended + again + n, at + 1
 end
 
--- Return where the details start and an escaped cut. The code ends with the last detail that is not neutral.
-local function validate(code, look)
+-- Return the complete look of a valid code, which ends with the last detail that is not neutral.
+local function parse(code)
     if type(code) ~= "string" or #code < #groups then return end
     for i, count in ipairs(combinations) do
         local value = symbols.index[code:byte(i)]
@@ -139,13 +140,28 @@ local function validate(code, look)
     end
     -- Include the two low bits when validating a partially filled block of mask IDs.
     local mask = math.floor(symbols.index[code:byte(maskGroup)] / maskStride)
-    if codec.read(code, base, look, mask) then return base, hair end
+    local look = {}
+    if not codec.read(code, base, look, mask) then return end
+    for i, group in ipairs(groups) do
+        local value = symbols.index[code:byte(i)]
+        for j = #group, 1, -1 do
+            local key = group[j]
+            local size = radix(key)
+            -- The details already hold the high part of a grown catalogue or the fraction of a facial slider.
+            local rest = Details.base[key] and (look[key] - 1) * size or Details.refined[key] and look[key] or 0
+            look[key] = rest + value % size + 1
+            if Details.refined[key] and look[key] > Look.limits[key] then return end
+            value = math.floor(value / size)
+        end
+    end
+    look.hair = hair or look.hair
+    return look
 end
 
 function Look.valid(code)
     if type(code) ~= "string" then return false end
     local cuts = Finish.read(code)
-    return cuts ~= nil and validate(cuts) ~= nil
+    return cuts ~= nil and parse(cuts) ~= nil
 end
 
 function Look.size(code)
@@ -155,26 +171,17 @@ function Look.size(code)
 end
 
 function Look.decode(code)
-    local look = {}
-    code = assert(Finish.read(code, look), "Invalid character")
-    local base, hair = validate(code, look)
-    assert(base, "Invalid character")
-    for i, group in ipairs(groups) do
-        local value = symbols.index[code:byte(i)]
-        for j = #group, 1, -1 do
-            local key = group[j]
-            local base = radix(key)
-            local high = Details.base[key] and (look[key] - 1) * base or 0
-            look[key] = high + value % base + 1
-            value = math.floor(value / base)
-        end
-    end
-    look.hair = hair or look.hair
+    local finishes = {}
+    local look = parse(assert(Finish.read(code, finishes), "Invalid character"))
+    assert(look, "Invalid character")
+    for key, value in pairs(finishes) do look[key] = value end
     return look
 end
 
+-- The head of the code holds whole steps. The codec stores and checks what lies between them.
 local function choice(look, key)
     local n = look[key]
+    if n and Details.refined[key] then n = math.floor(n) end
     assert(n and n >= 1 and n <= Look.limits[key] and n % 1 == 0, key)
     return n
 end
