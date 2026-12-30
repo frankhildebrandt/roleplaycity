@@ -105,7 +105,9 @@ endet vorn über der Taille und verwendet die kleine Druckfläche. Hinten fällt
 Beim Ledertop folgt der Bund der [Fransenshorts](hosen.md) der Hüfte unter dem Korsett.
 An der Kapuzenjacke bewegen sich Reißverschluss und Jackensaum unabhängig vom schwarzen Top.
 Bei der Bluse bleibt zwischen weißem Saum und Rockbund ein schmaler Streifen Bauch sichtbar.
-Der Rollkragenpullover steckt rundum im Bund des Lederfaltenrocks.
+Der Rollkragenpullover steckt rundum im Bund von Röcken und Hosen. Sein
+[Kragen](../scripts/characters/street/rollneck.py) folgt der Haut am Hals und übernimmt deren
+Formen und Gelenkgewichte. So liegt er bei jeder Statur an und dreht sich mit dem Kopf.
 
 ## Vorbilder für die Ausschnitte 20 bis 25
 

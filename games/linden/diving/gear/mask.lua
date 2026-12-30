@@ -31,4 +31,4 @@ return Mesh.cached(function(mesh, look, far)
                   {159,-135,-80},{166,-143,-10},{163,-149,43},{150,-171,87}}
     for i = 2, #path do mesh:tube(path[i-1], path[i], 11, rubber) end
     mesh:tube(path[1], {54,-76,-201}, 15, 0x98b2b1)
-end)
+end, Mesh.eyes)

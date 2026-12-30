@@ -30,7 +30,7 @@ return function(client, game)
         editor.preview:angle(1)
         capture("auswahl", width)
         local picker = editor.picker
-        picker:filter(3, 5)
+        picker:filter(unpack(Hair.cuts[#Hair.cuts], 2, 3))
         picker:choose(#picker.ids)
         assert(picker.draft.hair == #Hair.cuts)
         editor.preview:angle(2)
@@ -87,5 +87,5 @@ return function(client, game)
         end
         editor:cancel()
     end
-    print("PASS hair and beard picker in creation and salon at two resolutions")
+    print("PASS hair, dye and beard picker in creation and salon at two resolutions")
 end

@@ -14,6 +14,7 @@ local Beards = require("games.linden.character.beard_catalog")
 local Hair = require("games.linden.character.hair_catalog")
 local Outfit = require("games.linden.character.outfit")
 local Layers = require("games.linden.character.layers")
+local Face = require("games.linden.character.face")
 local Fabrics = require("games.linden.character.fabrics")
 local Materials = require("games.linden.character.materials")
 local Openwork = require("games.linden.character.openwork")
@@ -147,6 +148,7 @@ end
 local function morphs(look)
     local targets = {["profile" .. look.profile] = 1, age = (look.age - 1) / 2}
     Torso.bind(targets, look)
+    Face.bind(targets, look)
     targets.round, targets.square = math.max(0, 5 - look.shape) / 4, math.max(0, look.shape - 5) / 4
     for _, key in ipairs(Look.morphs) do
         local value = 2 * (look[key] - 1) / (Look.limits[key] - 1) - 1
@@ -200,6 +202,7 @@ function Wardrobe.fit(look, ink)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
     local rig, targets, parts = rigs[body], morphs(look), {worn = {}}
+    Face.rigs[look.body] = rig
     targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve, cropped = Coats.sleeve(look), Coats.cropped(look)
@@ -264,14 +267,14 @@ function Wardrobe.fit(look, ink)
         Costumes.fitMascot(look, add)
         return rig:pose(), parts
     end
-    local cut, dyes = haircut(look), Dyes.of(look)
-    local head = table.concat({look.profile, look.shape, look.age})
+    local cut, dyes, finer = haircut(look), Dyes.of(look), Face.key(look)
+    local head = table.concat({look.profile, look.shape, look.age, finer}, ":")
     local bodyShape = look.build .. look.fitness
-    local eyes = head .. look.spacing .. look.eyeSize .. look.tilt .. look.fold
-    local mouth = head .. look.lips .. look.width .. look.mouthY .. look.corners
+    local eyes = table.concat({head, look.spacing, look.eyeSize, look.tilt, look.fold}, ":")
+    local mouth = table.concat({head, look.lips, look.width, look.mouthY, look.corners}, ":")
     local shape = {}
     for i, key in ipairs(Look.morphs) do shape[i] = look[key] end
-    local face = head .. table.concat(shape)
+    local face = head .. table.concat(shape, ":")
     add(suit and "skinHead" or animal and "skinHands" or "skin", skin, 1, tone[2], animal and bodyShape or face)
     local beard = Beards.cuts[Beards.chosen(look)]
     parts[1].accent, parts[1].variant = dyes.beard, (beard[5] or 0) + 8 * (look.freckles - 1)
@@ -306,8 +309,10 @@ function Wardrobe.fit(look, ink)
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
     local brow = brows[look.brows]
-    add(brow, brow .. ".png", 5, dyes.brows, eyes .. look.browHeight .. look.browTilt)
+    add(brow, brow .. ".png", 5, dyes.brows, table.concat({eyes, look.browHeight, look.browTilt}, ":"))
     Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
+    -- Everything from here on is worn on the head and follows its finer shape.
+    targets.headField, targets.headKey = Face.field(look), finer
     local covered = Outfit.masked(look)
     local masked = covered or Masks.coversEyes(look) or Headwear.fullFace(look)
     if beard.pack and not Headwear.fullFace(look) and (look.mask == 1 or covered or Masks.eyesOnly(look)) then
@@ -315,7 +320,7 @@ function Wardrobe.fit(look, ink)
     end
     local frame = not masked and (look.eyewear or 1) == 1 and glasses[look.glasses - 1]
     if frame then
-        local fit = head .. math.max(0, look.nose - 5) .. math.max(0, look.depth - 4)
+        local fit = table.concat({head, math.max(0, look.nose - 5), math.max(0, look.depth - 4)}, ":")
         local glassesPart = add(frame, frame .. ".png", 9, nil, fit)
         glassesPart.variant = frame == "reader" and 1 or 0
     end

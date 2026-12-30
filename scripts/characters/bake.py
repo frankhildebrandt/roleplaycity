@@ -13,6 +13,7 @@ from gltf import Wardrobe
 from groom import attach, clear_frames, comb, fringe_sheen, locks, parting, side_part
 from layers_shoes import Classic
 from source import DATA, OUTPUT, PACK, ROOT, Garment, Mesh, skeleton, target
+import visage
 
 WORK = ROOT / "build/characters"
 OUTFITS = ["male_casualsuit01", "male_casualsuit05", "male_elegantsuit01",
@@ -77,6 +78,8 @@ def accessory_targets(name, shapes):
         elif name in ("eyes", "lashes") and key.startswith(("spacing-", "eyeSize-", "tilt-", "fold-")):
             yield key, delta
         elif name == "teeth" and key.startswith(("speech", "lips-", "mouthY-", "width-", "corners-")):
+            yield key, delta
+        elif key.rsplit("-", 1)[0] in visage.FEATURES and name in DETAILS and visage.carries(name, key):
             yield key, delta
 
 

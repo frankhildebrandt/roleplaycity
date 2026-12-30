@@ -241,9 +241,10 @@ client.editor:select(2)
 capture("koerper")
 client.editor:set("template", 2)
 client.editor:select(3)
-for section, name in ipairs({"gesicht", "augen", "nase", "mund", "details"}) do
+local Catalog = require("games.linden.editor.catalog")
+for section = 1, Catalog.sectionCount(3) do
     client.editor:focus(section)
-    capture(name)
+    capture(("gesicht-%02d"):format(section))
 end
 client.editor.preview:angle(3)
 capture("freie-sicht")

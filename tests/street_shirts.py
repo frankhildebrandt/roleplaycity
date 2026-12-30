@@ -8,6 +8,7 @@ import sys
 import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 from bottoms_fit import fitted
 from cloth_edges import cuff_motion, facings
@@ -79,6 +80,18 @@ def vinyl(lib, skirt):
         for height in (0.034, 0.052):
             gap = outside(section(leather, height)) - outside(section(knit, height))
             assert gap.min() > 0.005, (build, fitness, height, gap.min())
+
+
+def roll(lib, base, shoulder):
+    """Keep the turned collar on the bare neck on every build. Only its hem reaches out over the shoulders."""
+    top, skin = lib.garment("topStreetVinyl"), base.garment("skin")
+    attrs = lib.meshes["topStreetVinyl"]["primitives"][0]["attributes"]
+    trim = lib.read(attrs["TEXCOORD_1"]).reshape(-1, 2)[:, 0] == 1
+    collar = trim & (top[0][:, 1] > shoulder + 0.095) & (abs(top[0][:, 0]) < 0.12)
+    for build, fitness in SHAPES:
+        knit, neck = (morph(g, [0, shoulder, 0], build, fitness) for g in (top, skin))
+        gap = np.percentile(cKDTree(neck).query(knit[collar])[0], 90)
+        assert gap < 0.014, (build, fitness, gap)
 
 
 def details(lib, cut, part, shoulder, hip):
@@ -166,6 +179,7 @@ def check(body, motion=None):
             details(lib, cut, top, shoulder, hip)
             if cut == "Vinyl":
                 vinyl(lib, skirts)
+                roll(lib, base, shoulder)
                 outfit(lib, skirts, "skirt50", cut, top, trim)
             elif cut == "College":
                 outfit(lib, skirts, "skirt49", cut, top, trim)

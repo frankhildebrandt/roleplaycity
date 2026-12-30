@@ -6,6 +6,7 @@
 #include "body_shape.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
+#include "head_field.hpp"
 #include "hip_room.hpp"
 #include "jacket_fit.hpp"
 #include "jacket_fringe.hpp"
@@ -174,15 +175,17 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (lining) jacketLining(positions, mask, shape.body);
     const float hem = fit.over && looseWidth ? shirt::hemWidth(positions, {}, shape.body) : 0;
     if (fit.covered) fitWaist(mesh, targets, shape.body, positions, normals);
+    if (fit.snug) fitField(positions, normals, SnugWaist(shape.body));
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
+    if (fit.head) fitField(positions, normals, *fit.head);
 
     std::array<std::vector<float>, 2 * morphCount> deltas;
-    for (size_t i = 0; i < channels.size(); ++i) {
-        if (channels[i] < 0) continue;
-        if (static_cast<size_t>(channels[i]) >= part.targets_count)
+    for (size_t i = 0; i < channels.targets.size(); ++i) {
+        if (channels.targets[i] < 0) continue;
+        if (static_cast<size_t>(channels.targets[i]) >= part.targets_count)
             throw std::runtime_error("Invalid animated morph target");
-        const auto& target = part.targets[channels[i]];
+        const auto& target = part.targets[channels.targets[i]];
         for (size_t a = 0; a < target.attributes_count; ++a) {
             const auto& attribute = target.attributes[a];
             if (attribute.type == cgltf_attribute_type_position)
@@ -191,6 +194,10 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
                 deltas[i + morphCount] = unpack(attribute.data, base->count, cgltf_type_vec3);
         }
     }
+
+    if (!deltas[0].empty())
+        for (const auto& [target, weight] : channels.closing)
+            deform(deltas[0], deltas[morphCount], part.targets[target], weight);
 
     std::vector<float> light;
     if (const TorsoField torso(shape); torso.open()) {

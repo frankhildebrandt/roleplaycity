@@ -42,6 +42,15 @@ def bangs(g, cut, side):
     g.wisps(sheet, 9)
 
 
+def tendrils(g, cut, side):
+    """Let one thin strand slip out beside the parting and run over the temple down the cheek."""
+    thin = type(cut)(back=cut.tendrils, side=cut.tendrils, part=cut.part, volume=6, front=1., face=(51, 8, -80),
+                     bow=1.0, wave=(3.5, 104, .25))
+    sheet = drape(g.skull, thin, side, g.rng, span=(0., .035), columns=8, forward=True)
+    g.locks(sheet, 2, 18, columns=3, size=(9., 13.), tip=70, reach=(.84, 1.02), drift=2.)
+    g.wisps(sheet, 6, 18, size=(1.5, 4.), reach=(.6, 1.08), drift=5.)
+
+
 def loose(g, name):
     """Build an open cut. Its lining never turns outwards, so its tips stay below the cover."""
     cut = CUTS[name]
@@ -49,7 +58,7 @@ def loose(g, name):
     rows = 15 + int(cut.back / 30) + (6 if cut.wave else 0)
     for side in (-1, 1):
         half = cut.half(side)
-        for (a, b), forward in cut.groups():
+        for (a, b), forward in half.groups():
             options = dict(forward=forward)
             chest, share, step = float(forward), b - a, int(g.rng.integers(1 << 30))
             inner = drape(g.skull, half, side, np.random.default_rng(step), lift=-6, share=.93, curl=min(cut.curl, 0),
@@ -65,6 +74,8 @@ def loose(g, name):
                         start=(.12, .32), emerge=lift - 2, chest=chest)
         if cut.bangs:
             bangs(g, cut, side)
+        if half.tendrils:
+            tendrils(g, half, side)
     if cut.fringe:
         height, half, sweep, rough = cut.fringe
         sheet = fringe(g.skull, height, half, sweep)
