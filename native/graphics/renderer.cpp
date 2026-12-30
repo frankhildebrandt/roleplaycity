@@ -154,6 +154,8 @@ class Renderer {
     void rainbow(float strength) { frame.rainbow = strength; }
     void snow(float depth) { frame.snow = depth; }
     void mood(const Vector4& glow, const Vector4& after, float ripples) { frame.setMood(glow, after, ripples); }
+    // The reference shows the sky on a hot road, but its lens does not bend the picture.
+    void heat(float strength, float ground, const std::vector<rpc::HotAir>&) { frame.heat = {strength, ground}; }
     void lightning(float x, float z, float light) { frame.storm = {x, z, light, frame.storm.w}; }
 
     // Lamps in the open carry farther and show a halo.

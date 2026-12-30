@@ -411,6 +411,22 @@ Gemessen bei 2.560 × 1.600 Pixeln mit allen übrigen Effekten in der Voreinstel
 | Nasses Fenster aus 2 m | 66 ms | +1,8 ms |
 | Nullmessung, beide Male mit Effekt | 57 ms | +0,3 ms |
 
+### Hitzeflimmern
+
+An sonnigen Tagen flirrt zwischen etwa zehn und zwei Uhr die Luft über Asphalt, Pflaster und Sand. Weit entfernte Häuser verziehen sich um wenige Bildpunkte. Ganz flach gesehen spiegelt die Straße voraus den Himmel wie eine Pfütze, die beim Näherkommen verschwindet. Hinter dem Auspuff laufender Verbrenner und über Schornsteinen mit Feuer darunter flirrt es auch aus der Nähe und nachts. Wolken, Nebel und nasser Boden beenden die Hitze am Mittag, Regen und Sturm auch die Schwaden. Wem das Flirren unangenehm ist, schaltet es mit **O → Welt → Hitzeflimmern** ab.
+
+[heat.lua](../games/linden/environment/heat.lua) berechnet die Stärke aus der gemeinsamen Uhr und dem Wetter, deshalb haben alle Spieler denselben Mittag. [heat](../games/linden/scenery/heat/init.lua) schaut viermal in der Sekunde nach, wie viel heißer Boden in Blickrichtung liegt, und sucht die acht nächsten Auspuffe und Schornsteine. Auspuffe zählen bis 30 m Entfernung, Schornsteine bis 55 m:
+
+```lua
+renderer:heat(strength, ground, {x, y, z, dx, dy, dz, width, power})
+```
+
+`ground` ist die Höhe des heißen Bodens. Jede Schwade hat acht Zahlen: Ort, Weg, Breite und Kraft. [post_heat.glsl](../shaders/post_heat.glsl) verschiebt das fertige Bild, erst nach TAA, damit sich keine Schlieren sammeln. Über heißem Boden bleibt bis 28 m Entfernung alles ruhig, eine Schwade bewegt nur, was hinter ihr liegt. An den Kanten naher Dinge setzt die Verschiebung aus, sonst zöge sie deren Farbe mit. In der Außenansicht entfallen Schwaden zwischen Kamera und Figur. Das HUD kommt erst danach ins Bild. Die Spiegelung auf der Straße steht in [mirage.glsl](../shaders/mirage.glsl). Die OpenGL-Referenz zeigt nur sie.
+
+Ohne heiße Luft bekommt der Renderer nichts gemeldet, dann bleibt im Shader nur die Abfrage. Fünf Läufe in `kai-mittag` bei 2.560 × 1.600 Pixeln, abwechselnd mit und ohne den Effekt gemessen, ergaben Unterschiede zwischen −4,0 und +2,3 ms bei 32 bis 70 ms Bildzeit. Die GPU war gedrosselt, nebenher rechneten andere Programme. Im Regen, wo der Effekt nichts zeichnet, wichen die beiden Werte um bis zu 1,9 ms ab. Der Aufwand geht in dieser Streuung unter, eine genauere Zahl braucht einen freien Rechner.
+
+Der Test [`shimmer`](../tests/shimmer.lua) prüft das Bild, `test heat` Uhrzeit, Wetter und Orte.
+
 ### Spuren am Boden
 
 Mit **O → Welt → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
@@ -535,7 +551,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/confusion.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen sowie Spuren am Boden aus.
+**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern sowie Spuren am Boden aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -609,6 +625,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `bodywork` prüft, dass Regen und Schmutz außen liegen und nicht im Innenraum, dass Wasser läuft und auf trocknendem Lack stehen bleibt, dass Schrift lesbar bleibt und aus 30 m nichts flimmert.
 - `raindrops` prüft, dass Tropfen die Sicht mit und ohne HDR nur dort bedecken, wo kein Wischer war, dass sie nach dem Regen stehen bleiben, von beiden Seiten eines Schaufensters zu sehen sind und unter Dächern und auf fernen Scheiben fehlen. `test wipers` prüft Takt, Dach und Maße der Wischer.
 - `bokeh` prüft, dass eine kleine Lampe zu einer runden, lückenlosen Scheibe wird, die zur Ecke hin schmaler ist und mit TAA ruhig steht, dass eine scharfe Platte keinen Saum bekommt und dass der Rand einer unscharfen Platte davor nach beiden Seiten ausläuft.
+- `shimmer` prüft, dass sich über heißer Straße nur Fernes bewegt, eine Schwade nur verzieht, was hinter ihr liegt, eine nahe Platte ihren Rand behält, die Straße nur weit voraus spiegelt und mit TAA nichts zurückbleibt.
 - `penumbra` prüft, dass der Schatten eines Bretts mit dessen Höhe weicher wird, dicht darunter scharf bleibt, ohne Ringe verläuft und beim Wechsel der Schattenlage gleich breit bleibt.
 - `window_light` prüft, dass ein beleuchtetes Fenster den Boden davor in seiner Farbe erhellt, nicht aber hinter der Wand, am Tag oder neben einer dunklen Scheibe, und dass sich beim Gehen nichts ändert.
 - `snow` prüft, dass Schnee auf offenem Boden und auf Kisten liegt, nicht an Wänden, unter Dächern oder auf gefahrenen Autos, dass eine dünne Decke Lücken hat, Flocken langsam fallen und das Bild ohne Winter gleich bleibt.

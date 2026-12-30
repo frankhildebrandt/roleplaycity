@@ -6,7 +6,7 @@ Vertexdaten ihre Plätze. `bindings.txt` enthält genau einen Eintrag je Dateina
 
 ## Programme und Uniforms
 
-Die Tabellen nennen die Größen in Byte. `Frame` belegt 2112 Byte in Slot 0 der jeweiligen
+Die Tabellen nennen die Größen in Byte. `Frame` belegt 2144 Byte in Slot 0 der jeweiligen
 Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 
 | Vertex | Fragment | Vertex-Uniforms | Fragment-Uniforms | Ziel |
@@ -48,7 +48,7 @@ Stufe. Steht `Draw` allein, liegt er in Slot 0, nach `Frame` in Slot 1.
 | screen.vs | smaa_edges.fs, smaa_weights.fs | keine | Draw 16 | RG8_UNORM und RGBA8_UNORM, nur mit SMAA |
 | screen.vs | smaa_blend.fs | keine | Draw 16 | dasselbe Format wie film.fs, danach post.fs |
 | screen.vs | temporal.fs | keine | Draw 16 | RGBA16_FLOAT in Fenstergröße, danach post.fs, nur mit TAA |
-| screen.vs | post.fs | keine | Draw 224 | RGBA8_UNORM, Alpha unter 1 steht für Licht über Weiß |
+| screen.vs | post.fs | keine | Draw 544 | RGBA8_UNORM, Alpha unter 1 steht für Licht über Weiß |
 | screen.vs | present.fs | keine | Draw 16 | Fenster als RGBA16_FLOAT, linear, nur auf einem HDR-Display |
 | screen.vs | depth.fs | keine | keine | einzelne Kachel im Tiefenatlas |
 | ink.vs | ink.fs | Draw 64 | Draw 16 | HUD oder Schilder |
@@ -220,6 +220,11 @@ ist die Lichtrichtung im Blickraum, `int rayCount` bei 156 die Kontaktqualität 
 `int antialias` bei 160 die Kantenbehandlung: 0 keine, 1 FXAA, 2 Nachschärfen nach TAA. `bool glowing` bei 172 schaltet den
 Anteil über Weiß im Alphakanal ein. Der Shader rechnet mit nach oben wachsendem Y
 und berücksichtigt für die Kontaktnormalen die umgekehrte Bildschirmableitung.
+
+Für heiße Luft folgen ab 224 `rayRight`, `rayUp` und `rayForward`, der Blickstrahl durch das Bild in Weltachsen.
+In ihrem vierten Wert stehen die Stärke, die Höhe des Auges über dem Boden und die Zeit. `columns` bei 272 enthält
+je Schwade zwei Vektoren, `int columnCount` bei 528 die Anzahl. Sind Stärke und Anzahl 0, liest der Shader nichts davon.
+`heat` am Ende von `Frame` trägt Stärke und Bodenhöhe für die Spiegelung auf der Straße.
 
 ## Bewegung und gesammelte Bilder
 

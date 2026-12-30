@@ -49,6 +49,7 @@ layout(std140) uniform Frame {
     float snow;             // depth of the snow on open ground from 0 to 1. Any of it means that it is cold
     vec4 moon;              // direction to the moon, its light as a share of a full one high in the sky
     float raindrops;        // one when rain leaves drops on clear panes
+    vec2 heat;              // strength of the hot air above the ground, height of that ground
 };
 
 // The weather at the place that is drawn, see visitWeather(). It starts out as the one around the viewer.

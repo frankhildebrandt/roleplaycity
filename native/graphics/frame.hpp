@@ -51,6 +51,7 @@ struct Frame {
     float rainbow, milky, snow;
     alignas(sizeof(Vector4)) Vector4 moon;
     alignas(sizeof(Vector4)) float raindrops;
+    alignas(sizeof(Vector2)) Vector2 heat{};
 
     // Unless somebody places the moon, it is full and stands opposite the sun.
     void setSun(Vector4 toSun) {
@@ -59,13 +60,14 @@ struct Frame {
         milky = 0;
     }
 
-    // Without weather fronts every place shares the weather of the viewer.
+    // Without weather fronts every place shares the weather of the viewer. The air stays cool until heat() follows.
     void setWeather(Vector4 here, float thunder) {
         weather = baseWeather = seaWeather = here;
         storm = {0, 0, 0, thunder};
         baseThunder = thunder;
         frontCount = seaFronts = 0;
         rainbow = snow = 0;
+        heat = {};
         setMood({0.55f, 0.16f, 0.03f, 0}, {}, 0);
     }
     // The light of the hour from games/linden/environment/mood.lua. The one above is the same on all days.

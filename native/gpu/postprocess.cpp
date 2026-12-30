@@ -119,12 +119,26 @@ void PostProcess::camera(Vector3 eye, Vector3 sun, Matrix view, Matrix projectio
     previous = current;
 }
 
+void PostProcess::warm(const Frame& frame) {
+    const auto columns = std::exchange(rising, {});
+    if (!hasCamera || (frame.heat.x <= 0 && columns.empty())) return;
+    const ViewRays rays(*current);
+    draw.right = rays.right;
+    draw.up = rays.up;
+    draw.forward = rays.forward;
+    draw.heat = frame.heat.x;
+    draw.eyeAbove = frame.eye.y - frame.heat.y;
+    draw.phase = std::fmod(frame.time, 20 * PI);
+    for (const auto& air : columns) draw.rising.add(air, frame.eye, *current);
+}
+
 bool PostProcess::render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const Surfaces& seen) const {
-    static_assert(sizeof(Draw) == 224 && offsetof(Draw, cameraProjection) == 0 &&
+    static_assert(sizeof(Draw) == 544 && offsetof(Draw, cameraProjection) == 0 &&
                   offsetof(Draw, previousClip) == 64 && offsetof(Draw, lens) == 128 &&
                   offsetof(Draw, lightDirection) == 144 && offsetof(Draw, rayCount) == 156 &&
                   offsetof(Draw, edges) == 160 && offsetof(Draw, lightBlur) == 164 &&
-                  offsetof(Draw, entranced) == 168 && offsetof(Draw, glowing) == 172 && offsetof(Draw, trance) == 176);
+                  offsetof(Draw, entranced) == 168 && offsetof(Draw, glowing) == 172 && offsetof(Draw, trance) == 176 &&
+                  offsetof(Draw, right) == 224 && offsetof(Draw, phase) == 268 && offsetof(Draw, rising) == 272);
     const SDL_GPUTextureSamplerBinding inputs[]{{picture, program.linear.get()},
                                                 {seen.depth, program.nearest.get()}};
     const std::span<const std::byte> uniforms[]{uniform(draw)};
@@ -164,6 +178,7 @@ void PostProcess::finish(const Frame& frame, Beams& beams, const Skyline& skylin
         resetHistory();
         return;
     }
+    warm(frame);
     if (film.light()) develop(frame, beams, skyline, hasCamera ? seen : Surfaces{});
     auto* sharp = focused(seen);
     auto* picture = smoothed(sharp, seen);

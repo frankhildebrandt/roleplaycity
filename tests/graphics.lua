@@ -91,6 +91,7 @@ if arg[2] == "raindrops" then return require("tests.raindrops") end
 if arg[2] == "cloth" then return require("tests.cloth") end
 if arg[2] == "drift" then return require("tests.drift_graphics") end
 if arg[2] == "bokeh" then return require("tests.bokeh") end
+if arg[2] == "shimmer" then return require("tests.shimmer") end
 if arg[2] == "tracks" then return require("tests.tracks") end
 if arg[2] == "puffs" then return require("tests.puffs") end
 if arg[2] == "highlights" then return require("tests.highlights") end

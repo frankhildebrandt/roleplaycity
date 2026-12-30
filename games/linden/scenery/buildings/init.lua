@@ -41,6 +41,11 @@ function Buildings.flue(b)
     return b.x + b.facing * x, b.y + b.h + 0.1, b.z + b.facing * z
 end
 
+-- About every fourth chimney has a fire below it.
+function Buildings.heated(b)
+    return math.floor(b.seed / 5) % 4 == 0
+end
+
 function Buildings.label(fonts, b, x, z)
     if b.kind == "frontage" or (b.kind == "terrace" and b.name) then return Coastline.label(fonts, b, x, z) end
     local sign = signs[b.kind]

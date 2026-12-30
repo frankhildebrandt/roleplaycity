@@ -6,6 +6,7 @@
 #include "film_settings.hpp"
 #include "frame.hpp"
 #include "grade.hpp"
+#include "hot_air.hpp"
 #include "looking_glass.hpp"
 #include "spots.hpp"
 #include "objects.hpp"
@@ -206,6 +207,15 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("rainbow", &Renderer::rainbow);
     renderer.set_function("snow", &Renderer::snow);
     renderer.set_function("moon", &Renderer::moon);
+    // Strength of the hot air above the ground and its height, then eight numbers per column: place, way, width, power.
+    renderer.set_function("heat", [](Renderer& renderer, float strength, float ground, const sol::table& numbers) {
+        std::vector<HotAir> columns(numbers.size() / 8);
+        for (std::size_t i = 1; auto& air : columns) {
+            const auto next = [&] { return numbers.raw_get<float>(i++); };
+            air = {{next(), next(), next()}, {next(), next(), next()}, next(), next()};
+        }
+        renderer.heat(strength, ground, std::move(columns));
+    });
     // Light around the low sun and haze, light on high clouds and their cover, share of flakes, see frame.glsl.
     renderer.set_function("mood", [](Renderer& renderer, const sol::table& numbers) {
         const auto at = [&](int i) { return numbers.get<float>(i); };

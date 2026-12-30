@@ -9,6 +9,7 @@
 #include "gpu/targets.hpp"
 #include "gpu/temporal.hpp"
 #include "graphics/antialias.hpp"
+#include "graphics/hot_air.hpp"
 #include "graphics/post_camera.hpp"
 #include "graphics/trance.hpp"
 
@@ -16,6 +17,8 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace rpc::gpu {
 class PostProcess {
@@ -36,6 +39,8 @@ class PostProcess {
     // The picture of the last frame for smooth surfaces, or nothing after a cut.
     SDL_GPUTexture* echo() { return active ? film.echo().recall() : nullptr; }
     void trance(const Trance& seen) { altered = seen; }
+    // Columns of hot air for the next frame. The air above the ground comes with the frame.
+    void heat(std::vector<HotAir> columns) { rising = std::move(columns); }
     bool begin(float motion, float blur, float focus, int quality, float seconds);
     SDL_GPUTexture* target() const {
         if (!active) return nullptr;
@@ -80,6 +85,13 @@ class PostProcess {
         Edges edges = Edges::keep;
         Uint32 lightBlur = 0, entranced = 0, glowing = 0;
         alignas(16) Trance trance;
+        Vector3 right;
+        float heat;
+        Vector3 up;
+        float eyeAbove;
+        Vector3 forward;
+        float phase;
+        alignas(16) HotAirView rising;
     };
 
     // Light beyond white needs finer steps just below it than eight bits have.
@@ -90,6 +102,8 @@ class PostProcess {
     // Return the finished picture without jagged edges.
     SDL_GPUTexture* smoothed(SDL_GPUTexture* picture, const Surfaces& seen);
     void develop(const Frame& frame, Beams& beams, const Skyline& skyline, const Surfaces& seen);
+    // Tell the lens where hot air bends the picture. Without a camera it stays still.
+    void warm(const Frame& frame);
     bool render(SDL_GPUTexture* output, SDL_GPUTexture* picture, const Surfaces& seen) const;
 
     Program program;
@@ -107,6 +121,7 @@ class PostProcess {
     Draw draw{};
     Contacts contacts;
     std::optional<Trance> altered;
+    std::vector<HotAir> rising;
     float dt{};
     bool active{}, hasCamera{};
 };

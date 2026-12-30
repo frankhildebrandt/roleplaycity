@@ -13,7 +13,7 @@ for _, r in ipairs(Plan.roads) do
 end
 
 -- Everything on the loaded tiles that gives off smoke or steam. Six numbers for each: place, colour, power and the
--- width of the opening. Cells and venues can bring their own list. About every fourth chimney has a fire below it.
+-- width of the opening. Cells and venues can bring their own list.
 return function(tiles)
     local list = {}
     local function add(x, y, z, color, power, width)
@@ -27,7 +27,7 @@ return function(tiles)
         known(cell.plumes)
         for _, b in ipairs(cell.buildings or {}) do
             local x, y, z = Buildings.flue(b)
-            if x and math.floor(b.seed / 5) % 4 == 0 then add(cell.x + x, y, cell.z + z, 0xc4c5c6, 0.34, 0.5) end
+            if x and Buildings.heated(b) then add(cell.x + x, y, cell.z + z, 0xc4c5c6, 0.34, 0.5) end
         end
         for _, cover in ipairs(covers) do
             if owns(cell, cover) then add(cover.x, height(cover.x, cover.z), cover.z, 0xf1f3f4, 0.32, 0.5) end

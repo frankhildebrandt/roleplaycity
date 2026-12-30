@@ -21,6 +21,7 @@ function Scene.new(world, style, fonts, loading)
         renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
+        heat = style.scenery.heat and style.scenery.heat.new(),
         wake = style.scenery.wake and style.scenery.wake.new(),
         moorings = style.scenery.moorings and style.scenery.moorings.new(),
         shadows = Shadows.new(style.shadowSize),
@@ -292,6 +293,9 @@ function Scene:render(player, actors, camera, time, guides)
     self:lights(climate)
     if self.interior then self.interior:lights(renderer) end
     self:steam()
+    if self.heat and self.graphics and self.graphics.heat and not camera.overview then
+        self.heat:update(renderer, self.world, self.tiles.loaded, player, camera, time)
+    end
     self:portray()
     if self.marks and self.graphics and self.graphics.film.tracks then
         self.marks:update(renderer, self.world, actors, self.avatars, camera.eye, time)

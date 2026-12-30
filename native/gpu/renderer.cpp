@@ -225,6 +225,11 @@ class Renderer {
     void mood(const Vector4& glow, const Vector4& after, float ripples) {
         scene().frame.setMood(glow, after, ripples);
     }
+    // Let the air above hot ground and in these columns shimmer, once per frame after atmosphere().
+    void heat(float strength, float ground, std::vector<HotAir> columns) {
+        scene().frame.heat = {strength, ground};
+        scene().post.heat(std::move(columns));
+    }
     // The light of a flash above this place, once per frame after atmosphere().
     void lightning(float x, float z, float light) {
         scene().frame.storm = {x, z, light, scene().frame.storm.w};

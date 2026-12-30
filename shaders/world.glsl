@@ -44,6 +44,7 @@ vec3 position;
 #include "swash.glsl"
 #include "wind.glsl"
 #include "weather.glsl"
+#include "mirage.glsl"
 #include "spray.glsl"
 #include "surroundings.glsl"
 #include "sheen.glsl"
@@ -276,6 +277,8 @@ void main() {
         vec3 image = mirror(ray, n.xz * vec2(0.10, 0.22), 1.4 - film, dist) * mix(0.35, 1.0, open);
         rgb = mix(rgb, image, film * wetFresnel(dot(n, v)));
     }
+    if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72)
+        rgb = mix(rgb, withEcho(skyMirror(reflect(-v, facet), 0.0), reflect(-v, facet), 0.02), paving * mirage(dot(facet, v)));
     if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
     bool furnished = tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;

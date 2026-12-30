@@ -27,6 +27,7 @@ local levels = {
     milkyway    = {1, 2, 2, 2},
     raindrops   = {1, 2, 2, 2},
     drift       = {1, 2, 2, 2},
+    heat        = {1, 2, 2, 2},
     billows     = {1, 2, 2, 2},
     sunrays     = {1, 2, 2, 2},
     textures    = {1, 1, 1, 1},

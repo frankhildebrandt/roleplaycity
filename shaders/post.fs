@@ -56,10 +56,16 @@ vec3 colorAt(vec2 uv) {
 #include "post_contacts.glsl"
 #include "post_lens.glsl"
 #include "post_trance.glsl"
+#ifdef RPC_GPU
+#include "post_heat.glsl"
+#endif
 
 void main() {
     vec2 size = vec2(textureSize(texture0, 0));
     vec2 uv = entranced ? tranceUV(fragTexCoord, size.x / size.y) : fragTexCoord;
+#ifdef RPC_GPU
+    if (heatStrength > 0.0 || columnCount > 0) uv = heatUV(uv, size);
+#endif
     vec3 position = viewPosition(uv);
     float shade = rayCount > 0 ? contactShadow(position) : 0.0;
     vec3 color = lensColor(uv, position, size) * (1.0 - shade);
