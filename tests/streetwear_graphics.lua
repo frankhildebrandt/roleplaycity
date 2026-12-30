@@ -64,13 +64,13 @@ if lookbook then
     local font = require("engine.client.fonts").new()
     local UI = require("games.linden.ui.panel")
     local swapped = arg[4] == "swap"
-    Studio.sheet(renderer, swapped and "Streetwear-swap" or "Streetwear", 5, 3, function(p, i)
+    Studio.sheet(renderer, swapped and "Streetwear-swap" or "Streetwear", 4, 4, function(p, i)
         local look = Look.decode(Templates.codes[first+i])
         if swapped then look.body = 3 - look.body end
         p.state.look = Look.encode(look)
         local scale = look.body == 1 and 1.075 or 1
         p.yaw, p.id = i%2 == 0 and -0.22 or 0.19, 1
-        return 14.35 * scale, 0.8 * scale, 3
+        return 19.1 * scale, 0.8 * scale, 3
     end, function(i, x, y, w, h)
         local cy = y + h/2 - 43
         local width = font.bold:width(Street[i][1], 23, 0) + 77

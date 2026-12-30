@@ -5,6 +5,7 @@ local Tailoring = require("games.linden.character.tailoring")
 local models = require("games.linden.brands.collections").coats.models
 local klint = require("games.linden.character.klint_coats")
 local Corvane = require("games.linden.character.corvane")
+local street = {}
 local Coats = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -107,6 +108,9 @@ function Coats.cropped(look)
     return short[look.coat] == true
 end
 
+Coats.names[236] = "Blazer mit schwarzem Revers"
+street[236], short[236] = "contrast", true
+
 -- The second angle keeps resting hands outside a flared skirt until the wearer sits down.
 function Coats.runRoom(look)
     local cut = look and look.coat
@@ -124,7 +128,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local closed = Coats.closed[cut]
     if not closed and cut <= 22 then return Tailoring.outer(look, add, parts, "coat") end
     local model = models[cut] or klint[cut]
-    local pack = model and model.pack or (not closed and "open")
+    local pack = model and model.pack or street[cut] or (not closed and "open")
     local library = (pack and "coats-" .. pack .. "-" or "coats-") .. body
     if Corvane.cuts.coat[cut] then
         model = Corvane.cuts.coat[cut]

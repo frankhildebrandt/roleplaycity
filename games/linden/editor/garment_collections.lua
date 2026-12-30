@@ -23,10 +23,10 @@ local function streetwear(catalogue, first, last)
 end
 
 local collections = {
-    coat = Catalogue.coats.groups,
+    coat = streetwear(Catalogue.coats, 236),
     mask = Catalogue.masks.groups,
     headwear = streetwear(Catalogue.hats, 74, 77),
-    shoePair = streetwear(Catalogue.shoes, 257),
+    shoePair = streetwear(Catalogue.shoes, 257, 258),
     top = {
         line("Nachtleben", nil, 43, 54),
         line("Tidenbruch", "Tidenbruch", 55, 62),

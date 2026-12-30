@@ -22,7 +22,7 @@ def covered(outer, inner, heights, case):
 
 def clearance(lib, body, pairs):
     """Test the thick sock cuff inside boots and tall trim inside fitted leggings."""
-    shoes = {i: pair for i, pair in pairs.items() if 39 <= i <= 46 or 149 <= i <= 257}
+    shoes = {i: pair for i, pair in pairs.items() if 39 <= i <= 46 or 149 <= i <= 258}
     if not shoes:
         return
     origin = -lib.bind[lib.joints.index("foot_r"), 12:15].copy()
@@ -36,7 +36,7 @@ def clearance(lib, body, pairs):
             180: 0.211, 181: 0.173, 182: 0.211, 183: 0.211, 186: 0.155, 189: 0.211, 190: 0.211,
             207: 0.211, 209: 0.211, 210: 0.201, 211: 0.211, 212: 0.191, 213: 0.211, 217: 0.173,
             221: 0.163, 225: 0.201, 226: 0.211, 229: 0.211, 233: 0.211, 235: 0.211, 237: 0.211,
-            238: 0.186, 240: 0.181, 243: 0.211, 252: 0.211, 254: 0.211, 256: 0.211}
+            238: 0.186, 240: 0.181, 243: 0.211, 252: 0.211, 254: 0.211, 256: 0.211, 258: 0.186}
     cuffs = {i: np.arange(0.152, top, 0.005) * (1 if body == "male" else 0.903) for i, top in rims.items()}
     hem = np.arange(leggings[0][:, 1].min() + 0.004, 0.19, 0.004)
 

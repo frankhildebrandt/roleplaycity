@@ -15,12 +15,14 @@ Streetwear (79–91), Arbeits- und Wetterjacken (92–103) sowie
 [Jacken der Betriebe](betriebsmode-schnitte.md) (111–113) und sechs Schnitte
 von [Kaimasche](reviermode-schnitte.md) (114–119). Die fünf Häuser am
 [Nordsteg](herrennordsteg.md) ergänzen 26 weitere Schnitte (120–145).
+Der [Blazer mit schwarzem Revers](../scripts/characters/street/blazer.py) (236) behält Kragen,
+Revers und Taschenpatten bei jeder Stofffarbe in Schwarz.
 Die [Passform](jackenpassform.md) berücksichtigt
 Schultern, Taillen und den Platz für die Schicht darunter.
 
 ## Öffnen und schließen
 
-Bei 116 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
+Bei 194 Jacken einschließlich der drei klassischen Modelle erscheint in der Anprobe oder der Garderobe
 eine Schaltfläche an der Figur. Drücke sie oder **V**, um die Jacke zu öffnen
 oder zu schließen. Im Spiel bleibt **V** die Sprechtaste. In der Anprobe und im
 eigenen Kleiderschrank lässt sich der Wechsel wie ein Kleidungswechsel
