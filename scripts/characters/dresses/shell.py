@@ -100,6 +100,16 @@ class Shell:
         self.band(inner, rims[0], trims[0], closed)
         return (*rims, inner)
 
+    def detach(self, start):
+        """Move the panels from the given index on into a rigid part of its own, pinned to the same rows."""
+        part = Shell()
+        part.rows = self.rows
+        part.faces, part.trim = self.faces[start:], self.trim[start:]
+        part.outside = [faces for faces in self.outside if any(faces is panel for panel in part.faces)]
+        self.outside = [faces for faces in self.outside if not any(faces is panel for panel in part.faces)]
+        del self.faces[start:], self.trim[start:]
+        return part
+
     def export(self, model, name, *, draped=False, sparse_detail=False, **fit):
         """Weight the outer faces more strongly so the hidden folds cannot darken a flat patch.
         Sparse detail stores only the trimmed corners wherever they are the minority."""

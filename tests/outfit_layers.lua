@@ -378,6 +378,13 @@ local function trade(body)
     fit(look, "costume24 costumeAccent24 costumeTrim24" .. boots)
     look.costume, look.coat = 1, 1
     fit(look, apron .. boots)
+    local fan = "dress20 danceShorts dressTrim20 dressLegs"
+    look.dress = 20
+    fit(look, fan .. " dressOrnament20" .. boots)
+    for _, coat in ipairs({6, 163}) do
+        look.coat = coat
+        fit(look, fan .. " openCoat" .. coat .. boots)
+    end
 end
 
 for body = 1, 2 do

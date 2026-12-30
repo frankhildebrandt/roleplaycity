@@ -1,4 +1,5 @@
 local Bridal = require("games.linden.character.bridal")
+local Coats = require("games.linden.character.coats")
 local Nightlife = require("games.linden.character.nightlife")
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
@@ -18,6 +19,8 @@ Dresses.names = {
     [57] = "Laubspiel · Bühnenkleid", [58] = "Jawort · Sommerkleid",
     [119] = "Mandarine · Strickkleid", [120] = "Schlagzeile · Bandeau-Mini",
 }
+-- The folded shoulder fan only opens without a jacket or vest above it.
+local ornaments = {[20] = true}
 local street = {[119] = "Mandarin", [120] = "Bandeau"}
 
 -- Metres from the shoulder down to the end of each low neckline.
@@ -86,9 +89,13 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
         fabric.variant = Fabrics.style(look.dressPrint, cut == 119 and 41 or 42) + (look.body - 1) * 32768
     end
     parts.skirt = #parts
-    return Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
+    local legs = Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
         skin(body, rig, "dressTrim" .. name, shape, parts, targets, animated, lowerSkin)
     end)
+    if ornaments[cut] and not Coats.sleeve(look) then
+        add("dressOrnament" .. cut, Fabrics.texture, 15, fabric.color, shape, rig).variant = look.dressPrint
+    end
+    return legs
 end
 
 return Dresses

@@ -53,7 +53,12 @@ local function fit(look)
     local parts = {{color = 0xe9c5af}}
     local targets = {shape = look.build .. look.fitness}
     Torso.bind(targets, look)
+    local ornament
     local function add(name, file, kind, color, shape, rig)
+        if name:find("dressOrnament", 1, true) then
+            ornament = {name = name, color = color}
+            return ornament
+        end
         assert(name == (#parts == 1 and "dress" .. model or "danceShorts") and shape == targets.shape)
         local body = look.body == 1 and "male" or "female"
         local cut = name ~= "danceShorts" and look.dress
@@ -68,6 +73,9 @@ local function fit(look)
     end
     local legs = Dresses.fit(look, add, parts, targets, animated, function() return texture end)
     assert(#parts == 5 and parts.skirt == 2 and legs == parts[5] and parts[3].variant == 1)
+    assert((ornament ~= nil) == (look.dress == 20))
+    assert(not ornament or ornament.name == "dressOrnament20" and ornament.color == parts[2].color
+        and ornament.variant == look.dressPrint)
     local style = (parts[2].variant - look.dressPrint) / 128
     local finish = look.dress == 119 and 41 or look.dress == 120 and look.dressGraphic == 2 and 42
     assert(style == (finish and finish + (look.body - 1) * 256 or 0))
