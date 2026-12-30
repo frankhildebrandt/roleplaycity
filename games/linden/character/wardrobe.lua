@@ -228,7 +228,7 @@ function Wardrobe.fit(look, ink)
     local tone = complexion[look.skin]
     local skin = body .. tone[1] .. look.age .. ".jpg"
     local function lowerSkin()
-        return surface("layers-" .. skin, look.body, ink, look.studio and 4)
+        return surface("layers-" .. skin, look.body, ink, look.studio and 6)
     end
     -- The stylised torso needs an ink-only mask. Never substitute a skin photograph.
     local function studioMask()

@@ -74,6 +74,7 @@ local details = {
     "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize",
 }
 for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
+for _, key in ipairs(Torso.spacious) do details[#details + 1] = key end
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)

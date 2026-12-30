@@ -98,6 +98,7 @@ local tabs = {
         slider("bustR", "Volumen rechts", "Weniger", "Mehr"),
         slider("liftL", "Höhe links", "Tiefer", "Höher"),
         slider("liftR", "Höhe rechts", "Tiefer", "Höher"),
+        slider("bustGap", "Brustabstand", "Eng", "Weit"),
         slider("cleavage", "Falte im Ausschnitt", "Dezent", "Ausgeprägt"),
     }, {
         title = "Silhouette",

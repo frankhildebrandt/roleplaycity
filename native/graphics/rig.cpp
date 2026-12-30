@@ -52,7 +52,8 @@ class Rig {
                                         weights.get_or("bust", 0.0f), weights.get_or("neckline", 0.0f),
                                         weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
                                         weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f),
-                                        weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f)};
+                                        weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f),
+                                        weights.get_or("gather", 0.0f), weights.get_or("sculpted", 0.0f)};
             const rpc::FigureShape figure{
                 weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
                 weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),

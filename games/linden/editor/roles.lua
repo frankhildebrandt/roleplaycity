@@ -20,7 +20,7 @@ collect("Herren", require("games.linden.editor.roles.herren"))
 collect("Streetwear", require("games.linden.editor.roles.street"))
 
 local base = {lower = true, lowerColor = true, lowerPrint = true, bra = true, braColor = true, braPrint = true,
-              briefs = true, briefsColor = true, briefsPrint = true}
+              braLift = true, braGather = true, briefs = true, briefsColor = true, briefsPrint = true}
 
 -- Start from the wearer's own measurements and undergarments, even when switching between full outfits.
 function Roles.fit(source, index)

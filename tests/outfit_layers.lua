@@ -197,10 +197,10 @@ local function studio(look)
     duty.swim, duty.costume, duty.bottom, duty.stockings = 8, 18, 2, 3
     assert(fit(duty, "trim1 duty1 dutyTrousers shoes03").reader)
     duty.studio, duty.bra, duty.briefs, duty.braColor, duty.briefsPrint = true, 3, 7, 6, 8
-    local expected = "torso17 arms waist5 briefs5 legs5 feet"
+    local expected = "torsoBare arms waist5 briefs5 legs5 feet"
     local worn = fit(duty, expected)
     assert(worn.feet.kind == 1 and worn.feet.mesh.ankle == 0 and worn.legs5.kind == 1)
-    assert(worn.torso17.kind == 17 and worn.arms.kind == 17 and worn.waist5.kind == 17)
+    assert(worn.torsoBare.kind == 1 and worn.arms.kind == 1 and worn.waist5.kind == 1)
     assert(duty.bra == 3 and duty.briefs == 7 and duty.braColor == 6 and duty.briefsPrint == 8)
     look.studio, look.swim, look.gloves = true, 8, 4
     local cover = fit(look, expected)
@@ -210,14 +210,15 @@ local function studio(look)
     look.outfit, look.trousers, look.bra, look.briefs = 8, 8, 17, 5
     look.braColor, look.braPrint, look.briefsColor, look.briefsPrint = 12, 4, 16, 7
     local chosen = fit(look, expected)
-    assert(chosen.torso17.mesh ~= cover.torso17.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
+    assert(chosen.torsoBare.kind == 1)
+    assert(chosen.torsoBare.mesh ~= cover.torsoBare.mesh and chosen.briefs5.mesh ~= cover.briefs5.mesh)
     look.picking = true
     local pick = fit(look, expected)
-    assert(pick.torso17.mesh == cover.torso17.mesh and pick.briefs5.mesh == cover.briefs5.mesh)
+    assert(pick.torsoBare.mesh == cover.torsoBare.mesh and pick.briefs5.mesh == cover.briefs5.mesh)
     look.picking = nil
     look.briefs = 1
-    worn = fit(look, "torso17 arms waistShorts shorts legs feet")
-    assert(worn.waistShorts.kind == 17 and worn.waistShorts.mesh.back == 1)
+    worn = fit(look, "torsoBare arms waistShorts shorts legs feet")
+    assert(worn.waistShorts.kind == 1 and worn.waistShorts.mesh.back == 1)
 end
 
 -- Only the mascot is visible. The saved outfit returns when the wearer changes.

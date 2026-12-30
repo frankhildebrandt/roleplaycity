@@ -7,6 +7,7 @@ local Costumes = require("games.linden.character.costumes")
 local Outfit = require("games.linden.character.outfit")
 local Pieces = require("games.linden.character.separates")
 local Stockings = require("games.linden.character.stockings")
+local Torso = require("games.linden.character.torso")
 local Dressing = {}
 
 local complete = {dress = true, costume = true, swim = true}
@@ -152,6 +153,7 @@ function Dressing.available(look, key)
     if key == "shoePattern" then return look.shoeCut == 257 end
     if key == "boxerPattern" then return look.bottom == 176 end
     if key == "dressGraphic" then return look.dress == 120 end
+    if key == "corsetFit" then return Torso.corsetTop(look.top) end
     return true
 end
 
