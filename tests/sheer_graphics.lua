@@ -66,6 +66,17 @@ local views = {
         end)
         return 4.6, body == 1 and 0.85 or 0.8
     end},
+    -- All shapes of the bare-torso Studiocover (bra 14), front and back.
+    studio = {7, 2, function(p, i)
+        p.yaw = i > 7 and 2.8 or p.yaw
+        figure(p, function(look)
+            look.top, look.bottom, look.trousers = 1, 1, 8
+            look.bra, look.braColor, look.braCloth = 14, 9, 1
+            look.braChestCover = (i - 1) % 7 + 1
+            look.briefs, look.briefsColor = 5, 9
+        end)
+        return 3.2, 1.12
+    end},
     -- All shapes of the lining, from the front and the back.
     formen = {7, 2, function(p, i)
         p.yaw = i > 7 and 2.8 or p.yaw

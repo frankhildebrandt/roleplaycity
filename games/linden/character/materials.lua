@@ -136,10 +136,17 @@ function Materials.stage(look, slot)
     return cloth == cloths[1] and slot == "top" and thin[look.top] and 3 or cloth.stage or 1
 end
 
+-- A female Studiocover (bra 14) set to "Nur Brustwarze" (7) renders directly on bare skin.
+function Materials.studioCover(look)
+    return look.body == 2 and look.bra == 14 and look.braChestCover == 7
+end
+
 -- One byte carries the cloth in its low five bits and the step of the slider above them.
 function Materials.dress(look, worn, below)
     for slot, part in pairs(worn) do
         local stage = Materials.stage(look, slot)
+        local cover = slot == "bra" and Materials.studioCover(look)
+        if cover and stage == 1 then stage = 2 end
         part.cloth = (look[slot .. "Cloth"] or 1) - 1 + 32 * (stage - 1)
         if stage > 1 then part.texture = below(slot, Materials.open(look, slot)) end
     end

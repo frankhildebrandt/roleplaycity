@@ -36,11 +36,23 @@ void showBelow(inout vec3 base, inout vec3 n, vec3 v) {
     vec4 below = mix(sheerTexel(at, 0.0, 1.0, soft), sheerTexel(at, 1.0, 1.0, soft), side);
     float touch = exp(-gap / 0.016);
     float facing = clamp(dot(n, v), 0.0, 1.0);
+    float bodyHere = mix(front.a, back.a, side);
+    // A shaped studio cover on a bare torso discards everything outside the chosen cover shape.
+    if (bodyHere < 0.5 && rest.y >= 0.88) discard;
     if (holed()) {
-        float bodyHere = mix(front.a, back.a, side);
-        // Where a loose skirt or dress hangs clear of the hips, open holes cut straight through to the legs and scene.
+        // Where a loose skirt or dress hangs clear of the hips: nets and chain mail are fully transparent,
+        // while lace and crochet rest on a light sheer gauze backing (depth-safe screen-space tulle).
         if (bodyHere < 0.5 && sheerness() >= 0.60) {
-            if (threads < 0.35) discard;
+            int cloth = material();
+            if (cloth == FINE_NET || cloth == NET || cloth == WIDE_NET || cloth == CHAIN) {
+                if (threads < 0.35) discard;
+                return;
+            }
+            if (threads < 0.35) {
+                ivec2 px = ivec2(gl_FragCoord.xy) & 1;
+                if (px.x != px.y) discard;
+                base *= 0.82;
+            }
             return;
         }
         fillHoles(base, below.rgb * mix(0.62, 1.0, exp(-gap / 0.05)), facing);

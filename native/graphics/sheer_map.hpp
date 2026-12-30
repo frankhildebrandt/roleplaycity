@@ -17,7 +17,9 @@ class SheerMap {
     static constexpr int side = 256;
     SheerMap();
     // Allow open cloth holes below the waist to cut through to real 3D legs and the background.
-    void allowCutout() { cutout = true; }
+    void allowCutout() { mode = 1; }
+    // Clip a bare-torso studio cover strictly to the chosen cover shape.
+    void allowCover() { mode = 2; }
     // A layer that only covers the front leaves the back view as it is.
     // An optional shape name clips the lining to a smaller cut on the same fitted surface.
     void add(const Silhouette& layer, unsigned int color, bool cloth, bool front = false, const char* shape = nullptr,
@@ -41,7 +43,7 @@ class SheerMap {
               const Mask& mask, bool solid);
     void spread(int view);
     void soften(int view);
-    bool cutout = false;
+    int mode = 0;
     std::vector<Texel> views[2];
 };
 } // namespace rpc

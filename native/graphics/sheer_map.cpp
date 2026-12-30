@@ -193,9 +193,12 @@ Image SheerMap::image() {
             for (int x = 0; x < side; ++x) {
                 const auto& t = views[view][y * side + x];
                 const int at = y * 2 * side + view * side + x;
-                // Fitted garments stay solid. Skirts and dresses keep the bodice and upper thighs solid where no
-                // separate leg mesh exists, and let open hems cut through everywhere else (air and lower legs).
-                const float solid = !cutout || wy >= 0.88f ? 1.0f : (wy < 0.69f ? 0.0f : t.present);
+                // Fitted garments stay solid (mode 0). Skirts and dresses (mode 1) keep the bodice and upper thighs
+                // solid where no separate leg mesh exists, and cut through air and lower legs. Studio covers (mode 2)
+                // keep only the chosen cover shape solid so bare skin shows everywhere around it.
+                float solid = 1.0f;
+                if (mode == 1) solid = wy >= 0.88f ? 1.0f : (wy < 0.69f ? 0.0f : t.present);
+                else if (mode == 2) solid = t.present;
                 pixels[at] = {byte(t.coverage), byte(t.relief), byte(t.depth), byte(solid)};
                 pixels[at + 2 * side * side] = {byte(t.color.x), byte(t.color.y), byte(t.color.z), 255};
             }

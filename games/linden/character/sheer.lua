@@ -19,6 +19,12 @@ local function half(look, slot, swim, plain)
                 color = Fabrics.palette[look[swim .. "Color"] or 1]}
     end
     local cut = look[slot] or 1
+    if slot == "bra" and Materials.studioCover(look) then
+        local shape = Materials.linings.ChestCover[look.braChestCover]
+        return {cut = plain, dye = tone, visible = false, extra = "swimTop" .. shape.cut,
+                rig = Tailoring.rig(look.body), color = dye, front = shape.front,
+                edge = shape.edge and "swimTopEdge" .. shape.cut, shape = shape.shape}
+    end
     if cut > 1 and cut ~= 17 then return {cut = cut, dye = dye, visible = true} end
     return {cut = plain, dye = tone, visible = false}
 end
@@ -93,14 +99,38 @@ end
 -- Tell whether a garment shows the lining of one half, so that choosing its shape makes a difference.
 function Sheer.lined(look, key)
     local slot, chest = Materials.lined[key].slot, Materials.lined[key].half == "ChestCover"
-    if chest and look.body == 1 or Materials.stage(look, slot) == 1 then return false end
+    if chest and look.body == 1 then return false end
+    -- Studiocover (bra 14) always offers its cover shape on a bare upper body, even when opaque.
+    if key == "braChestCover" and look.bra == 14 then return true end
+    if Materials.stage(look, slot) == 1 then return false end
     if foundation[slot] then return true end
     return Materials.open(look, slot) and not occupied(chest and half(look, "bra", "swimTop", 2) or lower(look))
+end
+
+local function coverMap(look, targets, animated)
+    local map = SheerMap.new()
+    map:cover()
+    local shape = Materials.linings.ChestCover[look.braChestCover]
+    local rig = Tailoring.rig(look.body)
+    local function add(name)
+        map:add(rig:part(name, targets, animated), 0xffffff, true, shape.front == true, shape.shape, true)
+    end
+    add("swimTop" .. shape.cut)
+    if shape.edge then add("swimTopEdge" .. shape.cut) end
+    return map
 end
 
 -- All thin garments of one figure share their maps. A map depends on the body and on what lies below.
 function Sheer.fit(slot, worn, look, targets, animated, open)
     local texture = worn[slot].texture
+    if slot == "bra" and Materials.studioCover(look) then
+        local key = table.concat({"cover", look.body, look.build, look.fitness, targets.fitKey, look.braChestCover}, ":")
+        if not maps[key] then
+            local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
+            maps[key] = Surface.new(texture, coverMap(look, fit, animated))
+        end
+        return maps[key]
+    end
     local first = foundation[slot]
     local upper = first and bare(look, 2) or half(look, "bra", "swimTop", 2)
     local under = first and bare(look, 3) or beneath(look, slot, worn)
