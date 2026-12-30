@@ -18,10 +18,12 @@ local function awning(g, x, z, detail, color)
             g:box(u, 2.84, z + s * 0.765, width, 0.066, 1.64, tint, 0, s * 0.35)
         end
         if detail <= 1 then
+            local first = g:vertexCount()
             g:box(u, 2.454, z + 1.515, width, 0.254, 0.06, tint)
             if detail == 0 then
                 g:oval(u, 2.33, z + 1.51, width * 0.504, 0.126, 0.039, 6, tint)
             end
+            g:hem(first, 2.581, 0)
         end
     end
     if detail == 2 then return end

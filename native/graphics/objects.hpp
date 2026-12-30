@@ -1,5 +1,6 @@
 #pragma once
 
+#include "cloth.hpp"
 #include "frustum.hpp"
 #include "glb.hpp"
 #ifdef RPC_GPU
@@ -39,7 +40,7 @@ class StaticModel {
 #endif
     enum MapKind { colorMap, normalMap, finishMap, mapCount };
 
-    explicit StaticModel(const std::string& path);
+    explicit StaticModel(const std::string& path, Cloth cloth = {});
     StaticModel(const StaticModel&) = delete;
     StaticModel& operator=(const StaticModel&) = delete;
     ~StaticModel();
@@ -69,6 +70,7 @@ class StaticModel {
 
   private:
     Glb data;
+    Cloth cloth;
     std::array<Level, 3> levels;
 #ifdef RPC_GPU
     std::unordered_map<const cgltf_image*, gpu::MeshTexture> textures;

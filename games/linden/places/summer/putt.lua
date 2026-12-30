@@ -17,7 +17,9 @@ local function kiosk(k)
         local x, tint = i*0.343, i%2 == 1 and orange or cream
         Cloth.triangle(k,x-0.171,2.603,1.26, x+0.171,2.603,1.26, x+0.171,2.339,1.959,tint)
         Cloth.triangle(k,x-0.171,2.603,1.26, x+0.171,2.339,1.959, x-0.171,2.339,1.959,tint)
-        Cloth.triangle(k,x-0.171,2.339,1.959, x,2.139,1.959, x+0.171,2.339,1.959,tint)
+        k:hem(2.339, function()
+            Cloth.triangle(k,x-0.171,2.339,1.959, x,2.139,1.959, x+0.171,2.339,1.959,tint)
+        end)
     end
     if k.detail > 0 then return end
     for i = 1, 5 do

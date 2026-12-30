@@ -1,5 +1,5 @@
 local Frame = require("games.linden.scenery.coast.frame")
-local Kit = {tri = Frame.tri, tube = Frame.tube}
+local Kit = {tri = Frame.tri, tube = Frame.tube, hem = Frame.hem, flag = Frame.flag}
 Kit.__index = Kit
 local Slope = setmetatable({}, Kit)
 Slope.__index = Slope

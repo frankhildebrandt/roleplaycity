@@ -7,7 +7,9 @@ function Cloth.triangle(k, x,y,z, u,v,w, a,b,c, color)
 end
 
 function Cloth.pennant(k, x, y, z, width, height, color)
-    Cloth.triangle(k, x,y,z, x+width,y-height*0.35,z+0.12, x,y-height,z,color)
+    k:flag(x, z, function()
+        Cloth.triangle(k, x,y,z, x+width,y-height*0.35,z+0.12, x,y-height,z,color)
+    end)
 end
 
 return Cloth

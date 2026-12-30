@@ -79,7 +79,7 @@ function Objects:asset(shape)
     if asset then return asset end
     asset = {shape = shape, drafts = {}, batches = {}, prepared = {}}
     if shape.levels then
-        local ok, model = pcall(StaticModel.new, shape.file)
+        local ok, model = pcall(StaticModel.new, shape.file, shape.cloth)
         if ok then asset.model = model
         elseif self.onerror then self.onerror(shape, model)
         else error(model) end

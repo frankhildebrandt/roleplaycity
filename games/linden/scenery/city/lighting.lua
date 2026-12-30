@@ -50,8 +50,10 @@ function Lighting.line(k, item)
         if i%2 == 1 then
             local tint = flags[(math.floor(i/2)+item.seed)%#flags+1]
             local a, b = u-0.234, v-0.64-i%3*0.048
-            k:tri(x,y,z, a,b,w+0.115, u,v,w, tint)
-            k:tri(x,y,z, u,v,w, a,b,w+0.115, tint)
+            k:hem(math.min(y, v), function()
+                k:tri(x,y,z, a,b,w+0.115, u,v,w, tint)
+                k:tri(x,y,z, u,v,w, a,b,w+0.115, tint)
+            end)
         elseif k.detail < 2 then
             if k.detail == 0 then k:box(x,y-0.067,z, 0.074,0.156,0.074,steel) end
             k:oval(x,y-0.201,z, 0.095,0.121,0.095,4,glass)

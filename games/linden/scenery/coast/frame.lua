@@ -27,6 +27,20 @@ function Frame:tri(x, y, z, u, v, w, a, b, d, color)
         self.x + a*c + d*s, self.y + b, self.z + d*c - a*s, color)
 end
 
+-- What the callback draws hangs below this height and swings across the frame.
+function Frame:hem(top, draw)
+    local first = self.g:vertexCount()
+    draw()
+    self.g:hem(first, self.y + top, -self.yaw)
+end
+
+-- What the callback draws flies from the pole at this place.
+function Frame:flag(x, z, draw)
+    local first = self.g:vertexCount()
+    draw()
+    self.g:flag(first, self.x + x*self.c + z*self.s, self.z + z*self.c - x*self.s)
+end
+
 function Frame:lifeRing(x, y, z)
     local u, v = 0.39, 0
     for i = 1, 12 do

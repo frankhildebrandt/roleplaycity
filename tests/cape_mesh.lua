@@ -18,6 +18,8 @@ local function measure(site, detail)
         assert((b*f-c*e)^2 + (c*d-a*f)^2 + (a*e-b*d)^2 > 1e-12)
         peak, count = math.max(peak,y,v,q), count+1
     end
+    function g:vertexCount() return 0 end
+    function g:flag() end
     if detail < 3 then
         site:draw(g,detail,site.x,site.z)
     else

@@ -4,8 +4,11 @@ in vec3 vertexPosition;
 in vec3 vertexNormal;
 in vec4 vertexColor;
 in vec2 vertexTexCoord;
+in vec2 vertexTexCoord2;
 #include "frame.glsl"
 #include "placement.glsl"
+#include "wind.glsl"
+#include "cloth.glsl"
 #include "cards.glsl"
 out vec3 offset;
 out vec4 tint;
@@ -15,6 +18,7 @@ out vec2 uv;
 // The moving sea would shade its own troughs and clear panes let the light through, so both cast no shadow at all.
 void main() {
     offset = placedPosition();
+    if (isCloth(vertexTexCoord2)) offset += placedSway(offset, time).shift;
     tint = vertexColor;
     uv = vertexTexCoord;
     int tag = surface == 0 ? int(vertexColor.a * 255.0 + 0.5) : 0;

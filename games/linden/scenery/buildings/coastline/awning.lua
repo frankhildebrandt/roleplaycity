@@ -17,8 +17,10 @@ local function strip(k, a, b, back, front, color)
     k:tri(a,3.126,back, b,2.833,front, b,3.126,back, color)
     k:tri(a,3.08,back, b,2.787,front, a,2.787,front, color)
     k:tri(a,3.08,back, b,3.08,back, b,2.787,front, color)
-    hem(k, a, b, front, color)
-    hem(k, b, a, front, color)
+    k:hem(2.794, function()
+        hem(k, a, b, front, color)
+        hem(k, b, a, front, color)
+    end)
 end
 
 local function edge(k, x, a, bottom, b, top, color)
@@ -30,8 +32,10 @@ return function(k, x, z, width, paint, striped)
     local back, front = z+0.125, z+1.395
     if not striped or k.detail == 1 then
         k:box(x,2.962,z+0.761, width,0.076,1.31,paint,0,0.228)
-        k:box(x,2.725,front, width-0.014,0.208,0.055,paint)
-        if k.detail == 0 then k:panel(x,2.66,front+0.042, width-0.04,0.044,cream) end
+        k:hem(2.829, function()
+            k:box(x,2.725,front, width-0.014,0.208,0.055,paint)
+            if k.detail == 0 then k:panel(x,2.66,front+0.042, width-0.04,0.044,cream) end
+        end)
     else
         local n = 2*math.floor(width/0.61)+1
         for i = 1, n do

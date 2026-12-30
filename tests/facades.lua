@@ -61,7 +61,7 @@ end
 local function quay(cell, detail)
     local planes = {}
     local function ignore() end
-    local g = {oval = ignore, tube = ignore}
+    local g = {oval = ignore, tube = ignore, hem = ignore, vertexCount = function() return 0 end}
     function g:plant()
         assert(not self.foliage)
         self.foliage = true

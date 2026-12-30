@@ -77,7 +77,7 @@ local function awning(k, paint)
         k:tri(u,2.668,0.978, v,2.44,1.77, v,2.668,0.978,cloth)
         k:tri(u,2.668,0.978, v,2.668,0.978, v,2.44,1.77,cloth)
         k:tri(u,2.668,0.978, v,2.44,1.77, u,2.44,1.77,cloth)
-        k:box(x,2.361,1.77, 0.326,0.159,0.055,cloth)
+        k:hem(2.44, function() k:box(x,2.361,1.77, 0.326,0.159,0.055,cloth) end)
     end
     for s = -1, 1, 2 do
         k:rod(s*1.72,2.109,1.03, s*1.72,2.439,1.747, 0.026,gold)

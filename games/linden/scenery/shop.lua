@@ -12,7 +12,9 @@ local function awning(g, x, accent)
         local px = x + (i - 6) * stripe
         local color = i % 2 == 0 and cream or accent
         g:box(px, 2.998, 0.995, stripe, 0.066, 1.77, color, 0, 0.243)
+        local first = g:vertexCount()
         g:box(px, 2.671, 1.84, stripe, 0.24, 0.07, color)
+        g:hem(first, 2.791, 0)
     end
     for _, sign in ipairs({-1, 1}) do
         local dx = x + sign * 2.61

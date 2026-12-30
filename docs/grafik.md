@@ -205,7 +205,7 @@ Geprüft ist die Ausgabe auf einem MacBook mit drei Monitoren, mit Metal und mit
 | SMAA | Erkennt Kantenformen und lässt Schrift scharf | 0,66 | 0,66 | 289 | +0,3 ms |
 | TAA | Sammelt mehrere leicht versetzte Bilder, auch Laub und Muster stehen ruhig | 0,79 | 1,33 | 1 | +0,7 bis +0,85 ms |
 
-[temporal.fs](../shaders/temporal.fs) sammelt im Stand bis zu zehn Bilder und in Bewegung drei. Jede Fläche meldet dafür, wo sie im letzten Bild war. Figuren, Fahrzeuge, Türen und Pflanzen im Wind ziehen deshalb nicht nach. Ein Lua-Skript muss dafür nichts tun, [trails.cpp](../native/gpu/trails.cpp) merkt sich die letzte Lage. Auf ruhendem Boden erscheint ein wandernder Schatten etwas verzögert, nach vier Bildern zu 86 Prozent. Wo eine Figur oder ein Auto gerade den Blick freigibt, gilt sofort das neue Bild. Regen und Gischt haben keinen festen Platz und werden kaum gesammelt.
+[temporal.fs](../shaders/temporal.fs) sammelt im Stand bis zu zehn Bilder und in Bewegung drei. Jede Fläche meldet dafür, wo sie im letzten Bild war. Figuren, Fahrzeuge, Türen, Pflanzen und Stoff im Wind ziehen deshalb nicht nach. Ein Lua-Skript muss dafür nichts tun, [trails.cpp](../native/gpu/trails.cpp) merkt sich die letzte Lage. Auf ruhendem Boden erscheint ein wandernder Schatten etwas verzögert, nach vier Bildern zu 86 Prozent. Wo eine Figur oder ein Auto gerade den Blick freigibt, gilt sofort das neue Bild. Regen und Gischt haben keinen festen Platz und werden kaum gesammelt.
 
 **O → Grafik → Renderauflösung** zeichnet die Szene mit 67, 77, 100 oder 150 Prozent der Pixel je Seite. Menüs und die Figur in der Anprobe behalten die volle Auflösung. TAA setzt das kleinere Bild in voller Größe zusammen: Bei 67 Prozent liegt der Fehler mit 1,14 fast so niedrig wie bei FXAA mit allen Pixeln (1,12). FXAA erreicht dort 1,96. Mit 150 Prozent werden die Kanten in jeder Stufe außer SMAA genauer.
 
@@ -486,6 +486,16 @@ Ob ein Platz frei ist, entscheidet das Höhenbild von oben, aus dem auch das Him
 
 Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
 
+### Stoff im Wind
+
+Fahnen, Markisen, Wimpel und Wäsche bewegt dieselbe Bö wie die Pflanzen daneben. Bei Flaute hängt eine Fahne am Mast herunter, im Gewitter steht sie waagerecht und schlägt Wellen. Von einer Markise flattert nur der Behang, Wäsche schwingt als ganzes Tuch an der Leine. Die Bewegung folgt allein aus der gemeinsamen Uhr, dem Ort und dem Wetter. Alle Spieler sehen deshalb dieselbe Welle, ohne dass der Server etwas überträgt.
+
+Jeder Eckpunkt kennt seinen Abstand zur befestigten Kante. Dort ist er null, Mast und Gestell bleiben also stehen. [cloth.glsl](../shaders/cloth.glsl) rechnet daraus im Farbpass und im Schattenwurf dieselbe Bewegung, eigene Meshes je Bild gibt es nicht. Für TAA und Bewegungsunschärfe meldet jeder Punkt auch, wo er im letzten Bild war. Die fernen Schattenlagen behalten den Stoff bis zu ihrer nächsten Aktualisierung, wie er beim Zeichnen hing.
+
+Neue Teile brauchen nur eine Markierung. In gezeichneten Szenen umschließt `k:flag(x, z, function() … end)` alles, was an einem Mast weht, und `k:hem(oben, function() … end)` alles, was unter einer Kante hängt. Importierte Modelle stehen mit einer Zeile in [cloth.lua](../games/linden/placements/cloth.lua). Eine Fahne braucht entlang der Wehrichtung mehrere Unterteilungen, sonst knickt sie. Stoff in Innenräumen bekommt keine Markierung, denn dort weht kein Wind.
+
+120 Fahnen zugleich im Bild kosteten im direkten Wechsel mit stillstehenden Fahnen keine messbare Zeit: Die Unterschiede lagen unter 0,4 ms und fielen mal in die eine, mal in die andere Richtung, bei 640 × 400 Pixeln, allen Effekten, 640 Bildern je Fassung und anderer Last auf dem Rechner. Einen Schalter gibt es deshalb nicht. Der Test [`cloth`](../tests/cloth.lua) prüft Mast, Behang, Wäsche, Schatten und TAA.
+
 ### Ferne Bäume
 
 Jenseits der geladenen Kacheln steht statt eines Baummodells sein Bild auf zwei Dreiecken. Beim Start fotografiert der [Renderer](../native/gpu/portraits.cpp) alle 54 Varianten mit den Shadern der Szene aus acht Richtungen und drei Höhen und behält nur ihre Eigenfarbe. Licht, Schatten, Wetter und Dunst rechnet der [Shader](../shaders/portrait.glsl) in jedem Bild wie bei einem nahen Baum. Die Richtung der Krone zum Licht leitet er aus ihrer runden Form ab, ein zweites Bild dafür ist unnötig.
@@ -587,6 +597,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `snow` prüft, dass Schnee auf offenem Boden und auf Kisten liegt, nicht an Wänden, unter Dächern oder auf gefahrenen Autos, dass eine dünne Decke Lücken hat, Flocken langsam fallen und das Bild ohne Winter gleich bleibt.
 - `rainbow` prüft Winkel und Farbfolge beider Regenbögen und dass sie bei hoher Sonne, nachts, unter Wolken, ohne Regen und vor nahen Häusern fehlen.
 - `night` prüft, dass die beleuchtete Seite des Mondes zur Sonne zeigt, Wolken und Regen ihn verdecken, Sterne beim Drehen der Kamera nicht flimmern, Schatten vom Mond weg zeigen, Neumondnächte hell genug bleiben und die Dämmerung bei keiner Phase springt.
+- `cloth` prüft, dass Fahnen bei Flaute hängen und im Sturm stehen, dass Mast und obere Kanten stillhalten, dass der Schatten mitgeht und dass TAA den Stoff nicht verwischt.
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.
 - `sunrays` prüft, dass die Sonne neben einem Turm durch den Nebel scheint und nicht durch ihn hindurch, dass ein Raum ohne Fenster klar bleibt und dass nichts kriecht.
 - `storm` prüft, dass ein Blitz Boden und Dunst für einen Moment erhellt und das Auge danach nicht dunkler sieht.

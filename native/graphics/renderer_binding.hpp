@@ -57,6 +57,19 @@ inline Trance readTrance(const sol::table& values) {
             {at("red"), at("green"), at("blue"), at("zoom")}};
 }
 
+// The part of an imported model that hangs loose, from a pole or below an edge.
+inline Cloth readCloth(const sol::table& values) {
+    Cloth cloth{.low = values.get_or("low", -INFINITY), .back = values.get_or("back", -INFINITY)};
+    for (const auto& [name, kind] : {std::pair{"flag", Cloth::flag}, {"hem", Cloth::hem}, {"sheet", Cloth::sheet}}) {
+        const auto edge = values.get<sol::optional<float>>(name);
+        if (!edge) continue;
+        cloth.kind = kind;
+        cloth.edge = *edge;
+    }
+    if (cloth.kind == Cloth::none) throw std::invalid_argument("Cloth needs an edge");
+    return cloth;
+}
+
 // Read a flat list with a colour in the fourth place of every row. The rows end up in the order of the list.
 template <std::size_t stride, class Row, class Make> std::vector<Row> readRows(const sol::table& values, Make make) {
     const auto count = values.size();
@@ -69,7 +82,10 @@ template <std::size_t stride, class Row, class Make> std::vector<Row> readRows(c
 }
 
 template <class Renderer> void registerRenderer(sol::state& lua) {
-    lua.new_usertype<StaticModel>("StaticModel", sol::constructors<StaticModel(const std::string&)>(),
+    const auto model = [](const std::string& path, sol::optional<sol::table> cloth) {
+        return std::make_unique<StaticModel>(path, cloth ? readCloth(*cloth) : Cloth{});
+    };
+    lua.new_usertype<StaticModel>("StaticModel", "new", sol::factories(model),
                                   "release", &StaticModel::release, "prepare", &StaticModel::prepare,
                                   "matches", &StaticModel::matches);
     lua.new_usertype<ObjectGroups>("ObjectGroups", sol::constructors<ObjectGroups()>(),

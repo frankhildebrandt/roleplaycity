@@ -24,6 +24,10 @@ function Frame:tube(x, y, z, tx, ty, tz, r, tip, sides, color)
     self.parent:tube(z, y, -x, tz, ty, -tx, r, tip, sides, color)
 end
 
+function Frame:hem(top, draw)
+    self.parent:hem(top, draw, math.pi/2)
+end
+
 -- Keep the site's world-aligned collision box intact. Leave room for sills, steps and flowers.
 function Frame.size(b)
     local w, d = b.w, b.d

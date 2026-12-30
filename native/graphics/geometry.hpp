@@ -1,5 +1,6 @@
 #pragma once
 
+#include "cloth.hpp"
 #include "frustum.hpp"
 #include "grid_indices.hpp"
 #ifdef RPC_GPU
@@ -46,6 +47,8 @@ class Geometry {
     void fern(double x, double y, double z, double seed, double height,
               uint32_t first, uint32_t second, uint32_t third, uint32_t fourth);
     void still();
+    void flag(std::size_t first, float x, float z);
+    void hem(std::size_t first, float top, float heading, Cloth::Kind kind = Cloth::hem);
     void card(Vector3 root, float height, float yaw, int layer);
     static void clearPlants();
     std::size_t triangles() const { return gridIndices.triangles(vertices.size()); }
@@ -64,6 +67,7 @@ class Geometry {
     const Sphere& bounds() const { return sphere; }
 
   private:
+    template <class Mark> void hang(std::size_t first, Mark mark);
     void vertex(Vector3 point, Vector3 normal, Color color);
     void quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint32_t color);
 #ifdef RPC_GPU

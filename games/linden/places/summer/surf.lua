@@ -93,11 +93,13 @@ local function vane(k)
     Cloth.triangle(k,-1.23,6.51,0, -0.696,6.809,0, -0.696,6.211,0,melon)
     Cloth.triangle(k,-1.23,6.51,0, -0.696,6.211,0, -1.597,6.094,0,melon)
     k:ball(0,6.859,0,0.143,C.yellow)
-    for i = 1, 5 do
-        local x = 0.29-(i-1)*0.491
-        k:tube(x,5.808+x*0.153,0, x-0.491,5.808+(x-0.491)*0.153,0,
-               0.334-0.042*i,0.292-0.042*i,8,i%2 == 0 and foam or melon)
-    end
+    k:flag(0.29, 0, function()
+        for i = 1, 5 do
+            local x = 0.29-(i-1)*0.491
+            k:tube(x,5.808+x*0.153,0, x-0.491,5.808+(x-0.491)*0.153,0,
+                   0.334-0.042*i,0.292-0.042*i,8,i%2 == 0 and foam or melon)
+        end
+    end)
     if k.detail == 2 then return end
     k:post(0,0,0, 0.294,0.614,deep,0.217)
     k:rod(0,5.208,-0.878, 0,5.208,0.878, 0.044,deep)

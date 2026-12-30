@@ -35,18 +35,20 @@ function Quay.flag(k, site)
     k:tube(0, -0.16, 0, 0, 7.6, 0, 0.097, 0.048, 7, k.cream)
     k:tube(0, -0.14, 0, 0, 0.83, 0, 0.128, 0.104, 7, navy)
     k:tube(0, 7.56, 0, 0, 7.73, 0, 0.11, 0.067, 6, brass)
-    local x, y, z = 0, 7.35, 0
-    for i = 1, 5 do
-        local u, v, w = i * 0.55, 7.35 - i * 0.063, math.sin(i * 1.65) * 0.23
-        for j, color in ipairs({site.color, k.cream, navy}) do
-            local a, b = y - (j - 1) * 0.48, v - (j - 1) * 0.48
-            k:tri(x,a,z, x,a-0.48,z, u,b,w, color)
-            k:tri(u,b,w, x,a-0.48,z, u,b-0.48,w, color)
-            k:tri(x,a,z, u,b,w, x,a-0.48,z, color)
-            k:tri(u,b,w, u,b-0.48,w, x,a-0.48,z, color)
+    k:flag(0, 0, function()
+        local x, y, z = 0, 7.35, 0
+        for i = 1, 10 do
+            local u, v, w = i * 0.275, 7.35 - i * 0.0315, math.sin(i * 0.825) * 0.23
+            for j, color in ipairs({site.color, k.cream, navy}) do
+                local a, b = y - (j - 1) * 0.48, v - (j - 1) * 0.48
+                k:tri(x,a,z, x,a-0.48,z, u,b,w, color)
+                k:tri(u,b,w, x,a-0.48,z, u,b-0.48,w, color)
+                k:tri(x,a,z, u,b,w, x,a-0.48,z, color)
+                k:tri(u,b,w, u,b-0.48,w, x,a-0.48,z, color)
+            end
+            x, y, z = u, v, w
         end
-        x, y, z = u, v, w
-    end
+    end)
 end
 
 local function container(k, bottom, color)

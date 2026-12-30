@@ -12,6 +12,11 @@ function Probe.new(b, detail, surfaces)
     }, Probe)
 end
 
+-- The wind moves cloth in the shader only, so the marks change nothing here.
+function Probe:vertexCount() return 0 end
+function Probe:flag() end
+function Probe:hem() end
+
 function Probe:point(x, y, z)
     local b = self.b
     local dx, dy, dz = x-b.x, y-b.y, z-b.z

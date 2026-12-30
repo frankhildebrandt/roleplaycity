@@ -23,13 +23,15 @@ function Furniture.banner(g, x, z, detail)
     local u = x + s * 0.68
     local cloth = s == 1 and 0x256961 or 0xa4463b
     g:box(u, 3.66, z, 1.54, 0.075, 0.075, iron)
+    local first = g:vertexCount()
     g:box(u, 2.94, z, 0.98, 1.41, 0.04, cloth)
     g:box(u, 2.34, z, 0.98, 0.072, 0.065, gold)
     g:box(u, 3.03, z, 0.48, 0.48, 0.065, gold, 0, 0, math.pi / 4)
     if detail == 0 then
         g:box(u, 3.03, z, 0.31, 0.31, 0.09, cloth, 0, 0, math.pi / 4)
-        g:oval(u + s * 0.76, 3.66, z, 0.106, 0.106, 0.106, 6, gold)
     end
+    g:sheet(first, 3.64, 0)
+    if detail == 0 then g:oval(u + s * 0.76, 3.66, z, 0.106, 0.106, 0.106, 6, gold) end
 end
 
 return Furniture

@@ -49,6 +49,9 @@ function Surfaces:wallUV(first, x, y, z, w, d)
 end
 function Surfaces:grass() end
 function Surfaces:fern() end
+function Surfaces:flag() end
+function Surfaces:hem() end
+function Surfaces:sheet() end
 Surfaces.oval = Surfaces.add
 
 -- Run the real tile builder with the traces disconnected. Restore the engine before assertions.

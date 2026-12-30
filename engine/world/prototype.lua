@@ -39,7 +39,7 @@ function Prototype.load(id, config)
     end
     return {
         id = id, file = path .. "model.glb", levels = data.levels, blocks = data.blocks,
-        bounds = data.bounds, colliders = data.colliders, seats = config.seats, range = config.range,
+        bounds = data.bounds, colliders = data.colliders, seats = config.seats, range = config.range, cloth = config.cloth,
     }
 end
 

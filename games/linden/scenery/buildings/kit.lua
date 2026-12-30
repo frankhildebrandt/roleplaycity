@@ -25,6 +25,20 @@ function Kit:tri(x, y, z, u, v, w, a, h, c, color)
                b.x + s * a, b.y + h, b.z + s * c, color)
 end
 
+-- What the callback draws hangs below this height. The heading along the hem turns with a turned frame.
+function Kit:hem(top, draw, heading)
+    local first = self.g:vertexCount()
+    draw()
+    self.g:hem(first, self.b.y + top, heading or 0)
+end
+
+-- What the callback draws flies from the pole at this place.
+function Kit:flag(x, z, draw)
+    local first, b = self.g:vertexCount(), self.b
+    draw()
+    self.g:flag(first, b.x + b.facing * x, b.z + b.facing * z)
+end
+
 function Kit:body(w, d, top, color)
     self:box(0, (top - 1.5) / 2, 0, w, top + 1.5, d, color)
     if self.detail <= 1 then self:box(0, -0.5, 0, w + 0.14, 1.92, d + 0.14, Materials.concrete + 0x928678) end

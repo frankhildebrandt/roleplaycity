@@ -43,7 +43,19 @@ void dress(rpc::StaticModel::Part& part, const cgltf_material& material) {
                  material.occlusion_texture.texture ? material.occlusion_texture.scale : 0.0f};
 }
 
-auto upload(const cgltf_primitive& part, bool textured, BoundingBox& box) {
+// The second texture coordinates of the parts that the wind moves.
+std::vector<float> marks(const rpc::Cloth& cloth, const std::vector<float>& vertices) {
+    std::vector<float> held;
+    if (cloth.kind == rpc::Cloth::none) return held;
+    held.reserve(vertices.size() / 3 * 2);
+    for (size_t i = 0; i < vertices.size(); i += 3) {
+        const auto mark = cloth.mark(Vector3{vertices[i], vertices[i + 1], vertices[i + 2]});
+        held.insert(held.end(), {mark.x, mark.y});
+    }
+    return held;
+}
+
+auto upload(const cgltf_primitive& part, bool textured, const rpc::Cloth& cloth, BoundingBox& box) {
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     const auto* index = part.indices;
     if (!base || base->count == 0 || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
@@ -61,12 +73,14 @@ auto upload(const cgltf_primitive& part, bool textured, BoundingBox& box) {
     if (textured)
         uv = rpc::unpack(cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 0), base->count,
                          cgltf_type_vec2);
+    auto held = marks(cloth, vertices);
     Mesh gpu{};
     gpu.vertexCount = static_cast<int>(base->count);
     gpu.triangleCount = static_cast<int>(index->count / 3);
     gpu.vertices = vertices.data();
     gpu.normals = normals.data();
     gpu.texcoords = uv.empty() ? nullptr : uv.data();
+    gpu.texcoords2 = held.empty() ? nullptr : held.data();
     gpu.indices = static_cast<unsigned short*>(MemAlloc(index->count * sizeof(unsigned short)));
     if (!gpu.indices) throw std::bad_alloc();
     if (cgltf_accessor_unpack_indices(index, gpu.indices, sizeof(unsigned short), index->count) !=
@@ -80,14 +94,14 @@ auto upload(const cgltf_primitive& part, bool textured, BoundingBox& box) {
     return rpc::gpu::MeshBuffer(gpu);
 #else
     UploadMesh(&gpu, false);
-    gpu.vertices = gpu.normals = gpu.texcoords = nullptr;
+    gpu.vertices = gpu.normals = gpu.texcoords = gpu.texcoords2 = nullptr;
     return gpu;
 #endif
 }
 } // namespace
 
 namespace rpc {
-StaticModel::StaticModel(const std::string& path) : data(loadGlb(path)) {
+StaticModel::StaticModel(const std::string& path, Cloth cloth) : data(loadGlb(path)), cloth(cloth) {
     if (data->skins_count || data->meshes_count == 0 || data->meshes_count > levels.size())
         throw std::runtime_error("Expected an imported static model in " + path);
 }
@@ -158,7 +172,7 @@ const StaticModel::Level& StaticModel::level(int index) {
         Part part{};
         if (primitive.material) dress(part, *primitive.material);
         const bool textured = std::ranges::any_of(part.images, [](const auto* image) { return image; });
-        part.mesh = upload(primitive, textured, box);
+        part.mesh = upload(primitive, textured, cloth, box);
         parts.push_back(std::move(part));
     }
     bounds = Sphere::around(box);

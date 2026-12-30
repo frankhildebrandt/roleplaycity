@@ -86,6 +86,16 @@ Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit da
 
 Lampenschirme, Schilder und Displays bekommen ein eigenes Material mit **Emission**. Die Farbe ist dieselbe Bilddatei wie bei **Base Color** oder ein fester Farbwert ohne Bild. Eine andere Bilddatei lehnt der Importer ab, weil das Spiel nur ein Farbbild je Material liest. Die Stärke darf bis 16 gehen. Als Anhalt nutzen die Python-Bausätze 1,2 für Displays, 2,2 für Schilder und 4 für Lampen. Die Fläche leuchtet erst, wenn die Laternen angehen, und beleuchtet ihre Umgebung nicht. Dafür gehört ein Licht in den [Lichthaken](grafik.md#lampen).
 
+### Stoff im Wind
+
+Eine Fahne, ein Behang oder ein Laken bewegt sich, sobald die Modell-ID in [cloth.lua](../games/linden/placements/cloth.lua) steht. Alle Maße gelten in Metern des Modells:
+
+- `flag` ist der Rand des Masts. Alles rechts davon weht entlang X.
+- `hem` ist die Oberkante eines leichten Behangs, `sheet` die eines schweren Tuchs. Alles darunter schwingt.
+- `low` und `back` schließen Pfosten und Wand aus, die tiefer oder weiter hinten liegen.
+
+Der Stoff braucht Unterteilungen in seiner freien Richtung, sonst bleibt er steif. Mehr dazu steht unter [Stoff im Wind](grafik.md#stoff-im-wind).
+
 ### Rauheit, Metall und Relief
 
 Alle Angaben sind freiwillig. Ein Material mit Rauheit 1 und Metall 0 bleibt matt. Blender setzt neue Materialien auf Rauheit 0,5, das ergibt im Spiel sichtbaren Glanz. Für matte Stoffe, Putz und Papier den Wert deshalb auf 1 stellen.

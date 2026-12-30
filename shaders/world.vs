@@ -9,6 +9,7 @@ in vec2 vertexTexCoord2;
 #include "placement.glsl"
 #include "sea_waves.glsl"
 #include "wind.glsl"
+#include "cloth.glsl"
 #include "fire_uv.glsl"
 #include "cards.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
@@ -109,6 +110,14 @@ void main() {
         point = moved.xyz;
         tint.a = moved.w;
     }
+    secondary = vertexTexCoord2;
+    if (pass == 0 && isCloth(vertexTexCoord2)) {
+        Sway sway = placedSway(point, time);
+        former += (tracking > 0.0 ? placedSway(point, previousTime).shift : sway.shift);
+        point += sway.shift;
+        normal = leaned(normal, sway);
+        secondary = vec2(0.0);
+    }
     offset = point;
     if (surface == 0 && vertexTexCoord2.y == -4.0) {
         vec2 bend = pass == 0 ? wind(point, time) : vec2(0.0);
@@ -118,7 +127,6 @@ void main() {
         int corner = gl_VertexID % 3;
         uv = vec2(corner == 1, corner == 2);
     }
-    secondary = vertexTexCoord2;
     if (surface == 12 && hearthUV(uv)) {
         vec4 place = placement[2 * gl_InstanceID];
         secondary.x = fract(dot(place.xz, vec2(.173, .317))) * 17.0;

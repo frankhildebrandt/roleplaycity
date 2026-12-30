@@ -1,4 +1,7 @@
+local cloth = require("games.linden.placements.cloth")
+
 return function(objects)
+    for id, loose in pairs(cloth) do objects:define(id, {cloth = loose}) end
     -- An imported manifest with the same ID replaces a draft.
     objects:define("seehaus", {
         draft = {

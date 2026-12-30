@@ -18,10 +18,12 @@ local function windsock(k)
     k:box(x,7.08,z, 0.21,0.26,0.21,0x18ff5b27)
     k:tube(x,6.51,z, x+0.65,6.91,z, 0.044,0.044,4,dark)
     k:tube(x,6.51,z, x+0.65,6.11,z, 0.044,0.044,4,dark)
-    for i = 0, 4 do
-        local u, r, y = x+0.65+i*0.52, 0.4-0.041*i, 6.51-i*i*0.032
-        k:tube(u,y,z, u+0.52,y-(2*i+1)*0.032,z, r,r-0.041,k.detail == 0 and 8 or 5,i%2 == 0 and orange or white)
-    end
+    k:flag(x+0.65, z, function()
+        for i = 0, 4 do
+            local u, r, y = x+0.65+i*0.52, 0.4-0.041*i, 6.51-i*i*0.032
+            k:tube(u,y,z, u+0.52,y-(2*i+1)*0.032,z, r,r-0.041,k.detail == 0 and 8 or 5,i%2 == 0 and orange or white)
+        end
+    end)
 end
 
 function Pad.draw(k)

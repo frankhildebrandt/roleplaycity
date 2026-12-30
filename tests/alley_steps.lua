@@ -5,7 +5,7 @@ local Buildings = require("games.linden.scenery.buildings")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local abs = math.abs
 local function ignore() end
-local mesh = {triangle = ignore, tube = ignore}
+local mesh = {triangle = ignore, tube = ignore, hem = ignore, flag = ignore, vertexCount = function() return 0 end}
 
 -- Check the actual near-model thresholds, including the downhill edge of each stone.
 local function checkPaving(x, y, z, w, h, d)

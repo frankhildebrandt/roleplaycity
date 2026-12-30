@@ -235,6 +235,33 @@ void Geometry::drop(Vector3 place, Vector3 speed, float phase, float life, Color
     }
 }
 
+// Store a mark for every vertex from the first one on. The longest free piece widens the bounds.
+template <class Mark> void Geometry::hang(std::size_t first, Mark mark) {
+    if (first >= vertices.size()) throw std::invalid_argument("No cloth to hang");
+    uv.resize(vertices.size());
+    secondary.resize(vertices.size());
+    for (auto i = first; i < vertices.size(); ++i) {
+        secondary[i] = mark(vertices[i]);
+        sway = std::max(sway, secondary[i].x);
+    }
+}
+
+// Everything since the first vertex flies from the pole at this place.
+void Geometry::flag(std::size_t first, float x, float z) {
+    Vector2 middle{};
+    for (auto i = first; i < vertices.size(); ++i) middle += Vector2{vertices[i].x - x, vertices[i].z - z};
+    const float heading = std::atan2(middle.y, middle.x);
+    const Vector2 along{std::cos(heading), std::sin(heading)};
+    hang(first, [&](Vector3 point) {
+        return Cloth::mark(Cloth::flag, (point.x - x) * along.x + (point.z - z) * along.y, heading);
+    });
+}
+
+// Everything since the first vertex hangs from this height.
+void Geometry::hem(std::size_t first, float top, float heading, Cloth::Kind kind) {
+    hang(first, [&](Vector3 point) { return Cloth::mark(kind, top - point.y, heading); });
+}
+
 #ifdef RPC_GPU
 // Move the triangles that start with a chosen vertex to the back and return how many vertices they have.
 // All ranges share a vertex buffer and one depth draw.
@@ -341,6 +368,13 @@ void bindGeometry(sol::state& lua) {
         return g.plant({x, y, z}, height, flex, key.value_or(0), yaw.value_or(0));
     });
     shape.set_function("still", &Geometry::still);
+    shape.set_function("flag", &Geometry::flag);
+    shape.set_function("hem", [](Geometry& g, std::size_t first, float top, float heading) {
+        g.hem(first, top, heading);
+    });
+    shape.set_function("sheet", [](Geometry& g, std::size_t first, float top, float heading) {
+        g.hem(first, top, heading, Cloth::sheet);
+    });
     shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer) {
         g.card({x, y, z}, height, yaw, layer);
     });
