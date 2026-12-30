@@ -204,8 +204,9 @@ void main() {
     feelSkin(n);
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
-    if (sheer()) showBelow(base, n, v);
     clothSurface(base, n);
+    if (sheer()) showBelow(base, n, v);
+    else if (holed()) fillHoles(base, vec3(0.0), clamp(dot(n, v), 0.0, 1.0));
     if (surface == 17) {
         finalColor = developed(mannequin(base, n, v), 1.0, airLight);
         return;

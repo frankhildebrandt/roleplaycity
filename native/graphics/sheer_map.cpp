@@ -7,7 +7,7 @@
 namespace rpc {
 namespace {
 // Metres covered by each view. shaders/sheer.glsl repeats these values.
-constexpr float span = 0.72f, bottom = 0.75f, nearest = -0.10f, reach = 0.35f;
+constexpr float span = 0.89f, bottom = 0.58f, nearest = -0.10f, reach = 0.35f;
 constexpr float texels = SheerMap::side / span;
 
 unsigned char byte(float value) { return static_cast<unsigned char>(std::lround(255 * std::clamp(value, 0.0f, 1.0f))); }

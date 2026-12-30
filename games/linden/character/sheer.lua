@@ -59,12 +59,21 @@ local function beneath(look, slot, worn)
     return {cut = 3, dye = outer.color, visible = true}
 end
 
+-- Nets and lace are lined in their own dye wherever nothing is worn below them.
+local function line(half, dye)
+    if not half.visible and not half.extra then half.dye, half.visible = dye, true end
+end
+
 -- All thin garments of one figure share their maps. A map depends on the body and on what lies below.
-function Sheer.fit(slot, worn, look, targets, animated)
+function Sheer.fit(slot, worn, look, targets, animated, open)
     local texture = worn[slot].texture
     local upper, under = half(look, "bra", "swimTop", 2), beneath(look, slot, worn)
+    if open then
+        if look.body == 2 then line(upper, worn[slot].color) end
+        line(under, worn[slot].color)
+    end
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
-        upper.cut, upper.dye, upper.extra or "", upper.color or "", under.cut, under.dye, under.extra or "", under.color or ""}, ":")
+        upper.cut, upper.dye, upper.extra or "", upper.color or "", tostring(upper.visible), under.cut, under.dye, under.extra or "", under.color or "", tostring(under.visible)}, ":")
     if not maps[key] then
         local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
         maps[key] = Surface.new(texture, silhouette(look, upper, under, fit, animated))

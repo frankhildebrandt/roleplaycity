@@ -1,19 +1,45 @@
 -- Every sewn garment can be cut from another cloth and be made thinner. Saved indices, append only.
+-- An open cloth has holes. Its slider changes what the holes show, from a lining to the layer below.
+local cloths = {
+    {"Wie genäht"},
+    {"Fein · Batist", stage = 3},
+    {"Jersey"},
+    {"Polyester"},
+    {"Grob · Leinen", stage = 2},
+    {"Denim", solid = true},
+    {"Samt", solid = true},
+    {"Satin"},
+    {"Seide", stage = 2},
+    {"Feinstrick"},
+    {"Strick", solid = true},
+    {"Grobstrick", solid = true},
+    {"Häkel", stage = 6, open = true},
+    {"Netz · fein", stage = 6, open = true},
+    {"Netz · mittel", stage = 6, open = true},
+    {"Netz · grob", stage = 6, open = true},
+    {"Spitze · Blüten", stage = 6, open = true},
+    {"Spitze · Ranken", stage = 6, open = true},
+    {"Spitze · Tupfen", stage = 6, open = true},
+    {"Spitze · Rauten", stage = 6, open = true},
+    {"Leder", solid = true},
+    {"Lack", solid = true},
+    {"Latex", solid = true},
+    {"Kettengeflecht", stage = 6, open = true},
+}
+
 local Materials = {
     slots = {"top", "bottom", "skirt", "dress", "shorts", "vest", "shirt", "trousers"},
     -- Outerwear is lined, so it has a cloth but no sheerness.
     lined = {"coat", "jacket"},
-    names = {
-        "Wie genäht", "Fein · Batist", "Jersey", "Grob · Leinen", "Strick", "Denim", "Samt",
-        "Satin", "Seide", "Leder", "Lack", "Latex",
-    },
+    names = {},
     stages = {"Blickdicht", "Kaum", "Dezent", "Dünn", "Sehr dünn", "Hauchdünn"},
     -- The saved sheerness has one more choice than the slider. The first one follows the cloth.
     room = 7,
     fields = {},
 }
-local usual = {[2] = 3, [4] = 2, [9] = 2}
-local solid = {[5] = true, [6] = true, [7] = true, [10] = true, [11] = true, [12] = true}
+for i, cloth in ipairs(cloths) do Materials.names[i] = cloth[1] end
+-- Five bits of the dye's fourth byte name the cloth in shaders/garment_cloth.glsl.
+assert(#cloths <= 32)
 
 -- Light shirts and blouses are thin from the start. All other cuts stay opaque until their owner changes them.
 local thin = {}
@@ -32,26 +58,28 @@ for _, slot in ipairs(Materials.lined) do
     Materials.fields[#Materials.fields + 1] = slot .. "Cloth"
 end
 
+local function chosen(look, slot) return cloths[look[slot .. "Cloth"] or 1] end
+
 -- Hide, pile, heavy yarn, rubber and linings never let light through.
 function Materials.opaque(look, slot)
-    return lined[slot] or solid[look[slot .. "Cloth"]] or printed[slot] ~= nil and printed[slot][look[slot]] == true
+    return lined[slot] or chosen(look, slot).solid or printed[slot] ~= nil and printed[slot][look[slot]] == true
 end
 
 -- Return the visible step of the slider, including the usual one of an untouched garment.
 function Materials.stage(look, slot)
     if Materials.opaque(look, slot) then return 1 end
-    local chosen = look[slot .. "Sheer"] or 1
-    if chosen > 1 then return chosen - 1 end
-    local cloth = look[slot .. "Cloth"] or 1
-    return cloth == 1 and slot == "top" and thin[look.top] and 3 or usual[cloth] or 1
+    local saved = look[slot .. "Sheer"] or 1
+    if saved > 1 then return saved - 1 end
+    local cloth = chosen(look, slot)
+    return cloth == cloths[1] and slot == "top" and thin[look.top] and 3 or cloth.stage or 1
 end
 
--- One byte carries the cloth in its low half and the step of the slider in its high half.
+-- One byte carries the cloth in its low five bits and the step of the slider above them.
 function Materials.dress(look, worn, below)
     for slot, part in pairs(worn) do
         local stage = Materials.stage(look, slot)
-        part.cloth = (look[slot .. "Cloth"] or 1) - 1 + 16 * (stage - 1)
-        if stage > 1 then part.texture = below(slot) end
+        part.cloth = (look[slot .. "Cloth"] or 1) - 1 + 32 * (stage - 1)
+        if stage > 1 then part.texture = below(slot, chosen(look, slot).open) end
     end
 end
 

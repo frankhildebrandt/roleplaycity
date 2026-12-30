@@ -6,7 +6,7 @@ local Wardrobe = require("games.linden.character.wardrobe")
 -- check3d sheer VIEW BODY [TOP] [BOTTOM] [COAT] renders one contact sheet of the cloths or of the slider.
 local view, body = arg[3] or "stoffe", tonumber(arg[4] or 2)
 local top, bottom = tonumber(arg[5] or 20), tonumber(arg[6] or 31)
-window.open(view == "stoffe" and 2000 or 1500, 1500, "Stoffe", true)
+window.open(view == "regler" and 1500 or view == "drehen" and 1500 or 2400, 1500, "Stoffe", true)
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
 
@@ -21,12 +21,21 @@ local function figure(p, change)
 end
 
 local views = {
-    stoffe = {4, 3, function(p, i)
+    stoffe = {6, 4, function(p, i)
         figure(p, function(look)
-            look.topCloth, look.bottomCloth, look.topSheer, look.bottomSheer = i, i, 2, 2
-            look.topColor, look.bottomColor = i > 9 and 23 or 9, i > 9 and 23 or 21
+            look.topCloth, look.bottomCloth, look.topSheer, look.bottomSheer = i, i, 1, 1
+            look.topColor, look.bottomColor = i > 20 and 23 or 9, i > 20 and 23 or 21
         end)
         return 4.2, 1.02
+    end},
+    -- Without underwear, nets and lace bring their own lining.
+    futter = {6, 2, function(p, i)
+        p.yaw = i > 6 and 2.8 or p.yaw
+        figure(p, function(look)
+            look.topCloth, look.bottomCloth, look.bra, look.briefs = 12 + (i - 1) % 6 + 1, 12 + (i - 1) % 6 + 1, 1, 1
+            look.topColor, look.bottomColor = 9, 23
+        end)
+        return 4.2, body == 1 and 1.12 or 1.02
     end},
     regler = {3, 2, function(p, i)
         figure(p, function(look) look.topSheer, look.bottomSheer = i + 1, i + 1 end)
@@ -37,15 +46,15 @@ local views = {
         figure(p, function(look) look.topSheer, look.bottomSheer = 5, 5 end)
         return 3.1, body == 1 and 1.18 or 1.08
     end},
-    jacken = {4, 3, function(p, i)
+    jacken = {6, 4, function(p, i)
         figure(p, function(look)
-            look.coat, look.coatCloth, look.coatColor = tonumber(arg[7] or 54), i, i > 9 and 23 or 9
+            look.coat, look.coatCloth, look.coatColor = tonumber(arg[7] or 54), i, i > 20 and 23 or 9
         end)
         return 4.2, body == 1 and 1.12 or 1.02
     end},
-    nah = {4, 3, function(p, i)
+    nah = {6, 4, function(p, i)
         figure(p, function(look)
-            look.topCloth, look.topSheer, look.topColor = i, 2, i > 9 and 23 or 9
+            look.topCloth, look.topSheer, look.topColor = i, 1, i > 20 and 23 or 9
         end)
         return 1.7, body == 1 and 1.3 or 1.2
     end},
@@ -75,7 +84,7 @@ local Editor = require("games.linden.editor")
 local Ownership = require("games.linden.character.ownership")
 look = Look.neutral()
 look.body, look.outfit, look.trousers, look.top, look.topColor = body, 8, 8, top, 17
-look.bra, look.braColor, look.bottom, look.bottomCloth, look.bottomColor = 5, 23, bottom, 10, 23
+look.bra, look.braColor, look.bottom, look.bottomCloth, look.bottomColor = 5, 23, bottom, 21, 23
 local code = Look.encode(look)
 for _, size in ipairs({{1640, 1050}, {960, 600}}) do
     Studio.resize(unpack(size))

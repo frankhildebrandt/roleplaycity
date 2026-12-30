@@ -272,7 +272,9 @@ function Wardrobe.fit(look, ink)
             end
         end
     end
-    Materials.dress(look, parts.worn, function(slot) return Sheer.fit(slot, parts.worn, look, targets, animated) end)
+    Materials.dress(look, parts.worn, function(slot, open)
+        return Sheer.fit(slot, parts.worn, look, targets, animated, open)
+    end)
     if animal then
         Costumes.fitHead(look, add, targets)
         return rig:pose(), parts

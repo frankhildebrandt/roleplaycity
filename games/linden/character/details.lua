@@ -32,7 +32,7 @@ for _, key in ipairs({"top", "bottom", "shoeCut", "coat", "dress", "bra", "brief
     spare[key] = 10
 end
 local trimBits = 3
-local alterationBits = {Cloth = 5, Sheer = 3}
+local alterationBits = {Cloth = 7, Sheer = 3}
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
 -- Widths are part of the save format, independent of how many cuts are currently offered.
