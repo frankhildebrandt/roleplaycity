@@ -201,7 +201,8 @@ Der Server läuft, solange das Fenster auf Gerät 1 geöffnet ist. Für einen se
 ## Prüfen ohne echtes Mikrofon
 
 ```sh
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -L core -j 6 --output-on-failure  # Kern, für jede Änderung
+ctest --test-dir build -j 6 --output-on-failure          # Full Suite
 ./build/roleplaycity check
 ./build/roleplaycity check3d
 ./build/roleplaycity check3d devices
@@ -211,6 +212,8 @@ ctest --test-dir build --output-on-failure
 ./build/roleplaycity check3d benchmark
 python3 -B -m unittest discover -s scripts/objects
 ```
+
+Der Kern sichert Spielstände, Geld, Rechte, Verbindung und die Mechanik, die alle nutzen. Die Full Suite prüft zusätzlich einzelne Orte, Kollektionen, Animationen und Modelle. Sie läuft in der CI bei jedem Push auf `main` und damit vor jeder Veröffentlichung, Pull Requests prüfen den Kern. Nach Optimierungen und nach Änderungen an Orten, Kleidung oder Fahrzeugmodellen die Full Suite auch lokal starten. Neue Suiten gehören zunächst nur dorthin. Den Kern legt das Label `core` in [CMakeLists.txt](CMakeLists.txt) fest.
 
 CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 128 simulierte Plätze ohne Netzlasttest. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. `check3d station` prüft die Wache auf Lindenholm mit zwei Spielern und einer anschließenden Besprechung mit 16 Testpersonen. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
 
