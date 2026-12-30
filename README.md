@@ -66,7 +66,7 @@ Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Li
 
 ## Deine Figur gestalten
 
-Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von 16 Vorlagen wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
+Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von 32 Vorlagen wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
 
 ![Gesichtsregler im nativen Client mit der Vorlage Nora](docs/augen.png)
 
@@ -74,8 +74,8 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 | --- | --- |
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
 | [Körper](docs/charaktere.md#körper-und-passform) | Neun Größen je Grundkörper, Statur, Muskulatur, Brustkorbumfang, Volumen, Dekolleté und getrennte Feinregler für links und rechts |
-| [Gesicht](docs/gesichter.png) | Form, Augen, Nase, Mund, Brauen, Ohren, Sommersprossen, Lippenstift, Lidschatten, Smokey Eyes, Rouge, Lidstrich und Wimpern |
-| Haare | 71 Frisuren oder rasierter Kopf, neun Naturfarben, [128 Färbungen und Farbverläufe](docs/charaktere.md#haare-färben), 31 Bartvarianten oder glattrasiert, Bart und Brauen einzeln färbbar |
+| [Gesicht](docs/gesichter.png) | 102 Regler für Kopf, Augen, Nase, Mund und Ohren, dazu Brauen und Sommersprossen. [Make-up](docs/charaktere.md#make-up) aus Lidschatten, Lidstrich, Wimpern, Lippen, Teint, Rouge und Bemalung, frei kombinierbar |
+| Haare | 73 Frisuren oder rasierter Kopf, neun Naturfarben, [128 Färbungen und Farbverläufe](docs/charaktere.md#haare-färben), 31 Bartvarianten oder glattrasiert, Bart und Brauen einzeln färbbar |
 | [Stil](docs/charaktere.md#kleidung-kombinieren) | Oberteile, Hosen, Kleider, Jacken, Wäsche, Bademode, Kostüme, Strümpfe, Socken, [Schuhe](docs/schuhe.md), Handschuhe, Hals, Kopf, Brille, Maske, Handgelenke, Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
@@ -219,7 +219,7 @@ python3 -B -m unittest discover -s scripts/objects
 
 Der Kern sichert Spielstände, Geld, Rechte, Verbindung und die Mechanik, die alle nutzen. Die Full Suite prüft zusätzlich einzelne Orte, Kollektionen, Animationen und Modelle. Sie läuft in der CI bei jedem Push auf `main` und damit vor jeder Veröffentlichung, Pull Requests prüfen den Kern. Nach Optimierungen und nach Änderungen an Orten, Kleidung oder Fahrzeugmodellen die Full Suite auch lokal starten. Neue Suiten gehören zunächst nur dorthin. Den Kern legt das Label `core` in [CMakeLists.txt](CMakeLists.txt) fest.
 
-CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 128 simulierte Plätze ohne Netzlasttest. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. `check3d station` prüft die Wache auf Lindenholm mit zwei Spielern und einer anschließenden Besprechung mit 16 Testpersonen. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
+CTest prüft unter anderem den Editor, die Fußbewegungen, Sitzplätze, Kollisionen, Opus, drei Teilnehmer bei einem Telefonat und 128 simulierte Plätze ohne Netzlasttest. Unter Windows bei CTest `-C Release` ergänzen. `check` startet zwei unsichtbare 3D-Clients, ändert beide Figuren und prüft mit synthetischen Sprachdaten auch die Mundbewegung vor und nach dem Schließen der Tür. `check3d` speichert Ansichten von Stadt, Editor, Mimik, Frisuren, Gesten, Schritten und Kleidung unter `build/`. `check3d clipping` würfelt Outfits und [sucht durchstechende Kleidung](docs/clipping.md). `check3d station` prüft die Wache auf Lindenholm mit zwei Spielern und einer anschließenden Besprechung mit 16 Testpersonen. Die Grafiktests brauchen eine grafische Sitzung und lassen die gespeicherten Profile unberührt.
 
 Nach dem Café reisen beide Testspieler zum Tannenpass und gehen gemeinsam ins Seehaus. Dort tauschen sie Nummern aus, teilen einen Standort und telefonieren anschließend zwischen Nordkap und Silbersee. `check3d devices` bedient die Geräte per simulierten Eingaben, prüft den Mikrofonwechsel, die Anrufannahme und eine zusätzliche Lua-App. `check3d workshop` prüft Platzieren, Auswählen, Verschieben, Löschen, F5 und Speichern an einer temporären Datei. `check3d benchmark` misst fünf Szenen inklusive einer Ansammlung aus zehn Häusern und 500 Stühlen. Die Python-Tests überprüfen den GLB-Import ohne Blender.
 

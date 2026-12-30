@@ -11,6 +11,8 @@ namespace rpc::gpu {
 class MeshBuffer {
   public:
     MeshBuffer() = default;
+    // The alternate index buffer belongs to the same SkinMesh as its vertex source.
+    MeshBuffer(const MeshBuffer& source, std::span<const unsigned short> triangles);
     // Borrow raylib's CPU arrays only while packing the transfer buffer.
     explicit MeshBuffer(const Mesh& mesh, std::span<const float> joints = {},
                         std::span<const std::vector<float>> morphs = {}, std::span<const uint32_t> order = {});
@@ -20,12 +22,13 @@ class MeshBuffer {
     uint32_t mirrors{}, foliage{}, cards{}, panes{};
     std::vector<LitWindow> windows; // painted windows that throw light on what stands in front of them
     uint32_t bytes() const { return storage; }
-    bool valid() const { return vertices.get() != nullptr; }
+    bool valid() const { return (sharedVertices ? sharedVertices : &vertices)->get() != nullptr; }
     explicit operator bool() const { return valid(); }
     void draw(SDL_GPURenderPass* pass, uint32_t instances = 1, Range range = Range::all) const;
 
   private:
     MeshStorage vertices, indices;
+    const MeshStorage* sharedVertices = nullptr;
     uint32_t count{}, morphOffset{}, storage{};
     bool person{};
     SDL_GPUIndexElementSize elementSize{SDL_GPU_INDEXELEMENTSIZE_16BIT};

@@ -16,11 +16,11 @@ vec4 sheerTexel(vec2 at, float view, float row, float lod) {
 float openStitches(inout vec3 base) {
     int cloth = material();
     bool gauze = cloth == CROCHET || (cloth >= FLORAL && cloth <= DIAMONDS);
-    float open = sheerness() / 0.80 * (gauze ? 0.72 : 1.0);
+    float open = (1.0 - lodBacking) * sheerness() / 0.80 * (gauze ? 0.72 : 1.0);
     float cover = mix(1.0, threads, open);
     if (cover <= 0.0) discard;
     // Only the backing is darker. A subpixel thread keeps its dye as its coverage falls.
-    base *= mix(0.42, 1.0, threads / cover);
+    base *= mix(0.42, 1.0, mix(threads / cover, 1.0, lodBacking));
     return cover;
 }
 

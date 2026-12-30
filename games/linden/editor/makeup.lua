@@ -27,11 +27,11 @@ local function stepper(key, name)
 end
 
 local function section(title, ...)
-    return {title = title, reset = 1, makeup = true, ...}
+    return {area = "Make-up", title = title, reset = 1, makeup = true, ...}
 end
 
 return {
-    section("Lidschatten",
+    section("Schatten",
         pigment("eyeshadow", "Lidschatten", "Dezent", "Auffällig"),
         style("eyeStyle", "Technik", "eyes", {
             {name = "Alltag", ids = {1, 5, 14, 17, 18, 19, 20, 22}},
@@ -40,7 +40,7 @@ return {
         }),
         dyed("eyeAccent", "Zweite Farbe"),
         stepper("shadowFinish", "Finish")),
-    section("Lidstrich",
+    section("Liner",
         style("eyeliner", "Form", "eyes", {
             {name = "Klassisch", ids = {1, 2, 3, 5, 12, 10, 11, 29, 30}},
             {name = "Schwung", ids = {4, 6, 7, 8, 9, 13, 14, 15, 16, 32}},
@@ -60,11 +60,12 @@ return {
     section("Teint",
         style("complexion", "Grundierung", "face"),
         style("contour", "Kontur", "face"),
-        style("highlighter", "Highlighter", "face")),
+        style("highlighter", "Highlighter", "face"),
+        {"freckles", "Sommersprossen", "stepper", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}}),
     section("Rouge",
         pigment("blush", "Rouge", "Warm und klassisch", "Kräftig und kühl"),
         style("blushStyle", "Platzierung", "face")),
-    section("Bemalung",
+    section("Motive",
         style("facePaint", "Motiv", "face", {
             {name = "Festival", ids = {1, 2, 3, 4, 5, 6, 20, 23}},
             {name = "Maskerade", ids = {9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21}},

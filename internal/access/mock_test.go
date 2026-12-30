@@ -48,7 +48,7 @@ func newIsland(t *testing.T, recheck time.Duration) *island {
 		BaseURL: edge.URL, ClientID: "11", GuildID: "22", GameAddress: game.LocalAddr().String(),
 		AdmissionsDir: t.TempDir(), IdentityKey: []byte("synthetic-profile-key-for-tests!"),
 		ResetRoleID: "333", TeamRoleID: "444", SupportRoleID: "555",
-		ModerationRoleID: "666", DevelopmentRoleID: "777", LeadershipRoleID: "888",
+		ModerationRoleID: "666", DevelopmentRoleID: "777", LeadershipRoleID: "888", WhitelistRoleID: "999",
 	}
 	gate, err := New(cfg)
 	if err != nil {
@@ -60,7 +60,7 @@ func newIsland(t *testing.T, recheck time.Duration) *island {
 	x.visitor.Store(42)
 	x.member.Store(200)
 	x.roles.Store([]string{"111"})
-	gate.recheck = recheck
+	gate.poll, gate.recheck = recheck, recheck
 	gate.discord.api = edge.URL + "/discord"
 	gate.discord.oauth.Endpoint.AuthURL = gate.discord.api + "/authorize"
 	gate.discord.oauth.Endpoint.TokenURL = gate.discord.api + "/token"

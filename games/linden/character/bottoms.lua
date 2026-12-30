@@ -41,7 +41,8 @@ Bottoms.names = {
     [175] = "Zündfunke · Rissjeans",
     [176] = "Tiefgang · Baggy mit Boxershorts",
     [177] = "Picknick · Jeansmini mit Gürtel",
-    [198] = "Glutherz · Weite Herzjeans",
+    [198] = "Sperrstunde · Lederhose",
+    [199] = "Glutherz · Weite Herzjeans",
 }
 for _, item in ipairs(require("games.linden.character.klint.bottoms")) do
     local cut = item[3].bottom
@@ -51,7 +52,7 @@ end
 Corvane.extend("bottom", "name", Bottoms.names)
 
 local street = {[173] = "streetShorts", [174] = "streetJeans", [175] = "streetRipped",
-                [176] = "streetLow", [177] = "streetMini", [198] = "streetHearts"}
+                [176] = "streetLow", [177] = "streetMini", [198] = "streetHide", [199] = "streetHearts"}
 
 -- Shoulder pitch in radians at the seated contact between the hand and the visible thigh.
 local lapPitch = {
@@ -86,7 +87,7 @@ Corvane.extend("bottom", "cropped", cropped)
 local function library(look, body, slot)
     local cut = look[slot]
     if street[cut] then
-        return Tailoring.rig(look.body, cut == 198 and "street-hearts" or "street-bottoms"), "street", cut
+        return Tailoring.rig(look.body, cut == 199 and "street-hearts" or "street-bottoms"), "street", cut
     end
     if slot == "shorts" and Pieces.over[cut] then
         return Tailoring.rig(look.body), slot, Pieces.over[cut]
@@ -129,9 +130,9 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase
-    targets.overWaist, targets.trousers = Tops.overWaist(look), true
+    targets.overWaist, targets.snugWaist, targets.trousers = Tops.overWaist(look), Tops.snug(look), true
     local color = Fabrics.palette[look[slot .. "Color"] or 1]
-    local waist = shape .. targets.backEase .. (targets.overWaist and "flat" or "")
+    local waist = shape .. targets.backEase .. (targets.overWaist and "flat" or targets.snugWaist and "snug" or "")
     local name = street[cut] or prefix .. cut
     local cloth = add(name, Fabrics.texture, 15, color, waist, rig)
     targets.trousers = nil
@@ -145,9 +146,11 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
         end
         add(name .. "Belt", Fabrics.texture, 15, 0x24232b, waist, rig).variant = Fabrics.style(1, 44)
     end
-    targets.backEase, targets.underShirt, targets.overWaist = back, shirt, nil
+    targets.backEase, targets.underShirt, targets.overWaist, targets.snugWaist = back, shirt, nil, nil
     cloth.variant = over and (look.shortsPrint or 1) or Tailoring.cloth(look, slot)
-    if street[cut] then cloth.variant = Fabrics.style(cloth.variant, cut == 198 and 50 or 43) end
+    if street[cut] then
+        cloth.variant = Fabrics.style(cloth.variant, cut == 199 and 50 or cut == 198 and Fabrics.hide or 43)
+    end
     if over and cut == 9 then cloth.variant = cloth.variant + Fabrics.finish.satin end
     if covered or not over and not cropped[cut] then return end
 

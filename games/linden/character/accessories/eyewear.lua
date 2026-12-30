@@ -79,7 +79,7 @@ local function fitHead(look, targets)
     targets.eyewearWide = (8 * round + (wide and 2 or 0)) / 10
     targets.eyewearReach = (nose + bridge) / (female and look.profile ~= 2 and 12 or 25)
     targets.eyewearEar = 0.58 * (look.ears - 1) / 6 + (female and look.profile == 3 and 0 or 0.42)
-    return table.concat({look.profile, look.shape, look.nose, look.depth, look.bridge, look.noseLength, look.ears})
+    return table.concat({look.profile, look.shape, look.nose, look.depth, look.bridge, look.noseLength, look.ears}, ":")
 end
 
 -- The second pass keeps the tint and metal fittings independent of the frame dye.

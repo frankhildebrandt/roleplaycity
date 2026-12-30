@@ -62,12 +62,13 @@ client.session.id = 1
 client:render(clock.now())
 local me = client.game.spawn(1, config.name)
 client.session.players[1] = me
-client.actors:update({[1] = me}, 0)
+client.actors:update({[1] = me}, 0, client.session.tick)
 client:render(clock.now(), folder .. "/city.png")
 assert(not client.loading and not client.scene.loading)
 local last = frames
 client:render(clock.now())
 assert(frames == last and #steps >= 8)
+if arg[3] == "arrivals" then require("tests.crop_crowd")(client) end
 client:close()
 if visible then return end
 

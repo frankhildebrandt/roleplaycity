@@ -123,6 +123,15 @@ def thunder(seconds, spread, dull, seed):
     return clip * np.minimum((seconds - moments) / (0.4 * seconds), 1) ** 2
 
 
+def alarm():
+    """Ten alternating beeps of a walk-through metal detector, as long as its lamps flash."""
+    moments = np.arange(round(3.2 * RATE)) / RATE
+    beat, inside = np.divmod(moments, 1 / 3)
+    pitch = np.where(beat % 2 == 0, 1240.0, 985.0)
+    tone = sum(np.sin(2 * np.pi * n * pitch * inside) / n ** 1.4 for n in (1, 3, 5))
+    return tone * np.clip(np.minimum(inside / 0.006, (0.207 - inside) / 0.012), 0, 1)
+
+
 def hum(seconds, bands, seed):
     """Fill narrow bands with noise. The spectrum is periodic, so the clip loops without a seam.
 
@@ -208,6 +217,7 @@ def shot():
 
 # Effects that need no recording.
 CALCULATED = {
+    "alarm": alarm,
     "electric": electric,
     "crack": lambda: thunder(4.5, 0.9, 1800, 7),
     "thunder": lambda: thunder(8.0, 3.4, 420, 11),

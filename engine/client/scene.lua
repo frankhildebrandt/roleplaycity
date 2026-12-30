@@ -79,6 +79,18 @@ function Scene:stream(player, warmup)
     self.tiles:view()
 end
 
+-- Constructing a provisional body costs time too. Admit the closest queued arrival first.
+local function nextArrival(pending, actors, player)
+    local nearest, best = nil, math.huge
+    for id, actor in pairs(actors) do
+        if id ~= player.id and pending(actor) then
+            local distance = (actor.x - player.x)^2 + (actor.z - player.z)^2
+            if distance < best then nearest, best = id, distance end
+        end
+    end
+    return nearest
+end
+
 -- Stream ordinary movement after submission. Jumps need the new scenery before we cache its shadows.
 -- Pose each avatar once so the camera, shadows and color pass agree about its position.
 function Scene:update(player, actors, time, warmup, defer)
@@ -101,10 +113,17 @@ function Scene:update(player, actors, time, warmup, defer)
     for id in pairs(self.avatars) do
         if not actors[id] then self.avatars[id] = nil end
     end
+    local pending = not loading and not warmup and self.style.avatar.pending
+    local arrival = pending and nextArrival(pending, actors, player)
     for id, actor in pairs(actors) do
-        local avatar = self.avatars[id] or self.style.avatar.new(id)
-        self.avatars[id] = avatar
-        if avatar.animate then avatar:animate(actor, time, actors, self.world) end
+        local immediate = loading or warmup or id == player.id
+        local avatar = self.avatars[id]
+        local deferFit = arrival and id ~= arrival and not immediate and pending(actor)
+        if avatar or not deferFit then
+            avatar = avatar or self.style.avatar.new(id)
+            self.avatars[id] = avatar
+            if avatar.animate then avatar:animate(actor, time, actors, self.world, immediate, deferFit) end
+        end
         if loading then loading:pulse() end
     end
     if loading then

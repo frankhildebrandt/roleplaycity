@@ -11,6 +11,7 @@ from groom import unit
 from salon.geometry import X
 from salon.skull import ORIGIN, Skull, displacement
 from source import OUTPUT
+from visage import FEATURES
 
 # The chart looks outwards from inside the jaw. Its pole points down into the neck, where no beard grows.
 CENTER = np.array([0., -85., -45.])
@@ -59,8 +60,10 @@ class Skin:
         self.faces = faces[(self.uv[faces, 1] < MOUTH).all(axis=1)]
         self.links = np.zeros((len(self.points), len(self.joints)))
         np.put_along_axis(self.links, read("JOINTS_0").astype(int), read("WEIGHTS_0"), axis=1)
+        # The game carries beards along with the finer features, see native/graphics/head_field.hpp.
         self.shapes = {key: displacement(model, target["POSITION"]) * 1000
-                       for key, target in zip(mesh["extras"]["targetNames"], part["targets"])}
+                       for key, target in zip(mesh["extras"]["targetNames"], part["targets"])
+                       if key.rsplit("-", 1)[0] not in FEATURES and ":" not in key}
 
 
 @cache

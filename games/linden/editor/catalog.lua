@@ -22,52 +22,6 @@ local beardColors = {"Wie Haarfarbe", unpack(colors)}
 
 Catalog.tabs = {"Basis", "Körper", "Gesicht", "Haare", "Stil"}
 
-local face = {
-    {
-        title = "Form",
-        slider("shape", "Kontur", "Rund", "Kantig"),
-        slider("cheeks", "Wangen", "Schmal", "Voll"),
-        slider("bones", "Wangenknochen", "Weich", "Markant"),
-        slider("jaw", "Kieferwinkel", "Hoch", "Tief"),
-        slider("chin", "Kinn", "Fein", "Markant"),
-    },
-    {
-        title = "Augen",
-        {"eyes", "Augenfarbe", "swatches", {0x80563c, 0x7d9168, 0x6995b4, 0xa2adb1,
-            0x559b92, 0xb28b56, 0x395687, 0xc3dae0},
-            {"Braun", "Grün", "Blau", "Grau", "Blaugrün", "Haselnuss", "Tiefblau", "Eisblau"}},
-        slider("eyeSize", "Augengröße", "Klein", "Groß"),
-        slider("spacing", "Augenabstand", "Eng", "Weit"),
-        slider("tilt", "Äußerer Augenwinkel", "Tief", "Hoch"),
-        slider("fold", "Lidfalte", "Tief", "Hoch"),
-    },
-    {
-        title = "Nase",
-        slider("nose", "Nasenbreite", "Schmal", "Breit"),
-        slider("noseLength", "Nasenlänge", "Kurz", "Lang"),
-        slider("depth", "Nasentiefe", "Flach", "Ausgeprägt"),
-        slider("bridge", "Nasenrücken", "Hohl", "Gewölbt"),
-        slider("tip", "Nasenspitze", "Tief", "Hoch"),
-    },
-    {
-        title = "Mund",
-        slider("lips", "Lippenfülle", "Schmal", "Voll"),
-        slider("width", "Mundbreite", "Schmal", "Breit"),
-        slider("mouthY", "Mundposition", "Tief", "Hoch"),
-        slider("corners", "Mundwinkel", "Tief", "Hoch"),
-        slider("chinHeight", "Kinnlänge", "Kurz", "Lang"),
-    },
-    {
-        title = "Details",
-        stepper("brows", "Augenbrauen", {"Gerade", "Geschwungen", "Fein", "Dicht", "Buschig"}),
-        slider("browHeight", "Brauenhöhe", "Tief", "Hoch"),
-        slider("browTilt", "Brauenwinkel", "Fallend", "Steigend"),
-        slider("ears", "Ohrengröße", "Klein", "Groß"),
-        stepper("freckles", "Sommersprossen", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}),
-    },
-}
-for _, section in ipairs(require("games.linden.editor.makeup")) do face[#face + 1] = section end
-
 -- Two parts of the body share a section. The figure turns towards the part of the selected row.
 local function bodyHair(title, ...)
     local rows = {title = title, reset = 1}
@@ -119,7 +73,7 @@ local tabs = {
         slider("calfSize", "Waden", "Schmal", "Kräftig"),
         slider("armSize", "Oberarme", "Schmal", "Kräftig"),
     }},
-    face,
+    require("games.linden.editor.face_catalog"),
     {{
         title = "Haare", view = "hair",
         {"hair", "Frisur", "stepper", Hair.labels, catalogue = Hair},

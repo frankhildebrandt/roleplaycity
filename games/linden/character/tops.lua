@@ -6,6 +6,10 @@ local Tailoring = require("games.linden.character.tailoring")
 local Coats = require("games.linden.character.coats")
 local Corvane = require("games.linden.character.corvane")
 local Tops = {}
+local pilot = CropWorkshop and os.getenv("RPC_CROP_PILOT") == "1"
+local patterns = pilot and require("games.linden.character.corvane.patterns") or {}
+local workshop = pilot and CropWorkshop.new()
+local pending = setmetatable({}, {__mode = "v"})
 local bodies = {"male", "female"}
 local meshes = setmetatable({}, {__mode = "v"})
 
@@ -64,7 +68,7 @@ local street = {[223] = "Biker", [224] = "Lace", [225] = "Race", [226] = "Hood",
                 [228] = "College", [229] = "Vinyl", [280] = "Rib"}
 
 -- Knits whose ribs run around the wearer and therefore need the body form in the shader.
-local finishes = {[229] = 46, [280] = 49}
+local finishes = {[229] = 46, [280] = 51}
 
 -- Metres from the shoulder down to the end of each low neckline.
 Tops.openings = {
@@ -108,10 +112,16 @@ function Tops.tucked(look)
     return tails[look.top] and (vest == 1 or vest >= 13) or false
 end
 
--- Classic shirts, loose tops and vests hang over the waistband. Crop tops and tucked tails leave it visible.
+-- The thin turtleneck leaves no slack inside a waistband. Trousers, skirts and belts move in with it.
+function Tops.snug(look)
+    return look.top == 229 and (look.vest or 1) == 1
+end
+
+-- Classic shirts, loose tops and vests hang over the waistband. Crop tops, tucked tails and the fitted
+-- turtleneck leave it visible.
 function Tops.overWaist(look)
     local top = look.top or 1
-    if Tops.tucked(look) then return false end
+    if Tops.tucked(look) or Tops.snug(look) then return false end
     if top == 1 and (look.outfit or 8) ~= 8 then return true end
     return (look.vest or 1) > 1 or top ~= 66 and top ~= 67 and not Pieces.midriff(top)
 end
@@ -144,13 +154,42 @@ local function trimName(look)
     return name
 end
 
+-- Share work across nearby people wearing the same cut. A different waistband only needs another trim.
+local function request(pattern, body, name, priority)
+    local key = body .. ":" .. name .. ":" .. pattern.key
+    local job = pending[key] or workshop:request(pattern, body, name, priority)
+    pending[key] = job
+    return job
+end
+
+function Tops.prepare(look, priority)
+    local pattern = patterns[look.top]
+    if not pattern then return end
+    local jobs = {}
+    local function queue(name) jobs[name] = request(pattern, look.body, name, priority) end
+    queue("top" .. look.top)
+    if Corvane.cups(look.top) then queue("topCups" .. look.top) end
+    queue(trimName(look))
+    return jobs
+end
+
 -- The matching trim carries the exposed arms, neck and waist on the tattooed layer map.
 -- Under a sleeveless coat it moves with the cloth, which keeps the bare arm inside a short sleeve.
-function Tops.fit(look, add, parts, targets, animated, lowerSkin)
+function Tops.fit(look, add, parts, targets, animated, lowerSkin, base)
     local body, cut = bodies[look.body], look.top
     if cut == 1 or not Tops.names[cut] then return end
-    local rig = library(look.body, cut)
+    local pattern = patterns[cut]
     local shape = look.build .. look.fitness
+    local rig
+    if pattern and base and base.sew then
+        shape = shape .. ":" .. pattern.key
+        rig = {part = function(_, name, weights, channels)
+            local job = look.cropJobs and look.cropJobs[name] or request(pattern, look.body, name, true)
+            return base:sew(name, weights, channels, job)
+        end}
+    else
+        rig = library(look.body, cut)
+    end
     local previous = targets.underShirt
     if tails[cut] and not Tops.tucked(look) then
         targets.underShirt, shape = 1, shape .. "loose"

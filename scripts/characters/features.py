@@ -3,8 +3,11 @@
 import numpy as np
 
 from source import target
+import visage
 
 SKINS = ["caucasian", "asian", "african"]
+# Shapes that move the lids apart.
+OPENING = ("lidInner-incr", "lidMiddle-incr", "lidOuter-incr", "eyeSize-incr", "headHeight-incr")
 
 
 def proportions(gender, adult, center):
@@ -71,11 +74,36 @@ def features(body, gender, adult, collar):
     pair("mouthY", 0.47, "mouth/mouth-trans", directions=vertical)
     pair("corners", 0.40, "mouth/mouth-angles", directions=vertical)
     shapes.update(expressions(offset, base))
+    shapes.update(visage.targets(offset, eyes))
+    shapes.update(closing(adult, shapes))
     # Only the shared body morphs may move the seam between the head and the outfit.
     face = np.clip((adult[:, 1:2] - collar) / 0.18, 0, 1)
     shapes = {key: delta * face for key, delta in shapes.items()}
     shapes.update(proportions(gender, adult, center))
     return shapes
+
+
+def closing(points, shapes):
+    """Let the lids meet although a feature opens them wider. The client adds these only while blinking."""
+    blink = shapes["blink1"]
+    travel = np.linalg.norm(blink, axis=1)
+    travel /= travel.max()
+    still = np.flatnonzero(travel < 0.25)
+    margin = []
+    for vertex in np.flatnonzero(travel > 0.75):
+        distance = np.linalg.norm((points + blink)[still] - (points + blink)[vertex], axis=1)
+        if distance.min() < 0.03:
+            margin.append((vertex, still[distance.argmin()]))
+    upper, lower = np.transpose(margin)
+    moved = np.flatnonzero(travel > 0.02)
+    nearest = np.linalg.norm(points[moved, None] - points[upper], axis=2).argmin(axis=1)
+    result = {}
+    for key in OPENING:
+        gap = shapes[key][upper] - shapes[key][lower]
+        delta = np.zeros_like(points)
+        delta[moved] = -gap[nearest] * np.clip(travel[moved, None] / 0.75, 0, 1)
+        result[f"blink:{key}"] = delta
+    return result
 
 
 def expressions(offset, base):

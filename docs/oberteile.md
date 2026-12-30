@@ -106,8 +106,10 @@ endet vorn über der Taille und verwendet die kleine Druckfläche. Hinten fällt
 Beim Ledertop folgt der Bund der [Fransenshorts](hosen.md) der Hüfte unter dem Korsett.
 An der Kapuzenjacke bewegen sich Reißverschluss und Jackensaum unabhängig vom schwarzen Top.
 Bei der Bluse bleibt zwischen weißem Saum und Rockbund ein schmaler Streifen Bauch sichtbar.
-Der Rollkragenpullover steckt rundum im Bund des Lederfaltenrocks.
-Das Ripp-Trägertop endet einen schmalen Streifen Bauch oberhalb der [Herzjeans](hosen.md#streetwear-aus-denim).
+Der Rollkragenpullover steckt rundum im Bund von Röcken und Hosen. Sein
+[Kragen](../scripts/characters/street/rollneck.py) folgt der Haut am Hals und übernimmt deren
+Formen und Gelenkgewichte. So liegt er bei jeder Statur an und dreht sich mit dem Kopf.
+Das Ripp-Trägertop endet einen schmalen Streifen Bauch oberhalb der [Herzjeans](hosen.md#streetwear-aus-denim-und-leder).
 Sein Stoff spannt vorn von einer Seite zur anderen und steht über dem Brustbein ab. Die Kante am Ausschnitt
 liegt deshalb frei. `Tops.taut` nennt für solche Schnitte die Tiefe der Kante unter der Schulter in Metern.
 Die Haut darunter behält ihre Form. Die Rechnung steht in

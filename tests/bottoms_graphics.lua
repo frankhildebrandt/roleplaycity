@@ -116,12 +116,12 @@ local function sheet(body, name, setup)
     catalogue(body, name, setup, true)
 end
 
-local cuts = {173, 174, 175, 176, 177, 198}
+local cuts = {173, 174, 175, 176, 177, 198, 199}
 
 -- Show the pocket bags, fishnet through the tears, both belts and all four boxer prints.
 local function street(body)
-    Studio.sheet(renderer, "bottoms-street-" .. body, 6, 4, function(p, i)
-        local cut, row = cuts[(i - 1) % 6 + 1], math.ceil(i / 6)
+    Studio.sheet(renderer, "bottoms-street-" .. body, #cuts, 4, function(p, i)
+        local cut, row = cuts[(i - 1) % #cuts + 1], math.ceil(i / #cuts)
         local look = outfit(body, cut)
         look.top, look.topColor, look.boxerPattern = 7, 17, row
         if cut == 175 then look.stockings, look.stockingsWeave, look.stockingsColor = 22, 5, 23 end
@@ -202,4 +202,4 @@ Studio.sheet(renderer, "bottoms-puddle", 4, 2, function(p, i)
     return 4.23, 0.305, 0
 end)
 assert(not window.visible())
-print("PASS bottoms | 49 original and 5 street cuts, both rigs, waist and leg caches, layered prints, run and seat")
+print("PASS bottoms | 49 original and 6 street cuts, both rigs, waist and leg caches, layered prints, run and seat")

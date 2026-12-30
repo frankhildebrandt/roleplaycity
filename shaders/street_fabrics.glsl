@@ -10,6 +10,19 @@ vec3 polishedHide(vec3 dye) {
     return mix(0.79 * dye, vec3(0.86, 0.91, 1.0), light + 0.22 * edge * edge);
 }
 
+// Worn leather scatters most of the light. A fine grain breaks up the broad sheen, seams stay in its own tone.
+vec3 mattHide(int role, vec3 dye) {
+    vec3 n = normalize(normal), v = -normalize(offset);
+    float band = dot(reflect(-v, n), vec3(0.82, 0.18, 0.54));
+    float edge = 1.0 - clamp(abs(dot(n, v)), 0.0, 1.0);
+    if (role == 4) return vec3(0.36, 0.37, 0.39) + 0.34 / (1.0 + 9.0 * band * band);
+    float close = 1.0 - smoothstep(0.0007, 0.0024, length(fwidth(rest)));
+    float grain = close > 0.0 ? close * tissue(rest * 640.0) : 0.0;
+    float sheen = (0.055 + 0.05 * grain) / (1.0 + 7.0 * band * band) + 0.07 * edge * edge;
+    vec3 hide = dye * (0.96 + 0.22 * grain);
+    return mix(role == 2 ? mix(hide, vec3(0.62, 0.61, 0.60), 0.17) : hide, vec3(0.80, 0.82, 0.86), sheen);
+}
+
 // Warp and weft aligned to the cut, with the smaller threads vanishing below pixel size.
 vec3 checkKnit(vec3 base, vec2 st, bool vest) {
     vec2 p = st * (vest ? 34.0 : 25.0);
@@ -201,7 +214,8 @@ vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
     }
     if (style == 47) return suitTrim(role, fabric);
     if (style == 48) return blackFacing(role, fabric, along);
-    if (style == 49) {
+    if (style == 49) return mattHide(role, role == 0 ? fabric : colDiffuse.rgb);
+    if (style == 51) {
         // Fine, slightly uneven ribs in soft jersey. The raised loops catch just enough light to read on black.
         float course = knitCourse((variant & 32768) != 0);
         float rib = layerRib(course + 0.0011 * lint(vec2(course * 160.0, rest.y * 34.0)), 0.0047);

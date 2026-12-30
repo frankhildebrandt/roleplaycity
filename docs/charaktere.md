@@ -4,18 +4,22 @@
 
 ## Ein eigenes Gesicht
 
-Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
+Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte und dazu die 17 Streetwear-Looks. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
 
-Im Reiter **Gesicht** wechselt **Q/E** zwischen sechs Bereichen. Der Würfel erzeugt eine neue Auswahl für die 31 Merkmale dieses Reiters. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
+Im Reiter **Gesicht** wechselt **Q/E** zwischen den Unterseiten von sechs Bereichen. Der Würfel erzeugt eine neue Auswahl für alle Merkmale dieses Reiters. Die feinen Regler verändert er nur leicht. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
 
-| Bereich | Merkmale |
+| Bereich | Unterseiten |
 | --- | --- |
-| Form | Kontur, Wangen, Wangenknochen, Kieferwinkel und Kinn |
-| Augen | Acht Farben, Größe, Abstand, äußerer Augenwinkel und Lidfalte |
-| Nase | Breite, Länge, Tiefe, Rücken und Spitze |
-| Mund | Lippenfülle, Mundbreite, Position, Winkel und Kinnlänge |
-| Details | Fünf Brauenformen, Höhe, Winkel, Ohrengröße und fünf Stufen für Sommersprossen |
-| Make-up | Je 15 Farben für Lippenstift und Lidschatten, Augen-Make-up von klassisch bis zu verlaufener Mascara, Rouge, Lidstrich und Wimpern |
+| Kopf | Umriss, Schädel, Stirn, Wangen und Kinn |
+| Augen | Lage mit acht Farben, Öffnung, Lider, Unterlid und Brauen mit fünf Formen |
+| Nase | Form, Rücken, Spitze und Flügel |
+| Mund | Form, Oberlippe, Unterlippe und Winkel mit Grübchen und Lachfalten |
+| Ohren | Größe, Stellung und Form |
+| Make-up | Je 15 Farben für Lippenstift und Lidschatten, Augen-Make-up von klassisch bis zu verlaufener Mascara, Rouge, Lidstrich, Wimpern und fünf Stufen für Sommersprossen |
+
+Die obere Knopfreihe wählt den Bereich, die untere eine der 22 [Unterseiten](../games/linden/editor/face_catalog.lua). Dort stehen 102 Schieberegler. Zwischen zwei ganzen Stufen liegen je 16 Schritte, die Pfeiltasten bewegen den Regler um einen davon. **R** oder ein Rechtsklick stellt den neutralen Wert wieder her. Umrisse und Ohrformen wachsen vom neutralen Gesicht aus nur in eine Richtung. Beim Kinngrübchen und bei den Lachfalten liegt die glatte Haut in der Mitte.
+
+80 der Regler stammen aus den feinen MakeHuman-Zielen in [`visage.py`](../scripts/characters/visage.py). [`face.lua`](../games/linden/character/face.lua) nennt sie in derselben Schreibweise. Was am Kopf getragen wird, braucht dafür keine eigenen Formen. Das [Kopffeld](../native/graphics/head_field.hpp) liest die Verschiebung der Gesichtshaut und bewegt Haare, Bart, Brille, Hut, Maske und Ohrschmuck mit. Öffnet ein Regler die Lider weiter, ergänzt eine eigene Form das Blinzeln, damit sich das Auge noch schließt.
 
 In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/editor/catalog.lua). Grundkörper, Profil, Alter, Hautton, Frisur, Kleidung, Pose und Beleuchtung bleiben pro Reihe gleich.
 
@@ -50,7 +54,7 @@ Zur Schnittführung dienten öffentlich gezeigte Nähmuster für [Rundhals](http
 4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Der Schrank zeigt sie mit Bild, Name und Marke. Hände, Ohren und alle zehn Finger sind unabhängig.
 5. Erst die Bestätigung des Entwurfs sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/closet/init.lua) anhand seiner eigenen Daten. Andere sehen nur bestätigte Änderungen.
 
-Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Die acht Silhouettenwerte stehen auf den Positionen 131 bis 138. Ein neutraler Rest am Ende entfällt. Der [Codec](../games/linden/character/details.lua) reserviert zehn Bit je Kleidungskatalog, also bis zu 1.024 Schnitte je Art, und begrenzt den Grundcode einschließlich Stoffwahl, Körperhaaren, Harness, Passform und Färbung auf 208 Zeichen. Färbungen, Augen-Make-up und die zweite Hälfte der Lippenstifte und Lidschatten stehen dahinter. Figuren ohne diese Merkmale behalten ihren bisherigen Code. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
+Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Die acht Silhouettenwerte stehen auf den Positionen 131 bis 138. Ein neutraler Rest am Ende entfällt. Der [Codec](../games/linden/character/details.lua) reserviert zehn Bit je Kleidungskatalog, also bis zu 1.024 Schnitte je Art, und begrenzt den Grundcode einschließlich Stoffwahl, Körperhaaren, Harness, Passform, Färbung und feiner Gesichtswerte auf 384 Zeichen. Färbungen, Augen-Make-up und die zweite Hälfte der Lippenstifte und Lidschatten stehen dahinter, danach die feinen Gesichtswerte. Figuren ohne diese Merkmale behalten ihren bisherigen Code. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
 
 Im [Zustandsbild](../games/linden/state.lua) stehen drei Zeichen für die übrigen Zustände vor der Auswahl. Ein optionaler Zusatz überträgt unter anderem Haltung, Tätigkeit und Dienstgrad. Client und Server benötigen dieselbe [Protokollversion](../engine/protocol.lua) und denselben Modellkatalog. Hinter den Schnitten folgt für jedes veränderte Stück seine [Ausführung](../games/linden/closet/finish.lua) mit Farben, Materialien und Applikationen.
 
@@ -113,6 +117,7 @@ Der [Vertex-Shader](../shaders/world.vs) kombiniert Skelettbewegung mit vier Ges
 
 ## Testen
 
+- [Gesicht](../tests/face.lua) prüft, dass jeder feine Regler auf beiden Körpern wirkt und Zwischenstufen den Code unverändert überstehen.
 - [Identität](../tests/identity.lua) prüft jedes Feld, die Vorlagen und 1.000 aufeinanderfolgende Spielernamen. Er vergleicht zwölf Gesichtsmerkmale getrennt von Körper, Haar und Kleidung. Der Test misst die Vielfalt der Kombinationen. Ob ein Mensch zwei Figuren wiedererkennt, lässt sich daraus allein nicht ableiten.
 - [Editor](../tests/editor.lua) prüft Maus, Tastatur, ungültige Auswahlen, Abbruch, Speicherfehler, Profilwechsel und Fokusverlust.
 - [Bewegung](../tests/motion.lua) misst für beide Körper und beide Beine bei vier Geschwindigkeiten je 240 Posen pro Schrittzyklus. Der Test prüft Bodenkontakt, Rutschen und Kniesprünge sowie Blickrichtung, Mimik, Winken, Kamera und das Ausschwingen der Haare. Der [Vergleich mit Messwerten](../tests/animation_human.lua) prüft Größe und Zeitpunkt der Bewegungen beim Gehen und Joggen.
@@ -136,7 +141,7 @@ Die beweglichen Haarpartien folgen zwei gewichteten Gelenken. Lange offene Haare
 
 ### Haare färben
 
-Unter **Haare** steht neben den neun Naturfarben die **Färbung** mit den 128 Farben der [gemeinsamen Palette](../games/linden/palette.lua) in 16 Gruppen. **Verlauf** legt eine zweite Farbe auf die unteren Längen, etwa Schwarz unter Blau. Unter **Bart & Brauen** lassen sich beide ebenfalls frei färben. Ohne eigene Farbe folgt der Bart dem gefärbten Haar, die Brauen behalten die Naturfarbe. Wer danach eine Naturfarbe wählt, wäscht die Färbung heraus. Der Verlauf bleibt.
+Unter **Haare** steht neben den neun Naturfarben die **Färbung** mit den 128 Farben der [gemeinsamen Palette](../games/linden/palette.lua) in 16 Gruppen. **Verlauf** legt eine zweite Farbe auf die unteren Längen, etwa Schwarz unter Blau. Unter **Bart & Brauen** lassen sich beide ebenfalls frei färben. Ohne eigene Farbe folgt der Bart dem gefärbten Haar, die Brauen behalten die Naturfarbe. Wer danach eine Naturfarbe wählt, wäscht die Färbung heraus. Der Verlauf bleibt. Die Vorlage Hagebutte kombiniert gefärbtes Haar mit dunklen Brauen.
 
 [dyes.lua](../games/linden/character/dyes.lua) bestimmt die vier Farben einer Figur. Für den Verlauf braucht der [Haarshader](../shaders/hair.glsl) die Länge des Schnitts ab dem Scheitel. Trage neue Frisuren, die unter den Nacken reichen, in `Hair.reach` im [Katalog](../games/linden/character/hair_catalog.lua) ein.
 

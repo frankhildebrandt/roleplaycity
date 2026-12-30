@@ -1,4 +1,4 @@
-"""Measure the shipped denim, including the openings, exposed pocket bags and separate belts."""
+"""Measure the shipped denim and leather, including the openings, exposed pocket bags and separate belts."""
 
 from pathlib import Path
 import sys
@@ -15,7 +15,7 @@ from underwear_waist import closed, outside, section
 from wardrobe_assets import Library, morph
 
 
-CUTS = ("streetShorts", "streetJeans", "streetRipped", "streetLow", "streetMini")
+CUTS = ("streetShorts", "streetJeans", "streetRipped", "streetLow", "streetMini", "streetHide")
 SKIN = ("streetShortsLegs", "streetMiniLegs", "streetRippedLegs")
 LAYERS = ("streetShortsPockets", "streetLowBoxers", "streetLowBelt", "streetMiniBelt")
 
@@ -85,6 +85,19 @@ def waistband(lib, name, hip, trim, jacket):
             assert gap.min() > 0.003
 
 
+def swing(lib, name, part, hip):
+    """Let the wide legs swing below the hip. Leather clings to the leg and stays put."""
+    attrs = lib.meshes[name]["primitives"][0]["attributes"]
+    if name == "streetHide":
+        assert "_DRAPE" not in attrs
+        return None
+    travel = lib.read(attrs["_DRAPE"]).reshape(-1, 3)
+    assert not travel[part.points[:, 1] > hip[1]].any()
+    for side in (-1, 1):
+        assert (travel[side * part.points[:, 0] > 0, 1] > 0).sum() > 50
+    return travel
+
+
 def check(body):
     base, layers, lib = map(Library, (body, "layers-" + body, "street-bottoms-" + body))
     hip = -base.bind[base.joints.index("pelvis"), 12:15].astype(float)
@@ -114,10 +127,7 @@ def check(body):
             if name != "streetShortsPockets":
                 assert "_DRAPE" not in attrs
                 continue
-        travel = lib.read(attrs["_DRAPE"]).reshape(-1, 3)
-        assert not travel[part.points[:, 1] > hip[1]].any()
-        for side in (-1, 1):
-            assert (travel[side * part.points[:, 0] > 0, 1] > 0).sum() > 50
+        travel = swing(lib, name, part, hip)
         if name not in CUTS:
             continue
         assert set(roles) == {0, 1, 2, 4, 6}
@@ -129,7 +139,7 @@ def check(body):
     bags(lib, hip, scale)
     assert parts["streetJeans"].points[:, 1].max() > hip[1] + 0.100
     assert parts["streetLowBoxers"].points[:, 1].max() - parts["streetLow"].points[:, 1].max() > 0.060
-    print(f"PASS {body} | 5 denim cuts, 63 shapes, 4 tears, open hems, pockets, layered waist and seat")
+    print(f"PASS {body} | 5 denim cuts, 1 leather cut, 63 shapes, 4 tears, open hems, pockets, layered waist and seat")
 
 
 def animation(game):

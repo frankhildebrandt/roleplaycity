@@ -1,5 +1,7 @@
 #pragma once
 
+#include "shape_field.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -29,4 +31,20 @@ inline void flattenWaist(std::vector<float>& positions, int body) {
         positions[i + 2] -= z * press;
     }
 }
+
+// Draw a waistband towards the close-fitting top tucked into it, in metres. Buttons and buckles
+// keep their relief because the move fades out over the hips instead of ending at the surface.
+struct SnugWaist {
+    float hip{};
+
+    explicit SnugWaist(int body) : hip(body == 2 ? .892f : .984f) {}
+
+    Offset at(const Offset& p) const {
+        const float z = p.z + .026f, radius = std::sqrt(p.x * p.x + z * z);
+        const float t = std::clamp((p.y - hip + .10f) / .12f, 0.f, 1.f);
+        if (t == 0 || radius < .02f) return {};
+        const float pull = .0055f * (3 - 2 * t) * t * t / radius;
+        return {-p.x * pull, 0, -z * pull};
+    }
+};
 } // namespace rpc

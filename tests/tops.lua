@@ -60,7 +60,7 @@ local function check(look, path)
             local variant = pattern
             if style then variant = Fabrics.style(pattern, 33 + look.top - 223) end
             if look.top == 229 then variant = Fabrics.style(pattern, 46) + 32768*(look.body-1) end
-            if look.top == 280 then variant = Fabrics.style(pattern, 49) + 32768*(look.body-1) end
+            if look.top == 280 then variant = Fabrics.style(pattern, 51) + 32768*(look.body-1) end
             assert(#parts == ((look.top == 224 or look.top == 278) and 4 or 3) and cloth.variant == variant and not cloth.transparent)
             if look.top == 224 then assert(parts[3].variant == 1 and parts[3].mesh.name == "streetLaceEyelets") end
             assert(trim.texture == texture and trim.kind == 1 and trim.color == parts[1].color)

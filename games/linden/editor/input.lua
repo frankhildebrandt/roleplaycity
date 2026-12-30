@@ -1,4 +1,5 @@
 local Roles = require("games.linden.editor.roles")
+local Catalog = require("games.linden.editor.catalog")
 local Closure = require("games.linden.editor.coat_closure")
 local Layout = require("games.linden.editor.layout")
 local Dressing = require("games.linden.editor.dressing")
@@ -186,7 +187,7 @@ return function(editor, dt)
         local by = direction(string.byte("E"), string.byte("Q"))
         if by ~= 0 then
             editor.keyboard = true
-            return editor:focus((editor.section - 1 + by) % #layout.sections + 1)
+            return editor:focus((editor.section - 1 + by) % Catalog.sectionCount(editor.page) + 1)
         end
     end
     if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end

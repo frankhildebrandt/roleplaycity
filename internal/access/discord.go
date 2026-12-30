@@ -9,8 +9,10 @@ import (
 	"io"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/oauth2"
@@ -23,6 +25,7 @@ type discord struct {
 	resetRole       string
 	teamRoles       []teamRole
 	key             [32]byte
+	resume          atomic.Int64
 }
 
 func newDiscord(c Config, roles []teamRole) discord {
@@ -52,14 +55,16 @@ func (d *discord) name(id string) string {
 	return base32.StdEncoding.EncodeToString(mac.Sum(nil)[:10])
 }
 
+// The Discord ID never leaves the gateway except towards the bot.
 type account struct {
-	name, accessToken string
-	expires           time.Time
-	mu                sync.Mutex
-	checked           time.Time
-	revoked           error
-	canReset          bool
-	teamRoles         []string
+	name, id, accessToken string
+	expires               time.Time
+	wake                  chan struct{}
+	mu                    sync.Mutex
+	checked               time.Time
+	revoked               error
+	canReset              bool
+	teamRoles             []string
 }
 
 type identity struct{ ID string }
@@ -82,7 +87,7 @@ func (s *Server) authorize(ctx context.Context, code, verifier string) (*account
 	if !grant.Expiry.IsZero() && grant.Expiry.Before(end) {
 		end = grant.Expiry
 	}
-	user := &account{name: d.name(me.ID), accessToken: grant.AccessToken, expires: end}
+	user := &account{name: d.name(me.ID), id: me.ID, wake: make(chan struct{}, 1), accessToken: grant.AccessToken, expires: end}
 	if err = s.verify(ctx, user, true); err != nil {
 		return nil, err
 	}
@@ -147,7 +152,18 @@ func (d *discord) read(ctx context.Context, token, path string, value any) error
 		return ErrUnauthorized
 	case http.StatusForbidden, http.StatusNotFound:
 		return ErrMembership
+	case http.StatusTooManyRequests:
+		seconds, err := strconv.ParseFloat(resp.Header.Get("Retry-After"), 64)
+		if err != nil || !(seconds >= 1) {
+			seconds = 1
+		}
+		pause := time.Duration(min(seconds, 60) * float64(time.Second))
+		d.resume.Store(time.Now().Add(pause).UnixNano())
+		return errUnavailable
 	default:
 		return errUnavailable
 	}
 }
+
+// Logins may still try. Only the periodic polls wait until Discord accepts requests again.
+func (d *discord) throttled() bool { return time.Now().UnixNano() < d.resume.Load() }

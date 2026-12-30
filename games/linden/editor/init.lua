@@ -1,5 +1,6 @@
 local BodyHair = require("games.linden.character.body_hair")
 local Dressing = require("games.linden.editor.dressing")
+local Face = require("games.linden.character.face")
 local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
@@ -130,7 +131,7 @@ function Editor:focus(section)
         return
     end
     self.preview.zoom = 1
-    self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
+    self.preview.player.yaw = self.page == 3 and (Catalog.rows(3, section).turn or 0) or 0.16
 end
 
 -- Look at another zone of the same cut. A place for an applique turns the figure and opens on its motif.
@@ -272,7 +273,9 @@ function Editor:randomize()
     self.history:record(self)
     self.template, self.custom, self.role = 1, nil, nil
     if self.page == 1 then
-        self:replace(Identity.generate(math.random))
+        local look = Identity.generate(math.random)
+        Face.vary(look, math.random)
+        self:replace(look)
         return
     end
     if self.page == 2 and self.section > 1 then
@@ -316,6 +319,7 @@ function Editor:randomize()
         Catalog.each(self.page, function(field)
             if field ~= "browDye" then self.draft[field] = choices[field] end
         end, self.page == 4 and self.section)
+        if self.page == 3 then Face.vary(self.draft, math.random) end
         -- Dye every third roll. Seeded names and passers-by keep their natural hair.
         if self.page == 4 and self.section == 1 and math.random(3) == 1 then
             self.draft.hairDye = math.random(2, Look.limits.hairDye)

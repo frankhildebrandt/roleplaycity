@@ -19,7 +19,7 @@ local player = sim:join(1, "Mika")
 player.created, player.characterName, player.characterAge = true, "Mika Mai", 31
 player.closet = Holdings.initial(original)
 local labels, assets = {}, {}
-assert(#Hair.cuts == Look.limits.hair and #Hair.cuts == 72)
+assert(#Hair.cuts == Look.limits.hair and #Hair.cuts == 73)
 for id, cut in ipairs(Hair.cuts) do
     assert(not labels[cut[1]] and Hair.lengths[cut[2]] and Hair.styles[cut[3]])
     labels[cut[1]] = true

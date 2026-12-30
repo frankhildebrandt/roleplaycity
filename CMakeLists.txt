@@ -71,6 +71,17 @@ target_compile_features(shirt-fit-test PRIVATE cxx_std_20)
 target_include_directories(shirt-fit-test PRIVATE native)
 add_test(NAME shirt-fit COMMAND shirt-fit-test)
 
+add_executable(clipping-test tests/clipping.cpp native/graphics/clipping.cpp)
+target_compile_features(clipping-test PRIVATE cxx_std_20)
+target_include_directories(clipping-test PRIVATE native)
+target_link_libraries(clipping-test PRIVATE raylib)
+add_test(NAME clipping COMMAND clipping-test)
+
+add_executable(head-field-test tests/head_field.cpp native/graphics/head_field.cpp)
+target_compile_features(head-field-test PRIVATE cxx_std_20)
+target_include_directories(head-field-test PRIVATE native)
+add_test(NAME head-field COMMAND head-field-test)
+
 add_executable(grid-indices-test tests/grid_indices.cpp)
 target_compile_features(grid-indices-test PRIVATE cxx_std_20)
 target_include_directories(grid-indices-test PRIVATE native)
@@ -88,6 +99,36 @@ target_include_directories(projection-test PRIVATE native)
 target_link_libraries(projection-test PRIVATE raylib)
 add_test(NAME projection COMMAND projection-test)
 
+add_library(rpc-cloth STATIC
+    native/graphics/cloth/disk.cpp
+    native/graphics/cloth/workshop.cpp
+    native/graphics/cloth/block.cpp
+    native/graphics/cloth/cache.cpp
+    native/graphics/cloth/design.cpp
+    native/graphics/cloth/draft.cpp
+    native/graphics/cloth/edges.cpp
+    native/graphics/cloth/mesh.cpp
+    native/graphics/cloth/panels.cpp
+    native/graphics/cloth/refine.cpp
+    native/graphics/cloth/waist.cpp
+)
+target_compile_features(rpc-cloth PUBLIC cxx_std_20)
+if(NOT MSVC)
+    target_compile_options(rpc-cloth PRIVATE -ffp-contract=off)
+endif()
+find_package(Threads REQUIRED)
+target_link_libraries(rpc-cloth PRIVATE raylib rpc-runtime Threads::Threads)
+
+add_executable(body-lod-test tests/body_lod.cpp native/graphics/body_lod.cpp native/graphics/outfit_lod.cpp)
+target_link_libraries(body-lod-test PRIVATE rpc-runtime raylib Threads::Threads)
+add_test(NAME body-lod COMMAND body-lod-test)
+set_tests_properties(body-lod PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_executable(crop-test tests/crop.cpp)
+target_link_libraries(crop-test PRIVATE rpc-cloth rpc-runtime raylib)
+add_test(NAME crop COMMAND crop-test)
+set_tests_properties(crop PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
 add_executable(roleplaycity
     native/main.cpp
     native/process.cpp
@@ -98,28 +139,32 @@ add_executable(roleplaycity
     native/audio/binaural.cpp
     native/audio/effects.cpp
     native/graphics/geometry.cpp
+    native/graphics/head_field.cpp
     native/graphics/plants.cpp
     native/graphics/objects.cpp
     native/graphics/draw_list.cpp
     native/graphics/lamp_grid.cpp
     native/graphics/lamp_shadows.cpp
     native/graphics/lamps.cpp
+    native/graphics/cloth/binding.cpp
     native/graphics/rig.cpp
     native/graphics/creases.cpp
     native/graphics/tattoos.cpp
     native/graphics/ink_mesh.cpp
     native/graphics/ink_pick.cpp
+    native/graphics/clipping.cpp
     native/graphics/ink_canvas.cpp
     native/graphics/ink_loader.cpp
     native/graphics/applique.cpp
     native/graphics/sheer_map.cpp
     native/graphics/skin_mesh.cpp
+    native/graphics/body_lod.cpp
+    native/graphics/outfit_lod.cpp
     native/graphics/body_hair.cpp
 )
 include(cmake/renderer.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")
-find_package(Threads REQUIRED)
-target_link_libraries(roleplaycity PRIVATE rpc-runtime raylib SDL3::SDL3 Threads::Threads)
+target_link_libraries(roleplaycity PRIVATE rpc-cloth rpc-runtime raylib SDL3::SDL3 Threads::Threads)
 if(APPLE)
     target_sources(roleplaycity PRIVATE native/audio/permission.mm)
     target_link_libraries(roleplaycity PRIVATE "-framework AVFoundation" "-framework Foundation")
@@ -132,7 +177,7 @@ include(cmake/launcher.cmake)
 
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
               venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
-              protocol controls identity editor motion steering animation_turns idle playback audio sound network contacts phone capacity
+              protocol controls identity face editor motion steering animation_turns idle playback audio sound network contacts phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair

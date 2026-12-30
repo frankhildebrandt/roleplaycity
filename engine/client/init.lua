@@ -126,6 +126,13 @@ function Client:poll(dt)
     self.world.environment = session.environment and session.environment:at(clock.now(), session.players[session.id])
     if session.replication then session.replication:update(dt, session.players) end
     self.actors:update(session.players, dt, session.tick)
+    if self.style.avatar and self.style.avatar.prepare then
+        local visible = self.actors.visible
+        if visible[session.id] then self.style.avatar.prepare(visible[session.id], true) end
+        for id, actor in pairs(visible) do
+            if id ~= session.id then self.style.avatar.prepare(actor, false) end
+        end
+    end
     if session.inbox and session.inbox.ink then
         for id, actor in pairs(self.actors.visible) do actor.ink = session.inbox.ink[id] end
     end

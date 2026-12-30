@@ -16,7 +16,7 @@ Cosmetics.labels = {
     shadowFinish = {"Matt", "Satin", "Schimmer", "Glitzer"},
     blush = {"Aus", "Aprikose", "Rosé", "Terrakotta", "Pfirsich", "Koralle", "Altrosa", "Beere",
         "Pflaume", "Mauve", "Himbeere", "Zartrosa", "Bronze", "Ziegelrot", "Flieder", "Nude"},
-    blushStyle = {"Klassisch", "Äpfelchen", "Draping zur Schläfe", "Sonnenküsste Nase", "Igari", "Douyin", "Lifting",
+    blushStyle = {"Klassisch", "Äpfelchen", "Draping zur Schläfe", "Sonnengeküsst", "Igari", "Douyin", "Lifting",
         "E-Girl", "Puppe", "Unter dem Wangenknochen"},
     eyeliner = {"Aus", "Braun", "Schwarz", "Flügel",
         "Feine Linie", "Katzenauge", "Schmaler Schwung", "Fallender Schwung", "Doppelter Schwung", "Winehouse",
