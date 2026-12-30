@@ -22,6 +22,7 @@ class Cut:
     layers: tuple = ()              # shorter overlays as (share of the length, extra lift, curl)
     fringe: tuple = ()              # height above the skull centre, half width, sweep and roughness
     bangs: tuple = ()               # length and outward curl of a parted fringe
+    tendrils: float = 0.             # length of a thin strand that falls into the face on each side
     cropped: bool = False           # show the hairline with sideburns below short sides
     tied: float = 0.                # share of each side at the front that belongs to a knot
     heavy: dict = field(default_factory=dict)   # other measurements for the side away from the parting
@@ -74,5 +75,7 @@ CUTS = {
     "curls": Cut(back=318, side=286, part=12, volume=24, front=.8, flare=12, split=.46, tip=40, wave=(6, 56, .4)),
     "box": Cut(back=392, side=360, volume=10, front=.9, flare=4, split=.44),
     "braidbob": Cut(back=128, side=124, volume=10, front=.9, flare=6),
+    "swept": Cut(back=440, side=330, part=-14, volume=14, front=.95, wave=(3, 190, .15), tip=40, ragged=.05,
+                 tendrils=112, heavy=dict(side=575, tendrils=88, split=.74, volume=18, flare=9, tip=70, ragged=.08)),
     "halfbun": Cut(back=300, side=280, volume=11, split=.46, wave=(5, 118, .3), tip=22, ragged=.05, tied=.13),
 }

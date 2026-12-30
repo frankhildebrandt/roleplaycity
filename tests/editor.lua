@@ -3,6 +3,7 @@ local Client = require("engine.client")
 local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
 local Cosmetics = require("games.linden.character.cosmetics")
+local Face = require("games.linden.character.face")
 local Catalog = require("games.linden.editor.catalog")
 local Editor = require("games.linden.editor")
 local Layout = require("games.linden.editor.layout")
@@ -143,17 +144,52 @@ local function checkRows(layout)
     end
 end
 
-local function makeup(face)
-    assert(#face.sections == 6 and face.sections[6].label == "Make-up")
-    click(face.sections[6])
-    assert(editor.section == 6 and editor.preview.player.yaw == 0)
-    local layout = Layout.new(3, 6)
-    checkRows(layout)
-    for i, field in ipairs({"lipstick", "eyeshadow", "blush", "eyeliner", "lashes"}) do
+-- Follow the two rows of buttons to a page of the face and return its layout.
+local function facePage(area, title)
+    for _, label in ipairs({area, title}) do
+        for _, button in ipairs(editor:layout().sections) do
+            if button.label == label then click(button) break end
+        end
+    end
+    local entry = Catalog.rows(3, editor.section)
+    assert(entry.area == area and entry.title == title)
+    return editor:layout()
+end
+
+-- Every page stays readable and reaches both ends of its sliders.
+local function facePages()
+    local before, count = Look.encode(editor.draft), 0
+    for section = 1, Catalog.sectionCount(3) do
+        local entry = Catalog.rows(3, section)
+        local layout = facePage(entry.area, entry.title)
+        assert(editor.section == section and math.abs(editor.preview.player.yaw - (entry.turn or 0)) < 1e-6)
+        checkRows(layout)
+        for _, row in ipairs(layout.rows) do
+            if row.kind == "slider" then
+                count = count + 1
+                click(row, 0.99)
+                assert(editor.draft[row.id] == Look.limits[row.id], row.id)
+                click(row, 0.01)
+                assert(editor.draft[row.id] == 1, row.id)
+                press(key.right)
+                assert(editor.draft[row.id] == 1 + 1/16, row.id)
+                press(string.byte("R"))
+                assert(editor.draft[row.id] == (Face.neutral[row.id] or (Look.limits[row.id] + 1) / 2), row.id)
+            end
+        end
+    end
+    assert(count == #Face.fields + #Face.refined)
+    editor:replace(Look.decode(before))
+end
+
+local function makeup()
+    local layout = facePage("Make-up", "Make-up")
+    assert(editor.section == Catalog.sectionCount(3) and editor.preview.player.yaw == 0)
+    for i, field in ipairs({"lipstick", "eyeshadow", "eyeStyle", "blush", "eyeliner", "lashes"}) do
         local row = layout.rows[i]
         assert(row.id == field and (row.names or row.options) == Cosmetics.labels[field])
         editor:set(field, 1)
-        if row.kind == "swatches" then swatch(row, row.count) else click(row, 0.1) end
+        if row.kind == "swatches" then swatch(row, row.count) else click(row, 0.03) end
         assert(editor.draft[field] == Look.limits[field])
     end
     local before = Look.encode(editor.draft)
@@ -322,7 +358,7 @@ local function wardrobe()
     local both = Look.encode(editor.draft)
     assert(editor.draft.ringL1 == Look.decode(originalDraft).ringL1 % Look.limits.ringL1 + 1)
     click(style.tabs[3])
-    assert(editor.section == 2 and not editor.preview.view)
+    assert(Catalog.rows(3, editor.section).area == "Nase" and not editor.preview.view)
     click(style.tabs[5])
     assert(editor.section == 6)
     click(style.undo)
@@ -647,7 +683,8 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     click(layout.tabs[3])
     local face = Layout.new(3)
     assert(editor.page == 3 and face.rows[5].y + face.rows[5].h <= face.footer)
-    makeup(face)
+    facePages()
+    makeup()
     local prior = Look.encode(editor.draft)
     click(face.rows[1], 0.01)
     assert(editor.draft.shape == 1)
@@ -659,14 +696,14 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(editor.draft.shape == 9)
     step({x = face.rows[1].cx, y = face.rows[1].cy, right = true})
     assert(editor.draft.shape == 5)
-    click(face.sections[3])
-    local nose = Layout.new(3, 3)
-    click(nose.rows[4], 0.99)
-    assert(editor.section == 3 and editor.draft.bridge == 7)
+    local nose = facePage("Nase", "Rücken")
+    local section = editor.section
+    click(nose.rows[1], 0.99)
+    assert(editor.draft.bridge == 7)
     press(string.byte("R"))
     assert(editor.draft.bridge == 4)
     press(string.byte("Q"))
-    assert(editor.section == 2)
+    assert(editor.section == section - 1)
     click(face.angles[2])
     assert(editor.preview.player.yaw == math.pi * 0.5)
     editor:set("hat", 2)
@@ -700,7 +737,7 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     press(key.tab)
     assert(editor.page == 4 and editor.preview.zoom == 1)
     press(string.byte("Z"))
-    assert(editor.page == 3 and editor.section == 2 and Look.encode(editor.draft) == before)
+    assert(editor.page == 3 and editor.section == section - 1 and Look.encode(editor.draft) == before)
     press(string.byte("Y"))
     assert(editor.page == 4 and Look.encode(editor.draft) == rolled)
     local style = Layout.new(4)
@@ -711,7 +748,9 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(#editor.history.future == 0)
     click(style.zoom, 0.25)
     assert(editor.preview.zoom == 1)
-    click(style.rows[3], 0.99)
+    click(style.sections[2])
+    style = editor:layout()
+    click(style.rows[1], 0.99)
     assert(editor.draft.beard == 3)
     click(style.tabs[5])
     assert(editor.page == 5 and editor.preview.zoom == 0)
@@ -748,10 +787,12 @@ press(string.byte("K"))
 assert(#editor.history.past == 0)
 press(key.tab)
 press(key.tab)
-editor:set("cheeks", 5)
+editor:set("headOval", 5)
 press(key.down)
 press(key.left)
-assert(editor.draft.cheeks == 4)
+assert(editor.draft.headOval == 5 - 1/16)
+press(string.byte("R"))
+assert(editor.draft.headOval == 1)
 press(string.byte("Q"))
 press(key.right)
 assert(editor.draft.lipstick == Look.decode(original).lipstick % Look.limits.lipstick + 1)

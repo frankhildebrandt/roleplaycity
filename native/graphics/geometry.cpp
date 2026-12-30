@@ -1,5 +1,6 @@
 #include "geometry.hpp"
 #include "crumple.hpp"
+#include "head_field.hpp"
 #include "smooth.hpp"
 #include "color.hpp"
 #include "modules.hpp"
@@ -469,6 +470,30 @@ static bool isClear(uint8_t tag) { return tag == 0x3e; }
 #endif
 
 // Both backends copy the staging arrays before returning.
+void Geometry::follow(const HeadField& field, Vector3 seat, float pitch) {
+    const float c = std::cos(pitch), s = std::sin(pitch);
+    struct {
+        const HeadField& field;
+        Offset seat;
+        float c, s;
+
+        Offset at(const Offset& p) const {
+            const auto move = field.at(seat + Offset{p.x, c * p.y - s * p.z, s * p.y + c * p.z});
+            return {move.x, c * move.y + s * move.z, c * move.z - s * move.y};
+        }
+    } const local{field, {seat.x, seat.y, seat.z}, c, s};
+    std::vector<float> points, directions;
+    for (std::size_t i = 0; i < vertices.size(); ++i) {
+        points.insert(points.end(), {vertices[i].x, vertices[i].y, vertices[i].z});
+        directions.insert(directions.end(), {normals[i].x, normals[i].y, normals[i].z});
+    }
+    fitField(points, directions, local);
+    for (std::size_t i = 0; i < vertices.size(); ++i) {
+        vertices[i] = {points[3 * i], points[3 * i + 1], points[3 * i + 2]};
+        normals[i] = {directions[3 * i], directions[3 * i + 1], directions[3 * i + 2]};
+    }
+}
+
 void Geometry::upload() {
     if (vertices.empty()) return;
     release();
@@ -556,6 +581,9 @@ void bindGeometry(sol::state& lua) {
     });
     shape.set_function("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
         g.smooth(degrees, first.value_or(0));
+    });
+    shape.set_function("follow", [](Geometry& g, const HeadField& field, float x, float y, float z, float pitch) {
+        g.follow(field, {x, y, z}, pitch);
     });
     shape.set_function("crumple", [](Geometry& g, float x, float y, float z, float w, float h, float d, float dx,
                                      float dy, float dz) { g.crumple({x, y, z}, {w, h, d}, {dx, dy, dz}); });

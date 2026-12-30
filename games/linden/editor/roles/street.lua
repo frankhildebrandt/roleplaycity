@@ -63,4 +63,18 @@ return {
         top = 227, topColor = 17, bottom = 177, bottomColor = 19, eyewear = 2, frameColor = 18, neck = 18,
         shoeCut = 6, shoeColor = 17, shoeAccent = 19,
     }, {body = 2, hair = 69, color = 2, skin = 3}},
+    {"Samtpfote", {
+        coat = 236, coatColor = 118, top = 225, topColor = 17, bottom = 2, bottomColor = 82,
+        eyewear = 72, frameColor = 23, shoeCut = 258, shoeColor = 5, shoeAccent = 7,
+    }, {body = 2, hair = 30, color = 7, beardCut = 6, beardColor = 9, lipstick = 4, age = 3, skin = 4,
+        shape = 7, jaw = 6, cheeks = 4, nose = 6, lips = 6, height = 6, build = 4, fitness = 7,
+        bust = 3, hipWidth = 4, thighSize = 4, glutes = 4}},
+    {"Hagebutte", {
+        top = 229, topColor = 23, bottom = 198, bottomColor = 23, eyewear = 61, frameColor = 23, wristL = 2,
+        shoeCut = 18, shoeColor = 23, shoeAccent = 23,
+    }, {body = 2, hair = 72, hairDye = 128, color = 1, eyes = 4, skin = 1, height = 6, build = 6, fitness = 6, armSize = 6,
+        shape = 3, headWidth = 5, headFat = 5.5, cheeks = 4, bones = 3, jaw = 5, chin = 3, chinHeight = 4.5,
+        brows = 4, browHeight = 1, browTilt = 4, browDepth = 5, foldVolume = 6, lidMiddle = 3, lidOuter = 3,
+        nose = 5, noseVolume = 5, tipWidth = 5, width = 3, lowerVolume = 6, lowerHeight = 5, upperMiddle = 5,
+        cupidBow = 6, corners = 2, eyeshadow = 8, eyeliner = 2, lipstick = 7}},
 }

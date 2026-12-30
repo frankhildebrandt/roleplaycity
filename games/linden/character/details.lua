@@ -3,17 +3,38 @@ local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
 local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
-local trims, alterations, layers = Collection.trims, Collection.alterations, Collection.layers
-local fits, extraTorso = Collection.fits, Torso.spacious
+local Face = require("games.linden.character.face")
+local trims, alterations, layers, fits = Collection.trims, Collection.alterations, Collection.layers, Collection.fits
+-- Features that only the spacious page stores, with their widths. Append new ones. Each dye has room for 255 shades.
+local late = {}
+for _, key in ipairs(Torso.spacious) do late[#late + 1] = {key, 7} end
+for _, key in ipairs({"hairDye", "tipDye", "beardDye", "browDye"}) do late[#late + 1] = {key, 8} end
+late[#late + 1] = {"eyeStyle", 3}
+-- They follow the second half of the makeup palettes. The original facial sliders keep their whole step in the head
+-- of the code and store just the sixteenths above it here.
+local visage = {}
+for _, key in ipairs(Face.fields) do visage[#visage + 1] = {key, 8} end
+for _, key in ipairs(Face.refined) do visage[#visage + 1] = {key, 4, steps = Face.scale[key]} end
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
-    base = {mask = 4, socks = 4},
+    base = {mask = 4, socks = 4, lipstick = 8, eyeshadow = 8},
     jewellery = {"neck", "wristL", "wristR", "ringL1", "ringL2", "ringL3",
         "ringL4", "ringL5", "ringR1", "ringR2", "ringR3", "ringR4", "ringR5"},
 }
 for _, key in ipairs(Details.jewellery) do Details.base[key] = 4 end
-Details.longest = 200
+Details.longest, Details.late = 384, {}
+-- Steps between two whole values of each finely adjustable feature.
+Details.scale, Details.refined = {}, {}
+for _, source in ipairs({Torso.scale, Face.scale}) do
+    for key, steps in pairs(source) do Details.scale[key] = steps end
+end
+for _, key in ipairs(Face.refined) do Details.refined[key] = true end
+for _, group in ipairs({late, visage}) do
+    for _, field in ipairs(group) do
+        if not field.steps then Details.late[#Details.late + 1] = field[1] end
+    end
+end
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
 -- Reserve a second page of each seven-bit coat layout without adding a byte to long profiles.
@@ -57,11 +78,11 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    local first = #keys - #trims - #BodyHair.fields - #alterations - #layers - #fits - #extraTorso
+    local first = #keys - #trims - #BodyHair.fields - #alterations - #layers - #fits - #Details.late
     for i = 1, first do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
-        local scale = fine and Torso.scale[key] or 1
+        local scale = fine and Details.scale[key] or 1
         local limit = fine and limits[key] or Torso.legacy[key] or limits[key]
         if scale > 1 then count = Torso.legacy[key] and 8 or 7 end
         -- Compact profiles have three padding bits before the shared high fields.
@@ -108,19 +129,24 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
     for _, key in ipairs(alterations) do extend(key, alterationBits[key:sub(-5)]) end
     for _, key in ipairs(layers) do extend(key, layerBits[key]) end
     for _, key in ipairs(fits) do extend(key, trimBits) end
-    for _, key in ipairs(extraTorso) do
-        index = index + 1
-        assert(keys[index] == key)
-        local scale = roomy and (Torso.scale[key] or 1) or 1
-        local count = roomy and 7 or 0
-        local limit = roomy and limits[key] or defaults[key]
-        if roomy then assert((limit - 1) * scale < 2^count, key) end
+    local function settle(field)
+        local key, count, steps = field[1], roomy and field[2] or 0, field.steps
+        local neutral = steps and 1 or defaults[key]
+        local scale = roomy and not steps and Details.scale[key] or 1
+        local limit = roomy and (steps or limits[key]) or neutral
+        assert(not roomy or (limit - 1) * scale < 2^count, key)
         slots[#slots + 1] = {
-            key = key, bits = count, mask = 2^count - 1, scale = scale,
-            default = (defaults[key] - 1) * scale, limit = limit, spacious = true,
+            key = key, bits = count, mask = 2^count - 1, scale = scale, default = (neutral - 1) * scale,
+            limit = limit, neutral = neutral, steps = steps, spacious = true,
         }
         bits = bits + count
     end
+    for _, field in ipairs(late) do settle(field) end
+    for _, key in ipairs({"lipstick", "eyeshadow"}) do
+        assert(limits[key] == 2 * Details.base[key])
+        append(key, Details.base[key], roomy and 1 or 0, roomy and 2 or 1)
+    end
+    for _, field in ipairs(visage) do settle(field) end
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize
@@ -130,6 +156,13 @@ end
 local function stored(value, slot, localCuts, grown)
     if value > 128 and slot.key == "coat" and not grown then return value - (localCuts and 128 or 64) end
     return slot.base and math.floor((value - 1) / slot.base) % slot.limit + 1 or value
+end
+
+-- A fraction counts the steps above the whole value. All other slots hold the value itself.
+local function chosen(look, slot, limits)
+    local value, scale = look[slot.key], slot.steps or Details.scale[slot.key] or 1
+    assert(value and value >= 1 and value <= limits[slot.key] and value * scale % 1 == 0, slot.key)
+    return slot.steps and value % 1 * scale + 1 or value
 end
 
 function Details.new(keys, limits, defaults)
@@ -144,7 +177,7 @@ function Details.new(keys, limits, defaults)
 
     -- Only choices beyond the last published page select the spacious one.
     local function beyond(value, i)
-        if open[i].spacious then return value ~= defaults[open[i].key] end
+        if open[i].spacious then return value ~= open[i].neutral end
         return value > (open[i].key == "coat" and 256 or city[i].limit)
     end
 
@@ -152,9 +185,7 @@ function Details.new(keys, limits, defaults)
         local base, last, wide, localCuts = #code, 0, false, false
         local slots, prefix, fine, current, grown = classic, compact, false, false, false
         for i, slot in ipairs(larger) do
-            local value = look[slot.key]
-            local scale = open[i].scale
-            assert(value and value >= 1 and value <= limits[slot.key] and value * scale % 1 == 0, slot.key)
+            local value = chosen(look, slot, limits)
             local own = stored(value, open[i], true, true)
             if beyond(own, i) then grown = true end
             if own - 1 ~= slot.default then last = i end
@@ -172,14 +203,14 @@ function Details.new(keys, limits, defaults)
         elseif current then slots, prefix, wide = latest, collection, true
         elseif fine then slots, prefix, wide = refined, precise, true end
         if not wide and last <= released then
-            for i = 1, last do code[base + i] = symbols[look[slots[i].key] - 1] end
+            for i = 1, last do code[base + i] = symbols[chosen(look, slots[i], limits) - 1] end
             return table.concat(code)
         end
         code[base + 1] = look.coat > 128 and coatPage[prefix] or prefix
         local count, buffer = 0, 0
         for i = 1, last do
             local slot = slots[i]
-            local n = bit.bxor((stored(look[slot.key], slot, localCuts, grown) - 1) * slot.scale, slot.default)
+            local n = bit.bxor((stored(chosen(look, slot, limits), slot, localCuts, grown) - 1) * slot.scale, slot.default)
             buffer = buffer + bit.lshift(n, count)
             count = count + slot.bits
             while count >= 6 do
@@ -215,7 +246,7 @@ function Details.new(keys, limits, defaults)
                 local slot = slots[i]
                 local n = i <= size and symbols.index[code:byte(base + i)] or nil
                 if i <= size and (not n or n >= slot.limit or i == size and n == slot.default) then return false end
-                if look then look[slot.key] = (n or slot.default) + 1 end
+                if look then look[slot.key] = (n or slot.default) + (slot.steps and 0 or 1) end
             end
             return true
         end
@@ -253,7 +284,7 @@ function Details.new(keys, limits, defaults)
                 n = neck / Details.base.neck
             end
             if not slot.base and n >= (slot.key == "coat" and 192 or latest[i].limit) then localCuts = true end
-            if look then look[slot.key] = n + 1 end
+            if look then look[slot.key] = slot.steps and n / slot.steps or n + 1 end
             count, buffer = count - slot.bits, bit.rshift(buffer, slot.bits)
         end
         if prefix == spacious then return grown and buffer == 0 end

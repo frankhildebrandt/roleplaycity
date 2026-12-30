@@ -5,6 +5,7 @@ local Tailoring = require("games.linden.character.tailoring")
 local models = require("games.linden.brands.collections").coats.models
 local klint = require("games.linden.character.klint_coats")
 local Corvane = require("games.linden.character.corvane")
+local street = {}
 local Coats = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -96,6 +97,8 @@ for _, item in ipairs(require("games.linden.character.klint.outer")) do
     sleeves[cut], short[cut] = pattern.sleeve, pattern.short
 end
 
+local leather = {[24] = "leather", [52] = "ribbedLeather", [126] = "leather", [127] = "leather", [129] = "leather"}
+
 Corvane.extend("coat", "name", Coats.names)
 Corvane.extend("coat", "sleeve", sleeves)
 Corvane.extend("coat", "hood", hoods)
@@ -106,6 +109,9 @@ Corvane.extend("coat", "short", short)
 function Coats.cropped(look)
     return short[look.coat] == true
 end
+
+Coats.names[236] = "Blazer mit schwarzem Revers"
+street[236], short[236] = "contrast", true
 
 -- The second angle keeps resting hands outside a flared skirt until the wearer sits down.
 function Coats.runRoom(look)
@@ -124,7 +130,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local closed = Coats.closed[cut]
     if not closed and cut <= 22 then return Tailoring.outer(look, add, parts, "coat") end
     local model = models[cut] or klint[cut]
-    local pack = model and model.pack or (not closed and "open")
+    local pack = model and model.pack or street[cut] or (not closed and "open")
     local library = (pack and "coats-" .. pack .. "-" or "coats-") .. body
     if Corvane.cuts.coat[cut] then
         model = Corvane.cuts.coat[cut]
@@ -139,6 +145,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
     if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end
     parts.worn.coat = coat
+    if leather[cut] then coat.variant = coat.variant + Fabrics.finish[leather[cut]] end
     if not closed then return end
     local name = "coatTrim" .. cut
     local key = Torso.key(body, name, shape, targets)

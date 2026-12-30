@@ -8,7 +8,7 @@ from complexion import fade
 from dresses.stride import weights
 from gltf import normals
 from tops.sewing import garment, sew
-from underwear.panels import LEGS
+from underwear.panels import CLOTH, LEGS
 
 from . import casual, classics, metal, outdoor, riders, tailored
 from .cuts import ARMHOLES
@@ -122,7 +122,8 @@ def opening(piece, block, cut, profile, armhole):
         piece.cut(v["wrist"], LEGS)
 
 
-def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=None, fit=None, paneling=None):
+def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=None, fit=None, paneling=None,
+          collar_role=CLOTH):
     """Build one open shell, optionally using a collection's own panel details and measurements."""
     adjusted = measures(cut, fit)._replace(drop=max(8, cut.drop))
     piece = draft(block, adjusted, drape)
@@ -143,5 +144,5 @@ def layer(block, index, cut, profile, *, finish=None, armhole=None, thickness=No
     finish = finish or FINISH[cut.style]
     finish(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
     if guide:
-        collar(shell, guide, block.shoulder, cut)
+        collar(shell, guide, block.shoulder, cut, collar_role)
     garment(block.model, f"openCoat{index}", shell, piece)

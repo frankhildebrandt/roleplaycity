@@ -9,6 +9,7 @@ local Denim = {
     [175] = {name = "streetRipped", dye = 30, legs = true},
     [176] = {name = "streetLow", dye = 27, boxers, belt},
     [177] = {name = "streetMini", dye = 19, legs = true, belt},
+    [198] = {name = "streetHide", dye = 23, finish = Fabrics.hide},
 }
 
 -- Check the actual draw order, including the independent print on the exposed boxers.
@@ -16,7 +17,7 @@ local Denim = {
 function Denim.check(look, parts, first)
     local cut, base = Denim[look.bottom], parts[first]
     assert(base.kind == 15 and base.mesh and base.texture and not base.transparent)
-    assert(base.color == Fabrics.palette[look.bottomColor] and base.variant == Fabrics.style(look.bottomPrint, 43))
+    assert(base.color == Fabrics.palette[look.bottomColor] and base.variant == Fabrics.style(look.bottomPrint, cut.finish or 43))
     for i, layer in ipairs(cut) do
         local part = parts[first + i]
         assert(part.kind == 15 and part.mesh and part.mesh ~= base.mesh and not part.transparent)

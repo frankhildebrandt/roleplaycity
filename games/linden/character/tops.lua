@@ -104,10 +104,16 @@ function Tops.tucked(look)
     return tails[look.top] and (vest == 1 or vest >= 13) or false
 end
 
--- Classic shirts, loose tops and vests hang over the waistband. Crop tops and tucked tails leave it visible.
+-- The thin turtleneck leaves no slack inside a waistband. Trousers, skirts and belts move in with it.
+function Tops.snug(look)
+    return look.top == 229 and (look.vest or 1) == 1
+end
+
+-- Classic shirts, loose tops and vests hang over the waistband. Crop tops, tucked tails and the fitted
+-- turtleneck leave it visible.
 function Tops.overWaist(look)
     local top = look.top or 1
-    if Tops.tucked(look) then return false end
+    if Tops.tucked(look) or Tops.snug(look) then return false end
     if top == 1 and (look.outfit or 8) ~= 8 then return true end
     return (look.vest or 1) > 1 or top ~= 66 and top ~= 67 and not Pieces.midriff(top)
 end

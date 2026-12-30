@@ -41,14 +41,16 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
+# "ctest -L core" checks what costs players progress, access or the connection, and the mechanics everybody uses.
+# Plain "ctest" is the full suite. New suites belong there unless they guard one of these.
 foreach(suite protocol network capacity profiles economy combat rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
-    set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    set_tests_properties(server-${suite} PROPERTIES LABELS core TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
 set(test_records "${CMAKE_BINARY_DIR}/test-admissions")
 file(MAKE_DIRECTORY "${test_records}")
 add_test(NAME server-admissions COMMAND roleplaycity-server test admissions "${test_records}")
-set_tests_properties(server-admissions PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+set_tests_properties(server-admissions PROPERTIES LABELS core TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
                      ENVIRONMENT "RPC_ADMISSIONS=${test_records}")
 if(RPC_SERVER_ONLY)
     return()
@@ -68,6 +70,17 @@ add_executable(shirt-fit-test tests/shirt_fit.cpp)
 target_compile_features(shirt-fit-test PRIVATE cxx_std_20)
 target_include_directories(shirt-fit-test PRIVATE native)
 add_test(NAME shirt-fit COMMAND shirt-fit-test)
+
+add_executable(clipping-test tests/clipping.cpp native/graphics/clipping.cpp)
+target_compile_features(clipping-test PRIVATE cxx_std_20)
+target_include_directories(clipping-test PRIVATE native)
+target_link_libraries(clipping-test PRIVATE raylib)
+add_test(NAME clipping COMMAND clipping-test)
+
+add_executable(head-field-test tests/head_field.cpp native/graphics/head_field.cpp)
+target_compile_features(head-field-test PRIVATE cxx_std_20)
+target_include_directories(head-field-test PRIVATE native)
+add_test(NAME head-field COMMAND head-field-test)
 
 add_executable(grid-indices-test tests/grid_indices.cpp)
 target_compile_features(grid-indices-test PRIVATE cxx_std_20)
@@ -126,6 +139,7 @@ add_executable(roleplaycity
     native/audio/binaural.cpp
     native/audio/effects.cpp
     native/graphics/geometry.cpp
+    native/graphics/head_field.cpp
     native/graphics/plants.cpp
     native/graphics/objects.cpp
     native/graphics/draw_list.cpp
@@ -138,6 +152,7 @@ add_executable(roleplaycity
     native/graphics/tattoos.cpp
     native/graphics/ink_mesh.cpp
     native/graphics/ink_pick.cpp
+    native/graphics/clipping.cpp
     native/graphics/ink_canvas.cpp
     native/graphics/ink_loader.cpp
     native/graphics/applique.cpp
@@ -162,7 +177,7 @@ include(cmake/launcher.cmake)
 
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
               venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
-              protocol controls identity editor motion steering animation_turns idle playback audio sound network contacts phone capacity
+              protocol controls identity face editor motion steering animation_turns idle playback audio sound network contacts phone capacity
               look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
@@ -211,3 +226,17 @@ set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES TIMEOUT 240 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes underwear coats PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
+set_tests_properties(
+    # World and arrivals
+    world seating streaming island island_map objects venues klint_airport doors environment
+    # Controls, voice and interface
+    controls steering playback audio activation spatial contacts phone settings editor admin.ui
+    # Characters, saved outfits and permissions
+    characters identity collection hair jewellery separates outfit_layers permissions duty
+    # Vehicles
+    vehicles vehicle_power vehicle_damage suspension drivetrain garage maintenance
+    # Shared physics and occupancy
+    replication dynamics occupants movable rest
+    # Renderer contracts and launcher
+    visibility materials grid-indices smooth projection launcher
+    PROPERTIES LABELS core)

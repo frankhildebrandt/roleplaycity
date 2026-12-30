@@ -1,17 +1,28 @@
+local Face = require("games.linden.character.face")
 local Mesh = {sx = 0.001, sy = 0.001, sz = 0.001}
 Mesh.__index = Mesh
 
 -- Share fitted geometry across avatars. A decoded look keeps its pieces alive until it is replaced.
 local worn = setmetatable({}, {__mode = "k"})
+local faces = setmetatable({}, {__mode = "k"})
 
-function Mesh.cached(build)
+-- A piece on the head names its seat, which returns the place and the pitch in the bind pose of the rig. It then
+-- bends along with the finer shape of the face below it.
+function Mesh.cached(build, seat)
     local models = setmetatable({}, {__mode = "v"})
     return function(look, key, ...)
+        local face = ""
+        if seat then
+            face = faces[look] or Face.key(look)
+            faces[look] = face
+            if face ~= "" then key = table.concat({key, look.body, face}, ":") end
+        end
         local model = models[key]
         if not model then
             model = Geometry.new()
             local mesh = setmetatable({geometry = model}, Mesh)
             build(mesh, look, ...)
+            if face ~= "" then model:follow(Face.field(look), seat(look)) end
             model:upload()
             models[key] = model
         end
@@ -19,6 +30,11 @@ function Mesh.cached(build)
         worn[look][model] = true
         return model
     end
+end
+
+-- Masks are drawn around the point between the eyes.
+function Mesh.eyes(look)
+    return 0, look.body == 2 and 1.588 or 1.700, 0, 0
 end
 
 -- Convert millimetres to metres with optional axis scales. Keep stitches at their original gauge.

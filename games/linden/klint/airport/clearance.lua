@@ -1,18 +1,36 @@
 local Ranks = require("games.linden.duty.ranks")
 local Permissions = require("engine.permissions")
-local Clearance = {x=66.5, desk=13076.7, mark=13078.15, lane=59.85, gate=13073}
+local Clearance = {x=66.5, desk=13076.7, mark=13078.15, lane=59.85, gate=13073, detector=13075.65}
+
+-- The Discord role alone decides, also for passengers admitted at the counter.
+function Clearance.listed(player)
+    return Permissions.allows(player,"leaveAirport")
+end
 
 function Clearance.staff(player)
-    return Ranks.department(player.state.duty)==1 or Permissions.allows(player,"airportDoors")
+    return Permissions.allows(player,"airportDoors")
+        or Clearance.listed(player) and Ranks.department(player.state.duty)==1
+end
+
+local function inside(door)
+    return door.x>48 and door.x<120 and door.z>13053 and door.z<13107
+end
+
+-- Interlocks open for the team, custody doors also for police on duty. Only the airport asks officers for a whitelist.
+function Clearance.escort(player,door)
+    if Permissions.allows(player,"airportDoors") then return true end
+    if not door.custody then return false end
+    return Clearance.staff(player) or not inside(door) and Ranks.department(player.state.duty)==1
 end
 
 function Clearance.allowed(world,player,door)
     if door.access=="station" then
-        return Clearance.staff(player) or player.cleared and world.roster and Ranks.department(world.roster:rank(player))==1
+        return Clearance.staff(player)
+            or Clearance.listed(player) and world.roster and Ranks.department(world.roster:rank(player))==1
     end
     if door.access=="staff" then return Clearance.staff(player) end
     if door.access=="apron" and player.z>door.z then return true end
-    return player.cleared or Clearance.staff(player)
+    return Clearance.listed(player) or Clearance.staff(player)
 end
 
 function Clearance.operator(p)
@@ -39,41 +57,47 @@ function Clearance.blocked(world,player,dx,dz,radius)
     return false
 end
 
-local function notice(world, player, text)
-    if world.exchange then world.exchange.send(player.id, "arrival "..text) end
-end
+-- Every sentence goes to the officer. The guest only notices that the doors open.
+local answers = {
+    granted = "Whitelist vergeben",
+    refused = "Nicht vergeben · Teamrolle oder Verbindung nicht bestätigt",
+    denied = "Nicht vergeben · Dem Lindenboten fehlt in Discord das Recht dafür",
+    offline = "Nicht vergeben · Discord ist gerade nicht erreichbar",
+    busy = "Eine andere Vergabe läuft noch",
+}
 
 -- Only one standing passenger fits the decision. Never pick a player by iteration order.
+-- Returns nil when E should operate the chair instead.
 function Clearance.grant(world, officer, players)
-    if not Clearance.operator(officer) or not Permissions.allows(officer,"airportDoors") then
-        if officer.state.sitting then return nil end
-        return false
+    if not Clearance.operator(officer) or not Permissions.allows(officer,"grantWhitelist") then return nil end
+    local exchange, guest = world.exchange, nil
+    local function notice(text)
+        if exchange.sim.players[officer.id] == officer then exchange.send(officer.id, "arrival "..text) end
     end
-    local guest
+    if not exchange then return nil end
     for _,p in pairs(players) do
-        if not p.flight and Clearance.waiting(p) then
+        if p ~= officer and not p.flight and Clearance.waiting(p) then
             if guest then
-                notice(world,officer,"Bitte nur eine Person auf die Markierung stellen")
+                notice("Bitte nur eine Person auf die Markierung stellen")
                 return false
             end
             guest = p
         end
     end
-    if not guest or guest.cleared then return nil end
+    if not guest or Clearance.listed(guest) then return nil end
     if not guest.created or guest.state.sitting or guest.state.ragdoll or guest.state.lift then
-        notice(world,officer,"Eine Person muss auf der Markierung stehen")
+        notice("Eine Person muss auf der Markierung stehen")
         return false
     end
-    guest.cleared = true
-    local profiles = world.exchange and world.exchange.sim.profiles
-    if profiles and not profiles:save(guest) then
-        guest.cleared = nil
-        notice(world,officer,"Freigabe konnte nicht gespeichert werden")
-        return false
+    local name = guest.characterName or guest.name
+    local sent, reason = false, "offline"
+    if exchange.grants then
+        sent, reason = exchange.grants:request(officer, guest, function(status)
+            notice(answers[status].." · "..name)
+        end)
     end
-    notice(world,officer,"Freigegeben · "..guest.characterName)
-    notice(world,guest,"Einreise erlaubt · Du kannst jetzt durch Security gehen")
-    return true
+    notice(sent and "Whitelist wird vergeben · "..name or answers[reason])
+    return sent
 end
 
 return Clearance

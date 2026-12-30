@@ -6,7 +6,7 @@ local black,copper,tin = 0x1b1a20,0xc9764a,0xcfd6dd
 local shade,gloss,satin,drape = 0x111013,M.lacquer+0x0d0c10,M.lacquer+0x1e1b24,M.wear+0x131216
 local neon = 0xff3d68
 local Leather = {
-    shop=true, curtained=true, dim=0.5, trim=black, floor=gloss,
+    shop=true, curtained=true, dim=0.25, trim=black, floor=gloss,
     skin=M.exterior(M.plaster)+0x474649, stone=M.exterior(M.plaster)+0x2c2b2f,
 }
 local front,back = -9.6,-12.6
@@ -71,7 +71,7 @@ local function cabin(b,s)
     b:prop("mode_haus_matte",u,z)
     b:box(u,3.05,z,3.14,0.06,3,black)
     b:box(u,2.99,z,1.7,0.06,0.16,0x01ffe6c8)
-    b:light(u,2.63,z,3.4,0xffe6cf,0.94)
+    b:light(u,2.63,z,3.4,0xffe6cf,1.88)
 end
 
 function Leather.fit(b)

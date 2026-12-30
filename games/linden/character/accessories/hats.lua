@@ -78,6 +78,16 @@ local profiles = {
     {{1, 1, 1}, {1, 1, 1.04}, {1, 1.01, 1.04}},
     {{0.99, 1, 0.97}, {0.95, 0.94, 0.92}, {1, 1, 1}},
 }
+
+-- Spectacles and the domino push the brim up at the front.
+local function seat(look)
+    local male, cut, tilt = look.body == 1, look.headwear or 1, 0
+    if (look.eyewear or 1) > 1 or look.mask == Masks.domino then
+        tilt = cut == 1 and (look.hat == 2 and 0.18 or 0.115) or Headwear.tilt[cut]
+    end
+    return 0, male and 1.700 or 1.588, male and -0.054 or -0.046, tilt or 0
+end
+
 local hat = Mesh.cached(function(mesh, look, far)
     local width, height, depth = unpack(profiles[look.body][look.profile or 1])
     local shape = ((look.shape or 5) - 5) / 4
@@ -92,19 +102,16 @@ local hat = Mesh.cached(function(mesh, look, far)
         styles[look.hat](mesh, far)
     end
     if mesh.geometry.smooth and look.headwear ~= Headwear.paperBoat then mesh.geometry:smooth(44) end
-end)
+end, seat)
 
 return function(renderer, pose, look, far)
     local cut = look.headwear or 1
     local strap = cut == Headwear.rescue or cut == Headwear.summit or cut == Headwear.skate or cut == Headwear.polo
     local key = string.char(look.body, cut, cut == 1 and look.hat or (look.hatColor or 1),
-                            far and 1 or 0, look.profile or 1, look.shape or 5, look.hair == 9 and 1 or 0,
-                            strap and (look.chinHeight or 4) or 0, look.top == 226 and cut == 18 and 1 or 0)
+                            far and 1 or 0, look.profile or 1, 16 * (look.shape or 5),
+                            look.hair == 9 and 1 or 0, strap and 16 * (look.chinHeight or 4) or 0,
+                            look.top == 226 and cut == 18 and 1 or 0)
     local model = hat(look, key, far)
-    local male = look.body == 1
-    local tilt = 0
-    if (look.eyewear or 1) > 1 or look.mask == Masks.domino then
-        tilt = cut == 1 and (look.hat == 2 and 0.18 or 0.115) or Headwear.tilt[cut]
-    end
-    renderer:attach(model, pose, "head", 0, male and 1.700 or 1.588, male and -0.054 or -0.046, 0, tilt, 0)
+    local x, y, z, tilt = seat(look)
+    renderer:attach(model, pose, "head", x, y, z, 0, tilt, 0)
 end

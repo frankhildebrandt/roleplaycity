@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 struct cgltf_skin;
@@ -28,7 +29,11 @@ using SkinZones = std::array<Vector4, 8>;
 
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
-using MorphChannels = std::array<int, morphCount>;
+// The animated targets by channel, the blink first. Weighted targets in closing let the lids of an altered eye meet.
+struct MorphChannels {
+    std::array<int, morphCount> targets;
+    std::vector<std::pair<std::size_t, float>> closing;
+};
 struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
@@ -150,6 +155,10 @@ class Pose {
     std::tuple<float, float, float> pivot(const std::string& joint) const;
     Vector3 pivot(std::size_t joint) const { return joints.at(joint).pivot; }
     std::tuple<float, float, float> point(const std::string& joint, float x, float y, float z);
+    // Move points of the bind pose with their four weighted joints, like the vertex shader.
+    std::vector<Vector3> carry(const std::vector<float>& positions, const std::vector<float>& bones,
+                               const std::vector<float>& weights);
+    std::vector<int> parents() const;
     const auto& transforms() {
         update();
         return matrices;

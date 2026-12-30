@@ -1,5 +1,6 @@
 local BodyHair = require("games.linden.character.body_hair")
 local Dressing = require("games.linden.editor.dressing")
+local Face = require("games.linden.character.face")
 local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
@@ -130,7 +131,7 @@ function Editor:focus(section)
         return
     end
     self.preview.zoom = 1
-    self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
+    self.preview.player.yaw = self.page == 3 and (Catalog.rows(3, section).turn or 0) or 0.16
 end
 
 -- Look at another zone of the same cut. A place for an applique turns the figure and opens on its motif.
@@ -149,9 +150,12 @@ function Editor:choose(row)
 end
 
 -- One key opens the list of the selected row. Rows without a list lead to the first one of their section.
+-- The same key frees the view of the face, so its lists only open by a click.
 function Editor:listed()
+    if self.page == 3 then return end
     local rows = self:rows()
-    return rows[self.row].catalogue and self.row or rows[1].catalogue and 1
+    local row = rows[self.row]
+    return (row.catalogue or row.groups) and self.row or rows[1].catalogue and 1
 end
 
 function Editor:gallery()
@@ -187,18 +191,20 @@ function Editor:browse(row, trial)
     if self.page == 5 then
         self.picker = WardrobePicker.new(trial and trial.draft or self.draft, rows[row], rows.view)
         if row == 1 and not rows.pieces then self.picker:relate(self) end
-    else
+    elseif rows[row].catalogue then
         self.picker = HairPicker.new(self.draft, rows[row].catalogue)
+    else
+        self.picker = WardrobePicker.new(self.draft, rows[row], rows.view)
     end
     self.picker.before = before
 end
 
 function Editor:layout()
     if self.sheet and self.sheet.duty then return Duty.layout(self) end
-    local wardrobe = self.picker and self.picker.wardrobe or self.page == 5
-    local rack = self.page == 5 and self.rack
+    local wardrobe = self.page == 5
+    local rack = wardrobe and self.rack
     if rack then rack:refresh() end
-    local l = Layout.new(wardrobe and 5 or self.page, self.section, self.picker or rack, self.draft, self.mode, self.zone)
+    local l = Layout.new(self.page, self.section, self.picker or rack, self.draft, self.mode, self.zone)
     if wardrobe then WardrobeView.layout(self, l) end
     if self.page == 5 and not self.picker then
         if not rack and self.row > #l.rows then self:choose(1) end
@@ -251,7 +257,8 @@ end
 
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
 function Editor:set(field, value)
-    if value == (Dressing.value(self.draft, field) or self.template) then return end
+    local current = Dressing.value(self.draft, field) or self.template
+    if value == current and not Dressing.washes(self.draft, field) then return end
     self.history:record(self)
     if field == "template" then
         if self.template == 1 then self.custom = self.draft end
@@ -266,7 +273,9 @@ function Editor:randomize()
     self.history:record(self)
     self.template, self.custom, self.role = 1, nil, nil
     if self.page == 1 then
-        self:replace(Identity.generate(math.random))
+        local look = Identity.generate(math.random)
+        Face.vary(look, math.random)
+        self:replace(look)
         return
     end
     if self.page == 2 and self.section > 1 then
@@ -290,7 +299,7 @@ function Editor:randomize()
         self.preview.zoom = 0
         return
     end
-    if self.page == 4 and self.section > 1 then
+    if self.page == 4 and BodyHair.labels[Catalog.rows(4, self.section)[1][1]] then
         for _, row in ipairs(Catalog.rows(4, self.section)) do self.draft[row[1]] = math.random(Look.limits[row[1]]) end
         return
     end
@@ -300,10 +309,16 @@ function Editor:randomize()
         choices.chest, choices.bust = math.random(Look.limits.chest), math.random(Look.limits.bust)
         for _, row in ipairs(Catalog.rows(2, 1)) do self.draft[row[1]] = choices[row[1]] end
     else
-        -- New hair on the head leaves the hair on the body alone.
+        -- New hair leaves the beard alone, and a new beard the hair and the brows.
         Catalog.each(self.page, function(field)
-            if not BodyHair.labels[field] then self.draft[field] = choices[field] end
-        end)
+            if field ~= "browDye" then self.draft[field] = choices[field] end
+        end, self.page == 4 and self.section)
+        if self.page == 3 then Face.vary(self.draft, math.random) end
+        -- Dye every third roll. Seeded names and passers-by keep their natural hair.
+        if self.page == 4 and self.section == 1 and math.random(3) == 1 then
+            self.draft.hairDye = math.random(2, Look.limits.hairDye)
+            if math.random(2) == 1 then self.draft.tipDye = math.random(2, Look.limits.tipDye) end
+        end
     end
 end
 

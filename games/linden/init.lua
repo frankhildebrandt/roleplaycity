@@ -157,7 +157,7 @@ function Game.action(world, player, players, action)
     end
     local verb, target
     if action == "use" then
-        if Clearance.operator(player) and not state.car and not state.lift then
+        if not state.car and not state.lift then
             local granted = Clearance.grant(world, player, players)
             if granted ~= nil then return granted end
         end

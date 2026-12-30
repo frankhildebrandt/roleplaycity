@@ -8,6 +8,19 @@ vec3 polishedHide(vec3 dye) {
     return mix(0.79 * dye, vec3(0.86, 0.91, 1.0), light + 0.22 * edge * edge);
 }
 
+// Worn leather scatters most of the light. A fine grain breaks up the broad sheen, seams stay in its own tone.
+vec3 mattHide(int role, vec3 dye) {
+    vec3 n = normalize(normal), v = -normalize(offset);
+    float band = dot(reflect(-v, n), vec3(0.82, 0.18, 0.54));
+    float edge = 1.0 - clamp(abs(dot(n, v)), 0.0, 1.0);
+    if (role == 4) return vec3(0.36, 0.37, 0.39) + 0.34 / (1.0 + 9.0 * band * band);
+    float close = 1.0 - smoothstep(0.0007, 0.0024, length(fwidth(rest)));
+    float grain = close > 0.0 ? close * tissue(rest * 640.0) : 0.0;
+    float sheen = (0.055 + 0.05 * grain) / (1.0 + 7.0 * band * band) + 0.07 * edge * edge;
+    vec3 hide = dye * (0.96 + 0.22 * grain);
+    return mix(role == 2 ? mix(hide, vec3(0.62, 0.61, 0.60), 0.17) : hide, vec3(0.80, 0.82, 0.86), sheen);
+}
+
 // Warp and weft aligned to the cut, with the smaller threads vanishing below pixel size.
 vec3 checkKnit(vec3 base, vec2 st, bool vest) {
     vec2 p = st * (vest ? 34.0 : 25.0);
@@ -90,6 +103,16 @@ vec3 suitTrim(int role, vec3 trim) {
     return mix(0.86 * dye, trim, role == 1 ? 0.09 : 0.27);
 }
 
+// The contrast blazer cuts collar, lapels and pocket flaps from black cloth, whatever the chosen dye and pattern.
+vec3 blackFacing(int role, vec3 fabric, float along) {
+    if (role == 0) return fabric;
+    if (role == 1) return mix(colDiffuse.rgb, fabric, 0.09);
+    float twill = layerRib(along + rest.y, 0.0036);
+    vec3 cloth = vec3(0.047, 0.043, 0.048) * (1.0 + 0.24 * twill);
+    if (role == 5) return cloth;
+    return role == 2 ? vec3(0.085, 0.078, 0.082) : cloth * 1.7;
+}
+
 vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
     if (style == 33) return polishedHide(fabric * (role == 2 ? 0.65 : 1.0));
     if (style == 34) {
@@ -130,5 +153,7 @@ vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
         return yarn * (0.97 + 0.14 * rib);
     }
     if (style == 47) return suitTrim(role, fabric);
+    if (style == 48) return blackFacing(role, fabric, along);
+    if (style == 49) return mattHide(role, role == 0 ? fabric : colDiffuse.rgb);
     return fabric;
 }

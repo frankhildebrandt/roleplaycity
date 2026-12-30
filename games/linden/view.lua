@@ -11,6 +11,7 @@ return function(client)
         stamp = client.world.environment and client.world.environment.stamp,
         profileError = client.editor and client.editor.failure,
         location = (client.hud.device or admin and admin.debug) and game.location(client.world, me),
+        renderer = client.scene and client.scene.renderer, avatars = client.scene and client.scene.avatars,
         yaw = client.camera.yaw, camera = client.camera,
         mode = game.voice and game.voice.modes[me.state.mode],
         muted = voice.muted, issue = voice.issue, active = voice:transmitting(),
