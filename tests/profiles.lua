@@ -130,6 +130,25 @@ local function seating()
     assert((other.x - back.x)^2 + (other.z - back.z)^2 < 3^2)
 end
 
+-- A chosen way of sitting survives a new session. Automatic leaves the record as it was.
+local function crossing()
+    local sim = Simulation.new(Game)
+    local p = registered(Game.spawn(1, "Mila"))
+    local plain = assert(Save.encode(p))
+    for seat = 2, 3 do
+        p.state.seat = seat
+        local record, back = assert(Save.encode(p)), Game.spawn(1, "Mila")
+        assert(record == "linden7 " .. seat .. " " .. plain)
+        assert(Save.restore(sim.world, back, {}, record, Game.radius) and back.state.seat == seat)
+        assert(Save.encode(back) == record)
+    end
+    assert(not Save.restore(sim.world, Game.spawn(1, "Mila"), {}, "linden7 4 " .. plain, Game.radius))
+    p.state.seat = 4
+    assert(not Save.encode(p))
+    p.state.seat = nil
+    assert(Save.encode(p) == plain)
+end
+
 local function positions()
     local sim = Simulation.new(Game, memory())
     local p = registered(sim:join(1, "Erik"))
@@ -232,6 +251,7 @@ files()
 reset()
 reconnect()
 seating()
+crossing()
 positions()
 streets()
 checkpoints()

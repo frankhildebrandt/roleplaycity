@@ -46,6 +46,7 @@ class SkinMesh {
     std::unique_ptr<LapFit> seat;
     std::unique_ptr<Cinch> grip;
     std::optional<float> looseWidth;
+    bool aboveKnee{};
     Silhouette outer;
 
   public:
@@ -59,6 +60,7 @@ class SkinMesh {
     const LapFit* lap() const { return seat.get(); }
     const Cinch* cinch() const { return grip.get(); }
     bool hangs() const { return seat != nullptr; }
+    bool shortened() const { return aboveKnee; }
     const Silhouette& silhouette() const { return outer; }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;

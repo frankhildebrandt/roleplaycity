@@ -10,8 +10,9 @@ function Gestures.new(fonts, dispatch)
 end
 
 function Gestures:open(me)
-    local walk = me.state and me.state.walk
-    self.walk = Catalog.walk[walk] and walk or 1
+    local state = me.state or {}
+    self.walk = Catalog.walk[state.walk] and state.walk or 1
+    self.seat = Catalog.seat[state.seat] and state.seat or 1
     self.active, self.index = true, 1
     self.mx, self.my = nil, nil
 end
@@ -22,11 +23,16 @@ end
 
 local function choose(self, index)
     self:close()
-    if index <= #Catalog.emote then
-        self.dispatch("emote:" .. index)
-    else
-        self.dispatch("walk:" .. (index - #Catalog.emote))
-    end
+    local kind, id = Catalog.find(index)
+    self.dispatch(kind .. ":" .. id)
+end
+
+-- Jump to the first gesture, the current way of walking and the current way of sitting in turn.
+local function nextGroup(self)
+    local kind = Catalog.find(self.index)
+    if kind == "emote" then return Catalog.before("walk") + self.walk end
+    if kind == "walk" then return Catalog.before("seat") + self.seat end
+    return 1
 end
 
 local function navigate(code)
@@ -58,7 +64,7 @@ function Gestures:input()
     if not self.active then return end
     if pressed(key.enter) or pressed(key.space) then return choose(self, self.index) end
     if pressed(key.tab) then
-        self.index = self.index <= #Catalog.emote and #Catalog.emote + self.walk or 1
+        self.index = nextGroup(self)
         return
     end
     local step = 0

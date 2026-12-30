@@ -4,6 +4,7 @@
 • Röcke, Kleider, weite Hosen, Ärmel und offene Jacken schwingen beim Gehen nach und kommen im Stehen zur Ruhe.
 • Hosenbeine, Ärmel und Säume haben jetzt eine offene Kante. Du siehst, wo Arm oder Bein aus dem Stoff kommt.
 • Beim Hinsetzen legt sich der Rock auf die Oberschenkel und fällt an den Seiten herab.
+• Mit kurzem Rock schlägt deine Figur beim Hinsetzen die Beine übereinander. Unter J stellst du das auf „Automatisch“, „Aufrecht“ oder „Übereinander“.
 • Dunkle Anzüge tragen ihre Kanten, Nähte und Knöpfe jetzt im Ton des Stoffs.
 
 **Der neue Kleiderschrank**

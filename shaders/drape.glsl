@@ -48,8 +48,7 @@ DrapePose drapePose(vec4 rest, mat4 left, mat4 right, float hip) {
 void drape(vec4 rest, inout vec4 point, inout vec3 n) {
     float hip = -vertexTexCoord.x;
     float knee = -vertexTexCoord.y;
-    float lift = min(joints[10][1].z, joints[18][1].z);
-    float seat = smoothstep(0.30, 0.97, lift);
+    float seat = skirtSeat();
     if (seat > 0.0) point.xyz = skirtCrease(rest, point.xyz, hip, seat);
     float support = smoothstep(-0.02, 0.18, hip - rest.y);
     if (support <= 0.0) return;

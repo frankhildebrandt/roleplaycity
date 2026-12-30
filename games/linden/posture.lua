@@ -2,6 +2,7 @@ local KCPD = require("games.linden.duty.kcpd")
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
+local Crossing = require("games.linden.character.animation.crossing")
 local Posture = {maxCar = 78}
 local floor, min = math.floor, math.min
 
@@ -20,7 +21,14 @@ local function pair(x)
     return symbols[floor(x / 64)] .. symbols[x % 64]
 end
 
--- Keep the common on-foot representation unchanged and omit inactive gestures. An intoxication appends one symbol.
+-- An intoxication appends one symbol, a chosen way of sitting a second one.
+local function tail(state)
+    local effect = state.influence and symbols[state.influence]
+    if (state.seat or 1) == 1 then return effect or "" end
+    return (effect or symbols[0]) .. symbols[state.seat]
+end
+
+-- Keep the common on-foot representation unchanged and omit inactive gestures.
 function Posture.encode(state)
     local hand = (state.activity or 0) + 6 * math.ceil((state.remaining or 0) * 50)
     local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
@@ -30,20 +38,25 @@ function Posture.encode(state)
     local object = slot(state)
     local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
-    if gesture + object + lift + fall == 0 and not state.duty and not state.influence then return "" end
+    if gesture + object + lift + fall == 0 and not state.duty and tail(state) == "" then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
         .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[KCPD.pack(state)]
-        .. (state.influence and symbols[state.influence] or "")
+        .. tail(state)
 end
 
 function Posture.read(state, data)
-    if #data ~= 9 and #data ~= 10 then return end
+    if #data < 9 or #data > 11 then return end
     local n = {}
     for i = 1, #data do
         n[i] = symbols.index[data:byte(i)]
         if not n[i] then return end
     end
     if not KCPD.read(state, n[9]) then return end
+    if n[11] then
+        if n[11] < 2 or not Crossing.styles[n[11]] then return end
+        state.seat = n[11]
+        if n[10] == 0 then n[10] = nil end
+    end
     if n[10] and not Influence[n[10]] then return end
     state.influence = n[10]
     local gesture = n[1] * 4096 + n[2] * 64 + n[3]

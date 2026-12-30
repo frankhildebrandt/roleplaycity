@@ -70,6 +70,16 @@ for index in ipairs(Catalog) do
     assert(copy.influence == index and copy.duty == 3 and copy.car == 5 and copy.walk == 4 and copy.emote == 7)
 end
 assert(Posture.encode({influence = 2}) == ":0000000002" and Posture.encode({}) == "")
-for _, tail in ipairs({":0000000000", ":000000000_", ":00000000011", ":00000000", ":"}) do
+-- A chosen way of sitting follows in a symbol of its own, with or without an effect.
+for _, seat in ipairs({2, 3}) do
+    for _, effect in ipairs({0, 2}) do
+        local state = {floor = 0, mode = 2, wave = 0, sitting = true, look = p.state.look, seat = seat,
+                       influence = effect > 0 and effect or nil}
+        local copy = assert(Game.state.decode(Game.state.encode(state)))
+        assert(copy.seat == seat and copy.influence == state.influence)
+    end
+end
+assert(Posture.encode({seat = 1}) == "" and Posture.encode({seat = 3}) == ":00000000003")
+for _, tail in ipairs({":0000000000", ":00000000004", ":000000000030", ":000000000_", ":00000000011", ":00000000", ":"}) do
     assert(not Game.state.decode("000" .. p.state.look .. tail), "Accepted " .. tail)
 end

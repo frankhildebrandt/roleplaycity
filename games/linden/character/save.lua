@@ -1,3 +1,4 @@
+local Crossing = require("games.linden.character.animation.crossing")
 local KCPD = require("games.linden.duty.kcpd")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
@@ -37,6 +38,7 @@ function Save.encode(player)
     if not validPose(player) or (state.sitting and not validPose(standing)) then return end
     local walk = state.walk or 1
     if type(walk) ~= "number" or walk % 1 ~= 0 or walk < 1 or walk > 6 then return end
+    if state.seat and not Crossing.styles[state.seat] then return end
     local wardrobe = player.wardrobe
     if wardrobe == nil then wardrobe = Ownership.initial(state.look) end
     if not Ownership.valid(wardrobe) then return end
@@ -56,6 +58,7 @@ function Save.encode(player)
     if player.economy.rest > 0 and (not player.created or not state.ragdoll
         or state.sitting or state.climb or state.bed) then return end
     local version = player.created and player.cleared and "linden6 1" or "linden5"
+    if (state.seat or 1) > 1 then version = ("linden7 %d "):format(state.seat) .. version end
     local header = ("%s %s %s %d %d"):format(version, economy, ink ~= "" and ink or "-", walk, KCPD.pack(state))
     local temporary = state.car or state.bed or state.climb or player.flight or player.shore
     if player.flight then standing, floor = player.flight, player.flight.floor end
@@ -71,6 +74,9 @@ end
 function Save.restore(world, player, players, data, radius)
     if type(data) ~= "string" or #data > limit then return false end
     local record = data:gsub("^linden1 ", "linden2 0 ", 1)
+    local seat = tonumber(record:match("^linden7 (%d) "))
+    if seat and not Crossing.styles[seat] then return false end
+    record = record:gsub("^linden7 %d ", "", 1)
     local cleared = record:match("^linden6 ([01]) ") == "1"
     record = record:gsub("^linden6 [01] ", "linden5 ", 1)
     local economy
@@ -105,6 +111,7 @@ function Save.restore(world, player, players, data, radius)
     if economy and economy.rest > 0 and (standing or registration == "-") then return false end
     if not place(world, player, players, floor, point, standing, radius) then return false end
     player.state.look, player.state.mode, player.state.walk = look, mode, walk or 1
+    player.state.seat = seat
     player.wardrobe, player.created, player.resetUsed = wardrobe, registration ~= "-", reset == "1"
     player.characterName, player.characterAge, player.ink = name, age, ink
     player.cleared = cleared or nil

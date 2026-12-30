@@ -57,7 +57,9 @@ local function dress(self, player, look)
             width = math.max(width, span)
         end
     end
-    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width)
+    local skirt = self.parts[self.parts.skirt]
+    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width,
+                             skirt and skirt.mesh:short())
     self.motion.flex = Hair.flex(look)
     local slot = self.parts.skirt and self.motion.skirt
     self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)

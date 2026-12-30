@@ -33,11 +33,12 @@ end
 
 local function command(i)
     if i <= 12 then return "emote:" .. i end
-    return "walk:" .. (i - 12)
+    return i <= 18 and "walk:" .. (i - 12) or "seat:" .. (i - 18)
 end
 
 assert(#Catalog.emote == 12 and #Catalog.walk == 6)
 assert(Catalog.emote[1] == "Winken" and Catalog.emote[12] == "Herz")
+assert(#Catalog.seat == 3 and Catalog.seat[1] == "Automatisch" and Catalog.seat[3] == "Übereinander")
 assert(Catalog.walk[1] == "Natürlich" and Catalog.walk[6] == "Wuchtig")
 assert(menu.active == false)
 menu:render()
@@ -49,7 +50,7 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1240, 780}, {1920, 1080}, {560, 
     local l = Layout.new()
     assert(l.panel.x > 0 and l.panel.x + l.panel.w < width)
     assert(l.panel.y > 0 and l.panel.y + l.panel.h < height)
-    assert(#l.items == 18)
+    assert(#l.items == 21)
     for i, area in ipairs(l.items) do
         assert(area.w >= 120 and area.h >= 32)
         assert(Layout.itemAt(l, area.x, area.y) == i)
@@ -65,7 +66,7 @@ for _, size in ipairs({{560, 420}, {640, 480}, {1240, 780}, {1920, 1080}, {560, 
     assert(not menu.active)
 end
 
-for i = 1, 18 do
+for i = 1, 21 do
     menu:open(player)
     for row = 1, math.floor((i - 1) / 3) do step({key = key.down}) end
     for column = 1, (i - 1) % 3 do step({key = key.right}) end
@@ -82,15 +83,21 @@ for id in ipairs(Catalog.walk) do
     step({key = key.enter}, "walk:" .. id)
     assert(player.state.walk == id)
 end
-menu:open(player)
-step({key = key.tab})
+-- The next press reaches the way of sitting, a third one returns to the gestures.
+for id in ipairs(Catalog.seat) do
+    player.state.seat = id
+    menu:open(player)
+    step({key = key.tab})
+    step({key = key.tab})
+    assert(menu.index == 18 + id)
+end
 step({key = key.tab})
 assert(menu.index == 1)
 step({key = key.up})
-assert(menu.index == 16)
+assert(menu.index == 19)
 step({key = key.down})
 step({key = key.left})
-assert(menu.index == 18)
+assert(menu.index == 21)
 step({key = key.right})
 step({held = key.down})
 step({key = key.space}, "emote:4")

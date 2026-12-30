@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 #include "figure_shape.hpp"
 #include "polar_grid.hpp"
 
@@ -97,6 +99,45 @@ class LapFit {
     }
 
   public:
+    // One cloth point on both legs, still in the bind pose. The share tells how far it belongs to the right one.
+    struct Wrap {
+        Offset right, left, rightTurn, leftTurn;
+        float share;
+    };
+
+  private:
+    // Crossed legs leave one tight sleeve around both thighs. Its section is a band around two ellipses. The upper
+    // one belongs to the right leg and moves across the left one towards the knee. Walk along the band from the top.
+    // Both thighs roll inwards around their own axis.
+    static Wrap band(const Leg& leg, float cloth, float along, float share, float layer) {
+        const float x = .5f * (leg.inner + leg.outer), z = .5f * (leg.front + leg.back);
+        const float room = leg.room + layer + .005f;
+        const float a = leg.outer - x + room, b = z - leg.front + room;
+        const float across = 2 * x - .90f * along, above = .48f * along;
+        const float gap = std::hypot(across, above);
+        // Past the knee the upper leg hangs in front of the other one.
+        const float shin = std::clamp((along - .36f) / .10f, 0.f, 1.f);
+        const float tilt = std::lerp(std::atan2(above, across), 2.95f, shin), round = std::sqrt(.5f * (a * a + b * b));
+        const float half = 2 * quarter * round + gap, settled = std::clamp(tilt / 1.05f, 0.f, 1.f);
+        const float start = -(round * tilt + .5f * gap) * (1 - settled * settled * (3 - 2 * settled));
+        const float spill = std::min(.2f * std::max(0.f, cloth - half), .03f);
+        const float s = std::remainder(start + share * half, 2 * half);
+        const float lean = s < 0 ? tilt : std::lerp(.75f, 1.f, shin) * tilt, way = std::abs(s);
+        const float bend = round * (s < 0 ? lean : 2 * quarter - lean);
+        const float turn = std::copysign((way < bend ? way : std::max(bend, way - gap)) / round, s);
+        const float held = 1 - std::clamp((way - bend) / gap, 0.f, 1.f);
+        const float loose = a * (s < 0 ? .9f : 2.2f + shin) * held * (1 - held);
+        const auto rolled = [&](float middle, float roll) {
+            const float side = std::sin(turn + roll), top = std::cos(turn + roll);
+            const float wide = a + loose + spill * side * side;
+            return std::array{Offset{middle + wide * side, 0, z - (b + loose) * top}, Offset{side, 0, -top}};
+        };
+        const auto [right, rightTurn] = rolled(x, -.19f);
+        const auto [left, leftTurn] = rolled(-x, .23f);
+        return {right, left, rightTurn, leftTurn, held};
+    }
+
+  public:
     LapFit(int body, float hip, const FigureField& figure, float build, float underlay, const std::vector<float>& points,
            const std::vector<float>& uv, const std::vector<unsigned short>& indices)
         : inner(hip, 1.2f) {
@@ -132,6 +173,21 @@ class LapFit {
         const float facing = (normal.x * q.x + normal.z * q.z) / r;
         const Offset turned{side * to.nx * facing, normal.y, to.nz * facing};
         return {Offset{side * to.x - p.x, -carry(j, share), to.z - p.z}, turned - normal};
+    }
+
+    // The same way for legs crossed right over left.
+    Wrap crossed(const Offset& p, const Offset& normal) const {
+        const Offset q{p.x, p.y, p.z - centre};
+        const int j = std::clamp(int(std::lround(inner.row(q))), 0, Ring::rows - 1);
+        const float r = std::hypot(q.x, q.z), near = inner.at(q);
+        if (r < .03f || !width[j]) return {{}, {}, {}, {}, p.x > 0 ? 1.f : 0.f};
+        const float share = std::atan2(q.x, -q.z) / (2 * quarter);
+        const float layer = near ? std::clamp(r - near, 0.f, .05f) : 0;
+        const float drop = -carry(j, std::abs(share)), facing = (normal.x * q.x + normal.z * q.z) / r;
+        Wrap wrap = band(legs[j], width[j], .01f * j, share, layer);
+        const auto way = [&](const Offset& to) { return Offset{to.x - p.x, drop, to.z - p.z}; };
+        const auto turn = [&](const Offset& to) { return Offset{to.x * facing, normal.y, to.z * facing} - normal; };
+        return {way(wrap.right), way(wrap.left), turn(wrap.rightTurn), turn(wrap.leftTurn), wrap.share};
     }
 };
 } // namespace rpc
