@@ -5,7 +5,7 @@ return {
     top = "0ffff77f7ffffffffff7f77ff77ff77fff77ffff77f7ffffff7f7f7ff7f7f7ffff7ff7f7f77777fffff7ffffffffff77f77f7f7ffffffffffffffffff77ffffffffff7ffffff7ffffffffffff7fff7ffffffffffffff7f7ffffff77ffff7ffffffffffffffffffffffffffffffffff5d7f5f7ffffff777f7ff7ff77f77f7777f7777777f777f7777ff7f77f",
     vest = "007777777777777777",
     dress = "07df7f3fdf77fffffffffffff7ff7fffffffffdff7ffffffffffffff7ffffffffffffff7fffff7ffffffffff7ff7fffffffffffffffffffff7ff7f75ff7fff77f7f7ff7f7f7fffff7f7fffff57ff7ffff7ff7ff7777777f777f7777f77ffffff7ffffff77ff7ffffff777ff77fff",
-    costume = "0ffffffffff7ffff7f7ffffffffffffff3f",
+    costume = "0ffffffffff7ffff7f7ffffffffffffff3f7",
     swim = "077ffff77777fffffff777f7ff777ff7fff77f7ffff",
     bottom = "07ff777ff7ffffff7fffffffffffffff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff777ff7f77f77ff1",
     skirt = "0ffffffff57ffff57fdf7ffffffffffffffffffffffffffff3",

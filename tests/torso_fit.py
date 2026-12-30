@@ -48,7 +48,7 @@ FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costum
             "tops-trade-", "coats-trade-", "dresses-trade-", "coveralls-trade-",
             "tops-revier-", "coats-revier-", "dresses-revier-", "coveralls-revier-",
             "tops-hansekontor-", "tops-corsets-", "coats-nordsteg-", "coveralls-backbord-",
-            "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-", "street-college-")
+            "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-", "street-college-", "coveralls-street-")
 CORVANE = tuple(sorted(path.stem.removesuffix("-male") for path in ASSETS.glob("corvane-*-male.glb")))
 FAMILIES += tuple(pack + "-" for pack in KLINT_TOPS + KLINT_DRESSES + KLINT_BRAS + KLINT_COATS + KLINT_SWIM + CORVANE)
 

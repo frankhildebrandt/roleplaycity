@@ -40,10 +40,20 @@ local function bow(mesh, cut, sign, depth, far, color)
     end
 end
 
--- A soft cord, a fine star necklace and three linked chains share the same neckline.
+local tints = {[17] = 0x17141c, [21] = gold}
+local widths = {[18] = 2.4, [21] = 0.9}
+
+-- A flat eye carries the single bead, so it rests against the skin.
+local function bead(mesh, depth)
+    local z = -depth[6]-7
+    mesh:tube({0, -204, z}, {0, -210, z}, 1.3, gold)
+    mesh:oval(0, -214, z, 4.4, 4.4, 3.4, 0xffe6a8)
+end
+
+-- A soft cord, two fine pendants and three linked chains share the same neckline.
 return function(mesh, look, route, depth, far, strand)
     local cut = look.neck
-    local color = cut == 17 and 0x17141c or silver
+    local color = tints[cut] or silver
     local layers = cut == 20 and 3 or 1
     for band = 1, layers do
         local drop = (band-1)*18
@@ -56,7 +66,7 @@ return function(mesh, look, route, depth, far, strand)
                 local p = {sign*x, y, z}
                 if last then
                     if cut == 20 and not far then tilt = strand(mesh, 5, last, p, tilt)
-                    else mesh:tube(last, p, cut == 18 and 2.4 or 1.7, color) end
+                    else mesh:tube(last, p, widths[cut] or 1.7, color) end
                 end
                 last = p
             end
@@ -68,5 +78,7 @@ return function(mesh, look, route, depth, far, strand)
     elseif cut == 19 then
         mesh:tube({0,-204,-depth[6]-6}, {0,-217,-depth[8]-7}, 1.7, silver)
         star(mesh, 0, -224, -depth[8]-7, 11, silver)
+    elseif cut == 21 then
+        bead(mesh, depth)
     end
 end

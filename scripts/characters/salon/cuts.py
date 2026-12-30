@@ -24,6 +24,7 @@ class Cut:
     bangs: tuple = ()               # length and outward curl of a parted fringe
     tendrils: float = 0.             # length of a thin strand that falls into the face on each side
     cropped: bool = False           # show the hairline with sideburns below short sides
+    arch: tuple = ()                # height added to the front hairline, more of it at the parting, lift at the root
     tied: float = 0.                # share of each side at the front that belongs to a knot
     heavy: dict = field(default_factory=dict)   # other measurements for the side away from the parting
 
