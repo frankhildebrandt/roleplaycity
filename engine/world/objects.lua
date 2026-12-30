@@ -14,6 +14,7 @@ function Objects.new(size, height)
     return setmetatable({
         size = size, height = height, library = {}, all = {}, visibility = Buckets.new(192),
         solids = Buckets.new(size), seats = Buckets.new(size), doors = Buckets.new(size), footprints = Buckets.new(size),
+        plants = Buckets.new(size),
     }, Objects)
 end
 
@@ -51,7 +52,11 @@ end
 function Objects:index(item, bounds)
     local shape, half = item.shape, self.size / 2
     local r = item.range + item.radius
-    self.visibility:add(item, bounds.x - r, bounds.z - r, bounds.x + r, bounds.z + r)
+    if shape.grow then
+        self.plants:add(shape.grow(item), item.x + half, item.z + half, item.x + half, item.z + half)
+    else
+        self.visibility:add(item, bounds.x - r, bounds.z - r, bounds.x + r, bounds.z + r)
+    end
     self.footprints:add(bounds, bounds.x - bounds.rx - 6, bounds.z - bounds.rz - 6,
                        bounds.x + bounds.rx + 6, bounds.z + bounds.rz + 6)
     for _, box in ipairs(shape.colliders) do
@@ -132,7 +137,13 @@ function Objects:clear(x, z, gap)
     return true
 end
 
+-- Placed trees belong to the scenery of a cell, so its mesh shows them.
+function Objects:planted(cell)
+    return self.plants:at(cell.x, cell.z) or {}
+end
+
 function Objects:populate(cell)
+    cell.planted = self:planted(cell)
     for _, box in ipairs(self.solids:at(cell.x, cell.z) or {}) do cell.solids[#cell.solids + 1] = box end
     for _, door in ipairs(self.doors:at(cell.x, cell.z) or {}) do cell.doors[#cell.doors + 1] = door end
     for _, seat in ipairs(self.seats:at(cell.x, cell.z) or {}) do cell.seats[#cell.seats + 1] = seat end

@@ -55,10 +55,14 @@ end
 
 local draw = {fir = Trees.fir, broadleaf = Trees.broadleaf, boulder = Ground.boulder, bale = Ground.bale}
 
-function Nature.draw(g, cell, detail)
-    for _, plant in ipairs(cell.nature) do
+function Nature.stand(g, plants, cell, detail)
+    for _, plant in ipairs(plants) do
         draw[plant.kind](g, plant.x - cell.x, plant.y, plant.z - cell.z, plant, detail)
     end
+end
+
+function Nature.draw(g, cell, detail)
+    Nature.stand(g, cell.nature, cell, detail)
     Ground.scatter(g, cell, detail, sequence(cell.i, cell.j + 1277))
 end
 

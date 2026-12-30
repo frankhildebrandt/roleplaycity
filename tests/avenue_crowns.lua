@@ -31,10 +31,10 @@ local function build(tree, form, detail)
     Trees.broadleaf(g, 0, 0, 0, tree, detail)
     local root = g.roots[1]
     assert(#g.roots == 1 and not g.root and root.bark and root.leaves)
-    assert(root.h == tree.h and root.flex == form.flex and root.yaw == tree.yaw)
+    assert(root.h == tree.h and (root.card or root.flex == form.flex) and root.yaw == tree.yaw)
     assert(root.key == 1 + tree.variant + 64 * detail)
     assert(root.crown >= 2.08 and root.radius + root.h * root.flex * 0.028 <= root.h * 0.32)
-    assert(size(g.vertices) > g.leaves / 2, "Leaf sprays collapsed into a closed hull")
+    assert(root.card or size(g.vertices) > g.leaves / 2, "Leaf sprays collapsed into a closed hull")
     totals[detail + 1] = totals[detail + 1] + g.triangles
     return g
 end
@@ -44,14 +44,14 @@ local function check(tree)
     species[form.name] = true
     count = count + 1
     local near, middle, far = build(tree, form, 0), build(tree, form, 1), build(tree, form, 2)
-    assert(near.triangles <= 630 and middle.triangles <= 120 and far.triangles <= 23)
+    assert(near.triangles <= 630 and middle.triangles <= 250 and far.triangles == 2)
     assert(size(middle.branch) >= 3, "Missing main branches")
     for tip in pairs(middle.branch) do assert(near.branch[tip], "Branch moved between levels") end
 end
 
 for _, road in ipairs(Plan.roads) do avenues(road, check) end
 assert(count == 205 and species.lime and species.birch and species.oak and species.alder)
-assert(totals[1] < 115000 and totals[2] <= 22020 and totals[3] <= 4715)
+assert(totals[1] < 115000 and totals[2] <= 45000 and totals[3] == 2 * count)
 print(("%d avenue trees, %d / %d / %d triangles"):format(count, totals[1], totals[2], totals[3]))
 
 -- The town, park and quay use the same cached branches above a rigid planter.
@@ -92,7 +92,7 @@ require("games.linden.scenery.city.plan")(function(kind, x, z)
         if kind == "tree" then
             assert(p.y == 0.46 and p.bark and p.leaves and p.key and p.key > 64*detail)
             assert(p.key <= 64*detail + 30 and p.h >= 7 and p.h < 8)
-            assert(g.triangles < ({760, 150, 50})[detail+1])
+            assert(g.triangles < ({760, 280, 40})[detail+1])
         else
             assert(#g.roots == 1 and not p.key and p.y > 0.68 and p.leaves)
             assert(g.bloom > 1.1 and g.triangles <= (detail == 0 and 620 or 70))

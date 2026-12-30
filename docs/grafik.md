@@ -547,7 +547,11 @@ Die Beschriftung der Bauflächen verwendet eine zur Kamera relative Position. Di
 
 ## Vegetation
 
-[Lua](../games/linden/scenery/nature/species.lua) bestimmt Art, Form, Höhe und Nachbarschaft. Linden, Eichen, Birken, Buchen, Erlen, Fichten, Tannen und Kiefern ergeben 54 Varianten in jeweils drei Detailstufen. Der [C++-Zwischenspeicher](../native/graphics/plants.cpp) merkt sich die lokale Geometrie beim ersten Aufbau. Weitere Exemplare derselben Form und Detailstufe erhalten beim Einfügen in eine Kachel ihre eigene Größe und Drehung. **F5** verwirft den Speicher beim Neuladen in der Bauansicht.
+[Lua](../games/linden/scenery/nature/species.lua) bestimmt Art, Form, Höhe und Nachbarschaft. Linden, Eichen, Birken, Buchen, Erlen, Fichten, Tannen und Kiefern ergeben 54 Varianten. In der Nähe hat jede Krone einzelne Zweige. In mittlerer Entfernung stehen dieselben Zweige mit weniger Blättern an denselben Stellen, und größere Lücken im [Laub](../shaders/materials.glsl) lösen die geraden Kanten auf. Dahinter folgen [Bilder der Bäume](#ferne-bäume). Der [C++-Zwischenspeicher](../native/graphics/plants.cpp) merkt sich die lokale Geometrie beim ersten Aufbau. Weitere Exemplare derselben Form und Detailstufe erhalten beim Einfügen in eine Kachel ihre eigene Größe und Drehung. **F5** verwirft den Speicher beim Neuladen in der Bauansicht.
+
+Gegen die Sonne leuchten dünne Stellen am Rand einer Krone, das Innere bleibt dunkel. Wie viel Laub im Weg steht, liest [backlight.glsl](../shaders/backlight.glsl) aus den Schattenkarten. Einen Schalter braucht das nicht.
+
+Von Hand gesetzte Bäume wie die `kiefer` am Silbersee wachsen aus [denselben Formen](../games/linden/placements/pine.lua) und stehen im Mesh ihrer Kachel. Sie wiegen sich im Wind und wechseln ihre Stufen wie der Wald.
 
 Der [Vertexshader](../shaders/world.vs) bewegt die Kronen im Farbpass. Die Wurzel ist verankert. Oben wirken Wind und kleinere Schwingungen stärker. [Haar und Pflanzen](../games/linden/environment/wind.lua) nutzen die gleiche Windfront. Für die stabilen Kollisionen und die seltener aktualisierten Schatten bleibt die Geometrie in Ruhe.
 
@@ -567,7 +571,7 @@ Halme weichen Füßen, Knien und Rädern aus und richten sich danach langsam wie
 renderer:tread({ax, az, bx, bz, radius, strength, life}) -- sieben Zahlen je Druckstelle, beliebig viele hintereinander
 ```
 
-`strength` 1 legt Halme flach, weniger schiebt sie nur zur Seite. Ohne `life` gilt die Stelle für ein Bild. Der Renderer merkt sich die letzten 8.192 und malt sie in jedem Bild neu in eine Karte von 64 m Seitenlänge ([stamp_maps.cpp](../native/gpu/stamp_maps.cpp), [trodden.fs](../shaders/trodden.fs)). Zum Rand der Karte läuft die Wirkung aus. Gras und Büsche lesen auch die Karte des vorigen Bildes, damit TAA ihre Bewegung kennt.
+`strength` 1 legt Halme flach, weniger schiebt sie nur zur Seite. Ohne `life` gilt die Stelle für ein Bild. Der Renderer merkt sich die letzten 8.192 und malt sie in jedem Bild neu in eine Karte von 64 m Seitenlänge ([stamp_maps.cpp](../native/gpu/stamp_maps.cpp), [trodden.fs](../shaders/trodden.fs)). Zum Rand der Karte läuft die Wirkung aus. Solange eine Kachel ihre Detailstufe wechselt, zeigt ihr Boden keine Spur und ihr Wasser keine Ringe, dort liest [transition.fs](../shaders/transition.fs) die Baumbilder. Gras und Büsche lesen auch die Karte des vorigen Bildes, damit TAA ihre Bewegung kennt.
 
 Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Das Ausweichen maß ein Vergleich mit 128 gehenden Figuren auf einer Wiese, abwechselnd mit und ohne: 247,8 zu 248,9 ms und in einem zweiten Lauf 380,1 zu 386,0 ms. Die GPU war dabei durch andere Programme völlig ausgelastet, die absoluten Zeiten sagen also nichts. Ein Unterschied war nicht zu erkennen. Lua brauchte für alle 128 Figuren 0,6 bis 0,7 ms je Bild. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
 
@@ -593,11 +597,13 @@ Eine Kachel wächst über mehrere Bilder verteilt, das kostete die CPU im Wald 0
 
 ### Ferne Bäume
 
-Jenseits der geladenen Kacheln steht statt eines Baummodells sein Bild auf zwei Dreiecken. Beim Start fotografiert der [Renderer](../native/gpu/portraits.cpp) alle 54 Varianten mit den Shadern der Szene aus acht Richtungen und drei Höhen und behält nur ihre Eigenfarbe. Licht, Schatten, Wetter und Dunst rechnet der [Shader](../shaders/portrait.glsl) in jedem Bild wie bei einem nahen Baum. Die Richtung der Krone zum Licht leitet er aus ihrer runden Form ab, ein zweites Bild dafür ist unnötig.
+Auf der fernen Stufe der Kacheln und überall dahinter steht statt eines Baummodells sein Bild auf zwei Dreiecken. Je nach Geometriedetails beginnt sie 60 bis 132 m vor der Kamera. Beim Start fotografiert der [Renderer](../native/gpu/portraits.cpp) alle 54 Varianten mit den Shadern der Szene aus acht Richtungen und drei Höhen und behält nur ihre Eigenfarbe. Licht, Schatten, Wetter und Dunst rechnet der [Shader](../shaders/portrait.glsl) in jedem Bild wie bei einem nahen Baum. Die Richtung der Krone zum Licht leitet er aus ihrer runden Form ab, ein zweites Bild dafür ist unnötig. Aus der Nähe wären die Texel der Bilder zu sehen. Deshalb fransen die Blätter der nahen Bäume Rand und Fläche aus. Laub, das sich selbst beschattet, macht breite Kronen so weit dunkler, wie die Schattenkarten reichen.
 
-Jede Karte dreht sich zum Standort der Kamera und nicht zu ihrer Blickrichtung. Beim Umsehen bewegt sie sich deshalb nicht. Zwischen den Richtungen blendet sie über. Im Schattenwurf steht eine einfache Krone. Im Wind bewegen sich ferne Bäume nicht.
+Jede Karte dreht sich zum Standort der Kamera und nicht zu ihrer Blickrichtung. Beim Umsehen bewegt sie sich deshalb nicht. Zwischen den Richtungen blendet sie über. Den Schatten wirft ein Drachenviereck, so breit und so hoch angesetzt wie die Krone. Im Wind bewegen sich ferne Bäume nicht.
 
-Die Bilder belegen 32 MiB und entstehen vor dem ersten Bild in 25 ms auf Metal und bis zu 50 ms auf Vulkan. Dafür schrumpfen die Netze der Landschaft: im Blick vom Ausguck über den Forst auf Ultra von 288 auf 68 MiB, auf Mittel von 28 auf 17 MiB. Dabei stehen auf Mittel bis zu viermal so viele ferne Bäume wie zuvor. Die Bildzeit blieb im direkten Wechsel beider Fassungen gleich. Der Test [`portraits`](../tests/portraits.lua) vergleicht Bild und Baum aus 120 m Entfernung am Morgen, Mittag, Abend und im Nebel. Die mittlere Farbe weicht um höchstens 4 von 255 Stufen ab, die Fläche um höchstens 5 %. Die OpenGL-Referenz zeigt einfache Kronen.
+Die Bilder belegen 32 MiB und entstehen vor dem ersten Bild in 25 ms auf Metal und bis zu 50 ms auf Vulkan. Dafür schrumpfen die Netze der Landschaft: im Blick vom Ausguck über den Forst auf Ultra von 288 auf 68 MiB, auf Mittel von 28 auf 17 MiB. Dabei stehen auf Mittel bis zu viermal so viele ferne Bäume wie zuvor. Die Bildzeit blieb im direkten Wechsel beider Fassungen gleich. Der Test [`portraits`](../tests/portraits.lua) vergleicht Bild und Baum aus 120 m Entfernung am Morgen, Mittag, Abend und im Nebel. Die mittlere Farbe weicht um höchstens 5 von 255 Stufen ab, die Fläche um höchstens 6 %. Der Test [`crowns`](../tests/crowns.lua) vergleicht alle Stufen miteinander bei 30, 60 und 150 m: Höchstens 12 % des Umrisses und 5,4 Farbstufen ändern sich beim Wechsel. Mit den früheren mittleren Modellen waren es bis zu 19 % und 7,2 Stufen. Die OpenGL-Referenz zeigt glatte Kronen mit Stamm.
+
+ZEITEN
 
 ## Grafikstufen
 
@@ -683,6 +689,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `ripples` prüft, dass ein Ring mit der Zeit wächst und vergeht, der Sturm ihn verschluckt, Schaum nur auf dem Wasser liegt, Tropfen einmal fliegen und mit TAA nichts zurückbleibt.
 - `trodden` prüft, dass kein Halm einen Schuh verdeckt, dass sich das Gras in seiner Zeit aufrichtet, ein Busch ausweicht und ein Baum nicht, dass am Rand der Karte nichts springt, der Schalter alles entfernt und mit TAA nichts zurückbleibt. `test trample` prüft Füße, Reifen, Straßen und wer keine Pflanzen berührt.
 - `relief` prüft, dass Fugen und Steine nah an der Kamera Tiefe haben, in der Ferne nicht, dass nichts flimmert und dass Putz, Holz und Beton glatt bleiben.
+- `crowns` prüft, dass Bäume zwischen ihren Stufen Umriss und Farbe behalten, in der Ferne nicht glatt werden und gegen die Sonne am Rand leuchten.
 - `portraits` prüft, dass Bilder ferner Bäume morgens, mittags, abends und im Nebel Farbe und Größe der echten Bäume treffen.
 - `fountain` prüft, dass Strahlen ihre Bahn halten, während sich die Tropfen bewegen, dass sie hinter Wänden verschwinden, Ringe schlagen und Lampenlicht annehmen.
 - `puffs` prüft, dass Wolken hinter Fahrzeugen vergehen, mit dem Wind ziehen, in Pfützen dichter sind, das Licht von Laternen, Scheinwerfern und Rücklichtern annehmen, die Kamera nicht blenden und mit TAA keine Spur hinterlassen.

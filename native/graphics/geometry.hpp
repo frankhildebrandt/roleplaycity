@@ -57,7 +57,7 @@ class Geometry {
     void still();
     void flag(std::size_t first, float x, float z);
     void hem(std::size_t first, float top, float heading, Cloth::Kind kind = Cloth::hem);
-    void card(Vector3 root, float height, float yaw, int layer);
+    void card(Vector3 root, float height, float yaw, int layer, float reach, float middle);
     static void clearPlants();
     std::size_t triangles() const { return gridIndices.triangles(vertices.size()); }
     void upload();

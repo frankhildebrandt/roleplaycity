@@ -98,7 +98,7 @@ assert(not next(tiles.fades))
 assert(difference(capture(1), last) <= 5, "Visible pop at transition end")
 
 -- Hold the physical camera still while crossing both thresholds with a virtual eye.
-local model = StaticModel.new("assets/objects/kiefer/model.glb")
+local model = StaticModel.new("assets/objects/eigenheim_strandkiefer/model.glb")
 local batches = ObjectGroups.new()
 local eye = camera.eye
 eye.y, camera.target.y = eye.y + 38, camera.target.y + 38

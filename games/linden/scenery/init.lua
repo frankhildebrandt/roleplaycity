@@ -105,6 +105,7 @@ function Scenery.tile(cell, detail)
         end
         for _, plot in ipairs(cell.plots) do Plots.draw(g, cell, plot, detail) end
     end
+    Nature.stand(g, cell.planted or {}, cell, detail)
     Streets.draw(g, cell, detail)
     if cell.park then park(g, cell, detail) end
     Doors.frames(g, cell)

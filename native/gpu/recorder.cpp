@@ -124,7 +124,7 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
                          shader == Program::card || shader == Program::grass || shader == Program::pane;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
-        samplers.bind(pass, !scenery, shader == Program::card);
+        samplers.bind(pass, !scenery, shader == Program::card || shader == Program::transition);
         if (scenery && shader != Program::grass) SDL_BindGPUVertexSamplers(pass, 0, &samplers.ground(), 1);
     }
 }

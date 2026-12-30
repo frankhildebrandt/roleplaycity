@@ -13,7 +13,7 @@ local bark = Materials.palette(Materials.bark, {
 })
 
 local function sections(tip)
-    return {{0.046, 0.26, 0.49, tip}, {0.26, tip}, {0.91}}
+    return {{0.046, 0.26, 0.49, tip}, {0.26, tip}}
 end
 local levels = {broadleaf = sections(0.84), fir = sections(0.74)}
 
@@ -50,7 +50,7 @@ local function section(g, seed, colors, n, x, y, z, u, v, w, lower, upper)
         local cx, cz, ex, ez = x + dx * lo, z + dz * lo, u + dx * hi, w + dz * hi
         if ax then
             local tone = ridge < -0.5 and 2 or 2 + (seed + k * 7) % 3
-            if upper > 0 then g:triangle(ax,y,az, bx,v,bz, ex,v,ez, colors[tone]) end
+            g:triangle(ax,y,az, bx,v,bz, ex,v,ez, colors[tone])
             g:triangle(ax,y,az, ex,v,ez, cx,y,cz, colors[tone])
             if colors == bark.birch and n > 4 and y > 0 and k % 2 == 0 then
                 local t = 0.49 + 0.32 * ridge
@@ -70,11 +70,11 @@ end
 
 function Wood.trunk(g, form, seed, detail)
     local r, colors = form.width / 2, bark[form.name]
-    local n = detail == 0 and 8 or detail == 1 and 4 or 3
+    local n = detail == 0 and 8 or 4
     local x, y, z, radius = 0, -form.width, 0, detail == 0 and r * 1.76 or r * 1.08
     for _, t in ipairs(levels[form.kind][detail + 1]) do
         local u, w = Wood.axis(form, seed, t)
-        local top = detail == 2 and 0 or r * (1 - 0.91 * t)
+        local top = r * (1 - 0.91 * t)
         section(g, seed, colors, n, x,y,z, u,t,w, radius, top)
         x, y, z, radius = u, t, w, top
     end

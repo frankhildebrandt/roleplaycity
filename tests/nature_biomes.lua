@@ -58,6 +58,7 @@ function probe:grass() end
 function probe:fern() end
 function probe:tube() end
 function probe:still() end
+function probe:card() end
 function probe:plant(dx, y, dz, h, flex, key)
     local x, z = self.cell.x + dx, self.cell.z + dz
     local _, biome = Terrain.sample(x, z)
@@ -87,7 +88,7 @@ end
 -- Dense stands from the island survey exercise the worst cases of all three levels.
 for _, ij in ipairs({{-47, 17}, {-53, -12}, {8, -119}}) do
     local cell = island.grid:get(ij[1], ij[2])
-    for level, limit in ipairs({55000, 6800, 1200}) do
+    for level, limit in ipairs({55000, 11500, 300}) do
         local g = Mesh.new()
         Nature.draw(g, cell, level-1)
         assert(g.triangles < limit and not g.root)

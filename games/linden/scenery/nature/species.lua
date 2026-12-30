@@ -2,6 +2,7 @@ local Species = {forms = {}}
 local sin, cos, abs = math.sin, math.cos, math.abs
 
 -- Variants occupy disjoint ranges within each of the two collision classes.
+-- The crown is widest at the belly, a share of the way from its base to the top.
 local function family(kind, count, forms)
     Species.forms[kind] = {}
     for i, form in ipairs(forms) do
@@ -13,25 +14,30 @@ end
 
 family("broadleaf", 6, {
     {name = "lime",  height = 8.5, range = 4.5, width = 0.046, flex = 1.00,
-     radius = 0.238, base = 0.36, lift = 0.20, limbs = 6},
+     radius = 0.238, base = 0.36, lift = 0.20, limbs = 6, belly = 0.48},
     {name = "oak",   height = 8.6, range = 5.8, width = 0.060, flex = 0.80,
-     radius = 0.265, base = 0.31, lift = 0.16, limbs = 7},
+     radius = 0.265, base = 0.31, lift = 0.16, limbs = 7, belly = 0.48},
     {name = "birch", height = 8.2, range = 5.6, width = 0.034, flex = 1.18,
-     radius = 0.175, base = 0.39, lift = 0.22, limbs = 5},
+     radius = 0.175, base = 0.39, lift = 0.22, limbs = 5, belly = 0.45},
     {name = "beech", height = 9.8, range = 6.4, width = 0.047, flex = 0.94,
-     radius = 0.245, base = 0.34, lift = 0.17, limbs = 7},
+     radius = 0.245, base = 0.34, lift = 0.17, limbs = 7, belly = 0.48},
     {name = "alder", height = 7.8, range = 4.6, width = 0.043, flex = 1.08,
-     radius = 0.201, base = 0.35, lift = 0.19, limbs = 6},
+     radius = 0.201, base = 0.35, lift = 0.19, limbs = 6, belly = 0.45},
 })
 
 family("fir", 8, {
     {name = "spruce", height = 11.6, range = 9.0, width = 0.031, flex = 0.62,
-     radius = 0.150, base = 0.22, lift = 0.22, limbs = 8},
+     radius = 0.150, base = 0.22, lift = 0.22, limbs = 8, belly = 0.06},
     {name = "fir",    height = 12.3, range = 7.3, width = 0.038, flex = 0.56,
-     radius = 0.158, base = 0.21, lift = 0.17, limbs = 7},
+     radius = 0.158, base = 0.21, lift = 0.17, limbs = 7, belly = 0.08},
     {name = "pine",   height = 9.5,  range = 7.8, width = 0.037, flex = 0.72,
-     radius = 0.143, base = 0.61, lift = 0.094, limbs = 6},
+     radius = 0.143, base = 0.61, lift = 0.094, limbs = 6, belly = 0.48},
 })
+
+-- Every variant has its own picture for the distance, the firs behind the broadleaf trees.
+function Species.picture(form, variant)
+    return variant + (form.kind == "fir" and #Species.forms.broadleaf + 1 or 0)
+end
 
 -- Field edges follow the same contour as the colours of the terrain.
 function Species.hedge(x, z)

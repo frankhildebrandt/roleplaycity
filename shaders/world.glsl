@@ -21,6 +21,7 @@ vec3 position;
 #include "albedo.glsl"
 #include "daylight.glsl"
 #include "shadows.glsl"
+#include "backlight.glsl"
 #include "material_list.glsl"
 #include "materials.glsl"
 #include "brittle.glsl"
@@ -52,7 +53,7 @@ vec3 position;
 #include "lamps.glsl"
 #include "objects.glsl"
 #include "window_light.glsl"
-#if defined(RPC_GPU) && !defined(RPC_CARD)
+#if defined(RPC_GPU) && !defined(RPC_PICTURES)
 #include "stamp_map.glsl"
 #include "trodden.glsl"
 #endif
@@ -232,13 +233,14 @@ void main() {
     bool pavingStone = tagged(0x17) || tagged(0x1e);
     bool leaf = layer == LEAVES || layer == NEEDLES || tagged(CARD) || tagged(BLADE);
     Finish finish = Finish(n, 0.0, 1.0);
+    float thick = leaf ? 0.0 : -1.0;
     if (tagged(0x10)) landscape(dist, base, finish, paving);
     else if (tagged(0x11)) distantGround(base, n);
     else if (tagged(0x14)) { street(dist, base, finish); paving = 1.0; }
 #ifdef RPC_GRASS
     else if (tagged(BLADE)) blade(dist, base, finish);
 #endif
-    else if (tagged(CARD)) portrait(normal, uv, v, base, finish);
+    else if (tagged(CARD)) thick = portrait(normal, uv, secondary.x, v, base, finish);
 #ifdef RPC_CUTOUT
     else if (leaf && secondary.y < -3.5) canopy(layer, dist, v, base, finish);
 #endif
@@ -265,7 +267,7 @@ void main() {
         bool sealed = (tagged(0x14) && traffic > 0.0) || tagged(0x1f);
         wear(dist, traffic, edge, sealed, base, finish);
     }
-#if defined(RPC_GPU) && !defined(RPC_CARD)
+#if defined(RPC_GPU) && !defined(RPC_PICTURES)
     if (tagged(0x10) || tagged(BLADE)) base *= trackShade(position.xz, base);
 #endif
     vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
@@ -279,6 +281,7 @@ void main() {
     sheltered = around.y * (1.0 - around.x);
     float open = around.x, hollow = finish.open * gorge(around, dist);
     float visible = sunlight(facet);
+    if (tagged(CARD)) visible *= ownShade(normal.z);
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
     float moist = moisture(free) * (1.0 - buried);
@@ -295,9 +298,11 @@ void main() {
     bool mirroring = surface == 12 || tagged(0x3d);
     if (mirroring && max(gloss, metal) > 0.0) polished = softMirror(n, v, base, gloss, metal, open) * hollow;
     float incidence = max(dot(n, sun), 0.0);
-    if (leaf) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0) + 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
+    if (leaf && thick >= 0.0) incidence = 0.72 * max((dot(n, sun) + 0.35) / 1.35, 0.0);
+    if (tagged(BLADE)) incidence += 0.20 * pow(max(dot(-v, sun), 0.0), 3.0);
     vec3 soft = polished + diffuse * ambientLight(n, open) * hollow;
     vec3 rgb = soft + diffuse * sunLight * visible * incidence;
+    if (thick >= 0.0 && !tagged(BLADE)) rgb += diffuse * sunLight * backlight(v, thick);
     if (submerged()) rgb *= waterLight(n, visible);
     if (film > 0.0) {
         vec3 ray = reflect(-v, n);

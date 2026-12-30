@@ -390,9 +390,8 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("sheet", [](Geometry& g, std::size_t first, float top, float heading) {
         g.hem(first, top, heading, Cloth::sheet);
     });
-    shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer) {
-        g.card({x, y, z}, height, yaw, layer);
-    });
+    shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer, float reach,
+                                  float middle) { g.card({x, y, z}, height, yaw, layer, reach, middle); });
     shape.set_function("grass", &Geometry::grass);
     shape.set_function("fern", &Geometry::fern);
     shape.set_function("clearPlants", &Geometry::clearPlants);

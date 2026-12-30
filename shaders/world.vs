@@ -126,6 +126,7 @@ void main() {
     tint = vertexColor;
     uv = corner;
     secondary = vertexTexCoord2;
+    if (pictured) secondary = vec2(card.height, 0.0);
     if (surface == 13 && vertexTexCoord2.y <= -100.0) {
         point = drift(vertexTexCoord, normal, secondary.x);
     } else if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {

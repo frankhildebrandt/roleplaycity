@@ -74,7 +74,7 @@ Beim nächsten Laden ersetzt der Import mit der ID `infotafel` automatisch die E
 
 ## In Blender vorbereiten
 
-Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit das jeweilige Modell welche nutzt. Öffne das [Seehaus](../examples/blender/seehaus.blend) für einen begehbaren Grundriss oder [Bank](../examples/blender/bank.blend), [Stuhl](../examples/blender/stuhl.blend) und [Kiefer](../examples/blender/kiefer.blend) für kleine Objekte. Im Outliner sind die einfacheren Detailstufen und die Kollisionskörper anfangs ausgeblendet.
+Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit das jeweilige Modell welche nutzt. Öffne das [Seehaus](../examples/blender/seehaus.blend) für einen begehbaren Grundriss oder [Bank](../examples/blender/bank.blend), [Stuhl](../examples/blender/stuhl.blend) und [Kiefer](../examples/blender/kiefer.blend) für kleine Objekte. Die Kiefer dient nur als Beispiel, im Spiel wächst `kiefer` aus den [Formen des Waldes](../games/linden/placements/pine.lua). Im Outliner sind die einfacheren Detailstufen und die Kollisionskörper anfangs ausgeblendet.
 
 1. Pro Objekt-ID eine eigene Szene anlegen. Ein Blender-Meter entspricht einem Spielmeter. Der Szenenursprung liegt am Boden am gewünschten Drehpunkt. In Blender zeigen X nach Osten, Y nach Norden und Z nach oben. Die Vorderseite zeigt nach −Y. Der Export mit **+Y oben** erledigt die Umrechnung.
 2. **Objekte** benennen. `LOD0_Wand` ist die Nahansicht. Ein sichtbares Mesh ohne Präfix zählt ebenfalls als LOD0. Optional folgen `LOD1_Wand` und `LOD2_Wand`. Jede Stufe muss das gesamte sichtbare Objekt am selben Ort darstellen. Keine Stufe überspringen. Ein Collection-Name allein genügt nicht.

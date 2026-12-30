@@ -61,8 +61,8 @@ void Samplers::overcast(const std::array<SDL_GPUTexture*, 2>& billows) {
         if (billows[i]) world[6 + i].texture = billows[i];
 }
 
-void Samplers::bind(SDL_GPURenderPass* pass, bool skin, bool cards) {
-    if (cards) world[15] = {portraits ? portraits : world[4].texture, clamp.get()};
+void Samplers::bind(SDL_GPURenderPass* pass, bool skin, bool pictures) {
+    if (pictures) world[15] = {portraits ? portraits : world[4].texture, clamp.get()};
     else world[15] = pressed;
     SDL_BindGPUFragmentSamplers(pass, 0, skin ? person : world, skin ? std::size(person) : std::size(world));
     SDL_BindGPUFragmentStorageBuffers(pass, 0, grids, 2);

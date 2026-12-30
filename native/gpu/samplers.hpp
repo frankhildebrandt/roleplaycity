@@ -32,8 +32,8 @@ class Samplers {
     const SDL_GPUTextureSamplerBinding& noise() const { return world[3]; }
     // The pictures of distant trees stay until the next call.
     void portray(SDL_GPUTexture* pictures) { portraits = pictures; }
-    // Cards of distant trees read their pictures where all other scenery reads the ground.
-    void bind(SDL_GPURenderPass* pass, bool skin, bool cards);
+    // Cards of distant trees and tiles that change their detail read the pictures where all other scenery reads the ground.
+    void bind(SDL_GPURenderPass* pass, bool skin, bool pictures);
     void diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
     void patterns(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
     void object(SDL_GPURenderPass* pass, const std::array<SDL_GPUTexture*, StaticModel::mapCount>& maps);

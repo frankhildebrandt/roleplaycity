@@ -2,7 +2,7 @@
 // metres hides what is too fine for it, and the waves of a storm swallow the rings. Where many of them meet, the water
 // gets no steeper than waves can be.
 vec4 rippleAt(vec2 place, float pixel) {
-#if defined(RPC_GPU) && !defined(RPC_CARD)
+#if defined(RPC_GPU) && !defined(RPC_PICTURES)
     float wind = seaState(weather).y;
     vec4 water = stampAt(wakes, place) * (1.0 - smoothstep(0.08, 0.35, pixel));
     water.xy /= 1.0 + 1.6 * length(water.xy);
