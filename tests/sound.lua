@@ -86,7 +86,7 @@ avatar.look.shoes = 4
 strike()
 last("soft")
 local count = #mixer.events
-for _, key in ipairs({"car", "bed", "sitting", "climb", "ragdoll"}) do
+for _, key in ipairs({"car", "bed", "sitting", "climb"}) do
     other.state[key] = 1
     strike()
     other.state[key] = nil
@@ -96,6 +96,36 @@ strike()
 other.x = 4
 step(0.12)
 assert(count == #mixer.events)
+
+-- A fall is heard once, a swing just before it lands and a shot across the street.
+other.state.ragdoll = true
+step(0.1)
+assert(last("blow").pitch < 1 and #mixer.events == count+1)
+step(0.1)
+other.state.ragdoll = nil
+step(0.1)
+other.state.weapon, other.state.activity, other.state.remaining = 2, 6, 0.94
+step(0.1)
+assert(#mixer.events == count+1)
+other.state.remaining = 0.64
+step(0.3)
+last("swing")
+other.state.activity, other.state.remaining = nil, nil
+step(0.1)
+other.x, other.state.weapon, other.state.activity, other.state.remaining = 40, 4, 6, 0.32
+step(0.1)
+last("shot")
+other.state.remaining = 0.22
+step(0.1)
+assert(#mixer.events == count+3)
+other.state.remaining = 0.32
+step(0.1)
+assert(#mixer.events == count+4 and last("shot").gain > 0.1)
+other.x, other.state.weapon, other.state.activity, other.state.remaining = 4, nil, 7, 0.45
+step(0.1)
+last("blow")
+other.state.activity, other.state.remaining = nil, nil
+step(0.1)
 other.state.carry = 4
 step(0.1)
 last("take")

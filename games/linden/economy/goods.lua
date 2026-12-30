@@ -26,6 +26,15 @@ for _, pack in ipairs(require("games.linden.economy.cigarettes")) do
     Goods[#Goods+1] = pack
 end
 
+for _, weapon in ipairs({
+    {id = "knife", name = "Arbeitsmesser", price = 4900, grams = 240, w = 2, kind = "Waffe · Stich"},
+    {id = "bat", name = "Baseballschläger", price = 6900, grams = 900, h = 2, kind = "Waffe · Schlag"},
+    {id = "crowbar", name = "Brechstange", price = 3900, grams = 1700, h = 2, kind = "Waffe · Schlag"},
+    {id = "pistol", name = "Pistole", price = 89000, grams = 820, w = 2, kind = "Schusswaffe"},
+}) do
+    Goods[#Goods+1] = weapon
+end
+
 for index, good in ipairs(Goods) do
     good.index, good.w, good.h = index, good.w or 1, good.h or 1
     Goods[good.id] = good

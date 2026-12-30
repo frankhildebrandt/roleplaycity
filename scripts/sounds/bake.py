@@ -123,11 +123,53 @@ def thunder(seconds, spread, dull, seed):
     return clip * np.minimum((seconds - moments) / (0.4 * seconds), 1) ** 2
 
 
+def swing():
+    """Let a band of air noise rise and fall in pitch and loudness as a stick passes."""
+    count = round(0.34 * RATE)
+    moments = np.linspace(0, 1, count)
+    air = np.random.default_rng(23).standard_normal(count)
+    pass_ = np.exp(-((moments - 0.52) / 0.17) ** 2)
+    low = high = 0.0
+    clip = np.empty(count)
+    for i, tone in enumerate(2 * np.sin(np.pi * (380 + 1250 * pass_) / RATE)):
+        low += tone * high
+        high += tone * (air[i] - low - 0.55 * high)
+        clip[i] = high
+    return clip * pass_ * np.minimum((1 - moments) / 0.1, 1)
+
+
+def blow():
+    """Strike cloth and body: a falling low tone, a dull slap and nothing that rings on."""
+    count = round(0.30 * RATE)
+    moments = np.arange(count) / RATE
+    drop = np.sin(2 * np.pi * (62 * moments + 1.9 * (1 - np.exp(-moments * 38))))
+    slap = np.random.default_rng(31).standard_normal(count)
+    slap = np.convolve(slap, np.hanning(17) / np.hanning(17).sum(), mode="same")
+    return (drop * np.exp(-moments * 24) + 0.9 * slap * np.exp(-moments * 62)) * np.minimum(moments / 0.0015, 1)
+
+
+def shot():
+    """Add the sharp shock of a muzzle to its rolling echo between houses."""
+    count = round(1.25 * RATE)
+    moments = np.arange(count) / RATE
+    random = np.random.default_rng(47)
+    noise = random.standard_normal(count)
+    bins = np.fft.rfftfreq(count, 1 / RATE)
+    dull = np.fft.irfft(np.fft.rfft(random.standard_normal(count)) / (1 + (bins / 520) ** 2), count)
+    dull /= np.max(np.abs(dull))
+    shock = noise * np.exp(-moments * 95) + 1.6 * np.sin(2 * np.pi * 88 * moments) * np.exp(-moments * 30)
+    echo = dull * (np.exp(-moments * 7.5) + 0.5 * np.exp(-((moments - 0.21) / 0.05) ** 2))
+    return (shock + 0.9 * echo) * np.minimum((1.25 - moments) / 0.3, 1)
+
+
 # Effects that need no recording.
 CALCULATED = {
     "electric": electric,
     "crack": lambda: thunder(4.5, 0.9, 1800, 7),
     "thunder": lambda: thunder(8.0, 3.4, 420, 11),
+    "swing": swing,
+    "blow": blow,
+    "shot": shot,
 }
 
 

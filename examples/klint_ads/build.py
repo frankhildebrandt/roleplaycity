@@ -1,4 +1,4 @@
-"""Build six interchangeable, wall-mounted Klint ad panels."""
+"""Build seven interchangeable, wall-mounted Klint ad panels."""
 
 import argparse
 import sys
@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from examples.finish import Finish
-from examples.klint_ads.boards import cutler, mercer
+from examples.klint_ads.boards import cutler, mercer, thornvane
 from examples.klint_ads.posters import langford, morrow, signal, vega
 from examples.klint_ads.press import weather
 from examples.restaurant.export import source
@@ -42,7 +42,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     args.work.mkdir(exist_ok=True, parents=True)
-    for draw in (signal, morrow, langford, vega, mercer, cutler):
+    for draw in (signal, morrow, langford, vega, mercer, cutler, thornvane):
         name = "klint_ad_" + draw.__name__
         art = weather(draw(), seed=sum(map(ord, name)))
         art.save(args.work / f"{name}.png")

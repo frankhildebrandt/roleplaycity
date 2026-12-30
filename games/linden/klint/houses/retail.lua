@@ -4,6 +4,7 @@ local M = require("games.linden.scenery.materials")
 local mark = require("games.linden.klint.houses.marks")
 local stores = require("games.linden.klint.stores")
 local groceries = require("games.linden.klint.houses.market")
+local Outfitter = require("games.linden.klint.houses.outfitter")
 local Retail = {}
 local iron, brass = M.iron+0x282d2e, 0xb18a54
 
@@ -38,6 +39,7 @@ function Retail.fit(cell, b)
                 solid(s*4.1,0,5.8,0.22,3.75)
             end
             if site.id=="klintrook" then solid(6.4,-6.82,1.2,5.64,2.44) end
+            if site.mark=="vane" then Outfitter.fit(solid) end
             return true
         end
     end
@@ -90,6 +92,7 @@ local function room(k, site, z)
         for i = -3,3 do
             k:box(i*1.95,1.85,z-11.97,0.075,3.7,0.075,iron)
         end
+        if site.mark=="vane" then Outfitter.draw(k,site,z) end
     end
 end
 
@@ -103,7 +106,7 @@ local function canopy(k, site, z)
                 k:tube(s*u,2.14,z,s*u,2.48,z+1.36,0.027,0.027,6,brass)
             end
         end
-    elseif site.mark == "lapel" then
+    elseif site.mark ~= "rook" then
         k:box(0,2.91,z+0.97,3.45,0.16,2.3,iron)
         k:box(0,2.91,z+2.13,3.39,0.042,0.04,brass)
         for s = -1,1,2 do k:tube(1.65*s,3.17,z+0.36,1.65*s,2.94,z+1.83,0.02,0.02,6,brass) end

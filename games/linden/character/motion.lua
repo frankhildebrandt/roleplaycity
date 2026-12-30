@@ -5,6 +5,7 @@ local Figure = require("games.linden.character.figure")
 local Gait = require("games.linden.character.gait")
 local Gesture = require("games.linden.character.gesture")
 local Outfit = require("games.linden.character.outfit")
+local Armed = require("games.linden.combat.armed")
 local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
@@ -41,12 +42,14 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth)
     local skirt = look and Outfit.skirt(look)
     local runRoom, hemRoom = Coats.runRoom(look)
     local folds = skirt == "dress" and Dresses.hemRoom[look.dress] or 0
+    local arms = Gesture.new(pose, body, look)
+    arms.armed = Armed.new(pose, body)
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = drop, frame = {lap = gait:lap(drop)},
         skirt = skirt,
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body),
-        arms = Gesture.new(pose, body, look), act = Performance.new(),
+        arms = arms, act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
         stagger = Stagger.new(),
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
@@ -125,6 +128,7 @@ function Motion:apply(player, time, actors, world)
     Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt,
                  gait.arch, stagger.weight > 0 and stagger.kind.walk, stagger.weight)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
+    self.arms.armed:update(state, dt)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
@@ -137,6 +141,7 @@ function Motion:apply(player, time, actors, world)
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
+    self.arms.armed:bend(self)
     if state.climb then climb(self, player, dt) end
     self:hair(self.yaw + face.yaw + frame.lead, dt, frame.phase)
 end

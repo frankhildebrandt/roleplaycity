@@ -1,3 +1,4 @@
+local Atlas = require("games.linden.island.atlas")
 local radius = require("games.linden").radius
 
 -- With all doors closed, every standing position must belong to exactly one of five rooms.
@@ -40,17 +41,23 @@ local function floorPlan(world, origin)
     end
 end
 
+-- Two shops on Klint borrow furniture for their windows.
+local function borrowed(item)
+    for _, id in ipairs({"klintcutler", "klintvane"}) do
+        local shop = Atlas.targets[id].origin
+        if math.abs(item.x-shop.x) < 7 and item.z < shop.z and item.z > shop.z-12 then return true end
+    end
+end
+
 local function models(objects, origin)
     local shapes, count = {}, 0
-    local tailor = require("games.linden.island.atlas").targets.klintcutler.origin
     local triangles = {0, 0, 0}
     for _, item in ipairs(objects.all) do
         if item.shape.id:match("^zweitfaden_") then
             assert(item.fixed and not item.index)
             local localShop = math.abs(item.x-origin.x) < 10 and math.abs(item.z-origin.z) < 17
-            local inKlint = math.abs(item.x-tailor.x) < 7 and item.z < tailor.z and item.z > tailor.z-12
             local bridal = math.abs(item.x-475)<8 and item.z<11773 and item.z>11755
-            assert(localShop or inKlint or bridal, item.shape.id)
+            assert(localShop or borrowed(item) or bridal, item.shape.id)
             local levels = item.shape.levels
             assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                 and levels[2].triangles > levels[3].triangles and levels[3].triangles > 0)

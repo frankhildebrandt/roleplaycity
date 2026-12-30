@@ -26,7 +26,7 @@ Zu Fuß schwankt der Körper bis zu zehn Zentimeter um seinen Weg. Position, Kol
 
 ## Aufbau
 
-- [catalog.lua](../games/linden/influence/catalog.lua) enthält alle Werte für Gang, Körper und Sicht. Die Reihenfolge der Einträge geht über das Netz. Neue Einträge gehören deshalb ans Ende.
+- [catalog.lua](../games/linden/influence/catalog.lua) enthält alle Werte für Gang, Körper und Sicht. Der letzte Eintrag beschreibt den Gang bei [Verletzungen](waffen.md#was-ein-treffer-bewirkt). Die Reihenfolge der Einträge geht über das Netz. Neue Einträge gehören deshalb ans Ende.
 - [init.lua](../games/linden/influence/init.lua) entscheidet auf dem Server, ob ein Rausch sichtbar ist, und blendet ihn auf dem Client ein und aus.
 - [stagger.lua](../games/linden/influence/stagger.lua) lässt den Körper schwanken. Die Schrittwerte mischt [tempo.lua](../games/linden/character/animation/tempo.lua) in den gewählten Gangstil.
 - [vision.lua](../games/linden/influence/vision.lua) übergibt die Sicht der eigenen Figur für ein Bild an `renderer:trance`. [post_trance.glsl](../shaders/post_trance.glsl) rechnet sie im vorhandenen Nachbearbeitungsschritt mit. Nüchtern entfällt der Aufruf.

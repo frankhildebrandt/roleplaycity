@@ -2,13 +2,14 @@ local KCPD = require("games.linden.duty.kcpd")
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
+local Arms = require("games.linden.combat.codec")
 local Posture = {maxCar = 78}
 local floor, min = math.floor, math.min
 
 -- Hand actions use fewer than 16 bits. Reserve the high two bits for a ladder and reuse
 -- the hand timer for grip strength. Unmounted poses retain their original encoding.
-local stride = 65536
-assert(101 * 6 * 12 * 6 < stride and #Plan.sites <= 3)
+local stride, activities = 65536, 8
+assert(101 * activities * 12 * 6 < stride and #Plan.sites <= 3)
 local function slot(state)
     if state.car then return state.car end
     if state.bed then return state.bed + 63 end
@@ -20,9 +21,10 @@ local function pair(x)
     return symbols[floor(x / 64)] .. symbols[x % 64]
 end
 
--- Keep the common on-foot representation unchanged and omit inactive gestures. An intoxication appends one symbol.
+-- Keep the common on-foot representation unchanged and omit inactive gestures. An intoxication appends one symbol,
+-- a drawn weapon two more behind it.
 function Posture.encode(state)
-    local hand = (state.activity or 0) + 6 * math.ceil((state.remaining or 0) * 50)
+    local hand = (state.activity or 0) + activities * math.ceil((state.remaining or 0) * 50)
     local gesture = ((state.emote or 1) - 1 + hand * 12) * 6 + (state.walk or 1) - 1
     if state.climb then
         gesture = state.climb * stride + floor(state.grip * 100 + 0.5) * 6 + (state.walk or 1) - 1
@@ -30,22 +32,25 @@ function Posture.encode(state)
     local object = slot(state)
     local lift = min(4095, floor((state.lift or 0) * 100 + 0.5))
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
-    if gesture + object + lift + fall == 0 and not state.duty and not state.influence then return "" end
+    if gesture + object + lift + fall == 0 and not state.duty and not state.influence and not state.weapon then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
         .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[KCPD.pack(state)]
-        .. (state.influence and symbols[state.influence] or "")
+        .. ((state.influence or state.weapon) and symbols[state.influence or 0] or "") .. Arms.encode(state)
 end
 
 function Posture.read(state, data)
-    if #data ~= 9 and #data ~= 10 then return end
+    if #data ~= 9 and #data ~= 10 and #data ~= 12 then return end
     local n = {}
     for i = 1, #data do
         n[i] = symbols.index[data:byte(i)]
         if not n[i] then return end
     end
     if not KCPD.read(state, n[9]) then return end
-    if n[10] and not Influence[n[10]] then return end
-    state.influence = n[10]
+    if n[11] and not Arms.read(state, n[11], n[12]) then return end
+    if n[10] and not (n[11] and n[10] == 0) then
+        if not Influence[n[10]] then return end
+        state.influence = n[10]
+    end
     local gesture = n[1] * 4096 + n[2] * 64 + n[3]
     if gesture >= stride then
         state.climb = floor(gesture / stride)
@@ -54,7 +59,7 @@ function Posture.read(state, data)
         gesture = gesture % stride % 6
     end
     local hand = floor(gesture / 72)
-    local activity, ticks = hand % 6, floor(hand / 6)
+    local activity, ticks = hand % activities, floor(hand / activities)
     if ticks > 100 or (activity == 0) ~= (ticks == 0) then return end
     state.walk, state.emote = gesture % 6 + 1, floor(gesture / 6) % 12 + 1
     if activity > 0 then state.activity, state.remaining = activity, ticks / 50 end

@@ -3,6 +3,7 @@ local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
 local Game = require("games.linden")
+local Combat = require("games.linden.combat.control")
 local WaterView = require("games.linden.diving.view")
 
 local function arrive(camera, player)
@@ -95,6 +96,7 @@ local function viewpoint(camera, player, avatar)
         camera.seated = nil
     end
     camera.height, camera.lastFirst = motion.eyeY, camera.first
+    Combat.shoulder(camera, player.state, clock.now())
     if motion.swimming then return WaterView.anchor(camera, motion, player) end
     return steady(motion)
 end

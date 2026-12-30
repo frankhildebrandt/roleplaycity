@@ -174,6 +174,15 @@ das Hausschild mit Mondsichel und Segel aus dem Westhafen.
 | Side B | 20 East Cut Avenue, Hinterhof | Schallplatte mit Tonarm | #292039 | #e79772 | Grotesk |
 | Blue Hour | 5 Crown Street, Hotelbar | Sonne über zwei Wellen | #162d4d | #efc678 | Antiqua |
 
+Der Ausrüster **Thornvane** in 17 Chain Street verkauft Werkzeug, Sportgerät und
+[Waffen](waffen.md). Sein Signet ist ein Windpfeil auf einem Ständer. Er sitzt links auf der Blende
+und an der Messervitrine. Schläger und Brechstangen tragen zwei schmale Ringe in Ocker und Creme.
+Eine Reklame auf dem Dach von 14 Mason Street zeigt den Windpfeil vor der Abendsonne.
+
+| Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- |
+| Thornvane | Windpfeil | #5f4a1e | #f1e2b8 | Antiqua |
+
 Am Nordrand von Ravenmere Park liegen drei [begehbare Geschäfte](../games/linden/klint/stores.lua)
 in den Erdgeschossen von Gilt Terrace. Ihre Eingänge zeigen zum Park.
 Die Blende über jedem Eingang trägt links das Signet. Im Markt wiederholt
@@ -203,9 +212,9 @@ denselben Streifen an den Bussen. Die Liniennummer steht immer vor dem Ziel.
 | Conway Car Rental | Schlüssel | #9d672f | #ffedcb | Grotesk |
 | Klint Transit | Ockerstreifen | #193342 | #ffbb4e | Grotesk |
 
-Die [sechs Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
+Die [sieben Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marken.
 In den Wartehallen und am ZOB hängen Hochformate von Signal, Morrow’s, Langford
-und Vega. Mercer Marine und Cutler & Pike nutzen Querformate auf beleuchteten
+und Vega. Mercer Marine, Cutler & Pike und Thornvane nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
 
 Auf sechs Bauzäunen sitzen acht [Plakate](../games/linden/placements/klint_ads.lua)

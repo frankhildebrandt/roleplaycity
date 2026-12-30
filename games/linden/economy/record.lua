@@ -80,10 +80,10 @@ end
 
 -- A malformed balance or stack must fail the whole record, never overwrite it with starter money.
 function Record.decode(data)
-    if type(data) ~= "string" or #data > 336 + Slots.bytes then return end
+    if type(data) ~= "string" or #data > 672 + Slots.bytes then return end
     local base, rental = data:match("^(.*):R([%d,]+)$")
     local body, rows = (base or data):match("^(.*):G([%w_%-]+)$")
-    local main, positions = (body or base or data):match("^(.*):S([0A-Z]+)$")
+    local main, positions = (body or base or data):match("^(.*):S([0A-Za-z]+)$")
     local revision, cash, bank, hunger, thirst, effect, remaining, risk, rest, online, ticks, pocket, pack, locker =
         (main or body or base or data):match("^(%d+):(%d+):(%d+):(%d+):(%d+):([%a%-]+):(%d+):(%d+):(%d+):(%d+):(%d+):([%d%-]+):([%d%-]+):([%d%-]+)$")
     if not cash then return end

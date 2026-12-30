@@ -7,7 +7,7 @@ local rows = {
     {"E", "Tür, Sitz, Bett oder Auto"}, {"F / Q", "Heben, ablegen / Drehen"},
     {"J", "Gesten und Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
-    {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
+    {"Maus rechts + links", "Waffe heben + einsetzen"}, {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
     {"F im Stand", "Tanken, laden, Pannenhilfe"},
     {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
     {"Strg / Leertaste", "Abtauchen / Auftauchen"}, {"E am Wasser", "Tauchset leihen / Luft teilen"},

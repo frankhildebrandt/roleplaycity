@@ -125,6 +125,7 @@ function Hud:present(view, time)
         self.metrics = nil
     end
     self:peek()
+    require("games.linden.combat.crosshair")(view.me)
     local edge = require("games.linden.economy.ui.conditions")(view.inbox, self.fonts)
     local shortcut = require("games.linden.economy.ui.hotbar").present(view, self.fonts, edge)
     if view.me and view.me.state and view.me.state.car then
