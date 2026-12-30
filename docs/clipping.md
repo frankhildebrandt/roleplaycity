@@ -28,12 +28,14 @@ klassischen Jeans können einen Fehlalarm auslösen. Schau dir deshalb das Bild 
 
 ## Bekannte Stellen
 
-[`known.lua`](../tests/clipping/known.lua) enthält die Stellen, die es bei der Aufnahme schon gab. `check` schlägt nur
-bei neuen Stellen ab 2 cm² fehl und legt ihr Bild unter `build/clipping-new.png` ab. Behobene Stellen meldet es, danach
-kürzt `record` die Liste. Die Datei hält auch die Größe des Katalogs fest. Neue Kleidungsstücke verändern die festen
-Outfits deshalb nicht und kommen erst mit der nächsten Aufnahme dazu.
+[`known.lua`](../tests/clipping/known.lua) enthält die Stellen, die es bei der Aufnahme schon gab. `check` weist auf neue
+Stellen ab 2 cm² hin und legt ihr Bild unter `build/clipping-new.png` ab. Die Hinweise sind zum Nacharbeiten gedacht und
+lassen die Prüfung nicht fehlschlagen. Behobene Stellen meldet `check` ebenfalls, danach kürzt `record` die Liste. Die
+Datei hält auch die Größe des Katalogs fest. Neue Kleidungsstücke verändern die festen Outfits deshalb nicht und kommen
+erst mit der nächsten Aufnahme dazu.
 
-Die CI führt `check` bei jedem Push auf dem Mac aus, wenn dort ein Metal-Gerät vorhanden ist.
+Die CI führt `check` bei jedem Push auf `main` und `checks/lindenholm` auf dem Mac aus, wenn dort ein Metal-Gerät
+vorhanden ist. Neue Stellen erscheinen als Warnung am Lauf, das Bild liegt dort als Artefakt `clipping`.
 
 ## Was die Suche nicht sieht
 

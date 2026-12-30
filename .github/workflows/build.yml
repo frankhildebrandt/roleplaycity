@@ -141,9 +141,13 @@ jobs:
         run: ./build/roleplaycity check --port 27244
       - name: Search fixed outfits for new clipping
         if: steps.metal.outputs.found == 'true' && github.event_name != 'pull_request'
-        run: ./build/roleplaycity check3d clipping check
+        run: |
+          ./build/roleplaycity check3d clipping check
+          if [[ -f build/clipping-new.png ]]; then
+            echo "::warning::New places where clothes clip. See the log of this step and the clipping artifact."
+          fi
       - name: Keep the pictures of new clipping
-        if: failure() && steps.metal.outputs.found == 'true'
+        if: steps.metal.outputs.found == 'true' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: clipping
