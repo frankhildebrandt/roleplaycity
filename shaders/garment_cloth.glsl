@@ -89,21 +89,34 @@ vec2 clothFolds(int cloth) {
     return vec2(0.0);
 }
 
+// Length along a round surface from the point that faces forwards or backwards. Beyond the width of the body only
+// the angle counts. A flared skirt spreads its pattern evenly towards the hem, whatever its folds do.
+float around(vec2 axis) {
+    return sign(axis.x) * min(length(axis), 0.18) * atan(abs(axis.x), max(abs(axis.y), 1e-5));
+}
+
+// Below the crotch, cloth close to the body runs around each leg. Skirts hang further out in front and behind.
+float legShare(float depth) {
+    return (1.0 - smoothstep(0.74, 0.88, rest.y)) * (1.0 - smoothstep(0.12, 0.17, abs(depth)));
+}
+
 // Wrap one length of cloth around the body, or around the arm on a sleeve. Front and back mirror each other at the
 // sides, so every pattern meets itself there.
 vec2 clothWrap() {
     float side = rest.x < 0.0 ? -1.0 : 1.0;
     vec3 p = rest;
     float depth = 1.35;
-    // The arm leans outwards in the bind pose. The grain turns at the armhole seam.
-    if (abs(rest.x) >= 0.183 + 0.42 * max(0.0, 1.404 - rest.y)) {
+    // The arm leans outwards in the bind pose. The grain turns at the armhole seam. Wide skirts flare below the wrists.
+    if (rest.y > 0.98 && abs(rest.x) >= 0.183 + 0.42 * max(0.0, 1.404 - rest.y)) {
         p.xy = vec2(0.74 * rest.x * side + 0.67 * rest.y - 1.03, 0.74 * rest.y - 0.67 * rest.x * side);
         p.x *= side;
         depth = 1.0;
     }
     vec2 axis = vec2(p.x, depth * (p.z + 0.025));
-    float turn = atan(abs(axis.x), max(abs(axis.y), 1e-5));
-    return vec2(sign(p.x) * length(axis) * turn, p.y);
+    // The inside of a leg needs more cloth than the body wrap has there.
+    vec2 inner = vec2(min(0.0, side * axis.x - 0.095 - 0.115 * (0.85 - rest.y)), axis.y);
+    float extra = side * (around(inner) - inner.x) * legShare(axis.y);
+    return vec2(around(axis) + extra, p.y);
 }
 
 // Share of this point that thread covers. Only the holes of an open cloth lower it.

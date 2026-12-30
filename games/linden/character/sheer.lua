@@ -35,7 +35,9 @@ end
 local function silhouette(look, upper, under, targets, animated)
     local map = SheerMap.new()
     local tone = tones[look.skin]
-    local function add(rig, name, color, cloth) map:add(rig:part(name, targets, animated), color, cloth) end
+    local function add(rig, name, color, cloth, front)
+        map:add(rig:part(name, targets, animated), color, cloth, front == true)
+    end
     local top, bottom = Underwear.library(look.body, "bra", upper.cut), Underwear.library(look.body, "briefs", under.cut)
     local base = Underwear.library(look.body)
     add(base, "arms", tone, false)
@@ -45,7 +47,7 @@ local function silhouette(look, upper, under, targets, animated)
     add(top, "bra" .. upper.cut, upper.dye, upper.visible)
     add(bottom, "briefs" .. under.cut, under.dye, under.visible)
     for _, piece in ipairs({upper, under}) do
-        if piece.extra then add(piece.rig, piece.extra, piece.color, true) end
+        if piece.extra then add(piece.rig, piece.extra, piece.color, true, piece.front) end
     end
     return map
 end
@@ -59,12 +61,19 @@ local function beneath(look, slot, worn)
     return {cut = 3, dye = outer.color, visible = true}
 end
 
-local foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true}
+local function signature(half)
+    return table.concat({half.cut, half.dye, tostring(half.visible), half.extra or "", half.color or "",
+        tostring(half.front)}, ":")
+end
 
--- Sew an opaque lining into one half, unless something is worn there. It has the cut of a triangle bikini.
+local foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true, lower = true}
+
+-- Sew an opaque lining into one half, unless something is worn there. It has the cut of a small triangle
+-- bikini without its back.
 local function line(look, half, slot, dye)
     if half.visible or half.extra then return end
-    half.extra, half.rig, half.color = slot .. 5, Tailoring.rig(look.body), dye
+    half.extra, half.rig, half.color = slot .. 19, Tailoring.rig(look.body), dye
+    half.front = slot == "swimTop"
 end
 
 -- Underwear and swimwear lie directly on the skin.
@@ -85,7 +94,7 @@ function Sheer.fit(slot, worn, look, targets, animated, open)
         line(look, under, "swimBottom", dye)
     end
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
-        upper.cut, upper.dye, upper.extra or "", upper.color or "", tostring(upper.visible), under.cut, under.dye, under.extra or "", under.color or "", tostring(under.visible)}, ":")
+        signature(upper), signature(under)}, ":")
     if not maps[key] then
         local fit = setmetatable({silhouette = true, underShirt = 0, backEase = 0, opening = false}, {__index = targets})
         maps[key] = Surface.new(texture, silhouette(look, upper, under, fit, animated))

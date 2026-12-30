@@ -16,7 +16,8 @@ class SheerMap {
   public:
     static constexpr int side = 256;
     SheerMap();
-    void add(const Silhouette& layer, unsigned int color, bool cloth);
+    // A layer that only covers the front leaves the back view as it is.
+    void add(const Silhouette& layer, unsigned int color, bool cloth, bool front = false);
     // Coverage, relief, depth and presence on top, the colour of the outermost layer below.
     Image image();
 

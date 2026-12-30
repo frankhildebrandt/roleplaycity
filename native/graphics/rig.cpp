@@ -253,8 +253,8 @@ void bindRig(sol::state& lua) {
                                                         const InkCanvas&, const InkCanvas&)>(),
                               "patterns", &Surface::patterns);
     lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
-                               [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth) {
-                                   map.add(layer.silhouette(), color, cloth);
+                               [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth, bool front) {
+                                   map.add(layer.silhouette(), color, cloth, front);
                                });
     lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",

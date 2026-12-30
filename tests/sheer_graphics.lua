@@ -48,6 +48,24 @@ local views = {
         end)
         return 3.4, body == 1 and 1.18 or 1.10
     end},
+    boxer = {6, 2, function(p, i)
+        p.yaw = i > 6 and 2.8 or p.yaw
+        figure(p, function(look)
+            look.top, look.bottom, look.trousers, look.briefs, look.lower = 1, 1, 8, 1, 2 + i % 2
+            look.lowerCloth = ({5, 9, 13, 16, 17, 21})[(i - 1) % 6 + 1]
+        end)
+        return 3.4, body == 1 and 0.95 or 0.86
+    end},
+    -- Skirts and dresses in open cloths. The last two numbers choose the cuts.
+    rock = {6, 2, function(p, i)
+        p.yaw = i > 9 and 1.57 or p.yaw
+        figure(p, function(look)
+            local slot = i > 6 and "dress" or "skirt"
+            look.bottom, look[slot] = 1, i > 6 and bottom or top
+            look[slot .. "Cloth"], look[slot .. "Color"] = ({12, 13, 16, 17, 18, 20})[(i - 1) % 6 + 1], 9
+        end)
+        return 4.6, body == 1 and 0.85 or 0.8
+    end},
     seite = {6, 2, function(p, i)
         p.yaw = i > 6 and 1.57 or 0.9
         figure(p, function(look)

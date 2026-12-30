@@ -83,14 +83,9 @@ function Wardrobe.collar(look)
     return clearance(collarAngles[patterns[upper] or upper] + 0.025 * math.max(0, look.build - 5))
 end
 
--- Photographed cloth has one fixed weave. A chosen cloth or a thinner one needs the plain shader.
-local function altered(look, slot)
-    return (look[slot .. "Cloth"] or 1) > 1 or (look[slot .. "Sheer"] or 1) > 1
-end
-
 local function shirt(look, add, worn, upper, name, dye, shape)
     local print = Tailoring.print(look, "shirt")
-    if print > 1 or (look.shirtColor or 1) > 1 or altered(look, "shirt") then
+    if print > 1 or (look.shirtColor or 1) > 1 or Materials.altered(look, "shirt") then
         worn.shirt = add("upper" .. upper, Fabrics.texture, 15, dye, shape)
         worn.shirt.variant = print
         return
@@ -123,7 +118,7 @@ local function dress(look, add, worn, skin, tone, shape, newUpper, newLower)
         if not newLower and matching and upper == lower and not Coats.sleeve(look)
             and (look.shirtColor or 1) == 1 and (look.trousersColor or 1) == 1
             and Tailoring.print(look, "shirt") == 1 and (look.trousersPrint or 1) == 1
-            and not altered(look, "shirt") and not altered(look, "trousers") then
+            and not Materials.altered(look, "shirt") and not Materials.altered(look, "trousers") then
             add(name, name .. ".jpg", 4, dye, shape).accent = pants
             return
         end
@@ -132,7 +127,7 @@ local function dress(look, add, worn, skin, tone, shape, newUpper, newLower)
     if not newLower and clothes[lower] then
         local original = matching and denim[lower]
         local mesh = (original and "denim" or "trousers") .. lower
-        if (look.trousersPrint or 1) > 1 or (look.trousersColor or 1) > 1 or altered(look, "trousers") then
+        if (look.trousersPrint or 1) > 1 or (look.trousersColor or 1) > 1 or Materials.altered(look, "trousers") then
             worn.trousers = add(mesh, Fabrics.texture, 15, pants, shape)
             worn.trousers.variant = 8192 + (look.trousersPrint or 1)
         else

@@ -137,10 +137,10 @@ return {
         title = "Tierköpfe", view = "mascot",
         item("mascotHead", "Modell"), custom("mascot"),
     },
-    {
+    sewn("lower", {
         title = "Boxer", view = "waist",
         item("lower", "Schnitt"), custom("lower"), item("lowerPrint", "Muster"),
-    },
+    }),
     {
         title = "Socken", view = "socks",
         item("socks", "Modell"), custom("socks"), item("socksPrint", "Muster"),

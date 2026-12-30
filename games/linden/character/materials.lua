@@ -29,7 +29,7 @@ local cloths = {
 
 local Materials = {
     slots = {"top", "bottom", "skirt", "dress", "shorts", "vest", "shirt", "trousers",
-             "bra", "briefs", "swim", "swimTop", "swimBottom"},
+             "bra", "briefs", "swim", "swimTop", "swimBottom", "lower"},
     -- Outerwear is lined, so it has a cloth but no sheerness.
     lined = {"coat", "jacket"},
     names = {},
@@ -60,6 +60,11 @@ for _, slot in ipairs(Materials.lined) do
 end
 
 local function chosen(look, slot) return cloths[look[slot .. "Cloth"] or 1] end
+
+-- Photographed or drawn cloth has one fixed weave. A chosen cloth or a thinner one needs the plain shader.
+function Materials.altered(look, slot)
+    return (look[slot .. "Cloth"] or 1) > 1 or (look[slot .. "Sheer"] or 1) > 1
+end
 
 -- Hide, pile, heavy yarn, rubber and linings never let light through.
 function Materials.opaque(look, slot)

@@ -19,10 +19,10 @@ SheerMap::SheerMap() {
         view.resize(side * side);
 }
 
-void SheerMap::add(const Silhouette& layer, unsigned int color, bool cloth) {
+void SheerMap::add(const Silhouette& layer, unsigned int color, bool cloth, bool front) {
     const Vector3 dye{(color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f};
     for (std::size_t i = 0; i + 2 < layer.indices.size(); i += 3) {
-        for (int view : {0, 1}) {
+        for (int view = 0; view < (front ? 1 : 2); ++view) {
             Vector3 corners[3];
             float relief[3];
             for (int k = 0; k < 3; ++k) {
