@@ -163,6 +163,28 @@ require("games.linden.environment.lightning").thunder(climate, first, climate.se
 assert(heard >= 8 and #mixer.events - claps == heard, #mixer.events - claps .. " claps, expected " .. heard)
 assert(mixer.events[#mixer.events].name == "thunder" or mixer.events[#mixer.events].name == "crack")
 climate.weather = calm
+-- The security alarm sounds once per trigger, and only near the terminal.
+local Scanner = require("games.linden.klint.airport.scanner")
+local alarm = {tick = 0, dt = 1/60, world = world}
+local function alarms()
+    local n = 0
+    for _, event in ipairs(mixer.events) do if event.name == "alarm" then n = n + 1 end end
+    return n
+end
+local homeX, homeZ = me.x, me.z
+for _, near in ipairs({false, true}) do
+    if near then me.x, me.z = Scanner.x, Scanner.z + 3 end
+    step(0.1)
+    Scanner.trigger(alarm)
+    for _ = 1, 5 do step(0.1) end
+    assert(alarms() == (near and 1 or 0))
+    alarm.tick = alarm.tick + 300
+    Scanner.expire(alarm)
+    assert(not Scanner.active(world))
+    step(0.1)
+end
+me.x, me.z = homeX, homeZ
+step(0.1)
 client.editor.active, client.editor.inventory = true, {}
 step(0.1)
 last("bag")

@@ -44,7 +44,7 @@ Aktiviere **Debuganzeige** und schließe das Menü. Links oben stehen Ort und St
 
 Das Gateway verwendet ausschließlich die bestehende [Zuordnung der Serverleitung](teamrechte.md). Trage dafür in `/etc/roleplaycity/discord.env` die numerische Rollen-ID als `RPC_DISCORD_LEADERSHIP_ROLE` ein und starte nach Konfigurationsänderungen den Gateway-Dienst neu. Bei leerer oder fehlender Zuordnung erhält niemand Zugriff. Jede angemeldete Person mit genau dieser verifizierten Rolle darf das Menü für die eigene Figur nutzen. Für eine Einzelperson muss die Rolle entsprechend exklusiv vergeben sein.
 
-Der lokale Spielserver ohne Gateway, frei gewählte Namen, andere Teamrollen, die Reset-Rolle und Dienstränge berechtigen nicht zum Zugriff. Das Gateway prüft Rollen vor dem Beitritt und im Spiel etwa alle zwei Minuten. Der Spielserver liest die zum Verbindungsport gehörende Freigabe alle 250 ms sowie unmittelbar vor jeder Menüaktion. Die Anfrage kann keine andere Figur als Ziel angeben. Client und Spielserver müssen denselben Fahrzeugkatalog und dieselben Stellplätze verwenden.
+Der lokale Spielserver ohne Gateway, frei gewählte Namen, andere Teamrollen, die Reset-Rolle und Dienstränge berechtigen nicht zum Zugriff. Das Gateway prüft Rollen vor dem Beitritt und im Spiel etwa alle 15 Sekunden. Der Spielserver liest die zum Verbindungsport gehörende Freigabe alle 250 ms sowie unmittelbar vor jeder Menüaktion. Die Anfrage kann keine andere Figur als Ziel angeben. Client und Spielserver müssen denselben Fahrzeugkatalog und dieselben Stellplätze verwenden.
 
 ## Lokal prüfen
 

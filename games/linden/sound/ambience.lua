@@ -3,6 +3,7 @@ local exposure = require("games.linden.island.exposure")
 local Wind = require("games.linden.environment.wind")
 local Winter = require("games.linden.environment.winter")
 local Lightning = require("games.linden.environment.lightning")
+local Scanner = require("games.linden.klint.airport.scanner")
 local max, min, sqrt = math.max, math.min, math.sqrt
 
 -- The coast is a diffuse source, louder under cloud and rain and quiet at lakes and harbours. Its local gradient points inland, so pan toward the opposite side.
@@ -62,6 +63,16 @@ local function doors(bus, world, player)
     end
 end
 
+-- One clip covers the whole alarm. Arriving in the middle of it stays silent.
+local function scanner(bus, world)
+    local active = Scanner.active(world)
+    if active and bus.scanner == false then
+        local gain, pan = bus:locate(Scanner, 48)
+        if gain > 0 then bus.bank:play("action", "alarm", gain*0.8, pan) end
+    end
+    bus.scanner = active
+end
+
 return function(bus, world)
     local player = bus.listener
     local x, z = player.x, player.z
@@ -74,4 +85,5 @@ return function(bus, world)
     thunder(bus, world.environment, seconds, x, z, cover)
     coast(bus, x, z, cover)
     doors(bus, world, player)
+    scanner(bus, world)
 end

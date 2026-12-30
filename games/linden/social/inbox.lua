@@ -1,6 +1,7 @@
 local Text = require("games.linden.social.text")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
+local Marks = require("games.linden.klint.airport.marks")
 local Inbox = {}
 Inbox.__index = Inbox
 Inbox.flush = require("games.linden.tattoos.painting").flush
@@ -108,9 +109,10 @@ function Inbox:receive(data, environment)
         return
     end
     if data:sub(1, 8) == "arrival " then
-        self.arrival = {text=data:sub(9), untilTime=clock.now()+5}
+        self.arrival = {text=data:sub(9), untilTime=clock.now()+6}
         return
     end
+    if data:sub(1, 6) == "marks " then return Marks.receive(self, data:sub(7)) end
     if data:sub(1, 6) == "admin " then return require("games.linden.admin.inbox")(self, data:sub(7)) end
     if data:sub(1, 5) == "econ " then return economy(self, data:sub(6)) end
     if Ink.receive(self, data) then return end

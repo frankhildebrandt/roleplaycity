@@ -88,24 +88,12 @@ assert(sim:action(agent,"use") and agent.state.sitting)
 assert(math.abs(agent.x-66.4)<0.02 and math.abs(agent.z-13075.58)<0.02)
 walk(9,0)
 position(guest,66.5,13078.15)
-agent.teamRoles = {leadership=true}
-assert(sim:action(agent,"use") and not agent.state.sitting and not guest.cleared)
-walk(9,0)
-assert(not sim:action(agent,"use") and not guest.cleared)
-position(guest,70,13081)
-agent.teamRoles = {team=true}
-assert(sim:action(agent,"use") and agent.state.sitting)
-walk(9,0)
-position(guest,66.5,13078.15)
+-- The counter only operates its chair. Nobody in the game can admit the guest on the footprints.
+local Clearance = require("games.linden.klint.airport.clearance")
+assert(sim:action(agent,"use") and not agent.state.sitting and not Clearance.listed(guest))
 local second = passenger(3,"Second")
-position(second,67.22,13078.15)
-assert(not sim:action(agent,"use") and not guest.cleared and not second.cleared)
 position(second,90,13078.6)
-assert(sim:action(agent,"use") and guest.cleared and not second.cleared)
-walk(9,0)
-assert(agent.state.sitting and sim:action(agent,"use") and not agent.state.sitting)
-local copy = Game.spawn(4,"Passenger")
-assert(Game.profile.restore(world,copy,{},Game.profile.encode(guest),Game.radius) and copy.cleared)
+guest.teamRoles = {whitelist=true}
 approach(66.5,13081)
 approach(59.85,13081)
 approach(59.85,13069)
@@ -118,7 +106,7 @@ assert(sim:action(guest,"travel:kai") and guest.z<10)
 -- Even an open exit cannot release a visitor who has not been admitted.
 position(guest,84,13052)
 approach(84,13059)
-guest.cleared=nil
+guest.teamRoles={}
 walk(100,-1)
 assert(guest.z>13056.35 and guest.z<13056.7)
 position(guest,59.85,13069)
@@ -128,12 +116,14 @@ position(guest,84,13102)
 walk(80,1)
 assert(guest.z<13103.65 and guest.z>13103.3)
 
--- Police on duty use the counter entrance and both staff corridors without a team role.
+-- Police on duty and on the whitelist use the counter entrance and both staff corridors without a team role.
 agent.teamRoles=nil
 agent.state.duty=3
 position(agent,102,13061.4)
+assert(not sim:action(agent,"use"))
+agent.teamRoles={whitelist=true}
 position(guest,102,13060.25)
-guest.cleared=true
+guest.teamRoles={whitelist=true}
 assert(sim:action(agent,"use"))
 position(agent,104,13061.4)
 walk(70,1)
@@ -143,7 +133,10 @@ guest.state.duty=7
 walk(20,1)
 assert(guest.z<13062.15)
 guest.state.duty=1
-guest.cleared=nil
+guest.teamRoles={}
+walk(20,1)
+assert(guest.z<13062.15)
+guest.teamRoles={whitelist=true}
 approach(102,13065.4)
 approach(103,13065.4)
 approach(103,13076)
@@ -158,7 +151,10 @@ local cell=assert(world:nearDoor(guest,Game.reach))
 assert(cell.custody and sim:action(guest,"use") and world.open[cell.id])
 position(guest,65.54,13075.3)
 position(second,66.5,13078.15)
-assert(not sim:action(guest,"use") and not second.cleared)
+walk(9,0)
+assert(sim:action(guest,"use") and guest.state.sitting and not Clearance.listed(second))
+walk(9,0)
+assert(sim:action(guest,"use") and not guest.state.sitting)
 position(guest,59.85,13076)
 approach(59.85,13069)
 position(guest,84,13059)
@@ -168,7 +164,6 @@ approach(84,13052)
 position(agent,89.87,13076.46)
 position(guest,89.06,13076.46)
 guest.state.duty=nil
-guest.cleared=true
 assert(sim:action(agent,"use"))
 position(agent,93,13080)
 for i=1,52 do

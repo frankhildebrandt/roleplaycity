@@ -1,7 +1,10 @@
 local Admissions = {}
 Admissions.__index = Admissions
 
-local teamRoles = {team = true, support = true, moderation = true, development = true, leadership = true}
+-- The whitelist is a verified Discord role like the others, although it belongs to players.
+local teamRoles = {
+    team = true, support = true, moderation = true, development = true, leadership = true, whitelist = true,
+}
 local maxRecord = 16 + #"\nreset"
 for role in pairs(teamRoles) do maxRecord = maxRecord + 1 + #role end
 

@@ -24,11 +24,11 @@ Die lokalen Spieldateien liegen unter `~/Library/Application Support/RoleplayCit
 
 1. Im Discord Developer Portal ist `https://roleplaycity.hildebrandt.io/auth/discord/callback` als Rücksprungadresse eingetragen. Der Browser bestätigt `identify` und `guilds.members.read`. Der Zugangsdienst verwendet den Autorisierungscode mit PKCE und prüft die abgeschlossene Mitgliedschaft auf dem eingestellten Server.
 2. Der Browser gibt dem Launcher über einen kurzlebigen lokalen Listener eine einmalige, an diesen Launcher gebundene Kennung. Der Launcher löst sie innerhalb einer Minute ein. Die Spielsitzung läuft höchstens vier Stunden. Das Spiel kennt nur eine beständige Spielerkennung und den lokalen Port.
-3. Der Zugangsdienst prüft die Mitgliedschaft vor dem Beitritt und während des Spiels etwa alle zwei Minuten. Er lässt pro Konto eine gleichzeitige Verbindung zu. Der Spielserver hat 128 Plätze. Eine neue Anmeldung kann nach einem Neustart erforderlich sein.
+3. Der Zugangsdienst prüft die Mitgliedschaft vor dem Beitritt und während des Spiels etwa alle 15 Sekunden. Kurze Ausfälle von Discord überbrückt er bis zu zwei Minuten. Er lässt pro Konto eine gleichzeitige Verbindung zu. Der Spielserver hat 128 Plätze. Eine neue Anmeldung kann nach einem Neustart erforderlich sein.
 
 Das [Adminmenü für die eigene Figur](admin.md) verwendet die [Teamrolle Serverleitung](teamrechte.md). Ohne `RPC_DISCORD_LEADERSHIP_ROLE` im Gateway bleibt das Menü für alle gesperrt.
 
-**Einreise in Ironhook Field** erfordert eine konfigurierte `RPC_DISCORD_TEAM_ROLE` und ein anwesendes Mitglied mit dieser Rolle. Neue und zurückgesetzte Figuren warten sonst bis zur nächsten [betreuten Einreise](teamrechte.md#einreise-in-ironhook-field) im Terminal. Bestehende Figuren behalten ihren gespeicherten Standort. Ein Server ohne Teamzuordnung kann keine neuen Einreisefreigaben erteilen. Die Anmeldung lädt vorhandene Freigaben aus dem jeweiligen Figurenprofil.
+**Zum Verlassen von Ironhook Field** braucht eine Figur die Discord-Rolle aus `RPC_DISCORD_WHITELIST_ROLE`. Ohne diese Variable bleiben neue und zurückgesetzte Figuren im Terminal. Vor der ersten Aktivierung die [Schritte zur Einführung](teamrechte.md#whitelist-einführen) beachten. Bestehende Figuren behalten ihren gespeicherten Standort. Wird die Rolle entzogen, wacht die Figur in einer Flughafenzelle auf.
 
 Die [systemd-Unit für den Spielserver](../deploy/systemd/roleplaycity-game.service) verwendet `StateDirectory=roleplaycity-game` mit Modus 0700 und `RPC_PROFILES=/var/lib/roleplaycity-game`. Dieses Verzeichnis überlebt die Freigabe und den Rollback eines Builds. Das Gateway benötigt keinen Lesezugriff auf Profile. Vor dem Umzug sowohl den Bestand als auch den separaten Identitätsschlüssel erhalten. Geht der Schlüssel verloren, lässt sich die Discord-ID nicht mehr derselben Figur zuordnen.
 
@@ -61,7 +61,7 @@ Für einen eigenen Betrieb müssen Domain, Repository- und Workflow-Identität, 
 - [accounts.sh](../deploy/accounts.sh) legt getrennte Dienstkonten und das Release-Verzeichnis an. [init-keys.py](../deploy/init-keys.py) erzeugt auf dem Server die fehlenden Schlüssel. Nur der ausgegebene öffentliche Schlüssel gehört nach [deploy/update.pub](../deploy/update.pub). Vor dem ersten Build muss er zur Installation passen.
 - Unter `/etc/roleplaycity/` liegen `signing.key`, `identity.key`, `discord.env` mit `RPC_DISCORD_APP` und `RPC_DISCORD_GUILD` sowie der Bot-Schlüssel `lindenbote`. Verzeichnis nur für root, Dateien mit Modus 0600. Die Schlüssel getrennt vom Projekt geschützt sichern. Eine Änderung des Signaturschlüssels erfordert neue Launcher. Eine Änderung von `identity.key` ändert die Zuordnung zu den lokalen Figuren.
 - Die eigenständigen Programme aus [cmd/publisher](../cmd/publisher/) und [cmd/lindenbote](../cmd/lindenbote/) werden mit Go 1.26 für Linux x64 gebaut und unter `/usr/local/lib/roleplaycity/` installiert. Diese beiden Dienste und die systemd-Konfiguration werden bei einem Spielupdate nicht ersetzt.
-- Der Bot verwendet nur seinen eigenen Schlüssel. `serve` antwortet auf `/insel` und `/idee`. Die separaten Befehle `setup` und `posts` ändern Serverstruktur bzw. die angehefteten Einführungstexte. Sie laufen bei einem Spielupdate nicht automatisch.
+- Der Bot verwendet nur seinen eigenen Schlüssel. `serve` antwortet auf `/insel` und `/idee`, übernimmt freigegebene Bilder und vergibt die Whitelist. Dafür gehören beide Sockets, [Bilder](../deploy/systemd/roleplaycity-pictures.socket) und [Rollen](../deploy/systemd/roleplaycity-roles.socket), nach `/etc/systemd/system`. Zuerst das neue Programm installieren, dann die Units laden und den Bot neu starten. Das ältere Programm startet mit zwei Sockets nicht. Die separaten Befehle `setup` und `posts` ändern Serverstruktur bzw. die angehefteten Einführungstexte. Sie laufen bei einem Spielupdate nicht automatisch.
 
 ## Fortlaufendes Versionsarchiv
 
@@ -101,7 +101,7 @@ build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/pre
 
 ## Team und Support auf Discord
 
-`lindenbote support` verwendet dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Der Befehl aktualisiert gezielt die Kategorie Support, den gemeinsamen Teambereich und die darin enthaltenen Supportkanäle. Die Hilfe und die Fehlerberichte behalten ihre Kanal-IDs. Der Bot vergibt keine Rollen an Mitglieder. Die [Rollenzuordnung](../cmd/lindenbote/layout.go) ist unabhängig von den Fraktionen im Spiel.
+`lindenbote support` verwendet dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Der Befehl aktualisiert gezielt die Kategorie Support, den gemeinsamen Teambereich und die darin enthaltenen Supportkanäle. Die Hilfe und die Fehlerberichte behalten ihre Kanal-IDs. Diese Einrichtung vergibt keine Rollen an Mitglieder. Im Betrieb vergibt der Bot nur die [Whitelist](teamrechte.md#whitelist-und-einreise), wenn ein Teammitglied sie am Flughafen erteilt. Die [Rollenzuordnung](../cmd/lindenbote/layout.go) ist unabhängig von den Fraktionen im Spiel.
 
 | Rolle | Zuständigkeit |
 | --- | --- |

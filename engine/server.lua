@@ -16,13 +16,15 @@ function Server.new(game, config)
             host:send(id, Protocol.events, true, "app " .. message)
         end)
     end
+    local grants = admissions and sim.service and require("engine.grants").new(net.grants and net.grants())
+    if grants then sim.service.grants = grants end
     local admin = admissions and config.characters and game.admin
     local packages = admin and game.packages and config.profiles and config.profiles.directory
         and require("engine.packages.server").new(game.packages, config.profiles.directory)
     return setmetatable({
         host = host, sim = sim, admissions = admissions, pending = {}, nextTick = clock.now(), nextEnvironment = 0,
         characters = config.characters and game.characters,
-        admin = admin, packages = packages,
+        admin = admin, packages = packages, grants = grants,
         photos = admin and require("engine.photos.server").new(net.pictures and net.pictures()),
     }, Server)
 end
@@ -136,6 +138,7 @@ function Server:update()
     local now = clock.now()
     if self.admissions then self.admissions:refresh(self, now) end
     if self.photos then self.photos:update(self, now) end
+    if self.grants then self.grants:update(now) end
     self.nextTick = math.max(self.nextTick, now - 0.1)
     local snapshot, objects = false, false
     while self.nextTick <= now do

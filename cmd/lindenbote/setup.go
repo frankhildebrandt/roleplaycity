@@ -10,7 +10,7 @@ import (
 	d "github.com/bwmarrin/discordgo"
 )
 
-// Only the operator's setup command can change the guild. Never grant a role to a member.
+// Only the operator's setup command can change the guild. It never grants a role to a member.
 func (b *bot) setup(g *d.Guild, onlySupport bool) error {
 	if err := b.teamRoles(g.Roles); err != nil {
 		return err
