@@ -22,7 +22,7 @@ void main() {
     tint = vertexColor;
     uv = vertexTexCoord;
     int tag = surface == 0 ? int(vertexColor.a * 255.0 + 0.5) : 0;
-    if (tag == CARD) offset = cardShadow(cardFacing(offset, vertexNormal, vertexTexCoord.y, sun), vertexTexCoord, sun);
+    if (tag == CARD) offset = cardShadow(cardFacing(offset, vertexNormal, vertexTexCoord.y, sun), vertexTexCoord, vertexColor.rg, sun);
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
     if (tag == 0x07 || tag == 0x3e) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     gl_ClipDistance[0] = 1.0;

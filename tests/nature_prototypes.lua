@@ -17,7 +17,7 @@ local function tree(kind, variant, detail)
     local p, q = a.roots[1], b.roots[1]
     assert(not a.root and not b.root and not hit.root and #hit.roots == 1)
     assert(p.key > 0 and p.key <= 192 and not keys[p.key] and p.key == q.key and q.key == hit.roots[1].key)
-    assert(p.bark and p.crown >= 2.08 and (kind == "fir" and p.needles or kind == "broadleaf" and p.leaves))
+    assert(p.bark and (p.card or p.crown >= 2.08) and (kind == "fir" and p.needles or kind == "broadleaf" and p.leaves))
     assert(p.radius + p.h * p.flex * 0.028 <= p.h * (kind == "fir" and 0.19 or 0.32))
     assert(math.abs(p.signature - q.signature) < 0.00001 and a.triangles == b.triangles)
     keys[p.key] = true
@@ -28,8 +28,8 @@ end
 for _, kind in ipairs({"fir", "broadleaf"}) do
     for variant in pairs(Species.forms[kind]) do
         local near, middle, far = tree(kind, variant, 0), tree(kind, variant, 1), tree(kind, variant, 2)
-        assert(near > 3 * middle and middle > far)
-        assert(near <= 950 and middle <= 125 and far <= 24)
+        assert(near > 2.5 * middle and middle > far)
+        assert(near <= 950 and middle <= 250 and far == 2, "A distant tree is a picture")
     end
 end
 assert(treeCount == 54 * 3)

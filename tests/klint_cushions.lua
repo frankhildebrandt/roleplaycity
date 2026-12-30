@@ -6,7 +6,7 @@ local Clover = require("games.linden.klint.expressway.clover")
 
 -- Strike the installed nose with a car, then compare the same impact against solid steel.
 local function impact(fleet,b)
-    local car = {spec=models[1],yaw=math.atan2(b.sin,b.cos)}
+    local car = {spec=models[1],speed=12,yaw=math.atan2(b.sin,b.cos)}
     local reach = b.d/2+car.spec.halfLength-0.01
     local x,z = b.x+reach*b.sin,b.z+reach*b.cos
     local blocked,hit = Collision.blocked(fleet,car,x,b.y,z,car.yaw)
@@ -14,10 +14,11 @@ local function impact(fleet,b)
     local wall = {spec=car.spec,yaw=car.yaw}
     Damage.impact(wall,{nx=hit.nx,nz=hit.nz},12)
     Damage.impact(car,hit,12)
-    assert(car.speed==0 and math.abs(car.damage-0.4*wall.damage)<1e-8)
+    assert(wall.damage>0 and math.abs(car.damage-0.4*wall.damage)<1e-8)
     local side = b.w/2+car.spec.halfLength-0.01
     x,z = b.x+side*b.cos,b.z-side*b.sin
-    local stopped,flank = Collision.blocked(fleet,car,x,b.y,z,car.yaw+math.pi/2)
+    car.yaw = car.yaw+math.pi/2
+    local stopped,flank = Collision.blocked(fleet,car,x,b.y,z,car.yaw)
     assert(stopped and flank and not flank.cushionJoules,"Side contact must remain rigid")
 end
 

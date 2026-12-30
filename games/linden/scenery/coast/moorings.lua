@@ -1,21 +1,18 @@
 local Frame = require("games.linden.scenery.coast.frame")
-local boat = require("games.linden.scenery.coast.boat")
 local waves = require("games.linden.diving.waves")
--- The boats at the piers ride on the waves. This is only for the eye, their solid boxes stay where they are.
--- The list itself holds the places of all boats, filled by scenery/coast/init.lua.
+-- Boats and ferries at their piers ride on the waves. This is only for the eye, their solid boxes stay where they are.
+-- The list itself holds the places of all of them. Each one knows how to draw its hull, how far the hull reaches along
+-- X and Z, and the links that hold it: ropes or a gangway, drawn from their end on land.
 local Moorings = {}
 Moorings.__index = Moorings
 local here = {x = 0, y = 0, z = 0, yaw = 0}
 local near, middle = 50, 105
-local length, beam = 7.6, 2.8
--- Each rope runs from a cleat on the boat to a bollard on the pier.
-local ropes = {{-1.91, 1.16, 1.6, -3.08, 2.09, 3}, {-1.93, 1.08, -3.4, -3.08, 2.09, -4.5}}
 
 function Moorings.new()
-    return setmetatable({hulls = {}, ropes = {}, afloat = {}}, Moorings)
+    return setmetatable({meshes = {}, afloat = {}}, Moorings)
 end
 
--- Where a point of the boat is at the moment, as Renderer:draw turns it.
+-- Where a point of the hull is at the moment, as Renderer:draw turns it.
 function Moorings.point(ride, x, y, z)
     local c, s = math.cos(ride.roll), math.sin(ride.roll)
     x, y = x * c - y * s, x * s + y * c
@@ -27,47 +24,24 @@ end
 
 -- The hull lies on the water at its bow, its stern and both sides, so it follows long waves and bridges short ones.
 function Moorings.ride(site, climate)
-    local c, s = math.cos(site.yaw), math.sin(site.yaw)
+    local c, s, w, d = math.cos(site.yaw), math.sin(site.yaw), site.reachX, site.reachZ
     local function water(x, z) return waves(site.x + x * c + z * s, site.z + z * c - x * s, climate) end
-    local bow, stern = water(0, length / 2), water(0, -length / 2)
-    local left, right = water(-beam / 2, 0), water(beam / 2, 0)
-    return {x = site.x, y = site.y + (bow + stern + left + right) / 4, z = site.z, yaw = site.yaw,
-            pitch = math.atan((stern - bow) / length), roll = math.atan((right - left) / beam)}
+    local front, back = water(0, d / 2), water(0, -d / 2)
+    local left, right = water(-w / 2, 0), water(w / 2, 0)
+    return {x = site.x, y = site.y + (front + back + left + right) / 4, z = site.z, yaw = site.yaw,
+            pitch = math.atan((back - front) / d), roll = math.atan((right - left) / w)}
 end
 
-local function build(paint)
-    local g = Geometry.new()
-    paint(g)
-    g:upload()
-    return g
-end
-
-local function hull(self, site, detail)
-    local list = self.hulls[site] or {}
-    self.hulls[site] = list
-    list[detail] = list[detail] or build(function(g) boat(Frame.new(g, here, here, detail), site) end)
+-- Every owner keeps one mesh per detail level.
+local function mesh(self, owner, draw, site, detail)
+    local list = self.meshes[owner] or {}
+    self.meshes[owner] = list
+    if not list[detail] then
+        list[detail] = Geometry.new()
+        draw(Frame.new(list[detail], here, here, detail), site)
+        list[detail]:upload()
+    end
     return list[detail]
-end
-
--- A rope starts at its bollard and points along Z. It ends a hand behind the cleat, so it still reaches a boat that
--- has moved away.
-local function rope(self, i)
-    local x, y, z, u, v, w = unpack(ropes[i])
-    local reach = math.sqrt((u - x)^2 + (v - y)^2 + (w - z)^2) + 0.12
-    self.ropes[i] = self.ropes[i] or build(function(g)
-        Frame.new(g, here, here, 0):tube(0, 0, 0, 0, 0, reach, 0.036, 0.036, 4, 0xe7d5a9)
-    end)
-    return self.ropes[i]
-end
-
-local function moor(self, site, ride, i)
-    local x, y, z, u, v, w = unpack(ropes[i])
-    local c, s = math.cos(site.yaw), math.sin(site.yaw)
-    u, v, w = site.x + u * c + w * s, site.y + v, site.z + w * c - u * s
-    x, y, z = Moorings.point(ride, x, y, z)
-    local dx, dy, dz = x - u, y - v, z - w
-    return {mesh = rope(self, i), x = u, y = v, z = w, yaw = math.atan2(dx, dz),
-            pitch = -math.atan2(dy, math.sqrt(dx * dx + dz * dz)), roll = 0}
 end
 
 -- Settle the boats within the reach of the detailed scenery once per picture. All passes then draw the same ones.
@@ -78,9 +52,15 @@ function Moorings:update(climate, eye, reach, lod)
         if distance < reach then
             local ride = Moorings.ride(site, climate)
             local detail = distance < near * lod and 0 or distance < middle * lod and 1 or 2
-            ride.mesh = hull(self, site, detail)
+            ride.mesh = mesh(self, site, site.hull, site, detail)
             table.insert(self.afloat, ride)
-            for i = 1, detail < 2 and #ropes or 0 do table.insert(self.afloat, moor(self, site, ride, i)) end
+            for _, link in ipairs(site.links) do
+                if detail < 2 or not link.near then
+                    local x, y, z, yaw, pitch = link.place(site, ride)
+                    table.insert(self.afloat, {mesh = mesh(self, link, link.draw, site, detail),
+                                               x = x, y = y, z = z, yaw = yaw, pitch = pitch, roll = 0})
+                end
+            end
         end
     end
 end

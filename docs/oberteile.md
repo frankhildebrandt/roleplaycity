@@ -101,7 +101,7 @@ endet vorn über der Taille und verwendet die kleine Druckfläche. Hinten fällt
 | 227 | Picknick | Tiefer, gerundeter Ausschnitt vorn und hinten, gerafftes Band und schwingende Rüsche |
 | 228 | Kolleg | Weiße Bluse mit Spitzkragen und sichtbarem Saum unter einem kurz geschnittenen Pullunder |
 | 229 | Vinyl | Enger Rippstrick mit umgeschlagenem Rollkragen und langen Ärmeln bis zur Handwurzel |
-| 230 | Glutherz | Enges, kurzes Ripp-Trägertop mit rundem Ausschnitt und schmalen Trägern |
+| 280 | Glutherz | Enges, kurzes Ripp-Trägertop mit rundem Ausschnitt und schmalen Trägern |
 
 Beim Ledertop folgt der Bund der [Fransenshorts](hosen.md) der Hüfte unter dem Korsett.
 An der Kapuzenjacke bewegen sich Reißverschluss und Jackensaum unabhängig vom schwarzen Top.
@@ -186,7 +186,7 @@ Die [Prüfung der Rollenmode](rollenmode-oberteile.md#einbindung-und-prüfung) m
 die fertigen Träger und die unterschiedlichen Taillenweiten beider Figuren.
 Für die Nummern 223 bis 227 erzeugt der [Straßenmode-Generator](../scripts/characters/street/shirts.py)
 je Figur eine Bibliothek `street-tops`. Die [Bluse mit Pullunder und der Rollkragenpullover](../scripts/characters/street/college.py)
-liegen zusammen in `street-college`. Das Ripp-Trägertop 230 teilt sich `street-hearts` mit der
+liegen zusammen in `street-college`. Das Ripp-Trägertop 280 teilt sich `street-hearts` mit der
 [Herzjeans](../scripts/characters/street/hearts.py). Die Stoffkoordinaten folgen dem Verlauf der Ärmel.
 
 Der [Korsagengenerator](../scripts/characters/tops/corsets.py) erzeugt die Nummern 98 bis 122

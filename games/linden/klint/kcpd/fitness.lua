@@ -25,8 +25,8 @@ local function changing(b,side)
     F.wall(b,10*side,28,0.16,6)
     F.wall(b,x,29.52,0.14,2.95)
     b:box(x,0.002,28,5.32,0.022,5.82,tile)
-    for i=-4,4 do b:box(x,0.014,28+i*0.64,5.31,0.005,0.013,grout) end
-    for i=-3,3 do b:box(x+i*0.67,0.014,28,0.01,0.007,5.81,grout) end
+    for i=-4,4 do b:joint(x,0.016,28+i*0.64,5.31,0.013,0.3) end
+    for i=-3,3 do b:joint(x+i*0.67,0.016,28,0.01,5.81,0.3) end
     for i=0,1 do
         local u = side*(5.875+i*2.75)
         F.partition(b,0,28.05,u-1.375,u+1.375,u,1.08,"privacy",i==0 and "WC" or "SHOWER")

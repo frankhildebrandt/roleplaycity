@@ -177,12 +177,12 @@ vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
         return yarn * (0.97 + 0.14 * rib);
     }
     if (style == 47) return suitTrim(role, fabric);
-    if (style == 48) {
+    if (style == 49) {
         // Deep ribs in fine jersey. The raised loops catch enough light to read on black.
         float rib = layerRib(knitCourse((variant & 32768) != 0), 0.0066);
         vec3 yarn = role == 0 ? fabric : colDiffuse.rgb;
         return role == 0 ? yarn * (1.10 + 0.42 * rib) + 0.012 * (1.0 + rib) : yarn * 1.06;
     }
-    if (style == 49) return heartDenim(fabric, role, along);
+    if (style == 50) return heartDenim(fabric, role, along);
     return fabric;
 }

@@ -48,6 +48,11 @@ out vec3 fiber;
 out vec3 rest;
 
 #include "drape.glsl"
+
+// The free panels of a skirt use the first morph for their seated shape.
+bool skirted() {
+    return surface == 15 && vertexTexCoord.x < -0.75;
+}
 #include "jacket.glsl"
 
 // The face and the joints explain nearly all of the motion. Folds that a skirt or a jacket added stay as they are.
@@ -55,7 +60,7 @@ vec3 formerPosition(vec3 rested, vec3 folded, ivec4 bone) {
 #ifdef RPC_GPU
     if (surface == 0) return vec3(formerModel * vec4(rested, 1.0));
     vec4 shape = formerBlend - blend;
-    rested += deltaA.xyz * shape.x + deltaB.xyz * shape.y + deltaC.xyz * shape.z + deltaD.xyz * shape.w;
+    if (!skirted()) rested += deltaA.xyz * shape.x + deltaB.xyz * shape.y + deltaC.xyz * shape.z + deltaD.xyz * shape.w;
     mat4 pose = formerJoints[bone.x] * vertexBoneWeights.x + formerJoints[bone.y] * vertexBoneWeights.y
               + formerJoints[bone.z] * vertexBoneWeights.z + formerJoints[bone.w] * vertexBoneWeights.w;
     return vec3(formerModel * vec4(vec3(pose * vec4(rested, 1.0)) + folded, 1.0));
@@ -64,16 +69,38 @@ vec3 formerPosition(vec3 rested, vec3 folded, ivec4 bone) {
 #endif
 }
 
+// Body hair stores the direction of each tuft on an octahedron.
+vec3 tuftDirection(vec2 p) {
+    vec3 n = vec3(p, 1.0 - abs(p.x) - abs(p.y));
+    if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x < 0.0 ? -1.0 : 1.0, n.y < 0.0 ? -1.0 : 1.0);
+    return normalize(n);
+}
+
+// Both edges of a tuft lie on its middle line. Move them apart square to the view.
+void spreadTuft() {
+    vec3 across = cross(fiber, offset);
+    across *= uv.x * length(matModel[0].xyz) / max(length(across), 0.00001);
+    offset += across;
+#ifdef RPC_GPU
+    former += across;
+#endif
+    uv.x = uv.x < 0.0 ? -1.0 : 1.0;
+    secondary = vec2(1.0);
+}
+
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
+    bool underNet = surface == 1 && detail.w == -64.0;
     vec4 point = vec4(vertexPosition, 1.0);
     vec3 n = vertexNormal;
     fiber = vec3(0);
     tint = vertexColor;
     vec3 rested = vertexPosition, folded = vec3(0.0);
     if (surface != 0) {
-        point.xyz += deltaA.xyz * blend.x + deltaB.xyz * blend.y + deltaC.xyz * blend.z + deltaD.xyz * blend.w;
-        n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
+        if (!skirted()) {
+            point.xyz += deltaA.xyz * blend.x + deltaB.xyz * blend.y + deltaC.xyz * blend.z + deltaD.xyz * blend.w;
+            n += normalA * blend.x + normalB * blend.y + normalC * blend.z + normalD * blend.w;
+        }
         // Align both upper lash strips in the atlas and curl only the tips with the blink.
         if (surface == 6 && detail.w == 3.0) {
             vec2 lash = vertexTexCoord;
@@ -81,6 +108,11 @@ void main() {
             float x = lash.x - 0.36;
             float tip = 1.0 - smoothstep(0.035, 0.155, lash.y - 1.13 * x * x);
             point.xyz += tip * vec3(0.0012 * sign(vertexPosition.x), mix(0.0025, -0.0015, blend.x), -0.0016);
+        }
+        // The extra tattoo surface fills net openings behind the recessed waist of a garment.
+        if (underNet && abs(point.x) < 0.28) {
+            float waist = 1.0 - smoothstep(0.06, 0.21, abs(point.y - 0.98));
+            point.xz -= 0.14 * waist * (point.xz + vec2(0.0, 0.026));
         }
         ivec4 bone = ivec4(vertexBoneIndices);
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
@@ -92,7 +124,7 @@ void main() {
         rested = point.xyz;
         point = pose * point;
         n = mat3(pose) * n;
-        if (surface == 15 && vertexTexCoord.x < -0.75) drape(original, point, n);
+        if (skirted()) drape(original, point, n);
         if ((surface == 15 || surface == 4) && vertexColor.g > 0.0 && vertexColor.g < 1.0)
             hangEdge(point.xyz, n, mat3(pose), 1.0 - grip);
         folded = point.xyz - vec3(plain * original);
@@ -100,6 +132,7 @@ void main() {
             fiber = mat3(matModel) * mat3(pose) * (vertexColor.xyz * 2.0 - 1.0);
             tint.a = min(1.0, length(vertexColor.xyz * 2.0 - 1.0));
         }
+        if (surface == 19) fiber = normalize(mat3(matModel) * mat3(pose) * tuftDirection(vertexTexCoord2));
     }
     rest = vertexPosition;
     offset = vec3(matModel * point);
@@ -109,6 +142,12 @@ void main() {
 #endif
     uv = vertexTexCoord;
     secondary = vertexTexCoord2;
+    if (surface == 19) spreadTuft();
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
+    // Keep fitted seams in front of the tattoo surface without shifting its projected UVs.
+    if (underNet && pass != 1) {
+        vec4 behind = viewProjection * vec4(offset + 0.026 * normalize(offset), 1.0);
+        gl_Position.z = behind.z * gl_Position.w / behind.w;
+    }
     gl_ClipDistance[0] = mirrorDistance(offset);
 }

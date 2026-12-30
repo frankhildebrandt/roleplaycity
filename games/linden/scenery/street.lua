@@ -11,14 +11,14 @@ end
 
 local function seams(g)
     for z = 1, 9 do
-        g:box(0, 0.001, z, 48, 0.002, 0.016, 0xbeb9a8)
+        g:joint(0, 0.002, z, 48, 0.016, 0.45)
         for x = -23, 23, 2 do
-            g:box(x + z % 2, 0.001, z - 0.5, 0.014, 0.002, 0.98, 0xc0baac)
+            g:joint(x + z % 2, 0.002, z - 0.5, 0.014, 0.98, 0.45)
         end
     end
     for _, z in ipairs({0.33, 5.55, 8.85}) do
         g:box(0, 0.003, z, 48, 0.002, 0.16, 0xb4a897)
-        g:box(0, 0.004, z - 0.095, 48, 0.002, 0.024, 0xf4ebd3)
+        g:joint(0, 0.004, z - 0.08, 48, 0.02, 0.4)
     end
     for i = 1, 38 do
         local x, z = (i * 13.221 % 45) - 22.5, (i * 0.853 % 7) + 2

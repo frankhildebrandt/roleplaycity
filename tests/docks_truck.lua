@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Fleet = require("games.linden.vehicles")
 local Chassis = require("games.linden.vehicles.chassis")
+local lock = require("tests.steer")
 local Collision = require("games.linden.vehicles.collision")
 local spec = require("games.linden.vehicles.transit.truck")
 local Truck = {}
@@ -30,7 +31,7 @@ end
 local function customs(world, site)
     local truck = Truck.place(world,site,0,40)
     local driver = enter(world,truck)
-    local steer = math.atan(2*spec.axle/6.71)/Chassis.lock(1.5)
+    local angle = math.atan(2*spec.axle/6.71)
     local state = "entry"
     for _ = 1, 6000 do
         local dx, dz = truck.x-site.x, truck.z-site.z
@@ -41,7 +42,7 @@ local function customs(world, site)
             assert(math.abs(x-13.42) < 0.6)
             return
         end
-        Game.step(world,driver,{x = state == "turn" and steer or 0, z = -0.25},1/60)
+        Game.step(world,driver,{x = state == "turn" and angle / lock(truck) or 0, z = truck.speed < 1.5 and -1 or 0},1/60)
         assert(truck.speed > 0, "Truck hit the customs gate, hall or exit")
     end
     error("Could not return from the customs hall to the road")

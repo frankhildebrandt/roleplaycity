@@ -5,6 +5,7 @@ local Buildings = require("games.linden.scenery.buildings")
 local Frame = require("games.linden.scenery.coast.frame")
 local boat = require("games.linden.scenery.coast.boat")
 local Ground = require("games.linden.scenery.nature.ground")
+local Nature = require("games.linden.scenery.nature")
 local motel = require("games.linden.placements.motel")
 
 local function sky(g)
@@ -72,6 +73,7 @@ local function tile(cell)
     sky(g)
     road(g)
     waterline(g, cell)
+    Nature.stand(g, cell.planted, cell, 0)
     g:upload()
     return g
 end
@@ -84,6 +86,7 @@ return function()
         end,
     }
     local objects = Objects.new(96, terrain.height)
+    objects:define("kiefer", require("games.linden.placements.pine"))
     local lights = motel(objects, {x = -10.5, z = 0, yaw = 0})
     for i, x in ipairs({-27, -22.7, -16.9, -11.9, -7, 0, 4, 10.1, 16.7, 20.25, 24.9}) do
         objects:place("kiefer", {x = x, z = -15.25 + 0.41*math.sin(i*5), scale = 0.6 + i%5*0.1, yaw = i*73})

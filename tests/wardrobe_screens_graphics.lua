@@ -1,12 +1,14 @@
+local Basics = require("games.linden.closet.basics")
+local Catalog = require("games.linden.closet.catalog")
+local Closet = require("games.linden.closet")
 local Dressing = require("games.linden.editor.dressing")
 local Editor = require("games.linden.editor")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
 local Slots = require("games.linden.editor.slots")
 
--- Render the real screens for wardrobe, shop and creation at every supported window size.
+-- Render the real screens for closet, shop, till, tailor and creation at every supported window size.
 local sizes = {{1640, 1050}, {1280, 720}, {960, 600}, {800, 500}, {560, 420}}
-local shop = {x = 330, z = 3454}
+local shop, tailor, klint = {x = 330, z = 3454}, {x = -52.8, z = 38}, {x = -136, z = 11864}
 
 local function resize(w, h)
     window.resize(w, h)
@@ -30,28 +32,28 @@ end
 
 -- A long-time customer owns several hundred pieces.
 local function collection(code)
-    local owned, look = Ownership.initial(code), Look.neutral()
-    for id = 2, 220 do
-        look.top, look.topColor = id, id % 100 + 1
-        look.coat, look.bottom, look.shoeCut = math.min(id, Look.limits.coat), math.min(id, Look.limits.bottom), id
-        owned = Ownership.add(owned, look)
+    local closet = Closet.from(code)
+    for _, id in ipairs({"seide", "airwear", "wind"}) do
+        for _, article in ipairs(Catalog.shops[id]) do
+            closet[#closet + 1] = {content = article.content, maker = article.maker, name = article.name}
+        end
     end
-    return owned
+    return closet
 end
 
 return function(renderer)
     local code = Look.encode(outfit())
-    local profile = {name = "Mika Albers", age = 31, code = code, owned = collection(code)}
+    local profile = {name = "Mika Albers", age = 31, code = code}
     local editor, size
     local function image(name)
         editor:render(renderer, 0)
         assert(window.screenshot(("build/garderobe-%s-%d.png"):format(name, size)))
         window.finish()
     end
-    local function open(sheet)
+    local function open(at, sheet)
         editor = Editor.new({name = "Mika", hidden = true}, require("engine.client.fonts").new())
-        editor.profile, editor.remember, editor.economy = profile, {}, {}
-        editor:open({x = shop.x, z = shop.z, state = {look = code}}, sheet)
+        editor.profile, editor.economy, editor.closet = profile, {}, collection(code)
+        editor:open({x = at.x, z = at.z, state = {look = code}}, sheet)
     end
     local function visit(name)
         for _, slot in ipairs(Slots) do
@@ -59,44 +61,79 @@ return function(renderer)
         end
         error(name)
     end
-    local function catalogue(prefix)
-        visit("Oberteil")
-        editor:browse(1)
-        for _, key in ipairs({"cuts", "occasions", "brands"}) do
-            editor.picker:arrange(key)
-            image(prefix .. "-" .. key)
-        end
-        editor:cancel()
+    local function checkout(name)
+        editor:save()
+        editor.form.account = {bank = 500000, cash = 50000, revision = 1}
+        image(name)
+        editor.form = nil
     end
     for _, bounds in ipairs(sizes) do
         size = bounds[1]
         resize(unpack(bounds))
-        open(false)
+        open(shop)
+        assert(editor.mode == "shop" and editor.rack)
         image("laden")
         visit("Maske")
-        image("laden-leer")
-        visit("Gürtel")
-        image("laden-guertel")
-        catalogue("laden")
-        editor:set("top", 150)
-        visit("Oberteil")
-        image("laden-neu")
-        open(true)
-        image("schrank")
+        image("laden-maske")
         visit("Jacke")
-        image("schrank-jacke")
-        visit("Maske")
-        image("schrank-leer")
-        visit("Ringe")
-        image("schrank-ringe")
-        catalogue("schrank")
+        editor:layout()
+        editor.rack:toggle(editor.rack.items[2])
+        visit("Schuhe")
+        editor.rack:toggle(editor.rack.items[1])
+        image("laden-neu")
+        checkout("kasse")
+        open(klint)
+        editor.rack:browse()
+        editor:layout()
+        editor.rack:toggle(editor.rack.items[1])
+        image("sets")
+        checkout("sets-kasse")
+        open(tailor)
+        assert(editor.mode == "tailor" and not editor.rack)
+        image("schneider")
+        editor:set("top", 24)
+        editor:set("topColor", 30)
+        image("schneider-neu")
+        editor:shift("trim")
+        editor:set("top.trim.color", 9)
+        editor:set("top.trim.cloth", 18)
+        image("schneider-besatz")
+        editor:browse(3)
+        image("schneider-material")
+        editor:cancel()
+        visit("Jacke")
+        editor:set("coat", 49)
+        editor:shift("back")
+        editor:set("coat.back.motif", 10)
+        image("schneider-ruecken")
+        editor:browse(2)
+        image("schneider-motive")
+        editor:cancel()
+        editor:shift("chestL")
+        editor:browse(2)
+        image("schneider-brust")
+        editor:cancel()
+        visit("Oberteil")
+        editor:shift("main")
+        editor:browse(1)
+        image("schneider-schnitte")
+        editor:cancel()
+        checkout("auftrag")
+        open(shop, true)
+        for _, name in ipairs({"Oberteil", "Jacke", "Ringe", "Hände"}) do
+            visit(name)
+            image("schrank-" .. name:lower():gsub("ä", "ae"))
+        end
+        visit("Gürtel & Harness")
+        image("schrank-guertel")
         editor:open({x = 0, z = 0, state = {look = code, duty = 2}}, true)
         image("dienst")
         editor:finish()
-        editor.profile = nil
-        editor:prepare(code)
+        editor:beginCreation(false)
+        editor.form, editor.registration = nil, {name = "Mika Albers", age = 31}
         editor:select(5)
+        assert(Basics.closet(Look.encode(editor.draft)))
         image("neu-stil")
     end
-    print("PASS wardrobe screens | shop, home and creation at five window sizes")
+    print("PASS wardrobe screens | shop, till, tailor, closet and creation at five window sizes")
 end

@@ -2,6 +2,7 @@ local Bank = require("games.linden.sound.bank")
 local ambience = require("games.linden.sound.ambience")
 local footsteps = require("games.linden.sound.steps")
 local cars = require("games.linden.sound.cars")
+local combat = require("games.linden.combat.sound")
 local Wind = require("games.linden.environment.wind")
 local Sound = {}
 Sound.__index = Sound
@@ -16,7 +17,7 @@ end
 
 function Sound:reset()
     self.bank:clear()
-    self.people, self.cars, self.doors = {}, {}, {}
+    self.people, self.fighters, self.cars, self.doors = {}, {}, {}, {}
     self.listener, self.now, self.nextScene, self.suspended, self.thunder = nil, nil, nil, nil, nil
     self.inventory, self.receipt, self.credit, self.alert = nil, nil, nil, nil
 end
@@ -79,7 +80,7 @@ function Sound:update(client, player, time)
         (player.x-self.x)^2 + (player.z-self.z)^2 > 12^2) then self:reset() end
     if self.suspended ~= suspended then
         self.bank:clear()
-        self.people, self.cars, self.doors, self.nextScene = {}, {}, {}, nil
+        self.people, self.fighters, self.cars, self.doors, self.nextScene = {}, {}, {}, {}, nil
         self.suspended = suspended
     end
     notices(self, editor and editor.inventory, client.session.inbox)
@@ -93,6 +94,7 @@ function Sound:update(client, player, time)
     self.weather = world.environment and world.environment.weather or clear
     self.snow = world.environment and world.environment.snow or 0
     footsteps(self, client.actors.visible, avatars, world)
+    combat(self, client.actors.visible)
     if not self.nextScene or self.nextScene <= time then
         self.nextScene = time + 0.05
         ambience(self, world)

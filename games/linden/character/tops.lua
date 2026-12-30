@@ -4,6 +4,7 @@ local Underwear = require("games.linden.character.underwear")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local Coats = require("games.linden.character.coats")
+local Corvane = require("games.linden.character.corvane")
 local Tops = {}
 local bodies = {"male", "female"}
 local meshes = setmetatable({}, {__mode = "v"})
@@ -48,7 +49,7 @@ Tops.names = {
     [227] = "Picknick · Rüschentop",
     [228] = "Kolleg · Bluse mit Pullunder",
     [229] = "Vinyl · Ripp-Rollkragen",
-    [230] = "Glutherz · Ripp-Trägertop",
+    [280] = "Glutherz · Ripp-Trägertop",
 }
 
 local klint = {
@@ -60,10 +61,10 @@ for _, item in ipairs(require("games.linden.character.klint.tops")) do
 end
 
 local street = {[223] = "Biker", [224] = "Lace", [225] = "Race", [226] = "Hood", [227] = "Frill",
-                [228] = "College", [229] = "Vinyl", [230] = "Rib"}
+                [228] = "College", [229] = "Vinyl", [280] = "Rib"}
 
 -- Knits whose ribs run around the wearer and therefore need the body form in the shader.
-local finishes = {[229] = 46, [230] = 48}
+local finishes = {[229] = 46, [280] = 49}
 
 -- Metres from the shoulder down to the end of each low neckline.
 Tops.openings = {
@@ -89,8 +90,11 @@ Tops.openings = {
     [208] = 0.0724, [210] = 0.0781, [211] = 0.103, [212] = 0.0872, [216] = 0.0849,
     [218] = 0.0898, [220] = 0.0809,
     [223] = 0.075, [224] = 0.1525, [225] = 0.096, [226] = 0.128, [227] = 0.205, [228] = 0.076,
-    [230] = 0.062,
+    [280] = 0.062,
 }
+
+Corvane.extend("top", "name", Tops.names)
+Corvane.extend("top", "opening", Tops.openings)
 
 local tails = {[68] = true, [69] = true, [80] = true, [81] = true, [84] = true,
                [85] = true, [86] = true, [87] = true, [91] = true, [93] = true}
@@ -111,10 +115,11 @@ end
 
 -- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
 local function library(body, cut)
-    if cut == 230 then return Tailoring.rig(body, "street-hearts") end
+    if cut == 280 then return Tailoring.rig(body, "street-hearts") end
     if cut == 228 or cut == 229 then return Tailoring.rig(body, "street-college") end
     if street[cut] then return Tailoring.rig(body, "street-tops") end
     if cut == 26 then return Tailoring.rig(body) end
+    if Corvane.cuts.top[cut] then return Tailoring.rig(body, Corvane.cuts.top[cut].pack) end
     if cut >= 123 then return Tailoring.rig(body, "tops-klint-" .. klint[1 + math.floor((cut - 123) / 10)]) end
     if cut >= 98 then return Tailoring.rig(body, "tops-corsets") end
     if cut >= 68 then return Tailoring.rig(body, "tops-hansekontor") end
@@ -154,6 +159,10 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     if street[cut] and (look.topMotif or 1) == 1 then
         local style = finishes[cut] or 33 + cut - 223
         cloth.variant = Fabrics.style(look.topPrint, style) + (finishes[cut] and (look.body - 1)*32768 or 0)
+    end
+    parts.worn.top = cloth
+    if Corvane.cups(cut) then
+        add("topCups" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig).variant = cloth.variant
     end
     if cut == 224 then
         add("streetLaceEyelets", Fabrics.texture, 15, 0xf3bd59, shape, rig).variant = 1

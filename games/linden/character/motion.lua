@@ -5,9 +5,11 @@ local Figure = require("games.linden.character.figure")
 local Gait = require("games.linden.character.gait")
 local Gesture = require("games.linden.character.gesture")
 local Outfit = require("games.linden.character.outfit")
+local Armed = require("games.linden.combat.armed")
 local Grip = require("games.linden.character.grip")
 local Expression = require("games.linden.character.expression")
 local Stature = require("games.linden.character.stature")
+local Crossing = require("games.linden.character.animation.crossing")
 local Idle = require("games.linden.character.animation.idle")
 local Leap = require("games.linden.character.animation.leap")
 local Performance = require("games.linden.character.animation.performance")
@@ -35,20 +37,22 @@ local function shirtRoom(body, halfWidth)
     return max(0, (halfWidth or 0) - wrist) / 0.45
 end
 
-function Motion.new(pose, body, height, collar, sole, look, shirtWidth)
+function Motion.new(pose, body, height, collar, sole, look, shirtWidth, shortSkirt)
     local scale = Stature.scale(body, height)
     local gait, drop = Gait.new(pose, sole), Stature.seatDrop(body, scale)
     local skirt = look and Outfit.skirt(look)
     local runRoom, hemRoom = Coats.runRoom(look)
     local folds = skirt == "dress" and Dresses.hemRoom[look.dress] or 0
+    local arms = Gesture.new(pose, body, look)
+    arms.armed = Armed.new(pose, body)
     return setmetatable({
         pose = pose, body = body, collar = collar, gait = gait, face = Expression.new(),
         height = Stature.eyeHeight(body, false, height), scale = scale, drop = drop, frame = {lap = gait:lap(drop)},
         skirt = skirt,
         track = look and Figure.track(look) or 0, standing = {}, sitting = {}, hold = Grip.new(body),
-        arms = Gesture.new(pose, body, look), act = Performance.new(),
+        arms = arms, act = Performance.new(),
         root = Root.new(scale), torso = Torso.new(pose), leap = Leap.new(), idle = Idle.new(pose, body, look), now = {},
-        stagger = Stagger.new(),
+        stagger = Stagger.new(), crossing = Crossing.new(shortSkirt),
         clearance = look and Figure.clearance(look) + Bridal.clearance(look) or 0,
         runRoom = runRoom, hemRoom = max(hemRoom or 0, folds, shirtRoom(body, shirtWidth)),
         belly = look and Figure.belly(look) or 0,
@@ -56,11 +60,20 @@ function Motion.new(pose, body, height, collar, sole, look, shirtWidth)
     }, Motion)
 end
 
+-- Follow a way into a car or out of it.
+local function board(self)
+    local x, z, yaw, seated, pace = self.passage:sample()
+    self.x, self.z, self.yaw, self.seated, self.seat = x, z, yaw, seated, seated
+    self.eyeY = self.height + (self.gait.gain * (1 - seated) - self.drop * seated) * self.scale
+    return seated, pace
+end
+
 -- Interpolate only the visible skeleton. The server and collision system retain the actual seat.
 function Motion:place(player, dt)
     local seated = player.state.sitting
     local current = seated and self.sitting or self.standing
     current.x, current.z, current.yaw = player.x, player.z, player.yaw
+    if self.passage then return board(self) end
     local target = seated and 1 or 0
     self.seat = min(1, max(0, (self.seat or target) + (2 * target - 1) * dt / 0.41))
     local blend = ease(self.seat)
@@ -84,7 +97,7 @@ local function describe(self, time, player, seated)
     frame.beat, frame.idle, frame.breath = beat, idle, idle.breath * (sin(pant) + 0.18 * sin(2 * pant))
     frame.phase, frame.seated, frame.body = 2 * pi * self.gait.phase, seated, 1 - seated
     frame.clearance = self.clearance + max(self.hemRoom, self.runRoom * min(1, self.now.elbow)) * frame.body
-    frame.belly, frame.skirt = self.belly, self.skirt
+    frame.belly, frame.skirt, frame.crossed = self.belly, self.skirt, self.gait.crossed
     frame.lapRest = seated > 0 and not player.state.car and not player.state.activity and self.lapRest
     frame.air, frame.sink = self.leap.air, self.leap.sink
     frame.lead = self.torso.lead * frame.body * free * (1 - self.hold.ear) * (1 - 0.65 * self.act.load)
@@ -108,15 +121,15 @@ function Motion:apply(player, time, actors, world)
     local dt = self.time and time - self.time or 1
     if self.ladder ~= player.state.climb then self.ladder, self.grip, dt = player.state.climb, nil, 1 end
     if dt <= 0 or dt > 0.25 then dt = 1 end
-    local state, distance, seated = player.state, player.distance or 0, self:place(player, dt)
+    local state, distance, seated, pace = player.state, player.distance or 0, self:place(player, dt)
     local pose, gait, act, face, now, torso = self.pose, self.gait, self.act, self.face, self.now, self.torso
-    local speed, scale, stagger = player.speed * (1 - seated), self.scale, self.stagger
+    local speed, scale, stagger = (pace or player.speed) * (1 - seated), self.scale, self.stagger
     stagger:update(player, dt)
     self.strayX, self.strayZ = stagger.x, stagger.z
     self.x, self.z = self.x + stagger.x, self.z + stagger.z
     self.leap:update(state.climb and 0 or player.lift or state.lift or 0, dt)
     local walking = speed > 0 and self.leap.height < 0.03
-    local travel = walking and max(0, distance - (self.distance or 0)) or 0
+    local travel = walking and (pace and pace * dt or max(0, distance - (self.distance or 0))) or 0
     self.time, self.distance = time, distance
     self.root:follow(self.x, self.z, self.yaw, travel, world, dt == 1)
     self.idle:update(player, time, player.turn or self.root.shift.turn / dt, face, gait, world and dt or 1)
@@ -125,11 +138,13 @@ function Motion:apply(player, time, actors, world)
     Tempo.update(now, speed / math.sqrt(scale * gait.scale), busy and "steady" or state.walk, dt, self.track, self.skirt,
                  gait.arch, stagger.weight > 0 and stagger.kind.walk, stagger.weight)
     act:update(state, self.carry, breadth(player, world, scale), dt, 1 - 0.55 * max(seated, min(1, speed / 2)))
+    self.arms.armed:update(state, dt)
     self.hold:update(not state.climb and not state.depth and state.device, dt)
     self.blink, self.jaw, self.smile, self.brow = face:apply(pose, player, time, dt, act, actors, world)
     torso:balance(speed, self.root.shift.turn, dt)
     gait:walk(now, speed, self.root, world, seated, dt)
     if seated == 0 then self.idle:tread(gait.feet) end
+    gait.crossed = self.crossing:update(player, world, scale, seated, dt)
     local frame, ease = describe(self, time, player, seated)
     torso:hips(now, frame, gait, act.bow)
     self.offset = standOnTreads(gait, now, self.leap, seated, self.drop, dt) * scale
@@ -137,6 +152,7 @@ function Motion:apply(player, time, actors, world)
     self.x, self.z = self.x + cos(self.yaw) * gait.side * scale, self.z - sin(self.yaw) * gait.side * scale
     torso:apply(now, frame, face, act, ease)
     self.arms:apply(now, frame, act, self.hold)
+    self.arms.armed:bend(self)
     if state.climb then climb(self, player, dt) end
     self:hair(self.yaw + face.yaw + frame.lead, dt, frame.phase)
 end

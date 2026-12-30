@@ -33,7 +33,7 @@ function Skirts.fit(look, add, parts, targets, animated, lowerSkin)
     local shape = look.build .. look.fitness .. targets.backEase
     local color = Fabrics.palette[look.skirtColor or 1]
     local cloth = add("skirt" .. cut, Fabrics.texture, 15, color, shape, rigs[pack])
-    parts.skirt = #parts
+    parts.skirt, parts.worn.skirt = #parts, cloth
     targets.backEase, targets.underShirt = back, shirt
     cloth.variant = look.skirtPrint or 1
     if cut >= 49 then cloth.variant = Fabrics.style(cloth.variant, cut == 49 and 40 or 39) end

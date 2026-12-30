@@ -1,0 +1,23 @@
+-- Outfits put together by the Klint labels. Each line names the label, the set and its cuts in the label's own range.
+return {
+    {"cutler", "Closing Bell", coat = 146, top = 124, bottom = 97, shoeCut = 193, belt = 34},
+    {"cutler", "Board Lunch", coat = 149, top = 127, skirt = 26, shoeCut = 195},
+    {"mercer", "Boardwalk", coat = 217, top = 210, bottom = 159, shoeCut = 249},
+    {"mercer", "Low Tide", coat = 211, top = 208, bottom = 157, shoeCut = 246, headwear = 69},
+    {"seradine", "First Curtain", coat = 154, top = 138, bottom = 104, shoeCut = 206},
+    {"seradine", "Planetarium", dress = 66, coat = 157, shoeCut = 204, headwear = 53},
+    {"strobelle", "Blacklight", coat = 168, top = 145, bottom = 115, shoeCut = 210, belt = 37},
+    {"strobelle", "Pink Static", coat = 169, top = 145, skirt = 33, shoeCut = 211, armwear = 46},
+    {"stoopline", "Halfpipe", coat = 170, top = 154, bottom = 123, shoeCut = 220, headwear = 56},
+    {"stoopline", "Tartan Riot", top = 157, skirt = 37, shoeCut = 216, belt = 40, armwear = 49},
+    {"plainfare", "Sunday Paper", coat = 178, top = 164, bottom = 124, shoeCut = 221, headwear = 60},
+    {"plainfare", "Rain Check", coat = 184, dress = 83, shoeCut = 225, belt = 42},
+    {"ironhook", "Eight Laps", coat = 189, top = 175, bottom = 133, shoeCut = 227, belt = 44},
+    {"ironhook", "Centre Court", dress = 89, shoeCut = 231, armwear = 55, headwear = 62},
+    {"kilnhand", "Night Shift", coat = 201, top = 190, bottom = 145, shoeCut = 233, belt = 46},
+    {"kilnhand", "Wet Deck", coat = 195, top = 185, bottom = 143, shoeCut = 235, headwear = 65},
+    {"pennyloom", "Lane Four", coat = 205, top = 199, bottom = 150, shoeCut = 239, belt = 49},
+    {"pennyloom", "Cherry Soda", coat = 207, top = 198, skirt = 42, shoeCut = 241},
+    {"offgrain", "Half Moon", coat = 218, top = 220, bottom = 166, shoeCut = 252},
+    {"offgrain", "Bias", coat = 219, top = 219, skirt = 47, shoeCut = 251},
+}

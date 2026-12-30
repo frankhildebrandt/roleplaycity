@@ -4,7 +4,8 @@ import argparse
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Replace the script folder, whose bottoms.py would hide the shared bottoms package.
+sys.path[0] = str(Path(__file__).resolve().parents[1])
 
 from klint_underwear import bottoms, tops
 from layers_mesh import Model

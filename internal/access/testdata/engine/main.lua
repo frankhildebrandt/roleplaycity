@@ -2,6 +2,7 @@
 package.path = arg[1] .. "/?.lua;" .. arg[1] .. "/?/init.lua"
 local Session = require("engine.client.session")
 local Game = require("games.linden")
+local Holdings = require("tests.holdings")
 local Signal = require("tests.signal")
 
 local function client(port, name)
@@ -54,8 +55,8 @@ end
 
 await(function() return a.count == 2 and b.count == 2 and a.profile and b.profile end)
 assert(not a.profile.created and not b.profile.created)
-a:action("start 28 " .. a.profile.code .. " Anna Meier")
-b:action("start 43 " .. b.profile.code .. " Luca Weiß")
+a:action("start 28 " .. Holdings.basic(a.profile.code) .. " Anna Meier")
+b:action("start 43 " .. Holdings.basic(b.profile.code) .. " Luca Weiß")
 await(function() return a.profile.created and b.profile.created end)
 assert(a.profile.name == "Anna Meier" and b.profile.name == "Luca Weiß")
 assert(a.players[b.id].name == arg[5] and b.players[a.id].name == arg[3])

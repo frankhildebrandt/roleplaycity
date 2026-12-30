@@ -2,17 +2,30 @@
 local Picture = {}
 local name = "/picture-" .. tostring(clock.now()):gsub("%.", "") .. ".raw"
 
--- Finish the current frame and return its pixels.
-function Picture.take(directory)
-    local file = (directory or arg[3] or "build") .. name
+local function path(directory) return (directory or arg[3] or "build") .. name end
+
+local function read(file)
     local width, height = window.renderSize()
-    assert(window.screenshot(file))
-    window.finish()
     local stream = assert(io.open(file, "rb"))
     local pixels = assert(stream:read("*a"))
     stream:close()
     assert(os.remove(file))
     return {pixels = pixels, width = width, height = height}
+end
+
+-- Finish the current frame and return its pixels.
+function Picture.take(directory)
+    local file = path(directory)
+    assert(window.screenshot(file))
+    window.finish()
+    return read(file)
+end
+
+-- The pixels of a whole frame of the game.
+function Picture.frame(client, time)
+    local file = path()
+    client:render(time, file)
+    return read(file)
 end
 
 -- Mean red, green and blue of a small square around a point, given as shares of the picture.

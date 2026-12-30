@@ -1,8 +1,6 @@
 local Editor = require("games.linden.editor")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
 local Preview = require("games.linden.editor.preview")
-local Sheet = require("games.linden.editor.sheet")
 
 -- Manual layers change only the displayed code, including for layered legacy jackets.
 local function layers(body)
@@ -49,7 +47,7 @@ local function catalogue()
     local editor = Editor.new({name = "Mika", hidden = true})
     local code = Look.encode(Look.neutral())
     editor:prepare(code)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5, 8)
     local function compare(open)
         local preview, view = editor.preview, editor.preview.view
@@ -67,19 +65,6 @@ local function catalogue()
     assert(editor.draft.top == 20)
     compare(function() editor:gallery() end)
     assert(editor.role == 2)
-    editor:prepare(code)
-    local pairs = Look.neutral()
-    pairs.socks = 2
-    local owned = Ownership.add(Ownership.initial(code), pairs)
-    editor.profile, editor.remember = {owned = owned}, {}
-    editor.sheet = Sheet.new(editor)
-    editor.sheet:locate("socks")
-    editor.preview:frame("jacket", editor.draft)
-    compare(function()
-        editor:browse(editor.row)
-        assert(editor.preview.view == "socks" and editor.preview.zoom == 1)
-    end)
-    assert(editor.profile.owned == owned)
 end
 
 layers(1)

@@ -3,7 +3,7 @@ if arg and arg[3] == "poses" then return require("tests.herrenkontor_poses") end
 local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Style = require("games.linden.editor.style")
 local length = require("games.linden.character.armwear.length")
@@ -33,7 +33,7 @@ end
 local function catalogue(body)
     local look = Look.neutral()
     look.body = body
-    local owned = Ownership.initial(Look.encode(look))
+    local owned = Holdings.initial(Look.encode(look))
     for _, row in ipairs(labels) do
         local slot, brand, first, last = unpack(row)
         local picker = assert(department(look, slot, brand), brand)
@@ -45,9 +45,9 @@ local function catalogue(body)
             Dressing.set(draft, slot .. "Print", 128)
             local saved = Look.decode(Look.encode(draft))
             assert(saved[slot] == id and saved[slot .. "Color"] == 128 and saved[slot .. "Print"] == 128)
-            assert(not Ownership.has(owned, slot, id))
-            owned = Ownership.add(owned, saved)
-            assert(Ownership.valid(owned) and Ownership.has(owned, slot, id))
+            assert(not Holdings.has(owned, slot, id))
+            owned = Holdings.add(owned, saved)
+            assert(Holdings.valid(owned) and Holdings.has(owned, slot, id))
         end
     end
 end
@@ -64,7 +64,7 @@ local function layers(look, path)
         return part
     end
     local bare = look.top == 1
-    Tailoring.vest(look, add, targets, bare and "skin", 0xabcdef)
+    Tailoring.vest(look, add, {worn = {}}, targets, bare and "skin", 0xabcdef)
     local cloth, trim = parts["vest" .. look.vest], parts["vestTrim" .. look.vest]
     assert(cloth.kind == 15 and cloth.variant == look.vestPrint and cloth.tuck == (bare and 0 or 1))
     assert(cloth.ease == (look.top == 8 and 1 or 0))

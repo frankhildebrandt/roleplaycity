@@ -1,8 +1,7 @@
-local Atlas = require("games.linden.island.atlas")
 local Dressing = require("games.linden.editor.dressing")
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Roles = require("games.linden.editor.roles")
 local Simulation = require("engine.simulation")
@@ -17,12 +16,9 @@ local cuts = {
     wristL = {13, 16}, ringL1 = {13, 16},
 }
 
-local shop = Atlas.targets.wind.origin
-local x, z = shop.x - 3 * math.sin(math.rad(shop.yaw)), shop.z - 3 * math.cos(math.rad(shop.yaw))
-
 -- Follow the shop picker rather than relying on the order of the stored cut numbers.
-local function browse(p, original, section, entry, range, owned)
-    local picker = Picker.new(Look.decode(original), entry, section.view, owned)
+local function browse(p, original, section, entry, range, collected)
+    local picker = Picker.new(Look.decode(original), entry, section.view)
     local seen, count = {}, 0
     for group, family in ipairs(picker.groups) do
         picker:filter(group)
@@ -36,15 +32,12 @@ local function browse(p, original, section, entry, range, owned)
                 assert(picker.draft[field] == cut and picker:chosen() == id, label)
                 local code = Look.encode(picker.draft)
                 assert(Look.valid(code) and Look.decode(code)[field] == cut, label)
-                if not owned then
-                    assert(p.state.look == original and not Ownership.has(p.wardrobe, field, cut), label)
+                if not collected then
+                    assert(p.state.look == original and not Holdings.has(p.closet, field, cut), label)
                     assert(not Game.characters.equip(p, code), label)
-                    local oldX, oldZ = p.x, p.z
-                    p.x, p.z = x, z
-                    assert(Game.characters.equip(p, code), label)
-                    p.x, p.z = oldX, oldZ
+                    assert(Holdings.wear(p, code), label)
                     local saved = Game.characters.parse(Game.characters.packet(p, "saved"))
-                    assert(saved.code == code and Ownership.has(saved.owned, field, cut), label)
+                    assert(saved.code == code and Holdings.has(p.closet, field, cut), label)
                 end
                 assert(Game.characters.equip(p, original) and Game.characters.equip(p, code), label)
                 assert(Game.characters.equip(p, original), label)
@@ -55,12 +48,12 @@ local function browse(p, original, section, entry, range, owned)
     return count
 end
 
-local function collection(p, original, owned)
+local function collection(p, original, collected)
     local count = 0
     for _, section in ipairs(Style) do
         for _, entry in ipairs(section) do
             local range = cuts[entry[1]]
-            if range then count = count + browse(p, original, section, entry, range, owned) end
+            if range then count = count + browse(p, original, section, entry, range, collected) end
         end
     end
     assert(count == 200 and p.state.look == original)
@@ -73,19 +66,18 @@ for body = 1, 2 do
     look.body = body
     local code = Look.encode(look)
     local p = assert(sim:join(1, "Local"))
-    assert(Game.characters.request(sim, p, "start 29 " .. code .. " Mika West") == "saved")
+    assert(Holdings.start(sim, p, "start 29 " .. code .. " Mika West") == "saved")
     p = sim.players[1]
     local cash, bank = p.economy.cash, p.economy.bank
     collection(p, code)
     assert(p.economy.cash == cash and p.economy.bank == bank)
     local restored = Game.spawn(2, "Local")
     assert(Game.profile.restore(sim.world, restored, {}, assert(Game.profile.encode(p)), Game.radius))
-    assert(restored.wardrobe == p.wardrobe)
-    collection(restored, code, restored.wardrobe)
-    p.x, p.z = x, z
+    assert(Holdings.same(restored.closet, p.closet))
+    collection(restored, code, true)
     for _, id in ipairs(Roles.groups[4].ids) do
         local role = Look.encode(Roles.fit(look, id))
-        assert(Game.characters.equip(p, role), Roles.labels[id])
+        assert(Holdings.wear(p, role), Roles.labels[id])
         assert(Game.characters.parse(Game.characters.packet(p, "saved")).code == role)
     end
 end

@@ -64,7 +64,7 @@ return {
         shoeCut = 6, shoeColor = 17, shoeAccent = 19,
     }, {body = 2, hair = 69, color = 2, skin = 3}},
     {"Glutherz", {
-        top = 230, topColor = 3, bottom = 178, bottomColor = 21, shoeCut = 6, shoeColor = 3, shoeAccent = 17,
+        top = 280, topColor = 3, bottom = 198, bottomColor = 21, shoeCut = 6, shoeColor = 3, shoeAccent = 17,
     }, {
         body = 2, profile = 1, hair = 8, color = 1, hairTint = 2, skin = 1, eyes = 8, brows = 4,
         lipstick = 4, eyeshadow = 8, eyeliner = 4, lashes = 3, browTilt = 2, browHeight = 3,

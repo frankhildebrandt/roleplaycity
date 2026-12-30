@@ -63,7 +63,7 @@ an `detail.w`. Ein einfacher Stoff braucht nur seine Stoffnummer.
 | Bits in `detail.w - 1` | Bedeutung |
 | --- | --- |
 | 0–6 | Stoffnummer minus 1 |
-| 7–12 | Motivnummer minus 1, also 0 ohne Aufdruck und 1–32 mit Aufdruck. Ab 33 eigene Schnittarten, 47 färbt Besatz, Nähte und Knöpfe dunkler Anzüge Ton in Ton, 48 zeichnet tiefe Rippen, 49 gewaschenen Denim mit ausgefransten Herzen |
+| 7–12 | Motivnummer minus 1, also 0 ohne Aufdruck und 1–32 mit Aufdruck. Ab 33 eigene Schnittarten, 47 färbt Besatz, Nähte und Knöpfe dunkler Anzüge Ton in Ton, 49 zeichnet tiefe Rippen, 50 gewaschenen Denim mit ausgefransten Herzen |
 | 13–14 | 0 für die Rollen unten, 1 für Grundstoff, 2 für Feinripp, 3 für Doppelripp |
 | 15 | Körperform B bei einem Aufdruck |
 | 16 | Kleiner, höher platzierter Aufdruck auf einem Crop-Top |
@@ -88,6 +88,48 @@ Die drei Ecken eines Dreiecks bekommen dieselbe Kennung. Für die Borte läuft
 spannt genau eine Bogenreihe über die Höhe der Borte. Fehlt er, wiederholt
 sich die Borte wie der Grundstoff. Der Druck folgt `rest.xyz` in Metern in der
 Ruhepose. An starken Falten und seitlichen Rundungen kann er sich stauchen.
+
+## Stoffwahl, Blickdichte und Futter
+
+Stoff, Blickdichte und Futter gehören zum fertigen Stück. Im Kleiderschrank
+wechselst du zwischen deinen Stücken. Bei Nadelöhr zahlst du pro geändertem
+Bereich einmal 15 €, auch wenn du dort alle drei Eigenschaften auswählst.
+Jede Applikation kostet weitere 15 €. [`materials.lua`](../games/linden/character/materials.lua)
+führt die 24 Stoffe, die sechs Stufen der Blickdichte und die Formen des Futters.
+Hänge Einträge nur hinten an, denn ihre Nummern stecken in gespeicherten Figuren.
+Der Shader fasst 32 Stoffe. Jacken und Mäntel sind gefüttert und haben deshalb
+keinen Regler. Leder, Samt, Denim und grober Strick bleiben immer blickdicht.
+
+Das vierte Byte der Farbe trägt den Stoff in den unteren fünf Bits und die Stufe
+darüber. Besteht ein Teil aus mehreren Netzen, etwa ein Body, folgen die Stücke
+in `part.rest` dem ersten. [`garment_cloth.glsl`](../shaders/garment_cloth.glsl)
+zeichnet Gewebe und Glanz, [`openwork.glsl`](../shaders/openwork.glsl) die Fäden
+von Netz, Spitze und Häkel.
+
+Dünner Stoff zeigt die Lage darunter. [`SheerMap`](../native/graphics/sheer_map.cpp)
+projiziert sie beim Anziehen einmal von vorn und von hinten in eine kleine Textur.
+Ausschnitt und Maße müssen dort und in [`sheer.glsl`](../shaders/sheer.glsl)
+übereinstimmen. Liegt unter offenem Stoff nichts, näht
+[`sheer.lua`](../games/linden/character/sheer.lua) ein blickdichtes Futter ein:
+an der Hüfte immer, an der Brust bei der weiblichen Figur. Schon die kleinste
+Form deckt die intimen Stellen ganz ab. Ergänze keine kleinere.
+
+`check3d lining` trägt alle Schnitte von Corvane in Netz auf der dünnsten Stufe
+und sucht nach Haut, wo das Futter liegt. `check3d sheer` zeigt Stoffe, Stufen
+und Futterformen als Bildbogen.
+
+## Netz und offene Maschen
+
+Bei offenem Stoff zeichnet die Engine zuerst die Haut mit Tattoos und Cover,
+dann die durchsichtige Wäsche und zuletzt das äußere Netz. Die Innenseite
+eines ausgestellten Saums kommt vor der Außenseite. Kragen, Knöpfe und
+Bündchen bleiben blickdicht. Die Fäden decken jeden Bildpunkt anteilig ab.
+Sobald einzelne feine Maschen zu klein werden, zählt ihre mittlere Fläche.
+
+Mit `build/roleplaycity check3d sheer ink 2` und derselben Probe für Körper 1
+prüfst du die Tattoo-Sichtbarkeit und harte Helligkeitssprünge im feinen Netz.
+Die Tafeln `build/stoffe-ink-motion-*.png` zeigen die drei Maschengrößen beim
+Gehen von schräg vorn und von der Seite.
 
 ## Freie Säume und Stofffall
 

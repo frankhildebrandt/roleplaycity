@@ -1,9 +1,11 @@
 local Roles = require("games.linden.editor.roles")
 local Layout = require("games.linden.editor.layout")
+local BodyHair = require("games.linden.character.body_hair")
 local Fabrics = require("games.linden.character.fabrics")
 local Tiles = require("games.linden.editor.wardrobe_tiles")
 local Dressing = require("games.linden.editor.dressing")
 local Garment = require("games.linden.editor.garment_panel")
+local Money = require("games.linden.economy.money")
 local Slots = require("games.linden.editor.slots")
 local HairPanel = require("games.linden.editor.hair_panel")
 local Stature = require("games.linden.character.stature")
@@ -95,7 +97,8 @@ local function stage(editor, layout, over)
     historyButton(layout.undo, -1, #history.past > 0, over(layout.undo))
     historyButton(layout.redo, 1, #history.future > 0, over(layout.redo))
     button(zoom, 0xed11232a, zoom.h / 2)
-    for i, label in ipairs({editor.page == 2 and "Oberkörper" or wardrobe and "Nahansicht" or "Porträt", "Ganzkörper"}) do
+    local below = editor.page == 4 and editor.section > 1
+    for i, label in ipairs({editor.page == 2 and "Oberkörper" or (wardrobe or below) and "Nahansicht" or "Porträt", "Ganzkörper"}) do
         local selected = (editor.preview.zoom >= 0.5) == (i == 1)
         local x = zoom.x + (i - 1) * zoom.w / 2
         if selected then rect(x + 4, zoom.y + 4, zoom.w / 2 - 8, zoom.h - 8, zoom.h / 2, 0x385158) end
@@ -111,7 +114,7 @@ local function stage(editor, layout, over)
     local detail = editor.page == 2 and editor.section == 2
     if small and (wardrobe or #layout.sections > 0 or editor.picker) then
         local hint = editor.picker and "Pfeile wählen  ·  Mausrad blättert" or "Q / E   Bereich wechseln"
-        if wardrobe and not editor.picker then hint = "Q / E   Platz wechseln    ·    F   Alle Teile" end
+        if wardrobe and not editor.picker then hint = editor.rack and "Q / E   Platz    ·    Pfeile   Stück" or "Q / E   Platz wechseln    ·    F   Alle Teile" end
         if detail then hint = "Seiten aus Sicht der Figur" end
         if layout.roles and over(layout.roles) then hint = "G   Galerie    ·    T   Nächster Look" end
         local width = fonts.body:width(hint, 12, 0) + 22
@@ -122,7 +125,7 @@ local function stage(editor, layout, over)
         if detail then hint = "Seiten aus Sicht der Figur   ·   Rechtsklick zum Zurücksetzen" end
         if editor.page == 3 then hint = "Q / E   Bereich wechseln    ·    Rechtsklick   Regler zurücksetzen" end
         if wardrobe then hint = "Q / E   Platz wechseln    ·    Pfeile   Teil wechseln    ·    F   Alle Teile" end
-        if editor.sheet then hint = hint .. "    ·    Leertaste   An- und ablegen" end
+        if editor.rack and wardrobe then hint = "Q / E   Platz wechseln    ·    Pfeile   Anprobieren    ·    R   Ablegen" end
         if editor.picker then hint = "Pfeile   Anprobieren    ·    Q / E   Gruppe    ·    Eingabe   Behalten    ·    Esc   Zurück" end
         if layout.roles and over(layout.roles) then hint = "G   Galerie    ·    T   Weiter    ·    Umschalt + T   Zurück" end
         if over(layout.undo) or over(layout.redo) then hint = "Z   Rückgängig    ·    Y   Wiederholen" end
@@ -161,7 +164,7 @@ local function roll(editor, layout, over)
     button(area, over(area) and border or track)
     dice(area.x + (small and 16 or 21), area.cy)
     local label = editor.page == 1 and (editor.mode == "salon" and "Aussehen" or "Alles würfeln")
-        or (editor.page == 5 and "Würfeln" or "Nur " .. Layout.tabs[editor.page])
+        or (editor.page == 5 and "Würfeln" or "Nur " .. (editor.page == 4 and layout.sections[editor.section].label or Layout.tabs[editor.page]))
     centered(editor.fonts.bold, label, area.cx + 12, area.cy, small and 14 or 17, paper)
 end
 
@@ -169,18 +172,18 @@ local function header(editor, layout, over)
     local fonts, small = editor.fonts, layout.compact
     local diceButton = layout.random
     local title = small and 27 or 40
-    local headings = {shop = "Anprobe", sheet = "Garderobe", salon = "Friseur", reset = "Neuanfang"}
+    local headings = {shop = "Laden", tailor = "Schneider", sheet = "Garderobe", salon = "Friseur", reset = "Neuanfang"}
     local heading = headings[editor.mode] or (editor.page == 5 and "Kleidung" or "Charakter")
     local width = fonts.serif:width(heading, title, 0)
     title = math.min(title, title * (diceButton.x - layout.x - 12) / width)
     fonts.serif:draw(heading, layout.x, diceButton.cy - title * 0.5, title, paper, 0)
     if editor.sheet then
         Garment.owner(editor, layout)
-    else
+    elseif editor.mode ~= "shop" then
         roll(editor, layout, over)
     end
     if layout.roles then roles(editor, layout.roles, over) end
-    if editor.page == 5 then Garment.draw(editor, layout) end
+    if editor.page == 5 and not editor.rack then Garment.draw(editor, layout) end
     for i, tab in ipairs(layout.tabs) do
         local selected = i == editor.page
         local locked = editor.mode == "salon" and i == 5
@@ -206,7 +209,7 @@ local function chip(row, value, look, edge)
     if not color and not fabric then return end
     local r = Layout.rect(row.open.x + 8, math.floor(row.cy - edge / 2), edge, edge)
     rect(r.x - 1.5, r.y - 1.5, edge + 3, edge + 3, 5, soft)
-    if color then rect(r.x, r.y, edge, edge, 4, color) else Tiles.fabric(look, row.id, r, value) end
+    if color then rect(r.x, r.y, edge, edge, 4, color) else Tiles.fabric(look, row, r, value) end
 end
 
 local function controls(row, value, font, size, active, look)
@@ -231,9 +234,8 @@ local function controls(row, value, font, size, active, look)
         end
     elseif row.kind == "stepper" then
         button(row, track)
-        local color = row.single and 0x4c656b or mint
-        chevron(row.x + 21, row.cy, -1, color)
-        chevron(row.x + row.w - 21, row.cy, 1, color)
+        chevron(row.x + 21, row.cy, -1, mint)
+        chevron(row.x + row.w - 21, row.cy, 1, mint)
         if row.open then
             local area = row.open
             rect(area.x, area.y, area.w, area.h, 0, active and border or 0x2a474e)
@@ -260,7 +262,7 @@ local function controls(row, value, font, size, active, look)
         circle(x, y, 3, ink)
         if row.tight then return end
         font:draw(row.options[1], row.x, y + 8, size - 2, soft, 0)
-        right(font, row.options[2], row.x + row.w, y + 8, size - 2, soft)
+        right(font, row.options[#row.options], row.x + row.w, y + 8, size - 2, soft)
     end
 end
 
@@ -272,6 +274,9 @@ local function description(row, value, look)
         local total = row.count - 1
         return value == 1 and total .. " Vorlagen" or (value - 1) .. " / " .. total
     end
+    if row.allows then return end
+    if row.steps then return Dressing.locked(look, row.id) and "Immer blickdicht" or row.options[value] end
+    if BodyHair.shaved(look, row.id) then return "Glatt rasiert" end
     if row.kind == "stepper" then return value .. " / " .. row.count end
     if row.precision then
         if value == row.reset then return row.id == "neckline" and "Natürlich" or "Neutral" end
@@ -287,6 +292,15 @@ local function description(row, value, look)
     return row.names and row.names[value]
 end
 
+-- Name the price on the button that leads to the till.
+local function purchase(editor)
+    if editor.mode ~= "shop" and editor.mode ~= "tailor" or not editor.profile then return end
+    local total = 0
+    for _, order in ipairs(editor:orders()) do total = total + order.price end
+    if total == 0 then return "Anziehen" end
+    return (editor.mode == "shop" and "Kaufen   " or "Beauftragen   ") .. Money.format(total)
+end
+
 function Panel.draw(editor, layout, renderer)
     local mx, my = input.position()
     local function over(r) return Layout.contains(r, mx, my) end
@@ -296,19 +310,20 @@ function Panel.draw(editor, layout, renderer)
     rect(layout.stage, 0, 1, layout.h, 0, border)
     if editor.picker then return editor.picker:draw(layout, fonts, renderer) end
     header(editor, layout, over)
+    if editor.page == 5 and editor.rack then editor.rack:draw(layout, fonts, renderer) end
     for i, row in ipairs(layout.rows) do
         local value = Dressing.value(editor.draft, row.id) or editor.template
         local active = over(row) or (editor.keyboard and editor.row == i)
         local title = row.label
         local detail = description(row, value, editor.draft)
-        if row.clear then
+        if row.beside then
+            UI.label(fonts.bold, row.steps and detail or title, row.beside.x, row.cy, size, active and mint or paper, row.beside.w)
+        elseif row.clear then
             local r = row.clear
-            local word = Slots.entry(row.id).garment and "Ablegen" or "Original"
+            local word = Slots.garment(row.id) and "Ablegen" or "Original"
             local worn = row.reset ~= value
             UI.label(fonts.bold, title, row.x, r.cy, size, active and mint or paper, row.w * 0.54)
-            local count = editor.sheet and #editor.sheet:owned(row.id) or row.count
-            row.single = count == 1
-            if not row.single then UI.label(fonts.body, ("Alle %d"):format(count), r.x - 6, r.cy, size-1, mint, row.w * 0.20, "right") end
+            UI.label(fonts.body, row.allows and "Alle" or ("Alle %d"):format(row.count), r.x - 6, r.cy, size-1, mint, row.w * 0.20, "right")
             if worn then UI.label(fonts.bold, word, r.x+r.w, r.cy, size-1, gold, r.w-4, "right") end
         elseif row.open then
             title = title .. "   " .. detail
@@ -317,16 +332,16 @@ function Panel.draw(editor, layout, renderer)
         elseif detail then
             right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft)
         end
-        if not row.clear then fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0) end
+        if not row.clear and not row.beside then fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0) end
         controls(row, value, fonts.bold, size, active, editor.page == 5 and editor.draft)
     end
     local cancel, save = layout.cancel, layout.save
     rect(layout.x, layout.footer, layout.size, 1, 0, border)
     button(cancel, over(cancel) and border or track)
     button(save, over(save) and 0xb5f4dd or mint)
-    local verbs = {sheet = "Outfit speichern", shop = "Outfit mitnehmen", reset = "Figur ersetzen", start = "Losspielen"}
+    local verbs = {sheet = "Outfit speichern", reset = "Figur ersetzen", start = "Losspielen"}
     centered(fonts.bold, editor.registration and "Zurück" or "Abbrechen", cancel.cx, cancel.cy, size, paper)
-    UI.label(fonts.bold, verbs[editor.mode] or "Speichern", save.cx, save.cy, size, ink, save.w-10, "center")
+    UI.label(fonts.bold, verbs[editor.mode] or purchase(editor) or "Speichern", save.cx, save.cy, size, ink, save.w-10, "center")
 end
 
 return Panel

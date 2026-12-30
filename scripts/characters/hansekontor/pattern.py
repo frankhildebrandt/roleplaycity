@@ -9,6 +9,7 @@ from coats.notions import Panel
 from complexion import fade
 from gltf import normals
 from tops.cuts import Cut
+from tops.halters import nape
 from tops.sewing import garment, sew
 from tops.tucks import recess, tail
 from underwear.finish import skin
@@ -86,6 +87,8 @@ def make(block, index, shirt):
         shirt.insert(piece)
     shell = sew(piece, model, cut)
     shirt.detail(Panel(shell, block.shoulder), Panel(shell, block.shoulder, back=True))
+    if cut.style.startswith("halter_"):
+        nape(shell, piece, block.shoulder)
     garment(model, f"top{index}", shell, piece, flat_trim=True)
     v["backEase"] = arm_lining(v, cut.sleeve)
     if shirt.tucked:

@@ -180,7 +180,8 @@ for body = 1, 2 do
         assert(a.mesh == b.mesh and a.texture == b.texture and pants == same)
         look.trousers = look.trousers % 8 + 1
         local c, other = fitted(look)
-        assert(c.mesh == b.mesh and other ~= same)
+        -- An open jacket hangs over the trousers it was fitted to.
+        assert((c.mesh == b.mesh) == (Coats.closed[look.coat] == true) and other ~= same)
     end
     if not arg[3] then series(body, pages[1]) end
     if arg[3] ~= "ride" and arg[3] ~= "new" then series(body, pages[2]) end

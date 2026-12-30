@@ -152,7 +152,7 @@ for _, item in ipairs({{6, 10, 6}, {7, 20, 1}, {8, 22, 1}, {9, 18, 1}, {14, 4, 5
     local slot, cut = unpack(styles[i])
     local code = Look.encode(outfit(i % 2 + 1, 1))
     editor:prepare(code)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     editor:select(5, section)
     editor:browse(1)
     local picker = editor.picker

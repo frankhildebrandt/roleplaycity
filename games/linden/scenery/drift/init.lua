@@ -57,12 +57,20 @@ local function inLane(x, z)
     end
 end
 
--- Now and then a sheet of paper lies in an alley or on the quay.
+-- The chance that paper lies at a place: often in an alley, now and then on the quay and in the streets of Klint, where
+-- the poorer blocks are swept less.
+local function untidy(cell, x, z)
+    if inLane(x, z) then return 0.3 end
+    if cell.quay then return 0.03 end
+    if not cell.klint or cell.style == "park" then return 0 end
+    return cell.grit and 0.04 or 0.015
+end
+
 local function litter(g, cell, surface)
     for i = cell.x - 22, cell.x + 22, 4 do
         for j = cell.z - 22, cell.z + 22, 4 do
             local x, z, roll = i + 4 * random(i, j, 1) - 2, j + 4 * random(i, j, 2) - 2, random(i, j, 3)
-            if roll < 0.03 and cell.quay or roll < 0.3 and inLane(x, z) then
+            if roll < untidy(cell, x, z) then
                 local y = open(surface, x, z)
                 local run, rise = 0, 0
                 if y then run, rise = Path.along(surface, x, y, z, 12) end
@@ -119,12 +127,12 @@ local function release(tile)
     if tile.mesh then tile.mesh:release() end
 end
 
--- The nearest tile that is still missing. Klint has its own streets and trees.
+-- The nearest tile that is still missing.
 local function missing(self, grid, eye)
     local nearest, best
     grid:visit(eye.x - Drift.reach, eye.z - Drift.reach, eye.x + Drift.reach, eye.z + Drift.reach, function(cell)
         local tile, away = self.tiles[cell.id], distance(cell, eye)
-        local wanted = not cell.klint and (not tile or tile.cell ~= cell)
+        local wanted = not tile or tile.cell ~= cell
         if wanted and (not best or away < best) then nearest, best = cell, away end
     end)
     return nearest

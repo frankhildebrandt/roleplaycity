@@ -43,29 +43,46 @@ end
 assert(minutes >= 10 and minutes <= 15 and math.abs(minutes - Atlas.journey.minutes) < 0.001)
 assert(math.abs(meters - Atlas.journey.meters) < 0.01 and math.abs(walker.z - Atlas.targets.sued.z) < 40)
 
-for _, list in ipairs(Atlas.groups) do
-    for _, target in ipairs(list) do
-        local occupied = {}
-        for id = 1, Game.capacity do
-            local p = Game.spawn(id, "Test")
-            assert(Game.action(world, p, occupied, "travel:" .. target.id), "Blocked arrival at " .. target.id)
-            local limit = id <= 16 and 2 or 11
-            assert(math.abs(p.x - target.x) < limit and math.abs(p.z - target.z) < limit,
-                ("Arrival at %s #%d offset %.2f / %.2f"):format(target.id,id,p.x-target.x,p.z-target.z))
-            if list == Atlas.places then
-                assert(Lanes.nearest(p.x, p.z, true) > Game.radius, "Arrival on street at " .. target.id)
-                assert(Game.location(world, p) == target.name, "Wrong place at " .. target.id .. " #" .. id)
-            end
-            if target.fixed then
-                local dx, dz = p.x - target.origin.x, p.z - target.origin.z
-                assert(dx * math.sin(p.yaw) + dz * math.cos(p.yaw) > 0, "Indoor arrival at " .. target.id)
-                assert(Lanes.nearest(p.x, p.z) > Game.radius, "Arrival on road at " .. target.id)
-            end
-            for _, other in ipairs(occupied) do
-                assert((other.x - p.x)^2 + (other.z - p.z)^2 > (Game.radius * 2)^2)
-            end
-            occupied[id] = p
+local arrivals = 0
+for _, target in pairs(Atlas.targets) do
+    local port, occupied = Atlas.island(target).port, {}
+    for id = 1, Game.capacity do
+        local p = Game.spawn(id, "Test")
+        p.x, p.z = port.x, port.z
+        assert(Game.action(world, p, occupied, "travel:" .. target.id), "Blocked arrival at " .. target.id)
+        local limit = id <= 16 and 2 or 11
+        assert(math.abs(p.x - target.x) < limit and math.abs(p.z - target.z) < limit,
+            ("Arrival at %s #%d offset %.2f / %.2f"):format(target.id,id,p.x-target.x,p.z-target.z))
+        if target.gathering then
+            assert(Lanes.nearest(p.x, p.z, true) > Game.radius, "Arrival on street at " .. target.id)
+            assert(Game.location(world, p) == target.name, "Wrong place at " .. target.id .. " #" .. id)
         end
+        if target.fixed then
+            local dx, dz = p.x - target.origin.x, p.z - target.origin.z
+            assert(dx * math.sin(p.yaw) + dz * math.cos(p.yaw) > 0, "Indoor arrival at " .. target.id)
+            assert(Lanes.nearest(p.x, p.z) > Game.radius, "Arrival on road at " .. target.id)
+        end
+        for _, other in ipairs(occupied) do
+            assert((other.x - p.x)^2 + (other.z - p.z)^2 > (Game.radius * 2)^2)
+        end
+        occupied[id] = p
+        arrivals = arrivals + 1
+    end
+end
+
+-- A modified client cannot use the map to skip the ferry.
+for _, home in ipairs(Atlas.islands) do
+    for _, away in ipairs(Atlas.islands) do
+        local visitor = Game.spawn(1, "Test")
+        visitor.x, visitor.z = home.port.x, home.port.z
+        for _, category in ipairs(away.groups) do
+            for _, target in ipairs(category.targets) do
+                assert(Atlas.island(target) == away, target.id)
+                local moved = Game.action(world, visitor, {visitor}, "travel:" .. target.id)
+                assert(moved == (home == away), target.id)
+            end
+        end
+        assert(Atlas.island(visitor) == home)
     end
 end
 
@@ -95,5 +112,4 @@ assert(Terrain.height(Atlas.targets.gipfel.x, Atlas.targets.gipfel.z) > 380)
 local coast = {x = 3290, z = -2170}
 world:move(coast, 200, 0, Game.radius)
 assert(coast.x < 3320 and not Terrain.blocked(coast.x, coast.z))
-print(("Main road %.3f km, %.2f minutes, %d arrivals"):format(meters / 1000, minutes,
-      (#Atlas.stops + #Atlas.plots + #Atlas.venues + #Atlas.places) * Game.capacity))
+print(("Main road %.3f km, %.2f minutes, %d arrivals"):format(meters / 1000, minutes, arrivals))

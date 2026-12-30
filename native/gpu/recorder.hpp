@@ -4,6 +4,7 @@
 #include "gpu/samplers.hpp"
 #include "gpu/skyline.hpp"
 #include "gpu/trails.hpp"
+#include "graphics/fabric.hpp"
 #include "graphics/objects.hpp"
 #include "graphics/rig.hpp"
 
@@ -11,7 +12,7 @@
 
 namespace rpc::gpu {
 // The parts of painted geometry in the order in which a scene draws them.
-enum class Layer { solid, foliage, cards, panes, weather };
+enum class Layer { solid, foliage, cards, mirrors, panes, weather };
 
 // Encode the GLSL std140 draw blocks directly for both Metal and Vulkan.
 class Recorder {
@@ -28,15 +29,20 @@ class Recorder {
     void instances(const std::vector<StaticModel::Part>& parts, std::span<const Placement> placements, bool fading);
     void pose(Pose& pose, const Matrix& model, Vector4 weights, float wetness, bool owner);
     void part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
-              Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, Vector3 fabricMotion = {});
+              Vector4 detail, bool translucent, SDL_GPUTexture* patterns = nullptr, const Fabric& fabric = {},
+              const SkinZones& zones = {});
     // Blades on the ground around the camera, among the scenery and before anything that blends.
     void grass(const Lawn& lawn, const Skylight& sky);
+    void runoff(const Skylight& sky);
     void halos(const Lamps& lamps, const Skyline& skyline);
 
   private:
     // The pass also writes how far everything moved since the last frame.
     bool tracks() const { return frame.tracking > 0; }
-    void bind(Program shader, bool twoSided = false, bool translucent = false);
+    void bind(Program shader, bool twoSided = false, bool translucent = false) {
+        bind(shader, twoSided ? SDL_GPU_CULLMODE_NONE : SDL_GPU_CULLMODE_BACK, translucent);
+    }
+    void bind(Program shader, SDL_GPUCullMode cull, bool translucent = false);
     void paint(const StaticModel::Part& part);
 
     struct alignas(16) World {
@@ -49,7 +55,7 @@ class Recorder {
     float soak{};
     bool cameraOwner{};
     static_assert(offsetof(World, surface) == 64 && offsetof(World, former) == 80 && offsetof(World, placements) == 144);
-    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 2144);
+    static_assert(sizeof(World) == 2192 && sizeof(Frame) == 2208);
     Pipelines pipelines;
     Trails trails;
     Matrix former{};

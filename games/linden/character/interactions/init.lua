@@ -1,7 +1,9 @@
 local Door = require("games.linden.character.interactions.door")
 local Lift = require("games.linden.character.interactions.lift")
 local watch = require("games.linden.character.interactions.watch")
-local Interactions = {duration = {0.90, 0.90, 1.50, 1.50, 1.85}, handle = Door.handle}
+local flinch = require("games.linden.combat.flinch")
+-- Number six is an attack, whose length depends on the weapon.
+local Interactions = {duration = {0.90, 0.90, 1.50, 1.50, 1.85, [7] = 0.45}, handle = Door.handle}
 Interactions.__index = Interactions
 local tick = 1 / 50
 local watches = {[2] = true, [7] = true, [9] = true, [13] = true}
@@ -24,7 +26,7 @@ local function advance(self, player, time, length)
     end
     self.id, self.left, self.time, self.elapsed = id, left, time, t
     if t >= length then return end
-    if id >= 3 and player.speed > 0.25 then self.stopped = time end
+    if id >= 3 and id <= 5 and player.speed > 0.25 then self.stopped = time end
     if self.stopped then t = math.min(t, 1.5 * (time - self.stopped)) end
     return t
 end
@@ -59,8 +61,10 @@ function Interactions:apply(player, time, motion, layer)
         Door.apply(self.pose, motion, t, self.arm)
     elseif id <= 4 then
         Lift.apply(self.pose, motion, id == 3, t)
-    else
+    elseif id == 5 then
         watch(self.pose, motion, self.wrist, t)
+    else
+        flinch(self.pose, t)
     end
 end
 

@@ -1,6 +1,8 @@
 local KCPD = require("games.linden.duty.kcpd")
+local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Wardrobe = require("games.linden.character.wardrobe")
+local BodyHair = require("games.linden.character.body_hair")
 local Motion = require("games.linden.character.motion")
 local Hair = require("games.linden.character.hair_motion")
 local Coat = require("games.linden.character.coat_motion")
@@ -17,6 +19,7 @@ local Swim = require("games.linden.diving.pose")
 local Gear = require("games.linden.diving.gear")
 local Avatar = {}
 Avatar.__index = Avatar
+local hairRange = 14 -- metres, where the shader has faded the last body hair
 
 function Avatar.new()
     return setmetatable({}, Avatar)
@@ -24,7 +27,7 @@ end
 
 -- A fastening changes neither the fitted meshes nor the current step, grip or seat.
 local function closureOnly(before, after)
-    if before.coatClosure == after.coatClosure then return false end
+    if before.coatClosure == after.coatClosure or not Finish.same(before, after) then return false end
     for _, key in ipairs(Look.fields) do
         if key ~= "coatClosure" and before[key] ~= after[key] then return false end
     end
@@ -37,22 +40,43 @@ local function heelLift(parts, index)
     return hanging and parts.sole and parts.sole.rise or 0
 end
 
+-- The unused fourth byte of a dye holds the cloth. Zero means fully opaque and as sewn.
+local function dyed(part)
+    return part.color + ((part.cloth or 0) > 0 and (255 - part.cloth) * 2^24 or 0)
+end
+
+local function attach(self, i)
+    local part = self.parts[i]
+    local span = self.batch:add(part.mesh, part.texture, part.kind, dyed(part), part.accent or 0,
+        (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false, part.far)
+    if part.folds and part.folds[1] then self.batch:fold(i, unpack(part.folds)) end
+    for _, zone in ipairs(part.zones or {}) do self.batch:zone(i, zone[1], zone[2], zone[3]) end
+    return span
+end
+
+-- Only figures in reach grow their body hair, once per outfit.
+local function sprout(self)
+    self.shaved = true
+    for i = Wardrobe.grow(self.look, self.pose, self.parts) or math.huge, #self.parts do attach(self, i) end
+end
+
 local function dress(self, player, look)
     self.ink, self.studio, look.studio = player.ink, player.studio, player.studio
     look.picking = player.region ~= nil
     self.pose, self.parts = Wardrobe.fit(look, self.ink)
-    self.batch = SkinBatch.new()
+    self.batch, self.shaved = SkinBatch.new(), not BodyHair.any(look)
     local loose, width = nil, 0
-    for i, part in ipairs(self.parts) do
-        local span = self.batch:add(part.mesh, part.texture, part.kind, part.color, part.accent or 0,
-            (part.variant or 0) + heelLift(self.parts, i), part.transparent, part.near or false)
+    for i in ipairs(self.parts) do
+        local span = attach(self, i)
         if span and i ~= self.parts.skirt and i ~= self.parts.border then
             loose = loose or {}
             loose[#loose + 1] = i
             width = math.max(width, span)
         end
     end
-    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width)
+    local skirt = self.parts[self.parts.skirt]
+    self.motion = Motion.new(self.pose, look.body, look.height, Wardrobe.collar(look), self.parts.sole, look, width,
+                             skirt and skirt.mesh:short())
     self.motion.flex = Hair.flex(look)
     local slot = self.parts.skirt and self.motion.skirt
     self.hem = (slot or loose) and Hem.new(self.parts.skirt, slot, look[slot], self.parts.border, loose)
@@ -80,6 +104,8 @@ function Avatar:animate(player, time, actors, world)
     local motion = self.motion
     if self.coat then self.coat:update(self.batch, motion, time, player.state) end
     self.interactions:prepare(player, time, motion)
+    local fleet = world and world.vehicles
+    motion.passage = fleet and fleet.passages and fleet.passages[player.id]
     motion:apply(self.rest:actor(player), time, actors, layer)
     if self.parts.mittens then
         for side, index in pairs(self.parts.mittens) do
@@ -92,7 +118,7 @@ function Avatar:animate(player, time, actors, world)
     self.rest:apply(player, time, motion, layer)
     Swim.apply(motion, player, time, world)
     motion.vehicle = nil
-    if player.state.car and world and world.vehicles then world.vehicles:pose(player, motion) end
+    if fleet and (player.state.car or motion.passage) then fleet:pose(player, motion) end
     self.ragdoll:apply(player, time, motion, layer)
     if actors then player.eyeY, player.earY = motion.eyeY, motion.ground + motion.eyeY end
     if player.region then require("games.linden.tattoos.pose")(self.pose, player.region) end
@@ -116,6 +142,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     -- Allow for outstretched limbs, long hair and held props even at the edge of a shadow cascade.
     if distance and not self.ragdoll.rig
         and not renderer:visible(motion.x, height + 0.9, motion.z, 3.0 * motion.scale) then return end
+    if not self.shaved and (not distance or distance < hairRange) then sprout(self) end
     renderer:pose(self.pose, motion.x, height, motion.z, motion.yaw,
                   motion.blink, motion.jaw, motion.smile, motion.brow, motion.scale,
                   player.wetness and player.wetness.amount or 0, owner)
@@ -123,6 +150,7 @@ function Avatar:draw(renderer, player, time, distance, owner)
     if not self.studio then Accessories.draw(renderer, self.pose, self.look, distance) end
     if Gear.worn(player.state) then Gear.draw(renderer, self.pose, self.look, distance, player.state.depth) end
     prop(renderer, self.pose, motion.hold)
+    motion.arms.armed:draw(renderer)
 end
 
 -- Transform the same heel and toe points as the gait solver, including the stride and seat pose.

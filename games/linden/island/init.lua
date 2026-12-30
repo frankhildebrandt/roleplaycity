@@ -15,6 +15,7 @@ local Lookout = require("games.linden.island.lookout")
 local Ladder = require("games.linden.walkways.ladder")
 local walkways = require("games.linden.walkways.solids")
 local Nature = require("games.linden.scenery.nature")
+local Floor = require("games.linden.scenery.nature.floor")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
 local Summer = require("games.linden.places.summer.grounds")
@@ -122,7 +123,19 @@ end
 function Island.vegetation(cell, terrain, objects)
     Nature.populate(cell, terrain, function(px, pz, radius)
         return objects:clear(px, pz, radius + 1.6) and clear(px, pz, radius)
-    end)
+    end, Island.floor(objects))
+end
+
+-- The ground below all trees, also below those placed by hand. It stays with the objects, as they make the clearings.
+function Island.floor(objects)
+    if not objects.floor then
+        objects.floor = Floor.new(function(tile)
+            Island.vegetation(tile, Terrain, objects)
+            for _, tree in ipairs(objects.planted and objects:planted(tile) or {}) do tile.nature[#tile.nature + 1] = tree end
+            return tile.nature
+        end)
+    end
+    return objects.floor
 end
 
 function Island.populate(cell, objects)
@@ -172,8 +185,10 @@ function Island.arrive(world, player, target, radius, players)
     return true
 end
 
-function Island.travel(world, player, id, radius, players)
-    return Island.arrive(world, player, Atlas.targets[id], radius, players)
+-- Map travel only reaches known destinations on the player's own island.
+function Island.destination(player, id)
+    local target = Atlas.targets[id]
+    if target and Atlas.island(target) == Atlas.island(player) then return target end
 end
 
 return Island

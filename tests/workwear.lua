@@ -1,7 +1,7 @@
 local Dressing = require("games.linden.editor.dressing")
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Simulation = require("engine.simulation")
 local Style = require("games.linden.editor.style")
@@ -28,9 +28,9 @@ local groups = {
 for _, pair in ipairs({{4, 2}, {17, 3}}) do
     local old = Look.neutral()
     old.bottom = pair[1]
-    local owned = Ownership.initial(Look.encode(old))
-    assert(Ownership.has(owned, "shorts", pair[2]))
-    for cut = 4, 8 do assert(not Ownership.has(owned, "shorts", cut)) end
+    local owned = Holdings.initial(Look.encode(old))
+    assert(Holdings.has(owned, "shorts", pair[2]))
+    for cut = 4, 8 do assert(not Holdings.has(owned, "shorts", cut)) end
 end
 
 local function shop()
@@ -89,21 +89,19 @@ local function layers(body)
     end
 end
 
--- Preview all cuts without modifying the source. Save in a real shop and equip again at home.
+-- Preview all cuts without modifying the source. Buy each once and equip it again.
 local function verify(body)
     local sim = Simulation.new(Game)
     local start = Look.neutral()
     start.body = body
     local code = Look.encode(start)
     local p = assert(sim:join(1, "Local"))
-    assert(Game.characters.request(sim, p, "start 29 " .. code .. " Mika West") == "saved")
+    assert(Holdings.start(sim, p, "start 29 " .. code .. " Mika West") == "saved")
     p = sim.players[1]
-    local x, z = p.x, p.z
     local cash, bank = p.economy.cash, p.economy.bank
     for _, group in ipairs(groups) do
         local slot = group.slot
         local picker = assert(catalogue(start, group))
-        assert(not catalogue(start, group, p.wardrobe))
         assert(#picker.ids == group.last - group.first + 1)
         for cut = group.first, group.last do
             picker:choose(cut - group.first + 1)
@@ -113,15 +111,12 @@ local function verify(body)
             Dressing.set(draft, slot == "shoeCut" and "shoeAccent" or slot .. "Print", 128)
             local change = Look.encode(draft)
             assert(Look.decode(change)[slot] == cut and Look.encode(Look.decode(change)) == change)
-            local before = p.wardrobe
-            assert(not Game.characters.equip(p, change) and p.wardrobe == before)
-            p.x, p.z = shop()
-            assert(Game.characters.equip(p, change))
+            local before = p.closet
+            assert(not Game.characters.equip(p, change) and p.closet == before)
+            assert(Holdings.wear(p, change))
             assert(p.economy.cash == cash and p.economy.bank == bank)
             local saved = Game.characters.parse(Game.characters.packet(p, "saved"))
-            assert(saved.code == change and Ownership.has(saved.owned, slot, cut))
-            assert(#catalogue(start, group, saved.owned).ids == cut - group.first + 1)
-            p.x, p.z = x, z
+            assert(saved.code == change and Holdings.has(p.closet, slot, cut))
             assert(Game.characters.equip(p, code) and Game.characters.equip(p, change))
             assert(Game.characters.equip(p, code))
         end
@@ -129,9 +124,9 @@ local function verify(body)
     local record = assert(Game.profile.encode(p))
     local restored = Game.spawn(2, "Local")
     assert(Game.profile.restore(sim.world, restored, {}, record, Game.radius))
-    assert(restored.wardrobe == p.wardrobe and restored.state.look == code)
-    assert(not Ownership.has(restored.wardrobe, "bottom", 4))
-    assert(not Ownership.has(restored.wardrobe, "shorts", 2))
+    assert(Holdings.same(restored.closet, p.closet) and restored.state.look == code)
+    assert(not Holdings.has(restored.closet, "bottom", 4))
+    assert(not Holdings.has(restored.closet, "shorts", 2))
 end
 
 for body = 1, 2 do

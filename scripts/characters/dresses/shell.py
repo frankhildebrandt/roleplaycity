@@ -64,6 +64,7 @@ class Shell:
         self.flounces = []
         self.bindings = []
         self.lap_hem = None
+        self.source = self
 
     def add(self, values):
         start = self.count
@@ -100,6 +101,18 @@ class Shell:
         self.band(inner, rims[0], trims[0], closed)
         return (*rims, inner)
 
+    def detach(self, start):
+        """Move the panels from the given index on into a part of its own. It keeps the rows and the fall
+        of the cloth it is pinned to."""
+        part = Shell()
+        part.source = self
+        part.rows = self.rows
+        part.faces, part.trim = self.faces[start:], self.trim[start:]
+        part.outside = [faces for faces in self.outside if any(faces is panel for panel in part.faces)]
+        self.outside = [faces for faces in self.outside if not any(faces is panel for panel in part.faces)]
+        del self.faces[start:], self.trim[start:]
+        return part
+
     def export(self, model, name, *, draped=False, sparse_detail=False, **fit):
         """Weight the outer faces more strongly so the hidden folds cannot darken a flat patch.
         Sparse detail stores only the trimmed corners wherever they are the minority."""
@@ -123,7 +136,7 @@ class Shell:
                                sparse_detail=sparse_detail and trimmed.mean() < 0.5,
                                normals=normals(positions, smoothing))
         model.library.part(name, mesh, positions, weights, "fabrics.png", targets=targets, visible=False,
-                           drape=layers_drape.motion(self, positions))
+                           drape=layers_drape.motion(self.source, positions))
         model.library.document["materials"][-1]["alphaMode"] = "OPAQUE"
         normal_targets(model.library, mesh, positions, targets, smoothing)
 

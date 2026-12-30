@@ -16,6 +16,7 @@ struct Cone {
     float lift = 1e9f;      // slope of the line above which a dipped headlight stays dark
     float twin = 0;         // half the distance between two headlights that count as one lamp
     float stop = 1e9f;      // metres to the first wall, for lamps without a shadow
+    bool faint = false;     // too weak for a depth picture and for eyes to adapt to its colour
 
     // Every point of the light lies in this sphere around a point on the axis.
     float middle(float range) const { return range * std::sqrt(1 + slope * slope) / 2; }
@@ -54,7 +55,7 @@ class Spots {
         const int index = count();
         casters.push_back(caster);
         const float away = distance(caster, viewer);
-        const bool drawn = enabled && index < pictures;
+        const bool drawn = enabled && !caster.cone.faint && index < pictures;
         const float shade = drawn ? std::clamp((std::min(next, farthest) - away) / 4, 0.0f, 1.0f) : 0;
         shades[index] = shade;
         const auto& cone = caster.cone;

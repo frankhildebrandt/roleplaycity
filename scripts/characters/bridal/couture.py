@@ -10,7 +10,16 @@ from .fans import section
 from .trims import flower
 
 
-def ruff(front, back, shoulder, waist):
+def placket(front, back, shoulder, waist):
+    """Run two rails from the clasp of the ruff down to the waist and button the back."""
+    for side in (-1, 1):
+        front.tape(line([0, shoulder - 0.197], [side * 0.100, waist], 13), 0.021, 1)
+    flower(front, 0, shoulder - 0.181, 0.042)
+    for y in np.linspace(shoulder - 0.006, waist, 9):
+        back.button(0, y, 0.008)
+
+
+def ruff(front, shoulder):
     """Press each half of a raised collar into seven pleats at the centre clasp."""
     t = np.linspace(0, 1, 57)
     pleat = np.sin(7 * np.pi * t)**2
@@ -27,10 +36,6 @@ def ruff(front, back, shoulder, waist):
 
         rows = [fold(f, 0) for f in (0.050, 0.43, 0.77, 0.81, 0.96, 1)]
         front.shell.facing(rows, [1, 0, 4, 3, 2], fold(0.55, 0.032), closed=False)
-        front.tape(line([0, shoulder - 0.197], [side * 0.100, waist], 13), 0.021, 1)
-    flower(front, 0, shoulder - 0.181, 0.042)
-    for y in np.linspace(shoulder - 0.006, waist, 9):
-        back.button(0, y, 0.008)
 
 
 def blossom(front, back, shoulder, waist):
@@ -71,7 +76,8 @@ def weave(front, back, shoulder, waist):
 
 def wings(model, shell, edges):
     """Three fluted capes on each upper arm. Each tier folds outward below the previous tier
-    and follows the cuff as one stiff piece."""
+    and follows the cuff as one stiff piece. Return them apart from the gown."""
+    start = len(shell.faces)
     shoulder = model.joints["upperarm_r"]
     axis = unit(model.joints["lowerarm_r"] - shoulder)
     crest = unit(np.cross([0, 0, 1], axis))
@@ -97,3 +103,4 @@ def wings(model, shell, edges):
             rows = [sweep(f, 0) for f in (0, 0.21, 0.42, 0.66, 0.87, 0.95, 1)]
             folds = shell.facing(rows, [0, 0, 0, 0, 1, 4], sweep(0.48, 0.043), closed=False)
             shell.bindings.extend((np.full_like(row, edge[0]), row) for row in folds)
+    return shell.detach(start)

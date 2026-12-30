@@ -1,3 +1,4 @@
+local Materials = require("games.linden.scenery.materials")
 local Wall = {}
 Wall.__index = Wall
 
@@ -20,13 +21,6 @@ function Wall:fill(top, color)
     self.bottom = top
 end
 
--- Close the three blank walls of a building with openings only on the street.
-function Wall.front(kit, w, d, top, color)
-    Wall.new(kit, w, -d / 2, color):fill(top)
-    for s = -1, 1, 2 do Wall.new(kit, d, s * w / 2, color, true):fill(top) end
-    return Wall.new(kit, w, d / 2, color)
-end
-
 -- Fill the gaps between evenly spaced openings as part of the same strip.
 function Wall:row(y, height, count, spacing, width, glass)
     local low, high = y - height / 2, y + height / 2
@@ -42,6 +36,14 @@ function Wall:row(y, height, count, spacing, width, glass)
     end
     panel(self, left, self.half, low, high, self.color)
     self.bottom = high
+end
+
+-- Openings for panes like those of Kit:framed, given by the size of the glass.
+function Wall:framed(y, height, count, spacing, width, glass)
+    local frame = 2 * Materials.casing
+    self:row(y, height + frame, count, spacing, width + frame, function(x, i)
+        return Materials.framed(type(glass) == "function" and glass(x, i) or glass)
+    end)
 end
 
 return Wall

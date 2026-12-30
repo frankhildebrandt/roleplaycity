@@ -1,6 +1,7 @@
+local Kinds = require("games.linden.closet.kinds")
 local Look = require("games.linden.character.look")
 local Clothing = require("games.linden.character.clothing")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Pieces = require("games.linden.character.separates")
 
 -- Every slot must be selectable in the shop and independently wearable once acquired.
@@ -8,15 +9,14 @@ local function checkChoices(body)
     local before = Look.neutral()
     before.body = body
     local code = Look.encode(before)
-    local owned, look = Ownership.initial(code), Look.decode(code)
-    for key in pairs(Clothing.labels) do assert(Ownership.slot(key), key) end
+    local owned, look = Holdings.initial(code), Look.decode(code)
+    for key in pairs(Clothing.labels) do assert(Kinds.garment(key), key) end
     for _, key in ipairs(Look.fields) do
-        if Ownership.slot(key) then
+        if Kinds.garment(key) then
             for value = 1, Look.limits[key] do
                 look[key] = value
-                assert(Ownership.accept(owned, before, look, false, true), key)
-                local acquired = Ownership.add(owned, look)
-                assert(Ownership.valid(acquired) and Ownership.accept(acquired, before, look, false, false), key)
+                local acquired = Holdings.add(owned, look)
+                assert(Holdings.valid(acquired) and Holdings.accept(acquired, before, look), key)
             end
             look[key] = before[key]
         end
@@ -29,7 +29,7 @@ local function rig(path)
         local function weight(key)
             return (targets[key .. "-incr"] or 0) - (targets[key .. "-decr"] or 0)
         end
-        return {name = name, path = path, build = weight("build"), fitness = weight("fitness"),
+        return {hangs = function() end, name = name, path = path, build = weight("build"), fitness = weight("fitness"),
                 short = targets.short, tucked = targets.tucked, nose = targets["nose-incr"] or 0,
                 depth = targets["depth-incr"] or 0}
     end

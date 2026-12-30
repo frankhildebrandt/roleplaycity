@@ -1,7 +1,7 @@
 -- Published cuts below the waist, including the separate shorts worn over fitted leggings.
 return {
     trouserCut = {
-        {"Jeans", "1 25-29 42 46 48 50 61 78 81 82 96 174 175 178 120 122 124 128 154 155 167 170"},
+        {"Jeans", "1 25-29 42 46 48 50 61 78 81 82 96 174 175 198 120 122 124 128 154 155 167 170"},
         {"Baggys", "12 15 55 63 84 176 111 116 118 166"},
         {"Stoffhosen", "30-33 47 67 73 76 91 92 99 101 103 125 127 129 130 150 151 159 164"},
         {"Anzughosen", "58 71 72 74 75 97 98 100 104 105 107 109"},

@@ -69,4 +69,39 @@ local function heavy(c, far)
     leg(6, 7, 6, 13, c, 4.5)
 end
 
-return {natural, casual, purposeful, elegant, springy, heavy}
+-- Sit on a stool, seen from the side. The far leg stands on the floor.
+local function seated(c, far)
+    line(-7, 8, 1, 8, 2.4, far)
+    line(-6, 9, -6, 14, 2, far)
+    line(-4, -6, -4, 4, 6, c)
+    circle(-4, -6, 3, c)
+    circle(-4, 4, 3, c)
+    circle(-3, -13, 3, c)
+end
+
+local function upright(c, far)
+    seated(c, far)
+    limb(-3, 4, 6, 4, 6, 13, 3.6, c)
+    line(6, 13, 9, 13, 2.6, c)
+end
+
+local function crossed(c, far)
+    seated(c, far)
+    limb(-3, 5, 5, 6, 5, 13, 3.6, far)
+    line(5, 13, 8, 13, 2.6, far)
+    limb(-3, 4, 6, 1, 10, 8, 3.6, c)
+    line(10, 8, 13, 7, 2.6, c)
+end
+
+-- Leave the choice open with both ways of sitting.
+local function automatic(c, far)
+    seated(c, far)
+    limb(-3, 4, 6, 1, 10, 8, 3.6, far)
+    limb(-3, 4, 6, 4, 6, 13, 3.6, c)
+    line(6, 13, 9, 13, 2.6, c)
+end
+
+return {
+    walk = {natural, casual, purposeful, elegant, springy, heavy},
+    seat = {automatic, upright, crossed},
+}

@@ -17,10 +17,15 @@ SEATED_ANGLES = np.linspace(0, 2 * np.pi, 360, endpoint=False)
 FLY_RAYS = np.array(list(itertools.product(np.linspace(-0.030, 0.030, 13), np.linspace(-0.080, -0.010, 15))))
 
 
+TYPES = {5121: "u1", 5122: "<i2", 5123: "<u2", 5126: "<f4"}
+
+
 class Library:
-    """Read the dense attributes and sparse morphs emitted by scripts/characters/gltf.py."""
+    """Read the dense attributes and sparse morphs emitted by scripts/characters/gltf.py. The 16-bit values
+    of scripts/characters/quantize.py return as floats."""
 
     def __init__(self, name):
+        self.name = name
         data = (ASSETS / f"{name}.glb").read_bytes()
         length, = struct.unpack_from("<I", data, 12)
         self.doc = json.loads(data[20:20 + length])
@@ -37,10 +42,16 @@ class Library:
 
     def read(self, index):
         item = self.doc["accessors"][index]
+        data = self.stored(item)
+        if not item.get("normalized") or item["componentType"] == 5121:
+            return data
+        return (data / np.iinfo(data.dtype).max).astype("<f4")
+
+    def stored(self, item):
+        dtype = TYPES[item["componentType"]]
         if "bufferView" in item:
-            return self.view(item["bufferView"], {5121: "u1", 5123: "<u2", 5126: "<f4"}[item["componentType"]])
+            return self.view(item["bufferView"], dtype)
         width = {"VEC2": 2, "VEC3": 3}[item["type"]]
-        dtype = {5121: "u1", 5123: "<u2", 5126: "<f4"}[item["componentType"]]
         points = np.zeros((item["count"], width), dtype=dtype)
         if "sparse" in item:
             sparse = item["sparse"]

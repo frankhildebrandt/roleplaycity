@@ -3,7 +3,7 @@
 Beide Grundkörper haben dieselben Schnitte und nutzen die Farben und Muster aus dem
 [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
 Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
-Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 178 sind
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 177 sind
 einzeln tragbare Hosen. Die [Rollenmode](rollenmode-werkstatt.md) zeigt die vier
 neuen Kiez-Schnitte und die Überziehshorts 4 bis 6. Alle bisherigen Nummern behalten ihre Bedeutung.
 
@@ -189,7 +189,7 @@ an beiden Figuren übereinander.
 ## Streetwear aus Denim
 
 Der [Jeansgenerator](../scripts/characters/street/jeans.py) schreibt je Figur
-`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Die Herzjeans 178 entsteht mit dem
+`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Die Herzjeans 198 entsteht mit dem
 [Ripp-Trägertop](oberteile.md) im [eigenen Generator](../scripts/characters/street/hearts.py) und
 liegt in `street-hearts-male.glb` oder `street-hearts-female.glb`. Alle sechs Schnitte
 haben zwei offene, bewegliche Beinabschlüsse. Die
@@ -203,7 +203,7 @@ folgen der fertigen Außenbahn.
 | 175 | Zündfunke | Vier offene Risse über den Oberschenkeln und Knien mit einzelnen Querfäden |
 | 176 | Tiefgang | Tief sitzende Baggy mit Boxershorts, Nietengürtel und Staufalten über den Schuhen |
 | 177 | Picknick | Kurze Jeans mit schrägem Bund, breitem Gürtel und seitlich umgeschlagenem Ende |
-| 178 | Glutherz | Bodenlange, weite Beine mit ausgefransten Herzen entlang der Außenseite und silbernen Knöpfen |
+| 198 | Glutherz | Bodenlange, weite Beine mit ausgefransten Herzen entlang der Außenseite und silbernen Knöpfen |
 
 Die Schnitte 173, 175 und 177 liefern ihr Beinmodell über `lowerSkin()` an
 `Stockings.fit`. Durch die [Ausschnitte](../scripts/characters/street/distress.py)

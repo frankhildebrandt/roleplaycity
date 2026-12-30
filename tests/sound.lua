@@ -15,7 +15,7 @@ function mixer:play(name, gain, pan, pitch)
     self.events[#self.events+1] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 function mixer:loop(slot, name, gain, pan, pitch)
-    assert(slot > 0 and slot <= 36 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
+    assert(slot > 0 and slot <= 49 and gain >= 0 and math.abs(pan) <= 1 and pitch > 0)
     self.levels[slot] = {name=name, gain=gain, pan=pan, pitch=pitch}
 end
 
@@ -86,7 +86,7 @@ avatar.look.shoes = 4
 strike()
 last("soft")
 local count = #mixer.events
-for _, key in ipairs({"car", "bed", "sitting", "climb", "ragdoll"}) do
+for _, key in ipairs({"car", "bed", "sitting", "climb"}) do
     other.state[key] = 1
     strike()
     other.state[key] = nil
@@ -96,6 +96,36 @@ strike()
 other.x = 4
 step(0.12)
 assert(count == #mixer.events)
+
+-- A fall is heard once, a swing just before it lands and a shot across the street.
+other.state.ragdoll = true
+step(0.1)
+assert(last("blow").pitch < 1 and #mixer.events == count+1)
+step(0.1)
+other.state.ragdoll = nil
+step(0.1)
+other.state.weapon, other.state.activity, other.state.remaining = 2, 6, 0.94
+step(0.1)
+assert(#mixer.events == count+1)
+other.state.remaining = 0.64
+step(0.3)
+last("swing")
+other.state.activity, other.state.remaining = nil, nil
+step(0.1)
+other.x, other.state.weapon, other.state.activity, other.state.remaining = 40, 4, 6, 0.32
+step(0.1)
+last("shot")
+other.state.remaining = 0.22
+step(0.1)
+assert(#mixer.events == count+3)
+other.state.remaining = 0.32
+step(0.1)
+assert(#mixer.events == count+4 and last("shot").gain > 0.1)
+other.x, other.state.weapon, other.state.activity, other.state.remaining = 4, nil, 7, 0.45
+step(0.1)
+last("blow")
+other.state.activity, other.state.remaining = nil, nil
+step(0.1)
 other.state.carry = 4
 step(0.1)
 last("take")
@@ -131,13 +161,16 @@ local high = mixer.levels[5].pitch
 car.rpm = 2300
 step(0.1)
 assert(mixer.levels[5].pitch < high)
-car.speed = 11
+car.speed = 14.4
 step(0.14)
 last("brake")
 count = #mixer.events
-car.speed = 1
+car.speed = 13
 step(0.14)
 assert(count == #mixer.events)
+car.speed = 3
+step(0.14)
+last("crash")
 local model = car.kind
 car.kind, car.speed, car.rpm = 3, 10, 3400
 step(0.1)
@@ -149,8 +182,12 @@ car.energy, car.kind, car.damage = 1, model, 1
 step(0.1)
 assert(mixer.levels[4].gain == 0 and mixer.levels[5].gain == 0)
 car.driver, car.damage = nil, 0
-step(0.1)
-last("car")
+for _, sound in ipairs({{1, "car"}, {0, "car"}, {2}, {3, "crash"}, {0}}) do
+    count, car.doors = #mixer.events, sound[1]
+    step(0.1)
+    assert(#mixer.events == count + (sound[2] and 1 or 0))
+    if sound[2] then last(sound[2]) end
+end
 for i=4,6 do assert(mixer.levels[i].gain == 0) end
 -- Thunder follows the flash once, later from farther away.
 local climate = world.environment

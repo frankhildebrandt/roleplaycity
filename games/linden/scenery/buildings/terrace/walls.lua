@@ -1,10 +1,21 @@
 local Wall = require("games.linden.scenery.buildings.wall")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Downpipes = require("games.linden.scenery.buildings.downpipes")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local Store = require("games.linden.scenery.buildings.coastline.store")
 local Materials = require("games.linden.scenery.materials")
 local plinth = Materials.exterior(Materials.concrete + 0x726257)
 local Walls = {}
+
+-- Lofts and offices have frames in the colour of the house.
+local function casement(k, x, y, z, w, h, paint)
+    local s = z > 0 and 1 or -1
+    k:panel(x, y, z + s*0.056, 0.072, h, paint)
+    if k.detail > 0 then return end
+    k:panel(x, y + h*0.218, z+s*0.068, w, 0.067, paint)
+    for t = -1, 1, 2 do k:panel(x+t*w/2, y, z+s*0.044, 0.099, h+0.06, paint) end
+    k:panel(x, y+h/2, z+s*0.072, w+0.18, 0.102, paint)
+end
 
 -- Cut the glass directly into the wall. Nearby sills and mullions add relief without
 -- a second layer of glass that would flicker across the street.
@@ -13,12 +24,17 @@ local function windows(face, p, y, width, n, h, door)
     local spacing = width/n
     local w = math.min(spacing * (p.business and 0.71 or 0.56), 2.24)
     if door and k.detail > 1 then
-        face:row(0.55, 1, n, spacing, w, function(_, col) return col == 0 and p.paint or p.wall end)
+        face:row(0.52, 0.94, n, spacing, w + Materials.casing, function(_, col) return col == 0 and p.paint or p.wall end)
     end
-    face:row(y, h, n, spacing, w, function(x, col)
+    local function pane(x, col)
         if door and col == 0 then return k.detail > 1 and p.paint or p.wall end
         return Joinery.glass(k, x, y, z)
-    end)
+    end
+    if p.business then
+        face:row(y, h, n, spacing, w, pane)
+    else
+        face:framed(y, h - Materials.casing, n, spacing, w - Materials.casing, pane)
+    end
     if k.detail > 1 then return end
     local s = z > 0 and 1 or -1
     for i = 1, n do
@@ -26,14 +42,8 @@ local function windows(face, p, y, width, n, h, door)
         if x == 0 and door then
             Joinery.door(k, 0, z, p.paint, false)
         else
-            local frame = p.business and p.paint or Joinery.white
-            k:panel(x, y, z + s*0.056, 0.072, h, frame)
+            if p.business then casement(k, x, y, z, w, h, p.paint) end
             if k.detail == 0 then
-                k:panel(x, y + h*0.218, z+s*0.068, w, 0.067, frame)
-                for t = -1, 1, 2 do
-                    k:panel(x+t*w/2, y, z+s*0.044, 0.099, h+0.06, frame)
-                end
-                k:panel(x, y+h/2, z+s*0.072, w+0.18, 0.102, frame)
                 k:box(x, y-h/2, z+s*0.071, w+0.28, 0.123, 0.24, Joinery.stone)
             end
         end
@@ -91,9 +101,10 @@ function Walls.draw(k, p)
     if k.b.floors > 1 then k:box(0, 3.98, 0, p.w+0.24, 0.16, p.d+0.31, p.stone) end
     for s = -1, 1, 2 do
         k:box(s*(p.w/2-0.08), p.eave/2, p.d/2, 0.24, p.eave-0.06, 0.32, p.stone)
-        if k.detail == 0 then
-            k:box(s*(p.w/2-0.23), p.eave/2, p.d/2+0.188, 0.079, p.eave-0.22, 0.087, Materials.iron + k.iron)
-        end
+    end
+    if k.detail > 0 then return end
+    for _, pipe in ipairs(Downpipes.terrace(p.w, p.d)) do
+        k:box(pipe[1], p.eave/2, pipe[2], 0.079, p.eave-0.22, 0.087, Materials.iron + k.iron)
     end
 end
 

@@ -2,21 +2,38 @@
 
 import numpy as np
 
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
+
 from tattoo_layers import Part, joined
 from underwear_assets import border, material, shapes
 from underwear_cuts import covers
 from wardrobe_assets import Library
+from dresses.shell import loops
 from layers_mesh import boundary
 
 
-CUTS = range(22, 33)
+CUTS = (*range(22, 33), *range(117, 123))
 PIECES = ("briefs", "waist", "legs")
 
 
+def elastics(faces, size):
+    """Split the closed elastics from the cloth and return the faces of the cloth and the number of elastics."""
+    a, b = faces.ravel(), np.roll(faces, -1, axis=1).ravel()
+    _, part = connected_components(csr_matrix((np.ones(len(a)), (a, b)), shape=(size, size)), directed=False)
+    open_parts = np.unique(part[boundary(faces)])
+    cloth = np.isin(part[faces[:, 0]], open_parts)
+    return faces[cloth], len(np.unique(part[faces[~cloth, 0]]))
+
+
 def facing(cloth):
-    """Pair each inner edge vertex with its outer twin by weights and body morphs."""
+    """Pair each inner edge vertex with its outer twin by weights and body morphs. Each opening has one elastic."""
     keys, weld = np.unique(cloth.keys, axis=0, return_inverse=True)
-    rim = boundary(weld[cloth.faces])[:, 0]
+    faces, count = elastics(weld[cloth.faces], len(keys))
+    edges = boundary(faces)
+    assert count == len(list(loops(faces))) >= 3
+    used, faces = np.unique(faces, return_inverse=True)
+    keys, rim = keys[used], np.searchsorted(used, edges[:, 0])
     _, pair, count = np.unique(keys[:, 3:], axis=0, return_inverse=True, return_counts=True)
     assert (count[pair[rim]] == 2).all() and len(np.unique(pair[rim])) == len(rim)
     sides = np.flatnonzero(np.isin(pair, pair[rim]))
@@ -41,6 +58,12 @@ def panels(cloth, hip, cut):
             heights = (63, 80, 95) if cut == 25 else (57, 67, 78)
             for back in (False, True):
                 assert [covered(side * 130, h, back) for h in heights] == [True, False, True]
+    holes = {117: (95, 62, False), 119: (135, 76, False), 120: (90, 68, False), 121: (0, 70, True)}
+    if cut in holes:
+        x, y, back = holes[cut]
+        assert not covered(x, y, back) and not covered(-x, y, back), cut
+    if cut == 118:
+        assert covered(110, 90) and not covered(-110, 90)
     return tuple(covered(x, y, back) for back in (False, True)
                  for x in (0, 20, 50, 80, 115, 130) for y in (-40, 0, 45, 60, 75, 90, 105))
 
@@ -73,7 +96,7 @@ def check(body):
         facing(cloth)
         silhouettes.add(panels(cloth, hip, cut))
     assert len(silhouettes) == len(CUTS)
-    print(f"PASS {body} | 11 distinct silhouettes, 63 shapes, closed seams and submillimetre bindings")
+    print(f"PASS {body} | {len(CUTS)} distinct silhouettes, 63 shapes, closed seams and submillimetre bindings")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Profiles = require("engine.profiles")
@@ -28,7 +29,7 @@ function Fixture:join(id, name, draft)
     Game.characters.join(p)
     self.sim.service:join(p)
     if not draft and not p.created then
-        assert(Game.characters.request(self.sim, p, "start 29 " .. p.state.look .. " " .. name .. " West") == "saved")
+        assert(Holdings.start(self.sim, p, "start 29 " .. p.state.look .. " " .. name .. " West") == "saved")
         p = self.sim.players[id]
         -- Public-world scenarios begin after admission, at the original Lindenkai meeting point.
         local start = Game.spawn(id, name)
@@ -71,7 +72,7 @@ function Fixture:visit(p, id)
     if id == "pizzeria" then
         p.x, p.z = site.x - 1.52, site.z
     else
-        p.x, p.z = site.x, site.z + (id == "shop" and 1 or 1.52)
+        p.x, p.z = site.x, site.z + ((id == "shop" or id == "klintvane") and 1 or 1.52)
     end
     assert(not self.sim.world:blocked(p.x, p.z, Game.radius), id)
     assert(Places.at(self.sim.world, p) == id, id)

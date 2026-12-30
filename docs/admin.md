@@ -11,12 +11,14 @@ Klicke einen Reiter an oder wechsle mit **Tab** oder **← / →**. Wähle eine 
 | Sitzung | Unsterblichkeit, Fliegen, Noclip und Debuganzeige umschalten oder Position und Kamera kopieren |
 | Inventar | Einen Katalogartikel hinzufügen. Die regulären Gewichts-, Platz- und Besitzgrenzen gelten auch hier. Rucksack und Fachschlüssel gibt es jeweils einmal. |
 | Geld | Betrag in EUR ohne Tausenderpunkte tippen oder eine Vorgabe wählen. Ein Klick ins Eingabefeld leert es. Den neuen Bargeldbestand prüfen und **Gutschreiben** drücken. Pro Buchung sind 0,01 bis 10.000,00 EUR erlaubt. |
-| Fahrzeuge | Zu Fuß auf einer freien Fläche **Bereitstellen** wählen. An der Fahrertür mit **E** einsteigen. |
+| Fahrzeuge | Zu Fuß auf einer freien Fläche **Bereitstellen** wählen. An der Fahrertür mit **E** einsteigen. Am Steuer erscheint stattdessen die **Drosselung bei 280 km/h** für diesen Wagen. |
 | Lua | In der [Werkstatt](lua-pakete.md) mit **M** den lokalen MCP verbinden. Mit **R** eine Vorschau verwerfen oder die getestete Fassung in zwei Schritten für alle freigeben. |
 
 Gegenstände und Bargeld werden im Profil gespeichert. Bei veraltetem Bestand prüfe den aktualisierten Wert und bestätige erneut. Nach ausbleibender Antwort das Menü erneut öffnen und erst den Bestand prüfen.
 
 Ein Fahrzeug gehört nur zur aktuellen Sitzung. Der Server prüft Platz, Untergrund, Hindernisse, Türen und Personen in der Nähe. Nur die anfordernde Figur kann einsteigen. Ein neues Fahrzeug ersetzt das vorige erst, wenn es sicher platziert werden kann. Sind alle Exemplare des Modells in Benutzung, wähle ein anderes. Normale Stellplätze und Zugangsrechte bleiben bestehen.
+
+Eine aufgehobene Drosselung bleibt an diesem Auto, auch wenn danach jemand anderes fährt. Sie endet, sobald die Serverleitung sie wieder einschaltet oder der Server neu startet.
 
 ## Fliegen und Schutz
 

@@ -61,6 +61,7 @@ end
 
 function Runtime.afterStep(world, players, dt)
     if world.props then world.props:step(dt) end
+    world.vehicles:settle(dt)
 end
 
 return Runtime

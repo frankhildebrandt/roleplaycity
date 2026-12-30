@@ -13,9 +13,15 @@ for i = -1000, 1000 do
         assert(math.abs(move.x - i / scale) < 1e-8 and math.abs(move.z - z / scale) < 1e-8)
     end
 end
-for _, data in ipairs({string.char(255, 7, 0), string.char(0, 248, 63), string.rep("a", 6)}) do
+for _, data in ipairs({string.char(255, 7, 0), string.char(0, 248, 63), string.rep("a", 7)}) do
     local move, receipt = Protocol.readMove(data)
     assert(not move and not receipt)
+end
+
+-- A driver's input names its forecast tick, with and without a receipt.
+for _, tail in ipairs({"", Protocol.receipt(513)}) do
+    local move, ack, stamp = Protocol.readMove(Protocol.move(1, 0, true) .. string.char(201) .. tail)
+    assert(move.x == 1 and move.run and stamp == 201 and ack == (tail ~= "" and 513 or nil))
 end
 
 local function drive()

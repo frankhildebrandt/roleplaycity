@@ -3,6 +3,7 @@ local Belt = require("games.linden.klint.expressway.belt")
 local Route = require("games.linden.klint.expressway.route")
 local Fleet = require("games.linden.vehicles")
 local Chassis = require("games.linden.vehicles.chassis")
+local lock = require("tests.steer")
 local Protocol = require("engine.protocol")
 local world = require("engine.world").new(Game.layout)
 
@@ -33,7 +34,7 @@ end
 local function steer(car, target)
     local bearing = math.atan2(car.x-target.x, car.z-target.z)
     local angle = math.atan(4 * Chassis.axle * math.sin(car.yaw-bearing) / distance(car, target))
-    return math.max(-1, math.min(1, angle / Chassis.lock(car.speed)))
+    return math.max(-1, math.min(1, angle / lock(car)))
 end
 
 local function lap(offset)
@@ -48,7 +49,7 @@ local function lap(offset)
     local index, ticks, metres, peak = 1, 0, 0, 0
     while index <= #path do
         local target = path[(index+11) % #path + 1]
-        local move = Protocol.readMove(Protocol.move(steer(car, target), -1, false))
+        local move = Protocol.readMove(Protocol.move(steer(car, target), car.speed < 20.5 and -1 or 0, false))
         assert(fleet:step(player, move, 1/60))
         ticks, metres = ticks+1, metres+car.speed/60
         if distance(car, path[index % #path + 1]) < distance(car, path[index]) then index = index + 1 end

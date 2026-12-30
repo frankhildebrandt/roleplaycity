@@ -14,8 +14,8 @@ local renderer = Renderer.new(1024, require("engine.client.shader"))
 local fonts = require("engine.client.fonts").new()
 if arg[3] == "layers" then return require("tests.briefs_layers")(renderer) end
 if arg[3] == "shop" then return require("tests.briefs_gallery")(renderer, fonts) end
-local cuts = {22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 15}
-local dyes = {14, 47, 3, 12, 9, 85, 49, 3, 11, 76, 8, 9}
+local cuts = {22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 117, 118, 119, 120, 121, 122, 15}
+local dyes = {14, 47, 3, 12, 9, 85, 49, 3, 11, 76, 8, 9, 14, 47, 85, 12, 76, 9}
 
 local function caption(i, x, y, w, h)
     local label = cuts[i] .. "  " .. Underwear.briefs[cuts[i]]
@@ -24,7 +24,7 @@ end
 
 -- Use the same outfit on both sides. The last tile shows the previously released cut 15.
 local function sheet(body, name, setup)
-    Studio.sheet(renderer, "briefs-" .. name .. "-" .. body, 4, 3, function(p, i)
+    Studio.sheet(renderer, "briefs-" .. name .. "-" .. body, 6, 3, function(p, i)
         local look = Look.neutral()
         look.body, look.skin, look.outfit, look.trousers, look.socks, look.shoes = body, 2, 8, 8, 4, 4
         look.bra, look.braColor, look.briefs, look.briefsColor = 3, dyes[i], cuts[i], dyes[i]

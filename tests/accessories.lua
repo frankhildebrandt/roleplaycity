@@ -40,14 +40,14 @@ end
 
 local Accessories = require("games.linden.character.accessories")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 
 -- Check the saved shop presets across the old 32- and 64-choice boundaries.
 local function presets(body)
     local first = {headwear = 50, eyewear = 52, armwear = 41, belt = 33}
     local look = Look.neutral()
     look.body = body
-    local initial = Ownership.initial(Look.encode(look))
+    local initial = Holdings.initial(Look.encode(look))
     local items = require("games.linden.character.klint.extras")
     assert(#items == 96)
     local seen = {}
@@ -57,12 +57,12 @@ local function presets(body)
         for key, value in pairs(item[3]) do draft[key] = value end
         local copy = Look.decode(Look.encode(draft))
         for key, value in pairs(item[3]) do assert(copy[key] == value, item[1]) end
-        assert(not Ownership.accept(initial, look, copy, false, false))
-        local owned = Ownership.add(initial, copy)
-        assert(Ownership.valid(owned) and Ownership.accept(owned, look, copy, false, false))
+        assert(not Holdings.accept(initial, look, copy))
+        local owned = Holdings.add(initial, copy)
+        assert(Holdings.valid(owned) and Holdings.accept(owned, look, copy))
         for key, start in pairs(first) do
             for cut = 2, start + 23 do
-                assert(Ownership.has(owned, key, cut) == (copy[key] == cut), item[1])
+                assert(Holdings.has(owned, key, cut) == (copy[key] == cut), item[1])
             end
             if item[3][key] then seen[key .. copy[key]] = true end
         end

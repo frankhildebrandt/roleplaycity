@@ -1,17 +1,17 @@
 -- Occasions for cuts that were published without one. A name stands for a whole cut category,
 -- a number for a single piece. Pieces without a clear occasion stay in the last group.
 local bath = {"Schlicht", "Sport", "Pool", "Strand", "Retro", "Verspielt", "Extravagant"}
-local under = {"Schlicht", "Alltag", "Sport", "Verspielt", "Extravagant"}
+local under = {"Schlicht", "Alltag", "Sport", "Verspielt", "Extravagant", "Lingerie"}
 local Occasions = {
     order = {"Alltag", "Business", "Abend", "Club", "Street", "Sport", "Arbeit", "Retro", "Sommer",
-        "Avantgarde", "Hochzeit", "Kostümfest"},
+        "Avantgarde", "Hochzeit", "Kostümfest", "Nacht", "Lingerie"},
     orders = {foundation = under, briefs = under, swimTop = bath, swimBottom = bath, suit = bath},
     top = {
         Alltag = "Pullis 20-22 24 39 40 59 79",
         Business = "25 31 33 84-87",
         Abend = "2 3 15 38 44 45 61 81 83 91",
         Club = "30 43 46 48 51 52 54 62 92 93 95 97 223 224",
-        Street = "13 19 36 53 57 58 76 88 89 225 226 229 230",
+        Street = "13 19 36 53 57 58 76 88 89 225 226 229 280",
         Sport = "Sport 35",
         Arbeit = "Dienst Arbeit 80",
         Retro = "5 50 63 64 66 228",
@@ -55,7 +55,7 @@ local Occasions = {
         Business = "30 58 67 71-76",
         Abend = "21 34 56",
         Club = "49 52-55 59 60",
-        Street = "Baggys Cargos 13 16 57 62 77 81 173-175 178",
+        Street = "Baggys Cargos 13 16 57 62 77 81 173-175 198",
         Sport = "Leggings Sporthosen Sportshorts",
         Arbeit = "Arbeit",
         Retro = "22 32 44 79",
@@ -114,6 +114,7 @@ local Occasions = {
         Arbeit = "Arbeit",
         Retro = "5",
     },
+    harness = {},
     armwear = {
         Abend = "Abendmode 10-13",
         Business = "22",
@@ -122,10 +123,11 @@ local Occasions = {
         Sport = "Sport",
         Arbeit = "18 32 33 39",
     },
-    foundation = {Schlicht = "4 5 7 10-12 18-22", Alltag = "2 9 14 24 27", Sport = "Sport", Verspielt = "6 16",
-        Extravagant = "15 23"},
+    foundation = {Schlicht = "4 5 7 10-12 18-22", Alltag = "2 9 14 24 27", Sport = "Sport", Verspielt = "6 16 103 106 109 112",
+        Extravagant = "15 23 104 105 107 108 110 111"},
     briefs = {Schlicht = "1 4-7 12 17 18", Alltag = "2 3 11 19 20 33-36 40", Sport = "Sport 39",
-        Verspielt = "10 30-32", Extravagant = "Stringtangas 14 22-25"},
+        Verspielt = "10 30-32 118 121 123-127 130 131",
+        Extravagant = "Stringtangas 14 22-25 117 119 120 122 128 129 132"},
     swimTop = {Schlicht = "2-4", Sport = "Sport Schwimmshirts", Retro = "6", Extravagant = "13 14"},
     swimBottom = {Schlicht = "2 4 8", Sport = "Sport 10 11 16 21-23", Retro = "6 17", Extravagant = "13 14"},
     suit = {Sport = "16 17"},

@@ -7,6 +7,8 @@
 -- "sight" describes the picture of the affected player. "roll" tilts it in radians, "double" sets a second image
 -- aside and "ripple" bends lines, both as a share of the height. These move once per "period" seconds. "fringe" splits
 -- the colours towards the rim. "rim", "mist", "saturation" and "tint" stay constant, so the brightness never pulses.
+--
+-- "rise" and "change" replace the usual seconds for fading in and for giving way to another entry.
 local Catalog = {
     {   -- Loose and cheerful: a wide, rolling walk below a warm evening light.
         id = "beer",
@@ -50,6 +52,14 @@ local Catalog = {
         body = {period = 5.6, weave = 0.060, stretch = 5.5, hips = 0.035, side = 0.090, lean = 0.050, twist = 0.13, head = 0.08},
         sight = {period = 9, roll = 0.012, double = 0.0025, ripple = 0.0120, fringe = 0.0055,
                  rim = 0.26, mist = 0.04, saturation = 0.18, tint = {-0.08, -0.01, 0.12}},
+    },
+    {   -- Injured: short, uneven steps below a bent trunk. The picture loses its colour and reddens at the rim.
+        id = "hurt", rise = 0.5, change = 0.3,
+        walk = {times = {stride = 0.76, heel = 0.60, toe = 0.70, swing = 0.55, list = 1.45, lift = 0.75},
+                plus = {contact = 0.045, sink = 0.020, lean = -0.10, slouch = 0.20, sway = 0.035, elbow = 0.22, fist = 0.20}},
+        body = {period = 2.9, weave = 0.012, stretch = 2.4, hips = 0.020, side = 0.050, lean = 0.030, twist = 0.04, head = 0.05},
+        sight = {period = 4, roll = 0.003, double = 0, ripple = 0, fringe = 0.0020,
+                 rim = 0.40, mist = 0, saturation = -0.32, tint = {0.09, -0.02, -0.02}},
     },
 }
 

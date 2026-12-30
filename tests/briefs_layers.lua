@@ -3,6 +3,8 @@ local Look = require("games.linden.character.look")
 local Studio = require("tests.studio")
 local Wardrobe = require("games.linden.character.wardrobe")
 
+local cuts = {22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 117, 118, 119, 120, 121, 122}
+
 -- Each outer layer must be independent of both the hidden cut and its dye.
 local covers = {
     {"trousers", 2}, {"bottom", 5}, {"skirt", 8}, {"shorts", 2},
@@ -40,7 +42,7 @@ local function capture(renderer, body, pose, shift, dye)
     return pixels(renderer, function(p, i)
         local look = Look.neutral()
         look.outfit, look.bra, look.trousers, look.body = 8, 3, 8, body
-        look.briefs, look.briefsColor = 22 + (i - 1 + (shift or 0)) % 11, dye
+        look.briefs, look.briefsColor = cuts[1 + (i - 1 + (shift or 0)) % #cuts], dye
         if shift then
             local slot, id = unpack(covers[i])
             look[slot] = id
@@ -87,12 +89,12 @@ return function(renderer)
         compare(red, capture(renderer, body, "sprint", nil, 12), true, "Uncovered rig " .. body)
         for _, pose in ipairs({"sprint", "seat"}) do
             local covered = capture(renderer, body, pose, 0, 12)
-            for shift = 0, 10 do
+            for shift = 0, #cuts - 1 do
                 local label = ("Rig %d %s, rotation %d"):format(body, pose, shift)
                 compare(capture(renderer, body, pose, shift, 46), covered, false, label)
             end
         end
     end
-    print("PASS briefs | 528 covered cuts in motion and 24 positive controls")
-    require("tests.briefs_tops")(renderer, pixels, changed)
+    print("PASS briefs | 816 covered cuts in motion and 24 positive controls")
+    require("tests.briefs_tops")(renderer, pixels, changed, cuts)
 end

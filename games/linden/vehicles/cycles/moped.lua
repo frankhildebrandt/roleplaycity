@@ -12,6 +12,7 @@ local moped = {
     handleY = 0.74, handleZ = -0.655, gripX = 0.305, gripY = 1.055, gripZ = -0.365,
     lightY = 1.026, lightZ = -0.683, lightRadius = 0.084,
     tailY = 0.622, tailZ = 0.954, tailWidth = 0.152, tailHeight = 0.059,
+    indicators = {{0.142,0.706,-0.704,0.034,0.073}, {0.112,0.613,0.94,0.043,0.042}},
     paint = 0xd75038, accent = 0xffe6ae, wheel = Wheels.moped,
 }
 

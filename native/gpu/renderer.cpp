@@ -5,6 +5,7 @@
 #include "prepare.hpp"
 #include "recorder.hpp"
 #include "skyline.hpp"
+#include "stamp_maps.hpp"
 #include "steam.hpp"
 #include "chipped.hpp"
 #include "tracks.hpp"
@@ -39,6 +40,7 @@ struct Scene {
     explicit Scene(int size) : shadows(size) {
         materials.bake(512);
         sky.publish(frame);
+        recorder.samplers.ground(stamps.texture());
     }
     // Compile the pipelines for the current kind of scene before the player can see it.
     void warmScene(LoadingFrame& draw, bool initial = false) {
@@ -67,6 +69,7 @@ struct Scene {
     Recorder recorder;
     Portraits portraits;
     Lawn lawn;
+    StampMaps stamps;
     PostProcess post;
     Targets targets;
 };
@@ -125,7 +128,7 @@ class Renderer {
     }
 
     void bakeSky() {
-        scene().sky.advance([&](int target, int slice) { scene().windows.bake(target, slice); });
+        scene().sky.advance([&](int target, int slice) { scene().windows.bake(target, slice, scene().sky.fromAbove()); });
     }
     // The mirror image of the world in level water. It keeps the proportions of the canvas.
     bool beginReflection(float height, int widest) {
@@ -164,12 +167,13 @@ class Renderer {
         frame.cloudShade = settings.cloudShade();
         frame.penumbra = settings.sunWidth();
         frame.raindrops = settings.raindrops;
+        frame.folds = settings.folds;
         frame.haloFade = settings.bloom ? 0.45f : 0.0f;
         scene().skyline.show(settings.skyline);
         scene().steam.show(settings.steam);
         scene().tracks.show(settings.tracks);
         scene().chipped.show(settings.chipped);
-        scene().windows.show(settings.windows);
+        scene().windows.show(settings.windows, settings.daylight);
         scene().billows.show(settings.billows);
         scene().billows.publish(frame);
         scene().sunrays.show(settings.sunrays);
@@ -275,6 +279,16 @@ class Renderer {
     void mark(Mark mark) {
         mark.born = scene().frame.time;
         scene().tracks.add(mark);
+    }
+    // Press plants down. Without a life the stamp lasts for the next frame only.
+    void tread(Tread tread) {
+        tread.born = scene().frame.time;
+        scene().stamps.add(tread);
+    }
+
+    void ripple(Ripple ripple) {
+        ripple.born = scene().frame.time;
+        scene().stamps.add(ripple);
     }
     // Take a picture of each of these plants from all sides for Geometry:card(). It stays until the next call.
     void portraits(const std::vector<const rpc::Geometry*>& plants) {
@@ -408,9 +422,9 @@ class Renderer {
     }
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
-              Vector4 detail, bool translucent, Vector3 fabricMotion = {}) {
+              Vector4 detail, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& zones = {}) {
         scene().recorder.part(mesh.mesh(), transform, texture.texture(), kind, ColorNormalize(color(tint)),
-                              detail, translucent, texture.patternMap(), fabricMotion);
+                              detail, translucent, texture.patternMap(), fabric, zones);
     }
 
     bool visible(double x, double y, double z, float radius) const {
@@ -441,6 +455,12 @@ class Renderer {
         if (!geometry.mesh()) return;
         submit();
         scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), Layer::weather);
+    }
+
+    // Let the rain drip from roofs and canopies around the camera.
+    void runoff() {
+        submit();
+        scene().recorder.runoff(scene().sky);
     }
 
     void group(rpc::StaticModel& asset, const rpc::ObjectGroups::Batch& batch) {
@@ -486,7 +506,7 @@ class Renderer {
     void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,
                std::optional<Cone> cone = {}) {
         if (radius <= 0 || intensity <= 0) return;
-        scene().lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount, cone});
+        scene().lamps.add({position, radius, rpc::Lamps::color(rgb, cone) * intensity, mount, cone});
     }
 
     void cast(int layer, bool clamp) {
@@ -522,6 +542,7 @@ class Renderer {
         scene().sky.publish(scene().frame);
         scene().windows.publish(scene().frame, scene().sky.current());
         if (pass == 0 && scene().post.collectsLight()) cloudOver();
+        if (pass == 0 && scene().frame.reflectionPlane.y >= 0) scene().stamps.draw(scene().frame, bool(scene().lawn));
         auto* renderPass = scene().targets.begin(view.position, drawn, scene().post.target(), scene().post.extent(),
                                                  pass != 0, format);
         if (pass == 2 || pass == 3) clipStudio(renderPass);

@@ -2,9 +2,10 @@ local Catalogue = require("games.linden.brands.collections")
 local Eyewear = require("games.linden.character.accessories.eyewear")
 
 -- All numbers here are published cuts, including the individually wearable trousers.
-local function line(name, brand, first, last)
+local function line(name, brand, first, last, later)
     local ids = {}
     for cut = first, last or first do ids[#ids + 1] = cut end
+    ids[#ids + 1] = later
     return {name = name, brand = brand, ids = ids}
 end
 
@@ -34,7 +35,8 @@ local collections = {
         line("Dienst & Werft", "Schottmaß", 68, 79),
         line("Bar & Büro", "Federkai", 80, 87),
         line("Livemusik", "Bruchlicht", 88, 97),
-        line("Streetwear", nil, 223, 230),
+        line("Streetwear", nil, 223, 229, 280),
+        line("Underboob", nil, 250, 269),
     },
     vest = {
         line("Tidenbruch", "Tidenbruch", 8, 10), trade(11, 12),
@@ -49,7 +51,7 @@ local collections = {
         line("Skate & Street", "Rollensturz", 81, 84),
         line("Hafen & Werkstatt", "Kranlasche", 85, 90),
         line("Feierabend", "Bogenhain", 91, 96),
-        line("Streetwear", nil, 173, 178),
+        line("Streetwear", nil, 173, 177, 198),
     },
     shorts = {
         line("Überzieher", "Halbflut", 4, 6),
@@ -77,6 +79,7 @@ local collections = {
     },
     foundation = {
         line("Rollenmode", nil, 24, 26), line("Betriebe", "Fadengang", 27),
+        line("Underboob", nil, 388, 400),
     },
     briefs = {
         line("Rollenmode", nil, 19, 21), line("Betriebe", "Fadengang", 33),
@@ -93,6 +96,10 @@ local collections = {
     belt = {
         line("Viertel", "Sielschloss", 22, 26), line("Betriebe", "Flohgold", 27, 28),
         line("Revier", "Hakenort", 29, 30), line("Kaizeug", "Faltmaß", 31, 32),
+    },
+    harness = {
+        line("Klassisches Leder", "Thornbuckle", 2, 11), line("Gothic", "Thornbuckle", 12, 21),
+        line("Clubwear", "Thornbuckle", 22, 31),
     },
     armwear = {
         line("Viertel", "Stichlot", 18, 22), line("Abendmode", nil, 23, 31),

@@ -42,7 +42,8 @@ function Gear.layout(editor, l)
         local worn = Slots.worn(editor.draft, slot)
         local cy = y + ((i - 1) % rows + 0.5) * step
         local r = UI.rect(i <= rows and pad or l.stage - pad - w, cy - size / 2, w, size)
-        r.slot, r.worn, r.title = slot, worn, Slots.summary(worn)
+        r.slot, r.worn = slot, worn
+        r.title = editor.rack and editor.rack:title(slot) or Slots.summary(worn)
         r.field = worn[1] and worn[1].field
         r.selected = slot == Slots.of(editor.section)
         l.gear[i] = r
@@ -68,7 +69,8 @@ function Gear.click(editor, l, x, y, remove)
                 editor:strip(r.slot)
             elseif not remove then
                 if not r.selected then editor:visit(r.slot) end
-                if r.selected or not r.title then editor:browse(editor.row) end
+                local open = r.slot == Slots.of(editor.section) and (r.selected or not r.title)
+                if open and not editor.rack then editor:browse(editor.row) end
             end
             return true
         end
