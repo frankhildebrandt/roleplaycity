@@ -64,9 +64,14 @@ local function fit(hat)
     assert(Ownership.has(player.wardrobe, "hat", hat))
 end
 
--- The shopping route starts on the public side of the airport.
+-- The shopping route starts on the public side of the airport and takes the ferry.
 player.x, player.z = 84, 13053
 world.occupants:update(player)
+assert(not Game.action(world, player, sim.players, "travel:zweitfaden"))
+assert(Game.action(world, player, sim.players, "travel:klint"))
+local pier = require("games.linden.klint.ferry")[2]
+player.x, player.z = pier.x, pier.z - pier.sea
+assert(Game.action(world, player, sim.players, "use"))
 assert(Game.action(world, player, sim.players, "travel:zweitfaden"))
 assert(player.z > origin.z and not venue(player))
 player.x, player.z = -69.6, 24.2

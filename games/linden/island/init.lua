@@ -185,8 +185,10 @@ function Island.arrive(world, player, target, radius, players)
     return true
 end
 
-function Island.travel(world, player, id, radius, players)
-    return Island.arrive(world, player, Atlas.targets[id], radius, players)
+-- Map travel only reaches known destinations on the player's own island.
+function Island.destination(player, id)
+    local target = Atlas.targets[id]
+    if target and Atlas.island(target) == Atlas.island(player) then return target end
 end
 
 return Island

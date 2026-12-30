@@ -9,5 +9,10 @@
 • Die Linux-Version ist neu. Ausprobiert ist sie bisher unter Arch Linux mit Hyprland auf einer Intel-Grafik. Melde Probleme bitte mit Distribution, Desktop und Grafikkarte bei den Fehlerberichten.
 • Bei zwei Grafikkarten nimmt das Spiel die Karte, die dein System vorgibt.
 
+**Karte und Schnellreise**
+• Lindenholm und Klint haben jetzt eigene Karten. Mit Q und E schaust du dir die Ziele beider Inseln an.
+• Die Schnellreise bleibt auf deiner Insel. Auf die andere kommst du mit der Fähre am Südhafen oder in Mist Wharf.
+• Statt der RP-Orte gibt es Sehenswürdigkeiten und Unterhaltung. Alle 45 Ziele sind weiter dabei.
+
 **Für alle**
-• An Spielwelt, Figuren und Spielständen ändert dieses Update nichts.
+• Figuren und Spielstände bleiben unverändert.

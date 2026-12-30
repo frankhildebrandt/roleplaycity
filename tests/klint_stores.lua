@@ -19,6 +19,8 @@ local function cross(origin, direction)
     player.move = nil
 end
 
+local port = require("games.linden.island.atlas").targets.klint
+player.x,player.z = port.x,port.z
 for _,site in ipairs(require("games.linden.klint.stores")) do
     local origin = site.origin
     local function walk(x,z)

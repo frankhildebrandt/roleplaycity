@@ -1,7 +1,7 @@
 # Revierwechsel · Rollenmode 03
 
 **Lene Luv · Zeig mir, wo du warst.** Die fiktive Gasttätowiererin hat zwölf Geschichten von
-den [Schauplätzen auf Lindenholm](rp-orte.md) mitgebracht. In [beiden Studios](tattoo-studios.md)
+den [Schauplätzen auf Lindenholm](ausflugsziele.md) mitgebracht. In [beiden Studios](tattoo-studios.md)
 öffnest du im Stehen mit **K** die Vorschau und mit **F** die Stilübersicht.
 Lies die vier Motive jeder Seite von links oben nach rechts unten. Die Zahlen in Klammern
 sind die Kameraansichten, in denen wir die Startgrößen auf beiden Körpermodellen geprüft haben.

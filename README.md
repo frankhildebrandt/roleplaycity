@@ -42,7 +42,7 @@ Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hung
 
 Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [die begehbaren Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
 
-Unter **[RP-Orte](docs/rp-orte.md)** findet ihr 45 Treffpunkte in neun Gruppen. **Q/E** wechselt die Gruppe, **↑ ↓** den Ort. Für eine erste Szene reist gemeinsam zu **Radio Nullwelle** im Westhafen. Ein Gast will nur hinter verschlossener Tür sprechen. Was hat er den Leuten im Studio zu erzählen?
+Unter **Sehenswürdigkeiten** und **Unterhaltung** findet ihr 45 [Ausflugsziele](docs/ausflugsziele.md). **← →** wechselt den Reiter, **↑ ↓** das Ziel. Die Schnellreise bleibt auf deiner Insel. Nach Klint und zurück bringt euch die Fähre am Südhafen. Für eine erste Szene reist gemeinsam zu **Radio Nullwelle** im Westhafen. Ein Gast will nur hinter verschlossener Tür sprechen. Was hat er den Leuten im Studio zu erzählen?
 
 In den [Tauchrevieren](docs/tauchen.md) leiht ihr mit **E** am Kielgrund-Stand ein Tauchset aus. Schwimmt zur rot-weißen Boje. Haltet **Strg** zum Abtauchen oder die **Leertaste** zum Auftauchen. Unter Wasser zeigt die Anzeige Tiefe und Luftvorrat. Mit **E** könnt ihr in der Nähe eines anderen Tauchers Luft teilen.
 

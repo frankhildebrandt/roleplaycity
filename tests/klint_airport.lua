@@ -49,7 +49,7 @@ sim:leave(2)
 sim = Simulation.new(Game,store)
 local p = assert(sim:join(11,"Replacement"))
 assert(p.restored and p.x == 92.03 and p.z == 13092.47 and p.yaw == 0.41)
-assert(not Game.action(sim.world,p,sim.players,"travel:kai"))
+assert(not Game.action(sim.world,p,sim.players,"travel:klint"))
 
 -- Neither rank nor access to the admin menu implies control of security doors.
 local function door(x,z,dx,dz)
@@ -72,7 +72,7 @@ local function door(x,z,dx,dz)
     assert(Game.action(sim.world,p,sim.players,"use"))
     Game.updateDoors(sim.world,sim.players,1,Game.radius)
     assert(sim.world:blocked(x,z,Game.radius))
-    assert(not Game.action(sim.world,p,sim.players,"travel:kai"))
+    assert(not Game.action(sim.world,p,sim.players,"travel:klint"))
 end
 
 door(57,13080.9,1.1,0)

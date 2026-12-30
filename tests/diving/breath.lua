@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Atlas = require("games.linden.island.atlas")
 local Simulation = require("engine.simulation")
 local Breath = require("games.linden.diving.breath")
 local Flight = require("games.linden.admin.flight")
@@ -78,3 +79,10 @@ assert((q.x-p.x)^2 + (q.z-p.z)^2 >= (2*Game.radius)^2 and not world:blocked(p.x,
 assert(not sim:action(p, "fall"))
 advance(615)
 assert(not p.state.ragdoll and not p.state.air and not p.down)
+
+-- Without a free landing, swimmers still come ashore on the island they dived from.
+for _, island in ipairs(Atlas.islands) do
+    p.x, p.z, p.shore = island.port.x, island.port.z, nil
+    assert(Shore.rescue(world, p, Game.radius))
+    assert((p.x-island.refuge.x)^2 + (p.z-island.refuge.z)^2 < 16)
+end
