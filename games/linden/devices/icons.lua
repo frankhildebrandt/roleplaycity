@@ -28,6 +28,12 @@ function shapes.audio(c)
     end
 end
 
+function shapes.speaker(c)
+    rect(-13, -5, 7, 10, 1.5, c)
+    tri(-9, 0, 1, 11, 1, -11, c)
+    for r = 6, 11, 5 do arc(2, 0, r, 2.6, -48, 48, c) end
+end
+
 function shapes.help(c)
     arc(0, -5, 7.6, 3.8, 192, 446, c)
     rect(-1.9, 0, 3.8, 5.9, 1.9, c)

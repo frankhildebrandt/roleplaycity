@@ -73,6 +73,8 @@ function Session:receive(channel, data, onVoice)
         if id == 0 then
             local packet, line, sequence = Protocol.readAudio(data)
             if line and line == self:line() then onVoice(0, 1, packet, line, sequence) end
+        elseif id == 255 then
+            if volume ~= self.id then onVoice(volume, 1, data:sub(4), Protocol.radio, data:byte(3)) end
         elseif id ~= self.id and self.players[id] then
             onVoice(id, volume / 255, data:sub(4), nil, data:byte(3))
         end
@@ -145,8 +147,8 @@ function Session:line()
     if self.id and self.inbox then return self.inbox.line end
 end
 
-function Session:voice(frame, sequence)
-    if self.id then self.host:send(1, Protocol.voice, false, Protocol.audio(frame, self:line(), sequence)) end
+function Session:voice(frame, sequence, line)
+    if self.id then self.host:send(1, Protocol.voice, false, Protocol.audio(frame, line or self:line(), sequence)) end
 end
 
 return Session

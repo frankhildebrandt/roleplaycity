@@ -1,4 +1,5 @@
 local Acoustics = require("games.linden.klint.kcpd.lobby.acoustics")
+local Loudspeaker = require("games.linden.klint.kcpd.lobby.loudspeaker")
 local F = require("games.linden.klint.kcpd.lobby.fittings")
 local x = -13.35
 
@@ -82,7 +83,8 @@ return function(b)
         local entry = F.partition(b, 1, -9, tableZ - 3, tableZ + 3, tableZ, 1.6, "privacy", "INTERVIEW 0" .. i)
         local monitor = F.partition(b, 1, -9, math.min(z, 29.5), math.max(z, 29.5), z + side * 2.25, 1.6, "steel", "OBSERVATION 0" .. i)
         local source = Acoustics.room(b, -18, -9, tableZ - 3, tableZ + 3, entry)
-        Acoustics.room(b, -18, -9, math.min(z, 29.5), math.max(z, 29.5), monitor, source)
+        local room = Acoustics.room(b, -18, -9, math.min(z, 29.5), math.max(z, 29.5), monitor, true)
+        Loudspeaker.fit(b, source, room, -16.3, z, side)
         window(b, z, side)
         interview(b, tableZ, side)
         observation(b, z, side)

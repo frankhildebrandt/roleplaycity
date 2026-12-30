@@ -49,7 +49,10 @@ local function read(camera, dt, dispatch, me, inbox)
     Gamepad.look(camera, dt, me and me.state and me.state.car)
 
     if pressed("E") and not (me and me.boarding) then dispatch("use") end
-    if pressed("F") then dispatch(require("games.linden.klint.kcpd.access").near(me) and "lock" or "take") end
+    if pressed("F") then
+        dispatch(require("games.linden.klint.kcpd.access").near(me) and "lock"
+            or require("games.linden.klint.kcpd.lobby.loudspeaker").near(me) and (input.down(key.shift) and "talk" or "listen") or "take")
+    end
     if pressed("Q") then dispatch("rotate") end
     if pressed("U") then dispatch("watch") end
     if pressed("X") then dispatch("fall") end

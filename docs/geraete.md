@@ -20,6 +20,8 @@ Starte das [Spiel](../README.md) und klicke jeweils in das Fenster, das du bedie
 
 **V** überträgt deine Stimme, solange du die Taste im aktiven Fenster hältst. Bei einem angenommenen Anruf geht sie ausschließlich an dein Gegenüber, auch wenn neben dir jemand steht. Die Umgebung hörst du weiterhin. Mit **M** im freien Spiel oder **Ton aus** beim Telefonat schaltest du die gesamte Sprachwiedergabe um. Unter **O → Sprache** lässt sich Sprachaktivierung wählen. Das Mikrofon prüft dann den Pegel während des freien Spiels und im aktiven Gespräch. **B** schaltet die Aufnahme stumm.
 
+Am Ohr klingt der Anruf nach Telefon und kommt nur von rechts, denn die Figur hält das Gerät in der rechten Hand. **Lautsprecher** in der Anrufansicht nimmt das Telefon vom Ohr. Du hörst die Stimme dann unverändert auf beiden Seiten. Personen neben dir hören nicht mit. **Ans Ohr** schaltet zurück. Jedes Gespräch beginnt am Ohr.
+
 Mit **Esc**, **Einstecken** oder einem Klick neben das Gerät läuft das Gespräch weiter. Du kannst dich wieder bewegen und mit **V** sprechen. **P** bringt dich zum aktiven Gespräch zurück. Die Anrufansicht und das freie Spiel erlauben das Sprechen. Während du schreibst, die Karte liest oder deine Figur bearbeitest, pausiert die Aufnahme. Nach Fokusverlust oder Wechsel zwischen Raum und Telefon erst **V** loslassen und neu drücken.
 
 ## Nachrichten und Treffpunkte

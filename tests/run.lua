@@ -20,7 +20,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "kaje",
                 "revier_details",
                 "reklame",
-                "spatial",
+                "spatial", "muffling", "radio", "intercom",
                 "herrenkontor", "nordsteg", "sielkante", "docklauf", "backbord", "kaizeug", "salzgold", "herren",
                 "labor",
                 "rest", "vehicles", "vehicle_dynamics", "vehicle_chase", "vehicle_rollover", "passengers", "car_doors", "gamepad", "tuning_parts", "forecast", "interactions", "occupants", "ragdoll", "dynamics", "replication",

@@ -108,6 +108,8 @@ function Exchange:receive(player, data)
         if not Calls.line(player) then player.state.device = player.device end
         return
     end
+    local loud = data:match("^speaker ([01])$")
+    if loud then return self.calls:loud(player, loud == "1") end
     local action, number = data:match("^(%a+) (%d+)$")
     if action == "hang" then return self.calls:hang(player, number) end
     if action == "pick" then return self.calls:accept(player, number) end
