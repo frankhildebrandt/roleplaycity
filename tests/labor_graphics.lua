@@ -130,6 +130,8 @@ assert(ui.packs.reloadMap() and ui.admin and ui.me.teamRoles.team)
 print("PASS Ironhook local admin, flight, diagnostics, menu and reload")
 require("tests.labor_panels")(ui, run)
 
+require("tests.labor_wardrobe")(ui, run)
+
 -- Exercise the ordinary cart and the in-process cashier in the same scene.
 ui.me.x,ui.me.z = 91.4,13096.5
 local menu = require("games.linden.labor.inventory").new(ui)
