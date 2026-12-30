@@ -20,12 +20,13 @@ function Influence.advance(actor, time)
     local step = max(0, time - now.time)
     now.time = time
     if now.kind.index == index then
-        now.amount = min(1, now.amount + step / Influence.rise)
+        now.amount = min(1, now.amount + step / (now.kind.rise or Influence.rise))
     else
-        now.amount = now.amount - step / (index and Influence.change or Influence.fall)
+        local next = index and Catalog[index]
+        now.amount = now.amount - step / (next and (next.change or Influence.change) or Influence.fall)
         if now.amount <= 0 then
             if not index then actor.influence = false return end
-            now.kind, now.amount = Catalog[index], 0
+            now.kind, now.amount = next, 0
         end
     end
     now.weight = now.amount^2 * (3 - 2 * now.amount)

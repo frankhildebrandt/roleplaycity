@@ -47,9 +47,17 @@ rpc::LampSphere sphere(const rpc::Lamp& lamp) {
 bool sameFixture(const rpc::Lamp& a, const rpc::Lamp& b) {
     return a.radius == b.radius && a.mount == b.mount && Vector3DistanceSqr(a.position, b.position) < 0.0001f;
 }
+
+// Faint cones only take what the others leave.
+bool faint(const rpc::Lamp& lamp) { return lamp.cone && lamp.cone->faint; }
 } // namespace
 
 namespace rpc {
+Vector3 Lamps::color(uint32_t rgb, const std::optional<Cone>& cone) {
+    const auto light = linear(rpc::color(rgb));
+    return cone && cone->faint ? light : adapted(light);
+}
+
 #ifdef RPC_GPU
 Lamps::Lamps() : buffers(blockBytes(), grid.lists()) {}
 #else
@@ -116,14 +124,13 @@ bool Lamps::rearranged(Vector3 viewer) const {
            !std::equal(submitted.begin(), submitted.begin() + still, known.begin(), sameFixture);
 }
 
-// Append the nearest lamps of a range to the order.
+// Append the nearest lamps of a range to the order, faint ones after all others.
 std::vector<LampSphere> Lamps::choose(size_t from, size_t to, size_t count, Vector3 viewer) {
     std::vector<size_t> found;
     for (size_t i = from; i < to; ++i)
         if (open(submitted[i]) || distanceTo(submitted[i], viewer) <= roomLimit + 8) found.push_back(i);
-    std::stable_sort(found.begin(), found.end(), [&](size_t a, size_t b) {
-        return distanceTo(submitted[a], viewer) < distanceTo(submitted[b], viewer);
-    });
+    const auto rank = [&](size_t i) { return std::pair{faint(submitted[i]), distanceTo(submitted[i], viewer)}; };
+    std::stable_sort(found.begin(), found.end(), [&](size_t a, size_t b) { return rank(a) < rank(b); });
     if (found.size() > count) found.resize(count);
     std::vector<LampSphere> spheres;
     for (const auto i : found) spheres.push_back(sphere(submitted[i]));
@@ -143,15 +150,18 @@ void Lamps::arrange(Vector3 viewer) {
         assigned.push_back(cubes.find(submitted[i].position).value_or(-1));
 }
 
-// Cones follow the order of their lamps. A lamp names its cone below the number for none.
+// The nearest cones come first, faint ones after all others. A lamp names its cone below the number for
+// none.
 void Lamps::aim(Vector3 viewer) {
     std::vector<size_t> aimed;
     for (size_t i = 0; i < order.size(); ++i)
         if (submitted[order[i]].cone) aimed.push_back(i);
     const auto away = [&](size_t i) { return Spots::distance(caster(submitted[order[i]]), viewer); };
-    std::stable_sort(aimed.begin(), aimed.end(), [&](size_t a, size_t b) { return away(a) < away(b); });
+    const auto rank = [&](size_t i) { return std::pair{faint(submitted[order[i]]), away(i)}; };
+    std::stable_sort(aimed.begin(), aimed.end(), [&](size_t a, size_t b) { return rank(a) < rank(b); });
     cones.clear();
-    const float next = aimed.size() > Spots::pictures ? away(aimed[Spots::pictures]) : INFINITY;
+    const bool crowded = aimed.size() > Spots::pictures && !faint(submitted[order[aimed[Spots::pictures]]]);
+    const float next = crowded ? away(aimed[Spots::pictures]) : INFINITY;
     for (const auto i : aimed) {
         if (cones.full()) {
             block.lamps[i].light = {};

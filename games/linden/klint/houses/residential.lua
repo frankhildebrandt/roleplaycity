@@ -70,8 +70,10 @@ local function laundry(k, x, y, z, seed)
     k:box(x,y,z+0.94, 2.49,0.024,0.023,iron)
     for i = -1, 1 do
         local h = 0.55+(seed+2*i)%5*0.13
-        k:box(x+i*0.74,y-h/2,z+0.96, 0.65,h,0.039,fabric[(seed+i)%#fabric+1])
-        k:panel(x+i*0.74,y-h+0.08,z+0.994, 0.65,0.044,0xbfb8a2)
+        k:sheet(y, function()
+            k:box(x+i*0.74,y-h/2,z+0.96, 0.65,h,0.039,fabric[(seed+i)%#fabric+1])
+            k:panel(x+i*0.74,y-h+0.08,z+0.994, 0.65,0.044,0xbfb8a2)
+        end)
     end
 end
 

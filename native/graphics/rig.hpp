@@ -1,5 +1,8 @@
 #pragma once
 
+#include "applique.hpp"
+#include "sheer_map.hpp"
+
 #include <raylib.h>
 #ifdef RPC_GPU
 #include "gpu/mesh.hpp"
@@ -18,14 +21,26 @@ struct cgltf_skin;
 struct cgltf_mesh;
 
 namespace rpc {
+// Dye and material of the main cloth, the trim, the accents, the fittings and the four applique places.
+// A material of zero keeps the cut.
+using SkinZones = std::array<Vector4, 8>;
+
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
 using MorphChannels = std::array<int, morphCount>;
 struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;
+struct BodyShape;
+namespace hair {
+struct Tufts;
+}
 
+class ArmRoom;
+class Cinch;
+class HipRoom;
 class JacketPanel;
+class LapFit;
 class Pose;
 class SkinMesh {
     struct Picking {
@@ -35,14 +50,34 @@ class SkinMesh {
     };
     std::unique_ptr<Picking> pickData;
     std::unique_ptr<JacketPanel> panel;
+    std::unique_ptr<HipRoom> outline;
+    std::unique_ptr<ArmRoom> shoulder;
+    std::unique_ptr<LapFit> seat;
+    std::unique_ptr<Cinch> grip;
     std::optional<float> looseWidth;
+    bool aboveKnee{};
+    Silhouette outer;
+    std::unique_ptr<BodyShape> source;
+    void upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
+                const std::array<std::vector<float>, 2 * morphCount>& deltas);
 
   public:
     SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
-             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart);
+             const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
+             const Appliques& appliques = {}, bool keepShape = false);
+    SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices);
     std::tuple<float, int, int, int> pick(Pose& pose, float x, float y, float z, float dx, float dy, float dz,
                                           float limit, bool skin) const;
     const JacketPanel* front() const { return panel.get(); }
+    const HipRoom* hips() const { return outline.get(); }
+    const ArmRoom* shoulders() const { return shoulder.get(); }
+    const LapFit* lap() const { return seat.get(); }
+    const Cinch* cinch() const { return grip.get(); }
+    bool hangs() const { return seat != nullptr; }
+    bool shortened() const { return aboveKnee; }
+    const Silhouette& silhouette() const { return outer; }
+    // Only parts of a figure with body hair keep their triangles in memory.
+    const BodyShape* shape() const { return source.get(); }
     std::optional<float> drapeWidth() const { return looseWidth; }
     SkinMesh(const SkinMesh&) = delete;
     ~SkinMesh();
@@ -78,6 +113,8 @@ class Surface {
   public:
     explicit Surface(const std::string& path);
     Surface(int body, const std::string& ink);
+    // The same cloth, with the layers below it on the sampler for patterns.
+    Surface(const Surface& cloth, SheerMap& below);
     Surface(const std::string& path, int body, const std::string& code);
     Surface(const std::string& path, int body, const std::string& code, const InkCanvas& layers,
             const InkCanvas& draft);
@@ -98,11 +135,13 @@ class Surface {
 class Pose {
   public:
     explicit Pose(const cgltf_skin& skin);
+    std::size_t index(const std::string& name) const;
     void rotate(const std::string& joint, float pitch, float yaw, float roll);
     void turn(const std::string& joint, float pitch, float yaw, float roll);
     std::tuple<float, float, float, float> orientation(const std::string& joint) const;
     void blend(const std::string& joint, float x, float y, float z, float w, float weight);
     std::tuple<float, float, float> pivot(const std::string& joint) const;
+    Vector3 pivot(std::size_t joint) const { return joints.at(joint).pivot; }
     std::tuple<float, float, float> point(const std::string& joint, float x, float y, float z);
     const auto& transforms() {
         update();
@@ -129,7 +168,6 @@ class Pose {
     std::array<float16, jointLimit> columns{};
 #endif
     bool dirty = true;
-    std::size_t index(const std::string& name) const;
     void update();
 };
 } // namespace rpc

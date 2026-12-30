@@ -24,7 +24,14 @@ local function scale(value, accent, combustion)
     mark(angle, 60, 78, 3, paper)
 end
 
-return function(font, car, spec, accent, x)
+-- One arrow points to the side that the indicators announce, both together to the hazard lights.
+local function arrow(side, lit)
+    local color = lit and 0x6fe38f or 0x24424a
+    overlay.triangle(side*48, 54, side*36, side*-8 + 54, side*36, side*8 + 54, color)
+    overlay.rect(side < 0 and -37 or 28, 50.5, 9, 7, 0, color)
+end
+
+return function(font, car, spec, accent, x, lit)
     local rpm, gear = car.rpm or 0, car.gear or 0
     local speed = math.floor(math.abs(car.speed)*3.6 + 0.5)
     local drive = gear < 0 and "R" or gear == 0 and "N" or tostring(gear)
@@ -39,5 +46,10 @@ return function(font, car, spec, accent, x)
     local badge = gear < 0 and 0xffcf8f or gear == 0 and soft or accent
     overlay.rect(-17, 40, 34, 29, 7, badge)
     label(font, drive, 0, 54, 25, ink, 30, "center")
+    if car.spec.turn then
+        local signal = lit and car.signal or 0
+        arrow(-1, signal % 2 == 1)
+        arrow(1, signal >= 2)
+    end
     overlay.pop()
 end

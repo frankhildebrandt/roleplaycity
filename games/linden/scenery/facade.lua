@@ -17,20 +17,12 @@ local function strip(g, x, y, z, mirror, w, h, lower, upper)
     g:triangle(a, lo, z, b, hi, z, a, hi, z, upper or lower)
 end
 
--- The distant pane and frame share their edges in one plane.
-local function flatWindow(g, x, y, z, mirror, blue)
-    local side, rail = (frameW - paneW) / 2, (frameH - paneH) / 2
-    strip(g, x, y, z, mirror, paneW, paneH, blue)
-    for s = -1, 1, 2 do
-        strip(g, x + s * (paneW + side) / 2, y, z, mirror, side, paneH, trim)
-        strip(g, x, y + s * (paneH + rail) / 2, z, mirror, frameW, rail, trim)
-    end
-end
-
 local function window(g, x, y, z, mirror, detail, seed)
     local blue = ({0x567385, 0x497083, 0x465b68, 0x617b89})[seed % 4 + 1]
     blue = blue + ((math.floor(x * 13 + y * 17) + seed) % 7 < 3 and Materials.lit or Materials.glass)
-    if detail > 1 then return flatWindow(g, x, y, z + mirror * 0.125, mirror, blue) end
+    if detail > 1 then
+        return strip(g, x, y, z + mirror * 0.125, mirror, frameW, frameH, Materials.window(Materials.framed(blue)))
+    end
     g:box(x, y, z, frameW, frameH, 0.15, trim)
     strip(g, x, y, z + mirror * 0.125, mirror, paneW, paneH, Materials.window(blue))
     g:box(x, y - 1.11, z + mirror * 0.12, 1.91, 0.15, 0.35, stone)

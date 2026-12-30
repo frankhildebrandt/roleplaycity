@@ -1,4 +1,7 @@
 local Bridal = require("games.linden.character.bridal")
+local Corvane = require("games.linden.character.corvane")
+local Coats = require("games.linden.character.coats")
+local Materials = require("games.linden.character.materials")
 local Nightlife = require("games.linden.character.nightlife")
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
@@ -18,6 +21,9 @@ Dresses.names = {
     [57] = "Laubspiel · Bühnenkleid", [58] = "Jawort · Sommerkleid",
     [119] = "Mandarine · Strickkleid", [120] = "Schlagzeile · Bandeau-Mini",
 }
+-- Shoulder fans, sculpted collars and wings only open without a jacket or vest above them.
+local ornaments = {[20] = true, [35] = true, [48] = true, [49] = true, [50] = true,
+                   [51] = true, [52] = true, [55] = true}
 local street = {[119] = "Mandarin", [120] = "Bandeau"}
 
 -- Metres from the shoulder down to the end of each low neckline.
@@ -49,6 +55,11 @@ for _, item in ipairs(require("games.linden.character.klint.dresses")) do
     packs[cut] = "dresses-klint-" .. (1 + math.floor((cut - 59) / 6))
 end
 
+Corvane.extend("dress", "name", Dresses.names)
+Corvane.extend("dress", "pack", packs)
+Corvane.extend("dress", "opening", Dresses.openings)
+Corvane.extend("dress", "hemRoom", Dresses.hemRoom)
+
 local function base(body, family)
     local key = (family or "dresses") .. "-" .. body
     rigs[key] = rigs[key] or Rig.new("assets/characters/" .. key .. ".glb")
@@ -65,11 +76,16 @@ local function skin(body, rig, name, shape, parts, targets, animated, lowerSkin)
 end
 
 -- All open hems share the fitted inner shorts and the same leg surface for tights and tattoos.
+-- Open-weave skirts and dresses already carry their own mandatory lining or underwear, so skip the opaque shorts.
 function Dresses.lower(look, add, parts, targets, animated, lowerSkin, color, trim)
     local body, shape = bodies[look.body], look.build .. look.fitness
     local rig = base(body)
-    add("danceShorts", Fabrics.texture, 15, color, shape, rig).variant = 1
-    if trim then trim() end
+    local slot = parts.worn.dress and "dress" or parts.worn.skirt and "skirt"
+    if not (slot and Materials.seeThrough(look, slot)) then
+        add("danceShorts", Fabrics.texture, 15, color, shape, rig).variant = 1
+        -- Open cloth restores the whole torso and both arms with the selected lining.
+        if trim then trim() end
+    end
     return skin(body, rig, "dressLegs", shape, parts, targets, animated, lowerSkin)
 end
 
@@ -80,15 +96,21 @@ function Dresses.fit(look, add, parts, targets, animated, lowerSkin)
     local shape = look.build .. look.fitness
     targets.opening = Dresses.openings[cut]
     local name = street[cut] or cut
+    targets.trousers = true
     local fabric = add("dress" .. name, Fabrics.texture, 15, Fabrics.palette[look.dressColor], shape, rig)
+    targets.trousers = nil
     fabric.variant = look.dressPrint
     if cut == 119 or cut == 120 and look.dressGraphic == 2 then
         fabric.variant = Fabrics.style(look.dressPrint, cut == 119 and 41 or 42) + (look.body - 1) * 32768
     end
-    parts.skirt = #parts
-    return Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
+    parts.skirt, parts.worn.dress = #parts, fabric
+    local legs = Dresses.lower(look, add, parts, targets, animated, lowerSkin, fabric.color, function()
         skin(body, rig, "dressTrim" .. name, shape, parts, targets, animated, lowerSkin)
     end)
+    if ornaments[cut] and not Coats.sleeve(look) then
+        add("dressOrnament" .. cut, Fabrics.texture, 15, fabric.color, shape, rig).variant = look.dressPrint
+    end
+    return legs
 end
 
 return Dresses

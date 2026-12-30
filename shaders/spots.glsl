@@ -26,3 +26,8 @@ float spotShare(int i, vec3 way, vec3 n) {
     float walled = 1.0 - smoothstep(spot.stop + 0.3, spot.stop + 0.6, depth);
     return light * mix(walled, open, spot.shade);
 }
+
+// The way from the middle to the lamp on the right, zero for a single one.
+vec3 spotTwin(int i) {
+    return spots[i].twin * vec3(spots[i].right.x, 0.0, spots[i].right.y);
+}

@@ -1,18 +1,18 @@
 uniform sampler2D noiseMap;
 
-// Broad banks carry round billows. Their edges follow the drifted place.
-float cloudBody(vec2 p, out vec2 drift) {
+// Broad banks carry round billows. Their edges follow the drifted place. A higher level leaves out their finer folds.
+float cloudBody(vec2 p, float level, out vec2 drift) {
     float bank = textureLod(noiseMap, p * 0.047, 0.0).r;
     drift = p + 0.55 * (bank - 0.5);
-    float heap = textureLod(noiseMap, drift * 0.102 + 0.31, 0.0).r;
-    float billow = abs(2.0 * textureLod(noiseMap, drift * 0.094 - 0.17, 0.0).a - 1.0);
+    float heap = textureLod(noiseMap, drift * 0.102 + 0.31, level).r;
+    float billow = abs(2.0 * textureLod(noiseMap, drift * 0.094 - 0.17, level).a - 1.0);
     return 0.50 * bank + 0.34 * heap + 0.17 * billow;
 }
 
 // Density of a flat cloud layer, whose edges fray into wisps.
 float cloudAt(vec2 p) {
     vec2 drift;
-    float body = cloudBody(p, drift);
+    float body = cloudBody(p, 0.0, drift);
     return body + 0.10 * texture(noiseMap, drift * 0.39 + 0.63).a;
 }
 

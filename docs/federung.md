@@ -67,6 +67,10 @@ Ein- und Ausfederweg in Metern vor. Eine größere Masse erhöht bei derselben
 Beschleunigung das Nick- oder Wankmoment. Die Federrate bleibt dabei gleich.
 Der Kleinwagen federt kürzer als der Bus. Beim Fahrrad und E-Scooter bleiben
 die Wege im Millimeterbereich, damit die Radnaben in Gabel und Rahmen bleiben.
+Sport- und Gewindefahrwerke aus der [Werkstatt](fahrphysik.md#teile) setzen den Aufbau 20 oder
+35 mm tiefer und machen Federn und Dämpfer härter.
+Das [Gewicht der Insassen](fahrphysik.md#insassen-und-gewicht) drückt den Aufbau zusätzlich
+ein und neigt ihn zu der Seite, auf der mehr Last sitzt.
 Zweiräder neigen sich gedämpft in die Kurve. Zwei zusätzliche Bodenproben
 neben der Spur liefern dafür die Querneigung der Straße.
 
@@ -81,7 +85,7 @@ interpoliert. Die Dämpfung des frei beweglichen Rades wird implizit gelöst.
 
 ## Prüfen
 
-`luajit tests/suspension.lua` prüft alle 15 Modelle, die Summe der Radlasten,
+`luajit tests/suspension.lua` prüft alle 16 Modelle, die Summe der Radlasten,
 Masseänderung, Lastwechsel, eine einseitige 115-mm-Kante, Kontaktverlust,
 Anschläge und das Ausschwingen. Auf derselben welligen Strecke vergleicht der
 Test 30, 60, 120 und 144 Hz mit 240 Hz. Die größte zulässige Abweichung bei

@@ -29,23 +29,26 @@ vec3 shoeColor() {
     float cut = detail.w;
     bool canvas = cut <= 6.0 || cut == 26.0 || (cut >= 98.0 && cut <= 115.0) ||
         (cut >= 175.0 && cut <= 179.0) || cut == 186.0 || cut == 187.0 || cut == 192.0;
-    float textureStrength = canvas ? 1.15 : 0.42;
+    // Harness finishes: leather 301, patent 302, latex 303 and suede 304.
+    float textureStrength = canvas || cut == 304.0 ? 1.15 : cut == 302.0 || cut == 303.0 ? 0.0 : 0.42;
     return (role == 1 ? accent : dye) * (1.0 + grain * textureStrength);
 }
 
 // Keep rubber matte, with narrower highlights on dress leather and the metal hardware.
 float shoeGloss(vec3 n, vec3 v, vec3 l) {
     int role = int(round(secondary.x));
-    bool metal = role == 4 || role == 9;
     float cut = detail.w;
+    bool harness = cut >= 301.0 && cut <= 304.0;
+    bool metal = role == 4 || role == 9 || harness && role == 1;
     bool boot = cut == 59.0 || cut == 61.0 || cut == 64.0 || cut == 65.0 || cut == 67.0 || cut == 148.0;
     bool dress = (cut >= 68.0 && cut <= 82.0) || (cut >= 116.0 && cut <= 121.0) || cut == 128.0 ||
         (cut >= 165.0 && cut <= 172.0);
     bool polished = (role < 2 || role == 8) &&
-        (boot || dress || (cut >= 9.0 && cut <= 12.0) || cut == 17.0 || (cut >= 27.0 && cut <= 29.0));
+        (boot || dress || harness && cut != 304.0 || (cut >= 9.0 && cut <= 12.0) || cut == 17.0 || (cut >= 27.0 && cut <= 29.0));
     if (!metal && !polished) return 0.0;
     float light = clamp(dot(n, l) * 4.0, 0.0, 1.0);
     float reflection = max(dot(n, normalize(l + v)), 0.0);
-    if (cut == 168.0 && role == 0) return light * 0.46 * pow(reflection, 65.0);
+    if (cut == 168.0 && role == 0 || cut == 302.0 && !metal) return light * 0.46 * pow(reflection, 65.0);
+    if (cut == 303.0 && !metal) return light * 0.34 * pow(reflection, 24.0);
     return light * (metal ? 0.64 : 0.22) * pow(reflection, metal ? 76.0 : 38.0);
 }

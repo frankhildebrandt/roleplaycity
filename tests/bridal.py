@@ -13,6 +13,8 @@ from wardrobe_assets import ASSETS, Library
 
 from bridal.build import BODICES, CUTS
 
+ORNAMENTS = {35, 48, 49, 50, 51, 52, 55}
+
 
 
 def material(library, name, gown, hip, knee):
@@ -35,6 +37,18 @@ def material(library, name, gown, hip, knee):
     assert edges.min(axis=1).max() < 0.016, "Panel spans the opening"
 
 
+def ornament(cut, gown, piece, shoulder):
+    """The sculpted piece stands clear of the body. The gown left under a jacket stays close to it."""
+    piece.check_shapes()
+    assert gown.points[:, 1].max() < shoulder + 0.16
+    torso = gown.points[gown.points[:, 1] > shoulder - 0.23]
+    assert torso[:, 2].max() < 0.13 and torso[:, 2].min() > -0.22
+    if cut in (35, 48, 49, 50, 51):
+        assert piece.points[:, 1].max() > shoulder + 0.29
+    if cut == 55:
+        assert np.ptp(piece.points[piece.points[:, 1] > shoulder - 0.034, 0]) > 0.90
+
+
 def silhouette(cut, gown, skin, shoulder, hip, rim):
     """Measure the actual skin seams independently from the raised ornaments."""
     shared = set(map(tuple, gown.keys)) & set(map(tuple, skin.keys))
@@ -49,11 +63,9 @@ def silhouette(cut, gown, skin, shoulder, hip, rim):
     if cut == 54:
         crossing = y[(abs(x) < 0.030) & (z > 0.01)]
         assert np.ptp(crossing) > 0.15
-    if cut in (35, 48, 49, 50, 51):
-        assert gown.points[:, 1].max() > shoulder + 0.29
-    if cut in (32, 34, 55):
+    if cut in (32, 34):
         cap = gown.points[gown.points[:, 1] > shoulder - 0.034]
-        assert np.ptp(cap[:, 0]) > (0.90 if cut == 55 else 0.59)
+        assert np.ptp(cap[:, 0]) > 0.59
     if cut in (36, 37):
         assert rim[:, 1].min() > hip * 0.69
     if cut in (31, 35, 48, 50, 54):
@@ -65,7 +77,8 @@ def check(body):
     main, bridal = Library("dresses-" + body), Library("bridal-" + body)
     layouts(bridal)
     assert bridal.joints == base.joints and np.array_equal(bridal.bind, base.bind)
-    assert set(bridal.meshes) == {f"{prefix}{n}" for prefix in ("dress", "dressTrim") for n in CUTS}
+    names = {f"{prefix}{n}" for prefix in ("dress", "dressTrim") for n in CUTS}
+    assert set(bridal.meshes) == names | {f"dressOrnament{n}" for n in ORNAMENTS}
     head = Part(base, "skin")
     hip, knee, shoulder = (-base.bind[base.joints.index(joint), 13]
                            for joint in ("thigh_r", "calf_r", "upperarm_r"))
@@ -86,6 +99,8 @@ def check(body):
         assert len(rim) >= 48 and rim[:, 1].max() < hip
         assert np.ptp(rim[:, 0]) > 0.35 and np.ptp(rim[:, 2]) > 0.22
         patterns.add(tuple(sorted(map(tuple, rim[:, :3]))))
+        if cut in ORNAMENTS:
+            ornament(cut, gown, Part(bridal, f"dressOrnament{cut}"), shoulder)
         silhouette(cut, gown, skin, shoulder, hip, rim)
         assert joined(skin, head) == 85
         if cut in (27, 49):

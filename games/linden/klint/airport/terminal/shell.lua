@@ -116,9 +116,9 @@ local function roof(k,w,d)
     if k.detail > 1 then return end
     for i = -3,3 do
         k:box(0,6.12,i*3,w,0.28,0.19,iron)
-        k:box(0,0.028,i*3,w,0.003,0.023,slate)
+        k:joint(0,0.029,i*3,w,0.023,0.5)
     end
-    for i = 1,w/3 do k:box(i*3-w/2,0.028,0,0.024,0.003,d,slate) end
+    for i = 1,w/3 do k:joint(i*3-w/2,0.029,0,0.024,d,0.5) end
 end
 
 local function plant(k)

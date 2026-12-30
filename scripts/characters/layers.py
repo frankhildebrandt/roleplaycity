@@ -16,7 +16,7 @@ from gltf import normals
 from layers_feet import legs
 from layers_mesh import Model, Patch, boundary, relax
 from layers_shoes import shoes
-from layers_sport import sport
+from layers_sport import available, sport
 from source import OUTPUT, PACK, Garment
 
 
@@ -138,10 +138,12 @@ def gloves(model):
     piece.export(model, "gloves")
 
 
-def textures(model):
+def textures(model, shins):
     """Keep only the UV islands used by exposed layer triangles, with the usual mip padding."""
     sample = 1120 + 75*2048 if model.gender == "male" else 738 + 1727*2048
-    corners = model.body.triangles[model.exposed, :, 1]
+    upper = model.points[model.faces, 1].mean(axis=1) > model.joints["pelvis"][1] + 0.150
+    exposed = model.exposed | (available(model, shins) & upper)
+    corners = model.body.triangles[exposed, :, 1]
     with TemporaryDirectory() as directory:
         mask = Path(directory) / "exposed.uv"
         model.body.uv[corners].astype("<f4").tofile(mask)
@@ -161,7 +163,7 @@ def bake(gender, height):
     sport(model, shins)
     model.library.save(OUTPUT / f"layers-{gender}.glb")
     if "--meshes-only" not in sys.argv:
-        textures(model)
+        textures(model, shins)
 
 
 if __name__ == "__main__":

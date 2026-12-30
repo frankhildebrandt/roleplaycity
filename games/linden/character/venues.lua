@@ -3,12 +3,13 @@ for _, site in ipairs(require("games.linden.klint.salons.sites")) do
     if site.service == "salon" then venues[#venues+1] = site end
 end
 for _, site in ipairs(require("games.linden.klint.stores")) do venues[#venues+1] = site end
+for _, site in ipairs(require("games.linden.klint.community.stores")) do venues[#venues+1] = site end
 
 for _, site in ipairs(require("games.linden.klint.airport.concessions")) do
     if site.service then venues[#venues+1] = site end
 end
 
--- Test the sales floor in the same local coordinates used for model placement.
+-- Test the sales floor and a workshop behind it in the same local coordinates used for model placement.
 return function(player)
     if (player.state.floor or 0) ~= 0 then return end
     for _, site in ipairs(venues) do
@@ -18,6 +19,7 @@ return function(player)
             local dx, dz = player.x - origin.x, player.z - origin.z
             local x = dx * math.cos(angle) - dz * math.sin(angle)
             local z = dx * math.sin(angle) + dz * math.cos(angle)
+            if site.workshop and site.workshop.covers(x, z) then return "tailor", site.workshop end
             local salon = site.service == "salon"
             if site.sales then
                 if site.sales(x, z) then return site.service, site end

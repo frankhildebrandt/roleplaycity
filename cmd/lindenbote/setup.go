@@ -10,7 +10,7 @@ import (
 	d "github.com/bwmarrin/discordgo"
 )
 
-// Only the operator's setup command can change the guild. It never grants a role to a member.
+// Set up the guild or its support rooms without assigning roles to members.
 func (b *bot) setup(g *d.Guild, onlySupport bool) error {
 	if err := b.teamRoles(g.Roles); err != nil {
 		return err
@@ -49,6 +49,21 @@ func supportRoom(r room) bool {
 		(r.parent == team && (r.name == "team" || r.name == "support-intern" || r.name == "Teambesprechung"))
 }
 
+// A managed or ambiguous role must never receive permissions by name.
+func roleID(roles []*d.Role, name string) (string, error) {
+	var id string
+	for _, role := range roles {
+		if role.Name != name {
+			continue
+		}
+		if role.Managed || id != "" || role.ID == "" {
+			return "", fmt.Errorf("Rolle %s ist nicht eindeutig oder wird extern verwaltet", name)
+		}
+		id = role.ID
+	}
+	return id, nil
+}
+
 func (b *bot) teamRoles(existing []*d.Role) error {
 	for _, team := range []struct {
 		name  string
@@ -57,15 +72,12 @@ func (b *bot) teamRoles(existing []*d.Role) error {
 		{leadership, 0xe7a44d}, {dev, 0x21b4aa}, {moderation, 0x7d91e5},
 		{staff, 0x8899a6}, {support, 0x36bc84},
 	} {
-		for _, role := range existing {
-			if role.Name == team.name {
-				if role.Managed || b.roles[role.Name] != "" {
-					return errors.New("Rolle ist nicht eindeutig")
-				}
-				b.roles[role.Name] = role.ID
-			}
+		id, err := roleID(existing, team.name)
+		if err != nil {
+			return err
 		}
-		if b.roles[team.name] != "" {
+		if id != "" {
+			b.roles[team.name] = id
 			continue
 		}
 		role, err := b.GuildRoleCreate(b.guild, &d.RoleParams{Name: team.name, Color: &team.color, Permissions: new(int64(0)), Hoist: new(true)})

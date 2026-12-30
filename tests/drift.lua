@@ -47,7 +47,8 @@ local function near(cell, x, z)
 end
 
 local total = {0, 0, 0}
-for _, at in ipairs({{57, 8}, {-3, -60}, {-108, 80}, {-65, -75}, {-2880, 0}, {-1920, 384}, {150, -70}}) do
+for _, at in ipairs({{57, 8}, {-3, -60}, {-108, 80}, {-65, -75}, {-2880, 0}, {-1920, 384}, {150, -70},
+                      {240, 11808}, {384, 12000}, {144, 12192}}) do
     local list, cell, frames = tile(at[1], at[2])
     assert(frames > 1 or #list == 0, "A tile grows at once")
     for _, item in ipairs(list) do

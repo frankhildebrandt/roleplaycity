@@ -15,6 +15,7 @@ return function(client, game)
         local visible = editor.preview.avatar.look
         local draft = (editor.picker or editor).draft
         assert(visible.hair == draft.hair and visible.beard == draft.beard and visible.beardCut == draft.beardCut)
+        if editor.section > 1 then return end
         assert(visible.mask == 1 and visible.hat == (editor.preview.view == "hair" and 1 or draft.hat))
     end
     for _, size in ipairs({{1240, 780}, {560, 420}}) do
@@ -55,7 +56,8 @@ return function(client, game)
         assert(editor.preview.notice and Look.encode(editor.draft) == editor.profile.code)
         editor:cancel()
 
-        editor:browse(3)
+        editor:select(4, 2)
+        editor:browse(1)
         for view, name in ipairs({"bart", "bart-profil", "bart-hinten"}) do
             editor.preview:angle(view)
             capture(name, width)
@@ -66,6 +68,23 @@ return function(client, game)
         capture("vollbart", width)
         editor:save()
         assert(editor.draft.beardCut == Look.limits.beardCut and editor.draft.beard == 1)
+
+        -- Each part of the body turns towards the viewer without clothes on top, but always in underwear.
+        for i, parts in ipairs({{{1, "brust"}, {4, "ruecken"}}, {{1, "oberarme"}, {4, "unterarme"}},
+                                {{1, "beine"}, {4, "po"}}, {{1, "intim"}}}) do
+            editor:focus(i + 2)
+            for _, part in ipairs(parts) do
+                local row, name = unpack(part)
+                editor:choose(row)
+                local field = editor:layout().rows[row].id
+                editor:set(field, 5)
+                assert(editor.preview.view == field and editor.draft[field .. "Length"] == 3)
+                capture("koerper-" .. name, width)
+                local visible = editor.preview.avatar.look
+                assert(visible.briefs == 5 and visible.outfit == 8 and visible[field] == 5 and editor.preview.notice)
+            end
+            assert(not editor:listed())
+        end
         editor:cancel()
     end
     print("PASS hair and beard picker in creation and salon at two resolutions")

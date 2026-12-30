@@ -56,7 +56,7 @@ local function fittingRoom(renderer, body)
     look.body, look.outfit, look.trousers, look.top, look.coatColor = body, 8, 3, 20, 30
     local code, count = Look.encode(look), 0
     editor:prepare(code)
-    editor.mode = "shop"
+    editor.mode = "tailor"
     for i, section in ipairs(Style) do
         if section[1][1] == "coat" then editor:select(5, i) end
     end

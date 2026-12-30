@@ -65,7 +65,7 @@ function KCPD.draw(g,cell,detail)
     end
     if detail>1 then return end
     for _,part in ipairs(tile(cell.x,cell.z).parts) do
-        if part.post then k:post(unpack(part)) else k:box(unpack(part)) end
+        k[part.kind or "box"](k,unpack(part))
     end
 end
 

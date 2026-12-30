@@ -33,14 +33,15 @@ end
 local thigh, shank, sole, turn = Rotation.new(), Rotation.new(), Rotation.new(), Rotation.new()
 
 -- Keep the knee over its own foot during a pivot. A high returning heel opens the thigh a little so the
--- knees can pass one another. Count the arch towards the limit on how far a free foot can point down.
+-- knees can pass one another. Crossed legs turn both knees inwards instead. Count the arch towards the
+-- limit on how far a free foot can point down.
 function Leg:solve(ankle, pelvis, inverse, offset)
     local pose = self.pose
     local hx, hy, hz = Rotation.apply(pelvis, self.hx, self.hy, self.hz)
     local x, z = ankle.x - hx, ankle.z - hz - self.depth
     local drop = self.height + hy + offset - ankle.y
-    local high = ankle.free * min(1, max(0, (0.57 - drop) * 4))
-    local kneeYaw = self.sign * (min(0.055, self.sign * ankle.knee) - 0.26 * high)
+    local high = ankle.free * min(1, max(0, (0.57 - drop) * 4)) * (1 - ankle.inward)
+    local kneeYaw = self.sign * (min(0.055 + ankle.inward, self.sign * ankle.knee) - 0.26 * high)
     local c, s = cos(kneeYaw), sin(kneeYaw)
     local lateral, forward = x * c - z * s, -(x * s + z * c)
     local vertical = sqrt(max(0, drop*drop + lateral*lateral - self.span^2))

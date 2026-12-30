@@ -24,12 +24,16 @@ class Samplers {
     void overcast(const std::array<SDL_GPUTexture*, 2>& billows);
     // The light that windows throw around them. Bind it for every pass, as all shaders of the scene name it.
     void shine(SDL_GPUTexture* windows) { world[14] = person[7] = {windows, clamp.get()}; }
+    // What presses on the ground around the camera, see StampMaps. It stays until the next call.
+    void ground(SDL_GPUTexture* stamps) { pressed = {stamps, clamp.get()}; }
+    const SDL_GPUTextureSamplerBinding& ground() const { return pressed; }
     // Single texels of a map without filtering.
     SDL_GPUTextureSamplerBinding texels(SDL_GPUTexture* map) const { return {map, raw.get()}; }
     const SDL_GPUTextureSamplerBinding& noise() const { return world[3]; }
     // The pictures of distant trees stay until the next call.
     void portray(SDL_GPUTexture* pictures) { portraits = pictures; }
-    void bind(SDL_GPURenderPass* pass, bool skin);
+    // Cards of distant trees and tiles that change their detail read the pictures where all other scenery reads the ground.
+    void bind(SDL_GPURenderPass* pass, bool skin, bool pictures);
     void diffuse(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
     void patterns(SDL_GPURenderPass* pass, SDL_GPUTexture* texture);
     void object(SDL_GPURenderPass* pass, const std::array<SDL_GPUTexture*, StaticModel::mapCount>& maps);
@@ -38,6 +42,7 @@ class Samplers {
     SamplerHandle tiled, clamp, raw, compare;
     TextureHandle white, empty;
     SDL_GPUTextureSamplerBinding world[16]{}, person[8]{};
+    SDL_GPUTextureSamplerBinding pressed{};
     SDL_GPUBuffer* grids[2]{};
     SDL_GPUTexture* current{};
     SDL_GPUTexture* sheet{};

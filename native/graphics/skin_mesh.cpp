@@ -1,12 +1,19 @@
 #include "rig.hpp"
 
+#include "arm_room.hpp"
+#include "cinch.hpp"
+#include "body_hair.hpp"
+#include "body_shape.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
+#include "hip_room.hpp"
 #include "jacket_fit.hpp"
 #include "jacket_fringe.hpp"
 #include "jacket_panel.hpp"
+#include "lap_fit.hpp"
 #include "shirt_fit.hpp"
 #include "skirt_fit.hpp"
+#include "strap_bed.hpp"
 #include "waist_fit.hpp"
 #include "torso_detail.hpp"
 #include "torso_shape.hpp"
@@ -46,10 +53,67 @@ void fitWaist(const cgltf_mesh& mesh, std::vector<float>& targets, int body,
     }
     rpc::flattenWaist(positions, body);
 }
+
+// Free panels store the height of the hip as their negative first coordinate. Other cloth returns zero.
+float pelvis(const std::vector<float>& uv) {
+    for (size_t i = 0; i < uv.size(); i += 2)
+        if (uv[i] < -0.75f) return -uv[i];
+    return 0;
+}
+
+// A short skirt covers no more than the kneecap. Free panels store the height of the knee as their negative second
+// coordinate.
+bool endsAtKnee(const std::vector<float>& positions, const std::vector<float>& uv) {
+    for (size_t i = 0; i < uv.size(); i += 2)
+        if (uv[i] < -0.75f && positions[i / 2 * 3 + 1] < -uv[i + 1] - 0.04f) return false;
+    return true;
+}
+
+// The free panels of a skirt keep their seated shape in the first morph. Faces never share that mesh. The next two
+// hold the same cloth around crossed legs, once for each leg, and the last one the share of the right leg.
+void layOnLap(std::array<std::vector<float>, 2 * rpc::morphCount>& deltas, const std::vector<float>& positions,
+              const std::vector<float>& normals, const std::vector<float>& uv, const rpc::LapFit& lap) {
+    for (size_t slot = 0; slot < 2 * rpc::morphCount - 1; ++slot) deltas[slot].resize(positions.size());
+    for (size_t i = 0; i < positions.size(); i += 3) {
+        if (uv[i / 3 * 2] >= -0.75f) continue;
+        const rpc::Offset point{positions[i], positions[i + 1], positions[i + 2]};
+        const rpc::Offset normal{normals[i], normals[i + 1], normals[i + 2]};
+        const auto keep = [&](size_t slot, const std::array<rpc::Offset, 2>& way) {
+            std::copy_n(&way[0].x, 3, &deltas[slot][i]);
+            std::copy_n(&way[1].x, 3, &deltas[slot + rpc::morphCount][i]);
+        };
+        const auto crossed = lap.crossed(point, normal);
+        keep(0, lap.at(point, normal));
+        keep(1, {crossed.right, crossed.rightTurn});
+        keep(2, {crossed.left, crossed.leftTurn});
+        deltas[3][i] = crossed.share;
+    }
+}
+
+// The share of both arms in one vertex sets a sleeve apart from the trunk.
+float armShare(const std::vector<float>& joints, const std::vector<float>& weights, size_t vertex, std::uint64_t arms) {
+    float share = 0;
+    for (size_t i = 4 * vertex; i < 4 * vertex + 4; ++i)
+        if (arms >> int(joints[i]) & 1) share += weights[i];
+    return share;
+}
+
+// Pull loose cloth in below a harness. Sleeves hang beside it and keep their shape.
+void gather(std::vector<float>& positions, std::vector<float>& normals, const std::vector<float>& joints,
+            const std::vector<float>& weights, const rpc::ShirtFit& fit) {
+    const auto before = positions, turned = normals;
+    fitField(positions, normals, *fit.cinch);
+    for (size_t i = 0; i < positions.size(); ++i) {
+        const float share = armShare(joints, weights, i / 3, fit.arms);
+        positions[i] += share * (before[i] - positions[i]);
+        normals[i] += share * (turned[i] - normals[i]);
+    }
+}
 } // namespace
 
 rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int jointCount,
-                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart) {
+                        const MorphChannels& channels, TorsoShape shape, ShirtFit fit, FigureShape figure, int pickPart,
+                        const Appliques& appliques, bool keepShape) {
     const auto& part = mesh.primitives[0];
     const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
     if (!base || !base->count || base->count > 65535 || part.type != cgltf_primitive_type_triangles ||
@@ -62,6 +126,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     };
     auto positions = unpack(base, base->count, cgltf_type_vec3);
     auto normals = read(cgltf_attribute_type_normal, cgltf_type_vec3);
+    std::vector<float> rest;
+    if (keepShape) rest = positions;
     auto uv = read(cgltf_attribute_type_texcoord, cgltf_type_vec2);
     std::vector<float> secondary;
     if (const auto* data = cgltf_find_accessor(&part, cgltf_attribute_type_texcoord, 1))
@@ -82,6 +148,8 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         }
         if (fit.jacket && name == "_FRINGE") fringe = unpack(attribute.data, base->count, cgltf_type_vec2);
     }
+    // The plain torso carries no detail. Without a mask the skin shader would flush it all over.
+    if (mask.empty() && mesh.name && std::string_view(mesh.name) == "torso17") mask.assign(positions.size(), 0.0f);
     auto weights = read(cgltf_attribute_type_weights, cgltf_type_vec4);
     auto joints = read(cgltf_attribute_type_joints, cgltf_type_vec4);
     if (std::any_of(joints.begin(), joints.end(), [=](float n) { return !(n >= 0 && n < jointCount); }))
@@ -90,8 +158,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (cgltf_accessor_unpack_indices(part.indices, indices.data(), 2, indices.size()) != indices.size() ||
         *std::max_element(indices.begin(), indices.end()) >= base->count)
         throw std::runtime_error("Invalid triangle indices");
+    clearAppliques(positions, indices, appliques);
+    const auto sewn = appliques.empty() ? std::vector<float>{} : positions;
+    std::pair<std::vector<float>, std::vector<float>> neutral;
+    if (fit.bed) neutral = {positions, normals};
     tuckShirt(positions, shape.body, fit, fit.armwear && looseWidth ? std::span(mask) : std::span<float>{});
     if (lining) jacketLining(positions, mask, shape.body);
+    const float hem = fit.over && looseWidth ? shirt::hemWidth(positions, {}, shape.body) : 0;
     if (fit.covered) fitWaist(mesh, targets, shape.body, positions, normals);
     for (size_t i = 0; i < targets.size(); ++i)
         if (targets[i] > 0) deform(positions, normals, part.targets[i], targets[i]);
@@ -115,10 +188,13 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (const TorsoField torso(shape); torso.open()) {
         const TorsoDetail detail(positions, indices, torso);
         detail.extend(normals, 3);
+        detail.extend(rest, 3);
         detail.extend(uv, 2);
         detail.extend(secondary, 2);
         detail.extend(mask, 3);
         detail.extend(fringe, 2);
+        detail.extend(neutral.first, 3);
+        detail.extend(neutral.second, 3);
         for (auto& delta : deltas)
             detail.extend(delta, 3);
         detail.rig(joints, weights);
@@ -128,11 +204,20 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     if (shape.body == 1 || shape.body == 2) {
         const FigureField field(shape.body, figure);
         if (fit.jacket) JacketFront(positions, indices).bind(positions, uv, field);
+        const float hip = pelvis(uv);
         if (uv[0] < -0.75f)
             fitField(positions, normals, SkirtField(field, -uv[0]));
         else
             fitField(positions, normals, field);
+        if (hip > 0) {
+            if (!fit.lap) seat = std::make_unique<LapFit>(shape.body, hip, field, fit.build, fit.underlay, positions, uv,
+                                                          indices);
+            aboveKnee = endsAtKnee(positions, uv);
+            layOnLap(deltas, positions, normals, uv, fit.lap ? *fit.lap : *seat);
+        }
     }
+    if (fit.harness && !fit.bed) grip = std::make_unique<Cinch>(shape.body, positions, indices);
+    if (fit.cinch) gather(positions, normals, joints, weights, fit);
     if (lining) panel = std::make_unique<JacketPanel>(shape.body, positions, indices);
     if (fit.jacket && fit.allowance > 0) {
         JacketPanel drape(shape.body, positions, indices, true);
@@ -144,12 +229,36 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
         }
         fitField(positions, normals, drape);
     }
+    if (fit.shirt && fit.sleeve < 0) shoulder = std::make_unique<ArmRoom>(shape.body, positions, indices);
+    if (fit.jacket && fit.shoulders) {
+        ArmRoom room(shape.body, positions, indices, true);
+        room.settle(*fit.shoulders);
+        fitField(positions, normals, room);
+    }
+    if (fit.trousers) outline = std::make_unique<HipRoom>(shape.body, positions, indices, false, uv[0] < -0.75f);
+    if (fit.jacket && fit.over) {
+        HipRoom room(shape.body, positions, indices, true);
+        room.settle(*fit.over);
+        fitField(positions, normals, room);
+        if (hem > 0 && room.side() > 0) looseWidth = hem + room.side();
+    }
     if (!fringe.empty()) hangFringe(positions, uv, fringe, normals);
+    if (fit.bed) fit.bed->settle(positions, normals, neutral.first, neutral.second, uv);
+    if (fit.silhouette) {
+        outer = {positions, {}, {}, indices};
+        for (size_t i = 0; i < weights.size() / 4; ++i) outer.arm.push_back(armShare(joints, weights, i, fit.arms));
+        for (size_t i = 0; i < secondary.size(); i += 2)
+            outer.relief.push_back(secondary[i] >= 0.5f && secondary[i] < 4.5f ? 1.0f : 0.6f);
+    }
+    layAppliques({positions, normals, uv, secondary, mask, light, joints, weights, deltas, indices}, sewn, appliques);
     if (mask.empty() && !light.empty()) mask.resize(positions.size(), 1.0f);
     std::vector<Color> colors;
     colors.reserve(mask.size() / 3);
     for (size_t i = 0; i < mask.size(); i += 3)
         colors.push_back(ColorFromNormalized({mask[i], mask[i + 1], mask[i + 2], light.empty() ? 1 : light[i / 3]}));
+
+    if (keepShape)
+        source.reset(new BodyShape{std::move(rest), positions, normals, joints, weights, indices});
 
 #ifdef RPC_GPU
     Mesh gpu{};
@@ -162,23 +271,50 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     gpu.texcoords2 = secondary.empty() ? nullptr : secondary.data();
     gpu.colors = colors.empty() ? nullptr : &colors.front().r;
     gpu.boneWeights = weights.data();
+    upload(gpu, joints, indices, deltas);
+    if (pickPart >= 0) {
+        pickData.reset(new Picking{shape.body, pickPart, std::move(positions), std::move(uv),
+                                   std::move(joints), std::move(weights), std::move(indices)});
+    }
+}
+
+// Tufts have no targets of their own. Their roots already sit on the finished figure.
+rpc::SkinMesh::SkinMesh(hair::Tufts& tufts, std::vector<unsigned short>& indices) {
+    if (tufts.positions.empty() || tufts.size() > 65535) throw std::runtime_error("Unsupported number of hairs");
 #ifdef RPC_GPU
-    gpu.indices = indices.data();
-    buffer = rpc::gpu::MeshBuffer(gpu, joints, deltas);
+    Mesh gpu{};
+#endif
+    gpu.vertexCount = static_cast<int>(tufts.size());
+    gpu.triangleCount = static_cast<int>(indices.size() / 3);
+    gpu.vertices = tufts.positions.data();
+    gpu.normals = tufts.normals.data();
+    gpu.texcoords = tufts.uv.data();
+    gpu.texcoords2 = tufts.tangents.data();
+    gpu.colors = &tufts.colors.front().r;
+    gpu.boneWeights = tufts.weights.data();
+    upload(gpu, tufts.joints, indices, {});
+}
+
+// Borrow the arrays only until the buffers are filled.
+void rpc::SkinMesh::upload(Mesh& data, std::vector<float>& joints, std::vector<unsigned short>& indices,
+                           const std::array<std::vector<float>, 2 * morphCount>& deltas) {
+#ifdef RPC_GPU
+    data.indices = indices.data();
+    buffer = rpc::gpu::MeshBuffer(data, joints, deltas);
 #else
     std::vector<unsigned char> bones(joints.begin(), joints.end());
-    gpu.boneIndices = bones.data();
+    data.boneIndices = bones.data();
     // DrawMesh selects indexed rendering by the presence of the CPU index buffer.
-    gpu.indices = static_cast<unsigned short*>(MemAlloc(indices.size() * sizeof(unsigned short)));
-    if (!gpu.indices) throw std::bad_alloc();
-    std::copy(indices.begin(), indices.end(), gpu.indices);
-    UploadMesh(&gpu, false);
-    gpu.vertices = gpu.normals = gpu.texcoords = gpu.texcoords2 = gpu.boneWeights = nullptr;
-    gpu.boneIndices = nullptr;
-    gpu.colors = nullptr;
+    data.indices = static_cast<unsigned short*>(MemAlloc(indices.size() * sizeof(unsigned short)));
+    if (!data.indices) throw std::bad_alloc();
+    std::copy(indices.begin(), indices.end(), data.indices);
+    UploadMesh(&data, false);
+    data.vertices = data.normals = data.texcoords = data.texcoords2 = data.boneWeights = nullptr;
+    data.boneIndices = nullptr;
+    data.colors = nullptr;
     // The element buffer uses no vertex attribute. Slot 6 is available alongside 9 through 15.
     constexpr std::array<unsigned int, 2 * morphCount> slots{9, 10, 11, 12, 13, 14, 15, 6};
-    rlEnableVertexArray(gpu.vaoId);
+    rlEnableVertexArray(data.vaoId);
     for (size_t i = 0; i < buffers.size(); ++i) {
         if (deltas[i].empty()) continue;
         const auto slot = slots[i];
@@ -189,10 +325,6 @@ rpc::SkinMesh::SkinMesh(const cgltf_mesh& mesh, std::vector<float> targets, int 
     rlDisableVertexArray();
     rlDisableVertexBuffer();
 #endif
-    if (pickPart >= 0) {
-        pickData.reset(new Picking{shape.body, pickPart, std::move(positions), std::move(uv),
-                                   std::move(joints), std::move(weights), std::move(indices)});
-    }
 }
 
 #ifdef RPC_GPU

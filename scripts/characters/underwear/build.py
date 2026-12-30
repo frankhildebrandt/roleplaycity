@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dresses.pack import compact
 from layers_mesh import Model
 from source import OUTPUT
-from underwear import bras, briefs, finish, hems, mannequin, notions, shifts, waist, weights
+from underwear import bras, briefs, finish, hems, mannequin, notions, shifts, ties, waist, weights
 from underwear.block import Block
 from underwear.panels import CLOTH, LEGS
 
@@ -22,7 +22,7 @@ def pack(library):
         start, length = view["byteOffset"], view["byteLength"]
         if not any(data[start:start + length]):
             blank.append((view, length))
-    longest, size = max(blank, key=lambda item: item[1])
+    longest, size = max(blank, key=lambda item: item[1], default=(None, 0))
     for view, _ in blank:
         view["byteOffset"], view["byteLength"] = longest["byteOffset"], size
     compact(library)
@@ -47,6 +47,8 @@ def bake(gender, height, output, collection=False):
         finish.skin(piece, model, f"torso{index}")
         notions.attach(piece, cut.style)
         finish.garment(piece, model, f"bra{index}")
+        if cut.style in bras.HALTERS:
+            ties.tie(piece, block).export(f"braTrim{index}")
     for index, cut in (shifts.BOTTOMS if collection else briefs.CUTS).items():
         piece = block.piece(block.legs)
         weights.stride(piece, block)
@@ -64,6 +66,7 @@ def bake(gender, height, output, collection=False):
         hems.garment(piece, model, f"briefs{index}")
     if not collection:
         mannequin.export(block)
+        mannequin.export_bare(block)
         waist.export(block)
     prefix = "underwear-shifts" if collection else "underwear"
     path = output / f"{prefix}-{gender}.glb"

@@ -1,4 +1,5 @@
 local Fixture = require("tests.economy.fixture")
+local Holdings = require("tests.holdings")
 local Money = require("games.linden.economy.money")
 local Goods = require("games.linden.economy.goods")
 local Record = require("games.linden.economy.record")
@@ -8,7 +9,7 @@ local f = Fixture.new()
 local p, inbox = f:join(1, "Nora", true)
 f:send(p, "econ view")
 assert(not inbox.economy)
-assert(Game.characters.request(f.sim, p, "start 25 " .. p.state.look .. " Nora Nord") == "saved")
+assert(Holdings.start(f.sim, p, "start 25 " .. p.state.look .. " Nora Nord") == "saved")
 p = f.sim.players[1]
 local observer, outside = f:join(2, "Emil")
 assert(not inbox.economy and not outside.economy)
@@ -84,7 +85,7 @@ f:action(p, "move locker pack water", "moved")
 assert(not p.economy.locker.water and p.economy.pack.water == 1)
 local balances = p.economy
 p.resetGranted = true
-assert(Game.characters.request(f.sim, p, "reset 32 " .. p.state.look .. " Lea Hafen") == "reset")
+assert(Game.characters.request(f.sim, p, "reset 32 " .. Holdings.basic(p.state.look) .. " Lea Hafen") == "reset")
 p = f.sim.players[p.id]
 assert(not p.economy.pack and not p.economy.locker and p.economy.cash == balances.cash)
 assert(p.economy.bank == balances.bank and p.economy.online == balances.online)

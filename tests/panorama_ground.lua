@@ -1,5 +1,4 @@
 local Canopy = require("games.linden.scenery.nature.canopy")
-local Portraits = require("games.linden.scenery.nature.portraits")
 local Species = require("games.linden.scenery.nature.species")
 local Island = require("games.linden.island")
 local surface = require("games.linden.scenery.patch_height")
@@ -23,7 +22,7 @@ local function trees()
                 if item.species then
                     local seen = trunks[item.x]
                     assert(seen.z == item.z and seen.h == item.h and seen.yaw == item.yaw)
-                    assert(seen.layer == Portraits.layer(Species[item.species], item.variant))
+                    assert(seen.layer == Species.picture(Species[item.species], item.variant))
                     trunks[item.x], total = nil, total + 1
                 end
             end

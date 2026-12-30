@@ -2,9 +2,8 @@
 
 Alle elf Schnitte gibt es für beide erwachsenen Körper. In der [Anprobe](schichten.md)
 kannst du die Gruppe unter **Stil** wählen, mit **Ganzkörper** den vollständigen
-Look prüfen und mit **Esc** zurückgehen. **Mitnehmen** im Laden schaltet die
-Auswahl für die Garderobe unter **I** frei. Alle Teile kosten wie die übrige
-[Kleidung](wirtschaft.md) **0**. Bargeld und Konto bleiben unverändert.
+Look prüfen und mit **Esc** zurückgehen. Der [Schneider](kleidung.md#beim-schneider) näht alle
+elf Schnitte. Fertige Stücke liegen unter **I** im Kleiderschrank.
 
 ## Gassenlot · Hosen → Kiez
 
@@ -70,7 +69,7 @@ Fremdlogos oder kopierten Produktmodelle.
 
 Die [Feldbreiten](../games/linden/character/details.lua) bleiben gleich.
 `bottom` nutzt mit 64 den letzten der 64 Werte, `shorts` sechs von 16 und
-`costume` 23 von 64. Die [Besitzbits](../games/linden/character/ownership.lua)
+`costume` 23 von 64. Die früheren Besitzbits
 behalten ihre Position. Die alten Doppelhosen 4 und 17 stehen weiter für
 Laufshorts über Radlerhose bzw. Streetshorts über Laufleggings. Nur diese beiden
 Kombinationen vererben beim Aufteilen Schnitt, Farbe und Druck. Weil sie in der

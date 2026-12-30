@@ -4,7 +4,8 @@ local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
 local Game = require("games.linden")
 local Look = require("games.linden.character.look")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
+local legacy = require("tests.legacy")
 local Save = require("games.linden.character.save")
 assert(Game.profile == Save)
 
@@ -54,7 +55,7 @@ end
 local function reset()
     local store = memory()
     local old = Save.encode(registered(Game.spawn(1, "Jule")))
-    store.records.Jule = old:gsub("^linden5 %S+ %- 1 0 0 ", "linden1 ")
+    store.records.Jule = legacy(old, 1)
     assert(store.records.Jule:match("^linden1 "))
     local sim = Simulation.new(Game, store)
     local player = assert(sim:join(1, "Jule"))
@@ -84,9 +85,9 @@ local function reconnect()
     assert(p.restored and p.created == false and not p.characterName)
     registered(p)
     local outfit = Look.neutral()
-    p.wardrobe = Ownership.initial(Look.encode(outfit))
+    p.closet = Holdings.initial(Look.encode(outfit))
     outfit.hat = 2
-    p.wardrobe, p.state.look = Ownership.add(p.wardrobe, outfit), Look.encode(outfit)
+    p.closet, p.state.look = Holdings.add(p.closet, outfit), Look.encode(outfit)
     assert(sim:action(p, "travel:kap"))
     p.state.mode, p.state.wave, p.state.device = 3, 1, 2
     p.number, p.contacts, p.call, p.move = "private", {private = true}, "private", {x = 1, z = 0}
@@ -99,11 +100,11 @@ local function reconnect()
     local back = assert(sim:join(8, name))
     assert(back.restored and back.created and back.characterName == p.characterName and back.characterAge == 32)
     assert(back.x == p.x and back.z == p.z and back.yaw == p.yaw and back.state.mode == 3)
-    assert(back.wardrobe == p.wardrobe and back.state.look == p.state.look)
+    assert(Holdings.same(back.closet, p.closet) and back.state.look == p.state.look)
     assert(not back.number and not back.contacts and not back.call and not back.move)
     assert(back.state.wave == 0 and not back.state.device and back.speed == 0)
     assert(Protocol.readSnapshot(Protocol.snapshot(sim, back), Game).players[back.id])
-    assert(not Protocol.snapshot(sim, back):find(back.wardrobe, 1, true))
+    assert(not Protocol.snapshot(sim, back):find(back.closet[1].name, 1, true))
     back.x = back.x + 0.1
     assert(sim:flush() and store.records[name] == Save.encode(back))
 end
@@ -128,6 +129,25 @@ local function seating()
     back = assert(sim:join(2, "Anna"))
     assert(not back.state.sitting and not back.standing and not sim.world:blocked(back.x, back.z, Game.radius))
     assert((other.x - back.x)^2 + (other.z - back.z)^2 < 3^2)
+end
+
+-- A chosen way of sitting survives a new session. Automatic leaves the record as it was.
+local function crossing()
+    local sim = Simulation.new(Game)
+    local p = registered(Game.spawn(1, "Mila"))
+    local plain = assert(Save.encode(p))
+    for seat = 2, 3 do
+        p.state.legPose = seat
+        local record, back = assert(Save.encode(p)), Game.spawn(1, "Mila")
+        assert(record == "linden8 " .. seat .. " " .. plain)
+        assert(Save.restore(sim.world, back, {}, record, Game.radius) and back.state.legPose == seat)
+        assert(Save.encode(back) == record)
+    end
+    assert(not Save.restore(sim.world, Game.spawn(1, "Mila"), {}, "linden8 4 " .. plain, Game.radius))
+    p.state.legPose = 4
+    assert(not Save.encode(p))
+    p.state.legPose = nil
+    assert(Save.encode(p) == plain)
 end
 
 local function positions()
@@ -211,12 +231,12 @@ local function malformed()
     local store = memory()
     local sim = Simulation.new(Game, store)
     local p = registered(Game.spawn(1, "Mila"))
-    local data = assert(Save.encode(p)):gsub("^linden5 %S+ %- 1 0 ", "linden2 ")
+    local data = legacy(assert(Save.encode(p)), 2)
     assert(data:match("^linden2 "))
     for _, bad in ipairs({
         "return {created=true}", data:sub(1, -2), data .. "extra", data:gsub("linden2", "linden3"),
         data:gsub("linden2 0", "linden2 2"), data:gsub("linden2 0 %S+", "linden2 0 " .. string.rep("_", 29)),
-        data:gsub(" %x+ 2 0", " ff 2 0"),
+        data:gsub(" %x+ 2 0", " zz 2 0"),
         data:gsub(" 2 0\n", " 4 0\n"), data:gsub("\n%-0.5 ", "\n1e999 "), (data:gsub("32 Jule", "17 Jule")),
     }) do
         assert(not Save.restore(sim.world, Game.spawn(1, "Mila"), {}, bad, Game.radius))
@@ -232,6 +252,7 @@ files()
 reset()
 reconnect()
 seating()
+crossing()
 positions()
 streets()
 checkpoints()

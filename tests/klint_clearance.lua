@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Collision = require("games.linden.vehicles.collision")
@@ -9,7 +10,7 @@ local world = sim.world
 local function passenger(id, name)
     local p = assert(sim:join(id, name))
     Game.characters.join(p)
-    assert(Game.characters.request(sim, p, "start 28 "..p.state.look.." Taylor Price") == "saved")
+    assert(Holdings.start(sim, p, "start 28 "..p.state.look.." Taylor Price") == "saved")
     return sim.players[id]
 end
 
@@ -73,7 +74,7 @@ approach(84,13080.9)
 approach(59.85,13080.9)
 walk(160,-1)
 assert(guest.z>13073 and guest.z<13073.7,guest.z)
-assert(not sim:action(guest,"use") and not sim:action(guest,"travel:kai"))
+assert(not sim:action(guest,"use") and not sim:action(guest,"travel:klint"))
 position(agent,60.85,13071.5)
 local gate = assert(world:nearDoor(agent,Game.reach))
 assert(gate.checkpoint and sim:action(agent,"use") and world.open[gate.id])
@@ -101,7 +102,8 @@ assert(world.open[gate.id])
 approach(59.85,13059)
 approach(84,13059)
 approach(84,13052)
-assert(sim:action(guest,"travel:kai") and guest.z<10)
+assert(not sim:action(guest,"travel:kai"))
+assert(sim:action(guest,"travel:klint") and guest.z<11600)
 
 -- Even an open exit cannot release a visitor who has not been admitted.
 position(guest,84,13052)

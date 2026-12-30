@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Permissions = require("engine.permissions")
@@ -13,7 +14,7 @@ end
 local function create(sim,id,name)
     local p = assert(sim:join(id,name))
     Game.characters.join(p)
-    local line = "start 28 "..p.state.look.." Marlene Holt"
+    local line = "start 28 "..Holdings.basic(p.state.look).." Marlene Holt"
     assert(Game.characters.request(sim,p,line) == "saved",name)
     return sim.players[id]
 end
@@ -49,7 +50,7 @@ sim:leave(2)
 sim = Simulation.new(Game,store)
 local p = assert(sim:join(11,"Replacement"))
 assert(p.restored and p.x == 92.03 and p.z == 13092.47 and p.yaw == 0.41)
-assert(not Game.action(sim.world,p,sim.players,"travel:kai"))
+assert(not Game.action(sim.world,p,sim.players,"travel:klint"))
 
 -- Neither rank nor access to the admin menu implies control of security doors.
 local function door(x,z,dx,dz)
@@ -72,7 +73,7 @@ local function door(x,z,dx,dz)
     assert(Game.action(sim.world,p,sim.players,"use"))
     Game.updateDoors(sim.world,sim.players,1,Game.radius)
     assert(sim.world:blocked(x,z,Game.radius))
-    assert(not Game.action(sim.world,p,sim.players,"travel:kai"))
+    assert(not Game.action(sim.world,p,sim.players,"travel:klint"))
 end
 
 door(57,13080.9,1.1,0)
@@ -110,7 +111,7 @@ sim = Simulation.new(Game,store)
 p = assert(sim:join(1,"Replacement"))
 assert(p.x == 0 and p.z == 6 and p.created)
 p.resetGranted,p.teamRoles,p.whitelisted = true,{team=true},true
-local action = "reset 32 "..p.state.look.." Ava Reed"
+local action = "reset 32 "..Holdings.basic(p.state.look).." Ava Reed"
 assert(Game.characters.request(sim,p,action) == "reset")
 p = sim.players[1]
 assert(p.x == 79.25 and p.z == 13086 and p.resetUsed and p.teamRoles.team and not p.whitelisted)

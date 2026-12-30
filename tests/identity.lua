@@ -41,10 +41,18 @@ local neutral, released = Look.neutral(), 68
 local oldWidth = {dress = 64, bra = 64, briefs = 64, top = 128, bottom = 128, coat = 192,
                   skirt = 32, belt = 32, headwear = 64, eyewear = 64}
 local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
-local spacious = {shoeCut = 256, neck = 16, dressGraphic = 1, boxerPattern = 1, shoePattern = 1}
+local spacious = {shoeCut = 256, briefs = 128, bra = 128, dress = 128, top = 256, bottom = 256, coat = 256, neck = 16, dressGraphic = 1, boxerPattern = 1, shoePattern = 1,
+                  braLift = 1, braGather = 1, corsetFit = 1, bustGap = 3,
+                  hairDye = 1, tipDye = 1, beardDye = 1, browDye = 1, eyeStyle = 1, lipstick = 8, eyeshadow = 8}
+for _, key in ipairs(require("games.linden.character.body_hair").fields) do spacious[key] = 1 end
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
+for _, key in ipairs(require("games.linden.character.materials").fields) do spacious[key] = 1 end
+for _, key in ipairs(require("games.linden.character.collection").layers) do spacious[key] = 1 end
+local Materials = require("games.linden.character.materials")
 for i, field in ipairs(Look.fields) do
-    assert(installed[field], field)
+    local cover = Materials.lined[field]
+    local legacy = cover and not Materials.foundation[cover.slot]
+    assert((installed[field] == true) == (not legacy), field)
     local draft = Look.neutral()
     for v = 1, Look.limits[field] do
         draft[field] = v
@@ -58,7 +66,8 @@ for i, field in ipairs(Look.fields) do
         if i > released and v ~= neutral[field] then expected = expected + i - released end
         local latest = previous[field] and v > previous[field]
         local island = oldWidth[field] and v > oldWidth[field]
-        if spacious[field] and v > spacious[field] then
+        local open = spacious[field] and (field == "bustGap" and v ~= spacious[field] or field ~= "bustGap" and v > spacious[field])
+        if open then
             assert(code:sub(30, 30) == require("games.linden.symbols")[54] and #code <= Details.longest, field)
         elseif island then
             local prefix = require("games.linden.symbols")[field == "coat" and 55 or 56]
@@ -70,7 +79,7 @@ for i, field in ipairs(Look.fields) do
         elseif (i <= 138 or v == neutral[field]) and v <= (Torso.legacy[field] or 64) then
             assert(#code + 3 == expected, field)
         end
-        assert(#Game.state.encode(me.state) == #code + 3 and #code <= (spacious[field] and Details.longest or (island or latest) and 134 or 127), field)
+        assert(#Game.state.encode(me.state) == #code + 3 and #code <= (open and Details.longest or (island or latest) and 134 or 127), field)
     end
     for _, invalid in ipairs({0, 1 + 0.5 / (Torso.scale[field] or 1), Look.limits[field] + 1}) do
         draft[field] = invalid

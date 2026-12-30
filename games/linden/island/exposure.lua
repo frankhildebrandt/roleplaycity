@@ -1,4 +1,5 @@
 local Atlas = require("games.linden.island.atlas")
+local Ferry = require("games.linden.klint.ferry")
 local Water = require("games.linden.island.water")
 local shore = require("games.linden.island.shore")
 local min, max, floor, sqrt = math.min, math.max, math.floor, math.sqrt
@@ -35,10 +36,13 @@ local function fetch(x, z)
     return sum / (rays * reach)
 end
 
+-- Breakwaters shelter the two ports and the landings of the ferry.
 local function harbour(x, z)
     local open = 1
-    for _, port in ipairs(Atlas.ports) do
-        open = min(open, fade(80, 260, sqrt((x - port.x)^2 + (z - port.z)^2)))
+    for _, ports in ipairs({Atlas.ports, Ferry}) do
+        for _, port in ipairs(ports) do
+            open = min(open, fade(80, 260, sqrt((x - port.x)^2 + (z - port.z)^2)))
+        end
     end
     return open
 end

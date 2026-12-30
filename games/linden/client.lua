@@ -1,8 +1,12 @@
+local Chase = require("games.linden.vehicles.chase")
 local Chassis = require("games.linden.vehicles.chassis")
+local Seating = require("games.linden.vehicles.seating")
 local Atlas = require("games.linden.island.atlas")
 local venue = require("games.linden.character.venues")
 local ladderCamera = require("games.linden.walkways.camera")
 local Game = require("games.linden")
+local Gamepad = require("games.linden.gamepad")
+local Combat = require("games.linden.combat.control")
 local WaterView = require("games.linden.diving.view")
 
 local function arrive(camera, player)
@@ -43,7 +47,38 @@ local function steady(motion)
             ground = motion.ground}
 end
 
+-- Follow a sliding car on its way and give speed more room. Only the change of the swing turns the camera, so the mouse
+-- keeps its say.
+local function chase(camera, car)
+    local swing = camera.first and 0 or Chase.swing(car)
+    camera.yaw = (camera.yaw + swing - (camera.swing or 0)) % (2 * math.pi)
+    camera.swing = swing
+    local fall
+    camera.widen, fall = Chase.pull(car)
+    camera.extra = camera.extra + fall
+end
+
+-- Look at the middle of the body, which stays steady while a car rolls over its roof.
+local function middle(car)
+    if not car.tumbling then return {x = car.x, z = car.z, ground = Chassis.bodyY(car)} end
+    local half = car.spec.height / 2
+    local x, y, z = Chassis.mount(car, car.pitch, car.roll, 0, half, 0)
+    return {x = x, z = z, ground = y - half}
+end
+
+-- Look out of the own seat while the car rolls over.
+local function head(car, seat, height)
+    local place = Seating.place(car, seat)
+    local x, y, z = Chassis.mount(car, car.pitch, car.roll, place.x, place.y + height, place.z)
+    return {x = x, z = z, ground = y - height}
+end
+
 -- Move with the seated avatar. Apply the turn incrementally so mouse input stays responsive.
+-- From outside the camera follows the car, while the person turns around to get in.
+local function heading(camera, motion)
+    return motion.passage and not camera.first and motion.passage.car.yaw or motion.yaw
+end
+
 local function viewpoint(camera, player, avatar)
     local motion = avatar.motion
     if camera.lastX and (camera.lastX - player.x)^2 + (camera.lastZ - player.z)^2 > 12^2 then
@@ -52,19 +87,21 @@ local function viewpoint(camera, player, avatar)
         approach(camera, motion)
     end
     camera.lastX, camera.lastZ = player.x, player.z
-    camera.submerged, camera.sight = nil, nil
+    camera.submerged, camera.sight, camera.widen = nil, nil, nil
+    Combat.shoulder(camera, player.state, clock.now())
     if player.state.car then
+        local yaw = heading(camera, motion)
         if camera.car ~= player.state.car or camera.lastFirst ~= camera.first then
-            camera.yaw, camera.pitch = -motion.yaw, camera.first and 0.035 or 0.22
+            camera.yaw, camera.pitch, camera.swing = -yaw, camera.first and 0.035 or 0.22, nil
             camera.approach = nil
-        else
-            camera.yaw = (camera.yaw + camera.driverYaw - motion.yaw) % (2 * math.pi)
+        elseif not (motion.vehicle and motion.vehicle.tumbling) then
+            camera.yaw = (camera.yaw + camera.driverYaw - yaw) % (2 * math.pi)
         end
-        camera.driverYaw, camera.car = motion.yaw, player.state.car
+        camera.driverYaw, camera.car = yaw, player.state.car
         local car = motion.vehicle
         camera.lastFirst, camera.seated = camera.first, nil
         camera.extra, camera.rise = 2.8, 1.95
-        camera.height = 1.28
+        camera.height = motion.passage and motion.eyeY or 1.28
         if car and car.spec.cycle then
             camera.height, camera.extra = motion.eyeY, 1.1
             if camera.first and motion.eyeX then
@@ -75,8 +112,13 @@ local function viewpoint(camera, player, avatar)
             camera.height = math.max(1.28, spec.height*0.88)
             camera.extra = 2.8 + math.max(0, spec.halfLength-2)*1.7
             camera.rise = math.max(1.95, spec.height + 0.3)
-            return {x = car.x, z = car.z, ground = Chassis.bodyY(car)}
+            chase(camera, car)
+            return middle(car)
+        elseif car and car.tumbling then
+            chase(camera, car)
+            return head(car, player.state.seat, camera.height)
         end
+        if car then chase(camera, car) end
         return motion
     end
     camera.car, camera.extra, camera.rise = nil, nil, nil
@@ -97,6 +139,19 @@ local function viewpoint(camera, player, avatar)
     camera.height, camera.lastFirst = motion.eyeY, camera.first
     if motion.swimming then return WaterView.anchor(camera, motion, player) end
     return steady(motion)
+end
+
+-- Tell the gamepad what its buttons mean right now.
+local function handheld(client, dt)
+    local session = client.session
+    local me = session.players[session.id]
+    local modal = not me or not me.state or session.closed or session.inbox and session.inbox.paused
+        or client.hud and client.hud.device
+    for _, view in ipairs({"settings", "gestures", "editor"}) do modal = modal or client[view] and client[view].active end
+    if modal or client.photos and client.photos.mode then return Gamepad.update("menu", nil, dt) end
+    local car = me.state.car and client.world.vehicles and client.world.vehicles.list[me.state.car]
+    if car and car.driver == me.id then return Gamepad.update("wheel", car, dt) end
+    Gamepad.update("foot", nil, dt)
 end
 
 return {
@@ -130,7 +185,7 @@ return {
     vision = require("games.linden.influence.vision"),
     scenery = require("games.linden.scenery"),
     avatar = require("games.linden.avatar"),
-    controls = require("games.linden.controls"),
+    controls = require("games.linden.controls"), handheld = handheld,
     shadowSize = 2048,
     fov = 58, sky = 0x6ab2de, horizon = 0xf6e8d0, sun = {-0.68, 1, 0.76}, farPlane = 7000,
 }

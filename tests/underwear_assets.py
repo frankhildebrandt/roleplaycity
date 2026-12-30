@@ -6,12 +6,14 @@ import numpy as np
 
 import underwear_cuts
 from tattoo_layers import Part, anchors, joined
+from tops_relief import ties
 from underwear_mannequin import Mannequin
 from wardrobe_assets import ASSETS, Library
 from layers_mesh import boundary
 
 
 BRAS = (*range(2, 17), *range(18, 24))
+HALTERS = (11, 21)
 BRIEFS = range(2, 19)
 LOOSE = (3, 11, 13)
 SHIFT_BRAS = range(24, 27)
@@ -133,7 +135,9 @@ def check(body, stream):
     base, layers, library = map(Library, (body, "layers-" + body, "underwear-" + body))
     assert base.joints == library.joints and np.array_equal(base.bind, library.bind)
     parts = {name: Part(library, name) for name in library.meshes if name not in ("torso17", "inkLining")}
-    assert len(parts) == 2 * len(BRAS) + 3 * len(BRIEFS) + 1 + len(BRIDGES)
+    trims = {name: parts.pop(name) for name in list(parts) if "Trim" in name}
+    assert set(trims) == {f"braTrim{index}" for index in HALTERS}
+    assert len(parts) == 2 * len(BRAS) + 3 * len(BRIEFS) + 1 + len(BRIDGES) + 1
     atlas(library, parts, body)
     roles = set()
     for name, part in parts.items():
@@ -171,11 +175,20 @@ def check(body, stream):
     form.profile(shoulder)
     studio(stream, base, layers, parts, shoulder)
     necklines(parts, shoulder)
+    for name, trim in trims.items():
+        shapes(library, name, trim)
+        ties(trim, shoulder)
     underwear_cuts.bras(parts, shoulder)
     underwear_cuts.briefs(parts, hip)
     underwear_cuts.shifts(parts, shoulder, hip)
     outline = border(form, parts["arms"])
     tops = [{(b, a) for a, b in outline if a not in head}]
+    bare = parts["torsoBare"]
+    assert border(bare, parts["arms"]) == outline
+    assert joined(bare, parts["arms"]) == 58
+    assert all(joined(bare, waist) == 59 for waist in bridges + [parts[f"waist{i}"] for i in briefs])
+    assert len(border(bare, parts["arms"], fitted=True)) == 140
+    bare.check_atlas()
     bottoms = []
     fitted_waists = [{(b, a) for a, b in border(part, fitted=True)} for part in bridges]
     fitted_form = border(form, parts["arms"], fitted=True)

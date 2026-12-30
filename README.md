@@ -42,13 +42,13 @@ Oben rechts erscheinen [Statushinweise](docs/wirtschaft.md) nur bei Bedarf. Hung
 
 Mit **Tab** öffnest du die [Inselkarte](docs/insel.md). Unter **Gebäude** findest du [die begehbaren Ziele](docs/insel.md#gebäude-auf-lindenholm). Wähle eines aus und drücke **Eingabe**. Vom Ankunftspunkt aus gehst du mit **W** zum Eingang. Mit **E** setzt du dich oder öffnest eine Tür. Öffentliche Türen reagieren auf den Weg zur Schwelle. Durchgänge bleiben offen, solange jemand darin steht.
 
-Unter **[RP-Orte](docs/rp-orte.md)** findet ihr 45 Treffpunkte in neun Gruppen. **Q/E** wechselt die Gruppe, **↑ ↓** den Ort. Für eine erste Szene reist gemeinsam zu **Radio Nullwelle** im Westhafen. Ein Gast will nur hinter verschlossener Tür sprechen. Was hat er den Leuten im Studio zu erzählen?
+Unter **Sehenswürdigkeiten** und **Unterhaltung** findet ihr 45 [Ausflugsziele](docs/ausflugsziele.md). **← →** wechselt den Reiter, **↑ ↓** das Ziel. Die Schnellreise bleibt auf deiner Insel. Nach Klint und zurück bringt euch die Fähre am Südhafen. Für eine erste Szene reist gemeinsam zu **Radio Nullwelle** im Westhafen. Ein Gast will nur hinter verschlossener Tür sprechen. Was hat er den Leuten im Studio zu erzählen?
 
 In den [Tauchrevieren](docs/tauchen.md) leiht ihr mit **E** am Kielgrund-Stand ein Tauchset aus. Schwimmt zur rot-weißen Boje. Haltet **Strg** zum Abtauchen oder die **Leertaste** zum Auftauchen. Unter Wasser zeigt die Anzeige Tiefe und Luftvorrat. Mit **E** könnt ihr in der Nähe eines anderen Tauchers Luft teilen.
 
 Für eine Studiosession findet ihr am Oststrand **Lichtflut** und im Westhafen **Speicher 7**. In der [Studioausstattung](docs/tontechnik.md) stehen unter anderem zwei Mischpulte, Schlagzeug, Mikrofon und Filmkamera. Die Geräte dienen dem Rollenspiel. Die Sprachfunktion bleibt davon unabhängig.
 
-Am **Autohaus** könnt ihr alle 15 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
+Am **Autohaus** könnt ihr alle 16 [Fahrzeugmodelle](docs/autos.md) kostenlos ausprobieren. Mit **E** steigt ihr ein und aus. Im Stand öffnet **K** die Werkstatt und **N** bewegt das Cabrioverdeck. Fahrt zum Tanken, Laden oder Reparieren an eine der sieben [Fjordfunke-Stationen](docs/tankstellen.md). Drückt im Stand auf dem Fahrersitz **F** und bestätigt die Zahlung mit **Eingabe**. Alle drei Leistungen kosten Spielgeld. Bei einem schweren Unfall bleibt das Fahrzeug stehen. Über **F** ruft ihr dann die Pannenhilfe.
 
 Im [Motel und in der Klinik](docs/liegen.md) könnt ihr euch mit **E** hinlegen. In [Stich & Sturm und Mohn & Tinte](docs/tattoo-studios.md) öffnet **K** den Tattooeditor. [Dienstkleidung](docs/dienst.md) gibt es nur in der zugehörigen Umkleide mit Freigabe auf dem Server.
 
@@ -74,21 +74,21 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 | --- | --- |
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
 | [Körper](docs/charaktere.md#körper-und-passform) | Neun Größen je Grundkörper, Statur, Muskulatur, Brustkorbumfang, Volumen, Dekolleté und getrennte Feinregler für links und rechts |
-| [Gesicht](docs/gesichter.png) | Form, Augen, Nase, Mund, Brauen, Ohren, Sommersprossen, Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
-| Haare | 70 Frisuren oder rasierter Kopf, neun Haarfarben, 31 Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
+| [Gesicht](docs/gesichter.png) | Form, Augen, Nase, Mund, Brauen, Ohren, Sommersprossen, Lippenstift, Lidschatten, Smokey Eyes, Rouge, Lidstrich und Wimpern |
+| Haare | 70 Frisuren oder rasierter Kopf, neun Naturfarben, [128 Färbungen und Farbverläufe](docs/charaktere.md#haare-färben), 31 Bartvarianten oder glattrasiert, Bart und Brauen einzeln färbbar |
 | [Stil](docs/charaktere.md#kleidung-kombinieren) | Oberteile, Hosen, Kleider, Jacken, Wäsche, Bademode, Kostüme, Strümpfe, Socken, [Schuhe](docs/schuhe.md), Handschuhe, Hals, Kopf, Brille, Maske, Handgelenke, Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
 
-- **F** öffnet im Haarreiter den [Frisurenkatalog](docs/charaktere.md#frisuren). In der Zeile **Bart** öffnet **F** die Bartauswahl. **Q/E** filtern beide Kataloge nach Länge und Stil, **R** entfernt die Filter. **1/2/3** wechseln zwischen Vorderansicht, Profil und Rückseite.
-- **Tab** wechselt den Reiter, **Q/E** den Bereich für Körper und Gesicht oder unter **Stil** den Platz an der Figur. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
+- **F** öffnet im Haarreiter den [Frisurenkatalog](docs/charaktere.md#frisuren). Unter **Bart & Brauen** öffnet **F** die Bartauswahl. **Q/E** filtern beide Kataloge nach Länge und Stil, **R** entfernt die Filter. **1/2/3** wechseln zwischen Vorderansicht, Profil und Rückseite.
+- **Tab** wechselt den Reiter, **Q/E** den Bereich für Körper, Gesicht und Haare oder unter **Stil** den Platz an der Figur. Mit **↑ ↓** wählst du die Zeile und mit **← →** änderst du den Wert. **R** setzt den gewählten Regler zurück.
 - **A/D** dreht die Figur. Die **Leertaste** wechselt zwischen Porträt und Ganzkörperansicht.
 - **Z/Y** oder die beiden Pfeile über der Vorschau machen Änderungen rückgängig oder wiederholen sie.
 - **Eingabe** speichert. Erst dann sehen andere Spieler die Änderung. **Esc** verwirft den Entwurf. Im Editor steht deine Figur still. Umgebungsgeräusche und Mikrofon pausieren.
 
-Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Probiere bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** Kleidung an. **G** öffnet in der Anprobe die Galerie mit 43 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md), [Reviere](docs/reviermode.md) und [Herren](docs/herrenmode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Mitnehmen** übernimmt deine Auswahl kostenlos.
+Später öffnet **K** bei **Küstenschnitt** den Friseureditor. Kaufe bei **[Zweitfaden](docs/zweitfaden.md)** am Kanalweg, **Fundstück**, **Wind und Wetter**, **Saum & Seide** oder **Atelier Havn** [fertige Markenstücke](docs/kleidung.md). Im Nähzimmer des Zweitfadens näht **Nadelöhr** eigene Entwürfe. **G** öffnet am Zeichenbrett die Galerie mit 43 Rollenlooks aus [Szene](docs/rollenmode.md), [Betriebe](docs/betriebsmode.md), [Reviere](docs/reviermode.md) und [Herren](docs/herrenmode.md). Mit **Q/E** wechselst du die Kollektion, mit **R** holst du deinen Entwurf zurück. **Beauftragen** bezahlt deine Auswahl.
 
-**I** öffnet die eigene [Garderobe mit 20 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz und wähle rechts Schnitt, Farbe und Muster. **F** zeigt alle eigenen Teile dazu. Das Kreuz legt ein Teil ab. **Eingabe** speichert das Outfit. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
+**I** öffnet die eigene [Kleiderschrank mit 20 Plätzen](docs/schichten.md). Klicke neben deiner Figur auf einen Platz und wähle rechts eines deiner Stücke. Das Kreuz legt ein Teil ab. **Eingabe** speichert das Outfit. Der Server prüft Standort und Besitz und speichert auch die letzte Position.
 
 Mit **I → B** öffnest du [Taschen, Geldbörse und Schlüsselbund](docs/wirtschaft.md). Geh zum ersten Einkauf an die Kasse im Café Linde oder in der [Pizzeria Glutmöwe](docs/pizzeria.md). Ziehe Waren in den Korb. Nach dem Bezahlen kannst du sie in der Tasche verschieben, per Rechtsklick benutzen oder auf **1 bis 8** ziehen. Bei **Korn & Koje** kannst du Geld einzahlen, abheben oder an deine Kontakte überweisen. Im Inventar siehst du auch das nächste Grundgehalt, Hunger, Durst und die Wirkung von Konsumgütern. Ein [Rausch](docs/rausch.md) verändert Gang und Sicht.
 
@@ -114,21 +114,23 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | Taste | Aktion |
 | --- | --- |
 | W A S D | Gehen, im Auto Gas geben, lenken und bremsen |
-| Strg, Umschalttaste, beide zusammen | Joggen, rennen, sprinten. Im Auto bremst die Umschalttaste. |
-| Leertaste, X | Springen, fallen lassen oder wieder aufstehen |
+| Strg, Umschalttaste, beide zusammen | Joggen, rennen, sprinten. Im Auto öffnet die Umschalttaste das Lachgas. |
+| Leertaste, X | Springen, fallen lassen oder wieder aufstehen. Im Auto zieht die Leertaste die [Handbremse](docs/fahrphysik.md). |
 | E, dann W oder S | Eine [Hafenleiter](docs/stege.md) greifen und hinauf- oder hinunterklettern |
 | Pfeiltasten oder rechte Maustaste ziehen | Umsehen |
+| Rechte Maustaste halten, linke Maustaste | Gezogene [Waffe](docs/waffen.md) heben, damit zuschlagen oder schießen |
 | C, Mausrad | Perspektive wechseln, zoomen |
 | P oder F2, T oder F4 | Smartphone oder Tablet öffnen. Beim Schreiben funktionieren die F-Tasten. |
 | Tab, Pfeiltasten, Eingabe | Karte auf dem Tablet öffnen, Ziel wählen, reisen |
 | Strg, Leertaste im Wasser | Abtauchen, auftauchen |
 | I, dann B | Taschen, Geld und Schlüssel öffnen |
-| 1 bis 8 | Belegten Schnellplatz benutzen |
+| 1 bis 8 | Belegten Schnellplatz benutzen, Waffe ziehen oder wegstecken |
+| 1, 2, 3 im Auto | Links blinken, rechts blinken, Warnblinker |
 | I, K | Eigene Garderobe, vor Ort Friseur, Anprobe, Tattoos oder Dienstkleidung |
-| O oder F3 | Grafik, Effekte, Licht, Maus, Sprache und [Ton](docs/klang.md) |
+| O oder F3 | Grafik, Effekte, Licht, Steuerung, Sprache und [Ton](docs/klang.md) |
 | L | Maus für freie Sicht einfangen oder freigeben |
 | B | Mikrofon stummschalten oder freigeben |
-| E | Tür, Sitz, Bett oder Auto benutzen |
+| E | Tür, Sitz, Bett oder Auto benutzen, [mitfahren](docs/autos.md#mitfahren), umgekippten Wagen aufrichten |
 | F, Q | Gegenstand aufheben oder abstellen, beim Tragen drehen |
 | F im stehenden Auto | Tanken, laden, reparieren oder Pannenhilfe rufen |
 | J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
@@ -141,6 +143,8 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | F5 | [Adminmenü für die eigene Figur](docs/admin.md) öffnen oder schließen, nur für die bestätigte Serverleitung |
 | Esc | Dialog schließen, Maus freigeben, sonst Spiel verlassen |
 | Eingabe | Nach Verbindungsabbruch erneut verbinden |
+
+Ein [Gamepad](docs/gamepad.md) funktioniert zu Fuß, am Steuer und in Menüs.
 
 ## Aus dem Quellcode starten
 
@@ -222,4 +226,4 @@ Für den automatisierten Test auf zwei Geräten auf dem ersten Gerät `check --l
 
 ## Umfang
 
-Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Für Probefahrten stehen 24 [Fahrzeuge](docs/autos.md) bereit. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.
+Der Prototyp umfasst rund 56,5 km² Land. Spieler laufen auf dem Gelände, in ausgewählten Gebäuden und über die Treppen der Stadtwache, des Ausgucks und der Hafenstege. Die möblierten Wohnziele stehen allen offen. Viele weitere Fassaden zeigen [angedeutete Innenräume](docs/fenster.md). Für Probefahrten stehen 25 [Fahrzeuge](docs/autos.md) bereit. Freie Etagenplanung beim Import, Live-Baurechte, Nachbarinseln und die CEF-Einbettung sind offen. Der Server hat 128 Plätze. Die Erprobung mit zwei grafischen Clients und einer simulierten vollen Lobby erlaubt noch keine Aussage über MMO-Last.

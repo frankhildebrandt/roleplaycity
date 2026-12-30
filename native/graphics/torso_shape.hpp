@@ -21,6 +21,8 @@ struct TorsoShape {
     float liftR{};
     float cleavage{};
     float opening{};
+    float gather{};
+    float sculpted{};
 };
 
 // Moves all layers in the same morphed bind space, in metres below the shoulder. Forward is -Z.
@@ -31,19 +33,21 @@ class TorsoField {
         : frame(shape.body == 2 ? female : male), opening(shape.opening), chest(range(shape.chest)),
           bust(unit(shape.bust)), extra(frame.more * std::max(0.0f, range(shape.bust) - 1)),
           neckline(std::clamp(shape.neckline, 0.0f, 1.0f)), cleavage(unit(shape.cleavage)),
+          gather(std::clamp(shape.gather, -1.0f, 2.0f)), sculpted(std::clamp(shape.sculpted, 0.0f, 1.0f)),
           left{unit(shape.bustL), unit(shape.liftL)}, right{unit(shape.bustR), unit(shape.liftR)} {}
 
     bool open() const { return opening > 0 && !still(); }
     bool still() const {
-        return chest == 0 && bust == 0 && neckline == 0 && left == Side{} && right == Side{} &&
-               (opening == 0 || (frame.rest == 0 && cleavage == 0));
+        return chest == 0 && bust == 0 && neckline == 0 && gather == 0 && left == Side{} && right == Side{} &&
+               (opening == 0 || ((frame.rest == 0 || sculpted >= 1) && cleavage == 0));
     }
 
     // The displacement of one point, blended from the natural to the plain front at the end of the neckline.
     Offset at(const Offset& p) const {
         const float h = frame.shoulder - p.y;
         if (h <= 0 || h >= 0.295f || std::abs(p.x) >= frame.width) return {};
-        const float cover = opening > 0 ? fade(opening - 0.05f, opening + 0.02f, h) : 1;
+        const float deepen = 0.006f * std::max(0.0f, gather - 1.0f);
+        const float cover = opening > 0 ? fade(opening - 0.05f + deepen, opening + 0.02f + deepen, h) : 1;
         Offset move = ribs(p.x, h, p.z);
         if (cover > 0) move = move + plain(p.x, h, p.z) * cover;
         if (cover < 1) move = move + natural(p.x, h, p.z) * (1 - cover);
@@ -53,12 +57,15 @@ class TorsoField {
 
     // Light reaching a point inside the neckline, from one in the open to zero deep in the fold between both sides.
     float light(const Offset& p) const {
-        constexpr float reach = 0.030f;
+        const float press = std::max(0.0f, gather - 1.0f);
+        const float reach = std::lerp(0.030f, 0.015f, press);
+        const float limit = opening + 0.01f + 0.006f * press;
         const float h = frame.shoulder - p.y;
-        if (h <= 0 || h >= opening + 0.01f || std::abs(p.x) >= frame.apex) return 1;
+        if (h <= 0 || h >= limit || std::abs(p.x) >= frame.apex) return 1;
         const float sides = natural(p.x - reach, h, p.z).z + natural(p.x + reach, h, p.z).z;
         const float depth = (natural(p.x, h, p.z).z - 0.5f * sides) / reach;
-        return 1 - std::clamp(1.1f * (depth - 0.10f), 0.0f, 1.0f) * fade(opening + 0.01f, opening - 0.01f, h);
+        return 1 - std::clamp((1.1f + 0.9f * press) * (depth - std::lerp(0.10f, 0.04f, press)), 0.0f, 1.0f) *
+                       fade(limit, limit - 0.02f, h);
     }
 
   private:
@@ -103,8 +110,9 @@ class TorsoField {
     float projection(float x, float h, float z) const {
         const float taper = std::max(0.0f, 0.15f - h);
         const float width = fade(frame.width, frame.plateau, std::abs(x) + 4.5f * taper * taper);
-        const float peak = std::lerp(0.068f, frame.level, fade(0.030f, frame.apex, std::abs(x)));
-        const float height = fade(0, peak, h) * fade(0.295f, 0.150f, h);
+        const float drop = frame.rest > 0 ? 0.008f * (1.0f - 0.8f * neckline) : 0.0f;
+        const float peak = std::lerp(0.068f + 0.5f * drop, frame.level + drop, fade(0.030f, frame.apex, std::abs(x)));
+        const float height = fade(0, peak, h) * fade(0.295f, 0.150f + drop, h);
         return extra * width * height * fade(-0.030f, -0.145f, z);
     }
 
@@ -120,34 +128,64 @@ class TorsoField {
         const Side& own = x < 0 ? left : right;
         const float rise = 0.016f * neckline + (0.009f - 0.006f * neckline) * own.height * blend;
         const float projection = depth - split + (split + volume * own.size) * blend - rise * t;
-        return {-0.09f * neckline * x * contour, rise * contour, -projection * contour};
+        return {(-0.09f * neckline - 0.11f * std::min(gather, 1.6f)) * x * contour, rise * contour,
+                -projection * contour};
     }
 
-    // Two rounded forms beside the breastbone. A fuller neckline gathers them and narrows the fold between them.
+    // Two rounded forms beside the breastbone. A fuller neckline lifts them; gather pulls them inward,
+    // and extreme corset/push-up press (> 1) brings both mounds together along the centre crease.
     Offset natural(float x, float h, float z) const {
         const float front = fade(-0.030f, -0.150f, z);
         if (front == 0) return {};
         const float a = std::abs(x), t = fade(-0.02f, 0.02f, x);
         const float height = 0.009f * std::lerp(left.height, right.height, t);
-        const float rest = frame.rest + 0.004f * (std::max(bust, 0.0f) + neckline);
+        const float rest = frame.rest * (1 - sculpted) + 0.004f * (std::max(bust, 0.0f) + neckline);
         const float travel = (bust < 0 ? frame.less : frame.more) * bust;
         const float size = rest + travel + 0.009f * std::lerp(left.size, right.size, t);
-        const float fold = std::max(0.0f, size + cleavage * (0.010f + 0.25f * size));
-        const float apex = frame.apex - 0.010f * neckline, level = frame.level - 0.010f * neckline - height;
-        const float v = (h - level) / (h < level ? std::min(frame.above, level) : frame.below);
-        const float round = 1.35f + 0.6f * fade(0, 0.8f, std::abs(v));
-        auto dome = [&](float u) { return front * std::pow(std::max(0.0f, 1 - u * u - v * v), round); };
+        const float press = std::max(0.0f, gather - 1.0f);
+        const float rawFold = size + cleavage * (0.010f + 0.25f * size) +
+                              std::clamp(gather, 0.0f, 1.0f) * (0.008f + 0.20f * size);
+        // Under extreme corset/push-up press, both inner mounds meet forward of the sternum
+        // instead of carving a deep gap back to the ribcage.
+        const float fold = std::max(0.0f, rawFold) * (1.0f - 0.58f * press);
+        const float tear =
+            frame.rest > 0 ? std::max(0.0f, bust) * (1.0f - 0.8f * neckline) * fade(0.12f, 0.18f, opening) : 0.0f;
+        const float drop = 0.008f * tear + (frame.rest > 0 ? 0.006f * (extra / frame.more) * (1.0f - 0.8f * neckline) *
+                                                                 fade(0.12f, 0.18f, opening)
+                                                           : 0.0f);
+        const float apex = frame.apex - 0.010f * neckline - (gather > 0 ? 0.017f : 0.009f) * std::min(gather, 1.0f) -
+                           0.014f * press;
+        const float level = frame.level + drop - (0.010f + 0.006f * press) * neckline - height;
+        const float below = frame.below + 0.6f * drop;
+        const float pinch = std::max(0.0f, 0.006f - std::abs(frame.above - level));
+        const float above = std::min(frame.above, level) - pinch * pinch / 0.024f;
+        const float v = (h - level) / (h < level ? above : below);
+        const float vRound = 1.35f + 0.6f * fade(0, 0.8f, std::abs(v));
+        const float blend = std::min(1.0f, std::max(tear, std::abs(gather)));
+        const float baseRound = 1.35f + 0.15f * tear * (1.0f - 2.0f * fade(-0.06f, 0.06f, h - level));
+        auto dome = [&](float u) {
+            const float r2 = u * u + v * v;
+            if (r2 >= 1.0f) return 0.0f;
+            const float round =
+                std::lerp(vRound, std::lerp(baseRound, 2.20f + 0.20f * press, fade(0.05f, 0.95f, r2)), blend);
+            return front * std::pow(1.0f - r2, round);
+        };
         const float whole = dome(std::max(0.0f, a - apex) / frame.outer);
-        const float form = a < apex ? dome(std::pow(1 - a / apex, 1 + 0.5f * neckline)) : whole;
+        const float inner = 1.0f + 0.5f * neckline + 0.45f * std::clamp(gather, 0.0f, 1.0f) + 1.75f * press;
+        const float form = a < apex ? dome(std::pow(1 - a / apex, inner)) : whole;
         const float hollow =
             front * fade(0.025f, 0.100f, h) * fade(0.285f, 0.185f, h) * fade(frame.width, 0.110f, a);
-        const float spread = (0.18f * size - 0.012f * neckline) * form;
-        return {x < 0 ? -spread : spread, (0.014f * neckline + height) * form * form,
+        float spread = (0.18f * size - 0.012f * neckline - 0.020f * gather - 0.014f * press) * form;
+        if (spread < 0 && a > 0) {
+            const float room = (0.72f + 0.06f * press) * a;
+            spread = -room * std::tanh(-spread / room);
+        }
+        return {x < 0 ? -spread : spread, ((0.014f + 0.005f * press) * neckline + height) * form * form,
                 rest * hollow - size * whole + fold * (whole - form)};
     }
 
     Frame frame;
-    float opening, chest, bust, extra, neckline, cleavage;
+    float opening, chest, bust, extra, neckline, cleavage, gather, sculpted;
     Side left, right;
 };
 

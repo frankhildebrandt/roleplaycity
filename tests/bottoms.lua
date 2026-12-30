@@ -1,3 +1,4 @@
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local Tailoring = require("games.linden.character.tailoring")
@@ -36,7 +37,7 @@ function env.require(name)
     return require(name)
 end
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 177)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 197)
 assert(Bottoms.names[96] == "Sattelholz · Westernjeans" and Bottoms.names[173] == "Nachtfahrt · Fransenshorts")
 assert(Bottoms.names[70] == "Zollsiegel · Einsatzcargo" and Bottoms.names[71] == "Kontobuch · Anzughose")
 assert(Bottoms.names[24] == "Fächer-Culotte" and Bottoms.names[25] == "Mom-Jeans")
@@ -69,9 +70,11 @@ local function check(look)
         or cut >= 71 and "bottoms-sielkante-" or cut >= 65 and "bottoms-kaje-"
         or cut >= 61 and "bottoms-yard-" or cut >= 51 and "bottoms-night-"
         or cut >= 25 and "bottoms-extra-" or "bottoms-"
+    local row = Corvane.cuts.bottom[cut]
+    if row then prefix = row.pack .. "-" end
     local path = "assets/characters/" .. prefix .. bodies[look.body] .. ".glb"
     local clothName = street and street.name or "bottom" .. cut
-    local legsName = street and street.legs and street.name .. "Legs" or cropped[cut] and "bottomLegs" .. cut
+    local legsName = street and street.legs and street.name .. "Legs" or (row and row.cropped or cropped[cut]) and "bottomLegs" .. cut
     local targets = {shape = shape, underShirt = 0.3, backEase = 0.6}
     local parts, texture, legMesh
     local clothes = {}
@@ -90,7 +93,7 @@ local function check(look)
         return texture
     end
     local function wear(back, flat)
-        parts, texture = {{kind = 1, color = 0xe9c5af}}, {}
+        parts, texture = {{kind = 1, color = 0xe9c5af}, worn = {}}, {}
         local legs = Bottoms.fit(look, add, parts, targets, animated, lowerSkin)
         assert(targets.underShirt == 0.3 and targets.backEase == 0.6 and targets.overWaist == nil)
         local nextPart = 3

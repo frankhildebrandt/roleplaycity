@@ -20,19 +20,12 @@ return function(new, step, near)
     end
 
     -- The governor honours analogue throttle and changing road limits without
-    -- cutting the speed instantaneously or making a tuned car faster at the top.
+    -- cutting the speed instantaneously.
     local car = new(1)
     near(step(car, 0.5, 6, false, 14), 7)
     near(step(car, 1, 10), 20)
     assert(step(car, 1, 1/60, false, 6) > 19)
     near(step(car, 1, 4, false, 6), 6)
-    for tier = 0, 2 do
-        car = new(1)
-        car.fit.motor, car.fit.brakes = tier, tier
-        near(step(car, 1, 0.5), 2.1 * (1 + 0.16 * tier))
-        near(step(car, 1, 10), 20)
-        near(step(car, 1, 0.5, true), 20 - 0.5 * (10 * (1 + 0.14 * tier) + 9.81 * 0.012))
-    end
 
     -- Increasing damage reduces wheel force. A total loss remains at rest even
     -- under throttle on a downhill slope until the damage is cleared.

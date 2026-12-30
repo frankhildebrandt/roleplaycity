@@ -42,7 +42,7 @@ Der [Caddy-Eintrag](../deploy/caddy-route.json) leitet ausschließlich die Domai
 
 Der [Upload](../deploy/publish.py) bindet das GitHub-OIDC-Token an die Prüfsumme des Pakets. Der [Empfänger](../cmd/publisher/oidc.go) prüft unter anderem Repository, Besitzer-ID, Workflow, Ereignis, Branch und Commit. Es liegt kein SSH-Schlüssel für den Server in GitHub Actions. Wer auf `main` schreiben darf, kann ausführbaren Code verteilen. Schütze diesen Zugriff entsprechend.
 
-Das gemeinsame Paket der Spielwelt, aller Clients, aller Launcher und des Servers darf komprimiert 1536 MiB und entpackt 3072 MiB umfassen. Pro Datei gelten weiterhin 512 MiB. Der Upload wird direkt auf die Festplatte geschrieben. Der Empfänger prüft vor dem Entpacken die Größen und Pfade aller Einträge. Bei Änderungen der Paketgrenzen oder einer neuen Plattform muss der Empfänger vor dem ersten passenden Upload separat aktualisiert werden. Ein älterer Empfänger lehnt das Paket ab, der laufende Stand bleibt dabei aktiv.
+Das gemeinsame Paket der Spielwelt, aller Clients, aller Launcher und des Servers darf komprimiert 2048 MiB und entpackt 4096 MiB umfassen. Pro Datei gelten weiterhin 512 MiB. Der Upload wird direkt auf die Festplatte geschrieben. Der Empfänger prüft vor dem Entpacken die Größen und Pfade aller Einträge. Bei Änderungen der Paketgrenzen oder einer neuen Plattform muss der Empfänger vor dem ersten passenden Upload separat aktualisiert werden. Ein älterer Empfänger lehnt das Paket ab, der laufende Stand bleibt dabei aktiv.
 
 Der Empfänger entpackt in ein neues Verzeichnis unter `/srv/roleplaycity/releases`, signiert die Plattformverzeichnisse und prüft sie vor dem Wechsel. Der Link `current` und die Datei `activate` veranlassen systemd, genau die beiden Spieldienste neu zu starten. Erst ein passender Commit und die Buildnummer unter `/healthz` bestätigen den Start. Bei ausbleibender Bestätigung wird der vorherige Stand wieder ausgewählt. Nach einem erfolgreichen Start bleiben der aktuelle und der vorherige Stand erhalten.
 
@@ -114,3 +114,13 @@ build/app/RoleplayCity.app/Contents/MacOS/RoleplayCity --preview "$PWD/build/pre
 Im öffentlichen Supportforum wählt der Verfasser eines von sieben Themen. Das zuständige Team kann Beiträge mit **In Betreuung**, **Rückfrage** oder **Gelöst** kennzeichnen. Vertrauliches gehört ins Gespräch. Der öffentliche Warteraum ist für Hilfesuchende stumm. Support, Moderation und Serverleitung ziehen die wartende Person in einen freien Raum **Support 1** bis **Support 3**. Andere Mitglieder können die Räume sehen, aber selbst nicht beitreten. Textchat, Soundboard und Kamera sind dort deaktiviert. Die Rollen erhalten keine globalen Verwaltungsrechte.
 
 Nach dem Einrichten mit einer normalen Mitgliedschaft und einem Supportkonto den Wechsel aus dem Warteraum prüfen. Ein Administrator umgeht die Kanalbeschränkungen. Für neue Teammitglieder die benötigte Rolle in Discord einzeln vergeben.
+
+## Fragen an die Spieler
+
+Das Forum [testfragen](https://discord.com/channels/1586801568580243590/1587780563996119064) liegt unter **Inselgemeinschaft**. Alle Mitglieder können antworten. Serverleitung und Entwicklung dürfen neue Fragen stellen. Die Moderation kann Beiträge verwalten. Discord-Administratoren umgehen Kanalbeschränkungen.
+
+Die ersten beiden Beiträge betreffen [HDR-Bildschirme](https://discord.com/channels/1586801568580243590/1587780570660868146) und [die Bildrate unter Windows](https://discord.com/channels/1586801568580243590/1587780574490267678). Wenn genug Antworten vorliegen, setzt das Team den Tag **Beantwortet**.
+
+Der Befehl `lindenbote feedback` richtet nur das Forum ein und stellt die vorbereiteten Fragen. Er braucht dieselben Dienstvariablen und denselben Schlüssel wie `lindenbote setup`. Die Kategorie sowie die Rollen Serverleitung, Entwicklung und Moderation müssen bereits eindeutig vorhanden sein. Er legt keine Rollen an und ändert keine anderen Kanäle.
+
+Für weitere Fragen [questions.go](../cmd/lindenbote/questions.go) ergänzen, den Hinweis zur Urheberschaft prüfen, den Bot neu bauen und den Befehl einmal ausführen. Der Lindenbote erkennt seine aktiven und archivierten Beiträge am Titel. Bei gleichem Titel bleiben der ursprüngliche Text, die Antworten und der Link erhalten. Bei mehr als 100 archivierten Beiträgen stoppt der Befehl vor dem Posten.

@@ -1,10 +1,9 @@
 # Rollenmode 01 · Wäsche und Strick
 
-Im Laden findest du die Gruppe **Rollenmode** unter **Wäsche → BHs**,
+Beim [Schneider](kleidung.md#beim-schneider) findest du die Gruppe **Rollenmode** unter **Wäsche → BHs**,
 **Wäsche → Slips**, **Beine → Strümpfe** und **Beine → Socken**. Mit
-**Anziehen** probierst du das Teil im Entwurf an. **Mitnehmen** schaltet
-die gewählten Teile einzeln frei. Wie bei der bisherigen Kleidung bleiben
-Bargeld und Konto unverändert. Alle 13 Modelle passen auf beide erwachsenen
+**Auswählen** übernimmst du das Teil in den Entwurf. **Beauftragen** bestellt
+die gewählten Teile einzeln. Alle 13 Modelle passen auf beide erwachsenen
 Grundformen und lassen sich unabhängig färben und kombinieren.
 
 ![Deichfaden, Krachgarn und Taktstrom in der verdeckten Studioaufnahme, jeweils auf beiden Grundformen](rollenmode-waesche.png)

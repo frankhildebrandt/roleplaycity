@@ -4,6 +4,7 @@ local M = require("games.linden.scenery.materials")
 local mark = require("games.linden.klint.houses.marks")
 local stores = require("games.linden.klint.stores")
 local groceries = require("games.linden.klint.houses.market")
+local Outfitter = require("games.linden.klint.houses.outfitter")
 local Retail = {}
 local iron, brass = M.iron+0x282d2e, 0xb18a54
 
@@ -38,6 +39,7 @@ function Retail.fit(cell, b)
                 solid(s*4.1,0,5.8,0.22,3.75)
             end
             if site.id=="klintrook" then solid(6.4,-6.82,1.2,5.64,2.44) end
+            if site.mark=="vane" then Outfitter.fit(solid) end
             return true
         end
     end
@@ -78,18 +80,19 @@ local function room(k, site, z)
             k:box(i*2.88,3.46,v,0.17,0.04,market and 2.07 or 0.17,0x01000000+site.light)
         end
     end
-    if site.mark == "lapel" then
+    if site.service == "shop" then
         k:box(3,0.57,z-2.51,1.31,0.69,0.047,site.color)
         mark(k,site,3,0.57,z-2.47)
     end
     if market then
         groceries(k,site,z)
-        for i = -6,6 do k:box(i,0.012,z-6,0.018,0.003,12,0x64645b) end
-        for i = 1,11 do k:box(0,0.012,z-i,13.92,0.003,0.018,0x64645b) end
+        for i = -6,6 do k:joint(i,0.013,z-6,0.018,12,0.45) end
+        for i = 1,11 do k:joint(0,0.013,z-i,13.92,0.018,0.45) end
     elseif not diner then
         for i = -3,3 do
             k:box(i*1.95,1.85,z-11.97,0.075,3.7,0.075,iron)
         end
+        if site.mark=="vane" then Outfitter.draw(k,site,z) end
     end
 end
 
@@ -103,7 +106,7 @@ local function canopy(k, site, z)
                 k:tube(s*u,2.14,z,s*u,2.48,z+1.36,0.027,0.027,6,brass)
             end
         end
-    elseif site.mark == "lapel" then
+    elseif site.mark ~= "rook" then
         k:box(0,2.91,z+0.97,3.45,0.16,2.3,iron)
         k:box(0,2.91,z+2.13,3.39,0.042,0.04,brass)
         for s = -1,1,2 do k:tube(1.65*s,3.17,z+0.36,1.65*s,2.94,z+1.83,0.02,0.02,6,brass) end
@@ -141,7 +144,7 @@ function Retail.label(fonts,site)
     local x,z = site.origin.x,site.origin.z
     local market = site.mark=="rook"
     if site.mark=="fork" then Morrow.label(fonts,x,z) end
-    local font = market and fonts.bold or fonts.serif
+    local font = (market or site.sans) and fonts.bold or fonts.serif
     font:sign(site.brand or site.name,x,3.53,z+0.397,0.62,0,site.ink,0.055,market and 2 or 0)
     if market then
         fonts.bold:sign("24/7",x+5.5,2.19,z+0.23,0.48,0,0xff9834,0.025,4)

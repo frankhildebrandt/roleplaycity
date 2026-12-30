@@ -30,7 +30,7 @@ function Foot.new(pose, side, sign, sole)
         heelY = ankle - height*c - sole.heel*s, heelZ = sole.heel*c - height*s, flexion = max(0, crease - sole.pitch),
         planted = true, phase = 0, length = sqrt(height^2 + (front + tip)^2), slant = atan(height, front + tip),
         at = place(), from = place(), to = place(), release = 0, angle = 0, pitch = 0, swing = 0,
-        ankle = {x = 0, y = 0, z = 0, pitch = 0, yaw = 0, bend = 0, knee = 0, free = 0, droop = 0, low = 0,
+        ankle = {x = 0, y = 0, z = 0, pitch = 0, yaw = 0, bend = 0, knee = 0, free = 0, droop = 0, low = 0, inward = 0,
                  arch = sole.pitch},
     }, Foot)
 end

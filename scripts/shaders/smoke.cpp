@@ -156,6 +156,7 @@ int main(int argc, char** argv) {
             link("screen.vs", "depth.fs");
             link("world.vs", "world.fs");
             link("world.vs", "canopy.fs");
+            link("world.vs", "mirror.fs");
             link("world.vs", "card.fs");
             link("grass.vs", "grass.fs");
             link("tracks.vs", "tracks.fs");

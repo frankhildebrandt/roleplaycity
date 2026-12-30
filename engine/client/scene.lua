@@ -21,6 +21,8 @@ function Scene.new(world, style, fonts, loading)
         renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
+        trodden = style.scenery.trodden and style.scenery.trodden.new(),
+        wakes = style.scenery.wakes and style.scenery.wakes.new(),
         heat = style.scenery.heat and style.scenery.heat.new(),
         wake = style.scenery.wake and style.scenery.wake.new(),
         moorings = style.scenery.moorings and style.scenery.moorings.new(),
@@ -182,8 +184,9 @@ local function behind(glass, camera)
     return result
 end
 
+-- The player's own choice, and what the camera adds to it at speed.
 function Scene:fov()
-    return self.graphics and self.graphics.fov or self.style.fov
+    return math.min(100, (self.graphics and self.graphics.fov or self.style.fov) + (self.widen or 0))
 end
 
 -- Only a mirror nearby costs a pass. It takes the place of the wet street for that frame.
@@ -223,7 +226,7 @@ end
 function Scene:contents(player, actors, camera, time, climate)
     local renderer = self.renderer
     self:draw(player, actors, camera, time, false)
-    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars) end
+    if self.fixtures then self.fixtures:draw(renderer, camera, self.objects, climate, self.avatars, self.graphics) end
     renderer:halos()
 end
 
@@ -263,6 +266,7 @@ end
 function Scene:render(player, actors, camera, time, guides)
     local renderer, style = self.renderer, self.style
     local climate = self.world.environment or style.preview
+    self.widen = camera.widen
     window.begin()
     local sun = climate and climate.light or style.sun
     if climate then
@@ -303,12 +307,18 @@ function Scene:render(player, actors, camera, time, guides)
     if self.wake and self.graphics and self.graphics.film.steam then
         self.wake:update(renderer, self.world, actors, self.avatars, camera.eye, time)
     end
-    if self.lawns and self.graphics and self.graphics.grass then self.lawns:update(renderer, self.world.grid, camera.eye) end
+    if self.lawns and self.graphics and self.graphics.grass then
+        self.lawns:update(renderer, self.world.grid, camera.eye)
+        if self.trodden then self.trodden:update(renderer, self.world, actors, self.avatars, camera.eye) end
+    end
+    if self.wakes and self.graphics and self.graphics.wakes then
+        self.wakes:update(renderer, self.world, actors, self.avatars, camera.eye, climate and climate.seconds or time)
+    end
     if self.horizon and self.skyline ~= self.horizon.lamps then
         self.skyline = self.horizon.lamps
         renderer:skyline(self.skyline)
     end
-    if self.world.vehicles then self.world.vehicles:lights(renderer) end
+    if self.world.vehicles then self.world.vehicles:lights(renderer, self.graphics and self.graphics.dim) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
     renderer:illuminate(player.x, camera.eye.y, player.z)
     self.shadows:draw(self, player, actors, camera, sun, time)
@@ -323,6 +333,7 @@ function Scene:render(player, actors, camera, time, guides)
         self.lens:begin(self, camera, player.id, time)
     end
     self:colorPass(player, actors, camera, time, climate)
+    if self.wakes and not camera.submerged then self.wakes:draw(renderer, climate and climate.seconds or time) end
     if self.precipitation then self.precipitation:draw(renderer, self.world, camera.eye, climate, camera, self.graphics) end
     if style.scenery.labels then
         overlay.beginSigns(camera.eye.x, camera.eye.y, camera.eye.z, climate and climate.lamps)

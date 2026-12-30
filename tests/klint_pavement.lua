@@ -16,6 +16,7 @@ local mesh,faces,samples
 local g = {}
 function g:tube() end
 function g:oval() end
+function g:joint() end
 
 local function side(a,b,x,z)
     return (b.z-a.z)*(x-a.x)-(b.x-a.x)*(z-a.z)

@@ -6,14 +6,13 @@ local GearSlots = require("games.linden.editor.gear_slots")
 local WardrobeView = require("games.linden.editor.wardrobe_view")
 local Inventory = require("games.linden.economy.ui")
 local Slots = require("games.linden.editor.slots")
-local Variants = require("games.linden.editor.owned_variants")
 local clamp = function(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 
 local function step(editor, row, by)
     if by == 0 then return end
-    if editor.sheet then return editor:set(row.id, editor.sheet:choice(by)) end
     local n, limit = Dressing.value(editor.draft, row.id) or editor.template, row.count
     local value = row.kind == "slider" and clamp(n + by / (row.precision or 1), 1, limit) or (n + by - 1) % limit + 1
+    while row.allows and not row.allows(value) do value = (value + by - 1) % limit + 1 end
     editor:set(row.id, value)
 end
 
@@ -73,15 +72,19 @@ local function click(editor, layout, x, y)
             return editor:gallery()
         end
         if hit(layout.random) then
-            if not editor.sheet then return editor:randomize() end
-            return editor.profile.reset and editor:confirmReset()
+            if editor.sheet then return editor.profile.reset and editor:confirmReset() end
+            return editor.mode ~= "shop" and editor:randomize()
         end
         if layout.pick and hit(layout.pick) then return editor:browse(1) end
         for i, tab in ipairs(layout.tabs) do
             if hit(tab) then return editor:select(i) end
         end
+        if editor.page == 5 and editor.rack then return editor.rack:click(layout, x, y) end
         for i, section in ipairs(layout.sections) do
             if hit(section) then return editor:focus(section.target or i) end
+        end
+        for _, area in ipairs(layout.zones or {}) do
+            if hit(area) then return editor:shift(area.zone) end
         end
         for i, row in ipairs(layout.rows) do
             if hit(row) then
@@ -145,11 +148,12 @@ local function garments(editor, layout)
             return true
         end
     end
-    if pressed("F") then
+    if pressed("X") and layout.zones and #layout.zones > 1 then
+        for i, area in ipairs(layout.zones) do
+            if area.selected then return editor:shift(layout.zones[i % #layout.zones + 1].zone) or true end
+        end
+    elseif pressed("F") then
         editor:browse(editor.row)
-    elseif sheet and input.pressed(key.space) then
-        editor.history:record(editor)
-        sheet:change()
     elseif sheet and editor.economy and pressed("B") then
         editor.inventory = Inventory.new(editor)
     elseif sheet and editor.profile.reset and pressed("N") then
@@ -187,7 +191,8 @@ return function(editor, dt)
     end
     if editor.page == 3 and input.pressed(string.byte("F")) then preview:angle(3) end
     if editor.page == 4 then
-        if not editor.picker and input.pressed(string.byte("F")) then return editor:browse(editor:listed()) end
+        local list = not editor.picker and input.pressed(string.byte("F")) and editor:listed()
+        if list then return editor:browse(list) end
         if input.pressed(string.byte("1")) then preview:angle(1) end
         if input.pressed(string.byte("2")) then preview:angle(2) end
         if input.pressed(string.byte("3")) then preview:angle(3) end
@@ -195,10 +200,10 @@ return function(editor, dt)
     if input.pressed(key.space) then preview.zoom = preview.zoom < 0.5 and 1 or 0 end
     local x, y = input.position()
     if WardrobeView.control(editor, layout, x, y) then return end
-    if layout.variants and Variants.control(editor, layout, x, y) then return end
     if input.clicked(1) and GearSlots.click(editor, layout, x, y, true) then return end
     if input.clicked(0) then return click(editor, layout, x, y) end
-    if editor.picker then editor.picker:control(layout, x) else rows(editor, layout, x, y) end
+    local list = editor.picker or editor.page == 5 and editor.rack
+    if list then list:control(layout, x) else rows(editor, layout, x, y) end
     local turn = direction(string.byte("D"), string.byte("A"), true) * dt * 2.2
     if not input.mouse(0) then editor.drag = nil end
     if editor.drag == "turn" then
@@ -207,7 +212,7 @@ return function(editor, dt)
         mouseRow(editor, layout.rows[editor.row], x)
     end
     preview.player.yaw = (preview.player.yaw + turn) % (2 * math.pi)
-    if not editor.picker or x < layout.stage then
+    if not list or x < layout.stage then
         preview.zoom = clamp(preview.zoom + input.wheel() * 0.12, 0, 1)
     end
 end

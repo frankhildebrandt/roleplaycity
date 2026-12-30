@@ -43,7 +43,7 @@ dort vier Sekunden lang.
 
 ## Fünf Tauchorte
 
-Öffne **Tab → RP-Orte**, blättere mit **Q / E** zu den Revieren 41 bis 45
+Öffne **Tab → Unterhaltung**, wähle eines der letzten fünf Ziele
 und bestätige mit **Eingabe**. Du startest am Ufer nahe dem Verleih.
 
 Die [Ortsliste](../games/linden/places/dives.lua) enthält die trockenen

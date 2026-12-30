@@ -44,8 +44,8 @@ local function salon(b,s)
         end
         b:light(0,3.02,-5.7,5.6,0xffdb9c,0.8)
     else
-        for i=-6,6 do b:box(i,0.014,-4.2,0.017,0.003,8.4,0x706f6b) end
-        for i=1,8 do b:box(0,0.014,-i,14,0.003,0.017,0x706f6b) end
+        for i=-6,6 do b:joint(i,0.015,-4.2,0.017,8.4,0.4) end
+        for i=1,8 do b:joint(0,0.015,-i,14,0.017,0.4) end
     end
 end
 

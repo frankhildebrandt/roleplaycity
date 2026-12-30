@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
 local Protocol = require("engine.protocol")
@@ -79,7 +80,7 @@ assert(not member.profile.created and not member.profile.reset)
 local code = member.profile.code
 write(path, name .. "\nleadership")
 member:action("wave")
-member:action("start 24 " .. code .. " Nova Ludwig")
+member:action("start 24 " .. Holdings.basic(code) .. " Nova Ludwig")
 await(member, function() return member.profile.created end)
 assert(not member.profile.reset and member.profile.name == "Nova Ludwig")
 assert(roles().leadership and not roles().team and not roles().support)
@@ -92,7 +93,7 @@ os.remove(liveFile)
 local function restart(status)
     await(member, function() return server.sim.tick >= (server.sim.players[member.id].nextEdit or 0) end)
     local old = member.profile
-    member:action("reset 32 " .. code .. " Mika Vogt")
+    member:action("reset 32 " .. Holdings.basic(code) .. " Mika Vogt")
     await(member, function() return member.profile ~= old and member.profile.status == status end)
 end
 restart("denied")

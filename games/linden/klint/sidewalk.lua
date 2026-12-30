@@ -233,7 +233,7 @@ local function path(k,s,t,start,finish,seed,style)
             a.chipped = Paving.slab(k,s,t,x,step,seed+i,style)
         end
         stone(k,a,point(x+step),s,t,seed+i)
-        if k.detail<2 and i%2==1 then Paint.sheet(k,x*s,0.153,7.66*t,0.022,2.67,joints) end
+        if k.detail<2 and i%2==1 then k:joint(x*s,0.153,7.66*t,0.022,2.67,0.55) end
     end
 end
 

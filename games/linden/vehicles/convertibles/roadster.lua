@@ -10,7 +10,8 @@ local spec = {
     seatX = -0.40, seatY = -0.065, seatZ = 0.135,
     frontZ = -2.026, rearZ = 2.026, plateY = 0.378,
     lightX = 0.54, lightY = 0.554, lightZ = -2.04,
-    tailX = 0.565, tailY = 0.655, tailZ = 2.04,
+    tailX = 0.565, tailY = 0.655, tailZ = 2.04, third = {0.822,2.01,0.46,0.023},
+    indicators = {{0.679,0.541,-2.039,0.03,0.06}, {0.672,0.65,2.043,0.045,0.06}},
     stripeX = 0.896, stripeY = 0.485, stripeZ = -0.064, stripeLength = 1.176,
     paint = 0xe94e27, accent = 0x263346,
 }

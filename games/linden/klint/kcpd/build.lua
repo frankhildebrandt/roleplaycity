@@ -14,7 +14,11 @@ function Build:box(x,y,z,w,h,d,color,yaw)
 end
 
 function Build:post(x,y,z,d,h,color,top,sides)
-    self.parts[#self.parts+1] = {x,y+self.y,z,d/2,h,color,(top or d)/2,sides,post=true}
+    self.parts[#self.parts+1] = {x,y+self.y,z,d/2,h,color,(top or d)/2,sides,kind="post"}
+end
+
+function Build:joint(x,y,z,w,d,darkness)
+    self.parts[#self.parts+1] = {x,y+self.y,z,w,d,darkness,kind="joint"}
 end
 
 function Build:solid(x,y,z,w,h,d)

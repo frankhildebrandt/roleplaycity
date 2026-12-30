@@ -33,7 +33,7 @@ def fabric_uv(library, name, part, index):
         assert np.allclose(part.uv, expected, rtol=0, atol=1e-6)
     else:
         assert uv["componentType"] == 5123 and uv["normalized"]
-        assert np.allclose(part.uv / 65535, expected, rtol=0, atol=1 / 65535)
+        assert np.allclose(part.uv, expected, rtol=0, atol=1 / 65535)
     assert part.texture == "fabrics.png" and np.ptp(expected, axis=0).min() > 0.02
 
 

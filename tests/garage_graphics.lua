@@ -63,10 +63,17 @@ local function showroom(car)
         assert(shop.review and shop:price() > 0)
         capture(shop, "payment")
         shop:press("back", v.inbox)
-        for i = 1, 7 do
+        for key, value in pairs({chip=2, charger=4, exhaust=3, gearbox=2, gearing=1, nitro=3, tyres=2, strut=2, spoiler=5, kit=2, glow=7}) do
+            shop:choose(key, value)
+        end
+        assert(shop.stage.car.fit.pulse == 1, "Choosing a colour switches the light on")
+        for i = 1, #shop.tabs do
             shop.tab = i
             capture(shop, "menu-" .. i)
         end
+        shop:press("next", v.inbox)
+        capture(shop, "review")
+        shop:press("back", v.inbox)
     end
     shop:press("back", v.inbox)
     assert(not hud.preview and not hud.device and car.code == "000000")
@@ -74,6 +81,7 @@ end
 
 showroom(fleet.list[1])
 for i = 11, 24 do showroom(fleet.list[i]) end
+showroom(fleet.list[44])
 resize(560,420)
 showroom(fleet.list[16])
-print("PASS workshop | 15 models, factory and live previews, palette, checkout and compact window")
+print("PASS workshop | 16 models, factory and live previews, palette, checkout and compact window")

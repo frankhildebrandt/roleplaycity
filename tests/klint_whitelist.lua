@@ -197,7 +197,7 @@ assert(cell(sleeper) and sleeper.state.ragdoll and sleeper.economy.rest > 0)
 local away = join(6, "Away", {whitelist=true})
 ticks(6)
 sim:leave(6)
-assert(f.store:read("Away"):match("^linden6 2 "))
+assert(f.store:read("Away"):match("^linden7 2 "))
 away = assert(sim:join(6, "Away"))
 Game.characters.join(away)
 sim.service:join(away)
@@ -215,10 +215,10 @@ sim:leave(6)
 -- The old counter stamp neither opens the gates nor counts as a withdrawn role.
 local old = join(7, "Old", {whitelist=true})
 ticks(6)
-local record = Game.profile.encode(old):gsub("^linden6 2 ", "linden6 1 ")
+local record = Game.profile.encode(old):gsub("^linden7 2 ", "linden7 1 ")
 local copy = Game.spawn(8, "Old")
 assert(Game.profile.restore(world, copy, sim.players, record, Game.radius) and not copy.whitelisted)
-assert(not Game.profile.restore(world, Game.spawn(8, "Old"), sim.players, (record:gsub("^linden6 1 ", "linden6 3 ")), Game.radius))
+assert(not Game.profile.restore(world, Game.spawn(8, "Old"), sim.players, (record:gsub("^linden7 1 ", "linden7 3 ")), Game.radius))
 
 -- Withdrawing everybody at once still finds a separate, secured spot for each of them.
 local crowd = {}

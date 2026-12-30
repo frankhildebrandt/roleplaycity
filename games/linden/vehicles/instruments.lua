@@ -1,4 +1,5 @@
 local Power = require("games.linden.vehicles.power")
+local Boost = require("games.linden.vehicles.instruments.boost")
 local dial = require("games.linden.vehicles.instruments.dial")
 local icons = require("games.linden.vehicles.instruments.icons")
 local label = require("games.linden.ui.panel").label
@@ -95,7 +96,8 @@ return function(view, fonts, peek)
     overlay.push(-171, top, 1)
     gauge(fonts, car, spec.kind, energy, health, accent)
     overlay.pop()
-    dial(fonts.bold, car, spec, accent, layout.dialX)
+    dial(fonts.bold, car, spec, accent, layout.dialX, view.world.vehicles.lit)
+    top = Boost.draw(fonts.bold, car, top)
     local alert = warning(energy, health, electric)
     if alert then
         local urgent = health == 0 or energy and energy <= critical

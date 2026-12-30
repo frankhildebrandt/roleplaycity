@@ -1,9 +1,11 @@
 #include "rig.hpp"
+#include "body_hair.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
 #include "gpu/mesh_image.hpp"
 #include "modules.hpp"
 #include "shirt_fit.hpp"
+#include "strap_bed.hpp"
 #include "tattoos.hpp"
 #include "ink_mesh.hpp"
 #include "ink_canvas.hpp"
@@ -19,14 +21,48 @@
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace {
+std::vector<Vector2> readLine(const sol::table& values) {
+    std::vector<Vector2> line;
+    for (std::size_t i = 1; i < values.size(); i += 2)
+        line.push_back({values.get<float>(i), values.get<float>(i + 1)});
+    return line;
+}
+
+// Read the places prepared by games/linden/character/appliques.lua. All lengths are in metres.
+rpc::Appliques readAppliques(const sol::optional<sol::table>& places) {
+    rpc::Appliques result;
+    for (std::size_t i = 1; places && i <= places->size(); ++i) {
+        const sol::table place = (*places)[i];
+        const auto number = [&](const char* key) { return place.get_or(key, 0.0f); };
+        auto& target = result.emplace_back(rpc::AppliquePlace{
+            place.get_or("back", false), place.get_or("edge", false),
+            {number("x"), number("y")}, {number("left"), number("bottom"), number("width"), number("height")}, {}});
+        const sol::table patches = place["patches"];
+        for (std::size_t p = 1; p <= patches.size(); ++p) {
+            const sol::table patch = patches[p];
+            target.patches.push_back({patch.get<int>("role"), patch.get<float>("lift"), readLine(patch["left"]),
+                                      readLine(patch["right"])});
+            if (target.patches.back().left.size() < 2 || target.patches.back().left.size() != target.patches.back().right.size())
+                throw std::invalid_argument("An applique patch needs two edges of equal length");
+        }
+    }
+    return result;
+}
+
 class Rig {
   public:
     explicit Rig(const std::string& path) : data(rpc::loadGlb(path)) {
         if (data->skins_count != 1)
             throw std::runtime_error("Expected a single embedded character rig in " + path);
+    }
+
+    bool has(const std::string& name) const {
+        return std::any_of(data->meshes, data->meshes + data->meshes_count,
+                           [&](const cgltf_mesh& mesh) { return mesh.name && name == mesh.name; });
     }
 
     rpc::Pose pose() const { return rpc::Pose(data->skins[0]); }
@@ -52,29 +88,85 @@ class Rig {
                                         weights.get_or("bust", 0.0f), weights.get_or("neckline", 0.0f),
                                         weights.get_or("bustL", 0.0f), weights.get_or("bustR", 0.0f),
                                         weights.get_or("liftL", 0.0f), weights.get_or("liftR", 0.0f),
-                                        weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f)};
+                                        weights.get_or("cleavage", 0.0f), weights.get_or("opening", 0.0f),
+                                        weights.get_or("gather", 0.0f), weights.get_or("sculpted", 0.0f)};
             const rpc::FigureShape figure{
                 weights.get_or("fullness", 0.0f), weights.get_or("belly", 0.0f), weights.get_or("hipWidth", 0.0f),
                 weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
                 weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
             const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
+            const sol::optional<rpc::SkinMesh*> trousers = weights["jacketTrousers"];
+            const sol::optional<rpc::SkinMesh*> skirt = weights["skirt"];
+            const sol::optional<rpc::SkinMesh*> cinch = weights["cinch"];
+            const sol::optional<rpc::StrapBed*> bed = weights["strapBed"];
             const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
                                     name.starts_with("upper") || name.starts_with("top"),
                                     name.starts_with("openCoat") || name.starts_with("jacket"),
                                     name.starts_with("bra") || name.starts_with("swimTop"),
                                     inside && *inside ? (*inside)->front() : nullptr,
                                     weights.get_or("jacketAllowance", 0.0f), name.starts_with("armwear"),
-                                    weights.get_or("overWaist", false)};
+                                    weights.get_or("overWaist", false), weights.get_or("trousers", false),
+                                    trousers && *trousers ? (*trousers)->hips() : nullptr,
+                                    inside && *inside ? (*inside)->shoulders() : nullptr,
+                                    name.starts_with("topTrim"),
+                                    weights.get_or("croppedJacket", false),
+                                    weights.get_or("build-incr", 0.0f) - weights.get_or("build-decr", 0.0f),
+                                    skirt && *skirt ? (*skirt)->lap() : nullptr,
+                                    name.starts_with("costume") ? .020f : 0,
+                                    weights.get_or("silhouette", false) || cinch,
+                                    bed && *bed ? *bed : nullptr, arms(),
+                                    cinch && *cinch ? (*cinch)->cinch() : nullptr, name.starts_with("harness")};
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
-                                                   channels, shape, fit, figure, pick);
+                                                   channels, shape, fit, figure, pick,
+                                                   readAppliques(weights["appliques"]),
+                                                   weights.get_or("hairy", false));
         }
         throw std::runtime_error("Missing mesh " + name);
     }
 
   private:
     rpc::Glb data;
+
+    // One bit for every joint of both arms.
+    std::uint64_t arms() const {
+        std::uint64_t result = 0;
+        const auto& skin = data->skins[0];
+        static_assert(rpc::jointLimit <= 64);
+        for (size_t i = 0; i < skin.joints_count; ++i) {
+            const std::string_view name(skin.joints[i]->name);
+            if (name.starts_with("upperarm") || name.starts_with("lowerarm")) result |= std::uint64_t{1} << i;
+        }
+        return result;
+    }
 };
+
+// One call covers a whole figure: skins as {mesh, knit}, the meshes above them, and one row per hairy area.
+sol::table growHair(sol::this_state state, const rpc::Pose& pose, const sol::table& skins, const sol::table& cloth,
+                    const sol::table& growth) {
+    std::vector<rpc::hair::Skin> roots;
+    for (std::size_t i = 1; i <= skins.size(); ++i) {
+        const sol::table skin = skins[i];
+        roots.push_back({skin.get<rpc::SkinMesh*>(1), skin.get_or(2, -1.0f)});
+    }
+    std::vector<const rpc::SkinMesh*> covers;
+    for (std::size_t i = 1; i <= cloth.size(); ++i)
+        covers.push_back(cloth.get<rpc::SkinMesh*>(i));
+    std::vector<rpc::hair::Growth> rows;
+    for (std::size_t i = 1; i <= growth.size(); ++i) {
+        const sol::table row = growth[i];
+        const int area = row.get<int>("area");
+        if (area < 1 || area > rpc::hair::areas) throw std::invalid_argument("Unknown area for body hair");
+        rows.push_back({static_cast<rpc::hair::Area>(area - 1), row.get<int>("form"),
+                        std::clamp(row.get<float>("length"), 0.0f, 0.25f), std::clamp(row.get<float>("curl"), 0.0f, 1.0f),
+                        std::clamp(row.get<float>("lift"), 0.0f, 10.0f), std::clamp(row.get<float>("mess"), 0.0f, 1.0f),
+                        row.get<std::uint32_t>("color")});
+    }
+    sol::table result(state, sol::create);
+    for (auto& mesh : rpc::hair::grow(pose, roots, covers, rows))
+        result.add(std::move(mesh));
+    return result;
+}
 } // namespace
 
 namespace rpc {
@@ -86,6 +178,18 @@ Surface::Surface(int body, const std::string& ink) {
     MeshImage mask(GenImageColor(side, side, WHITE));
     if (!IsImageValid(mask.image)) throw std::runtime_error("Could not allocate tattoo canvas");
     upload(mask.image, body, ink);
+}
+
+Surface::Surface(const Surface& cloth, SheerMap& below) : map(cloth.map), sheet(std::make_shared<Map>()) {
+    MeshImage pixels(below.image());
+#ifdef RPC_GPU
+    *sheet = gpu::MeshTexture(gpu::uploadTexture(pixels.image, false));
+#else
+    sheet->texture = LoadTextureFromImage(pixels.image);
+    if (!IsTextureValid(sheet->texture)) throw std::runtime_error("Could not upload sheer map");
+    GenTextureMipmaps(&sheet->texture);
+    SetTextureFilter(sheet->texture, TEXTURE_FILTER_TRILINEAR);
+#endif
 }
 
 Surface::Surface(const std::string& path, int body, const std::string& code) {
@@ -229,21 +333,31 @@ void Pose::upload(int location) {
 #endif
 
 void bindRig(sol::state& lua) {
+    lua.set_function("growHair", growHair);
     lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
                                 "take", &InkLoader::take, "cancel", &InkLoader::cancel);
     lua.new_usertype<InkCanvas>("InkCanvas", sol::constructors<InkCanvas()>(), "append", &InkCanvas::append,
                                 "touches", &InkCanvas::touches);
     lua.new_usertype<Surface>("Surface",
                               sol::constructors<Surface(const std::string&), Surface(int, const std::string&),
+                                                Surface(const Surface&, SheerMap&),
                                                 Surface(const std::string&, int, const std::string&),
                                                 Surface(const std::string&, int, const std::string&,
                                                         const InkCanvas&, const InkCanvas&)>(),
                               "patterns", &Surface::patterns);
-    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick);
+    lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
+                               [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth, bool front,
+                                  sol::optional<std::string> shape) {
+                                   map.add(layer.silhouette(), color, cloth, front, shape ? shape->c_str() : nullptr);
+                               });
+    lua.new_usertype<StrapBed>("StrapBed", sol::constructors<StrapBed(int, bool)>(), "add",
+                               [](StrapBed& bed, const SkinMesh& layer) { bed.add(layer.silhouette()); });
+    lua.new_usertype<SkinMesh>("SkinMesh", sol::no_constructor, "pick", &SkinMesh::pick,
+                               "hangs", &SkinMesh::hangs, "short", &SkinMesh::shortened);
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
-                           &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",
-                           &Pose::blend);
-    lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "part", &Rig::part, "pose",
-                          &Rig::pose);
+                           sol::resolve<std::tuple<float, float, float>(const std::string&) const>(&Pose::pivot),
+                           "point", &Pose::point, "orientation", &Pose::orientation, "blend", &Pose::blend);
+    lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "has", &Rig::has,
+                          "part", &Rig::part, "pose", &Rig::pose);
 }
 } // namespace rpc

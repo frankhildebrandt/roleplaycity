@@ -25,28 +25,33 @@ local function balcony(k, x, y, z, width, depth, color)
     end
 end
 
-local function cottageWalls(k, width, depth, eave, color)
-    local z = depth / 2
-    local front
-    if k.detail == 2 then
-        front = Wall.front(k, width, depth, eave, color)
-    else
-        k:body(width, depth, eave, color)
-        if k.detail == 3 then return end
+-- Each elevation keeps its windows, so none of them vanishes while the player walks away.
+local function distantCottage(k, width, depth, eave, color)
+    for s = -1, 1, 2 do
+        local z = s * depth / 2
+        local front = Wall.new(k, width, z, color)
+        local function windows(y, w, h)
+            front:framed(y, h, 2, width * 0.56, w, function(x) return k:windowColor(x, y, z, k.glass) end)
+        end
+        windows(1.68, 1.65, 1.55)
+        windows(eave - 1.35, 1.5, 1.51)
+        front:fill(eave)
+        local side = Wall.new(k, depth, s * width / 2, color, true)
+        side:framed(1.74, 1.62, 3, depth * 0.32, 1.51, k.glass)
+        side:fill(eave)
     end
-    local function windows(y, w, h)
-        if front then
-            front:row(y, h, 2, width * 0.56, w, function(x) return k:windowColor(x, y, z, k.glass) end)
-        else
-            for s = -1, 1, 2 do
-                k:window(s * width * 0.28, y, z, w, h, k.glass)
-                k:window(s * width * 0.28, y, -z, w, h, k.glass)
-            end
+end
+
+local function cottageWalls(k, width, depth, eave, color)
+    if k.detail >= 2 then return distantCottage(k, width, depth, eave, color) end
+    k:body(width, depth, eave, color)
+    local z = depth / 2
+    for s = -1, 1, 2 do
+        for t = -1, 1, 2 do
+            k:window(s * width * 0.28, 1.68, t * z, 1.65, 1.55, k.glass)
+            k:window(s * width * 0.28, eave - 1.35, t * z, 1.5, 1.51, k.glass)
         end
     end
-    windows(1.68, 1.65, 1.55)
-    windows(eave - 1.35, 1.5, 1.51)
-    if front then front:fill(eave) end
 end
 
 -- The chimney leaves one side of the roof behind the ridge.
@@ -72,7 +77,7 @@ function Homes.cottage(k, b)
     if k.detail == 2 then return end
     for s = -1, 1, 2 do
         for i = -1, 1 do
-            k:panel((width / 2 + 0.04) * s, 1.74, i * depth * 0.32, 1.51, 1.62, k.glass, true)
+            k:framed((width / 2 + 0.04) * s, 1.74, i * depth * 0.32, 1.51, 1.62, k.glass, true)
         end
     end
     k:box(flue, b.h - 0.11, back, 1.05, 0.21, 1.14, k.trim)
@@ -95,7 +100,6 @@ function Homes.cottage(k, b)
 end
 
 local function distantBlock(k, w, d, eave, color, floors)
-    if k.detail == 3 then floors = math.ceil(floors / 2) end
     local step = (eave - 3.8) / floors
     for s = -1, 1, 2 do
         local z = s * d / 2
@@ -104,16 +108,11 @@ local function distantBlock(k, w, d, eave, color, floors)
         front:row(1.85, 3.7, 1, 0, w - 0.5, k.iron)
         for i = 1, floors do
             local y = 3.8 + (i - 0.5) * step
-            if k.detail == 3 then
-                front:row(y, step * 0.55, 3, w * 0.32, 3.3, k.glass)
-                side:row(y, step * 0.55, 2, d * 0.4, 2.94, k.glass)
-            else
-                front:row(y, 1.68, 5, w * 0.189, 1.92, function(x, column)
-                    local pane = panes[(i + k.b.seed + column) % #panes + 1]
-                    return k:windowColor(x, y, z, pane)
-                end)
-                side:row(y, 1.68, 3, d * 0.28, 1.78, k.glass)
-            end
+            front:framed(y, 1.68, 5, w * 0.189, 1.92, function(x, column)
+                local pane = panes[(i + k.b.seed + column) % #panes + 1]
+                return k:windowColor(x, y, z, pane)
+            end)
+            side:framed(y, 1.68, 3, d * 0.28, 1.78, k.glass)
         end
         front:fill(eave)
         side:fill(eave)
@@ -153,7 +152,7 @@ function Homes.block(k, b)
                 end
             end
             for j = -1, 1 do
-                k:panel(s * (w / 2 + 0.06), y, j * d * 0.28, 1.78, 1.68, k.glass, true)
+                k:framed(s * (w / 2 + 0.06), y, j * d * 0.28, 1.78, 1.68, k.glass, true)
             end
         end
     end

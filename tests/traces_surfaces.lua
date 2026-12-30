@@ -49,6 +49,7 @@ function Surfaces:wallUV(first, x, y, z, w, d)
 end
 function Surfaces:grass() end
 function Surfaces:fern() end
+function Surfaces:joint(x,y,z, w,d) self:add(x,y,z, w/2,0,d/2) end
 function Surfaces:flag() end
 function Surfaces:hem() end
 function Surfaces:sheet() end

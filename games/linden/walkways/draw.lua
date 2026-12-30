@@ -17,7 +17,7 @@ local steel = {
     mark = 0xf1ba45, floor = Materials.concrete + 0x798684, ladder = 0x526d7a,
 }
 
--- Leave a small reveal between the sawn planks or the bolted steel floor panels.
+-- Dark joints part the sawn planks or the bolted steel floor panels.
 local function platform(k, p, x, y, z, w, h, d)
     if k.detail > 0 then return k:box(x, y, z, w, h, d, p.floor) end
     local count = math.ceil(d/(p.timber and 0.225 or 1.26))
@@ -26,7 +26,8 @@ local function platform(k, p, x, y, z, w, h, d)
     for i = 1, count do
         local v = z - d/2 + (i - 0.5)*span
         local color = p.timber and boards[1 + (i*37 + math.floor(i/3))%4] or p.floor
-        k:box(x, y + h/2 - 0.03, v, w, 0.06, span - 0.01, color)
+        k:box(x, y + h/2 - 0.03, v, w, 0.06, span, color)
+        if i > 1 then k:joint(x, y + h/2 + 0.002, v - span/2, w, 0.01, 0.7) end
         if not p.timber then
             for s = -1, 1, 2 do
                 k:box(x + s*(w/2 - 0.19), y + h/2, v, 0.056, 0.009, span - 0.06, p.mark)

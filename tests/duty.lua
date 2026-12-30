@@ -1,3 +1,4 @@
+local Holdings = require("tests.holdings")
 local Game = require("games.linden")
 local Simulation = require("engine.simulation")
 local Rooms = require("games.linden.duty.rooms")
@@ -26,7 +27,7 @@ local function toggle(player)
     return Game.action(world, player, sim.players, "duty")
 end
 
-local outfit, ownership = actor.state.look, actor.wardrobe
+local outfit, ownership = actor.state.look, actor.closet
 assert(not toggle(actor))
 for id = 1, 10 do
     local site = id <= 5 and 1 or 2
@@ -43,7 +44,7 @@ for id = 1, 10 do
     local data = assert(Save.encode(actor))
     local returned = Game.spawn(2, "Nora")
     assert(Save.restore(world, returned, {}, data, Game.radius))
-    assert(returned.state.duty == id and returned.state.look == outfit and returned.wardrobe == ownership)
+    assert(returned.state.duty == id and returned.state.look == outfit and Holdings.same(returned.closet, ownership))
     enter(actor, site)
     assert(toggle(actor) and not actor.state.duty and actor.state.look == outfit)
 end

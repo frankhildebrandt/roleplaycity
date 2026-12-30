@@ -74,13 +74,20 @@ Beim nächsten Laden ersetzt der Import mit der ID `infotafel` automatisch die E
 
 ## In Blender vorbereiten
 
-Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit das jeweilige Modell welche nutzt. Öffne das [Seehaus](../examples/blender/seehaus.blend) für einen begehbaren Grundriss oder [Bank](../examples/blender/bank.blend), [Stuhl](../examples/blender/stuhl.blend) und [Kiefer](../examples/blender/kiefer.blend) für kleine Objekte. Im Outliner sind die einfacheren Detailstufen und die Kollisionskörper anfangs ausgeblendet.
+Die [fünf Quelldateien](../examples/blender/) enthalten die Texturen, soweit das jeweilige Modell welche nutzt. Öffne das [Seehaus](../examples/blender/seehaus.blend) für einen begehbaren Grundriss oder [Bank](../examples/blender/bank.blend), [Stuhl](../examples/blender/stuhl.blend) und [Kiefer](../examples/blender/kiefer.blend) für kleine Objekte. Die Kiefer dient nur als Beispiel, im Spiel wächst `kiefer` aus den [Formen des Waldes](../games/linden/placements/pine.lua). Im Outliner sind die einfacheren Detailstufen und die Kollisionskörper anfangs ausgeblendet.
 
 1. Pro Objekt-ID eine eigene Szene anlegen. Ein Blender-Meter entspricht einem Spielmeter. Der Szenenursprung liegt am Boden am gewünschten Drehpunkt. In Blender zeigen X nach Osten, Y nach Norden und Z nach oben. Die Vorderseite zeigt nach −Y. Der Export mit **+Y oben** erledigt die Umrechnung.
 2. **Objekte** benennen. `LOD0_Wand` ist die Nahansicht. Ein sichtbares Mesh ohne Präfix zählt ebenfalls als LOD0. Optional folgen `LOD1_Wand` und `LOD2_Wand`. Jede Stufe muss das gesamte sichtbare Objekt am selben Ort darstellen. Keine Stufe überspringen. Ein Collection-Name allein genügt nicht.
 3. Mit [Principled BSDF und der ersten UV-Karte](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) arbeiten. Der Importer übernimmt die deckende Grundfarbe oder eine eingebettete PNG-/JPEG-Textur am Eingang **Base Color** sowie [Rauheit, Metall und Relief](#rauheit-metall-und-relief). Lineare Filterung und Wiederholung verwenden. Holz, Schilder und andere prozedurale Materialien vorab in die Farbtextur backen. Klare Scheiben hängt erst das Spiel in die [offenen Fenster](grafik.md#durchsichtige-scheiben), beim Seehaus in der Nahansicht. Die entfernteren Stufen zeigen gemalte.
 4. Pro Kollisionskörper einen eigenen geschlossenen Würfel anlegen, passend skalieren und z. B. `COL_Wand_L` nennen. Nur um die Hochachse drehen. Keine Fasen, Unterteilungen oder zusammengefügten Boxen. Diese Objekte werden beim Import aus dem sichtbaren Modell entfernt.
 5. Transformierte Kinder unter einem gemeinsamen Ursprung sind möglich. Auf angewandte Modifikatoren achten. Der Import ist für statische Dreiecksnetze ausgelegt. Animationen, Skins, transparente Blätter, Vertexfarben und Kompression gehören noch nicht zum unterstützten Umfang.
+
+### Fugen in Böden
+
+Eine Fuge ist schon nach wenigen Metern schmaler als ein Bildpunkt. Als echter Spalt oder als dünne Leiste zerfällt sie dann in Punkte. Deshalb Bretter und Platten ohne Lücke aneinandersetzen und die Fuge anders zeigen:
+
+- **Importierte Modelle:** Die Fuge in die Farbtextur malen, zum Beispiel an den Rand eines Bretts, siehe `planks` in [oberflaechen.py](../examples/cafe/oberflaechen.py). Kleinere Stufen der Textur machen sie von allein blasser.
+- **Geometrie in Lua:** `g:joint(x, y, z, breite, tiefe, dunkelheit, drehung)` legt eine dunkle Linie knapp über einen ebenen Boden. Die längere Seite ist ihr Verlauf, die Dunkelheit liegt zwischen 0 und 1. [joints.glsl](../shaders/joints.glsl) macht sie so breit wie einen Bildpunkt und im selben Maß blasser. Im [Baukasten](../games/linden/scenery/buildings/kit.lua) heißt sie genauso.
 
 ### Leuchtende Flächen
 

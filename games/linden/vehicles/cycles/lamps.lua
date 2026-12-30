@@ -23,7 +23,7 @@ function Lamps.rear(g, spec)
     g:box(0, y, z-0.006, w, h, 0.012, 0xbb2c24)
 end
 
--- Draw the emitting surfaces only when the vehicle is occupied.
+-- Draw the emitting surfaces only when the vehicle is occupied. The colour of the brake light replaces the tail light.
 function Lamps.attach(spec)
     function spec.headlight(g)
         local y, z, r = anchor(spec)
@@ -31,10 +31,11 @@ function Lamps.attach(spec)
         g:box(0, y+r*0.22, z-0.004, 1.49*r, 0.17*r, 0.004, 0x01fffdf0)
     end
 
-    function spec.lights(g)
+    function spec.lights(g, stop)
         local y, z, w, h = spec.tailY, spec.tailZ, spec.tailWidth, spec.tailHeight
-        g:box(0, y, z+0.001, w*0.96, h*0.9, 0.003, 0x18ec3225)
-        g:box(0, y, z+0.003, w*0.85, h*0.29, 0.003, 0x18ff7654)
+        g:box(0, y, z+0.001, w*0.96, h*0.9, 0.003, stop or 0x18781913)
+        if stop then return end
+        g:box(0, y, z+0.003, w*0.85, h*0.29, 0.003, 0x18a83c28)
     end
 end
 

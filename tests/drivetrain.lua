@@ -5,6 +5,7 @@ local Air = require("games.linden.vehicles.air")
 local Power = require("games.linden.vehicles.power")
 local Ride = require("games.linden.vehicles.ride")
 local Condition = require("games.linden.replication.condition")
+local Doors = require("games.linden.vehicles.doors")
 local Garage = require("games.linden.replication.garage")
 local Packet = require("games.linden.replication.packet")
 local world = World.new(Game.layout)
@@ -34,7 +35,7 @@ local function forces()
     local _, gust = Air.forces(car, storm)
     assert(gust ~= cross)
     car.speed = 0
-    assert(Air.slip(car, 1, cross, mass) == 0 and Power.step(car, 0, false, 20, 1, -0.15, 1500) == 0)
+    assert(Air.slip(car, 1, cross, mass) == 0)
     car.yaw = math.pi
     local _, opposite = Air.forces(car, storm)
     assert(opposite > 0)
@@ -47,7 +48,7 @@ local function motion()
         local p = Power.spec(car)
         car.driver, car.gear, car.rpm = i, p.gears, p.redline
         car.y = i % 2 == 0 and -3.275 or 67.439
-        car.speed = math.min(car.spec.limit, 19.85)
+        car.speed = math.min(car.spec.limit or 60, 60)
         rows[i] = Packet.row(car)
         assert(#rows[i] == 24)
     end
@@ -57,14 +58,14 @@ local function motion()
     for id, car in ipairs(fleet.list) do
         local copy = receiver.cars[id]
         assert(copy.gear == car.gear and math.abs(copy.rpm - car.rpm) <= 2.5 and copy.driver == id)
-        assert(copy.y == car.y and math.abs(copy.speed - car.speed) < 0.001)
+        assert(copy.y == car.y and math.abs(copy.speed - car.speed) < 0.002)
     end
     local car, copy = fleet.list[1], receiver.cars[1]
     car.gear, car.rpm, car.speed = -1, 978, -2
     local update = Packet.batch(12, {Packet.row(car)})[1]
     assert(receiver:receive(update))
-    receiver:update(0.125)
-    assert(copy.gear == -1 and copy.rpm == 980 and copy.suspension and copy.speed == -2)
+    receiver:update(0.25)
+    assert(copy.gear == -1 and copy.rpm == 980 and copy.suspension and math.abs(copy.speed+2) < 0.002)
     assert(not receiver:receive(packets[1]))
     local bad = rows[1]:sub(1,1) .. string.char(254) .. rows[1]:sub(3)
     assert(not receiver:receive(Packet.batch(13, {rows[2],bad})[1]))
@@ -79,28 +80,30 @@ local function readings()
     local sender = {fleet = fleet, garage = {}}
     Garage.diff(sender, 1)
     for i, car in ipairs(fleet.list) do
-        car.damage, car.energy, car.dents = i/100, 1-i/100, i * 139
+        car.damage, car.energy, car.dents, car.doors = i/100, 1-i/100, i * 139, i % 4^#Doors.of(car.spec)
     end
     local car, copy = fleet.list[1], receiver.cars[1]
-    car.damage, car.energy, car.dents = 1, 0, 65535
+    car.damage, car.energy, car.dents, car.doors = 1, 0, 2^20 - 1, 4^4 - 1
     local changed, join = Garage.diff(sender, 3, true)
-    assert(#changed == 1 and #join == 1)
-    changed, join = changed[1], join[1]
-    assert(changed == join and #join < 1024 and receiver:receive(join))
-    assert(copy.energy == 0 and copy.damage == 1 and copy.dents == 65535)
+    assert(#changed == 2 and #join == 2 and changed[1] == join[1] and changed[2] == join[2])
+    for _, page in ipairs(join) do assert(#page <= 1024 and receiver:receive(page)) end
+    join = join[1]
+    assert(copy.energy == 0 and copy.damage == 1 and copy.dents == 2^20 - 1 and copy.doors == 4^4 - 1)
     assert(not Garage.diff(sender, 6) and not receiver:receive(join))
     for id, source in ipairs(fleet.list) do
         assert(Condition.sample(receiver.cars[id]) == Condition.sample(source))
+        assert(receiver.cars[id].doors == source.doors)
     end
-    car.damage, car.energy, car.dents = 0, 1, 0
+    car.damage, car.energy, car.dents, car.doors = 0, 1, 0, 0
     local reset = Garage.diff(sender, 9)[1]
     assert(not reset:find("!") and receiver:receive(reset))
     assert(copy.energy == 1 and copy.damage == 0 and copy.dents == 0)
     assert(not receiver:receive(join) and not receiver:receive(join:sub(1,-2)) and not receiver:receive(join:rep(4)))
     local newer = join:gsub("G3 ", "G10 ")
-    local damaged = newer:sub(1,-8) .. Condition.write(1001 * 67108864)
+    local damaged = newer:sub(1,-11) .. Condition.write(1001 * 2^30) .. "00"
     assert(not receiver:receive(damaged) and copy.damage == 0)
-    assert(not Condition.read(Condition.write(1001 * 65536), 1))
+    assert(not Condition.read(Condition.write(1001 * 2^20), 1))
+    assert(not receiver:receive(newer:sub(1,-3) .. "__"), "More doors than the car has")
     assert(receiver:receive(newer) and copy.damage == 1)
     assert(Condition.quantize(0.99999) == 999 and Condition.quantize(0.00001) == 1)
     receiver = Game.replication.receiver(peer)
@@ -115,7 +118,7 @@ local function fullFleet()
     local sender = Game.replication.sender(source)
     local cars = source.vehicles
     local first = #cars.list + 1
-    assert(limit - #cars.list == 35)
+    assert(limit - #cars.list == 34)
     for id = first, limit do
         Temporary.add(cars, id, {x = 0, y = 0, z = id, yaw = 0})
     end

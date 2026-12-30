@@ -40,6 +40,15 @@ for _, sample in ipairs({{12008, 3, "vest"}, {12008, 8, "editor"}, {-66, 3, "edi
     controls(camera, 1 / 60, dispatch, {z = sample[1], state = {duty = sample[2]}})
     assert(table.remove(actions) == sample[3])
 end
+-- At the wheel, the space bar is the handbrake and shift the nitrous oxide. On foot they jump and run.
+for _, driving in ipairs({true, false}) do
+    down = {[string.byte("W")] = true, [key.space] = true}
+    local _, ahead, hand, _, boost = controls(camera, 1 / 60, dispatch, {x = 0, z = 0, state = {car = driving and 1 or nil}})
+    assert(ahead == -1 and hand == driving and not boost and table.remove(actions) == (not driving and "jump" or nil))
+    down = {[string.byte("W")] = true, [key.shift] = true}
+    _, ahead, hand, _, boost = controls(camera, 1 / 60, dispatch, {x = 0, z = 0, state = {car = driving and 1 or nil}})
+    assert(ahead == -1 and hand == not driving and (boost or false) == driving and #actions == 0)
+end
 down = {[key.tab] = true, [string.byte("V")] = true, [string.byte("W")] = true}
 x, z, run, talk = read()
 assert(table.remove(actions) == "map" and x == 0 and z == 0 and not run and not talk)

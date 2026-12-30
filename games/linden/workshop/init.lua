@@ -39,8 +39,9 @@ function Workshop.new(hidden, filename)
     return self
 end
 
+-- The free camera is no traveller and may jump between the islands.
 function Workshop:marker()
-    return {x = self.camera.x, z = self.camera.z, yaw = -self.camera.yaw, state = {}}
+    return {x = self.camera.x, z = self.camera.z, yaw = -self.camera.yaw, state = {}, roaming = true}
 end
 
 local function shortcut()

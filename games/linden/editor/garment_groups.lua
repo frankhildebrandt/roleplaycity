@@ -1,7 +1,9 @@
 local Collections = require("games.linden.editor.garment_collections")
+local Corvane = require("games.linden.character.corvane")
 local Dressing = require("games.linden.editor.dressing")
 local Eyewear = require("games.linden.character.accessories.eyewear")
 local Finishes = require("games.linden.editor.finishes")
+local Harness = require("games.linden.character.harness")
 local Occasions = require("games.linden.editor.occasions")
 
 local function group(name, ids, brand)
@@ -47,6 +49,33 @@ for _, file in ipairs({"upper", "lower", "shoes", "underwear", "accessories"}) d
     end
 end
 groups.wristR = groups.wristL
+
+-- Corvane names the category of every cut. A category of its own follows the published ones.
+local fields = {bra = "foundation", bottom = "trouserCut"}
+for slot, cuts in pairs(Corvane.cuts) do
+    local rows, byName, order = groups[fields[slot] or slot], {}, {}
+    for _, row in ipairs(rows) do byName[row.name] = row end
+    for cut in pairs(cuts) do order[#order+1] = cut end
+    table.sort(order)
+    for _, cut in ipairs(order) do
+        local name = cuts[cut].category
+        if not byName[name] then
+            byName[name] = group(name)
+            rows[#rows+1] = byName[name]
+        end
+        table.insert(byName[name].ids, cut)
+    end
+end
+
+groups.harness = {group("Ohne", {1})}
+for _, name in ipairs({"Harness", "Mieder", "Schulter", "Halsband", "Kette"}) do
+    local row = group(name)
+    for cut = 2, #Harness.names do
+        if Harness.cuts[cut][2] == name then row.ids[#row.ids+1] = cut end
+    end
+    if #row.ids > 0 then table.insert(groups.harness, row) end
+end
+
 for _, key in ipairs(require("games.linden.character.details").jewellery) do
     if key:sub(1, 4) == "ring" then groups[key] = groups.ringL1 end
 end
