@@ -1,6 +1,8 @@
 #include "rig.hpp"
 #include "body_hair.hpp"
 #include "figure_shape.hpp"
+#include "body_shape.hpp"
+#include "clipping.hpp"
 #include "glb.hpp"
 #include "head_field.hpp"
 #include "gpu/mesh_image.hpp"
@@ -200,6 +202,38 @@ sol::table growHair(sol::this_state state, const rpc::Pose& pose, const sol::tab
         result.add(std::move(mesh));
     return result;
 }
+
+// Name the joint that carries most of each point.
+std::vector<int> mainBones(const rpc::BodyShape& shape) {
+    std::vector<int> result;
+    for (std::size_t i = 0; i < shape.weights.size(); i += 4) {
+        const auto* weights = &shape.weights[i];
+        result.push_back(static_cast<int>(shape.joints[i + (std::max_element(weights, weights + 4) - weights)]));
+    }
+    return result;
+}
+
+// One call covers a whole figure: layers as {mesh, rank}, seen from evenly spaced sides with the camera tilted down.
+// Only meshes of a figure with body hair keep the shape this needs.
+sol::table findClipping(sol::this_state state, rpc::Pose& pose, const sol::table& worn, int sides, float tilt) {
+    std::vector<rpc::WornLayer> layers;
+    for (std::size_t i = 1; i <= worn.size(); ++i) {
+        const sol::table layer = worn[i];
+        const auto* shape = layer.get<rpc::SkinMesh*>(1)->shape();
+        if (!shape) throw std::invalid_argument("The mesh did not keep its shape");
+        layers.push_back({layer.get<int>(2), pose.carry(shape->positions, shape->joints, shape->weights),
+                          mainBones(*shape), shape->loose, shape->indices});
+    }
+    sol::table result(state, sol::create);
+    for (int side = 0; side < sides; ++side) {
+        const float yaw = 2 * PI * side / sides;
+        const Vector3 view{std::sin(yaw) * std::cos(tilt), -std::sin(tilt), std::cos(yaw) * std::cos(tilt)};
+        for (const auto& spot : rpc::findCrossings(layers, pose.parents(), view))
+            result.add(result.create_with("inner", spot.inner + 1, "outer", spot.outer + 1, "area", spot.area, "gap",
+                                          spot.gap, "x", spot.place.x, "y", spot.place.y, "z", spot.place.z, "yaw", yaw));
+    }
+    return result;
+}
 } // namespace
 
 namespace rpc {
@@ -328,6 +362,26 @@ std::tuple<float, float, float> Pose::point(const std::string& name, float x, fl
     return {p.x, p.y, p.z};
 }
 
+std::vector<Vector3> Pose::carry(const std::vector<float>& positions, const std::vector<float>& bones,
+                                 const std::vector<float>& weights) {
+    update();
+    std::vector<Vector3> result(positions.size() / 3);
+    for (std::size_t i = 0; i < result.size(); ++i) {
+        const Vector3 point{positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]};
+        for (std::size_t j = 4 * i; j < 4 * i + 4; ++j)
+            if (weights[j] != 0)
+                result[i] += Vector3Transform(point, matrices[static_cast<std::size_t>(bones[j])]) * weights[j];
+    }
+    return result;
+}
+
+std::vector<int> Pose::parents() const {
+    std::vector<int> result;
+    for (const auto& joint : joints)
+        result.push_back(joint.parent);
+    return result;
+}
+
 Matrix Pose::matrix(const std::string& name) {
     update();
     return matrices[index(name)];
@@ -367,6 +421,7 @@ void Pose::upload(int location) {
 
 void bindRig(sol::state& lua) {
     lua.set_function("growHair", growHair);
+    lua.set_function("findClipping", findClipping);
     lua.new_usertype<InkLoader>("InkLoader", sol::constructors<InkLoader()>(), "append", &InkLoader::append,
                                 "take", &InkLoader::take, "cancel", &InkLoader::cancel);
     lua.new_usertype<InkCanvas>("InkCanvas", sol::constructors<InkCanvas()>(), "append", &InkCanvas::append,
