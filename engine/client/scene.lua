@@ -21,6 +21,7 @@ function Scene.new(world, style, fonts, loading)
         renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
+        trodden = style.scenery.trodden and style.scenery.trodden.new(),
         heat = style.scenery.heat and style.scenery.heat.new(),
         wake = style.scenery.wake and style.scenery.wake.new(),
         moorings = style.scenery.moorings and style.scenery.moorings.new(),
@@ -303,7 +304,10 @@ function Scene:render(player, actors, camera, time, guides)
     if self.wake and self.graphics and self.graphics.film.steam then
         self.wake:update(renderer, self.world, actors, self.avatars, camera.eye, time)
     end
-    if self.lawns and self.graphics and self.graphics.grass then self.lawns:update(renderer, self.world.grid, camera.eye) end
+    if self.lawns and self.graphics and self.graphics.grass then
+        self.lawns:update(renderer, self.world.grid, camera.eye)
+        if self.trodden then self.trodden:update(renderer, self.world, actors, self.avatars, camera.eye) end
+    end
     if self.horizon and self.skyline ~= self.horizon.lamps then
         self.skyline = self.horizon.lamps
         renderer:skyline(self.skyline)

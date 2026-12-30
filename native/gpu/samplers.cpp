@@ -52,7 +52,6 @@ void Samplers::scene(Materials& materials, Skylight& sky, Shadows& shadows, Targ
     world[11] = person[5] = {lamps.shadows().texture(), compare.get()};
     person[6] = person[0];
     world[12] = world[13] = {white.get(), tiled.get()};
-    world[15] = {portraits ? portraits : materials.colors(), clamp.get()};
     grids[0] = lamps.entries();
     grids[1] = lamps.cells();
 }
@@ -62,7 +61,9 @@ void Samplers::overcast(const std::array<SDL_GPUTexture*, 2>& billows) {
         if (billows[i]) world[6 + i].texture = billows[i];
 }
 
-void Samplers::bind(SDL_GPURenderPass* pass, bool skin) {
+void Samplers::bind(SDL_GPURenderPass* pass, bool skin, bool cards) {
+    if (cards) world[15] = {portraits ? portraits : world[4].texture, clamp.get()};
+    else world[15] = pressed;
     SDL_BindGPUFragmentSamplers(pass, 0, skin ? person : world, skin ? std::size(person) : std::size(world));
     SDL_BindGPUFragmentStorageBuffers(pass, 0, grids, 2);
     current = white.get();

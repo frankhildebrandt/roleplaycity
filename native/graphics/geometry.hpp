@@ -14,6 +14,12 @@
 #include <vector>
 
 namespace rpc {
+// Marks the vertices of plants in the second texture coordinate. Up to one less may tell more about them.
+inline constexpr float foliage = -4;
+inline bool isFoliage(Vector2 secondary) {
+    return secondary.y <= foliage && secondary.y > foliage - 1;
+}
+
 class Geometry {
   public:
     struct Sample {

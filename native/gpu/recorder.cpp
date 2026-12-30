@@ -124,7 +124,8 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
                          shader == Program::card || shader == Program::grass || shader == Program::pane;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
-        samplers.bind(pass, !scenery);
+        samplers.bind(pass, !scenery, shader == Program::card);
+        if (scenery && shader != Program::grass) SDL_BindGPUVertexSamplers(pass, 0, &samplers.ground(), 1);
     }
 }
 
@@ -221,8 +222,9 @@ void Recorder::grass(const Lawn& lawn, const Skylight& sky) {
         std::array<Vector4, 9> tiles;
     } const place{{sky.origin().x, sky.origin().y, sky.origin().z, 0}, lawn.tiles()};
     vertex(1, place);
-    const SDL_GPUTextureSamplerBinding maps[]{samplers.texels(lawn.texture()), samplers.texels(sky.fromAbove())};
-    SDL_BindGPUVertexSamplers(pass, 0, maps, 2);
+    const SDL_GPUTextureSamplerBinding maps[]{samplers.texels(lawn.texture()), samplers.texels(sky.fromAbove()),
+                                              samplers.ground()};
+    SDL_BindGPUVertexSamplers(pass, 0, maps, Uint32(std::size(maps)));
     SDL_DrawGPUPrimitives(pass, Lawn::vertices, Lawn::instances, 0, 0);
     world.surface = -1;
 }

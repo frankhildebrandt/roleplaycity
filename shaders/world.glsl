@@ -52,6 +52,9 @@ vec3 position;
 #include "lamps.glsl"
 #include "objects.glsl"
 #include "window_light.glsl"
+#if defined(RPC_GPU) && !defined(RPC_CARD)
+#include "trodden.glsl"
+#endif
 #include "cards.glsl"
 #include "portrait.glsl"
 
@@ -260,6 +263,9 @@ void main() {
         bool sealed = (tagged(0x14) && traffic > 0.0) || tagged(0x1f);
         wear(dist, traffic, edge, sealed, base, finish);
     }
+#if defined(RPC_GPU) && !defined(RPC_CARD)
+    if (tagged(0x10) || tagged(BLADE)) base *= trackShade(position.xz, base);
+#endif
     vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     base = linear(max(base, 0.0));
 

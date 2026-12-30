@@ -24,6 +24,7 @@ out vec3 rest;          // in the frame of the mesh
 flat out vec3 weathered; // how wet and dirty a vehicle is and how fast it moves
 #ifdef RPC_GPU
 out vec3 former;
+#include "trodden.glsl"
 #else
 vec3 former;
 #endif
@@ -79,6 +80,21 @@ vec2 wind(vec3 point, float seconds) {
     return vertexTexCoord2.x * speed * (downwind + vec2(0.03, 0.09) * ripple);
 }
 
+bool isFoliage(vec2 mark) {
+    return mark.y <= -4.0 && mark.y > -5.0;
+}
+
+#ifdef RPC_GPU
+// Low plants carry their height above the root, see foliageMark() in native/graphics/plants.cpp. They bend away from
+// whoever brushes past, and feet and wheels crush what grows right below them.
+vec3 giving(vec4 tread) {
+    float rise = (-4.0 - vertexTexCoord2.y) / 0.3;
+    float crushed = tread.w * (1.0 - smoothstep(0.35, 0.8, rise));
+    vec2 aside = tread.xy * max(tread.z * min(0.6 * rise, 0.3), crushed * 0.5 * rise);
+    return vec3(aside.x, -0.9 * crushed * rise - 0.3 * length(aside), aside.y);
+}
+#endif
+
 void main() {
     lodStep = surface == 0 ? model[0].w : 0.0;
     if (surface == 12) {
@@ -131,10 +147,18 @@ void main() {
         former += moved;
     }
     offset = point;
-    if (surface == 0 && vertexTexCoord2.y == -4.0) {
+    if (surface == 0 && isFoliage(vertexTexCoord2)) {
         vec2 bend = pass == 0 ? wind(point, time) : vec2(0.0);
         if (tracking > 0.0) former.xz += wind(point, previousTime) - bend;
         point.xz += bend;
+#ifdef RPC_GPU
+        if (pass == 0 && vertexTexCoord2.y < -4.0) {
+            vec2 place = offset.xz + origin.xz;
+            vec3 pushed = giving(treadAt(trodden[0], place));
+            if (tracking > 0.0) former += giving(treadAt(trodden[1], place)) - pushed;
+            point += pushed;
+        }
+#endif
         // A plant's root is only needed for wind. Pass triangle coordinates on to the foliage mask.
         int corner = gl_VertexID % 3;
         uv = vec2(corner == 1, corner == 2);

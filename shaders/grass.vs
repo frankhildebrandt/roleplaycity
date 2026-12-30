@@ -8,6 +8,7 @@
 uniform sampler2D lawnMap;  // height and cover of the ground, packed colour, length of the blades. The cover is negative
                             // where houses, roads or gardens may stand
 uniform sampler2D coverMap; // what lies on top, seen from above
+#include "trodden.glsl"
 uniform vec4 block;         // corner of that map
 uniform vec4 tiles[9];      // middle of the tile in each part of the map, one when it is filled
 out vec3 offset;
@@ -57,6 +58,15 @@ bool open(vec2 root, float free) {
     return abs(top - openCover) < 0.0011 || top < 0.5 * (crownCover + 1.0) && free > 0.0;
 }
 
+// Blades lean away from legs. Below feet and wheels they lie flat along the slope.
+vec3 yielding(vec3 grown, float along, float tall, vec4 tread, vec2 facing, vec2 rise) {
+    vec2 aside = tread.xy + 0.15 * facing;
+    vec2 level = aside * (0.95 * along * tall / max(length(aside), 0.01));
+    vec3 lying = vec3(level.x, dot(rise, level) + 0.06 * along * tall, level.y);
+    vec3 leaning = grown + vec3(tread.x, -0.25 * length(tread.xy), tread.y) * (0.8 * along * along * tall);
+    return mix(leaning, lying, tread.w);
+}
+
 void main() {
     rest = weathered = vec3(0.0);
     int ring = gl_InstanceID / (perRing * perRing), i = gl_InstanceID % (perRing * perRing);
@@ -102,15 +112,19 @@ void main() {
     vec2 bent = lean + (downwind + earlier) * 0.95 * breeze() * gust(gustPhase(root, previousTime), previousTime);
     float curve = along * along * tall;
     vec3 blade = middle + vec3(across.x, 0.0, across.y) * side * width;
-    offset = blade + vec3(bend.x * curve, tall * along - 0.35 * dot(bend, bend) * curve - 0.02, bend.y * curve);
-    former = blade + vec3(bent.x * curve, tall * along - 0.35 * dot(bent, bent) * curve - 0.02, bent.y * curve);
+    vec3 stem = vec3(bend.x * curve, tall * along - 0.35 * dot(bend, bend) * curve - 0.02, bend.y * curve);
+    vec3 stood = vec3(bent.x * curve, tall * along - 0.35 * dot(bent, bent) * curve - 0.02, bent.y * curve);
+    vec4 tread = treadAt(trodden[0], root);
+    vec2 rise = float(turn) * vec2(b.x - a.x, c.x - a.x) / spacing;
+    offset = blade + yielding(stem, along, tall, tread, facing, rise);
+    former = blade + yielding(stood, along, tall, treadAt(trodden[1], root), facing, rise);
 
     // Light a blade almost like the ground below it. Otherwise the meadow would change its brightness where it ends.
     vec3 slope = float(turn) * vec3(a.x - b.x, 0.0, a.x - c.x);
     normal = normalize(vec3(slope.x, spacing, slope.z) / spacing + 0.35 * vec3(facing.x, 0.0, facing.y) * grown);
     tint = vec4(unpacked(a.z) * share.x + unpacked(b.z) * share.y + unpacked(c.z) * share.z, 1.0);
     tint.rgb *= mix(vec3(1.0), mix(vec3(0.86, 0.94, 0.90), vec3(1.16, 1.07, 0.92), look.x), grown);
-    uv = vec2(along, grown);
+    uv = vec2(along * (1.0 - tread.w), grown);
     secondary = vec2(0.0);
     lodStep = 0.0;
     gl_Position = viewProjection * vec4(offset, 1.0);

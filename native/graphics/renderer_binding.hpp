@@ -12,6 +12,7 @@
 #include "objects.hpp"
 #include "marks.hpp"
 #include "puffs.hpp"
+#include "stamps.hpp"
 #include "plumes.hpp"
 #include "object_groups.hpp"
 #include "quarters.hpp"
@@ -185,6 +186,15 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         renderer.puff({{number("x"), number("y"), number("z")}, 0, {number("dx"), number("dy"), number("dz")},
                        number("life"), light("color"), number("cover"), light("glow") * number("shine"), number("grit"),
                        number("size"), number("growth"), number("rise"), number("puddle")});
+    });
+    // Seven numbers per stamp on the plants: both ends of its way, radius, strength and life, see stamps.hpp.
+    renderer.set_function("tread", [](Renderer& renderer, const sol::table& numbers) {
+        const auto count = numbers.size();
+        if (count % 7) throw std::invalid_argument("Incomplete list of stamps");
+        for (std::size_t i = 1; i <= count; i += 7) {
+            const auto at = [&](std::size_t k) { return numbers.raw_get<float>(i + k); };
+            renderer.tread({{at(0), at(1)}, {at(2), at(3)}, at(4), at(5), at(6), 0});
+        }
     });
     renderer.set_function("showLawn", &Renderer::showLawn);
     // Four numbers per vertex of the tile: height, cover, colour and length of the blades.

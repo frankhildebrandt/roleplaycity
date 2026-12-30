@@ -305,7 +305,7 @@ static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<
                                 const std::vector<Vector2>& data) {
     return sendBack(order, colors.size(), [&](uint32_t vertex) {
         const auto tag = colors[vertex].a;
-        return (tag == 0x2c || tag == 0x2d) && data[vertex].y == -4.0f;
+        return (tag == 0x2c || tag == 0x2d) && isFoliage(data[vertex]);
     });
 }
 

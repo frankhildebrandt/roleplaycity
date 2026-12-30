@@ -52,6 +52,8 @@ layout(std140) uniform Frame {
     float windowDay;        // one when daylight falls through clear panes into rooms
     vec2 heat;              // strength of the hot air above the ground, height of that ground
     float clothFolds;       // one when cloth gathers where a figure bends its joints
+    vec4 trodden[2];        // the map of trampled plants of this frame and of the last one: corner, metres per side, then
+                            // its layer counted from one, zero when nothing presses on the ground
 };
 
 // The weather at the place that is drawn, see visitWeather(). It starts out as the one around the viewer.

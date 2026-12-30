@@ -33,6 +33,13 @@ Vector3 canopy(Vector3 normal, Vector3 local, unsigned char material) {
 Vector3 point(double x, double y, double z) {
     return {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
 }
+
+// The second texture coordinate of a plant. Shrubs, ferns and flowers add their height above the root, so whoever
+// brushes past can push them aside. Trees stand firm. Must match giving() in shaders/world.vs.
+float foliageMark(float height, float above) {
+    constexpr float tallestShrub = 2.4f, perMetre = 0.3f;
+    return height > tallestShrub ? foliage : foliage - perMetre * std::clamp(above, 0.0f, tallestShrub);
+}
 } // namespace
 
 void Geometry::clearPlants() {
@@ -133,7 +140,7 @@ void Geometry::still() {
         }
         const float h = std::clamp(local.y, 0.0f, 1.0f);
         uv[i] = {root.base.x, root.base.z};
-        secondary[i] = {limit * h * h, -4.0f};
+        secondary[i] = {limit * h * h, foliageMark(root.height, vertices[i].y - root.base.y)};
     }
     root = {};
 }

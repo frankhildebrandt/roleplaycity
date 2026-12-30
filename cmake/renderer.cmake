@@ -32,6 +32,7 @@ else()
         native/gpu/skyline.cpp
         native/gpu/steam.cpp
         native/gpu/tracks.cpp
+        native/gpu/stamp_maps.cpp
         native/gpu/chipped.cpp
         native/gpu/lawn.cpp
         native/gpu/portraits.cpp

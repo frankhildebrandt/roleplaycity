@@ -5,6 +5,7 @@
 #include "prepare.hpp"
 #include "recorder.hpp"
 #include "skyline.hpp"
+#include "stamp_maps.hpp"
 #include "steam.hpp"
 #include "chipped.hpp"
 #include "tracks.hpp"
@@ -39,6 +40,7 @@ struct Scene {
     explicit Scene(int size) : shadows(size) {
         materials.bake(512);
         sky.publish(frame);
+        recorder.samplers.ground(stamps.texture());
     }
     // Compile the pipelines for the current kind of scene before the player can see it.
     void warmScene(LoadingFrame& draw, bool initial = false) {
@@ -67,6 +69,7 @@ struct Scene {
     Recorder recorder;
     Portraits portraits;
     Lawn lawn;
+    StampMaps stamps;
     PostProcess post;
     Targets targets;
 };
@@ -276,6 +279,11 @@ class Renderer {
     void mark(Mark mark) {
         mark.born = scene().frame.time;
         scene().tracks.add(mark);
+    }
+    // Press plants down. Without a life the stamp lasts for the next frame only.
+    void tread(Tread tread) {
+        tread.born = scene().frame.time;
+        scene().stamps.add(tread);
     }
     // Take a picture of each of these plants from all sides for Geometry:card(). It stays until the next call.
     void portraits(const std::vector<const rpc::Geometry*>& plants) {
@@ -523,6 +531,7 @@ class Renderer {
         scene().sky.publish(scene().frame);
         scene().windows.publish(scene().frame, scene().sky.current());
         if (pass == 0 && scene().post.collectsLight()) cloudOver();
+        if (pass == 0 && scene().frame.reflectionPlane.y >= 0) scene().stamps.draw(scene().frame, bool(scene().lawn));
         auto* renderPass = scene().targets.begin(view.position, drawn, scene().post.target(), scene().post.extent(),
                                                  pass != 0, format);
         if (pass == 2 || pass == 3) clipStudio(renderPass);

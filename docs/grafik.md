@@ -545,7 +545,15 @@ Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wie
 
 Ob ein Platz frei ist, entscheidet das Höhenbild von oben, aus dem auch das Himmelslicht entsteht. Unter Dächern, auf Wegen, Straßen und Terrassen wächst deshalb nichts, auch nicht unter Gebautem, von dem die Beschreibung nichts weiß. Nur unter Baumkronen sieht man von oben nichts, dort gilt der Plan aus Lua. Im Spiegelbild und in der OpenGL-Referenz fehlen die Halme.
 
-Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
+Halme weichen Füßen, Knien und Rädern aus und richten sich danach langsam wieder auf: nach einem Schritt in 16 Sekunden, nach dem Liegen in 30, in einer Reifenspur in vier Minuten. Büsche, Farn und Blumen bis 2,4 m Höhe geben nach, solange jemand sie streift. Bäume bleiben stehen. Unter dem Wagenboden liegt das Gras so tief, dass kein Halm in den Fahrgastraum ragt. [trodden](../games/linden/scenery/trodden/init.lua) findet Personen und Fahrzeuge im Umkreis von 34 m bei jedem Client selbst. Über das Netz geht nichts, deshalb fehlen Spuren von jemandem, der vorher außerhalb dieses Umkreises vorbeikam.
+
+```lua
+renderer:tread({ax, az, bx, bz, radius, strength, life}) -- sieben Zahlen je Druckstelle, beliebig viele hintereinander
+```
+
+`strength` 1 legt Halme flach, weniger schiebt sie nur zur Seite. Ohne `life` gilt die Stelle für ein Bild. Der Renderer merkt sich die letzten 8.192 und malt sie in jedem Bild neu in eine Karte von 64 m Seitenlänge ([stamp_maps.cpp](../native/gpu/stamp_maps.cpp), [trodden.fs](../shaders/trodden.fs)). Zum Rand der Karte läuft die Wirkung aus. Gras und Büsche lesen auch die Karte des vorigen Bildes, damit TAA ihre Bewegung kennt.
+
+Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Das Ausweichen maß ein Vergleich mit 128 gehenden Figuren auf einer Wiese, abwechselnd mit und ohne: 247,8 zu 248,9 ms und in einem zweiten Lauf 380,1 zu 386,0 ms. Die GPU war dabei durch andere Programme völlig ausgelastet, die absoluten Zeiten sagen also nichts. Ein Unterschied war nicht zu erkennen. Lua brauchte für alle 128 Figuren 0,6 bis 0,7 ms je Bild. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
 
 ### Stoff im Wind
 
@@ -656,6 +664,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `lamp_glass` hängt ein Licht 36 cm unter sein Lampenglas und prüft, dass in der Nähe kein zweiter heller Fleck entsteht und die Lampe in der Ferne sichtbar bleibt.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
+- `trodden` prüft, dass kein Halm einen Schuh verdeckt, dass sich das Gras in seiner Zeit aufrichtet, ein Busch ausweicht und ein Baum nicht, dass am Rand der Karte nichts springt, der Schalter alles entfernt und mit TAA nichts zurückbleibt. `test trample` prüft Füße, Reifen, Straßen und wer keine Pflanzen berührt.
 - `relief` prüft, dass Fugen und Steine nah an der Kamera Tiefe haben, in der Ferne nicht, dass nichts flimmert und dass Putz, Holz und Beton glatt bleiben.
 - `portraits` prüft, dass Bilder ferner Bäume morgens, mittags, abends und im Nebel Farbe und Größe der echten Bäume treffen.
 - `fountain` prüft, dass Strahlen ihre Bahn halten, während sich die Tropfen bewegen, dass sie hinter Wänden verschwinden, Ringe schlagen und Lampenlicht annehmen.
