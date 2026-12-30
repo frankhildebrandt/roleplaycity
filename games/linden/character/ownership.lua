@@ -76,6 +76,10 @@ extend("shoeCut", 1024)
 extend("bra", 1024)
 extend("briefs", 1024)
 for _, key in ipairs({"dress", "top", "bottom", "coat"}) do extend(key, 1024) end
+for _, key in ipairs(Collection.layers) do
+    keys[#keys + 1] = key
+    reserve(key, key == "harness" and 1024 or key == "harnessFinish" and 16 or 128)
+end
 
 local free = {}
 for _, key in ipairs(Collection.alterations) do free[key] = true end

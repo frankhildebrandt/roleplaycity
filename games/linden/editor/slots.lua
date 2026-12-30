@@ -18,7 +18,7 @@ local Slots = {
     {name = "Brille", icon = "glasses", 24, 31},
     {name = "Maske", icon = "mask", 32},
     {name = "Einteiler", icon = "dress", 11, 16, 15},
-    {name = "Gürtel", icon = "belt", 25},
+    {name = "Gürtel & Harness", icon = "belt", 25, 35},
     {name = "Unterteil", icon = "trousers", 10, 22, 2},
     {name = "Überziehshorts", icon = "shorts", 20},
     {name = "Wäsche unten", icon = "briefs", 13, 28, 18},

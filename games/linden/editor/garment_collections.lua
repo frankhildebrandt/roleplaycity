@@ -94,6 +94,10 @@ local collections = {
         line("Viertel", "Sielschloss", 22, 26), line("Betriebe", "Flohgold", 27, 28),
         line("Revier", "Hakenort", 29, 30), line("Kaizeug", "Faltmaß", 31, 32),
     },
+    harness = {
+        line("Klassisches Leder", "Thornbuckle", 2, 11), line("Gothic", "Thornbuckle", 12, 21),
+        line("Clubwear", "Thornbuckle", 22, 31),
+    },
     armwear = {
         line("Viertel", "Stichlot", 18, 22), line("Abendmode", nil, 23, 31),
         line("Betriebe", "Seifenlot", 32), line("Revier", "Faustwerk", 33, 34),

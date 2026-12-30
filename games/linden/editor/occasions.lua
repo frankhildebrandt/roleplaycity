@@ -114,6 +114,7 @@ local Occasions = {
         Arbeit = "Arbeit",
         Retro = "5",
     },
+    harness = {},
     armwear = {
         Abend = "Abendmode 10-13",
         Business = "22",

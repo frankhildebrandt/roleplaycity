@@ -3,13 +3,16 @@
 #include "torso_shape.hpp"
 
 #include <array>
+#include <cstdint>
 #include <span>
 
 namespace rpc {
 class ArmRoom;
+class Cinch;
 class HipRoom;
 class JacketPanel;
 class LapFit;
+class StrapBed;
 struct ShirtFit {
     float sleeve{};
     bool dress{};
@@ -29,6 +32,10 @@ struct ShirtFit {
     const LapFit* lap{};
     float underlay{};
     bool silhouette{};
+    const StrapBed* bed{};
+    std::uint64_t arms{};
+    const Cinch* cinch{};
+    bool harness{};
 };
 
 namespace shirt {

@@ -1,3 +1,4 @@
+if arg[2] == "harness" then return require("tests.harness_graphics") end
 if arg[2] == "lining" then return require("tests.sheer_lining") end
 if arg[2] == "corvane" then return require("tests.corvane_gallery") end
 if arg[2] == "sheer" then return require("tests.sheer_graphics") end

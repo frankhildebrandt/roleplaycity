@@ -7,7 +7,8 @@
 namespace rpc {
 // Bind-pose triangles of one layer below a thin garment. A raised trim marks elastic and seams.
 struct Silhouette {
-    std::vector<float> positions, relief;
+    // The share of the arm joints in every vertex sets sleeves apart from the trunk.
+    std::vector<float> positions, relief, arm;
     std::vector<unsigned short> indices;
 };
 

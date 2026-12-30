@@ -44,6 +44,7 @@ local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
 local spacious = {shoeCut = 256, briefs = 128, bra = 128, dress = 128, top = 256, bottom = 256, coat = 256, neck = 16, dressGraphic = 1, boxerPattern = 1, shoePattern = 1}
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
 for _, key in ipairs(require("games.linden.character.materials").fields) do spacious[key] = 1 end
+for _, key in ipairs(require("games.linden.character.collection").layers) do spacious[key] = 1 end
 for i, field in ipairs(Look.fields) do
     assert(installed[field], field)
     local draft = Look.neutral()

@@ -28,6 +28,7 @@ struct TorsoShape;
 struct ShirtFit;
 
 class ArmRoom;
+class Cinch;
 class HipRoom;
 class JacketPanel;
 class LapFit;
@@ -43,6 +44,7 @@ class SkinMesh {
     std::unique_ptr<HipRoom> outline;
     std::unique_ptr<ArmRoom> shoulder;
     std::unique_ptr<LapFit> seat;
+    std::unique_ptr<Cinch> grip;
     std::optional<float> looseWidth;
     Silhouette outer;
 
@@ -55,6 +57,7 @@ class SkinMesh {
     const HipRoom* hips() const { return outline.get(); }
     const ArmRoom* shoulders() const { return shoulder.get(); }
     const LapFit* lap() const { return seat.get(); }
+    const Cinch* cinch() const { return grip.get(); }
     bool hangs() const { return seat != nullptr; }
     const Silhouette& silhouette() const { return outer; }
     std::optional<float> drapeWidth() const { return looseWidth; }

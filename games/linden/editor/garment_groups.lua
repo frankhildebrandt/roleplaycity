@@ -3,6 +3,7 @@ local Corvane = require("games.linden.character.corvane")
 local Dressing = require("games.linden.editor.dressing")
 local Eyewear = require("games.linden.character.accessories.eyewear")
 local Finishes = require("games.linden.editor.finishes")
+local Harness = require("games.linden.character.harness")
 local Occasions = require("games.linden.editor.occasions")
 
 local function group(name, ids, brand)
@@ -64,6 +65,15 @@ for slot, cuts in pairs(Corvane.cuts) do
         end
         table.insert(byName[name].ids, cut)
     end
+end
+
+groups.harness = {group("Ohne", {1})}
+for _, name in ipairs({"Harness", "Mieder", "Schulter", "Halsband", "Kette"}) do
+    local row = group(name)
+    for cut = 2, #Harness.names do
+        if Harness.cuts[cut][2] == name then row.ids[#row.ids+1] = cut end
+    end
+    if #row.ids > 0 then table.insert(groups.harness, row) end
 end
 
 for _, key in ipairs(require("games.linden.character.details").jewellery) do

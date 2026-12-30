@@ -19,5 +19,8 @@
 **Corvane in der Chain Street**
 • Das neue Wäschehaus in Klint führt 600 Schnitte, von schlichten Slips und BHs über Bodys bis zu Nachthemden und Schlafanzügen.
 
+**Thornbuckle in der Chain Street**
+• 30 Harnesse, Mieder, Halsbänder und Schulterstücke aus Leder, Lack, Latex oder Wildleder. Sie liegen als eigene Lage über Shirt, Kleid oder BH. Riemen und Metall färbst du einzeln.
+
 **15 neue Straßenlooks**
 • Kapuzenjacken, Strickpullover, weite Jeans, Zehentrenner, Helm und mehr. Jedes Teil lässt sich einzeln tragen und einfärben.

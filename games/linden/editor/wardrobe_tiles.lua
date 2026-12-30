@@ -15,6 +15,8 @@ local function fitting(picker, id)
         look.coat, look.jacket = 1, 1
     elseif cat.field == "armSide" or cat.field == "armEnd" then
         if look.armwear == 1 then look.armwear = 3 end
+    elseif cat.field:find("^harness") then
+        if look.harness == 1 then look.harness = 2 end
     elseif cat.field == "belt" and look.trousers == 8 and look.bottom == 1 and look.skirt == 1 then
         look.bottom = 14
     elseif cat.field == "stockingsWeave" then
