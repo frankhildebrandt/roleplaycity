@@ -9,17 +9,7 @@ std::tuple<float, int, int, int> SkinMesh::pick(Pose& pose, float x, float y, fl
                                                 float dz, float limit, bool skin) const {
     if (!pickData) return {limit, -1, 0, 0};
     const auto& data = *pickData;
-    const auto& matrices = pose.transforms();
-    std::vector<Vector3> world(data.positions.size() / 3);
-    for (size_t i = 0; i < world.size(); ++i) {
-        const auto* p = &data.positions[3 * i];
-        for (int j = 0; j < 4; ++j) {
-            const float weight = data.weights[4 * i + j];
-            if (weight == 0) continue;
-            const auto& matrix = matrices[int(data.joints[4 * i + j])];
-            world[i] += Vector3Transform({p[0], p[1], p[2]}, matrix) * weight;
-        }
-    }
+    const auto world = pose.carry(data.positions, data.joints, data.weights);
     Vector2 hit{};
     bool found = false;
     const Vector3 origin{x, y, z}, direction{dx, dy, dz};
