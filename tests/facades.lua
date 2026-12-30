@@ -38,7 +38,7 @@ for _, b in ipairs(plans) do
         local eave = b.h - (b.seed % 3 == 0 and 1.6 or 3.2)
         for detail = 2, 3 do walls(b, detail, b.w * 0.92, b.d * 0.87, eave) end
     elseif b.kind == "house" or b.kind == "chalet" then
-        walls(b, 2, b.w * 0.88, b.d * 0.8, b.h * 0.63)
+        for detail = 2, 3 do walls(b, detail, b.w * 0.88, b.d * 0.8, b.h * 0.63) end
     elseif b.kind == "terminal" then
         walls(b, 2, b.w * 0.94, b.d * 0.71, b.h * 0.63)
     end

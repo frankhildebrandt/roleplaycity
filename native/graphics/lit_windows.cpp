@@ -6,10 +6,15 @@
 
 namespace rpc {
 namespace {
-// The tags of shaders/world.vs for a pane with a light and for the two halves of one with a furnished room.
-bool lit(Color color) { return color.a == 0x16 || color.a == 0x1a || color.a == 0x1c; }
+// The tags of shaders/world.vs for a pane with a light and for the two halves of one with a furnished room. Framed panes
+// have their own.
+bool framed(Color color) { return color.a == 0x0b || color.a == 0x0d; }
+bool lit(Color color) { return color.a == 0x16 || color.a == 0x1a || color.a == 0x1c || framed(color); }
 bool glazed(Color color) { return color.a == 0x3e; }
 bool shines(Color color) { return lit(color) || glazed(color); }
+
+// The width of a painted frame, see shaders/casing.glsl.
+constexpr float casing = 0.11f;
 
 // Slits and skylights stay dark.
 constexpr float smallest = 0.5f;
@@ -45,10 +50,11 @@ std::vector<LitWindow> litWindows(const std::vector<Vector3>& vertices, const st
         if (!pair) continue;
         auto across = vertices[i + 1] - vertices[i], up = vertices[i + 2] - vertices[i + 1];
         if (std::abs(across.y) > std::abs(up.y)) std::swap(across, up);
-        const Vector2 size{Vector3Length(across), Vector3Length(up)};
-        const auto corner = vertices[i];
+        const float frame = framed(colors[i]) ? casing : 0.0f;
+        const Vector2 size{Vector3Length(across) - 2 * frame, Vector3Length(up) - 2 * frame};
+        const auto corner = vertices[i] + (Vector3Normalize(across) + Vector3Normalize(up)) * frame;
         const Vector3 cell{std::floor(corner.x + 0.37f), std::floor(corner.y + 0.37f), std::floor(corner.z + 0.37f)};
-        const LitWindow window{(corner + vertices[i + 2]) * 0.5f, roomNumber(cell), {normals[i].x, normals[i].z}, size,
+        const LitWindow window{(vertices[i] + vertices[i + 2]) * 0.5f, roomNumber(cell), {normals[i].x, normals[i].z}, size,
                                ColorNormalize(colors[i])};
         if (std::abs(normals[i].y) < 0.1f && size.x * size.y > smallest && !(window.clear() && known(found, window)))
             found.push_back(window);

@@ -40,8 +40,8 @@ local function row(face, p, y, height, count, door, front, boxes)
     local step = face.half*2/count
     local w = p.floors and math.min(step*0.54, 1.49) or math.min(step*0.475, 1.25)
     if k.detail >= 2 then
-        if door then face:row(0.43, 0.82, 1, step, w, p.paint) end
-        face:row(y, height, count, step, w, function(x, column)
+        if door then face:row(0.385, 0.72, 1, step, w + 2 * Materials.casing, p.paint) end
+        face:framed(y, height, count, step, w, function(x, column)
             if door and column == 0 then return p.paint end
             return Joinery.glass(k, x, y, z)
         end)

@@ -37,6 +37,7 @@ vec3 position;
 #include "looking_glass.glsl"
 #include "furnishings.glsl"
 #include "showroom.glsl"
+#include "sashes.glsl"
 #include "rooms.glsl"
 #include "glass.glsl"
 #include "water.glsl"
@@ -298,20 +299,36 @@ void main() {
     if (heat.x > 0.0 && ground && paving > 0.0 && n.y > 0.72)
         rgb = mix(rgb, withEcho(skyMirror(reflect(-v, facet), 0.0), reflect(-v, facet), 0.02), paving * mirage(dot(facet, v)));
     if (film > 0.0 || sheen != vec3(0.0)) rgb += sunLight * visible * glint(n, v, sun, sheen, film, gloss) * 0.04;
-    bool furnished = tagged(0x19) || tagged(0x1a);
+    bool framed = tagged(0x0a) || tagged(0x0b), furnished = framed || tagged(0x19) || tagged(0x1a);
     float amount = furnished ? 1.0 - smoothstep(13.0, 34.0, dist) : 0.0;
-    if (amount < 1.0) {
+    if (amount < 1.0 || framed) {
         vec3 lamps = lampLight(diffuse, n, v, sheen, film, gloss);
         rgb += lamps;
         soft += 0.7 * lamps;
     }
     vec3 dark = rgb;
     if (tagged(0x15) || tagged(0x16) || furnished) {
-        bool lit = tagged(0x16) || tagged(0x1a);
-        float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y);
-        if (amount > 0.0) rgb = mix(rgb, room(n, v, panePixel, lit, night, open, visible), amount);
-        rgb = paneColor(rgb, n, v, open, visible);
-        if (lit && amount < 1.0) rgb += roomLight() * night * (1.0 - amount);
+        bool lit = tagged(0x16) || tagged(0x1a) || tagged(0x0b);
+        float night = 1.0 - smoothstep(-0.12, 0.10, skySun.y), glass = 1.0;
+        vec3 wood = rgb * linear(joinery) / base, glowing = lit ? roomLight() * night * (1.0 - amount) : vec3(0.0);
+        vec2 askew = vec2(0.0);
+        if (furnished) {
+            Pane pane = paneHere(panePixel);
+            if (framed) {
+                pane = glazing(pane);
+                glass = glassShare(pane);
+            }
+            Room room = roomBehind(pane, n, v);
+            vec3 light = roomDaylight(n, open, visible), bulb = roomBulb(room, lit, night);
+            vec3 inside = amount > 0.0 ? mix(rgb, interior(room, pane, light, bulb), amount) : rgb;
+            rgb = dressed(room, pane, inside + 1.6 * glowing, light + 0.52 * amount * bulb + glowing);
+            glowing = vec3(0.0);
+            askew = 0.05 * (fract(room.seed * vec2(31.7, 53.9)) - 0.5);
+        }
+        rgb = paneColor(rgb, n, askew, v, open, visible) + glowing;
+        rgb = mix(wood, rgb, glass);
+        soft = mix(soft * linear(joinery) / base, soft, glass);
+        diffuse = mix(linear(joinery), diffuse * (1.0 - amount), glass);
     }
     if (tagged(0x01)) rgb = linear(tint.rgb) * 1.9;
     if (tagged(0x02)) rgb = linear(tint.rgb) * 9.0;
@@ -333,6 +350,6 @@ void main() {
         soft *= planted;
     }
     vec3 haze = hazeAt(dist);
-    recordAlbedo(diffuse * hollow * (1.0 - amount) * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
+    recordAlbedo(diffuse * hollow * (1.0 - haze), 1.0 - 0.5 * (leaf ? 0.0 : brittleness(tag())));
     finalColor = collected(mix(rgb, airColor(-v), haze), soft * (1.0 - haze));
 }

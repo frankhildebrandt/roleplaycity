@@ -1400,18 +1400,20 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _260 [
             point.y += ((place.w * tip) * ((0.079000003635883331298828125 * sin(wave)) + (0.048000000417232513427734375 * sin(wave * 1.7200000286102294921875))));
         }
     }
-    int pane = int((in.vertexColor.w * 255.0) + 0.5) - 25;
-    bool _3740 = _587.surface == 0;
-    bool _3746;
-    if (_3740)
+    int tag = int((in.vertexColor.w * 255.0) + 0.5);
+    bool framed = (tag >= 10) && (tag < 14);
+    int pane = tag - (framed ? 10 : 25);
+    bool _3751 = _587.surface == 0;
+    bool _3757;
+    if (_3751)
     {
-        _3746 = _260.pass == 0;
+        _3757 = _260.pass == 0;
     }
     else
     {
-        _3746 = _3740;
+        _3757 = _3751;
     }
-    if ((_3746 && (pane >= 0)) && (pane < 4))
+    if ((_3757 && (pane >= 0)) && (pane < 4))
     {
         int corner_2 = spvSMod(int(gl_VertexIndex), 3);
         out.uv = float2(float(corner_2 > 0), float(corner_2 == 2));
@@ -1419,23 +1421,24 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _260 [
         {
             out.uv = float2(float(corner_2 == 1), float(corner_2 > 0));
         }
-        out.tint.w = float(25 + (pane & 1)) / 255.0;
-        float3 cornerCell = floor(in.vertexPosition + float3(0.37000000476837158203125)) + round(_587.model[3].xyz + float3(_260.origin));
+        out.tint.w = float(tag - (pane & 2)) / 255.0;
+        float3 start = in.vertexPosition + (float3(in.vertexNormal.z, 1.0, -in.vertexNormal.x) * (framed ? 0.10999999940395355224609375 : 0.0));
+        float3 cornerCell = floor(start + float3(0.37000000476837158203125)) + round(_587.model[3].xyz + float3(_260.origin));
         float key = mod(dot(cornerCell, float3(432.0, 137.0, 581.0)), 1021.0);
-        float2 _3806;
+        float2 _3831;
         if (corner_2 == 0)
         {
-            _3806 = float2(key, 1.0);
+            _3831 = float2(key, 1.0);
         }
         else
         {
-            _3806 = float2(0.0);
+            _3831 = float2(0.0);
         }
-        out.secondary = _3806;
+        out.secondary = _3831;
     }
     float4 param_34 = _260.viewProjection * float4(point, 1.0);
-    float4 _3826 = clipPosition(param_34, _260);
-    out.gl_Position = _3826;
+    float4 _3851 = clipPosition(param_34, _260);
+    out.gl_Position = _3851;
     float3 param_35 = point;
     out.gl_ClipDistance[0] = mirrorDistance(param_35, _260);
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];

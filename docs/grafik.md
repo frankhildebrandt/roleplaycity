@@ -287,7 +287,7 @@ Mit **O → Licht → Glas und Lack spiegeln** zeigt ein Autodach nachts die erl
 
 Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
 
-Die gemalten Scheiben der Häuser sind leicht gewellt, siehe `paneNormal` in [glass.glsl](../shaders/glass.glsl). Die Wellen müssen breit und flach bleiben. Die Häuser gegenüber vergrößern jede Neigung, feine Wellen zerreißen ihr Spiegelbild in einzelne Punkte. Zwischen 28 und 60 m geht das Bild in Himmel und Häuserton über.
+Die gemalten Scheiben der Häuser sind leicht gewellt, siehe `paneNormal` in [glass.glsl](../shaders/glass.glsl). Die Wellen müssen breit und flach bleiben. Die Häuser gegenüber vergrößern jede Neigung, feine Wellen zerreißen ihr Spiegelbild in einzelne Punkte. Zwischen 28 und 60 m geht das Bild in Himmel und Häuserton über. Danach hält der [Fensterbaukasten](fenster.md#rahmen-sprossen-und-gardinen) die Scheiben verschieden hell.
 
 Autolack hat das Material `lacquer` mit der Kennung `0x3d`. Der Klarlack und die Metallflocken wirken mit **Oberflächenglanz**, die Umgebung darin kommt mit den Spiegelungen dazu. Ohne HDR sind sie abgeschaltet.
 

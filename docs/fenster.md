@@ -7,7 +7,7 @@ endet an der ersten dieser Flächen. Spiegelung und Glanz bleiben auf der Scheib
 
 ## Anbindung
 
-- In den Detailstufen 0 und 1 markiert `Kit:window` Glasflächen an leeren Gebäuden. Nur ausgewählte
+- In den Detailstufen 0 bis 2 markiert der Baukasten Glasflächen an leeren Gebäuden. Nur ausgewählte
   Kulissen verwenden dafür auch rechteckige `Kit:panel`-Scheiben. Am Kai betrifft das die
   Obergeschosse. Glas an Türen, in begehbaren Räumen und an Objekten behält seine Materialnummer.
 - `Materials.window` liefert die Farben für zwei nach außen gerichtete Dreiecke. Von außen gesehen
@@ -18,9 +18,28 @@ endet an der ersten dieser Flächen. Spiegelung und Glanz bleiben auf der Scheib
   Über `secondary` laufen die Nummer und das Gewicht der gemeinsamen unteren Ecke. Ihr Verhältnis
   ergibt eine stabile Zimmerwahl. Die Fenstermaße folgen aus den Bildschirmableitungen der Position
   und von `uv`. Das setzt achsenparallele, nicht indizierte Dreiecke voraus.
-- Zwischen 13 und 34 Metern blendet das Bild zur vorhandenen Glasdarstellung über. Danach und
-  ab Detailstufe 2 entfällt die Zimmerberechnung. Es gibt keine zusätzlichen Zeichenaufrufe,
+- Zwischen 13 und 34 Metern blendet das Zimmer zur einfachen Glasfarbe über. Danach entfällt seine
+  Berechnung. Gardinen und Rollos bleiben in jeder Entfernung. Es gibt keine zusätzlichen Zeichenaufrufe,
   Sampler, Lichtquellen oder Raumgeometrie. Am Kai ersetzt ein Dreieckspaar den früheren Glaskasten.
+
+## Rahmen, Sprossen und Gardinen
+
+`Kit:window` und `Kit:framed` zeichnen ein Fenster aus zwei Dreiecken. Rahmen und Sprossen malt
+[sashes.glsl](../shaders/sashes.glsl) auf die Scheibe, in der Nähe wie in der Ferne. Deshalb ändert sich
+an diesen Fenstern beim Wechsel der Detailstufe nur noch die Fensterbank. In entfernten Wänden übernimmt `Wall:framed` diese
+Aufgabe.
+
+- `Materials.framed` gibt einer Glasfarbe die Kennungen `0x0a/0x0c` für dunkel und `0x0b/0x0d` für
+  beleuchtet. Die Fläche ist an jeder Seite um `Materials.casing` größer als das Glas. Dieses Maß steht
+  auch in [casing.glsl](../shaders/casing.glsl) und [lit_windows.cpp](../native/graphics/lit_windows.cpp).
+- Jeder Bildpunkt bekommt genau den Anteil Holz, den er überdeckt. Dünne Sprossen werden in der Ferne
+  blasser und flimmern nicht.
+- Jede sechste Wohnung hat ein halb geschlossenes Rollo, einige haben zugezogene Gardinen. Das entscheidet
+  die Zimmernummer, alle Spieler sehen dasselbe. Jede Scheibe hängt außerdem ein wenig schief und spiegelt
+  dadurch einen anderen Teil des Himmels.
+- Häuser mit eigenen Rahmen, etwa in Klint und an Kontoren, lassen `Materials.framed` weg. Gardinen, Rollos
+  und die verschiedenen Spiegelungen bekommen sie trotzdem.
+- Hochhäuser und kleine Häuser behalten auch in der Stadtsilhouette alle Stockwerke und Fenster.
 
 ## Prüfung
 
@@ -28,18 +47,21 @@ endet an der ersten dieser Flächen. Spiegelung und Glanz bleiben auf der Scheib
 ./roleplaycity test windows
 ./roleplaycity test facades
 ./roleplaycity check3d windows build
+./roleplaycity check3d sashes
 ./roleplaycity check3d windows build timing
 python3 scripts/shaders/compile.py --check
 ```
 
 Der Bildtest erzeugt `build/fenster-*.png` im versteckten Fenster und vergleicht zusätzlich
 unverkleinerte Ausschnitte bei Tag, Nacht, Seitenblick, minimaler Kamerabewegung und gleicher
-scheinbarer Fenstergröße aus 3, 26 und 42 Metern. Die Zeitmessung zeichnet pro Ansicht 45
+scheinbarer Fenstergröße aus 3, 26 und 42 Metern. `sashes` vergleicht eine Wand voller Fenster aus 20, 40,
+80 und 200 Metern: Die Rahmen müssen ihren Anteil am Bild behalten, in allen Detailstufen gleich aussehen
+und bei Drehungen um einen Achtel Bildpunkt ruhig bleiben. Die Zeitmessung zeichnet pro Ansicht 45
 Aufwärmbilder und 180 Messbilder mit GPU-Synchronisation bei 1280 × 720. Sie misst die
 gesamte Bildzeit einschließlich CPU und Wartezeit. Für die Referenz auf `120f4fb` nur den
 Test und den Einstieg in `tests/graphics.lua` übernehmen und denselben Client verwenden.
 
-Auf einem Apple M5 Pro ergaben sich folgende Mediane der Laufmediane in Millisekunden,
+Auf einem Apple M5 Pro ergaben sich für die Zimmer allein, noch ohne gemalte Rahmen, folgende Mediane der Laufmediane in Millisekunden,
 jeweils vorher → nachher. Für jeden Grafikpfad liefen acht Durchgänge pro Stand in
 wechselnder Reihenfolge. Der Vulkan-Test auf dem Mac lief über MoltenVK.
 
@@ -51,5 +73,10 @@ wechselnder Reihenfolge. Der Vulkan-Test auf dem Mac lief über MoltenVK.
 | Kai | 0,619 → 0,658 | 0,318 → 0,354 | 0,351 → 0,385 |
 | 60 Meter | 0,530 → 0,543 | 0,306 → 0,315 | 0,342 → 0,350 |
 
-Die Aufnahme aus 60 Metern war auf jedem Grafikpfad bytegleich mit seiner Referenz.
 Die Zeiten hängen von der Bildabdeckung und der Systemlast ab.
+
+Für Rahmen, Sprossen und Gardinen gibt es keinen Schalter, deshalb liefen alter und neuer Stand sechsmal im
+Wechsel, bei 2560 × 1600 mit allen Effekten auf Metal. Die GPU war dabei stark mit anderen Aufgaben belegt.
+In `stadt` lag der Median bei 162 ms vorher und 152 ms nachher, in `kai-mittag` bei 185 ms und 192 ms. Einzelne
+Läufe streuten zwischen 105 und 280 ms. Ein Unterschied ist damit nicht nachgewiesen, ein kleiner aber auch
+nicht ausgeschlossen.

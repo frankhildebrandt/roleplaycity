@@ -13,6 +13,7 @@ in vec2 vertexTexCoord2;
 #include "fire_uv.glsl"
 #include "cards.glsl"
 #include "joints.glsl"
+#include "casing.glsl"
 out vec3 offset;        // from origin, precise enough for derivatives far from the world centre
 out vec3 normal;
 out vec4 tint;
@@ -151,14 +152,17 @@ void main() {
         }
     }
     // Painted quads are two independent triangles, BL-BR-TR and BL-TR-TL.
-    int pane = int(vertexColor.a * 255.0 + 0.5) - 0x19;
+    int tag = int(vertexColor.a * 255.0 + 0.5);
+    bool framed = tag >= 0x0a && tag < 0x0e;
+    int pane = tag - (framed ? 0x0a : 0x19);
     if (surface == 0 && pass == 0 && pane >= 0 && pane < 4) {
         int corner = gl_VertexID % 3;
         uv = vec2(corner > 0, corner == 2);
         if (pane >= 2) uv = vec2(corner == 1, corner > 0);
-        tint.a = float(0x19 + (pane & 1)) / 255.0;
+        tint.a = float(tag - (pane & 2)) / 255.0;
         // Both triangles start at the same lower left. Interpolate its room number and weight together.
-        vec3 cornerCell = floor(vertexPosition + 0.37) + round(model[3].xyz + origin);
+        vec3 start = vertexPosition + (framed ? casing : 0.0) * vec3(vertexNormal.z, 1.0, -vertexNormal.x);
+        vec3 cornerCell = floor(start + 0.37) + round(model[3].xyz + origin);
         float key = mod(dot(cornerCell, vec3(432, 137, 581)), 1021.0);
         secondary = corner == 0 ? vec2(key, 1.0) : vec2(0.0);
     }

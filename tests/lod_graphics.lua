@@ -14,8 +14,9 @@ local scene = Scene.new(world, style, fonts)
 local player = Game.spawn(1, "Gast")
 local graphics = Options.graphics(Options.read())
 graphics.motion, graphics.rays, graphics.lod = 0, 0, 0.75
--- Mirror images come from the frame before and would mix two steps of a fade.
+-- Mirror images come from the frame before and would mix two steps of a fade. The eye keeps adapting between them.
 graphics.film.bloom, graphics.film.shafts, graphics.film.mirrors, graphics.reflections = false, false, false, false
+graphics.film.iris = false
 scene:configure(graphics)
 world.environment = Game.environment.preview(14)
 player.x, player.z = 3124, -2094
