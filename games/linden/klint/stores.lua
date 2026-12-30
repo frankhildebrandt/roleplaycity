@@ -11,11 +11,14 @@ local stores = {
     store("klintmorrow", "Morrow's", "Restaurant am Ravenmere Park", 379,11773, 0x52292a, 0xf2cc91, "fork", 0xffb974),
     store("klintcutler", "Cutler & Pike", "Bekleidung und Anprobe", 437,11773, 0x20262b, 0xd4b583, "lapel", 0xffdbac),
 }
-local clothier = stores[3]
-clothier.service = "shop"
-function clothier.sales(x, z)
-    return math.abs(x) < 7 and z < -0.35 and z > -12
+local function clothier(site)
+    site.service = "shop"
+    function site.sales(x, z)
+        return math.abs(x) < 7 and z < -0.35 and z > -12
+    end
+    return site
 end
+clothier(stores[3])
 
 local function branch(id, district, offer, x, z, till, stock)
     local rook = stores[1]
@@ -37,5 +40,11 @@ branch("rookash", "Ashbank", "Frisches Obst und Küsteneintopf", 917,11869, -3,
     {"apple","stew","bread","water"})
 branch("rookspindle", "Spindle Yard", "Getränke und Abendbrot", 1013,12253, 3,
     {"water","beer","spirit","bread"})
+
+stores[#stores+1] = clothier(store("klintstoop", "Stoopline", "Streetwear, Club und Retro in Slate Row",
+    -136,11869, 0x2b2f36, 0xf15a29, "stoop", 0xffd9b0))
+stores[#stores+1] = clothier(store("klintoffgrain", "Offgrain", "Avantgarde, Sport und Arbeitskleidung in Spindle Yard",
+    1016,12061, 0xe7e6e1, 0x141414, "grain", 0xfff4e4))
+stores[#stores].sans, stores[#stores-1].sans = true, true
 
 return stores

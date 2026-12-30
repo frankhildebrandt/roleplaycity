@@ -78,7 +78,7 @@ local function room(k, site, z)
             k:box(i*2.88,3.46,v,0.17,0.04,market and 2.07 or 0.17,0x01000000+site.light)
         end
     end
-    if site.mark == "lapel" then
+    if site.service == "shop" then
         k:box(3,0.57,z-2.51,1.31,0.69,0.047,site.color)
         mark(k,site,3,0.57,z-2.47)
     end
@@ -103,7 +103,7 @@ local function canopy(k, site, z)
                 k:tube(s*u,2.14,z,s*u,2.48,z+1.36,0.027,0.027,6,brass)
             end
         end
-    elseif site.mark == "lapel" then
+    elseif site.service == "shop" then
         k:box(0,2.91,z+0.97,3.45,0.16,2.3,iron)
         k:box(0,2.91,z+2.13,3.39,0.042,0.04,brass)
         for s = -1,1,2 do k:tube(1.65*s,3.17,z+0.36,1.65*s,2.94,z+1.83,0.02,0.02,6,brass) end
@@ -141,7 +141,7 @@ function Retail.label(fonts,site)
     local x,z = site.origin.x,site.origin.z
     local market = site.mark=="rook"
     if site.mark=="fork" then Morrow.label(fonts,x,z) end
-    local font = market and fonts.bold or fonts.serif
+    local font = (market or site.sans) and fonts.bold or fonts.serif
     font:sign(site.brand or site.name,x,3.53,z+0.397,0.62,0,site.ink,0.055,market and 2 or 0)
     if market then
         fonts.bold:sign("24/7",x+5.5,2.19,z+0.23,0.48,0,0xff9834,0.025,4)

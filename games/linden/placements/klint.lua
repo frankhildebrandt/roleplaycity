@@ -1,10 +1,10 @@
 local Projects = require("games.linden.klint.projects")
 local stores = require("games.linden.klint.stores")
 local branch = require("games.linden.placements.rook")
+local clothier = require("games.linden.placements.klint_clothier")
 local furnish = {
     klintrook = require("games.linden.placements.klint_market"),
     klintmorrow = require("games.linden.placements.klint_diner"),
-    klintcutler = require("games.linden.placements.klint_clothier"),
 }
 
 return function(objects)
@@ -12,7 +12,8 @@ return function(objects)
     local first = #objects.all + 1
     require("games.linden.placements.ironhook")(objects)
     for _, site in ipairs(stores) do
-        if not site.till then furnish[site.id](objects, site.origin) end
+        if site.service then clothier(objects, site)
+        elseif not site.till then furnish[site.id](objects, site.origin) end
     end
     require("games.linden.placements.klint_ads")(objects)
     require("games.linden.klint.breakers.crown").install(objects)

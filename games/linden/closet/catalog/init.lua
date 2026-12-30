@@ -1,5 +1,6 @@
 local Article = require("games.linden.closet.article")
 local Houses = require("games.linden.closet.catalog.houses")
+local Island = require("games.linden.closet.catalog.island")
 local Makers = require("games.linden.closet.makers")
 local Palette = require("games.linden.palette")
 local Prices = require("games.linden.closet.catalog.prices")
@@ -63,8 +64,17 @@ local libraries = {
     {require("games.linden.brands.headwear").hats, "headwear", "hatColor"},
     {require("games.linden.brands.headwear").masks, "mask"},
 }
-local function price(house)
-    return function(kind) return Prices.shop(kind, house.level) end
+local function price(label)
+    return function(kind) return Prices.shop(kind, label.level) end
+end
+
+-- A label brings its own maker, price tier and occasions to the shop.
+local function occasions(site, label)
+    for _, occasion in ipairs(label.occasions) do
+        for _, row in ipairs(assert(designs[occasion], occasion)) do
+            stock(site, label.maker, row[1], row[3], price(label))
+        end
+    end
 end
 
 local function brand(house, maker)
@@ -82,11 +92,9 @@ end
 
 for _, house in ipairs(Houses) do
     Catalog.shops[house.site], Houses[house.site] = {}, house
-    for _, occasion in ipairs(house.occasions) do
-        for _, row in ipairs(assert(designs[occasion], occasion)) do
-            stock(house.site, house.maker, row[1], row[3], price(house))
-        end
-    end
+    occasions(house.site, house)
+    for _, label in ipairs(house.brands or {}) do occasions(house.site, label) end
+    Island.each(house.site, function(name, fields) stock(house.site, house.maker, name, fields, price(house)) end)
     for _, maker in ipairs(house.lines) do brand(house, maker) end
 end
 for _, item in ipairs(require("games.linden.closet.catalog.cabinet")) do

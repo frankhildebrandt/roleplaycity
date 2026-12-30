@@ -8,7 +8,7 @@ local Actions = require("games.linden.economy.actions")
 local world = require("engine.world").new(Game.layout)
 local player = Game.spawn(1,"Robin")
 local players = {player}
-local branches = 0
+local branches, hats = 0, 3
 player.created, player.state.look = true, Look.encode(Look.neutral())
 Game.characters.join(player)
 
@@ -36,17 +36,18 @@ for _,site in ipairs(require("games.linden.klint.stores")) do
     assert(Game.location(world,player) == site.name)
     if site.service == "shop" then
         local look = Look.decode(player.state.look)
-        look.hat = 4
+        hats = hats+1
+        look.headwear = hats
         walk(0,-9.6)
         for side=-1,1,2 do
             walk(side*4.47,-9.6)
             assert(venue(player)=="shop" and select(2,venue(player))==site)
             walk(0,-9.6)
         end
-        assert(not Holdings.has(player.closet,"hat",4))
+        assert(not Holdings.has(player.closet,"headwear",hats))
         assert(not Game.characters.equip(player,Look.encode(look)))
         assert(Holdings.wear(player,Look.encode(look)))
-        assert(Holdings.has(player.closet,"hat",4))
+        assert(Holdings.has(player.closet,"headwear",hats))
         walk(0,-2)
     else
         local counter = Places[site.id]
