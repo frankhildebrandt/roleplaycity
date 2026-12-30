@@ -149,11 +149,11 @@ local function makeup(face)
     assert(editor.section == 6 and editor.preview.player.yaw == 0)
     local layout = Layout.new(3, 6)
     checkRows(layout)
-    for i, field in ipairs({"lipstick", "eyeshadow", "blush", "eyeliner", "lashes"}) do
+    for i, field in ipairs({"lipstick", "eyeshadow", "eyeStyle", "blush", "eyeliner", "lashes"}) do
         local row = layout.rows[i]
         assert(row.id == field and (row.names or row.options) == Cosmetics.labels[field])
         editor:set(field, 1)
-        if row.kind == "swatches" then swatch(row, row.count) else click(row, 0.1) end
+        if row.kind == "swatches" then swatch(row, row.count) else click(row, 0.03) end
         assert(editor.draft[field] == Look.limits[field])
     end
     local before = Look.encode(editor.draft)
@@ -711,7 +711,9 @@ for _, bounds in ipairs({{560, 420}, {640, 480}, {1280, 800}, {1920, 1080}}) do
     assert(#editor.history.future == 0)
     click(style.zoom, 0.25)
     assert(editor.preview.zoom == 1)
-    click(style.rows[3], 0.99)
+    click(style.sections[2])
+    style = editor:layout()
+    click(style.rows[1], 0.99)
     assert(editor.draft.beard == 3)
     click(style.tabs[5])
     assert(editor.page == 5 and editor.preview.zoom == 0)

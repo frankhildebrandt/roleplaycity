@@ -97,6 +97,8 @@ for _, item in ipairs(require("games.linden.character.klint.outer")) do
     sleeves[cut], short[cut] = pattern.sleeve, pattern.short
 end
 
+local leather = {[24] = "leather", [52] = "ribbedLeather", [126] = "leather", [127] = "leather", [129] = "leather"}
+
 Corvane.extend("coat", "name", Coats.names)
 Corvane.extend("coat", "sleeve", sleeves)
 Corvane.extend("coat", "hood", hoods)
@@ -143,6 +145,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
     if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end
     parts.worn.coat = coat
+    if leather[cut] then coat.variant = coat.variant + Fabrics.finish[leather[cut]] end
     if not closed then return end
     local name = "coatTrim" .. cut
     local key = Torso.key(body, name, shape, targets)
