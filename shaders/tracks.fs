@@ -50,15 +50,18 @@ float pressed(vec2 p) {
 }
 
 // The side of a dent that faces the sun is brighter, the other one lies in its own shadow. Clouds leave the hollow only.
+// In snow it is deeper and blue from the sky.
 vec3 dent(float cover) {
     vec2 forward = lie.xy, right = vec2(-forward.y, forward.x) * sign(form.y);
     vec2 toward = vec2(dot(sun.xz, forward), dot(sun.xz, right));
     float low = length(toward), reach = 0.006;
     vec2 aside = toward / max(low, 0.001) * reach;
-    float slope = (pressed(spot + aside) - pressed(spot - aside)) * 0.014 / (2.0 * reach);
+    float deep = 0.014 * (1.0 + 1.3 * snow);
+    float slope = (pressed(spot + aside) - pressed(spot - aside)) * deep / (2.0 * reach);
     float direct = (1.0 - 0.9 * weather.x) * smoothstep(0.02, 0.15, sun.y);
     float lit = clamp(slope * low / max(sun.y, 0.25), -0.75, 0.6) * direct;
-    return vec3(1.0 + cover * (lit - 0.30 * max(pressed(spot), 0.0)));
+    vec3 hollow = mix(vec3(0.30), vec3(0.40, 0.35, 0.27), min(4.0 * snow, 1.0));
+    return 1.0 + cover * (lit - hollow * max(pressed(spot), 0.0));
 }
 
 void main() {

@@ -561,6 +561,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `bodywork` prüft, dass Regen und Schmutz außen liegen und nicht im Innenraum, dass Wasser läuft und auf trocknendem Lack stehen bleibt, dass Schrift lesbar bleibt und aus 30 m nichts flimmert.
 - `penumbra` prüft, dass der Schatten eines Bretts mit dessen Höhe weicher wird, dicht darunter scharf bleibt, ohne Ringe verläuft und beim Wechsel der Schattenlage gleich breit bleibt.
 - `window_light` prüft, dass ein beleuchtetes Fenster den Boden davor in seiner Farbe erhellt, nicht aber hinter der Wand, am Tag oder neben einer dunklen Scheibe, und dass sich beim Gehen nichts ändert.
+- `snow` prüft, dass Schnee auf offenem Boden und auf Kisten liegt, nicht an Wänden, unter Dächern oder auf gefahrenen Autos, dass eine dünne Decke Lücken hat, Flocken langsam fallen und das Bild ohne Winter gleich bleibt.
 - `rainbow` prüft Winkel und Farbfolge beider Regenbögen und dass sie bei hoher Sonne, nachts, unter Wolken, ohne Regen und vor nahen Häusern fehlen.
 - `night` prüft, dass die beleuchtete Seite des Mondes zur Sonne zeigt, Wolken und Regen ihn verdecken, Sterne beim Drehen der Kamera nicht flimmern, Schatten vom Mond weg zeigen, Neumondnächte hell genug bleiben und die Dämmerung bei keiner Phase springt.
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.

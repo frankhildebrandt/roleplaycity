@@ -3,6 +3,7 @@ local Interior = require("games.linden.vehicles.interior")
 local Lights = require("games.linden.vehicles.lights")
 local Wheels = require("games.linden.vehicles.wheels")
 local Moisture = require("games.linden.vehicles.moisture")
+local Snowy = require("games.linden.vehicles.snowy")
 local body = require("games.linden.vehicles.body")
 local parking = require("games.linden.vehicles.parking")
 local plates = require("games.linden.vehicles.plates")
@@ -82,8 +83,12 @@ local function dry(renderer, look)
     if look then renderer:weathered(0, 0, 0) end
 end
 
-local function condition(fleet, car)
-    return {wet = Moisture.advance(fleet.world, car), dirt = car.dirt,
+-- Below zero the water tells how much of the snow has gone.
+local function condition(fleet, car, grime)
+    local climate = fleet.world.environment
+    local snow = climate and (climate.snow or 0) > 0
+    if not grime and not snow then return end
+    return {wet = snow and -Snowy.bare(fleet.world, car) or Moisture.advance(fleet.world, car), dirt = grime and car.dirt or 0,
             speed = car.spec.cycle and -0.5 or math.min(1, math.abs(car.speed) / 14)}
 end
 
@@ -183,7 +188,7 @@ return function(fleet, renderer, camera, shadow, lod, grime)
         elseif d2 < 84^2 and (camera.overview or dx*sx + dz*sz > -car.spec.extent - 0.8) then
             local scaled = d2 / (lod or 1)^2
             local level = detail(fleet.meshes, car, camera, scaled)
-            draw(fleet, renderer, fleet.meshes, car, level, false, scaled, grime and condition(fleet, car))
+            draw(fleet, renderer, fleet.meshes, car, level, false, scaled, condition(fleet, car, grime))
         end
     end
 end

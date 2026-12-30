@@ -14,6 +14,7 @@ end
 -- Every client finds the steps and wheels around its camera itself. Nothing travels over the network.
 function Marks:update(renderer, world, actors, avatars, eye, time)
     local moisture = world.environment and world.environment.weather and world.environment.weather[4] or 0
+    local snow = world.environment and (world.environment.snow or 0) > 0.25
     local people, cars = {}, {}
     for id, actor in pairs(actors) do
         local motion = avatars[id] and avatars[id].motion
@@ -21,13 +22,13 @@ function Marks:update(renderer, world, actors, avatars, eye, time)
             local track = self.people[id]
             if not track or track.motion ~= motion then track = {motion = motion, wet = 0} end
             people[id] = track
-            feet(track, renderer, world, actor, avatars[id], moisture, time)
+            feet(track, renderer, world, actor, avatars[id], moisture, snow, time)
         end
     end
     for id, car in pairs(world.vehicles and world.vehicles.list or {}) do
         if car.speed ~= 0 and near(eye, car, 1.5 * Marks.reach) then
             cars[id] = self.cars[id] or {speed = car.speed, time = time}
-            tyres(cars[id], renderer, world.vehicles, car, moisture, time)
+            tyres(cars[id], renderer, world.vehicles, car, moisture, snow, time)
         end
     end
     self.people, self.cars = people, cars

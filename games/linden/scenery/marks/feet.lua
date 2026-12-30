@@ -2,7 +2,7 @@ local Wind = require("games.linden.environment.wind")
 local Underfoot = require("games.linden.island.underfoot")
 local exposure = require("games.linden.island.exposure")
 local Kinds = require("games.linden.scenery.marks.kinds")
-local soft = {sand = {strength = 1, life = 110}, earth = {strength = 0.55, life = 70}}
+local soft = {sand = {strength = 1, life = 110}, earth = {strength = 0.55, life = 70}, snow = {strength = 1, life = 240}}
 local sin, tan, max = math.sin, math.tan, math.max
 
 local function barefoot(look)
@@ -28,12 +28,16 @@ local function soak(track, actor, surface)
     if body > 0.5 then track.wet = max(track.wet, body) end
 end
 
-local function tread(track, renderer, actor, avatar, foot, outside, moisture)
+local function tread(track, renderer, actor, avatar, foot, outside, moisture, snow)
     local mark = print(foot, avatar.motion.gait.root, avatar.look)
     local surface = outside and Underfoot.surface(mark.x, mark.z, moisture) or "inside"
-    soak(track, actor, surface)
     local ground, above
-    if outside then ground, above = Underfoot.soft(mark.x, mark.z, mark.y) end
+    if outside and snow and Underfoot.snowy(mark.x, mark.z, mark.y) then
+        ground, above, surface = "snow", 9, "wet"
+    elseif outside then
+        ground, above = Underfoot.soft(mark.x, mark.z, mark.y)
+    end
+    soak(track, actor, surface)
     local kind = soft[ground]
     if kind then
         mark.matter, mark.strength, mark.life = Kinds.matter.dent, kind.strength, kind.life
@@ -49,7 +53,7 @@ end
 
 -- A foot leaves its print when it touches the ground, on the spot where the gait keeps it. The first look at a figure
 -- only notes how it stands.
-return function(track, renderer, world, actor, avatar, moisture, time)
+return function(track, renderer, world, actor, avatar, moisture, snow, time)
     local motion, state = avatar.motion, actor.state
     local standing = not (state.depth or state.car or state.bed or state.sitting or state.climb or state.ragdoll)
         and motion.leap.height <= 0.03
@@ -57,7 +61,7 @@ return function(track, renderer, world, actor, avatar, moisture, time)
     for i, foot in ipairs(motion.gait.feet) do
         local down = standing and foot.planted
         if down and track[i] == false then
-            tread(track, renderer, actor, avatar, foot, Wind.reaches(motion, world, actor, time), moisture)
+            tread(track, renderer, actor, avatar, foot, Wind.reaches(motion, world, actor, time), moisture, snow)
         end
         track[i] = down or false
     end

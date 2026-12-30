@@ -46,6 +46,7 @@ layout(std140) uniform Frame {
     int seaFronts;          // cells that roughen the sea, the same for everyone
     float rainbow;          // strength of the bow that sunlight draws into distant rain
     float milky;            // strength of the Milky Way, zero in bright nights and towns
+    float snow;             // depth of the snow on open ground from 0 to 1. Any of it means that it is cold
     vec4 moon;              // direction to the moon, its light as a share of a full one high in the sky
 };
 

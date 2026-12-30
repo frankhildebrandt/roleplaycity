@@ -145,6 +145,8 @@ function Scene:draw(player, actors, camera, time, shadow)
     local renderer = self.renderer
     self:scenery(player, camera, shadow)
     if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod, self.graphics and self.graphics.grime) end
+    -- No snow stays on what somebody carries.
+    renderer:weathered(-1, 0, 0)
     for id, avatar in pairs(self.avatars) do
         if id ~= self.hidden and (shadow or id ~= player.id or not camera.inside)
             and (not self.interior or self.interior:visible(actors[id])) then
@@ -154,6 +156,7 @@ function Scene:draw(player, actors, camera, time, shadow)
             avatar:draw(renderer, actor, time, distance / (self.lod or 1), owner)
         end
     end
+    renderer:weathered(0, 0, 0)
 end
 
 -- The mirrored camera also sees the local player's body in first person.
@@ -269,6 +272,7 @@ function Scene:render(player, actors, camera, time, guides)
             local milky = style.milkyWay and self.graphics and self.graphics.milkyway
             renderer:moon(x, y, z, climate.moonlight, milky and style.milkyWay(climate, player.x, player.z) or 0)
         end
+        renderer:snow(climate.snow or 0)
         local mood = style.mood and self.graphics and self.graphics.moods and style.mood(climate)
         if mood then renderer:mood(mood) end
         if climate.cells and style.fronts then
@@ -293,7 +297,7 @@ function Scene:render(player, actors, camera, time, guides)
         self.marks:update(renderer, self.world, actors, self.avatars, camera.eye, time)
     end
     if self.wake and self.graphics and self.graphics.film.steam then
-        self.wake:update(renderer, self.world, camera.eye, time)
+        self.wake:update(renderer, self.world, actors, self.avatars, camera.eye, time)
     end
     if self.lawns and self.graphics and self.graphics.grass then self.lawns:update(renderer, self.world.grid, camera.eye) end
     if self.horizon and self.skyline ~= self.horizon.lamps then

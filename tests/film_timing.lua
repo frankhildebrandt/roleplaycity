@@ -29,6 +29,7 @@ local variants = {
     {"hdr+fahrzeuge", "hdr", "polish", grime = true},
     {"hdr+glanz", "hdr", "polish"},
     {"hdr+heller", "hdr", "highlights"},
+    {"hdr+schnee", "hdr", snow = 1},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
     {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce",
      "mirrors", "skyline", "steam", "iris", "billows", "sunrays", "relief", "tracks", "chipped",
@@ -61,6 +62,7 @@ local function configure(client, values, variant)
     for _, name in ipairs({"grass", "grime", "rainbow", "milkyway"}) do graphics[name] = variant[name] or false end
     graphics.antialias, graphics.scale = variant.edges or 1, variant.scale or 1
     client.scene:configure(graphics)
+    if client.world.environment then client.world.environment.snow = variant.snow or 0 end
 end
 
 local function median(values)

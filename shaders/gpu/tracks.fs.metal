@@ -50,6 +50,7 @@ struct Frame
     int seaFronts;
     float rainbow;
     float milky;
+    float snow;
     float4 moon;
 };
 
@@ -195,23 +196,25 @@ float3 dent(thread const float& cover, thread float4& weather, constant Frame& _
     float low = length(toward);
     float reach = 0.006000000052154064178466796875;
     float2 aside = (toward / float2(fast::max(low, 0.001000000047497451305389404296875))) * reach;
+    float deep = 0.01400000043213367462158203125 * (1.0 + (1.2999999523162841796875 * _57.snow));
     float2 param = spot + aside;
     float2 param_1 = spot - aside;
-    float slope = ((pressed(param, form, noiseMap, noiseMapSmplr, middle) - pressed(param_1, form, noiseMap, noiseMapSmplr, middle)) * 0.01400000043213367462158203125) / (2.0 * reach);
+    float slope = ((pressed(param, form, noiseMap, noiseMapSmplr, middle) - pressed(param_1, form, noiseMap, noiseMapSmplr, middle)) * deep) / (2.0 * reach);
     float direct = (1.0 - (0.89999997615814208984375 * weather.x)) * smoothstep(0.0199999995529651641845703125, 0.1500000059604644775390625, _57.sun[1u]);
     float lit = fast::clamp((slope * low) / fast::max(_57.sun[1u], 0.25), -0.75, 0.60000002384185791015625) * direct;
+    float3 hollow = mix(float3(0.300000011920928955078125), float3(0.4000000059604644775390625, 0.3499999940395355224609375, 0.2700000107288360595703125), float3(fast::min(4.0 * _57.snow, 1.0)));
     float2 param_2 = spot;
-    return float3(1.0 + (cover * (lit - (0.300000011920928955078125 * fast::max(pressed(param_2, form, noiseMap, noiseMapSmplr, middle), 0.0)))));
+    return float3(1.0) + ((float3(lit) - (hollow * fast::max(pressed(param_2, form, noiseMap, noiseMapSmplr, middle), 0.0))) * cover);
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _57 [[buffer(0)]], constant Draw& _479 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d<float> noiseMap [[texture(1)]], sampler depthMapSmplr [[sampler(0)]], sampler noiseMapSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _57 [[buffer(0)]], constant Draw& _503 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d<float> noiseMap [[texture(1)]], sampler depthMapSmplr [[sampler(0)]], sampler noiseMapSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
     float4 weather = _57.weatherHere;
     float thunder = _57.storm.w;
     float param = depthMap.read(uint2(int2(gl_FragCoord.xy)), 0).x;
-    float param_1 = _479.depthScale.x;
-    float param_2 = _479.depthScale.y;
+    float param_1 = _503.depthScale.x;
+    float param_2 = _503.depthScale.y;
     float depth = viewDepth(param, param_1, param_2);
     float3 seen = in.ray * (depth / in.away);
     float above = (seen.y - in.lie.z) - (in.lie.w * dot(seen.xz - in.middle, in.lie.xy));

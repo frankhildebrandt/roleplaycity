@@ -152,6 +152,7 @@ class Renderer {
         frame.milky = milky;
     }
     void rainbow(float strength) { frame.rainbow = strength; }
+    void snow(float depth) { frame.snow = depth; }
     void mood(const Vector4& glow, const Vector4& after, float ripples) { frame.setMood(glow, after, ripples); }
     void lightning(float x, float z, float light) { frame.storm = {x, z, light, frame.storm.w}; }
 

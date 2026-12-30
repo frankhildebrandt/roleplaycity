@@ -19,7 +19,7 @@ local function drive(view)
     for i = 0, 60 do
         car.z = car.z - car.speed / 60
         car.y = Terrain.height(car.x, car.z)
-        wake:update(renderer, world, view.eye or car, i / 60)
+        wake:update(renderer, world, {}, {}, view.eye or car, i / 60)
     end
     return made
 end

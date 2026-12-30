@@ -3,7 +3,8 @@ local slope = require("games.linden.vehicles.slope")
 local Underfoot = require("games.linden.island.underfoot")
 local exposure = require("games.linden.island.exposure")
 local Kinds = require("games.linden.scenery.marks.kinds")
-local soft = {sand = {strength = 0.9, life = 110}, earth = {strength = 0.6, life = 90}, lawn = {strength = 0.45, life = 40}}
+local soft = {sand = {strength = 0.9, life = 110}, earth = {strength = 0.6, life = 90}, lawn = {strength = 0.45, life = 40},
+              snow = {strength = 1, life = 240}}
 local abs, atan2, max, min, sqrt = math.abs, math.atan2, math.max, math.min, math.sqrt
 local locked = 6.4   -- deceleration in m/s² at which tyres leave rubber, the same as in sound/cars.lua
 
@@ -18,8 +19,9 @@ local function skids(track, car, time)
 end
 
 -- What the wheel leaves here, or nothing on a hard road.
-local function stuff(mark, skid, moisture)
+local function stuff(mark, skid, moisture, snow)
     local ground, above = Underfoot.soft(mark.x, mark.z, mark.y)
+    if snow and Underfoot.snowy(mark.x, mark.z, mark.y) then ground, above = "snow", 9 end
     local kind = soft[ground]
     if kind then
         mark.matter, mark.strength, mark.life = Kinds.matter.dent, kind.strength, kind.life
@@ -30,7 +32,7 @@ local function stuff(mark, skid, moisture)
     return skid and moisture < 0.5
 end
 
-local function roll(track, side, renderer, car, x, y, z, skid, moisture)
+local function roll(track, side, renderer, car, x, y, z, skid, moisture, snow)
     local last = track[side]
     if not last then
         track[side] = {x = x, y = y, z = z}
@@ -43,15 +45,15 @@ local function roll(track, side, renderer, car, x, y, z, skid, moisture)
     if way > 6 then return end
     local mark = {x = (x + last.x) / 2, y = (y + last.y) / 2, z = (z + last.z) / 2, yaw = atan2(-dx, -dz), rise = dy / way,
                   length = way, width = car.spec.radius * (car.spec.cycle and 0.16 or 0.6), shape = Kinds.shape.tyre}
-    if stuff(mark, skid, moisture) then renderer:mark(mark) end
+    if stuff(mark, skid, moisture, snow) then renderer:mark(mark) end
 end
 
 -- The rear wheels run over the marks of the front ones, so they alone draw the track. Fast cars draw longer pieces.
-return function(track, renderer, fleet, car, moisture, time)
+return function(track, renderer, fleet, car, moisture, snow, time)
     local spec, pitch, bank = car.spec or Chassis, slope(fleet, car)
     local skid = skids(track, car, time)
     for side = spec.cycle and 1 or -1, 1, 2 do
         local x, y, z = Chassis.hub(car, pitch, bank, spec.cycle and 0 or side * spec.track, spec.axle)
-        roll(track, side, renderer, car, x, y - spec.radius, z, skid, moisture)
+        roll(track, side, renderer, car, x, y - spec.radius, z, skid, moisture, snow)
     end
 end

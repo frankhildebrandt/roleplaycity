@@ -91,6 +91,7 @@ function Sound:update(client, player, time)
     self.outside = motion and motion.openAir and not player.state.car and not player.state.bed or false
     self.rightX, self.rightZ = math.cos(client.camera.yaw), math.sin(client.camera.yaw)
     self.weather = world.environment and world.environment.weather or clear
+    self.snow = world.environment and world.environment.snow or 0
     footsteps(self, client.actors.visible, avatars, world)
     if not self.nextScene or self.nextScene <= time then
         self.nextScene = time + 0.05

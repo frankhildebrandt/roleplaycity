@@ -4,12 +4,19 @@ local min = math.min
 local heels = {[9] = true, [10] = true, [11] = true, [15] = true, [16] = true, [17] = true,
                [18] = true, [19] = true, [27] = true, [28] = true, [29] = true, [31] = true}
 
+-- Snow crunches like sand.
+local function surfaceBelow(bus, actor, avatar)
+    if not avatar.motion.openAir then return "inside" end
+    if bus.snow > 0.25 and Underfoot.snowy(actor.x, actor.z, avatar.motion.ground) then return "sand" end
+    return Underfoot.surface(actor.x, actor.z, bus.weather[4])
+end
+
 local function footfall(bus, actor, avatar, volume, pan, track)
     local look, landed = avatar.look, track.air
     local cut = look.shoeCut or 1
     local bare = cut == 1 and look.shoes == 4
     local heelsOn = heels[cut]
-    local surface = avatar.motion.openAir and Underfoot.surface(actor.x, actor.z, bus.weather[4]) or "inside"
+    local surface = surfaceBelow(bus, actor, avatar)
     if surface == "inside" then surface = bare and "soft" or "wood" end
     if surface == "stone" then
         if bare then surface = "soft" elseif heelsOn then surface = "wood" end

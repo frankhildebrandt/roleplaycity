@@ -6,6 +6,8 @@ return {
         -- The sky above all islands. Each duration includes the transition to the next type.
         sequence = {{"sun", 420}, {"clouds", 180}},
     },
+    -- Snow: "never", "always" or "season", which is from December to February of the calendar in the game.
+    winter = "never",
     -- Showers, thunderstorms and fog banks that cross the islands, in seconds, metres and metres per second.
     -- A cell turns away from the wind by up to "turn" radians and passes its region at up to "stray" metres.
     fronts = {

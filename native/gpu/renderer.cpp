@@ -218,6 +218,8 @@ class Renderer {
     }
     // Let the sun draw a bow into the rain of the fronts, once per frame after atmosphere().
     void rainbow(float strength) { scene().frame.rainbow = strength; }
+    // Cover the ground up to this depth and let snow fall instead of rain, once per frame after atmosphere().
+    void snow(float depth) { scene().frame.snow = depth; }
     // Give the hour a light of its own, once per frame after atmosphere().
     void mood(const Vector4& glow, const Vector4& after, float ripples) {
         scene().frame.setMood(glow, after, ripples);

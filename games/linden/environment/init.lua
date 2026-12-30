@@ -2,6 +2,7 @@ local Calendar = require("games.linden.environment.calendar")
 local Weather = require("games.linden.environment.weather")
 local Cells = require("games.linden.environment.cells")
 local Fronts = require("games.linden.environment.fronts")
+local Winter = require("games.linden.environment.winter")
 local Mood = require("games.linden.environment.mood")
 local Night = require("games.linden.environment.night")
 local defaults = require("games.linden.environment.config")
@@ -12,6 +13,7 @@ Environment.__index = Environment
 function Environment.new(options)
     options = options or defaults
     local self = setmetatable({origin = clock.now(), weather = Weather.new(options.weather),
+                               winter = Winter.new(options.winter or "never"),
                                fronts = Fronts.new(options.fronts, clock.unix())}, Environment)
     self:setClock(options.time)
     return self
@@ -25,20 +27,26 @@ function Environment:setWeather(name, fadeSeconds)
     self.weather:set(name, fadeSeconds, clock.now() - self.origin)
 end
 
+-- "always", "never" or "season". Snow settles or melts within this many seconds.
+function Environment:setWinter(mode, seconds)
+    local now = clock.now() - self.origin
+    self.winter:set(mode, seconds, now, self.calendar:read(now, clock.unix()))
+end
+
 -- Physics reads the same sky and the same weather cells as the clients, in island seconds.
 function Environment:conditions()
     local seconds = clock.now() - self.origin
-    local base = self.weather:read(seconds)
-    return {seconds = seconds, weather = base, base = base,
-            cells = self.fronts:read(seconds, self.weather:share(seconds))}
+    local stamp, base = self.calendar:read(seconds, clock.unix()), self.weather:read(seconds)
+    local snow = self.winter:read(seconds, stamp)
+    return {seconds = seconds, stamp = stamp, weather = base, base = base, snow = snow,
+            cells = self.fronts:read(seconds, self.weather:share(seconds), snow > 0)}
 end
 
 -- Only the server reads the system clock and chooses the weather. All clients receive the same numbers.
 function Environment:packet()
     local now = self:conditions()
-    local stamp = self.calendar:read(now.seconds, clock.unix())
     local sky = "%.3f %.3f %.6f %.4f %.4f %.4f %.4f %.4f"
-    local parts = {sky:format(now.seconds, stamp, self.calendar.rate, unpack(now.base))}
+    local parts = {sky:format(now.seconds, now.stamp, self.calendar.rate, unpack(now.base)) .. (" %.4f"):format(now.snow)}
     for i, cell in ipairs(now.cells) do parts[i + 1] = Cells.encode(cell) end
     return table.concat(parts, " ")
 end
@@ -56,8 +64,8 @@ local function frame(climate, stamp, conditions, phase)
 end
 
 -- Offline editors and render tests use a fixed clock, independent of the workstation, and a full moon by default.
-function Environment.preview(hour, seconds, conditions, phase)
-    return frame({seconds = seconds or 0}, hour * 3600, conditions or clear, phase or 0.5)
+function Environment.preview(hour, seconds, conditions, phase, snow)
+    return frame({seconds = seconds or 0, snow = snow or 0}, hour * 3600, conditions or clear, phase or 0.5)
 end
 
 local Sample = {}
@@ -70,7 +78,9 @@ end
 -- The climate at this moment, with the weather above the viewer.
 function Sample:at(now, viewer)
     local age, sky = math.max(0, now - self.received), self:sky(now)
-    local climate = {seconds = self.seconds + age, weather = sky, base = sky, cells = self.cells}
+    local settled = math.min(1, age / 0.5)
+    local climate = {seconds = self.seconds + age, weather = sky, base = sky, cells = self.cells,
+                     snow = self.fallen + (self.snow - self.fallen) * settled}
     local stamp = self.stamp + age * self.rate
     climate.mood = Mood.at(stamp)
     return frame(climate, stamp, viewer and Cells.at(climate, viewer.x, viewer.z) or sky, Calendar.phase(stamp))
@@ -88,19 +98,20 @@ local function numbers(data)
 end
 
 local function sky(fields)
-    if #fields < 8 or fields[1] < 0 or fields[2] < 0 or fields[3] <= 0 or fields[3] > 1440 then return end
+    if #fields < 9 or fields[1] < 0 or fields[2] < 0 or fields[3] <= 0 or fields[3] > 1440 then return end
     local weather = {unpack(fields, 4, 8)}
-    for _, intensity in ipairs(weather) do if intensity < 0 or intensity > 1 then return end end
+    for i = 4, 9 do if fields[i] < 0 or fields[i] > 1 then return end end
     return weather
 end
 
 function Environment.decode(data, previous, now)
     local fields = numbers(data)
     local weather = sky(fields)
-    local cells = weather and Cells.list(fields, 9)
+    local cells = weather and Cells.list(fields, 10)
     return cells and setmetatable({
         seconds = fields[1], stamp = fields[2], rate = fields[3], received = now,
         from = previous and previous:sky(now) or weather, weather = weather, cells = cells,
+        fallen = previous and previous.snow or fields[9], snow = fields[9],
     }, Sample)
 end
 

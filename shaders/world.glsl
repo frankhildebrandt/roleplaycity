@@ -134,6 +134,7 @@ vec3 roomLight() {
     return warm * (0.30 + 0.55 * grain(pane + 7.3)) * (0.78 + 0.22 * sin(position.y * 2.1));
 }
 
+#include "snow.glsl"
 #include "sea.glsl"
 #include "panes.glsl"
 #include "immersion.glsl"
@@ -226,7 +227,7 @@ void main() {
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
-    if (weathered.xy != vec2(0.0)) driven(tagged(0x3d), base, finish, metal);
+    if (weathered.x > 0.0 || weathered.y > 0.0) driven(tagged(0x3d), base, finish, metal);
     bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;
@@ -235,17 +236,21 @@ void main() {
         bool sealed = (tagged(0x14) && traffic > 0.0) || tagged(0x1f);
         wear(dist, traffic, edge, sealed, base, finish);
     }
-    n = finish.normal;
-    vec3 facet = tagged(CARD) ? n : normalize(normal);
+    vec3 facet = tagged(CARD) ? finish.normal : normalize(normal);
     base = linear(max(base, 0.0));
 
     vec2 around = surroundings(facet);
+    float free = lane(), buried = snowOn(leaf ? finish.normal : facet, leaf, free, finish.open, around.y);
+    if (buried > 0.0) snowed(buried, free, facet, base, finish);
+    metal *= 1.0 - buried;
+    n = finish.normal;
     float open = around.x, hollow = finish.open * gorge(around, dist);
     float visible = sunlight(facet);
     float gloss = finish.gloss, film = 0.0;
     vec3 sheen = drySheen(base, gloss, metal);
-    if (!submerged() && ground && weather.w > 0.005 && n.y > 0.72) {
-        float soak = weather.w * mix(0.45, 1.0, paving) * (1.0 - around.y);
+    float moist = moisture(free) * (1.0 - buried);
+    if (!submerged() && ground && moist > 0.005 && n.y > 0.72) {
+        float soak = moist * mix(0.45, 1.0, paving) * (1.0 - around.y);
         base = wetGround(base, n, film, soak, dist);
         film *= paving;
         gloss = mix(mix(0.45, gloss, polish), 0.86, film);

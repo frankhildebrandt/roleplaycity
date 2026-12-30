@@ -20,7 +20,7 @@ float gorge(vec2 around, float dist) {
 
 // The sky lights a surface from above, sunlit ground from below. Rooms keep about half of the sky and little of a flash.
 vec3 ambientLight(vec3 n, float open) {
-    vec3 ground = vec3(0.23, 0.20, 0.16) * (domeLight + 0.55 * sunLight * max(sun.y, 0.0));
+    vec3 ground = mix(vec3(0.23, 0.20, 0.16), vec3(0.62, 0.66, 0.72), 0.9 * snow) * (domeLight + 0.55 * sunLight * max(sun.y, 0.0));
     vec3 outside = mix(ground, domeLight, 0.5 + 0.5 * n.y);
     vec2 side = normalize(sun.xz + 0.0001);
     outside += (0.06 * sunLight + 0.08 * airLight) * max(dot(n.xz, side), 0.0);

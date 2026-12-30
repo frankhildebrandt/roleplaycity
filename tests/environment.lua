@@ -67,7 +67,7 @@ assert(not pcall(weather.set, weather, "invalid", 0, 1))
 local environment = Environment.new()
 local previous = assert(Environment.decode(environment:packet(), nil, 1))
 close(previous:at(2).stamp - previous:at(1).stamp, previous.rate)
-for _, invalid in ipairs({"", "1 2 3", "0 0 1 1 1 1 1 1 1", "0 0 1 1 1 1 1 2", "1 2 1 -1 0 0 0", "0 1 2 3 4 5 6", "nan"}) do
+for _, invalid in ipairs({"", "1 2 3", "0 0 1 1 1 1 1 1", "0 0 1 1 1 1 1 1 1 1", "0 0 1 1 1 1 1 2 0", "0 0 1 1 1 1 1 1 2", "1 2 1 -1 0 0 0", "0 1 2 3 4 5 6", "nan"}) do
     assert(not Environment.decode(invalid, previous, 1))
 end
 

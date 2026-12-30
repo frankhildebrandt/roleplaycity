@@ -30,7 +30,7 @@ void main() {
 
     cover = look.w * smoothstep(0.0, 0.06, turn) * (1.0 - turn) * sqrt(1.0 - turn) * mix(1.0, 0.55 + 0.9 * puddle, form.w);
     grit = shine.w;
-    near = 3.2;
+    near = clamp(9.0 * (form.x + form.y), 0.6, 3.2);
     billow(middle, radius, look.rgb, 6.2832 * chance(number + 0.3) + (chance(number + 0.5) - 0.5) * age, number);
     cover *= 1.0 - form.w * surroundings(vec3(0.0)).y;
     lit += shine.rgb * pow(form.x / radius, 3.0);

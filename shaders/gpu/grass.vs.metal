@@ -104,6 +104,7 @@ struct Frame
     int seaFronts;
     float rainbow;
     float milky;
+    float snow;
     float4 moon;
 };
 
@@ -326,6 +327,7 @@ vertex rpc_main_out rpc_main(constant Frame& _64 [[buffer(0)]], constant Draw& _
     float side = _651;
     float angle = 6.283185482025146484375 * look.x;
     float tall = (dot(share, float3(a.w, b.w, c.w)) * (0.550000011920928955078125 + (0.75 * look.y))) * grown;
+    tall *= (1.0 - (0.75 * _64.snow));
     float2 facing = float2(cos(angle), sin(angle));
     float width = ((0.0089999996125698089599609375 + (0.001599999959580600261688232421875 * away)) * (1.0 - (0.550000011920928955078125 * along))) * (0.800000011920928955078125 + (0.5 * look.z));
     float2 across = fast::normalize(mix(float2(-facing.y, facing.x), float2(root.y - _64.eye[2u], _64.eye[0u] - root.x) / float2(fast::max(away, 0.00999999977648258209228515625)), float2(0.60000002384185791015625)) + float2(9.9999997473787516355514526367188e-05));
@@ -352,11 +354,11 @@ vertex rpc_main_out rpc_main(constant Frame& _64 [[buffer(0)]], constant Draw& _
     float param_18 = b.z;
     float param_19 = c.z;
     out.tint = float4(((unpacked(param_17) * share.x) + (unpacked(param_18) * share.y)) + (unpacked(param_19) * share.z), 1.0);
-    float4 _951 = out.tint;
-    float3 _953 = _951.xyz * mix(float3(1.0), mix(float3(0.86000001430511474609375, 0.939999997615814208984375, 0.89999997615814208984375), float3(1.15999996662139892578125, 1.07000005245208740234375, 0.920000016689300537109375), float3(look.x)), float3(grown));
-    out.tint.x = _953.x;
-    out.tint.y = _953.y;
-    out.tint.z = _953.z;
+    float4 _958 = out.tint;
+    float3 _960 = _958.xyz * mix(float3(1.0), mix(float3(0.86000001430511474609375, 0.939999997615814208984375, 0.89999997615814208984375), float3(1.15999996662139892578125, 1.07000005245208740234375, 0.920000016689300537109375), float3(look.x)), float3(grown));
+    out.tint.x = _960.x;
+    out.tint.y = _960.y;
+    out.tint.z = _960.z;
     out.uv = float2(along, grown);
     out.secondary = float2(0.0);
     out.lodStep = 0.0;

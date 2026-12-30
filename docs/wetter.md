@@ -69,7 +69,7 @@ Einen Schauer siehst du kommen: Unter seiner dunklen Wolke hängt ein Regenvorha
 
 ![Links ein Schauer vor dem Oststrand, rechts der Rand eines Schauers über einer Straße, die weiter hinten trocken ist](wetter/ferne.jpg)
 
-**Gleichlauf.** Der Server sendet zweimal pro Sekunde alle Zellen mit Ort, Zugrichtung, Größe, Stärke und Lebensdauer. Diese Zahlen ändern sich nicht, solange die Zelle lebt. [cells.lua](../games/linden/environment/cells.lua) berechnet daraus und aus der gemeinsamen Uhr das Wetter an jedem Ort, auf dem Server und auf allen Clients mit demselben Code. Die Wetterzellen erfordern [Protokoll 32](../engine/protocol.lua). Server und Clients müssen denselben Stand verwenden.
+**Gleichlauf.** Der Server sendet zweimal pro Sekunde alle Zellen mit Ort, Zugrichtung, Größe, Stärke und Lebensdauer. Diese Zahlen ändern sich nicht, solange die Zelle lebt. [cells.lua](../games/linden/environment/cells.lua) berechnet daraus und aus der gemeinsamen Uhr das Wetter an jedem Ort, auf dem Server und auf allen Clients mit demselben Code. Die Wetterzellen erfordern [Protokoll 33](../engine/protocol.lua). Server und Clients müssen denselben Stand verwenden.
 
 ### Regenbogen
 
@@ -86,6 +86,30 @@ Mit **O → Welt → Regenbogen** lässt er sich abschalten. Er braucht **Wetter
 Es wird dunkler, die Bäume biegen sich stärker, und der Regen fällt in Böen schräg. Alle sechs Sekunden entlädt sich ein Blitz. Er erhellt Wolken, Häuser und nasse Straßen, und bei etwa jedem zweiten ist der Blitz selbst am Himmel zu sehen. Der Donner folgt mit Schallgeschwindigkeit: aus der Nähe als Krachen, aus der Ferne als Grollen.
 
 Zeit und Ort jedes Blitzes berechnet [lightning.lua](../games/linden/environment/lightning.lua) aus der gemeinsamen Uhr und den Wetterzellen. Die Blitze schlagen im Kern der Gewitterzelle ein. Aus der Ferne sieht man sie schwächer und hört den Donner später. Alle sehen denselben Blitz, ohne dass der Server ihn einzeln überträgt. In keiner Sekunde blitzt es mehr als dreimal. Mit **O → Effekte → Blitzlicht: Gedämpft** wird daraus ein ruhiges Glimmen.
+
+### Winter
+
+![Winter in Lindenholm: geparktes Auto in einer Allee, Schneefall über derselben Straße, der Kai bei Nacht und das Dorf Tannengrund](wetter/winter.jpg)
+
+Mit `winter` in [config.lua](../games/linden/environment/config.lua) bestimmt der Server, ob Schnee liegt:
+
+| Wert | Bedeutung |
+| --- | --- |
+| `"never"` | Kein Winter. Das ist die Voreinstellung. |
+| `"season"` | Schnee von Dezember bis Februar nach dem Kalender der Spielwelt |
+| `"always"` | Schnee das ganze Jahr |
+
+Solange Schnee liegt, fällt auch aus den ziehenden Schauern Schnee, und es gewittert nicht. Jeder Tag hat eine eigene Schneehöhe. Bei wenig Schnee schauen Gras und Pflaster durch, unter einem Schauer wird die Decke dichter. Auf den Straßen bleiben die Fahrspuren frei und feucht. Unter Dächern, Markisen und in Räumen bleibt es trocken, am Strand spülen die Wellen den Schnee fort.
+
+- Schritte und Räder hinterlassen vier Minuten lang Spuren, Schritte knirschen, und der Atem ist zu sehen.
+- Ein geparktes Auto schneit ein. Fährt es los, weht der Schnee in 25 Sekunden herunter.
+- Nachts und am frühen Morgen liegt Reif auf Rasen, Bänken und Dächern.
+
+Der Schnee ist reine Darstellung. Niemand rutscht aus, und Autos bremsen wie sonst. Die Laubbäume behalten ihre Blätter.
+
+**Gleichlauf.** Der Server berechnet die Schneehöhe aus dem Kalender ([winter.lua](../games/linden/environment/winter.lua)) und sendet sie als eine Zahl mit dem Himmel. Alle Spieler sehen dieselbe Decke, auch wer später beitritt. Nur wie viel Schnee auf einem Auto noch liegt, das gerade gefahren ist, zählt jeder Client selbst.
+
+**Bildzeit** bei 2.560 × 1.600 auf gedrosselter GPU, abwechselnd gemessen: Im Forst und in der Stadt kostet die geschlossene Decke 1,6 ms, am Kai mittags 3,7 ms, nachts mit sechs Personen 1,0 ms. Ohne Winter ist das Bild unverändert.
 
 ### Lichtstimmungen
 
@@ -142,11 +166,14 @@ env:setClock({mode = "utc", offsetMinutes = 345})
 -- Bring in rain everywhere over 20 seconds.
 env:setWeather("rain", 20)
 
+-- Let it snow for an event. The cover grows over five minutes.
+env:setWinter("always", 300)
+
 -- Return to the schedule and the drifting showers over the next minute.
 env:setWeather("auto", 60)
 ```
 
-`setClock` setzt den gewählten Modus neu. `setWeather` legt ein einziges Wetter für alle Inseln fest und löst die ziehenden Zellen auf. Es wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
+`setWinter` nimmt dieselben Werte wie `winter` und lässt den Schnee ohne Zeitangabe in zehn Minuten kommen oder tauen. `setClock` setzt den gewählten Modus neu. `setWeather` legt ein einziges Wetter für alle Inseln fest und löst die ziehenden Zellen auf. Es wechselt vom aktuellen Zustand aus, auch mitten in einem Übergang. Ohne Zeitangabe gilt `fadeSeconds`. Mit `0` schaltet der Server sofort um. Die Clients erhalten die Änderung mit der nächsten Aktualisierung und glätten das Wetter noch etwa eine halbe Sekunde lang. Ein manuell gewähltes Wetter bleibt bis zum nächsten Aufruf oder Neustart aktiv.
 
 ## Wellen und Strand
 
@@ -181,11 +208,13 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ```sh
 ./build/roleplaycity test environment
 ./build/roleplaycity test fronts
+./build/roleplaycity test winter
 ./build/roleplaycity test moods
 ./build/roleplaycity test night
 ./build/roleplaycity test network
 ./build/roleplaycity check3d weather
 ./build/roleplaycity check3d fronts
+./build/roleplaycity check3d snow
 ./build/roleplaycity check3d rainbow
 ./build/roleplaycity check3d night
 ./build/roleplaycity test sea

@@ -26,4 +26,12 @@ function Underfoot.soft(x, z, y)
     return biome == "grass" and "lawn" or nil, above
 end
 
+-- Snow stays on open ground and pavements, while roads are cleared.
+function Underfoot.snowy(x, z, y)
+    if math.abs(y - Terrain.height(x, z)) > 0.06 then return false end
+    if Terrain.sample(x, z) < Terrain.level(x, z) + 0.5 then return false end
+    local gap, lane = Lanes.nearest(x, z)
+    return gap > 0 or lane.road.kind == "trail"
+end
+
 return Underfoot

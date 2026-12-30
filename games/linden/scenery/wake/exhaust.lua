@@ -7,10 +7,10 @@ local abs, cos, max, min, random, sin = math.abs, math.cos, math.max, math.min, 
 
 local Exhaust = {}
 
--- Fumes only show in cool or damp air: at night, early in the morning, in fog and in rain.
+-- Fumes only show in cool or damp air: at night, early in the morning, in winter, in fog and in rain.
 function Exhaust.chill(climate)
     local weather, height = climate.weather, climate.sun and climate.sun[2] or 1
-    return max(0, min(1, max((0.30 - height) * 3, (weather[3] - 0.2) * 1.6, weather[2] * 0.7)))
+    return max(0, min(1, max(12 * (climate.snow or 0), (0.30 - height) * 3, (weather[3] - 0.2) * 1.6, weather[2] * 0.7)))
 end
 
 -- An engine that runs, with the wheels standing or nearly so. Driving thins the fumes until they are gone.

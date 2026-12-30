@@ -91,6 +91,7 @@ void main() {
     float along = gl_VertexID == 4 ? 1.0 : 0.5 * float(gl_VertexID / 2);
     float side = gl_VertexID == 4 ? 0.0 : float(gl_VertexID % 2) - 0.5;
     float angle = 6.2831853 * look.x, tall = dot(share, vec3(a.w, b.w, c.w)) * (0.55 + 0.75 * look.y) * grown;
+    tall *= 1.0 - 0.75 * snow;
     vec2 facing = vec2(cos(angle), sin(angle));
     // Never let a blade get thinner than about a pixel, or it would flicker.
     float width = (0.009 + 0.0016 * away) * (1.0 - 0.55 * along) * (0.8 + 0.5 * look.z);

@@ -87,7 +87,7 @@ end
 function Scenes.climate(game, scene, hour)
     local weather = Weather.new(Schedule.weather)
     weather:set(scene.sky, 0, 0)
-    local climate = game.environment.preview(hour or scene.hour, 12, weather:read(1), scene.phase)
+    local climate = game.environment.preview(hour or scene.hour, 12, weather:read(1), scene.phase, scene.snow)
     climate.base, climate.cells = climate.weather, scene.cells
     climate.weather = Cells.at(climate, scene.x, scene.z)
     return climate

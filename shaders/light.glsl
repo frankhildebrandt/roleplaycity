@@ -1,4 +1,5 @@
 #include "tone.glsl"
+#include "flakes.glsl"
 
 // A pass either collects light for the film or writes display values right away.
 vec3 exposed(vec3 light) {
@@ -75,7 +76,7 @@ vec3 domeColor() {
                + vec3(0.050, 0.092, 0.205) * twilight() + 0.20 * afterglow.rgb * late()
                + vec3(0.050, 0.072, 0.112) * (nightfall() - moonlight());
     vec3 cover = mix(vec3(0.045, 0.056, 0.080), vec3(0.72, 0.76, 0.82), day);
-    return mix(clear, cover, max(weather.x, 0.7 * weather.z)) * (1.0 - 0.22 * weather.y) * gloom() + flashLight();
+    return mix(clear, cover, max(weather.x, 0.7 * weather.z)) * (1.0 - 0.22 * weather.y * (1.0 - cold())) * gloom() + flashLight();
 }
 
 // Closed cloud or fog seen from the side.

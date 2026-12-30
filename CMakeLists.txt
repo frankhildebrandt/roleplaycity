@@ -125,7 +125,7 @@ endif()
 include(cmake/launcher.cmake)
 
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
-              venues environment fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
+              venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity editor motion steering animation_turns idle playback audio sound network contacts phone capacity
               look lookout activation corners nature lawn marks wake fountains materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape

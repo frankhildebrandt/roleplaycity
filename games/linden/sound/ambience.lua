@@ -1,6 +1,7 @@
 local shore = require("games.linden.island.shore")
 local exposure = require("games.linden.island.exposure")
 local Wind = require("games.linden.environment.wind")
+local Winter = require("games.linden.environment.winter")
 local Lightning = require("games.linden.environment.lightning")
 local max, min, sqrt = math.max, math.min, math.sqrt
 
@@ -69,7 +70,7 @@ return function(bus, world)
     local seconds = world.environment and world.environment.seconds or bus.now
     local gust = Wind.speed(x, z, seconds, bus.weather)
     bus.bank:loop(1, "nature", "wind", cover * (0.069 + 0.23 * gust), 0.10 * math.sin(bus.now * 0.4), 0.94 + 0.14 * gust)
-    bus.bank:loop(2, "nature", "rain", cover * bus.weather[2] * 0.42)
+    bus.bank:loop(2, "nature", "rain", cover * bus.weather[2] * 0.42 * (1 - Winter.cold(world.environment)))
     thunder(bus, world.environment, seconds, x, z, cover)
     coast(bus, x, z, cover)
     doors(bus, world, player)

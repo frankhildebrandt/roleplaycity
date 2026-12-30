@@ -48,7 +48,7 @@ struct Frame {
     alignas(sizeof(Vector4)) std::array<Vector4, 2 * contactLimit> contact;
     alignas(sizeof(Vector4)) Vector4 seaWeather;
     int seaFronts;
-    float rainbow, milky;
+    float rainbow, milky, snow;
     alignas(sizeof(Vector4)) Vector4 moon;
 
     // Unless somebody places the moon, it is full and stands opposite the sun.
@@ -64,7 +64,7 @@ struct Frame {
         storm = {0, 0, 0, thunder};
         baseThunder = thunder;
         frontCount = seaFronts = 0;
-        rainbow = 0;
+        rainbow = snow = 0;
         setMood({0.55f, 0.16f, 0.03f, 0}, {}, 0);
     }
     // The light of the hour from games/linden/environment/mood.lua. The one above is the same on all days.

@@ -25,6 +25,8 @@ out vec3 former;
 vec3 former;
 #endif
 
+#include "snowfall.glsl"
+
 // Drops fall along a fixed column, which the gusts of a thunderstorm tilt and stretch. Expand each one to a narrow triangle facing
 // the camera.
 vec3 raindrop() {
@@ -81,7 +83,9 @@ void main() {
     }
     rest = vertexPosition;
     weathered = surface == 0 ? vec3(model[1].w, model[2].w, model[3].w) : vec3(0.0);
-    vec3 point = surface == 13 ? raindrop() : placedPosition();
+    bool drifting = surface == 13 && vertexTexCoord2.y >= 0.0 && vertexTexCoord2.y < 2.0 && flaky(vertexTexCoord2.y);
+    vec2 corner = vertexTexCoord;
+    vec3 point = drifting ? flake(corner) : surface == 13 ? raindrop() : placedPosition();
     former = tracking > 0.0 && surface == 0 ? vec3(formerModel * vec4(vertexPosition, 1.0)) : point;
     normal = surface == 12 ? turn(vertexNormal, placedRotation())
                            : (surface == 13 ? vertexNormal : mat3(model) * vertexNormal);
@@ -99,7 +103,7 @@ void main() {
         normal = card.view;
     }
     tint = vertexColor;
-    uv = vertexTexCoord;
+    uv = corner;
     if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {
         vec4 moved = vertexTexCoord2.y < 0.0 ? drop(vertexTexCoord, uv) : spray();
         point = moved.xyz;

@@ -36,20 +36,25 @@ vec3 airColor(vec3 ray) {
     return mix(airLight + low, veilLight, veil) + flashGlow(ray);
 }
 
+// Share of light that a metre of heavy rain scatters. Snowflakes hide much more.
+float curtainDensity() {
+    return mix(0.00155, 0.0062, cold());
+}
+
 // Share of light that a metre of air close to the ground scatters in this weather.
 float airDensity(vec4 sky) {
     float reach = fogDistance > 0.0 ? fogDistance : 3140.0;
-    return 0.00036 * (3140.0 / reach) * (1.0 + 0.7 * duskGlow.a) + 0.00155 * sky.y + 0.021 * sky.z * sky.z * sky.z;
+    return 0.00036 * (3140.0 / reach) * (1.0 + 0.7 * duskGlow.a) + curtainDensity() * sky.y + 0.021 * sky.z * sky.z * sky.z;
 }
 
-// Look through the showers and fog banks on the way. Curtains of rain are darker than fog, and both stand out most from
+// Look through the showers and fog banks on the way. Curtains of rain are darker than fog and snow, and both stand out most from
 // the clear air outside. A rainbow stands in the rain. Return how thick they are.
 float veilAlong(vec3 ray, float distanceToEye) {
     if (frontCount == 0) return 0.0;
-    vec2 thick = crossedFronts(ray, distanceToEye) * mix(vec2(0.0034, 0.006), vec2(0.00155, 0.021), weatherHere.yz);
+    vec2 thick = crossedFronts(ray, distanceToEye) * mix(vec2(0.0034, 0.006), vec2(curtainDensity(), 0.021), weatherHere.yz);
     float sum = thick.x + thick.y;
     if (sum < 0.0001) return 0.0;
-    veilLight = greyColor() * (mix(0.46, 0.75, weatherHere.y) * thick.x + mix(1.45, 1.10, weatherHere.z) * thick.y) / sum;
+    veilLight = greyColor() * (mix(mix(0.46, 0.75, weatherHere.y), 1.0, cold()) * thick.x + mix(1.45, 1.10, weatherHere.z) * thick.y) / sum;
     veilLight += rainbowLight(ray, thick.x) * thick.x / sum;
     veil = 1.0 - exp(-sum);
     return sum;

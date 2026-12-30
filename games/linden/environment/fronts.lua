@@ -53,7 +53,8 @@ function Fronts:cell(index)
 end
 
 -- All cells that rain or have left wet ground. The share weakens them while the whole world has the same weather.
-function Fronts:read(seconds, share)
+-- In the cold a thunderstorm is a snowfall without lightning.
+function Fronts:read(seconds, share, cold)
     local cells, rule = {}, self.rule
     if share <= 0 then return cells end
     local first = math.floor((seconds - rule.life[2] - Cells.drying) / rule.every)
@@ -61,6 +62,7 @@ function Fronts:read(seconds, share)
         local cell = self:cell(index)
         if cell and cell.born < seconds and cell.stop + Cells.drying > seconds then
             cell.power = cell.power * share
+            if cold and Cells.kinds[cell.kind] == "storm" then cell.kind = 1 end
             cells[#cells + 1] = cell
         end
     end
