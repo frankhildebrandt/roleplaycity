@@ -203,7 +203,7 @@ folgen der fertigen Außenbahn.
 | 175 | Zündfunke | Vier offene Risse über den Oberschenkeln und Knien mit einzelnen Querfäden |
 | 176 | Tiefgang | Tief sitzende Baggy mit Boxershorts, Nietengürtel und Staufalten über den Schuhen |
 | 177 | Picknick | Kurze Jeans mit schrägem Bund, breitem Gürtel und seitlich umgeschlagenem Ende |
-| 198 | Glutherz | Bodenlange, weite Beine mit ausgefransten Herzen entlang der Außenseite und silbernen Knöpfen |
+| 198 | Glutherz | Bodenlange, weite Beine aus stonewashed Denim mit ausgefransten Herzen entlang der Außenseite und silbernem Knopf |
 
 Die Schnitte 173, 175 und 177 liefern ihr Beinmodell über `lowerSkin()` an
 `Stockings.fit`. Durch die [Ausschnitte](../scripts/characters/street/distress.py)
@@ -214,7 +214,8 @@ Bundziel wie die Hose. `boxerPattern` wechselt das Muster unabhängig vom Denim.
 
 Bei der Herzjeans enthält `TEXCOORD_0` Meter: waagerecht den Bogen ab der äußeren
 Seitennaht, senkrecht die Tiefe unter der Hüfte. Der [Stoffshader](../shaders/street_fabrics.glsl)
-setzt damit die Herzen samt Fransen auf den Stoff. Farbe und Muster bleiben frei wählbar.
+setzt damit die Herzen samt Fransen, die Waschung und die Sitzfalten auf den Stoff. Ein Teil der Herzen ist
+schwarz hinterlegt, die übrigen rahmen den blanken Denim. Farbe und Muster bleiben frei wählbar.
 An der Innennaht hat das Netz doppelte Punkte, damit kein Herz rückwärts um das Bein läuft.
 
 ```sh

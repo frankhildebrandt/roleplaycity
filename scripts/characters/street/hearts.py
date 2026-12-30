@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bottoms.cuts import Cut as Leg
 from bottoms.sewing import sew as assemble, under_shirt
+from complexion import fade
+from dresses.shell import loops, unit
 import layers_drape
 from gltf import normals
 from layers_mesh import Model
@@ -17,11 +19,12 @@ from source import OUTPUT
 from street import denim, shirts
 from street.jeans import Denim, fit
 from tops.cuts import Cut, openings
-from tops.sewing import sew
+from tops.edges import open_rim
+from tops.sewing import join_skin, surface
 from underwear.block import Block
 from underwear.build import pack
 from underwear.finish import export
-from underwear.panels import SKIN, STITCH
+from underwear.panels import BAND, SKIN, STITCH
 
 
 WIDE = Leg("wide", 886, 80, 37, 3, 10, (9, 15, 25, 43, 72), 3)
@@ -29,9 +32,9 @@ HEM = 112
 
 
 def ribbed(block):
-    """A deep round neck runs into narrow straps. The snug hem leaves the waist bare."""
+    """A round neck runs into narrow straps. The snug hem leaves the waist bare."""
     drop = round(1000 * (block.shoulder - block.hip) - HEM)
-    cut = Cut("strap", drop, 64, 58, 97, 111, 0, 5, 4, 7)
+    cut = Cut("strap", drop, 50, 58, 98, 108, 0, 5, 3, 7)
     piece = shirts.blank(block, cut)
     v = piece.values
     x, y = abs(v["x"]), v["y"]
@@ -40,9 +43,25 @@ def ribbed(block):
     v["free"] = np.maximum(v["waistHeight"] - HEM, x - 228)
     for field in ("neck", "arm", "free"):
         piece.cut(v[field], SKIN)
-    for field, width in (("neck", 5), ("arm", 5), ("free", 7)):
+    for field, width in (("neck", 4), ("arm", 4), ("free", 7)):
         piece.binding(v[field], width, STITCH)
-    shirts.finish(block, "Rib", piece, sew(piece, block.model))
+    snug = fade(38, 0, v["neck"])
+    offset = v["outer"] - piece.points
+    v["outer"] -= (snug * np.maximum(0, 1 - 0.0025 / np.linalg.norm(offset, axis=1).clip(1e-6)))[:, None] * offset
+    shirts.finish(block, "Rib", piece, bridge(block, piece))
+
+
+def bridge(block, piece):
+    """Leave the neckline free, because the cloth spans the breastbone. The skin goes on behind the edge."""
+    v = piece.values
+    shell = surface(piece, block.model)
+    for rim in loops(shell.faces[0]):
+        if np.median(abs(v["neck"][rim])) < 0.5:
+            open_rim(shell, piece, rim, 0.0012, lining=STITCH, movable=False)
+        else:
+            join_skin(shell, piece, np.column_stack((rim, np.roll(rim, -1))))
+    shell.underlap = v["neck"] - 75
+    return shell
 
 
 def grain(points, pattern):
@@ -65,6 +84,15 @@ def unwrap(faces, uv):
     return np.where(torn, copy[faces], faces), np.r_[np.arange(len(uv)), seam], np.vstack((uv, uv[seam] + turn[seam]))
 
 
+def pressed(smooth, points, band, size):
+    """Belt loops lie flat on the waistband. Lit like the denim below, their folded sides no longer shine like metal."""
+    loops = np.unique(band[band >= size])
+    away = np.linalg.norm(points[loops, None] - points[:size], axis=2)
+    below = smooth[away.argmin(axis=1)]
+    smooth[loops] = unit(0.8 * smooth[loops] + below)
+    return smooth
+
+
 def wide(block):
     """Hang a full-length leg from the hip and carry the leg measurements on the fabric UVs."""
     pattern = Denim(block)
@@ -72,7 +100,7 @@ def wide(block):
     piece = pattern.cut(WIDE)
     fit(pattern, piece, WIDE)
     shell = assemble(piece, model, WIDE, folded=True)
-    denim.details(shell, pattern, WIDE)
+    denim.details(shell, pattern, WIDE, rivets=False)
     rows, faces = np.vstack(shell.rows), np.vstack(shell.faces)
     points, keys = rows[:, :3], (*model.deltas, "backEase")
     deltas = {key: rows[:, 3*i:3*i+3] for i, key in enumerate(keys, 1)}
@@ -80,6 +108,7 @@ def wide(block):
     smooth = normals(points, faces)
     size = len(shell.rows[0])
     smooth[:size] = normals(points[:size], shell.faces[0])
+    smooth = pressed(smooth, points, faces[np.vstack(shell.trim)[:, 0] == BAND], size)
     drape = layers_drape.motion(shell, points)
     faces, own, uv = unwrap(faces, grain(points, pattern))
     export(model, "streetHearts", faces, np.vstack(shell.trim)[:, 0], points[own], rows[own, 3 * (1 + len(keys)):],

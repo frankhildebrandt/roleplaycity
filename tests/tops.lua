@@ -42,6 +42,7 @@ local function check(look, path)
     local function add(name, file, kind, color, fit, library)
         local trim = name == "streetLaceEyelets"
         assert((trim and look.top == 224 or name == "top" .. panel or look.top == 278 and name == "topCups278") and fit == shape and library == rigs[path])
+        assert(targets.taut == Tops.taut[look.top])
         assert(file == Fabrics.texture and kind == 15 and color == (trim and 0xf3bd59 or Fabrics.palette[look.topColor]))
         parts[#parts + 1] = {mesh = library:part(name, targets, animated)}
         return parts[#parts]
@@ -55,7 +56,7 @@ local function check(look, path)
             parts = {{kind = 1, color = 0xe9c5af}, worn = {}}
             Tops.fit(look, add, parts, targets, animated, lowerSkin)
             local cloth, trim = parts[2], parts[#parts]
-            assert(targets.opening == Tops.openings[look.top])
+            assert(targets.opening == Tops.openings[look.top] and targets.taut == nil)
             local variant = pattern
             if style then variant = Fabrics.style(pattern, 33 + look.top - 223) end
             if look.top == 229 then variant = Fabrics.style(pattern, 46) + 32768*(look.body-1) end

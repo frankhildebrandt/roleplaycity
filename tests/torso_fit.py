@@ -110,11 +110,12 @@ class Mesh:
         rows = [self.library.read(self.attrs[k]).reshape(self.points.shape[1], -1) for k in fields]
         return {tuple(key): i for i, key in enumerate(np.column_stack(rows))}
 
-    def fitted(self, fit, body, settings, name, fixed=False):
+    def fitted(self, fit, body, settings, name, fixed=False, taut=0):
         points, normals = self.points.copy(), self.normals.copy()
         count = 0 if fixed else len(self.faces)
-        controls = np.zeros(9, np.float32)
+        controls = np.zeros(10, np.float32)
         controls[:len(settings)] = settings
+        controls[9] = taut
         issue = fit(body, controls, len(points), points[0].size, points, normals, self.faces, count)
         assert issue == -1, (name, settings, "normal" if issue == -2 else f"shape {issue}")
         if fixed or settings == (0, 0, 0):
@@ -246,12 +247,12 @@ def garments(fit, body, rig, shoulder, pool, families=FAMILIES):
     print(f"PASS {rig} | {checked} mesh fits, {len(SHAPES)} shapes, {len(SETTINGS)} settings, winding and normals")
 
 
-def openings(module):
+def openings(module, field="openings"):
     """Read the necklines of a garment module. Cups follow each side and count as one metre."""
     source = (ROOT / f"games/linden/character/{module}.lua").read_text(encoding="utf-8")
-    table = re.search(r"\.openings = {(.*?)}", source, re.S)[1]
+    table = re.search(rf"\.{field} = {{(.*?)}}", source, re.S)[1]
     return {int(cut): 1 if depth == "cups" else float(depth)
-            for cut, depth in re.findall(r"\[(\d+)] = ([\w.]+)", table)}
+            for cut, depth in re.findall(r"\[(\d+)] = (?:Torso\.)?([\w.]+)", table)}
 
 
 def closing(part, shoulder):
@@ -313,9 +314,11 @@ def necklines(fit, seams, body, rig, shoulder, pool, only=()):
             assert 0 <= seams(body, points, points.size, faces, len(faces)) < 1e-6, (rig, family, cut)
         for part in parts:
             for setting in LIGHT_FOLDS if library.name.startswith("corvane") else FOLDS:
-                part.fitted(fit, body, (*setting, opening), (rig, family, cut))
+                part.fitted(fit, body, (*setting, opening), (rig, family, cut),
+                            taut=taut.get(cut, 0) if family == "tops" and part is parts[0] else 0)
         return 1
 
+    taut = openings("tops", "taut")
     packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift", "tops-trade", "tops-revier", "tops-hansekontor",
                       "tops-corsets", "street-tops", "street-college", "street-hearts", *KLINT_TOPS),
              "dresses": ("dresses", "dresses-trade", "dresses-revier", *KLINT_DRESSES),

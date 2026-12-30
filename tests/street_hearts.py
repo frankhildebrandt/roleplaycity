@@ -53,6 +53,11 @@ def check(body, motion=None):
     assert joined(trim, Part(base, "skin")) == 85 and trim.texture == f"layers-{body}11.jpg"
     trim.check_atlas()
     assert len(list(rings(top, {a for a, _ in border(top)}))) == 4
+    # The cloth spans the breastbone, so its free front edge starts just off the skin instead of being sewn to it.
+    x, y, z = top.points.T
+    middle = (abs(x) < 0.03) & (z < -0.05) & (y > shoulder - 0.09)
+    edge = top.points[middle][np.argsort(-y[middle])[:4]]
+    assert not {tuple(p) for p in edge} & {tuple(p) for p in trim.points}
     assert 0.09 < top.points[:, 1].min() - hip[1] < 0.13
 
     attrs = lib.meshes[JEANS]["primitives"][0]["attributes"]

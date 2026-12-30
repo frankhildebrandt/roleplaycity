@@ -90,8 +90,11 @@ Tops.openings = {
     [208] = 0.0724, [210] = 0.0781, [211] = 0.103, [212] = 0.0872, [216] = 0.0849,
     [218] = 0.0898, [220] = 0.0809,
     [223] = 0.075, [224] = 0.1525, [225] = 0.096, [226] = 0.128, [227] = 0.205, [228] = 0.076,
-    [280] = 0.062,
+    [280] = Torso.cups,
 }
+
+-- Tight cloth spans the breastbone instead of sticking to it. Metres from the shoulder to its free front edge.
+Tops.taut = {[280] = 0.048}
 
 Corvane.extend("top", "name", Tops.names)
 Corvane.extend("top", "opening", Tops.openings)
@@ -153,6 +156,7 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
         targets.underShirt, shape = 1, shape .. "loose"
     end
     targets.opening = Tops.openings[cut]
+    targets.taut = Tops.taut[cut]
     local panel = street[cut] and "topStreet" .. street[cut] or "top" .. cut
     local cloth = add(panel, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)
     cloth.variant = Tailoring.print(look, "top")
@@ -160,6 +164,7 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
         local style = finishes[cut] or 33 + cut - 223
         cloth.variant = Fabrics.style(look.topPrint, style) + (finishes[cut] and (look.body - 1)*32768 or 0)
     end
+    targets.taut = nil
     parts.worn.top = cloth
     if Corvane.cups(cut) then
         add("topCups" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig).variant = cloth.variant

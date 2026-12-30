@@ -50,7 +50,16 @@ float linerMask(float x, float lid, int liner) {
 vec3 eyeMakeup(vec3 base, vec2 p, int shadowIndex, int liner, float value) {
     float x = p.x - 34.6;
     float lid = 834.25 + 0.024 * x * x - p.y;
-    if (shadowIndex > 0) {
+    // Charcoal under a winged liner blends into one smoky eye that sweeps past the outer corner.
+    if (shadowIndex == 7 && liner == 3) {
+        // The lid line drops beyond the corner. The wing leaves it in a straight line towards the temple.
+        float past = max(0.0, p.x - 43.0);
+        float rise = 834.25 + 0.024 * pow(min(x, 8.4), 2.0) - 0.16 * past - p.y;
+        float reach = mix(7.0, 13.0, smoothstep(24.0, 43.0, p.x)) - 0.80 * past;
+        float side = smoothstep(17.0, 27.0, p.x) * (1.0 - smoothstep(53.0, 59.0, p.x));
+        float shade = smoothstep(-1.5, 0.8, rise) * (1.0 - smoothstep(0.5 * reach, max(reach, 1.0), rise));
+        base = mix(base, vec3(0.055, 0.045, 0.052) * value, 0.94 * side * shade);
+    } else if (shadowIndex > 0) {
         float side = smoothstep(18.5, 28.0, p.x) * (1.0 - smoothstep(41.0, 54.0, p.x));
         float shade = smoothstep(-3.2, 0.0, lid) * (1.0 - smoothstep(1.0, 12.0, lid));
         base = mix(base, shadowColors[shadowIndex - 1] * value, 0.73 * side * shade);
@@ -65,7 +74,7 @@ vec3 eyeMakeup(vec3 base, vec2 p, int shadowIndex, int liner, float value) {
 // The MakeHuman face is sideways in UV0. Mirror across the nose and work in thousandths of the atlas.
 vec3 cosmetics(vec3 base) {
     vec2 p = vec2(abs(uv.y - 0.516832), uv.x) * 1000.0;
-    if (p.y < 820.0 || p.y > 926.0 || p.x > 90.0) return base;
+    if (p.y < 812.0 || p.y > 926.0 || p.x > 90.0) return base;
     int fields = int(detail.w) >> 6;
     int lip = fields & 7;
     int blush = (fields >> 6) & 3;

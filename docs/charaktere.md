@@ -15,7 +15,7 @@ Im Reiter **Gesicht** wechselt **Q/E** zwischen sechs Bereichen. Der Würfel erz
 | Nase | Breite, Länge, Tiefe, Rücken und Spitze |
 | Mund | Lippenfülle, Mundbreite, Position, Winkel und Kinnlänge |
 | Details | Fünf Brauenformen, Höhe, Winkel, Ohrengröße und fünf Stufen für Sommersprossen |
-| Make-up | Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
+| Make-up | Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern. Lidschatten Anthrazit und Lidstrich Flügel ergeben zusammen Smokey Eyes |
 
 In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/editor/catalog.lua). Grundkörper, Profil, Alter, Hautton, Frisur, Kleidung, Pose und Beleuchtung bleiben pro Reihe gleich.
 

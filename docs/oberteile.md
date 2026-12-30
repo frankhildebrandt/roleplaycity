@@ -108,6 +108,10 @@ An der Kapuzenjacke bewegen sich Reißverschluss und Jackensaum unabhängig vom 
 Bei der Bluse bleibt zwischen weißem Saum und Rockbund ein schmaler Streifen Bauch sichtbar.
 Der Rollkragenpullover steckt rundum im Bund des Lederfaltenrocks.
 Das Ripp-Trägertop endet einen schmalen Streifen Bauch oberhalb der [Herzjeans](hosen.md#streetwear-aus-denim).
+Sein Stoff spannt vorn von einer Seite zur anderen und steht über dem Brustbein ab. Die Kante am Ausschnitt
+liegt deshalb frei. `Tops.taut` nennt für solche Schnitte die Tiefe der Kante unter der Schulter in Metern.
+Die Haut darunter behält ihre Form. Die Rechnung steht in
+[`torso_shape.hpp`](../native/graphics/torso_shape.hpp).
 
 ## Vorbilder für die Ausschnitte 20 bis 25
 

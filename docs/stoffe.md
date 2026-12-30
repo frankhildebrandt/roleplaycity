@@ -63,7 +63,7 @@ an `detail.w`. Ein einfacher Stoff braucht nur seine Stoffnummer.
 | Bits in `detail.w - 1` | Bedeutung |
 | --- | --- |
 | 0–6 | Stoffnummer minus 1 |
-| 7–12 | Motivnummer minus 1, also 0 ohne Aufdruck und 1–32 mit Aufdruck. Ab 33 eigene Schnittarten, 47 färbt Besatz, Nähte und Knöpfe dunkler Anzüge Ton in Ton, 49 zeichnet tiefe Rippen, 50 gewaschenen Denim mit ausgefransten Herzen |
+| 7–12 | Motivnummer minus 1, also 0 ohne Aufdruck und 1–32 mit Aufdruck. Ab 33 eigene Schnittarten, 47 färbt Besatz, Nähte und Knöpfe dunkler Anzüge Ton in Ton, 49 zeichnet feine Rippen, 50 stonewashed Denim mit ausgefransten Herzen |
 | 13–14 | 0 für die Rollen unten, 1 für Grundstoff, 2 für Feinripp, 3 für Doppelripp |
 | 15 | Körperform B bei einem Aufdruck |
 | 16 | Kleiner, höher platzierter Aufdruck auf einem Crop-Top |
