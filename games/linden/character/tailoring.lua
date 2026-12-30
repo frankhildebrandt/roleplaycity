@@ -42,7 +42,7 @@ function Tailoring.outer(look, add, slot)
 end
 
 -- Only the outermost shirt contributes the exposed neck and arms.
-function Tailoring.vest(look, add, targets, skin, tone)
+function Tailoring.vest(look, add, parts, targets, skin, tone)
     local index = look.vest
     local family = index >= 13 and "tops-hansekontor" or index >= 11 and "tops-trade" or
                    index >= 8 and "tops-shift" or nil
@@ -59,6 +59,7 @@ function Tailoring.vest(look, add, targets, skin, tone)
     local vest = add("vest" .. index, Fabrics.texture, 15, dye, fit, rig)
     local rib = index == 3 and 16384 or index == 4 and 24576 or 0
     vest.variant = rib + look.vestPrint
+    parts.worn.vest = vest
     if skin then add("vestTrim" .. index, skin, 1, tone, fit, rig) end
     targets.underShirt, targets.backEase, targets.underPoint = before, back, point
 end

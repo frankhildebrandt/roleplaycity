@@ -3,7 +3,6 @@ local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
 local Stockings = require("games.linden.character.stockings")
-local Sheer = require("games.linden.character.sheer")
 local Underwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -67,6 +66,12 @@ local function library(body, family)
     local pack = family and family .. "-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/underwear-" .. pack .. ".glb")
     return rigs[pack]
+end
+
+-- Return the collection that holds a cut. Without a cut, the original rig has the arms.
+function Underwear.library(body, slot, cut)
+    local packs = slot == "bra" and braPacks or briefPacks
+    return library(bodies[body], cut and packs[cut])
 end
 
 -- All closed knits share the original compression sock's toe box when worn without shoes.
@@ -142,10 +147,6 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             local family = braPacks[look.bra]
             if top then targets.opening = Underwear.openings[look.bra] end
             if not mannequin then wear("bra", fit, family) end
-            if parts.top and under then
-                Sheer.fit(look, parts.top, Fabrics.palette[look.braColor or 1], targets, animated,
-                          library(body), library(body, family))
-            end
             if top then
                 exposed("torso" .. look.bra, fit, mask, family)
                 exposed("arms", shape, mask)

@@ -90,7 +90,7 @@ local function check(look)
         return texture
     end
     local function wear(back, flat)
-        parts, texture = {{kind = 1, color = 0xe9c5af}}, {}
+        parts, texture = {{kind = 1, color = 0xe9c5af}, worn = {}}, {}
         local legs = Bottoms.fit(look, add, parts, targets, animated, lowerSkin)
         assert(targets.underShirt == 0.3 and targets.backEase == 0.6 and targets.overWaist == nil)
         local nextPart = 3

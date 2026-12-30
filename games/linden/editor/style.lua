@@ -1,6 +1,7 @@
 local Clothing = require("games.linden.character.clothing")
 local Dressing = require("games.linden.editor.dressing")
 local Fabrics = require("games.linden.character.fabrics")
+local Materials = require("games.linden.character.materials")
 local Wardrobe = require("games.linden.character.wardrobe")
 
 local function item(key, name, view)
@@ -15,6 +16,14 @@ local function custom(slot)
     return {slot .. "Color", "Farbe", "swatches", Fabrics.custom, Clothing.labels[slot .. "Color"]}
 end
 
+-- Offer the cloth and its sheerness together. A row that depends on the cut has to stay the last one.
+local function sewn(slot, rows, last)
+    local at = last and #rows or #rows + 1
+    table.insert(rows, at, {slot .. "Cloth", "Stoff", "stepper", Materials.names})
+    table.insert(rows, at + 1, {slot .. "Sheer", "Blickdichte", "slider", Materials.stages})
+    return rows
+end
+
 local function rings(side, title)
     local rows = {title = title, view = "rings" .. side, pieces = true}
     for i, name in ipairs({"Daumen", "Zeigefinger", "Mittelfinger", "Ringfinger", "Kleiner Finger"}) do
@@ -22,6 +31,9 @@ local function rings(side, title)
     end
     return rows
 end
+
+local sewable = {}
+for _, slot in ipairs(Materials.slots) do sewable[slot] = true end
 
 local function garment(key, title, view)
     local rows = {
@@ -46,12 +58,13 @@ local function garment(key, title, view)
         table.insert(rows, 2, item("stockingsCuff", "Abschluss", "cuff"))
         rows[5] = item("stockingsWeave", "Gewebe")
     end
+    if sewable[key] then return sewn(key, rows, key == "dress" or key == "bottom") end
     return rows
 end
 
 -- Saved positions and tests address these sections by number. Only append new ones.
 return {
-    {
+    sewn("shirt", {
         title = "Klassiker", view = "torso",
         {"shirt", "Schnitt", "stepper", Dressing.shirts, fields = {"outfit"}},
         {"dye", "Waschgang", "swatches", Wardrobe.dye,
@@ -59,15 +72,15 @@ return {
         item("shirtPrint", "Muster"),
         item("shirtMotif", "Aufdruck"),
         custom("shirt"),
-    },
-    {
+    }),
+    sewn("trousers", {
         title = "Jeans", view = "legs",
         item("trousers", "Schnitt"),
         {"pants", "Waschgang", "swatches", Wardrobe.pants,
             {"Original", "Marine", "Kakao", "Sand", "Oliv", "Schiefer", "Bordeaux", "Schwarz"}},
         custom("trousers"),
         item("trousersPrint", "Muster"),
-    },
+    }),
     {
         title = "Klassiker", view = "head",
         item("hat", "Modell"),

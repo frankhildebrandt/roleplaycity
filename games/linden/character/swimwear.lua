@@ -44,17 +44,18 @@ local light = {[2] = true, [5] = true, [7] = true, [10] = true, [13] = true, [15
 -- A zero pitch still compensates for the slouch over bare knees. Longer hems lift the fingers.
 local lapPitch = {[16] = 0, [17] = 0, [18] = 0, [19] = 0.005, [20] = 0, [21] = 0.010, [22] = 0.030, [23] = 0.010}
 
--- Bind the top and bottom independently, with one continuous surface at the waistband.
 -- Meshes 1–20 belong to released sets. Standalone bottoms start at slot 15 and mesh 21.
-function Swimwear.half(look, add, slot, fit, texture, tone, suit)
+function Swimwear.source(look, slot)
     local index = look[slot]
-    local cut, pack = suit or Pieces.pairs[index]
-    if not suit and slot == "swimTop" and index >= 15 then
-        cut, pack = Swimwear.topCut(index), "swimwear-klint-tops"
-    elseif not suit and slot == "swimBottom" and index >= 15 then
-        cut = index + 6
-        pack = index >= 24 and "swimwear-klint-bottoms" or index == 15 and "swimwear-kaje" or "swimwear-sielkante"
-    end
+    if index < 15 then return Pieces.pairs[index] end
+    if slot == "swimTop" then return Swimwear.topCut(index), "swimwear-klint-tops" end
+    return index + 6, index >= 24 and "swimwear-klint-bottoms" or index == 15 and "swimwear-kaje" or "swimwear-sielkante"
+end
+
+-- Bind the top and bottom independently, with one continuous surface at the waistband.
+function Swimwear.half(look, add, slot, fit, texture, tone, suit)
+    local index, cut, pack = look[slot], suit, nil
+    if not suit then cut, pack = Swimwear.source(look, slot) end
     local source = suit and "swim" or slot
     local color = look[source .. "Color"] or 1
     local rig = Tailoring.rig(look.body, pack)

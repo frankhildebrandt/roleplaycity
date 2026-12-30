@@ -1,24 +1,85 @@
 local Look = require("games.linden.character.look")
-local Sheer = require("games.linden.character.sheer")
+local Materials = require("games.linden.character.materials")
 local Studio = require("tests.studio")
-window.open(1800, 1300, "Schimmern", true)
+local Wardrobe = require("games.linden.character.wardrobe")
+
+-- check3d sheer VIEW BODY [TOP] [BOTTOM] renders one contact sheet of the cloths or of the slider.
+local view, body = arg[3] or "stoffe", tonumber(arg[4] or 2)
+local top, bottom = tonumber(arg[5] or 20), tonumber(arg[6] or 31)
+window.open(view == "stoffe" and 2000 or 1500, 1500, "Stoffe", true)
 window.limit(0)
 local renderer = Renderer.new(1024, require("engine.client.shader"))
-local strength, body, bra = tonumber(arg[3]), tonumber(arg[4]), tonumber(arg[5] or 5)
-local views = {
-    farben = {{17, 23, 0}, {17, 23}, {17, 17}, {17, 3, nil, 2.85}, {17, 23, nil, 0.85}, {23, 17}},
-    regler = {{17, 23, 0}, {17, 23, 0.15}, {17, 23, 0.3}, {17, 23, 0.45}, {17, 23, 0.6}, {17, 23, 0.8}},
-    drehen = {{17, 23, nil, 0.5}, {17, 23, nil, 1.1}, {17, 23, nil, 1.57}, {17, 23, nil, 2.1}, {17, 23, nil, 2.6}, {17, 23, nil, 3.14}},
-}
-local cases = views[arg[7] or "farben"]
-Studio.sheet(renderer, "sheer-" .. (arg[7] or "farben") .. "-" .. body .. "-" .. bra .. "-" .. (arg[6] or 20), 3, 2, function(p, i)
-    local shirt, dye, off, yaw = unpack(cases[i], 1, 4)
-    Sheer.strength = off or strength
+
+local function figure(p, change)
     local look = Look.neutral()
-    look.body, look.outfit, look.top, look.topColor = body, 8, tonumber(arg[6] or 20), shirt
-    look.bra, look.braColor, look.briefs, look.bottom = bra, dye, 5, 2
-    p.yaw, p.id = yaw or 0.15, 1
+    look.body, look.outfit, look.trousers, look.top, look.bottom = body, 8, 8, top, bottom
+    look.bra, look.braColor, look.briefs, look.briefsColor = 5, 23, 5, 23
+    look.topColor, look.bottomColor, look.shoes = 17, 17, 2
+    change(look)
+    p.id, p.yaw = 1, p.yaw == 0.16 and 0.35 or p.yaw
     p.state.look = Look.encode(look)
-    return 2.9, body == 1 and 1.33 or 1.23, 3
-end)
-print("PASS")
+end
+
+local views = {
+    stoffe = {4, 3, function(p, i)
+        figure(p, function(look)
+            look.topCloth, look.bottomCloth, look.topSheer, look.bottomSheer = i, i, 2, 2
+            look.topColor, look.bottomColor = i > 9 and 23 or 9, i > 9 and 23 or 21
+        end)
+        return 4.2, 1.02
+    end},
+    regler = {3, 2, function(p, i)
+        figure(p, function(look) look.topSheer, look.bottomSheer = i + 1, i + 1 end)
+        return 3.1, body == 1 and 1.18 or 1.08
+    end},
+    drehen = {3, 2, function(p, i)
+        p.yaw = ({0.5, 1.1, 1.57, 2.1, 2.6, 3.14})[i]
+        figure(p, function(look) look.topSheer, look.bottomSheer = 5, 5 end)
+        return 3.1, body == 1 and 1.18 or 1.08
+    end},
+    nah = {4, 3, function(p, i)
+        figure(p, function(look)
+            look.topCloth, look.topSheer, look.topColor = i, 2, i > 9 and 23 or 9
+        end)
+        return 1.7, body == 1 and 1.3 or 1.2
+    end},
+}
+local columns, rows, setup = unpack(views[view])
+Studio.sheet(renderer, ("stoffe-%s-%d-%d-%d"):format(view, body, top, bottom), columns, rows, setup)
+
+-- Building the map must not be felt while changing clothes.
+local look = Look.neutral()
+look.top, look.outfit, look.topSheer = 20, 8, 4
+Wardrobe.fit(look)
+local start = clock.now()
+for bra = 2, 6 do
+    look.bra = bra
+    Wardrobe.fit(look)
+end
+local thin = clock.now() - start
+look.topSheer, start = 2, clock.now()
+for bra = 7, 11 do
+    look.bra = bra
+    Wardrobe.fit(look)
+end
+print(("PASS cloth | %d cloths, %.1f ms per new thin outfit, %.1f ms per opaque one"):format(#Materials.names, thin * 200, (clock.now() - start) * 200))
+
+-- Show both new rows in the real wardrobe, in a large and in a small window.
+local Editor = require("games.linden.editor")
+local Ownership = require("games.linden.character.ownership")
+look = Look.neutral()
+look.body, look.outfit, look.trousers, look.top, look.topColor = body, 8, 8, top, 17
+look.bra, look.braColor, look.bottom, look.bottomCloth, look.bottomColor = 5, 23, bottom, 10, 23
+local code = Look.encode(look)
+for _, size in ipairs({{1640, 1050}, {960, 600}}) do
+    Studio.resize(unpack(size))
+    local editor = Editor.new({name = "Mika", hidden = true}, require("engine.client.fonts").new())
+    editor.profile, editor.remember = {name = "Mika Albers", age = 31, code = code, owned = Ownership.initial(code)}, {}
+    editor:open({x = 0, z = 0, state = {look = code}}, true)
+    for _, section in ipairs({8, 10}) do
+        editor:focus(section)
+        editor:render(renderer, 0)
+        assert(window.screenshot(("build/stoffe-menue-%d-%d.png"):format(section, size[1])))
+        window.finish()
+    end
+end

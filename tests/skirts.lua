@@ -56,7 +56,7 @@ local function check(look)
     end
     local function lowerSkin() return texture end
     local function wear(back)
-        parts, texture = {{kind = 1, color = 0xe9c5af}}, {}
+        parts, texture = {{kind = 1, color = 0xe9c5af}, worn = {}}, {}
         local legs = Skirts.fit(look, add, parts, targets, animated, lowerSkin)
         assert(targets.backEase == 0.3 and targets.underShirt == 0.6)
         local cloth, shorts = parts[2], parts[3]

@@ -142,6 +142,10 @@ vec3 portrait(vec3 base, vec3 n, vec3 v) {
     vec3 edgeColor = hair() ? base * vec3(0.23, 0.31, 0.38) : vec3(0.20, 0.30, 0.33);
     vec3 color = base * light + gloss * specular * visibility + edgeColor * edge * back;
     if (surface == 18) color += shoeGloss(n, v, key) * visibility;
+    if (material() > 0) {
+        color += clothShine(base, n, v, key) * visibility + 0.5 * clothShine(base, n, v, rim);
+        color += fuzz(base, n, v) + clothMirror(n, v) * studioMirror(n, v);
+    }
     if (hair()) color += hairSheen(base, n, v, key) * visibility + hairSheen(base, n, v, rim) * 0.64;
     return hair() ? softHighlights(color) : color;
 }
@@ -157,7 +161,8 @@ vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l, float pore) {
     vec3 color = base * max(dot(n, l), 0.0);
     if (surface == 18) return color + shoeGloss(n, v, l);
     if (hair()) return color + hairSheen(base, n, v, l);
-    return cloth() ? color + polish * fuzz(base, n, v) * max(dot(n, l) + 0.25, 0.0) : color;
+    if (!cloth()) return color;
+    return color + polish * fuzz(base, n, v) * max(dot(n, l) + 0.25, 0.0) + clothShine(base, n, v, l);
 }
 
 // Prop surfaces with this tag glow on their own, for example the display of a phone.
@@ -200,6 +205,7 @@ void main() {
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     if (sheer()) showBelow(base, n, v);
+    clothSurface(base, n);
     if (surface == 17) {
         finalColor = developed(mannequin(base, n, v), 1.0, airLight);
         return;

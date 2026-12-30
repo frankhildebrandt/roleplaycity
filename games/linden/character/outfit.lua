@@ -125,7 +125,7 @@ function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
             Tops.fit(look, add, parts, targets, animated, lowerSkin)
         end
         if selected(look.vest, Pieces.vests) then
-            Tailoring.vest(look, add, targets, upper == "vest" and lowerSkin(), parts[1].color)
+            Tailoring.vest(look, add, parts, targets, upper == "vest" and lowerSkin(), parts[1].color)
         end
         local under = upper == "bra" or upper == "top" or upper == "vest" or lower == "briefs"
         if lower == "swim" then

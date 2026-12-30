@@ -17,10 +17,12 @@ end
 -- Keep the fake rigs, tattoo surfaces and all garment caches private to this test.
 local function fixture()
     local function surface(path, body, ink)
+        if type(path) == "table" then return path end
         if type(path) == "number" then return {body = path, ink = body, stencil = true} end
         return {path = path, body = body, ink = ink, patterns = function(self, atlas) self.atlas = atlas end}
     end
-    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface}}, {__index = _G})
+    local env = setmetatable({Rig = {new = rig}, Surface = {new = surface},
+        SheerMap = {new = function() return {add = function() end} end}}, {__index = _G})
     local loaded = {["games.linden.character.look"] = Look}
     for _, slot in ipairs({"masks", "hats", "neck", "ears", "wrists", "rings"}) do
         loaded["games.linden.character.accessories." .. slot] = function(r) r[slot] = true end

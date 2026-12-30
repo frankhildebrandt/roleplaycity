@@ -12,6 +12,8 @@ local Hair = require("games.linden.character.hair_catalog")
 local Outfit = require("games.linden.character.outfit")
 local Layers = require("games.linden.character.layers")
 local Fabrics = require("games.linden.character.fabrics")
+local Materials = require("games.linden.character.materials")
+local Sheer = require("games.linden.character.sheer")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local Wardrobe = {}
@@ -81,10 +83,16 @@ function Wardrobe.collar(look)
     return clearance(collarAngles[patterns[upper] or upper] + 0.025 * math.max(0, look.build - 5))
 end
 
-local function shirt(look, add, upper, name, dye, shape)
+-- Photographed cloth has one fixed weave. A chosen cloth or a thinner one needs the plain shader.
+local function altered(look, slot)
+    return (look[slot .. "Cloth"] or 1) > 1 or (look[slot .. "Sheer"] or 1) > 1
+end
+
+local function shirt(look, add, worn, upper, name, dye, shape)
     local print = Tailoring.print(look, "shirt")
-    if print > 1 or (look.shirtColor or 1) > 1 then
-        add("upper" .. upper, Fabrics.texture, 15, dye, shape).variant = print
+    if print > 1 or (look.shirtColor or 1) > 1 or altered(look, "shirt") then
+        worn.shirt = add("upper" .. upper, Fabrics.texture, 15, dye, shape)
+        worn.shirt.variant = print
         return
     end
     local accent = dye
@@ -100,7 +108,7 @@ local function shirt(look, add, upper, name, dye, shape)
 end
 
 -- Preserve the original single draw call only when both halves of a set are visible.
-local function dress(look, add, skin, tone, shape, newUpper, newLower)
+local function dress(look, add, worn, skin, tone, shape, newUpper, newLower)
     local lower = look.trousers or look.outfit
     local matching = lower == look.outfit and clothes[lower]
     local pants = Wardrobe.trouserColor(look)
@@ -114,17 +122,19 @@ local function dress(look, add, skin, tone, shape, newUpper, newLower)
         end
         if not newLower and matching and upper == lower and not Coats.sleeve(look)
             and (look.shirtColor or 1) == 1 and (look.trousersColor or 1) == 1
-            and Tailoring.print(look, "shirt") == 1 and (look.trousersPrint or 1) == 1 then
+            and Tailoring.print(look, "shirt") == 1 and (look.trousersPrint or 1) == 1
+            and not altered(look, "shirt") and not altered(look, "trousers") then
             add(name, name .. ".jpg", 4, dye, shape).accent = pants
             return
         end
-        shirt(look, add, upper, name, dye, shape)
+        shirt(look, add, worn, upper, name, dye, shape)
     end
     if not newLower and clothes[lower] then
         local original = matching and denim[lower]
         local mesh = (original and "denim" or "trousers") .. lower
-        if (look.trousersPrint or 1) > 1 or (look.trousersColor or 1) > 1 then
-            add(mesh, Fabrics.texture, 15, pants, shape).variant = 8192 + (look.trousersPrint or 1)
+        if (look.trousersPrint or 1) > 1 or (look.trousersColor or 1) > 1 or altered(look, "trousers") then
+            worn.trousers = add(mesh, Fabrics.texture, 15, pants, shape)
+            worn.trousers.variant = 8192 + (look.trousersPrint or 1)
         else
             add(mesh, clothes[lower] .. ".jpg", 4, nil, shape).accent = pants
         end
@@ -186,7 +196,7 @@ function Wardrobe.fit(look, ink)
     collectgarbage("step", 128)
     local body = bodies[look.body]
     rigs[body] = rigs[body] or Rig.new(directory .. body .. ".glb")
-    local rig, targets, parts = rigs[body], morphs(look), {}
+    local rig, targets, parts = rigs[body], morphs(look), {worn = {}}
     targets.picking = look.picking or look.studio
     local animated = {"blink" .. look.profile, "speech", "smile", "brow"}
     local sleeve = Coats.sleeve(look)
@@ -252,7 +262,7 @@ function Wardrobe.fit(look, ink)
     parts[1].accent, parts[1].variant = beardColor, (beard[5] or 0) + 8 * (look.freckles - 1)
     local upper, lower, legs, layer = Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
     if not suit then
-        if not look.studio then dress(look, add, skin, tone[2], bodyShape, upper, lower) end
+        if not look.studio then dress(look, add, parts.worn, skin, tone[2], bodyShape, upper, lower) end
         if layer then Outfit.cover(look, layer, add, parts, targets, animated, lowerSkin) end
         Layers.fit(look, add, parts, targets, animated, lowerSkin, legs, lower, studioMask)
         Armwear.fit(look, add, parts, targets)
@@ -262,6 +272,7 @@ function Wardrobe.fit(look, ink)
             end
         end
     end
+    Materials.dress(look, parts.worn, function(slot) return Sheer.fit(slot, parts.worn, look, targets, animated) end)
     if animal then
         Costumes.fitHead(look, add, targets)
         return rig:pose(), parts

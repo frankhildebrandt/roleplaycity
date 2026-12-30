@@ -10,7 +10,7 @@ local Tiles = {}
 -- Free the view of a covered item in its thumbnail. The large preview retains the outfit.
 local function fitting(picker, id)
     local look, cat = picker:trial(id, true), picker.catalogue
-    if cat.field == "shirt" or cat.field == "top" then
+    if cat.field == "shirt" or cat.field == "top" or cat.field:find("Cloth$") then
         look.coat, look.jacket = 1, 1
     elseif cat.field == "armSide" or cat.field == "armEnd" then
         if look.armwear == 1 then look.armwear = 3 end

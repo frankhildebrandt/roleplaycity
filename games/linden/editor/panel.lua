@@ -260,7 +260,7 @@ local function controls(row, value, font, size, active, look)
         circle(x, y, 3, ink)
         if row.tight then return end
         font:draw(row.options[1], row.x, y + 8, size - 2, soft, 0)
-        right(font, row.options[2], row.x + row.w, y + 8, size - 2, soft)
+        right(font, row.options[#row.options], row.x + row.w, y + 8, size - 2, soft)
     end
 end
 
@@ -278,6 +278,7 @@ local function description(row, value, look)
         local amount = (value - row.reset) / (value < row.reset and row.reset - 1 or row.count - row.reset)
         return ("%+.0f %%"):format(amount * 100)
     end
+    if row.steps then return Dressing.locked(look, row.id) and "Immer blickdicht" or row.options[value] end
     if row.kind == "slider" then
         local delta = value - (row.count + 1) / 2
         if delta == 0 then return "Neutral" end

@@ -1,4 +1,5 @@
 local Fabrics = require("games.linden.character.fabrics")
+local Materials = require("games.linden.character.materials")
 local Underwear = require("games.linden.character.underwear")
 local Stockings = require("games.linden.character.stockings")
 local Pieces = require("games.linden.character.separates")
@@ -77,8 +78,12 @@ field("shoePattern", {"Uni", "Blütenbatik", "Holzmaserung", "Holz & Batik"})
 field("boxerPattern", {"Uni", "Kussmund", "Bananen", "Karos"})
 field("dressGraphic", {"Ohne Aufdruck", "Off Duty"})
 
+-- Cloth and sheerness are alterations. Their owner may change them at home without buying anything.
+Collection.alterations = Materials.fields
+
 function Collection.defaults(look)
     for _, key in ipairs(Collection.fields) do look[key] = 1 end
+    for _, key in ipairs(Collection.alterations) do look[key] = 1 end
 end
 
 return Collection

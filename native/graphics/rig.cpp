@@ -252,7 +252,7 @@ void bindRig(sol::state& lua) {
                                                 Surface(const std::string&, int, const std::string&,
                                                         const InkCanvas&, const InkCanvas&)>(),
                               "patterns", &Surface::patterns);
-    lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap(float)>(), "add",
+    lua.new_usertype<SheerMap>("SheerMap", sol::constructors<SheerMap()>(), "add",
                                [](SheerMap& map, const SkinMesh& layer, unsigned int color, bool cloth) {
                                    map.add(layer.silhouette(), color, cloth);
                                });

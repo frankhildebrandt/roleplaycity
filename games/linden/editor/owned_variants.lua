@@ -25,6 +25,7 @@ end
 
 -- Keep the selector between the slot columns and above the zoom and jacket buttons.
 function Variants.layout(editor, l)
+    if editor.sheet:entry()[3] == "slider" then return end
     local picker = catalogue(editor)
     local ids, index = picker.all, picker.position or 1
     if #ids < 2 then return end

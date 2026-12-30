@@ -102,13 +102,15 @@ function Layout.new(page, section, picker, draft, mode)
             row.open = rect(x + 40, row.y, size - 80, rowH)
         end
         row.top = row.y - labelH
-        row.count = Look.limits[row.id] or #row.options
+        -- A slider with named steps counts them, all others only name their two ends.
+        row.steps = row.kind == "slider" and #row.options > 2
+        row.count = row.steps and #row.options or Look.limits[row.id] or #row.options
         row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
         row.precision = Torso.scale[row.id]
         row.inset = row.precision and 7 or 0
         if Torso.legacy[row.id] then row.reset = Torso.neutral end
         if page == 5 then
-            row.reset = Ownership.empty(row.id)
+            row.reset = row.steps and 0 or Ownership.empty(row.id)
             if row.open then
                 local span = compact and 61 or 80
                 row.clear = rect(x + size - span, row.top, span, labelH)

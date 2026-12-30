@@ -122,6 +122,7 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     local waist = shape .. targets.backEase .. (targets.overWaist and "flat" or "")
     local name = street[cut] or prefix .. cut
     local cloth = add(name, Fabrics.texture, 15, color, waist, rig)
+    parts.worn[slot] = cloth
     if cut == 173 then
         add(name .. "Pockets", Fabrics.texture, 15, 0xf6f3eb, waist, rig).variant = 1
     elseif cut == 176 or cut == 177 then

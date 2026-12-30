@@ -142,6 +142,7 @@ end
 
 function Editor:browse(row, trial)
     local rows = Catalog.rows(self.page, self.section)
+    if rows[row][3] == "slider" then return end
     if self.sheet and (self.sheet.duty or #self.sheet:owned(rows[row][1]) < 2) and not trial then return end
     local before = trial and trial.before or self.preview:framing()
     self:choose(row)
@@ -206,7 +207,7 @@ end
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
 function Editor:set(field, value)
     if value == (Dressing.value(self.draft, field) or self.template) then return end
-    if self.sheet and not self.sheet:has(field, value) then return end
+    if self.sheet and not self.sheet:has(field, value) or Dressing.locked(self.draft, field) then return end
     self.history:record(self)
     if field == "template" then
         if self.template == 1 then self.custom = self.draft end
@@ -234,7 +235,9 @@ function Editor:randomize()
         local rows = Catalog.rows(self.page, self.section)
         for i, row in ipairs(rows) do
             local field = row[1]
-            Dressing.set(self.draft, field, math.random(i == 1 and 2 or 1, Look.limits[field] or #row[4]))
+            if row[3] ~= "slider" then
+                Dressing.set(self.draft, field, math.random(i == 1 and 2 or 1, Look.limits[field] or #row[4]))
+            end
         end
         self.preview.zoom = 0
         return

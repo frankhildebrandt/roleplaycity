@@ -13,7 +13,7 @@ end)
 
 -- A dye or pattern change must reuse the currently loaded library and preserve the skin layer.
 local function fit(look, path)
-    local parts, targets = {{color = 0xf2ddcd}}, {}
+    local parts, targets = {{color = 0xf2ddcd}, worn = {}}, {}
     local function add(name, file, kind, color, shape, rig)
         assert(name == "top" .. look.top and shape == look.build .. look.fitness and rig == loaded[path])
         assert(file == Fabrics.texture and kind == 15 and color == Fabrics.palette[look.topColor])

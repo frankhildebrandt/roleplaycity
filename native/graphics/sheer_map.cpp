@@ -7,14 +7,14 @@
 namespace rpc {
 namespace {
 // Metres covered by each view. shaders/sheer.glsl repeats these values.
-constexpr float span = 0.72f, bottom = 0.90f, nearest = -0.10f, reach = 0.35f;
+constexpr float span = 0.72f, bottom = 0.75f, nearest = -0.10f, reach = 0.35f;
 constexpr float texels = SheerMap::side / span;
 
 unsigned char byte(float value) { return static_cast<unsigned char>(std::lround(255 * std::clamp(value, 0.0f, 1.0f))); }
 float edge(Vector3 a, Vector3 b, float x, float y) { return (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x); }
 } // namespace
 
-SheerMap::SheerMap(float strength) : strength(strength) {
+SheerMap::SheerMap() {
     for (auto& view : views)
         view.resize(side * side);
 }
@@ -58,7 +58,7 @@ void SheerMap::draw(const Vector3 (&p)[3], const float (&relief)[3], Vector3 col
 // A loose garment is wider than the body. Continue the nearest texel beyond the outline.
 void SheerMap::spread(int view) {
     auto& now = views[view];
-    for (int step : {32, 16, 8, 4, 2, 1}) {
+    for (int step : {16, 8, 4, 2, 1}) {
         const auto last = now;
         for (int y = 0; y < side; ++y) {
             for (int x = 0; x < side; ++x) {
@@ -78,7 +78,7 @@ void SheerMap::spread(int view) {
 // Cloth bridges an edge below it instead of folding sharply around it.
 void SheerMap::soften(int view) {
     auto& now = views[view];
-    for (int pass = 0; pass < 4; ++pass) {
+    for (int pass = 0; pass < 2; ++pass) {
         const auto last = now;
         const int stride = pass % 2 ? side : 1;
         for (int i = side; i < side * (side - 1); ++i) {
@@ -106,7 +106,7 @@ Image SheerMap::image() {
                 const auto& t = views[view][y * side + x];
                 const int at = y * 2 * side + view * side + x;
                 pixels[at] = {byte(t.coverage), byte(t.relief), byte(t.depth), byte(t.depth < 0 ? 0 : 1)};
-                pixels[at + 2 * side * side] = {byte(t.color.x), byte(t.color.y), byte(t.color.z), byte(strength)};
+                pixels[at + 2 * side * side] = {byte(t.color.x), byte(t.color.y), byte(t.color.z), 255};
             }
         }
     }
