@@ -22,6 +22,8 @@ class Samplers {
     std::span<const SDL_GPUTextureSamplerBinding> daylight() const { return std::span(person).subspan(1, 4); }
     // Show these two pictures of clouds until the next scene(). Without pictures the shaders do not look them up.
     void overcast(const std::array<SDL_GPUTexture*, 2>& billows);
+    // The light that windows throw around them. Bind it for every pass, as all shaders of the scene name it.
+    void shine(SDL_GPUTexture* windows) { world[14] = person[7] = {windows, clamp.get()}; }
     // Single texels of a map without filtering.
     SDL_GPUTextureSamplerBinding texels(SDL_GPUTexture* map) const { return {map, raw.get()}; }
     const SDL_GPUTextureSamplerBinding& noise() const { return world[3]; }
@@ -35,7 +37,7 @@ class Samplers {
   private:
     SamplerHandle tiled, clamp, raw, compare;
     TextureHandle white, empty;
-    SDL_GPUTextureSamplerBinding world[15]{}, person[7]{};
+    SDL_GPUTextureSamplerBinding world[16]{}, person[8]{};
     SDL_GPUBuffer* grids[2]{};
     SDL_GPUTexture* current{};
     SDL_GPUTexture* sheet{};

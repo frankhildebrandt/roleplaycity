@@ -49,6 +49,9 @@ else()
         native/gpu/shader.cpp
         native/gpu/shadows.cpp
         native/gpu/skylight.cpp
+        native/gpu/slice_planes.cpp
+        native/gpu/window_light.cpp
+        native/graphics/lit_windows.cpp
         native/gpu/high_range.cpp
         native/gpu/swapchain.cpp
         native/gpu/typeface.cpp

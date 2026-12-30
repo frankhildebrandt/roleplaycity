@@ -79,19 +79,19 @@ local function click(area)
 end
 click(first.sections[2])
 local second = settings:layout()
-assert(second.offset == 8 and #second.rows == 3 and settings.row == 9)
-click(second.rows[3])
-assert(settings.row == 11 and settings.draft.shadow == 3 and settings.draft.glow == 3)
+assert(second.offset == 8 and #second.rows == 4 and settings.row == 9)
+click(second.rows[4])
+assert(settings.row == 12 and settings.draft.shadow == 3 and settings.draft.glow == 3)
 width, height = 1440, 900
 local full = settings:layout()
-assert(full.offset == 0 and #full.rows == 11 and not full.sections)
-click(full.rows[11])
-assert(settings.row == 11 and settings.draft.shadow == 4)
+assert(full.offset == 0 and #full.rows == 12 and not full.sections)
+click(full.rows[12])
+assert(settings.row == 12 and settings.draft.shadow == 4)
 width, height = 560, 420
 assert(settings:layout().offset == 8)
 click(settings:layout().sections[1])
 step(key.up)
-assert(settings.row == 11 and settings:layout().offset == 8)
+assert(settings.row == 12 and settings:layout().offset == 8)
 step(key.down)
 assert(settings.row == 1 and settings:layout().offset == 0)
 step(key.tab)
@@ -240,7 +240,7 @@ assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and 
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "22222222221992222")
+assert(Options.pack(migrated) == ultra45 .. "222222222219922222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -330,6 +330,11 @@ local beforePenumbra = Options.read(Options.pack(beforeMoods):sub(1, 52))
 assert(beforePenumbra.moods == 1 and Options.graphics(beforePenumbra).film.penumbra)
 beforePenumbra.penumbra = 1
 assert(not Options.graphics(Options.read(Options.pack(beforePenumbra))).film.penumbra and low50.penumbra == 1)
+-- And so does light from windows.
+local beforeWindows = Options.read(Options.pack(beforePenumbra):sub(1, 53))
+assert(beforeWindows.penumbra == 1 and Options.graphics(beforeWindows).film.windows)
+beforeWindows.windows = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeWindows))).film.windows and low50.windows == 1)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

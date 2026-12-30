@@ -300,6 +300,7 @@ void Geometry::upload() {
     buffer.foliage = leaves;
     buffer.cards = cards;
     buffer.panes = panes;
+    buffer.windows = litWindows(vertices, normals, colors);
 #else
     UploadMesh(&gpu, false);
     gpu.vertices = nullptr;

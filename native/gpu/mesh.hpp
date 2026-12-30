@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mesh_handle.hpp"
+#include "graphics/lit_windows.hpp"
 
 #include <raylib.h>
 #include <span>
@@ -17,6 +18,7 @@ class MeshBuffer {
     // Leaves, cards and panes stand at the end of the mesh in this order, because all need a pipeline of their own.
     enum class Range { all, opaque, foliage, cards, panes };
     uint32_t foliage{}, cards{}, panes{};
+    std::vector<LitWindow> windows; // painted windows that throw light on what stands in front of them
     uint32_t bytes() const { return storage; }
     bool valid() const { return vertices.get() != nullptr; }
     explicit operator bool() const { return valid(); }

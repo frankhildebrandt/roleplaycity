@@ -5,13 +5,7 @@ uniform sampler2DArray reliefMap;       // slope, roughness, light that reaches 
 // so the usual derivatives of texture coordinates would be wrong along every border.
 vec3 stepX, stepY;
 
-// One stable random number per cell, for slabs, panes and stars.
-float grain(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-}
-
+#include "grain.glsl"
 #include "tile.glsl"
 
 // Two directions on a surface for its pattern: level along a wall and up its height or up the slope of a roof.

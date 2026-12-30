@@ -1,13 +1,3 @@
-// Match the reserved glass palette in klint/window_rooms.lua. Other towns keep their original selection.
-int roomStyle() {
-    ivec3 rgb = ivec3(round(tint.rgb * 255.0));
-    int style = rgb.b - rgb.r - 24;
-    if (rgb.r < 40 || rgb.r > 72 || (rgb.r & 7) != 0 || rgb.g != rgb.r + 16) return -1;
-    return style >= 0 && style <= 11 ? style : -1;
-}
-
-const int bedroom = 4, boardroom = 5, workshop = 6, warehouse = 7, reading = 8, suite = 9, club = 10, stairwell = 11;
-
 // Each flight rises to a half landing behind the central mullion.
 vec3 stairs(vec2 p, vec3 wall) {
     float run = clamp(p.x + 1.36, 0.0, 2.72);

@@ -46,6 +46,7 @@ vec3 position;
 #include "sheen.glsl"
 #include "lamps.glsl"
 #include "objects.glsl"
+#include "window_light.glsl"
 #include "cards.glsl"
 #include "portrait.glsl"
 
@@ -94,10 +95,19 @@ float contactShade(float dist) {
     return 1.0 - strength * (1.0 - smoothstep(7.5, 11.0, dist));
 }
 
+// Light from windows reaches the ground in front of them and the sides of cars that face them, hardly their own wall.
+vec3 windowLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
+    LampRay ray = windowRay();
+    if (ray.energy == vec3(0.0)) return ray.energy;
+    vec3 light = base * (0.05 + 0.95 * max(dot(n, ray.direction), 0.0));
+    if (film > 0.0 || sheen != vec3(0.0)) light += glint(n, v, ray.direction, sheen, film, gloss) * 0.09;
+    return ray.energy * light;
+}
+
 vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
     bool shiny = film > 0.0 || sheen != vec3(0.0);
     uvec4 nearby = lampsNearby();
-    vec3 sum = vec3(0.0);
+    vec3 sum = windowLight(base, n, v, sheen, film, gloss);
     for (int i = 0; i < 16; i += 2) {
         int a = lampAt(nearby, i);
         if (a == 255) break;

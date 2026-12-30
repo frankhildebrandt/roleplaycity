@@ -1,6 +1,7 @@
 local Scenes = require("tests.render_scenes")
 local Options = require("games.linden.settings.options")
-local warmup, frames, rounds, dt = 6, 24, 5, 1 / 60
+-- The visible sky and the light of windows take nine frames to settle.
+local warmup, frames, rounds, dt = 10, 24, 5, 1 / 60
 local sizes = {klein = {1280, 800}, gross = {2560, 1600}}
 local picks = {
     "kai-mittag", "kai-regen", "stadt", "nebel", "cafe", "strasse-nachtregen", "salon-aussen", "baudi-aussen",
@@ -21,12 +22,13 @@ local variants = {
     {"hdr+spuren", "hdr", "tracks"},
     {"hdr+abprall+kanten", "hdr", "bounce", "chipped"},
     {"hdr+weich", "hdr", "penumbra"},
+    {"hdr+fenster", "hdr", "windows"},
     {"hdr+gras", "hdr", grass = true},
     {"hdr+heller", "hdr", "highlights"},
     {"alles bisher", "hdr", "emission", "bloom", "grading", "shafts", "polish"},
     {"alles", "hdr", "emission", "bloom", "grading", "shafts", "polish", "occlusion", "clouds", "scatter", "bounce",
      "mirrors", "skyline", "steam", "iris", "billows", "sunrays", "relief", "tracks", "chipped",
-     "penumbra", grass = true},
+     "penumbra", "windows", grass = true},
 }
 local complete = variants[#variants]
 -- The edge filters and resolutions are measured with every effect, as they are played.

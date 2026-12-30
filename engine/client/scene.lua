@@ -45,6 +45,7 @@ function Scene:configure(graphics)
         self.renderer:shadowSize(size)
         self.shadows = Shadows.new(size)
     end
+    self.shadows:renewSky()
     self.renderer:showLawn(graphics.grass or false)
     self.renderer:lampShadows(self.detail > 1)
     self.renderer:grain(graphics.grain or ({256, 512, 1024, 2048})[self.detail])

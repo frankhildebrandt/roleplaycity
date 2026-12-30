@@ -1,3 +1,4 @@
+#include "room_lamp.glsl"
 #include "room_sets.glsl"
 
 // The ceiling, floor and side walls clip the furniture at oblique viewing angles.
@@ -107,11 +108,8 @@ vec3 room(vec3 n, vec3 v, vec2 pixel, bool lit, float night, float sky, float vi
         wall = mix(wall, linen, shade);
     }
     if (assigned) night = 1.0 - smoothstep(-0.15, 0.03 + 0.18 * seed, skySun.y);
-    float power = night * (lit ? 0.76 + 0.40 * fract(seed * 7.1) : (shop ? 0.21 : 0.0));
-    vec3 bulb = mix(vec3(1.56, 0.85, 0.37), vec3(0.71, 0.96, 1.17), step(0.75, fract(seed * 5.31)));
-    if (strip) bulb = vec3(0.85, 1.0, 1.18);
-    if (bedside) bulb = vec3(1.54, 0.74, 0.31);
-    if (style == club) bulb = mix(vec3(1.8, 0.14, 0.53), vec3(0.29, 0.41, 2.3), seed);
+    float power = night * (lit ? bulbPower(seed) : (shop ? 0.21 : 0.0));
+    vec3 bulb = bulbOf(seed, style, assigned);
     float halo = 1.0 / (1.0 + 2.8 * dot(lamp, lamp));
     vec3 light = 0.98 * domeLight * (0.6 + 0.4 * sky) + 0.13 * sunLight * visible * max(0.0, dot(n, sun));
     vec3 result = wall * (light + bulb * power * (0.54 + 1.08 * halo)) + bulb * power * (shade * 1.7 + 0.12 * halo);

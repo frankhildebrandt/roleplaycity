@@ -10,6 +10,7 @@
 #include "tracks.hpp"
 #include "sunrays.hpp"
 #include "swapchain.hpp"
+#include "window_light.hpp"
 #include "graphics/camera.hpp"
 #include "graphics/color.hpp"
 #include "graphics/draw_list.hpp"
@@ -54,6 +55,7 @@ struct Scene {
     Frame frame{};
     Shadows shadows;
     Skylight sky;
+    WindowLight windows;
     Materials materials;
     Lamps lamps;
     Beams beams;
@@ -116,11 +118,14 @@ class Renderer {
                                Program::cover, scene().frame);
     }
     void endCover() {
+        scene().windows.gather(list, scene().sky.origin());
         submit();
         scene().sky.finish();
     }
 
-    void bakeSky() { scene().sky.advance(); }
+    void bakeSky() {
+        scene().sky.advance([&](int target, int slice) { scene().windows.bake(target, slice); });
+    }
     // The mirror image of the world in level water. It keeps the proportions of the canvas.
     bool beginReflection(float height, int widest) {
         const auto w = std::min(width(), Uint32(widest));
@@ -162,6 +167,7 @@ class Renderer {
         scene().steam.show(settings.steam);
         scene().tracks.show(settings.tracks);
         scene().chipped.show(settings.chipped);
+        scene().windows.show(settings.windows);
         scene().billows.show(settings.billows);
         scene().billows.publish(frame);
         scene().sunrays.show(settings.sunrays);
@@ -258,6 +264,7 @@ class Renderer {
     void portraits(const std::vector<const rpc::Geometry*>& plants) {
         auto& world = scene();
         world.recorder.samplers.scene(world.materials, world.sky, world.shadows, world.targets, world.lamps, true);
+        world.recorder.samplers.shine(world.windows.texture(0));
         Frame plain{};
         plain.sun = {0, 1, 0};
         plain.fogDistance = 1e6f;
@@ -494,6 +501,7 @@ class Renderer {
         const auto drawn = pass == 0 && scene().post.target() ? follow(clip, view.position, format.motion) : clip;
         scene().shadows.publish(scene().frame);
         scene().sky.publish(scene().frame);
+        scene().windows.publish(scene().frame, scene().sky.current());
         if (pass == 0 && scene().post.collectsLight()) cloudOver();
         auto* renderPass = scene().targets.begin(view.position, drawn, scene().post.target(), scene().post.extent(),
                                                  pass != 0, format);
@@ -553,6 +561,7 @@ class Renderer {
         scene().frame.viewProjection = MatrixToFloatV(clip);
         scene().recorder.samplers.scene(scene().materials, scene().sky, scene().shadows, scene().targets,
                                         scene().lamps, pass == 1);
+        scene().recorder.samplers.shine(scene().windows.texture(scene().sky.current()));
         scene().recorder.samplers.overcast(scene().billows.pictures());
         list.begin(clip, origin, pass == 1 ? DepthRange::standard : DepthRange::reversed);
     }

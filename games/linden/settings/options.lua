@@ -38,6 +38,7 @@ Options.pages = {
         {"mirrors", "Glas und Lack spiegeln", switch, 2, "Spiegelt die sichtbare Umgebung auf glatten Flächen. Braucht HDR."},
         {"skyline", "Lichter in der Ferne", switch, 2, "Zeigt nachts den Lichtschein ferner Orte. Braucht HDR."},
         {"penumbra", "Weiche Sonnenschatten", switch, 2, "Schatten werden mit dem Abstand zu Baum, Mast und Dach weicher"},
+        {"windows", "Licht aus Fenstern", switch, 2, "Beleuchtete Fenster werfen abends Licht auf Gehweg, Autos und Personen"},
         {"shadow", "Sonnenschatten", {"1024 px", "2048 px", "3072 px", "4096 px"}, 2, "Auflösung der drei Schattenkarten"},
     }, {
         {"clouds", "Wolkenschatten", switch, 2, "Ziehen mit den Wolken über Straßen und Felder"},
@@ -79,7 +80,7 @@ local saved = {
     "occlusion", "clouds", "antialias", "scale", "skin", "bounce", "spatial",
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
-    "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra",
+    "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -167,7 +168,7 @@ function Options.graphics(values)
                 scatter = values.skin == 2, bounce = values.bounce == 2, mirrors = values.mirrors == 2,
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
-                tracks = values.tracks == 2, chipped = values.chipped == 2, penumbra = values.penumbra == 2,
+                tracks = values.tracks == 2, chipped = values.chipped == 2, penumbra = values.penumbra == 2, windows = values.windows == 2,
                 highlights = values.highlights == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }

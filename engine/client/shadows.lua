@@ -58,6 +58,11 @@ function Shadows:sky(scene, focus, camera, now)
     scene.renderer:bakeSky()
 end
 
+-- Estimate it with the next frame, for example because the light of windows belongs to it now.
+function Shadows:renewSky()
+    self.cover = nil
+end
+
 -- Draw the scenery around one lamp at a time, so its light stops at walls.
 function Shadows:lamp(scene)
     local x, y, z, reach = scene.renderer:beginLamp()

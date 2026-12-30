@@ -40,6 +40,7 @@ uniform sampler2D fabricSheet;
 #include "stockings.glsl"
 #include "person_gloss.glsl"
 #include "person_wet.glsl"
+#include "window_light.glsl"
 
 // The portrait light covers a single person, with a wider penumbra than the sun.
 float studioShadow(vec3 n, vec3 key) {
@@ -227,6 +228,7 @@ void main() {
         if (b == 255) break;
         addLamp(second, base, n, v, pore, total, rgb);
     }
+    addLamp(windowRay(), base, n, v, pore, total, rgb);
     rgb *= tone(total) / max(total, 0.0001);
     if (unlit()) rgb = tint.rgb;
     if (skinSurface() || hair()) rgb = softHighlights(rgb);

@@ -26,6 +26,7 @@ layout(std140) uniform Frame {
     float skinDepth;        // one when light spreads inside skin
     float mirrors;          // one when smooth surfaces mirror the picture of the last frame
     float penumbra;         // width of the soft edge of a sun shadow per metre to its caster, zero for equal edges
+    float windowGlow;       // one when lit windows light what stands in front of them
     vec4 glass[2];          // mirror on a wall: level direction into the room, its plane along it, share of the image,
                             // below zero for display values; center and half the size of the image on the screen
     vec4 billowView[2];     // the pictures of clouds with height: place on the map, time, share of the picture
