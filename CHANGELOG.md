@@ -6,6 +6,10 @@ Die [aktuellen Spielhinweise dieses Quellstands](cmd/gateway/web/neu.md) stehen 
 
 Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Veröffentlichungen pro Kalendermonat nach Berliner Zeit, beginnend mit 1.
 
+## 30. Dezember 2026
+
+- **[2026.12.54 · Klint · Neue Viertel, 775 Teile für die Garderobe und mehr Platz auf der Hochstraße](cmd/lindenbote/history/2026.12.54.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587663717670195251) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/6629273f13d2c5c85ff9a44b1189282a050fd408)
+
 ## 29. Dezember 2026
 
 - **[2026.12.53 · Gewitter über Lindenholm und ein neuer Treffpunkt im Ravenmere Park](cmd/lindenbote/history/2026.12.53.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587603319512371322) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b9a1dbe8dfcc20bc3134710e45e01580b6db0f76)
