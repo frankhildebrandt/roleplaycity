@@ -9,7 +9,7 @@ local Templates = require("games.linden.editor.templates")
 
 local function read(path)
     local file = assert(io.open(path, "rb"))
-    local text = file:read("*a")
+    local text = file:read("*a"):gsub("\r\n", "\n")
     file:close()
     return text
 end

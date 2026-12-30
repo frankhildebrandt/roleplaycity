@@ -9,13 +9,18 @@ local tables = {
     ["games/linden/closet/zone_table.lua"] = require("scripts.characters.zones.bake")(cuts),
     ["games/linden/closet/place_table.lua"] = require("scripts.characters.zones.places")(cuts),
 }
+local write = arg and arg[3] == "write"
 for path, source in pairs(tables) do
-    local file = assert(io.open(path, arg and arg[3] == "write" and "wb" or "rb"))
-    if arg and arg[3] == "write" then assert(file:write(source))
-    else assert(file:read("*a") == source, "Run: build/roleplaycity test zones write") end
+    local file = assert(io.open(path, write and "wb" or "rb"))
+    if write then
+        assert(file:write(source))
+    else
+        local text = file:read("*a"):gsub("\r\n", "\n")
+        assert(text == source, path .. " is out of date. Run: build/roleplaycity test zones write")
+    end
     file:close()
 end
-if arg and arg[3] == "write" then return end
+if write then return end
 
 local function commission(slot, cut, finish)
     local kind = Kinds.byField[slot]

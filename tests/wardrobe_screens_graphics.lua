@@ -120,10 +120,12 @@ return function(renderer)
         editor:cancel()
         checkout("auftrag")
         open(shop, true)
-        for _, name in ipairs({"Oberteil", "Jacke", "Ringe", "Hände", "Gürtel"}) do
+        for _, name in ipairs({"Oberteil", "Jacke", "Ringe", "Hände"}) do
             visit(name)
-            image("schrank-" .. name:lower():gsub("ä", "ae"):gsub("ü", "ue"))
+            image("schrank-" .. name:lower():gsub("ä", "ae"))
         end
+        visit("Gürtel & Harness")
+        image("schrank-guertel")
         editor:open({x = 0, z = 0, state = {look = code, duty = 2}}, true)
         image("dienst")
         editor:finish()
