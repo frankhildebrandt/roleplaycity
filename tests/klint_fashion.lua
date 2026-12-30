@@ -86,6 +86,17 @@ for field, from in pairs(first) do
     for cut = from, last[field] or Look.limits[field] do assert(counts[field .. cut], field .. cut) end
 end
 
+-- Both underbust categories remain selectable and retain their individual finishes after a save.
+for slot, rows in pairs(require("games.linden.character.corvane.underboob")) do
+    for _, row in ipairs(rows) do
+        local cut, name, category, occasion = unpack(row)
+        local place = places[slot .. cut]
+        local _, label = matches(Groups[place.field], place.id)
+        assert(label == category, name)
+        fit(name, occasion, {[slot] = cut, [slot .. "Color"] = row.color, [slot .. "Print"] = row.print})
+    end
+end
+
 -- Keep the page boundary and the precision of the torso sliders when outfits are layered.
 -- A cut beyond the published page may use the full profile length, older ones must stay compact.
 local compact = {shoeCut = 256, neck = 16, briefs = 128, bra = 128, dress = 128, top = 256, bottom = 192}

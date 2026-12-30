@@ -9,13 +9,16 @@ import numpy as np
 from atelier_assets import steady
 from quantize import corners, shares, shorts
 from tattoo_layers import Part, joined
+from top_openings import check_join
 from torso_fit import closing
-from underwear_assets import border
+from underwear_assets import WAISTS, border
+from underwear_cuts import covers
 from wardrobe_assets import ASSETS, Library
 
 REGISTRY = ASSETS.parents[1] / "games/linden/character/corvane"
 ROW = re.compile(r'^\s*\{(\d+), "([^"]+)", "([^"]+)", "([^"]+)"(.*)\},$', re.M)
-SEWN = {"bra": ("bra", "torso"), "briefs": ("briefs", "waist", "legs"), "dress": ("dress", "dressTrim")}
+SEWN = {"bra": ("bra", "torso"), "briefs": ("briefs", "waist", "legs"),
+        "dress": ("dress", "dressTrim"), "top": ("top", "topTrim")}
 ONE_PIECE = ("bodies", "corsages")
 PACKS, VERTICES, SIZE, ALIKE = 5, 11000, 9 * 2**20, 0.94
 
@@ -103,6 +106,17 @@ def load(library, name):
     return part
 
 
+def underboob(row, cloth, shoulder):
+    """Both sides have fabric across the chest and an open strip below, including the bounded windows."""
+    for x in (-0.075, 0.075):
+        assert covers(cloth, x, shoulder - 0.105), row.cut
+        assert not covers(cloth, x, shoulder - 0.163), row.cut
+        if row.cut in (253, 391):
+            assert covers(cloth, x, shoulder - 0.230), row.cut
+        if row.cut == 390:
+            assert covers(cloth, x, shoulder - 0.189), row.cut
+
+
 def check(series, body, shared):
     """Return the outline of every cut in one series."""
     libraries, outlines, used = {}, {}, {}
@@ -127,7 +141,15 @@ def check(series, body, shared):
                 steady(f"{kind}{row.cut}", part)
         count = sum(len(part.points) for part in parts if part is not None)
         assert count + sum(len(load(library, trim).points) for trim in trims) < VERTICES, (row.cut, count)
-        if row.slot == "dress":
+        if series == "underboob":
+            underboob(row, parts[0], shared.shoulder)
+        if row.slot == "top":
+            check_join(library, *parts, shared.head, row.cut)
+            for waist in set(WAISTS):
+                variant = f"topTrim{row.cut}_{waist}"
+                check_join(library, parts[0], load(library, variant), shared.head, row.cut)
+                used[name].add(variant)
+        elif row.slot == "dress":
             assert joined(shared.head, parts[1]) in (0, 85)
         else:
             try:
@@ -137,7 +159,7 @@ def check(series, body, shared):
         if row.slot != "briefs":
             neckline(row, parts[0], shared.shoulder)
         cells = set().union(*(outline(part) for kind, part in zip(kinds, parts)
-                              if kind in ("bra", "briefs", "dress")), *(outline(load(library, trim)) for trim in trims))
+                              if kind in ("bra", "briefs", "dress", "top")), *(outline(load(library, trim)) for trim in trims))
         for cut, other in outlines.items():
             alike = len(cells & other) / len(cells | other)
             assert alike < ALIKE, f"{row.cut} {row.name} repeats {' '.join(map(str, cut))}: {alike:.2f}"

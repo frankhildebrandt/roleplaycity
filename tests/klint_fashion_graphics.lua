@@ -41,5 +41,5 @@ for body = 1, 2 do
         for start = 1, #ids, count do page(picker, ids, start) end
     end
 end
-assert(total == 2750)
-print("PASS Klint | 2750 individual wardrobe previews across both rigs")
+assert(total == 2770)
+print("PASS Klint | 2770 individual wardrobe previews across both rigs")

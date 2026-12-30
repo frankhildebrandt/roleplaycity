@@ -1,9 +1,11 @@
+local Torso = require("games.linden.character.torso")
+
 -- Corvane sells underwear, bodies and nightwear in Klint. Each series file lists its cuts per wardrobe slot as
--- {cut, name, category, occasion, color = 1, print = 1, price = cents, opening = metres,
+-- {cut, name, category, occasion, color = 1, print = 1, price = cents, opening = metres or "cups",
 -- suspenders = true, hem = millimetres}. "suspenders" joins stockings with a suspender cuff to the clips.
 -- "hem" is the lowest point of a long leg on the taller rig.
 local series = {"bras", "soft", "slips", "shorts", "active", "bodies", "nightgowns", "lounge",
-                "lace", "garters", "corsages", "negligees"}
+                "lace", "garters", "corsages", "negligees", "underboob"}
 local packs = 5
 local Corvane = {cuts = {bra = {}, briefs = {}, dress = {}, top = {}, bottom = {}, coat = {}}}
 
@@ -15,6 +17,7 @@ for _, name in ipairs(series) do
             assert(row.price and row.price % 1 == 0, row[2])
             assert(cut == rows[1][1] + i - 1 and not Corvane.cuts[slot][cut], name .. " " .. cut)
             row.series, row.name, row.category, row.occasion = name, row[2], row[3], row[4]
+            if row.opening == "cups" then row.opening = Torso.cups end
             row.pack = "corvane-" .. name .. "-" .. (1 + math.floor((i - 1) * packs / #rows))
             Corvane.cuts[slot][cut] = row
         end

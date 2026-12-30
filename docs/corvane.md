@@ -29,6 +29,24 @@ richten sich Strumpfkanten und der Bildausschnitt im Editor.
 
 Eine Kategorie fasst höchstens 40 Artikel. Lege für mehr eine neue an.
 
+## Underboob
+
+Die Tops 250–254 und die BHs 388–392 stehen jeweils in der Kategorie
+„Underboob“. Die Teile lassen sich einzeln wählen. Ein längerer BH bleibt
+unter dem Saum eines kurzen Tops sichtbar. Bei der Anprobe zeigt BH 17
+den Schnitt des Tops allein.
+
+Beide Lagen nutzen `opening = "cups"`, damit auch die Haut unter dem Saum
+der linken und rechten Brustform folgt. Die Front der Tops lässt Platz für
+Schalen-BHs. Das orange Kurzshirt hat einen frei beweglichen Saum.
+
+```sh
+build/characters/venv/bin/python -B scripts/characters/corvane/build.py underboob
+build/characters/venv/bin/python -B tests/corvane_assets.py underboob
+build/roleplaycity check3d corvane underboob top 250 254 2 0.25 bra=17,bottom=2
+build/roleplaycity check3d corvane underboob bra 388 392 2 0.25 bottom=2
+```
+
 ## Strumpfhalter
 
 `suspenders = true` kennzeichnet Unterteile mit Clips. Trägt die Figur dazu

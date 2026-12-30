@@ -98,9 +98,7 @@ Underwear.openings = {
     [94] = cups, [95] = cups, [97] = cups, [98] = cups, [99] = 0.0736, [100] = cups, [101] = cups, [102] = 0.092,
     [103] = cups, [104] = cups, [105] = cups, [106] = cups, [107] = cups, [108] = 0.060, [112] = cups,
 }
-for cut, row in pairs(Corvane.cuts.bra) do
-    Underwear.openings[cut] = row.opening == "cups" and cups or row.opening
-end
+Corvane.extend("bra", "opening", Underwear.openings)
 
 -- A long hem covers the whole elastic. A short one sinks it only as far as its own edge needs. A one-piece has no
 -- elastic there and stays in line with its upper half.
