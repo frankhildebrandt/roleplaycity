@@ -147,6 +147,7 @@ class Renderer {
     void fronts(const Vector4& between, float thunder, std::span<const float> numbers) {
         frame.setFronts(between, thunder, numbers);
     }
+    void rainbow(float strength) { frame.rainbow = strength; }
     void mood(const Vector4& glow, const Vector4& after, float ripples) { frame.setMood(glow, after, ripples); }
     void lightning(float x, float z, float light) { frame.storm = {x, z, light, frame.storm.w}; }
 

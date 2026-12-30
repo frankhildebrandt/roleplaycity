@@ -187,6 +187,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     renderer.set_function("contact", &Renderer::contact);
     renderer.set_function("atmosphere", &Renderer::atmosphere);
     renderer.set_function("lightning", &Renderer::lightning);
+    renderer.set_function("rainbow", &Renderer::rainbow);
     // Light around the low sun and haze, light on high clouds and their cover, share of flakes, see frame.glsl.
     renderer.set_function("mood", [](Renderer& renderer, const sol::table& numbers) {
         const auto at = [&](int i) { return numbers.get<float>(i); };

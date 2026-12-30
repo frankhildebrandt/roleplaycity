@@ -71,6 +71,16 @@ Einen Schauer siehst du kommen: Unter seiner dunklen Wolke hängt ein Regenvorha
 
 **Gleichlauf.** Der Server sendet zweimal pro Sekunde alle Zellen mit Ort, Zugrichtung, Größe, Stärke und Lebensdauer. Diese Zahlen ändern sich nicht, solange die Zelle lebt. [cells.lua](../games/linden/environment/cells.lua) berechnet daraus und aus der gemeinsamen Uhr das Wetter an jedem Ort, auf dem Server und auf allen Clients mit demselben Code. Die Wetterzellen erfordern [Protokoll 32](../engine/protocol.lua). Server und Clients müssen denselben Stand verwenden.
 
+### Regenbogen
+
+Scheint die Sonne am eigenen Standort und zieht gegenüber ein Schauer vorbei, steht darin ein Regenbogen. Er liegt 42° um den Punkt, der der Sonne genau gegenübersteht, mit Rot außen. Morgens und abends reicht er deshalb hoch in den Himmel, mittags gibt es keinen. In kräftigem Regen kommt bei 51° ein schwacher zweiter Bogen mit umgekehrter Farbfolge dazu. Der Bogen reicht nur so weit wie der Regen und liegt hinter nahen Häusern.
+
+![Regenbogen über dem Oststrand um 17 Uhr](wetter/regenbogen.jpg)
+
+[view.lua](../games/linden/environment/view.lua) berechnet aus Sonnenstand und Wetter am Standort, wie kräftig er ist. Ziehen Wolken auf, verblasst er allmählich. [rainbow.glsl](../shaders/rainbow.glsl) färbt damit das Licht des Regenvorhangs. Alles folgt aus der gemeinsamen Uhr und den Wetterzellen. Wer am selben Ort steht, sieht denselben Bogen zur selben Zeit, ohne dass der Server etwas zusätzlich überträgt. In etwa zwölf Prozent eines Spieltags passen Sonnenstand und Wolken in Lindenholm, dann fehlt nur noch der Schauer auf der richtigen Seite.
+
+Mit **O → Welt → Regenbogen** lässt er sich abschalten. Er braucht **Wetter in der Ferne**. Mit Blick auf den Bogen stieg die Bildzeit bei 2.560 × 1.600 Pixeln von 34,8 auf 35,1 ms. Gemessen am Oststrand auf einem gedrosselten M5 Pro mit Metal, abwechselnd mit und ohne Bogen. Ohne Schauer im Bild rechnet der Shader nichts davon.
+
 ### Gewitter
 
 Es wird dunkler, die Bäume biegen sich stärker, und der Regen fällt in Böen schräg. Alle sechs Sekunden entlädt sich ein Blitz. Er erhellt Wolken, Häuser und nasse Straßen, und bei etwa jedem zweiten ist der Blitz selbst am Himmel zu sehen. Der Donner folgt mit Schallgeschwindigkeit: aus der Nähe als Krachen, aus der Ferne als Grollen.
@@ -150,6 +160,7 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ./build/roleplaycity test network
 ./build/roleplaycity check3d weather
 ./build/roleplaycity check3d fronts
+./build/roleplaycity check3d rainbow
 ./build/roleplaycity test sea
 ./build/roleplaycity check3d sea
 ```

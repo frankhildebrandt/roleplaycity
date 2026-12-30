@@ -426,7 +426,7 @@ Mit **O → Welt → Wetter in der Ferne** hat jede Stelle im Bild ihr eigenes [
 
 - **Boden, Häuser und Figuren** nehmen Licht und Nässe ihres eigenen Orts an.
 - **Wolken** richten sich nach dem Ort unter ihnen. Rauschen franst den Rand einer Front aus.
-- **Regenvorhänge und Nebelbänke** entstehen aus der Strecke, die der Blick durch die Zelle zurücklegt. Diese Strecke lässt sich direkt berechnen, ohne schrittweise durch die Luft zu gehen. Sonne und Mond verschwimmen dahinter.
+- **Regenvorhänge und Nebelbänke** entstehen aus der Strecke, die der Blick durch die Zelle zurücklegt. Diese Strecke lässt sich direkt berechnen, ohne schrittweise durch die Luft zu gehen. Sonne und Mond verschwimmen dahinter. Gegenüber der Sonne steht darin ein [Regenbogen](wetter.md#regenbogen).
 
 Ohne Zellen oder ohne den Schalter bleibt das Bild wie zuvor. Seegang und Wind folgen dem Wetter am eigenen Standort.
 
@@ -487,7 +487,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/post_lens.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern und Spuren am Boden aus.
+**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen und Spuren am Boden aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -561,6 +561,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `bodywork` prüft, dass Regen und Schmutz außen liegen und nicht im Innenraum, dass Wasser läuft und auf trocknendem Lack stehen bleibt, dass Schrift lesbar bleibt und aus 30 m nichts flimmert.
 - `penumbra` prüft, dass der Schatten eines Bretts mit dessen Höhe weicher wird, dicht darunter scharf bleibt, ohne Ringe verläuft und beim Wechsel der Schattenlage gleich breit bleibt.
 - `window_light` prüft, dass ein beleuchtetes Fenster den Boden davor in seiner Farbe erhellt, nicht aber hinter der Wand, am Tag oder neben einer dunklen Scheibe, und dass sich beim Gehen nichts ändert.
+- `rainbow` prüft Winkel und Farbfolge beider Regenbögen und dass sie bei hoher Sonne, nachts, unter Wolken, ohne Regen und vor nahen Häusern fehlen.
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.
 - `sunrays` prüft, dass die Sonne neben einem Turm durch den Nebel scheint und nicht durch ihn hindurch, dass ein Raum ohne Fenster klar bleibt und dass nichts kriecht.
 - `storm` prüft, dass ein Blitz Boden und Dunst für einen Moment erhellt und das Auge danach nicht dunkler sieht.

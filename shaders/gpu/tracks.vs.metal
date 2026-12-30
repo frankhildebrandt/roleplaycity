@@ -85,6 +85,7 @@ struct Frame
     float4 afterglow;
     float4 front[24];
     float4 contact[64];
+    float rainbow;
 };
 
 struct Marks

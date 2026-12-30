@@ -7,6 +7,8 @@ bool submerged() {
 float veil = 0.0;
 vec3 veilLight = vec3(0.0);
 
+#include "rainbow.glsl"
+
 // Clouds and damp air shine all around the lightning.
 vec3 flashGlow(vec3 ray) {
     if (storm.z <= 0.0) return vec3(0.0);
@@ -41,13 +43,14 @@ float airDensity(vec4 sky) {
 }
 
 // Look through the showers and fog banks on the way. Curtains of rain are darker than fog, and both stand out most from
-// the clear air outside. Return how thick they are.
+// the clear air outside. A rainbow stands in the rain. Return how thick they are.
 float veilAlong(vec3 ray, float distanceToEye) {
     if (frontCount == 0) return 0.0;
     vec2 thick = crossedFronts(ray, distanceToEye) * mix(vec2(0.0034, 0.006), vec2(0.00155, 0.021), weatherHere.yz);
     float sum = thick.x + thick.y;
     if (sum < 0.0001) return 0.0;
     veilLight = greyColor() * (mix(0.46, 0.75, weatherHere.y) * thick.x + mix(1.45, 1.10, weatherHere.z) * thick.y) / sum;
+    veilLight += rainbowLight(ray, thick.x) * thick.x / sum;
     veil = 1.0 - exp(-sum);
     return sum;
 }

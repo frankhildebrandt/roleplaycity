@@ -240,7 +240,7 @@ assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and 
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "222222222219922222")
+assert(Options.pack(migrated) == ultra45 .. "22222222221992222222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -340,6 +340,11 @@ local beforeGrime = Options.read(Options.pack(beforeWindows):sub(1, 54))
 assert(beforeGrime.windows == 1 and Options.graphics(beforeGrime).grime)
 beforeGrime.grime = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeGrime))).grime and low50.grime == 1)
+-- The rainbow is on in older profiles too.
+local beforeRainbow = Options.read(Options.pack(beforeGrime):sub(1, 55))
+assert(beforeRainbow.grime == 1 and Options.graphics(beforeRainbow).rainbow)
+beforeRainbow.rainbow = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeRainbow))).rainbow and low50.rainbow == 1)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

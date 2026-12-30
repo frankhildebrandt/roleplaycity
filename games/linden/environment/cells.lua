@@ -12,6 +12,8 @@ local function ease(t)
     return t * t * (3 - 2 * t)
 end
 
+Cells.ease = ease
+
 local function within(cell, distance, range)
     return ease((range[1] - distance / cell.radius) / (range[1] - range[2]))
 end

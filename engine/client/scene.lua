@@ -266,6 +266,7 @@ function Scene:render(player, actors, camera, time, guides)
         if mood then renderer:mood(mood) end
         if climate.cells and style.fronts and self.graphics and self.graphics.fronts then
             renderer:fronts(climate.base, style.fronts(climate, camera.eye.x, camera.eye.z))
+            if self.graphics.rainbow then renderer:rainbow(style.rainbow(climate)) end
         end
         if style.lightning then renderer:lightning(style.lightning(climate, player.x, player.z, self.graphics and self.graphics.dim)) end
     end

@@ -1,6 +1,7 @@
 local Templates = require("games.linden.editor.templates")
 local Weather = require("games.linden.environment.weather")
 local Schedule = require("games.linden.environment.config")
+local Cells = require("games.linden.environment.cells")
 local film = require("tests.film")
 local Scenes = {}
 
@@ -59,6 +60,8 @@ Scenes.list = {
     {name = "gully-nacht", x = 25.2, z = 14.6, yaw = 0.78, pitch = 0.06, hour = 22, sky = "sun", first = true},
     {name = "gully-regen", x = 25.2, z = 14.6, yaw = 0.78, pitch = 0.06, hour = 22, sky = "rain", first = true},
     {name = "raeucherei", x = -3192, z = -700, yaw = math.pi, pitch = -0.2, hour = 16, sky = "sun", first = true},
+    {name = "strand-regenbogen", x = 3233, z = -2084, yaw = 1.32, pitch = -0.12, hour = 17, sky = "sun", first = true,
+     cells = {{kind = 1, born = -400, stop = 900, x = 4650, z = -2450, vx = 0.01, vz = 0, radius = 1000, power = 1}}},
     {name = "pass-gegenlicht", x = -917, z = -4001, yaw = 0.8, pitch = 0.09, hour = 7.3, sky = "sun"},
 }
 
@@ -83,7 +86,10 @@ end
 function Scenes.climate(game, scene, hour)
     local weather = Weather.new(Schedule.weather)
     weather:set(scene.sky, 0, 0)
-    return game.environment.preview(hour or scene.hour, 12, weather:read(1))
+    local climate = game.environment.preview(hour or scene.hour, 12, weather:read(1))
+    climate.base, climate.cells = climate.weather, scene.cells
+    climate.weather = Cells.at(climate, scene.x, scene.z)
+    return climate
 end
 
 -- Place other people in two rows ahead of the player, facing the camera at different angles.

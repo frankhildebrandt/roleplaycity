@@ -42,6 +42,7 @@ layout(std140) uniform Frame {
     vec4 front[24];         // three per cell: place, radius, seconds since its birth; drift, seconds since its rain
                             // stopped, wetness; clouds, rain, fog, thunder
     vec4 contact[64];
+    float rainbow;          // strength of the bow that sunlight draws into distant rain
 };
 
 // The weather at the place that is drawn, see visitWeather(). It starts out as the one around the viewer.

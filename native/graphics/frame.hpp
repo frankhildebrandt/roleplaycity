@@ -46,6 +46,7 @@ struct Frame {
     Vector4 duskGlow{0.55f, 0.16f, 0.03f, 0}, afterglow;
     std::array<Vector4, 3 * frontLimit> front;
     alignas(sizeof(Vector4)) std::array<Vector4, 2 * contactLimit> contact;
+    alignas(sizeof(Vector4)) float rainbow;
 
     // Without weather fronts every place shares the weather of the viewer.
     void setWeather(Vector4 here, float thunder) {
@@ -53,6 +54,7 @@ struct Frame {
         storm = {0, 0, 0, thunder};
         baseThunder = thunder;
         frontCount = 0;
+        rainbow = 0;
         setMood({0.55f, 0.16f, 0.03f, 0}, {}, 0);
     }
     // The light of the hour from games/linden/environment/mood.lua. The one above is the same on all days.

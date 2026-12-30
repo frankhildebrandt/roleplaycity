@@ -28,4 +28,12 @@ function View.fronts(climate, x, z)
     return numbers
 end
 
+-- How strong a rainbow is for somebody at this place, from zero to one. The sun has to shine here, and from 42 degrees
+-- on it stands too high. Which part of the bow is there depends on the rain in view, see shaders/rainbow.glsl.
+function View.rainbow(climate)
+    local ease, height, clouds, fog = Cells.ease, climate.sun[2], climate.weather[1], climate.weather[3]
+    return ease(height / 0.06) * ease((math.sin(math.rad(42)) - height) / 0.08)
+        * ease((0.70 - clouds) / 0.35) * ease((0.45 - fog) / 0.3)
+end
+
 return View

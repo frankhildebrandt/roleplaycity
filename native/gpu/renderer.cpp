@@ -211,6 +211,8 @@ class Renderer {
     void fronts(const Vector4& between, float thunder, std::span<const float> numbers) {
         scene().frame.setFronts(between, thunder, numbers);
     }
+    // Let the sun draw a bow into the rain of the fronts, once per frame after atmosphere().
+    void rainbow(float strength) { scene().frame.rainbow = strength; }
     // Give the hour a light of its own, once per frame after atmosphere().
     void mood(const Vector4& glow, const Vector4& after, float ripples) {
         scene().frame.setMood(glow, after, ripples);

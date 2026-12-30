@@ -3,6 +3,7 @@ local Environment = require("games.linden.environment")
 local Cells = require("games.linden.environment.cells")
 local Fronts = require("games.linden.environment.fronts")
 local Lightning = require("games.linden.environment.lightning")
+local View = require("games.linden.environment.view")
 local Air = require("games.linden.vehicles.air")
 local rule = require("games.linden.environment.config").fronts
 
@@ -127,6 +128,29 @@ local function override()
     assert(not Environment.decode(server:packet() .. " 4 0 600 0 0 1 0 500 1", nil, 1), "Unknown kind of cell")
 end
 
+-- The rainbow follows from the same numbers, so everybody at a place sees it at the same time. No hour of a day and no
+-- passing shower lets it jump.
+local function rainbow()
+    local server = Environment.new({time = {mode = "cycle", startHour = 6, startMinute = 0, dayMinutes = 120},
+                                    weather = {fadeSeconds = 45, sequence = {{"sun", 420}, {"clouds", 180}}}, fronts = rule})
+    local early = assert(Environment.decode(server:packet(), nil, 0))
+    local here, shown, last = {x = 0, z = 0}, 0, nil
+    for seconds = 0, 7200, 60 do
+        server.origin = server.origin - 60
+        local packet = server:packet()
+        early = assert(Environment.decode(packet, early, seconds))
+        local late = assert(Environment.decode(packet, nil, 3))
+        for i = 0, 59 do
+            local one, two = View.rainbow(early:at(seconds + 1 + i, here)), View.rainbow(late:at(4 + i, here))
+            assert(math.abs(one - two) < 1e-6, "Two clients see different rainbows")
+            assert(not last or i == 0 or math.abs(one - last) < 0.1, "The rainbow jumps")
+            shown, last = shown + one, one
+        end
+    end
+    print(("fronts sun for a rainbow %.0f %% of a day"):format(100 * shown / 7260))
+    assert(shown > 700, "The sun is never right for a rainbow")
+end
+
 -- A car in a shower feels more wind than one in the sun, at the same moment.
 local function localWind()
     local base = {0.17, 0, 0.035, 0, 0}
@@ -143,6 +167,7 @@ synchronous()
 trail()
 thunderstorm()
 override()
+rainbow()
 localWind()
 changeable(Fronts.new(rule, 1767000000))
 continuous(Fronts.new(rule, 1767000000), 0)
