@@ -152,10 +152,15 @@ end
 
 function Pair:run()
     local session = self.client.session
-    local deadline = clock.now() + 240
-    local last = clock.now()
+    local started = clock.now()
+    local last = started
     repeat
         local now = clock.now()
+        -- A cold Metal runner can still be making progress after 90 seconds. Bound stalls and the whole run.
+        if now - started >= 240 or (self.since and now - self.since >= 45) then
+            error(("Pair timeout in %s after %.1f s (%.1f s total)"):format(
+                self.state or "handshake", now - (self.since or started), now - started))
+        end
         self.client:poll(math.min(0.1, now - last))
         last = now
         assert(not session.closed, session.status)
@@ -171,7 +176,6 @@ function Pair:run()
                 editor:focus(self.slot == 1 and 3 or 2)
                 for field, value in pairs(edits[self.slot]) do editor:set(field, value) end
                 self:stage("editor")
-                deadline = now + 90
             end
             self:walk(me, other, now - self.since, self.stats.received - self.startFrames)
             self.client.voice:capture(self.appearanceOK, function(packet, sequence)
@@ -192,7 +196,6 @@ function Pair:run()
             end
         end
         self.capture = nil
-        assert(now < deadline, "Pair timeout in " .. (self.state or "handshake"))
     until window.closing()
     self.client:close()
     assert(self.distanceOK and self.doorOK, "Missing distance or closed door check")
