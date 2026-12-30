@@ -1,18 +1,22 @@
-# Wenn der Regen über die Inseln zieht
+# Wenn der Wind am Kai dreht
 
-**Schau vom Tannenpass ins Tal**
-• Am Aussichtspunkt kann die Sonne scheinen, während unter dir eine Nebelbank vorbeizieht. Schauer und Gewitter wandern mit dem Wind. Wer neben dir steht, sieht dieselbe Front.
-• Du kannst einem Schauer davonfahren. Hinter der Regenwand bleibt die Straße noch ein paar Minuten nass. Am Nordkap gewittert es häufiger, am Tannenpass zieht öfter Nebel auf.
+**Vom Hafen an die offene Küste**
+• Am Steg schaukeln die Boote mit den Wellen. Draußen an der Küste wird die See bei Sturm deutlich rauer als im geschützten Hafen.
+• Dieselbe Böe hebt die Markise vor dem Laden, zieht die Fahnen straff und treibt Laub und Papier durch die Gassen. Im Gegenlicht siehst du Pollen in der Luft.
 
-**Abends am Alten Markt**
-• Vom Mast des Schiffsbrunnens sprudeln vier Wasserstrahlen ins Becken.
-• Schau dir die Fensterbänke, Simse und Pfeiler in Lindenholm aus der Nähe an. An den Steinkanten sind kleine Stücke abgebrochen.
-• Bei Straßenlaternen leuchtet aus der Nähe das Lampenglas. Der helle Punkt, der bei vielen Laternen darunter schwebte, ist weg.
-• Derselbe Platz sieht jeden Abend etwas anders aus. Mal steht die Sonne in einem schmalen goldenen Streifen, mal leuchten die hohen Wolken noch lange über den Dächern.
+**Auf der Straße**
+• Auf Feldwegen sammeln sich Staub und Spritzer an den Radläufen und am Heck. Ein kräftiger Schauer wäscht einen Teil davon wieder ab.
+• Regen läuft über Schaufenster und Autoscheiben. Sobald du im Regen am Steuer sitzt, springen die Scheibenwischer von selbst an.
+• Über heißem Asphalt, an Auspuffrohren und über Schornsteinen flimmert die Luft.
+
+**Vom letzten Sonnenlicht bis in die Nacht**
+• Die Schatten von Bäumen und Dächern werden mit der Entfernung weicher. Wenn die Sonne tief steht und vor dir ein Schauer vorbeizieht, dreh der Sonne den Rücken zu. Mit etwas Glück siehst du einen Regenbogen.
+• Nachts fällt Licht aus den Fenstern auf Gehwege, Autos und Passanten. Mit Tiefenunschärfe werden entfernte Lichter zu weichen, runden Punkten. Deine eigene Figur bleibt in der Außenansicht scharf.
+• Der Mond nimmt über rund 29 Inseltage zu und ab. In klaren, dunklen Nächten kannst du fern der Stadt die Milchstraße sehen.
+
+**Deine Einstellungen**
+• Unter O → Licht und O → Welt kannst du die acht neuen Effekte einzeln regeln. Auf „Niedrig“ sind sie aus. Der Regenbogen braucht „Wetter in der Ferne“.
+• Schnee und Frost sind vorbereitet und bleiben vorerst ausgeschaltet.
 
 **Beim Spielstart**
-• Am Hafen von Lindenholm siehst du, was das Spiel gerade lädt. Nach drei Sekunden erscheint die Wartezeit. Falls die Verbindung scheitert, kannst du mit Enter einen neuen Versuch starten oder mit Esc das Spiel schließen.
-
-**Deine Grafikeinstellungen**
-• Unter O → Welt kannst du „Wetter in der Ferne“ und „Wechselnde Lichtstimmung“ getrennt ausschalten. Ohne Fernwetter zeigt das ganze Bild das Wetter an deinem Standort.
-• Unter O → Effekte findest du „Bestoßene Kanten“. Dafür stellst du unter O → Licht den „Bildaufbau“ auf HDR. Das funktioniert auch auf einem normalen Bildschirm. Auf der Grafikstufe „Niedrig“ ist der Effekt aus.
+• Fähre und Leuchtturm bewegen sich jetzt auch während der Vorbereitung von Licht, Schatten und Kantenglättung weiter.
