@@ -116,6 +116,7 @@ local tabs = {
         view = "hair",
         {"hair", "Frisur", "stepper", Hair.labels, catalogue = Hair},
         {"color", "Haarfarbe", "swatches", Wardrobe.hair, colors},
+        {"hairTint", "Tönung", "swatches", Hair.dyes, Hair.tints},
         {"beardStyle", "Bart", "stepper", Beards.labels, catalogue = Beards, view = "beard", fields = {"beard", "beardCut"}},
         {"beardColor", "Bartfarbe", "stepper", beardColors, view = "beard"},
     }},

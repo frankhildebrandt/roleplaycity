@@ -55,7 +55,7 @@ return function(client, game)
         assert(editor.preview.notice and Look.encode(editor.draft) == editor.profile.code)
         editor:cancel()
 
-        editor:browse(3)
+        editor:browse(4)
         for view, name in ipairs({"bart", "bart-profil", "bart-hinten"}) do
             editor.preview:angle(view)
             capture(name, width)

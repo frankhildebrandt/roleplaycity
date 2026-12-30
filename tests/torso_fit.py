@@ -31,7 +31,7 @@ WORN = {"tops": ("top", "topTrim"), "dresses": ("dress", "dressTrim"),
         "swimwear": ("swim", "swimEdge", "swimTrim"), "underwear": ("bra", "torso")}
 KLINT_TOPS = tuple("tops-klint-" + name for name in (
     "business", "evening", "club", "street", "daily", "sport", "work", "retro", "summer", "avantgarde"))
-STREET = {223: "Biker", 224: "Lace", 225: "Race", 226: "Hood", 227: "Frill", 228: "College", 229: "Vinyl"}
+STREET = {223: "Biker", 224: "Lace", 225: "Race", 226: "Hood", 227: "Frill", 228: "College", 229: "Vinyl", 230: "Rib"}
 KLINT_DRESSES = tuple(f"dresses-klint-{i}" for i in range(1, 11))
 KLINT_BRAS = tuple(f"underwear-klint{i}" for i in range(1, 6))
 KLINT_COATS = tuple(f"coats-klint-{i}" for i in range(146, 226, 8))
@@ -44,7 +44,7 @@ FAMILIES = ("", "layers-", "underwear-", "tops-", "coats-", "swimwear-", "costum
             "tops-trade-", "coats-trade-", "dresses-trade-", "coveralls-trade-",
             "tops-revier-", "coats-revier-", "dresses-revier-", "coveralls-revier-",
             "tops-hansekontor-", "tops-corsets-", "coats-nordsteg-", "coveralls-backbord-",
-            "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-", "street-college-")
+            "bottoms-kaje-", "skirts-kaje-", "swimwear-kaje-", "street-college-", "street-hearts-")
 FAMILIES += tuple(pack + "-" for pack in KLINT_TOPS + KLINT_DRESSES + KLINT_BRAS + KLINT_COATS + KLINT_SWIM)
 
 
@@ -293,7 +293,7 @@ def necklines(fit, seams, body, rig, shoulder, pool):
         return 1
 
     packs = {"tops": ("tops", "tops-mode", "tops-night", "tops-shift", "tops-trade", "tops-revier", "tops-hansekontor",
-                      "tops-corsets", "street-tops", "street-college", *KLINT_TOPS),
+                      "tops-corsets", "street-tops", "street-college", "street-hearts", *KLINT_TOPS),
              "dresses": ("dresses", "dresses-trade", "dresses-revier", *KLINT_DRESSES),
              "underwear": ("underwear", "underwear-service", *KLINT_BRAS),
              "swimwear": ("swimwear", *KLINT_SWIM)}

@@ -40,6 +40,7 @@ Bottoms.names = {
     [175] = "Zündfunke · Rissjeans",
     [176] = "Tiefgang · Baggy mit Boxershorts",
     [177] = "Picknick · Jeansmini mit Gürtel",
+    [178] = "Glutherz · Weite Herzjeans",
 }
 for _, item in ipairs(require("games.linden.character.klint.bottoms")) do
     local cut = item[3].bottom
@@ -47,7 +48,7 @@ for _, item in ipairs(require("games.linden.character.klint.bottoms")) do
 end
 
 local street = {[173] = "streetShorts", [174] = "streetJeans", [175] = "streetRipped",
-                [176] = "streetLow", [177] = "streetMini"}
+                [176] = "streetLow", [177] = "streetMini", [178] = "streetHearts"}
 
 -- Shoulder pitch in radians at the seated contact between the hand and the visible thigh.
 local lapPitch = {
@@ -78,7 +79,9 @@ local cropped = {
 -- The original shorts share their mesh numbers with two saved two-layer trousers.
 local function library(look, body, slot)
     local cut = look[slot]
-    if street[cut] then return Tailoring.rig(look.body, "street-bottoms"), "street", cut end
+    if street[cut] then
+        return Tailoring.rig(look.body, cut == 178 and "street-hearts" or "street-bottoms"), "street", cut
+    end
     if slot == "shorts" and Pieces.over[cut] then
         return Tailoring.rig(look.body), slot, Pieces.over[cut]
     end
@@ -133,7 +136,7 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     end
     targets.backEase, targets.underShirt, targets.overWaist = back, shirt, nil
     cloth.variant = over and (look.shortsPrint or 1) or Tailoring.cloth(look, slot)
-    if street[cut] then cloth.variant = Fabrics.style(cloth.variant, 43) end
+    if street[cut] then cloth.variant = Fabrics.style(cloth.variant, cut == 178 and 49 or 43) end
     if over and cut == 9 then cloth.variant = cloth.variant + Fabrics.finish.satin end
     if covered or not over and not cropped[cut] then return end
 

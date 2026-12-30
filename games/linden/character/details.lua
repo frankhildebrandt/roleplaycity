@@ -3,7 +3,7 @@ local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
 local Collection = require("games.linden.character.collection")
 local trims, fits, extraTorso = Collection.trims, Collection.fits, Torso.spacious
-local tail = #trims + #fits + #extraTorso
+local tail = #trims + #fits + #extraTorso + 1
 
 -- The first four choices remain in the original group symbols. Keep the published jewellery order.
 local Details = {
@@ -111,6 +111,10 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
         }
         bits = bits + count
     end
+    -- The hair tint closes the spacious page. Its six bits leave room for 64 shades.
+    assert(keys[#keys] == "hairTint" and limits.hairTint <= 64)
+    append("hairTint", 1, roomy and 6 or 0, roomy and limits.hairTint or 1)
+    slots[#slots].spacious = true
     local maxSize = math.ceil(bits / 6)
     assert(31 + 1 + maxSize <= Details.longest, "Character exceeds state budget")
     return slots, maxSize

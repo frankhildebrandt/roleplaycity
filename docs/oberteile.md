@@ -1,6 +1,6 @@
 # Oberteile
 
-Beide erwachsenen Figuren können alle 228 Oberteile einzeln tragen. Du kannst einen BH oder ein
+Beide erwachsenen Figuren können alle 229 Oberteile einzeln tragen. Du kannst einen BH oder ein
 Bikinioberteil darunter und eine [offene Jacke](schichten.md) darüber anziehen. Alle
 [Farben, Muster und Aufdrucke](stoffe.md) stehen bei jedem Schnitt zur Wahl.
 Nummer 1 lässt das klassische Shirt sichtbar.
@@ -101,11 +101,13 @@ endet vorn über der Taille und verwendet die kleine Druckfläche. Hinten fällt
 | 227 | Picknick | Tiefer, gerundeter Ausschnitt vorn und hinten, gerafftes Band und schwingende Rüsche |
 | 228 | Kolleg | Weiße Bluse mit Spitzkragen und sichtbarem Saum unter einem kurz geschnittenen Pullunder |
 | 229 | Vinyl | Enger Rippstrick mit umgeschlagenem Rollkragen und langen Ärmeln bis zur Handwurzel |
+| 230 | Glutherz | Enges, kurzes Ripp-Trägertop mit rundem Ausschnitt und schmalen Trägern |
 
 Beim Ledertop folgt der Bund der [Fransenshorts](hosen.md) der Hüfte unter dem Korsett.
 An der Kapuzenjacke bewegen sich Reißverschluss und Jackensaum unabhängig vom schwarzen Top.
 Bei der Bluse bleibt zwischen weißem Saum und Rockbund ein schmaler Streifen Bauch sichtbar.
 Der Rollkragenpullover steckt rundum im Bund des Lederfaltenrocks.
+Das Ripp-Trägertop endet einen schmalen Streifen Bauch oberhalb der [Herzjeans](hosen.md#streetwear-aus-denim).
 
 ## Vorbilder für die Ausschnitte 20 bis 25
 
@@ -184,7 +186,8 @@ Die [Prüfung der Rollenmode](rollenmode-oberteile.md#einbindung-und-prüfung) m
 die fertigen Träger und die unterschiedlichen Taillenweiten beider Figuren.
 Für die Nummern 223 bis 227 erzeugt der [Straßenmode-Generator](../scripts/characters/street/shirts.py)
 je Figur eine Bibliothek `street-tops`. Die [Bluse mit Pullunder und der Rollkragenpullover](../scripts/characters/street/college.py)
-liegen zusammen in `street-college`. Die Stoffkoordinaten folgen dem Verlauf der Ärmel.
+liegen zusammen in `street-college`. Das Ripp-Trägertop 230 teilt sich `street-hearts` mit der
+[Herzjeans](../scripts/characters/street/hearts.py). Die Stoffkoordinaten folgen dem Verlauf der Ärmel.
 
 Der [Korsagengenerator](../scripts/characters/tops/corsets.py) erzeugt die Nummern 98 bis 122
 in den beiden Dateien `tops-corsets-male.glb` und `tops-corsets-female.glb`. Die fünf kurzen
@@ -204,6 +207,7 @@ build/characters/venv/bin/python -B scripts/characters/tops/shift.py
 build/characters/venv/bin/python -B scripts/characters/separates/build.py
 build/characters/venv/bin/python -B scripts/characters/street/shirts.py
 build/characters/venv/bin/python -B scripts/characters/street/college.py
+build/characters/venv/bin/python -B scripts/characters/street/hearts.py
 build/characters/venv/bin/python -B scripts/characters/tops/corsets.py
 build/characters/venv/bin/python -B scripts/characters/klint_tops/build.py
 ./build/local/roleplaycity test klint_fashion

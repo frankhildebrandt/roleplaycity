@@ -3,7 +3,7 @@
 Beide Grundkörper haben dieselben Schnitte und nutzen die Farben und Muster aus dem
 [Stoffkatalog](stoffe.md). Platz 1 lässt die klassische Hose sichtbar. Die bisherigen
 Kombinationen 4 und 17 stehen als einzelne [Überziehshorts](schichten.md) und eng anliegende
-Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 177 sind
+Hosen zur Wahl. Die Shorts haben eigene Farben und Muster. Die Plätze 25 bis 178 sind
 einzeln tragbare Hosen. Die [Rollenmode](rollenmode-werkstatt.md) zeigt die vier
 neuen Kiez-Schnitte und die Überziehshorts 4 bis 6. Alle bisherigen Nummern behalten ihre Bedeutung.
 
@@ -189,7 +189,9 @@ an beiden Figuren übereinander.
 ## Streetwear aus Denim
 
 Der [Jeansgenerator](../scripts/characters/street/jeans.py) schreibt je Figur
-`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Alle fünf Schnitte
+`street-bottoms-male.glb` oder `street-bottoms-female.glb`. Die Herzjeans 178 entsteht mit dem
+[Ripp-Trägertop](oberteile.md) im [eigenen Generator](../scripts/characters/street/hearts.py) und
+liegt in `street-hearts-male.glb` oder `street-hearts-female.glb`. Alle sechs Schnitte
 haben zwei offene, bewegliche Beinabschlüsse. Die
 [Taschen, Steppnähte und Beschläge](../scripts/characters/street/denim.py)
 folgen der fertigen Außenbahn.
@@ -201,6 +203,7 @@ folgen der fertigen Außenbahn.
 | 175 | Zündfunke | Vier offene Risse über den Oberschenkeln und Knien mit einzelnen Querfäden |
 | 176 | Tiefgang | Tief sitzende Baggy mit Boxershorts, Nietengürtel und Staufalten über den Schuhen |
 | 177 | Picknick | Kurze Jeans mit schrägem Bund, breitem Gürtel und seitlich umgeschlagenem Ende |
+| 178 | Glutherz | Bodenlange, weite Beine mit ausgefransten Herzen entlang der Außenseite und silbernen Knöpfen |
 
 Die Schnitte 173, 175 und 177 liefern ihr Beinmodell über `lowerSkin()` an
 `Stockings.fit`. Durch die [Ausschnitte](../scripts/characters/street/distress.py)
@@ -209,9 +212,16 @@ Teil der Taschenbeutel von 173 hat maximal 5 mm Spiel. Bei 176 folgen
 [Gürtel und Boxershorts](../scripts/characters/street/sag.py) dem gleichen
 Bundziel wie die Hose. `boxerPattern` wechselt das Muster unabhängig vom Denim.
 
+Bei der Herzjeans enthält `TEXCOORD_0` Meter: waagerecht den Bogen ab der äußeren
+Seitennaht, senkrecht die Tiefe unter der Hüfte. Der [Stoffshader](../shaders/street_fabrics.glsl)
+setzt damit die Herzen samt Fransen auf den Stoff. Farbe und Muster bleiben frei wählbar.
+An der Innennaht hat das Netz doppelte Punkte, damit kein Herz rückwärts um das Bein läuft.
+
 ```sh
 build/characters/venv/bin/python -B scripts/characters/street/jeans.py
 build/characters/venv/bin/python -B tests/street_jeans.py ./build/roleplaycity
+build/characters/venv/bin/python -B scripts/characters/street/hearts.py
+build/characters/venv/bin/python -B tests/street_hearts.py ./build/roleplaycity
 ```
 
 Der [Test](../tests/street_jeans.py) prüft in 63 Körperformen pro Figur die
@@ -223,4 +233,4 @@ Klettern und Sitzen aufgezeichneten Gelenkstellungen dazu.
 [Prüfung der Denimschichten](../tests/street_denim.lua). Sie vergleicht
 die Farbe und das Muster der Hose, der Taschen, der Boxershorts und des
 Gürtels. Die Tafeln `build/bottoms-street-1.png` und `build/bottoms-street-2.png`
-zeigen die fünf Schnitte von vorn, von hinten, im Sprint und im Sitzen.
+zeigen die sechs Schnitte von vorn, von hinten, im Sprint und im Sitzen.

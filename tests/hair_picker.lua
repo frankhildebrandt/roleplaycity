@@ -35,7 +35,7 @@ local function click(area)
 end
 
 -- The rows of the hair page that open a list.
-local lists = {[1] = Hair, [3] = Beards}
+local lists = {[1] = Hair, [4] = Beards}
 
 -- Every saved id must be reachable by its own name with either body.
 local function sweep(body, row)
@@ -215,7 +215,7 @@ editor.form.name, editor.form.age = "Mia Albers", "29"
 editor.form:next()
 editor:select(4)
 accept(1)
-local code = accept(3)
+local code = accept(4)
 click(editor:layout().save)
 assert(editor.pending and editor.request == "start 29 " .. code .. " Mia Albers")
 editor:finish()
@@ -225,7 +225,7 @@ player.z = o.z - 3 * math.cos(math.rad(o.yaw))
 editor:open(player)
 assert(editor.mode == "salon" and editor.page == 4)
 accept(1)
-code = accept(3)
+code = accept(4)
 press(key.enter)
 assert(editor.pending and editor.request == "ch:" .. code)
 editor:finish()

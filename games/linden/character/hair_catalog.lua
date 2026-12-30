@@ -81,4 +81,11 @@ Hair.cuts = {
     {"Bubble Ponytail", 3, 5, "bubble"},
 }
 
+-- A tint only colours the hair on the head. Brows and beard keep the natural shade.
+Hair.tints = {"Naturfarbe", "Feuerorange", "Aprikose", "Kirschrot", "Magenta", "Bonbonrosa", "Flieder", "Violett",
+    "Nachtblau", "Azurblau", "Türkis", "Smaragd", "Apfelgrün", "Zitronengelb", "Platin", "Blauschwarz"}
+Hair.dyes = {false, 0xf2722a, 0xf0a06a, 0xb0142c, 0xc42a7c, 0xe891b4, 0xb59bd6, 0x6a3a9c,
+    0x24356e, 0x2f7fc4, 0x2fb0ac, 0x1f8a57, 0x86b83a, 0xe8d048, 0xe6e0d2, 0x12182c}
+assert(#Hair.tints == #Hair.dyes)
+
 return number(Hair)

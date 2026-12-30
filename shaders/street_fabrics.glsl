@@ -1,3 +1,5 @@
+#include "grain.glsl"
+
 // Special cuts share the regular swatches. The print and each binding stay in the bind pose.
 vec3 polishedHide(vec3 dye) {
     vec3 n = normalize(normal), v = -normalize(offset);
@@ -90,6 +92,51 @@ vec3 suitTrim(int role, vec3 trim) {
     return mix(0.86 * dye, trim, role == 1 ? 0.09 : 0.27);
 }
 
+// Signed distance to a heart that stands on its tip. It is one unit tall.
+float heartEdge(vec2 p) {
+    p.x = abs(p.x);
+    if (p.x + p.y > 1.0) return length(p - vec2(0.25, 0.75)) - 0.35355;
+    vec2 a = p - vec2(0.0, 1.0), b = p - 0.5 * max(p.x + p.y, 0.0);
+    return sqrt(min(dot(a, a), dot(b, b))) * sign(p.x - p.y);
+}
+
+// Smooth value noise in cells of one unit.
+float lint(vec2 p) {
+    vec2 cell = floor(p), part = fract(p);
+    part *= part * (3.0 - 2.0 * part);
+    return mix(mix(grain(cell), grain(cell + vec2(1.0, 0.0)), part.x),
+               mix(grain(cell + vec2(0.0, 1.0)), grain(cell + 1.0), part.x), part.y);
+}
+
+// Washed denim sewn in its own tone. Frayed hearts run down the outside of either leg.
+// The cloth carries the arc from the side seam and the depth below the hip, both in metres.
+vec3 heartDenim(vec3 dye, int role, float along) {
+    if (role == 4) return vec3(0.80, 0.81, 0.82);
+    if (role == 2) return colDiffuse.rgb * (0.82 + 0.62 * smoothstep(-0.3, 0.1, layerRib(along, 0.008)));
+    if (role == 1) return colDiffuse.rgb * 1.02;
+    float blur = fwidth(uv.x) + fwidth(uv.y);
+    float cloud = lint(uv * vec2(34.0, 13.0)) - 0.5;
+    float slub = (lint(uv * vec2(900.0, 60.0)) - 0.5) * (1.0 - smoothstep(0.0006, 0.0022, blur));
+    float worn = exp(-pow((uv.x + 0.075) / 0.045, 2.0)) * smoothstep(0.02, 0.16, uv.y) * (1.0 - smoothstep(0.42, 0.68, uv.y));
+    dye *= 0.84 + 0.20 * cloud + 0.17 * slub + 0.24 * worn;
+    float left = step(0.0, rest.x), row = floor((uv.y - 0.035 - 0.045 * left) / 0.132);
+    if (row < 0.0 || row > 5.0) return dye;
+    float odd = mod(row + left, 2.0);
+    vec2 middle = vec2(mix(-0.082, -0.022, odd), 0.101 + 0.045 * left + 0.132 * row);
+    float turn = mix(-0.30, 0.34, odd) + 0.24 * (grain(vec2(row + 3.0, left + 7.0)) - 0.5);
+    vec2 at = (uv - middle) * vec2(rest.x < 0.0 ? -1.0 : 1.0, -1.0);
+    at = vec2(cos(turn) * at.x - sin(turn) * at.y, sin(turn) * at.x + cos(turn) * at.y);
+    float size = 0.092 + 0.014 * grain(vec2(row, left));
+    float edge = size * heartEdge(at / size + vec2(0.0, 0.52));
+    // Loose threads leave the raw edge at uneven lengths. They melt into an even band at a distance.
+    float fray = 0.0040 * (lint(uv * 1500.0) - 0.5) + 0.0050 * (lint(uv * 420.0) - 0.5);
+    float soft = 0.0008 + 0.7 * blur;
+    float thread = 1.0 - smoothstep(0.0040 - soft, 0.0040 + soft, abs(edge + fray));
+    float inside = 1.0 - smoothstep(-soft, soft, edge);
+    dye = mix(dye, dye * 0.62, inside);
+    return mix(dye, vec3(0.90, 0.89, 0.86), 0.90 * thread);
+}
+
 vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
     if (style == 33) return polishedHide(fabric * (role == 2 ? 0.65 : 1.0));
     if (style == 34) {
@@ -130,5 +177,12 @@ vec3 streetFabric(int style, int role, int variant, vec3 fabric, float along) {
         return yarn * (0.97 + 0.14 * rib);
     }
     if (style == 47) return suitTrim(role, fabric);
+    if (style == 48) {
+        // Deep ribs in fine jersey. The raised loops catch enough light to read on black.
+        float rib = layerRib(knitCourse((variant & 32768) != 0), 0.0066);
+        vec3 yarn = role == 0 ? fabric : colDiffuse.rgb;
+        return role == 0 ? yarn * (1.10 + 0.42 * rib) + 0.012 * (1.0 + rib) : yarn * 1.06;
+    }
+    if (style == 49) return heartDenim(fabric, role, along);
     return fabric;
 }

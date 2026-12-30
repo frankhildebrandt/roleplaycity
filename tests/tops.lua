@@ -18,7 +18,7 @@ local function rig(path)
 end
 
 local Tops = require("tests.tailoring_fixture")("tops", rig)
-assert(#Tops.names == 229 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
+assert(#Tops.names == 230 and Tops.names[1] == "Ohne Top" and Tops.names[26] == "Arbeitsshirt")
 assert(Look.limits.top == #Tops.names)
 assert(#Fabrics.palette == #Fabrics.colors and #Fabrics.prints == 128)
 local labels = {}
@@ -30,7 +30,7 @@ for _, look in ipairs({{}, {top = 1}, {top = 0}, {top = #Tops.names + 1}}) do To
 assert(next(rigs) == nil)
 
 local street = {[223] = "Biker", [224] = "Lace", [225] = "Race", [226] = "Hood",
-                [227] = "Frill", [228] = "College", [229] = "Vinyl"}
+                [227] = "Frill", [228] = "College", [229] = "Vinyl", [230] = "Rib"}
 local function check(look, path)
     local shape = look.build .. look.fitness
     local style = street[look.top]
@@ -58,6 +58,7 @@ local function check(look, path)
             local variant = pattern
             if style then variant = Fabrics.style(pattern, 33 + look.top - 223) end
             if look.top == 229 then variant = Fabrics.style(pattern, 46) + 32768*(look.body-1) end
+            if look.top == 230 then variant = Fabrics.style(pattern, 48) + 32768*(look.body-1) end
             assert(#parts == (look.top == 224 and 4 or 3) and cloth.variant == variant and not cloth.transparent)
             if look.top == 224 then assert(parts[3].variant == 1 and parts[3].mesh.name == "streetLaceEyelets") end
             assert(trim.texture == texture and trim.kind == 1 and trim.color == parts[1].color)
@@ -159,7 +160,7 @@ for body, name in ipairs({"male", "female"}) do
     local look = {body = body}
     for cut = 2, #Tops.names do
         look.top = cut
-        local library = cut >= 228 and "street-college" or cut >= 223 and "street-tops" or klint[cut] or cut == 26 and "separates" or cut >= 98 and "tops-corsets" or
+        local library = cut == 230 and "street-hearts" or cut >= 228 and "street-college" or cut >= 223 and "street-tops" or klint[cut] or cut == 26 and "separates" or cut >= 98 and "tops-corsets" or
                         cut > 67 and "tops-hansekontor" or cut > 64 and "tops-revier" or
                         cut > 62 and "tops-trade" or
                         cut > 54 and "tops-shift" or cut > 42 and "tops-night" or cut > 26 and "tops-mode" or "tops"

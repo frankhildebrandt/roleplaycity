@@ -241,6 +241,7 @@ function Wardrobe.fit(look, ink)
     end
     local cut, color = haircut(look), Wardrobe.hair[look.color]
     local head = table.concat({look.profile, look.shape, look.age})
+    local tint = Hair.dyes[look.hairTint or 1] or color
     local bodyShape = look.build .. look.fitness
     local eyes = head .. look.spacing .. look.eyeSize .. look.tilt .. look.fold
     local mouth = head .. look.lips .. look.width .. look.mouthY .. look.corners
@@ -286,9 +287,9 @@ function Wardrobe.fit(look, ink)
     end
     targets.opening = opening
     local style = Hair.cuts[cut]
-    if style.pack then drawn("styles", style[4], style.pack, color, head) end
+    if style.pack then drawn("styles", style[4], style.pack, tint, head) end
     local lengths = not animal and Headwear.lengths(look)
-    if lengths then drawn("street-hair", lengths, 1, color, head) end
+    if lengths then drawn("street-hair", lengths, 1, tint, head) end
     targets.opening = nil
     if not masked and (look.eyewear or 1) > 1 then Eyewear.fit(look, add, parts, targets, animated) end
     return rig:pose(), parts

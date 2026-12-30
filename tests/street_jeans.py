@@ -65,7 +65,7 @@ def waistband(lib, name, hip, trim, jacket):
     names = [name, "streetLowBoxers"] if name == "streetLow" else [name]
     plain = [fitted(lib, item, "backEase") for item in names]
     seat = [seated(lib, n, fitted(lib, n, "underShirt")) for n in names]
-    belt = fitted(lib, "streetLowBelt", "backEase")
+    belt = name == "streetLow" and fitted(lib, "streetLowBelt", "backEase")
     for build, fitness in SHAPES:
         def band(item):
             points = morph(item, hip, build, fitness)[item[1]]

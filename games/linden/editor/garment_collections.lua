@@ -34,7 +34,7 @@ local collections = {
         line("Dienst & Werft", "Schottmaß", 68, 79),
         line("Bar & Büro", "Federkai", 80, 87),
         line("Livemusik", "Bruchlicht", 88, 97),
-        line("Streetwear", nil, 223, 229),
+        line("Streetwear", nil, 223, 230),
     },
     vest = {
         line("Tidenbruch", "Tidenbruch", 8, 10), trade(11, 12),
@@ -49,7 +49,7 @@ local collections = {
         line("Skate & Street", "Rollensturz", 81, 84),
         line("Hafen & Werkstatt", "Kranlasche", 85, 90),
         line("Feierabend", "Bogenhain", 91, 96),
-        line("Streetwear", nil, 173, 177),
+        line("Streetwear", nil, 173, 178),
     },
     shorts = {
         line("Überzieher", "Halbflut", 4, 6),

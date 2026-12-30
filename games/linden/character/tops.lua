@@ -48,6 +48,7 @@ Tops.names = {
     [227] = "Picknick · Rüschentop",
     [228] = "Kolleg · Bluse mit Pullunder",
     [229] = "Vinyl · Ripp-Rollkragen",
+    [230] = "Glutherz · Ripp-Trägertop",
 }
 
 local klint = {
@@ -59,7 +60,10 @@ for _, item in ipairs(require("games.linden.character.klint.tops")) do
 end
 
 local street = {[223] = "Biker", [224] = "Lace", [225] = "Race", [226] = "Hood", [227] = "Frill",
-                [228] = "College", [229] = "Vinyl"}
+                [228] = "College", [229] = "Vinyl", [230] = "Rib"}
+
+-- Knits whose ribs run around the wearer and therefore need the body form in the shader.
+local finishes = {[229] = 46, [230] = 48}
 
 -- Metres from the shoulder down to the end of each low neckline.
 Tops.openings = {
@@ -85,6 +89,7 @@ Tops.openings = {
     [208] = 0.0724, [210] = 0.0781, [211] = 0.103, [212] = 0.0872, [216] = 0.0849,
     [218] = 0.0898, [220] = 0.0809,
     [223] = 0.075, [224] = 0.1525, [225] = 0.096, [226] = 0.128, [227] = 0.205, [228] = 0.076,
+    [230] = 0.062,
 }
 
 local tails = {[68] = true, [69] = true, [80] = true, [81] = true, [84] = true,
@@ -106,6 +111,7 @@ end
 
 -- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
 local function library(body, cut)
+    if cut == 230 then return Tailoring.rig(body, "street-hearts") end
     if cut == 228 or cut == 229 then return Tailoring.rig(body, "street-college") end
     if street[cut] then return Tailoring.rig(body, "street-tops") end
     if cut == 26 then return Tailoring.rig(body) end
@@ -146,8 +152,8 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     local cloth = add(panel, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig)
     cloth.variant = Tailoring.print(look, "top")
     if street[cut] and (look.topMotif or 1) == 1 then
-        local style = cut == 229 and 46 or 33 + cut - 223
-        cloth.variant = Fabrics.style(look.topPrint, style) + (cut == 229 and (look.body - 1)*32768 or 0)
+        local style = finishes[cut] or 33 + cut - 223
+        cloth.variant = Fabrics.style(look.topPrint, style) + (finishes[cut] and (look.body - 1)*32768 or 0)
     end
     if cut == 224 then
         add("streetLaceEyelets", Fabrics.texture, 15, 0xf3bd59, shape, rig).variant = 1
