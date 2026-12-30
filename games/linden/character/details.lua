@@ -1,12 +1,15 @@
 local bit = require("bit")
 local symbols = require("games.linden.symbols")
 local Torso = require("games.linden.character.torso")
+local BodyHair = require("games.linden.character.body_hair")
 local Collection = require("games.linden.character.collection")
 local Face = require("games.linden.character.face")
-local trims, fits = Collection.trims, Collection.fits
+local trims, alterations, layers, fits = Collection.trims, Collection.alterations, Collection.layers, Collection.fits
 -- Features that only the spacious page stores, with their widths. Append new ones. The original facial sliders
 -- keep their whole step in the head of the code and store just the sixteenths above it here.
-local late = {{"bustGap", 7}, {"hairDye", 8}}
+local late = {}
+for _, key in ipairs(Torso.spacious) do late[#late + 1] = {key, 7} end
+late[#late + 1] = {"hairDye", 8}
 for _, key in ipairs(Face.fields) do late[#late + 1] = {key, 8} end
 for _, key in ipairs(Face.refined) do late[#late + 1] = {key, 4, steps = Face.scale[key]} end
 
@@ -27,7 +30,6 @@ for _, key in ipairs(Face.refined) do Details.refined[key] = true end
 for _, field in ipairs(late) do
     if not field.steps then Details.late[#Details.late + 1] = field[1] end
 end
-local tail = #trims + #fits + #Details.late
 local collection, precise = symbols[60], symbols[61]
 local compact, expanded, released = symbols[63], symbols[62], 70
 -- Reserve a second page of each seven-bit coat layout without adding a byte to long profiles.
@@ -48,6 +50,9 @@ for _, key in ipairs({"top", "bottom", "shoeCut", "coat", "dress", "bra", "brief
     spare[key] = 10
 end
 local trimBits = 3
+-- Only the new material fields are packed this tightly. Keep the published prefix intact.
+local alterationBits = {Cloth = 5, Sheer = 3, Cover = 3}
+local layerBits = {harness = 10, harnessColor = 7, harnessMetal = 7, harnessFinish = 4}
 local sizes = {top = 7, bottom = 7, headwear = 6, armwear = 6}
 
 -- Widths are part of the save format, independent of how many cuts are currently offered.
@@ -68,7 +73,8 @@ end
 -- A reserved prefix selects a fixed layout. Never widen a slot in a published layout.
 local function layout(keys, limits, defaults, extended, fine, current, own)
     local slots, bits, roomy = {}, 0, own == spare
-    for i = 1, #keys - tail do
+    local first = #keys - #trims - #BodyHair.fields - #alterations - #layers - #fits - #Details.late
+    for i = 1, first do
         local key = keys[i]
         local count = own and own[key] or current and sizes[key] or extended and extra[key] or width(key)
         local scale = fine and Details.scale[key] or 1
@@ -101,18 +107,23 @@ local function layout(keys, limits, defaults, extended, fine, current, own)
     assert(limits.mask <= 32)
     append("mask", 16, 1)
     -- Published pages carry empty slots here, which keeps them byte-identical.
-    local trimStart = #keys - tail
     for i, key in ipairs(trims) do
-        assert(keys[trimStart + i] == key and limits[key] <= 2^trimBits)
+        assert(keys[first + i] == key and limits[key] <= 2^trimBits)
         append(key, 1, roomy and trimBits or 0, roomy and limits[key] or 1)
     end
     assert(limits.neck <= 64)
     append("neck", 16, roomy and 2 or 0)
-    local fitStart = trimStart + #trims
-    for i, key in ipairs(fits) do
-        assert(keys[fitStart + i] == key and limits[key] <= 2^trimBits)
-        append(key, 1, roomy and trimBits or 0, roomy and limits[key] or 1)
+    -- New defaults are encoded as zero, so they cost nothing in existing profiles.
+    local index = first + #trims
+    local function extend(key, count)
+        index = index + 1
+        assert(keys[index] == key and limits[key] <= 2^count, key)
+        append(key, 1, roomy and count or 0, roomy and limits[key] or 1)
     end
+    for _, key in ipairs(BodyHair.fields) do extend(key, BodyHair.bits[key]) end
+    for _, key in ipairs(alterations) do extend(key, alterationBits[key:sub(-5)]) end
+    for _, key in ipairs(layers) do extend(key, layerBits[key]) end
+    for _, key in ipairs(fits) do extend(key, trimBits) end
     for _, field in ipairs(late) do
         local key, count, steps = field[1], roomy and field[2] or 0, field.steps
         local neutral = steps and 1 or defaults[key]

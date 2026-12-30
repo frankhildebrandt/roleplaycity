@@ -1,4 +1,5 @@
 local Chassis = require("games.linden.vehicles.chassis")
+local Rotation = require("games.linden.character.animation.rotation")
 local angle = Chassis.angle
 local Pose = {}
 
@@ -7,8 +8,10 @@ function Pose.copy(p, into)
     local copy = into or {}
     copy.x, copy.y, copy.z = p.x, p.y, p.z
     if p.yaw then
-        copy.gear, copy.rpm = p.gear or 0, p.rpm or 0
+        copy.gear, copy.rpm, copy.burning = p.gear or 0, p.rpm or 0, p.burning or false
+        copy.braking, copy.signal = p.braking or false, p.signal or 0
         copy.yaw, copy.speed, copy.steer, copy.wheel, copy.driver = p.yaw, p.speed, p.steer, p.wheel, p.driver
+        copy.tumbling, copy.pitch, copy.roll = p.tumbling, p.pitch, p.roll
     else
         copy.qx, copy.qy, copy.qz, copy.qw = p.qx, p.qy, p.qz, p.qw
         copy.held, copy.asleep = p.held, p.asleep
@@ -16,9 +19,10 @@ function Pose.copy(p, into)
     return copy
 end
 
--- A vehicle at top speed travels one metre per sample. Allow for several lost frames.
+-- The faster a vehicle, the farther it gets between two samples. Allow for several lost ones.
 function Pose.jump(p, last)
-    return (p.x - last.x)^2 + (p.y - last.y)^2 + (p.z - last.z)^2 > 4^2
+    local speed = math.max(math.abs(p.speed or 0), math.abs(last.speed or 0))
+    return (p.x - last.x)^2 + (p.y - last.y)^2 + (p.z - last.z)^2 > (4 + 0.4 * speed)^2
 end
 
 -- Compare sleeping bodies too, since they can be moved directly between samples.
@@ -27,7 +31,9 @@ function Pose.same(p, last)
     if p.yaw then
         return p.yaw == last.yaw and p.speed == last.speed and p.steer == last.steer
             and p.wheel == last.wheel and p.driver == last.driver
-            and (p.gear or 0) == last.gear and (p.rpm or 0) == last.rpm
+            and p.tumbling == last.tumbling and p.pitch == last.pitch and p.roll == last.roll
+            and (p.gear or 0) == last.gear and (p.burning or false) == last.burning and (p.rpm or 0) == last.rpm
+            and (p.braking or false) == last.braking and (p.signal or 0) == last.signal
     end
     return p.asleep == last.asleep and p.held == last.held and p.qx == last.qx
         and p.qy == last.qy and p.qz == last.qz and p.qw == last.qw
@@ -60,8 +66,29 @@ local function roll(p, target, heading)
     return expected + angle(target.wheel - p.wheel - expected)
 end
 
+local from, to = Rotation.new(), Rotation.new()
+
+-- Blend the whole orientation, since a car that rolls over its nose turns its heading around at once. Back on its
+-- wheels it lies on the road again.
+local function tilt(p, target, t)
+    if not p.tumbling and not target.tumbling then return false end
+    if t >= 1 then
+        p.tumbling, p.pitch, p.roll, p.yaw = target.tumbling, target.pitch, target.roll, target.yaw
+    else
+        Rotation.euler(from, p.pitch or 0, p.yaw, p.roll or 0)
+        Rotation.mix(from, Rotation.euler(to, target.pitch or 0, target.yaw, target.roll or 0), t)
+        p.tumbling, p.pitch, p.yaw, p.roll = true, Rotation.angles(from)
+    end
+    p.x, p.y, p.z = mix(p.x, target.x, t), mix(p.y, target.y, t), mix(p.z, target.z, t)
+    p.speed, p.steer, p.driver = target.speed, target.steer, target.driver
+    p.wheel, p.burning, p.gear, p.rpm = target.wheel or p.wheel, false, 0, target.rpm or 0
+    p.braking, p.signal = target.braking, target.signal
+    return true
+end
+
 -- Exact endpoints avoid residual drift and restore the original build plan on reconnect.
 function Pose.apply(world, p, target, t)
+    if p.yaw and tilt(p, target, t) then return end
     local x, y, z = target.x, target.y, target.z
     if t < 1 then
         x, y, z = mix(p.x, x, t), mix(p.y, y, t), mix(p.z, z, t)
@@ -78,8 +105,9 @@ function Pose.apply(world, p, target, t)
         else
             p.yaw, p.wheel, p.speed, p.steer = target.yaw, target.wheel, target.speed, target.steer
         end
-        p.gear, p.rpm = target.gear or 0, mix(p.rpm or 0, target.rpm or 0, t)
+        p.burning, p.gear, p.rpm = target.burning, target.gear or 0, mix(p.rpm or 0, target.rpm or 0, t)
         p.x, p.y, p.z, p.driver = x, y, z, target.driver
+        p.braking, p.signal = target.braking, target.signal
     else
         local a, b, c, d = target.qx, target.qy, target.qz, target.qw
         if t < 1 then a, b, c, d = rotation(p, target, t) end

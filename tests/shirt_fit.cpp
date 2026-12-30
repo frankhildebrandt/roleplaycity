@@ -1,6 +1,9 @@
 #include "graphics/figure_shape.hpp"
+#include "graphics/arm_room.hpp"
+#include "graphics/hip_room.hpp"
 #include "graphics/jacket_fringe.hpp"
 #include "graphics/jacket_panel.hpp"
+#include "graphics/lap_fit.hpp"
 #include "graphics/shirt_fit.hpp"
 #include "graphics/waist_fit.hpp"
 
@@ -20,6 +23,7 @@ void hemWidth() {
     for (int i : {0, 1, 2, 4, 5}) drape[3 * i + 1] = .25f;
     check(rpc::shirt::hemWidth(points, drape, 1) == .2f);
     check(rpc::shirt::hemWidth(points, drape, 2) == .19f);
+    check(rpc::shirt::hemWidth(points, {}, 1) == .22f);
 }
 
 // A forearm ruffle stays free below a three-quarter sleeve. The top sits still under its cuff.
@@ -101,6 +105,19 @@ void yoke(int body, const rpc::shirt::Arm& arm) {
     check(cloth == close);
 }
 
+// Under a vest, a bare armhole of a dress keeps the edge it shares with the skin. A sleeve on the
+// other side is eased at the underarm, and its wide shoulder sinks below the strap.
+void armhole(int body, const rpc::shirt::Arm& arm) {
+    const auto [x, y, z] = arm.shoulder;
+    const std::vector<float> dress{x - .01f, y - .10f, z, .11f, y + .10f, 0,
+                                   .01f - x, y - .10f, z, -.11f, y + .10f, 0, -x - .12f, y - .10f, z};
+    auto cloth = dress;
+    rpc::tuckShirt(cloth, body, {.sleeve = -1, .dress = true});
+    check(std::equal(cloth.begin(), cloth.begin() + 6, dress.begin()));
+    check(cloth[6] > dress[6] && cloth[7] > dress[7]);
+    check(cloth[10] < y + .09f && cloth[10] > y + .06f);
+}
+
 // A bow in front and gathers at the side sink under a loose shirt. A plain waistband with its full back,
 // the hanging ends below the hem and the inner cloth of the legs keep their place.
 void waistband(int body, const rpc::shirt::Arm& arm) {
@@ -128,6 +145,115 @@ void snug(int body, const rpc::shirt::Arm& arm) {
     const auto front = waist.at({0, arm.hip + .06f, -.15f}), side = waist.at({.15f, arm.hip + .06f, -.026f});
     check(front.x == 0 && front.z > .005f && front.z < .006f && side.x < -.005f && side.z == 0);
     check(waist.at({.1f, arm.hip - .10f, .05f}) == rpc::Offset{} && waist.at({0, arm.hip, -.026f}) == rpc::Offset{});
+}
+
+// A loose shirt ends above the hem of a jacket at the side. Its front keeps the cut length.
+void hem(int body, float hip) {
+    const std::vector<float> shirt{.15f, hip + .02f, 0, -.15f, hip + .02f, 0, .02f, hip + .02f, -.12f};
+    auto cloth = shirt;
+    rpc::tuckShirt(cloth, body, {.sleeve = 1.86f, .shirt = true});
+    check(std::abs(cloth[1] - shirt[1] - .016f) < 1e-4f && cloth[1] == cloth[4] && cloth[7] == shirt[7]);
+    cloth = shirt;
+    rpc::tuckShirt(cloth, body, {.sleeve = 1.86f, .shirt = true, .cropped = true});
+    check(cloth[1] == shirt[1]);
+}
+
+// Under a vest the sleeve hangs outside the armhole. Its cloth stays clear of the skin sewn beneath it.
+void vestSleeve(int body, const rpc::shirt::Arm& arm) {
+    const std::vector<float> point{arm.shoulder.x + .035f, arm.shoulder.y - .10f, arm.shoulder.z};
+    const std::vector<float> hanging{point[0] + .03f, point[1], point[2]};
+    auto cloth = hanging, skin = point;
+    rpc::tuckShirt(cloth, body, {.sleeve = -1, .shirt = true});
+    check(cloth == hanging);
+    cloth = point;
+    rpc::tuckShirt(cloth, body, {.sleeve = -1, .shirt = true});
+    rpc::tuckShirt(skin, body, {.sleeve = -1, .shirt = true, .skin = true});
+    check(std::hypot(cloth[0] - skin[0], cloth[1] - skin[1]) > .0005f);
+}
+
+// Build an upright ring of cloth around the hips, closed or open in front like a jacket.
+rpc::HipRoom ring(int body, float hip, float radius, bool lining, std::vector<float>& points,
+                  bool skirt = false) {
+    constexpr int n = 48;
+    std::vector<unsigned short> faces;
+    for (int i = 0; i < n; ++i) {
+        const float a = 2 * std::numbers::pi_v<float> * i / n, x = radius * std::cos(a), z = radius * std::sin(a) - .026f;
+        points.insert(points.end(), {x, hip + .10f, z, x, hip - .12f, z});
+        if (lining && std::sin(a) < -.9f) continue;
+        const int b = 2 * i, c = 2 * ((i + 1) % n);
+        for (int v : {b, b + 1, c, c, b + 1, c + 1}) faces.push_back(static_cast<unsigned short>(v));
+    }
+    return {body, points, faces, lining, skirt};
+}
+
+// Wide trousers push a jacket out by their overlap and the clearance. Narrow ones leave its cut alone.
+void trousers(int body, float hip) {
+    std::vector<float> wide, narrow, first, second;
+    const auto loose = ring(body, hip, .20f, false, wide), slim = ring(body, hip, .15f, false, narrow);
+    auto pushed = ring(body, hip, .19f, true, first), still = ring(body, hip, .19f, true, second);
+    pushed.settle(loose);
+    still.settle(slim);
+    const auto move = pushed.at({.19f, hip, -.026f});
+    check(move.x > .012f && move.x < .017f && move.y == 0 && std::abs(move.z) < 1e-4f);
+    check(std::abs(pushed.at({-.19f, hip, -.026f}).x + move.x) < 1e-3f && pushed.side() >= move.x);
+    check(pushed.at({.19f, hip + .22f, -.026f}).x == 0);
+    check(still.side() == 0 && still.at({.19f, hip, -.026f}).x == 0);
+}
+
+// A skirt gets more room towards its hem than trousers of the same width. The arms beside it do not count.
+void skirts(int body, float hip) {
+    std::vector<float> cloth, sleeve, first, second, third;
+    const auto trousers = ring(body, hip, .20f, false, cloth), skirt = ring(body, hip, .20f, false, cloth, true);
+    const auto arms = ring(body, hip, .40f, false, sleeve, true);
+    auto calm = ring(body, hip, .19f, true, first), wide = ring(body, hip, .19f, true, second);
+    auto free = ring(body, hip, .19f, true, third);
+    calm.settle(trousers);
+    wide.settle(skirt);
+    free.settle(arms);
+    const rpc::Offset low{.19f, hip - .08f, -.026f};
+    check(wide.at(low).x > calm.at(low).x + .008f);
+    check(free.side() == 0);
+}
+
+// Only the sleeve of a robe gathers around the arm. Its skirt keeps the full width.
+void gathers(const rpc::shirt::Arm& arm) {
+    const float x = arm.shoulder.x + .15f;
+    check(rpc::shirt::gather({x, arm.hip + .20f, 0}, .16f, arm) > .7f);
+    check(rpc::shirt::gather({x, arm.hip + .20f, 0}, .03f, arm) == 0);
+    check(rpc::shirt::gather({x, arm.hip - .01f, 0}, .16f, arm) == 0);
+}
+
+// Build a sleeve-like tube around both shoulder joints.
+rpc::ArmRoom tube(int body, const rpc::shirt::Arm& arm, float radius, bool lining) {
+    constexpr int n = 48;
+    std::vector<float> points;
+    std::vector<unsigned short> faces;
+    for (int side : {-1, 1}) {
+        const int start = static_cast<int>(points.size() / 3);
+        for (int i = 0; i < n; ++i) {
+            const float a = 2 * std::numbers::pi_v<float> * i / n;
+            const float y = arm.shoulder.y + radius * std::sin(a), z = arm.shoulder.z + radius * std::cos(a);
+            points.insert(points.end(), {side * (arm.shoulder.x - .12f), y, z, side * (arm.shoulder.x + .06f), y, z});
+            const int b = start + 2 * i, c = start + 2 * ((i + 1) % n);
+            for (int v : {b, b + 1, c, c, b + 1, c + 1}) faces.push_back(static_cast<unsigned short>(v));
+        }
+    }
+    return {body, points, faces, lining};
+}
+
+// A vest lies down behind the shoulder up to the clearance. Its chest, the neck and a close fit stay put.
+void shoulders(int body, const rpc::shirt::Arm& arm) {
+    const auto shirt = tube(body, arm, .070f, false);
+    auto loose = tube(body, arm, .095f, true), close = tube(body, arm, .074f, true);
+    loose.settle(shirt);
+    close.settle(shirt);
+    const rpc::Offset back{arm.shoulder.x, arm.shoulder.y, arm.shoulder.z + .095f};
+    const auto move = loose.at(back);
+    check(move.x == 0 && std::abs(move.y) < 1e-3f && move.z < -.015f && move.z > -.020f);
+    check(std::abs(loose.at({-back.x, back.y, back.z}).z - move.z) < 1e-3f);
+    check(loose.at({back.x, back.y, arm.shoulder.z - .095f}) == rpc::Offset{});
+    check(loose.at({arm.shoulder.x - .10f, back.y, back.z}) == rpc::Offset{});
+    check(close.at(back) == rpc::Offset{});
 }
 
 // Free ends must stay at the yoke depth on both sides, even when the coat closes.
@@ -192,7 +318,57 @@ extern "C" void frontFit(int body, float bust, float* lining, int n, const unsig
     std::copy(outside.begin(), outside.end(), coat);
 }
 
+// A seated skirt sags between the thighs, rests above them, closes underneath and never turns inside out.
+void lap(int body, float hip) {
+    constexpr int n = 72;
+    const float thigh = body == 2 ? -.129f : -.116f, outside = body == 2 ? .185f : .208f;
+    std::vector<float> points, uv;
+    std::vector<unsigned short> faces;
+    for (int i = 0; i < n; ++i) {
+        const float a = 2 * std::numbers::pi_v<float> * i / n, x = .24f * std::cos(a), z = .24f * std::sin(a) - .024f;
+        points.insert(points.end(), {x, hip, z, x, hip - .38f, z});
+        uv.insert(uv.end(), {-hip, -.5f * hip, -hip, -.5f * hip});
+        const int b = 2 * i, c = 2 * ((i + 1) % n);
+        for (int v : {b, b + 1, c, c, b + 1, c + 1}) faces.push_back(static_cast<unsigned short>(v));
+    }
+    const rpc::FigureField figure(body, {});
+    const rpc::LapFit fit(body, hip, figure, 0, 0, points, uv, faces);
+    auto rest = [&](float degrees) {
+        const float a = degrees * std::numbers::pi_v<float> / 180, x = std::sin(a), z = -std::cos(a);
+        const rpc::Offset p{.24f * x, hip - .30f, .24f * z - .024f};
+        const auto [move, turn] = fit.at(p, {x, 0, z});
+        return std::pair{p + move, rpc::Offset{x, 0, z} + turn};
+    };
+    const auto valley = rest(0).first, crest = rest(35).first, seat = rest(180).first;
+    check(crest.z < thigh - .008f && crest.z > thigh - .030f);
+    check(valley.z > crest.z + .008f && valley.z < crest.z + .040f);
+    check(seat.z > 0 && std::abs(seat.x) < .002f && rest(180).second.z > .9f);
+    float widest = 0;
+    for (int d = 0; d <= 180; d += 5) {
+        const auto [point, normal] = rest(d);
+        const auto mirrored = rest(-d).first;
+        check(std::abs(point.x + mirrored.x) < 1e-3f && std::abs(point.z - mirrored.z) < 1e-3f);
+        check(std::abs(std::hypot(normal.x, normal.z) - 1) < .02f);
+        widest = std::max(widest, point.x);
+    }
+    check(widest > outside + .008f && widest < outside + .110f);
+    // Crossed legs share one band. It lies on the right thigh in front, on the left one underneath and stays closed.
+    const auto crossed = [&](int degrees, float drop) {
+        const float a = degrees * std::numbers::pi_v<float> / 180, x = std::sin(a), z = -std::cos(a);
+        return fit.crossed({.24f * x, hip - drop, .24f * z - .024f}, {x, 0, z});
+    };
+    check(crossed(0, .30f).share == 1 && crossed(180, .30f).share == 0);
+    for (const float drop : {.16f, .30f, .37f}) {
+        for (int d = -180; d < 180; ++d) {
+            const auto from = crossed(d, drop), to = crossed(d + 1, drop);
+            check(from.share >= 0 && from.share <= 1 && std::abs(to.share - from.share) < .10f);
+        }
+    }
+}
+
 int main() {
+    lap(1, rpc::shirt::male.hip);
+    lap(2, rpc::shirt::female.hip);
     hemWidth();
     armwear(1, rpc::shirt::male);
     armwear(2, rpc::shirt::female);
@@ -204,9 +380,23 @@ int main() {
     crop(2, rpc::shirt::female.shoulder.y);
     yoke(1, rpc::shirt::male);
     yoke(2, rpc::shirt::female);
+    armhole(1, rpc::shirt::male);
+    armhole(2, rpc::shirt::female);
     waistband(1, rpc::shirt::male);
     waistband(2, rpc::shirt::female);
     snug(1, rpc::shirt::male);
     snug(2, rpc::shirt::female);
+    hem(1, rpc::shirt::male.hip);
+    hem(2, rpc::shirt::female.hip);
+    vestSleeve(1, rpc::shirt::male);
+    vestSleeve(2, rpc::shirt::female);
+    trousers(1, rpc::shirt::male.hip);
+    trousers(2, rpc::shirt::female.hip);
+    skirts(1, rpc::shirt::male.hip);
+    skirts(2, rpc::shirt::female.hip);
+    gathers(rpc::shirt::male);
+    gathers(rpc::shirt::female);
+    shoulders(1, rpc::shirt::male);
+    shoulders(2, rpc::shirt::female);
     fringe();
 }

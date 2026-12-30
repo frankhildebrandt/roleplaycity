@@ -83,9 +83,9 @@ local function endPanel(g, s, sign, stage, paint, detail)
         Marks.scuff(g, corner, w*(0.18+0.055*stage), 0.042+0.011*stage, 0.015)
     end
     if stage == 1 then return end
-    local x = front and s.lightX or s.tailX or 0.671
-    local y = front and s.lightY or s.tailY or 0.702
-    local lens = front and s.lightZ or s.tailZ or 2.003
+    local x = front and s.lightX or s.tailX
+    local y = front and s.lightY or s.tailY
+    local lens = front and s.lightZ or s.tailZ
     for side = 1, stage == 3 and -1 or 1, -2 do
         local function lamp(u, v, d)
             return {sign*side*(x+u), y+side*v, lens+sign*d}

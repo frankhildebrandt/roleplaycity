@@ -64,7 +64,7 @@ return {
         shoeCut = 6, shoeColor = 17, shoeAccent = 19,
     }, {body = 2, hair = 69, color = 2, skin = 3}},
     {"Hagebutte", {
-        top = 229, topColor = 23, bottom = 178, bottomColor = 23, eyewear = 61, frameColor = 23, wristL = 2,
+        top = 229, topColor = 23, bottom = 198, bottomColor = 23, eyewear = 61, frameColor = 23, wristL = 2,
         shoeCut = 18, shoeColor = 23, shoeAccent = 23,
     }, {body = 2, hair = 72, hairDye = 128, color = 1, eyes = 4, skin = 1, height = 6, build = 6, fitness = 6, armSize = 6,
         shape = 3, headWidth = 5, headFat = 5.5, cheeks = 4, bones = 3, jaw = 5, chin = 3, chinHeight = 4.5,

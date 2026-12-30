@@ -1,6 +1,7 @@
 local Protocol = require("engine.protocol")
 local publish = require("engine.publish")
-local Profiles = {limit = 4096}
+-- A full closet of a thousand named pieces fits several times over.
+local Profiles = {limit = 262144}
 Profiles.__index = Profiles
 local limit = Profiles.limit
 

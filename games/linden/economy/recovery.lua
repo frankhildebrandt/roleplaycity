@@ -1,3 +1,4 @@
+local Atlas = require("games.linden.island.atlas")
 local Airfield = require("games.linden.klint.airport.airfield")
 local Ladder = require("games.linden.walkways.ladder")
 local Shore = require("games.linden.diving.shore")
@@ -16,7 +17,7 @@ local function clearSpot(sim, player, spot, floor)
     end
     if place(sim.world, player, others, floor, spot, nil, sim.game.radius) then return end
     if Airfield.contains(spot.x, spot.z) then return end
-    local fallback = sim.game.spawn(player.id, player.name)
+    local fallback = Atlas.fallback(spot, sim.game.spawn(player.id, player.name))
     place(sim.world, player, others, 0, fallback, nil, sim.game.radius)
 end
 

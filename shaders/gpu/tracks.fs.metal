@@ -53,7 +53,11 @@ struct Frame
     float snow;
     float4 moon;
     float raindrops;
+    float windowDay;
     float2 heat;
+    float clothFolds;
+    float4 trodden[2];
+    float4 wakes;
 };
 
 struct Draw
@@ -103,17 +107,17 @@ float melt(thread const float& a, thread const float& b, thread const float& sof
 static inline __attribute__((always_inline))
 float outline(thread const float2& p, thread float4& form)
 {
-    bool _145 = form.z != 0.0;
-    bool _151;
-    if (_145)
+    bool _146 = form.z != 0.0;
+    bool _152;
+    if (_146)
     {
-        _151 = form.z != 1.0;
+        _152 = form.z != 1.0;
     }
     else
     {
-        _151 = _145;
+        _152 = _146;
     }
-    if (_151)
+    if (_152)
     {
         return abs(p.y) - (0.5 * abs(form.y));
     }
@@ -167,56 +171,56 @@ float pressed(thread const float2& p, thread float4& form, texture2d<float> nois
     float2 param = p;
     float edge = outline(param, form) + (0.006000000052154064178466796875 * (noiseMap.sample(noiseMapSmplr, ((p * 3.099999904632568359375) + middle)).x - 0.5));
     float inside = 1.0 - smoothstep(-0.01200000010430812835693359375, 0.0030000000260770320892333984375, edge);
-    float _322;
+    float _323;
     if (form.z == 1.0)
     {
-        _322 = 0.0;
+        _323 = 0.0;
     }
     else
     {
-        float _334;
+        float _335;
         if (form.z == 0.0)
         {
-            _334 = 0.0;
+            _335 = 0.0;
         }
         else
         {
-            _334 = 4.0 * sin(p.y * 40.0);
+            _335 = 4.0 * sin(p.y * 40.0);
         }
-        _322 = 0.12999999523162841796875 * sin((p.x * 190.0) + _334);
+        _323 = 0.12999999523162841796875 * sin((p.x * 190.0) + _335);
     }
-    float tread = _322;
+    float tread = _323;
     return (inside * (0.85000002384185791015625 + tread)) - ((0.300000011920928955078125 * exp2(-powr((edge - 0.00999999977648258209228515625) / 0.008000000379979610443115234375, 2.0))) * (1.0 - inside));
 }
 
 static inline __attribute__((always_inline))
-float3 dent(thread const float& cover, thread float4& weather, constant Frame& _57, thread float4& form, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float2& middle, thread float4& lie, thread float2& spot)
+float3 dent(thread const float& cover, thread float4& weather, constant Frame& _58, thread float4& form, texture2d<float> noiseMap, sampler noiseMapSmplr, thread float2& middle, thread float4& lie, thread float2& spot)
 {
     float2 forward = lie.xy;
     float2 right = float2(-forward.y, forward.x) * sign(form.y);
-    float2 toward = float2(dot(float2(_57.sun[0], _57.sun[2]), forward), dot(float2(_57.sun[0], _57.sun[2]), right));
+    float2 toward = float2(dot(float2(_58.sun[0], _58.sun[2]), forward), dot(float2(_58.sun[0], _58.sun[2]), right));
     float low = length(toward);
     float reach = 0.006000000052154064178466796875;
     float2 aside = (toward / float2(fast::max(low, 0.001000000047497451305389404296875))) * reach;
-    float deep = 0.01400000043213367462158203125 * (1.0 + (1.2999999523162841796875 * _57.snow));
+    float deep = 0.01400000043213367462158203125 * (1.0 + (1.2999999523162841796875 * _58.snow));
     float2 param = spot + aside;
     float2 param_1 = spot - aside;
     float slope = ((pressed(param, form, noiseMap, noiseMapSmplr, middle) - pressed(param_1, form, noiseMap, noiseMapSmplr, middle)) * deep) / (2.0 * reach);
-    float direct = (1.0 - (0.89999997615814208984375 * weather.x)) * smoothstep(0.0199999995529651641845703125, 0.1500000059604644775390625, _57.sun[1u]);
-    float lit = fast::clamp((slope * low) / fast::max(_57.sun[1u], 0.25), -0.75, 0.60000002384185791015625) * direct;
-    float3 hollow = mix(float3(0.300000011920928955078125), float3(0.4000000059604644775390625, 0.3499999940395355224609375, 0.2700000107288360595703125), float3(fast::min(4.0 * _57.snow, 1.0)));
+    float direct = (1.0 - (0.89999997615814208984375 * weather.x)) * smoothstep(0.0199999995529651641845703125, 0.1500000059604644775390625, _58.sun[1u]);
+    float lit = fast::clamp((slope * low) / fast::max(_58.sun[1u], 0.25), -0.75, 0.60000002384185791015625) * direct;
+    float3 hollow = mix(float3(0.300000011920928955078125), float3(0.4000000059604644775390625, 0.3499999940395355224609375, 0.2700000107288360595703125), float3(fast::min(4.0 * _58.snow, 1.0)));
     float2 param_2 = spot;
     return float3(1.0) + ((float3(lit) - (hollow * fast::max(pressed(param_2, form, noiseMap, noiseMapSmplr, middle), 0.0))) * cover);
 }
 
-fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _57 [[buffer(0)]], constant Draw& _503 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d<float> noiseMap [[texture(1)]], sampler depthMapSmplr [[sampler(0)]], sampler noiseMapSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
+fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _58 [[buffer(0)]], constant Draw& _504 [[buffer(1)]], texture2d<float> depthMap [[texture(0)]], texture2d<float> noiseMap [[texture(1)]], sampler depthMapSmplr [[sampler(0)]], sampler noiseMapSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
 {
     rpc_main_out out = {};
-    float4 weather = _57.weatherHere;
-    float thunder = _57.storm.w;
+    float4 weather = _58.weatherHere;
+    float thunder = _58.storm.w;
     float param = depthMap.read(uint2(int2(gl_FragCoord.xy)), 0).x;
-    float param_1 = _503.depthScale.x;
-    float param_2 = _503.depthScale.y;
+    float param_1 = _504.depthScale.x;
+    float param_2 = _504.depthScale.y;
     float depth = viewDepth(param, param_1, param_2);
     float3 seen = in.ray * (depth / in.away);
     float above = (seen.y - in.lie.z) - (in.lie.w * dot(seen.xz - in.middle, in.lie.xy));
@@ -228,7 +232,7 @@ fragment rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _57 
     if (in.form.w == 0.0)
     {
         float param_3 = cover;
-        out.finalColor = float4(dent(param_3, weather, _57, in.form, noiseMap, noiseMapSmplr, in.middle, in.lie, in.spot), 1.0);
+        out.finalColor = float4(dent(param_3, weather, _58, in.form, noiseMap, noiseMapSmplr, in.middle, in.lie, in.spot), 1.0);
         return out;
     }
     float pixel = fwidth(in.spot.y) + 0.001000000047497451305389404296875;

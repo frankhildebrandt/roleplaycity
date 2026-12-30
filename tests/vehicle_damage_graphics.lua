@@ -6,7 +6,7 @@ local render = require("games.linden.vehicles.render")
 local models = require("games.linden.vehicles.catalog")
 local label = require("games.linden.ui.panel").label
 local camera = {eye = {x = 0, y = 1, z = -6}, yaw = 0, overview = true}
-local yaw = {[Zones.front] = -0.64, [Zones.rear] = 2.52, [Zones.left] = -1.32, [Zones.right] = 1.32}
+local yaw = {[Zones.front] = -0.64, [Zones.rear] = 2.52, [Zones.left] = -1.32, [Zones.right] = 1.32, [Zones.roof] = -0.9}
 assert(os.ensureDirectory("build"))
 window.open(1520, 960, "Lindenholm · Unfallschäden", true)
 assert(not window.visible())
@@ -89,6 +89,10 @@ sheet("seiten", {
     {2, front, 15, "Kleinwagen · Front"}, {3, rear, 15, "Limousine · Heck"},
     {9, left, 15, "Linienbus · links"}, {10, right, 15, "Roadster · rechts"},
 }, 2)
+sheet("dach", {
+    {1, Zones.roof, 8, "Dach · leicht"}, {1, Zones.roof, 15, "Dach · schwer"},
+    {3, Zones.roof, 15}, {16, front, 15, "Kliffwerk Orkan · Front"},
+}, 2)
 sheet("zweiraeder", {{12,front,15}, {13,left,15}, {14,rear,15}, {15,front,15}}, 2)
 local participants = {}
 collision(participants, 10, 3, 1260, 1860)
@@ -101,4 +105,18 @@ if arg[3] == "all" then
         sheet("flotte-" .. face, samples, 4)
     end
 end
+-- A crash builds the folded body while the game runs on, so it has to fit into a frame.
+local slowest, worst = 0, nil
+for kind, s in ipairs(models) do
+    if not s.cycle then
+        local stage = Stage.new({id = kind, kind = kind, model = 1, spec = s, code = "000000", roof = 0})
+        render(stage, {draw = function() end, weathered = function() end, contact = function() end}, camera, true)
+        stage.car.dents, stage.car.damage = 0xfffff, 1
+        local start = clock.now()
+        render(stage, {draw = function() end, weathered = function() end, contact = function() end}, camera, true)
+        local took = clock.now() - start
+        if took > slowest then slowest, worst = took, s.name end
+    end
+end
+print(("Crash | slowest folded body: %s in %.1f ms"):format(worst, slowest * 1000))
 print("PASS vehicle damage graphics | severity, faces, wheels and original workshop bodies")

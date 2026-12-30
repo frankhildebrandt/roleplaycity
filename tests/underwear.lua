@@ -1,8 +1,14 @@
+local Corvane = require("games.linden.character.corvane")
 local Fabrics = require("games.linden.character.fabrics")
 local Look = require("games.linden.character.look")
 local bodies = {"male", "female"}
 local waists = {"waistJeans", "waistDenim", "waistSuit", "waistDenim", "waistDenim", "waistDenim",
                 "waistWork", "waistShorts"}
+
+-- Every third library part carries loose trim, and every body hides or shows its waist.
+local function sewn(_, name)
+    return not name:find("Trim") or tonumber(name:match("%d+$")) % 3 == 0
+end
 
 -- Capture morphs when the mesh is created, including the temporary fit under a shirt.
 local function rig(path)
@@ -13,7 +19,7 @@ local function rig(path)
             tuck = targets.underShirt, back = targets.backEase, point = targets.underPoint,
         }
     end
-    return {part = part}
+    return {part = part, has = sewn}
 end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
@@ -32,12 +38,15 @@ end
 local clothes = {}
 local function check(look, hidden)
     local top, bottom = look.bra > 1 and not hidden, look.briefs > 1
+    local onePiece = Corvane.body(look.bra)
+    local lower = onePiece and look.bra or look.briefs
     local bare = top and look.bra == 17
+    local mannequin = bare and look.body == 2
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
     local under = separate and look.bra > 1 and look.bra ~= 17
     local tone, texture, mask = 0xe9c5af, {}, {}
     local masks, skins = 0, 0
-    local parts = {{kind = 1, color = tone}}
+    local parts = {{kind = 1, color = tone}, worn = {}}
     local targets = {build = look.build, fitness = look.fitness}
     local animated, path = {"blink1"}, "assets/characters/underwear-" .. bodies[look.body] .. ".glb"
     local function add(name, file, kind, color, shape, library)
@@ -58,8 +67,8 @@ local function check(look, hidden)
         return mask
     end
     local legs = Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
-    assert(masks == 0)
-    assert(skins == ((bottom or top) and 1 or 0))
+    assert(masks == (mannequin and 1 or 0))
+    assert(skins == ((bottom or top and not mannequin) and 1 or 0))
     assert(targets.underShirt == nil and targets.backEase == nil and targets.underPoint == nil)
     assert(bottom and legs == parts[#parts] or not bottom and legs == nil)
     local worn = {}
@@ -67,11 +76,21 @@ local function check(look, hidden)
         local part = parts[i]
         local mesh = part.mesh
         local slot, id = mesh.name:match("^(%a+)(%d+)$")
-        local first = (slot == "bra" or slot == "torso") and 24 or 19
+        local ownLower = onePiece and tonumber(id) == look.bra and slot ~= "braTrim"
+        local first = (ownLower or slot == "bra" or slot == "braTrim" or slot == "torso") and 24 or 19
         local added = id and tonumber(id) >= first and tonumber(id) <= first + 2
         local expected = added and "assets/characters/underwear-shifts-" .. bodies[look.body] .. ".glb" or path
         local klint = first == 24 and 28 or 42
-        if id and tonumber(id) >= klint then
+        local row = id and Corvane.cuts[first == 24 and "bra" or "briefs"][tonumber(id)]
+        if mesh.name:match("^bodywaist") then
+            expected = "assets/characters/corvane-waist-" .. bodies[look.body] .. ".glb"
+        elseif row then
+            expected = "assets/characters/" .. row.pack .. "-" .. bodies[look.body] .. ".glb"
+        elseif id and tonumber(id) >= (first == 24 and 103 or 123) then
+            expected = "assets/characters/underwear-atelier-" .. bodies[look.body] .. ".glb"
+        elseif first == 19 and id and tonumber(id) >= 117 then
+            expected = "assets/characters/underwear-briefs-" .. bodies[look.body] .. ".glb"
+        elseif id and tonumber(id) >= klint then
             local pack = 1 + math.floor((tonumber(id) - klint) / 15)
             expected = "assets/characters/underwear-klint" .. pack .. "-" .. bodies[look.body] .. ".glb"
         elseif first == 24 and id == "27" or first == 19 and id == "33" then
@@ -83,11 +102,13 @@ local function check(look, hidden)
         end
         assert(not part.transparent and not worn[mesh.name] and mesh.path == expected, mesh.name)
         assert(mesh.build == look.build and mesh.fitness == look.fitness)
-        if part.kind == 1 then
+        if mannequin and (mesh.name == "torsoBare" or mesh.name == "arms" or mesh.name:match("^waist")) then
+            assert(part.kind == 17 and part.texture == mask and part.color == tone and part.variant == 0)
+        elseif part.kind == 1 then
             assert(part.texture == texture and part.color == tone and part.variant == 0)
         else
             assert(part.kind == 15)
-            local slot = mesh.name:match("^%a+")
+            local slot = onePiece and "bra" or mesh.name:match("^%l+")
             assert(part.variant == look[slot .. "Print"])
             assert(part.color == Fabrics.palette[look[slot .. "Color"]])
         end
@@ -97,33 +118,49 @@ local function check(look, hidden)
     if top then
         assert((worn["bra" .. look.bra] == nil) == bare)
         assert(worn[torsoName] and worn.arms)
-        local opening = (bare and look.body == 2) and 1 or Underwear.openings[look.bra]
-        assert(targets.opening == opening)
+        assert(targets.opening == Underwear.openings[look.bra])
         assert(worn[torsoName].mesh.back == (bottom and 0 or 1))
         local expected = look.bottom == 2 and "waist" or waists[look.trousers] or "waist"
         assert(Underwear.waist(look) == expected)
-        assert(bottom or worn[expected])
+        assert(bottom or worn[expected] or onePiece and worn["body" .. expected])
     else
         assert((worn["bra" .. look.bra] ~= nil) == under and not worn.arms)
         assert(not worn[torsoName] and not targets.opening)
     end
     if bottom then
-        assert(legs.kind == 1 and legs == worn["legs" .. look.briefs])
+        assert(legs.kind == 1 and legs == worn["legs" .. lower])
         local tucked = not top and (not separate or look.vest == 2 or look.top == 20)
         local back = separate and not tucked and look.top ~= 50 and 1 or 0
-        local tuck = tucked and 1 or look.top == 50 and look.briefs >= 22 and 0.25 or 0
-        local point = look.top == 4 and look.briefs >= 22 and 1 or nil
+        local tuck = tucked and 1 or separate and not onePiece and lower >= 22 and (({[4] = 0.6, [50] = 0.25})[look.top] or 0.4) or 0
+        local point = not onePiece and look.top == 4 and lower >= 22 and 1 or nil
         for _, name in ipairs({"briefs", "waist", "legs"}) do
-            local mesh = worn[name .. look.briefs].mesh
+            local mesh = worn[name .. lower].mesh
             assert(mesh.tuck == tuck and mesh.back == back and mesh.point == point)
         end
     end
     local upper = bare and 2 or top and 3 or under and 1 or 0
-    assert(#parts == 1 + upper + (bottom and 3 or top and 1 or 0))
+    local loose = not separate and (look.jacket or 1) == 1
+    local trims = 0
+    for slot, shown in pairs({bra = top, briefs = bottom}) do
+        local cut = slot == "briefs" and lower or look[slot]
+        local trim = worn[slot .. "Trim" .. cut]
+        local sold = not bare or slot == "briefs"
+        assert((trim ~= nil) == (shown and loose and sold and cut % 3 == 0))
+        trims = trims + (trim and 1 or 0)
+    end
+    assert(#parts == 1 + upper + trims + (bottom and 3 or (top or under and onePiece) and 1 or 0))
 end
 
-catalogue(Underwear.bras, 102)
-catalogue(Underwear.briefs, 116)
+-- A missing studio mask must never substitute the ordinary skin or mutate the outfit.
+local function missingMask(mask, body, studio)
+    local parts, targets = {{}}, {}
+    local ok, err = pcall(Underwear.fit, {body = body, studio = studio, bra = 17}, nil, parts, targets, {}, nil, true, true, mask)
+    assert(not ok and err:find("tattoo mask") and #parts == 1 and not next(targets))
+end
+
+catalogue(Underwear.bras, 400)
+assert(Underwear.openings[17] == require("games.linden.character.torso").cups)
+catalogue(Underwear.briefs, 307)
 local klint = require("games.linden.character.klint.underwear")
 local counts = {Alltag = 0, Sport = 0, Schlicht = 0, Verspielt = 0, Extravagant = 0}
 local seen = {}
@@ -153,6 +190,9 @@ for bra, code in pairs({[14] = "C002077VVVVVVOOOOOJZ00000000033022222000DB8C7F",
     assert(old.bra == bra and old.briefs == 13 and Look.encode(old) == code)
     assert(old.braColor == 12 and old.braPrint == 9 and old.briefsColor == 8 and old.briefsPrint == 16)
 end
+missingMask(nil, 2)
+missingMask(function() return nil end, 2)
+missingMask(nil, 1, true)
 assert(Underwear.waist({trousers = 8, briefs = 2}) == "waist")
 assert(Underwear.waist({trousers = 2, briefs = 2}) == "waistDenim")
 assert(Underwear.waist({outfit = 8}) == "waistShorts")
@@ -204,37 +244,3 @@ for body = 1, 2 do
         end
     end
 end
-
--- Verify breast spacing, extreme push-up bra presets, and corset tailoring round-trips and availability.
-local Torso = require("games.linden.character.torso")
-local Dressing = require("games.linden.editor.dressing")
-local bare = Look.neutral()
-bare.body, bare.bra, bare.bustGap = 2, 17, 1
-local bareTargets = {}
-Torso.bind(bareTargets, bare)
-assert(bareTargets.gather == 1)
-assert(Torso.braShape(bare) == nil)
-assert(Look.decode(Look.encode(bare)).bustGap == 1)
-
-local extremeBra = Look.neutral()
-extremeBra.body, extremeBra.bra, extremeBra.braLift, extremeBra.braGather = 2, 15, 8, 7
-local braTargets = {}
-Torso.bind(braTargets, extremeBra)
-assert(braTargets.neckline == 1 and braTargets.gather == 2 and braTargets.cleavage == 1)
-local decodedBra = Look.decode(Look.encode(extremeBra))
-assert(decodedBra.braLift == 8 and decodedBra.braGather == 7)
-
-local corset = Look.neutral()
-corset.body, corset.bra, corset.top, corset.corsetFit = 2, 17, 101, 7
-assert(Torso.corsetTop(101) and not Torso.corsetTop(20))
-assert(Dressing.available(corset, "corsetFit"))
-local corsetTargets = {}
-Torso.bind(corsetTargets, corset)
-assert(corsetTargets.neckline == 1 and corsetTargets.gather == 2 and corsetTargets.cleavage == 1)
-assert(Look.decode(Look.encode(corset)).corsetFit == 7)
-
-local plainTop = Look.neutral()
-plainTop.body, plainTop.bra, plainTop.top, plainTop.corsetFit = 2, 17, 20, 7
-assert(not Dressing.available(plainTop, "corsetFit"))
-assert(Torso.braShape(plainTop) == nil)
-

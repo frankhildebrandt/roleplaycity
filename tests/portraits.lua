@@ -20,11 +20,7 @@ assert(#list == 54, "Every variant needs a picture")
 
 local function plant(kind, variant, yaw, card)
     local g, form = Geometry.new(), Species.forms[kind][variant]
-    if card then
-        g:card(0, 0, 0, 10, yaw, Portraits.layer(form, variant))
-    else
-        Trees[kind](g, 0, 0, 0, {variant = variant, h = 10, yaw = yaw}, 0)
-    end
+    Trees[kind](g, 0, 0, 0, {variant = variant, h = 10, yaw = yaw}, card and 2 or 0)
     g:upload()
     return g
 end

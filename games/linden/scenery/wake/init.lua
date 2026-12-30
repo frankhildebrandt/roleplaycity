@@ -1,4 +1,5 @@
 local wheels = require("games.linden.scenery.wake.wheels")
+local tyres = require("games.linden.scenery.wake.tyres")
 local Exhaust = require("games.linden.scenery.wake.exhaust")
 local breath = require("games.linden.scenery.wake.breath")
 local Winter = require("games.linden.environment.winter")
@@ -19,8 +20,8 @@ function Wake:breathe(renderer, actors, avatars, eye, cold, dt)
     self.people = people
 end
 
--- Spray, dust and exhaust of the vehicles around the camera and the breath of people in the cold. Every client finds them
--- itself from what it already knows.
+-- Spray, dust, smoke and exhaust of the vehicles around the camera and the breath of people in the cold. Every client
+-- finds them itself from what it already knows.
 function Wake:update(renderer, world, actors, avatars, eye, time)
     local fleet, climate = world.vehicles, world.environment
     local dt = math.min(0.1, math.max(0, time - (self.time or time)))
@@ -33,7 +34,10 @@ function Wake:update(renderer, world, actors, avatars, eye, time)
     for id, car in pairs(fleet.list) do
         if (car.driver or car.speed ~= 0) and (car.x - eye.x)^2 + (car.z - eye.z)^2 < Wake.reach^2 then
             cars[id] = self.cars[id] or {}
-            wheels(cars[id], renderer, fleet, car, moisture, climate.snow or 0, car.driver and lamps or 0, dt)
+            if not car.tumbling then
+                wheels(cars[id], renderer, fleet, car, moisture, climate.snow or 0, car.driver and lamps or 0, dt)
+                tyres(cars[id], renderer, fleet, car, moisture, car.driver and lamps or 0, dt)
+            end
             Exhaust.puff(cars[id], renderer, fleet, car, chill, lamps, dt)
         end
     end

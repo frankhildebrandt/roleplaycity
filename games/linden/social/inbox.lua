@@ -1,4 +1,5 @@
 local Text = require("games.linden.social.text")
+local Closet = require("games.linden.closet")
 local Ink = require("games.linden.tattoos.service")
 local economy = require("games.linden.economy.inbox")
 local Inbox = {}
@@ -113,6 +114,7 @@ function Inbox:receive(data, environment)
     end
     if data:sub(1, 6) == "admin " then return require("games.linden.admin.inbox")(self, data:sub(7)) end
     if data:sub(1, 5) == "econ " then return economy(self, data:sub(6)) end
+    if data:sub(1, 7) == "closet " then return Closet.receive(self, data:sub(8)) end
     if Ink.receive(self, data) then return end
     self.stamp = environment and environment:at(clock.now()).stamp
     local action, detail = data:match("^(%a+) ?(.*)$")

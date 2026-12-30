@@ -143,7 +143,7 @@ for body = 1, 2 do
         if check(body, cut) then cropped = cropped + 1 end
     end
     assert(cropped == 16)
-    for cut = 173, 178 do assert(check(body, cut) == (Denim[cut].legs == true)) end
+    for _, cut in ipairs({173, 174, 175, 176, 177, 198}) do assert(check(body, cut) == (Denim[cut].legs == true)) end
     street(body)
     sheet(body, "front", function() end)
     sheet(body, "print", function(p, look, i)

@@ -1,9 +1,11 @@
 local Figure = require("games.linden.character.figure")
+local BodyHair = require("games.linden.character.body_hair")
 
 -- Cups follow each side, so their neckline never ends. The third fold step is the natural one.
 local Torso = {
     steps = 9, neutral = 4, contours = 5, folds = 5, natural = 3, cups = 1,
     sides = {"bustL", "bustR", "liftL", "liftR"},
+    spacious = {"bustGap"},
 }
 
 -- Old integer selections stay at the same physical position between finer stops.
@@ -146,10 +148,15 @@ function Torso.bind(targets, look)
         chosen[#chosen + 1] = ("b%.2f,%.2f,%.2f,%.2f"):format(lift, push, gather, cleavage)
     end
     targets.body, targets.fitKey = look.body, table.concat(chosen, ",")
+    -- Hair needs the triangles of skin and cloth. Meshes that keep them are cached separately.
+    targets.hairy = BodyHair.any(look)
+    if targets.hairy then targets.fitKey = targets.fitKey .. ":hairy" end
 end
 
 function Torso.key(body, name, shape, targets)
     local key = table.concat({body, name, shape or "", targets.fitKey or "", targets.opening or "", targets.headKey or ""}, ":")
+    -- Skin and cloth below a harness are gathered to its shape.
+    if targets.gathered then key = key .. ":harness" .. targets.gathered end
     return targets.picking and "studio:" .. key or key
 end
 

@@ -1,8 +1,10 @@
 # Lindenholm erkunden und erweitern
 
-**Tab** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen **Orte**, **Bauflächen**, **[RP-Orte](rp-orte.md)** und **Gebäude** wechseln. Mit **↑ ↓** wählst du einen Eintrag. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
+**Tab** öffnet die Inselkarte auf dem [Tablet](geraete.md). Du kannst einen Punkt anklicken oder mit **← →** zwischen **Orte**, **Gebäude**, **Bauflächen**, **[Sehenswürdigkeiten](ausflugsziele.md)** und **Unterhaltung** wechseln. Mit **↑ ↓** wählst du einen Eintrag. **Eingabe** führt die Schnellreise aus. Mit dem Mausrad über der Karte zoomst du, mit gedrückter linker Maustaste verschiebst du die Ansicht. **Leertaste** zeigt die ganze Insel. **Esc** oder **Tab** schließt die Karte. Zum Reisen zuerst aufstehen.
 
-Ein Standort aus einem Chat bleibt als rote Markierung erhalten. Die Karte nennt Entfernung und Himmelsrichtung. Die Schnellreise bringt dich zum nächstgelegenen Ankunftspunkt. Öffne mit **Tab** erneut die Karte, um die letzten Meter zu Fuß zurückzulegen. **Entfernen** oder eine andere Zielauswahl löscht die Markierung.
+Jede Insel hat ihre eigene Karte. **Q** zeigt Lindenholm, **E** zeigt Klint. Die Schnellreise bleibt auf der Insel, auf der du stehst. Auf die andere kommst du nur mit der [Fähre](#weitere-inseln).
+
+Ein Standort aus einem Chat bleibt als rote Markierung erhalten. Die Karte nennt Entfernung und Himmelsrichtung. Auf derselben Insel bringt dich die Schnellreise zum nächstgelegenen Ankunftspunkt. Öffne mit **Tab** erneut die Karte, um die letzten Meter zu Fuß zurückzulegen. **Entfernen** oder eine andere Zielauswahl löscht die Markierung.
 
 ![Inselkarte mit den zwölf Ankunftsorten und der Nord-Süd-Strecke](inselkarte.png)
 
@@ -16,7 +18,7 @@ Schmale, eingefasste Wege führen von den Bürgersteigen an die Haustüren. Bei 
 
 ## Gebäude auf Lindenholm
 
-Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
+Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **→**. Wählt in beiden Fenstern dasselbe Ziel. Ihr kommt nebeneinander vor dem Eingang an. Geht mit **W** hinein und setzt euch mit **E** auf freie Plätze. In engen Räumen wechselt **C** in die Ich-Perspektive.
 
 ![Die sechs Wohnziele auf der Tablet-Karte mit dem Gängeviertel als Ziel 25](gebaeude.png)
 
@@ -53,7 +55,7 @@ Am Lindenkai erreichst du den Reiter **Gebäude** direkt mit **Tab** und **←**
 
 In der **Wäscherei Wattfein** gegenüber dem Autohaus könnt ihr an der Theke Wäsche annehmen und ausgeben. Die Wagen lassen sich samt Ladung durch die Schiebetür zwischen Waschraum und Trockenraum tragen.
 
-Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **I → B → Vor Ort** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **K** die kostenlose Anprobe im Verkaufsraum und in der Umkleide. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
+Die **Glutmöwe** in der Färbergasse hat vier Pizzen zum Mitnehmen. Vor dem Holzofen öffnet **I → B → Vor Ort** den Warenkorb. Die Treppe zum Weinkeller liegt neben dem WC. Im **Zweitfaden** am Kanalweg öffnet **K** die [Kleiderständer](kleidung.md) im Verkaufsraum und in der Umkleide. Im Nähzimmer arbeitet der Schneider Nadelöhr. Wer hinter die Kulissen möchte, schaut im Lager beim Nähtisch nach.
 
 Die sechs Wohnziele sind für alle offen. Im **Möwenhof** führen der Laubengang und farbige Briefkästen zu vier Zweizimmerwohnungen. Die **Lotsenreihe** besteht aus drei unterschiedlich eingerichteten Reihenhäusern. Im **Zwillingshaus** hat jede Doppelhaushälfte ihren eigenen Eingang. **Deichhaus** und **Küstenvilla** sind Einfamilienhäuser. Im **Gängeviertel** führen enge Durchgänge zur alten Seilerei und in den Zinkhof. Dort könnt ihr euch zum Gang-RP verabreden. Die Einrichtung gehört zum Haus. Preisangaben dienen dem Rollenspiel. Die Häuser lassen sich weder mieten noch kaufen.
 
@@ -119,7 +121,7 @@ Acht ebene Flächen mit zusammen 106.576 m² sind mit Pfosten markiert. Die Nutz
 ## Warum der Weltplan in Lua liegt
 
 - **Laden**. Lua legt Straßen, Gebäude, Grundstücke und Regeln fest. Räumliche [Indizes](../engine/world/buckets.lua) gruppieren Objekte nach Standort. Der Server liest die Objektbeschreibungen samt Kollisionsboxen. Er braucht weder eine Grafikkarte noch die Textur- und Dreiecksdaten der Modelle.
-- **Gehen**. Client und Server bestimmen die Bodenhöhe aus denselben Dreiecken auf einem 2-m-Raster. Der Server testet in kleinen Schritten den Radius der Figur gegen nahe Hindernisse. Stimmen berücksichtigen den Höhenunterschied. Eine Schnellreise nennt eine bekannte ID. Der Server prüft Sitzstatus, Ziel und Platz für die Ankunft.
+- **Gehen**. Client und Server bestimmen die Bodenhöhe aus denselben Dreiecken auf einem 2-m-Raster. Der Server testet in kleinen Schritten den Radius der Figur gegen nahe Hindernisse. Stimmen berücksichtigen den Höhenunterschied. Eine Schnellreise nennt eine bekannte ID. Der Server prüft Insel, Sitzstatus, Ziel und Platz für die Ankunft.
 - **Darstellen**. Im Nahbereich bleiben je nach Einstellung bis zu 9 × 9 Kacheln zu je 48 m geladen. Bei Bewegung bereitet der Client die nächsten [Kacheln](../engine/client/tiles.lua) und den [Horizont](../games/linden/scenery/horizon.lua) in zwei getrennten Warteschlangen mit je etwa 3 ms Zeitbudget vor. Ein einzelner Aufbau darf länger dauern. Ein weiter Sprung lädt die neue Umgebung synchron. Berge bleiben über gröbere Flächen je nach Sichtweite bis etwa 2,2, 3,3 oder 4,3 km sichtbar.
 - **Zeichnen**. Lua fordert Netze und gruppierte Modellinstanzen an. Der native Renderer lässt weg, was außerhalb des Bildes liegt, und zeichnet den Rest von vorn nach hinten. Gleiche Modelle fasst er zusammen. Die Shader berechnen unter anderem [Materialien](grafik.md#materialien), Fahrbahnmarkierungen, Wasser, Licht und Nebel. Der [Objekt-Renderer](../engine/client/objects.lua) wählt die Detailstufe nach Abstand und Größe. Bei wiederholten Modellen teilt er Texturen und Netze innerhalb des geladenen Bereichs.
 
@@ -131,11 +133,11 @@ Die [Testszene](../tests/bench_objects.lua) stellt zehn Seehäuser und 100 bzw. 
 
 ## Weitere Inseln
 
-Vom Südhafen auf Lindenholm führt eine [Fußgängerfähre](../games/linden/klint/ferry.lua) nach Mist Wharf. Am landseitigen Rand der Schranke mit **E** übersetzen. Die Aktion versetzt die Figur serverseitig direkt an den gegenüberliegenden Anleger. Fahrzeuge bleiben zurück. Für Sandö ist westlich von Lindenholm weiterhin ein Gebiet um X −11.520 / Z −700 [reserviert](../games/linden/island/atlas.lua).
+Vom Südhafen auf Lindenholm führt eine [Fußgängerfähre](../games/linden/klint/ferry.lua) nach Mist Wharf. Am landseitigen Rand der Schranke mit **E** übersetzen. Die Aktion versetzt die Figur serverseitig direkt an den gegenüberliegenden Anleger. Fahrzeuge bleiben zurück. Einen anderen Reiseweg zwischen den Inseln gibt es nicht. Für Sandö ist westlich von Lindenholm weiterhin ein Gebiet um X −11.520 / Z −700 [reserviert](../games/linden/island/atlas.lua).
 
 ### Klint
 
-Die [Karte](../games/linden/map/klint.lua) zeigt fünf Inseln mit dreizehn Schnellreisezielen. Die älteren Straßen folgen den Buchten und Kaimauern. Nur die jüngeren Quartiere sind im 96-Meter-Raster gebaut. Der [Stadtplan](../games/linden/klint/plan.lua) enthält die Ziele und die Brücken. [Hafenumrisse und Straßen](../games/linden/klint/harbour.lua) bestimmen auch die Grundstücke.
+Die [Karte](../games/linden/map/klint.lua) zeigt fünf Inseln mit dreizehn Orten, dazu Gebäude, Sehenswürdigkeiten und Unterhaltung. Die älteren Straßen folgen den Buchten und Kaimauern. Nur die jüngeren Quartiere sind im 96-Meter-Raster gebaut. Der [Stadtplan](../games/linden/klint/plan.lua) enthält die Ziele und die Brücken. [Hafenumrisse und Straßen](../games/linden/klint/harbour.lua) bestimmen auch die Grundstücke.
 
 - Auf der Hauptinsel liegen der Fähranleger Mist Wharf, die Ateliers der Press Lane, Gilt Terrace, Ravenmere Park und das Finanzviertel Crown Point.
 - Im Westen liegen Slate Row mit dem Rotlichtbezirk Ruby Alley und die Industrieanlagen von Cinder Works. Ashbank und Spindle Yard liegen am Ostufer.
@@ -147,7 +149,7 @@ An 18 Trennstellen schützen gelb-schwarze [Anpralldämpfer](../games/linden/kli
 
 Die Auffahrten liegen neben den [vier Fahrzeugen](../games/linden/vehicles/parking.lua). Unter der neun Meter hohen Fahrbahn bleiben die Querstraßen und die Ladengassen zugänglich. Der [Rundgang durch Klint](klint-orte.md) führt zu begehbaren Geschäften, Hotels, öffentlichen Gebäuden und den Dachterrassen am Wasser. Weitere [Ladenfronten](reklame.md) und die sechs Baustellen dienen als Kulisse.
 
-Auf der südlichen Aufschüttung von Ironhook liegt [Ironhook Field](../games/linden/klint/airport/airfield.lua) mit einer 540 m langen Startbahn, Rollwegen, Hangar und Vorfeld. Das Flugzeug und die Gepäckwagen sind Kulissen. Der öffentliche Kartenpunkt 13 endet vor dem [Terminal](../games/linden/klint/airport/terminal.lua). Neue Figuren starten am Flugzeug. Die grüne Markierung führt zur automatischen Vorfeldtür unter dem Vordach. Nach einem Reset beginnt die Figur wie bisher in der Ankunftshalle. Am Gepäckband liegen Duty Free, Geldautomat und Toiletten. Hinter der Glaswand führt der gelbe Weg zu zwei Einzelbüros und zur Gruppenabfertigung. Am Schalter Clearance erteilt das [Team](teamrechte.md#einreise-in-ironhook-field) die Einreisefreigabe. Die Schleuse neben Interview 01 führt in die öffentliche Wartehalle mit Information, Gastronomie und Toiletten. Die Boutique Cutler & Pike liegt im Duty Free. Bei der Inselbank, den Telefonen in der Wartehalle und dem Taxistand stehen Zigarettenautomaten. Direkt davor öffnet **I**, dann **B** die sechs Sorten. Eine 20er-Packung kostet 8,00 EUR und lässt sich bar oder mit Karte bezahlen.
+Auf der südlichen Aufschüttung von Ironhook liegt [Ironhook Field](../games/linden/klint/airport/airfield.lua) mit einer 540 m langen Startbahn, Rollwegen, Hangar und Vorfeld. Das Flugzeug und die Gepäckwagen sind Kulissen. Der öffentliche Kartenpunkt **Ironhook Field** endet vor dem [Terminal](../games/linden/klint/airport/terminal.lua). Neue Figuren starten am Flugzeug. Die grüne Markierung führt zur automatischen Vorfeldtür unter dem Vordach. Nach einem Reset beginnt die Figur wie bisher in der Ankunftshalle. Am Gepäckband liegen Duty Free, Geldautomat und Toiletten. Hinter der Glaswand führt der gelbe Weg zu zwei Einzelbüros und zur Gruppenabfertigung. Am Schalter Clearance erteilt das [Team](teamrechte.md#einreise-in-ironhook-field) die Einreisefreigabe. Die Schleuse neben Interview 01 führt in die öffentliche Wartehalle mit Information, Gastronomie und Toiletten. Die Boutique Cutler & Pike liegt im Duty Free. Bei der Inselbank, den Telefonen in der Wartehalle und dem Taxistand stehen Zigarettenautomaten. Direkt davor öffnet **I**, dann **B** die sechs Sorten. Eine 20er-Packung kostet 8,00 EUR und lässt sich bar oder mit Karte bezahlen.
 
 Rechts vom Hauptausgang liegen der Schalter von Airport Police und der Dienstflur mit Büro, Umkleide, Waffenkammer und Verhörzimmer. Das Verhörzimmer hat einen eigenen Zugang aus dem Zellentrakt. Der markierte Weg führt von der Aufnahme an den Schließfächern vorbei zu den fünf Zellen. In der Abfertigung trennt eine Schranke mit eigenem Tresen die Polizeizugänge vom Wartebereich.
 

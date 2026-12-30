@@ -50,7 +50,7 @@ function Panel.layout(picker, l)
     l.next = rect(l.x + width - l.previous.w, l.previous.y, l.previous.w, nav)
     local space = l.previous.y - top
     local columns = width < 290 and 2 or 3
-    if picker.print or picker.motif or picker.palette then columns = 3 end
+    if picker.print or picker.motif or picker.palette or picker.material then columns = 3 end
     local rows = math.max(1, math.min(3, math.floor(space / (small and 91 or 141))))
     picker.columns, picker.capacity = columns, columns * rows
     picker.first = 1 + math.floor((picker.first - 1) / picker.capacity) * picker.capacity
@@ -80,18 +80,6 @@ local function cards(picker, l, fonts, renderer, size)
         overlay.rect(r.x, r.y, r.w, r.h, 9, selected and mint or hot and 0x678982 or border)
         overlay.rect(r.x+2, r.y+2, r.w-4, r.h-4, 8, selected and 0x244643 or 0x1c333a)
         Tiles.draw(picker, renderer, r.image, id, visible)
-        if picker.shop and id ~= picker.empty then
-            local owned = picker:status(id) == "Im Schrank"
-            local w = owned and 18 or 34
-            local x, y = r.image.x + 3, r.image.y + 3
-            overlay.rect(x, y, w, 18, 5, 0xee11232a)
-            if owned then
-                overlay.line(x+4, y+9, x+8, y+13, 2, mint)
-                overlay.line(x+8, y+13, x+14, y+5, 2, mint)
-            else
-                label(fonts.bold, "Neu", x+w/2, y+9, 12, 0xffc399, w-5, "center")
-            end
-        end
         local text = picker.catalogue.labels[id]
         local cy = (r.y + r.h + r.image.y + r.image.h) / 2
         label(fonts.bold, text, r.cx, cy, size - 1, selected and mint or paper, r.w - 12, "center")
@@ -114,19 +102,15 @@ end
 function Panel.draw(picker, l, fonts, renderer)
     local size, title = l.compact and 14 or 17, l.compact and 21 or 32
     local cat, reset = picker.catalogue, l.reset
-    local place = Slots.entry(cat.field)
-    local garment = place and place.garment
     local id = picker:chosen()
     local brand = Garments.brands[cat.field] and Garments.brands[cat.field][id]
     local note = cat.labels[id]
-    for _, detail in ipairs({picker:status(id) or false, brand or false}) do
-        if detail then note = note .. "   ·   " .. detail end
-    end
+    if brand then note = note .. "   ·   " .. brand end
     local width = reset.x - l.x - 10
     label(fonts.serif, cat.title, l.x, l.titleY - (l.compact and 8 or 12), title, paper, width)
     label(fonts.bold, note, l.x, l.titleY + (l.compact and 11 or 17), size-1, mint, width)
     if id ~= picker.empty then
-        local clear = not picker.role and garment and "Ablegen" or "Original"
+        local clear = not picker.role and Slots.garment(cat.field) and "Ablegen" or "Original"
         UI.button(fonts.bold, reset, "R   " .. clear, false, l.compact)
     end
     switch(fonts.bold, l.arrangements, size-1)
@@ -144,7 +128,7 @@ function Panel.draw(picker, l, fonts, renderer)
     label(fonts.body, count, l.x + l.size / 2, l.next.cy, size, soft, l.size - 2*l.next.w, "center")
     overlay.rect(l.x, l.footer, l.size, 1, 0, border)
     UI.button(fonts.bold, l.cancel, "Zurück", false, l.compact)
-    UI.button(fonts.bold, l.save, (picker.role or garment) and "Anziehen" or "Auswählen", true, l.compact)
+    UI.button(fonts.bold, l.save, (picker.role or Slots.garment(cat.field)) and "Anziehen" or "Auswählen", true, l.compact)
 end
 
 return Panel

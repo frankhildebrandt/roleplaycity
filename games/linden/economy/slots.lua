@@ -2,13 +2,23 @@ local Bags = require("games.linden.economy.bags")
 local Goods = require("games.linden.economy.goods")
 local Space = require("games.linden.economy.space")
 local Slots = {keys = 8}
+assert(#Goods <= 52, "Extend the alphabet of saved positions")
 local containers = {"pocket", "pack", "locker"}
 Slots.bytes = 2 + Slots.keys
 for _, kind in ipairs(containers) do Slots.bytes = Slots.bytes + 2*Bags[kind].columns end
 
+-- Upper case names the first 26 articles, lower case the next 26.
+local function letter(index)
+    return string.char(index <= 26 and 64 + index or 70 + index)
+end
+
+local function article(byte)
+    if byte then return Goods[byte > 96 and byte - 70 or byte - 64] end
+end
+
 local function encode(row, size)
     local codes = {}
-    for i = 1, size do codes[i] = row[i] and string.char(64 + Goods[row[i]].index) or "0" end
+    for i = 1, size do codes[i] = row[i] and letter(Goods[row[i]].index) or "0" end
     return table.concat(codes)
 end
 
@@ -43,7 +53,7 @@ function Slots.read(e, code)
             local byte = code:byte(cursor)
             cursor = cursor + 1
             if byte ~= 48 then
-                local good = byte and Goods[byte - 64]
+                local good = article(byte)
                 if not good then return end
                 row[i] = good.id
             end

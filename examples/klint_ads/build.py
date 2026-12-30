@@ -1,20 +1,24 @@
-"""Build six interchangeable, wall-mounted Klint ad panels."""
+"""Build the interchangeable, wall-mounted Klint ad panels."""
 
 import argparse
 import sys
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from examples.finish import Finish
-from examples.klint_ads.boards import cutler, mercer
+from examples.klint_ads.boards import cutler, mercer, thornvane
+from examples.klint_ads.labels import LABELS, poster
 from examples.klint_ads.posters import langford, morrow, signal, vega
 from examples.klint_ads.press import weather
 from examples.restaurant.export import source
 from examples.restaurant.model import Model
 from objects.import_asset import import_asset
 
+PRINTS = {draw.__name__: draw for draw in (signal, morrow, langford, vega, mercer, cutler, thornvane)}
+PRINTS |= {key: partial(poster, key) for key in LABELS}
 FRAME, BOLT, BACK = "#444a4b", "#949897", "#25292d"
 
 
@@ -38,13 +42,16 @@ def panel(m, artwork, wide):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("keys", nargs="*", help="Prints to build. Defaults to all of them.")
     parser.add_argument("--work", type=Path, default=ROOT / "build/klint_ads")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     args.work.mkdir(exist_ok=True, parents=True)
-    for draw in (signal, morrow, langford, vega, mercer, cutler):
-        name = "klint_ad_" + draw.__name__
-        art = weather(draw(), seed=sum(map(ord, name)))
+    if unknown := set(args.keys) - PRINTS.keys():
+        parser.error(f"Unknown prints: {sorted(unknown)}")
+    for key in args.keys or PRINTS:
+        name = "klint_ad_" + key
+        art = weather(PRINTS[key](), seed=sum(map(ord, name)))
         art.save(args.work / f"{name}.png")
 
         levels = [Model(lod) for lod in range(3)]

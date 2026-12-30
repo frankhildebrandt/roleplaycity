@@ -33,6 +33,13 @@ Vector3 canopy(Vector3 normal, Vector3 local, unsigned char material) {
 Vector3 point(double x, double y, double z) {
     return {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
 }
+
+// The second texture coordinate of a plant. Shrubs, ferns and flowers add their height above the root, so whoever
+// brushes past can push them aside. Trees stand firm. Must match giving() in shaders/world.vs.
+float foliageMark(float height, float above) {
+    constexpr float tallestShrub = 2.4f, perMetre = 0.3f;
+    return height > tallestShrub ? foliage : foliage - perMetre * std::clamp(above, 0.0f, tallestShrub);
+}
 } // namespace
 
 void Geometry::clearPlants() {
@@ -100,14 +107,17 @@ bool Geometry::plant(Vector3 base, float height, float flexibility, int key, flo
 }
 
 // A picture of a plant on two triangles. The shader turns them around the root, so they carry the shape instead of a
-// normal: height, heading and the layer of the picture.
-void Geometry::card(Vector3 root, float height, float yaw, int layer) {
+// normal: height, heading and the layer of the picture. Their colour holds the crown for the shadow: how far it reaches
+// and where it is widest, both in heights of the tree.
+void Geometry::card(Vector3 root, float height, float yaw, int layer, float reach, float middle) {
     if (!(height > 0) || layer < 0) throw std::invalid_argument("Invalid card");
     uv.resize(vertices.size());
+    auto crown = ColorFromNormalized({reach, middle, 1, 1});
+    crown.a = 0x2f;
     for (Vector2 corner : {Vector2{0, 0}, {1, 0}, {1, 1}, {0, 0}, {1, 1}, {0, 1}}) {
         vertices.push_back({root.x, root.y + corner.y * height, root.z});
         normals.push_back({height, yaw, float(layer)});
-        colors.push_back({255, 255, 255, 0x2f});
+        colors.push_back(crown);
         uv.push_back(corner);
     }
     secondary.resize(vertices.size());
@@ -133,7 +143,7 @@ void Geometry::still() {
         }
         const float h = std::clamp(local.y, 0.0f, 1.0f);
         uv[i] = {root.base.x, root.base.z};
-        secondary[i] = {limit * h * h, -4.0f};
+        secondary[i] = {limit * h * h, foliageMark(root.height, vertices[i].y - root.base.y)};
     }
     root = {};
 }

@@ -1,52 +1,49 @@
 local Look = require("games.linden.character.look")
 local Outfit = require("games.linden.character.outfit")
-local Ownership = require("games.linden.character.ownership")
+local Closet = require("games.linden.closet")
+local Basics = require("games.linden.closet.basics")
 local Registration = require("games.linden.character.registration")
 local venue = require("games.linden.character.venues")
 local Economy = require("games.linden.economy.record")
 local Arrivals = require("games.linden.klint.airport.arrivals")
 local Characters = {}
 
--- Names, precise age, unlocks and reset permission only travel on the owner's reliable channel.
+-- Names, precise age and reset permission only travel on the owner's reliable channel.
 function Characters.packet(player, status)
     local reset = player.created and player.resetGranted and not player.resetUsed
-    return ("profile %s %s %s %d %d %s"):format(status, player.state.look, player.wardrobe,
+    return ("profile %s %s %d %d %s"):format(status, player.state.look,
         reset and 1 or 0, player.characterAge or 0, player.characterName or "-")
 end
 
 function Characters.parse(data)
-    local status, look, owned, grant, age, name = data:match("^profile (%a+) (%S+) (%S+) ([01]) (%d+) (.+)$")
-    if not Look.valid(look) or not Ownership.valid(owned) then return end
+    local status, look, grant, age, name = data:match("^profile (%a+) (%S+) ([01]) (%d+) (.+)$")
+    if not Look.valid(look) then return end
     age = tonumber(age)
     if age == 0 and name == "-" then
         name = nil
     elseif not Registration.valid(name, age) then
         return
     end
-    return {status = status, code = look, owned = owned, reset = grant == "1",
+    return {status = status, code = look, reset = grant == "1",
         age = age, name = name, created = name ~= nil}
 end
 
 function Characters.join(player)
     player.managed = true
-    player.wardrobe = player.wardrobe or Ownership.initial(player.state.look)
+    player.closet = player.closet or Closet.from(player.state.look)
 end
 
--- Validate the actual outer layer, including classic suits expanded by the wardrobe.
-local function fastened(look, owned)
-    if look.coatClosure ~= 2 then return true end
-    local pattern, slot, cut = Outfit.fastening(look)
-    return pattern ~= nil and (not owned or Ownership.has(owned, slot, cut))
+local function fastened(look)
+    return look.coatClosure ~= 2 or Outfit.fastening(look) ~= nil
 end
 
+-- Everything put on must hang in the player's own closet, wherever the player changes.
 function Characters.equip(player, code)
     if player.state.duty or not player.created or not Look.valid(code) then return false end
-    local site = venue(player)
-    local current, nextLook = Look.decode(player.state.look), Look.decode(code)
-    if not Ownership.accept(player.wardrobe, current, nextLook, site == "salon", site == "shop") then return false end
-    local owned = site == "shop" and Ownership.add(player.wardrobe, nextLook) or player.wardrobe
-    if not fastened(nextLook, owned) then return false end
-    player.wardrobe, player.state.look = owned, code
+    local before, after = Look.decode(player.state.look), Look.decode(code)
+    if not Closet.accepts(player.closet, before, after, venue(player) == "salon") then return false end
+    if not fastened(after) then return false end
+    player.state.look = code
     return true
 end
 
@@ -59,11 +56,13 @@ local function create(sim, player, action, age, look, name)
         return "denied"
     end
     if not Registration.valid(name, age) or not Look.valid(look) or not fastened(Look.decode(look)) then return "invalid" end
+    local closet = Basics.closet(look)
+    if not closet then return "invalid" end
     local fresh = sim.game.spawn(player.id, player.name)
     if not Arrivals.assign(sim, player, fresh) then return "busy" end
     fresh.economy = Economy.new(player.economy)
     fresh.created, fresh.characterAge, fresh.characterName = true, age, name
-    fresh.state.look, fresh.resetUsed = look, reset or player.resetUsed
+    fresh.state.look, fresh.closet, fresh.resetUsed = look, closet, reset or player.resetUsed
     Characters.join(fresh)
     fresh.teamRoles = player.teamRoles
     if sim.game.arrive then sim.game.arrive(sim.world, fresh, sim.players, player) end
@@ -88,10 +87,10 @@ function Characters.request(sim, player, data)
     if sim.tick < (player.nextEdit or 0) then return "busy" end
     player.nextEdit = sim.tick + 5
     if data:sub(1, 3) == "ch:" then
-        local before, owned = player.state.look, player.wardrobe
+        local before = player.state.look
         if not Characters.equip(player, data:sub(4)) then return "denied" end
         if sim.profiles and not sim.profiles:save(player) then
-            player.state.look, player.wardrobe = before, owned
+            player.state.look = before
             return "error"
         end
         return "saved"

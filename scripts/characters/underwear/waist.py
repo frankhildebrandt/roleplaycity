@@ -107,8 +107,8 @@ class Pattern:
         return fitted
 
 
-def export(block):
-    """Reuse the original texture corners down to the lining of each pair of trousers."""
+def bridges(block):
+    """Yield the abdomen fitted to each pair of trousers, down to its lining, with the original texture corners."""
     pattern = Pattern(block)
     piece = block.piece(block.legs)
     for level in (76, 43, 29, 21, 9):
@@ -117,5 +117,10 @@ def export(block):
     original = piece.values
     for name in CUTS:
         piece.values = original | pattern.fit(piece, name)
-        skin(piece, block.model, name, CLOTH)
+        yield name, piece
         piece.values = original
+
+
+def export(block):
+    for name, piece in bridges(block):
+        skin(piece, block.model, name, CLOTH)

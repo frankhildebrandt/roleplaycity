@@ -45,7 +45,7 @@ def shorts(block):
     piece.seam(v["rise"] - 40, 3)
     finish.skin(piece, block.model, "waist33")
     finish.skin(piece, block.model, "legs33", LEGS)
-    finish.garment(piece, block.model, "briefs33")
+    finish.garment(piece, block.model, "briefs33", elastic=True)
 
 
 def bake(model):

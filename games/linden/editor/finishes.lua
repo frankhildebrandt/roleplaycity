@@ -1,5 +1,7 @@
 local Collection = require("games.linden.character.collection")
+local Corvane = require("games.linden.character.corvane")
 local Dressing = require("games.linden.editor.dressing")
+local Harness = require("games.linden.character.harness")
 local Finishes = {}
 
 -- Index each tailored piece by its saved cut. The other fields are its colour, pattern and closure.
@@ -15,6 +17,18 @@ for _, file in ipairs({"tops", "corsets", "outer", "bottoms", "dresses", "shoes"
         assert(not pieces[slot][fields[slot]], name)
         pieces[slot][fields[slot]] = {occasion = occasion, fields = fields, slot = slot}
     end
+end
+
+for slot, cuts in pairs(Corvane.cuts) do
+    for cut, row in pairs(cuts) do
+        local fields = {[slot] = cut, [slot .. "Color"] = row.color, [slot .. "Print"] = row.print}
+        pieces[slot][cut] = {occasion = row.occasion, fields = fields, slot = slot}
+    end
+end
+
+pieces.harness = {}
+for cut, row in pairs(Harness.cuts) do
+    pieces.harness[cut] = {occasion = row[3], slot = "harness"}
 end
 
 local function piece(field, id)

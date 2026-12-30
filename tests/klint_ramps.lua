@@ -2,8 +2,9 @@ local Belt = require("games.linden.klint.expressway.belt")
 local Feeds = require("games.linden.klint.expressway.feeds")
 local Clover = require("games.linden.klint.expressway.clover")
 local Fleet = require("games.linden.vehicles")
-local drive = require("games.linden.vehicles.drive")
+local Drive = require("games.linden.vehicles.drive")
 local Chassis = require("games.linden.vehicles.chassis")
+local lock = require("tests.steer")
 
 -- Each entrance has its own exit on the opposite side of the same avenue.
 local function pairsAtGrade()
@@ -100,8 +101,8 @@ local function run(world,path,kind)
         local x,z = Chassis.point(car,0,car.spec.axle)
         local bearing = math.atan2(x-goal.x,z-goal.z)
         local angle = math.atan(4*car.spec.axle*math.sin(car.yaw-bearing)/distance(goal,x,z))
-        local steer = math.max(-1,math.min(1,angle/Chassis.lock(car.speed)))
-        drive(fleet,car,{right=steer,forward=car.speed<speed and 1 or 0,run=car.speed>speed+0.3},1/60)
+        local steer = math.max(-1,math.min(1,angle/lock(car)))
+        Drive.step(fleet,car,{right=steer,forward=car.speed<speed and 1 or car.speed>speed+0.3 and -1 or 0},1/60)
         if car.speed<=0 or math.abs(car.y-path[i].y)>0.6 then
             error(("%s blocked or off ramp at %.2f, %.2f"):format(car.spec.name,car.x,car.z))
         end

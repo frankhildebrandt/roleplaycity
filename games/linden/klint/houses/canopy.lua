@@ -13,7 +13,7 @@ return function(k,x,y,z,w,seed)
         local tint = i%2==0 and canvas+0xc2b99f or color
         k:tri(left,y,z,left,y-0.53,z+depth,right,y-0.53,z+depth,tint)
         k:tri(left,y,z,right,y-0.53,z+depth,right,y,z,tint)
-        k:panel((left+right)/2,y-0.64,z+depth,w/n,0.225,tint)
+        k:hem(y-0.53, function() k:panel((left+right)/2,y-0.64,z+depth,w/n,0.225,tint) end)
     end
     for s=-1,1,2 do
         local u = x+w*s/2

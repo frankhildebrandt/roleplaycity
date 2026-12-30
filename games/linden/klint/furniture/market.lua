@@ -18,7 +18,7 @@ local function canvas(k,width,tint)
             k:tri(a,2.38,0,b,2.16,z,b,2.38,0,color)
             k:tri(a,2.38,0,b,2.16,z,a,2.16,z,color)
             k:tri(a,2.38,0,b,2.38,0,b,2.16,z,color)
-            k:box(x,2.074,z,step,0.18,0.029,color)
+            k:hem(2.16, function() k:box(x,2.074,z,step,0.18,0.029,color) end)
         end
     end
     for s = -1,1,2 do

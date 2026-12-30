@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Tailoring = require("games.linden.character.tailoring")
 local Pieces = require("games.linden.character.separates")
 local Tops = require("games.linden.character.tops")
+local Corvane = require("games.linden.character.corvane")
 local Bottoms = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -40,15 +41,17 @@ Bottoms.names = {
     [175] = "Zündfunke · Rissjeans",
     [176] = "Tiefgang · Baggy mit Boxershorts",
     [177] = "Picknick · Jeansmini mit Gürtel",
-    [178] = "Sperrstunde · Lederhose",
+    [198] = "Sperrstunde · Lederhose",
 }
 for _, item in ipairs(require("games.linden.character.klint.bottoms")) do
     local cut = item[3].bottom
     if cut then Bottoms.names[cut] = item[1] end
 end
 
+Corvane.extend("bottom", "name", Bottoms.names)
+
 local street = {[173] = "streetShorts", [174] = "streetJeans", [175] = "streetRipped",
-                [176] = "streetLow", [177] = "streetMini", [178] = "streetHide"}
+                [176] = "streetLow", [177] = "streetMini", [198] = "streetHide"}
 
 -- Shoulder pitch in radians at the seated contact between the hand and the visible thigh.
 local lapPitch = {
@@ -76,12 +79,18 @@ local cropped = {
     [160] = true, [161] = true, [162] = true, [163] = true, [172] = true,
 }
 
+Corvane.extend("bottom", "lapPitch", lapPitch)
+Corvane.extend("bottom", "cropped", cropped)
+
 -- The original shorts share their mesh numbers with two saved two-layer trousers.
 local function library(look, body, slot)
     local cut = look[slot]
     if street[cut] then return Tailoring.rig(look.body, "street-bottoms"), "street", cut end
     if slot == "shorts" and Pieces.over[cut] then
         return Tailoring.rig(look.body), slot, Pieces.over[cut]
+    end
+    if slot == "bottom" and Corvane.cuts.bottom[cut] then
+        return Tailoring.rig(look.body, Corvane.cuts.bottom[cut].pack), slot, cut
     end
     local name = body
     if cut >= 97 then name = "klint-" .. (1 + math.floor((cut - 97) / 19)) .. "-" .. body
@@ -118,11 +127,13 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     local back, shirt = targets.backEase, targets.underShirt
     targets.backEase = Bottoms.backEase(look)
     targets.underShirt = 1 - targets.backEase
-    targets.overWaist, targets.snugWaist = Tops.overWaist(look), Tops.snug(look)
+    targets.overWaist, targets.snugWaist, targets.trousers = Tops.overWaist(look), Tops.snug(look), true
     local color = Fabrics.palette[look[slot .. "Color"] or 1]
     local waist = shape .. targets.backEase .. (targets.overWaist and "flat" or targets.snugWaist and "snug" or "")
     local name = street[cut] or prefix .. cut
     local cloth = add(name, Fabrics.texture, 15, color, waist, rig)
+    targets.trousers = nil
+    parts.worn[slot] = cloth
     if cut == 173 then
         add(name .. "Pockets", Fabrics.texture, 15, 0xf6f3eb, waist, rig).variant = 1
     elseif cut == 176 or cut == 177 then
@@ -134,7 +145,7 @@ local function fit(look, add, parts, targets, animated, lowerSkin, over, covered
     end
     targets.backEase, targets.underShirt, targets.overWaist, targets.snugWaist = back, shirt, nil, nil
     cloth.variant = over and (look.shortsPrint or 1) or Tailoring.cloth(look, slot)
-    if street[cut] then cloth.variant = Fabrics.style(cloth.variant, cut == 178 and Fabrics.hide or 43) end
+    if street[cut] then cloth.variant = Fabrics.style(cloth.variant, cut == 198 and Fabrics.hide or 43) end
     if over and cut == 9 then cloth.variant = cloth.variant + Fabrics.finish.satin end
     if covered or not over and not cropped[cut] then return end
 

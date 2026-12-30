@@ -15,14 +15,14 @@ function Fixtures.new()
     }, Fixtures)
 end
 
-function Fixtures:draw(renderer, camera, objects, climate, avatars)
+function Fixtures:draw(renderer, camera, objects, climate, avatars, graphics)
     Signals.lenses(self.signals,renderer,camera.eye,climate.seconds)
     self.clerk:draw(renderer, camera.eye, climate.seconds, avatars)
     Baggage.draw(self.bags, renderer, camera.eye, climate.seconds)
     self.clocks:draw(renderer, camera, objects, climate)
     if objects and not camera.reflected then self.windows:draw(renderer, camera, objects.nearby or {}) end
     Glass.draw(self.mirrors,renderer,camera,objects and objects.placements)
-    self.sea:draw(renderer, camera, climate, avatars)
+    self.sea:draw(renderer, camera, climate, avatars, graphics and graphics.wakes)
 end
 
 return Fixtures

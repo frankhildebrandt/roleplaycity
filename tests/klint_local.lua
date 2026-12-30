@@ -23,7 +23,7 @@ local function drive(x, z, yaw, length)
                 :format(Plan.district(car.x, car.z), car.x, car.z, car.y))
         end
     end
-    assert(car.speed == 14 and car.damage == 0,car.speed)
+    assert(car.speed > 14 and car.damage == 0,car.speed)
     lanes, metres = lanes+1, metres+length
 end
 

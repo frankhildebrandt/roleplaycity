@@ -79,9 +79,9 @@ function Server:receive(id, channel, data)
             self.host:send(id, Protocol.events, true, "rejected")
         end
     elseif channel == Protocol.movement then
-        local move, ack = Protocol.readMove(data)
+        local move, ack, stamp = Protocol.readMove(data)
         if ack then player.snapshots:ack(ack) end
-        if move and (not player.managed or player.created) then sim:input(player, move) end
+        if move and (not player.managed or player.created) then sim:input(player, move, stamp) end
     elseif channel == Protocol.events then
         if self.characters and #data <= Protocol.requestLimit and (data:sub(1, 3) == "ch:" or data:sub(1, 6) == "start "
                 or data:sub(1, 6) == "reset ") then

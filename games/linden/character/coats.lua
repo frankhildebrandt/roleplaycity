@@ -4,6 +4,7 @@ local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local models = require("games.linden.brands.collections").coats.models
 local klint = require("games.linden.character.klint_coats")
+local Corvane = require("games.linden.character.corvane")
 local Coats = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -95,6 +96,17 @@ for _, item in ipairs(require("games.linden.character.klint.outer")) do
     sleeves[cut], short[cut] = pattern.sleeve, pattern.short
 end
 
+Corvane.extend("coat", "name", Coats.names)
+Corvane.extend("coat", "sleeve", sleeves)
+Corvane.extend("coat", "hood", hoods)
+Corvane.extend("coat", "raised", raised)
+Corvane.extend("coat", "short", short)
+
+-- A shirt keeps its full length where the jacket already ends above the waist.
+function Coats.cropped(look)
+    return short[look.coat] == true
+end
+
 -- The second angle keeps resting hands outside a flared skirt until the wearer sits down.
 function Coats.runRoom(look)
     local cut = look and look.coat
@@ -110,10 +122,14 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     local body, cut = bodies[look.body], look.coat
     if cut == 1 or not Coats.names[cut] then return end
     local closed = Coats.closed[cut]
-    if not closed and cut <= 22 then return Tailoring.outer(look, add, "coat") end
+    if not closed and cut <= 22 then return Tailoring.outer(look, add, parts, "coat") end
     local model = models[cut] or klint[cut]
     local pack = model and model.pack or (not closed and "open")
     local library = (pack and "coats-" .. pack .. "-" or "coats-") .. body
+    if Corvane.cuts.coat[cut] then
+        model = Corvane.cuts.coat[cut]
+        library = model.pack .. "-" .. body
+    end
     rigs[library] = rigs[library] or Rig.new("assets/characters/" .. library .. ".glb")
     local rig, shape = rigs[library], look.build .. look.fitness
     local piece = (closed and "coat" or "openCoat") .. cut
@@ -122,6 +138,7 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     if model and model.finish then coat.variant = coat.variant + Fabrics.finish[model.finish] end
     if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
     if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end
+    parts.worn.coat = coat
     if not closed then return end
     local name = "coatTrim" .. cut
     local key = Torso.key(body, name, shape, targets)

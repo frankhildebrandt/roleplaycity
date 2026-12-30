@@ -72,3 +72,29 @@ def cutler():
     type_at(d, (325, 245), "Cutler & Pike", 84, "#f0ddba", SERIF)
     type_at(d, (327, 348), "Ravenmere Park", 41, gold, ITALIC)
     return image
+
+
+def thornvane():
+    """A weathervane on a ridge, its arrow set against a low evening sun."""
+    ochre, cream, umber, ember = "#5f4a1e", "#f1e2b8", "#2d2413", "#c8823a"
+    image, d = stock(ochre, wide=True)
+    d.circle((842, 236), 171, ember)
+    for i, (rise, colour) in enumerate(((44, "#8a6a2c"), (25, "#4b3a18"), (0, umber))):
+        ridge = [(x, 438 + 17*i - rise*sin(x/91 + i*1.7) - 9*sin(x/23 + i)) for x in range(560, 1160, 8)]
+        d.polygon([(560, 504), *ridge, (1152, 504)], colour)
+    d.polygon([(560, 0), (560, 504), (592, 504), (614, 0)], ochre)
+    d.line((842, 172, 842, 452), cream, 13)
+    d.rectangle((797, 426, 887, 440), cream)
+    d.line((726, 186, 1004, 186), cream, 13)
+    for x in (690, 730):
+        for side in (-1, 1):
+            d.line((x + 42, 186, x, 186 + side*46), cream, 13)
+    d.polygon([(1033, 186), (974, 151), (988, 186), (974, 221)], cream)
+    d.line((783, 296, 901, 296), cream, 7)
+    for x in (783, 901):
+        d.circle((x, 296), 10, cream)
+    type_at(d, (303, 196), "Thornvane", 107, cream, SERIF)
+    d.line((94, 274, 512, 274), ember, 4)
+    type_at(d, (303, 327), "Bei jedem Wetter.", 43, cream, ITALIC)
+    type_at(d, (303, 418), "17   C H A I N   S T R E E T", 21, "#dcc58d")
+    return image

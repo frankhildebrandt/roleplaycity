@@ -1,4 +1,5 @@
 #include "recorder.hpp"
+#include "graphics/creases.hpp"
 #include <cstring>
 #include <stdexcept>
 
@@ -35,13 +36,16 @@ struct Costume {
     int surface;
     float soak;
     Sint32 cameraOwner;
-    alignas(16) Vector4 blend;
+    alignas(16) SkinZones zones;
+    Vector4 blend;
+    alignas(16) Vector2 folds;
 };
-static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 64 && offsetof(Costume, soak) == 36 &&
-              offsetof(Costume, cameraOwner) == 40);
+static_assert(sizeof(Paint) == 48 && sizeof(Costume) == 208 && offsetof(Costume, soak) == 36 &&
+              offsetof(Costume, cameraOwner) == 40 && offsetof(Costume, zones) == 48 && offsetof(Costume, folds) == 192);
 
 Program program(Layer layer, Program solid) {
     switch (layer) {
+    case Layer::mirrors: return Program::mirror;
     case Layer::foliage: return Program::canopy;
     case Layer::cards: return Program::card;
     case Layer::panes: return Program::pane;
@@ -52,6 +56,7 @@ Program program(Layer layer, Program solid) {
 MeshBuffer::Range range(Layer layer) {
     using Range = MeshBuffer::Range;
     switch (layer) {
+    case Layer::mirrors: return Range::mirrors;
     case Layer::foliage: return Range::foliage;
     case Layer::cards: return Range::cards;
     case Layer::panes: return Range::panes;
@@ -74,10 +79,14 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::background, color, true, true);
     pipelines.get(Program::world, color, true, true);
     pipelines.get(Program::canopy, color);
+    pipelines.get(Program::mirror, color);
     pipelines.get(Program::card, color);
     pipelines.get(Program::grass, color, true);
+    pipelines.get(Program::runoff, color, true, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
+    pipelines.get(Program::person, color, SDL_GPU_CULLMODE_FRONT);
+    pipelines.get(Program::person, color, SDL_GPU_CULLMODE_BACK);
     for (bool flag : {false, true}) {
         pipelines.get(Program::pane, color, flag, true);
         pipelines.get(Program::world, color, flag);
@@ -115,16 +124,18 @@ void Recorder::begin(SDL_GPURenderPass* next, Target format, Program mode, const
         vertex(2, Vector4{});
 }
 
-void Recorder::bind(Program shader, bool twoSided, bool translucent) {
-    auto* pipeline = pipelines.get(shader, target, twoSided, translucent);
+void Recorder::bind(Program shader, SDL_GPUCullMode cull, bool translucent) {
+    auto* pipeline = pipelines.get(shader, target, cull, translucent);
     if (active == pipeline) return;
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
     const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition ||
-                         shader == Program::card || shader == Program::grass || shader == Program::pane;
+                         shader == Program::card || shader == Program::grass || shader == Program::pane ||
+                         shader == Program::runoff || shader == Program::mirror;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
-        samplers.bind(pass, !scenery);
+        samplers.bind(pass, !scenery, shader == Program::card || shader == Program::transition);
+        if (scenery && shader != Program::grass) SDL_BindGPUVertexSamplers(pass, 0, &samplers.ground(), 1);
     }
 }
 
@@ -186,6 +197,10 @@ void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetn
     soak = wetness;
     const Palette palette{weights, pose.palette()};
     vertex(3, palette);
+    if (mode != Program::depth && frame.folds > 0) {
+        fragment(1, creases(pose));
+        world.surface = -1;
+    }
     if (!tracks()) return;
     const auto& last = trails.follow(pose, palette, model);
     vertex(2, last.palette);
@@ -193,19 +208,30 @@ void Recorder::pose(Pose& pose, const Matrix& model, Vector4 weights, float wetn
 }
 
 void Recorder::part(const MeshBuffer& mesh, Matrix transform, SDL_GPUTexture* texture, int kind, Vector4 tint,
-                    Vector4 detail, bool translucent, SDL_GPUTexture* patterns, Vector3 fabricMotion) {
+                    Vector4 detail, bool translucent, SDL_GPUTexture* patterns, const Fabric& fabric,
+                    const SkinZones& zones) {
     const bool depth = mode == Program::depth;
-    if (depth && translucent) return;
+    const bool openwork = kind == 15 && translucent;
+    if (depth && translucent && !openwork) return;
     const auto shader = kind == 0 ? (depth ? Program::rigidDepth : Program::rigid)
                                   : (depth ? Program::personDepth : Program::person);
-    bind(shader, kind != 0, translucent);
     world.surface = -1;
     const auto last = !tracks() ? transform : kind == 0 ? trails.follow(mesh, transform) : former;
-    vertex(1, Part{fabricMotion, kind, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
-    fragment(1, Costume{tint, detail, kind, soak, cameraOwner, blend});
-    samplers.diffuse(pass, texture);
-    if (patterns && !depth) samplers.patterns(pass, patterns);
-    mesh.draw(pass);
+    vertex(1, Part{fabric.motion, kind, detail, MatrixToFloatV(transform), MatrixToFloatV(last)});
+    fragment(2, Costume{tint, detail, kind, soak, cameraOwner, zones, blend, fabric.folds});
+    const auto draw = [&](SDL_GPUCullMode cull) {
+        bind(shader, cull, translucent && !openwork);
+        samplers.diffuse(pass, texture);
+        if (patterns && !depth) samplers.patterns(pass, patterns);
+        mesh.draw(pass);
+    };
+    // Blend the inside of a flared hem before the outside, keeping depth for opaque trims.
+    if (openwork && !depth) {
+        draw(SDL_GPU_CULLMODE_FRONT);
+        draw(SDL_GPU_CULLMODE_BACK);
+    } else {
+        draw(kind == 0 ? SDL_GPU_CULLMODE_BACK : SDL_GPU_CULLMODE_NONE);
+    }
 }
 
 void Recorder::grass(const Lawn& lawn, const Skylight& sky) {
@@ -217,9 +243,23 @@ void Recorder::grass(const Lawn& lawn, const Skylight& sky) {
         std::array<Vector4, 9> tiles;
     } const place{{sky.origin().x, sky.origin().y, sky.origin().z, 0}, lawn.tiles()};
     vertex(1, place);
-    const SDL_GPUTextureSamplerBinding maps[]{samplers.texels(lawn.texture()), samplers.texels(sky.fromAbove())};
-    SDL_BindGPUVertexSamplers(pass, 0, maps, 2);
+    const SDL_GPUTextureSamplerBinding maps[]{samplers.texels(lawn.texture()), samplers.texels(sky.fromAbove()),
+                                              samplers.ground()};
+    SDL_BindGPUVertexSamplers(pass, 0, maps, Uint32(std::size(maps)));
     SDL_DrawGPUPrimitives(pass, Lawn::vertices, Lawn::instances, 0, 0);
+    world.surface = -1;
+}
+
+// Rain that runs off the roofs in the map from above, see shaders/runoff.vs.
+void Recorder::runoff(const Skylight& sky) {
+    constexpr int across = 160, vertices = 24;
+    bind(Program::runoff, true, true);
+    world.surface = 13;
+    paint({});
+    vertex(1, Vector4{sky.origin().x, sky.origin().y, sky.origin().z, float(across)});
+    const auto map = samplers.texels(sky.fromAbove());
+    SDL_BindGPUVertexSamplers(pass, 0, &map, 1);
+    SDL_DrawGPUPrimitives(pass, vertices, across * across, 0, 0);
     world.surface = -1;
 }
 

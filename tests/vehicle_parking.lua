@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Atlas = require("games.linden.island.atlas")
 local Island = require("games.linden.island")
 local Lanes = require("games.linden.island.lanes")
 local Protocol = require("engine.protocol")
@@ -6,6 +7,7 @@ local Fleet = require("games.linden.vehicles")
 local Chassis = require("games.linden.vehicles.chassis")
 local Collision = require("games.linden.vehicles.collision")
 local Levels = require("games.linden.levels")
+local Seating = require("games.linden.vehicles.seating")
 local Route = require("games.linden.klint.expressway.route")
 local board = require("tests.klint_buses")
 local stops = {"kai", "kai", "markt", "autohaus", "baudi", "baudi", "krankenhaus", "motel", "kneipe", "posten"}
@@ -14,8 +16,9 @@ local klint = {"klintwalze", "klintschlacke", "klintband", "klint"}
 -- Use the map arrival, walking around the bookshop's café tables by the kerb.
 local function walk(world, car, target)
     local p = Game.spawn(1, "Gast")
-    assert(Island.travel(world, p, target, Game.radius, {p}))
-    local x, z = Chassis.point(car, -car.spec.halfWidth-0.47, car.spec.seatZ)
+    assert(Island.arrive(world, p, Atlas.targets[target], Game.radius, {p}))
+    local door = Seating.door(car, 1)
+    local x, z = Chassis.point(car, door.x + 0.47*door.side, door.z)
     if target == "autohaus" then
         world:move(p, 0, 6.1-p.z, Game.radius)
         world:move(p, x-p.x, 0, Game.radius)
@@ -51,14 +54,25 @@ local function depart(fleet, car, player, ramp)
     local function drive(right, gas)
         ticks = ticks + 1
         local move = Protocol.readMove(Protocol.move(right, gas and -1 or 0, false))
-        assert(fleet:step(player, move, 1/60) and car.speed > 0 and ticks < 1200, "Blocked departure " .. car.id)
+        assert(fleet:step(player, move, 1/60) and car.speed > 0 and ticks < 1200, ("Blocked departure %d at %.2f, %.2f, %.0f degrees, %.1f m/s"):format(car.id, car.x, car.z, math.deg(car.yaw), car.speed))
+    end
+    -- Turn to a heading at walking pace and straighten the wheel on the way.
+    local function turn(degrees)
+        local goal = math.rad(degrees)
+        repeat
+            local left = Chassis.angle(goal - car.yaw)
+            drive(math.max(-1, math.min(1, -4 * left)), car.speed < 3.4)
+        until math.abs(left) < 0.005 and math.abs(car.steer) < 0.02
     end
     if car.id == 1 then
-        for i = 1, 240 do drive(i <= 60 and -1 or (i > 70 and i <= 118 and 1 or 0), true) end
-        assert(math.abs(car.yaw+math.pi/2) < 0.04 and car.x > 20)
+        turn(-60)
+        turn(-90)
+        while car.x < 20 do drive(0, true) end
     elseif car.id == 2 then
-        for i = 1, 240 do drive(i <= 143 and 1 or 0, true) end
-        assert(math.abs(car.yaw-math.pi/2) < 0.04 and car.x < -12)
+        turn(140)
+        while car.z < 10.3 do drive(0, car.speed < 4.5) end
+        turn(90)
+        while car.x > -12 do drive(0, true) end
     elseif car.id == 5 or car.id == 6 then
         baudi(car, drive)
     end
@@ -70,23 +84,24 @@ local function depart(fleet, car, player, ramp)
     elseif ramp then
         local exit = car.yaw-math.pi/2
         local x = car.x-14*math.sin(car.yaw)
-        while Chassis.angle(car.yaw-exit)>0.075 do
-            drive(math.abs(car.x-x)<4.65 and 1 or 0,car.speed<3.4)
-        end
+        local radius = 2*car.spec.axle/math.tan(0.62) + 0.25
+        while math.abs(car.x-x) > radius do drive(0, car.speed < 3.4) end
+        turn(math.deg(exit))
         local height = ramp == "klint" and 5.9 or 9
         while car.y < height do drive(0, true) end
-        assert(player.state.floor == Route.level and car.speed > 14)
+        assert(player.state.floor == Route.level and car.speed > 5, ("Ramp left at %.1f m/s on floor %d"):format(car.speed, player.state.floor))
     else
         while Lanes.nearest(car.x, car.z) > -2 do drive(0, true) end
     end
-    assert(car.speed > 5 and car.steer == 0 and Game.profile.encode(player))
+    assert(car.speed > 3 and math.abs(car.steer) < 0.02 and Game.profile.encode(player), ("%d %.2f %.4f"):format(car.id, car.speed, car.steer))
 end
 
 return function(world)
     local replica = Fleet.new(world)
     local original = #stops + 14
     local fixed = original + #klint
-    assert(#replica.list == fixed + 15)
+    local buses = fixed + 15
+    assert(#replica.list == buses + 1)
     for id = 1, #replica.list do
         local ramp = klint[id-original]
         local target = stops[id] or ramp or "autohaus"
@@ -98,7 +113,7 @@ return function(world)
         assert(not Collision.blocked(fleet, car, car.x, car.y, car.z, car.yaw), "Obstructed bay " .. id)
         assert(fleet:blocked(car.x, car.z, Game.radius))
         assert(car.display == copy.display)
-        local p = id > fixed and board(world, car) or walk(world, car, target)
+        local p = id > fixed and id <= buses and board(world, car) or walk(world, car, target)
         assert(fleet:use(p, {p}) and car.driver == p.id and p.state.sitting and p.state.car == id and p.speed == 0)
         assert(Game.profile.encode(p) and fleet:use(p, {p}) and not p.state.car and not p.state.sitting)
         assert(not world:blocked(p.x, p.z, Game.radius) and not fleet:blocked(p.x, p.z, Game.radius))

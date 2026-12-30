@@ -14,7 +14,8 @@ vec3 underside(vec3 ray, float dist) {
     vec3 deep = airColor(ray);
     vec2 a = texture(noiseMap, ground(0.057) + time * vec2(0.019, 0.006)).ra;
     vec2 b = texture(noiseMap, ground(0.124) + time * vec2(-0.013, -0.018)).ar;
-    vec3 ripple = normalize(ray + vec3(a.x-b.x, 0.0, a.y-b.y) * 0.30);
+    vec2 rings = rippleAt(position.xz, length(fwidth(position.xz))).xy;
+    vec3 ripple = normalize(ray + vec3(a.x-b.x, 0.0, a.y-b.y) * 0.30 + 0.5 * vec3(rings.x, 0.0, rings.y));
     float cone = smoothstep(0.57, 0.73, ripple.y);
     float flash = pow(max(0.0, dot(ripple, normalize(skySun.xyz + vec3(0.0, 0.54, 0.0)))), 38.0);
     vec3 light = domeLight * (0.74 + 0.36 * b.y) + sunLight * flash * daylight();

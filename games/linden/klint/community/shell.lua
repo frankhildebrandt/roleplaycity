@@ -60,6 +60,7 @@ end
 function Shell.draw(k,b,site)
     local h,half = site.height,site.half
     local skin,trim = site.design.skin,site.design.trim
+    local stone = site.design.stone or stone
     flats(k,b,h+0.2,skin)
     k:box(0,h+0.1,-b.d/2,b.w+0.35,0.26,b.d+0.35,stone)
     if k.detail>1 then

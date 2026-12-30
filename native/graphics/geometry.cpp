@@ -1,4 +1,5 @@
 #include "geometry.hpp"
+#include "crumple.hpp"
 #include "head_field.hpp"
 #include "smooth.hpp"
 #include "color.hpp"
@@ -46,6 +47,21 @@ void Geometry::wallUV(std::size_t first, float x, float y, float z, float w, flo
     }
 }
 
+void Geometry::joint(Vector3 center, float width, float depth, float darkness, float yaw) {
+    if (width <= 0 || depth <= 0) throw std::invalid_argument("A joint needs a length and a width");
+    const float turn = (yaw + (width > depth ? 0.0f : 90.0f)) * DEG2RAD;
+    const Vector3 along{std::cos(turn), 0, -std::sin(turn)}, across{-along.z, 0, along.x};
+    const float half = 0.5f * std::max(width, depth), thin = 0.5f * std::min(width, depth);
+    const auto shade = static_cast<unsigned char>(255 * std::clamp(darkness, 0.0f, 1.0f));
+    uv.resize(vertices.size());
+    secondary.resize(vertices.size());
+    for (const Vector2 corner : {Vector2{-1, 1}, {1, 1}, {1, -1}, {-1, 1}, {1, -1}, {-1, -1}}) {
+        vertex(center + along * (corner.x * half), across, Color{shade, shade, shade, 0x3e});
+        uv.push_back({corner.y, 0});
+        secondary.push_back({thin, -5});
+    }
+}
+
 void Geometry::windscreen(Vector3 pivot, float lean, float spacing, float reach) {
     const Vector3 up{0, std::cos(lean), std::sin(lean)}, outward{0, up.z, -up.y};
     uv.resize(vertices.size());
@@ -61,6 +77,128 @@ void Geometry::windscreen(Vector3 pivot, float lean, float spacing, float reach)
 void Geometry::smooth(float degrees, std::size_t from) {
     if (gridIndices.indexed()) throw std::invalid_argument("Smooth requires a triangle list");
     smooth::apply(vertices, normals, colors, degrees, from);
+}
+
+// Cut a triangle through the middle of one edge. The second half goes to the end of the list.
+void Geometry::halve(std::size_t triangle, int edge) {
+    const auto a = triangle + edge, b = triangle + (edge + 1) % 3, first = vertices.size();
+    const auto split = [&](auto& list, auto middle) {
+        for (std::size_t k = 0; k < 3; ++k) list.push_back(list[triangle + k]);
+        const auto value = middle(list[a], list[b]);
+        list[b] = value;
+        list[first + edge] = value;
+    };
+    split(vertices, [](Vector3 u, Vector3 v) { return (u + v) * 0.5f; });
+    split(normals, [](Vector3 u, Vector3 v) { return Vector3Normalize(u + v); });
+    split(colors, [](Color u, Color) { return u; });
+    if (uv.empty()) return;
+    split(uv, [](Vector2 u, Vector2 v) { return (u + v) * 0.5f; });
+    split(secondary, [](Vector2 u, Vector2 v) { return (u + v) * 0.5f; });
+}
+
+void Geometry::crumple(Vector3 center, Vector3 radius, Vector3 push) {
+    if (gridIndices.indexed()) throw std::invalid_argument("Crumple requires a triangle list");
+    if (radius.x <= 0 || radius.y <= 0 || radius.z <= 0) throw std::invalid_argument("Invalid dent");
+    const crumple::Dent dent{center, radius, push};
+    if (!uv.empty()) {
+        uv.resize(vertices.size());
+        secondary.resize(vertices.size());
+    }
+    for (std::size_t t = 0; t < vertices.size(); t += 3)
+        for (int edge = 0, cuts = 0; cuts < 12 && (edge = crumple::stiff(dent, &vertices[t])) < 3; ++cuts)
+            halve(t, edge);
+    for (std::size_t t = 0; t < vertices.size(); t += 3) {
+        bool moved = false;
+        for (auto i = t; i < t + 3; ++i) {
+            const auto place = crumple::bend(dent, vertices[i]);
+            moved = moved || Vector3DistanceSqr(place, vertices[i]) > 4e-6f;
+            vertices[i] = place;
+        }
+        const auto facing = Vector3CrossProduct(vertices[t + 1] - vertices[t], vertices[t + 2] - vertices[t]);
+        if (!moved || Vector3LengthSqr(facing) < 1e-14f) continue;
+        for (auto i = t; i < t + 3; ++i) normals[i] = Vector3Normalize(facing);
+    }
+}
+
+void Geometry::add(const cut::Piece& piece) {
+    for (std::size_t i = 2; i < piece.corners.size(); ++i)
+        for (const auto k : {std::size_t{0}, i - 1, i}) {
+            const auto& corner = piece.corners[k];
+            vertex(corner.point, corner.normal, corner.color);
+            uv.push_back(corner.uv);
+            secondary.push_back(corner.secondary);
+        }
+}
+
+// Only the painted skin gets a rim, panes and the lining inside do not.
+void Geometry::rim(const cut::Piece& piece, const cut::Shape& shape) {
+    const auto count = piece.corners.size();
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto &a = piece.corners[i], &b = piece.corners[(i + 1) % count];
+        if (!shape.rimmed(piece.seams[i]) || a.color.a != 0x3d || a.normal.x * shape.side < 0.3f) continue;
+        const auto c = shape.behind(b.point), d = shape.behind(a.point);
+        const auto facing = Vector3Normalize(Vector3CrossProduct(b.point - a.point, c - a.point));
+        for (const float way : {1.0f, -1.0f}) {
+            const auto wall = [&](Vector3 p) { return cut::Corner{p, facing * way, a.color, {}, {}}; };
+            cut::Piece strip{{wall(a.point), wall(b.point), wall(c), wall(d)}, {}};
+            if (way < 0) std::reverse(strip.corners.begin(), strip.corners.end());
+            add(strip);
+        }
+    }
+}
+
+// Close the gaps in front of a triangle that stays as it is.
+void Geometry::keep(std::size_t from, std::size_t to) {
+    if (from == to) return;
+    const auto shift = [&](auto& list) { std::copy_n(list.begin() + from, 3, list.begin() + to); };
+    shift(vertices);
+    shift(normals);
+    shift(colors);
+    shift(uv);
+    shift(secondary);
+}
+
+void Geometry::cut(Geometry& part, const cut::Shape& shape) {
+    if (gridIndices.indexed()) throw std::invalid_argument("A cut requires a triangle list");
+    for (auto* g : {this, &part}) {
+        g->uv.resize(g->vertices.size());
+        g->secondary.resize(g->vertices.size());
+    }
+    Geometry rest;
+    std::size_t kept = 0;
+    for (std::size_t t = 0; t < vertices.size(); t += 3) {
+        if (shape.misses(&vertices[t])) {
+            keep(t, kept);
+            kept += 3;
+            continue;
+        }
+        cut::Piece piece;
+        for (auto i = t; i < t + 3; ++i) {
+            piece.corners.push_back({vertices[i], normals[i], colors[i], uv[i], secondary[i]});
+            piece.seams.push_back(cut::none);
+        }
+        std::vector<cut::Piece> outside;
+        for (std::size_t side = 0; side <= shape.sides() && !piece.corners.empty(); ++side)
+            outside.push_back(cut::split(piece, shape, side));
+        if (piece.corners.size() < 3) {
+            keep(t, kept);
+            kept += 3;
+            continue;
+        }
+        for (const auto& scrap : outside) rest.add(scrap);
+        rest.rim(piece, shape);
+        part.add(piece);
+        part.rim(piece, shape);
+    }
+    const auto join = [&](auto& list, const auto& more) {
+        list.resize(kept);
+        list.insert(list.end(), more.begin(), more.end());
+    };
+    join(vertices, rest.vertices);
+    join(normals, rest.normals);
+    join(colors, rest.colors);
+    join(uv, rest.uv);
+    join(secondary, rest.secondary);
 }
 
 void Geometry::triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t rgb) {
@@ -236,6 +374,21 @@ void Geometry::drop(Vector3 place, Vector3 speed, float phase, float life, Color
     }
 }
 
+// A strip of running water. It lies between two points of the curb and as far beside them. The way counts the metres to
+// the drain at both ends and the share how much of the strip the water fills there, see shaders/runoff.glsl.
+void Geometry::stream(Vector3 from, Vector3 to, Vector2 across, Vector2 way, Vector2 share) {
+    const auto corner = [&](Vector3 place, float metres, float fill, float side) {
+        vertex({place.x + across.x * side, place.y, place.z + across.y * side}, {0, 1, 0},
+               ColorFromNormalized({std::clamp(fill, 0.0f, 1.0f), 0, 0, 1}));
+        uv.push_back({metres, side});
+        secondary.push_back({0, -60});
+    };
+    const auto start = [&](float side) { corner(from, way.x, share.x, side); };
+    const auto end = [&](float side) { corner(to, way.y, share.y, side); };
+    start(0), start(1), end(1);
+    start(0), end(1), end(0);
+}
+
 // Store a mark for every vertex from the first one on. The longest free piece widens the bounds.
 template <class Mark> void Geometry::hang(std::size_t first, Mark mark) {
     if (first >= vertices.size()) throw std::invalid_argument("No cloth to hang");
@@ -291,7 +444,7 @@ static uint32_t partitionLeaves(std::vector<uint32_t>& order, const std::vector<
                                 const std::vector<Vector2>& data) {
     return sendBack(order, colors.size(), [&](uint32_t vertex) {
         const auto tag = colors[vertex].a;
-        return (tag == 0x2c || tag == 0x2d) && data[vertex].y == -4.0f;
+        return (tag == 0x2c || tag == 0x2d) && isFoliage(data[vertex]);
     });
 }
 
@@ -300,12 +453,20 @@ static uint32_t partitionCards(std::vector<uint32_t>& order, const std::vector<C
     return sendBack(order, colors.size(), [&](uint32_t vertex) { return colors[vertex].a == 0x2f; });
 }
 
-// Clear panes blend over everything else. Most meshes have none and keep their order.
-static uint32_t partitionPanes(std::vector<uint32_t>& order, const std::vector<Color>& colors) {
-    const auto clear = [](Color color) { return color.a == 0x3e; };
-    if (std::none_of(colors.begin(), colors.end(), clear)) return 0;
-    return sendBack(order, colors.size(), [&](uint32_t vertex) { return clear(colors[vertex]); });
+// Most meshes have no triangles with such a tag and keep their order.
+template <class Test>
+static uint32_t partitionTags(std::vector<uint32_t>& order, const std::vector<Color>& colors, Test chosen) {
+    if (std::none_of(colors.begin(), colors.end(), [&](Color color) { return chosen(color.a); })) return 0;
+    return sendBack(order, colors.size(), [&](uint32_t vertex) { return chosen(colors[vertex].a); });
 }
+
+// Water, the sky and painted windows, see shaders/mirror_tags.glsl. The vertex shader still halves the tags of windows.
+static bool isMirror(uint8_t tag) {
+    return tag == 0x03 || (tag >= 0x06 && tag <= 0x0d) || tag == 0x15 || tag == 0x16 || (tag >= 0x19 && tag <= 0x1c);
+}
+
+// Clear panes blend over everything else.
+static bool isClear(uint8_t tag) { return tag == 0x3e; }
 #endif
 
 // Both backends copy the staging arrays before returning.
@@ -357,10 +518,12 @@ void Geometry::upload() {
     }
 #ifdef RPC_GPU
     auto order = gridIndices.finish(vertices.size());
+    const auto mirrors = partitionTags(order, colors, isMirror);
     const auto leaves = sway > 0 ? partitionLeaves(order, colors, secondary) : 0;
     const auto cards = sway > 0 ? partitionCards(order, colors) : 0;
-    const auto panes = partitionPanes(order, colors);
+    const auto panes = partitionTags(order, colors, isClear);
     buffer = rpc::gpu::MeshBuffer(gpu, {}, {}, order);
+    buffer.mirrors = mirrors;
     buffer.foliage = leaves;
     buffer.cards = cards;
     buffer.panes = panes;
@@ -400,15 +563,19 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("sheet", [](Geometry& g, std::size_t first, float top, float heading) {
         g.hem(first, top, heading, Cloth::sheet);
     });
-    shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer) {
-        g.card({x, y, z}, height, yaw, layer);
-    });
+    shape.set_function("card", [](Geometry& g, float x, float y, float z, float height, float yaw, int layer, float reach,
+                                  float middle) { g.card({x, y, z}, height, yaw, layer, reach, middle); });
     shape.set_function("grass", &Geometry::grass);
     shape.set_function("fern", &Geometry::fern);
     shape.set_function("clearPlants", &Geometry::clearPlants);
     shape.set_function("triangles", &Geometry::triangles);
     shape.set_function("vertexCount", &Geometry::vertexCount);
     shape.set_function("wallUV", &Geometry::wallUV);
+    // Place, the two sides on the floor, how much of its light it swallows, and a turn in degrees like that of a box.
+    shape.set_function("joint", [](Geometry& g, float x, float y, float z, float w, float d, float darkness,
+                                   sol::optional<float> yaw) {
+        g.joint({x, y, z}, w, d, darkness, yaw.value_or(0));
+    });
     shape.set_function("windscreen", [](Geometry& g, float x, float y, float z, float lean, float spacing, float reach) {
         g.windscreen({x, y, z}, lean, spacing, reach);
     });
@@ -418,11 +585,26 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("follow", [](Geometry& g, const HeadField& field, float x, float y, float z, float pitch) {
         g.follow(field, {x, y, z}, pitch);
     });
+    shape.set_function("crumple", [](Geometry& g, float x, float y, float z, float w, float h, float d, float dx,
+                                     float dy, float dz) { g.crumple({x, y, z}, {w, h, d}, {dx, dy, dz}); });
+    // The side, the depth of the inner plane at the lowest and the highest corner, then z, y and rim of each corner.
+    shape.set_function("cut", [](Geometry& g, Geometry& part, float side, float low, float high, sol::stack_table corners) {
+        std::vector<cut::Edge> outline(corners.size() / 3);
+        if (outline.size() < 3 || corners.size() % 3) throw std::invalid_argument("Invalid outline");
+        int i = 1;
+        for (auto& corner : outline) {
+            corner.z = corners.raw_get<float>(i++);
+            corner.y = corners.raw_get<float>(i++);
+            corner.rim = corners.raw_get<float>(i++) > 0;
+        }
+        g.cut(part, {side, low, high, std::move(outline)});
+    });
     shape.set_function("particle", &Geometry::particle);
-    // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover.
+    // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover. The last
+    // argument stops the water when the rain is over.
     shape.set_function("drop", [](Geometry& g, float x, float y, float z, float dx, float dy, float dz, float phase,
-                                  float life, float width, float spread, float cover) {
-        g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, 0, cover));
+                                  float life, float width, float spread, float cover, sol::optional<bool> rain) {
+        g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, rain.value_or(false) ? 0.25f : 0, cover));
     });
     // Something light that sinks onto this place and slides on over ground that rises with the way. Kind and phase go
     // with it, see shaders/drift.glsl.
@@ -430,10 +612,15 @@ void bindGeometry(sol::state& lua) {
                                    float phase, int kind, uint32_t paint) {
         g.drop({x, y, z}, {fall, run, rise}, phase, 100.0f * static_cast<float>(kind), color(0xff000000 | paint));
     });
+    // Two points of the curb, the way across the gutter, metres to the drain and the share of water at both points.
+    shape.set_function("stream", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz, float ax,
+                                    float az, float way, float end, float share, float last) {
+        g.stream({x, y, z}, {tx, ty, tz}, {ax, az}, {way, end}, {share, last});
+    });
     // A wave on level water that grows to this radius within its life.
     shape.set_function("ripple", [](Geometry& g, float x, float y, float z, float phase, float life, float radius,
-                                    float cover) {
-        g.drop({x, y, z}, {0, 1, 0}, phase, life, look(radius / 2, 0, 1, cover));
+                                    float cover, sol::optional<bool> rain) {
+        g.drop({x, y, z}, {0, 1, 0}, phase, life, look(radius / 2, 0, rain.value_or(false) ? 0.75f : 1, cover));
     });
     shape.set_function(
         "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values,

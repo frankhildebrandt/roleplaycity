@@ -19,7 +19,7 @@ Am Eingang zum Hinterhof von **20 East Cut Avenue** geht es zur Musikbar Side B.
 
 ## Geschäfte und Werkstätten
 
-- **Chain Street** verbindet Slate Cuts in Haus 7, das Autohaus in Haus 11, Vellum Bridal in Haus 19 und den Juwelier Alder & Vale in Haus 21. Den zweiten Friseur Brass Comb findest du in 15 Pilot Avenue.
+- **Chain Street** verbindet Slate Cuts in Haus 7, das Autohaus in Haus 11, [Thornbuckle](thornbuckle.md) mit Korsagen, Harnessen und Ledermode in Haus 15, Vellum Bridal in Haus 19, den Juwelier Alder & Vale in Haus 21 und das Wäschehaus [Corvane](corvane.md) in Haus 25. Den zweiten Friseur Brass Comb findest du in 15 Pilot Avenue.
 - **31 East Cut Avenue** führt über die Treppe hinunter ins Tattoo-Studio Drypoint. Ironmark liegt in 5 Civic Avenue und Threadline in 23 Blackwater Boulevard.
 - Am **Blackwater Boulevard** liegen Abschlepphof und Schrottplatz in Haus 1 und 2, die Werkstatt Grant Tire in Haus 10 und das Autohaus Lindenholm in Haus 20. Tiefgang 12 in 23 Pilot Avenue ist auf Tuning ausgelegt.
 - Die Rook-Märkte haben je nach Viertel unterschiedliche Waren. Die [Tankstellen](tankstellen.md) bieten auch Ladeplätze. Unter dem Crosscut Expressway öffnen die Verkaufsstände zur Fahrgasse.

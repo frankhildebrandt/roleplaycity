@@ -9,9 +9,8 @@
 
 Molenbruch ist die fiktive Schmuckwerkstatt dieser Runde. Die Brillen kommen
 aus den vier [Lindenholmer Optikwerkstätten](brillen.md). Mit **K** öffnest
-du im Modehaus die Anprobe, zum Beispiel bei **Wind und Wetter**.
-**Mitnehmen** kostet wie die übrige [Kleidung](wirtschaft.md#geld-und-zahlungen)
-**0 €**. Danach findest du die Stücke über **I** in deiner Garderobe.
+du im [Laden](kleidung.md#einkaufen) die Ständer. Nach dem Bezahlen findest du
+die Stücke über **I** in deinem Kleiderschrank.
 
 ## Was passt zu meiner Rolle?
 
@@ -65,7 +64,7 @@ Fotos, Fremdmodelle und reale Markenzeichen sind in den Spieldaten nicht enthalt
 - Die Halsstücke sitzen an `spine_03`. Der Verlauf richtet sich nach Rig, Körperbau, Fitness, Fülle und Halsausschnitt. Die Armbänder folgen dem jeweiligen Unterarm und der sichtbaren Manschette.
 - Jeder Finger hat seinen eigenen Platz. Die Ringanprobe blendet Handschuhe vorübergehend aus. An der bekleideten Hand gibt die Fassung dem Handschuh drei Millimeter zusätzlichen Radius.
 - Gleiche Passformen teilen sich ein Netz je Detailstufe. Ab vier Metern zeigen die Ketten einen vereinfachten Strang mit vollständigem Anhänger. Ringe werden ab vier Metern, die neuen Ketten ab zehn und Armbänder ab zwölf Metern ausgeblendet. Die vier Brillen nutzen zusammen mit den älteren Modellen denselben Materialatlas.
-- Die Werte 1 bis 4 der Schmuckplätze behalten ihre bisherigen Bits. Der [Codec](../games/linden/character/details.lua) liest für Hals, beide Handgelenke und die zehn Finger jeweils ein zusätzliches Bit aus dem gepackten Rest. Fehlt es, gilt null. Die [Besitzliste](../games/linden/character/ownership.lua) hat bereits acht Plätze je Feld. Bei den Brillen reichen die bestehenden sechs Bits.
+- Die Werte 1 bis 4 der Schmuckplätze behalten ihre bisherigen Bits. Der [Codec](../games/linden/character/details.lua) liest für Hals, beide Handgelenke und die zehn Finger jeweils ein zusätzliches Bit aus dem gepackten Rest. Fehlt es, gilt null. Gekaufter Schmuck liegt als eigenes [Stück](kleidung.md#für-entwickler) im Kleiderschrank. Bei den Brillen reichen die bestehenden sechs Bits.
 
 ## Reproduzieren
 

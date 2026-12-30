@@ -104,7 +104,8 @@ void coat(int layer, bool bent, inout vec3 color, inout Finish finish) {
     color *= 1.0 + 0.24 * (noiseOn(face, 0.053).r - 0.5);
 }
 
-// The generated relief already encodes gaps between leaves. Fade small gaps before they alias.
+// The generated relief already encodes gaps between leaves. Farther away they would alias, so the corners of the triangles
+// give way to larger clumps, which also break up the flat light on each of them.
 void canopy(int layer, float distanceToEye, vec3 view, inout vec3 color, inout Finish finish) {
     // Project on the actual triangle, independently of the rounded crown lighting.
     Face face = faceOf(normalize(cross(stepX, stepY)), true);
@@ -116,8 +117,10 @@ void canopy(int layer, float distanceToEye, vec3 view, inout vec3 color, inout F
     float opening = layer == LEAVES ? 0.37 + 0.19 * rim + 0.75 * corner : 0.115 + 0.064 * rim + 0.40 * corner;
     opening += (layer == LEAVES ? 0.35 : 0.22) * (group.r - 0.5);
     float fade = 1.0 - smoothstep(24.0, 89.0, distanceToEye);
-    if (leaves.height < opening * fade) discard;
+    float clumps = (1.0 - fade) * (1.0 - smoothstep(120.0, 240.0, distanceToEye));
+    if (leaves.height < opening * fade || 0.9 * corner + 1.3 * (group.r - 0.5) > 1.0 - 0.45 * clumps) discard;
     apply(leaves, face, color, finish);
+    finish.normal = normalize(finish.normal + 0.8 * clumps * (group.rga - 0.5));
     color *= 0.91 + 0.25 * group.g;
 }
 

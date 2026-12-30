@@ -24,7 +24,7 @@ function Port.depot(k, b)
             k:panel(x, eave * 0.33, z + 0.12, gate - 0.43, eave * 0.646, Materials.iron + 0x677577)
             k:box(x, eave * 0.694, z + 0.27, gate + 0.47, 0.21, 0.81, blue)
             for s = -1, 1, 2 do
-                k:panel(s * (w / 2 + 0.05), eave * 0.67, i * d * 0.31, d * 0.24, 1.51, k.glass, true)
+                k:framed(s * (w / 2 + 0.05), eave * 0.67, i * d * 0.31, d * 0.24, 1.51, k.glass, true)
             end
         end
         if k.detail == 0 then

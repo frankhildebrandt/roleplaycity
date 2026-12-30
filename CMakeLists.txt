@@ -41,7 +41,7 @@ target_compile_definitions(roleplaycity-server PRIVATE RPC_DEDICATED)
 target_link_libraries(roleplaycity-server PRIVATE rpc-runtime)
 
 enable_testing()
-foreach(suite protocol network capacity profiles economy rigid synchrony sync.resume tattoos admin influence diving packages photos)
+foreach(suite protocol network capacity profiles economy combat rigid synchrony sync.resume tattoos admin influence diving packages photos closet closet_shops)
     add_test(NAME server-${suite} COMMAND roleplaycity-server test ${suite})
     set_tests_properties(server-${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -109,12 +109,16 @@ add_executable(roleplaycity
     native/graphics/lamp_shadows.cpp
     native/graphics/lamps.cpp
     native/graphics/rig.cpp
+    native/graphics/creases.cpp
     native/graphics/tattoos.cpp
     native/graphics/ink_mesh.cpp
     native/graphics/ink_pick.cpp
     native/graphics/ink_canvas.cpp
     native/graphics/ink_loader.cpp
+    native/graphics/applique.cpp
+    native/graphics/sheer_map.cpp
     native/graphics/skin_mesh.cpp
+    native/graphics/body_hair.cpp
 )
 include(cmake/renderer.cmake)
 target_compile_definitions(roleplaycity PRIVATE RPC_EXECUTABLE="$<TARGET_FILE_NAME:roleplaycity>")
@@ -133,15 +137,15 @@ include(cmake/launcher.cmake)
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
               venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity face editor motion steering animation_turns idle playback audio sound network contacts phone capacity
-              look lookout activation corners nature lawn drift marks wake heat fountains materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
+              look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
-              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
+              baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards body_hair
               hair_motion wetness prop_catalog gestures
-              avenue_crowns sea swell gardens alleys influence summer
-              neighbours collection klint_fashion klint_outer
+              avenue_crowns sea swell gardens alleys influence combat summer
+              neighbours closet closet_shops zones collection klint_fashion klint_outer cloth_choice
               outfit_layers separates wardrobe_fit workwear
               stege swimwear diving
-              mascots skirts belts armwear headwear masks eyewear nightlife tops_night bottoms_night
+              mascots skirts crossing belts harness armwear headwear masks eyewear nightlife tops_night bottoms_night
               dresses stockings stockings_wardrobe fabrics underwear tops costumes bottoms coats coat_closure
               windows coastline traces inselgut moewenhof eigenheim lotsenreihe gaengeviertel
               lichtflut speicher waescherei pizzeria zweitfaden
@@ -158,6 +162,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               drivetrain
               grime
               wipers
+              blinkers
               roles
               kaje
               revier_details
@@ -165,7 +170,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               spatial
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
-              rest vehicles interactions occupants ragdoll dynamics replication)
+              rest vehicles vehicle_dynamics vehicle_chase vehicle_rollover passengers car_doors gamepad tuning_parts forecast interactions occupants ragdoll dynamics replication)
     add_test(NAME ${suite} COMMAND roleplaycity test ${suite})
     set_tests_properties(${suite} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
@@ -178,5 +183,5 @@ foreach(body 1 2)
 endforeach()
 set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
                      PROPERTIES TIMEOUT 240 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
+set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes underwear coats PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

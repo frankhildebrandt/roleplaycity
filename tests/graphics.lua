@@ -1,5 +1,16 @@
+if arg[2] == "boarding" then return require("tests.boarding_graphics") end
+if arg[2] == "doors" then return require("tests.doors_graphics") end
+if arg[2] == "underboob" then return require("tests.underboob_graphics") end
+if arg[2] == "harness" then return require("tests.harness_graphics") end
+if arg[2] == "lining" then return require("tests.sheer_lining") end
+if arg[2] == "corvane" then return require("tests.corvane_gallery") end
+if arg[2] == "sheer" then return require("tests.sheer_graphics") end
 if arg[2] == "streetwear" then return require("tests.streetwear_graphics") end
+if arg[2] == "tailor_zones" then return require("tests.zones_graphics") end
+if arg[2] == "appliques" then return require("tests.applique_graphics") end
+if arg[2] == "sets" then return require("tests.sets_graphics") end
 if arg[2] == "loading" then return require("tests.loading_graphics") end
+if arg[2] == "passengers" then return require("tests.passengers_graphics") end
 if arg[2] == "klint_fashion" then return require("tests.klint_fashion_graphics") end
 if arg[2] == "klint_cloth" then return require("tests.klint_cloth_graphics") end
 if arg[2] == "klint_map" then return require("tests.klint_map_graphics") end
@@ -52,6 +63,8 @@ if arg[2] == "closure" then return require("tests.coat_closure_graphics") end
 if arg[2] == "coats" then return require("tests.coats_graphics") end
 if arg[2] == "swimwear" then return require("tests.swimwear_graphics") end
 if arg[2] == "costumes" then return require("tests.costumes_graphics") end
+if arg[2] == "body_hair" then return require("tests.body_hair_graphics") end
+if arg[2] == "body_hair_cost" then return require("tests.body_hair_cost") end
 if arg[2] == "underwear" then return require("tests.underwear_graphics") end
 if arg[2] == "briefs" then return require("tests.briefs_graphics") end
 if arg[2] == "shadows" then return require("tests.shadow_origin") end
@@ -63,7 +76,9 @@ if arg[2] == "focus" then return require("tests.focus") end
 if arg[2] == "surroundings" then return require("tests.surroundings") end
 if arg[2] == "polish" then return require("tests.polish") end
 if arg[2] == "bounce" then return require("tests.bounce") end
+if arg[2] == "sashes" then return require("tests.sashes") end
 if arg[2] == "mirrors" then return require("tests.mirrors") end
+if arg[2] == "joints" then return require("tests.joints") end
 if arg[2] == "panes" then return require("tests.panes") end
 if arg[2] == "looking_glass" then return require("tests.looking_glass") end
 if arg[2] == "spots" then return require("tests.spots") end
@@ -78,18 +93,24 @@ if arg[2] == "storm" then return require("tests.storm") end
 if arg[2] == "fronts" then return require("tests.fronts_graphics") end
 if arg[2] == "swell" then return require("tests.swell_graphics") end
 if arg[2] == "portraits" then return require("tests.portraits") end
+if arg[2] == "crowns" then return require("tests.crowns") end
 if arg[2] == "sunrays" then return require("tests.sunrays") end
+if arg[2] == "undergrowth" then return require("tests.undergrowth") end
 if arg[2] == "grass" then return require("tests.grass") end
+if arg[2] == "trodden" then return require("tests.trodden") end
+if arg[2] == "ripples" then return require("tests.ripples") end
 if arg[2] == "relief" then return require("tests.relief") end
 if arg[2] == "moods" then return require("tests.moods_graphics") end
 if arg[2] == "chipped" then return require("tests.chipped") end
 if arg[2] == "penumbra" then return require("tests.penumbra") end
 if arg[2] == "window_light" then return require("tests.window_light") end
+if arg[2] == "daylight" then return require("tests.daylight") end
 if arg[2] == "bodywork" then return require("tests.bodywork") end
 if arg[2] == "snow" then return require("tests.snow") end
 if arg[2] == "rainbow" then return require("tests.rainbow") end
 if arg[2] == "night" then return require("tests.night_graphics") end
 if arg[2] == "raindrops" then return require("tests.raindrops") end
+if arg[2] == "runoff" then return require("tests.runoff_graphics") end
 if arg[2] == "cloth" then return require(arg[3] and "tests.cloth_graphics" or "tests.cloth") end
 if arg[2] == "drift" then return require("tests.drift_graphics") end
 if arg[2] == "bokeh" then return require("tests.bokeh") end
@@ -99,6 +120,7 @@ if arg[2] == "puffs" then return require("tests.puffs") end
 if arg[2] == "highlights" then return require("tests.highlights") end
 if arg[2] == "fountain" then return require("tests.fountain") end
 if arg[2] == "billows" then return require("tests.billows") end
+if arg[2] == "folds" then return require("tests.folds") end
 if arg[2] == "skin" then return require("tests.skin_light") end
 if arg[2] == "bewegung" then return require("tests.world_motion") end
 if arg[2] == "stege" then return require("tests.stege_graphics") end
@@ -121,6 +143,7 @@ if arg[2] == "cycles" then return require("tests.cycles_graphics") end
 if arg[2] == "rider" then return require("tests.rider_graphics") end
 if arg[2] == "custom_wheels" then return require("tests.custom_wheels_graphics") end
 if arg[2] == "fleet" then return require("tests.fleet_graphics") end
+if arg[2] == "tuning" then return require("tests.tuning_graphics") end
 if arg[2] == "garage" then return require("tests.garage_graphics") end
 if arg[2] == "suspension" then return require("tests.suspension_graphics") end
 if arg[2] == "damage" then return require("tests.vehicle_damage_graphics") end
@@ -173,15 +196,19 @@ if arg[2] == "weather" then return require("tests.weather_graphics")(client, Gam
 if arg[2] == "optics" then return require("tests.optics")(client, Game) end
 if arg[2] == "sea" then return require("tests.sea_graphics")(client, Game) end
 if arg[2] == "diving" then return require("tests.diving.graphics")(client, Game) end
+if arg[2] == "tail_lights" then return require("tests.tail_lights_graphics")(client, Game) end
 if arg[2] == "scenes" then return require("tests.render_scenes").capture(client, Game) end
 if arg[2] == "flicker" then return require("tests.render_flicker").run(client, Game) end
 if arg[2] == "materials" then return require("tests.render_materials")(client, Game) end
 if arg[2] == "crowd" then return require("tests.crowd_drive")(client, Game) end
 if arg[2] == "stream" then return require("tests.stream_drive")(client, Game) end
+if arg[2] == "driving_cost" then return require("tests.driving_cost")(client, Game) end
+if arg[2] == "chase" then return require("tests.chase_graphics")(client, Game) end
 if arg[2] == "profiles" then return require("tests.graphics_profiles")(client, Game) end
 if arg[2] == "panorama" then return require("tests.panorama")(client, Game) end
 if arg[2] == "timing" then return require("tests.render_timing")(client, Game) end
 if arg[2] == "rausch" then return require("tests.influence_graphics")(client, Game) end
+if arg[2] == "waffen" then return require("tests.combat_graphics")(client, Game) end
 if arg[2] == "effekte" then return require("tests.film_timing")(client, Game) end
 if arg[2] == "benchmark" then return require("tests.benchmark")(client, Game) end
 if arg[2] == "portraits" then return require("tests.portraits")(client.scene.renderer) end

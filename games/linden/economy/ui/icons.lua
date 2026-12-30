@@ -179,6 +179,43 @@ for _, pack in ipairs(require("games.linden.economy.cigarettes")) do
     end
 end
 
+function art.knife()
+    quad(-19, 17, -14, 21, 0, 4, -5, 0, 0x1c2a30)
+    quad(-18, 16, -16, 18, -2, 2, -4, 0, 0x4a5d66)
+    overlay.line(-7, -3, 3, 7, 4, 0x9fb1b8)
+    quad(-4, 0, 1, 5, 9, -16, 17, -9, 0xb9cbd2)
+    overlay.triangle(9, -16, 17, -9, 20, -21, 0xb9cbd2)
+    quad(-4, 0, -2, 2, 9, -16, 13, -13, 0xeff7f8)
+    overlay.triangle(9, -16, 13, -13, 20, -21, 0xeff7f8)
+end
+
+function art.bat()
+    overlay.circle(-16, 18, 4, 0x9a6233)
+    overlay.line(-15, 17, -5, 5, 5, 0x2a3338)
+    overlay.line(-6, 6, 3, -5, 7, 0xb67a42)
+    overlay.line(2, -4, 14, -17, 12, 0xc98d50)
+    overlay.circle(14, -17, 6, 0xc98d50)
+    overlay.line(0, -4, 12, -18, 3, lemon)
+end
+
+function art.crowbar()
+    overlay.line(-15, 19, 8, -10, 6, 0x8d2622)
+    overlay.line(-16, 18, 7, -11, 3, 0xe2574a)
+    overlay.arc(12, -8, 8, 5, 165, 330, 0xc43a32)
+    overlay.line(18, -12, 20, -4, 4, 0xc7d3d6)
+    overlay.line(-19, 21, -13, 17, 6, 0xc7d3d6)
+end
+
+function art.pistol()
+    quad(-15, -3, -3, -3, -8, 19, -19, 17, 0x4b5d66)
+    quad(-13, -1, -8, -1, -12, 16, -17, 15, 0x647a85)
+    overlay.arc(0, 1, 6, 3, 0, 180, 0x4b5d66)
+    overlay.rect(-18, -14, 38, 11, 2, 0x5b6e78)
+    overlay.rect(-17, -13, 36, 4, 1, 0x9fb2bb)
+    overlay.rect(17, -17, 3, 3, 1, 0x39474f)
+    for x = -15, -7, 4 do overlay.rect(x, -12, 2, 8, 1, 0x202b31) end
+end
+
 function art.pack()
     overlay.arc(0, -12, 8, 3, 180, 360, 0xe3b272)
     overlay.rect(-19, 1, 38, 15, 4, 0x997345)

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from underwear import bras, finish, notions
+from underwear import bras, finish, notions, ties
 from underwear.bras import Cut
 from underwear.panels import BAND, BUTTON, STITCH
 from underwear.shifts import INSERT, PIPING
@@ -146,3 +146,5 @@ def bake(block, index):
     if cut.style in ("henley", "wire", "bralette", "balconette", "bandeau"):
         notions.attach(piece, cut.style)
     finish.garment(piece, block.model, f"bra{index}")
+    if cut.style in bras.HALTERS:
+        ties.tie(piece, block).export(f"braTrim{index}")

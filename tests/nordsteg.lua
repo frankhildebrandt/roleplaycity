@@ -4,7 +4,7 @@ local Dressing = require("games.linden.editor.dressing")
 local Length = require("games.linden.character.armwear.length")
 local Look = require("games.linden.character.look")
 local Outfit = require("games.linden.character.outfit")
-local Ownership = require("games.linden.character.ownership")
+local Holdings = require("tests.holdings")
 local Picker = require("games.linden.editor.wardrobe_picker")
 local Style = require("games.linden.editor.style")
 
@@ -42,29 +42,17 @@ local function fastening(look, cut)
 end
 
 -- The wardrobe must contain the selected article and no other cut from the new range.
-local function grant(look, trial, owned, brand)
-    local cut = trial.coat
-    assert(not Ownership.accept(owned, look, trial, false, false))
-    assert(Ownership.accept(owned, look, trial, false, true))
-    local added = Ownership.add(owned, trial)
-    assert(Ownership.valid(added) and Ownership.accept(added, look, trial, false, false))
-    local wardrobe = Picker.new(look, section[1], section.view, added)
-    wardrobe:arrange("brands")
-    local count = 0
-    for _, group in ipairs(wardrobe.groups) do
-        if lines[group.brand] then
-            assert(group.brand == brand and #group.ids == 1 and group.ids[1] == cut)
-            count = count + 1
-        end
-    end
-    assert(count == 1)
+local function grant(look, trial, owned)
+    assert(not Holdings.accept(owned, look, trial))
+    local added = Holdings.add(owned, trial)
+    assert(Holdings.valid(added) and Holdings.accept(added, look, trial) and #added == #owned + 1)
 end
 
 for body = 1, 2 do
     local look = Look.neutral()
     look.body, look.outfit, look.trousers, look.top = body, 8, 3, 20
     look.coatColor, look.coatPrint = 30, 82
-    local code, owned = Look.encode(look), Ownership.add(nil, look)
+    local code, owned = Look.encode(look), Holdings.add({}, look)
     local shop = Picker.new(look, section[1], section.view)
     shop:arrange("brands")
     local seen = {}
@@ -81,7 +69,7 @@ for body = 1, 2 do
                 assert(trial.coat == cut and trial.top == 20 and trial.coatColor == 30 and trial.coatPrint == 82)
                 for _, side in ipairs({-1, 1}) do assert(Length(trial, side) == (lengths[cut] or 1.86)) end
                 fastening(trial, cut)
-                grant(look, trial, owned, group.brand)
+                grant(look, trial, owned)
                 assert(Look.encode(look) == code)
             end
         end

@@ -1,25 +1,35 @@
+local BodyHair = require("games.linden.character.body_hair")
 local Dressing = require("games.linden.editor.dressing")
 local Face = require("games.linden.character.face")
+local Finish = require("games.linden.closet.finish")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
-local Catalog = require("games.linden.editor.catalog")
 local History = require("games.linden.editor.history")
 local HairPicker = require("games.linden.editor.hair_picker")
 local WardrobePicker = require("games.linden.editor.wardrobe_picker")
 local GearSlots = require("games.linden.editor.gear_slots")
+local Sets = require("games.linden.closet.sets")
 local Slots = require("games.linden.editor.slots")
-local Variants = require("games.linden.editor.owned_variants")
 local Duty = require("games.linden.editor.duty_sheet")
 local WardrobeView = require("games.linden.editor.wardrobe_view")
 local Layout = require("games.linden.editor.layout")
 local Panel = require("games.linden.editor.panel")
 local Preview = require("games.linden.editor.preview")
 local Templates = require("games.linden.editor.templates")
-local Ownership = require("games.linden.character.ownership")
+local Basics = require("games.linden.closet.basics")
+local Catalog = require("games.linden.editor.catalog")
+local Checkout = require("games.linden.editor.checkout")
+local Closet = require("games.linden.closet")
+local Commission = require("games.linden.closet.commission")
+local Kinds = require("games.linden.closet.kinds")
+local Piece = require("games.linden.closet.piece")
+local Rack = require("games.linden.editor.rack")
+local Shops = require("games.linden.closet.catalog")
 local venue = require("games.linden.character.venues")
 local Account = require("games.linden.editor.account")
 local Roles = require("games.linden.editor.roles")
-local Sheet = require("games.linden.editor.sheet")
+local Motifs = require("games.linden.closet.motifs")
+local ZoneRows = require("games.linden.editor.zone_rows")
 local edit = require("games.linden.editor.input")
 local Editor = {beginCreation = Account.begin, confirmReset = Account.confirm}
 Editor.__index = Editor
@@ -61,14 +71,26 @@ function Editor:open(player, sheet, ink)
     self.mode, self.site = venue(player)
     if sheet or not self.mode then
         self.mode = "sheet"
-        self.sheet = Sheet.new(self, player.state.duty)
+        self.sheet, self.preview.zoom = {duty = player.state.duty}, 0
         self.preview.player.kcpd = require("games.linden.duty.kcpd").kit(player)
         self.preview.player.state.duty = player.state.duty
-    elseif self.mode == "shop" then
-        self:select(5)
-    else
-        self:select(4)
     end
+    self:hang()
+    self:select(self.mode == "salon" and 4 or 5)
+end
+
+-- The closet, a shop and the first outfit offer finished pieces. Only the tailor opens the drawing board.
+function Editor:hang()
+    local mode, goods, sets = self.mode, nil, nil
+    if mode == "sheet" and not self.sheet.duty then
+        goods = function() return self.closet or {} end
+    elseif mode == "shop" then
+        local offers = Shops.offers(self.site.id, clock.unix())
+        goods, sets = function() return offers end, Sets.shops[self.site.id]
+    elseif mode == "start" or mode == "reset" then
+        goods = function() return Basics end
+    end
+    self.rack = goods and Rack.new(self, goods, sets)
 end
 
 function Editor:prepare(code)
@@ -81,21 +103,28 @@ function Editor:prepare(code)
 end
 
 function Editor:select(index, section)
-    if (self.sheet or self.mode == "shop") and index ~= 5 or self.mode == "salon" and index == 5 then return end
+    if (self.sheet or self.mode == "shop" or self.mode == "tailor") and index ~= 5 or self.mode == "salon" and index == 5 then return end
     self.page = index
     section = section or self.sectionByPage[index]
     if section or index < 5 then return self:focus(section or 1) end
-    self:visit(Slots.of(8))
+    self:visit(self.mode == "shop" and self.rack and self.rack.slot or Slots.of(8))
     self.preview.zoom = 0
+end
+
+-- The rows of the open section. The tailor shows them through the selected zone.
+function Editor:rows()
+    if self.mode == "tailor" and self.page == 5 then return ZoneRows.of(self.draft, self.section, self.zone) end
+    if self.page == 5 and self.draft then return Slots.visible(self.draft, self.section) end
+    return Catalog.rows(self.page, self.section)
 end
 
 function Editor:focus(section)
     self.sectionByPage[self.page] = section
-    self.section, self.row, self.drag = section, 1, nil
+    self.section, self.row, self.drag, self.zone = section, 1, nil, "main"
     self.preview.view = nil
     if self.page >= 4 then self:choose(1) end
     if self.page == 5 then return end
-    if self.page == 4 then return self.preview:angle(1) end
+    if self.page == 4 then return section == 1 and self.preview:angle(1) end
     if self.page == 2 then
         self.preview:frame("proportions", self.draft)
         if section ~= 2 then self.preview.zoom = 0 end
@@ -105,28 +134,37 @@ function Editor:focus(section)
     self.preview.player.yaw = self.page == 3 and (Catalog.rows(3, section).turn or 0) or 0.16
 end
 
+-- Look at another zone of the same cut. A place for an applique turns the figure and opens on its motif.
+function Editor:shift(zone)
+    self.zone, self.drag = zone, nil
+    self:choose(Motifs.places[zone] and 2 or 1)
+end
+
 -- Keep a manually chosen angle while comparing items on the same body part.
 function Editor:choose(row)
     self.row = row
     if self.page < 4 then return end
-    local rows = Catalog.rows(self.page, self.section)
-    local view = rows[row].view or rows.view
+    local rows = self:rows()
+    local view = (rows[row] or rows).view or rows.view
     if view ~= self.preview.view then self.preview:frame(view, self.draft) end
 end
 
--- One key opens the list of the selected row. Rows without a list lead to the hairstyles.
+-- One key opens the list of the selected row. Rows without a list lead to the first one of their section.
 function Editor:listed()
-    return self:layout().rows[self.row].open and self.row or 1
+    local rows = self:layout().rows
+    return rows[self.row].open and self.row or rows[1].open and 1
 end
 
 function Editor:gallery()
-    if self.mode ~= "shop" or self.page ~= 5 or self.picker then return end
+    if self.mode ~= "tailor" or self.page ~= 5 or self.picker then return end
     self.picker = WardrobePicker.gallery(self)
     self.drag, self.preview.zoom = nil, 0
 end
 
 -- Show one place on the figure. A worn piece comes before the first empty category.
 function Editor:visit(slot)
+    if self.mode == "tailor" and not Slots.sewn(slot) then return end
+    if self.rack then self.rack:visit(slot) end
     local section, row = Slots.start(self.draft, slot)
     self:focus(section)
     if row > 1 then self:choose(row) end
@@ -142,17 +180,15 @@ function Editor:kind(section)
 end
 
 function Editor:browse(row, trial)
-    local rows = Catalog.rows(self.page, self.section)
-    if self.sheet and (self.sheet.duty or #self.sheet:owned(rows[row][1]) < 2) and not trial then return end
+    local rows = self:rows()
+    if self.rack and self.page == 5 or self.sheet then return end
     local before = trial and trial.before or self.preview:framing()
     self:choose(row)
     self.drag, self.preview.zoom = nil, 1
     if rows[row].catalogue then
         self.picker = HairPicker.new(self.draft, rows[row].catalogue)
     else
-        self.picker = WardrobePicker.new(trial and trial.draft or self.draft, rows[row], rows.view,
-            self.sheet and self.profile.owned)
-        self.picker.shop = self.mode == "shop" and self.profile and self.profile.owned
+        self.picker = WardrobePicker.new(trial and trial.draft or self.draft, rows[row], rows.view)
         if self.page == 5 and row == 1 and not rows.pieces then self.picker:relate(self) end
     end
     self.picker.before = before
@@ -161,12 +197,13 @@ end
 function Editor:layout()
     if self.sheet and self.sheet.duty then return Duty.layout(self) end
     local wardrobe = self.page == 5
-    local l = Layout.new(self.page, self.section, self.picker, self.draft, self.mode)
+    local rack = wardrobe and self.rack
+    if rack then rack:refresh() end
+    local l = Layout.new(self.page, self.section, self.picker or rack, self.draft, self.mode, self.zone)
     if wardrobe then WardrobeView.layout(self, l) end
     if self.page == 5 and not self.picker then
-        if self.row > #l.rows then self:choose(1) end
+        if not rack and self.row > #l.rows then self:choose(1) end
         GearSlots.layout(self, l)
-        if self.sheet then Variants.layout(self, l) end
     end
     return l
 end
@@ -175,16 +212,26 @@ end
 function Editor:replace(look)
     if self.mode == "salon" then
         for _, key in ipairs(Look.fields) do
-            if Ownership.slot(key) then look[key] = self.draft[key] end
+            if Kinds.garment(key) then look[key] = self.draft[key] end
         end
+        for _, field in ipairs(Finish.fields) do look[field] = self.draft[field] end
+    elseif self.rack then
+        Basics.dress(look, math.random)
     end
     self.draft = look
 end
 
--- Every garment change goes through the wearer's own wardrobe while dressing at home.
+function Editor:owns(content)
+    return Closet.owns(self.closet or {}, content) ~= nil
+end
+
+function Editor:dressed(slot)
+    return #Slots.worn(self.draft, slot) > 0
+end
+
+-- A manual change turns a template or a complete outfit into the wearer's own draft.
 local function wear(editor, field, value)
     editor.template, editor.custom, editor.role = 1, nil, nil
-    if editor.sheet then return editor.sheet:wear(value, field) end
     Dressing.set(editor.draft, field, value)
 end
 
@@ -193,21 +240,19 @@ function Editor:strip(slot)
     local worn = Slots.worn(self.draft, slot)
     if #worn == 0 then return end
     self.history:record(self)
-    for _, piece in ipairs(worn) do wear(self, piece.field, Ownership.empty(piece.field)) end
+    for _, piece in ipairs(worn) do wear(self, piece.field, Kinds.empty(piece.field)) end
 end
 
 -- Accept the complete trial of a catalogue as one step.
 function Editor:adopt(picker)
     if Look.encode(self.draft) == Look.encode(picker.draft) then return end
     self.history:record(self)
-    if self.sheet then self.sheet:remember(picker.catalogue.field) end
     self.draft, self.template, self.role, self.custom = picker.draft, 1, nil, nil
 end
 
 -- Keep the custom draft while browsing presets. A manual change starts a fresh draft.
 function Editor:set(field, value)
     if value == (Dressing.value(self.draft, field) or self.template) then return end
-    if self.sheet and not self.sheet:has(field, value) then return end
     self.history:record(self)
     if field == "template" then
         if self.template == 1 then self.custom = self.draft end
@@ -233,13 +278,23 @@ function Editor:randomize()
         end
         return
     end
+    if self.rack and self.page == 5 then
+        Basics.dress(self.draft, math.random)
+        self.preview.zoom = 0
+        return
+    end
     if self.page == 5 then
         local rows = Catalog.rows(self.page, self.section)
         for i, row in ipairs(rows) do
             local field = row[1]
-            Dressing.set(self.draft, field, math.random(i == 1 and 2 or 1, Look.limits[field] or #row[4]))
+            local choices = Layout.choices(field, row[3], row[4])
+            Dressing.set(self.draft, field, math.random(i == 1 and 2 or 1, choices))
         end
         self.preview.zoom = 0
+        return
+    end
+    if self.page == 4 and self.section > 1 then
+        for _, row in ipairs(Catalog.rows(4, self.section)) do self.draft[row[1]] = math.random(Look.limits[row[1]]) end
         return
     end
     local choices = Identity.generate(math.random, self.draft)
@@ -248,7 +303,10 @@ function Editor:randomize()
         choices.chest, choices.bust = math.random(Look.limits.chest), math.random(Look.limits.bust)
         for _, row in ipairs(Catalog.rows(2, 1)) do self.draft[row[1]] = choices[row[1]] end
     else
-        Catalog.each(self.page, function(field) self.draft[field] = choices[field] end)
+        -- New hair on the head leaves the hair on the body alone.
+        Catalog.each(self.page, function(field)
+            if not BodyHair.labels[field] then self.draft[field] = choices[field] end
+        end)
         if self.page == 3 then Face.vary(self.draft, math.random) end
     end
 end
@@ -282,7 +340,7 @@ end
 
 function Editor:finish()
     self.studio, self.inventory = nil, nil
-    self.sheet, self.form, self.registration, self.picker = nil, nil, nil, nil
+    self.sheet, self.form, self.registration, self.picker, self.rack = nil, nil, nil, nil, nil
     self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil
     self.active, self.draft, self.drag = false, nil, nil
     self.preview, self.custom, self.history, self.role = nil, nil, nil, nil
@@ -298,11 +356,42 @@ function Editor:save()
         if picker.wardrobe then return self:adopt(picker) end
         return self:set(picker.catalogue.field, picker:chosen())
     end
-    if self.profile then return Account.submit(self) end
+    if self.profile then
+        local orders = self:orders()
+        if #orders == 0 then return self:submit() end
+        self.form = Checkout.new(self, orders, self.mode == "tailor")
+        return
+    end
     self.desired, self.nextSend = Look.encode(self.draft), 0
     local saved = not self.persist or storage.write(self.key, self.desired)
     self.failure = not saved and clock.now() or nil
     self:cancel()
+end
+
+function Editor:submit()
+    Account.submit(self)
+end
+
+-- Everything on the figure that does not hang in the closet yet has to be bought or sewn first.
+function Editor:orders()
+    local orders, seen = {}, {}
+    if self.mode ~= "shop" and self.mode ~= "tailor" then return orders end
+    Piece.each(self.draft, function(kind, _, content)
+        if not content or seen[content] or self:owns(content) then return end
+        seen[content] = true
+        if self.mode == "tailor" then
+            orders[#orders + 1] = {content = content, maker = self.site.maker, name = Commission.suggest(content),
+                price = Commission.price(content)}
+        else
+            for _, article in ipairs(Shops.shops[self.site.id]) do
+                if article.content == content then
+                    orders[#orders + 1] = {id = article.id, maker = article.maker, name = article.name, price = article.price}
+                    break
+                end
+            end
+        end
+    end)
+    return self.mode == "shop" and Sets.bundle(self.site.id, orders, self.closet or {}) or orders
 end
 
 -- Retry after the server's short action cooldown until its snapshot confirms this selection.
@@ -320,6 +409,8 @@ function Editor:sync(session)
     if self.studio then return self.studio:sync(session, me) end
     if self.sheet and me and self.sheet.duty ~= me.state.duty then self:finish() end
     if session.managed then
+        self.closet = session.inbox and session.inbox.closet
+        if self.form and self.form.sync then self.form:sync(session) end
         self.economy = session.inbox and (not session.game or session.game.id == "linden")
         Account.sync(self, session, me)
         if self.inventory then self.inventory:sync(session) end
@@ -345,7 +436,6 @@ function Editor:render(renderer, time)
     elseif layout.duty then Duty.draw(self, layout)
     else Panel.draw(self, layout, renderer) end
     GearSlots.draw(layout, self.fonts)
-    if layout.variants then Variants.draw(self, layout, renderer) end
     WardrobeView.draw(self, layout)
     if self.pending or self.error then
         local ui = require("games.linden.ui.panel")

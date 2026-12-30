@@ -77,15 +77,25 @@ Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argumen
 - Das Licht darf etwas unter der Leuchte hängen, damit es Gehäuse und Mast gut trifft. Bis 70 m zeichnet der Renderer dort nur einen weichen Schein. Hell ist allein das Lampenglas. Gib ihm deshalb das Material `0x18…` oder im Blender-Modell `lamp`. Erst ab 150 m, wenn das Glas zu klein wird, steht ein heller Punkt an der Stelle des Lichts.
 - Ohne Tiefenwürfel endet das Licht am angegebenen Radius. Wähle ihn deshalb nicht größer als den Raum.
 - Für Licht, das sich bewegt, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
-- Licht in eine Richtung gibt `renderer:spotLight(x, y, z, dx, dy, dz, range, slope, rgb, power, shape)`, etwa für Scheinwerfer und Taucherlampen. `slope` ist die halbe Breite in 1 m Entfernung. In `shape` steht optional mit `lift` die Steigung der Linie, über der es dunkel bleibt, mit `twin` der halbe Abstand zweier Scheinwerfer und mit `stop` die Strecke bis zur ersten Wand.
+- Licht in eine Richtung gibt `renderer:spotLight(x, y, z, dx, dy, dz, range, slope, rgb, power, shape)`, etwa für Scheinwerfer und Taucherlampen. `slope` ist die halbe Breite in 1 m Entfernung. In `shape` steht optional mit `lift` die Steigung der Linie, über der es dunkel bleibt, mit `twin` der halbe Abstand zweier Scheinwerfer und mit `stop` die Strecke bis zur ersten Wand. `faint` kennzeichnet schwache Lichter wie Rückleuchten. Sie bekommen nie ein Tiefenbild und nur Plätze, die Scheinwerfer frei lassen.
 
 ### Licht aus Fenstern
 
 Mit **O → Licht → Licht aus Fenstern** leuchten erhellte Fenster ab der Dämmerung auf Gehweg, Autos und Personen davor. Der Fleck ist so breit wie das Fenster, hat die Farbe der Lampe im Zimmer und endet nach 7,5 m. Obere Stockwerke werfen einen schwachen Schimmer an Bäume und die Wand gegenüber. In Pfützen steht das Fenster zusätzlich als Spiegelbild.
 
-Eine Lampe je Fenster passt nicht in die Grenze von 223 Lampen. Der Renderer sammelt die Fenster deshalb beim Abtasten des sichtbaren Himmels ein, siehe [lit_windows.cpp](../native/graphics/lit_windows.cpp). [windows.fs](../shaders/windows.fs) schreibt ihr Licht in ein Volumen mit 0,5 m Raster und 144 m Kantenlänge, das der Figur in Schritten von 12 m folgt. In der Szene kostet das einen Zugriff je Bildpunkt und am Tag keinen. In `wache-nacht` und `strasse-nachtregen` lag der Unterschied unter der Messgenauigkeit von etwa 0,5 ms bei gedrosselter GPU. Das Volumen belegt 26 MB.
+Eine Lampe je Fenster passt nicht in die Grenze von 223 Lampen. Der Renderer sammelt die Fenster deshalb beim Abtasten des sichtbaren Himmels ein, siehe [lit_windows.cpp](../native/graphics/lit_windows.cpp). [windows.fs](../shaders/windows.fs) schreibt ihr Licht in ein Volumen mit 0,5 m Raster und 144 m Kantenlänge, das der Figur in Schritten von 12 m folgt. In der Szene kostet das einen Zugriff je Bildpunkt, am Tag nur mit [Tageslicht in Räumen](#tageslicht-in-räumen). In `wache-nacht` und `strasse-nachtregen` lag der Unterschied unter der Messgenauigkeit von etwa 0,5 ms bei gedrosselter GPU. Das Volumen belegt 26 MB.
 
 Ein Haus braucht dafür nur Scheiben mit `Materials.lit` oder `Materials.window`, die mindestens 0,5 m² groß sind. Das Licht geht durch Wände, die näher als 7,5 m vor dem Fenster stehen. Begehbare Läden mit klarem Glas melden weiter echte Lampen an. Farbiges Licht aus Klubs wird aus einem warmen und einem kalten Anteil gemischt und wirkt daher blasser als das Fenster.
+
+### Tageslicht in Räumen
+
+Mit **O → Licht → Tageslicht in Räumen** fällt am Tag der Himmel durch klare Scheiben in den Raum. Neben dem Fenster ist es am hellsten, nach 13 m endet das Licht. Scheint die Sonne auf das Fenster, wird es stärker und wärmer. Wo viel Tageslicht ankommt, treten die Lampen zurück. Morgens, mittags, bei Regen und nachts sieht derselbe Raum deshalb verschieden aus. Räume ohne Fenster, Anprobe und Friseureditor bleiben unverändert.
+
+Das Licht liegt im selben Volumen wie das [Licht aus Fenstern](#licht-aus-fenstern). [lit_windows.cpp](../native/graphics/lit_windows.cpp) meldet dafür auch Scheiben aus `Materials.pane` ab 0,5 m². Welche Seite draußen liegt und wie viel Himmel sie sieht, liest [windows.vs](../shaders/windows.vs) aus dem Höhenbild von oben. Eine Scheibe zwischen zwei Räumen gibt kein Licht. Ein neues Haus braucht also nur klare Scheiben und ein geschlossenes Dach.
+
+Trennwände kennt das Volumen nicht. Liegt hinter einer Wand innerhalb von 13 m ein weiterer Raum in Blickrichtung des Fensters, wird auch er ein wenig heller.
+
+Im Café Linde am Mittag stieg die Bildzeit von 70,0 auf 71,4 ms, gemessen mit allen Effekten bei 2.560 × 1.600 Pixeln im direkten Wechsel auf einem Rechner mit anderer Last. Am Kai ging der Unterschied im Rauschen unter.
 
 ## Materialien
 
@@ -168,6 +178,7 @@ Mit **O → Licht → Bildaufbau: HDR** sammelt der Renderer das Licht der Szene
 | Wolkenschatten | Die Wolken am Himmel ziehen als Schatten über die Insel | etwa +0,1 ms |
 | Weiche Sonnenschatten | Schattenränder werden mit dem Abstand breiter | 7 bis 14 % der Bildzeit, siehe [unten](#schatten-und-himmelslicht) |
 | Licht aus Fenstern | Warme Flecken vor beleuchteten Fenstern | im Messrauschen |
+| Falten in Kleidung | Stoff staucht sich an gebeugten Gelenken | im Messrauschen |
 | Hautlicht | Licht streut in der Haut, Ohren leuchten im Gegenlicht | im Messrauschen |
 | Farbiges Abpralllicht | Farbige Flächen färben ihre Umgebung | +0,6 bis +1,0 ms |
 | Spiegelungen | Glas, Lack, Wasser und glatte Böden zeigen, was im Bild steht | bis +0,3 ms, viel Glas oder Wasser bis +1,3 ms |
@@ -212,6 +223,8 @@ Geprüft ist die Ausgabe auf einem MacBook mit drei Monitoren, mit Metal und mit
 [temporal.fs](../shaders/temporal.fs) sammelt im Stand bis zu zehn Bilder und in Bewegung drei. Jede Fläche meldet dafür, wo sie im letzten Bild war. Figuren, Fahrzeuge, Türen, Pflanzen und Stoff im Wind ziehen deshalb nicht nach. Ein Lua-Skript muss dafür nichts tun, [trails.cpp](../native/gpu/trails.cpp) merkt sich die letzte Lage. Auf ruhendem Boden erscheint ein wandernder Schatten etwas verzögert, nach vier Bildern zu 86 Prozent. Wo eine Figur oder ein Auto gerade den Blick freigibt, gilt sofort das neue Bild. Regen und Gischt haben keinen festen Platz und werden kaum gesammelt.
 
 **O → Grafik → Renderauflösung** zeichnet die Szene mit 67, 77, 100 oder 150 Prozent der Pixel je Seite. Menüs und die Figur in der Anprobe behalten die volle Auflösung. TAA setzt das kleinere Bild in voller Größe zusammen: Bei 67 Prozent liegt der Fehler mit 1,14 fast so niedrig wie bei FXAA mit allen Pixeln (1,12). FXAA erreicht dort 1,96. Mit 150 Prozent werden die Kanten in jeder Stufe außer SMAA genauer.
+
+**O → Grafik → Grafik am Steuer** senkt Auflösung und Effekte nur während der Fahrt. Die Stufen und Messwerte stehen unter [Fahrphysik](fahrphysik.md#bild-und-ton).
 
 | Bildzeit bei 2.560 × 1.600 | `kai-mittag` | `personen-nacht` |
 | --- | ---: | ---: |
@@ -276,6 +289,8 @@ Mit **O → Licht → Glas und Lack spiegeln** zeigt ein Autodach nachts die erl
 
 Findet der Strahl nichts, bleibt das bisherige Spiegelbild aus Himmel und Häuserton. Zum Bildrand hin und bei Strahlen zur Kamera geht das eine weich in das andere über. Was verdeckt oder außerhalb des Bilds liegt, kann das Verfahren nicht spiegeln. Das Wasser in der Nähe behält sein eigenes Spiegelbild.
 
+Die gemalten Scheiben der Häuser sind leicht gewellt, siehe `paneNormal` in [glass.glsl](../shaders/glass.glsl). Die Wellen müssen breit und flach bleiben. Die Häuser gegenüber vergrößern jede Neigung, feine Wellen zerreißen ihr Spiegelbild in einzelne Punkte. Zwischen 28 und 60 m geht das Bild in Himmel und Häuserton über. Danach hält der [Fensterbaukasten](fenster.md#rahmen-sprossen-und-gardinen) die Scheiben verschieden hell.
+
 Autolack hat das Material `lacquer` mit der Kennung `0x3d`. Der Klarlack und die Metallflocken wirken mit **Oberflächenglanz**, die Umgebung darin kommt mit den Spiegelungen dazu. Ohne HDR sind sie abgeschaltet.
 
 ### Spiegel an der Wand
@@ -313,6 +328,12 @@ Die vier nächsten Kegel zeichnen in jedem Bild ihre Umgebung in ein Tiefenbild 
 | Kegel mit vier Schatten | 5,8 ms |
 
 Ein einzelnes Auto ändert die Bildzeit nicht messbar. Gemessen im Stand bei 1.280 × 800 Bildpunkten auf einem M5 Pro mit Metal. Fahrende Autos sparen dagegen Rechenzeit: Früher ordnete jede Bewegung alle Lampen neu, bei 400 Laternen 3,5 ms pro Bild. Jetzt kommen nur die bewegten dazu, für zehn Autos 0,6 ms.
+
+### Rückleuchten
+
+Rücklichter werfen einen schwachen roten Schein auf die Straße und den Bug des nächsten Wagens. Beim Bremsen wird er gut dreimal so stark und reicht 5,5 m weit. Beide Leuchten teilen sich einen Kegel ohne Schatten. Zehn Autos belegen damit 20 der 24 Kegel. Auf nasser Straße spiegelt sich jede Leuchte einzeln. Das Material `Materials.signal` für Bremslicht und Blinker leuchtet anders als `0x18…` auch am Tag.
+
+Auf der CPU kosten die Rückleuchten von zehn Autos 0,1 ms je Bild. Auf der Grafikkarte ließ sich kein Unterschied nachweisen: Mit und ohne Schein lagen in einer nassen Nachtstraße mit zehn bremsenden Autos bei 1.280 × 800 Bildpunkten 72,6 und 75,4 ms. Die Karte war dabei stark gedrosselt und von anderen Programmen belegt, die Streuung betrug mehrere Millisekunden. Einen Schalter gibt es deshalb nicht.
 
 ### Blaue Stunde und Mondlicht
 
@@ -385,6 +406,22 @@ end}}
 
 `jet` nimmt Düse, Geschwindigkeit in m/s und die Höhe des Wasserspiegels und gibt die Stelle zurück, an der der Strahl landet. Das Ergebnis ist ein unbewegtes Netz, [drops.glsl](../shaders/drops.glsl) bewegt es allein aus der Uhrzeit, [fountain.glsl](../shaders/fountain.glsl) malt es. Es ist nur im Umkreis von 85 m geladen. Auf dem Alten Markt speisen vier Strahlen das Becken unter dem [Bronzeschiff](../games/linden/scenery/city/fountain.lua). Der Brunnen im Ravenmere Park steht in [fountain.lua](../games/linden/klint/park/fountain.lua), dort laufen auch zwei Schalen über. Dessen Wasser kostete bei 2.560 × 1.600 Pixeln aus der Nähe tags 1,2 ms und nachts 0,6 ms, gemessen auf einem Rechner, der nebenbei ausgelastet war. Der Test [`fountain`](../tests/fountain.lua) prüft das Bild, `test fountains` Bahnen und Nachladen.
 
+### Ringe und Gischt im Wasser
+
+Mit **O → Effekte → Ringe und Gischt im Wasser** schlägt Wellen, wer im Meer oder im See unterwegs ist. Beim Waten laufen Ringe von den Beinen weg, beim Rennen und nach einem Sprung kommen Schaum und Tropfen dazu. Schwimmer ziehen einen flachen Keil hinter sich her. Er entsteht von selbst, weil jeder Zug einen eigenen Ring aussendet. Wer tiefer als einen halben Meter taucht, stört die Oberfläche nicht. Die Ringe verbiegen Spiegelbild und Glanz wie im Brunnen und bündeln das Sonnenlicht am Grund. Im Sturm gehen sie in den Wellen unter.
+
+[wakes](../games/linden/scenery/wakes/init.lua) liest die Füße aus der Haltung der Figur. Ein Fuß spritzt so stark, wie er auf das Wasser fällt. Wer auf einem Steg steht, berührt es nicht. Jeder Client rechnet das im Umkreis von 32 m selbst, über das Netz geht nichts.
+
+```lua
+renderer:ripple({x, z, radius, slope, length, foam, life}) -- sieben Zahlen je Ring, beliebig viele hintereinander
+```
+
+Die Ringe liegen in derselben Karte wie die Druckstellen im [Gras](#gras), nur in einer eigenen Schicht ([ripples.fs](../shaders/ripples.fs)). Schaum erscheint deshalb nur dort, wo auch Wasser ist. Die Tropfen sind dieselben wie am Brunnen und fliegen ihre Bahn nur einmal. In der OpenGL-Referenz fehlen die Ringe. Ohne den Schalter bleibt Schwimmern die frühere, einfache Spur.
+
+Bugwelle und Kielwasser für Schiffe gibt es noch nicht. Die Fähren liegen fest, eine Überfahrt versetzt die Reisenden direkt, und vertäute Boote schaukeln nur.
+
+Mit 20 Personen im Wasser dauerte ein Bild bei 2.560 × 1.600 Pixeln abwechselnd gemessen 160,7 ms mit und 158,8 ms ohne Ringe, in einem zweiten Lauf 202,4 zu 197,2 ms. Die GPU war durch andere Programme völlig ausgelastet, deshalb zählt nur der Abstand, und auch der liegt in der Streuung. Lua brauchte 0,16 ms je Bild. Der Test [`ripples`](../tests/ripples.lua) prüft das Bild, `test wading` Orte und Stärke.
+
 ### Nasse und schmutzige Fahrzeuge
 
 Mit **O → Welt → Nasse und schmutzige Autos** liegen Regen und Schmutz auf Karosserien und Rädern. Woher die Werte kommen, steht unter [Schmutz und Nässe](unfallschaeden.md#schmutz-und-nässe). Der Client gibt sie mit `renderer:weathered(nässe, schmutz, tempo)` vor dem Zeichnen mit. Sie reisen in der freien vierten Zeile der Modellmatrix, kein Mesh entsteht neu.
@@ -414,6 +451,18 @@ Gemessen bei 2.560 × 1.600 Pixeln mit allen übrigen Effekten in der Voreinstel
 | Dieselbe Ansicht im Trockenen | 54 ms | +0,1 ms |
 | Nasses Fenster aus 2 m | 66 ms | +1,8 ms |
 | Nullmessung, beide Male mit Effekt | 57 ms | +0,3 ms |
+
+### Ablaufender Regen
+
+![Tropfen fallen von der Markise des Cafés, zwei Fallrohre entleeren sich auf den Gehweg, im Rinnstein läuft Wasser zum Gully](wetter/ablauf.jpg)
+
+Mit **O → Effekte → Regen läuft ab** tropft es von Dächern, Vordächern und Markisen. Fallrohre spucken Wasser auf den Gehweg, und im Rinnstein fließt es zum nächsten Gully. Menge und Ende bestimmt das [Wetter an der jeweiligen Stelle](wetter.md): Hinter einem Schauer tropft es noch einige Minuten vereinzelt, und unter den Kanten bleibt der Boden länger dunkel. Bei Schnee und Frost läuft nichts. Alle Spieler sehen dieselben Tropfen, weil Ort, Uhr und Wetter sie festlegen.
+
+- **Dachkanten** findet [runoff.vs](../shaders/runoff.vs) selbst im Höhenbild von oben, das auch das Himmelslicht nutzt. Ein neues Haus oder eine neue Markise braucht dafür nichts. Eine Kante liegt mindestens 1,1 m über dem Boden oder einer Theke und gehört zu einer Fläche, die drei Bildpunkte von je 25 cm breit und tief ist. Mauern, Pfosten und Baumkronen tropfen deshalb nicht. Von flachen Dächern über 6,5 m tropft es nicht, Hochhäuser entwässern nach innen. Tropfen sind bis 25 m Entfernung zu sehen.
+- **Fallrohre** stehen für Zeichnung und Wasser gemeinsam in [downpipes.lua](../games/linden/scenery/buildings/downpipes.lua).
+- **Rinnsteine** beschreibt [gutters.lua](../games/linden/island/streets/gutters.lua). Gullys sitzen alle 18 m. Bei Gefälle läuft das Wasser bergab, sonst zum näheren Gully. An den Rundungen der Kreuzungen und in Klint gibt es noch kein fließendes Wasser im Rinnstein.
+
+Bei 2.560 × 1.600 Pixeln auf Hoch stieg die Bildzeit in `kai-regen` von 57,8 auf 59,5 ms, in `strasse-nachtregen` lag sie mit 64,2 statt 65,8 ms sogar darunter. Die GPU rechnete nebenbei an anderer Arbeit, solche Unterschiede sind dort Rauschen. Deshalb zeichnete eine zweite Messung den Effekt 20-mal im selben Bild. Umgerechnet kostete er im Median 0,5 ms am Kai und 0,4 bis 0,9 ms auf der Straße. Der Test [`runoff`](../tests/runoff_graphics.lua) prüft das Bild, `test runoff` Gefälle, Gullys und Nachladen.
 
 ### Hitzeflimmern
 
@@ -462,6 +511,8 @@ Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wett
 
 Mit **O → Welt → Wolken mit Volumen** türmen sich dichte Stellen der Wolkendecke auf. [billows.fs](../shaders/billows.fs) geht dafür in 64 Schritten durch eine etwa 500 m dicke Schicht. Zwei Proben zur Sonne geben den Wolken eine helle Seite, einen dunklen Kern und einen leuchtenden Rand im Gegenlicht. Die Verteilung kommt aus derselben Karte wie die [Wolkenschatten](#wolkenschatten), deshalb passen Himmel und Boden zusammen.
 
+Die Karte liefert nur die grobe Form, ihre feinen Falten bleiben hier weg. Senkrecht hochgezogen würden sie als Fransen herunterhängen. Die Seiten bekommen stattdessen runde Köpfe in drei Größen aus einem räumlichen Muster, das mit der Wolke zieht. Dünne Ränder lösen sich weich auf. Am Horizont ist ein Schritt breiter als die kleinen Köpfe, dort gehen sie in ihren Mittelwert über und die Wolken liegen flach und geschichtet. Ein Streifen kostet bei Sonne 0,40 statt 0,57 ms je Bild, bei halb bedecktem Himmel 0,57 statt 0,55 ms und bei geschlossener Decke 0,22 statt 0,20 ms. Dafür wurden je Fassung 150 ganze Himmel zu 32 Streifen auf einem M5 Pro mit Metal gezeichnet, dreimal im Wechsel. Angegeben ist der Lauf, den andere Programme am wenigsten störten.
+
 Der ganze Himmel liegt in einem Bild von 1536 × 1536 Pixeln. Jeder Frame rechnet einen von 32 Streifen neu, und zwei fertige Bilder blenden ineinander über. [billows.glsl](../shaders/billows.glsl) gleicht beim Nachschlagen aus, wie weit die Wolken und der Betrachter seitdem gekommen sind. Fenster, Lack und Wasser spiegeln dieselben Wolken. Stellt jemand die Uhr oder das Wetter schlagartig um, entsteht der Himmel in einem einzigen Frame neu. Die Bilder belegen etwa 57 MB. Ohne den Schalter oder ohne HDR bleibt die flache Decke.
 
 ### Wolkenschatten
@@ -484,6 +535,22 @@ Mit **O → Welt → Oberflächenglanz** bekommen Figuren Poren und Gewebe als f
 
 In Haut wandert Licht ein paar Millimeter weit, bevor es wieder austritt, Rot am weitesten. Mit **O → Welt → Hautlicht** richtet sich der weiche, rötliche Schattenrand deshalb nach der Wölbung: An Nase und Fingern ist er breit, an Wange und Stirn schmal. Steht die Sonne hinter einem Ohr, scheint sie rot hindurch. Dafür sucht der Shader ein Stück hinter der Fläche noch einmal in der Schattenkarte, ein ganzer Kopf bleibt also dunkel. [scatter.glsl](../shaders/scatter.glsl) rechnet das je Bildpunkt beim Zeichnen der Figur. Bart, Sommersprossen und Tattoos bleiben scharf, Kleidung und Haare unverändert. Es wirkt auch in der Anprobe und ohne HDR. Ohne den Schalter gilt überall derselbe Schattenrand, der nachts rote Flecken auf den Wangen hinterlässt.
 
+### Falten in Kleidung
+
+![Lederjacke, Hemd und Pullover im Sitzen, beim Winken und in der Hocke](kleidung/falten.jpg)
+
+Mit **O → Effekte → Falten in Kleidung** staucht sich Stoff dort, wo sich der Körper beugt: in der Armbeuge, in der Kniekehle, an der Leiste, unter der Achsel und am Bauch. Außen am Gelenk bleibt er straff, ein gestrecktes Glied hat keine Falten. Dreht sich der Oberkörper beim Gehen, ziehen sie schräg über den Bauch.
+
+Wie stark sich ein Gelenk beugt, liest [creases.cpp](../native/graphics/creases.cpp) in jedem Bild aus den Knochen. Dafür braucht es keine Daten vom Server, alle Spieler sehen dieselben Falten. [folds.glsl](../shaders/folds.glsl) formt daraus ein Relief für das Licht, der Umriss ändert sich nicht. Es ist an der Ruhehaltung festgemacht. Deshalb wandert keine Falte über den Stoff, und Drucke, Nähte und Karos verziehen sich nicht.
+
+[folds.lua](../games/linden/character/folds.lua) nennt Tiefe und Breite der Falten in Millimetern. Dünner Stoff wirft viele feine, dicker wenige grobe, Leder und enge Sportsachen geben kaum nach. Ein neuer Schnitt bekommt die Werte seines Platzes, etwa Hemdstoff für ein Oberteil. Für einen anderen Stoff steht seine Nummer dort in der passenden Zeile. Haut, Haare, Schuhe, Gürtel, Handschuhe, Badekleidung, Korsagen und Rüstungen behalten ihre Form, hängende Röcke fallen weiter nach [skirt.glsl](../shaders/skirt.glsl).
+
+Ab 9 m werden die Falten schwächer, ab 14 m entfallen sie. Die OpenGL-Referenz zeigt keine.
+
+Gemessen bei 2.560 × 1.600 Pixeln, abwechselnd mit und ohne den Effekt. Die GPU war gedrosselt und mit anderen Programmen geteilt, deshalb zählt nur der Unterschied. 128 meist sitzende Figuren in Hemd und Hose, dicht vor der Kamera: Im schnellsten Zehntel der Bilder sank die Zeit aus 2 m von 89,6 auf 88,5 ms und stieg aus 6 m von 48,7 auf 50,7 ms. In `personen-nacht` und mit 128 gehenden Figuren im Kreis war der Median mit Falten sogar niedriger als ohne. Der Aufwand geht also in der Streuung unter, eine genauere Zahl braucht einen freien Rechner.
+
+Vorbild waren Fotos auf Wikimedia Commons: [Jeans](https://commons.wikimedia.org/wiki/File:02017_blue_jeans.jpg) legt sich an der Leiste strahlenförmig und an der Jacke in wenigen schrägen Falten, eine [Lederjacke](https://commons.wikimedia.org/wiki/File:Keef_Trouble_against_green_fence_Margate_Kent_England.jpg) knickt am Ellbogen in wenigen breiten, ein [weißes Hemd](https://commons.wikimedia.org/wiki/File:100A9121_mm.jpg) zieht von der Achsel schräg herab. Die Bilder zeigen einzelne Haltungen. Wie sich Falten in Bewegung bilden, ist deshalb nicht mit Aufnahmen verglichen.
+
 ## Flächen dicht übereinander
 
 In Metal und Vulkan liegt die nahe Ebene der Kamera bei 1 und die ferne bei 0 (Reversed Z). Die Projektionsmatrix berechnet beide Tiefenkoeffizienten direkt aus den Entfernungen. Mit einem 32-Bit-Gleitkommapuffer bleiben so auch dünne Schichten in größerer Entfernung getrennt. Das gilt ebenfalls im Spiegelbild, in der Anprobe und für die Schrift auf Schildern. Die Bildfilter lesen die Entfernung mit der inversen Abbildung zurück. Für Schattenkarten und die Himmelsabdeckung gilt weiter die normale Tiefenrichtung.
@@ -496,7 +563,11 @@ Die Beschriftung der Bauflächen verwendet eine zur Kamera relative Position. Di
 
 ## Vegetation
 
-[Lua](../games/linden/scenery/nature/species.lua) bestimmt Art, Form, Höhe und Nachbarschaft. Linden, Eichen, Birken, Buchen, Erlen, Fichten, Tannen und Kiefern ergeben 54 Varianten in jeweils drei Detailstufen. Der [C++-Zwischenspeicher](../native/graphics/plants.cpp) merkt sich die lokale Geometrie beim ersten Aufbau. Weitere Exemplare derselben Form und Detailstufe erhalten beim Einfügen in eine Kachel ihre eigene Größe und Drehung. **F5** verwirft den Speicher beim Neuladen in der Bauansicht.
+[Lua](../games/linden/scenery/nature/species.lua) bestimmt Art, Form, Höhe und Nachbarschaft. Linden, Eichen, Birken, Buchen, Erlen, Fichten, Tannen und Kiefern ergeben 54 Varianten. In der Nähe hat jede Krone einzelne Zweige. In mittlerer Entfernung stehen dieselben Zweige mit weniger Blättern an denselben Stellen, und größere Lücken im [Laub](../shaders/materials.glsl) lösen die geraden Kanten auf. Dahinter folgen [Bilder der Bäume](#ferne-bäume). Der [C++-Zwischenspeicher](../native/graphics/plants.cpp) merkt sich die lokale Geometrie beim ersten Aufbau. Weitere Exemplare derselben Form und Detailstufe erhalten beim Einfügen in eine Kachel ihre eigene Größe und Drehung. **F5** verwirft den Speicher beim Neuladen in der Bauansicht.
+
+Gegen die Sonne leuchten dünne Stellen am Rand einer Krone, das Innere bleibt dunkel. Wie viel Laub im Weg steht, liest [backlight.glsl](../shaders/backlight.glsl) aus den Schattenkarten. Einen Schalter braucht das nicht.
+
+Von Hand gesetzte Bäume wie die `kiefer` am Silbersee wachsen aus [denselben Formen](../games/linden/placements/pine.lua) und stehen im Mesh ihrer Kachel. Sie wiegen sich im Wind und wechseln ihre Stufen wie der Wald.
 
 Der [Vertexshader](../shaders/world.vs) bewegt die Kronen im Farbpass. Die Wurzel ist verankert. Oben wirken Wind und kleinere Schwingungen stärker. [Haar und Pflanzen](../games/linden/environment/wind.lua) nutzen die gleiche Windfront. Für die stabilen Kollisionen und die seltener aktualisierten Schatten bleibt die Geometrie in Ruhe.
 
@@ -506,11 +577,29 @@ Für das Verfahren waren die Trennung von [Baumbewegung und Detailstufen](https:
 
 Mit **O → Grafik → Dichtes Gras** stehen bis 32 m um die Figur Halme auf Wiesen, Äckern, in Gärten und im Wald. Sie werden zum Rand hin kürzer und seltener, dahinter bleibt der gemalte Boden. Licht, Farbe und Körnung übernimmt jeder Halm vom Boden unter sich, deshalb wechselt die Wiese am Rand nicht die Helligkeit. Alle Halme biegt dieselbe Bö wie Büsche und Haare.
 
+In Flecken, an Wegrändern und an Gartenzäunen steht das Gras höher, dazwischen blühen Blumen. Gepflegter Rasen bleibt kurz. Eine [Blüte](../shaders/blossom.glsl) ist ein Halm, dessen fünf Eckpunkte an seiner Spitze einen Blütenkopf bilden, sie kostet also kein zusätzliches Dreieck. Welche Farbe wo wächst, hängt nur vom Ort ab.
+
 [lawn.lua](../games/linden/scenery/nature/lawn.lua) beschreibt je Kachel Höhe, Bewuchs, Farbe und Halmlänge an jedem Punkt des Geländes. Eine neue Art Wiese braucht dort nur eine Zeile. [lawns.lua](../engine/client/lawns.lua) schickt pro Bild höchstens vier Reihen davon an den Renderer. [grass.vs](../shaders/grass.vs) setzt die Halme auf der Grafikkarte, ganz ohne Meshes. Ihr Platz hängt nur vom Ort ab.
 
 Ob ein Platz frei ist, entscheidet das Höhenbild von oben, aus dem auch das Himmelslicht entsteht. Unter Dächern, auf Wegen, Straßen und Terrassen wächst deshalb nichts, auch nicht unter Gebautem, von dem die Beschreibung nichts weiß. Nur unter Baumkronen sieht man von oben nichts, dort gilt der Plan aus Lua. Im Spiegelbild und in der OpenGL-Referenz fehlen die Halme.
 
-Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
+Halme weichen Füßen, Knien und Rädern aus und richten sich danach langsam wieder auf: nach einem Schritt in 16 Sekunden, nach dem Liegen in 30, in einer Reifenspur in vier Minuten. Büsche, Farn und Blumen bis 2,4 m Höhe geben nach, solange jemand sie streift. Bäume bleiben stehen. Unter dem Wagenboden liegt das Gras so tief, dass kein Halm in den Fahrgastraum ragt. [trodden](../games/linden/scenery/trodden/init.lua) findet Personen und Fahrzeuge im Umkreis von 34 m bei jedem Client selbst. Über das Netz geht nichts, deshalb fehlen Spuren von jemandem, der vorher außerhalb dieses Umkreises vorbeikam.
+
+```lua
+renderer:tread({ax, az, bx, bz, radius, strength, life}) -- sieben Zahlen je Druckstelle, beliebig viele hintereinander
+```
+
+`strength` 1 legt Halme flach, weniger schiebt sie nur zur Seite. Ohne `life` gilt die Stelle für ein Bild. Der Renderer merkt sich die letzten 8.192 und malt sie in jedem Bild neu in eine Karte von 64 m Seitenlänge ([stamp_maps.cpp](../native/gpu/stamp_maps.cpp), [trodden.fs](../shaders/trodden.fs)). Zum Rand der Karte läuft die Wirkung aus. Solange eine Kachel ihre Detailstufe wechselt, zeigt ihr Boden keine Spur und ihr Wasser keine Ringe, dort liest [transition.fs](../shaders/transition.fs) die Baumbilder. Gras und Büsche lesen auch die Karte des vorigen Bildes, damit TAA ihre Bewegung kennt.
+
+Bei 2.560 × 1.600 Pixeln kostete das Gras auf Hoch im Wohnviertel 0,7 ms und im Forst 0,4 ms. Das Ausweichen maß ein Vergleich mit 128 gehenden Figuren auf einer Wiese, abwechselnd mit und ohne: 247,8 zu 248,9 ms und in einem zweiten Lauf 380,1 zu 386,0 ms. Die GPU war dabei durch andere Programme völlig ausgelastet, die absoluten Zeiten sagen also nichts. Ein Unterschied war nicht zu erkennen. Lua brauchte für alle 128 Figuren 0,6 bis 0,7 ms je Bild. Der Test [`grass`](../tests/grass.lua) prüft Wiese, Straße, Dach und Baumkrone.
+
+### Waldboden
+
+Unter Nadelbäumen liegen braune Nadeln mit Moospolstern, unter Laubbäumen altes Laub, und es wächst weniger Gras. [floor.lua](../games/linden/scenery/nature/floor.lua) rechnet für jeden Punkt des Geländes aus, unter welcher Krone er liegt, auch über Kachelgrenzen hinweg. [ground.lua](../games/linden/scenery/ground.lua) färbt danach den Boden, [forest_floor.glsl](../shaders/forest_floor.glsl) erkennt die Farbe und zeichnet Nadeln, Moos oder Blätter. Für eine Kachel braucht das einmalig etwa 0,7 ms, danach liegt sie im Speicher.
+
+Farn, Heidelbeeren, junge Bäume und Äste stehen in [Gruppen](../games/linden/scenery/nature/thicket.lua): Heidelbeeren unter Nadelbäumen, Farn im Schatten der Laubbäume, Jungwuchs in den Lücken. Sie ersetzen den früheren gleichmäßigen Bewuchs, eine nahe Waldkachel hat mit im Mittel 27.400 statt 28.300 Dreiecken nicht mehr als zuvor. Einzelne [Stämme](../games/linden/scenery/nature/fallen.lua) liegen quer im Wald und sind fest. Wege, Straßen und Bauflächen bleiben frei: Unter allen 2.317 Stämmen der Insel liegt der nächste 3,5 m neben einem Weg. Alles entsteht aus dem Ort der Kachel, deshalb sehen alle dasselbe, ohne dass der Server etwas überträgt.
+
+Bodenfarbe, Gruppen und Stämme gibt es auf jeder Grafikstufe, denn an den Stämmen stößt man sich überall. Halme und Blüten hängen an **Dichtes Gras**.
 
 ### Stoff im Wind
 
@@ -518,27 +607,27 @@ Fahnen, Markisen, Wimpel und Wäsche bewegt dieselbe Bö wie die Pflanzen danebe
 
 Jeder Eckpunkt kennt seinen Abstand zur befestigten Kante. Dort ist er null, Mast und Gestell bleiben also stehen. [cloth.glsl](../shaders/cloth.glsl) rechnet daraus im Farbpass und im Schattenwurf dieselbe Bewegung, eigene Meshes je Bild gibt es nicht. Für TAA und Bewegungsunschärfe meldet jeder Punkt auch, wo er im letzten Bild war. Die fernen Schattenlagen behalten den Stoff bis zu ihrer nächsten Aktualisierung, wie er beim Zeichnen hing.
 
-Neue Teile brauchen nur eine Markierung. In gezeichneten Szenen umschließt `k:flag(x, z, function() … end)` alles, was an einem Mast weht, und `k:hem(oben, function() … end)` alles, was unter einer Kante hängt. Importierte Modelle stehen mit einer Zeile in [cloth.lua](../games/linden/placements/cloth.lua). Eine Fahne braucht entlang der Wehrichtung mehrere Unterteilungen, sonst knickt sie. Stoff in Innenräumen bekommt keine Markierung, denn dort weht kein Wind.
+Neue Teile brauchen nur eine Markierung. In gezeichneten Szenen umschließt `k:flag(x, z, function() … end)` alles, was an einem Mast weht, und `k:hem(oben, function() … end)` alles, was unter einer Kante hängt. In den Straßen von Klint gilt das für die Markisen der Läden und Wohnhäuser, Marktstände, Wäsche, die irische Fahne und die Wimpel am Autohaus. Importierte Modelle stehen mit einer Zeile in [cloth.lua](../games/linden/placements/cloth.lua). Eine Fahne braucht entlang der Wehrichtung mehrere Unterteilungen, sonst knickt sie. Stoff in Innenräumen bekommt keine Markierung, denn dort weht kein Wind.
 
 120 Fahnen zugleich im Bild kosteten im direkten Wechsel mit stillstehenden Fahnen keine messbare Zeit: Die Unterschiede lagen unter 0,4 ms und fielen mal in die eine, mal in die andere Richtung, bei 640 × 400 Pixeln, allen Effekten, 640 Bildern je Fassung und anderer Last auf dem Rechner. Einen Schalter gibt es deshalb nicht. Der Test [`cloth`](../tests/cloth.lua) prüft Mast, Behang, Wäsche, Schatten und TAA.
 
 ### Laub, Papier und Pollen
 
-Mit **O → Welt → Laub und Pollen** lösen sich unter Laubbäumen einzelne Blätter, taumeln zu Boden und rutschen mit den Böen ein Stück weiter. In Gassen und am Kai liegt ab und zu ein loses Blatt Papier. Über Wiesen, Feldern und Waldboden schweben Pollen, die man fast nur im Gegenlicht sieht. Im Regen ist die Luft leer. Nasses Laub klebt am Boden, bis die Straße trocknet. Solange Schnee liegt, fehlt beides.
+Mit **O → Welt → Laub und Pollen** lösen sich unter Laubbäumen einzelne Blätter, taumeln zu Boden und rutschen mit den Böen ein Stück weiter. In Gassen, am Kai und in den Straßen von Klint liegt ab und zu ein loses Blatt Papier, in den ärmeren Blöcken öfter. Über Wiesen, Feldern und Waldboden schweben Pollen, die man fast nur im Gegenlicht sieht. Im Regen ist die Luft leer. Nasses Laub klebt am Boden, bis die Straße trocknet. Solange Schnee liegt, fehlt beides.
 
 Der Server überträgt davon nichts. [drift](../games/linden/scenery/drift/init.lua) baut je Kachel ein festes Mesh aus Bäumen, Gassen und Gelände, [drift.glsl](../shaders/drift.glsl) bewegt es allein mit der gemeinsamen Uhr und dem Wetter. Deshalb sehen alle dasselbe Blatt an derselben Stelle.
 
-Für jedes Blatt steht vorher fest, wie weit der Boden in Windrichtung frei ist. Der [Weg](../games/linden/scenery/drift/path.lua) endet, wo die höchste feste Fläche mehr als 5 cm vom Gefälle abweicht, also an Wänden, unter Dächern, an Bordsteinen und Stämmen. In Räume gelangt so nichts, auch nicht bei offener Tür. Personen und Autos halten ein Blatt nicht auf. In Klint gibt es den Effekt noch nicht.
+Für jedes Blatt steht vorher fest, wie weit der Boden in Windrichtung frei ist. Der [Weg](../games/linden/scenery/drift/path.lua) endet, wo die höchste feste Fläche mehr als 5 cm vom Gefälle abweicht, also an Wänden, unter Dächern, an Bordsteinen und Stämmen. In Räume gelangt so nichts, auch nicht bei offener Tür. Personen und Autos halten ein Blatt nicht auf.
 
-Eine Kachel wächst über mehrere Bilder verteilt, das kostete die CPU im Wald 0,4 bis 0,8 ms pro Bild, bis alles steht. Bei 2.560 × 1.600 Pixeln auf Hoch lag die Bildzeit im direkten Wechsel in vier Szenen aus Stadt, Wohnviertel, Forst und Kai um 0,0 bis 0,2 ms höher als ohne. Die Zahl unruhiger Bildpunkte blieb an zwölf Außenstandorten von `flicker` mit 63 gleich. Dort steht die Uhr, gemessen ist also das Bild bei kleinsten Kamerabewegungen und nicht der Flug der Blätter. Der Test [`drift`](../tests/drift_graphics.lua) prüft Weg, Regen, Papier und Gegenlicht, `test drift` alle Wege in sieben Kacheln der Insel.
+Eine Kachel wächst über mehrere Bilder verteilt, das kostete die CPU im Wald 0,4 bis 0,8 ms pro Bild, bis alles steht. Bei 2.560 × 1.600 Pixeln auf Hoch lag die Bildzeit im direkten Wechsel in vier Szenen aus Stadt, Wohnviertel, Forst und Kai um 0,0 bis 0,2 ms höher als ohne. Die Zahl unruhiger Bildpunkte blieb an zwölf Außenstandorten von `flicker` mit 63 gleich. Dort steht die Uhr, gemessen ist also das Bild bei kleinsten Kamerabewegungen und nicht der Flug der Blätter. Der Test [`drift`](../tests/drift_graphics.lua) prüft Weg, Regen, Papier und Gegenlicht, `test drift` alle Wege in zehn Kacheln beider Inseln.
 
 ### Ferne Bäume
 
-Jenseits der geladenen Kacheln steht statt eines Baummodells sein Bild auf zwei Dreiecken. Beim Start fotografiert der [Renderer](../native/gpu/portraits.cpp) alle 54 Varianten mit den Shadern der Szene aus acht Richtungen und drei Höhen und behält nur ihre Eigenfarbe. Licht, Schatten, Wetter und Dunst rechnet der [Shader](../shaders/portrait.glsl) in jedem Bild wie bei einem nahen Baum. Die Richtung der Krone zum Licht leitet er aus ihrer runden Form ab, ein zweites Bild dafür ist unnötig.
+Auf der fernen Stufe der Kacheln und überall dahinter steht statt eines Baummodells sein Bild auf zwei Dreiecken. Je nach Geometriedetails beginnt sie 60 bis 132 m vor der Kamera. Beim Start fotografiert der [Renderer](../native/gpu/portraits.cpp) alle 54 Varianten mit den Shadern der Szene aus acht Richtungen und drei Höhen und behält nur ihre Eigenfarbe. Licht, Schatten, Wetter und Dunst rechnet der [Shader](../shaders/portrait.glsl) in jedem Bild wie bei einem nahen Baum. Die Richtung der Krone zum Licht leitet er aus ihrer runden Form ab, ein zweites Bild dafür ist unnötig. Aus der Nähe wären die Texel der Bilder zu sehen. Deshalb fransen die Blätter der nahen Bäume Rand und Fläche aus. Laub, das sich selbst beschattet, macht breite Kronen so weit dunkler, wie die Schattenkarten reichen.
 
-Jede Karte dreht sich zum Standort der Kamera und nicht zu ihrer Blickrichtung. Beim Umsehen bewegt sie sich deshalb nicht. Zwischen den Richtungen blendet sie über. Im Schattenwurf steht eine einfache Krone. Im Wind bewegen sich ferne Bäume nicht.
+Jede Karte dreht sich zum Standort der Kamera und nicht zu ihrer Blickrichtung. Beim Umsehen bewegt sie sich deshalb nicht. Zwischen den Richtungen blendet sie über. Den Schatten wirft ein Drachenviereck, so breit und so hoch angesetzt wie die Krone. Im Wind bewegen sich ferne Bäume nicht.
 
-Die Bilder belegen 32 MiB und entstehen vor dem ersten Bild in 25 ms auf Metal und bis zu 50 ms auf Vulkan. Dafür schrumpfen die Netze der Landschaft: im Blick vom Ausguck über den Forst auf Ultra von 288 auf 68 MiB, auf Mittel von 28 auf 17 MiB. Dabei stehen auf Mittel bis zu viermal so viele ferne Bäume wie zuvor. Die Bildzeit blieb im direkten Wechsel beider Fassungen gleich. Der Test [`portraits`](../tests/portraits.lua) vergleicht Bild und Baum aus 120 m Entfernung am Morgen, Mittag, Abend und im Nebel. Die mittlere Farbe weicht um höchstens 4 von 255 Stufen ab, die Fläche um höchstens 5 %. Die OpenGL-Referenz zeigt einfache Kronen.
+Die Bilder belegen 32 MiB und entstehen vor dem ersten Bild in 25 ms auf Metal und bis zu 50 ms auf Vulkan. Dafür schrumpfen die Netze der Landschaft: im Blick vom Ausguck über den Forst auf Ultra von 288 auf 68 MiB, auf Mittel von 28 auf 17 MiB. Dabei stehen auf Mittel bis zu viermal so viele ferne Bäume wie zuvor. Die Bildzeit blieb im direkten Wechsel beider Fassungen gleich. Der Test [`portraits`](../tests/portraits.lua) vergleicht Bild und Baum aus 120 m Entfernung am Morgen, Mittag, Abend und im Nebel. Die mittlere Farbe weicht um höchstens 5 von 255 Stufen ab, die Fläche um höchstens 6 %. Der Test [`crowns`](../tests/crowns.lua) vergleicht alle Stufen miteinander bei 30, 60 und 150 m: Höchstens 12 % des Umrisses und 5,4 Farbstufen ändern sich beim Wechsel. Mit den früheren mittleren Modellen waren es bis zu 19 % und 7,2 Stufen. Eine Waldkachel im Forst hat dadurch im Mittel 5.800 statt 3.360 Dreiecke auf der mittleren und 87 statt 638 auf der fernen Stufe. Die OpenGL-Referenz zeigt glatte Kronen mit Stamm.
 
 ## Grafikstufen
 
@@ -555,7 +644,7 @@ Unter **O → Grafik → Grafikprofil** wählst du eine Vorgabe. Bei eigenen Wer
 
 Die [Baumgrenze](../games/linden/scenery/nature/canopy.lua) übernimmt Arten und Standorte aus den benachbarten Spielkacheln. Weiter entfernt steht ein Baum für alle um ihn herum. Beide sind [Bilder der echten Bäume](#ferne-bäume). Die [Straßen](../games/linden/scenery/distant_roads.lua) folgen jedem Dreieck des vereinfachten Höhenrasters. Die Ackerkanten verwenden die Kurven der Hecken. Die Landschaft hat bei maximaler Sichtweite ein eigenes Himmels- und Meeresmodell. Der [Autofokus](../shaders/confusion.glsl) geht bei einem freien Blick zwischen 24 und 32 m stufenlos auf Fernsicht über.
 
-**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern sowie Spuren am Boden aus.
+**O → Welt** stellt die Materialauflösung ein, **O → Licht** die drei Sonnenschattenkarten. Automatische Materialien folgen den Geometriedetails. 2048 Pixel benötigen etwa viermal so viel Texturspeicher wie 1024. Auf der niedrigsten Geometriestufe entfallen die Lampenschatten. Auf Ultra beginnen die sechs Stufen des Lichtscheins bei halber Bildgröße. Lichtkegel nutzen die volle Bildgröße. Kontaktschatten reichen auf Ultra bis 36 statt 26 m. Mit Umgebungsschatten geht der gemeinsame Durchgang dafür 18 Schritte zur Sonne, ohne ihn verfolgt der Bildfilter drei Richtungen im Tiefenbild. **Niedrig** schaltet Umgebungs- und Wolkenschatten, Hautlicht, Abpralllicht, Spiegelungen, Lichter in der Ferne, Dampf, Sonnenstrahlen, die Augenanpassung, das Volumen der Wolken, das Gras, die Tiefe in Stein und Kies, bestoßene Kanten, weiche Sonnenschatten, das Licht aus Fenstern, den Regenbogen, die Milchstraße, Laub und Pollen, das Hitzeflimmern, die Falten in Kleidung, Ringe im Wasser, ablaufenden Regen sowie Spuren am Boden aus.
 
 Mit **O → Grafik → Detaildistanz (LOD)** verschiebst du Detailgrenzen in Schritten von 25 % zwischen 75 und 275 %. Bei 100 % gelten die bisherigen Entfernungen. Das betrifft Geländekacheln, Modelle, Fahrzeuge und Figuren. Die maximale Sichtweite, die Kollisionsprüfung und die Hörweite bleiben unabhängig davon.
 
@@ -574,6 +663,21 @@ Auf dem Mac mit M5 Pro lief [`timing gross`](../tests/render_timing.lua) mit 256
 Die Tabelle entstand vor den Umgebungs- und Wolkenschatten. Zusammen kosteten sie in denselben Szenen auf Mittel 0,6 ms (5,39 zu 6,01 ms) und auf Ultra 0,1 ms (8,81 zu 8,95 ms). Dort entfallen dafür die drei alten Kontaktstrahlen. Nebenher lief andere Arbeit auf dem Rechner, deshalb sind nur die Unterschiede vergleichbar.
 
 Im Fahrtest mit Ultra dauerten 19 von 6600 Bildern länger als 16,7 ms. Das langsamste Bild dauerte 18,53 ms. Die Messung beginnt nach dem Laden. Beim Wechsel von Mittel auf Ultra am regennassen Kai benötigte das erste Bild rund 0,24 s und der vollständige Wechsel rund 2 s. Die Werte hängen von Szene, Wetter und Hardware ab.
+
+### Eigene Shader für Spiegelndes
+
+Gemalte Fenster mit ihren Zimmern, Wasser und Himmel brauchen den größten Teil des Shaders für die Landschaft. Früher bremsten sie auch jede Wand und jede Wiese, vermutlich weil die GPU den Platz dafür bei jedem Bildpunkt freihält. Ihre Dreiecke stehen jetzt am Ende jedes Netzes und bekommen mit [mirror.fs](../shaders/mirror.fs) ein eigenes Programm, in [world.fs](../shaders/world.fs) entfällt der Teil. Welche Markierungen dazugehören, steht in [mirror_tags.glsl](../shaders/mirror_tags.glsl) und in `isMirror` in [geometry.cpp](../native/graphics/geometry.cpp). Das Bild bleibt gleich. Beim Wechsel der Detailstufe und in der OpenGL-Referenz zeichnet weiter ein Programm alles.
+
+| Szene | Ein Programm | Getrennt |
+|---|---|---|
+| `forst` | 34,7 ms | 22,8 ms |
+| `stadt` | 44,5 ms | 28,9 ms |
+| `kai-mittag` | 53,0 ms | 32,2 ms |
+| `kai-regen` | 52,0 ms | 32,5 ms |
+| `strasse-nachtregen` | 45,9 ms | 30,2 ms |
+| `personen-nacht` | 58,2 ms | 38,3 ms |
+
+Gemessen mit [compare_frames.py](../scripts/compare_frames.py) auf Hoch mit allen Effekten bei 2.560 × 1.600 Pixeln auf einem M5 Pro mit Metal. Nebenher liefen andere Programme, bei vollem Takt sind alle Zeiten kürzer.
 
 ## Prüfen
 
@@ -608,19 +712,25 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand in beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
 - [`flicker`](../tests/render_flicker.lua) bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker all` prüft 35 Standorte um 14 Uhr, darunter beide Tattoo- und Musikstudios, die neuen Wohnungen, Häuser und Hinterhöfe. `flicker all 22` wiederholt die Messung nachts. Für den Bewegungsnachweis zählt auch ein kleiner Farbunterschied. Das ist zum Beispiel auf dem dunklen Tannenpass wichtig. Ein einzelner Name wie `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen zum Nachmessen.
 - In den ursprünglichen 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
-- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion`, `clouds`, `scatter`, `bounce`, `mirrors`, `skyline`, `steam`, `iris`, `billows`, `sunrays`, `relief`, `tracks`, `chipped`, `penumbra`, `windows` und `raindrops`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
+- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion`, `clouds`, `scatter`, `bounce`, `mirrors`, `skyline`, `steam`, `iris`, `billows`, `sunrays`, `relief`, `tracks`, `chipped`, `penumbra`, `windows`, `daylight`, `raindrops` und `folds`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
 - `effekte` misst jeden Lichteffekt mit und ohne in denselben Szenen. Den Test allein laufen lassen. `RPC_VARIANTS="hdr,hdr+dampf"` vergleicht nur die genannten, dafür öfter.
+- [`compare_frames.py`](../scripts/compare_frames.py) misst zwei Stände des Projekts gegeneinander, zum Beispiel vor und nach einer Änderung. Beide laufen gleichzeitig und wechseln sich jede halbe Sekunde ab. Nacheinander gemessen verfälscht der schwankende Takt der GPU das Ergebnis, derselbe Stand brauchte so mal 25 und mal 50 ms.
 - `surroundings` prüft, dass eine Ecke dunkler wird und offener Boden nicht, dass Wolkenschatten wandern und dass beides ohne Schalter verschwindet.
 - `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
 - `bounce` prüft, dass eine rote Wand den Schatten neben sich färbt und eine graue nicht, dass offener Boden gleich bleibt und dass die Farbe beim Drehen der Kamera nicht springt.
-- `mirrors` prüft, dass Lack eine rote Wand spiegelt und matter Boden nicht, und dass das Spiegelbild weich verschwindet, wenn die Wand das Bild verlässt.
+- `mirrors` prüft, dass Lack eine rote Wand spiegelt und matter Boden nicht, dass das Spiegelbild weich verschwindet, wenn die Wand das Bild verlässt, und dass ferne Scheiben die Häuser gegenüber ohne einzelne Punkte zeigen.
+- `joints` prüft, dass eine Bodenfuge mit der Entfernung blasser wird und mit jeder Kantenglättung eine durchgehende Linie bleibt.
 - [`focus`](../tests/focus.lua) vergleicht zwei gleich weit entfernte Figuren mit und ohne Tiefenunschärfe, tauscht die eigene Figur und wechselt in die Ego-Ansicht. Mit `check3d focus <Ordner> proof` speichert der Test die Vergleichsbilder in einem vorhandenen Ordner.
 - `looking_glass` prüft, dass ein Wandspiegel den Raum seitenrichtig zeigt, nichts hinter der Wand und nichts über den Rahmen hinaus, dass Nachbarn sich ein Bild teilen und dass beim Wechsel nichts springt.
 - `gorge` prüft, dass es zwischen zwei Hochhäusern zur Straße hin ohne Kante dunkler wird, ein einzelner Turm gleich hell bleibt und das Licht eines Orts nicht davon abhängt, wo die Figur steht.
 - `lamp_glass` hängt ein Licht 36 cm unter sein Lampenglas und prüft, dass in der Nähe kein zweiter heller Fleck entsteht und die Lampe in der Ferne sichtbar bleibt.
 - `skyline` prüft, dass ferne Laternen nur nachts leuchten, die Luft über ihnen warm schimmert und eine Laterne beim Laden ihrer Straße nicht springt.
+- `undergrowth` prüft Nadeln, Moos und Laub auf dem Boden und dass Blumen nur in hohem Gras blühen und stillstehen. `test forest_floor` prüft auf der echten Insel, dass der Boden den Kronen folgt, für alle gleich ist und liegende Stämme fest sind.
 - `grass` prüft, dass Halme auf offener Wiese und unter Kronen wachsen, nicht auf Straßen und unter Dächern, dass die Wiese ihre Farbe behält und ohne Wind alles stillsteht.
+- `ripples` prüft, dass ein Ring mit der Zeit wächst und vergeht, der Sturm ihn verschluckt, Schaum nur auf dem Wasser liegt, Tropfen einmal fliegen und mit TAA nichts zurückbleibt.
+- `trodden` prüft, dass kein Halm einen Schuh verdeckt, dass sich das Gras in seiner Zeit aufrichtet, ein Busch ausweicht und ein Baum nicht, dass am Rand der Karte nichts springt, der Schalter alles entfernt und mit TAA nichts zurückbleibt. `test trample` prüft Füße, Reifen, Straßen und wer keine Pflanzen berührt.
 - `relief` prüft, dass Fugen und Steine nah an der Kamera Tiefe haben, in der Ferne nicht, dass nichts flimmert und dass Putz, Holz und Beton glatt bleiben.
+- `crowns` prüft, dass Bäume zwischen ihren Stufen Umriss und Farbe behalten, in der Ferne nicht glatt werden und gegen die Sonne am Rand leuchten.
 - `portraits` prüft, dass Bilder ferner Bäume morgens, mittags, abends und im Nebel Farbe und Größe der echten Bäume treffen.
 - `fountain` prüft, dass Strahlen ihre Bahn halten, während sich die Tropfen bewegen, dass sie hinter Wänden verschwinden, Ringe schlagen und Lampenlicht annehmen.
 - `puffs` prüft, dass Wolken hinter Fahrzeugen vergehen, mit dem Wind ziehen, in Pfützen dichter sind, das Licht von Laternen, Scheinwerfern und Rücklichtern annehmen, die Kamera nicht blenden und mit TAA keine Spur hinterlassen.
@@ -628,10 +738,13 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `chipped` prüft, dass Stein und Ziegel an Kanten Stücke verlieren, Holz wenig, Lack und runde Säulen nichts, dass die Flächen dazwischen und der Boden gleich bleiben und dass der Schaden beim Vorbeigehen an seinem Ort bleibt. Entlang feiner Fugen dürfen keine schwarzen Punkte stehen.
 - `bodywork` prüft, dass Regen und Schmutz außen liegen und nicht im Innenraum, dass Wasser läuft und auf trocknendem Lack stehen bleibt, dass Schrift lesbar bleibt und aus 30 m nichts flimmert.
 - `raindrops` prüft, dass Tropfen die Sicht mit und ohne HDR nur dort bedecken, wo kein Wischer war, dass sie nach dem Regen stehen bleiben, von beiden Seiten eines Schaufensters zu sehen sind und unter Dächern und auf fernen Scheiben fehlen. `test wipers` prüft Takt, Dach und Maße der Wischer.
+- `folds` prüft, dass sich Stoff in Armbeuge und Kniekehle staucht, außen und in Ruhe glatt bleibt, Leder kaum nachgibt, Haut unverändert ist, beim Gehen nichts springt und aus 15 m nichts mehr zu sehen ist.
+- `runoff` prüft, dass es im Regen von einem Dach tropft und danach weniger, dass der Boden unter der Kante feucht bleibt und der Rinnstein fließt. Bei Trockenheit und Frost, unter dem Dach und an einer Gartenmauer darf nichts tropfen.
 - `bokeh` prüft, dass eine kleine Lampe zu einer runden, lückenlosen Scheibe wird, die zur Ecke hin schmaler ist und mit TAA ruhig steht, dass eine scharfe Platte keinen Saum bekommt und dass der Rand einer unscharfen Platte davor nach beiden Seiten ausläuft.
 - `shimmer` prüft, dass sich über heißer Straße nur Fernes bewegt, eine Schwade nur verzieht, was hinter ihr liegt, eine nahe Platte ihren Rand behält, die Straße nur weit voraus spiegelt und mit TAA nichts zurückbleibt.
 - `penumbra` prüft, dass der Schatten eines Bretts mit dessen Höhe weicher wird, dicht darunter scharf bleibt, ohne Ringe verläuft und beim Wechsel der Schattenlage gleich breit bleibt.
 - `window_light` prüft, dass ein beleuchtetes Fenster den Boden davor in seiner Farbe erhellt, nicht aber hinter der Wand, am Tag oder neben einer dunklen Scheibe, und dass sich beim Gehen nichts ändert.
+- `daylight` prüft, dass ein Raum am Fenster heller ist als an der Rückwand, dass weder Wand noch Straße, ein Raum ohne Fenster oder eine Scheibe zwischen zwei Räumen Licht bekommen und dass sich beim Gehen nichts ändert.
 - `snow` prüft, dass Schnee auf offenem Boden und auf Kisten liegt, nicht an Wänden, unter Dächern oder auf gefahrenen Autos, dass eine dünne Decke Lücken hat, Flocken langsam fallen und das Bild ohne Winter gleich bleibt.
 - `rainbow` prüft Winkel und Farbfolge beider Regenbögen und dass sie bei hoher Sonne, nachts, unter Wolken, ohne Regen und vor nahen Häusern fehlen.
 - `night` prüft, dass die beleuchtete Seite des Mondes zur Sonne zeigt, Wolken und Regen ihn verdecken, Sterne beim Drehen der Kamera nicht flimmern, Schatten vom Mond weg zeigen, Neumondnächte hell genug bleiben und die Dämmerung bei keiner Phase springt.
@@ -642,7 +755,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `storm` prüft, dass ein Blitz Boden und Dunst für einen Moment erhellt und das Auge danach nicht dunkler sieht.
 - `highlights` prüft mit einem gedachten HDR-Display, dass eine Lampe über Weiß hinausgeht und ein Menü davor nicht, dass gespeicherte Bilder gewöhnlich bleiben und dass sich ohne ein solches Display nichts ändert.
 - `iris` prüft, dass ein dunkler Raum am Tag nach und nach heller wird, die Straße danach kurz blendet, Nächte dunkel bleiben und weder eine Lampe am Bildrand noch das Studio etwas ändert.
-- `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
+- `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie nicht in senkrechte Fransen zerfallen, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
 - `moods` prüft, dass Abendglut, Nachleuchten, Gegenseite und hohe Wolken ihre eigenen Farben haben und Dunst den Mittag blasser macht. `test moods` prüft, dass alle Spieler dieselbe Stimmung haben, nichts springt und sich benachbarte Abende unterscheiden.
 - `fronts` prüft, dass Shader und Lua an jedem Ort dasselbe Wetter berechnen, dass ein Schauer nur in seiner Richtung zu sehen ist und dass beim Durchziehen nichts springt.
 - `steam` prüft, dass Schwaden mit dem Wind ziehen, das Licht einer Lampe annehmen, an Wänden und Boden weich auslaufen, langsam erscheinen und mit TAA keine Spur hinterlassen.
@@ -650,7 +763,8 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160. `flicker all 11 schnee` legt überall Schnee, dort lag der höchste Wert bei 45.
 - Weiche Sonnenschatten, Licht aus Fenstern, nasse Autos, Scheibenregen, Regenbogen, Milchstraße, Laub und Hitzeflimmern kosteten zusammen 3,1 bis 3,6 ms, bei 32 bis 41 ms Bildzeit mit allen Effekten. Gemessen in `stadt`, `kai-mittag`, `auto-nachtregen` und `personen-nacht` bei 2.560 × 1.600 Pixeln im direkten Wechsel, auf einer gedrosselten GPU.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
-- `spots` prüft, dass Scheinwerfer die Straße erhellen, über ihrer Linie und hinter der Lampe nichts, dass eine Person einen Schatten wirft und dass höchstens vier Kegel ein Tiefenbild bekommen.
+- `spots` prüft, dass Scheinwerfer die Straße erhellen, über ihrer Linie und hinter der Lampe nichts, dass eine Person einen Schatten wirft, dass höchstens vier Kegel ein Tiefenbild bekommen und dass Rückleuchten den Scheinwerfern weder Bild noch Platz nehmen.
+- `tail_lights` prüft den roten Schein hinter dem Auto, das stärkere Bremslicht bei Tag und Nacht, eine beschädigte Rückleuchte und die Zahl der Kegel bei zehn Autos.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
 - `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.
 - `timing` misst neun Szenen im Stehen und Gehen. Es nennt die Zeit bis zum fertigen Bild und den Anteil der CPU. `klein` steht für 1280 × 800, `gross` für 2560 × 1600 Pixel, die Zahl für die Grafikstufe. Mit `RPC_PROFILE=1` kommt der Anteil von Lua dazu. Der Profiler von LuaJIT ist nicht ganz zuverlässig, ein solcher Lauf kann hängen bleiben.

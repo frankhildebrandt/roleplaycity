@@ -123,11 +123,103 @@ def thunder(seconds, spread, dull, seed):
     return clip * np.minimum((seconds - moments) / (0.4 * seconds), 1) ** 2
 
 
+def hum(seconds, bands, seed):
+    """Fill narrow bands with noise. The spectrum is periodic, so the clip loops without a seam.
+
+    Each band names its middle and width in hertz and its strength.
+    """
+    count = round(seconds * RATE)
+    bins = np.fft.rfftfreq(count, 1 / RATE)
+    random = np.random.default_rng(seed)
+    clip = np.zeros(count)
+    for middle, width, strength in bands:
+        noise = np.fft.rfft(random.standard_normal(count)) * np.exp(-((bins - middle) / width) ** 2)
+        part = np.fft.irfft(noise, count)
+        clip += strength * part / np.sqrt((part * part).mean())
+    return clip
+
+
+def burst(seconds, attack, decay, bands, seed):
+    """Let a band of noise start at once and die away."""
+    clip = hum(seconds, bands, seed)
+    moments = np.arange(len(clip)) / RATE
+    return clip * np.minimum(moments / attack, 1) * np.exp(-moments / decay) * np.minimum((seconds - moments) / 0.03, 1)
+
+
+def vent():
+    """Release the pressure of a turbo. The air flutters while it escapes."""
+    clip = burst(0.62, 0.012, 0.15, [(2600, 1100, 1.0), (5200, 1800, 0.6)], 3)
+    moments = np.arange(len(clip)) / RATE
+    return clip * (0.62 + 0.38 * np.cos(2 * np.pi * (31 * moments - 14 * moments ** 2)))
+
+
+def crash():
+    """Fold sheet metal. A dull blow comes first, then panels ring and glass falls."""
+    clip = burst(1.3, 0.002, 0.07, [(110, 90, 1.5), (650, 500, 0.9), (2400, 1500, 0.5)], 5)
+    moments = np.arange(len(clip)) / RATE
+    random = np.random.default_rng(6)
+    for pitch in (312, 471, 703, 1130, 1690):
+        clip += 0.24 * np.sin(2 * np.pi * pitch * moments + random.uniform(0, 6)) * np.exp(-moments / random.uniform(0.09, 0.3))
+    for start in 0.12 + 0.75 * random.random(34) ** 1.4:
+        after = np.maximum(moments - start, 0)
+        ring = np.sin(2 * np.pi * random.uniform(3400, 8200) * after) * np.exp(-after / 0.018)
+        clip += random.uniform(0.05, 0.22) * ring * (moments >= start)
+    return clip * np.minimum((1.3 - moments) / 0.2, 1)
+
+
+def swing():
+    """Let a band of air noise rise and fall in pitch and loudness as a stick passes."""
+    count = round(0.34 * RATE)
+    moments = np.linspace(0, 1, count)
+    air = np.random.default_rng(23).standard_normal(count)
+    pass_ = np.exp(-((moments - 0.52) / 0.17) ** 2)
+    low = high = 0.0
+    clip = np.empty(count)
+    for i, tone in enumerate(2 * np.sin(np.pi * (380 + 1250 * pass_) / RATE)):
+        low += tone * high
+        high += tone * (air[i] - low - 0.55 * high)
+        clip[i] = high
+    return clip * pass_ * np.minimum((1 - moments) / 0.1, 1)
+
+
+def blow():
+    """Strike cloth and body: a falling low tone, a dull slap and nothing that rings on."""
+    count = round(0.30 * RATE)
+    moments = np.arange(count) / RATE
+    drop = np.sin(2 * np.pi * (62 * moments + 1.9 * (1 - np.exp(-moments * 38))))
+    slap = np.random.default_rng(31).standard_normal(count)
+    slap = np.convolve(slap, np.hanning(17) / np.hanning(17).sum(), mode="same")
+    return (drop * np.exp(-moments * 24) + 0.9 * slap * np.exp(-moments * 62)) * np.minimum(moments / 0.0015, 1)
+
+
+def shot():
+    """Add the sharp shock of a muzzle to its rolling echo between houses."""
+    count = round(1.25 * RATE)
+    moments = np.arange(count) / RATE
+    random = np.random.default_rng(47)
+    noise = random.standard_normal(count)
+    bins = np.fft.rfftfreq(count, 1 / RATE)
+    dull = np.fft.irfft(np.fft.rfft(random.standard_normal(count)) / (1 + (bins / 520) ** 2), count)
+    dull /= np.max(np.abs(dull))
+    shock = noise * np.exp(-moments * 95) + 1.6 * np.sin(2 * np.pi * 88 * moments) * np.exp(-moments * 30)
+    echo = dull * (np.exp(-moments * 7.5) + 0.5 * np.exp(-((moments - 0.21) / 0.05) ** 2))
+    return (shock + 0.9 * echo) * np.minimum((1.25 - moments) / 0.3, 1)
+
+
 # Effects that need no recording.
 CALCULATED = {
     "electric": electric,
     "crack": lambda: thunder(4.5, 0.9, 1800, 7),
     "thunder": lambda: thunder(8.0, 3.4, 420, 11),
+    "squeal": lambda: hum(2.6, [(930, 24, 1.0), (1240, 34, 0.7), (1870, 48, 0.42), (2790, 90, 0.16), (1500, 900, 0.2)], 12),
+    "turbo": lambda: hum(2.2, [(3150, 16, 1.0), (6300, 40, 0.2), (3150, 900, 0.22)], 13),
+    "nitro": lambda: hum(2.4, [(5200, 2600, 1.0), (1500, 700, 0.45), (190, 90, 0.5)], 14),
+    "vent": vent,
+    "pop": lambda: burst(0.3, 0.001, 0.035, [(150, 110, 1.5), (900, 700, 0.8), (3200, 1800, 0.35)], 15),
+    "crash": crash,
+    "swing": swing,
+    "blow": blow,
+    "shot": shot,
 }
 
 

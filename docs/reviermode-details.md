@@ -1,9 +1,9 @@
 # Revierwechsel · Kopf, Hände und Gürtel
 
-Im Modehaus öffnet **K** die Anprobe. Die Gruppe **Revier** findest du unter
+Beim [Schneider](kleidung.md#beim-schneider) öffnet **K** das Zeichenbrett. Die Gruppe **Revier** findest du unter
 **Hüte & Caps**, **Maske**, **Stulpen** und **Gürtel**. Jedes der zwölf
-Modelle passt beiden erwachsenen Figuren. **Mitnehmen** übernimmt die Auswahl
-kostenlos in die Garderobe.
+Modelle passt beiden erwachsenen Figuren. **Beauftragen** bestellt die Auswahl
+für deinen Kleiderschrank.
 
 ![Zwölf Anproben mit dem Lindenholm-Renderer. Oben stehen Rettungshelm, Kopfhörer, Berghelm und Kontrollmütze. In der Mitte folgen Surfvisier, Imkerschleier, Blattmaske und Filtermaske. Unten sieht man beide Handschuhe und die zwei Gürtel.](reviermode-details.png)
 

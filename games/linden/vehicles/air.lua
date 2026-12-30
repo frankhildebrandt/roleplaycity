@@ -4,10 +4,15 @@ local abs, min, sqrt, cos, sin = math.abs, math.min, math.sqrt, math.cos, math.s
 local Air = {}
 
 -- Effective drag areas in square metres, indexed by the stable chassis IDs.
-local area = {0.66, 0.63, 0.55, 0.69, 0.83, 1.02, 0.91, 4.65, 5.15, 0.59, 0.70, 0.48, 0.58, 0.55, 0.53}
+local area = {0.66, 0.63, 0.55, 0.69, 0.83, 1.02, 0.91, 4.65, 5.15, 0.59, 0.70, 0.48, 0.58, 0.55, 0.53, 0.62}
+
+-- An open roof catches the wind.
+function Air.area(car)
+    return area[car.kind or 1] + (car.roof or 0) * 0.09
+end
 
 -- Use the same gusts and direction as the tree canopy. Return signed forces in newtons.
-function Air.forces(car, climate)
+function Air.forces(car, climate, front)
     local breeze = 0
     if climate and climate.weather then
         breeze = 18 * Wind.speed(car.x, car.z, climate.seconds or 0, Cells.at(climate, car.x, car.z))
@@ -18,11 +23,10 @@ function Air.forces(car, climate)
     local dynamic = 0.5 * 1.225 * sqrt(head*head + cross*cross)
     local body = car.spec
     local side = body.cycle and 0.75 or 1.27 * body.height * body.halfLength
-    local front = area[car.kind or 1] + (car.roof or 0) * 0.09
-    return -dynamic * head * front, dynamic * cross * side
+    return -dynamic * head * (front or Air.area(car)), dynamic * cross * side
 end
 
--- Lateral tyre grip builds with slip. A stationary car never drifts down the street.
+-- How far the wind pushes a cycle aside. Lateral tyre grip builds with slip, and a standing one never drifts away.
 function Air.slip(car, dt, force, mass)
     local speed = abs(car.speed)
     local grip = min(1, speed / 6)

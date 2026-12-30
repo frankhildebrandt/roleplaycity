@@ -5,7 +5,8 @@ return function(renderer, body, sheet)
     local name = "probe-" .. tostring(clock.now()):gsub("%.", "")
     local function capture(slot, shade, turn)
         local path = sheet(renderer, body, name, function(p, look)
-            p.yaw, look.topColor = turn, 7
+            -- Light blouses let the dye below shine through. Opaque ones only show where it pokes out.
+            p.yaw, look.topColor, look.topSheer = turn, 7, 2
             if slot == "top" then
                 look.jacket, look.jacketColor = 3, 1
             else

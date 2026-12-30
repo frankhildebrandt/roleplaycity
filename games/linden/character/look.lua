@@ -1,11 +1,14 @@
 local Torso = require("games.linden.character.torso")
 local Collection = require("games.linden.character.collection")
+local BodyHair = require("games.linden.character.body_hair")
+local Materials = require("games.linden.character.materials")
 local Clothing = require("games.linden.character.clothing")
 local Hair = require("games.linden.character.hair_catalog")
 local Beards = require("games.linden.character.beard_catalog")
 local Fabrics = require("games.linden.character.fabrics")
 local Details = require("games.linden.character.details")
 local Face = require("games.linden.character.face")
+local Finish = require("games.linden.closet.finish")
 local symbols = require("games.linden.symbols")
 local Look = {fields = {}, limits = {}}
 
@@ -76,8 +79,10 @@ local details = {
     "vest", "vestColor", "vestPrint",
     "fullness", "belly", "hipWidth", "glutes", "thighSize", "armSize", "thighGap", "calfSize",
 }
-for i = Collection.released + 1, #Collection.fields do details[#details + 1] = Collection.fields[i] end
-for _, key in ipairs(Details.late) do details[#details + 1] = key end
+for i = Collection.released + 1, #Collection.fields - #Collection.fits do details[#details + 1] = Collection.fields[i] end
+for _, group in ipairs({BodyHair.fields, Collection.alterations, Collection.layers, Collection.fits, Details.late}) do
+    for _, key in ipairs(group) do details[#details + 1] = key end
+end
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)
@@ -85,6 +90,9 @@ local function detail(key, limit, default)
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
 for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
+for _, key in ipairs(BodyHair.fields) do detail(key, #BodyHair.labels[key], 1) end
+for _, key in ipairs(Collection.alterations) do detail(key, Materials.limit(key), 1) end
+for _, key in ipairs(Collection.layers) do detail(key, #Collection.labels[key], 1) end
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 detail("hairDye", #Fabrics.palette + 1, 1)
 for _, key in ipairs(Face.fields) do detail(key, Face.limits[key], Face.neutral[key]) end
@@ -149,7 +157,9 @@ local function parse(code)
 end
 
 function Look.valid(code)
-    return parse(code) ~= nil
+    if type(code) ~= "string" then return false end
+    local cuts = Finish.read(code)
+    return cuts ~= nil and parse(cuts) ~= nil
 end
 
 function Look.size(code)
@@ -159,7 +169,11 @@ function Look.size(code)
 end
 
 function Look.decode(code)
-    return assert(parse(code), "Invalid character")
+    local finishes = {}
+    local look = parse(assert(Finish.read(code, finishes), "Invalid character"))
+    assert(look, "Invalid character")
+    for key, value in pairs(finishes) do look[key] = value end
+    return look
 end
 
 -- The head of the code holds whole steps. The codec stores and checks what lies between them.
@@ -186,7 +200,7 @@ function Look.encode(look)
         end
         code[i] = symbols[value]
     end
-    return codec.write(code, look)
+    return codec.write(code, look) .. Finish.write(look)
 end
 
 function Look.neutral()

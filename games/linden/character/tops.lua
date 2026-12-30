@@ -4,6 +4,7 @@ local Underwear = require("games.linden.character.underwear")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local Coats = require("games.linden.character.coats")
+local Corvane = require("games.linden.character.corvane")
 local Tops = {}
 local bodies = {"male", "female"}
 local meshes = setmetatable({}, {__mode = "v"})
@@ -87,6 +88,9 @@ Tops.openings = {
     [223] = 0.075, [224] = 0.1525, [225] = 0.096, [226] = 0.128, [227] = 0.205, [228] = 0.076,
 }
 
+Corvane.extend("top", "name", Tops.names)
+Corvane.extend("top", "opening", Tops.openings)
+
 local tails = {[68] = true, [69] = true, [80] = true, [81] = true, [84] = true,
                [85] = true, [86] = true, [87] = true, [91] = true, [93] = true}
 
@@ -115,6 +119,7 @@ local function library(body, cut)
     if cut == 228 or cut == 229 then return Tailoring.rig(body, "street-college") end
     if street[cut] then return Tailoring.rig(body, "street-tops") end
     if cut == 26 then return Tailoring.rig(body) end
+    if Corvane.cuts.top[cut] then return Tailoring.rig(body, Corvane.cuts.top[cut].pack) end
     if cut >= 123 then return Tailoring.rig(body, "tops-klint-" .. klint[1 + math.floor((cut - 123) / 10)]) end
     if cut >= 98 then return Tailoring.rig(body, "tops-corsets") end
     if cut >= 68 then return Tailoring.rig(body, "tops-hansekontor") end
@@ -154,6 +159,10 @@ function Tops.fit(look, add, parts, targets, animated, lowerSkin)
     if street[cut] and (look.topMotif or 1) == 1 then
         local style = cut == 229 and 46 or 33 + cut - 223
         cloth.variant = Fabrics.style(look.topPrint, style) + (cut == 229 and (look.body - 1)*32768 or 0)
+    end
+    parts.worn.top = cloth
+    if Corvane.cups(cut) then
+        add("topCups" .. cut, Fabrics.texture, 15, Fabrics.palette[look.topColor or 1], shape, rig).variant = cloth.variant
     end
     if cut == 224 then
         add("streetLaceEyelets", Fabrics.texture, 15, 0xf3bd59, shape, rig).variant = 1
