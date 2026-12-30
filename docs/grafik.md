@@ -497,6 +497,8 @@ Maßstab ist ein gewöhnlicher Blick ins Freie bei gleichem Sonnenstand und Wett
 
 Mit **O → Welt → Wolken mit Volumen** türmen sich dichte Stellen der Wolkendecke auf. [billows.fs](../shaders/billows.fs) geht dafür in 64 Schritten durch eine etwa 500 m dicke Schicht. Zwei Proben zur Sonne geben den Wolken eine helle Seite, einen dunklen Kern und einen leuchtenden Rand im Gegenlicht. Die Verteilung kommt aus derselben Karte wie die [Wolkenschatten](#wolkenschatten), deshalb passen Himmel und Boden zusammen.
 
+Die Karte liefert nur die grobe Form, ihre feinen Falten bleiben hier weg. Senkrecht hochgezogen würden sie als Fransen herunterhängen. Die Seiten bekommen stattdessen runde Köpfe in drei Größen aus einem räumlichen Muster, das mit der Wolke zieht. Dünne Ränder lösen sich weich auf. Am Horizont ist ein Schritt breiter als die kleinen Köpfe, dort gehen sie in ihren Mittelwert über und die Wolken liegen flach und geschichtet. Ein Streifen kostet bei Sonne 0,40 statt 0,57 ms je Bild, bei halb bedecktem Himmel 0,57 statt 0,55 ms und bei geschlossener Decke 0,22 statt 0,20 ms. Dafür wurden je Fassung 150 ganze Himmel zu 32 Streifen auf einem M5 Pro mit Metal gezeichnet, dreimal im Wechsel. Angegeben ist der Lauf, den andere Programme am wenigsten störten.
+
 Der ganze Himmel liegt in einem Bild von 1536 × 1536 Pixeln. Jeder Frame rechnet einen von 32 Streifen neu, und zwei fertige Bilder blenden ineinander über. [billows.glsl](../shaders/billows.glsl) gleicht beim Nachschlagen aus, wie weit die Wolken und der Betrachter seitdem gekommen sind. Fenster, Lack und Wasser spiegeln dieselben Wolken. Stellt jemand die Uhr oder das Wetter schlagartig um, entsteht der Himmel in einem einzigen Frame neu. Die Bilder belegen etwa 57 MB. Ohne den Schalter oder ohne HDR bleibt die flache Decke.
 
 ### Wolkenschatten
@@ -722,7 +724,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `storm` prüft, dass ein Blitz Boden und Dunst für einen Moment erhellt und das Auge danach nicht dunkler sieht.
 - `highlights` prüft mit einem gedachten HDR-Display, dass eine Lampe über Weiß hinausgeht und ein Menü davor nicht, dass gespeicherte Bilder gewöhnlich bleiben und dass sich ohne ein solches Display nichts ändert.
 - `iris` prüft, dass ein dunkler Raum am Tag nach und nach heller wird, die Straße danach kurz blendet, Nächte dunkel bleiben und weder eine Lampe am Bildrand noch das Studio etwas ändert.
-- `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
+- `billows` prüft, dass Wolken mit Volumen dort stehen, wo die flache Decke sie hat, dass sie nicht in senkrechte Fransen zerfallen, dass sie mitziehen, beim Wetterwechsel nicht springen und nach einem Zeitsprung sofort stimmen.
 - `moods` prüft, dass Abendglut, Nachleuchten, Gegenseite und hohe Wolken ihre eigenen Farben haben und Dunst den Mittag blasser macht. `test moods` prüft, dass alle Spieler dieselbe Stimmung haben, nichts springt und sich benachbarte Abende unterscheiden.
 - `fronts` prüft, dass Shader und Lua an jedem Ort dasselbe Wetter berechnen, dass ein Schauer nur in seiner Richtung zu sehen ist und dass beim Durchziehen nichts springt.
 - `steam` prüft, dass Schwaden mit dem Wind ziehen, das Licht einer Lampe annehmen, an Wänden und Boden weich auslaufen, langsam erscheinen und mit TAA keine Spur hinterlassen.

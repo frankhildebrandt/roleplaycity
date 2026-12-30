@@ -15,34 +15,59 @@ vec3 position;
 const int steps = 64;
 const float thickness = 0.62, thick = 14.0;
 float edge;                 // clouds begin at this density, see cloudEdge()
-float blur;                 // level of the noise whose pixels are as wide as one step at a scale of one
+float coarse;               // width of one step, in the units of the map
 
-// Noise with height out of a flat texture: neighbouring levels read distant places and blend into each other.
-// Whatever is finer than a step would only turn into stripes.
-float puffs(vec2 p, float scale, float level) {
-    float below = floor(level), way = smoothstep(0.0, 1.0, level - below), smoothed = blur + log2(scale);
-    float lower = textureLod(noiseMap, p * scale + below * vec2(0.37, 0.71), smoothed).a;
-    float upper = textureLod(noiseMap, p * scale + (below + 1.0) * vec2(0.37, 0.71), smoothed).a;
-    return mix(lower, upper, way);
+// A random place inside of a cell, a third around its middle.
+vec3 scattered(ivec3 cell) {
+    uvec3 h = uvec3(cell) * uvec3(0x8da6b343u, 0xd8163841u, 0xcb1ab31fu);
+    uint mixed = h.x ^ h.y ^ h.z;
+    mixed = (mixed ^ (mixed >> 13)) * 0x5bd1e995u;
+    mixed = (mixed ^ (mixed >> 15)) * 0x27d4eb2du;
+    return 0.15 + 0.7 * vec3(mixed & 1023u, (mixed >> 10) & 1023u, (mixed >> 20) & 1023u) / 1023.0;
 }
 
-// Small folds sit on the broad ones.
-float folds(vec2 p, float height) {
-    return 0.65 * puffs(p, 0.39, height * 10.0) + 0.35 * puffs(p + 0.4, 0.93, height * 22.0);
+// Round heads that touch each other: one in the middle of a head, zero in the folds between them. The eight nearest
+// cells are enough, as every head ends before it could reach out of a farther one.
+float heads(vec3 p) {
+    vec3 grid = floor(p - 0.5), way = p - grid;
+    float nearest = 0.4225;
+    for (int i = 0; i < 8; ++i) {
+        ivec3 cell = ivec3(i & 1, (i >> 1) & 1, i >> 2);
+        vec3 gap = vec3(cell) + scattered(ivec3(grid) + cell) - way;
+        nearest = min(nearest, dot(gap, gap));
+    }
+    return 1.0 - nearest / 0.4225;
+}
+
+// Smaller heads sit on the broad ones. Each grid is turned against the last, so no row of heads lines up with the
+// horizon. Whatever is finer than a step fades into its mean.
+float folds(vec3 p) {
+    const mat3 turned = mat3(0.36, 0.48, -0.80, -0.80, 0.60, 0.00, 0.48, 0.64, 0.60);
+    float sum = 0.0, scale = 3.6, share = 0.58;
+    for (int i = 0; i < 3; ++i) {
+        p = turned * p;
+        float fine = 1.0 - smoothstep(0.35, 0.85, coarse * scale);
+        sum += share * (fine > 0.0 ? mix(0.35, heads(p * scale), fine) : 0.35);
+        scale *= 2.3;
+        share *= 0.52;
+    }
+    return sum;
 }
 
 // The flat map says how much cloud stands over a place. Dense spots tower up, thin ones stay near the level base.
 float heap(vec2 p, float height, out vec2 drift) {
     float rise = height / thickness;
-    return cloudBody(p, drift) + 0.05 - edge - rise * (0.12 + 0.12 * rise) - 0.06 * smoothstep(0.10, 0.0, rise);
+    return cloudBody(p, 3.5, drift) + 0.06 - edge - rise * (0.12 + 0.12 * rise) - 0.06 * smoothstep(0.10, 0.0, rise);
 }
 
-// Folds eat into the sides. The empty air and the middle of a cloud do without them.
+// Heads swell the sides of a cloud. Its thin rim dissolves instead of breaking into pieces.
 float matter(vec2 p, float height) {
     vec2 drift;
     float broad = heap(p, height, drift);
-    if (abs(broad - 0.03) > 0.17) return step(0.0, broad);
-    return clamp((broad + 0.20 * (folds(drift, height) - 0.5)) * 8.0, 0.0, 1.0);
+    if (broad < -0.03) return 0.0;
+    if (broad > 0.20) return 1.0;
+    float swollen = broad + 0.15 * (folds(vec3(drift, height)) - 0.33);
+    return clamp(swollen * 9.0, 0.0, 1.0) * smoothstep(-0.03, 0.09, broad);
 }
 
 // Broad cloud that the light of the sun or the moon crosses on its way to a point inside.
@@ -74,8 +99,8 @@ void main() {
     vec3 light = vec3(0.0);
     float clear = 1.0;
     float closed = closedSky();
-    edge = cloudEdge() - 0.12 * closed;
-    blur = log2(length(reach) * stride / 1.55 * float(textureSize(noiseMap, 0).x));
+    edge = cloudEdge() - 0.15 * closed;
+    coarse = length(reach) * stride / 1.55;
     for (int i = 0; i < steps && clear > 0.02; ++i) {
         float height = (float(i) + 0.5) * stride;
         vec2 p = above + reach * (1.0 + height / 1.55);
