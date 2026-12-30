@@ -27,7 +27,7 @@ end
 
 -- An empty place explains the next step in the space its colours and patterns will use later.
 function Panel.hint(l, look, section)
-    if Style[section].pieces or not Slots.empty(look, Style[section][1][1]) then return end
+    if Style[section].pieces or Style[section].fitting or not Slots.empty(look, Style[section][1][1]) then return end
     local row, small = l.rows[1], l.compact
     local y = row.y + row.h + (small and 10 or 22)
     local height = math.min(l.note - y - (small and 10 or 20), small and 96 or 138)
@@ -57,6 +57,10 @@ end
 
 -- Say in one line what leaving with the main button will do.
 local function outcome(editor)
+    if Style[editor.section].fitting then
+        if editor.section == 35 and editor.draft.body == 1 then return "Bei dieser Figur bleibt die Brust ohne Futter." end
+        return "Sichtbar unter Netz, Spitze und dünner Wäsche, wenn nichts darunter liegt."
+    end
     if editor.sheet then
         local changed = #editor.history.past > 0
         return changed and "Noch nicht gespeichert. Mit „Outfit speichern“ ziehst du dich um."

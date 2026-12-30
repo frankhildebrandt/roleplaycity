@@ -1,5 +1,6 @@
 -- Thin garments show the shape and the colour of the underwear and the skin below them.
 local Fabrics = require("games.linden.character.fabrics")
+local Materials = require("games.linden.character.materials")
 local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
 local Tailoring = require("games.linden.character.tailoring")
@@ -48,6 +49,7 @@ local function silhouette(look, upper, under, targets, animated)
     add(bottom, "briefs" .. under.cut, under.dye, under.visible)
     for _, piece in ipairs({upper, under}) do
         if piece.extra then add(piece.rig, piece.extra, piece.color, true, piece.front) end
+        if piece.edge then add(piece.rig, piece.edge, piece.color, true, piece.front) end
     end
     return map
 end
@@ -68,12 +70,16 @@ end
 
 local foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true, lower = true}
 
--- Sew an opaque lining into one half, unless something is worn there. It has the cut of a small triangle
--- bikini without its back.
-local function line(look, half, slot, dye)
+-- Sew an opaque lining into one half, unless something is worn there. The wearer chooses its shape.
+local function line(look, half, slot, key, dye)
     if half.visible or half.extra then return end
-    half.extra, half.rig, half.color = slot .. 19, Tailoring.rig(look.body), dye
-    half.front = slot == "swimTop"
+    local shape = Materials.linings[key][look[key] or 1]
+    if not shape.cut then
+        half.dye, half.visible = dye, true
+        return
+    end
+    half.extra, half.rig, half.color = slot .. shape.cut, Tailoring.rig(look.body), dye
+    half.front, half.edge = shape.front, shape.edge and slot .. "Edge" .. shape.cut
 end
 
 -- Underwear and swimwear lie directly on the skin.
@@ -90,8 +96,8 @@ function Sheer.fit(slot, worn, look, targets, animated, open)
     if open or first then
         -- A white lining leaves the dye of a thin closed cloth as it is.
         local dye = open and worn[slot].color or 0xffffff
-        if look.body == 2 then line(look, upper, "swimTop", dye) end
-        line(look, under, "swimBottom", dye)
+        if look.body == 2 then line(look, upper, "swimTop", "chestCover", dye) end
+        line(look, under, "swimBottom", "hipCover", dye)
     end
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
         signature(upper), signature(under)}, ":")

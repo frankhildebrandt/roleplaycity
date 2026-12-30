@@ -156,4 +156,7 @@ return {
         title = "Armschmuck", view = "wristL", pieces = true,
         item("wristL", "Links", "wristL"), item("wristR", "Rechts", "wristR"),
     },
+    -- The lining is no garment of its own. It only shows below open cloths.
+    {title = "Futter", view = "torso", fitting = true, {"chestCover", "Form", "stepper", Materials.covers.chestCover}},
+    {title = "Futter", view = "legs", fitting = true, {"hipCover", "Form", "stepper", Materials.covers.hipCover}},
 }

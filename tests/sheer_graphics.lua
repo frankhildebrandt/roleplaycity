@@ -66,6 +66,16 @@ local views = {
         end)
         return 4.6, body == 1 and 0.85 or 0.8
     end},
+    -- All shapes of the lining, from the front and the back.
+    formen = {5, 2, function(p, i)
+        p.yaw = i > 5 and 2.8 or p.yaw
+        figure(p, function(look)
+            look.topCloth, look.bottomCloth, look.bra, look.briefs, look.lower = 16, 16, 1, 1, 5
+            look.topColor, look.bottomColor = 9, 21
+            look.chestCover, look.hipCover = (i - 1) % 5 + 1, math.min(4, (i - 1) % 5 + 1)
+        end)
+        return 3.6, body == 1 and 1.08 or 0.98
+    end},
     seite = {6, 2, function(p, i)
         p.yaw = i > 6 and 1.57 or 0.9
         figure(p, function(look)
@@ -128,10 +138,21 @@ for _, size in ipairs({{1640, 1050}, {960, 600}}) do
     local editor = Editor.new({name = "Mika", hidden = true}, require("engine.client.fonts").new())
     editor.profile, editor.remember = {name = "Mika Albers", age = 31, code = code, owned = Ownership.initial(code)}, {}
     editor:open({x = 0, z = 0, state = {look = code}}, true)
-    for _, section in ipairs({8, 10}) do
+    for _, section in ipairs({8, 10, 35, 36}) do
         editor:focus(section)
         editor:render(renderer, 0)
         assert(window.screenshot(("build/stoffe-menue-%d-%d.png"):format(section, size[1])))
         window.finish()
+        if section >= 35 then
+            editor:browse(1)
+            for _ = 1, 12 do
+                editor:render(renderer, 0.1)
+                window.finish()
+            end
+            editor:render(renderer, 0)
+            assert(window.screenshot(("build/stoffe-futter-%d-%d.png"):format(section, size[1])))
+            window.finish()
+            editor.picker = nil
+        end
     end
 end

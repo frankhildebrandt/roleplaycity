@@ -78,7 +78,7 @@ field("shoePattern", {"Uni", "Blütenbatik", "Holzmaserung", "Holz & Batik"})
 field("boxerPattern", {"Uni", "Kussmund", "Bananen", "Karos"})
 field("dressGraphic", {"Ohne Aufdruck", "Off Duty"})
 
--- Cloth and sheerness are alterations. Their owner may change them at home without buying anything.
+-- Cloth, sheerness and lining are alterations. Their owner may change them at home without buying anything.
 Collection.alterations = Materials.fields
 
 function Collection.defaults(look)

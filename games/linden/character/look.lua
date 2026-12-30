@@ -83,7 +83,7 @@ local function detail(key, limit, default)
 end
 for _, field in ipairs(Torso.fields) do detail(unpack(field)) end
 for _, key in ipairs(Collection.fields) do detail(key, #Collection.labels[key], 1) end
-for _, key in ipairs(Collection.alterations) do detail(key, key:find("Cloth$") and #Materials.names or Materials.room, 1) end
+for _, key in ipairs(Collection.alterations) do detail(key, Materials.limit(key), 1) end
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 for _, key in ipairs(details) do
     assert(neutral[key], key)

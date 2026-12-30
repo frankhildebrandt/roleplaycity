@@ -38,6 +38,29 @@ local Materials = {
     room = 7,
     fields = {},
 }
+
+-- Shapes of the opaque lining below open cloths, from the smallest one up. Every shape covers the intimate areas
+-- completely. The cuts belong to the bikinis in separates.lua. Shorts are the plain trunks of the figure itself. Saved indices, append only.
+Materials.linings = {
+    chestCover = {
+        {"Knappes Triangel", cut = 19, front = true},
+        {"Triangel", cut = 5, front = true},
+        {"Streifen", cut = 20, front = true, edge = true},
+        {"Volle Brust", cut = 9, front = true},
+        {"Top", cut = 15},
+    },
+    hipCover = {
+        {"Knapper Slip", cut = 19},
+        {"Slip", cut = 5},
+        {"Breiter Slip", cut = 10},
+        {"Shorts"},
+    },
+}
+Materials.covers = {}
+for key, shapes in pairs(Materials.linings) do
+    Materials.covers[key] = {}
+    for i, shape in ipairs(shapes) do Materials.covers[key][i] = shape[1] end
+end
 for i, cloth in ipairs(cloths) do Materials.names[i] = cloth[1] end
 -- Five bits of the dye's fourth byte name the cloth in shaders/garment_cloth.glsl.
 assert(#cloths <= 32)
@@ -57,6 +80,14 @@ local lined = {}
 for _, slot in ipairs(Materials.lined) do
     lined[slot] = true
     Materials.fields[#Materials.fields + 1] = slot .. "Cloth"
+end
+
+for _, key in ipairs({"chestCover", "hipCover"}) do Materials.fields[#Materials.fields + 1] = key end
+
+-- Return how many choices a saved alteration has.
+function Materials.limit(key)
+    if Materials.covers[key] then return #Materials.covers[key] end
+    return key:find("Cloth$") and #Materials.names or Materials.room
 end
 
 local function chosen(look, slot) return cloths[look[slot .. "Cloth"] or 1] end

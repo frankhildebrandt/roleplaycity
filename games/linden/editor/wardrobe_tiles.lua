@@ -7,11 +7,23 @@ local Preview = require("games.linden.editor.preview")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Tiles = {}
 
+-- A lining only shows below an open cloth, so its thumbnails wear a net.
+local sample = {
+    chest = {top = 20, topCloth = 16, topSheer = 1, topColor = 9, outfit = 8, bra = 17, swimTop = 1, vest = 1, swim = 1,
+             dress = 1, costume = 1, coat = 1, jacket = 1},
+    hip = {bottom = 31, bottomCloth = 16, bottomSheer = 1, bottomColor = 9, trousers = 8, briefs = 1, swimBottom = 1,
+           lower = 5, swim = 1, skirt = 1, shorts = 1, stockings = 1, dress = 1, costume = 1, coat = 1, jacket = 1},
+}
+
 -- Free the view of a covered item in its thumbnail. The large preview retains the outfit.
 local function fitting(picker, id)
     local look, cat = picker:trial(id, true), picker.catalogue
     if cat.field == "shirt" or cat.field == "top" or cat.field:find("Cloth$") and cat.field ~= "coatCloth" and cat.field ~= "jacketCloth" then
         look.coat, look.jacket = 1, 1
+    elseif cat.field == "chestCover" then
+        for key, value in pairs(sample.chest) do look[key] = value end
+    elseif cat.field == "hipCover" then
+        for key, value in pairs(sample.hip) do look[key] = value end
     elseif cat.field == "armSide" or cat.field == "armEnd" then
         if look.armwear == 1 then look.armwear = 3 end
     elseif cat.field == "belt" and look.trousers == 8 and look.bottom == 1 and look.skirt == 1 then
