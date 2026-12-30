@@ -26,6 +26,7 @@ func TestOptionalTeamRoleIDs(t *testing.T) {
 		{"moderation", &cfg.ModerationRoleID},
 		{"development", &cfg.DevelopmentRoleID},
 		{"leadership", &cfg.LeadershipRoleID},
+		{"whitelist", &cfg.WhitelistRoleID},
 	}
 	invalid := []string{"team", "0", "041", "+41", "41 ", "18446744073709551616", cfg.ClientID, cfg.GuildID, cfg.ResetRoleID}
 	for i, field := range fields {
@@ -56,10 +57,10 @@ func TestOptionalTeamRoleIDs(t *testing.T) {
 
 func TestTeamRolesAtLoginAndDuringPlay(t *testing.T) {
 	x := newIsland(t, 40*time.Millisecond)
-	x.roles.Store([]string{"888", "111", "666", "333", "555", "444", "555", "777"})
+	x.roles.Store([]string{"888", "111", "999", "666", "333", "555", "444", "555", "777"})
 	session := x.player(42)
 	user, ok := x.gate.sessions.get(session.Token, false)
-	if !ok || user.admission() != session.Name+"\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership" {
+	if !ok || user.admission() != session.Name+"\nreset\nteam\nsupport\nmoderation\ndevelopment\nleadership\nwhitelist" {
 		t.Fatal("login must keep only verified roles, once each, in admission order")
 	}
 
@@ -83,6 +84,10 @@ func TestTeamRolesAtLoginAndDuringPlay(t *testing.T) {
 		awaitAdmission(t, path, session.Name)
 		x.roles.Store([]string{"333", "666"})
 		awaitAdmission(t, path, session.Name+"\nreset\nmoderation")
+		x.roles.Store([]string{"999"})
+		awaitAdmission(t, path, session.Name+"\nwhitelist")
+		x.roles.Store([]string{"111"})
+		awaitAdmission(t, path, session.Name)
 		return nil
 	}, x.api)
 	if err != nil {
@@ -92,6 +97,48 @@ func TestTeamRolesAtLoginAndDuringPlay(t *testing.T) {
 	x.member.Store(2)
 	if err := x.gate.verify(ctx, user, true); err != ErrMembership || user.admission() != session.Name {
 		t.Fatal("a mismatched identity must revoke all grants", err)
+	}
+}
+
+// Neither an outage nor a rate limit may look like a withdrawn whitelist.
+func TestRolesSurviveShortOutage(t *testing.T) {
+	x := newIsland(t, time.Minute)
+	x.gate.poll = 20 * time.Millisecond
+	x.roles.Store([]string{"999"})
+	session := x.player(42)
+	ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
+	defer cancel()
+	err := session.play(ctx, x.edge.URL, func(live context.Context, _ int) error {
+		files, err := os.ReadDir(x.gate.admissions)
+		if err != nil || len(files) != 1 {
+			t.Fatal("expected a single active admission", err)
+		}
+		path := filepath.Join(x.gate.admissions, files[0].Name())
+		x.member.Store(500)
+		for before := x.checks.Load(); x.checks.Load() < before+3; time.Sleep(5 * time.Millisecond) {
+			if live.Err() != nil {
+				t.Fatal("a short outage ended the session")
+			}
+		}
+		awaitAdmission(t, path, session.Name+"\nwhitelist")
+
+		x.member.Store(429)
+		for !x.gate.discord.throttled() {
+			time.Sleep(5 * time.Millisecond)
+		}
+		before := x.checks.Load()
+		time.Sleep(200 * time.Millisecond)
+		if x.checks.Load() != before || live.Err() != nil {
+			t.Fatal("polling must pause without ending the session")
+		}
+		x.member.Store(200)
+		x.roles.Store([]string{"111"})
+		x.gate.discord.resume.Store(0)
+		awaitAdmission(t, path, session.Name)
+		return nil
+	}, x.api)
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

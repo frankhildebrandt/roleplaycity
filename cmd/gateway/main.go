@@ -45,13 +45,20 @@ func main() {
 		ModerationRoleID:  os.Getenv("RPC_DISCORD_MODERATION_ROLE"),
 		DevelopmentRoleID: os.Getenv("RPC_DISCORD_DEVELOPMENT_ROLE"),
 		LeadershipRoleID:  os.Getenv("RPC_DISCORD_LEADERSHIP_ROLE"),
+		WhitelistRoleID:   os.Getenv("RPC_DISCORD_WHITELIST_ROLE"),
 		IdentityKey:       data,
 		GameAddress:       "127.0.0.1:27180",
 		AdmissionsDir:     "/run/roleplaycity-sessions",
+		RoleSocket:        "/run/roleplaycity-roles.sock",
 	})
 	if err != nil {
 		log.Fatal(err)
 	}
+	grants, err := guard.ListenGrants("/run/roleplaycity-sessions/grant.sock")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer grants.Close()
 	server := &http.Server{
 		Addr: "127.0.0.1:27780", Handler: routes(guard, catalog, gameReady),
 		ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, WriteTimeout: 120 * time.Second, MaxHeaderBytes: 16384,

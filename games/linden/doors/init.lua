@@ -1,6 +1,5 @@
 local Clearance = require("games.linden.klint.airport.clearance")
 local Motion = require("games.linden.doors.motion")
-local Permissions = require("engine.permissions")
 local Acts = require("games.linden.activities")
 local Doors = {}
 local delay = 1.8
@@ -94,7 +93,7 @@ end
 function Doors.toggle(world, player, players, door, radius)
     if world.open[door.lockId] then return false end
     if door.access and not Clearance.allowed(world,player,door) then return false end
-    if door.teamOnly and not Permissions.allows(player,"airportDoors") and not (door.custody and Clearance.staff(player)) then return false end
+    if door.teamOnly and not Clearance.escort(player,door) then return false end
     if door.leaves and occupied(door, players, radius) then return false end
     if not world:toggle(door, players, radius) then return false end
     if door.automatic then
@@ -139,7 +138,7 @@ end
 -- An unattended checkpoint relocks as soon as the last passenger clears its panels.
 local function attended(door, players)
     for _, player in pairs(players) do
-        if (Permissions.allows(player,"airportDoors") or door.custody and Clearance.staff(player)) and not player.flight
+        if Clearance.escort(player,door) and not player.flight
             and (player.x-door.x)^2 + (player.z-door.z)^2 < 6^2 then return true end
     end
     return false

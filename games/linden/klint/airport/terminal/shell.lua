@@ -82,7 +82,7 @@ local function section(site,z,openings)
         local door=site.door(number,x,z,0,width,z==17 and "steel" or "blue",0)
         door.automatic,door.teamOnly,door.access=true,false,access
         door.checkpoint=access=="security"
-        if door.checkpoint then door.panel="ironhook_security_leaf" end
+        if door.checkpoint then door.panel,door.alarmId="ironhook_security_leaf",site.alarm end
         if access=="apron" then
             door.style,door.panel="steel","ironhook_gate_leaf"
         end

@@ -1,0 +1,11 @@
+[Unit]
+Description=Whitelist handoff from the RoleplayCity gateway
+
+[Socket]
+ListenStream=/run/roleplaycity-roles.sock
+SocketUser=rpcity-gate
+SocketMode=0600
+FileDescriptorName=roles
+Service=roleplaycity-lindenbote.service
+Backlog=2
+RemoveOnStop=yes

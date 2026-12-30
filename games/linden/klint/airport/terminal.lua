@@ -41,6 +41,8 @@ function site.seat(x,z,degrees)
     add(bucket(x,z).seats,{x=x,z=z+base,yaw=math.rad(degrees)})
 end
 
+site.alarm = first+64
+
 -- Reserve permanent numbers after the motel range. A slider has two leaves, a hinged door one.
 function site.door(number,x,z,degrees,w,style,swing)
     local yaw = math.rad(degrees)
@@ -92,6 +94,7 @@ function Terminal.register(objects)
         assert(not other or other == door,"Airport entrance ID collision")
         objects.entrances[id] = door
         if door.access then add(objects.airportGates,door) end
+        if door.checkpoint then objects.airportSecurity = door end
     end
 end
 

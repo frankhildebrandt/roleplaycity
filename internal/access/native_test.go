@@ -29,13 +29,35 @@ func TestNative(t *testing.T) {
 	a, b := x.player(42), x.player(43)
 	gamePort := x.game.LocalAddr().(*net.UDPAddr).Port
 	x.game.Close()
+	// The escort admits the guest at the counter. Unix socket paths must stay short.
+	local, err := os.MkdirTemp("", "rpc-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(local) })
+	socket := filepath.Join(local, "grant.sock")
+	grants, err := x.gate.ListenGrants(socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer grants.Close()
+	assigned := 0
+	x.gate.assign = func(_ context.Context, member, officer string) string {
+		if member != "42" || officer != "43" {
+			t.Errorf("unexpected grant for %s by %s", member, officer)
+			return roleRefused
+		}
+		assigned++
+		x.roles.Store([]string{"888", "999"})
+		return roleGranted
+	}
 
 	// Two clients now walk through both checkpoints at the server’s fixed movement speed.
 	ctx, cancel := context.WithTimeout(t.Context(), 55*time.Second)
 	defer cancel()
 	server := exec.CommandContext(ctx, binary, "--port", strconv.Itoa(gamePort))
 	server.Dir = root
-	server.Env = append(os.Environ(), "RPC_ADMISSIONS="+x.gate.admissions, "RPC_PROFILES="+t.TempDir())
+	server.Env = append(os.Environ(), "RPC_ADMISSIONS="+x.gate.admissions, "RPC_PROFILES="+t.TempDir(), "RPC_GRANT_SOCKET="+socket)
 	server.Stderr = os.Stderr
 	output, err := server.StdoutPipe()
 	if err != nil {
@@ -77,6 +99,9 @@ func TestNative(t *testing.T) {
 	}, x.api)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if assigned != 1 {
+		t.Errorf("expected one whitelist grant, got %d", assigned)
 	}
 	x.checkCleanup()
 }
