@@ -174,7 +174,7 @@ local function surface(file, body, ink, group)
         local key = body .. ":" .. name
         if not ink.textures[key] then
             ink.textures[key] = Surface.new(file and directory .. file or "", body, ink.base,
-                                            layered, ink.draft or layered)
+                                            layered, ink.draft or layered, ink.draft ~= nil)
         end
         return ink.textures[key]
     end

@@ -350,6 +350,7 @@ function Editor:cancel()
 end
 
 function Editor:finish()
+    if self.studio and Surface then Surface.forget() end
     self.studio, self.inventory = nil, nil
     self.sheet, self.form, self.registration, self.picker, self.rack = nil, nil, nil, nil, nil
     self.mode, self.site, self.pending, self.error, self.request = nil, nil, nil, nil, nil

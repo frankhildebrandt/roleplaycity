@@ -108,6 +108,9 @@ die Startgröße auf beiden Körpermodellen aufnimmt. Die Hautstelle wählst du 
 
 ## Einen Sleeve zusammenstellen
 
+Im Studio lassen sich [mehrere Schablonen](tattoo-studios.md#mehrere-schablonen-zusammenstellen) auflegen,
+verschieben und abstimmen, bevor du sie gemeinsam stechen lässt.
+
 - **Ganze Platte:** Gezeitenarm oder Uhrmacherarm mittig auf den Ellenbogen setzen. Mastbein gehört
   auf das Knie, Rückgratlampe zwischen die Schulterblätter.
 - **Aus Einzelstichen:** Funkenstreu auf die Schulter, Gezeitenkönigin auf den Oberarm, darunter

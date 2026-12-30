@@ -63,10 +63,10 @@ function Layer.check(sum, page)
     return b*65536 + a
 end
 
-function Layer.page(data)
+function Layer.page(data, body)
     if #data == 0 or #data > Layer.batch*Layer.bytes or #data%Layer.bytes ~= 0 then return false end
     for i = 1, #data, Layer.bytes do
-        if not Layer.valid(data:sub(i, i+Layer.bytes-1)) then return false end
+        if not Layer.valid(data:sub(i, i+Layer.bytes-1), body) then return false end
     end
     return true
 end

@@ -69,6 +69,7 @@ return function(client, game)
         require("tests.tattoo_gallery")(editor, render, body)
         if arg[3] == "schicht" then require("tests.tattoo_schicht_graphics")(editor, render, body) end
         if arg[3] == "kupferstille" then require("tests.tattoo_kupferstille_graphics")(editor, render, body) end
+        if arg[3] == "schablonen" then require("tests.tattoo_stencils_graphics")(editor, render, body) end
         local book
         if arg[3] == "betrieb" or arg[3] == "revier" then
             book = require("tests.tattoo_" .. arg[3] .. "_graphics")

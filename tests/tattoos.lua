@@ -94,7 +94,9 @@ for _, key in ipairs({"duty","sitting","ragdoll","activity","lift","carry","clim
 end
 local fresh = request(actor,1)
 edit(actor, fresh:sub(1,-2) .. "!", "invalid")
-edit(actor, fresh .. design(actor), "invalid")
+edit(actor, fresh .. design(actor):sub(1,-2), "invalid")
+edit(actor, fresh .. design(actor):sub(1,-2) .. "!", "invalid")
+edit(actor, fresh .. design(actor):rep(24), "invalid")
 local swapped = Look.decode(actor.state.look)
 swapped.body = 3-swapped.body
 local beforeLook = actor.state.look
@@ -231,6 +233,43 @@ for body, name in ipairs({"Otto", "Jule"}) do
     assert(restored.base == all and table.concat(restored.pages) == table.concat(expected))
     sim:leave(1)
     assert(os.remove(store:path(name) .. ".ink") and os.remove(store:path(name)))
+end
+-- Set several stencils at once. They fill the open page, cross its border and survive a reload in order.
+do
+    local original, look = Game.spawn(1, "Ida"), Look.neutral()
+    original.state.look = Look.encode(look)
+    original.created, original.characterAge, original.characterName = true, 28, "Ida West"
+    assert(store:write("Ida", Save.encode(original)))
+    local buyer, expected = join(1, "Ida"), {}
+    visit(buyer, 1)
+    visit(peer, 1)
+    peer.x = peer.x+1
+    for round, amount in ipairs({1, 20, 24, 3, 24}) do
+        local layers = {}
+        for i = 1, amount do
+            layers[i] = Layer.encode({body=look.body, face=209+round, u=100*i, v=101, motif=320+i, dye=10, size=100+i, angle=i})
+        end
+        local data = table.concat(layers)
+        expected[round] = data
+        local action = buyer.book.token .. " " .. buyer.book.count .. " 1 " .. data
+        assert(#action+8 <= 420)
+        store.failed = true
+        edit(buyer, action, "error")
+        store.failed = false
+        edit(buyer, action, "saved")
+        edit(buyer, action, "stale")
+    end
+    local whole = table.concat(expected)
+    assert(buyer.book.count == 72 and #buyer.book.pages == 3 and table.concat(buyer.book.pages) == whole)
+    assert(buyer.book.sum == Layer.check(Layer.initial, whole) and buyer.book.checks[3] == buyer.book.sum)
+    for i = 1, 3 do assert(buyer.book.checks[i] == Layer.check(Layer.initial, whole:sub(1, i*24*14))) end
+    for i = 1, 5 do sim.service:update() end
+    assert(ready(clients[2], 1).count == 72 and clients[2].streams[1].check == buyer.book.sum)
+    sim:leave(1)
+    local restored = join(1, "Ida").book
+    assert(restored.count == 72 and table.concat(restored.pages) == whole)
+    sim:leave(1)
+    assert(os.remove(store:path("Ida") .. ".ink") and os.remove(store:path("Ida")))
 end
 sim:leave(2)
 local other = store:path("Emil") .. ".ink"

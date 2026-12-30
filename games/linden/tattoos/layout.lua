@@ -25,7 +25,7 @@ function Layout.new(studio)
     local layout = {
         w=w, h=h, stage=stage, x=x, size=size, scale=scale, small=h < 640,
         title=32*scale, number=33*scale, tabs={}, tiles={}, colors={}, controls={},
-        confirm=row(566,52), region=row(98,42), page=row(148,36), dye=row(338,24), remove=row(650,40),
+        confirm=row(566,52), region=row(98,42), page=row(148,36), dye=row(338,24), tools={},
         note=715*scale, back=row(741,45,1,2), next=row(741,45,2,2),
         zoom=rect(stage*0.5-72, h-54*scale, 144, 34*scale),
         outfit=rect(stage/2-math.min(104,stage/2-8),12,math.min(208,stage-16),math.max(26,34*scale)),
@@ -46,12 +46,17 @@ function Layout.new(studio)
         return layout
     end
     for i = 1, #Layout.tabs do layout.tabs[i] = row(59,32,i,#Layout.tabs,3) end
-    layout.browse = row(148,36,3,3)
-    layout.page = rect(x,layout.page.y,layout.browse.x-x-6*scale,layout.page.h)
-    local ids = Catalog.groups[studio and studio.page or 1].ids
-    local columns = #ids/2
-    for i = 1, #ids do
-        layout.tiles[i] = row(i <= columns and 191 or 265, 68, 1+(i-1)%columns, columns)
+    for i = 1, 4 do layout.tools[i] = row(650,40,i,4) end
+    if studio and studio.listing then
+        require("games.linden.tattoos.layers").layout(layout, studio, row)
+    else
+        layout.browse = row(148,36,3,3)
+        layout.page = rect(x,layout.page.y,layout.browse.x-x-6*scale,layout.page.h)
+        local ids = Catalog.groups[studio and studio.page or 1].ids
+        local columns = #ids/2
+        for i = 1, #ids do
+            layout.tiles[i] = row(i <= columns and 191 or 265, 68, 1+(i-1)%columns, columns)
+        end
     end
     for i = 1, 10 do layout.colors[i] = row(365,38,i,10,3) end
     for i = 1, 4 do
