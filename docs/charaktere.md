@@ -4,7 +4,7 @@
 
 ## Ein eigenes Gesicht
 
-Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte und dazu die 17 Streetwear-Looks. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
+Die [Vorlagen](../games/linden/editor/templates.lua) liefern 16 Startpunkte und dazu die 18 Streetwear-Looks. Lenja, Ole, Malou und Cem zeigen, wie sich unterschiedliche Proportionen kombinieren lassen. Ohne gespeichertes Profil erzeugt [Identity](../games/linden/character/identity.lua) die erste Auswahl aus dem Spielernamen. Dieselbe Schreibweise ergibt auf diesem Spielstand dieselbe Ausgangsfigur, unabhängig vom Serverplatz. Die Funktion reserviert keine Kombinationen. Spieler dürfen dieselben Einstellungen wählen.
 
 Im Reiter **Gesicht** wechselt **Q/E** zwischen den Unterseiten von sechs Bereichen. Der Würfel erzeugt eine neue Auswahl für alle Merkmale dieses Reiters. Die feinen Regler verändert er nur leicht. **F** zeigt die Gesichtszüge vorübergehend ohne Haare, Bart und Brille. Der [Verlauf](../games/linden/editor/history.lua) merkt sich bis zu 40 Schritte pro Entwurf. **Z** nimmt einen Schritt zurück, **Y** wiederholt ihn. Eine Bewegung des Schiebereglers zählt bis zum Loslassen als ein Schritt.
 
@@ -15,15 +15,31 @@ Im Reiter **Gesicht** wechselt **Q/E** zwischen den Unterseiten von sechs Bereic
 | Nase | Form, Rücken, Spitze und Flügel |
 | Mund | Form, Oberlippe, Unterlippe und Winkel mit Grübchen und Lachfalten |
 | Ohren | Größe, Stellung und Form |
-| Make-up | Je 15 Farben für Lippenstift und Lidschatten, Augen-Make-up von klassisch bis zu verlaufener Mascara, Rouge, Lidstrich, Wimpern und fünf Stufen für Sommersprossen |
+| Make-up | Sieben Unterseiten für Lidschatten, Lidstrich, Wimpern und Brauen, Lippen, Teint, Rouge und Gesichtsbemalung, siehe [Make-up](#make-up). Beim Teint stehen auch die fünf Stufen für Sommersprossen |
 
-Die obere Knopfreihe wählt den Bereich, die untere eine der 22 [Unterseiten](../games/linden/editor/face_catalog.lua). Dort stehen 102 Schieberegler. Zwischen zwei ganzen Stufen liegen je 16 Schritte, die Pfeiltasten bewegen den Regler um einen davon. **R** oder ein Rechtsklick stellt den neutralen Wert wieder her. Umrisse und Ohrformen wachsen vom neutralen Gesicht aus nur in eine Richtung. Beim Kinngrübchen und bei den Lachfalten liegt die glatte Haut in der Mitte.
+Die obere Knopfreihe wählt den Bereich, die untere eine der 28 [Unterseiten](../games/linden/editor/face_catalog.lua). Dort stehen 102 Schieberegler. Zwischen zwei ganzen Stufen liegen je 16 Schritte, die Pfeiltasten bewegen den Regler um einen davon. **R** oder ein Rechtsklick stellt den neutralen Wert wieder her. Umrisse und Ohrformen wachsen vom neutralen Gesicht aus nur in eine Richtung. Beim Kinngrübchen und bei den Lachfalten liegt die glatte Haut in der Mitte.
 
 80 der Regler stammen aus den feinen MakeHuman-Zielen in [`visage.py`](../scripts/characters/visage.py). [`face.lua`](../games/linden/character/face.lua) nennt sie in derselben Schreibweise. Was am Kopf getragen wird, braucht dafür keine eigenen Formen. Das [Kopffeld](../native/graphics/head_field.hpp) liest die Verschiebung der Gesichtshaut und bewegt Haare, Bart, Brille, Hut, Maske und Ohrschmuck mit. Öffnet ein Regler die Lider weiter, ergänzt eine eigene Form das Blinzeln, damit sich das Auge noch schließt.
 
 In jeder Reihe ändern sich nur Werte des [Gesichtsreiters](../games/linden/editor/catalog.lua). Grundkörper, Profil, Alter, Hautton, Frisur, Kleidung, Pose und Beleuchtung bleiben pro Reihe gleich.
 
 ![Vier Gesichter je Ausgangsfigur](gesichter.png)
+
+### Make-up
+
+Jeder Teil hat eigene Regler und lässt sich einzeln weglassen. Lidschatten, Lidstrich und Wimpern sind deshalb frei mischbar. **Alle anzeigen** öffnet Kacheln, die jede Form am eigenen Gesicht zeigen.
+
+| Unterseite | Auswahl |
+| --- | --- |
+| Schatten | 15 Farben, 24 Techniken von Halo über Cut Crease bis Smokey Eyes, eine zweite Farbe und vier Finishes von matt bis Glitzer |
+| Liner | 31 Formen vom feinen Strich bis zur Perlenreihe in 129 Farben |
+| Wimpern | Vier eigene, elf aufgeklebte oder keine, farbige Mascara und acht Arten, die Brauen zu stylen |
+| Lippen | 15 Farben in zwölf Aufträgen, darunter Ombré, dunkle Kontur, Gloss und Lack |
+| Teint | Sechs Grundierungen, sechs Konturen und sechs Highlighter |
+| Rouge | 15 Farben an zehn Stellen |
+| Motive | 23 Bemalungen von Strasssteinen bis zum Totenkopf |
+
+Wählt man eine Form ohne Farbe, setzt der Editor eine passende dazu. Eine schon gewählte Farbe bleibt stehen. Der Würfel ändert nur die offene Unterseite.
 
 ## Körper und Passform
 
@@ -54,7 +70,7 @@ Zur Schnittführung dienten öffentlich gezeigte Nähmuster für [Rundhals](http
 4. Über **I** kannst du überall zwischen eigenen Stücken wechseln. Der Schrank zeigt sie mit Bild, Name und Marke. Hände, Ohren und alle zehn Finger sind unabhängig.
 5. Erst die Bestätigung des Entwurfs sendet die Auswahl. Der [Server](../games/linden/character/service.lua) prüft den Standort und den [Kleiderbesitz](../games/linden/closet/init.lua) anhand seiner eigenen Daten. Andere sehen nur bestätigte Änderungen.
 
-Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Die acht Silhouettenwerte stehen auf den Positionen 131 bis 138. Ein neutraler Rest am Ende entfällt. Der [Codec](../games/linden/character/details.lua) reserviert zehn Bit je Kleidungskatalog, also bis zu 1.024 Schnitte je Art, und begrenzt den Grundcode einschließlich Stoffwahl, Körperhaaren, Harness, Passform, Färbung und feiner Gesichtswerte auf 384 Zeichen. Färbungen, Augen-Make-up und die zweite Hälfte der Lippenstifte und Lidschatten stehen dahinter, danach die feinen Gesichtswerte. Figuren ohne diese Merkmale behalten ihren bisherigen Code. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
+Das [Format](../games/linden/character/look.lua) speichert die Auswahl in fester Reihenfolge. Die ersten 68 belegen 29 Zeichen, ab der zwölften Frisur 30. Der Katalog kann auf 138 Frisuren und 70 Bärte wachsen. Jedes spätere Merkmal hat ein eigenes Zeichen an fester Stelle, zuerst die [Körperdetails](../games/linden/character/torso.lua), dann die [Kollektion](../games/linden/character/collection.lua). Die acht Silhouettenwerte stehen auf den Positionen 131 bis 138. Ein neutraler Rest am Ende entfällt. Der [Codec](../games/linden/character/details.lua) reserviert zehn Bit je Kleidungskatalog, also bis zu 1.024 Schnitte je Art, und begrenzt den Grundcode einschließlich Stoffwahl, Körperhaaren, Harness, Passform, Färbung und feiner Gesichtswerte auf 384 Zeichen. Färbungen, Augen-Make-up und die zweite Hälfte der Lippenstifte und Lidschatten stehen dahinter, danach die feinen Gesichtswerte und das übrige Make-up. Figuren ohne diese Merkmale behalten ihren bisherigen Code. Neue Merkmale kommen ans Ende der Liste. Ältere Figuren bleiben dann ohne Umwandlung lesbar.
 
 Im [Zustandsbild](../games/linden/state.lua) stehen drei Zeichen für die übrigen Zustände vor der Auswahl. Ein optionaler Zusatz überträgt unter anderem Haltung, Tätigkeit und Dienstgrad. Client und Server benötigen dieselbe [Protokollversion](../engine/protocol.lua) und denselben Modellkatalog. Hinter den Schnitten folgt für jedes veränderte Stück seine [Ausführung](../games/linden/closet/finish.lua) mit Farben, Materialien und Applikationen.
 
@@ -82,7 +98,9 @@ Die Serverleitung kann über die [Discord-Rolle](betrieb.md#anmeldung-und-spielb
 
 Der [Hautshader](../shaders/skin.glsl) berechnet Poren und kleine Farbunterschiede auf dem unverformten Modell. So bleiben die Details beim Sprechen an derselben Stelle. Wangen und Ohren erhalten bei Gegenlicht einen wärmeren Ton. Stirn, Nase und Lippen reflektieren Licht unterschiedlich stark. In der Ferne blendet der Shader feine Details aus. Die weicheren Lichtübergänge sind eine Annäherung an die Lichtstreuung in der Haut.
 
-Sommersprossen liegen fest auf Nase und Wangen. Bartstoppeln zeichnet derselbe Shader auf die Haut. Alle anderen [Bärte](#bärte) sind eigene Netze und folgen Kiefer, Mimik und Gesichtsform. Haar- und Bartfarbe lassen sich koppeln oder getrennt einstellen. Der [Kosmetikshader](../shaders/cosmetics.glsl) trägt Lippenstift, Lidschatten und Mascara auf derselben Haut auf. Seine Farben müssen zu den Mustern in [cosmetics.lua](../games/linden/character/cosmetics.lua) passen, der [Kosmetiktest](../tests/cosmetics.lua) vergleicht beide. Ponys enden über der Brillenfassung, die Bügel verschwinden unter dem Haar. Der Konverter richtet die Gläser für beide Grundkörper an den Augen aus.
+Sommersprossen liegen fest auf Nase und Wangen. Bartstoppeln zeichnet derselbe Shader auf die Haut. Alle anderen [Bärte](#bärte) sind eigene Netze und folgen Kiefer, Mimik und Gesichtsform. Haar- und Bartfarbe lassen sich koppeln oder getrennt einstellen. [`cosmetics.lua`](../games/linden/character/cosmetics.lua) legt für acht Zonen Farbe und Form fest. Der [Kosmetikshader](../shaders/cosmetics.glsl) zeichnet sie auf dieselbe Haut, die [Bemalung](../shaders/face_paint.glsl) steht in einer eigenen Datei. Die Formen sind gerechnet und bleiben deshalb auch ganz nah scharf. Aufgeklebte Wimpern nutzen das Netz der eigenen mit Texturen aus [`lashes.py`](../scripts/characters/lashes.py). Ponys enden über der Brillenfassung, die Bügel verschwinden unter dem Haar. Der Konverter richtet die Gläser für beide Grundkörper an den Augen aus.
+
+Bei schlanken Figuren treten Schlüsselbeine, Halsgrube und die beiden Halsmuskeln hervor. Die Stärke folgt aus Körperfülle und Statur, die Körperfülle zählt doppelt. Ab der Mittelstellung bleibt die Haut glatt. [`Figure.lean`](../games/linden/character/figure.lua) rechnet die Stufe aus, [`bones.glsl`](../shaders/bones.glsl) zeichnet das Relief auf jede freie Haut. Der Figurencode braucht dafür kein eigenes Feld.
 
 Der [Haarshader](../shaders/hair.glsl) richtet den Glanz an der jeweiligen Strähne aus. Jede Frisur und jeder Bart besteht aus einem geschlossenen Netz mit einzelnen Strähnen darüber. Der Client zeichnet zuerst die deckenden Haare und danach die weich auslaufenden Spitzen. Haar im Inneren eines Schnitts und unter anderen Lagen ist dunkler. Beim Drehen und Laufen folgen bewegliche Haarpartien dem Kopf zeitversetzt.
 

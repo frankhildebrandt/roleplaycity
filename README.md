@@ -75,7 +75,7 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
 | [Körper](docs/charaktere.md#körper-und-passform) | Neun Größen je Grundkörper, Statur, Muskulatur, Brustkorbumfang, Volumen, Dekolleté und getrennte Feinregler für links und rechts |
 | [Gesicht](docs/gesichter.png) | 102 Regler für Kopf, Augen, Nase, Mund und Ohren, dazu Brauen und Sommersprossen. [Make-up](docs/charaktere.md#make-up) aus Lidschatten, Lidstrich, Wimpern, Lippen, Teint, Rouge und Bemalung, frei kombinierbar |
-| Haare | 73 Frisuren oder rasierter Kopf, neun Naturfarben, [128 Färbungen und Farbverläufe](docs/charaktere.md#haare-färben), 31 Bartvarianten oder glattrasiert, Bart und Brauen einzeln färbbar |
+| Haare | 72 Frisuren oder rasierter Kopf, neun Naturfarben, [128 Färbungen und Farbverläufe](docs/charaktere.md#haare-färben), 31 Bartvarianten oder glattrasiert, Bart und Brauen einzeln färbbar |
 | [Stil](docs/charaktere.md#kleidung-kombinieren) | Oberteile, Hosen, Kleider, Jacken, Wäsche, Bademode, Kostüme, Strümpfe, Socken, [Schuhe](docs/schuhe.md), Handschuhe, Hals, Kopf, Brille, Maske, Handgelenke, Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.
