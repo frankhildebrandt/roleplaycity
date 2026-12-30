@@ -8,6 +8,8 @@ Die Versionsnummer folgt `Jahr.Monat.Release`. Gezählt werden erfolgreiche Ver�
 
 ## 30. Dezember 2026
 
+- **[2026.12.58 · Lindenholm läuft jetzt auch unter Linux](cmd/lindenbote/history/2026.12.58.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587833336234123428) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b7b8070ccb8a9ed0603a99bbef70716b8b4a2238)
+
 - **[2026.12.57 · Stoff, der fällt, und ein aufgeräumter Kleiderschrank](cmd/lindenbote/history/2026.12.57.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587786778490839233) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/c8bc79814d38a79d83d29157775620a1604b0bce)
 
 - **[2026.12.56 · Wenn der Wind am Kai dreht](cmd/lindenbote/history/2026.12.56.md)** — [Discord-Beitrag](https://discord.com/channels/1586801568580243590/1586809089864900648/1587773566320119971) · [Quellstand](https://github.com/frankhildebrandt/roleplaycity/commit/b87ff6b30d584f566629b6818b61b21880a24f6e)
