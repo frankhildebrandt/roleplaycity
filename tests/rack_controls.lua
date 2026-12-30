@@ -128,6 +128,27 @@ local function buy(site)
     assert(not editor.form and session.sent[#session.sent] == "ch:" .. Look.encode(editor.draft))
 end
 
+-- One click tries on a whole set. The till sells it as a single order.
+local function suit(site)
+    local look = basics(1)
+    open(look, Closet.from(Look.encode(look), "grundton"), site)
+    local rack = editor.rack
+    layout()
+    press(string.byte("G"))
+    assert(rack.open and rack:heading() == "Sets" and #layout().places == 0 and #rack.items == #rack.sets)
+    for i, item in ipairs(rack.items) do
+        assert(rack:price(item) > 0)
+        rack:toggle(item)
+        assert(rack:wears(item), item.name)
+        local orders = editor:orders()
+        assert(#orders == 1 and orders[1].id == rack.sets[i].id and orders[1].price == rack:price(item), item.name)
+        rack:toggle(item)
+        assert(#editor:orders() == 0)
+    end
+    click(layout().sets)
+    assert(not rack.open and rack:heading() == rack.slot.name)
+end
+
 local shop
 for _, site in ipairs(require("games.linden.island.venues")) do
     if site.id == "zweitfaden" then shop = site end
@@ -146,5 +167,8 @@ for _, dimensions in ipairs({{560, 420}, {800, 600}, {1280, 720}, {1920, 1080}})
     end
 end
 buy(shop)
+for _, site in ipairs(require("games.linden.klint.stores")) do
+    if site.service == "shop" then suit(site) end
+end
 input, window.size, window.focused = previous, size, focused
 print("PASS rack | every place in four window sizes, trial, undo, pages and till")

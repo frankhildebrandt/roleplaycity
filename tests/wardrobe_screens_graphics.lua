@@ -8,7 +8,7 @@ local Slots = require("games.linden.editor.slots")
 
 -- Render the real screens for closet, shop, till, tailor and creation at every supported window size.
 local sizes = {{1640, 1050}, {1280, 720}, {960, 600}, {800, 500}, {560, 420}}
-local shop, tailor = {x = 330, z = 3454}, {x = -52.8, z = 38}
+local shop, tailor, klint = {x = 330, z = 3454}, {x = -52.8, z = 38}, {x = -136, z = 11864}
 
 local function resize(w, h)
     window.resize(w, h)
@@ -82,6 +82,12 @@ return function(renderer)
         editor.rack:toggle(editor.rack.items[1])
         image("laden-neu")
         checkout("kasse")
+        open(klint)
+        editor.rack:browse()
+        editor:layout()
+        editor.rack:toggle(editor.rack.items[1])
+        image("sets")
+        checkout("sets-kasse")
         open(tailor)
         assert(editor.mode == "tailor" and not editor.rack)
         image("schneider")

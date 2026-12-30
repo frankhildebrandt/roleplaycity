@@ -35,6 +35,7 @@ function Panel.layout(rack, l, top)
     l.title = rect(l.x, top, l.size, head)
     local clear = small and 84 or 122
     l.reset = rect(l.x + l.size - clear, l.title.cy - bar / 2, clear, bar)
+    l.sets = rack.sets and rect(l.reset.x - clear * 0.8 - gap, l.reset.y, clear * 0.8, bar)
     top = top + head + gap
     l.places, top = buttons(l, rack:places(), top, bar, gap, 5)
     l.manners, top = buttons(l, rack:manners(), top, bar, gap, 3)
@@ -70,9 +71,10 @@ local function arrow(r, direction, enabled)
 end
 
 local function caption(rack, item)
-    if not item.price or item.price == 0 then return Makers[item.maker], soft end
-    if rack.editor:owns(item.content) then return "Im Schrank", mint end
-    return Money.format(item.price), gold
+    if not item.set and (item.price or 0) == 0 then return Makers[item.maker], soft end
+    local price = rack:price(item)
+    if not price then return Makers[item.maker] .. "   Im Schrank", mint end
+    return Makers[item.maker] .. "   " .. Money.format(price), gold
 end
 
 local function card(rack, r, item, fonts, renderer, size, visible)
@@ -84,14 +86,14 @@ local function card(rack, r, item, fonts, renderer, size, visible)
     local line = (r.y + r.h - bottom) / 2
     label(fonts.bold, item.name, r.cx, bottom + line * 0.62, size, selected and mint or paper, r.w - 12, "center")
     local note, color = caption(rack, item)
-    if item.price and item.price > 0 then note = Makers[item.maker] .. "   " .. note end
     label(fonts.body, note, r.cx, bottom + line * 1.42, size - 1, color, r.w - 12, "center")
 end
 
 function Panel.draw(rack, l, fonts, renderer)
     local small, size = l.compact, l.compact and 13 or 15
-    label(fonts.serif, rack.slot.name, l.x, l.title.cy, small and 20 or 28, paper, l.size - l.reset.w - 12)
-    if rack.editor:dressed(rack.slot) then UI.button(fonts.bold, l.reset, "R   Ablegen", false, small) end
+    label(fonts.serif, rack:heading(), l.x, l.title.cy, small and 20 or 28, paper, (l.sets or l.reset).x - l.x - 12)
+    if l.sets then UI.button(fonts.bold, l.sets, "G   Sets", rack.open, small) end
+    if not rack.open and rack.editor:dressed(rack.slot) then UI.button(fonts.bold, l.reset, "R   Ablegen", false, small) end
     for i, r in ipairs(l.places) do choice(fonts.bold, r, i == rack.place, size - 1) end
     for _, r in ipairs(l.manners) do choice(fonts.bold, r, rack.editor.draft[r.field] == r.value, size - 1) end
     if #rack.items == 0 then

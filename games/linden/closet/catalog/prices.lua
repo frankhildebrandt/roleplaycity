@@ -9,8 +9,17 @@ local Prices = {
 local bespoke, extra = 3, 1500
 
 -- Shops round to the familiar ninety cents.
+local function rounded(cents)
+    return math.floor(cents / 100 + 0.5) * 100 - 10
+end
+
 function Prices.shop(kind, level)
-    return math.floor(Prices[kind.key] * level / 100 + 0.5) * 100 - 10
+    return rounded(Prices[kind.key] * level)
+end
+
+-- A set costs a tenth less than its parts.
+function Prices.set(total)
+    return rounded(total * 0.9)
 end
 
 -- Each chosen zone and each applique adds the same surcharge.

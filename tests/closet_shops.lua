@@ -13,6 +13,7 @@ local Piece = require("games.linden.closet.piece")
 local Prices = require("games.linden.closet.catalog.prices")
 local Season = require("games.linden.closet.catalog.season")
 local Service = require("games.linden.economy.service")
+local Sets = require("games.linden.closet.sets")
 local venue = require("games.linden.character.venues")
 
 local day = 86400
@@ -45,6 +46,14 @@ for _, kind in ipairs(Kinds) do
     end
 end
 
+-- Some old cuts split into layers when worn. Those must never lie in a shop as a single piece.
+local separates = require("games.linden.character.separates")
+for id, article in pairs(Catalog.articles) do
+    local look = Look.neutral()
+    Piece.wear(look, article.content)
+    assert(Piece.worn(separates.view(look), article.kind, article.kind.key) == article.content, id .. " " .. article.name)
+end
+
 -- Yearly seasons cross New Year. A dated one never returns.
 local winter, once = {from = "11-15", to = "02-28"}, {from = "2027-06-01", to = "2027-06-30"}
 assert(Season.open(winter, date(2026, 12, 31)) and Season.open(winter, date(2027, 2, 28)))
@@ -71,6 +80,8 @@ assert(not Basics.closet(Look.encode(Look.neutral())))
 -- Stand on the floor of a shop and trade through the real economy service.
 local sites = {}
 for _, site in ipairs(require("games.linden.island.venues")) do sites[site.id] = site end
+local klint = {}
+for _, site in ipairs(require("games.linden.klint.stores")) do klint[site.id] = site end
 local function place(player, site, x, z)
     local a = math.rad(site.origin.yaw)
     player.x = site.origin.x + math.cos(a) * x + math.sin(a) * z
@@ -125,6 +136,46 @@ player.economy.cash = 3
 assert(ask((buy:gsub("bank", "cash"))) == "owned")
 local other = Catalog.shops.zweitfaden[2]
 assert(ask(("buy cash %d %s"):format(other.price, other.id)) == "funds")
+
+-- A set is one order at a discount. Owned parts are left out and a repeat costs nothing.
+player.x, player.z = 0, 0
+local set = Sets.byId["set-closing-bell"]
+local missing, full = Sets.quote(set, player.closet)
+local single = 0
+for _, item in ipairs(set.articles) do single = single + item.price end
+assert(#missing == 5 and full == 35090 and single == 38950)
+for _, list in pairs(Sets.shops) do
+    for _, item in ipairs(list) do
+        local shown = Look.neutral()
+        for _, part in ipairs(item.articles) do Piece.wear(shown, part.content) end
+        local view = separates.view(shown)
+        for _, part in ipairs(item.articles) do
+            assert(Piece.worn(view, part.kind, part.kind.key) == part.content, item.name .. " " .. part.name)
+        end
+    end
+end
+local suit = "buy bank %d " .. set.id
+player.economy.bank = 200000
+place(player, sites.zweitfaden, 0, -5)
+assert(ask(suit:format(full)) == "invalid")
+place(player, klint[set.shop], 0, -5)
+assert(ask(suit:format(single)) == "changed" and ask(suit:format(0)) == "changed")
+broken = true
+local before = #player.closet
+assert(ask(suit:format(full)) == "error" and #player.closet == before and player.economy.bank == 200000)
+broken = false
+local first = set.articles[1]
+assert(ask(("buy bank %d %s"):format(first.price, first.id)) == "dressed")
+local rest, reduced = Sets.quote(set, player.closet)
+assert(#rest == 4 and reduced == Prices.set(single - first.price) and ask(suit:format(full)) == "changed")
+local orders = Sets.bundle(set.shop, rest, player.closet)
+assert(#orders == 1 and orders[1].id == set.id and orders[1].price == reduced)
+assert(#Sets.bundle(set.shop, {rest[1]}, player.closet) == 1 and Sets.bundle(set.shop, {rest[1]}, player.closet)[1] == rest[1])
+revision = player.economy.revision
+assert(ask(suit:format(reduced), revision) == "dressed" and ask(suit:format(reduced), revision) == "changed")
+assert(ask(suit:format(reduced)) == "owned" and #player.closet == before + 5)
+assert(player.economy.bank == 200000 - first.price - reduced)
+place(player, sites.zweitfaden, 0, -5)
 
 -- Seasonal goods leave the shop but stay in the closet.
 local tulip

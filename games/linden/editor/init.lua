@@ -6,6 +6,7 @@ local History = require("games.linden.editor.history")
 local HairPicker = require("games.linden.editor.hair_picker")
 local WardrobePicker = require("games.linden.editor.wardrobe_picker")
 local GearSlots = require("games.linden.editor.gear_slots")
+local Sets = require("games.linden.closet.sets")
 local Slots = require("games.linden.editor.slots")
 local Duty = require("games.linden.editor.duty_sheet")
 local WardrobeView = require("games.linden.editor.wardrobe_view")
@@ -78,16 +79,16 @@ end
 
 -- The closet, a shop and the first outfit offer finished pieces. Only the tailor opens the drawing board.
 function Editor:hang()
-    local mode, goods = self.mode, nil
+    local mode, goods, sets = self.mode, nil, nil
     if mode == "sheet" and not self.sheet.duty then
         goods = function() return self.closet or {} end
     elseif mode == "shop" then
         local offers = Shops.offers(self.site.id, clock.unix())
-        goods = function() return offers end
+        goods, sets = function() return offers end, Sets.shops[self.site.id]
     elseif mode == "start" or mode == "reset" then
         goods = function() return Basics end
     end
-    self.rack = goods and Rack.new(self, goods)
+    self.rack = goods and Rack.new(self, goods, sets)
 end
 
 function Editor:prepare(code)
@@ -375,7 +376,7 @@ function Editor:orders()
             end
         end
     end)
-    return orders
+    return self.mode == "shop" and Sets.bundle(self.site.id, orders, self.closet or {}) or orders
 end
 
 -- Retry after the server's short action cooldown until its snapshot confirms this selection.

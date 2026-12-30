@@ -32,9 +32,9 @@ function Closet.has(closet, piece)
 end
 
 -- Return a new closet, so a failed save can go back to the previous one.
-function Closet.with(closet, piece)
+function Closet.with(closet, ...)
     local copy = {unpack(closet)}
-    copy[#copy + 1] = piece
+    for _, piece in ipairs({...}) do copy[#copy + 1] = piece end
     return copy
 end
 
