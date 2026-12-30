@@ -138,12 +138,13 @@ function Pair:walk(me, other, elapsed, received)
         self:stage("together")
     elseif state == "together" and received >= 20 then
         session:action("use")
+        -- The other player can leave our interest area before the next poll.
+        self.trip = true
         self:stage("standing")
     elseif self.social or state == "exchange" then
         self.social = true
         x, z = phone(self, me, other, elapsed, received)
-    elseif self.trip or state == "standing" then
-        self.trip = true
+    elseif self.trip then
         x, z = excursion(self, me, other, elapsed, received)
     end
     session:move(x, z, false)
