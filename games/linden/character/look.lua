@@ -83,6 +83,7 @@ for _, group in ipairs({BodyHair.fields, Collection.alterations, Collection.laye
                         Dyes.fields, {"eyeStyle"}}) do
     for _, key in ipairs(group) do details[#details + 1] = key end
 end
+for _, field in ipairs(Cosmetics.fields) do details[#details + 1] = field[1] end
 local neutral = {}
 local function detail(key, limit, default)
     assert(limit <= 1024, key)
@@ -95,6 +96,7 @@ for _, key in ipairs(Collection.alterations) do detail(key, Materials.limit(key)
 for _, key in ipairs(Collection.layers) do detail(key, #Collection.labels[key], 1) end
 for _, key in ipairs(Dyes.fields) do detail(key, #Dyes.labels[key], 1) end
 detail("eyeStyle", #Cosmetics.labels.eyeStyle, 1)
+for _, field in ipairs(Cosmetics.fields) do detail(field[1], #Cosmetics.labels[field[1]], 1) end
 detail("beardCut", #Beards.cuts - Beards.original + 1, 1)
 for _, key in ipairs(details) do
     assert(neutral[key], key)

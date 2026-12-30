@@ -9,6 +9,8 @@ local Framing = {}
 local views = {
     face = {down = 0.040, height = 0.395, width = 0.31},
     gallery = {down = 0.365, height = 1.38, width = 0.95},
+    eyes = {down = 0.002, height = 0.105, width = 0.150, yaw = 0},
+    lips = {down = 0.066, height = 0.085, width = 0.110, yaw = 0},
     portrait = {down = 0.089, height = 0.54, width = 0.43},
     mask = {down = 0.056, height = 0.47, width = 0.36, yaw = 0.29},
     hair = {down = 0.062, height = 0.69, width = 0.49},

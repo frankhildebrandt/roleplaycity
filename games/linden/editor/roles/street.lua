@@ -73,7 +73,8 @@ return {
         top = 280, topColor = 23, bottom = 198, bottomColor = 21, shoeCut = 6, shoeColor = 3, shoeAccent = 17,
     }, {
         body = 2, profile = 1, hair = 72, color = 1, hairDye = 54, skin = 2, eyes = 4, brows = 5,
-        browTilt = 7, browHeight = 2, lipstick = 4, eyeshadow = 8, eyeliner = 4, lashes = 3,
+        browTilt = 7, browHeight = 2, browStyle = 2, lipstick = 4, lipStyle = 5, complexion = 2,
+        eyeshadow = 8, eyeStyle = 11, eyeliner = 6, lashes = 11, tipDye = 52,
         shape = 4, cheeks = 5, bones = 4, jaw = 3, chin = 3, nose = 3, lips = 7, width = 3, tilt = 7,
         bust = 7, bustL = 5, bustR = 5, build = 4, belly = 2, fitness = 1,
         fullness = 3, armSize = 3,

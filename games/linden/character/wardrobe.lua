@@ -305,9 +305,16 @@ function Wardrobe.fit(look, ink)
     end
     add("eyes", iris[look.eyes] .. ".png", 3, nil, eyes)
     add("teeth", "teeth.jpg", 7, 0x997e74, mouth)
-    local brow = brows[look.brows]
-    add(brow, brow .. ".png", 5, dyes.brows, eyes .. look.browHeight .. look.browTilt)
-    Cosmetics.apply(look, parts[1], add("lashes", "lashes.png", 6, nil, eyes))
+    Cosmetics.apply(look, parts[1], dyes.brows)
+    local brow, browColor = brows[look.brows], Cosmetics.brows(look, dyes.brows)
+    if browColor then
+        add(brow, brow .. ".png", 5, browColor, eyes .. look.browHeight .. look.browTilt).variant = look.browStyle == 5 and 1 or 0
+    end
+    local lashes, coat, mascara = Cosmetics.lashes(look)
+    if lashes then
+        local part = add("lashes", lashes, 6, nil, eyes)
+        part.variant, part.accent = coat, mascara
+    end
     local covered = Outfit.masked(look)
     local masked = covered or Masks.coversEyes(look) or Headwear.fullFace(look)
     if beard.pack and not Headwear.fullFace(look) and (look.mask == 1 or covered or Masks.eyesOnly(look)) then

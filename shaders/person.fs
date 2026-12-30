@@ -16,7 +16,7 @@ uniform vec4 detail;
 uniform int surface;
 uniform float soak;     // how wet the whole figure is
 uniform bool cameraOwner;
-uniform vec4 zones[8];  // the tailor's dye and material per zone, see zones.glsl
+uniform vec4 zones[8];  // the tailor's dye and material per zone, see zones.glsl. On the face the make-up, see cosmetics.glsl
 out vec4 finalColor;
 #include "motion.glsl"
 vec3 position;
@@ -96,7 +96,7 @@ vec3 albedo(out float opacity) {
     if (hair()) return hairColor(texel, opacity);
     if (surface == 5) {
         float strand = dot(texel.rgb, vec3(0.25, 0.62, 0.13));
-        opacity = min(1.0, texel.a * 1.30);
+        opacity = min(1.0, texel.a * (detail.w > 0.0 ? 0.62 : 1.30));  // bleached hairs let the skin through
         return colDiffuse.rgb * (0.33 + strand * 2.0);
     }
     if (surface == 4) {

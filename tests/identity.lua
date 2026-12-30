@@ -43,8 +43,9 @@ local oldWidth = {dress = 64, bra = 64, briefs = 64, top = 128, bottom = 128, co
 local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
 local spacious = {shoeCut = 256, briefs = 128, bra = 128, dress = 128, top = 256, bottom = 256, coat = 256, neck = 16, dressGraphic = 1, boxerPattern = 1, shoePattern = 1,
                   braLift = 1, braGather = 1, corsetFit = 1, bustGap = 3,
-                  hairDye = 1, tipDye = 1, beardDye = 1, browDye = 1, eyeStyle = 1, lipstick = 8, eyeshadow = 8}
+                  hairDye = 1, tipDye = 1, beardDye = 1, browDye = 1, eyeStyle = 1, lipstick = 8, eyeshadow = 8, blush = 4, eyeliner = 4, lashes = 4}
 for _, key in ipairs(require("games.linden.character.body_hair").fields) do spacious[key] = 1 end
+for _, field in ipairs(require("games.linden.character.cosmetics").fields) do spacious[field[1]] = 1 end
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
 for _, key in ipairs(require("games.linden.character.materials").fields) do spacious[key] = 1 end
 for _, key in ipairs(require("games.linden.character.collection").layers) do spacious[key] = 1 end

@@ -26,8 +26,8 @@ float throat(vec3 p, float scale) {
 }
 
 void showBones(inout vec3 base, inout vec3 n) {
-    if (surface != 1 || detail.w < 1048576.0) return;
-    int code = int(detail.w) >> 20;
+    if (surface != 1 || fieldCode() < 1048576) return;
+    int code = fieldCode() >> 20;
     bool man = (code & 8) != 0;
     vec3 p = rest - vec3(0.0, man ? 1.484 : 1.370, 0.0);
     float front = 1.0 - smoothstep(-0.030, 0.010, p.z);

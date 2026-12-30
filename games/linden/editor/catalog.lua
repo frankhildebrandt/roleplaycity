@@ -1,6 +1,5 @@
 local Beards = require("games.linden.character.beard_catalog")
 local BodyHair = require("games.linden.character.body_hair")
-local Cosmetics = require("games.linden.character.cosmetics")
 local Dyes = require("games.linden.character.dyes")
 local Hair = require("games.linden.character.hair_catalog")
 local Templates = require("games.linden.editor.templates")
@@ -12,16 +11,6 @@ end
 
 local function stepper(key, name, values)
     return {key, name, "stepper", values}
-end
-
-local function pigment(key, name, groups)
-    return {key, name, "swatches", Cosmetics.pigments[key], Cosmetics.labels[key], groups = groups}
-end
-
--- Longer palettes open as tiles, sorted into groups.
-local function makeup(classic)
-    return {{name = classic, ids = {1, 2, 3, 4, 5, 6, 7, 8}},
-            {name = "Auffällig", ids = {9, 10, 11, 12, 13, 14, 15, 16}}}
 end
 
 local function dye(key, name, view)
@@ -76,16 +65,8 @@ local face = {
         slider("ears", "Ohrengröße", "Klein", "Groß"),
         stepper("freckles", "Sommersprossen", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}),
     },
-    {
-        title = "Make-up", reset = 1,
-        pigment("lipstick", "Lippenstift", makeup("Klassisch")),
-        pigment("eyeshadow", "Lidschatten", makeup("Dezent")),
-        stepper("eyeStyle", "Augen-Make-up", Cosmetics.labels.eyeStyle),
-        pigment("blush", "Rouge"),
-        stepper("eyeliner", "Lidstrich", Cosmetics.labels.eyeliner),
-        stepper("lashes", "Wimpern", Cosmetics.labels.lashes),
-    },
 }
+for _, section in ipairs(require("games.linden.editor.makeup")) do face[#face + 1] = section end
 
 -- Two parts of the body share a section. The figure turns towards the part of the selected row.
 local function bodyHair(title, ...)
@@ -163,10 +144,10 @@ function Catalog.rows(page, section)
     return tabs[page][section or 1]
 end
 
--- Name what the dice change. Each section about hair has its own roll.
+-- Name what the dice change. Each section about hair or make-up has its own roll.
 function Catalog.rolled(page, section)
     local rows = tabs[page][section]
-    return page == 4 and (rows.rolled or rows.title) or Catalog.tabs[page]
+    return (page == 4 or rows.makeup) and (rows.rolled or rows.title) or Catalog.tabs[page]
 end
 
 -- Visit the saved fields of a page, or only those of one section.
