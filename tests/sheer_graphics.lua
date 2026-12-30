@@ -37,6 +37,25 @@ local views = {
         end)
         return 4.2, body == 1 and 1.12 or 1.02
     end},
+    -- Lace and net underwear from the front and the back.
+    waesche = {6, 4, function(p, i)
+        p.yaw = i % 2 == 0 and 2.8 or p.yaw
+        figure(p, function(look)
+            look.top, look.bottom, look.trousers = 1, 1, 8
+            look.bra, look.briefs = top, bottom
+            look.braCloth = ({5, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24})[math.floor((i + 1) / 2)]
+            look.briefsCloth, look.braColor, look.briefsColor = look.braCloth, 9, 9
+        end)
+        return 3.4, body == 1 and 1.18 or 1.10
+    end},
+    seite = {6, 2, function(p, i)
+        p.yaw = i > 6 and 1.57 or 0.9
+        figure(p, function(look)
+            look.topCloth = ({12, 13, 16, 17, 18, 24})[(i - 1) % 6 + 1]
+            look.bottomCloth, look.topColor, look.bottomColor = look.topCloth, 9, 21
+        end)
+        return 4.2, body == 1 and 1.12 or 1.02
+    end},
     regler = {3, 2, function(p, i)
         figure(p, function(look) look.topSheer, look.bottomSheer = i + 1, i + 1 end)
         return 3.1, body == 1 and 1.18 or 1.08

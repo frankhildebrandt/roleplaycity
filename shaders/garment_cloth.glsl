@@ -89,11 +89,21 @@ vec2 clothFolds(int cloth) {
     return vec2(0.0);
 }
 
-// Sleeves are cut along the arm, which leans outwards in the bind pose. The grain turns at the armhole seam.
-mat3 clothGrain() {
+// Wrap one length of cloth around the body, or around the arm on a sleeve. Front and back mirror each other at the
+// sides, so every pattern meets itself there.
+vec2 clothWrap() {
     float side = rest.x < 0.0 ? -1.0 : 1.0;
-    if (abs(rest.x) < 0.183 + 0.42 * max(0.0, 1.404 - rest.y)) return mat3(1.0);
-    return mat3(0.74, -0.67 * side, 0.0, 0.67 * side, 0.74, 0.0, 0.0, 0.0, 1.0);
+    vec3 p = rest;
+    float depth = 1.35;
+    // The arm leans outwards in the bind pose. The grain turns at the armhole seam.
+    if (abs(rest.x) >= 0.183 + 0.42 * max(0.0, 1.404 - rest.y)) {
+        p.xy = vec2(0.74 * rest.x * side + 0.67 * rest.y - 1.03, 0.74 * rest.y - 0.67 * rest.x * side);
+        p.x *= side;
+        depth = 1.0;
+    }
+    vec2 axis = vec2(p.x, depth * (p.z + 0.025));
+    float turn = atan(abs(axis.x), max(abs(axis.y), 1e-5));
+    return vec2(sign(p.x) * length(axis) * turn, p.y);
 }
 
 // Share of this point that thread covers. Only the holes of an open cloth lower it.
@@ -109,17 +119,16 @@ bool holed() {
     return openwork(material()) && !trimmed();
 }
 
-// Lay the cloth on the three planes of the bind pose, so it neither stretches at the sides nor on the shoulders.
+// Weave the chosen cloth into the dye and the relief of the garment.
 void clothSurface(inout vec3 base, inout vec3 n) {
     int cloth = material();
     if (cloth == 0 || int(round(secondary.x)) == 4 || (openwork(cloth) && !holed())) return;
-    mat3 grain = clothGrain();
-    vec3 p = grain * rest;
-    vec3 facing = abs(grain * cross(dFdx(rest), dFdy(rest)));
-    vec3 share = pow(facing / max(max(facing.x, facing.y), max(facing.z, 1e-12)), vec3(openwork(cloth) ? 48.0 : 12.0));
-    share /= share.x + share.y + share.z;
-    vec3 weave = share.x * clothWeave(cloth, p.zy) + share.y * clothWeave(cloth, p.xz) +
-        share.z * clothWeave(cloth, p.xy);
+    vec2 p = clothWrap();
+    // Only the shoulders face upwards. Their cloth lies flat.
+    vec3 facing = abs(normalize(cross(dFdx(rest), dFdy(rest)) + 1e-20));
+    float level = smoothstep(0.80, 0.86, facing.y);
+    vec3 weave = clothWeave(cloth, p);
+    if (level > 0.0) weave = mix(weave, clothWeave(cloth, rest.xz), level);
     weave.xy += clothFolds(cloth);
     threads = weave.z;
     n = dented(n, weave.x);

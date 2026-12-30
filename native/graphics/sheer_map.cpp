@@ -36,7 +36,7 @@ void SheerMap::add(const Silhouette& layer, unsigned int color, bool cloth) {
     }
 }
 
-// The outermost surface of each view wins, like in a depth buffer.
+// The outermost surface of each view wins, like in a depth buffer. Cloth beats skin that lies as high.
 void SheerMap::draw(const Vector3 (&p)[3], const float (&relief)[3], Vector3 color, bool cloth, int view) {
     const float area = edge(p[0], p[1], p[2].x, p[2].y);
     if (std::abs(area) < 1e-6f) return;
@@ -49,8 +49,9 @@ void SheerMap::draw(const Vector3 (&p)[3], const float (&relief)[3], Vector3 col
             if (std::min({u, v, w}) < -1e-4f) continue;
             const float depth = (u * p[0].z + v * p[1].z + w * p[2].z - nearest) / reach;
             auto& texel = views[view][y * side + x];
-            if (depth <= texel.depth) continue;
-            texel = {depth, cloth ? 1.0f : 0.0f, u * relief[0] + v * relief[1] + w * relief[2], color};
+            const float rank = depth + (cloth ? 0.05f : 0.0f);
+            if (rank <= texel.rank) continue;
+            texel = {depth, cloth ? 1.0f : 0.0f, u * relief[0] + v * relief[1] + w * relief[2], color, rank};
         }
     }
 }

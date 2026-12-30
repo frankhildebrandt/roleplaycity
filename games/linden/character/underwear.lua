@@ -131,6 +131,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         local dye = Fabrics.palette[look[slot .. "Color"] or 1]
         local cloth = add(slot .. look[slot], Fabrics.texture, 15, dye, fit, library(body, family))
         cloth.variant = look[slot .. "Print"] or 1
+        parts.worn[slot] = cloth
     end
 
     local shirt, back = targets.underShirt, targets.backEase
@@ -141,7 +142,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         if bathing then
             if top then targets.opening = Swimwear.openings[swim] end
             targets.underShirt = under and 1 or 0
-            Swimwear.half(look, add, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
+            Swimwear.half(look, add, parts, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
             targets.underShirt = 0
         else
             local family = braPacks[look.bra]
@@ -162,7 +163,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
     if bottom and Stockings.tights(look) then
         legs = Stockings.waist(look, add, fit, skin, parts[1].color)
     elseif bottom and (look.swimBottom or 1) > 1 then
-        legs, parts.lapRest = Swimwear.half(look, add, "swimBottom", fit, skin, parts[1].color)
+        legs, parts.lapRest = Swimwear.half(look, add, parts, "swimBottom", fit, skin, parts[1].color)
     elseif bottom then
         local family = briefPacks[look.briefs]
         local point = targets.underPoint

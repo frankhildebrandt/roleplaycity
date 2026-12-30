@@ -28,7 +28,8 @@ local cloths = {
 }
 
 local Materials = {
-    slots = {"top", "bottom", "skirt", "dress", "shorts", "vest", "shirt", "trousers"},
+    slots = {"top", "bottom", "skirt", "dress", "shorts", "vest", "shirt", "trousers",
+             "bra", "briefs", "swim", "swimTop", "swimBottom"},
     -- Outerwear is lined, so it has a cloth but no sheerness.
     lined = {"coat", "jacket"},
     names = {},

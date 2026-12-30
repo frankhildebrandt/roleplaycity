@@ -24,6 +24,7 @@ class SheerMap {
     struct Texel {
         float depth = -1, coverage = 0, relief = 0;
         Vector3 color{};
+        float rank = -1;
     };
     void draw(const Vector3 (&corners)[3], const float (&relief)[3], Vector3 color, bool cloth, int view);
     void spread(int view);

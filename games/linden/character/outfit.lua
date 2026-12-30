@@ -132,7 +132,7 @@ function Outfit.fit(look, add, parts, targets, animated, lowerSkin, studioMask)
             legs = Swimwear.fit(look, add, parts, targets, animated, lowerSkin, upper ~= "swim")
         elseif Pieces.suit(look.swim) then
             if upper and upper ~= "coat" then
-                Swimwear.tuck(look, add, targets, upper == "swim" and lowerSkin(), parts[1].color)
+                Swimwear.tuck(look, add, parts, targets, upper == "swim" and lowerSkin())
             end
             if lower == "briefs" then
                 legs = Stockings.waist(look, add, look.build .. look.fitness, lowerSkin(), parts[1].color)

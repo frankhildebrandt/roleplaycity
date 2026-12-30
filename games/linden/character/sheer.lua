@@ -59,18 +59,30 @@ local function beneath(look, slot, worn)
     return {cut = 3, dye = outer.color, visible = true}
 end
 
--- Nets and lace are lined in their own dye wherever nothing is worn below them.
-local function line(half, dye)
-    if not half.visible and not half.extra then half.dye, half.visible = dye, true end
+local foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true}
+
+-- Sew an opaque lining into one half, unless something is worn there. It has the cut of a triangle bikini.
+local function line(look, half, slot, dye)
+    if half.visible or half.extra then return end
+    half.extra, half.rig, half.color = slot .. 5, Tailoring.rig(look.body), dye
+end
+
+-- Underwear and swimwear lie directly on the skin.
+local function bare(look, cut)
+    return {cut = cut, dye = tones[look.skin], visible = false}
 end
 
 -- All thin garments of one figure share their maps. A map depends on the body and on what lies below.
 function Sheer.fit(slot, worn, look, targets, animated, open)
     local texture = worn[slot].texture
-    local upper, under = half(look, "bra", "swimTop", 2), beneath(look, slot, worn)
-    if open then
-        if look.body == 2 then line(upper, worn[slot].color) end
-        line(under, worn[slot].color)
+    local first = foundation[slot]
+    local upper = first and bare(look, 2) or half(look, "bra", "swimTop", 2)
+    local under = first and bare(look, 3) or beneath(look, slot, worn)
+    if open or first then
+        -- A white lining leaves the dye of a thin closed cloth as it is.
+        local dye = open and worn[slot].color or 0xffffff
+        if look.body == 2 then line(look, upper, "swimTop", dye) end
+        line(look, under, "swimBottom", dye)
     end
     local key = table.concat({look.body, look.build, look.fitness, targets.fitKey, look.skin,
         upper.cut, upper.dye, upper.extra or "", upper.color or "", tostring(upper.visible), under.cut, under.dye, under.extra or "", under.color or "", tostring(under.visible)}, ":")

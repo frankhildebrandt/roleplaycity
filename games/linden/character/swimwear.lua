@@ -53,7 +53,7 @@ function Swimwear.source(look, slot)
 end
 
 -- Bind the top and bottom independently, with one continuous surface at the waistband.
-function Swimwear.half(look, add, slot, fit, texture, tone, suit)
+function Swimwear.half(look, add, parts, slot, fit, texture, tone, suit)
     local index, cut, pack = look[slot], suit, nil
     if not suit then cut, pack = Swimwear.source(look, slot) end
     local source = suit and "swim" or slot
@@ -61,6 +61,7 @@ function Swimwear.half(look, add, slot, fit, texture, tone, suit)
     local rig = Tailoring.rig(look.body, pack)
     local cloth = add(slot .. cut, Fabrics.texture, 15, Fabrics.palette[color], fit, rig)
     cloth.variant = look[source .. "Print"] or 1
+    parts.worn[source] = cloth
     local contrast = Fabrics.palette[light[color] and 1 or 2]
     add(slot .. "Edge" .. cut, Fabrics.texture, 15, contrast, fit, rig).variant = 1
     if not texture then return end
@@ -89,7 +90,8 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
         targets.underShirt = (look.vest or 1) > 1 and 1 or 0
         shape = shape .. targets.underShirt
     end
-    add(prefix .. cut, Fabrics.texture, 15, dye, shape, cloth).variant = pattern
+    parts.worn.swim = add(prefix .. cut, Fabrics.texture, 15, dye, shape, cloth)
+    parts.worn.swim.variant = pattern
     if cut == 11 then parts.skirt, parts.border = #parts, #parts + 1 end
     local neoprene = cut == 16 or cut == 17
     local contrast = Fabrics.palette[light[look.swimColor] and 1 or neoprene and 13 or 2]
@@ -110,14 +112,14 @@ function Swimwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
 end
 
 -- Tuck only the hidden half inside a trouser waist. The owner still wears a single garment.
-function Swimwear.tuck(look, add, targets, texture, tone)
+function Swimwear.tuck(look, add, parts, targets, texture)
     local cut = Pieces.suit(look.swim)
     if texture then targets.opening = Swimwear.openings[cut] end
     local before, back = targets.underShirt, targets.backEase
     targets.underShirt = texture and 0 or 1
     targets.backEase = targets.underShirt
     local fit = look.build .. look.fitness .. targets.underShirt
-    Swimwear.half(look, add, "swimTop", fit, texture, tone, cut)
+    Swimwear.half(look, add, parts, "swimTop", fit, texture, parts[1].color, cut)
     targets.underShirt, targets.backEase = before, back
 end
 
