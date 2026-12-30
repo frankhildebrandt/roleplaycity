@@ -1,6 +1,7 @@
 local Bridal = require("games.linden.character.bridal")
 local Corvane = require("games.linden.character.corvane")
 local Coats = require("games.linden.character.coats")
+local Materials = require("games.linden.character.materials")
 local Nightlife = require("games.linden.character.nightlife")
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
@@ -75,10 +76,14 @@ local function skin(body, rig, name, shape, parts, targets, animated, lowerSkin)
 end
 
 -- All open hems share the fitted inner shorts and the same leg surface for tights and tattoos.
+-- Open-weave skirts and dresses already carry their own mandatory lining or underwear, so skip the opaque shorts.
 function Dresses.lower(look, add, parts, targets, animated, lowerSkin, color, trim)
     local body, shape = bodies[look.body], look.build .. look.fitness
     local rig = base(body)
-    add("danceShorts", Fabrics.texture, 15, color, shape, rig).variant = 1
+    local slot = parts.worn.dress and "dress" or parts.worn.skirt and "skirt"
+    if not (slot and Materials.seeThrough(look, slot)) then
+        add("danceShorts", Fabrics.texture, 15, color, shape, rig).variant = 1
+    end
     if trim then trim() end
     return skin(body, rig, "dressLegs", shape, parts, targets, animated, lowerSkin)
 end

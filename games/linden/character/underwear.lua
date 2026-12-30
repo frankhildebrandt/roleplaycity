@@ -1,10 +1,12 @@
 local Torso = require("games.linden.character.torso")
 local Fabrics = require("games.linden.character.fabrics")
+local Materials = require("games.linden.character.materials")
 local Pieces = require("games.linden.character.separates")
 local Swimwear = require("games.linden.character.swimwear")
 local Stockings = require("games.linden.character.stockings")
 local Atelier = require("games.linden.character.atelier")
 local Corvane = require("games.linden.character.corvane")
+local Tailoring = require("games.linden.character.tailoring")
 local Underwear = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -168,6 +170,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         local cloth = sew(slot .. cut)
         local first = parts.worn[finish]
         if first then table.insert(first.rest, cloth) else cloth.rest, parts.worn[finish] = {}, cloth end
+        if finish == "bra" and onePiece then parts.worn.bra[slot] = true end
         if loose(look, separate) and rig:has(slot .. "Trim" .. cut) then sew(slot .. "Trim" .. cut) end
     end
 
@@ -181,6 +184,14 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
             targets.underShirt = under and 1 or 0
             Swimwear.half(look, add, parts, "swimTop", fit .. targets.underShirt, top and skin, parts[1].color)
             targets.underShirt = 0
+        elseif top and Materials.studioCover(look) then
+            local cover = Materials.linings.ChestCover[look.braChestCover]
+            local dye = Fabrics.palette[look.braColor or 1]
+            local cloth = add("swimTop" .. cover.cut, Fabrics.texture, 15, dye, fit, Tailoring.rig(look.body))
+            cloth.variant = look.braPrint or 1
+            parts.worn.bra = cloth
+            exposed("torso17", fit, nil)
+            exposed("arms", shape, nil)
         else
             local family = braPacks[look.bra]
             if top then targets.opening = Underwear.openings[look.bra] end

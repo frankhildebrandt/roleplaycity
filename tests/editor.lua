@@ -7,7 +7,6 @@ local Catalog = require("games.linden.editor.catalog")
 local Editor = require("games.linden.editor")
 local Layout = require("games.linden.editor.layout")
 local Slots = require("games.linden.editor.slots")
-local Ownership = require("games.linden.character.ownership")
 local Materials = require("games.linden.character.materials")
 local Voice = require("engine.voice")
 require("tests.editor_preview")
@@ -184,14 +183,6 @@ local function chooseType(section)
     assert(editor.section == section and not editor.picker)
 end
 
--- The lining of a garment only shows on a figure without underwear.
-local function undress(look, kept)
-    look.body = 2
-    for _, slot in ipairs({"bra", "briefs", "swimTop", "swimBottom", "lower"}) do
-        if slot ~= kept then look[slot] = Ownership.empty(slot) end
-    end
-end
-
 local function wardrobe()
     local Dressing = require("games.linden.editor.dressing")
     local style, seen = Layout.new(5), {}
@@ -209,7 +200,10 @@ local function wardrobe()
         for i, entry in ipairs(layout.rows) do
             local prerequisite = {shoePattern = {"shoeCut", 257}, boxerPattern = {"bottom", 176}, dressGraphic = {"dress", 120}}
             local lining = Materials.lined[entry.id]
-            if lining then undress(editor.draft, lining.slot) end
+            if lining then
+                assert(Materials.foundation[lining.slot], entry.id)
+                editor.draft.body = 2
+            end
             local cut = prerequisite[entry.id] or lining and {lining.slot .. "Cloth", 14}
             local first = layout.rows[1].id
             if i > 1 and not Catalog.rows(5, section).pieces and Slots.empty(editor.draft, first) then

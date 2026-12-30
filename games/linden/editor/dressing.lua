@@ -102,10 +102,9 @@ local function wear(look, key, value)
     Pieces.unpack(look)
     if key == "coat" or key == "jacket" then look.coatClosure = 1 end
     if value ~= (empty[key] or 1) and not (key == "bra" and value == 17) then
-        if key == "jacket" or key == "coat" and not Coats.closed[value] then
-            look.costume = 1
-        else
-            look.dress, look.costume = 1, 1
+        look.costume = 1
+        if key ~= "jacket" and (key ~= "coat" or Coats.closed[value]) then
+            if not (foundation[key] and Materials.seeThrough(look, "dress")) then look.dress = 1 end
             if not Pieces.suit(look.swim) or foundation[key] or complete[key] then look.swim = 1 end
         end
         for _, other in ipairs(same[key] or {}) do look[other] = empty[other] or 1 end

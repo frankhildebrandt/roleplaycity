@@ -41,7 +41,10 @@ assert(Commission.price(Piece.encode(top, look)) == Commission.price(plain) + 15
 Dressing.set(look, "topSheer", 1)
 assert(Piece.encode(top, look) == plain)
 Dressing.set(look, "topCloth", net)
-Dressing.set(look, "topChestCover", 2)
+assert(not Dressing.available(look, "topChestCover"))
+look.topChestCover = 2
+assert(not Commission.price(Piece.encode(top, look)))
+look.topChestCover = 1
 assert(not Closet.accepts(owned, original, look) and not Closet.accepts(owned, original, look, true))
 assert(Clothes.open(look, "top") and Dressing.value(look, "topSheer") == #Clothes.stages)
 for stage = 1, #Clothes.stages do
@@ -62,17 +65,24 @@ assert(Clothes.stage(look, "top") == 1, "Leather lets light through")
 look.coat, look.coatCloth = 54, net
 assert(Clothes.stage(look, "coat") == 1, "Outerwear lets light through")
 
--- One byte names the cloth and the step. All pieces of a one-piece share it with their map.
+-- Open pieces blend over skin. Closed sheer pieces share the underlying map.
 look = Look.neutral()
 look.bra, look.braCloth, look.braSheer = 5, net, 4
 local cup, seat, bridge = {}, {}, {}
 cup.rest = {seat, bridge}
-Clothes.dress(look, {bra = cup}, function(slot, open)
-    assert(slot == "bra" and open)
+Clothes.dress(look, {bra = cup}, function() error("Open cloth must use the tattooed skin") end)
+for _, piece in ipairs({cup, seat, bridge}) do
+    assert(piece.cloth == net - 1 + 32 * 2 and piece.transparent and not piece.texture)
+end
+look.braCloth = 2
+cup, seat, bridge = {}, {}, {}
+cup.rest = {seat, bridge}
+Clothes.dress(look, {bra = cup}, function(slot)
+    assert(slot == "bra")
     return "map"
 end)
 for _, piece in ipairs({cup, seat, bridge}) do
-    assert(piece.cloth == net - 1 + 32 * 2 and piece.texture == "map")
+    assert(piece.cloth == 1 + 32 * 2 and piece.texture == "map")
 end
 
 -- The lining can only be chosen where it shows. Male figures have none on the chest.
@@ -80,9 +90,10 @@ look = Look.neutral()
 look.body, look.bra, look.briefs, look.lower, look.dress = 2, 1, 1, Kinds.empty("lower"), 5
 assert(not Sheer.lined(look, "dressChestCover") and not Sheer.lined(look, "dressHipCover"))
 look.dressCloth = net
-assert(Sheer.lined(look, "dressChestCover") and Sheer.lined(look, "dressHipCover"))
-look.bra = 5
-assert(not Sheer.lined(look, "dressChestCover") and Sheer.lined(look, "dressHipCover"))
-look.bra, look.body = 1, 1
-assert(not Sheer.lined(look, "dressChestCover") and Sheer.lined(look, "dressHipCover"))
+assert(not Sheer.lined(look, "dressChestCover") and not Sheer.lined(look, "dressHipCover"))
+look.bra, look.braCloth, look.briefs, look.briefsCloth = 5, net, 5, net
+assert(Sheer.lined(look, "braChestCover") and Sheer.lined(look, "briefsHipCover"))
+assert(not Sheer.lined(look, "braHipCover"))
+look.body = 1
+assert(not Sheer.lined(look, "braChestCover") and Sheer.lined(look, "briefsHipCover"))
 print("PASS cloth choice | " .. #Clothes.fields .. " saved fields, slider, one-pieces and linings")

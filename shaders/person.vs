@@ -90,6 +90,7 @@ void spreadTuft() {
 
 // Rigid props use the joint matrix of the hand or head and skip the morphs and bones.
 void main() {
+    bool underNet = surface == 1 && detail.w == -64.0;
     vec4 point = vec4(vertexPosition, 1.0);
     vec3 n = vertexNormal;
     fiber = vec3(0);
@@ -107,6 +108,11 @@ void main() {
             float x = lash.x - 0.36;
             float tip = 1.0 - smoothstep(0.035, 0.155, lash.y - 1.13 * x * x);
             point.xyz += tip * vec3(0.0012 * sign(vertexPosition.x), mix(0.0025, -0.0015, blend.x), -0.0016);
+        }
+        // The extra tattoo surface fills net openings behind the recessed waist of a garment.
+        if (underNet && abs(point.x) < 0.28) {
+            float waist = 1.0 - smoothstep(0.06, 0.21, abs(point.y - 0.98));
+            point.xz -= 0.14 * waist * (point.xz + vec2(0.0, 0.026));
         }
         ivec4 bone = ivec4(vertexBoneIndices);
         mat4 pose = joints[bone.x] * vertexBoneWeights.x + joints[bone.y] * vertexBoneWeights.y
@@ -138,5 +144,10 @@ void main() {
     secondary = vertexTexCoord2;
     if (surface == 19) spreadTuft();
     gl_Position = clipPosition(viewProjection * vec4(offset, 1.0));
+    // Keep fitted seams in front of the tattoo surface without shifting its projected UVs.
+    if (underNet && pass != 1) {
+        vec4 behind = viewProjection * vec4(offset + 0.026 * normalize(offset), 1.0);
+        gl_Position.z = behind.z * gl_Position.w / behind.w;
+    }
     gl_ClipDistance[0] = mirrorDistance(offset);
 }

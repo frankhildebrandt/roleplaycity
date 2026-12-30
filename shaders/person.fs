@@ -209,8 +209,9 @@ void main() {
     vec3 v = -normalize(offset);
     if (hair()) shadeHair(base, n, v);
     clothSurface(base, n);
-    if (sheer()) showBelow(base, n, v);
-    else if (holed()) fillHoles(base, vec3(0.0), clamp(dot(n, v), 0.0, 1.0));
+    if ((surface == 1 && detail.w == -64.0) || clothCode() >= 192) showBelow(base, n, v);
+    else if (holed()) opacity = openStitches(base);
+    else if (sheer() && !openwork(material())) showBelow(base, n, v);
     if (surface == 17) {
         finalColor = developed(mannequin(base, n, v), 1.0, airLight);
         return;

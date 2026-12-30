@@ -1,3 +1,6 @@
+local Corvane = require("games.linden.character.corvane")
+local Finish = require("games.linden.closet.finish")
+
 -- Every sewn garment can be cut from another cloth and be made thinner. Saved indices, append only.
 -- An open cloth has holes. Its slider changes what the holes show, from a lining to the layer below.
 local cloths = {
@@ -39,8 +42,11 @@ local Materials = {
     fields = {},
 }
 
--- Shapes of the opaque lining below open cloths, from the smallest one up. Every shape covers the intimate areas
--- completely. The cuts belong to the bikinis in separates.lua. Shorts are the plain trunks of the figure itself.
+-- Only underwear and swimwear own a cover. Missing halves use the smallest opaque patch.
+Materials.foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true, lower = true}
+Materials.minimum = {ChestCover = 7, HipCover = 7}
+
+-- The cuts belong to the bikinis in separates.lua. Shorts use the plain trunks of the figure.
 -- Saved indices, append only.
 Materials.linings = {
     ChestCover = {
@@ -49,12 +55,17 @@ Materials.linings = {
         {"Streifen", cut = 20, front = true, edge = true},
         {"Volle Brust", cut = 9, front = true},
         {"Top", cut = 15},
+        {"Halb", cut = 9, front = true, shape = "half"},
+        {"Nur Brustwarze", cut = 9, front = true, shape = "nipple"},
     },
     HipCover = {
         {"Knapper Slip", cut = 19},
         {"Slip", cut = 5},
         {"Breiter Slip", cut = 10},
         {"Shorts"},
+        {"Tanga", cut = 19, shape = "tanga"},
+        {"Streifen", cut = 19, shape = "strip"},
+        {"Nur Schritt", cut = 19, shape = "crotch"},
     },
 }
 Materials.covers = {}
@@ -63,7 +74,7 @@ for half, shapes in pairs(Materials.linings) do
     for i, shape in ipairs(shapes) do Materials.covers[half][i] = shape[1] end
 end
 
--- Each garment chooses the lining of the areas it covers.
+-- Retain the original field order for saved outfits. Outer cuts only identify which skin to restore.
 local covering = {
     {"ChestCover", "top", "vest", "shirt", "dress", "bra", "swim", "swimTop"},
     {"HipCover", "bottom", "skirt", "shorts", "trousers", "dress", "briefs", "swim", "swimBottom", "lower", "bra"},
@@ -105,11 +116,30 @@ function Materials.limit(key)
     return key:find("Cloth$") and #Materials.names or Materials.room
 end
 
-local function chosen(look, slot) return cloths[look[slot .. "Cloth"] or 1] end
+-- The tailor and the shop use one code for the same fabric.
+function Materials.original(slot, cut)
+    local row = Corvane.cuts[slot] and Corvane.cuts[slot][cut]
+    return row and row.cloth or 1
+end
+
+-- A classic main cloth replaces a factory weave. Trim and colour never replace it.
+local function woven(look, slot)
+    local saved = look[slot .. "Cloth"] or 1
+    if saved > 1 then return saved end
+    local original = Materials.original(slot, look[slot])
+    local finish = original > 1 and look[Finish.field[slot]]
+    if finish then
+        local main = Finish.decode(finish).main
+        if main and main.cloth > 1 then return 1 end
+    end
+    return original
+end
+
+local function chosen(look, slot) return cloths[woven(look, slot)] end
 
 -- Photographed or drawn cloth has one fixed weave. A chosen cloth or a thinner one needs the plain shader.
 function Materials.altered(look, slot)
-    return (look[slot .. "Cloth"] or 1) > 1 or (look[slot .. "Sheer"] or 1) > 1
+    return woven(look, slot) > 1 or (look[slot .. "Sheer"] or 1) > 1
 end
 
 -- An open cloth has holes, even at its most opaque step.
@@ -131,16 +161,31 @@ function Materials.stage(look, slot)
     return cloth == cloths[1] and slot == "top" and thin[look.top] and 3 or cloth.stage or 1
 end
 
--- One byte carries the cloth in its low five bits and the step of the slider above them.
--- The rest of a garment sewn from several pieces follows its first piece.
+-- Open stitches reveal the animated skin unless the slider closes the backing.
+function Materials.seeThrough(look, slot)
+    return Materials.open(look, slot) and Materials.stage(look, slot) > 1
+end
+
+-- A female Studiocover (bra 14) set to "Nur Brustwarze" (7) renders directly on bare skin.
+function Materials.studioCover(look)
+    return look.body == 2 and look.bra == 14 and look.braChestCover == Materials.minimum.ChestCover
+end
+
+-- One byte carries the cloth and its opacity. The seventh stage clips the studio patches.
 function Materials.dress(look, worn, below)
     for slot, part in pairs(worn) do
-        local stage = Materials.stage(look, slot)
-        part.cloth = (look[slot .. "Cloth"] or 1) - 1 + 32 * (stage - 1)
-        if stage > 1 then part.texture = below(slot, Materials.open(look, slot)) end
+        local cover = slot == "bra" and Materials.studioCover(look)
+        local stage = cover and 7 or Materials.stage(look, slot)
+        part.cloth = woven(look, slot) - 1 + 32 * (stage - 1)
+        if cover or stage > 1 and not Materials.open(look, slot) then
+            part.texture = below(slot)
+        elseif stage > 1 then
+            part.transparent = true
+        end
         for _, piece in ipairs(part.rest or {}) do
             piece.cloth = part.cloth
-            if stage > 1 then piece.texture = part.texture end
+            if part.transparent then piece.transparent = true
+            elseif stage > 1 then piece.texture = part.texture end
         end
     end
 end

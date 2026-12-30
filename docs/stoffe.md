@@ -118,6 +118,19 @@ Form deckt die intimen Stellen ganz ab. Ergänze keine kleinere.
 und sucht nach Haut, wo das Futter liegt. `check3d sheer` zeigt Stoffe, Stufen
 und Futterformen als Bildbogen.
 
+## Netz und offene Maschen
+
+Bei offenem Stoff zeichnet die Engine zuerst die Haut mit Tattoos und Cover,
+dann die durchsichtige Wäsche und zuletzt das äußere Netz. Die Innenseite
+eines ausgestellten Saums kommt vor der Außenseite. Kragen, Knöpfe und
+Bündchen bleiben blickdicht. Die Fäden decken jeden Bildpunkt anteilig ab.
+Sobald einzelne feine Maschen zu klein werden, zählt ihre mittlere Fläche.
+
+Mit `build/roleplaycity check3d sheer ink 2` und derselben Probe für Körper 1
+prüfst du die Tattoo-Sichtbarkeit und harte Helligkeitssprünge im feinen Netz.
+Die Tafeln `build/stoffe-ink-motion-*.png` zeigen die drei Maschengrößen beim
+Gehen von schräg vorn und von der Seite.
+
 ## Freie Säume und Stofffall
 
 Weite Öffnungen haben einen schmalen Umschlag. Der Besatz folgt dem

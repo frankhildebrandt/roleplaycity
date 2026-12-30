@@ -262,7 +262,7 @@ local function controls(row, value, font, size, active, look)
         circle(x, y, 3, ink)
         if row.tight then return end
         font:draw(row.options[1], row.x, y + 8, size - 2, soft, 0)
-        right(font, row.options[2], row.x + row.w, y + 8, size - 2, soft)
+        right(font, row.options[#row.options], row.x + row.w, y + 8, size - 2, soft)
     end
 end
 
@@ -275,6 +275,7 @@ local function description(row, value, look)
         return value == 1 and total .. " Vorlagen" or (value - 1) .. " / " .. total
     end
     if row.allows then return end
+    if row.steps then return Dressing.locked(look, row.id) and "Immer blickdicht" or row.options[value] end
     if BodyHair.shaved(look, row.id) then return "Glatt rasiert" end
     if row.kind == "stepper" then return value .. " / " .. row.count end
     if row.precision then
@@ -315,7 +316,9 @@ function Panel.draw(editor, layout, renderer)
         local active = over(row) or (editor.keyboard and editor.row == i)
         local title = row.label
         local detail = description(row, value, editor.draft)
-        if row.clear then
+        if row.beside then
+            UI.label(fonts.bold, row.steps and detail or title, row.beside.x, row.cy, size, active and mint or paper, row.beside.w)
+        elseif row.clear then
             local r = row.clear
             local word = Slots.garment(row.id) and "Ablegen" or "Original"
             local worn = row.reset ~= value
@@ -329,7 +332,7 @@ function Panel.draw(editor, layout, renderer)
         elseif detail then
             right(fonts.body, detail, row.x + row.w, row.top, size - 1, soft)
         end
-        if not row.clear then fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0) end
+        if not row.clear and not row.beside then fonts.bold:draw(title, row.x, row.top, size, active and mint or paper, 0) end
         controls(row, value, fonts.bold, size, active, editor.page == 5 and editor.draft)
     end
     local cancel, save = layout.cancel, layout.save

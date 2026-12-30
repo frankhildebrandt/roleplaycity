@@ -46,8 +46,11 @@ for _, key in ipairs(require("games.linden.character.body_hair").fields) do spac
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
 for _, key in ipairs(require("games.linden.character.materials").fields) do spacious[key] = 1 end
 for _, key in ipairs(require("games.linden.character.collection").layers) do spacious[key] = 1 end
+local Materials = require("games.linden.character.materials")
 for i, field in ipairs(Look.fields) do
-    assert(installed[field], field)
+    local cover = Materials.lined[field]
+    local legacy = cover and not Materials.foundation[cover.slot]
+    assert((installed[field] == true) == (not legacy), field)
     local draft = Look.neutral()
     for v = 1, Look.limits[field] do
         draft[field] = v

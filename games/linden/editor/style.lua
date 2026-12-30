@@ -16,10 +16,11 @@ local function custom(slot)
     return {slot .. "Color", "Farbe", "swatches", Fabrics.custom, Clothing.labels[slot .. "Color"]}
 end
 
--- Offer the cloth, its sheerness and the shape of its lining together.
+-- Only foundation pieces offer a cover shape.
 local function sewn(slot, rows)
     rows[#rows + 1] = {slot .. "Cloth", "Stoff", "stepper", Materials.names}
     rows[#rows + 1] = {slot .. "Sheer", "Blickdichte", "slider", Materials.stages}
+    if not Materials.foundation[slot] then return rows end
     local chest, hip = slot .. "ChestCover", slot .. "HipCover"
     local both = Materials.lined[chest] and Materials.lined[hip]
     if Materials.lined[chest] then

@@ -292,7 +292,8 @@ class Renderer {
 
     void part(const rpc::SkinMesh& mesh, const rpc::Surface& texture, int kind, uint32_t tint,
               Vector4 layer, bool translucent, const rpc::Fabric& fabric = {}, const rpc::SkinZones& tailored = {}) {
-        if (translucent && scenery == &depth) return;
+        const bool openwork = kind == 15 && translucent;
+        if (translucent && !openwork && scenery == &depth) return;
         setSurface(kind);
         SetShaderValue(skin.shader, detail, &layer, SHADER_UNIFORM_VEC4);
         if (kind == 15 || kind == 4) SetShaderValue(skin.shader, fabricMotion, &fabric.motion, SHADER_UNIFORM_VEC3);
@@ -303,11 +304,19 @@ class Renderer {
         diffuse.texture = texture.texture();
         if (const auto sheet = texture.patternMap()) rpc::bindTexture(rpc::fabricUnit, GL_TEXTURE_2D, sheet);
         diffuse.color = rpc::color(tint);
-        rlDisableBackfaceCulling();
-        if (translucent) rlDisableDepthMask();
-        DrawMesh(mesh.mesh(), skin, transform);
-        if (translucent) rlEnableDepthMask();
-        rlEnableBackfaceCulling();
+        if (openwork && scenery != &depth) {
+            rlEnableBackfaceCulling();
+            rlSetCullFace(RL_CULL_FACE_FRONT);
+            DrawMesh(mesh.mesh(), skin, transform);
+            rlSetCullFace(RL_CULL_FACE_BACK);
+            DrawMesh(mesh.mesh(), skin, transform);
+        } else {
+            rlDisableBackfaceCulling();
+            if (translucent && !openwork) rlDisableDepthMask();
+            DrawMesh(mesh.mesh(), skin, transform);
+            if (translucent && !openwork) rlEnableDepthMask();
+            rlEnableBackfaceCulling();
+        }
         diffuse = previous;
     }
 

@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Finish = require("games.linden.closet.finish")
 local Name = require("games.linden.closet.name")
 local Harness = require("games.linden.character.harness")
+local Materials = require("games.linden.character.materials")
 local Piece = require("games.linden.closet.piece")
 local Prices = require("games.linden.closet.catalog.prices")
 local Underwear = require("games.linden.character.underwear")
@@ -54,6 +55,11 @@ function Commission.price(content)
     local code, count = fields[Finish.field[kind.key]], 0
     local finish = code and Finish.decode(code) or {}
     if (fields.braHipCover or 1) > 1 and not Underwear.body(fields) then return end
+    -- Read historical pieces but never sell an outer cover that has no visible effect.
+    for i = kind.fabric or #kind + 1, #kind do
+        local lining = Materials.lined[kind[i]]
+        if lining and not Materials.foundation[lining.slot] and fields[kind[i]] > 1 then return end
+    end
     if not finish.main and material(kind, fields) then count = count + 1 end
     for part, choice in pairs(finish) do
         if not Zones.allows(kind.key, fields[kind.key], part, choice) then return end
