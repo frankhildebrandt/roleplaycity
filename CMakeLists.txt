@@ -132,7 +132,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion wetness prop_catalog gestures
               avenue_crowns sea gardens alleys influence summer
-              neighbours collection footwear klint_fashion klint_outer
+              neighbours collection klint_fashion klint_outer
               outfit_layers separates wardrobe_fit workwear
               stege swimwear diving
               mascots skirts belts armwear headwear masks eyewear nightlife tops_night bottoms_night
@@ -164,6 +164,11 @@ endforeach()
 set_tests_properties(baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur
                      PROPERTIES TIMEOUT 150)
 set_tests_properties(klint doors coastline traces stege inselgut gardens alleys motel PROPERTIES TIMEOUT 90)
-set_tests_properties(footwear PROPERTIES TIMEOUT 240)
+add_test(NAME footwear-heels COMMAND roleplaycity test footwear heels)
+foreach(body 1 2)
+    add_test(NAME footwear-wardrobe-${body} COMMAND roleplaycity test footwear wardrobe ${body})
+endforeach()
+set_tests_properties(footwear-heels footwear-wardrobe-1 footwear-wardrobe-2
+                     PROPERTIES TIMEOUT 240 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 set_tests_properties(headwear skirts belts tops bottoms dresses stockings costumes PROPERTIES TIMEOUT 90)
 set_tests_properties(audio sound PROPERTIES ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")

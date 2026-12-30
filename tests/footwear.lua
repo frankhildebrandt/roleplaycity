@@ -1,6 +1,15 @@
-if arg and arg[3] == "steps" then return require("tests.footwear_steps") end
-if Rig then require("tests.heel_posture") end
-if arg and arg[3] == "heels" then return end
+local mode = arg and arg[3]
+if mode == "steps" then return require("tests.footwear_steps") end
+local bodies = {1, 2}
+if mode == "wardrobe" then
+    assert(arg[4] == "1" or arg[4] == "2", "Expected body 1 or 2")
+    bodies = {tonumber(arg[4])}
+elseif mode == "heels" then
+    assert(Rig, "Heel posture requires the native rig")
+    return require("tests.heel_posture")
+elseif Rig then
+    require("tests.heel_posture")
+end
 
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
@@ -108,9 +117,9 @@ for cut, code in pairs({
 end
 assert(#Footwear.names == 256 and #Dressing.pairs == 259)
 assert(Look.limits.shoeCut == #Footwear.names)
-for body = 1, 2 do
+for _, body in ipairs(bodies) do
     palette(body)
     closet(body)
 end
-local combinations = 2 * (#Footwear.names-1) * Look.limits.shoeColor * Look.limits.shoeAccent
+local combinations = #bodies * (#Footwear.names-1) * Look.limits.shoeColor * Look.limits.shoeAccent
 print("PASS footwear | " .. combinations .. " model and colour combinations, inventory, duty and old profiles")
