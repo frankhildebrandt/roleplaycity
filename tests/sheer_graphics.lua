@@ -67,12 +67,12 @@ local views = {
         return 4.6, body == 1 and 0.85 or 0.8
     end},
     -- All shapes of the lining, from the front and the back.
-    formen = {5, 2, function(p, i)
-        p.yaw = i > 5 and 2.8 or p.yaw
+    formen = {7, 2, function(p, i)
+        p.yaw = i > 7 and 2.8 or p.yaw
         figure(p, function(look)
             look.topCloth, look.bottomCloth, look.bra, look.briefs, look.lower = 16, 16, 1, 1, 5
             look.topColor, look.bottomColor = 9, 21
-            look.topChestCover, look.bottomHipCover = (i - 1) % 5 + 1, math.min(4, (i - 1) % 5 + 1)
+            look.topChestCover, look.bottomHipCover = (i - 1) % 7 + 1, (i - 1) % 7 + 1
         end)
         return 3.6, body == 1 and 1.08 or 0.98
     end},

@@ -49,12 +49,17 @@ Materials.linings = {
         {"Streifen", cut = 20, front = true, edge = true},
         {"Volle Brust", cut = 9, front = true},
         {"Top", cut = 15},
+        {"Halb", cut = 9, front = true, shape = "half"},
+        {"Nur Brustwarze", cut = 9, front = true, shape = "nipple"},
     },
     HipCover = {
         {"Knapper Slip", cut = 19},
         {"Slip", cut = 5},
         {"Breiter Slip", cut = 10},
         {"Shorts"},
+        {"Tanga", cut = 19, shape = "tanga"},
+        {"Streifen", cut = 19, shape = "strip"},
+        {"Nur Schritt", cut = 19, shape = "crotch"},
     },
 }
 Materials.covers = {}

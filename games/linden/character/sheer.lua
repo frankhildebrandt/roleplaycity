@@ -36,8 +36,8 @@ end
 local function silhouette(look, upper, under, targets, animated)
     local map = SheerMap.new()
     local tone = tones[look.skin]
-    local function add(rig, name, color, cloth, front)
-        map:add(rig:part(name, targets, animated), color, cloth, front == true)
+    local function add(rig, name, color, cloth, front, shape)
+        map:add(rig:part(name, targets, animated), color, cloth, front == true, shape)
     end
     local top, bottom = Underwear.library(look.body, "bra", upper.cut), Underwear.library(look.body, "briefs", under.cut)
     local base = Underwear.library(look.body)
@@ -48,8 +48,8 @@ local function silhouette(look, upper, under, targets, animated)
     add(top, "bra" .. upper.cut, upper.dye, upper.visible)
     add(bottom, "briefs" .. under.cut, under.dye, under.visible)
     for _, piece in ipairs({upper, under}) do
-        if piece.extra then add(piece.rig, piece.extra, piece.color, true, piece.front) end
-        if piece.edge then add(piece.rig, piece.edge, piece.color, true, piece.front) end
+        if piece.extra then add(piece.rig, piece.extra, piece.color, true, piece.front, piece.shape) end
+        if piece.edge then add(piece.rig, piece.edge, piece.color, true, piece.front, piece.shape) end
     end
     return map
 end
@@ -65,7 +65,7 @@ end
 
 local function signature(half)
     return table.concat({half.cut, half.dye, tostring(half.visible), half.extra or "", half.color or "",
-        tostring(half.front)}, ":")
+        tostring(half.front), half.shape or ""}, ":")
 end
 
 local foundation = {bra = true, briefs = true, swim = true, swimTop = true, swimBottom = true, lower = true}
@@ -81,7 +81,7 @@ local function line(look, half, slot, shapes, choice, dye)
         return
     end
     half.extra, half.rig, half.color = slot .. shape.cut, Tailoring.rig(look.body), dye
-    half.front, half.edge = shape.front, shape.edge and slot .. "Edge" .. shape.cut
+    half.front, half.edge, half.shape = shape.front, shape.edge and slot .. "Edge" .. shape.cut, shape.shape
 end
 
 -- Underwear and swimwear lie directly on the skin.
