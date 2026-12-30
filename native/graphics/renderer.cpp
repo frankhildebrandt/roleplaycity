@@ -133,6 +133,7 @@ class Renderer {
     void ripple(const rpc::Ripple&) {}
     void portraits(const std::vector<const rpc::Geometry*>&) {}
     void showLawn(bool) {}
+    void runoff() {}
     void lawn(float, float, std::span<const Vector4>) {}
     void trance(const rpc::Trance& seen) { post.trance(seen); }
     void sight(float meters) { frame.fogDistance = meters; }

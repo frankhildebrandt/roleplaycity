@@ -76,6 +76,7 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::canopy, color);
     pipelines.get(Program::card, color);
     pipelines.get(Program::grass, color, true);
+    pipelines.get(Program::runoff, color, true, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
     for (bool flag : {false, true}) {
@@ -121,7 +122,8 @@ void Recorder::bind(Program shader, bool twoSided, bool translucent) {
     SDL_BindGPUGraphicsPipeline(pass, pipeline);
     active = pipeline;
     const bool scenery = shader == Program::world || shader == Program::canopy || shader == Program::transition ||
-                         shader == Program::card || shader == Program::grass || shader == Program::pane;
+                         shader == Program::card || shader == Program::grass || shader == Program::pane ||
+                         shader == Program::runoff;
     if (scenery || shader == Program::person || shader == Program::personDepth ||
         shader == Program::rigid || shader == Program::rigidDepth) {
         samplers.bind(pass, !scenery, shader == Program::card || shader == Program::transition);
@@ -226,6 +228,19 @@ void Recorder::grass(const Lawn& lawn, const Skylight& sky) {
                                               samplers.ground()};
     SDL_BindGPUVertexSamplers(pass, 0, maps, Uint32(std::size(maps)));
     SDL_DrawGPUPrimitives(pass, Lawn::vertices, Lawn::instances, 0, 0);
+    world.surface = -1;
+}
+
+// Rain that runs off the roofs in the map from above, see shaders/runoff.vs.
+void Recorder::runoff(const Skylight& sky) {
+    constexpr int across = 160, vertices = 24;
+    bind(Program::runoff, true, true);
+    world.surface = 13;
+    paint({});
+    vertex(1, Vector4{sky.origin().x, sky.origin().y, sky.origin().z, float(across)});
+    const auto map = samplers.texels(sky.fromAbove());
+    SDL_BindGPUVertexSamplers(pass, 0, &map, 1);
+    SDL_DrawGPUPrimitives(pass, vertices, across * across, 0, 0);
     world.surface = -1;
 }
 

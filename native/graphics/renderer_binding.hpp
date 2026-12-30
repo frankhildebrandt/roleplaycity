@@ -261,6 +261,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
     });
     renderer.set_function("endReflection", &Renderer::endReflection);
     renderer.set_function("particles", &Renderer::particles);
+    renderer.set_function("runoff", &Renderer::runoff);
     renderer.set_function("draw", &Renderer::draw);
     renderer.set_function("weathered", &Renderer::weathered);
     renderer.set_function("attach", &Renderer::attach);

@@ -1,6 +1,7 @@
 local Materials = require("games.linden.scenery.materials")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Downpipes = require("games.linden.scenery.buildings.downpipes")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local Porch = require("games.linden.scenery.buildings.coastline.porch")
 local Store = require("games.linden.scenery.buildings.coastline.store")
@@ -147,10 +148,10 @@ function Walls.draw(k, p)
             if p.form == "cape" or p.form == "gable" or p.form == "mansard" then
                 k:box(x, p.eave/2, z, 0.262, p.eave-0.845, 0.274, white)
             end
-            if not Frame.joined(k.b, s) then
-                k:box(x+s*0.149, p.eave/2, z+t*0.084, 0.082, p.eave-0.318, 0.084, k.iron)
-            end
         end
+    end
+    for _, pipe in ipairs(Downpipes.coastline(k.b, p.w, p.d)) do
+        k:box(pipe[1], p.eave/2, pipe[2], 0.082, p.eave-0.318, 0.084, k.iron)
     end
 end
 

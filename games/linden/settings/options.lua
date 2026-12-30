@@ -23,6 +23,7 @@ Options.pages = {
         {"chipped", "Bestoßene Kanten", switch, 2, "Stein, Ziegel und Putz sind abgenutzt und angeschlagen. Braucht HDR."},
         {"relief", "Tiefe in Stein und Kies", switch, 2, "Fugen und Steine verdecken sich aus der Nähe gegenseitig"},
         {"folds", "Falten in Kleidung", switch, 2, "Stoff staucht sich an gebeugten Armen, Beinen und am Bauch"},
+        {"runoff", "Regen läuft ab", switch, 2, "Tropft von Dächern und Markisen und fließt im Rinnstein zum Gully"},
         {"motion", "Bewegungsunschärfe", strength, 2, "Bei Kamerabewegungen"},
         {"focus", "Tiefenunschärfe", strength, 1, "Deine Figur bleibt in der Außenansicht scharf"},
         {"wakes", "Ringe und Gischt im Wasser", switch, 2, "Wer watet, schwimmt oder ins Wasser springt, schlägt Wellen"},
@@ -90,7 +91,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds", "wakes",
+    "grime", "rainbow", "milkyway", "raindrops", "drift", "heat", "daylight", "folds", "wakes", "runoff",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -173,7 +174,7 @@ function Options.graphics(values)
         scale = ({0.67, 0.77, 1, 1.5})[values.scale], calm = values.vision == 1, dim = values.flashes == 1, grass = values.grass == 2,
         fronts = values.fronts == 2, moods = values.moods == 2, rainbow = values.rainbow == 2,
         grime = values.grime == 2, milkyway = values.milkyway == 2, drift = values.drift == 2,
-        heat = values.heat == 2, wakes = values.wakes == 2,
+        heat = values.heat == 2, wakes = values.wakes == 2, runoff = values.runoff == 2,
         film = {hdr = values.hdr == 2, emission = values.glow > 1, bloom = values.glow >= 3,
                 grading = values.grading == 2, shafts = values.shafts >= 2, polish = values.polish == 2,
                 occlusion = values.occlusion == 2, clouds = values.clouds == 2,

@@ -46,6 +46,7 @@ vec3 position;
 #include "swash.glsl"
 #include "wind.glsl"
 #include "weather.glsl"
+#include "pouring.glsl"
 #include "mirage.glsl"
 #include "spray.glsl"
 #include "surroundings.glsl"
@@ -161,6 +162,7 @@ vec3 roomLight() {
 #endif
 #include "immersion.glsl"
 #include "fountain.glsl"
+#include "runoff.glsl"
 #include "flakes.glsl"
 
 void main() {
@@ -185,7 +187,7 @@ void main() {
         return;
     }
     if (surface == 13) {
-        finalColor = secondary.y <= -100.0 ? flakeColor() : secondary.y < 0.0 ? fountainColor()
+        finalColor = secondary.y <= -100.0 ? flakeColor() : secondary.y <= -50.0 ? runoffColor() : secondary.y < 0.0 ? fountainColor()
                    : secondary.y < 2.0 ? rainColor() : sprayColor();
         return;
     }

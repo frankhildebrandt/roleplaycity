@@ -43,6 +43,8 @@ Stages stages(Program program) {
         return {"world.vs", "card.fs", MeshBuffer::input(false)};
     case Program::grass:
         return {"grass.vs", "grass.fs", {}};
+    case Program::runoff:
+        return {"runoff.vs", "world.fs", {}};
     case Program::pane:
         return {"world.vs", "pane.fs", MeshBuffer::input(false)};
     case Program::depth:
@@ -64,7 +66,7 @@ Stages stages(Program program) {
 // Hair, glasses and lashes can blend even on parts that write depth.
 SDL_GPUColorTargetBlendState blendState(Program program, SDL_GPUTextureFormat target, bool translucent) {
     const bool glow = program == Program::glow;
-    const bool alpha = program == Program::person || program == Program::pane ||
+    const bool alpha = program == Program::person || program == Program::pane || program == Program::runoff ||
                        (program == Program::world && translucent);
     if (!glow && !alpha) return {};
 

@@ -250,6 +250,21 @@ void Geometry::drop(Vector3 place, Vector3 speed, float phase, float life, Color
     }
 }
 
+// A strip of running water. It lies between two points of the curb and as far beside them. The way counts the metres to
+// the drain at both ends and the share how much of the strip the water fills there, see shaders/runoff.glsl.
+void Geometry::stream(Vector3 from, Vector3 to, Vector2 across, Vector2 way, Vector2 share) {
+    const auto corner = [&](Vector3 place, float metres, float fill, float side) {
+        vertex({place.x + across.x * side, place.y, place.z + across.y * side}, {0, 1, 0},
+               ColorFromNormalized({std::clamp(fill, 0.0f, 1.0f), 0, 0, 1}));
+        uv.push_back({metres, side});
+        secondary.push_back({0, -60});
+    };
+    const auto start = [&](float side) { corner(from, way.x, share.x, side); };
+    const auto end = [&](float side) { corner(to, way.y, share.y, side); };
+    start(0), start(1), end(1);
+    start(0), end(1), end(0);
+}
+
 // Store a mark for every vertex from the first one on. The longest free piece widens the bounds.
 template <class Mark> void Geometry::hang(std::size_t first, Mark mark) {
     if (first >= vertices.size()) throw std::invalid_argument("No cloth to hang");
@@ -410,10 +425,11 @@ void bindGeometry(sol::state& lua) {
         g.smooth(degrees, first.value_or(0));
     });
     shape.set_function("particle", &Geometry::particle);
-    // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover.
+    // Place and speed, phase and flight time, then width in metres, spread as a share of the speed and cover. The last
+    // argument stops the water when the rain is over.
     shape.set_function("drop", [](Geometry& g, float x, float y, float z, float dx, float dy, float dz, float phase,
-                                  float life, float width, float spread, float cover) {
-        g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, 0, cover));
+                                  float life, float width, float spread, float cover, sol::optional<bool> rain) {
+        g.drop({x, y, z}, {dx, dy, dz}, phase, life, look(10 * width, spread, rain.value_or(false) ? 0.25f : 0, cover));
     });
     // Something light that sinks onto this place and slides on over ground that rises with the way. Kind and phase go
     // with it, see shaders/drift.glsl.
@@ -421,10 +437,15 @@ void bindGeometry(sol::state& lua) {
                                    float phase, int kind, uint32_t paint) {
         g.drop({x, y, z}, {fall, run, rise}, phase, 100.0f * static_cast<float>(kind), color(0xff000000 | paint));
     });
+    // Two points of the curb, the way across the gutter, metres to the drain and the share of water at both points.
+    shape.set_function("stream", [](Geometry& g, float x, float y, float z, float tx, float ty, float tz, float ax,
+                                    float az, float way, float end, float share, float last) {
+        g.stream({x, y, z}, {tx, ty, tz}, {ax, az}, {way, end}, {share, last});
+    });
     // A wave on level water that grows to this radius within its life.
     shape.set_function("ripple", [](Geometry& g, float x, float y, float z, float phase, float life, float radius,
-                                    float cover) {
-        g.drop({x, y, z}, {0, 1, 0}, phase, life, look(radius / 2, 0, 1, cover));
+                                    float cover, sol::optional<bool> rain) {
+        g.drop({x, y, z}, {0, 1, 0}, phase, life, look(radius / 2, 0, rain.value_or(false) ? 0.75f : 1, cover));
     });
     shape.set_function(
         "grid", [](Geometry& g, float x, float z, float step, int side, sol::stack_table values,

@@ -457,6 +457,12 @@ class Renderer {
         scene().recorder.geometry(geometry.mesh(), MatrixIdentity(), Layer::weather);
     }
 
+    // Let the rain drip from roofs and canopies around the camera.
+    void runoff() {
+        submit();
+        scene().recorder.runoff(scene().sky);
+    }
+
     void group(rpc::StaticModel& asset, const rpc::ObjectGroups::Batch& batch) {
         list.add(asset, batch.level, batch.placements, scene().frame.pass != 1, batch.masks);
     }

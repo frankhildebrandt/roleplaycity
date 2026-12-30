@@ -241,7 +241,7 @@ for i, page in ipairs(Options.pages) do assert(#page <= 16, Options.tabs[i] .. "
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "222222222219922222222222222")
+assert(Options.pack(migrated) == ultra45 .. "2222222222199222222222222222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -381,6 +381,11 @@ local beforeWakes = Options.read(Options.pack(beforeFolds):sub(1, 62))
 assert(beforeWakes.folds == 1 and Options.graphics(beforeWakes).wakes)
 beforeWakes.wakes = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeWakes))).wakes and low50.wakes == 1)
+-- Rain runs off the roofs in older profiles as well.
+local beforeRunoff = Options.read(Options.pack(beforeWakes):sub(1, 63))
+assert(beforeRunoff.wakes == 1 and Options.graphics(beforeRunoff).runoff)
+beforeRunoff.runoff = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeRunoff))).runoff and low50.runoff == 1)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

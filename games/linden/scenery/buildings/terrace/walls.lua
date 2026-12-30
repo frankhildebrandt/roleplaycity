@@ -1,5 +1,6 @@
 local Wall = require("games.linden.scenery.buildings.wall")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
+local Downpipes = require("games.linden.scenery.buildings.downpipes")
 local Joinery = require("games.linden.scenery.buildings.coastline.joinery")
 local Store = require("games.linden.scenery.buildings.coastline.store")
 local Materials = require("games.linden.scenery.materials")
@@ -100,9 +101,10 @@ function Walls.draw(k, p)
     if k.b.floors > 1 then k:box(0, 3.98, 0, p.w+0.24, 0.16, p.d+0.31, p.stone) end
     for s = -1, 1, 2 do
         k:box(s*(p.w/2-0.08), p.eave/2, p.d/2, 0.24, p.eave-0.06, 0.32, p.stone)
-        if k.detail == 0 then
-            k:box(s*(p.w/2-0.23), p.eave/2, p.d/2+0.188, 0.079, p.eave-0.22, 0.087, Materials.iron + k.iron)
-        end
+    end
+    if k.detail > 0 then return end
+    for _, pipe in ipairs(Downpipes.terrace(p.w, p.d)) do
+        k:box(pipe[1], p.eave/2, pipe[2], 0.079, p.eave-0.22, 0.087, Materials.iron + k.iron)
     end
 end
 

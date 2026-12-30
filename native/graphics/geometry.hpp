@@ -47,6 +47,7 @@ class Geometry {
     void smooth(float degrees, std::size_t from);
     void particle(float x, float y, float z, float phase, float seed);
     void drop(Vector3 place, Vector3 speed, float phase, float life, Color look);
+    void stream(Vector3 from, Vector3 to, Vector2 across, Vector2 way, Vector2 share);
     void grid(float x, float z, float step, int side, const std::vector<Sample>& samples,
               bool textured, bool skirt);
     bool plant(Vector3 base, float height, float flexibility, int key, float yaw);

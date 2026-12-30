@@ -5,6 +5,7 @@
 #include "wind.glsl"
 #include "lawn.glsl"
 #include "skylight_grid.glsl"
+#include "cell_dice.glsl"
 uniform sampler2D lawnMap;  // height and cover of the ground, packed colour, length of the blades. The cover is negative
                             // where houses, roads or gardens may stand
 uniform sampler2D coverMap; // what lies on top, seen from above
@@ -25,14 +26,6 @@ out vec3 former;
 
 // Dense blades around the feet, fewer and wider ones farther away. Each ring adds to the ones around it.
 const float reaches[3] = float[3](6.0, 14.0, 32.0);
-
-vec3 dice(ivec2 cell, int ring) {
-    uvec3 v = uvec3(ivec3(cell, ring)) * 1664525u + 1013904223u;
-    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-    v ^= v >> 16u;
-    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-    return vec3(v & 0xffffu) / 65536.0;
-}
 
 // One vertex of the terrain. Without its tile there is no grass.
 vec4 ground(ivec2 at) {

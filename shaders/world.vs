@@ -68,6 +68,7 @@ vec4 spray() {
     return vec4(point - origin, (0.80 - 0.60 * seed) * power * smoothstep(0.0, 0.15, age) * (1.0 - age));
 }
 
+#include "pouring.glsl"
 #include "drops.glsl"
 #include "drift.glsl"
 
@@ -129,10 +130,13 @@ void main() {
     if (pictured) secondary = vec2(card.height, 0.0);
     if (surface == 13 && vertexTexCoord2.y <= -100.0) {
         point = drift(vertexTexCoord, normal, secondary.x);
+    } else if (surface == 13 && vertexTexCoord2.y <= -50.0) {
+        point = vertexPosition - origin;
     } else if (surface == 13 && (vertexTexCoord2.y >= 2.0 || vertexTexCoord2.y < 0.0)) {
         vec4 moved = vertexTexCoord2.y < 0.0 ? drop(vertexTexCoord, uv) : spray();
         point = moved.xyz;
         tint.a = moved.w;
+        if (vertexTexCoord2.y < 0.0) tint.a *= fed();
     } else if (surface != 13 && pass == 0 && isCloth(vertexTexCoord2)) {
         Sway sway = placedSway(point, time);
         former += (tracking > 0.0 ? placedSway(point, previousTime).shift : sway.shift);

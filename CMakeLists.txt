@@ -128,7 +128,7 @@ include(cmake/launcher.cmake)
 foreach(suite world seating streaming island klint klint_ferry klint_airport streets vehicle_route districts plazas island_map objects cafe workshop packages photos
               venues environment winter fronts moods night station autohaus kneipe krankenhaus motel polizei restaurant shop
               protocol controls identity editor motion steering animation_turns idle playback audio sound network contacts phone capacity
-              look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
+              look lookout activation corners nature lawn forest_floor drift marks wake trample wading heat fountains runoff materials facades visibility glazing accessories jewellery cosmetics doors profiles economy
               cape
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion wetness prop_catalog gestures

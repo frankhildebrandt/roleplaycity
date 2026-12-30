@@ -139,9 +139,9 @@ struct rpc_main_out
 };
 
 static inline __attribute__((always_inline))
-float3 dice(thread const int2& cell, thread const int& ring)
+float3 dice(thread const int2& cell, thread const int& number)
 {
-    uint3 v = (uint3(int3(cell, ring)) * uint3(1664525u)) + uint3(1013904223u);
+    uint3 v = (uint3(int3(cell, number)) * uint3(1664525u)) + uint3(1013904223u);
     v.x += (v.y * v.z);
     v.y += (v.z * v.x);
     v.z += (v.x * v.y);
@@ -243,8 +243,8 @@ float4 stampAt(thread const float4& view, thread const float2& place, texture2d_
     }
     float2 at = (place - view.xy) / float2(view.z);
     float2 border = abs(at - float2(0.5));
-    float3 _203 = float3(at, view.w - 1.0);
-    return stampMap.sample(stampMapSmplr, _203.xy, uint(rint(_203.z)), level(0.0)) * (1.0 - smoothstep(0.439999997615814208984375, 0.4900000095367431640625, fast::max(border.x, border.y)));
+    float3 _290 = float3(at, view.w - 1.0);
+    return stampMap.sample(stampMapSmplr, _290.xy, uint(rint(_290.z)), level(0.0)) * (1.0 - smoothstep(0.439999997615814208984375, 0.4900000095367431640625, fast::max(border.x, border.y)));
 }
 
 static inline __attribute__((always_inline))
@@ -253,11 +253,11 @@ float4 treadAt(thread const float4& view, thread const float2& place, texture2d_
     float4 param = view;
     float2 param_1 = place;
     float4 here = stampAt(param, param_1, stampMap, stampMapSmplr);
-    float4 _223 = here;
-    float4 _227 = here;
-    float2 _230 = _227.xy / float2(fast::max(length(_223.xy), 1.0));
-    here.x = _230.x;
-    here.y = _230.y;
+    float4 _310 = here;
+    float4 _314 = here;
+    float2 _317 = _314.xy / float2(fast::max(length(_310.xy), 1.0));
+    here.x = _317.x;
+    here.y = _317.y;
     return float4(here.xy, fast::min(here.z, 1.0), here.w);
 }
 
@@ -299,25 +299,25 @@ static inline __attribute__((always_inline))
 float3 petals(thread const float2& root, thread const float3& look)
 {
     float kind = fract((0.5 + (0.5 * sin((root.x / 11.0) + (2.0 * sin(root.y / 9.0))))) + (0.449999988079071044921875 * step(0.75, look.x)));
-    float3 _387;
+    float3 _474;
     if (kind < 0.3499999940395355224609375)
     {
-        _387 = float3(0.930000007152557373046875, 0.910000026226043701171875, 0.839999973773956298828125);
+        _474 = float3(0.930000007152557373046875, 0.910000026226043701171875, 0.839999973773956298828125);
     }
     else
     {
-        float3 _398;
+        float3 _485;
         if (kind < 0.62000000476837158203125)
         {
-            _398 = float3(0.920000016689300537109375, 0.7400000095367431640625, 0.180000007152557373046875);
+            _485 = float3(0.920000016689300537109375, 0.7400000095367431640625, 0.180000007152557373046875);
         }
         else
         {
-            _398 = select(float3(0.800000011920928955078125, 0.2700000107288360595703125, 0.20000000298023223876953125), float3(0.550000011920928955078125, 0.4699999988079071044921875, 0.800000011920928955078125), bool3(kind < 0.85000002384185791015625));
+            _485 = select(float3(0.800000011920928955078125, 0.2700000107288360595703125, 0.20000000298023223876953125), float3(0.550000011920928955078125, 0.4699999988079071044921875, 0.800000011920928955078125), bool3(kind < 0.85000002384185791015625));
         }
-        _387 = _398;
+        _474 = _485;
     }
-    float3 color = _387;
+    float3 color = _474;
     return color * (0.87999999523162841796875 + (0.20000000298023223876953125 * look.y));
 }
 
