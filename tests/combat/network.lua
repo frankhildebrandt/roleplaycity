@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Holdings = require("tests.holdings")
 local Server = require("engine.server")
 local Session = require("engine.client.session")
 local address = "127.0.0.1"
@@ -26,7 +27,8 @@ end
 local function admit(session, name, z)
     local player = server.sim.players[session.id]
     if not player.created then
-        assert(Game.characters.request(server.sim, player, "start 29 " .. player.state.look .. " " .. name .. " West") == "saved")
+        local look = Holdings.basic(player.state.look)
+        assert(Game.characters.request(server.sim, player, "start 29 " .. look .. " " .. name .. " West") == "saved")
         player = server.sim.players[session.id]
     end
     player.x, player.z, player.yaw = -108, z, 0

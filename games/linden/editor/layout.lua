@@ -48,6 +48,12 @@ local function sections(layout, page, section, y)
     return y + height + clamp(layout.h * 0.019, 5, 20)
 end
 
+-- A slider with named steps counts them. Other sliders only name their two ends.
+function Layout.choices(id, kind, options)
+    local steps = kind == "slider" and #options > 2
+    return steps and #options or Look.limits[id] or #options, steps
+end
+
 function Layout.new(page, section, picker, draft, mode, zone)
     local w, h = window.size()
     local side, pad = clamp(w * 0.385, 292, 526), clamp(w * 0.027, 16, 40)
@@ -124,9 +130,7 @@ function Layout.new(page, section, picker, draft, mode, zone)
             row.open = rect(row.x + (crowded and 32 or 40), row.y, row.w - (crowded and 64 or 80), row.h)
         end
         row.top = crowded and row.y or row.y - labelH
-        -- A slider with named steps counts them, all others only name their two ends.
-        row.steps = row.kind == "slider" and #row.options > 2
-        row.count = row.steps and #row.options or Look.limits[row.id] or #row.options
+        row.count, row.steps = Layout.choices(row.id, row.kind, row.options)
         row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
         row.precision = Torso.scale[row.id]
         row.inset = row.precision and 7 or 0

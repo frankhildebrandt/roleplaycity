@@ -195,6 +195,13 @@ local function wardrobe()
     for _, section in ipairs(order) do
         chooseType(section)
         local layout = Layout.new(5, section)
+        -- Exercise the last visible choice, even when storage reserves an extra value.
+        local random = math.random
+        math.random = function(low, high) return high or low end
+        editor:randomize()
+        math.random = random
+        assert(Look.valid(Look.encode(editor.draft)), section)
+        editor.draft = Look.decode(originalDraft)
         assert(layout.fontSize >= 12, "unreadable wardrobe labels")
         assert(editor.section == section and editor.row == 1)
         for i, entry in ipairs(layout.rows) do
@@ -214,14 +221,20 @@ local function wardrobe()
             if cut then
                 for _, shown in ipairs(editor:layout().rows) do assert(shown.id ~= entry.id, entry.id) end
                 editor.draft[cut[1]] = cut[2]
+                if entry.id == "braHipCover" then
+                    for _, shown in ipairs(editor:layout().rows) do assert(shown.id ~= entry.id, entry.id) end
+                    editor.draft.bra = 288
+                end
             end
             local before = Look.encode(editor.draft)
             local shown = editor:layout()
             assert(shown.fontSize >= 12, "unreadable choices")
             checkRows(shown)
-            local position = Slots.position(editor.draft, entry.id)
-            local row = shown.rows[position]
-            assert(row.id == entry.id, entry.id)
+            local position
+            for index, row in ipairs(shown.rows) do
+                if row.id == entry.id then position = index break end
+            end
+            local row = shown.rows[assert(position, entry.id)]
             local choices = Clothing.labels[row.id] or row.id:match("Cloth$") and Materials.names
                 or lining and Materials.covers[lining.half] or Materials.stages
             if row.id == "shoePair" then

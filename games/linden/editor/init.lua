@@ -284,7 +284,8 @@ function Editor:randomize()
         local rows = Catalog.rows(self.page, self.section)
         for i, row in ipairs(rows) do
             local field = row[1]
-            Dressing.set(self.draft, field, math.random(i == 1 and 2 or 1, Look.limits[field] or #row[4]))
+            local choices = Layout.choices(field, row[3], row[4])
+            Dressing.set(self.draft, field, math.random(i == 1 and 2 or 1, choices))
         end
         self.preview.zoom = 0
         return
