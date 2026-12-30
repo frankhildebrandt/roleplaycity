@@ -53,6 +53,9 @@ local function read(camera, dt, dispatch, me, inbox)
     local right = axis(string.byte("D"), string.byte("A"))
     if me and me.state and me.state.car then
         if pressed("N") then dispatch("app roof") end
+        for choice = 1, 3 do
+            if input.pressed(string.byte("0") + choice) then dispatch("app signal " .. choice) end
+        end
         return right, -forward, input.down(key.shift), input.down(string.byte("V"))
     end
     Shortcuts.control(me, inbox, dispatch)

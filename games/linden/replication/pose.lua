@@ -8,6 +8,7 @@ function Pose.copy(p, into)
     copy.x, copy.y, copy.z = p.x, p.y, p.z
     if p.yaw then
         copy.gear, copy.rpm = p.gear or 0, p.rpm or 0
+        copy.braking, copy.signal = p.braking or false, p.signal or 0
         copy.yaw, copy.speed, copy.steer, copy.wheel, copy.driver = p.yaw, p.speed, p.steer, p.wheel, p.driver
     else
         copy.qx, copy.qy, copy.qz, copy.qw = p.qx, p.qy, p.qz, p.qw
@@ -28,6 +29,7 @@ function Pose.same(p, last)
         return p.yaw == last.yaw and p.speed == last.speed and p.steer == last.steer
             and p.wheel == last.wheel and p.driver == last.driver
             and (p.gear or 0) == last.gear and (p.rpm or 0) == last.rpm
+            and (p.braking or false) == last.braking and (p.signal or 0) == last.signal
     end
     return p.asleep == last.asleep and p.held == last.held and p.qx == last.qx
         and p.qy == last.qy and p.qz == last.qz and p.qw == last.qw
@@ -80,6 +82,7 @@ function Pose.apply(world, p, target, t)
         end
         p.gear, p.rpm = target.gear or 0, mix(p.rpm or 0, target.rpm or 0, t)
         p.x, p.y, p.z, p.driver = x, y, z, target.driver
+        p.braking, p.signal = target.braking, target.signal
     else
         local a, b, c, d = target.qx, target.qy, target.qz, target.qw
         if t < 1 then a, b, c, d = rotation(p, target, t) end

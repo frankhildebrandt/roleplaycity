@@ -1,3 +1,4 @@
+local Blinkers = require("games.linden.vehicles.blinkers")
 local Power = require("games.linden.vehicles.power")
 local abs, min, max = math.abs, math.min, math.max
 
@@ -40,7 +41,18 @@ local function change(bus, car, track, gain, pan, speed, quiet)
     end
 end
 
+-- The relay ticks in the own vehicle whenever its indicators change.
+local function relay(bus, vehicles)
+    local car = vehicles.list[bus.listener.state.car]
+    local lit = car and (car.signal or 0) > 0 and Blinkers.lit(vehicles.world.environment)
+    if lit ~= bus.relay and car and car.signal ~= 0 then
+        bus.bank:play("cars", "tap", 0.16, 0, lit and 1.6 or 1.3)
+    end
+    bus.relay = lit
+end
+
 return function(bus, vehicles)
+    relay(bus, vehicles)
     -- Keep eleven three-loop voices, even when every demonstration bay is occupied.
     local audible = {}
     for _, car in pairs(vehicles.list) do

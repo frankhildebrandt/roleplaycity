@@ -4,6 +4,7 @@ local Fleet = require("games.linden.admin.fleet")
 local floor, abs, char = math.floor, math.abs, string.char
 local angle = 32767 / math.pi
 local width, limit = 24, 1024
+local ground = 2^20     -- millimetres below zero that fit into a car's elevation
 local perPacket = floor((limit - #"obj 999999999999 U99\n") / width)
 
 -- Use network byte order without relying on string.pack, which LuaJIT lacks.
@@ -30,9 +31,10 @@ end
 -- Each row carries an absolute pose, including ownership, even on the lossy channel.
 function Packet.row(p)
     if p.yaw then
-        -- A car ID fits in a byte and elevation in 24 bits. Keep all 24 bytes at millimetre precision.
+        -- A car ID fits in a byte, elevation in 21 bits. Three bits above it hold the brake lamps and the indicators.
         local engine = (1 + (p.gear or 0)) * 4096 + floor((p.rpm or 0) / 5 + 0.5)
-        local y = floor(p.y * 1000 + 0.5) + 8388608
+        local lamps = (p.braking and 1 or 0) + 2 * (p.signal or 0)
+        local y = floor(p.y * 1000 + 0.5) + ground + lamps * 2 * ground
         return "C" .. char(floor(engine/256), p.id, p.driver or 0) .. position(p.x)
             .. char(floor(y/65536)) .. word(y % 65536) .. char(engine % 256) .. position(p.z)
             .. scaled(p.yaw, angle) .. scaled(p.speed, 1000)
@@ -80,7 +82,7 @@ local function read(data, i, receiver)
     if kind == "C" and Fleet.extra(id) then object = id end
     if not object then return end
     local x, z = metres(data, i + 4), metres(data, i + 12)
-    local y = kind == "C" and ((data:byte(i+8)-128) * 65536 + number(data, i+9)) / 1000 or metres(data, i+8)
+    local y = kind == "C" and (data:byte(i+8) % 32 * 65536 + number(data, i+9) - ground) / 1000 or metres(data, i+8)
     if abs(x) > receiver.edge or abs(z) > receiver.edge or abs(y) > 1024 then return end
     local a, b = number(data, i + 16) - 32768, number(data, i + 18) - 32768
     local c, d = number(data, i + 20) - 32768, number(data, i + 22) - 32768
@@ -93,7 +95,9 @@ local function read(data, i, receiver)
         local model = Fleet.extra(id) and Fleet.kind(id) or object.kind
         local spec = profiles[model or 1]
         if gear > spec.gears or rpm > spec.redline + 2.5 then return end
+        local lamps = floor(data:byte(i+8) / 32)
         return object, {x = x, y = y, z = z, driver = owner, gear = gear, rpm = rpm,
+            braking = lamps % 2 == 1, signal = floor(lamps / 2),
             yaw = a / angle, speed = speed, steer = steer, wheel = d / angle}
     end
     local norm = math.sqrt(a*a + b*b + c*c + d*d)

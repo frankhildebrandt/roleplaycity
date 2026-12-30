@@ -95,7 +95,7 @@ return function(view, fonts, peek)
     overlay.push(-171, top, 1)
     gauge(fonts, car, spec.kind, energy, health, accent)
     overlay.pop()
-    dial(fonts.bold, car, spec, accent, layout.dialX)
+    dial(fonts.bold, car, spec, accent, layout.dialX, view.world.vehicles.lit)
     local alert = warning(energy, health, electric)
     if alert then
         local urgent = health == 0 or energy and energy <= critical

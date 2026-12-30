@@ -173,6 +173,7 @@ if arg[2] == "weather" then return require("tests.weather_graphics")(client, Gam
 if arg[2] == "optics" then return require("tests.optics")(client, Game) end
 if arg[2] == "sea" then return require("tests.sea_graphics")(client, Game) end
 if arg[2] == "diving" then return require("tests.diving.graphics")(client, Game) end
+if arg[2] == "tail_lights" then return require("tests.tail_lights_graphics")(client, Game) end
 if arg[2] == "scenes" then return require("tests.render_scenes").capture(client, Game) end
 if arg[2] == "flicker" then return require("tests.render_flicker").run(client, Game) end
 if arg[2] == "materials" then return require("tests.render_materials")(client, Game) end

@@ -9,7 +9,7 @@ vorige Einstellung zurück. Die Seite **Sprache** regelt das Mikrofon getrennt.
 | Spielgeräusche | Insel & Wetter, Schritte, Fahrzeuge und Aktionen gemeinsam | 75 % |
 | Insel & Wetter | Wind, Regen, Donner und Brandung | 62,5 % |
 | Schritte | Eigene Schritte, Landungen und Personen in der Nähe | 75 % |
-| Fahrzeuge | Türen, Motor, Fahrt und Bremsen | 62,5 % |
+| Fahrzeuge | Türen, Motor, Fahrt, Bremsen und der eigene Blinker | 62,5 % |
 | Aktionen | Gebäudetüren, Gegenstände, Inventar und Zahlungen | 75 % |
 | Sprachchat in der Nähe | Stimmen in deiner Umgebung | 100 % |
 | Telefon | Stimme am anderen Ende der Leitung | 100 % |

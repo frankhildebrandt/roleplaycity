@@ -15,6 +15,7 @@ local suites = {"world", "seating", "streaming", "island", "klint", "klint_ferry
                 "drivetrain",
                 "grime",
                 "wipers",
+                "blinkers",
                 "roles",
                 "kaje",
                 "revier_details",

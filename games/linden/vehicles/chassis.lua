@@ -5,6 +5,8 @@ local Chassis = {
     name = "Lindenkai 4", category = "Stadtwagen",
     stripeX = 0.897, stripeY = 0.49, stripeZ = 0, stripeLength = 1.62,
     roofY = 1.613, roofZ = 0.35, lightX = 0.612, lightY = 0.64, lightZ = -2,
+    tailX = 0.671, tailY = 0.702, tailZ = 2.003, third = {1.479,1.43,0.395,0.041},
+    turn = {{0.79,0.49,-1.971,0.132,0.069}, {0.729,0.606,1.993,0.108,0.057}},
     steeringY = 0.955, steeringZ = -0.53, rake = -0.35,
 }
 

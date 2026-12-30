@@ -308,7 +308,7 @@ function Scene:render(player, actors, camera, time, guides)
         self.skyline = self.horizon.lamps
         renderer:skyline(self.skyline)
     end
-    if self.world.vehicles then self.world.vehicles:lights(renderer) end
+    if self.world.vehicles then self.world.vehicles:lights(renderer, self.graphics and self.graphics.dim) end
     if climate and style.scenery.beacon then style.scenery.beacon(renderer, player, climate) end
     renderer:illuminate(player.x, camera.eye.y, player.z)
     self.shadows:draw(self, player, actors, camera, sun, time)

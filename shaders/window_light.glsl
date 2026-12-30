@@ -23,7 +23,7 @@ vec3 fromWindow(vec4 stored, float strength) {
 // The light that lit windows throw out here at dusk, and where most of it comes from.
 LampRay windowRay() {
     float night = windowGlow * (1.0 - smoothstep(-0.12, 0.10, skySun.y));
-    LampRay ray = LampRay(vec3(0.0, 1.0, 0.0), vec3(0.0));
+    LampRay ray = LampRay(vec3(0.0, 1.0, 0.0), vec3(0.0), vec3(0.0));
     if (night == 0.0) return ray;
     vec4 light = throughWindows();
     float day = daylightIn(light), warm = max(light.x - day, 0.0), cool = max(light.y, 0.0);
@@ -36,7 +36,7 @@ LampRay windowRay() {
 // The daylight that falls through clear panes into a room. Sun that shines straight in lights the floor, and the floor
 // everything around it.
 LampRay daylightRay() {
-    LampRay ray = LampRay(vec3(0.0, 1.0, 0.0), vec3(0.0));
+    LampRay ray = LampRay(vec3(0.0, 1.0, 0.0), vec3(0.0), vec3(0.0));
     if (windowDay * sheltered == 0.0 || pass > 1) return ray;
     vec4 light = throughWindows();
     float day = daylightIn(light);
@@ -54,7 +54,7 @@ float lampsBeside(LampRay daylight) {
 }
 #else
 LampRay windowRay() {
-    return LampRay(vec3(0.0, 1.0, 0.0), vec3(0.0));
+    return LampRay(vec3(0.0, 1.0, 0.0), vec3(0.0), vec3(0.0));
 }
 
 LampRay daylightRay() {

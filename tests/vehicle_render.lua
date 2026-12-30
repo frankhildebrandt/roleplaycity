@@ -22,6 +22,11 @@ function renderer:contact()
 end
 
 function renderer:spotLight(x, y, z, dx, dy, dz, range, _, _, power, shape)
+    if shape.faint then
+        self.glow, self.glowTwin, self.glowX, self.glowZ = power, shape.twin, x, z
+        assert(math.abs(dx^2 + dy^2 + dz^2 - 1) < 0.001 and range >= shape.stop and dy < 0)
+        return
+    end
     self.lights = (self.lights or 0) + 1
     self.x, self.z, self.power, self.stop, self.twin = x, z, power, shape.stop, shape.twin
     assert(math.abs(dx^2 + dy^2 + dz^2 - 1) < 0.001 and range >= shape.stop and shape.lift < 0)
@@ -84,7 +89,7 @@ local function run()
     fleet.list[2] = second
     assert(draw(16) == near*2 and uploads == 5, "Duplicated paint or wheel meshes")
     assert(draw(6) > near*2 and uploads == 8, "Missing individual plates or wipers")
-    fleet.world.environment = {lamps = 1, stamp = 3600}
+    fleet.world.environment = {lamps = 1, stamp = 3600, seconds = 700.1}
     assert(draw(2) > near*2 and uploads == 10, "Missing instruments")
     local speedometer = slots[5].roll
     assert(math.abs(slots[6].roll - slots[7].roll - math.pi/6) < 1e-5, "Dashboard clock out of sync")
@@ -110,6 +115,27 @@ local function run()
     fleet:lights(renderer)
     assert(renderer.power < 0.5 * whole, "A crushed front keeps its full light")
     car.dents = 0
+    fleet:lights(renderer)
+    local rest, centre = renderer.glow, renderer.glowX
+    assert(renderer.glowTwin > 0.5 and math.abs(renderer.glowZ - 2) < 0.2, "The tail lamps shine from the wrong place")
+    car.braking = true
+    fleet:lights(renderer)
+    assert(renderer.glow > 2 * rest, "Braking does not strengthen the red glow")
+    car.dents = 6 * 16
+    fleet:lights(renderer)
+    assert(renderer.glowTwin == 0 and renderer.glowX < centre - 0.5, "The dented tail lamp still shines")
+    car.dents, car.braking = 0, false
+    local plain = draw(16)
+    car.signal = 1
+    assert(draw(16) == plain + 24, "The left indicators stay dark")
+    car.signal = 3
+    assert(draw(16) == plain + 48, "The hazard lights miss a corner")
+    fleet.world.environment.seconds = 700.5
+    fleet:lights(renderer)
+    assert(draw(16) == plain, "The indicators do not flash")
+    fleet:lights(renderer, true)
+    assert(draw(16) == plain + 48, "Without flashing light the indicators must stay on")
+    car.signal = 0
     local active = draw(16)
     car.speed = -1
     assert(active > near*2 and draw(16) > active, "Missing reversing lights")

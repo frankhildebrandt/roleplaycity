@@ -13,6 +13,7 @@ local motorbike = {
     handleY = 0.78, handleZ = -0.725, gripX = 0.315, gripY = 1.01, gripZ = -0.445,
     lightY = 0.848, lightZ = -0.89, lightRadius = 0.093,
     tailY = 0.842, tailZ = 0.862, tailWidth = 0.191, tailHeight = 0.033,
+    turn = {{0.18,0.69,0.97,0.059,0.031}}, barTurn = {0.202,0.027,-0.019,0.065,0.03},
     paint = 0x174d75, accent = 0xf69a31, wheel = Wheels.motorbike,
 }
 

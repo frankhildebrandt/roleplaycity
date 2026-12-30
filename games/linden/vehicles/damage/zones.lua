@@ -14,6 +14,13 @@ function Zones.read(dents, zone)
     return math.floor(dents / zone) % 16
 end
 
+-- A dent costs one lamp of that end first and dims the other one when it is crushed. Return the sides that still work.
+function Zones.lamps(dents, zone)
+    local dent = Zones.read(dents, zone)
+    if dent < 4 then return {-1, 1}, 1 end
+    return {zone == Zones.front and 1 or -1}, dent >= 10 and 0.4 or 1
+end
+
 -- Give a first scratch one visible step without rounding repeated minor contacts up to deep dents.
 function Zones.add(car, zone, amount)
     local dents = car.dents or 0

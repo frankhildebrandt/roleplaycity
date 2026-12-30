@@ -21,7 +21,7 @@ end
 -- Where the pipe ends.
 function Exhaust.mouth(car, pitch, bank)
     local spec = car.spec or Chassis
-    local back = (spec.tailZ or spec.halfLength) + 0.03
+    local back = spec.tailZ + 0.03
     return Chassis.mount(car, pitch, bank, spec.cycle and 0.14 or -0.55 * spec.halfWidth, 0.86 * spec.radius, back)
 end
 

@@ -86,8 +86,15 @@ local function advance(fleet, car, right, gas, brake, dt)
     if spec.crank then car.crank = Chassis.angle(car.crank - distance / (2.5 * spec.radius)) end
 end
 
+-- The brake lamps show the foot on the pedal, not the loss of speed. Coasting, a slope, a speed limit and a vehicle
+-- that waits without input keep them dark.
+local function braking(car, move, gas, brake)
+    return car.speed * gas < 0 or (brake and (move ~= nil or car.speed ~= 0)) or false
+end
+
 return function(fleet, car, move, dt)
     local right, gas, brake = controls(move)
+    car.braking = braking(car, move, gas, brake)
     local steps = math.max(1, math.ceil(dt * 60))
     for _ = 1, steps do advance(fleet, car, right, gas, brake, dt / steps) end
 end

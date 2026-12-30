@@ -140,7 +140,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
         renderer.beam({{x, y, z}, range, Vector3Normalize({dx, dy, dz}), edge, adapted(linear(color(rgb))) * power, haze});
     });
     // The direction, the range and half the width at a distance of one. The table may add a line above which the light
-    // ends, half the distance between two headlights and the way to the first wall.
+    // ends, half the distance between two headlights, the way to the first wall and whether it is a faint one.
     renderer.set_function("spotLight", [](Renderer& renderer, float x, float y, float z, float dx, float dy, float dz,
                                           float range, float slope, uint32_t rgb, float power,
                                           sol::optional<sol::table> shape) {
@@ -149,6 +149,7 @@ template <class Renderer> void registerRenderer(sol::state& lua) {
             cone.lift = shape->get_or("lift", cone.lift);
             cone.twin = shape->get_or("twin", cone.twin);
             cone.stop = shape->get_or("stop", cone.stop);
+            cone.faint = shape->get_or("faint", cone.faint);
         }
         renderer.spotLight({x, y, z}, range, cone, rgb, power);
     });

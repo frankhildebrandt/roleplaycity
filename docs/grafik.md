@@ -77,7 +77,7 @@ Die Werte sind Position, Radius in Metern, Farbe und Stärke. Das letzte Argumen
 - Das Licht darf etwas unter der Leuchte hängen, damit es Gehäuse und Mast gut trifft. Bis 70 m zeichnet der Renderer dort nur einen weichen Schein. Hell ist allein das Lampenglas. Gib ihm deshalb das Material `0x18…` oder im Blender-Modell `lamp`. Erst ab 150 m, wenn das Glas zu klein wird, steht ein heller Punkt an der Stelle des Lichts.
 - Ohne Tiefenwürfel endet das Licht am angegebenen Radius. Wähle ihn deshalb nicht größer als den Raum.
 - Für Licht, das sich bewegt, gibt es `renderer:movingLight(x, y, z, radius, rgb, power)`. Es behält seinen Radius und fordert keinen Tiefenwürfel an. Ebenfalls einmal pro Bild im Lichthaken aufrufen.
-- Licht in eine Richtung gibt `renderer:spotLight(x, y, z, dx, dy, dz, range, slope, rgb, power, shape)`, etwa für Scheinwerfer und Taucherlampen. `slope` ist die halbe Breite in 1 m Entfernung. In `shape` steht optional mit `lift` die Steigung der Linie, über der es dunkel bleibt, mit `twin` der halbe Abstand zweier Scheinwerfer und mit `stop` die Strecke bis zur ersten Wand.
+- Licht in eine Richtung gibt `renderer:spotLight(x, y, z, dx, dy, dz, range, slope, rgb, power, shape)`, etwa für Scheinwerfer und Taucherlampen. `slope` ist die halbe Breite in 1 m Entfernung. In `shape` steht optional mit `lift` die Steigung der Linie, über der es dunkel bleibt, mit `twin` der halbe Abstand zweier Scheinwerfer und mit `stop` die Strecke bis zur ersten Wand. `faint` kennzeichnet schwache Lichter wie Rückleuchten. Sie bekommen nie ein Tiefenbild und nur Plätze, die Scheinwerfer frei lassen.
 
 ### Licht aus Fenstern
 
@@ -325,6 +325,12 @@ Die vier nächsten Kegel zeichnen in jedem Bild ihre Umgebung in ein Tiefenbild 
 | Kegel mit vier Schatten | 5,8 ms |
 
 Ein einzelnes Auto ändert die Bildzeit nicht messbar. Gemessen im Stand bei 1.280 × 800 Bildpunkten auf einem M5 Pro mit Metal. Fahrende Autos sparen dagegen Rechenzeit: Früher ordnete jede Bewegung alle Lampen neu, bei 400 Laternen 3,5 ms pro Bild. Jetzt kommen nur die bewegten dazu, für zehn Autos 0,6 ms.
+
+### Rückleuchten
+
+Rücklichter werfen einen schwachen roten Schein auf die Straße und den Bug des nächsten Wagens. Beim Bremsen wird er gut dreimal so stark und reicht 5,5 m weit. Beide Leuchten teilen sich einen Kegel ohne Schatten. Zehn Autos belegen damit 20 der 24 Kegel. Auf nasser Straße spiegelt sich jede Leuchte einzeln. Das Material `Materials.signal` für Bremslicht und Blinker leuchtet anders als `0x18…` auch am Tag.
+
+Auf der CPU kosten die Rückleuchten von zehn Autos 0,1 ms je Bild. Auf der Grafikkarte ließ sich kein Unterschied nachweisen: Mit und ohne Schein lagen in einer nassen Nachtstraße mit zehn bremsenden Autos bei 1.280 × 800 Bildpunkten 72,6 und 75,4 ms. Die Karte war dabei stark gedrosselt und von anderen Programmen belegt, die Streuung betrug mehrere Millisekunden. Einen Schalter gibt es deshalb nicht.
 
 ### Blaue Stunde und Mondlicht
 
@@ -664,7 +670,8 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `flicker all` ergab mit allen Lichteffekten um 14 Uhr 172 auffällige Bildpunkte über alle Standorte, um 22 Uhr 40. Der höchste Wert eines Standorts lag bei 54 im Abstand von 80 m zu Baudi, mit und ohne Effekte fast gleich. Erlaubt sind 160. `flicker all 11 schnee` legt überall Schnee, dort lag der höchste Wert bei 45.
 - Weiche Sonnenschatten, Licht aus Fenstern, nasse Autos, Scheibenregen, Regenbogen, Milchstraße, Laub und Hitzeflimmern kosteten zusammen 3,1 bis 3,6 ms, bei 32 bis 41 ms Bildzeit mit allen Effekten. Gemessen in `stadt`, `kai-mittag`, `auto-nachtregen` und `personen-nacht` bei 2.560 × 1.600 Pixeln im direkten Wechsel, auf einer gedrosselten GPU.
 - `plant_cache` vergleicht den CPU-Aufwand für 162 Bäume bei gleicher Dreieckszahl. `bewegung` prüft stillen Boden, Wind, den gekippten Stuhl und das Zurücksetzen.
-- `spots` prüft, dass Scheinwerfer die Straße erhellen, über ihrer Linie und hinter der Lampe nichts, dass eine Person einen Schatten wirft und dass höchstens vier Kegel ein Tiefenbild bekommen.
+- `spots` prüft, dass Scheinwerfer die Straße erhellen, über ihrer Linie und hinter der Lampe nichts, dass eine Person einen Schatten wirft, dass höchstens vier Kegel ein Tiefenbild bekommen und dass Rückleuchten den Scheinwerfern weder Bild noch Platz nehmen.
+- `tail_lights` prüft den roten Schein hinter dem Auto, das stärkere Bremslicht bei Tag und Nacht, eine beschädigte Rückleuchte und die Zahl der Kegel bei zehn Autos.
 - `lamps` prüft, dass jede feste Lampe genau einen Tiefenwürfel erhält und bewegte Lampen die übrigen nicht aufhalten.
 - `scenes` schreibt Ansichten mit festem Ort, fester Uhrzeit und festem Wetter nach `build/szene-*.png`. Damit lassen sich zwei Stände Bild für Bild vergleichen. Das Wort dahinter wählt Szenen nach ihrem Namen aus.
 - `timing` misst neun Szenen im Stehen und Gehen. Es nennt die Zeit bis zum fertigen Bild und den Anteil der CPU. `klein` steht für 1280 × 800, `gross` für 2560 × 1600 Pixel, die Zahl für die Grafikstufe. Mit `RPC_PROFILE=1` kommt der Anteil von Lua dazu. Der Profiler von LuaJIT ist nicht ganz zuverlässig, ein solcher Lauf kann hängen bleiben.

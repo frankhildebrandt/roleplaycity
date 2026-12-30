@@ -379,7 +379,7 @@ class Renderer {
     void shine(Vector3 position, float radius, uint32_t rgb, float intensity, rpc::Mount mount,
                std::optional<rpc::Cone> cone = {}) {
         if (radius <= 0 || intensity <= 0) return;
-        lamps.add({position, radius, rpc::adapted(rpc::linear(rpc::color(rgb))) * intensity, mount, cone});
+        lamps.add({position, radius, rpc::Lamps::color(rgb, cone) * intensity, mount, cone});
     }
 
     void cast(int layer) {

@@ -8,6 +8,7 @@ local rows = {
     {"J", "Gesten und Gehstil"}, {"G / U", "Winken / Blick auf die Uhr"},
     {"C / Mausrad", "Ansicht / Zoom"}, {"Pfeile / rechte Maus", "Umsehen"},
     {"L", "Maus einfangen"}, {"Shift im Auto", "Stark bremsen"},
+    {"1 / 2 / 3 im Auto", "Blinker links / rechts / Warnblinker"},
     {"F im Stand", "Tanken, laden, Pannenhilfe"},
     {"K im Stand", "Fahrzeug umbauen"}, {"N im Cabrio", "Verdeck im Stand bewegen"},
     {"Strg / Leertaste", "Abtauchen / Auftauchen"}, {"E am Wasser", "Tauchset leihen / Luft teilen"},

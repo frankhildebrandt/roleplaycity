@@ -1,5 +1,6 @@
 local Chassis = require("games.linden.vehicles.chassis")
 local Interior = require("games.linden.vehicles.interior")
+local Lenses = require("games.linden.vehicles.lenses")
 local Lights = require("games.linden.vehicles.lights")
 local Wheels = require("games.linden.vehicles.wheels")
 local Moisture = require("games.linden.vehicles.moisture")
@@ -117,10 +118,12 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     if fleet.drawDamage then fleet.drawDamage(renderer, car, pitch, roll, level, shadow) end
     if spec.roof then spec.roof(renderer, lod, car, pitch, roll, level, car.roof, paint, palette[fit.accent]) end
     dry(renderer, look)
-    if car.driver and not shadow then
-        local lamps = car.speed < 0 and "reverse" or "headlights"
-        parts[lamps] = parts[lamps] or build(Lights.build, car.speed < 0, spec)
-        renderer:draw(parts[lamps], car.x, height, car.z, car.yaw, pitch, roll)
+    local lamps = car.driver and not shadow and Lenses.read(car, fleet.lit)
+    if lamps then
+        local lenses = cache.lenses[spec] or {}
+        cache.lenses[spec] = lenses
+        lenses[lamps.key] = lenses[lamps.key] or build(Lenses.build, spec, lamps)
+        renderer:draw(lenses[lamps.key], car.x, height, car.z, car.yaw, pitch, roll)
         if fit.service == 1 and spec.roofY and level < 2 then
             local phase = math.floor(clock.now()*4) % 2 + 1
             parts.beams = parts.beams or {}
@@ -131,7 +134,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     end
     weather(renderer, look, true)
     if spec.cycle then
-        Parts.cycle(renderer, lod, car, pitch, roll, level, paint, accent, car.driver and not shadow)
+        Parts.cycle(renderer, lod, car, pitch, roll, level, paint, accent, lamps and lamps.signal)
     elseif separate then
         Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
     end
@@ -176,7 +179,7 @@ end
 
 -- Cull by the chassis extent so the long bus remains visible from the driver’s seat.
 return function(fleet, renderer, camera, shadow, lod, grime)
-    fleet.meshes = fleet.meshes or {stock = {}, custom = {}, lines = {}}
+    fleet.meshes = fleet.meshes or {stock = {}, custom = {}, lines = {}, lenses = {}}
     fleet.meshes.levels = fleet.meshes.levels or {}
     local eye = camera.eye
     local sx, sz = math.sin(camera.yaw), -math.cos(camera.yaw)

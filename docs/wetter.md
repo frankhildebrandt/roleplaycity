@@ -85,7 +85,7 @@ Mit **O → Welt → Regenbogen** lässt er sich abschalten. Er braucht **Wetter
 
 Es wird dunkler, die Bäume biegen sich stärker, und der Regen fällt in Böen schräg. Alle sechs Sekunden entlädt sich ein Blitz. Er erhellt Wolken, Häuser und nasse Straßen, und bei etwa jedem zweiten ist der Blitz selbst am Himmel zu sehen. Der Donner folgt mit Schallgeschwindigkeit: aus der Nähe als Krachen, aus der Ferne als Grollen.
 
-Zeit und Ort jedes Blitzes berechnet [lightning.lua](../games/linden/environment/lightning.lua) aus der gemeinsamen Uhr und den Wetterzellen. Die Blitze schlagen im Kern der Gewitterzelle ein. Aus der Ferne sieht man sie schwächer und hört den Donner später. Alle sehen denselben Blitz, ohne dass der Server ihn einzeln überträgt. In keiner Sekunde blitzt es mehr als dreimal. Mit **O → Effekte → Blitzlicht: Gedämpft** wird daraus ein ruhiges Glimmen.
+Zeit und Ort jedes Blitzes berechnet [lightning.lua](../games/linden/environment/lightning.lua) aus der gemeinsamen Uhr und den Wetterzellen. Die Blitze schlagen im Kern der Gewitterzelle ein. Aus der Ferne sieht man sie schwächer und hört den Donner später. Alle sehen denselben Blitz, ohne dass der Server ihn einzeln überträgt. In keiner Sekunde blitzt es mehr als dreimal. Mit **O → Effekte → Blitzlicht: Gedämpft** wird daraus ein ruhiges Glimmen, und die [Blinker der Autos](autos.md) leuchten dauerhaft.
 
 ### Winter
 

@@ -18,6 +18,8 @@ Materials.iron, Materials.salt = 0x3b000000, 0x3c000000
 Materials.lacquer = 0x3d000000
 -- Clear glass for thin boxes with a faint mirror image. White lets all light through, a darker grey tints the pane.
 Materials.pane = 0x3e000000
+-- Brake lamps and indicators, bright in sunlight and brighter than a tail light at night.
+Materials.signal = 0x02000000
 -- Dials and keys with a small lamp behind them. They stay readable at night without lighting the room.
 Materials.backlit = 0x3f000000
 

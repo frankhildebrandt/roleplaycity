@@ -4,6 +4,7 @@ local parking = require("games.linden.vehicles.parking")
 local drive = require("games.linden.vehicles.drive")
 local models = require("games.linden.vehicles.catalog")
 local Tuning = require("games.linden.vehicles.tuning")
+local Blinkers = require("games.linden.vehicles.blinkers")
 local Dirt = require("games.linden.vehicles.dirt")
 local Levels = require("games.linden.levels")
 local Route = require("games.linden.klint.expressway.route")
@@ -18,7 +19,7 @@ function Fleet:add(id, kind, pose, yaw)
         x = pose.x, z = pose.z, y = pose.y or self.world:height(pose.x, pose.z),
         display = pose.display,
         yaw = yaw, speed = 0, steer = 0, wheel = 0, roof = 0, crank = 0,
-        energy = 1, damage = 0, dents = 0, dirt = 0, gear = 0, rpm = 0,
+        energy = 1, damage = 0, dents = 0, dirt = 0, gear = 0, rpm = 0, braking = false, signal = 0,
     }
     Tuning.apply(car, Tuning.stock)
     self.list[id] = car
@@ -103,6 +104,7 @@ end
 local function park(car, player, x, z)
     car.driver, car.speed, car.steer, car.shift = nil, 0, 0, nil
     car.gear, car.rpm, car.slip, car.suspension = 0, 0, 0, nil
+    car.braking, car.signal = false, 0
     player.x, player.z, player.yaw, player.speed = x, z, car.yaw, 0
     player.state.car, player.state.sitting, player.standing, player.move = nil, false, nil, nil
     return true
@@ -167,8 +169,10 @@ function Fleet:draw(renderer, camera, shadow, lod, grime)
     require("games.linden.vehicles.render")(self, renderer, camera, shadow, lod, grime)
 end
 
--- Submit the headlights of all occupied cars once per frame, before any pass is drawn.
-function Fleet:lights(renderer)
+-- Submit the lamps of all occupied cars once per frame, before any pass is drawn. Whoever avoids flashing light sees
+-- indicators that stay on.
+function Fleet:lights(renderer, steady)
+    self.lit = steady or Blinkers.lit(self.world.environment)
     local Lights = require("games.linden.vehicles.lights")
     for _, car in pairs(self.list) do
         if car.driver then Lights.road(renderer, self.world, car) end

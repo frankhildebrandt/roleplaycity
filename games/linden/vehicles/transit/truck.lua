@@ -12,6 +12,7 @@ local truck = {
     frontZ = -3.536, rearZ = 3.52, plateY = 0.529,
     lightX = 0.711, lightY = 0.801, lightZ = -3.526,
     tailX = 0.749, tailY = 0.672, tailZ = 3.526,
+    turn = {{0.853,0.827,-3.52,0.048,0.176}, {0.947,0.672,3.528,0.092,0.104}},
     paint = 0xde542e, accent = 0xf3ebd2,
     roofY = 2.65, roofZ = -2.835,
     stripeX = 1.12, stripeY = 1.36, stripeZ = 1.08, stripeLength = 4.28,

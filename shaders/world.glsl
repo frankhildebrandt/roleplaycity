@@ -108,6 +108,13 @@ vec3 windowLight(LampRay ray, float scattered, vec3 base, vec3 n, vec3 v, vec3 s
     return ray.energy * light;
 }
 
+// Two headlights in one cone mirror in a wet road from their own places.
+vec3 lampGlint(LampRay ray, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
+    if (ray.twin == vec3(0.0)) return ray.energy * glint(n, v, ray.direction, sheen, film, gloss);
+    return 0.5 * ray.energy * (glint(n, v, normalize(ray.direction + ray.twin), sheen, film, gloss) +
+                               glint(n, v, normalize(ray.direction - ray.twin), sheen, film, gloss));
+}
+
 vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
     bool shiny = film > 0.0 || sheen != vec3(0.0);
     uvec4 nearby = lampsNearby();
@@ -124,8 +131,8 @@ vec3 lampLight(vec3 base, vec3 n, vec3 v, vec3 sheen, float film, float gloss) {
         vec2 diffuse = 0.16 + 0.84 * max(vec2(dot(n, first.direction), dot(n, second.direction)), 0.0);
         sum += base * (first.energy * diffuse.x + second.energy * diffuse.y);
         if (!shiny) continue;
-        sum += first.energy * glint(n, v, first.direction, sheen, film, gloss) * 0.09;
-        sum += second.energy * glint(n, v, second.direction, sheen, film, gloss) * 0.09;
+        sum += lampGlint(first, n, v, sheen, film, gloss) * 0.09;
+        sum += lampGlint(second, n, v, sheen, film, gloss) * 0.09;
     }
     return sum * lampsBeside(daylight) + windows;
 }
@@ -307,6 +314,7 @@ void main() {
         if (lit && amount < 1.0) rgb += roomLight() * night * (1.0 - amount);
     }
     if (tagged(0x01)) rgb = linear(tint.rgb) * 1.9;
+    if (tagged(0x02)) rgb = linear(tint.rgb) * 9.0;
     if (tagged(0x18)) rgb = mix(rgb * vec3(0.36, 0.47, 0.72), linear(tint.rgb) * 5.0, skySun.w);
     if (tagged(0x3f)) rgb += linear(tint.rgb) * (0.12 * skySun.w);
     if (tagged(0x03)) rgb = waterColor(v, dist, visible, POOL, 0.55 * waves());

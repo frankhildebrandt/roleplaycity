@@ -9,12 +9,15 @@ Vom Start am Lindenkai sind es rund 13 Meter zum petrolfarbenen Wagen **LH-01** 
 | **S** | Bremsen und für den Rückwärtsgang kurz weiter gedrückt halten. |
 | **A / D** | Nach links oder rechts lenken. Loslassen stellt die Räder wieder gerade. |
 | **Shift** | Kräftig bremsen und im Stand halten. |
+| **1 / 2 / 3** | Links blinken, rechts blinken, Warnblinker. Dieselbe Taste schaltet wieder aus. |
 | **C** | Zwischen Außenansicht und Cockpit wechseln. |
 | **F** | Im Stand [tanken, laden, reparieren oder die Pannenhilfe rufen](tankstellen.md). |
 | **K** | Im Stand die Werkstatt öffnen. Zu Fuß bleibt K beim Charaktereditor. |
 | **N** | Im stehenden Cabrio das Dach in drei Sekunden öffnen oder schließen. |
 
 Beim Ausparken kannst du eng einschlagen. Bei höherem Tempo wird die Lenkung ruhiger. Der Wagen rollt aus, wenn du das Gas loslässt. Auch rückwärts bremst die Gegentaste zuerst bis zum Stand. Das linke Rundinstrument zeigt die Geschwindigkeit, das rechte die Inselzeit.
+
+Das Bremslicht zeigt den Fuß auf der Bremse. Ausrollen, Gefälle, das Tempolimit und ein abgestellter Wagen lösen es nicht aus. Hältst du den Wagen im Stand mit **Shift**, leuchtet es, weil du auf der Bremse stehst. Wer blinkt, sieht grüne Pfeile neben der Ganganzeige und hört im eigenen Wagen ein leises Ticken. Beim Aussteigen gehen die Blinker aus. Fahrrad und Tretroller haben keine. Ein Heckschaden kostet erst die rechte Rückleuchte samt Bremslicht und Blinker, ein schwerer dämpft auch die linke.
 
 Beim Aussteigen sucht das Spiel Platz an der Fahrertür, dann an der anderen Seite und vor oder hinter dem Wagen. Ist alles versperrt, rangiere ein Stück weiter.
 
@@ -87,9 +90,12 @@ Die [Fahrphysik](../games/linden/vehicles/drive.lua) nutzt lokale Eingaben. Posi
 
 Alle [Modelle](../games/linden/vehicles/catalog.lua) entstehen aus Lua-Geometrie. Freie Fensteröffnungen erlauben die Sicht ins Cockpit. Die hinteren Dreiecksfenster und die oberen Scheibenränder sind getönt. Der [Renderer](../games/linden/vehicles/render.lua) teilt die Geometrie pro Lackierung und Detailstufe. Bis 25 Meter drehen und lenken die Räder einzeln. Weiter entfernt teilen sie sich ein Netz mit der Karosserie. Ab 53 Metern reicht die vereinfachte Silhouette. Bei Dunkelheit beleuchtet jedes besetzte Auto die Straße vor sich mit einer [bewegten Lichtquelle](grafik.md#lampen).
 
+Der Server setzt `car.braking` aus den Pedalen, denn am Tempo lässt sich Bremsen nicht von einer Steigung oder dem Tempolimit unterscheiden. `car.signal` ist 0 oder eine Auswahl aus [blinkers.lua](../games/linden/vehicles/blinkers.lua). Beides füllt drei freie Bits der Fahrzeugzeile, sie bleibt bei 24 Byte. Dafür ist [Protokoll 34](../engine/protocol.lua) nötig. Der Takt von 0,7 Sekunden folgt der gemeinsamen Uhr, deshalb blinken alle Autos bei allen gleichzeitig. Bei **O → Effekte → Blitzlicht: Gedämpft** leuchten die Blinker dauerhaft. [lenses.lua](../games/linden/vehicles/lenses.lua) baut die Gläser. Ein Modell nennt ihre Plätze in `turn` und die dritte Bremsleuchte in `third`.
+
 ## Prüfen
 
 - `./roleplaycity test drivetrain` prüft Wind, Gefälle, Gang, Drehzahl und den gemeinsamen Fahrzeugzustand.
+- `./roleplaycity test blinkers` prüft Bremslicht und Blinker vom Pedal bis zu zwei Beobachtern. `./roleplaycity check3d tail_lights` misst den roten Schein auf trockener und nasser Straße und die Gläser bei Tag und Nacht.
 - `./roleplaycity test maintenance` prüft Stationen, Pannenhilfe und die Abrechnung mit Spielgeld.
 - `./roleplaycity test garage` prüft Kosten, abgelehnte Käufe, Fahrerwechsel, erneutes Einloggen und Dachbewegungen.
 - `./roleplaycity check3d garage` überprüft die Vorschauen, den Zahlvorgang und die Klickbereiche bei zwei Fenstergrößen. `./roleplaycity check3d fleet` zeigt alle 14 neuen Modelle mit Fahrer auf der Straße.

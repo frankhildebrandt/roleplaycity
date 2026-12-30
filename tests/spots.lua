@@ -36,6 +36,9 @@ local function shot(options)
         renderer:spotLight(0, 0.65, 0, 0, 0, -1, 40, 0.62, 0xffffff, 22,
                            {lift = -0.012, twin = 0.6, stop = options.stop or 40})
     end
+    for i = 1, options.faint or 0 do
+        renderer:spotLight(0, 1.6, 0.001 * i, 0, 0, 1, 0.4, 0.6, 0xff0000, 1, {faint = true})
+    end
     renderer:illuminate(0, 1.6, 0)
     local place, drawn = 0, 0
     while true do
@@ -79,12 +82,17 @@ assert(math.abs(before.rear - after.rear) <= 1.5, "The light reaches behind the 
 local stopped = shot({stop = 9})
 assert(math.abs(stopped.low - dark.low) <= 1.5 and stopped.road > dark.road + 25, "The light passes its end")
 
+local crowded = shot({faint = 40})
+assert(math.abs(crowded.road - lit.road) <= 1.5, "Tail lamps take the place of a headlight")
+
 if window.backend then
     local free, near, far = shot({shadows = true}), shot({shadows = true, post = 4}), shot({shadows = true, post = 9})
     print(("behind a person the wall drops from %.0f to %.0f"):format(free.behind, near.behind))
     assert(free.drawn == 1 and math.abs(free.low - lit.low) <= 2, "An empty road casts a shadow")
     assert(near.behind < dark.behind + 0.25 * (free.behind - dark.behind), "A person casts no shadow")
     assert(far.behind < dark.behind + 0.25 * (free.behind - dark.behind), "A person near the wall casts no shadow")
+    local crowd = shot({shadows = true, post = 4, faint = 40})
+    assert(crowd.drawn == 1 and math.abs(crowd.behind - near.behind) <= 1.5, "Tail lamps take the picture of a headlight")
 end
 
 -- Only the nearest lamps get a picture of their own.
