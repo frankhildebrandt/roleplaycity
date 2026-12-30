@@ -60,8 +60,7 @@ local function identity(editor, layout)
     local fonts = editor.fonts
     local small = layout.compact
     local pad = small and 16 or 34
-    local wardrobe = editor.page == 5 or editor.picker and editor.picker.wardrobe
-    if wardrobe and editor.preview.zoom >= 0.5 then
+    if editor.page == 5 and editor.preview.zoom >= 0.5 then
         overlay.glow(pad + 46, pad + 20, small and 130 or 210, small and 80 or 110, 0xcb0d1d24)
     end
     circle(pad + 4, pad + 7, 4, gold)
@@ -86,7 +85,7 @@ end
 local function stage(editor, layout, over)
     identity(editor, layout)
     local fonts, zoom, small = editor.fonts, layout.zoom, layout.compact
-    local wardrobe = editor.page == 5 or editor.picker and editor.picker.wardrobe
+    local wardrobe = editor.page == 5
     local history = (editor.picker or editor).history
     if layout.pockets then
         local label = layout.pockets.w > 140 and "B   Taschen & Geld" or layout.pockets.w > 65 and "Taschen" or "B"
@@ -190,7 +189,7 @@ local function header(editor, layout, over)
         rect(tab.x, tab.y + tab.h - 3, tab.w, selected and 3 or 1, 0, selected and mint or border)
     end
     for i, item in ipairs(editor.page < 5 and layout.sections or {}) do
-        local selected = i == editor.section
+        local selected = item.selected
         button(item, selected and 0x3e6162 or (over(item) and border or track), 7)
         local size = small and 13 or 16
         while size > 10 and fonts.bold:width(item.label, size, 0) > item.w - 6 do size = size - 1 end

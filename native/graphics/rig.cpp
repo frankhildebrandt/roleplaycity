@@ -1,6 +1,7 @@
 #include "rig.hpp"
 #include "figure_shape.hpp"
 #include "glb.hpp"
+#include "head_field.hpp"
 #include "gpu/mesh_image.hpp"
 #include "modules.hpp"
 #include "shirt_fit.hpp"
@@ -19,6 +20,7 @@
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace {
@@ -41,12 +43,17 @@ class Rig {
                 throw std::runtime_error("Expected named morph targets for " + name);
             std::vector<float> targets(primitive.targets_count);
             rpc::MorphChannels channels;
-            channels.fill(-1);
+            channels.targets.fill(-1);
             for (size_t t = 0; t < mesh.target_names_count; ++t) {
-                const auto* key = mesh.target_names[t];
+                const std::string key = mesh.target_names[t];
+                if (key.starts_with("blink:")) {
+                    const float weight = std::clamp(weights.get_or(key.substr(6), 0.0f), 0.0f, 1.0f);
+                    if (weight > 0) channels.closing.emplace_back(t, weight);
+                    continue;
+                }
                 targets[t] = std::clamp(weights.get_or(key, 0.0f), 0.0f, 1.0f);
-                for (size_t c = 0; c < channels.size(); ++c)
-                    if (animated.get_or(c + 1, std::string{}) == key) channels[c] = static_cast<int>(t);
+                for (size_t c = 0; c < channels.targets.size(); ++c)
+                    if (animated.get_or(c + 1, std::string{}) == key) channels.targets[c] = static_cast<int>(t);
             }
             const rpc::TorsoShape shape{weights.get_or("body", 0), weights.get_or("chest", 0.0f),
                                         weights.get_or("bust", 0.0f), weights.get_or("neckline", 0.0f),
@@ -59,18 +66,45 @@ class Rig {
                 weights.get_or("glutes", 0.0f), weights.get_or("thighSize", 0.0f), weights.get_or("armSize", 0.0f),
                 weights.get_or("thighGap", 0.0f), weights.get_or("calfSize", 0.0f)};
             const sol::optional<rpc::SkinMesh*> inside = weights["jacketInside"];
-            const rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
+            rpc::ShirtFit fit{weights.get_or("outerSleeve", 0.0f), name.starts_with("dress"),
                                     name.starts_with("upper") || name.starts_with("top"),
                                     name.starts_with("openCoat") || name.starts_with("jacket"),
                                     name.starts_with("bra") || name.starts_with("swimTop"),
                                     inside && *inside ? (*inside)->front() : nullptr,
                                     weights.get_or("jacketAllowance", 0.0f), name.starts_with("armwear"),
-                                    weights.get_or("overWaist", false)};
+                                    weights.get_or("overWaist", false), weights.get_or("snugWaist", false)};
+            const sol::optional<rpc::HeadField*> head = weights["headField"];
+            if (head) fit.head = *head;
             const int pick = weights.get_or("picking", false) ? rpc::tattoos::partIndex(name) : -1;
             return std::make_unique<rpc::SkinMesh>(mesh, std::move(targets), data->skins[0].joints_count,
                                                    channels, shape, fit, figure, pick);
         }
         throw std::runtime_error("Missing mesh " + name);
+    }
+
+    // Sum the given facial targets of the skin into a movement for everything worn on this head.
+    std::unique_ptr<rpc::HeadField> field(const sol::table& weights) const {
+        const cgltf_mesh *begin = data->meshes, *end = begin + data->meshes_count;
+        const auto* mesh = std::find_if(begin, end, [](const cgltf_mesh& m) {
+            return m.name && std::string_view(m.name) == "skin";
+        });
+        if (mesh == end) throw std::runtime_error("Missing skin");
+        const auto& part = mesh->primitives[0];
+        const auto* base = cgltf_find_accessor(&part, cgltf_attribute_type_position, 0);
+        const auto points = rpc::unpack(base, base->count, cgltf_type_vec3);
+        std::vector<float> moves(points.size());
+        std::size_t found = 0;
+        for (std::size_t t = 0; t < mesh->target_names_count; ++t) {
+            const sol::optional<float> weight = weights[mesh->target_names[t]];
+            if (!weight) continue;
+            ++found;
+            const auto delta = rpc::unpack(part.targets[t].attributes[0].data, base->count, cgltf_type_vec3);
+            for (std::size_t i = 0; i < moves.size(); ++i) moves[i] += *weight * delta[i];
+        }
+        std::size_t asked = 0;
+        weights.for_each([&asked](const sol::object&, const sol::object&) { ++asked; });
+        if (found != asked) throw std::runtime_error("Unknown facial target");
+        return std::make_unique<rpc::HeadField>(points, moves);
     }
 
   private:
@@ -244,7 +278,12 @@ void bindRig(sol::state& lua) {
     lua.new_usertype<Pose>("Pose", sol::no_constructor, "rotate", &Pose::rotate, "turn", &Pose::turn, "pivot",
                            &Pose::pivot, "point", &Pose::point, "orientation", &Pose::orientation, "blend",
                            &Pose::blend);
+    lua.new_usertype<HeadField>("HeadField", sol::no_constructor, "at",
+                                [](const HeadField& field, float x, float y, float z) {
+                                    const auto move = field.at({x, y, z});
+                                    return std::make_tuple(move.x, move.y, move.z);
+                                });
     lua.new_usertype<Rig>("Rig", sol::constructors<Rig(const std::string&)>(), "part", &Rig::part, "pose",
-                          &Rig::pose);
+                          &Rig::pose, "field", &Rig::field);
 }
 } // namespace rpc

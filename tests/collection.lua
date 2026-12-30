@@ -1,6 +1,7 @@
 local Game = require("games.linden")
 local Protocol = require("engine.protocol")
 local Simulation = require("engine.simulation")
+local Details = require("games.linden.character.details")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Collection = require("games.linden.character.collection")
@@ -40,14 +41,14 @@ end
 assert(not Look.valid(rest .. symbols[1]))
 
 -- Fine controls survive restarts and use their own encoding only between or beyond the old stops.
-local spaciousTorso = {}
-for _, key in ipairs(Torso.spacious) do spaciousTorso[key] = true end
+local late = {}
+for _, key in ipairs(Details.late) do late[key] = true end
 for key, scale in pairs(Torso.scale) do
     local draft = Look.neutral()
     for step = 0, (Look.limits[key] - 1) * scale do
         draft[key] = 1 + step / scale
         local code = Look.encode(draft)
-        if spaciousTorso[key] then
+        if late[key] then
             assert((code:sub(30, 30) == symbols[54]) == (draft[key] ~= plain[key]), key)
         else
             local fine = step % scale ~= 0 or draft[key] > (Torso.legacy[key] or 5)

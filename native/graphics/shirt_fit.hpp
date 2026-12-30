@@ -5,6 +5,7 @@
 #include <span>
 
 namespace rpc {
+class HeadField;
 class JacketPanel;
 struct ShirtFit {
     float sleeve{};
@@ -16,6 +17,8 @@ struct ShirtFit {
     float allowance{};
     bool armwear{};
     bool covered{};
+    bool snug{};
+    const HeadField* head{};
 };
 
 namespace shirt {

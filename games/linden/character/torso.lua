@@ -4,7 +4,6 @@ local Figure = require("games.linden.character.figure")
 local Torso = {
     steps = 9, neutral = 4, contours = 5, folds = 5, natural = 3, cups = 1,
     sides = {"bustL", "bustR", "liftL", "liftR"},
-    spacious = {"bustGap"},
 }
 
 -- Old integer selections stay at the same physical position between finer stops.
@@ -150,7 +149,7 @@ function Torso.bind(targets, look)
 end
 
 function Torso.key(body, name, shape, targets)
-    local key = table.concat({body, name, shape or "", targets.fitKey or "", targets.opening or ""}, ":")
+    local key = table.concat({body, name, shape or "", targets.fitKey or "", targets.opening or "", targets.headKey or ""}, ":")
     return targets.picking and "studio:" .. key or key
 end
 

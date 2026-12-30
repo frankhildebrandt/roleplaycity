@@ -1,4 +1,5 @@
 local Game = require("games.linden")
+local Face = require("games.linden.character.face")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Details = require("games.linden.character.details")
@@ -42,8 +43,9 @@ local oldWidth = {dress = 64, bra = 64, briefs = 64, top = 128, bottom = 128, co
                   skirt = 32, belt = 32, headwear = 64, eyewear = 64}
 local previous = {top = 64, bottom = 64, headwear = 32, armwear = 32}
 local spacious = {shoeCut = 256, neck = 16, dressGraphic = 1, boxerPattern = 1, shoePattern = 1,
-                  braLift = 1, braGather = 1, corsetFit = 1, bustGap = 3}
+                  braLift = 1, braGather = 1, corsetFit = 1, bustGap = 3, hairDye = 1}
 for _, key in ipairs(Details.jewellery) do previous[key] = 8 end
+for _, field in ipairs(Face.fields) do spacious[field] = Face.neutral[field] end
 for i, field in ipairs(Look.fields) do
     assert(installed[field], field)
     local draft = Look.neutral()
@@ -59,7 +61,7 @@ for i, field in ipairs(Look.fields) do
         if i > released and v ~= neutral[field] then expected = expected + i - released end
         local latest = previous[field] and v > previous[field]
         local island = oldWidth[field] and v > oldWidth[field]
-        local open = spacious[field] and (field == "bustGap" and v ~= spacious[field] or field ~= "bustGap" and v > spacious[field])
+        local open = spacious[field] and ((field == "bustGap" or Face.neutral[field]) and v ~= spacious[field] or v > spacious[field])
         if open then
             assert(code:sub(30, 30) == require("games.linden.symbols")[54] and #code <= Details.longest, field)
         elseif island then
@@ -74,7 +76,7 @@ for i, field in ipairs(Look.fields) do
         end
         assert(#Game.state.encode(me.state) == #code + 3 and #code <= (open and Details.longest or (island or latest) and 134 or 127), field)
     end
-    for _, invalid in ipairs({0, 1 + 0.5 / (Torso.scale[field] or 1), Look.limits[field] + 1}) do
+    for _, invalid in ipairs({0, 1 + 0.5 / (Details.scale[field] or 1), Look.limits[field] + 1}) do
         draft[field] = invalid
         assert(not pcall(Look.encode, draft), field)
     end

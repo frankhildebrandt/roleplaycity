@@ -122,6 +122,14 @@ void waistband(int body, const rpc::shirt::Arm& arm) {
     check(folds[8] > -.140f && folds[8] < -.138f);
 }
 
+// A tucked turtleneck draws the band in by half a centimetre and leaves the thighs alone.
+void snug(int body, const rpc::shirt::Arm& arm) {
+    const rpc::SnugWaist waist(body);
+    const auto front = waist.at({0, arm.hip + .06f, -.15f}), side = waist.at({.15f, arm.hip + .06f, -.026f});
+    check(front.x == 0 && front.z > .005f && front.z < .006f && side.x < -.005f && side.z == 0);
+    check(waist.at({.1f, arm.hip - .10f, .05f}) == rpc::Offset{} && waist.at({0, arm.hip, -.026f}) == rpc::Offset{});
+}
+
 // Free ends must stay at the yoke depth on both sides, even when the coat closes.
 void fringe() {
     std::vector<float> p{0, 1, -.10f, 0, 1.1f, -.15f, 0, 1, .10f, 0, 1.1f, .14f, 0, 1, .09f};
@@ -198,5 +206,7 @@ int main() {
     yoke(2, rpc::shirt::female);
     waistband(1, rpc::shirt::male);
     waistband(2, rpc::shirt::female);
+    snug(1, rpc::shirt::male);
+    snug(2, rpc::shirt::female);
     fringe();
 }

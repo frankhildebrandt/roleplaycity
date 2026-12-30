@@ -1,4 +1,5 @@
 local Dressing = require("games.linden.editor.dressing")
+local Face = require("games.linden.character.face")
 local Look = require("games.linden.character.look")
 local Identity = require("games.linden.character.identity")
 local Catalog = require("games.linden.editor.catalog")
@@ -101,7 +102,7 @@ function Editor:focus(section)
         return
     end
     self.preview.zoom = 1
-    self.preview.player.yaw = self.page == 3 and (section == 3 and 1.05 or 0) or 0.16
+    self.preview.player.yaw = self.page == 3 and (Catalog.rows(3, section).turn or 0) or 0.16
 end
 
 -- Keep a manually chosen angle while comparing items on the same body part.
@@ -115,7 +116,7 @@ end
 
 -- One key opens the list of the selected row. Rows without a list lead to the hairstyles.
 function Editor:listed()
-    return Catalog.rows(self.page, self.section)[self.row].catalogue and self.row or 1
+    return self:layout().rows[self.row].open and self.row or 1
 end
 
 function Editor:gallery()
@@ -146,21 +147,21 @@ function Editor:browse(row, trial)
     local before = trial and trial.before or self.preview:framing()
     self:choose(row)
     self.drag, self.preview.zoom = nil, 1
-    if self.page == 5 then
+    if rows[row].catalogue then
+        self.picker = HairPicker.new(self.draft, rows[row].catalogue)
+    else
         self.picker = WardrobePicker.new(trial and trial.draft or self.draft, rows[row], rows.view,
             self.sheet and self.profile.owned)
         self.picker.shop = self.mode == "shop" and self.profile and self.profile.owned
-        if row == 1 and not rows.pieces then self.picker:relate(self) end
-    else
-        self.picker = HairPicker.new(self.draft, rows[row].catalogue)
+        if self.page == 5 and row == 1 and not rows.pieces then self.picker:relate(self) end
     end
     self.picker.before = before
 end
 
 function Editor:layout()
     if self.sheet and self.sheet.duty then return Duty.layout(self) end
-    local wardrobe = self.picker and self.picker.wardrobe or self.page == 5
-    local l = Layout.new(wardrobe and 5 or self.page, self.section, self.picker, self.draft, self.mode)
+    local wardrobe = self.page == 5
+    local l = Layout.new(self.page, self.section, self.picker, self.draft, self.mode)
     if wardrobe then WardrobeView.layout(self, l) end
     if self.page == 5 and not self.picker then
         if self.row > #l.rows then self:choose(1) end
@@ -221,7 +222,9 @@ function Editor:randomize()
     self.history:record(self)
     self.template, self.custom, self.role = 1, nil, nil
     if self.page == 1 then
-        self:replace(Identity.generate(math.random))
+        local look = Identity.generate(math.random)
+        Face.vary(look, math.random)
+        self:replace(look)
         return
     end
     if self.page == 2 and self.section > 1 then
@@ -246,6 +249,7 @@ function Editor:randomize()
         for _, row in ipairs(Catalog.rows(2, 1)) do self.draft[row[1]] = choices[row[1]] end
     else
         Catalog.each(self.page, function(field) self.draft[field] = choices[field] end)
+        if self.page == 3 then Face.vary(self.draft, math.random) end
     end
 end
 

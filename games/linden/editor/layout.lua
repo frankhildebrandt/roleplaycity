@@ -1,4 +1,6 @@
 local Catalog = require("games.linden.editor.catalog")
+local Details = require("games.linden.character.details")
+local Face = require("games.linden.character.face")
 local Torso = require("games.linden.character.torso")
 local Look = require("games.linden.character.look")
 local Ownership = require("games.linden.character.ownership")
@@ -20,23 +22,36 @@ end
 
 local rect = Layout.rect
 
--- Fit longer groups into a compact grid with balanced rows.
+-- Lay one row of buttons over the full width.
+local function buttons(layout, items, y, height)
+    local gap = 4
+    local width = (layout.size + gap) / #items
+    for i, item in ipairs(items) do
+        local area = rect(layout.x + (i - 1) * width, y, width - gap, height)
+        area.target, area.label, area.selected = item.target, item.label, item.selected
+        layout.sections[#layout.sections + 1] = area
+    end
+    return y + height + gap
+end
+
+-- Pages of a body part share one button. A second row then offers its pages.
 local function sections(layout, page, section, y)
     local count = Catalog.sectionCount(page)
     if count == 1 then return y end
-    local height, gap = layout.compact and 26 or 36, 4
-    local rows = count <= 5 and 1 or math.ceil(count / (count > 16 and 5 or 4))
-    local first = math.ceil(count / rows)
+    local areas, pages, current = {}, {}, Catalog.rows(page, section or 1).area
     for i = 1, count do
-        local column = (i - 1) % first
-        if i > 1 and column == 0 then y = y + height + gap end
-        local columns = math.min(first, count - i + column + 1)
-        local width = (layout.size + gap) / columns
-        local area = rect(layout.x + column * width, y, width - gap, height)
-        area.label = Catalog.rows(page, i).title
-        layout.sections[i] = area
+        local rows = Catalog.rows(page, i)
+        if rows.area and (i == 1 or rows.area ~= Catalog.rows(page, i - 1).area) then
+            areas[#areas + 1] = {target = i, label = rows.area, selected = rows.area == current}
+        end
+        if rows.area == current then
+            pages[#pages + 1] = {target = i, label = rows.title, selected = i == (section or 1)}
+        end
     end
-    return y + height + clamp(layout.h * 0.019, 5, 20)
+    local height = layout.compact and 26 or 36
+    if #areas > 0 then y = buttons(layout, areas, y, height) end
+    if #pages > 1 then y = buttons(layout, pages, y, height) end
+    return y - 4 + clamp(layout.h * 0.019, 5, 20)
 end
 
 function Layout.new(page, section, picker, draft, mode)
@@ -98,13 +113,14 @@ function Layout.new(page, section, picker, draft, mode)
         if row.kind == "swatches" and #row.options > 16 then
             row.kind, row.palette, row.options = "stepper", row.options, row.names
         end
-        if entry.catalogue or page == 5 and row.kind == "stepper" then
+        if entry.catalogue or row.palette or page == 5 and row.kind == "stepper" then
             row.open = rect(x + 40, row.y, size - 80, rowH)
         end
         row.top = row.y - labelH
         row.count = Look.limits[row.id] or #row.options
-        row.reset = row.id == "neckline" and 1 or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
-        row.precision = Torso.scale[row.id]
+        row.reset = Face.neutral[row.id] or row.id == "neckline" and 1
+            or row.kind == "slider" and (row.count + 1) / 2 or entries.reset
+        row.precision = Details.scale[row.id]
         row.inset = row.precision and 7 or 0
         if Torso.legacy[row.id] then row.reset = Torso.neutral end
         if page == 5 then

@@ -66,7 +66,7 @@ Unter **Orte** gibt es zwölf weitere Ziele, darunter den Lindenkai mit Café Li
 
 ## Deine Figur gestalten
 
-Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von 16 Vorlagen wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
+Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und das Alter deiner Figur (18–99). Das Erscheinungsalter kannst du unabhängig davon gestalten. Auf **Basis** kannst du eine von 32 Vorlagen wählen, zur eigenen Figur zurückblättern oder mit **Alles würfeln** neu anfangen. Auf den anderen Reitern ändert der Würfel nur den jeweiligen Bereich. Mit **Nur Gesicht** behältst du zum Beispiel deine Statur, Frisur und Kleidung.
 
 ![Gesichtsregler im nativen Client mit der Vorlage Nora](docs/augen.png)
 
@@ -74,8 +74,8 @@ Beim ersten Verbinden öffnet sich der Editor. Wähle einen erfundenen Namen und
 | --- | --- |
 | [Basis](docs/charakter.png) | Zwei Grundkörper, drei Gesichtsprofile, drei Altersstufen für Erwachsene und sechs Hauttöne |
 | [Körper](docs/charaktere.md#körper-und-passform) | Neun Größen je Grundkörper, Statur, Muskulatur, Brustkorbumfang, Volumen, Dekolleté und getrennte Feinregler für links und rechts |
-| [Gesicht](docs/gesichter.png) | Form, Augen, Nase, Mund, Brauen, Ohren, Sommersprossen, Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
-| Haare | 70 Frisuren oder rasierter Kopf, neun Haarfarben, 31 Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
+| [Gesicht](docs/gesichter.png) | 102 Regler für Kopf, Augen, Nase, Mund und Ohren, dazu Brauen, Sommersprossen, Lippenstift, Lidschatten, Rouge, Lidstrich und Wimpern |
+| Haare | 71 Frisuren oder rasierter Kopf, neun Haarfarben, 128 Färbungen, 31 Bartvarianten oder glattrasiert und eine eigene Bartfarbe |
 | [Stil](docs/charaktere.md#kleidung-kombinieren) | Oberteile, Hosen, Kleider, Jacken, Wäsche, Bademode, Kostüme, Strümpfe, Socken, [Schuhe](docs/schuhe.md), Handschuhe, Hals, Kopf, Brille, Maske, Handgelenke, Ohren und alle zehn Finger |
 
 Für die Nase lohnt sich ein Blick ins **Profil**. **Freie Sicht** oder **F** blendet beim Bearbeiten des Gesichts Haare, Brille und Bart aus. Die Auswahl bleibt erhalten. Ziehe die Figur mit der Maus, um sie zu drehen, und zoome mit dem Mausrad. Ein **Rechtsklick** auf einen Regler setzt ihn auf die Mitte zurück.

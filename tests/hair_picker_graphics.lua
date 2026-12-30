@@ -29,7 +29,7 @@ return function(client, game)
         editor.preview:angle(1)
         capture("auswahl", width)
         local picker = editor.picker
-        picker:filter(3, 5)
+        picker:filter(unpack(Hair.cuts[#Hair.cuts], 2, 3))
         picker:choose(#picker.ids)
         assert(picker.draft.hair == #Hair.cuts)
         editor.preview:angle(2)
@@ -56,6 +56,14 @@ return function(client, game)
         editor:cancel()
 
         editor:browse(3)
+        editor.picker:filter(#editor.picker.groups)
+        editor.picker:choose(#editor.picker.ids - 1)
+        assert(editor.picker.draft.hairDye == editor.picker:chosen())
+        capture("faerbung", width)
+        editor:save()
+        capture("gefaerbt", width)
+
+        editor:browse(4)
         for view, name in ipairs({"bart", "bart-profil", "bart-hinten"}) do
             editor.preview:angle(view)
             capture(name, width)
@@ -68,5 +76,5 @@ return function(client, game)
         assert(editor.draft.beardCut == Look.limits.beardCut and editor.draft.beard == 1)
         editor:cancel()
     end
-    print("PASS hair and beard picker in creation and salon at two resolutions")
+    print("PASS hair, dye and beard picker in creation and salon at two resolutions")
 end

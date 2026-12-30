@@ -12,6 +12,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 struct cgltf_skin;
@@ -20,7 +21,11 @@ struct cgltf_mesh;
 namespace rpc {
 constexpr int jointLimit = 56;
 constexpr std::size_t morphCount = 4;
-using MorphChannels = std::array<int, morphCount>;
+// The animated targets by channel, the blink first. Weighted targets in closing let the lids of an altered eye meet.
+struct MorphChannels {
+    std::array<int, morphCount> targets;
+    std::vector<std::pair<std::size_t, float>> closing;
+};
 struct FigureShape;
 struct TorsoShape;
 struct ShirtFit;

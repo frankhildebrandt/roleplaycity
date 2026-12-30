@@ -2,6 +2,7 @@ local Game = require("games.linden")
 local Beards = require("games.linden.character.beard_catalog")
 local Dressing = require("games.linden.editor.dressing")
 local Editor = require("games.linden.editor")
+local Fabrics = require("games.linden.character.fabrics")
 local Hair = require("games.linden.character.hair_catalog")
 local Look = require("games.linden.character.look")
 local Atlas = require("games.linden.island.atlas")
@@ -35,7 +36,7 @@ local function click(area)
 end
 
 -- The rows of the hair page that open a list.
-local lists = {[1] = Hair, [3] = Beards}
+local lists = {[1] = Hair, [4] = Beards}
 
 -- Every saved id must be reachable by its own name with either body.
 local function sweep(body, row)
@@ -207,6 +208,29 @@ local function accept(row)
     return Look.encode(after)
 end
 
+-- The dye opens every shade by family. It leaves the natural colour of brows and beard alone.
+local function dye(shade)
+    local before = Look.decode(Look.encode(editor.draft))
+    click(editor:layout().rows[3])
+    local picker, l = editor.picker, editor:layout()
+    assert(picker.palette == Fabrics.custom and #l.angles == 3 and #l.groups == #Fabrics.colorFamilies)
+    local shades = 0
+    for _, group in ipairs(picker.groups) do shades = shades + #group.ids end
+    assert(shades == Look.limits.hairDye)
+    for i, family in ipairs(Fabrics.colorFamilies) do
+        for at, id in ipairs(family.ids) do
+            if id + 1 == shade then
+                click(l.groups[i])
+                picker:choose(at)
+            end
+        end
+    end
+    assert(picker:chosen() == shade and editor.draft.hairDye == before.hairDye)
+    press(key.enter)
+    before.hairDye = shade
+    assert(not editor.picker and Look.encode(editor.draft) == Look.encode(before))
+end
+
 local look = Look.neutral()
 look.hair, look.beard = #Hair.cuts - 2, 6
 editor.profile = {code = Look.encode(look), name = "Mia Albers"}
@@ -215,7 +239,8 @@ editor.form.name, editor.form.age = "Mia Albers", "29"
 editor.form:next()
 editor:select(4)
 accept(1)
-local code = accept(3)
+dye(128)
+local code = accept(4)
 click(editor:layout().save)
 assert(editor.pending and editor.request == "start 29 " .. code .. " Mia Albers")
 editor:finish()
@@ -225,7 +250,8 @@ player.z = o.z - 3 * math.cos(math.rad(o.yaw))
 editor:open(player)
 assert(editor.mode == "salon" and editor.page == 4)
 accept(1)
-code = accept(3)
+dye(76)
+code = accept(4)
 press(key.enter)
 assert(editor.pending and editor.request == "ch:" .. code)
 editor:finish()

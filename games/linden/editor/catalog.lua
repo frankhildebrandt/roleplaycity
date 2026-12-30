@@ -1,5 +1,5 @@
 local Beards = require("games.linden.character.beard_catalog")
-local Cosmetics = require("games.linden.character.cosmetics")
+local Fabrics = require("games.linden.character.fabrics")
 local Hair = require("games.linden.character.hair_catalog")
 local Wardrobe = require("games.linden.character.wardrobe")
 local Templates = require("games.linden.editor.templates")
@@ -13,68 +13,11 @@ local function stepper(key, name, values)
     return {key, name, "stepper", values}
 end
 
--- Match the pigment order in cosmetics.glsl. The first swatch leaves the skin unpainted.
-local function pigment(key, name, ...)
-    return {key, name, "swatches", {false, ...}, Cosmetics.labels[key]}
-end
-
 local colors = {"Schwarz", "Braun", "Kastanie", "Kupfer", "Blond", "Rosé", "Grau", "Rot", "Violett"}
 local beardColors = {"Wie Haarfarbe", unpack(colors)}
+local dyes = {"Naturton", unpack(Fabrics.colors)}
 
 Catalog.tabs = {"Basis", "Körper", "Gesicht", "Haare", "Stil"}
-
-local face = {
-    {
-        title = "Form",
-        slider("shape", "Kontur", "Rund", "Kantig"),
-        slider("cheeks", "Wangen", "Schmal", "Voll"),
-        slider("bones", "Wangenknochen", "Weich", "Markant"),
-        slider("jaw", "Kieferwinkel", "Hoch", "Tief"),
-        slider("chin", "Kinn", "Fein", "Markant"),
-    },
-    {
-        title = "Augen",
-        {"eyes", "Augenfarbe", "swatches", {0x80563c, 0x7d9168, 0x6995b4, 0xa2adb1,
-            0x559b92, 0xb28b56, 0x395687, 0xc3dae0},
-            {"Braun", "Grün", "Blau", "Grau", "Blaugrün", "Haselnuss", "Tiefblau", "Eisblau"}},
-        slider("eyeSize", "Augengröße", "Klein", "Groß"),
-        slider("spacing", "Augenabstand", "Eng", "Weit"),
-        slider("tilt", "Äußerer Augenwinkel", "Tief", "Hoch"),
-        slider("fold", "Lidfalte", "Tief", "Hoch"),
-    },
-    {
-        title = "Nase",
-        slider("nose", "Nasenbreite", "Schmal", "Breit"),
-        slider("noseLength", "Nasenlänge", "Kurz", "Lang"),
-        slider("depth", "Nasentiefe", "Flach", "Ausgeprägt"),
-        slider("bridge", "Nasenrücken", "Hohl", "Gewölbt"),
-        slider("tip", "Nasenspitze", "Tief", "Hoch"),
-    },
-    {
-        title = "Mund",
-        slider("lips", "Lippenfülle", "Schmal", "Voll"),
-        slider("width", "Mundbreite", "Schmal", "Breit"),
-        slider("mouthY", "Mundposition", "Tief", "Hoch"),
-        slider("corners", "Mundwinkel", "Tief", "Hoch"),
-        slider("chinHeight", "Kinnlänge", "Kurz", "Lang"),
-    },
-    {
-        title = "Details",
-        stepper("brows", "Augenbrauen", {"Gerade", "Geschwungen", "Fein", "Dicht", "Buschig"}),
-        slider("browHeight", "Brauenhöhe", "Tief", "Hoch"),
-        slider("browTilt", "Brauenwinkel", "Fallend", "Steigend"),
-        slider("ears", "Ohrengröße", "Klein", "Groß"),
-        stepper("freckles", "Sommersprossen", {"Keine", "Dezent", "Leicht", "Deutlich", "Viele"}),
-    },
-    {
-        title = "Make-up", reset = 1,
-        pigment("lipstick", "Lippenstift", 0xd96375, 0xed5238, 0xc71321, 0xa31f52, 0x6e111c, 0xa14a40, 0x6b214d),
-        pigment("eyeshadow", "Lidschatten", 0xedbf82, 0xa15729, 0x99597d, 0x5e2957, 0x5e7d5c, 0x263b61, 0x332e36),
-        pigment("blush", "Rouge", 0xff703b, 0xf04561, 0xbd472b),
-        stepper("eyeliner", "Lidstrich", Cosmetics.labels.eyeliner),
-        stepper("lashes", "Wimpern", Cosmetics.labels.lashes),
-    },
-}
 
 local tabs = {
     {{
@@ -111,11 +54,12 @@ local tabs = {
         slider("calfSize", "Waden", "Schmal", "Kräftig"),
         slider("armSize", "Oberarme", "Schmal", "Kräftig"),
     }},
-    face,
+    require("games.linden.editor.face_catalog"),
     {{
         view = "hair",
         {"hair", "Frisur", "stepper", Hair.labels, catalogue = Hair},
         {"color", "Haarfarbe", "swatches", Wardrobe.hair, colors},
+        {"hairDye", "Färbung", "swatches", Fabrics.custom, dyes},
         {"beardStyle", "Bart", "stepper", Beards.labels, catalogue = Beards, view = "beard", fields = {"beard", "beardCut"}},
         {"beardColor", "Bartfarbe", "stepper", beardColors, view = "beard"},
     }},

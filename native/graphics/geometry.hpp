@@ -14,6 +14,7 @@
 #include <vector>
 
 namespace rpc {
+class HeadField;
 class Geometry {
   public:
     struct Sample {
@@ -37,6 +38,8 @@ class Geometry {
     void windscreen(Vector3 pivot, float lean, float spacing, float reach);
     void wallUV(std::size_t first, float x, float y, float z, float w, float d);
     void smooth(float degrees, std::size_t from);
+    // Bend a hat or a mask along with the changed head below it. The seat is its place and pitch on the head.
+    void follow(const HeadField& field, Vector3 seat, float pitch);
     void particle(float x, float y, float z, float phase, float seed);
     void drop(Vector3 place, Vector3 speed, float phase, float life, Color look);
     void grid(float x, float z, float step, int side, const std::vector<Sample>& samples,
