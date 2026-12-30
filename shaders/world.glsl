@@ -4,6 +4,8 @@ in vec4 tint;
 in vec2 uv;
 in vec2 secondary;
 flat in float lodStep;
+in vec3 rest;
+flat in vec3 weathered;
 #include "frame.glsl"
 #include "projection.glsl"
 #include "lamp_block.glsl"
@@ -31,6 +33,7 @@ vec3 position;
 #include "sky.glsl"
 #include "echoes.glsl"
 #include "reflections.glsl"
+#include "bodywork.glsl"
 #include "looking_glass.glsl"
 #include "furnishings.glsl"
 #include "showroom.glsl"
@@ -223,6 +226,7 @@ void main() {
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
+    if (weathered.xy != vec2(0.0)) driven(tagged(0x3d), base, finish, metal);
     bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;

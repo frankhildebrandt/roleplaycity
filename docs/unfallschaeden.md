@@ -43,7 +43,27 @@ Der [Renderer](../games/linden/vehicles/damage/render.lua) hängt über `fleet.d
 
 Die Schäden sind aufgesetzte Geometrie. Kollisionsmaße, Lichtkegel und die gemeinsame Originalhülle bleiben erhalten. Die vier Zonen speichern die getroffene Seite, nicht die genaue Position innerhalb einer Tür.
 
+## Schmutz und Nässe
+
+![Links ein verschmutzter Geländewagen am Abend, rechts Tropfen auf dem Dach eines geparkten Autos](wetter/fahrzeuge.jpg)
+
+`car.dirt` liegt zwischen 0 und 1 und wächst nur auf dem [Server](../games/linden/vehicles/dirt.lua). Ein sauberes Fahrzeug ist nach dieser Strecke rundum schmutzig:
+
+| Untergrund | Trocken | Nass |
+| --- | ---: | ---: |
+| Asphalt und Pflaster | 40 km | 8 km |
+| Schotter, Erde, Sand, Wiese | 3 km | 1,5 km |
+
+Starker Regen spült den Schmutz im Freien bis auf 35 Prozent ab, der Rest haftet. Eine Reparatur wäscht das Auto nicht. Eine Waschanlage braucht nur `car.dirt = 0` zu setzen, alle Clients sehen das mit der nächsten Meldung. Die Übertragung hat 64 Stufen und nutzt dieselbe zuverlässige Meldung wie Energie und Schaden. Dafür ist [Protokoll 33](../engine/protocol.lua) nötig. Einen Neustart des Servers überlebt der Schmutz wie der Unfallschaden nicht, weil der Fahrzeugzustand nicht gespeichert wird.
+
+Wie nass ein Fahrzeug ist, berechnet jeder Client [selbst](../games/linden/vehicles/moisture.lua). Im Freien ist es so nass wie die Straße an dieser Stelle, das folgt aus der gemeinsamen Uhr und den Wetterzellen. Unter einem Dach trocknet es in höchstens 45 Sekunden. Wer in dieser Zeit neu dazukommt, sieht es schon trocken.
+
+[bodywork.glsl](../shaders/bodywork.glsl) malt beides auf die vorhandene Karosserie. Schmutz sitzt an Schwellern, Radläufen und Heck, weiter oben liegt nur Staub. Aus der Nähe stehen Tropfen auf Lack und Blech. Rinnsale laufen im Stand nach unten und bei Fahrt nach hinten. Lackierte Flächen verschwinden fast ganz unter dem Schmutz, Folien und Schriftzüge verlieren höchstens gut 40 Prozent ihres Kontrasts, die Zeichen auf dem Kennzeichen gar nichts. Der Innenraum bleibt sauber. Der Schalter heißt **O → Welt → Nasse und schmutzige Autos**, Bildzeiten stehen unter [Grafik](grafik.md#nasse-und-schmutzige-fahrzeuge).
+
 ## Lokale Prüfung
+
+`grime` prüft Strecken, Regen, Dach und Übertragung an zwei Clients, die Grafikprüfung `bodywork` Wasser, Schmutzhöhe, Lesbarkeit und Ruhe aus der Ferne.
+
 
 `luajit tests/vehicle_damage.lua` prüft die beiden Geschwindigkeitsgrenzen in 3.601 Richtungen, Gegenverkehr, Auffahren, Quertreffer, Reparatur und wiederholte Kontaktversuche. Die [Geometrieprobe](../tests/vehicle_damage_render.lua) durchläuft alle 15 Modelle mit vier Seiten und drei Schadensstufen.
 

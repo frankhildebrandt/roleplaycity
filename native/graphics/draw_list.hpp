@@ -43,6 +43,8 @@ class DrawList {
     void begin(const Matrix& clip, Vector3 origin, DepthRange depth = DepthRange::standard);
     bool visible(double x, double y, double z, float radius) const;
     void add(const Geometry& geometry, Matrix model);
+    // How wet and dirty the geometry from here on is and how fast it moves, see shaders/bodywork.glsl.
+    void weather(Vector3 share) { weathered = share; }
     void transition(const Geometry& geometry, float x, float z, float mask);
     void add(StaticModel& model, int level, const std::vector<Placement>& objects, bool textured = true,
              std::span<const float> masks = {});
@@ -79,7 +81,7 @@ class DrawList {
     };
 
     Frustum frustum;
-    Vector3 origin{};
+    Vector3 origin{}, weathered{};
     std::vector<Item> items;
     std::vector<Pane> panes;
     std::vector<Matrix> models;

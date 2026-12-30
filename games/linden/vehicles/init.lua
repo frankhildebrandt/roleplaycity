@@ -4,6 +4,7 @@ local parking = require("games.linden.vehicles.parking")
 local drive = require("games.linden.vehicles.drive")
 local models = require("games.linden.vehicles.catalog")
 local Tuning = require("games.linden.vehicles.tuning")
+local Dirt = require("games.linden.vehicles.dirt")
 local Levels = require("games.linden.levels")
 local Route = require("games.linden.klint.expressway.route")
 local Fleet = {drawDamage = require("games.linden.vehicles.damage").draw}
@@ -17,7 +18,7 @@ function Fleet:add(id, kind, pose, yaw)
         x = pose.x, z = pose.z, y = pose.y or self.world:height(pose.x, pose.z),
         display = pose.display,
         yaw = yaw, speed = 0, steer = 0, wheel = 0, roof = 0, crank = 0,
-        energy = 1, damage = 0, dents = 0, gear = 0, rpm = 0,
+        energy = 1, damage = 0, dents = 0, dirt = 0, gear = 0, rpm = 0,
     }
     Tuning.apply(car, Tuning.stock)
     self.list[id] = car
@@ -146,6 +147,7 @@ function Fleet:step(player, move, dt)
     local car = self.list[player.state.car]
     if not car or car.driver ~= player.id then return false end
     drive(self, car, move, dt)
+    Dirt.drive(self.world, car, math.abs(car.speed) * dt)
     seat(car, player)
     local spot = player.standing
     if spot.floor ~= player.state.floor or (spot.x - player.x)^2 + (spot.z - player.z)^2 > 3^2
@@ -161,8 +163,8 @@ function Fleet:pose(player, motion)
     if car and car.driver == player.id then require("games.linden.vehicles.pose")(self, car, motion) end
 end
 
-function Fleet:draw(renderer, camera, shadow, lod)
-    require("games.linden.vehicles.render")(self, renderer, camera, shadow, lod)
+function Fleet:draw(renderer, camera, shadow, lod, grime)
+    require("games.linden.vehicles.render")(self, renderer, camera, shadow, lod, grime)
 end
 
 -- Submit the headlights of all occupied cars once per frame, before any pass is drawn.

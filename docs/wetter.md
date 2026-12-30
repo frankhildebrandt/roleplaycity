@@ -137,7 +137,7 @@ Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am U
 
 ## Darstellung und Prüfung
 
-Regen macht auch [die Figuren nass](charaktere.md#nasse-figuren).
+Regen macht auch [die Figuren](charaktere.md#nasse-figuren) und [die Fahrzeuge](unfallschaeden.md#schmutz-und-nässe) nass.
 
 Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Die Nacht zeigt Mond und Sterne. Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge und den ziehenden Zellen.
 

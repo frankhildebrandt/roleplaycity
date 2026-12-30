@@ -17,6 +17,8 @@ out vec4 tint;
 out vec2 uv;
 out vec2 secondary;
 flat out float lodStep;
+out vec3 rest;          // in the frame of the mesh
+flat out vec3 weathered; // how wet and dirty a vehicle is and how fast it moves
 #ifdef RPC_GPU
 out vec3 former;
 #else
@@ -76,6 +78,8 @@ void main() {
         float packedStep = placement[2 * gl_InstanceID + 1].x;
         if (abs(packedStep) >= 2.0) lodStep = packedStep - sign(packedStep);
     }
+    rest = vertexPosition;
+    weathered = surface == 0 ? vec3(model[1].w, model[2].w, model[3].w) : vec3(0.0);
     vec3 point = surface == 13 ? raindrop() : placedPosition();
     former = tracking > 0.0 && surface == 0 ? vec3(formerModel * vec4(vertexPosition, 1.0)) : point;
     normal = surface == 12 ? turn(vertexNormal, placedRotation())

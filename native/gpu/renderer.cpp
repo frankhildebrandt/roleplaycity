@@ -405,6 +405,9 @@ class Renderer {
         list.add(geometry, placement(x, y, z, yaw, pitch, roll));
     }
 
+    // Everything drawn after this is that wet and dirty, until the next call. See shaders/bodywork.glsl.
+    void weathered(float wet, float dirt, float speed) { list.weather({wet, dirt, speed}); }
+
     void transition(const rpc::Geometry& geometry, float x, float z, float mask) {
         list.transition(geometry, x, z, mask);
     }

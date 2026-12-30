@@ -16,6 +16,8 @@ out vec4 tint;
 out vec2 uv;                // along the blade and how close it stands
 out vec2 secondary;
 flat out float lodStep;
+out vec3 rest;
+flat out vec3 weathered;
 out vec3 former;
 
 // Dense blades around the feet, fewer and wider ones farther away. Each ring adds to the ones around it.
@@ -56,6 +58,7 @@ bool open(vec2 root, float free) {
 }
 
 void main() {
+    rest = weathered = vec3(0.0);
     int ring = gl_InstanceID / (perRing * perRing), i = gl_InstanceID % (perRing * perRing);
     float reach = reaches[ring], size = 2.0 * reach / float(perRing);
     ivec2 cell = ivec2(floor(eye.xz / size)) + ivec2(i % perRing, i / perRing) - perRing / 2;

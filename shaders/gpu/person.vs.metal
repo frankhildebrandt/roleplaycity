@@ -88,7 +88,7 @@ struct rpc_main_out
     float2 secondary [[user(locn4)]];
     float3 fiber [[user(locn5)]];
     float3 rest [[user(locn6)]];
-    float3 former [[user(locn7)]];
+    float3 former [[user(locn8)]];
     float4 gl_Position [[position]];
     float gl_ClipDistance [[clip_distance]] [1];
     float gl_ClipDistance_0 [[user(clip0)]];

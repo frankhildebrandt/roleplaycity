@@ -142,7 +142,7 @@ end
 function Scene:draw(player, actors, camera, time, shadow)
     local renderer = self.renderer
     self:scenery(player, camera, shadow)
-    if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod) end
+    if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod, self.graphics and self.graphics.grime) end
     for id, avatar in pairs(self.avatars) do
         if id ~= self.hidden and (shadow or id ~= player.id or not camera.inside)
             and (not self.interior or self.interior:visible(actors[id])) then

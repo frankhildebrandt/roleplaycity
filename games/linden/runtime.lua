@@ -1,6 +1,7 @@
 local Catalog = require("games.linden.props.catalog")
 local Dynamics = require("engine.world.dynamics")
 local Fleet = require("games.linden.vehicles")
+local Dirt = require("games.linden.vehicles.dirt")
 local Duty = require("games.linden.duty")
 local Occupants = require("engine.world.occupants")
 local Levels = require("games.linden.levels")
@@ -54,6 +55,7 @@ end
 function Runtime.beforeStep(world, players, tick, dt, environment)
     if environment and tick % 6 == 1 then world.environment = environment:conditions() end
     world.occupants:begin(players, world.groundHeight)
+    if tick % 60 == 0 then Dirt.rinse(world, 60 * dt) end
     if tick % 300 == 0 then Duty.refresh(world, players) end
 end
 

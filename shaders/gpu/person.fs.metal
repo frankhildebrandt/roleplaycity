@@ -216,7 +216,7 @@ struct rpc_main_in
     float2 secondary [[user(locn4)]];
     float3 fiber [[user(locn5)]];
     float3 rest [[user(locn6)]];
-    float3 former [[user(locn7)]];
+    float3 former [[user(locn8)]];
 };
 
 static inline __attribute__((always_inline))

@@ -2,6 +2,7 @@ local Chassis = require("games.linden.vehicles.chassis")
 local Interior = require("games.linden.vehicles.interior")
 local Lights = require("games.linden.vehicles.lights")
 local Wheels = require("games.linden.vehicles.wheels")
+local Moisture = require("games.linden.vehicles.moisture")
 local body = require("games.linden.vehicles.body")
 local parking = require("games.linden.vehicles.parking")
 local plates = require("games.linden.vehicles.plates")
@@ -72,7 +73,21 @@ local function lacquer(color)
     return color and Materials.lacquer + color
 end
 
-local function draw(fleet, renderer, cache, car, level, shadow, distance2)
+-- Water and dirt belong to the outside of a vehicle. Wheels turn, so nothing runs down on them.
+local function weather(renderer, look, spinning)
+    if look then renderer:weathered(look.wet, look.dirt, spinning and -1 or look.speed) end
+end
+
+local function dry(renderer, look)
+    if look then renderer:weathered(0, 0, 0) end
+end
+
+local function condition(fleet, car)
+    return {wet = Moisture.advance(fleet.world, car), dirt = car.dirt,
+            speed = car.spec.cycle and -0.5 or math.min(1, math.abs(car.speed) / 14)}
+end
+
+local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
     local fit, spec = car.fit, car.spec
     local parts = meshes(cache, car, fit)
     local stock = car.display or spec
@@ -87,9 +102,11 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
     end
     local pitch, roll = slope(fleet, car)
     local height = Chassis.bodyY(car)
+    weather(renderer, look)
     renderer:draw(lod.hull, car.x, height, car.z, car.yaw, pitch, roll)
     if fleet.drawDamage then fleet.drawDamage(renderer, car, pitch, roll, level, shadow) end
     if spec.roof then spec.roof(renderer, lod, car, pitch, roll, level, car.roof, paint, palette[fit.accent]) end
+    dry(renderer, look)
     if car.driver and not shadow then
         local lamps = car.speed < 0 and "reverse" or "headlights"
         parts[lamps] = parts[lamps] or build(Lights.build, car.speed < 0, spec)
@@ -102,11 +119,14 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
             renderer:draw(beams[phase], car.x, height, car.z, car.yaw, pitch, roll)
         end
     end
+    weather(renderer, look, true)
     if spec.cycle then
-        return Parts.cycle(renderer, lod, car, pitch, roll, level, paint, accent,
-                           car.driver and not shadow)
+        Parts.cycle(renderer, lod, car, pitch, roll, level, paint, accent, car.driver and not shadow)
+    elseif separate then
+        Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
     end
-    if separate then return Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf) end
+    dry(renderer, look)
+    if spec.cycle or separate then return end
     if level ~= 0 then return end
     if distance2 < 14^2 then
         cache.plates = cache.plates or {}
@@ -119,12 +139,14 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2)
         local climate = fleet.world.environment
         Interior.gauges(renderer, cache, car, pitch, roll, climate and climate.stamp or 0)
     end
+    weather(renderer, look, true)
     if spec == Chassis and fit.rim == 0 and fit.trim == 0 then
         cache.wheel = cache.wheel or build(Wheels.build)
         Wheels.draw(renderer, cache.wheel, car, pitch, roll)
     else
         Parts.wheels(renderer, lod, car, pitch, roll, level, trim or 0xc3cecf)
     end
+    dry(renderer, look)
     cache.steering = cache.steering or build(Interior.steering)
     local x, y, z = Chassis.mount(car, pitch, roll, spec.seatX, spec.seatY+0.955, spec.seatZ-0.45)
     renderer:draw(cache.steering, x, y, z, car.yaw, pitch + Chassis.rake, roll - car.steer * 0.85)
@@ -142,7 +164,7 @@ local function detail(meshes, car, camera, distance2)
 end
 
 -- Cull by the chassis extent so the long bus remains visible from the driver’s seat.
-return function(fleet, renderer, camera, shadow, lod)
+return function(fleet, renderer, camera, shadow, lod, grime)
     fleet.meshes = fleet.meshes or {stock = {}, custom = {}, lines = {}}
     fleet.meshes.levels = fleet.meshes.levels or {}
     local eye = camera.eye
@@ -161,7 +183,7 @@ return function(fleet, renderer, camera, shadow, lod)
         elseif d2 < 84^2 and (camera.overview or dx*sx + dz*sz > -car.spec.extent - 0.8) then
             local scaled = d2 / (lod or 1)^2
             local level = detail(fleet.meshes, car, camera, scaled)
-            draw(fleet, renderer, fleet.meshes, car, level, false, scaled)
+            draw(fleet, renderer, fleet.meshes, car, level, false, scaled, grime and condition(fleet, car))
         end
     end
 end

@@ -150,6 +150,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               vehicle_power suspension vehicle_damage instruments stations
               maintenance
               drivetrain
+              grime
               roles
               kaje
               revier_details

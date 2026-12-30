@@ -146,7 +146,9 @@ struct rpc_main_out
     float2 uv [[user(locn3)]];
     float2 secondary [[user(locn4)]];
     float lodStep [[user(locn5)]];
-    float3 former [[user(locn7)]];
+    float3 rest [[user(locn6)]];
+    float3 weathered [[user(locn7)]];
+    float3 former [[user(locn8)]];
     float4 gl_Position [[position]];
     float gl_ClipDistance [[clip_distance]] [1];
     float gl_ClipDistance_0 [[user(clip0)]];
@@ -601,77 +603,88 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _147 [
             out.lodStep = packedStep - sign(packedStep);
         }
     }
-    float3 _1701;
+    out.rest = in.vertexPosition;
+    float3 _1704;
+    if (_254.surface == 0)
+    {
+        _1704 = float3(_254.model[1].w, _254.model[2].w, _254.model[3].w);
+    }
+    else
+    {
+        _1704 = float3(0.0);
+    }
+    out.weathered = _1704;
+    float3 _1720;
     if (_254.surface == 13)
     {
-        _1701 = raindrop(_147, in.vertexPosition, in.vertexTexCoord2, in.vertexTexCoord);
+        _1720 = raindrop(_147, in.vertexPosition, in.vertexTexCoord2, in.vertexTexCoord);
     }
     else
     {
-        _1701 = placedPosition(_147, _254, gl_InstanceIndex, in.vertexPosition);
+        _1720 = placedPosition(_147, _254, gl_InstanceIndex, in.vertexPosition);
     }
-    float3 point = _1701;
-    bool _1713 = _147.tracking > 0.0;
-    bool _1719;
-    if (_1713)
+    float3 point = _1720;
+    bool _1731 = _147.tracking > 0.0;
+    bool _1737;
+    if (_1731)
     {
-        _1719 = _254.surface == 0;
+        _1737 = _254.surface == 0;
     }
     else
     {
-        _1719 = _1713;
+        _1737 = _1731;
     }
-    float3 _1720;
-    if (_1719)
+    float3 _1738;
+    if (_1737)
     {
-        _1720 = float3((_254.formerModel * float4(in.vertexPosition, 1.0)).xyz);
+        _1738 = float3((_254.formerModel * float4(in.vertexPosition, 1.0)).xyz);
     }
     else
     {
-        _1720 = point;
+        _1738 = point;
     }
-    out.former = _1720;
-    float3 _1742;
+    out.former = _1738;
+    float3 _1760;
     if (_254.surface == 12)
     {
         float3 param = in.vertexNormal;
         float4 param_1 = placedRotation(_254, gl_InstanceIndex);
-        _1742 = turn(param, param_1);
+        _1760 = turn(param, param_1);
     }
     else
     {
-        float3 _1754;
+        float3 _1772;
         if (_254.surface == 13)
         {
-            _1754 = in.vertexNormal;
+            _1772 = in.vertexNormal;
         }
         else
         {
-            _1754 = float3x3(_254.model[0].xyz, _254.model[1].xyz, _254.model[2].xyz) * in.vertexNormal;
+            _1772 = float3x3(_254.model[0].xyz, _254.model[1].xyz, _254.model[2].xyz) * in.vertexNormal;
         }
-        _1742 = _1754;
+        _1760 = _1772;
     }
-    out.normal = _1742;
-    bool _1775 = _254.surface == 0;
-    bool _1781;
-    if (_1775)
+    out.normal = _1760;
+    bool _1793 = _254.surface == 0;
+    bool _1799;
+    if (_1793)
     {
-        _1781 = _147.pass == 0;
+        _1799 = _147.pass == 0;
     }
     else
     {
-        _1781 = _1775;
+        _1799 = _1793;
     }
-    bool _1792;
-    if (_1781)
+    bool _1810;
+    if (_1799)
     {
-        _1792 = int((in.vertexColor.w * 255.0) + 0.5) == 7;
+        _1810 = int((in.vertexColor.w * 255.0) + 0.5) == 7;
     }
     else
     {
-        _1792 = _1781;
+        _1810 = _1799;
     }
-    if (_1792)
+    if (_1810)
     {
         float away = length((point.xz + float2(_147.origin[0], _147.origin[2])) - float2(_147.eye[0], _147.eye[2]));
         float2 param_2 = point.xz + float2(_147.origin[0], _147.origin[2]);
@@ -681,17 +694,17 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _147 [
         point.y += seaHeight(param_2, param_3, param_4, param_5, _147);
         out.former = point;
     }
-    bool _1834 = _254.surface == 0;
-    bool _1844;
-    if (_1834)
+    bool _1852 = _254.surface == 0;
+    bool _1862;
+    if (_1852)
     {
-        _1844 = int((in.vertexColor.w * 255.0) + 0.5) == 47;
+        _1862 = int((in.vertexColor.w * 255.0) + 0.5) == 47;
     }
     else
     {
-        _1844 = _1834;
+        _1862 = _1852;
     }
-    bool pictured = _1844;
+    bool pictured = _1862;
     if (pictured)
     {
         float3 param_6 = point;
@@ -701,106 +714,106 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _147 [
         Card card = cardFacing(param_6, param_7, param_8, param_9);
         Card param_10 = card;
         float2 param_11 = in.vertexTexCoord;
-        float3 _1869 = cardCorner(param_10, param_11);
-        point = _1869;
-        out.former = _1869;
+        float3 _1887 = cardCorner(param_10, param_11);
+        point = _1887;
+        out.former = _1887;
         out.normal = card.view;
     }
     out.tint = in.vertexColor;
     out.uv = in.vertexTexCoord;
-    bool _1880 = _254.surface == 13;
-    bool _1893;
-    if (_1880)
+    bool _1898 = _254.surface == 13;
+    bool _1911;
+    if (_1898)
     {
-        bool _1885 = in.vertexTexCoord2.y >= 2.0;
-        bool _1892;
-        if (!_1885)
+        bool _1903 = in.vertexTexCoord2.y >= 2.0;
+        bool _1910;
+        if (!_1903)
         {
-            _1892 = in.vertexTexCoord2.y < 0.0;
+            _1910 = in.vertexTexCoord2.y < 0.0;
         }
         else
         {
-            _1892 = _1885;
+            _1910 = _1903;
         }
-        _1893 = _1892;
+        _1911 = _1910;
     }
     else
     {
-        _1893 = _1880;
+        _1911 = _1898;
     }
-    if (_1893)
+    if (_1911)
     {
-        float4 _1900;
+        float4 _1918;
         if (in.vertexTexCoord2.y < 0.0)
         {
             float2 param_12 = in.vertexTexCoord;
             float2 param_13 = out.uv;
-            float4 _1907 = drop(param_12, param_13, _147, in.vertexPosition, in.vertexTexCoord2, in.vertexColor, in.vertexNormal);
+            float4 _1925 = drop(param_12, param_13, _147, in.vertexPosition, in.vertexTexCoord2, in.vertexColor, in.vertexNormal);
             out.uv = param_13;
-            _1900 = _1907;
+            _1918 = _1925;
         }
         else
         {
-            _1900 = spray(_147, in.vertexPosition, in.vertexTexCoord2, in.vertexTexCoord);
+            _1918 = spray(_147, in.vertexPosition, in.vertexTexCoord2, in.vertexTexCoord);
         }
-        float4 moved = _1900;
+        float4 moved = _1918;
         point = moved.xyz;
         out.tint.w = moved.w;
     }
     out.offset = point;
-    bool _1921 = _254.surface == 0;
-    bool _1928;
-    if (_1921)
+    bool _1939 = _254.surface == 0;
+    bool _1946;
+    if (_1939)
     {
-        _1928 = in.vertexTexCoord2.y == (-4.0);
+        _1946 = in.vertexTexCoord2.y == (-4.0);
     }
     else
     {
-        _1928 = _1921;
+        _1946 = _1939;
     }
-    if (_1928)
+    if (_1946)
     {
-        float2 _1935;
+        float2 _1953;
         if (_147.pass == 0)
         {
             float3 param_14 = point;
             float param_15 = _147.time;
-            _1935 = wind(param_14, param_15, _147, _254, in.vertexTexCoord2, in.vertexTexCoord);
+            _1953 = wind(param_14, param_15, _147, _254, in.vertexTexCoord2, in.vertexTexCoord);
         }
         else
         {
-            _1935 = float2(0.0);
+            _1953 = float2(0.0);
         }
-        float2 bend = _1935;
+        float2 bend = _1953;
         if (_147.tracking > 0.0)
         {
             float3 param_16 = point;
             float param_17 = _147.previousTime;
-            float3 _1960 = out.former;
-            float2 _1962 = _1960.xz + (wind(param_16, param_17, _147, _254, in.vertexTexCoord2, in.vertexTexCoord) - bend);
-            out.former.x = _1962.x;
-            out.former.z = _1962.y;
+            float3 _1978 = out.former;
+            float2 _1980 = _1978.xz + (wind(param_16, param_17, _147, _254, in.vertexTexCoord2, in.vertexTexCoord) - bend);
+            out.former.x = _1980.x;
+            out.former.z = _1980.y;
         }
-        float3 _1968 = point;
-        float2 _1970 = _1968.xz + bend;
-        point.x = _1970.x;
-        point.z = _1970.y;
+        float3 _1986 = point;
+        float2 _1988 = _1986.xz + bend;
+        point.x = _1988.x;
+        point.z = _1988.y;
         int corner = spvSMod(int(gl_VertexIndex), 3);
         out.uv = float2(float(corner == 1), float(corner == 2));
     }
     out.secondary = in.vertexTexCoord2;
-    bool _1990 = _254.surface == 12;
-    bool _1996;
-    if (_1990)
+    bool _2008 = _254.surface == 12;
+    bool _2014;
+    if (_2008)
     {
         float2 param_18 = out.uv;
-        _1996 = hearthUV(param_18);
+        _2014 = hearthUV(param_18);
     }
     else
     {
-        _1996 = _1990;
+        _2014 = _2008;
     }
-    if (_1996)
+    if (_2014)
     {
         float4 place = _254.placement[2 * int(gl_InstanceIndex)];
         out.secondary.x = fract(dot(place.xz, float2(0.17299999296665191650390625, 0.3170000016689300537109375))) * 17.0;
@@ -809,25 +822,25 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _147 [
             float tip = out.uv.y + 64.0;
             float phase = ((out.uv.x + 48.0) * 43.0) + out.secondary.x;
             float wave = (_147.time * 8.69999980926513671875) + phase;
-            float3 _2068 = point;
-            float2 _2070 = _2068.xz + (((float2(sin(wave - (tip * 4.099999904632568359375)), cos((wave * 0.790000021457672119140625) - (tip * 4.80000019073486328125))) * 0.075999997556209564208984375) + (float2(-0.959999978542327880859375, 0.2800000011920928955078125) * (0.04500000178813934326171875 * tip))) * (place.w * tip));
-            point.x = _2070.x;
-            point.z = _2070.y;
+            float3 _2086 = point;
+            float2 _2088 = _2086.xz + (((float2(sin(wave - (tip * 4.099999904632568359375)), cos((wave * 0.790000021457672119140625) - (tip * 4.80000019073486328125))) * 0.075999997556209564208984375) + (float2(-0.959999978542327880859375, 0.2800000011920928955078125) * (0.04500000178813934326171875 * tip))) * (place.w * tip));
+            point.x = _2088.x;
+            point.z = _2088.y;
             point.y += ((place.w * tip) * ((0.079000003635883331298828125 * sin(wave)) + (0.048000000417232513427734375 * sin(wave * 1.7200000286102294921875))));
         }
     }
     int pane = int((in.vertexColor.w * 255.0) + 0.5) - 25;
-    bool _2105 = _254.surface == 0;
-    bool _2111;
-    if (_2105)
+    bool _2123 = _254.surface == 0;
+    bool _2129;
+    if (_2123)
     {
-        _2111 = _147.pass == 0;
+        _2129 = _147.pass == 0;
     }
     else
     {
-        _2111 = _2105;
+        _2129 = _2123;
     }
-    if ((_2111 && (pane >= 0)) && (pane < 4))
+    if ((_2129 && (pane >= 0)) && (pane < 4))
     {
         int corner_1 = spvSMod(int(gl_VertexIndex), 3);
         out.uv = float2(float(corner_1 > 0), float(corner_1 == 2));
@@ -838,20 +851,20 @@ vertex rpc_main_out rpc_main(rpc_main_in in [[stage_in]], constant Frame& _147 [
         out.tint.w = float(25 + (pane & 1)) / 255.0;
         float3 cornerCell = floor(in.vertexPosition + float3(0.37000000476837158203125)) + round(_254.model[3].xyz + float3(_147.origin));
         float key = mod(dot(cornerCell, float3(432.0, 137.0, 581.0)), 1021.0);
-        float2 _2172;
+        float2 _2190;
         if (corner_1 == 0)
         {
-            _2172 = float2(key, 1.0);
+            _2190 = float2(key, 1.0);
         }
         else
         {
-            _2172 = float2(0.0);
+            _2190 = float2(0.0);
         }
-        out.secondary = _2172;
+        out.secondary = _2190;
     }
     float4 param_19 = _147.viewProjection * float4(point, 1.0);
-    float4 _2192 = clipPosition(param_19, _147);
-    out.gl_Position = _2192;
+    float4 _2210 = clipPosition(param_19, _147);
+    out.gl_Position = _2210;
     float3 param_20 = point;
     out.gl_ClipDistance[0] = mirrorDistance(param_20, _147);
     out.gl_ClipDistance_0 = out.gl_ClipDistance[0];

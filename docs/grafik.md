@@ -375,6 +375,14 @@ end}}
 
 `jet` nimmt Düse, Geschwindigkeit in m/s und die Höhe des Wasserspiegels und gibt die Stelle zurück, an der der Strahl landet. Das Ergebnis ist ein unbewegtes Netz, [drops.glsl](../shaders/drops.glsl) bewegt es allein aus der Uhrzeit, [fountain.glsl](../shaders/fountain.glsl) malt es. Es ist nur im Umkreis von 85 m geladen. Auf dem Alten Markt speisen vier Strahlen das Becken unter dem [Bronzeschiff](../games/linden/scenery/city/fountain.lua). Der Brunnen im Ravenmere Park steht in [fountain.lua](../games/linden/klint/park/fountain.lua), dort laufen auch zwei Schalen über. Dessen Wasser kostete bei 2.560 × 1.600 Pixeln aus der Nähe tags 1,2 ms und nachts 0,6 ms, gemessen auf einem Rechner, der nebenbei ausgelastet war. Der Test [`fountain`](../tests/fountain.lua) prüft das Bild, `test fountains` Bahnen und Nachladen.
 
+### Nasse und schmutzige Fahrzeuge
+
+Mit **O → Welt → Nasse und schmutzige Autos** liegen Regen und Schmutz auf Karosserien und Rädern. Woher die Werte kommen, steht unter [Schmutz und Nässe](unfallschaeden.md#schmutz-und-nässe). Der Client gibt sie mit `renderer:weathered(nässe, schmutz, tempo)` vor dem Zeichnen mit. Sie reisen in der freien vierten Zeile der Modellmatrix, kein Mesh entsteht neu.
+
+Die Muster hängen am Ort auf der Karosserie und an der gemeinsamen Uhr, deshalb sehen alle dieselben Tropfen. Einzelne Tropfen verschwinden, bevor sie kleiner als ein Bildpunkt werden. Weiter weg bleiben die dunklen Streifen des Wasserfilms und der Schmutz.
+
+Gemessen bei 2.560 × 1.600 Pixeln mit stark gedrosselter GPU, abwechselnd mit und ohne den Effekt: Ein nasses Auto direkt vor der Kamera (`auto-nachtregen`) erhöhte die Bildzeit von 82,8 auf 87,2 ms, also um gut 5 Prozent. Am Tag (`lack-tag`) waren es 41,7 statt 40,2 ms. Trockene, saubere Fahrzeuge überspringen die Rechnung.
+
 ### Spuren am Boden
 
 Mit **O → Welt → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
@@ -550,6 +558,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `puffs` prüft, dass Wolken hinter Fahrzeugen vergehen, mit dem Wind ziehen, in Pfützen dichter sind, das Licht von Laternen, Scheinwerfern und Rücklichtern annehmen, die Kamera nicht blenden und mit TAA keine Spur hinterlassen.
 - `tracks` prüft, dass Abdrücke auf Boden und Stufen liegen, nicht auf Wänden und Pfosten, dass Mulden Licht und Schatten haben, nasse Tritte trocknen und Brandung und Regen sie löschen.
 - `chipped` prüft, dass Stein und Ziegel an Kanten Stücke verlieren, Holz wenig, Lack und runde Säulen nichts, dass die Flächen dazwischen und der Boden gleich bleiben und dass der Schaden beim Vorbeigehen an seinem Ort bleibt. Entlang feiner Fugen dürfen keine schwarzen Punkte stehen.
+- `bodywork` prüft, dass Regen und Schmutz außen liegen und nicht im Innenraum, dass Wasser läuft und auf trocknendem Lack stehen bleibt, dass Schrift lesbar bleibt und aus 30 m nichts flimmert.
 - `penumbra` prüft, dass der Schatten eines Bretts mit dessen Höhe weicher wird, dicht darunter scharf bleibt, ohne Ringe verläuft und beim Wechsel der Schattenlage gleich breit bleibt.
 - `window_light` prüft, dass ein beleuchtetes Fenster den Boden davor in seiner Farbe erhellt, nicht aber hinter der Wand, am Tag oder neben einer dunklen Scheibe, und dass sich beim Gehen nichts ändert.
 - `twilight` prüft, dass der Abend ohne Sprung dunkler wird, die blaue Stunde blau ist, der Mond Schatten wirft und Wolken ihn verdecken.

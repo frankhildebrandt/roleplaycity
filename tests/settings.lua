@@ -335,6 +335,11 @@ local beforeWindows = Options.read(Options.pack(beforePenumbra):sub(1, 53))
 assert(beforeWindows.penumbra == 1 and Options.graphics(beforeWindows).film.windows)
 beforeWindows.windows = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeWindows))).film.windows and low50.windows == 1)
+-- So does the rain on every car.
+local beforeGrime = Options.read(Options.pack(beforeWindows):sub(1, 54))
+assert(beforeGrime.windows == 1 and Options.graphics(beforeGrime).grime)
+beforeGrime.grime = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeGrime))).grime and low50.grime == 1)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

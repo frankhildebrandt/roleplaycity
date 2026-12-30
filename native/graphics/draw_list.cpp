@@ -38,6 +38,7 @@ namespace rpc {
 void DrawList::begin(const Matrix& clip, Vector3 center, DepthRange depth) {
     frustum = Frustum(clip, depth);
     origin = center;
+    weathered = {};
     clear();
     panes.clear();
 }
@@ -65,10 +66,13 @@ void DrawList::add(const Geometry& geometry, Matrix model) {
     const Sphere bounds{Vector3Transform(geometry.bounds().center, model), geometry.bounds().radius};
     if (!frustum.contains(bounds)) return;
     items.push_back({bounds, reach(bounds), &geometry.mesh(), nullptr, models.size(), 1});
+    model.m7 = weathered.x;
+    model.m11 = weathered.y;
+    model.m15 = weathered.z;
     models.push_back(model);
 }
 
-// The affine transform uses only xyz. Its spare fourth row carries a signed LOD threshold.
+// The affine transform uses only xyz. Its spare fourth row carries a signed LOD threshold, then water, dirt and speed.
 void DrawList::transition(const Geometry& geometry, float x, float z, float mask) {
     auto model = MatrixTranslate(x, 0, z);
     model.m3 = mask;

@@ -20,6 +20,6 @@ return function(ui,sim,me)
     assert(math.abs(car.y-old.y)<0.35 and not Collision.blocked(world.vehicles,car,car.x,car.y,car.z,car.yaw),
         "Der Mietwagen braucht auf der neuen Karte einen freien Stellplatz")
     require("games.linden.vehicles.tuning").apply(car,old.code)
-    car.energy,car.damage,car.dents,car.wheel = old.energy,old.damage,old.dents,old.wheel
+    car.energy,car.damage,car.dents,car.dirt,car.wheel = old.energy,old.damage,old.dents,old.dirt,old.wheel
     car.driver,car.keeper,me.rental = driving and me.id or nil,me,car
 end
