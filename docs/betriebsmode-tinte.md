@@ -67,7 +67,7 @@ klicke in der Rückenansicht links neben die Wirbelsäule. Die acht Tinten, Mehr
 Schwarzweiß lassen sich mit 5 bis 100 Prozent Deckkraft in Fünferschritten kombinieren.
 **V** zeigt, was die Kleidung verdeckt. **Z** nimmt den letzten Entwurfsschritt zurück.
 **Jetzt stechen** speichert eine Schicht. Die zwölf Fundstücke sind Einzelmotive.
-Die 16 [Rundumbänder](tattoo-umlauf.md) bleiben separat wählbar.
+Die 24 [Rundumbänder](tattoo-umlauf.md) bleiben separat wählbar.
 
 ## Bauen und prüfen
 

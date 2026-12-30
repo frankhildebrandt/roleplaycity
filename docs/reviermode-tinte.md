@@ -81,7 +81,8 @@ Die [120 Vorschauen](../assets/characters/ink/revier-swatches.png) folgen je Tin
 des [Lua-Katalogs](../games/linden/tattoos/revier.lua). Client und Server brauchen denselben Stand.
 Die IDs 1 bis 308, die 48 alten Hautregionen und die 14 Byte je zusätzlicher Schicht bleiben
 erhalten. Bestehende Spielstände brauchen keine Umwandlung. ID 320 belegt den letzten Platz
-der fünften 64er-Gruppe. Ab 321 reicht die bisherige Kodierung nicht mehr für alle zehn Tinten.
+der fünften 64er-Gruppe. Ab 321 zählt das
+Winkelpaar einen [weiteren Block](tattoo-umlauf.md#freie-schichten) mit.
 
 Im Projektstamm mit Python, Pillow ab 11.3 und einem aktuellen Client- und Server-Build ausführen.
 Die Bildtafeln brauchen eine lokale Schrift, der Studiotest einen Grafikkontext.

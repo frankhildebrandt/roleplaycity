@@ -42,7 +42,7 @@ function Gallery.browser(self, l, fonts, accent)
         sample(self,area,id,mark,accent,space)
         label(fonts.bold,group.name,area.cx,area.y+area.h-space/2-1,text,dark,area.w-7,"center")
     end
-    label(fonts.bold,"Rundum · 16 Bänder",l.x,598*l.scale,text+2,accent,l.size)
+    label(fonts.bold,"Rundum · "..#Catalog.bands.." Bänder",l.x,598*l.scale,text+2,accent,l.size)
     for i, area in ipairs(l.bands) do
         local id = Catalog.bands[i]
         sample(self,area,id,self.design.wrap and self.design.motif == id,accent)

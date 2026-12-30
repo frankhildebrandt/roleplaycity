@@ -207,9 +207,9 @@ for body, name in ipairs({"Otto", "Jule"}) do
     visit(buyer, body)
     visit(peer, body)
     peer.x = peer.x+1
-    for id = 265, 320 do
+    for id = 265, 380 do
         local layer = Layer.encode({body=body, face=body == 1 and 41051 or 41451, u=274, v=3203,
-            motif=id, size=Catalog.sizes[id], angle=id, dye=1+id%10, strength=5+5*(id%20)})
+            motif=id, size=Catalog.sizes[id], angle=id%360, dye=1+id%10, strength=5+5*(id%20)})
         expected[#expected+1] = layer
         local action = buyer.book.token .. " " .. buyer.book.count .. " " .. body .. " " .. layer
         edit(buyer, action, "saved")
@@ -221,11 +221,11 @@ for body, name in ipairs({"Otto", "Jule"}) do
             assert(buyer.book.base == all and table.concat(buyer.book.pages) == table.concat(expected))
             visit(buyer, body)
         end
-        if id == 320 then edit(buyer, action, "stale") end
+        if id == 380 then edit(buyer, action, "stale") end
     end
     sim.service:update()
     local visible = ready(clients[2], 1)
-    assert(visible.base == all and visible.count == 56 and clients[2].streams[1].check == buyer.book.sum)
+    assert(visible.base == all and visible.count == 116 and clients[2].streams[1].check == buyer.book.sum)
     sim:leave(1)
     local restored = join(1, name).book
     assert(restored.base == all and table.concat(restored.pages) == table.concat(expected))

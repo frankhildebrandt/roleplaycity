@@ -112,5 +112,5 @@ int main() {
     fixture::strength(1);
     fixture::strength(2);
     std::puts(
-        "PASS 320 designs, 16 bands, 8 mip levels, 20 strengths, 360 rays, both bodies, replay and fallback");
+        "PASS 380 designs, 24 bands, 8 and 9 mip levels, 20 strengths, 360 rays, both bodies, replay and fallback");
 }

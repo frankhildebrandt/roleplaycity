@@ -40,7 +40,7 @@ function Layout.new(studio)
             layout.groups[i] = row(66+math.floor((i-1)/columns)*step, step-5, 1+(i-1)%columns, columns)
         end
         for i = 1, #Catalog.bands do
-            layout.bands[i] = row(i <= 8 and 619 or 671, 47, 1+(i-1)%8, 8, 3)
+            layout.bands[i] = row(i <= 12 and 619 or 671, 47, 1+(i-1)%12, 12, 3)
         end
         layout.close = row(741,45)
         return layout
