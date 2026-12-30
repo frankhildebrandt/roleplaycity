@@ -32,7 +32,8 @@ def panel(m, artwork, wide):
             m.box(FRAME, (0, y, z), (w-2*rim, rim*.5-.002, rim), .002)
             if m.fine:
                 for side in (-1, 1):
-                    m.disc(BOLT, (side*x, front+.001, z), rim*.21, .002, "+y", 8)
+                    m.disc(BOLT, (side*x, front+.0015, z), rim*.22, .001, "+y", 12)
+                    m.box(BACK, (side*x, front+.0005, z), (rim*.29, .001, rim*.06), turn=(0, 32, 0))
 
 
 def main():

@@ -9,6 +9,35 @@ void require(bool ok) {
     if (!ok) throw std::runtime_error("Incorrect camera projection");
 }
 
+// Run the shader's own float arithmetic against a double-precision world projection.
+using vec3 = Vector3;
+vec3 floor(vec3 v) { return {std::floor(v.x), std::floor(v.y), std::floor(v.z)}; }
+float fract(float v) { return v - std::floor(v); }
+vec3 fract(vec3 v) { return {fract(v.x), fract(v.y), fract(v.z)}; }
+float dot(vec3 a, vec3 b) { return Vector3DotProduct(a, b); }
+#include "../shaders/tile.glsl"
+
+// Cross anchor boundaries in both directions on the floor, vertical walls and sloping roofs.
+void materialProjection() {
+    const vec3 axes[] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {31, 0, 511}, {-511, 0, 31}, {2, -3, 5}};
+    for (float sign : {-1.f, 1.f}) {
+        const double x = sign * 768.393, y = 127.287, z = sign * 12672.823;
+        for (auto direction : axes) {
+            for (float scale : {0.053f, 0.13f, 0.42f, 0.62f, 0.8f, 3.1f, 4.3f}) {
+                const auto axis = Vector3Normalize(direction) * scale;
+                const auto expected = x * axis.x + y * axis.y + z * axis.z;
+                for (int step = -256; step <= 256; ++step) {
+                    const float t = step / 128.f;
+                    const vec3 eye{sign * (768 + t), 128 - t, sign * (12672 + t)};
+                    const float uv = tiled(axis, eye, rpc::relativeTo(eye, x, y, z));
+                    const auto error = std::remainder(uv - expected, 1.0);
+                    require(std::abs(error) * 2048 < (scale > 1 ? 0.25 : 0.10));
+                }
+            }
+        }
+    }
+}
+
 // Project eye-space distances, then apply the same inverse as the GPU lens.
 void range(double nearPlane, double farPlane) {
     const auto p = rpc::reversedPerspective(1.0, 1.6, nearPlane, farPlane);
@@ -51,6 +80,7 @@ void tracking() {
 } // namespace
 
 int main() {
+    materialProjection();
     tracking();
     range(0.12, 7000);
     range(0.01, 1000);

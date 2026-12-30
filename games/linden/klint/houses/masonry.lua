@@ -46,29 +46,42 @@ function Masonry.scheme(b)
     return list[math.floor(b.seed/23)%#list+1]
 end
 
--- Pronounced shadow lines and piers wrap all four elevations, including the alley.
-function Masonry.relief(face, top, count, gap, scheme)
+-- The front and rear cover both corners. Butt the shorter returns against
+-- their inside edges. Paired plots have just 34 cm between wall planes.
+function Masonry.band(face, side, y, height, inset, projection, slim, color)
     local k, z = face.kit, face.offset
-    local s, w = z>0 and 1 or -1, 2*face.half
+    local flank = k.b.w < 18 and slim or projection
+    local width = 2*(face.half+(side and -inset or flank))
+    local out = side and flank or projection
+    k:box(0,y,z+(z>0 and 1 or -1)*(out-inset)/2,width,height,out+inset,color)
+end
+
+-- Pronounced shadow lines and piers wrap all four elevations, including the alley.
+function Masonry.relief(face, top, count, gap, scheme, side)
+    local k, z = face.kit, face.offset
+    local s = z>0 and 1 or -1
+    local shallow = side and k.b.w < 18
     local rise = top-4.12
     if scheme.piers then
+        local corner = face.half-(side and 0.38 or 0.25)
         for i=0,count do
             local endBay = i==0 or i==count
             if endBay or i%scheme.piers==0 then
-                local x = endBay and (i==0 and -1 or 1)*(face.half-0.25) or (i-count/2)*gap
-                k:box(x,4.12+rise/2,z+s*0.06,endBay and 0.49 or 0.39,rise,0.37,scheme.frame)
-                k:box(x,top-0.51,z+s*0.14,0.62,0.46,0.42,scheme.trim)
+                local x = endBay and (i==0 and -1 or 1)*corner or (i-count/2)*gap
+                k:box(x,4.12+rise/2,z+s*0.06,endBay and 0.49 or 0.39,rise,shallow and 0.14 or 0.37,scheme.frame)
+                k:box(x,top-0.51,z+s*(shallow and 0.06 or 0.14),0.62,0.46,shallow and 0.18 or 0.42,scheme.trim)
             end
         end
     end
-    k:box(0,top-0.19,z+s*0.11,w+0.57,0.33,0.51,scheme.trim)
-    k:box(0,top-0.42,z+s*0.08,w+0.42,0.13,0.43,scheme.frame)
-    k:box(0,3.8,z+s*0.065,w+0.32,0.17,0.39,scheme.frame)
+    Masonry.band(face,side,top-0.19,0.33,0.145,0.365,0.16,scheme.trim)
+    Masonry.band(face,side,top-0.42,0.13,0.12,0.295,0.135,scheme.frame)
+    Masonry.band(face,side,3.8,0.17,0.12,0.25,0.14,scheme.frame)
     if k.detail>0 then return end
     local pipe = face.half-0.69
-    k:box(pipe,top/2,z+s*0.16,0.113,top-0.5,0.135,iron)
+    local drain = z+s*(shallow and 0.07 or 0.16)
+    k:box(pipe,top/2,drain,0.113,top-0.5,0.135,iron)
     for y=0.76,math.min(19,top-0.5),3 do
-        k:box(pipe,y,z+s*0.16,0.176,0.077,0.19,bronze)
+        k:box(pipe,y,drain,0.176,0.077,0.19,bronze)
     end
 end
 

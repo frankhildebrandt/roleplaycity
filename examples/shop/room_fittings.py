@@ -2,6 +2,7 @@
 
 from PIL import Image, ImageDraw
 
+from finishes import grain
 from lettering import gull, sailboat, text, waves
 from model import BLUE, BRASS, CREAM, FOAM, GOLD, NAVY, OAK, SEA, WHITE
 from pictures import print_frame
@@ -14,13 +15,14 @@ def door(m, office):
     d.rounded_rectangle((7, 7, 424, 168), 22, outline=BRASS, width=5)
     text(d, 216, 88, name, 111, NAVY, "sans", 360)
     m.paint("emaille", image)
-    m.box(finish, (0, 0, 1.207), (1.398, .068, 2.384))
+    m.paint("timber", grain(finish, vertical=True, width=256))
+    m.eased(finish, (0, 0, 1.207), (1.398, .068, 2.384), .011)
     m.solid("blatt", (0, 0, 1.204), (1.24, .107, 2.402))
     for sign in (-1, 1):
         turn = (0, 0, 180 if sign > 0 else 0)
         for z, h in ((.456, .584), (1.609, 1.292)):
             m.box(inset, (0, sign * .034, z), (1.138, .013, h), "detail")
-            m.box(finish, (0, sign * .04, z), (1.078, .015, h - .059), "detail")
+            m.box("timber", (0, sign * .04, z), (1.078, .015, h - .059), "detail")
             for x in (-.356, -.178, 0, .178, .356):
                 m.box(inset, (x, sign * .048, z), (.009, .006, h - .061), "fine")
         m.box(NAVY, (0, sign * .052, 1.64), (.74, .022, .328), "detail", edge=.01)
@@ -32,7 +34,8 @@ def door(m, office):
             m.disc(CREAM, (side * .604, sign * .057, z), .009, .01, "fine", "y", 8)
     for x in (-.476, .476):
         m.box(BRASS, (x, 0, 2.389), (.081, .101, .141), "fine")
-        m.disc(NAVY, (x, -.054, 2.379), .036, .02, "fine", "y")
+        m.disc(NAVY, (x, -.054, 2.379), .036, .02, "fine", "y", 16)
+        m.disc(GOLD, (x, -.064, 2.379), .012, .006, "fine", "y")
 
 
 def wayfinder(m):
@@ -71,11 +74,16 @@ def poster(m):
 
 
 def bin_with_pedal(m):
-    m.disc(SEA, (0, 0, .201), .153, .38, sides=16)
+    m.lathe(SEA, (0, 0, 0), [(.14, .011), (.153, .361), (.153, .382)], "fine", sides=24)
+    m.disc(SEA, (0, 0, .201), .153, .38, "plain", sides=10)
     m.disc(NAVY, (0, 0, .037), .161, .065, "detail", sides=16)
-    m.disc(NAVY, (0, 0, .387), .158, .031, "detail", sides=16)
-    m.disc(CREAM, (0, 0, .417), .166, .049, "detail", sides=16)
+    m.disc(NAVY, (0, 0, .387), .161, .031, "detail", sides=20)
+    m.lathe(CREAM, (0, 0, 0), [(.166, .393), (.166, .413), (.161, .426),
+                               (.141, .437), (.09, .442)], "fine", sides=24)
+    m.disc(CREAM, (0, 0, .417), .166, .049, "mid", sides=12)
     m.box(NAVY, (0, -.172, .028), (.092, .106, .03), "fine", edge=.012)
-    m.box(BRASS, (0, -.18, .044), (.084, .072, .01), "fine")
+    m.box(BRASS, (0, -.18, .044), (.084, .072, .01), "fine", edge=.004)
+    for y in (-.208, -.195, -.182):
+        m.box(BLUE, (0, y, .049), (.064, .004, .002), "fine")
     m.box(BLUE, (0, .15, .216), (.067, .055, .416), "fine")
     m.box(BRASS, (0, .15, .423), (.093, .052, .044), "fine")

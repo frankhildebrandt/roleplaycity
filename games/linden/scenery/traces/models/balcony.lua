@@ -1,3 +1,4 @@
+local bevel = require("games.linden.scenery.city.bevel")
 local P = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
@@ -27,12 +28,14 @@ end
 
 function M.klappstuhl(k)
     for s = -1, 1, 2 do
-        k:rod(s*0.203,0.012,-0.209, s*0.203,0.437,0.194, 0.016,C.iron)
+        k:rod(s*0.172,0.012,-0.209,s*0.172,0.437,0.194,0.016,C.iron,6)
+        k:rod(s*0.151,0.239,0.006,s*0.224,0.239,0.006,0.012,C.zinc,6)
+        k:box(s*0.183,0.422,0,0.028,0.027,0.368,C.iron)
         k:rod(s*0.203,0.012,0.209, s*0.203,0.437,-0.17, 0.016,C.iron)
         k:rod(s*0.203,0.437,-0.17, s*0.203,0.872,-0.219, 0.016,C.iron)
     end
-    for i = -1, 1 do k:box(0,0.453,0.125*i, 0.427,0.037,0.114,C.teal) end
-    for i = 0, 1 do k:box(0,0.702+0.129*i,-0.198-i*0.016, 0.431,0.109,0.034,C.mint) end
+    for i = -1, 1 do bevel(k,0,0.453,0.125*i,0.427,0.037,0.114,C.teal,0.005) end
+    for i = 0, 1 do bevel(k,0,0.702+0.129*i,-0.179-i*0.016,0.431,0.109,0.034,C.mint,0.005) end
 end
 
 function M.liegekissen(k)
@@ -128,7 +131,11 @@ function M.drahtstuhl(k)
         k:cord(0.014,C.cream,{s*0.169,0.429,-0.177, s*0.169,0.014,-0.162,
                s*0.169,0.014,0.177, s*0.169,0.429,0.177})
     end
-    k:box(0,0.444,0, 0.401,0.03,0.394,C.yellow)
+    bevel(k,0,0.444,0,0.401,0.03,0.394,C.yellow,0.018,0.008,true)
+    for s=-1,1,2 do
+        k:rod(-0.169,0.422,s*0.176,0.169,0.422,s*0.176,0.013,C.cream,6)
+        k:rod(-0.18,0.671+s*0.074,-0.183,0.18,0.671+s*0.074,-0.183,0.008,C.cream,6)
+    end
     Parts.handle(k,0,0.445,-0.173,0.371,0.374,0.017,C.cream)
     for i = -2, 2 do k:rod(i*0.063,0.45,-0.173, i*0.063,0.82,-0.173, 0.009,C.cream,4) end
 end

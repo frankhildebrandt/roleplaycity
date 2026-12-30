@@ -82,7 +82,17 @@ def case(m):
 def rug(m):
     body = m.box(INK, (0, 0, .004), (3.2, 2.4, .008), .003)
     m.top(body, carpet)
-    if m.near:
+    if m.fine:
+        for side in (-1, 1):
+            for i in range(48):
+                y = (i-23.5)*.049
+                end = side*(1.638+.006*sin(4*i))
+                fringe = [(side*1.599, y-.021, .004), (end, y-.017, .001),
+                          (end, y+.014, .001), (side*1.599, y+.021, .004)]
+                if side < 0:
+                    fringe.reverse()
+                m.put(ASH if i%3 else HONEY, gw.mesh(fringe, [(0, 1, 2), (0, 2, 3)]))
+    elif m.near:
         for side in (-1, 1):
             m.box(ASH, (1.62*side, 0, .0025), (.04, 2.34, .005))
 

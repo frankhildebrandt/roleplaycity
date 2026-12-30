@@ -1,4 +1,5 @@
 local Kit = require("games.linden.scenery.buildings.kit")
+local Rooms = require("games.linden.klint.window_rooms")
 local M = require("games.linden.scenery.materials")
 local brass,rail = M.iron+0xb1905d,M.pane+0x9db8bc
 
@@ -11,7 +12,7 @@ local function windows(k,b,w,z,seed)
     for i=1,n do
         local x = (i-(n+1)/2)*span
         local id = (seed+17*i)%23
-        local color = id<6 and p.lit or id==8 and p.wood or p.glass
+        local color = id==8 and p.wood or Rooms.tint(Rooms.plan(b),seed+i)
         k:panel(x,1.56,z,span,2.95,color)
         k:box(x-span/2,1.56,z,0.082,2.96,0.125,p.metal)
     end
@@ -21,7 +22,7 @@ local function pavilion(k,b,w,d,seed)
     local p = b.palette
     k:box(0,0.065,0,w,0.14,d,p.metal)
     if k.detail>1 then
-        k:box(0,1.55,0,w,3,d,p.glass)
+        k:box(0,1.5925,0,w,2.915,d,p.glass)
     else
         for i=0,3 do
             local side = i%2==1

@@ -30,6 +30,7 @@ local function build(objects, target)
     local function light(item, height, forward, radius, color, power, open, side)
         local lamp = beside(item, height, forward, side or 0)
         lamp.radius, lamp.color, lamp.power, lamp.open = radius, color, power, open
+        lamp.fire = item.shape.id == "fishery_raeucherhof" or item.shape.id == "fishery_fassofen"
         lamps[#lamps + 1] = lamp
     end
     local function vent(item, height, forward, side, color, power, breadth)

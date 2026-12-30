@@ -56,7 +56,7 @@ local function endPanels(p, sign)
         if hood then join(hood, top) end
         belt, hood = high, top
     end
-    local steps = p.near and (s.estate and 4 or 7) or 2
+    local steps = p.near and 7 or 2
     local radius = s.estate and 0.145 or 0.181
     for i = 0, steps do
         local angle = i*math.pi/(2*steps)
@@ -87,6 +87,10 @@ return function(p)
     p:join(rocker(s,s.width,-span,s.ridge,0), rocker(s,s.width,span,s.ridge,0), p.paint)
     arch(p, -s.axle)
     arch(p, s.axle)
-    p.g:box(0,s.seatY+0.183,0, 2*(s.track-s.radius),0.047,2*(s.rearZ-0.08),liner)
-    p.g:box(0,s.seatY+0.177,0, 2*(s.width-0.04),0.035,2*s.footwell,dark)
+    -- Fit the two footwells beside the central pan so the underside has a single skin.
+    local inner, outer = s.track-s.radius, s.width-0.04
+    p.g:box(0,s.seatY+0.183,0, 2*inner,0.047,2*(s.rearZ-0.08),liner)
+    for side = -1, 1, 2 do
+        p.g:box(side*(inner+outer)/2,s.floorY-0.035/2,0, outer-inner,0.035,2*s.footwell,dark)
+    end
 end

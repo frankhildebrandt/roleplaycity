@@ -21,7 +21,7 @@ local function windows(k,n,north)
 end
 
 local function dispatch(k)
-    k:box(0,7.15,0,18,14.3,12,brick)
+    k:box(0,7.47,0,18,13.46,12,brick)
     k:box(0,0.37,0,18.19,0.74,12.15,stone)
     k:box(0,14.29,0,18.66,0.39,12.54,stone)
     k:box(0,14.6,0,18.13,0.25,12.14,M.roof+0x323838)

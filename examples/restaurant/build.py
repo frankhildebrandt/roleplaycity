@@ -9,6 +9,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from objects.import_asset import import_asset
 from export import source
+from finishes import FINISHES
 from model import Model
 from recipes import RECIPES
 
@@ -18,7 +19,7 @@ def build(name, work, output):
     for level in levels:
         RECIPES[name](level)
     path = work / f"{name}.glb"
-    path.write_bytes(source(levels))
+    path.write_bytes(source(levels, FINISHES))
     asset = import_asset(path, name, output)
     counts = [level["triangles"] for level in asset.levels]
     print(f"{name:28} {len(asset.model) / 1024:7.1f} KiB   "

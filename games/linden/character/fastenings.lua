@@ -36,6 +36,10 @@ local coats = {
     [142] = {73, 482}, [143] = zip(487), [144] = zip(377), [145] = zip(433),
 }
 
+for cut, pattern in pairs(require("games.linden.character.klint_coats")) do
+    coats[cut] = pattern.fastening
+end
+
 return function(slot, cut)
     if slot == "jacket" then return classics[cut] end
     if slot == "coat" then return coats[cut] end

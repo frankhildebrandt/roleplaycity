@@ -16,7 +16,7 @@ local function street(site,x,z,u,v)
     for i=1,count do
         local t = (i-0.5)/count
         local a,b = x+t*dx,z+t*dz
-        local p = {index=i,length=length/count,clear=i>1 and i<count,worn=true}
+        local p = {x=a,z=b,index=i,length=length/count,clear=i>1 and i<count,worn=true}
         if p.clear and i%2==0 then
             p.lamp,p.shift=-1,0
             site.solid(a+4.74*dz/length,b-4.74*dx/length,0.36,0.36,5.75)
@@ -24,7 +24,6 @@ local function street(site,x,z,u,v)
         end
         site.part(Surface.draw,a,b,angle,p)
     end
-    site.part(Surface.corner,x,z,0)
 end
 
 local function yard(k,w,d)

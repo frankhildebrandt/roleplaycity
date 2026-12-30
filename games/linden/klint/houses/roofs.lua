@@ -4,7 +4,7 @@ local brick, timber = M.exterior(M.brick)+0x69382e, M.exterior(M.planks)+0x63463
 
 local function cistern(k, b)
     local x, y, z = -b.w*0.24, b.h, b.d*0.18
-    local sides = k.detail < 2 and 12 or 7
+    local sides = k.detail == 0 and 28 or k.detail == 1 and 16 or 8
     k:tube(x,y+2,z, x,y+5.9,z, 1.77,1.77,sides,timber)
     k:tube(x,y+5.9,z, x,y+7.13,z, 1.93,0,sides,zinc)
     if k.detail > 1 then
@@ -28,13 +28,14 @@ end
 local function chimney(k, b)
     local x, z = -b.w/4, -b.d/4
     local y = b.h+14+b.seed%17
-    k:tube(x,b.h,z, x,y,z, 1.9,1.15,10,brick)
-    k:tube(x,y,z, x,y+1.1,z, 1.24,1.24,10,iron)
+    local sides = k.detail == 0 and 24 or 10
+    k:tube(x,b.h,z, x,y,z, 1.9,1.15,sides,brick)
+    k:tube(x,y,z, x,y+1.1,z, 1.24,1.24,sides,iron)
     if k.detail > 1 then return end
     for i = 1, 3 do
         local h = b.h+(y-b.h)*i/4
         local r = 1.97-i*0.1875
-        k:tube(x,h,z, x,h+0.24,z, r,r,10,iron)
+        k:tube(x,h,z, x,h+0.24,z, r,r,sides,iron)
     end
     k:box(x,y+1.21,z, 0.19,0.24,0.19, 0x01e34330)
 end
@@ -53,12 +54,13 @@ return function(k, b, color)
     k:box(x,y+1.25,z, 4.2,2.5,5, color)
     if k.detail > 1 then return end
     k:box(x,y+2.58,z, 4.5,0.16,5.3, iron)
-    k:box(x,y+1.09,z+2.54, 1.23,2.18,0.18, zinc)
+    k:box(x,y+1.09,z+2.565, 1.23,2.18,0.13, zinc)
+    local vent = b.w < 18 and 2.8 or 3
     for i = 0, b.seed%3 do
         local u = x+i*2.7-2.7
-        k:box(u,y+0.68,3, 2.24,1.36,2.45, zinc)
-        k:tube(u,y+1.36,3, u,y+1.47,3, 0.83,0.83,8,iron)
-        k:panel(u,y+0.76,4.24, 1.87,0.78, iron)
+        k:box(u,y+0.68,vent, 2.24,1.36,2.45, zinc)
+        k:tube(u,y+1.36,vent, u,y+1.47,vent, 0.83,0.83,k.detail==0 and 20 or 8,iron)
+        k:panel(u,y+0.76,vent+1.24, 1.87,0.78, iron)
     end
     if b.seed%3 == 0 then
         k:box(x,y+5,z, 0.065,5.1,0.065, zinc)

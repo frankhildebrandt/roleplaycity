@@ -3,6 +3,7 @@ local Fabrics = require("games.linden.character.fabrics")
 local Pieces = require("games.linden.character.separates")
 local Tailoring = require("games.linden.character.tailoring")
 local models = require("games.linden.brands.collections").coats.models
+local klint = require("games.linden.character.klint_coats")
 local Coats = {}
 local bodies = {"male", "female"}
 local rigs = {}
@@ -86,6 +87,14 @@ for _, cut in ipairs({54, 55, 56, 60, 61, 62, 63, 67, 69, 70, 71, 74, 78, 81, 85
                       105, 110, 113, 114, 115, 118, 122, 124, 125, 127, 131, 133, 134, 144, 145}) do
     short[cut] = true
 end
+for _, item in ipairs(require("games.linden.editor.klint.outer")) do
+    local cut = item[3].coat
+    local pattern = klint[cut]
+    Coats.names[cut] = item[1]
+    hoods[cut], raised[cut] = pattern.hood, pattern.raised
+    sleeves[cut], short[cut] = pattern.sleeve, pattern.short
+end
+
 -- The second angle keeps resting hands outside a flared skirt until the wearer sits down.
 function Coats.runRoom(look)
     local cut = look and look.coat
@@ -102,13 +111,15 @@ function Coats.fit(look, add, parts, targets, animated, lowerSkin)
     if cut == 1 or not Coats.names[cut] then return end
     local closed = Coats.closed[cut]
     if not closed and cut <= 22 then return Tailoring.outer(look, add, "coat") end
-    local pack = models[cut] and models[cut].pack or (not closed and "open")
+    local model = models[cut] or klint[cut]
+    local pack = model and model.pack or (not closed and "open")
     local library = (pack and "coats-" .. pack .. "-" or "coats-") .. body
     rigs[library] = rigs[library] or Rig.new("assets/characters/" .. library .. ".glb")
     local rig, shape = rigs[library], look.build .. look.fitness
     local piece = (closed and "coat" or "openCoat") .. cut
     local coat = add(piece, Fabrics.texture, 15, Fabrics.palette[look.coatColor or 1], shape, rig)
     coat.variant = look.coatPrint or 1
+    if model and model.finish then coat.variant = coat.variant + Fabrics.finish[model.finish] end
     if cut == 116 or cut == 131 or cut == 138 then coat.variant = coat.variant + Fabrics.finish.satin end
     if cut == 125 or cut == 140 then coat.variant = coat.variant + Fabrics.finish.velvet end
     if not closed then return end

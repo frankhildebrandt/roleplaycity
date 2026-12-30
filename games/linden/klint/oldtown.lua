@@ -1,3 +1,4 @@
+local Projects = require("games.linden.klint.projects")
 local Buckets = require("engine.world.buckets")
 local Frame = require("games.linden.scenery.city.frame")
 local Kit = require("games.linden.scenery.buildings.kit")
@@ -17,7 +18,7 @@ function Old.populate(cell)
     local list = bins:at(cell.x+24,cell.z+24)
     if not list then return end
     for _, b in ipairs(list) do
-        cell.solids[#cell.solids+1] = b
+        if not Projects.claim(b) and not b.interior then cell.solids[#cell.solids+1] = b end
         local x,z = b.x-cell.x,b.z-cell.z
         if x >= -24 and x < 24 and z >= -24 and z < 24 then
             cell.oldtown = cell.oldtown or {}
@@ -29,20 +30,22 @@ end
 function Old.draw(g,cell,detail)
     if not cell.oldtown then return end
     for _, b in ipairs(cell.oldtown) do
-        local k = Frame.new(g,detail == 3 and horizon or cell,b,detail)
-        k.b, k.panel = b, Kit.panel
-        local first = g:vertexCount()
-        draw(k,b)
-        if b.plaque and detail<2 then Stoop.draw(k,b) end
-        if detail < 2 then g:wallUV(first,k.x,k.y,k.z,b.w,b.d) end
+        if not b.rebuilt then
+            local k = Frame.new(g,detail == 3 and horizon or cell,b,detail)
+            k.b, k.panel = b, Kit.panel
+            local first = g:vertexCount()
+            draw(k,b)
+            if b.plaque and detail<2 then Stoop.draw(k,b) end
+            if detail < 2 then g:wallUV(first,k.x,k.y,k.z,b.w,b.d) end
+        end
     end
 end
 
 function Old.label(fonts,cell)
     if not cell.oldtown then return end
     for _, b in ipairs(cell.oldtown) do
-        if b.plaque then Stoop.label(fonts,b) end
-        if b.shop then Shops.label(fonts,b) end
+        if not b.rebuilt and b.plaque then Stoop.label(fonts,b) end
+        if not b.rebuilt and b.shop then Shops.label(fonts,b) end
     end
 end
 

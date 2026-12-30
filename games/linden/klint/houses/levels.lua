@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Masonry = require("games.linden.klint.houses.masonry")
 local Frame = require("games.linden.scenery.buildings.coastline.frame")
 local iron, zinc = M.iron+0x2d3132, M.iron+0x666456
 local stone = M.exterior(M.concrete)+0xa49a86
@@ -38,7 +39,7 @@ local function balcony(k, x, y, z, w, grand)
     if grand then
         for i = -5, 5 do k:box(x+i*w/10.25,y+0.56,z+1.21, 0.047,0.96,0.047, iron) end
     else
-        k:box(x,y+0.49,z+1.21, w,0.83,0.13, zinc)
+        k:box(x,y+0.505,z+1.21, w,0.8,0.13, zinc)
     end
     for s = -1, 1, 2 do
         k:box(x+s*w/2,y+0.52,z+0.56, 0.105,1.02,1.31, grand and limestone or zinc)
@@ -85,13 +86,12 @@ return function(face, b, floor, floors, y, step, count, gap, w, h, side, scheme)
         end
     end
     if b.style == "luxury" and (floor == 1 or floor == floors) then
-        local s = z > 0 and 1 or -1
         local at = y + (floor == 1 and -0.39 or 0.39)*step
-        k:box(0,at,z+s*0.045, 2*face.half,0.21,0.34, limestone)
-        k:box(0,at+0.135,z+s*0.097, 2*face.half,0.077,0.36, zinc)
+        Masonry.band(face,side,at,0.21,0.102,0.238,0.14,limestone)
+        Masonry.band(face,side,at+0.145,0.08,0.083,0.277,0.16,zinc)
     end
     if scheme.ribbon then
-        k:box(0,y-h/2-0.12,z+(z>0 and 0.06 or -0.06),face.half*2,0.18,0.37,scheme.trim)
+        Masonry.band(face,side,y-h/2-0.12,0.18,0.125,0.245,0.14,scheme.trim)
     end
     if side then return end
     if z<0 then

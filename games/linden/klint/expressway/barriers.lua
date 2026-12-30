@@ -1,11 +1,13 @@
+local Lane = require("games.linden.klint.expressway.auxiliary")
 local Buckets = require("engine.world.buckets")
 local Belt = require("games.linden.klint.expressway.belt")
 local bins = Buckets.new(48)
 local abs = math.abs
 
 -- Every box is shared by the tiles it intersects, including the two halves of a street.
-local function box(x,z,w,d,y,h,yaw,step)
+local function box(x,z,w,d,y,h,yaw,step,cushionJoules)
     local b = {x=x,z=z,w=w,d=d,y=y,h=h,volume=true,step=step or (y == 7.85 and 0.8 or nil)}
+    b.cushionJoules = cushionJoules
     if yaw then
         b.cos,b.sin = math.cos(yaw),math.sin(yaw)
         w,d = abs(b.cos)*w+abs(b.sin)*d,abs(b.cos)*d+abs(b.sin)*w
@@ -16,7 +18,9 @@ end
 for _,p in ipairs(Belt.spans) do
     box(p.x,p.z,p.length,15.6,7.85,1.08,p.yaw)
     for side=-1,1 do
-        if side==0 or p.open~="both" and p.open~=side then
+        if p[side] then
+            Lane.colliders(box,p[side],p.x,p.z,p.c,p.s)
+        elseif side~=p.open then
             local v = side*7.55
             local u = (p.left+p.right)*v/2
             box(p.x+p.c*u+p.s*v,p.z-p.s*u+p.c*v,p.length+(p.right-p.left)*v+0.04,0.5,9,1.08,p.yaw)
@@ -33,6 +37,7 @@ end
 require("games.linden.klint.expressway.links").colliders(box)
 require("games.linden.klint.expressway.clover").colliders(box)
 require("games.linden.klint.expressway.feeds").colliders(box)
+require("games.linden.klint.expressway.guide").colliders(box)
 
 return function(cell)
     local list = bins:at(cell.x,cell.z)

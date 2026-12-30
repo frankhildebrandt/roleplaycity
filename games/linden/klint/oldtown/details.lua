@@ -1,4 +1,6 @@
 local M = require("games.linden.scenery.materials")
+local Masonry = require("games.linden.klint.oldtown.masonry")
+local Rooms = require("games.linden.klint.window_rooms")
 local Paint = require("games.linden.scenery.traces.paint")
 local Yard = require("games.linden.scenery.traces.models.yard")
 local Kit = require("games.linden.scenery.buildings.kit")
@@ -40,7 +42,7 @@ end
 
 function Details.bay(k,b,p)
     local z = b.d/2
-    local x,w = (b.seed%2==0 and 1 or -1)*b.w*0.17,math.min(4.4,b.w*0.4)
+    local x,w = Masonry.bay(b)
     for i=2,b.floors do
         local y = 5.5+(i-2)*3.1
         k:box(x,y,z+0.37,w,3.1,0.81,p.pier)
@@ -48,7 +50,7 @@ function Details.bay(k,b,p)
         for j=-1,1 do
             local u = x+w*j*0.3
             Paint.face(k,u,y,z+0.79,w*0.27,2.18,iron)
-            Paint.face(k,u,y,z+0.808,w*0.27-0.13,2.02,M.glass+0x405155)
+            k:panel(u,y,z+0.808,w*0.27-0.13,2.02,Rooms.tint(Rooms.plan(b),b.seed+i*3+j))
             Paint.face(k,u,y+0.28,z+0.83,w*0.27,0.087,p.frame)
         end
     end

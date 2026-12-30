@@ -69,7 +69,7 @@ Einen Schauer siehst du kommen: Unter seiner dunklen Wolke hängt ein Regenvorha
 
 ![Links ein Schauer vor dem Oststrand, rechts der Rand eines Schauers über einer Straße, die weiter hinten trocken ist](wetter/ferne.jpg)
 
-**Gleichlauf.** Der Server sendet zweimal pro Sekunde alle Zellen mit Ort, Zugrichtung, Größe, Stärke und Lebensdauer. Diese Zahlen ändern sich nicht, solange die Zelle lebt. [cells.lua](../games/linden/environment/cells.lua) berechnet daraus und aus der gemeinsamen Uhr das Wetter an jedem Ort, auf dem Server und auf allen Clients mit demselben Code. Dafür verlangt der Server ab Protokoll 31 einen passenden Client.
+**Gleichlauf.** Der Server sendet zweimal pro Sekunde alle Zellen mit Ort, Zugrichtung, Größe, Stärke und Lebensdauer. Diese Zahlen ändern sich nicht, solange die Zelle lebt. [cells.lua](../games/linden/environment/cells.lua) berechnet daraus und aus der gemeinsamen Uhr das Wetter an jedem Ort, auf dem Server und auf allen Clients mit demselben Code. Die Wetterzellen erfordern [Protokoll 32](../engine/protocol.lua). Server und Clients müssen denselben Stand verwenden.
 
 ### Gewitter
 

@@ -58,6 +58,7 @@ function Editor:open(player, sheet, ink)
         self.mode = "sheet"
         self.sheet = Sheet.new(self)
         self.sheet.duty = player.state.duty
+        self.preview.player.kcpd = require("games.linden.duty.kcpd").kit(player)
         self.preview.player.state.duty = player.state.duty
     elseif self.mode == "shop" then
         self:select(5)
@@ -117,6 +118,12 @@ function Editor:gallery()
     self.drag, self.preview.zoom = nil, 0
 end
 
+function Editor:klint()
+    if self.page ~= 5 or self.picker or self.sheet then return end
+    self.drag = nil
+    self.picker = WardrobePicker.klint(self, self.collection)
+end
+
 function Editor:browse(row)
     self:choose(row)
     self.drag, self.preview.zoom = nil, 1
@@ -131,6 +138,8 @@ end
 function Editor:layout()
     local l = Layout.new(self.picker and self.picker.wardrobe and 5 or self.page, self.section, self.picker)
     if self.page == 5 and not self.picker then
+        local width = l.compact and 66 or 86
+        l.klint = Layout.rect(l.random.x - width - 6, l.random.y, width, l.random.h)
         if self.mode == "shop" then
             local tab = l.tabs[1]
             l.roles, l.tabs = Layout.rect(l.x, tab.y, l.size, tab.h), {}
@@ -211,6 +220,7 @@ end
 
 function Editor:cancel()
     if self.picker then
+        if self.picker.piece then self:choose(self.row) end
         if self.picker.beforeZoom then self.preview.zoom = self.picker.beforeZoom end
         self.picker, self.drag = nil, nil
         return
@@ -239,6 +249,17 @@ function Editor:save()
         if self.sheet then
             self.preview.zoom = picker.beforeZoom
             return self.sheet:wear(picker:chosen())
+        end
+        if picker.piece then
+            self.collection = picker.current
+            if picker.piece == 0 then
+                self:choose(self.row)
+                self.preview.zoom = picker.beforeZoom
+                return
+            end
+            self.history:record(self)
+            self.draft, self.template, self.role, self.custom = picker.draft, 1, nil, nil
+            return self:focus(picker.line.items[picker.piece].slot.section)
         end
         if picker.role then return Roles.move(self, picker.role - (self.role or 0)) end
         return self:set(picker.catalogue.field, picker:chosen())

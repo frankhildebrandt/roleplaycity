@@ -36,7 +36,7 @@ def roll(prints):
 def wrap(m, print_roll):
     """Duplicate the seam for UVs while keeping identical radial normals on both sides."""
     vertices, normals, uv, faces = [], [], [], []
-    count = m.sides(96)
+    count = m.sides(96 if m.fine else 72)
     for i in range(count+1):
         angle = tau*(i/count - 1/6)
         x, y = sin(angle), -cos(angle)
@@ -59,15 +59,20 @@ def column(m, artwork):
     if not m.fine:
         base = [base[i] for i in (0, 2, 4, 6, 9)]
         hood = [hood[i] for i in (0, 2, 4, 7)]
-    m.lathe(IRON, (0, 0, 0), base, 96)
-    m.lathe(IRON, (0, 0, 0), hood, 96)
-    m.disc(screen("#ffdda1"), (0, 0, 2.58), .796, .071, sides=96)
-    for z, r in ((.247, .784), (2.775, .827)):
-        m.disc(BRASS, (0, 0, z), r, .032, sides=96)
+    sides = 96 if m.fine else 72
+    m.lathe(IRON, (0, 0, 0), base, sides)
+    m.lathe(IRON, (0, 0, 0), hood, sides)
+    m.disc(screen("#ffdda1"), (0, 0, 2.58), .796, .071, sides=sides)
     if m.near:
+        for z, r in ((.247, .784), (2.775, .827)):
+            m.disc(BRASS, (0, 0, z), r, .032, sides=sides)
         for z in (.423, 2.533):
-            m.disc(IRON, (0, 0, z), .714, .023, sides=96)
+            m.disc(IRON, (0, 0, z), .714, .023, sides=sides)
     if m.fine:
+        for i in range(3):
+            angle = tau*(i/3 - 1/6)
+            m.box(BRASS, (.701*sin(angle), -.701*cos(angle), 1.48), (.022, .014, 2.077),
+                  .003, turn=(0, 0, angle*360/tau))
         for i in range(6):
             m.boxes[f"drum{i}"] = gw.draw(gw.box(1.65, .444, 2.95, at=(0, 0, 1.475),
                                                  turn=(0, 0, 30*i)))

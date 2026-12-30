@@ -12,6 +12,7 @@ class Model:
     def __init__(self, lod):
         self.lod = lod
         self.parts = []
+        self.finishes = {}
         self.solids = {}
         self.origin = np.zeros(3)
         self.axes = np.eye(3)
@@ -42,9 +43,9 @@ class Model:
             assert name not in self.solids, name
             self.solids[name] = self.draw(gw.box(*size, at=at))
 
-    def box(self, finish, at, size, edge=0, turn=None):
+    def box(self, finish, at, size, edge=0, turn=None, segments=1):
         if edge and self.lod == 0:
-            shape = gw.bevel(gw.box(*size), edge, segments=1, at=at, turn=turn)
+            shape = gw.bevel(gw.box(*size), edge, segments=segments, at=at, turn=turn)
         else:
             shape = gw.box(*size, at=at, turn=turn)
         self.part(finish, shape)

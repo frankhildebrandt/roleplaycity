@@ -147,7 +147,7 @@ local groups = {
 }
 
 local Eyewear = require("games.linden.character.accessories.eyewear")
-for cut = 1, #Eyewear.names do
+for cut = 1, 51 do
     local ids = groups.eyewear[Eyewear.clear(cut) and 1 or 2].ids
     ids[#ids+1] = cut
 end
@@ -174,6 +174,30 @@ for _, family in ipairs(collections.shoes.groups) do
     local ids = {}
     for i, cut in ipairs(family.ids) do ids[i] = cut + 3 end
     groups.shoePair[#groups.shoePair + 1] = {name = family.name, brand = family.brand, ids = ids}
+end
+
+-- Keep the published picker positions, including fields whose visible indices differ from save slots.
+local Dressing = require("games.linden.editor.dressing")
+local labels = require("games.linden.character.clothing").labels
+local function append(field, name, first, choices)
+    local ids = {}
+    for i = first, #choices do ids[#ids + 1] = i end
+    if #ids == 0 then return end
+    local list = groups[field]
+    list[#list + 1] = {name = name, ids = ids}
+end
+
+groups.suit = {group("Klassisch", 1, 2, 3, 4, 5, 6, 7)}
+append("suit", "Klint", 8, Dressing.suits)
+local corsets = groups.top[1].ids
+for cut = 98, 122 do corsets[#corsets + 1] = cut end
+append("top", "Klint", 123, labels.top)
+append("trouserCut", "Klint", 95, Dressing.bottoms)
+append("foundation", "Klint", 27, Dressing.bras)
+append("shoePair", "Klint", 196, Dressing.pairs)
+for field, first in pairs({dress = 59, skirt = 25, coat = 146, briefs = 42, swimTop = 15, swimBottom = 24,
+                           headwear = 50, eyewear = 52, belt = 33, armwear = 41}) do
+    append(field, "Klint", first, labels[field])
 end
 
 return groups

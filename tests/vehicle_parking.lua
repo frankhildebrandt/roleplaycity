@@ -22,7 +22,7 @@ local function walk(world, car, target)
     elseif car.id == 2 then
         world:move(p, 0, 9.5-p.z, Game.radius)
         world:move(p, x-p.x, 0, Game.radius)
-    elseif target == "klintband" then
+    elseif target == "klintband" or target == "klintschlacke" or target == "klint" then
         world:move(p, 0, z-p.z, Game.radius)
     end
     world:move(p, x-p.x, z-p.z, Game.radius)
@@ -68,6 +68,11 @@ local function depart(fleet, car, player, ramp)
         while (car.x-x)^2 + (car.z-z)^2 < length^2 do drive(0, true) end
         assert(not fleet:blocked(x,z,Game.radius) and not fleet.world:blocked(x,z,Game.radius))
     elseif ramp then
+        local exit = car.yaw-math.pi/2
+        local x = car.x-14*math.sin(car.yaw)
+        while Chassis.angle(car.yaw-exit)>0.075 do
+            drive(math.abs(car.x-x)<4.65 and 1 or 0,car.speed<3.4)
+        end
         local height = ramp == "klint" and 5.9 or 9
         while car.y < height do drive(0, true) end
         assert(player.state.floor == Route.level and car.speed > 14)

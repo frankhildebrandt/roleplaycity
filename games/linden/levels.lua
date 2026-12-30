@@ -1,3 +1,5 @@
+local Parking = require("games.linden.klint.parking.decks")
+local Projects = require("games.linden.klint.projects")
 -- Klint shares layers 3 and 4 with the return stairs and harbour walks on Lindenholm.
 local Buckets = require("engine.world.buckets")
 local Grid = require("engine.world.grid")
@@ -6,6 +8,7 @@ local Lookout = require("games.linden.island.lookout")
 local Walkways = require("games.linden.walkways.plan")
 local Route = require("games.linden.klint.expressway.route")
 local Station = require("games.linden.klint.kcpd.site")
+local Crown = require("games.linden.klint.breakers.crown.site")
 local Levels = {}
 
 -- Straight flights share a seat layer. The signed rise belongs to the individual deck.
@@ -64,12 +67,18 @@ end
 
 -- At a flyover the same coordinates can support two different road surfaces.
 function Levels.road(level, x, z)
+    local y = Parking.height(level,x,z)
+    if y then return y end
     if level == Route.level or level == Route.lower then return Route.deck(x, z, level) end
+end
+
+local function klintHeight(level,x,z)
+    if level>0 then return Crown.height(level,x,z) or Station.height(level,x,z) or Projects.height(level,x,z) or Levels.road(level,x,z) end
 end
 
 -- Validate props and saved positions against the same rotated layout.
 function Levels.supports(objects, level, x, z)
-    if z > 10000 then return Station.height(level,x,z) ~= nil or Levels.road(level, x, z) ~= nil end
+    if z > 10000 then return klintHeight(level,x,z) ~= nil end
     if not objects or not objects.upperFloor then return false end
     local rise = progress(objects, x, z)
     if rise then return (level == 3 and rise > 0 and rise < 1) or (level == 1 and rise == 1) end
@@ -100,7 +109,7 @@ end
 function Levels.rise(objects, level, x, z)
     if not level or level == 0 then return 0 end
     if z > 10000 then
-        local deck = Station.height(level,x,z) or Levels.road(level, x, z)
+        local deck = klintHeight(level,x,z)
         return deck and deck - objects.height(x, z) or 0
     end
     if level == Walkways.level then
@@ -134,6 +143,8 @@ function Levels.view(world, level)
     local view = setmetatable({base = world, level = level}, {__index = world})
     if layer then
         view.grid = Grid.new(world.grid.size, world.grid.extent, function(cell)
+            -- The harbour walks on layer three use the original street grid with its guard rails.
+            if level == Walkways.level and cell.z < 10000 then return world.grid.generate(cell) end
             cell.seats, cell.shops = {}, {}
             layer:populate(cell)
             if station and upper then
@@ -144,16 +155,16 @@ function Levels.view(world, level)
             Lookout.populate(cell)
         end)
     end
-    if level == Route.level or level == Route.lower then Route.attach(view, world) end
     if level == Route.level or level == Route.lower then
+        Route.attach(view, world)
         local drive = view.blocked
         function view:blocked(x,z,radius,player)
-            if Station.inside(x,z) then return world.blocked(self,x,z,radius,player) end
+            if Crown.inside(x,z) or Station.inside(x,z) or Projects.height(level,x,z) then return world.blocked(self,x,z,radius,player) end
             return drive(self,x,z,radius,player)
         end
     end
     function view:height(x, z)
-        if z > 10000 then return Station.height(level,x,z) or Levels.road(level, x, z) or world:height(x, z) end
+        if z > 10000 then return klintHeight(level,x,z) or world:height(x, z) end
         return world:height(x, z) + Levels.rise(world.objects, level, x, z)
     end
     world.views[level] = view
@@ -161,9 +172,11 @@ function Levels.view(world, level)
 end
 
 -- Straight flights use landing height. Return stairs use the side of the central rail.
-function Levels.advance(world, player, previousZ)
+function Levels.advance(world, player, previousZ, previousX)
     if player.z > 10000 then
+        if Crown.inside(player.x,player.z) then return Crown.advance(player,previousZ,previousX) end
         if Station.inside(player.x,player.z) then return Station.advance(player,previousZ) end
+        if Projects.advance(player,previousZ,previousX) then return end
         return Route.advance(player)
     end
     local site, u, v = Walkways.locate(player.x, player.z)

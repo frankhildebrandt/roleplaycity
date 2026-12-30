@@ -57,15 +57,19 @@ def desk_chart(m):
     m.top(sheet, chart)
     if not m.near:
         return
-    m.disc(DARK, (.428, -.06, .012), .077, .024, sides=18)
-    m.disc(BRASS, (.428, -.06, .031), .079, .014, sides=24)
-    m.disc(INK, (.428, -.06, .04), .066, .004, sides=24)
+    m.disc(DARK, (.428, -.06, .012), .077, .024, sides=32 if m.fine else 18)
+    m.disc(BRASS, (.428, -.06, .031), .079, .014, sides=36 if m.fine else 24)
+    m.disc(INK, (.428, -.06, .04), .066, .004, sides=36 if m.fine else 24)
     if m.fine:
+        for i in range(32):
+            a = i*tau/32
+            m.panel(WHITE, (.428+.062*cos(a), -.06+.062*sin(a), .043), .005, .001,
+                    turn=(-90, 0, i*360/32))
         for i in range(8):
             c, s = cos(tau*i/8), sin(tau*i/8)
             shade = ROSE if i == 2 else WHITE
             tri = [(c*u-s*v, s*u+c*v, .043) for u, v in ((.014, -.005), (.06, 0), (.014, .005))]
             m.put(shade, gw.mesh(tri, [(0, 1, 2)], at=(.428, -.06, 0)))
-        m.disc(BRASS, (.428, -.06, .045), .014, .009, sides=8)
+        m.disc(BRASS, (.428, -.06, .045), .014, .009, sides=16)
         m.rail(SUN, [(-.288, -.168, .011), (-.143, -.102, .011)], .007, sides=6)
         m.rail(INK, [(-.143, -.102, .011), (-.127, -.095, .011)], .004, sides=6)

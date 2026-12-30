@@ -26,6 +26,10 @@ def enamel(m, image, width, height):
 
 def fassadenschild(m):
     enamel(m, fascia(), 8.64, 1.08)
+    if not m.lod:
+        for x in (-4.375, 4.375):
+            for z in (.164, 1.146):
+                m.disc("chrome", (x, -.184, z), .017, .014, "-y", 16)
 
 
 def uebergabeschild(m):

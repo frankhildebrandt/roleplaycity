@@ -1,6 +1,6 @@
 """Independent fittings for the extension, all measured from its connector or mounting surface."""
 
-from math import pi
+from math import cos, pi, sin
 
 
 def ostdach(m):
@@ -68,12 +68,23 @@ def buerotuer(m):
 
 def haltegriff(m):
     """Support rail anchored at the centre of its two wall plates."""
+    m.smooth_rounds = True
     if m.lod == 2:
         m.box("lagoon", (0, -.068, 0), (.76, .055, .055))
         return
-    m.disc("lagoon", (0, -.087, 0), .024, .727, 10, 0)
+    if m.lod:
+        m.disc("lagoon", (0, -.087, 0), .024, .727, 10, 0)
+    else:
+        m.disc("lagoon", (0, -.087, 0), .024, .592, 16, 0)
     for s in (-1, 1):
-        m.disc("chrome", (.343*s, -.045, 0), .025, .095, 8, 1)
-        if not m.lod:
-            m.disc("petrol", (.343*s, -.012, 0), .064, .023, 16, 1)
-            m.disc("chrome", (.343*s, -.087, 0), .026, .063, 10, 0)
+        if m.lod:
+            m.disc("chrome", (.343*s, -.045, 0), .025, .095, 8, 1)
+            continue
+        m.disc("petrol", (.343*s, -.012, 0), .064, .023, 20, 1)
+        for z in (-.044, .044):
+            m.disc("chrome", (.343*s, -.024, z), .006, .005, 8, 1)
+        path = [(.343*s, -.019, 0)]
+        for i in range(7):
+            a = i * pi / 12
+            path.append((s * (.293 + .05 * cos(a)), -.037 - .05 * sin(a), 0))
+        m.tube("edelstahl", path, .025, 12)

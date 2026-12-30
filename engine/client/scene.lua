@@ -15,6 +15,7 @@ function Scene.new(world, style, fonts, loading)
         world = world, style = style, fonts = fonts, loading = loading,
         horizon = style.scenery.horizon and style.scenery.horizon.new(),
         fixtures = style.scenery.fixtures and style.scenery.fixtures.new(),
+        interior = style.scenery.interior and style.scenery.interior.new(),
         precipitation = style.scenery.precipitation and style.scenery.precipitation.new(),
         objects = world.objects and Objects.new(world.objects),
         renderer = Renderer.new(style.shadowSize, shader, loading and loading.refresh),
@@ -77,6 +78,7 @@ end
 -- Pose each avatar once so the camera, shadows and color pass agree about its position.
 function Scene:update(player, actors, time, warmup, defer)
     if self.style.scenery.update then self.style.scenery.update(self.world, time) end
+    if self.interior then self.interior:update(self.world, player) end
     local range, detail = self.range or 2, self.detail or 2
     self.tiles:setQuality(range, detail, self.lod)
     if self.horizon then self.horizon:setQuality(range, detail) end
@@ -124,7 +126,7 @@ function Scene:scenery(player, camera, reach)
             local draw = self.style.scenery.drawDoor
             for _, door in ipairs(batch.doors[i]) do
                 if not door.object and draw then
-                    draw(renderer, self.door, door, self.world)
+                    draw(renderer, self.door, door, self.world, self.interior)
                 elseif not door.object and not self.world.open[door.id] then
                     renderer:draw(self.door, door.x, 0, door.z, 0, 0, 0)
                 end
@@ -132,6 +134,7 @@ function Scene:scenery(player, camera, reach)
         end
     end
     if self.objects then self.objects:draw(renderer, camera, reach) end
+    if self.interior then self.interior:draw(renderer) end
     if self.horizon then self.horizon:draw(renderer, camera, reach) end
 end
 
@@ -140,7 +143,8 @@ function Scene:draw(player, actors, camera, time, shadow)
     self:scenery(player, camera, shadow)
     if self.world.vehicles then self.world.vehicles:draw(renderer, camera, shadow, self.lod) end
     for id, avatar in pairs(self.avatars) do
-        if id ~= self.hidden and (shadow or id ~= player.id or not camera.inside) then
+        if id ~= self.hidden and (shadow or id ~= player.id or not camera.inside)
+            and (not self.interior or self.interior:visible(actors[id])) then
             local actor = actors[id]
             local distance = math.sqrt((actor.x - camera.eye.x)^2 + (actor.z - camera.eye.z)^2)
             local owner = id == player.id and not shadow and not camera.reflected and not camera.overview
@@ -271,6 +275,7 @@ function Scene:render(player, actors, camera, time, guides)
     end
     if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
     self:lights(climate)
+    if self.interior then self.interior:lights(renderer) end
     self:steam()
     self:portray()
     if self.marks and self.graphics and self.graphics.film.tracks then
@@ -289,8 +294,10 @@ function Scene:render(player, actors, camera, time, guides)
     renderer:illuminate(player.x, camera.eye.y, player.z)
     self.shadows:draw(self, player, actors, camera, sun, time)
     self:reflections(player, actors, camera, time, climate)
-    for _, avatar in pairs(self.avatars) do
-        if avatar.contacts then avatar:contacts(renderer, camera.eye) end
+    for id, avatar in pairs(self.avatars) do
+        if avatar.contacts and (not self.interior or self.interior:visible(actors[id])) then
+            avatar:contacts(renderer, camera.eye)
+        end
     end
     if self.lens then
         if style.vision then style.vision(renderer, player, time, self.graphics) end
@@ -303,6 +310,7 @@ function Scene:render(player, actors, camera, time, guides)
         for _, cell in ipairs(self.tiles:view().labels) do
             style.scenery.labels(self.fonts, cell, self.world.open, self.world)
         end
+        if self.interior then self.interior:labels(self.fonts) end
         overlay.endSigns()
     end
     if guides then guides() end

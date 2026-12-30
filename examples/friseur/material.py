@@ -32,6 +32,12 @@ def walnut():
 
 
 @lru_cache
+def veneer():
+    """Filter the same walnut for small furniture before baking its relief maps."""
+    return walnut().resize((192, 96), Image.Resampling.LANCZOS)
+
+
+@lru_cache
 def terrazzo():
     """Ivory aggregate with small chips of slate, oyster shell and terracotta."""
     image = Image.new("RGB", (512, 512), "#DDD1B9")
@@ -93,5 +99,5 @@ FINISHES = {
     TEAL: Finish(.52), DEEP: Finish(.52), TIDE: Finish(.52), CREAM: Finish(.40), PEARL: Finish(.30),
     INK: Finish(.45), BLACK: Finish(.38), CHARCOAL: Finish(.45), WALNUT: Finish(.48), OAK: Finish(.52),
     walnut: Finish(.44, depth=1.6), terrazzo: Finish(.24, depth=.5), zellige: Finish(.16, depth=2.4),
-    silver: Finish(.10),
+    silver: Finish(.10), veneer: Finish(.44, depth=.8),
 }

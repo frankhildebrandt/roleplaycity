@@ -48,6 +48,9 @@ function Damage.impact(car, hit, speed, mass, otherMass)
     mass = mass or referenceMass(car)
     local reduced = other and mass * otherMass / (mass + otherMass) or mass
     local energy = 0.5 * reduced * (closing^2 - parking^2)
+    if hit.cushionJoules then
+        energy = energy - math.min(energy * 0.6, hit.cushionJoules)
+    end
     local changed = absorb(car, zone, mass, energy * reduced / mass)
     if not other then return changed, false end
     if approach > epsilon then other.speed = 0 end

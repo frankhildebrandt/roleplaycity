@@ -75,23 +75,36 @@ def ring(m):
     ropes(m)
 
 
+def hide():
+    """Double-stitched seams between the four leather panels."""
+    image = Image.new("RGB", (256, 192), RED)
+    d = ImageDraw.Draw(image)
+    for x in range(32, 256, 64):
+        d.line((x, 0, x, 191), "#7b2621", 2)
+        for y in range(1, 192, 5):
+            for u in (x-3, x+4):
+                d.line((u, y, u, y+2), "#ee795d")
+    return distressed(image, 330)
+
+
 def bag(m):
     """Suspension point four metres above the concrete."""
     m.solid("bag", (0, 0, 1.393), (.42, .42, 1.49))
-    m.lathe(RED, (0, 0, .655), [(0, 0), (.17, .01), (.234, .079), (.236, 1.36),
-                                 (.213, 1.44), (.13, 1.48), (0, 1.48)], 22)
+    sides = 36 if m.fine else 22
+    m.lathe(hide if m.fine else RED, (0, 0, .655), [(0, 0), (.17, .01), (.234, .079), (.236, 1.36),
+                                 (.213, 1.44), (.13, 1.48), (0, 1.48)], sides)
     m.disc(IRON, (0, 0, 3.471), .032, 1.692, sides=8)
     for sign in (-1, 1):
         m.rail(BLACK, [(.197*sign, 0, 2.013), (0, 0, 2.704)], .031, sides=6)
     if m.near:
         for z in (.794, 1.907):
-            m.disc(BLACK, (0, 0, z), .24, .125, sides=22)
-        m.box(INK, (0, -.227, 1.598), (.164, .034, .224), .01)
+            m.disc(BLACK, (0, 0, z), .24, .125, sides=sides)
+        m.box(INK, (0, -.227, 1.598), (.164, .034, .224), .013)
         m.box(BONE, (0, -.251, 1.641), (.119, .015, .068))
     if m.fine:
-        m.disc(BRASS, (0, 0, 2.707), .074, .089, sides=10)
+        m.disc(BRASS, (0, 0, 2.707), .074, .089, sides=18)
         for z in (1.087, 1.122, 1.157):
-            m.disc(BONE, (0, 0, z), .241, .019, sides=22)
+            m.disc(BONE, (0, 0, z), .241, .019, sides=sides)
 
 
 def score(m):

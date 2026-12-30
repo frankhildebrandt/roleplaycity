@@ -6,6 +6,7 @@ import greenware as gw
 
 from examples.cladding import open_box
 from examples.glow import screen
+from examples.restaurant.model import take_face
 from glazing import dry, empty, ready, warm, wash, wet
 from linen import towel
 from paint import AQUA, CLAY, CORAL, GOLD, INK, LINEN, MINT, OIL, SLATE, STEEL, TEAL, TIN, WHITE
@@ -40,8 +41,16 @@ def controls(m, z, program):
             m.disc(WHITE, (.323 + .091 * sin(a), -.54, z + .091 * cos(a)), .006, .012, "+y", 6)
 
 
-def ring(m, paint, at, profile, angle=0):
-    m.put(paint, gw.revolve(profile, sides=m.sides(40), axis="-y", turn=(0, 0, angle), at=at))
+def ring(m, paint, at, profile, angle=0, sides=40):
+    m.put(paint, gw.revolve(profile, sides=m.sides(sides), axis="-y", turn=(0, 0, angle), at=at))
+
+
+def closed_lid(m, z):
+    """Match all three silhouettes at a distance and omit the concealed rear caps."""
+    for paint, radius, depth, front in ((STEEL, .433, .048, .542), (TIN, .396, .076, .615),
+                                        (INK, .318, .009, .62)):
+        disc = m.disc(paint, (0, depth/2-front, z), radius, depth, "+y", 64)
+        take_face(disc, 1, 1)
 
 
 def hatch(m, z, window):
@@ -51,12 +60,22 @@ def hatch(m, z, window):
     c, s = cos(radians(angle)), sin(radians(angle))
     x, y = .4 * (1 - c), -.547 - .4 * s
     m.box(STEEL, (.41, -.545, z), (.111, .126, .237), .013)
+    if not m.near and not opened:
+        closed_lid(m, z)
+        return
     if m.fine and opened:
         at = (x + .054 * s, y - .054 * c, z)
         m.boxes["lid"] = gw.draw(gw.box(.806, .148, .8, at=at, turn=(0, 0, angle)))
+    if m.fine and not opened:
+        m.disc(TIN, (.416, -.591, z), .024, .244, sides=16)
+        for dz in (-.072, .072):
+            m.disc(OIL, (.444, -.61, z+dz), .01, .012, "+y", 8)
     if m.near:
         ring(m, INK, (0, -.499, z), [(.44, 0), (.428, .045), (.303, .048), (.294, 0)])
-        ring(m, TIN, (x, y, z), [(.399, 0), (.398, .048), (.376, .079), (.321, .079), (.299, .041), (.299, 0)], angle)
+        rim = [(.399, 0), (.398, .048), (.376, .079), (.321, .079), (.299, .041), (.299, 0)]
+        if m.fine and not opened:
+            rim.insert(2, (.391, .067))
+        ring(m, TIN, (x, y, z), rim, angle, 48 if m.fine and not opened else 40)
         ring(m, SLATE, (x, y, z), [(.321, -.007), (.32, .066), (.293, .066), (.29, -.007)], angle)
         if window:
             m.panel(window, (x + .057 * s, y - .057 * c, z), .597, .597, (0, 0, angle), circle=True)
@@ -71,7 +90,7 @@ def hatch(m, z, window):
             m.box(STEEL, (x - .365 * c + .12 * s, y - .365 * s - .12 * c, z),
                   (.053, .023, .158), .008, turn=(0, 0, angle))
     else:
-        m.disc(INK if opened else STEEL, (0, -.515, z), .433, .045, "+y", 48)
+        m.disc(INK, (0, -.515, z), .433, .045, "+y", 48)
         ring(m, TIN, (x, y, z), [(.396, 0), (.396, .068), (.318, .068), (.318, 0)], angle)
         m.put(INK, gw.cylinder(.324, .051, axis="-y", sides=12, at=(x, y, z), turn=(0, 0, angle)))
 

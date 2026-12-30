@@ -29,16 +29,36 @@ def draft():
     return img
 
 
+def swatches():
+    """Cut six distinct weave samples from a single sheet."""
+    sheet = Image.new("RGB", (288, 192))
+    draw = ImageDraw.Draw(sheet)
+    for i, colour in enumerate(SAMPLES):
+        x, y = i%3*96, i//3*96
+        draw.rectangle((x, y, x+95, y+95), colour)
+        for j in range(5, 92, 8):
+            draw.line((x+4, y+j, x+91, y+j), MILK if i%2 else BRONZE)
+            if i%3:
+                draw.line((x+j, y+4, x+j, y+91), INK if i%2 else MILK)
+    return sheet
+
+
+SAMPLES = ("#a7bcad", "#25575b", "#da9744", "#e7bbab", "#964c48", "#434152")
+
+
 def board(m):
     m.box(WALNUT, (0, -0.024, 0.544), (1.922, 0.048, 1.088))
     m.box("#bd946e", (0, -0.046, 0.544), (1.844, 0.028, 1.014))
     m.panel(draft, (-0.46, -0.067, 0.545), 0.76, 0.91)
-    for i, colour in enumerate(("#a7bcad", "#25575b", "#da9744", "#e7bbab", "#964c48", "#434152")):
+    for i, colour in enumerate(SAMPLES):
         x, z = 0.114 + i % 3 * 0.29, 0.724 - i // 3 * 0.416
         m.box(colour, (x, -0.068, z), (0.25, 0.02, 0.304))
         if m.near:
             m.box(MILK, (x, -0.082, z + 0.141), (0.257, 0.014, 0.061))
         if m.fine:
+            m.panel(swatches, (x, -.079, z-.015), .241, .264)
+            face = m.parts[-1][1]
+            face.uv0[:] = (face.uv0 * 88 + (4+i%3*96, 4+i//3*96)) / (288, 192)
             m.disc(BRASS, (x, -0.091, z + 0.148), 0.013, 0.018, "+y", 8)
             for dx in (-0.108, 0, 0.108):
                 m.box(colour, (x + dx, -0.068, z - 0.157), (0.025, 0.018, 0.028), turn=(0, 45, 0))

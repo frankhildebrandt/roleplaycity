@@ -98,7 +98,7 @@ return function(site,x,bay,west,east)
         local row = 12024+s*3.59
         site.part(screen,x,row,0)
         site.solid(x,row,0.12,3.63,2.13)
-        for side = -1,1,2 do F.seats(site,x+side*0.56,row,-90*side,4) end
+        for side = -1,1,2 do F.seats(site,x+side*0.56,row,-90*side,4,0.11) end
     end
     site.part(cabinet,x,12032,0)
     site.solid(x,12032,1.36,0.27,2.45)

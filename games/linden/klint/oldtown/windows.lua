@@ -1,11 +1,12 @@
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
 local Wall = require("games.linden.scenery.buildings.wall")
 local Paint = require("games.linden.scenery.traces.paint")
 local Masonry = require("games.linden.klint.oldtown.masonry")
 local iron,shade = M.iron+0x2d3230,M.iron+0x353639
 local panes = {0x334447,0x405257,0x4e5757,0x293639,0x354549,0x41494b}
 
-local function sash(k,x,y,z,w,h,p,seed)
+local function sash(k,x,y,z,w,h,p,seed,clear)
     local top = y+h/2
     Paint.face(k,x,y+(p.sash=="double" and 0 or 0.38),z+0.069,w,0.091,p.frame)
     if p.sash=="factory" then
@@ -20,7 +21,7 @@ local function sash(k,x,y,z,w,h,p,seed)
         local wood = M.exterior(M.planks)+0x645344
         Paint.face(k,x,y-0.37,z+0.09,w+0.18,0.19,wood,11)
         Paint.face(k,x,y-0.63,z+0.098,w+0.19,0.21,wood,-6)
-    elseif seed%17==0 then
+    elseif seed%17==0 and clear then
         k:box(x,y-h/2+0.21,z+0.21,0.94,0.47,0.49,M.iron+0x9a9381)
         for i=-1,1 do Paint.face(k,x,y-h/2+0.19+i*0.095,z+0.463,0.78,0.048,iron) end
     elseif seed%13==0 then
@@ -35,12 +36,16 @@ return function(k,b,color,p,span,z,front)
     local n = math.max(2,math.floor(span/(near and p.pitch or 4.7)))
     local step = span/n
     local w,h = step*p.width,p.height
+    local bay, width
+    if front and p.fixture=="bay" then bay, width = Masonry.bay(b) end
     local key = b.seed+math.floor(span*7)
+    local plan = near and Rooms.plan(b)
     if near then wall:fill(3.88,p.base) end
     for i=near and 2 or 1,b.floors do
         local y = i==1 and 1.97 or 5.52+(i-2)*3.1
         wall:row(y,h,n,step,w,function(_,col)
             local id = key+i*11+math.floor(col+n/2)*5
+            if plan then return Rooms.tint(plan, id + (front and 37 or 0)) end
             return (id%9<2 and M.lit or M.glass)+panes[id%#panes+1]
         end)
         if near then
@@ -53,7 +58,8 @@ return function(k,b,color,p,span,z,front)
             end
             for j=1,n do
                 local x = (j-(n+1)/2)*step
-                sash(k,x,y,z,w,h,p,key+i*11+j*5)
+                local clear = not bay or math.abs(x-bay) >= width/2+0.47
+                sash(k,x,y,z,w,h,p,key+i*11+j*5,clear)
                 if p.width<0.7 and k.detail==0 then
                     Masonry.ledge(k,x,sill,z,w+0.39,0.18,0.21,p.trim)
                 end

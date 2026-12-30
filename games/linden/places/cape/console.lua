@@ -35,9 +35,11 @@ local function scope(k)
 end
 
 local function operator(k, x)
-    k:tube(x,0,0.14, x,0.092,0.14, 0.33,0.264,8,black)
-    k:tube(x,0.09,0.14, x,0.432,0.14, 0.072,0.072,6,grey)
-    k:tube(x,0.403,0.14, x,0.51,0.14, 0.296,0.296,10,0x804d33)
+    k:tube(x,0,0.14, x,0.092,0.14, 0.276,0.152,8,black)
+    k:tube(x,0.09,0.14, x,0.403,0.14, 0.072,0.046,6,grey)
+    k:tube(x,0.397,0.14,x,0.419,0.14,0.153,0.245,8,ochre)
+    k:tube(x,0.419,0.14,x,0.474,0.14,0.245,0.252,10,0x804d33)
+    k:tube(x,0.474,0.14,x,0.494,0.14,0.252,0.224,10,0x915a37)
 end
 
 -- Brass key, pencil log and a desk microphone between the two listening posts.

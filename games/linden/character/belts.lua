@@ -17,9 +17,12 @@ Belts.names = {
     "Sendeschluss · Funkgurt", "Seilschaft · Karabinergurt",
     "Zugabe · Kummerbund", "Kontur · Barbiergurt",
 }
+require("games.linden.character.accessories.klint.labels")(Belts.names, "belt")
 
 -- Surface 18 shares the two dyes, leather gloss, brushed metal and woven grain of the footwear.
 local function finish(cut)
+    if cut == 36 or cut == 40 or cut >= 44 and cut <= 45 or cut == 47 or cut >= 51 and cut <= 53 then return 2 end
+    if cut == 42 or cut == 43 then return 7 end
     if cut >= 12 and cut <= 18 or cut == 24 or cut == 25 or cut >= 29 and cut <= 31 then return 2 end
     if cut == 6 or cut == 7 then return 7 end
     return 9
@@ -75,7 +78,7 @@ function Belts.fit(look, add, parts, targets, animated)
     local prefix, key = waist(look)
     if not prefix then return end
     local body = bodies[look.body]
-    local pack = cut >= 31 and "kaizeug-" or cut >= 29 and "hakenort-" or cut >= 27 and "vintage-"
+    local pack = cut >= 33 and "klint-" or cut >= 31 and "kaizeug-" or cut >= 29 and "hakenort-" or cut >= 27 and "vintage-"
         or cut >= 22 and "quarter-" or ""
     pack = pack .. body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/belts-" .. pack .. ".glb")

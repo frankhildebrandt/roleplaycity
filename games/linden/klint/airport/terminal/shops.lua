@@ -10,7 +10,7 @@ local function storefront(k,b)
     if k.detail>1 then return end
     local w=b.w
     k:box(0,0.036,-2.46,w,0.017,4.92,M.planks+0x694e40)
-    k:box(0,1.81,-4.83,w,3.6,0.27,M.brick+0x875844)
+    k:box(0,1.735,-4.83,w,3.44,0.27,M.brick+0x875844)
     k:box(0,3.6,-2.37,w,0.29,5.67,iron)
     k:box(0,3.17,0.22,w-0.04,0.97,0.44,b.color)
     k:box(0,2.75,0.45,w-0.07,0.047,0.06,b.ink)
@@ -19,7 +19,7 @@ local function storefront(k,b)
     end},b,-w/2+0.54,3.22,0.48)
     for s=-1,1,2 do
         local x=s*(w/2-0.08)
-        k:box(x,1.65,-2.38,0.16,3.29,4.95,M.planks+0x593e32)
+        k:box(x,1.65,-2.3,0.16,3.29,4.79,M.planks+0x593e32)
         k:box(x,1.38,0.14,0.15,2.76,0.13,brass)
         k:box(0,3.4,-2+s*1.28,w-0.55,0.062,0.18,0x01ffe0ab)
     end

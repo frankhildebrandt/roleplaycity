@@ -6,6 +6,14 @@ Mit bereits gebautem Client und Linden-MCP verwende `./Lua-Labor.command` für I
 
 Der lokale Starter und der Python-Client verwenden beide `build/solo` als Profil. Das hält sie von der [Lua-Werkstatt](lua-pakete.md) des normalen Spiels getrennt. Der Client startet das MCP über stdio. Die Spielverbindung bekommt für jede Anfrage eine eigene Kennung und tauscht nur vorübergehend Dateien im lokalen Profil aus.
 
+## Figur und Einstellungen
+
+**K** öffnet den Charaktereditor auf der Seite **Stil**. Wähle **Oberteile → Tops** und drücke **F** für die normale Kleiderauswahl. Unter **Korsagen** stehen die drei bisherigen und die 25 neuen Schnitte zusammen. Der erste Eintrag zieht das Oberteil aus.
+
+**B** auf der Seite **Stil** öffnet die Klint-Kollektion. Sie enthält 500 Kleidungsstücke und Accessoires, 150 Teile Unterwäsche, 100 Teile Bademode und 25 Korsagen. **Tab** wechselt die Kategorie, **Q** und **E** wechseln den Stil. **Alle** hebt den Stilfilter auf. **R** stellt die Kleidung vom Beginn der Anprobe wieder her. Übernimm die Auswahl und bestätige anschließend die Figur. Das Aussehen bleibt beim Kartenwechsel erhalten und gilt bis zum Ende der Labor-Sitzung.
+
+**O** oder **F3** öffnet die Einstellungen für Grafik, Licht, Effekte und Maus. Die Vorschau reagiert direkt auf Änderungen. Das Labor speichert seine Einstellungen getrennt vom Spiel. Schließe offene Menüs vor einem Kartenwechsel.
+
 ## Am Flughafen arbeiten
 
 In Ironhook Field öffnet und schließt **F5** das Adminmenü. **U** lädt das Lua-Skript der Probe neu. **I** öffnet das lokale Inventar und an Verkaufsstellen direkt die Kasse. **N** öffnet an einer Haltestelle das Linienmenü. Die Probe behält Einkäufe nur bis zum Kartenwechsel oder zum Schließen des Labors. Die lokale Figur hat Teamrechte und kann den Adminflug im Terminal nutzen. Diese Rechte gelten nur in der lokalen Simulation. Die Einreise mit mehreren Personen und Profilen lässt sich im Servertest prüfen.

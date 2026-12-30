@@ -2,6 +2,7 @@
 
 from math import cos, sin, tau
 
+import finishes
 import surfaces
 from examples.cladding import open_box
 from palette import (BRASS, BRONZE, CEDAR, CORAL, GLASS, GOLD, HONEY, INK, LIT, NAVY, PEACH,
@@ -76,6 +77,8 @@ def door(m):
 
 def mat(m):
     m.box(CEDAR, (0, 0, .0085), (1.09, .526, .017), .004, top=surfaces.welcome)
+    for z in (-.251, .251):
+        m.box(WALNUT, (0, z, .017), (1.048, .014, .005), last=0)
     for x in (-.533, .533):
         m.box(WALNUT, (x, 0, .017), (.018, .519, .005), last=1)
 
@@ -101,19 +104,19 @@ def bench(m):
     for side in (-1, 1):
         x = side*.659
         m.tube(NAVY, [(x, -.256, .026), (x, -.192, .392), (x, .205, .392),
-                      (x, .253, .026)], .034, 1, .049)
+                      (x, .253, .026)], .034, 1, .049, 12)
         m.tube(NAVY, [(x, .178, .303), (x, .325, .925)], .033, 1)
         m.tube(PETROL, [(x, -.181, .387), (x, -.181, .652), (x, .249, .652)],
-               .028, 0, .078)
+               .028, 0, .078, 12)
         for y in (-.256, .253):
-            m.disk(INK, (x, y, .026), .048, .052, sides=8, last=0)
+            m.disk(INK, (x, y, .026), .048, .052, sides=16, last=0)
     for i in range(4):
-        m.box(HONEY, (0, -.227+i*.131, .448), (1.745, .119, .044), .009, 1)
+        m.box(finishes.BIRCH, (0, -.227+i*.131, .448), (1.745, .119, .044), .009, 1)
     for i in range(3):
-        m.box(CORAL if i == 2 else HONEY, (0, .19+i*.034, .574+i*.144),
+        m.box(CORAL if i == 2 else finishes.BIRCH, (0, .19+i*.034, .574+i*.144),
               (1.745, .051, .133), .011, 1, (-13, 0, 0))
         for x in (-.662, .662):
-            m.disk(BRASS, (x, .158+i*.034, .574+i*.144), .012, .012, "y", 7, 0)
+            m.disk(BRASS, (x, .158+i*.034, .574+i*.144), .012, .012, "y", 12, 0)
     m.box(HONEY, (0, -.03, .4), (1.745, .51, .14), first=2)
     m.box(CORAL, (0, .22, .715), (1.745, .07, .42), first=2)
     for x in (-.652, .652):

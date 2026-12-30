@@ -27,8 +27,8 @@ FINISHES = {galvanised: Finish(.34, .84, depth=.22), CHROME: Finish(.225, .93),
 
 
 def sides(m):
-    """Keep 16/8/8 segments after LOD scaling so both elbow joints line up at every distance."""
-    return 16 if m.near else 32
+    """Keep 24/8/6 segments after LOD scaling so both elbow joints line up at every distance."""
+    return (24, 16, 24)[m.lod]
 
 
 def tube(m, at, radius, length, axis="+z"):
@@ -39,10 +39,10 @@ def tube(m, at, radius, length, axis="+z"):
 
 def flange(m, x):
     if not m.fine:
-        m.disc(CAST, (x, 0, .0855), .167, .105, sides=32)
+        m.disc(CAST, (x, 0, .0855), .167, .105, sides=24)
         return
     m.lathe(CAST, (x, 0, 0), [(.162, .033), (.167, .038), (.167, .063), (.160, .070),
-                               (.105, .070), (.086, .088), (.086, .132), (.080, .138)], 16)
+                               (.105, .070), (.086, .088), (.086, .132), (.080, .138)], 24)
     for dx in (-.094, .094):
         for dy in (-.094, .094):
             m.disc(BOLT, (x+dx, dy, .072), .021, .006, sides=8)
@@ -68,7 +68,8 @@ def guard(m):
         flange(m, x)
         top = .786 if x else .89
         tube(m, (x, 0, (.133 + top) / 2), .069, top - .133)
-        m.disc(RUBBER, (x, 0, .725), .072, .130, sides=sides(m))
+        if m.near:
+            m.disc(RUBBER, (x, 0, .725), .072, .130, sides=sides(m))
         m.disc(AMBER, (x, 0, .725), .073, .068, sides=sides(m))
         if m.fine:
             for side in (-1, 1):

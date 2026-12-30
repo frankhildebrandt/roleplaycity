@@ -1,24 +1,27 @@
+local bevel = require("games.linden.scenery.city.bevel")
 local Props = {}
 local iron, oxide = 0x343b38, 0x86482f
 
--- Reclaimed boards sit on two offcuts. The open side faces the yard.
-function Props.bench(k, p, style)
-    if k.detail == 2 then
-        k:box(0, p.h/2, 0, p.w, p.h, p.d, style.wood)
-        return
-    end
-    for side = -1, 1, 2 do
-        k:box(side*0.86, 0.14, 0, 0.3, 0.52, p.d - 0.05, style.base)
-        if k.detail == 0 then
-            k:box(side*0.86, 0.385, 0, 0.34, 0.055, p.d, iron)
-            for i = -1, 1 do
-                k:box(side*0.86, p.h + 0.006, i*0.215, 0.03, 0.012, 0.03, iron)
-            end
+-- Reclaimed boards rest on two capped sleepers. The open side faces the yard.
+function Props.bench(k,p,style)
+    if k.detail==2 then
+        k:box(0,p.h-0.033,0,p.w,0.066,p.d,style.wood)
+    else
+        for i=-1,1 do
+            local color = i==-1 and 0x776451 or style.wood
+            bevel(k,0,p.h-0.033,i*0.214,p.w-(i+1)*0.024,0.066,0.201,color,0.009)
         end
     end
-    for i = -1, 1 do
-        k:box(0, p.h - 0.045, i*0.215, p.w - (i+1)*0.024, 0.09, 0.199,
-              i == -1 and 0x776451 or style.wood)
+    for side=-1,1,2 do
+        local x = side*0.86
+        k:box(x,0.194,0,0.234,0.397,p.d-0.11,style.base)
+        k:box(x,0.408,0,0.282,0.032,p.d-0.012,iron)
+        if k.detail==0 then
+            k:box(x,0.021,0,0.288,0.042,p.d-0.03,iron)
+            for i=-1,1 do
+                k:tube(x,p.h-0.002,i*0.214,x,p.h+0.003,i*0.214,0.013,0.009,6,iron)
+            end
+        end
     end
 end
 

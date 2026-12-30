@@ -67,7 +67,37 @@ def masonry(roof=False):
     return image
 
 
+def hide(round_seat=False):
+    """Dyed leather with an inset running stitch on round cushions."""
+    y, x = np.indices((128, 128)) - 63.5
+    grain = np.sin(x * 2.4 + np.cos(y * 3)) * np.sin(y * 2.6 + np.cos(x * 4))
+    gain = 1 + .044 * grain
+    if round_seat:
+        r = np.hypot(x, y)
+        gain -= .19 * np.exp(-((r - 57) / 2)**2)
+        gain += .42 * ((abs(r - 57) < .75) & (np.sin(60 * np.arctan2(y, x)) > -.3))
+    return Image.fromarray((gain[..., None] * (181, 57, 42)).clip(0, 255).astype("uint8"))
+
+
+def celadon():
+    image = Image.new("RGB", (4, 64), "#16696A")
+    d = ImageDraw.Draw(image)
+    for y in range(64):
+        v = round(15 * np.sin(y * .27) + 10 * np.cos(y * .09))
+        d.line((0, y, 3, y), (32 + v, 110 + v, 111 + v))
+    return image
+
+
+def staves():
+    image = Image.new("RGB", (384, 128), "#3C2524")
+    board = grain("#985138", True).resize((15, 128))
+    for i in range(24):
+        image.paste(board.transpose(Image.Transpose.FLIP_TOP_BOTTOM) if i % 2 else board, (16 * i, 0))
+    return image
+
+
 TILES = {
+    "leather": hide, "stitched": lambda: hide(True), "staves": staves, "celadon": celadon,
     **PRINTS, **PAPERS, "planks": floor, "brick": masonry, "tiles": lambda: masonry(True),
     "oak": lambda: grain("#D4894E"), "beam": lambda: grain("#824431"),
     "upright": lambda: grain("#9B5034", True), "paint": lambda: grain("#206265", True),

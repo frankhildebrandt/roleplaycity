@@ -21,14 +21,30 @@ Footwear.names = {
     "Herzabsätze", "Schleifenpumps", "Tanzsandaletten", "Fächerpumps", "Schnürplateaus", "Blütenmules",
 }
 
-for cut, model in pairs(models) do Footwear.names[cut] = model.label end
+local packs = {}
+for cut, model in pairs(models) do
+    Footwear.names[cut], packs[cut] = model.label, model.pack
+end
+
+-- Keep saved cut IDs independent of the order in which the shop displays its pairs.
+local function klintPack(cut)
+    if cut <= 206 then return "klint-city" end
+    if cut <= 220 then return "klint-night" end
+    if cut <= 238 then return "klint-day" end
+    return "klint-studio"
+end
+
+for _, item in ipairs(require("games.linden.editor.klint.shoes")) do
+    local cut = item[3].shoeCut
+    Footwear.names[cut], packs[cut] = item[1], klintPack(cut)
+end
 
 -- Keep the skin and its tattoo atlas available for sheer stockings on open shoes.
 function Footwear.fit(look, add, parts, targets, animated, lowerSkin, covered)
     local body, cut = bodies[look.body], look.shoeCut
     if cut == 1 or not Footwear.names[cut] then return end
     local shape = look.build .. look.fitness .. (covered and 1 or 0)
-    local series = models[cut] and models[cut].pack or cut >= 32 and "extra"
+    local series = packs[cut] or cut >= 32 and "extra"
     local pack = series and series .. "-" .. body or body
     rigs[pack] = rigs[pack] or Rig.new("assets/characters/footwear-" .. pack .. ".glb")
     local rig, previous = rigs[pack], targets.tucked

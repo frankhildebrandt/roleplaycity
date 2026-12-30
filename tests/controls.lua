@@ -35,6 +35,11 @@ for letter, action in pairs({E = "use", G = "wave", R = "voice", M = "mute", C =
     read()
     assert(table.remove(actions) == action)
 end
+down = {[string.byte("K")] = true, [key.shift] = true}
+for _, sample in ipairs({{12008, 3, "vest"}, {12008, 8, "editor"}, {-66, 3, "editor"}}) do
+    controls(camera, 1 / 60, dispatch, {z = sample[1], state = {duty = sample[2]}})
+    assert(table.remove(actions) == sample[3])
+end
 down = {[key.tab] = true, [string.byte("V")] = true, [string.byte("W")] = true}
 x, z, run, talk = read()
 assert(table.remove(actions) == "map" and x == 0 and z == 0 and not run and not talk)

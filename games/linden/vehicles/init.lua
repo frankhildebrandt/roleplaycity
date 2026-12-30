@@ -33,7 +33,7 @@ function Fleet.new(world)
 end
 
 function Fleet:blocked(x, z, radius, feet)
-    if not feet and Route.deck(x, z) then feet = self.world:height(x, z) end
+    if not feet and (Route.deck(x,z) or Levels.road(0,x,z)) then feet = self.world:height(x, z) end
     return Collision.pedestrian(self.list, x, z, radius, feet)
 end
 
@@ -93,7 +93,7 @@ local function exit(fleet, car, player, players)
         local u = point[1] * (spec.halfWidth + 0.445)
         local v = u == 0 and point[2]*(spec.halfLength+0.46) or spec.seatZ + point[2]
         local x, z = Chassis.point(car, u, v)
-        if (not view.level or Route.deck(x, z, view.level)) and not fleet:blocked(x, z, radius, view:height(x, z))
+        if (not view.level or Levels.road(view.level, x, z)) and not fleet:blocked(x, z, radius, view:height(x, z))
             and not view:blocked(x, z, radius) and not occupied(view, players, player, x, z)
             and visible(view, car, x, z) then return x, z end
     end

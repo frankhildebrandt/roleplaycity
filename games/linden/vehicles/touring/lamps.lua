@@ -21,8 +21,8 @@ local function bumper(p, sign)
     p:band(z+0.005,0xb52029, {{w-0.324,h+0.109,h+0.136}, {w-0.141,h+0.116,h+0.149}})
     if sport then
         for side = -1, 1, 2 do
-            p.g:tube(side*0.418,h+0.078,z-0.071, side*0.418,h+0.078,z+0.012, 0.062,0.059,8,silver)
-            p.g:tube(side*0.418,h+0.078,z+0.011, side*0.418,h+0.078,z+0.015, 0.047,0.047,8,dark)
+            p.g:tube(side*0.418,h+0.078,z-0.071, side*0.418,h+0.078,z+0.012, 0.062,0.059,12,silver)
+            p.g:tube(side*0.418,h+0.078,z+0.011, side*0.418,h+0.078,z+0.015, 0.047,0.047,12,dark)
         end
     end
 end

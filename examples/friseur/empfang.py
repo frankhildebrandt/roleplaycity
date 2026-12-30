@@ -3,9 +3,10 @@
 from functools import partial
 from math import cos, pi, sin
 
-from material import BRASS, BRONZE, CREAM, DEEP, GOLD, INK, LINEN, OAK, TEAL, TIDE, WALNUT, walnut
+from examples.friseur.polster import pad
+
+from material import BRASS, BRONZE, CREAM, DEEP, GOLD, INK, LINEN, OAK, TEAL, TIDE, WALNUT, veneer
 from schrift import label
-from stuhl import pad
 
 
 def fluting(m):
@@ -14,12 +15,12 @@ def fluting(m):
         for i in range(14):
             angle = i*pi/13
             x, y = side*(1.042+.394*sin(angle)), -.394*cos(angle)
-            m.disc(OAK if i % 2 else BRONZE, (x, y, .546), .024, .706, sides=8)
+            m.disc(OAK if i % 2 else BRONZE, (x, y, .546), .024, .706, sides=10)
         for i in range(5):
             m.disc(OAK, (side*(.699+i*.071), -.397, .546), .021, .706, sides=8)
     for x in (-.687, 0, .687):
         for h in (.33, .587, .844):
-            m.panel(walnut, (x, .401, h), .659, .228, (0, 0, 180))
+            m.panel(veneer, (x, .401, h), .659, .228, (0, 0, 180))
             m.box(BRASS, (x, .431, h+.036), (.218, .057, .025), .008)
 
 
@@ -60,7 +61,7 @@ def wartebank(m):
         for y in (-.237, .274):
             m.disc(BRASS, (x*.931, y, .091), .049, .182, sides=12)
         m.box(WALNUT, (x, .007, .483), (.114, .669, .347), .037)
-        m.box(DEEP, (x, -.014, .667), (.141, .658, .072), .027)
+        pad(m, DEEP, (x, -.014, .631), (.141, .658, .072), .061)
         m.box(GOLD, (x, -.328, .487), (.053, .02, .167), .007)
     for centre in (-.79, 0, .79):
         pad(m, TEAL, (centre, -.064, .334), (.773, .587, .126), .089)
@@ -78,11 +79,14 @@ def couchtisch(m):
     m.solid("platte", (0, 0, .242), (.839, .839, .484))
     if m.near:
         m.lathe(TEAL, (0, 0, 0), [(.297, 0), (.314, .022), (.232, .064), (.085, .083),
-                                  (.048, .248), (.071, .37), (.301, .424)], sides=20)
-        m.disc(BRASS, (0, 0, .414), .439, .031, sides=32)
-        m.panel(walnut, (0, 0, .484), .836, .836, (-90, 0, 0), circle=True)
+                                 (.048, .248), (.071, .37), (.301, .424)], sides=24 if m.fine else 20)
+        m.disc(BRASS, (0, 0, .414), .439, .031, sides=40 if m.fine else 32)
         if m.fine:
             m.disc(GOLD, (0, 0, .077), .137, .019)
-    else:
-        m.disc(TEAL, (0, 0, .216), .116, .432, sides=24)
+            m.lathe(GOLD, (0, 0, .47), [(.444, .004), (.444, .01), (.438, .014),
+                                        (.421, .014), (.418, .01)], sides=40)
+        top = m.disc(WALNUT, (0, 0, .454), .442, .058 if m.fine else .06, sides=40 if m.fine else 36)
+        m.top(top, veneer)
+        return
+    m.disc(TEAL, (0, 0, .216), .116, .432, sides=24)
     m.disc(WALNUT, (0, 0, .453), .442, .058, sides=36)

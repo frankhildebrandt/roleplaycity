@@ -38,12 +38,13 @@ def reservierungsbuch(m):
 
 def seifenspender(m):
     """Countertop ceramic pump, standing on the right rim of the sink."""
-    m.turn(["teal", "paint", "teal"], (0, 0, 0),
-           [(0, .031), (.01, .037), (.124, .037), (.134, .023)], m.detail(14, 8, 5))
+    m.turn(["teal", "celadon", "teal"], (0, 0, 0),
+           [(0, .031), (.01, .037), (.124, .037), (.134, .023)], m.detail(24, 8, 5))
     if m.near:
         m.disk("brass", (0, .14, 0), .024, .022, 10)
         m.disk("gold", (0, .162, 0), .011, .032, 8)
-        m.box("gold", (0, .18, .018), (.029, .012, .069))
+        m.slab("gold", (0, .18, .018), (.029, .012, .069), .01, steps=3)
         if m.close:
-            m.panel("stamp", (0, .073, .0375), .042, .042)
-            m.disk("honey", (0, .036, 0), .0375, .006, 14)
+            with m.at((0, .073, .036), pitch=90):
+                m.turn("brass", (0, 0, 0), [(-.006, .021), (.003, .021)], 20, top="stamp")
+            m.disk("honey", (0, .036, 0), .038, .006, 24)

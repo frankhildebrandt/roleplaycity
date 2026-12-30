@@ -46,6 +46,11 @@ kaizeug(37, "Zugring · Punkstulpe", "punk", 1.49, 3)
 kaizeug(38, "Bordstein · Handschoner", "guard", 1.41, 3)
 kaizeug(39, "Schraubstock · Montagehandschuh", "workshop", 1.597, 3)
 kaizeug(40, "Druckprobe · Tauchhandschuh", "diver", 1.32, 3)
+require("games.linden.character.accessories.klint.labels")(Armwear.names, "armwear")
+local finishes = {
+    [43] = Fabrics.finish.satin, [44] = Fabrics.finish.lace, [45] = Fabrics.finish.velvet,
+    [59] = Fabrics.finish.satin, [61] = Fabrics.finish.lace, [62] = Fabrics.finish.lace,
+}
 
 local function active(look)
     return not look.duty and not look.studio and look.armwear ~= 1 and Armwear.names[look.armwear] ~= nil
@@ -112,9 +117,10 @@ function Armwear.fit(look, add, parts, targets)
     if not active(look) then return end
     local body = bodies[look.body]
     local glove = Armwear.gloves[look.armwear]
-    local pack = glove and glove.pack .. "-" .. body or look.armwear >= 18 and "quarter-" .. body or body
+    local pack = glove and glove.pack .. "-" .. body or look.armwear >= 41 and "klint-" .. body
+        or look.armwear >= 18 and "quarter-" .. body or body
     local dye = Fabrics.palette[look.armColor or 1]
-    local pattern = (glove and glove.finish or 0) + (look.armPrint or 1)
+    local pattern = (glove and glove.finish or finishes[look.armwear] or 0) + (look.armPrint or 1)
     local shape = look.build .. look.fitness
     local replace = Armwear.replaces(look)
     for sign = -1, 1, 2 do

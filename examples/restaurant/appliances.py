@@ -49,7 +49,8 @@ def spuele(m):
         m.box(STEEL, (x, -0.426, 0.48), (0.551, 0.075, 0.706), 0.017)
         handle(m, x, 0.744, 0.256, ICE)
     m.disc(IRON, (0, 0.38, 0.945), 0.069, 0.084)
-    m.rail(ICE, [(0, 0.38, 0.945), (0, 0.38, 1.35), (0, 0.022, 1.35), (0, 0.022, 1.208)], 0.027, 0.097)
+    m.rail(ICE, [(0, 0.38, 0.945), (0, 0.38, 1.35), (0, 0.022, 1.35), (0, 0.022, 1.208)],
+           0.027, 0.097, sides=14 if m.fine else 8)
     if m.fine:
         m.disc(STEEL, (0, 0.022, 1.207), 0.039, 0.077)
         m.disc(TIN, (0, 0.01, 0.865), 0.057, 0.013)
@@ -65,7 +66,7 @@ def controls(m, z):
     m.box(IRON, (0, -0.441, z), (1.145, 0.074, 0.146), 0.013)
     for i in range(5):
         x = (i - 2) * 0.196
-        m.disc(GOLD if i == 0 else ICE, (x, -0.494, z), 0.045, 0.056, "+y", 12)
+        m.disc(GOLD if i == 0 else ICE, (x, -0.494, z), 0.045, 0.056, "+y", 20 if m.fine else 12)
         if m.fine:
             m.box(IRON, (x, -0.526, z + 0.018), (0.009, 0.009, 0.034))
     m.disc(CORAL, (0.519, -0.481, z), 0.016, 0.015, "+y", 10)
@@ -90,8 +91,8 @@ def herd(m):
     controls(m, 0.783)
     for x in (-0.285, 0.285):
         for y in (-0.202, 0.202):
-            m.disc(SLATE, (x, y, 0.929), 0.172, 0.018, sides=20)
-            m.disc(IRON, (x, y, 0.94), 0.121, 0.019, sides=16)
+            m.disc(SLATE, (x, y, 0.929), 0.172, 0.018, sides=32 if m.fine else 20)
+            m.disc(IRON, (x, y, 0.94), 0.121, 0.019, sides=24 if m.fine else 16)
             if m.fine:
                 for angle in (0, 90):
                     m.box(STEEL, (x, y, 0.952), (0.357, 0.019, 0.018), turn=(0, 0, angle))
@@ -136,7 +137,7 @@ def spuelmaschine(m):
         handle(m, 0, 0.593, 0.692, STEEL)
         if m.fine:
             for i in range(4):
-                m.disc(CORAL if i == 3 else ICE, (0.149 + i * 0.098, -0.462, 0.769), 0.024, 0.031, "+y", 12)
+                m.disc(CORAL if i == 3 else ICE, (0.149 + i * 0.098, -0.462, 0.769), 0.024, 0.031, "+y", 18)
 
 
 def abzug(m):
@@ -151,5 +152,5 @@ def abzug(m):
             for i in range(-10, 11):
                 m.box(SLATE, (i * 0.101, 0.06, 0.002), (0.046, 0.693, 0.023), 0.009)
             for x in (0.871, 0.97, 1.069):
-                m.disc(CHILLI, (x, -0.594, 0.123), 0.022, 0.031, "+y", 10)
+                m.disc(CHILLI, (x, -0.594, 0.123), 0.022, 0.031, "+y", 16)
     m.solid("hood", (0, 0, 0.262), (2.44, 1.106, 0.524))

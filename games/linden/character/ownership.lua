@@ -29,6 +29,8 @@ local function reserve(key, room)
 end
 
 local extensions = {coat = 128, shoeCut = 192, top = 128, bottom = 128}
+local klint = {dress = 128, bra = 128, briefs = 128, top = 256, bottom = 192, coat = 256,
+               shoeCut = 256, headwear = 128, eyewear = 128}
 local function extend(key, room)
     local entry = index[key]
     neutral = neutral .. string.rep("0", (room - entry.room) / 4)
@@ -47,8 +49,8 @@ for _, key in ipairs(keys) do
         extend("shoeCut", extensions.shoeCut)
     end
     if not entry then
-        reserve(key, Look.limits[key] > 128 and 132 or Look.limits[key] > 64 and 128 or 64)
-    elseif entry.room == 64 and Look.limits[key] > 64 and not extensions[key] then
+        reserve(key, klint[key] and 64 or Look.limits[key] > 128 and 132 or Look.limits[key] > 64 and 128 or 64)
+    elseif entry.room == 64 and Look.limits[key] > 64 and not extensions[key] and not klint[key] then
         extend(key, 128)
     end
 end
@@ -60,6 +62,10 @@ extend("top", extensions.top)
 extend("bottom", extensions.bottom)
 for _, key in ipairs(Details.jewellery) do extend(key, 16) end
 extend("coat", 192)
+-- Append in save order, including the second half of existing cut libraries.
+for _, key in ipairs(keys) do
+    if klint[key] then extend(key, klint[key]) end
+end
 
 function Ownership.slot(key)
     return index[key] ~= nil

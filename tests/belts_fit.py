@@ -127,10 +127,10 @@ def clearance(libraries, body, origin):
 
 
 def extra_fits(body, bands, radii):
-    """Check all additional Kaizeug waistbands, including the ring above the palazzo drape."""
+    """Check the raised waistbands, including the ring above the palazzo drape."""
     def check(library, name, fit, level):
         cloth = radii(level, fitted(library, name, "backEase"))
-        mm = (bands("belt", fit, level, (31, 32)) - cloth) * 1000
+        mm = (bands("belt", fit, level, (31, 32, 33)) - cloth) * 1000
         assert 1 < mm.min() and mm.max() < 21 and 4 < np.median(mm) < 9, (body, name, fit)
 
     cuts = {33: "overSash", 54: "lowLoops", 55: "lowLoops", 56: "overDrape", 58: "overSash", 59: "overChain"}
@@ -152,11 +152,11 @@ def designs(base, belts, cuts):
         profiles = []
         for prefix, fits in FITS.items():
             name = prefix + str(i)
-            if prefix == "belt" and i in (31, 32):
+            if prefix == "belt" and i >= 31:
                 fits = (*fits, "overLoops", "overSash", "overChain", "overDrape", "lowLoops", "overBoxers")
             part = Part(belts, name)
             material(belts, name, part)
-            bands = straps(part, 2 if i in (10, 30) else 1)
+            bands = straps(part, 2 if i in (10, 30, 37) else 1)
             shapes(belts, name, part, bands, fits)
             profiles.append((part.faces.tobytes(), part.uv.tobytes()))
         assert profiles[0] == profiles[1]
@@ -173,9 +173,13 @@ def check(body):
         extra = Library(f"belts-{pack}-{body}")
         patterns.extend(designs(base, extra, cuts))
         libraries.update(dict.fromkeys(cuts, extra))
-    assert len(set(patterns)) == 31
+    klint = Library("belts-klint-" + body)
+    patterns.extend(designs(base, klint, range(33, 57)))
+    assert len(set(patterns)) == 55
+    # The plain rail strap shares Klint's waist targets without flared or split edges.
+    libraries[33] = klint
     low, middle, high = clearance(libraries, body, origin)
-    print(f"PASS {body} | 31 belts, 63 shapes, standing and seated, 39 lower garments + 43 Kaizeug fits, "
+    print(f"PASS {body} | 55 belts, 63 shapes, standing and seated, 39 lower garments + 43 raised waist fits, "
           f"outer surface min/median/max {low:.1f}/{middle:.1f}/{high:.1f} mm")
     return patterns
 
@@ -192,4 +196,5 @@ if __name__ == "__main__":
     kaizeug = sum((ASSETS / f"belts-kaizeug-{body}.glb").stat().st_size for body in ("male", "female"))
     assert kaizeug < 2 * 2**20, kaizeug
     assert check("male") == check("female")
-    print(f"PASS belts | {size + extra + vintage + hakenort + kaizeug} bytes")
+    klint = sum((ASSETS / f"belts-klint-{body}.glb").stat().st_size for body in ("male", "female"))
+    print(f"PASS belts | {size + extra + vintage + hakenort + kaizeug + klint} bytes")

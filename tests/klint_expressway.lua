@@ -30,6 +30,8 @@ for _,module in ipairs({"clover","feeds"}) do
     end
 end
 assert(#require("games.linden.klint.expressway.clover").paths==4)
+require("tests.klint_cushions")(world)
+require("tests.klint_ramps")(world)
 assert(not Route.deck(24,12072))
 local walker = {x=18.6,z=12150,state={floor=Route.lower}}
 for i = 12151,12577 do
@@ -70,6 +72,26 @@ end
 for _,v in ipairs({-5.4,-2,2,5.4}) do
     for z=math.abs(v)>4 and 12149 or 12168,12576 do clear(24+v,z,0,Route.spur(z)) end
 end
+-- Sample the full weaving lanes, the tapers and the rail on the climbing spur.
+for _,cx in ipairs({-168,984}) do
+    for side=-1,1,2 do
+        for z=11892,11964 do
+            clear(cx+side*10.5,z,0,9)
+            assert(upper:blocked(cx+side*12.95,z,Game.radius))
+        end
+    end
+end
+for side=-1,1,2 do
+    for z=12264,12352 do
+        local f = math.max(0,(z-12316)/36)
+        local y = Route.spur(z)
+        clear(24+side*(10.5-5.1*f),z,0,y)
+        local x = 24+side*(12.95-5.4*f)
+        local view = Levels.view(world,Route.layer(x,y,z))
+        assert(view:blocked(x,z,Game.radius),"Missing harbour guardrail at "..z)
+    end
+end
+
 -- Every luminaire over the lower deck lights both carriageways below its own heads.
 local lamps = 0
 require("games.linden.klint.expressway").lights({light=function(_,x,y,z)

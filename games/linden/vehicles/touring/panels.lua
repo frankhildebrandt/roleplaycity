@@ -74,7 +74,7 @@ end
 function Panels:wrap(z, color, cuts, border)
     local finish = table.remove(cuts)
     local start = cuts[#cuts]
-    local count = self.near and (self.spec.estate and 3 or 6) or 2
+    local count = self.near and 6 or 2
     for i = 1, count do
         local a = i*math.pi/(2*count)
         local t = 1-math.cos(a)

@@ -36,7 +36,20 @@ Tops.names = {
     "Kabelbrand · Riemenshirt", "Sägezahn · Risspulli", "Nadelzug · Kettenhemd",
     "Schlussakt · Rüschenhemd", "Rampe · Fanfarenhemd", "Spiegelball · Discohemd", "Fadenspiel · Drapiershirt",
     "Kellerlicht · Netztrikot", "Sommerdeck · Frotteepolo", "Nebelschnitt · Clubshirt",
+    "Karree-Korsage", "Bandeau-Korsage", "Knopfkorsage", "V-Korsage", "Korsage mit Rückenschnürung",
+    "Schleifenkorsage", "Korsage mit Schnürlatz", "Rosettenkorsage", "Bogenmieder", "Puffärmelkorsage",
+    "Fächerkorsage", "Schärpenkorsage", "Korsage mit Kettchen", "Kreuzmieder", "Broschenkorsage",
+    "Kurzes Ringmieder", "Kurzes Knopfmieder", "Kurzes Fächermieder", "Kurzes Diagonalmieder", "Kurzes Neckholdermieder",
+    "Zweireihige Langkorsage", "Langmieder mit Spitzenbesatz", "Doppelschnürkorsage", "Langkorsage mit Haken", "Schößchenkorsage",
 }
+
+local klint = {
+    "business", "evening", "club", "street", "daily",
+    "sport", "work", "retro", "summer", "avantgarde",
+}
+for _, item in ipairs(require("games.linden.editor.klint.tops")) do
+    Tops.names[item[3].top] = item[1]
+end
 
 -- Metres from the shoulder down to the end of each low neckline.
 Tops.openings = {
@@ -49,6 +62,18 @@ Tops.openings = {
     [66] = 0.094,
     [70] = 0.076, [71] = 0.070, [74] = 0.089, [77] = 0.110, [78] = 0.0875,
     [82] = 0.103, [83] = 0.083, [89] = 0.064, [90] = 0.109, [93] = 0.118, [96] = 0.115,
+    [98] = 0.067, [99] = 0.073, [100] = 0.090, [101] = 0.083, [102] = 0.075,
+    [103] = 0.092, [104] = 0.075, [105] = 0.084, [106] = 0.084, [107] = 0.065,
+    [108] = 0.096, [110] = 0.116, [113] = 0.081, [114] = 0.073, [115] = 0.078,
+    [118] = 0.080, [119] = 0.095, [120] = 0.081, [121] = 0.108, [122] = 0.088,
+    [129] = 0.083, [130] = 0.1064, [133] = 0.0751, [134] = 0.0622, [135] = 0.0854,
+    [136] = 0.0761, [137] = 0.1142, [141] = 0.0728, [142] = 0.0644, [148] = 0.0866,
+    [149] = 0.1158, [165] = 0.0939, [166] = 0.0794, [171] = 0.120, [173] = 0.0646,
+    [181] = 0.072, [182] = 0.0708, [188] = 0.0728, [189] = 0.0701, [191] = 0.0965,
+    [192] = 0.0977, [195] = 0.103, [197] = 0.0764, [198] = 0.0989, [199] = 0.0851,
+    [200] = 0.0709, [201] = 0.102, [203] = 0.0698, [204] = 0.0852, [206] = 0.1076,
+    [208] = 0.0724, [210] = 0.0781, [211] = 0.103, [212] = 0.0872, [216] = 0.0849,
+    [218] = 0.0898, [220] = 0.0809,
 }
 
 local tails = {[68] = true, [69] = true, [80] = true, [81] = true, [84] = true,
@@ -63,6 +88,8 @@ end
 -- The work shirt shares its rig with the workwear bib. Load each other collection on first use.
 local function library(body, cut)
     if cut == 26 then return Tailoring.rig(body) end
+    if cut >= 123 then return Tailoring.rig(body, "tops-klint-" .. klint[1 + math.floor((cut - 123) / 10)]) end
+    if cut >= 98 then return Tailoring.rig(body, "tops-corsets") end
     if cut >= 68 then return Tailoring.rig(body, "tops-hansekontor") end
     if cut >= 65 then return Tailoring.rig(body, "tops-revier") end
     if cut >= 63 then return Tailoring.rig(body, "tops-trade") end

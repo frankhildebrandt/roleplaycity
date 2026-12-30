@@ -4,13 +4,15 @@ from math import cos, sin, tau
 
 import greenware as gw
 
+from examples.friseur.polster import pad
+
 from material import BLACK, BRASS, CHARCOAL, CHROME, DEEP, INK, LINEN, PEARL, STEEL, TEAL, WALNUT
-from stuhl import armrests, pad
+from stuhl import armrests
 
 
 def bowl(m):
     """Follow a set of oval sections from the pedestal to the drain via a lowered front lip."""
-    n = m.sides(40)
+    n = 56 if m.fine else 20
     rings = [(.204, .174, .618, 0), (.346, .292, .739, .22), (.394, .346, .942, .95),
              (.392, .345, .975, 1), (.367, .32, .994, 1), (.334, .29, .956, 1),
              (.298, .245, .811, .28), (.218, .171, .742, 0), (.053, .053, .712, 0)]
@@ -62,7 +64,8 @@ def waschplatz(m):
     pad(m, DEEP, (0, -.038, .336), (.675, .606, .126), .104)
     pad(m, TEAL, (0, .26, .641), (.646, .494, .154), .109, (-18, 0, 0))
     armrests(m, TEAL)
-    m.slab(INK, (0, .621, .333), (.438, .448, .666), .14)
+    foot = .066 if m.fine else 0
+    m.slab(INK, (0, .621, .333+foot/2), (.438, .448, .666-foot), .14)
     m.slab(BRASS, (0, .621, .104), (.446, .456, .028), .139)
     if m.fine:
         m.slab(BLACK, (0, .621, .033), (.488, .496, .066), .143)

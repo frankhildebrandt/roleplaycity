@@ -76,9 +76,14 @@ end
 
 -- Only acknowledge explicit locker use. A held key must not generate a stream of notices.
 function Exchange:result(player, action, accepted)
-    if action ~= "duty" or (not accepted and self.sim.tick < (player.nextNotice or 0)) then return end
+    if action ~= "duty" and action ~= "vest" then return end
+    if not accepted and self.sim.tick < (player.nextNotice or 0) then return end
     player.nextNotice = self.sim.tick + 60
-    self.send(player.id, "duty " .. (accepted and (player.state.duty or 0) or "denied"))
+    if accepted and require("games.linden.duty.kcpd").kit(player) then
+        self.send(player.id, "kcpd " .. player.state.duty .. " " .. (player.state.vest or 0))
+    else
+        self.send(player.id, "duty " .. (accepted and (player.state.duty or 0) or "denied"))
+    end
 end
 
 function Exchange:receive(player, data)

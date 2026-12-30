@@ -1,0 +1,25 @@
+local Frame = require("games.linden.scenery.city.frame")
+local fronts = {}
+for _,name in ipairs({"china","italy","ireland","mexico","east","moscow"}) do
+    for address,draw in pairs(require("games.linden.klint.quarters."..name)) do
+        assert(not fronts[address],address)
+        fronts[address] = draw
+    end
+end
+
+local function decorate(g,cell,detail,houses)
+    if not houses then return end
+    for _,b in ipairs(houses) do
+        local draw = fronts[b.address]
+        if draw and not b.rebuilt then
+            local site = b.yaw and b or {x=b.x,y=b.y,z=b.z,yaw=b.facing==1 and 0 or math.pi}
+            draw(Frame.new(g,cell,site,detail):at(0,0,b.d/2),b)
+        end
+    end
+end
+
+return function(g,cell,detail)
+    if detail>1 then return end
+    decorate(g,cell,detail,cell.houses)
+    decorate(g,cell,detail,cell.oldtown)
+end

@@ -30,10 +30,10 @@ def front(m, width):
                 m.box("paint", (x, .43, .12), (.115, .47, .026))
             for x in (-width * .36, width * .36):
                 m.rod("brass", (x, .175, .1), (x, .175, .246), .024)
-            m.rod("gold", (-width / 2, .175, .246), (width / 2, .175, .246), .021)
+            m.rod("gold", (-width / 2, .175, .246), (width / 2, .175, .246), .021, n=16)
             for x in (-width * .36, width * .36):
                 m.rod("honey", (x - .029, .175, .246), (x + .029, .175, .246), .03)
-            m.box("gold", (0, .74, .451), (width, .017, .008))
+            m.box("gold", (0, .74, .451), (width - .012, .017, .008))
             m.box("brass", (0, .99, .096), (width, .02, .012))
     m.box("beam", (0, .756, 0), (width, .072, .898))
     m.box("oak", (0, .801, 0), (width, .018, .90))
@@ -82,7 +82,9 @@ def regal(m):
         if m.near:
             m.box("paint", (side * .389, .475, .25), (.71, .783, .032))
             m.box("night", (side * .389, .475, .268), (.59, .66, .017))
-            m.box("gold", (side * .092, .64, .294), (.045, .037, .046))
+            with m.at((side * .092, .64, .294), pitch=90):
+                m.turn(["brass", "gold", "honey"], (0, 0, 0),
+                       [(-.024, .016), (.003, .014), (.008, .024), (.023, .017)], m.detail(14, 6, 4))
             m.box("gold", (side * .755, 1.84, .164), (.023, 1.65, .022))
             if m.close:
                 for i in range(5):
@@ -102,20 +104,20 @@ def regal(m):
 
 def zapfanlage(m):
     """Cast twin risers, a polished header and three ceramic pump handles."""
-    m.slab("iron", (0, .016, .051), (.936, .032, .372), .055)
+    m.slab("iron", (0, .016, .051), (.936, .032, .372), .055, steps=4)
     if m.near:
-        m.slab("steel", (0, .036, .13), (.809, .014, .18), .03)
+        m.slab("steel", (0, .036, .13), (.809, .014, .18), .03, steps=3)
         if m.close:
             for i in range(18):
                 m.box("ink", ((i - 8.5) * .043, .044, .13), (.019, .004, .129))
     for side in (-1, 1):
         x = side * .333
         m.turn(["brass", "gold", "brass"], (x, 0, -.045),
-               [(.027, .073), (.093, .066), (.336, .045), (.382, .064)], m.detail(14, 8, 5))
+               [(.027, .073), (.093, .066), (.336, .045), (.382, .064)], m.detail(22, 8, 5))
         if m.close:
             for h in (.109, .323):
                 m.disk("honey", (x, h, -.045), .075, .024, 14)
-    m.rod("gold", (-.418, .397, -.045), (.418, .397, -.045), .066, n=m.detail(18, 9, 6))
+    m.rod("gold", (-.418, .397, -.045), (.418, .397, -.045), .066, n=m.detail(24, 9, 6))
     if not m.near:
         return
     for side in (-1, 1):
@@ -125,9 +127,9 @@ def zapfanlage(m):
         m.rod("brass", (x, .395, .01), (x, .395, .131), .032)
         m.disk("gold", (x, .399, .137), .04, .124, 10)
         m.disk("steel", (x, .319, .137), .02, .068, 8)
-        m.turn(paint, (x, .45, .137), [(0, .023), (.13, .043), (.176, .037)], m.detail(12, 7, 5))
+        m.turn(paint, (x, .45, .137), [(0, .023), (.13, .043), (.176, .037)], m.detail(18, 7, 5))
         if m.close:
             m.disk("honey", (x, .621, .137), .041, .018, 12)
             m.disk("honey", (x, .493, .137), .032, .018, 12)
             with m.at((x, .412, .18), pitch=90):
-                m.turn("brass", (0, 0, 0), [(-.011, .073), (.012, .073), (.012, .065)], 18, top="stamp")
+                m.turn("brass", (0, 0, 0), [(-.011, .073), (.012, .073), (.012, .065)], 28, top="stamp")

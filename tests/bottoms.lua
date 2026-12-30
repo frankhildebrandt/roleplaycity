@@ -7,6 +7,10 @@ local cropped = {
     [13] = true, [16] = true, [19] = true, [24] = true,
     [36] = true, [38] = true, [39] = true, [40] = true, [41] = true, [47] = true,
     [51] = true, [52] = true, [59] = true,
+    [102] = true, [110] = true, [113] = true, [115] = true, [117] = true, [121] = true, [123] = true,
+    [132] = true, [133] = true, [134] = true, [136] = true, [139] = true, [140] = true,
+    [142] = true, [144] = true, [147] = true, [151] = true, [153] = true, [157] = true, [158] = true,
+    [160] = true, [161] = true, [162] = true, [163] = true, [172] = true,
 }
 
 -- Capture the exact morphs at mesh creation, including the temporary waist adjustments.
@@ -25,7 +29,7 @@ end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Bottoms = setfenv(assert(loadfile("games/linden/character/bottoms.lua")), env)()
-assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 96)
+assert(Bottoms.names[1] == "Ohne Überhose" and #Bottoms.names == 172)
 assert(Bottoms.names[70] == "Zollsiegel · Einsatzcargo" and Bottoms.names[71] == "Kontobuch · Anzughose")
 assert(Bottoms.names[24] == "Fächer-Culotte" and Bottoms.names[25] == "Mom-Jeans")
 assert(Bottoms.names[50] == "Puddle-Jeans" and Look.limits.bottom == #Bottoms.names)
@@ -52,7 +56,8 @@ assert(next(rigs) == nil)
 local count = 0
 local function check(look)
     local cut, shape = look.bottom, look.build .. look.fitness
-    local prefix = cut >= 71 and "bottoms-sielkante-" or cut >= 65 and "bottoms-kaje-"
+    local prefix = cut >= 97 and ("bottoms-klint-%d-"):format(1 + math.floor((cut - 97) / 19))
+        or cut >= 71 and "bottoms-sielkante-" or cut >= 65 and "bottoms-kaje-"
         or cut >= 61 and "bottoms-yard-" or cut >= 51 and "bottoms-night-"
         or cut >= 25 and "bottoms-extra-" or "bottoms-"
     local path = "assets/characters/" .. prefix .. bodies[look.body] .. ".glb"
@@ -126,4 +131,4 @@ for body = 1, 2 do
         if cut == 24 then assert(not rigs["assets/characters/bottoms-extra-" .. bodies[body] .. ".glb"]) end
     end
 end
-print("PASS bottoms | " .. count .. " fits, 95 cuts, both rigs, waist selection and cached legs")
+print("PASS bottoms | " .. count .. " fits, 171 cuts, both rigs, waist selection and cached legs")

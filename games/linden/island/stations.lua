@@ -41,11 +41,24 @@ add("forst", "Tannengrund", -2882, -2512)
 add("silbersee", "Silbersee", 510, -2868, true)
 add("oststrand", "Oststrand", 2960, -2108, true)
 
--- Klint's pumps use the existing yards, without a workshop or a graded forecourt.
+-- Klint's stations supply fuel and electricity, without a workshop.
 local energy = {"fuel", "electric"}
+local function avenue(id, name, x, z)
+    local site = station(id, name, x, z, true, energy)
+    site.office = {x = x+10, z = z-19, yaw = 180}
+    return site
+end
+
 Stations.ironhook = station("ironhook", "Ironhook", 177, 13046, true, energy)
 Stations.eastbank = station("eastbank", "Eastbank", 1006, 12151.5, true, energy, 4.8)
-Stations.klint = {Stations.ironhook, Stations.eastbank}
+Stations.klint = {
+    Stations.ironhook, Stations.eastbank,
+    avenue("cinder", "Cinder Works", -235, 11954),
+    avenue("press", "Press Lane", 149, 12050),
+    avenue("gilt", "Gilt Terrace", 571, 11762),
+    avenue("crown", "Crown Point", 283, 12338),
+    avenue("ashbank", "Ashbank", 1051, 11954),
+}
 
 -- Return a drivable destination and the straight-line distance in metres.
 function Stations.closest(x, z)

@@ -1,3 +1,4 @@
+local bevel = require("games.linden.scenery.city.bevel")
 local Beach = {}
 local cane, linen = 0xc4995e, 0xeee7d6
 
@@ -47,13 +48,24 @@ function Beach.chair(k, site)
     k:box(0, 0.925, -0.63, 1.45, 1.14, 0.18, cane)
     k:box(0, 1.57, -0.24, 1.45, 0.15, 0.95, site.color)
     if k.detail == 2 then return end
-    k:box(0, 0.448, 0.09, 1.36, 0.145, 1.11, linen)
-    k:box(0, 0.99, -0.44, 1.3, 0.96, 0.22, linen)
+    bevel(k,0,0.448,0.09,1.36,0.145,1.11,linen,0.028)
+    bevel(k,0,0.99,-0.44,1.3,0.96,0.22,linen,0.029)
     for side = -1, 1, 2 do
         k:box(side * 0.67, 0.58, 0.05, 0.105, 0.46, 1.24, cane)
         k:box(side * 0.67, 1.0975, -0.44, 0.11, 0.795, 0.4, cane)
-        k:box(side * 0.67, 0.8, 0.06, 0.137, 0.071, 1.26, k.timber)
-        k:box(side * 0.315, 0.21, 0.66, 0.55, 0.179, 0.198, site.color)
+        bevel(k,side*0.67,0.8,0.06,0.137,0.071,1.26,k.timber,0.021)
+        local x = side*0.315
+        bevel(k,x,0.21,0.66,0.55,0.179,0.198,site.color,0.019)
+        if k.detail==0 then
+            k:tube(x-0.085,0.21,0.789,x+0.085,0.21,0.789,0.012,0.012,6,k.iron)
+            for s=-1,1,2 do
+                local u = x+s*0.083
+                k:tube(u,0.21,0.749,u,0.21,0.791,0.014,0.014,6,k.iron)
+            end
+            for i=0,4 do
+                k:box(side*0.725,0.449+i*0.071,0.045,0.012,0.014,1.208,0xa37a48)
+            end
+        end
     end
     for i = -3, 3 do
         k:box(i * 0.198, 1.55, -0.23, 0.091, 0.221, 0.963, linen)

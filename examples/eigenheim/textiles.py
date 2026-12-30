@@ -1,6 +1,7 @@
 """Folds with a distinct reverse, tie and weighted hem, plus a small maritime greeting."""
 
 from functools import cache
+from math import cos, tau
 
 import greenware as gw
 from PIL import Image, ImageDraw
@@ -15,14 +16,15 @@ def drape(m, villa):
     if not m.near:
         m.box(main, (0, -.107, h/2), (.361, .086, h))
         return
-    n = 8 if m.fine else 4
+    n = (32 if villa else 8) if m.fine else 4
     middle = .156 if villa else .092
     levels = [(0, .212), (.045, .211), (.35, middle), (.39, middle), (1, .201)]
     for i, ((a, start), (b, end)) in enumerate(zip(levels, levels[1:])):
         points, sides = [], []
         for u, r in ((a, start), (b, end)):
             for j in range(n+1):
-                y = -.129 + (-1)**j*r*.198
+                fold = cos(tau*4*j/n) if villa and m.fine else (-1)**j
+                y = -.129 + fold*r*.198
                 x = (2*j/n-1)*r
                 points.extend(((x, y, h*u), (x, y+.018, h*u)))
         width = 2*(n+1)
@@ -36,7 +38,7 @@ def drape(m, villa):
         v = n*2
         sides.extend(((0, width, 1), (1, width, width+1),
                       (v, v+1, v+width), (v+1, v+width+1, v+width)))
-        m.put((hem, main, HONEY, main)[i], gw.mesh(points, sides, crease_deg=28))
+        m.put((hem, main, HONEY, main)[i], gw.mesh(points, sides, crease_deg=88 if villa else 28))
     m.box(BRASS, (0, -.053, h+.036), (.039, .106, .043))
     for j in range(4 if m.fine else 2):
         x = -.157+j*(.104 if m.fine else .314)

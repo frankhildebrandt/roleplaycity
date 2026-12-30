@@ -43,6 +43,11 @@ function Roads.build()
         for i = 2,#lane.points do
             local a,b = lane.points[i-1],lane.points[i]
             add(roads,a.x,a.z,b.x,b.z,3.5,path,i-1)
+            path[i-1].flare = a.flare
+            if a.flare then
+                local r = path[i-1]
+                r.left,r.right = min(r.left,a.x-a.flare),max(r.right,a.x+a.flare)
+            end
         end
     end
     for i,link in ipairs(Plan.links) do
@@ -82,6 +87,18 @@ function Roads.near(roads,road)
     return nearby
 end
 
+-- The two sides of the spur taper independently from a transverse joint.
+local function flareGap(r,dx,dz,t)
+    local gap = max(-dz,t-r.length)
+    for side=-1,1,2 do
+        local x = r.u-r.x+side*(r.flare-r.width*r.dz)
+        local z = r.v-r.z+side*r.width*r.dx
+        local cross = x*dz-z*(dx+side*r.flare)
+        gap = max(gap,side*cross/sqrt(x*x+z*z))
+    end
+    return gap
+end
+
 function Roads.clearance(nearby,x,z,previous,following)
     local gap,ramp = 3.8,1.58
     for _,r in ipairs(nearby) do
@@ -89,6 +106,7 @@ function Roads.clearance(nearby,x,z,previous,following)
             local dx,dz = x-r.x,z-r.z
             local t = dx*r.dx+dz*r.dz
             local d = max(-t,t-r.length,math.abs(dx*r.dz-dz*r.dx)-r.width)
+            if r.flare then d = flareGap(r,dx,dz,t) end
             if r.path and (t<0 and r.path[r.index-1] or t>r.length and r.path[r.index+1]) then
                 t = max(0,min(r.length,t))
                 d = sqrt((dx-t*r.dx)^2+(dz-t*r.dz)^2)-r.width

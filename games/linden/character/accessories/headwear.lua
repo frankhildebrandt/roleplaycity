@@ -74,6 +74,11 @@ add(models[47].label, Deck.sailor, 0.035)
 Headwear.polo = add(models[48].label, Deck.polo)
 add(models[49].label, Deck.bush, 0.073)
 
+require("games.linden.character.accessories.klint.labels")(Headwear.names, "headwear")
+for id, build in pairs(require("games.linden.character.accessories.klint.millinery")) do
+    cuts[id], Headwear.tilt[id] = build, 0.075
+end
+
 function Headwear.worn(look)
     return ((look.headwear or 1) > 1 or (look.hat or 1) > 1) and not Masks.visibleCrown(look)
 end

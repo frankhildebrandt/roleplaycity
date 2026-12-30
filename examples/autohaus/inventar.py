@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
+from stoffe import spun
 from grafik import CREAM, GOLD, INK, SEA, text, wings
 
 
@@ -49,16 +50,22 @@ def uebergabeplan(m):
 
 
 def treteimer(m):
-    m.disc("navy", (0, 0, .029), .156, .058)
-    m.disc("ice", (0, 0, .212), .149, .348)
-    m.disc("petrol", (0, 0, .401), .161, .042)
+    sides = 32 if not m.lod else 20
+    if not m.lod:
+        m.images["satin"] = spun()
+        m.lathe("petrol", (0, 0, .38), [(.161, 0), (.161, .027), (.157, .036), (.145, .042)], sides=sides)
+    else:
+        m.disc("petrol", (0, 0, .401), .161, .042)
+    m.disc("navy", (0, 0, .029), .156, .058, sides=sides)
+    m.disc("ice" if m.lod else "satin", (0, 0, .212), .149, .348, sides=sides)
     if m.lod == 2:
         return
-    m.disc("silver", (0, 0, .371), .155, .023)
+    m.disc("silver", (0, 0, .371), .155, .023, sides=sides)
     m.box("steel", (0, -.162, .033), (.123, .117, .026), .01)
     m.box("navy", (0, .147, .39), (.102, .067, .055), .013)
     if not m.lod:
-        m.disc("turquoise", (0, 0, .422), .144, .012)
+        m.disc("turquoise", (0, 0, .422), .144, .012, sides=sides)
+        m.disc("steel", (0, .159, .389), .012, .12, "+x", 12)
         for i in range(-2, 3):
             m.box("navy", (i*.021, -.19, .047), (.01, .046, .004))
         m.box("petrol", (0, -.149, .267), (.085, .021, .051), .008)

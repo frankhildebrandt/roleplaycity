@@ -1,10 +1,12 @@
 """Refitted shop furniture, with clear worktops for independently placed merchandise."""
 
+import greenware as gw
+from greenware.geom import profile_rounded_rect
 from PIL import Image, ImageDraw
 
 from identity import badge, text
-from materials import CORAL, FIR, GOLD, HONEY, INK, IVORY, JADE, MINT, OAK, PAPER, WALNUT, WINE
-from textiles import rug
+from materials import CORAL, FIR, GOLD, HONEY, INK, IVORY, JADE, MINT, OAK, PAPER, WALNUT, WINE, boards
+from textiles import rug, shade, swatch
 
 
 def door(m):
@@ -53,35 +55,43 @@ def counter(m):
                 m.disc(GOLD, (s*1.2, .422, z), .034, .047, "+y", 12)
 
 
+def worktop(m, colour, at, size, radius):
+    """Run the reclaimed boards along the long axis, including the rounded corners."""
+    m.slab(colour, at, size, radius)
+    if m.fine:
+        grain = boards().transpose(Image.Transpose.ROTATE_90).resize((256, 128))
+        m.top(m.parts[-1][1], grain)
+
+
 def table(m):
-    m.slab(OAK, (0, 0, .787), (2.43, 1.24, .106), .132)
+    worktop(m, OAK, (0, 0, .787), (2.43, 1.24, .106), .132)
     m.solid("table", (0, 0, .42), (2.4, 1.21, .84))
     for s in (-1, 1):
         for t in (-1, 1):
             at = (.995*s, .415*t, 0)
             if m.near:
                 m.lathe(FIR, at, [(.091, 0), (.091, .065), (.068, .111), (.047, .383),
-                        (.11, .511), (.11, .56), (.067, .619), (.112, .73), (.111, .74)], 12)
+                        (.11, .511), (.11, .56), (.067, .619), (.112, .73), (.111, .74)], 16 if m.fine else 12)
             else:
                 m.box(FIR, (*at[:2], .37), (.14, .14, .74))
         if m.near:
             m.box(FIR, (0, s*.446, .683), (2.01, .083, .108))
             m.box(GOLD, (0, s*.496, .701), (2.09, .022, .017))
     if m.fine:
-        for i in (-2, -1, 0, 1, 2):
-            m.panel(WALNUT, (0, i*.218, .8407), 2.384, .004, (-90, 0, 0))
+        for s in (-1, 1):
+            m.box(GOLD, (0, .617*s, .787), (2.114, .012, .014), .004)
 
 
 def podium(m):
     m.box(FIR, (0, 0, .192), (4.72, 1.124, .384))
-    m.slab(HONEY, (0, 0, .418), (4.81, 1.188, .076), .083)
+    worktop(m, HONEY, (0, 0, .418), (4.81, 1.188, .076), .083)
     m.solid("podium", (0, 0, .228), (4.81, 1.188, .456))
     if m.near:
         for i in range(-4, 5):
             m.box(INK, (i*.513, .567, .203), (.465, .016, .237))
             if m.fine:
-                m.box(JADE, (i*.513, .583, .203), (.423, .019, .193))
-                m.disc(GOLD, (i*.513, .606, .201), .026, .035, "+y", 10)
+                m.box(JADE, (i*.513, .583, .203), (.423, .019, .193), .008)
+                m.disc(GOLD, (i*.513, .606, .201), .026, .035, "+y", 16)
 
 
 def runner(m):
@@ -94,15 +104,39 @@ def runner(m):
                 m.panel(PAPER, (i*.051, s*2.087, .004), .028, .057, (-90, 0, 0))
 
 
+def knit_fold(m, colour):
+    """Wrap ribbing over the curved fold and keep the patterned top for the visible chest."""
+    rib = Image.new("RGB", (128, 32), colour)
+    d = ImageDraw.Draw(rib)
+    for x in range(0, 128, 4):
+        d.line((x, 0, x, 32), shade(colour, .8))
+        d.line((x+1, 0, x+1, 32), shade(colour, 1.09))
+    d.line((0, 11, 128, 11), shade(colour, .67), 2)
+    d.line((0, 20, 128, 20), shade(colour, .67), 2)
+    fold = profile_rounded_rect(.375, .085, .036, corner_steps=3)
+    cloth = m.put(rib, gw.loft([fold], .442, axis="+x", at=(-.221, 0, .0425), crease_deg=50))
+    cloth.uv0[:] = (cloth.positions[:, (0, 2)] + (.221, 0)) / (.442, .085)
+    m.top(cloth, swatch("strick", colour))
+
+
 def stack(m):
     for i, colour in enumerate((FIR, CORAL, PAPER, WINE)):
         with m.frame(((i % 3-1)*.025, 0, i*.085), 3*i-7):
-            m.box(colour, (0, 0, .0425), (.442, .375, .085), .021)
+            if m.fine:
+                knit_fold(m, colour)
+            else:
+                m.box(colour, (0, 0, .0425), (.442, .375, .085))
             if m.near:
-                m.box(IVORY, (.113, -.19, .042), (.055, .009, .032))
-                m.box(GOLD, (-.138, -.189, .046), (.021, .008, .061))
+                m.box(IVORY, (.113, -.19, .042), (.046, .009, .024))
+                if m.fine:
+                    m.panel(INK, (.113, -.195, .042), .03, .007)
     if m.near:
-        m.box(WINE, (.079, 0, .349), (.176, .302, .027), .012, (0, 0, -13))
+        with m.frame((.079, 0, .349), -13):
+            m.box(WINE, (0, 0, 0), (.176, .302, .027), .012)
+            if m.fine:
+                m.box(CORAL, (0, -.118, .003), (.174, .061, .031), .009)
+                for x in range(-6, 7):
+                    m.panel(IVORY, (.012*x, -.118, .019), .004, .041, (-90, 0, 0))
     if m.fine:
         for i in range(8):
             m.box(PAPER, (-.164+i*.018, -.146, .342), (.011, .005, .006))

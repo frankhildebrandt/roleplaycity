@@ -53,7 +53,7 @@ end
 return function(site)
     local function wall(x,z,w,d)
         site.part(function(k)
-            k:box(0,3.18,0,w,6.36,d,stone)
+            k:box(0,3.78,0,w,5.16,d,stone)
             k:box(0,0.6,0,w+0.027,1.2,d+0.027,navy)
             k:box(0,1.26,0,w+0.03,0.058,d+0.03,gold)
         end,x,z,0)

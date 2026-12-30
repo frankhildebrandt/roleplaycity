@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local mend = require("games.linden.klint.wear.masonry")
 local masonry = {M.salt+0x644438,M.brick+0x704739,M.concrete+0x716964,M.plaster+0x8e816b}
 local sheets = {M.wear+0x9d8b63,M.wear+0xbdb6a0,M.wear+0x945039,M.wear+0x536568}
 local steel = M.iron+0x363b3e
@@ -15,6 +16,7 @@ return function(k,b)
     local pipe = side*(b.w/2-0.8)
     k:tube(pipe,0.12,z+0.094,pipe,3.98,z+0.094,0.066,0.066,6,steel)
     if k.detail > 0 then return end
+    if seed%3~=1 then mend(k,x-side*0.43,0.32,z+0.041,seed,3) end
     for i=0,3 do
         k:box(pipe,0.31+i*1.14,z+0.096,0.19,0.075,0.176,M.iron+0x665549)
     end

@@ -45,15 +45,19 @@ def strandflieder(m):
         colour = ("#9276D3", "#639CDC", CREAM, "#7270BC")[i % 4]
         if m.fine:
             m.rail(KELP, [(0, 0, 0.07), (x, y, z)], 0.006, sides=5)
-        m.oval(colour, (x, y, z), (0.045, 0.045, 0.075), sides=6)
+        m.oval(colour, (x, y, z), (0.045, 0.045, 0.075), sides=8 if m.fine else 6)
         if m.fine:
             m.oval(SALT if i % 4 == 2 else "#B8AAFD", (x, y, z + 0.064),
                    (0.031, 0.031, 0.036), sides=5)
 
 
 def vase(m):
-    m.lathe(SEA, (0, 0, 0), [(0.049, 0), (0.066, 0.029), (0.058, 0.097), (0.032, 0.118), (0.031, 0.152)],
-            sides=14)
+    n = 24 if m.fine else 14
+    profile = [(0.049, 0), (0.066, 0.029), (0.058, 0.097), (0.032, 0.118), (0.031, 0.152)]
+    if m.fine:
+        profile = [(0.049, 0), (0.06, 0.01), (0.066, 0.029), (0.065, 0.058),
+                   (0.058, 0.091), (0.037, 0.113), (0.031, 0.126), (0.031, 0.152)]
+    m.lathe(SEA, (0, 0, 0), profile, sides=n)
     if m.near:
-        m.disc(GOLD, (0, 0, 0.15), 0.034, 0.012, sides=14)
-        m.disc(MINT, (0, 0, 0.064), 0.064, 0.01, sides=14)
+        m.disc(GOLD, (0, 0, 0.15), 0.034, 0.012, sides=n)
+        m.disc(MINT, (0, 0, 0.064), 0.066, 0.01, sides=n)

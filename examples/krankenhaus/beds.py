@@ -26,6 +26,7 @@ def scissors(m):
 
 
 def liege(m):
+    m.smooth_rounds = True
     m.collision("Couch", (0, 0, .43), (.765, 1.99, .86))
     m.collision("Head", (0, .714, .976), (.745, .576, .235))
     angle = .463
@@ -43,9 +44,9 @@ def liege(m):
         return
     for y, length in ((-.743, .532), (-.034, .863)):
         m.rounded("petrol", (0, y, .791), (.765, length, .093), .055, .019)
-        m.rounded("tealcloth", (0, y, .837), (.758, length - .004, .064), .052, .017)
-    m.rounded("lagoon", (0, .693, .951), (.758, .626, .124), .051, .022, pitch=angle)
-    m.rounded("linen", (0, .778, 1.099), (.627, .237, .089), .061, .031, pitch=angle)
+        m.rounded("polster", (0, y, .837), (.758, length - .004, .064), .052, .017)
+    m.rounded("polster", (0, .693, .951), (.758, .626, .124), .051, .022, pitch=angle)
+    m.rounded("bezug", (0, .778, 1.099), (.627, .237, .089), .061, .031, pitch=angle)
     for s in (-1, 1):
         x = .356 * s
         m.disc("zinc", (x, .418, .766), .065, .075, 12, 0)
@@ -55,7 +56,7 @@ def liege(m):
         for i, colour in enumerate(("aqua", "gold", "ice")):
             m.disc(colour, (s * .389, -.241 + .072 * i, .704), .021, .016, 8, 0)
         m.box("zinc", (s * .304, .977, .958), (.029, .29, .046), angle)
-    m.disc("linen", (0, 1.10, 1.002), .068, .56, 14, 0)
+    m.turned("bezug", [(-.28, .064), (-.275, .068), (.275, .068), (.28, .064)], 20, (0, 1.10, 1.002), 0)
     m.disc("sand", (0, 1.10, 1.002), .027, .61, 10, 0)
 
 
@@ -71,6 +72,7 @@ def endboard(m, s):
 
 
 def bett(m):
+    m.smooth_rounds = True
     m.collision("Bed", (0, 0, .462), (1.078, 2.226, .924))
     if m.lod == 2:
         m.box("steel", (0, 0, .286), (.755, 1.74, .572))
@@ -91,10 +93,8 @@ def bett(m):
         return
     m.rounded("snow", (0, 0, .673), (.96, 2.089, .175), .082, .041)
     m.rounded("shadeblue", (0, -.276, .749), (.99, 1.517, .104), .076, .028)
-    m.rounded("sky", (0, -.278, .787), (.987, 1.50, .076), .068, .024)
+    m.rounded("decke", (0, -.278, .787), (.987, 1.50, .076), .068, .024)
     m.rounded("cloud", (0, .382, .821), (.989, .187, .053), .053, .016)
-    for i in range(-3, 4):
-        m.box("cloud", (i * .123, -.339, .825), (.008, 1.213, .003))
     for y in (-.843, -.807):
         m.box("linen", (0, y, .829), (.976, .019, .008))
     for s in (-1, 1):
@@ -109,12 +109,12 @@ def bett(m):
 
 
 def kissen(m):
+    m.smooth_rounds = True
     if m.lod == 2:
         m.box("linen", (0, 0, .072), (.69, .406, .144))
         return
     if m.lod:
         m.rounded("linen", (0, 0, .076), (.725, .437, .152), .117, steps=1)
         return
-    m.rounded("snow", (0, 0, .072), (.719, .448, .149), .116, .054)
-    m.rounded("ice", (0, 0, .077), (.731, .459, .014), .115)
-    m.rounded("linen", (0, 0, .137), (.618, .35, .074), .13, .034)
+    m.rounded("bezug", (0, 0, .087), (.719, .448, .174), .126, .069, steps=5)
+    m.rounded("ice", (0, 0, .084), (.731, .459, .014), .133, .005)

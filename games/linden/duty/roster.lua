@@ -56,6 +56,7 @@ function Roster:check(player)
     local rank = self:rank(player)
     if Ranks.department(rank) ~= Ranks.department(duty) then rank = nil end
     player.state.duty = rank
+    if not rank then player.state.vest = nil end
 end
 
 return Roster

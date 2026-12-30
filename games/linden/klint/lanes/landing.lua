@@ -42,12 +42,13 @@ local function asphalt(k,p,x,z)
     face(p.curves[1][#p.curves[1]],p.curves[2][#p.curves[2]])
 end
 
-local function edge(p,own,a,b,axis)
+local function edge(p,own,a,b,axis,stripe)
     local function world(q)
         return {x=p.x+q.x,z=p.z+q.z,nx=q.nx,nz=q.nz,h=q.h,depth=q.depth,crossing=true}
     end
     if axis*p.side<0 then a,b=b,a end
-    own({x=p.x+(a.x+b.x)/2,z=p.z+(a.z+b.z)/2,y=0,yaw=0,edge=true,a=world(a),b=world(b)})
+    own({x=p.x+(a.x+b.x)/2,z=p.z+(a.z+b.z)/2,y=0,yaw=0,edge=true,a=world(a),b=world(b),
+         stripe=stripe})
 end
 
 -- Continue to the next grid intersection and lower the kerb opposite each crossing.
@@ -78,7 +79,7 @@ function Landing.install(link,entry,height,own,solid)
             q.y = 0.03+(Surface.road-0.03)*t
             local a = curve[#curve]
             if a then
-                edge(p,own,a,q,axis)
+                edge(p,own,a,q,axis,true)
                 local ax,az = rail(a)
                 local bx,bz = rail(q)
                 local dx,dz = bx-ax,bz-az
@@ -115,15 +116,7 @@ function Landing.draw(k,p)
     asphalt(k,p,0,0)
     require("games.linden.klint.lanes.direction").draw(k,p)
     for _,curve in ipairs(p.curves) do
-        for i=2,#curve do
-            local a,b = curve[i-1],curve[i]
-            coping(k,a,b,i)
-            if k.detail<3 then
-                local dx,dz = b.x-a.x,b.z-a.z
-                local stripe = k:at((a.x+b.x)/2-0.23*a.nx,0,(a.z+b.z)/2-0.23*a.nz,math.deg(math.atan2(-dz,dx)))
-                Paint.sheet(stripe,0,0.057,0,math.sqrt(dx*dx+dz*dz)+0.02,0.1,white)
-            end
-        end
+        for i=2,#curve do coping(k,curve[i-1],curve[i],i) end
     end
     if k.detail==3 then return end
     local deck = k:at(0,0,0,p.side==1 and -45 or -135)

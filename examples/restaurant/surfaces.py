@@ -11,7 +11,7 @@ from colour import CREAM, DENIM, INK, NAVY, SURF, MINT, OAK, RUST, SAND, SEA
 
 def oak(planks=False):
     """Tangential cut oak. The staggered board joints belong only on the floor."""
-    n = 512 if planks else 256
+    n = 512 if planks else 192
     v, u = np.indices((n, n)) / n
     yarn = v * 31 + 0.41 * np.sin(tau * (u + v * 3)) + 0.12 * np.cos(tau * (u * 4 - v * 5))
     grain = 1 + 0.044 * np.cos(yarn * tau) - 0.081 * (np.sin(yarn * tau * 2) * 0.5 + 0.5) ** 6
@@ -105,3 +105,22 @@ def standing_seams():
         d.rectangle((i, 0, i + 3, 127), fill=INK)
         d.line((i + 4, 0, i + 4, 127), fill=DENIM, width=2)
     return image
+
+
+def upholstery(base, thread, seam):
+    """Two offset rows of stitching around a fine twill weave."""
+    image = Image.new("RGB", (192, 192), base)
+    d = ImageDraw.Draw(image)
+    for i in range(-192, 192, 4):
+        d.line((i, 0, i + 192, 192), thread)
+    for offset in (5, 9):
+        d.rounded_rectangle((offset, offset, 191 - offset, 191 - offset), 30, outline=seam)
+    return image
+
+
+def paprika():
+    return upholstery("#CF492F", "#DA543A", "#F09664")
+
+
+def teal():
+    return upholstery(SEA, "#217E7E", MINT)

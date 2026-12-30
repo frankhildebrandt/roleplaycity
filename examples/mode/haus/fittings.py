@@ -6,7 +6,8 @@ import greenware as gw
 import numpy as np
 from PIL import Image
 
-from finishes import BRASS, BRONZE, CLADDING, FUND, HAVN, INK, LIGHT, OAK, RUST, SEIDE, SLATE, WALNUT, WIND
+from examples.friseur.polster import pad
+from finishes import BRASS, BRONZE, CLADDING, FUND, HAVN, INK, LIGHT, OAK, RUST, SEIDE, SLATE, WALNUT, WIND, timber
 
 
 def slider(m, design):
@@ -50,7 +51,7 @@ def silvering():
 
 
 def mirror(m):
-    steps = (24, 12, 6)[m.lod]
+    steps = (36, 12, 6)[m.lod]
 
     def arch(r):
         return [(-r, 0.625 - r), (r, 0.625 - r)] + [
@@ -58,21 +59,21 @@ def mirror(m):
 
     m.put(WALNUT, gw.loft([arch(0.625)], 0.046, axis="-y"))
     if m.near:
-        m.put(BRASS, gw.loft([arch(0.606)], 0.052, axis="-y"))
+        m.put(BRASS, gw.loft([arch(0.606)], 0.012, axis="-y", at=(0, -.04, 0)))
     outline = arch(0.566)
     m.put(silvering, gw.mesh([(x, -0.058, z) for x, z in outline],
                             [(0, i, i + 1) for i in range(1, len(outline) - 1)],
                             uv0=[(0.5 + x / 1.145, 1 - z / 2.25) for x, z in outline]))
     if m.fine:
         for side in (-1, 1):
-            m.box(LIGHT, (side * 0.595, -0.057, 0.863), (0.029, 0.016, 1.374))
-            m.disc(BRONZE, (side * 0.597, -0.052, 0.085), 0.016, 0.02, "+y", 8)
+            m.box(LIGHT, (side * 0.595, -0.057, 0.863), (0.029, 0.016, 1.374), .006)
+            m.disc(BRONZE, (side * 0.597, -0.052, 0.085), 0.016, 0.02, "+y", 16)
 
 
 def bench(m):
     """Upholstered 47 cm seat and a slatted shoe shelf."""
     m.solid("seat", (0, 0, 0.235), (1.14, 0.469, 0.47))
-    m.box("#51726b", (0, 0, 0.41), (1.148, 0.484, 0.12), 0.046)
+    pad(m, "#51726b", (0, 0, 0.35), (1.148, 0.484, 0.12), 0.081)
     m.box(WALNUT, (0, 0, 0.333), (1.151, 0.48, 0.061), 0.014)
     if not m.near:
         m.box(OAK, (0, 0, 0.157), (1.02, 0.403, 0.314))
@@ -89,15 +90,21 @@ def bench(m):
         m.box(BRASS, (0, 0, 0.36), (1.154, 0.487, 0.011), 0.004)
 
 
+def plank():
+    return timber((201, 145, 90)).crop((0, 2, 256, 31))
+
+
 def hooks(m):
     m.box(OAK, (0, -0.033, 0.123), (1.25, 0.066, 0.246), 0.014)
+    if m.fine:
+        m.panel(plank, (0, -.067, .123), 1.222, .218)
     for x in (-0.443, 0, 0.443):
         if not m.near:
             m.box(INK, (x, -0.102, 0.157), (0.042, 0.091, 0.14))
             continue
-        m.disc(BRONZE, (x, -0.071, 0.123), 0.061, 0.032, "+y", 12)
+        m.disc(BRONZE, (x, -0.071, 0.123), 0.061, 0.032, "+y", 20 if m.fine else 12)
         m.rail(INK, [(x, -0.069, 0.123), (x, -0.177, 0.116), (x, -0.195, 0.205)], 0.017, 0.036)
-        m.disc(BRASS, (x, -0.195, 0.207), 0.028, 0.037, sides=10)
+        m.disc(BRASS, (x, -0.195, 0.207), 0.028, 0.037, sides=16 if m.fine else 10)
     if m.fine:
         for x in (-0.566, 0.566):
             m.disc(BRONZE, (x, -0.062, 0.123), 0.018, 0.022, "+y", 8)
@@ -122,6 +129,6 @@ def weave():
 
 def mat(m):
     """The centre of the round mat doubles as the local outfit selection point."""
-    m.disc(SLATE, (0, 0, 0.004), 0.867, 0.008, sides=32)
+    m.disc(SLATE, (0, 0, 0.004), 0.867, 0.008, sides=56 if m.fine else 32)
     if m.near:
         m.panel(weave, (0, 0, 0.01), 1.71, 1.71, (-90, 0, 0), circle=True)

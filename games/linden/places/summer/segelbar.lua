@@ -80,8 +80,14 @@ local function tableSet(k, item)
     k:post(0,-0.03,0, 0.38,0.831,C.oak,0.302,8)
     k:post(0,0.798,0, 0.49,0.072,C.pine,0.49,10)
     for s = -1, 1, 2 do
-        k:box(seat*s,0.202,0, 0.139,0.425,0.411,C.wood)
-        k:box(seat*s,0.453,0, 0.542,0.11,0.472,fruit[item.seed%4+1])
+        local x = seat*s
+        k:post(x,0,0,0.183,0.391,0x87512e,0.147,7)
+        k:bevel(x,0.434,0,0.495,0.089,0.472,fruit[item.seed%4+1],0.027)
+        if k.detail<2 then
+            for _,y in ipairs({0.041,0.331}) do
+                k:post(x,y,0,0.195-0.092*y,0.036,C.iron,nil,7)
+            end
+        end
         if k.detail == 0 then drink(k:at(s*0.256,0.87,0),fruit[(item.seed+s)%4+1]) end
     end
     if k.detail < 2 then

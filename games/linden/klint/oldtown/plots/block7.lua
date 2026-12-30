@@ -33,7 +33,7 @@ return {
     ["Pier 2-18-3"] = {"warehouse", "charcoal", 2.8, "louvres", -1},
     ["Pier 2-18-4"] = {"foundry", "smoke", 3.9, "louvres", -1},
     ["Pier 2-18-5"] = {"workshop", "oxide", 3.9, "duct", 1},
-    ["Pier 2-19-2"] = {"foundry", "zinc", 3.8, "louvres", 1},
+    ["Pier 2-19-2"] = {"workshop", "zinc", 3.8, "louvres", 1},
     ["Pier 3-11-4"] = {"workshop", "clay", 3.4, "hoarding", -1},
     ["Pier 3-12-1"] = {"foundry", "zinc", 4.2, "shades", 1},
     ["Pier 3-13-3"] = {"workshop", "clay", 3.9, "duct", -1},

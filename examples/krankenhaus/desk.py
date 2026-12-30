@@ -4,6 +4,7 @@ from math import pi
 
 
 def empfang(m):
+    m.smooth_rounds = True
     m.collision("Counter", (0, 0, .408), (4.11, .911, .816))
     m.collision("Top", (-.464, -.208, .951), (3.18, .472, .269))
     if m.lod == 2:
@@ -22,7 +23,7 @@ def empfang(m):
     m.rounded("marine", (0, -.244, .119), (4.06, .369, .164), .114)
     m.rounded("darkwood", (0, -.237, .418), (4.10, .401, .579), .134)
     for i in range(-23, 24):
-        m.box("birch" if i % 4 else "lightoak", (i * .081, -.442, .423), (.054, .041, .582))
+        m.box("esche" if i % 4 else "lightoak", (i * .081, -.442, .423), (.054, .041, .582))
     m.rounded("brass", (0, -.237, .129), (4.12, .43, .047), .126)
     m.rounded("snow", (0, 0, .764), (4.219, .972, .082), .148, .017)
     m.rounded("petrol", (-.46, -.243, .913), (3.198, .419, .218), .109, .032)
@@ -36,16 +37,18 @@ def empfang(m):
 
 
 def bildschirm(m):
+    m.smooth_rounds = True
     if m.lod == 2:
         m.box("ink", (0, 0, .293), (.563, .067, .372))
         m.box("gunmetal", (0, 0, .071), (.091, .065, .142))
         return
     m.box("gunmetal", (0, .051, .114), (.063, .056, .223))
-    m.box("steel", (0, .019, .011), (.246, .182, .022))
     if m.lod:
+        m.box("steel", (0, .019, .011), (.246, .182, .022))
         m.box("ink", (0, 0, .311), (.582, .056, .35))
         m.box("foam", (0, -.03, .311), (.536, .019, .308))
     else:
+        m.rounded("edelstahl", (0, .019, .011), (.246, .182, .022), .035, .006)
         m.rounded("ink", (0, 0, .311), (.583, .056, .351), .023, .008, True)
         m.print("anmeldung", (0, -.029, .314), .551, .31)
         m.rounded("gunmetal", (0, .029, .298), (.363, .033, .254), .026, .009, True)
@@ -56,55 +59,66 @@ def bildschirm(m):
 
 
 def tastatur(m):
+    m.smooth_rounds = True
+    if not m.lod:
+        m.rounded("gunmetal", (0, 0, .012), (.405, .147, .024), .017, .005)
+        m.rounded("rubber", (0, 0, .026), (.389, .133, .011), .008, .003)
+        m.print("tasten", (0, 0, .032), .376, .124, pitch=-pi / 2)
+        return
     m.box("gunmetal", (0, 0, .012), (.405, .147, .024))
     if m.lod == 2:
         return
     for j in range(4):
         y = -.045 + .03 * j
-        if not m.lod and j:
-            for i in range(-7, 8):
-                m.box("ice" if i != 7 else "aqua", (i * .025, y, .026), (.022, .024, .012))
-        else:
-            m.box("ice", (0, y, .026), (.36 if j else .28, .021, .012))
+        m.box("ice", (0, y, .026), (.36 if j else .28, .021, .012))
 
 
 def klingel(m):
-    n = (20, 10, 6)[m.lod]
+    m.smooth_rounds = True
+    n = (28, 10, 6)[m.lod]
     m.disc("marine", (0, 0, .014), .064, .028, n)
     if m.lod:
         m.rod("gold", (0, 0, .021), (0, 0, .087), .056, n, .028)
         return
-    for z, r, h, top, colour in ((.023, .058, .012, .062, "brass"), (.035, .06, .027, .049, "gold"),
-                                   (.062, .049, .016, .027, "sun"), (.078, .027, .005, .012, "honey")):
-        m.rod(colour, (0, 0, z), (0, 0, z + h), r, n, top)
-    m.disc("marine", (0, 0, .088), .006, .027, 8)
-    m.disc("gold", (0, 0, .102), .017, .009, 12)
+    m.disc("brass", (0, 0, .029), .062, .012, n)
+    m.turned("gold", [(.035, .06), (.048, .058), (.063, .049), (.074, .036),
+                      (.081, .023), (.083, .012)], n)
+    m.disc("edelstahl", (0, 0, .088), .006, .027, 12)
+    m.turned("gold", [(.097, .014), (.1, .018), (.105, .017), (.107, .014)], 16)
 
 
 def aufnahmemappe(m):
     """One folder with a blank intake form and a clip, stackable at a 34 mm pitch."""
+    m.smooth_rounds = True
     depth = .032 if m.lod == 2 else .026
     m.box("coral", (0, 0, depth / 2), (.246, .329, depth))
     if m.lod == 2:
         return
     m.box("linen", (.005, 0, .015), (.24, .33, .021))
-    m.box("salmon", (0, 0, .029), (.247, .332, .006))
-    m.box("gold", (.065, .172, .028), (.07, .023, .004))
+    if m.lod:
+        m.box("salmon", (0, 0, .029), (.247, .332, .006))
+    else:
+        m.rounded("salmon", (0, 0, .029), (.247, .332, .006), .011, .0015)
+    m.box("gold", (.065, .172, .027), (.07, .023, .004))
     if not m.lod:
         m.box("petrol", (-.111, 0, .031), (.015, .331, .004))
         m.print("aufnahme", (.007, 0, .033), .196, .282, pitch=-pi / 2)
-        m.box("steel", (-.085, .11, .034), (.012, .051, .003))
+        m.box("steel", (-.099, .11, .0325), (.012, .051, .002))
 
 
 def klemmbrett(m):
-    m.box("petrol", (0, 0, .008), (.243, .341, .016))
+    m.smooth_rounds = True
+    if m.lod:
+        m.box("petrol", (0, 0, .008), (.243, .341, .016))
+    else:
+        m.rounded("petrol", (0, 0, .008), (.243, .341, .016), .014, .004)
     if m.lod == 2:
         return
     m.box("snow", (0, -.006, .019), (.211, .294, .008))
     if not m.lod:
-        m.box("steel", (0, .131, .028), (.102, .042, .014))
-        m.box("marine", (-.038, .081, .024), (.093, .015, .002))
-        for i in range(8):
-            m.box("zinc", (0, .047 - i * .021, .024), (.169, .003, .002))
+        m.print("kurve", (0, -.006, .0235), .204, .288, pitch=-pi / 2)
+        m.rounded("steel", (0, .131, .028), (.102, .042, .014), .01, .003)
+        for x in (-.036, .036):
+            m.disc("gunmetal", (x, .136, .035), .0045, .003, 8)
         m.rod("gold", (.086, -.124, .030), (.086, .004, .030), .006)
         m.rod("marine", (.086, .004, .030), (.086, .021, .030), .005, 8, .001)

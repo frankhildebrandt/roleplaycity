@@ -1,23 +1,26 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
-local F = {}
+-- Sleeve the last 20 mm of each wall in steel, including the end of the hardwood bumper.
+local F = {jamb=0.135}
+F.recess = F.jamb-0.02
 local iron,brass,teal = M.iron+0x303c40,0xb3935e,0x2d4648
 local oak,stone = M.planks+0x614334,M.concrete+0x666860
 
 -- Keep exterior runoff on the outside. Interior sills carry the window rails and the heaters.
 function F.sill(k,w,side)
     local f=k:at(0,0,0,side==1 and 0 or 180)
-    f:box(0,0.54,0.19,w,1.02,0.043,stone)
-    f:box(0,0.16,0.221,w,0.26,0.047,iron)
+    f:box(0,0.67,0.19,w,0.76,0.043,stone)
+    f:box(0,0.16,0.215,w,0.26,0.06,iron)
     f:box(0,1.038,0.155,w,0.076,0.167,teal)
     f:box(0,1.039,0.239,w,0.022,0.015,brass)
-    f:box(0,5.46,0.215,w,1.61,0.04,M.plaster+0x979487)
+    f:box(0,5.565,0.215,w,1.4,0.04,M.plaster+0x979487)
     f:box(0,4.76,0.238,w,0.21,0.09,iron)
     f:box(0,4.69,0.289,w,0.037,0.026,brass)
 end
 
 -- Two-tone glazed dado, kick plate and hardwood bumper below the existing stripe.
 function F.dado(k,w,d)
+    w = w-0.034
     k:box(0,0.728,0,w,1.39,d+0.034,M.plaster+0x586864)
     k:box(0,0.123,0,w,0.192,d+0.068,iron)
     k:bevel(0,1.37,0,w,0.114,d+0.089,oak,0.017)
@@ -90,12 +93,12 @@ end
 
 local function panelling(k,w,h)
     if k.detail>1 then return end
-    k:box(0,h/2,0,w,h,0.115,oak)
+    k:box(0,(h+0.3)/2,0,w,h-0.3,0.115,oak)
     k:box(0,0.15,0,w,0.3,0.142,iron)
     k:box(0,h,0,w,0.117,0.18,iron)
     k:box(0,h-0.089,0,w,0.032,0.14,brass)
     local n=math.ceil(w/0.4)
-    for i=0,n do k:box(w*(i/n-0.5),h/2,0,0.039,h,0.135,0x372a22) end
+    for i=0,n do k:box(w*(i/n-0.5),(h+0.3)/2,0,0.039,h-0.3,0.135,0x372a22) end
 end
 
 local function mat(k,w,d)

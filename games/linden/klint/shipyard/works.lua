@@ -4,7 +4,7 @@ local brick, zinc = M.exterior(M.brick)+0x754334, M.iron+0x7d8079
 local pane = M.glass+0x36464c
 
 local function chimney(k,x,z,y,h)
-    local sides = k.detail < 2 and 16 or 9
+    local sides = k.detail == 0 and 32 or k.detail == 1 and 16 or 9
     k:post(x,y,z,1.96,h,brick,1.24,sides)
     k:post(x,y+h-5,z,1.54,2.4,0x9b9480,1.49,sides)
     k:post(x,y+h-0.8,z,1.45,0.96,iron,1.52,sides)
@@ -26,7 +26,7 @@ local function wall(k,w,d,h)
         local x = -w/2+span*(i-0.5)
         k:box(x,h-3.54,z,span-0.42,3.8,0.19,pane)
         if k.detail < 2 then
-            k:box(x-span/2,h/2,z,0.41,h,0.57,oxide)
+            k:box(x-span/2,h/2,z,0.41,h-0.04,0.57,oxide)
             k:box(x,h-3.41,z+0.12,span,0.098,0.08,iron)
             for s = -1,1 do k:box(x+s*span/4,h-3.54,z+0.12,0.087,3.8,0.08,iron) end
             if h > 16 then k:box(x,h-9.85,z,span-0.53,3.31,0.17,pane) end

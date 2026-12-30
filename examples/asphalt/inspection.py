@@ -95,22 +95,36 @@ def canopy(m):
             m.box(IRON, (i*.471, 4.024, 4.724), (.053, 14.988, .047), turn=(-5, 0, 0))
 
 
+def mat():
+    """Recessed rubber ribs keep the tools from rolling across the tray."""
+    image = Image.new("RGB", (128, 64), BLACK)
+    draw = ImageDraw.Draw(image)
+    for x in range(3, 128, 6):
+        draw.line((x, 0, x, 63), "#3a3b3e", 2)
+    return image
+
+
 def cart(m):
     m.solid("cart", (0, 0, .472), (1.17, .694, .944))
     m.box(RED, (0, 0, .514), (1.181, .699, .769), .036)
-    m.box(BLACK, (0, 0, .918), (1.236, .747, .07), .021)
+    tray = m.box(BLACK, (0, 0, .918), (1.236, .747, .07), .021)
+    if m.fine:
+        m.top(tray, mat)
     for side in (-1, 1):
         for y in (-.248, .248):
-            m.disc(INK, (side*.472, y, .105), .105, .083, "+x", 10)
+            m.disc(INK, (side*.472, y, .105), .105, .083, "+x", 20 if m.fine else 10)
+            if m.fine:
+                m.disc(STEEL, (side*.472, y, .105), .062, .089, "+x", 18)
+                m.disc(ZINC, (side*.472, y, .105), .026, .102, "+x", 6)
     if m.near:
         for i in range(5):
             z = .288+.129*i
             m.box("#8F2229", (0, -.354, z), (1.12, .031, .113))
-            m.box(ZINC, (0, -.383, z+.025), (.954, .046, .032))
+            m.box(ZINC, (0, -.383, z+.025), (.954, .046, .032), .007)
         m.rail(STEEL, [(.492, -.25, .885), (.742, -.25, .94),
                        (.742, .25, .94), (.492, .25, .885)], .026, .038)
     if m.fine:
         for i in range(5):
             x = -.398+i*.19
             m.disc(ZINC, (x, -.092, .995), .021, .34, "+y", 8)
-            m.disc(ORANGE if i%2 else MINT, (x, .143, .99), .041, .202, "+y", 10)
+            m.disc(ORANGE if i%2 else MINT, (x, .143, .99), .041, .202, "+y", 16)

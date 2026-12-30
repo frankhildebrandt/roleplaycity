@@ -4,9 +4,9 @@ from functools import partial
 from math import atan, cos, degrees, sin, tau
 
 import greenware as gw
-from greenware.geom import profile_circle
 
 from examples.glow import lamp
+from examples.hearth import bonfire
 from examples.stories.paint import (
     BONE, CEDAR, CREAM, GOLD, GRAIN, HONEY, INK, OAK, ORANGE, POST, RUST, SAND, SEA, STEEL, ZINC, notice, plaque,
 )
@@ -71,13 +71,7 @@ def campfire(m):
         a = i*tau/6
         m.tube(CEDAR, [(cos(a)*.74, sin(a)*.74, .179), (cos(a)*.14, sin(a)*.14, .416)], .128, 1)
         m.disk(lamp("#FF6E13"), (cos(a)*.641, sin(a)*.641, .314), .058, .009, sides=8, last=0)
-    for i in range(7):
-        a, r = i*tau/7, .116 if i % 2 else .25
-        x, y = cos(a)*r, sin(a)*r
-        flame = gw.loft([profile_circle(.18, sides=6), profile_circle(.115, sides=6),
-                         profile_circle(.011, sides=6)], path=[(x, y, .29), (x+.04, y, .473),
-                                                                (x-.087, y, .753+.055*(i % 3))])
-        m.put(lamp(("#FF551A", "#FFB120", "#F88420")[i % 3]), flame)
+    bonfire(m)
     for i in range(3):
         a = i*tau/3 + .3
         m.tube(INK, [(cos(a)*1.12, sin(a)*1.12, 0), (-.093*cos(a), -.093*sin(a), 2.034)], .042)

@@ -1,16 +1,20 @@
+local Projects = require("games.linden.klint.projects")
 local Retail = require("games.linden.klint.houses.retail")
 local Bridges = require("games.linden.klint.bridges")
 local Street = require("games.linden.klint.streets")
 local Freight = require("games.linden.klint.freight")
 local Lanes = require("games.linden.klint.lanes")
 local Old = require("games.linden.klint.oldtown")
+local Gardens = require("games.linden.klint.breakers.gardens")
 local Infill = require("games.linden.klint.infill")
 local Waterfront = require("games.linden.klint.waterfront")
 local Plan = require("games.linden.klint.plan")
 local Park = require("games.linden.klint.park")
 local Addresses = require("games.linden.klint.houses.addresses")
 local Houses = require("games.linden.klint.houses")
+local Blades = require("games.linden.klint.houses.blades")
 local Furniture = require("games.linden.klint.furniture")
+local Trees = require("games.linden.klint.trees")
 local Highway = require("games.linden.klint.expressway")
 local Arcade = require("games.linden.klint.arcade")
 local Nightlife = require("games.linden.klint.nightlife")
@@ -21,12 +25,19 @@ local Terminal = require("games.linden.klint.airport.terminal")
 local Airfield = require("games.linden.klint.airport.airfield")
 local Transit = require("games.linden.klint.transit")
 local KCPD = require("games.linden.klint.kcpd")
+local quarters = require("games.linden.klint.quarters")
 local City = {}
+Projects.load()
 
 function City.lights(renderer, cell, power)
+    Projects.lights(renderer,cell,power)
     KCPD.lights(renderer,cell)
+    for _,b in ipairs(cell.oldtown or {}) do
+        if b.interior then b.interior.lights(renderer) end
+    end
     Transit.lights(renderer,cell,power)
     Retail.lights(renderer,cell)
+    Blades.lights(renderer,cell,power)
     Terminal.lights(renderer,cell,power)
     Airfield.lights(renderer,cell,power)
     Nightlife.lights(renderer,cell,power)
@@ -57,18 +68,36 @@ local function build(cell, x, width, seed, shop)
     if style == "finance" and cell.x == 384 and cell.z == 12336 then h = 175 end
     local d = 29 + math.floor(seed/19)%6
     local z = cell.z + facing*(13-d/2)
+    -- Set back the facades along the widened shoulders, keeping the rear walls in place.
+    if cell.z==11664 and (x==283 or x==341 or x==475 or x==533)
+        or cell.z==12192 and (x==149 or x==187 or x==341) then
+        d,z = d-4,z-facing*2
+    end
+    if cell.fuel then d,z,h = 11,cell.z-17.5,math.min(h,24) end
     local b = {kind="block", x=x, y=0, z=z, w=width, d=d, h=h, seed=seed, style=style, facing=facing, shop=shop}
     Construction.assign(cell,b)
     cell.houses[#cell.houses+1] = b
-    if not Retail.fit(cell,b) then cell.solids[#cell.solids+1] = b end
-    if style ~= "mill" or seed%3 == 0 then return end
-    cell.plumes[#cell.plumes+1] = {x=x-facing*width/4, y=h+15.4+seed%17, z=z-facing*d/4, color=0xa9a8a6, power=0.62, width=2.4}
+    Retail.fit(cell,b)
+end
+
+-- Claim the final footprint after the ramp and infill setbacks have been applied.
+local function finish(cell,b)
+    Addresses.assign(b)
+    if Projects.claim(b) then
+        cell.rebuilt = true
+        return
+    end
+    if not b.store then cell.solids[#cell.solids+1] = b end
+    if b.style ~= "mill" or b.seed%3 == 0 then return end
+    cell.plumes[#cell.plumes+1] = {x=b.x-b.facing*b.w/4,y=b.h+15.4+b.seed%17,
+        z=b.z-b.facing*b.d/4,color=0xa9a8a6,power=0.62,width=2.4}
 end
 
 local function district(cell)
     local x, z = cell.x, cell.z
     cell.klint, cell.buildings, cell.plots, cell.houses = true, {}, {}, {}
     Old.populate(cell)
+    Gardens.populate(cell)
     Lanes.populate(cell)
     Bridges.populate(cell)
     cell.name, cell.style = Plan.district(x,z)
@@ -92,10 +121,13 @@ local function district(cell)
     local start = x - cell.sx*5
     local cx = x<408 and -168 or 984
     local offset = x-cx
-    local ramp = offset==24 and z>=11808 and z<=12096 or offset==-24 and z>=11904 and z<=12048
+    local ramp = offset==24 and z>=11808 and z<=12096 or offset==-24 and z>=11808 and z<=12048
     local edge = z<11780 and 11780 or z>12076 and 12076
     local sign = x<408 and 1 or -1
-    if edge and offset*sign>0 and offset*sign<=96 and math.abs(z-edge)<92 then
+    if cell.fuel then
+        build(cell,start-8,20,seed)
+        return finish(cell,cell.houses[1])
+    elseif edge and offset*sign>0 and offset*sign<=96 and math.abs(z-edge)<92 then
         local u,v = math.abs(offset)-92,math.abs(z-edge)
         if u*u+v*v < 57^2 then
             build(cell,start,32,seed,shop)
@@ -106,6 +138,9 @@ local function district(cell)
             local house = cell.houses[1]
             house.d,house.z = 18,z+(z<edge and 1 or -1)*10
         end
+    elseif ramp and cell.style=="tenement" and offset<0 then
+        build(cell,x-14,11.9,seed,shop)
+        build(cell,x-2,11.9,seed+67)
     elseif ramp then
         build(cell,x+(offset>0 and 8 or -8),24,seed,shop)
     elseif z==12192 and (x==384 or x==432 or x==480) then
@@ -125,24 +160,38 @@ local function district(cell)
         local w = 34 + seed%3
         build(cell, start, w, seed, shop)
     end
-    Furniture.populate(cell)
+    for _,b in ipairs(cell.houses) do finish(cell,b) end
+    if not cell.rebuilt then
+        Furniture.populate(cell)
+    elseif cell.grit then
+        for i,b in ipairs(cell.solids) do
+            if b==cell.grit then table.remove(cell.solids,i) break end
+        end
+        cell.grit = nil
+    end
 end
 
 function City.populate(cell)
     district(cell)
-    for _,b in ipairs(cell.houses) do Addresses.assign(b) end
+    Blades.populate(cell)
     Transit.populate(cell)
     Terminal.populate(cell)
     Airfield.populate(cell)
     Shipyard.populate(cell)
     Nightlife.populate(cell)
     if cell.nightlife then cell.name = "Ruby Alley" end
+    if cell.furniture and not cell.nightlife then Furniture.dress(cell) end
     Arcade.populate(cell)
     Highway.populate(cell)
     Guide.populate(cell)
+    if not cell.rebuilt then Trees.populate(cell) end
+    Projects.populate(cell)
 end
 
 function City.draw(g, cell, detail)
+    Projects.draw(g,cell,detail)
+    quarters(g,cell,detail)
+    Blades.draw(g,cell,detail)
     KCPD.draw(g,cell,detail)
     Transit.draw(g,cell,detail)
     Terminal.draw(g,cell,detail)
@@ -156,17 +205,20 @@ function City.draw(g, cell, detail)
     Old.draw(g,cell,detail)
     Lanes.draw(g,cell,detail)
     Bridges.draw(g,cell,detail)
+    Trees.draw(g,cell,detail)
     Street.draw(g,cell,detail)
     if cell.freight then return Freight.draw(g,cell,detail) end
     if cell.style == "park" then return Park.draw(g,cell,detail) end
     if cell.furniture and detail < 3 then Furniture.draw(g,cell,detail) end
     for _, b in ipairs(cell.houses) do
-        local draw = b.levels and Construction.draw or Houses.draw
-        if detail == 3 then
-            draw(g,b,detail)
-        else
-            local localHouse = setmetatable({x=b.x-cell.x, z=b.z-cell.z}, {__index=b})
-            draw(g,localHouse,detail)
+        if not b.rebuilt then
+            local draw = b.levels and Construction.draw or Houses.draw
+            if detail == 3 then
+                draw(g,b,detail)
+            else
+                local localHouse = setmetatable({x=b.x-cell.x, z=b.z-cell.z}, {__index=b})
+                draw(g,localHouse,detail)
+            end
         end
     end
 end
@@ -183,6 +235,8 @@ function City.horizon(g, patch)
 end
 
 function City.label(fonts, cell)
+    Projects.label(fonts,cell)
+    Street.label(fonts,cell)
     KCPD.label(fonts,cell)
     Transit.label(fonts,cell)
     Terminal.label(fonts,cell)
@@ -192,9 +246,11 @@ function City.label(fonts, cell)
     Lanes.label(fonts,cell)
     Old.label(fonts,cell)
     for _, b in ipairs(cell.houses) do
-        if b.frontage then Addresses.label(fonts,b) end
-        if b.store then Retail.label(fonts,b.store) end
-        if b.shop then Houses.label(fonts,b,b.x,b.z) end
+        if not b.rebuilt then
+            if b.frontage then Addresses.label(fonts,b) end
+            if b.store then Retail.label(fonts,b.store) end
+            if b.shop then Houses.label(fonts,b,b.x,b.z) end
+        end
     end
 end
 

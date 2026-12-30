@@ -24,10 +24,10 @@ local parking = {
     {x = 269.5, z = 2, yaw = 180, kind = 11},
     {x = 272.9, z = 2, yaw = 180, kind = 3},
     {x = 276.3, z = 2, yaw = 180, kind = 4},
-    {x = -153, z = 12063.5, yaw = 0, model = 4, name = "Cinder Works"},
-    {x = 969, z = 11888.5, yaw = 180, kind = 3, name = "Ashbank"},
-    {x = 999, z = 12063.5, yaw = 0, kind = 10, name = "Spindle Yard"},
-    {x = 393, z = 11600.5, yaw = 180, kind = 4, name = "Mist Wharf"},
+    {x = -139, z = 12067.15, yaw = 90, model = 4, name = "Cinder Works"},
+    {x = 955, z = 11788.85, yaw = -90, kind = 3, name = "Ashbank"},
+    {x = 1013, z = 12067.15, yaw = 90, kind = 10, name = "Spindle Yard"},
+    {x = 379, z = 11596.85, yaw = -90, kind = 4, name = "Mist Wharf"},
 }
 
 for _, bus in ipairs(require("games.linden.klint.transit.bus")) do

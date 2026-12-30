@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
 local concrete = M.exterior(M.concrete)+0x757367
 local wood = M.exterior(M.planks)+0x71533d
 local steel = M.iron+0x353c3e
@@ -10,12 +11,11 @@ local function stairTower(k, f)
     k:box(0,4.52+f.rise/2,z+0.32, w,f.rise+0.81,1.08,f.base)
     k:box(0,4.98+f.rise,z+0.38, w+0.26,0.19,1.34,steel)
     for s = -1, 1, 2 do
-        k:box(s*(w/2-0.09),4.51+f.rise/2,z+0.81, 0.21,f.rise+0.78,0.43,f.paint)
+        k:box(s*(w/2-0.09),4.5+f.rise/2,z+0.81, 0.21,f.rise+0.8,0.43,f.paint)
     end
     for i = 1, f.floors do
         local y = 4.12+(i-0.5)*f.step
-        local glass = (f.seed+i)%3 == 0 and M.lit or M.glass
-        k:panel(0,y,z+0.89, w-0.46,f.step-0.23,glass+0x364b50)
+        k:panel(0,y,z+0.89, w-0.46,f.step-0.23,Rooms.tint(Rooms.stairs,f.seed+i))
         k:panel(0,y,z+0.92, 0.13,f.step,steel)
         if k.detail == 0 then
             k:box(0,y,z+0.93, w-0.26,0.14,0.13,concrete)
@@ -56,7 +56,7 @@ local function duplexes(k, f)
             local height = math.min(2,f.floors-i)*f.step
             local dir = i%4 == 0 and s or -s
             local edge = x+dir*(w/2+0.09)
-            k:box(edge,y+height/2,z+0.55, 0.27,height-0.08,1.51,f.paint)
+            k:box(edge,y+height/2,z+0.58, 0.27,height-0.08,1.45,f.paint)
             if k.detail == 0 then
                 k:box(x,y,z+0.61, w+0.52,0.28,1.63,concrete)
                 k:panel(x,y+0.52,z+1.19, w-0.21,0.72,wood)
@@ -75,12 +75,12 @@ local function slab(k, f)
     local span = f.half*1.78
     local stride = 2+math.floor(f.seed/67)%2
     for s = -1, 1, 2 do
-        k:box(s*span/2,4.12+f.rise/2,z+0.51, 0.29,f.rise,1.42,concrete)
+        k:box(s*span/2,4.12+f.rise/2,z+0.55, 0.29,f.rise,1.34,concrete)
     end
     k:box(0,3.98+f.rise,z+0.58, span+0.46,0.31,1.61,f.paint)
     for i = 0, f.floors-1, stride do
         local y = 4.12+i*f.step
-        k:box(0,y,z+0.57, span+0.48,0.29,1.54,concrete)
+        k:box(0,y,z+0.56, span+0.48,0.29,1.52,concrete)
         if k.detail == 0 then
             k:box(0,y-0.04,z+1.34, span+0.53,0.12,0.076,f.paint)
         end

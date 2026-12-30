@@ -26,7 +26,7 @@ def lackwand(m):
         x, z = (i % 4-1.5)*.49, 1.286-(i//4)*.367
         m.box(colour, (x, -.082, z), (.367, .123, .234), .057)
         if not m.lod:
-            m.box("chrome", (x-.073, -.144, z+.049), (.111, .007, .01))
+            m.box("chrome", (x-.073, -.144, z+.049), (.111, .007, .01), .002)
             m.box("navy", (x, -.044, z-.167), (.303, .048, .077))
             m.panel("muster", (x, -.076, z-.167), .3, .075, row=(i, len(FINISHES)))
     if not m.lod:
@@ -41,9 +41,9 @@ def lackfaecher(m):
         angle = -54+117*i/count
         x, y = -.103*sin(radians(angle)), .103*cos(radians(angle))-.039
         z = .002+i*.004
-        m.box(colour, (x, y, z), (.058, .245, .004), turn=(0, 0, angle))
+        m.slab(colour, (x, y, z), (.058, .245, .004), .009, (0, 0, angle))
         if not m.lod:
             m.panel("cream", (x*.47, (y+.039)*.47-.039, z+.0023),
                     .057, .045, turn=(-90, 0, angle))
     if m.lod < 2:
-        m.disc("gold", (0, -.039, count*.004), .009, .008, sides=8)
+        m.disc("gold", (0, -.039, count*.004+.001), .009, .006, sides=16)

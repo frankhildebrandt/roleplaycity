@@ -1,0 +1,119 @@
+local M = require("games.linden.scenery.materials")
+local face = require("games.linden.scenery.traces.paint").face
+local navy, pine, red = M.planks+0x173749, M.planks+0x195345, M.planks+0x963c32
+local iron, brass, cream = M.iron+0x243336, 0xd5a657, 0xf1dfb8
+
+-- The mast sits on the pier beside the working hoist. Both faces of the cloth are visible.
+local function warehouse(k,b)
+    local x = b.w/6
+    k:box(x,5.68,0.27,0.32,0.96,0.14,iron)
+    k:rod(x,5.28,0.3,x,6.08,1.42,0.044,iron)
+    k:rod(x,6.08,0.3,x,6.08,1.42,0.055,iron)
+    k:post(x,6,1.42,0.044,1.88,cream)
+    k:ball(x,7.88,1.42,0.085,brass)
+    local colors = {0x149062,0xfff9e9,0xf2893b}
+    local y,z = 7.72,1.42
+    for i=1,9 do
+        local u,v,w = x+0.29,7.72-i*0.041,1.42+0.19*math.sin(i*1.35)
+        local color = colors[math.ceil(i/3)]
+        k:tri(x,y,z,x,y-1.42,z,u,v,w,color)
+        k:tri(u,v,w,x,y-1.42,z,u,v-1.42,w,color)
+        k:tri(x,y,z,u,v,w,x,y-1.42,z,color)
+        k:tri(u,v,w,u,v-1.42,w,x,y-1.42,z,color)
+        x,y,z = u,v,w
+    end
+    for side=-1,1,2 do
+        k:box(side*2.39,1.85,0.13,0.23,3.34,0.29,pine)
+        if k.detail==0 then
+            for i=1,3 do face(k,side*2.39,i*0.91,0.286,0.24,0.095,brass) end
+        end
+    end
+    k:box(0,3.57,0.22,5.21,0.24,0.49,pine)
+end
+
+-- Suspend the lanterns from the existing awning rail.
+local function lantern(k,x)
+    k:post(x,2.39,1.3,0.12,0.29,0x18ffca7b,0.17,6)
+    k:post(x,2.65,1.3,0.22,0.14,iron,0.06,6)
+    if k.detail>0 then return end
+    k:post(x,2.35,1.3,0.14,0.055,brass)
+    for s=-1,1,2 do
+        k:rod(x+s*0.12,2.39,1.3,x+s*0.17,2.66,1.3,0.019,iron)
+    end
+end
+
+-- Alternate which strand crosses over the other along the fascia.
+local function braid(k)
+    for i=-9,9 do
+        local x = i*0.62
+        for s=-1,1,2 do
+            local a = s*24
+            face(k,x,3.78,0.44,0.7,0.06,brass,a)
+            if s==2*(i%2)-1 then
+                face(k,x,3.78,0.45,0.31,0.112,navy,a)
+                face(k,x,3.78,0.46,0.32,0.06,cream,a)
+            end
+        end
+    end
+end
+
+local function loft(k,b)
+    local w = b.w-0.7
+    k:box(0,3.78,0.24,w,0.52,0.38,navy)
+    k:box(0,4.05,0.26,w+0.14,0.09,0.49,brass)
+    k:box(0,2.79,1.3,w,0.21,0.13,navy)
+    face(k,0,2.73,1.375,w,0.038,cream)
+    local span = b.w-4.48
+    for i=0,3 do
+        local x = 1.52+(i/3-0.5)*span
+        k:box(x,1.88,0.14,0.15,2.53,0.19,navy)
+        if i==0 or i==3 then lantern(k,x) end
+        if k.detail==0 then face(k,x,1.82,0.244,0.032,2.04,brass) end
+    end
+    k:box(1.52,0.43,0.13,span+0.18,0.5,0.27,navy)
+    if k.detail==0 then braid(k) end
+end
+
+-- Fix the boxes below the sills, with trailing leaves over the outer lip.
+local function flowers(k,x,y,z,color)
+    k:box(x,y,z+0.07,1.84,0.28,0.56,pine)
+    k:box(x,y+0.12,z+0.18,1.93,0.065,0.42,cream)
+    for i=-2,2 do
+        local u = x+i*0.34
+        local h = y+0.21+0.06*(i%2)
+        k:oval(u,h,z+0.24,0.27,0.17,0.26,4,M.leaves+0x49713a)
+        if k.detail==0 then
+            k:ball(u,h+0.105,z+0.39,0.102,color)
+            k:ball(u-0.12,h+0.04,z+0.43,0.064,cream)
+            k:oval(u+0.1,h-0.18,z+0.43,0.067,0.21,0.068,4,M.leaves+0x719646)
+        end
+    end
+end
+
+local function terrace(k,b)
+    local bay = b.w*0.17
+    for s=-1,1,2 do
+        flowers(k,bay+s*1.09,4.22,0.94,0xec6661)
+        k:box(s*1.19,1.88,0.1,0.17,2.7,0.24,red)
+        k:box(s*1.19,0.42,0.12,0.25,0.49,0.3,red)
+    end
+    flowers(k,-b.w*3/8,7.5,0.18,0xb99ce2)
+    if k.detail>0 then return end
+    for i=-3,3 do
+        k:rod(0,2.46,0.24,i*0.245,2.87,0.24,0.017,brass)
+    end
+end
+
+local function workshop(k,b)
+    for s=-1,1,2 do
+        flowers(k,s*b.w/4,4.43,0.16,0xe89149)
+    end
+    lantern(k,-1.52)
+end
+
+return {
+    ["126 Anchor Street"]=workshop,
+    ["129 Anchor Street"]=warehouse,
+    ["131 Anchor Street"]=loft,
+    ["133 Anchor Street"]=terrace,
+}

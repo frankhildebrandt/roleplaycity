@@ -7,9 +7,10 @@ local owners, obstacles = Buckets.new(48), Buckets.new(48)
 -- Each visible fixture uses its collider's local centre and bottom edge.
 local function part(kind, x, y, z, w, h, d)
     Parts[#Parts+1] = {kind = kind, x = x, y = y, z = z, w = w, h = h, d = d}
+    return Parts[#Parts]
 end
 
-part("mast", Parts.mast, 0, 0, 3.28, 8.6, 3.1)
+Parts.priceBoard = part("mast", Parts.mast, 0, 0, 3.28, 8.6, 3.1)
 part("roof", 7.8, Parts.clearance, 0, 24, 1.8, 13.6)
 part("workshop", 17.4, 0, 0, 4.8, 4.5, 12.4)
 part("tyres", 14.72, 0, 3.85, 0.82, 1.54, 2.64)

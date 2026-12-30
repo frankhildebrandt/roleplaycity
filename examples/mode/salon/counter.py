@@ -38,8 +38,8 @@ def till(m, shop):
             m.panel(surface(shop), (0, 0, 1.032), 2.54, .827, (-90, 0, 0))
         for x in (-.734, 0, .734):
             for z in (.295, .542, .789):
-                m.box(shop.counter, (x, .399, z), (.704, .03, .226))
-                m.box(shop.metal, (x, .431, z+.04), (.203, .041, .026))
+                m.box(shop.counter, (x, .399, z), (.704, .03, .226), .009 if shop is ATELIER else 0)
+                m.box(shop.metal, (x, .431, z+.04), (.203, .041, .026), .008 if shop is ATELIER else 0)
 
 
 def reader(m):
@@ -55,7 +55,9 @@ def reader(m):
         for j in range(4):
             for i in range(3):
                 paint = ("#ec7361", "#e7bb68", "#55b099")[i] if j == 0 else CREAM
-                m.box(paint, (-.076+i*.035, -.078+j*.019, .073+j*.0114), (.026, .016, .009), turn=(31, 0, 0))
+                m.box(paint, (-.076+i*.035, -.078+j*.019, .073+j*.0114), (.026, .016, .009), .002 if j == 0 else 0, turn=(31, 0, 0))
+        for i in range(4):
+            m.box(COAL, (.077, -.023+i*.003, .149-i*.009), (.044 if i % 2 else .033, .002, .002))
         m.box(COAL, (.077, -.002, .103), (.073, .012, .004))
         m.box("#23645a", (-.041, .035, .144), (.062, .013, .005), turn=(31, 0, 0))
 

@@ -34,7 +34,7 @@ def weather(image, seed):
     ink = np.asarray(stain.resize(image.size, Image.Resampling.BICUBIC), float) - 8
     ink -= np.asarray(rain.resize(image.size)) * np.exp(-margin / 27)
     ink += 4 * np.sin((x+y) * 1.3) * np.sin((x-y) * 1.3)
-    ink += rng.normal(0, 3, (h, w))
+    ink += rng.normal(0, .9, (h, w))
     ink[rng.random((h, w)) < .003] += 51
     rgb = np.asarray(image) + ink[:, :, None]
     paper = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))

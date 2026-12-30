@@ -5,6 +5,7 @@ local Spill = require("games.linden.scenery.traces.models.spills")
 local iron, zinc = M.iron+0x323837, M.iron+0x777e79
 local brick, stone = M.exterior(M.brick)+0x854735, M.concrete+0x706d63
 local glass, ochre = M.glass+0x37484a, M.iron+0xc28b2f
+local bollard = 3.83
 
 local function cone(k,x,z)
     k:box(x,0.07,z,0.43,0.08,0.43,iron)
@@ -46,8 +47,8 @@ local function floor(k,bay)
     for s = -1,1,2 do
         Paint.sheet(k,2.21*s,0.056,1,0.14,20,M.chalk+0xe2af4a)
         Paint.sheet(k,0.94*s,0.055,3,0.32,15,M.wear+0x484742)
-        k:box(3.83*s,0.55,11.38,0.22,1.1,0.22,ochre)
-        k:box(3.83*s,0.77,11.38,0.23,0.16,0.23,iron)
+        k:box(bollard*s,0.55,11.38,0.22,1.1,0.22,ochre)
+        k:box(bollard*s,0.77,11.38,0.23,0.16,0.23,iron)
     end
     Paint.sheet(k,0,0.057,8.6,4.5,0.14,M.chalk+0xe2af4a)
     if bay == 2 or bay == 3 then
@@ -129,12 +130,15 @@ return function(site)
         local z = 12090+12*i
         site.part(stall,1007,z,90,i)
         site.solid(996.61,z,1.08,4.3,1.14)
+        for s=-1,1,2 do
+            site.solid(1018.38,z+s*bollard,0.22,0.22,1.1)
+            site.solid(1018.25,z+s*5.1,0.72,1.8,5.31)
+        end
         site.solid(1018.29,z,0.62,8.51,5.5-(i==1 and 0 or 4.86),i==1 and 0 or 4.86)
         site.sign("0"..i,1018.88,5.2,z,90,0.5,0xffd686)
         site.light(1014.8,6.43,z,12,0xd7e9f1,1.49)
         site.light(997.35,2.47,z,6,0xffdea6,1.08)
     end
-    for z = 12096,12144,12 do site.solid(1018.25,z,0.72,3.57,5.31) end
     for _,z in ipairs({12096.25,12143.75}) do
         site.part(endwall,1007,z,0)
         site.solid(1007,z,23,0.6,7.8)

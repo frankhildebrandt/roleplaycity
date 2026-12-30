@@ -8,15 +8,15 @@ from greenware.geom import profile_rounded_rect
 from finishes import BERRY, BLUE, BRASS, CHALK, GOLD, GREEN, HONEY, INK, LINEN, OAK, TIDE, WALNUT, quilt
 
 
-def pillow(m, x):
+def pillow(m, x, detailed):
     if m.fine:
-        profiles = [profile_rounded_rect(.737*f, .444*f, .064, corner_steps=2) for f in (.76, 1, .95, .72)]
+        profiles = [profile_rounded_rect(.737*f, .444*f, .064, corner_steps=4 if detailed else 2) for f in (.76, 1, .95, .72)]
         m.put(CHALK, gw.loft(profiles, .176, at=(x, .668, .522), turn=(11, 0, 0), crease_deg=79))
     else:
         m.box(CHALK, (x, .65, .624), (.713, .419, .163), turn=(11, 0, 0))
 
 
-def linen(m, width, colour, trim):
+def linen(m, width, colour, trim, detailed):
     """Cover height .55, woven runner .023 higher and pillow centres at .642."""
     m.box(CHALK, (0, 0, .396), (width-.058, 2.024, .176), .043)
     m.box(LINEN, (0, -.265, .497), (width-.018, 1.57, .106), .042)
@@ -24,7 +24,7 @@ def linen(m, width, colour, trim):
     runner = m.box(colour, (0, -.655, .554), (width+.016, .534, .038), .012)
     m.top(runner, partial(quilt, colour, trim))
     for x in (-.43, .43) if width > 1.2 else (0,):
-        pillow(m, x)
+        pillow(m, x, detailed)
     if m.near:
         for side in (-1, 1):
             x = side*(width/2+.011)
@@ -44,7 +44,7 @@ def spindle(m, width, cabin):
         m.box(paint, (x, 1.051, .511), (.099, .089, 1.022), .014)
         m.box(WALNUT, (x, -.96, .092), (.091, .105, .184), .008)
         if m.fine:
-            m.oval(HONEY, (x, 1.058, 1.157), (.058, .058, .065), sides=9)
+            m.oval(HONEY, (x, 1.058, 1.157), (.058, .058, .065), sides=16 if cabin else 9)
     if m.near:
         n = 6 if cabin else 11
         for i in range(1, n+1):
@@ -69,7 +69,7 @@ def upholstered(m, width):
             x = (i-3)*.267
             m.box(TIDE, (x, .972, .863), (.26, .12, .743), .048)
             if m.fine:
-                m.disc(GOLD, (x, .907, .912), .02, .014, "+y", 10)
+                m.disc(GOLD, (x, .907, .912), .02, .014, "+y", 16)
         m.box(BRASS, (0, 1.066, 1.305), (width+.224, .114, .03), .01)
 
 
@@ -83,7 +83,7 @@ def bed(m, kind):
         upholstered(m, width)
     else:
         spindle(m, width, kind == "cabin")
-    linen(m, width, paint, binding)
+    linen(m, width, paint, binding, kind != "spindle")
     m.solid("mattress", (0, 0, .275), (width+.06, 2.14, .55))
     board = 1.316 if kind == "suite" else 1.12
     m.solid("headboard", (0, 1.045, (board+.55)/2), (width+.1, .137, board-.55))

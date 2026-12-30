@@ -57,6 +57,11 @@ class Model:
             shape = gw.bevel(shape, width=edge, segments=1)
         self.add(colour, shape, at, group, turn)
 
+    def eased(self, colour, at, size, edge):
+        """Keep the original footprint and use flat edges outside the close view."""
+        self.box(colour, at, size, "fine", edge=edge)
+        self.box(colour, at, size, "plain")
+
     def disc(self, colour, at, radius, length, group="body", axis="z", sides=12):
         start = list(at)
         start["xyz".index(axis)] -= length / 2

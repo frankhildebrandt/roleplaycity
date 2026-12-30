@@ -70,9 +70,9 @@ local function quay(cell, detail)
         assert(self.foliage)
         self.foliage = false
     end
-    local area, floors = 0, 0
+    local area, floors, windows = 0, 0, false
     function g:triangle(x, y, z, u, v, t, p, q, r)
-        if self.foliage or z ~= t or z ~= r then return end
+        if not windows or self.foliage or z ~= t or z ~= r then return end
         local normal = (u - x) * (q - y) - (v - y) * (p - x)
         assert(z * normal > 0, "Inward facing quay window")
         area = area + abs(normal) / 2
@@ -94,7 +94,9 @@ local function quay(cell, detail)
     end
     for _, shop in ipairs(cell.shops) do
         g.bottom = math.huge
+        windows = true
         facade(g, shop, cell, detail)
+        windows = false
         floors = floors + 2 + (cell.seed + shop.index) % 3
         if shop.fitted then
             local cafe = layout.objects.library.cafe_linde.bounds

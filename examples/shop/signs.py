@@ -86,11 +86,15 @@ def mat(m):
     d = ImageDraw.Draw(image)
     for n in range(4, 321, 8):
         d.line((0, n, 704, n), "#B27748", 2)
-    d.rectangle((15, 15, 688, 304), outline=NAVY, width=9)
+    for x in range(3, 699, 8):
+        for y in range(3, 314, 16):
+            d.line((x, y, x + 3, y + 3), "#D59D63")
+            d.line((x + 3, y + 10, x, y + 13), "#9D633A")
+    d.rounded_rectangle((15, 15, 688, 304), 13, outline=NAVY, width=9)
     text(d, 352, 145, "Moin!", 166, NAVY, "italic")
     waves(d, 175, 248, 354, NAVY, 8, 8)
     m.paint("gruss", image)
-    m.box(NAVY, (0, 0, .006), (1.84, .857, .012))
+    m.eased(NAVY, (0, 0, .006), (1.84, .857, .012), .004)
     m.print("gruss", (0, 0, .013), 1.79, .814, "detail", (-90, 0, 0))
     for x in (-.907, .907):
         m.box(BRASS, (x, 0, .012), (.012, .828, .005), "fine")
@@ -101,10 +105,11 @@ def exit_sign(m):
     d = ImageDraw.Draw(image)
     text(d, 224, 56, "A U S G A N G", 56, WHITE, width=402)
     m.paint("ausgang", image)
-    m.box(NAVY, (0, -.04, .117), (.87, .08, .234))
+    m.eased(NAVY, (0, -.04, .117), (.87, .08, .234), .013)
     m.print("ausgang", (0, -.082, .117), .81, .203, "detail")
     for x in (-.459, .459):
-        m.box(GOLD, (x, -.025, .117), (.052, .044, .15), "fine")
+        m.box(GOLD, (x, -.025, .117), (.052, .044, .15), "fine", edge=.005)
+        m.disc(BRASS, (x, -.048, .117), .011, .006, "fine", "y")
 
 
 def hours(m):

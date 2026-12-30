@@ -73,13 +73,14 @@ route("krankenhaus", {
     {5.38, -1.43, 0}, {4.85, -2.20, 0}, {4.85, -3.12, 0}, {8.66, -3.12, 0}, {16.78, -3.12, 0},
 })
 
--- Every locker must face a free standing spot inside its own room.
-local function lockers(id, expected)
-    local pose = Rooms.center(id)
+-- Check the clinic, Stadtwache and KCPD headquarters separately, even with a shared department ID.
+local function lockers(id, expected, pose)
+    pose = pose or Rooms.center(id)
     local layer, count = Levels.view(world, pose.floor), 0
     assert(not layer:blocked(pose.x, pose.z, Game.radius))
     for _, item in ipairs(world.objects.all) do
-        if item.shape.id == "polizei_schliessfach" and math.abs(item.y - layer:height(item.x, item.z)) < .04
+        if item.shape.id == "polizei_schliessfach" and math.abs(item.z - pose.z) < 10
+            and math.abs(item.y - layer:height(item.x, item.z)) < .04
             and Rooms.at({x = item.x, z = item.z, floor = pose.floor}) == id then
             local x, z = item.x + .75 * math.sin(item.yaw), item.z + .75 * math.cos(item.yaw)
             assert(layer:blocked(item.x, item.z, Game.radius) and not layer:blocked(x, z, Game.radius))
@@ -87,11 +88,12 @@ local function lockers(id, expected)
             count = count + 1
         end
     end
-    assert(count == expected)
+    assert(count == expected, ("Expected %d lockers, found %d"):format(expected, count))
 end
 
 lockers(1, 15)
 lockers(2, 3)
+lockers(1, 18, {x = 620, z = 12008.5, floor = 1})
 local partition
 for _, item in ipairs(world.objects.all) do
     if item.shape.id == "klinik_umkleidewand" then partition = item end
@@ -102,4 +104,4 @@ for _, side in ipairs({-1, 1}) do
     assert(not world:blocked(partition.x, edge - side * .01, Game.radius))
     assert(world:blocked(partition.x, edge + side * .01, Game.radius))
 end
-print("PASS duty rooms, wall boundaries, floors and 18 locker approaches")
+print("PASS duty rooms, wall boundaries, floors and 36 locker approaches")

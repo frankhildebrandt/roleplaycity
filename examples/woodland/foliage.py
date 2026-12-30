@@ -1,9 +1,11 @@
 """Small fixed patches of escaped garden plants, with a folded leaf and a solid distant core."""
 
+from functools import cache
 from math import cos, sin, tau
 from random import Random
 
 import greenware as gw
+from PIL import Image, ImageDraw
 
 from examples.woodland.materials import CREAM, GOLD
 
@@ -55,32 +57,69 @@ def ivy(m):
                     leaf(m, GREEN[1+(i+2*j+s)%4], (x, y, z), at, .145 if m.fine else .192)
 
 
-def bloom(m, colour, x, y, z):
-    """Five folded petals meet a raised centre, with only fifteen triangles per flower."""
-    rim = []
-    for i in range(10):
-        a = i*tau/10
-        radius = .045 if i%2 else .104
-        rim.append((x+radius*cos(a), y+radius*sin(a), z+radius*(.37+.53*sin(a))))
-    m.put(colour, gw.mesh([(x, y, z)] + rim, [(0, i+1, 1+(i+1)%10) for i in range(10)],
-                          two_sided=True, crease_deg=52))
-    if m.fine:
-        m.put(GOLD, gw.mesh([(x, y-.011, z+.037)] + rim[1::2],
-                            [(0, i+1, 1+(i+1)%5) for i in range(5)], crease_deg=55))
+@cache
+def petals(colour):
+    """Fine veins run outwards from a ring of pollen around a dark disc."""
+    image = Image.new("RGB", (64, 64), colour)
+    d = ImageDraw.Draw(image, "RGBA")
+    for i in range(30):
+        a = i*tau/30
+        d.line((32, 32, 32+28*cos(a), 32+28*sin(a)), (255, 246, 221, 110), 2)
+    d.ellipse((21, 21, 43, 43), GOLD)
+    d.ellipse((25, 25, 39, 39), "#954828")
+    for i in range(12):
+        a = i*tau/12
+        x, y = 31+8*cos(a), 31+8*sin(a)
+        d.ellipse((x, y, x+2, y+2), "#FFE981")
+    return image
+
+
+def bloom(m, colour, x, y, z, turn):
+    """Use a scalloped outline nearby and retain the same five petals at mid distance."""
+    count = 20 if m.fine else 10
+    points, uv, faces = [(x, y, z+.009)], [(.5, .5)], []
+    for i in range(count):
+        a = i*tau/count+turn
+        r = (.104, .095, .052, .095)[i*20//count%4]
+        u, v = r*cos(a), r*sin(a)
+        points.append((x+u, y+v, z+.37*r+.53*v))
+        uv.append((.5+4.75*u, .5+4.75*v))
+        faces.append((0, i+1, 1+(i+1)%count))
+    m.put(petals(colour), gw.mesh(points, faces, uv0=uv, two_sided=True, crease_deg=52))
+
+
+@cache
+def undergrowth():
+    """Overlap bent grass blades from the shaded roots to the sunlit tips."""
+    image = Image.new("RGB", (128, 64), "#304529")
+    d, rng = ImageDraw.Draw(image), Random(71)
+    for i in range(380):
+        x, y = rng.randrange(128), rng.randrange(78)
+        tip = (x+rng.randint(-11, 11), y-rng.randint(9, 26))
+        shade = rng.randrange(3)
+        d.polygon([(x-4, y), (x-2, y-9), tip, (x+3, y)], GREEN[shade])
+        d.line((x, y, *tip), GREEN[shade+2])
+    return image
 
 
 def meadow(m):
     """Flower spires and bent leaves stay low enough to see the hive entrances behind them."""
     rng = Random(749)
+    if not m.near:
+        for i in range(5):
+            m.oval(undergrowth(), ((i-2)*.395, .07*cos(i), .142), (.344, .298, .21), sides=5)
+        for i in range(3):
+            m.oval((CREAM, GOLD, "#CC7191")[i], ((i-1)*.52, -.1, .392), (.18, .144, .118), sides=5)
+        return
     for i in range(8):
         x, y = -.854+i*.242, rng.uniform(-.135, .134)
-        m.oval(GREEN[i%3], (x, y, .122), (.283, .247, .16), sides=5)
-        if not m.near:
-            continue
-        for j in range(2 if m.fine else 1):
+        m.oval(undergrowth(), (x, y, .105), (.283, .247, .177), sides=8 if m.fine else 5)
+        for j in range(2):
             t = i+tau*j/2
             a, b = .21*sin(t), .188*cos(t)
             u, v, h = x+a, y+b, rng.uniform(.32, .655)
+            if j and not m.fine:
+                continue
             colour = ("#BF93CE", CREAM, "#EBB244", "#CC7191")[(i+j)%4]
             if m.fine:
                 vine(m, [(x, y, .125), (u, v, h)], .022, GREEN[i%3])
@@ -88,10 +127,7 @@ def meadow(m):
                     leaf(m, GREEN[(i+j+k)%5], (x, y, .087), (x+a+.168*k, y+b, h*.712), .08)
             else:
                 leaf(m, GREEN[(i+j)%5], (x, y, .084), (u, v, h), .098)
-            bloom(m, colour, u, v, h)
-    if not m.near:
-        for i in range(3):
-            m.oval((CREAM, GOLD, "#CC7191")[i], ((i-1)*.52, -.1, .32), (.18, .144, .118), sides=5)
+            bloom(m, colour, u, v, h, t)
 
 
 models = {"wald_efeu": ivy, "wald_blumen": meadow}

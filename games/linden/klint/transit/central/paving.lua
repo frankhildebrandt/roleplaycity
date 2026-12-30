@@ -55,7 +55,7 @@ return function(k,bay)
         k:box(6*s,-0.067,0,4,0.2,84,M.asphalt+0x414244)
         k:box(0,0.005,28.5*s,8,0.18,19,M.pavers+0x73706a)
     end
-    k:box(0,0.015,0,8,0.19,38,M.flags+0x807e76)
+    k:box(0,0.015,0,k.detail==3 and 8 or 7.52,0.19,38,M.flags+0x807e76)
     if k.detail == 3 then return end
     for s = -1,1,2 do
         local lane = k:at(0,0,0,s==1 and 0 or 180)

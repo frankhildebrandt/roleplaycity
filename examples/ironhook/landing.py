@@ -9,8 +9,10 @@ from examples.ironhook.upholstery import mesh
 def tyre(m, x, height, z, radius):
     sides = (36, 20, 12)[m.lod]
     half = ((.37, .49), (.39, .7), (.365, .834), (.307, .933), (.236, .98), (.14, 1))
-    if not m.fine:
-        half = half[::2]
+    if m.fine:
+        half += ((.097, 1), (.081, .978), (.061, 1))
+    else:
+        half = (half[0], half[2], half[-1])
     profile = [(-u, r) for u, r in half] + list(reversed(half))
     points, faces = [], []
     for row, (u, r) in enumerate(profile):

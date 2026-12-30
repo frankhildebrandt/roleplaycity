@@ -12,21 +12,21 @@ float grain(vec2 p) {
     return fract((q.x + q.y) * q.z);
 }
 
-// World coordinates for a texture that repeats. Miles from the centre of the world their plain sum is too
-// coarse for fine patterns, which would crawl with every step. Leave out the whole repeats of the origin.
-vec2 tiled(vec2 near, vec2 start, float scale) {
-    return near * scale + fract(start * scale);
-}
-
-vec2 ground(float scale) {
-    return tiled(offset.xz, origin.xz, scale);
-}
+#include "tile.glsl"
 
 // Two directions on a surface for its pattern: level along a wall and up its height or up the slope of a roof.
 struct Face {
     vec3 side, up;
 };
 const Face level = Face(vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0));
+
+vec2 pattern(Face face, float scale) {
+    return vec2(tiled(face.side * scale, origin, offset), tiled(face.up * scale, origin, offset));
+}
+
+vec2 ground(float scale) {
+    return pattern(level, scale);
+}
 
 // A pattern would twist on a bent surface, so there it follows the nearest axes of the world.
 Face faceOf(vec3 n, bool bent) {
@@ -43,7 +43,7 @@ vec2 along(Face face, vec3 p) {
 }
 
 vec4 noiseOn(Face face, float scale) {
-    vec2 uv = tiled(along(face, offset), along(face, origin), scale);
+    vec2 uv = pattern(face, scale);
     return textureGrad(noiseMap, uv, scale * along(face, stepX), scale * along(face, stepY));
 }
 
@@ -84,7 +84,7 @@ vec2 sunk(int layer, Face face, vec3 at, vec2 dx, vec2 dy) {
 // The tone averages one, so paint decides the colour and a far wall looks just like a near one.
 Grain material(int layer, Face face, vec2 shift) {
     float scale = tilesPerMetre[layer];
-    vec3 at = vec3(tiled(along(face, offset), along(face, origin), scale) + shift, layer);
+    vec3 at = vec3(pattern(face, scale) + shift, layer);
     vec2 dx = calm * scale * along(face, stepX), dy = calm * scale * along(face, stepY);
     at.xy += sunk(layer, face, at, dx, dy);
     vec4 texel = textureGrad(materialMap, at, dx, dy), shape = textureGrad(reliefMap, at, dx, dy);

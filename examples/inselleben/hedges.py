@@ -7,7 +7,7 @@ import greenware as gw
 import numpy as np
 from greenware.geom import profile_circle
 
-from .flowers import BLUSH, CORAL, PINK, RED, bloom, foliage, leaf
+from .flowers import BLUSH, CORAL, PINK, RED, axes, bloom, foliage, leaf, rose_print
 from .stonework import wall
 
 
@@ -49,6 +49,21 @@ def crown(m, red, phase):
     m.put(foliage(red, m.fine), gw.mesh(points, faces, uv0=uv, crease_deg=48))
 
 
+def bud(m, at, normal, radius, colours, turn):
+    """Fold a younger flower around a narrow, tilted tip, with a green calyx below."""
+    u, v, n = axes(normal, turn)
+    points = [at-.82*radius*n, at+radius*(.68*n+.08*u)]
+    uv = [(.5, .03), (.5, .5)]
+    for i in range(10):
+        a = tau*i/10
+        x, y = cos(a), sin(a)
+        points.append(at+radius*(.56*(x*u+y*v)+(.16 if i%2 else -.13)*n))
+        uv.append((.5+.47*x, .5+.47*y))
+    rim = [(i+2, (i+1)%10+2) for i in range(10)]
+    m.put(rose_print(colours), gw.mesh(points, [(1, a, b) for a, b in rim], uv0=uv, crease_deg=65))
+    m.put("#668539", gw.mesh(points, [(0, b, a) for a, b in rim], crease_deg=65))
+
+
 def sprays(m, red, phase, rng):
     """Mix solitary buds with loose sprays at different depths and stages of flowering."""
     colours = (RED, CORAL) if red else (PINK, BLUSH)
@@ -62,7 +77,8 @@ def sprays(m, red, phase, rng):
             colour = rng.choice(colours)
             if not m.fine and (j or i%2):
                 continue
-            bloom(m, at, n, radius, colour, turn)
+            flower = bud if j and (i+j)%2 else bloom
+            flower(m, at, n, radius, colour, turn)
             stem = profile_circle(.003 if m.fine else .008, sides=3)
             m.put("#567130", gw.sweep(stem, [p-.114*n, at]))
             if m.fine:

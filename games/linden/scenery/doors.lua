@@ -6,6 +6,7 @@ local palettes = {
     lift = {0x283238, 0x9ba5a8, 0xb9a17c},
     privacy = {0x253c3c, 0x345551, 0xb9b6a8},
     quay = {0x173e39, 0x296556, 0xe9b86c},
+    crown = {0x283333, Materials.planks+0x7d4631, 0xb1905d},
     oak = {0x553229, 0x8c5340, 0xe4b263},
     blue = {0x21384e, 0x345672, 0xe9b86c},
     steel = {0x344c55, 0x697f82, 0xd1d8d5},
@@ -48,6 +49,16 @@ local function panel(door, leaf)
     local edge = -leaf.side * (w / 2 - 0.072)
     local shop = door.quay and leaf.side < 0
     local bottom = door.swing == 0 and 0.22 or 0.72
+    if door.style=="crown" then
+        band(g,w,h/2,h,0.112,paint)
+        for _,side in ipairs({-1,1}) do
+            local x = w/2-0.14
+            for _,y in ipairs({0.52,2.01}) do g:box(x,y,side*0.085,0.044,0.053,0.08,metal) end
+            g:box(x,1.265,side*0.133,0.044,1.69,0.076,metal)
+        end
+        g:upload()
+        return g
+    end
     if door.style=="lift" then
         local face = Materials.lacquer+paint
         band(g,w,h/2,h,0.101,face)
@@ -114,8 +125,9 @@ function Doors.frames(g, cell)
                 g:box(x + door.cos*u, door.y + door.h/2, z - door.sin*u,
                     door.jamb, door.h + 0.03, 0.182, 0x13423b, door.yaw)
             end
-        elseif door.swing == 0 then
-            g:box(x, door.y + door.h + 0.055, z, door.w*2 + 0.09, 0.108, 0.172,
+        elseif door.swing == 0 and not door.framed then
+            local width = door.single and door.w or door.w*2
+            g:box(x, door.y + door.h + 0.055, z, width + 0.09, 0.108, 0.172,
                 palettes[door.style][1], door.yaw)
         end
     end
@@ -142,7 +154,8 @@ local function slidingPanels(renderer, meshes, door, world)
     renderer:objects(pair.model, 0, stream)
 end
 
-function Doors.draw(renderer, meshes, door, world)
+function Doors.draw(renderer, meshes, door, world, interior)
+    if door.hotel and (not interior or interior.site~=door.hotel or interior.floor~=door.floor) then return end
     if door.panel then return slidingPanels(renderer, meshes, door, world) end
     local key = door.style .. door.w .. "/" .. door.h .. "/" .. (door.tint or clear)
     local pair = meshes[key] or {}

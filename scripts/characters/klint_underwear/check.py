@@ -1,0 +1,65 @@
+"""Verify the shipped packs on both rigs, including skin joins and morphs, without source models."""
+
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+
+from tattoo_layers import Part
+from underwear_assets import border, shapes
+from wardrobe_assets import ASSETS, Library
+
+
+def outline(piece):
+    """Compare the actual cut edges regardless of colour, pattern, vertex order or interior seams."""
+    return frozenset(tuple(point[:3]) for point, _ in border(piece))
+
+
+def check(body):
+    """Match the original waist and shoulder loops by position, skeleton, weights and morph deltas."""
+    base = Library(f"underwear-{body}")
+    arms = Part(base, "arms")
+    top = border(Part(base, "bra2"), Part(base, "torso2"), arms)
+    bottom = border(*(Part(base, f"{key}5") for key in ("briefs", "waist", "legs")))
+    silhouettes = set()
+    for prefix in ("", "shifts-", "service-", "backbord-", "briefs-"):
+        library = Library(f"underwear-{prefix}{body}")
+        for key in library.meshes:
+            if key.startswith(("bra", "briefs")):
+                silhouettes.add(outline(Part(library, key)))
+
+    for group in range(1, 6):
+        path = f"underwear-klint{group}-{body}"
+        assert (ASSETS / f"{path}.glb").stat().st_size < 80 * 2**20
+        library = Library(path)
+        assert base.joints == library.joints and np.array_equal(base.bind, library.bind)
+        assert len(library.meshes) == 75
+        parts = {}
+        for name in library.meshes:
+            parts[name] = part = Part(library, name)
+            if name.startswith(("bra", "briefs")):
+                assert part.texture == "fabrics.png"
+                contour = outline(part)
+                assert contour and contour not in silhouettes, name
+                silhouettes.add(contour)
+                attrs = library.meshes[name]["primitives"][0]["attributes"]
+                roles = library.read(attrs["TEXCOORD_1"]).reshape(-1, 2)[:, 0]
+                assert {0, 2} <= set(roles) <= {0, 1, 2, 3, 4, 12, 13}, name
+                assert not np.ptp(roles[part.faces], axis=1).any()
+            else:
+                part.check_atlas()
+            lower_calf = body == "female" and name in ("legs62", "legs66", "legs86")
+            shapes(library, name, part, ("fitness-decr",) if lower_calf else ())
+        for i in range((group - 1) * 15, group * 15):
+            upper = parts[f"bra{i+28}"], parts[f"torso{i+28}"], arms
+            lower = tuple(parts[f"{key}{i+42}"] for key in ("briefs", "waist", "legs"))
+            assert border(*upper) == top and border(*lower) == bottom, i
+            assert len(border(*lower, fitted=True)) == len(bottom), i
+        print(f"PASS {path}", flush=True)
+
+
+if __name__ == "__main__":
+    for body in ("male", "female"):
+        check(body)

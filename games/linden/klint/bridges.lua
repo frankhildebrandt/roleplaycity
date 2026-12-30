@@ -1,10 +1,26 @@
 local Plan = require("games.linden.klint.plan")
 local Frame = require("games.linden.scenery.city.frame")
+local Markings = require("games.linden.klint.markings")
+local Paint = require("games.linden.scenery.traces.paint")
 local M = require("games.linden.scenery.materials")
 local Bridges = {}
 local iron, rust, curb = M.iron+0x303736, M.iron+0x643e32, M.concrete+0x655f57
 local paint, road = M.chalk+0xbd8b44, M.road+0x33363a
 local horizon = {x=0, z=0}
+local footing = {w=6,d=4.2}
+
+-- Continue the parapet across the approach slab wherever the span ends over water.
+local function parapet(b,offset)
+    local left,right = math.max(-80,offset-24),math.min(80,offset+24)
+    if math.abs(offset)==72 then
+        local sign = offset/72
+        local x = b.x+80*sign
+        if math.min(Plan.shore(x,b.z-8),Plan.shore(x,b.z+8))<0 then
+            if sign<0 then left=-84 else right=84 end
+        end
+    end
+    return (left+right)/2,right-left
+end
 
 -- Split at tile boundaries so the deck and cables stream in step with the shore.
 function Bridges.populate(cell)
@@ -13,12 +29,14 @@ function Bridges.populate(cell)
         if math.abs(x) < 96 and math.abs(z) == 24 then
             local side = z/24
             if side == 1 then cell.bridge = b end
+            local mid,width = parapet(b,x)
             cell.solids[#cell.solids+1] = {
-                x=cell.x-(math.abs(x)==72 and x/9 or 0), z=b.z+side*7.64,
-                w=math.abs(x)==72 and 32 or 48, d=0.56, h=1.36,
+                x=b.x+mid, z=b.z+side*7.64, w=width, d=0.6, h=1.36,
             }
             if b.kind == "cable" then
-                cell.solids[#cell.solids+1] = {x=b.x+(x<0 and -48 or 48), z=b.z+side*8.6, w=4, d=2.8, h=37}
+                local px,pz = b.x+(x<0 and -48 or 48),b.z+side*8.6
+                cell.solids[#cell.solids+1] = {x=px, z=pz, w=4, d=2.8, h=37}
+                cell.solids[#cell.solids+1] = {x=px,y=-8.4,z=pz,w=footing.w,d=footing.d,h=9,volume=true}
             end
         end
     end
@@ -27,16 +45,16 @@ end
 local function pylon(k, x, color)
     for s = -1, 1, 2 do
         local z = s*8.6
-        k:box(x,-3.9,z, 6,9,4.6, curb)
+        k:box(x,-3.9,z, footing.w,9,footing.d, curb)
         k:box(x,9,z, 4,18,2.8, color)
         k:box(x,26,z, 3.2,20,2.2, color)
         k:box(x,36,z, 3.7,1.3,2.7, iron)
         k:box(x,36.9,z, 0.4,0.5,0.4, 0x01ff4923)
         if k.detail < 3 then
             for u = -1, 1, 2 do
-                k:box(x+1.6*u,18,z, 0.24,36,2.6, iron)
-                k:rod(x,8,z,x,12,z-3*s,0.37,iron)
+                k:box(x+1.6*u,17.92,z, 0.24,35.8,2.6, iron)
             end
+            k:rod(x,8,z,x,12,z-3*s,0.37,iron)
         end
     end
     for _, y in ipairs({12,29,34}) do k:box(x,y,0, 2.8,1.6,17.2, color) end
@@ -71,32 +89,43 @@ function Bridges.draw(g, cell, detail)
     local offset = cell.x-b.x
     local left, right = math.max(-80,offset-24), math.min(80,offset+24)
     local mid, width = (left+right)/2, right-left
+    local center,length = parapet(b,offset)
     local color = b.x == 24 and rust or M.iron+0x405253
     if math.abs(offset) == 72 then
         local sign = offset/72
         k:box(85*sign,-0.06,0,10,0.18,12,road)
         for s = -1, 1, 2 do k:box(85*sign,0.02,s*7,10,0.18,2,curb) end
+        if detail<3 then
+            local approach = k:at(96*sign,0,0)
+            for s=-1,1,2 do Markings.crossing(approach,-sign,s,cell.signal) end
+        end
     end
-    k:box(mid,-0.62,0,width,1.28,16,iron)
-    k:box(mid,0,0,width,0.068,12,road)
+    -- Asphalt and sidewalks share the steel seat at -0.07. Their top faces match lanes/decks.lua.
+    k:box(mid,-0.665,0,width,1.19,15.92,iron)
+    k:box(mid,-0.018,0,width,0.104,12,road)
     if b.kind == "cable" and math.abs(offset)==24 then pylon(k,2*offset,color) end
     if b.kind == "truss" and math.abs(offset)==24 then k:box(offset*5/3,-5,0,4,8,15,curb) end
     for s = -1, 1, 2 do
         local z = s*7.64
         k:box(mid,0.02,s*7,width,0.18,2,curb)
-        k:box(mid,-0.22,z,width,1.36,0.6,color)
-        k:box(mid,1.25,z,width,0.13,0.17,iron)
+        k:box(center,0.285,z,length,0.35,0.6,color)
+        k:box(center,1.25,z,length,0.13,0.17,iron)
+        if length>width then
+            k:box(82*offset/72,0.81,z,4,0.08,0.09,iron)
+            k:box(84*offset/72,0.85,z,0.15,0.85,0.14,iron)
+        end
         for x = left, right-4, 4 do
             span(k,b,x,z,color)
             if detail < 3 then
                 k:box(x,0.85,z,0.15,0.85,0.14,iron)
                 k:box(x+2,0.81,z,4,0.08,0.09,iron)
-                k:box(x+2,-1.02,0,0.24,1.72,16.3,iron)
+                if s==1 then k:box(x+2,-1.02,0,0.24,1.72,16.3,iron) end
             end
         end
         if detail < 3 then
-            k:box(mid,0.04,0.16*s,width,0.01,0.1,paint)
-            k:box(mid,0.04,5.48*s,width,0.01,0.1,M.chalk+0xbdb9ad)
+            local a,b = math.max(-84,offset-24),math.min(84,offset+24)
+            Paint.sheet(k,(a+b)/2,0.045,0.16*s,b-a,0.1,paint)
+            Paint.sheet(k,(a+b)/2,0.045,5.48*s,b-a,0.1,M.chalk+0xbdb9ad)
         end
     end
 end

@@ -5,8 +5,9 @@ from math import cos, pi, sin
 import greenware as gw
 
 from examples.glow import lamp
-from palette import (BRASS, BRICK, BUTTER, CLAY, COFFEE, CREAM, GOLD, HONEY, INK,
-                     IRON, OAK, PEEL, PINE, STONE, TOMATO, WINE)
+from examples.hearth import firebox
+from palette import (BRASS, BRICK, CLAY, COFFEE, CREAM, GOLD, HONEY, INK,
+                     IRON, OAK, PINE, STONE, TOMATO, WINE)
 
 
 def dome(m):
@@ -54,14 +55,7 @@ def arch(m):
 
 
 def fire(m):
-    m.oval(lamp(TOMATO), (0, -.729, 1.139), (.494, .148, .048))
-    for i, h in enumerate((.17, .30, .208, .409, .293, .38, .21, .27, .142)):
-        x = (i-4)*.101
-        for paint, s, y in ((PEEL, 1, -.638), (BUTTER, .6, -.711)):
-            edge = .061*s
-            outline = [(-edge, 0), (edge, 0), (edge*.91, h*s*.42),
-                       (-edge*.83, h*s), (-edge*.61, h*s*.55)]
-            m.put(lamp(paint), gw.loft([outline], .055, axis="-y", at=(x, y, 1.142)))
+    firebox(m, INK, (0, -.623, 1.352), (1.094, .123, .47), (1.052, .446), inset=.052)
     for x in (-.23, .153):
         m.box(COFFEE, (x, -.817, 1.173), (.48, .102, .073), .015, turn=(0, 6, 8))
         if m.near:

@@ -3,7 +3,7 @@
 from math import cos, sin, tau
 from random import Random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
 from palette import PAINT
 
@@ -85,9 +85,54 @@ def tiles():
     return image
 
 
+def weave(colour, stripe=False):
+    """Interlaced threads with a repeating herringbone and optional woven bands."""
+    base = ImageColor.getrgb("#" + PAINT[colour])
+    image = Image.new("RGB", (96, 96))
+    for y in range(96):
+        for x in range(96):
+            bias = x if x % 24 < 12 else -x
+            value = (6, 2, -6, -2)[(y + bias) % 4]
+            if stripe and x % 48 in (0, 1, 5):
+                value += 18
+            image.putpixel((x, y), tuple(c + value for c in base))
+    return image
+
+
+def finish(metal=False):
+    """Drawn steel grain or a finely stippled off-white powder coat."""
+    rng = Random(87)
+    base = ImageColor.getrgb("#" + PAINT["steel" if metal else "porcelain"])
+    image = Image.new("RGB", (64, 64), base)
+    d = ImageDraw.Draw(image)
+    for i in range(650):
+        x, y = rng.randrange(64), rng.randrange(64)
+        tone = rng.choice((-8, -4, 4, 8)) if metal else rng.choice((-6, -3, 5))
+        d.line((x, y, x + (rng.randrange(4, 30) if metal else 0), y), tuple(c + tone for c in base))
+    return image
+
+
+def foliage():
+    """Three leaf colours share the same midrib and feathered lateral veins."""
+    image = Image.new("RGB", (192, 96))
+    d = ImageDraw.Draw(image)
+    for i, key in enumerate(("bud", "leaf", "pine")):
+        x = i * 64 + 32
+        base = ImageColor.getrgb("#" + PAINT[key])
+        d.rectangle((x - 32, 0, x + 31, 95), base)
+        d.rectangle((x - 32, 0, x, 95), tuple(c - 9 for c in base))
+        for y in range(18, 106, 10):
+            d.line([(x - 30, y - 18), (x, y), (x + 30, y - 18)], tuple(c + 17 for c in base))
+        d.line((x, 0, x, 95), tuple(c + 40 for c in base), 2)
+    return image
+
+
 def generate(folder):
     for name, sheet in {
         "lack": swatches(), "klinker": masonry(), "pflaster": masonry(True), "esche": wood(),
         "dielen": wood(True), "terrazzo": terrazzo(), "fliesen": tiles(),
+        "polster": weave("tealcloth"), "bezug": weave("linen"), "decke": weave("sky", True),
+        "vorhang": weave("jade", True), "edelstahl": finish(True), "emaille": finish(),
+        "laub": foliage(),
     }.items():
         sheet.save(folder / (name + ".png"))

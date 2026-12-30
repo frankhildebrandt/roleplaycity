@@ -44,17 +44,17 @@ def schleife(m):
 
 
 def ringlicht(m):
-    if m.lod == 2:
-        m.disc(lamp("white"), (0, 0, .063), .891, .126, sides=40)
-        return
+    sides = (64, 40, 56)[m.lod]
     m.lathe("petrol", (0, 0, 0), [(.796, .013), (.889, .013), (.898, .152),
-                                  (.792, .152), (.796, .013)], sides=36)
-    m.ring(lamp("white"), (0, 0, .009), .894, .793, turn=(180, 0, 0), sides=36)
+                                  (.792, .152), (.796, .013)], sides=sides)
+    m.ring(lamp("white"), (0, 0, .009), .894, .793, turn=(180, 0, 0), sides=sides)
+    if m.lod == 2:
+        return
     m.disc("navy", (0, 0, .867), .175, .065, sides=16)
     for i in range(3):
         t = i*tau/3
         m.rail("slate", [(.853*cos(t), .853*sin(t), .111), (.112*cos(t), .112*sin(t), .864)], .011)
     if not m.lod:
         m.lathe("gold", (0, 0, 0), [(.873, .037), (.912, .037), (.912, .066),
-                                    (.873, .066), (.873, .037)], sides=36)
+                                    (.873, .066), (.873, .037)], sides=64)
         m.disc("gold", (0, 0, .816), .088, .048, sides=16)

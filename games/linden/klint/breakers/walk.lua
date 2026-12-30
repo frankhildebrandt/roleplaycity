@@ -1,4 +1,5 @@
 local path = require("games.linden.klint.breakers.grade").path
+local Paving = require("games.linden.klint.breakers.paving")
 local M = require("games.linden.scenery.materials")
 local Walk = {}
 local iron,stone = M.iron+0x353d40,M.concrete+0xb7ad9e
@@ -12,12 +13,13 @@ local function strip(k,p,l,r,color)
     k:tri(x+l*a.nx,y,z+l*a.nz, u+r*b.nx,h,v+r*b.nz, u+l*b.nx,h,v+l*b.nz,color)
 end
 
-function Walk.install(height,own,solid)
+function Walk.install(height,own,solid,edges)
     for i,b in ipairs(path) do
         local a,c = path[i-1] or b,path[i+1] or b
         local dx,dz = c.x-a.x,c.z-a.z
         local length = math.sqrt(dx*dx+dz*dz)
         b.nx,b.nz = -dz/length,dx/length
+        if i==1 or i==#path then Paving.landing(edges,b,i==1 and 1 or -1) end
         if i>1 then
             local p = {x=0,y=0,z=0,yaw=0,a=a,b=b,walk=true,rail=b.y>2 and a.y>2}
             strip(height,p,-1.7,1.7)

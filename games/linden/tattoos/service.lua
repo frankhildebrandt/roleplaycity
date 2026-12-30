@@ -45,7 +45,8 @@ function Service.change(exchange, player, code)
     player.nextInk = sim.tick + 30
     if (player.managed and not player.created) or not Studios.ready(player) then return reply("denied") end
     if #code > 64 then return reply("invalid") end
-    local token, count, site, layer = code:match("^(%d+) (%d+) ([12]) (%S+)$")
+    local token, count, site, layer = code:match("^(%d+) (%d+) ([1-9]%d?) (%S+)$")
+    if site and not Studios.get(tonumber(site)) then return reply("invalid") end
     if not site then token, count = code:match("^(%d+) (%d+) erase ALL$") end
     if not token then return reply("invalid") end
     if tonumber(token) ~= book.token or tonumber(count) ~= book.count then return reply("stale") end

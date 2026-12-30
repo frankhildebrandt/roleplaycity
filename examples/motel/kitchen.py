@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 import paint
 from palette import (BRASS, BRONZE, CEDAR, CORAL, FOAM, GLASS, HONEY, INK, MINT, NAVY,
                      OAK, PEACH, PETROL, RUST, SEA, SHELL, WHITE)
+from turning import handle, turned
 
 
 def pull(m, x, y, z, width):
@@ -136,10 +137,11 @@ def stripes(bands):
 
 def mug(m):
     glaze = partial(stripes, ((.17, .235, PEACH), (.43, .509, SEA)))
-    m.lathe(glaze, (0, 0, 0), [(.034, 0), (.046, .013), (.052, .114), (.046, .114),
-                               (.043, .021), (0, .021)], 16)
-    m.tube(SEA, [(.043, 0, .083), (.094, 0, .083), (.094, 0, .024), (.043, 0, .024)],
-           .008, 1, .013)
+    turned(m, glaze, [(.034, 0), (.042, .004), (.046, .013), (.052, .111),
+           (.051, .114), (.047, .114), (.046, .111), (.043, .021), (0, .021)],
+           (0, 2, 4, 5, 7, 8), (0, 2, 4, 5, 8), sides=28)
+    handle(m, SEA, [(.043, 0, .083), (.094, 0, .083), (.094, 0, .024), (.043, 0, .024)],
+           .008, .022)
 
 
 def kettle(m):

@@ -16,6 +16,8 @@ local function seating(objects)
     register("restaurant_stuhl", {{z = .035}})
     register("polizei_wc", {{z = .116}})
     register("motel_sessel", {{z = .045}})
+    register("klint_wohn_leinensofa", objects.library.eigenheim_leinensofa.seats)
+    register("klint_wohn_sessel", objects.library.motel_sessel.seats)
     register("motel_bank", {{x = -.44, z = .055}, {x = .44, z = .055}})
 end
 

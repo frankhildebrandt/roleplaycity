@@ -1,3 +1,4 @@
+local bevel = require("games.linden.scenery.city.bevel")
 local P = require("games.linden.scenery.traces.paint")
 local Parts = require("games.linden.scenery.traces.parts")
 local C = require("games.linden.scenery.traces.palette")
@@ -6,11 +7,11 @@ local M = {}
 function M.sessel(k)
     for s = -1, 1, 2 do
         for t = -1, 1, 2 do k:box(s*0.321,0.061,t*0.237, 0.091,0.122,0.09,C.oak) end
-        k:box(s*0.361,0.363,0.017, 0.156,0.483,0.623,C.violet)
+        bevel(k,s*0.361,0.363,0.017,0.156,0.483,0.623,C.violet,0.048,0.061,true)
     end
     k:box(0,0.213,0, 0.568,0.182,0.596,C.violet)
-    k:box(0,0.37,0.07, 0.559,0.132,0.481,0x985e75)
-    k:box(0,0.694,-0.241, 0.727,0.544,0.14,0x894864)
+    bevel(k,0,0.37,0.07,0.559,0.132,0.481,0x985e75,0.038,0.026,true)
+    bevel(k,0,0.694,-0.241,0.727,0.544,0.14,0x894864,0.043,0.068,true)
     P.face(k,0.133,0.737,-0.168, 0.189,0.132,0xb47c7b,-11)
     for i = 0, 3 do P.face(k,0.051+i*0.043,0.82-i*0.008,-0.166, 0.014,0.044,C.paper,-8) end
 end
@@ -66,9 +67,11 @@ function M.schublade(k)
 end
 
 function M.stuhlbruch(k)
-    k:box(0,0.453,0, 0.448,0.062,0.409,C.wood)
+    bevel(k,0,0.453,0,0.448,0.062,0.409,0x996235,0.013)
     for s = -1, 1, 2 do
-        k:box(s*0.19,0.211,0.174, 0.051,0.422,0.051,C.oak)
+        k:box(s*0.19,0.211,0.174,0.051,0.422,0.051,C.oak)
+        k:box(s*0.19,0.386,0,0.031,0.078,0.334,C.oak)
+        k:rod(s*0.19,0.149,-0.166,s*0.19,0.149,0.176,0.014,0x936441,8)
         k:box(s*0.19,0.424,-0.168, 0.051,0.848,0.051,C.oak)
     end
     k:box(0,0.796,-0.168, 0.334,0.098,0.042,C.wood)

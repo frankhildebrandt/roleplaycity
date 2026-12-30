@@ -4,10 +4,10 @@ from wheels import caster
 
 
 def stoff(m, a, b):
-    """Two outward faces per fold. Top and bottom edges are bound by the frame."""
-    steps = 18
-    sections = [( .285, .339, "petrol"), (.339, .383, "chalk"), (.383, .445, "water"),
-                (.445, 1.455, "jade"), (1.455, 1.498, "chalk"), (1.498, 1.702, "foam")]
+    """Use a single double-sided fabric surface for each fold."""
+    steps = 14
+    sections = [(.285, .339, "petrol"), (.339, .383, "chalk"), (.383, .445, "water"),
+                (.445, 1.455, "vorhang"), (1.455, 1.498, "chalk"), (1.498, 1.702, "foam")]
 
     def edge(i):
         t = i / steps
@@ -17,13 +17,12 @@ def stoff(m, a, b):
         x1, y1 = edge(i)
         x2, y2 = edge(i + 1)
         for low, high, colour in sections:
-            if colour == "jade" and i % 2:
-                colour = "aqua"
             points = [(x1, y1, low), (x2, y2, low), (x2, y2, high), (x1, y1, high)]
-            m.part(colour, points, [(0, 1, 2, 3), (3, 2, 1, 0)])
+            m.part(colour, points, [(0, 1, 2, 3)])
 
 
 def trennwand(m):
+    m.smooth_rounds = True
     m.collision("Screen", (0, 0, .906), (1.924, .286, 1.812))
     if m.lod == 2:
         m.box("jade", (0, 0, .965), (1.914, .123, 1.59))
@@ -32,7 +31,7 @@ def trennwand(m):
         return
     posts = [(-.935, -.094), (-.318, .094), (.318, -.094), (.935, .094)]
     for x, y in posts:
-        m.disc("zinc", (x, y, .943), .022, 1.711, 8)
+        m.disc("zinc", (x, y, .943), .022, 1.711, 6 if m.lod else 12)
         if m.lod:
             m.box("slate", (x, y, .062), (.054, .324, .124))
         else:
@@ -41,7 +40,9 @@ def trennwand(m):
             for s in (-1, 1):
                 caster(m, x, y + s * .119, .037)
     if m.lod:
-        m.box("jade", (0, 0, 1.02), (1.89, .133, 1.491))
+        for a, b in zip(posts, posts[1:]):
+            points = [(*a, .28), (*b, .28), (*b, 1.71), (*a, 1.71)]
+            m.part("jade", points, [(0, 1, 2, 3)])
         return
     for a, b in zip(posts, posts[1:]):
         stoff(m, a, b)

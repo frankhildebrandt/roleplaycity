@@ -2,20 +2,9 @@
 
 from math import cos, radians, sin
 
-import greenware as gw
-from greenware.geom import profile_rounded_rect
+from examples.friseur.polster import pad
 
 from material import BLACK, BRASS, BRONZE, CHROME, DEEP, GOLD, INK, LINEN, OAK, STEEL, TEAL, WALNUT
-
-
-def pad(m, colour, at, size, radius, turn=None):
-    """Crown the padded face while keeping the perimeter seam taut."""
-    w, d, h = size
-    axis = "-y" if turn else "+z"
-    steps = 2 if w < .16 else 3
-    contour = profile_rounded_rect(w, d, radius, corner_steps=steps if m.fine else 1)
-    profiles = [contour*.92, contour, contour*.88] if m.fine else [contour]
-    m.put(colour, gw.loft(profiles, h, axis=axis, at=at, turn=turn, crease_deg=65))
 
 
 def lift(m):
@@ -25,8 +14,8 @@ def lift(m):
         m.disc(STEEL, (0, 0, .192), .093, .262, sides=24)
         return
     m.lathe(INK, (0, 0, 0), [(.351, 0), (.381, .014), (.375, .034), (.309, .071),
-                             (.201, .083), (.117, .118), (.105, .229)], sides=24)
-    m.disc(BRASS, (0, 0, .043), .37, .023, sides=24)
+                             (.201, .083), (.117, .118), (.105, .229)], sides=32 if m.fine else 24)
+    m.disc(BRASS, (0, 0, .043), .37, .023, sides=32 if m.fine else 24)
     m.disc(CHROME, (0, 0, .268), .071, .128)
     m.disc(BRASS, (0, 0, .222), .113, .026)
     if m.fine:
@@ -41,10 +30,11 @@ def lift(m):
 def armrests(m, finish):
     for s in (-1, 1):
         x = .353*s
-        m.box(finish, (x, -.014, .696), (.126, .527, .081), .029)
         if not m.near:
+            m.box(finish, (x, -.014, .696), (.126, .527, .081))
             m.box(BRASS, (x, -.007, .513), (.065, .348, .29))
             continue
+        pad(m, finish, (x, -.014, .6555), (.126, .527, .081), .052)
         m.box(BRASS, (x, -.014, .647), (.114, .506, .025))
         m.box(WALNUT, (x, .017, .421), (.081, .454, .154), .019)
         for sign in (-1, 1):
@@ -54,12 +44,12 @@ def armrests(m, finish):
                 m.disc(GOLD, (x+s*.04, y, .435), .024, .023, "+x", 10)
         if m.fine:
             m.box(OAK, (x+s*.043, .017, .477), (.01, .387, .01))
-            m.box(LINEN, (x, -.015, .676), (.127, .495, .008))
+            m.slab(LINEN, (x, -.014, .68), (.128, .529, .006), .053)
 
 
 def footboard(m):
-    """Keep the tread at floor level under the seated avatar. Raise only the toe stop."""
-    m.box(BLACK, (0, -.611, .004), (.608, .443, .008), .003)
+    """Keep the non-slip tread above the 19 mm floor mats in the Klint salons."""
+    m.box(BLACK, (0, -.611, .013), (.608, .443, .026), .005)
     m.box(INK, (0, -.862, .051), (.611, .112, .032), .009, (-32, 0, 0))
     if m.near:
         for x in (-.305, .305):
@@ -71,7 +61,7 @@ def footboard(m):
             m.box(BRASS, (x, -.337, .197), (.039, .039, .475), turn=(-40, 0, 0))
     if m.fine:
         for i in range(-5, 6):
-            m.panel(STEEL, (0, -.609+i*.036, .01), .558, .009, (-90, 0, 0))
+            m.panel(STEEL, (0, -.609+i*.036, .027), .558, .009, (-90, 0, 0))
 
 
 def back(m):
@@ -82,11 +72,12 @@ def back(m):
         return x, .261+y*cos(angle)+h*sin(angle), .716-y*sin(angle)+h*cos(angle)
 
     turn = (-7, 0, 0)
-    m.box(WALNUT, point(0, .043, 0), (.61, .095, .512), .039, turn)
     if not m.near:
+        m.box(TEAL, point(0, 0, 0), (.625, .19, .524), turn=turn)
         m.box(BRASS, point(0, .063, .277), (.063, .034, .109), turn=turn)
         m.box(TEAL, point(0, .037, .389), (.331, .148, .155), turn=turn)
         return
+    m.box(WALNUT, point(0, .043, 0), (.61, .095, .512), .039, turn)
     pad(m, DEEP, point(0, .015, 0), (.625, .524, .106), .092, turn)
     m.box(BRASS, point(0, .095, .008), (.061, .031, .644), .012, turn)
     pad(m, TEAL, point(0, .105, .389), (.331, .155, .148), .063, turn)

@@ -23,7 +23,9 @@ local function office(site)
     end
     site:place("shop_pinnwand", {x = -5.19, z = -2.825, lift = 1.24, yaw = 90})
     site:place("polizei_wanduhr", {x = -5.19, z = -1.277, lift = 1.628, yaw = 90})
-    site:place("shop_bild_deich", {x = -2.55, z = -0.096, lift = 1.54, yaw = 180, scale = 0.518})
+    local print = "shop_bild_deich"
+    if site.z > 10000 then print = site.x < 400 and "klint_bild_gezeiten" or "klint_bild_viadukt" end
+    site:place(print, {x = -2.55, z = -0.096, lift = 1.54, yaw = 180, scale = 0.518})
     site:place("krankenhaus_gruenpflanze", {x = -2.075, z = -3.865, lift = 0.01})
 end
 
@@ -40,16 +42,20 @@ local function washroom(site)
     site:place("krankenhaus_gruenpflanze", {x = 4.667, z = -0.655, lift = 0.01, yaw = 125, scale = 0.82})
 end
 
--- The local origin is the centre of the seam behind the sales floor.
-return function(shop, lights)
+-- The original stand-alone shop opens into the yard. Embedded wings can end at a party wall.
+return function(shop, lights, depth, enclosed)
     Furniture.register(shop.world)
-    local wing = Furniture.mount(shop, "shop_anbau", 0, -10.12)
-    wing:place("shop_ausgang", {z = -4.49, lift = 2.623})
-    wing:place("shop_wandlampe", {z = -4.72, yaw = 180, lift = 2.414})
+    local shell = shop:place("shop_anbau", {z = -(depth or 10.12)})
+    shell.enclosed = enclosed
+    local wing = shop.world:group({x = shell.x, z = shell.z, yaw = math.deg(shell.yaw)})
+    if not enclosed then
+        wing:place("shop_ausgang", {z = -4.49, lift = 2.623})
+        wing:place("shop_wandlampe", {z = -4.72, yaw = 180, lift = 2.414})
+    end
     wing:place("polizei_zellenlicht", {z = -2.29, lift = 2.9015})
     for _, side in ipairs({-1, 1}) do
         local lamp = wing:place("polizei_deckenlicht", {x = 3.08 * side, z = -2.44, lift = 2.4})
-        lights[#lights + 1] = {x = lamp.x, y = lamp.y, z = lamp.z}
+        if lights then lights[#lights + 1] = {x = lamp.x, y = lamp.y, z = lamp.z} end
     end
     office(wing)
     washroom(wing)

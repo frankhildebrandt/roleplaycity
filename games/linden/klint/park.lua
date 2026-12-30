@@ -7,10 +7,13 @@ local Paths = require("games.linden.klint.park.paths")
 local Basins = require("games.linden.klint.park.basins")
 local Fountain = require("games.linden.klint.park.fountain")
 local Court = require("games.linden.klint.park.court")
+local Planting = require("games.linden.klint.planting")
 local Park = {}
 local abs = math.abs
 local origin = {x = 408, y = 0, z = 11976, yaw = 0}
 local horizon = {x = 0, z = 0}
+-- Gaps between the avenue trees, outside the basin walks and crossing paths.
+local beds = {[-168]=-156,[-24]=-36,[24]=36,[72]=60,[120]=108,[168]=156}
 
 -- A less dense lawn west of the mall opens up a long view towards the skyline.
 local terrain = {height = function() return 0 end}
@@ -118,6 +121,11 @@ function Park.draw(g, cell, detail)
     if cx == 24 and cz == 120 then Court.draw(k:at(28,0,120)) end
     if detail == 3 then return canopy(g,cell) end
     Nature.draw(g,cell,detail)
+    if detail<2 and abs(cx)==24 and beds[cz] then
+        local side = cx<0 and -1 or 1
+        local z = beds[cz]
+        Planting.border(k:at(side*6.92,0,z,-side*90),6.8,z/12)
+    end
     for _, item in ipairs(cell.garden) do item.model.draw(Frame.new(g,cell,item,detail),item) end
 end
 

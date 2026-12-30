@@ -7,6 +7,7 @@
 **Abends am Alten Markt**
 • Vom Mast des Schiffsbrunnens sprudeln vier Wasserstrahlen ins Becken.
 • Schau dir die Fensterbänke, Simse und Pfeiler in Lindenholm aus der Nähe an. An den Steinkanten sind kleine Stücke abgebrochen.
+• Bei Straßenlaternen leuchtet aus der Nähe das Lampenglas. Der helle Punkt, der bei vielen Laternen darunter schwebte, ist weg.
 • Derselbe Platz sieht jeden Abend etwas anders aus. Mal steht die Sonne in einem schmalen goldenen Streifen, mal leuchten die hohen Wolken noch lange über den Dächern.
 
 **Beim Spielstart**

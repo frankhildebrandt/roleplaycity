@@ -49,6 +49,18 @@ for i, name in ipairs({
     Underwear.briefs[33 + i], briefPacks[33 + i] = name, "backbord"
 end
 
+-- Each Klint pack pairs fifteen tops with fifteen bottoms on both rigs.
+for _, item in ipairs(require("games.linden.editor.klint.underwear")) do
+    local name, _, cut = unpack(item)
+    if cut.bra then
+        Underwear.bras[cut.bra] = name
+        braPacks[cut.bra] = "klint" .. (1 + math.floor((cut.bra - 28) / 15))
+    else
+        Underwear.briefs[cut.briefs] = name
+        briefPacks[cut.briefs] = "klint" .. (1 + math.floor((cut.briefs - 42) / 15))
+    end
+end
+
 -- Only load the selected collection. Arms and waist bridges stay on the original rig.
 local function library(body, family)
     local pack = family and family .. "-" .. body or body
@@ -67,13 +79,20 @@ local cups = Torso.cups
 Underwear.openings = {
     [2] = 0.072, [4] = cups, [5] = cups, [6] = cups, [7] = cups, [9] = 0.081, [10] = cups,
     [12] = cups, [14] = cups, [15] = cups, [16] = cups, [18] = cups, [20] = cups, [21] = cups,
+    [28] = 0.061, [29] = cups, [30] = cups, [31] = cups, [32] = cups, [33] = 0.072, [34] = cups,
+    [35] = 0.0616, [36] = cups, [37] = cups, [39] = cups, [41] = 0.083,
+    [54] = 0.0616, [57] = 0.0656, [58] = 0.082, [60] = cups, [61] = cups, [62] = cups, [63] = cups, [65] = 0.091, [66] = cups,
+    [68] = cups, [69] = cups, [70] = cups, [71] = cups, [72] = 0.060,
+    [73] = cups, [74] = cups, [75] = 0.077, [76] = cups, [77] = cups, [78] = cups, [79] = cups,
+    [80] = cups, [81] = cups, [84] = 0.078, [88] = cups, [89] = cups, [92] = cups, [93] = cups,
+    [94] = cups, [95] = cups, [97] = cups, [98] = cups, [99] = 0.0736, [100] = cups, [101] = cups, [102] = 0.092,
 }
 
 -- A long hem covers the whole elastic. Recess just the tip or the blouse edges on the finer cuts.
-local function fitBriefs(look, family, targets)
+local function fitBriefs(look, targets)
     if (look.vest or 1) > 1 or not Pieces.midriff(look.top or 1) then
         targets.underShirt, targets.backEase = 1, 0
-    elseif family == "briefs" or family == "service" or family == "backbord" then
+    elseif look.briefs >= 22 then
         if look.top == 4 then targets.underPoint = 1 end
         if look.top == 50 then targets.underShirt = 0.25 end
     end
@@ -82,7 +101,7 @@ end
 -- Slot 17 requires a dedicated mask for the whole upper body. Only the last skin part receives legwear.
 function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bottom, studioMask)
     local separate = not top and ((look.top or 1) > 1 or (look.vest or 1) > 1)
-    local swim = Pieces.pairs[look.swimTop]
+    local swim = Swimwear.topCut(look.swimTop)
     local bathing = swim and swim > 1
     local under = separate and (bathing or (look.bra or 1) > 1 and look.bra ~= 17)
     if not top and not bottom and not under then return end
@@ -142,7 +161,7 @@ function Underwear.fit(look, add, parts, targets, animated, lowerSkin, top, bott
         local family = briefPacks[look.briefs]
         local point = targets.underPoint
         if separate then
-            fitBriefs(look, family, targets)
+            fitBriefs(look, targets)
             fit = shape .. targets.underShirt .. targets.backEase .. (targets.underPoint or "")
         end
         exposed("waist" .. look.briefs, fit, mask, family)

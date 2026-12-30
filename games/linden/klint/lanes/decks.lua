@@ -1,5 +1,4 @@
 local Plan = require("games.linden.klint.plan")
-local Surface = require("games.linden.klint.lanes.surface")
 
 -- Static surfaces that also support feet and wheels outside the streamed street tiles.
 return function(height)
@@ -10,14 +9,6 @@ return function(height)
         height.deck(b,180,12,0.03)
         height.deck(b,160,12,0.034)
         for side=-1,1,2 do slab(b.x,b.z+7*side,180,2,0.11) end
-    end
-    for _,span in ipairs(require("games.linden.klint.transit.access")) do
-        local x,z,u,v = unpack(span)
-        local length = math.sqrt((u-x)^2+(v-z)^2)
-        local p = {x=(x+u)/2,z=(z+v)/2,c=(u-x)/length,s=(z-v)/length}
-        height.deck(p,length,10,Surface.base)
-        height.deck(p,length,7,Surface.road)
-        height.corner(x,z)
     end
     for _,station in ipairs(require("games.linden.klint.rental.stations")) do
         local a = station.apron

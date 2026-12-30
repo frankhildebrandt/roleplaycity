@@ -62,6 +62,11 @@ def textile(shop):
         for i in range(-240, 560, 24):
             d.line((i, 0, i+240, 288), "#433847", 2)
             d.line((i, 0, i-240, 288), "#433847", 2)
+        for x in range(8, 448, 24):
+            for y in range(24, 288, 48):
+                d.polygon([(x-3, y), (x, y-5), (x+3, y), (x, y+5)], shop.accent)
+        for y in range(0, 288, 4):
+            d.line((0, y, 448, y), shade(paper, 1.17))
     frame = d.ellipse if shop is SILK else d.rectangle
     for offset, colour, weight in ((2, shop.ink, 7), (10, shop.accent, 4), (18, CREAM, 2)):
         frame((offset, offset, 447-offset, 287-offset), outline=colour, width=weight)
@@ -79,4 +84,9 @@ def rug(m, shop):
     if m.fine and shop is not SILK:
         for side in (-1, 1):
             for j in range(24):
-                m.box(shop.accent, (side*1.689, (j-11.5)*.084, .003), (.062, .041, .005))
+                y = (j-11.5)*.084
+                if shop is ATELIER:
+                    for offset in (-.021, 0, .021):
+                        m.panel(shop.accent, (side*1.689, y+offset, .004), .062, .012, (-90, 0, 0))
+                else:
+                    m.box(shop.accent, (side*1.689, y, .003), (.062, .041, .005))

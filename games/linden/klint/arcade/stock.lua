@@ -45,25 +45,26 @@ local function display(k,b,color)
 end
 
 return function(k,b)
-    k:box(0,0.57,-1.62,b.w-0.51,0.99,0.69,charcoal)
+    local z = b.face
+    k:box(0,0.57,0.46-z,b.w-0.51,0.99,0.51,charcoal)
     for row = 1,3 do
         local y = 0.51+row*0.55
-        k:box(0,y,-1.65,b.w-0.37,0.067,0.62,zinc)
+        k:box(0,y,0.45-z,b.w-0.37,0.067,0.49,zinc)
         local count = math.floor(b.w/0.61)
         for i = 1,count do
             local color = covers[(i+2*row)%#covers+1]
             local x = (i-(count+1)/2)*0.54
             if k.detail == 0 then
-                display(k:at(x,y+0.034,-1.57),b,color)
+                display(k:at(x,y+0.034,0.48-z),b,color)
             else
-                k:box(x,y+0.22,-1.57,0.4,0.38,0.22,color)
+                k:box(x,y+0.22,0.48-z,0.4,0.38,0.22,color)
             end
         end
     end
-    k:box(b.w/2-1.32,1.28,1.97,0.52,0.26,0.39,charcoal)
-    k:box(b.w/2-1.32,1.46,1.97,0.31,0.114,0.18,zinc)
+    k:box(b.w/2-1.32,1.28,z-0.23,0.52,0.26,0.39,charcoal)
+    k:box(b.w/2-1.32,1.46,z-0.23,0.31,0.114,0.18,zinc)
     if k.detail > 0 then return end
-    local rack = k:at(-b.w*0.23,1.15,1.64,13)
+    local rack = k:at(-b.w*0.23,1.15,z-0.56,13)
     rack:box(0,0.51,-0.21,1.69,1.02,0.054,charcoal)
     for row = 0,1 do
         local y = row*0.55
@@ -71,7 +72,7 @@ return function(k,b)
         for i = -1,1 do display(rack:at(i*0.54,y+0.038,0),b,covers[i+2*row+2]) end
     end
     local items = counter[b.trade]
-    items[1](k:at(-0.24,1.15,1.89,-7))
-    items[2](k:at(0.57,1.15,1.88,16))
-    Coffee.kassenbon(k:at(0.96,1.15,2.19,23))
+    items[1](k:at(-0.24,1.15,z-0.31,-7))
+    items[2](k:at(0.57,1.15,z-0.32,16))
+    Coffee.kassenbon(k:at(0.96,1.15,z-0.01,23))
 end

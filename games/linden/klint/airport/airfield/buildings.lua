@@ -2,6 +2,7 @@ local M = require("games.linden.scenery.materials")
 local iron, zinc = M.iron+0x353c3d, M.iron+0x838981
 local stone, asphalt = M.concrete+0x77766f, M.roof+0x464d4b
 local glass, ochre = M.glass+0x354953, M.iron+0xb27c32
+local towerRadius = 4.58
 
 local function hangar(k)
     k:box(0,5.43,0,58,11.06,38,M.salt+0x6a726e)
@@ -55,7 +56,7 @@ end
 
 -- Cant the glass out over a narrow service gallery around the control room.
 local function tower(k)
-    k:post(0,0,0,4.58,2.44,stone,4.22,10)
+    k:post(0,0,0,towerRadius,2.44,stone,4.22,10)
     k:post(0,2,0,3.51,14,stone,2.82,10)
     k:post(0,15.5,0,2.9,3.51,iron,5.42,10)
     k:post(0,18.86,0,6.04,0.38,zinc,6.04,10)
@@ -104,7 +105,12 @@ return function(site)
     site.part(office,3,13089,0)
     site.solid(3,13089,22,30,7.45)
     site.part(tower,24,13085,0)
-    site.solid(24,13085,8.94,8.94,19)
+    -- Each strip joins two opposite faces of the ten-sided tower base.
+    local half = math.pi/10
+    for angle=18,162,36 do
+        site.solid(24,13085,2*towerRadius*math.sin(half),2*towerRadius*math.cos(half),19,0,angle)
+    end
+    site.solid(24,13089.43,1.54,0.36,2.67)
     site.part(sock,-157,13212,-12)
     site.solid(-157,13212,0.37,0.37,6.69)
     for _,x in ipairs({-97,37,134,189}) do

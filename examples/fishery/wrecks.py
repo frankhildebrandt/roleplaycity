@@ -5,7 +5,8 @@ from math import pi, sin
 
 from PIL import Image, ImageDraw, ImageOps
 
-from dock import BRASS, EMBER, GLASS, IRON, OAK, RUST, SEA, TAR, TEAL, ZINC
+from examples.hearth import firebox
+from dock import BRASS, GLASS, IRON, OAK, RUST, SEA, TAR, TEAL, ZINC
 from examples.gaengeviertel.surfaces import boards, driftwood
 from hulls import shell, tilt
 from paint import lettering, weather
@@ -188,7 +189,7 @@ def heater(m):
     m.solid("stove", (0, 0, .573), (.689, .693, 1.146))
     m.disc(OXIDE, (0, 0, .573), .348, 1.146, sides=20)
     m.disc(IRON, (0, 0, 1.156), .366, .042, sides=20)
-    m.box(EMBER, (0, -.34, .545), (.329, .053, .304))
+    firebox(m, TAR, (0, -.34, .545), (.329, .053, .304), (.302, .28), inset=.016)
     if m.near:
         for h in (.081, .325, .839, 1.083):
             m.disc(IRON, (0, 0, h), .366, .064, sides=18)

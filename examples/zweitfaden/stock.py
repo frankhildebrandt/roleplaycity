@@ -3,6 +3,7 @@
 from PIL import Image, ImageDraw
 
 from identity import text
+from textiles import swatch
 from materials import CLOTH, COAL, CORAL, FIR, GOLD, HONEY, INK, IVORY, JADE, MINT, OAK, PAPER, SAND, WALNUT, WINE
 
 
@@ -53,7 +54,7 @@ def machine(m):
     m.box(COAL, (.193, 0, .25), (.119, .147, .34), .029)
     m.box(COAL, (-.009, 0, .391), (.492, .121, .122), .036)
     m.box(COAL, (-.205, 0, .313), (.103, .126, .163), .033)
-    m.disc(COAL, (.284, 0, .36), .126, .045, "+x", 20)
+    m.disc(COAL, (.284, 0, .36), .126, .045, "+x", 32 if m.fine else 20)
     if not m.near:
         return
     m.disc(GOLD, (-.207, 0, .178), .008, .131, sides=8)
@@ -68,21 +69,46 @@ def machine(m):
                        (-.207, -.044, .24), (-.207, 0, .105)], .002, sides=5)
         for i in range(-2, 3):
             m.disc(GOLD, (i*.045, -.064, .409), .016 if i == 0 else .009, .008, "+y", 8)
-        m.box(IVORY, (-.166, -.037, .102), (.259, .239, .011), turn=(0, 0, -7))
+        with m.frame((-.166, -.037, .102), -7):
+            scrap = m.box(IVORY, (0, 0, 0), (.259, .239, .011), .004)
+            m.top(scrap, swatch("jeans", JADE))
+        m.box(GOLD, (-.207, -.034, .119), (.034, .068, .007), .003)
+        for z in (.454, .553):
+            m.disc(HONEY, (.087, 0, z), .043, .009, sides=16)
+        m.disc(GOLD, (.087, 0, .561), .012, .018, sides=12)
+
+
+def leather():
+    """Sun-faded leather with two rows of saddle stitching."""
+    image = Image.new("RGB", (192, 96), OAK)
+    d = ImageDraw.Draw(image)
+    for i in range(420):
+        x, y = (i*37) % 192, (i*i+17*i) % 97
+        d.line((x, y, x+2, y), "#b77447" if i%2 else "#9e5e3a")
+    d.rounded_rectangle((2, 2, 189, 93), 6, outline=WALNUT, width=2)
+    for x in range(8, 185, 5):
+        for y in (6, 89):
+            d.line((x, y, x+2, y), SAND)
+    return image
 
 
 def trunk(m):
     """A leather steamer trunk with two worn straps and corner plates."""
     m.solid("trunk", (0, 0, .255), (1.14, .63, .51))
     m.box(WALNUT, (0, 0, .19), (1.116, .611, .38), .032)
-    m.box(OAK, (0, 0, .445), (1.129, .619, .13), .021)
+    lid = m.box(OAK, (0, 0, .445), (1.129, .619, .13), .021)
+    if m.fine:
+        m.top(lid, leather())
     if not m.near:
         return
     for side in (-1, 1):
         x = side*.361
-        m.box(INK, (x, 0, .256), (.075, .632, .512), .009)
+        m.box(INK, (x, 0, .259), (.075, .632, .51), .009)
         m.box(GOLD, (x, -.321, .358), (.091, .028, .097), .011)
-        m.box(WINE, (x, -.338, .358), (.058, .009, .062))
+        m.box(WINE, (x, -.338, .358), (.058, .009, .062), .004)
+        if m.fine:
+            for z in (.114, .271, .456):
+                m.disc(GOLD, (x, -.316, z), .009, .011, "+y", 10)
         for y in (-.299, .299):
             for z in (.047, .467):
                 m.box(GOLD, (side*.523, y, z), (.106, .041, .082), .012)

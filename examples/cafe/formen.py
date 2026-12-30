@@ -42,6 +42,9 @@ TINTS = {
     "orange": "#F59625",
     "rot": "#DF4230",
     "rosa": "#FF926F",
+    "lachs": "#FFAB91",
+    "koralle": "#FA5841",
+    "aprikose": "#FFB042",
     "kalk": "#F4DFC0",
     "bordeaux": "#7D2832",
     "blau": "#305860",
@@ -108,6 +111,7 @@ class Werk:
             "body": simplify(0.34, error=0.07),
             "fine": drop(1),
             "near": drop(2),
+            "middle": show_from(1, until=2),
             "distant": show_from(2),
         }
         if "fine" not in self.groups:

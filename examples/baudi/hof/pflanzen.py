@@ -7,6 +7,7 @@ from random import Random
 import greenware as gw
 from PIL import Image, ImageDraw
 
+from examples.restaurant.model import take_face
 from examples.baudi.hof.druck import AMBER, CLAY, CREAM, DARK, GOLD, LEAF, LIME, PETROL, text
 
 SOIL, STEM = "#614332", "#336C3E"
@@ -28,7 +29,7 @@ def price(name):
 
 
 def foliage(m, x, y, rng, narrow):
-    count = 13 if m.fine else 6
+    count = (10 if narrow else 13) if m.fine else 6
     for i in range(count):
         a = i*2.4+x+y
         h = rng.uniform(.097, .226)
@@ -62,6 +63,22 @@ def blossom(m, name, centre, colour, yaw):
     m.oval(middle, centre, (d, d, d*.72), turn=(39, 0, yaw), sides=6)
 
 
+def florets():
+    """Stagger pale, open florets around the darker lavender spike."""
+    image = Image.new("RGB", (72, 96), "#79559e")
+    draw = ImageDraw.Draw(image)
+    rng = Random(53)
+    for y in range(0, 96, 12):
+        for x in range(6, 72, 12):
+            u = (x+y//12*6) % 72
+            tint = rng.choice(("#b994da", "#ceabe8", "#aa79cf"))
+            for offset in (-72, 0, 72):
+                cx = u+offset
+                draw.ellipse((cx-5, y, cx+5, y+10), "#9367c5")
+                draw.ellipse((cx-4, y+4, cx+3, y+10), tint)
+    return image
+
+
 def plant(m, name, x, y, index):
     rng = Random(index+164)
     heights = Random(index+311)
@@ -69,10 +86,13 @@ def plant(m, name, x, y, index):
     lavender = name == "Lavendel"
     tall = lavender or name == "Sonnenhut"
     pot = CLAY if index % 2 else "#D37A4B"
-    m.lathe(pot, (x, y, .024), [(.095, 0), (.142, .179)], sides=12)
+    sides = 16 if lavender and m.fine else 12
+    m.lathe(pot, (x, y, .024), [(.095, 0), (.142, .179)], sides=sides)
     if m.fine:
-        m.disc(AMBER, (x, y, .184), .149, .037, sides=12)
-        m.disc(SOIL, (x, y, .204), .13, .006, sides=12)
+        m.disc(AMBER, (x, y, .184), .149, .037, sides=sides)
+        soil = m.disc(SOIL, (x, y, .204), .13, .006, sides=sides)
+        if lavender:
+            take_face(soil, 2, -1)
     if m.near:
         foliage(m, x, y, rng, lavender)
     if not m.fine:
@@ -88,8 +108,8 @@ def plant(m, name, x, y, index):
             m.rail(STEM, [(x, y, .202), centre], .006 if lavender else .011, sides=5)
         colour = colours[(index+i) % 3]
         if lavender and m.fine:
-            m.lathe(colour, (centre[0], centre[1], h-.063),
-                    [(.018, 0), (.034, .057), (.012, .139)], sides=6)
+            m.lathe(florets, (centre[0], centre[1], h-.063),
+                    [(.016, 0), (.034, .038), (.021, .063), (.027, .088), (.008, .139)], sides=6)
         elif m.fine:
             blossom(m, name, centre, colour, rng.uniform(-70, 70))
         else:

@@ -35,11 +35,32 @@ local function rotated(a, b, angle)
     return a*c+b*s, a*s+b*c
 end
 
+-- Equal outward faces fight for depth. Touching edges and opposite faces at joints are fine.
+local function checkFaces(a, b)
+    for axis = 1, 3 do
+        local i, j = axis%3+1, (axis+1)%3+1
+        local width = min(a[2][i],b[2][i])-max(a[1][i],b[1][i])
+        local height = min(a[2][j],b[2][j])-max(a[1][j],b[1][j])
+        if width > 1e-6 and height > 1e-6 then
+            for side = 1, 2 do
+                assert(abs(a[side][axis]-b[side][axis]) > 1e-6,
+                    ("Coplanar vehicle panels %06x/%06x"):format(a.color,b.color))
+            end
+        end
+    end
+end
+
 function Mesh:box(x,y,z, w,h,d, color, yaw,pitch,roll)
     if yaw then w,d = rotated(w,d,yaw) end
     if pitch then h,d = rotated(h,d,pitch) end
     if roll then w,h = rotated(w,h,roll) end
     self:solid(x,y,z,w/2,h/2,d/2,color,12)
+    if yaw or pitch or roll then return end
+    local box = self.bounds[#self.bounds]
+    box.color = color
+    for _, other in ipairs(self.bounds) do
+        if other.color and other.color ~= color then checkFaces(box,other) end
+    end
 end
 
 function Mesh:tube(x,y,z, u,v,w, r,t,n, color)

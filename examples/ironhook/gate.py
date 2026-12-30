@@ -73,9 +73,12 @@ def portal(m):
     m.box(RUBBER, (0, -.59, 3.131), (.52, .061, .15), .012)
     m.box(screen("#78C787"), (0, -.625, 3.12), (.34, .012, .05))
     if m.fine:
+        for x in (-.213, .213):
+            m.disc(CHROME, (x, -.623, 3.13), .029, .012, "+y", 20)
+            m.disc(WINDOW, (x, -.63, 3.13), .021, .009, "+y", 20)
         for x in (-1.92, -1.7, 1.7, 1.92):
             for z in (3.06, 3.24):
-                m.disc(BOLT, (x, -.58, z), .012, .012, "+y", 8)
+                m.disc(BOLT, (x, -.58, z), .012, .012, "+y", 14)
 
 def security(m):
     """Narrow sliding panel with a brushed kick plate and wired inspection glazing."""

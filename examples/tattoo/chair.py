@@ -2,25 +2,16 @@
 
 from math import cos, radians, sin
 
-import greenware as gw
-from greenware.geom import profile_rounded_rect
+from examples.friseur.polster import pad
 
 from finishes import BRASS, GOLD, HARBOUR, INK, LEAF, PAPER, STEEL
 
 
-def cushion(m, colour, at, size, radius, turn=None):
-    """Loft a shallow crown around a rounded back or seat pad."""
-    w, h, depth = size
-    profile = profile_rounded_rect(w, h, radius, corner_steps=(4, 2, 1)[m.lod])
-    contours = [profile*.94, profile, profile*.86] if m.fine else [profile]
-    m.put(colour, gw.loft(contours, depth, axis="-y" if turn else "+z", at=at, turn=turn, crease_deg=56))
-
-
 def base(m):
-    m.disc(INK, (0, 0, .034), .381, .068, sides=32)
+    m.disc(INK, (0, 0, .034), .381, .068, sides=40 if m.fine else 32)
     m.disc(STEEL, (0, 0, .203), .092, .27, sides=16)
     if m.near:
-        m.disc(BRASS, (0, 0, .073), .358, .019, sides=32)
+        m.disc(BRASS, (0, 0, .073), .358, .019, sides=40 if m.fine else 32)
         m.lathe(INK, (0, 0, .082), [(.351, 0), (.293, .036), (.133, .052), (.127, .155)])
         m.disc(BRASS, (0, 0, .227), .133, .023)
     if m.fine:
@@ -39,8 +30,11 @@ def spine(m, leather, piping):
     m.box(STEEL, point(0, .055, .46), (.083, .064, .984), .01, turn)
     pads = ((.179, .604, .321), (.53, .58, .347), (.874, .332, .216))
     for height, width, size in pads:
-        cushion(m, INK, point(0, .066, height), (width, size, .079), .08, turn)
-        cushion(m, leather, point(0, -.012, height), (width-.012, size-.013, .085), .073, turn)
+        if not m.near:
+            m.box(leather, point(0, -.015, height), (width, .164, size), turn=turn)
+            continue
+        m.box(INK, point(0, .026, height), (width-.03, .078, size-.032), .036, turn)
+        pad(m, leather, point(0, -.012, height), (width-.012, size-.013, .085), .073, turn)
         if m.fine:
             for side in (-1, 1):
                 m.rail(piping, [point(side*(width/2-.068), -.097, height+dy)
@@ -59,7 +53,7 @@ def chair(m, design):
     m.solid("foot", (0, -.563, .079), (.561, .467, .158))
     base(m)
     m.box(INK, (0, -.014, .343), (.624, .584, .076), .028)
-    cushion(m, leather, (0, -.04, .374), (.648, .576, .086), .082)
+    pad(m, leather, (0, -.04, .374), (.648, .576, .086), .082)
     spine(m, leather, piping)
     m.box(INK, (0, -.595, .016), (.544, .365, .032), .011)
     for side in (-1, 1):
@@ -68,7 +62,7 @@ def chair(m, design):
         x = side*.383
         m.disc(STEEL, (x, .044, .538), .028, .374, sides=12)
         m.box(INK, (x, -.014, .373), (.145, .259, .114), .023)
-        cushion(m, leather, (x, -.037, .722), (.149, .486, .063), .055)
+        pad(m, leather, (x, -.037, .722), (.149, .486, .063), .055)
         if m.near:
             m.box(BRASS, (x, -.039, .715), (.148, .46, .018), .006)
             m.disc(BRASS, (x, .044, .508), .044, .085, sides=10)
@@ -76,5 +70,8 @@ def chair(m, design):
             m.disc(STEEL, (x+side*.074, -.013, .376), .039, .021, "+x", 10)
             m.disc(GOLD, (x+side*.096, -.013, .376), .021, .023, "+x", 10)
     if m.fine:
+        for x in (-.252, .252):
+            m.disc(BRASS, (x, .267, .452), .061, .087, "+x", 16)
+            m.disc(STEEL, (x, .267, .452), .033, .097, "+x", 12)
         for i in range(-4, 5):
             m.box(STEEL, (0, -.595+i*.035, .034), (.448, .009, .004))

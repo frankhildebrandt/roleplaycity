@@ -20,18 +20,17 @@ end
 
 -- Check the actual island furniture, including the rotated couch and both pillows of a double.
 local expected = {
-    krankenhaus_liege = 1, krankenhaus_bett = 2, motel_doppelbett = 20, motel_einzelbett = 21,
-    eigenheim_kojenbett = 2, eigenheim_sprossenbett = 2, eigenheim_polsterbett = 1,
+    krankenhaus_liege = 9, krankenhaus_bett = 25, motel_doppelbett = 20, motel_einzelbett = 21,
+    eigenheim_kojenbett = 20, eigenheim_sprossenbett = 2, eigenheim_polsterbett = 3,
 }
-local sideEntries = 0
+local sideEntries = {motel_einzelbett=0,eigenheim_kojenbett=0}
 for id, bed in ipairs(Beds.list(world)) do
     local model = bed.item.shape.id
     local floor, edge, beside = access(world, bed)
     player.state.floor, guest.state.floor = floor, floor
     local layer = Levels.view(world, floor)
     if beside then
-        assert(model == "motel_einzelbett")
-        sideEntries = sideEntries + 1
+        sideEntries[model] = sideEntries[model] + 1
     end
     expected[model] = expected[model] - 1
     if model:match("^eigenheim_") then
@@ -42,10 +41,8 @@ for id, bed in ipairs(Beds.list(world)) do
     assert(layer:blocked(bed.x, bed.z, Game.radius))
     for side = -1, 1, 2 do
         approach(bed, edge(side * 0.12))
-        if model:match("^eigenheim_") or Levels.supports(world.objects, 1, bed.x, bed.z) then
-            local action, selected = Game.interaction(world, player, players)
-            assert(action == "rest" and selected == bed, model)
-        end
+        local action, selected = Game.interaction(world, player, players)
+        assert(action == "rest" and selected == bed, model)
         local x, z, yaw, look = player.x, player.z, player.yaw, player.state.look
         player.speed, player.move = 3.25, {x = 1, z = 0}
         assert(Rest.nearest(world, player, players) == bed)
@@ -84,7 +81,7 @@ for id, bed in ipairs(Beds.list(world)) do
         guest.x, guest.z = 0, 0
     end
 end
-assert(sideEntries == 8)
+assert(sideEntries.motel_einzelbett == 10 and sideEntries.eigenheim_kojenbett == 16)
 player.state.floor, guest.state.floor = 0, 0
 for _, count in pairs(expected) do assert(count == 0) end
 
@@ -123,16 +120,37 @@ assert((player.x - guest.standing.x)^2 + (player.z - guest.standing.z)^2 >= (2 *
 guest.standing, guest.state.sitting = nil, false
 
 -- Rebuild the same placements independently on either side of a streaming boundary.
+local function roomWith(objects,extent)
+    return World.new({objects = objects, size = 48, extent = extent, generate = function(cell)
+        cell.seats = {}
+        objects:populate(cell)
+    end})
+end
+
+-- A pair of stacked beds on project floors shares neither access nor occupancy.
+do
+    local site = require("games.linden.klint.hospital.site")
+    local objects = Objects.new(48, function() return 0 end)
+    local ward = objects:group({x=site.x+5,z=site.z+6})
+    for floor=3,4 do ward:place("krankenhaus_bett",{lift=site.base(floor)}) end
+    local stacked = roomWith(objects,world.grid.extent)
+    local visitors = {Game.spawn(1,"Nora"),Game.spawn(2,"Emil")}
+    for i,p in ipairs(visitors) do
+        local b = Rest.get(stacked,i)
+        p.x,p.z = b:point(0,b.halfLength+0.45)
+        p.state.floor = i+2
+        assert(Rest.use(stacked,p,visitors) and p.state.bed==b.id)
+    end
+    for _,p in ipairs(visitors) do assert(Rest.use(stacked,p,visitors) and not p.state.bed) end
+end
+
 local function fixture(yaw, partition)
     local objects = Objects.new(48, function() return 0 end)
     local group = objects:group({x = 23.8, z = -24.1, yaw = yaw})
     group:place("krankenhaus_bett", {lift = 0.017})
     if partition then group:place("krankenhaus_trennwand", {x = 0.72, yaw = 90}) end
     group:place("motel_einzelbett", {x = -4, yaw = -90})
-    return World.new({objects = objects, size = 48, extent = 3, generate = function(cell)
-        cell.seats = {}
-        objects:populate(cell)
-    end})
+    return roomWith(objects,3)
 end
 
 for _, yaw in ipairs({-118, 0, 37, 90, 275}) do

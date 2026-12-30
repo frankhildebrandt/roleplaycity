@@ -23,15 +23,19 @@ def pendant(m):
 
 
 def lantern(m):
-    m.box(NAVY, (0, -.031, .44), (.176, .062, .36))
+    m.eased(NAVY, (0, -.031, .44), (.176, .062, .36), .013)
     m.tube(BLUE, [(0, 0, .472), (0, -.183, .607), (0, -.353, .607), (0, -.353, .443)],
-           .027, "detail", bend=.061)
+           .027, "detail", bend=.061, sides=10)
     m.box(BLUE, (0, -.175, .507), (.057, .347, .053), "far")
-    m.disc(BRASS, (0, -.353, .417), .053, .16)
-    m.disc(lamp(CREAM), (0, -.353, .19), .112, .31)
-    m.lathe(NAVY, (0, -.353, 0), [(.201, .339), (.17, .36), (.061, .428)])
-    m.disc(BRASS, (0, -.353, .342), .204, .021, "detail")
-    m.disc(BLUE, (0, -.353, .036), .141, .072)
+    m.disc(BRASS, (0, -.353, .417), .053, .16, sides=10)
+    m.lathe(lamp(CREAM), (0, -.353, 0), [(.094, .05), (.112, .092), (.112, .34)], "fine", sides=20)
+    m.disc(lamp(CREAM), (0, -.353, .19), .112, .31, "plain", sides=8)
+    shade = [(.201, .339), (.17, .36), (.061, .428)]
+    m.lathe(NAVY, (0, -.353, 0), shade, "fine", sides=24)
+    m.lathe(NAVY, (0, -.353, 0), shade, "plain", sides=10)
+    m.disc(BRASS, (0, -.353, .342), .204, .021, "fine", sides=24)
+    m.lathe(BLUE, (0, -.353, 0), [(.102, 0), (.141, .038), (.141, .072)], "fine", sides=20)
+    m.disc(BLUE, (0, -.353, .036), .141, .072, "plain", sides=10)
     for i in range(6):
         a = i * tau / 6
         m.disc(NAVY, (.123 * cos(a), -.353 + .123 * sin(a), .204), .01, .301, "fine", sides=5)

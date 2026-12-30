@@ -1,3 +1,4 @@
+local KCPD = require("games.linden.duty.kcpd")
 local symbols = require("games.linden.symbols")
 local Influence = require("games.linden.influence.catalog")
 local floor = math.floor
@@ -24,7 +25,7 @@ function Codec.encode(state)
     local meters = ":" .. symbols[floor(value/4096)] .. pair(value%4096)
     if not state.depth then return meters end
     local pose = (state.walk or 1) + 8*(state.influence or 0)
-    return meters .. pair(floor(state.depth*100 + 0.5)) .. symbols[pose] .. symbols[state.duty or 0]
+    return meters .. pair(floor(state.depth*100 + 0.5)) .. symbols[pose] .. symbols[KCPD.pack(state)]
 end
 
 -- Consume a water suffix before decoding the optional land posture.
@@ -45,12 +46,11 @@ function Codec.read(state, data)
         local depth = (n[4]*64 + n[5])/100
         if state.floor ~= 0 or state.sitting or state.wave ~= 0 or depth > 12 then return end
         local walk, effect = n[6]%8, floor(n[6]/8)
-        if walk < 1 or walk > 6 or n[7] > 10 then return end
+        if walk < 1 or walk > 6 or not KCPD.read(state, n[7]) then return end
         if effect > 0 and not Influence[effect] then return end
         state.depth, state.walk, state.air = depth, walk, air/100
         if effect > 0 then state.influence = effect end
         if stroke ~= 0 then state.stroke = stroke end
-        if n[7] > 0 then state.duty = n[7] end
     elseif stroke ~= 0 then
         return
     end

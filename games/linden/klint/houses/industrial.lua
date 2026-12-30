@@ -52,7 +52,7 @@ local function loading(k, b, p, color)
     local style = math.floor(p.seed/11)%3
     local depth = p.brand and 1.53 or 0.5+style*0.69
     local width = p.brand and 7.36 or math.min(b.w-3, 6.72+math.floor(p.seed/37)%5*1.72)
-    k:box(0,3.78,z+depth/2-0.06, width,0.21,depth+0.16, iron)
+    k:box(0,3.75,z+depth/2-0.06, width,0.21,depth+0.16, iron)
     if p.brand then
         enamel(k,p,z+depth)
     else
@@ -62,8 +62,8 @@ local function loading(k, b, p, color)
         local x = s*3.06
         k:box(x,1.82,z+0.08, 0.34,3.64,0.52, style==0 and concrete or color)
         if k.detail==0 then
-            k:box(x,0.54,z+0.12, 0.42,1.08,0.63, iron)
-            k:box(x,3.51,z+0.18, 0.47,0.29,0.72, zinc)
+            k:box(x,0.535,z+0.15, 0.42,1.09,0.57, iron)
+            k:box(x,3.51,z+0.21, 0.47,0.29,0.66, zinc)
             k:box(s*1.86,3.64,z+depth*0.61, 0.84,0.082,0.14, 0x01ffce8d)
             if depth>1 then
                 k:tube(x,2.89,z+0.26, x,3.71,z+depth-0.16, 0.066,0.066,4,iron)
@@ -72,7 +72,7 @@ local function loading(k, b, p, color)
     end
     if k.detail>0 or style~=2 then return end
     for i=-2,2 do
-        k:box(i*width/5,3.91,z+depth/2, 0.084,0.13,depth-0.17, zinc)
+        k:box(i*width/5,3.89,z+depth/2, 0.084,0.13,depth-0.17, zinc)
     end
 end
 

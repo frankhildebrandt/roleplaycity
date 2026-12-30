@@ -1,24 +1,27 @@
 """Loose groceries. The origin of each package is the centre of its base."""
 
-from math import cos, pi, sin
-
 import greenware as gw
 from PIL import Image, ImageDraw
 
 from labels import BERRY, LABELS, back, label
 from model import BRASS, CREAM, FOAM, METAL, NAVY, RED, SEA, WHITE
+from wrappers import side_panel, wrap
 
 
 def carton(m, key, width, depth, height):
-    paper, _, accent = LABELS[key][:3]
+    paper = LABELS[key][0]
     m.paint("etikett", label(key))
     m.paint("inhalt", back(key))
-    m.box(paper, (0, 0, height / 2), (width, depth, height))
-    m.print("etikett", (0, -depth / 2 - .0006, height / 2), width, height)
+    m.paint("seite", side_panel(key))
+    m.eased(paper, (0, 0, height / 2), (width, depth, height), .003)
+    for sign in (-1, 1):
+        m.print("seite", (sign * (width / 2 + .0007), 0, height / 2),
+                depth - .006, height - .006, "fine", (0, 0, 90 * sign))
+    m.print("etikett", (0, -depth / 2 - .0006, height / 2), width - .005, height - .005)
     m.print("inhalt", (0, depth / 2 + .0006, height / 2), width * .92, height * .92,
             "fine", (0, 0, 180))
-    m.box(accent, (0, 0, height * .135), (width + .002, depth - .001, .008), "fine")
-    m.box(accent, (0, 0, height - .004), (width + .002, depth - .001, .006), "fine")
+    if key in ("tee", "kakao", "muesli"):
+        m.box(LABELS[key][2], (0, 0, height), (width - .009, .008, .002), "fine")
 
 
 def fold(m, width, depth, z, colour, seam):
@@ -32,83 +35,66 @@ def fold(m, width, depth, z, colour, seam):
 def milk(m):
     carton(m, "milch", .092, .089, .187)
     fold(m, .092, .089, .187, WHITE, FOAM)
-    m.add(SEA, gw.cylinder(.016, .013, sides=10), (.018, -.022, .206), "fine", turn=(41, 0, 0))
+    cap = gw.revolve([(.017, 0), (.017, .004), (.015, .005), (.015, .013), (.013, .015)], sides=16)
+    m.add(SEA, cap, (.018, -.022, .206), "fine", turn=(41, 0, 0))
 
 
 def bag(m, key, width, depth, height):
     carton(m, key, width, depth, height)
     fold(m, width, depth, height, LABELS[key][0], LABELS[key][2])
     for side in (-1, 1):
-        m.box(LABELS[key][2], (side * width / 2, 0, height / 2), (.003, .011, height - .01), "fine")
+        m.box(LABELS[key][2], (side * width / 2, 0, height / 2), (.003, .008, height - .01), "fine")
 
 
-def band(m, key, low, high, radius, top_radius=None):
-    """Match the label to the facets of a twelve-sided bottle, jar or tub."""
-    top_radius = top_radius or radius
-    m.paint("band", label(key))
-    m.paint("rueckseite", back(key))
-    points, uv, faces = [], [], []
-    for i in range(5):
-        a = (i - 2) * pi / 6
-        for v, r, h in ((1, radius, low), (0, top_radius, high)):
-            points.append(((r + .0009) * sin(a), -(r + .0009) * cos(a), h))
-            uv.append((i / 4, v))
-        j = i * 2
-        if i:
-            faces.extend([(j - 2, j, j + 1), (j - 2, j + 1, j - 1)])
-    shape = gw.mesh(points, faces, uv0=uv)
-    m.add("band", shape, group="fine")
-    m.add("rueckseite", shape, group="fine", turn=(0, 0, 180))
-
-
-def proxy(m, colour, width, height):
-    """Use a printed block for distant round containers, then drop the label."""
-    m.box(colour, (0, 0, height / 2), (width, width, height), "plain")
-    m.print("band", (0, -width / 2 - .001, height / 2), width, min(height * .85, width * 1.4), "mid")
+def container(m, key, colour, profile, low, high, cap=None):
+    """Use one continuous printed surface, including the shoulder, seal and cap."""
+    radius, height = max(r for r, _ in profile), profile[-1][1]
+    outline = [(0, 0), *profile, (0, height)]
+    m.paint("wrap", wrap(key, outline, colour, low, high, cap))
+    m.lathe("wrap", (0, 0, 0), outline, "fine", sides=16)
+    if cap:
+        middle = [(0, 0), (radius, 0), (radius, .176), (.022, height), (0, height)]
+        m.lathe(colour, (0, 0, 0), [(radius, 0), (radius, .179), (0, height)], "far", sides=5)
+    else:
+        middle = [(0, 0), profile[0], (radius, height), (0, height)]
+        m.lathe(colour, (0, 0, 0), [profile[0], (radius, height)], "far", sides=4)
+    m.lathe("wrap", (0, 0, 0), middle, "mid", sides=6)
 
 
 def bottle(m, key, glass, cap):
-    m.lathe(glass, (0, 0, 0), [(.039, 0), (.048, .012), (.048, .174), (.021, .216),
-                               (.019, .242)], "fine", sides=12)
-    m.disc(cap, (0, 0, .246), .022, .026, "fine", sides=8)
-    m.disc(CREAM, (0, 0, .227), .022, .007, "fine")
-    m.disc(LABELS[key][0], (0, 0, .17), .049, .007, "fine")
-    band(m, key, .032, .161, .048)
-    proxy(m, glass, .078, .216)
-    m.box(cap, (0, 0, .232), (.04, .04, .039), "mid")
+    profile = [(.039, 0), (.047, .007), (.049, .016), (.049, .168), (.046, .182),
+               (.026, .207), (.019, .219), (.019, .232), (.022, .234), (.022, .256), (.019, .259)]
+    container(m, key, glass, profile, .031, .162, cap)
 
 
 def jar(m):
-    m.lathe(BERRY, (0, 0, 0), [(.046, 0), (.054, .009), (.054, .105), (.049, .115)],
-            "fine", sides=12)
-    m.disc(RED, (0, 0, .12), .055, .019, "fine")
-    m.disc(BRASS, (0, 0, .111), .056, .005, "fine")
+    container(m, "konfituere", BERRY, [(.046, 0), (.054, .009), (.054, .102), (.049, .115)],
+              .017, .1)
+    m.lathe(RED, (0, 0, 0), [(.055, .109), (.055, .125), (.052, .1295)], "fine")
+    m.disc(BRASS, (0, 0, .111), .056, .005, "fine", sides=16)
     lid = Image.new("RGB", (72, 72), RED)
     d = ImageDraw.Draw(lid)
     for x in range(0, 72, 12):
         d.rectangle((x, 0, x + 5, 71), "#FF9285")
         d.rectangle((0, x, 71, x + 5), CREAM)
     m.paint("karo", lid)
-    m.print("karo", (0, 0, .13), .106, .106, "fine", (-90, 0, 0), circle=True)
-    band(m, "konfituere", .017, .1, .054)
-    proxy(m, BERRY, .091, .128)
+    m.print("karo", (0, 0, .13), .102, .102, "fine", (-90, 0, 0), circle=True)
 
 
 def salt(m):
-    m.disc(FOAM, (0, 0, .08), .044, .16, "fine")
-    m.disc(NAVY, (0, 0, .157), .046, .016, "fine")
-    m.disc(METAL, (0, 0, .006), .045, .007, "fine")
-    m.disc(WHITE, (.019, 0, .166), .012, .003, "fine", sides=8)
-    band(m, "salz", .017, .144, .044)
-    proxy(m, FOAM, .076, .16)
+    container(m, "salz", FOAM, [(.042, 0), (.044, .005), (.044, .16)], .017, .144)
+    m.lathe(NAVY, (0, 0, 0), [(.046, .149), (.046, .162), (.043, .165)], "fine")
+    m.disc(METAL, (0, 0, .006), .045, .007, "fine", sides=16)
+    m.disc(WHITE, (.019, 0, .166), .012, .003, "fine")
+    for x, y in ((.015, -.004), (.015, .004), (.023, 0)):
+        m.disc(NAVY, (x, y, .1676), .002, .0005, "fine", sides=6)
 
 
 def yoghurt(m, key):
     paper = LABELS[key][0]
-    m.lathe(WHITE, (0, 0, 0), [(.045, 0), (.059, .099)], "fine", sides=12)
-    m.disc(paper, (0, 0, .101), .065, .009, "fine")
-    m.disc(METAL, (0, 0, .096), .066, .004, "fine")
-    m.box(paper, (.057, 0, .103), (.043, .035, .003), "fine")
-    band(m, key, .005, .092, .0457, .058)
-    m.print("band", (0, 0, .106), .112, .112, "fine", (-90, 0, 0), circle=True)
-    proxy(m, paper, .098, .104)
+    container(m, key, WHITE, [(.042, 0), (.046, .005), (.059, .099)], .006, .092)
+    m.disc(paper, (0, 0, .101), .065, .009, "fine", sides=20)
+    m.disc(METAL, (0, 0, .096), .066, .004, "fine", sides=20)
+    m.box(paper, (.057, 0, .103), (.043, .035, .003), "fine", edge=.001)
+    m.paint("lid", label(key))
+    m.print("lid", (0, 0, .106), .112, .112, "fine", (-90, 0, 0), circle=True)

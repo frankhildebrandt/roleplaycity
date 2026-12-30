@@ -126,4 +126,21 @@ versetzte Kamerapositionen pro 3D-Ansicht prüfen auf Flimmern. Die Ansicht
 
 ## Klint und die Conway-Tankkarte
 
-An der Vorfahrt von Ironhook Field und am Eastbank Depot gibt es je eine Tank- und eine Ladespur. Für den [Conway-Mietwagen](fahrzeuge-touren.md#conway-car-rental-auf-klint) gilt die Tankkarte automatisch an allen passenden Säulen. Stelle den Wagen in die Spur, halte an und drücke **F**. Prüfe den Preis von 0,00 € und bestätige mit **Enter**. Der Luv S tankt Benzin, der Förde Diesel und der Vesper lädt Strom. Reparaturen und Pannenhilfe kosten den regulären Preis.
+Fjordfunke hat in Klint sieben Stationen mit je einer Tank- und einer Ladespur.
+Zwei liegen an der Vorfahrt von Ironhook Field und am Eastbank Depot. Die fünf
+[Straßenstationen](../games/linden/klint/transit/fuel.lua) haben jeweils zwei
+abgesenkte Zufahrten. Hinter der Ladespur steht rechts das Betriebsgebäude mit
+separatem Büro und WC.
+
+| Viertel | Zufahrt | Position der Tankspur (X, Z) |
+|---|---|---|
+| Cinder Works | 1 Civic Avenue | −235, 11954 |
+| Press Lane | 9 Blackwater Boulevard | 149, 12050 |
+| Gilt Terrace | 23 Chain Street | 571, 11762 |
+| Crown Point | 3 Crown Street | 283, 12338 |
+| Ashbank | 37 Civic Avenue | 1051, 11954 |
+
+Für den [Conway-Mietwagen](fahrzeuge-touren.md#conway-car-rental-auf-klint) gilt die Tankkarte automatisch an allen passenden Säulen. Stelle den Wagen in die Spur, halte an und drücke **F**. Prüfe den Preis von 0,00 € und bestätige mit **Enter**. Der Luv S tankt Benzin, der Förde Diesel und der Vesper lädt Strom. Reparaturen und Pannenhilfe kosten den regulären Preis.
+
+`./build/roleplaycity test klint` prüft die [Zufahrten und Betriebsräume](../tests/klint_fuel.lua).
+`./build/roleplaycity test maintenance` prüft die [Abrechnung mit Tankkarte](../tests/rental_fuel.lua).

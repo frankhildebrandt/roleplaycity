@@ -23,7 +23,11 @@ def tripod(m, filming):
             m.rail(SLATE, [(0, 0, top*.41), (.74*x, .74*y, top*.284)], .01, sides=8)
             m.disc(BLACK, mid, .029, .052, sides=10)
             if m.fine:
-                m.disc(CORAL, mid, .03, .014, sides=10)
+                m.disc(CORAL, mid, .03, .014, sides=12)
+                sign = 1 if x >= 0 else -1
+                u, v, h = mid
+                m.disc(STEEL, (u+sign*.032, v, h), .009, .032, "+x", 10)
+                m.disc(BLACK, (u+sign*.049, v, h), .024, .015, "+x", 12)
     m.disc(BLACK, (0, 0, top), .068, .089, sides=20)
     m.disc(SLATE, (0, 0, (.4*top+1.423)/2), .027, 1.423-.4*top, sides=12)
     if m.near:
@@ -71,6 +75,17 @@ def viewfinder():
     return image
 
 
+def focus():
+    """Ribbed rubber grip with witness marks along the lens barrel."""
+    image = Image.new("RGB", (384, 32), RUBBER)
+    d = ImageDraw.Draw(image)
+    for x in range(0, 384, 6):
+        d.line((x, 4, x, 24), SLATE, 2)
+        if x%24 == 0:
+            d.line((x, 26, x, 31), GOLD if x%96 == 0 else SILVER, 2)
+    return image
+
+
 def camera(m):
     tripod(m, True)
     m.solid("camera", (0, -.006, 1.558), (.336, .638, .276))
@@ -90,9 +105,9 @@ def camera(m):
     m.rail(BLACK, [(.087, 0, 1.395), (.154, -.095, 1.393), (.201, -.395, 1.282)], .012, .043)
     if m.near:
         m.rail(RUBBER, [(.18, -.261, 1.332), (.202, -.403, 1.279)], .022)
-        for y, r, width, colour in ((.11, .081, .023, STEEL), (.154, .086, .044, RUBBER),
-                                    (.211, .08, .016, CORAL), (.249, .087, .035, RUBBER)):
-            m.disc(colour, (0, y, 1.551), r, width, "+y", 28)
+        for y, r, width, colour in ((.11, .081, .023, STEEL), (.154, .086, .044, focus),
+                                    (.211, .08, .016, CORAL), (.249, .087, .035, focus)):
+            m.disc(colour, (0, y, 1.551), r, width, "+y", 36)
         m.box(CORAL, (0, .094, 1.611), (.059, .012, .014), .004)
         m.box(MINT, (.048, -.271, 1.576), (.036, .005, .012))
         m.disc(CORAL, (.11, -.097, 1.568), .015, .034, "+x", 12)
@@ -109,7 +124,8 @@ def diffuser():
     y, x = np.indices((256, 256))
     r = np.hypot(x-127.5, y-127.5)/128
     fold = 2*np.cos(8*np.arctan2(y-127.5, x-127.5))
-    light = np.clip(256-r*r*(26+fold), 0, 255)
+    weave = 3*((x+y)%4 == 0) + 2*((x-y)%4 == 0)
+    light = np.clip(256-r*r*(26+fold)-weave, 0, 255)
     return Image.fromarray((light[..., None]*[1, .99, .933]).astype("uint8"))
 
 
@@ -136,6 +152,8 @@ def softbox(m):
         for x, v in outline:
             m.rail(SLATE, [(x*.129, -.136, z+v*.129), (x*.442, .269, z+v*.442)], .006, sides=6)
     if m.fine:
+        m.disc(BLACK, (.08, -.216, 1.632), .042, .03, "+x", 24)
+        m.disc(CORAL, (.096, -.216, 1.632), .021, .009, "+x", 16)
         for y in (-.299, -.274, -.249, -.224, -.199):
             m.disc(BLACK, (0, y, z), .108, .011, "+y", 24)
         m.rail(RUBBER, [(.022, -.35, 1.69), (.039, -.375, 1.605), (.041, -.333, 1.441),

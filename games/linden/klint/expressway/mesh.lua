@@ -3,10 +3,50 @@ local surface = require("games.linden.klint.expressway.surface")
 local Mesh = {}
 local iron, rust, zinc = M.iron+0x323d40, M.iron+0x794435, M.iron+0x5c6360
 local concrete, base = M.concrete+0x726f67, M.concrete+0x555753
+local galvanized,glint = M.iron+0x838a89,M.iron+0xaeb4b1
+
+-- Roll the traffic face into two ridges. Each panel follows its own grade and tangent.
+function Mesh.rail(k,x,y,z,u,v,w,side,reflect)
+    local width = math.sqrt((u-x)^2+(w-z)^2)
+    local rise = v-y
+    k = k:at(x,y,z,math.deg(math.atan2(z-w,u-x)))
+    local function strip(a,l,b,r,color)
+        if side<0 then a,b,l,r = b,a,r,l end
+        l,r = l*side,r*side
+        k:tri(-0.02,a,l,-0.02,b,r,width+0.02,b+rise,r,color)
+        k:tri(-0.02,a,l,width+0.02,b+rise,r,width+0.02,a+rise,l,color)
+    end
+    if k.detail<2 then
+        strip(0.52,-0.068,0.59,-0.19,iron)
+        strip(0.59,-0.19,0.65,-0.19,galvanized)
+        strip(0.65,-0.19,0.71,-0.1,glint)
+        strip(0.71,-0.1,0.77,-0.19,iron)
+        strip(0.77,-0.19,0.83,-0.19,galvanized)
+        strip(0.83,-0.19,0.9,-0.068,glint)
+    else
+        strip(0.52,-0.14,0.9,-0.14,galvanized)
+    end
+    strip(0.9,-0.068,0.52,-0.068,iron)
+    if k.detail==3 then return end
+    local n = math.max(1,math.floor(width/3.2+0.5))
+    for i=1,n do
+        local t = (i-0.5)/n
+        local a,h = width*t,rise*t
+        k:box(a,h+0.5,side*0.036,0.15,0.92,0.212,iron)
+        if k.detail==0 then
+            k:box(a,h+0.088,side*0.02,0.32,0.069,0.34,galvanized)
+            k:box(a,h+0.71,-side*0.123,0.047,0.043,0.052,glint)
+        end
+        if reflect and i%2==1 and k.detail<2 then
+            k:box(a,h+0.96,0,0.09,0.21,0.27,0x35393b)
+            k:box(a,h+0.975,0,0.116,0.11,0.19,0x18eee2bb)
+        end
+    end
+end
 
 -- A paired sodium luminaire above the centre divider.
 function Mesh.lamp(k,x,y)
-    k:post(x,y+0.93,0,0.12,5.97,iron,0.065,6)
+    k:post(x,y+0.93,0,0.12,5.97,iron,0.065,k.detail==0 and 14 or 6)
     for s = -1,1,2 do
         k:rod(x,y+6.46,0, x,y+7.25,s*3.2,0.088,iron)
         k:box(x,y+7.25,s*3.2,0.56,0.22,1.28,zinc)
@@ -29,8 +69,8 @@ function Mesh.pier(k,x)
         k:bevel(x,3.54,z,1.25,7.57,1.25,concrete,0.094)
         if k.detail < 3 then
             k:bevel(x,0.62,z,1.269,1.34,1.269,base,0.095)
-            k:bevel(x,6.94,z,1.62,0.38,1.62,base,0.078)
-            k:bevel(x,7.24,z,1.88,0.25,1.98,iron,0.041)
+            k:bevel(x,6.87,z,1.62,0.24,1.62,base,0.078)
+            k:bevel(x,7.0525,z,1.88,0.125,1.98,iron,0.041)
         end
         if k.detail == 0 then
             for i = 1,4 do
@@ -80,7 +120,7 @@ end
 
 -- Frame-local X follows traffic. Split the frame wherever the gradient changes.
 function Mesh.span(k,a,b,height,junction,water)
-    surface(k,a,b,height,junction)
+    surface(k,a,b,height,junction,Mesh.rail)
     if height(a) ~= height(b) then return end
     k = k:at(0,height(a)-9,0)
     for s = -1,1,2 do girder(k,a,b,s,water) end

@@ -7,7 +7,7 @@ local Actors = require("engine.client.actors")
 local Camera = require("engine.client.camera")
 local Scene = require("engine.client.scene")
 local Fonts = require("engine.client.fonts")
-local Options = require("games.linden.settings.options")
+local Panels = require("games.linden.labor.panels")
 local Panel = require("games.linden.ui.panel")
 local shader = require("engine.client.shader")
 local Solo = {}
@@ -34,9 +34,9 @@ function Solo.new(id, hidden)
     local self = setmetatable({
         id=id, sim=sim, world=sim.world, me=sim:join(1, "Probe"), actors=Actors.new(Style.snap),
         scene=Scene.new(sim.world, Style, fonts, loading), packs=packs, camera=camera, fonts=fonts, time=0, lag=0,
-        session={players=sim.players, id=1, inbox={}}, settings={values=Options.read()}, photos=Style.photos.new(fonts),
+        session={players=sim.players, id=1, inbox={}}, hidden=hidden, photos=Style.photos.new(fonts),
     }, Solo)
-    self.scene:configure(Options.graphics(self.settings.values))
+    Panels.attach(self)
     local layout = graphicsLayout()
     packs.reloadMap = function()
         local ok, current = pcall(graphicsLayout)
@@ -75,7 +75,7 @@ end
 
 function Solo:control(dt)
     local focused = window.focused()
-    if self.admin and not self.photos.mode and self.admin:control() then
+    if not self.photos.mode and (Panels.control(self, dt) or self.admin and self.admin:control()) then
         self.camera:capture(false)
         return {x=0,z=0}
     end
@@ -118,7 +118,7 @@ function Solo:update(dt, move, use)
     self.actors:update(self.sim.players, dt)
 end
 
-function Solo:render(path)
+function Solo:renderWorld()
     local actors, lab = self.actors.visible, self.packs.labor
     local player = actors[1]
     local warmup = self.photos:prepare(self, player)
@@ -129,10 +129,22 @@ function Solo:render(path)
     self.photos:expose()
     if self.photos.mode then
         self.photos:render(self.session)
+    elseif self.settings.active then
+        self.settings:render(self.scene.lens ~= nil)
     else
         if not self.admin or not self.admin.menu then self:badge(lab) end
         if self.admin then self.admin:draw() end
         self.photos:notice()
+    end
+    return after
+end
+
+function Solo:render(path)
+    local after
+    if self.editor.active then
+        self.editor:render(self.scene.renderer, self.time)
+    else
+        after = self:renderWorld()
     end
     self.packs:capture()
     if path then assert(window.screenshot(path)) end
@@ -149,16 +161,16 @@ function Solo:badge(lab)
     end
     local w, h = window.size()
     local keys = self.admin and "Tab   Karte      I   Inventar      F5   Admin      U   Lua" or "F5   Lua laden"
-    local note = self.note or (keys.."      R   Zum Start      M   MCP " ..
+    local note = self.note or (keys.."      K   Figur & Kleidung      O   Einstellungen      R   Zum Start      M   MCP " ..
         (self.packs.bridge and "trennen" or "verbinden") .. "      F6   Foto      Esc   Ende")
-    overlay.rect(w/2-math.min(382,w/2-12), h-56, math.min(764,w-24), 34, 12, 0xdf11232a)
-    Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(732,w-48), "center")
+    overlay.rect(w/2-math.min(512,w/2-12), h-56, math.min(1024,w-24), 34, 12, 0xdf11232a)
+    Panel.label(self.fonts.body, note, w/2, h-39, 15, 0xfff9ee, math.min(992,w-48), "center")
 end
 
 function Solo.run(id)
     local self = Solo.new(id)
     local last = clock.now()
-    while not window.closing() and not (not self.photos.mode and not (self.admin and self.admin.menu) and window.focused() and input.pressed(key.escape)) do
+    while not window.closing() and not (not self.photos.mode and not (self.admin or self).menu and window.focused() and input.pressed(key.escape)) do
         local now = clock.now()
         local dt = math.min(now-last, 0.1)
         last = now

@@ -30,11 +30,22 @@ local function label(font, l, pin, accent)
     end
 end
 
--- Fuel pumps are landmarks. Keep the existing travel pins and their click targets free.
+-- Leave travel pins clickable when a stop, pump or rental desk shares their corner.
+local offsets = {{0,0},{0,10},{0,-10},{0,26},{0,-26},{26,0},{-26,0}}
+local function landmark(l,site,size)
+    local x,y = l:point(site)
+    if y<=52 or y>=l.bottom or x<=0 or x>=l.stage then return end
+    for _,offset in ipairs(offsets) do
+        local u,v = x+offset[1],y+offset[2]
+        if l:label(u,v,size,size) then return u,v end
+        if not l.klint then break end
+    end
+end
+
 local function pumps(font, l, stations)
     for _, site in ipairs(stations or Atlas.stations) do
-        local x, y = l:point(site)
-        if y > 52 and l:label(x, y, 20, 20) then
+        local x,y = landmark(l,site,20)
+        if x then
             overlay.rect(x-10, y-10, 20, 20, 5, ink)
             overlay.rect(x-6, y-6, 8, 12, 1, gold)
             overlay.rect(x-5, y-5, 6, 4, 1, ink)
@@ -80,28 +91,20 @@ local function busIcon(x,y)
     for s=-1,1,2 do overlay.circle(x+4*s,y+5,1.5,gold) end
 end
 
--- A transfer stop can share a corner with a map pin. Keep the route numbers beside it.
-local offsets = {{0,0},{0,26},{0,-26},{26,0},{-26,0}}
 local function rentals(font,l)
     local locations = require("games.linden.klint.rental.locations")
     for i=0,#locations.stations do
         local site = locations.stations[i] or locations.desk
-        local x,y = l:point(site)
-        if y>52 and y<l.bottom and x>0 and x<l.stage then
-            for _,offset in ipairs(offsets) do
-                local u,v = x+offset[1],y+offset[2]
-                if l:label(u,v,22,22) then
-                    overlay.rect(u-11,v-11,22,22,5,ink)
-                    overlay.circle(u-4,v,4.6,gold)
-                    overlay.circle(u-4,v,2.4,ink)
-                    overlay.line(u,v,u+8,v,2.4,gold)
-                    overlay.line(u+6,v,u+6,v+4,2.4,gold)
-                    if l.zoom>=3 then
-                        local name = i==0 and site.name or "Conway · "..site.name
-                        label(font,l,{site={name=name},x=u,y=v,radius=11})
-                    end
-                    break
-                end
+        local u,v = landmark(l,site,22)
+        if u then
+            overlay.rect(u-11,v-11,22,22,5,ink)
+            overlay.circle(u-4,v,4.6,gold)
+            overlay.circle(u-4,v,2.4,ink)
+            overlay.line(u,v,u+8,v,2.4,gold)
+            overlay.line(u+6,v,u+6,v+4,2.4,gold)
+            if l.zoom>=3 then
+                local name = i==0 and site.name or "Conway · "..site.name
+                label(font,l,{site={name=name},x=u,y=v,radius=11})
             end
         end
     end
@@ -110,29 +113,27 @@ end
 local function busStops(font,l)
     if l.zoom < 2 then return end
     for _,p in ipairs(require("games.linden.klint.transit.routes").points) do
-        local x,y = l:point(p)
-        if (not p.platform or p.platform==1) and y>52 and y<l.bottom and x>0 and x<l.stage then
-            for _,offset in ipairs(offsets) do
-                local u,v = x+offset[1],y+offset[2]
-                if l:label(u,v,19,19) then
-                    busIcon(u,v)
-                    if l.zoom>=3 then
-                        local lines = (p.platform or #p.lines==6) and "01 - 06" or "0"..table.concat(p.lines,"  0")
-                        label(font,l,{site={name=lines},x=u,y=v,radius=10})
-                    end
-                    break
+        if not p.platform or p.platform==1 then
+            local u,v = landmark(l,p,19)
+            if u then
+                busIcon(u,v)
+                if l.zoom>=3 then
+                    local lines = (p.platform or #p.lines==6) and "01 - 06" or "0"..table.concat(p.lines,"  0")
+                    label(font,l,{site={name=lines},x=u,y=v,radius=10})
                 end
             end
         end
     end
 end
 
+-- Bridge labels may need a second row to clear the travel pins on either bank.
+local streetRows, bridgeRows = {-1,1}, {-1,1,-2,2}
 local function streetNames(font, l)
     if l.zoom < 2 then return end
     local function caption(name, color, x, y, slope)
         local width = font:width(name, 14, 0) + 10
         local offset = slope and width/4 or 0
-        for side = -1, 1, 2 do
+        for _,side in ipairs(color==gold and bridgeRows or streetRows) do
             local cx = x - side*(slope or 0)*offset
             local cy = y + side*(16+8*l.scale+offset)
             if l:label(cx, cy, width, 20) then

@@ -19,7 +19,7 @@ return function(world)
     local grid,rows,seen = 0,0,{}
     local function register(b)
         assert(b.address and not seen[b.address],b.address)
-        seen[b.address] = true
+        seen[b.address] = b
     end
     local bounds = Plan.bounds
     world.grid:visit(bounds.left,bounds.top,bounds.right,bounds.bottom,function(cell)
@@ -48,5 +48,12 @@ return function(world)
         end
     end)
     assert(not next(brands))
-    assert(grid==334 and rows==875)
+    for _,name in ipairs({"china","italy","ireland","mexico","east","moscow"}) do
+        for address in pairs(require("games.linden.klint.quarters."..name)) do
+            local b = assert(seen[address],address)
+            -- Casa del Sol draws its own neighbourhood mural on the replacement facade.
+            assert(not b.rebuilt or address=="1 Chain Street",address)
+        end
+    end
+    assert(grid+#require("games.linden.klint.stores")==337 and rows==875)
 end

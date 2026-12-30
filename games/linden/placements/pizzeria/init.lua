@@ -49,7 +49,7 @@ return function(objects, origin)
         local d = forward or 0
         lights[#lights + 1] = {
             x = item.x + d*item.s, y = item.y + height*item.scale, z = item.z + d*item.c,
-            radius = radius, power = power, color = color,
+            radius = radius, power = power, color = color, fire = item.shape.id == "pizzeria_ofen",
         }
     end
     entrance(site, light)

@@ -9,11 +9,11 @@ def bust(m):
     m.disc(GOLD, (0, 0, .134), .032, .177)
     m.drape("#d7b583", [(.168, .18, .119), (.353, .142, .107), (.628, .211, .131),
                          (.744, .229, .119), (.824, .077, .076), (.901, .069, .067)], 20)
-    m.disc(ATELIER.panel, (0, 0, .903), .079, .032, sides=20)
+    m.disc(ATELIER.panel, (0, 0, .903), .079, .032, sides=28 if m.fine else 20)
     if not m.near:
         return
     m.drape(fabric("anzug", "#594454"), [(.19, .192, .126), (.373, .161, .119),
-            (.632, .216, .138), (.745, .238, .129), (.819, .103, .096)], 24)
+            (.632, .216, .138), (.745, .238, .129), (.819, .103, .096)], 32 if m.fine else 24)
     m.oval(GOLD, (0, 0, .949), (.044, .044, .045), sides=12)
     for side in (-1, 1):
         m.rail(CREAM, [(side*.05, .067, .848), (side*.108, -.03, .834),
@@ -34,7 +34,10 @@ def bench(m, shop):
     for i, colour in enumerate((CREAM, GOLD, "#853e47", COAL)):
         x = .41 + i*.143
         m.disc(LEATHER, (x, .235, .116), .044, .191, sides=10)
-        m.disc(colour, (x, .235, .113), .057, .144, sides=12)
+        m.disc(colour, (x, .235, .113), .057, .144, sides=20 if m.fine else 12)
+        if m.fine:
+            for z in (.037, .189):
+                m.disc(LEATHER, (x, .235, z), .062, .009, sides=12)
     if m.fine:
         for s in (-1, 1):
             m.box("#adc1bb", (.683, -.095+s*.038, .034), (.297, .029, .023), turn=(0, 0, -s*12))

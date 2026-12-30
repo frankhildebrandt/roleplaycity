@@ -7,9 +7,10 @@ Settings.__index = Settings
 
 function Settings.new(config, fonts)
     local suffix = config.name:gsub(".", function(c) return ("%02x"):format(c:byte()) end)
-    local id = "linden-settings-v1-" .. suffix
+    local id = config.lab and "linden-lab-settings-v1" or "linden-settings-v1-" .. suffix
+    local tabs = config.lab and {unpack(Options.tabs, 1, 4)} or Options.tabs
     local values = Options.read(not config.hidden and storage.read(id))
-    return setmetatable({key = id, fonts = fonts, values = values, persist = not config.hidden}, Settings)
+    return setmetatable({key = id, tabs = tabs, fonts = fonts, values = values, persist = not config.hidden}, Settings)
 end
 
 function Settings:open(page)
@@ -21,10 +22,10 @@ end
 -- A long page stays one keyboard list, even when the window needs two sections.
 function Settings:layout()
     local count = #Options.pages[self.page]
-    local l = Panel.layout(#Options.tabs, count)
+    local l = Panel.layout(#self.tabs, count)
     l.offset = 0
     if count > sectionSize and l.rows[1].h < 26 then
-        l = Panel.layout(#Options.tabs, sectionSize + 1)
+        l = Panel.layout(#self.tabs, sectionSize + 1)
         l.offset = self.row > sectionSize and sectionSize or 0
         local bar = table.remove(l.rows, 1)
         local width = (bar.w - 6) / 2
@@ -61,9 +62,11 @@ function Settings:apply(client)
         if self.persist then window.limit(graphics.limit) end
         self.graphics = graphics
         if client.sound then client.sound:configure(preset) end
-        client.voice.headphones = preset.spatial == 1
-        client.voice.nearVolume = (preset.nearVolume - 1) / 8
-        client.voice.callVolume = (preset.callVolume - 1) / 8
+        if client.voice then
+            client.voice.headphones = preset.spatial == 1
+            client.voice.nearVolume = (preset.nearVolume - 1) / 8
+            client.voice.callVolume = (preset.callVolume - 1) / 8
+        end
     end
     if self.applied == self.values then return end
     self.applied = self.values
@@ -71,6 +74,7 @@ function Settings:apply(client)
     client.camera.locked = v.capture == 2
     client.camera.sensitivity = (v.sensitivity + 1) * 0.001
     client.camera.inverted = v.invert == 2
+    if not client.voice then return end
     client.voice:configure(v.voice == 2 and "auto" or "push", v.threshold)
     client.microphoneOff = v.voice == 3
 end
@@ -90,7 +94,7 @@ local function change(self, row, by)
 end
 
 local function tab(self, step)
-    self.page, self.row = (self.page - 1 + step) % #Options.tabs + 1, 1
+    self.page, self.row = (self.page - 1 + step) % #self.tabs + 1, 1
 end
 
 function Settings:control()

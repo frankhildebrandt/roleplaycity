@@ -6,20 +6,20 @@ local tar,wall = M.roof+0x303338, M.exterior(M.plaster)+0x756f60
 
 -- The delivery door opens on the exposed gable, clear of the stock shelves.
 local function utility(k,b)
-    local s = b.unit.x > b.x and -b.side or b.side
+    local s = b.unit.outer
     local door = k:at(s*b.w/2,0,0,s*90)
     door:box(0,1.21,0,1.37,2.42,0.15,iron)
     door:box(0,1.2,0.08,1.14,2.26,0.041,steel)
     door:box(0,2.54,0.11,1.45,0.15,0.38,iron)
     door:box(0.39,1.05,0.15,0.19,0.049,0.089,iron)
     for i = 0,4 do door:box(0,1.6+i*0.095,0.107,0.78,0.049,0.044,iron) end
-    local rear = k:at(0,0,-b.d/2,180)
-    rear:box(0,0.23,0,b.w,0.47,0.12,iron)
-    rear:box(0,2.83,0.02,b.w,0.099,0.12,steel)
-    rear:box(0,2.04,0.13,1.39,0.94,0.32,steel)
-    rear:rod(-0.15,2.04,0.29,-0.15,2.04,0.31,0.39,iron,10)
-    for i = -3,3 do rear:box(-0.15,2.04+0.096*i,0.32,0.81,0.036,0.036,steel) end
-    rear:cord(0.031,iron,{0.6,1.6,0.17, 0.6,1.32,0.13, 1.33,1.16,0.08, 1.55,1.36,0.08, 1.55,2.87,0.08})
+    local rear = k:at(0,0,-b.face,180)
+    rear:box(0,0.23,0,b.w-0.36,0.47,0.12,iron)
+    rear:box(0,2.83,0.02,b.w-0.36,0.099,0.12,steel)
+    rear:box(0,2.04,0.04,1.39,0.94,0.14,steel)
+    rear:rod(-0.15,2.04,0.11,-0.15,2.04,0.125,0.39,iron,10)
+    for i = -3,3 do rear:box(-0.15,2.04+0.096*i,0.13,0.81,0.036,0.036,steel) end
+    rear:cord(0.031,iron,{0.6,1.6,0.1, 0.6,1.32,0.09, 1.33,1.16,0.08, 1.55,1.36,0.08, 1.55,2.87,0.08})
 end
 
 -- Cut-metal emblems on the left end of each light box.
@@ -62,32 +62,32 @@ local function sign(k,b)
 end
 
 return function(k,b)
-    local w,z = b.w,2.1
+    local w,z = b.w,b.face
     local paint = M.iron+b.paint
-    k:box(0,0.08,0,w,0.16,b.d,iron)
-    k:box(0,1.71,-z,w,3.38,0.2,wall)
-    k:box(0,3.36,0,w,0.24,4.78,tar)
+    k:box(0,0.08,0,w,0.16,2*z,iron)
+    k:box(0,1.7,0.1-z,w-0.36,3.08,0.2,wall)
+    k:box(0,3.36,0,w,0.24,b.d+0.08,tar)
     for s = -1,1,2 do
-        k:box(s*(w/2-0.09),1.68,0,0.18,3.32,b.d,paint)
-        k:box(s*(w/2-0.28),1.69,z,0.46,3.3,0.26,paint)
+        k:box(s*(w/2-0.09),1.7,0,0.18,3.08,2*z,paint)
+        k:box(s*(w/2-0.28),1.69,z-0.1,0.46,3.3,0.26,paint)
     end
-    k:box(0,0.57,1.84,w-0.28,1.08,0.66,paint)
-    k:box(0,1.1,1.91,w-0.29,0.1,0.88,steel)
-    k:box(0,2.91,z,w-0.17,0.65,0.33,b.paint)
-    k:box(0,2.56,z,w,0.07,0.92,iron)
+    k:box(0,0.57,z-0.36,w-0.28,1.08,0.66,paint)
+    k:box(0,1.1,z-0.29,w-0.29,0.1,0.88,steel)
+    k:box(0,2.91,z-0.1,w-0.17,0.65,0.33,b.paint)
+    k:box(0,2.56,z-0.1,w+0.08,0.07,0.92,iron)
     if k.detail > 1 then return end
-    k:box(0,2.51,z,w-1.16,0.044,0.19,0x01000000+b.light)
-    sign(k:at(0.49-w/2,2.91,2.31),b)
-    k:box(0,3.19,2.26,w-0.14,0.058,0.095,b.ink)
+    k:box(0,2.51,z-0.1,w-1.16,0.044,0.19,0x01000000+b.light)
+    sign(k:at(0.49-w/2,2.91,z+0.11),b)
+    k:box(0,3.19,z+0.06,w-0.14,0.058,0.095,b.ink)
     for i = 0,7 do
         local x = (i/7-0.5)*(w-0.66)
-        k:box(x,0.61,2.18,0.036,0.83,0.052,iron)
+        k:box(x,0.61,z-0.02,0.036,0.83,0.052,iron)
     end
     for s = -1,1,2 do
-        k:box(s*w*0.37,1.77,z,0.059,1.42,0.12,steel)
-        k:box(s*w*0.24,2.74,-0.6,1.58,0.072,0.18,0x01000000+b.light)
-        k:box(s*w*0.24,2.81,-0.6,1.72,0.091,0.26,iron)
-        k:rod(s*w*0.24,2.8,-0.6,s*w*0.24,3.32,-0.6,0.025,iron)
+        k:box(s*w*0.37,1.77,z-0.1,0.059,1.42,0.12,steel)
+        k:box(s*w*0.24,2.74,-0.14,1.58,0.072,0.18,0x01000000+b.light)
+        k:box(s*w*0.24,2.81,-0.14,1.72,0.091,0.26,iron)
+        k:rod(s*w*0.24,2.8,-0.14,s*w*0.24,3.32,-0.14,0.025,iron)
     end
     stock(k,b)
     if k.detail == 0 then utility(k,b) end

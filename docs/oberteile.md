@@ -1,9 +1,14 @@
 # Oberteile
 
-Beide erwachsenen Figuren können alle 61 Oberteile einzeln tragen. Du kannst einen BH oder ein
+Beide erwachsenen Figuren können alle 221 Oberteile einzeln tragen. Du kannst einen BH oder ein
 Bikinioberteil darunter und eine [offene Jacke](schichten.md) darüber anziehen. Alle
 [Farben, Muster und Aufdrucke](stoffe.md) stehen bei jedem Schnitt zur Wahl.
 Nummer 1 lässt das klassische Shirt sichtbar.
+
+Im [Lua-Labor](lua-labor.md) zeigt **K → Stil → B Klint → Korsagen → Alle · 25** die
+[neuen Modelle](../games/linden/editor/klint/corsets.lua). Je fünf Schnitte gehören zu
+Schlicht, Verspielt, Extravagant, Kurz und Lang. Unter **Stil → Oberteile → Tops → F → Korsagen**
+stehen sie bei den drei ursprünglichen Modellen. Der erste der 29 Einträge ist „Ohne Top“.
 
 Die [Rollenmode von Tidenbruch](rollenmode-oberteile.md) ergänzt die folgende Tabelle um die
 Nummern 55 bis 62, drei Unterhemden und sieben passende Jacken.
@@ -141,6 +146,12 @@ die Unterhemden 8 bis 10 in `tops-shift-male.glb` und `tops-shift-female.glb`.
 Die [Prüfung der Rollenmode](rollenmode-oberteile.md#einbindung-und-prüfung) misst unter anderem
 die fertigen Träger und die unterschiedlichen Taillenweiten beider Figuren.
 
+Der [Korsagengenerator](../scripts/characters/tops/corsets.py) erzeugt die Nummern 98 bis 122
+in den beiden Dateien `tops-corsets-male.glb` und `tops-corsets-female.glb`. Die fünf kurzen
+Schnitte 113 bis 117 haben zusätzliche Hautanschlüsse für die fünf Bundformen.
+Der [Klint-Generator](../scripts/characters/klint_tops/build.py) erzeugt die weiteren 100
+Oberteile von 123 bis 222. Mit `--group street` lässt sich etwa die Street-Serie separat bauen.
+
 `TEXCOORD_0` enthält Umfang und Höhe. Für den Druck nutzt der gemeinsame Stoffshader die Ruhepose.
 `TEXCOORD_1.x` trennt Grundstoff (0), Kontrastband (1), Naht (2), Spitze (3), Beschläge (4) und Pailletten (5).
 `TEXCOORD_1.y` verläuft bei Spitze von der freien Kante bis zur Naht. Auch unter den Schnürungen und
@@ -149,6 +160,10 @@ an den Strickeinsätzen bleibt der Stoff geschlossen. Alle Materialien sind blic
 ```sh
 build/characters/venv/bin/python -B scripts/characters/tops/build.py
 build/characters/venv/bin/python -B scripts/characters/tops/night.py
+build/characters/venv/bin/python -B scripts/characters/tops/corsets.py
+build/characters/venv/bin/python -B scripts/characters/klint_tops/build.py
+./build/local/roleplaycity test klint_fashion
+./build/local/roleplaycity check3d klint_fashion
 luajit tests/tops.lua
 luajit tests/tops_night.lua
 build/characters/venv/bin/python -B tests/tops_fit.py
@@ -161,7 +176,7 @@ build/characters/venv/bin/python -B tests/tops_night_fit.py
 Der Lua-Test wechselt Farbe und Druck bei jedem Schnitt und jeder Statur. Er prüft auch den Wechsel
 von Denim zu anderen Hosen und zurück bei asymmetrischem Oberkörper. Der Geometrietest liest
 die fertigen GLBs und prüft 63 Körperformen pro Grundkörper, die Anschlüsse an Hals und Händen,
-die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille. Bei allen 75 Kombinationen
+die Dreiecksrichtung und geschlossene Querschnitte an Brust und Taille. Bei jeder Kombination
 aus kurzem Oberteil und Bundform misst er den seitlichen Übergang. Bei 20 bis 25 prüft er
 zusätzlich Breite und Tiefe der Ausschnitte sowie die Stoffabdeckung bis zur Hüfte. Bei 27 bis 42
 vergleicht er unter anderem die Taillenweite, die Tiefe der Neckholder, den Abstand zur Schleife

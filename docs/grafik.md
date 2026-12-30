@@ -137,7 +137,7 @@ Ein neues Material beginnt mit einem Rezept in `shaders/recipes_*.glsl`. Es besc
 
 Die Rauheit aus den Rezepten bestimmt, wie stark eine trockene Fläche Sonne und Lampen spiegelt. Asphalt glänzt im flachen Gegenlicht, Putz und Gras bleiben matt. Auf nassem Boden verdeckt der Wasserfilm diesen Glanz. Die Formeln stehen in [sheen.glsl](../shaders/sheen.glsl).
 
-Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. In Räumen steht dafür das Umgebungslicht, einzelne Gegenstände erscheinen nicht im Spiegelbild. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren haben ihre [eigene Schattierung](#haut-stoff-und-augen).
+Importierte Objekte sind matt, solange ihr Material nichts anderes angibt. [objects.glsl](../shaders/objects.glsl) wertet Rauheit und Metall sowie eine Normalkarte und ein gepacktes Bild für Verschattung, Rauheit und Metall aus. Metall spiegelt Himmel und Umgebung in seiner eigenen Farbe. Mit **O → Licht → Oberflächenglanz** zeigen polierte Metalle den Glanz der Umgebung. Mit HDR und **Glas und Lack spiegeln** können auch Gegenstände im sichtbaren Bild erscheinen. Außerhalb des Bilds nähert der Shader die Umgebung anhand von Licht und Blickrichtung an. Wie die Karten ins Modell kommen, steht in der [Anleitung für Modelle](bauen.md#rauheit-metall-und-relief). Haut, Haare und Kleidung der Figuren haben ihre [eigene Schattierung](#haut-stoff-und-augen).
 
 ## Schein, Stimmung und Lichtkegel
 

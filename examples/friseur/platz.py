@@ -1,20 +1,21 @@
 """One mirror bay. Both the console and the lit arch mount at the back edge."""
 
-from material import BRASS, BRONZE, CREAM, DEEP, GOLD, INK, LINEN, OPAL, TEAL, WALNUT, silver, walnut
+from material import BRASS, BRONZE, CREAM, DEEP, GOLD, INK, LINEN, OPAL, TEAL, WALNUT, silver, veneer
 
 
 def wall_light(m, x):
     """Opal tube with a pair of spun brass ferrules and a fluted wall plate."""
+    sides = 20 if m.fine else 12
     depth = .064 if m.near else .093
     m.box(DEEP, (x, -depth/2, .662), (.116, depth, .911), .022)
-    m.disc(OPAL, (x, -.136, .662), .059, .672, sides=12)
+    m.disc(OPAL, (x, -.136, .662), .059, .672, sides=sides)
     if m.near:
         for s in (-1, 1):
             z = .662+s*.333
             m.box(BRONZE, (x, -.084, z), (.064, .128, .06))
-            m.disc(BRASS, (x, -.136, z), .071, .063, sides=12)
+            m.disc(BRASS, (x, -.136, z), .071, .063, sides=sides)
             if m.fine:
-                m.disc(GOLD, (x, -.136, z-s*.034), .065, .012, sides=12)
+                m.disc(GOLD, (x, -.136, z-s*.034), .065, .012, sides=sides)
                 m.disc(BRASS, (x, -.136, z+s*.057), .035, .066, sides=8)
         if m.fine:
             m.box(LINEN, (x-.012, -.192, .662), (.017, .007, .595))
@@ -50,8 +51,8 @@ def konsole(m):
     m.rail(BRONZE, [(-.693, -.056, .393), (-.693, -.371, .689)], .023, sides=8)
     for x, z, width, h in ((-.254, .773, 1.066, .142), (.553, .773, .452, .142),
                            (.553, .555, .452, .261), (.553, .258, .452, .271)):
-        m.panel(walnut, (x, -.47, z), width, h)
-        m.box(BRASS, (x, -.498, z+.01), (.215, .021, .021))
+        m.panel(veneer, (x, -.47, z), width, h)
+        m.box(BRASS, (x, -.498, z+.01), (.215, .021, .021), .007)
         if m.fine:
             for dx in (-.088, .088):
                 m.box(BRONZE, (x+dx, -.482, z+.01), (.018, .031, .018))
@@ -63,7 +64,7 @@ def konsole(m):
 def regal(m):
     """Glazed retail shelves inside a walnut arch. The back is flush to the wall."""
     m.solid("regal", (0, -.191, 1.171), (1.613, .382, 2.342))
-    m.arch(WALNUT, (0, 0, 0), 1.613, 2.378, .075)
+    m.arch(WALNUT, (0, 0, .012), 1.613, 2.366, .075)
     m.arch(TEAL, (0, -.075, .05), 1.482, 2.249, .016)
     m.box(DEEP, (0, -.219, .322), (1.603, .426, .644), .012)
     for z in (.646, 1.026, 1.406, 1.786):
@@ -73,9 +74,9 @@ def regal(m):
             m.box(BRASS, (0, -.42775, z-.016), (w, .0165, .014))
     if m.near:
         for s in (-1, 1):
-            m.disc(BRASS, (s*.728, -.363, 1.217), .016, 1.177, sides=12)
-            m.panel(walnut, (s*.393, -.435, .322), .737, .521)
-            m.box(BRASS, (s*.113, -.467, .316), (.018, .064, .161))
+            m.disc(BRASS, (s*.728, -.363, 1.217), .016, 1.177, sides=16 if m.fine else 12)
+            m.panel(veneer, (s*.393, -.435, .322), .737, .521)
+            m.box(BRASS, (s*.113, -.467, .316), (.018, .064, .161), .006)
         if m.fine:
             for x, h in ((0, .279), (.09, .205), (.18, .133), (-.09, .205), (-.18, .133)):
                 m.box(GOLD, (x, -.101, 2.032+h/2), (.033, .023, h))
@@ -85,10 +86,12 @@ def wandbord(m):
     """Wall-hung shampoo shelf with two triangular braces. Top at 0.248 m."""
     m.box(WALNUT, (0, -.172, .224), (1.499, .344, .048), .009)
     for x in (-.591, .591):
-        m.box(BRONZE, (x, -.023, .1), (.061, .043, .2))
+        m.box(BRONZE, (x, -.023, .1), (.061, .043, .2), .008)
+        if m.fine:
+            m.disc(BRASS, (x, -.047, .108), .012, .012, "+y", 12)
         if m.near:
             m.rail(BRASS, [(x, -.038, .034), (x, -.237, .202)], .012)
     if m.near:
         m.box(BRASS, (0, -.346, .215), (1.483, .014, .016))
         if m.fine:
-            m.panel(walnut, (0, -.172, .249), 1.467, .314, (-90, 0, 0))
+            m.panel(veneer, (0, -.172, .249), 1.467, .314, (-90, 0, 0))

@@ -37,6 +37,14 @@ local Pieces = {
     },
 }
 
+-- Klint separates have independent ownership bits. Only complete suits join the suit picker.
+for _, item in ipairs(require("games.linden.editor.klint.swim")) do
+    local name, look = item[1], item[3]
+    if look.swim then Pieces.suits[#Pieces.suits + 1] = look.swim end
+    if look.swimTop then Pieces.swimTop[look.swimTop] = name end
+    if look.swimBottom then Pieces.swimBottom[look.swimBottom] = name end
+end
+
 local pairsByCut = {}
 for i = 2, #Pieces.pairs do pairsByCut[Pieces.pairs[i]] = i end
 local layered = {[21] = 2, [22] = 3, [23] = 4}
@@ -59,7 +67,8 @@ function Pieces.suit(cut)
 end
 
 function Pieces.swimNames(names)
-    local choices = {unpack(names)}
+    local choices = {}
+    for id, name in pairs(names) do choices[id] = name end
     for id, cut in pairs(layered) do choices[id] = names[cut] end
     return choices
 end
@@ -78,7 +87,7 @@ function Pieces.fitted(cut)
 end
 
 function Pieces.cropped(cut)
-    return cut == 30 or cut == 37 or cut == 42 or cut == 50
+    return cut == 30 or cut == 37 or cut == 42 or cut == 50 or (cut >= 113 and cut <= 117)
 end
 
 function Pieces.midriff(cut)

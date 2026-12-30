@@ -1,3 +1,4 @@
+local KCPD = require("games.linden.duty.kcpd")
 local symbols = require("games.linden.symbols")
 local Plan = require("games.linden.walkways.plan")
 local Influence = require("games.linden.influence.catalog")
@@ -31,7 +32,7 @@ function Posture.encode(state)
     local fall = state.ragdoll and min(63, 1 + floor((state.impact or 0) * 4 + 0.5)) or 0
     if gesture + object + lift + fall == 0 and not state.duty and not state.influence then return "" end
     return ":" .. symbols[floor(gesture / 4096)] .. pair(gesture % 4096)
-        .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[state.duty or 0]
+        .. pair(object) .. pair(lift) .. symbols[fall] .. symbols[KCPD.pack(state)]
         .. (state.influence and symbols[state.influence] or "")
 end
 
@@ -42,8 +43,7 @@ function Posture.read(state, data)
         n[i] = symbols.index[data:byte(i)]
         if not n[i] then return end
     end
-    if n[9] > 10 then return end
-    if n[9] > 0 then state.duty = n[9] end
+    if not KCPD.read(state, n[9]) then return end
     if n[10] and not Influence[n[10]] then return end
     state.influence = n[10]
     local gesture = n[1] * 4096 + n[2] * 64 + n[3]

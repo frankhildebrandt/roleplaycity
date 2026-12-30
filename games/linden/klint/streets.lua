@@ -2,17 +2,29 @@ local Plan = require("games.linden.klint.plan")
 local Frame = require("games.linden.scenery.city.frame")
 local M = require("games.linden.scenery.materials")
 local repairs = require("games.linden.scenery.traces.models.repairs")
-local spills = require("games.linden.scenery.traces.models.spills")
+local Grime = require("games.linden.klint.grime")
 local bulk = require("games.linden.scenery.traces.models.bulk")
 local yard = require("games.linden.scenery.traces.models.yard")
-local wrappers = require("games.linden.scenery.traces.models.wrappers")
 local Walk = require("games.linden.klint.sidewalk")
+local Signals = require("games.linden.klint.signals")
+local Stop = require("games.linden.klint.lanes.stop")
 local Street = {}
-local iron, asphalt = M.iron+0x343936, M.road+0x38393a
-local chalk = M.chalk+0xbfb9a6
+local iron, asphalt = M.iron+0x343936, Walk.asphalt
+local Markings = require("games.linden.klint.markings")
 local horizon = {x=0,z=0}
 local junk = {bulk.matratze,bulk.waschmaschine,bulk.schublade,bulk.roehrenfernseher,bulk.stuhlbruch}
-local litter = {wrappers.faltkarton,wrappers.schmutzbeutel,wrappers.folienrest,wrappers.pizzaschachtel}
+
+-- Only the inbound lane ending at a park gate has to stop. Local +X faces its driver.
+local function parkStop(cell,post)
+    local s,t = cell.sx,cell.sz
+    local across = s~=t
+    local far = Walk.at(cell.x+(across and 48*s or 0),cell.z+(across and 0 or 48*t))
+    if not far or not far.gate then return end
+    local p = across and post(11.1,6.84,0.12,0.12,2.9) or post(6.84,11.1,0.12,0.12,2.9)
+    p.c,p.s = across and -s or 0,across and 0 or t
+    p.yaw = math.atan2(p.s,p.c)
+    return p
+end
 
 -- Each tile owns one quadrant of a junction, including the waterfront halves without buildings.
 function Street.populate(cell)
@@ -23,16 +35,23 @@ function Street.populate(cell)
     local lanes = Walk.lanes(x,z)
     if not lanes then return end
     cell.junction,cell.eastWest,cell.northSouth = true,lanes.row,lanes.column
-    if not Plan.block(x,z) or cell.style=="park" then return end
-    cell.grit = cell.style == "estate" or cell.style == "tenement" or cell.style == "mill"
-    cell.variant = math.floor(math.abs(math.sin(x*0.73 + z*0.41))*99991)
+    if lanes.row then cell.rowPaint = Markings.arm(a,b,-sx,0) end
+    if lanes.column then cell.columnPaint = Markings.arm(a,b,0,-sz) end
     local function post(u,v,w,d,h)
         local box = {x=a-u*sx, z=b-v*sz, w=w, d=d, h=h}
         cell.solids[#cell.solids+1] = box
         return box
     end
-    cell.lamp = post(7,7,0.38,0.38,6.6)
-    if cell.grit then post(38,7.3,1.8,0.85,1.4) end
+    cell.signal = Signals.at(x,z)
+    local block = Plan.block(x,z)
+    if cell.signal or block and cell.style~="park" then cell.lamp = post(7,7,0.38,0.38,6.6) end
+    if not block then return end
+    cell.variant = math.floor(math.abs(math.sin(x*0.73 + z*0.41))*99991)
+    if cell.style=="park" then return end
+    cell.stopSign = parkStop(cell,post)
+    cell.fuel = Walk.at(x,z).fuel
+    cell.grit = not cell.fuel and (cell.style == "estate" or cell.style == "tenement" or cell.style == "mill")
+    if cell.grit then cell.grit = post(38,7.3,1.8,0.85,1.4) end
     cell.plumes = {}
     local function steam(px, pz)
         cell.plumes[#cell.plumes+1] = {x=px, y=0.05, z=pz, color=0xf1f3f4, power=0.42, width=0.7}
@@ -41,45 +60,32 @@ function Street.populate(cell)
     if cell.variant%5 == 0 then steam(a-3.4*sx, b-(16+(cell.variant+7)%26)*sz) end
 end
 
-local function lamp(k, s, t)
+-- The light and the signal arm project over perpendicular streets.
+local function lamp(k, signal)
     k:post(0,0,0,0.18,0.6,iron)
     k:post(0,0.6,0,0.105,5.9,iron,0.07)
-    k:rod(0,5.7,0, 0,6.55,2.4*t,0.06,iron)
-    k:box(0,6.55,1.6*t,0.13,0.12,3.2,iron)
-    k:box(0,6.53,3.4*t,0.41,0.21,0.98,iron)
-    k:box(0,6.41,3.4*t,0.36,0.05,0.84,0x18ffd7a3)
-    if s ~= t then return end
-    k:box(3.55*s,5.9,0,7.1,0.12,0.12,iron)
-    k:rod(0,4.76,0,2.3*s,5.9,0,0.07,iron)
-    k:box(4.5*s,5.27,0,0.47,1.25,0.38,M.iron+0x98621d)
-    k:box(4.5*s,5.27,-0.2*t,0.4,1.16,0.06,iron)
-    for i = -1, 1 do
-        local y = 5.27+i*0.37
-        k:rod(4.5*s,y,-0.21*t,4.5*s,y,-0.26*t,0.13,i==1 and 0x01df3819 or 0x242822,8)
-        k:box(4.5*s,y+0.15,-0.32*t,0.32,0.032,0.23,iron)
-    end
+    k:rod(0,5.7,0, 0,6.55,2.4,0.06,iron)
+    k:box(0,6.55,1.6,0.13,0.12,3.2,iron)
+    k:box(0,6.53,3.4,0.41,0.21,0.98,iron)
+    k:box(0,6.41,3.4,0.36,0.05,0.84,0x18ffd7a3)
+    if signal then Signals.draw(k,signal) end
 end
 
 -- Local u runs from the crossing to the middle of the block, v from the centreline to the curb.
-local function lane(k, s, t, seed, arcade, cuts, apron)
+local function lane(k, s, t, seed, arcade, cuts, apron, cell, spans)
+    local style = cell.freight and "freight" or cell.style
     k:box(27*s,Walk.road-0.09,3*t,42,0.18,6,asphalt)
-    if cuts then Walk.draw(k,s,t,seed,cuts,apron) end
-    if k.detail == 3 or arcade then return end
-    k:box(30*s,0.034,0.156*t,36,0.007,0.105,M.chalk+0xbf913b)
-    k:box(30*s,0.035,5.59*t,36,0.008,0.094,chalk)
-    for i = 0, 4 do k:box(8.7*s,0.036,(0.63+i*1.14)*t,3.25,0.01,0.54,chalk) end
-    if k.detail > 1 then return end
-    for i = 1, 4 do
-        k:box((i*8+9)*s,0.034,4.34*t,3.9,0.008,0.09,chalk)
-    end
-    if not cuts or #cuts>1 then return end
+    if cuts then Walk.draw(k,s,t,seed,cuts,apron,style) end
+    if k.detail == 3 then return end
+    Markings.draw(k,s,t,cuts,arcade,spans,cell.signal or cell.stopSign)
+    if k.detail > 1 or arcade or not cuts or #cuts>1 then return end
     local u = 16+seed%26
     k:post(u*s,0.03,3.4*t,0.42,0.012,iron,nil,12)
     if k.detail > 0 then return end
     k:post(u*s,0.04,3.4*t,0.34,0.006,0x50504a,nil,12)
     for i = -2, 2 do k:box(u*s,0.048,3.4*t+i*0.09,0.49,0.003,0.023,iron) end
     if seed%5==1 then repairs.teerflicken(k:at((20+seed%16)*s,0.032,1.7*t,seed%20)) end
-    spills.oelhaut(k:at((26+seed%18)*s,0.031,5.05*t,seed))
+    Grime.street(k,s,t,seed,style,cuts[1][2])
     k:box(16*s,0.036,5.77*t,1.04,0.01,0.38,iron)
     for i = -4, 4 do k:box(16*s+i*0.11,0.043,5.77*t,0.05,0.01,0.34,0x181b1c) end
 end
@@ -100,23 +106,29 @@ function Street.draw(g, cell, detail)
     elseif walk then
         Walk.corner(k,-s,-t)
     end
-    if cell.eastWest then lane(k,-s,-t,seed,arcade,walk and walk.row,apron) end
-    if cell.northSouth then lane(k:at(0,0,0,90),t,-s,seed+7,false,walk and walk.column,apron) end
+    if cell.eastWest then lane(k,-s,-t,seed,arcade,walk and walk.row,apron,cell,cell.rowPaint) end
+    if cell.northSouth then lane(k:at(0,0,0,90),t,-s,seed+7,false,walk and walk.column,apron,cell,cell.columnPaint) end
     if not cell.lamp or detail >= 3 then return end
-    lamp(k:at(-7*s,0,-7*t),s,t)
+    local turn = cell.signal and math.deg(cell.signal.yaw) or t==1 and 0 or 180
+    lamp(k:at(-7*s,0,-7*t,turn),cell.signal)
+    local stop = cell.stopSign
+    if stop then Stop.draw(k:at(stop.x-origin.x,0,stop.z-origin.z,math.deg(stop.yaw)),true) end
     if not cell.grit or detail > 1 then return end
     yard.hoftonne(k:at(-38.5*s,0.15,-7.3*t,seed%32))
     junk[seed%#junk+1](k:at(-37.45*s,0.15,-7.3*t,t==1 and 0 or 180))
-    if detail == 0 then
-        for i = 1, 5 do
-            litter[(seed+i)%#litter+1](k:at(-(13+(seed*i)%23)*s,0.153,-(6.7+i%3*0.55)*t,seed*i))
-        end
-    end
+    if detail == 0 then Grime.bin(k,-s,-t,seed) end
+end
+
+function Street.label(fonts,cell)
+    Signals.label(fonts,cell.signal)
+    if cell.stopSign then Stop.label(fonts,cell.stopSign) end
 end
 
 function Street.lights(renderer, cell, power)
     if power <= 0 or not cell.lamp then return end
-    renderer:light(cell.lamp.x,6.28,cell.lamp.z+3.4*cell.sz,12,0xffbb78,power*1.38,true)
+    local signal = cell.signal
+    local dx,dz = signal and signal.s or 0,signal and signal.c or cell.sz
+    renderer:light(cell.lamp.x+3.4*dx,6.28,cell.lamp.z+3.4*dz,12,0xffbb78,power*1.38,true)
 end
 
 return Street

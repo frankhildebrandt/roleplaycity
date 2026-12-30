@@ -56,15 +56,18 @@ def kartons(m):
         z = .319+row*.351
         for s in (-1, 1):
             x = s*.296
-            m.box("sand" if row == 1 else "ash", (x, 0, z), (.582, .774, .343))
+            m.box("sand" if row == 1 else "ash", (x, 0, z), (.582, .774, .343), .008)
             m.box("stone", (x-.119, 0, z), (.062, .782, .35))
             m.panel("etikett", (x+.073, -.392, z), .339, .162)
             if not m.lod:
                 m.panel("etikett", (x+.073, .392, z), .339, .162, (0, 0, 180))
                 m.panel("etikett", (s*.59, -.139, z), .339, .162, (0, 0, s*90))
+                m.box("walnut", (x, 0, z+.172), (.539, .004, .002))
                 m.box("stone", (x, 0, z+.171), (.579, .087, .012))
     for s in (-1, 1):
-        m.box("petrol", (.561*s, 0, .655), (.033, .796, 1.098))
+        m.box("petrol", (.561*s, 0, .655), (.033, .796, 1.098), .004)
+        if not m.lod:
+            m.box("steel", (.561*s, -.401, .563), (.046, .01, .083), .003)
 
 
 def saecke(m):

@@ -85,5 +85,8 @@ def table(m, shop):
         m.box(shop.metal, (0, -.531, .757), (1.69, .018, .018))
     with m.frame((0, 0, .813)):
         {VINTAGE: knits, COAST: footwear, SILK: scarves, ATELIER: bench}[shop](m, shop)
-        card(m, shop, shop.table, (.197 if shop is VINTAGE else 0, -.439, 0), .354, stem=.063)
+        foot = (.197 if shop is VINTAGE else 0, -.439, 0)
+        if shop is ATELIER:
+            foot = (0, -.35, .018)
+        card(m, shop, shop.table, foot, .354, stem=.063)
     m.solid("tisch", (0, 0, .405), (2.25, 1.031, .81))

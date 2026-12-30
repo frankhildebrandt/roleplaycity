@@ -97,7 +97,8 @@ zeigt 17 Standorte und Blickwinkel.
 Die 16 [Ladenfronten](../games/linden/klint/houses/shops.lua) auf Klint haben
 je eine feste [Adresse](../games/linden/klint/city.lua). Auf der Blende über
 den Schaufenstern sitzt links ein [Metallzeichen](../games/linden/klint/houses/marks.lua).
-In der Mitte steht einmal der Name. Schaufenster und Eingang sind Kulisse.
+In der Mitte steht einmal der Name. Pier Coffee und Ninth St. Diner
+haben begehbare Gasträume mit Blick durch die Schaufenster.
 
 | Viertel | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
 | --- | --- | --- | --- | --- | --- |
@@ -149,9 +150,9 @@ auf der Blende über der Theke.
 | Novak Watch | Zifferblatt | #213a39 | #d9c38b | Grotesk |
 
 [**Ruby Alley**](../games/linden/klint/nightlife.lua) in Slate Row hat vier
-Eingänge zur Straße mit beidseitigen Auslegern. Der fünfte Betrieb liegt
+Eingänge zur Straße. Der fünfte Betrieb liegt
 im Hinterhof. Die roten Leuchtröhren und die Eingangslichter schalten bei Dämmerung
-ein. Die Türen sind Kulissen.
+ein. Die Lowell Bar öffnet sich zur East Cut Avenue.
 
 | Betrieb | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
 | --- | --- | --- | --- | --- |
@@ -160,6 +161,18 @@ ein. Die Türen sind Kulissen.
 | The Revue | Fächer | #27232a | #e9bf91 | Grotesk |
 | Brass Pole Club | Stange im Ring | #33262b | #dfad66 | Grotesk |
 | Harlan Peep Show | Auge | #382629 | #ea8f79 | Grotesk |
+
+Die sieben [begehbaren Lokale](../games/linden/klint/hospitality/sites.lua)
+haben jeweils einen Gastraum mit Sitzplätzen, ein Büro und ein WC.
+Zu Pier Coffee am Beacon Drive, Lowell Bar und Ninth St. Diner kommen
+zwei weitere Inselmarken. Cutler Coffee betreibt das Tagescafé in
+13 Crown Street. Kuttermond übernimmt für 118 Anchor Street in Ironhook
+das Hausschild mit Mondsichel und Segel aus dem Westhafen.
+
+| Betrieb | Adresse | Zeichen | Grundton | Schrift und Zeichen | Schriftart |
+| --- | --- | --- | --- | --- | --- |
+| Side B | 20 East Cut Avenue, Hinterhof | Schallplatte mit Tonarm | #292039 | #e79772 | Grotesk |
+| Blue Hour | 5 Crown Street, Hotelbar | Sonne über zwei Wellen | #162d4d | #efc678 | Antiqua |
 
 Am Nordrand von Ravenmere Park liegen drei [begehbare Geschäfte](../games/linden/klint/stores.lua)
 in den Erdgeschossen von Gilt Terrace. Ihre Eingänge zeigen zum Park.
@@ -172,6 +185,13 @@ die durchgehende Öffnung des Ladens.
 | Rook Market | Schachturm | #16433e | #ffc15e | Grotesk |
 | Morrow's | Messer und Gabel | #52292a | #f2cc91 | Antiqua |
 | Cutler & Pike | Revers | #20262b | #d4b583 | Antiqua |
+
+Sechs weitere Rook Markets tragen denselben Schachturm und das orange
+24/7-Zeichen. In Slate Row stehen Brot und Frühstück im Mittelpunkt,
+in Mist Wharf Reiseproviant und Rucksäcke. Press Lane hat eine Pizzatheke,
+Crown Point ein Café, Ashbank Obst und Küsteneintopf und Spindle Yard
+ein Getränkesortiment. Jede Filiale hat hinter dem Verkaufsraum ein Büro
+und ein WC.
 
 Am Airport stehen zwei Straßenbetriebe an der öffentlichen Vorfahrt. Klint Transit
 verwendet dunkelblaue Haltestellenschilder mit einer ockerfarbenen Linie und
@@ -187,6 +207,15 @@ Die [sechs Druckmotive](../examples/klint_ads/README.md) verwenden Klinter Marke
 In den Wartehallen und am ZOB hängen Hochformate von Signal, Morrow’s, Langford
 und Vega. Mercer Marine und Cutler & Pike nutzen Querformate auf beleuchteten
 [Dachträgern und Wandflächen](../games/linden/klint/transit/boards.lua).
+
+Auf sechs Bauzäunen sitzen acht [Plakate](../games/linden/placements/klint_ads.lua)
+zwischen den Pfosten. Unter dem Crosscut Expressway wirbt Signal Records neben
+Fordham Radio und Vega Cycle Repair neben Grant Tire.
+
+Sieben [beidseitige Ausleger](../games/linden/klint/houses/blades.lua) zeigen
+das Ladenzeichen entlang des Gehwegs. Bei Pier Coffee, Signal Records,
+Ninth St. Diner und Nash Opticians leuchten die Röhren ab der Dämmerung.
+Vega Cycle Repair, Kent Foundry und Sterling Florist tragen lackierte Zeichen.
 
 In der Ladenpassage von Ironhook Field zeigen die [runden Litfaßsäulen](../examples/klint_ads/README.md#runde-litfaßsäulen) je drei Motive. Das Neon-M des Marsh Motel und die Liniengrafik von Klint Transit führen die Marken der Vorfahrt in die Halle.
 
@@ -205,3 +234,41 @@ Vordächern, Laderampen, Balkonen und Werkstatteinbauten.
 | Twinroll | 2 Terminal Avenue | Zwei Walzen | #512c26 und #e7b573 | Grotesk |
 | Frostpin | 4 Terminal Avenue | Drei Eiszapfen | #203c43 und #c1dbd5 | Grotesk |
 | Rookfold Press | 6 Terminal Avenue | Drei Buchrücken | #1e3032 und #e39c54 | Grotesk |
+
+### Klint · Autohandel und Werkstätten
+
+Die [sechs Kfz-Betriebe](../games/linden/klint/motors/sites.lua) tragen ihr
+Firmenschild über dem Kundeneingang zwischen den beiden Hallentoren.
+Das Autohaus übernimmt das Flügelzeichen aus Lindenholm. Bei Grant Tire
+taucht das Reifenprofil der Plakate am Gebäude auf. Tiefgang 12 verwendet
+die drei Schrägstreifen der Fotowand auch an den Werkstatttoren.
+
+| Betrieb | Haupteingang | Signet | Farben | Schrift |
+| --- | --- | --- | --- | --- |
+| Cinder Salvage | 2 Blackwater Boulevard | Hufeisenmagnet | #523832 und #f4a647 | Grotesk |
+| Hookline Recovery | 1 Blackwater Boulevard | Abschlepphaken | #182e47 und #ffbf3c | Grotesk |
+| Autohaus Lindenholm | 20 Blackwater Boulevard | Flügelpaar | #173844 und #f2ce86 | Grotesk |
+| Chain Street Motors | 11 Chain Street | Zwei Kettenglieder | #164f50 und #ffe09f | Grotesk |
+| Grant Tire | 10 Blackwater Boulevard | Reifenquerschnitt | #293b40 und #e6ac5a | Grotesk |
+| Tiefgang 12 | 23 Pilot Avenue | Drei Schrägstreifen | #212134, #52ead2 und #ff5478 | Grotesk |
+
+### Klint · Hotels, Geschäfte und Klinik
+
+Die [Hotels](../games/linden/klint/hotels/shell.lua) greifen die Farben der
+Vordächer an der Rezeption und in den Fluren auf. Bei [Friseuren und
+Tattoostudios](../games/linden/klint/salons/frontage.lua) gehören die
+Zeichen zur Fassade. Drypoint hat einen ebenerdigen Eingang zum Kelleratelier.
+
+| Betrieb | Eingang | Signet | Farben | Schrift |
+| --- | --- | --- | --- | --- |
+| Porter Inn | 20 Pilot Avenue | Drei Balken auf einem Sockel | #9b412e und #ffce84 | Grotesk |
+| The Ravel | 18 Ravenmere Drive | Drei Schrägstriche | #185155 und #bce7db | Grotesk |
+| Hotel Vesper | 10 Pilot Avenue | Achtstrahliger Stern | #38243c und #f5cc81 | Antiqua |
+| Slate Cuts | 7 Chain Street | Schere | #15413b und #f4dfad | Grotesk |
+| Brass Comb | 15 Pilot Avenue | Kamm | #362620 und #efc67a | Antiqua |
+| Drypoint | 31 East Cut Avenue | Rautenfeder | #442939 und #f3b080 | Antiqua |
+| Ironmark | 5 Civic Avenue | Amboss | #20262b und #ff8845 | Grotesk |
+| Threadline | 23 Blackwater Boulevard | Nadel mit Faden | #30345a und #d3e9df | Antiqua |
+| Vellum Bridal | 19 Chain Street | Gefaltetes V | #426456 und #ffefda | Antiqua |
+| Alder & Vale | 21 Chain Street | Geschliffenes A | #163f43 und #dec18a | Grotesk |
+| East Cut Medical Center | 41 East Cut Avenue | Helles Kreuz mit korallroter Linie | #125359 und #d95643 | Grotesk |

@@ -1,4 +1,5 @@
 local Curb = {}
+local Grime = require("games.linden.klint.grime")
 local M = require("games.linden.scenery.materials")
 local face, bevel = M.concrete+0x9a9587, M.concrete+0xd7d0bc
 local walk, joint = M.flags+0x79776f, M.concrete+0x474640
@@ -69,13 +70,13 @@ function Curb.draw(k,p)
     if k.detail==3 then return end
     local a,b = p.a,p.b
     k.ox,k.oz = p.x,p.z
-    if p.corner then
-        local x,z = p.corner.x-p.x,p.corner.z-p.z
-        k:tri(x,0.051,z,a.x-p.x,0.051,a.z-p.z,b.x-p.x,0.051,b.z-p.z,M.road+0x383939)
-    end
     strip(k,a,b,0,0,0,0.116,face)
     Curb.top(k,a,b)
+    if p.stripe or not p.corner and not a.crossing and not b.crossing and a.h==1 and b.h==1 then
+        strip(k,a,b,-0.264,0.017,-0.176,0.017,M.chalk+0xb7b4a4)
+    end
     if k.detail<2 then strip(k,a,b,-0.157,0.015,0,0.015,gutter) end
+    if k.detail==0 then Grime.lane(k,p) end
 end
 
 return Curb

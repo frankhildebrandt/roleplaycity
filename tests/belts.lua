@@ -10,7 +10,8 @@ end
 
 local env = setmetatable({Rig = {new = rig}}, {__index = _G})
 local Belts = setfenv(assert(loadfile("games/linden/character/belts.lua")), env)()
-assert(Belts.names[1] == "Ohne Gürtel" and #Belts.names == 32)
+assert(Belts.names[1] == "Ohne Gürtel" and #Belts.names == 56)
+assert(Look.limits.belt == #Belts.names)
 local names = {}
 for _, label in ipairs(Belts.names) do
     assert(label:find("%S") and not names[label])
@@ -18,7 +19,7 @@ for _, label in ipairs(Belts.names) do
 end
 
 -- A saved belt stays dormant until there is a waistband to support it.
-for _, look in ipairs({{}, {belt = 0}, {belt = 1}, {belt = 33}, {belt = 2, trousers = 8, briefs = 3},
+for _, look in ipairs({{}, {belt = 0}, {belt = 1}, {belt = #Belts.names + 1}, {belt = 2, trousers = 8, briefs = 3},
                        {belt = 2, trousers = 8, bottom = 1, shorts = 1, skirt = 1, stockings = 6}}) do
     assert(Belts.fit(look) == nil)
 end
@@ -26,8 +27,13 @@ assert(next(rigs) == nil)
 
 -- Capture the transient shape at the instant the wardrobe requests a mesh.
 local count = 0
+local finishes = {
+    [31] = 2, [36] = 2, [40] = 2, [42] = 7, [43] = 7, [44] = 2, [45] = 2,
+    [47] = 2, [51] = 2, [52] = 2, [53] = 2,
+}
 local function check(look, prefix, key, covered, stowed)
-    local pack = look.belt >= 31 and "belts-kaizeug-" or look.belt >= 29 and "belts-hakenort-"
+    local pack = look.belt >= 33 and "belts-klint-" or look.belt >= 31 and "belts-kaizeug-"
+        or look.belt >= 29 and "belts-hakenort-"
         or look.belt >= 27 and "belts-vintage-" or look.belt >= 22 and "belts-quarter-" or "belts-"
     local path = "assets/characters/" .. pack .. bodies[look.body] .. ".glb"
     local parts, targets = {}, {backEase = 0.6, underTop = 0.4}
@@ -45,7 +51,7 @@ local function check(look, prefix, key, covered, stowed)
     Belts.fit(look, add, parts, targets, {})
     assert(#parts == 1 and parts[1].accent == Fabrics.palette[look.buckleColor])
     assert(parts[1].variant == 2 or parts[1].variant == 7 or parts[1].variant == 9)
-    if look.belt >= 31 then assert(parts[1].variant == (look.belt == 31 and 2 or 9)) end
+    if look.belt >= 31 then assert(parts[1].variant == (finishes[look.belt] or 9)) end
     assert(targets.backEase == 0.6 and targets.underTop == 0.4 and not targets.stowTools)
     assert(not key or targets[key] == 0.25)
     count = count + 1
@@ -125,4 +131,4 @@ for body = 1, 2 do
         end
     end
 end
-print("PASS belts | " .. count .. " fits, 31 designs, two rigs, separate dyes, trousers, shorts and skirt")
+print(("PASS belts | %d fits, %d designs, two rigs, separate dyes, trousers, shorts and skirt"):format(count, #Belts.names - 1))

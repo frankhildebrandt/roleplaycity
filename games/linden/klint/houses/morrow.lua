@@ -23,15 +23,16 @@ local function lamp(x,z,tint)
     lights[#lights+1] = {x=x,z=z,color=tint}
 end
 
-wall(-4.94,-11.97,0.16,4.66,brick)
+wall(-4.94,-11.93,0.16,4.58,brick)
 wall(0,-14.3,10.04,0.16,brick)
 wall(7.99,-14.3,2.02,0.16,brick)
-wall(-2.4,-15.5,0.16,2.4,teal)
-for _,r in ipairs(rooms) do
+wall(-2.4,-15.5,0.16,2.24,teal)
+for i,r in ipairs(rooms) do
     local x = (r[1]+r[2])/2
     local wing = (r[2]-r[1])/2-0.61
     r.entry = x + (r[3]=="WC" and 0.32 or 0)
-    wall(r[1],-19.8,0.16,6.2,r[4])
+    -- Abut the front partition and line only the inside of the outer brick wall.
+    wall(r[1]+(i==1 and 0.04 or 0),-19.84,i==1 and 0.08 or 0.16,6.12,r[4])
     wall(r.entry,Morrow.doors,1.22,0.16,teal,2.43)
     for s=-1,1,2 do
         local span = wing-s*(r.entry-x)
@@ -55,27 +56,30 @@ function Morrow.draw(k,z)
     k:box(0,1.875,z-Morrow.back-0.1,18.4,3.75,0.2,ivory)
     for s=-1,1,2 do
         k:box(9.1*s,1.875,center,0.2,3.75,depth,brick)
-        k:box(8.09*s,1.875,z-Morrow.front+0.1,2.18,3.75,0.2,brick)
+        k:box(8.19*s,1.875,z-Morrow.front+0.1,1.98,3.75,0.2,brick)
     end
-    for _,p in ipairs(walls) do k:box(p.x,p.y+p.h/2,z+p.z,p.w,p.h,p.d,p.color) end
+    for _,p in ipairs(walls) do
+        local bottom = math.max(0.01,p.y)
+        k:box(p.x,(bottom+3.75)/2,z+p.z,p.w,3.75-bottom,p.d,p.color)
+    end
     if k.detail>0 then return end
     Washrooms.draw(k,z)
     local grout = 0x595949
-    for i=-14,14 do k:box(i*0.6,0.012,center,0.012,0.004,depth,grout) end
-    for i=1,20 do k:box(0,0.012,z-Morrow.front-i*0.6,18,0.004,0.012,grout) end
+    for i=-14,14 do k:box(i*0.6,0.011,center+0.035,0.012,0.006,depth-0.09,grout) end
+    for i=1,20 do k:box(0,0.011,z-Morrow.front-i*0.6,17.92,0.006,0.012,grout) end
     for _,r in ipairs(rooms) do
         local x,v = (r[1]+r[2])/2,z+Morrow.doors
         local w = r[2]-r[1]-0.17
         k:box(x,1.88,z-22.885,w,3.73,0.03,r[4])
-        if r[3]=="Office" then k:box(x,0.014,z-19.83,w,0.005,6.09,oak)
-        else k:box(x,0.009,z-19.83,w,0.005,6.09,M.concrete+0xaca898) end
-        k:box(x,0.10,z-22.85,w,0.18,0.04,teal)
-        for s=-1,1,2 do k:box(x+s*(w/2-0.01),0.10,z-19.83,0.04,0.18,6.09,teal) end
+        local office = r[3]=="Office"
+        k:box(x,office and 0.014 or 0.009,z-19.83,w-0.04,0.005,6.09,office and oak or M.concrete+0xaca898)
+        k:box(x,0.10,z-22.845,w,0.19,0.05,teal)
+        for s=-1,1,2 do k:box(x+s*(w/2-0.02),0.10,z-19.8,0.04,0.19,6.04,teal) end
         x = r.entry
         k:box(x,2.82,v+0.12,2.23,0.42,0.08,steel)
         k:box(x,2.64,v+0.166,2.21,0.024,0.025,brass)
         k:box(x,2.47,v+0.14,1.54,0.11,0.13,steel)
-        for s=-1,1,2 do k:box(x+s*0.656,1.22,v+0.08,0.083,2.44,0.04,steel) end
+        for s=-1,1,2 do k:box(x+s*0.656,1.22,v+0.10,0.083,2.44,0.04,steel) end
     end
     for _,l in ipairs(lights) do
         k:box(l.x,3.68,z+l.z,1.28,0.14,0.48,steel)

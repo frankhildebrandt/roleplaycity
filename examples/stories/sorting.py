@@ -8,6 +8,7 @@ import greenware as gw
 from PIL import Image, ImageDraw
 
 from examples.glow import lamp
+from examples.stories.salvage import OXIDE, PAINT, STEEL_PLATE
 from examples.inselleben.finishes import lettering
 from examples.stories.paint import BONE, GOLD, INK, OAK, ORANGE, RUST, SAND, SEA, STEEL, ZINC, plaque
 
@@ -68,7 +69,7 @@ def bin_body(m, paint, text):
 
 
 def skip(m, paint, text):
-    bin_body(m, paint, text)
+    bin_body(m, PAINT if text == "01   METALL" else paint, text)
     rng = Random(len(text))
     for i in range(21):
         x, y = (i % 7-3)*.614, (i//7-1)*.753
@@ -84,9 +85,13 @@ def skip(m, paint, text):
             if i % 2:
                 m.box(SEA, (x, y, z-.117), (.731, .892, .938), first=2)
         else:
-            m.box((ZINC, STEEL, RUST, INK)[i % 4], (x, y, z), (.748, .691, .875),
-                  turn=(rng.randint(-27, 24), rng.randint(-36, 16), rng.randint(-47,47)))
-            m.disk(RUST, (x, y, z), .114, 1.067, "x", 12, 1)
+            tilt = (rng.randint(-27, 24), rng.randint(-36, 16), rng.randint(-47, 47))
+            m.box((ZINC, STEEL_PLATE, OXIDE, INK)[i % 4], (x, y, z), (.748, .691, .875), turn=tilt)
+            if i%3:
+                m.disk(RUST, (x, y, z), .114, 1.067, "x", 12, 0)
+            else:
+                pipe = [(.128, -.42), (.161, -.42), (.161, .59), (.128, .59), (.128, -.42)]
+                m.put(OXIDE, gw.revolve(pipe, sides=14, at=(x, y, z), turn=tilt), last=1)
 
 
 def bales(m):

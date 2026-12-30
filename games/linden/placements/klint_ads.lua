@@ -1,6 +1,13 @@
 local Routes = require("games.linden.klint.transit.routes")
 local faces = {"signal","morrow","langford","vega"}
 
+-- A smaller print fits below the horizontal rail, between two uprights of the site fence.
+local function hoarding(objects,model,x,z,side)
+    objects:place("klint_ad_"..model,{
+        x=x,z=z-side*0.0485,lift=0.24,scale=0.9,yaw=side==1 and 0 or 180,
+    })
+end
+
 return function(objects)
     local function mount(model,x,y,z,yaw)
         objects:place("klint_ad_"..model,{x=x,z=z,lift=y,yaw=yaw})
@@ -13,6 +20,24 @@ return function(objects)
         if not p.kind then
             local c,s = math.cos(p.yaw),math.sin(p.yaw)
             mount(faces[i%4+1],p.x+1.996*c-0.765*s,0.59,p.z-1.996*s-0.765*c,p.degrees)
+        end
+    end
+    hoarding(objects,"signal",-138.9,11773,1)
+    hoarding(objects,"vega",134.35,11891,-1)
+    hoarding(objects,"langford",347.6,12253,1)
+    hoarding(objects,"morrow",349.5,12253,1)
+    hoarding(objects,"morrow",523.1,12275,-1)
+    hoarding(objects,"signal",911.75,12061,1)
+    hoarding(objects,"vega",957,11795,-1)
+    hoarding(objects,"langford",958.9,11795,-1)
+
+    -- Only the exposed ends of the workshops under the Crosscut have no shutters or utilities.
+    for _,stall in ipairs(require("games.linden.klint.arcade")) do
+        local model = stall.trade=="radio" and "signal" or stall.trade=="tires" and "vega"
+        if model then
+            local unit = stall.unit
+            local side = unit.x>stall.x and 1 or -1
+            mount(model,unit.x+side*(unit.w/2+0.016),0.66,unit.z,side*90)
         end
     end
     objects:place("klint_column_city",{x=88.65,z=13094.2,yaw=-90})

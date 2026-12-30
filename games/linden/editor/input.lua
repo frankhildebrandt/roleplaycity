@@ -64,6 +64,7 @@ local function click(editor, layout, x, y)
             if x > bar.x + bar.w - bar.h then return Roles.move(editor, 1) end
             return editor:gallery()
         end
+        if layout.klint and hit(layout.klint) then return editor:klint() end
         if hit(layout.random) then return editor:randomize() end
         for i, tab in ipairs(layout.tabs) do
             if hit(tab) then return editor:select(i) end
@@ -122,6 +123,7 @@ return function(editor, dt)
     if input.pressed(string.byte("Z")) then return history(editor, true) end
     if input.pressed(string.byte("Y")) then return history(editor, false) end
     local preview, layout = editor.preview, editor:layout()
+    if editor.page == 5 and not editor.picker and input.pressed(string.byte("B")) then return editor:klint() end
     if layout.roles and input.pressed(string.byte("G")) then return editor:gallery() end
     if layout.roles and input.pressed(string.byte("T")) then
         return Roles.move(editor, input.down(key.shift) and -1 or 1)

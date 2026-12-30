@@ -1,18 +1,36 @@
 local M = require("games.linden.scenery.materials")
 local Paint = require("games.linden.scenery.traces.paint")
+local Paving = require("games.linden.klint.wear.paving")
+local chipped = require("games.linden.klint.wear.curb")
 local feeds = require("games.linden.klint.expressway.feeds")
+local Width = require("games.linden.klint.expressway.width")
 local Plan = require("games.linden.klint.plan")
+local Forecourt = require("games.linden.klint.transit.forecourt")
 local stations = require("games.linden.klint.rental.stations")
-local Walk = {road=0.03}
+local Walk = {road=0.03, asphalt=M.road+0x38393a}
 local joints, face, lip = 0x41413e, M.concrete+0x9b9587, M.concrete+0xd3cabb
 local gutter = M.asphalt+0x26292a
 local granite = M.palette(M.concrete,{0xb7ae9c,0xa9a89f,0xc1baad,0xaea797})
 local slabs = M.palette(M.flags,{0x7d7a71,0x75746e,0x858074,0x7a776f})
-local full, ramp = {{7.2,48}}, {{7.2,12.2},{17.8,48}}
+local full, ramp = {{7.2,48}}, {{7.2,15-Width.mouth},{15+Width.mouth,48}}
 local central, depot = {{7.2,24},{28,36},{44,48}}, {{7.2,42}}
 
 -- Both ends of the high-speed network open onto ordinary streets at grade.
 local function spans(cell,across)
+    local x,z = cell.x,cell.z
+    if across then
+        if z==12096 and (x==-336 or x==-288 or x==144 or x==192 or x==528 or x==576)
+            or z==11760 and (x==144 or x==192) or z==12240 and (x==912 or x==960) then
+            return {{7.2,26},{36,48}}
+        end
+        if z==11952 and x==240 or z==12240 and x==432 or z==11616 and x==336
+            or z==11904 and (x==-240 or x==1056) or z==12096 and x==912 then
+            return {{7.2,25.5},{32.5,48}}
+        end
+    elseif x==-240 and (z==12000 or z==12048) then
+        return {{7.2,26},{36,48}}
+    end
+    if across and cell.fuel then return Forecourt.curb end
     -- Booking yard and basement ramp on the north side of the KCPD block.
     if across and cell.x==672 and cell.z==12000 then return {{7.2,19},{28,37},{45,48}} end
     if across and cell.lot=="station" then return central end
@@ -42,6 +60,7 @@ for _,block in ipairs(Plan.blocks) do
         for z=block.top+24,block.bottom,48 do
             local sx,sz = Plan.quadrant(x,z)
             local cell = {x=x,z=z,sx=sx,sz=sz,lot=Plan.transitLot(x,z)}
+            cell.fuel = Forecourt.at(cell)
             local _,style = Plan.district(x,z)
             cell.apron = style~="park" and not Plan.freightLot(x,z) and not cell.lot
             local _,horizontal = Plan.district(x,z+48*sz)
@@ -81,6 +100,9 @@ function Walk.at(x,z)
 end
 
 local function surface(u,v,sections,apron)
+    if sections==ramp and v>=6 and v<=12 and math.abs(u-15)<Width.mouth then
+        return feeds.apron(v)
+    end
     if v<6 or v>11 or not sections then return 0 end
     for _,segment in ipairs(sections) do
         if u>=segment[1] and u<=segment[2] then
@@ -105,6 +127,7 @@ function Walk.lift(x,z)
     if (u<6 and edges.column) or (v<6 and edges.row) or (u<6 and v<6) then return Walk.road end
     local cell = Walk.at(cx,cz)
     if not cell then return 0 end
+    if cell.fuel and Forecourt.paved(u,v) then return Walk.road end
     if cell.gate and (cell.column and v<=7.2 or cell.row and u<=7.2) then
         if cell.column then u,v=v,u end
         if v<=9 then return 0.15+0.031*math.max(0,1-(v-6)/0.32) end
@@ -131,9 +154,14 @@ local function strip(k,a,b,s,t,u,y,v,h,color)
 end
 
 local function stone(k,a,b,s,t,seed,radius)
-    strip(k,a,b,s,t,0,0.023,0,0.149,face)
-    strip(k,a,b,s,t,0,0.149,0.042,0.181,lip)
-    strip(k,a,b,s,t,0.042,0.181,0.32,0.15,granite[seed%4+1])
+    local top = granite[seed%4+1]
+    if a.chipped then
+        chipped(k,a.x,b.x,s,t,seed,face,lip,top)
+    else
+        strip(k,a,b,s,t,0,0.023,0,0.149,face)
+        strip(k,a,b,s,t,0,0.149,0.042,0.181,lip)
+        strip(k,a,b,s,t,0.042,0.181,0.32,0.15,top)
+    end
     strip(k,a,b,s,t,0.32,0.15,1.2,0.15,slabs[seed%4+1])
     if k.detail<2 then
         strip(k,a,b,s,t,-0.175,0.035,0,0.035,gutter)
@@ -169,12 +197,16 @@ function Walk.corner(k,s,t)
         local c,d = math.cos(angle),math.sin(angle)
         local b = {x=7.2-1.2*c,z=7.2-1.2*d,dx=c,dz=d,drop=0}
         stone(k,a,b,s,t,i,true)
+        -- The two rectangular lanes stop at six metres. Close the gap up to the curved kerb.
+        local u,v = a,b
+        if s~=t then u,v=v,u end
+        k:tri(6*s,Walk.road,6*t,u.x*s,Walk.road,u.z*t,v.x*s,Walk.road,v.z*t,Walk.asphalt)
         a=b
     end
     k:box(8.1*s,0.06,8.1*t,1.8,0.18,1.8,slabs[1])
 end
 
-local function path(k,s,t,start,finish,seed)
+local function path(k,s,t,start,finish,seed,style)
     local lo = math.max(9,start)
     k:box((lo+finish)*s/2,0.06,8.1*t,finish-lo,0.18,1.8,slabs[seed%4+1])
     local function point(x,drop)
@@ -196,14 +228,18 @@ local function path(k,s,t,start,finish,seed)
     local step = (finish-start)/count
     for i=1,count do
         local x = start+step*(i-1)
-        stone(k,point(x),point(x+step),s,t,seed+i)
+        local a = point(x)
+        if k.detail==0 and i%2==1 and i<count and step>=1 then
+            a.chipped = Paving.slab(k,s,t,x,step,seed+i,style)
+        end
+        stone(k,a,point(x+step),s,t,seed+i)
         if k.detail<2 and i%2==1 then Paint.sheet(k,x*s,0.153,7.66*t,0.022,2.67,joints) end
     end
 end
 
-function Walk.draw(k,s,t,seed,sections,apron)
+function Walk.draw(k,s,t,seed,sections,apron,style)
     for _,span in ipairs(sections) do
-        path(k,s,t,span[1],span[2],seed)
+        path(k,s,t,span[1],span[2],seed,style)
         if apron and k.detail<3 then
             local a={x=math.max(10.2,span[1]),z=9,dx=0,dz=1,drop=0}
             local b={x=span[2],z=9,dx=0,dz=1,drop=0}

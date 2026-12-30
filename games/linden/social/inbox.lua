@@ -116,7 +116,14 @@ function Inbox:receive(data, environment)
     if Ink.receive(self, data) then return end
     self.stamp = environment and environment:at(clock.now()).stamp
     local action, detail = data:match("^(%a+) ?(.*)$")
-    if action == "duty" then
+    if action == "kcpd" then
+        local KCPD = require("games.linden.duty.kcpd")
+        local rank, vest = detail:match("^([1-5]) ([0-3])$")
+        if rank then
+            local item = KCPD.vests[tonumber(vest)] or "Dienstuniform"
+            self:notify("KCPD · " .. KCPD.ranks[tonumber(rank)], item .. " · Umschalt+K für Westen")
+        end
+    elseif action == "duty" then
         local rank = require("games.linden.duty.ranks")[tonumber(detail)]
         if rank then self:notify("Dienst angetreten", rank)
         elseif detail == "0" then self:notify("Dienst beendet", "Zivilkleidung angezogen")

@@ -13,7 +13,7 @@ def framed(m, paint, w, h, frame="beam"):
                 m.box("gold", (s * (w / 2 - .039), 0, .085), (.012, h - .064, .011))
                 m.box("gold", (0, s * (h / 2 - .039), .085), (w - .09, .012, .011))
                 for end in (-1, 1):
-                    m.rod("honey", (s * w / 2, end * h / 2, .085), (s * w / 2, end * h / 2, .1), .019, n=8)
+                    m.rod("honey", (s * w / 2, end * h / 2, .085), (s * w / 2, end * h / 2, .1), .019, n=14)
 
 
 def hausschild(m):
@@ -72,13 +72,13 @@ def ausleger(m):
 
 def dartscheibe(m):
     with m.at((0, 0, 0), pitch=90):
-        m.disk("beam", (0, .035, 0), .445, .07, m.detail(44, 20, 10))
+        m.disk("beam", (0, .035, 0), .445, .07, m.detail(56, 20, 10))
         m.disk("wine", (0, .07, 0), .421, .028, m.detail(40, 18, 8))
         m.turn("ink", (0, 0, 0), [(.084, .321), (.131, .321), (.131, .312)],
-               m.detail(44, 20, 10), top="darts")
+               m.detail(56, 20, 10), top="darts")
         if m.close:
             rim = [(.082, .418), (.089, .418), (.089, .407), (.082, .407)]
-            m.turn("gold", (0, 0, 0), rim, 44, caps=False)
+            m.turn("gold", (0, 0, 0), rim, 56, caps=False)
             for i in range(8):
                 with m.at((0, 0, 0), yaw=i * 45):
                     m.disk("brass", (0, .084, .368), .014, .011, 7)
@@ -96,9 +96,9 @@ def dartpfeil(m):
 
 
 def wurflinie(m):
-    m.box("night", (0, .002, 0), (.906, .004, .098))
+    m.slab("night", (0, .002, 0), (.906, .004, .098), .022, steps=3)
     if m.near:
-        m.box("gold", (0, .004, 0), (.89, .002, .056))
+        m.slab("gold", (0, .004, 0), (.89, .002, .056), .014, steps=3)
         if m.close:
             for i in range(-5, 6):
                 with m.at((i * .075, .005, 0), yaw=30):

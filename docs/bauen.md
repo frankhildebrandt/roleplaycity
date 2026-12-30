@@ -145,7 +145,7 @@ Für einen bytegenauen Vergleich des Seehauses und der [Klinikgebäude](krankenh
 | Objekt | LOD0 | LOD1 | LOD2 | Kollisionsboxen |
 | --- | ---: | ---: | ---: | ---: |
 | Seehaus | 6.156 | 1.492 | 268 | 16 |
-| Sitzbank | 1.628 | 312 | 192 | 1 |
+| Sitzbank | 2.660 | 432 | 192 | 1 |
 | Stuhl | 1.364 | 240 | 120 | 1 |
 | Kiefer | 2.984 | 936 | 254 | 1 |
 | Pavillon nach Export | 908 | 428 | 84 | 5 |

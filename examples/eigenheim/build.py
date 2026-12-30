@@ -22,12 +22,14 @@ from dunes import grasses, pine
 from greenery import apple, hedge, herb
 from hall import console, medallion, oilskin
 from island import board, cart
-from kitchen import fruit, island, kitchen
+from kitchen import fruit, island, kitchen, kitchen_finishes
 from lamps import lantern, opal, pendant, wicker
+from materials import finish
 from parlour import fireplace, rug, stove
-from seating import dining_chair, dining_table, sofa, terrace_chair
+from seating import dining_chair, dining_table, sofa
 from storage import desk, dressing, library, wardrobe
 from street import column, flowerbed, pickets, postbox
+from terrace import terrace_chair
 from textiles import drape, pennants
 from villa import villa
 
@@ -102,8 +104,11 @@ def main():
         models = [Model(i) for i in range(3)]
         for model in models:
             RECIPES[name](model)
+        fitted = name in ("eigenheim_wandkueche", "eigenheim_landkueche", "eigenheim_kochinsel")
+        finishes = kitchen_finishes() if fitted else {}
+        finish(name, models, finishes)
         path = args.work / f"{name}.glb"
-        path.write_bytes(source(models))
+        path.write_bytes(source(models, finishes))
         asset = import_asset(path, name, args.output)
         triangles = "/".join(str(level["triangles"]) for level in asset.levels)
         print(f"{name:28} {len(asset.model)/1024:7.1f} KiB  {len(asset.colliders):2} COL  {triangles}")

@@ -6,7 +6,7 @@ local function mirror(p)
     local x, y, z = w-0.089, s.sill+0.105, s.seatZ-0.624
     for side = -1, 1, 2 do
         p.g:tube(side*(s.width-0.1),y-0.106,z-0.058, side*(x-0.016),y-0.013,z,
-            0.036,0.023,5,dark)
+            0.036,0.023,9,dark)
     end
     local function shape(scale, dz)
         local row = {}

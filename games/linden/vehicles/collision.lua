@@ -111,7 +111,12 @@ function Collision.blocked(fleet, car, x, y, z, yaw, proposal)
         if abs(dx) < rx + r and abs(dz) < rz + r
             and (not box.volume or (box.y < y + height and box.y + box.h > y + (box.step or 0.04))) then
             hit = contact(dx, dz, c, s, box.w/2, box.d/2, box.cos or 1, box.sin or 0, width, depth)
-            if hit then return true end
+            if hit then
+                if box.cushionJoules and hit.nx*box.sin + hit.nz*box.cos < -0.99 then
+                    hit.cushionJoules = box.cushionJoules
+                end
+                return true
+            end
         end
     end)
     return blocked, hit

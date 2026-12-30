@@ -1,3 +1,5 @@
+local Lane = require("games.linden.klint.expressway.auxiliary")
+local Parking = require("games.linden.klint.parking.decks")
 local Garage = require("games.linden.klint.kcpd.ramp")
 local Ramps = require("games.linden.klint.expressway.ramps")
 local Belt = require("games.linden.klint.expressway.belt")
@@ -18,7 +20,8 @@ function Route.deck(x,z,level)
         local basement = Garage.height(x,z)
         if basement then return basement end
     end
-    if abs(x-24) <= 7.8 and z >= 12148.4 and (level==Route.lower or abs(z-12168)>7.8) then
+    if z>=12168-Lane.loop and (level==Route.lower or abs(z-12168)>Lane.edge+Lane.width) and
+        abs(x-24)<=Lane.edge+Lane.spur(z) then
         return Route.spur(z)
     end
     if z<=11688 then return Belt.height(x,z) or Ramps.height(x,z) end
@@ -27,6 +30,8 @@ end
 
 function Route.layer(x,y,z)
     if z < 11604 then return 0 end
+    local n = Parking.layer(x,y,z)
+    if n then return n end
     if Garage.layer(x,y,z) then return Route.lower end
     local floor = (y or 0)<5.5 and Route.lower or Route.level
     local h = Route.deck(x,z,floor)
@@ -40,6 +45,8 @@ end
 
 function Route.surface(world,car,x,z)
     if z >= 11604 then
+        local deck = Parking.deck(x,z,car.y)
+        if deck then return deck end
         local y = Route.deck(x,z,(car.y or 0)<5.5 and Route.lower or Route.level)
         if y and abs((car.y or 0)-y) < 1 then return y end
     end

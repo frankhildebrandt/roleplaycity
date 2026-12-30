@@ -1,4 +1,5 @@
 local M = require("games.linden.scenery.materials")
+local Rooms = require("games.linden.klint.window_rooms")
 local Bays = {}
 local iron, zinc = M.iron+0x282e30, M.iron+0x73746b
 local wood, brick = M.exterior(M.planks)+0x705038, M.salt+0x58372d
@@ -83,14 +84,13 @@ function Bays.dispatch(k, x, z, w, h, _, paint)
     local count = math.floor(w/1.16)
     for i=1,count do
         local u = x+(i-(count+1)/2)*(w-0.3)/count
-        local glass = i==count and M.lit or M.glass
-        k:panel(u, y+0.19, z+1.27, (w-0.3)/count-0.09, h*0.51, glass+0x405257)
+        k:panel(u, y+0.19, z+1.27, (w-0.3)/count-0.09, h*0.51, Rooms.tint(Rooms.dispatch,k.b.seed+i))
     end
     if k.detail>0 then return end
     k:box(x, y-0.255*h+0.14, z+1.31, w+0.13, 0.098, 0.29, zinc)
     k:panel(x, y+0.16*h, z+1.29, w-0.26, 0.08, iron)
     for s=-1,1,2 do
-        k:panel(x+s*(w/2+0.02), y+0.19, z+0.74, 0.81, h*0.51, M.glass+0x384649, true)
+        k:panel(x+s*(w/2+0.02), y+0.19, z+0.74, 0.81, h*0.51, Rooms.tint(Rooms.dispatch,k.b.seed+s), true)
         k:box(x+s*(w/2-0.05),y,z+1.24, 0.14,h-0.27,0.16, iron)
     end
 end

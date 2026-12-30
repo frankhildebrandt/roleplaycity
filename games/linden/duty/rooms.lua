@@ -1,4 +1,5 @@
 local targets = require("games.linden.island.atlas").targets
+local Site = require("games.linden.klint.kcpd.site")
 local Rooms = {}
 
 -- Inner wall faces in metres from the two main thresholds. The door recesses belong to the hall.
@@ -13,6 +14,10 @@ local rooms = {
 function Rooms.at(player)
     local floor = (player.state or player).floor or 0
     if floor==0 and player.x>112.92 and player.x<119.86 and player.z>13056.2 and player.z<13062.38 then
+        return 1
+    end
+    if floor == 1 and player.x > Site.x - 12.42 and player.x < Site.x - 4.58
+        and player.z > Site.z + 18.08 and player.z < Site.z + 24.92 then
         return 1
     end
     for id, room in ipairs(rooms) do

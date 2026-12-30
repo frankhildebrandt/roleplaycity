@@ -1,8 +1,11 @@
 """Korn & Koje's order screen, delivery docket and weekly rota."""
 
+from random import Random
+
 from PIL import Image, ImageDraw
 
 from examples.glow import screen
+from finishes import grain
 from lettering import gull, sailboat, text, waves
 from model import BEECH, BLUE, BRASS, CREAM, FOAM, GOLD, INK, NAVY, OAK, RED, SEA, WHITE, WOOD
 
@@ -24,10 +27,10 @@ def monitor(m):
         for x, label, colour in ((141, product, NAVY), (324, source, BLUE), (522, quantity, SEA)):
             text(d, x, y, label, 25, colour)
     m.paint("liste", screen(image))
-    m.box(NAVY, (0, 0, .318), (.619, .047, .372))
+    m.eased(NAVY, (0, 0, .318), (.619, .047, .372), .013)
     m.box(BLUE, (0, .044, .314), (.406, .055, .241), "detail", edge=.013)
     m.box(INK, (0, .053, .13), (.064, .06, .251))
-    m.box(NAVY, (0, .011, .012), (.292, .21, .024))
+    m.eased(NAVY, (0, .011, .012), (.292, .21, .024), .007)
     m.print("liste", (0, -.025, .324), .584, .328, "detail")
     m.box(BRASS, (0, -.025, .145), (.075, .006, .007), "fine")
     m.disc(FOAM, (.281, -.024, .145), .004, .004, "fine", "y", 8)
@@ -49,11 +52,13 @@ def docket(m):
     d.ellipse((187, 301, 266, 380), outline=RED, width=4)
     text(d, 226, 340, "OK", 22, RED)
     m.paint("papier", image)
-    m.box(BLUE, (0, 0, .007), (.255, .335, .014))
+    m.eased(BLUE, (0, 0, .007), (.255, .335, .014), .004)
     m.box(WHITE, (0, 0, .017), (.223, .309, .009), "detail")
     m.print("papier", (0, 0, .022), .221, .307, "detail", (-90, 0, 0))
     m.box(BRASS, (0, .149, .024), (.093, .032, .012), "fine", edge=.004)
-    m.disc(RED, (.114, -.035, .022), .006, .16, "fine", "y", 8)
+    m.disc(RED, (.117, -.035, .021), .006, .16, "fine", "y")
+    m.disc(BRASS, (.117, -.111, .021), .0065, .012, "fine", "y")
+    m.box(BRASS, (.117, .026, .027), (.003, .037, .002), "fine")
 
 
 def rota():
@@ -75,8 +80,14 @@ def rota():
 def noticeboard(m):
     m.box(WOOD, (0, -.027, .52), (1.69, .054, 1.04))
     m.box(BEECH, (0, -.053, .52), (1.64, .02, .99), "detail")
-    m.box("#B97750", (0, -.065, .52), (1.58, .014, .93), "detail")
-    m.box(OAK, (0, -.083, .041), (1.66, .134, .073), "detail")
+    cork = Image.new("RGB", (192, 112), "#B97750")
+    rng = Random(21)
+    for _ in range(1700):
+        cork.putpixel((rng.randrange(192), rng.randrange(112)), rng.choice(((159, 97, 63), (208, 144, 99))))
+    m.paint("cork", cork)
+    m.paint("ledge", grain(OAK))
+    m.box("cork", (0, -.065, .52), (1.58, .014, .93), "detail")
+    m.box("ledge", (0, -.083, .041), (1.66, .134, .073), "detail")
     m.paint("plan", rota())
     m.print("plan", (-.253, -.076, .527), .961, .75, "detail")
     card = Image.new("RGB", (256, 209), FOAM)
@@ -94,4 +105,5 @@ def noticeboard(m):
     m.paint("notiz", note)
     m.print("notiz", (.482, -.075, .319), .405, .275, "detail", (0, 4, 0))
     for x, z, colour in ((-.698, .859, RED), (.182, .859, GOLD), (.48, .85, SEA), (.48, .435, RED)):
-        m.disc(colour, (x, -.092, z), .026, .04, "fine", "y", 10)
+        m.disc(colour, (x, -.083, z), .013, .023, "fine", "y")
+        m.disc(colour, (x, -.098, z), .026, .013, "fine", "y", 16)

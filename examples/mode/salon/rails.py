@@ -23,11 +23,19 @@ def sample(m, style, colour, length, width, hero):
     waist = .148 if style in ("kleider", "blazer") else .187
     printed = hero or m.fine
     paint = fabric(style, colour, hanging=True, folded=not hero) if printed else colour
-    m.drape(paint, [(hem, width, .052), (hem+length*.56, waist, .059),
-                    (-.244, .211, .062), (-.173, .186, .049), (-.122, .078, .049)],
-            20 if hero else 10)
+    tailored = style in ("anzug", "mantel", "blazer", "kleider")
+    rows = [(hem, width, .052), (hem+length*.56, waist, .059),
+            (-.244, .211, .062), (-.173, .186, .049), (-.122, .078, .049)]
+    if m.fine and hero and tailored:
+        rows.insert(1, (hem+.032, width*.99, .056))
+        m.drape(paint, rows, 28, pleats=.029 if style == "kleider" else .016)
+    else:
+        m.drape(paint, rows, 20 if hero else 10)
     sleeve = -.402 if style in ("shirts", "kleider") else max(hem+.014, -.838)
     for s in (-1, 1):
+        if tailored and not m.fine and not hero:
+            m.drape(colour, [(sleeve, .041, .039, .239*s), (-.18, .056, .049, .195*s)], 8)
+            continue
         m.drape(colour, [(sleeve, .041, .039, .239*s), (-.257, .065, .053, .217*s),
                          (-.169, .035, .043, .176*s)], 10 if hero else 8)
     if m.fine and style in ("fleece", "parka"):

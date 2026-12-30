@@ -49,7 +49,8 @@ local function models(objects, origin)
             assert(item.fixed and not item.index)
             local localShop = math.abs(item.x-origin.x) < 10 and math.abs(item.z-origin.z) < 17
             local inKlint = math.abs(item.x-tailor.x) < 7 and item.z < tailor.z and item.z > tailor.z-12
-            assert(localShop or inKlint, item.shape.id)
+            local bridal = math.abs(item.x-475)<8 and item.z<11773 and item.z>11755
+            assert(localShop or inKlint or bridal, item.shape.id)
             local levels = item.shape.levels
             assert(#levels == 3 and levels[1].triangles > levels[2].triangles
                 and levels[2].triangles > levels[3].triangles and levels[3].triangles > 0)

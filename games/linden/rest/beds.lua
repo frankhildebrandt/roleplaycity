@@ -16,19 +16,15 @@ local surfaces = {
     eigenheim_polsterbett = mattress(0.55, 0.43),
 }
 
--- Number furniture in placement order, independent of streamed cells and client meshes.
-function Beds.list(world)
-    local objects = world and world.objects
-    if not objects or not objects.all then return {} end
-    local beds = objects.beds
-    if beds and beds.count == #objects.all then return beds end
-    beds = {count = #objects.all}
-    for _, item in ipairs(objects.all) do
+-- Repeated floors reserve independent occupancy IDs without duplicating render instances.
+function Beds.collect(items,offset)
+    local beds = {count = #items}
+    for _, item in ipairs(items) do
         local surface = surfaces[item.shape.id]
         if surface then
             local box, scale = item.shape.colliders[1], item.scale
             beds[#beds + 1] = setmetatable({
-                id = #beds + 1, item = item, x = item.x, z = item.z,
+                id = offset + #beds + 1, item = item, x = item.x, z = item.z,
                 y = item.y + surface.top * scale, head = surface.head * scale,
                 runner = (surface.runner or 0) * scale,
                 board = (surface.board or 0) * scale,
@@ -39,8 +35,17 @@ function Beds.list(world)
             }, Beds)
         end
     end
-    objects.beds = beds
     return beds
+end
+
+-- Number furniture in placement order, independent of streamed cells and client meshes.
+function Beds.list(world)
+    local objects = world and world.objects
+    if not objects or not objects.all then return {} end
+    if not objects.beds or objects.beds.count ~= #objects.all then
+        objects.beds = Beds.collect(objects.all,0)
+    end
+    return objects.beds
 end
 
 function Beds:localPoint(point)

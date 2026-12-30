@@ -169,7 +169,8 @@ local function clearance(piece, id)
     end
 end
 
-assert(Headwear.names[1] == "Standard" and #Headwear.names == 49)
+assert(Headwear.names[1] == "Standard" and #Headwear.names == 73)
+assert(Look.limits.headwear == #Headwear.names)
 for body = 1, 2 do
     classics(body)
     local silhouettes = {}

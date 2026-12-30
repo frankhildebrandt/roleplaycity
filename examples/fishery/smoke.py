@@ -5,7 +5,8 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw
 
-from dock import BONE, BRASS, EMBER, INK, IRON, OAK, RUST, TAR, TEAL, ZINC
+from examples.hearth import firebox
+from dock import BONE, BRASS, INK, IRON, OAK, RUST, TAR, TEAL, ZINC
 from examples.gaengeviertel.surfaces import boards, grain, tile
 from fish import SMOKED, fish
 from paint import fish as emblem, lettering, weather
@@ -85,7 +86,7 @@ def yard(m):
         x = side*2.196
         m.box(SOOT, (x, 10.186, 1.71), (2.83, .274, 3.42))
         m.box(IRON, (x, 10.025, 1.879), (2.444, .093, 2.694))
-        m.box(EMBER, (x, 9.935, .369), (1.775, .084, .242))
+        firebox(m, IRON, (x, 9.935, .369), (1.775, .084, .242), (1.75, .23), inset=.047)
         m.box(OAK, (x, 9.987, 3.433), (3.17, .45, .186))
         if m.near:
             m.panel(brick, (x, 10.289, 2.294), 4.392, 4.572)

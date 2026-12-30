@@ -5,40 +5,42 @@ local Roads = require("games.linden.klint.lanes.roads")
 local Surface = require("games.linden.klint.lanes.surface")
 local Height = require("games.linden.klint.lanes.height")
 local Curb = require("games.linden.klint.lanes.curb")
+local Divider = require("games.linden.klint.lanes.divider")
 local Stop = require("games.linden.klint.lanes.stop")
 local Entries = require("games.linden.klint.breakers.entries")
 local Walk = require("games.linden.klint.breakers.walk")
+local Paving = require("games.linden.klint.breakers.paving")
 local Star = require("games.linden.klint.lanes.star")
 local Landing = require("games.linden.klint.lanes.landing")
 local Span = require("games.linden.klint.lanes.span")
 local Lanes = {lift=Height.lift}
 local abs = math.abs
-for _,b in ipairs(require("games.linden.klint.oldtown").houses) do
-    local p = b.path
-    if p then Height.deck({x=p.x,z=p.z,c=p.cos,s=p.sin},p.w,p.d,p.top) end
-end
+local houses = require("games.linden.klint.oldtown").houses
+local edges = Buckets.new(16)
 local horizon = {x=0,z=0}
 local meshes, solids = Buckets.new(48),Buckets.new(48)
 
+local sections,corners = {},{}
 local function own(p)
     if p.length then
-        Height.deck(p,p.length,p.bridge and 12 or 10,Surface.base)
-        Height.deck(p,p.length,7,Surface.road)
+        sections[#sections+1] = p
     elseif p.apron then
         Height.deck(p,p.apron,7.36,Surface.apronTop)
     elseif p.edge then
+        if p.corner then corners[#corners+1] = p end
         Curb.top(Height,p.a,p.b)
-    elseif not p.walk and not p.star and not p.stop and not p.curves then
-        Height.corner(p.x,p.z)
+        Paving.record(edges,p)
+    elseif p.walk then
+        Paving.record(edges,p)
     end
     meshes:add(p,p.x+24,p.z+24,p.x+24,p.z+24)
 end
 
 -- Grid buckets start at the upper-left corner. Include every cell touched by a rotated railing.
-local function solid(p, dx, dz, w, d, h)
+local function solid(p, dx, dz, w, d, h, bottom)
     local x,z = p.x+dx*p.c+dz*p.s,p.z+dz*p.c-dx*p.s
     local rx,rz = (w*abs(p.c)+d*abs(p.s))/2,(w*abs(p.s)+d*abs(p.c))/2
-    local box = {x=x,y=p.y or 0,z=z,w=w,d=d,h=h,cos=p.c,sin=p.s}
+    local box = {x=x,y=bottom or p.y or 0,z=z,w=w,d=d,h=h,cos=p.c,sin=p.s,volume=bottom~=nil}
     solids:add(box,x-rx+24,z-rz+24,x+rx+24,z+rz+24)
 end
 
@@ -70,17 +72,18 @@ local function section(a,b,street,bridge,index)
     local dx,dz = b.x-a.x,b.z-a.z
     local length = math.sqrt(dx*dx+dz*dz)
     if length == 0 then return end
-    local count = bridge and 2*math.ceil(length/32) or math.ceil(length/22)
+    local count = a.flare and 1 or bridge and 2*math.ceil(length/32) or math.ceil(length/22)
     local style = street and street.style
     for i = 1,count do
         local t = (i-0.5)/count
         local p = {
             x=a.x+dx*t, y=0, z=a.z+dz*t, c=dx/length, s=-dz/length, yaw=math.atan2(-dz,dx),
-            length=length/count, index=index+i, bridge=bridge, span=length, mid=length*(t-0.5),
+            length=length/count, index=index+i, bridge=bridge, flare=a.flare, span=length, mid=length*(t-0.5),
             worn=style == "tenement" or style == "estate" or style == "quay",
         }
         if bridge then
             for side = -1, 1, 2 do solid(p,0,side*5.79,p.length,0.42,1.33) end
+            Span.bases(p,solid)
             if bridge==2 and (i==1 or i==count) then
                 local f = Span.footing
                 local endX = (i==1 and -1 or 1)*p.length/2
@@ -110,10 +113,7 @@ local function section(a,b,street,bridge,index)
 end
 
 for _, lane in ipairs(Roads.lanes) do
-    for i, point in ipairs(lane.points) do
-        if not point.mouth then own({x=point.x,y=0,z=point.z,yaw=0}) end
-        if i > 1 then section(lane.points[i-1],point,lane,nil,i) end
-    end
+    for i=2,#lane.points do section(lane.points[i-1],lane.points[i],lane,nil,i) end
 end
 
 -- Keep the abutments near the actual shoreline so cross streets on land remain open.
@@ -139,9 +139,12 @@ for i, link in ipairs(Plan.links) do
     section(b,link.b,link,nil,0)
 end
 
-require("games.linden.klint.lanes.outline")(own)
+local roads = Roads.build()
+require("games.linden.klint.lanes.outline")(own,roads)
+require("games.linden.klint.lanes.pavement")(roads,sections,corners,Height,own)
 Star.install(Height,own,solid)
-Walk.install(Height,own,solid)
+Walk.install(Height,own,solid,edges)
+Paving.install(edges,Height,houses)
 own(require("games.linden.klint.lanes.points"))
 own({x=58.75,y=0,z=13028,yaw=0,apron=5.5})
 own({x=110.25,y=0,z=13028,yaw=0,apron=7.5})
@@ -172,11 +175,13 @@ function Lanes.draw(g,cell,detail)
             Surface.apron(k,p.apron)
         elseif p.edge then
             Curb.draw(k,p)
+        elseif p.divider then
+            Divider.draw(k,p)
         elseif p.length then
             Surface.draw(k,p)
             if p.bridge then Span.draw(k,p) end
-        else
-            Surface.corner(k)
+        elseif p.faces then
+            for _,face in ipairs(p.faces) do k:tri(unpack(face)) end
         end
     end
 end

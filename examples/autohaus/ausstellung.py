@@ -9,7 +9,7 @@ from raeder import rim
 
 
 def fahrzeugpodest(m):
-    m.slab("navy", (0, 0, .068), (2.782, 5.178, .136), .461)
+    m.slab("navy", (0, 0, .066), (2.782, 5.178, .132), .461)
     m.slab("cream", (0, 0, .157), (2.899, 5.312, .046), .513)
     m.solid("stufe", (0, 0, .09), (2.788, 5.154, .18))
     if m.lod < 2:
@@ -28,7 +28,7 @@ def fahrzeugpodest(m):
 
 def preisaufsteller(m):
     m.slab("navy", (0, 0, .029), (.401, .374, .058), .068)
-    m.box("petrol", (0, 0, .5), (.114, .088, .938))
+    m.box("petrol", (0, 0, .5), (.114, .088, .938), .014)
     z, a = 1.126, radians(29)
     m.slab("navy", (0, 0, z), (.469, .591, .058), .036, turn=(61, 0, 0))
     if m.lod < 2:
@@ -38,12 +38,15 @@ def preisaufsteller(m):
         m.slab("gold", (0, 0, .065), (.356, .316, .015), .051)
         m.box("gold", (0, -.048, .454), (.033, .018, .704))
         m.box("slate", (0, .026, .932), (.18, .155, .157), .032)
+        m.disc("silver", (0, .026, .932), .038, .197, "+x", 20)
 
 
 def prospekt(m):
-    m.box("cream", (0, 0, .145), (.201, .027, .29))
+    m.box("cream", (0, 0, .145), (.201, .027, .29), .002)
     if m.lod == 0:
-        m.box("navy", (-.098, 0, .145), (.011, .031, .282))
+        m.box("navy", (-.098, 0, .145), (.011, .031, .282), .003)
+        for y in (-.009, -.003, .005, .01):
+            m.box("stone", (.1, y, .145), (.002, .001, .281))
     if m.lod < 2:
         m.images["titel"] = brochure()
         m.panel("titel", (0, -.018, .145), .201, .29)
@@ -51,7 +54,7 @@ def prospekt(m):
 
 def prospektstaender(m):
     m.slab("navy", (0, 0, .037), (.632, .406, .074), .062)
-    m.box("petrol", (0, .015, .909), (.528, .069, 1.693))
+    m.box("petrol", (0, .015, .909), (.528, .069, 1.693), .017)
     if m.lod == 2:
         return
     m.images["titel"] = header("PROSPEKTE")
@@ -59,7 +62,7 @@ def prospektstaender(m):
     m.panel("titel", (0, -.054, 1.659), .512, .085)
     for z in (.506, .861, 1.216):
         m.box("cream", (0, -.068, z-.012), (.493, .129, .024))
-        m.box("oak", (0, -.129, z+.029), (.495, .022, .081))
+        m.box("oak", (0, -.129, z+.029), (.495, .022, .081), .005)
         if not m.lod:
             for s in (-1, 1):
                 m.box("gold", (.239*s, -.07, z+.051), (.016, .118, .124))
@@ -86,7 +89,7 @@ def felgendisplay(m):
         x = (j-1)*.674
         if m.lod < 2:
             m.disc("slate", (x, -.054, 1.202), .216, .168, "-y", 24)
-            m.box(finish, (x, -.033, .864), (.383, .133, .107))
+            m.box(finish, (x, -.033, .864), (.383, .133, .107), .011)
         rim(m, (x, -.151 if m.lod < 2 else .021, 1.202), spokes=spokes, paint=finish)
         if not m.lod:
             m.panel("typen", (x, -.108, .864), .35, .0875, row=(j, 3))

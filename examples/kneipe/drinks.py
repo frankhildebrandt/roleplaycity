@@ -1,56 +1,45 @@
 """Serving sizes in metres. The pivot of each drink is on the supporting surface."""
 
-from math import cos, radians, sin
+from math import cos, sin
 
 
-def label(m, paint, r, bottom, top, half_angle):
-    n = m.detail(10, 4, 2)
-    for i in range(n):
-        def point(j, y):
-            a = radians(half_angle * (2 * j / n - 1))
-            return r * sin(a), y, r * cos(a)
-        m.face(paint, [point(i, bottom), point(i + 1, bottom), point(i + 1, top), point(i, top)],
-               [(i / n, 1), ((i + 1) / n, 1), ((i + 1) / n, 0), (i / n, 0)])
-
-
-def bottle(m, dark, lit, paint, cap):
+def bottle(m, dark, paint, cap):
+    """The label, neck foil and edge glints share a seam opposite the guest."""
     if not m.near:
         m.turn(dark, (0, 0, 0), [(0, .04), (.17, .04), (.25, .016)], 5)
         return
-    n = m.detail(14, 8, 5)
-    m.turn([dark, lit, dark, lit], (0, 0, 0),
-           [(0, .032), (.008, .039), (.146, .039), (.182, .017), (.24, .015)], n)
-    m.disk(cap, (0, .246, 0), .018, .012, n)
-    label(m, paint, .0396, .031, .133, 65)
     if m.close:
-        m.disk("gold", (0, .213, 0), .0175, .017, 14)
-        m.disk(dark, (0, .226, 0), .0165, .006, 14)
-        with m.at((0, 0, 0), yaw=76):
-            label(m, "glass", .0395, .026, .137, 3)
-        m.disk(dark, (0, .016, 0), .0395, .004, 14)
+        profile = [(0, .033), (.012, .039), (.136, .039), (.149, .0375),
+                   (.161, .031), (.182, .017), (.24, .015)]
+        m.turn([cap, "gold"], (0, 0, 0),
+               [(.237, .019), (.248, .019), (.252, .016)], 12, top="stamp")
+    else:
+        profile = [(0, .039), (.144, .039), (.181, .017), (.24, .016)]
+        m.disk(cap, (0, .246, 0), .018, .012, 8)
+    m.turn(paint, (0, 0, 0), profile, m.detail(18, 8, 5), wrap=True, top=dark, bottom=dark)
 
 
 def kaigold(m):
-    bottle(m, "brown", "ale", "beer", "honey")
+    bottle(m, "brown", "beer", "honey")
 
 
 def sanddorn(m):
-    bottle(m, "bottle", "green", "soda", "coral")
+    bottle(m, "bottle", "soda", "coral")
 
 
 def roter_priel(m):
-    bottle(m, "shadow", "brown", "dark", "teal")
+    bottle(m, "shadow", "dark", "teal")
 
 
 def pils(m):
     if not m.near:
         m.turn("amber", (0, 0, 0), [(0, .03), (.172, .044)], 6)
         return
-    n = m.detail(16, 8, 6)
+    n = m.detail(24, 8, 6)
     m.turn(["glass", "ice", "ale", "amber", "milk"], (0, 0, 0),
            [(0, .032), (.009, .034), (.018, .031), (.058, .034), (.145, .044), (.17, .044)], n)
     if m.close:
-        m.turn(["pearl", "milk"], (0, 0, 0), [(.168, .045), (.174, .045), (.179, .037)], 16)
+        m.turn(["pearl", "milk"], (0, 0, 0), [(.168, .045), (.174, .045), (.179, .037)], n, top="foam")
         with m.at((0, 0, 0), yaw=47):
             m.rod("ivory", (0, .025, .032), (0, .14, .044), .0017, n=5)
         with m.at((0, .093, .039), pitch=83):
@@ -63,7 +52,7 @@ def wasserglas(m):
         return
     m.turn(["glass", "pearl", "ice", "glass", "milk", "steel"], (0, 0, 0),
            [(0, .031), (.009, .036), (.015, .035), (.084, .041), (.108, .043), (.108, .04), (.093, .038)],
-           m.detail(12, 7, 5))
+           m.detail(24, 7, 5))
     if m.close:
         for i in (-1, 1):
             with m.at((0, 0, 0), yaw=i * 55):
@@ -71,15 +60,16 @@ def wasserglas(m):
 
 
 def bierdeckel(m):
-    n = m.detail(18, 9, 5)
-    m.disk("ivory", (0, .002, 0), .058, .004, n)
+    n = m.detail(32, 9, 5)
     if m.near:
-        m.circle("stamp", (0, .0044, 0), .056, n)
+        m.turn(["ivory", "honey"], (0, 0, 0), [(0, .058), (.003, .058), (.004, .056)], n, top="stamp")
+    else:
+        m.disk("ivory", (0, .002, 0), .058, .004, n)
 
 
 def knabberschale(m):
     m.turn(["night", "teal", "honey", "ivory"], (0, 0, 0),
-           [(0, .063), (.025, .076), (.072, .114), (.074, .106), (.052, .09)])
+           [(0, .063), (.025, .076), (.072, .114), (.074, .106), (.052, .09)], m.detail(32, 10, 6))
     if m.close:
         for i in range(19):
             a, r = i * 2.39, .02 * (i + 1)**.5

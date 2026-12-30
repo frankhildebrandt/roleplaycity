@@ -16,6 +16,7 @@ local Lamps = require("games.linden.scenery.buildings.terrace.lamps")
 local Plots = require("games.linden.scenery.plots")
 local City = require("games.linden.scenery.city")
 local Coast = require("games.linden.scenery.coast")
+local Fixtures = require("games.linden.placements.lamps")
 local Beacon = require("games.linden.scenery.beacon")
 local WaterView = require("games.linden.diving.view")
 local Dives = require("games.linden.scenery.dives")
@@ -32,6 +33,7 @@ local Scenery = {
     fixedLights = true,
     cacheBytes = 128 * 1024 * 1024,
     door = Doors.new, drawDoor = Doors.draw,
+    interior = require("games.linden.klint.hotels.interior"),
     horizon = require("games.linden.scenery.horizon"),
     fixtures = require("games.linden.scenery.fixtures"),
     plumes = require("games.linden.scenery.plumes"),
@@ -44,6 +46,7 @@ local Scenery = {
 
 function Scenery.beacon(renderer, player, climate)
     if player.state and (player.state.depth or 0) > 0 then return WaterView.lamp(renderer, player, climate) end
+    Fixtures.flicker(renderer, climate.seconds)
     Beacon.light(renderer, player, climate)
 end
 
@@ -129,6 +132,7 @@ end
 
 -- Fixed fixtures depend only on the visible cells and the street lighting level.
 function Scenery.lights(renderer, tiles, climate)
+    Fixtures.collectFires(renderer)
     local power = climate and climate.lamps or 0
     if power > 0 then City.lights(function(x, z) streetLamp(renderer, x, z, power) end) end
     for _, tile in pairs(tiles) do

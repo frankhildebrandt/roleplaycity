@@ -6,6 +6,7 @@ from math import cos, sin
 import numpy as np
 from PIL import Image, ImageDraw
 
+from examples.hearth import firebox
 from examples.restaurant.model import take_face
 from finishes import BERRY, BRASS, CHALK, CLAY, GOLD, GREEN, HONEY, INK, LINEN, OAK, ONYX, TIDE, WALNUT, ZINC, stone
 
@@ -39,26 +40,12 @@ def haven():
     return image
 
 
-@cache
-def fire():
-    picture = Image.new("RGB", (192, 96), "#281E22")
-    draw = ImageDraw.Draw(picture)
-    for i in range(11):
-        x = 7+17*i
-        y = int(33+22*sin(i*2.9))
-        draw.polygon(((x-12, 88), (x+6, y+19), (x+1, y), (x+17, y+36), (x+18, 88)), "#CB5129")
-        draw.polygon(((x-7, 86), (x+5, y+20), (x+8, 67), (x+14, 86)), GOLD)
-    for i in range(4):
-        draw.line((14+i*41, 89, 61+i*41, 78-7*(i % 3)), "#573128", 8)
-    return picture
-
-
 def stove(m):
     """The flue centre shares the stack position on the roof."""
     m.solid("stove", (0, 0, .618), (.876, .636, 1.236))
     m.box(ZINC, (0, 0, .026), (1.104, .845, .052), .017)
     m.box(ONYX, (0, 0, .193), (.681, .486, .282), .025)
-    m.framed(INK, (0, 0, .747), (.821, .613, .879), fire, (.609, .459), .033)
+    firebox(m, INK, (0, 0, .747), (.821, .613, .879), (.609, .459), .033)
     m.box(ONYX, (0, 0, 1.228), (.889, .661, .083), .024)
     m.disc(ONYX, (0, 0, 2.09), .116, 1.636, sides=18)
     if m.near:
@@ -77,7 +64,7 @@ def fireplace(m):
     m.solid("screen", (0, .211, 1.968), (2.637, .167, 2.212))
     m.box(WALNUT, (0, .235, 1.967), (2.635, .124, 2.21))
     m.box(INK, (0, .024, .106), (2.669, .454, .212))
-    m.framed(ONYX, (0, -.024, .503), (2.782, .526, .582), fire, (1.727, .357), .022)
+    firebox(m, ONYX, (0, -.024, .503), (2.782, .526, .582), (1.727, .357), .022)
     m.top(m.box(LINEN, (0, -.014, .828), (2.866, .606, .068), .014), stone)
     m.framed(ONYX, (0, .052, 1.956), (1.952, .144, 1.127), haven, (1.866, 1.047), .015)
     if m.near:
@@ -104,6 +91,6 @@ def braided():
 
 
 def rug(m):
-    pad = m.disc(CLAY, (0, 0, .004), 1.457, .008, sides=52)
+    pad = m.disc(CLAY, (0, 0, .004), 1.457, .008, sides=104)
     take_face(pad, 2, -1)
     m.top(pad, braided)
