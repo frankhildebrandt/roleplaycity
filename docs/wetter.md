@@ -65,7 +65,7 @@ Mit der Voreinstellung regnet es in Lindenholm in etwa einem Viertel der Zeit un
 
 Hinter einem Schauer bleibt die Straße nass und trocknet in vier Minuten. Wer ihm im Auto entkommt, fährt aus dem Regen auf nassen und dann auf trockenen Asphalt. Nasse Kleidung, Wind und Seitenwind richten sich nach dem Ort der Figur oder des Autos.
 
-Einen Schauer siehst du kommen: Unter seiner dunklen Wolke hängt ein Regenvorhang, Nebelbänke liegen über dem Wasser, und nass ist die Straße nur dort, wo es geregnet hat. Mit **O → Welt → Wetter in der Ferne: Aus** gilt überall im Bild das Wetter am eigenen Standort. Wie das gezeichnet wird, steht unter [Grafik](grafik.md#wetter-in-der-ferne). Der Seegang richtet sich weiterhin nach dem Standort.
+Einen Schauer siehst du kommen: Unter seiner dunklen Wolke hängt ein Regenvorhang, Nebelbänke liegen über dem Wasser, und nass ist die Straße nur dort, wo es geregnet hat. Mit **O → Welt → Wetter in der Ferne: Aus** gilt überall im Bild das Wetter am eigenen Standort. Wie das gezeichnet wird, steht unter [Grafik](grafik.md#wetter-in-der-ferne). Nur die Höhe der Wellen bleibt auch dann für alle gleich, Farbe und Schaum des Wassers folgen dem eigenen Standort.
 
 ![Links ein Schauer vor dem Oststrand, rechts der Rand eines Schauers über einer Straße, die weiter hinten trocken ist](wetter/ferne.jpg)
 
@@ -133,17 +133,25 @@ env:setWeather("auto", 60)
 
 ## Wellen und Strand
 
-Der Seegang folgt dem Wetter. Bei Sonne läuft eine flache Dünung ein, Wolken und Regen bringen höhere Windwellen, Schaumkronen und Gischt. Weil die Dünung auch von der Nässe abhängt, klingt sie nach dem Regen erst allmählich ab. Auf dem Sand läuft jede Welle unterschiedlich weit auf und fließt zurück. Der nasse Streifen trocknet über die nächsten Wellen.
+Der Seegang folgt dem Wetter an der jeweiligen Stelle im Wasser. Unter einer Gewitterzelle ist die See rau, zwei Kilometer weiter läuft sie ruhig, und dazwischen geht beides ohne Kante ineinander über. Bei Sonne läuft eine flache Dünung ein, Wolken und Regen bringen höhere Windwellen, Schaumkronen und Gischt. Weil die Dünung auch von der Nässe abhängt, klingt sie nach dem Regen erst allmählich ab. Auf dem Sand läuft jede Welle unterschiedlich weit auf und fließt zurück. Der nasse Streifen trocknet über die nächsten Wellen.
 
 | Oststrand bei Sonne | Dieselbe Stelle bei Regen |
 | --- | --- |
 | ![Brandung und nasser Sand bei Sonne](wetter/brandung.png) | ![Hoher Seegang mit Schaum bei Regen](wetter/brandung-regen.png) |
 
-Alle Wellen berechnet der Shader aus der gemeinsamen Uhr, dem Ort und den ersten vier Wetterwerten. Alle Spieler sehen dieselbe Welle, ohne dass der Server etwas zusätzlich überträgt. Die Wellenformen stehen in [sea_waves.glsl](../shaders/sea_waves.glsl), das Auflaufen auf den Sand in [swash.glsl](../shaders/swash.glsl) und die Wasserfarbe in [sea.glsl](../shaders/sea.glsl).
+Alle Wellen berechnet der Shader aus der gemeinsamen Uhr, dem Ort und den ersten vier Wetterwerten an diesem Ort. Alle Spieler sehen dieselbe Welle gleich hoch, egal wo sie stehen und welche Grafikstufe sie gewählt haben. Der Server überträgt dafür nichts zusätzlich. [waves.lua](../games/linden/diving/waves.lua) rechnet für Schwimmer, Bojen und Boote mit denselben Formeln. Die Wellenformen stehen in [sea_waves.glsl](../shaders/sea_waves.glsl), das Auflaufen auf den Sand in [swash.glsl](../shaders/swash.glsl) und die Wasserfarbe in [sea.glsl](../shaders/sea.glsl).
 
 [exposure.lua](../games/linden/island/exposure.lua) legt fest, wie viel Seegang eine Stelle erreicht. An der offenen Küste ist der Wert 1, in den beiden Häfen und am Silbersee höchstens 0,2. Buchten liegen dazwischen. [sea.lua](../games/linden/scenery/sea.lua) legt das Wasser auf dasselbe Raster wie das Gelände. Nur unbebauter Boden bis 80 cm über dem Meer kann nass werden. Der Test `sea` prüft, dass dort kein Haus und kein Ankunftspunkt steht.
 
-Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am Ufer stehen, und die Boote an den Anlegern schaukeln nicht.
+Die Wellen sind reine Darstellung. Spieler und Fahrzeuge bleiben wie bisher am Ufer stehen.
+
+### Boote an den Anlegern
+
+Die Boote am West- und Südhafen heben, senken und neigen sich mit den Wellen, ihre Leinen gehen mit. [moorings.lua](../games/linden/scenery/coast/moorings.lua) liest dafür einmal je Bild die Wasserhöhe an Bug, Heck und beiden Seiten. Im geschützten Hafen sind das bei Sonne 3 cm Hub und bei Regen oder Gewitter 9 cm mit knapp einem Grad Neigung. An der offenen Küste hebt dieselbe Rechnung ein Boot im Gewitter um mehr als einen Meter. Der feste Körper für Spieler und Kamera bleibt an seinem Platz.
+
+Die Fähren zwischen Südhafen und Klint liegen still, weil ihr Rumpf zusammen mit der festen Rampe gezeichnet wird. Übungsboot und Beiboot liegen an Land.
+
+Das Wetter je Stelle und die beiden Boote haben keinen eigenen Schalter, weil sich ihre Kosten nicht messen lassen. Auf einem Mac mit Apple M5 Pro (Metal, 1920 × 1200, Szenen Westhafen, Oststrand und offene See) lag die Bildzeit ohne Wetterzellen im Wasser bei 10,50, 10,06 und 10,65 ms, mit neun Zellen bei 10,45, 10,15 und 10,55 ms. Der Median aus je 260 abwechselnd gemessenen Bildpaaren unterscheidet sich um höchstens 0,06 ms. Mit und ohne Boot im Westhafen lag der Unterschied mit 0,2 ms unter dem Rauschen der Messung.
 
 ## Darstellung und Prüfung
 
@@ -163,6 +171,8 @@ Die [Regenberechnung](../games/linden/scenery/rain.lua) sucht über jedem Tropfe
 ./build/roleplaycity check3d rainbow
 ./build/roleplaycity test sea
 ./build/roleplaycity check3d sea
+./build/roleplaycity test swell
+./build/roleplaycity check3d swell
 ```
 
 Unter Windows verwende `.\build\Release\roleplaycity.exe`. Die Grafikprüfung schreibt 16 Aufnahmen unter `build/wetter-*.png`, darunter Tageslicht, Dämmerung, Regen, Nebel am Pass, eine geschützte Innenansicht und beide Geräte. Sie prüft auch die Winkel beider Zeiger der Fassadenuhr um 16:45 Uhr. Die lokale Bauansicht arbeitet mit einer festen Nachmittagsbeleuchtung.

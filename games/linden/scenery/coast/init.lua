@@ -5,13 +5,14 @@ local Frame = require("games.linden.scenery.coast.frame")
 local Quay = require("games.linden.scenery.coast.quay")
 local Beach = require("games.linden.scenery.coast.beach")
 local Pier = require("games.linden.scenery.coast.pier")
-local boat = require("games.linden.scenery.coast.boat")
+local Moorings = require("games.linden.scenery.coast.moorings")
 local Dives = require("games.linden.scenery.dives")
 local Coast = {}
 local cells = Buckets.new(48)
 local east, north, west = math.pi / 2, math.pi, -math.pi / 2
 
--- Index every cell touched by the footprint. Only the cell containing the centre draws it.
+-- Index every cell touched by the footprint. Only the cell containing the centre draws it. A boat rides on the waves,
+-- so it is no part of the scenery and has only its solid footprint here.
 local function add(draw, x, z, yaw, w, d, h, color, y)
     if yaw == east or yaw == west then w, d = d, w end
     local site = {
@@ -25,7 +26,7 @@ end
 local function landing(port, x, z, signX, signZ, yaw, color)
     add(Pier.deck, x, z, yaw, 3.7, 23, 2.45, color, Terrain.sea)
     local u, v = x + 4.8 * math.cos(yaw) - 3 * math.sin(yaw), z - 4.8 * math.sin(yaw) - 3 * math.cos(yaw)
-    add(boat, u, v, yaw, 3.9, 10.4, 3.4, color, Terrain.sea)
+    Moorings[#Moorings + 1] = add(nil, u, v, yaw, 3.9, 10.4, 3.4, color, Terrain.sea)
     local board = add(Quay.board, signX, signZ, yaw, 3.9, 0.28, 2.72)
     board.title, board.route = port.name, port.target
 end
@@ -74,7 +75,7 @@ function Coast.populate(cell)
     for _, site in ipairs(list) do
         cell.solids[#cell.solids + 1] = site
         local x, z = site.x - cell.x, site.z - cell.z
-        if x >= -24 and x < 24 and z >= -24 and z < 24 then
+        if site.draw and x >= -24 and x < 24 and z >= -24 and z < 24 then
             cell.coast = cell.coast or {}
             cell.coast[#cell.coast + 1] = site
         end

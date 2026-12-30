@@ -46,6 +46,8 @@ struct Frame
     float4 afterglow;
     float4 front[24];
     float4 contact[64];
+    float4 seaWeather;
+    int seaFronts;
     float rainbow;
 };
 

@@ -25,7 +25,7 @@ float seaFoam(Surf surf, vec3 open, vec2 state, float offshore, float exposure) 
 
 // Looking down shows the bed or the tinted depth, looking across shows the sky.
 vec3 seaColor(vec3 v, float dist) {
-    vec2 inland = 2.0 * tint.rg - 1.0, state = seaState();
+    vec2 inland = 2.0 * tint.rg - 1.0, state = seaState(weather);
     float exposure = tint.b, offshore = max(-uv.x, 0.0), depth = max(position.y - uv.y, 0.0);
     float pixel = max(length(stepX.xz), length(stepY.xz)), share = exposure * openShare(offshore);
     vec3 open = openWaves(position.xz, state, pixel);

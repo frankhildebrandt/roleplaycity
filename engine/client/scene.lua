@@ -22,6 +22,7 @@ function Scene.new(world, style, fonts, loading)
         tiles = Tiles.new(world.grid, style.scenery), door = style.scenery.door and style.scenery.door(), avatars = {},
         marks = style.scenery.marks and style.scenery.marks.new(),
         wake = style.scenery.wake and style.scenery.wake.new(),
+        moorings = style.scenery.moorings and style.scenery.moorings.new(),
         shadows = Shadows.new(style.shadowSize),
         lawns = style.scenery.lawn and Lawns.new(style.scenery.lawn),
         mirrors = world.objects and style.scenery.mirrors and Mirrors.new(style.scenery.mirrors),
@@ -136,6 +137,7 @@ function Scene:scenery(player, camera, reach)
     end
     if self.objects then self.objects:draw(renderer, camera, reach) end
     if self.interior then self.interior:draw(renderer) end
+    if self.moorings then self.moorings:draw(renderer) end
     if self.horizon then self.horizon:draw(renderer, camera, reach) end
 end
 
@@ -264,9 +266,10 @@ function Scene:render(player, actors, camera, time, guides)
         renderer:atmosphere(solar[1], solar[2], solar[3], climate.lamps, unpack(climate.weather))
         local mood = style.mood and self.graphics and self.graphics.moods and style.mood(climate)
         if mood then renderer:mood(mood) end
-        if climate.cells and style.fronts and self.graphics and self.graphics.fronts then
-            renderer:fronts(climate.base, style.fronts(climate, camera.eye.x, camera.eye.z))
-            if self.graphics.rainbow then renderer:rainbow(style.rainbow(climate)) end
+        if climate.cells and style.fronts then
+            local distant = self.graphics and self.graphics.fronts or false
+            renderer:fronts(climate.base, style.fronts(climate, camera.eye.x, camera.eye.z), distant)
+            if distant and self.graphics.rainbow then renderer:rainbow(style.rainbow(climate)) end
         end
         if style.lightning then renderer:lightning(style.lightning(climate, player.x, player.z, self.graphics and self.graphics.dim)) end
     end
@@ -276,6 +279,7 @@ function Scene:render(player, actors, camera, time, guides)
         self.appliedSight = distance
     end
     if climate and style.look then renderer:grade(style.look(climate, player.x, player.z, camera)) end
+    if self.moorings then self.moorings:update(climate, camera.eye, 48 * (self.tiles.radius or 0), self.lod or 1) end
     self:lights(climate)
     if self.interior then self.interior:lights(renderer) end
     self:steam()

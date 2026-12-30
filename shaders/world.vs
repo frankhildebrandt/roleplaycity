@@ -47,10 +47,11 @@ vec4 spray() {
     float seed = fract(0.6180 * floor(vertexTexCoord2.y)), exposure = fract(vertexTexCoord2.y);
     float offshore = -vertexTexCoord2.x;
     vec3 point = vertexPosition;
-    Surf surf = shoreWave(point.xz, offshore, surfPower(seaState().x, exposure));
+    vec2 state = seaState(weatherAtSea(point.xz));
+    Surf surf = shoreWave(point.xz, offshore, surfPower(state.x, exposure));
     float age = (surf.phase - surf.front * (0.45 + 0.5 * seed)) / (0.06 + 0.06 * seed);
     if (age <= 0.0 || age >= 1.0) return vec4(point - origin, 0.0);
-    float power = surf.broken * seaState().y;
+    float power = surf.broken * state.y;
     point.y += surf.height + power * (0.15 + (0.8 + 1.8 * seed) * age * (1.0 - age) * 2.0);
     vec2 lateral = eye.xz - point.xz;
     vec2 right = vec2(lateral.y, -lateral.x) / max(length(lateral), 0.05);

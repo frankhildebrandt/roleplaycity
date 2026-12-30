@@ -26,20 +26,34 @@ float frontMoisture(vec4 spot, vec4 way, vec2 from, float distance) {
            withinFront(nearest / spot.z).y;
 }
 
-// From here on "weather" and "thunder" describe this place instead of the one of the viewer.
-void visitWeather(vec2 place) {
-    if (frontCount == 0) return;
-    weather = baseWeather;
-    thunder = baseThunder;
-    for (int i = 0; i < frontCount; ++i) {
+// Raise the values of a place to those of the first cells in the list.
+void crossCells(int count, vec2 place, inout vec4 air, inout float storms) {
+    for (int i = 0; i < count; ++i) {
         vec4 spot = front[3 * i], way = front[3 * i + 1];
         vec2 from = place - spot.xy;
         float distance = length(from);
         if (distance > 1.6 * spot.z + DRYING * length(way.xy)) continue;
         vec4 share = front[3 * i + 2] * withinFront(distance / spot.z);
-        weather = max(weather, vec4(share.xyz, frontMoisture(spot, way, from, distance)));
-        thunder = max(thunder, share.w);
+        air = max(air, vec4(share.xyz, frontMoisture(spot, way, from, distance)));
+        storms = max(storms, share.w);
     }
+}
+
+// From here on "weather" and "thunder" describe this place instead of the one of the viewer.
+void visitWeather(vec2 place) {
+    if (frontCount == 0) return;
+    weather = baseWeather;
+    thunder = baseThunder;
+    crossCells(frontCount, place, weather, thunder);
+}
+
+// The weather that raises the waves. It ignores the choice of the viewer, so they are equally high for everybody.
+// Every vertex passes all cells. Pixels take their colour and foam from visitWeather(), which has already done so.
+vec4 weatherAtSea(vec2 place) {
+    vec4 air = seaWeather;
+    float storms = 0.0;
+    crossCells(seaFronts, place, air, storms);
+    return air;
 }
 
 // How much rain and fog a view crosses on its way, in metres of their full strength. A cell thins out from its middle

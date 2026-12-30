@@ -20,7 +20,7 @@ flat out float amount;
 // Tell whether a wave has run over the mark since it is there. Half a cycle after its start each one is at its highest.
 bool washed(vec3 place, float above, float exposure, float age) {
     if (exposure <= 0.0) return false;
-    float cycle = surfCycle(place.xz, 0.0), number = floor(cycle), top = surfTop(exposure);
+    float cycle = surfCycle(place.xz, 0.0), number = floor(cycle), top = surfTop(weatherAtSea(place.xz), exposure);
     int waves = int(min(age / SURF_PERIOD + 1.0, 12.0));
     vec3 cloud;
     cloud.x = textureLod(noiseMap, fract(place.xz * 0.013), 0.0).a;

@@ -46,14 +46,16 @@ struct Frame {
     Vector4 duskGlow{0.55f, 0.16f, 0.03f, 0}, afterglow;
     std::array<Vector4, 3 * frontLimit> front;
     alignas(sizeof(Vector4)) std::array<Vector4, 2 * contactLimit> contact;
-    alignas(sizeof(Vector4)) float rainbow;
+    alignas(sizeof(Vector4)) Vector4 seaWeather;
+    int seaFronts;
+    float rainbow;
 
     // Without weather fronts every place shares the weather of the viewer.
     void setWeather(Vector4 here, float thunder) {
-        weather = baseWeather = here;
+        weather = baseWeather = seaWeather = here;
         storm = {0, 0, 0, thunder};
         baseThunder = thunder;
-        frontCount = 0;
+        frontCount = seaFronts = 0;
         rainbow = 0;
         setMood({0.55f, 0.16f, 0.03f, 0}, {}, 0);
     }
@@ -63,12 +65,16 @@ struct Frame {
         afterglow = after;
         ripples = flakes;
     }
-    // The weather between the fronts and twelve numbers for each one of them.
-    void setFronts(Vector4 between, float thunder, std::span<const float> numbers) {
+    // The weather between the fronts and twelve numbers for each one of them. They always shape the sea, and the rest
+    // of the picture only when it shows them.
+    void setFronts(Vector4 between, float thunder, std::span<const float> numbers, bool shown) {
+        seaWeather = between;
+        seaFronts = int(std::min(numbers.size(), front.size() * 4) / 12);
+        std::memcpy(front.data(), numbers.data(), seaFronts * 12 * sizeof(float));
+        if (!shown) return;
         baseWeather = between;
         baseThunder = thunder;
-        frontCount = int(std::min(numbers.size(), front.size() * 4) / 12);
-        std::memcpy(front.data(), numbers.data(), frontCount * 12 * sizeof(float));
+        frontCount = seaFronts;
     }
 };
 static_assert(offsetof(Frame, contact) % sizeof(Vector4) == 0 && sizeof(Frame) % sizeof(Vector4) == 0);

@@ -131,7 +131,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               cape
               baudi_haus baudi_hof baudi_markt mode_haus mode_salon friseur characters settings hair hair_picker beards
               hair_motion wetness prop_catalog gestures
-              avenue_crowns sea gardens alleys influence summer
+              avenue_crowns sea swell gardens alleys influence summer
               neighbours collection klint_fashion klint_outer
               outfit_layers separates wardrobe_fit workwear
               stege swimwear diving

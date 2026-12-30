@@ -208,8 +208,8 @@ class Renderer {
         scene().frame.setWeather({clouds, rain, fog, wetness}, storm.value_or(0));
     }
     // Let the weather differ from place to place, once per frame after atmosphere().
-    void fronts(const Vector4& between, float thunder, std::span<const float> numbers) {
-        scene().frame.setFronts(between, thunder, numbers);
+    void fronts(const Vector4& between, float thunder, std::span<const float> numbers, bool shown) {
+        scene().frame.setFronts(between, thunder, numbers, shown);
     }
     // Let the sun draw a bow into the rain of the fronts, once per frame after atmosphere().
     void rainbow(float strength) { scene().frame.rainbow = strength; }

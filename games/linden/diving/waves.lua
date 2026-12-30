@@ -1,6 +1,7 @@
 local Terrain = require("games.linden.island.terrain")
 local shore = require("games.linden.island.shore")
 local exposure = require("games.linden.island.exposure")
+local Cells = require("games.linden.environment.cells")
 local min, max, sin, cos, sqrt = math.min, math.max, math.sin, math.cos, math.sqrt
 
 -- The near-field height terms of sea_waves.glsl, without the lighting derivatives.
@@ -29,10 +30,11 @@ local function surf(x, z, t, d, power)
     return height*(u*u*(3-2*u))^2 - 0.3*mean
 end
 
--- Interpolate the same three vertices as the water grid. Physics uses the stable still level.
+-- Interpolate the same three vertices as the water grid. The weather of the place hardly differs between them.
+-- Physics uses the stable still level.
 return function(x, z, climate)
     if not climate then return 0 end
-    local w, t = climate.weather, climate.seconds
+    local w, t = Cells.at(climate, x, z), climate.seconds
     local swell = min(1, 0.33 + 0.20*w[1] + 0.32*w[2] + 0.15*w[4])
     local wind = min(1, 0.13 + 0.34*w[1]*(1 - 0.65*w[3]) + 0.64*w[2])
     return Terrain.interpolate(x, z, function(u, v)

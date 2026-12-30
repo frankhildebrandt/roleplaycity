@@ -42,6 +42,8 @@ layout(std140) uniform Frame {
     vec4 front[24];         // three per cell: place, radius, seconds since its birth; drift, seconds since its rain
                             // stopped, wetness; clouds, rain, fog, thunder
     vec4 contact[64];
+    vec4 seaWeather;        // like baseWeather, also when all places in the picture share the weather of the viewer
+    int seaFronts;          // cells that roughen the sea, the same for everyone
     float rainbow;          // strength of the bow that sunlight draws into distant rain
 };
 

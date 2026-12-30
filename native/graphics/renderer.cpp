@@ -144,8 +144,8 @@ class Renderer {
         frame.skySun = {x, y, z, lampsOn};
         frame.setWeather({clouds, rain, fog, wetness}, storm.value_or(0));
     }
-    void fronts(const Vector4& between, float thunder, std::span<const float> numbers) {
-        frame.setFronts(between, thunder, numbers);
+    void fronts(const Vector4& between, float thunder, std::span<const float> numbers, bool shown) {
+        frame.setFronts(between, thunder, numbers, shown);
     }
     void rainbow(float strength) { frame.rainbow = strength; }
     void mood(const Vector4& glow, const Vector4& after, float ripples) { frame.setMood(glow, after, ripples); }

@@ -428,7 +428,7 @@ Mit **O → Welt → Wetter in der Ferne** hat jede Stelle im Bild ihr eigenes [
 - **Wolken** richten sich nach dem Ort unter ihnen. Rauschen franst den Rand einer Front aus.
 - **Regenvorhänge und Nebelbänke** entstehen aus der Strecke, die der Blick durch die Zelle zurücklegt. Diese Strecke lässt sich direkt berechnen, ohne schrittweise durch die Luft zu gehen. Sonne und Mond verschwimmen dahinter. Gegenüber der Sonne steht darin ein [Regenbogen](wetter.md#regenbogen).
 
-Ohne Zellen oder ohne den Schalter bleibt das Bild wie zuvor. Seegang und Wind folgen dem Wetter am eigenen Standort.
+Ohne Zellen oder ohne den Schalter bleibt das Bild wie zuvor. Der Wind folgt dem Wetter am eigenen Standort. Die Höhe der [Wellen](wetter.md#wellen-und-strand) richtet sich auch ohne den Schalter nach dem Wetter über dem Wasser. `weatherAtSea(place)` in [fronts.glsl](../shaders/fronts.glsl) rechnet es an jedem Eckpunkt des Wassers aus. Farbe und Schaum nehmen das Wetter, das der Bildpunkt schon kennt.
 
 ## Haut, Stoff und Augen
 
