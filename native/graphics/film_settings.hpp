@@ -26,6 +26,8 @@ struct FilmSettings {
     bool penumbra = false;     // sun shadows get softer away from what casts them
     bool windows = false;      // lit windows light the pavement, cars and people in front of them
 
+    bool raindrops = false;    // rain leaves drops on clear panes
+
     bool highlights = false;   // lamps and glints go beyond white on a display that can show it, needs hdr
 
     bool fineBloom = false;    // start the bloom at half the size of the scene
@@ -35,7 +37,8 @@ struct FilmSettings {
     FilmSettings resolved() const {
         return {hdr, hdr && bloom, hdr && grading, hdr && shafts, emission, polish, hdr && occlusion, clouds,
                 scatter, hdr && bounce, hdr && mirrors, hdr && skyline, hdr && steam, hdr && iris, hdr && billows,
-                hdr && sunrays, relief, hdr && tracks, hdr && chipped, penumbra, windows, hdr && highlights, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
+                hdr && sunrays, relief, hdr && tracks, hdr && chipped, penumbra, windows, raindrops,
+                hdr && highlights, hdr && bloom && fineBloom, hdr && shafts && fineShafts};
     }
     // Share of the sun that a thick cloud takes away.
     float cloudShade() const { return clouds ? 0.74f : 0.0f; }

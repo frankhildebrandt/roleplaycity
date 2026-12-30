@@ -55,7 +55,7 @@ end
 local lacquer, inside = {0.75, 0.90}, {0.20, 0.30}
 shot(0, 0)
 local clean = shot(0, 0)
-local wet, driving = shot(1, 0), shot(1, 0, 1)
+local wet, driving = shot(1, 0), shot(1, 0, 0.99)
 local water, drops = change(clean, wet, lacquer[1], lacquer[2], 0.3, 0.7)
 local cabin = change(clean, wet, inside[1], inside[2], 0.3, 0.7)
 print(("rain changes lacquer by %.1f on %.0f %% of it, the cabin by %.2f"):format(water, 100 * drops, cabin))
@@ -80,7 +80,7 @@ print(("lettering keeps %.0f of %.0f steps"):format(contrast(dirty), contrast(cl
 assert(contrast(dirty) > 0.45 * contrast(clean) and contrast(clean) > 60)
 
 -- From afar single drops are gone. Between two moments nothing flickers.
-local _, restless = change(shot(1, 0.6, 1, 3, 30), shot(1, 0.6, 1, 3.2, 30), 0.4, 0.6, 0.4, 0.6)
+local _, restless = change(shot(1, 0.6, 0.99, 3, 30), shot(1, 0.6, 0.99, 3.2, 30), 0.4, 0.6, 0.4, 0.6)
 print(("%.3f %% of the picture change from afar"):format(100 * restless))
 assert(restless < 0.001)
 print("PASS bodywork")

@@ -240,7 +240,7 @@ assert(Presets.index(low50) == 1 and low50.grass == 1 and low50.tracks == 1 and 
 local ultra45 = "U54432421131332423276767942142223222"
 local migrated = Options.read(ultra45)
 assert(Presets.index(migrated) == 4 and migrated.voice == 3 and migrated.spatial == 2)
-assert(Options.pack(migrated) == ultra45 .. "222222222219922222222")
+assert(Options.pack(migrated) == ultra45 .. "2222222222199222222222")
 local code = ultra45
 for _, effect in ipairs({"mirrors", "skyline", "steam", "iris", "billows"}) do
     local v = Options.read(code)
@@ -350,6 +350,11 @@ local beforeMilky = Options.read(Options.pack(beforeRainbow):sub(1, 56))
 assert(beforeMilky.rainbow == 1 and Options.graphics(beforeMilky).milkyway)
 beforeMilky.milkyway = 1
 assert(not Options.graphics(Options.read(Options.pack(beforeMilky))).milkyway and low50.milkyway == 1)
+-- And the drops on the panes.
+local beforeDrops = Options.read(Options.pack(beforeMilky):sub(1, 57))
+assert(beforeDrops.milkyway == 1 and Options.graphics(beforeDrops).film.raindrops)
+beforeDrops.raindrops = 1
+assert(not Options.graphics(Options.read(Options.pack(beforeDrops))).film.raindrops and low50.raindrops == 1)
 step("L")
 step(key.escape)
 assert(client.quit and not voice.mic)

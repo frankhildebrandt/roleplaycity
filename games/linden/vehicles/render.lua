@@ -4,6 +4,7 @@ local Lights = require("games.linden.vehicles.lights")
 local Wheels = require("games.linden.vehicles.wheels")
 local Moisture = require("games.linden.vehicles.moisture")
 local Snowy = require("games.linden.vehicles.snowy")
+local Wipers = require("games.linden.vehicles.wipers")
 local body = require("games.linden.vehicles.body")
 local parking = require("games.linden.vehicles.parking")
 local plates = require("games.linden.vehicles.plates")
@@ -50,6 +51,7 @@ local function shell(g, car, level, fit, paint, accent, trim, separate)
     if spec.cycle then return end
     if level ~= 0 and not separate then Wheels.fixed(g, level == 2, spec, trim) end
     if level == 0 and spec ~= Chassis then Interior.dials(g, spec) end
+    if level == 0 then Wipers.fit(g) end
     Custom.finish(g, spec, level, fit.wrap+1, fit.service+1, trim or 0xe7dcb7)
 end
 
@@ -83,13 +85,16 @@ local function dry(renderer, look)
     if look then renderer:weathered(0, 0, 0) end
 end
 
--- Below zero the water tells how much of the snow has gone.
+-- Below zero the water tells how much of the snow has gone. Without rain and dirt on the body, dirt below zero leaves
+-- the drops to the panes.
 local function condition(fleet, car, grime)
     local climate = fleet.world.environment
     local snow = climate and (climate.snow or 0) > 0
-    if not grime and not snow then return end
-    return {wet = snow and -Snowy.bare(fleet.world, car) or Moisture.advance(fleet.world, car), dirt = grime and car.dirt or 0,
-            speed = car.spec.cycle and -0.5 or math.min(1, math.abs(car.speed) / 14)}
+    local clock, count = Wipers.advance(fleet.world, car)
+    local speed = math.min(0.99, math.abs(car.speed) / 14)
+    return {wet = snow and -Snowy.bare(fleet.world, car) or Moisture.advance(fleet.world, car),
+            dirt = grime and car.dirt or -1, wipers = clock,
+            speed = car.spec.cycle and -0.5 or Wipers.packed(clock, count) + speed}
 end
 
 local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
@@ -137,6 +142,7 @@ local function draw(fleet, renderer, cache, car, level, shadow, distance2, look)
         cache.plates = cache.plates or {}
         cache.plates[car.id] = cache.plates[car.id] or build(plates, car.id, spec)
         renderer:draw(cache.plates[car.id], car.x, height, car.z, car.yaw, pitch, roll)
+        Wipers.draw(renderer, parts, lod.hull, car, pitch, roll, look and look.wipers or Wipers.longest)
     end
     if distance2 < 5^2 then
         cache.needle = cache.needle or build(Interior.needle)

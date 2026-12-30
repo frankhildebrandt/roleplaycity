@@ -131,7 +131,7 @@ g:box(0, 1.5, 0, 5.8, 2.1, 0.012, Materials.pane + 0xffffff)
 - An Gegenständen in der Hand und in GLB-Modellen gibt es das Material nicht. Die OpenGL-Referenz lässt Scheiben weg.
 - Drei Schaufenster in Klint kosteten bei 2.560 × 1.600 Pixeln 0,2 bis 0,4 ms, am meisten formatfüllend aus einem Laden mit Lampen.
 
-**Fahrzeuge** haben getönte Scheiben aus [glass.lua](../games/linden/vehicles/glass.lua). Jede Fläche zeigt nur nach außen, am Steuer liegt deshalb nichts vor dem Blick auf die Straße. Ab der dritten Detailstufe ist das Glas deckend. Zwanzig geparkte Autos kosteten mit Scheiben bis zu 0,15 ms mehr.
+**Fahrzeuge** haben getönte Scheiben aus [glass.lua](../games/linden/vehicles/glass.lua). Jede Fläche zeigt nur nach außen, am Steuer liegen deshalb nur [Regentropfen](#regen-auf-scheiben) vor dem Blick auf die Straße. Ab der dritten Detailstufe ist das Glas deckend. Zwanzig geparkte Autos kosteten mit Scheiben bis zu 0,15 ms mehr.
 
 **Haustüren** aus [doors.lua](../games/linden/scenery/doors.lua) und Fenster begehbarer Häuser können klares Glas haben. Die Waschräume und WC-Kabinen am Flughafen behalten durchgehende, undurchsichtige Türfüllungen. In der Klinik schützt Folie die Umkleide und die Patientenzimmer vor Einblicken. [openings.lua](../games/linden/scenery/openings.lua) findet die Fenster in den Kollisionskörpern: eine Öffnung in der Außenwand mit Brüstung, Sturz und Seiten. Ein neues Haus braucht dafür nur einen Eintrag in [eingangstueren.lua](../games/linden/placements/eingangstueren.lua). Läuft der Kollisionskörper durchgehend über das Fenster, gehört die Scheibe in [panes_by_hand.lua](../games/linden/scenery/panes_by_hand.lua). Dort stehen auch Obergeschosse ohne eigenen Eingang. Die Front des Autohauses kostete formatfüllend bei 2.560 × 1.600 Pixeln 0,6 ms.
 
@@ -383,6 +383,28 @@ Die Muster hängen am Ort auf der Karosserie und an der gemeinsamen Uhr, deshalb
 
 Gemessen bei 2.560 × 1.600 Pixeln mit stark gedrosselter GPU, abwechselnd mit und ohne den Effekt: Ein nasses Auto direkt vor der Kamera (`auto-nachtregen`) erhöhte die Bildzeit von 82,8 auf 87,2 ms, also um gut 5 Prozent. Am Tag (`lack-tag`) waren es 41,7 statt 40,2 ms. Trockene, saubere Fahrzeuge überspringen die Rechnung.
 
+### Regen auf Scheiben
+
+![Der Blick vom Fahrersitz im Regen, die Wischer haben ihr Feld gerade frei gemacht](wetter/scheiben.jpg)
+
+Mit **O → Welt → Regen auf Scheiben** liegen Tropfen auf klarem Glas. Sie zeigen die Umgebung dahinter auf dem Kopf und glitzern vor Lampen und Sonne. Im Stand laufen sie nach unten, bei Fahrt nach hinten und über die Frontscheibe nach oben. [pane_rain.glsl](../shaders/pane_rain.glsl) malt sie auf die vorhandene Scheibe:
+
+- **Fahrzeuge** bringen ihre [Nässe](unfallschaeden.md#schmutz-und-nässe) mit. Unter einem Dach kommt nichts Neues dazu, liegende Tropfen trocknen weg. Nur nasse Fahrzeugscheiben zeichnet der Renderer von beiden Seiten, damit auch der Fahrer die Tropfen sieht.
+- **Schaufenster, Türen und Fenster** werden nur nass, wo gerade Regen hinfällt. Unter Vordach und Markise bleiben sie trocken. Das liest der Shader aus dem Himmelslicht, ein neues Haus braucht dafür nichts.
+- Mit HDR und **Glas und Lack spiegeln** zeigen die Tropfen das letzte Bild, sonst Himmel und Boden.
+- Ab 14 m entfällt der Effekt, einzelne Tropfen blenden schon vorher aus. So flimmern ferne Scheiben nicht.
+
+**Scheibenwischer** aus [wipers.lua](../games/linden/vehicles/wipers.lua) haben alle elf Fahrzeuge mit Frontscheibe. Sie laufen, solange jemand am Steuer sitzt und es dort regnet, einmal in 1,6 Sekunden. Der Takt kommt aus der gemeinsamen Uhr, alle Spieler sehen dieselbe Bewegung. Das Feld hinter dem Wischerblatt ist frei und füllt sich langsam wieder. `Glass.across` merkt sich die Frontscheibe, Lage und Länge der Wischer folgen daraus von selbst. Sie laufen auch bei abgeschaltetem Effekt.
+
+Gemessen bei 2.560 × 1.600 Pixeln mit allen übrigen Effekten in der Voreinstellung, auf einer gedrosselten GPU, die nebenbei andere Arbeit hatte. Mit und ohne den Effekt wechselten sich 70-mal ab, angegeben ist der Median der Unterschiede:
+
+| Ansicht | Bildzeit ohne | Unterschied |
+| --- | ---: | ---: |
+| Vom Fahrersitz im Regen | 53 bis 55 ms | +5,0 ms |
+| Dieselbe Ansicht im Trockenen | 54 ms | +0,1 ms |
+| Nasses Fenster aus 2 m | 66 ms | +1,8 ms |
+| Nullmessung, beide Male mit Effekt | 57 ms | +0,3 ms |
+
 ### Spuren am Boden
 
 Mit **O → Welt → Spuren am Boden** bleiben Abdrücke von Füßen und Reifen eine Weile liegen: in Sand und Erde als Mulde, auf Asphalt als Bremsstreifen. Wer aus dem Wasser oder von nasser Straße kommt, hinterlässt auf trockenem Boden ein Dutzend nasser Tritte. Sie trocknen vom Rand her, im Freien löscht sie der Regen. Die Brandung wäscht einen Abdruck weg, sobald eine Welle ihn erreicht.
@@ -540,7 +562,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - [`depth`](../tests/depth.lua) zeichnet eine rote Fläche vor einer grünen Wand in beiden Zeichenreihenfolgen. Der Test prüft an 180 Punkten, welche Farbe sichtbar ist. Die Abstände zur Kamera reichen von 1 bis 200 m, die Flächen liegen auf Metal und Vulkan mit D32 nur 1 mm auseinander. Die OpenGL-Referenz verwendet 10 cm.
 - [`flicker`](../tests/render_flicker.lua) bewegt die Kamera in acht Bildern insgesamt etwa einen Viertelmillimeter. Im Salon, bei Baudi, in der Stadtwache und im Modeladen müssen weniger als 0,01 Prozent der Bildpunkte dreimal einen Farbsprung über 40 von 255 Stufen aufweisen. `flicker all` prüft 35 Standorte um 14 Uhr, darunter beide Tattoo- und Musikstudios, die neuen Wohnungen, Häuser und Hinterhöfe. `flicker all 22` wiederholt die Messung nachts. Für den Bewegungsnachweis zählt auch ein kleiner Farbunterschied. Das ist zum Beispiel auf dem dunklen Tannenpass wichtig. Ein einzelner Name wie `flicker salon 14` schreibt stattdessen vier RGBA-Rohbildfolgen zum Nachmessen.
 - In den ursprünglichen 23 Ansichten mit 1.600 × 1.000 Pixeln fiel die Summe der auffälligen Bildpunkte auf einem MacBook Pro mit M5 Pro und Metal von 723 auf 134 mit umgekehrter Tiefe und auf 91 mit präziserer Kameraposition. Vulkan über MoltenVK kam zuletzt auf 101. Im Abstand von 80 m zu Baudi blieben mit Metal 4 von 164 übrig. Diese Probe zählt auch geglättete Kanten, die ihre Helligkeit beim Überqueren eines Bildpunkts in mehreren Schritten ändern.
-- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion`, `clouds`, `scatter`, `bounce`, `mirrors`, `skyline`, `steam`, `iris`, `billows`, `sunrays`, `relief`, `tracks`, `chipped`, `penumbra` und `windows`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
+- `RPC_FILM` wählt die Lichteffekte für `scenes` und `flicker`. Möglich sind `hdr`, `emission`, `bloom`, `grading`, `shafts`, `polish`, `occlusion`, `clouds`, `scatter`, `bounce`, `mirrors`, `skyline`, `steam`, `iris`, `billows`, `sunrays`, `relief`, `tracks`, `chipped`, `penumbra`, `windows` und `raindrops`, `aus` steht für das bisherige Bild. Ohne die Variable gelten die Voreinstellungen des Spiels.
 - `effekte` misst jeden Lichteffekt mit und ohne in denselben Szenen. Den Test allein laufen lassen. `RPC_VARIANTS="hdr,hdr+dampf"` vergleicht nur die genannten, dafür öfter.
 - `surroundings` prüft, dass eine Ecke dunkler wird und offener Boden nicht, dass Wolkenschatten wandern und dass beides ohne Schalter verschwindet.
 - `skin` prüft, dass die Sonne durch ein Ohr leuchtet, aber nicht durch den Kopf, und dass Kleidung gleich bleibt.
@@ -559,6 +581,7 @@ RPC_FILM="hdr emission bloom" ./build/roleplaycity check3d scenes kai
 - `tracks` prüft, dass Abdrücke auf Boden und Stufen liegen, nicht auf Wänden und Pfosten, dass Mulden Licht und Schatten haben, nasse Tritte trocknen und Brandung und Regen sie löschen.
 - `chipped` prüft, dass Stein und Ziegel an Kanten Stücke verlieren, Holz wenig, Lack und runde Säulen nichts, dass die Flächen dazwischen und der Boden gleich bleiben und dass der Schaden beim Vorbeigehen an seinem Ort bleibt. Entlang feiner Fugen dürfen keine schwarzen Punkte stehen.
 - `bodywork` prüft, dass Regen und Schmutz außen liegen und nicht im Innenraum, dass Wasser läuft und auf trocknendem Lack stehen bleibt, dass Schrift lesbar bleibt und aus 30 m nichts flimmert.
+- `raindrops` prüft, dass Tropfen die Sicht mit und ohne HDR nur dort bedecken, wo kein Wischer war, dass sie nach dem Regen stehen bleiben, von beiden Seiten eines Schaufensters zu sehen sind und unter Dächern und auf fernen Scheiben fehlen. `test wipers` prüft Takt, Dach und Maße der Wischer.
 - `penumbra` prüft, dass der Schatten eines Bretts mit dessen Höhe weicher wird, dicht darunter scharf bleibt, ohne Ringe verläuft und beim Wechsel der Schattenlage gleich breit bleibt.
 - `window_light` prüft, dass ein beleuchtetes Fenster den Boden davor in seiner Farbe erhellt, nicht aber hinter der Wand, am Tag oder neben einer dunklen Scheibe, und dass sich beim Gehen nichts ändert.
 - `snow` prüft, dass Schnee auf offenem Boden und auf Kisten liegt, nicht an Wänden, unter Dächern oder auf gefahrenen Autos, dass eine dünne Decke Lücken hat, Flocken langsam fallen und das Bild ohne Winter gleich bleibt.

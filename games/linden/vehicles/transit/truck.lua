@@ -45,7 +45,6 @@ local function nose(g, paint, accent, level)
         g:box(0,0.718+0.101*i,-3.506, 0.79+0.042*i,0.031,0.028,0x697f82)
     end
     g:box(0,0.911,-3.514, 0.053,0.492,0.028,rubber)
-    Cab.wipers(g, 1.651, -3.402)
 end
 
 -- Keep the air deflector behind the flat section reserved for roof fittings.

@@ -12,8 +12,6 @@ local function glass(g, model, level, paint)
         g:tube(x,y,z, upper,top+0.013,endZ, 0.049,0.038,level == 0 and 10 or 5,frame)
         if level == 0 then
             g:tube(x*0.946,y,z, upper*0.951,top,endZ, 0.025,0.019,5,seal)
-            g:tube(sign*0.285,y+0.026,z, sign*0.384,y+0.068,z+0.019, 0.011,0.009,4,seal)
-            g:box(sign*0.337,y+0.062,z+0.017, 0.538,0.014,0.019,seal,0,0,0.042)
         end
     end
     if level ~= 0 then return g:box(0,top+0.012,endZ-0.01, 1.388,0.068,0.068,frame) end

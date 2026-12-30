@@ -51,6 +51,7 @@ Options.pages = {
         {"steam", "Dampf und Rauch", switch, 2, "Steigt aus Schornsteinen und Gullys auf. Braucht HDR."},
         {"tracks", "Spuren am Boden", switch, 2, "Fußabdrücke, nasse Schritte und Reifen. Braucht HDR."},
         {"grime", "Nasse und schmutzige Autos", switch, 2, "Regen läuft über Lack und Blech, Straßen hinterlassen Staub und Spritzer"},
+        {"raindrops", "Regen auf Scheiben", switch, 2, "Tropfen laufen über Autofenster, Schaufenster und Türen"},
         {"textures", "Materialauflösung", {"Automatisch", "256 px", "512 px", "1024 px", "2048 px"}, 1, "Automatisch folgt den Geometriedetails"},
         {"skin", "Hautlicht", switch, 2, "Licht streut in der Haut, Ohren leuchten im Gegenlicht"},
         {"polish", "Oberflächenglanz", switch, 2, "Glanzlichter auf trockenen Materialien, Haut und Stoff"},
@@ -84,7 +85,7 @@ local saved = {
     "mirrors", "skyline", "steam", "iris", "billows",
     "sunrays", "flashes", "grass", "relief", "tracks", "highlights",
     "nearVolume", "callVolume", "fronts", "chipped", "moods", "penumbra", "windows",
-    "grime", "rainbow", "milkyway",
+    "grime", "rainbow", "milkyway", "raindrops",
 }
 
 -- A new format starts with U. Accept only the old ranges in unmarked profiles so
@@ -174,7 +175,7 @@ function Options.graphics(values)
                 skyline = values.skyline == 2, steam = values.steam == 2, iris = values.iris == 2,
                 billows = values.billows == 2, sunrays = values.sunrays == 2, relief = values.relief == 2,
                 tracks = values.tracks == 2, chipped = values.chipped == 2, penumbra = values.penumbra == 2, windows = values.windows == 2,
-                highlights = values.highlights == 2,
+                raindrops = values.raindrops == 2, highlights = values.highlights == 2,
                 fineBloom = values.glow == 4, fineShafts = values.shafts == 3},
     }
 end

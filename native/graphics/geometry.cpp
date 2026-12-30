@@ -45,6 +45,18 @@ void Geometry::wallUV(std::size_t first, float x, float y, float z, float w, flo
     }
 }
 
+void Geometry::windscreen(Vector3 pivot, float lean, float spacing, float reach) {
+    const Vector3 up{0, std::cos(lean), std::sin(lean)}, outward{0, up.z, -up.y};
+    uv.resize(vertices.size());
+    secondary.resize(vertices.size());
+    for (std::size_t i = 0; i < vertices.size(); ++i) {
+        const auto from = vertices[i] - pivot;
+        if (colors[i].a != 0x3e || std::abs(Vector3DotProduct(from, outward)) > 0.002f) continue;
+        uv[i] = {from.x, Vector3DotProduct(from, up)};
+        secondary[i] = {spacing, reach};
+    }
+}
+
 void Geometry::smooth(float degrees, std::size_t from) {
     if (gridIndices.indexed()) throw std::invalid_argument("Smooth requires a triangle list");
     smooth::apply(vertices, normals, colors, degrees, from);
@@ -338,6 +350,9 @@ void bindGeometry(sol::state& lua) {
     shape.set_function("triangles", &Geometry::triangles);
     shape.set_function("vertexCount", &Geometry::vertexCount);
     shape.set_function("wallUV", &Geometry::wallUV);
+    shape.set_function("windscreen", [](Geometry& g, float x, float y, float z, float lean, float spacing, float reach) {
+        g.windscreen({x, y, z}, lean, spacing, reach);
+    });
     shape.set_function("smooth", [](Geometry& g, float degrees, sol::optional<std::size_t> first) {
         g.smooth(degrees, first.value_or(0));
     });

@@ -9,12 +9,14 @@ function mesh:box() self.faces = self.faces + 12 end
 function mesh:triangle() self.faces = self.faces + 1 end
 function mesh:tube(_, _, _, _, _, _, _, _, n) self.faces = self.faces + 4*n end
 function mesh:oval(_, _, _, _, _, _, n) self.faces = self.faces + n*(math.floor(n/2)-1)*2 end
+function mesh:windscreen() end
 function mesh:upload()
     assert(self.faces > 0 and not self.ready)
     self.ready, uploads = true, uploads + 1
 end
 
 local renderer = {}
+function renderer:weathered() end
 function renderer:contact()
     self.contacts = (self.contacts or 0) + 1
 end
@@ -81,14 +83,14 @@ local function run()
     second.model, second.x, second.y, second.z, second.yaw = car.model, 704, 0.2, 0, 1
     fleet.list[2] = second
     assert(draw(16) == near*2 and uploads == 5, "Duplicated paint or wheel meshes")
-    assert(draw(6) > near*2 and uploads == 7, "Missing individual plates")
+    assert(draw(6) > near*2 and uploads == 8, "Missing individual plates or wipers")
     fleet.world.environment = {lamps = 1, stamp = 3600}
-    assert(draw(2) > near*2 and uploads == 9, "Missing instruments")
-    local speedometer = slots[3].roll
-    assert(math.abs(slots[4].roll - slots[5].roll - math.pi/6) < 1e-5, "Dashboard clock out of sync")
+    assert(draw(2) > near*2 and uploads == 10, "Missing instruments")
+    local speedometer = slots[5].roll
+    assert(math.abs(slots[6].roll - slots[7].roll - math.pi/6) < 1e-5, "Dashboard clock out of sync")
     car.speed = 20
     draw(2)
-    assert(slots[3].roll < speedometer - math.pi and uploads == 9, "Speedometer did not advance")
+    assert(slots[5].roll < speedometer - math.pi and uploads == 10, "Speedometer did not advance")
     car.driver, second.driver = 1, 2
     function fleet.world:trace() return 1 end
     draw(6, true)

@@ -156,6 +156,7 @@ struct Frame
     float milky;
     float snow;
     float4 moon;
+    float raindrops;
 };
 
 struct Draw

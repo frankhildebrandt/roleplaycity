@@ -1,6 +1,7 @@
 // Rain and dirt on vehicles. The numbers come with every mesh: how wet it is, how dirty, and which share of its full
-// speed it moves with. Two-wheelers have no cabin and say -0.5, wheels turn and say -1. Everything follows from the
-// place on the mesh and the shared clock, so all players see the same drops and stains.
+// speed it moves with, on top of the state of its wipers in whole numbers. Two-wheelers have no cabin and say -0.5,
+// wheels turn and say -1. Without the effect the dirt is below zero and only the panes get wet. Everything
+// follows from the place on the mesh and the shared clock, so all players see the same drops and stains.
 
 // One side of the body. The place counts metres, along the second axis in the direction in which water runs.
 struct Side {
@@ -113,7 +114,7 @@ void driven(bool lacquered, inout vec3 base, inout Finish finish, inout float me
     vec3 n = restNormal(finish.normal);
     float skin = outside(n, lacquered);
     if (skin <= 0.0) return;
-    float wet = weathered.x * skin;
+    float wet = max(weathered.x, 0.0) * skin;
     if (weathered.y > 0.0) {
         Side side = standing(n);
         vec4 broad = stain(side.place, vec2(0.9)), fine = stain(side.place + 0.37, vec2(5.0));
@@ -125,7 +126,7 @@ void driven(bool lacquered, inout vec3 base, inout Finish finish, inout float me
         metal *= 1.0 - cover;
     }
     if (wet <= 0.0) return;
-    float water = waterOn(n, wet, max(weathered.z, 0.0), finish.normal);
+    float water = waterOn(n, wet, weathered.z < 0.0 ? 0.0 : fract(weathered.z), finish.normal);
     finish.gloss = mix(finish.gloss, 0.92, water);
     base *= 1.0 - 0.24 * water;
 }

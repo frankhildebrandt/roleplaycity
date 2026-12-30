@@ -50,11 +50,4 @@ function Cab.radio(g, x, y, z)
     end
 end
 
-function Cab.wipers(g, y, z)
-    for s = -1, 1, 2 do
-        g:tube(s*0.22,y,z, s*0.5,y+0.082,z-0.021, 0.014,0.01,5,carbon)
-        g:box(s*0.492,y+0.086,z-0.025, 0.702,0.023,0.022,carbon, 0,0,s*0.035)
-    end
-end
-
 return Cab

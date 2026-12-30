@@ -31,6 +31,9 @@ class Geometry {
     void oval(Vector3 center, Vector3 radius, int sides, uint32_t color);
     void triangle(Vector3 a, Vector3 b, Vector3 c, uint32_t color);
     std::size_t vertexCount() const { return vertices.size(); }
+    // Tell the shader where the wipers of a windscreen turn, see games/linden/vehicles/wipers.lua. Only panes in the
+    // plane through the left pivot that leans back by this angle take the place in it.
+    void windscreen(Vector3 pivot, float lean, float spacing, float reach);
     void wallUV(std::size_t first, float x, float y, float z, float w, float d);
     void smooth(float degrees, std::size_t from);
     void particle(float x, float y, float z, float phase, float seed);

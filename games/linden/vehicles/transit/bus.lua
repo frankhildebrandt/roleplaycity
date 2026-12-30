@@ -2,7 +2,6 @@ local Surfaces = require("games.linden.vehicles.surfaces")
 local Body = require("games.linden.vehicles.transit.bodywork")
 local Curves = require("games.linden.vehicles.transit.curves")
 local Frames = require("games.linden.vehicles.transit.frames")
-local Cab = require("games.linden.vehicles.transit.cab")
 local destination = require("games.linden.vehicles.transit.destination")
 local flank = require("games.linden.vehicles.transit.flanks")
 local distant = require("games.linden.vehicles.transit.distant")
@@ -65,7 +64,6 @@ local function nose(g, paint, accent, level)
         end
     end
     if level ~= 0 then return end
-    Cab.wipers(g, 1.053, -4.109)
     g:box(0,2.265,-4.008, 2.083,0.164,0.023,0x395969, 0,0.034)
     g:tube(0,0.797,-4.195, 0,0.797,-4.22, 0.047,0.044,16,0xf1a536)
 end

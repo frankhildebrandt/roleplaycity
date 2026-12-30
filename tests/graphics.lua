@@ -87,6 +87,7 @@ if arg[2] == "bodywork" then return require("tests.bodywork") end
 if arg[2] == "snow" then return require("tests.snow") end
 if arg[2] == "rainbow" then return require("tests.rainbow") end
 if arg[2] == "night" then return require("tests.night_graphics") end
+if arg[2] == "raindrops" then return require("tests.raindrops") end
 if arg[2] == "tracks" then return require("tests.tracks") end
 if arg[2] == "puffs" then return require("tests.puffs") end
 if arg[2] == "highlights" then return require("tests.highlights") end

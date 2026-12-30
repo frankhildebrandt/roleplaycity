@@ -74,10 +74,10 @@ void Recorder::warmScene(const Target& color) {
     pipelines.get(Program::canopy, color);
     pipelines.get(Program::card, color);
     pipelines.get(Program::grass, color, true);
-    pipelines.get(Program::pane, color, false, true);
     pipelines.get(Program::glow, color);
     pipelines.get(Program::rigid, color);
     for (bool flag : {false, true}) {
+        pipelines.get(Program::pane, color, flag, true);
         pipelines.get(Program::world, color, flag);
         pipelines.get(Program::transition, color, flag);
         pipelines.get(Program::person, color, true, flag);
@@ -142,11 +142,13 @@ void Recorder::paint(const StaticModel::Part& part) {
     }
 }
 
+// The driver sees the drops on wet panes from behind.
 void Recorder::geometry(const MeshBuffer& mesh, Matrix model, Layer layer) {
     const bool rain = layer == Layer::weather;
     // Keep early depth rejection for opaque terrain, buildings and static props.
     const bool fading = shading() && model.m3 != 0 && layer != Layer::panes;
-    bind(fading ? Program::transition : program(layer, mode), rain, rain || layer == Layer::panes);
+    const bool wetPane = layer == Layer::panes && frame.raindrops > 0 && model.m7 > 0 && model.m15 >= 1;
+    bind(fading ? Program::transition : program(layer, mode), rain || wetPane, rain || layer == Layer::panes);
     const auto placement = MatrixToFloatV(model);
     const auto last = tracks() ? MatrixToFloatV(trails.follow(mesh, model)) : placement;
     const auto differs = [](const float16& a, const float16& b) { return std::memcmp(&a, &b, sizeof(a)) != 0; };

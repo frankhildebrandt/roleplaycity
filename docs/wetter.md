@@ -199,7 +199,7 @@ Das Wetter je Stelle und die beiden Boote haben keinen eigenen Schalter, weil si
 
 ## Darstellung und Prüfung
 
-Regen macht auch [die Figuren](charaktere.md#nasse-figuren) und [die Fahrzeuge](unfallschaeden.md#schmutz-und-nässe) nass.
+Regen macht auch [die Figuren](charaktere.md#nasse-figuren) und [die Fahrzeuge](unfallschaeden.md#schmutz-und-nässe) nass. Auf [Scheiben](grafik.md#regen-auf-scheiben) bleiben Tropfen liegen, Fahrzeuge schalten ihre Wischer ein.
 
 Die Sonne läuft auf einer festen Bahn. In der Dämmerung werden Straßenlaternen und einzelne Wohnungsfenster hell. Nachts übernehmen [Mond und Sterne](#mond-sterne-und-milchstraße). Die Bahn ist eine gestalterische Vorgabe für Lindenholm und berücksichtigt keine geografische Jahreszeit. Das Wetter kommt aus der Lua-Folge und den ziehenden Zellen.
 

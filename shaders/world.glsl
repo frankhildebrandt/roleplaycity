@@ -137,6 +137,9 @@ vec3 roomLight() {
 #include "snow.glsl"
 #include "sea.glsl"
 #include "panes.glsl"
+#ifdef RPC_PANE
+#include "pane_rain.glsl"
+#endif
 #include "immersion.glsl"
 #include "fountain.glsl"
 
@@ -171,14 +174,14 @@ void main() {
         finalColor = vec4(exposed(airColor(-v)), 1.0);
         return;
     }
+    stepX = dFdx(offset);
+    stepY = dFdy(offset);
 #ifdef RPC_PANE
-    finalColor = clearPane(normalize(normal), v, dist);
+    finalColor = rainyPane(normalize(normal), v, dist);
     return;
 #elif !defined(RPC_GPU)
     if (tagged(0x3e)) discard;
 #endif
-    stepX = dFdx(offset);
-    stepY = dFdy(offset);
     if (burning) {
         float t = time + secondary.x;
         vec3 fire = uv.x < -49.0 ? hearth(uv + 64.0, t)
@@ -227,7 +230,7 @@ void main() {
     } else if (tagged(0xff) || tagged(0)) paint(bent, close, base, finish);
     else if (tagged(0x3d)) lacquer(bent, close, base, finish, metal);
     else if (surface == 12 && polish > 0.0) crafted(finish, metal);
-    if (weathered.x > 0.0 || weathered.y > 0.0) driven(tagged(0x3d), base, finish, metal);
+    if (weathered.y > 0.0 || (weathered.y == 0.0 && weathered.x > 0.0)) driven(tagged(0x3d), base, finish, metal);
     bool ground = tagged(0x10) || tagged(0x14) || pavingStone || tagged(0x1f);
     if (ground && paving > 0.0 && n.y > 0.72) {
         float edge = tagged(0x10) ? 1.0 - smoothstep(0.18, 0.74, abs(uv.x)) : 0.0;

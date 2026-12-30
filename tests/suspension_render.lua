@@ -7,7 +7,8 @@ local abs = math.abs
 
 local function ignore() end
 local function geometry()
-    return {box = ignore, tube = ignore, triangle = ignore, oval = ignore, upload = ignore}
+    return {box = ignore, tube = ignore, triangle = ignore, oval = ignore, upload = ignore,
+            windscreen = ignore}
 end
 
 local function wheels(slots, car)
@@ -55,6 +56,7 @@ local function passes(car, mass)
     end
     local function draw(shadow, reflected)
         local slots = {contacts = 0}
+        slots.weathered = ignore
         function slots:draw(_, x, h, z) self[#self+1] = {x = x, y = h, z = z} end
         function slots:contact() self.contacts = self.contacts+1 end
         camera.reflected = reflected

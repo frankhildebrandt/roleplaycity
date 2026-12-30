@@ -50,6 +50,7 @@ struct Frame {
     int seaFronts;
     float rainbow, milky, snow;
     alignas(sizeof(Vector4)) Vector4 moon;
+    alignas(sizeof(Vector4)) float raindrops;
 
     // Unless somebody places the moon, it is full and stands opposite the sun.
     void setSun(Vector4 toSun) {
