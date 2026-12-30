@@ -1,4 +1,8 @@
-# Stimmen durch Türen, Telefonton, Dienstfunk und Gegensprechanlage
+# Einreise in Klint, Stimmen durch Türen und Dienstfunk
+
+**Ankunft am Flughafen Ironhook Field**
+• Stell dich nach dem Einreisegespräch allein auf die grünen Fußabdrücke vor **Clearance**. Dort kann dir das Team die Discord-Rolle **Whitelist** geben.
+• Mit der Rolle öffnen sich die Türen bei **Security** und am Hauptausgang. Bestehende Figuren behalten beim Update ihren gespeicherten Standort.
 
 **Stimmen im Raum**
 • Durch geschlossene Türen und dünne Wände hörst du Stimmen jetzt leise und dumpf. Flüstern bleibt im Raum.
