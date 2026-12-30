@@ -35,7 +35,7 @@ local Game = {
     profile = require("games.linden.character.save"),
     characters = require("games.linden.character.service"),
     capacity = 128, visibility = 84, radius = 0.32, reach = 2.5,
-    voice = require("games.linden.voice"),
+    voice = require("games.linden.voice"), radio = require("games.linden.duty.radio"),
     environment = require("games.linden.environment"),
     service = require("games.linden.social.exchange"),
     admin = require("games.linden.admin.service"),
@@ -138,6 +138,9 @@ function Game.action(world, player, players, action)
     if action == "fall" or action == "jump" then return Gravity.action(world, player, action) end
     if state.ragdoll then return false end
     if action == "lock" then return Doors.lock(world,player,Levels.peers(player,players),Game.radius) end
+    if action == "listen" or action == "talk" then
+        return require("games.linden.klint.kcpd.lobby.loudspeaker").toggle(world, player, action)
+    end
     if action == "duty" or action == "vest" then return Duty.toggle(world, player, players, action) end
     if action == "take" or action == "rotate" then
         if not world.props then return false end

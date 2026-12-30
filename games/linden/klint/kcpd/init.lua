@@ -69,8 +69,9 @@ function KCPD.draw(g,cell,detail)
     end
 end
 
-function KCPD.label(fonts,cell)
+function KCPD.label(fonts,cell,open)
     if not Site.lot(cell.x,cell.z) then return end
+    if open then require("games.linden.klint.kcpd.lobby.loudspeaker").label(fonts,cell,open) end
     for _,s in ipairs(tile(cell.x,cell.z).labels) do fonts.bold:sign(unpack(s)) end
 end
 

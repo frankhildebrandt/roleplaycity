@@ -100,16 +100,16 @@ Starte das Programm ohne Argumente. Es öffnet einen lokalen Server und zwei Fen
 
 1. Drücke bei Frank **G**. Die Figur dreht sich zum nächsten sichtbaren Mitspieler und winkt.
 2. Laufe mit **W** auf das Café zu. Die Tür öffnet sich bei der Annäherung. Du kannst sie auch mit **E** bedienen.
-3. Warte hinter der Schwelle, bis die Tür zugeschwungen ist. Halte **V** gedrückt. Mira bleibt draußen und hört nichts. Öffne wieder, bringe beide Figuren an einen Tisch und setze sie mit **E** auf freie Stühle.
+3. Warte hinter der Schwelle, bis die Tür zugeschwungen ist. Halte **V** gedrückt. Mira hört dich draußen nur noch leise und dumpf. Beim Flüstern hört sie nichts. Öffne wieder, bringe beide Figuren an einen Tisch und setze sie mit **E** auf freie Stühle.
 4. Wechsle mit **C** in die Egoperspektive. Mit **R** wechselst du zwischen Flüstern (4 m), Sprechen (12 m) und Rufen (26 m).
 
 [So sieht das Gespräch am Cafétisch aus.](docs/cafe.png)
 
-Unter **O → Ton** regelst du [Spielgeräusche](docs/klang.md), [Sprachchat in der Nähe und Telefon](docs/sprache.md) unabhängig voneinander. Du hörst die Änderung sofort. **Übernehmen** speichert die Mischung auf diesem Gerät. **Esc** stellt die bisherige Mischung wieder her.
+Unter **O → Ton** regelst du [Spielgeräusche](docs/klang.md), [Sprachchat in der Nähe, Telefon und Funk](docs/sprache.md) unabhängig voneinander. Du hörst die Änderung sofort. **Übernehmen** speichert die Mischung auf diesem Gerät. **Esc** stellt die bisherige Mischung wieder her.
 
 Mit zwei Fenstern empfiehlt sich ein Headset. Standardmäßig öffnet **V** das Mikrofon bei gedrückter Taste im aktiven Fenster. Unter **O → Sprache** lässt sich alternativ die Sprachaktivierung mit fünf Empfindlichkeitsstufen wählen. Bestätige mit **Übernehmen**. Geräusche können die Übertragung auslösen. **B** schaltet das Mikrofon stumm. Beim Tippen, in der Charakteransicht und bei Fokusverlust pausiert die Aufnahme.
 
-Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und Lautsprechern. Die [räumliche Wiedergabe](docs/sprache.md) folgt der Blickrichtung und der Höhe der sprechenden Person. Anrufe bleiben mittig.
+Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und Lautsprechern. Die [räumliche Wiedergabe](docs/sprache.md) folgt der Blickrichtung und der Höhe der sprechenden Person. Einen Anruf hörst du rechts am Ohr, den Funk am Headset oder an der Weste.
 
 | Taste | Aktion |
 | --- | --- |
@@ -134,6 +134,7 @@ Unter **O → Ton → Stimmen im Raum** wählst du zwischen 3D-Kopfhörern und L
 | J | Eine von zwölf Gesten oder einen von sechs Stilen zum Gehen und Warten wählen |
 | G, U | Winken, auf die Uhr schauen |
 | V halten, R | Sprechen, Reichweite ändern |
+| Y halten (US-Tastatur: Z) | Im Dienst [funken](docs/dienst.md#funk) |
 | M | Wiedergabe anderer Stimmen an- oder ausschalten |
 | H oder F1 | Handbuch auf dem Tablet |
 | F6 | [Fotomodus](docs/fotomodus.md) bis 8K öffnen. Im Sucher mit Tab zum letzten Bild wechseln |

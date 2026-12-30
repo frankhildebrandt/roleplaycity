@@ -11,9 +11,17 @@ Mit **K** wechselst du in der Umkleide deiner Fraktion zwischen Uniform und dein
 
 Mit **K** trittst du in einer der beiden Klinter Umkleiden den Polizeidienst an. **Umschalt+K** wechselt dort nacheinander zur gelben Warnweste, zur dunklen Kugelschutzweste, zur Kugelschutzweste mit Warnbezug und zurück zur Uniform ohne Weste. Mit **I** kannst du deine Figur drehen und die Ausrüstung ansehen. **K** beendet den Dienst und legt auch die Weste ab.
 
-Für die fünf Stufen der bestehenden Polizeizuweisung zeigt Klint **Cadet**, **Officer**, **Sergeant**, **Deputy Chief** und **Chief of Police**. Unter den Westen tragen die beiden Führungsränge ein Diensthemd anstelle der offenen Jacke. Die Schutzwesten tragen Funkgerät, Körperkamera und Taschen. Diese Ausstattung dient dem Rollenspiel. Sie zeichnet nichts auf, funkt nicht und ändert keinen Schaden.
+Für die fünf Stufen der bestehenden Polizeizuweisung zeigt Klint **Cadet**, **Officer**, **Sergeant**, **Deputy Chief** und **Chief of Police**. Unter den Westen tragen die beiden Führungsränge ein Diensthemd anstelle der offenen Jacke. Die Schutzwesten tragen Funkgerät, Körperkamera und Taschen. Aus dem Gerät an der Weste hörst du den [Funk](#funk). Die übrige Ausstattung dient dem Rollenspiel. Sie zeichnet nichts auf und ändert keinen Schaden.
 
 Die Weste bleibt beim erneuten Anmelden und bei Rangwechseln innerhalb der Polizei erhalten. Außerhalb Klints erscheint die bisherige Polizeiuniform. Bei Rückkehr nach Klint ist die gewählte Weste wieder sichtbar.
+
+## Funk
+
+Im Dienst hältst du **Y** gedrückt und sprichst. Auf einer amerikanischen Tastatur ist das die Taste **Z**, links neben dem X. Polizei und Klinik haben je einen Kanal. Er reicht über beide Inseln und verbindet alle, die gerade in dieser Fraktion Dienst tun. Wer neben dir steht, hört deinen Funkspruch nicht, genau wie beim Telefonieren.
+
+Mit einer Kugelschutzweste des KCPD kommt der Funk aus dem Gerät rechts auf der Brust. Zu jeder anderen Dienstkleidung gehört ein Headset am linken Ohr. Am Modell ist es noch nicht zu sehen. Während eines Anrufs hörst du beides getrennt: das Telefon rechts, das Headset links. Solange du funkst, hört dich die Person am Telefon nicht.
+
+Beim Loslassen endet der Funkspruch. Eine noch gehaltene Taste **V** sendet erst nach erneutem Drücken wieder in den Raum. Der [Server](../games/linden/duty/radio.lua) prüft für jedes Paket Dienst und Fraktion.
 
 ## Ränge auf Lindenholm
 

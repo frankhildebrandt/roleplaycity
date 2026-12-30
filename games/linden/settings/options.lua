@@ -66,15 +66,15 @@ Options.pages = {
         {"threshold", "Empfindlichkeit", {"Sehr gering", "Gering", "Normal", "Hoch", "Sehr hoch"}, 3,
          "Hoch erkennt auch leises Sprechen"},
     }, {
-        {"volume", "Spielgeräusche", volume, 7, "Alle Spielgeräusche außer Sprachchat und Telefon"},
+        {"volume", "Spielgeräusche", volume, 7, "Alle Spielgeräusche außer Sprachchat, Telefon und Funk"},
         {"ambience", "Insel & Wetter", volume, 6, "Wind, Regen und Brandung"},
         {"footsteps", "Schritte", volume, 7, "Eigene Schritte, Landungen und Personen in der Nähe"},
         {"traffic", "Fahrzeuge", volume, 6, "Motoren, Fahrbahn, Bremsen und Autotüren"},
         {"interaction", "Aktionen", volume, 7, "Türen, Gegenstände und Inventar"},
         {"nearVolume", "Sprachchat in der Nähe", volume, 9, "So laut hörst du andere Personen in deiner Umgebung"},
-        {"callVolume", "Telefon", volume, 9, "So laut hörst du dein Gegenüber beim Telefonieren"},
+        {"callVolume", "Telefon und Funk", volume, 9, "So laut hörst du Stimmen aus Telefon und Funkgerät"},
         {"spatial", "Stimmen im Raum", {"3D-Kopfhörer", "Lautsprecher"}, 1,
-         "3D gibt Richtung und Höhe wieder. Anrufe bleiben mittig."},
+         "3D gibt Richtung und Höhe wieder. Telefon und Funk bleiben am Gerät."},
     },
 }
 

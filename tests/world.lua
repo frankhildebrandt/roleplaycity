@@ -31,7 +31,11 @@ assert(world:trace({x = 0, y = 1, z = 2}, {x = 0, y = 1, z = -2}) == 1)
 local throughDoor = Game.voice.gain(world, a, b)
 assert(throughDoor > 0 and throughDoor < 1)
 assert(world:toggle(door, sim.players, Game.radius))
-assert(Game.voice.gain(world, a, b) == 0, "Closed room must be silent")
+local muffled = Game.voice.gain(world, a, b)
+assert(muffled > 0 and muffled < throughDoor / 2, "A closed door must dampen the voice")
+a.state.mode = 1
+assert(Game.voice.gain(world, a, b) == 0, "A whisper must stay in the room")
+a.state.mode = 2
 b.x, b.z = 1, -2
 assert(Game.voice.gain(world, a, b) == 1)
 world:move(a, 0, -1, Game.radius)

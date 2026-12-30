@@ -72,7 +72,7 @@ return function(pair, me, other, elapsed, received)
         assert(not other and hud.app == "call")
         pair:stage("phone")
     elseif state == "phone" and received >= 35 and client.voice:playing(0) then
-        assert(not other and pair.stats.left == pair.stats.right)
+        assert(not other and pair.stats.left == 0 and pair.stats.right > 0)
         pair.direct = received
         if not first then
             client.session:action("app text " .. peer.number .. " " .. heard)

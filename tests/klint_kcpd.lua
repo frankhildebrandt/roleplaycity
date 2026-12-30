@@ -229,9 +229,64 @@ local function listener(x,z)
 end
 local gain = Game.voice.gain
 local a,b = listener(-13,27),listener(-13,32)
+local heads = setmetatable({},{__index=function() return {earY=Site.heights[0]+1.62} end})
+local function switch(p,name)
+    assert(Game.action(world,p,{p},name))
+end
 for _,pair in ipairs({{listener(-13,22),a,b},{listener(-13,37),b,a}}) do
-    assert(gain(world,pair[1],pair[2])>0.9)
-    assert(gain(world,pair[2],pair[1])==0 and gain(world,pair[1],pair[3])==0)
+    local suspect,here,there = pair[1],pair[2],pair[3]
+    assert(gain(world,suspect,here)==0,"The mirror is soundproof while the loudspeaker is off")
+    assert(not Game.action(world,suspect,{suspect},"listen"),"Only the monitor room has the switch")
+    switch(here,"listen")
+    local heard,_,_,box = gain(world,suspect,here,heads)
+    assert(heard>0.8 and box.tone=="speaker" and math.abs(box.z-here.z)<3)
+    assert(math.abs(gain(world,suspect,here)-heard)<0.05,"Server and client disagree")
+    assert(gain(world,here,suspect)==0 and gain(world,suspect,there)==0)
+    local seen
+    world:openDoorsNear(here,Game.visibility,function(id) seen = seen or id==box.id end)
+    assert(seen,"The switch must reach every client nearby")
+    -- An open door lets the box be heard in the corridor. The interview itself never leaks.
+    local corridor = listener(-7,here.z<Site.z+29.5 and 27.25 or 31.75)
+    assert(gain(world,suspect,corridor)==0)
+    local door = require("games.linden.klint.kcpd.lobby.loudspeaker").near(here).monitor.door
+    world.open[door.id] = true
+    assert(gain(world,suspect,corridor)>0.1)
+    world.open[door.id] = nil
+    suspect.state.mode = 1
+    assert(gain(world,suspect,here)==0,"The microphone misses a whisper")
+    suspect.state.mode = 2
+    here.state.sitting = true
+    switch(here,"listen")
+    assert(gain(world,suspect,here)==0 and not world.open[box.id])
+
+    -- The other direction has its own switch and only picks up the desk.
+    assert(not Game.action(world,suspect,{suspect},"talk"))
+    switch(here,"talk")
+    local answer,_,_,talk = gain(world,here,suspect,heads)
+    assert(answer>0.7 and talk.tone=="speaker" and talk.id~=box.id and math.abs(talk.z-suspect.z)<5)
+    assert(gain(world,suspect,here)==0 and gain(world,there,suspect)==0)
+    local back = listener(-13,here.z<Site.z+29.5 and 28.6 or 30.4)
+    assert(gain(world,back,suspect)==0,"The back of the room must stay private")
+    here.state.mode = 1
+    assert(gain(world,here,suspect)==0)
+    here.state.mode = 2
+    switch(here,"listen")
+    assert(gain(world,suspect,here)>0.8 and gain(world,here,suspect)>0.7)
+    seen = nil
+    world:openDoorsNear(suspect,Game.visibility,function(id) seen = seen or id==talk.id end)
+    assert(seen)
+    Game.afterStep(world,{suspect,here},1/60)
+    assert(world.open[talk.id])
+    Game.afterStep(world,{suspect,back},1/60)
+    assert(not world.open[talk.id] and world.open[box.id],"An unmanned desk switches the microphone off")
+    switch(here,"listen")
+end
+do
+    local ids = {}
+    for _,cell in ipairs({world.grid:at(Site.x-12,Site.z+27),world.grid:at(Site.x-12,Site.z+32)}) do
+        for _,d in ipairs(cell.doors) do ids[d.id] = d end
+    end
+    for _,d in pairs(ids) do assert(not d.switchId or not ids[d.switchId]) end
 end
 local link = world.objects.kcpdRooms.link
 world.open[link.id] = true

@@ -21,14 +21,16 @@ function Call.draw(ui, view, time)
         local note = view.silenced and "Mikrofon stumm" or view.active and "Du sprichst"
             or view.automatic and "Sprachaktivierung" or "V zum Sprechen halten"
         ui:text(view.issue or note, x, h*0.49+77, 17, 0x8fe6ca, ui.w-22, "center", "bold")
-        Icons.round(ui, "mute", "audio", x-65, h-99, 31, view.muted and 0x99524a or 0x31535a)
-        ui:text(view.muted and "Ton an" or "Ton aus", x-65, h-49, 16, 0xffffff, 120, "center")
+        Icons.round(ui, "mute", "audio", x-94, h-99, 31, view.muted and 0x99524a or 0x31535a)
+        ui:text(view.muted and "Ton an" or "Ton aus", x-94, h-49, 16, 0xffffff, 90, "center")
+        Icons.round(ui, "speaker", "speaker", x, h-99, 31, call.speaker and 0x298659 or 0x31535a)
+        ui:text(call.speaker and "Ans Ohr" or "Lautsprecher", x, h-49, 16, 0xffffff, 94, "center")
     elseif incoming then
         Icons.round(ui, "pick " .. call.key, "call", x-65, h-99, 31, 0x298659)
         ui:text("Annehmen", x-65, h-49, 16, 0xffffff, 120, "center")
     end
     local hang = incoming or live
-    local right = hang and x+65 or x
+    local right = live and x+94 or hang and x+65 or x
     Icons.round(ui, "hang " .. call.key, "hang", right, h-99, 31, 0xc84a42)
     ui:text(incoming and "Ablehnen" or "Auflegen", right, h-49, 16, 0xffffff, 120, "center")
     ui:button("close", live and "Einstecken" or "Ausblenden", x-72, 43, 144, 30, 0x31535a)

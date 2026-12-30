@@ -53,7 +53,11 @@ local function doors(bus, world, player)
                     bus.bank:play("action", opened and "open" or "close", gain * 0.81, pan,
                                   door.automatic and 1.15 or 1)
                 end
-                last.opened, last.seen = opened, bus.now
+                local switched = door.switchId and world.open[door.switchId] or false
+                if last.seen and last.switched ~= switched then
+                    bus.bank:play("action", "tap", gain * 0.6, pan, switched and 1.1 or 0.95)
+                end
+                last.opened, last.switched, last.seen = opened, switched, bus.now
             end
         end
     end)

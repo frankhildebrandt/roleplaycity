@@ -1,3 +1,5 @@
+local Protocol = require("engine.protocol")
+
 -- State for the device UI. The idle game view has no world labels or interaction prompts.
 return function(client)
     local session, game, voice = client.session, client.game, client.voice
@@ -14,6 +16,7 @@ return function(client)
         yaw = client.camera.yaw, camera = client.camera,
         mode = game.voice and game.voice.modes[me.state.mode],
         muted = voice.muted, issue = voice.issue, active = voice:transmitting(),
+        radio = voice.input ~= nil and voice.input.line == Protocol.radio,
         automatic = voice.threshold ~= nil, silenced = client.silenced or client.microphoneOff or false,
         listening = voice:playing(0), talking = voice:level(nil), receiving = voice:level(0),
     }

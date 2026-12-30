@@ -4,6 +4,7 @@ local Actors = require("engine.client.actors")
 local Camera = require("engine.client.camera")
 local Scene = require("engine.client.scene")
 local Session = require("engine.client.session")
+local Protocol = require("engine.protocol")
 local Fonts = require("engine.client.fonts")
 local Loading = require("engine.client.loading")
 local Client = {}
@@ -112,14 +113,20 @@ end
 function Client:poll(dt)
     local session = self.session
     session:poll(function(id, gain, packet, line, sequence)
-        if line then return self.voice:direct(line, packet, sequence) end
         local speaker, listener = session.players[id], session.players[session.id]
+        if line == Protocol.radio then
+            if not self:tuned() then return end
+            return self.voice:direct(line, packet, sequence, self.game.radio.place(listener), id)
+        elseif line then
+            local receiver = self.game.voice.receiver
+            return self.voice:direct(line, packet, sequence, receiver and receiver(session.inbox.call))
+        end
         -- Voice and door snapshots travel on independent channels.
         self.world.open = session.open
         if not self.game.voice or not listener or not speaker then return end
-        local audible, rise = self.game.voice.gain(self.world, speaker, listener, self.actors.visible)
+        local audible, rise, muffle, source = self.game.voice.gain(self.world, speaker, listener, self.actors.visible)
         if audible > 0 then
-            self.voice:receive(speaker, listener, self.camera, gain, packet, sequence, rise)
+            self.voice:receive(speaker, listener, self.camera, math.min(gain, audible), packet, sequence, rise, muffle, source)
         end
     end)
     self.world.open = session.open
@@ -139,12 +146,20 @@ function Client:poll(dt)
     return self.actors.visible[session.id]
 end
 
--- Require a fresh press after typing, losing focus or changing the destination of speech.
+function Client:tuned()
+    local me = self.session.players[self.session.id]
+    return self.game.radio and me and self.game.radio.channel(me)
+end
+
+-- Require a fresh press after typing, losing focus or changing the destination of speech. The radio key names its
+-- own destination, so it may interrupt the room or a call. Letting go of it never reopens the previous one.
 function Client:transmit(talk, permitted)
     local session = self.session
     local line = session.inbox and session.inbox.line
     local held = self.style.pushToTalk and self.style.pushToTalk()
-    if not held then
+    local radio = permitted and self.style.pushToRadio and self.style.pushToRadio() and self:tuned()
+    if radio then line, held, talk = Protocol.radio, Protocol.radio, true end
+    if not held or radio and self.held ~= Protocol.radio then
         self.blocked = false
     elseif not talk or (self.held and self.line ~= line) then
         self.blocked = true
@@ -154,7 +169,7 @@ function Client:transmit(talk, permitted)
     local active = self.game.voice and session.id and talk and not self.blocked
     local microphone = self.game.voice and session.id and not self.silenced and not self.microphoneOff
     local auto = microphone and permitted and not self.blocked and clock.now() >= (self.resumeAt or 0)
-    self.voice:capture(microphone and active, function(frame, sequence) session:voice(frame, sequence) end, auto, line)
+    self.voice:capture(microphone and active, function(frame, sequence) session:voice(frame, sequence, line) end, auto, line)
 end
 
 function Client:control(dt)
@@ -222,7 +237,7 @@ end
 
 function Client:render(time, capture)
     local inbox = self.session.inbox
-    self.voice:update(self.session.players, inbox and inbox.line)
+    self.voice:update(self.session.players, inbox and inbox.line, self:tuned())
     local player = self.actors.visible[self.session.id]
     if self.loading and not player then
         local status = self.session.closed and self.session.status
@@ -243,6 +258,7 @@ function Client:render(time, capture)
         for id, actor in pairs(self.actors.visible) do
             local source = inbox and id == inbox.speaker and 0 or id
             actor.level = self.voice:level(id ~= player.id and source or nil)
+            if id ~= player.id then actor.level = math.max(actor.level, self.voice:level(-id)) end
         end
         if self.style.packages then self.style.packages(self, self.session.players[player.id]) end
         local defer = window.backend ~= nil

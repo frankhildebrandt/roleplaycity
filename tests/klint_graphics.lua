@@ -430,6 +430,16 @@ view("kinterview",619,2.65,12006.65,615.44,2.43,12010.2,76,15)
 view("kinterview2",615.65,2.65,12026,615.65,2.47,12021,72,15)
 view("klisten",617.4,2.63,12015.96,615.32,2.45,12011.4,76,15)
 view("klisten2",615.65,2.60,12017.17,615.65,2.47,12023,72,15)
+world.open = {}
+for _,desk in ipairs(require("games.linden.klint.kcpd.lobby.loudspeaker").desks) do
+    world.open[desk.listen.id],world.open[desk.talk.id] = true,true
+end
+view("klistenon",615.4,2.75,12016.2,612.6,2.72,12012.1,60,15,function(fonts)
+    local me = {x=616.5,z=12014,state={floor=0}}
+    assert(require("games.linden.klint.kcpd.menu").prompt(me,fonts,world))
+end)
+view("kintercom",614.5,2.75,12006.8,612.9,2.72,12011.6,66,15)
+world.open = {}
 view("kstatement",634.36,2.61,12002.2,637.65,2.22,12004.6,83,15)
 view("kcabin",629,2.61,12007.62,629,2.54,12010.8,89,15)
 view("kpress",621.85,3,11992.25,613.45,2.34,11992.25,75,15)

@@ -34,7 +34,10 @@ local function read(camera, dt, dispatch, me, inbox)
     camera:orbit(dt)
 
     if pressed("E") then dispatch("use") end
-    if pressed("F") then dispatch(require("games.linden.klint.kcpd.access").near(me) and "lock" or "take") end
+    if pressed("F") then
+        dispatch(require("games.linden.klint.kcpd.access").near(me) and "lock"
+            or require("games.linden.klint.kcpd.lobby.loudspeaker").near(me) and (input.down(key.shift) and "talk" or "listen") or "take")
+    end
     if pressed("Q") then dispatch("rotate") end
     if pressed("U") then dispatch("watch") end
     if pressed("X") then dispatch("fall") end

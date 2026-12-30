@@ -82,6 +82,7 @@ function Simulation:voice(speaker, packet, deliver, line, sequence)
     local voice = self.game.voice
     if not voice or speaker.voiceBudget < 1 or not opus.valid(packet) then return end
     speaker.voiceBudget = speaker.voiceBudget - 1
+    if line == Protocol.radio then return self:broadcast(speaker, packet, deliver, sequence) end
     local route, peer
     if self.service then route, peer = self.service:line(speaker) end
     if line ~= route then return end
@@ -97,6 +98,19 @@ function Simulation:voice(speaker, packet, deliver, line, sequence)
             deliver(listener.id, string.char(speaker.id, math.min(255, gain), sequence or 0) .. packet)
         end
     end)
+end
+
+-- Only the server decides who carries a radio and which channel it is tuned to.
+function Simulation:broadcast(speaker, packet, deliver, sequence)
+    local radio = self.game.radio
+    local channel = radio and radio.channel(speaker)
+    if not channel then return end
+    local frame = Protocol.relay(speaker.id, packet, sequence)
+    for id, listener in pairs(self.players) do
+        if listener ~= speaker and (not listener.managed or listener.created) and radio.channel(listener) == channel then
+            deliver(id, frame)
+        end
+    end
 end
 
 return Simulation

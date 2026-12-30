@@ -79,7 +79,7 @@ function Pair:walk(me, other, elapsed, received)
         elseif me.x < 15.6 then x = 1
         else self:stage("distant") end
     elseif state == "distant" then
-        if self:silent(elapsed) and (self.slot == 1 or elapsed > 1.25) then
+        if self:silent(elapsed) and self.quietOK and (self.slot == 1 or elapsed > 1.25) then
             self.distanceOK = true
             self:stage("return")
         end
@@ -111,8 +111,10 @@ function Pair:walk(me, other, elapsed, received)
     elseif state == "closing" and not doorOpen then
         self:stage("closed")
     elseif state == "closed" then
-        if self.doorOK or self:silent(elapsed) then
-            self.doorOK = true
+        -- The neighbour stays audible through the leaf, but only through the filter.
+        local track = self.client.voice.listeners[other.id]
+        self.doorOK = self.doorOK or received >= 10 and track and track.tone ~= nil
+        if self.doorOK then
             if self.slot == 1 and elapsed > 1.35 then
                 session:action("use")
                 self:stage("opening")
@@ -190,8 +192,8 @@ function Pair:run()
         if self.appearanceOK and other then
             local jaw = self.client.scene.avatars[other.id].motion.jaw
             self.mouthOK = self.mouthOK or (self.client.voice:level(other.id) > 0.01 and jaw > 0.04)
-            if self.state == "closed" and now - self.since > 0.65 then
-                assert(jaw < 0.02, "The mouth kept moving behind the closed door")
+            if self.state == "distant" and now - self.since > 0.65 then
+                assert(jaw < 0.02, "The mouth kept moving out of earshot")
                 self.quietOK = true
             end
         end

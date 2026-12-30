@@ -94,6 +94,7 @@ add_executable(roleplaycity
     native/photo/encode.cpp
     native/audio/device.cpp
     native/audio/binaural.cpp
+    native/audio/tone.cpp
     native/audio/effects.cpp
     native/graphics/geometry.cpp
     native/graphics/plants.cpp
@@ -156,7 +157,7 @@ foreach(suite world seating streaming island klint klint_ferry klint_airport str
               kaje
               revier_details
               reklame
-              spatial
+              spatial muffling radio intercom
               herrenkontor nordsteg sielkante docklauf backbord kaizeug salzgold herren
               labor
               rest vehicles interactions occupants ragdoll dynamics replication)

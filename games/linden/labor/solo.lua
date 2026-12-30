@@ -48,7 +48,7 @@ function Solo.new(id, hidden)
     self.dispatch = function(action)
         if action == "camera" then camera.first = not camera.first
         elseif action == "capture" then camera.locked = not camera.locked
-        elseif action == "lock" or action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
+        elseif action == "lock" or action == "listen" or action == "talk" or action == "use" or action == "jump" or action == "wave" then self.sim:action(self.me, action) end
     end
     if loading then loading:show("Lua-Labor einrichten") end
     self:reload(true)

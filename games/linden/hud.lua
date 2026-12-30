@@ -142,11 +142,11 @@ function Hud:present(view, time)
         require("games.linden.tattoos.prompt")(view, self.fonts)
     end
     require("games.linden.klint.rental.prompt")(view,self.fonts)
-    if view.active and view.automatic then
+    if view.active and (view.automatic or view.radio) then
         local w, h = window.size()
         local x = self.peekBox and self.peekBox.x - 25 or w - 30
         overlay.circle(x, h - 30, 16, 0xdf11232a)
-        Icons.draw("audio", x, h - 30, 19, 0x91e2c6)
+        Icons.draw(view.radio and "speaker" or "audio", x, h - 30, 19, view.radio and 0xf2b45c or 0x91e2c6)
     end
 end
 

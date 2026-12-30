@@ -12,7 +12,7 @@ vorige Einstellung zurück. Die Seite **Sprache** regelt das Mikrofon getrennt.
 | Fahrzeuge | Türen, Motor, Fahrt und Bremsen | 62,5 % |
 | Aktionen | Gebäudetüren, Gegenstände, Inventar und Zahlungen | 75 % |
 | Sprachchat in der Nähe | Stimmen in deiner Umgebung | 100 % |
-| Telefon | Stimme am anderen Ende der Leitung | 100 % |
+| Telefon und Funk | Stimmen aus dem Telefon und dem Funkgerät | 100 % |
 
 Die beiden [Sprachregler](sprache.md) wirken unabhängig voneinander und von den
 Spielgeräuschen. Mit **M** schaltest du beide zusammen stumm und wieder ein.
